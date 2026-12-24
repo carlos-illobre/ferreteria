@@ -196,7 +196,7 @@ Todas bajo `/api/processes`, cada una con su `allow` como primer manejador:
 | `POST /save?id=…&version=…` | `processes.edit` | El cuerpo es el XML (`application/vnd.bpmn+xml`, un tipo nuevo de `fileKinds` con el tope de RF-PN-13) → la versión nueva y los avisos |
 | `POST /rename` | `processes.edit` | `{ id, version, name, description, read }`: `read` es el nombre y la descripción que leyó la pantalla; si cambiaron, 409 `diagram_changed` (S6 SRV-6) |
 | `POST /restore` | `processes.edit` | `{ id, version, from }` |
-| `POST /delete` | `processes.delete` | `{ id, version }`, con envío diferido y Deshacer (ADR-0027 §3) |
+| `POST /delete` | `processes.delete` | `{ id, version, read }`, con envío diferido y Deshacer (ADR-0027 §3); como al cambiar el nombre, si el nombre o la descripción leídos cambiaron, 409 `diagram_changed` (S6 SRV-6) |
 
 - Cada escritura manda `processesChanged { id, by }` (by: el nombre de quien lo hizo, como lo muestra la lista) por el
   canal de eventos (ADR-0030) a quien tiene `processes.view`.

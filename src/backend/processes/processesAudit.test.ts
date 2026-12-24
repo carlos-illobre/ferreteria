@@ -82,7 +82,10 @@ describe("Procesos in the audit", () => {
       postJson({ id, version: 2, name: "Caja", description: "", read: { name: "Venta", description: "" } }),
     );
     await app.request("/api/processes/restore", postJson({ id, version: 2, from: 1 }));
-    await app.request("/api/processes/delete", postJson({ id, version: 3 }));
+    await app.request(
+      "/api/processes/delete",
+      postJson({ id, version: 3, read: { name: "Caja", description: "" } }),
+    );
     const [, , renamed, restored, deleted] = await entriesOf(app.db);
     expect(renamed).toMatchObject({
       type: "processes.renamed",

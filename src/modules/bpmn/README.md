@@ -56,7 +56,7 @@ server/   kysely; only the host's backend imports it
   renameDiagram.ts  renameDiagram(write, { id, version, draft, read }) → { id, version }; read: the name and
                     description the screen had (409 diagram_changed if they changed), and who renamed it is the last change
   restoreVersion.ts restoreVersion(write, { id, version, from }) → like a save, with that version's drawing
-  deleteDiagram.ts  deleteDiagram(write, { id, version }) → how many versions went with it
+  deleteDiagram.ts  deleteDiagram(write, { id, version, read }) → how many versions went with it; read as in rename
   bpmnFixtures.ts   the module's own test helpers (in-memory SQLite)
 client/   preact and @preact/signals; only the host's screens import it
   BpmnCanvas.tsx    the editor and viewer (props below); imports bpmnEditor.css

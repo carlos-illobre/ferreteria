@@ -5,7 +5,7 @@ import { HttpError } from "@lib/http/HttpError";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { longProcess } from "@modules/bpmn/shared/modelFixtures";
 import * as api from "./api";
-import { editing, resetEachTest } from "./processesTestStore";
+import { deletedByOther, editing, resetEachTest } from "./processesTestStore";
 
 vi.mock("./mocks/api", { spy: true });
 vi.mock("@lib/dev/mockDelay", () => ({
@@ -37,7 +37,7 @@ describe("saving, after S6", () => {
 
   it("S6 SRV-10 RF-PN-08: a copy of one already gone is still made, with the name and description on screen", async () => {
     const store = await editing("receive");
-    await api.deleteDiagram({ id: "receive", version: 4 });
+    await deletedByOther("receive");
     await store.saveAsCopy();
     expect(api.saveDiagram).toHaveBeenCalledWith(
       {

@@ -68,10 +68,11 @@ describe("Procesos' writes", () => {
     const app = await testApp();
     const { id } = await createDiagramNamed(app, "Venta");
     await saveXml(app, { id, version: 1 }, { body: drawing(1) });
-    expect((await post(app, "delete", { id, version: 1 })).status).toBe(409);
-    expect(await answer(post(app, "delete", { id, version: 2 }))).toEqual([200, { id }]);
+    const read = { name: "Venta", description: "" };
+    expect((await post(app, "delete", { id, version: 1, read })).status).toBe(409);
+    expect(await answer(post(app, "delete", { id, version: 2, read }))).toEqual([200, { id }]);
     expect(await app.db.selectFrom("bpmn_diagram_version").selectAll().execute()).toEqual([]);
-    expect((await post(app, "delete", { id, version: 2 })).status).toBe(404);
+    expect((await post(app, "delete", { id, version: 2, read })).status).toBe(404);
   });
 
   it.each([

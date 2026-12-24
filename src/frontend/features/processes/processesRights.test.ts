@@ -1,6 +1,7 @@
 // Procesos without each permission (RF-PN-12, RF-US-22): its action is not drawn, and the store does not send it
 // either; the server refuses it anyway (allow on each route). Also what the screen hears while it deletes.
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { HttpError } from "@lib/http/HttpError";
 import { myPermissions } from "@domain/Access/myPermissions";
 import type { PermissionId } from "@modules/access/shared/types";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
@@ -70,6 +71,20 @@ describe("RF-PN-09: deleting while others write", () => {
     lastToast()?.onUndo?.();
     await store.hear({ id: "count", by: "Usuario de prueba B" });
     expect(names(store)).toContain("Cierre de caja");
+  });
+
+  it("S6 SRV-6 RF-PN-08: renamed by someone else before the delete went, it comes back and the screen says so", async () => {
+    vi.useFakeTimers();
+    const store = await loaded();
+    vi.mocked(api.deleteDiagram).mockRejectedValueOnce(
+      new HttpError({ kind: "saveFailed", status: 409, code: "diagram_changed", message: "" }),
+    );
+    store.remove(rowOf(store, "close"));
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(names(store)).toContain("Cierre de caja");
+    expect(lastToast()?.text).toBe(
+      "Otra persona cambió este diagrama recién. Cerrá y volvé a abrirlo para ver cómo quedó.",
+    );
   });
 
   it("RF-PN-09: a delete that did not reach the server shows it again in the list", async () => {

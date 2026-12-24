@@ -25,7 +25,8 @@ export const renameDiagramSchema = v.object({ id, version, ...diagramDraftSchema
 
 export const restoreDiagramSchema = v.object({ id, version, from: version });
 
-export const deleteDiagramSchema = diagramRefSchema;
+// S6 SRV-6: like a rename, with the name and description the screen read.
+export const deleteDiagramSchema = v.object({ id, version, read: readSchema });
 
 // POST /save?id=…&version=… saves over the diagram; POST /save?copyOf=…&name=…&description=… makes a new one named
 // after that diagram, or, if it was deleted meanwhile, after the name and description the screen had (S6 SRV-10).

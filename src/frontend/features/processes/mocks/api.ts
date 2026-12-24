@@ -210,10 +210,16 @@ export const restoreDiagram = async ({ id, from }: RestoreDiagram): Promise<Save
 };
 
 // RF-PN-09: with its versions.
-export const deleteDiagram = async ({ id }: DeleteDiagram): Promise<{ id: string }> => {
+// As the server (S6 SRV-6): only the diagram as it was read.
+export const deleteDiagram = async ({ id, version, read }: DeleteDiagram): Promise<{ id: string }> => {
   await mockDelay(400);
   const diagram = find(id);
-  if (diagram) diagrams.splice(diagrams.indexOf(diagram), 1);
+  if (!diagram) return { id };
+  const { row } = diagram;
+  const isAsRead = row.version === version && row.name === read.name && row.description === read.description;
+  if (!isAsRead || sessionValue.read("mock-processes") === "changed")
+    throw refusal(409, "diagram_changed", "The diagram changed.");
+  diagrams.splice(diagrams.indexOf(diagram), 1);
   return { id };
 };
 

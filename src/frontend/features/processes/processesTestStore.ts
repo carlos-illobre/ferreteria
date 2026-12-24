@@ -53,6 +53,14 @@ export const rowOf = (store: ProcessesStore, id: string): DiagramRow => {
   return row;
 };
 
+// Someone else deletes it, as the server would take it: at its version, with its name and description.
+export const deletedByOther = async (id: string): Promise<void> => {
+  const diagram = (await api.getDiagram(id))?.diagram;
+  if (!diagram) return;
+  const { version, name, description } = diagram;
+  await api.deleteDiagram({ id, version, read: { name, description } });
+};
+
 export const names = (store: ProcessesStore): string[] => store.diagrams.value.map(({ name }) => name);
 
 // Each test file of the store calls it once, after vi.mock("./mocks/api", { spy: true }) and the mock delay

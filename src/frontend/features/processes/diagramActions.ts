@@ -30,13 +30,16 @@ const fresh = async (store: Processes, id: string): Promise<void> => {
   store.opened.value = diagram;
 };
 
+// S6 SRV-6: renamed or saved by someone else since it was read.
+const changedMeanwhileText =
+  "Otra persona cambió este diagrama recién. Cerrá y volvé a abrirlo para ver cómo quedó.";
+
 // RF-PN-01: a name is not repeated; the form says so and stays open. S6 SRV-2: so does it when there are as many
 // diagrams as allowed.
 const formProblems: Record<string, string> = {
   diagram_name_taken: takenText,
   too_many_diagrams: tooManyText,
-  // S6 SRV-6: renamed or saved by someone else since it was read.
-  diagram_changed: "Otra persona cambió este diagrama recién. Cerrá y volvé a abrirlo para ver cómo quedó.",
+  diagram_changed: changedMeanwhileText,
 };
 
 const formProblemOf = (error: unknown): string | undefined =>
@@ -83,6 +86,22 @@ const closeRemoved = (store: Processes): void => {
   if (next) void diagramOf(next).then((diagram) => (store.opened.value = diagram));
 };
 
+// S6 SRV-6: the delete names the diagram as it was read; renamed or saved by someone else meanwhile, it comes back
+// to the list and the screen says so.
+const sendDelete = async (store: Processes, row: DiagramRow, key: string): Promise<void> => {
+  const read = { name: row.name, description: row.description };
+  try {
+    await ownWrite(store, () => deleteDiagram({ id: row.id, version: row.version, read }, key));
+  } catch (error) {
+    if (!(error instanceof HttpError) || error.code !== "diagram_changed") throw error;
+    store.removing.delete(row.id);
+    store.diagrams.value = await listOf(store);
+    showToast({ text: changedMeanwhileText, icon: "circle-alert" });
+  } finally {
+    store.removing.delete(row.id);
+  }
+};
+
 // RF-PN-09: gone at once; «Deshacer» puts it back where it was, and after it the request goes out.
 const remove = (store: Processes, row: DiagramRow): void => {
   if (!canDo("processes.delete")) return;
@@ -93,13 +112,7 @@ const remove = (store: Processes, row: DiagramRow): void => {
   if (wasOpen) closeRemoved(store);
   sendWithUndo({
     toast: { text: `Se borró el diagrama «${row.name}».`, icon: "trash-2" },
-    send: async (key) => {
-      try {
-        await ownWrite(store, () => deleteDiagram({ id: row.id, version: row.version }, key));
-      } finally {
-        store.removing.delete(row.id);
-      }
-    },
+    send: (key) => sendDelete(store, row, key),
     undo: () => {
       store.removing.delete(row.id);
       store.diagrams.value = before;

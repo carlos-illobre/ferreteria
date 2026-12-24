@@ -41,7 +41,10 @@ describe("saving over someone else's save", () => {
   it("S6 SRV-10 RF-PN-08: deleted meanwhile, «Guardar el mío como copia» still saves it, with the name and description on screen", async () => {
     const app = await testApp();
     const { id } = await createDiagramNamed(app, "Venta");
-    await app.request("/api/processes/delete", postJson({ id, version: 1 }));
+    await app.request(
+      "/api/processes/delete",
+      postJson({ id, version: 1, read: { name: "Venta", description: "" } }),
+    );
     const asked = { copyOf: id, name: "Venta", description: "Del mostrador" };
     const saved = await saveXml(app, asked, { body: drawing(2) });
     expect(await saved.json()).toMatchObject({ version: 1, name: "Venta (copia)" });
