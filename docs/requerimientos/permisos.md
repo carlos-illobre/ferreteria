@@ -6,7 +6,7 @@ hacer** son los textos que muestra la pantalla Roles, tal cual; la **pantalla** 
 Los marcados **exclusivo** son solo del rol SuperAdministrador, que tiene esos y ningún otro; ningún otro rol puede
 tenerlos (RF-US-17). El rol Administrador empieza con los marcados **Administrador**. Todo lo exclusivo pide confirmar en el dispositivo
 justo antes (RF-US-29). Nadie suma a un rol un permiso que no tiene ni da un rol con un permiso que no tiene,
-salvo el SuperAdministrador (RF-US-32). En el código, cada funcionalidad declara los suyos en un archivo de
+salvo el SuperAdministrador (RF-US-32), que tampoco tiene que confirmar para armar, cambiar o dar un rol común. En el código, cada funcionalidad declara los suyos en un archivo de
 su carpeta; esta tabla es la suma de esos archivos y tiene que coincidir con ellos.
 
 **Necesita:** los permisos que se marcan solos al marcar este, y que no se pueden desmarcar mientras este siga

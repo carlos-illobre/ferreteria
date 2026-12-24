@@ -12,6 +12,7 @@ const { E2E_REMOVED_TOKEN, E2E_REMOVED_PHONE_TOKEN, E2E_EXPIRED_TOKEN } = proces
 const { E2E_NO_ROLES_TOKEN, E2E_NO_ROLES_EMAIL, E2E_CONFIRMED_TOKEN, E2E_CONFIRMED_PHONE_TOKEN } =
   process.env;
 const { E2E_PROCESSES_VIEW_TOKEN, E2E_PROCESSES_EDIT_TOKEN } = process.env;
+const { E2E_OWNER_ONLY_TOKEN, E2E_OWNER_ONLY_EMAIL } = process.env;
 const now = new Date(E2E_NOW);
 const weekLater = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
 const monthLater = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
@@ -135,6 +136,21 @@ for (const { n, name, permissions, token } of processRoles) {
     .values({ ...session(token, 0, "computer", weekLater), user_id: userId })
     .execute();
 }
+// RF-US-29 RF-US-32: an invented owner with only the two system roles, as right after the install (only its test
+// uses it): it makes the business's role, gives it to itself and sells, never asked to confirm.
+const ownerOnlyId = "00000000-0000-7000-8000-000000000910";
+await db
+  .insertInto("authorized_user")
+  .values({ id: ownerOnlyId, email: E2E_OWNER_ONLY_EMAIL, created_at: now.toISOString() })
+  .execute();
+await db
+  .insertInto("user_role")
+  .values(["superAdmin", "admin"].map((role_id) => ({ user_id: ownerOnlyId, role_id })))
+  .execute();
+await db
+  .insertInto("session")
+  .values({ ...session(E2E_OWNER_ONLY_TOKEN, 0, "computer", weekLater), user_id: ownerOnlyId })
+  .execute();
 // ADR-0047 §9 RF-US-21: the notice a start leaves when it gives the owner's account SuperAdministrador back.
 const { openNotice } = await load("/src/backend/app/openNotice.ts");
 const params = { roles: "SuperAdministrador", hasSignedIn: true };
