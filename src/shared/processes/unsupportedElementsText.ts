@@ -37,12 +37,14 @@ const words: Readonly<Record<string, string>> = {
 };
 
 const other = "otro elemento";
+// S6 SRV-9: a Map, so a key from the file such as «constructor» finds no word of JavaScript's own.
+const wordOf = new Map(Object.entries(words));
 
 // The same words add up: two kinds of intermediate events are «evento intermedio (3)».
 export const unsupportedElementsText = (elements: readonly UnsupportedElement[]): string => {
   const counts = new Map<string, number>();
   for (const { element, count } of elements) {
-    const word = words[element] ?? other;
+    const word = wordOf.get(element) ?? other;
     counts.set(word, (counts.get(word) ?? 0) + count);
   }
   return [...counts].map(([word, count]) => `${word} (${count})`).join(", ");
