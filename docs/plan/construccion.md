@@ -1549,6 +1549,17 @@ hecha
   Si T4 llega después, la revisa un agente que no la construyó, con el área servidor.
 - **Listo cuando:** como S1.
 
+**S3.1 · El proyecto de los pedidos en «Claves de servicios»** (hallazgo S3 SRV-2, decidido por el responsable) — M ·
+hecha
+- **Depende de:** S3.
+- **Lee:** ADR-0049 §1 y §4, RF-CF-16, P-16 y P-23 del mapa de pantallas.
+- **Qué:** `GITHUB_ISSUES_REPO` sale de «Datos públicos» de Administración y va a «Claves de servicios», en la fila
+  «Pedidos de lectores», a la vista. Cambiarlo pide `secrets.manage` y su confirmación; antes de guardarlo se prueba
+  ahí el token en uso (la misma prueba y los mismos rechazos); cada cambio avisa a todos los que ven Claves y queda en
+  la actividad. Sigue en `public_setting`, con la copia inicial desde `env`; la ruta de Administración lo rechaza.
+- **Listo cuando:** como S1, con capturas aprobadas; la guía de despliegue (`deploy/oracle/README.md` §6) dice dónde
+  se carga.
+
 ### Extracción: módulo de pedidos seguros
 
 Pedida por el responsable (Constitución 12.8, [ADR-0054](../adr/0054-modulo-de-pedidos-seguros.md)). Separa en
@@ -3175,7 +3186,7 @@ ADR-0048 §2, §8 y §12) — M · hecha
 | A4 | Dejar pública la imagen en GHCR después de la primera publicación | I2 |
 | A5 | Volver a correr `deploy/oracle/install.sh` con los mismos parámetros (agrega el despliegue automático); leer el tema una vez, en su propia terminal por SSH, con `sudo cat /home/ferrebress/ntfy-topic`; crear en GitHub el ambiente `pruebas` limitado a `main`, con los secretos `DEPLOY_NTFY_TOPIC` (ese valor) y `DEPLOY_URL` (`https://<subdominio>`); volver a correr «Despliegue» ([paso a paso](../../deploy/oracle/README.md#4-conectar-github-con-el-servidor-a5)) | I3 |
 | A6 | Crear el cliente OAuth de Google para el subdominio y cargar sus datos en `env` del servidor | V1 (solo para usarlo en la VPS) |
-| A7 | Crear el token *fine-grained* de GitHub (Issues, solo este repositorio); cargar el repositorio en Administración («Datos públicos») y el token desde «Claves de servicios» ([paso a paso](../../deploy/oracle/README.md#6-token-de-github-para-pedir-el-lector-nuevo-a7)) | V7 (solo para el issue real) |
+| A7 | Crear el token *fine-grained* de GitHub (Issues, solo este repositorio); cargar el repositorio y el token desde «Claves de servicios» ([paso a paso](../../deploy/oracle/README.md#6-token-de-github-para-pedir-el-lector-nuevo-a7)) | V7 (solo para el issue real) |
 | A8 | Revisar las 20 respuestas de la anomalía «Ya están las fotos para la prueba de IA»; abrir las cuentas de los candidatos y correr la prueba en el servidor por SSH con sus claves; después, la clave del elegido en `env` (con T4, desde la pantalla de secretos) | R2b |
 | A9 | Activar *secret scanning*, *push protection* y las alertas de Dependabot en GitHub | B0 |
 | A10 | Cargar `OWNER_EMAIL` (la cuenta de Google del responsable que tiene los roles fijos) en `env` del servidor, desde su propia terminal por SSH ([paso a paso](../../deploy/oracle/README.md#recuperar-el-superadministrador)) | S1f (en el servidor) · **hecha** |

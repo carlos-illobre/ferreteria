@@ -124,6 +124,5 @@ test("public data not valid", async ({ page }) => {
   await open(page, "/admin?public=empty", { ready: "Quién puede entrar" });
   await publicData(page);
   await page.getByLabel("Correo de Privacidad").fill("consultas@");
-  await page.getByLabel("Proyecto de GitHub de los pedidos").fill("pedidos");
   await shot(page, "admin-public-data-invalid");
 });

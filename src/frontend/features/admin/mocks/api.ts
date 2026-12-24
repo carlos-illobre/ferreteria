@@ -25,8 +25,8 @@ let shopHours = initialShopHours;
 // ADR-0049 §4: invented «Datos públicos»; /admin?public=empty, none loaded.
 let publicData: PublicData =
   new URLSearchParams(globalThis.location?.search).get("public") === "empty"
-    ? { contactEmail: "", issuesRepo: "" }
-    : { contactEmail: "usuario1@ejemplo.com", issuesRepo: "usuario-de-prueba/pedidos" };
+    ? { contactEmail: "" }
+    : { contactEmail: "usuario1@ejemplo.com" };
 
 // CU-19: each account with its roles, and the roles that can be given (the ones made in Roles too).
 const withRoles = (user: AuthorizedUser): AuthorizedUser => ({

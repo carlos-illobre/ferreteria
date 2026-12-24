@@ -219,8 +219,8 @@
   de ADR-0048 §8, cada uno con «Entre … y …» y su valor inicial, que se guardan desde el pie.
 
 - **Datos públicos** (RF-CF-16, ADR-0049 §4, con «Parámetros»): una pestaña más de los parámetros (en el celular,
-  una tarjeta de grupo) con el correo de Privacidad y el proyecto de GitHub de los pedidos de lector (`dueño/nombre`);
-  sin cargar, dicen qué pasa; un valor inválido dice cómo se escribe. Remite a «Claves de servicios».
+  una tarjeta de grupo) con el correo de Privacidad; sin cargar, dice qué pasa; un valor inválido dice cómo se
+  escribe. Remite a «Claves de servicios», donde van las claves y el proyecto de GitHub de los pedidos.
 
 ### P-20 Roles
 - **Muestra:** los roles, con su descripción y cuántas personas tiene cada uno; primero los dos fijos: SuperAdministrador,
@@ -242,17 +242,19 @@
 
 ### P-23 Claves de servicios
 - **Muestra:** las claves de los servicios que usa la aplicación (ADR-0049 §3): «Pedidos de lectores» (la clave de
-  GitHub) y, cuando hay un proveedor de IA elegido, «Lectura de fotos». Cada una con para qué sirve y su estado:
+  GitHub, con el proyecto de GitHub de los pedidos donde se usa, tal cual, y «Cambiar») y, cuando hay un proveedor
+  de IA elegido, «Lectura de fotos». Cada una con para qué sirve y su estado:
   «Cargada el `<fecha>`», «Está en la configuración del servidor» o «Sin cargar» con lo que deja de andar. Nunca el
   valor. Arriba, los avisos de cada cambio (lugar `secrets`); al costado (en el celular, abajo), «Cómo se cuidan».
   Solo con `secrets.manage`.
 - **Acciones:** cargar · reemplazar (también la que está en el servidor) · borrar (pregunta antes). Cargar y
   reemplazar piden la clave en un campo oculto y la prueban antes de guardarla («Probar y guardar»); todo pide
-  confirmar que sos vos (RF-US-29). Sin Deshacer.
+  confirmar que sos vos (RF-US-29). Cargar o cambiar el proyecto de los pedidos (`dueño/nombre`, a la vista): si hay
+  una clave, la prueba ahí antes de guardarlo; todos se enteran (ADR-0049 §4). Sin Deshacer.
 - **Estados:** clave rechazada por el servicio (no se guarda y dice por qué) · no se pudo guardar (sin conexión o
   falla del servidor: lo dice la ventana, que queda con la clave, y «Probar y guardar» la manda otra vez; nunca un
-  aviso con «Reintentar») · sin el proyecto de los pedidos (pide cargarlo antes en Administración, con «Ir a
-  Administración») · sin claves cargadas.
+  aviso con «Reintentar») · sin el proyecto de los pedidos (pide cargarlo antes, con «Cargar el proyecto») · proyecto
+  rechazado por la prueba de la clave · sin claves cargadas.
 - **Al cerrar la ventana de carga** (Cancelar, ✕, Esc, al ir a Google a confirmar o al esconderse la página) la clave
   escrita se va con ella (ADR-0049 §3).
 
@@ -365,7 +367,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-GE-10 | P-16 | «Fotos para la prueba de IA» con `params.edit` y su aviso |
 | RF-CF-01 | P-17 | Animaciones y colores, por usuario |
 | RF-CF-02 a RF-CF-04 | P-16 | Parámetros por grupo |
-| RF-CF-16 | P-23, P-16 | Claves de servicios: cargar, reemplazar y borrar, nunca mostradas; «Datos públicos» en los parámetros |
+| RF-CF-16 | P-23, P-16 | Claves de servicios: cargar, reemplazar y borrar, nunca mostradas, y el proyecto de los pedidos; «Datos públicos» en los parámetros |
 | RF-CF-08 a RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-18, RF-CF-20 | P-16 | «Copias de seguridad»: conexión, estado, avisos, registro y ajustes |
 | RF-EM-01 a RF-EM-03 | P-18 y el botón de la cabecera | Reportar error o mejora; lista de reportes |
 | RNF-06 | Todas | Mismas funciones en la compu y el celular |

@@ -5,7 +5,7 @@ import type { PermissionNotice } from "../notices/types";
 import type { RoleChoice } from "../roles/types";
 import type { ShopHours } from "../shopHours/shopHours";
 import type { paramCatalog } from "./paramCatalog";
-import type { PublicSettingId } from "./publicSettings";
+import type { AdminPublicId } from "./publicSettings";
 import type {
   addCategorySchema,
   removeCategorySchema,
@@ -80,7 +80,7 @@ export interface AdminData {
 export type AdminParts = Partial<AdminData>;
 
 // RF-CF-16: the public settings as they are in use, each "" when not loaded.
-export type PublicData = Record<PublicSettingId, string>;
+export type PublicData = Record<AdminPublicId, string>;
 
 export type SaveParams = InferOutput<typeof saveParamsSchema>;
 export type SavePublicData = InferOutput<typeof savePublicDataSchema>;

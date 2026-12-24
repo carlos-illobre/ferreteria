@@ -311,8 +311,8 @@ opcional y gratis.
 ## 6. Token de GitHub para «Pedir el lector nuevo» (A7)
 
 Ferrebress abre un *issue* en el repositorio cuando se pide un lector de planillas nuevo (RF-LP-02). Necesita dos
-cosas, y las dos se cargan desde la aplicación, nunca por la terminal (ADR-0049 §3 y §4): el repositorio, en
-«Datos públicos» de Administración, y un token *fine-grained* que solo pueda hacer eso, en «Claves de servicios».
+cosas, y las dos se cargan desde la aplicación, en «Claves de servicios», nunca por la terminal (ADR-0049 §3 y §4):
+el repositorio y un token *fine-grained* que solo pueda hacer eso.
 
 1. En GitHub: tu foto (arriba a la derecha) → *Settings* → *Developer settings* (al final del menú izquierdo) →
    *Personal access tokens* → *Fine-grained tokens* → *Generate new token*.
@@ -323,17 +323,19 @@ cosas, y las dos se cargan desde la aplicación, nunca por la terminal (ADR-0049
    agrega solo).
 5. *Generate token* y copiarlo (empieza con `github_pat_`; no se vuelve a mostrar). Dejá abierta la página de
    GitHub hasta el paso 7.
-6. **El repositorio**, en Ferrebress, con el permiso «Parámetros»: Administración → «Parámetros» → la pestaña
-   «Datos públicos» (en el celular, el grupo «Datos públicos») → «Proyecto de GitHub de los pedidos»:
-   `<dueño>/<repositorio>` → «Guardar cambios». Si `GITHUB_ISSUES_REPO` tiene un valor en `env`, ya está cargado: al
-   arrancar, la aplicación lo copia solo si Administración no tiene uno, y desde entonces manda el de Administración.
+6. **El repositorio**, en Ferrebress, con el permiso «Claves de servicios» (permisos.md, `secrets.manage`): «Más» →
+   «Claves de servicios» → «Pedidos de lectores» → «Cargar el proyecto» (o «Cambiar», al lado de «Proyecto de
+   GitHub»). Pide confirmar que sos vos. Escribir `<dueño>/<repositorio>` → «Probar y guardar». Si ya hay un token,
+   el servidor lo prueba ahí antes de guardarlo, y todos los que tienen el permiso ven el aviso del cambio. Si
+   `GITHUB_ISSUES_REPO` tiene un valor en `env`, ya está cargado: al arrancar, la aplicación lo copia solo si no tiene
+   uno, y desde entonces manda el de «Claves de servicios».
 7. **El token**, en Ferrebress, con el permiso «Claves de servicios» (permisos.md, `secrets.manage`): «Más» →
    «Claves de servicios» → «Pedidos de lectores» → «Cargar» (o «Reemplazar»). Pide confirmar que sos vos: con la
    huella en el celular o con Google en la compu. Pegar el token en «La clave» → «Probar y guardar».
    - Antes de guardarlo, el servidor lo prueba contra GitHub: que lea el repositorio del paso 6, que tenga los
      *issues* activos y que pueda escribirlos (prueba con un pedido vacío que GitHub rechaza sin crear nada).
    - Si no pasa, no lo guarda y dice por qué: vencido o mal copiado, sin permiso de *issues*, GitHub sin respuesta,
-     o falta el repositorio (con «Ir a Administración»).
+     o falta el repositorio (con «Cargar el proyecto»).
    - Si pasa, lo guarda en `data/secrets/github-issues-token` (600) y el renglón dice «Cargada el `<fecha>`».
      Nunca se vuelve a mostrar, ni entero ni en parte, ni queda guardado en el dispositivo. Todos los que tienen
      el permiso ven arriba de la pantalla el aviso de quién la cargó, reemplazó o borró.
@@ -383,7 +385,7 @@ Dónde va cada valor (ADR-0049):
 | --- | --- | --- |
 | `OWNER_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: deciden quién entra | `env` | Siempre por tu terminal: si se rompen, nadie entra a arreglarlos, y una sesión robada no los puede cambiar |
 | Token de GitHub, claves de IA, acceso a Google Drive | `data/secrets/` (un archivo por secreto, 600) | El token de GitHub, desde «Claves de servicios» ([A7](#6-token-de-github-para-pedir-el-lector-nuevo-a7)): solo de escritura, probado antes de guardar, con confirmación y un aviso a todos los que tienen el permiso. El archivo manda sobre `GITHUB_ISSUES_TOKEN` de `env`, que una instalación vieja puede tener todavía. La clave de IA, igual, cuando haya un proveedor elegido. Drive, al conectar Drive en «Copias de seguridad» |
-| `CONTACT_EMAIL`, `GITHUB_ISSUES_REPO`: datos públicos | Ajustes de la base | Desde Administración → «Parámetros» → «Datos públicos», con el permiso «Parámetros». El de `env` es solo el valor inicial: al arrancar se copia si la base no lo tiene; después, cambiarlo en `env` no hace nada |
+| `CONTACT_EMAIL`, `GITHUB_ISSUES_REPO`: datos públicos | Ajustes de la base | `CONTACT_EMAIL`, desde Administración → «Parámetros» → «Datos públicos», con el permiso «Parámetros». `GITHUB_ISSUES_REPO`, desde «Claves de servicios», junto al token ([A7](#6-token-de-github-para-pedir-el-lector-nuevo-a7)), con el permiso de esa pantalla y probado con el token. El de `env` es solo el valor inicial: al arrancar se copia si la base no lo tiene; después, cambiarlo en `env` no hace nada |
 | Tema de ntfy, secretos de GitHub Actions, HTTPS y Caddy | Fuera de la aplicación | Por tu terminal o en GitHub |
 
 | Secreto | Qué puede hacer quien lo tenga | Riesgo |

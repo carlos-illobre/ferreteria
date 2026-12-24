@@ -2,7 +2,7 @@
 // email's, dueño/nombre). Each one sent is kept, also empty: env never fills it again. The last one to save wins.
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
-import type { PublicSettingId } from "@shared/admin/publicSettings";
+import type { AdminPublicId } from "@shared/admin/publicSettings";
 import type { PublicData, SavePublicData } from "@shared/admin/types";
 import { publicDataOf } from "./publicDataOf";
 
@@ -10,7 +10,7 @@ export const savePublicData = async (c: Context<AppEnv>, changed: SavePublicData
   const updatedAt = c.var.clock().toISOString();
   await c.var.db.transaction().execute(async (trx) => {
     // Only the ones sent are keys: an optional one left out is absent, never undefined.
-    for (const [id, value] of Object.entries(changed) as [PublicSettingId, string][]) {
+    for (const [id, value] of Object.entries(changed) as [AdminPublicId, string][]) {
       await trx
         .insertInto("public_setting")
         .values({ id, value, updated_at: updatedAt })
