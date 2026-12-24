@@ -1,8 +1,8 @@
 // Ingreso with a session (CU-01, CU-02; ADR-0031 §2, §5): who is signed in, «Salir», and a removed user's
 // sessions.
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { testApp } from "@backend/app/testApp";
-import type { Account } from "@shared/login/types";
+import type { Account, SignedInAccount } from "@shared/login/types";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 
 describe("the signed-in account", () => {
@@ -17,6 +17,7 @@ describe("the signed-in account", () => {
       account: { name, email, initials },
       fingerprint: null,
       permissions: permissionCatalog.permissions.map(({ id }) => id),
+      isPreproduction: false,
     });
   });
 
@@ -33,6 +34,25 @@ describe("the signed-in account", () => {
       .execute();
     const account = (await (await app.request("/api/login/account")).json()) as Account;
     expect(account.fingerprint).toEqual({ registeredOn: "03/12" });
+  });
+});
+
+describe("the installation's environment", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([
+    ["preproduccion", true],
+    ["produccion", false],
+    ["pruebas", false],
+    ["", false],
+  ])("RF-CF-21: with BACKUP_ENVIRONMENT=%j the account says preproduction: %j", async (environment, isIt) => {
+    vi.stubEnv("BACKUP_ENVIRONMENT", environment);
+    const account = (await (
+      await testApp()
+    )
+      .request("/api/login/account")
+      .then((r) => r.json())) as SignedInAccount;
+    expect(account.isPreproduction).toBe(isIt);
   });
 });
 

@@ -10,7 +10,7 @@ import { noticeKinds } from "@shared/notices/noticeKinds";
 import type { PermissionNotice } from "@shared/notices/types";
 
 export type BackupScenario =
-  "default" | "unconfigured" | "disconnected" | "new" | "failed" | "running" | "busy";
+  "default" | "unconfigured" | "noCopies" | "disconnected" | "new" | "failed" | "running" | "busy";
 
 const MB = 1_000_000;
 const folderUrl = "https://drive.google.com/drive/folders/carpeta-de-prueba";
@@ -196,6 +196,19 @@ export const backupMockData: Record<BackupScenario, () => BackupData> = {
   running: () => running,
   failed: () => failed,
   unconfigured: () => ({ ...empty, connection: "unconfigured", settings: [] }),
+  // RF-CF-23: preproduction, after a copy of production was restored in it.
+  noCopies: () => ({
+    ...empty,
+    connection: "noCopies",
+    settings: [],
+    notices: [
+      notice(
+        "backup-notice-5",
+        kinds.backupRestored.text({ name: "ferrebress-produccion-2026-12-10T2015Z-diaria.db.gz" }),
+        "Hoy, 08:30",
+      ),
+    ],
+  }),
   disconnected: () => ({
     ...empty,
     connection: "disconnected",

@@ -28,6 +28,8 @@ import { routePath } from "./routePath";
 import { screens } from "./screens";
 
 const user = signal<Account["account"]>({ name: "", email: "", initials: "" });
+// RF-CF-21: the server says the installation is preproduction; every screen shows its band.
+const isPreproduction = signal(false);
 // Whether the first answer about the account came (or could not come): until then the frame draws no screen, so no
 // action shows for a moment and no request goes before the server says what the person may do.
 const isSettled = signal(false);
@@ -82,6 +84,7 @@ const signedIn = (signedInAccount: SignedInAccount): void => {
   followAccount({ email: user.value.email, permissions: myPermissions.value }, signedInAccount);
   user.value = signedInAccount.account;
   myPermissions.value = new Set(signedInAccount.permissions);
+  isPreproduction.value = signedInAccount.isPreproduction === true;
 };
 
 // RF-US-24: the menu, the actions and the screen redraw with what the person may do now; the menu's numbers too.
@@ -137,6 +140,10 @@ export const session = {
   // Read in a render, it redraws once the user arrives.
   get user(): Account["account"] {
     return user.value;
+  },
+  // Read in a render, it redraws once the server said it (RF-CF-21).
+  get isPreproduction(): boolean {
+    return isPreproduction.value;
   },
   // Read in a render, it redraws once the first answer about the account came.
   get isSettled(): boolean {

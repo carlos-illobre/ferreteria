@@ -3138,7 +3138,7 @@ ADR-0048 §2, §8 y §12) — M · hecha
   - las pruebas de `deploy/`, también como usuario sin root y para otra aplicación.
 - **Listo cuando:** las pruebas pasan y la guía trae una copia de producción a preproducción paso a paso.
 
-**Y3 · Preproducción en pantalla** (RF-CF-21, RF-CF-23, CU-23) — S · pendiente
+**Y3 · Preproducción en pantalla** (RF-CF-21, RF-CF-23, CU-23) — S · hecha
 - **Depende de:** Y2, C16 y D6.
 - **Lee:** CU-23, CU-20 «La parte “Copias de seguridad” de Administración»; `features/backup/`.
 - **Dueña de:**
