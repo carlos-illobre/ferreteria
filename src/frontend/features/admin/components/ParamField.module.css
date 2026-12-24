@@ -51,6 +51,12 @@
     flex: none;
     padding: 0 var(--s3) 0 6px;
   }
+  /* Without a unit it has no group around: the same size and type as the others. */
+  .cell .foot > input {
+    height: 42px;
+    background: var(--surface);
+    font: 600 16px var(--font-display);
+  }
   .initial {
     font-size: 12px;
     font-weight: 600;

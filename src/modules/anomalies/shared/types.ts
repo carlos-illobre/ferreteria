@@ -18,6 +18,8 @@ export interface AnomalyKindDeclaration<S extends GenericSchema = GenericSchema>
   title: string;
   text(data: InferOutput<S>): string;
   repeat: AnomalyRepeat;
+  // pruneReviewed deletes its reviewed ones once old. Only a kind that says so: any other is kept forever.
+  isPrunedOnceReviewed?: true;
 }
 
 // Every kind of the host, by id (buildKinds).

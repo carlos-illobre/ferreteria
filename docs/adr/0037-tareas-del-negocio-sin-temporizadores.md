@@ -30,6 +30,7 @@ métricas al cambiar la hora (ADR-0024).
    - **Pedidos atrasados:** abre la anomalía de cada pedido enviado con la fecha esperada vencida (clave
      única: pedido). La cierra la acción que recibe o cancela el pedido.
    - `storage.used` y `db.growthPerMonth` (ADR-0024).
+   - **Errores de la aplicación ya revisados:** borra los que cumplieron sus años (RF-AN-10, ADR-0052 §3).
    - **Imágenes sin usar:** borra las subidas hace más de un día que ninguna fila nombra (ADR-0026 §7).
 3. Las tareas corren **después** de responder el pedido que las disparó; si una falla, se escribe en el
    registro del servicio (con tope, ADR-0045) y en Anomalías (ADR-0052 §4), las demás corren igual y solo esa se

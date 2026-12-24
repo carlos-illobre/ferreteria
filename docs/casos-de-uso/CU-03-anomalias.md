@@ -3,7 +3,7 @@
 **Objetivo:** reportar solo, sin frenar la operación, las incidencias, los errores y los ataques: lo que no debería
 haber pasado según lo previsto.
 **Actores:** quien tiene el permiso de ver al menos un tipo de anomalía (RF-AN-04); el sistema, que las abre.
-**Requisitos:** RF-AN-01 a RF-AN-09 (mecanismo, tipos, permisos, errores inesperados y pantalla).
+**Requisitos:** RF-AN-01 a RF-AN-10 (mecanismo, tipos, permisos, errores inesperados y pantalla).
 **Dependencias:** CU-01 (blanda), CU-02 (blanda: umbrales y topes), CU-19 (dura: permisos).
 
 ## Flujo principal
@@ -38,6 +38,7 @@ haber pasado según lo previsto.
 - Registrar una anomalía nunca bloquea la operación que la origina, y un error al registrarla no falla nada.
 - Lo que hizo cada persona va a la auditoría (CU-21); lo informativo, a los avisos por permiso.
 - Una anomalía de un tipo que la persona no ve no existe para ella: no aparece ni se puede abrir.
+- Los errores de la aplicación ya revisados se borran solos al cumplir los años de Administración (RF-AN-10).
 - Este CU provee el **mecanismo**; cada anomalía del negocio la detecta y registra el CU indicado en su sección
   "Anomalías que genera". Umbrales en Administración; los topes de RF-AN-07 no se
   editan (RF-CF-17).

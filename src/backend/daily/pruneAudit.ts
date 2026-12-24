@@ -8,13 +8,11 @@
 // database without any day before (just restored, or new) counts a waiting lowering's 7 days again, with its notice.
 import type { Kysely } from "kysely";
 import { pruneEntries } from "@modules/audit/server/pruneEntries";
-import { daysBetween } from "@modules/es-ar/shared/daysBetween";
-import { loweringDays } from "@shared/audit/auditSettings";
 import { knownId } from "@backend/app/auditChainCheck";
 import { oneAtATime, yieldTurn } from "@backend/app/auditChainTurn";
 import { keepingState } from "@backend/app/auditKeeping";
 import { restartLowering } from "@backend/app/auditLowering";
-import { businessDay } from "@backend/app/businessDay";
+import { daysFollow } from "@backend/app/daysFollow";
 import type { Database } from "@backend/db/schema";
 import type { DailyTask } from "./runDailyTasks";
 
@@ -46,14 +44,8 @@ const prune = async (db: Kysely<Database>, now: Date): Promise<void> => {
 
 export const dailyTask: DailyTask = async ({ db, clock }) => {
   const now = clock();
-  const today = businessDay(now);
-  const last = await db
-    .selectFrom("daily_run")
-    .select("day")
-    .where("day", "<", today)
-    .orderBy("day", "desc")
-    .executeTakeFirst();
-  if (last === undefined) return restartLowering(db, now);
-  if (daysBetween(last.day, today) > loweringDays) return;
+  const days = await daysFollow(db, now);
+  if (days === "first") return restartLowering(db, now);
+  if (days === "far") return;
   await oneAtATime(() => prune(db, now));
 };

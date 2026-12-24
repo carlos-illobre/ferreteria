@@ -82,6 +82,7 @@ grupo. «Ya está» = campo en Administración hoy.
 | Aumento promedio de costo de un proveedor que abre anomalía (RF-AN-03) | `paramCatalog.ts:35` | 15 % | negocio | 0 – 100 % | Ya está (sin máximo) |
 | Venta por debajo del costo que abre anomalía (RF-AN-03) | `paramCatalog.ts:36` | 0 % | negocio | 0 – 100 % | Ya está (sin máximo) |
 | Filas sin leer de una lista que abren anomalía (RF-AN-03) | `paramCatalog.ts:37` | 5 % | negocio | 0 – 100 % | Ya está (sin máximo) |
+| Años que se guardan los errores de la aplicación ya revisados (RF-AN-10) | `paramCatalog.ts` (`errorYears`), que lee `src/backend/daily/pruneReviewedErrors.ts` | 1 año | negocio: cuánto se guarda un detalle técnico que ya se atendió | 1 – 10 años | Ya está, en «Avisos» |
 | Precio simbólico: menos que esto se importa como no vendible (RF-LP-14) | `paramCatalog.ts:38` | $ 1 | negocio | 0 – 1000 $ | Ya está (sin máximo) |
 
 ## 2. Números de seguridad (no se editan: viven en `securityLimits.ts`)

@@ -19,6 +19,9 @@ of the server and of the screens with their limits, and the requests the screens
 - **Repeats:** a `once` kind opens one anomaly per key, forever; finding it again does nothing. A `count` kind keeps
   one **open** anomaly per key and adds 1 each time, with the last time and the latest data; once reviewed or closed,
   the next time opens another («it happened again»).
+- **Old reviewed ones** of a kind declared `isPrunedOnceReviewed` (the two unexpected errors) can be deleted: a daily
+  task of the host calls `pruneReviewed` with the cut, counted from the review, until it deletes fewer than `max`. Any
+  other kind, and an open one, is kept forever.
 - **Opening never fails the operation that found it:** it is one insert that resolves its own conflict, inside the
   host's transaction.
 - **It does not depend on any access module.** The host passes who looks (`AnomalyViewer { userId, can, require }`):
@@ -65,7 +68,7 @@ of the server and of the screens with their limits, and the requests the screens
 ```
 shared/   plain TypeScript (valibot only): the screens may import it
   types.ts          AnomalyKindId, AnomalyRepeat ("once" | "count"), AnomalyKindDeclaration<S> { id, data: S, seeWith,
-                    reviewWith, title, text(data), repeat }, AnomalyKinds (by id), AnomalyViewer, AnomalyRow
+                    reviewWith, title, text(data), repeat, isPrunedOnceReviewed? }, AnomalyKinds (by id), AnomalyViewer, AnomalyRow
   declareKind.ts    declareKind(declaration): returns it typed by its data
   buildKinds.ts     buildKinds(hostKinds, generic) → AnomalyKinds; throws on a repeated id or an empty permission
   visibleKinds.ts   visibleKinds(kinds, viewer): the kinds whose seeWith the viewer holds; seersOf(kinds),
@@ -92,6 +95,7 @@ server/   kysely; only the host's backend imports it
   readAnomaly.ts    readAnomaly(db, setup, { id, viewer }) → AnomalyRow; 404 if not visible
   markReviewed.ts   markReviewed(trx, setup, { id, comment, viewer, now }): 404 if not visible, viewer.require(reviewWith),
                     400 without a comment, 409 if no longer open
+  pruneReviewed.ts  pruneReviewed(db, setup, { before, max }) → how many it deleted
   visibleAnomaly.ts, anomalyRowOf.ts   what reading one and answering a row share
   recordServerError.ts   recordServerError(db, setup, { where, error, version, status, limiter, now }): never
                     throws; status 0: nobody waited for an answer (a task)

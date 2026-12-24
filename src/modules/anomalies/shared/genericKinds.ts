@@ -59,6 +59,7 @@ export const genericKinds = ({ errors, security }: GenericPermissions): AnomalyK
     title: "Unexpected server error",
     text: ({ where, name, message }) => `${where}: ${name}: ${message}`,
     repeat: "count",
+    isPrunedOnceReviewed: true,
   }),
   declareKind({
     id: genericKindIds.screenError,
@@ -68,6 +69,7 @@ export const genericKinds = ({ errors, security }: GenericPermissions): AnomalyK
     title: "Unexpected screen error",
     text: ({ screen, name, message }) => `${screen}: ${name}: ${message}`,
     repeat: "count",
+    isPrunedOnceReviewed: true,
   }),
   declareKind({
     id: genericKindIds.suspiciousRequest,

@@ -2371,7 +2371,7 @@ hecha
 
 ### Ampliación: anomalías por permiso
 
-Pedida por el responsable (CU-03, RF-AN-01 a RF-AN-09, [permisos.md](../requerimientos/permisos.md) «Anomalías por
+Pedida por el responsable (CU-03, RF-AN-01 a RF-AN-10, [permisos.md](../requerimientos/permisos.md) «Anomalías por
 permiso», [ADR-0052](../adr/0052-anomalias-por-permiso.md)). Sigue el proceso de una ampliación: análisis y diseño
 aprobados; estas tarjetas son la planificación, **pendientes**. Siguen el orden de ADR-0052 §9: cada paso deja todo
 andando.
@@ -2615,6 +2615,17 @@ hecha
   - **despliegue:** `deploy/` no cambia; que el registro del servicio siga recibiendo los errores.
   Si C17 ya está mergeada y S4 no, el área servidor revisa también C17.
 - **Listo cuando:** como S1.
+
+**X8 · Los errores revisados se borran solos** (RF-AN-10; ADR-0052 §3, ADR-0037) — S · hecha
+- **Depende de:** X7 y H10 (la tarea que borra la actividad vencida).
+- **Lee:** ADR-0052 §3; `src/backend/daily/pruneAudit.ts`; `src/shared/admin/paramCatalog.ts` y `paramGroups.ts`.
+- **Dueña de:** `pruneReviewed` en el módulo y `isPrunedOnceReviewed` en la declaración de un tipo;
+  `src/backend/daily/pruneReviewedErrors.ts`; `src/backend/app/daysFollow.ts`, que comparte con `pruneAudit`; el
+  parámetro `errorYears`, en «Avisos».
+- **Pruebas:** RF-AN-10: se cuenta desde la revisión; lo abierto queda; de todo el catálogo se borran solo los errores de
+  la aplicación; fuera de límites vale 1; de a 1000 en el mismo día; con el reloj adelantado o una copia recién
+  restaurada, nada.
+- **Listo cuando:** el responsable aprueba las capturas de Administración.
 
 ### Cruces entre la auditoría y las anomalías
 

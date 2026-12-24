@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-20
-- **Requerimientos relacionados:** RF-AN-01 a RF-AN-09, CU-03; RF-US-15, RF-US-17, RF-US-22, RF-US-29, RF-CF-17,
+- **Requerimientos relacionados:** RF-AN-01 a RF-AN-10, CU-03; RF-US-15, RF-US-17, RF-US-22, RF-US-29, RF-CF-17,
   RF-RE-02, RF-GE-10; RNF-20, RNF-24, RNF-26, RNF-30; ADR-0022, ADR-0028, ADR-0037, ADR-0043, ADR-0047, ADR-0048,
   ADR-0049, ADR-0050
 
@@ -106,6 +106,15 @@ errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tr
   (SQLite y PostgreSQL admiten muchos nulos en una columna única). El alta es un
   `insert … on conflict (open_key) do update set occurrences = occurrences + 1, last_at = …`: portable con Kysely.
 - La pantalla muestra «12 veces · la última, hoy 10:05» cuando `occurrences` > 1.
+- **Lo revisado de los errores de la aplicación se borra solo** (RF-AN-10): los años se cuentan desde la revisión
+  (`errorYears` en `paramCatalog.ts`: 1, de 1 a 10; uno guardado fuera de esos límites cuenta como 1).
+  - Un tipo se borra **solo si lo declara** (`isPrunedOnceReviewed`): hoy, `serverError` y `screenError` (también «Otros
+    errores de pantalla», que es del mismo tipo). Uno nuevo no se borra si nadie lo decide. Lo abierto y lo que se cerró
+    solo quedan.
+  - `pruneReviewed` (módulo) borra de a 1000; la tarea del día `pruneReviewedErrors` (ADR-0037) la repite hasta terminar,
+    y cede el turno entre tandas. Como la de Actividad, no borra nada un día que no sigue de cerca al anterior: un reloj
+    adelantado, la aplicación apagada más de una semana o una copia restaurada (`app/daysFollow.ts`).
+  - No deja entrada en la auditoría: lo hace el sistema (RF-AU-02). La de quien la revisó queda.
 
 ### 4. Errores inesperados del servidor (tipo del módulo `serverError`)
 - **Cuándo:** todo error que no es un rechazo esperado mientras se atiende un pedido (`answerError`, el 500), y los que
@@ -217,7 +226,7 @@ src/modules/anomalies/
                          install the catcher), what the host must provide, the tests the host must have
   shared/                plain TypeScript (valibot only): screens and server
     types.ts             AnomalyKindId, AnomalyKindDeclaration<S> { id, data: S, seeWith, reviewWith, title, text(data),
-                         repeat: "once" | "count" }, AnomalyKinds, AnomalyRow (with userId, never an email or a
+                         repeat: "once" | "count", isPrunedOnceReviewed? }, AnomalyKinds, AnomalyRow (with userId, never an email or a
                          name: the host names them), AnomalyViewer { userId, can, require }, ScreenErrorReport, ErrorFrame
     declareKind.ts       declareKind(declaration): keeps the data type of each kind
     buildKinds.ts        buildKinds(hostKinds, generic) → AnomalyKinds; throws on a repeated id or an empty permission
@@ -241,6 +250,8 @@ src/modules/anomalies/
     readAnomaly.ts       readAnomaly(db, setup, { id, viewer }) → AnomalyRow; 404 if not visible
     markReviewed.ts      markReviewed(trx, setup, { id, comment, viewer, now }): 404 if not visible, checks reviewWith
                          through viewer.require, 400 comment_required without a comment, 409 anomaly_not_open
+    pruneReviewed.ts     pruneReviewed(db, setup, { before, max }) → how many it deleted: old reviewed ones, only of the
+                         kinds declared isPrunedOnceReviewed
     recordServerError.ts recordServerError(db, setup, { where, error, version, status, limiter }): never throws
     recordRefusal.ts     recordRefusal(db, setup, { userId, where, code, limiter }): only the codes the host listed
     receiveScreenError.ts receiveScreenError(db, setup, { report, userId, limiter, dayLimiter }) → { kept }
@@ -340,7 +351,7 @@ Dependen: 2 de 1; 3, 4 y 5 de 2; 6 de 5; 7 de 3. 4 y 5 pueden ir en paralelo (ar
 - El frente minificado deja marcos poco legibles: se ubican con la versión.
 - Con dos instancias (RNF-17), cada una cuenta sus topes: el tope real por cuenta es el doble.
 - `redactText` es una regla, no una garantía: un mensaje raro con un dato personal que no reconoce queda guardado
-  (recortado a 300 caracteres) hasta que se revisa.
+  (recortado a 300 caracteres) hasta que se revisa y pasan los años de RF-AN-10.
 - Un permiso quitado con la pantalla abierta puede abrir un «Pedido que la pantalla no ofrece» sin ataque.
 - La convención de importaciones suma `@modules/<m>/client` para el frente.
 
