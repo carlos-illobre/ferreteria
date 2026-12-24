@@ -35,6 +35,10 @@ export const securityLimits = {
 
   // ADR-0043 §5: bytes of an ordinary request (Caddy cuts the same before: deploy/site.caddy).
   requestBytes: 100 * kib,
+  // ADR-0028 §6, S5 SRV-5: letters of an Idempotency-Key (the screens send UUIDs, 36) and answers kept per account
+  // for 24 h (past them the oldest goes), so no account fills the disk with keys.
+  idempotencyKeyLength: 64,
+  idempotencyKeysPerUser: 2000,
   // ADR-0026, ADR-0043 §5: bytes of a photo, already shrunk to WebP (also in deploy/site.caddy).
   photoBytes: 5 * mib,
   // ADR-0025, ADR-0043 §5: bytes of a sheet, .xlsx, .xls or .csv (also in deploy/site.caddy).
@@ -124,6 +128,8 @@ export const securityLimits = {
   // ADR-0048 §6, §8: the closing copy runs every day; with no day open in the shop's hours there is no closing time,
   // and it runs (and the restore test counts from) this time of Argentina.
   backupClosingFallbackTime: { hour: 23, minute: 0 },
+  // S5 SRV-6: after the copies' timer fails (the database locked), the minutes until it tries again.
+  backupTimerRetryMinutes: 5,
 
   // RF-AU-16: the activity settings of Administración may only move within these bounds, so a stolen session with
   // audit.manage cannot erase the record nor stop checking it.

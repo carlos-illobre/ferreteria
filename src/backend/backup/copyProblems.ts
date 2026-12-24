@@ -11,8 +11,7 @@ import { lastGoodCopy, type GoodCopy } from "./lastGoodCopy";
 import { readBackupSettings } from "./readBackupSettings";
 import { reportBackupProblem } from "./reportBackupProblem";
 import { stoppedAnomaly, type StopReason } from "./stoppedAnomaly";
-
-const hourMs = 3_600_000;
+import { uncopiedAlert } from "./uncopiedAlert";
 
 const reasonOf = (error: unknown): StopReason => {
   if (error instanceof DriveError || error instanceof CopyFailure) return error.reason;
@@ -20,38 +19,21 @@ const reasonOf = (error: unknown): StopReason => {
   return "copyFailed";
 };
 
-const isAlerted = async (run: CopyRun, since: string): Promise<boolean> =>
-  (await run.db
-    .selectFrom("backup_run")
-    .select("id")
-    .where("reason", "=", "uncopiedChanges")
-    .where("started_at", ">", since)
-    .executeTakeFirst()) !== undefined;
-
-// The hours since the last good copy, when this failed copy saw changes after it.
-const uncopiedHours = async (run: CopyRun, last: GoodCopy | null): Promise<number | null> => {
+// Whether this failed copy saw changes after the last good one.
+const sawChanges = async (run: CopyRun, last: GoodCopy): Promise<boolean> => {
   const mine = await run.db
     .selectFrom("backup_run")
     .select("raw_sha256")
     .where("id", "=", run.runId)
     .executeTakeFirstOrThrow();
-  if (!last || mine.raw_sha256 === null || mine.raw_sha256 === last.rawSha256) return null;
-  return Math.floor((run.clock().getTime() - Date.parse(last.finishedAt)) / hourMs);
+  return mine.raw_sha256 !== null && mine.raw_sha256 !== last.rawSha256;
 };
 
 const alertUncopied = async (run: CopyRun): Promise<void> => {
   const last = await lastGoodCopy(run.db);
-  const hours = await uncopiedHours(run, last);
-  const { backupUncopiedHours } = await readBackupSettings(run.db, run.target.environment);
-  if (!last || hours === null || hours < backupUncopiedHours || (await isAlerted(run, last.finishedAt)))
-    return;
-  const data = { hours, alertHours: backupUncopiedHours, lastGoodAt: last.finishedAt };
-  await reportBackupProblem(run.db, {
-    reason: "uncopiedChanges",
-    params: { hours },
-    now: run.clock(),
-    anomaly: async () => ({ type: "backupUncopied", data }),
-  });
+  if (!last || !(await sawChanges(run, last))) return;
+  const { backupUncopiedHours: alertHours } = await readBackupSettings(run.db, run.target.environment);
+  await uncopiedAlert(run.db, { last, alertHours, now: run.clock() });
 };
 
 export const copyFailed = async (run: CopyRun, error: unknown): Promise<void> => {

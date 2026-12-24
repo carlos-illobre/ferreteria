@@ -39,6 +39,15 @@ describe("the backups' timer (RF-CF-09, RNF-28)", () => {
     expect(told).toHaveBeenCalledExactlyOnceWith("backupChanged", {});
   });
 
+  it("S5 SRV-6: on a new server (or after a restore), with nothing ever done, the first copies and test run", async () => {
+    const bench = await timerBench("2026-12-14T10:00:00");
+    await backupTimer.start(bench.context, bench.tasks);
+    await vi.advanceTimersByTimeAsync(minutes(60));
+    expect(bench.asked).toEqual(["frequent"]);
+    await vi.advanceTimersByTimeAsync(minutes(7 * 60));
+    expect(bench.asked).toEqual(["frequent", "frequent", "frequent", "closing", "test"]);
+  });
+
   it("RF-CF-09: a copy that wrote nothing (another server held it) is not asked again at once", async () => {
     const bench = await timerBench("2026-12-14T10:59:00");
     await ran(bench.db, { operation: "copy", startedAt: "2026-12-14T09:30:00" });

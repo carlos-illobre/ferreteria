@@ -22,6 +22,7 @@ it.each([
   ["tarea del día: lateOrders", "hacer las tareas del día"],
   ["tarea al arrancar: lists", "arrancar la aplicación"],
   ["lectura de documentos: invoice", "leer una foto"],
+  ["copias de seguridad", "hacer una copia de seguridad"],
   ["canal de eventos", "avisar a las pantallas abiertas"],
   ["GET /api/*", "hacer un pedido a la aplicación"],
 ])("RF-AN-05: «%s» is «%s»", (where, words) => {

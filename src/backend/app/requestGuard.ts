@@ -56,4 +56,8 @@ export const idempotency = createIdempotency<AppEnv>({
   userIdOf: (c) => c.var.session.userId,
   nowOf: (c) => c.var.clock(),
   freesKey: (error) => error instanceof AccessError && error.refusal.code === "confirm_needed",
+  limits: {
+    keyMax: securityLimits.idempotencyKeyLength,
+    keysPerUser: securityLimits.idempotencyKeysPerUser,
+  },
 });
