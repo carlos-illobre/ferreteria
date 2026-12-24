@@ -10,7 +10,7 @@
 ## Cómo se organizó
 
 - **Una tarea, un PR** de una o dos pantallas que van juntas, con las piezas que esas pantallas usan por
-  primera vez, cada una en su lugar definitivo: `lib/ui` si es genérica; `domain/` si es del negocio y
+  primera vez, cada una en su lugar definitivo: `ui-kit/client/ui` si es genérica; `domain/` si es del negocio y
   la usan varias pantallas (ADR-0012); la carpeta de la pantalla si es solo suya.
 - **Cada tarea incluye el celular** de sus pantallas, con los mismos componentes (ADR-0009).
 - **De lo que usa todo a lo que usa poco:** tema y marco, después Vender, después el resto.
@@ -24,7 +24,7 @@
 | T2 | **Vender**: armar la venta y cobrarla (CU-09, CU-07) | T1 | Renglones, total y cobro. Ver el detalle abajo. |
 | T3 | **Vender**: las ventanas (CU-06, CU-09) | T2 | Escanear con la cámara o con el celular (código conocido y desconocido); la ficha del producto; actualizar el código de barras; la foto agrandada con el botón para actualizarla. |
 | T4 | **Productos** y **Ficha de producto** (CU-06, CU-07, CU-08) | T3 | Piezas nuevas: el selector de proveedor (20 o más); la ubicación y el stock mínimo; dar de baja unidades; mandar un producto al pedido. |
-| T4b | Piezas genéricas que faltan | T4 | Completa `lib/ui` con lo que usan las pantallas que faltan, antes del trabajo en paralelo. |
+| T4b | Piezas genéricas que faltan | T4 | Completa `ui-kit/client/ui` con lo que usan las pantallas que faltan, antes del trabajo en paralelo. |
 | T5 | **Planillas** e **Historial de precios** (CU-04, CU-05) | T4 | Usa el selector de proveedor. |
 | T6 | **Inventario** (CU-11) | T3, T4 | Usa el buscador, escanear, dar de baja y la ubicación. |
 | T7 | **Pedidos** y **Pedido** (CU-12) | T3, T4 | Pieza nueva: el calendario. |

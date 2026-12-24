@@ -103,7 +103,7 @@ src/modules/bpmn/
     dependencias amplía esa línea de `src/CONVENTIONS.md` y la regla de ESLint solo para `src/modules/bpmn/client/`.
 - **API del editor:** `<BpmnCanvas model mode="view" | "edit" texts onChange ref />`. El `ref` da `undo`, `redo`,
   `canUndo`, `zoom`, `fit`, `startCreate(kind)`, `addLane`, `load(xml)`, `exportSvg` y `exportPng`.
-  - La pantalla de la aplicación dibuja todo lo de alrededor con `lib/ui`: «Guardar», deshacer, acercar, «Agregar» y
+  - La pantalla de la aplicación dibuja todo lo de alrededor con las piezas del kit: «Guardar», deshacer, acercar, «Agregar» y
     sus hojas.
   - El editor dibuja el lienzo, la caja de nombre y los botones junto al elemento elegido.
 - **Lo que pone Ferrebress:**

@@ -9,7 +9,7 @@
 La aplicación aprobada ofrece «Deshacer» durante 5 segundos en unas 20 acciones (RNF-08). No es
 obligatorio en el MVP: se puede quitar si es caro. Hay dos tipos de acción con Deshacer:
 - **cambios de un valor** (estado de un pedido, bloquear un cliente, foto, ubicación, estado de un
-  reporte): `lib/ui/Toast/saveWithUndo` deshace guardando el valor anterior;
+  reporte): `saveWithUndo` (del kit) deshace guardando el valor anterior;
 - **operaciones que crean registros y mueven stock o plata** (cobrar, anular, guardar un conteo, dar de
   baja, cobrar una cuenta).
 

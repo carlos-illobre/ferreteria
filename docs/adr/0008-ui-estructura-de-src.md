@@ -21,10 +21,7 @@ leyendo pocas carpetas.
 ```
 src/
   frontend/       todo lo que corre en el navegador (raíz de Vite)
-    lib/          reutilizable en otros proyectos: no conoce Ferrebress
-      ui/         componentes visuales y su CSS
-      theme/      tokens, paletas, modo oscuro, fuentes
-      format/     montos, fechas y números (es-AR)
+    lib/          sin negocio: pedidos al servidor, eventos, imágenes, rutas, privacidad
     app/          marco de Ferrebress: rutas, menú, sesión, preferencias
     domain/       piezas del negocio compartidas (ADR-0012)
     features/     una carpeta por caso de uso (sell/, orders/, cash/…)
@@ -38,15 +35,20 @@ src/
       types.ts           los datos que viajan entre frontend y backend (el contrato)
       <rule>.ts          reglas del negocio que usan los dos lados (ADR-0019)
   backend/        una carpeta por caso de uso, con los mismos nombres (ADR-0020)
+  modules/        reutilizable en otros proyectos: no conoce Ferrebress
+    ui-kit/client/   piezas de pantalla y su CSS, tokens, paletas, fuentes, marco (ADR-0055)
+    es-ar/shared/    textos de montos, números y días (ADR-0055)
+    <module>/        permisos, auditoría, ingreso… (ADR-0047 y siguientes)
 ```
 - **Dependencias (las verifica ESLint):** `shared` no importa de `frontend`, de `backend` ni de Preact;
   `frontend` y `backend` no se importan entre sí. Dentro de `frontend`: `lib` no importa de `app`,
   `features`, `domain` ni `shared`; `app` importa de `lib`, `domain`, `features` y `shared`; una
   funcionalidad importa de `lib`, `domain` y `shared`, nunca de otra funcionalidad. Lo que dos
-  funcionalidades comparten sube a `lib` (si es genérico) o a `domain` (si conoce el negocio).
+  funcionalidades comparten sube al kit (si es genérico) o a `domain` (si conoce el negocio).
 - **Módulos reutilizables** (`src/modules/<módulo>/`, alias `@modules`, [ADR-0047](0047-roles-y-permisos.md) §7): debajo de todas las
-  capas y sin saber nada de Ferrebress. `shared` y `frontend` importan solo su `shared/`; `backend`, también su
-  `server/`; el módulo no importa nada de la aplicación ni de otro módulo.
+  capas y sin saber nada de Ferrebress. `shared` importa solo su `shared/`; `frontend`, también su `client/`; `backend`,
+  su `shared/` y su `server/`; el módulo no importa nada de la aplicación ni de otro módulo, salvo de un módulo hoja que
+  declara (ADR-0055 §1).
 - **Reglas del negocio:** nunca dentro de un componente. Las que usan los dos lados, en
   `shared/<feature>/`; el reparto entre `shared` y `backend` está en ADR-0019. El backend las aplica de
   verdad.
@@ -55,5 +57,5 @@ src/
 
 ## Justificación
 - **Agentes:** un caso de uso se trabaja en `frontend/features/<feature>`, `shared/<feature>`,
-  `backend/<feature>` y, como mucho, `frontend/lib/ui`.
-- **Reutilización:** separar `frontend/lib/` a un paquete propio es mover una carpeta.
+  `backend/<feature>` y, como mucho, las piezas de `modules/ui-kit`.
+- **Reutilización:** otro proyecto copia la carpeta de un módulo y lee solo su README.

@@ -16,9 +16,10 @@ distinto y no tiene `triangle-alert`.
 | Fijar una versión vieja de `lucide-preact` | Mismos dibujos | Paquete viejo solo por los íconos; igual hay que verificar uno por uno |
 
 ## Decisión
-Los íconos son los SVG de Lucide 0.460, copiados en `src/frontend/lib/ui/Icon/iconPaths.ts` y dibujados
-por el componente `Icon`. Sin `lucide-preact`. Un ícono nuevo se agrega a ese archivo, con el mismo
-formato.
+Los íconos son los SVG de Lucide 0.460, copiados en `src/modules/ui-kit/client/ui/Icon/iconPaths.ts` (y
+`morePaths.ts` y `auditPaths.ts`, que lo parten para que cada archivo sea corto) y dibujados por el componente `Icon`.
+Sin `lucide-preact`. Un ícono nuevo se agrega ahí, con el mismo formato. Su aviso de licencia está en
+`src/modules/ui-kit/THIRD-PARTY.md`.
 
 ## Justificación
 - **Datos:** solo se incluyen los íconos que se usan, sin depender de que el build descarte los demás.

@@ -25,6 +25,8 @@ else, runs everything. Only a change to a file of the image (per `.dockerignore`
 ```
 src/modules/ui-kit/client/ui/<Name>/                   the kit's pieces: <Name>.tsx + <Name>.module.css
 src/modules/ui-kit/client/ui/index.ts                  the only re-export file (public API of the pieces)
+src/modules/ui-kit/THIRD-PARTY.md                      notices of what the kit copies (Lucide, the fonts): the same
+                                                       texts as src/frontend/public/LICENSES.txt
 src/modules/ui-kit/client/theme/                       tokens, themes, fonts, palettes; the mode/palette fade
 src/modules/ui-kit/client/motion/                      isMotionReduced: the motion setting or the system's
 src/modules/ui-kit/client/store/                       screen stores: createSelection, useStore, useLoaded, runHook

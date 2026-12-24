@@ -1,8 +1,7 @@
 # es-ar module: amounts, numbers and days as Argentina writes them
 
-For the AI agent of **another project**. **Not extracted yet:** the code still lives in `src/shared/money/`,
-`src/shared/dates/` and `src/frontend/lib/format/`. The design and the steps are in
-[ADR-0055](../../../docs/adr/0055-kit-de-pantallas.md). It is what `src/modules/ui-kit/` writes with, and the host's
+For the AI agent of **another project**. **Extracted:** copy `src/modules/es-ar/` as it is; read only this folder. The
+design is in [ADR-0055](../../../docs/adr/0055-kit-de-pantallas.md). It is what `src/modules/ui-kit/` writes with, and the host's
 server uses it too.
 
 ## What it does
@@ -14,7 +13,8 @@ is at 100 % coverage.
 - **Money:** whole pesos, thousands with dots, a true minus sign: `formatMoney(-500)` → «−$ 500»; `formatThousands`,
   `isNegativeMoney`, `parseMoney` («24.600» → 24600).
 - **Numbers:** decimal comma: `formatDecimal`, `parseDecimal`, `formatPercent` («12,5 %»).
-- **Words:** `countText` («1 factura», «0 facturas»), `foldText` (lowercase, no accents), `hasWords` (search).
+- **Words:** `countText` («1 factura», «0 facturas»), `foldText` (lowercase, no accents), `hasWords` (search),
+  `withoutDirectionMarks` (a text from outside, without the marks that turn its direction around).
 - **Days** are ISO strings («2026-12-14»): they compare as text and travel as they are. `addDays`, `daysBetween`,
   `dateOf` (noon UTC, so no time zone moves the day), `isoOf`, `dateText`, `dayMonth`, `dayMonthYear`, `weekdayName`,
   `isoDaySchema` (valibot).
