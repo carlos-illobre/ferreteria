@@ -55,7 +55,7 @@ describe("«Revisar el registro» (GET /api/audit/check)", () => {
     await app.db.deleteFrom("audit_entry").where("id", "=", "i2").execute();
     expect(await checkOf(app)).toEqual({
       isWhole: false,
-      brokenAt: "el final del registro, donde faltan entradas,",
+      brokenAt: null,
     });
   });
 

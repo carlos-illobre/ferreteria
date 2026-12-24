@@ -90,6 +90,9 @@ export const securityLimits = {
   // S5 UI-1, ADR-0052 §6: seconds after losing a permission in which an action that needed it, already on its way, is
   // refused without accusing anyone; longer would hide who keeps trying.
   lostPermissionSeconds: 60,
+  // S4 SRV-10, RF-AU-01: entries an hour one account may leave in Actividad for actions that changed nothing (refused,
+  // cancelled); past it they are only counted in Anomalías. What changes something is always written.
+  auditEmptyPerHour: 60,
   // ADR-0047 §9: days a notice of «Avisos por permiso» shows; shorter would hide what a stolen session did.
   noticeDays: 7,
   // RF-AU-06, RNF-15: days before the server's clock an action's Acted-At may be (the week the shop's internet may be

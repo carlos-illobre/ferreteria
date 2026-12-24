@@ -18,6 +18,7 @@ const receiving: AuditTable = {
     },
   },
   targetsOf: (row) => [{ kind: "supplier", id: String(row["supplier_id"]), name: null }],
+  notPersonal: ["id", "supplier_id", "order_id", "number", "note_day", "created_at", "day"],
 };
 
 const receivingLine: AuditTable = {
@@ -37,6 +38,16 @@ const receivingLine: AuditTable = {
   },
   targetsOf: () => [],
   ignore: ["id"],
+  // What the supplier's paper says, as it was read (S4 SRV-4).
+  personal: ["read_text"],
+  notPersonal: [
+    "receiving_id",
+    "position",
+    "product_id",
+    "quantity_milli",
+    "units_per_pack",
+    "unit_price_e4",
+  ],
 };
 
 export const auditTables = { receiving, receiving_line: receivingLine };

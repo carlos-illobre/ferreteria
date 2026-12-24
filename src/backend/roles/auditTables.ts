@@ -13,15 +13,18 @@ export const auditTables: AuditTablesFile["auditTables"] = {
     },
     targetsOf: (row) => [{ kind: "role", id: String(row["id"]), name: String(row["name"]) }],
     ignore: ["name_key", "created_at"],
+    notPersonal: ["id", "name", "description", "version"],
   },
   role_permission: {
     key: ["role_id", "permission"],
     names: { table: "Permiso de un rol", fields: { role_id: "Rol", permission: "Permiso" } },
     targetsOf: () => [],
+    notPersonal: ["role_id", "permission"],
   },
   user_role: {
     key: ["user_id", "role_id"],
     names: { table: "Rol de una persona", fields: { user_id: "Persona", role_id: "Rol" } },
     targetsOf: () => [],
+    notPersonal: ["user_id", "role_id"],
   },
 };

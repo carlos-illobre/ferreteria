@@ -19,6 +19,7 @@ const parserVat: AuditTable = {
   },
   targetsOf: () => [],
   ignore: ["answered_at"],
+  notPersonal: ["parser_id", "is_with_vat"],
 };
 
 export const auditTables = { supplier, parser_vat: parserVat };

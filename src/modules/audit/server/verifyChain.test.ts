@@ -46,9 +46,10 @@ describe("verifyChain", () => {
       checked: 4,
       since: at(1),
       brokenAt: null,
+      broken: [],
     });
     const { db } = await auditTestHost();
-    expect(await verifyChain(db)).toEqual({ ok: true, checked: 0, since: null, brokenAt: null });
+    expect(await verifyChain(db)).toEqual({ ok: true, checked: 0, since: null, brokenAt: null, broken: [] });
   });
 
   it("RF-AU-13: an entry, a change or a target changed from outside is the first that does not match", async () => {
@@ -59,6 +60,7 @@ describe("verifyChain", () => {
       checked: 2,
       since: at(1),
       brokenAt: brokenAt(3, "e3", 3),
+      broken: [brokenAt(3, "e3", 3)],
     });
     const changed = await logWithFour();
     await changed.updateTable("audit_change").set({ fields: "{}" }).execute();
@@ -101,6 +103,7 @@ describe("verifyChain", () => {
       checked: 4,
       since: at(1),
       brokenAt: brokenAt(5, "e5", 5),
+      broken: [brokenAt(5, "e5", 5)],
     });
     const swapped = await logWithFour();
     await swapped.deleteFrom("audit_entry").where("id", "=", "e4").execute();
@@ -120,11 +123,38 @@ describe("verifyChain", () => {
   it("RF-AU-13, RF-AU-15: after deleting expired entries, the chain is checked from the cut", async () => {
     const db = await logWithFour();
     expect(await pruneEntries(db, { before: at(3), max: 1000 })).toBe(2);
-    expect(await verifyChain(db)).toEqual({ ok: true, checked: 2, since: at(3), brokenAt: null });
+    expect(await verifyChain(db)).toEqual({ ok: true, checked: 2, since: at(3), brokenAt: null, broken: [] });
     await db
       .updateTable("audit_head")
       .set({ pruned_hash: "0".repeat(64) })
       .execute();
     expect((await verifyChain(db)).brokenAt).toEqual(brokenAt(3, "e3", 3));
+  });
+
+  it("S4 SRV-7: after a link that does not match it goes on, so a later change is found too", async () => {
+    const db = await logWithFour();
+    await db
+      .updateTable("audit_entry")
+      .set({ outcome: "rejected" })
+      .where("id", "in", ["e2", "e4"])
+      .execute();
+    expect(await verifyChain(db)).toMatchObject({
+      checked: 1,
+      brokenAt: brokenAt(2, "e2", 2),
+      broken: [brokenAt(2, "e2", 2), brokenAt(4, "e4", 4)],
+    });
+  });
+
+  it("S4 SRV-9: it awaits the host's pause between pages", async () => {
+    const { db } = await auditTestHost();
+    await sealed(
+      db,
+      Array.from({ length: 2001 }, (_, n) => ({ id: `p${n}`, at: at(1) })),
+    );
+    let pauses = 0;
+    const check = await verifyChain(db, { pause: async () => void pauses++ });
+    expect([check.ok, check.checked, pauses]).toEqual([true, 2001, 3]);
+    await db.updateTable("audit_entry").set({ outcome: "rejected" }).where("id", "=", "p10").execute();
+    expect(await verifyChain(db)).toMatchObject({ checked: 10, broken: [{ seq: 11, id: "p10" }] });
   });
 });

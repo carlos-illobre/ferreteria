@@ -9,7 +9,8 @@ import type { Kysely } from "kysely";
 import * as v from "valibot";
 import { genericKindIds, suspiciousRequestData } from "../shared/genericKinds";
 import type { AnomalyKindDeclaration } from "../shared/types";
-import type { AnomalySetup, ErrorLimits } from "./anomalySetup";
+import type { AnomalySetup } from "./anomalySetup";
+import { floodLimit } from "./floodLimit";
 import { openAnomaly } from "./openAnomaly";
 import type { ReportLimiter } from "./reportLimiter";
 import type { AnomalyTables } from "./tables";
@@ -81,15 +82,6 @@ const write = async (
   });
 };
 
-// Whether this one is written, and whether it is the one that goes past a limit.
-const counted = ({ userId, where, code, limiter, now }: Refusal, limits: ErrorLimits) => {
-  const ofCase = limiter.take(`${userId}|${where}|${code}`, now) - limits.recordsPerCaseHour;
-  const ofAccount = limiter.take(userId, now) - limits.recordsPerAccountHour;
-  const isFirst = ofCase === 1 - limits.recordsPerCaseHour;
-  const isCapped = ofCase === 1 || ofAccount === 1;
-  return { isWritten: isFirst || isCapped || (ofCase <= 0 && ofAccount <= 0), isCapped };
-};
-
 export const recordRefusal = async (
   db: Kysely<AnomalyTables>,
   setup: AnomalySetup,
@@ -98,7 +90,11 @@ export const recordRefusal = async (
   try {
     const kind = setup.kinds.get(genericKindIds.suspiciousRequest);
     if (!kind || !setup.suspiciousCodes.includes(refusal.code)) return;
-    const { isWritten, isCapped } = counted(refusal, setup.limits);
+    const { userId, where, code, limiter, now } = refusal;
+    const { isWritten, isCapped } = floodLimit(
+      { userId, of: `${where}|${code}`, limiter, now },
+      setup.limits,
+    );
     if (isWritten) await db.transaction().execute((trx) => write(trx, setup, { kind, refusal, isCapped }));
   } catch {
     // Recording it never changes the refusal the person gets.

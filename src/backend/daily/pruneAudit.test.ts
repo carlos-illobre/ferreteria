@@ -2,51 +2,11 @@
 // force, never sooner than a lowering was announced, all of it that day in batches of 1000; it leaves no entry, and
 // the chain is still checked from the cut.
 import { describe, expect, it } from "vitest";
+import { checkChain } from "@backend/app/auditChainCheck";
 import { confirmedNow } from "@backend/app/confirmFixtures";
 import { postJson } from "@backend/app/postJson";
-import { seededApp } from "@backend/app/seededApp";
-import type { TestApp } from "@backend/app/testApp";
-import { sealEntry } from "@modules/audit/server/sealEntry";
 import { verifyChain } from "@modules/audit/server/verifyChain";
-import { dailyTask } from "./pruneAudit";
-
-const sealedAt = async (app: TestApp, entries: readonly { id: string; at: string }[]): Promise<void> => {
-  for (const { id, at } of entries) {
-    const row = {
-      id,
-      at,
-      user_id: app.userId,
-      session_ref: null,
-      device: "phone",
-      ip: null,
-      route: "POST /api/sell/charge",
-    };
-    const what = { type: "sell.charged", type_group: "Vender", device_at: null, reasons: "[]" };
-    await sealEntry(app.db, {
-      row: { ...row, ...what, outcome: "done", outcome_code: null, summary: null },
-      changes: [],
-      targets: [],
-    });
-  }
-};
-
-const activityApp = async (entries: readonly { id: string; at: string }[]): Promise<TestApp> => {
-  const app = await seededApp();
-  await sealedAt(app, entries);
-  return app;
-};
-
-const run = (app: TestApp, now: string): Promise<void> =>
-  dailyTask({ db: app.db, clock: () => new Date(now), filesDir: app.filesDir });
-
-const idsOf = async (app: TestApp): Promise<string[]> =>
-  (await app.db.selectFrom("audit_entry").select("id").orderBy("seq").execute()).map(({ id }) => id);
-
-const entries = [
-  { id: "old", at: "2021-06-01T12:00:00.000Z" },
-  { id: "mid", at: "2024-06-01T12:00:00.000Z" },
-  { id: "new", at: "2026-12-01T12:00:00.000Z" },
-];
+import { activityApp, entries, idsOf, run, sealedAt } from "./pruneFixtures";
 
 describe("pruning the activity (daily)", () => {
   it("RF-AU-15: with 10 years, nothing that young goes", async () => {
@@ -58,7 +18,7 @@ describe("pruning the activity (daily)", () => {
   it("RF-AU-15: lowered to 3 years, nothing goes until the seventh day; then what is older, and the chain is whole from the cut", async () => {
     const app = await activityApp(entries);
     await confirmedNow(app);
-    await app.request("/api/audit/keeping", postJson({ years: 3 }));
+    await app.request("/api/audit/keeping", postJson({ years: 3, seen: { years: 10, checkDays: 7 } }));
     const kept = await idsOf(app);
     await run(app, "2026-12-22T15:00:00.000Z");
     expect(await idsOf(app)).toEqual(kept);
@@ -75,5 +35,43 @@ describe("pruning the activity (daily)", () => {
     await run(app, "2026-12-16T15:00:00.000Z");
     expect(await idsOf(app)).toEqual(["young"]);
     expect(await verifyChain(app.db)).toMatchObject({ ok: true, checked: 1 });
+  });
+
+  it("S4 SRV-5: the cut its own deletion left is remembered", async () => {
+    const app = await activityApp(entries);
+    await run(app, "2026-12-16T15:00:00.000Z");
+    expect(await app.db.selectFrom("audit_chain_check").selectAll().execute()).toEqual([]);
+    await app.db
+      .insertInto("param")
+      .values({ id: "audit.years", value_e4: 30_000, updated_at: "2026-01-01T00:00:00.000Z" })
+      .execute();
+    await run(app, "2026-12-17T15:00:00.000Z");
+    const head = await app.db.selectFrom("audit_head").selectAll().executeTakeFirstOrThrow();
+    expect(await app.db.selectFrom("audit_chain_check").select(["cut_seq", "cut_hash"]).execute()).toEqual([
+      { cut_seq: head.pruned_seq, cut_hash: head.pruned_hash },
+    ]);
+  });
+
+  it("S4 SRV-6: years read from outside the range (0) count as the initial 10 and delete nothing that young", async () => {
+    const app = await activityApp(entries);
+    await app.db
+      .insertInto("param")
+      .values({ id: "audit.years", value_e4: 0, updated_at: "2020-01-01T00:00:00.000Z" })
+      .execute();
+    await run(app, "2026-12-16T15:00:00.000Z");
+    expect(await idsOf(app)).toEqual(["old", "mid", "new"]);
+  });
+
+  it("S4 UI-5 SRV-9: a check and a deletion never run at once: the check finds the chain whole", async () => {
+    const app = await activityApp([
+      ...Array.from({ length: 2200 }, (_, n) => ({ id: `o${n}`, at: "2010-01-01T12:00:00.000Z" })),
+      ...Array.from({ length: 200 }, (_, n) => ({ id: `y${n}`, at: "2026-12-16T12:00:00.000Z" })),
+    ]);
+    // Whichever starts first, the other waits for it: never a deletion in the middle of a check.
+    const [, found] = await Promise.all([run(app, "2026-12-16T15:00:00.000Z"), checkChain(app.db)]);
+    expect(found.broken).toEqual([]);
+    expect(await idsOf(app)).toHaveLength(200);
+    const [again] = await Promise.all([checkChain(app.db), run(app, "2026-12-17T15:00:00.000Z")]);
+    expect([again.broken, again.check.checked]).toEqual([[], 200]);
   });
 });

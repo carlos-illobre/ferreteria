@@ -132,7 +132,7 @@ errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tr
 - **No falla nunca:** se escribe en una sentencia propia, después de que la transacción del pedido se revirtió; si la
   base es lo que falla, queda solo el registro del servicio. Con la base bloqueada o el disco lleno
   (`isDatabaseStuck`), otra escritura volvería a frenar todo el servidor: la falla espera en memoria, la última de cada
-  lugar, y se escribe con su hora cuando una acción pudo escribir (`tellWaiting`). No se llama a sí mismo.
+  lugar, y se escribe con su hora cuando una acción pudo escribir (`onceDatabaseIsBack`). No se llama a sí mismo.
 
 ### 5. Errores inesperados en la pantalla (tipo del módulo `screenError`)
 - **Quién los atrapa:** `client/catchScreenErrors.ts` (TypeScript con el DOM, sin Preact) escucha `error` y

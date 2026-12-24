@@ -198,6 +198,20 @@ src/modules/audit/
   `403 confirm_needed` (el paso normal antes de confirmar); una respuesta repetida por `Idempotency-Key`; y
   los rechazos que la pantalla nunca provoca, que Ferrebress manda a Anomalías (§5). Lo que cambió una fila de `edits`
   se escribe siempre, termine como termine.
+- **No es una acción lo que no cambió nada:** una ruta con `edits` que termina bien sin cambiar una fila ni escribir en
+  otra tabla no deja entrada (guardar lo que ya estaba). Un paso que deja algo preguntado lo dice con
+  `auditSummary({ isStep: true })`. La vuelta de Google de «Conectar» sin un comienzo de esa sesión tampoco: es un enlace
+  que alguien abrió.
+- **Tope de lo que no cambia nada** (`securityLimits.auditEmptyPerHour`, 60 por cuenta y hora): lo rechazado o cancelado
+  de más no se escribe, se cuenta en la anomalía `auditFlood`, con quién, qué pidió y cuántas veces. El tope nunca toca lo
+  que cambió algo: eso se escribe siempre.
+- **Si la entrada no se puede escribir** (base bloqueada, disco lleno), la respuesta es la del manejador: la acción ya
+  está hecha y un error haría repetirla. Queda en el registro del servicio y en la anomalía `auditUnwritten`, con quién y
+  qué; con la base bloqueada, se anota ahí cuando vuelve (`onceDatabaseIsBack`, ADR-0052 §4). Las dos anomalías se ven
+  con `anomalies.security`, y una catarata las escribe con los mismos topes que un pedido sospechoso (`floodLimit`,
+  ADR-0052 §6): la primera vez de cada ruta, siempre.
+- **Filas que una acción borra y vuelve a crear** (`isReplaced`: los renglones de un pedido en borrador): cuentan como un
+  cambio cada una, con solo lo distinto, o como ninguno.
 - No guarda el cuerpo del pedido: lo que cambió sale de la base.
 - Tablas del módulo (ADR-0022: solo `text` e `integer`, estrictas; JSON como texto):
   - `audit_entry`:
@@ -251,19 +265,35 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
     en PostgreSQL.
   - Después lee la cabeza, escribe la entrada y sus cambios y guarda la cabeza nueva.
 - **Revisión:**
-  - `verifyChain` recorre desde el último corte (`pruned_seq`, `pruned_hash`) y dice cuántas revisó o la primera que
-    no coincide;
-  - «Revisar el registro» (P-21) la corre;
-  - la tarea del día la corre entera cada N días (RF-AU-16) y, si no coincide, abre la anomalía de §5;
+  - `verifyChain` recorre desde el último corte (`pruned_seq`, `pruned_hash`) y dice cuántas revisó antes de la primera
+    que no coincide, y cada una que no coincide (hasta 100): después de un eslabón roto sigue desde esa entrada como
+    está guardada, así un cambio posterior también se ve. Entre páginas cede el turno, para no frenar otros pedidos;
+  - la aplicación además exige lo que ya sabía (`audit_chain_check`): que la cabeza no retroceda y que la entrada que
+    vio en su última revisión siga con el mismo `hash`, y que el corte sea el que dejó su propio borrado de vencidas
+    (ninguno mientras no borró nada). Así, borrar las últimas entradas y mover la cabeza, o borrar las primeras y mover
+    el corte, se nota sin rehacer ningún `hash`;
+  - «Revisar el registro» (P-21) la corre; la tarea del día, entera cada N días (RF-AU-16), y abre la anomalía de §5 por
+    cada entrada desde la que no coincide. Una revisión y el borrado de vencidas nunca corren a la vez: un borrado en
+    el medio se vería como un eslabón roto;
   - con unas 33.000 entradas por año, son menos de 3 s a los 10 años.
-- **Copias:** los metadatos de cada copia (ADR-0048 §4) suman `audit: { seq, hash }`, la cabeza al copiar. Comparar
-  una copia vieja con la base muestra si alguien rehízo la cadena hacia atrás.
-- **Límite honesto:** el administrador del servidor puede cambiar la base y rehacer la cadena entera; solo lo muestra
-  compararla con una copia. Lo que escribe con `sql.sh`, una herramienta de emergencia, no se registra.
+- **Copias:** los metadatos de cada copia (ADR-0048 §4) suman `audit: { seq, hash }`, la cabeza al copiar. Después de
+  cada copia buena, la aplicación compara el final de la cadena de las 3 copias anteriores que siguen en Drive con la
+  base, usando la sesión de Drive que la copia ya abrió: si esa entrada tiene otro `hash`, alguien rehízo la cadena
+  hacia atrás. Un final de otra línea de tiempo (una copia restaurada después) no dice nada. Sin Drive conectado no se
+  compara, y la revisión de la cadena sigue igual.
+- **Límite honesto:** quien controla el servidor puede cambiar la base, rehacer la cadena entera y también lo que la
+  aplicación sabía de ella; lo nota la comparación con las copias de Drive, pero solo hasta el final de la última copia,
+  y quien controla el servidor tiene también la sesión de Drive, así que podría cambiar las copias. Lo que no puede
+  cambiar es una copia que ya se bajó o se guardó fuera (`resguardo-produccion/`, la copia anual): compararla a mano
+  es la prueba final (la guía del servidor dice cómo). Lo que escribe con `sql.sh`, una herramienta de emergencia, no
+  se registra.
 
 ### 7. Cuánto se guarda
 - En Administración, con permiso exclusivo `audit.manage` y confirmación. Inicial 10 años; mínimo 2 y máximo 10, en
   el archivo de configuración de seguridad (`src/shared/security/securityLimits.ts`, RF-CF-17, ADR-0049 §6; RF-AU-15).
+- **Un valor fuera de rango en la base** (los años, los días de la revisión, los años de antes de bajarlo, escritos por
+  fuera de la aplicación) cuenta como el inicial: nunca borra nada ni saltea la revisión. No abre una anomalía; la
+  pantalla muestra el valor que rige.
 - **Bajarlo rige a los 7 días.** El parámetro guarda el valor nuevo y desde cuándo rige. Además abre un aviso por
   permiso (ADR-0047 §9) para quien tiene `audit.manage`, arriba de Administración (P-16): «Se cambió cuánto se guarda la
   actividad: de 10 a 3 años, rige desde el 27 de diciembre.». Subirlo rige enseguida.
@@ -279,11 +309,18 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
   sus valores.
 - **Qué es personal** lo declara Ferrebress por tabla (`personal` en `auditTables.ts`). Hoy, según el esquema:
   - `customer`: `name`, `description` (texto libre), `cuit`, `logo_hash` (el logo puede ser una foto);
-  - `supplier`: `name`.
+  - `supplier`: `name`;
+  - **texto libre que puede nombrarlos:** el motivo de una anulación (`sale.void_reason`) o de una devolución
+    (`sale_return.reason`), lo leído de un remito (`receiving_line.read_text`), el nombre y el comprobante de un costo fijo
+    (`fixed_cost.name`, `receipt_name`), el mensaje de una sugerencia y el título de la pantalla de donde salió
+    (`feedback_report.message`, `from_title`: puede ser el nombre del cliente), y el comentario de una anomalía. La entrada
+    dice que se escribió; se lee donde corresponde (el motivo, en la venta).
 
-  Los clientes no tienen hoy teléfono, correo, DNI ni dirección: si se suman, se suman a la lista. En una tabla con
-  `personal`, cada columna se clasifica (`personal` o `notPersonal`); una prueba compara con las columnas de la tabla y
-  falla si una nueva no está en ninguna de las dos.
+  Los clientes no tienen hoy teléfono, correo, DNI ni dirección: si se suman, se suman a la lista. **Cada columna de toda
+  tabla de `edits`** se clasifica (`personal`, `notPersonal`, `secret` o `ignore`); una prueba compara con las columnas de
+  la tabla y falla si una no está en ninguna.
+- **Nada guardado que limpiar:** hoy solo existe una base de pruebas, con datos inventados. Antes de que haya datos reales
+  no hay entradas con esos textos, así que no hace falta corregir ninguna (la cadena no lo permitiría).
 - **Así se cumple una supresión sin cifrar** (Ley 25.326, art. 16): el registro no tiene nada personal de ese cliente
   o proveedor, así que no hay nada que borrar. Queda que alguien cambió algo de un cliente con tal id.
 - **Lo que sí se guarda tal cual:** la cuenta de quien actuó (nombre y correo del personal, en `authorized_user`, con
@@ -323,7 +360,7 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
 | Por mes (22 días) | 150 × ~0,7 KB × 22, más 20 % de índices | ~3 MB |
 | A los 10 años | — | ~330 MB (la copia, comprimida, 70–110 MB) |
 
-- Supuesto medido nuevo (RNF-20) `audit.bytesPerMonth`: ≤ 3 MB; revisar si pasa de 5 MB. Entra en el ≤ 10 MB de
+- Supuesto medido nuevo (RNF-20) `audit.bytesPerMonth` (la suma de `audit.bytes`, lo que ocupa cada entrada): ≤ 3 MB; revisar si pasa de 5 MB. Entra en el ≤ 10 MB de
   RNF-27.
 - **CPU:** cada acción suma dos lecturas por escritura en las pocas tablas de `edits`, el JSON y un `sha256`: menos de
   1 ms. Sin temporizadores: todo corre en un pedido o en la tarea del día que ya existe.

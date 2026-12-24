@@ -102,15 +102,18 @@ test("no activity yet", async ({ page }) => {
   await shot(page, "audit-empty");
 });
 
-// RF-AU-13: «Revisar el registro» and its two answers.
+// RF-AU-13: «Revisar el registro» and its answers; S4 UI-18: the last entries missing; S4 UI-9: the check that does
+// not come back, over the list.
 for (const [query, name] of [
   ["", "audit-check-whole"],
   ["?audit=changed", "audit-check-changed"],
+  ["?audit=missing", "audit-check-missing"],
+  ["?audit=checkFails", "audit-check-failed"],
 ] as const) {
   test(`check ${name}`, async ({ page }) => {
     await openAudit(page, query);
     await page.getByRole("button", { name: "Revisar el registro" }).click();
-    await page.getByText(/no coincide\.|está completo:/).waitFor();
+    await page.getByText(/no coincide\.|está completo:|faltan las últimas|No se pudo revisar/).waitFor();
     await shot(page, name);
   });
 }

@@ -24,10 +24,11 @@ const lastEntry = async (app: SalesApp): Promise<AuditEntryDetail> =>
 const sale = { kind: "sale", id: "s1", name: "Venta de $ 20.100" };
 
 describe("the audit of voiding and returning", () => {
-  it("RF-AU-05: a void, with its reason before and after, the sale and what went back to the stock", async () => {
+  it("RF-AU-05, S4 SRV-4: a void, that it had a reason, the sale and what went back to the stock", async () => {
     const app = await withSale();
-    await app.post("void", { saleId: "s1", reason: "Se equivocó de producto" });
+    await app.post("void", { saleId: "s1", reason: "Lo devolvió Cliente Inventado, 11-5555-0000" });
     const entry = await lastEntry(app);
+    expect(JSON.stringify(entry)).not.toMatch(/Inventado|5555/);
     expect(entry).toMatchObject({
       type: "sales.voided",
       outcome: "done",
@@ -39,7 +40,7 @@ describe("the audit of voiding and returning", () => {
           kind: "update",
           fields: {
             voided_at: [null, "2026-12-16T15:00:00.000Z"],
-            void_reason: [null, "Se equivocó de producto"],
+            void_reason: { changed: true },
           },
         },
       ],
@@ -62,7 +63,7 @@ describe("the audit of voiding and returning", () => {
     expect(phraseOf(entry)).toBe("Anuló una venta");
   });
 
-  it("RF-AU-05: a return, with what was given back, the sale named by its total and the products back", async () => {
+  it("RF-AU-05, S4 SRV-4: a return, with what was given back, the sale named by its total and the products back", async () => {
     const app = await withSale();
     await app.post("return", {
       saleId: "s1",
@@ -77,7 +78,7 @@ describe("the audit of voiding and returning", () => {
         {
           table: "sale_return",
           kind: "insert",
-          fields: { sale_id: [null, "s1"], reason: [null, "Vino fallado"], amount_cents: [null, 301_500] },
+          fields: { sale_id: [null, "s1"], reason: { changed: true }, amount_cents: [null, 301_500] },
         },
       ],
       targets: [sale],

@@ -100,6 +100,8 @@ server/   kysely; only the host's backend imports it
   receiveScreenError.ts  receiveScreenError(db, setup, { report, userId, limiter, dayLimiter, now }) → { kept }
   reportLimiter.ts  createReportLimiter(windowMs?) → take(key, now): how many of this key (an error, an account) in this
                     hour, or in this window (dayMs)
+  floodLimit.ts     floodLimit({ userId, of, limiter, now }, limits) → { isWritten, isCapped }: the rule of
+                    recordRefusal, for a host's own counted kinds that a flood may open
   errorKey.ts       errorKey(signature): its sha256, 16 hexadecimal characters
   anomaliesFixtures.ts   the module's own test helpers (in-memory SQLite, an invented host with two kinds)
 client/   DOM TypeScript, no framework; the host's screens import it

@@ -10,6 +10,8 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
 - **RF-AU-01** `[SI]` **Cada acción de una persona es una entrada** del registro: todo pedido que cambia algo, hecho
   desde una pantalla con la sesión de esa persona. Una funcionalidad nueva no queda afuera sin decirlo: una prueba falla
   si una ruta que cambia algo no declara su acción (RF-AU-20).
+  Lo que no cambió nada no es una acción. Lo rechazado se registra hasta un tope por cuenta y hora; lo de más se cuenta
+  en Anomalías. Lo que cambió algo se registra siempre, sin tope.
 - **RF-AU-02** `[SI]` **Lo que el sistema hace solo no se registra:** copias de seguridad programadas, tareas del día,
   limpiezas, tareas al arrancar. Si algo de eso falla, es una anomalía. Tampoco lo hecho por la terminal del servidor
   (`sql.sh`, que es una herramienta de emergencia, ni una restauración, que deja solo su aviso, ADR-0048).
@@ -75,9 +77,10 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
   administrador puede rehacer la cadena entera; solo lo muestra compararla con una copia anterior.
 - **RF-AU-14** `[SI]` **Datos personales:**
   - **de clientes y proveedores, sin valores:** sus campos personales (hoy: nombre, descripción, CUIT y logo del
-    cliente; nombre del proveedor) quedan solo como «cambió». Así, una supresión (Ley 25.326, art. 16) no tiene nada
+    cliente; nombre del proveedor) y todo texto libre que pueda nombrarlos (un motivo, lo leído de un remito, el nombre
+    de un costo fijo) quedan solo como «cambió»: el texto se lee donde corresponde. Así, una supresión (Ley 25.326, art. 16) no tiene nada
     que borrar en el registro. Qué campo es personal lo declara la aplicación por tabla, y una prueba falla si una
-    columna nueva de esas tablas no está clasificada;
+    columna de una tabla registrada no está clasificada;
   - **del personal y la IP, como están:** la cuenta de quien actuó (nombre y correo) y la IP se leen hasta que la
     entrada vence. Una supresión de una cuenta del personal no borra lo que esa persona hizo: se conserva para proteger
     derechos e intereses legítimos de terceros (art. 16 inc. 5);

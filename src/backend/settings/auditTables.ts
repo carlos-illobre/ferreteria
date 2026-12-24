@@ -17,5 +17,6 @@ export const auditTables: Record<string, AuditTable> = {
     },
     targetsOf: () => [],
     ignore: ["updated_at"],
+    notPersonal: ["user_id", "is_motion_on", "palette", "color_mode"],
   },
 };

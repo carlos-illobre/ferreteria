@@ -19,6 +19,10 @@ export interface ActionContext {
   edits: ReadonlySet<string>;
   // Changes kept: written outside a transaction, or in one already committed.
   changes: NotedChange[];
+  // Whether it wrote rows of a table it does not edit: the system's part of the action.
+  hasOtherWrites: boolean;
+  // auditSummary said it counts although nothing changed.
+  isStep: boolean;
   // Changes of each open transaction, by its connection: kept on commit, dropped on rollback.
   open: Map<DatabaseConnection, NotedChange[]>;
   counts: Record<string, number>;
@@ -34,6 +38,8 @@ export const newAction = (type: string, edits: readonly string[]): ActionContext
   type,
   edits: new Set(edits),
   changes: [],
+  hasOtherWrites: false,
+  isStep: false,
   open: new Map(),
   counts: {},
   targets: [],

@@ -17,7 +17,7 @@ import type { Clock } from "./clock";
 import { commonRoutes } from "./commonRoutes";
 import type { FeatureModules } from "./featureModules";
 import type { ServerMetrics } from "./metrics";
-import { tellWaiting } from "./recordFailure";
+import { onceDatabaseIsBack } from "./onceDatabaseIsBack";
 import { answerError, apiVersionCheck, bodyLimit, idempotency } from "./requestGuard";
 import { signin } from "./signin";
 import { staticFrontend } from "./staticFrontend";
@@ -38,7 +38,7 @@ const prefixOf = (path: string): string => `/api/${path.split("/")[1]}`;
 // S5 SRV-9: an action that could write says the database is back: what failed meanwhile is told then.
 const tellOnceBack: MiddlewareHandler<AppEnv> = async (c, next) => {
   await next();
-  if (!isRead(c.req.method) && c.res.ok) await tellWaiting(c.var.db);
+  if (!isRead(c.req.method) && c.res.ok) await onceDatabaseIsBack.tell(c.var.db);
 };
 
 export const createServer = (deps: ServerDeps): Hono<AppEnv> => {

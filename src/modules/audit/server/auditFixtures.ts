@@ -38,6 +38,11 @@ const setupOf = (db: () => TestDb, strict: boolean): AuditSetup<Env> => {
     reasonsOf: async () => (permissions) =>
       permissions.map((permission) => ({ permission, name: permission, grantedBy: [], confirmation: null })),
     skip: (_c, { status }) => status === 401,
+    isTooMany: async () => false,
+    onUnwritten: async (_c, { error }) => {
+      throw error;
+    },
+    onWritten: () => undefined,
     now: () => "2026-12-22T12:00:00.000Z",
     newId: () => `entry-${++ids}`,
     strict,

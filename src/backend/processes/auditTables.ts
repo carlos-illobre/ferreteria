@@ -20,5 +20,6 @@ export const auditTables: AuditTablesFile["auditTables"] = {
     },
     targetsOf: (row) => [{ kind: "diagram", id: String(row["id"]), name: String(row["name"]) }],
     ignore: ["xml", "name_key", "created_at", "updated_at", "updated_by"],
+    notPersonal: ["id", "name", "description", "xml_bytes", "xml_sha256", "elements", "version"],
   },
 };

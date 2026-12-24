@@ -62,6 +62,8 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   | Anomalía | Cómo se agrupa |
   |---|---|
   | Registro cambiado por fuera de la aplicación (RF-AU-13) | Una por entrada desde la que no coincide |
+  | Una acción no quedó en Actividad: no se pudo escribir su entrada (ADR-0050 §4) | Una por cuenta y día, con qué pidió y cuántas veces |
+  | Demasiadas acciones que no cambiaron nada desde una cuenta (RF-AU-01) | Una por cuenta y día, con qué pidió de más y cuántas veces |
   | Pedido que la pantalla no ofrece: algo que los permisos de la persona no dejan, o armado como la pantalla nunca lo manda (RF-AU-11); un texto demasiado largo o un monto mal escrito, no | Una por cuenta y día, con cuántas veces y qué pedidos |
   | Demasiados reportes de errores desde una cuenta (RF-AN-07) | Una por cuenta y día, con cuántas veces |
 

@@ -1,5 +1,5 @@
 // What Costos fijos leaves in the audit (RF-AU-05, RF-AU-10; ADR-0050 §1, §1.2 and §3): saving a cost and confirming
-// a recurring one, with the cost named as it was saved; reading a receipt's photo is no action (RF-AU-03).
+// a recurring one, with the cost only by its id; reading a receipt's photo is no action (RF-AU-03).
 import { describe, expect, it } from "vitest";
 import { entriesOf, phraseOf } from "@backend/app/auditLogFixtures";
 import { postJson } from "@backend/app/postJson";
@@ -24,7 +24,7 @@ const lastEntry = async (app: TestApp): Promise<AuditEntryDetail> =>
   (await entriesOf(app.db)).at(-1) as AuditEntryDetail;
 
 describe("the audit of Costos fijos", () => {
-  it("RF-AU-05: a cost saved, as it was written, named as it was saved", async () => {
+  it("RF-AU-05: a cost saved, S4 SRV-4: without its name, which may be of whoever is paid", async () => {
     const app = await testApp();
     const { id } = (await (await post(app, "add", cost)).json()) as { id: string };
     const entry = await lastEntry(app);
@@ -36,12 +36,16 @@ describe("the audit of Costos fijos", () => {
           table: "fixed_cost",
           key: { id },
           kind: "insert",
-          fields: { name: [null, "Luz"], amount_cents: [null, 8_640_025], paid_day: [null, "2026-12-07"] },
+          fields: {
+            name: { changed: true },
+            amount_cents: [null, 8_640_025],
+            paid_day: [null, "2026-12-07"],
+          },
         },
       ],
-      targets: [{ kind: "fixedCost", id, name: "Luz" }],
+      targets: [{ kind: "fixedCost", id, name: null }],
     });
-    expect(phraseOf(entry)).toBe("Cargó el costo fijo luz");
+    expect(phraseOf(entry)).toBe("Cargó un costo fijo");
   });
 
   it("RF-AU-10: a category that is not one of Administración's is kept as not done", async () => {
@@ -73,9 +77,9 @@ describe("the audit of Costos fijos", () => {
       changes: [
         { table: "fixed_cost", key: { id }, kind: "update", fields: { paid_day: [null, "2026-12-16"] } },
       ],
-      targets: [{ kind: "fixedCost", id, name: "Agua" }],
+      targets: [{ kind: "fixedCost", id, name: null }],
     });
-    expect(phraseOf(entry)).toBe("Confirmó el pago del costo fijo agua");
+    expect(phraseOf(entry)).toBe("Confirmó el pago de un costo fijo");
     await post(app, "confirm", { costId: id });
     const again = await lastEntry(app);
     expect(again).toMatchObject({ outcome: "rejected", outcomeCode: "cost_already_confirmed", changes: [] });

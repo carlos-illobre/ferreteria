@@ -18,6 +18,16 @@ import type { AnomalyData, AnomalyType } from "./types";
 type BackupType = keyof typeof backupAnomalyKinds;
 
 const samples: { [T in Exclude<AnomalyType, BackupType>]: [data: AnomalyData<T>, text: string] } = {
+  auditUnwritten: [{ requests: [{ where: "POST /api/sell/charge", times: 2 }] }, "POST /api/sell/charge (2)"],
+  auditFlood: [
+    {
+      requests: [
+        { where: "a", times: 1 },
+        { where: "b", times: 3 },
+      ],
+    },
+    "a (1), b (3)",
+  ],
   auditChainBroken: [{ seq: 18240, at: null }, "Desde la entrada 18240 de Actividad"],
   sheetWithoutParser: [{ sheetId: "s1", sheets: [{ name: "Hoja1", rows: 2 }] }, "Hojas: 1"],
   sheetTwoParsers: [
@@ -88,7 +98,7 @@ describe("the anomaly catalog", () => {
 
   it("RF-AN-04: every kind of the business is seen with anomalies.view and reviewed with anomalies.resolve, once per case", () => {
     for (const kind of Object.values(anomalyKindsById).filter(
-      ({ id }) => id in samples && id !== "auditChainBroken",
+      ({ id, seeWith }) => id in samples && !seeWith.endsWith(".security"),
     ))
       expect([kind.seeWith, kind.reviewWith, kind.repeat]).toEqual([
         "anomalies.view",
@@ -98,9 +108,19 @@ describe("the anomaly catalog", () => {
     expect(anomalySeerOf("lateOrder")).toBe("anomalies.view");
   });
 
-  it("RF-AU-13 RF-AN-04: the record changed outside the app, only with «Anomalías de seguridad», once per entry", () => {
-    const { seeWith, reviewWith, repeat } = anomalyKindsById.auditChainBroken;
-    expect([seeWith, reviewWith, repeat]).toEqual(["anomalies.security", "anomalies.security", "once"]);
+  it("RF-AU-13 RF-AN-04: what is wrong with the record, only with «Anomalías de seguridad»: changed outside the app, once per entry", () => {
+    const { auditChainBroken, auditUnwritten, auditFlood } = anomalyKindsById;
+    const how = [auditChainBroken, auditUnwritten, auditFlood].map((kind) => [
+      kind.seeWith,
+      kind.reviewWith,
+      kind.repeat,
+    ]);
+    const security = ["anomalies.security", "anomalies.security"];
+    expect(how).toEqual([
+      [...security, "once"],
+      [...security, "count"],
+      [...security, "count"],
+    ]);
   });
 
   it("RF-AN-04: Anomalías opens with any permission that sees a kind, also the copies', the errors' and security's", () => {

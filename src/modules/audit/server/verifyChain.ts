@@ -1,6 +1,8 @@
 // «Revisar el registro» (ADR-0050 §6, RF-AU-13): walks the chain from the last cut up to the head, a page at a time,
-// hashing each entry again from its rows (chainHash), and says how many matched or the first that does not: one
-// changed, deleted or put in from outside, the last ones missing, or one past the head.
+// hashing each entry again from its rows (chainHash), and says how many matched before the first that does not, and
+// every one that does not (up to brokenMax): changed, deleted or put in from outside, the last ones missing, or past
+// the head. After a link that does not match it goes on from that entry as it is stored, so a later change is found
+// too. Between pages it awaits the host's pause, so a long walk lets other work run.
 import type { Kysely } from "kysely";
 import type { AuditBrokenLink, ChainCheck } from "../shared/types";
 import { chainHash } from "./chainHash";
@@ -19,10 +21,17 @@ interface Link {
 interface Walk {
   checked: number;
   since: string | null;
-  brokenAt: AuditBrokenLink | null;
+  broken: AuditBrokenLink[];
+}
+
+export interface VerifyOptions {
+  // Awaited between pages (the host yields its turn there).
+  pause?: () => Promise<void>;
 }
 
 const pageSize = 1000;
+// The most links that do not match one walk reports.
+export const brokenMax = 100;
 
 const pageAfter = (db: Kysely<AuditTables>, after: number, head: Head): Promise<EntryRow[]> =>
   db
@@ -52,18 +61,19 @@ const rowsOf = async (db: Kysely<AuditTables>, ids: readonly string[]) => {
   return (id: string): EntryRows => byEntry.get(id) as EntryRows;
 };
 
-// The index of the first entry of the page that does not follow the link before it, or -1.
-const firstBroken = async (
+// The entries of the page that do not follow the link before them; each next one is checked from the entry before
+// it as stored.
+const brokenOf = async (
   db: Kysely<AuditTables>,
   link: Link,
   page: readonly EntryRow[],
-): Promise<number> => {
+): Promise<EntryRow[]> => {
   const rows = await rowsOf(
     db,
     page.map(({ id }) => id),
   );
   let previous = link;
-  return page.findIndex(({ hash, ...entry }) => {
+  return page.filter(({ hash, ...entry }) => {
     const matches =
       entry.seq === previous.seq + 1 &&
       entry.prev_hash === previous.hash &&
@@ -73,39 +83,34 @@ const firstBroken = async (
   });
 };
 
-// One page checked from the link before it: the next link, or where it broke and how many matched first.
-const checkPage = async (
-  db: Kysely<AuditTables>,
-  link: Link,
-  page: readonly EntryRow[],
-): Promise<{ link: Link; broken: { index: number; at: AuditBrokenLink } | null }> => {
-  const index = await firstBroken(db, link, page);
-  const entry = page[index];
-  if (entry === undefined) return { link: page.at(-1) as EntryRow, broken: null };
-  return { link, broken: { index, at: { seq: entry.seq, id: entry.id, at: entry.at } } };
-};
-
 // The walk ended at link: the head must be that same entry, or the ones after it are missing.
 const missingAfter = (link: Link, head: Head): AuditBrokenLink | null =>
   link.seq === head.seq && link.hash === head.hash ? null : { seq: link.seq + 1, id: null, at: null };
 
-const walk = async (db: Kysely<AuditTables>, head: Head): Promise<Walk> => {
+const linkOf = ({ seq, id, at }: EntryRow): AuditBrokenLink => ({ seq, id, at });
+
+// A page walked: until the first link that does not match, the entries count as checked.
+const tally = (walked: Walk, page: readonly EntryRow[], broken: readonly EntryRow[]): void => {
+  walked.since ??= (page[0] as EntryRow).at;
+  const first = broken[0];
+  if (walked.broken.length === 0) walked.checked += first === undefined ? page.length : page.indexOf(first);
+  walked.broken.push(...broken.map(linkOf));
+};
+
+const walk = async (db: Kysely<AuditTables>, head: Head, pause: () => Promise<void>): Promise<Walk> => {
   let link: Link = { seq: head.pruned_seq, hash: head.pruned_hash };
-  let checked = 0;
-  let since: string | null = null;
+  const walked: Walk = { checked: 0, since: null, broken: [] };
   for (
     let page = await pageAfter(db, link.seq, head);
     page.length > 0;
     page = await pageAfter(db, link.seq, head)
   ) {
-    since ??= (page[0] as EntryRow).at;
-    const step = await checkPage(db, link, page);
-    if (step.broken !== null)
-      return { checked: checked + step.broken.index, since, brokenAt: step.broken.at };
-    checked += page.length;
-    link = step.link;
+    tally(walked, page, await brokenOf(db, link, page));
+    link = page.at(-1) as EntryRow;
+    await pause();
   }
-  return { checked, since, brokenAt: missingAfter(link, head) };
+  const missing = missingAfter(link, head);
+  return { ...walked, broken: missing === null ? walked.broken : [...walked.broken, missing] };
 };
 
 // An entry past the head, in one statement so an action sealed meanwhile is never taken for one.
@@ -118,9 +123,21 @@ const pastHead = (db: Kysely<AuditTables>): Promise<AuditBrokenLink | undefined>
     .limit(1)
     .executeTakeFirst();
 
-export const verifyChain = async (db: Kysely<AuditTables>): Promise<ChainCheck> => {
+const noPause = (): Promise<void> => Promise.resolve();
+
+export const verifyChain = async (
+  db: Kysely<AuditTables>,
+  options: VerifyOptions = {},
+): Promise<ChainCheck> => {
   const head = await db.selectFrom("audit_head").selectAll().executeTakeFirstOrThrow();
-  const { checked, since, brokenAt } = await walk(db, head);
-  const broken = brokenAt ?? (await pastHead(db)) ?? null;
-  return { ok: broken === null, checked, since, brokenAt: broken };
+  const walked = await walk(db, head, options.pause ?? noPause);
+  const past = await pastHead(db);
+  const broken = (past === undefined ? walked.broken : [...walked.broken, past]).slice(0, brokenMax);
+  return {
+    ok: broken.length === 0,
+    checked: walked.checked,
+    since: walked.since,
+    brokenAt: broken[0] ?? null,
+    broken,
+  };
 };

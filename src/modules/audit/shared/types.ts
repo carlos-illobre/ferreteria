@@ -25,6 +25,8 @@ export interface AuditSummary {
   counts?: Readonly<Record<string, number>>;
   targets?: readonly AuditTarget[];
   rejected?: string;
+  // The action counts although it changed nothing (S4 SRV-14): it left something asked or waiting for the person.
+  isStep?: boolean;
 }
 
 // An entry as a list shows it: enough for its type's text(entry).
@@ -117,11 +119,13 @@ export interface AuditBrokenLink {
   at: string | null;
 }
 
-// What checking the chain found (ADR-0050 §6, RF-AU-13): how many entries matched since the last cut, the instant of
-// the first one checked (null with none) and the first that does not match (null when the chain is whole).
+// What checking the chain found (ADR-0050 §6, RF-AU-13): how many entries matched since the last cut before the first
+// that does not, the instant of the first one checked (null with none), the first that does not match (null when the
+// chain is whole) and every one that does not, the first included (up to 100).
 export interface ChainCheck {
   ok: boolean;
   checked: number;
   since: string | null;
   brokenAt: AuditBrokenLink | null;
+  broken: readonly AuditBrokenLink[];
 }

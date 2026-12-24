@@ -51,6 +51,10 @@ const Keeping = ({ loaded }: { loaded: AuditKeeping }): JSX.Element => {
             setData(saved);
             setIsOpen(false);
           }}
+          onStale={() => {
+            setIsOpen(false);
+            void getAuditKeeping().then((fresh) => fresh && setData(fresh));
+          }}
           onClose={() => setIsOpen(false)}
         />
       )}
