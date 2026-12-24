@@ -1,1 +1,0 @@
-import{fr as e}from"./index-qkMmYxM5.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
