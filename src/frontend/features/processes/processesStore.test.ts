@@ -96,3 +96,20 @@ describe("editing", () => {
     expect(store.isEditing.value).toBe(false);
   });
 });
+
+describe("S6 UI-3: a stored drawing that cannot be read", () => {
+  it("S6 UI-3 RF-PN-19: is said as such, not shown empty, and does not open in the editor", async () => {
+    const store = await loaded();
+    const good = await api.getDiagram("receive");
+    if (!good) throw new Error("no diagram");
+    vi.mocked(api.getDiagram).mockResolvedValueOnce({
+      diagram: { ...good.diagram, xml: good.diagram.xml.replace(/height="\d+"/, 'height="Infinity"') },
+    });
+    await store.open("receive");
+    expect(store.opened.value?.isUnreadable).toBe(true);
+    store.startEdit();
+    expect(store.isEditing.value).toBe(false);
+    await store.open("sale");
+    expect(store.opened.value?.isUnreadable).toBe(false);
+  });
+});

@@ -51,7 +51,9 @@ export const renameDiagram = (ask: RenameDiagram): Promise<DiagramRefAnswer> =>
   http.post(`${base}/rename`, ask);
 
 const saveQuery = (target: SaveTarget): string =>
-  "copyOf" in target ? `copyOf=${part(target.copyOf)}` : `id=${part(target.id)}&version=${target.version}`;
+  new URLSearchParams(
+    Object.entries(target).map(([key, value]): [string, string] => [key, String(value)]),
+  ).toString();
 
 // RF-PN-06 RF-PN-08: over the version it opened, or as a copy («Guardar el mío como copia»).
 export const saveDiagram = (target: SaveTarget, xml: string, key?: string): Promise<SavedAnswer> =>

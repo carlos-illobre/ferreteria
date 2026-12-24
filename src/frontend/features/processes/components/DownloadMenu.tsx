@@ -4,9 +4,11 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { writeBpmn } from "@modules/bpmn/shared/writeBpmn";
-import { Button, Menu, type MenuItem } from "@modules/ui-kit/client/ui/index";
+import { Button, Menu, showToast, type MenuItem } from "@modules/ui-kit/client/ui/index";
 import type { ProcessesStore } from "../ProcessesContext";
 import { useProcesses } from "../useProcesses";
+
+export const pngFailedText = "No se pudo hacer la imagen PNG en este dispositivo. Bajá la imagen SVG.";
 
 const fileName = (name: string, extension: string): string =>
   `${name.replace(/[\\/:*?"<>|]+/g, " ").trim() || "diagrama"}.${extension}`;
@@ -35,7 +37,12 @@ export const downloadItems = (store: ProcessesStore, name: string): MenuItem[] =
     icon: "image",
     label: "Imagen PNG",
     sub: "Para mandarla por mensaje",
-    onClick: () => void store.canvas.current?.exportPng().then((png) => hand(png, fileName(name, "png"))),
+    // S6 UI-6: if the device could not make it, it says so instead of seeming to download.
+    onClick: () =>
+      void store.canvas.current
+        ?.exportPng()
+        .then((png) => hand(png, fileName(name, "png")))
+        .catch(() => showToast({ text: pngFailedText, icon: "circle-alert" })),
   },
   {
     icon: "image",

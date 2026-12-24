@@ -82,9 +82,10 @@ describe("saveDiagramXml refusals", () => {
       const rows = await storedRows(db);
       return (rows as { xml_bytes: number }[][]).flat().reduce((sum, row) => sum + row.xml_bytes, 0);
     };
-    const room = (await used()) + new TextEncoder().encode(drawing(1)).length - 1;
+    // Another drawing: the same one again would make no version (S6 SRV-7).
+    const room = (await used()) + new TextEncoder().encode(drawing(2)).length - 1;
     const keeping = (versionsKept: number) =>
-      save(db, { version: 2, source: drawing(1), limits: { maxTotalBytes: room, versionsKept } });
+      save(db, { version: 2, source: drawing(2), limits: { maxTotalBytes: room, versionsKept } });
     expect(await refusal(keeping(20))).toEqual({ status: 409, code: "diagrams_space_full" });
     await expect(keeping(0)).resolves.toMatchObject({ version: 3, versionsRemoved: 2 });
   });

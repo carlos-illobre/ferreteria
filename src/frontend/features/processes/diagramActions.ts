@@ -1,6 +1,8 @@
 // CU-22 RF-PN-01 RF-PN-07 RF-PN-09: a new diagram, its name and description, going back to an earlier version and
 // deleting it with «Deshacer» (RNF-08).
+import * as v from "valibot";
 import { canDo } from "@domain/Access/canDo";
+import { diagramDraftSchema } from "@modules/bpmn/shared/diagramSchemas";
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { HttpError } from "@lib/http/HttpError";
@@ -8,6 +10,7 @@ import type { DiagramRow, NewDiagram, VersionRow } from "@shared/processes/types
 import { createDiagram, deleteDiagram, renameDiagram, restoreDiagram } from "./api";
 import type { Processes } from "./createProcesses";
 import { diagramOf } from "./diagramOf";
+import { tooManyText } from "./tooManyText";
 import { listOf, ownWrite } from "./ownWrites";
 import { versionWhenText } from "./versionWhenText";
 
@@ -27,18 +30,45 @@ const fresh = async (store: Processes, id: string): Promise<void> => {
   store.opened.value = diagram;
 };
 
-// RF-PN-01: a name is not repeated; the form says so and stays open.
-const named = async (store: Processes, ask: () => Promise<{ id: string }>): Promise<string | null> => {
-  if (!canDo("processes.edit")) return null;
+// S6 SRV-6: renamed or saved by someone else since it was read.
+const changedMeanwhileText =
+  "Otra persona cambió este diagrama recién. Cerrá y volvé a abrirlo para ver cómo quedó.";
+
+// RF-PN-01: a name is not repeated; the form says so and stays open. S6 SRV-2: so does it when there are as many
+// diagrams as allowed.
+const formProblems: Record<string, string> = {
+  diagram_name_taken: takenText,
+  too_many_diagrams: tooManyText,
+  diagram_changed: changedMeanwhileText,
+};
+
+const formProblemOf = (error: unknown): string | undefined =>
+  error instanceof HttpError && error.code ? formProblems[error.code] : undefined;
+
+// S6 SRV-8: a name the server would refuse is said in the form, before sending it.
+export const shownNameText = "Escribí el nombre con letras o números.";
+
+const isShownName = (store: Processes, draft: NewDiagram): boolean => {
+  const isFine = v.is(diagramDraftSchema, draft);
+  store.nameProblem.value = isFine ? null : shownNameText;
+  return isFine;
+};
+
+const named = async (
+  store: Processes,
+  draft: NewDiagram,
+  ask: () => Promise<{ id: string }>,
+): Promise<string | null> => {
+  if (!canDo("processes.edit") || !isShownName(store, draft)) return null;
   store.isSaving.value = true;
-  store.nameProblem.value = null;
   try {
     const { id } = await ask();
     store.layer.value = null;
     return id;
   } catch (error) {
-    if (!(error instanceof HttpError) || error.code !== "diagram_name_taken") throw error;
-    store.nameProblem.value = takenText;
+    const problem = formProblemOf(error);
+    if (!problem) throw error;
+    store.nameProblem.value = problem;
     return null;
   } finally {
     store.isSaving.value = false;
@@ -56,6 +86,22 @@ const closeRemoved = (store: Processes): void => {
   if (next) void diagramOf(next).then((diagram) => (store.opened.value = diagram));
 };
 
+// S6 SRV-6: the delete names the diagram as it was read; renamed or saved by someone else meanwhile, it comes back
+// to the list and the screen says so.
+const sendDelete = async (store: Processes, row: DiagramRow, key: string): Promise<void> => {
+  const read = { name: row.name, description: row.description };
+  try {
+    await ownWrite(store, () => deleteDiagram({ id: row.id, version: row.version, read }, key));
+  } catch (error) {
+    if (!(error instanceof HttpError) || error.code !== "diagram_changed") throw error;
+    store.removing.delete(row.id);
+    store.diagrams.value = await listOf(store);
+    showToast({ text: changedMeanwhileText, icon: "circle-alert" });
+  } finally {
+    store.removing.delete(row.id);
+  }
+};
+
 // RF-PN-09: gone at once; «Deshacer» puts it back where it was, and after it the request goes out.
 const remove = (store: Processes, row: DiagramRow): void => {
   if (!canDo("processes.delete")) return;
@@ -66,13 +112,7 @@ const remove = (store: Processes, row: DiagramRow): void => {
   if (wasOpen) closeRemoved(store);
   sendWithUndo({
     toast: { text: `Se borró el diagrama «${row.name}».`, icon: "trash-2" },
-    send: async (key) => {
-      try {
-        await ownWrite(store, () => deleteDiagram({ id: row.id, version: row.version }, key));
-      } finally {
-        store.removing.delete(row.id);
-      }
-    },
+    send: (key) => sendDelete(store, row, key),
     undo: () => {
       store.removing.delete(row.id);
       store.diagrams.value = before;
@@ -97,7 +137,7 @@ export const diagramActions = (store: Processes): DiagramActions => ({
   // CU-22: the new one opens in the editor, with its start event.
   create: (draft) =>
     ownWrite(store, async () => {
-      const id = await named(store, () => createDiagram(draft));
+      const id = await named(store, draft, () => createDiagram(draft));
       if (!id) return;
       await fresh(store, id);
       store.isPageOpen.value = true;
@@ -107,8 +147,13 @@ export const diagramActions = (store: Processes): DiagramActions => ({
     ownWrite(store, async () => {
       const opened = store.opened.value;
       if (!opened) return;
-      const id = await named(store, () =>
-        renameDiagram({ id: opened.id, version: opened.version, ...draft }),
+      const id = await named(store, draft, () =>
+        renameDiagram({
+          id: opened.id,
+          version: opened.version,
+          ...draft,
+          read: { name: opened.name, description: opened.description },
+        }),
       );
       if (!id) return;
       await fresh(store, id);

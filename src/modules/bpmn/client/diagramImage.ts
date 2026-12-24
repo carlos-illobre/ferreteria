@@ -20,6 +20,14 @@ export interface DiagramImage {
 
 export const pngScale = 2;
 
+// S6 UI-6: a PNG never bigger than a phone can draw: at most pngSideMax pixels a side and pngPixelsMax in all; a
+// larger drawing is drawn smaller (its SVG keeps every detail).
+const pngSideMax = 4096;
+const pngPixelsMax = 16_000_000;
+
+export const pngScaleFor = (width: number, height: number): number =>
+  Math.min(pngScale, pngSideMax / width, pngSideMax / height, Math.sqrt(pngPixelsMax / (width * height)));
+
 const margin = 20;
 const ink = "#1f2328";
 const paper = "#ffffff";

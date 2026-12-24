@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import * as api from "./api";
 import type { ProcessesStore } from "./ProcessesContext";
-import { editing, loaded, resetEachTest, rowOf } from "./processesTestStore";
+import { deletedByOther, editing, loaded, resetEachTest, rowOf } from "./processesTestStore";
 
 vi.mock("./mocks/api", { spy: true });
 vi.mock("@lib/dev/mockDelay", () => ({
@@ -67,7 +67,7 @@ describe("someone else", () => {
   it("RF-PN-08: deleted the open one: said with who; «Cerrar» opens the first one left on the computer", async () => {
     const store = await loaded();
     await store.open("receive");
-    await api.deleteDiagram({ id: "receive", version: 4 });
+    await deletedByOther("receive");
     await store.hear({ id: "receive", by: "Usuario de prueba C" });
     expect(store.heard.value).toEqual({ id: "receive", kind: "deleted", by: "Usuario de prueba C" });
     store.leave();

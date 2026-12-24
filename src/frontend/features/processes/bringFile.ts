@@ -7,6 +7,7 @@ import { canDo } from "@domain/Access/canDo";
 import { bpmnRefusal } from "@modules/bpmn/shared/bpmnRefusal";
 import type { BpmnCanvasApi } from "@modules/bpmn/client/useCanvasApi";
 import type { BpmnRefusal } from "@modules/bpmn/shared/types";
+import { writeBpmn } from "@modules/bpmn/shared/writeBpmn";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { canvasLimits } from "./canvasLimits";
 import type { Processes } from "./createProcesses";
@@ -29,6 +30,12 @@ export const bringFile = async (store: Processes, file: Blob): Promise<void> => 
   if (file.size > maxBytes) return refuse(store, bpmnRefusal("diagram_too_large", { limit: maxBytes }));
   const read = canvas.load(await file.text());
   if ("code" in read) return refuse(store, read);
+  // S6 UI-5: what is written can take more than the file brought; past the size, it could neither be saved nor
+  // kept on reloading, so it is taken back now.
+  if (new TextEncoder().encode(writeBpmn(read.model, "Ferrebress")).length > maxBytes) {
+    canvas.undo();
+    return refuse(store, bpmnRefusal("diagram_too_large", { limit: maxBytes }));
+  }
   const notices = read.notices.map(fileNoticeText);
   showToast({
     text: ["Se trajo el diagrama del archivo.", ...notices].join(" "),

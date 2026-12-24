@@ -54,7 +54,10 @@ describe("Procesos and its permissions", () => {
     const { id } = await createDiagramNamed(app, "Venta");
     await holdOnly(app, ["processes.view", "processes.edit"]);
     expect((await saveXml(app, { id, version: 1 }, { body: drawing(1) })).status).toBe(200);
-    const deleted = await app.request("/api/processes/delete", postJson({ id, version: 2 }));
+    const deleted = await app.request(
+      "/api/processes/delete",
+      postJson({ id, version: 2, read: { name: "Venta", description: "" } }),
+    );
     expect([deleted.status, ((await deleted.json()) as { permission: string }).permission]).toEqual([
       403,
       "processes.delete",

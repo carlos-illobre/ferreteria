@@ -92,7 +92,10 @@ describe("deleting", () => {
     expect(names(store)).not.toContain(row.name);
     expect(lastToast()?.text).toBe(`Se borró el diagrama «${row.name}».`);
     await vi.advanceTimersByTimeAsync(5000);
-    expect(api.deleteDiagram).toHaveBeenCalledWith({ id: row.id, version: row.version }, expect.any(String));
+    expect(api.deleteDiagram).toHaveBeenCalledWith(
+      { id: row.id, version: row.version, read: { name: row.name, description: row.description } },
+      expect.any(String),
+    );
     expect(store.openId.value).toBe(store.diagrams.value[0]?.id);
     expect(store.opened.value?.id).toBe(store.openId.value);
     expect(names(store)).not.toContain(row.name);
@@ -126,7 +129,8 @@ describe("deleting", () => {
     desktop.remove(rowOf(desktop, "close"));
     expect(desktop.openId.value).toBe(open);
     lastToast()?.onUndo?.();
-    expect(await api.deleteDiagram({ id: "nothing", version: 1 })).toEqual({ id: "nothing" });
+    const read = { name: "", description: "" };
+    expect(await api.deleteDiagram({ id: "nothing", version: 1, read })).toEqual({ id: "nothing" });
   });
 
   it("RF-PN-09: the last one deleted leaves nothing open", async () => {
