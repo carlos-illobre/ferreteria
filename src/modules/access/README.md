@@ -17,7 +17,8 @@ nothing of the application it lives in (Ferrebress, ADR-0047). Copy `src/modules
   `cannotRemoveFromSelf` role from themselves, so one always remains; and **nobody gives more than they have**: a
   permission is added to a role, and a role is given (to anyone, also oneself), only by someone who holds it
   (`canDelegate`, 403 `not_own_permission`). Whoever holds every exclusive permission (the exclusive-only role) is
-  not limited. Taking away is never limited. A common role that someone holding `giveRolesOfHolder.roleId` has
+  not limited, also before confirming who acts: making, changing and giving a common role asks it for no proof (what
+  it hands out gives it no power it lacks). Taking away is never limited. A common role that someone holding `giveRolesOfHolder.roleId` has
   changes or goes only with `giveRolesOfHolder.permission`, as changing that person's roles does.
 - **Who acts is read again inside the write's transaction** (`currentActor`): a role lost after the request was let
   in no longer acts, so two people taking each other's power at once cannot both succeed.
@@ -61,8 +62,9 @@ server/   kysely and hono; only the host's backend imports it
   currentActor.ts   currentActor(db, setup, actor): the actor as the open transaction reads them (what every write
                     checks with), and everything they hold, also what waits for a confirmation
   rolePermissions.ts   rolePermissions(db, setup, roleId) → what one role grants
-  requireDelegable.ts  requireDelegable(setup, actor, ids): 403 not_own_permission for an id not held
-                       (confirm_needed for the exclusive-only role before its proof)
+  requireDelegable.ts  requireDelegable(setup, actor, ids): 403 not_own_permission for an id not held; it counts
+                       what waits for a confirmation too, so the exclusive-only role makes and gives common roles
+                       without confirming (only what needs an exclusive permission asks for the proof)
   requireHolderRoleChange.ts  requireHolderRoleChange(db, setup, { actor, roleId }): a common role a holder of
                        giveRolesOfHolder.roleId has asks for its permission
   listRoles.ts      listRoles(db, setup) → Role[] (fixed first, then by name)

@@ -1,6 +1,6 @@
 // Nobody gives more than they have (SRV-2, ADR-0047 §2): saveRole adds, and giveRole gives (also to oneself), only
-// permissions the actor holds; taking away is not limited; the owner (every exclusive permission) is not limited, and
-// before confirming who acts it is asked to (RF-US-29).
+// permissions the actor holds; taking away is not limited; the owner (every exclusive permission) is not limited, also
+// before confirming who acts: only what needs an exclusive permission asks for that proof (RF-US-29, RF-US-32).
 import { describe, expect, it } from "vitest";
 import type { RoleDraft } from "../shared/roleSchemas";
 import { accessTestDb, actor, addTestRole, giveDirect, inWrite, refusal } from "./accessFixtures";
@@ -53,6 +53,24 @@ describe("saveRole: nobody adds what they lack (SRV-2, ADR-0047 §2)", () => {
     ).toMatchObject({ status: 403, code: "not_own_permission", permission: "people.manage" });
   });
 
+  it("RF-US-29 RF-US-32: the owner before confirming makes a common role with anything, without being asked to confirm", async () => {
+    const db = await accessTestDb();
+    await giveDirect(db, "u1", ["owner"]);
+    const unconfirmed = actor("u1", ["roles.manage"]);
+    await expect(
+      inWrite(db, unconfirmed, (w) =>
+        saveRole(w, draft({ permissions: ["people.manage", "people.roles"] }), stamp),
+      ),
+    ).resolves.toMatchObject({ version: 1 });
+    expect(
+      await refusal(
+        inWrite(db, unconfirmed, (w) =>
+          saveRole(w, draft({ name: "Otro", permissions: ["fixed.giveBoss"] }), stamp),
+        ),
+      ),
+    ).toMatchObject({ status: 400 });
+  });
+
   it("SRV-2: the owner (every exclusive permission) adds anything", async () => {
     const db = await accessTestDb();
     const owner = actor("u1", ["roles.manage", ...owners]);
@@ -85,12 +103,26 @@ describe("giveRole: nobody gives more than they have (SRV-2, ADR-0047 §2)", () 
     ).toBe(true);
   });
 
-  it("SRV-2 RF-US-29: the owner before confirming is asked to confirm, not refused", async () => {
+  it("RF-US-29 RF-US-32: the owner before confirming gives a common role without being asked to confirm", async () => {
+    const db = await setUp();
+    await giveDirect(db, "u1", ["owner"]);
+    const unconfirmed = actor("u1", ["people.roles", "people.rolesSelf"]);
+    await expect(
+      inWrite(db, unconfirmed, (w) => giveRole(w, { userId: "u2", roleId: "cash" })),
+    ).resolves.toBe(true);
+    await expect(
+      inWrite(db, unconfirmed, (w) => giveRole(w, { userId: "u1", roleId: "cash" })),
+    ).resolves.toBe(true);
+  });
+
+  it("RF-US-29: giving a fixed role still needs its exclusive permission, which the host asks to confirm", async () => {
     const db = await setUp();
     await giveDirect(db, "u1", ["owner"]);
     const unconfirmed = actor("u1", ["people.roles"]);
+    // The host's guard turns this refusal for a permission waiting for a confirmation into confirm_needed
+    // (askedToConfirm, confirmGate.test.ts).
     expect(
-      await refusal(inWrite(db, unconfirmed, (w) => giveRole(w, { userId: "u2", roleId: "cash" }))),
-    ).toMatchObject({ status: 403, code: "confirm_needed" });
+      await refusal(inWrite(db, unconfirmed, (w) => giveRole(w, { userId: "u2", roleId: "boss" }))),
+    ).toMatchObject({ status: 403, code: "no_permission", permission: "fixed.giveBoss" });
   });
 });

@@ -2,7 +2,6 @@
 // not repeat, the limits hold, a role someone else changed meanwhile is not overwritten, a permission goes with what
 // it needs, the Administrador changes only with its own permission and whoever holds the role is told.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { confirmedNow } from "@backend/app/confirmFixtures";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { postJson } from "@backend/app/postJson";
 import { testApp, type TestApp } from "@backend/app/testApp";
@@ -125,12 +124,10 @@ describe("POST /api/roles/save", () => {
     expect(await codeOf(await save(app, { name: "Otra" }))).toEqual([403, "not_own_permission"]);
   });
 
-  it("SRV-2 RF-US-29: the SuperAdministrador is not limited, once it confirmed who acts", async () => {
+  it("SRV-2 RF-US-29 RF-US-32: the SuperAdministrador is not limited, and a common role asks it for no confirmation", async () => {
     const app = await testApp();
     await holdOnly(app, ["roles.manage"]);
     await app.db.insertInto("user_role").values({ user_id: app.userId, role_id: "superAdmin" }).execute();
-    expect(await codeOf(await save(app, { permissions: ["params.edit"] }))).toEqual([403, "confirm_needed"]);
-    await confirmedNow(app);
     expect(await codeOf(await save(app, { permissions: ["params.edit"] }))).toEqual([200, undefined]);
   });
 });
