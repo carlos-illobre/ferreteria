@@ -1,10 +1,11 @@
 // The parameters of Administración and who may sign in (CU-02, RF-CF-02..04, RF-US-01).
 import type { InferOutput } from "valibot";
+import type { ShownExample } from "../anomalies/types";
 import type { PermissionNotice } from "../notices/types";
 import type { RoleChoice } from "../roles/types";
 import type { ShopHours } from "../shopHours/shopHours";
 import type { paramCatalog } from "./paramCatalog";
-import type { PublicSettingId } from "./publicSettings";
+import type { AdminPublicId } from "./publicSettings";
 import type {
   addCategorySchema,
   removeCategorySchema,
@@ -23,6 +24,8 @@ export interface ParamCell {
   initial: number;
   // The smallest valid value; without it, negatives are valid too (a discount).
   min?: number;
+  // The largest valid value, when there is one (the earlier versions kept of a diagram, up to 50).
+  max?: number;
 }
 
 // A value alone, a set of values under one name, a list of names (the fixed cost categories) or the shop's hours.
@@ -79,10 +82,17 @@ export interface AdminData {
 export type AdminParts = Partial<AdminData>;
 
 // RF-CF-16: the public settings as they are in use, each "" when not loaded.
-export type PublicData = Record<PublicSettingId, string>;
+export type PublicData = Record<AdminPublicId, string>;
 
 export type SaveParams = InferOutput<typeof saveParamsSchema>;
 export type SavePublicData = InferOutput<typeof savePublicDataSchema>;
 export type UserEmail = InferOutput<typeof userEmailSchema>;
 export type AddCategory = InferOutput<typeof addCategorySchema>;
 export type RemoveCategory = InferOutput<typeof removeCategorySchema>;
+
+// RF-GE-10 ADR-0052 §2: the photos for the AI test, for whoever has «Parámetros» while there are any: by kind of
+// document («Remitos»), each with what was confirmed for it, and the notice that they are all in.
+export interface AiExamplesData {
+  groups: { name: string; examples: ShownExample[] }[];
+  notices: PermissionNotice[];
+}

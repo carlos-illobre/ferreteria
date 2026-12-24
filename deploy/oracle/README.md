@@ -34,6 +34,31 @@ Varios pasos los hacés **vos**, en tu propia terminal, porque muestran o cargan
 2. Escribí `ssh <usuario admin>@<host>` y Enter. Si pide la clave o el segundo factor, dalos.
 3. Para pegar: Cmd+V en Mac, Ctrl+Shift+V en Linux, clic derecho en PowerShell.
 4. Al terminar: `clear` (borra la pantalla) y `exit` (cierra la conexión).
+5. `env` se edita siempre así, con el usuario de la instalación (`ferrebress`, o `ferrebress-preproduccion` en
+   [preproducción](#preproducción)):
+   ```sh
+   SUDO_EDITOR='vim -i NONE -n' sudoedit -u ferrebress /home/ferrebress/env
+   ```
+   `sudoedit` abre una copia con vim **como vos** y la guarda como el usuario `ferrebress`; nunca `sudo vim`, que
+   hace escribir a root y puede escribir en otro lado si alguien cambió `env` por un enlace. `-i NONE` hace que vim
+   no guarde en tu carpeta (`~/.viminfo`) lo que se borra ni lo que se escribe; `-n`, que no deje una copia de
+   trabajo (*swap*) en `/var/tmp` si se corta la conexión (lo que no se guardó se pierde y se escribe de nuevo).
+   Sin los dos, un valor borrado o a medio escribir queda copiado fuera de la carpeta del usuario `ferrebress`.
+
+**Una sola vez, si ya editaste `env` con vim sin `-i NONE -n`** (con `SUDO_EDITOR=vim` o `sudo vim`): cerrá todos
+los vim que tengas abiertos y, en tu terminal, como tu usuario:
+
+```sh
+rm -f ~/.viminfo
+find /var/tmp -maxdepth 1 -user "$USER" \( -name '.env.*.sw?' -o -name 'env.????????' \) -print -delete
+sudo rm -f /root/.viminfo
+```
+
+El primero borra el historial de vim de tu usuario, donde puede estar un valor de `env` que borraste. El segundo
+borra las copias de `env` que `sudoedit` o vim dejaron en `/var/tmp` al cortarse una conexión, y muestra solo sus
+nombres. El tercero hace lo mismo con el historial de root, por si alguna vez se usó `sudo vim`. Ninguno muestra
+lo que tiene `env`. Si un token estuvo en `env` y lo borraste con vim, revocalo igual en GitHub
+([A7](#6-token-de-github-para-pedir-el-lector-nuevo-a7)).
 
 ## 1. Preparar (una sola vez)
 
@@ -260,12 +285,10 @@ En [console.cloud.google.com](https://console.cloud.google.com), con la cuenta d
    cuadro** que muestra el *Client ID* y el *Client secret* hasta cargarlos en el paso 7: Google puede no volver a
    mostrar el secreto. Si se pierde, en ese mismo cliente → *Add secret* y usar el nuevo.
 6. **Audience** → *Publish app* → *Confirm*. Queda «In production».
-7. **Cargarlos en el servidor**, en [tu terminal](#tu-terminal-por-ssh). `env` se edita siempre **como el
-   usuario `ferrebress`**, nunca como root (`sudo vim` sobre ese archivo puede hacer que root escriba en otro
-   lado si alguien lo cambió por un enlace). `SUDO_EDITOR` dice con qué editor se abre: acá `vim`, pero sirve
-   cualquiera (`nano`, por ejemplo):
+7. **Cargarlos en el servidor**, en [tu terminal](#tu-terminal-por-ssh), con el editor que no deja copias
+   ([por qué](#tu-terminal-por-ssh)):
    ```sh
-   SUDO_EDITOR=vim sudo -u ferrebress -e /home/ferrebress/env
+   SUDO_EDITOR='vim -i NONE -n' sudoedit -u ferrebress /home/ferrebress/env
    ```
    Con las flechas, ir a la línea `GOOGLE_CLIENT_ID=`, apretar `A` (escribe al final de la línea), pegar el
    *Client ID* y apretar Esc; igual en `GOOGLE_CLIENT_SECRET=` con el *Client secret*; en `CONTACT_EMAIL=`, el
@@ -288,8 +311,8 @@ opcional y gratis.
 ## 6. Token de GitHub para «Pedir el lector nuevo» (A7)
 
 Ferrebress abre un *issue* en el repositorio cuando se pide un lector de planillas nuevo (RF-LP-02). Necesita dos
-cosas, y las dos se cargan desde la aplicación, nunca por la terminal (ADR-0049 §3 y §4): el repositorio, en
-«Datos públicos» de Administración, y un token *fine-grained* que solo pueda hacer eso, en «Claves de servicios».
+cosas, y las dos se cargan desde la aplicación, en «Claves de servicios», nunca por la terminal (ADR-0049 §3 y §4):
+el repositorio y un token *fine-grained* que solo pueda hacer eso.
 
 1. En GitHub: tu foto (arriba a la derecha) → *Settings* → *Developer settings* (al final del menú izquierdo) →
    *Personal access tokens* → *Fine-grained tokens* → *Generate new token*.
@@ -300,17 +323,19 @@ cosas, y las dos se cargan desde la aplicación, nunca por la terminal (ADR-0049
    agrega solo).
 5. *Generate token* y copiarlo (empieza con `github_pat_`; no se vuelve a mostrar). Dejá abierta la página de
    GitHub hasta el paso 7.
-6. **El repositorio**, en Ferrebress, con el permiso «Parámetros»: Administración → «Parámetros» → la pestaña
-   «Datos públicos» (en el celular, el grupo «Datos públicos») → «Proyecto de GitHub de los pedidos»:
-   `<dueño>/<repositorio>` → «Guardar cambios». Si `GITHUB_ISSUES_REPO` tiene un valor en `env`, ya está cargado: al
-   arrancar, la aplicación lo copia solo si Administración no tiene uno, y desde entonces manda el de Administración.
+6. **El repositorio**, en Ferrebress, con el permiso «Claves de servicios» (permisos.md, `secrets.manage`): «Más» →
+   «Claves de servicios» → «Pedidos de lectores» → «Cargar el proyecto» (o «Cambiar», al lado de «Proyecto de
+   GitHub»). Pide confirmar que sos vos. Escribir `<dueño>/<repositorio>` → «Probar y guardar». Si ya hay un token,
+   el servidor lo prueba ahí antes de guardarlo, y todos los que tienen el permiso ven el aviso del cambio. Si
+   `GITHUB_ISSUES_REPO` tiene un valor en `env`, ya está cargado: al arrancar, la aplicación lo copia solo si no tiene
+   uno, y desde entonces manda el de «Claves de servicios».
 7. **El token**, en Ferrebress, con el permiso «Claves de servicios» (permisos.md, `secrets.manage`): «Más» →
    «Claves de servicios» → «Pedidos de lectores» → «Cargar» (o «Reemplazar»). Pide confirmar que sos vos: con la
    huella en el celular o con Google en la compu. Pegar el token en «La clave» → «Probar y guardar».
    - Antes de guardarlo, el servidor lo prueba contra GitHub: que lea el repositorio del paso 6, que tenga los
      *issues* activos y que pueda escribirlos (prueba con un pedido vacío que GitHub rechaza sin crear nada).
    - Si no pasa, no lo guarda y dice por qué: vencido o mal copiado, sin permiso de *issues*, GitHub sin respuesta,
-     o falta el repositorio (con «Ir a Administración»).
+     o falta el repositorio (con «Cargar el proyecto»).
    - Si pasa, lo guarda en `data/secrets/github-issues-token` (600) y el renglón dice «Cargada el `<fecha>`».
      Nunca se vuelve a mostrar, ni entero ni en parte, ni queda guardado en el dispositivo. Todos los que tienen
      el permiso ven arriba de la pantalla el aviso de quién la cargó, reemplazó o borró.
@@ -319,10 +344,27 @@ cosas, y las dos se cargan desde la aplicación, nunca por la terminal (ADR-0049
    «Reemplazar» en el paso 7. El de antes sigue andando hasta que el nuevo pasa la prueba.
 
 **Una instalación que tiene el token en `env`** (`GITHUB_ISSUES_TOKEN`) sigue andando con él: el renglón dice «Está
-en la configuración del servidor». Cuando están los dos, manda el de `data/secrets/`. Una vez cargado desde la
-pantalla, vaciar `GITHUB_ISSUES_TOKEN=` en `env` desde [tu terminal](#tu-terminal-por-ssh), como en
-[A6, paso 7](#5-ingreso-con-google-a6), y reiniciar con el mismo comando (A13). «Borrar» borra solo el archivo: el de
-`env`, si está, sigue andando, porque `env` se cambia solo por la terminal.
+en la configuración del servidor». Cuando están los dos, manda el de `data/secrets/`. Para pasarlo a la pantalla, en
+este orden:
+
+1. Generar un token **nuevo** (pasos 1 a 5). El de `env` no se copia: no se abre `env` para buscarlo ni se pega en
+   ningún lado.
+2. «Cargar» el nuevo en «Claves de servicios» (paso 7). El renglón dice «Cargada el `<fecha>`».
+3. En GitHub, revocar el **viejo**: *Fine-grained tokens* → el token anterior (por su nombre y su fecha) →
+   *Revoke*. Desde ese momento, el de `env` ya no sirve para nada.
+4. Recién entonces, en [tu terminal](#tu-terminal-por-ssh), vaciar la línea:
+   `SUDO_EDITOR='vim -i NONE -n' sudoedit -u ferrebress /home/ferrebress/env`, ir a la línea
+   `GITHUB_ISSUES_TOKEN=` y borrar lo que sigue al `=` (en vim: con las flechas, el cursor sobre el primer
+   carácter después del `=`, y `D`, que borra hasta el final de la línea). Guardar y salir: Esc, `:wq` y Enter.
+5. Reiniciar y cerrar:
+   ```sh
+   sudo runuser -u ferrebress -- env -C /home/ferrebress XDG_RUNTIME_DIR=/run/user/$(id -u ferrebress) systemctl --user restart ferrebress
+   clear
+   exit
+   ```
+6. **Probar** como en el paso 8.
+
+«Borrar» borra solo el archivo: el de `env`, si está, sigue andando, porque `env` se cambia solo por la terminal.
 
 **Si aparece un aviso de un cambio que nadie de los que tienen el permiso hizo:** revocar el token en GitHub
 (*Fine-grained tokens* → el token → *Revoke*), generar otro y «Reemplazar»; después, revisar en Roles quién tiene
@@ -343,7 +385,7 @@ Dónde va cada valor (ADR-0049):
 | --- | --- | --- |
 | `OWNER_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: deciden quién entra | `env` | Siempre por tu terminal: si se rompen, nadie entra a arreglarlos, y una sesión robada no los puede cambiar |
 | Token de GitHub, claves de IA, acceso a Google Drive | `data/secrets/` (un archivo por secreto, 600) | El token de GitHub, desde «Claves de servicios» ([A7](#6-token-de-github-para-pedir-el-lector-nuevo-a7)): solo de escritura, probado antes de guardar, con confirmación y un aviso a todos los que tienen el permiso. El archivo manda sobre `GITHUB_ISSUES_TOKEN` de `env`, que una instalación vieja puede tener todavía. La clave de IA, igual, cuando haya un proveedor elegido. Drive, al conectar Drive en «Copias de seguridad» |
-| `CONTACT_EMAIL`, `GITHUB_ISSUES_REPO`: datos públicos | Ajustes de la base | Desde Administración → «Parámetros» → «Datos públicos», con el permiso «Parámetros». El de `env` es solo el valor inicial: al arrancar se copia si la base no lo tiene; después, cambiarlo en `env` no hace nada |
+| `CONTACT_EMAIL`, `GITHUB_ISSUES_REPO`: datos públicos | Ajustes de la base | `CONTACT_EMAIL`, desde Administración → «Parámetros» → «Datos públicos», con el permiso «Parámetros». `GITHUB_ISSUES_REPO`, desde «Claves de servicios», junto al token ([A7](#6-token-de-github-para-pedir-el-lector-nuevo-a7)), con el permiso de esa pantalla y probado con el token. El de `env` es solo el valor inicial: al arrancar se copia si la base no lo tiene; después, cambiarlo en `env` no hace nada |
 | Tema de ntfy, secretos de GitHub Actions, HTTPS y Caddy | Fuera de la aplicación | Por tu terminal o en GitHub |
 
 | Secreto | Qué puede hacer quien lo tenga | Riesgo |
@@ -382,7 +424,9 @@ Instalá (o poné al día) Ferrebress en esta máquina con el instalador de <clo
    el grupo ferrebress-web: grep Groups /proc/$(systemctl show -p MainPID --value caddy)/status contra
    getent group ferrebress-web) y qué otros sitios sirve, porque se cortan unos segundos.
 7. Nunca muestres /home/ferrebress/env, /home/ferrebress/ntfy-topic ni ningún secreto, ni me pidas que te los
-   pases.
+   pases. Tampoco corras podman inspect, podman exec … env ni systemctl show-environment (ni con --user),
+   ni leas /proc/*/environ: muestran los valores de env. Para ver la imagen del contenedor:
+   podman ps --format '{{.Image}}'.
 8. Si algo falla, mostrame el error con el comando que lo dio y frená; no improvises un arreglo.
 9. Al terminar, informá: los AVISO de app-setup.sh (sin los correos); la línea «Ancla:» de los registros
    (sudo runuser -u ferrebress -- env -C /home/ferrebress XDG_RUNTIME_DIR=/run/user/$(id -u ferrebress)
@@ -432,8 +476,8 @@ sudo curl -s --unix-socket /run/ferrebress-web/http.sock http://localhost/api/he
 sudo du -sh /home/ferrebress/data /home/ferrebress/.local/share/containers   # storage.used
 ```
 
-- **Configuración y secretos:** `SUDO_EDITOR=vim sudo -u ferrebress -e /home/ferrebress/env` (una línea
-  `NOMBRE=valor`, sin comillas; como el usuario `ferrebress`, nunca `sudo vim`), desde
+- **Configuración y secretos:** `SUDO_EDITOR='vim -i NONE -n' sudoedit -u ferrebress /home/ferrebress/env` (una
+  línea `NOMBRE=valor`, sin comillas; como el usuario `ferrebress`, nunca `sudo vim`, [por qué](#tu-terminal-por-ssh)), desde
   [tu terminal](#tu-terminal-por-ssh), y después reiniciar. Nunca se suben al repositorio ni se pegan en un chat.
 
 ### Actualizar la aplicación y actualizar el servidor
@@ -540,7 +584,7 @@ dura hasta el próximo arranque. Desde [tu terminal](#tu-terminal-por-ssh):
 
 - **Cargarlo la primera vez (A10)**, también en un servidor instalado antes de que existiera: el mismo correo del
   `--email` de la instalación, como en [A6, paso 7](#5-ingreso-con-google-a6):
-  1. `SUDO_EDITOR=vim sudo -u ferrebress -e /home/ferrebress/env`; si no hay una línea `OWNER_EMAIL=`, volver a
+  1. `SUDO_EDITOR='vim -i NONE -n' sudoedit -u ferrebress /home/ferrebress/env`; si no hay una línea `OWNER_EMAIL=`, volver a
      correr antes el instalador con los mismos parámetros, que la agrega vacía.
   2. En la línea `OWNER_EMAIL=`, apretar `A`, escribir el correo (sin espacios ni comillas) y guardar y salir:
      Esc, `:wq` y Enter.
@@ -565,7 +609,7 @@ dura hasta el próximo arranque. Desde [tu terminal](#tu-terminal-por-ssh):
 Por ejemplo, si roban esa cuenta o se deja de usar. `<correo viejo>` y `<correo nuevo>` son cuentas de Google
 personales (nunca un correo compartido). Desde [tu terminal](#tu-terminal-por-ssh):
 
-1. `SUDO_EDITOR=vim sudo -u ferrebress -e /home/ferrebress/env`, cambiar el correo de `OWNER_EMAIL=` por
+1. `SUDO_EDITOR='vim -i NONE -n' sudoedit -u ferrebress /home/ferrebress/env`, cambiar el correo de `OWNER_EMAIL=` por
    `<correo nuevo>` (sin espacios ni comillas; en vim, `i` para escribir y Esc al terminar), guardar y salir con
    Esc, `:wq` y Enter. Vale desde el próximo arranque.
 2. Desactivar la cuenta vieja en la base, con sus roles, sesiones, huellas y códigos (si no fue robada y se la
@@ -738,7 +782,7 @@ alias fbp='sudo runuser -u ferrebress-preproduccion -- env -C /home/ferrebress-p
    sin cambiar nada. Desde un clon de preproducción, otro `--ambiente` frena también; desde el clon de producción
    nunca se pasa `--ambiente preproduccion`.
 5. **Su `env`**, desde [tu terminal](#tu-terminal-por-ssh), como su usuario:
-   `SUDO_EDITOR=vim sudo -u ferrebress-preproduccion -e /home/ferrebress-preproduccion/env`. Como en
+   `SUDO_EDITOR='vim -i NONE -n' sudoedit -u ferrebress-preproduccion /home/ferrebress-preproduccion/env`. Como en
    [A6, paso 7](#5-ingreso-con-google-a6): `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` del cliente del paso 2,
    `OWNER_EMAIL` (el mismo correo del dueño) y `CONTACT_EMAIL`. `BACKUP_APP` (`ferrebress`) y
    `BACKUP_ENVIRONMENT` (`preproduccion`) los dejó el instalador: no se tocan. `GITHUB_ISSUES_TOKEN` queda vacío.

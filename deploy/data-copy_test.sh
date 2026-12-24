@@ -151,6 +151,19 @@ test_importing_an_old_archive_never_brings_secrets_in() {
   rm -rf "$DEPLOY"
 }
 
+test_importing_an_archive_without_the_dot_prefix_never_brings_secrets_in() {
+  setup
+  # Made by hand from inside data/: its names do not start with ./, so the exclusion patterns do not match them.
+  tar -C "$DATA" -czf "$FAKE/hand.tar.gz" secrets .restore files
+  new_machine
+  check "with --forzar it is imported" "$(order "$FAKE/hand.tar.gz" import --forzar)" 0
+  check "ADR-0049 §1, §3.2, S3 DEP-3: the new machine's data/secrets/ stays, not nested; no .restore/ comes in" \
+    "$(cat "$DATA/secrets/drive-token") $(find "$DATA/secrets" -mindepth 1 | wc -l) $([[ -e $DATA/.restore ]] || echo no-restore)" \
+    "new-token 1 no-restore"
+  check "the rest of the data comes in" "$(cat "$DATA/files/receipt1")" receipt
+  rm -rf "$DEPLOY"
+}
+
 test_an_archive_of_another_environment_or_app_is_refused() {
   setup
   check "export ends well" "$(order "$FAKE/out.tar.gz" export)" 0

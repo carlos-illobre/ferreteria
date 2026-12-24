@@ -1,4 +1,4 @@
-// CU-16 RF-RE-02 RF-US-22
+// CU-16 RF-RE-02 RF-US-22 RF-AN-04
 import type { JSX } from "preact";
 import { canDo } from "@domain/Access/canDo";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
@@ -45,8 +45,8 @@ const opens = {
 const marginText = (margin: number | null): string =>
   margin === null ? "—" : formatPercent(margin, { decimals: 1 });
 
-// Purchases, payments and collections of the period; the margin; today's debts and open anomalies.
-// Today's debts and open anomalies.
+// Today's debts and open anomalies: only the kinds the person sees; none when the server leaves the number out,
+// for whoever sees no kind (RF-AN-04).
 const TodayBoxes = (): JSX.Element => {
   const today = useReports().data.today;
   return (
@@ -63,12 +63,14 @@ const TodayBoxes = (): JSX.Element => {
         note="Hoy"
         to={opens.invoices}
       />
-      <Box
-        label="Anomalías abiertas"
-        value={String(today.openAnomalies)}
-        note="Para revisar"
-        to={opens.anomalies}
-      />
+      {today.openAnomalies !== undefined && (
+        <Box
+          label="Anomalías abiertas"
+          value={String(today.openAnomalies)}
+          note="Para revisar"
+          to={opens.anomalies}
+        />
+      )}
     </>
   );
 };

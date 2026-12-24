@@ -149,8 +149,11 @@ Diseño técnico: [ADR-0057](../adr/0057-preproduccion.md).
     «Reemplazar» y «Borrar»); se guardan fuera de la base, así nunca entran en una copia; piden un permiso exclusivo y
     confirmar justo antes (RF-US-29); cada cambio deja un aviso de «Avisos por permiso», arriba de la pantalla de
     secretos, a todas las personas con ese permiso; se prueban antes de guardarlos.
-  - **Los ajustes públicos** (el correo de Privacidad, el repositorio de los pedidos de parser) son ajustes comunes
-    de Administración, en la base: entran en las copias.
+  - **Los ajustes públicos** (el correo de Privacidad, el repositorio de los pedidos de parser) se guardan en la base y
+    entran en las copias. El correo de Privacidad es un ajuste común de Administración. El repositorio de los pedidos
+    decide adónde va el poder del token de GitHub: se carga en la pantalla de secretos, junto al token, con sus
+    mismos resguardos (el permiso exclusivo y confirmar, la prueba del token en uso antes de guardarlo y el aviso a
+    todos los que tienen el permiso), aunque se muestra tal cual.
   - Lo que la aplicación nunca usa (el aviso del despliegue, los secretos de GitHub Actions, la configuración de
     HTTPS) queda fuera de la aplicación.
 - **RF-CF-17** `[SI]` **Números de seguridad:** los que ponen en riesgo el acceso o los datos si se debilitan (la

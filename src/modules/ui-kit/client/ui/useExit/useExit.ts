@@ -28,11 +28,20 @@ const withoutIds = (copy: HTMLElement): void => {
   copy.querySelectorAll("[id]").forEach((each) => each.removeAttribute("id"));
 };
 
+// Cloning a field copies what was typed. A hidden field (a key, S3 PAN-4) keeps only as many dots as it showed: the
+// same look on the way out, without the secret. A visible field already showed its text.
+const withoutSecrets = (copy: HTMLElement): void => {
+  copy.querySelectorAll<HTMLInputElement>('input[type="password"]').forEach((field) => {
+    field.value = "•".repeat(field.value.length);
+  });
+};
+
 const playOut = (layer: HTMLElement, exit: Exit): void => {
   const copy = layer.cloneNode(true) as HTMLElement;
   copy.inert = true;
   copy.setAttribute("aria-hidden", "true");
   withoutIds(copy);
+  withoutSecrets(copy);
   layer.after(copy);
   keepScroll(layer, copy);
   // Flush the styles so the class change below runs as a transition.

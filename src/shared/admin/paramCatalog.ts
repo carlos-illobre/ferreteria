@@ -1,5 +1,5 @@
-// Every parameter of Administración with its initial value and its minimum (RF-CF-03, RF-CF-04): the ones not
-// changed keep this value. Values in the parameter's own unit (%, $, US$, días, m…); without a minimum,
+// Every parameter of Administración with its initial value, its minimum and, if any, its maximum (RF-CF-03,
+// RF-CF-04): the ones not changed keep this value. Values in the parameter's own unit (%, $, US$, días, m…); without a minimum,
 // negatives are valid (a discount). The security numbers are never here: securityLimits.ts (RF-CF-17).
 export const paramCatalog = {
   // RF-PR-02: the markups offered when selling.
@@ -38,6 +38,6 @@ export const paramCatalog = {
   symbolic: { initial: 1, min: 0 },
   // RNF-23: the monthly cap of AI spending, in US$.
   aiMax: { initial: 10, min: 0 },
-  // RF-PN-07, RF-PN-13: earlier versions kept of each process diagram; past 50, the module keeps 50 (clampBpmnLimits).
-  diagramVersions: { initial: 20, min: 0 },
-} satisfies Record<string, { initial: number; min?: number }>;
+  // RF-PN-07, RF-PN-13: earlier versions kept of each process diagram, at most 50 (the BPMN module's bound).
+  diagramVersions: { initial: 20, min: 0, max: 50 },
+} satisfies Record<string, { initial: number; min?: number; max?: number }>;

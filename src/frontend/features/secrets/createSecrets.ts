@@ -1,12 +1,13 @@
 // P-23 RF-CF-16 ADR-0049 §3: the store of the secrets screen: what the server sent (never a value), which window is
-// open, what is on its way, why the last key was not kept, and whether the person just confirmed again.
+// open, what is on its way, why the last key was not kept (refused or not sent), and whether the person just
+// confirmed again.
 import { signal, type Signal } from "@preact/signals";
 import type { SecretId } from "@shared/secrets/secretCatalog";
 import type { SecretRefusal, SecretsData } from "@shared/secrets/types";
 
-// Loading (or replacing) a key, or deleting one.
+// Loading (or replacing) a key, deleting one, or changing the GitHub project the key works on (S3 SRV-2).
 export interface SecretAsking {
-  kind: "load" | "delete";
+  kind: "load" | "delete" | "repo";
   id: SecretId;
 }
 
@@ -14,10 +15,13 @@ export interface Secrets {
   data: Signal<SecretsData>;
   asking: Signal<SecretAsking | null>;
   isBusy: Signal<boolean>;
-  // ADR-0049 §3.5: why the server's test refused the last key typed.
+  // ADR-0049 §3.5: why the server's test refused the last key (or project) typed.
   refusal: Signal<SecretRefusal | null>;
   // RF-US-29: the confirmation ran out while the key was typed; confirmed again, it is sent once more.
   isConfirmedAgain: Signal<boolean>;
+  // ADR-0049 §3.1 (S3 PAN-1): the last try could not reach the server; the window says so and «Probar y guardar»
+  // tries again, so the key is never kept anywhere but in the open window.
+  hasFailed: Signal<boolean>;
 }
 
 export const createSecrets = (data: SecretsData): Secrets => ({
@@ -26,4 +30,5 @@ export const createSecrets = (data: SecretsData): Secrets => ({
   isBusy: signal(false),
   refusal: signal(null),
   isConfirmedAgain: signal(false),
+  hasFailed: signal(false),
 });

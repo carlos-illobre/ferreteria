@@ -3,7 +3,7 @@
 import type { InferOutput } from "valibot";
 import type { PermissionNotice } from "../notices/types";
 import type { SecretId } from "./secretCatalog";
-import type { deleteSecretSchema, saveSecretSchema } from "./schemas";
+import type { deleteSecretSchema, saveIssuesRepoSchema, saveSecretSchema } from "./schemas";
 
 // loaded: its file in data/secrets/, with when (ISO instant, «Cargada el <fecha>»); server: only in the server's env
 // (§3.6, «Está en la configuración del servidor»); missing: neither.
@@ -11,24 +11,29 @@ export type SecretState = { state: "loaded"; loadedAt: string } | { state: "serv
 
 export type SecretShown = { id: SecretId; name: string } & SecretState;
 
-// The screen: each secret of the catalogue, in its order, whether the GitHub project of the requests is loaded (RF-LP-02:
-// the GitHub token is tested against it, so it goes first) and the notices of the place «secrets».
+// The screen: each secret of the catalogue, in its order; the GitHub project of the requests as it is, or null when not
+// loaded (RF-LP-02, S3 SRV-2: the GitHub token is tested against it, so it goes first; not a secret, it shows); and
+// the notices of the place «secrets».
 export interface SecretsData {
   secrets: SecretShown[];
-  hasIssuesRepo: boolean;
+  issuesRepo: string | null;
   notices: PermissionNotice[];
 }
 
 // Why the test before saving refused a value (§3.5); nothing is saved. rejected: the service does not take it;
-// noAccess: it is taken but lacks what the application needs (the issues of the repository); unreachable: the
+// wrongKind: it is of a kind the application never keeps (a classic GitHub token, not a fine-grained one: ADR-0025
+// §4); noAccess: it is taken but lacks what the application needs (the issues of the repository); unreachable: the
 // service did not answer within secretTestSeconds; needsRepo: the GitHub one waits for the repository of the
 // requests to be loaded first.
-export type SecretRefusal = "rejected" | "noAccess" | "unreachable" | "needsRepo";
+export type SecretRefusal = "rejected" | "wrongKind" | "noAccess" | "unreachable" | "needsRepo";
 
-// Loading or replacing: saved, with the screen as it is now (its notice on top), or refused with why.
+// Loading or replacing a key, or changing the requests' project: saved, with the screen as it is now (its notice on
+// top), or refused with why.
 export type SaveSecretAnswer =
   { isSaved: true; data: SecretsData } | { isSaved: false; refusal: SecretRefusal };
 
 export type SaveSecret = InferOutput<typeof saveSecretSchema>;
 
 export type DeleteSecret = InferOutput<typeof deleteSecretSchema>;
+
+export type SaveIssuesRepo = InferOutput<typeof saveIssuesRepoSchema>;

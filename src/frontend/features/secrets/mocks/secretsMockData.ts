@@ -17,25 +17,25 @@ const name = "la clave de GitHub de los pedidos de lectores";
 export const secretsMockData = {
   default: (): SecretsData => ({
     secrets: [{ id: "githubIssuesToken", name, state: "loaded", loadedAt: "2026-12-10T15:00:00.000Z" }],
-    hasIssuesRepo: true,
+    issuesRepo: "usuario-de-prueba/pedidos",
     notices,
   }),
   // ADR-0049 §3.6: an install that still has it in the server's configuration.
   server: (): SecretsData => ({
     secrets: [{ id: "githubIssuesToken", name, state: "server" }],
-    hasIssuesRepo: true,
+    issuesRepo: "usuario-de-prueba/pedidos",
     notices: [],
   }),
   // RF-CF-16: the project is loaded, the key not yet.
   missing: (): SecretsData => ({
     secrets: [{ id: "githubIssuesToken", name, state: "missing" }],
-    hasIssuesRepo: true,
+    issuesRepo: "usuario-de-prueba/pedidos",
     notices: [],
   }),
   // RF-LP-02: nothing loaded and no project for the requests yet.
   empty: (): SecretsData => ({
     secrets: [{ id: "githubIssuesToken", name, state: "missing" }],
-    hasIssuesRepo: false,
+    issuesRepo: null,
     notices: [],
   }),
 } satisfies Record<string, () => SecretsData>;

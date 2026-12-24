@@ -1549,6 +1549,17 @@ hecha
   Si T4 llega después, la revisa un agente que no la construyó, con el área servidor.
 - **Listo cuando:** como S1.
 
+**S3.1 · El proyecto de los pedidos en «Claves de servicios»** (hallazgo S3 SRV-2, decidido por el responsable) — M ·
+hecha
+- **Depende de:** S3.
+- **Lee:** ADR-0049 §1 y §4, RF-CF-16, P-16 y P-23 del mapa de pantallas.
+- **Qué:** `GITHUB_ISSUES_REPO` sale de «Datos públicos» de Administración y va a «Claves de servicios», en la fila
+  «Pedidos de lectores», a la vista. Cambiarlo pide `secrets.manage` y su confirmación; antes de guardarlo se prueba
+  ahí el token en uso (la misma prueba y los mismos rechazos); cada cambio avisa a todos los que ven Claves y queda en
+  la actividad. Sigue en `public_setting`, con la copia inicial desde `env`; la ruta de Administración lo rechaza.
+- **Listo cuando:** como S1, con capturas aprobadas; la guía de despliegue (`deploy/oracle/README.md` §6) dice dónde
+  se carga.
+
 ### Extracción: módulo de pedidos seguros
 
 Pedida por el responsable (Constitución 12.8, [ADR-0054](../adr/0054-modulo-de-pedidos-seguros.md)). Separa en
@@ -2492,7 +2503,7 @@ hecha
 - **Listo cuando:** nada cambia en pantalla ni en las respuestas, y nada de Ferrebress fuera del pegamento importa
   `@modules/anomalies/server`.
 
-**D9 · Diseño: Anomalías por permiso** (CU-03, RF-AN-02 a RF-AN-07, RF-RE-02, RF-GE-10, RF-US-29) — M · pendiente
+**D9 · Diseño: Anomalías por permiso** (CU-03, RF-AN-02 a RF-AN-07, RF-RE-02, RF-GE-10, RF-US-29) — M · hecha
 - **Depende de:** aprobación del plan; U5 mergeada (arriba).
 - **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-14, P-15, P-16), `docs/ux/lineamientos.md`, CU-03,
   ADR-0052 §1 a §6, ADR-0048 §11.10, ADR-0050 §5; permisos.md; `features/anomalies/`, `features/admin/`,
@@ -2501,7 +2512,7 @@ hecha
   - **Anomalías (`features/anomalies/`):** los chips «Seguridad», «Copias» y «Errores»; el aspecto de cada tipo nuevo
     (error del servidor y de la pantalla, «Otros errores de pantalla», pedido que la pantalla no ofrece, demasiados
     reportes, registro cambiado por fuera y los de las copias); «12 veces · la última, hoy 10:05»; revisar un tipo con
-    permiso exclusivo con su confirmación; la pantalla del SuperAdministrador, con solo lo de seguridad y vacía; quien
+    permiso exclusivo con su confirmación; la pantalla del SuperAdministrador, con solo lo de seguridad y las copias (`backups.manage` es suyo) y vacía; quien
     ve un tipo y no lo revisa (sin «Marcar revisada»);
   - **Reportes:** sin el recuadro de anomalías cuando la persona no ve ningún tipo;
   - **Administración (`features/admin/components/`, archivos nuevos):** la sección de los 20 ejemplos de IA con
@@ -2904,7 +2915,7 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · hecha
   Mostrador; sigue: Evento de fin «Vendido»»).
 
 **D10 · Diseño: Procesos y sus números** (CU-22, RF-PN-01, RF-PN-05 a RF-PN-11, RF-PN-13, RF-PN-16, RF-PN-17) — M ·
-pendiente
+hecha
 - **Depende de:** W4 (los permisos, para el menú) y W7. U5 mergeada; no abre PR mientras U1, U2, U5 o U6 están abiertas.
 - **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-24, P-16), `docs/ux/lineamientos.md`, CU-22,
   procesos.md, ADR-0051 §1 y §3; `features/roles/` (una pantalla de «Más» con permisos), `features/admin/components/`
@@ -2934,7 +2945,7 @@ pendiente
 - **Listo cuando:** el responsable aprueba las capturas y los videos, y las visuales nuevas están.
 
 **W9 · Pantallas de Procesos conectadas** (RF-PN-01, RF-PN-06 a RF-PN-12, RF-PN-16, RF-PN-21, RF-GE-02, RF-GE-04, CU-22)
-— L · hecha
+— L · pendiente
 - **Depende de:** D10 y W4. U5 mergeada; no abre PR mientras U1, U2, U5 o U6 están abiertas.
 - **Lee:** CU-22, ADR-0051 §3, §4 y §10, ADR-0027 §3; `features/processes/`, `src/shared/processes/`,
   `src/modules/bpmn/README.md`; `lib/http`, `saveOrRetry`, `sendWithUndo`, `sessionValue`; `tools/bundle-size/check.mjs`.
@@ -3175,13 +3186,13 @@ ADR-0048 §2, §8 y §12) — M · hecha
 | A4 | Dejar pública la imagen en GHCR después de la primera publicación | I2 |
 | A5 | Volver a correr `deploy/oracle/install.sh` con los mismos parámetros (agrega el despliegue automático); leer el tema una vez, en su propia terminal por SSH, con `sudo cat /home/ferrebress/ntfy-topic`; crear en GitHub el ambiente `pruebas` limitado a `main`, con los secretos `DEPLOY_NTFY_TOPIC` (ese valor) y `DEPLOY_URL` (`https://<subdominio>`); volver a correr «Despliegue» ([paso a paso](../../deploy/oracle/README.md#4-conectar-github-con-el-servidor-a5)) | I3 |
 | A6 | Crear el cliente OAuth de Google para el subdominio y cargar sus datos en `env` del servidor | V1 (solo para usarlo en la VPS) |
-| A7 | Crear el token *fine-grained* de GitHub (Issues, solo este repositorio); cargar el repositorio en Administración («Datos públicos») y el token desde «Claves de servicios» ([paso a paso](../../deploy/oracle/README.md#6-token-de-github-para-pedir-el-lector-nuevo-a7)) | V7 (solo para el issue real) |
+| A7 | Crear el token *fine-grained* de GitHub (Issues, solo este repositorio); cargar el repositorio y el token desde «Claves de servicios» ([paso a paso](../../deploy/oracle/README.md#6-token-de-github-para-pedir-el-lector-nuevo-a7)) | V7 (solo para el issue real) |
 | A8 | Revisar las 20 respuestas de la anomalía «Ya están las fotos para la prueba de IA»; abrir las cuentas de los candidatos y correr la prueba en el servidor por SSH con sus claves; después, la clave del elegido en `env` (con T4, desde la pantalla de secretos) | R2b |
 | A9 | Activar *secret scanning*, *push protection* y las alertas de Dependabot en GitHub | B0 |
 | A10 | Cargar `OWNER_EMAIL` (la cuenta de Google del responsable que tiene los roles fijos) en `env` del servidor, desde su propia terminal por SSH ([paso a paso](../../deploy/oracle/README.md#recuperar-el-superadministrador)) | S1f (en el servidor) · **hecha** |
 | A11 | **Antes de C1:** en el proyecto de Google Cloud de pruebas, habilitar «Google Drive API» y sumar `drive.file` en *Data Access* y, solo para la prueba, la dirección de vuelta local que dice el README de `tools/drive-probe/`; crear un segundo proyecto de prueba con «Google Drive API» habilitada y su cliente. **Durante C1:** correr la sonda desde su terminal por SSH, mover la carpeta cuando la sonda lo pide y hacer «Hacer una copia» de un archivo en Drive. **Después:** quitar la dirección de vuelta y borrar el segundo proyecto | C1 |
 | A12 | En su Drive, crear `copias-de-seguridad/`, adentro `ferrebress/`, y adentro `resguardo-produccion/`, sin compartirlas (CU-20); volver a correr el instalador con `--ambiente pruebas`; en el cliente de Google del ingreso, sumar la dirección de vuelta `https://<subdominio>/api/backup/drive/callback` (*Authorized redirect URIs*); en «Copias de seguridad», «Conectar Google Drive» con su cuenta y mover una vez la carpeta `pruebas` a `copias-de-seguridad/ferrebress/`. El proyecto de pruebas ya tiene «Google Drive API» y `drive.file` desde A11. Cuando haya producción: su propio proyecto de Google Cloud con «Google Drive API» habilitada, su cliente publicado y `drive.file`, y lo mismo con `--ambiente produccion` | C16 (en el servidor) |
-| A13 | Cargar el token de GitHub desde la pantalla de secretos y, una vez cargado, vaciar `GITHUB_ISSUES_TOKEN` en `env` desde su terminal por SSH (mientras siga en `env`, anda igual) | T3 (en el servidor; no frena nada) |
+| A13 | Generar un token de GitHub nuevo, cargarlo desde la pantalla de secretos, revocar en GitHub el viejo y recién entonces vaciar `GITHUB_ISSUES_TOKEN` en `env` desde su terminal por SSH (`deploy/oracle/README.md`, A7, «Una instalación que tiene el token en `env`»; mientras siga en `env`, anda igual) | T3 (en el servidor; no frena nada) |
 | A14 | En Roles, dar «Ver procesos», «Cambiar procesos» y «Borrar procesos» a los roles que correspondan: ningún rol los tiene al empezar (RF-PN-12, RF-US-32) | W9 (en el servidor; no frena nada) |
 | A15 | Cuando exista el servidor de producción ([guía, «Preproducción»](../../deploy/oracle/README.md)): crear el subdominio de preproducción; un proyecto de Google Cloud propio con su cliente del ingreso publicado, la vuelta `https://<subdominio de preproducción>/api/login/google/callback` y **sin** «Google Drive API»; en la máquina de producción, un segundo clon y el instalador con `--ambiente preproduccion --commit <el commit de producción>`; cargar en su `env` el cliente, `OWNER_EMAIL` y `CONTACT_EMAIL`; traer la primera copia de producción con `bajar` y `desde-archivo` | Y2 (en el servidor; no frena nada) |
 
@@ -3192,6 +3203,8 @@ Ningún cambio se da por terminado sin todo esto, y el resultado va en el PR:
 1. **`pnpm check` en verde:** lint con los límites, tipos, formato, build de los dos lados, peso de la
    primera carga, secretos, `pnpm audit --prod`, chequeos propios (cabeceras, enlaces, migraciones) y
    `pnpm test` con la cobertura exigida.
+   Lo completo corre en GitHub, en el PR, igual que los recorridos y las visuales. En la máquina del agente corren
+   lint, tipos, formato, `pnpm checks`, `pnpm secrets` antes de cada push y solo las pruebas de lo que cambió.
 2. **Pruebas que nacen de los requisitos** (ADR-0046): cada caso cita su RF o CU; lo que ninguna ejercita
    se borra, no se tapa con una prueba hecha para la línea.
 3. **Recorridos completos y visuales en CI**, en verde. Una captura que cambia es un cambio de diseño:
