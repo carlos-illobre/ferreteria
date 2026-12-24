@@ -52,4 +52,21 @@ test_bad_arguments_are_refused() {
   done
 }
 
+test_verify_uses_the_cosign_next_to_it() {
+  setup
+  local copy
+  copy=$(deploy_copy)
+  # shellcheck disable=SC2016 # expanded by the fakes
+  printf '#!/usr/bin/env bash\necho path >"$FAKE/used"\n' >"$FAKE/bin/cosign"
+  # shellcheck disable=SC2016 # expanded by the fake
+  printf '#!/usr/bin/env bash\necho own >"$FAKE/used"\n' >"$copy/cosign"
+  chmod +x "$FAKE/bin/cosign" "$copy/cosign"
+  bash "$copy/signature.sh" verify "ghcr.io/owner/repo@sha256:$(printf '%064d' 1)" "$(printf '%040d' 1)" >/dev/null 2>&1
+  check "S7 DEP-9: the installation's own cosign, next to its signature.sh" "$(cat "$FAKE/used")" own
+  rm "$copy/cosign"
+  bash "$copy/signature.sh" verify "ghcr.io/owner/repo@sha256:$(printf '%064d' 1)" "$(printf '%040d' 1)" >/dev/null 2>&1
+  check "S7 DEP-9: without one (CI), the one on the PATH" "$(cat "$FAKE/used")" path
+  rm -rf "$copy"
+}
+
 run_tests signature.sh

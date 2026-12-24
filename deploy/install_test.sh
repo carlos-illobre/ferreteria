@@ -84,7 +84,14 @@ test_app_setup_takes_only_its_options() {
 # app-setup.sh start on a copy whose sql.sh runs sql.sh's own script on a database file, through the repository's
 # better-sqlite3 (no container): the tables the statements use, as the server's migrations leave them.
 sql_on() {
-  DB_FILE=$1/app.db NODE_PATH=$KIT_DIR/../node_modules bash "$1/sql.sh" "${@:2}"
+  DB_FILE=$1/app.db NODE_PATH=$KIT_DIR/../node_modules bash "$1/sql.sh" --instalacion "$APP_NAME" "${@:2}"
+}
+
+# sql.sh's own script without naming the installation: its exit status and what it said.
+sql_unnamed() {
+  local status=0 out
+  out=$(DB_FILE=$1/app.db NODE_PATH=$KIT_DIR/../node_modules bash "$1/sql.sh" "${@:2}" 2>&1) || status=$?
+  echo "$status $out"
 }
 
 setup_copy() {
@@ -92,6 +99,8 @@ setup_copy() {
   copy=$(deploy_copy)
   {
     echo '#!/usr/bin/env bash'
+    # shellcheck disable=SC2016 # written into the fake
+    echo '[[ ${1:-} != --instalacion ]] || { export SQL_NAMED=yes; shift 2; }'
     echo 'node - "$@" <<'"'JS'"
     sed -n "/<<'JS'$/,/^JS$/{/<<'JS'$/d;p}" "$DIR/sql.sh"
   } >"$copy/sql.sh"
@@ -220,7 +229,7 @@ test_root_never_touches_the_app_home() {
     "$(cat "$FAKE/root-in-home" 2>/dev/null)" "rm -rf -- $FAKE_HOME/deploy"
   check "scripts and app.conf in root's folder, outside the home" \
     "$(find "$FAKE/deploy-home" -type f -printf '%f ' | tr ' ' '\n' | sort | tr '\n' ' ')$([[ ! -e $FAKE_HOME/deploy ]] || echo old-left)" \
-    "app-user.sh app.conf ntfy-listen.sh signature.sh switch.sh "
+    "app-user.sh app.conf clone ntfy-listen.sh signature.sh switch.sh "
   check "the units run root's copies" \
     "$(grep -h '^ExecStart=' "$FAKE_HOME/.config/systemd/user/$APP_NAME-"*.service | sort | tr '\n' ' ')" \
     "ExecStart=$FAKE/deploy-home/ntfy-listen.sh ExecStart=$FAKE/deploy-home/switch.sh "
@@ -264,17 +273,18 @@ test_the_ntfy_topic_leaves_env() {
   check "a topic already in its file is kept" "$(cat "$FAKE_HOME/ntfy-topic")" "$(topic_of cd)"
 }
 
-# prepare_files as root runs it, with --ambiente $1 (or none); prints its exit status.
-prepare_with() {
+# start_container as root runs it, with --ambiente $1 (or none), on an env an older install left the copies'
+# names in: its exit status, the names in the Quadlet and those left in env.
+quadlet_with() {
   local status=0
-  PATH=$FAKE/bin:$PATH DIR=$DIR bash -euo pipefail -c '
+  printf 'GOOGLE_CLIENT_ID=kept\nBACKUP_APP=old\nBACKUP_ENVIRONMENT=%s\n' "${1:-pruebas}" >"$FAKE_HOME/env"
+  PATH=$FAKE/bin:$PATH DIR=${2:-$DIR} bash -euo pipefail -c '
     source "$DIR/install-common.sh"
-    APP_HOME=$FAKE_HOME ENVIRONMENT=$1
-    prepare_files' _ "$1" >/dev/null 2>&1 || status=$?
-  echo "$status"
+    choose_environment
+    APP_HOME=$FAKE_HOME ENVIRONMENT=${1:-$ENVIRONMENT}
+    start_container' _ "$1" >/dev/null 2>&1 || status=$?
+  echo "$status $(grep -h '^Environment=BACKUP_' "$FAKE_HOME/.config/containers/systemd/"*.container | tr '\n' ' ')| $(grep -c '^BACKUP_' "$FAKE_HOME/env" || true) $(grep -c '^GOOGLE_CLIENT_ID=kept$' "$FAKE_HOME/env")"
 }
-
-backup_names() { grep '^BACKUP_' "$FAKE_HOME/env" | tr '\n' ' '; }
 
 ambiente_status() {
   local status=0
@@ -288,17 +298,21 @@ test_ambiente_names_the_copies() {
     "$(ambiente_status produccion) $(ambiente_status pruebas) $(ambiente_status preproduccion) $(ambiente_status Pruebas) $(ambiente_status prod)" \
     "0 0 0 1 1"
   machine
-  check "ADR-0048 §2: without --ambiente the copies' names stay empty" \
-    "$(prepare_with "") $(backup_names)" "0 BACKUP_APP= BACKUP_ENVIRONMENT= "
-  check "with --ambiente: the app's name and its environment, written by the app's user" \
-    "$(prepare_with pruebas) $(backup_names)$(cat "$FAKE/root-in-home" 2>/dev/null)" \
-    "0 BACKUP_APP=$APP_NAME BACKUP_ENVIRONMENT=pruebas "
-  check "again, the same: nothing repeated" "$(prepare_with pruebas) $(backup_names)" \
-    "0 BACKUP_APP=$APP_NAME BACKUP_ENVIRONMENT=pruebas "
-  check "another environment on the same server stops, and env keeps its own" \
-    "$(prepare_with produccion) $(backup_names)" "1 BACKUP_APP=$APP_NAME BACKUP_ENVIRONMENT=pruebas "
-  check "a later install without --ambiente keeps them" "$(prepare_with "") $(backup_names)" \
-    "0 BACKUP_APP=$APP_NAME BACKUP_ENVIRONMENT=pruebas "
+  check "ADR-0048 §2, S7 SRV-1: without --ambiente the copies' names are empty, in the Quadlet" \
+    "$(quadlet_with "")" "0 Environment=BACKUP_APP= Environment=BACKUP_ENVIRONMENT= | 0 1"
+  check "S7 SRV-1: with --ambiente, the app's name and its environment in the Quadlet, which wins over env; env no longer has them and keeps the rest, written by the app's user" \
+    "$(quadlet_with pruebas) $(cat "$FAKE/root-in-home" 2>/dev/null)" \
+    "0 Environment=BACKUP_APP=$APP_NAME Environment=BACKUP_ENVIRONMENT=pruebas | 0 1 "
+  check "S7 SRV-1: the Quadlet's environment is the installation's; env's, only for an install before it" \
+    "$(installed_in) $(rm "$FAKE_HOME/.config/containers/systemd/"*.container; installed_in) $(: >"$FAKE_HOME/env"; installed_in)" \
+    "pruebas  "
+  printf 'BACKUP_ENVIRONMENT=produccion\n' >"$FAKE_HOME/env"
+  check "  with only an older env's, that one" "$(installed_in)" produccion
+}
+
+# installed_environment as root runs it, in the fake home.
+installed_in() {
+  PATH=$FAKE/bin:$PATH DIR=$DIR bash -euo pipefail -c 'source "$DIR/app-user.sh"; APP_HOME=$FAKE_HOME; installed_environment'
 }
 
 test_data_and_backups_are_closed() {
@@ -446,8 +460,8 @@ test_each_script_says_its_installation_first() {
       parse_args --domain app.test --ambiente pruebas; choose_environment; say_installation' 2>&1)" \
     "Instalación: $APP_NAME (pruebas)"
   check "the installer says it after its options and the clone's environment, before any check or change" \
-    "$(bash -c 'source "$1/install-common.sh"; declare -f main' _ "$DIR" | sed -n '3,7p' | tr -d ' ;' | tr '\n' ' ')" \
-    "parse_args\"\$@\" choose_environment say_installation preflight write_clone_environment "
+    "$(bash -c 'source "$1/install-common.sh"; declare -f main' _ "$DIR" | sed -n '3,8p' | tr -d ' ;' | tr '\n' ' ')" \
+    "parse_args\"\$@\" choose_environment say_installation preflight [[-z\${PROVIDER_STEP:-}]]||\"\$PROVIDER_STEP\" write_clone_environment "
   rm -rf "$copy"
 }
 
@@ -488,9 +502,9 @@ test_preproduction_env_names_production_copies() {
   machine
   local copy
   copy=$(preproduction_copy)
-  check "RF-CF-21: BACKUP_APP is app.conf's name and BACKUP_ENVIRONMENT preproduccion, written by its user" \
-    "$(DIR=$copy prepare_with preproduccion) $(backup_names)$(cat "$FAKE/root-in-home" 2>/dev/null)" \
-    "0 BACKUP_APP=$APP_NAME BACKUP_ENVIRONMENT=preproduccion "
+  check "RF-CF-21, S7 SRV-1: BACKUP_APP is app.conf's name and BACKUP_ENVIRONMENT preproduccion, in its Quadlet" \
+    "$(quadlet_with "" "$copy") $(cat "$FAKE/root-in-home" 2>/dev/null)" \
+    "0 Environment=BACKUP_APP=$APP_NAME Environment=BACKUP_ENVIRONMENT=preproduccion | 0 1 "
   rm -rf "$copy"
 }
 
@@ -513,7 +527,7 @@ test_preproduction_has_no_automatic_deploy() {
     "1 0"
   check "RF-CF-21 and RF-CF-25: its Quadlet; root's folder with the environment file next to app.conf, and without the listener's script, which an earlier run left" \
     "$(find "$FAKE_HOME/.config/containers" -type f -printf '%f') $(find "$FAKE/deploy-home" -type f -printf '%f\n' | sort | tr '\n' ' ')" \
-    "$name.container ambiente app-user.sh app.conf signature.sh switch.sh "
+    "$name.container ambiente app-user.sh app.conf clone signature.sh switch.sh "
   rm -rf "$copy"
 }
 
@@ -574,6 +588,172 @@ EOF
   printf 'Image=ghcr.io/owner/repo:main\n' >"$dir/$name.container"
   check "RF-CF-25: an Image= line not pinned by digest stops" "$(reinstall_image "$copy")" 1
   rm -rf "$copy"
+}
+
+# An installation already on the fake machine: its Quadlet (with the environment $1 in it, or none), the image's
+# commit in $FAKE/label and its Caddy site, which serves prod.example.test.
+installed() {
+  local dir=$FAKE_HOME/.config/containers/systemd
+  mkdir -p "$dir" "$FAKE/deploy-home" "$FAKE/caddy"
+  printf 'Image=ghcr.io/owner/repo@sha256:%064d\n%s\n' 5 "${1:+Environment=BACKUP_ENVIRONMENT=$1}" >"$dir/$APP_NAME.container"
+  printf '# the site\nprod.example.test {\n\treverse_proxy unix//run/x\n}\n' >"$FAKE/caddy/$APP_NAME.caddy"
+  echo "$FAKE/caddy/$APP_NAME.caddy" >"$FAKE/deploy-home/caddy-site"
+  printf '%040d\n' 9 >"$FAKE/label"
+  cat >"$FAKE/bin/podman" <<'EOF'
+#!/usr/bin/env bash
+[[ $1 == image ]] && cat "$FAKE/label"
+EOF
+  chmod +x "$FAKE/bin/podman"
+}
+
+# What was said, cut to that start when it starts so.
+starting() {
+  local said
+  said=$(cat)
+  if [[ $said == "$1"* ]]; then echo "$1"; else echo "$said"; fi
+}
+
+# check_existing as root runs it, from a clone of production's with those options: its exit status and its error.
+existing_with() {
+  local status=0 out
+  out=$(PATH=$FAKE/bin:$PATH DIR=${DIR_UNDER_TEST:-$DIR} bash -euo pipefail -c 'source "$DIR/install-common.sh"
+    parse_args "$@"
+    choose_environment
+    APP_HOME=$FAKE_HOME DEPLOY_HOME=$FAKE/deploy-home CADDYFILE=$FAKE/caddy/Caddyfile
+    check_existing' _ "$@" 2>&1) || status=$?
+  echo "$status ${out#ERROR: }"
+}
+
+test_an_existing_installation_is_changed_only_by_a_command_that_names_it() {
+  machine
+  check "S7 DEP-1: no installation on the machine yet: a first install goes on" \
+    "$(existing_with --domain pre.example.test)" "0 "
+  installed produccion
+  check "S7 DEP-1: a clone without deploy/ambiente and without --ambiente: it stops and says which option is missing" \
+    "$(existing_with --domain pre.example.test | starting "1 Ya hay una instalación $APP_NAME (produccion) en esta máquina y el comando no dice que es esa: falta --ambiente produccion. Si")" \
+    "1 Ya hay una instalación $APP_NAME (produccion) en esta máquina y el comando no dice que es esa: falta --ambiente produccion. Si"
+  check "S7 DEP-1: with its environment but another domain (the preproduction one): it stops" \
+    "$(existing_with --domain pre.example.test --ambiente produccion | starting "1 $APP_NAME sirve prod.example.test, no pre.example.test: con otro")" \
+    "1 $APP_NAME sirve prod.example.test, no pre.example.test: con otro"
+  check "S7 DEP-1: another environment: it stops" \
+    "$(existing_with --domain prod.example.test --ambiente pruebas | starting "1 $APP_NAME es de produccion, no de pruebas")" "1 $APP_NAME es de produccion, no de pruebas"
+  check "S7 DEP-1: its environment and its domain: it goes on" \
+    "$(existing_with --domain prod.example.test --ambiente produccion)" "0 "
+  installed ""
+  printf 'BACKUP_ENVIRONMENT=produccion\n' >"$FAKE_HOME/env"
+  check "S7 DEP-1: an install whose env still has the environment: the same" \
+    "$(existing_with --domain prod.example.test | starting "1 Ya hay una instalación $APP_NAME (produccion) en esta máquina") | $(existing_with --domain prod.example.test --ambiente pruebas | starting "1 $APP_NAME es de produccion")" \
+    "1 Ya hay una instalación $APP_NAME (produccion) en esta máquina | 1 $APP_NAME es de produccion"
+  rm "$FAKE_HOME/env"
+  check "S7 DEP-1: an install that never had one takes the --ambiente given" \
+    "$(existing_with --domain prod.example.test | starting "1 Ya hay una instalación $APP_NAME en esta máquina y el comando no ") | $(existing_with --domain prod.example.test --ambiente produccion)" \
+    "1 Ya hay una instalación $APP_NAME en esta máquina y el comando no  | 0 "
+}
+
+test_a_version_that_runs_is_changed_only_by_switch() {
+  machine
+  installed produccion
+  check "S7 DEP-8: --commit of another version on an installation that runs: it stops and names switch.sh" \
+    "$(existing_with --domain prod.example.test --ambiente produccion --commit "$(printf '%040d' 8)" | grep -c "switch.sh --instalacion $APP_NAME $(printf '%040d' 8)")" 1
+  check "S7 DEP-8: the commit that runs (an install cut short, run again): it goes on" \
+    "$(existing_with --domain prod.example.test --ambiente produccion --commit "$(printf '%040d' 9)")" "0 "
+  check "S7 DEP-8: without --commit: it goes on" "$(existing_with --domain prod.example.test --ambiente produccion)" "0 "
+}
+
+test_the_preflight_checks_the_clone_and_the_installation_first() {
+  check "S7 DEP-1, DEP-6: the preflight checks the options, the clone and the installation before anything" \
+    "$(bash -c 'source "$1/install-common.sh"; declare -f preflight' _ "$DIR" | grep -oE '^ +(check_[a-z_]+)' | tr -d ' ' | tr '\n' ' ')" \
+    "check_app_conf check_clone check_existing check_first_commit "
+}
+
+# check_clone with root's folders of the installations in $FAKE/lib: its exit status.
+clone_status() {
+  local status=0
+  DIR=$DIR bash -euo pipefail -c 'source "$DIR/install-common.sh"
+    DEPLOY_HOME=$FAKE/lib/$1-deploy
+    check_clone' _ "$1" >/dev/null 2>&1 || status=$?
+  echo "$status"
+}
+
+test_a_clone_installs_one_installation() {
+  machine
+  mkdir -p "$FAKE/lib/$APP_NAME-deploy" "$FAKE/lib/otra-deploy"
+  echo /otro/clon/deploy >"$FAKE/lib/otra-deploy/clone"
+  check "S7 DEP-6: no installation noted this clone: it goes on" "$(clone_status "$APP_NAME-preproduccion")" 0
+  echo "$DIR" >"$FAKE/lib/$APP_NAME-deploy/clone"
+  check "S7 DEP-6: production's clone, for preproduction: it stops; for production itself: it goes on" \
+    "$(clone_status "$APP_NAME-preproduccion") $(clone_status "$APP_NAME")" "1 0"
+  install_files
+  check "S7 DEP-6: the install notes its clone in root's folder" "$(cat "$FAKE/deploy-home/clone")" "$DIR"
+}
+
+test_cosign_is_this_installations() {
+  machine
+  local copy
+  copy=$(deploy_copy)
+  # shellcheck disable=SC2016 # expanded by the fake
+  printf '#!/usr/bin/env bash\necho "$*" >"$FAKE/cosign-to"\n' >"$copy/signature.sh"
+  PATH=$FAKE/bin:$PATH DIR=$copy bash -euo pipefail -c 'source "$DIR/install-common.sh"
+    DEPLOY_HOME=$FAKE/deploy-home
+    install_cosign' >/dev/null 2>&1
+  check "S7 DEP-9: cosign goes to root's folder of this installation, not one the machine shares" \
+    "$(cat "$FAKE/cosign-to") $(stat -c %a "$FAKE/deploy-home")" "install $FAKE/deploy-home 755"
+  rm -rf "$copy"
+}
+
+test_the_providers_step_runs_only_after_the_checks() {
+  machine
+  # shellcheck disable=SC2016 # expanded by the fake
+  printf '#!/usr/bin/env bash\ntouch "$FAKE/firewall-changed"\n' >"$FAKE/step"
+  chmod +x "$FAKE/step"
+  local args
+  for args in "--domain app.test --ambiente otra" "--domain app.test --ambiente pruebas" "--domain no_es_un_dominio"; do
+    # shellcheck disable=SC2086 # the options split on purpose
+    PROVIDER_STEP=$FAKE/step bash "$DIR/install-common.sh" $args >/dev/null 2>&1 || true
+    check "S7 DEP-10: «$args» stops in the checks, and the firewall never changed" \
+      "$([[ -e $FAKE/firewall-changed ]] && echo changed)" ""
+  done
+  # shellcheck disable=SC2016 # the script's own words
+  check "S7 DEP-10: Oracle's installer hands its firewall to the common steps instead of running it first" \
+    "$(grep -c '^PROVIDER_STEP=$here/firewall.sh exec ' "$DIR/oracle/install.sh") $(grep -c '^"$here/firewall.sh"' "$DIR/oracle/install.sh" || true)" "1 0"
+}
+
+test_a_name_its_socket_group_does_not_fit_is_refused() {
+  local copy
+  copy=$(deploy_copy APP_NAME=a2345678901234567890123456789)
+  check "S7 DEP-14: 29 characters (its group, with -web, would not fit in 32): refused" "$(conf_status "$copy")" 1
+  rm -rf "$copy"
+  copy=$(deploy_copy APP_NAME=a234567890123456789012345678)
+  check "S7 DEP-14: 28 characters pass" "$(conf_status "$copy")" 0
+  rm -rf "$copy"
+}
+
+test_a_statement_that_writes_names_the_installation() {
+  local copy
+  copy=$(setup_copy)
+  check "RF-CF-24, S7 DEP-3: a statement that writes, without --instalacion: refused, the database as it was" \
+    "$(sql_unnamed "$copy" "insert into role (id) values ('x')" | starting "1 ERROR: Esta sentencia cambia la base: nombrá la instalación") $(sql_on "$copy" "select count(*) as n from role")" \
+    '1 ERROR: Esta sentencia cambia la base: nombrá la instalación {"n":2}'
+  check "S7 DEP-3: one that reads runs without it" "$(sql_unnamed "$copy" "select count(*) as n from role")" '0 {"n":2}'
+  check "S7 DEP-3: with it, a statement that writes runs" \
+    "$(sql_on "$copy" "insert into role (id) values ('x')") $(sql_on "$copy" "select count(*) as n from role")" \
+    '{"changes":1,"lastInsertRowid":3} {"n":3}'
+  rm -rf "$copy"
+  machine
+  # shellcheck disable=SC2016 # expanded by the fake
+  printf '#!/usr/bin/env bash\necho "podman $*" >>"$FAKE/calls"\n' >"$FAKE/bin/podman"
+  chmod +x "$FAKE/bin/podman"
+  check "S7 DEP-3: sql.sh with another installation's name stops before the container" \
+    "$(first_words "$DIR/sql.sh" --instalacion "otra-$APP_NAME" "delete from session" | cut -d' ' -f1) $(wc -l <"$FAKE/calls" 2>/dev/null || echo 0)" "1 0"
+}
+
+test_writing_a_file_of_the_home_never_follows_a_link() {
+  machine
+  echo theirs >"$FAKE/target"
+  ln -s "$FAKE/target" "$FAKE_HOME/file.new"
+  echo ours | PATH=$FAKE/bin:$PATH DIR=$DIR bash -euo pipefail -c 'source "$DIR/app-user.sh"; APP_HOME=$FAKE_HOME; write_as_app "$FAKE_HOME/file"'
+  check "S7 DEP-13: a link left as <file>.new is not followed: the file it points to is untouched, the file is written" \
+    "$(cat "$FAKE/target") $(cat "$FAKE_HOME/file") $([[ -L $FAKE_HOME/file ]] && echo link)" "theirs ours "
 }
 
 run_tests install_test.sh

@@ -66,6 +66,7 @@ order() {
   PATH=$FAKE/bin:$PATH DIR=$DEPLOY bash -euo pipefail -c '
     source "$DIR/data-copy.sh"
     APP_HOME=$FAKE_HOME
+    ADMIN_UID=$EUID
     DATA=$APP_HOME/data
     FORCE=$([[ ${3:-} == --forzar ]] && echo yes || echo no)
     archive_path "$1"
@@ -208,6 +209,36 @@ EOF
   check "S2 DEP-4: an archive swapped while it is read is refused before stopping anything" \
     "$(order "$FAKE/out.tar.gz" import) $(grep -c 'cambió mientras se leía' "$FAKE/said") $(wc -l <"$FAKE/calls")" \
     "1 1 0"
+  rm -rf "$DEPLOY"
+}
+
+test_import_names_the_installation() {
+  setup
+  local name
+  for name in "" "otra-$APP_NAME"; do
+    check "RF-CF-24, S7 DEP-3: import ${name:+named $name}${name:-without a name}: refused before anything" \
+      "$(PATH=$FAKE/bin:$PATH bash "$DEPLOY/data-copy.sh" ${name:+--instalacion "$name"} import "$FAKE/out.tar.gz" 2>&1 | grep -c -e 'nombrá la instalación' -e "Esta instalación es $APP_NAME") $(wc -l <"$FAKE/calls")" \
+      "1 0"
+  done
+}
+
+test_the_archive_is_never_in_a_folder_another_user_can_change() {
+  setup
+  mkdir -m 777 "$FAKE/open"
+  check "S7 DEP-12: export to a folder anyone can write: refused, nothing written" \
+    "$(order "$FAKE/open/out.tar.gz" export) $(grep -c 'no es solo de root' "$FAKE/said") $(find "$FAKE/open" -type f | wc -l)" "1 1 0"
+  check "S7 DEP-12: import from there: refused before stopping anything" \
+    "$(order "$FAKE/open/out.tar.gz" import --forzar) $(wc -l <"$FAKE/calls")" "1 0"
+  rm -rf "$DEPLOY"
+}
+
+test_the_origin_is_the_installed_environment() {
+  setup
+  mkdir -p "$FAKE_HOME/.config/containers/systemd"
+  printf 'Environment=BACKUP_ENVIRONMENT=produccion\n' >"$FAKE_HOME/.config/containers/systemd/$APP_NAME.container"
+  check "S7 SRV-1: the archive says the environment of the Quadlet, over an older env's" \
+    "$(order "$FAKE/out.tar.gz" export) $(tar -xzOf "$FAKE/out.tar.gz" ./.data-copy-origin | tr '\n' ' ')" \
+    "0 APP_NAME=$APP_NAME BACKUP_ENVIRONMENT=produccion "
   rm -rf "$DEPLOY"
 }
 

@@ -126,6 +126,15 @@ export const menu: MenuSection[] = [
     isMore: true,
     permissions: idsOf(rolesPermissions),
   },
+  // CU-22 RF-PN-01: the list and a diagram ask for «Ver procesos».
+  {
+    id: "processes",
+    name: "Procesos",
+    icon: "workflow",
+    key: "P",
+    isMore: true,
+    permissions: ["processes.view"],
+  },
   {
     id: "secrets",
     name: "Claves de servicios",
