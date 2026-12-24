@@ -1,6 +1,6 @@
-// lib/ui FilePick, full width on the phone (the receipt's two ways in).
+// ui-kit/client/ui FilePick, full width on the phone (the receipt's two ways in).
 import type { ComponentChildren, JSX } from "preact";
-import { FilePick } from "@lib/ui/index";
+import { FilePick } from "@modules/ui-kit/client/ui/index";
 import styles from "./ReceiptUpload.module.css";
 
 export interface PickFileProps {

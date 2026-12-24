@@ -1,6 +1,6 @@
 // CU-19 RF-US-16 RF-US-17 RF-US-22 RF-US-26
 import type { JSX } from "preact";
-import { ActionBar, Button, Stack } from "@lib/ui/index";
+import { ActionBar, Button, Stack } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { NEW_ROLE } from "../createRoles";
 import { useRoles } from "../useRoles";

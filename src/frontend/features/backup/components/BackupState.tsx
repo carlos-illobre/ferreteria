@@ -1,7 +1,7 @@
 // CU-20 RF-CF-12 ADR-0048 §3 §7 §11.6: the state of the copies: the last and next copy and test, the next annual copy
 // that is deleted, the last monthly or annual copy to keep by hand and the connection, with «Desconectar».
 import type { JSX } from "preact";
-import { Button, Icon } from "@lib/ui/index";
+import { Button, Icon } from "@modules/ui-kit/client/ui/index";
 import { openInDrive } from "../openInDrive";
 import { useBackup } from "../useBackup";
 import { LastCopyStat, LastTestStat, NextCopyStat, NextTestStat } from "./CopyStats";

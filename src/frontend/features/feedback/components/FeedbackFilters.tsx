@@ -1,6 +1,6 @@
 // CU-17 RF-EM-03
 import type { JSX } from "preact";
-import { ChipGroup, Segmented } from "@lib/ui/index";
+import { ChipGroup, Segmented } from "@modules/ui-kit/client/ui/index";
 import type { ReportState } from "@shared/feedback/types";
 import type { ReportKindFilter } from "../createFeedback";
 import { useFeedback } from "../useFeedback";

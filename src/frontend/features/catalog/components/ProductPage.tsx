@@ -4,7 +4,7 @@ import { useNavigate } from "@lib/router/useNavigate";
 import { canDo } from "@domain/Access/canDo";
 import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Amount, Button, Card, CardBody, Hero, Page, useFlash } from "@lib/ui/index";
+import { Amount, Button, Card, CardBody, Hero, Page, useFlash } from "@modules/ui-kit/client/ui/index";
 import { MarkupPicker } from "@domain/MarkupPicker/MarkupPicker";
 import { addToOrder } from "@domain/OrderAdd/addToOrder";
 import { ProductMore } from "@domain/ProductDetail/ProductMore";

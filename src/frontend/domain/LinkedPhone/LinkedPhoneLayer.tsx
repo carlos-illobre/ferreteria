@@ -1,7 +1,7 @@
 // CU-06 «Escaneo desde el celular» RF-US-06 ADR-0030 §2 §3
 import type { JSX } from "preact";
 import { useEffect } from "preact/hooks";
-import { useViewport } from "@lib/ui/index";
+import { useViewport } from "@modules/ui-kit/client/ui/index";
 import { ScanForComputer } from "./ScanForComputer";
 import { watchLinkedPhone } from "./useLinkedPhone";
 

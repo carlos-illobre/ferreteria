@@ -1,6 +1,6 @@
 // CU-10 RF-VE-09 RF-VE-12
 import type { JSX } from "preact";
-import { Columns } from "@lib/ui/index";
+import { Columns } from "@modules/ui-kit/client/ui/index";
 import { CashBox } from "./CashBox";
 import { SalesStats } from "./SalesStats";
 import { SalesTable } from "./SalesTable";

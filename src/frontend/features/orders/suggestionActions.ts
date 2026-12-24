@@ -1,6 +1,6 @@
 // CU-12
 // The server suggests no product already in an order: taking one is saving the order with it.
-import { showToast } from "@lib/ui/Toast/showToast";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { SuggestedProduct } from "@shared/orders/types";
 import { addedSuggested } from "./addedSuggested";
 import type { ShownOrder } from "./createOrder";

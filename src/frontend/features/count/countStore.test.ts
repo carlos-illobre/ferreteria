@@ -1,11 +1,11 @@
 // The store of Inventario (CU-11, RF-IN-04, RF-IN-05, RF-AN-03; ADR-0046 «Stores del frontend»): a count shows at
 // once, is sent once «Deshacer» is gone and, if it fails, stays in a notice with «Reintentar».
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HttpErrorKind } from "@lib/http/HttpError";
-import { toastList } from "@lib/ui/Toast/toastList";
-import { waitingSends } from "@lib/ui/Toast/waitingSends";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
+import { waitingSends } from "@modules/ui-kit/client/ui/Toast/waitingSends";
 import * as api from "./api";
 import { found, loaded, productOf, type } from "./countTestStore";
 

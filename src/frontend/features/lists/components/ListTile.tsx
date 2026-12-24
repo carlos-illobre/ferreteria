@@ -1,6 +1,6 @@
 // CU-04 RF-LP-04
 import type { JSX } from "preact";
-import { Tile } from "@lib/ui/index";
+import { Tile } from "@modules/ui-kit/client/ui/index";
 import type { SupplierList } from "@shared/lists/types";
 import { isListUnread } from "../isListUnread";
 

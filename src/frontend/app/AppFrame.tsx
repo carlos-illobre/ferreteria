@@ -3,7 +3,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import { useEffect } from "preact/hooks";
 import { useLocation } from "preact-iso";
-import { screenTitle, ToastStack, Tooltips, useViewport } from "@lib/ui/index";
+import { screenTitle, ToastStack, Tooltips, useViewport } from "@modules/ui-kit/client/ui/index";
 import { LinkedPhoneLayer } from "@domain/LinkedPhone/LinkedPhoneLayer";
 import { PhotoForComputer } from "@features/receive/components/PhotoForComputer";
 import { findScreen } from "./findScreen";

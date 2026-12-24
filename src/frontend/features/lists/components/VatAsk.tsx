@@ -2,7 +2,15 @@
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Button, CardBody, Disclosure, Facts, Help, Notice, Segmented } from "@lib/ui/index";
+import {
+  Button,
+  CardBody,
+  Disclosure,
+  Facts,
+  Help,
+  Notice,
+  Segmented,
+} from "@modules/ui-kit/client/ui/index";
 import type { VatQuestion } from "@shared/lists/types";
 import { useLists } from "../useLists";
 import styles from "./SummarySide.module.css";

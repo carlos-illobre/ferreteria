@@ -1,10 +1,10 @@
 // CU-03 RF-AN-02 RF-LP-02 RNF-31: asking for a new parser from Anomalías waits for the server. Failing for lack of
 // connection, it says so with «Reintentar»; when the server could not open the request (no token, GitHub not
 // answering), the anomaly says so and offers «Bajar la muestra», and nothing is saved.
-// The toasts from their own modules: lib/ui/index loads every component, which needs a page (the tests run in Node).
+// The toasts from their own modules: ui-kit/client/ui/index loads every component, which needs a page (the tests run in Node).
 import { HttpError } from "@lib/http/HttpError";
-import { showFailure } from "@lib/ui/Toast/showFailure";
-import { showToast } from "@lib/ui/Toast/showToast";
+import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { Anomaly } from "@shared/anomalies/types";
 import { replaceById } from "@shared/arrays/replaceById";
 import { askParser, getParserSample } from "./api";

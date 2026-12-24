@@ -1,6 +1,6 @@
 // CU-06 CU-09 CU-11 CU-12 RF-VE-01 RF-US-06
 import type { ComponentChildren, JSX } from "preact";
-import { useViewport } from "@lib/ui/index";
+import { useViewport } from "@modules/ui-kit/client/ui/index";
 import { ScanButton } from "../BarcodeScanner/ScanButton";
 import styles from "./FindRow.module.css";
 

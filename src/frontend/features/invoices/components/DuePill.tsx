@@ -1,6 +1,6 @@
 // CU-15 RF-CO-04
 import type { JSX } from "preact";
-import { Pill } from "@lib/ui/index";
+import { Pill } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { daysBetween } from "@modules/es-ar/shared/daysBetween";
 import type { SupplierInvoice } from "@shared/invoices/types";

@@ -1,7 +1,7 @@
 // CU-17 RF-EM-03
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, DecisionButtons } from "@lib/ui/index";
+import { Button, DecisionButtons } from "@modules/ui-kit/client/ui/index";
 import type { Report, ReportState } from "@shared/feedback/types";
 import { useFeedback } from "../useFeedback";
 import { StatePill } from "./StatePill";

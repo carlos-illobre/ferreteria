@@ -11,7 +11,7 @@
     overflow: hidden;
     transition: transform var(--time-nav) var(--ease);
   }
-  /* A page pushed over the screen (lib/ui Page) moves it a little to the left. */
+  /* A page pushed over the screen (ui-kit/client/ui Page) moves it a little to the left. */
   :global(html[data-page-open]) .device {
     transform: translateX(-22%);
   }

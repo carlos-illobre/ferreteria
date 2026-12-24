@@ -2,7 +2,7 @@
 import { signal } from "@preact/signals";
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { useViewport } from "@lib/ui/index";
+import { useViewport } from "@modules/ui-kit/client/ui/index";
 import { customers } from "@domain/mocks/customers";
 import { pricingSettings } from "@domain/mocks/pricingSettings";
 import { products } from "@domain/mocks/products";

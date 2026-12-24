@@ -1,7 +1,7 @@
 // CU-20 RF-CF-08 RF-CF-12 ADR-0048 §2 §3: how the copies are connected, never with the account's email, with the last
 // and the next copy; and, back from Google, what came of it.
 import type { JSX } from "preact";
-import { Notice, Pill } from "@lib/ui/index";
+import { Notice, Pill } from "@modules/ui-kit/client/ui/index";
 import { driveConnectTexts } from "@shared/backup/driveConnectTexts";
 import type { DriveConnectResult } from "@shared/backup/types";
 import { useBackup } from "../useBackup";
@@ -26,9 +26,12 @@ export const DriveReturnNotice = (): JSX.Element | null => {
   );
 };
 
-// In the card's head: how the copies are connected, never with the account's email (RF-CF-08).
+// In the card's head: how the copies are connected, never with the account's email (RF-CF-08). An environment
+// without copies shows as one without them configured, until its own text (plan Y3).
+const unconfigured = { text: "Sin configurar", tone: "neutral", icon: "cloud-off" } as const;
 const pills = {
-  unconfigured: { text: "Sin configurar", tone: "neutral", icon: "cloud-off" },
+  unconfigured,
+  noCopies: unconfigured,
   disconnected: { text: "Sin conectar", tone: "urgent", icon: "cloud-off" },
   connected: { text: "Drive conectado", tone: "success", icon: "shield-check" },
 } as const;

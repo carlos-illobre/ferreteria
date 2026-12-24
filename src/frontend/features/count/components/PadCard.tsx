@@ -1,6 +1,6 @@
 // CU-11 RF-IN-04
 import type { JSX } from "preact";
-import { Card, CardBody, Help } from "@lib/ui/index";
+import { Card, CardBody, Help } from "@modules/ui-kit/client/ui/index";
 import { CountedNumber } from "./CountedNumber";
 import { Keypad } from "./Keypad";
 import { SaveButton } from "./SaveButton";

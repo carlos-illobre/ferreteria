@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Card, CardBody, CountUp, Empty, Pill } from "@lib/ui/index";
+import { Card, CardBody, CountUp, Empty, Pill } from "@modules/ui-kit/client/ui/index";
 import type { ImportSummary } from "@shared/lists/types";
 import { useLists } from "../useLists";
 import { LastImport } from "./LastImport";

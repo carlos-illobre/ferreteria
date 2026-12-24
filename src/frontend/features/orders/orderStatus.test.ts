@@ -2,8 +2,8 @@
 // cancelled at once, each with «Deshacer», which sends the state before.
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import * as api from "./api";
 import { failures, loadedOrder, muteSaves, settled } from "./ordersTestStore";
 

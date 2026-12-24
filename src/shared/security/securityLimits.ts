@@ -106,6 +106,9 @@ export const securityLimits = {
     // Hours of changes without a copy that warn.
     uncopiedHours: { min: 1, max: 24 },
   },
+  // ADR-0048 §10, §12: bytes a copy may decompress to when it is tested or restored, so a bad .db.gz cannot fill the
+  // server's disk (the database at 10 years is ~1.4 GB).
+  restoreDatabaseBytes: 4096 * mib,
   // ADR-0048 §3.1: minutes the state of «Conectar Google Drive» lasts; one alive longer is easier to reuse.
   driveConnectStateMinutes: 10,
   // ADR-0048 §6, §8: the closing copy runs every day; with no day open in the shop's hours there is no closing time,

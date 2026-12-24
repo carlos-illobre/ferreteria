@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Pill, Table, TableCell, TableRow, Tile } from "@lib/ui/index";
+import { Pill, Table, TableCell, TableRow, Tile } from "@modules/ui-kit/client/ui/index";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { CostRow } from "../costRows";
 import { useExpenses } from "../useExpenses";

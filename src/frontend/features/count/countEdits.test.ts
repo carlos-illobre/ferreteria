@@ -1,11 +1,11 @@
 // The rest of Inventario's store (CU-11, RF-IN-04, RF-IN-06, RF-IN-07, RF-IN-08, RF-VE-07, RF-VE-10, RNF-08): the
 // keypad and the computer's keys, the product's place, a write-off and a code read.
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { h, type ComponentChildren } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runHook } from "@modules/ui-kit/client/store/runHook";
-import { toastList, type ToastItem } from "@lib/ui/Toast/toastList";
+import { toastList, type ToastItem } from "@modules/ui-kit/client/ui/Toast/toastList";
 import * as editsApi from "@domain/ProductEdits/productEditsApi";
 import { CountContext, type CountStore } from "./CountContext";
 import { found, loaded, productOf, type } from "./countTestStore";

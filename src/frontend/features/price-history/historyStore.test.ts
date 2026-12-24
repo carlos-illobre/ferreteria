@@ -1,11 +1,11 @@
 // The store of Historial de precios (CU-04, RF-LP-07, P-12b; ADR-0046 «Stores del frontend»): the import open, its
 // filters and search, another import's changes asked for when chosen, and what fails to load (RF-GE-01).
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { h } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runHook } from "@modules/ui-kit/client/store/runHook";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import type { PriceChange } from "@shared/lists/types";
 import * as api from "./api";
 import { createHistory, shownChanges } from "./createHistory";

@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { MeterRows, Pill } from "@lib/ui/index";
+import { MeterRows, Pill } from "@modules/ui-kit/client/ui/index";
 import type { SupplierOwed } from "@shared/invoices/invoiceSummary";
 
 // What is owed to each supplier, with a bar against the largest.

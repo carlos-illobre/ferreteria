@@ -1,13 +1,26 @@
-// ADR-0048 §2: BACKUP_ENVIRONMENT names one of the two environments; anything else leaves the copies unconfigured.
+// ADR-0048 §2, ADR-0057 §1 and §5 (RF-CF-11, RF-CF-23, RF-CF-24): BACKUP_ENVIRONMENT names one of the three
+// installations; only production and tests copy, and each restores its own copies but preproduction, production's.
 import { expect, it } from "vitest";
-import { backupEnvironmentOf } from "./backupEnvironment";
+import { backupEnvironmentOf, installEnvironmentOf, restoredEnvironmentOf } from "./backupEnvironment";
+
+it.each([
+  ["produccion", "produccion", "produccion"],
+  ["pruebas", "pruebas", "pruebas"],
+  ["preproduccion", "preproduccion", null],
+  [undefined, null, null],
+  ["", null, null],
+  ["Produccion", null, null],
+])(
+  "ADR-0057 §1: BACKUP_ENVIRONMENT=%j is the installation %j, which copies as %j",
+  (value, install, copies) => {
+    expect([installEnvironmentOf(value), backupEnvironmentOf(value)]).toEqual([install, copies]);
+  },
+);
 
 it.each([
   ["produccion", "produccion"],
   ["pruebas", "pruebas"],
-  [undefined, null],
-  ["", null],
-  ["Produccion", null],
-])("ADR-0048 §2: BACKUP_ENVIRONMENT=%j is %j", (value, environment) => {
-  expect(backupEnvironmentOf(value)).toBe(environment);
+  ["preproduccion", "produccion"],
+] as const)("RF-CF-24: %s restores the copies of %s", (installation, restored) => {
+  expect(restoredEnvironmentOf(installation)).toBe(restored);
 });

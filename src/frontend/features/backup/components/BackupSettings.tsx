@@ -1,7 +1,7 @@
 // RF-CF-04 ADR-0048 §8 RF-US-29: the settings of the copies by what they are about, two tiles by row; the foot
 // discards or saves them, confirming who acts first.
 import type { JSX } from "preact";
-import { Button } from "@lib/ui/index";
+import { Button } from "@modules/ui-kit/client/ui/index";
 import { countText } from "@modules/es-ar/shared/countText";
 import { backupSettingGroups } from "../backupSettingLooks";
 import { useBackup } from "../useBackup";

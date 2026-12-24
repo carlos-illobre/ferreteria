@@ -1,6 +1,6 @@
 // CU-19 RF-US-16 RF-US-17
 import type { JSX } from "preact";
-import { Page } from "@lib/ui/index";
+import { Page } from "@modules/ui-kit/client/ui/index";
 import { useRoles } from "../useRoles";
 import { RoleBody } from "./RoleBody";
 import { RoleFoot } from "./RoleFoot";

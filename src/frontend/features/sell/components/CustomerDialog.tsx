@@ -2,7 +2,16 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { hasWords } from "@modules/es-ar/shared/hasWords";
-import { Button, Icon, List, ListItem, Overlay, SearchField, Stack, useViewport } from "@lib/ui/index";
+import {
+  Button,
+  Icon,
+  List,
+  ListItem,
+  Overlay,
+  SearchField,
+  Stack,
+  useViewport,
+} from "@modules/ui-kit/client/ui/index";
 import type { Customer } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import type { CustomerPick } from "../createSell";

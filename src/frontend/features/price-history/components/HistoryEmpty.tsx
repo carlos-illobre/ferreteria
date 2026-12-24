@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Empty } from "@lib/ui/index";
+import { Empty } from "@modules/ui-kit/client/ui/index";
 import { useHistory } from "../useHistory";
 import styles from "./HistoryEmpty.module.css";
 

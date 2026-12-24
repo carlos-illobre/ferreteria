@@ -1,6 +1,6 @@
 // CU-15 RF-CO-04 RF-RE-03
 import type { JSX } from "preact";
-import { Columns, Help, Toolbar, type ViewChoice } from "@lib/ui/index";
+import { Columns, Help, Toolbar, type ViewChoice } from "@modules/ui-kit/client/ui/index";
 import { isUnread } from "@domain/ReceiptUpload/aiSpend";
 import { useShown } from "../useShown";
 import { InvoiceFilters } from "./InvoiceFilters";

@@ -1,6 +1,6 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
-import { Card, CardBody } from "@lib/ui/index";
+import { Card, CardBody } from "@modules/ui-kit/client/ui/index";
 import { AddCostButton } from "./AddCostButton";
 import { ByCategory } from "./ByCategory";
 import { ToConfirm } from "./ToConfirm";

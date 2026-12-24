@@ -1,7 +1,7 @@
 // CU-19 RF-US-18 RF-US-20 RF-US-26 RF-US-29
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, GroupHead, Notice, Overlay, OverlayFoot } from "@lib/ui/index";
+import { Button, GroupHead, Notice, Overlay, OverlayFoot } from "@modules/ui-kit/client/ui/index";
 import type { AuthorizedUser } from "@shared/admin/types";
 import { roleLimits } from "@shared/roles/roleLimits";
 import type { RoleChoice } from "@shared/roles/types";

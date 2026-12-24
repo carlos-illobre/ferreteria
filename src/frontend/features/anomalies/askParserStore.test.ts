@@ -4,9 +4,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HttpError, type HttpErrorKind } from "@lib/http/HttpError";
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
-import { toastList } from "@lib/ui/Toast/toastList";
-import { waitingSends } from "@lib/ui/Toast/waitingSends";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
+import { waitingSends } from "@modules/ui-kit/client/ui/Toast/waitingSends";
 import type { Anomaly } from "@shared/anomalies/types";
 import { byId, loaded } from "./anomaliesTestStore";
 import * as api from "./api";

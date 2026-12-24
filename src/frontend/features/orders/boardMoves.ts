@@ -1,7 +1,7 @@
 // CU-12 RF-CO-06: what moving a card on the board of Pedidos does to the order.
-import type { BoardMoveResult } from "@lib/ui/index";
-import { saveWithUndo } from "@lib/ui/Toast/saveWithUndo";
-import { showToast } from "@lib/ui/Toast/showToast";
+import type { BoardMoveResult } from "@modules/ui-kit/client/ui/index";
+import { saveWithUndo } from "@modules/ui-kit/client/ui/Toast/saveWithUndo";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { orderTotals } from "@shared/orders/orderTotals";
 import type { Order } from "@shared/orders/types";
 import { columnOf, type BoardCol } from "./boardItems";

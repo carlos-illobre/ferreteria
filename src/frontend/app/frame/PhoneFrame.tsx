@@ -3,7 +3,7 @@
 // screen's action bar and the bottom bar.
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
-import { ActionBarSlot, Slot } from "@lib/ui/index";
+import { ActionBarSlot, Slot } from "@modules/ui-kit/client/ui/index";
 import { BackLink } from "./BackLink";
 import { BottomBar } from "./BottomBar";
 import { CompactHead } from "./CompactHead";

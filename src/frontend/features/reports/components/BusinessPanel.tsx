@@ -2,7 +2,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { GroupHead, Meter, Pill } from "@lib/ui/index";
+import { GroupHead, Meter, Pill } from "@modules/ui-kit/client/ui/index";
 import { PaymentPill } from "@domain/PaymentPill/PaymentPill";
 import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import { useReports } from "../useReports";

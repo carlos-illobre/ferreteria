@@ -1,7 +1,7 @@
 // CU-09
 // The total, how it comes out, the invoice and the customer scroll; how to pay and «Cobrar» stay in sight.
 import type { JSX } from "preact";
-import { Amount, Card, GroupHead, Hero, useFlash } from "@lib/ui/index";
+import { Amount, Card, GroupHead, Hero, useFlash } from "@modules/ui-kit/client/ui/index";
 import { useSell } from "../useSell";
 import { ChargeButton } from "./ChargeButton";
 import { CustomerBox } from "./CustomerBox";

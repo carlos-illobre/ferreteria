@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Help, MiniStat } from "@lib/ui/index";
+import { Help, MiniStat } from "@modules/ui-kit/client/ui/index";
 import { useProductRecord } from "../useProductRecord";
 import styles from "./card.module.css";
 

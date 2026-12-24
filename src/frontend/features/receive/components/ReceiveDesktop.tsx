@@ -1,6 +1,6 @@
 // CU-13 CU-18 RF-CO-02 RF-GE-07 RF-GE-09 RF-US-22
 import type { JSX } from "preact";
-import { Columns, HeadActions, type HeadAction } from "@lib/ui/index";
+import { Columns, HeadActions, type HeadAction } from "@modules/ui-kit/client/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
 import { canDo } from "@domain/Access/canDo";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";

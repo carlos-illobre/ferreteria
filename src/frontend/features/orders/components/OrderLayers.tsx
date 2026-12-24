@@ -1,6 +1,6 @@
 // CU-06 CU-12 RF-CO-01 RF-US-06 RF-VE-10
 import type { JSX } from "preact";
-import { CalendarPopover } from "@lib/ui/index";
+import { CalendarPopover } from "@modules/ui-kit/client/ui/index";
 import { scanSample } from "@domain/CameraSample/scanSample";
 import { ProductCameraLayers } from "@domain/ProductCamera/ProductCameraLayers";
 import { addDays } from "@modules/es-ar/shared/addDays";

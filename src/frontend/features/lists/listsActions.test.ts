@@ -1,10 +1,10 @@
 // The store of Planillas (CU-04; ADR-0046 «Stores del frontend»): the VAT question, a list's state and its file.
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { h } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runHook } from "@modules/ui-kit/client/store/runHook";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import { myPermissions } from "@domain/Access/myPermissions";
 import type { SupplierList } from "@shared/lists/types";
 import * as api from "./api";

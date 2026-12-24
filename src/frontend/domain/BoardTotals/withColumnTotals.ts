@@ -2,7 +2,7 @@
 // the phone, nothing when it adds up to 0.
 import type { ComponentChildren } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import type { BoardColumn } from "@lib/ui/index";
+import type { BoardColumn } from "@modules/ui-kit/client/ui/index";
 
 export interface ColumnTotals<C extends string, T> {
   columns: BoardColumn<C>[];

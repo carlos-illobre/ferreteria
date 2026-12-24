@@ -1,6 +1,6 @@
 // CU-03 RF-GE-10 ADR-0034 §1
 import type { JSX } from "preact";
-import { Disclosure, Facts } from "@lib/ui/index";
+import { Disclosure, Facts } from "@modules/ui-kit/client/ui/index";
 import type { AnomalyDetail } from "@shared/anomalies/types";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./Examples.module.css";

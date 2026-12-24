@@ -1,5 +1,5 @@
 // CU-15 mocks: December's invented costs.
-import type { IconName } from "@lib/ui/index";
+import type { IconName } from "@modules/ui-kit/client/ui/index";
 import type { FixedCost, RecurringCost } from "@shared/expenses/types";
 
 // December's costs so far (today is Friday 11/12/2026).

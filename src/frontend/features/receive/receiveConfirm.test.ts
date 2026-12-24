@@ -5,7 +5,7 @@ import { myPermissions } from "@domain/Access/myPermissions";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import { httpFailure } from "@lib/http/httpFailure";
 import type { HttpErrorKind } from "@lib/http/HttpError";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import * as api from "./api";
 import { erpaDeliveryNote } from "./mocks/erpaDeliveryNote";
 import { receivingOf } from "./receivingOf";

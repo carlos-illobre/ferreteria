@@ -1,7 +1,7 @@
 // RF-IN-11 RNF-08
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { saveWithUndo } from "@lib/ui/index";
+import { saveWithUndo } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import type { CameraSample } from "../CameraSample/CameraSample";
 import { PhotoCamera } from "./PhotoCamera";

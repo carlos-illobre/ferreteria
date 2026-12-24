@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { ActionBar, Button, Card, CardBody, List, ListItem, Stack } from "@lib/ui/index";
+import { ActionBar, Button, Card, CardBody, List, ListItem, Stack } from "@modules/ui-kit/client/ui/index";
 import type { SupplierList } from "@shared/lists/types";
 import { listStageNote } from "../listStage";
 import { useLists } from "../useLists";

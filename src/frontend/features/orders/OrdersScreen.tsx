@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
-import { HeadActions, useStoredView, useViewport } from "@lib/ui/index";
+import { HeadActions, useStoredView, useViewport } from "@modules/ui-kit/client/ui/index";
 import { getOrdersData } from "./api";
 import { BoardLayers } from "./components/BoardLayers";
 import { NewOrderPicker } from "./components/NewOrderPicker";

@@ -1,7 +1,7 @@
 // RF-US-02, RF-US-09: approving the computer takes this phone's fingerprint (ADR-0031 §4). A phone with none
 // registered gets a notice with «Registrar huella»: the same registration as after Google (CU-01 «la primera
 // vez»), right there. Once saved, the user scans the computer's code again; nothing resumes by itself.
-import { showToast } from "@lib/ui/Toast/showToast";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { registerFingerprint } from "./registerFingerprint";
 
 const register = async (): Promise<void> => {

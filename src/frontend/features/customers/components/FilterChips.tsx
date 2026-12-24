@@ -1,6 +1,6 @@
 // CU-14 RF-CC-07
 import type { JSX } from "preact";
-import { ChipGroup } from "@lib/ui/index";
+import { ChipGroup } from "@modules/ui-kit/client/ui/index";
 import { customerFilters, filterCustomers } from "../filterCustomers";
 import { useCustomers } from "../useCustomers";
 

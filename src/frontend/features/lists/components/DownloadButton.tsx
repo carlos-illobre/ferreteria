@@ -1,7 +1,7 @@
 // CU-04 RF-LP-18
 import type { JSX } from "preact";
 import { isMotionReduced } from "@modules/ui-kit/client/motion/isMotionReduced";
-import { Button } from "@lib/ui/index";
+import { Button } from "@modules/ui-kit/client/ui/index";
 import type { SupplierList } from "@shared/lists/types";
 import { useLists } from "../useLists";
 

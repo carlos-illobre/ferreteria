@@ -1,13 +1,13 @@
 // The store of a product's own screen (CU-08, RF-IN-06, RF-IN-07, RF-IN-08, RF-PR-02, RF-GE-02;
 // ADR-0027 §3): what it shows at once, what it saves, what «Deshacer» undoes and what fails to save.
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { h } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { HttpErrorKind } from "@lib/http/HttpError";
 import { runHook } from "@modules/ui-kit/client/store/runHook";
-import { toastList, type ToastFailure } from "@lib/ui/Toast/toastList";
-import { waitingSends } from "@lib/ui/Toast/waitingSends";
+import { toastList, type ToastFailure } from "@modules/ui-kit/client/ui/Toast/toastList";
+import { waitingSends } from "@modules/ui-kit/client/ui/Toast/waitingSends";
 import * as editsApi from "@domain/ProductEdits/productEditsApi";
 import * as api from "./api";
 import { createProductRecord } from "./createProductRecord";

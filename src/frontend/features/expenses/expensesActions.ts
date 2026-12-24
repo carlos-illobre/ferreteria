@@ -1,7 +1,7 @@
 // CU-15 RF-RE-03 RF-GE-05 RNF-08: what is done in Costos fijos shows at once and is sent 5 s later, unless
 // «Deshacer» (sendWithUndo); a send that fails stays in a notice with «Reintentar».
 import { batch } from "@preact/signals";
-import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";
+import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { insertAt } from "@shared/arrays/insertAt";
 import type { AddCost } from "@shared/expenses/types";
 import { addCost, confirmCost } from "./api";

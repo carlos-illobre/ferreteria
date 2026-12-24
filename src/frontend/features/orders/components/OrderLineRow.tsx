@@ -1,7 +1,7 @@
 // CU-12 RF-CO-05 RF-LP-16
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Button, Stepper, TableCell, TableRow } from "@lib/ui/index";
+import { Button, Stepper, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { lineDiscount, lineListPrice, lineNet } from "@shared/orders/orderTotals";
 import type { OrderLine } from "@shared/orders/types";

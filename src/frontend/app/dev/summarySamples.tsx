@@ -14,7 +14,7 @@ import {
   Stat,
   StatPill,
   Stats,
-} from "@lib/ui/index";
+} from "@modules/ui-kit/client/ui/index";
 import text from "./UiGallery.module.css";
 
 const noop = (): void => undefined;

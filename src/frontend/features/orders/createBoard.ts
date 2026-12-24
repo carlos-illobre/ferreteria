@@ -1,6 +1,6 @@
 // CU-12: the board of Pedidos: the move it waits for and what it asks.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
-import type { BoardMoveResult } from "@lib/ui/index";
+import type { BoardMoveResult } from "@modules/ui-kit/client/ui/index";
 import type { Order, SupplierSuggestions } from "@shared/orders/types";
 import { boardItems, type BoardCol, type BoardItem } from "./boardItems";
 import type { OrderRow } from "./createOrders";

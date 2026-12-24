@@ -2,7 +2,7 @@
 // everywhere (docs/ux/lineamientos.md, colors with meaning); the mocks (sell/mocks/paymentMethods.ts,
 // reports/mocks/periodReports.ts, shared/admin/paramGroups.ts) say the same. The short «A cuenta» of Ventas' filters and stats is another text
 // on purpose.
-import type { IconName } from "@lib/ui/index";
+import type { IconName } from "@modules/ui-kit/client/ui/index";
 import { paymentMethodNames } from "@shared/sell/paymentMethodNames";
 import type { PaymentMethodId } from "@shared/sell/types";
 

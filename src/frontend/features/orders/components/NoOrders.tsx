@@ -1,6 +1,6 @@
 // CU-12
 import type { JSX } from "preact";
-import { Button, Empty } from "@lib/ui/index";
+import { Button, Empty } from "@modules/ui-kit/client/ui/index";
 import { useOrders } from "../useOrders";
 import styles from "./OrdersTable.module.css";
 

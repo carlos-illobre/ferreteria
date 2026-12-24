@@ -1,6 +1,6 @@
 // CU-19 RF-US-16 RF-US-26
 import type { JSX } from "preact";
-import { ErrorText, Field, Input } from "@lib/ui/index";
+import { ErrorText, Field, Input } from "@modules/ui-kit/client/ui/index";
 import { roleLimits } from "@shared/roles/roleLimits";
 import { useRoles } from "../useRoles";
 import styles from "./RoleEditor.module.css";

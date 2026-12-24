@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { ActionBar, Button, Card, CardBody, Disclosure, Hero, Stack } from "@lib/ui/index";
+import { ActionBar, Button, Card, CardBody, Disclosure, Hero, Stack } from "@modules/ui-kit/client/ui/index";
 import { sumBy } from "@shared/arrays/sumBy";
 import { useOrders } from "../useOrders";
 import { OrdersBoard } from "./OrdersBoard";

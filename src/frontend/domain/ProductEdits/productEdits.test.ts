@@ -2,12 +2,12 @@
 // RNF-08, RF-GE-02; ADR-0026 §3): shown at once, saved in order, kept on screen when the save fails, and «Deshacer»
 // of a photo whose file is gone.
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { signal, type Signal } from "@preact/signals";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockRows } from "@domain/DeviceCatalog/mocks/mockRows";
 import type { HttpErrorKind } from "@lib/http/HttpError";
-import { toastList, type ToastFailure } from "@lib/ui/Toast/toastList";
+import { toastList, type ToastFailure } from "@modules/ui-kit/client/ui/Toast/toastList";
 import type { Product } from "@shared/sell/types";
 import { productEdits, type ProductEdits } from "./productEdits";
 import * as api from "./productEditsApi";

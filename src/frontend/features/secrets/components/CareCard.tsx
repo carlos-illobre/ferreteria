@@ -1,6 +1,6 @@
 // ADR-0049 §3 and «Lo que se pierde»: how the keys are looked after, in plain words, next to them.
 import type { JSX } from "preact";
-import { Card, Icon, type IconName } from "@lib/ui/index";
+import { Card, Icon, type IconName } from "@modules/ui-kit/client/ui/index";
 import styles from "./CareCard.module.css";
 
 const cares: [IconName, string, string][] = [

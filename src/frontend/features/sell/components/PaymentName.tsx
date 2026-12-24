@@ -3,7 +3,7 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { formatPercent } from "@modules/es-ar/shared/formatPercent";
-import { Icon, useFlash } from "@lib/ui/index";
+import { Icon, useFlash } from "@modules/ui-kit/client/ui/index";
 import type { PaymentMethod } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import { paymentLook } from "@domain/PaymentPill/paymentLook";

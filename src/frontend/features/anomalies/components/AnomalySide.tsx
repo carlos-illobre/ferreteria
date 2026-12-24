@@ -2,7 +2,16 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Card, CardBody, Disclosure, Empty, Facts, Field, Input, LinkButton } from "@lib/ui/index";
+import {
+  Card,
+  CardBody,
+  Disclosure,
+  Empty,
+  Facts,
+  Field,
+  Input,
+  LinkButton,
+} from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import type { Anomaly } from "@shared/anomalies/types";
 import { useAnomalies } from "../useAnomalies";

@@ -1,6 +1,6 @@
 // CU-10 RF-VE-09 RF-VE-13 RF-US-22
 import type { JSX } from "preact";
-import { Button, type IconName } from "@lib/ui/index";
+import { Button, type IconName } from "@modules/ui-kit/client/ui/index";
 import type { SalesDay } from "@shared/sales/types";
 import { hasCashButton } from "../hasCashButton";
 import type { SalesStore } from "../SalesContext";

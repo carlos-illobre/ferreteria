@@ -1,7 +1,7 @@
 // CU-19 RF-US-18 RF-US-22
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Icon, LinkButton } from "@lib/ui/index";
+import { Icon, LinkButton } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { permissions as adminPermissions } from "@shared/admin/permissions";
 import styles from "./RolesLayout.module.css";

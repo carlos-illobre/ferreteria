@@ -1,8 +1,8 @@
 // The board of Pedidos (CU-12, RF-CO-01, RF-CO-06, RF-IN-07): «Para pedir» and a column per state, and what each move
 // does, with «Deshacer».
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { lastToast } from "@lib/ui/Toast/lastToast";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import type { Order } from "@shared/orders/types";
 import * as api from "./api";
 import { columnOf, moveSub, moveTip, suggestionId, targetsOf, totalOf, type BoardItem } from "./boardItems";

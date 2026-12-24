@@ -1,6 +1,6 @@
 // CU-19 RF-US-25 RF-US-27
 import type { JSX } from "preact";
-import { Button, Overlay, OverlayFoot } from "@lib/ui/index";
+import { Button, Overlay, OverlayFoot } from "@modules/ui-kit/client/ui/index";
 import { useRoles } from "../useRoles";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 

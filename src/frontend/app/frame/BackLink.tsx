@@ -1,6 +1,6 @@
 // CU-06 RNF-08
 import type { JSX } from "preact";
-import { Icon, useViewport } from "@lib/ui/index";
+import { Icon, useViewport } from "@modules/ui-kit/client/ui/index";
 import { useGo } from "../useGo";
 import styles from "./BackLink.module.css";
 

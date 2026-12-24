@@ -3,8 +3,8 @@
 // stays and says why; kept, it closes and the screen is the server's answer. If the confirmation ran out while typing,
 // the person confirms again and the window stays with the key, to send it once more. Not confirmed, nothing changes.
 import { HttpError } from "@lib/http/HttpError";
-import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
-import { showToast } from "@lib/ui/Toast/showToast";
+import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { SecretsData } from "@shared/secrets/types";
 import { deleteSecret, saveSecret } from "./api";
 import type { SecretAsking, Secrets } from "./createSecrets";

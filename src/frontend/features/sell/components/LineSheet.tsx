@@ -2,7 +2,7 @@
 // manual price, «Sacar», the product's data (its name) and «Actualizar el código de barras» (with «Cambiar
 // productos», RF-US-22).
 import type { JSX } from "preact";
-import { Button, Field, Overlay, OverlayFoot, Stack, Thumb } from "@lib/ui/index";
+import { Button, Field, Overlay, OverlayFoot, Stack, Thumb } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { MarkupPicker } from "@domain/MarkupPicker/MarkupPicker";
 import { PriceFormula } from "@domain/PriceFormula/PriceFormula";

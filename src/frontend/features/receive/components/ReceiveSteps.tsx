@@ -1,7 +1,7 @@
 // CU-13
 import type { JSX } from "preact";
 import { Fragment } from "preact";
-import { Help, useViewport } from "@lib/ui/index";
+import { Help, useViewport } from "@modules/ui-kit/client/ui/index";
 import { isUnread } from "@domain/ReceiptUpload/aiSpend";
 import { useReceive } from "../useReceive";
 import styles from "./ReceiveSteps.module.css";

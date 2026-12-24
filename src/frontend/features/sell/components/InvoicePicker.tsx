@@ -2,7 +2,7 @@
 // RF-VE-03: every sale has an invoice; the customer's type is chosen for it, and can be changed.
 // A selector, so the choice slides from one to the other.
 import type { JSX } from "preact";
-import { Segmented, type SegmentedOption } from "@lib/ui/index";
+import { Segmented, type SegmentedOption } from "@modules/ui-kit/client/ui/index";
 import type { InvoiceType } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import styles from "./InvoicePicker.module.css";

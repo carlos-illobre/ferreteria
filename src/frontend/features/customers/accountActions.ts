@@ -2,9 +2,9 @@
 // and is sent 5 s later unless «Deshacer» (ADR-0027 §3); blocking and the details are values, saved at once, and
 // «Deshacer» saves the ones before (ADR-0027 §2). What fails to save stays in a notice with «Reintentar».
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
-import { saveWithUndo } from "@lib/ui/Toast/saveWithUndo";
-import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";
+import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
+import { saveWithUndo } from "@modules/ui-kit/client/ui/Toast/saveWithUndo";
+import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { initialsOf } from "@shared/customers/initialsOf";
 import { payAccount } from "@shared/customers/payAccount";
 import type { CustomerAccount, CustomerFields } from "@shared/customers/types";

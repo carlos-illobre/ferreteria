@@ -2,8 +2,8 @@
 import { useState } from "preact/hooks";
 import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import { useNavigate } from "@lib/router/useNavigate";
-import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
-import { useAfterDelay } from "@lib/ui/useAfterDelay/useAfterDelay";
+import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
+import { useAfterDelay } from "@modules/ui-kit/client/ui/useAfterDelay/useAfterDelay";
 import { expectedWith } from "@shared/sales/cashTotals";
 import { countedMethods, type CashDifference } from "@shared/sales/types";
 import type { PaymentMethodId } from "@shared/sell/types";

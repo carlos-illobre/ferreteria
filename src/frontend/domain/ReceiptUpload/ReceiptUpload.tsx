@@ -2,7 +2,7 @@
 // comes from the receipt, not typed)
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Icon, Tile } from "@lib/ui/index";
+import { Button, Icon, Tile } from "@modules/ui-kit/client/ui/index";
 import { aiSpend, SAVING_PHOTO, type AiSpend } from "./aiSpend";
 import { ReadProblem } from "./ReadProblem";
 import { ReceiptIdle } from "./ReceiptIdle";

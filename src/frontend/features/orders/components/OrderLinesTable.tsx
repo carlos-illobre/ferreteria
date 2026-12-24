@@ -1,6 +1,6 @@
 // CU-12 RF-CO-05 RF-LP-16
 import type { JSX } from "preact";
-import { Table } from "@lib/ui/index";
+import { Table } from "@modules/ui-kit/client/ui/index";
 import { lineKey } from "../lineKey";
 import { useOrder } from "../useOrder";
 import { EmptyOrder } from "./EmptyOrder";

@@ -33,7 +33,7 @@ instalar o vive en el servidor (`env`). Los comentarios citan ADR de este reposi
 | `signature.sh` | La firma de la imagen (ADR-0041 §6): instala cosign fijado por su SHA-256 y comprueba que la imagen la firmó `deploy.yml` en `main` para ese commit | Genérico |
 | `ntfy-listen.sh` | Escucha el tema secreto de ntfy con una conexión saliente y arranca el despliegue (ADR-0032 §4) | Genérico |
 | `data-copy.sh` | Exporta e importa los datos para mudar de máquina | Genérico |
-| `backup-restore.sh` | Restaura una copia de Google Drive por SSH, o hace el simulacro, con la orden de la aplicación (`APP_RESTORE_COMMAND`); deja la base de antes al lado ([abajo](#copias-de-seguridad-en-google-drive)) | Genérico |
+| `backup-restore.sh` | Restaura una copia de Google Drive por SSH, o hace el simulacro, con la orden de la aplicación (`APP_RESTORE_COMMAND`); deja la base de antes al lado; baja una copia a una carpeta de root para llevarla a preproducción ([abajo](#copias-de-seguridad-en-google-drive)) | Genérico |
 | `oracle/install.sh`, `oracle/firewall.sh` | Lo propio de Oracle (abre 80 y 443 en el firewall de su imagen, ufw o iptables) y después `install-common.sh` | Genérico para Oracle |
 | `test-kit.sh`, `*_test.sh` | Las pruebas (`pnpm checks`), cada una para esta aplicación y para otra inventada | Genérico |
 | `../.github/workflows/imagen.yml` | Construye la imagen al lado de la revisión de `main` (la llama `revision.yml`), comprueba su peso y la deja en un artefacto, con su SHA-256 en el registro del trabajo, sin publicar; lee `app.conf` | Genérico |
@@ -55,7 +55,7 @@ cada uno antes de cambiar nada, y el servidor guarda una copia de root en `/usr/
 | `APP_MEMORY`, `APP_CPUS` | Los topes del contenedor |
 | `APP_MAX_IMAGE_BYTES` | Lo más que puede ocupar la imagen (`deploy.yml` falla si se pasa) |
 | `APP_SECURITY_HEADERS` | Las cabeceras que la instalación exige en la salud a través de Caddy |
-| `APP_RESTORE_COMMAND` | La orden, dentro del contenedor, que lista, prueba y prepara una copia de Drive para `backup-restore.sh`; vacía si la aplicación no tiene copias |
+| `APP_RESTORE_COMMAND` | La orden, dentro del contenedor, que lista, prueba, baja y prepara una copia para `backup-restore.sh`; vacía si la aplicación no tiene copias |
 
 La imagen no se configura: es siempre `ghcr.io/<dueño>/<repositorio>` (en minúsculas) del repositorio de GitHub
 del que viene el clon del servidor, el mismo que publica `deploy.yml`.
@@ -306,12 +306,32 @@ segunda entrada del build y `APP_RESTORE_COMMAND` en `app.conf`. La orden recibe
 | --- | --- | --- |
 | `lista` | Las copias de esta aplicación y ambiente en Drive, de la más nueva a la más vieja | 0 |
 | `probar <copia>` | La baja y la comprueba aparte (suma de control, sana, sus filas, las migraciones de hoy); no toca la base en uso | 0 si sirve, 1 si no |
-| `preparar <copia> <destino> <antes>` | Lo mismo, pero deja la copia comprobada en `<destino>` (dentro de la carpeta de datos), con su fila de restauración; rechaza otra aplicación u otro ambiente (por el nombre) y una copia más nueva que la aplicación | 0 si quedó lista, 1 si no (no dejó nada) |
+| `probar-archivo <archivo.db.gz>` | Lo mismo con una copia traída a mano, con su `.json` al lado | Igual |
+| `bajar <copia> <carpeta>` | La baja de Drive, comprueba su `.json` y su suma de control (contra el `.json` y contra la que guardó al copiarla) y deja el `.db.gz` y el `.json` en `<carpeta>` (dentro de la carpeta de datos), 600 | 0 si quedó, 1 si no (no dejó nada) |
+| `preparar <copia> <destino> <antes>` | Como `probar`, pero deja la copia comprobada en `<destino>` (dentro de la carpeta de datos), con su fila de restauración; rechaza otra aplicación u otro ambiente (por el nombre y por el `.json`) y una copia más nueva que la aplicación | 0 si quedó lista, 1 si no (no dejó nada) |
 | `preparar-archivo <archivo.db.gz> <destino> <antes>` | Lo mismo con una copia traída a mano, con su `.json` al lado | Igual |
+
+Qué copias toma cada instalación, por el `BACKUP_ENVIRONMENT` de su `env` (ADR-0057 §5): producción y pruebas, solo
+las suyas; preproducción, solo las de producción, y ninguna de Drive (no tiene): ahí `lista`, `probar`, `bajar` y
+`preparar` dicen que se baje la copia en producción. En preproducción, `probar-archivo` y `preparar-archivo` piden
+además que, con la copia descomprimida, al disco le quede el espacio libre mínimo de las copias, y si no dicen cuánto
+falta.
 
 `backup-restore.sh` no lee ninguna copia: con la orden lista, como el usuario de la aplicación y con el candado de
 `switch.sh`, para el servicio, pasa la base y sus `-wal` y `-shm` a `<base>.before-<fecha UTC>`, pone la restaurada,
-arranca y espera la salud. `data/secrets/` y los archivos no se tocan.
+arranca y espera la salud. `data/secrets/` y los archivos no se tocan. Sus órdenes:
+
+| Orden (`sudo <clon>/deploy/backup-restore.sh …`) | Qué hace |
+| --- | --- |
+| `lista` · `probar <copia>` · `probar-archivo <archivo.db.gz>` | Las de la aplicación; `probar-archivo` toma una copia que root lee (nunca un enlace ni algo dentro de la carpeta de la aplicación) |
+| `bajar <copia> <carpeta>` | La aplicación la baja y la comprueba; root copia los dos archivos a `<carpeta>` (existe, no es un enlace, de root, 700; los archivos, 600) y los borra de la carpeta de datos |
+| `--instalacion <nombre> <copia>` | Restaura una copia de Drive |
+| `--instalacion <nombre> desde-archivo <archivo.db.gz>` | Restaura una copia traída (por `scp` o con `bajar`) |
+
+Las dos que cambian la base piden `--instalacion` con el nombre de la instalación (el `APP_NAME` que dice
+«Instalación:»; en preproducción, `<app>-preproduccion`): sin él u otro, frenan sin tocar nada. Así una orden pensada
+para una instalación, corrida desde el clon de otra, no la pisa. Una base de antes no se borra nunca, salvo en
+preproducción, que guarda una sola: al restaurar bien, borra las anteriores.
 
 **Pasos para un proyecto nuevo en el mismo Drive (ADR-0048 §14)**, los hace el responsable:
 
@@ -327,7 +347,8 @@ arranca y espera la salud. `data/secrets/` y los archivos no se tocan.
 7. Después de la primera copia buena, probar el simulacro: `sudo <clon>/deploy/backup-restore.sh lista` y
    `sudo <clon>/deploy/backup-restore.sh probar <copia>`.
 
-Restaurar, paso a paso: [oracle/README.md](oracle/README.md#restaurar-una-copia-de-drive).
+Restaurar, paso a paso: [oracle/README.md](oracle/README.md#restaurar-una-copia-de-drive); traer una copia de
+producción a preproducción: [oracle/README.md](oracle/README.md#traer-una-copia-de-producción).
 
 ## Usar esta carpeta en otro proyecto
 

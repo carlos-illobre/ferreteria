@@ -1,5 +1,5 @@
 // What the seller does with the lines of the sale (CU-09, RF-VE-07, RF-PR-02..RF-PR-10).
-import { showToast } from "@lib/ui/Toast/showToast";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { insertAt } from "@shared/arrays/insertAt";
 import { stepQuantity } from "@shared/sell/stepQuantity";
 import type { Product, SaleLine } from "@shared/sell/types";

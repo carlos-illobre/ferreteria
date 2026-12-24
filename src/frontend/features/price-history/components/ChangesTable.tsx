@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Table, TableCell, TableRow } from "@lib/ui/index";
+import { Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
 import type { PriceChange } from "@shared/lists/types";
 import { useHistory } from "../useHistory";
 import { ChangeCell } from "./ChangeCell";

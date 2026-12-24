@@ -1,6 +1,6 @@
 // CU-11 RF-IN-04
 import type { JSX } from "preact";
-import { Icon, useViewport } from "@lib/ui/index";
+import { Icon, useViewport } from "@modules/ui-kit/client/ui/index";
 import { useCount } from "../useCount";
 import { ERASE } from "../typeKey";
 import styles from "./Pad.module.css";

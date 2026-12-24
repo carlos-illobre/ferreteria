@@ -1,4 +1,4 @@
-/* The charge card and its foot (the shell is lib/ui Card). */
+/* The charge card and its foot (the shell is ui-kit/client/ui Card). */
 @layer components {
   .card {
     min-height: 0;

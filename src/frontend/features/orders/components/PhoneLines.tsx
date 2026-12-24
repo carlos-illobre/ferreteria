@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { formatPercent } from "@modules/es-ar/shared/formatPercent";
-import { List, ListItem } from "@lib/ui/index";
+import { List, ListItem } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { lineListPrice, lineNet } from "@shared/orders/orderTotals";
 import type { OrderLine } from "@shared/orders/types";

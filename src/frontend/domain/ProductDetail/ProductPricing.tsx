@@ -1,6 +1,6 @@
 // CU-06 CU-07 RF-PR-02 RF-PR-04 RF-PR-05 RF-LP-13
 import type { JSX } from "preact";
-import { Disclosure } from "@lib/ui/index";
+import { Disclosure } from "@modules/ui-kit/client/ui/index";
 import { PriceFormula, type PriceFormulaProps } from "../PriceFormula/PriceFormula";
 
 export interface ProductPricingProps extends PriceFormulaProps {

@@ -1,6 +1,6 @@
 // CU-14 RF-CC-06 RF-US-22
 import type { JSX } from "preact";
-import { Notice } from "@lib/ui/index";
+import { Notice } from "@modules/ui-kit/client/ui/index";
 import { useAccount } from "../useAccount";
 
 // RF-CC-06: a blocked customer, said above their account to anyone who opens it, may they charge or not.

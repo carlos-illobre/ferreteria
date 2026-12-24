@@ -1,6 +1,15 @@
 // CU-15 RF-CO-04 RF-GE-10
 import type { JSX } from "preact";
-import { DateField, Field, FieldRow, Input, MoneyInput, Notice, Segmented, Stack } from "@lib/ui/index";
+import {
+  DateField,
+  Field,
+  FieldRow,
+  Input,
+  MoneyInput,
+  Notice,
+  Segmented,
+  Stack,
+} from "@modules/ui-kit/client/ui/index";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
 import { UnreadPhoto } from "@domain/ReceiptUpload/UnreadPhoto";

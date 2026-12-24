@@ -1,6 +1,6 @@
 // CU-10 RF-VE-12
 import type { JSX } from "preact";
-import { CalendarPopover, useViewport } from "@lib/ui/index";
+import { CalendarPopover, useViewport } from "@modules/ui-kit/client/ui/index";
 import { addDays } from "@modules/es-ar/shared/addDays";
 import { useSales } from "../useSales";
 

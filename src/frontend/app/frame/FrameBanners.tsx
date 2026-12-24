@@ -2,7 +2,7 @@
 // (RF-US-14), the connection and a new version.
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Banner, Button } from "@lib/ui/index";
+import { Banner, Button } from "@modules/ui-kit/client/ui/index";
 import { frameAlerts } from "./frameAlerts";
 import { PublicDemoBanner } from "./PublicDemoBanner";
 

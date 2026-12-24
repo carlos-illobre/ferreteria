@@ -1,6 +1,6 @@
 // CU-06 RF-VE-01
 import type { JSX } from "preact";
-import { Columns, Help, SearchField } from "@lib/ui/index";
+import { Columns, Help, SearchField } from "@modules/ui-kit/client/ui/index";
 import { FindRow } from "@domain/ProductFinder/FindRow";
 import { useCatalog } from "../useCatalog";
 import { CatalogSide } from "./CatalogSide";

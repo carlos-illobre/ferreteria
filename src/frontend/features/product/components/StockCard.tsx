@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Button, Card, CardBody, Help, Notice, Pill } from "@lib/ui/index";
+import { Button, Card, CardBody, Help, Notice, Pill } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { isBelowMinStock } from "@shared/catalog/isBelowMinStock";
 import { useProductRecord } from "../useProductRecord";

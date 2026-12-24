@@ -1,6 +1,6 @@
 // CU-14 RF-CC-01 RF-CC-03 RF-CC-04 RF-CC-05
 import type { JSX } from "preact";
-import { Button, Overlay, Stack, useViewport } from "@lib/ui/index";
+import { Button, Overlay, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
 import { CustomerForm } from "@domain/CustomerForm/CustomerForm";
 import { useAccount } from "../useAccount";
 import { fieldsOf } from "../accountText";

@@ -1,6 +1,6 @@
 // CU-12 RF-CO-01 RF-CO-06
 import type { JSX } from "preact";
-import { CountUp, Stat, Stats } from "@lib/ui/index";
+import { CountUp, Stat, Stats } from "@modules/ui-kit/client/ui/index";
 import { useOrders } from "../useOrders";
 import styles from "./OrdersDesktop.module.css";
 

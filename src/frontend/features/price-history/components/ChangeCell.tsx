@@ -1,7 +1,7 @@
 // CU-04 RF-LP-07
 import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Pill } from "@lib/ui/index";
+import { Pill } from "@modules/ui-kit/client/ui/index";
 import { changeText } from "@shared/lists/changeText";
 import { priceChangeKind, priceChangePercent } from "@shared/lists/priceChangeKind";
 import type { PriceChange } from "@shared/lists/types";

@@ -1,7 +1,7 @@
 // CU-19 RF-US-16 RF-US-25 RF-US-27: what Roles does: open a role or a new one, edit it, save it and delete it. A save
 // over a role someone else changed meanwhile is not made: the role shows as it is now, with the notice.
-import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
-import { showToast } from "@lib/ui/Toast/showToast";
+import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { Role, RoleSaved } from "@shared/roles/types";
 import { deleteRole, saveRole } from "./api";
 import { draftOf, firstOpen, NEW_ROLE, newDraft, type Roles } from "./createRoles";

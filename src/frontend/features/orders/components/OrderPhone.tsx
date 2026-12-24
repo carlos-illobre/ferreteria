@@ -1,6 +1,6 @@
 // CU-12 RF-CO-01 RF-CO-05 RF-IN-07 RF-LP-16 RF-US-22
 import type { JSX } from "preact";
-import { ActionBar, Button, Card, Stack } from "@lib/ui/index";
+import { ActionBar, Button, Card, Stack } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { canDo } from "@domain/Access/canDo";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";

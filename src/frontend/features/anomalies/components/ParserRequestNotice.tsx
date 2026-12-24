@@ -1,6 +1,6 @@
 // CU-03 RF-AN-02 RF-LP-02 RF-LP-04
 import type { JSX } from "preact";
-import { Notice } from "@lib/ui/index";
+import { Notice } from "@modules/ui-kit/client/ui/index";
 import type { ParserRequest } from "@shared/lists/types";
 import styles from "./AnomalyDetail.module.css";
 

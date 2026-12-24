@@ -1,5 +1,5 @@
 // RF-CF-04: changing the shop's hours day by day; like the parameters, they wait for «Guardar cambios».
-import { showToast } from "@lib/ui/Toast/showToast";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { initialShopHours, type ShopDay } from "@shared/shopHours/shopHours";
 import { shopHoursLimits } from "@shared/shopHours/shopHoursLimits";
 import type { Admin } from "./createAdmin";

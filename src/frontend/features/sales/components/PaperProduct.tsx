@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { foldText } from "@modules/es-ar/shared/foldText";
-import { SearchField } from "@lib/ui/index";
+import { SearchField } from "@modules/ui-kit/client/ui/index";
 import { useDeviceCatalog } from "@domain/DeviceCatalog/useDeviceCatalog";
 import { searchProducts } from "@domain/ProductFinder/searchProducts";
 import { Suggestion } from "@domain/ProductFinder/Suggestion";

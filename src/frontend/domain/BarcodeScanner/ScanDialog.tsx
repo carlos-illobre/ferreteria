@@ -1,7 +1,7 @@
 // CU-06 RF-VE-01 RF-VE-10 RF-US-06 ADR-0035
 import type { ComponentChildren, JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Overlay, OverlayFoot, useViewport } from "@lib/ui/index";
+import { Button, Overlay, OverlayFoot, useViewport } from "@modules/ui-kit/client/ui/index";
 import type { CameraSample } from "../CameraSample/CameraSample";
 import { useLinkedPhone } from "../LinkedPhone/useLinkedPhone";
 import { useCamera } from "../CameraSample/useCamera";

@@ -1,7 +1,7 @@
 // CU-09
 // Lines on the left; on the right, the total and how it is charged, always in sight.
 import type { JSX } from "preact";
-import { Columns } from "@lib/ui/index";
+import { Columns } from "@modules/ui-kit/client/ui/index";
 import { useSell } from "../useSell";
 import { DoneCard } from "./DoneCard";
 import { EmptySale } from "./EmptySale";

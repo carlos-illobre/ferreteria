@@ -1,6 +1,6 @@
 // CU-06 CU-07 RF-PR-02 RF-PR-04 RF-PR-05 RF-LP-13 RF-US-22
 import type { JSX } from "preact";
-import { Button, Overlay, OverlayFoot } from "@lib/ui/index";
+import { Button, Overlay, OverlayFoot } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import { canDo } from "../Access/canDo";
 import { ProductHead } from "../ProductHead/ProductHead";

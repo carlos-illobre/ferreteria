@@ -14,7 +14,7 @@ import { benchWithCopies, editManifest, fileNamed } from "./restoreTestFixtures"
 const dailyName = "ferrebress-pruebas-2026-12-20T0600Z-manual.db.gz";
 
 const prepare = (bench: CopyBench, name: string, migrations = migrationFiles) =>
-  restoreWith(bench, ["preparar", name, readyFile(bench), before], migrations);
+  restoreWith(bench, ["preparar", name, readyFile(bench), before], { migrations });
 
 // The copy's two files, as the owner brings them by hand.
 const broughtByHand = (bench: CopyBench, { withManifest = true } = {}): string => {
@@ -68,7 +68,7 @@ describe("prepareRestore", () => {
           file_name: dailyName,
           drive_file_id: gz?.id,
           reason: null,
-          reason_params: JSON.stringify({ before }),
+          reason_params: JSON.stringify({ before, changes: 0 }),
           is_notified: 0,
         },
       ],

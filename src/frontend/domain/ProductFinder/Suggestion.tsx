@@ -1,6 +1,6 @@
 // One result: photo, name, brand, presentation, supplier, stock and whether it was discontinued (RF-VE-01).
 import type { ComponentChildren, JSX } from "preact";
-import { Pill, Thumb } from "@lib/ui/index";
+import { Pill, Thumb } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import { StockLabel } from "../StockLabel/StockLabel";
 import { MarkedName } from "./MarkedName";

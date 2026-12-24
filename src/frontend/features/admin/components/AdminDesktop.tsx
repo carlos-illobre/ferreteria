@@ -1,6 +1,6 @@
 // CU-02 RF-CF-02 RF-US-01 CU-19 RF-US-22
 import type { ComponentChildren, JSX } from "preact";
-import { Columns } from "@lib/ui/index";
+import { Columns } from "@modules/ui-kit/client/ui/index";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { useAdmin } from "../useAdmin";
 import { ParamsCard } from "./ParamsCard";

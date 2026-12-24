@@ -2,7 +2,15 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
-import { Button, Field, Input, Overlay, OverlayFoot, saveWithUndo, useViewport } from "@lib/ui/index";
+import {
+  Button,
+  Field,
+  Input,
+  Overlay,
+  OverlayFoot,
+  saveWithUndo,
+  useViewport,
+} from "@modules/ui-kit/client/ui/index";
 import type { StockPlace } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
 import styles from "./StockPlaceDialog.module.css";

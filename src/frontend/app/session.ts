@@ -7,7 +7,7 @@
 import { signal } from "@preact/signals";
 import { isTopPage } from "@lib/frame/isTopPage";
 import { HttpError } from "@lib/http/HttpError";
-import { useViewport } from "@lib/ui/useViewport/useViewport";
+import { useViewport } from "@modules/ui-kit/client/ui/useViewport/useViewport";
 import { myPermissions } from "@domain/Access/myPermissions";
 import { canDo } from "@domain/Access/canDo";
 import { forgetCatalog } from "@domain/DeviceCatalog/deviceCatalog";

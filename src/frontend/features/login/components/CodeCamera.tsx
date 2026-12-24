@@ -1,6 +1,6 @@
 // RF-US-02 ADR-0035 RF-GE-06: the phone's own camera reads the computer's code; or why it does not open.
 import type { JSX } from "preact";
-import { CameraView, useCameraStream } from "@lib/ui/index";
+import { CameraView, useCameraStream } from "@modules/ui-kit/client/ui/index";
 import { CameraBlocked } from "@domain/CameraBlocked/CameraBlocked";
 import { useBarcodeReader } from "@domain/BarcodeScanner/useBarcodeReader";
 

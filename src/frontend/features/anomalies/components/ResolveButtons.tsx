@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Button, DecisionButtons, Pill } from "@lib/ui/index";
+import { Button, DecisionButtons, Pill } from "@modules/ui-kit/client/ui/index";
 import type { Anomaly } from "@shared/anomalies/types";
 import { useAnomalies } from "../useAnomalies";
 import { ChooseProduct } from "./ChooseProduct";

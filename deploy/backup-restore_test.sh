@@ -5,7 +5,8 @@
 # beside it with its -wal and -shm, puts the restored one in its place, stops and starts the service under the
 # deploy's lock and waits for the health; and root itself never writes a path of the app's home. Fake runuser (the
 # app's user, marked AS_APP), podman (the app's command: it answers as $FAKE/answer says, ok or refuse, and for a
-# preparar leaves «restored» as the destination, mapped from the container's APP_DATA_DIR to the fake data/),
+# preparar leaves «restored» as the destination, mapped from the container's APP_DATA_DIR to the fake data/, and a
+# bajar its two files in the folder it names),
 # systemctl (the service runs while $FAKE/running exists), curl (the health, while it runs and $FAKE/broken does not
 # exist) and sleep; install, mv, rm, cp, tee and mkdir note any call by root that names a path of the home.
 # Run: bash deploy/backup-restore_test.sh
@@ -37,7 +38,17 @@ EOF
 echo "podman $*$([[ -z ${AS_APP:-} ]] || echo ' as-app')" >>"$FAKE/calls"
 [[ $1 == exec && $(cat "$FAKE/answer") == ok ]] || exit 1
 args=("${@:3}")
-while [[ ${args[0]} != lista && ${args[0]} != probar && ${args[0]} != preparar* ]]; do args=("${args[@]:1}"); done
+while [[ ${args[0]} != lista && ${args[0]} != probar* && ${args[0]} != preparar* && ${args[0]} != bajar ]]; do
+  args=("${args[@]:1}")
+done
+if [[ ${args[0]} == bajar ]]; then
+  out=$FAKE_HOME/data${args[2]#"$FAKE_DATA_DIR"}
+  mkdir -p "$out"
+  echo gz >"$out/${args[1]}"
+  [[ -f $FAKE/no-json ]] || echo json >"$out/${args[1]%.db.gz}.json"
+  exit 0
+fi
+[[ ${args[0]} != probar-archivo || -f $FAKE_HOME/data${args[1]#"$FAKE_DATA_DIR"} ]] || exit 1
 [[ ${args[0]} == preparar* ]] || exit 0
 [[ ${args[0]} == preparar || -f $FAKE_HOME/data${args[1]#"$FAKE_DATA_DIR"} ]] || exit 1
 ready=$FAKE_HOME/data${args[2]#"$FAKE_DATA_DIR"}
@@ -70,6 +81,7 @@ setup() {
   export FAKE FAKE_HOME=$FAKE/home FAKE_DATA_DIR=$APP_DATA_DIR
   DB=$FAKE_HOME/data/$APP_DB_FILE
   mkdir -p "$FAKE/bin" "$(dirname "$DB")" "$FAKE/brought"
+  mkdir -m 700 "$FAKE/admin"
   echo live >"$DB"
   echo wal >"$DB-wal"
   echo ok >"$FAKE/answer"
@@ -78,15 +90,20 @@ setup() {
 }
 
 # The script's orders as root runs them, in the fake home; prints its exit status, what it said goes to $FAKE/said.
+# The admin's folders are the tester's (ADMIN_UID), unless ADMIN says another owner.
 restore() {
   local status=0
-  PATH=$FAKE/bin:$PATH DIR=$DIR bash -euo pipefail -c '
+  PATH=$FAKE/bin:$PATH DIR=$DIR ADMIN=${ADMIN:-$EUID} bash -euo pipefail -c '
     source "$DIR/backup-restore.sh"
     APP_HOME=$FAKE_HOME
     RESTORE_LOCK=$FAKE/restore.lock
+    ADMIN_UID=$ADMIN
     run_order "$@"' _ "$@" >"$FAKE/said" 2>&1 || status=$?
   echo "$status"
 }
+
+# The orders that change the database, naming this installation.
+named() { restore --instalacion "$APP_NAME" "$@"; }
 
 command_of() { echo "podman exec $APP_NAME $APP_RESTORE_COMMAND $*"; }
 
@@ -101,7 +118,7 @@ test_lista_and_probar_run_the_apps_command_and_stop_nothing() {
 
 test_a_restore_keeps_the_database_before_beside_it() {
   setup
-  check "RF-CF-14: it ends well" "$(restore "$COPY")" 0
+  check "RF-CF-14: it ends well" "$(named "$COPY")" 0
   local before
   before=$(cd "$FAKE_HOME/data" && find . -name "$(basename "$APP_DB_FILE").before-*" ! -name '*-wal' | sed 's#^\./##')
   check "the app prepared the copy beside the live database, naming the one before" \
@@ -114,13 +131,13 @@ test_a_restore_keeps_the_database_before_beside_it() {
     "systemctl --user stop $APP_NAME.service as-app|systemctl --user start $APP_NAME.service as-app|clean 1"
   check "root itself wrote nothing in the app's home (ADR-0032 §6)" "$(cat "$FAKE/root-in-home" 2>/dev/null)" ""
   check "it says where the database before is, and what to do by hand" \
-    "$(grep -c -e "La base de antes quedó en $FAKE_HOME/data/$before" -e 'supresión de sus datos' "$FAKE/said")" 2
+    "$(grep -c -e "La base de antes quedó en $FAKE_HOME/data/$before" -e 'cambios de roles y permisos que se listaron arriba.*supresión de sus datos' "$FAKE/said")" 2
 }
 
 test_a_copy_the_app_refuses_touches_nothing() {
   setup
   echo refuse >"$FAKE/answer"
-  check "RF-CF-14: another app or environment, a newer copy or a spoiled one: it fails" "$(restore "$COPY")" 1
+  check "RF-CF-14: another app or environment, a newer copy or a spoiled one: it fails" "$(named "$COPY")" 1
   check "the database, its -wal and the service are as they were; nothing left in .restore" \
     "$(cat "$DB") $(cat "$DB-wal") $(grep -c systemctl "$FAKE/calls" || true) $([[ -e $FAKE_HOME/data/.restore ]] || echo clean)" \
     "live wal 0 clean"
@@ -130,7 +147,7 @@ test_a_copy_the_app_refuses_touches_nothing() {
 test_a_restore_that_does_not_start_says_where_the_database_before_is() {
   setup
   touch "$FAKE/broken"
-  check "the health never comes: it fails" "$(restore "$COPY")" 1
+  check "the health never comes: it fails" "$(named "$COPY")" 1
   check "and says how to go back" "$(grep -c 'no arrancó con la copia restaurada. La base de antes quedó en' "$FAKE/said")" 1
 }
 
@@ -138,7 +155,7 @@ test_desde_archivo_brings_the_copy_in_as_the_apps_user() {
   setup
   echo gz >"$FAKE/brought/$COPY"
   echo json >"$FAKE/brought/${COPY%.db.gz}.json"
-  check "it ends well" "$(restore desde-archivo "$FAKE/brought/$COPY")" 0
+  check "it ends well" "$(named desde-archivo "$FAKE/brought/$COPY")" 0
   check "the app took it from data/.restore/in/, inside the container" \
     "$(grep -cF "$(command_of preparar-archivo "$APP_DATA_DIR/.restore/in/$COPY" "$APP_DATA_DIR/.restore/ready.db") " "$FAKE/calls")" 1
   check "the restored one in place; root wrote nothing in the home" \
@@ -147,8 +164,8 @@ test_desde_archivo_brings_the_copy_in_as_the_apps_user() {
   setup
   echo gz >"$FAKE/brought/$COPY"
   check "without its .json beside it, it stops before anything" \
-    "$(restore desde-archivo "$FAKE/brought/$COPY") $(grep -c 'Falta' "$FAKE/said") $(wc -l <"$FAKE/calls")" "1 1 0"
-  check "a file that is not there, the same" "$(restore desde-archivo "$FAKE/brought/otra-$COPY") $(wc -l <"$FAKE/calls")" "1 0"
+    "$(named desde-archivo "$FAKE/brought/$COPY") $(grep -c 'Falta' "$FAKE/said") $(wc -l <"$FAKE/calls")" "1 1 0"
+  check "a file that is not there, the same" "$(named desde-archivo "$FAKE/brought/otra-$COPY") $(wc -l <"$FAKE/calls")" "1 0"
 }
 
 test_desde_archivo_takes_only_regular_files() {
@@ -167,7 +184,7 @@ test_desde_archivo_takes_only_regular_files() {
       folder) mkdir "$target" ;;
     esac
     check "ADR-0048 §12, S2 DEP-4: a $case is refused before anything, the app is not called, nothing in data/" \
-      "$(restore desde-archivo "$FAKE/brought/$COPY") $(wc -l <"$FAKE/calls") $([[ -e $FAKE_HOME/data/.restore ]] || echo clean) $(grep -c 'no es un archivo común' "$FAKE/said")" \
+      "$(named desde-archivo "$FAKE/brought/$COPY") $(wc -l <"$FAKE/calls") $([[ -e $FAKE_HOME/data/.restore ]] || echo clean) $(grep -c 'no es un archivo común' "$FAKE/said")" \
       "1 0 clean 1"
     rm -rf "$FAKE"
   done
@@ -181,7 +198,7 @@ test_desde_archivo_takes_only_regular_files() {
 EOF
   chmod +x "$FAKE/bin/stat"
   check "ADR-0048 §12, S2 DEP-4: a file swapped while it is read is refused, the app is not called, nothing in data/" \
-    "$(restore desde-archivo "$FAKE/brought/$COPY") $(wc -l <"$FAKE/calls") $([[ -e $FAKE_HOME/data/.restore ]] || echo clean) $(grep -c 'cambió mientras se leía' "$FAKE/said")" \
+    "$(named desde-archivo "$FAKE/brought/$COPY") $(wc -l <"$FAKE/calls") $([[ -e $FAKE_HOME/data/.restore ]] || echo clean) $(grep -c 'cambió mientras se leía' "$FAKE/said")" \
     "1 0 clean 1"
 }
 
@@ -191,7 +208,7 @@ test_desde_archivo_refuses_a_copy_inside_the_apps_home() {
   echo gz >"$FAKE_HOME/brought/$COPY"
   echo json >"$FAKE_HOME/brought/${COPY%.db.gz}.json"
   check "ADR-0048 §12, S2 DEP-4: a copy inside the app's home is refused before anything, the app is not called" \
-    "$(restore desde-archivo "$FAKE_HOME/brought/$COPY") $(wc -l <"$FAKE/calls") $([[ -e $FAKE_HOME/data/.restore ]] || echo clean) $(grep -c 'dentro de' "$FAKE/said")" \
+    "$(named desde-archivo "$FAKE_HOME/brought/$COPY") $(wc -l <"$FAKE/calls") $([[ -e $FAKE_HOME/data/.restore ]] || echo clean) $(grep -c 'dentro de' "$FAKE/said")" \
     "1 0 clean 1"
 }
 
@@ -202,14 +219,15 @@ test_one_restore_at_a_time() {
   local lock args
   exec {lock}>>"$FAKE/restore.lock"
   flock -n "$lock"
-  for args in "$COPY" "probar $COPY" "desde-archivo $FAKE/brought/$COPY"; do
+  for args in "--instalacion $APP_NAME $COPY" "probar $COPY" "probar-archivo $FAKE/brought/$COPY" \
+    "bajar $COPY $FAKE/admin" "--instalacion $APP_NAME desde-archivo $FAKE/brought/$COPY"; do
     # shellcheck disable=SC2086 # the words split on purpose
     check "S2 DEP-2: «$args» with another restore in progress: refused, the app not called, its .restore untouched" \
       "$(restore $args) $(wc -l <"$FAKE/calls") $(cat "$FAKE_HOME/data/.restore/in/$COPY") $(grep -c 'en curso' "$FAKE/said")" \
       "1 0 theirs 1"
   done
   exec {lock}<&-
-  check "S2 DEP-2: once it ends, a restore runs" "$(restore "$COPY")" 0
+  check "S2 DEP-2: once it ends, a restore runs" "$(named "$COPY")" 0
 }
 
 test_a_swap_that_fails_puts_the_database_back_and_starts_the_service() {
@@ -218,7 +236,7 @@ test_a_swap_that_fails_puts_the_database_back_and_starts_the_service() {
     setup
     touch "$FAKE/$fault"
     check "S2 DEP-2: $fault: it fails and says nothing was restored" \
-      "$(restore "$COPY") $(grep -c 'No se restauró nada' "$FAKE/said")" "1 1"
+      "$(named "$COPY") $(grep -c 'No se restauró nada' "$FAKE/said")" "1 1"
     check "S2 DEP-2: $fault: the database and its -wal in their place, the service running, nothing in .restore" \
       "$(cat "$DB") $(cat "$DB-wal") $([[ -f $FAKE/running ]] && echo running) $([[ -e $FAKE_HOME/data/.restore ]] || echo clean)" \
       "live wal running clean"
@@ -229,7 +247,9 @@ test_a_swap_that_fails_puts_the_database_back_and_starts_the_service() {
 test_an_order_it_does_not_know_does_nothing() {
   setup
   local args
-  for args in "" "lista x" "-h" "probar" "probar ../x.db.gz" "x.db" "$COPY otra" "desde-archivo"; do
+  for args in "" "lista x" "-h" "probar" "probar ../x.db.gz" "x.db" "$COPY otra" "desde-archivo" "probar-archivo" \
+    "probar-archivo a b" "bajar" "bajar $COPY" "bajar $COPY a b" "bajar ../x.db.gz $FAKE" "--instalacion" \
+    "--instalacion $APP_NAME" "--instalacion $APP_NAME $COPY otra"; do
     # shellcheck disable=SC2086 # the words split on purpose
     check "«$args»: refused, nothing run" "$(restore $args) $(wc -l <"$FAKE/calls")" "1 0"
   done
@@ -243,6 +263,102 @@ test_an_app_without_copies_says_so() {
   check "APP_RESTORE_COMMAND empty: it does nothing" \
     "$(restore lista) $(wc -l <"$FAKE/calls") $(grep -c 'no restaura copias' "$FAKE/said")" "1 0 1"
   rm -rf "$copy"
+}
+
+test_the_orders_that_change_the_database_name_the_installation() {
+  local name order args
+  for name in "" "otra-$APP_NAME"; do
+    for order in copy file; do
+      setup
+      echo gz >"$FAKE/brought/$COPY"
+      echo json >"$FAKE/brought/${COPY%.db.gz}.json"
+      args=("$COPY")
+      [[ $order == copy ]] || args=(desde-archivo "$FAKE/brought/$COPY")
+      [[ -z $name ]] || args=(--instalacion "$name" "${args[@]}")
+      check "RF-CF-24, ADR-0057 §2: the $order ${name:+named $name}${name:-without a name}: refused, the app not called, the database as it was" \
+        "$(restore "${args[@]}") $(wc -l <"$FAKE/calls") $(cat "$DB") $([[ -e $FAKE_HOME/data/.restore ]] || echo clean) $(grep -c -e 'nombrá la instalación' -e "Esta instalación es $APP_NAME" "$FAKE/said")" \
+        "1 0 live clean 1"
+      rm -rf "$FAKE"
+    done
+  done
+}
+
+test_probar_archivo_drills_a_copy_brought_by_hand_and_touches_nothing() {
+  setup
+  echo gz >"$FAKE/brought/$COPY"
+  echo json >"$FAKE/brought/${COPY%.db.gz}.json"
+  check "RF-CF-24: the app drills it from data/.restore/in/; the database and the service alone; nothing left in data/" \
+    "$(restore probar-archivo "$FAKE/brought/$COPY") $(cat "$FAKE/calls") $(cat "$DB") $([[ -e $FAKE_HOME/data/.restore ]] || echo clean)" \
+    "0 $(command_of probar-archivo "$APP_DATA_DIR/.restore/in/$COPY") as-app live clean"
+  check "root wrote nothing in the app's home" "$(cat "$FAKE/root-in-home" 2>/dev/null)" ""
+  echo refuse >"$FAKE/answer"
+  check "a copy the app refuses: it fails, nothing left in data/" \
+    "$(restore probar-archivo "$FAKE/brought/$COPY") $([[ -e $FAKE_HOME/data/.restore ]] || echo clean)" "1 clean"
+  rm "$FAKE/brought/${COPY%.db.gz}.json"
+  : >"$FAKE/calls"
+  check "without its .json, the app is not called" "$(restore probar-archivo "$FAKE/brought/$COPY") $(wc -l <"$FAKE/calls")" "1 0"
+}
+
+test_bajar_leaves_the_copy_in_roots_folder() {
+  setup
+  check "RF-CF-24: it ends well" "$(restore bajar "$COPY" "$FAKE/admin")" 0
+  check "the app downloaded and checked it into data/.restore/out/, inside the container" \
+    "$(cat "$FAKE/calls")" "$(command_of bajar "$COPY" "$APP_DATA_DIR/.restore/out") as-app"
+  check "the two files in the folder, 600; nothing left in data/; root wrote nothing in the home" \
+    "$(cat "$FAKE/admin/$COPY") $(cat "$FAKE/admin/${COPY%.db.gz}.json") $(stat -c %a "$FAKE/admin/$COPY" "$FAKE/admin/${COPY%.db.gz}.json" | tr '\n' ' ')$([[ -e $FAKE_HOME/data/.restore ]] || echo clean) $(cat "$FAKE/root-in-home" 2>/dev/null)" \
+    "gz json 600 600 clean "
+  check "the database and the service alone; it says to delete them at the end" \
+    "$(cat "$DB") $(grep -c systemctl "$FAKE/calls" || true) $(grep -c 'al terminar borrá los dos archivos' "$FAKE/said")" "live 0 1"
+}
+
+test_bajar_refuses_a_folder_that_is_not_roots() {
+  local case
+  for case in missing link open other-owner inside-home; do
+    setup
+    local folder=$FAKE/admin owner
+    owner=$EUID
+    case $case in
+      missing) folder=$FAKE/nada ;;
+      link) ln -s "$FAKE/admin" "$FAKE/enlace" && folder=$FAKE/enlace ;;
+      open) chmod 755 "$folder" ;;
+      other-owner) owner=4242 ;;
+      inside-home) mkdir -m 700 "$FAKE_HOME/admin" && folder=$FAKE_HOME/admin ;;
+    esac
+    check "ADR-0057 §5: a folder $case is refused before anything, the app not called, nothing in it" \
+      "$(ADMIN=$owner restore bajar "$COPY" "$folder") $(wc -l <"$FAKE/calls") $(find "$FAKE/admin" -type f | wc -l)" \
+      "1 0 0"
+    rm -rf "$FAKE"
+  done
+}
+
+test_bajar_that_fails_leaves_nothing() {
+  local fault
+  for fault in refuse no-json; do
+    setup
+    if [[ $fault == refuse ]]; then echo refuse >"$FAKE/answer"; else touch "$FAKE/no-json"; fi
+    check "RF-CF-24: $fault: it fails, nothing in the folder nor in data/" \
+      "$(restore bajar "$COPY" "$FAKE/admin") $(find "$FAKE/admin" -type f | wc -l) $([[ -e $FAKE_HOME/data/.restore ]] || echo clean) $(grep -c 'No se bajó la copia' "$FAKE/said")" \
+      "1 0 clean 1"
+    rm -rf "$FAKE"
+  done
+}
+
+test_preproduction_keeps_one_database_before() {
+  local copy older=$APP_DB_FILE.before-20261101T000000Z
+  setup
+  copy=$(deploy_copy)
+  echo preproduccion >"$copy/ambiente"
+  echo old >"$FAKE_HOME/data/$older"
+  echo old >"$FAKE_HOME/data/$older-wal"
+  check "ADR-0057 §3: a restore in preproduction, naming its installation, ends well" \
+    "$(DIR=$copy restore --instalacion "$APP_NAME-preproduccion" "$COPY")" 0
+  check "only the database before of this restore is left, with its -wal" \
+    "$(cd "$FAKE_HOME/data/$(dirname "$APP_DB_FILE")" && find . -name '*.before-*' | wc -l) $(cat "$FAKE_HOME/data/$older" 2>/dev/null)" "2 "
+  rm -rf "$copy" "$FAKE"
+  setup
+  echo old >"$FAKE_HOME/data/$older"
+  check "ADR-0048 §12: elsewhere, a database before is never deleted" \
+    "$(named "$COPY") $(cat "$FAKE_HOME/data/$older")" "0 old"
 }
 
 run_tests backup-restore_test.sh

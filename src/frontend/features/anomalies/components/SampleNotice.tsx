@@ -1,6 +1,6 @@
 // CU-03 RF-LP-02 RNF-31
 import type { JSX } from "preact";
-import { Button, Notice } from "@lib/ui/index";
+import { Button, Notice } from "@modules/ui-kit/client/ui/index";
 import type { NoAutoRequest } from "../createAnomalies";
 import styles from "./AnomalyDetail.module.css";
 

@@ -1,7 +1,7 @@
 // CU-10 RF-VE-08
 import type { JSX } from "preact";
 import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
-import { Field, Stepper } from "@lib/ui/index";
+import { Field, Stepper } from "@modules/ui-kit/client/ui/index";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { DaySaleItem } from "@shared/sales/types";
 import text from "@modules/ui-kit/client/theme/text.module.css";

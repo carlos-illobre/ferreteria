@@ -1,8 +1,8 @@
 // CU-04 RF-LP-07 P-12b: what the user does in Historial de precios. Another import's changes are asked for when it
 // is chosen; if they cannot be loaded, a notice offers «Reintentar» (RF-GE-01).
 import { batch } from "@preact/signals";
-// The toasts from their own modules: lib/ui/index loads every component, which needs a page (the tests run in Node).
-import { showFailure } from "@lib/ui/Toast/showFailure";
+// The toasts from their own modules: ui-kit/client/ui/index loads every component, which needs a page (the tests run in Node).
+import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
 import type { PriceChangeKind } from "@shared/lists/priceChangeKind";
 import { listChanges } from "./api";
 import type { History } from "./createHistory";

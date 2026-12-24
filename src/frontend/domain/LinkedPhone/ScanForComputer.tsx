@@ -1,8 +1,8 @@
 // CU-06 «Escaneo desde el celular» RF-US-06 ADR-0030 §2
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { showFailure } from "@lib/ui/Toast/showFailure";
-import { showToast } from "@lib/ui/Toast/showToast";
+import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { ScanDialog } from "../BarcodeScanner/ScanDialog";
 import { listenPhoneScan, sendScan } from "./linkedPhoneApi";
 

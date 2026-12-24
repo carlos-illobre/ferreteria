@@ -1,7 +1,7 @@
 // CU-14 RF-CC-02 RF-CC-04
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Table, TableCell, TableRow } from "@lib/ui/index";
+import { Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
 import { accountLinePrice } from "@shared/customers/accountLinePrice";
 import type { AccountLine, AccountProduct } from "@shared/customers/types";
 import { quantityText } from "../accountText";

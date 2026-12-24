@@ -1,6 +1,6 @@
 // CU-10 RF-VE-05
 import type { JSX } from "preact";
-import { Icon, useViewport } from "@lib/ui/index";
+import { Icon, useViewport } from "@modules/ui-kit/client/ui/index";
 import type { Paper, PaperLine, PaperSale } from "../createPaper";
 import { addLine, removeLine, removeSale } from "../paperActions";
 import { PaperLineCells } from "./PaperLineCells";

@@ -1,7 +1,7 @@
 // CU-20 RF-CF-12: the last copy (when, how much and whether it went well; if not, why in plain words), the last
 // restore test (also how long it took) and the next of each.
 import type { ComponentChildren, JSX } from "preact";
-import { MiniStat, Pill, type IconName } from "@lib/ui/index";
+import { MiniStat, Pill, type IconName } from "@modules/ui-kit/client/ui/index";
 import type { BackupRunShown } from "@shared/backup/types";
 import { durationText, sizeText } from "../backupTexts";
 import { useBackup } from "../useBackup";

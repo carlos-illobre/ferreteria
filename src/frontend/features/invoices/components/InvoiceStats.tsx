@@ -1,6 +1,6 @@
 // CU-15 RF-CO-04 RF-RE-03
 import type { JSX } from "preact";
-import { CountUp, Stat, Stats } from "@lib/ui/index";
+import { CountUp, Stat, Stats } from "@modules/ui-kit/client/ui/index";
 import { invoiceSummary } from "@shared/invoices/invoiceSummary";
 import { useInvoices } from "../useInvoices";
 import styles from "./InvoicesDesktop.module.css";

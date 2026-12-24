@@ -9,7 +9,7 @@ import {
   ThemeToggle,
   useScreenTitle,
   type ViewChoice,
-} from "@lib/ui/index";
+} from "@modules/ui-kit/client/ui/index";
 import { FindRow } from "@domain/ProductFinder/FindRow";
 import { SupplierSelect } from "@domain/SupplierPicker/SupplierSelect";
 

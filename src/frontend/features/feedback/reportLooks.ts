@@ -1,6 +1,6 @@
 // CU-17
 // An error in red with its bug, an improvement in yellow with its bulb.
-import type { IconName } from "@lib/ui/index";
+import type { IconName } from "@modules/ui-kit/client/ui/index";
 import type { ReportKind } from "@shared/feedback/types";
 
 export interface ReportLook {

@@ -1,6 +1,6 @@
 // RF-IN-11 RNF-08 RF-US-22
 import type { JSX } from "preact";
-import { Button, Icon, Overlay, OverlayFoot } from "@lib/ui/index";
+import { Button, Icon, Overlay, OverlayFoot } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import { canDo } from "../Access/canDo";
 import styles from "./ProductPhoto.module.css";

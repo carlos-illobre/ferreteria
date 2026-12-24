@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Button, Icon, Meter, Overlay, OverlayFoot } from "@lib/ui/index";
+import { Button, Icon, Meter, Overlay, OverlayFoot } from "@modules/ui-kit/client/ui/index";
 import { useLists } from "../useLists";
 import styles from "./ImportDialog.module.css";
 

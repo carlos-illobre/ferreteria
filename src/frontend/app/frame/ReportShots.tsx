@@ -1,7 +1,7 @@
 // The captures of a report, each with its «Quitar», and «Sumar» to add another.
 import type { JSX } from "preact";
 import { ReportShot } from "@domain/ReportShot/ReportShot";
-import { Icon, useFilePick } from "@lib/ui/index";
+import { Icon, useFilePick } from "@modules/ui-kit/client/ui/index";
 import styles from "./ReportDialog.module.css";
 
 // A capture about to be sent: its image on the device and where to show it from.

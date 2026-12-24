@@ -1,7 +1,7 @@
 // CU-09
 // RF-VE-03: «Factura», with its help.
 import type { JSX } from "preact";
-import { GroupHead, Help } from "@lib/ui/index";
+import { GroupHead, Help } from "@modules/ui-kit/client/ui/index";
 import { InvoicePicker } from "./InvoicePicker";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./PayCard.module.css";

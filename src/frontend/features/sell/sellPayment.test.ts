@@ -1,9 +1,9 @@
 // The customer, the invoice and the payment method of the sale (CU-09 step 4, RF-VE-03, RF-VE-04): the invoice
 // follows the customer; the account needs a customer who can use it.
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { afterEach, describe, expect, it } from "vitest";
 import { customers } from "@domain/mocks/customers";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import type { Customer } from "@shared/sell/types";
 import { loadedSell } from "./sellTestStore";
 

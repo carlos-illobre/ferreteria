@@ -1,6 +1,6 @@
 // CU-13 RF-CO-02
 import type { JSX } from "preact";
-import { Button, Card, Help } from "@lib/ui/index";
+import { Button, Card, Help } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { useReceive } from "../useReceive";
 import { PhotoDesk } from "./PhotoDesk";

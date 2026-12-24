@@ -2,7 +2,7 @@
 // kept (shorter on the phone, to fit in one or two lines); «Empezar de nuevo» leaves a clean demo for the next person.
 // Any other build renders nothing.
 import type { JSX } from "preact";
-import { Banner, Button, useViewport } from "@lib/ui/index";
+import { Banner, Button, useViewport } from "@modules/ui-kit/client/ui/index";
 import { publicDemo } from "@features/login/publicDemo";
 
 export const PublicDemoBanner = (): JSX.Element | null =>

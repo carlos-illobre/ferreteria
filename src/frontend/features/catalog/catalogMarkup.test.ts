@@ -1,12 +1,12 @@
 // Productos remembers the % chosen for a product (RF-PR-02, RF-GE-02): it shows at once, is saved for the
 // product's next sale and stays chosen when the save fails.
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { signal } from "@preact/signals";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockRows } from "@domain/DeviceCatalog/mocks/mockRows";
 import type { HttpErrorKind } from "@lib/http/HttpError";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import type { Product } from "@shared/sell/types";
 import * as editsApi from "@domain/ProductEdits/productEditsApi";
 import * as api from "./api";

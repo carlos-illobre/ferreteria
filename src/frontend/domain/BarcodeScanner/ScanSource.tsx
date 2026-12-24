@@ -1,6 +1,6 @@
 // CU-06 RF-VE-01 RF-VE-10 RF-US-06 RF-GE-06 ADR-0035
 import type { JSX } from "preact";
-import { CameraView, Tile } from "@lib/ui/index";
+import { CameraView, Tile } from "@modules/ui-kit/client/ui/index";
 import { CameraBlocked } from "../CameraBlocked/CameraBlocked";
 import type { Camera } from "../CameraSample/useCamera";
 import type { ScanVia } from "./scanVia";

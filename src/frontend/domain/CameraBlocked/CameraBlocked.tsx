@@ -1,7 +1,7 @@
 // RF-GE-06 ADR-0035
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Icon, useViewport, type CameraProblem } from "@lib/ui/index";
+import { Button, Icon, useViewport, type CameraProblem } from "@modules/ui-kit/client/ui/index";
 import styles from "./CameraBlocked.module.css";
 
 export interface CameraBlockedProps {

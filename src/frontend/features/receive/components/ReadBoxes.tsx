@@ -1,6 +1,6 @@
 // CU-13 RF-CO-02 RF-CO-04 RF-CO-07
 import type { ComponentChildren, JSX } from "preact";
-import { Help, Input, MiniStat, Pill, Stack } from "@lib/ui/index";
+import { Help, Input, MiniStat, Pill, Stack } from "@modules/ui-kit/client/ui/index";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { isUnread } from "@domain/ReceiptUpload/aiSpend";

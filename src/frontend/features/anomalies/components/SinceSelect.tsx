@@ -1,6 +1,6 @@
 // CU-03 RF-AN-01
 import type { JSX } from "preact";
-import { Select } from "@lib/ui/index";
+import { Select } from "@modules/ui-kit/client/ui/index";
 import type { AnomalySinceFilter } from "../createAnomalies";
 import { useAnomalies } from "../useAnomalies";
 import styles from "./AnomaliesDesktop.module.css";

@@ -3,7 +3,7 @@
 // of each task (every screen of the copies hears it: backupChanged), and by rearm when a setting or the shop's hours change. Why a timer, the last resort of RNF-28: the
 // closing copy and the restore test fall when the shop has closed and no request arrives, so no event can carry them,
 // and the first request of the next day leaves the afternoon uncopied all night. It sleeps until the hour: it never
-// asks every so often. Not armed on a server without the copies configured.
+// asks every so often. Not armed on a server without the copies configured, nor in preproduction, which makes none (RF-CF-23).
 import type { BackupEnvironment } from "@shared/backup/backupEnvironment";
 import { events } from "@backend/app/events";
 import { copyTargetOf } from "./copyTarget";

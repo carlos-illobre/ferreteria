@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useLocation } from "preact-iso";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
-import { useViewport } from "@lib/ui/index";
+import { useViewport } from "@modules/ui-kit/client/ui/index";
 import { getHistoryData } from "./api";
 import { createHistory } from "./createHistory";
 import { HistoryContext, type HistoryStore } from "./HistoryContext";

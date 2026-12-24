@@ -1,7 +1,7 @@
 // CU-12 CU-13 RF-LP-16
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Pill } from "@lib/ui/index";
+import { Pill } from "@modules/ui-kit/client/ui/index";
 import type { OrderLine } from "@shared/orders/types";
 import styles from "./OrderLinesTable.module.css";
 

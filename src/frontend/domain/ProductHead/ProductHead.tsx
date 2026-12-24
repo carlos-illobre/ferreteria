@@ -1,6 +1,6 @@
 // CU-06 RF-VE-10 RF-IN-11 RF-US-22
 import type { JSX } from "preact";
-import { Button, Icon, Thumb, useFlash } from "@lib/ui/index";
+import { Button, Icon, Thumb, useFlash } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import { canDo } from "../Access/canDo";
 import { BarcodeText } from "../BarcodeText/BarcodeText";

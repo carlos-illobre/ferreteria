@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Button, OverlayFoot } from "@lib/ui/index";
+import { Button, OverlayFoot } from "@modules/ui-kit/client/ui/index";
 import type { PaperCheck } from "../paperCheck";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./PaperDialog.module.css";

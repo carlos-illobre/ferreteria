@@ -1,7 +1,7 @@
 // CU-14 RF-CC-01 RF-VE-03 RNF-08
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Overlay, OverlayFoot } from "@lib/ui/index";
+import { Button, Overlay, OverlayFoot } from "@modules/ui-kit/client/ui/index";
 import type { CustomerFields } from "@shared/customers/types";
 import { CustomerFormFields } from "./CustomerFormFields";
 

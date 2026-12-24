@@ -2,7 +2,7 @@
 // The chosen payment method; the others drop down in a list, leaving room for the formula.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Icon, Popover } from "@lib/ui/index";
+import { Icon, Popover } from "@modules/ui-kit/client/ui/index";
 import { useSell } from "../useSell";
 import { PaymentList } from "./PaymentList";
 import { PaymentName } from "./PaymentName";

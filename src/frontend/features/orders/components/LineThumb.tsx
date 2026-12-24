@@ -1,6 +1,6 @@
 // CU-12
 import type { JSX } from "preact";
-import { Icon, Thumb, type IconName } from "@lib/ui/index";
+import { Icon, Thumb, type IconName } from "@modules/ui-kit/client/ui/index";
 import type { OrderLine } from "@shared/orders/types";
 import styles from "./LineThumb.module.css";
 

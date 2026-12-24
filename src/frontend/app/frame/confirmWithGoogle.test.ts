@@ -2,8 +2,8 @@
 // sign-in's notice and the button is free again (never busy for ever).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import * as api from "@features/login/mocks/api";
 import { confirmWithGoogle } from "./confirmWithGoogle";
 

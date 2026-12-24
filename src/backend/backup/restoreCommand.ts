@@ -1,14 +1,16 @@
 // The app's restore command (RF-CF-14, ADR-0048 §12), APP_RESTORE_COMMAND in deploy/app.conf: what
 // deploy/backup-restore.sh runs inside the container, by SSH only; no screen restores (§11.11). It answers in plain
 // words on the terminal and with its exit status: 0 done, 1 refused or failed (nothing was touched), 2 not an order.
-// A Drive error says it as the copies say it; anything else, the server's log has the detail.
+// A Drive error says it as the copies say it; anything else, the server's log has the detail. Preproduction has no
+// Drive (ADR-0057 §5): what needs it says to bring the copy from production with `bajar`.
 import { backupReasons } from "@shared/backup/backupReasons";
-import { copyTargetOf } from "./copyTarget";
+import { restoreTargetOf } from "./copyTarget";
+import { downloadCopy } from "./downloadCopy";
 import { DriveError } from "./drive/driveError";
 import { drillRestore } from "./drillRestore";
 import { prepareRestore } from "./prepareRestore";
 import { copyLines } from "./restoreCopies";
-import { restoreOrderOf, restoreUsage, type RestoreOrder } from "./restoreOrder";
+import { restoreOrderOf, restoreUsage, usesDrive, type RestoreOrder } from "./restoreOrder";
 import { driveCopiesOf, refuse, type RestoreContext, type RestoreRun } from "./restoreRun";
 
 const list = async (run: RestoreRun): Promise<boolean> => {
@@ -19,9 +21,17 @@ const list = async (run: RestoreRun): Promise<boolean> => {
   return true;
 };
 
-const runOrder = (run: RestoreRun, order: RestoreOrder): Promise<boolean> => {
+const withoutDrive =
+  "Preproducción no tiene Google Drive: bajá la copia en producción con «backup-restore.sh bajar <copia> <carpeta>» y traela acá con «probar-archivo» o «desde-archivo».";
+
+const isWithoutDrive = (run: RestoreRun, order: RestoreOrder): boolean =>
+  run.target.installation === "preproduccion" && usesDrive(order);
+
+const runOrder = async (run: RestoreRun, order: RestoreOrder): Promise<boolean> => {
+  if (isWithoutDrive(run, order)) return refuse(run, withoutDrive);
   if (order.order === "list") return list(run);
-  if (order.order === "drill") return drillRestore(run, order.name);
+  if (order.order === "drill") return drillRestore(run, order.source);
+  if (order.order === "download") return downloadCopy(run, order);
   return prepareRestore(run, order);
 };
 
@@ -37,7 +47,7 @@ export const restoreCommand = async (args: readonly string[], context: RestoreCo
     context.print(restoreUsage);
     return 2;
   }
-  const target = copyTargetOf(context.env);
+  const target = restoreTargetOf(context.env);
   if (!target) {
     context.print(
       "Las copias no están configuradas en este servidor: falta BACKUP_APP o BACKUP_ENVIRONMENT.",

@@ -1,6 +1,6 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
-import { Button } from "@lib/ui/index";
+import { Button } from "@modules/ui-kit/client/ui/index";
 import { useExpenses } from "../useExpenses";
 
 // «Anotar un costo fijo»: at the foot of the side card on the computer, in the action bar on the phone.

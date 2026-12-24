@@ -2,7 +2,7 @@
 // RF-US-02: the fingerprint is registered on the phone only. The phone shows the same card.
 import type { JSX } from "preact";
 import type { Settings } from "@shared/settings/types";
-import { Avatar, Button, Card, CardBody, Pill, Setting, showToast } from "@lib/ui/index";
+import { Avatar, Button, Card, CardBody, Pill, Setting, showToast } from "@modules/ui-kit/client/ui/index";
 import { useLocation } from "preact-iso";
 import { deleteSession } from "../api";
 import styles from "./AccountCard.module.css";

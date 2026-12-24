@@ -1,6 +1,6 @@
 // CU-13 RF-CO-02 RF-CO-04 RF-CO-07 RF-GE-09 RF-GE-10 RF-US-22
 import type { JSX } from "preact";
-import { Button, Disclosure, Field, Input, Notice, Pill } from "@lib/ui/index";
+import { Button, Disclosure, Field, Input, Notice, Pill } from "@modules/ui-kit/client/ui/index";
 import { countText } from "@modules/es-ar/shared/countText";
 import { useNavigate } from "@lib/router/useNavigate";
 import { canDo } from "@domain/Access/canDo";

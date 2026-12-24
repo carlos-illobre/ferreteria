@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import { formatThousands } from "@modules/es-ar/shared/formatThousands";
-import { ChipGroup, Help, Toolbar } from "@lib/ui/index";
+import { ChipGroup, Help, Toolbar } from "@modules/ui-kit/client/ui/index";
 import { SupplierSelect } from "@domain/SupplierPicker/SupplierSelect";
 import { filterProducts } from "../filterProducts";
 import { stockFilters } from "../stockFilters";

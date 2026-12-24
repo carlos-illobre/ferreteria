@@ -1,6 +1,6 @@
 // CU-11 RF-IN-04 RF-IN-05 RNF-08 RF-GE-05
-import { sendWithUndo, type SendWithUndo } from "@lib/ui/Toast/sendWithUndo";
-import { showToast } from "@lib/ui/Toast/showToast";
+import { sendWithUndo, type SendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import { isCountDifferent } from "@shared/count/isCountDifferent";
 import type { Product } from "@shared/sell/types";

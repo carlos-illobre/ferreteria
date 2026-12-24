@@ -1,6 +1,6 @@
 // CU-13 RF-CO-02 RF-CO-07 RF-CO-08 RNF-06
 import type { JSX } from "preact";
-import { Empty, List, ListItem, Stepper } from "@lib/ui/index";
+import { Empty, List, ListItem, Stepper } from "@modules/ui-kit/client/ui/index";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { lineCheck } from "@shared/receive/lineCheck";

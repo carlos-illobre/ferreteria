@@ -1,6 +1,6 @@
 // CU-15 RF-CO-04 RF-GE-05 RNF-08: what is done in Facturas shows at once and is sent 5 s later, unless «Deshacer»
 // (sendWithUndo); a send that fails stays in a notice with «Reintentar».
-import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";
+import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { replaceById } from "@shared/arrays/replaceById";
 import type { AddInvoice, SupplierInvoice } from "@shared/invoices/types";
 import { addInvoice, markInvoicePaid } from "./api";

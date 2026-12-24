@@ -1,7 +1,7 @@
 // CU-02 RF-RE-03
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Input, RemovableChip } from "@lib/ui/index";
+import { Button, Input, RemovableChip } from "@modules/ui-kit/client/ui/index";
 import { keptCategory } from "@shared/expenses/keptCategory";
 import { useAdmin } from "../useAdmin";
 import styles from "./CategoryTags.module.css";

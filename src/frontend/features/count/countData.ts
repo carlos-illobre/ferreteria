@@ -1,5 +1,5 @@
 // CU-11 RF-IN-13: what Inventario loads from its api.ts.
-import type { IconName } from "@lib/ui/Icon/Icon";
+import type { IconName } from "@modules/ui-kit/client/ui/Icon/Icon";
 import type { CountScreenData } from "@shared/count/types";
 
 // What Inventario opens with besides the products, which come from the device's catalog (ADR-0029).

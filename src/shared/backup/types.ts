@@ -15,8 +15,8 @@ export type BackupCopyKind = "frecuente" | "diaria" | "semanal" | "mensual" | "a
 export type BackupRunStatus = "running" | "done" | "unchanged" | "failed";
 
 // unconfigured: the server lacks BACKUP_APP, BACKUP_ENVIRONMENT, OWNER_EMAIL or the sign-in's Google client (§2,
-// CU-20); disconnected: no Drive token.
-export type BackupConnection = "unconfigured" | "disconnected" | "connected";
+// CU-20); noCopies: its environment makes no copies (preproduction, RF-CF-23); disconnected: no Drive token.
+export type BackupConnection = "unconfigured" | "noCopies" | "disconnected" | "connected";
 
 // How «Conectar Google Drive» came back from Google (CU-20, §3): the browser ends on /admin?drive=<result>.
 export type DriveConnectResult = "connected" | "otherAccount" | "notConnected";

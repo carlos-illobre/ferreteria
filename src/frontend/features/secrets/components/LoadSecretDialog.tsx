@@ -2,7 +2,15 @@
 // the server tests it before keeping it and asks to confirm who acts; if the test fails, it says why and keeps none.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, ErrorText, Field, Input, Notice, Overlay, OverlayFoot } from "@lib/ui/index";
+import {
+  Button,
+  ErrorText,
+  Field,
+  Input,
+  Notice,
+  Overlay,
+  OverlayFoot,
+} from "@modules/ui-kit/client/ui/index";
 import { secretLooks } from "../secretLooks";
 import { secretCatalog } from "@shared/secrets/secretCatalog";
 import type { SecretShown } from "@shared/secrets/types";

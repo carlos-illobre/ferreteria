@@ -1,7 +1,7 @@
 // CU-15 RF-RE-03 RNF-08 RF-GE-07
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Overlay, OverlayFoot } from "@lib/ui/index";
+import { Button, Overlay, OverlayFoot } from "@modules/ui-kit/client/ui/index";
 import { discardReading } from "../api";
 import {
   blankCostForm,

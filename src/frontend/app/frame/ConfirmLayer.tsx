@@ -1,7 +1,7 @@
 // RF-US-29 RF-US-02
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Empty, Gate, Notice, showToast, useViewport } from "@lib/ui/index";
+import { Button, Empty, Gate, Notice, showToast, useViewport } from "@modules/ui-kit/client/ui/index";
 import { saveConfirmCancelled } from "@features/login/api";
 import { GoogleButton } from "@features/login/components/GoogleButton";
 import { answerConfirm, isOnlyPreparing } from "../confirmAgain";

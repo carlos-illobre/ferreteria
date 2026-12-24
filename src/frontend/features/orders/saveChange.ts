@@ -1,7 +1,7 @@
 // CU-12
 // One at a time, in the order they were made: two quick taps never reach the server the other way round. What
 // fails stays on screen, with «Reintentar» (RF-GE-02).
-import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
+import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import type { Order } from "@shared/orders/types";
 import { saveDraft, saveSent, saveStatus } from "./api";
 

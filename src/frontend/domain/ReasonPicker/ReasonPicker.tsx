@@ -1,6 +1,6 @@
 // RF-VE-08 RF-IN-08 RF-IN-12
 import type { JSX } from "preact";
-import { ChipGroup, Field, Input } from "@lib/ui/index";
+import { ChipGroup, Field, Input } from "@modules/ui-kit/client/ui/index";
 import { OTHER_REASON } from "./reasonText";
 
 export interface ReasonPickerProps {

@@ -1,10 +1,10 @@
 // CU-06
 import type { JSX } from "preact";
-import { useViewport } from "@lib/ui/index";
+import { useViewport } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { sectionOf } from "../sectionOf";
 import { useGo } from "../useGo";
-import { useSlidingInk } from "@lib/ui/Segmented/useSlidingInk";
+import { useSlidingInk } from "@modules/ui-kit/client/ui/Segmented/useSlidingInk";
 import styles from "./FrameTabs.module.css";
 
 export interface FrameTabsProps {

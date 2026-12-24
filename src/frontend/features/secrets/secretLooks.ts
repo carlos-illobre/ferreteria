@@ -1,6 +1,6 @@
 // RF-CF-16: how the secrets screen names each secret, in plain words: what it lets the app do, and why its test
 // refused one (ADR-0049 §3.5).
-import type { IconName } from "@lib/ui/index";
+import type { IconName } from "@modules/ui-kit/client/ui/index";
 import type { SecretId } from "@shared/secrets/secretCatalog";
 import type { SecretRefusal } from "@shared/secrets/types";
 

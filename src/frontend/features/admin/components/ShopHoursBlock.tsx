@@ -1,6 +1,6 @@
 // RF-CF-04 ADR-0048 §6
 import type { JSX } from "preact";
-import { Button, ErrorText, Stepper, Switch } from "@lib/ui/index";
+import { Button, ErrorText, Stepper, Switch } from "@modules/ui-kit/client/ui/index";
 import { initialShopHours, type ShopDay } from "@shared/shopHours/shopHours";
 import { shopHoursText } from "@shared/shopHours/shopHoursText";
 import { useAdmin } from "../useAdmin";

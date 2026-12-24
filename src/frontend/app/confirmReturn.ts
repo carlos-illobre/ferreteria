@@ -4,8 +4,8 @@
 // address, so «Actualizar» does not repeat it.
 import { http } from "@lib/http/http";
 import { HttpError } from "@lib/http/HttpError";
-import { showFailure } from "@lib/ui/Toast/showFailure";
-import { showToast } from "@lib/ui/Toast/showToast";
+import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { googleConfirmResult } from "@modules/signin/shared/googleResult";
 import type { GoogleConfirmResult } from "@modules/signin/shared/types";
 import { hasPendingActions, isOnlyPreparing, takePendingActions } from "./confirmAgain";

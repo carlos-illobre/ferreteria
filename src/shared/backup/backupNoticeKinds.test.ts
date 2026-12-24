@@ -52,6 +52,19 @@ describe("backupNoticeKinds", () => {
       backupNoticeKinds.backupRestored.text({ name: "ferrebress-pruebas-2026-12-20T0600Z-diaria.db.gz" }),
       "Se restauró la copia ferrebress-pruebas-2026-12-20T0600Z-diaria.db.gz desde la terminal del servidor.",
     ],
+    // ADR-0048 §12 (S2 report 1 SRV-2): the changes of roles and permissions after the copy, left as it has them.
+    [
+      backupNoticeKinds.backupRestored.text({ name: "ferrebress-pruebas-copia.db.gz", changes: 0 }),
+      "Se restauró la copia ferrebress-pruebas-copia.db.gz desde la terminal del servidor.",
+    ],
+    [
+      backupNoticeKinds.backupRestored.text({ name: "ferrebress-pruebas-copia.db.gz", changes: 1 }),
+      "Se restauró la copia ferrebress-pruebas-copia.db.gz desde la terminal del servidor. Un cambio de roles o permisos hecho después de la copia quedó como estaba en ella: revisalo en Administración.",
+    ],
+    [
+      backupNoticeKinds.backupRestored.text({ name: "ferrebress-pruebas-copia.db.gz", changes: 3 }),
+      "Se restauró la copia ferrebress-pruebas-copia.db.gz desde la terminal del servidor. 3 cambios de roles o permisos hechos después de la copia quedaron como estaban en ella: revisalos en Administración.",
+    ],
   ])("ADR-0048 §11.10: «%s»", (text, expected) => {
     expect(text).toBe(expected);
   });

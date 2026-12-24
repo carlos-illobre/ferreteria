@@ -1,6 +1,6 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
-import { ChipGroup, Field, Help, useViewport } from "@lib/ui/index";
+import { ChipGroup, Field, Help, useViewport } from "@modules/ui-kit/client/ui/index";
 import { useExpenses } from "../useExpenses";
 
 export interface CategoryChipsProps {

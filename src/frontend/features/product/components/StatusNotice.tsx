@@ -1,9 +1,9 @@
 // CU-07 RF-LP-14 RF-CO-08
 import type { JSX } from "preact";
 import { useLocation } from "preact-iso";
-import { Button, Notice } from "@lib/ui/index";
+import { Button, Notice } from "@modules/ui-kit/client/ui/index";
 import type { ProductStatus } from "@shared/catalog/types";
-import type { IconName } from "@lib/ui/index";
+import type { IconName } from "@modules/ui-kit/client/ui/index";
 import { useProductRecord } from "../useProductRecord";
 import styles from "./StatusNotice.module.css";
 

@@ -1,7 +1,7 @@
 // CU-06 RF-VE-01 RF-VE-10 RF-US-06 RF-US-22
 import type { JSX } from "preact";
 import { useEffect, useRef } from "preact/hooks";
-import { Notice } from "@lib/ui/index";
+import { Notice } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import { canDo } from "../Access/canDo";
 import { barcodeGroups } from "../BarcodeText/barcodeGroups";
