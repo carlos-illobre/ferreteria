@@ -13,10 +13,12 @@ import { watchInstallationLook } from "./installationLook";
 import { watchFrameAlerts } from "./frame/frameAlerts";
 import { menuCounts } from "./menuCounts";
 import { restoreDeepLink } from "./restoreDeepLink";
+import { watchScreenErrors } from "./screenErrors";
 import { preloadScreens } from "./screens";
 import { session } from "./session";
 import { confirmAgain } from "./confirmAgain";
 import { readConfirmReturn } from "./confirmReturn";
+import { screenPlace } from "./screenPlace";
 import { signInAgain } from "./signInAgain";
 
 // ADR-0041 §3: every request says which contract the app was built with (426 once the server drops it).
@@ -29,15 +31,22 @@ httpSettings.onAccountRemoved = () => void session.leaveRemoved();
 httpSettings.confirmAgain = confirmAgain;
 // RF-US-29, ADR-0055 §2: a save not confirmed shows no notice; the kit's notices learn it from the HTTP client.
 toastSettings.isCancelled = isCancelledRequest;
+// S5 UI-1: what waits or failed is of the screen it was done on (the list a screen opens from): it goes with it.
+toastSettings.placeOf = screenPlace;
+// RF-AN-05: an uncaught error goes to Anomalías, from the first line on.
+watchScreenErrors(window);
 restoreDeepLink();
-readConfirmReturn();
 
 const start = (): void => {
   // RF-CF-21 S7 UI-1 UI-5: the band this device last heard, also without network, and then the server's; who is signed
   // in (without a session, Ingreso) and the menu's numbers.
   void environment.start(window);
   watchInstallationLook(document);
-  void session.load().then(menuCounts.load);
+  // S6 UI-2: back from Google, what waited opens once the server said who is in: only for that same person.
+  void session.load().then(() => {
+    readConfirmReturn();
+    return menuCounts.load();
+  });
   // ADR-0031 §7: the first frame uses the device's copy of the preferences; the user's come from the server.
   void syncPreferences(theme);
   // RF-GE-03 RF-GE-04 RF-GE-05: the frame follows the connection, the page and the server's version.

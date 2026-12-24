@@ -1,11 +1,13 @@
 // CU-12 RF-IN-07: a supplier's suggestions taken from «Para pedir» to its draft.
 import type { BoardMoveResult } from "@modules/ui-kit/client/ui/index";
+import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { insertAt } from "@shared/arrays/insertAt";
 import type { Order, SupplierSuggestions } from "@shared/orders/types";
 import { addedSuggested } from "./addedSuggested";
 import { deleteOrder, saveNewOrder } from "./api";
 import type { Orders } from "./createOrders";
+import { orderSaveTexts } from "./orderSaveTexts";
 import { replaceOrder } from "./ordersActions";
 import { saveChange } from "./saveChange";
 import { suggestedLine } from "./suggestedLine";
@@ -47,7 +49,8 @@ const newDraft = async (orders: Orders, group: SupplierSuggestions): Promise<Boa
     text: `Se armó el borrador ${made.id} de ${group.supplier}`,
     isOk: true,
     onUndo: () => {
-      void deleteOrder(made.id);
+      // S5 UI-6 RF-GE-02: a draft that could not be taken away says so, with «Reintentar».
+      void saveOrRetry(() => deleteOrder(made.id), orderSaveTexts);
       orders.orders.value = orders.orders.value.filter((each) => each.id !== made.id);
       putBack();
     },

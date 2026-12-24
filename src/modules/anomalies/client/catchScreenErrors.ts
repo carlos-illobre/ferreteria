@@ -1,8 +1,8 @@
 // The screens' catcher of unexpected errors (ADR-0052 §5, RF-AN-05, RF-AN-07): it listens to the page's uncaught
 // errors and rejected promises and passes each report to the host's send. Only errors of the application's own files
 // (isOwnFile): «Script error.», extensions and scripts of another origin are left out. At most 5 reports per page load
-// and each signature once. It never retries, never shows anything, and a failure to send is not reported. Plain DOM
-// TypeScript, no framework; stop() removes the listeners.
+// and each signature once; never what the host expects (isExpected). It never retries, never shows anything, and a
+// failure to send is not reported. Plain DOM TypeScript, no framework; stop() removes the listeners.
 import { screenSignature } from "../shared/errorSignature";
 import { redactText } from "../shared/redactText";
 import type { ScreenErrorReport } from "../shared/screenErrorSchema";
@@ -23,6 +23,9 @@ export interface ScreenErrorCatcher {
   // The current screen's route as it is declared (/product/:id), never the address with its ids.
   screenOf(): string;
   isOwnFile(file: string): boolean;
+  // S5 UI-6: a failure the host expects and handles (a request refused, no connection: the server records its own),
+  // never a screen error.
+  isExpected?(thrown: unknown): boolean;
 }
 
 const perLoad = 5;
@@ -42,14 +45,18 @@ const pathOf = (file: string): string => {
   }
 };
 
+// Chromium's stack starts with the message, which may bring lines that look like frames: they are left out. Firefox's
+// and Safari's do not have it.
+const afterMessage = (stack: string, message: string): string => {
+  const at = stack.indexOf(message);
+  return at < 0 ? stack : stack.slice(at + message.length);
+};
+
 // What an uncaught value tells, if it is an error: anything else (a string, «Script error.») has no stack.
 const partsOf = (thrown: unknown): { name: string; message: string; stack: string } => {
   const { name, message, stack }: Thrown = Object(thrown);
-  return {
-    name: String(name ?? "Error"),
-    message: String(message ?? ""),
-    stack: typeof stack === "string" ? stack : "",
-  };
+  const said = String(message ?? "");
+  return { name: String(name ?? "Error"), message: said, stack: afterMessage(String(stack ?? ""), said) };
 };
 
 const reportOf = (thrown: unknown, cause: ScreenErrorReport["cause"], catcher: ScreenErrorCatcher) => {
@@ -57,10 +64,10 @@ const reportOf = (thrown: unknown, cause: ScreenErrorReport["cause"], catcher: S
   const frames = stackFrames(stack)
     .filter(({ file }) => catcher.isOwnFile(file))
     .slice(0, 10)
-    .map((frame) => ({ ...frame, file: pathOf(frame.file).slice(0, 120), fn: frame.fn.slice(0, 80) }));
+    .map((frame) => ({ ...frame, file: pathOf(frame.file).slice(0, 120), fn: redactText(frame.fn, 80) }));
   if (frames.length === 0) return null;
   return {
-    name: name.slice(0, 60),
+    name: redactText(name, 60),
     message: redactText(message, 300),
     screen: catcher.screenOf().slice(0, 80),
     frames,
@@ -75,10 +82,14 @@ const deliver = (catcher: ScreenErrorCatcher, report: ScreenErrorReport): void =
     .catch(() => undefined);
 };
 
+// Under the cap, and not one the host expects.
+const isReported = (catcher: ScreenErrorCatcher, thrown: unknown, count: number): boolean =>
+  count < perLoad && !catcher.isExpected?.(thrown);
+
 export const catchScreenErrors = (catcher: ScreenErrorCatcher): (() => void) => {
   const sent = new Set<string>();
   const take = (thrown: unknown, cause: ScreenErrorReport["cause"]): void => {
-    const report = sent.size < perLoad ? reportOf(thrown, cause, catcher) : null;
+    const report = isReported(catcher, thrown, sent.size) ? reportOf(thrown, cause, catcher) : null;
     if (!report || sent.has(screenSignature(report))) return;
     sent.add(screenSignature(report));
     deliver(catcher, report);

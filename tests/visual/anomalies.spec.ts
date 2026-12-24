@@ -1,4 +1,5 @@
 // CU-03 RF-AN-02 RF-LP-02 RF-LP-04 RNF-31 Anomalías (/anomalies): the approved look of the screen, its layers and its states.
+import { accountMark } from "../../src/frontend/domain/KeptForPerson/accountMark";
 import { test, type Page } from "@playwright/test";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
@@ -146,10 +147,11 @@ test("chip Seguridad", async ({ page }) => {
 
 // RF-US-29: a kind only one permission reviews asks to confirm who marks it reviewed, back from Google.
 test("review that asks to confirm", async ({ page }) => {
-  await page.addInitScript(() => {
+  // Kept with whose it is (personValue, S6 UI-2): the mocks' account.
+  await page.addInitScript((who) => {
     const kept = { path: "/api/anomalies/resolve", body: '{"id":"s1","way":"main","comment":""}', key: "k" };
-    sessionStorage.setItem("/|powerAction", JSON.stringify([kept]));
-  });
+    sessionStorage.setItem("/|powerAction", JSON.stringify({ who, value: JSON.stringify([kept]) }));
+  }, accountMark("usuario1@ejemplo.com"));
   await open(page, "/anomalies?google=notConfirmed", { ready: "Llegó una planilla que no sabemos leer" });
   await page.getByRole("dialog", { name: "Confirmá que sos vos" }).waitFor();
   await shot(page, "anomalies-confirm");

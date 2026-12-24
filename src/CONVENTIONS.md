@@ -157,7 +157,11 @@ of its requirement.
   retried from a notice: its load window says it failed and keeps it (ADR-0049 §3). «Salir», an account taken away and
   another account coming in drop every «Reintentar» (`dropFailures`): it would go in the name of whoever is in.
   What waits for its «Deshacer» (`waitingSends`) goes at once on «Salir», before the session ends (`sendWaiting`), and
-  is dropped unsent when another account comes in or the account is taken away (`dropWaiting`; ADR-0027 §3). A change already on
+  is dropped unsent when another account comes in or the account is taken away (`dropWaiting`; ADR-0027 §3).
+  Each one keeps the screen it was done on (`toastSettings.placeOf`, `app/screenPlace.ts`): when the same account can
+  no longer open that screen, what waits or failed there goes unsent and the person reads «No se hizo el cambio»
+  (`dropGone`, `app/dropLost.ts`; S5 UI-1). The menu's numbers start again at 0 when the account or its permissions
+  change (`menuCounts.forget`, `anomalyCountRound`; S5 UI-5). A change already on
   screen is saved with `saveOrRetry(save, { text, retriedText })`, which shows it. A change that may need to
   confirm who acts (RF-US-29) passes `revert` too: the person not confirming fails the request as `cancelled`, and
   `saveOrRetry` (and `sendWithUndo`, with its `undo`) puts the screen back without any notice.
@@ -165,6 +169,11 @@ of its requirement.
   `domain/ProductEdits` (`productEdits(products)` for a list, its requests in `productEditsApi.ts`), never a copy
   in the feature's `api.ts`. The linked phone is `useLinkedPhone()` (`domain/LinkedPhone`; `ScanDialog` reads it
   itself): no screen data carries it.
+- What the device keeps for a person (the sale in progress, the unsaved drawing, a change of power waiting for Google,
+  the key whose load window waits) goes through `personValue` (`domain/KeptForPerson`), never `sessionValue`: it
+  carries whose it is (`accountMark`), comes back only to that account once the server said who is in (`whoIsIn`, set
+  by `app/session.ts`), and nothing is written after «Salir» (RNF-29; S6 UI-2, UI-4). Preferences of the device
+  (mode, palette, views, the frame) stay in `localValue`/`sessionValue`.
 - `app/main.tsx` sets `httpSettings.apiVersion` from `src/shared/api-version.ts` before anything asks the server.
 
 ### End-to-end tests (`tests/e2e/`)
@@ -400,6 +409,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Anomalía / Lo que guarda cada tipo | anomaly / the kind's `data` (`anomalyKindsById`, `TypedAnomaly`) |
 | Tipo de anomalía / Cuántas veces pasó | `anomalyKind` (`declareKind`, `anomalyCatalog`) / `occurrences` |
 | Permisos que ven algún tipo / que lo revisan / el que ve uno («Ver») / Cómo la revisa la persona | `anomalySeers` / `anomalyReviewers` / `anomalySeerOf` / `reviewMode` |
+| Error inesperado en la pantalla / Otros errores de pantalla / Demasiados reportes de errores | `screenError` (`watchScreenErrors`, `takeScreenError`, `screenNames`: a new screen gets its name there) / `otherScreenErrorsKey` / `reportFlood` |
 | Error inesperado en el servidor / Pedido que la pantalla no ofrece / Lo que hacía el pedido, en palabras | `serverError` (`recordFailure`) / `suspiciousRequest` (`recordSuspicious`, `suspiciousCodes`) / `requestWords` |
 | Camino sugerido / el otro (de una anomalía) | `way: "main"` / `"other"` |
 | Usar el precio de la factura | `keepInvoicePrice` (`invoice_cost`) |

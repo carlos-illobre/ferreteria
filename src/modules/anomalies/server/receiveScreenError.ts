@@ -1,7 +1,7 @@
 // A screen-error report as the host's route receives it (ADR-0052 §5, RF-AN-05, RF-AN-07). Past the session's limit
-// per hour it is not kept and the account opens «reportFlood» (one per account and day that counts); bigger than the
+// per hour it is not kept and the account opens «reportFlood» (one per account and day that counts, up to the limit of writes an hour); bigger than the
 // limit or outside screenErrorSchema, it is not kept either. Kept: one anomaly per signature that counts, without who
-// sent it, with the message through redactText again; past the new signatures of the day, it adds to «Other screen
+// sent it, with its texts through redactText again; past the new signatures of the day, it adds to «Other screen
 // errors». It always answers { kept } and never throws: the screen never retries.
 import type { Kysely } from "kysely";
 import * as v from "valibot";
@@ -29,12 +29,20 @@ type Db = Kysely<AnomalyTables>;
 const accepted = (report: unknown, maxBytes: number): ScreenErrorReport | null => {
   if (new TextEncoder().encode(JSON.stringify(report) ?? "").length > maxBytes) return null;
   const parsed = v.safeParse(screenErrorSchema, report);
-  return parsed.success ? { ...parsed.output, message: redactText(parsed.output.message, 300) } : null;
+  if (!parsed.success) return null;
+  const { name, message, frames } = parsed.output;
+  return {
+    ...parsed.output,
+    name: redactText(name, 60),
+    message: redactText(message, 300),
+    frames: frames.map((frame) => ({ ...frame, fn: redactText(frame.fn, 80) })),
+  };
 };
 
-const flood = async (db: Db, setup: AnomalySetup, { userId, now }: ScreenErrorArrival): Promise<void> => {
+const flood = async (db: Db, setup: AnomalySetup, arrival: ScreenErrorArrival): Promise<void> => {
+  const { userId, limiter, now } = arrival;
   const kind = setup.kinds.get(genericKindIds.reportFlood);
-  if (!kind) return;
+  if (!kind || limiter.take(`flood:${userId}`, now) > setup.limits.recordsPerCaseHour) return;
   const key = `${userId}:${setup.dayOf(now)}`;
   await openAnomaly(db, setup, { kind, key, data: {}, subject: userId, originId: null, userId, now });
 };

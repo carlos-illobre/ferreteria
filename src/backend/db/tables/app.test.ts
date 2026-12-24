@@ -14,6 +14,7 @@ const expected: ColumnKinds<AppTables> = {
   },
   database_id: { id: "text", file_ref: "text" },
   daily_run: { day: "text", started_at: "text" },
+  audit_chain_check: { id: "text", checked_at: "text", checked: "integer" },
   metric_hour: {
     name: "text",
     hour: "text",

@@ -1,8 +1,10 @@
 // RNF-29 RF-US-24 (ADR-0047 §3; S1 UI-1, UI-2): what the device keeps and what the screen shows follow who is in
 // and what they may do now.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { accountMark } from "@domain/KeptForPerson/accountMark";
+import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
 import { catalogReader } from "@domain/DeviceCatalog/deviceCatalog";
-import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
+import { personValue } from "@domain/KeptForPerson/personValue";
 import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
@@ -42,7 +44,8 @@ const second = "usuario2@ejemplo.com";
 beforeEach(() => {
   vi.stubGlobal("localStorage", storage());
   vi.stubGlobal("sessionStorage", storage());
-  sessionValue.write(SALE, "{}");
+  whoIsIn.value = accountMark(first);
+  personValue.write(SALE, "{}");
   screenReload.value = 0;
 });
 afterEach(() => {
@@ -53,11 +56,15 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+afterEach(() => {
+  whoIsIn.value = null;
+});
+
 describe("followAccount", () => {
   it("RNF-29: the first account on a device keeps what it has and the screen stays", () => {
     followAccount(nobody, account(first, seller));
     expect(catalogReader).toHaveBeenCalledWith(true, false);
-    expect(sessionValue.read(SALE)).toBe("{}");
+    expect(personValue.read(SALE)).toBe("{}");
     expect(screenReload.value).toBe(0);
   });
 
@@ -65,7 +72,7 @@ describe("followAccount", () => {
     followAccount(nobody, account(first, seller));
     followAccount(nobody, account(second, seller));
     expect(catalogReader).toHaveBeenLastCalledWith(true, true);
-    expect(sessionValue.read(SALE)).toBeNull();
+    expect(personValue.read(SALE)).toBeNull();
     expect(screenReload.value).toBe(0);
   });
 
@@ -73,14 +80,14 @@ describe("followAccount", () => {
     followAccount(nobody, account(first, seller));
     followAccount(nobody, account(first, seller));
     expect(catalogReader).toHaveBeenLastCalledWith(true, false);
-    expect(sessionValue.read(SALE)).toBe("{}");
+    expect(personValue.read(SALE)).toBe("{}");
   });
 
   it("S1 UI-2 RF-US-10: another account signing in over the screen forgets them and opens the screen again", () => {
     followAccount(nobody, account(first, seller));
     followAccount({ email: first, permissions: new Set(seller) }, account(second, seller));
     expect(catalogReader).toHaveBeenLastCalledWith(true, true);
-    expect(sessionValue.read(SALE)).toBeNull();
+    expect(personValue.read(SALE)).toBeNull();
     expect(screenReload.value).toBe(1);
   });
 
@@ -88,7 +95,7 @@ describe("followAccount", () => {
     followAccount(nobody, account(first, seller));
     followAccount({ email: first, permissions: new Set(seller) }, account(first, ["reports.view"]));
     expect(catalogReader).toHaveBeenLastCalledWith(false, false);
-    expect(sessionValue.read(SALE)).toBeNull();
+    expect(personValue.read(SALE)).toBeNull();
     expect(screenReload.value).toBe(1);
   });
 
@@ -103,19 +110,19 @@ describe("followAccount", () => {
     expect(screenReload.value).toBe(1);
     followAccount({ email: first, permissions: new Set(seller) }, account(first, ["sell.charge"]));
     expect(screenReload.value).toBe(2);
-    expect(sessionValue.read(SALE)).toBe("{}");
+    expect(personValue.read(SALE)).toBe("{}");
   });
 
   it("RNF-29 RF-PN-06: the unsaved diagram goes with another account or without «Cambiar procesos»", () => {
     const drawer: PermissionId[] = ["processes.view", "processes.edit"];
-    sessionValue.write(DRAWING, "{}");
+    personValue.write(DRAWING, "{}");
     followAccount(nobody, account(first, drawer));
-    expect(sessionValue.read(DRAWING)).toBe("{}");
+    expect(personValue.read(DRAWING)).toBe("{}");
     followAccount({ email: first, permissions: new Set(drawer) }, account(first, ["processes.view"]));
-    expect(sessionValue.read(DRAWING)).toBeNull();
-    sessionValue.write(DRAWING, "{}");
+    expect(personValue.read(DRAWING)).toBeNull();
+    personValue.write(DRAWING, "{}");
     followAccount({ email: first, permissions: new Set(drawer) }, account(second, drawer));
-    expect(sessionValue.read(DRAWING)).toBeNull();
+    expect(personValue.read(DRAWING)).toBeNull();
   });
 
   it("RF-US-29 (S1 UI-8): a change of power the one before kept for a confirmation is dropped, never made for another", async () => {

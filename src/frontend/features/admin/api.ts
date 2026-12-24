@@ -1,9 +1,10 @@
 // CU-02 RF-CF-02..04 (with the shop's hours), RF-CF-16, CU-01 RF-US-01 RF-US-11, CU-19 RF-US-18: Administración against the backend (ADR-0028); mocks/api.ts has the
 // same exports.
 import { http } from "@lib/http/http";
+import { canDo } from "@domain/Access/canDo";
 import type { AdminParts, AuthorizedUser, ParamValues, PublicData } from "@shared/admin/types";
 import type { ShopHours } from "@shared/shopHours/shopHours";
-import type { AuditKeeping, AuditKeepingChange } from "./auditKeepingTypes";
+import type { AuditKeeping, AuditKeepingChange } from "@shared/audit/keepingTypes";
 
 // ADR-0047 §3: only the parts the person may see.
 export const getAdminData = (): Promise<AdminParts> => http.get("/api/admin/admin");
@@ -50,9 +51,10 @@ export const saveRoleSteps = (
 export const savePublicData = (changed: Partial<PublicData>): Promise<PublicData> =>
   http.post("/api/admin/publicData", changed);
 
-// RF-AU-15 RF-AU-16: how long the activity is kept. Until H10 keeps the numbers, the server sends none and the screen
-// shows no such card.
-export const getAuditKeeping = async (): Promise<AuditKeeping | null> => null;
-// Never asked while the card is not shown; H10 sets its route.
+// RF-AU-15 RF-AU-16: how long the activity is kept and how often it is checked, only for whoever has «Actividad»
+// (others get no card, and the server would answer 403); saving asks to confirm who acts.
+export const getAuditKeeping = async (): Promise<AuditKeeping | null> =>
+  canDo("audit.manage") ? http.get("/api/audit/keeping") : null;
+
 export const saveAuditKeeping = (changed: AuditKeepingChange): Promise<AuditKeeping | null> =>
   http.post("/api/audit/keeping", changed);

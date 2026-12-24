@@ -41,12 +41,13 @@ of the server and of the screens with their limits, and the requests the screens
   - `reportFlood`: an account that sent more screen-error reports per hour than the limit, one per account and day.
 - **No personal data nor secrets in an error:** the message goes through `redactText` (emails, addresses, quoted
   text, long numbers, keys and ids become «…») and the stack is read only after the message; never the body, the query, the headers, the session nor an
-  email; `where` and `screen` are routes as declared, never the address with its ids.
+  email. Of a screen error, the name and the functions go through it too, `screen` takes no digits nor spaces and a
+  file only what a path has; `where` and `screen` are routes as declared, never the address with its ids.
 - **Recording never fails anything:** `recordServerError` and `recordRefusal` never throw (if the database is what
   fails, only the host's log remains), and `receiveScreenError` always answers `{ kept }`.
 - **A flood writes little:** one server error (by its signature), and one account's suspicious requests, are written up
   to `limits.recordsPerCaseHour` times an hour, counted in memory by a `createReportLimiter`; past it nothing is
-  written and `occurrences` waits for the next hour. The host's log keeps every error.
+  written and `occurrences` waits for the next hour. The same for one account's reports past the screen's limit. The host's log keeps every error.
 - **The screen's limits:** the catcher sends at most 5 reports per page load and each signature once, never retries
   and never shows anything; the server keeps a report only under `limits.reportsPerSessionHour` per session and hour
   (counted in memory by `createReportLimiter`, without timers), `limits.newScreenErrorsPerDay` new signatures a day
@@ -97,7 +98,7 @@ server/   kysely; only the host's backend imports it
   errorKey.ts       errorKey(signature): its sha256, 16 hexadecimal characters
   anomaliesFixtures.ts   the module's own test helpers (in-memory SQLite, an invented host with two kinds)
 client/   DOM TypeScript, no framework; the host's screens import it
-  catchScreenErrors.ts   catchScreenErrors({ target, send, version, screenOf, isOwnFile }) → stop()
+  catchScreenErrors.ts   catchScreenErrors({ target, send, version, screenOf, isOwnFile, isExpected? }) → stop()
 migrations/<yyyymmddhhmm>_anomalies_<what>.ts   export up(db, tableEnd)
   ..._anomalies_anomaly.ts       creates `anomaly` and its indexes by day and kind, only if missing
   ..._anomalies_occurrences.ts   adds open_key (unique index), occurrences, last_at
@@ -152,6 +153,8 @@ rule reads these lines:
 12. **Catcher:** the host's screens call `catchScreenErrors({ target: window, send, version, screenOf, isOwnFile })`
     once at start, only in the real build: `send` posts the report to that route, `screenOf` answers the current
     screen's declared route, and `isOwnFile` tells the application's own script files (same origin, its assets).
+    `isExpected`, optional, tells a failure the host handles itself (a request the server refused or one without
+    connection: the server records its own), which is never sent (S5 UI-6).
 
 ## Table
 

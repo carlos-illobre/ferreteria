@@ -2,6 +2,7 @@
 // once and is sent once «Deshacer» is gone; asking for a parser waits for the server and, failing, says so.
 import { h, type ComponentChildren } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { anomalyCountRound } from "@domain/Anomaly/anomalyCountRound";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import type { HttpErrorKind } from "@lib/http/HttpError";
 import { httpFailure } from "@lib/http/httpFailure";
@@ -60,6 +61,16 @@ describe("the list (CU-03)", () => {
 });
 
 describe("resolving an anomaly (RF-AN-02)", () => {
+  it("S5 UI-5: «Deshacer» once the menu's numbers started again (other permissions, another account) leaves them as they are", async () => {
+    const store = await loaded();
+    await store.fix(byId(store, "a3"), "");
+    expect(openAnomalyCount.value).toBe(15);
+    anomalyCountRound.value += 1;
+    openAnomalyCount.value = 4;
+    lastToast()?.onUndo?.();
+    expect(openAnomalyCount.value).toBe(4);
+  });
+
   it("RF-AN-02: the suggested way shows it reviewed at once and is sent 5 s later", async () => {
     const store = await loaded();
     await store.fix(byId(store, "a3"), "");

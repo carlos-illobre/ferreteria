@@ -26,6 +26,8 @@ type Db = Kysely<Database>;
 
 // Who opened it; a daily task opens it on its own (ADR-0037).
 const SYSTEM = "Ferrebress";
+// A screen error keeps nobody (RF-AN-05).
+const unnamed: Partial<Record<ShownKind, string>> = { screenError: "Alguien que entró" };
 
 interface Shown {
   now: Date;
@@ -60,7 +62,7 @@ const anomalyOf = (row: AnomalyRow, { now, lookup, emails, viewer }: Shown): Ano
   // The module lists only the catalog's kinds.
   const type = row.kind as ShownKind;
   const today = businessDay(now);
-  const who = (row.userId && emails.get(row.userId)) ?? SYSTEM;
+  const who = (row.userId && emails.get(row.userId)) ?? unnamed[type] ?? SYSTEM;
   const facts = {
     subject: row.subject,
     data: row.data,

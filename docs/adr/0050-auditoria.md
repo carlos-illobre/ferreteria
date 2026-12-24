@@ -93,6 +93,8 @@
   - `icon`: único por tipo;
   - `tone`: `destructive` (se muestra en rojo: borrar, anular, quitar) o `plain`. Una entrada `rejected` se muestra en
     ámbar, sea del tipo que sea.
+  - `isNeverRecorded` (opcional): la ruta lleva su `audit` como todas, pero lo que hace no es una acción de la persona
+    (la pantalla avisa sola un error): no se escribe nada y los filtros de Actividad no ofrecen el tipo.
 - Ferrebress declara los suyos al lado de cada funcionalidad, en `src/shared/<feature>/auditTypes.ts`, juntados por
   glob como los permisos: la pantalla los usa para el texto, el ícono y los filtros.
 - **Pruebas:**
@@ -121,7 +123,7 @@ src/modules/audit/
                        how to adopt it (copy the folder, fill AuditSetup, wrap the dialect, add audit to every route that
                        is not GET, add the route test, run the migrations); the rules it enforces; what the host must do
   shared/              plain TypeScript (valibot only): the screens may import it
-    types.ts           AuditTypeDeclaration (id, text, group, icon, tone), AuditOutcome (done, rejected), AuditWhere,
+    types.ts           AuditTypeDeclaration (id, text, group, icon, tone, isNeverRecorded?), AuditOutcome (done, rejected), AuditWhere,
                        AuditReason, AuditTarget, AuditFieldChange, AuditSummary, AuditEntrySummary, AuditEntryDetail,
                        AuditFilter, ChainCheck
     buildAuditCatalog.ts   buildAuditCatalog(declarations): throws on a repeated id or icon
@@ -262,8 +264,9 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
 - **Bajarlo rige a los 7 días.** El parámetro guarda el valor nuevo y desde cuándo rige. Además abre un aviso por
   permiso (ADR-0047 §9) para quien tiene `audit.manage`, arriba de Administración (P-16): «Se cambió cuánto se guarda la
   actividad: de 10 a 3 años, rige desde el 27 de diciembre.». Subirlo rige enseguida.
-- La tarea del día llama a `pruneEntries` con lo vencido, de a 1000 entradas por día como mucho (el primer pedido no se
-  demora).
+- La tarea del día, que corre después de contestar el primer pedido, llama a `pruneEntries` con lo vencido hasta que no
+  queda nada: de a 1000 entradas, cada tanda en una transacción corta, cediendo el turno entre tandas para no frenar
+  otros pedidos.
   - El corte queda en la cabeza (`pruned_seq`, `pruned_hash`), así la cadena se sigue revisando.
   - Como todo lo que hace el sistema, el borrado no se registra.
 

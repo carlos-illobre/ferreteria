@@ -2294,7 +2294,7 @@ RF-US-29) — M · **hecha**
 - **Listo cuando:** el responsable aprueba las capturas (compu y celular, claro y oscuro) y las visuales nuevas están en
   `tests/visual/audit.spec.ts` y en la de Administración.
 
-**H9 · Actividad conectada** (RF-AU-03, RF-AU-04, RF-AU-18, RF-AU-19, CU-21; ADR-0050 §9) — M · pendiente
+**H9 · Actividad conectada** (RF-AU-03, RF-AU-04, RF-AU-18, RF-AU-19, CU-21; ADR-0050 §9) — M · **hecha**
 - **Depende de:** D8, H2 y H3.
 - **Lee:** CU-21, ADR-0050 §1.2, §8 y §9; la [receta](#receta-de-una-rebanada); `features/audit/`; los montos de
   `src/shared/money` (o `@modules/es-ar/shared`, si U1 ya está).
@@ -2314,7 +2314,7 @@ RF-US-29) — M · **hecha**
   - store: cargar, filtrar, siguiente página, sesión vencida, sin conexión;
   - recorrido completo «una acción aparece en Actividad», en la compu y en el celular; las visuales de D8 sin cambios.
 
-**H10 · Cuánto se guarda la actividad** (RF-AU-15, RF-AU-16, RF-CF-17, RF-US-29; ADR-0050 §7) — M · pendiente
+**H10 · Cuánto se guarda la actividad** (RF-AU-15, RF-AU-16, RF-CF-17, RF-US-29; ADR-0050 §7) — M · **hecha**
 - **Depende de:** H9 y C2.
 - **Lee:** ADR-0050 §7, ADR-0049 §6, ADR-0047 §9; `src/shared/admin/paramCatalog.ts` y `paramGroups.ts`,
   `src/backend/admin/saveParams.ts`, `src/backend/daily/`, `src/shared/notices/`; los números de Administración de D8.
@@ -2327,14 +2327,14 @@ RF-US-29) — M · **hecha**
     nombra C2) y el lugar de Administración;
   - **el campo:** el de D8 conectado en Administración;
   - **`src/backend/daily/pruneAudit.ts`:** llama a `pruneEntries` con lo vencido según el valor que rige, de a 1000
-    entradas por día como mucho.
+    entradas por tanda, cediendo el turno entre tandas, hasta que no queda nada vencido.
 - **Pruebas:** RF-AU-15: bajar a 3 años no borra nada hasta el séptimo día y después borra lo vencido; subir rige
   enseguida; fuera de límites se rechaza; sin el permiso (403), sin confirmar (`confirm_needed`); el aviso a todos los
   que tienen el permiso; RF-AU-02: el borrado no deja entradas; RF-AU-13: después de borrar, la cadena se revisa desde
   el corte; store de Administración (guardar, error, sin conexión).
 
 **H11 · Revisión sola de la cadena** (RF-AU-11, RF-AU-13, RF-AU-16, RF-AN-03; ADR-0050 §5 y §6, ADR-0052 §6) — S ·
-pendiente
+**hecha**
 - **Depende de:** H10 y X4.
 - **Lee:** ADR-0050 §5 y §6, ADR-0052 §6 y §8; `src/backend/daily/`, `src/shared/anomalies/anomalyCatalog.ts`.
 - **Dueña de:** `src/backend/daily/auditChain.ts` (corre `verifyChain` entera cada N días, el número de H10; recuerda
@@ -2585,7 +2585,7 @@ hecha
   sus rutas; `confirm_needed`, un 409 y una regla del negocio no abren nada; RF-AN-04: lo ve solo quien tiene su
   permiso.
 
-**X7 · Errores de la pantalla** (RF-AN-05, RF-AN-07, RF-CF-17, RF-US-29; ADR-0052 §5) — M · pendiente
+**X7 · Errores de la pantalla** (RF-AN-05, RF-AN-07, RF-CF-17, RF-US-29; ADR-0052 §5) — M · hecha
 - **Depende de:** X6 y D9.
 - **Lee:** ADR-0052 §5, ADR-0049 §6, ADR-0043; `src/frontend/app/main.tsx`, `lib/http`; `src/backend/anomalies/routes.ts`;
   `src/shared/security/securityLimits.ts` (ADR-0049 §6).

@@ -4,6 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import type { Order } from "@shared/orders/types";
+import { httpFailure } from "@lib/http/httpFailure";
 import * as api from "./api";
 import { columnOf, moveSub, moveTip, suggestionId, targetsOf, totalOf, type BoardItem } from "./boardItems";
 import { boardMove, markSent } from "./boardMoves";
@@ -145,5 +146,19 @@ describe("«Para pedir» → «Borrador» (CU-12, RF-IN-07)", () => {
     expect(api.deleteOrder).toHaveBeenCalledWith("P-0045");
     expect(store.orders.value.map(({ id }) => id)).not.toContain("P-0045");
     expect(store.suggestions.value).toHaveLength(3);
+  });
+
+  it("S5 UI-6 RF-GE-02: «Deshacer» of a new draft that could not be taken away says so, and «Reintentar» does it", async () => {
+    const store = await loadedOrders();
+    const started: Order = { ...orderOf(store, "P-0044"), id: "P-0045", supplier: "IXNOVA", lines: [] };
+    vi.mocked(api.saveNewOrder).mockResolvedValueOnce(started);
+    vi.mocked(api.deleteOrder).mockRejectedValueOnce(httpFailure("offline"));
+    await boardMove(store)(suggestionId("IXNOVA"), "draft", anchor);
+    await settled();
+    lastToast()?.onUndo?.();
+    await settled();
+    expect(lastToast()).toMatchObject({ text: "No se pudo guardar el pedido" });
+    expect(await lastToast()?.failure?.onRetry()).toBe(true);
+    expect(api.deleteOrder).toHaveBeenCalledTimes(2);
   });
 });

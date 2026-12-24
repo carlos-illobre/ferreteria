@@ -11,13 +11,11 @@ const counts = vi.hoisted(() => ({ awaitingOrders: 0 }));
 vi.mock("./menuCounts", () => ({ menuCounts: counts }));
 
 const opening = new Set(menu.flatMap(menuScreens).flatMap(({ permissions }) => permissions));
-// Permissions whose entry comes with the design of the screen and whose declaration with its slice (H9: Actividad).
-const declarationPending = new Set(["audit.manage"]);
 
 describe("menu", () => {
   it("RF-US-15: cada pantalla del menú se abre con permisos del catálogo", () => {
     const known = new Set(permissionCatalog.permissions.map(({ id }) => id));
-    expect([...opening].filter((id) => !known.has(id) && !declarationPending.has(id))).toEqual([]);
+    expect([...opening].filter((id) => !known.has(id))).toEqual([]);
   });
 
   it("RF-US-22: cada pantalla de permisos.md tiene en el menú una entrada que abre con uno de sus permisos", () => {

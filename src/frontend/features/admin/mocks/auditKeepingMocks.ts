@@ -4,17 +4,19 @@ import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
 import { canDo } from "@domain/Access/canDo";
 import type { PermissionNotice } from "@shared/notices/types";
-import type { AuditKeeping, AuditKeepingChange } from "../auditKeepingTypes";
+import { auditSettings } from "@shared/audit/auditSettings";
+import type { AuditKeeping, AuditKeepingChange } from "@shared/audit/keepingTypes";
+import { loweringDay } from "../loweringDay";
 
-// The mocks' today is Friday 11/12: a lowering applies 7 days later.
-const FROM = "18 de diciembre";
+// A lowering applies a week after the mocks' today.
+const from = (): string => loweringDay(new Date());
 
 const isLowered = (): boolean => new URLSearchParams(globalThis.location?.search).get("audit") === "lowered";
 
 const state = keptMock<AuditKeeping>(() => ({
-  years: { value: isLowered() ? 3 : 10, initial: 10, min: 2, max: 10 },
-  checkDays: { value: 7, initial: 7, min: 1, max: 30 },
-  ...(isLowered() ? { lowering: { years: 3, from: FROM } } : {}),
+  years: { ...auditSettings.years, value: isLowered() ? 3 : 10 },
+  checkDays: { ...auditSettings.checkDays, value: 7 },
+  ...(isLowered() ? { lowering: { years: 3, from: from() } } : {}),
 }));
 
 export const getAuditKeeping = async (): Promise<AuditKeeping | null> =>
@@ -28,7 +30,7 @@ export const saveAuditKeeping = async (changed: AuditKeepingChange): Promise<Aud
   state.set({
     years: { ...now.years, value: years },
     checkDays: { ...now.checkDays, value: changed.checkDays ?? now.checkDays.value },
-    ...(isLowering ? { lowering: { years, from: FROM } } : {}),
+    ...(isLowering ? { lowering: { years, from: from() } } : {}),
   });
   return mockDelay(700, state.get());
 };
@@ -40,7 +42,7 @@ export const auditKeepingNotices = (): PermissionNotice[] =>
         {
           id: "notice-audit",
           place: "users",
-          text: `Se cambió cuánto se guarda la actividad: de 10 a 3 años, rige desde el ${FROM}.`,
+          text: `Se cambió cuánto se guarda la actividad: de 10 a 3 años, rige desde el ${from()}.`,
           when: "Hoy, 09:20",
         },
       ]

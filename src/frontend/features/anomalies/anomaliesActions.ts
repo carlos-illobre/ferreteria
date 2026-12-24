@@ -1,6 +1,7 @@
 // CU-03 RF-AN-02 RF-LP-02: what the user does in Anomalías. A resolution shows at once and is sent once «Deshacer»
 // is gone (ADR-0027 §3); asking for a parser goes in parserRequestActions.
 // The toasts from their own modules: ui-kit/client/ui/index loads every component, which needs a page (the tests run in Node).
+import { anomalyCountRound } from "@domain/Anomaly/anomalyCountRound";
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import type { Anomaly, ResolveAnomaly } from "@shared/anomalies/types";
 import { replaceById } from "@shared/arrays/replaceById";
@@ -28,15 +29,18 @@ export interface AnomaliesActions {
   downloadSample: (id: string) => Promise<void>;
 }
 
-// Marked reviewed here (or reopened by «Deshacer»): its kind's chip, and the menu's badge, count one less (or more).
-const setReview = (store: Anomalies, anomaly: Anomaly, review: Anomaly["review"]): void => {
-  store.items.value = replaceById(store.items.value, anomaly.id, { review });
-  const { kind } = anomaly;
-  // Never below zero: someone else may have reviewed it already, and the counts came after.
-  const count = Math.max(0, (store.open.value[kind] ?? 0) + (review ? -1 : 1));
-  store.open.value = { ...store.open.value, [kind]: count };
-  countOpen(store.open.value);
-};
+// Marked reviewed here (or reopened by «Deshacer»): its kind's chip counts one less (or more), and the menu's badge
+// follows, only within the round of the menu's numbers it was done in (S5 UI-5, anomalyCountRound).
+const setReviewOf =
+  (store: Anomalies, round = anomalyCountRound.value) =>
+  (anomaly: Anomaly, review: Anomaly["review"]): void => {
+    store.items.value = replaceById(store.items.value, anomaly.id, { review });
+    const { kind } = anomaly;
+    // Never below zero: someone else may have reviewed it already, and the counts came after.
+    const count = Math.max(0, (store.open.value[kind] ?? 0) + (review ? -1 : 1));
+    store.open.value = { ...store.open.value, [kind]: count };
+    if (round === anomalyCountRound.value) countOpen(store.open.value);
+  };
 
 interface Resolution {
   way: Way;
@@ -53,11 +57,12 @@ const bodyOf = (anomaly: Anomaly, { way, comment, picked }: Resolution): Resolve
 
 const resolve = (store: Anomalies, anomaly: Anomaly, resolution: Resolution): void => {
   const how = resolution.picked?.how ?? (resolution.way === "main" ? anomaly.fix : anomaly.alt);
-  setReview(store, anomaly, { label: "Revisada recién", comment: resolution.comment || how });
+  const setReview = setReviewOf(store);
+  setReview(anomaly, { label: "Revisada recién", comment: resolution.comment || how });
   sendWithUndo({
     toast: { text: `«${anomaly.title}»: ${how.charAt(0).toLowerCase()}${how.slice(1)}`, isOk: true },
     send: (key) => resolveAnomaly(bodyOf(anomaly, resolution), key),
-    undo: () => setReview(store, anomaly, null),
+    undo: () => setReview(anomaly, null),
     failedText: `No se pudo guardar «${anomaly.title}»`,
     savedText: `Se guardó «${anomaly.title}»`,
   });

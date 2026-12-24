@@ -62,6 +62,17 @@ describe("catchScreenErrors", () => {
     ]);
   });
 
+  it("RF-AN-05: lines of the message that look like frames are left out, and its name is redacted", async () => {
+    raise(failure(`Bad\n    at Juan (${own}:9:9)`, own, "Error of usuario1@ejemplo.com"));
+    // Firefox and Safari: the stack without the message.
+    raise(Object.assign(new Error("gone"), { stack: `render@${own}:1:200` }));
+    await settled();
+    expect(sent.map(({ name, frames }) => [name, frames.map(({ fn }) => fn)])).toEqual([
+      ["Error of …", ["render"]],
+      ["Error", ["render"]],
+    ]);
+  });
+
   it("RF-AN-05: «Script error.», extensions, other sites and values without a stack are left out", async () => {
     raise(null);
     raise(failure("from an extension", "chrome-extension://abc/content.js"));
@@ -112,5 +123,23 @@ describe("catchScreenErrors", () => {
     await settled();
     expect(sent[0]).toMatchObject({ frames: [{ file: "/assets/a.js" }, { file: "/x.js" }] });
     expect([sent[0]?.name.length, sent[0]?.screen.length, sent[0]?.version.length]).toEqual([60, 80, 40]);
+  });
+
+  it("S5 UI-6: what the host expects (a refusal or no connection, which the server records itself) is never a screen error", async () => {
+    const refused = failure("Something failed.", own, "HttpError");
+    stop();
+    stop = catchScreenErrors({
+      target,
+      send: (report) => send(report),
+      version: "1.4.0",
+      screenOf: () => "/orders",
+      isOwnFile: (file) => file.startsWith("https://ejemplo.com/"),
+      isExpected: (thrown) => thrown === refused,
+    });
+    reject(refused);
+    raise(refused);
+    reject(failure("really broken"));
+    await settled();
+    expect(sent.map(({ message }) => message)).toEqual(["really broken"]);
   });
 });

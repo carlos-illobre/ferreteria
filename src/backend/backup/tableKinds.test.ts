@@ -27,12 +27,13 @@ describe("tableKinds", () => {
     expect(tableKinds.backup_drive).toBe("business");
   });
 
-  it("ADR-0048 §4: metrics, runs, sessions, passkeys, saved answers, notices and the state of the copies are emptied", () => {
+  it("ADR-0048 §4: metrics, runs (also the last check of the activity), sessions, passkeys, saved answers, notices and the state of the copies are emptied", () => {
     const technical = Object.entries(tableKinds)
       .filter(([, kind]) => kind === "technical")
       .map(([name]) => name);
     expect(technical.sort()).toEqual(
       [
+        "audit_chain_check",
         "backup_run",
         "daily_run",
         "database_id",

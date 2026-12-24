@@ -1,9 +1,11 @@
 // RF-US-29 on the computer (ADR-0047 §8): back from Google, the confirmation opens again only for what this tab kept
 // (audit UI-7), and «Guardar el cambio» sends every kept action in turn (audit UI-3) before it says «se guardó».
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { accountMark } from "@domain/KeptForPerson/accountMark";
+import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
 import { httpSettings, type PendingAction } from "@lib/http/httpSettings";
 import { memoryStorage } from "@modules/ui-kit/client/storage/memoryStorage";
-import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
+import { personValue } from "@domain/KeptForPerson/personValue";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import { answerConfirm, confirmAgain, hasPendingActions } from "./confirmAgain";
@@ -25,7 +27,7 @@ const action = (roleId: string): PendingAction => ({
   key: `key-${roleId}`,
   actedAt: "2026-12-16T14:58:00.000Z",
 });
-const keep = (actions: PendingAction[]): void => sessionValue.write("powerAction", JSON.stringify(actions));
+const keep = (actions: PendingAction[]): void => personValue.write("powerAction", JSON.stringify(actions));
 const backFromGoogle = (result: string): void => {
   vi.stubGlobal("location", { href: `https://ejemplo.com/admin?google=${result}` });
   readConfirmReturn();
@@ -53,6 +55,14 @@ const preparation: PendingAction = {
   actedAt: "2026-12-16T14:58:00.000Z",
   isPreparation: true,
 };
+
+// S6 UI-2: what the tab keeps is for the account the server said is in (personValue).
+beforeEach(() => {
+  whoIsIn.value = accountMark("usuario1@ejemplo.com");
+});
+afterEach(() => {
+  whoIsIn.value = null;
+});
 
 describe("back from Google after a preparation (RF-US-29, ADR-0049 §3.1)", () => {
   it("RF-US-29: confirmed, nothing opens, nothing goes again and nothing says it was saved", () => {

@@ -2,6 +2,7 @@
 // import so each kind keeps the type of its parameters. A repeated id, or an empty permission or place, fails at
 // start. A new area adds its group here with one line.
 import { buildNoticeKinds } from "@modules/notices/shared/buildNoticeKinds";
+import { auditNoticeKinds } from "@shared/audit/auditNoticeKinds";
 import { backupNoticeKinds } from "@shared/backup/backupNoticeKinds";
 import { readingNoticeKinds } from "@shared/reading/readingNoticeKinds";
 import { roleNoticeKinds } from "@shared/roles/roleNoticeKinds";
@@ -12,4 +13,5 @@ export const noticeKinds = buildNoticeKinds(
   backupNoticeKinds,
   secretNoticeKinds,
   readingNoticeKinds,
+  auditNoticeKinds,
 );

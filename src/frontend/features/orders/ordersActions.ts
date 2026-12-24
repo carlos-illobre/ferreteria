@@ -1,9 +1,11 @@
 // CU-12 RF-CO-06: what is done on Pedidos: the filter, cancelling and opening an order.
+import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { saveWithUndo } from "@modules/ui-kit/client/ui/Toast/saveWithUndo";
 import { replaceById } from "@shared/arrays/replaceById";
 import type { Order } from "@shared/orders/types";
 import { saveNewOrder } from "./api";
 import type { Orders } from "./createOrders";
+import { orderSaveTexts } from "./orderSaveTexts";
 import type { OrdersFilter } from "./ordersFilters";
 import { saveChange } from "./saveChange";
 import { suggestedOnOpen } from "./suggestedOnOpen";
@@ -41,10 +43,13 @@ export const ordersActions = (orders: Orders, navigate: Navigate): OrdersActions
     open,
     openFor: (supplier, withSuggested) => {
       const draft = orders.orders.value.find((each) => each.supplier === supplier && each.status === "draft");
-      void (draft ? Promise.resolve(draft) : saveNewOrder(supplier)).then((order) => {
+      // S5 UI-6 RF-GE-02: an order that could not be started says so, and «Reintentar» starts it and opens it.
+      const start = async (): Promise<void> => {
+        const order = draft ?? (await saveNewOrder(supplier));
         if (withSuggested) suggestedOnOpen.ask(order.id);
         open(order);
-      });
+      };
+      void saveOrRetry(start, orderSaveTexts);
     },
   };
 };
