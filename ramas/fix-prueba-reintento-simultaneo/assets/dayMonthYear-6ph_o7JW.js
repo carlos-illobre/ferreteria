@@ -1,0 +1,1 @@
+import{Kr as e}from"./index-Bdu57dua.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
