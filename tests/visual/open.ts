@@ -1,5 +1,5 @@
 // Visual tests (ADR-0016): opens a screen ready for a screenshot.
-import type { Page } from "@playwright/test";
+import type { Frame, Page } from "@playwright/test";
 
 export type Mode = "light" | "dark";
 
@@ -11,6 +11,15 @@ export interface OpenOptions {
 
 // The mocks' «today» (src/frontend/domain/mocks/today.ts), mid-morning in Buenos Aires.
 const NOW = new Date("2026-12-11T10:00:00-03:00");
+
+// A font loads when text using it is laid out, and font-display: block leaves that text blank until then. On a
+// loaded machine the page may not be laid out yet when document.fonts.ready is asked (it answers at once, with
+// nothing loading): lay it out first, so it waits for every font in use.
+export const fontsIn = (where: Page | Frame): Promise<unknown> =>
+  where.evaluate(() => {
+    document.body.getBoundingClientRect();
+    return document.fonts.ready;
+  });
 
 // Opens a screen ready for a screenshot: fixed clock, animations off with the app's own switch
 // (Configuración → Animaciones, html[data-motion="off"]: nothing caught halfway, e.g. the main
@@ -28,6 +37,6 @@ export const open = async (
   await page.goto(path);
   if (ready) await page.getByText(ready).first().waitFor();
   await page.waitForLoadState("networkidle");
-  await page.evaluate(() => document.fonts.ready);
+  await fontsIn(page);
   await page.locator(`html[data-theme="${mode}"]`).waitFor({ state: "attached" });
 };
