@@ -3,7 +3,6 @@
 // new errors a day per account, new errors a day of everyone and the report's schema, with the message hidden again. It always answers 200 { kept }:
 // the page never retries. One too big counts as a report too. Nothing of who sent it is stored.
 import type { Context } from "hono";
-import { bodyLimit } from "hono/body-limit";
 import { anomalySetup } from "@backend/app/anomalies";
 import type { AppEnv } from "@backend/app/appEnv";
 import { createReportLimiter, dayMs } from "@modules/anomalies/server/reportLimiter";
@@ -18,10 +17,10 @@ const receive = async (c: Context<AppEnv>, report: unknown): Promise<Response> =
   return c.json(await receiveScreenError(c.var.db, anomalySetup, arrival));
 };
 
-export const screenErrorSize = bodyLimit({
-  maxSize: anomalySetup.limits.reportBytes,
-  onError: (c) => receive(c, undefined),
-});
-
-export const takeScreenError = async (c: Context<AppEnv>): Promise<Response> =>
-  receive(c, await c.req.json().catch(() => undefined));
+// The body is already in memory, whole and under the general cap (request-guard's bodyLimit); its own is checked before
+// reading it as JSON.
+export const takeScreenError = async (c: Context<AppEnv>): Promise<Response> => {
+  const { byteLength } = await c.req.arrayBuffer();
+  const isTooBig = byteLength > anomalySetup.limits.reportBytes;
+  return receive(c, isTooBig ? undefined : await c.req.json().catch(() => undefined));
+};

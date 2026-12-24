@@ -1,10 +1,11 @@
 // audit(type, { edits }): the handler every route that changes something declares right after its permission
-// (ADR-0050 §1, RF-AU-01). It opens the action's context only while the handler runs, then writes one entry: done,
-// or rejected with its answer's code (RF-AU-10), with what was noted. Nothing is written without a person, of a type
-// declared isNeverRecorded or when the host's skip says so (RF-AU-02, ADR-0050 §4). A type or table the setup does not declare throws when declared.
+// (ADR-0050 §1, RF-AU-01). It reads why first, so ending the session midway never leaves an action without its entry
+// (S4 SRV-1), opens the action's context only while the handler runs, then writes one entry: done, or rejected with its
+// answer's code (RF-AU-10), with what was noted. Nothing is written without a person, of a type declared isNeverRecorded
+// or when the host's skip says so (RF-AU-02, ADR-0050 §4). A type or table the setup does not declare throws when declared.
 import type { Context, Env, MiddlewareHandler } from "hono";
 import { createMiddleware } from "hono/factory";
-import type { AuditTypeDeclaration, AuditTypeId } from "../shared/types";
+import type { AuditReason, AuditTypeDeclaration, AuditTypeId } from "../shared/types";
 import { newAction, type ActionContext, type ActionStorage } from "./actionContext";
 import type { AuditEnding, AuditSetup } from "./auditSetup";
 import { sealEntry } from "./sealEntry";
@@ -32,15 +33,23 @@ const endingOf = async (
   return { status, code: typeof code === "string" ? code : null, outcome: "rejected" };
 };
 
-const writeEntry = async <E extends Env>(c: Context<E>, setup: AuditSetup<E>, action: ActionContext) => {
+type Reasons = (permissions: readonly string[]) => readonly AuditReason[];
+
+const summaryOf = ({ counts }: ActionContext): string | null =>
+  Object.keys(counts).length > 0 ? JSON.stringify({ counts }) : null;
+
+// What the host skips is no action, but never with something changed: that always leaves its entry (S4 SRV-1).
+const writeEntry = async <E extends Env>(
+  c: Context<E>,
+  setup: AuditSetup<E>,
+  { action, reasonsFor }: { action: ActionContext; reasonsFor: Reasons },
+) => {
   const { group, isNeverRecorded } = setup.catalog.get(action.type) as AuditTypeDeclaration;
-  const userId = setup.whoOf(c);
-  if (userId === null || isNeverRecorded) return;
+  const userId = isNeverRecorded ? null : setup.whoOf(c);
+  if (userId === null) return;
   const ending = await endingOf(c.res, action.rejected);
-  if (setup.skip(c, ending)) return;
+  if (action.changes.length === 0 && setup.skip(c, ending)) return;
   const where = setup.whereOf(c);
-  const reasons = await setup.reasonsOf(c, action.permissions);
-  const counts = Object.keys(action.counts).length > 0 ? JSON.stringify({ counts: action.counts }) : null;
   const row = {
     id: setup.newId(c),
     at: setup.now(c),
@@ -52,10 +61,10 @@ const writeEntry = async <E extends Env>(c: Context<E>, setup: AuditSetup<E>, ac
     type: action.type,
     type_group: group,
     device_at: where.deviceAt,
-    reasons: JSON.stringify(reasons),
+    reasons: JSON.stringify(reasonsFor(action.permissions)),
     outcome: ending.outcome,
     outcome_code: ending.code,
-    summary: counts,
+    summary: summaryOf(action),
   };
   const targets = [...action.changes.flatMap((change) => change.targets), ...action.targets];
   await sealEntry(setup.dbOf(c), { row, changes: action.changes, targets });
@@ -77,8 +86,9 @@ export const createAuditGuard =
     checkDeclared(setup, type, edits);
     const handler = createMiddleware<E>(async (c, next) => {
       const action = newAction(type, edits);
+      const reasonsFor = await setup.reasonsOf(c);
       await storage.run(action, next);
-      await writeEntry(c, setup, action);
+      await writeEntry(c, setup, { action, reasonsFor });
     });
     guards.add(handler);
     return handler;

@@ -25,9 +25,15 @@ const app = new Hono()
   )
   .onError(createAnswerError());
 
+const post = (body: string, type = "application/json"): RequestInit => ({
+  method: "POST",
+  body,
+  headers: { "Content-Type": type },
+});
+
 describe("validBody", () => {
   it("ADR-0028 §3: a body that matches reaches the action as the schema's output", async () => {
-    const response = await app.request("/action", { method: "POST", body: '{"count":"2"}' });
+    const response = await app.request("/action", post('{"count":"2"}'));
     expect(await response.json()).toEqual({ count: 2 });
   });
 
@@ -36,7 +42,7 @@ describe("validBody", () => {
     ["is not JSON", "count=2"],
     ["is empty", ""],
   ])("ADR-0046 §3: a body that %s answers 400 invalid_body", async (_, body) => {
-    const response = await app.request("/action", { method: "POST", body });
+    const response = await app.request("/action", post(body));
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({
       code: "invalid_body",
@@ -54,8 +60,12 @@ describe("validBody", () => {
   ])(
     "S5 SRV-1: what a person may type wrong is told apart from what no screen sends: %s",
     async (_, body, code) => {
-      const response = await app.request("/bounded", { method: "POST", body: JSON.stringify(body) });
+      const response = await app.request("/bounded", post(JSON.stringify(body)));
       expect([response.status, await response.json()]).toMatchObject([400, { code }]);
     },
   );
+
+  it("S4 SRV-1: a body under another type, which the size check does not read first, is refused", async () => {
+    expect((await app.request("/action", post('{"count":"2"}', "image/webp"))).status).toBe(400);
+  });
 });

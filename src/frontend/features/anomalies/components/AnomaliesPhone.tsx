@@ -17,7 +17,7 @@ export const AnomaliesPhone = (): JSX.Element => {
       <KindChips />
       <div class={styles.row}>
         <SinceSelect />
-        <Button variant="soft" size="sm" icon="history" onClick={store.toggleDone}>
+        <Button variant="soft" size="sm" icon="history" onClick={() => void store.toggleDone()}>
           {isDoneShown ? "Ocultar revisadas" : "Ver revisadas"}
         </Button>
       </div>

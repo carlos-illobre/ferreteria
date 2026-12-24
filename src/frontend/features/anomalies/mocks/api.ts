@@ -2,13 +2,51 @@
 // and the store tests.
 import { mockDelay } from "@lib/dev/mockDelay";
 import { HttpError } from "@lib/http/HttpError";
-import type { Anomaly, AnomalyResolved, ResolveAnomaly } from "@shared/anomalies/types";
+import { anomalyPage } from "@shared/anomalies/anomalyPage";
+import type {
+  AnomaliesData,
+  AnomaliesQuery,
+  Anomaly,
+  AnomalyKind,
+  AnomalyResolved,
+  ResolveAnomaly,
+} from "@shared/anomalies/types";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { isoOf } from "@modules/es-ar/shared/isoOf";
 import type { ParserRequest } from "@shared/lists/types";
 import { anomalies } from "./anomalies";
+import { oddAnomalies } from "./oddAnomalies";
 
-export const listAnomalies = async (): Promise<Anomaly[]> => anomalies.map((anomaly) => ({ ...anomaly }));
+// S5 SRV-10: as the server answers: the filters over the whole list, a page at a time (the cursor, the place where
+// the next page starts), the open ones of each kind and how many the filters leave.
+const isOpen = (anomaly: Anomaly): boolean => !anomaly.review;
+
+const isKept = (anomaly: Anomaly, { kind, since, done }: AnomaliesQuery): boolean =>
+  (!kind || kind === "all" || anomaly.kind === kind) &&
+  (!since || since === "all" || anomaly.daysAgo <= Number(since)) &&
+  (done !== "0" || isOpen(anomaly));
+
+const openByKind = (list: Anomaly[]): Partial<Record<AnomalyKind, number>> =>
+  list
+    .filter(isOpen)
+    .reduce<Partial<Record<AnomalyKind, number>>>(
+      (open, { kind }) => ({ ...open, [kind]: (open[kind] ?? 0) + 1 }),
+      {},
+    );
+
+export const listAnomalies = async (query: AnomaliesQuery): Promise<AnomaliesData> => {
+  const { first, last } = oddAnomalies();
+  const list = [...first, ...anomalies, ...last].map((anomaly) => ({ ...anomaly }));
+  const kept = list.filter((anomaly) => isKept(anomaly, query));
+  const start = Number(query.after ?? 0);
+  const end = start + anomalyPage;
+  return {
+    anomalies: kept.slice(start, end),
+    open: openByKind(list),
+    total: kept.length,
+    ...(end < kept.length ? { next: String(end) } : {}),
+  };
+};
 
 // The menu's badge as the approved screens show it, before Anomalías counts its own.
 export const getOpenAnomalyCount = async (): Promise<number> => 4;

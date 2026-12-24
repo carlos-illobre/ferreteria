@@ -2,11 +2,11 @@
 import type { InferOutput } from "valibot";
 import type { ParserRequest } from "../lists/types";
 import type { anomalyKindsById } from "./anomalyCatalog";
-import type { askParserSchema, resolveAnomalySchema } from "./schemas";
+import type { anomalyChips } from "./anomalyChips";
+import type { anomaliesQuerySchema, askParserSchema, resolveAnomalySchema } from "./schemas";
 
-// The chip it is filtered by: a price, a sheet, the stock, a provisional product, the cash or an order; and the kinds of other permissions (RF-AN-03, RF-AN-04): security, the backups and the app's errors.
-export type AnomalyKind =
-  "price" | "parser" | "count" | "provisional" | "cash" | "order" | "security" | "backup" | "error";
+// The chip it is filtered by (anomalyChips).
+export type AnomalyKind = (typeof anomalyChips)[number];
 
 // Every anomaly Ferrebress's use cases register (RF-AN-03), as its catalog declares it (one file per area in kinds/;
 // the errors and security ones are the anomalies module's, which opens them itself), and
@@ -65,10 +65,20 @@ export interface AnomalyRepeats {
   last: string;
 }
 
-// GET /api/anomalies/anomalies: open ones first, then the reviewed or closed ones; newest first in each.
+// GET /api/anomalies/anomalies (S5 SRV-10): a page of the list the filters leave, open ones first, then the reviewed
+// or closed ones; newest first in each. Over the whole set: how many of each kind are open (the chips, kinds with none
+// left out) and how many the filters leave («21 en la lista»); next, where the following page starts, when there is
+// one («Ver más antiguas»).
 export interface AnomaliesData {
   anomalies: Anomaly[];
+  open: Partial<Record<AnomalyKind, number>>;
+  total: number;
+  next?: string;
 }
+
+// What the screen asks: by kind, from some days back (today 0, since yesterday 1, the last 7), with the reviewed ones
+// or not, and after which page.
+export type AnomaliesQuery = InferOutput<typeof anomaliesQuerySchema>;
 
 // GET /api/anomalies/open: how many are open, for the menu's badge (RF-AN-01).
 export interface OpenAnomalies {

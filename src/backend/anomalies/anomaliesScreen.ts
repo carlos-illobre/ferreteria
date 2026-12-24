@@ -1,16 +1,23 @@
-// GET /api/anomalies/anomalies (CU-03, RF-AN-01): the anomalies the person sees (the anomalies module's list: open
-// ones first and newest first), with what each shows to decide, who and when, how it was reviewed or closed and how this person reviews it.
+// GET /api/anomalies/anomalies (CU-03, RF-AN-01, S5 SRV-10): a page of the anomalies the person sees (the anomalies
+// module's: open ones first and newest first), narrowed by chip, by day and with the reviewed ones or not, with what
+// each shows to decide, who and when, how it was reviewed or closed and how this person reviews it; over the whole
+// set, how many of each chip are open and how many the filters leave.
 import type { Kysely } from "kysely";
 import { anomalySetup } from "@backend/app/anomalies";
 import { businessDay } from "@backend/app/businessDay";
 import { whenText } from "@backend/app/whenText";
 import type { Database } from "@backend/db/schema";
-import { listAnomalies } from "@modules/anomalies/server/listAnomalies";
+import { countOpenByKind } from "@modules/anomalies/server/countOpenByKind";
+import { pageAnomalies, type AnomalyPageQuery } from "@modules/anomalies/server/pageAnomalies";
+import { addDays } from "@modules/es-ar/shared/addDays";
 import type { AnomalyRow, AnomalyViewer } from "@modules/anomalies/shared/types";
-import type { AnomaliesData, Anomaly } from "@shared/anomalies/types";
+import { anomalyPage } from "@shared/anomalies/anomalyPage";
+import type { AnomaliesData, AnomaliesQuery, Anomaly, AnomalyKind } from "@shared/anomalies/types";
 import { daysBetween } from "@modules/es-ar/shared/daysBetween";
 import { anomalyLooks, type ShownKind } from "./anomalyLooks";
+import { anomalyCursor } from "./anomalyCursor";
 import { anomalyFacts, type FactsLookup } from "./anomalyFacts";
+import { chipOfKind } from "./chipOfKind";
 import { closedOn, reviewOf } from "./anomalyReview";
 import { onDay } from "./onDay";
 import { reviewModeOf } from "./reviewModeOf";
@@ -77,15 +84,46 @@ const anomalyOf = (row: AnomalyRow, { now, lookup, emails, viewer }: Shown): Ano
   };
 };
 
+// A chip's kinds, or every one.
+const kindsOf = (chip: AnomaliesQuery["kind"]): Pick<AnomalyPageQuery, "kinds"> =>
+  !chip || chip === "all"
+    ? {}
+    : { kinds: [...chipOfKind].flatMap(([type, of]) => (of === chip ? [type] : [])) };
+
+// From some days back, or every day.
+const sinceOf = (since: AnomaliesQuery["since"], today: string): Pick<AnomalyPageQuery, "sinceDay"> =>
+  !since || since === "all" ? {} : { sinceDay: addDays(today, -Number(since)) };
+
+// The screen's filters as the module asks them: a chip's kinds, the first day and whether the reviewed ones go.
+const pageQueryOf = (query: AnomaliesQuery, today: string): AnomalyPageQuery => ({
+  ...kindsOf(query.kind),
+  ...sinceOf(query.since, today),
+  isDoneShown: query.done !== "0",
+  ...(query.after ? { after: anomalyCursor.read(query.after) } : {}),
+  limit: anomalyPage,
+});
+
+// How many are open under each chip (the module counts only the catalog's kinds, each with its look).
+const openOf = (byKind: Record<string, number>): Partial<Record<AnomalyKind, number>> =>
+  Object.entries(byKind).reduce<Partial<Record<AnomalyKind, number>>>((open, [type, count]) => {
+    const chip = chipOfKind.get(type as ShownKind) as AnomalyKind;
+    return { ...open, [chip]: (open[chip] ?? 0) + count };
+  }, {});
+
 export const anomaliesScreen = async (
   db: Db,
-  { now, viewer }: { now: Date; viewer: AnomalyViewer },
+  { now, viewer, query }: { now: Date; viewer: AnomalyViewer; query: AnomaliesQuery },
 ): Promise<AnomaliesData> => {
-  const rows = await listAnomalies(db, anomalySetup, viewer);
+  const page = await pageAnomalies(db, anomalySetup, { ...pageQueryOf(query, businessDay(now)), viewer });
   const lookup = await anomalyFacts(
     db,
-    rows.map(({ data }) => data),
+    page.rows.map(({ data }) => data),
   );
-  const emails = await emailsOf(db, rows);
-  return { anomalies: rows.map((row) => anomalyOf(row, { now, lookup, emails, viewer })) };
+  const emails = await emailsOf(db, page.rows);
+  return {
+    anomalies: page.rows.map((row) => anomalyOf(row, { now, lookup, emails, viewer })),
+    open: openOf(await countOpenByKind(db, anomalySetup, viewer)),
+    total: page.total,
+    ...(page.next ? { next: anomalyCursor.write(page.next) } : {}),
+  };
 };
