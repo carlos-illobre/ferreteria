@@ -26,8 +26,8 @@ of the server and of the screens with their limits, and the requests the screens
   permission that asks for it).
 - **The time is passed on each call** (`now`): the host's clock is per request. Ids and business days come from the
   host (`newId`, `dayOf`).
-- **Security numbers** (`ErrorLimits`, for the screen-error reports): the host passes them in `AnomalySetup.limits`,
-  `defaultErrorLimits` or its own from its configuration. They are not meant to be changed from a screen.
+- **Security numbers** (`ErrorLimits`: the screen-error reports, and how many times an hour one case is written): the
+  host passes them in `AnomalySetup.limits`, `defaultErrorLimits` or its own from its configuration. They are not meant to be changed from a screen.
 - **Generic kinds**, which every host gets with `genericKinds({ errors, security })`, seen and reviewed with the two
   permissions it passes, all `count`:
   - `serverError`: an unexpected error of the server, grouped by its signature (where, the error's name and the
@@ -36,13 +36,17 @@ of the server and of the screens with their limits, and the requests the screens
     its numbers as «#» (no frames: the screens are minified), without who sent it. Past the new signatures of a day,
     the rest add to one «Other screen errors» (key `otherScreenErrorsKey`);
   - `suspiciousRequest`: a refusal whose code the host listed in `suspiciousCodes` (something the screens never offer
-    nor send), one per account and day, with the routes and codes refused (each once, up to 20);
+    nor send), one per account and day, with the routes and codes refused (each once, with how
+    many times, up to 20);
   - `reportFlood`: an account that sent more screen-error reports per hour than the limit, one per account and day.
-- **No personal data nor secrets in an error:** the message goes through `redactText` (emails, web addresses, numbers
-  of 4 digits or more and double-quoted text become «…»); never the body, the query, the headers, the session nor an
+- **No personal data nor secrets in an error:** the message goes through `redactText` (emails, addresses, quoted
+  text, long numbers, keys and ids become «…») and the stack is read only after the message; never the body, the query, the headers, the session nor an
   email; `where` and `screen` are routes as declared, never the address with its ids.
 - **Recording never fails anything:** `recordServerError` and `recordRefusal` never throw (if the database is what
   fails, only the host's log remains), and `receiveScreenError` always answers `{ kept }`.
+- **A flood writes little:** one server error (by its signature), and one account's suspicious requests, are written up
+  to `limits.recordsPerCaseHour` times an hour, counted in memory by a `createReportLimiter`; past it nothing is
+  written and `occurrences` waits for the next hour. The host's log keeps every error.
 - **The screen's limits:** the catcher sends at most 5 reports per page load and each signature once, never retries
   and never shows anything; the server keeps a report only under `limits.reportsPerSessionHour` per session and hour
   (counted in memory by `createReportLimiter`, without timers), `limits.newScreenErrorsPerDay` new signatures a day
@@ -62,7 +66,8 @@ shared/   plain TypeScript (valibot only): the screens may import it
                     reviewersOf(kinds): every permission that sees or reviews some kind (guards and menu)
   genericKinds.ts   genericKinds({ errors, security }) → serverError, screenError, suspiciousRequest, reportFlood;
                     genericKindIds, otherScreenErrorsKey and each one's data schema (for the host's looks)
-  redactText.ts     redactText(text, max): emails, web addresses, 4+ digits and double-quoted text → «…»; cut to max
+  redactText.ts     redactText(text, max): emails, web addresses, quoted text (not the property of «(reading 'x')»),
+                    4+ digits also with separators, keys and ids of 20+ characters → «…»; cut to max
   stackFrames.ts    stackFrames(stack) → { file, fn, line, column }[] (Chromium and Node, Firefox and Safari)
   errorSignature.ts screenSignature(report), serverSignature(where, name, functions): the same on both sides
   screenErrorSchema.ts   screenErrorSchema: the report the screen sends (every text, number and list bounded, no
@@ -70,7 +75,8 @@ shared/   plain TypeScript (valibot only): the screens may import it
 server/   kysely; only the host's backend imports it
   tables.ts         AnomalyTables (Kysely types), AnomalyMigration
   anomalySetup.ts   AnomalySetup { kinds, suspiciousCodes, limits, newId(now), dayOf(now) }, ErrorLimits
-  defaultErrorLimits.ts   20 screen-error reports per session and hour, 50 new screen errors a day, 4 KB a report
+  defaultErrorLimits.ts   20 screen-error reports per session and hour, 50 new screen errors a day, 4 KB a report, 60
+                    writes of one case an hour
   anomalyError.ts   AnomalyError(status, code, message): 400 comment_required, 404 anomaly_not_found,
                     409 anomaly_not_open
   openAnomaly.ts    openAnomaly(db, setup, { kind, key, data, subject, originId, userId, now }): once or count
@@ -81,10 +87,13 @@ server/   kysely; only the host's backend imports it
   markReviewed.ts   markReviewed(trx, setup, { id, comment, viewer, now }): 404 if not visible, viewer.require(reviewWith),
                     400 without a comment, 409 if no longer open
   visibleAnomaly.ts, anomalyRowOf.ts   what reading one and answering a row share
-  recordServerError.ts   recordServerError(db, setup, { where, error, version, status, now }): never throws
-  recordRefusal.ts  recordRefusal(db, setup, { userId, where, code, now }): only the codes in suspiciousCodes; never throws
+  recordServerError.ts   recordServerError(db, setup, { where, error, version, status, limiter, now }): never
+                    throws; status 0: nobody waited for an answer (a task)
+  recordRefusal.ts  recordRefusal(db, setup, { userId, where, code, limiter, now }): only the codes in
+                    suspiciousCodes, in a transaction of its own; never throws
   receiveScreenError.ts  receiveScreenError(db, setup, { report, sessionKey, userId, limiter, now }) → { kept }
-  reportLimiter.ts  createReportLimiter() → take(sessionKey, now): this session's reports in this hour
+  reportLimiter.ts  createReportLimiter() → take(key, now): how many of this key (a session, an error, an account) in
+                    this hour
   errorKey.ts       errorKey(signature): its sha256, 16 hexadecimal characters
   anomaliesFixtures.ts   the module's own test helpers (in-memory SQLite, an invented host with two kinds)
 client/   DOM TypeScript, no framework; the host's screens import it
@@ -131,10 +140,11 @@ rule reads these lines:
    of `seersOf(kinds)`.
 8. **Errors:** the host's error handler answers an `AnomalyError` with `c.json({ code, message }, status)`.
 9. **Server errors:** wherever the host logs an unexpected failure (its error handler's 500, its tasks at start and
-   daily, its background work), it also calls `recordServerError(db, setup, { where, error, version, status, now })`,
+   daily, its background work), it also calls `recordServerError(db, setup, { where, error, version, status,
+   limiter, now })`, with one `createReportLimiter()` for the process,
    outside the failed request's transaction. `where` is the route as declared (`POST /api/sell/charge`) or the task.
 10. **Suspicious requests:** with every refusal it answers, the host calls `recordRefusal(db, setup, { userId, where,
-    code, now })`; only the codes in `suspiciousCodes` open one.
+    code, limiter, now })`, with one `createReportLimiter()` for the process; only the codes in `suspiciousCodes` open one.
 11. **Screen errors:** a route `POST …/screenError` for any signed-in person, behind the host's usual request checks
     and a body limit of its own (smaller than its general one), answers 200 with `receiveScreenError(db, setup,
     { report, sessionKey, userId, limiter, now })`, where `limiter` is one `createReportLimiter()` for the process.

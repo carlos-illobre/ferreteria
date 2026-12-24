@@ -1366,7 +1366,7 @@ RF-US-29) — M · hecha
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
   aceptó de forma explícita.
 
-**C17 · Conectar con auditoría y anomalías** (RF-CF-13, RF-CF-20, RNF-25, ADR-0048 §11.9 y §11.10) — S · pendiente
+**C17 · Conectar con auditoría y anomalías** (RF-CF-13, RF-CF-20, RNF-25, ADR-0048 §11.9 y §11.10) — S · hecha
 - **Depende de:**
   - C16;
   - el módulo de auditoría conectado (H3; `audit(...)` en las rutas);
@@ -2262,7 +2262,7 @@ RF-AU-10, RF-AU-12; ADR-0050 §1 y §4) — M · hecha
   dar un rol con confirmación guarda cómo se confirmó; RF-AU-12: los roles y permisos antes y después; recorrido
   completo de «Cancelar» en la compu y en el celular.
 
-**H8 · Ninguna ruta queda sin registrar** (RF-AU-01, RF-AU-20; ADR-0050 §1) — S · pendiente
+**H8 · Ninguna ruta queda sin registrar** (RF-AU-01, RF-AU-20; ADR-0050 §1) — S · hecha
 - **Depende de:** H5, H6 y H7. Si C16 está mergeada, también C17.
 - **Lee:** ADR-0050 §1; `src/backend/app/security.test.ts`, `featureRoutes.ts`.
 - **Dueña de:**
@@ -2546,7 +2546,7 @@ hecha
 - **Listo cuando:** quien tiene `anomalies.view` ve lo mismo que antes; el SuperAdministrador ve Anomalías vacía hasta
   X6 y H11.
 
-**X5 · Lo que deja de ser anomalía** (RF-AN-03, RF-GE-10, RF-VE-05, RF-VE-08; ADR-0052 §2) — M · pendiente
+**X5 · Lo que deja de ser anomalía** (RF-AN-03, RF-GE-10, RF-VE-05, RF-VE-08; ADR-0052 §2) — M · hecha
 - **Depende de:** X4, D9 y C2.
 - **Lee:** ADR-0052 §2, ADR-0047 §9; `src/backend/sales/` (`voidSale.ts`, `returnSale.ts`, `savePaperSales.ts`),
   `src/backend/reading/` (quien abre `aiExamples`, `routes.ts`), `src/backend/anomalies/` (sus `*Looks.ts`),
@@ -2565,7 +2565,7 @@ hecha
   `params.edit` (403); las visuales de D9.
 
 **X6 · Errores del servidor y pedidos sospechosos** (RF-AN-03, RF-AN-05, RF-AN-06, RF-AU-11; ADR-0052 §4 y §6) — M ·
-pendiente
+hecha
 - **Depende de:** X2, X4 y G3. Nunca a la vez que L2.
 - **Lee:** ADR-0052 §4 y §6; `src/backend/app/requestGuard.ts` (el `onAnswered` de G3), `events.ts`, las tareas al
   arrancar (`onStart.ts`), `src/backend/daily/runDailyTasks.ts`, la lectura de documentos
@@ -2972,7 +2972,7 @@ hecha
   dibuja; RF-PN-21: `pnpm size`.
 
 **W10 · Recorridos completos, visuales y README del módulo** (RF-PN-01, RF-PN-05, RF-PN-08 a RF-PN-11, RF-PN-16,
-RF-PN-18, RF-PN-20; ADR-0051 §9) — M · pendiente
+RF-PN-18, RF-PN-20; ADR-0051 §9) — M · hecha
 - **Depende de:** W8 y W9.
 - **Lee:** ADR-0051 §9, CU-22; `tests/e2e/` (`signedIn`, `phoneContext.ts`, `permissions.spec.ts`),
   `src/modules/access/README.md` (cómo es un README de módulo construido).
@@ -3190,7 +3190,7 @@ ADR-0048 §2, §8 y §12) — M · hecha
 | A5 | Volver a correr `deploy/oracle/install.sh` con los mismos parámetros (agrega el despliegue automático); leer el tema una vez, en su propia terminal por SSH, con `sudo cat /home/ferrebress/ntfy-topic`; crear en GitHub el ambiente `pruebas` limitado a `main`, con los secretos `DEPLOY_NTFY_TOPIC` (ese valor) y `DEPLOY_URL` (`https://<subdominio>`); volver a correr «Despliegue» ([paso a paso](../../deploy/oracle/README.md#4-conectar-github-con-el-servidor-a5)) | I3 |
 | A6 | Crear el cliente OAuth de Google para el subdominio y cargar sus datos en `env` del servidor | V1 (solo para usarlo en la VPS) |
 | A7 | Crear el token *fine-grained* de GitHub (Issues, solo este repositorio); cargar el repositorio y el token desde «Claves de servicios» ([paso a paso](../../deploy/oracle/README.md#6-token-de-github-para-pedir-el-lector-nuevo-a7)) | V7 (solo para el issue real) |
-| A8 | Revisar las 20 respuestas de la anomalía «Ya están las fotos para la prueba de IA»; abrir las cuentas de los candidatos y correr la prueba en el servidor por SSH con sus claves; después, la clave del elegido en `env` (con T4, desde la pantalla de secretos) | R2b |
+| A8 | Revisar las 20 respuestas del aviso «Ya están las fotos para la prueba de IA», en Administración; abrir las cuentas de los candidatos y correr la prueba en el servidor por SSH con sus claves; después, la clave del elegido en `env` (con T4, desde la pantalla de secretos) | R2b |
 | A9 | Activar *secret scanning*, *push protection* y las alertas de Dependabot en GitHub | B0 |
 | A10 | Cargar `OWNER_EMAIL` (la cuenta de Google del responsable que tiene los roles fijos) en `env` del servidor, desde su propia terminal por SSH ([paso a paso](../../deploy/oracle/README.md#recuperar-el-superadministrador)) | S1f (en el servidor) · **hecha** |
 | A11 | **Antes de C1:** en el proyecto de Google Cloud de pruebas, habilitar «Google Drive API» y sumar `drive.file` en *Data Access* y, solo para la prueba, la dirección de vuelta local que dice el README de `tools/drive-probe/`; crear un segundo proyecto de prueba con «Google Drive API» habilitada y su cliente. **Durante C1:** correr la sonda desde su terminal por SSH, mover la carpeta cuando la sonda lo pide y hacer «Hacer una copia» de un archivo en Drive. **Después:** quitar la dirección de vuelta y borrar el segundo proyecto | C1 |

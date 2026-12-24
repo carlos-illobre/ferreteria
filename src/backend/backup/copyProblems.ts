@@ -2,7 +2,6 @@
 // its reason; changes left uncopied longer than the setting (known when the failed copy's snapshot was not the last
 // good one), once until a copy goes well; and a copy whose size jumps from the last good one, above all if it shrinks.
 // Drive cut by Google also disconnects it (forgetCutDrive, ADR-0048 §3).
-import type { BackupReason } from "@shared/backup/backupReasons";
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import { CopyFailure } from "./copyFailure";
 import type { CopyRun } from "./copyRun";
@@ -11,10 +10,11 @@ import { forgetCutDrive } from "./forgetCutDrive";
 import { lastGoodCopy, type GoodCopy } from "./lastGoodCopy";
 import { readBackupSettings } from "./readBackupSettings";
 import { reportBackupProblem } from "./reportBackupProblem";
+import { stoppedAnomaly, type StopReason } from "./stoppedAnomaly";
 
 const hourMs = 3_600_000;
 
-const reasonOf = (error: unknown): BackupReason => {
+const reasonOf = (error: unknown): StopReason => {
   if (error instanceof DriveError || error instanceof CopyFailure) return error.reason;
   console.error("A backup copy failed:", error);
   return "copyFailed";
@@ -45,13 +45,27 @@ const alertUncopied = async (run: CopyRun): Promise<void> => {
   const { backupUncopiedHours } = await readBackupSettings(run.db, run.target.environment);
   if (!last || hours === null || hours < backupUncopiedHours || (await isAlerted(run, last.finishedAt)))
     return;
-  await reportBackupProblem(run.db, { reason: "uncopiedChanges", params: { hours }, now: run.clock() });
+  const data = { hours, alertHours: backupUncopiedHours, lastGoodAt: last.finishedAt };
+  await reportBackupProblem(run.db, {
+    reason: "uncopiedChanges",
+    params: { hours },
+    now: run.clock(),
+    anomaly: async () => ({ type: "backupUncopied", data }),
+  });
 };
 
 export const copyFailed = async (run: CopyRun, error: unknown): Promise<void> => {
   const reason = reasonOf(error);
   await forgetCutDrive(run.filesDir, reason);
-  await reportBackupProblem(run.db, { runId: run.runId, reason, params: {}, now: run.clock() });
+  const room = error instanceof CopyFailure ? error.room : null;
+  const startedAt = run.startedAt.toISOString();
+  await reportBackupProblem(run.db, {
+    runId: run.runId,
+    reason,
+    params: {},
+    now: run.clock(),
+    anomaly: () => stoppedAnomaly(run.db, { operation: "copy", startedAt, reason, room }),
+  });
   await alertUncopied(run);
 };
 
@@ -69,5 +83,12 @@ export const alertSizeJump = async (run: CopyRun, { settings, last, sizeBytes }:
   );
   if (percent <= settings.backupSizeJumpPercent) return;
   const params = { percent, isSmaller: sizeBytes < last.sizeBytes };
-  await reportBackupProblem(run.db, { reason: "sizeJump", params, now: run.clock() });
+  const startedAt = run.startedAt.toISOString();
+  const data = { startedAt, beforeBytes: last.sizeBytes, bytes: sizeBytes, percent };
+  await reportBackupProblem(run.db, {
+    reason: "sizeJump",
+    params,
+    now: run.clock(),
+    anomaly: async () => ({ type: "backupSizeJump", data }),
+  });
 };

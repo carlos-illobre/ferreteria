@@ -110,7 +110,7 @@ errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tr
 ### 4. Errores inesperados del servidor (tipo del módulo `serverError`)
 - **Cuándo:** todo error que no es un rechazo esperado mientras se atiende un pedido (`answerError`, el 500), y los que
   hoy solo van al registro en las tareas al arrancar y del día, la lectura de documentos y el canal de eventos. El
-  pegamento llama `recordServerError(db, setup, { where, error, version, now })` en esos lugares, además del
+  pegamento llama `recordServerError(db, setup, { where, error, version, status, limiter, now })` en esos lugares, además del
   `console.error` de siempre.
 - **Firma** (dónde falló): `sha256(where + nombre del error + las funciones de los 3 primeros marcos propios de la
   pila, sin líneas)`, 16 caracteres. `where` es la ruta como se declaró (`POST /api/sell/charge`, `GET
@@ -119,8 +119,14 @@ errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tr
 - **Qué guarda** (`data`, con límites, RNF-30): `where`, `name` (≤ 60), `message` (≤ 300, pasado por `redactText`),
   hasta 8 marcos `{ file, fn }` (el archivo relativo a la aplicación, sin la carpeta del servidor), la versión y el
   código de la respuesta. **Nunca** el cuerpo, la consulta, los encabezados, la sesión, el correo ni valores de la base.
-  `redactText` cambia por «…» los correos, las direcciones web, los números de 4 cifras o más y el texto entre comillas
-  dobles (donde los mensajes de JavaScript copian datos: `JSON.parse`, restricciones).
+  `redactText` cambia por «…» los correos, las direcciones web y las que llevan consulta, los números de 4 cifras o
+  más (también con separadores: un teléfono, un documento, una IP), lo de 20 caracteres o más con algún número (claves,
+  ids, direcciones con ids) y el texto entre comillas (donde los mensajes de JavaScript copian datos: `JSON.parse`,
+  restricciones, nombres de archivo), menos el nombre de la propiedad en «(reading 'total')». La pila se lee después
+  del mensaje, que podría traer renglones que la imiten.
+- **Una catarata no inunda:** cada firma se escribe hasta 60 veces por hora (`anomalyRecordsPerHour`, número de
+  seguridad en `securityLimits.ts`), contadas en la memoria del proceso; pasado el tope no se escribe nada y la cantidad
+  sigue en la hora siguiente. El registro del servicio las tiene todas.
 - **No falla nunca:** se escribe en una sentencia propia, después de que la transacción del pedido se revirtió; si la
   base es lo que falla (disco lleno, base bloqueada), queda solo el registro del servicio. No se llama a sí mismo.
 
@@ -164,7 +170,10 @@ errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tr
   los códigos de rechazo que sus pantallas nunca provocan; Ferrebress: `no_permission`, `not_own_permission`,
   `own_super_admin`, `exclusive_permission`, `unknown_permission`, `needs_permission` e `invalid_body` (un cuerpo
   fuera de los límites de RNF-30: las pantallas validan con los mismos esquemas). `answerError` llama
-  `recordRefusal(db, setup, { userId, where, code, now })`; una por cuenta, tipo y día, con cantidad y las rutas. Va
+  `recordRefusal(db, setup, { userId, where, code, limiter, now })`; una por cuenta, tipo y día, con cantidad y las
+  rutas (cada una con sus veces, hasta 20), y con el mismo tope por hora de §4 para cada cuenta. Sin sesión no hay
+  cuenta: no abre nada; tampoco un permiso que la persona tiene y espera confirmar, que por dentro se rechaza como
+  `no_permission` antes de pedir la confirmación. Va
   solo a Anomalías, no a la auditoría (RF-AU-11).
   `confirm_needed`, los 409 de choque, las reglas del negocio y las confirmaciones fallidas o canceladas van solo a la
   auditoría.
@@ -190,7 +199,7 @@ src/modules/anomalies/
     genericKinds.ts      genericKinds({ errors, security }) → serverError, screenError, suspiciousRequest, reportFlood,
                          with the host's permission ids
     visibleKinds.ts      visibleKinds(kinds, can), reviewableKinds(kinds, can), seersOf(kinds), reviewersOf(kinds)
-    redactText.ts        redactText(text, max): emails, web addresses, 4+ digits and double-quoted text → «…»
+    redactText.ts        redactText(text, max): emails, web addresses, long numbers, keys and quoted text → «…»
     errorSignature.ts    screenSignature(report), serverSignature(where, error): the same on both sides
     screenErrorSchema.ts screenErrorSchema (every text, number and list bounded)
   server/                kysely and node:crypto; only the host's backend imports it
@@ -207,8 +216,8 @@ src/modules/anomalies/
     readAnomaly.ts       readAnomaly(db, setup, { id, viewer }) → AnomalyRow; 404 if not visible
     markReviewed.ts      markReviewed(trx, setup, { id, comment, viewer, now }): 404 if not visible, checks reviewWith
                          through viewer.require, 400 comment_required without a comment, 409 anomaly_not_open
-    recordServerError.ts recordServerError(db, setup, { where, error, version, status }): never throws
-    recordRefusal.ts     recordRefusal(db, setup, { userId, where, code }): only the codes the host listed
+    recordServerError.ts recordServerError(db, setup, { where, error, version, status, limiter }): never throws
+    recordRefusal.ts     recordRefusal(db, setup, { userId, where, code, limiter }): only the codes the host listed
     receiveScreenError.ts receiveScreenError(db, setup, { report, sessionKey, userId, limiter }) → { kept }
     reportLimiter.ts     createReportLimiter(now) → per session and hour, in memory, without timers
     anomaliesFixtures.ts the module's own test helpers (in-memory SQLite, an invented host with two kinds)
@@ -238,7 +247,7 @@ src/modules/anomalies/
   disparadores; PostgreSQL responde los conteos como texto y `countOpen` los pasa a número.
 
 ### 8. El pegamento de Ferrebress (fuera del módulo)
-- `src/shared/anomalies/kinds/<área>Kinds.ts` (listas, ventas, stock, compras, lectura), `src/shared/backup/anomalyKinds.ts`
+- `src/shared/anomalies/kinds/<área>Kinds.ts` (listas, ventas, stock, compras, lectura), `src/shared/backup/backupAnomalyKinds.ts`
   y `src/shared/audit/anomalyKinds.ts`: las declaraciones con `declareKind`, sus títulos y textos en castellano y sus
   permisos. `src/shared/anomalies/anomalyCatalog.ts` las junta con `buildKinds` (importación explícita, para no perder
   el tipo de los datos de cada una) y exporta `anomalySeers` y `anomalySeerOf(kind)` para el menú y los botones «Ver».

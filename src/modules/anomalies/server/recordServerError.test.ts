@@ -6,6 +6,7 @@ import { anomalyTestDb, at, emptyDb, errorSetup, errorWatcher, testSetup } from 
 import { listAnomalies } from "./listAnomalies";
 import { markReviewed } from "./markReviewed";
 import { recordServerError } from "./recordServerError";
+import { createReportLimiter } from "./reportLimiter";
 
 const failure = (message: string, fn = "charge"): Error => {
   const error = new TypeError(message);
@@ -20,7 +21,12 @@ const failure = (message: string, fn = "charge"): Error => {
   return error;
 };
 
-const charge = { where: "POST /api/sell/charge", version: "1.4.0", status: 500 };
+const charge = {
+  where: "POST /api/sell/charge",
+  version: "1.4.0",
+  status: 500,
+  limiter: createReportLimiter(),
+};
 const shown = async (db: Awaited<ReturnType<typeof anomalyTestDb>>) =>
   (await listAnomalies(db, errorSetup(), errorWatcher())).map(
     ({ kind, subject, userId, occurrences, data }) => ({
@@ -83,6 +89,34 @@ describe("recordServerError", () => {
     const db = await anomalyTestDb();
     await recordServerError(db, errorSetup(), { ...charge, error: "disk 98765 full", now: at("10:00") });
     expect((await shown(db))[0]?.data).toMatchObject({ name: "string", message: "disk … full", frames: [] });
+  });
+
+  it("RF-AN-05: lines of the message that look like the stack's are never kept, nor a name with data", async () => {
+    const db = await anomalyTestDb();
+    const forged = failure("Bad row\n    at Juan Pérez (/clientes/juan.txt:1:1)");
+    forged.name = "Error of usuario1@ejemplo.com";
+    await recordServerError(db, errorSetup(), { ...charge, error: forged, now: at("10:00") });
+    const reworded = failure("Bad row\n    at Ana Gómez (/clientes/ana.txt:1:1)");
+    reworded.message = "Another message";
+    await recordServerError(db, errorSetup(), { ...charge, error: reworded, now: at("10:01") });
+    const kept = (await shown(db)).map(({ data }) => data as { name: string; frames: { fn: string }[] });
+    expect(kept.map(({ name, frames }) => [name, frames.map(({ fn }) => fn)])).toEqual([
+      ["TypeError", []],
+      ["Error of …", ["charge", "total", "<anonymous>"]],
+    ]);
+  });
+
+  it("RF-AN-05: an error in a flood stops being written past its limit an hour; another one is still kept", async () => {
+    const db = await anomalyTestDb();
+    const limiter = createReportLimiter();
+    const record = (fn: string, time: string) =>
+      recordServerError(db, errorSetup(), { ...charge, limiter, error: failure("boom", fn), now: at(time) });
+    for (let index = 0; index < 40; index++) await record("flooded", "10:00");
+    await record("quiet", "10:00");
+    const counts = async () => (await shown(db)).map(({ occurrences }) => occurrences).sort();
+    expect(await counts()).toEqual([1, 30]);
+    await record("flooded", "11:00");
+    expect(await counts()).toEqual([1, 31]);
   });
 
   it("RF-AN-01: it never throws: a broken database, no table or a host without the generic kinds", async () => {

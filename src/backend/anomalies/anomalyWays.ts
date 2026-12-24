@@ -8,9 +8,9 @@ import { auditSummary } from "@backend/app/audit";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
 import { anomalyKindsById as kinds } from "@shared/anomalies/anomalyCatalog";
-import type { AnomalyType } from "@shared/anomalies/types";
 import { askRecount } from "./askRecount";
 import { parsed } from "./anomalyLook";
+import type { ShownKind } from "./anomalyLooks";
 import { discardSheet } from "./discardSheet";
 import { keepInvoicePrice } from "./keepInvoicePrice";
 import { DISCARD } from "./listLooks";
@@ -20,7 +20,7 @@ import { CHOOSE, LINK, RECOUNT } from "./stockLooks";
 
 export type Open = {
   id: string;
-  type: AnomalyType;
+  type: ShownKind;
   data: unknown;
   subject: string;
   origin_id: string | null;

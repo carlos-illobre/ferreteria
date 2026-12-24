@@ -11,6 +11,7 @@ const { E2E_NOW, E2E_TOKEN, E2E_PHONE_TOKEN, E2E_BARE_PHONE_TOKEN, E2E_PORT } = 
 const { E2E_REMOVED_TOKEN, E2E_REMOVED_PHONE_TOKEN, E2E_EXPIRED_TOKEN } = process.env;
 const { E2E_NO_ROLES_TOKEN, E2E_NO_ROLES_EMAIL, E2E_CONFIRMED_TOKEN, E2E_CONFIRMED_PHONE_TOKEN } =
   process.env;
+const { E2E_PROCESSES_VIEW_TOKEN, E2E_PROCESSES_EDIT_TOKEN } = process.env;
 const now = new Date(E2E_NOW);
 const weekLater = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
 const monthLater = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
@@ -95,6 +96,45 @@ await db
   .insertInto("user_role")
   .values({ user_id: "00000000-0000-7000-8000-000000000904", role_id: "admin" })
   .execute();
+// RF-PN-12: two more invented accounts, of Procesos only (no other test uses them; adminPartial adds the seventh):
+// the eighth may only look at the diagrams, the ninth may also change them but not delete them.
+const processRoles = [
+  { n: 8, name: "Mira procesos", permissions: ["processes.view"], token: E2E_PROCESSES_VIEW_TOKEN },
+  {
+    n: 9,
+    name: "Dibuja procesos",
+    permissions: ["processes.view", "processes.edit"],
+    token: E2E_PROCESSES_EDIT_TOKEN,
+  },
+];
+for (const { n, name, permissions, token } of processRoles) {
+  const userId = `00000000-0000-7000-8000-00000000090${n}`;
+  const roleId = `00000000-0000-7000-8000-00000000095${n}`;
+  await db
+    .insertInto("authorized_user")
+    .values({ id: userId, email: `usuario${n}@ejemplo.com`, created_at: now.toISOString() })
+    .execute();
+  await db
+    .insertInto("role")
+    .values({
+      id: roleId,
+      name,
+      name_key: name.toLowerCase(),
+      description: "",
+      version: 1,
+      created_at: now.toISOString(),
+    })
+    .execute();
+  await db
+    .insertInto("role_permission")
+    .values(permissions.map((permission) => ({ role_id: roleId, permission })))
+    .execute();
+  await db.insertInto("user_role").values({ user_id: userId, role_id: roleId }).execute();
+  await db
+    .insertInto("session")
+    .values({ ...session(token, 0, "computer", weekLater), user_id: userId })
+    .execute();
+}
 // ADR-0047 §9 RF-US-21: the notice a start leaves when it gives the owner's account SuperAdministrador back.
 const { openNotice } = await load("/src/backend/app/openNotice.ts");
 const params = { roles: "SuperAdministrador", hasSignedIn: true };
