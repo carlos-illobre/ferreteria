@@ -51,7 +51,10 @@ anonimizadas en los *issues* (ADR-0025).
    - cabeceras: HSTS; CSP `default-src 'self'` (con `wasm-unsafe-eval` para el lector de códigos en
      Windows, ADR-0035; `img-src 'self' blob: data:`; sin scripts ni estilos en línea),
      `frame-ancestors 'self'` (solo el propio sitio: el ingreso de la computadora muestra la aplicación
-     dentro de un celular, CU-01),
+     dentro de un celular, CU-01), `form-action 'self'` (un formulario solo se manda al propio sitio: la
+     aplicación no tiene ninguno, y el ingreso con Google y la conexión con Drive son navegaciones, que no
+     limita); una prueba del backend compara la CSP entera y los tipos de archivo de cada tope de tamaño,
+     cerrados al final,
      `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `Permissions-Policy: camera=(self)`
      (el resto de los permisos, apagados);
    - **Caddy llega a la aplicación por un socket Unix**, `/run/ferrebress-web/http.sock`, nunca por un puerto:

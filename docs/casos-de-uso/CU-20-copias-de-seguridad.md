@@ -84,7 +84,7 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
    quedan.») y confirma que es él.
 2. «Google Drive desconectado.» Todos los que tienen el permiso ven el aviso.
 - Si el responsable saca el acceso de Ferrebress desde su cuenta de Google, el sistema se da cuenta en la copia
-  siguiente, queda desconectado y abre una anomalía «Google cortó el acceso a Drive».
+  siguiente, queda desconectado y abre una anomalía «Google desconectó Drive».
 
 ## Flujo — la copia programada (el sistema)
 1. Dentro del horario del local, cada N horas desde la apertura, y todos los días un rato después del cierre (la

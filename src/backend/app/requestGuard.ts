@@ -4,7 +4,8 @@
 // (ADR-0047 §3), of the sign-in module (ADR-0053 §1), of the anomalies module (ADR-0052 §1) and of the BPMN module,
 // with its elements in Spanish words (ADR-0051 §4). The contract version (ADR-0041 §3), the body size of
 // securityLimits with the kinds of file and only with a session (ADR-0043 §5), and the Idempotency-Key per user,
-// freed by a refusal that asks to confirm who acts (ADR-0028 §6, RF-US-29).
+// freed by a refusal that asks to confirm who acts (ADR-0028 §6, RF-US-29). Every answered failure goes to Anomalías:
+// a 500 as an unexpected error and, of a refusal, what no screen causes, as a suspicious request (ADR-0052 §4 and §6).
 import { AccessError } from "@modules/access/server/accessError";
 import { AnomalyError } from "@modules/anomalies/server/anomalyError";
 import { BpmnError } from "@modules/bpmn/server/bpmnError";
@@ -18,6 +19,8 @@ import { refusalMessage } from "@shared/processes/refusalMessage";
 import { securityLimits } from "@shared/security/securityLimits";
 import type { AppEnv } from "./appEnv";
 import { fileKinds } from "./fileKinds";
+import { recordFailure } from "./recordFailure";
+import { recordSuspicious } from "./recordSuspicious";
 import { signin } from "./signin";
 
 const refusalOf = (error: Error): Refusal | undefined => {
@@ -32,7 +35,13 @@ const refusalOf = (error: Error): Refusal | undefined => {
   return undefined;
 };
 
-export const answerError = createAnswerError<AppEnv>({ refusalOf });
+export const answerError = createAnswerError<AppEnv>({
+  refusalOf,
+  onAnswered: ({ isFailure, route, code, error, status }, c) =>
+    isFailure
+      ? recordFailure(c.var, { where: route, error, status })
+      : recordSuspicious(c, { where: route, code, error }),
+});
 
 export const apiVersionCheck = createApiVersionCheck({ current: apiVersion });
 
@@ -47,4 +56,8 @@ export const idempotency = createIdempotency<AppEnv>({
   userIdOf: (c) => c.var.session.userId,
   nowOf: (c) => c.var.clock(),
   freesKey: (error) => error instanceof AccessError && error.refusal.code === "confirm_needed",
+  limits: {
+    keyMax: securityLimits.idempotencyKeyLength,
+    keysPerUser: securityLimits.idempotencyKeysPerUser,
+  },
 });

@@ -18,12 +18,22 @@ import type { IdempotencyTables } from "./tables";
 
 export const defaultKeptMs = 24 * 60 * 60 * 1000;
 
+// S5 SRV-5: a key of up to keyMax letters, digits and hyphens (a UUID is 36), and at most keysPerUser answers kept
+// per account (past them the oldest goes: a genuine retry comes seconds or minutes after its first try).
+export interface IdempotencyLimits {
+  keyMax: number;
+  keysPerUser: number;
+}
+
+export const defaultIdempotencyLimits: IdempotencyLimits = { keyMax: 64, keysPerUser: 2000 };
+
 export interface IdempotencyOptions<E extends Env> {
   dbOf: (c: Context<E>) => Kysely<IdempotencyTables>;
   userIdOf: (c: Context<E>) => string;
   nowOf: (c: Context<E>) => Date;
   freesKey?: (error: Error) => boolean;
   keptMs?: number;
+  limits?: IdempotencyLimits;
 }
 
 interface Claim {
@@ -32,6 +42,22 @@ interface Claim {
   key: string;
   request: string;
 }
+
+// The account's oldest answers past the ones it may keep.
+const trim = async ({ db, userId }: Claim, keysPerUser: number): Promise<void> => {
+  const past = await db
+    .selectFrom("idempotency")
+    .select("key")
+    .where("user_id", "=", userId)
+    .orderBy("created_at", "desc")
+    .orderBy("key", "desc")
+    .offset(keysPerUser)
+    .limit(1_000_000)
+    .execute();
+  if (past.length === 0) return;
+  const keys = past.map(({ key }) => key);
+  await db.deleteFrom("idempotency").where("user_id", "=", userId).where("key", "in", keys).execute();
+};
 
 // Reserves the key; false when it was already used within keptMs.
 const reserve = async (claim: Claim, now: Date, keptMs: number): Promise<boolean> => {
@@ -115,9 +141,15 @@ const settle = async (
     .execute();
 };
 
-const keyOf = (c: Context): string => {
+const keyOf = (c: Context, { keyMax }: IdempotencyLimits): string => {
   const key = c.req.header(idempotencyKeyHeader);
   if (!key) throw new ApiError(400, guardCodes.idempotencyKeyMissing, "An action needs its Idempotency-Key.");
+  if (key.length > keyMax || !/^[A-Za-z0-9-]+$/.test(key))
+    throw new ApiError(
+      400,
+      guardCodes.idempotencyKeyInvalid,
+      "The Idempotency-Key is not one this server takes.",
+    );
   return key;
 };
 
@@ -135,14 +167,16 @@ export const createIdempotency = <E extends Env>({
   nowOf,
   freesKey = () => false,
   keptMs = defaultKeptMs,
+  limits = defaultIdempotencyLimits,
 }: IdempotencyOptions<E>): MiddlewareHandler<E> =>
   createMiddleware<E>(async (c, next) => {
     if (isRead(c.req.method)) return next();
-    const key = keyOf(c);
+    const key = keyOf(c, limits);
     const address = addressOf(c);
     const first = await firstPrint(c, address);
     const claim = { db: dbOf(c), userId: userIdOf(c), key, request: first ?? address };
     if (!(await reserve(claim, nowOf(c), keptMs))) return replay(c, { ...claim, request: address });
+    await trim(claim, limits.keysPerUser);
     await next();
     const request = first ?? `${address} ${await bodyPrint(c)}`;
     await settle({ ...claim, request }, c.res, freesAfter(c, freesKey));

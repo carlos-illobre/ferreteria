@@ -99,3 +99,57 @@ describe("Caddy's sizes", () => {
     ]);
   });
 });
+
+// The Content-Type pattern of each header_regexp inside a matcher's block, in order (@other: one per `not`).
+const typesIn = (matcher: string): string[] => {
+  const start = site.findIndex((line) => line.trim() === `@${matcher} {`);
+  const end = site.findIndex((line, index) => index > start && line === "\t}");
+  return site
+    .slice(start, end)
+    .map((line) => /^header_regexp Content-Type (\S+)$/.exec(line.trim())?.[1])
+    .filter((pattern): pattern is string => pattern !== undefined);
+};
+
+describe("Caddy's file types", () => {
+  const kinds = {
+    photo: [fileKinds.webp],
+    sheet: [fileKinds.csv, fileKinds.xls, fileKinds.xlsx],
+    diagram: [fileKinds.bpmn],
+  };
+  const all = Object.values(fileKinds).map(({ contentType }) => contentType);
+
+  it("S6 DEP-2: each matcher takes its kinds' types, and @other leaves out the same ones", () => {
+    expect(Object.keys(kinds).map((matcher) => typesIn(matcher))).toEqual(
+      typesIn("other").map((pattern) => [pattern]),
+    );
+  });
+
+  it("S6 DEP-2, DEP-3: a type takes its parameters but nothing glued after it, nor another kind's type", () => {
+    Object.entries(kinds).forEach(([matcher, own], index) => {
+      const [pattern] = typesIn(matcher);
+      const type = new RegExp(pattern ?? "$^");
+      const types = own.map(({ contentType }) => contentType);
+      for (const contentType of types) {
+        expect(
+          [contentType, `${contentType}; charset=utf-8`, `${contentType} ;x`].map((value) =>
+            type.test(value),
+          ),
+        ).toEqual([true, true, true]);
+        expect(
+          [`${contentType}foo`, `${contentType}+x`, `${contentType}/x`].some((value) => type.test(value)),
+        ).toBe(false);
+      }
+      expect(all.filter((contentType) => type.test(contentType)).sort()).toEqual(types.sort());
+      expect(typesIn("other")[index]).toBe(pattern);
+    });
+  });
+});
+
+describe("Caddy's Content-Security-Policy", () => {
+  it("S6 DEP-1, DEP-2: exactly this one; forms only go to the site itself", () => {
+    const csp = site.map((line) => /^Content-Security-Policy "(.*)"$/.exec(line.trim())?.[1]).filter(Boolean);
+    expect(csp).toEqual([
+      "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+    ]);
+  });
+});

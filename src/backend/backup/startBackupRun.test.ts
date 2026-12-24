@@ -24,7 +24,13 @@ describe("startBackupRun", () => {
   it("RF-CF-09: once the run ends, the next one starts", async () => {
     const { db } = await testApp();
     const id = await startBackupRun(db, { run: { operation: "copy", copyKind: "manual" }, now });
-    await reportBackupProblem(db, { runId: id ?? "", reason: "unreachable", params: {}, now });
+    await reportBackupProblem(db, {
+      runId: id ?? "",
+      reason: "unreachable",
+      params: {},
+      now,
+      anomaly: async () => null,
+    });
     expect(await startBackupRun(db, { run: { operation: "test", copyKind: null }, now })).not.toBeNull();
   });
 });

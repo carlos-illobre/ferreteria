@@ -53,6 +53,7 @@ const manifestOf = (run: CopyRun, { folder, copy }: Sending): Buffer =>
       rawSha256: copy.raw.sha256,
       rawBytes: copy.raw.bytes,
       rows: copy.facts.rows,
+      audit: copy.audit,
     }),
   );
 

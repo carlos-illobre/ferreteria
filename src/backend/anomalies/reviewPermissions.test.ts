@@ -1,19 +1,12 @@
 // RF-AN-04, RF-US-29 (ADR-0052 §1): reviewing an anomaly and its one-tap fixes ask for its kind's permission: one the
 // person does not see does not exist for them, one they only see is refused and an exclusive one asks to confirm.
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { postJson } from "@backend/app/postJson";
 import { holdOnlySuperAdmin } from "@backend/app/roleFixtures";
 import type { TestApp } from "@backend/app/testApp";
 import { addPendingSheet } from "./anomaliesFixtures";
 import { world } from "./anomalyPermissionsFixtures";
-
-vi.mock(import("@shared/anomalies/anomalyCatalog"), async (original) =>
-  (await import("./genericKindsFixtures")).withGenericKinds(await original()),
-);
-vi.mock(import("./anomalyLooks"), async (original) =>
-  (await import("./genericKindsFixtures")).withGenericLooks(await original()),
-);
 
 const errors = "anomalies.errors";
 

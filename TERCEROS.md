@@ -6,7 +6,7 @@ Ferrebress. **No cubre** el material de terceros de esta lista, que mantiene su 
 
 | Material | Dónde está | Licencia | Qué pide |
 |---|---|---|---|
-| Preact, @preact/signals, preact-iso | dependencias (`package.json`), dentro del build | MIT | Incluir su aviso de copyright |
+| Preact, @preact/signals, preact-iso (con preact-render-to-string) | dependencias (`package.json`), dentro del build | MIT | Incluir su aviso de copyright |
 | Hono, @hono/node-server, Kysely, Valibot, openid-client (con jose y oauth4webapi), uqr, modern-screenshot, @simplewebauthn/server y /browser | dependencias (`package.json`): servidor y build | MIT | Incluir su aviso de copyright |
 | saxen 12.1.0 (lee el XML de los diagramas de procesos) | dependencia (`package.json`), dentro del build | MIT, sin dependencias | Incluir su aviso de copyright |
 | better-sqlite3 (incluye SQLite) | dependencia del servidor (`package.json`) | MIT; SQLite es de dominio público | Incluir su aviso de copyright |
@@ -26,4 +26,6 @@ forman parte de la aplicación: se usan para construirla y probarla, con sus pro
 Apache 2.0, ISC).
 
 Ninguna de estas licencias pone condiciones para usar ni para vender Ferrebress: solo piden conservar
-sus avisos. `pnpm licenses list --prod` muestra la licencia de cada dependencia instalada.
+sus avisos. `pnpm licenses list --prod` muestra la licencia de cada dependencia instalada. Lo que va al navegador
+lleva su aviso en `src/frontend/public/LICENSES.txt`: el build frena si un paquete que entra en él no está en esa
+lista (`tools/vite/licenseNotices.ts`).

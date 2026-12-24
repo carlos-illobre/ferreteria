@@ -2,6 +2,7 @@
 import { Hono } from "hono";
 import { describe, expect, it, vi } from "vitest";
 import type { AppEnv } from "@backend/app/appEnv";
+import { storedFailures } from "@backend/app/failuresFixtures";
 import { testApp } from "@backend/app/testApp";
 import { runDailyTasks, type DailyTask } from "./runDailyTasks";
 
@@ -62,10 +63,10 @@ describe("runDailyTasks", () => {
     expect(runs).toBe(1);
   });
 
-  it("ADR-0037 §3: a failed task is logged and runs again with the next request", async () => {
+  it("ADR-0037 §3: a failed task is logged, goes to Anomalías (RF-AN-05) and runs again with the next request", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
     let runs = 0;
-    const { instance } = await serverWith(async () => {
+    const { db, instance } = await serverWith(async () => {
       runs += 1;
       if (runs === 1) throw new Error("database locked");
     });
@@ -76,6 +77,25 @@ describe("runDailyTasks", () => {
       await app.request("/screen");
       expect(runs).toBe(2);
     });
+    expect(await storedFailures({ db })).toMatchObject([
+      {
+        ...{ type: "serverError", user_id: null, occurrences: 1 },
+        data: { where: "tarea del día: probe", message: "database locked", status: 0 },
+      },
+    ]);
+    error.mockRestore();
+  });
+
+  it("RF-AN-05 ADR-0052 §4: with the database broken, only the service's log remains and the server goes on", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const { instance } = await serverWith(async ({ db }) => {
+      await db.destroy();
+      throw new Error("disk full");
+    });
+    const app = instance();
+    expect((await app.request("/screen")).status).toBe(200);
+    // The task's failure and the day that could not be released.
+    await vi.waitFor(() => expect(error).toHaveBeenCalledTimes(2));
     error.mockRestore();
   });
 

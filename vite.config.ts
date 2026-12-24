@@ -1,6 +1,7 @@
 import preact from "@preact/preset-vite";
 import { defineConfig } from "vite";
 import { demoMocks } from "./tools/vite/demoMocks.ts";
+import { licenseNotices } from "./tools/vite/licenseNotices.ts";
 import { mocksMode } from "./tools/vite/mocksMode.ts";
 import { serviceWorker } from "./tools/vite/serviceWorker.ts";
 
@@ -18,6 +19,7 @@ export default defineConfig({
     { ...mocksMode(), apply: (_, { mode }) => mode === "mocks" },
     { ...demoMocks(dir("./src/frontend")), apply: (_, { mode }) => mode !== "mocks" },
     serviceWorker(dir("./src/frontend/sw.ts")),
+    licenseNotices(dir("./src/frontend/public/LICENSES.txt")),
   ],
   resolve: {
     alias: {

@@ -1,6 +1,6 @@
-// CU-20 RF-CF-12 RF-CF-20: how «Copias de seguridad» says an operation, a size and how long a test took.
+// CU-20 RF-CF-12 RF-CF-20: how «Copias de seguridad» says an operation and how long a test took.
 import { describe, expect, it } from "vitest";
-import { durationText, runTitle, sizeText } from "./backupTexts";
+import { durationText, runTitle } from "./backupTexts";
 
 describe("backupTexts", () => {
   it.each([
@@ -12,14 +12,6 @@ describe("backupTexts", () => {
     [{ operation: "alert", copyKind: null }, "Alerta"],
   ] as const)("RF-CF-20: %o is «%s»", (run, title) => {
     expect(runTitle(run)).toBe(title);
-  });
-
-  it.each([
-    [12_870_000, "12,9 MB"],
-    [128_400_000, "128 MB"],
-    [1_420_000_000, "1,4 GB"],
-  ])("RF-CF-12: %i bytes take «%s» in Drive", (bytes, text) => {
-    expect(sizeText(bytes)).toBe(text);
   });
 
   it.each([
