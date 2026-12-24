@@ -2,6 +2,7 @@
 // always the oldest annual), once when they are the same; and how a person reads which one failed: «La copia anual
 // de 2027».
 import type { Kysely } from "kysely";
+import { copyKindNames } from "@shared/backup/copyKindNames";
 import type { BackupCopyKind } from "@shared/backup/types";
 import { businessDay } from "@backend/app/businessDay";
 import { shopClock } from "@backend/app/shopClock";
@@ -40,18 +41,9 @@ export const testedCopies = async (db: Kysely<Database>): Promise<TestedCopy[]> 
   return [...new Set([copies[0], copies.at(-1)])].filter((copy) => copy !== undefined);
 };
 
-const kindWords: Record<BackupCopyKind, string> = {
-  frecuente: "frecuente",
-  diaria: "diaria",
-  semanal: "semanal",
-  mensual: "mensual",
-  anual: "anual",
-  manual: "hecha a mano",
-};
-
 export const copyWords = ({ copyKind, startedAt }: TestedCopy): string => {
   const at = new Date(startedAt);
   const [year, month, day] = businessDay(at).split("-") as [string, string, string];
   if (copyKind === "anual") return `La copia anual de ${year}`;
-  return `La copia ${kindWords[copyKind]} del ${day}/${month}/${year} a las ${shopClock(at)}`;
+  return `La copia ${copyKindNames[copyKind].one} del ${day}/${month}/${year} a las ${shopClock(at)}`;
 };

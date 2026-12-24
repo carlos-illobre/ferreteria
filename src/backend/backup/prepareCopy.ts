@@ -9,10 +9,11 @@ import { pipeline } from "node:stream/promises";
 import { createGzip } from "node:zlib";
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import { snapshotFacts, takeSnapshot, type SnapshotFacts } from "@backend/db/backupSnapshot";
+import { auditHeadOf, type AuditHead } from "./auditHeadOf";
 import { CopyFailure } from "./copyFailure";
 import type { CopyRun } from "./copyRun";
-import { hasRoom } from "./hasRoom";
 import type { GoodCopy } from "./lastGoodCopy";
+import { roomLack } from "./roomLack";
 import { tableKinds } from "./tableKinds";
 
 const tables = Object.keys(tableKinds);
@@ -27,7 +28,14 @@ export interface RawSnapshot {
 
 export type PreparedCopy =
   | { isUnchanged: true; raw: RawSnapshot }
-  | { isUnchanged: false; raw: RawSnapshot; facts: SnapshotFacts; bytes: Buffer; sha256: string };
+  | {
+      isUnchanged: false;
+      raw: RawSnapshot;
+      facts: SnapshotFacts;
+      audit: AuditHead;
+      bytes: Buffer;
+      sha256: string;
+    };
 
 interface Preparing {
   settings: BackupSettingValues;
@@ -44,7 +52,8 @@ const isSkipped = (run: CopyRun, { settings, last }: Preparing, raw: RawSnapshot
   run.kind !== "manual" && settings.backupSkipUnchanged === 1 && last?.rawSha256 === raw.sha256;
 
 const snapshotOf = async (run: CopyRun, settings: BackupSettingValues): Promise<string> => {
-  if (!(await hasRoom(run, settings))) throw new CopyFailure("noSpace");
+  const room = await roomLack(run, settings);
+  if (room) throw new CopyFailure("noSpace", room);
   await rm(run.work, { recursive: true, force: true });
   await mkdir(run.work, { recursive: true });
   const file = join(run.work, "snapshot.db");
@@ -64,9 +73,11 @@ export const prepareCopy = async (run: CopyRun, preparing: Preparing): Promise<P
   if (isSkipped(run, preparing, raw)) return { isUnchanged: true, raw };
   const facts = await snapshotFacts(file, tables);
   if (!facts) throw new CopyFailure("badDatabase");
+  const audit = await auditHeadOf(file);
   await pipeline(createReadStream(file), createGzip(), createWriteStream(`${file}.gz`));
   // Drive's upload (C7) takes the whole copy in memory: enough for today's size. Before copies near ~100 MB, upload
   // by parts from the file instead.
   const bytes = await readFile(`${file}.gz`);
-  return { isUnchanged: false, raw, facts, bytes, sha256: createHash("sha256").update(bytes).digest("hex") };
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  return { isUnchanged: false, raw, facts, audit, bytes, sha256 };
 };

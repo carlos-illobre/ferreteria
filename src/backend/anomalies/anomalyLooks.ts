@@ -1,18 +1,24 @@
-// CU-03, RF-AN-03: the look of every anomaly type of the MVP, from the use case that opens it.
+// CU-03, RF-AN-03: the look of every kind of anomaly: the ones of each use case, and the anomalies module's.
 import type { AnomalyType } from "@shared/anomalies/types";
 import type { Look } from "./anomalyLook";
 import { auditLooks } from "./auditLooks";
+import { backupLooks } from "./backupLooks";
+import { backupTestLooks } from "./backupTestLooks";
+import { genericLooks } from "./genericLooks";
 import { listLooks } from "./listLooks";
 import { purchaseLooks } from "./purchaseLooks";
-import { readingLooks } from "./readingLooks";
 import { saleLooks } from "./saleLooks";
 import { stockLooks } from "./stockLooks";
 
-export const anomalyLooks: Record<AnomalyType, Look> = {
+export type ShownKind = AnomalyType | keyof typeof genericLooks;
+
+export const anomalyLooks: Record<ShownKind, Look> = {
+  ...genericLooks,
   ...auditLooks,
   ...listLooks,
   ...purchaseLooks,
-  ...readingLooks,
   ...saleLooks,
   ...stockLooks,
+  ...backupLooks,
+  ...backupTestLooks,
 };

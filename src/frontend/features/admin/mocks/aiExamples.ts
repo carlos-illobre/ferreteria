@@ -1,8 +1,9 @@
-// RF-GE-10 mocks: the invented photos for the AI test, all 20 in, for whoever has «Parámetros»; /admin?aiExamples=ready
-// shows them (without it, as while they are being gathered: none). The photos are drawings of a paper.
-import { canDo } from "@domain/Access/canDo";
-import type { AiExamplesData } from "@shared/admin/types";
-import type { ShownExample } from "@shared/anomalies/types";
+// RF-GE-10 mocks: the invented photos for the AI test, all 20 in, and their notice, for Administración's part of
+// whoever has «Parámetros»; /admin?aiExamples=ready shows them (without it, as while they are being gathered: none).
+// The photos are drawings of a paper.
+import type { AdminParts } from "@shared/admin/types";
+import { noticeKinds } from "@shared/notices/noticeKinds";
+import type { ShownExample } from "@shared/reading/types";
 
 const paper = (heading: string, lines: number): string =>
   `data:image/svg+xml,${encodeURIComponent(
@@ -81,17 +82,18 @@ const examplesOf = ([, one, heading, count, facts]: Kind): ShownExample[] =>
 
 const isReady = (): boolean => new URLSearchParams(globalThis.location?.search).get("aiExamples") === "ready";
 
-export const getAiExamples = async (): Promise<AiExamplesData> =>
-  canDo("params.edit") && isReady()
+// ADR-0052 §2: the groups and the notice, only when asked for.
+export const mockAiExamples = (): Required<Pick<AdminParts, "aiExamples" | "notices">> | null =>
+  isReady()
     ? {
-        groups: kinds.map((kind) => ({ name: kind[0], examples: examplesOf(kind) })),
+        aiExamples: kinds.map((kind) => ({ name: kind[0], examples: examplesOf(kind) })),
         notices: [
           {
             id: "notice-ai",
-            place: "aiExamples",
-            text: "Ya están las fotos para la prueba de IA: revisá que lo cargado coincida con cada foto.",
+            place: noticeKinds.aiExamples.place,
+            text: noticeKinds.aiExamples.text({}),
             when: "Hoy, 08:30",
           },
         ],
       }
-    : { groups: [], notices: [] };
+    : null;
