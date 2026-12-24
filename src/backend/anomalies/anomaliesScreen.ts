@@ -65,7 +65,7 @@ const anomalyOf = (row: AnomalyRow, { now, lookup, emails, viewer }: Shown): Ano
   };
   return {
     id: row.id,
-    ...anomalyLooks[type]({ ...facts, ...lookup }),
+    ...anomalyLooks[type]({ ...facts, ...lookup, now }),
     when: whenText(new Date(row.createdAt), now),
     daysAgo: daysBetween(row.day, today),
     who,

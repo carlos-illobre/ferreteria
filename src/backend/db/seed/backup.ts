@@ -1,7 +1,10 @@
 // The invented record of «Copias de seguridad» (CU-20, RF-CF-12, RF-CF-20) for `pnpm dev:full` and the end-to-end
 // tests: yesterday's copies in the shop's hours, one without changes, the closing copy, a restore test and an alert.
-// No connection with Drive: the server shows them without Drive connected (or without the copies configured).
+// And, in Anomalías, three of the copies (RF-CF-13), older than that record: one that shrank, one that failed and a
+// restore test that failed. No connection with Drive: the server shows them without Drive connected (or without the copies configured).
 import type { Kysely } from "kysely";
+import { openAnomaly } from "@backend/app/openAnomaly";
+import type { TypedAnomaly } from "@shared/anomalies/types";
 import type { Database } from "../schema";
 
 type Run = Database["backup_run"];
@@ -42,6 +45,42 @@ const run = (clock: Date, n: number, more: Partial<Run> & { hoursAgo: number }):
   };
 };
 
+const openAnomalies = async (db: Kysely<Database>, clock: Date): Promise<void> => {
+  const at = (hoursAgo: number): string => hoursBefore(clock, hoursAgo);
+  const opened: (TypedAnomaly & { hoursAgo: number })[] = [
+    {
+      hoursAgo: 140,
+      type: "backupTestFailed",
+      data: {
+        ...{ isCopyBad: true, startedAt: at(140), reason: "testDownloadChanged" },
+        ...{ copyKind: "diaria", copyAt: at(142) },
+      } as const,
+    },
+    {
+      hoursAgo: 50,
+      type: "backupCopyFailed",
+      data: {
+        startedAt: at(50),
+        reason: "noSpace",
+        room: { freePercent: 7, neededPercent: 10 },
+        lastGoodAt: at(52),
+      },
+    },
+    {
+      hoursAgo: 48,
+      type: "backupSizeJump",
+      data: { startedAt: at(48), beforeBytes: 48_000_000, bytes: 11_000_000, percent: 77 },
+    },
+  ];
+  for (const { hoursAgo, ...anomaly } of opened)
+    await openAnomaly(db, {
+      ...anomaly,
+      key: `seed-${hoursAgo}`,
+      subject: "Copias de seguridad",
+      ...{ originId: null, userId: null, now: new Date(at(hoursAgo)) },
+    });
+};
+
 export const seed = async (db: Kysely<Database>, clock: Date): Promise<void> => {
   await db
     .insertInto("backup_run")
@@ -62,4 +101,5 @@ export const seed = async (db: Kysely<Database>, clock: Date): Promise<void> => 
       }),
     ])
     .execute();
+  await openAnomalies(db, clock);
 };

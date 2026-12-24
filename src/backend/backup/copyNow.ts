@@ -6,6 +6,7 @@ import type { Context } from "hono";
 import type { CopyNowAnswer } from "@shared/backup/types";
 import { securityLimits } from "@shared/security/securityLimits";
 import type { AppEnv } from "@backend/app/appEnv";
+import { auditSummary } from "@backend/app/audit";
 import { events } from "@backend/app/events";
 import { configuredBackups } from "./backupConfig";
 import { freeSpacePercent } from "./freeSpace";
@@ -29,7 +30,10 @@ export const copyNow = async (c: Context<AppEnv>): Promise<CopyNowAnswer> => {
   const context = { db, clock, filesDir, env: process.env, google, ...disk };
   const started = await startCopy(context, "manual");
   // Configured here means a target too: only another run in the slot is left.
-  if (typeof started === "string") return { isAlreadyRunning: started === "busy" };
+  if (typeof started === "string") {
+    auditSummary({ rejected: "copy_already_running" });
+    return { isAlreadyRunning: started === "busy" };
+  }
   void afterCopy(started.done);
   return { isAlreadyRunning: false };
 };

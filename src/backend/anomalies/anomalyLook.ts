@@ -26,6 +26,8 @@ export interface LookFacts {
   on: string;
   // «25/11» once it closed by itself; null while open.
   closedOn: string | null;
+  // When it is read, for the instants a look says («Ayer, 10:00»).
+  now: Date;
 }
 
 export type AnomalyLook = Pick<Anomaly, "kind" | "title" | "what" | "detail" | "fix" | "alt" | "origin">;

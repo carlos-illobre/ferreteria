@@ -80,18 +80,24 @@ const reportMissing = async (run: CopyRun, listed: readonly DriveFile[]): Promis
   const ids = new Set(listed.map(({ id }) => id));
   const kept = await run.db
     .selectFrom("backup_run")
-    .select(["id", "file_name", "drive_file_id"])
+    .select(["id", "file_name", "drive_file_id", "copy_kind as copyKind", "started_at as copyAt"])
     .where("operation", "=", "copy")
     .where("status", "=", "done")
     .where("trashed_at", "is", null)
     .where("missing_at", "is", null)
+    .$narrowType<{ copyKind: BackupCopyKind }>()
     .execute();
   const now = run.clock();
   for (const copy of kept.filter(({ drive_file_id }) => drive_file_id !== null && !ids.has(drive_file_id))) {
+    const { copyKind, copyAt } = copy;
     await reportBackupProblem(run.db, {
       reason: "copyMissing",
       params: { name: String(copy.file_name) },
       now,
+      anomaly: async () => ({
+        type: "backupCopyMissing",
+        data: { copyKind, copyAt, seenAt: now.toISOString() },
+      }),
     });
     await run.db
       .updateTable("backup_run")

@@ -1366,7 +1366,7 @@ RF-US-29) — M · hecha
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
   aceptó de forma explícita.
 
-**C17 · Conectar con auditoría y anomalías** (RF-CF-13, RF-CF-20, RNF-25, ADR-0048 §11.9 y §11.10) — S · pendiente
+**C17 · Conectar con auditoría y anomalías** (RF-CF-13, RF-CF-20, RNF-25, ADR-0048 §11.9 y §11.10) — S · hecha
 - **Depende de:**
   - C16;
   - el módulo de auditoría conectado (H3; `audit(...)` en las rutas);

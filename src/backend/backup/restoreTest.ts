@@ -9,37 +9,25 @@ import type { Migration } from "kysely/migration";
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import { secretsDirOf } from "@backend/app/secretFiles";
 import { migrationFiles } from "@backend/db/migrationFiles";
-import { checkCopy, type CopyCheckFailure } from "./checkCopy";
+import { checkCopy } from "./checkCopy";
 import type { CopyContext } from "./copyRun";
-import { copyTargetOf, type CopyTarget } from "./copyTarget";
+import { copyTargetOf } from "./copyTarget";
 import type { DriveClient } from "./drive/driveClient";
 import { DriveError } from "./drive/driveError";
 import type { DriveFile } from "./drive/driveFile";
 import { openDrive } from "./drive/openDrive";
 import { forgetCutDrive } from "./forgetCutDrive";
-import { hasRoom } from "./hasRoom";
 import { readBackupSettings } from "./readBackupSettings";
-import { reportBackupProblem } from "./reportBackupProblem";
+
+import { roomLack } from "./roomLack";
 import { startBackupRun } from "./startBackupRun";
-import { copyWords, testedCopies, type TestedCopy } from "./testedCopies";
+import { testedCopies, type TestedCopy } from "./testedCopies";
+import { alertSlow, endTest, testStopped } from "./testProblems";
+import type { FailedCopy, TestRun } from "./testRun";
 
 // busy: a copy or another test is running; noCopies: no good copy to test yet; unconfigured: the server lacks
 // BACKUP_APP or BACKUP_ENVIRONMENT.
 export type TestOutcome = "done" | "failed" | "busy" | "noCopies" | "unconfigured";
-
-interface TestRun extends CopyContext {
-  target: CopyTarget;
-  runId: string;
-  startedAt: Date;
-  // data/restore-test/: each downloaded copy while it is checked.
-  work: string;
-  migrations: Record<string, Migration>;
-}
-
-interface Failed {
-  copy: TestedCopy;
-  reason: Exclude<CopyCheckFailure, "otherTarget">;
-}
 
 const folderOf = async (run: TestRun): Promise<string> => {
   const connection = await run.db.selectFrom("backup_drive").select("folder_id").executeTakeFirst();
@@ -59,7 +47,7 @@ const testOne = async (
   run: TestRun,
   { drive, files }: Testing,
   copy: TestedCopy,
-): Promise<Failed["reason"] | null> => {
+): Promise<FailedCopy["reason"] | null> => {
   await rm(run.work, { recursive: true, force: true });
   await mkdir(run.work, { recursive: true });
   const bytes = await drive.download(copy.driveFileId);
@@ -81,7 +69,7 @@ const testOne = async (
   return failure === "otherTarget" ? "testDownloadChanged" : failure;
 };
 
-const testAll = async (run: TestRun, settings: BackupSettingValues): Promise<Failed[]> => {
+const testAll = async (run: TestRun, settings: BackupSettingValues): Promise<FailedCopy[]> => {
   const drive = await openDrive({
     ...run.google,
     settings,
@@ -89,7 +77,7 @@ const testAll = async (run: TestRun, settings: BackupSettingValues): Promise<Fai
     secretsDir: secretsDirOf(run.filesDir),
   });
   const testing = { drive, files: await drive.list(await folderOf(run)) };
-  const failed: Failed[] = [];
+  const failed: FailedCopy[] = [];
   for (const copy of await testedCopies(run.db)) {
     const reason = await testOne(run, testing, copy);
     if (reason) failed.push({ copy, reason });
@@ -97,36 +85,10 @@ const testAll = async (run: TestRun, settings: BackupSettingValues): Promise<Fai
   return failed;
 };
 
-// The first copy that failed ends the run; another one is an alert of its own.
-const endTest = async (run: TestRun, failed: Failed[]): Promise<void> => {
-  const now = run.clock();
-  for (const [index, { copy, reason }] of failed.entries()) {
-    const problem = { reason, params: { copy: copyWords(copy) }, now };
-    await reportBackupProblem(run.db, index === 0 ? { ...problem, runId: run.runId } : problem);
-  }
-  await run.db
-    .updateTable("backup_run")
-    .set({ status: "done", busy: null, finished_at: now.toISOString() })
-    .where("id", "=", run.runId)
-    .where("busy", "=", 1)
-    .execute();
-};
-
-const alertSlow = async (run: TestRun, settings: BackupSettingValues): Promise<void> => {
-  const now = run.clock();
-  const minutes = Math.floor((now.getTime() - run.startedAt.getTime()) / 60_000);
-  if (minutes <= settings.backupTestSlowMinutes) return;
-  await reportBackupProblem(run.db, { reason: "testSlow", params: { minutes }, now });
-};
-
-const noSpace = async (run: TestRun): Promise<"failed"> => {
-  await reportBackupProblem(run.db, { runId: run.runId, reason: "noSpace", params: {}, now: run.clock() });
-  return "failed";
-};
-
 const test = async (run: TestRun): Promise<"done" | "failed"> => {
   const settings = await readBackupSettings(run.db, run.target.environment);
-  if (!(await hasRoom(run, settings))) return noSpace(run);
+  const room = await roomLack(run, settings);
+  if (room) return testStopped(run, "noSpace", room);
   const failed = await testAll(run, settings);
   await endTest(run, failed);
   await alertSlow(run, settings);
@@ -138,8 +100,7 @@ const testFailed = async (run: TestRun, error: unknown): Promise<"failed"> => {
   if (!isDrive) console.error("A restore test failed:", error);
   const reason = isDrive ? error.reason : "testFailed";
   await forgetCutDrive(run.filesDir, reason);
-  await reportBackupProblem(run.db, { runId: run.runId, reason, params: {}, now: run.clock() });
-  return "failed";
+  return testStopped(run, reason);
 };
 
 type NotStarted = Exclude<TestOutcome, "done" | "failed">;
