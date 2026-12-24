@@ -2,6 +2,7 @@
 // has «Actividad». /admin?audit=lowered starts with the years lowered to 3, waiting their 7 days, and its notice.
 import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
+import { HttpError } from "@lib/http/HttpError";
 import { canDo } from "@domain/Access/canDo";
 import type { PermissionNotice } from "@shared/notices/types";
 import { auditSettings } from "@shared/audit/auditSettings";
@@ -31,6 +32,9 @@ export const saveAuditKeeping = async (
 ): Promise<AuditKeeping | null> => {
   void key;
   const now = state.get();
+  // /admin?audit=stale: someone changed them since the card was shown (S4 UI-6, UI-7).
+  if (new URLSearchParams(globalThis.location?.search).get("audit") === "stale")
+    throw new HttpError({ kind: "saveFailed", status: 409, code: "keeping_changed", message: "changed" });
   const years = changed.years ?? now.years.value;
   const isLowering = years < now.years.initial;
   state.set({

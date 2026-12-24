@@ -246,15 +246,28 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
     en PostgreSQL.
   - Después lee la cabeza, escribe la entrada y sus cambios y guarda la cabeza nueva.
 - **Revisión:**
-  - `verifyChain` recorre desde el último corte (`pruned_seq`, `pruned_hash`) y dice cuántas revisó o la primera que
-    no coincide;
-  - «Revisar el registro» (P-21) la corre;
-  - la tarea del día la corre entera cada N días (RF-AU-16) y, si no coincide, abre la anomalía de §5;
+  - `verifyChain` recorre desde el último corte (`pruned_seq`, `pruned_hash`) y dice cuántas revisó antes de la primera
+    que no coincide, y cada una que no coincide (hasta 100): después de un eslabón roto sigue desde esa entrada como
+    está guardada, así un cambio posterior también se ve. Entre páginas cede el turno, para no frenar otros pedidos;
+  - la aplicación además exige lo que ya sabía (`audit_chain_check`): que la cabeza no retroceda y que la entrada que
+    vio en su última revisión siga con el mismo `hash`, y que el corte sea el que dejó su propio borrado de vencidas
+    (ninguno mientras no borró nada). Así, borrar las últimas entradas y mover la cabeza, o borrar las primeras y mover
+    el corte, se nota sin rehacer ningún `hash`;
+  - «Revisar el registro» (P-21) la corre; la tarea del día, entera cada N días (RF-AU-16), y abre la anomalía de §5 por
+    cada entrada desde la que no coincide. Una revisión y el borrado de vencidas nunca corren a la vez: un borrado en
+    el medio se vería como un eslabón roto;
   - con unas 33.000 entradas por año, son menos de 3 s a los 10 años.
-- **Copias:** los metadatos de cada copia (ADR-0048 §4) suman `audit: { seq, hash }`, la cabeza al copiar. Comparar
-  una copia vieja con la base muestra si alguien rehízo la cadena hacia atrás.
-- **Límite honesto:** el administrador del servidor puede cambiar la base y rehacer la cadena entera; solo lo muestra
-  compararla con una copia. Lo que escribe con `sql.sh`, una herramienta de emergencia, no se registra.
+- **Copias:** los metadatos de cada copia (ADR-0048 §4) suman `audit: { seq, hash }`, la cabeza al copiar. Después de
+  cada copia buena, la aplicación compara el final de la cadena de las 3 copias anteriores que siguen en Drive con la
+  base, usando la sesión de Drive que la copia ya abrió: si esa entrada tiene otro `hash`, alguien rehízo la cadena
+  hacia atrás. Un final de otra línea de tiempo (una copia restaurada después) no dice nada. Sin Drive conectado no se
+  compara, y la revisión de la cadena sigue igual.
+- **Límite honesto:** quien controla el servidor puede cambiar la base, rehacer la cadena entera y también lo que la
+  aplicación sabía de ella; lo nota la comparación con las copias de Drive, pero solo hasta el final de la última copia,
+  y quien controla el servidor tiene también la sesión de Drive, así que podría cambiar las copias. Lo que no puede
+  cambiar es una copia que ya se bajó o se guardó fuera (`resguardo-produccion/`, la copia anual): compararla a mano
+  es la prueba final (la guía del servidor dice cómo). Lo que escribe con `sql.sh`, una herramienta de emergencia, no
+  se registra.
 
 ### 7. Cuánto se guarda
 - En Administración, con permiso exclusivo `audit.manage` y confirmación. Inicial 10 años; mínimo 2 y máximo 10, en

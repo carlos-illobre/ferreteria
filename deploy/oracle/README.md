@@ -587,6 +587,27 @@ sudo <clon>/deploy/sql.sh --instalacion ferrebress "update authorized_user set r
 Cada línea se puede repetir sin problema. La del dueño no se desactiva así: vuelve en el próximo arranque
 ([Cambiar el correo del dueño](#cambiar-el-correo-del-dueño)).
 
+**Lo que se hace con `sql.sh` no queda en Actividad** (ADR-0050 §6): no lo hizo nadie desde la aplicación. Por eso
+es solo para emergencias. Nunca tocar las tablas `audit_*` ni `audit_chain_check`: un cambio ahí lo nota la revisión
+del registro y abre «Registro cambiado por fuera de la aplicación».
+
+### Comparar el registro de actividad con una copia
+
+Cuando Anomalías muestra «Registro cambiado por fuera de la aplicación», o para comprobarlo con una copia guardada
+fuera (la de `resguardo-produccion/` o la anual), que nadie con acceso al servidor pudo cambiar:
+
+1. Bajar de Drive el `.json` de una copia de antes de la fecha de la anomalía (o la de `resguardo-produccion/`).
+2. Leer en él `audit.seq` y `audit.hash`: el final de la cadena del registro cuando se copió.
+3. Buscar esa entrada en la base:
+
+   ```sh
+   sudo <clon>/deploy/sql.sh "select seq, hash, at from audit_entry where seq = ?" <audit.seq>
+   ```
+
+4. Si el `hash` es el mismo, el registro hasta esa entrada es el de la copia. Si es otro, o la entrada no está y
+   `select pruned_seq from audit_head` es menor que `audit.seq`, alguien cambió el registro por fuera de la
+   aplicación: lo de esa copia es lo que pasó. Guardar la copia y la base actual antes de tocar nada.
+
 ### Recuperar el SuperAdministrador
 
 `OWNER_EMAIL` es la cuenta del dueño: en cada arranque (un reinicio, un despliegue, la máquina que arranca) queda

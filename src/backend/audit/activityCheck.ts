@@ -15,8 +15,7 @@ export const activityCheck = async (db: Kysely<Database>, now: Date): Promise<Ac
   const brokenAt = broken[0];
   if (brokenAt === undefined)
     return { isWhole: true, checked, since: dayWords(since === null ? now : new Date(since)) };
-  if (brokenAt.at === null)
-    return { isWhole: false, brokenAt: "el final del registro, donde faltan entradas," };
+  if (brokenAt.at === null) return { isWhole: false, brokenAt: null };
   const at = new Date(brokenAt.at);
   return { isWhole: false, brokenAt: `la entrada del ${dayWords(at)} a las ${shopClock(at)}` };
 };

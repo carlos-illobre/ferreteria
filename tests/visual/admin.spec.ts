@@ -158,3 +158,14 @@ test("activity kept, lowered", async ({ page }) => {
   await keeping(page);
   await shot(page, "admin-activity-lowered");
 });
+
+// S4 UI-6, UI-7: someone changed the numbers since the card was shown: nothing is saved and it says so.
+test("activity kept, changed meanwhile", async ({ page }) => {
+  await open(page, "/admin?audit=stale", { ready: "Quién puede entrar" });
+  await keeping(page);
+  await page.getByRole("button", { name: "Cambiar", exact: true }).click();
+  await page.getByLabel("Se guarda", { exact: true }).fill("8");
+  await page.getByRole("dialog").getByRole("button", { name: "Guardar", exact: true }).click();
+  await page.getByText("Otra persona cambió cuánto se guarda la actividad", { exact: false }).waitFor();
+  await shot(page, "admin-activity-stale");
+});

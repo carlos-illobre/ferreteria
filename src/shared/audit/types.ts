@@ -100,5 +100,6 @@ export interface ActivityChoices {
 }
 
 // «Revisar el registro» (RF-AU-13): whole, with how many and since when, or where it stops matching.
+// brokenAt null: the last entries are missing, so there is no entry, nor day, to name (S4 UI-18).
 export type ActivityCheck =
-  { isWhole: true; checked: number; since: string } | { isWhole: false; brokenAt: string };
+  { isWhole: true; checked: number; since: string } | { isWhole: false; brokenAt: string | null };

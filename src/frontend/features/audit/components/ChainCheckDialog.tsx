@@ -36,19 +36,26 @@ const Result = ({ check }: { check: ActivityCheck | undefined }): JSX.Element =>
         </p>
       </Empty>
     );
-  return (
-    <div class={styles.broken}>
-      <Empty icon="shield-alert" iconSize="xl" badgeMotion="pop" isEntering>
-        <p class={styles.lead}>
-          {`Alguien cambió el registro por fuera de la aplicación: ${check.brokenAt} no coincide.`}
-        </p>
-      </Empty>
-      <Notice tone="info" icon="archive" isInline>
-        Para ver qué cambió, compará con una copia de seguridad de antes de ese día.
-      </Notice>
-    </div>
-  );
+  return <Broken brokenAt={check.brokenAt} />;
 };
+
+// S4 UI-18: when the last entries are missing there is no entry, nor day, to name.
+const Broken = ({ brokenAt }: { brokenAt: string | null }): JSX.Element => (
+  <div class={styles.broken}>
+    <Empty icon="shield-alert" iconSize="xl" badgeMotion="pop" isEntering>
+      <p class={styles.lead}>
+        {brokenAt === null
+          ? "Alguien cambió el registro por fuera de la aplicación: faltan las últimas entradas."
+          : `Alguien cambió el registro por fuera de la aplicación: ${brokenAt} no coincide.`}
+      </p>
+    </Empty>
+    <Notice tone="info" icon="archive" isInline>
+      {brokenAt === null
+        ? "Para ver qué falta, compará con la última copia de seguridad."
+        : "Para ver qué cambió, compará con una copia de seguridad de antes de ese día."}
+    </Notice>
+  </div>
+);
 
 // The check, null while it failed; asked again with «Reintentar».
 const useCheck = (): { check: ActivityCheck | null | undefined; retry: () => void } => {

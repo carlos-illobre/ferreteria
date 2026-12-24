@@ -69,11 +69,13 @@ context, nothing recorded.
 - **`readEntry(db, id)` → `AuditEntryDetail | null`**: one entry with its group, where, reasons, its changes in
   order (`AuditEntryChange`: table, key, kind and fields as stored) and its targets. Field and table names in words
   come from the host's own `TableDeclaration.names`; the module returns the column names.
-- **`verifyChain(db)` → `ChainCheck { ok, checked, since, brokenAt }`**: walks the chain from the last cut
-  (`pruned_seq`, `pruned_hash`) up to the head, 1000 entries at a time, hashing each again with `chainHash`.
-  `checked` is how many matched, `since` the `at` of the first one checked (null with none), `brokenAt` the first
-  that does not match (`{ seq, id, at }`): an entry changed, deleted (the next one), put in from outside (also past
-  the head), or the last ones missing (`id` and `at` null). Some 330,000 entries (ten years at 150 a day) take
+- **`verifyChain(db, { pause? })` → `ChainCheck { ok, checked, since, brokenAt, broken }`**: walks the chain from the
+  last cut (`pruned_seq`, `pruned_hash`) up to the head, 1000 entries at a time, hashing each again with `chainHash`,
+  and awaits `pause` between pages (the host yields its turn there). `checked` is how many matched before the first
+  that does not, `since` the `at` of the first one checked (null with none), `brokenAt` the first that does not match
+  (`{ seq, id, at }`): an entry changed, deleted (the next one), put in from outside (also past the head), or the last
+  ones missing (`id` and `at` null); `broken` every one that does not, up to 100: after a broken link it goes on from
+  that entry as stored, so a later change shows too. Some 330,000 entries (ten years at 150 a day) take
   seconds.
 - **`pruneEntries(db, { before, max })` → how many went**: deletes the oldest entries written before `before`, at
   most `max`, with their changes and targets, only as a run from the oldest one, in one transaction; the last one
