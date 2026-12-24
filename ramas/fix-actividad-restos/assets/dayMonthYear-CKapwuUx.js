@@ -1,0 +1,1 @@
+import{Gr as e}from"./index-DGaTaf07.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
