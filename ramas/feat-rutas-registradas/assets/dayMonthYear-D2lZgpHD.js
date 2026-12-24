@@ -1,0 +1,1 @@
+import{Lr as e}from"./index-_yti_0-K.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};

@@ -1,0 +1,1 @@
+import{gi as e,mi as t,ni as n,pi as r,vi as i}from"./index-_yti_0-K.js";var a=({name:a,children:o})=>{let[s,c]=t(null);return r(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&i(n(e,{children:o}),s)};export{a as t};

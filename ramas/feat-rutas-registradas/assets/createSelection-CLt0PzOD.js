@@ -1,0 +1,1 @@
+import{di as e,li as t}from"./index-_yti_0-K.js";var n=(n,r)=>{let i=typeof r==`object`&&r?r:e(r);return{openId:i,pageId:e(null),opened:t(()=>n.value.find(({id:e})=>e===i.value)??n.value[0]??null)}};export{n as t};
