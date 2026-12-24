@@ -198,7 +198,8 @@ Todas bajo `/api/processes`, cada una con su `allow` como primer manejador:
 | `POST /restore` | `processes.edit` | `{ id, version, from }` |
 | `POST /delete` | `processes.delete` | `{ id, version }`, con envío diferido y Deshacer (ADR-0027 §3) |
 
-- Cada escritura manda `processesChanged { id }` por el canal de eventos (ADR-0030) a quien tiene `processes.view`.
+- Cada escritura manda `processesChanged { id, by }` (by: el nombre de quien lo hizo, como lo muestra la lista) por el
+  canal de eventos (ADR-0030) a quien tiene `processes.view`.
 - Rechazos (`BpmnError`):
   - 400: `not_bpmn`, `unsupported_elements` (con la lista), `too_many_participants`, `nested_lanes`,
     `no_diagram_drawing`, `broken_diagram`, `doctype_not_allowed`;

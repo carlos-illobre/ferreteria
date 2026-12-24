@@ -21,6 +21,7 @@ import {
   listenAccountRemoved,
   listenPermissionsChanged,
 } from "@features/login/api";
+import { forgetKeptDrawing } from "@features/processes/forgetKeptDrawing";
 import { forgetKeptSale } from "@features/sell/keptSale";
 import type { Account, SignedInAccount } from "@shared/login/types";
 import { findScreen } from "./findScreen";
@@ -77,6 +78,7 @@ const leaveRemoved = async (): Promise<void> => {
   dropFailures();
   dropWaiting();
   forgetKeptSale();
+  forgetKeptDrawing();
   await forgetCatalog();
   if (isTopPage()) toIngreso();
 };
@@ -149,6 +151,7 @@ const ensureLoaded = (): void => {
 const signOut = (): void => {
   dropFailures();
   forgetKeptSale();
+  forgetKeptDrawing();
   void forgetCatalog();
   void sendWaiting()
     .then(deleteSession)

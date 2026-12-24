@@ -9,9 +9,8 @@ import { readBpmn } from "@modules/bpmn/shared/readBpmn";
 import { emptyModel } from "@modules/bpmn/shared/emptyModel";
 import type { BpmnModel, BpmnRefusal } from "@modules/bpmn/shared/types";
 import { isMotionReduced } from "@modules/ui-kit/client/motion/isMotionReduced";
-import { paramCatalog } from "@shared/admin/paramCatalog";
-import { processLimits } from "@shared/processes/processLimits";
 import { useViewport } from "@modules/ui-kit/client/ui/index";
+import { canvasLimits as limits } from "../canvasLimits";
 import { canvasWords } from "../canvasWords";
 import styles from "./DiagramCanvas.module.css";
 
@@ -22,8 +21,6 @@ export interface DiagramCanvasProps {
   onChange?: ((model: BpmnModel) => void) | undefined;
   onRefusal?: ((refusal: BpmnRefusal) => void) | undefined;
 }
-
-const limits = processLimits(paramCatalog.diagramVersions.initial);
 
 // What the server stored is always drawable; anything else draws an empty diagram rather than breaking the screen.
 const modelOf = (xml: string): BpmnModel => {

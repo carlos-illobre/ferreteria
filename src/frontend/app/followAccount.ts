@@ -10,6 +10,7 @@ import { dropWaiting } from "@modules/ui-kit/client/ui/Toast/dropWaiting";
 import { canAny } from "@modules/access/shared/can";
 import type { PermissionId } from "@modules/access/shared/types";
 import { catalogReader } from "@domain/DeviceCatalog/deviceCatalog";
+import { forgetKeptDrawing } from "@features/processes/forgetKeptDrawing";
 import { forgetKeptSale } from "@features/sell/keptSale";
 import { catalogReaders } from "@shared/catalog/catalogReaders";
 import type { SignedInAccount } from "@shared/login/types";
@@ -53,16 +54,23 @@ const changedOnScreen = (before: WhoWasIn, isOther: boolean, now: ReadonlySet<Pe
 // operation still waiting for its «Deshacer» (dropped unsent, never sent in the new one's name).
 const forgetOther = (): void => {
   forgetKeptSale();
+  forgetKeptDrawing();
   answerConfirm(false);
   dropFailures();
   dropWaiting();
+};
+
+// What the same account can no longer use: the sale without «Cobrar», the drawing without «Cambiar procesos».
+const forgetLacking = (now: ReadonlySet<PermissionId>): void => {
+  if (!now.has("sell.charge")) forgetKeptSale();
+  if (!now.has("processes.edit")) forgetKeptDrawing();
 };
 
 export const followAccount = (before: WhoWasIn, { account, permissions }: SignedInAccount): void => {
   const isOther = wasOnDevice(account.email) || wasOnScreen(before, account.email);
   const now = new Set(permissions);
   if (isOther) forgetOther();
-  else if (!now.has("sell.charge")) forgetKeptSale();
+  else forgetLacking(now);
   void catalogReader(canAny(now, catalogReaders), isOther);
   if (changedOnScreen(before, isOther, now)) screenReload.value += 1;
 };

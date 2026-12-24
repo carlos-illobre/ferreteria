@@ -1,10 +1,12 @@
 // CU-22 RF-PN-01 RF-PN-05 RF-PN-06 RF-PN-08: opening a diagram, editing it and leaving the editor, and what the screen
 // does when someone else saves or deletes the open one.
+import { canDo } from "@domain/Access/canDo";
 import type { BpmnModel } from "@modules/bpmn/shared/types";
-import { getProcessesData } from "./api";
+import type { DiagramRow } from "@shared/processes/types";
 import type { Processes } from "./createProcesses";
 import { diagramOf } from "./diagramOf";
-import type { DiagramChange } from "./processesTypes";
+import { listOf, ownWritesDone } from "./ownWrites";
+import type { DiagramChange, HeardChange, OpenDiagram } from "./processesTypes";
 
 export interface ProcessActions {
   open: (id: string) => Promise<void>;
@@ -13,7 +15,7 @@ export interface ProcessActions {
   changed: (model: BpmnModel) => void;
   finishEdit: () => void;
   leave: () => void;
-  hear: (change: DiagramChange) => Promise<void>;
+  hear: (heard: HeardChange) => Promise<void>;
   // RF-PN-08: after someone else deleted the open one: the computer opens the first of the list, the phone goes back.
   dropGone: () => Promise<void>;
 }
@@ -33,12 +35,31 @@ const stopEditing = (store: Processes): void => {
   store.canRedo.value = false;
 };
 
-// RF-PN-08: the list follows at once; the one open says who did it, and whoever only looks sees the new drawing.
-const hear = async (store: Processes, change: DiagramChange): Promise<void> => {
-  store.diagrams.value = (await getProcessesData()).diagrams;
-  if (change.id !== store.openId.value) return;
+// RF-PN-08: the list follows at once. If the open one was saved past the version on screen, or is gone, it says who
+// did it (a deletion does not say who), and whoever only looks sees the new drawing. What this screen wrote itself
+// is not said: its own answer is waited for first.
+// What happened to the open one, if past what is on screen.
+const changeOf = (list: DiagramRow[], opened: OpenDiagram, by: string): DiagramChange | null => {
+  const { id, version } = opened;
+  const row = list.find((one) => one.id === id);
+  if (!row) return { id, kind: "deleted", by };
+  return row.version > version ? { id, kind: "saved", by: row.updatedBy } : null;
+};
+
+// Only for the one open, once its drawing is there.
+const openChange = (store: Processes, list: DiagramRow[], { id, by }: HeardChange): DiagramChange | null => {
+  const opened = store.opened.value;
+  return opened && opened.id === id && store.openId.value === id ? changeOf(list, opened, by) : null;
+};
+
+const hear = async (store: Processes, heard: HeardChange): Promise<void> => {
+  await ownWritesDone(store);
+  const list = await listOf(store);
+  store.diagrams.value = list;
+  const change = openChange(store, list, heard);
+  if (!change) return;
   store.heard.value = change;
-  if (change.kind === "saved" && !store.isEditing.value) await reload(store, change.id);
+  if (change.kind === "saved" && !store.isEditing.value) await reload(store, heard.id);
 };
 
 // RF-PN-08: what was deleted by someone else leaves the screen; on the computer the first one opens.
@@ -65,7 +86,7 @@ export const processActions = (store: Processes): ProcessActions => ({
     store.isPageOpen.value = false;
   },
   startEdit: () => {
-    store.isEditing.value = true;
+    store.isEditing.value = canDo("processes.edit");
   },
   changed: (model) => {
     store.edited.value = model;
@@ -83,6 +104,6 @@ export const processActions = (store: Processes): ProcessActions => ({
     const id = store.openId.value;
     if (id && store.heard.value?.kind !== "deleted") void reload(store, id);
   },
-  hear: (change) => hear(store, change),
+  hear: (heard) => hear(store, heard),
   dropGone: () => dropGone(store),
 });
