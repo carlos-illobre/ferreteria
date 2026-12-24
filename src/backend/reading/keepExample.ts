@@ -1,9 +1,9 @@
 // RF-GE-10, ADR-0034 §1: a photo typed by hand while no provider is chosen, once its screen confirms it: kept with
 // what was confirmed (its correct answer for the test) until its kind has its examples (6 delivery notes,
-// 6 invoices, 4 notebook pages, 4 receipts); with the 20th, Anomalías asks the owner to check them. Beyond its
-// kind's count, it goes as every photo. The count is read and written in one transaction (ADR-0022 §5).
+// 6 invoices, 4 notebook pages, 4 receipts); with the 20th, a notice asks whoever holds params.edit to check them in
+// Administración (ADR-0052 §2). Beyond its kind's count, it goes as every photo. The count is read and written in one transaction (ADR-0022 §5).
 import type { Kysely, Transaction } from "kysely";
-import { openAnomaly } from "@backend/app/openAnomaly";
+import { openNotice } from "@backend/app/openNotice";
 import type { Database } from "@backend/db/schema";
 import type { DocumentKind } from "@shared/reading/types";
 import type { DocumentOf } from "./documentSchemas";
@@ -45,11 +45,7 @@ const keep = async (trx: Transaction<Database>, { id, now }: Kept, { kind, answe
     .where("answer", "is", null)
     .executeTakeFirstOrThrow();
   if (numUpdatedRows === 0n) return false;
-  if ((await keptCount(trx)) === allExamples)
-    await openAnomaly(trx, {
-      ...{ type: "aiExamples", key: "aiExamples", subject: `${allExamples} fotos` },
-      ...{ data: { examples: allExamples }, originId: null, userId: null, now },
-    });
+  if ((await keptCount(trx)) === allExamples) await openNotice(trx, { kind: "aiExamples", params: {}, now });
   return true;
 };
 

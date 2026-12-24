@@ -1,8 +1,9 @@
-// The catalog of Ferrebress's anomaly kinds (RF-AN-03; ADR-0052 §1, §2 and §9, step 2): the 19 kinds of the MVP,
+// The catalog of Ferrebress's anomaly kinds (RF-AN-03; ADR-0052 §1, §2 and §9, step 2): the 16 kinds of the MVP that stay,
 // each under its own id, seen with anomalies.view and reviewed with anomalies.resolve, once per case; and how each
 // one reads from what its use case stores.
 import { describe, expect, it } from "vitest";
 import * as v from "valibot";
+import { genericKindIds } from "@modules/anomalies/shared/genericKinds";
 import {
   anomalyCatalog,
   anomalyKindsById,
@@ -45,7 +46,6 @@ const samples: { [T in Exclude<AnomalyType, BackupType>]: [data: AnomalyData<T>,
     "A-12: $ 1.200; P-0045: $ 1.000",
   ],
   readingCorrected: [{ receivingId: "r1" }, "Se corrigió lo que se leyó de la foto de un remito"],
-  aiExamples: [{ examples: 20 }, "Fotos guardadas: 20"],
   manualPrice: [
     { productId: "p1", manualPrice: 800, suggested: 1000, deviation: -20 },
     "Cobrado $ 800, sugerido $ 1.000",
@@ -55,8 +55,6 @@ const samples: { [T in Exclude<AnomalyType, BackupType>]: [data: AnomalyData<T>,
     { productId: "p1", chargedPrice: 1000, newPrice: 1100 },
     "Se cobró $ 1.000, el precio nuevo es $ 1.100",
   ],
-  saleVoided: [{ saleId: "v1", kind: "void", reason: "Se cobró dos veces" }, "Se cobró dos veces"],
-  paperSale: [{ saleId: "v1", day: "2026-12-15" }, "Del día 2026-12-15"],
   cashDifference: [
     { day: "2026-12-15", expectedCents: 150000, countedCents: 140000 },
     "Esperado $ 1.500, contado $ 1.400",
@@ -70,14 +68,25 @@ const samples: { [T in Exclude<AnomalyType, BackupType>]: [data: AnomalyData<T>,
 };
 
 describe("the anomaly catalog", () => {
-  it("RF-AN-03, ADR-0052 §2: the 19 kinds of the MVP and the copies', each under its own id", () => {
+  it("RF-AN-03, ADR-0052 §2: the 16 kinds of the MVP that stay and the copies', each under its own id", () => {
     const ids = [...Object.keys(samples), ...Object.keys(backupAnomalyKinds)];
-    expect([...anomalyCatalog.keys()].sort()).toEqual(ids.sort());
+    expect(Object.keys(anomalyKindsById).sort()).toEqual(ids.sort());
     for (const [id, kind] of Object.entries(anomalyKindsById)) expect(kind.id).toBe(id);
   });
 
-  it("ADR-0052 §9, step 2: every kind of the business is seen with anomalies.view and reviewed with anomalies.resolve, once per case", () => {
-    for (const kind of [...anomalyCatalog.values()].filter(({ id }) => id in samples))
+  it("RF-AN-03 RF-AN-04: the unexpected errors and security, each with its own permission, counted", () => {
+    const { serverError, screenError, suspiciousRequest, reportFlood } = genericKindIds;
+    const generic = [...anomalyCatalog.values()].filter(({ id }) => !(id in anomalyKindsById));
+    expect(generic.map(({ id, seeWith, reviewWith, repeat }) => [id, seeWith, reviewWith, repeat])).toEqual([
+      [serverError, "anomalies.errors", "anomalies.errors", "count"],
+      [screenError, "anomalies.errors", "anomalies.errors", "count"],
+      [suspiciousRequest, "anomalies.security", "anomalies.security", "count"],
+      [reportFlood, "anomalies.security", "anomalies.security", "count"],
+    ]);
+  });
+
+  it("RF-AN-04: every kind of the business is seen with anomalies.view and reviewed with anomalies.resolve, once per case", () => {
+    for (const kind of Object.values(anomalyKindsById).filter(({ id }) => id in samples))
       expect([kind.seeWith, kind.reviewWith, kind.repeat]).toEqual([
         "anomalies.view",
         "anomalies.resolve",

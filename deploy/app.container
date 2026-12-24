@@ -16,6 +16,10 @@ Environment=LISTEN_SOCKET=/run/web/http.sock
 # %h is the user's home: data/ (all the app's state, 700) and env (settings and secrets, 600).
 Volume=%h/data:@DATA_DIR@
 EnvironmentFile=%h/env
+# The copies' names (ADR-0048 §2 capa 2), from the installer's --ambiente (empty without it): here and not in env,
+# so editing env never changes the environment (S7 SRV-1). Environment= wins over EnvironmentFile=.
+Environment=BACKUP_APP=@BACKUP_APP@
+Environment=BACKUP_ENVIRONMENT=@ENVIRONMENT@
 # The image's user mapped to the app's user, so what it writes in data/ belongs to that user.
 UserNS=keep-id:uid=@IMAGE_UID@,gid=@IMAGE_UID@
 NoNewPrivileges=true

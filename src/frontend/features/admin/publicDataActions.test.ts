@@ -14,7 +14,7 @@ import { paramActions } from "./paramActions";
 
 vi.mock("./mocks/api", { spy: true });
 
-const inUse: PublicData = { contactEmail: "usuario1@ejemplo.com", issuesRepo: "usuario-de-prueba/pedidos" };
+const inUse: PublicData = { contactEmail: "usuario1@ejemplo.com" };
 const loaded = async () => {
   const admin = createAdmin(await api.getAdminData());
   return { ...admin, ...paramActions(admin) };
@@ -43,20 +43,20 @@ describe("«Datos públicos» in the store", () => {
     expect((await loaded()).hasPublic).toBe(false);
   });
 
-  it("RF-CF-16 RF-LP-02: a valid change waits for «Guardar cambios»; one that breaks its rule cannot be saved", async () => {
+  it("RF-CF-16: a valid change waits for «Guardar cambios»; one that breaks its rule cannot be saved", async () => {
     const store = await loaded();
     store.typePublic("contactEmail", "consultas@ejemplo.com");
     expect(store.changedPublic.value).toEqual(["contactEmail"]);
     expect(store.pendingCount.value).toBe(1);
-    store.typePublic("issuesRepo", "pedidos");
-    expect(store.invalidPublic.value).toEqual(["issuesRepo"]);
+    store.typePublic("contactEmail", "consultas@");
+    expect(store.invalidPublic.value).toEqual(["contactEmail"]);
     expect(store.hasInvalid.value).toBe(true);
   });
 
   it("ADR-0049 §4: emptying one is a change («Sin cargar»)", async () => {
     const store = await loaded();
-    store.typePublic("issuesRepo", "");
-    expect(store.changedPublic.value).toEqual(["issuesRepo"]);
+    store.typePublic("contactEmail", "");
+    expect(store.changedPublic.value).toEqual(["contactEmail"]);
     expect(store.hasInvalid.value).toBe(false);
   });
 
@@ -72,14 +72,18 @@ describe("«Datos públicos» in the store", () => {
 describe("saving «Datos públicos» (RF-CF-16)", () => {
   it("RF-CF-16: only the changed one goes, with the parameters; the fields show what the server answers", async () => {
     const store = await loaded();
-    store.typePublic("issuesRepo", "ferreteria/pedidos");
+    store.typePublic("contactEmail", "consultas@ejemplo.com");
     store.type("pcts0", "350");
     await store.save();
-    expect(api.savePublicData).toHaveBeenCalledWith({ issuesRepo: "ferreteria/pedidos" });
+    expect(api.savePublicData).toHaveBeenCalledWith({ contactEmail: "consultas@ejemplo.com" });
     expect(api.saveParams).toHaveBeenCalledWith({ pcts0: 350 });
-    expect(store.savedPublic.value).toEqual({ ...inUse, issuesRepo: "ferreteria/pedidos" });
+    expect(store.savedPublic.value).toEqual({ contactEmail: "consultas@ejemplo.com" });
     expect(store.pendingCount.value).toBe(0);
     expect(lastToast()?.undoneText).toBe("Volvieron los valores de antes");
+  });
+
+  it("S3 SRV-2: the GitHub project of the requests is not one of them: Claves de servicios sets it", async () => {
+    expect(Object.keys((await loaded()).typedPublic.value)).toEqual(["contactEmail"]);
   });
 
   it("RF-CF-16: without a change of its own, only the parameters go", async () => {

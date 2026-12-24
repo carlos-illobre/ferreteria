@@ -29,6 +29,8 @@ export interface BpmnCanvasProps {
   texts: BpmnCanvasTexts;
   limits: BpmnLimits;
   motion?: boolean;
+  // RF-PN-16: the smallest scale a drawing opens at, so its names can be read (a phone); «Ajustar» still shows it all.
+  readableScale?: number;
   onChange?: (model: BpmnModel) => void;
   onRefusal?: (refusal: BpmnRefusal) => void;
   ref?: Ref<BpmnCanvasApi>;
@@ -71,9 +73,9 @@ const marksOf = (state: CanvasState): DiagramMarks => ({
 });
 
 export const BpmnCanvas = (props: BpmnCanvasProps): JSX.Element => {
-  const { mode, texts, limits, onRefusal } = props;
+  const { mode, texts, limits, onRefusal, model: host, onChange, readableScale: readable } = props;
   const isEdit = mode === "edit";
-  const store = useCanvasStore({ model: props.model, isEdit, onChange: props.onChange });
+  const store = useCanvasStore({ model: host, isEdit, onChange, readable });
   const { state } = store;
   const motion = useMotion(props.motion !== false, state);
   const pointer = useCanvasPointer({ store, isEdit, limits, onRefusal });

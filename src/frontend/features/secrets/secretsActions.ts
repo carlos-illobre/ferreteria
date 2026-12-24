@@ -4,13 +4,14 @@
 // the person confirms again and the window stays with the key, to send it once more. Not confirmed, nothing changes.
 // S3 PAN-1 PAN-2: a key is never sent again from a notice: if it could not be sent, the window says so and keeps it,
 // «Probar y guardar» tries again, and closing the window drops it.
+// The GitHub project of the requests (S3 SRV-2) is no secret: it is sent as any action, and tested the same way.
 import { HttpError } from "@lib/http/HttpError";
 import { isCancelledRequest } from "@lib/http/isCancelledRequest";
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { SecretId } from "@shared/secrets/secretCatalog";
 import type { SaveSecretAnswer, SecretsData } from "@shared/secrets/types";
-import { deleteSecret, saveSecret } from "./api";
+import { deleteSecret, saveIssuesRepo, saveSecret } from "./api";
 import type { SecretAsking, Secrets } from "./createSecrets";
 import { secretLooks } from "./secretLooks";
 import { secretsReady, takeSecretLoading } from "./secretsReady";
@@ -22,6 +23,8 @@ export interface SecretsActions {
   close: () => void;
   save: (value: string) => Promise<void>;
   remove: () => Promise<void>;
+  // S3 SRV-2: the GitHub project of the requests, tested with the key in use.
+  saveRepo: (repo: string) => Promise<void>;
 }
 
 const capital = (words: string): string => words.charAt(0).toUpperCase() + words.slice(1);
@@ -110,6 +113,18 @@ const removeOf = (store: Secrets) => async (): Promise<void> => {
   await busy(store, () => saveOrRetry(send, { text: "No se pudo borrar la clave", retriedText: said }));
 };
 
+const saveRepoOf =
+  (store: Secrets) =>
+  async (repo: string): Promise<void> => {
+    const said = "Proyecto de GitHub guardado.";
+    const send = async (): Promise<void> => {
+      const answer = await saveIssuesRepo({ repo });
+      if (answer.isSaved) doneOf(store)(answer.data, said);
+      else store.refusal.value = answer.refusal;
+    };
+    await busy(store, () => saveOrRetry(send, { text: "No se pudo guardar el proyecto", retriedText: said }));
+  };
+
 export const secretsActions = (store: Secrets): SecretsActions => {
   const ask = askOf(store);
   return {
@@ -121,5 +136,6 @@ export const secretsActions = (store: Secrets): SecretsActions => {
     close: closeOf(store),
     save: saveOf(store),
     remove: removeOf(store),
+    saveRepo: saveRepoOf(store),
   };
 };

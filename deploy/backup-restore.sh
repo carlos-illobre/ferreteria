@@ -13,7 +13,9 @@
 # in preproduction, which keeps only the last one (ADR-0057 §3 «Disco»). The orders that change the database name the
 # installation (--instalacion, ADR-0057 §2): another name, or none, stops before anything. `bajar` leaves a copy the app
 # downloaded and checked in a folder of root's, outside the app's home. One restore, drill or download at a time (a
-# lock of root's in /run). data/secrets/ and the files are never touched. Root never writes inside the app's home
+# lock of root's in /run, 600). Whatever an order leaves in data/.restore/, and a copy half brought down, goes when it
+# ends, also when it is cut (Ctrl-C, the SSH connection lost), and data/.restore/ is emptied before each one starts
+# (S7 DEP-4, DEP-13); a cut never stops the swap of the database halfway. data/secrets/ and the files are never touched. Root never writes inside the app's home
 # itself (as_app, app-user.sh).
 #   sudo deploy/backup-restore.sh lista                         the copies in Drive, newest first
 #   sudo deploy/backup-restore.sh probar <copia>                the drill: checks it apart, touches nothing
@@ -39,6 +41,8 @@ RESTORE_LOCK=/run/$APP_NAME-restore.lock
 ADMIN_UID=0
 # The installation the order names (--instalacion).
 INSTALLATION=""
+# The files `bajar` is leaving in root's folder, until both are there.
+DOWNLOADING=()
 
 usage() {
   fail "Uso: sudo $0 lista | probar <copia> | probar-archivo <archivo.db.gz> | bajar <copia> <carpeta> | --instalacion <nombre> <copia> | --instalacion <nombre> desde-archivo <archivo.db.gz>"
@@ -63,23 +67,36 @@ regular_file() {
   [[ $(realpath -m -- "$1") != "$APP_HOME"/* ]] || fail "$1 está dentro de $APP_HOME: pasalo a una carpeta tuya. No se tocó nada."
 }
 
-# One restore, drill or download at a time (S2 DEP-2): another one in progress is refused before anything.
+# One restore, drill or download at a time (S2 DEP-2): another one in progress is refused before anything. The lock is
+# root's and 600: no other user can open it to hold it (S7 DEP-11). Once it is taken, what an earlier order left in
+# data/.restore/ goes, and so does what this one leaves, however it ends (S7 DEP-4, DEP-13).
 take_lock() {
+  (umask 077 && : >>"$RESTORE_LOCK")
+  chmod 600 "$RESTORE_LOCK"
   exec {RESTORE_LOCK_FD}>>"$RESTORE_LOCK"
   flock -n "$RESTORE_LOCK_FD" || fail "Ya hay una restauración, un simulacro o una copia bajando en curso: esperá que termine. No se tocó nada."
+  clean_up
+  trap clean_up EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
 }
 
-# An order that changes the database names the installation (ADR-0057 §2): run from the wrong clone, it stops.
-named_installation() {
-  [[ -n $INSTALLATION ]] || fail "Esta orden cambia la base: nombrá la instalación con --instalacion <nombre> (la que dice «Instalación:» arriba). No se tocó nada."
+# data/.restore/, and the files of a copy `bajar` did not finish leaving in root's folder.
+clean_up() {
+  local file
+  as_app rm -rf -- "$DATA/$RESTORE_DIR" || true
+  for file in "${DOWNLOADING[@]}"; do rm -f -- "$file" "$file.new"; done
 }
 
 # The admin's folder for a copy brought down (ADR-0057 §5): it exists, is not a link, is root's and 700, and is not
-# inside the app's home (whose user could swap a path there).
+# inside the app's home (whose user could swap a path there), nor inside any folder another user can change (S7
+# DEP-12).
 admin_folder() {
   [[ -d $1 && ! -L $1 ]] || fail "$1 no es una carpeta (o es un enlace): creala con «sudo install -d -m 700 <carpeta>». No se tocó nada."
   [[ $(stat -c %u:%a -- "$1") == "$ADMIN_UID:700" ]] || fail "$1 tiene que ser de root y 700 (solo root la abre). No se tocó nada."
   [[ $(realpath -- "$1") != "$APP_HOME"/* ]] || fail "$1 está dentro de $APP_HOME: usá una carpeta tuya. No se tocó nada."
+  root_only_path "$1"
 }
 
 # A file of the app's home into root's folder, 600: read by the app's user, so a link it swapped in reads only what that
@@ -93,6 +110,7 @@ copy_out() {
 download() {
   local name=$1 folder=$2 out=$RESTORE_DIR/out manifest
   manifest=${name%.db.gz}.json
+  DOWNLOADING=("$folder/$name" "$folder/$manifest")
   if ! in_app bajar "$name" "$APP_DATA_DIR/$out" ||
     ! copy_out "$DATA/$out/$name" "$folder/$name" || ! copy_out "$DATA/$out/$manifest" "$folder/$manifest"; then
     as_app rm -rf -- "$DATA/$RESTORE_DIR"
@@ -100,6 +118,7 @@ download() {
     fail "No se bajó la copia."
   fi
   as_app rm -rf -- "$DATA/$RESTORE_DIR"
+  DOWNLOADING=()
   echo "La copia quedó en $folder/$name, con $manifest al lado (solo root los lee). Llevala a preproducción con «probar-archivo» o «desde-archivo», y al terminar borrá los dos archivos."
 }
 
@@ -124,6 +143,8 @@ bring_in() {
   [[ -e $manifest || -L $manifest ]] || fail "Falta $(basename "$manifest") al lado de $name: copiá los dos archivos de la copia."
   regular_file "$file"
   regular_file "$manifest"
+  room_for "$(wc -c <"$file")" "$DATA" ||
+    fail "No hay lugar en el disco para traer $name (hace falta el doble de lo que ocupa). No se tocó nada."
   as_app install -d -m 700 "$DATA/$RESTORE_DIR" "$DATA/$RESTORE_DIR/in"
   copy_in "$file" "$DATA/$RESTORE_DIR/in/$name"
   copy_in "$manifest" "$DATA/$RESTORE_DIR/in/${name%.db.gz}.json"
@@ -135,6 +156,8 @@ bring_in() {
 # the live database goes back to its place before the service starts, and it ends with an error (S2 DEP-2).
 swap_db() {
   local data=$1 db=$2 before=$3 ready=$4 service=$5 end ok=yes
+  # A cut (S7 DEP-4) waits until the database is in place again and the service started.
+  trap '' HUP INT TERM
   [[ -f $ready ]] || exit 1
   systemctl --user stop "$service"
   for end in "" -wal -shm; do
@@ -178,8 +201,9 @@ restore() {
     fail "No se restauró nada: no se pudo poner la copia en lugar de la base. La base en uso sigue como estaba."
   fi
   as_app rm -rf -- "$DATA/$RESTORE_DIR"
-  drop_older_befores "$before"
   (wait_health) || fail "$APP_NAME no arrancó con la copia restaurada. La base de antes quedó en $DATA/$before: para volver a ella, seguí «Restaurar una copia de Drive» de la guía."
+  # Only once the restored one answers (ADR-0057 §3 «al restaurar bien», S7 DEP-7).
+  drop_older_befores "$before"
   echo "Restaurada. La base de antes quedó en $DATA/$before."
   echo "Ahora, a mano: revisá en Administración los cambios de roles y permisos que se listaron arriba, y volvé a borrar a quienes pidieron la supresión de sus datos después de la fecha de la copia. Todos vuelven a entrar."
 }
@@ -207,12 +231,9 @@ restore_file() { restore preparar-archivo "$1"; }
 
 # --instalacion <nombre> first: it must be this installation's name.
 run_order() {
-  if [[ ${1:-} == --instalacion ]]; then
-    [[ $# -ge 2 ]] || usage
-    [[ $2 == "$APP_NAME" ]] || fail "Esta instalación es $APP_NAME, no «$2»: corré la orden desde el clon de esa instalación. No se tocó nada."
-    INSTALLATION=$2
-    shift 2
-  fi
+  [[ ${1:-} != --instalacion || $# -ge 2 ]] || usage
+  installation_option "$@"
+  set -- "${ARGS[@]}"
   [[ -n ${APP_RESTORE_COMMAND:-} ]] || fail "$APP_NAME no restaura copias: APP_RESTORE_COMMAND está vacío en deploy/app.conf."
   [[ -n $APP_DB_FILE ]] || fail "$APP_NAME no tiene base que restaurar: APP_DB_FILE está vacío en deploy/app.conf."
   DATA=$APP_HOME/data

@@ -62,7 +62,7 @@ describe("Deshacer (RNF-08, ADR-0027 §3)", () => {
 
   it("ADR-0027 §3: the page hidden sends it at once and takes away its «Deshacer»", async () => {
     sendWithUndo(charge);
-    [...waitingSends].forEach((go) => go());
+    [...waitingSends].forEach(({ send: now }) => void now());
     expect(send).toHaveBeenCalledOnce();
     expect(texts()).toEqual([]);
     await vi.advanceTimersByTimeAsync(10_000);

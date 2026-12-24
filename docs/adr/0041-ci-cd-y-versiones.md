@@ -60,7 +60,7 @@ anterior (se actualizan al abrir, ADR-0036).
    cliente muestra «Hay una versión nueva» con «Actualizar», guarda la venta en curso en
    `sessionStorage`, recarga y la recupera (RF-GE-04, ADR-0036). Regla de PR: un cambio que rompe el
    contrato sube el número; se prefiere agregar campos opcionales.
-4. **Volver atrás:** el administrador corre `deploy/switch.sh <commit>` por SSH (el aviso de despliegue
+4. **Volver atrás:** el administrador corre `deploy/switch.sh --instalacion <nombre> <commit>` por SSH (el aviso de despliegue
    nunca elige la versión, ADR-0032). En producción el código viejo corre sobre el esquema nuevo (migraciones aditivas
    en la ventana); en pruebas, después de una migración destructiva puede no correr (se acepta: los datos
    son de prueba).

@@ -49,7 +49,8 @@ export const testSetup = (): AnomalySetup => ({
 });
 
 // The same host with the module's generic kinds (errors with ops.errors, security with ops.security), two refusal
-// codes its screens never cause and small limits: 2 reports per session and hour, 2 new screen errors a day, 600 bytes.
+// codes its screens never cause and small limits: 2 reports per session and hour, 2 new screen errors a day, 600 bytes,
+// 30 writes of one case an hour.
 export const errorSetup = (): AnomalySetup => ({
   ...testSetup(),
   kinds: buildKinds(
@@ -57,7 +58,7 @@ export const errorSetup = (): AnomalySetup => ({
     genericKinds({ errors: "ops.errors", security: "ops.security" }),
   ),
   suspiciousCodes: ["no_permission", "invalid_body"],
-  limits: { reportsPerSessionHour: 2, newScreenErrorsPerDay: 2, reportBytes: 600 },
+  limits: { reportsPerSessionHour: 2, newScreenErrorsPerDay: 2, reportBytes: 600, recordsPerCaseHour: 30 },
 });
 
 // Whoever sees and reviews the generic kinds.

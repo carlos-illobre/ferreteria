@@ -19,8 +19,9 @@ for (const mode of ["light", "dark"] as const) {
 
 // The computer shows one group of parameters at a time; the phone has them all, one under the other.
 // Stock, Compras and Avisos are the same grid of single values as the foot of Precios: only
-// the groups with a look of their own (sets of values, the categories), Compras for the AI cap and the shop's hours (RF-CF-04).
-for (const group of ["Ventas", "Compras", "Costos fijos", "Horario del local"]) {
+// the groups with a look of their own (sets of values, the categories), Compras for the AI cap and the shop's hours (RF-CF-04);
+// Procesos, the earlier versions kept of each diagram (CU-22 RF-PN-07).
+for (const group of ["Ventas", "Compras", "Costos fijos", "Horario del local", "Procesos"]) {
   test(`group ${group}`, async ({ page }) => {
     test.skip(isPhone());
     await openAdmin(page);
@@ -66,6 +67,16 @@ test.describe("states", () => {
     await first(page);
     await page.getByLabel("Primero", { exact: true }).fill("-5");
     await shot(page, "admin-invalid");
+  });
+
+  // RF-PN-07: past its maximum («entre 0 y 50»), said like under the minimum.
+  test("over the maximum", async ({ page }) => {
+    if (!isPhone()) await page.getByRole("radio", { name: "Procesos" }).click();
+    const field = page.getByLabel("Versiones anteriores que se guardan", { exact: true });
+    await field.scrollIntoViewIfNeeded();
+    await field.fill("80");
+    await page.getByText("Tiene que ser entre 0 y 50").waitFor();
+    await shot(page, "admin-over-max");
   });
 
   test("email not valid", async ({ page }) => {
@@ -124,6 +135,26 @@ test("public data not valid", async ({ page }) => {
   await open(page, "/admin?public=empty", { ready: "Quién puede entrar" });
   await publicData(page);
   await page.getByLabel("Correo de Privacidad").fill("consultas@");
-  await page.getByLabel("Proyecto de GitHub de los pedidos").fill("pedidos");
   await shot(page, "admin-public-data-invalid");
+});
+
+// RF-AU-15 RF-AU-16 (CU-21): how long the activity is kept; lowering the years says first from when it deletes; while
+// it waits, the card and the notice on top say so (?audit=lowered).
+const keeping = async (page: Page): Promise<void> =>
+  page.getByRole("heading", { name: "Actividad", exact: true }).scrollIntoViewIfNeeded();
+
+test("activity kept, lowering", async ({ page }) => {
+  await openAdmin(page);
+  await keeping(page);
+  await page.getByRole("button", { name: "Cambiar", exact: true }).click();
+  await page.getByLabel("Se guarda", { exact: true }).fill("3");
+  await page.getByLabel("Se guarda", { exact: true }).blur();
+  await page.getByText("Se borrará la actividad").waitFor();
+  await shot(page, "admin-activity-lowering");
+});
+
+test("activity kept, lowered", async ({ page }) => {
+  await open(page, "/admin?audit=lowered", { ready: "Quién puede entrar" });
+  await keeping(page);
+  await shot(page, "admin-activity-lowered");
 });

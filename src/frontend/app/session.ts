@@ -8,6 +8,8 @@ import { signal } from "@preact/signals";
 import { isTopPage } from "@lib/frame/isTopPage";
 import { HttpError } from "@lib/http/HttpError";
 import { dropFailures } from "@modules/ui-kit/client/ui/Toast/dropFailures";
+import { dropWaiting } from "@modules/ui-kit/client/ui/Toast/dropWaiting";
+import { sendWaiting } from "@modules/ui-kit/client/ui/Toast/sendWaiting";
 import { useViewport } from "@modules/ui-kit/client/ui/useViewport/useViewport";
 import { myPermissions } from "@domain/Access/myPermissions";
 import { canDo } from "@domain/Access/canDo";
@@ -19,6 +21,7 @@ import {
   listenAccountRemoved,
   listenPermissionsChanged,
 } from "@features/login/api";
+import { forgetKeptDrawing } from "@features/processes/forgetKeptDrawing";
 import { forgetKeptSale } from "@features/sell/keptSale";
 import type { Account, SignedInAccount } from "@shared/login/types";
 import { findScreen } from "./findScreen";
@@ -29,8 +32,6 @@ import { routePath } from "./routePath";
 import { screens } from "./screens";
 
 const user = signal<Account["account"]>({ name: "", email: "", initials: "" });
-// RF-CF-21: the server says the installation is preproduction; every screen shows its band.
-const isPreproduction = signal(false);
 // Whether the first answer about the account came (or could not come): until then the frame draws no screen, so no
 // action shows for a moment and no request goes before the server says what the person may do.
 const isSettled = signal(false);
@@ -75,7 +76,9 @@ const goHome = (): void => {
 // of it before leaving, and opens Ingreso. It may hear it from a request and from the event channel at once.
 const leaveRemoved = async (): Promise<void> => {
   dropFailures();
+  dropWaiting();
   forgetKeptSale();
+  forgetKeptDrawing();
   await forgetCatalog();
   if (isTopPage()) toIngreso();
 };
@@ -86,7 +89,6 @@ const signedIn = (signedInAccount: SignedInAccount): void => {
   followAccount({ email: user.value.email, permissions: myPermissions.value }, signedInAccount);
   user.value = signedInAccount.account;
   myPermissions.value = new Set(signedInAccount.permissions);
-  isPreproduction.value = signedInAccount.installation === "preproduction";
 };
 
 // RF-US-24: the menu, the actions and the screen redraw with what the person may do now; the menu's numbers too.
@@ -101,19 +103,30 @@ const reload = async (): Promise<void> => {
   }
 };
 const onPermissionsChanged = (): void => void reload();
-const onVisible = (): void => {
-  if (document.visibilityState === "visible") void reload();
-};
 
 let loading: Promise<void> | null = null;
+let hasLoaded = false;
+
+// S7 UI-1: a first load that failed is tried again when the connection comes back and when the page is in sight
+// again; one that went well asks again for what it may have missed.
+const again = (): void => {
+  if (hasLoaded) void reload();
+  else if (!loading) void load();
+};
+const onVisible = (): void => {
+  if (document.visibilityState === "visible") again();
+};
 
 const load = (): Promise<void> => {
+  // The same listener is added only once, however many times the session loads.
+  document.addEventListener("visibilitychange", onVisible);
+  addEventListener("online", again);
   loading = (async () => {
     try {
       signedIn(await getAccount());
+      hasLoaded = true;
       listenAccountRemoved(onRemoved);
       listenPermissionsChanged(onPermissionsChanged);
-      document.addEventListener("visibilitychange", onVisible);
       goHome();
     } catch (error) {
       loading = null;
@@ -132,22 +145,23 @@ const ensureLoaded = (): void => {
 
 // «Salir»: the session ends on the server too; without connection, the screen leaves all the same. RNF-29: what
 // the user left in the browser (the sale in progress, the catalog with its costs) goes with it; so does every save
-// left to retry, which would go in the name of whoever comes in next (S3 PAN-1).
+// left to retry, which would go in the name of whoever comes in next (S3 PAN-1). ADR-0027 §3: what still waits for
+// its «Deshacer» was already done for the person: it goes first, while the session is theirs. If it fails, its
+// notice stays with «Reintentar», for this person only: another account drops it (followAccount; RF-US-10).
 const signOut = (): void => {
   dropFailures();
   forgetKeptSale();
+  forgetKeptDrawing();
   void forgetCatalog();
-  void deleteSession().catch(() => undefined);
+  void sendWaiting()
+    .then(deleteSession)
+    .catch(() => undefined);
 };
 
 export const session = {
   // Read in a render, it redraws once the user arrives.
   get user(): Account["account"] {
     return user.value;
-  },
-  // Read in a render, it redraws once the server said it (RF-CF-21).
-  get isPreproduction(): boolean {
-    return isPreproduction.value;
   },
   // Read in a render, it redraws once the first answer about the account came.
   get isSettled(): boolean {

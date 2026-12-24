@@ -43,10 +43,10 @@ const orEmpty = <T extends typeof emailSchema | typeof issuesRepoSchema>(rule: T
 export const contactEmailSchema = orEmpty(emailSchema);
 export const issuesRepoOrEmptySchema = orEmpty(issuesRepoSchema);
 
-// RF-CF-16: the public settings changed, each with its rule; the others stay as they are.
-export const savePublicDataSchema = v.object({
+// RF-CF-16: the public settings of Administración changed, each with its rule; the others stay as they are. Strict:
+// the requests' project is only written from Claves de servicios (S3 SRV-2), so sending it here is refused.
+export const savePublicDataSchema = v.strictObject({
   contactEmail: v.optional(contactEmailSchema),
-  issuesRepo: v.optional(issuesRepoOrEmptySchema),
 });
 
 // RF-RE-03: a category of fixed costs, put back or added at its place in the list.

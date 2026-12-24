@@ -3,7 +3,9 @@
 Read before touching `src/`. Decisions: `docs/adr/` (index in its README); build order: `docs/plan/`. ESLint enforces the limits;
 `pnpm check` must pass (the same checks every PR runs, workflow «Revisión»: ADR-0011): lint, types,
 format, own checks (headers, links, migrations, deploy and CI scripts, git conflict markers), secrets, `pnpm audit --prod`, tests with
-coverage, build and first-load size. A change that is only documentation (`proceso-sdd/`, and `.md` outside `src/`,
+coverage, build and first-load size. The full suites (all unit tests with coverage, end-to-end, visual) run on
+GitHub, on the PR; locally run lint, types, format, `pnpm checks`, `pnpm secrets` before every push, and only the
+tests of what changed. A PR is ready when every check is green. A change that is only documentation (`proceso-sdd/`, and `.md` outside `src/`,
 `tests/`, `tools/`, `deploy/` and `.github/`: `tools/ci/changes.mjs`) runs in CI only format, own checks and
 secrets, skips the end-to-end tests and deploys nothing; a change to `.md` inside those folders, or to anything
 else, runs everything. Only a change to a file of the image (per `.dockerignore`) builds and deploys
@@ -153,7 +155,9 @@ of its requirement.
   `saveWithUndo`, `saveOrRetry`, `showFailure`): `ui/index` loads every component, which needs a page.
 - A save that fails: `showFailure` (RF-GE-02) with «Reintentar»; what is on screen is not lost. A service's key is never
   retried from a notice: its load window says it failed and keeps it (ADR-0049 §3). «Salir», an account taken away and
-  another account coming in drop every «Reintentar» (`dropFailures`): it would go in the name of whoever is in. A change already on
+  another account coming in drop every «Reintentar» (`dropFailures`): it would go in the name of whoever is in.
+  What waits for its «Deshacer» (`waitingSends`) goes at once on «Salir», before the session ends (`sendWaiting`), and
+  is dropped unsent when another account comes in or the account is taken away (`dropWaiting`; ADR-0027 §3). A change already on
   screen is saved with `saveOrRetry(save, { text, retriedText })`, which shows it. A change that may need to
   confirm who acts (RF-US-29) passes `revert` too: the person not confirming fails the request as `cancelled`, and
   `saveOrRetry` (and `sendWithUndo`, with its `undo`) puts the screen back without any notice.
@@ -260,8 +264,11 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   (`@shared/anomalies/types`), opened once per `key` with `openAnomaly`; its `data` has the shape its kind declares in
   `@shared/anomalies/kinds/<area>AnomalyKinds.ts` (the copies', `@shared/backup/backupAnomalyKinds.ts`), joined in `anomalyCatalog` (`openAnomaly` takes a `TypedAnomaly`,
   Anomalías reads it with the same schema). Only `backend/app/anomalies.ts` and the glue over the module
-  (`openAnomaly`, `closeAnomaly`, `openAnomaliesOf`, `backend/anomalies/`) import `@modules/anomalies/server`, besides
+  (`openAnomaly`, `closeAnomaly`, `openAnomaliesOf`, `recordFailure`, `recordSuspicious`, `backend/anomalies/`) import `@modules/anomalies/server`, besides
   `db/schema.ts` (its `AnomalyTables`) and `app/requestGuard.ts` (which answers its `AnomalyError`). A
+  background task that fails calls `recordFailure(run, { where, error })` next to its `console.error` (RF-AN-05; a 500
+  and a refusal of `suspiciousCodes` go by themselves, `app/requestGuard.ts`), outside any transaction; a new route
+  gets its words in `backend/anomalies/requestWords.ts` (its test walks them all). A
   use case's test reads what it opened back as the screen shows it (`app/shownAnomalies`). Users are never deleted
   (`removed_at`): what they did keeps saying who (ADR-0023 §6).
 - Invented data: `db/seed/common.ts` (ids in `commonIds.ts`) runs first, then each `db/seed/<feature>.ts`
@@ -393,6 +400,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Anomalía / Lo que guarda cada tipo | anomaly / the kind's `data` (`anomalyKindsById`, `TypedAnomaly`) |
 | Tipo de anomalía / Cuántas veces pasó | `anomalyKind` (`declareKind`, `anomalyCatalog`) / `occurrences` |
 | Permisos que ven algún tipo / que lo revisan / el que ve uno («Ver») / Cómo la revisa la persona | `anomalySeers` / `anomalyReviewers` / `anomalySeerOf` / `reviewMode` |
+| Error inesperado en el servidor / Pedido que la pantalla no ofrece / Lo que hacía el pedido, en palabras | `serverError` (`recordFailure`) / `suspiciousRequest` (`recordSuspicious`, `suspiciousCodes`) / `requestWords` |
 | Camino sugerido / el otro (de una anomalía) | `way: "main"` / `"other"` |
 | Usar el precio de la factura | `keepInvoicePrice` (`invoice_cost`) |
 | Volver a contar (pedido desde Anomalías) | `askRecount` (`recount`) |
