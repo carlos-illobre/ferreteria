@@ -1,5 +1,6 @@
 // CU-19 RF-US-16 RF-US-25 RF-US-27: what Roles does: open a role or a new one, edit it, save it and delete it. A save
 // over a role someone else changed meanwhile is not made: the role shows as it is now, with the notice.
+import { withoutNameMarks } from "@modules/access/shared/roleSchemas";
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { Role, RoleSaved } from "@shared/roles/types";
@@ -81,7 +82,8 @@ const withRetry = (
 const save = async (store: Roles): Promise<void> => {
   const draft = {
     ...store.draft.value,
-    name: store.draft.value.name.trim(),
+    // S4 UI-3: the server refuses a name with marks that turn its direction or do not show; they never go.
+    name: withoutNameMarks(store.draft.value.name).trim(),
     description: store.draft.value.description.trim(),
   };
   store.nameProblem.value = roleNameProblem(draft.name, draft.id, store.roles.value);

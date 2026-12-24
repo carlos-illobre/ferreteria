@@ -1,35 +1,20 @@
 // P-21 RF-AU-19: the filters of Actividad as the query of GET /api/audit/entries: each one set, and the dates as the
-// instants their business days start and end in Buenos Aires (ADR-0023 §5), counted from the shop's today.
-import { addDays } from "@modules/es-ar/shared/addDays";
+// instants their business days start and end in Buenos Aires (ADR-0023 §5); a quick span, by its name (S4 UI-13).
+import { dayInstants } from "@shared/audit/dayInstants";
 import type { ActivityDates, ActivityFilters } from "@shared/audit/types";
 
-const spans: Record<Exclude<ActivityDates, object>, number> = {
-  all: 0,
-  today: 0,
-  yesterday: 1,
-  week: 6,
-  month: 29,
+// A quick span goes by its name (the server counts it from its own today: S4 UI-13); two days, as their instants.
+const datesOf = (dates: ActivityDates): [string, string][] => {
+  if (dates === "all") return [];
+  if (typeof dates === "string") return [["span", dates]];
+  const { from, to } = dayInstants(dates.from, dates.to);
+  return [
+    ["from", from],
+    ["to", to],
+  ];
 };
 
-// The instant a business day starts.
-const startOf = (day: string): string => new Date(`${day}T00:00:00.000-03:00`).toISOString();
-
-const daysOf = (dates: ActivityDates, today: string): { from: string; to: string } | null => {
-  if (typeof dates === "object") return dates;
-  return dates === "all" ? null : { from: addDays(today, -spans[dates]), to: today };
-};
-
-const datesOf = (dates: ActivityDates, today: string): [string, string][] => {
-  const days = daysOf(dates, today);
-  return days === null
-    ? []
-    : [
-        ["from", startOf(days.from)],
-        ["to", startOf(addDays(days.to, 1))],
-      ];
-};
-
-export const activityQuery = (filters: ActivityFilters, today: string, before?: number): string => {
+export const activityQuery = (filters: ActivityFilters, before?: number): string => {
   const pairs: [string, string | null | undefined][] = [
     ["doneBy", filters.doneBy],
     ["doneToKind", filters.doneTo?.kind],
@@ -37,7 +22,7 @@ export const activityQuery = (filters: ActivityFilters, today: string, before?: 
     ["type", filters.type],
     ["group", filters.group],
     ["outcome", filters.outcome === "all" ? null : filters.outcome],
-    ...datesOf(filters.dates, today),
+    ...datesOf(filters.dates),
     ["before", before === undefined ? null : String(before)],
   ];
   return new URLSearchParams(pairs.filter((pair): pair is [string, string] => Boolean(pair[1]))).toString();

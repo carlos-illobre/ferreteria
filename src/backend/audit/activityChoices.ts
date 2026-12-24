@@ -5,9 +5,10 @@ import type { ActivityChoices } from "@shared/audit/types";
 import type { Database } from "@backend/db/schema";
 import { businessDay } from "@backend/app/businessDay";
 import { activityPeople } from "./activityPeople";
+import { activityTargetsMax } from "@shared/audit/activityTargetsMax";
 import { shownTargets } from "./shownTargets";
 
-const targetsMax = 200;
+const targetsMax = activityTargetsMax;
 
 const latestTargets = async (db: Kysely<Database>) => {
   const rows = await db

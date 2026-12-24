@@ -2,9 +2,16 @@
 @layer components {
   .head {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: var(--s3);
     align-items: center;
+  }
+  /* S4 UI-4: a long word breaks anywhere, so «Por qué» and «Dónde» stay in sight. */
+  .title,
+  .two,
+  .lines,
+  .change {
+    overflow-wrap: anywhere;
   }
   .title {
     margin: 0;
@@ -17,6 +24,7 @@
   .lines,
   .change {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 3px;
   }
   .lines {

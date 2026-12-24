@@ -32,6 +32,7 @@ import { homeScreen } from "./homeScreen";
 import { menuCounts } from "./menuCounts";
 import { routePath } from "./routePath";
 import { screens } from "./screens";
+import { signedOutElsewhere } from "./signedOutElsewhere";
 
 const user = signal<Account["account"]>({ name: "", email: "", initials: "" });
 // Whether the first answer about the account came (or could not come): until then the frame draws no screen, so no
@@ -51,6 +52,12 @@ const isOut = (error: unknown): boolean =>
 const toIngreso = (): void => {
   if (!findScreen(location.pathname)?.isFrameless) location.replace(LOGIN);
 };
+
+// S4 UI-17: «Salir» in another tab of this browser closed this session too: this tab leaves as well (not the sample
+// phone of the computer's Ingreso, the app in a frame).
+const otherTabs = signedOutElsewhere(LOGIN, () => {
+  if (isTopPage()) toIngreso();
+});
 
 // RF-US-07: the computer's Ingreso with a session goes on to the first screen, replacing the address. Not back from
 // Google (?google=), which goes in by itself; not on the phone, whose Ingreso is where a signed-in phone reads the
@@ -154,6 +161,7 @@ const ensureLoaded = (): void => {
 // its «Deshacer» was already done for the person: it goes first, while the session is theirs. If it fails, its
 // notice stays with «Reintentar», for this person only: another account drops it (followAccount; RF-US-10).
 const signOut = (): void => {
+  otherTabs.tell();
   // S6 UI-4: nothing more is kept for the person while the screen is still up for a moment.
   whoIsIn.value = null;
   dropFailures();

@@ -2,6 +2,7 @@
 // query, the audit module's filter (dates as instants, done by, done to, type, group, outcome and the page) and, on the
 // screen's first page, that it also wants what the filters offer; and how long it is kept, as Administración saves it.
 import * as v from "valibot";
+import { activitySpans, type ActivitySpan } from "./activitySpans";
 import { auditFilterSchema } from "@modules/audit/shared/auditSchemas";
 
 // An instant as toISOString writes it («2026-12-16T03:00:00.000Z», 24 letters), bounded before it is parsed (RNF-30).
@@ -13,6 +14,8 @@ export const activityQuerySchema = v.object({
   ...auditFilterSchema.entries,
   from: instant,
   to: instant,
+  // S4 UI-13: a quick span by name, counted by the server from its own today.
+  span: v.optional(v.picklist(Object.keys(activitySpans) as ActivitySpan[])),
   choices: v.optional(v.literal("1")),
 });
 

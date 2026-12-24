@@ -29,6 +29,8 @@ export interface FilterPickProps {
   anchor: HTMLElement;
   onPick: (value: string | null) => void;
   onClose: () => void;
+  // What a search that finds nothing says (S4 UI-15: «Hecho a» holds only the latest ones).
+  noneText?: string | undefined;
 }
 
 interface RowProps {
@@ -78,7 +80,7 @@ const Options = ({ props, typed }: { props: FilterPickProps; typed: string }): J
           />
         ))}
       </div>
-      {!shown.length && <div class={styles.none}>No hay nada con ese nombre</div>}
+      {!shown.length && <div class={styles.none}>{props.noneText ?? "No hay nada con ese nombre"}</div>}
     </>
   );
 };
