@@ -1,0 +1,1 @@
+import{Ur as e}from"./index-KPSGPRF_.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
