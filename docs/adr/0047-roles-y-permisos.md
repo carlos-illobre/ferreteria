@@ -136,7 +136,11 @@
      - **Nadie da más permisos de los que tiene (RF-US-32):** `saveRole` rechaza sumar a un rol un permiso que quien
        actúa no tiene (403 `not_own_permission`), y `giveRole` rechaza dar un rol, a otra persona o a uno mismo, con
        un permiso que quien actúa no tiene (el mismo error). Cuenta lo que necesita cada permiso (`withNeeds`). Quien
-       tiene `superAdmin` no tiene este límite. Sacar permisos de un rol y quitar roles tampoco lo tienen. Sin esta
+       tiene `superAdmin` no tiene este límite, también antes de confirmar quién actúa: cuenta lo que tiene
+       (`actor.held`), con lo que espera confirmación. Así, armar, cambiar o dar un rol común no le pide confirmar;
+       solo lo exclusivo lo pide (RF-US-29). Se acepta porque, apenas el dueño se da el rol del negocio, tiene esos
+       permisos y los da sin confirmar igual: la prueba solo trababa el primer rol. Sacar permisos de un rol y quitar
+       roles tampoco tienen el límite. Sin esta
        regla, «Roles» solo o «Darse roles» solo alcanzarían para tener todos los permisos que no son exclusivos.
      - **Los roles comunes de un Administrador (RF-US-32):** `saveRole` y `deleteRole` de un rol común que tiene
        alguien con `admin` piden también `fixed.rolesOfAdmin`, el mismo permiso que cambiar los roles comunes de esa

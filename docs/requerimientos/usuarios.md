@@ -155,7 +155,7 @@
     en los 10 minutos siguientes, RF-US-33, y leer el código), y el celular ofrece registrarla ahí mismo.
 
   La confirmación vale unos minutos y solo en ese dispositivo; con una sesión robada, o con la compu abierta en el
-  mostrador, no alcanza. Google no confirma: no vuelve a pedir la cuenta cuando se le pide
+  mostrador, no alcanza. Lo demás no la pide: armar, cambiar o dar un rol común, también el SuperAdministrador. Google no confirma: no vuelve a pedir la cuenta cuando se le pide
   ([ADR-0047](../adr/0047-roles-y-permisos.md) §8).
 - **RF-US-30** `[SI]` **Recuperar el SuperAdministrador con el ancla (RF-US-21).** La cuenta de `OWNER_EMAIL`
   siempre vuelve a ser SuperAdministrador al reiniciar el servidor:
@@ -165,7 +165,8 @@
     sesiones y huellas, cambia `OWNER_EMAIL` por otra cuenta de Google suya y reinicia. Privacidad no cambia.
 - **RF-US-32** `[SI]` **Nadie da más permisos de los que tiene.** Solo se le suma a un rol un permiso que uno
   mismo tiene, y solo se da un rol (a otra persona o a uno mismo) si uno tiene todos sus permisos. Sacar permisos y
-  quitar roles no tiene ese límite. El SuperAdministrador no tiene el límite. Un rol común que tiene alguien con
+  quitar roles no tiene ese límite. El SuperAdministrador no tiene el límite, y por eso no se le pide confirmar
+  (RF-US-29) para armar, cambiar o dar un rol común: lo que da no le suma ningún poder que no tenga. Un rol común que tiene alguien con
   Administrador solo lo cambia (también para sacarle permisos) o lo borra quien puede cambiar los roles de un
   Administrador. Roles y Administración ofrecen solo lo que la persona puede dar.
 - **RF-US-33** `[SI]` **Una huella nueva pide prueba reciente.** Registrar una huella se puede justo después de
