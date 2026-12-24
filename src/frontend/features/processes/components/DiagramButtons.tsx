@@ -44,10 +44,13 @@ export const DiagramButtons = ({ variant }: { variant: "plain" | "soft" }): JSX.
   );
 };
 
+// «Editar»: with «Cambiar procesos», for a diagram still there whose drawing could be read (S6 UI-3).
+export const isEditable = (opened: OpenDiagram | null): boolean =>
+  canDo("processes.edit") && opened !== null && opened.isUnreadable !== true;
+
 export const EditButton = ({ isBlock = false }: { isBlock?: boolean }): JSX.Element | null => {
   const store = useProcesses();
-  const opened = useStillOpen();
-  if (!canDo("processes.edit") || !opened) return null;
+  if (!isEditable(useStillOpen())) return null;
   return (
     <Button
       variant="primary"

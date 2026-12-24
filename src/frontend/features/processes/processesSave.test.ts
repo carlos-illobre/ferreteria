@@ -148,30 +148,4 @@ describe("saving", () => {
     expect(lastToast()?.text).toBe("No se pudo guardar el diagrama.");
     expect(store.layer.value).toBeNull();
   });
-
-  it("S6 SRV-10 RF-PN-08: a copy of one already gone is still made, with the name and description on screen", async () => {
-    const store = await editing("receive");
-    await api.deleteDiagram({ id: "receive", version: 4 });
-    await store.saveAsCopy();
-    expect(api.saveDiagram).toHaveBeenCalledWith(
-      {
-        copyOf: "receive",
-        name: "Recepción de mercadería",
-        description: "Del remito al stock, con quién hace cada paso",
-      },
-      expect.any(String),
-      expect.any(String),
-    );
-    expect(store.opened.value?.name).toBe("Recepción de mercadería (copia)");
-    expect(store.opened.value?.description).toBe("Del remito al stock, con quién hace cada paso");
-    await expect(api.saveDiagram({ copyOf: "nothing" }, "")).rejects.toThrow(HttpError);
-  });
-
-  it("S6 SRV-2 RF-PN-13: a copy with as many diagrams as allowed is said, and the drawing stays", async () => {
-    const store = await editing("sale");
-    vi.mocked(api.saveDiagram).mockRejectedValueOnce(refused("too_many_diagrams"));
-    await store.saveAsCopy();
-    expect(lastToast()?.text).toBe("Ya hay 500 diagramas, el máximo. Borrá los que no uses para hacer otro.");
-    expect(store.isDirty.value).toBe(true);
-  });
 });

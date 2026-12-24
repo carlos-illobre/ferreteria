@@ -81,4 +81,10 @@
       opacity var(--time-nav) var(--ease),
       filter var(--time-nav) var(--ease);
   }
+  /* S6 UI-3: a drawing the device cannot read: the notice in its place. */
+  .unreadable {
+    display: flex;
+    align-items: flex-start;
+    padding: var(--s4);
+  }
 }

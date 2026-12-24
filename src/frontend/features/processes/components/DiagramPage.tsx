@@ -2,13 +2,10 @@
 // fingers, what can be done with it in a row, and «Editar» at hand.
 import type { JSX } from "preact";
 import { Page } from "@modules/ui-kit/client/ui/index";
-import { canDo } from "@domain/Access/canDo";
 import { changedText } from "../changedText";
 import { useProcesses } from "../useProcesses";
-import { DiagramButtons, EditButton, useStillOpen } from "./DiagramButtons";
-import { HeardNotice } from "./HeardNotice";
-import { LazyCanvas } from "./LazyCanvas";
-import { ZoomButtons } from "./ZoomButtons";
+import { DiagramDrawing } from "./DiagramDrawing";
+import { DiagramButtons, EditButton, isEditable, useStillOpen } from "./DiagramButtons";
 import styles from "./Phone.module.css";
 
 const Body = (): JSX.Element | null => {
@@ -24,16 +21,7 @@ const Body = (): JSX.Element | null => {
       <div class={styles.buttons}>
         <DiagramButtons variant="soft" />
       </div>
-      <LazyCanvas
-        key={opened.id}
-        xml={opened.xml}
-        mode="view"
-        canvasRef={store.canvas}
-        class={`${styles.canvas} ${store.heard.value?.kind === "deleted" ? styles.gone : ""}`}
-      >
-        <HeardNotice />
-        <ZoomButtons />
-      </LazyCanvas>
+      <DiagramDrawing class={styles.canvas ?? ""} />
     </div>
   );
 };
@@ -48,7 +36,7 @@ const usePageTitle = (): string => {
 export const DiagramPage = (): JSX.Element | null => {
   const store = useProcesses();
   const opened = useStillOpen();
-  const canEdit = canDo("processes.edit") && opened !== null;
+  const canEdit = isEditable(opened);
   return (
     <Page
       title={usePageTitle()}

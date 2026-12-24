@@ -13,11 +13,15 @@ export const laneMax = 50;
 const lanesOf = (model: BpmnModel): number =>
   model.participants.reduce((sum, { lanes }) => sum + lanes.length, 0);
 
-export const checkModel = (model: BpmnModel, limits: BpmnLimits): BpmnRefusal | null => {
+// How many there are of each thing: elements, participants and lanes.
+const countRefusal = (model: BpmnModel, limits: BpmnLimits): BpmnRefusal | null => {
   if (modelIds(model).length > limits.maxElements) {
     return bpmnRefusal("too_many_elements", { limit: limits.maxElements });
   }
   if (model.participants.length > 1) return bpmnRefusal("too_many_participants");
-  if (lanesOf(model) > laneMax) return bpmnRefusal("too_many_lanes", { limit: laneMax });
-  return hasValidParts(model) && hasValidLinks(model) ? null : bpmnRefusal("broken_diagram");
+  return lanesOf(model) > laneMax ? bpmnRefusal("too_many_lanes", { limit: laneMax }) : null;
 };
+
+export const checkModel = (model: BpmnModel, limits: BpmnLimits): BpmnRefusal | null =>
+  countRefusal(model, limits) ??
+  (hasValidParts(model) && hasValidLinks(model) ? null : bpmnRefusal("broken_diagram"));

@@ -26,5 +26,6 @@ export interface DiagramChange {
   by: string;
 }
 
-// The diagram open beside the list (computer) or in its page (phone), with its drawing.
-export type OpenDiagram = DiagramData["diagram"];
+// The diagram open beside the list (computer) or in its page (phone), with its drawing; S6 UI-3: whether the device
+// could not read it.
+export type OpenDiagram = DiagramData["diagram"] & { isUnreadable?: boolean };

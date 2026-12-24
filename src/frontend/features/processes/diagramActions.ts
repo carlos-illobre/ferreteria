@@ -35,6 +35,9 @@ const formProblems: Record<string, string> = {
   too_many_diagrams: tooManyText,
 };
 
+const formProblemOf = (error: unknown): string | undefined =>
+  error instanceof HttpError && error.code ? formProblems[error.code] : undefined;
+
 const named = async (store: Processes, ask: () => Promise<{ id: string }>): Promise<string | null> => {
   if (!canDo("processes.edit")) return null;
   store.isSaving.value = true;
@@ -44,7 +47,7 @@ const named = async (store: Processes, ask: () => Promise<{ id: string }>): Prom
     store.layer.value = null;
     return id;
   } catch (error) {
-    const problem = error instanceof HttpError && error.code ? formProblems[error.code] : undefined;
+    const problem = formProblemOf(error);
     if (!problem) throw error;
     store.nameProblem.value = problem;
     return null;
