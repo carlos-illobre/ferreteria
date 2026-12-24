@@ -196,7 +196,8 @@ src/modules/audit/
   confirmó y después falló otra, la entrada dice el error y lo que sí se guardó.
 - **No escribe** (`skip` de la aplicación): sin persona (una cuenta no autorizada que intenta entrar); `401`;
   `403 confirm_needed` (el paso normal antes de confirmar); una respuesta repetida por `Idempotency-Key`; y
-  los rechazos que la pantalla nunca provoca, que Ferrebress manda a Anomalías (§5).
+  los rechazos que la pantalla nunca provoca, que Ferrebress manda a Anomalías (§5). Lo que cambió una fila de `edits`
+  se escribe siempre, termine como termine.
 - No guarda el cuerpo del pedido: lo que cambió sale de la base.
 - Tablas del módulo (ADR-0022: solo `text` e `integer`, estrictas; JSON como texto):
   - `audit_entry`:
@@ -225,6 +226,8 @@ src/modules/audit/
     y la pantalla lo muestra si difiere en más de un minuto.
 - **Por qué** (`reasonsOf`): por cada permiso anotado con `notePermission`,
   `{ permission, name, grantedBy: [{ roleId, roleName }], confirmation }`:
+  - se lee **antes** del manejador: si la sesión, la cuenta o el rol terminan en el medio, la acción igual deja su
+    entrada, con lo que valía al empezar. Si no se puede leer, la acción no corre;
   - `grantedBy` son los roles que la persona tiene en ese momento y que lo dan (directo o por lo que necesita,
     `withNeeds`), con sus nombres de entonces;
   - `confirmation` es `{ method: "fingerprint" | "google", at }` si el permiso pide confirmar. La confirmación guarda

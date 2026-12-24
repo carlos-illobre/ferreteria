@@ -3,7 +3,18 @@
 // confirmed who acts a moment ago (RF-US-29), and its ref (ADR-0050 §4).
 import type { Context } from "hono";
 import type { SignedInSession, SigninEnv, SigninSetup } from "./signinSetup";
+import type { SigninTables } from "./tables";
 import { tokenHashOf } from "./tokenHashOf";
+
+type Kept = Pick<SigninTables["session"], "confirmed_until" | "confirmed_with">;
+
+const confirmedOf = (
+  { confirmed_until: until, confirmed_with: method }: Kept,
+  now: string,
+): Pick<SignedInSession, "isConfirmed" | "confirmation"> =>
+  until !== null && until > now
+    ? { isConfirmed: true, confirmation: { method, until } }
+    : { isConfirmed: false };
 
 export const findSession = async <E extends SigninEnv>(
   setup: SigninSetup<E>,
@@ -13,7 +24,7 @@ export const findSession = async <E extends SigninEnv>(
   const found = await setup
     .dbOf(c)
     .selectFrom("session")
-    .select(["user_id", "device", "confirmed_until", "ref"])
+    .select(["user_id", "device", "confirmed_until", "confirmed_with", "ref"])
     .where("token_hash", "=", tokenHashOf(c))
     .where("expires_at", ">", now)
     .where("unlocked_until", ">", now)
@@ -21,6 +32,6 @@ export const findSession = async <E extends SigninEnv>(
   if (!found) return undefined;
   const account = await setup.accounts.ofUser(c, found.user_id);
   if (!account || account.isRemoved) return undefined;
-  const isConfirmed = (found.confirmed_until ?? "") > now;
-  return { userId: found.user_id, email: account.email, device: found.device, isConfirmed, ref: found.ref };
+  const { user_id: userId, device, ref } = found;
+  return { userId, email: account.email, device, ref, ...confirmedOf(found, now) };
 };
