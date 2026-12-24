@@ -1,11 +1,11 @@
-// RF-CF-16 RF-US-13 RF-LP-02 ADR-0049 §4: «Datos públicos», with «Parámetros»: the email Privacidad shows and the
-// GitHub project the readers' requests go to. Not secrets: they show as they are. They wait for «Guardar cambios»
-// with the parameters, each checked by its shared rule.
+// RF-CF-16 RF-US-13 ADR-0049 §4: «Datos públicos», with «Parámetros»: the email Privacidad shows. Not a secret: it
+// shows as it is. It waits for «Guardar cambios» with the parameters, checked by its shared rule. The GitHub project
+// of the readers' requests is in Claves de servicios, next to its key (S3 SRV-2).
 import type { JSX } from "preact";
 import { ErrorText, Input, LinkButton } from "@modules/ui-kit/client/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
 import { canDo } from "@domain/Access/canDo";
-import type { PublicSettingId } from "@shared/admin/publicSettings";
+import type { AdminPublicId } from "@shared/admin/publicSettings";
 import { isPublicValid } from "../publicDataSignals";
 import { useAdmin } from "../useAdmin";
 import styles from "./PublicDataBlock.module.css";
@@ -13,7 +13,7 @@ import styles from "./PublicDataBlock.module.css";
 export const PUBLIC_GROUP = { id: "public", name: "Datos públicos" };
 
 interface PublicFieldProps {
-  id: PublicSettingId;
+  id: AdminPublicId;
   name: string;
   desc: string;
   placeholder: string;
@@ -51,7 +51,8 @@ const SecretsLink = (): JSX.Element | null => {
   return (
     <>
       {" "}
-      Las claves van en <LinkButton onClick={() => navigate("/secrets")}>Claves de servicios</LinkButton>.
+      Las claves y el proyecto de GitHub de los pedidos van en{" "}
+      <LinkButton onClick={() => navigate("/secrets")}>Claves de servicios</LinkButton>.
     </>
   );
 };
@@ -73,14 +74,6 @@ export const PublicDataBlock = (): JSX.Element => (
         placeholder="consultas@ejemplo.com"
         empty="Sin cargar: Privacidad dice que se pregunte en el local"
         problem="Tiene que ser un correo, como consultas@ejemplo.com"
-      />
-      <PublicField
-        id="issuesRepo"
-        name="Proyecto de GitHub de los pedidos"
-        desc="Donde se anotan los pedidos de lector de planillas nuevas"
-        placeholder="dueño/nombre"
-        empty="Sin cargar: no se pueden pedir lectores"
-        problem="Tiene que ser dueño/nombre, como ferreteria/pedidos"
       />
     </div>
   </div>

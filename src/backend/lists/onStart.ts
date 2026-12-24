@@ -4,14 +4,15 @@
 // with none, the sheet waits, marked with its parser, until someone answers the question in Planillas: a wrong
 // guess would move every price by the VAT. A sheet whose parser was asked for, once its issue is closed (the parser
 // was delivered) and still no parser reads it, says «El lector nuevo no la reconoce» and the issue gets a comment
-// (RF-LP-04, ADR-0025 §3); without GitHub it is tried at the next start. Sheet files no sheet names (a question never
+// (RF-LP-04, ADR-0025 §3); without GitHub it is tried at the next start. GitHub is asked once the server listens, in
+// the background (S3 SRV-4): with it not answering, the start never waits. Sheet files no sheet names (a question never
 // answered) are deleted. One that can no longer be read within the limits is dropped (dropUnreadable, RNF-30).
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Kysely, Selectable } from "kysely";
-import type { StartContext } from "@backend/app/featureModules";
+import type { AfterListen, StartContext } from "@backend/app/featureModules";
+import { askGithubLater, type AwaitingParser } from "./askGithubLater";
 import { deleteFile } from "@backend/app/deleteFile";
-import { githubIssues, issueTarget, type IssueTarget } from "@backend/app/githubIssues";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import type { Database } from "@backend/db/schema";
 import type { SheetWithFile } from "@backend/db/tables/lists";
@@ -87,44 +88,29 @@ const reject = async (
   });
 };
 
-const NOT_RECOGNIZED = [
-  "El lector nuevo no reconoce la planilla real (RF-LP-04): sigue pendiente y su anomalía, abierta.",
-  "Hace falta corregir el lector con esta planilla; en la anomalía se puede pedir otra vez, con una muestra nueva.",
-].join("\n\n");
-
-// The issue's target, or null when the server has no token or no repository (ADR-0049 §3.6, §4).
-const targetOrNull = (start: StartContext): Promise<IssueTarget | null> =>
-  issueTarget({ ...start, env: process.env }, fetch).catch(() => null);
-
-const tellNotRecognized = async (start: StartContext, { id, issue }: { id: string; issue: number }) => {
-  const { db } = start;
-  const target = await targetOrNull(start);
-  if (!target || !(await githubIssues.isClosed(issue, target))) return;
-  await githubIssues.comment(issue, NOT_RECOGNIZED, target);
-  await db
-    .updateTable("supplier_sheet")
-    .set({ parser_request_state: "notRecognized" })
-    .where("id", "=", id)
-    .execute();
-};
-
 const isAwaitingParser = (pending: Pending): pending is Pending & { parser_issue_number: number } =>
   pending.parser_request_state === "waiting" && pending.parser_issue_number !== null;
 
-const tryParsers = async (start: StartContext, pending: Pending, book: SheetBook): Promise<void> => {
+// The sheet that still waits on its parser's issue, for after listening.
+const tryParsers = async (
+  start: StartContext,
+  pending: Pending,
+  book: SheetBook,
+): Promise<AwaitingParser[]> => {
   const recognized = recognizeSheet(book, pending.file_name);
   if (recognized.kind === "one") await importPending(start, { pending, book, parser: recognized.parser });
   if (recognized.kind === "two") await reject(start, { pending, book, parserIds: recognized.parserIds });
-  if (recognized.kind === "none" && isAwaitingParser(pending))
-    await tellNotRecognized(start, { id: pending.id, issue: pending.parser_issue_number }).catch(
-      () => undefined,
-    );
+  return recognized.kind === "none" && isAwaitingParser(pending)
+    ? [{ id: pending.id, issue: pending.parser_issue_number }]
+    : [];
 };
 
-const retry = async (start: StartContext, pending: Pending): Promise<void> => {
+const retry = async (start: StartContext, pending: Pending): Promise<AwaitingParser[]> => {
   const file = await readFile(join(start.filesDir, `${pending.file_hash}.${pending.file_kind}`));
   const book = await readBook(file, pending.file_kind).catch(() => null);
-  await (book ? tryParsers(start, pending, book) : dropUnreadable(start, pending.id));
+  if (book) return tryParsers(start, pending, book);
+  await dropUnreadable(start, pending.id);
+  return [];
 };
 
 const sheetFile = /^[0-9a-f]{64}\.(xlsx|xls|csv)$/;
@@ -140,13 +126,15 @@ const deleteUnnamed = async ({ db, filesDir }: StartContext): Promise<void> => {
   for (const name of files) await deleteFile(filesDir, name);
 };
 
-export const onStart = async (start: StartContext): Promise<void> => {
+export const onStart = async (start: StartContext): Promise<AfterListen> => {
   const pending = await start.db
     .selectFrom("supplier_sheet")
     .selectAll()
     .where("state", "=", "pending")
     .$narrowType<SheetWithFile>()
     .execute();
-  for (const sheet of pending) await retry(start, sheet);
+  const awaiting: AwaitingParser[] = [];
+  for (const sheet of pending) awaiting.push(...(await retry(start, sheet)));
   await deleteUnnamed(start);
+  return askGithubLater(start, awaiting);
 };

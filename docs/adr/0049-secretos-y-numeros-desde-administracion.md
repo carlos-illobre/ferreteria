@@ -43,7 +43,7 @@
    |---|---|---|---|---|
    | 1. Quién puede entrar | `OWNER_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `env` del servidor: fuera de `data/`, 600, solo lo lee el usuario de la aplicación; se lee al arrancar | El responsable, por SSH (al instalar y para cambiarlo) | No: al restaurar, el instalador lo vuelve a cargar |
    | 2. Secretos de servicios | El token de GitHub de los *issues*, las claves de los proveedores de IA, el token de Google Drive | Un archivo por secreto en `data/secrets/` (carpeta 700, archivos 600) | El servidor, desde Administración con los resguardos del punto 3 (el de Drive, desde el flujo de conectar, ADR-0048 §3) | No: al restaurar, se vuelven a cargar o se reconecta Drive |
-   | 3. Ajustes públicos | `CONTACT_EMAIL` (el de Privacidad), `GITHUB_ISSUES_REPO` | La tabla de ajustes de la base, como cualquier parámetro | Quien tiene el permiso del ajuste, desde Administración | Sí: vuelven con la base |
+   | 3. Ajustes públicos | `CONTACT_EMAIL` (el de Privacidad), `GITHUB_ISSUES_REPO` | La tabla de ajustes de la base, como cualquier parámetro | `CONTACT_EMAIL`: quien tiene «Parámetros», desde Administración. `GITHUB_ISSUES_REPO`: quien tiene el permiso de los secretos, desde «Claves de servicios», junto al token (punto 4) | Sí: vuelven con la base |
 
 2. **Grupo 1: `env`, solo por SSH.** Estos valores deciden quién puede entrar:
    - Si se rompen desde una pantalla (un error de tipeo, un cliente borrado), nadie puede entrar a arreglarlos.
@@ -57,20 +57,30 @@
    1. **Solo de escritura:** nunca se muestran de vuelta, ni enteros ni en parte. La pantalla dice «Cargada el
       `<fecha>`» con «Reemplazar» y «Borrar».
    2. **Fuera de la base:** cada uno en su archivo de `data/secrets/`, así nunca entra en una copia ni en un registro.
-      El servidor lo escribe con un nombre temporal y lo renombra, para no dejarlo a medias.
+      El servidor lo escribe con un nombre temporal y lo renombra, para no dejarlo a medias; al arrancar borra los
+      temporales de una escritura cortada. Nunca lee ni escribe a través de un enlace simbólico.
    3. **Permiso exclusivo con confirmación** (ADR-0047 §8).
    4. **Aviso en la aplicación en cada cambio** (cargado, reemplazado o borrado; qué secreto, nunca su valor) a
       **todos** los que tienen el permiso de esa pantalla de secretos, no solo a quien lo hizo: así los demás ven lo
-      que hace una sesión robada. Es un tipo de «Avisos por permiso» (ADR-0047 §9, declarado en
-      `src/shared/notices/noticeKinds.ts`): aparece arriba de la pantalla de secretos, para quienes tienen su
+      que hace una sesión robada. El archivo cambia junto con su aviso: si algo falla en el camino, el secreto queda
+      como estaba y no hay aviso. Los cambios de un mismo secreto van de a uno. Es un tipo de «Avisos por permiso»
+      (ADR-0047 §9, declarado en `src/shared/notices/noticeKinds.ts`): aparece arriba de la pantalla de secretos, para quienes tienen su
       permiso, y desaparece solo a los `noticeDays` días.
    5. **Se valida antes de guardar:** una clave de IA, con un pedido barato al proveedor; el token de GitHub, leyendo
       el repositorio de `GITHUB_ISSUES_REPO` y su permiso de *issues*; el de Drive llega validado por Google. Si no
-      pasa, no se guarda y se dice por qué.
+      pasa, no se guarda y se dice por qué. El token de GitHub tiene que ser *fine-grained* (empieza con
+      `github_pat_`, ADR-0025 §4): uno clásico se rechaza sin preguntarle a GitHub. El permiso de escribir se prueba
+      con un *issue* sin título, y solo cuenta el 422 que nombra el título que falta. Toda la prueba tiene un solo
+      tope, `secretTestSeconds`, y GitHub limitando los pedidos (429, o 403 por el límite) cuenta como que no
+      contestó.
    6. **El archivo manda sobre `env`** cuando están los dos: un secreto que se cargó en `env` en una instalación vieja
       sigue andando hasta que se carga desde Administración.
-4. **Grupo 3: ajustes públicos en la base**, con el permiso común de su pantalla y sin resguardos de secreto (no lo
-   son). `env.example` los conserva **solo como valor inicial**: al arrancar, si la tabla de ajustes no tiene el
+4. **Grupo 3: ajustes públicos en la base**, sin resguardos de secreto (no lo son): se muestran tal cual.
+   `CONTACT_EMAIL` va con el permiso común de su pantalla. `GITHUB_ISSUES_REPO` decide adónde va el poder del token de
+   GitHub, así que va en «Claves de servicios», en la fila del token, con el permiso de los secretos y su confirmación.
+   Antes de guardarlo, el servidor prueba ahí el token en uso (la misma prueba que al cargar el token, con los mismos
+   rechazos). Cada cambio deja el mismo tipo de aviso que un secreto, y queda en la actividad con su antes y su
+   después. La ruta de Administración no lo acepta. `env.example` los conserva **solo como valor inicial**: al arrancar, si la tabla de ajustes no tiene el
    valor, el servidor copia el de `env`; después manda la base, y cambiar `env` ya no hace nada. Así una instalación
    nueva queda lista sin entrar a la aplicación.
 5. **Lo que la aplicación nunca ve queda afuera de ella**, porque Ferrebress no puede ni debe tocarlo: el canal del
@@ -110,7 +120,9 @@
 
 ## Lo que se pierde
 - Rotar el secreto del cliente de Google del ingreso, o cambiar el ancla, pide SSH.
-- Un secreto del grupo 2 pasa por el navegador de quien lo carga (por HTTPS, sin guardarse en el dispositivo).
+- Un secreto del grupo 2 pasa por el navegador de quien lo carga (por HTTPS, sin guardarse en el dispositivo): vive solo
+  en la ventana de carga abierta. Si no se pudo mandar, lo dice esa ventana, nunca un aviso con «Reintentar»; se va al
+  cerrarla, al salir hacia Google y al esconderse la página; el campo no invita a guardarlo al gestor de contraseñas.
 - Una sesión robada y confirmada puede reemplazar una clave del grupo 2 (por ejemplo, la de IA por una suya); el aviso
   de «Avisos por permiso» lo muestra, pero el cambio ya está hecho hasta que alguien con el permiso lo vuelve atrás.
 - **Un aviso dentro de la aplicación se ve recién cuando alguien con el permiso abre esa pantalla:** un cambio de una

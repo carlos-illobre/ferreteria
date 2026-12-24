@@ -1,5 +1,6 @@
 // The store of the secrets screen (P-23, RF-CF-16, RF-US-29, ADR-0049 §3; ADR-0046 «Stores del frontend»): the load
-// window opens once the person confirmed who acts (secretsOpening.test.ts); loading a key (kept or refused by its test), deleting one, and what
+// window opens once the person confirmed who acts (secretsOpening.test.ts); a key that cannot be sent
+// (secretsFailures.test.ts); loading a key (kept or refused by its test), deleting one, and what
 // fails or is not confirmed. ADR-0049 §3.1: the key is never written to the device's storage.
 import { h } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -78,23 +79,13 @@ describe("loading a key", () => {
     vi.mocked(api.saveSecret).mockRejectedValueOnce(confirmNeeded());
     vi.mocked(api.saveSecretReady).mockRejectedValueOnce(httpFailure("cancelled"));
     await store.save(KEY);
-    expect([store.asking.value?.kind, store.isConfirmedAgain.value, lastToast()]).toEqual([
-      "load",
-      false,
-      undefined,
-    ]);
+    expect([
+      store.asking.value?.kind,
+      store.isConfirmedAgain.value,
+      store.hasFailed.value,
+      lastToast(),
+    ]).toEqual(["load", false, false, undefined]);
   });
-
-  it.each(failures)(
-    "RF-GE-02: a save that fails (%s) keeps the window and offers «Reintentar»",
-    async (kind) => {
-      vi.mocked(api.saveSecret).mockRejectedValueOnce(httpFailure(kind));
-      const store = await asking("load");
-      await store.save(KEY);
-      expect([store.asking.value?.kind, store.isBusy.value]).toEqual(["load", false]);
-      expect(lastToast()).toMatchObject({ text: "No se pudo guardar la clave" });
-    },
-  );
 });
 
 describe("deleting a key", () => {
@@ -135,5 +126,33 @@ describe("the windows", () => {
   it("P-23: every piece reads the same store", () => {
     const value = loaded();
     expect(runHook(useSecrets, (inner) => h(SecretsContext.Provider, { value }, inner))).toBe(value);
+  });
+});
+
+describe("the GitHub project of the requests (S3 SRV-2)", () => {
+  it("S3 SRV-2: kept, the window closes, the row shows it and it says «Proyecto de GitHub guardado.»", async () => {
+    const store = loaded("empty");
+    await store.ask({ kind: "repo", id: "githubIssuesToken" });
+    await store.saveRepo("ferreteria/pedidos");
+    expect(api.saveIssuesRepo).toHaveBeenCalledWith({ repo: "ferreteria/pedidos" });
+    expect([store.data.value.issuesRepo, store.asking.value]).toEqual(["ferreteria/pedidos", null]);
+    expect(lastToast()).toMatchObject({ text: "Proyecto de GitHub guardado." });
+  });
+
+  it("S3 SRV-2: refused by the key's test, the one there was stays and the window says why", async () => {
+    const store = loaded("default");
+    await store.ask({ kind: "repo", id: "githubIssuesToken" });
+    await store.saveRepo("dueno/sin-permiso");
+    expect([store.refusal.value, store.asking.value?.kind]).toEqual(["noAccess", "repo"]);
+    expect(store.data.value.issuesRepo).toBe("usuario-de-prueba/pedidos");
+  });
+
+  it.each(failures)("RF-GE-02: a save that fails (%s) says so with «Reintentar»", async (kind) => {
+    vi.mocked(api.saveIssuesRepo).mockRejectedValueOnce(httpFailure(kind));
+    const store = loaded("default");
+    await store.ask({ kind: "repo", id: "githubIssuesToken" });
+    await store.saveRepo("ferreteria/pedidos");
+    expect(lastToast()).toMatchObject({ text: "No se pudo guardar el proyecto" });
+    expect(store.isBusy.value).toBe(false);
   });
 });

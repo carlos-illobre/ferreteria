@@ -1,0 +1,43 @@
+/* CU-22 RF-PN-07: the earlier versions: the list, newest first, and the chosen one drawn beside it (on the phone,
+   instead of the list). */
+@layer components {
+  .versions {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: var(--s4);
+    height: 440px;
+  }
+  .phone {
+    display: grid;
+    gap: var(--s3);
+  }
+  .list {
+    min-height: 0;
+    overflow: auto;
+  }
+  .preview {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    border: 1px solid var(--rule);
+  }
+  .phone .preview {
+    height: 360px;
+  }
+  .label {
+    position: absolute;
+    z-index: 2;
+    top: var(--s3);
+    left: var(--s3);
+    animation: labelIn 300ms var(--spring) both;
+  }
+  @keyframes labelIn {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  .none {
+    grid-column: 1 / -1;
+  }
+}

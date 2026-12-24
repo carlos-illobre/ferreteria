@@ -19,7 +19,7 @@
 - **Listas de precios:** Planillas · Productos · Historial. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
 - **Mercadería:** Inventario · Recepción · Pedidos · Facturas. [SI: nombres y contenido de Mercadería y Más; el nombre «Mercadería» de la sección, OK]
 - **Más** (por cuánto se usa): Clientes · Costos fijos · Reportes ·
-  Anomalías · Administración · Roles · Actividad · Claves de servicios · Configuración · Sugerencias.
+  Anomalías · Administración · Roles · Actividad · Procesos · Claves de servicios · Configuración · Sugerencias.
 - Siempre visibles: indicador de **anomalías abiertas** (con cantidad) y, en la laptop, indicador de
   **celular conectado como lector** (RF-US-06).
 
@@ -182,10 +182,21 @@
 ### P-14 Reportes
 - **Muestra:** selector de período (día/semana/mes/año); gráfico de ventas; indicadores de RF-RE-02; costos fijos y resultado.
 - **Acciones:** cambiar período · tocar un indicador para ver el detalle.
+- **Anomalías abiertas** (en «El negocio»): el recuadro está solo si la persona ve algún tipo de anomalía (RF-RE-02).
 
 ### P-15 Anomalías
 - **Muestra:** lista (abiertas primero) con tipo, descripción, fecha, usuario; filtros por tipo y fecha.
 - **Acciones:** abrir la operación de origen · marcar revisada con comentario.
+- **Por permiso** (RF-AN-04 a RF-AN-07): cada persona ve solo los tipos que sus permisos dejan ver, con un chip por
+  tipo («Seguridad», «Copias», «Errores» se suman a los del negocio); el SuperAdministrador, solo los suyos
+  (seguridad y copias), y «Todo en orden» si no hay ninguno. Los chips entran en una fila: con más de cinco tipos,
+  los primeros cuatro, en su orden de siempre, tienen el suyo (lo que cuentan no los mueve) y el resto va en «Más» (con cuántas hay; abre la lista, en el celular
+  una hoja), y el elegido siempre tiene su chip; debajo, cuántas hay en la lista y la fecha. Lo que se repite muestra «12 veces · la última, hoy 10:05» (en el renglón, «12 veces ·
+  hoy 10:05») y su origen dice la primera vez y la última. Los errores y los de seguridad dicen qué pasó en palabras,
+  sus datos y «Detalle para quien arregla la aplicación», cerrado. Un tipo que revisa un permiso exclusivo avisa «Te
+  vamos a pedir que confirmes que sos vos.» y, al marcarla revisada, pide confirmar (RF-US-29). Quien ve un tipo y no
+  lo revisa no tiene comentario ni «Marcar revisada»: «Podés verla. Marcarla revisada lo hace quien tiene «Resolver
+  anomalías».».
 
 ### P-16 Administración
 - **Muestra:** parámetros agrupados por módulo con valor actual e inicial; usuarios autorizados, cada uno con sus
@@ -194,6 +205,10 @@
 - **Acciones:** cambiar un parámetro (validado) · agregar o quitar correos autorizados (el de alguien con un rol
   fijo, solo con «Quitar cuentas con rol fijo») · dar o quitar roles a una persona, también a uno mismo, cada uno
   con su permiso (los fijos, con los exclusivos); en el renglón propio, SuperAdministrador no se desmarca (RF-US-20).
+- **Fotos para la prueba de IA** (RF-GE-10, solo con `params.edit`, cuando están guardadas): su aviso arriba («Ya
+  están las fotos para la prueba de IA…») y una tarjeta arriba de las copias (sin la lista de correos, arriba de
+  los parámetros; en el celular, siempre arriba de los parámetros) con cuántas hay de cada clase y «Revisar las fotos», que abre el panel con las 20, por clase, cada una
+  con su foto y lo que se cargó.
 - **Copias de seguridad** (CU-20, solo con `backups.manage`): una tarjeta arriba de «Quién puede entrar» (en el
   celular, entre los parámetros y la lista de correos) con cómo están conectadas («Drive conectado», «Sin
   conectar», «Sin configurar»; nunca el correo), la última copia y la próxima, «Mové la carpeta…» hasta la primera
@@ -203,9 +218,13 @@
   «Desconectar», que pregunta antes), lo que se guarda en Drive de cada tipo, las últimas operaciones y los ajustes
   de ADR-0048 §8, cada uno con «Entre … y …» y su valor inicial, que se guardan desde el pie.
 
+- **Procesos** (CU-22, RF-PN-07, con «Parámetros»): una pestaña más de los parámetros (en el celular, una tarjeta de
+  grupo) con «Versiones anteriores que se guardan», de cada diagrama, entre 0 y 50. El tamaño, los elementos y el
+  lugar de los diagramas son números de seguridad: no se cambian acá.
+
 - **Datos públicos** (RF-CF-16, ADR-0049 §4, con «Parámetros»): una pestaña más de los parámetros (en el celular,
-  una tarjeta de grupo) con el correo de Privacidad y el proyecto de GitHub de los pedidos de lector (`dueño/nombre`);
-  sin cargar, dicen qué pasa; un valor inválido dice cómo se escribe. Remite a «Claves de servicios».
+  una tarjeta de grupo) con el correo de Privacidad; sin cargar, dice qué pasa; un valor inválido dice cómo se
+  escribe. Remite a «Claves de servicios», donde van las claves y el proyecto de GitHub de los pedidos.
 
 ### P-20 Roles
 - **Muestra:** los roles, con su descripción y cuántas personas tiene cada uno; primero los dos fijos: SuperAdministrador,
@@ -242,26 +261,52 @@
 
 ### P-23 Claves de servicios
 - **Muestra:** las claves de los servicios que usa la aplicación (ADR-0049 §3): «Pedidos de lectores» (la clave de
-  GitHub) y, cuando hay un proveedor de IA elegido, «Lectura de fotos». Cada una con para qué sirve y su estado:
+  GitHub, con el proyecto de GitHub de los pedidos donde se usa, tal cual, y «Cambiar») y, cuando hay un proveedor
+  de IA elegido, «Lectura de fotos». Cada una con para qué sirve y su estado:
   «Cargada el `<fecha>`», «Está en la configuración del servidor» o «Sin cargar» con lo que deja de andar. Nunca el
   valor. Arriba, los avisos de cada cambio (lugar `secrets`); al costado (en el celular, abajo), «Cómo se cuidan».
   Solo con `secrets.manage`.
 - **Acciones:** cargar · reemplazar (también la que está en el servidor) · borrar (pregunta antes). Cargar y
   reemplazar piden la clave en un campo oculto y la prueban antes de guardarla («Probar y guardar»); todo pide
-  confirmar que sos vos (RF-US-29). Sin Deshacer.
-- **Estados:** clave rechazada por el servicio (no se guarda y dice por qué) · sin el proyecto de los pedidos (pide
-  cargarlo antes en Administración, con «Ir a Administración») · sin claves cargadas.
+  confirmar que sos vos (RF-US-29). Cargar o cambiar el proyecto de los pedidos (`dueño/nombre`, a la vista): si hay
+  una clave, la prueba ahí antes de guardarlo; todos se enteran (ADR-0049 §4). Sin Deshacer.
+- **Estados:** clave rechazada por el servicio (no se guarda y dice por qué) · no se pudo guardar (sin conexión o
+  falla del servidor: lo dice la ventana, que queda con la clave, y «Probar y guardar» la manda otra vez; nunca un
+  aviso con «Reintentar») · sin el proyecto de los pedidos (pide cargarlo antes, con «Cargar el proyecto») · proyecto
+  rechazado por la prueba de la clave · sin claves cargadas.
+- **Al cerrar la ventana de carga** (Cancelar, ✕, Esc, al ir a Google a confirmar o al esconderse la página) la clave
+  escrita se va con ella (ADR-0049 §3).
 
 ### P-24 Procesos
-- **Muestra:** la lista de los diagramas BPMN de los procesos del negocio, con nombre, descripción y quién lo cambió
-  por última vez y cuándo. Al abrir uno: el dibujo entero, para mover y acercar; con «Cambiar procesos», el editor
+- **Muestra:** la lista de los diagramas BPMN de los procesos del negocio, el último cambiado primero, cada uno con
+  nombre, descripción y «Cambiado por `<persona>`, `<cuándo>`». En la compu la lista va a la izquierda y el primero
+  queda abierto al lado: nombre, descripción, quién lo cambió, sus botones y el dibujo entero sobre una hoja punteada,
+  ajustado al lugar, para mover y acercar (con «Alejar», «Acercar» y «Ver el dibujo entero» abajo a la derecha). En el
+  celular la lista, con «Nuevo diagrama» abajo; tocar uno abre su página con lo mismo y «Editar» abajo
   ([procesos.md](../requerimientos/procesos.md), CU-22).
-- **Acciones:** nuevo diagrama · editar (agregar, conectar, nombres, carriles, deshacer y rehacer, guardar) · cambiar
-  nombre · versiones y «Volver a esta versión» · bajar como archivo BPMN, PNG o SVG · traer de un archivo · borrar con
-  Deshacer.
-- **Estados:** sin diagramas · nombre repetido · salir sin guardar · otra persona guardó o borró el diagrama ·
-  archivo rechazado (con los elementos que no dibuja) · tareas de otro tipo convertidas · límite o lugar lleno · sin
-  versiones anteriores.
+- **Editor (con «Cambiar procesos»):** en la compu ocupa la pantalla, con el nombre del diagrama como título y al lado
+  «Traer de un archivo», «Bajar» y el «?»; arriba del dibujo «Deshacer», «Rehacer», si está guardado o «Sin
+  guardar», «Listo» y «Guardar»; a la izquierda «Agregar», con cada elemento dibujado con su forma del estándar, su
+  nombre y para qué sirve (Tarea, Compuerta exclusiva, Compuerta paralela, Evento de inicio, Evento de fin, Anotación
+  de texto y, aparte, «Agregar carril»): se elige uno y se toca dónde va, con un aviso arriba de lo que se está
+  agregando. Junto al elemento elegido, sus botones: agregar el siguiente ya conectado (tarea, compuerta o fin),
+  conectar con otro, cambiar el tipo, escribir el nombre y borrar. En el celular el editor tapa toda la pantalla:
+  arriba «Listo», el nombre con si está guardado, «Deshacer» y «Guardar»; abajo «Agregar» (abre una hoja con los
+  mismos elementos y se cierra al elegir), «Rehacer», «Ver todo» y «Archivo» (traer de un archivo y bajar).
+- **Acciones:** nuevo diagrama (nombre de hasta 80 letras y descripción opcional; se abre en el editor con su evento de
+  inicio) · editar · cambiar nombre (el dibujo no cambia) · «Versiones»: las anteriores, la más nueva primero, con
+  cuándo y quién; en la compu la elegida se ve al lado, en el celular se abre en lugar de la lista; «Volver a esta
+  versión» la guarda como una nueva · bajar como archivo BPMN, imagen PNG o imagen SVG · traer de un archivo (.bpmn o
+  .xml; reemplaza el dibujo y se puede deshacer) · borrar, con Deshacer.
+- **Estados:** sin diagramas (invitación «Todavía no hay diagramas» con «Nuevo diagrama») · nombre repetido (lo dice
+  el formulario, que sigue abierto) · salir sin guardar («¿Salir sin guardar los cambios?», con «Seguir editando» y
+  «Salir sin guardar») · otra persona guardó el diagrama (aviso sobre el dibujo; al guardar, «Otra persona guardó
+  este diagrama mientras lo cambiabas.» con «Guardar el mío como copia» y «Ver cómo quedó»; nada se mezcla) · otra
+  persona lo borró (aviso sobre el dibujo, que queda apagado; quien edita puede guardar lo suyo como copia) · archivo
+  rechazado (por qué, con los elementos que no dibuja y cuántos, «Elegir otro archivo» y «Cerrar»; el dibujo queda
+  como estaba) · tareas de otro tipo convertidas (lo dice el aviso) · límite (dibujo o archivo demasiado grande) o
+  lugar lleno («Se llenó el lugar de los diagramas. Borrá diagramas que no uses.») · sin versiones anteriores · no se
+  pudo guardar (el dibujo queda en pantalla, con «Reintentar»).
 
 ### P-17 Configuración
 - **Muestra:** preferencias del usuario (MVP: animaciones activadas).
@@ -357,9 +402,11 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-RE-03 | P-13, P-16 | «Anotar un costo fijo»; recurrentes; categorías en el grupo Costos fijos |
 | RF-RE-04 | Sin pantalla | Montos nominales |
 | RF-AN-01 a RF-AN-03 | P-15, P-16 | Lista con filtros por tipo y fecha; revisar con comentario; umbrales en Avisos |
+| RF-AN-04 a RF-AN-07 | P-15, P-14 | Cada uno ve sus tipos; «12 veces · la última…»; revisar con confirmación; sin «Marcar revisada» si solo la ve |
+| RF-GE-10 | P-16 | «Fotos para la prueba de IA» con `params.edit` y su aviso |
 | RF-CF-01 | P-17 | Animaciones y colores, por usuario |
 | RF-CF-02 a RF-CF-04 | P-16 | Parámetros por grupo |
-| RF-CF-16 | P-23, P-16 | Claves de servicios: cargar, reemplazar y borrar, nunca mostradas; «Datos públicos» en los parámetros |
+| RF-CF-16 | P-23, P-16 | Claves de servicios: cargar, reemplazar y borrar, nunca mostradas, y el proyecto de los pedidos; «Datos públicos» en los parámetros |
 | RF-CF-08 a RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-18, RF-CF-20 | P-16 | «Copias de seguridad»: conexión, estado, avisos, registro y ajustes |
 | RF-EM-01 a RF-EM-03 | P-18 y el botón de la cabecera | Reportar error o mejora; lista de reportes |
 | RNF-06 | Todas | Mismas funciones en la compu y el celular |
@@ -375,5 +422,3 @@ de cómo está y cómo quedaría antes de construirlo (RNF-02).
   no tenés permisos…» (RF-US-23); el aviso «No tenés permiso para ver esta pantalla.» (RF-US-22), los dos con quién
   lo da (RF-US-28); el pedido de confirmar un cambio de poder con la huella o Google (RF-US-29); y cómo queda
   cada pantalla sin las acciones que la persona no puede hacer.
-- **Procesos** (CU-22, ampliación): la pantalla nueva Procesos (P-24), con su lista, el visor y el editor en la compu
-  y en el celular; sus números en Administración (P-16).

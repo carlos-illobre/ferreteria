@@ -65,12 +65,14 @@
     "*.css",
     "./src/modules/ui-kit/client/theme/theme.ts"
   ],
+  "//pnpm.overrides": "Patched css-what and domutils (build only): vite-prerender-plugin still asks for node-html-parser 6, which pins css-select 5. Remove both once `pnpm why css-select` shows 7 or later.",
   "pnpm": {
     "ignoredBuiltDependencies": [
       "better-sqlite3"
     ],
     "overrides": {
-      "css-what": "^8.1.0"
+      "css-what": "^8.1.0",
+      "domutils": "^4.1.0"
     }
   }
 }

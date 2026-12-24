@@ -42,6 +42,7 @@ export default defineConfig({
         `${features}/*/api.ts`,
         "src/frontend/domain/ProductEdits/productEditsApi.ts",
         "src/frontend/domain/OrderAdd/orderAddApi.ts",
+        `${features}/admin/aiExamplesApi.ts`,
         "**/mocks/**",
       ],
       thresholds: { 100: true },

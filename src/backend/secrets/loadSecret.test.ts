@@ -1,7 +1,10 @@
 // P-23 RF-CF-16 ADR-0049 §3 (plan T3): loading, replacing and deleting the GitHub token from the secrets screen. The
 // answer never carries the value; each change leaves the notice for everyone with secrets.manage; the file rules over
 // env. GitHub is an invented fetch.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { secretsDirOf } from "@backend/app/secretFiles";
 import type { SecretsData } from "@shared/secrets/types";
 import {
   deleteToken,
@@ -27,7 +30,7 @@ describe("the secrets screen", () => {
     const app = await secretsApp();
     expect(await screen(app)).toEqual({
       secrets: [{ ...github, state: "missing" }],
-      hasIssuesRepo: true,
+      issuesRepo: "someone/somewhere",
       notices: [],
     });
     vi.stubEnv("GITHUB_ISSUES_TOKEN", "made-up-env-token");
@@ -41,10 +44,18 @@ describe("the secrets screen", () => {
     expect(text).not.toContain(madeUpToken);
   });
 
+  it("S3 SRV-8: an empty file is not shown as loaded: the screen says the server's env one is in use", async () => {
+    const app = await secretsApp();
+    mkdirSync(secretsDirOf(app.filesDir), { recursive: true });
+    writeFileSync(join(secretsDirOf(app.filesDir), "github-issues-token"), "");
+    vi.stubEnv("GITHUB_ISSUES_TOKEN", "made-up-env-token");
+    expect((await screen(app)).secrets).toEqual([{ ...github, state: "server" }]);
+  });
+
   it("RF-LP-02: without the requests' repository the screen says so", async () => {
     const app = await secretsApp();
     await app.db.deleteFrom("public_setting").execute();
-    expect((await screen(app)).hasIssuesRepo).toBe(false);
+    expect((await screen(app)).issuesRepo).toBeNull();
   });
 });
 

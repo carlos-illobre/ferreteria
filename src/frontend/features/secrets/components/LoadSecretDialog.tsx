@@ -22,11 +22,30 @@ export interface LoadSecretDialogProps {
   isSaving: boolean;
   // Why the last try was not saved.
   refused: string | null;
+  // S3 PAN-1: the last try could not reach the server; the key stays here, never in a notice, and goes again from
+  // «Probar y guardar».
+  hasFailed: boolean;
   // RF-US-29: the confirmation ran out while typing and the person confirmed again: the key goes once more.
   isConfirmedAgain: boolean;
   onSave: (value: string) => void;
   onClose: () => void;
 }
+
+// Why the last try was not kept: refused by its test, or it could not be sent (S3 PAN-1: said here, never in a
+// notice that could send the key again).
+const Problem = ({
+  refused,
+  hasFailed,
+}: {
+  refused: string | null;
+  hasFailed: boolean;
+}): JSX.Element | null => {
+  if (refused) return <ErrorText>{refused}</ErrorText>;
+  if (!hasFailed) return null;
+  return (
+    <ErrorText>No se pudo guardar la clave. Revisá la conexión y tocá «Probar y guardar» otra vez.</ErrorText>
+  );
+};
 
 // ADR-0049 §3.1 §3.5 RF-US-29: what happens to it, before saving; the person already confirmed who acts to get here.
 const Notes = ({
@@ -103,7 +122,7 @@ export const LoadSecretDialog = (props: LoadSecretDialogProps): JSX.Element => {
             onEnter={save}
           />
         </Field>
-        {refused && <ErrorText>{refused}</ErrorText>}
+        <Problem refused={refused} hasFailed={props.hasFailed} />
         <Notes isReplacing={isReplacing} isConfirmedAgain={props.isConfirmedAgain} />
       </div>
     </Overlay>

@@ -1,5 +1,6 @@
-// Starting an instance (ADR-0041 §2): migrate first, then the features' start tasks, then serve. A failed
-// migration stops the start, so the deploy goes back to the previous version. Closing writes the metrics and
+// Starting an instance (ADR-0041 §2): migrate first, then the features' start tasks, then serve, and only then what
+// they left for after listening, in the background (S3 SRV-4: a service that does not answer never holds the start
+// nor the deploy's health check). A failed migration stops the start, so the deploy goes back to the previous version. Closing writes the metrics and
 // records the orderly stop first (ADR-0024 §3). It serves on the Unix socket of LISTEN_SOCKET, the one only the
 // shared Caddy can open (ADR-0043 §3), or else over TCP (development, tests); each request carries which.
 import { chmodSync, lstatSync, mkdirSync, rmSync } from "node:fs";
@@ -17,7 +18,7 @@ import { migrate } from "@backend/db/migrate";
 import { migrationFiles } from "@backend/db/migrationFiles";
 import type { AppEnv } from "./appEnv";
 import type { Clock } from "./clock";
-import type { FeatureModules } from "./featureModules";
+import type { AfterListen, FeatureModules } from "./featureModules";
 import { startMetrics } from "./metrics";
 import type { ServerConfig } from "./readConfig";
 import { createServer } from "./server";
@@ -53,6 +54,14 @@ const listen = (server: ServerType, config: ServerConfig): Promise<number | unde
     });
   });
 
+// One after another; one failing does not stop the others nor the server.
+const runAfterListen = async (tasks: AfterListen[]): Promise<void> => {
+  for (const task of tasks)
+    await task().catch((error: unknown) => {
+      console.error("A start task's work after listening failed:", error);
+    });
+};
+
 export const startServer = async (
   config: ServerConfig,
   modules: FeatureModules,
@@ -63,7 +72,11 @@ export const startServer = async (
   mkdirSync(filesDir, { recursive: true });
   const db = openDatabase(config.dbFile);
   await migrate(db, migrationFiles);
-  for (const module of Object.values(modules.onStart)) await module.onStart({ db, clock, filesDir });
+  const afterListen: AfterListen[] = [];
+  for (const module of Object.values(modules.onStart)) {
+    const task = await module.onStart({ db, clock, filesDir });
+    if (task) afterListen.push(task);
+  }
   const metrics = await startMetrics({ db, clock });
   const app = createServer({
     db,
@@ -77,6 +90,7 @@ export const startServer = async (
   const server = createAdaptorServer({ fetch: fetchOf(app, config.socket) });
   const port = await listen(server, config);
   console.log(`Ferrebress: ${config.socket ?? `http://${config.host}:${String(port)}`}`);
+  void runAfterListen(afterListen);
   const closeServer = (): Promise<void> => new Promise((closed) => server.close(() => closed(db.destroy())));
   return { port, close: () => metrics.stop().then(closeServer) };
 };

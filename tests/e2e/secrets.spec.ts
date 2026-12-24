@@ -1,27 +1,11 @@
 // P-23 RF-CF-16 RF-US-29 ADR-0049 §3 (plan T3): the secrets screen against the real backend, GitHub invented
 // (server.mjs): on the computer, loading a key asks to confirm who acts before the key leaves the screen, so it never
-// waits on the device; then a key GitHub does not take, one without the issues, one kept, replaced and deleted, each
+// waits on the device; then a key GitHub does not take, a classic one, one without the issues, one kept, replaced and deleted, each
 // telling everyone with the permission on top. On the phone, kept and deleted. No errors and no sideways scroll.
 import { expect, test, type Page } from "@playwright/test";
 import { e2eConfirmedPhoneToken, e2eConfirmedToken } from "./e2eSession";
+import { deviceHolds, KEY, opened, tryKey } from "./secretsPage";
 import { signedIn } from "./signedIn";
-
-const KEY = "github_pat_inventado1234";
-
-const opened = async (page: Page, token?: string): Promise<string[]> => {
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  await signedIn(page, "/secrets", token);
-  await expect(page.getByText("Pedidos de lectores", { exact: true })).toBeVisible();
-  return errors;
-};
-
-const tryKey = async (page: Page, value: string): Promise<void> => {
-  const field = page.getByLabel("La clave", { exact: true });
-  await field.fill(value);
-  await expect(field).toHaveValue(value);
-  await page.getByRole("button", { name: "Probar y guardar" }).click();
-};
 
 // The load window opens once the person confirmed who acts (already, on these sessions).
 const loadKey = async (page: Page, button: "Cargar" | "Reemplazar", value: string): Promise<void> => {
@@ -43,14 +27,6 @@ const deleteKey = async (page: Page): Promise<void> => {
 
 const isFlat = (page: Page): Promise<boolean> =>
   page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-
-const deviceHolds = (page: Page, value: string): Promise<boolean> =>
-  page.evaluate(
-    (key) =>
-      JSON.stringify({ ...localStorage }).includes(key) ||
-      JSON.stringify({ ...sessionStorage }).includes(key),
-    value,
-  );
 
 test("RF-US-29 ADR-0049 §3.1: en la compu, «Cargar» pide confirmar antes de escribir la clave; cancelado, no se abre", async ({
   page,
@@ -104,6 +80,9 @@ test("RF-CF-16 ADR-0049 §3.4 §3.5: en la compu, la prueba rechaza, guarda, ree
   await expect(
     page.getByText("GitHub no aceptó esta clave: está vencida o mal copiada. No se guardó."),
   ).toBeVisible();
+  // ADR-0025 §4 (S3 SRV-2): a classic token is never kept.
+  await tryKey(page, "ghp_clasica1234");
+  await expect(page.getByText(/Esta clave de GitHub es de las clásicas/)).toBeVisible();
   await tryKey(page, "github_pat_sin-permiso1");
   await expect(page.getByText(/no puede anotar pedidos en el proyecto de GitHub/)).toBeVisible();
   await tryKey(page, KEY);

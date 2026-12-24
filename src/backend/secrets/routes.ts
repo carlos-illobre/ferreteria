@@ -1,16 +1,18 @@
 // Claves de servicios, with a session (P-23, RF-CF-16, ADR-0049 §3; permisos.md secrets.manage, exclusive and with
 // confirm, RF-US-29): the state of each secret (never its value) and its notices; loading or replacing one, tested
-// first; and deleting one. «prepare» only asks to confirm who acts before the value leaves the device: the request
-// layer keeps an action that waits for the confirmation in the tab, and a value must never be kept there (§3.1,
-// «Lo que se pierde»). It changes nothing, so it has no audit of its own: the save it prepares has.
+// first; deleting one; and the GitHub project of the requests, which decides where the GitHub key's power goes
+// (S3 SRV-2), tested with the key in use. «prepare» only asks to confirm who acts before the value leaves the
+// device: the request layer keeps an action that waits for the confirmation in the tab, and a value must never be
+// kept there (§3.1, «Lo que se pierde»). It changes nothing, so it has no audit of its own: the save it prepares has.
 import { Hono } from "hono";
 import { validBody } from "@modules/request-guard/server/validBody";
-import { deleteSecretSchema, saveSecretSchema } from "@shared/secrets/schemas";
+import { deleteSecretSchema, saveIssuesRepoSchema, saveSecretSchema } from "@shared/secrets/schemas";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
 import { audit } from "@backend/app/audit";
 import { loadSecret } from "./loadSecret";
 import { removeSecret } from "./removeSecret";
+import { saveIssuesRepo } from "./saveIssuesRepo";
 import { secretsOf } from "./secretsOf";
 
 export const routes = new Hono<AppEnv>()
@@ -21,4 +23,10 @@ export const routes = new Hono<AppEnv>()
   )
   .post("/delete", allow("secrets.manage"), audit("secrets.deleted"), async (c) =>
     c.json(await removeSecret(c, await validBody(c, deleteSecretSchema))),
+  )
+  .post(
+    "/repo",
+    allow("secrets.manage"),
+    audit("secrets.repoSaved", { edits: ["public_setting"] }),
+    async (c) => c.json(await saveIssuesRepo(c, await validBody(c, saveIssuesRepoSchema))),
   );
