@@ -2972,7 +2972,7 @@ hecha
   dibuja; RF-PN-21: `pnpm size`.
 
 **W10 · Recorridos completos, visuales y README del módulo** (RF-PN-01, RF-PN-05, RF-PN-08 a RF-PN-11, RF-PN-16,
-RF-PN-18, RF-PN-20; ADR-0051 §9) — M · pendiente
+RF-PN-18, RF-PN-20; ADR-0051 §9) — M · hecha
 - **Depende de:** W8 y W9.
 - **Lee:** ADR-0051 §9, CU-22; `tests/e2e/` (`signedIn`, `phoneContext.ts`, `permissions.spec.ts`),
   `src/modules/access/README.md` (cómo es un README de módulo construido).
