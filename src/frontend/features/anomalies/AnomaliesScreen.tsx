@@ -4,15 +4,16 @@ import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { useViewport } from "@modules/ui-kit/client/ui/index";
 import { listAnomalies } from "./api";
 import { AnomaliesContext, type AnomaliesStore } from "./AnomaliesContext";
-import { anomaliesActions, countOpen } from "./anomaliesActions";
+import { anomaliesActions } from "./anomaliesActions";
+import { countOpen } from "./anomaliesPaging";
 import { AnomaliesDesktop } from "./components/AnomaliesDesktop";
 import { AnomaliesPhone } from "./components/AnomaliesPhone";
-import { createAnomalies } from "./createAnomalies";
+import { createAnomalies, firstQuery } from "./createAnomalies";
 
 const loadAnomalies = async (isPhone: boolean): Promise<AnomaliesStore> => {
-  const items = await listAnomalies();
-  const anomalies = createAnomalies(items, isPhone);
-  countOpen(items);
+  const data = await listAnomalies(firstQuery(isPhone));
+  const anomalies = createAnomalies(data, isPhone);
+  countOpen(data.open);
   return { ...anomalies, ...anomaliesActions(anomalies) };
 };
 

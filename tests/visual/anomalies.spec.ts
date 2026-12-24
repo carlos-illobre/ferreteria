@@ -162,3 +162,25 @@ test("more kinds", async ({ page }) => {
   await page.getByRole("menuitem", { name: /Seguridad/ }).waitFor();
   await shot(page, "anomalies-more-kinds");
 });
+
+// S5 SRV-10: the list comes in pages; at its end, «Ver más antiguas» (the phone asks for the reviewed ones first).
+test("older ones in pages", async ({ page }) => {
+  await open(page, "/anomalies?anomalies=many", { ready: "Llegó una planilla que no sabemos leer" });
+  if (isPhone()) await page.getByRole("button", { name: "Ver revisadas" }).click();
+  await page.getByRole("button", { name: "Ver más antiguas" }).scrollIntoViewIfNeeded();
+  await shot(page, "anomalies-older");
+});
+
+// S5 UI-3 UI-4: a sheet whose name hides its real end reads as it is; one of 255 letters without spaces breaks inside
+// the list and the card.
+test("names from elsewhere", async ({ page }) => {
+  await open(page, "/anomalies?anomalies=odd", { ready: "Llegó una planilla que no sabemos leer" });
+  await openRow(page, "facturagnp.exe");
+  await shot(page, "anomalies-odd-names");
+});
+
+test("a long name, open", async ({ page }) => {
+  await open(page, "/anomalies?anomalies=odd", { ready: "Llegó una planilla que no sabemos leer" });
+  await openRow(page, "lista-precios");
+  await shot(page, "anomalies-long-name");
+});

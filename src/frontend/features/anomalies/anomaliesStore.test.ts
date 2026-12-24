@@ -31,13 +31,13 @@ describe("the list (CU-03)", () => {
   it("RF-AN-01: filtered by kind and by date; the reviewed ones are in sight on the computer, asked for on the phone", async () => {
     const store = await loaded();
     expect(store.shown.value).toHaveLength(21);
-    store.pickKind("parser");
+    await store.pickKind("parser");
     expect(store.shown.value.map(({ id }) => id)).toEqual(["a2", "a8", "a9"]);
-    store.pickSince("1");
+    await store.pickSince("1");
     expect(store.shown.value.map(({ id }) => id)).toEqual(["a2"]);
-    store.toggleDone();
-    store.pickKind("all");
-    store.pickSince("all");
+    await store.toggleDone();
+    await store.pickKind("all");
+    await store.pickSince("all");
     expect(store.shown.value).toHaveLength(16);
     const phone = await loaded(true);
     expect([phone.shown.value.length, phone.opened.value?.id]).toEqual([16, "a1"]);
@@ -55,7 +55,7 @@ describe("the list (CU-03)", () => {
   });
 
   it("CU-03: with no anomalies nothing is open", () => {
-    expect(createAnomalies([], false).opened.value).toBeNull();
+    expect(createAnomalies({ anomalies: [], open: {}, total: 0 }, false).opened.value).toBeNull();
   });
 });
 

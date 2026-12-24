@@ -27,6 +27,7 @@ export { Drawer } from "./Drawer/Drawer";
 export { Empty } from "./Empty/Empty";
 export { ErrorText } from "./ErrorText/ErrorText";
 export { Facts } from "./Facts/Facts";
+export { ForeignText } from "./ForeignText/ForeignText";
 export { Field } from "./Field/Field";
 export { FilePick } from "./FilePick/FilePick";
 export { FieldRow } from "./FieldRow/FieldRow";

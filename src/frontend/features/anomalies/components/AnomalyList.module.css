@@ -1,6 +1,21 @@
-/* The list of anomalies. */
+/* The list of anomalies and «Ver más antiguas». */
 @layer components {
+  /* Only carries aria-busy: the list stays the grid's item. */
+  .holder {
+    display: contents;
+  }
   .list {
     overflow: auto;
+    transition: opacity var(--time) var(--ease);
+  }
+  /* A new page or filter on its way: the old one fades a little, without a jump. */
+  .isLoading {
+    opacity: 0.6;
+  }
+  .more {
+    display: flex;
+    justify-content: center;
+    padding: var(--s3) var(--s4) var(--s4);
+    border-top: 1px solid var(--rule);
   }
 }

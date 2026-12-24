@@ -1,0 +1,8 @@
+/* S5 UI-3 UI-4: somebody else's text, isolated and broken anywhere when one word is longer than its place. */
+@layer components {
+  .foreign {
+    unicode-bidi: isolate;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+}

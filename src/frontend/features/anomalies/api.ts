@@ -2,7 +2,7 @@
 import { http } from "@lib/http/http";
 import type {
   AnomaliesData,
-  Anomaly,
+  AnomaliesQuery,
   AnomalyResolved,
   OpenAnomalies,
   ParserAsked,
@@ -11,8 +11,9 @@ import type {
 } from "@shared/anomalies/types";
 import type { ParserRequest } from "@shared/lists/types";
 
-export const listAnomalies = async (): Promise<Anomaly[]> =>
-  (await http.get<AnomaliesData>("/api/anomalies/anomalies")).anomalies;
+// S5 SRV-10: a page of the list with the filters in use, and the counts over the whole set.
+export const listAnomalies = (query: AnomaliesQuery): Promise<AnomaliesData> =>
+  http.get(`/api/anomalies/anomalies?${new URLSearchParams(query as Record<string, string>).toString()}`);
 
 // RF-AN-01: how many are open, for the menu's badge.
 export const getOpenAnomalyCount = async (): Promise<number> =>

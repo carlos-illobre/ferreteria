@@ -1,6 +1,6 @@
-// CU-03 RF-AN-01 RF-AN-06 RF-LP-02
+// CU-03 RF-AN-01 RF-AN-06 RF-LP-02 S5 UI-3 UI-4
 import type { JSX } from "preact";
-import { ListItem, Pill, Tile, type IconName } from "@modules/ui-kit/client/ui/index";
+import { ForeignText, ListItem, Pill, Tile, type IconName } from "@modules/ui-kit/client/ui/index";
 import type { Anomaly } from "@shared/anomalies/types";
 import type { ParserRequest } from "@shared/lists/types";
 import { anomalyKinds } from "../anomalyKinds";
@@ -39,7 +39,7 @@ const KindPill = ({ anomaly }: { anomaly: Anomaly }): JSX.Element => {
 };
 
 // One anomaly: its kind, what happened and when (one that repeats, how many times and the last one, RF-AN-06); a
-// reviewed one is struck through.
+// reviewed one is struck through. What it says comes from elsewhere (a file name, a product): ForeignText.
 export const AnomalyItem = ({ anomaly, isOpen, onOpen }: AnomalyItemProps): JSX.Element => {
   const look = anomalyKinds[anomaly.kind];
   const end = (
@@ -56,8 +56,8 @@ export const AnomalyItem = ({ anomaly, isOpen, onOpen }: AnomalyItemProps): JSX.
   );
   return (
     <ListItem lead={<Tile icon={look.icon} tone={look.tile} />} end={end} isOpen={isOpen} onClick={onOpen}>
-      <span class={`${text.row} ${anomaly.review ? text.strike : ""}`}>{anomaly.title}</span>
-      <span class={text.quiet}>{anomaly.what}</span>
+      <ForeignText class={`${text.row} ${anomaly.review ? text.strike : ""}`}>{anomaly.title}</ForeignText>
+      <ForeignText class={text.quiet}>{anomaly.what}</ForeignText>
     </ListItem>
   );
 };

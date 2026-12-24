@@ -5,9 +5,11 @@
     gap: var(--s3);
     align-items: center;
   }
+  /* S5 UI-4: a long word breaks inside the card instead of widening it. */
   .words {
     display: grid;
     justify-items: start;
+    min-width: 0;
   }
   /* RF-AN-06: how many times, under what it is about. */
   .repeats {
