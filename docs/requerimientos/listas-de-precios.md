@@ -47,8 +47,8 @@
   tiene **«Descargar»**, que baja el archivo tal como se subió.
   La lista vigente cuyo archivo falta después de restaurar una copia (RF-CF-07) no tiene «Descargar».
 - **RF-LP-19** `[OK]` La primera vez que un dispositivo baja el catálogo (o si el servidor ya no puede
-  decir qué cambió), los buscadores muestran «Preparando los productos…» con el avance y buscan al
-  terminar. Si la descarga se corta, vuelve a empezar sola al volver la conexión o al reabrir. Las
+  decir qué cambió), los buscadores y Escanear muestran «Preparando los productos…» con el avance y buscan
+  al terminar: un código escaneado antes se busca entonces, nunca se da por desconocido. Si la descarga se corta, vuelve a empezar sola al volver la conexión o al reabrir. Las
   actualizaciones de después no muestran nada.
 
 ## Formatos conocidos
