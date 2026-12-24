@@ -127,6 +127,14 @@ export const menu: MenuSection[] = [
     permissions: idsOf(rolesPermissions),
   },
   {
+    id: "audit",
+    name: "Actividad",
+    icon: "scroll-text",
+    key: "Y",
+    isMore: true,
+    permissions: ["audit.manage"],
+  },
+  {
     id: "secrets",
     name: "Claves de servicios",
     short: "Claves",

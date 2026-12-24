@@ -19,7 +19,7 @@
 - **Listas de precios:** Planillas · Productos · Historial. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
 - **Mercadería:** Inventario · Recepción · Pedidos · Facturas. [SI: nombres y contenido de Mercadería y Más; el nombre «Mercadería» de la sección, OK]
 - **Más** (por cuánto se usa): Clientes · Costos fijos · Reportes ·
-  Anomalías · Administración · Roles · Claves de servicios · Configuración · Sugerencias.
+  Anomalías · Administración · Roles · Actividad · Claves de servicios · Configuración · Sugerencias.
 - Siempre visibles: indicador de **anomalías abiertas** (con cantidad) y, en la laptop, indicador de
   **celular conectado como lector** (RF-US-06).
 
@@ -218,12 +218,27 @@
   de roles alcanzado (RF-US-26) · alguien cambió el rol mientras se editaba (RF-US-27).
 
 ### P-21 Actividad
-- **Muestra:** lo que se hizo, lo más nuevo primero, con el ícono y el tono de su tipo: quién, qué, a quién, cuándo y si
-  se hizo. Al abrir una entrada: Quién, Qué (antes → después de cada campo), A quién o a qué (con «(hoy: …)»), Cuándo,
-  Dónde y Por qué (RF-AU-19). Solo con «Actividad».
-- **Acciones:** filtrar por «Hecho por», «Hecho a», tipo, grupo, fechas y resultado · «Revisar el registro».
-- **Estados:** sin resultados · registro completo · registro cambiado por fuera · secreto o dato personal de un cliente que cambió · destino que cambió de nombre · resumen de lo
-  que cambió el sistema · acción que no se hizo.
+- **Muestra:** lo que se hizo, lo más nuevo primero y agrupado por día, cada entrada con el ícono de su tipo, su
+  frase, quién y la hora; en rojo lo que borra, anula o quita, y en amarillo, con «No se hizo», lo que se intentó y
+  no se hizo. En la compu, la entrada abierta al costado; en el celular, en su página «Qué se hizo». La entrada
+  dice: Quién (nombre y correo), Qué (cada campo antes → después, con montos y cantidades como en el resto; «Se
+  cambió; no se muestra» para un secreto o un dato personal de un cliente; «Lo que cambió el sistema» con su
+  resumen), A quién o a qué (con «(hoy: …)» si cambió de nombre y «Cliente borrado»), Cuándo (con «Según el
+  dispositivo» si se hizo sin conexión), Dónde (dispositivo, pantalla, sesión e IP) y Por qué (el permiso y el rol
+  que lo daba, y quién confirmó) (RF-AU-19). Las más viejas, con «Ver más antiguas». Solo con «Actividad».
+- **Acciones:** filtrar por resultado (Todo · Hecho · No se hizo), fechas (Hoy, Desde ayer, Últimos 7 o 30 días o
+  «Entre dos fechas»), «Hecho por», «Hecho a», grupo y tipo, cada lista con su búsqueda (en el celular, en la hoja
+  «Filtros», con cuántos hay puestos) · «Quitar los filtros» · «Revisar el registro», que responde «El registro
+  está completo: se revisaron 12.345 entradas desde el 3 de enero.» o «Alguien cambió el registro por fuera de la
+  aplicación: la entrada del 5 de marzo a las 10:02 no coincide.», con compararla con una copia de seguridad.
+- **Estados:** todavía sin actividad · «No hay actividad con esos filtros.» · revisando el registro · registro
+  completo · registro cambiado por fuera · campo que no se muestra · destino que cambió de nombre o se borró ·
+  resumen de lo que cambió el sistema · hora según el dispositivo · acción que no se hizo y por qué.
+- **En Administración (P-16):** una tarjeta «Actividad» arriba de «Quién puede entrar» (solo con «Actividad») con
+  cuántos años se guarda y cada cuántos días se revisa el registro; «Cambiar» los abre, cada uno con «Entre … y …»
+  y su valor inicial. Bajar los años dice antes «Se borrará la actividad de más de 3 años a partir del…» y que
+  hasta ese día se puede volver atrás; guardar pide confirmar que es uno (RF-US-29). Mientras no rige, la tarjeta
+  dice «Rige desde el…» y el aviso de arriba lo cuenta a todos los que ven la actividad (RF-AU-15, RF-AU-16).
 
 ### P-23 Claves de servicios
 - **Muestra:** las claves de los servicios que usa la aplicación (ADR-0049 §3): «Pedidos de lectores» (la clave de

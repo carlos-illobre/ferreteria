@@ -7,6 +7,7 @@ import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { paramGroups } from "@shared/admin/paramGroups";
 import { useAdmin } from "../useAdmin";
 import { AddUserSheet } from "./AddUserSheet";
+import { AuditKeepingCard } from "./AuditKeepingCard";
 import { ParamGroupBody } from "./ParamGroupBody";
 import { PUBLIC_GROUP, PublicDataBlock } from "./PublicDataBlock";
 import { UserList } from "./UserList";
@@ -125,6 +126,7 @@ export const AdminPhone = ({ backups }: { backups: ComponentChildren }): JSX.Ele
       <PermissionNotices notices={notices} place="users" />
       {hasParams && <Params />}
       {backups}
+      <AuditKeepingCard />
       {hasUsers && <Users hasTitle={hasParams} />}
       <Bar />
     </Stack>
