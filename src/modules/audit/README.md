@@ -44,7 +44,8 @@ check the chain and delete expired entries.
   `auditSummary({ rejected: code })`.
 - **Nothing is written** without a person (`whoOf` returns null), of a type declared `isNeverRecorded` (what a page does
   by itself; the screens do not offer it as a filter) or when the host's `skip` says so (401, the
-  answer that asks to confirm, a repeated answer of an idempotency key, refusals the host sends elsewhere).
+  answer that asks to confirm, a repeated answer of an idempotency key, refusals the host sends elsewhere). What
+  changed a row of `edits` is written whatever `skip` says.
 - **Chained.** Each entry stores `hash = sha256(prev_hash + its rows)`; the head row (`audit_head`) keeps the last
   `seq` and `hash`. Sealing raises the head's `seq` first, which takes that row's lock (also in PostgreSQL), so two
   actions at once are sealed one after the other.
@@ -165,8 +166,10 @@ rule reads these lines:
 7. **Routes:** every route that is not `GET` gets `audit(type, { edits })` right after its permission guard. A type
    or a table the setup does not declare throws when the route is declared.
 8. **Reasons:** the host's permission checks call `notePermission(id)` with each permission they let through (once
-   each, in order); `reasonsOf(c, permissions)` turns them into `AuditReason` (the roles that gave each one then,
-   and how the session confirmed who acts, if it had to). A guard that runs before `audit` (the route's own, declared
+   each, in order). `reasonsOf(c)` runs **before** the handler, reads all it needs (the roles, how the session confirmed
+   who acts) and answers a function that turns those permissions into `AuditReason` without reading any more. So an
+   action whose session, role or account ends midway still leaves its entry; if `reasonsOf` throws, the action does not
+   run. A guard that runs before `audit` (the route's own, declared
    first) is outside the action, so its call notes nothing: `reasonsOf` reads that one from the request (`c`).
 9. **Errors:** answer refusals as JSON `{ code, message }` with their status, so a rejected entry has its code.
 
