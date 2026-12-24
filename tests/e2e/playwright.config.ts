@@ -10,10 +10,39 @@ import {
   e2eNow,
   e2ePhoneToken,
   e2ePort,
+  e2ePreproductionPort,
   e2eRemovedPhoneToken,
   e2eRemovedToken,
   e2eToken,
 } from "./e2eSession";
+
+// The server of the tests: the real backend on the invented data (server.mjs).
+const server = {
+  cwd: "../..",
+  url: `http://localhost:${e2ePort}/api/health`,
+  env: {
+    E2E_NOW: e2eNow,
+    E2E_TOKEN: e2eToken,
+    E2E_PHONE_TOKEN: e2ePhoneToken,
+    E2E_BARE_PHONE_TOKEN: e2eBarePhoneToken,
+    E2E_REMOVED_TOKEN: e2eRemovedToken,
+    E2E_REMOVED_PHONE_TOKEN: e2eRemovedPhoneToken,
+    E2E_EXPIRED_TOKEN: e2eExpiredToken,
+    E2E_NO_ROLES_TOKEN: e2eNoRolesToken,
+    E2E_NO_ROLES_EMAIL: e2eNoRolesEmail,
+    E2E_PORT: String(e2ePort),
+    // RF-GE-10: the photos are read by the invented reader, as if a provider were chosen.
+    AI_READER: "invented",
+    // RF-US-13: an invented contact for Privacidad.
+    CONTACT_EMAIL: "consultas@ejemplo.com",
+    // RF-US-21: the owner's account, the invented user that already holds both fixed roles: no role changes.
+    OWNER_EMAIL: "usuario1@ejemplo.com",
+    // RF-US-14: read by the build, like the image's in deploy.yml: «Probar la demo» on Ingreso.
+    VITE_PUBLIC_DEMO_URL: e2eDemoUrl,
+  },
+  reuseExistingServer: false,
+  timeout: 180_000,
+};
 
 export default defineConfig({
   testDir: ".",
@@ -37,31 +66,15 @@ export default defineConfig({
     // A screen that opens the camera gets Chromium's made-up one, without asking (ADR-0035).
     launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] },
   },
-  webServer: {
-    command: "pnpm exec vite build && node tests/e2e/server.mjs",
-    cwd: "../..",
-    url: `http://localhost:${e2ePort}/api/health`,
-    env: {
-      E2E_NOW: e2eNow,
-      E2E_TOKEN: e2eToken,
-      E2E_PHONE_TOKEN: e2ePhoneToken,
-      E2E_BARE_PHONE_TOKEN: e2eBarePhoneToken,
-      E2E_REMOVED_TOKEN: e2eRemovedToken,
-      E2E_REMOVED_PHONE_TOKEN: e2eRemovedPhoneToken,
-      E2E_EXPIRED_TOKEN: e2eExpiredToken,
-      E2E_NO_ROLES_TOKEN: e2eNoRolesToken,
-      E2E_NO_ROLES_EMAIL: e2eNoRolesEmail,
-      E2E_PORT: String(e2ePort),
-      // RF-GE-10: the photos are read by the invented reader, as if a provider were chosen.
-      AI_READER: "invented",
-      // RF-US-13: an invented contact for Privacidad.
-      CONTACT_EMAIL: "consultas@ejemplo.com",
-      // RF-US-21: the owner's account, the invented user that already holds both fixed roles: no role changes.
-      OWNER_EMAIL: "usuario1@ejemplo.com",
-      // RF-US-14: read by the build, like the image's in deploy.yml: «Probar la demo» on Ingreso.
-      VITE_PUBLIC_DEMO_URL: e2eDemoUrl,
+  webServer: [
+    { ...server, command: "pnpm exec vite build && node tests/e2e/server.mjs" },
+    // RF-CF-21: the same build and data as preproduction's installation (its own database), on the next port; only
+    // preproduction.spec.ts opens it. The tests start once both are up, after the build.
+    {
+      ...server,
+      command: "node tests/e2e/server.mjs",
+      url: `http://localhost:${e2ePreproductionPort}/api/health`,
+      env: { ...server.env, E2E_PORT: String(e2ePreproductionPort), BACKUP_ENVIRONMENT: "preproduccion" },
     },
-    reuseExistingServer: false,
-    timeout: 180_000,
-  },
+  ],
 });

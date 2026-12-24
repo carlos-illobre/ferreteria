@@ -26,12 +26,10 @@ export const DriveReturnNotice = (): JSX.Element | null => {
   );
 };
 
-// In the card's head: how the copies are connected, never with the account's email (RF-CF-08). An environment
-// without copies shows as one without them configured, until its own text (plan Y3).
-const unconfigured = { text: "Sin configurar", tone: "neutral", icon: "cloud-off" } as const;
+// In the card's head: how the copies are connected, never with the account's email (RF-CF-08).
 const pills = {
-  unconfigured,
-  noCopies: unconfigured,
+  unconfigured: { text: "Sin configurar", tone: "neutral", icon: "cloud-off" },
+  noCopies: { text: "Sin copias", tone: "neutral", icon: "cloud-off" },
   disconnected: { text: "Sin conectar", tone: "urgent", icon: "cloud-off" },
   connected: { text: "Drive conectado", tone: "success", icon: "shield-check" },
 } as const;
@@ -52,9 +50,18 @@ const Line = ({ title, detail }: { title: string; detail: string }): JSX.Element
   </span>
 );
 
+// RF-CF-23: preproduction makes no copies; its data is replaced by the next copy of production.
+export const NoCopiesLine = (): JSX.Element => (
+  <Line
+    title="Este ambiente no hace copias: sus datos se descartan."
+    detail="Se reemplazan con la próxima copia de producción."
+  />
+);
+
 // Connected: the last and the next copy; otherwise, why there are none.
 export const Connection = (): JSX.Element => {
   const { connection } = useBackup().data.value;
+  if (connection === "noCopies") return <NoCopiesLine />;
   if (connection === "connected")
     return (
       <div class={styles.stats}>

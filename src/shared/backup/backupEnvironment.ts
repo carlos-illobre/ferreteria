@@ -15,6 +15,10 @@ export type BackupEnvironment = (typeof backupEnvironments)[number];
 export const installEnvironmentOf = (value: string | undefined): InstallEnvironment | null =>
   installEnvironments.find((environment) => environment === value) ?? null;
 
+// RF-CF-21 RF-CF-23: preproduction makes no copies and every screen shows its band.
+export const isPreproduction = (value: string | undefined): boolean =>
+  installEnvironmentOf(value) === "preproduccion";
+
 // The environment BACKUP_ENVIRONMENT names when it copies, or null.
 export const backupEnvironmentOf = (value: string | undefined): BackupEnvironment | null =>
   backupEnvironments.find((environment) => environment === value) ?? null;
