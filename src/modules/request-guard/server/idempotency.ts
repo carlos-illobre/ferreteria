@@ -2,17 +2,30 @@
 // running again, for keptMs (24 h unless the host says otherwise). The key is reserved per user before running, so
 // a retry that arrives while the first try still runs gets 409 instead of a second sale. A server failure frees the
 // key for the next retry, and so does a refusal the host's freesKey names (one that did nothing and will be repeated
-// as it is, RF-US-29). The key is bound to its method and path: the same key on another action is refused (422),
-// never answered with another action's answer. Runs after the host's session check: it needs who asks.
+// as it is, RF-US-29). The key is bound to its method, its whole address (path and query) and its body (its size and
+// SHA-256): the same key on another action, or on the same one with other data, is refused (422), never answered with
+// another action's answer (S6 SRV-5). A JSON body is read first; a file, as the action reads it (raiseBodyLimit
+// first), and a retry of a file is read up to the size of the first one. Runs after the host's session check: it needs
+// who asks.
 import type { Context, Env, MiddlewareHandler } from "hono";
 import { createMiddleware } from "hono/factory";
 import type { Kysely } from "kysely";
 import { guardCodes, idempotencyKeyHeader } from "../shared/protocol";
 import { ApiError } from "./apiError";
+import { raiseBodyLimit, type RequestGuardEnv } from "./bodyLimit";
 import { isRead } from "./isRead";
 import type { IdempotencyTables } from "./tables";
 
 export const defaultKeptMs = 24 * 60 * 60 * 1000;
+
+// S5 SRV-5: a key of up to keyMax letters, digits and hyphens (a UUID is 36), and at most keysPerUser answers kept
+// per account (past them the oldest goes: a genuine retry comes seconds or minutes after its first try).
+export interface IdempotencyLimits {
+  keyMax: number;
+  keysPerUser: number;
+}
+
+export const defaultIdempotencyLimits: IdempotencyLimits = { keyMax: 64, keysPerUser: 2000 };
 
 export interface IdempotencyOptions<E extends Env> {
   dbOf: (c: Context<E>) => Kysely<IdempotencyTables>;
@@ -20,6 +33,7 @@ export interface IdempotencyOptions<E extends Env> {
   nowOf: (c: Context<E>) => Date;
   freesKey?: (error: Error) => boolean;
   keptMs?: number;
+  limits?: IdempotencyLimits;
 }
 
 interface Claim {
@@ -28,6 +42,22 @@ interface Claim {
   key: string;
   request: string;
 }
+
+// The account's oldest answers past the ones it may keep.
+const trim = async ({ db, userId }: Claim, keysPerUser: number): Promise<void> => {
+  const past = await db
+    .selectFrom("idempotency")
+    .select("key")
+    .where("user_id", "=", userId)
+    .orderBy("created_at", "desc")
+    .orderBy("key", "desc")
+    .offset(keysPerUser)
+    .limit(1_000_000)
+    .execute();
+  if (past.length === 0) return;
+  const keys = past.map(({ key }) => key);
+  await db.deleteFrom("idempotency").where("user_id", "=", userId).where("key", "in", keys).execute();
+};
 
 // Reserves the key; false when it was already used within keptMs.
 const reserve = async (claim: Claim, now: Date, keptMs: number): Promise<boolean> => {
@@ -44,33 +74,88 @@ const reserve = async (claim: Claim, now: Date, keptMs: number): Promise<boolean
   return numInsertedOrUpdatedRows === 1n;
 };
 
-const replay = async ({ db, userId, key, request }: Claim): Promise<Response> => {
+const reused = (): ApiError =>
+  new ApiError(422, guardCodes.idempotencyKeyReused, "This key was used for another action.");
+
+// What the request is: method and address, then its body's size and SHA-256 («unread» when the action never read it).
+const addressOf = (c: Context): string => {
+  const { pathname, search } = new URL(c.req.url);
+  return `${c.req.method} ${pathname}${search}`;
+};
+
+const fingerprint = async (body: ArrayBuffer): Promise<string> => {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", body));
+  return `${body.byteLength} ${Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+};
+
+const bodyPrint = async (c: Context): Promise<string> => {
+  try {
+    return await fingerprint(await c.req.arrayBuffer());
+  } catch {
+    return "unread";
+  }
+};
+
+const isJson = (c: Context): boolean =>
+  c.req.raw.body === null || String(c.req.header("Content-Type")).startsWith("application/json");
+
+// A retry of a file is read only up to the size the first one had: a larger body is another request.
+const retryPrint = async (c: Context, saved: string, address: string): Promise<string> => {
+  const bytes = Number(saved.slice(address.length + 1).split(" ")[0]);
+  // The host's context carries the body limit (RequestGuardEnv): bodyLimit set it before.
+  if (!isJson(c) && Number.isSafeInteger(bytes))
+    raiseBodyLimit(c as unknown as Context<RequestGuardEnv>, bytes);
+  return `${address} ${await bodyPrint(c)}`;
+};
+
+const replay = async (c: Context, { db, userId, key, request }: Claim): Promise<Response> => {
   const saved = await db
     .selectFrom("idempotency")
     .select(["request", "status", "body"])
     .where("user_id", "=", userId)
     .where("key", "=", key)
     .executeTakeFirstOrThrow();
-  if (saved.request !== request)
-    throw new ApiError(422, guardCodes.idempotencyKeyReused, "This key was used for another action.");
+  const stored = String(saved.request);
+  if (!stored.startsWith(`${request} `) && stored !== request) throw reused();
   if (saved.status === null)
     throw new ApiError(409, guardCodes.idempotencyInProgress, "The first try is still running.");
+  if (stored !== (await retryPrint(c, stored, request))) throw reused();
   return new Response(saved.body, { status: saved.status, headers: { "Content-Type": "application/json" } });
 };
 
-// Keeps the answer, or frees the key when the action must be able to run again.
-const settle = async ({ db, userId, key }: Claim, answer: Response, frees: boolean): Promise<void> => {
+// Keeps the answer and what the request was, or frees the key when the action must be able to run again.
+const settle = async (
+  { db, userId, key, request }: Claim,
+  answer: Response,
+  frees: boolean,
+): Promise<void> => {
   if (frees) {
     await db.deleteFrom("idempotency").where("user_id", "=", userId).where("key", "=", key).execute();
     return;
   }
   await db
     .updateTable("idempotency")
-    .set({ status: answer.status, body: await answer.clone().text() })
+    .set({ request, status: answer.status, body: await answer.clone().text() })
     .where("user_id", "=", userId)
     .where("key", "=", key)
     .execute();
 };
+
+const keyOf = (c: Context, { keyMax }: IdempotencyLimits): string => {
+  const key = c.req.header(idempotencyKeyHeader);
+  if (!key) throw new ApiError(400, guardCodes.idempotencyKeyMissing, "An action needs its Idempotency-Key.");
+  if (key.length > keyMax || !/^[A-Za-z0-9-]+$/.test(key))
+    throw new ApiError(
+      400,
+      guardCodes.idempotencyKeyInvalid,
+      "The Idempotency-Key is not one this server takes.",
+    );
+  return key;
+};
+
+// A JSON body is known before the action runs; a file, only once the action read it (null until then).
+const firstPrint = async (c: Context, address: string): Promise<string | null> =>
+  isJson(c) ? `${address} ${await bodyPrint(c)}` : null;
 
 // A server failure, or a refusal the host says will be repeated as it is, must let the action run again.
 const freesAfter = (c: Context, freesKey: (error: Error) => boolean): boolean =>
@@ -82,14 +167,17 @@ export const createIdempotency = <E extends Env>({
   nowOf,
   freesKey = () => false,
   keptMs = defaultKeptMs,
+  limits = defaultIdempotencyLimits,
 }: IdempotencyOptions<E>): MiddlewareHandler<E> =>
   createMiddleware<E>(async (c, next) => {
     if (isRead(c.req.method)) return next();
-    const key = c.req.header(idempotencyKeyHeader);
-    if (!key)
-      throw new ApiError(400, guardCodes.idempotencyKeyMissing, "An action needs its Idempotency-Key.");
-    const claim = { db: dbOf(c), userId: userIdOf(c), key, request: `${c.req.method} ${c.req.path}` };
-    if (!(await reserve(claim, nowOf(c), keptMs))) return replay(claim);
+    const key = keyOf(c, limits);
+    const address = addressOf(c);
+    const first = await firstPrint(c, address);
+    const claim = { db: dbOf(c), userId: userIdOf(c), key, request: first ?? address };
+    if (!(await reserve(claim, nowOf(c), keptMs))) return replay(c, { ...claim, request: address });
+    await trim(claim, limits.keysPerUser);
     await next();
-    await settle(claim, c.res, freesAfter(c, freesKey));
+    const request = first ?? `${address} ${await bodyPrint(c)}`;
+    await settle({ ...claim, request }, c.res, freesAfter(c, freesKey));
   });

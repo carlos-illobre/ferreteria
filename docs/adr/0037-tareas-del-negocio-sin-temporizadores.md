@@ -31,8 +31,9 @@ métricas al cambiar la hora (ADR-0024).
      única: pedido). La cierra la acción que recibe o cancela el pedido.
    - `storage.used` y `db.growthPerMonth` (ADR-0024).
    - **Imágenes sin usar:** borra las subidas hace más de un día que ninguna fila nombra (ADR-0026 §7).
-3. Las tareas corren **después** de responder el pedido que las disparó; si fallan, se escriben en el
-   registro del servicio (con tope, ADR-0045) y se reintentan en el próximo pedido.
+3. Las tareas corren **después** de responder el pedido que las disparó; si una falla, se escribe en el
+   registro del servicio (con tope, ADR-0045) y en Anomalías (ADR-0052 §4), las demás corren igual y solo esa se
+   reintenta en el próximo pedido.
 
 ## Justificación
 - **Seguridad y disponibilidad (RNF-16, RNF-28):** nada corre por reloj ni con el sistema sin uso.

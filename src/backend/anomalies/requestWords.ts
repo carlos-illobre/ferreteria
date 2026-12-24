@@ -115,6 +115,7 @@ const works: Record<string, string> = {
   "tarea del día": "hacer las tareas del día",
   "tarea al arrancar": "arrancar la aplicación",
   "lectura de documentos": "leer una foto",
+  "copias de seguridad": "hacer una copia de seguridad",
   "canal de eventos": "avisar a las pantallas abiertas",
 };
 

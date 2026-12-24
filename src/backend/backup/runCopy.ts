@@ -14,6 +14,7 @@ import { endRun, type CopyContext, type CopyRun } from "./copyRun";
 import { copyTargetOf } from "./copyTarget";
 import { openDrive } from "./drive/openDrive";
 import { lastGoodCopy } from "./lastGoodCopy";
+import { leftRuns } from "./leftRuns";
 import { prepareCopy } from "./prepareCopy";
 import { readBackupSettings } from "./readBackupSettings";
 import { keepOf } from "./retention";
@@ -66,7 +67,7 @@ const finishCopy = async (run: CopyRun, settings: BackupSettingValues): Promise<
   try {
     return await copyWithNotices(run, settings);
   } catch (error) {
-    await copyFailed(run, error);
+    await copyFailed(run, error).catch(leftRuns.keep(run.runId));
     return "failed";
   } finally {
     await rm(run.work, { recursive: true, force: true });
