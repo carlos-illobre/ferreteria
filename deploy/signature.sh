@@ -8,8 +8,12 @@
 #   signature.sh install <folder>             the pinned cosign into <folder>, checked by its SHA-256 (deploy.yml,
 #                                             install-common.sh); nothing to do if it is already there
 #   signature.sh verify <image@digest> <commit>   exit 0 only for that signature (switch.sh, install-common.sh,
-#                                             tools/ci/main-image-commit.sh); says why on stderr otherwise
+#                                             tools/ci/main-image-commit.sh); says why on stderr otherwise. With the
+#                                             cosign the installer left next to it (each installation its own: S7
+#                                             DEP-9); without one, the cosign on the PATH (CI)
 set -euo pipefail
+COSIGN=$(dirname "$0")/cosign
+[[ -x $COSIGN ]] || COSIGN=cosign
 
 COSIGN_URL=https://github.com/sigstore/cosign/releases/download/v3.1.7
 # The SHA-256 of each build, from the release's cosign_checksums.txt; update with the version.
@@ -57,7 +61,7 @@ verify_image() {
   slug=${BASH_REMATCH[1]}
   [[ $commit =~ ^[0-9a-f]{40}$ ]] || fail "El commit va completo, con sus 40 caracteres: $commit"
   slug=${slug//./\\.}
-  if ! out=$(cosign verify --certificate-oidc-issuer "$ISSUER" \
+  if ! out=$("$COSIGN" verify --certificate-oidc-issuer "$ISSUER" \
     --certificate-identity-regexp "^https://github\.com/(?i:$slug)/${WORKFLOW//./\\.}\$" \
     -a "commit=$commit" "$image" 2>&1 >/dev/null); then
     echo "${out##*$'\n'}" >&2

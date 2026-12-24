@@ -65,14 +65,24 @@
      grupo, sitio de Caddy, `/usr/local/lib/<nombre>-deploy/`) y `BACKUP_APP` sigue siendo el `APP_NAME` de `app.conf`,
      porque es el nombre de las copias de producción que restaura. Un clon cuyo archivo dice otro ambiente que
      `--ambiente` frena antes de cambiar nada. Sin el archivo, el clon es el de producción o el de pruebas, como hoy.
+   - **El instalador nunca actúa sobre una instalación que ya está sin que el comando la nombre:** si la instalación
+     existe, frena sin `--ambiente` (un clon de preproducción lo dice solo), con otro ambiente o con otro `--domain`
+     que el de su sitio de Caddy, antes de tocar usuarios, unidades, Caddy, firewall, imagen o base. Así un clon de
+     preproducción que perdió su archivo nunca cae sobre producción. Un clon instala una sola instalación: la carpeta
+     de root de cada una anota qué clon la instaló, y el clon de producción no puede pasar a preproducción. Con una
+     versión instalada, `--commit` de otra frena y manda a `switch.sh`, que copia la base y vuelve atrás.
    - Su **dirección propia** (`<subdominio de preproducción>`), con las mismas cabeceras de seguridad y el mismo
      `site.caddy`.
    - **Su `env`**, completado por el instalador como cualquier otro: su cliente de Google (punto 6), `OWNER_EMAIL` (el
-     mismo responsable), `CONTACT_EMAIL`, `BACKUP_APP` y `BACKUP_ENVIRONMENT=preproduccion`. Sin `GITHUB_ISSUES_TOKEN`.
+     mismo responsable) y `CONTACT_EMAIL`. Sin `GITHUB_ISSUES_TOKEN`. `BACKUP_APP` y `BACKUP_ENVIRONMENT=preproduccion`
+     no van en `env`: el instalador los escribe en el Quadlet, que manda sobre `env`, así editar `env` nunca cambia el
+     ambiente.
    - Cada script del clon dice primero a qué instalación habla («Instalación: `<nombre>` (`<ambiente>`)»), y las órdenes
-     que cambian la base (`<copia>` y `desde-archivo` de `backup-restore.sh`) piden el nombre de la instalación
-     (`--instalacion <nombre>`) y frenan si no coincide: así una orden pensada para preproducción, corrida por error
-     desde el clon de producción, no pisa la base de producción.
+     que cambian la base o la versión piden el nombre de la instalación (`--instalacion <nombre>`) y frenan si no
+     coincide (RF-CF-24): `<copia>` y `desde-archivo` de `backup-restore.sh`, `switch.sh <commit>`, `data-copy.sh
+     import` y las sentencias de `sql.sh` que escriben. Así una orden pensada para preproducción, corrida por error
+     desde el clon de producción, no pisa la base ni la versión de producción. El despliegue automático de `main`
+     (`switch.sh` sin argumentos, el del servidor de pruebas y el de producción) no lo pide.
 
 3. **Aislamiento en la máquina compartida:**
    - **Usuario y contenedor propios:** sin contraseña ni SSH, carpeta 700, `data/` 700 y archivos 600, `env` 600,
@@ -96,7 +106,8 @@
    escucha, ni el despliegue al arrancar la máquina, ni un ambiente de GitHub: `deploy.yml` no cambia.
    - La primera instalación pide `--commit`; volver a correr el instalador sin `--commit` deja la versión que corre
      (no salta a `:main`).
-   - El responsable pone la versión que quiere probar con `sudo <clon de preproducción>/deploy/switch.sh <commit>`: la
+   - El responsable pone la versión que quiere probar con
+     `sudo <clon de preproducción>/deploy/switch.sh --instalacion <app>-preproduccion <commit>`: la
      imagen de ese commit, publicada y firmada por `deploy.yml` en `main` (ADR-0041 §6). Nunca una rama: `switch.sh`
      solo acepta esa firma. Sin commit, `switch.sh` frena en preproducción.
    - Al arrancar, la versión corre sus migraciones sobre la copia de producción: es la prueba de que una migración
