@@ -58,7 +58,8 @@
    nunca cambia de ambiente (la regla de C14 sigue). Un `BACKUP_ENVIRONMENT` que falta, está vacío o no es exactamente
    uno de los tres es un ambiente **desconocido**: la aplicación arranca (una instalación anterior sigue andando),
    deja un error en el registro y no se comporta como ninguno: sin copias, sin restaurar y sin tocar GitHub al
-   arrancar. `GET /api/login/account` dice `installation`: `usual` (producción o pruebas), `preproduction` o `unknown`.
+   arrancar. `GET /api/login/installation`, sin sesión, dice solo `usual` (producción o pruebas), `preproduction` o
+   `unknown`: ni la dirección, ni la versión, ni el valor cargado.
 
 2. **La instalación de preproducción, aparte en la máquina de producción:**
    - **Un segundo clon** del repositorio (`<clon de preproducción>`) en la máquina. El instalador, con `--ambiente
