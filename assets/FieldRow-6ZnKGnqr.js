@@ -1,0 +1,1 @@
+import{fi as e}from"./index-loFtMK0E.js";var t={row:`_row_1pme5_2`},n=({children:n,class:r=``})=>e(`div`,{class:`${t.row} ${r}`,children:n});export{n as t};

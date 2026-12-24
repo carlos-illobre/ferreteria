@@ -1,1 +1,0 @@
-import{Ai as e,Di as t,Ei as n,Mi as r,fi as i}from"./index-CtHdeGbI.js";var a=({name:a,children:o})=>{let[s,c]=t(null);return n(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&r(i(e,{children:o}),s)};export{a as t};
