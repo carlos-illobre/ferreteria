@@ -9,6 +9,7 @@ import { shownAnomalies } from "@backend/app/shownAnomalies";
 import type { TestApp } from "@backend/app/testApp";
 import { sealEntry } from "@modules/audit/server/sealEntry";
 import { dailyTask } from "./auditChain";
+import { dailyTasks } from "./dailyTasks";
 
 const run = (app: TestApp, now = "2026-12-16T15:00:00.000Z"): Promise<void> =>
   dailyTask({ db: app.db, clock: () => new Date(now), filesDir: app.filesDir });
@@ -111,5 +112,10 @@ describe("checking the activity's chain (daily)", () => {
     expect(
       (await app.db.selectFrom("audit_entry").select("id").orderBy("seq").execute()).map(({ id }) => id),
     ).toEqual(["a1", "a2", "a3"]);
+  });
+
+  it("ADR-0050 §6: it runs before the pruning, never at once with it", () => {
+    const order = Object.keys(dailyTasks);
+    expect(order.indexOf("./auditChain.ts")).toBeLessThan(order.indexOf("./pruneAudit.ts"));
   });
 });

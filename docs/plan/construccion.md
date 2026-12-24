@@ -2334,7 +2334,7 @@ RF-US-29) — M · **hecha**
   el corte; store de Administración (guardar, error, sin conexión).
 
 **H11 · Revisión sola de la cadena** (RF-AU-11, RF-AU-13, RF-AU-16, RF-AN-03; ADR-0050 §5 y §6, ADR-0052 §6) — S ·
-pendiente
+**hecha**
 - **Depende de:** H10 y X4.
 - **Lee:** ADR-0050 §5 y §6, ADR-0052 §6 y §8; `src/backend/daily/`, `src/shared/anomalies/anomalyCatalog.ts`.
 - **Dueña de:** `src/backend/daily/auditChain.ts` (corre `verifyChain` entera cada N días, el número de H10; recuerda
