@@ -21,7 +21,6 @@ import {
 import { forgetKeptSale } from "@features/sell/keptSale";
 import type { Account, SignedInAccount } from "@shared/login/types";
 import { findScreen } from "./findScreen";
-import { environment } from "./environment";
 import { followAccount } from "./followAccount";
 import { homeScreen } from "./homeScreen";
 import { menuCounts } from "./menuCounts";
@@ -83,7 +82,6 @@ const signedIn = (signedInAccount: SignedInAccount): void => {
   followAccount({ email: user.value.email, permissions: myPermissions.value }, signedInAccount);
   user.value = signedInAccount.account;
   myPermissions.value = new Set(signedInAccount.permissions);
-  environment.heard(signedInAccount);
 };
 
 // RF-US-24: the menu, the actions and the screen redraw with what the person may do now; the menu's numbers too.

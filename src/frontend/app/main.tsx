@@ -33,9 +33,9 @@ restoreDeepLink();
 readConfirmReturn();
 
 const start = (): void => {
-  // RF-CF-21 S7 UI-1: the band this device last heard, also without network; then who is signed in (without a
-  // session, Ingreso) and the menu's numbers.
-  environment.recall();
+  // RF-CF-21 S7 UI-1 UI-5: the band this device last heard, also without network, and then the server's; who is signed
+  // in (without a session, Ingreso) and the menu's numbers.
+  void environment.start(window);
   watchInstallationLook(document);
   void session.load().then(menuCounts.load);
   // ADR-0031 §7: the first frame uses the device's copy of the preferences; the user's come from the server.

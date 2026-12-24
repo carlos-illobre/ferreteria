@@ -6,7 +6,7 @@ import { e2ePhoneToken, e2ePreproductionPort } from "./e2eSession";
 import { signedIn } from "./signedIn";
 
 const BAND = "Preproducción:";
-const ACCOUNT = "**/api/login/account";
+const INSTALLATION = "**/api/login/installation";
 
 test.use({ baseURL: `http://localhost:${e2ePreproductionPort}` });
 
@@ -32,10 +32,10 @@ const isBandOnTop = (page: Page): Promise<boolean> =>
       return ![...document.querySelectorAll("body *")].some((element) => isLayer(element) && covers(element));
     });
 
-// The first answer about the account fails; later ones go through.
-const failFirstAccount = async (page: Page): Promise<void> => {
+// The first answer about the installation fails; later ones go through.
+const failFirstAnswer = async (page: Page): Promise<void> => {
   let isFirst = true;
-  await page.route(ACCOUNT, async (route) => {
+  await page.route(INSTALLATION, async (route) => {
     if (!isFirst) return route.continue();
     isFirst = false;
     return route.fulfill({ status: 500, body: "{}" });
@@ -46,7 +46,7 @@ test.describe("sin saber el ambiente", () => {
   test("S7 UI-1 RF-CF-21: un dispositivo que nunca lo supo no deja trabajar y reintenta al volver la conexión", async ({
     page,
   }) => {
-    await failFirstAccount(page);
+    await failFirstAnswer(page);
     await signedIn(page, "/expenses");
     await expect(page.getByText("No se pudo cargar")).toBeVisible();
     await expect(page.getByRole("button", { name: /Pasar a/ })).toHaveCount(0);
@@ -56,21 +56,43 @@ test.describe("sin saber el ambiente", () => {
   });
 
   test("S7 UI-1: también reintenta con «Reintentar»", async ({ page }) => {
-    await failFirstAccount(page);
+    await failFirstAnswer(page);
     await signedIn(page, "/sell");
     await page.getByRole("button", { name: "Reintentar" }).click();
     await expect(page.getByText(BAND)).toBeVisible();
   });
 
-  test("S7 UI-1: un dispositivo que ya lo supo abre con su franja aunque no llegue la cuenta", async ({
+  test("S7 UI-1: un dispositivo que ya lo supo abre con su franja aunque el servidor no conteste", async ({
     page,
   }) => {
     await signedIn(page, "/sell");
     await expect(page.getByText(BAND)).toBeVisible();
-    await page.route(ACCOUNT, (route) => route.fulfill({ status: 500, body: "{}" }));
+    await page.route(INSTALLATION, (route) => route.fulfill({ status: 500, body: "{}" }));
     await page.reload();
     await expect(page.getByText(BAND)).toBeVisible();
     await expect(page.getByText("No se pudo cargar")).toHaveCount(0);
+  });
+});
+
+test.describe("sin sesión", () => {
+  for (const [screen, path] of [
+    ["el ingreso", "/"],
+    ["Privacidad", "/privacidad"],
+  ] as const)
+    test(`S7 UI-5 RF-CF-21: ${screen} muestra la franja`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole("status").getByText(BAND)).toBeVisible();
+    });
+
+  test("S7 UI-1 UI-5: un dispositivo que nunca lo supo no muestra el ingreso como el del negocio", async ({
+    page,
+  }) => {
+    await failFirstAnswer(page);
+    await page.goto("/");
+    await expect(page.getByText("No se pudo cargar")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Google/ })).toHaveCount(0);
+    await page.getByRole("button", { name: "Reintentar" }).click();
+    await expect(page.getByRole("status").getByText(BAND)).toBeVisible();
   });
 });
 

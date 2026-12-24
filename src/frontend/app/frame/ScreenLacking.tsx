@@ -66,12 +66,12 @@ const NoRoles = ({ people }: { people: string[] }): JSX.Element => {
 };
 
 // S7 UI-1 RF-CF-21: a device that never heard which installation this is lets nobody work until the server says it;
-// it asks again by itself when the connection comes back and when the page is in sight again (session.ts).
+// it asks again by itself when the connection comes back and when the page is in sight again (environment.ts).
 const UnknownInstallation = (): JSX.Element => {
   const [isRetrying, setIsRetrying] = useState(false);
   const retry = async (): Promise<void> => {
     setIsRetrying(true);
-    await session.load();
+    await Promise.all([environment.ask(), session.load()]);
     setIsRetrying(false);
   };
   return (

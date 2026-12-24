@@ -27,6 +27,8 @@ export const getAccount = async (): Promise<SignedInAccount> => ({
   installation,
 });
 
+export const getInstallation = async (): Promise<{ installation: Installation }> => ({ installation });
+
 // The sample user is always signed in: the computer's Ingreso does not go on to Vender, or it could not be seen.
 export const isSessionSimulated: boolean = true;
 
