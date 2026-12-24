@@ -63,12 +63,26 @@ const settle = async (store: Processes, answer: SavedAnswer): Promise<void> => {
   store.opened.value = diagram;
 };
 
-// The same key on every «Reintentar»: the server saves it once (ADR-0028 §6).
-const send = async (store: Processes, target: SaveTarget, key: string): Promise<SavedAnswer | null> => {
+// The same key on every «Reintentar» of the same drawing: the server saves it once (ADR-0028 §6); a drawing that
+// changed since (S6 SRV-5: drawn on after the first try failed) is another save, with a key of its own.
+interface Sent {
+  xml: string;
+  key: string;
+}
+
+const keyFor = (sent: Sent | null, xml: string): Sent =>
+  sent?.xml === xml ? sent : { xml, key: crypto.randomUUID() };
+
+const send = async (
+  store: Processes,
+  target: SaveTarget,
+  last: { sent: Sent | null },
+): Promise<SavedAnswer | null> => {
   const model = store.edited.value;
   if (!model) return null;
+  last.sent = keyFor(last.sent, writeBpmn(model, "Ferrebress"));
   try {
-    return await saveDiagram(target, writeBpmn(model, "Ferrebress"), key);
+    return await saveDiagram(target, last.sent.xml, last.sent.key);
   } catch (error) {
     const refusal = refusalOf(error);
     if (!refusal) throw error;
@@ -85,10 +99,10 @@ const saveTo = async (
 ): Promise<void> => {
   if (!canDo("processes.edit")) return;
   store.isSaving.value = true;
-  const key = crypto.randomUUID();
+  const last = { sent: null as Sent | null };
   const attempt = (): Promise<void> =>
     ownWrite(store, async () => {
-      const answer = await send(store, target, key);
+      const answer = await send(store, target, last);
       if (!answer) return;
       await settle(store, answer);
       showToast({ text: text(answer), isOk: true });
