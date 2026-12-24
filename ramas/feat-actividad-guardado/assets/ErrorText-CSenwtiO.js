@@ -1,0 +1,1 @@
+import{Fr as e,Or as t}from"./index-BZ1YXWsj.js";var n={error:`_error_1sm0y_2`},r=({children:r,class:i=``})=>e(`span`,{class:`${n.error} ${i}`,role:`alert`,children:[e(t,{name:`circle-alert`,size:`s`}),r]});export{r as t};
