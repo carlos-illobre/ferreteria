@@ -1,0 +1,20 @@
+{
+  "name": "Ferrebress Preproducción",
+  "short_name": "Preproducción",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#efe8fd",
+  "theme_color": "#efe8fd",
+  "icons": [
+    { "src": "icon-preproduccion-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-preproduccion-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "icon-maskable-preproduccion-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
