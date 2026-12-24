@@ -126,7 +126,10 @@ test.describe("states", () => {
     await page.getByRole("button", { name: "Versiones" }).click();
     await page.getByText("Versión 3").first().waitFor();
     if (isPhone()) await page.getByRole("button", { name: /^Versión 3/ }).click();
-    await page.locator('[role="dialog"] .bpmnShape').first().waitFor();
+    // On the phone the diagram itself is a dialog too: wait for the drawing of «Versiones anteriores».
+    const versions = page.getByRole("dialog", { name: "Versiones anteriores" });
+    await versions.locator(".bpmnShape").first().waitFor();
+    await versions.getByText("Versión 3 · Ayer, 17:25").waitFor();
     await shot(page, "processes-versions");
   });
 
