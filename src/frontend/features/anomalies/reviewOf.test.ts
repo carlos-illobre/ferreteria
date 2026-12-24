@@ -1,6 +1,5 @@
-// CU-03 RF-AN-04 RF-US-29: who reviews an anomaly, by what the server says of its kind or «Resolver anomalías».
-import { afterEach, describe, expect, it } from "vitest";
-import { myPermissions } from "@domain/Access/myPermissions";
+// CU-03 RF-AN-04 RF-US-29: how an anomaly is reviewed, by what the server says of its kind for the person.
+import { describe, expect, it } from "vitest";
 import { anomalies } from "./mocks/anomalies";
 import { reviewOf } from "./reviewOf";
 
@@ -8,19 +7,15 @@ const [business] = anomalies;
 if (!business) throw new Error("the mocks have anomalies");
 
 describe("how an anomaly is reviewed (RF-AN-04)", () => {
-  afterEach(() => (myPermissions.value = null));
-
-  it("RF-AN-04: a business kind is reviewed with «Resolver anomalías»", () => {
-    myPermissions.value = new Set(["anomalies.view", "anomalies.resolve"]);
+  it("RF-AN-04: as always, when the server says nothing else", () => {
     expect(reviewOf(business)).toBe("plain");
   });
 
-  it("RF-AN-04: without it, the business kind is only seen", () => {
-    myPermissions.value = new Set(["anomalies.view"]);
-    expect(reviewOf(business)).toBe("none");
+  it("RF-AN-04: only seen, without its kind's permission to review", () => {
+    expect(reviewOf({ ...business, reviewMode: "none" })).toBe("none");
   });
 
-  it("RF-US-29: a kind with an exclusive permission is reviewed confirming who acts, as the server says", () => {
+  it("RF-US-29: a kind with an exclusive permission, confirming who acts", () => {
     expect(reviewOf({ ...business, reviewMode: "confirm" })).toBe("confirm");
   });
 });

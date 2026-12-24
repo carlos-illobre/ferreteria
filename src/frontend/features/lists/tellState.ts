@@ -2,6 +2,7 @@
 // it in Anomalías for whoever may see them.
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { canDo } from "@domain/Access/canDo";
+import { anomalySeerOf } from "@shared/anomalies/anomalyCatalog";
 import type { ParserRequest, SupplierList } from "@shared/lists/types";
 import { listStageOf, type ListStage } from "./listStage";
 
@@ -16,8 +17,11 @@ const stateNotes: Partial<Record<ListStage, (list: SupplierList) => string>> = {
 };
 
 export const tellState = (list: SupplierList, openAnomalies: () => void): void => {
-  const text = stateNotes[listStageOf(list)]?.(list);
+  const stage = listStageOf(list);
+  const text = stateNotes[stage]?.(list);
   if (!text) return;
-  const see = canDo("anomalies.view") && { action: { label: "Ver", onClick: openAnomalies } };
+  const see = canDo(anomalySeerOf(stage === "rejected" ? "sheetTwoParsers" : "sheetWithoutParser")) && {
+    action: { label: "Ver", onClick: openAnomalies },
+  };
   showToast({ text, icon: "triangle-alert", ...see });
 };

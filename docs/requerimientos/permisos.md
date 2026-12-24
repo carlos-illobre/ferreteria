@@ -34,8 +34,10 @@ muestran: quien tiene esos permisos los ve ahí.
 | | `customers.charge` | Cobrar cuentas | Cobrarle a un cliente lo que debe, todo o una parte. | `customers.view` | — | CU-14 |
 | Costos fijos (P-13) | `expenses.manage` | Costos fijos | Ver, anotar y confirmar los costos fijos e impuestos. | — | — | CU-15 |
 | Reportes (P-14) | `reports.view` | Reportes | Ver cuánto se vendió, la ganancia, los costos y el resultado. | — | — | CU-16 |
-| Anomalías (P-15) | `anomalies.view` | Ver anomalías | Ver la lista de anomalías y su detalle. | — | — | CU-03 |
-| | `anomalies.resolve` | Resolver anomalías | Marcarlas revisadas y usar sus arreglos de un toque (precio, recuento, vincular, pedir el lector). | `anomalies.view` | — | CU-03 |
+| Anomalías (P-15) | `anomalies.view` | Ver anomalías | Ver las anomalías del negocio y su detalle. | — | — | CU-03 |
+| | `anomalies.resolve` | Resolver anomalías | Marcar revisadas las del negocio y usar sus arreglos de un toque (precio, recuento, vincular, pedir el lector). | `anomalies.view` | — | CU-03 |
+| | `anomalies.errors` | Errores de la aplicación | Ver los errores inesperados del servidor y de las pantallas, y marcarlos revisados. | — | Administrador | CU-03 |
+| | `anomalies.security` | Anomalías de seguridad | Ver y revisar las anomalías de seguridad. | — | exclusivo | CU-03 |
 | Sugerencias (P-18) | `feedback.manage` | Sugerencias | Ver los reportes de errores y mejoras y marcarlos hechos o descartados. | — | — | CU-17 |
 | Administración (P-16) | `params.edit` | Parámetros | Cambiar los parámetros de todos y las categorías de costos fijos. | — | Administrador | CU-02 |
 | | `users.manage` | Autorizar correos | Agregar correos que pueden entrar y quitar los de quienes no tienen un rol fijo. | — | Administrador | CU-01 |
@@ -57,16 +59,7 @@ muestran: quien tiene esos permisos los ve ahí.
 ## Propuestos (ampliación, todavía sin código)
 
 Pasan a la tabla de arriba, en el lugar indicado, cuando la construcción los declara en su `permissions.ts` (la prueba
-del catálogo compara la tabla con el código).
-
-- **Anomalías por permiso** (CU-03, [ADR-0052](../adr/0052-anomalias-por-permiso.md)), pantalla Anomalías (P-15):
-  - `anomalies.view` cambia su texto a «Ver las anomalías del negocio y su detalle.», y `anomalies.resolve` a «Marcar
-    revisadas las del negocio y usar sus arreglos de un toque (precio, recuento, vincular, pedir el lector).»;
-  - después de `anomalies.resolve`: id `anomalies.errors`; nombre «Errores de la aplicación»; qué deja hacer: «Ver los
-    errores inesperados del servidor y de las pantallas, y marcarlos revisados.»; necesita: —; rol fijo
-    **Administrador** (una migración se lo suma al rol que ya existe);
-  - después de `anomalies.errors`: id `anomalies.security`; nombre «Anomalías de seguridad»; qué deja hacer: «Ver y
-    revisar las anomalías de seguridad.»; necesita: —; **exclusivo** (ver no pide confirmar; revisar sí, RF-US-29).
+del catálogo compara la tabla con el código). Hoy no hay ninguno.
 
 ## Sin permiso
 

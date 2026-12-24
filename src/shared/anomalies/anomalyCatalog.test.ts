@@ -3,7 +3,13 @@
 // one reads from what its use case stores.
 import { describe, expect, it } from "vitest";
 import * as v from "valibot";
-import { anomalyCatalog, anomalyKindsById, anomalySeerOf, anomalySeers } from "./anomalyCatalog";
+import {
+  anomalyCatalog,
+  anomalyKindsById,
+  anomalyReviewers,
+  anomalySeerOf,
+  anomalySeers,
+} from "./anomalyCatalog";
 import type { AnomalyData, AnomalyType } from "./types";
 
 const samples: { [T in AnomalyType]: [data: AnomalyData<T>, text: string] } = {
@@ -72,8 +78,12 @@ describe("the anomaly catalog", () => {
         "anomalies.resolve",
         "once",
       ]);
-    expect(anomalySeers).toEqual(["anomalies.view"]);
     expect(anomalySeerOf("lateOrder")).toBe("anomalies.view");
+  });
+
+  it("RF-AN-04: Anomalías opens with any permission that sees a kind, also the errors' and security's", () => {
+    expect(anomalySeers).toEqual(["anomalies.view", "anomalies.errors", "anomalies.security"]);
+    expect(anomalyReviewers).toEqual(["anomalies.resolve", "anomalies.errors", "anomalies.security"]);
   });
 
   it.each(Object.entries(samples))(
