@@ -807,6 +807,8 @@ alias fbp='sudo runuser -u ferrebress-preproduccion -- env -C /home/ferrebress-p
 
 ### Poner una versión
 
+Poné en preproducción solo versiones posteriores a la franja (el merge del PR 313): una anterior no la muestra.
+
 Preproducción solo cambia de versión cuando el responsable lo pide, con el commit completo (40 caracteres,
 copiado de GitHub) de una versión que pasó por `main` y tiene imagen ([comprobarlo](#2-esperar-la-imagen)):
 
@@ -839,8 +841,11 @@ computadora (ADR-0057 §5, RF-CF-24). Preproducción no tiene Drive: en su clon,
    sudo <clon de producción>/deploy/backup-restore.sh bajar <copia> <carpeta>
    ```
    Dice primero `Instalación: ferrebress (produccion)`. La aplicación de producción la baja de Drive y comprueba su
-   suma de control (contra su `.json` y contra la que guardó al copiarla); root deja el `.db.gz` y el `.json` en
-   `<carpeta>` (solo root los lee) y los borra de la carpeta de producción. Si no coincide, no deja nada.
+   suma de control (contra su `.json` y contra la que guardó al copiarla), y anota en el `.json` a quiénes se sacó y
+   qué roles y permisos hay en producción en ese momento; root deja el `.db.gz` y el `.json` en `<carpeta>` (solo
+   root los lee) y los borra de la carpeta de producción. Si no coincide, no deja nada. La copia para preproducción
+   sale siempre de `bajar`: una traída de Drive a mano, o bajada con una versión anterior de producción, no dice a
+   quiénes se sacó, y preproducción no la prueba ni la restaura.
 3. **Probarla en preproducción**, si se quiere, sin tocar su base:
    `sudo <clon de preproducción>/deploy/backup-restore.sh probar-archivo <carpeta>/<copia>`.
 4. **Restaurarla en preproducción**, con su nombre:
@@ -859,6 +864,10 @@ computadora (ADR-0057 §5, RF-CF-24). Preproducción no tiene Drive: en su clon,
 6. **A mano, después**, como en producción: revisar en Administración de preproducción los cambios de roles y
    permisos que listó la terminal, y volver a borrar ahí a quienes pidieron la supresión de sus datos después de la
    fecha de la copia. Todos vuelven a entrar.
+7. **Mientras dura la prueba:** a quien se saque en producción después de `bajar` también hay que sacarlo en
+   preproducción (Administración → «Quitar el acceso»), traer otra copia o vaciar los datos: lo que cambia en
+   producción después de `bajar` no llega solo, y hasta entonces esa persona todavía entra a preproducción y ve datos
+   reales.
 
 ### Durante una prueba
 
