@@ -137,3 +137,10 @@ for (const [title, name] of [
     await shot(page, name);
   });
 }
+
+// S4 UI-12: a person given a role, with their email in small under the name, so two of the same name read apart.
+test("person with their email", async ({ page }) => {
+  await openAudit(page, "?audit=long");
+  await openEntry(page, "Le dio el rol Mostrador a Usuario 2");
+  await shot(page, "audit-person-email");
+});

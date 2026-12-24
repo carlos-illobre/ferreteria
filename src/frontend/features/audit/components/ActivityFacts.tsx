@@ -51,14 +51,18 @@ const Whom = ({ entry }: { entry: ActivityEntry }): JSX.Element => (
     {entry.shown.map((target) => {
       const today = targetToday(target);
       return (
-        <span key={`${target.kind}:${target.id}`}>
-          <ForeignText>{targetNamed(target)}</ForeignText>
-          {today && (
-            <span class={styles.today}>
-              {" (hoy: "}
-              <ForeignText>{today}</ForeignText>)
-            </span>
-          )}
+        <span key={`${target.kind}:${target.id}`} class={styles.two}>
+          <span>
+            <ForeignText>{targetNamed(target)}</ForeignText>
+            {today && (
+              <span class={styles.today}>
+                {" (hoy: "}
+                <ForeignText>{today}</ForeignText>)
+              </span>
+            )}
+          </span>
+          {/* S4 UI-12: a person's email in small under the name, as «Quién», so two of the same name read apart. */}
+          {target.email && <small>{target.email}</small>}
         </span>
       );
     })}

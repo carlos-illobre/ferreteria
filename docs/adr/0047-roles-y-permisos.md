@@ -164,6 +164,10 @@
      `invalid_body`); como mucho 100 roles (`saveRole` de uno nuevo, 409 `too_many_roles`) y 50 roles por persona
      (`giveRole`, 409 `too_many_user_roles`). Las dos cantidades son opciones del módulo; Ferrebress se las pasa desde su archivo de
      configuración de seguridad (`src/shared/security/securityLimits.ts`), que Administración no edita (RF-CF-17).
+   - **Caracteres del nombre:** el nombre no acepta las marcas que dan vuelta la dirección del texto ni los
+     caracteres que no se ven (`withoutNameMarks`, 400 `invalid_body`); la pantalla los saca antes de mandarlo. Así
+     un rol no se hace pasar por otro ni da vuelta una frase de Actividad. Los nombres guardados antes de esta regla no
+     se limpian: hasta ahora solo existe la base de pruebas.
 3. **El servidor es la autoridad:**
    - Toda ruta de `routes.ts` lleva como **primer manejador** `allow("<id>")`, `allow.anyOf(...)` (los datos que
      comparten pantallas, permisos.md «Lo que comparten varias pantallas») o `allow.signedIn` (lo que puede
