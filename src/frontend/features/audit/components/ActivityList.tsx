@@ -2,7 +2,7 @@
 // computer an entry opens beside the list; on the phone, in its page.
 import type { JSX } from "preact";
 import { Button, Empty, GroupHead, List, useViewport } from "@modules/ui-kit/client/ui/index";
-import type { ActivityItem } from "../activityTypes";
+import type { ActivityItem } from "@shared/audit/types";
 import { useActivity } from "../useActivity";
 import { ActivityRow } from "./ActivityRow";
 import text from "@modules/ui-kit/client/theme/text.module.css";

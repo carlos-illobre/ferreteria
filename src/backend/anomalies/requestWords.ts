@@ -13,6 +13,7 @@ const actions: Record<string, string> = {
   "admin/takeRole": "quitar un rol",
   "anomalies/resolve": "resolver una anomalía",
   "anomalies/askParser": "pedir un lector de planillas",
+  "audit/keeping": "cambiar cuánto se guarda la actividad",
   "backup/settings": "cambiar los ajustes de las copias",
   "backup/copyNow": "hacer una copia de seguridad",
   "backup/drive/connect": "conectar Google Drive",
@@ -81,6 +82,7 @@ const actions: Record<string, string> = {
 const screens: Record<string, string> = {
   admin: "abrir Administración",
   anomalies: "abrir Anomalías",
+  audit: "abrir Actividad",
   backup: "abrir las copias de seguridad",
   catalog: "traer los productos",
   count: "abrir Inventario",

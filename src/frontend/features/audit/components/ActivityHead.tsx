@@ -3,7 +3,7 @@
 import type { JSX } from "preact";
 import { Notice, Tile } from "@modules/ui-kit/client/ui/index";
 import { activityLook } from "../activityLook";
-import type { ActivityEntry } from "../activityTypes";
+import type { ActivityEntry } from "@shared/audit/types";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./ActivityDetail.module.css";
 

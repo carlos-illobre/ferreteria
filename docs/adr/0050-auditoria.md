@@ -262,8 +262,9 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
 - **Bajarlo rige a los 7 días.** El parámetro guarda el valor nuevo y desde cuándo rige. Además abre un aviso por
   permiso (ADR-0047 §9) para quien tiene `audit.manage`, arriba de Administración (P-16): «Se cambió cuánto se guarda la
   actividad: de 10 a 3 años, rige desde el 27 de diciembre.». Subirlo rige enseguida.
-- La tarea del día llama a `pruneEntries` con lo vencido, de a 1000 entradas por día como mucho (el primer pedido no se
-  demora).
+- La tarea del día, que corre después de contestar el primer pedido, llama a `pruneEntries` con lo vencido hasta que no
+  queda nada: de a 1000 entradas, cada tanda en una transacción corta, cediendo el turno entre tandas para no frenar
+  otros pedidos.
   - El corte queda en la cabeza (`pruned_seq`, `pruned_hash`), así la cadena se sigue revisando.
   - Como todo lo que hace el sistema, el borrado no se registra.
 
@@ -284,7 +285,7 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
   su antes y después cuando se cambian) y la IP. Se leen hasta que la entrada vence. Una supresión de una cuenta del
   personal no borra lo que esa persona hizo: se conserva para proteger derechos e intereses legítimos de terceros
   (art. 16 inc. 5).
-- Privacidad lo dice (texto propuesto en CU-21).
+- Privacidad lo dice (texto aprobado en CU-21).
 
 ### 9. Pantallas (P-21 y P-16)
 - Rutas, todas con `allow("audit.manage")` y sin confirmar:

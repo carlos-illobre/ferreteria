@@ -2,7 +2,7 @@
 // field with its unit and, under it, its range and initial value; once changed, the way back to it.
 import type { JSX } from "preact";
 import { Button, ErrorText, Input } from "@modules/ui-kit/client/ui/index";
-import type { AuditKeepingNumber } from "../auditKeepingTypes";
+import type { AuditKeepingNumber } from "@shared/audit/keepingTypes";
 import styles from "./AuditKeepingCard.module.css";
 
 const looks = {

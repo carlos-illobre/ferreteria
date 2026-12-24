@@ -1,6 +1,6 @@
 // P-21 RF-AU-19 ADR-0050 §1.2 §8: how a target reads: its name then, or today's for a customer or a supplier (whose
 // name the record never keeps), or that it was deleted; «(hoy: …)» when it was renamed since.
-import type { ActivityTarget } from "./activityTypes";
+import type { ActivityTarget } from "@shared/audit/types";
 
 export const targetLabel = ({ kindName, nameThen, nameNow }: ActivityTarget): string =>
   nameThen ?? nameNow ?? `${kindName} borrado`;

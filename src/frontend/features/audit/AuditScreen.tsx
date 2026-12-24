@@ -4,16 +4,16 @@ import type { JSX } from "preact";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { useViewport } from "@modules/ui-kit/client/ui/index";
 import { activityActions } from "./activityActions";
-import { getActivityChoices, listActivity } from "./api";
+import { openActivity } from "./api";
 import { AuditContext, type ActivityStore } from "./AuditContext";
 import { AuditDesktop } from "./components/AuditDesktop";
 import { AuditHeadActions } from "./components/AuditHeadActions";
 import { AuditPhone } from "./components/AuditPhone";
-import { createActivity, noActivityFilters } from "./createActivity";
+import { createActivity } from "./createActivity";
 
 const loadActivity = async (): Promise<ActivityStore> => {
-  const [page, choices] = await Promise.all([listActivity(noActivityFilters), getActivityChoices()]);
-  const activity = createActivity(page, choices);
+  const page = await openActivity();
+  const activity = createActivity(page, page.choices);
   return { ...activity, ...activityActions(activity) };
 };
 
