@@ -8,14 +8,17 @@ import { linkedPhone } from "./linkedPhone";
 // CU-01: the account and the fingerprint come from Ingreso.
 export const getSettings = (): Promise<Settings> => http.get("/api/login/account");
 
-// RF-US-06 (ADR-0030 §3): the linked device, each time the server tells the user's presence; returns how to stop.
+// RF-US-06 (ADR-0030 §3): the linked device, each time the server tells the user's presence, and the one it told
+// before the screen opened (a state); returns how to stop.
 export const listenLinkedPhone = (
   owner: string,
   isPhone: boolean,
   onPhone: (phone: LinkedPhone | null) => void,
 ): (() => void) =>
-  listenServerEvent<ServerEvents["presence"]>("presence", (presence) =>
-    onPhone(linkedPhone(owner, presence, isPhone)),
+  listenServerEvent<ServerEvents["presence"]>(
+    "presence",
+    (presence) => onPhone(linkedPhone(owner, presence, isPhone)),
+    { isState: true },
   );
 
 // «Salir»: the session ends on the server too (CU-01).

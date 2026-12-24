@@ -92,6 +92,16 @@
 - **[OK]** En el ingreso de la demo no se agregan piezas: se entra con «Continuar con Google» como en el real, de
   un toque.
 
+## Preproducción
+- **[OK]** La franja de preproducción (RF-CF-21) es la misma pieza que la de la demo (`Banner`, tono de la marca),
+  con el ícono de advertencia, arriba de todo en todas las pantallas y sin botón para cerrarla. En la compu dice
+  «Preproducción: es una copia para probar; lo que hagas acá no cambia los datos del negocio.»; en el celular,
+  «Preproducción: una copia para probar». En el ingreso y en Privacidad aparece cuando ya hay sesión (sin sesión el
+  servidor no dice el ambiente).
+- **[OK]** «Copias de seguridad» en preproducción (RF-CF-23): la pastilla «Sin copias», «Este ambiente no hace copias:
+  sus datos se descartan.» con «Se reemplazan con la próxima copia de producción.» debajo, y solo «Ver todo», con sus
+  avisos y ese mismo estado.
+
 ## Datos de prueba
 - **[SI]** Inventados y verosímiles; nunca datos personales reales. La persona es «Usuario de prueba».
 

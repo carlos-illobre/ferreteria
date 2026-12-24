@@ -1,13 +1,43 @@
 // CU-01 Ingreso (/, the site's address): the approved look of the screen, its layers and its states.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { isPhone } from "./isPhone";
-import { open, type Mode } from "./open";
+import { fontsIn, open, type Mode } from "./open";
 import { shot } from "./shot";
 
+// Freezes the page's timers (and animation frames) where they are: the waiting states («Apuntá al
+// código», «Código leído», «Leído») last only as long as the mock answer takes.
+const freeze = (page: Page): Promise<void> => page.clock.pauseAt(new Date("2026-12-11T10:00:00-03:00"));
+
+// The computer's phone on the table is the app's Vender in a frame (still, with animations off), shown once it
+// has loaded (its opacity), with its own fonts.
+const frameDrawn = async (page: Page): Promise<void> => {
+  await page.frameLocator("iframe").getByText("Lo que lleva").first().waitFor();
+  await expect(page.locator("iframe")).toHaveCSS("opacity", "1");
+  const frame = await (await page.locator("iframe").elementHandle())?.contentFrame();
+  if (frame) await fontsIn(frame);
+};
+
+// What shows once the screen is in.
+const loginReady = (): string => (isPhone() ? "Iniciá sesión" : "Entrá con tu celular");
+
 const openLogin = async (page: Page, mode: Mode = "light", path = "/"): Promise<void> => {
-  await open(page, path, { mode, ready: isPhone() ? "Iniciá sesión" : "Entrá con tu celular" });
-  // The computer's phone on the table is the app's Vender in a frame (still, with animations off).
-  if (!isPhone()) await page.frameLocator("iframe").getByText("Lo que lleva").first().waitFor();
+  await open(page, path, { mode, ready: loginReady() });
+  if (!isPhone()) await frameDrawn(page);
+};
+
+// What the screen does right after it draws, on the page's clock: its effects run on animation frames and the
+// mocks it opens with answer at once. Less than the countdown's first second.
+const DRAW_MS = 500;
+
+// The screen as it opens, with the page's timers and animation frames still from the start: the countdown keeps
+// its first second and a toast (3.2 s) stays, however long a loaded machine takes to load the screen and its frame.
+// Once both have drawn (the frame's title), the clock moves once, DRAW_MS.
+const openStill = async (page: Page, mode: Mode = "light", path = "/"): Promise<void> => {
+  await freeze(page);
+  await open(page, path, { mode, ready: loginReady() });
+  if (!isPhone()) await page.frameLocator("iframe").getByRole("heading", { name: "Vender" }).waitFor();
+  await page.clock.runFor(DRAW_MS);
+  if (!isPhone()) await frameDrawn(page);
 };
 
 // The computer's countdown moves every second: its ring and its seconds are masked.
@@ -15,10 +45,6 @@ const countdown = (page: Page): Locator[] => {
   const row = page.getByText(/^El código cambia en/).locator("..");
   return [row.locator("svg"), row.locator("b")];
 };
-
-// Freezes the page's timers (and animation frames) where they are: the waiting states («Apuntá al
-// código», «Código leído», «Leído») last only as long as the mock answer takes.
-const freeze = (page: Page): Promise<void> => page.clock.pauseAt(new Date("2026-12-11T10:00:00-03:00"));
 
 // The phone's sheet, already up (it rises on an animation frame, which freeze() would stop).
 const scanSheet = async (page: Page): Promise<void> => {
@@ -28,7 +54,7 @@ const scanSheet = async (page: Page): Promise<void> => {
 
 for (const mode of ["light", "dark"] as const) {
   test(`default, ${mode}`, async ({ page }) => {
-    await openLogin(page, mode);
+    await openStill(page, mode);
     await shot(page, "login-default", { mask: isPhone() ? [] : countdown(page) });
   });
 }
@@ -52,13 +78,13 @@ test.describe("layers", () => {
 });
 
 test.describe("states", () => {
-  test.beforeEach(({ page }) => openLogin(page));
+  // The phone's states play with the clock running; the computer's read stops the countdown at its first second.
+  test.beforeEach(({ page }) => (isPhone() ? openLogin(page) : openStill(page)));
 
   test("code read (computer)", async ({ page }) => {
     test.skip(isPhone());
     await page.getByRole("button", { name: "Código para entrar" }).click();
     await page.getByText("Esperando la huella").waitFor();
-    await freeze(page);
     await shot(page, "login-read", { mask: countdown(page) });
   });
 
@@ -101,9 +127,11 @@ test.describe("sign-in problems", () => {
     ["failed", "No se pudo entrar con Google. Probá de nuevo."],
     ["limited", "Demasiados intentos. Esperá unos minutos y probá de nuevo."],
   ] as const) {
+    // Back from Google the toast shows as the screen opens.
     test(`Google ${google}`, async ({ page }) => {
-      await openLogin(page, "light", `/?google=${google}`);
-      await told(page, text, `google-${google}`);
+      await openStill(page, "light", `/?google=${google}`);
+      await page.getByText(text).waitFor();
+      await shot(page, `login-google-${google}`, { mask: isPhone() ? [] : countdown(page) });
     });
   }
 
