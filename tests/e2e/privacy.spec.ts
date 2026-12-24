@@ -1,6 +1,7 @@
 // RF-US-13: Privacidad is public: it opens without a session (no trip to Ingreso), the server answers it like any
 // screen, it gives the contact of the server's CONTACT_EMAIL, and Ingreso links to it. It says where the backups
-// go and how long they stay, with CU-20's approved text word for word (ADR-0048 §15, RF-CF-15).
+// go and how long they stay, with CU-20's approved text word for word (ADR-0048 §15, RF-CF-15), and what the activity
+// log keeps, with CU-21's approved text word for word (RF-AU-14, ADR-0050 §8).
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -17,6 +18,30 @@ const backupsText = (): string => {
     .map((line) => line.replace(/^>\s?/, ""))
     .join(" ");
   return quote.replace(/^«/, "").replace(/»$/, "");
+};
+
+// CU-21 «Privacidad: texto …»: its title, its paragraph and each item, as the page shows them (no bold marks).
+const activityText = (): string[] => {
+  const doc = readFileSync(new URL("../../docs/casos-de-uso/CU-21-auditoria.md", import.meta.url), "utf8");
+  const section = doc.split("## Privacidad: texto")[1]?.split("\n## ")[0] ?? "";
+  const quote = section
+    .split("\n")
+    .filter((line) => line.startsWith(">"))
+    .map((line) => line.replace(/^>\s?/, ""))
+    .join("\n");
+  return quote
+    .split(/\n(?=- |\n)/)
+    .map((part) => part.replace(/^- /, "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+};
+
+const showsActivityText = async (page: Page): Promise<void> => {
+  await page.goto("/privacidad");
+  const [lead = "", ...items] = activityText();
+  const [title = "", paragraph = ""] = lead.split(/(?<=^[^.]+\.) /);
+  expect([title, items.length]).toEqual(["Registro de actividad.", 2]);
+  await expect(page.getByRole("heading", { name: title.replace(/\.$/, ""), level: 2 })).toBeVisible();
+  for (const text of [paragraph, ...items]) await expect(page.getByText(text, { exact: true })).toBeVisible();
 };
 
 const showsBackupsText = async (page: Page): Promise<void> => {
@@ -56,11 +81,23 @@ test("RF-US-13 CU-20: dice dónde van las copias de seguridad y cuánto se guard
   await showsBackupsText(page);
 });
 
+test("RF-US-13 RF-AU-14 CU-21: dice qué guarda el registro de actividad, con el texto aprobado", async ({
+  page,
+}) => {
+  await showsActivityText(page);
+});
+
 test.describe("en el celular", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test("RF-US-13 CU-20: dice dónde van las copias de seguridad, con el texto aprobado", async ({ page }) => {
     await showsBackupsText(page);
+  });
+
+  test("RF-US-13 RF-AU-14 CU-21: dice qué guarda el registro de actividad, con el texto aprobado", async ({
+    page,
+  }) => {
+    await showsActivityText(page);
   });
 
   test("RF-US-13: «Privacidad» está al final de «Conocer más»", async ({ page }) => {

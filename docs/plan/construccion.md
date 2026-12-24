@@ -2345,7 +2345,7 @@ RF-US-29) — M · **hecha**
   corre cada N días; RF-AN-04: la ve solo quien tiene `anomalies.security`; RF-AU-02: la revisión no deja entradas.
 
 **H12 · Privacidad: el registro de actividad** (RF-AU-14, RF-US-13; CU-21 «Privacidad: texto propuesto») — S ·
-pendiente
+hecha
 - **Depende de:** H8. No a la vez que C15 (la misma página).
 - **Lee:** CU-21 «Privacidad: texto propuesto», ADR-0050 §8; `features/privacy/`.
 - **Dueña de:** el texto de CU-21 en la página `/privacidad`, como lo apruebe el responsable, y CU-21 con el texto

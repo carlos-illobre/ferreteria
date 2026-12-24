@@ -285,7 +285,7 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
   su antes y después cuando se cambian) y la IP. Se leen hasta que la entrada vence. Una supresión de una cuenta del
   personal no borra lo que esa persona hizo: se conserva para proteger derechos e intereses legítimos de terceros
   (art. 16 inc. 5).
-- Privacidad lo dice (texto propuesto en CU-21).
+- Privacidad lo dice (texto aprobado en CU-21).
 
 ### 9. Pantallas (P-21 y P-16)
 - Rutas, todas con `allow("audit.manage")` y sin confirmar:
