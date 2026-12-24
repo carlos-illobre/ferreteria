@@ -83,7 +83,7 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   - «Copias de seguridad» (exclusivo): las de las copias; revisarlas pide confirmar.
 - **RF-AN-05** `[SI]` **Dos tipos para lo inesperado**, que todo proyecto con el módulo recibe sin escribir nada:
   - «Error inesperado en el servidor»: toda falla sin manejar al atender un pedido, y las de las tareas al arrancar,
-    las del día, la lectura de documentos y el canal de eventos;
+    las del día, la lectura de documentos, el canal de eventos y el reloj de las copias de seguridad;
   - «Error inesperado en la pantalla»: un error sin atrapar en el navegador de una persona que entró, que la página
     manda al servidor sin mostrar nada.
 
