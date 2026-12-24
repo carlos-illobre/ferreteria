@@ -1,0 +1,22 @@
+/* The card of the photos for the AI test: what it is, how many of each kind and the button. */
+@layer components {
+  .card {
+    flex: none;
+    container-type: inline-size;
+  }
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s3);
+    padding: 0 var(--s5) var(--s5);
+  }
+  .note {
+    margin: 0;
+  }
+  /* Across the screen (only the parameters), the button keeps its own width. */
+  @container (min-width: 600px) {
+    .body > :last-child {
+      justify-self: start;
+    }
+  }
+}

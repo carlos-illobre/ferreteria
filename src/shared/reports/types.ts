@@ -48,7 +48,8 @@ export interface PeriodReport {
 export interface BusinessToday {
   customersOwe: number;
   owedToSuppliers: number;
-  openAnomalies: number;
+  // RF-RE-02 RF-AN-04: only the kinds the person sees; left out when they see none (the box does not show).
+  openAnomalies?: number;
   // RF-IN: of what sold in the last 30 days, the part already counted.
   countedShare: number;
   countedProducts: number;

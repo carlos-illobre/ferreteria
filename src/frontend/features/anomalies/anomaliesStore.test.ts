@@ -30,7 +30,7 @@ afterEach(() => {
 describe("the list (CU-03)", () => {
   it("RF-AN-01: filtered by kind and by date; the reviewed ones are in sight on the computer, asked for on the phone", async () => {
     const store = await loaded();
-    expect(store.shown.value).toHaveLength(9);
+    expect(store.shown.value).toHaveLength(21);
     store.pickKind("parser");
     expect(store.shown.value.map(({ id }) => id)).toEqual(["a2", "a8", "a9"]);
     store.pickSince("1");
@@ -38,14 +38,14 @@ describe("the list (CU-03)", () => {
     store.toggleDone();
     store.pickKind("all");
     store.pickSince("all");
-    expect(store.shown.value).toHaveLength(5);
+    expect(store.shown.value).toHaveLength(16);
     const phone = await loaded(true);
-    expect([phone.shown.value.length, phone.opened.value?.id]).toEqual([5, "a1"]);
+    expect([phone.shown.value.length, phone.opened.value?.id]).toEqual([16, "a1"]);
   });
 
   it("RF-AN-01: the menu's badge counts the open ones", async () => {
     await loaded();
-    expect(openAnomalyCount.value).toBe(5);
+    expect(openAnomalyCount.value).toBe(16);
   });
 
   it("CU-03: every piece reads the store with useAnomalies", async () => {
@@ -67,7 +67,7 @@ describe("resolving an anomaly (RF-AN-02)", () => {
       label: "Revisada recién",
       comment: "Quedarse con lo contado",
     });
-    expect(openAnomalyCount.value).toBe(4);
+    expect(openAnomalyCount.value).toBe(15);
     expect(lastToast()).toMatchObject({
       text: "«El conteo no coincide»: quedarse con lo contado",
       isOk: true,
@@ -102,7 +102,7 @@ describe("resolving an anomaly (RF-AN-02)", () => {
     const store = await loaded();
     store.resolve(byId(store, "a1"), "main", "");
     lastToast()?.onUndo?.();
-    expect([byId(store, "a1").review, openAnomalyCount.value]).toEqual([null, 5]);
+    expect([byId(store, "a1").review, openAnomalyCount.value]).toEqual([null, 16]);
     await vi.advanceTimersByTimeAsync(5000);
     expect(api.resolveAnomaly).not.toHaveBeenCalled();
   });
