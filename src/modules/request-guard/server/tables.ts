@@ -3,7 +3,7 @@
 import type { Expression, Kysely } from "kysely";
 
 export interface IdempotencyTables {
-  // request: «METHOD /path» the key answered. status and body: null while the first try runs. created_at: ISO text.
+  // request: «METHOD /path?query» the key answered, then its body's size and SHA-256 (S6 SRV-5). status and body: null while the first try runs. created_at: ISO text.
   idempotency: {
     user_id: string;
     key: string;

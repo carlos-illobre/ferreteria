@@ -240,6 +240,15 @@
      para las otras dos, y un solo mecanismo es más simple que dos. Un temporizador de systemd no puede seguir un
      valor de Administración sin que el contenedor escriba unidades de la máquina, y un latido cada 15 minutos hace
      96 arranques por día para casi nada. Es uno solo, que duerme hasta la hora; nunca uno que pregunta cada tanto.
+   - **El temporizador no se detiene:**
+     - Si falla al armarse (la base bloqueada) o una copia no puede ni empezar, vuelve a probar a los 5 minutos
+       (`securityLimits.backupTimerRetryMinutes`), solo mientras falla, y hace enseguida la copia que se pasó de hora.
+     - Cada falla va a Anomalías como error inesperado (ADR-0052 §4). Si falla durante el umbral de cambios sin copiar
+       y alguien hizo algo desde la última copia buena, abre «Hay cambios sin copiar» (§11.10).
+     - Una copia o una prueba que no pudo ni anotar cómo terminó se cierra como fallida al volver a armarse: no
+       ocupa el lugar de las siguientes.
+     - Sin ninguna copia ni prueba programada todavía (servidor nuevo o base restaurada), toca desde la primera hora
+       después de arrancar.
    - Una sola tarea a la vez: `INSERT` condicional en `backup_run` (como `daily_run`, ADR-0037); con dos instancias
      (producción, ADR-0021) la hace una.
    - **«Hacer una copia ahora»** corre lo mismo, después de responder (tipo `manual`), aunque no haya cambios.

@@ -112,6 +112,7 @@ código que la lee.
 | Número | Dónde | Hoy | Por qué es de seguridad | Estado |
 |---|---|---|---|---|
 | Tamaño máximo de un pedido común (ADR-0043 §5) | `src/shared/security/securityLimits.ts` (`requestBytes`), que `src/backend/app/requestGuard.ts` pasa como `standardBytes` a `src/modules/request-guard/server/bodyLimit.ts` | 100 KB | Frena pedidos que llenan memoria o disco | En el archivo. Caddy corta lo mismo antes (`deploy/site.caddy:47`, §5): cambiarlo es cambiar los dos |
+| Clave de idempotencia: largo y respuestas guardadas por cuenta (ADR-0028 §6, S5 SRV-5) | `src/shared/security/securityLimits.ts` (`idempotencyKeyLength`, `idempotencyKeysPerUser`), que `src/backend/app/requestGuard.ts` pasa a `src/modules/request-guard/server/idempotency.ts` | 64 letras; 2000 por cuenta durante 24 h | Frena una cuenta que llena el disco con claves; pasando el tope se va la más vieja, nunca un «Reintentar» reciente | En el archivo |
 | Tamaño máximo de una foto (ya achicada a WebP) | `securityLimits.ts` (`photoBytes`), que lee `src/backend/app/fileKinds.ts` | 5 MB | Ídem | Ídem (`site.caddy:41`) |
 | Tamaño máximo de una planilla (.xlsx, .xls, .csv) | `securityLimits.ts` (`sheetBytes`), que lee `fileKinds.ts` | 20 MB | Ídem | Ídem (`site.caddy:44`) |
 | Lo máximo que puede desarmarse una planilla .xlsx (RNF-30) | `securityLimits.ts` (`sheetUnzippedBytes`), que lee `src/backend/app/sheetLimits.ts` | 50 MB | Frena una bomba zip | En el archivo |

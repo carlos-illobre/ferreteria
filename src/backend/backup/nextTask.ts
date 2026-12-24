@@ -26,10 +26,18 @@ export interface TaskSchedule {
   settings: TimerSettings;
 }
 
-// When each was last taken care of (its last run started), null if never: nothing is owed before the first one.
+// When each was last taken care of (its last run started), null if never: then it is owed from Moment.since on.
 export interface LastTasks {
   copy: Date | null;
   test: Date | null;
+}
+
+export interface Moment {
+  now: Date;
+  last: LastTasks;
+  // Since when the timer waits, for what was never done (S5 SRV-6): counted from now, the first slot would always be
+  // the next one. The screen, which only looks, leaves it out.
+  since?: Date;
 }
 
 export interface NextTask {
@@ -96,17 +104,20 @@ const firstAfter = (
     .sort((one, other) => one.at.getTime() - other.at.getTime())[0];
 };
 
-const sinceOf = (last: Date | null, { now, days }: { now: Date; days: number }): Date => {
+const sinceOf = (
+  last: Date | null,
+  { now, days, since = now }: { now: Date; days: number; since?: Date | undefined },
+): Date => {
   const oldest = new Date(now.getTime() - days * dayMs);
-  if (!last) return now;
+  if (!last) return since;
   return last > oldest ? last : oldest;
 };
 
 // The next test: the first slot N days after the last one (N − 1 days after it ran, the slot after). Each day's slot
 // is the closing plus the same minutes, so the days keep their order and the next day's always comes after.
-const nextTest = (schedule: TaskSchedule, { now, last }: { now: Date; last: Date | null }): NextTask => {
+const nextTest = (schedule: TaskSchedule, { now, last: { test: last }, since }: Moment): NextTask => {
   const ran = last && new Date(last.getTime() + (schedule.settings.backupTestEveryDays - 1) * dayMs);
-  const after = sinceOf(ran, { now, days: pastTestDays });
+  const after = sinceOf(ran, { now, days: pastTestDays, since });
   const day = shopTime.dayOf(after);
   const slot = (offset: number): NextTask => testOf(schedule, addDays(day, offset));
   return [slot(-1), slot(0)].find(({ at }) => at > after) ?? slot(1);
@@ -116,15 +127,15 @@ const nextTest = (schedule: TaskSchedule, { now, last }: { now: Date; last: Date
 // own: «Copias de seguridad» shows both (RF-CF-12).
 export const nextTasks = (
   schedule: TaskSchedule,
-  { now, last }: { now: Date; last: LastTasks },
+  { now, last, since }: Moment,
 ): { copy: NextTask | undefined; test: NextTask } => {
-  const after = sinceOf(last.copy, { now, days: pastDays });
+  const after = sinceOf(last.copy, { now, days: pastDays, since });
   const copy = firstAfter((day) => copiesOf(schedule, day), { after, days: pastDays });
-  return { copy, test: nextTest(schedule, { now, last: last.test }) };
+  return { copy, test: nextTest(schedule, { now, last, ...(since && { since }) }) };
 };
 
 // The copies first when a copy and the test fall together.
-export const nextTask = (schedule: TaskSchedule, moment: { now: Date; last: LastTasks }): NextTask => {
+export const nextTask = (schedule: TaskSchedule, moment: Moment): NextTask => {
   const { copy, test } = nextTasks(schedule, moment);
   return copy && copy.at <= test.at ? copy : test;
 };

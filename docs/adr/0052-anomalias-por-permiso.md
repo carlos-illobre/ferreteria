@@ -109,8 +109,8 @@ errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tr
 
 ### 4. Errores inesperados del servidor (tipo del módulo `serverError`)
 - **Cuándo:** todo error que no es un rechazo esperado mientras se atiende un pedido (`answerError`, el 500), y los que
-  hoy solo van al registro en las tareas al arrancar y del día, la lectura de documentos y el canal de eventos. El
-  pegamento llama `recordServerError(db, setup, { where, error, version, status, limiter, now })` en esos lugares, además del
+  hoy solo van al registro en las tareas al arrancar y del día, la lectura de documentos, el canal de eventos y las
+  copias de seguridad (su temporizador, ADR-0048 §6). El pegamento llama `recordServerError(db, setup, { where, error, version, status, limiter, now })` en esos lugares, además del
   `console.error` de siempre.
 - **Firma** (dónde falló): `sha256(where + nombre del error + las funciones de los 3 primeros marcos propios de la
   pila, sin líneas)`, 16 caracteres. `where` es la ruta como se declaró (`POST /api/sell/charge`, `GET

@@ -36,7 +36,10 @@ is.
 - **Idempotent actions.** Every write carries an `Idempotency-Key` (400 `idempotency_key_missing`). The key is
   reserved, per user, before the handler runs; a retry with the same key gets the saved answer for 24 h without
   running again, 409 `idempotency_in_progress` while the first try runs, and 422 `idempotency_key_reused` on another
-  method or path. A 500 frees the key, and so does any refusal the host's `freesKey` names (one that did nothing and
+  method, another address (path and query) or another body (its size and SHA-256: a JSON body is read before the
+  handler; a file, as the handler reads it, and its retry only up to the first one's size). A key is up to
+  `limits.keyMax` letters, digits and hyphens (400 `idempotency_key_invalid`), and each user keeps at most
+  `limits.keysPerUser` answers: past them the oldest goes (defaults 64 and 2000). A 500 frees the key, and so does any refusal the host's `freesKey` names (one that did nothing and
   will be repeated as it is).
 
 ## Files and functions
@@ -54,7 +57,8 @@ server/   hono, kysely (no sql) and valibot; only the host's backend imports it
                     raiseBodyLimit(c, bytes), RequestGuardEnv (Variables.maxBodyBytes)
   noStore.ts        noStore
   validBody.ts      validBody(c, schema) → the schema's output
-  idempotency.ts    createIdempotency({ dbOf, userIdOf, nowOf, freesKey?, keptMs? }), defaultKeptMs (24 h)
+  idempotency.ts    createIdempotency({ dbOf, userIdOf, nowOf, freesKey?, keptMs?, limits? }), defaultKeptMs (24 h),
+                    defaultIdempotencyLimits ({ keyMax: 64, keysPerUser: 2000 })
   tables.ts         IdempotencyTables (Kysely types), RequestGuardMigration
   unboundedFields.ts  unboundedFields(schema, path) → the paths without a bound
   guardFixtures.ts  the module's own test helpers (in-memory SQLite, an invented host)
@@ -68,6 +72,7 @@ The codes and their statuses:
 | 400 | `invalid_body` | `validBody`: not JSON, or not the shape the schema says (no screen sends it) |
 | 400 | `invalid_value` | `validBody`: the right shape with a value out of its bounds (a person may type it) |
 | 400 | `idempotency_key_missing` | `idempotency` |
+| 400 | `idempotency_key_invalid` | `idempotency` |
 | 403 | `foreign_origin` | `originCheck` |
 | 404 | `not_found` | `answerNotFound` |
 | 409 | `idempotency_in_progress` | `idempotency` |
