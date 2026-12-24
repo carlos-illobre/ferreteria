@@ -3,6 +3,7 @@
 // one reads from what its use case stores.
 import { describe, expect, it } from "vitest";
 import * as v from "valibot";
+import { genericKindIds } from "@modules/anomalies/shared/genericKinds";
 import {
   anomalyCatalog,
   anomalyKindsById,
@@ -64,12 +65,23 @@ const samples: { [T in AnomalyType]: [data: AnomalyData<T>, text: string] } = {
 
 describe("the anomaly catalog", () => {
   it("RF-AN-03, ADR-0052 §2: the 16 kinds of the MVP that stay, each under its own id", () => {
-    expect([...anomalyCatalog.keys()].sort()).toEqual(Object.keys(samples).sort());
+    expect(Object.keys(anomalyKindsById).sort()).toEqual(Object.keys(samples).sort());
     for (const [id, kind] of Object.entries(anomalyKindsById)) expect(kind.id).toBe(id);
   });
 
-  it("ADR-0052 §9, step 2: every kind is seen with anomalies.view and reviewed with anomalies.resolve, once per case", () => {
-    for (const kind of anomalyCatalog.values())
+  it("RF-AN-03 RF-AN-04: the unexpected errors and security, each with its own permission, counted", () => {
+    const { serverError, screenError, suspiciousRequest, reportFlood } = genericKindIds;
+    const generic = [...anomalyCatalog.values()].filter(({ id }) => !(id in anomalyKindsById));
+    expect(generic.map(({ id, seeWith, reviewWith, repeat }) => [id, seeWith, reviewWith, repeat])).toEqual([
+      [serverError, "anomalies.errors", "anomalies.errors", "count"],
+      [screenError, "anomalies.errors", "anomalies.errors", "count"],
+      [suspiciousRequest, "anomalies.security", "anomalies.security", "count"],
+      [reportFlood, "anomalies.security", "anomalies.security", "count"],
+    ]);
+  });
+
+  it("RF-AN-04: every kind of the business is seen with anomalies.view and reviewed with anomalies.resolve, once per case", () => {
+    for (const kind of Object.values(anomalyKindsById))
       expect([kind.seeWith, kind.reviewWith, kind.repeat]).toEqual([
         "anomalies.view",
         "anomalies.resolve",

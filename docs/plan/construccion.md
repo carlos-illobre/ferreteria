@@ -2565,7 +2565,7 @@ hecha
   `params.edit` (403); las visuales de D9.
 
 **X6 · Errores del servidor y pedidos sospechosos** (RF-AN-03, RF-AN-05, RF-AN-06, RF-AU-11; ADR-0052 §4 y §6) — M ·
-pendiente
+hecha
 - **Depende de:** X2, X4 y G3. Nunca a la vez que L2.
 - **Lee:** ADR-0052 §4 y §6; `src/backend/app/requestGuard.ts` (el `onAnswered` de G3), `events.ts`, las tareas al
   arrancar (`onStart.ts`), `src/backend/daily/runDailyTasks.ts`, la lectura de documentos

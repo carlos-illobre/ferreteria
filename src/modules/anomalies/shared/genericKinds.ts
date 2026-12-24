@@ -36,7 +36,8 @@ export const screenErrorData = v.object({
 });
 
 export const suspiciousRequestData = v.object({
-  requests: v.array(v.object({ where: v.string(), code: v.string() })),
+  // times: how many of each.
+  requests: v.array(v.object({ where: v.string(), code: v.string(), times: v.number() })),
 });
 
 export const reportFloodData = v.object({});

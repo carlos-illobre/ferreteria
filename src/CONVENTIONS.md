@@ -264,8 +264,11 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   (`@shared/anomalies/types`), opened once per `key` with `openAnomaly`; its `data` has the shape its kind declares in
   `@shared/anomalies/kinds/<area>AnomalyKinds.ts`, joined in `anomalyCatalog` (`openAnomaly` takes a `TypedAnomaly`,
   Anomalías reads it with the same schema). Only `backend/app/anomalies.ts` and the glue over the module
-  (`openAnomaly`, `closeAnomaly`, `openAnomaliesOf`, `backend/anomalies/`) import `@modules/anomalies/server`, besides
+  (`openAnomaly`, `closeAnomaly`, `openAnomaliesOf`, `recordFailure`, `recordSuspicious`, `backend/anomalies/`) import `@modules/anomalies/server`, besides
   `db/schema.ts` (its `AnomalyTables`) and `app/requestGuard.ts` (which answers its `AnomalyError`). A
+  background task that fails calls `recordFailure(run, { where, error })` next to its `console.error` (RF-AN-05; a 500
+  and a refusal of `suspiciousCodes` go by themselves, `app/requestGuard.ts`), outside any transaction; a new route
+  gets its words in `backend/anomalies/requestWords.ts` (its test walks them all). A
   use case's test reads what it opened back as the screen shows it (`app/shownAnomalies`). Users are never deleted
   (`removed_at`): what they did keeps saying who (ADR-0023 §6).
 - Invented data: `db/seed/common.ts` (ids in `commonIds.ts`) runs first, then each `db/seed/<feature>.ts`
@@ -393,6 +396,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Anomalía / Lo que guarda cada tipo | anomaly / the kind's `data` (`anomalyKindsById`, `TypedAnomaly`) |
 | Tipo de anomalía / Cuántas veces pasó | `anomalyKind` (`declareKind`, `anomalyCatalog`) / `occurrences` |
 | Permisos que ven algún tipo / que lo revisan / el que ve uno («Ver») / Cómo la revisa la persona | `anomalySeers` / `anomalyReviewers` / `anomalySeerOf` / `reviewMode` |
+| Error inesperado en el servidor / Pedido que la pantalla no ofrece / Lo que hacía el pedido, en palabras | `serverError` (`recordFailure`) / `suspiciousRequest` (`recordSuspicious`, `suspiciousCodes`) / `requestWords` |
 | Camino sugerido / el otro (de una anomalía) | `way: "main"` / `"other"` |
 | Usar el precio de la factura | `keepInvoicePrice` (`invoice_cost`) |
 | Volver a contar (pedido desde Anomalías) | `askRecount` (`recount`) |
