@@ -78,6 +78,22 @@ describe("Procesos' numbers", () => {
     expect(versions.status).toBe(200);
   });
 
+  it("RF-PN-07 RF-PN-13: «Parámetros» takes the versions from 0 to 50, and refuses 51", async () => {
+    const app = await testApp();
+    for (const [value, status] of [
+      [0, 200],
+      [50, 200],
+      [51, 400],
+      [-1, 400],
+    ] as const) {
+      const response = await app.request(
+        "/api/admin/params",
+        postJson({ values: { diagramVersions: value } }),
+      );
+      expect(response.status).toBe(status);
+    }
+  });
+
   it("RF-PN-13: past the total room, 409 diagrams_space_full and nothing changes", async () => {
     const app = await testApp();
     const { id } = await createDiagramNamed(app, "Venta");

@@ -15,6 +15,7 @@ import { screenReload } from "./screenReload";
 vi.mock("@domain/DeviceCatalog/deviceCatalog", () => ({ catalogReader: vi.fn(async () => undefined) }));
 
 const SALE = "ferrebress-sale";
+const DRAWING = "ferrebress-diagram";
 const seller: PermissionId[] = ["sell.charge", "products.view"];
 
 const account = (email: string, permissions: PermissionId[]): SignedInAccount => ({
@@ -100,6 +101,18 @@ describe("followAccount", () => {
     followAccount({ email: first, permissions: new Set(seller) }, account(first, ["sell.charge"]));
     expect(screenReload.value).toBe(2);
     expect(sessionValue.read(SALE)).toBe("{}");
+  });
+
+  it("RNF-29 RF-PN-06: the unsaved diagram goes with another account or without «Cambiar procesos»", () => {
+    const drawer: PermissionId[] = ["processes.view", "processes.edit"];
+    sessionValue.write(DRAWING, "{}");
+    followAccount(nobody, account(first, drawer));
+    expect(sessionValue.read(DRAWING)).toBe("{}");
+    followAccount({ email: first, permissions: new Set(drawer) }, account(first, ["processes.view"]));
+    expect(sessionValue.read(DRAWING)).toBeNull();
+    sessionValue.write(DRAWING, "{}");
+    followAccount({ email: first, permissions: new Set(drawer) }, account(second, drawer));
+    expect(sessionValue.read(DRAWING)).toBeNull();
   });
 
   it("RF-US-29 (S1 UI-8): a change of power the one before kept for a confirmation is dropped, never made for another", async () => {
