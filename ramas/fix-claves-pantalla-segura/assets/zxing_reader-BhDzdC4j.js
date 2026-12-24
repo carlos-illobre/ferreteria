@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-claves-pantalla-segura/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
