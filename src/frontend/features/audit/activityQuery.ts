@@ -19,8 +19,17 @@ const daysOf = (dates: ActivityDates, today: string): { from: string; to: string
   return dates === "all" ? null : { from: addDays(today, -spans[dates]), to: today };
 };
 
+const datesOf = (dates: ActivityDates, today: string): [string, string][] => {
+  const days = daysOf(dates, today);
+  return days === null
+    ? []
+    : [
+        ["from", startOf(days.from)],
+        ["to", startOf(addDays(days.to, 1))],
+      ];
+};
+
 export const activityQuery = (filters: ActivityFilters, today: string, before?: number): string => {
-  const days = daysOf(filters.dates, today);
   const pairs: [string, string | null | undefined][] = [
     ["doneBy", filters.doneBy],
     ["doneToKind", filters.doneTo?.kind],
@@ -28,8 +37,7 @@ export const activityQuery = (filters: ActivityFilters, today: string, before?: 
     ["type", filters.type],
     ["group", filters.group],
     ["outcome", filters.outcome === "all" ? null : filters.outcome],
-    ["from", days && startOf(days.from)],
-    ["to", days && startOf(addDays(days.to, 1))],
+    ...datesOf(filters.dates, today),
     ["before", before === undefined ? null : String(before)],
   ];
   return new URLSearchParams(pairs.filter((pair): pair is [string, string] => Boolean(pair[1]))).toString();
