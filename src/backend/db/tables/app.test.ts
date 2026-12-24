@@ -12,6 +12,7 @@ const expected: ColumnKinds<AppTables> = {
     last_seen_at: "text null",
     removed_at: "text null",
   },
+  database_id: { id: "text", file_ref: "text" },
   daily_run: { day: "text", started_at: "text" },
   metric_hour: {
     name: "text",

@@ -1,6 +1,6 @@
 // What the secrets screen shows (P-23, RF-CF-16, ADR-0049 §3.1 and §3.6): each secret of the catalogue as loaded on
-// a day, only in the server's env, or missing, never its value nor a part of it; whether the GitHub project of the
-// requests is loaded (RF-LP-02); and the notices of the place «secrets» for whoever holds their permission.
+// a day, only in the server's env, or missing, never its value nor a part of it; the GitHub project of the
+// requests as it is (RF-LP-02, S3 SRV-2); and the notices of the place «secrets» for whoever holds their permission.
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { noticesOf } from "@backend/app/noticesOf";
@@ -30,7 +30,7 @@ export const secretsOf = async (c: Context<AppEnv>): Promise<SecretsData> => {
   const { db, filesDir, permissions } = c.var;
   return {
     secrets: await Promise.all(secretIds.map((id) => secretShown(filesDir, id))),
-    hasIssuesRepo: (await publicSetting(db, "issuesRepo")) !== null,
+    issuesRepo: await publicSetting(db, "issuesRepo"),
     notices: await noticesOf(db, { permissions, now: c.var.clock(), places: ["secrets"] }),
   };
 };

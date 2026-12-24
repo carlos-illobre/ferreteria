@@ -1,0 +1,16 @@
+/* CU-22: Procesos on the computer: the list on the left, the open diagram filling the rest; the editor alone. */
+@layer components {
+  .processes {
+    min-height: 0;
+  }
+  .side {
+    min-height: 0;
+    overflow: auto;
+  }
+  .alone {
+    height: 100%;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+  }
+}

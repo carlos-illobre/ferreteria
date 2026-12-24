@@ -4,6 +4,7 @@ import type { JSX } from "preact";
 import { Notice, Pill } from "@modules/ui-kit/client/ui/index";
 import { driveConnectTexts } from "@shared/backup/driveConnectTexts";
 import type { DriveConnectResult } from "@shared/backup/types";
+import { shownDriveReturn } from "../driveReturn";
 import { useBackup } from "../useBackup";
 import { LastCopyStat, NextCopyStat } from "./CopyStats";
 import styles from "./Connection.module.css";
@@ -15,7 +16,8 @@ const tones: Record<DriveConnectResult, "success" | "error" | "neutral"> = {
 };
 
 export const DriveReturnNotice = (): JSX.Element | null => {
-  const result = useBackup().driveReturn;
+  const store = useBackup();
+  const result = shownDriveReturn(store.driveReturn, store.data.value.connection);
   if (!result) return null;
   const tone = tones[result];
   const text = driveConnectTexts[result];

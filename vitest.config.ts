@@ -29,7 +29,7 @@ export default defineConfig({
         "src/frontend/app/frame/googleConfirmText.ts",
         // RF-US-22: what the person may open and do, from the session's permissions.
         "src/frontend/domain/Access/**/*.ts",
-        "src/frontend/app/{menu,menuScreens,menuEntryOf,shownMenu,homeScreen,lackingOf,grantAskOf,namedLacking}.ts",
+        "src/frontend/app/{menu,menuScreens,menuEntryOf,shownMenu,homeScreen,lackingOf,grantAskOf,namedLacking,environment}.ts",
         // RF-AN-05: the page's uncaught errors.
         "src/frontend/app/screenErrors.ts",
         "src/frontend/app/frame/createReportOpening.ts",
@@ -44,7 +44,6 @@ export default defineConfig({
         `${features}/*/api.ts`,
         "src/frontend/domain/ProductEdits/productEditsApi.ts",
         "src/frontend/domain/OrderAdd/orderAddApi.ts",
-        `${features}/admin/aiExamplesApi.ts`,
         "**/mocks/**",
       ],
       thresholds: { 100: true },

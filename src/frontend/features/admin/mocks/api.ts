@@ -6,10 +6,12 @@ import { paramCatalog } from "@shared/admin/paramCatalog";
 import { mockRoles, mockUserRoles } from "@domain/mocks/roles";
 import type { AdminParts, AuthorizedUser, ParamValues, PublicData } from "@shared/admin/types";
 import { noticeKinds } from "@shared/notices/noticeKinds";
+import { mockAiExamples } from "./aiExamples";
 import type { PermissionNotice } from "@shared/notices/types";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import type { RoleChoice } from "@shared/roles/types";
 import { initialShopHours, type ShopHours } from "@shared/shopHours/shopHours";
+import { auditKeepingNotices } from "./auditKeepingMocks";
 import { authorizedUsers } from "./authorizedUsers";
 
 const expenseCategories = ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"];
@@ -25,8 +27,8 @@ let shopHours = initialShopHours;
 // ADR-0049 §4: invented «Datos públicos»; /admin?public=empty, none loaded.
 let publicData: PublicData =
   new URLSearchParams(globalThis.location?.search).get("public") === "empty"
-    ? { contactEmail: "", issuesRepo: "" }
-    : { contactEmail: "usuario1@ejemplo.com", issuesRepo: "usuario-de-prueba/pedidos" };
+    ? { contactEmail: "" }
+    : { contactEmail: "usuario1@ejemplo.com" };
 
 // CU-19: each account with its roles, and the roles that can be given (the ones made in Roles too).
 const withRoles = (user: AuthorizedUser): AuthorizedUser => ({
@@ -51,6 +53,7 @@ const exclusive = [...permissionCatalog.exclusive];
 // ADR-0047 §9 RF-US-21: this morning's start gave the sample account SuperAdministrador back.
 const ownerRoles = noticeKinds.ownerRoles;
 const notices: PermissionNotice[] = [
+  ...auditKeepingNotices(),
   {
     id: "notice-1",
     place: ownerRoles.place,
@@ -59,15 +62,34 @@ const notices: PermissionNotice[] = [
   },
 ];
 
+// RF-GE-10: the photos for the AI test go with the parameters, their notice with the others.
+const examples = (): ReturnType<typeof mockAiExamples> => (canDo("params.edit") ? mockAiExamples() : null);
+
+const noticesOf = (): PermissionNotice[] => [
+  ...(canDo(ownerRoles.permission) ? notices : []),
+  ...(examples()?.notices ?? []),
+];
+
+const paramsPart = (): AdminParts => {
+  const aiExamples = examples()?.aiExamples;
+  return {
+    ...{
+      values: { ...values },
+      shopHours,
+      categories: [...expenseCategories],
+      publicData: { ...publicData },
+    },
+    ...(aiExamples ? { aiExamples } : {}),
+  };
+};
+
 export const getAdminData = async (): Promise<AdminParts> => ({
-  ...(canDo("params.edit")
-    ? { values: { ...values }, shopHours, categories: [...expenseCategories], publicData: { ...publicData } }
-    : {}),
+  ...(canDo("params.edit") ? paramsPart() : {}),
   ...(canDo("users.manage", "users.roles", "users.rolesSelf", ...exclusive)
     ? { users: authorizedUsers.map(withRoles) }
     : {}),
   ...(canDo("users.roles", "users.rolesSelf", "roles.manage", ...exclusive) ? { roles: roleChoices() } : {}),
-  ...(canDo(ownerRoles.permission) ? { notices } : {}),
+  ...(noticesOf().length ? { notices: noticesOf() } : {}),
 });
 
 // RF-CF-02: applies the new values to every user (simulated: the server takes a moment).
@@ -126,3 +148,5 @@ export const saveRoleSteps = async (
     onSaved(roleId);
   }
 };
+
+export { getAuditKeeping, saveAuditKeeping } from "./auditKeepingMocks";

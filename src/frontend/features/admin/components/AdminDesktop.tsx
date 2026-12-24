@@ -4,6 +4,7 @@ import { Columns } from "@modules/ui-kit/client/ui/index";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { useAdmin } from "../useAdmin";
 import { AiExamplesPart } from "./AiExamplesPart";
+import { AuditKeepingCard } from "./AuditKeepingCard";
 import { ParamsCard } from "./ParamsCard";
 import { UsersCard } from "./UsersCard";
 import styles from "./AdminDesktop.module.css";
@@ -17,6 +18,7 @@ const Users = ({ backups }: { backups: ComponentChildren }): JSX.Element => (
     <PermissionNotices notices={useAdmin().notices} place="users" />
     <AiExamplesPart />
     {backups}
+    <AuditKeepingCard />
     <UsersCard />
   </div>
 );

@@ -1,0 +1,37 @@
+/* «Revisar el registro» (P-21): the badge breathes while it checks and pops with the answer; red when it does not
+   match. */
+@layer components {
+  .body {
+    display: grid;
+    gap: var(--s4);
+    min-height: 220px;
+    align-content: center;
+  }
+  .sub {
+    margin: 0;
+    max-width: 360px;
+    font-size: 15px;
+    line-height: 22px;
+    color: var(--text-2);
+  }
+  .lead {
+    margin: 0;
+    max-width: 380px;
+    font: 600 17px/1.4 var(--font-display);
+    color: var(--ink);
+  }
+  .lead b {
+    color: var(--brand);
+  }
+  .sub b {
+    color: var(--ink);
+  }
+  .broken {
+    display: grid;
+    gap: var(--s4);
+  }
+  .broken > :first-child > :first-child {
+    background: var(--error-soft);
+    color: var(--error);
+  }
+}

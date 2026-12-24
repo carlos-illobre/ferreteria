@@ -15,6 +15,11 @@ export type BackupEnvironment = (typeof backupEnvironments)[number];
 export const installEnvironmentOf = (value: string | undefined): InstallEnvironment | null =>
   installEnvironments.find((environment) => environment === value) ?? null;
 
+// RF-CF-21 (S7 SRV-1): empty, missing or misspelt. It is never taken for production nor for any other: no copies, no
+// restore, nothing sent outside at start, the server's log says it and so does the account's answer.
+export const isUnknownInstallation = (value: string | undefined): boolean =>
+  installEnvironmentOf(value) === null;
+
 // RF-CF-21 RF-CF-23: preproduction makes no copies and every screen shows its band.
 export const isPreproduction = (value: string | undefined): boolean =>
   installEnvironmentOf(value) === "preproduccion";

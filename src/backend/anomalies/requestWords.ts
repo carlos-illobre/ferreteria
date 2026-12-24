@@ -70,6 +70,7 @@ const actions: Record<string, string> = {
   "sales/readNotebook": "leer una hoja del cuaderno",
   "sales/paper": "cargar ventas en papel",
   "secrets/prepare": "preparar la carga de una clave",
+  "secrets/repo": "cambiar el proyecto de los pedidos de lector",
   "secrets/save": "guardar la clave de un servicio",
   "secrets/delete": "borrar la clave de un servicio",
   "sell/checkPrices": "revisar los precios antes de cobrar",

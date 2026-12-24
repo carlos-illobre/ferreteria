@@ -1378,7 +1378,8 @@ RF-US-29) — M · hecha
     `.json` de cada copia. La restauración por SSH y lo que hace el sistema solo (copias programadas, pruebas,
     retención) no se auditan.
   - **Anomalías:** los tipos de las copias, vistos y revisados con `backups.manage`, en `src/shared/backup/backupAnomalyKinds.ts`.
-    `reportBackupProblem` pasa a abrirlos.
+    `reportBackupProblem` pasa a abrirlos. Las anomalías de las copias no llegan abiertas desde producción: al
+    restaurar en preproducción se cierran o se sacan (RF-CF-23).
 - **Pruebas:** cada acción de una persona de §11.9 queda en la auditoría con quién, y la restauración por SSH no; cada falla de §11.10 abre su anomalía, que ve solo
   quien tiene `backups.manage`; revisarla pide confirmar.
 - **Revisión de seguridad:** la hace el área servidor de la auditoría de seguridad de la ampliación que llegue última
@@ -1548,6 +1549,17 @@ hecha
   - **despliegue:** permisos de `data/secrets/`; la guía.
   Si T4 llega después, la revisa un agente que no la construyó, con el área servidor.
 - **Listo cuando:** como S1.
+
+**S3.1 · El proyecto de los pedidos en «Claves de servicios»** (hallazgo S3 SRV-2, decidido por el responsable) — M ·
+hecha
+- **Depende de:** S3.
+- **Lee:** ADR-0049 §1 y §4, RF-CF-16, P-16 y P-23 del mapa de pantallas.
+- **Qué:** `GITHUB_ISSUES_REPO` sale de «Datos públicos» de Administración y va a «Claves de servicios», en la fila
+  «Pedidos de lectores», a la vista. Cambiarlo pide `secrets.manage` y su confirmación; antes de guardarlo se prueba
+  ahí el token en uso (la misma prueba y los mismos rechazos); cada cambio avisa a todos los que ven Claves y queda en
+  la actividad. Sigue en `public_setting`, con la copia inicial desde `env`; la ruta de Administración lo rechaza.
+- **Listo cuando:** como S1, con capturas aprobadas; la guía de despliegue (`deploy/oracle/README.md` §6) dice dónde
+  se carga.
 
 ### Extracción: módulo de pedidos seguros
 
@@ -2263,7 +2275,7 @@ RF-AU-10, RF-AU-12; ADR-0050 §1 y §4) — M · hecha
   hoy pasan.
 
 **D8 · Diseño: Actividad y sus números en Administración** (CU-21, RF-AU-13, RF-AU-15, RF-AU-16, RF-AU-18, RF-AU-19,
-RF-US-29) — M · pendiente
+RF-US-29) — M · **hecha**
 - **Depende de:** aprobación del plan; U5 mergeada (arriba).
 - **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-16, P-20, P-21), `docs/ux/lineamientos.md`, CU-21,
   ADR-0050 §9; permisos.md; `features/roles/` (una pantalla de «Más» con permisos), `features/admin/`.
@@ -2534,7 +2546,7 @@ hecha
 - **Listo cuando:** quien tiene `anomalies.view` ve lo mismo que antes; el SuperAdministrador ve Anomalías vacía hasta
   X6 y H11.
 
-**X5 · Lo que deja de ser anomalía** (RF-AN-03, RF-GE-10, RF-VE-05, RF-VE-08; ADR-0052 §2) — M · pendiente
+**X5 · Lo que deja de ser anomalía** (RF-AN-03, RF-GE-10, RF-VE-05, RF-VE-08; ADR-0052 §2) — M · hecha
 - **Depende de:** X4, D9 y C2.
 - **Lee:** ADR-0052 §2, ADR-0047 §9; `src/backend/sales/` (`voidSale.ts`, `returnSale.ts`, `savePaperSales.ts`),
   `src/backend/reading/` (quien abre `aiExamples`, `routes.ts`), `src/backend/anomalies/` (sus `*Looks.ts`),
@@ -2904,7 +2916,7 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · hecha
   Mostrador; sigue: Evento de fin «Vendido»»).
 
 **D10 · Diseño: Procesos y sus números** (CU-22, RF-PN-01, RF-PN-05 a RF-PN-11, RF-PN-13, RF-PN-16, RF-PN-17) — M ·
-pendiente
+hecha
 - **Depende de:** W4 (los permisos, para el menú) y W7. U5 mergeada; no abre PR mientras U1, U2, U5 o U6 están abiertas.
 - **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-24, P-16), `docs/ux/lineamientos.md`, CU-22,
   procesos.md, ADR-0051 §1 y §3; `features/roles/` (una pantalla de «Más» con permisos), `features/admin/components/`
@@ -3164,6 +3176,8 @@ ADR-0048 §2, §8 y §12) — M · hecha
   Hallazgos `SRV-n`, `UI-n` y `DEP-n`, con gravedad y cómo reproducirlos.
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
   aceptó de forma explícita.
+- **Aceptado por el responsable:** DEP-16 (los valores de `sql.sh` y `--email` se ven en la lista de procesos;
+  ADR-0057, «Lo que se pierde»).
 
 ## Acciones del responsable
 
@@ -3175,8 +3189,8 @@ ADR-0048 §2, §8 y §12) — M · hecha
 | A4 | Dejar pública la imagen en GHCR después de la primera publicación | I2 |
 | A5 | Volver a correr `deploy/oracle/install.sh` con los mismos parámetros (agrega el despliegue automático); leer el tema una vez, en su propia terminal por SSH, con `sudo cat /home/ferrebress/ntfy-topic`; crear en GitHub el ambiente `pruebas` limitado a `main`, con los secretos `DEPLOY_NTFY_TOPIC` (ese valor) y `DEPLOY_URL` (`https://<subdominio>`); volver a correr «Despliegue» ([paso a paso](../../deploy/oracle/README.md#4-conectar-github-con-el-servidor-a5)) | I3 |
 | A6 | Crear el cliente OAuth de Google para el subdominio y cargar sus datos en `env` del servidor | V1 (solo para usarlo en la VPS) |
-| A7 | Crear el token *fine-grained* de GitHub (Issues, solo este repositorio); cargar el repositorio en Administración («Datos públicos») y el token desde «Claves de servicios» ([paso a paso](../../deploy/oracle/README.md#6-token-de-github-para-pedir-el-lector-nuevo-a7)) | V7 (solo para el issue real) |
-| A8 | Revisar las 20 respuestas de la anomalía «Ya están las fotos para la prueba de IA»; abrir las cuentas de los candidatos y correr la prueba en el servidor por SSH con sus claves; después, la clave del elegido en `env` (con T4, desde la pantalla de secretos) | R2b |
+| A7 | Crear el token *fine-grained* de GitHub (Issues, solo este repositorio); cargar el repositorio y el token desde «Claves de servicios» ([paso a paso](../../deploy/oracle/README.md#6-token-de-github-para-pedir-el-lector-nuevo-a7)) | V7 (solo para el issue real) |
+| A8 | Revisar las 20 respuestas del aviso «Ya están las fotos para la prueba de IA», en Administración; abrir las cuentas de los candidatos y correr la prueba en el servidor por SSH con sus claves; después, la clave del elegido en `env` (con T4, desde la pantalla de secretos) | R2b |
 | A9 | Activar *secret scanning*, *push protection* y las alertas de Dependabot en GitHub | B0 |
 | A10 | Cargar `OWNER_EMAIL` (la cuenta de Google del responsable que tiene los roles fijos) en `env` del servidor, desde su propia terminal por SSH ([paso a paso](../../deploy/oracle/README.md#recuperar-el-superadministrador)) | S1f (en el servidor) · **hecha** |
 | A11 | **Antes de C1:** en el proyecto de Google Cloud de pruebas, habilitar «Google Drive API» y sumar `drive.file` en *Data Access* y, solo para la prueba, la dirección de vuelta local que dice el README de `tools/drive-probe/`; crear un segundo proyecto de prueba con «Google Drive API» habilitada y su cliente. **Durante C1:** correr la sonda desde su terminal por SSH, mover la carpeta cuando la sonda lo pide y hacer «Hacer una copia» de un archivo en Drive. **Después:** quitar la dirección de vuelta y borrar el segundo proyecto | C1 |
@@ -3192,6 +3206,8 @@ Ningún cambio se da por terminado sin todo esto, y el resultado va en el PR:
 1. **`pnpm check` en verde:** lint con los límites, tipos, formato, build de los dos lados, peso de la
    primera carga, secretos, `pnpm audit --prod`, chequeos propios (cabeceras, enlaces, migraciones) y
    `pnpm test` con la cobertura exigida.
+   Lo completo corre en GitHub, en el PR, igual que los recorridos y las visuales. En la máquina del agente corren
+   lint, tipos, formato, `pnpm checks`, `pnpm secrets` antes de cada push y solo las pruebas de lo que cambió.
 2. **Pruebas que nacen de los requisitos** (ADR-0046): cada caso cita su RF o CU; lo que ninguna ejercita
    se borra, no se tapa con una prueba hecha para la línea.
 3. **Recorridos completos y visuales en CI**, en verde. Una captura que cambia es un cambio de diseño:

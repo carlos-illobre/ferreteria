@@ -1,6 +1,6 @@
 // RF-CF-24, ADR-0057 §5 (`bajar`): an installation with copies downloads one of its own from Drive, checks it before
 // leaving it (its .json and its SHA-256, against the .json and against backup_run) and leaves the .db.gz and its .json,
-// 600, in the folder of data/ the script gives; a copy that is not the one copied, of another environment or without
+// with who may do what now, 600, in the folder of data/ the script gives; a copy that is not the one copied, of another environment or without
 // room is refused, and nothing is left.
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -23,7 +23,7 @@ const nothingLeft = (bench: CopyBench): void => {
 };
 
 describe("bajar", () => {
-  it("RF-CF-24: it leaves the copy and its .json as Drive has them, 600, and says it came down as it was copied", async () => {
+  it("RF-CF-24: it leaves the copy as Drive has it and its .json, 600, and says it came down as it was copied", async () => {
     const bench = await benchWithCopies();
     expect(await download(bench)).toEqual({
       status: 0,
@@ -32,7 +32,12 @@ describe("bajar", () => {
     const [gz] = fileNamed(bench, ".db.gz") as [FakeDriveFile];
     const [json] = fileNamed(bench, ".json") as [FakeDriveFile];
     expect(readFileSync(join(outOf(bench), name))).toEqual(gz.bytes);
-    expect(readFileSync(join(outOf(bench), manifestName))).toEqual(json.bytes);
+    // Its .json is Drive's and, besides, who may do what now (S7 SRV-2).
+    const { accessNow, ...asInDrive } = JSON.parse(
+      String(readFileSync(join(outOf(bench), manifestName))),
+    ) as Record<string, unknown>;
+    expect(asInDrive).toEqual(JSON.parse(String(json.bytes)));
+    expect(accessNow).toMatchObject({ at: "2026-12-21T04:00:00.000Z", removed: [] });
     for (const file of [name, manifestName])
       expect(statSync(join(outOf(bench), file)).mode & 0o777).toBe(0o600);
     expect(

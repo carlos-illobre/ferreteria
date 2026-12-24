@@ -48,18 +48,84 @@ fail() {
 }
 
 # Each script says first which installation it talks to (ADR-0057 §2), on stderr and once: a script it runs keeps
-# quiet. The environment: the installer's --ambiente (ENVIRONMENT), the clone's, or BACKUP_ENVIRONMENT of the
-# installation's env when it can be read.
+# quiet. The environment: the installer's --ambiente (ENVIRONMENT), the clone's, or the installed one.
 say_installation() {
   local environment=${ENVIRONMENT:-$CLONE_ENVIRONMENT}
   [[ -z ${INSTALLATION_SAID:-} ]] || return 0
   export INSTALLATION_SAID=yes
-  if [[ -z $environment && $(id -un) == "$APP_USER" ]]; then
-    environment=$(sed -n 's/^BACKUP_ENVIRONMENT=//p' "$HOME/env" 2>/dev/null) || true
-  elif [[ -z $environment && $EUID -eq 0 ]] && id "$APP_USER" &>/dev/null; then
-    environment=$(as_app sed -n 's/^BACKUP_ENVIRONMENT=//p' "$APP_HOME/env" 2>/dev/null) || true
-  fi
+  [[ -n $environment ]] || environment=$(installed_environment)
   echo "Instalación: $APP_NAME (${environment:-ambiente sin definir})" >&2
+}
+
+# The app's Quadlet, in its user's home.
+quadlet() {
+  echo "$APP_HOME/.config/containers/systemd/$APP_NAME.container"
+}
+
+# The environment the installation runs with: BACKUP_ENVIRONMENT of its Quadlet, where the installer writes it
+# (S7 SRV-1), or of its env, where an install before that left it. Empty if there is none or it cannot be read; as
+# root or as the app's user.
+installed_environment() {
+  local run=() home=$APP_HOME value
+  if [[ $(id -un) == "$APP_USER" ]]; then
+    home=$HOME
+  else
+    id "$APP_USER" &>/dev/null || return 0
+    run=(as_app)
+  fi
+  value=$("${run[@]}" sed -n 's/^Environment=BACKUP_ENVIRONMENT=//p' "$home/.config/containers/systemd/$APP_NAME.container" 2>/dev/null) || true
+  [[ -n $value ]] || value=$("${run[@]}" sed -n 's/^BACKUP_ENVIRONMENT=//p' "$home/env" 2>/dev/null) || true
+  echo "$value"
+}
+
+# Whether this installation exists on the machine: its user and its Quadlet.
+installation_exists() {
+  id "$APP_USER" &>/dev/null && as_app test -f "$(quadlet)"
+}
+
+# --instalacion <nombre> before an order (RF-CF-24, ADR-0057 §2): it must be this installation's name. Leaves it in
+# INSTALLATION and the rest of the arguments in ARGS.
+installation_option() {
+  INSTALLATION=""
+  # shellcheck disable=SC2034 # used by the scripts that source this file
+  ARGS=("$@")
+  [[ ${1:-} == --instalacion ]] || return 0
+  [[ $# -ge 2 ]] || fail "--instalacion: falta el nombre de la instalación. No se tocó nada."
+  [[ $2 == "$APP_NAME" ]] || fail "Esta instalación es $APP_NAME, no «$2»: corré la orden desde el clon de esa instalación. No se tocó nada."
+  INSTALLATION=$2
+  # shellcheck disable=SC2034 # used by the scripts that source this file
+  ARGS=("${@:3}")
+}
+
+# An order that changes the database or the version names the installation (RF-CF-24): run from the wrong clone, it
+# stops.
+named_installation() {
+  [[ -n ${INSTALLATION:-} ]] || fail "Esta orden cambia la base o la versión: nombrá la instalación con --instalacion <nombre> (la que dice «Instalación:» arriba). No se tocó nada."
+}
+
+# A folder root writes in (S7 DEP-12): it and every folder above it belong to root or to the admin running the order
+# (sudo's SUDO_UID, or ADMIN_UID), and no one else can write them (a folder that only lets each one rename its own
+# files, like /tmp, counts). So no app user can swap a path there for a link while root writes.
+root_only_path() {
+  local path owner mode
+  path=$(realpath -e -- "$1") || fail "No existe $1. No se tocó nada."
+  while :; do
+    read -r owner mode < <(find "$path" -maxdepth 0 -printf '%U %m\n')
+    if ! [[ $owner == 0 || $owner == "${SUDO_UID:-0}" || $owner == "${ADMIN_UID:-0}" ]] ||
+      { (((8#$mode & 8#022) != 0)) && (((8#$mode & 8#1000) == 0)); }; then
+      fail "$path no es solo de root (o tuya): usá una carpeta que nadie más pueda cambiar, por ejemplo una de tu carpeta personal. No se tocó nada."
+    fi
+    [[ $path != / ]] || return 0
+    path=$(dirname -- "$path")
+  done
+}
+
+# Whether there is room for that many bytes in the folder and as many more after them (S7 DEP-5): a copy never leaves
+# the disk the machine shares without room for the database to grow.
+room_for() {
+  local bytes=$1 free
+  free=$(df -B1 --output=avail -- "$2" | tail -1 | tr -d ' ')
+  [[ $free =~ ^[0-9]+$ ]] && ((free >= 2 * bytes))
 }
 
 app_uid() {
@@ -76,8 +142,9 @@ as_app() {
 
 # Stdin into that file of the app's home (600), written by the app's user.
 write_as_app() {
+  # noclobber: a link left as <file>.new is never followed (S7 DEP-13).
   # shellcheck disable=SC2016 # expanded by that sh
-  as_app sh -c 'umask 077 && cat >"$1.new" && mv -f "$1.new" "$1"' _ "$1"
+  as_app sh -c 'umask 077 && rm -f -- "$1.new" && set -C && cat >"$1.new" && mv -f -- "$1.new" "$1"' _ "$1"
 }
 
 # The instance answers on its socket with its version (ADR-0041 §6); waits up to two minutes.
@@ -96,14 +163,16 @@ render() {
   sed -e "s#@APP@#$APP_NAME#g" -e "s#@DATA_DIR@#$APP_DATA_DIR#g" -e "s#@SOCKET_DIR@#$APP_SOCKET_DIR#g" \
     -e "s#@SOCKET@#$APP_SOCKET#g" -e "s#@IMAGE_UID@#$APP_IMAGE_UID#g" -e "s#@MEMORY@#$APP_MEMORY#g" \
     -e "s#@CPUS@#$APP_CPUS#g" -e "s#@IMAGE@#${IMAGE:-}#g" -e "s#@DOMAIN@#${DOMAIN:-}#g" \
-    -e "s#@DEPLOY_HOME@#$DEPLOY_HOME#g" "$DEPLOY_DIR/$1"
+    -e "s#@DEPLOY_HOME@#$DEPLOY_HOME#g" -e "s#@ENVIRONMENT@#${ENVIRONMENT:-}#g" \
+    -e "s#@BACKUP_APP@#${ENVIRONMENT:+$BACKUP_APP}#g" "$DEPLOY_DIR/$1"
 }
 
 # app.conf, and the name the environment file leaves, go into sed replacements, file names and unit names: each
 # value must have its expected shape.
 check_app_conf() {
   local bad=()
-  [[ ${APP_NAME:-} =~ ^[a-z][a-z0-9-]{0,30}$ ]] || bad+=(APP_NAME)
+  # 28 at most: the socket's group adds -web, and Linux takes 32 (S7 DEP-14).
+  [[ ${APP_NAME:-} =~ ^[a-z][a-z0-9-]{0,27}$ ]] || bad+=(APP_NAME)
   [[ ${APP_HEALTH_PATH:-} =~ ^/[A-Za-z0-9/._-]*$ ]] || bad+=(APP_HEALTH_PATH)
   [[ ${APP_VERSION_FIELD:-} =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || bad+=(APP_VERSION_FIELD)
   [[ ${APP_DATA_DIR:-} =~ ^/[A-Za-z0-9/._-]+$ ]] || bad+=(APP_DATA_DIR)
