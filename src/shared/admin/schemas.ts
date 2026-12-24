@@ -28,11 +28,12 @@ export const emailSchema = v.pipe(v.string(), v.trim(), v.toLowerCase(), v.maxLe
 // RF-US-01: a Google account.
 export const userEmailSchema = v.object({ email: emailSchema });
 
-// RF-LP-02: a GitHub project, as dueño/nombre (GitHub's own limits for each part).
+// RF-LP-02: a GitHub project, as dueño/nombre (GitHub's own limits for each part). S3 SRV-11: never «.» nor «..»,
+// which GitHub does not allow and which would make its API's address leave the repository.
 export const issuesRepoSchema = v.pipe(
   v.string(),
   v.trim(),
-  v.regex(/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/),
+  v.regex(/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/(?!\.\.?$)[A-Za-z0-9._-]{1,100}$/),
 );
 
 // ADR-0049 §4: a public setting may also be taken out, left empty.

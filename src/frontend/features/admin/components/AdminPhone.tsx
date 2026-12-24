@@ -7,6 +7,7 @@ import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { paramGroups } from "@shared/admin/paramGroups";
 import { useAdmin } from "../useAdmin";
 import { AddUserSheet } from "./AddUserSheet";
+import { AiExamplesPart } from "./AiExamplesPart";
 import { ParamGroupBody } from "./ParamGroupBody";
 import { PUBLIC_GROUP, PublicDataBlock } from "./PublicDataBlock";
 import { UserList } from "./UserList";
@@ -123,6 +124,7 @@ export const AdminPhone = ({ backups }: { backups: ComponentChildren }): JSX.Ele
   return (
     <Stack>
       <PermissionNotices notices={notices} place="users" />
+      <AiExamplesPart />
       {hasParams && <Params />}
       {backups}
       {hasUsers && <Users hasTitle={hasParams} />}

@@ -5,6 +5,15 @@
     display: grid;
     min-height: 0;
   }
+  /* RF-GE-10: the photos for the AI test, when they are there, above the parameters. */
+  .withPhotos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+  }
+  .withPhotos > :last-child {
+    flex: 1 1 auto;
+  }
   /* The notices by permission, then who may sign in, which keeps the rest of the height. */
   .users {
     display: flex;

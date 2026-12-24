@@ -43,6 +43,10 @@ describe("the public settings' rules", () => {
     ["issuesRepo", "dueno/", false],
     ["issuesRepo", "dueno_x/pedidos", false],
     ["issuesRepo", `${"a".repeat(40)}/pedidos`, false],
+    // S3 SRV-11: «.» and «..» are no repository, and would change the path of GitHub's API.
+    ["issuesRepo", "dueno/..", false],
+    ["issuesRepo", "dueno/.", false],
+    ["issuesRepo", "dueno/..pedidos", true],
   ] as const)("RF-CF-16 RF-LP-02: %s %j valid: %s", (id, text, isValid) => {
     expect(safeParse(publicSettings[id].schema, text).success).toBe(isValid);
   });

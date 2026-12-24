@@ -3,8 +3,9 @@
 // catalog and the sale in progress go. A permission lost takes what needed it: the catalog (catalogReaders) and the
 // sale («Vender»). A change of either opens the screen again, so it shows only what the server sends now. RF-US-29:
 // a change of power waiting for a confirmation was the other account's: it is dropped, never made in the new one's
-// name.
+// name, and so is a save that failed: its «Reintentar» goes (S3 PAN-1).
 import { localValue } from "@modules/ui-kit/client/storage/localValue";
+import { dropFailures } from "@modules/ui-kit/client/ui/Toast/dropFailures";
 import { canAny } from "@modules/access/shared/can";
 import type { PermissionId } from "@modules/access/shared/types";
 import { catalogReader } from "@domain/DeviceCatalog/deviceCatalog";
@@ -47,10 +48,11 @@ const isSameSet = (one: ReadonlySet<PermissionId>, other: ReadonlySet<Permission
 const changedOnScreen = (before: WhoWasIn, isOther: boolean, now: ReadonlySet<PermissionId>): boolean =>
   before.permissions !== null && (isOther || !isSameSet(before.permissions, now));
 
-// What the one before left waiting: the sale in progress and a change of power to confirm.
+// What the one before left waiting: the sale in progress, a change of power to confirm and a save to retry.
 const forgetOther = (): void => {
   forgetKeptSale();
   answerConfirm(false);
+  dropFailures();
 };
 
 export const followAccount = (before: WhoWasIn, { account, permissions }: SignedInAccount): void => {
