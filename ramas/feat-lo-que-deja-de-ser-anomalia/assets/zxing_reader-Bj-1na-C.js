@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-lo-que-deja-de-ser-anomalia/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
