@@ -41,12 +41,13 @@ of the server and of the screens with their limits, and the requests the screens
   - `reportFlood`: an account that sent more screen-error reports per hour than the limit, one per account and day.
 - **No personal data nor secrets in an error:** the message goes through `redactText` (emails, addresses, quoted
   text, long numbers, keys and ids become «…») and the stack is read only after the message; never the body, the query, the headers, the session nor an
-  email; `where` and `screen` are routes as declared, never the address with its ids.
+  email. Of a screen error, the name and the functions go through it too, `screen` takes no digits nor spaces and a
+  file only what a path has; `where` and `screen` are routes as declared, never the address with its ids.
 - **Recording never fails anything:** `recordServerError` and `recordRefusal` never throw (if the database is what
   fails, only the host's log remains), and `receiveScreenError` always answers `{ kept }`.
 - **A flood writes little:** one server error (by its signature), and one account's suspicious requests, are written up
   to `limits.recordsPerCaseHour` times an hour, counted in memory by a `createReportLimiter`; past it nothing is
-  written and `occurrences` waits for the next hour. The host's log keeps every error.
+  written and `occurrences` waits for the next hour. The same for one account's reports past the screen's limit. The host's log keeps every error.
 - **The screen's limits:** the catcher sends at most 5 reports per page load and each signature once, never retries
   and never shows anything; the server keeps a report only under `limits.reportsPerSessionHour` per session and hour
   (counted in memory by `createReportLimiter`, without timers), `limits.newScreenErrorsPerDay` new signatures a day

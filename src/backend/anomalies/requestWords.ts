@@ -12,6 +12,7 @@ const actions: Record<string, string> = {
   "admin/giveRole": "dar un rol",
   "admin/takeRole": "quitar un rol",
   "anomalies/resolve": "resolver una anomalía",
+  "anomalies/screenError": "avisar un error de la pantalla",
   "anomalies/askParser": "pedir un lector de planillas",
   "audit/keeping": "cambiar cuánto se guarda la actividad",
   "backup/settings": "cambiar los ajustes de las copias",

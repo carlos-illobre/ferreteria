@@ -45,14 +45,18 @@ const pathOf = (file: string): string => {
   }
 };
 
+// Chromium's stack starts with the message, which may bring lines that look like frames: they are left out. Firefox's
+// and Safari's do not have it.
+const afterMessage = (stack: string, message: string): string => {
+  const at = stack.indexOf(message);
+  return at < 0 ? stack : stack.slice(at + message.length);
+};
+
 // What an uncaught value tells, if it is an error: anything else (a string, «Script error.») has no stack.
 const partsOf = (thrown: unknown): { name: string; message: string; stack: string } => {
   const { name, message, stack }: Thrown = Object(thrown);
-  return {
-    name: String(name ?? "Error"),
-    message: String(message ?? ""),
-    stack: typeof stack === "string" ? stack : "",
-  };
+  const said = String(message ?? "");
+  return { name: String(name ?? "Error"), message: said, stack: afterMessage(String(stack ?? ""), said) };
 };
 
 const reportOf = (thrown: unknown, cause: ScreenErrorReport["cause"], catcher: ScreenErrorCatcher) => {
@@ -60,10 +64,10 @@ const reportOf = (thrown: unknown, cause: ScreenErrorReport["cause"], catcher: S
   const frames = stackFrames(stack)
     .filter(({ file }) => catcher.isOwnFile(file))
     .slice(0, 10)
-    .map((frame) => ({ ...frame, file: pathOf(frame.file).slice(0, 120), fn: frame.fn.slice(0, 80) }));
+    .map((frame) => ({ ...frame, file: pathOf(frame.file).slice(0, 120), fn: redactText(frame.fn, 80) }));
   if (frames.length === 0) return null;
   return {
-    name: name.slice(0, 60),
+    name: redactText(name, 60),
     message: redactText(message, 300),
     screen: catcher.screenOf().slice(0, 80),
     frames,

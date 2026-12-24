@@ -42,10 +42,18 @@ const shown = async () =>
 
 describe("receiveScreenError", () => {
   it("RF-AN-05: keeps the report with its screen as declared, redacted again and without who sent it", async () => {
-    expect(await receive(report({ message: 'Bad "Juan" 12345' }))).toEqual({ kept: true });
+    const frames = [{ file: "/assets/index-a1.js", fn: "of usuario1@ejemplo.com", line: 1, column: 200 }];
+    const sent = { name: "Error 12345", message: 'Bad "Juan" 12345', frames };
+    expect(await receive(report(sent))).toEqual({ kept: true });
     const [row] = await listAnomalies(db, errorSetup(), errorWatcher());
     expect(row).toMatchObject({ kind: "screenError", subject: "/product/:id", userId: null, originId: null });
-    expect(row?.data).toEqual(report({ message: 'Bad "…" …' }));
+    expect(row?.data).toEqual(
+      report({
+        name: "Error …",
+        message: 'Bad "…" …',
+        frames: [{ ...report().frames[0], fn: "of …" }],
+      } as never),
+    );
   });
 
   it("RF-AN-06: the same signature adds to the open one, with the latest frames", async () => {
@@ -75,6 +83,16 @@ describe("receiveScreenError", () => {
     ]);
   });
 
+  it("RF-AN-07: a flood of refused reports stops being written past the limit an hour of the account", async () => {
+    for (let index = 0; index < 50; index++) await receive(report(), "s1");
+    expect((await shown()).map(({ kind, occurrences }) => [kind, occurrences])).toEqual(
+      expect.arrayContaining([
+        ["reportFlood", 30],
+        ["screenError", 2],
+      ]),
+    );
+  });
+
   it("RF-AN-07: past the new signatures of the day, the rest add to «Other screen errors»; the next day, new ones", async () => {
     const screens = ["/a", "/b", "/c", "/d", "/a"];
     for (const [index, screen] of screens.entries()) await receive(report({ screen }), `s${index}`);
@@ -98,6 +116,9 @@ describe("receiveScreenError", () => {
       report({ frames: Array(11).fill({ file: "/a.js", fn: "f", line: 1, column: 1 }) }),
     ],
     ["an extra field", { ...report(), email: "usuario1@ejemplo.com" }],
+    ["a screen with an id", report({ screen: "/product/4567" })],
+    ["a screen with its query", report({ screen: "/customers?name=juan" })],
+    ["a file that is no path", report({ frames: [{ file: "Juan Pérez", fn: "f", line: 1, column: 1 }] })],
     ["another cause", { ...report(), cause: "timeout" }],
     ["not a report", "boom"],
     ["nothing", undefined],

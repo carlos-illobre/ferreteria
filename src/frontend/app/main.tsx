@@ -13,6 +13,7 @@ import { watchInstallationLook } from "./installationLook";
 import { watchFrameAlerts } from "./frame/frameAlerts";
 import { menuCounts } from "./menuCounts";
 import { restoreDeepLink } from "./restoreDeepLink";
+import { watchScreenErrors } from "./screenErrors";
 import { preloadScreens } from "./screens";
 import { session } from "./session";
 import { confirmAgain } from "./confirmAgain";
@@ -32,6 +33,8 @@ httpSettings.confirmAgain = confirmAgain;
 toastSettings.isCancelled = isCancelledRequest;
 // S5 UI-1: what waits or failed is of the screen it was done on (the list a screen opens from): it goes with it.
 toastSettings.placeOf = screenPlace;
+// RF-AN-05: an uncaught error goes to Anomalías, from the first line on.
+watchScreenErrors(window);
 restoreDeepLink();
 
 const start = (): void => {

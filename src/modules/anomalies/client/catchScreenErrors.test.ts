@@ -62,6 +62,17 @@ describe("catchScreenErrors", () => {
     ]);
   });
 
+  it("RF-AN-05: lines of the message that look like frames are left out, and its name is redacted", async () => {
+    raise(failure(`Bad\n    at Juan (${own}:9:9)`, own, "Error of usuario1@ejemplo.com"));
+    // Firefox and Safari: the stack without the message.
+    raise(Object.assign(new Error("gone"), { stack: `render@${own}:1:200` }));
+    await settled();
+    expect(sent.map(({ name, frames }) => [name, frames.map(({ fn }) => fn)])).toEqual([
+      ["Error of …", ["render"]],
+      ["Error", ["render"]],
+    ]);
+  });
+
   it("RF-AN-05: «Script error.», extensions, other sites and values without a stack are left out", async () => {
     raise(null);
     raise(failure("from an extension", "chrome-extension://abc/content.js"));

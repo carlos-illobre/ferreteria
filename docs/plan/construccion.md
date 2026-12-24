@@ -2334,7 +2334,7 @@ RF-US-29) — M · **hecha**
   el corte; store de Administración (guardar, error, sin conexión).
 
 **H11 · Revisión sola de la cadena** (RF-AU-11, RF-AU-13, RF-AU-16, RF-AN-03; ADR-0050 §5 y §6, ADR-0052 §6) — S ·
-pendiente
+**hecha**
 - **Depende de:** H10 y X4.
 - **Lee:** ADR-0050 §5 y §6, ADR-0052 §6 y §8; `src/backend/daily/`, `src/shared/anomalies/anomalyCatalog.ts`.
 - **Dueña de:** `src/backend/daily/auditChain.ts` (corre `verifyChain` entera cada N días, el número de H10; recuerda
@@ -2585,7 +2585,7 @@ hecha
   sus rutas; `confirm_needed`, un 409 y una regla del negocio no abren nada; RF-AN-04: lo ve solo quien tiene su
   permiso.
 
-**X7 · Errores de la pantalla** (RF-AN-05, RF-AN-07, RF-CF-17, RF-US-29; ADR-0052 §5) — M · pendiente
+**X7 · Errores de la pantalla** (RF-AN-05, RF-AN-07, RF-CF-17, RF-US-29; ADR-0052 §5) — M · hecha
 - **Depende de:** X6 y D9.
 - **Lee:** ADR-0052 §5, ADR-0049 §6, ADR-0043; `src/frontend/app/main.tsx`, `lib/http`; `src/backend/anomalies/routes.ts`;
   `src/shared/security/securityLimits.ts` (ADR-0049 §6).

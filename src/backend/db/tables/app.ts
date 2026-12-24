@@ -23,6 +23,12 @@ export interface AppTables {
     day: string;
     started_at: string;
   };
+  // One row («chain»): the last check of the activity's whole chain, and how many entries matched (RF-AU-13).
+  audit_chain_check: {
+    id: string;
+    checked_at: string;
+    checked: number;
+  };
   // One row per indicator and hour, written with the first request of the next one (ADR-0024 §2). Units by
   // indicator (RNF-20): milliseconds, bytes or a count; the CPU ones in microseconds and storage.used in
   // hundredths of a percent of the disk. time.server is one name per route: «time.server GET /api/sell/sell».
