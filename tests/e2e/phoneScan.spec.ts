@@ -18,12 +18,10 @@ const phoneOnSell = async (browser: Browser): Promise<Page> => {
 };
 
 // Productos on the computer, its Escanear window waiting for the phone. A code that arrives before the computer's
-// first download ends waits for it (scanBeforeCatalog.spec.ts). The scan is asked once the list is in: asked during
-// that download, the computer sometimes never learns the phone is connected (no «Escanear con el celular»), a fault
-// of the presence channel apart from the scan's.
+// first download ends waits for it (scanBeforeCatalog.spec.ts). It is asked during that download, right after the
+// screen opens: the phone's presence came when the channel opened, maybe before the computer listened (ADR-0030 §3).
 const askPhone = async (page: Page): Promise<void> => {
   await signedIn(page, "/catalog");
-  await page.getByText(cement.name).first().waitFor();
   await page.getByRole("button", { name: "Escanear" }).first().click();
   const window = page.getByRole("dialog", { name: "Escanear" });
   await window.getByRole("button", { name: /Escanear con el celular/ }).click();

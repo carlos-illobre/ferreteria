@@ -74,4 +74,32 @@ describe("listenServerEvent", () => {
     stopScan();
     stopPresence();
   });
+
+  it("ADR-0030 §3: a state sent when the channel opened reaches a listener that joins after it", () => {
+    const stopScan = listenServerEvent("scan", () => undefined);
+    open()[0]?.receive("presence", { isPhoneConnected: true });
+    open()[0]?.receive("scan", { code: "7791234567890" });
+    const presences: unknown[] = [];
+    const scans: unknown[] = [];
+    const stopPresence = listenServerEvent("presence", (data) => presences.push(data), { isState: true });
+    // An event is not a state: a code read before is not read again.
+    const stopLateScan = listenServerEvent("scan", (data) => scans.push(data));
+    expect(presences).toEqual([{ isPhoneConnected: true }]);
+    expect(scans).toEqual([]);
+    stopPresence();
+    stopLateScan();
+    stopScan();
+  });
+
+  it("ADR-0030 §3: a state from a channel that closed is not given: the next channel sends its own", () => {
+    const stopScan = listenServerEvent("scan", () => undefined);
+    open()[0]?.receive("presence", { isPhoneConnected: true });
+    show("hidden");
+    show("visible");
+    const presences: unknown[] = [];
+    const stopPresence = listenServerEvent("presence", (data) => presences.push(data), { isState: true });
+    expect(presences).toEqual([]);
+    stopPresence();
+    stopScan();
+  });
 });

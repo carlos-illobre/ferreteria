@@ -28,7 +28,10 @@ Supuestos (RNF-20): `devices.concurrent` = 2, `battery.proxies`.
    quitó, el canal le manda `accountRemoved` y termina (ADR-0031 §5, RF-US-31).
 2. Para mandar (escaneo, foto), el celular hace un `POST` común; el servidor lo reenvía a las laptops del
    **mismo usuario** con el canal abierto; la pantalla abierta decide si lo usa.
-3. **Presencia:** «celular conectado» = el celular del usuario tiene el canal abierto.
+3. **Presencia:** «celular conectado» = el celular del usuario tiene el canal abierto. El servidor la manda a los
+   canales del usuario cada vez que uno abre o cierra. Es un estado, no un aviso: el cliente guarda la última que
+   le llegó mientras su canal sigue abierto y se la da a quien empieza a escuchar después (una pantalla que se abre
+   más tarde); un canal nuevo empieza sin ninguna y espera la suya.
 4. El QR del ingreso usa un canal propio, sin sesión, ligado al código de un solo uso (ADR-0031).
 5. Los mensajes viven en memoria del proceso: uno enviado durante un despliegue se puede perder y el
    usuario escanea otra vez.
