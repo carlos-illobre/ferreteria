@@ -15,7 +15,7 @@ const newIp = (): string => `198.51.100.${200 + (lastIp += 1)}`;
 const post = (body: unknown, ip: string, headers: Record<string, string> = {}): RequestInit => ({
   method: "POST",
   body: JSON.stringify(body),
-  headers: { "X-Forwarded-For": ip, ...headers },
+  headers: { "Content-Type": "application/json", "X-Forwarded-For": ip, ...headers },
 });
 const computer = (body: unknown, ip: string): RequestInit => post(body, ip, { Cookie: "" });
 const phone = (body: unknown, ip: string): RequestInit => asPhone(post(body, ip));

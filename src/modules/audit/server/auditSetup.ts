@@ -34,8 +34,10 @@ export interface AuditSetup<E extends Env> {
   // The account that acted, read once the handler finished (so signing in has one); null: nobody, nothing written.
   whoOf: (c: Context<E>) => string | null;
   whereOf: (c: Context<E>) => AuditWhere;
-  // Why: for each permission noted with notePermission during the action, in the order noted.
-  reasonsOf: (c: Context<E>, permissions: readonly string[]) => Promise<readonly AuditReason[]>;
+  // Why. Called before the handler runs, it reads all it needs (the roles, how the session confirmed) and gives what
+  // turns the permissions noted with notePermission during the action, in order, into reasons, without reading any
+  // more: whatever ends meanwhile, the entry is written. If it throws, the action does not run.
+  reasonsOf: (c: Context<E>) => Promise<(permissions: readonly string[]) => readonly AuditReason[]>;
   // Endings that are no action of a person (401, the step before confirming, a repeated answer…): nothing written.
   skip: (c: Context<E>, ending: AuditEnding) => boolean;
   now: (c: Context<E>) => string;

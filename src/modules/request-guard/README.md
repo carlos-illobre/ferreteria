@@ -24,13 +24,14 @@ is.
 - **Contract version.** The client sends `X-Api-Version` on every request; the server serves its current number
   and the previous one, and answers any other with 426 `version_outdated` (the client reloads). A request without
   the header is served (health checks, `EventSource`).
-- **Body size.** The host's `standardBytes` (Ferrebress: 100 KB) for everything, checked before knowing who asks.
+- **Body size.** The host's `standardBytes` (Ferrebress: 100 KB) for everything, checked before knowing who asks,
+  and read whole then: a client that holds a body back cannot run an action after its session ended.
   Only a request that declares a file type and that `mayUpload` lets through goes on, with a body capped while it is
   read; the code that saves the file raises the cap to its own limit with `raiseBodyLimit`. 413 `body_too_large`.
 - **No cache.** `Cache-Control: private, no-store` on every answer it wraps, so private data never outlives a
   sign-out in the browser's cache.
-- **Validated bodies.** `validBody(c, schema)` parses the JSON against a Valibot schema: 400 `invalid_body` when it
-  is not JSON or does not match. `unboundedFields` finds texts, numbers and lists without a maximum in a schema,
+- **Validated bodies.** `validBody(c, schema)` parses a body sent as `application/json` against a Valibot schema: 400
+  `invalid_body` when it is not JSON or does not match. `unboundedFields` finds texts, numbers and lists without a maximum in a schema,
   for a test that walks all of them.
 - **Idempotent actions.** Every write carries an `Idempotency-Key` (400 `idempotency_key_missing`). The key is
   reserved, per user, before the handler runs; a retry with the same key gets the saved answer for 24 h without
