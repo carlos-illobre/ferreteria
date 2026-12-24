@@ -55,7 +55,11 @@
 ## Decisión
 1. **Tres ambientes:** `pruebas` (datos inventados, toma cada merge solo), `produccion` (datos reales, copias en
    Drive) y `preproduccion` (copias de producción, sin copias propias). Un ambiente es una instalación; una instalación
-   nunca cambia de ambiente (la regla de C14 sigue).
+   nunca cambia de ambiente (la regla de C14 sigue). Un `BACKUP_ENVIRONMENT` que falta, está vacío o no es exactamente
+   uno de los tres es un ambiente **desconocido**: la aplicación arranca (una instalación anterior sigue andando),
+   deja un error en el registro y no se comporta como ninguno: sin copias, sin restaurar y sin tocar GitHub al
+   arrancar. `GET /api/login/installation`, sin sesión, dice solo `usual` (producción o pruebas), `preproduction` o
+   `unknown`: ni la dirección, ni la versión, ni el valor cargado.
 
 2. **La instalación de preproducción, aparte en la máquina de producción:**
    - **Un segundo clon** del repositorio (`<clon de preproducción>`) en la máquina. El instalador, con `--ambiente
@@ -65,14 +69,24 @@
      grupo, sitio de Caddy, `/usr/local/lib/<nombre>-deploy/`) y `BACKUP_APP` sigue siendo el `APP_NAME` de `app.conf`,
      porque es el nombre de las copias de producción que restaura. Un clon cuyo archivo dice otro ambiente que
      `--ambiente` frena antes de cambiar nada. Sin el archivo, el clon es el de producción o el de pruebas, como hoy.
+   - **El instalador nunca actúa sobre una instalación que ya está sin que el comando la nombre:** si la instalación
+     existe, frena sin `--ambiente` (un clon de preproducción lo dice solo), con otro ambiente o con otro `--domain`
+     que el de su sitio de Caddy, antes de tocar usuarios, unidades, Caddy, firewall, imagen o base. Así un clon de
+     preproducción que perdió su archivo nunca cae sobre producción. Un clon instala una sola instalación: la carpeta
+     de root de cada una anota qué clon la instaló, y el clon de producción no puede pasar a preproducción. Con una
+     versión instalada, `--commit` de otra frena y manda a `switch.sh`, que copia la base y vuelve atrás.
    - Su **dirección propia** (`<subdominio de preproducción>`), con las mismas cabeceras de seguridad y el mismo
      `site.caddy`.
    - **Su `env`**, completado por el instalador como cualquier otro: su cliente de Google (punto 6), `OWNER_EMAIL` (el
-     mismo responsable), `CONTACT_EMAIL`, `BACKUP_APP` y `BACKUP_ENVIRONMENT=preproduccion`. Sin `GITHUB_ISSUES_TOKEN`.
+     mismo responsable) y `CONTACT_EMAIL`. Sin `GITHUB_ISSUES_TOKEN`. `BACKUP_APP` y `BACKUP_ENVIRONMENT=preproduccion`
+     no van en `env`: el instalador los escribe en el Quadlet, que manda sobre `env`, así editar `env` nunca cambia el
+     ambiente.
    - Cada script del clon dice primero a qué instalación habla («Instalación: `<nombre>` (`<ambiente>`)»), y las órdenes
-     que cambian la base (`<copia>` y `desde-archivo` de `backup-restore.sh`) piden el nombre de la instalación
-     (`--instalacion <nombre>`) y frenan si no coincide: así una orden pensada para preproducción, corrida por error
-     desde el clon de producción, no pisa la base de producción.
+     que cambian la base o la versión piden el nombre de la instalación (`--instalacion <nombre>`) y frenan si no
+     coincide (RF-CF-24): `<copia>` y `desde-archivo` de `backup-restore.sh`, `switch.sh <commit>`, `data-copy.sh
+     import` y las sentencias de `sql.sh` que escriben. Así una orden pensada para preproducción, corrida por error
+     desde el clon de producción, no pisa la base ni la versión de producción. El despliegue automático de `main`
+     (`switch.sh` sin argumentos, el del servidor de pruebas y el de producción) no lo pide.
 
 3. **Aislamiento en la máquina compartida:**
    - **Usuario y contenedor propios:** sin contraseña ni SSH, carpeta 700, `data/` 700 y archivos 600, `env` 600,
@@ -96,7 +110,8 @@
    escucha, ni el despliegue al arrancar la máquina, ni un ambiente de GitHub: `deploy.yml` no cambia.
    - La primera instalación pide `--commit`; volver a correr el instalador sin `--commit` deja la versión que corre
      (no salta a `:main`).
-   - El responsable pone la versión que quiere probar con `sudo <clon de preproducción>/deploy/switch.sh <commit>`: la
+   - El responsable pone la versión que quiere probar con
+     `sudo <clon de preproducción>/deploy/switch.sh --instalacion <app>-preproduccion <commit>`: la
      imagen de ese commit, publicada y firmada por `deploy.yml` en `main` (ADR-0041 §6). Nunca una rama: `switch.sh`
      solo acepta esa firma. Sin commit, `switch.sh` frena en preproducción.
    - Al arrancar, la versión corre sus migraciones sobre la copia de producción: es la prueba de que una migración
@@ -107,8 +122,10 @@
 5. **Las copias en preproducción** (sigue a ADR-0048 y a C14):
    - **Sin copias propias:** con `BACKUP_ENVIRONMENT=preproduccion` no se conecta Drive (la ruta lo rechaza), no se
      arma el temporizador, no hay copias, pruebas de restauración ni retención, y no se abren las anomalías de las copias
-     (cambios sin copiar, copia que falta). «Copias de seguridad» dice «Este ambiente no hace copias: sus datos se descartan.», sin
-     botones (tarjeta Y3).
+     (cambios sin copiar, copia que falta). «Copias de seguridad» dice «Este ambiente no hace copias: sus datos se
+     descartan.», sin botones (tarjeta Y3). Una clave de Drive que haya quedado (el `env` dijo otro ambiente un tiempo)
+     se borra al arrancar, y «Desconectar» la borra también con un ambiente desconocido. Solo se borra el archivo:
+     devolvérsela a Google podría cortar las copias de producción, si es el mismo permiso.
    - **Restaura solo copias de producción:** el nombre que acepta es `<BACKUP_APP>-produccion-…`. Pruebas sigue
      aceptando solo `pruebas` y producción solo `produccion`: una copia de producción en pruebas se rechaza siempre.
    - **Traer la copia** (dos pasos, por SSH):
@@ -116,11 +133,16 @@
         aplicación de producción la baja de Drive, comprueba su suma de control contra el `.json` y deja el `.db.gz` y
         el `.json` en su `data/`; root los copia a `<carpeta>` (una carpeta del administrador, que existe, no es un
         enlace y es de root, 700), con 600, y los borra de `data/`. La orden es genérica: sirve en cualquier
-        instalación con copias.
+        instalación con copias. En el `.json` que deja suma `accessNow`: las cuentas sacadas y los roles y permisos de
+        producción en ese momento, con ids y nombres de perfil, nunca correos (el de Drive no cambia).
      2. Preproducción la prueba o la restaura: `probar-archivo <carpeta>/<copia>` (el simulacro, aparte) o
         `--instalacion <nombre> desde-archivo <carpeta>/<copia>`, con las comprobaciones de siempre (nombre, suma de
         control, sana, filas, migraciones; una copia más nueva que la versión se rechaza). En preproducción `lista`,
         `probar <copia>` y `<copia>` no tienen Drive: dicen que se use `bajar` en producción.
+        Aplica `accessNow` como una restauración de producción aplica su base en uso (ADR-0048 §12): las cuentas
+        sacadas quedan sacadas y sin roles, y los cambios de roles y permisos que lista son los de producción, nunca la
+        diferencia con la prueba anterior. Una copia sin `accessNow` se rechaza. Lo que cambie en producción después
+        de `bajar` no llega: la terminal dice hasta cuándo vale.
      3. La guía termina con `rm` de los dos archivos de `<carpeta>`.
    - Después de restaurar rige lo de siempre (ADR-0048 §4 y §12): las tablas técnicas empiezan vacías, todos vuelven a
      entrar y a registrar el celular, las filas cuyo archivo no está quedan sin él, y queda el aviso «Se restauró la
@@ -136,8 +158,9 @@
      `<subdominio de preproducción>` y **sin la API de Drive ni `drive.file`** (RNF-18: uno por ambiente). No comparte
      el secreto del ingreso de producción.
    - **Sin claves que hablen afuera:** el token de GitHub, las claves de IA y el acceso a Drive viven en `data/secrets/`
-     de cada instalación y no viajan en la copia (ADR-0049): preproducción empieza sin ellas. La guía no las carga salvo que una prueba las
-     necesite: sin ellas, lo que las usa dice que no pudo y todo sigue a mano (RNF-31).
+     de cada instalación y no viajan en la copia (ADR-0049): preproducción empieza sin ellas. La guía no las carga salvo
+     que una prueba las necesite. Al arrancar no se lee ni se escribe ningún pedido de GitHub (los que trae la copia son
+     de producción), aunque haya un token. Sin las claves, lo que las usa dice que no pudo y todo sigue a mano (RNF-31).
 
 7. **El riesgo de datos reales en una versión menos probada:**
    - Es un commit de `main`: pasó la revisión del responsable, la de CI y la firma; lo que le falta es el uso en

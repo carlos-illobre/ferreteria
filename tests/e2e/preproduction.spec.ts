@@ -1,6 +1,6 @@
 // RF-CF-21 RF-CF-23 CU-23: a whole walk through preproduction against the real backend: the server of these tests
 // started with BACKUP_ENVIRONMENT=preproduccion (playwright.config.ts) shows its band on every screen, and «Copias de
-// seguridad» says it makes no copies, with only «Ver todo»; the usual server (no environment) shows no band.
+// seguridad» says it makes no copies, with only «Ver todo»; the usual server (tests) shows no band.
 import { expect, test, type Page } from "@playwright/test";
 import { e2ePhoneToken, e2ePreproductionPort } from "./e2eSession";
 import { signedIn } from "./signedIn";

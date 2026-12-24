@@ -927,3 +927,10 @@ Las entradas no hablan del producto, solo del proceso.
   («Mostrarla al entrar»).
 - **Decisión de proceso:** una prueba salteada para que los chequeos den verde no se acepta, aunque el agente explique
   por qué: se busca la causa y se repone antes de ofrecer el PR.
+
+## Entrada 70 — Las pruebas completas, solo en GitHub
+
+- **Decisión de proceso:** el dueño pidió varias veces lanzar más agentes. Con ocho a la vez, la máquina ya tenía ocho
+  veces más trabajo que procesadores, y las pruebas empezaban a fallar por lentitud. En lugar de sumar agentes,
+  aprobó que las pruebas completas corran solo en GitHub («si, dejalas solo en GitHub»); en la máquina quedan la
+  revisión del código y las pruebas de lo que cambió. Un PR se sigue ofreciendo solo con todo en verde.

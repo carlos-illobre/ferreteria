@@ -10,8 +10,9 @@
 #   <APP_NAME>-deploy.service runs it so on each ntfy notice and once when the machine starts (catching up with a
 #   merge it missed); the request never chooses the image. Before :main exists, the last commit of main (git
 #   ls-remote). If GHCR (and GitHub) cannot be reached, the current version stays and it ends without error.
-#   sudo deploy/switch.sh <commit>: going back (or forward) by hand, only the admin over SSH; also signed. In
-#   preproduction, the only way (ADR-0057 §4): without a commit it stops.
+#   sudo deploy/switch.sh --instalacion <nombre> <commit>: going back (or forward) by hand, only the admin over SSH,
+#   naming the installation (RF-CF-24): another name, or none, stops before anything; also signed. In preproduction,
+#   the only way (ADR-0057 §4): without a commit it stops.
 # Generic: the app's names, health endpoint and database come from app.conf and the installation's names from
 # app-user.sh, next to it. It runs as the app's user (install-common.sh copies it, signature.sh, app.conf, app-user.sh
 # and the environment file to root's /usr/local/lib/<APP_NAME>-deploy/); with sudo it runs that copy as that user.
@@ -62,6 +63,8 @@ backup_db() {
   [[ ! $1 =~ ^[0-9a-f]{40}$ ]] || version=$1
   mkdir -p "$BACKUPS"
   chmod 700 "$BACKUPS"
+  room_for "$(stat -c %s "$DB")" "$BACKUPS" ||
+    fail "No hay lugar en el disco para copiar la base (hace falta el doble de lo que ocupa): no despliego. Borrá copias viejas de $BACKUPS o liberá lugar."
   file=$BACKUPS/$(date -u +%Y%m%dT%H%M%SZ)-$version.db
   python3 -I -c 'import sqlite3, sys
 db = sqlite3.connect(sys.argv[1], timeout=30)
@@ -171,9 +174,14 @@ switch_to() {
 main() {
   say_installation
   [[ $(id -un) == "$APP_NAME" ]] || fail "Correlo con sudo."
-  [[ $# -le 1 ]] || fail "Uso: sudo $0 [<commit>]"
+  installation_option "$@"
+  set -- "${ARGS[@]}"
+  [[ $# -le 1 ]] || fail "Uso: sudo $0 [--instalacion <nombre> <commit>]"
   [[ $# -eq 1 || $CLONE_ENVIRONMENT != preproduccion ]] ||
-    fail "Preproducción no sigue main: pedí la versión con su commit, sudo <clon>/deploy/switch.sh <commit>."
+    fail "Preproducción no sigue main: pedí la versión con su commit, sudo <clon>/deploy/switch.sh --instalacion $APP_NAME <commit>."
+  # A version by hand changes the database (its migrations): it names the installation (RF-CF-24). The deploy of main
+  # (no arguments, the deploy unit's) does not.
+  [[ $# -eq 0 ]] || named_installation
   mkdir -p "$STATE"
   chmod 700 "$STATE"
   exec 9>"$STATE/lock"

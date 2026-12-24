@@ -85,7 +85,7 @@ describe("disconnecting Google Drive", () => {
 
   it("CU-20: without the copies configured there is no disconnecting from the app", async () => {
     const { test } = await connectTestApp();
-    vi.stubEnv("BACKUP_ENVIRONMENT", "");
+    vi.stubEnv("GOOGLE_CLIENT_ID", "");
     const response = await test.request("/api/backup/drive/disconnect", disconnect);
     expect(response.status).toBe(503);
   });

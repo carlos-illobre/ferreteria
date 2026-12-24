@@ -1378,7 +1378,8 @@ RF-US-29) — M · hecha
     `.json` de cada copia. La restauración por SSH y lo que hace el sistema solo (copias programadas, pruebas,
     retención) no se auditan.
   - **Anomalías:** los tipos de las copias, vistos y revisados con `backups.manage`, en `src/shared/backup/backupAnomalyKinds.ts`.
-    `reportBackupProblem` pasa a abrirlos.
+    `reportBackupProblem` pasa a abrirlos. Las anomalías de las copias no llegan abiertas desde producción: al
+    restaurar en preproducción se cierran o se sacan (RF-CF-23).
 - **Pruebas:** cada acción de una persona de §11.9 queda en la auditoría con quién, y la restauración por SSH no; cada falla de §11.10 abre su anomalía, que ve solo
   quien tiene `backups.manage`; revisarla pide confirmar.
 - **Revisión de seguridad:** la hace el área servidor de la auditoría de seguridad de la ampliación que llegue última
@@ -3192,6 +3193,8 @@ Ningún cambio se da por terminado sin todo esto, y el resultado va en el PR:
 1. **`pnpm check` en verde:** lint con los límites, tipos, formato, build de los dos lados, peso de la
    primera carga, secretos, `pnpm audit --prod`, chequeos propios (cabeceras, enlaces, migraciones) y
    `pnpm test` con la cobertura exigida.
+   Lo completo corre en GitHub, en el PR, igual que los recorridos y las visuales. En la máquina del agente corren
+   lint, tipos, formato, `pnpm checks`, `pnpm secrets` antes de cada push y solo las pruebas de lo que cambió.
 2. **Pruebas que nacen de los requisitos** (ADR-0046): cada caso cita su RF o CU; lo que ninguna ejercita
    se borra, no se tapa con una prueba hecha para la línea.
 3. **Recorridos completos y visuales en CI**, en verde. Una captura que cambia es un cambio de diseño:
