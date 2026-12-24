@@ -28,24 +28,28 @@ const sendNow = ({ send, undo, failedText, savedText }: SendWithUndo): Promise<v
 };
 
 // The screen already shows the result; the request waits for «Deshacer» and goes out after 5 s, or at once
-// from waitingSends (the page is hidden).
+// from waitingSends (the page is hidden, the person leaves), or never (another account came in).
 export const sendWithUndo = (operation: SendWithUndo): void => {
-  const drop = (): void => {
-    waitingSends.delete(go);
+  const forget = (): void => {
+    waitingSends.delete(waiting);
     clearTimeout(timer);
   };
-  const go = (): void => {
-    drop();
+  const drop = (): void => {
+    forget();
     hide();
-    void sendNow(operation);
   };
+  const send = (): Promise<void> => {
+    drop();
+    return sendNow(operation);
+  };
+  const waiting = { send, drop };
   const hide = showToast({
     ...operation.toast,
     onUndo: () => {
-      drop();
+      forget();
       operation.undo();
     },
   });
-  const timer = setTimeout(go, UNDO_MS);
-  waitingSends.add(go);
+  const timer = setTimeout(() => void send(), UNDO_MS);
+  waitingSends.add(waiting);
 };

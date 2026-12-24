@@ -1,0 +1,44 @@
+/* CU-22 RF-PN-16: Procesos on the phone: the list with «Nuevo diagrama» at hand, and a diagram's page with what it
+   is, its buttons and the drawing filling the rest. */
+@layer components {
+  .grow {
+    flex: 1;
+  }
+  .page {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: var(--s3);
+    height: 100%;
+    min-height: 0;
+  }
+  .about {
+    display: grid;
+    gap: 2px;
+  }
+  .description {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .changed {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+  }
+  .canvas {
+    min-height: 360px;
+    border: 1px solid var(--rule);
+    box-shadow: var(--shadow-1);
+  }
+  /* Deleted by someone else: the drawing fades, the notice over it does not. */
+  .gone > :first-child {
+    filter: grayscale(1);
+    opacity: 0.45;
+  }
+}

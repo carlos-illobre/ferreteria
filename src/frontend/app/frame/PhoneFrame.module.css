@@ -9,19 +9,19 @@
     margin: 0 auto;
     background: var(--wash), var(--background);
     overflow: hidden;
-    transition: transform var(--time-nav) var(--ease);
-  }
-  /* A page pushed over the screen (ui-kit/client/ui Page) moves it a little to the left. */
-  :global(html[data-page-open]) .device {
-    transform: translateX(-22%);
   }
   /* Under the bands: the compact head sits at its top, not over them. */
   .below {
     position: relative;
+    transition: transform var(--time-nav) var(--ease);
     flex: 1;
     min-height: 0;
     display: flex;
     flex-direction: column;
+  }
+  /* A page pushed over the screen (ui-kit/client/ui Page) moves it a little to the left; the bands stay (S7 UI-2). */
+  :global(html[data-page-open]) .below {
+    transform: translateX(-22%);
   }
   .scroll {
     position: relative;

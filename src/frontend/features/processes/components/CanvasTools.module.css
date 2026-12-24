@@ -1,0 +1,35 @@
+/* CU-22 RF-PN-05: the buttons over the drawing (zoom; undo and redo in the editor), on a floating glass pill. */
+@layer components {
+  .float {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: var(--radius-round);
+    background: var(--glass-surface);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-2);
+    animation: floatIn 420ms var(--spring) 120ms both;
+  }
+  .zoom {
+    right: var(--s3);
+    bottom: var(--s3);
+  }
+  .history {
+    left: var(--s3);
+    bottom: var(--s3);
+  }
+  @keyframes floatIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.92);
+    }
+  }
+  .rule {
+    align-self: stretch;
+    width: 1px;
+    margin: 6px 2px;
+    background: var(--border);
+  }
+}

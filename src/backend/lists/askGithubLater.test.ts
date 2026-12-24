@@ -17,6 +17,7 @@ afterEach(() => {
 // A sheet no parser reads, waiting on issue 7.
 const waitingApp = async (): Promise<ListsApp> => {
   vi.stubEnv("GITHUB_ISSUES_TOKEN", "made-up-token");
+  vi.stubEnv("BACKUP_ENVIRONMENT", "produccion");
   const app = await listsApp();
   await saveIssuesRepo(app.db);
   await app.importSheet(sheetOf("bulonera", [["B1", "Bulón 1/4", 10]]), { fileName: "Precios Bulonera.csv" });

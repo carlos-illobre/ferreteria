@@ -7,22 +7,13 @@ import { permissions as adminPermissions } from "@shared/admin/permissions";
 import { anomalySeers } from "@shared/anomalies/anomalyCatalog";
 import { permissions as rolesPermissions } from "@shared/roles/permissions";
 import { menuCounts } from "./menuCounts";
+import type { MenuSectionLook } from "./menuSectionLook";
 
 export interface MenuTab {
   id: string;
   name: string;
   count?: number | undefined;
   permissions: readonly PermissionId[];
-}
-
-interface MenuSectionLook {
-  id: string;
-  name: string;
-  short?: string;
-  icon: string;
-  key: string;
-  count?: number | undefined;
-  isMore?: boolean;
 }
 
 // A section with tabs opens what its tabs open; one without tabs is a screen, with its own permissions.
@@ -127,6 +118,23 @@ export const menu: MenuSection[] = [
     key: "O",
     isMore: true,
     permissions: idsOf(rolesPermissions),
+  },
+  {
+    id: "audit",
+    name: "Actividad",
+    icon: "scroll-text",
+    key: "Y",
+    isMore: true,
+    permissions: ["audit.manage"],
+  },
+  // CU-22 RF-PN-01: the list and a diagram ask for «Ver procesos».
+  {
+    id: "processes",
+    name: "Procesos",
+    icon: "workflow",
+    key: "P",
+    isMore: true,
+    permissions: ["processes.view"],
   },
   {
     id: "secrets",

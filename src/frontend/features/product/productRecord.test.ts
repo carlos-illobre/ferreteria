@@ -112,7 +112,7 @@ describe("a write-off (RF-IN-08, ADR-0027 §3)", () => {
     const store = await loaded("p2");
     store.writeOff({ ...writeOff, productId: "p2" });
     expect(store.file.value.product.stock).toBe(-2);
-    [...waitingSends].forEach((send) => send());
+    [...waitingSends].forEach(({ send }) => void send());
     expect(editsApi.saveWriteOff).toHaveBeenCalledTimes(1);
     expect(waitingSends.size).toBe(0);
   });
@@ -121,7 +121,7 @@ describe("a write-off (RF-IN-08, ADR-0027 §3)", () => {
     const store = await loaded("p3");
     vi.mocked(editsApi.saveWriteOff).mockRejectedValueOnce(httpFailure(kind));
     store.writeOff(writeOff);
-    [...waitingSends].forEach((send) => send());
+    [...waitingSends].forEach(({ send }) => void send());
     await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudo guardar la baja"));
     expect(store.file.value.product.stock).toBe(1);
     expect(await failed().onRetry()).toBe(true);

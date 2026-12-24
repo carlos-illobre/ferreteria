@@ -5,6 +5,7 @@ import {
   backupEnvironmentOf,
   installEnvironmentOf,
   isPreproduction,
+  isUnknownInstallation,
   restoredEnvironmentOf,
 } from "./backupEnvironment";
 
@@ -37,4 +38,20 @@ it.each([
   [undefined, false],
 ])("RF-CF-21: BACKUP_ENVIRONMENT=%j is preproduction: %j", (value, isIt) => {
   expect(isPreproduction(value)).toBe(isIt);
+});
+
+// S7 SRV-1: whatever is not one of the three names, however close, is unknown: never taken for another one.
+it.each([
+  ["preproduccion", false],
+  ["produccion", false],
+  ["pruebas", false],
+  [undefined, true],
+  ["", true],
+  ["preproduccion ", true],
+  ['"preproduccion"', true],
+  ["Preproduccion", true],
+  ["preproducción", true],
+  ["Produccion", true],
+])("RF-CF-21 (S7 SRV-1): BACKUP_ENVIRONMENT=%j is unknown: %j", (value, isIt) => {
+  expect(isUnknownInstallation(value)).toBe(isIt);
 });

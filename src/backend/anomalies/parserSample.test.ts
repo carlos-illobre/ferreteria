@@ -95,9 +95,9 @@ describe("the sample without the automatic request (RNF-31)", { timeout: 20_000 
   it("CU-03: another anomaly answers 404 and a sheet imported meanwhile 409", async () => {
     const app = await seededApp();
     const other = await addAnomaly(app, {
-      type: "paperSale",
+      type: "cashDifference",
       subject: "Venta",
-      data: { saleId: "sale-1", day: "2026-12-16" },
+      data: { day: "2026-12-16", expectedCents: 100000, countedCents: 98000 },
     });
     const { anomalyId, sheetId } = await addPendingSheet(app);
     await app.db.updateTable("supplier_sheet").set({ state: "current" }).where("id", "=", sheetId).execute();

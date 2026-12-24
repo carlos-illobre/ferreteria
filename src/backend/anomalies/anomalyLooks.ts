@@ -4,7 +4,6 @@ import type { Look } from "./anomalyLook";
 import { genericLooks } from "./genericLooks";
 import { listLooks } from "./listLooks";
 import { purchaseLooks } from "./purchaseLooks";
-import { readingLooks } from "./readingLooks";
 import { saleLooks } from "./saleLooks";
 import { stockLooks } from "./stockLooks";
 
@@ -14,7 +13,6 @@ export const anomalyLooks: Record<ShownKind, Look> = {
   ...genericLooks,
   ...listLooks,
   ...purchaseLooks,
-  ...readingLooks,
   ...saleLooks,
   ...stockLooks,
 };

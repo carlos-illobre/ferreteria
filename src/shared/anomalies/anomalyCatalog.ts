@@ -8,7 +8,6 @@ import { reviewersOf, seersOf } from "@modules/anomalies/shared/visibleKinds";
 import type { AnomalyKinds } from "@modules/anomalies/shared/types";
 import { listAnomalyKinds } from "./kinds/listAnomalyKinds";
 import { purchaseAnomalyKinds } from "./kinds/purchaseAnomalyKinds";
-import { readingAnomalyKinds } from "./kinds/readingAnomalyKinds";
 import { saleAnomalyKinds } from "./kinds/saleAnomalyKinds";
 import { stockAnomalyKinds } from "./kinds/stockAnomalyKinds";
 import type { AnomalyType } from "./types";
@@ -17,7 +16,6 @@ import type { AnomalyType } from "./types";
 export const anomalyKindsById = {
   ...listAnomalyKinds,
   ...purchaseAnomalyKinds,
-  ...readingAnomalyKinds,
   ...saleAnomalyKinds,
   ...stockAnomalyKinds,
 };

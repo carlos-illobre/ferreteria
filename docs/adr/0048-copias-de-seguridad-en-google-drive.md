@@ -121,8 +121,8 @@
               └── produccion/
       ```
       Nombres estables y para máquinas: minúsculas, sin acentos, kebab-case. La aplicación es el `APP_NAME` de
-      `deploy/app.conf` y el ambiente, `produccion` o `pruebas`; llegan al contenedor por `env` (`BACKUP_APP` lo pone
-      el instalador; `BACKUP_ENVIRONMENT`, el instalador con `--ambiente`). Sin ellos, Administración dice que las
+      `deploy/app.conf` y el ambiente, `produccion` o `pruebas`; llegan al contenedor por el Quadlet, no por `env`
+      (los dos los pone el instalador con `--ambiente`), así editar `env` nunca los cambia. Sin ellos, Administración dice que las
       copias no están configuradas. La aplicación encuentra su carpeta por su id; el responsable no la renombra.
    3. **Capa 3 — la marca:** al crear su carpeta, la aplicación escribe `marca-<app>-<ambiente>.json`
       (`{ "app", "environment", "installId", "createdAt", "format": 1 }`; `installId` es un UUID v7 guardado en la

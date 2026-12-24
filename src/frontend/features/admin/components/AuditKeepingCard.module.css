@@ -1,0 +1,104 @@
+/* How long the activity is kept (CU-21): two tiles as the parameters of Administración, the foot to save and the
+   question before lowering the years. */
+@layer components {
+  .cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    background: var(--sunken);
+    border: 1px solid transparent;
+    transition:
+      background var(--time) var(--ease),
+      border-color var(--time) var(--ease);
+  }
+  .isChanged {
+    background: var(--action-soft);
+    border-color: var(--action);
+  }
+  /* Whole-pixel lines: a fractional height leaves the phone's sheet at a fractional top, and its text rasterizes a
+     pixel apart from run to run. */
+  .name {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s3);
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    gap: var(--s5);
+    padding: var(--s2) var(--s5) var(--s4);
+  }
+  .fact {
+    display: grid;
+    gap: 2px;
+  }
+  .label {
+    font-size: 12.5px;
+    color: var(--text-2);
+  }
+  .value {
+    font: 600 16px var(--font-display);
+  }
+  .change {
+    margin-left: auto;
+  }
+  .lowering {
+    margin: calc(-1 * var(--s2)) var(--s5) var(--s4);
+    font-size: 12.5px;
+    font-weight: 650;
+    line-height: 1.35;
+    color: var(--urgent-text);
+  }
+  .dialog {
+    display: grid;
+    gap: var(--s4);
+  }
+  .fieldFoot {
+    margin-top: auto;
+    padding-top: var(--s2);
+    display: grid;
+    gap: 4px;
+  }
+  /* The field of ui-kit/client/ui Input, as wide as the tile, its unit after the number. */
+  .group {
+    width: 100%;
+    height: 42px;
+    background: var(--surface);
+  }
+  .group input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    text-align: right;
+    font: 600 16px var(--font-display);
+    padding-right: 4px;
+  }
+  .group > span:last-child:not(:first-child) {
+    flex: none;
+    padding: 0 var(--s3) 0 6px;
+  }
+  .range {
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .back {
+    justify-self: start;
+    min-height: 24px;
+    padding: 0 4px;
+    font-size: 12.5px;
+  }
+  @media (max-width: 899px) {
+    .cell {
+      padding: 10px 12px;
+    }
+  }
+}

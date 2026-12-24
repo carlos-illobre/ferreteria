@@ -6,11 +6,20 @@ import { getGoogleSignIn } from "@features/login/api";
 import { QrCode } from "@features/login/components/QrCode";
 import { useComputerCode } from "@features/login/components/useComputerCode";
 import { fingerprintSignIn } from "@features/login/fingerprintSignIn";
+import { environment } from "../environment";
 import { session } from "../session";
 import { frameAlerts } from "./frameAlerts";
 import styles from "./SessionLayer.module.css";
 
 const KEEP = "Lo que estabas haciendo queda como está.";
+
+// S7 UI-6 RF-CF-21: where the person goes back in, when it is not the shop's real installation.
+const places = {
+  usual: "",
+  preproduction: " Es la preproducción: una copia para probar.",
+  unknown: " No se sabe si esta es la del negocio.",
+} as const;
+const placeText = (): string => places[environment.band.value ?? "usual"];
 
 // The gate goes once the account is known, and the requests that were waiting go again (app/signInAgain.ts). Whoever
 // came in may be someone else (another phone approved the code): the frame shows who, and what waited is dropped.
@@ -31,7 +40,10 @@ const SessionQr = (): JSX.Element => {
         <Icon name="lock" size="l" />
       </span>
       <h2 class={styles.title}>Se cerró la sesión</h2>
-      <p class={styles.sub}>Entrá de nuevo con tu celular para seguir. {KEEP}</p>
+      <p class={styles.sub}>
+        Entrá de nuevo con tu celular para seguir. {KEEP}
+        {placeText()}
+      </p>
       <div class={styles.scan}>
         <div class={styles.qrBox}>
           <QrCode
@@ -67,7 +79,10 @@ const SessionFingerprint = (): JSX.Element => {
   return (
     <div class={styles.sheet}>
       <Empty icon="fingerprint" iconSize="xl" title="Se cerró la sesión" badgeMotion="pulse" isEntering>
-        <p class={styles.sub}>Poné la huella para seguir. {KEEP}</p>
+        <p class={styles.sub}>
+          Poné la huella para seguir. {KEEP}
+          {placeText()}
+        </p>
       </Empty>
       <Button
         variant="primary"

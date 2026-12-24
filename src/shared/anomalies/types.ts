@@ -4,19 +4,9 @@ import type { ParserRequest } from "../lists/types";
 import type { anomalyKindsById } from "./anomalyCatalog";
 import type { askParserSchema, resolveAnomalySchema } from "./schemas";
 
-// The chip it is filtered by: a price, a sheet, the stock, a provisional product, the cash, an order or the photos
-// for the AI test; and the kinds of other permissions (RF-AN-03, RF-AN-04): security, the backups and the app's errors.
+// The chip it is filtered by: a price, a sheet, the stock, a provisional product, the cash or an order; and the kinds of other permissions (RF-AN-03, RF-AN-04): security, the backups and the app's errors.
 export type AnomalyKind =
-  | "price"
-  | "parser"
-  | "count"
-  | "provisional"
-  | "cash"
-  | "order"
-  | "photos"
-  | "security"
-  | "backup"
-  | "error";
+  "price" | "parser" | "count" | "provisional" | "cash" | "order" | "security" | "backup" | "error";
 
 // Every anomaly Ferrebress's use cases register (RF-AN-03), as its catalog declares it (one file per area in kinds/;
 // the errors and security ones are the anomalies module's, which opens them itself), and
@@ -32,24 +22,13 @@ export type TypedAnomaly = { [T in AnomalyType]: { type: T; data: AnomalyData<T>
 // every screen writes money (below zero, with the minus sign and in red: CU-16); a text, anything else («9 un.»).
 export type ComparedValue = [label: string, value: string | number];
 
-// RF-GE-10: an example for the AI test as the owner checks it: its photo's address, «Remito 2» and what was
-// confirmed, in words.
-export interface ShownExample {
-  id: string;
-  photo: string;
-  title: string;
-  facts: [string, string][];
-}
-
-// What the anomaly shows to decide: two values side by side, an unread sheet, a suggested product, the examples
-// for the AI test, or what is known of an error, a suspicious request or a backup (RF-AN-03, RF-AN-05): what it
+// What the anomaly shows to decide: two values side by side, an unread sheet, a suggested product, or what is known of an error, a suspicious request or a backup (RF-AN-03, RF-AN-05): what it
 // means in words, its facts and, for an error, where in the code it failed, for whoever fixes the app.
 export type AnomalyDetail =
   | { type: "compare"; expected: ComparedValue; found: ComparedValue; note?: string }
   | { type: "facts"; note: string; facts: [string, string][]; code?: string[] }
   | { type: "parser"; note: string; facts: [string, string][]; request?: ParserRequest }
-  | { type: "match"; note: string; name: string; detail: string }
-  | { type: "examples"; note: string; examples: ShownExample[] };
+  | { type: "match"; note: string; name: string; detail: string };
 
 export interface AnomalyReview {
   // «Revisada el martes».

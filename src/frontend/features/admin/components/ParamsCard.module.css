@@ -3,11 +3,21 @@
   .params {
     min-height: 0;
   }
-  .mods {
-    margin: 0 var(--s5) var(--s3);
-    align-self: flex-start;
+  /* The groups in one row; when they do not fit across the card, in two even rows, in columns (the ink follows the
+     chosen one's row). */
+  .modsBox {
+    container-type: inline-size;
+    padding: 0 var(--s5) var(--s3);
   }
-  /* Eight groups fit across the card at 1366 px with «Datos públicos». */
+  .mods {
+    max-width: 100%;
+  }
+  @container (max-width: 680px) {
+    .mods {
+      display: grid;
+      grid-template-columns: repeat(var(--mods-half), minmax(0, 1fr));
+    }
+  }
   .mods > button {
     white-space: nowrap;
     padding: 0 5px;

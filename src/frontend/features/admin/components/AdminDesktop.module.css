@@ -24,6 +24,14 @@
   .users > :last-child {
     flex: 1 1 auto;
   }
+  /* With every card above it, who may sign in keeps room for its first rows and the column scrolls. */
+  .users {
+    overflow-y: auto;
+  }
+  .users > :last-child {
+    flex-basis: 360px;
+    flex-shrink: 0;
+  }
   @media (max-width: 1240px) {
     .adm.adm {
       grid-template-columns: minmax(0, 1fr);

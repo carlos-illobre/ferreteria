@@ -14,16 +14,18 @@ import {
   type ServerType,
 } from "@hono/node-server";
 import type { Hono } from "hono";
-import { openDatabase } from "@backend/db/dialect";
+import { databaseFileRef, openDatabase } from "@backend/db/dialect";
 import { migrate } from "@backend/db/migrate";
 import { migrationFiles } from "@backend/db/migrationFiles";
 import type { AppEnv } from "./appEnv";
 import type { Clock } from "./clock";
+import { renewDatabaseId } from "./databaseId";
 import type { AfterListen, FeatureModules, StartContext } from "./featureModules";
 import { startMetrics } from "./metrics";
 import type { ServerConfig } from "./readConfig";
 import { recordFailure } from "./recordFailure";
 import { createServer } from "./server";
+import { warnUnknownInstallation } from "./warnUnknownInstallation";
 
 export interface RunningServer {
   // The TCP port; none on a socket.
@@ -93,11 +95,13 @@ export const startServer = async (
   modules: FeatureModules,
   clock: Clock,
 ): Promise<RunningServer> => {
+  warnUnknownInstallation(process.env["BACKUP_ENVIRONMENT"]);
   // The stored files live next to the database, in the same volume (ADR-0026 §6).
   const filesDir = join(dirname(config.dbFile), "files");
   mkdirSync(filesDir, { recursive: true });
   const db = openDatabase(config.dbFile);
   await migrate(db, migrationFiles);
+  await renewDatabaseId(db, { fileRef: databaseFileRef(config.dbFile), clock });
   const start = { db, clock, filesDir };
   const afterListen = await runStartTasks(modules, start);
   const metrics = await startMetrics({ db, clock });

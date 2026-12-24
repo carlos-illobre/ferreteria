@@ -2,7 +2,7 @@
   .drawer {
     position: fixed;
     z-index: 50;
-    top: 0;
+    top: var(--frame-bands);
     right: 0;
     bottom: 0;
     width: 460px;

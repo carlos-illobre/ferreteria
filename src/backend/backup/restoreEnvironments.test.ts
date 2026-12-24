@@ -9,16 +9,18 @@ import { describe, expect, it } from "vitest";
 import { leftovers, type CopyBench } from "./copyFixtures";
 import type { FakeDriveFile } from "./drive/fakeDriveFiles";
 import { before, downloads, filesOf, readyFile, restoreWith } from "./restoreFixtures";
-import { benchWithCopies, fileNamed } from "./restoreTestFixtures";
+import { benchWithCopies, broughtManifest, fileNamed } from "./restoreTestFixtures";
 
 const at = "2026-12-20T0600Z-manual";
 
 // The bench's copy as if another app or environment made it: its name and its .json say so.
-const broughtAs = (bench: CopyBench, { app, environment }: { app: string; environment: string }): string => {
+const broughtAs = async (
+  bench: CopyBench,
+  { app, environment }: { app: string; environment: string },
+): Promise<string> => {
   const folder = mkdtempSync(join(tmpdir(), "ferrebress-brought-"));
   const [gz] = fileNamed(bench, ".db.gz") as [FakeDriveFile];
-  const [json] = fileNamed(bench, ".json") as [FakeDriveFile];
-  const manifest = { ...(JSON.parse(String(json.bytes)) as object), app, environment };
+  const manifest = await broughtManifest(bench, { app, environment });
   const name = `${app}-${environment}-${at}`;
   writeFileSync(join(folder, `${name}.db.gz`), gz.bytes);
   writeFileSync(join(folder, `${name}.json`), JSON.stringify(manifest));
@@ -70,7 +72,7 @@ describe("which copies each installation restores", () => {
     "RF-CF-11, RF-CF-24: $installation, `$order` of a copy of $app in $environment: $said",
     async ({ installation, app, environment, order, said, ready }) => {
       const bench = await installedAs(installation);
-      const file = broughtAs(bench, { app, environment });
+      const file = await broughtAs(bench, { app, environment });
       const { status, lines } = await restoreWith(bench, argsOf[order](bench, file));
       expect(status === 0 ? "taken" : lines).toEqual(said);
       expect(filesOf(readyFile(bench))).toHaveLength(ready);
@@ -79,7 +81,7 @@ describe("which copies each installation restores", () => {
 
   it("RF-CF-24: preproduction refuses a copy named production's whose .json says tests", async () => {
     const bench = await installedAs("preproduccion");
-    const file = broughtAs(bench, { app: "ferrebress", environment: "produccion" });
+    const file = await broughtAs(bench, { app: "ferrebress", environment: "produccion" });
     const json = file.replace(".db.gz", ".json");
     const manifest = JSON.parse(String(readFileSync(json))) as object;
     writeFileSync(json, JSON.stringify({ ...manifest, environment: "pruebas" }));

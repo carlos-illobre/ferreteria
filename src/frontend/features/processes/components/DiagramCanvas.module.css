@@ -1,0 +1,59 @@
+/* CU-22 RF-PN-17: the BPMN canvas in the app's look. Every --bpmn-* of the module (bpmnEditor.css) takes a token, so
+   the palette and the light or dark mode change at once, without closing the diagram; the canvas lies on a dotted
+   sheet that moves with nothing (the drawing moves over it). */
+@layer components {
+  .frame {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background-color: var(--surface);
+    background-image: radial-gradient(circle, var(--border-strong) 1px, transparent 1.4px);
+    background-size: 22px 22px;
+    background-position: 11px 11px;
+    --bpmn-background: transparent;
+    --bpmn-font: var(--font);
+    --bpmn-shape: var(--surface);
+    --bpmn-line: var(--ink);
+    --bpmn-text: var(--ink);
+    --bpmn-band: var(--sunken);
+    --bpmn-hover: var(--brand-text);
+    --bpmn-accent: var(--brand);
+    --bpmn-accent-glow: color-mix(in srgb, var(--brand) 45%, transparent);
+    --bpmn-lane-mark: color-mix(in srgb, var(--brand) 9%, transparent);
+    --bpmn-pad: var(--surface);
+    --bpmn-pad-hover: var(--brand-soft);
+    --bpmn-pad-line: var(--border-strong);
+    --bpmn-danger: var(--error);
+    --bpmn-danger-soft: var(--error-soft);
+    --bpmn-radius: 12px;
+    --bpmn-input-radius: var(--radius-sm);
+    --bpmn-focus-radius: var(--radius);
+  }
+  /* While the editor's file arrives: the sheet breathes. */
+  .loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--text-3);
+    animation: breathe 1.4s var(--ease) infinite alternate;
+  }
+  @keyframes breathe {
+    from {
+      opacity: 0.35;
+    }
+  }
+  /* A drawing that arrives anew (another version, someone else's save) comes in softly. */
+  .drawing {
+    position: absolute;
+    inset: 0;
+    animation: drawingIn 360ms var(--ease) both;
+  }
+  @keyframes drawingIn {
+    from {
+      opacity: 0;
+      transform: scale(0.985);
+    }
+  }
+}

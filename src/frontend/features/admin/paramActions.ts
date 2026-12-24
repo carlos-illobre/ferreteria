@@ -3,7 +3,7 @@
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
-import type { PublicSettingId } from "@shared/admin/publicSettings";
+import type { AdminPublicId } from "@shared/admin/publicSettings";
 import type { ParamCell, ParamId } from "@shared/admin/types";
 import { textsOf, type Admin } from "./createAdmin";
 import { beforeOf, changesOf, countOf, saveChanges, show, type ParamChanges } from "./paramChanges";
@@ -12,7 +12,7 @@ import { paramText } from "./paramText";
 export interface ParamActions {
   type: (id: ParamId, text: string) => void;
   // RF-CF-16: one of «Datos públicos», as typed.
-  typePublic: (id: PublicSettingId, text: string) => void;
+  typePublic: (id: AdminPublicId, text: string) => void;
   // «Volver a …»: the field goes back to the initial value.
   backToInitial: (cell: ParamCell) => void;
   discard: () => void;
