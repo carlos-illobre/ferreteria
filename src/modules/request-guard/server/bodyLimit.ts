@@ -39,6 +39,15 @@ const capped = <E extends RequestGuardEnv>(
   );
 };
 
+// Before anyone asks who sends it: held back, a body would let an action run long after its session or its account
+// ended (S4 SRV-1). One past the limit, or that never arrives whole, goes no further.
+const readWhole = async (c: Context): Promise<void> => {
+  if (c.req.raw.body === null) return;
+  await c.req.arrayBuffer().catch(() => {
+    throw tooLarge();
+  });
+};
+
 const contentTypeOf = (c: Context): string => c.req.header("Content-Type")?.replace(/;.*/, "").trim() ?? "";
 
 export const createBodyLimit = <E extends RequestGuardEnv>({
@@ -57,7 +66,11 @@ export const createBodyLimit = <E extends RequestGuardEnv>({
     c.set("maxBodyBytes", standardBytes);
     const { body } = c.req.raw;
     const isFile = body !== null && types.has(contentTypeOf(c));
-    if (!isFile || !(await mayUpload(c))) return standard(c, next);
+    if (!isFile || !(await mayUpload(c)))
+      return standard(c, async () => {
+        await readWhole(c);
+        await next();
+      });
     c.req.raw = new Request(c.req.raw, { body: capped(c, body), duplex: "half" } as RequestInit);
     await next();
   });

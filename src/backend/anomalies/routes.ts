@@ -18,7 +18,7 @@ import { anomaliesScreen } from "./anomaliesScreen";
 import { askParser } from "./askParser";
 import { parserSample } from "./parserSample";
 import { resolveAnomaly } from "./resolveAnomaly";
-import { screenErrorSize, takeScreenError } from "./takeScreenError";
+import { takeScreenError } from "./takeScreenError";
 
 export const routes = new Hono<AppEnv>()
   .get("/anomalies", allow.anyOf(...anomalySeers), async (c) => {
@@ -41,7 +41,7 @@ export const routes = new Hono<AppEnv>()
   .post("/askParser", allow.anyOf(...anomalyReviewers), audit("anomalies.parserAsked"), async (c) =>
     c.json(await askParser(c, await validBody(c, askParserSchema))),
   )
-  .post("/screenError", allow.signedIn, audit("anomalies.screenError"), screenErrorSize, takeScreenError)
+  .post("/screenError", allow.signedIn, audit("anomalies.screenError"), takeScreenError)
   .get("/sample/:id", allow.anyOf(...anomalyReviewers), async (c) =>
     c.json(await parserSample(c, c.req.param("id"))),
   );

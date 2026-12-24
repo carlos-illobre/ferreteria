@@ -79,7 +79,7 @@ What `createSignin(setup)` returns:
 
 | Function | What it does | Refuses with |
 |---|---|---|
-| `sessionCheck` | Middleware: sets `c.var.session` = `{ userId, email, device, isConfirmed, ref }` | 401 `session_expired`, `account_removed` |
+| `sessionCheck` | Middleware: sets `c.var.session` = `{ userId, email, device, isConfirmed, confirmation?, ref }` (`confirmation`: how and until when, only while confirmed) | 401 `session_expired`, `account_removed` |
 | `findSession(c)`, `tokenHashOf(c)` | The same without refusing; the hash of this request's token | — |
 | `startSession(c, { userId, device })` | A new session for an account let in (Google, the computer's code); replaces this browser's; calls `accounts.onSeen`; leaves the new one in `c.var.session` | — |
 | `startGoogle(c)`, `finishGoogle(c)` | Redirect to Google (`?device=`); the return signs in, or confirms if a confirmation was started; ends on `paths.signIn?google=<GoogleResult>` or `<back>?google=<GoogleConfirmResult>` | 400 `invalid_device`, 503 `google_not_configured` |

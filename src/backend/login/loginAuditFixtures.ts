@@ -12,7 +12,7 @@ export const newIp = (): string => `198.51.100.${100 + (lastIp += 1)}`;
 export const request = (body: unknown, headers: Record<string, string> = {}): RequestInit => ({
   method: "POST",
   body: JSON.stringify(body),
-  headers: { "X-Forwarded-For": newIp(), ...headers },
+  headers: { "Content-Type": "application/json", "X-Forwarded-For": newIp(), ...headers },
 });
 export const phone = (body: unknown): RequestInit => asPhone(request(body));
 export const challengeOf = async (response: Response): Promise<string> =>

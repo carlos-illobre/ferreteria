@@ -11,6 +11,8 @@ export interface SignedInSession {
   email: string;
   device: Device;
   isConfirmed: boolean;
+  // How it was confirmed (null: before its method was kept) and until when, for an audit; only while isConfirmed.
+  confirmation?: { method: "fingerprint" | "google" | null; until: string };
   ref: string | null;
 }
 
