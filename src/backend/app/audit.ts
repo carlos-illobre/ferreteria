@@ -17,6 +17,7 @@ import { securityLimits } from "@shared/security/securityLimits";
 import type { AppEnv } from "./appEnv";
 import { auditReasons } from "./auditReasons";
 import { auditTables } from "./auditTables";
+import { auditTrouble } from "./auditTrouble";
 import { clientIp } from "./clientIp";
 import { newId } from "./newId";
 import { suspiciousCodes } from "./suspiciousCodes";
@@ -34,7 +35,10 @@ const deviceAtOf = (c: Context<AppEnv>): string | null => {
   return isWithin ? new Date(at).toISOString() : null;
 };
 
-const skippedCodes = new Set(["confirm_needed", ...suspiciousCodes]);
+// drive_not_started: a return from Google nobody of this session asked for.
+const skippedCodes = new Set(["confirm_needed", "drive_not_started", ...suspiciousCodes]);
+
+const routeOf = (c: Context<AppEnv>): string => `${c.req.method} ${routePath(c)}`;
 
 export const auditSetup: AuditSetup<AppEnv> = {
   catalog: auditTypeCatalog,
@@ -46,11 +50,14 @@ export const auditSetup: AuditSetup<AppEnv> = {
     device: c.var.session.device,
     sessionRef: c.var.session.ref,
     ip: clientIp(c),
-    route: `${c.req.method} ${routePath(c)}`,
+    route: routeOf(c),
     deviceAt: deviceAtOf(c),
   }),
   reasonsOf: auditReasons,
   skip: (_, { status, code }) => status === 401 || skippedCodes.has(code ?? ""),
+  isTooMany: (c) => auditTrouble.isTooMany(c, routeOf(c)),
+  onUnwritten: (c, lost) => auditTrouble.unwritten(c, { ...lost, where: routeOf(c) }),
+  onWritten: (c, bytes) => c.var.recordMetric("audit.bytes", bytes),
   now: (c) => c.var.clock().toISOString(),
   newId: (c) => newId(c.var.clock()),
   strict: !import.meta.env.PROD,

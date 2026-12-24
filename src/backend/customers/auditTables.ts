@@ -46,5 +46,6 @@ export const auditTables: Record<string, AuditTable> = {
     // S4 UI-18: its codes as the screen says them.
     values: { payment_method: paymentMethodNames },
     targetsOf: (row) => customer(row["customer_id"]),
+    notPersonal: ["id", "customer_id", "amount_cents", "payment_method", "created_at", "day"],
   },
 };

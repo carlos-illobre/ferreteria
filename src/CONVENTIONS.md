@@ -215,13 +215,14 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 - Audit (ADR-0050): every route that is not `GET` gets `audit("<f>.<what>", { edits: [...] })` right after its `allow`:
   a type of action declared in `src/shared/<f>/auditTypes.ts` (`auditTypes`, joined by glob in
   `@shared/audit/auditTypeCatalog`) and the tables the person changes by hand, declared in
-  `src/backend/<f>/auditTables.ts` (`auditTables`, joined in `app/auditTables.ts`; with `personal`, every other column
-  in `notPersonal`). A `GET` that does an action (Google's returns) gets one too, and so do the sign-in's public routes
+  `src/backend/<f>/auditTables.ts` (`auditTables`, joined in `app/auditTables.ts`; every column in
+  `personal`, what names a customer or a supplier and any free text that may, `notPersonal`, `secret` or `ignore`). A `GET` that does an action (Google's returns) gets one too, and so do the sign-in's public routes
   that are actions (the sign-in module leaves the session in the context). A step that only prepares an action (a
   WebAuthn challenge, Google's address, the computer's code and its wait, a capture uploaded before a report) gets
   none: the action it prepares has its own. The handler has no audit code but `auditSummary(...)` when the system
   changes more than what was touched, when the result decides the type, or with `rejected: "<code>"` when a refusal
-  is no error answer (a redirect, «Cancelar»). A phrase names a target with `@shared/audit/targetName`.
+  is no error answer (a redirect, «Cancelar»). A phrase names a target with `@shared/audit/targetName`. What changed nothing leaves no entry (`isStep` when it does count), and
+  refusals only up to `auditEmptyPerHour`: past it, and an entry that cannot be written, go to Anomalías (`app/auditTrouble.ts`).
   `app/audit.ts` is the one file that plugs the module in (`audit`, `auditSummary`); reads, start and daily tasks,
   backups and seeds are never recorded.
 - Context: `c.var.db`, `c.var.clock()` (never `new Date()`: tests fix the clock), `c.var.session`

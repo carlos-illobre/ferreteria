@@ -22,12 +22,14 @@ export const auditTables: AuditTablesFile["auditTables"] = {
       { kind: "person", id: String(row["id"]), name: String(row["name"] ?? row["email"]) },
     ],
     ignore: ["created_at", "last_seen_at"],
+    notPersonal: ["id", "email", "removed_at", "name"],
   },
   param: {
     key: ["id"],
     names: { table: "Parámetro", fields: { id: "Parámetro", value_e4: "Valor" } },
     targetsOf: (row) => [{ kind: "param", id: String(row["id"]), name: String(row["id"]) }],
     ignore: ["updated_at"],
+    notPersonal: ["id", "value_e4"],
   },
   // RF-CF-16: «Datos públicos», with their before and after: the store's public contact, not a person's data.
   public_setting: {
@@ -42,6 +44,7 @@ export const auditTables: AuditTablesFile["auditTables"] = {
     ],
     values: { id: publicSettingNames },
     ignore: ["updated_at"],
+    notPersonal: ["id", "value"],
   },
   // Making room for one moves the others' position: only which ones are listed counts.
   fixed_cost_category: {
@@ -49,5 +52,6 @@ export const auditTables: AuditTablesFile["auditTables"] = {
     names: { table: "Categoría de costos fijos", fields: { name: "Nombre" } },
     targetsOf: (row) => [{ kind: "costCategory", id: String(row["name"]), name: String(row["name"]) }],
     ignore: ["position"],
+    notPersonal: ["name"],
   },
 };

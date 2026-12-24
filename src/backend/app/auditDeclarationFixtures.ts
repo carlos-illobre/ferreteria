@@ -28,6 +28,7 @@ export const testAuditTables: { auditTables: Record<string, AuditTable> } = {
       names: { table: "Parámetro", fields: { id: "Parámetro", value_e4: "Valor", updated_at: "Cambiado" } },
       targetsOf: (row) => [{ kind: "param", id: String(row["id"]), name: String(row["id"]) }],
       ignore: ["updated_at"],
+      notPersonal: ["id", "value_e4"],
     },
   },
 };

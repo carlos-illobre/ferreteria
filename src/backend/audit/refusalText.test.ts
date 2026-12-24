@@ -47,6 +47,8 @@ const serverCodes = (): string[] => {
 const unrecorded = new Set<string>([
   ...suspiciousCodes,
   "confirm_needed",
+  // A return from Google with no connection started (app/audit.ts skips it: nothing was asked).
+  "drive_not_started",
   "session_expired",
   "account_removed",
   "signed_out",

@@ -34,5 +34,20 @@ export const auditTables: Record<string, AuditTable> = {
       saleTarget(String(row["id"]), Number(row["total_cents"])),
       ...customerOf(row["customer_id"]),
     ],
+    // Free text: that there was a reason; it is read on the sale (S4 SRV-4).
+    personal: ["void_reason"],
+    notPersonal: [
+      "id",
+      "sold_at",
+      "day",
+      "is_paper",
+      "payment_method",
+      "invoice_type",
+      "customer_id",
+      "surcharge_e2",
+      "total_cents",
+      "voided_at",
+      "created_at",
+    ],
   },
 };

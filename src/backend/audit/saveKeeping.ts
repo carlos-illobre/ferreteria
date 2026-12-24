@@ -5,16 +5,13 @@
 import type { Context } from "hono";
 import type { Kysely } from "kysely";
 import { ApiError } from "@modules/request-guard/server/apiError";
-import { isAuditSettingInRange, loweringDays, type AuditSettingId } from "@shared/audit/auditSettings";
+import { isAuditSettingInRange, type AuditSettingId } from "@shared/audit/auditSettings";
 import type { AuditKeeping, AuditKeepingChange } from "@shared/audit/keepingTypes";
 import { toE4 } from "@shared/units/toE4";
 import type { AppEnv } from "@backend/app/appEnv";
-import { openNotice } from "@backend/app/openNotice";
+import { dropLoweringNotices, noticeLowering } from "@backend/app/auditLowering";
 import type { Database } from "@backend/db/schema";
 import { auditKeepingOf, keepingParams, keepingState } from "@backend/app/auditKeeping";
-import { dayWords } from "@backend/app/dayWords";
-
-const dayMs = 24 * 60 * 60 * 1000;
 
 interface Put {
   id: string;
@@ -32,8 +29,8 @@ const put = async (trx: Kysely<Database>, { id, value, now }: Put): Promise<void
 };
 
 const checked = (change: AuditKeepingChange): void => {
-  for (const [id, value] of Object.entries(change) as [AuditSettingId, number | undefined][])
-    if (value !== undefined && !isAuditSettingInRange(id, value))
+  for (const id of ["years", "checkDays"] as const satisfies AuditSettingId[])
+    if (change[id] !== undefined && !isAuditSettingInRange(id, change[id]))
       throw new ApiError(400, "setting_out_of_range", `The setting ${id} is out of range.`);
 };
 
@@ -44,21 +41,25 @@ const saveYears = async (trx: Kysely<Database>, years: number, now: Date): Promi
   await put(trx, { id: keepingParams.years, value: years, now });
   if (years >= inForce) {
     await trx.deleteFrom("param").where("id", "=", keepingParams.yearsBefore).execute();
+    await dropLoweringNotices(trx);
     return;
   }
   await put(trx, { id: keepingParams.yearsBefore, value: inForce, now });
-  const since = dayWords(new Date(now.getTime() + loweringDays * dayMs), now);
-  await openNotice(trx, {
-    kind: "auditKeepingLowered",
-    params: { before: inForce, after: years, since },
-    now,
-  });
+  await noticeLowering(trx, { before: inForce, after: years, now });
+};
+
+// S4 UI-6, UI-7: what the person changed from must still be what is saved.
+const isSeen = async (trx: Kysely<Database>, { seen }: AuditKeepingChange, now: Date): Promise<boolean> => {
+  const { years, checkDays } = await keepingState(trx, now);
+  return seen.years === years && seen.checkDays === checkDays;
 };
 
 export const saveKeeping = async (c: Context<AppEnv>, change: AuditKeepingChange): Promise<AuditKeeping> => {
   checked(change);
   const now = c.var.clock();
   await c.var.db.transaction().execute(async (trx) => {
+    if (!(await isSeen(trx, change, now)))
+      throw new ApiError(409, "keeping_changed", "Someone changed how long the activity is kept meanwhile.");
     if (change.years !== undefined) await saveYears(trx, change.years, now);
     if (change.checkDays !== undefined)
       await put(trx, { id: keepingParams.checkDays, value: change.checkDays, now });

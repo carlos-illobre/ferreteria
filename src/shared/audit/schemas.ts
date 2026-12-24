@@ -24,4 +24,11 @@ export type ActivityQuery = v.InferInput<typeof activityQuerySchema>;
 // RF-AU-15, RF-AU-16: the numbers changed in Administración, whole; their range is checked on the server.
 const whole = v.optional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(1000)));
 
-export const auditKeepingChangeSchema = v.object({ years: whole, checkDays: whole });
+export const auditKeepingChangeSchema = v.object({
+  years: whole,
+  checkDays: whole,
+  seen: v.object({
+    years: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(1000)),
+    checkDays: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(1000)),
+  }),
+});

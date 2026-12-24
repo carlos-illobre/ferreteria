@@ -42,7 +42,7 @@ describe("sealEntry", () => {
       await save(host.db, "n2", "Chores");
       host.kit.auditSummary({ targets: [{ kind: "author", id: "a1", name: null }] });
     });
-    await act(host, async () => undefined);
+    await act(host, () => save(host.db, "n3", "Recipes"));
     const chain = await rehashed(host.db);
     expect(chain.map(({ seq }) => seq)).toEqual([1, 2, 3]);
     expect(chain.map(({ prev }) => prev)).toEqual([start, chain[0]?.hash, chain[1]?.hash]);

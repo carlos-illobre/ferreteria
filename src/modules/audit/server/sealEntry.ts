@@ -1,6 +1,6 @@
 // Writes one entry, its changes, its targets and the new chain head in one transaction (ADR-0050 §6, RF-AU-13).
 // Raising the head's seq first takes that row's lock (also in PostgreSQL), so two actions at once seal one after
-// the other, each linked to the one before.
+// the other, each linked to the one before. It answers about how many bytes it wrote.
 import type { Kysely } from "kysely";
 import type { AuditTarget } from "../shared/types";
 import type { NotedChange } from "./actionContext";
@@ -31,7 +31,7 @@ const changeRows = (entryId: string, changes: readonly NotedChange[]): AuditTabl
     fields: JSON.stringify(fields),
   }));
 
-export const sealEntry = (db: Kysely<AuditTables>, { row, changes, targets }: NewEntry): Promise<void> =>
+export const sealEntry = (db: Kysely<AuditTables>, { row, changes, targets }: NewEntry): Promise<number> =>
   db.transaction().execute(async (trx) => {
     await trx
       .updateTable("audit_head")
@@ -48,4 +48,5 @@ export const sealEntry = (db: Kysely<AuditTables>, { row, changes, targets }: Ne
     if (rows.changes.length > 0) await trx.insertInto("audit_change").values(rows.changes).execute();
     if (rows.targets.length > 0) await trx.insertInto("audit_target").values(rows.targets).execute();
     await trx.updateTable("audit_head").set({ hash }).execute();
+    return JSON.stringify(rows).length;
   });

@@ -6,6 +6,7 @@ import type { AuditEntryChange, AuditFieldChange } from "@modules/audit/shared/t
 import type { ActivityChange, ActivityField, ActivityTarget } from "@shared/audit/types";
 import { auditTables } from "@backend/app/auditTables";
 import { fieldValue } from "./fieldValue";
+import { paramChange } from "./paramChanges";
 
 // S4 UI-18: who opened or closed is who acted («Quién»): its id says nothing more.
 const isNoise = (column: string): boolean =>
@@ -47,17 +48,22 @@ const recordOf = (change: AuditEntryChange, table: string, shown: readonly Activ
 const isShown = (change: AuditEntryChange, fields: readonly ActivityField[]): boolean =>
   fields.length > 0 || change.kind === "unknown";
 
+const tableChange = (change: AuditEntryChange, shown: readonly ActivityTarget[]): ActivityChange | null => {
+  const declared = auditTables[change.table];
+  const names = declared?.names ?? { table: change.table, fields: {} };
+  const fields = Object.entries(change.fields)
+    .filter(([column]) => !isNoise(column))
+    .map(([column, value]) =>
+      fieldOf({ column, name: names.fields[column] ?? column, words: declared?.values?.[column] }, value),
+    );
+  return isShown(change, fields) ? { record: recordOf(change, names.table, shown), fields } : null;
+};
+
+// A parameter keeps its value in its own unit: paramChanges says it.
 export const activityChanges = (
   changes: readonly AuditEntryChange[],
   shown: readonly ActivityTarget[],
 ): ActivityChange[] =>
-  changes.flatMap((change) => {
-    const declared = auditTables[change.table];
-    const names = declared?.names ?? { table: change.table, fields: {} };
-    const fields = Object.entries(change.fields)
-      .filter(([column]) => !isNoise(column))
-      .map(([column, value]) =>
-        fieldOf({ column, name: names.fields[column] ?? column, words: declared?.values?.[column] }, value),
-      );
-    return isShown(change, fields) ? [{ record: recordOf(change, names.table, shown), fields }] : [];
-  });
+  changes
+    .map((change) => (change.table === "param" ? paramChange(change) : tableChange(change, shown)))
+    .filter((change): change is ActivityChange => change !== null);

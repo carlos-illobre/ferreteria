@@ -53,7 +53,7 @@ const read = async ({ c, request, sheet, book }: Read, parser: ParserContract): 
   const isWithVat = list.isWithVat ?? request.isWithVat;
   const parserId = parser.id;
   if (isWithVat === null) {
-    auditSummary({ type: "lists.vatAsked" });
+    auditSummary({ type: "lists.vatAsked", isStep: true });
     return {
       kind: "vat",
       question: await vatQuestion(db, { parserId, list, fileName: request.fileName, upload: request.file }),

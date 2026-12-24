@@ -23,5 +23,16 @@ export const auditTables: Record<string, AuditTable> = {
       { kind: "invoice", id: String(row["id"]), name: `Factura ${String(row["number"])}` },
       { kind: "supplier", id: String(row["supplier_id"]), name: null },
     ],
+    notPersonal: [
+      "id",
+      "supplier_id",
+      "number",
+      "total_cents",
+      "due_day",
+      "paid_day",
+      "receiving_id",
+      "created_at",
+      "day",
+    ],
   },
 };

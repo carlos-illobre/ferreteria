@@ -1,8 +1,10 @@
 // The mock backend of Actividad (P-21, ADR-0046, ADR-0050 §9): what api.ts exports, answered in memory. The state
 // comes from /audit?audit=<scenario>: «changed», someone changed the record outside the app; «empty», nothing yet;
+// «checkFails», «Revisar el registro» does not come back; «missing», the last entries are missing.
 // «long», entries that test how names and refusals are drawn (longEntries).
 // Pages of 15 here (50 on the server), so «Ver más» shows with the invented entries.
 import { mockDelay } from "@lib/dev/mockDelay";
+import { HttpError } from "@lib/http/HttpError";
 import { auditTypeCatalog } from "@shared/audit/auditTypeCatalog";
 import type {
   ActivityCheck,
@@ -98,10 +100,18 @@ export const openActivity = async (): Promise<ActivityPage & { choices: Activity
 });
 
 // RF-AU-13: the chain walked; it takes a moment.
-export const checkActivity = async (): Promise<ActivityCheck> =>
-  mockDelay(
+// «checkFails»: the check does not come back (S4 UI-9).
+export const checkActivity = async (): Promise<ActivityCheck> => {
+  if (scenario() === "checkFails") {
+    await mockDelay(600, null);
+    throw new HttpError({ kind: "loadFailed", status: 503, code: null, message: "unavailable" });
+  }
+  return mockDelay(
     1400,
     scenario() === "changed"
       ? { isWhole: false, brokenAt: "la entrada del 5 de marzo a las 10:02" }
-      : { isWhole: true, checked: 12345, since: "3 de enero" },
+      : scenario() === "missing"
+        ? { isWhole: false, brokenAt: null }
+        : { isWhole: true, checked: 12345, since: "3 de enero" },
   );
+};

@@ -1,6 +1,7 @@
 // The tables a person changes by hand from Pedidos (ADR-0050 §2, §3 and §1.2; RF-AU-05, CU-12): an order (its
 // discount, expected day and state) and its lines. An order is named as the screens name it («P-0045»); its supplier
-// only by id (RF-AU-14). A line's id is new each time a draft is put together: it is no change.
+// only by id (RF-AU-14). A draft saved puts its lines together again: a line is its order and product, and only
+// what differs counts.
 import type { OrderStatus } from "@shared/orders/types";
 import type { AuditTable } from "@backend/app/auditTables";
 import { orderCode } from "@shared/orders/orderCode";
@@ -39,10 +40,25 @@ const purchaseOrder: AuditTable = {
     { kind: "order", id: String(row["id"]), name: orderCode(Number(row["number"])) },
     { kind: "supplier", id: String(row["supplier_id"]), name: null },
   ],
+  notPersonal: [
+    "id",
+    "number",
+    "supplier_id",
+    "status",
+    "discount_e2",
+    "created_at",
+    "created_day",
+    "sent_day",
+    "expected_day",
+    "received_day",
+    "cancelled_day",
+    "sent_total_cents",
+    "sent_line_count",
+  ],
 };
 
 const purchaseOrderLine: AuditTable = {
-  key: ["id"],
+  key: ["order_id", "product_id"],
   names: {
     table: "Renglón del pedido",
     fields: {
@@ -59,6 +75,17 @@ const purchaseOrderLine: AuditTable = {
   },
   targetsOf: () => [],
   ignore: ["id"],
+  isReplaced: true,
+  notPersonal: [
+    "order_id",
+    "position",
+    "product_id",
+    "list_price_e4",
+    "offer_price_e4",
+    "quantity_milli",
+    "discount_e2",
+    "received_milli",
+  ],
 };
 
 export const auditTables = { purchase_order: purchaseOrder, purchase_order_line: purchaseOrderLine };

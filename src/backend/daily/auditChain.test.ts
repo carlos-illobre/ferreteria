@@ -4,51 +4,8 @@
 import { describe, expect, it } from "vitest";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { holdOnlySuperAdmin } from "@backend/app/roleFixtures";
-import { seededApp } from "@backend/app/seededApp";
-import { shownAnomalies } from "@backend/app/shownAnomalies";
-import type { TestApp } from "@backend/app/testApp";
-import { sealEntry } from "@modules/audit/server/sealEntry";
-import { dailyTask } from "./auditChain";
+import { changedOutside, recordApp, run, securityAnomalies } from "./auditChainFixtures";
 import { dailyTasks } from "./dailyTasks";
-
-const run = (app: TestApp, now = "2026-12-16T15:00:00.000Z"): Promise<void> =>
-  dailyTask({ db: app.db, clock: () => new Date(now), filesDir: app.filesDir });
-
-const sealed = async (app: TestApp, ids: string[]): Promise<void> => {
-  for (const id of ids) {
-    const row = {
-      id,
-      at: "2026-12-15T12:00:00.000Z",
-      user_id: app.userId,
-      session_ref: null,
-      device: "phone",
-      ip: null,
-    };
-    const what = {
-      route: "POST /api/sell/charge",
-      type: "sell.charged",
-      type_group: "Vender",
-      device_at: null,
-    };
-    await sealEntry(app.db, {
-      row: { ...row, ...what, reasons: "[]", outcome: "done", outcome_code: null, summary: null },
-      changes: [],
-      targets: [],
-    });
-  }
-};
-
-const changedOutside = (app: TestApp, id: string) =>
-  app.db.updateTable("audit_entry").set({ outcome: "rejected" }).where("id", "=", id).execute();
-
-const securityAnomalies = async (app: TestApp) =>
-  (await shownAnomalies(app)).filter(({ title }) => title === "Registro cambiado por fuera de la aplicación");
-
-const recordApp = async (): Promise<TestApp> => {
-  const app = await seededApp();
-  await sealed(app, ["a1", "a2", "a3"]);
-  return app;
-};
 
 describe("checking the activity's chain (daily)", () => {
   it("RF-AU-13: a sound chain opens nothing, and the check is remembered", async () => {
@@ -56,7 +13,18 @@ describe("checking the activity's chain (daily)", () => {
     await run(app);
     expect(await securityAnomalies(app)).toEqual([]);
     const checked = await app.db.selectFrom("audit_chain_check").selectAll().execute();
-    expect(checked).toEqual([{ id: "chain", checked_at: "2026-12-16T15:00:00.000Z", checked: 3 }]);
+    const head = await app.db.selectFrom("audit_head").selectAll().executeTakeFirstOrThrow();
+    expect(checked).toEqual([
+      {
+        id: "chain",
+        checked_at: "2026-12-16T15:00:00.000Z",
+        checked: 3,
+        head_seq: 3,
+        head_hash: head.hash,
+        cut_seq: null,
+        cut_hash: null,
+      },
+    ]);
   });
 
   it("RF-AU-13: an entry changed outside the app opens the anomaly once, as D9 drew it", async () => {

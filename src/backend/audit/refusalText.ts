@@ -65,6 +65,7 @@ const texts: Readonly<Record<string, string>> = {
   unknown_category: "La categoría no era una de las cargadas.",
   category_kept: "Esa categoría no se borra.",
   setting_out_of_range: "El valor estaba fuera de lo permitido.",
+  keeping_changed: "Otra persona cambió cuánto se guarda la actividad mientras tanto.",
   report_not_found: "El reporte ya no estaba.",
   // Anomalías and the parser requests.
   anomaly_not_found: "La anomalía ya no estaba.",

@@ -116,3 +116,10 @@ describe("what is no action of a person in the app", () => {
     expect(await audited(bench)).toEqual([]);
   });
 });
+
+it("S4 SRV-13: a link to Google's return that this session never asked for leaves nothing in their name", async () => {
+  const { test } = await connectTestApp();
+  const response = await test.request("/api/backup/drive/callback?state=x&code=y");
+  expect(response.headers.get("Location")).toBe("/admin?drive=notConnected");
+  expect(await entriesOf(test.db)).toEqual([]);
+});
