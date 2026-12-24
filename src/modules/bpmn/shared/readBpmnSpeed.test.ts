@@ -4,7 +4,7 @@
 // the machine barely changes, of the fastest of three runs after a warm-up one.
 import { describe, expect, it } from "vitest";
 import { defaultBpmnLimits } from "./bpmnLimits";
-import { longProcess } from "./modelFixtures";
+import { longProcess, testNode } from "./modelFixtures";
 import { readBpmn } from "./readBpmn";
 import type { BpmnModel } from "./types";
 import { writeBpmn } from "./writeBpmn";
@@ -57,6 +57,38 @@ describe("readBpmn and writeBpmn speed", () => {
       if ("code" in result) throw new Error(result.message);
       writeBpmn(result.model, "Pruebas");
     });
+    expect(ms).toBeLessThan(200);
+  });
+});
+
+// S6 SRV-1: a participant with many lanes of height 1 and every task in the last one: each lane looked at every node.
+const manyLanes = (lanes: number, tasks: number): BpmnModel => ({
+  ...longProcess(0),
+  nodes: Array.from({ length: tasks }, (_, n) => testNode(`Task_${n}`, "task", { x: 100, y: lanes - 1 })),
+  flows: [],
+  annotations: [],
+  associations: [],
+  participants: [
+    {
+      id: "Pool",
+      name: "",
+      bounds: { x: 0, y: -40, width: 400, height: lanes + 80 },
+      lanes: Array.from({ length: lanes }, (_, n) => ({ id: `Lane_${n}`, name: "", height: 1 })),
+    },
+  ],
+});
+
+describe("S6 SRV-1: many lanes", () => {
+  it("S6 SRV-1 RF-PN-21: the lanes and the flows are written in one pass: 400 lanes and 400 tasks in under 50 ms", () => {
+    const model = manyLanes(400, 400);
+    expect(fastest(() => writeBpmn(model, "Pruebas"))).toBeLessThan(50);
+  });
+
+  it("S6 SRV-1 RF-PN-13: a file with more lanes than allowed is refused, fast", () => {
+    const xml = writeBpmn(manyLanes(660, 338), "Pruebas");
+    let result: ReturnType<typeof readBpmn> | null = null;
+    const ms = fastest(() => (result = readBpmn(xml, defaultBpmnLimits)));
+    expect(result).toMatchObject({ code: "too_many_lanes", limit: 50 });
     expect(ms).toBeLessThan(200);
   });
 });

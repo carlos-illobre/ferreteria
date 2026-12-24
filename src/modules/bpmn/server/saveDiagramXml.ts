@@ -62,14 +62,16 @@ export const saveDiagramXml = async (
   write: BpmnWrite,
   { id, version, source }: DiagramRef & { source: string | Uint8Array },
 ): Promise<SavedDiagram> => {
-  const written = await writtenXml(write, source);
-  // Read before the conditioned update: it keeps this version's text only if the update finds it unchanged.
+  // Read before the conditioned update: it keeps this version's text only if the update finds it unchanged. S6
+  // SRV-1: a diagram gone or saved by someone else meanwhile is refused before the file is read, written and measured.
   const current = await write.db
     .selectFrom("bpmn_diagram")
-    .select(["xml", "xml_bytes", "updated_at", "updated_by"])
+    .select(["xml", "xml_bytes", "updated_at", "updated_by", "version"])
     .where("id", "=", id)
     .executeTakeFirst();
   if (!current) throw diagramRefusals.notFound();
+  if (current.version !== version) throw diagramRefusals.changed();
+  const written = await writtenXml(write, source);
   await replaceXml(write, { id, version }, written);
   await write.db
     .insertInto("bpmn_diagram_version")

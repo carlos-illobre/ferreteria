@@ -25,6 +25,18 @@ const savedVersions = async (db: Kysely<BpmnTables>): Promise<number[]> =>
   (await listVersions(db, "d1")).map(({ version }) => version);
 
 describe("saveDiagramXml", () => {
+  it("S6 SRV-1 RF-PN-08: a save over another version is refused before the file is read", async () => {
+    const db = await bpmnTestDb();
+    await addDiagram(db, "d1");
+    await expect(save(db, { version: 7, source: "not a diagram at all" })).rejects.toMatchObject({
+      status: 409,
+      refusal: { code: "diagram_changed" },
+    });
+    await expect(
+      inWrite(db, (write) => saveDiagramXml(write, { id: "gone", version: 1, source: "nada" })),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+
   it("RF-PN-07: a save is a new version, and the one before moves to the versions with when and who saved it", async () => {
     const db = await bpmnTestDb();
     await addDiagram(db, "d1");

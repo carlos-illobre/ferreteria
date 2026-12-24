@@ -8,7 +8,7 @@ import { addChoices } from "./addChoices";
 import { canvasWords } from "./canvasWords";
 import { changedText } from "./changedText";
 import { fileNoticeText } from "./fileNoticeText";
-import { fileRefusalText } from "./fileRefusalText";
+import { fileRefusalText, serverRefusalText } from "./fileRefusalText";
 import { mockDiagrams } from "./mocks/processesMockData";
 import { versionWhenText } from "./versionWhenText";
 
@@ -53,6 +53,10 @@ describe("files", () => {
       "El diagrama es demasiado grande: pesa más de 512 KB.",
     );
     expect(say("diagram_too_large")).toContain("0 KB");
+    // S6 SRV-1: a participant past the lanes allowed.
+    expect(say("too_many_lanes", { limit: 50 })).toBe("El diagrama tiene más de 50 carriles.");
+    expect(say("too_many_lanes")).toContain("más de 0");
+    expect(serverRefusalText("too_many_lanes", "")).toBe("El diagrama tiene más de 50 carriles.");
   });
 
   it("RF-PN-11: what bringing it changed", () => {

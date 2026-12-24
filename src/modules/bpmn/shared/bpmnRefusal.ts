@@ -11,6 +11,7 @@ const messages: Record<BpmnRefusalCode, string> = {
   no_diagram_drawing: "The file does not bring the drawing of the diagram.",
   broken_diagram: "The file has errors and cannot be opened.",
   too_many_elements: "The diagram has more elements than allowed:",
+  too_many_lanes: "The participant has more lanes than allowed:",
   diagram_too_large: "The diagram is larger than allowed, in bytes:",
 };
 

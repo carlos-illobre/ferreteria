@@ -15,33 +15,44 @@ const nodeElements: Record<BpmnNode["kind"], string> = {
   parallel: "bpmn:parallelGateway",
 };
 
+// S6 SRV-1: each node is placed in its lane once (nodes × lanes), and each flow is listed under its ends once, so
+// writing stays near-linear however the elements are shared out.
+const grouped = <T>(items: readonly T[], keyOf: (item: T) => string | undefined): Map<string, T[]> => {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    const key = keyOf(item);
+    if (key === undefined) continue;
+    const group = groups.get(key);
+    if (group) group.push(item);
+    else groups.set(key, [item]);
+  }
+  return groups;
+};
+
 const laneSet = (model: BpmnModel): string[] =>
   model.participants.flatMap((participant) => {
     const places = laneBounds(participant);
-    const laneOf = (node: BpmnNode): string | undefined =>
-      places.find(({ bounds }) => holdsCentre(bounds, node))?.id;
-    const lanes = places.map(({ id, name }) => {
-      const refs = model.nodes.filter((node) => laneOf(node) === id);
-      return xmlElement(
+    const byLane = grouped(model.nodes, (node) => places.find(({ bounds }) => holdsCentre(bounds, node))?.id);
+    const lanes = places.map(({ id, name }) =>
+      xmlElement(
         "bpmn:lane",
         { id, name },
-        refs.flatMap((node) => xmlElement("bpmn:flowNodeRef", {}, node.id)),
-      );
-    });
+        (byLane.get(id) ?? []).flatMap((node) => xmlElement("bpmn:flowNodeRef", {}, node.id)),
+      ),
+    );
     return lanes.length ? xmlElement("bpmn:laneSet", { id: writtenIds.laneSet }, lanes.flat()) : [];
   });
 
-const nodes = (model: BpmnModel): string[] =>
-  model.nodes.flatMap(({ id, kind, name }) =>
+const nodes = (model: BpmnModel): string[] => {
+  const into = grouped(model.flows, (flow) => flow.target);
+  const outOf = grouped(model.flows, (flow) => flow.source);
+  return model.nodes.flatMap(({ id, kind, name }) =>
     xmlElement(nodeElements[kind], { id, name }, [
-      ...model.flows
-        .filter((flow) => flow.target === id)
-        .flatMap((flow) => xmlElement("bpmn:incoming", {}, flow.id)),
-      ...model.flows
-        .filter((flow) => flow.source === id)
-        .flatMap((flow) => xmlElement("bpmn:outgoing", {}, flow.id)),
+      ...(into.get(id) ?? []).flatMap((flow) => xmlElement("bpmn:incoming", {}, flow.id)),
+      ...(outOf.get(id) ?? []).flatMap((flow) => xmlElement("bpmn:outgoing", {}, flow.id)),
     ]),
   );
+};
 
 const process = (model: BpmnModel): string[] =>
   xmlElement("bpmn:process", { id: writtenIds.process, isExecutable: "false" }, [

@@ -94,10 +94,12 @@ export type BpmnRefusalCode =
   | "no_diagram_drawing"
   | "broken_diagram"
   | "too_many_elements"
+  | "too_many_lanes"
   | "diagram_too_large";
 
 // Why a file or a model is refused (RF-PN-11, RF-PN-19). message is plain English for logs; the host shows its own
-// words for the code. limit: the elements or bytes passed (too_many_elements, diagram_too_large).
+// words for the code. limit: the elements, lanes or bytes passed (too_many_elements, too_many_lanes,
+// diagram_too_large).
 export interface BpmnRefusal {
   code: BpmnRefusalCode;
   message: string;
