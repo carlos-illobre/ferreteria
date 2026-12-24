@@ -269,7 +269,8 @@ En [console.cloud.google.com](https://console.cloud.google.com), con la cuenta d
    ```
    Con las flechas, ir a la línea `GOOGLE_CLIENT_ID=`, apretar `A` (escribe al final de la línea), pegar el
    *Client ID* y apretar Esc; igual en `GOOGLE_CLIENT_SECRET=` con el *Client secret*; en `CONTACT_EMAIL=`, el
-   correo que Privacidad muestra para pedir los datos (puede ser uno del negocio: no da ningún rol); en
+   correo que Privacidad muestra para pedir los datos (puede ser uno del negocio: no da ningún rol; es solo el valor
+   inicial: al arrancar se copia a Administración → «Parámetros» → «Datos públicos», y desde ahí se cambia); en
    `OWNER_EMAIL=`, el mismo correo del `--email` (la cuenta del dueño, que nunca se muestra:
    [abajo](#recuperar-el-superadministrador)). Sin espacios ni comillas. Guardar y salir: Esc, `:wq` y Enter
    (recién ahí se guarda en el servidor; para salir sin guardar, Esc, `:q!` y Enter). Reiniciar y cerrar:
@@ -286,8 +287,9 @@ opcional y gratis.
 
 ## 6. Token de GitHub para «Pedir el lector nuevo» (A7)
 
-Ferrebress abre un *issue* en el repositorio cuando se pide un lector de planillas nuevo (RF-LP-02). Necesita un
-token *fine-grained* que solo pueda hacer eso.
+Ferrebress abre un *issue* en el repositorio cuando se pide un lector de planillas nuevo (RF-LP-02). Necesita dos
+cosas, y las dos se cargan desde la aplicación, nunca por la terminal (ADR-0049 §3 y §4): el repositorio, en
+«Datos públicos» de Administración, y un token *fine-grained* que solo pueda hacer eso, en «Claves de servicios».
 
 1. En GitHub: tu foto (arriba a la derecha) → *Settings* → *Developer settings* (al final del menú izquierdo) →
    *Personal access tokens* → *Fine-grained tokens* → *Generate new token*.
@@ -296,35 +298,59 @@ token *fine-grained* que solo pueda hacer eso.
 3. *Repository access* → *Only select repositories* → el repositorio.
 4. *Permissions* → *Repository permissions* → *Issues*: *Read and write*. Nada más (*Metadata* de lectura se
    agrega solo).
-5. *Generate token* y copiarlo (empieza con `github_pat_`; no se vuelve a mostrar).
-6. En [tu terminal](#tu-terminal-por-ssh), `SUDO_EDITOR=vim sudo -u ferrebress -e /home/ferrebress/env`: pegar el token al final de
-   `GITHUB_ISSUES_TOKEN=` y escribir `<dueño>/<repositorio>` al final de `GITHUB_ISSUES_REPO=`, como en A6. Guardar,
-   reiniciar con el mismo comando de A6, `clear` y `exit`.
-7. **Probar:** en Ferrebress, una planilla que no sabe leer → *Pedir el lector nuevo*: aparece un *issue* nuevo
-   en el repositorio. Si el token venció, la aplicación dice que no pudo pedirlo: generar otro y repetir el
-   paso 6.
+5. *Generate token* y copiarlo (empieza con `github_pat_`; no se vuelve a mostrar). Dejá abierta la página de
+   GitHub hasta el paso 7.
+6. **El repositorio**, en Ferrebress, con el permiso «Parámetros»: Administración → «Parámetros» → la pestaña
+   «Datos públicos» (en el celular, el grupo «Datos públicos») → «Proyecto de GitHub de los pedidos»:
+   `<dueño>/<repositorio>` → «Guardar cambios». Si `GITHUB_ISSUES_REPO` tiene un valor en `env`, ya está cargado: al
+   arrancar, la aplicación lo copia solo si Administración no tiene uno, y desde entonces manda el de Administración.
+7. **El token**, en Ferrebress, con el permiso «Claves de servicios» (permisos.md, `secrets.manage`): «Más» →
+   «Claves de servicios» → «Pedidos de lectores» → «Cargar» (o «Reemplazar»). Pide confirmar que sos vos: con la
+   huella en el celular o con Google en la compu. Pegar el token en «La clave» → «Probar y guardar».
+   - Antes de guardarlo, el servidor lo prueba contra GitHub: que lea el repositorio del paso 6, que tenga los
+     *issues* activos y que pueda escribirlos (prueba con un pedido vacío que GitHub rechaza sin crear nada).
+   - Si no pasa, no lo guarda y dice por qué: vencido o mal copiado, sin permiso de *issues*, GitHub sin respuesta,
+     o falta el repositorio (con «Ir a Administración»).
+   - Si pasa, lo guarda en `data/secrets/github-issues-token` (600) y el renglón dice «Cargada el `<fecha>`».
+     Nunca se vuelve a mostrar, ni entero ni en parte, ni queda guardado en el dispositivo. Todos los que tienen
+     el permiso ven arriba de la pantalla el aviso de quién la cargó, reemplazó o borró.
+8. **Probar:** en Ferrebress, una planilla que no sabe leer → *Pedir el lector nuevo*: aparece un *issue* nuevo
+   en el repositorio. Si el token venció, la aplicación dice que no pudo pedirlo: generar otro (pasos 1 a 5) y
+   «Reemplazar» en el paso 7. El de antes sigue andando hasta que el nuevo pasa la prueba.
+
+**Una instalación que tiene el token en `env`** (`GITHUB_ISSUES_TOKEN`) sigue andando con él: el renglón dice «Está
+en la configuración del servidor». Cuando están los dos, manda el de `data/secrets/`. Una vez cargado desde la
+pantalla, vaciar `GITHUB_ISSUES_TOKEN=` en `env` desde [tu terminal](#tu-terminal-por-ssh), como en
+[A6, paso 7](#5-ingreso-con-google-a6), y reiniciar con el mismo comando (A13). «Borrar» borra solo el archivo: el de
+`env`, si está, sigue andando, porque `env` se cambia solo por la terminal.
+
+**Si aparece un aviso de un cambio que nadie de los que tienen el permiso hizo:** revocar el token en GitHub
+(*Fine-grained tokens* → el token → *Revoke*), generar otro y «Reemplazar»; después, revisar en Roles quién tiene
+«Claves de servicios».
 
 ## Por qué los secretos nunca pasan por un chat ni por un agente
 
 Un secreto que pasa por un chat, por un agente o por un registro queda copiado ahí: en el historial de la
 conversación, en las notas del agente, en la salida de comandos guardada. Cada copia es una puerta más que no se
 puede cerrar. Por eso los cargás vos: los de `env`, en tu terminal (se borra la pantalla y no se pegan en ningún
-otro lado); el acceso a Google Drive, desde Administración, donde lo recibe el servidor directo de Google.
+otro lado); el token de GitHub, desde «Claves de servicios», que lo manda directo al servidor por HTTPS y no lo
+guarda en el dispositivo ni lo vuelve a mostrar; el acceso a Google Drive, desde Administración, donde lo recibe el
+servidor directo de Google.
 
 Dónde va cada valor (ADR-0049):
 
 | Qué | Dónde | Cómo se carga |
 | --- | --- | --- |
 | `OWNER_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: deciden quién entra | `env` | Siempre por tu terminal: si se rompen, nadie entra a arreglarlos, y una sesión robada no los puede cambiar |
-| Token de GitHub, claves de IA, acceso a Google Drive | `data/secrets/` (un archivo por secreto, 600) | Desde Administración, solo de escritura, con confirmación y un aviso de «Avisos por permiso» (el de Drive, al conectar Drive). Hasta que esté esa pantalla, el token de GitHub va en `env` y el archivo manda cuando están los dos |
-| `CONTACT_EMAIL`, `GITHUB_ISSUES_REPO`: datos públicos | Ajustes de la base | Desde Administración, cuando esté esa pantalla; el de `env` queda como valor inicial |
+| Token de GitHub, claves de IA, acceso a Google Drive | `data/secrets/` (un archivo por secreto, 600) | El token de GitHub, desde «Claves de servicios» ([A7](#6-token-de-github-para-pedir-el-lector-nuevo-a7)): solo de escritura, probado antes de guardar, con confirmación y un aviso a todos los que tienen el permiso. El archivo manda sobre `GITHUB_ISSUES_TOKEN` de `env`, que una instalación vieja puede tener todavía. La clave de IA, igual, cuando haya un proveedor elegido. Drive, al conectar Drive en «Copias de seguridad» |
+| `CONTACT_EMAIL`, `GITHUB_ISSUES_REPO`: datos públicos | Ajustes de la base | Desde Administración → «Parámetros» → «Datos públicos», con el permiso «Parámetros». El de `env` es solo el valor inicial: al arrancar se copia si la base no lo tiene; después, cambiarlo en `env` no hace nada |
 | Tema de ntfy, secretos de GitHub Actions, HTTPS y Caddy | Fuera de la aplicación | Por tu terminal o en GitHub |
 
 | Secreto | Qué puede hacer quien lo tenga | Riesgo |
 | --- | --- | --- |
 | Tema de ntfy (`ntfy-topic`; en GitHub, `DEPLOY_NTFY_TOPIC`) | Hacer que el servidor vuelva a desplegar la imagen de `main`, como mucho una vez por minuto, nunca elegir otra | Bajo. Si se filtró, [cambiarlo](#cambiar-el-tema) |
 | Secreto de Google (`GOOGLE_CLIENT_SECRET`) | Hacerse pasar por Ferrebress ante Google | Alto: en ese cliente → *Add secret*, cargar el nuevo y borrar el viejo |
-| Token de GitHub (`GITHUB_ISSUES_TOKEN`) | Leer y escribir *issues* del repositorio | Alto: en GitHub, *Revoke* y generar otro |
+| Token de GitHub (`data/secrets/github-issues-token`, o `GITHUB_ISSUES_TOKEN` en una instalación vieja) | Leer y escribir *issues* del repositorio | Alto: en GitHub, *Revoke*, generar otro y «Reemplazar» en «Claves de servicios» |
 
 ## Si la instalación la hace un agente
 

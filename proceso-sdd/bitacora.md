@@ -911,3 +911,11 @@ Las entradas no hablan del producto, solo del proceso.
   después, eligió que sigan sacadas («Siguen sacadas»), aunque deshacer un borrado por error pase a ser a mano.
 - **Decisión de proceso:** la auditoría de seguridad se hace con revisores que no ven lo que encontró el otro; el
   segundo confirmó los hallazgos del primero y sumó cuatro.
+
+## Entrada 68 — El proyecto de los pedidos pasa a Claves
+
+- **Decisión del dueño:** ante el hallazgo de la auditoría de las claves de que cualquiera con «Parámetros» podía
+  cambiar adónde manda el token los pedidos de lectores, eligió pasar ese dato a «Claves de servicios», junto al token,
+  con el mismo permiso, la confirmación, la prueba y el aviso («Pasarlo a Claves»).
+- **Le gustó:** aprobó de a una, y sin pedir cambios, Anomalías por permiso, Procesos, Actividad y los dos cambios de
+  Claves que salieron de la auditoría.
