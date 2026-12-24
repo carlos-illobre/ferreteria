@@ -1,6 +1,6 @@
 // The types of action of Anomalías (RF-AU-05, ADR-0050 §1.1, CU-03 RF-AN-02): an anomaly marked reviewed, each way
 // of one tap that also does what it says, and the new parser asked for a sheet no parser reads. A screen's
-// error report is declared because every route is, but the server's audit skips it: nobody did it (RF-AU-02).
+// error report is declared because every route is, but never recorded: nobody did it (RF-AU-02).
 import type { AuditTypeDeclaration } from "@modules/audit/shared/types";
 
 const group = "Anomalías";
@@ -19,6 +19,6 @@ export const auditTypes: readonly AuditTypeDeclaration[] = [
   declare("anomalies.recountAsked", "Pidió volver a contar un producto", "rotate-ccw"),
   declare("anomalies.provisionalLinked", "Vinculó un producto provisorio", "link"),
   { ...declare("anomalies.sheetDiscarded", "Descartó una planilla", "archive"), tone: "destructive" },
-  declare("anomalies.screenError", "La pantalla mandó un error", "bug"),
+  { ...declare("anomalies.screenError", "La pantalla mandó un error", "bug"), isNeverRecorded: true },
   declare("anomalies.parserAsked", "Pidió el lector nuevo de una planilla", "bot"),
 ];

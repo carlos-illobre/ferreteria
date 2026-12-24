@@ -3,8 +3,7 @@
 // ends: RF-AU-04; the sign-in module leaves it there on the public routes that let someone in); from where (the
 // device, the session's ref, which signs nobody in, the IP of ADR-0043 §3 and the route that answered, as declared:
 // RF-AU-07; and the device's instant of the Acted-At header, RF-AU-06); why (auditReasons, RF-AU-08); and what is no action of a person (RF-AU-11, ADR-0050
-// §4): 401, the confirm_needed before confirming and the refusals the screens never cause (they go to Anomalías); and a screen's
-// error report, which nobody did (RF-AU-02, ADR-0052 §8). A
+// §4): 401, the confirm_needed before confirming and the refusals the screens never cause (they go to Anomalías). A
 // repeated answer of the Idempotency-Key never reaches a route, so it writes nothing either. strict in tests and
 // development: what the module cannot read throws there.
 import type { Context } from "hono";
@@ -13,7 +12,6 @@ import { actedAtHeader } from "@modules/audit/shared/actedAtHeader";
 import type { AuditSetup } from "@modules/audit/server/auditSetup";
 import { createAudit } from "@modules/audit/server/createAudit";
 import type { SignedInSession } from "@modules/signin/server/signinSetup";
-import { screenErrorPath } from "@shared/anomalies/screenErrorPath";
 import { auditTypeCatalog } from "@shared/audit/auditTypeCatalog";
 import { securityLimits } from "@shared/security/securityLimits";
 import type { AppEnv } from "./appEnv";
@@ -52,8 +50,7 @@ export const auditSetup: AuditSetup<AppEnv> = {
     deviceAt: deviceAtOf(c),
   }),
   reasonsOf: auditReasons,
-  skip: (c, { status, code }) =>
-    status === 401 || skippedCodes.has(code ?? "") || c.req.path === screenErrorPath,
+  skip: (_, { status, code }) => status === 401 || skippedCodes.has(code ?? ""),
   now: (c) => c.var.clock().toISOString(),
   newId: (c) => newId(c.var.clock()),
   strict: !import.meta.env.PROD,

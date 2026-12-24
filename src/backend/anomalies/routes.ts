@@ -2,7 +2,7 @@
 // resolved or reviewed, a new parser asked for a sheet no parser reads and, without the automatic request, its sample
 // (RNF-31). Each opens with any permission that sees (or reviews) some kind; inside, only the kinds of the person's
 // (RF-AN-04, ADR-0052 §1). Resolving and asking are audited (ADR-0050): each one-tap way names its own type. A screen's uncaught error comes from anyone signed in (RF-AN-05,
-// RF-AN-07) and is no action of theirs: the audit skips it (app/audit.ts).
+// RF-AN-07) and is no action of theirs: its type is never recorded.
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import { viewerOf } from "@backend/app/anomalies";

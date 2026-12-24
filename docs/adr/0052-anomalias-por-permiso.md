@@ -265,7 +265,8 @@ src/modules/anomalies/
 - `src/frontend/features/anomalies/`: la pantalla con los chips nuevos («Seguridad», «Copias», «Errores») y
   `src/frontend/app/screenErrors.ts`, que instala el atrapador.
 - **Auditoría** (ADR-0050): la anomalía que abre una acción de una persona queda en la entrada de esa acción;
-  «Marcar revisada» y los arreglos de un toque son acciones y se registran. La ruta `screenError` va en `skip` (no es
+  «Marcar revisada» y los arreglos de un toque son acciones y se registran. La ruta `screenError` lleva un tipo declarado
+  `isNeverRecorded`: nunca se registra ni sale en los filtros de Actividad (no es
   una acción de la persona) y lo que abre el sistema solo (errores del servidor, tareas del día) no se registra
   (RF-AU-02).
 
