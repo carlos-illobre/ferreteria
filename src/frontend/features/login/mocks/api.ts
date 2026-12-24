@@ -4,7 +4,7 @@ import { mockDelay } from "@lib/dev/mockDelay";
 import { HttpError } from "@lib/http/HttpError";
 import { mockPermissionsOf } from "@domain/mocks/roles";
 import type { CodeComputer, CodeStep, CodeWait, Device, GoogleResult } from "@modules/signin/shared/types";
-import type { Installation, SignedInAccount } from "@shared/login/types";
+import type { Installation, InstallationAnswer, SignedInAccount } from "@shared/login/types";
 import { securityLimits } from "@shared/security/securityLimits";
 import type { ComputerQr } from "../computerQr";
 import { qrSample } from "./qrSample";
@@ -24,10 +24,9 @@ export const getAccount = async (): Promise<SignedInAccount> => ({
   account: { name: "Usuario de prueba", email: "usuario1@ejemplo.com", initials: "UP" },
   fingerprint: { registeredOn: "02/12" },
   permissions: mockPermissionsOf("usuario1@ejemplo.com"),
-  installation,
 });
 
-export const getInstallation = async (): Promise<{ installation: Installation }> => ({ installation });
+export const getInstallation = async (): Promise<InstallationAnswer> => ({ installation });
 
 // The sample user is always signed in: the computer's Ingreso does not go on to Vender, or it could not be seen.
 export const isSessionSimulated: boolean = true;

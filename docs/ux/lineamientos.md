@@ -96,11 +96,12 @@
 - **[OK]** La franja de preproducción (RF-CF-21) es la misma pieza que la de la demo (`Banner`, tono de la marca),
   con el ícono de advertencia, arriba de todo en todas las pantallas y sin botón para cerrarla. En la compu dice
   «Preproducción: es una copia para probar; lo que hagas acá no cambia los datos del negocio.»; en el celular,
-  «Preproducción: una copia para probar». En el ingreso y en Privacidad aparece cuando el dispositivo ya lo sabe (sin
-  sesión el servidor no dice el ambiente).
+  «Preproducción: una copia para probar». También sin sesión: en el ingreso, en Privacidad y en toda pantalla
+  sin entrar (el servidor dice sin sesión solo qué ambiente es, nada más).
 - **[OK]** El dispositivo recuerda el último ambiente que dijo el servidor: sin conexión abre con su franja. Uno que
-  nunca lo supo no deja trabajar: en lugar de la pantalla, «No se pudo cargar» con «Este dispositivo necesita conexión
-  una vez para empezar.» y «Reintentar»; vuelve a preguntar solo al volver la conexión y al volver a la pestaña.
+  nunca lo supo no muestra ninguna pantalla como la del negocio, tampoco el ingreso: en su lugar, «No se pudo cargar»
+  con «Este dispositivo necesita conexión una vez para empezar.» y «Reintentar»; vuelve a preguntar solo al volver la
+  conexión y al volver a la pestaña.
 - **[OK]** Un servidor que no sabe su ambiente (falta o está mal escrito) tiene su propia franja, en tono urgente: en
   la compu «Atención: no se sabe si esta es la del negocio o una copia para probar. Avisale al responsable.»; en el
   celular, «Atención: no se sabe si es la del negocio».

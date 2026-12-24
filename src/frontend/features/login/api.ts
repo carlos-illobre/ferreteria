@@ -14,7 +14,7 @@ import type {
   Device,
   GoogleResult,
 } from "@modules/signin/shared/types";
-import type { Installation, SignedInAccount } from "@shared/login/types";
+import type { InstallationAnswer, SignedInAccount } from "@shared/login/types";
 import type { ComputerQr } from "./computerQr";
 import { qrPath } from "./qrPath";
 
@@ -22,8 +22,7 @@ import { qrPath } from "./qrPath";
 export const getAccount = (): Promise<SignedInAccount> => http.get("/api/login/account");
 
 // RF-CF-21 (S7 UI-5): which installation answers, also without a session.
-export const getInstallation = (): Promise<{ installation: Installation }> =>
-  http.get("/api/login/installation");
+export const getInstallation = (): Promise<InstallationAnswer> => http.get("/api/login/installation");
 
 // RF-US-07: a session is the server's; only the mocks' is always there.
 export const isSessionSimulated: boolean = false;
