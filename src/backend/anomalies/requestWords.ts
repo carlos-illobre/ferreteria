@@ -81,6 +81,7 @@ const actions: Record<string, string> = {
 const screens: Record<string, string> = {
   admin: "abrir Administración",
   anomalies: "abrir Anomalías",
+  audit: "abrir Actividad",
   backup: "abrir las copias de seguridad",
   catalog: "traer los productos",
   count: "abrir Inventario",
