@@ -107,14 +107,14 @@ describe("the anomaly catalog", () => {
     expect(anomalySeers).toEqual([
       "anomalies.view",
       "backups.manage",
-      "anomalies.errors",
       "anomalies.security",
+      "anomalies.errors",
     ]);
     expect(anomalyReviewers).toEqual([
       "anomalies.resolve",
       "backups.manage",
-      "anomalies.errors",
       "anomalies.security",
+      "anomalies.errors",
     ]);
   });
 
