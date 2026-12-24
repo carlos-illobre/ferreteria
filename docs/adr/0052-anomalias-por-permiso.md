@@ -172,7 +172,8 @@ errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tr
   fuera de los límites de RNF-30: las pantallas validan con los mismos esquemas). `answerError` llama
   `recordRefusal(db, setup, { userId, where, code, limiter, now })`; una por cuenta, tipo y día, con cantidad y las
   rutas (cada una con sus veces, hasta 20), y con el mismo tope por hora de §4 para cada cuenta. Sin sesión no hay
-  cuenta: no abre nada. Va
+  cuenta: no abre nada; tampoco un permiso que la persona tiene y espera confirmar, que por dentro se rechaza como
+  `no_permission` antes de pedir la confirmación. Va
   solo a Anomalías, no a la auditoría (RF-AU-11).
   `confirm_needed`, los 409 de choque, las reglas del negocio y las confirmaciones fallidas o canceladas van solo a la
   auditoría.

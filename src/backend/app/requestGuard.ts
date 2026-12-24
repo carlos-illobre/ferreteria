@@ -40,7 +40,7 @@ export const answerError = createAnswerError<AppEnv>({
   onAnswered: ({ isFailure, route, code, error, status }, c) =>
     isFailure
       ? recordFailure(c.var, { where: route, error, status })
-      : recordSuspicious(c, { where: route, code }),
+      : recordSuspicious(c, { where: route, code, error }),
 });
 
 export const apiVersionCheck = createApiVersionCheck({ current: apiVersion });
