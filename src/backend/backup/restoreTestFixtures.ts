@@ -6,6 +6,7 @@ import type { Migration } from "kysely/migration";
 import type { BackupCopyKind } from "@shared/backup/types";
 import { migrationFiles } from "@backend/db/migrationFiles";
 import type { Database } from "@backend/db/schema";
+import { readAccessNow, withAccessNow } from "./accessNow";
 import { addSupplier, copyBench, type CopyBench } from "./copyFixtures";
 import type { FakeDriveFile } from "./drive/fakeDriveFiles";
 import { runCopy } from "./runCopy";
@@ -88,3 +89,14 @@ export const withMigration = (up: Migration["up"]): Record<string, Migration> =>
   ...migrationFiles,
   "209912312359_prueba_nueva": { up },
 });
+
+// A .json as `bajar` leaves it, of an installation where nothing changed after the copy: preproduction asks for it
+// (S7 SRV-2).
+export const broughtManifest = async (
+  bench: CopyBench,
+  target: { app?: string; environment: string },
+): Promise<Record<string, unknown>> => {
+  const [json] = fileNamed(bench, ".json") as [FakeDriveFile];
+  const accessNow = await readAccessNow(bench.db, new Date("2026-12-21T04:00:00.000Z"));
+  return { ...(JSON.parse(withAccessNow(json.bytes, accessNow)) as object), ...target };
+};

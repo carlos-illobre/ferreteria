@@ -4,10 +4,11 @@
 // (locked or not: that fingerprint unlocks it), and the computer going in. The Origin check still guards the
 // actions (ADR-0043 §4); the failed attempts are limited per IP. Coming in, unlocking, approving and confirming go
 // to the audit (RF-AU-09, RF-AU-10): the sign-in module leaves the session in the context, so an account nobody let
-// in leaves nothing; asking for a challenge, a code or Google's address is a step, not an action.
+// in leaves nothing. And which installation this is (RF-CF-21; S7 UI-5): one of three words. Asking for a challenge, a code or Google's address is a step, not an action.
 import { Hono } from "hono";
 import { audit } from "@backend/app/audit";
 import type { AppEnv } from "@backend/app/appEnv";
+import { installationNow } from "@backend/app/installationNow";
 import { signin } from "@backend/app/signin";
 import { validBody } from "@modules/request-guard/server/validBody";
 import {
@@ -17,9 +18,11 @@ import {
   codeWaitSchema,
   computerCodeSchema,
 } from "@modules/signin/shared/schemas";
+import type { InstallationAnswer } from "@shared/login/types";
 import { auditGoogleReturn } from "./auditGoogleReturn";
 
 export const publicRoutes = new Hono<AppEnv>()
+  .get("/installation", (c) => c.json<InstallationAnswer>({ installation: installationNow() }))
   .get("/google", (c) => signin.startGoogle(c))
   .get("/google/callback", audit("login.signedInGoogle"), async (c) =>
     auditGoogleReturn(await signin.finishGoogle(c)),

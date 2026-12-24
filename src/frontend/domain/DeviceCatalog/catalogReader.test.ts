@@ -44,7 +44,7 @@ describe("who may read it (ADR-0047 §3, RNF-29)", () => {
 
   it("S1 UI-1 RNF-29: an account that may no longer read it forgets the copy and the rows, and asks nothing", async () => {
     const { api, db, device } = await fresh();
-    vi.mocked(db.readCatalog).mockResolvedValueOnce({ version: 4, rows: [first] });
+    vi.mocked(db.readCatalog).mockResolvedValueOnce({ databaseId: "invented", version: 4, rows: [first] });
     await device.syncCatalog();
     vi.clearAllMocks();
     await device.catalogReader(false, false);
@@ -62,7 +62,7 @@ describe("who may read it (ADR-0047 §3, RNF-29)", () => {
     await device.catalogReader(true, true);
     expect(db.deleteCatalog).toHaveBeenCalledOnce();
     vi.mocked(db.readCatalog).mockResolvedValueOnce(null);
-    vi.mocked(api.getFull).mockResolvedValueOnce({ version: 7, rows: [second] });
+    vi.mocked(api.getFull).mockResolvedValueOnce({ databaseId: "invented", version: 7, rows: [second] });
     await device.syncCatalog();
     expect(idsOf(device.deviceRows.value)).toEqual([second.id]);
   });

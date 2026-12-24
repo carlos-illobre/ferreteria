@@ -11,6 +11,7 @@ import { qrSample } from "./qrSample";
 
 // RF-CF-21: ?ambiente=preproduccion on the first address opened, as the server of preproduction would say it.
 const isPreproduction = new URLSearchParams(globalThis.location?.search).get("ambiente") === "preproduccion";
+const installation = isPreproduction ? "preproduction" : "usual";
 
 // The invented user of the previews; never personal data (docs/ux/lineamientos.md). Like the first invented user of
 // the common data, its roles let it do everything (ADR-0047 §6).
@@ -18,7 +19,7 @@ export const getAccount = async (): Promise<SignedInAccount> => ({
   account: { name: "Usuario de prueba", email: "usuario1@ejemplo.com", initials: "UP" },
   fingerprint: { registeredOn: "02/12" },
   permissions: mockPermissionsOf("usuario1@ejemplo.com"),
-  isPreproduction,
+  installation,
 });
 
 // The sample user is always signed in: the computer's Ingreso does not go on to Vender, or it could not be seen.
