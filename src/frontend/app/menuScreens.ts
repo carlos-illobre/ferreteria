@@ -1,11 +1,10 @@
 // The screens of a menu section, each with what opens it: its tabs, or the section itself (RF-US-22).
-import type { PermissionId } from "@modules/access/shared/types";
-import type { MenuSection } from "./menu";
+import type { MenuSection } from "@modules/ui-kit/client/frame/types";
+import type { MenuOpener } from "./menu";
 
-export interface MenuScreen {
+export interface MenuScreen extends MenuOpener {
   id: string;
-  permissions: readonly PermissionId[];
 }
 
-export const menuScreens = (section: MenuSection): readonly MenuScreen[] =>
+export const menuScreens = (section: MenuSection<MenuOpener>): readonly MenuScreen[] =>
   section.tabs ?? [{ id: section.id, permissions: section.permissions }];

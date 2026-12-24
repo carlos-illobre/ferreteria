@@ -1,0 +1,26 @@
+// RF-US-22 RF-US-24: the menu shows only what the person may open, whatever opens it.
+import { describe, expect, it } from "vitest";
+import { testMenu, testSetup } from "./frameFixtures";
+import { shownSections } from "./shownSections";
+
+const shownWith = (...doors: string[]): string[] =>
+  shownSections(testMenu, testSetup(new Set(doors)).canOpen).map(({ id, tabs }) =>
+    tabs ? `${id}:${tabs.map((tab) => tab.id).join(",")}` : id,
+  );
+
+describe("shownSections", () => {
+  it("RF-US-22: only the sections that open, and of a section with tabs, the tabs that open", () => {
+    expect(shownWith("home", "loans")).toEqual(["home", "shelves:loans"]);
+  });
+
+  it("RF-US-22: a section none of whose tabs opens is not there", () => {
+    expect(shownWith("help")).toEqual(["help"]);
+    expect(shownWith()).toEqual([]);
+  });
+
+  it("RF-US-24: with everything open, the same sections, their counts still read on each render", () => {
+    const sections = shownSections(testMenu, () => true);
+    expect(sections.every((section, index) => section === testMenu[index])).toBe(true);
+    expect(sections).toHaveLength(testMenu.length);
+  });
+});

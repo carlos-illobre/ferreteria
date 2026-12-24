@@ -1,11 +1,6 @@
-// Navigates to a screen by id (menu sections go to their first tab).
+// Navigates to a screen by id.
 import { useNavigate } from "@lib/router/useNavigate";
+import { goToScreen } from "@modules/ui-kit/client/frame/goToScreen";
 import { screens } from "./screens";
 
-export const useGo = (): ((screenId: string) => void) => {
-  const navigate = useNavigate();
-  return (screenId) => {
-    const screen = screens.find(({ id }) => id === screenId);
-    if (screen) navigate(screen.path);
-  };
-};
+export const useGo = (): ((screenId: string) => void) => goToScreen(screens, useNavigate());

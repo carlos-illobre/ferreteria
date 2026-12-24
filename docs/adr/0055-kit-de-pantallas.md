@@ -55,9 +55,10 @@ src/modules/ui-kit/client/     Preact, browser only: the screens import it, the 
   motion/isMotionReduced.ts
   storage/                     localValue, sessionValue, storedValue, memoryStorage, keepStorageApart
   store/                       createSelection, useStore, useLoaded, loadFailure, runHook
-  frame/                       the app frame (ADR-0009): createFrame, DesktopFrame, PhoneFrame, Sidebar, SideItem,
-                               MoreButton, BottomBar, FrameTabs, BackLink, CompactHead, useScreenEnter, useMoreOpen,
-                               shownSections, sectionOf, firstScreenOf, findScreen, types
+  frame/                       the app frame (ADR-0009): createFrame, framePartsOf, frameViewOf, DesktopFrame,
+                               PhoneFrame, FrameBands, Sidebar, SideItem, MoreButton, BottomBar, FrameTabs, BackLink,
+                               CompactHead, useScreenEnter, useMoreOpen, usePublishedHeight, shownSections, sectionOf,
+                               firstScreenOf, findFrameScreen, goToScreen, frameProps, types
   THIRD-PARTY.md               Lucide 0.460 (ISC) and the fonts (OFL 1.1), with their notices
 ```
 - **Regla del módulo hoja (vale para todo módulo):** un módulo puede depender de un **módulo hoja**, uno sin
@@ -69,8 +70,10 @@ src/modules/ui-kit/client/     Preact, browser only: the screens import it, the 
   `lib/frame/isTopPage.ts`; de `app/`: `menu.ts` (los datos del menú), `screens.ts` y `routes/`, `AppFrame.tsx` (las capas
   de sesión, confirmación, teléfono vinculado y foto), `shownMenu.ts` (llama a `shownSections` con `canDo`),
   `menuCounts.ts`, `menuEntryOf.ts`, `menuScreens.ts`, `homeScreen.ts`, `lackingOf.ts`, `namedLacking.ts`,
-  `grantAskOf.ts`, `session.ts`, `useGo.ts` (pasa a `frame.useGo`), `dev/` (la galería `/dev/ui`), `demo/`; de
-  `app/frame/`: `HeaderButtons`, `FrameBanners`, `PublicDemo*`, `ScreenLacking`, `ScreenLoadFailed`, `SessionLayer`,
+  `grantAskOf.ts`, `session.ts`, `findScreen.ts` y `useGo.ts` (llaman a `findFrameScreen` y `goToScreen` con sus
+  pantallas), `canOpen.ts`, `dev/` (la galería `/dev/ui`), `demo/`; de
+  `app/frame/`: `HeaderButtons`, `FrameBanners`, `EnvironmentBanner`, `PublicDemoBanner`, `BandStage` (lo que va sin
+  marco), `ScreenBody`, `useMoreFoot`, `ScreenLacking`, `ScreenLoadFailed`, `SessionLayer`,
   `ConfirmLayer`, `Lazy*`, `ReportDialog`, `ReportShots`, `SidebarFoot`, `UserButton` y sus `.ts` (`frameAlerts`,
   `grantTexts`, `useGranters`, `useLacking`, `confirmWithGoogle`, `useFingerprintConfirm`, `createReportOpening`,
   `useReportShots`, `devStates`). El logo sigue en `domain/Brand/`.
@@ -87,11 +90,11 @@ Ferrebress, en `app/main.tsx`: `toastSettings.isCancelled = (e) => e instanceof 
 mismos valores por defecto en castellano. Las claves del navegador no cambian (`ui-mode`, `ui-palette`, `ui-motion`,
 `frame-collapsed`, `frame-more`, bajo el prefijo del build): nadie pierde su modo, paleta ni menú minimizado.
 
-**Marco** (`client/frame/createFrame.ts`), genérico en `T`, lo que abre cada entrada:
+**Marco** (`client/frame/createFrame.tsx`), genérico en `T`, lo que abre cada entrada:
 ```ts
 type MenuTab<T> = { id: string; name: string; count?: number | undefined } & T
 type MenuSection<T> = { id: string; name: string; short?: string; icon: IconName; key: string; count?: number | undefined; isMore?: boolean }
-  & ({ tabs: MenuTab<T>[] } | ({ tabs?: never } & T))
+  & (({ tabs: MenuTab<T>[] } & { [K in keyof T]?: never }) | ({ tabs?: never } & T))
 interface FrameScreen { id: string; path: string; title: string; parent?: string; isFrameless?: boolean }
 interface FrameSetup<T> {
   menu: MenuSection<T>[];                       // counts as getters, read while rendering
@@ -99,20 +102,24 @@ interface FrameSetup<T> {
   canOpen: (entry: T) => boolean;               // read while rendering: follows the permissions (RF-US-24)
   useNavigate: () => (path: string) => void;    // the host's router (Ferrebress: lib/router, preact-iso)
   brand: { name: string; mark: Shade; logo: Shade };       // Shade = { light: url; dark: url }
-  Bands: ComponentType;                         // the bands over the header (FrameBanners)
+  Bands: ComponentType;                         // the bands over the header (FrameBanners); the frame measures them
   HeaderButtons: ComponentType<{ title: string }>;
-  SidebarFoot: ComponentType;
-  moreFoot: () => MenuItem[];                   // the phone's «Más» after its separator («Salir»)
+  SidebarFoot: ComponentType<{ isCollapsed: boolean }>;
+  useMoreFoot: () => MenuItem[];                // a hook: the phone's «Más» after its separator («Salir»)
   ScreenBody: ComponentType<{ screenId: string; children: ComponentChildren }>;  // ScreenLacking + ScreenLoadFailed
 }
-createFrame(setup) → { Frame, useGo, findScreen, sectionOf, shownSections }
+createFrame(setup) → Frame                      // a component: <Frame path={path}>{screen}</Frame>
 ```
 - `Frame({ path, children })` elige `DesktopFrame` o `PhoneFrame` con `useViewport`, arma título (`screenTitle` o el de
-  la ruta, o `brand.name`), pestaña y «volver» como hoy `AppFrame.frameOf`.
-- `shownSections()` es la regla genérica de hoy `shownMenu` con `canOpen`; `FrameTabs` sigue filtrando las pestañas de
-  la sección completa, como hoy.
+  la ruta, o `brand.name`), pestaña y «volver» (`frameViewOf`).
+- `shownSections(menu, canOpen)`, `findFrameScreen(screens, path)` y `goToScreen(screens, navigate)` son funciones
+  aparte: el anfitrión las llama sin cargar el marco (su sesión busca la pantalla de la dirección y sus pruebas del menú
+  corren sin página). `FrameTabs` filtra las pestañas de la sección completa, aunque la pantalla abierta no se pueda
+  abrir.
 - Ferrebress arma todo en un archivo, `app/frameSetup.ts`, con `T = { permissions: readonly PermissionId[] }` y
   `canOpen = (entry) => canDo(...entry.permissions)`: `menu.ts` no cambia sus datos.
+- El marco mide las franjas del anfitrión y publica su alto (`--frame-bands`, 0 en `tokens.css`): las piezas que tapan la
+  pantalla (`Page`, `Drawer`, `Gate`) empiezan debajo.
 - El marco no conoce permisos, sesión, demo ni reportes: llegan como componentes. Sus textos fijos («Menú», «Más»,
   «Agrandar el menú», «Minimizar el menú») quedan en castellano, como los de `lib/ui`.
 
@@ -162,9 +169,9 @@ rutas. Ninguna librería nueva.
 | `src/frontend/lib/store/*` | `src/modules/ui-kit/client/store/` |
 | `src/frontend/lib/router/useNavigate.ts`, `app/routePath.ts` | quedan en Ferrebress (usan `preact-iso`); el marco recibe `useNavigate` en su `setup` |
 | `src/frontend/lib/ui/**` (79 carpetas e `index.ts`) | `src/modules/ui-kit/client/ui/` (+ `Toast/toastSettings.ts`) |
-| `app/frame/{DesktopFrame,PhoneFrame,Sidebar,SideItem,MoreButton,BottomBar,FrameTabs,BackLink,CompactHead}.tsx` y sus `.module.css`, `useScreenEnter.ts`, `useMoreOpen.ts`, `frameProps.ts` | `src/modules/ui-kit/client/frame/` (sin `Brand` fijo ni «Salir»: llegan del `setup`) |
-| `app/{sectionOf,firstScreenOf,findScreen}.ts`, la regla de `app/shownMenu.ts`, los tipos de `app/menu.ts` | `src/modules/ui-kit/client/frame/` (`shownSections`, `types.ts`) |
-| `app/AppFrame.tsx`, `app/menu.ts` (datos), `app/shownMenu.ts`, `app/useGo.ts` | quedan en Ferrebress, armados con `app/frameSetup.ts` (nuevo) |
+| `app/frame/{DesktopFrame,PhoneFrame,Sidebar,SideItem,MoreButton,BottomBar,FrameTabs,BackLink,CompactHead}.tsx` y sus `.module.css`, `useScreenEnter.ts`, `useMoreOpen.ts`, `frameProps.ts` | `src/modules/ui-kit/client/frame/` (sin `Brand` fijo ni «Salir»: llegan del `setup`; lo del pie de `Sidebar.module.css` queda en `app/frame/SidebarFoot.module.css`) |
+| `app/{sectionOf,firstScreenOf}.ts`, la regla de `app/findScreen.ts`, `app/useGo.ts` y `app/shownMenu.ts`, los tipos de `app/menu.ts`, la medida de `FrameBanners` | `src/modules/ui-kit/client/frame/` (`findFrameScreen`, `goToScreen`, `shownSections`, `FrameBands`, `types.ts`) |
+| `app/AppFrame.tsx`, `app/menu.ts` (datos), `app/shownMenu.ts`, `app/findScreen.ts`, `app/useGo.ts` | quedan en Ferrebress, armados con `app/frameSetup.ts` (nuevo) |
 | `lib/http`, `lib/events`, `lib/image`, `lib/privacy`, `lib/dev`, `lib/frame` y el resto de `app/frame/` | quedan en Ferrebress |
 
 ### 6. Pasos (cada uno, una tarjeta futura)
@@ -181,7 +188,7 @@ regla de horario: cada paso que mueve archivos corre sin otro PR abierto sobre `
 | U3 | Pruebas de los `.ts` de las piezas, salvo el tablero: `Toast`, `Overlay`, `Popover`, `Calendar`, `ViewSwitch`, `Segmented`, `CameraView`, `useRowAdded` y los ganchos sueltos (~1.000 renglones); sin mover nada | M | Solo agrega pruebas: capturas y e2e iguales |
 | U4 | Pruebas de los `.ts` del tablero (`Board/`, ~1.100 renglones); sin mover nada | M | Igual que U3 |
 | U5 | Mover `lib/ui` (79 carpetas) a `client/ui`; `toastSettings` en lugar de `HttpError`; ~540 archivos | L (mecánico) | Las 330 capturas; `sendWithUndo.test.ts` con un error inventado; e2e de «Deshacer» y «Reintentar»; la galería `/dev/ui` abierta a mano |
-| U6 | `client/frame`: `createFrame`, `app/frameSetup.ts`, `AppFrame` lo usa; pruebas de `shownSections`, `sectionOf`, `firstScreenOf`, `findScreen`, `useScreenEnter`, `useMoreOpen` | M | Capturas de cada pantalla en computadora y celular (menú, «Más», pestañas, volver); `shownMenu.test.ts` y `homeScreen.test.ts` iguales; e2e `permissions.spec.ts`, `everyScreen.spec.ts` |
+| U6 | `client/frame`: `createFrame`, `app/frameSetup.ts`, `AppFrame` lo usa; pruebas de todo `.ts` de la carpeta | M | Capturas de cada pantalla en computadora y celular (menú, «Más», pestañas, volver); `shownMenu.test.ts` y `homeScreen.test.ts` iguales; e2e `permissions.spec.ts`, `everyScreen.spec.ts` |
 | U7 | Cierre: README de los dos módulos «extraído», `THIRD-PARTY.md`, `TERCEROS.md`, rutas en ADR-0007, 0008, 0012, 0013 y `CONVENTIONS.md` | S | Solo documentos y rutas |
 
 **Qué prueba en cada paso que la pantalla no cambió:**
@@ -214,7 +221,7 @@ regla de horario: cada paso que mueve archivos corre sin otro PR abierto sobre `
 | `lib/store/{createSelection,useLoaded,useStore}.test.ts` | `ui-kit/client/store/` | CU-03, CU-17, RF-GE-01 |
 | `lib/storage/{storedValue,memoryStorage}.test.ts` | `ui-kit/client/storage/` | RF-US-14 |
 | `lib/ui/Toast/sendWithUndo.test.ts` | `ui-kit/client/ui/Toast/`, con un error inventado en lugar de `httpFailure` | RF-GE-05, RF-US-29, RNF-08 |
-| — | `ui-kit/client/frame/shownSections.test.ts` y las de `sectionOf`, `firstScreenOf`, `findScreen`, `useScreenEnter`, `useMoreOpen`, con un menú inventado | RF-US-22, RF-US-24, CU-06 |
+| — | una por cada `.ts` de `ui-kit/client/frame/`, con un menú inventado (`frameFixtures.ts`) | RF-US-22, RF-US-24, CU-06 |
 | — | pruebas nuevas de `lib/format` (U1) | el CU de la pantalla que usa cada función: CU-06 (`foldText`, `hasWords`), CU-11 (`formatDecimal`, `parseDecimal`, `formatPercent` del inventario), CU-12 (`formatPercent` de pedidos), CU-10 (`countText`, `parseMoney`) |
 | — | pruebas nuevas de `theme`, `fade`, `isMotionReduced` (U2) | ADR-0007, ADR-0014, RF-US-14 |
 | — | pruebas nuevas de los `.ts` de las piezas (U3, U4) | las de cada pieza: RF-GE-02, RF-GE-05, RNF-08 (avisos), CU-10, CU-12 (calendario), CU-03, CU-17 (tablero, «Lista \| Tablero»), RF-VE-01, RF-GE-06 (cámara) |

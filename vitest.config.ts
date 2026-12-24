@@ -31,7 +31,7 @@ export default defineConfig({
         "src/frontend/domain/Access/**/*.ts",
         // RNF-29 (S6 UI-2, UI-4): what the tab keeps for a person, only for that person.
         "src/frontend/domain/KeptForPerson/**/*.ts",
-        "src/frontend/app/{menu,menuScreens,menuEntryOf,shownMenu,homeScreen,lackingOf,grantAskOf,namedLacking,environment,dropLost,screenPlace}.ts",
+        "src/frontend/app/{menu,canOpen,menuScreens,menuEntryOf,shownMenu,homeScreen,lackingOf,grantAskOf,namedLacking,environment,dropLost,screenPlace}.ts",
         // RF-AN-05: the page's uncaught errors.
         "src/frontend/app/screenErrors.ts",
         "src/frontend/app/frame/createReportOpening.ts",

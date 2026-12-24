@@ -49,8 +49,10 @@ client/   Preact and the browser; only the host's screens import it, never its s
   motion/isMotionReduced.ts
   storage/           localValue, sessionValue, storedValue, memoryStorage, keepStorageApart
   store/             useLoaded, loadFailure, createSelection, useStore, runHook
-  frame/createFrame.ts   createFrame(setup) → { Frame, useGo, findScreen, sectionOf, shownSections }
+  frame/createFrame.tsx   createFrame(setup) → Frame, a component: <Frame path={path}>{screen}</Frame>
   frame/types.ts     MenuSection<T>, MenuTab<T>, FrameScreen, FrameSetup<T>
+  frame/             also for the host, without loading the frame: shownSections(menu, canOpen),
+                     findFrameScreen(screens, path), goToScreen(screens, navigate)
 THIRD-PARTY.md       Lucide 0.460 icons (ISC) and the fonts (SIL OFL 1.1), with their notices
 ```
 
@@ -68,20 +70,23 @@ THIRD-PARTY.md       Lucide 0.460 icons (ISC) and the fonts (SIL OFL 1.1), with 
 4. **Mount once:** `ToastStack` and `Tooltips`, next to the router.
 5. **Frame:** one file of the host builds the setup and calls `createFrame`:
    ```ts
-   const frame = createFrame<{ permissions: readonly string[] }>({
+   const Frame = createFrame<{ permissions: readonly string[] }>({
      menu,                 // MenuSection<T>[]: id, name, short?, icon, key, count? (a getter), isMore?, tabs? | T
      screens,              // { id, path, title, parent?, isFrameless? }[]
      canOpen: (entry) => entry.permissions.every((id) => mine.has(id)),   // read while rendering
      useNavigate,          // () => (path) => void, from the host's router
      brand: { name: "Mi app", mark: { light, dark }, logo: { light, dark } },
-     Bands, HeaderButtons, SidebarFoot,   // the host's components (bands, header buttons, the menu's foot)
-     moreFoot: () => [{ icon: "log-out", label: "Salir", isDanger: true, onClick: signOut }],
+     Bands, HeaderButtons, SidebarFoot,   // the host's components (bands, header buttons, the menu's foot, told isCollapsed)
+     useMoreFoot: () => [{   // a hook, called while rendering
+       icon: "log-out", label: "Salir", isDanger: true, onClick: signOut }],
      ScreenBody,           // wraps each screen: «no permission», «could not load»
    });
    ```
-   Every route renders inside `<frame.Frame path={path}>`; a screen with `isFrameless` goes without it. Screens fill
+   Every route renders inside `<Frame path={path}>`; a screen with `isFrameless` goes without it. Screens fill
    the header with `<Fill name="head-actions">` and `<Fill name="head-more">`, and the phone's action bar with
-   `ActionBar`. `frame.useGo()(screenId)` navigates by id (a section goes to its first tab).
+   `ActionBar`. `goToScreen(screens, useNavigate())(screenId)` navigates by id. The frame
+   publishes the height of `Bands` as `--frame-bands`: the pieces that cover the screen (`Page`, `Drawer`, `Gate`) start
+   under them.
 6. **Look:** the host's own CSS uses only `var(--x)` from `theme/tokens.css`; the breakpoint is 900 px (`useViewport`).
 
 ## Tests
