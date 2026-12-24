@@ -1,5 +1,5 @@
 // GET /api/anomalies/anomalies (CU-03, RF-AN-01): the anomalies the person sees (the anomalies module's list: open
-// ones first and newest first), with what each shows to decide, who and when, and how it was reviewed or closed.
+// ones first and newest first), with what each shows to decide, who and when, how it was reviewed or closed and how this person reviews it.
 import type { Kysely } from "kysely";
 import { anomalySetup } from "@backend/app/anomalies";
 import { businessDay } from "@backend/app/businessDay";
@@ -12,6 +12,7 @@ import { daysBetween } from "@modules/es-ar/shared/daysBetween";
 import { anomalyLooks } from "./anomalyLooks";
 import { anomalyFacts, type FactsLookup } from "./anomalyFacts";
 import { closedOn, reviewOf } from "./anomalyReview";
+import { reviewModeOf } from "./reviewModeOf";
 
 type Db = Kysely<Database>;
 
@@ -22,6 +23,7 @@ interface Shown {
   now: Date;
   lookup: FactsLookup;
   emails: Map<string, string>;
+  viewer: AnomalyViewer;
 }
 
 const emailsOf = async (db: Db, rows: AnomalyRow[]): Promise<Map<string, string>> => {
@@ -35,7 +37,7 @@ const emailsOf = async (db: Db, rows: AnomalyRow[]): Promise<Map<string, string>
   return new Map(users.map(({ id, email }) => [id, email]));
 };
 
-const anomalyOf = (row: AnomalyRow, { now, lookup, emails }: Shown): Anomaly => {
+const anomalyOf = (row: AnomalyRow, { now, lookup, emails, viewer }: Shown): Anomaly => {
   // The module lists only the catalog's kinds.
   const type = row.kind as AnomalyType;
   const facts = {
@@ -51,6 +53,7 @@ const anomalyOf = (row: AnomalyRow, { now, lookup, emails }: Shown): Anomaly => 
     daysAgo: daysBetween(row.day, businessDay(now)),
     who: (row.userId && emails.get(row.userId)) ?? SYSTEM,
     review: reviewOf({ ...row, type }, now),
+    ...reviewModeOf(row.kind, viewer),
   };
 };
 
@@ -64,5 +67,5 @@ export const anomaliesScreen = async (
     rows.map(({ data }) => data),
   );
   const emails = await emailsOf(db, rows);
-  return { anomalies: rows.map((row) => anomalyOf(row, { now, lookup, emails })) };
+  return { anomalies: rows.map((row) => anomalyOf(row, { now, lookup, emails, viewer })) };
 };

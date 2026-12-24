@@ -2510,7 +2510,7 @@ hecha
 - **Listo cuando:** el responsable aprueba las capturas (compu y celular, claro y oscuro) y las visuales nuevas están en
   `tests/visual/anomalies.spec.ts` y en la de Administración.
 
-**X4 · Cada persona ve sus tipos** (RF-AN-04, RF-RE-02, RF-US-22, RF-US-29; ADR-0052 §1 y §9, paso 3) — M · pendiente
+**X4 · Cada persona ve sus tipos** (RF-AN-04, RF-RE-02, RF-US-22, RF-US-29; ADR-0052 §1 y §9, paso 3) — M · hecha
 - **Depende de:** X3 y D9.
 - **Lee:** ADR-0052 §1, ADR-0047 §1, §3 y §6; permisos.md («Propuestos»); `src/backend/app/anomalies.ts`,
   `src/backend/anomalies/`, `src/backend/reports/reportsScreen.ts`, `src/backend/reading/routes.ts`; `app/menu.ts`,

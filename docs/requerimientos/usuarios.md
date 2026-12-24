@@ -78,7 +78,8 @@
     Administrador y quitar cuentas que tienen un rol fijo. Ningún
     otro rol puede tener un permiso exclusivo. No incluye las pantallas del negocio ni Administración.
   - **Administrador:** administra el sistema. Empieza con «Parámetros», «Autorizar correos», «Roles», «Dar roles» y
-    «Darse roles»: Administración entera, y crear, cambiar, borrar y dar los roles que no son fijos. No incluye los
+    «Darse roles»: Administración entera, y crear, cambiar, borrar y dar los roles que no son fijos; y con «Errores de
+    la aplicación» (RF-AN-04). No incluye los
     permisos del negocio (vender, caja, reportes…). Empieza con «Darse roles» para que en un negocio de una sola
     persona la cuenta de la instalación pueda armarse un rol para vender y dárselo; el SuperAdministrador se lo
     puede sacar al rol Administrador, y entonces un Administrador mantiene el sistema sin darse acceso al negocio. Sus permisos solo los cambia quien tiene «Cambiar el rol

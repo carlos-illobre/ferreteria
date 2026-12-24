@@ -20,6 +20,14 @@ const appWith = async (): Promise<{ app: Hono<AccessEnv>; db: Db }> => {
   const app = new Hono<AccessEnv>()
     .get("/owner", allow("fixed.giveBoss"), (c) => c.json("seen"))
     .post("/owner", allow("fixed.giveBoss"), (c) => c.json("given"))
+    .post("/know", allow("people.manage"), (c) =>
+      c.json(
+        ["fixed.giveBoss", "notes.edit"].map((id) => [
+          c.var.permissions.has(id),
+          c.var.heldPermissions.has(id),
+        ]),
+      ),
+    )
     .post("/remove", allow.anyOf("people.manage", "fixed.removeAccount"), (c) => {
       requirePermission({}, { userId: "u1", permissions: c.var.permissions }, c.req.header("asks") ?? "");
       return c.json("removed");
@@ -84,6 +92,19 @@ describe("RF-US-29: a change of power asks for a recent proof of who acts", () =
       code: "no_permission",
       permission: "notes.edit",
     });
+  });
+
+  it("ADR-0047 §8: a pending one is not among the usable ones, but the action knows the person holds it", async () => {
+    const { app, db } = await appWith();
+    await addTestRole(db, "people", ["people.manage"]);
+    await giveDirect(db, "u1", ["owner", "people"]);
+    expect(await ask(app, "/know", post())).toEqual([
+      200,
+      [
+        [false, true],
+        [false, false],
+      ],
+    ]);
   });
 
   it("ADR-0047 §8: an action holding only the pending one of anyOf asks to confirm", async () => {

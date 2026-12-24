@@ -294,7 +294,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   (`secretsDirOf(filesDir)`, folder 700, files 600; `writeSecret` renames a temporary file, `deleteSecret`), never in
   the database. A new one is a line of its list, with its env fallback; `readSecret` reads the file and, if there is
   none, env. The value never goes to a log, an error nor an answer.
-- Shared by several features in `app/`: `personName` (who acted, in a notice: the Google name, never the email), `openAnomaliesOf` (the open anomalies, Reportes and the menu),
+- Shared by several features in `app/`: `personName` (who acted, in a notice: the Google name, never the email), `openAnomaliesOf` (the open anomalies of the kinds the person sees, Reportes and the menu),
   `countSales` and `countProgress` (Inventario's progress, also in Reportes), `githubIssues` (the parser
   requests' issues: open, closed, comment; RF-LP-04), `readShopHours` (the shop's hours: Administración and the
   copies) and `shopHoursChanged` (`listen` once at start, `emit` after saving the hours commits: the copies' timer
@@ -388,6 +388,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Costo fijo / Categoría que no se borra («Otros») | fixedCost / `keptCategory` |
 | Anomalía / Lo que guarda cada tipo | anomaly / the kind's `data` (`anomalyKindsById`, `TypedAnomaly`) |
 | Tipo de anomalía / Cuántas veces pasó | `anomalyKind` (`declareKind`, `anomalyCatalog`) / `occurrences` |
+| Permisos que ven algún tipo / que lo revisan / el que ve uno («Ver») / Cómo la revisa la persona | `anomalySeers` / `anomalyReviewers` / `anomalySeerOf` / `reviewMode` |
 | Camino sugerido / el otro (de una anomalía) | `way: "main"` / `"other"` |
 | Usar el precio de la factura | `keepInvoicePrice` (`invoice_cost`) |
 | Volver a contar (pedido desde Anomalías) | `askRecount` (`recount`) |

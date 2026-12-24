@@ -41,6 +41,7 @@ export const mockRoles: Omit<Role, "people">[] = [
       "fixed.removeAccount",
       "backups.manage",
       "secrets.manage",
+      "anomalies.security",
       "fixed.editAdmin",
     ],
     version: 1,
@@ -50,7 +51,14 @@ export const mockRoles: Omit<Role, "people">[] = [
     id: "admin",
     name: "Administrador",
     description: fixedRoleTexts.admin,
-    permissions: ["params.edit", "users.manage", "users.roles", "users.rolesSelf", "roles.manage"],
+    permissions: [
+      "params.edit",
+      "users.manage",
+      "users.roles",
+      "users.rolesSelf",
+      "roles.manage",
+      "anomalies.errors",
+    ],
     version: 1,
     fixed: "admin",
   },
@@ -101,11 +109,21 @@ export const mockUserRoles: Record<string, string[]> = {
 export const peopleWith = (roleId: string): number =>
   Object.values(mockUserRoles).filter((roles) => roles.includes(roleId)).length;
 
-// ADR-0047 §2: what an account may do, the permissions of its roles (the sample session's, features/login/mocks).
-export const mockPermissionsOf = (email: string): string[] => [
+const permissionsOfRoles = (email: string): string[] => [
   ...new Set(
     mockRoles
       .filter(({ id }) => mockUserRoles[email]?.includes(id))
       .flatMap(({ permissions }) => permissions),
   ),
 ];
+
+// The sample account's permissions, when a visual test starts it with some that no invented role has alone (this
+// tab's «mock-permissions», a JSON list): «Ver anomalías» without «Resolver anomalías» (RF-AN-04).
+const samplePermissions = (email: string): string[] | null => {
+  const kept = email === "usuario1@ejemplo.com" ? sessionValue.read("mock-permissions") : null;
+  return kept ? (JSON.parse(kept) as string[]) : null;
+};
+
+// ADR-0047 §2: what an account may do, the permissions of its roles (the sample session's, features/login/mocks).
+export const mockPermissionsOf = (email: string): string[] =>
+  samplePermissions(email) ?? permissionsOfRoles(email);
