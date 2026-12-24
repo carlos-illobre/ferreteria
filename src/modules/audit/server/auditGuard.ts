@@ -8,6 +8,7 @@ import { createMiddleware } from "hono/factory";
 import type { AuditReason, AuditTypeDeclaration, AuditTypeId } from "../shared/types";
 import { newAction, type ActionContext, type ActionStorage } from "./actionContext";
 import type { AuditEnding, AuditSetup } from "./auditSetup";
+import { mergeReplaced } from "./mergeReplaced";
 import { sealEntry } from "./sealEntry";
 
 export interface AuditOptions {
@@ -35,7 +36,23 @@ const endingOf = async (
 
 type Reasons = (permissions: readonly string[]) => readonly AuditReason[];
 
-// What the host skips is no action, but never with something changed: that always leaves its entry (S4 SRV-1).
+type Ending = Awaited<ReturnType<typeof endingOf>>;
+
+// Well done, with tables to change, and it changed none: no action (S4 SRV-14).
+const didNothing = ({ edits, isStep }: ActionContext, { outcome }: Ending): boolean =>
+  outcome === "done" && edits.size > 0 && !isStep;
+
+// Whether this entry is left out: never with something changed or written, which always leaves its entry (S4 SRV-1).
+// Otherwise, what the host skips and what it has too many of.
+const isLeftOut = async <E extends Env>(
+  c: Context<E>,
+  setup: AuditSetup<E>,
+  { action, ending }: { action: ActionContext; ending: Ending },
+): Promise<boolean> => {
+  if (action.changes.length > 0 || action.hasOtherWrites) return false;
+  return didNothing(action, ending) || setup.skip(c, ending) || setup.isTooMany(c, action.type);
+};
+
 const writeEntry = async <E extends Env>(
   c: Context<E>,
   setup: AuditSetup<E>,
@@ -43,8 +60,9 @@ const writeEntry = async <E extends Env>(
 ) => {
   const userId = setup.whoOf(c);
   if (userId === null) return;
+  action.changes = mergeReplaced(action.changes, setup.tables);
   const ending = await endingOf(c.res, action.rejected);
-  if (action.changes.length === 0 && setup.skip(c, ending)) return;
+  if (await isLeftOut(c, setup, { action, ending })) return;
   const where = setup.whereOf(c);
   const { group } = setup.catalog.get(action.type) as AuditTypeDeclaration;
   const counts = Object.keys(action.counts).length > 0 ? JSON.stringify({ counts: action.counts }) : null;
@@ -65,7 +83,7 @@ const writeEntry = async <E extends Env>(
     summary: counts,
   };
   const targets = [...action.changes.flatMap((change) => change.targets), ...action.targets];
-  await sealEntry(setup.dbOf(c), { row, changes: action.changes, targets });
+  setup.onWritten(c, await sealEntry(setup.dbOf(c), { row, changes: action.changes, targets }));
 };
 
 const checkDeclared = <E extends Env>(
@@ -86,7 +104,9 @@ export const createAuditGuard =
       const action = newAction(type, edits);
       const reasonsFor = await setup.reasonsOf(c);
       await storage.run(action, next);
-      await writeEntry(c, setup, { action, reasonsFor });
+      await writeEntry(c, setup, { action, reasonsFor }).catch((error: unknown) =>
+        setup.onUnwritten(c, { error, type: action.type }),
+      );
     });
     guards.add(handler);
     return handler;

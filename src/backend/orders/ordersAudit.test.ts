@@ -70,12 +70,8 @@ describe("Pedidos in the audit", () => {
       text: `Sumó un producto al pedido ${id}`,
       targets: await targetsOf(app, id),
     });
-    expect((await last(app)).changes.map(({ kind }) => kind)).toEqual([
-      "delete",
-      "delete",
-      "insert",
-      "insert",
-    ]);
+    // S4 SRV-11: only the line it changed, not the draft's others.
+    expect((await last(app)).changes.map(({ kind }) => kind)).toEqual(["update"]);
   });
 
   it("RF-AU-05, RF-CO-01, RF-CO-06: sent, cancelled in red, and its «Deshacer» back", async () => {

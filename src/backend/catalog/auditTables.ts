@@ -40,6 +40,35 @@ const product: AuditTable = {
   },
   targetsOf: (row) => [{ kind: "product", id: String(row["id"]), name: String(row["name"]) }],
   ignore: ["catalog_version", "search_text"],
+  notPersonal: [
+    "id",
+    "supplier_id",
+    "code",
+    "name",
+    "brand",
+    "presentation",
+    "units_per_pack",
+    "list_price_e4",
+    "is_list_with_vat",
+    "vat_rate_e2",
+    "supplier_price_e4",
+    "quantity_note",
+    "offer_price_e4",
+    "offer_until_day",
+    "unit",
+    "sale_step_milli",
+    "status",
+    "stock_milli",
+    "is_counted",
+    "location",
+    "min_stock_milli",
+    "last_markup_e2",
+    "photo_hash",
+    "thumb_hash",
+    "list_sheet",
+    "linked_product_id",
+    "created_at",
+  ],
 };
 
 const productBarcode: AuditTable = {
@@ -54,6 +83,7 @@ const productBarcode: AuditTable = {
     },
   },
   targetsOf: () => [],
+  notPersonal: ["code", "product_id", "is_from_list", "created_at"],
 };
 
 export const auditTables = { product, product_barcode: productBarcode };

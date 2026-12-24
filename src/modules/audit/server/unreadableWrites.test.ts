@@ -102,7 +102,7 @@ describe("unreadable writes", () => {
     const host = await auditTestHost();
     await act(host, async () => {
       await sql`select count(*) from note`.execute(host.db);
-      await sql`delete from note_log`.execute(host.db);
+      await sql`insert into note_log (note_id, line) values ('n1', 'x')`.execute(host.db);
     });
     expect((await writtenEntries(host.db)).map(({ changes }) => changes)).toEqual([[]]);
   });

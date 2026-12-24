@@ -58,10 +58,15 @@ const deletePlan = (node: DeleteQueryNode, table: string): Plan => {
   return { table, from: node.from.froms[0] as OperationNode, where: node.where?.where, inserted: [] };
 };
 
+const rawText = (node: RawNode): string => node.sqlFragments.join(" ");
+
+export const writesRaw = (node: RawNode): boolean =>
+  /\b(insert|update|delete|replace)\b/i.test(rawText(node));
+
 // Raw SQL that writes and names an edited table.
 const rawPlan = (node: RawNode, edits: ReadonlySet<string>): Plan => {
-  const text = node.sqlFragments.join(" ");
-  if (!/\b(insert|update|delete|replace)\b/i.test(text)) return null;
+  if (!writesRaw(node)) return null;
+  const text = rawText(node);
   const table = [...edits].find((name) => new RegExp(`\\b${name}\\b`, "i").test(text));
   return table === undefined ? null : { unreadable: "raw SQL", table };
 };
