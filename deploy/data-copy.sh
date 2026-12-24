@@ -4,13 +4,14 @@
 # copy of the database (APP_DB_FILE of app.conf) taken while it runs (VACUUM INTO, as switch.sh), and without what
 # the app says never leaves the server (app-setup.sh exclusions, if the app has one). data/secrets/ never goes in it
 # nor comes in from one: the new machine keeps its own (ADR-0049 §1, §3.2: the secrets are loaded again there); nor
-# does the work of a restore (backup-restore.sh's; the app names its own work folders in app-setup.sh exclusions). The archive says which app and environment (BACKUP_ENVIRONMENT of env) it
-# comes from, and import takes only one of its own. The archive holds the app's data: 600, and it is deleted once
+# does the work of a restore (backup-restore.sh's; the app names its own work folders in app-setup.sh exclusions). The archive says which app and environment (the installed one) it
+# comes from, and import takes only one of its own and names the installation (--instalacion, RF-CF-24). The archive holds the app's data: 600, and it is deleted once
 # imported. Everything inside the app's home runs as its user (ADR-0032 §6): root only reads and writes the
 # archive, passed through a pipe, never through a link nor inside that home.
 #   sudo deploy/data-copy.sh export <archive.tar.gz>              on the old machine
-#   sudo deploy/data-copy.sh import <archive.tar.gz> [--forzar]   on the new one, after install.sh; --forzar takes an
-#                                                                 archive that does not say where it comes from
+#   sudo deploy/data-copy.sh --instalacion <nombre> import <archive.tar.gz> [--forzar]
+#                                     on the new one, after install.sh; --forzar takes an archive that does not say
+#                                     where it comes from
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
 DEPLOY_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -34,20 +35,20 @@ exclusions() {
   [[ ! -f $DEPLOY_DIR/app-setup.sh ]] || "$DEPLOY_DIR/app-setup.sh" exclusions | sed 's#^#./#'
 }
 
-# This machine's origin: the app and BACKUP_ENVIRONMENT of its env (empty without --ambiente).
+# This machine's origin: the app and its installed environment (empty without --ambiente).
 origin() {
-  printf 'APP_NAME=%s\nBACKUP_ENVIRONMENT=%s\n' "$APP_NAME" \
-    "$(as_app sed -n 's/^BACKUP_ENVIRONMENT=//p' "$APP_HOME/env" 2>/dev/null || true)"
+  printf 'APP_NAME=%s\nBACKUP_ENVIRONMENT=%s\n' "$APP_NAME" "$(installed_environment)"
 }
 
-# The archive's path, its folder resolved; never inside the app's home, whose user could swap it for a link to a
-# system file (S2, DEP-4).
+# The archive's path, its folder resolved; never inside the app's home, nor inside any folder another user can change
+# (another installation's home), whose user could swap it for a link to a system file (S2, DEP-4; S7 DEP-12).
 archive_path() {
   local dir
   dir=$(realpath -e -- "$(dirname -- "$1")") || fail "No existe la carpeta de $1."
   ARCHIVE=$dir/$(basename -- "$1")
   [[ $ARCHIVE != "$APP_HOME" && $ARCHIVE != "$APP_HOME"/* ]] ||
     fail "$1 está dentro de $APP_HOME: usá una carpeta tuya. No se tocó nada."
+  root_only_path "$dir"
 }
 
 # Opens the archive on fd ARCHIVE_FD: a regular file, not a link, and what root opened is the file the path still
@@ -119,9 +120,13 @@ import_data() {
 
 main() {
   say_installation
+  installation_option "$@"
+  set -- "${ARGS[@]}"
+  # Importing replaces the database and the data (RF-CF-24).
+  [[ ${1:-} != import ]] || named_installation
   [[ $EUID -eq 0 ]] || fail "Correlo con sudo."
   [[ ($# -eq 2 && $1 =~ ^(export|import)$) || ($# -eq 3 && $1 == import && $3 == --forzar) ]] ||
-    fail "Uso: sudo $0 export <archivo.tar.gz> | import <archivo.tar.gz> [--forzar]"
+    fail "Uso: sudo $0 export <archivo.tar.gz> | --instalacion <nombre> import <archivo.tar.gz> [--forzar]"
   FORCE=$([[ ${3:-} == --forzar ]] && echo yes || echo no)
   archive_path "$2"
   DATA=$APP_HOME/data

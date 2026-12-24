@@ -115,14 +115,20 @@ Diseño técnico: [ADR-0057](../adr/0057-preproduccion.md).
   nueva contra los datos reales antes de que llegue a producción. Vive en el servidor de producción, como una
   instalación aparte: su carpeta, sus datos, su usuario del sistema, su dirección, su nombre y su archivo de
   configuración. No comparte nada con la instalación de producción salvo la máquina. **Todas sus pantallas muestran
-  la franja «Preproducción»**, en la computadora y en el celular, para que nadie la confunda con producción.
+  la franja «Preproducción»**, en la computadora y en el celular, para que nadie la confunda con producción. Una
+  instalación cuyo ambiente falta o está mal escrito sigue andando, pero nunca se toma por producción ni por ninguna
+  otra: no hace copias ni restaura, no escribe en GitHub al arrancar, lo dice en su registro y lo dice a la pantalla.
 - **RF-CF-22** `[SI]` **Quién entra:** solo las cuentas que autoriza el responsable, como en producción: la lista de
   correos autorizados de su base (la que llega con la copia de producción) y el ancla del SuperAdministrador
-  (RF-US-30). Tiene su propio cliente de Google para el ingreso, como cada ambiente (RNF-18).
+  (RF-US-30). Quien se sacó en producción entre la copia y el momento de bajarla no entra: la copia que baja
+  producción dice a quiénes se sacó, y sin ese dato preproducción no la restaura. A quien se saca en producción más
+  tarde hay que sacarlo también en preproducción, traer otra copia o vaciar los datos; la terminal lo recuerda al
+  restaurar. Tiene su propio cliente de Google para el ingreso, como cada ambiente (RNF-18).
 - **RF-CF-23** `[SI]` **Sin copias propias:** preproducción no conecta Google Drive, no hace copias ni pruebas de
-  restauración y no abre las anomalías ni los avisos de las copias. Sus datos se descartan: se reemplazan con la
-  próxima copia de producción, y la guía pide vaciarlos al terminar cada prueba. La parte «Copias de seguridad» de
-  Administración dice «Este ambiente no hace copias: sus datos se descartan.», sin botones.
+  restauración y no abre las anomalías ni los avisos de las copias. Si quedó una clave de Drive de otro ambiente, la
+  borra al arrancar, sin avisarle a Google (puede ser el mismo permiso que usa producción). Sus datos se descartan: se
+  reemplazan con la próxima copia de producción, y la guía pide vaciarlos al terminar cada prueba. La parte «Copias de
+  seguridad» de Administración dice «Este ambiente no hace copias: sus datos se descartan.», sin botones.
 - **RF-CF-24** `[SI]` **Restaura copias de producción, y solo ahí:** el simulacro y la restauración de preproducción
   aceptan una copia de producción, y solo esa; en el servidor de pruebas una copia de producción se rechaza siempre, y
   producción restaura solo las suyas. La copia la baja la instalación de producción de la misma máquina, por la
@@ -136,7 +142,8 @@ Diseño técnico: [ADR-0057](../adr/0057-preproduccion.md).
   misma versión pasa a producción por el paso del dueño (RNF-18).
 - **RF-CF-26** `[SI]` **Nada sale del servidor:** preproducción no tiene el aviso de despliegue ni acceso a Drive, y
   no se le cargan el token de GitHub ni claves de IA salvo que una prueba los necesite: los datos reales no salen de la
-  máquina. Sin esas claves, lo que las usa dice que no pudo y todo sigue a mano (RNF-31).
+  máquina. Con el token cargado para una prueba, al arrancar no lee ni escribe en GitHub: solo lo hace una persona con
+  «Pedir el lector nuevo». Sin esas claves, lo que las usa dice que no pudo y todo sigue a mano (RNF-31).
 
 ## Secretos y números de seguridad (ADR-0049)
 
@@ -149,8 +156,11 @@ Diseño técnico: [ADR-0057](../adr/0057-preproduccion.md).
     «Reemplazar» y «Borrar»); se guardan fuera de la base, así nunca entran en una copia; piden un permiso exclusivo y
     confirmar justo antes (RF-US-29); cada cambio deja un aviso de «Avisos por permiso», arriba de la pantalla de
     secretos, a todas las personas con ese permiso; se prueban antes de guardarlos.
-  - **Los ajustes públicos** (el correo de Privacidad, el repositorio de los pedidos de parser) son ajustes comunes
-    de Administración, en la base: entran en las copias.
+  - **Los ajustes públicos** (el correo de Privacidad, el repositorio de los pedidos de parser) se guardan en la base y
+    entran en las copias. El correo de Privacidad es un ajuste común de Administración. El repositorio de los pedidos
+    decide adónde va el poder del token de GitHub: se carga en la pantalla de secretos, junto al token, con sus
+    mismos resguardos (el permiso exclusivo y confirmar, la prueba del token en uso antes de guardarlo y el aviso a
+    todos los que tienen el permiso), aunque se muestra tal cual.
   - Lo que la aplicación nunca usa (el aviso del despliegue, los secretos de GitHub Actions, la configuración de
     HTTPS) queda fuera de la aplicación.
 - **RF-CF-17** `[SI]` **Números de seguridad:** los que ponen en riesgo el acceso o los datos si se debilitan (la

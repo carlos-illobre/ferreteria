@@ -1,6 +1,7 @@
 // At start (ADR-0049 §4, RF-US-13): a public setting the database lacks is copied once from env; then the database
 // rules and env changes nothing.
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { saveIssuesRepo } from "@backend/app/issuesRepoFixtures";
 import { postJson } from "@backend/app/postJson";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { onStart } from "./onStart";
@@ -37,7 +38,8 @@ describe("copying the public settings from env", () => {
 
   it("ADR-0049 §4: with the table full, env changes nothing, also an emptied one", async () => {
     const app = await testApp();
-    await app.request("/api/admin/publicData", postJson({ contactEmail: "", issuesRepo: "dueno/pedidos" }));
+    await app.request("/api/admin/publicData", postJson({ contactEmail: "" }));
+    await saveIssuesRepo(app.db, "dueno/pedidos");
     withEnv("otro@ejemplo.com", "otro/proyecto");
     await start(app);
     expect(await stored(app)).toMatchObject([

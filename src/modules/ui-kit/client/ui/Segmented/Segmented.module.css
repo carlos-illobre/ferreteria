@@ -1,6 +1,9 @@
 @layer components {
+  /* When the options do not fit across, they wrap into more rows (the ink follows the chosen one's row). */
   .segmented {
     display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     padding: 3px;
     gap: 2px;
     border-radius: var(--radius);

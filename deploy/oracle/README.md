@@ -98,7 +98,7 @@ curl -sI -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $token" \
   "https://ghcr.io/v2/$repo/manifests/main"
 ```
 
-Para un commit (por ejemplo antes de `switch.sh <commit>` o `--commit`), cambiar `main` por el commit completo.
+Para un commit (por ejemplo antes de `switch.sh --instalacion <nombre> <commit>` o `--commit`), cambiar `main` por el commit completo.
 Con `401` o sin token, el paquete todavía es privado (Preparar, paso 3). También se ve en GitHub: *Actions* →
 «Despliegue», la corrida del merge en verde.
 
@@ -112,9 +112,15 @@ sudo <clon>/deploy/oracle/install.sh --domain <subdominio> --email <correo> --em
   --ambiente <ambiente> --caddy-sites-dir <carpeta de sitios>
 ```
 
-`--ambiente` prende las copias de seguridad en Google Drive: deja en `env` el nombre de la aplicación y el ambiente
-(`BACKUP_APP`, `BACKUP_ENVIRONMENT`). Sin él, Administración dice que las copias no están configuradas. Si `env` ya
-tiene otro ambiente, el instalador frena: las copias de producción y las de pruebas nunca se mezclan.
+`--ambiente` prende las copias de seguridad en Google Drive: deja en el Quadlet (no en `env`) el nombre de la
+aplicación y el ambiente (`BACKUP_APP`, `BACKUP_ENVIRONMENT`), así editar `env` nunca cambia el ambiente. Sin él,
+Administración dice que las copias no están configuradas. Si la instalación ya tiene otro ambiente, el instalador
+frena: las copias de producción y las de pruebas nunca se mezclan.
+
+Con Ferrebress ya instalada en la máquina, el comando tiene que decir que es esa instalación: su `--ambiente` y su
+`--domain`. Sin `--ambiente`, o con otro dominio, frena antes de cambiar nada y dice qué falta: así un clon equivocado
+(o el de preproducción sin su `deploy/ambiente`) nunca cambia producción. Un clon instala una sola instalación: el
+instalador anota en la carpeta de root qué clon instaló cada una, y frena si se usa ese clon para otra.
 
 El correo va **dos veces, escrito a mano cada vez** (no copiado de una a la otra): si no son iguales, o si
 Ferrebress no lo tomaría como correo, el instalador frena antes de cambiar nada. Después va también en
@@ -122,22 +128,25 @@ Ferrebress no lo tomaría como correo, el instalador frena antes de cambiar nada
 
 No lleva `--port`: Caddy llega a Ferrebress por su socket, y el instalador frena si se lo pasa. Sin carpeta
 de sitios (el Caddyfile principal se puede tocar), sin `--caddy-sites-dir`. Otras opciones, para
-casos raros: `--commit <commit>` (una imagen que no es `:main`) y `--caddyfile <ruta>` (otro Caddyfile que
-`/etc/caddy/Caddyfile`).
+casos raros: `--commit <commit>` (una imagen que no es `:main`, solo en la primera instalación: con una versión ya
+instalada frena y manda a [`switch.sh`](#volver-atrás), que copia la base y vuelve atrás si no arranca) y
+`--caddyfile <ruta>` (otro Caddyfile que `/etc/caddy/Caddyfile`).
 
 Es la instalación, la restauración y la puesta al día: correrlo de nuevo con los mismos parámetros repara sin
 perder nada (la base, las fotos y los valores de `env` no se tocan).
 
 ### Qué hace
 
-1. **Firewall** (`firewall.sh`): abre 80 y 443 si están cerrados. Con `ufw` activo usa `ufw allow`; si no,
+1. **Firewall** (`firewall.sh`), recién cuando pasaron las revisiones del paso 2: abre 80 y 443 si están cerrados. Con `ufw` activo usa `ufw allow`; si no,
    inserta cada regla antes del `REJECT` de la imagen de Oracle, en vivo y en `/etc/iptables/rules.v4` (guarda
    `rules.v4.before-ferrebress`). No borra ni reordena ninguna regla.
-2. **Revisa** que todo esté (sudo, `app.conf`, parámetros, el correo dos veces igual, Caddy como servicio `caddy`, el Caddyfile,
-   que `/run/ferrebress-web` no sea de otro usuario) antes de cambiar nada más.
+2. **Revisa** que todo esté (sudo, `app.conf`, parámetros, el correo dos veces igual, que el comando nombre la
+   instalación que ya hay y que el clon no haya instalado otra, Caddy como servicio `caddy`, el Caddyfile, que
+   `/run/ferrebress-web` no sea de otro usuario) antes de cambiar nada.
 3. **Paquetes:** Podman (4.4 o más), `uidmap`, `slirp4netns`, `git`, `openssl`, `curl` y `python3`, si faltan.
    Si instaló Podman, apaga el socket, el servicio y el temporizador de actualización de Podman de root, que no
-   se usan (ADR-0045 §1 y §3). Además **cosign** en `/usr/local/bin/cosign`: lo baja de las *releases* de
+   se usan (ADR-0045 §1 y §3). Además **cosign** en `/usr/local/lib/ferrebress-deploy/cosign`, propio de esta
+   instalación (la de preproducción tiene el suyo): lo baja de las *releases* de
    Sigstore en GitHub, en la versión fijada en `deploy/signature.sh`, y lo instala solo si su SHA-256 es el
    fijado (si no, frena). Con él se comprueba la firma de cada imagen; no usa claves, tokens ni secretos.
 4. **Usuario `ferrebress`:** de sistema, sin contraseña, sin SSH ni shell; rangos de ids propios; `linger`; un
@@ -148,7 +157,8 @@ perder nada (la base, las fotos y los valores de `env` no se tocan).
    que crea ya y en cada arranque `/run/ferrebress-web/` (de `ferrebress`, grupo `ferrebress-web`, `2710`). Ahí
    el contenedor crea `http.sock` (`660`): lo abren solo `ferrebress` y Caddy.
 6. **Archivos**, todos escritos como el usuario `ferrebress`, nunca como root: `data/` y `backups/` 700 con
-   archivos 600; `env` 600 con los nombres de `env.example`, sin pisar valores; el tema de ntfy en `ntfy-topic`
+   archivos 600; `env` 600 con los nombres de `env.example`, sin pisar valores (`BACKUP_APP` y `BACKUP_ENVIRONMENT`
+   que una instalación anterior dejó ahí pasan al Quadlet); el tema de ntfy en `ntfy-topic`
    (600), fuera de `env` para que el contenedor no lo reciba: se genera sin mostrarse si no estaba, o se pasa
    ahí desde `env` si una instalación anterior lo dejó en `env`.
 7. **Imagen:** la de `:main` (o la de `--commit`; si `:main` todavía no existe, la del último commit de `main`),
@@ -311,8 +321,8 @@ opcional y gratis.
 ## 6. Token de GitHub para «Pedir el lector nuevo» (A7)
 
 Ferrebress abre un *issue* en el repositorio cuando se pide un lector de planillas nuevo (RF-LP-02). Necesita dos
-cosas, y las dos se cargan desde la aplicación, nunca por la terminal (ADR-0049 §3 y §4): el repositorio, en
-«Datos públicos» de Administración, y un token *fine-grained* que solo pueda hacer eso, en «Claves de servicios».
+cosas, y las dos se cargan desde la aplicación, en «Claves de servicios», nunca por la terminal (ADR-0049 §3 y §4):
+el repositorio y un token *fine-grained* que solo pueda hacer eso.
 
 1. En GitHub: tu foto (arriba a la derecha) → *Settings* → *Developer settings* (al final del menú izquierdo) →
    *Personal access tokens* → *Fine-grained tokens* → *Generate new token*.
@@ -323,17 +333,19 @@ cosas, y las dos se cargan desde la aplicación, nunca por la terminal (ADR-0049
    agrega solo).
 5. *Generate token* y copiarlo (empieza con `github_pat_`; no se vuelve a mostrar). Dejá abierta la página de
    GitHub hasta el paso 7.
-6. **El repositorio**, en Ferrebress, con el permiso «Parámetros»: Administración → «Parámetros» → la pestaña
-   «Datos públicos» (en el celular, el grupo «Datos públicos») → «Proyecto de GitHub de los pedidos»:
-   `<dueño>/<repositorio>` → «Guardar cambios». Si `GITHUB_ISSUES_REPO` tiene un valor en `env`, ya está cargado: al
-   arrancar, la aplicación lo copia solo si Administración no tiene uno, y desde entonces manda el de Administración.
+6. **El repositorio**, en Ferrebress, con el permiso «Claves de servicios» (permisos.md, `secrets.manage`): «Más» →
+   «Claves de servicios» → «Pedidos de lectores» → «Cargar el proyecto» (o «Cambiar», al lado de «Proyecto de
+   GitHub»). Pide confirmar que sos vos. Escribir `<dueño>/<repositorio>` → «Probar y guardar». Si ya hay un token,
+   el servidor lo prueba ahí antes de guardarlo, y todos los que tienen el permiso ven el aviso del cambio. Si
+   `GITHUB_ISSUES_REPO` tiene un valor en `env`, ya está cargado: al arrancar, la aplicación lo copia solo si no tiene
+   uno, y desde entonces manda el de «Claves de servicios».
 7. **El token**, en Ferrebress, con el permiso «Claves de servicios» (permisos.md, `secrets.manage`): «Más» →
    «Claves de servicios» → «Pedidos de lectores» → «Cargar» (o «Reemplazar»). Pide confirmar que sos vos: con la
    huella en el celular o con Google en la compu. Pegar el token en «La clave» → «Probar y guardar».
    - Antes de guardarlo, el servidor lo prueba contra GitHub: que lea el repositorio del paso 6, que tenga los
      *issues* activos y que pueda escribirlos (prueba con un pedido vacío que GitHub rechaza sin crear nada).
    - Si no pasa, no lo guarda y dice por qué: vencido o mal copiado, sin permiso de *issues*, GitHub sin respuesta,
-     o falta el repositorio (con «Ir a Administración»).
+     o falta el repositorio (con «Cargar el proyecto»).
    - Si pasa, lo guarda en `data/secrets/github-issues-token` (600) y el renglón dice «Cargada el `<fecha>`».
      Nunca se vuelve a mostrar, ni entero ni en parte, ni queda guardado en el dispositivo. Todos los que tienen
      el permiso ven arriba de la pantalla el aviso de quién la cargó, reemplazó o borró.
@@ -383,7 +395,7 @@ Dónde va cada valor (ADR-0049):
 | --- | --- | --- |
 | `OWNER_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: deciden quién entra | `env` | Siempre por tu terminal: si se rompen, nadie entra a arreglarlos, y una sesión robada no los puede cambiar |
 | Token de GitHub, claves de IA, acceso a Google Drive | `data/secrets/` (un archivo por secreto, 600) | El token de GitHub, desde «Claves de servicios» ([A7](#6-token-de-github-para-pedir-el-lector-nuevo-a7)): solo de escritura, probado antes de guardar, con confirmación y un aviso a todos los que tienen el permiso. El archivo manda sobre `GITHUB_ISSUES_TOKEN` de `env`, que una instalación vieja puede tener todavía. La clave de IA, igual, cuando haya un proveedor elegido. Drive, al conectar Drive en «Copias de seguridad» |
-| `CONTACT_EMAIL`, `GITHUB_ISSUES_REPO`: datos públicos | Ajustes de la base | Desde Administración → «Parámetros» → «Datos públicos», con el permiso «Parámetros». El de `env` es solo el valor inicial: al arrancar se copia si la base no lo tiene; después, cambiarlo en `env` no hace nada |
+| `CONTACT_EMAIL`, `GITHUB_ISSUES_REPO`: datos públicos | Ajustes de la base | `CONTACT_EMAIL`, desde Administración → «Parámetros» → «Datos públicos», con el permiso «Parámetros». `GITHUB_ISSUES_REPO`, desde «Claves de servicios», junto al token ([A7](#6-token-de-github-para-pedir-el-lector-nuevo-a7)), con el permiso de esa pantalla y probado con el token. El de `env` es solo el valor inicial: al arrancar se copia si la base no lo tiene; después, cambiarlo en `env` no hace nada |
 | Tema de ntfy, secretos de GitHub Actions, HTTPS y Caddy | Fuera de la aplicación | Por tu terminal o en GitHub |
 
 | Secreto | Qué puede hacer quien lo tenga | Riesgo |
@@ -485,7 +497,7 @@ sudo du -sh /home/ferrebress/data /home/ferrebress/.local/share/containers   # s
   ni despliega: el servidor sigue en su versión.
 - **Los scripts, las unidades, `app.conf` y el sitio de Caddy** del servidor son copias que deja el instalador;
   un despliegue no los cambia. Cuando un merge cambia algo de `deploy/` (lo muestra `git -C <clon> pull`), volver
-  a correr el instalador con los mismos parámetros ([Instalar](#3-instalar)).
+  a correr el instalador con los mismos parámetros, `--ambiente` y `--domain` incluidos ([Instalar](#3-instalar)).
 
 ### Ver que un merge se desplegó
 
@@ -520,10 +532,11 @@ Con el commit completo (40 caracteres, copiado de GitHub) de una versión que pa
 ([comprobarlo](#2-esperar-la-imagen)):
 
 ```sh
-sudo <clon>/deploy/switch.sh <commit>
+sudo <clon>/deploy/switch.sh --instalacion ferrebress <commit>
 ```
 
-Copia la base, espera que esa versión informe su commit y, si no, deja la versión y la base que estaban. No corre
+Pide el nombre de la instalación, como toda orden que cambia la base o la versión: con otro, o sin él, frena antes
+de tocar nada. Copia la base (si al disco no le queda lugar para el doble de lo que ocupa, no despliega), espera que esa versión informe su commit y, si no, deja la versión y la base que estaban. No corre
 si hubo un despliegue hace menos de un minuto. Es transitorio: el próximo merge que publique imagen, el próximo
 arranque de la máquina o un `switch.sh` sin argumentos vuelven a `:main`; para que dure, revertir el cambio en
 git. Después de una migración que borra o cambia columnas, la versión vieja puede no arrancar con la base actual
@@ -546,28 +559,29 @@ fb systemctl --user start ferrebress
 ```
 
 Lo escrito después de esa copia se pierde. Si la copia es de antes de una migración, desplegar también la
-versión que estaba (el commit del nombre) con `switch.sh <commit>`. Las copias que una versión anterior dejó en
+versión que estaba (el commit del nombre) con `switch.sh --instalacion ferrebress <commit>`. Las copias que una versión anterior dejó en
 `/home/ferrebress/data/backups/` siguen ahí hasta que se borran (`fb rm -r /home/ferrebress/data/backups`).
 
 ### Base de datos (lo que no tiene pantalla, ADR-0032 §8)
 
 `sql.sh` corre una sentencia dentro del contenedor; los valores van como parámetros (`?`), nunca pegados en la
-sentencia:
+sentencia. Una sentencia que cambia la base pide el nombre de la instalación (`--instalacion ferrebress`); sin él,
+solo corren las que leen:
 
 ```sh
 sudo <clon>/deploy/sql.sh "select id, email, last_seen_at, removed_at from authorized_user"
 # Cerrar las sesiones de un celular perdido (vuelve a entrar con Google y la huella):
-sudo <clon>/deploy/sql.sh "delete from session where device = 'phone' and user_id = (select id from authorized_user where email = ?)" <correo>
+sudo <clon>/deploy/sql.sh --instalacion ferrebress "delete from session where device = 'phone' and user_id = (select id from authorized_user where email = ?)" <correo>
 # Cerrar todas las sesiones de un usuario:
-sudo <clon>/deploy/sql.sh "delete from session where user_id = (select id from authorized_user where email = ?)" <correo>
+sudo <clon>/deploy/sql.sh --instalacion ferrebress "delete from session where user_id = (select id from authorized_user where email = ?)" <correo>
 # Desactivar un usuario (ADR-0031 §5): no entra más, pierde sus roles (no vuelven si se lo activa otra vez) y lo
 # que hizo sigue diciendo quién fue. Lo mismo que «Quitar el acceso» en Administración; mejor desde ahí.
-sudo <clon>/deploy/sql.sh "update authorized_user set removed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') where email = ?" <correo>
-sudo <clon>/deploy/sql.sh "delete from user_role where user_id = (select id from authorized_user where email = ?)" <correo>
-sudo <clon>/deploy/sql.sh "delete from session where user_id = (select id from authorized_user where email = ?)" <correo>
-sudo <clon>/deploy/sql.sh "delete from passkey where user_id = (select id from authorized_user where email = ?)" <correo>
+sudo <clon>/deploy/sql.sh --instalacion ferrebress "update authorized_user set removed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') where email = ?" <correo>
+sudo <clon>/deploy/sql.sh --instalacion ferrebress "delete from user_role where user_id = (select id from authorized_user where email = ?)" <correo>
+sudo <clon>/deploy/sql.sh --instalacion ferrebress "delete from session where user_id = (select id from authorized_user where email = ?)" <correo>
+sudo <clon>/deploy/sql.sh --instalacion ferrebress "delete from passkey where user_id = (select id from authorized_user where email = ?)" <correo>
 # Volver a activarlo (entra sin roles; se los da alguien desde Administración):
-sudo <clon>/deploy/sql.sh "update authorized_user set removed_at = null where email = ?" <correo>
+sudo <clon>/deploy/sql.sh --instalacion ferrebress "update authorized_user set removed_at = null where email = ?" <correo>
 ```
 
 Cada línea se puede repetir sin problema. La del dueño no se desactiva así: vuelve en el próximo arranque
@@ -613,10 +627,10 @@ personales (nunca un correo compartido). Desde [tu terminal](#tu-terminal-por-ss
 2. Desactivar la cuenta vieja en la base, con sus roles, sesiones, huellas y códigos (si no fue robada y se la
    quiere conservar sin roles, solo la segunda línea):
    ```sh
-   sudo <clon>/deploy/sql.sh "update authorized_user set removed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') where email = ?" <correo viejo>
-   sudo <clon>/deploy/sql.sh "delete from user_role where user_id = (select id from authorized_user where email = ?)" <correo viejo>
-   sudo <clon>/deploy/sql.sh "delete from session where user_id = (select id from authorized_user where email = ?)" <correo viejo>
-   sudo <clon>/deploy/sql.sh "delete from passkey where user_id = (select id from authorized_user where email = ?)" <correo viejo>
+   sudo <clon>/deploy/sql.sh --instalacion ferrebress "update authorized_user set removed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') where email = ?" <correo viejo>
+   sudo <clon>/deploy/sql.sh --instalacion ferrebress "delete from user_role where user_id = (select id from authorized_user where email = ?)" <correo viejo>
+   sudo <clon>/deploy/sql.sh --instalacion ferrebress "delete from session where user_id = (select id from authorized_user where email = ?)" <correo viejo>
+   sudo <clon>/deploy/sql.sh --instalacion ferrebress "delete from passkey where user_id = (select id from authorized_user where email = ?)" <correo viejo>
    ```
 3. Reiniciar: `fb systemctl --user restart ferrebress`. Cada SuperAdministrador ve en la aplicación el aviso de
    que la cuenta del dueño recibió los roles fijos.
@@ -729,11 +743,13 @@ carpeta tuya, no de `/home/ferrebress`:
 ```sh
 sudo <clon>/deploy/data-copy.sh export ~/ferrebress-datos.tar.gz    # en la vieja
 # copiarla a la nueva por SSH (scp), instalar y después:
-sudo <clon>/deploy/data-copy.sh import ~/ferrebress-datos.tar.gz    # en la nueva
+sudo <clon>/deploy/data-copy.sh --instalacion ferrebress import ~/ferrebress-datos.tar.gz    # en la nueva
 rm ~/ferrebress-datos.tar.gz                                        # en las dos: tiene datos de clientes
 ```
 
-`import` solo toma un archivo de la misma aplicación y del mismo ambiente (`--ambiente` de las dos máquinas). Para el
+El archivo va en una carpeta que solo vos o root pueden cambiar (tu carpeta personal, no la de otra instalación).
+`import` pide el nombre de la instalación y solo toma un archivo de la misma aplicación y del mismo ambiente
+(`--ambiente` de las dos máquinas). Para el
 servicio, deja los datos que había en `data.before-<fecha>` (no los borra), conserva el `data/secrets/` de la nueva y
 arranca. Después, en la nueva, reconectar Drive y volver a cargar las claves en Administración si todavía no estaban.
 
@@ -777,23 +793,29 @@ alias fbp='sudo runuser -u ferrebress-preproduccion -- env -C /home/ferrebress-p
    Dice primero `Instalación: ferrebress-preproduccion (preproduccion)`. Deja en el clon el archivo
    `deploy/ambiente` (de root, fuera de git), que dice `preproduccion`: desde ahí, todos los scripts de ese clon
    hablan con la instalación de preproducción y nunca con la de producción. La primera vez sin `--commit` frena
-   sin cambiar nada. Desde un clon de preproducción, otro `--ambiente` frena también; desde el clon de producción
-   nunca se pasa `--ambiente preproduccion`.
+   sin cambiar nada. Desde un clon de preproducción, otro `--ambiente` frena también; el clon de producción no puede
+   instalar preproducción (el instalador frena). Si el clon de preproducción pierde su `deploy/ambiente` (se clonó de
+   nuevo o se limpió), el instalador frena sin `--ambiente preproduccion`: producción ya está instalada.
+   **Fuera del horario del local:** la primera vez, Caddy se reinicia una sola vez (no se recarga) para tomar el grupo
+   nuevo del socket, y **todos los sitios de la máquina, producción incluida, se cortan unos segundos**.
 5. **Su `env`**, desde [tu terminal](#tu-terminal-por-ssh), como su usuario:
    `SUDO_EDITOR='vim -i NONE -n' sudoedit -u ferrebress-preproduccion /home/ferrebress-preproduccion/env`. Como en
    [A6, paso 7](#5-ingreso-con-google-a6): `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` del cliente del paso 2,
    `OWNER_EMAIL` (el mismo correo del dueño) y `CONTACT_EMAIL`. `BACKUP_APP` (`ferrebress`) y
-   `BACKUP_ENVIRONMENT` (`preproduccion`) los dejó el instalador: no se tocan. `GITHUB_ISSUES_TOKEN` queda vacío.
+   `BACKUP_ENVIRONMENT` (`preproduccion`) no están en `env`: los puso el instalador en el Quadlet.
+   `GITHUB_ISSUES_TOKEN` queda vacío.
    Reiniciar: `fbp systemctl --user restart ferrebress-preproduccion`; después, `clear` y `exit`.
 6. **Probar:** `https://<subdominio de preproducción>` → *Entrar con Google* con la cuenta del dueño.
 
 ### Poner una versión
 
+Poné en preproducción solo versiones posteriores a la franja (el merge del PR 313): una anterior no la muestra.
+
 Preproducción solo cambia de versión cuando el responsable lo pide, con el commit completo (40 caracteres,
 copiado de GitHub) de una versión que pasó por `main` y tiene imagen ([comprobarlo](#2-esperar-la-imagen)):
 
 ```sh
-sudo <clon de preproducción>/deploy/switch.sh <commit>
+sudo <clon de preproducción>/deploy/switch.sh --instalacion ferrebress-preproduccion <commit>
 ```
 
 Dice primero `Instalación: ferrebress-preproduccion (preproduccion)`. Solo acepta la imagen que firmó «Despliegue»
@@ -812,17 +834,20 @@ computadora (ADR-0057 §5, RF-CF-24). Preproducción no tiene Drive: en su clon,
 `<copia>` dicen que se baje la copia en producción. Restaurar usa CPU de la máquina que comparte con producción:
 **fuera del horario del local.**
 
-1. **Una carpeta de root** para los dos archivos, fuera de las dos instalaciones (la primera vez):
-   `sudo install -d -m 700 <carpeta>`. `bajar` solo deja la copia en una carpeta que existe, no es un enlace, es de
-   root y es 700.
+1. **Una carpeta de root** para los dos archivos, fuera de las dos instalaciones (la primera vez), por ejemplo en
+   tu carpeta personal: `sudo install -d -m 700 <carpeta>`. `bajar` solo deja la copia en una carpeta que existe, no
+   es un enlace, es de root y es 700, y que no está dentro de otra que pueda cambiar alguien más que vos o root.
 2. **Bajarla, desde el clon de producción:** elegir la copia con
    `sudo <clon de producción>/deploy/backup-restore.sh lista` y
    ```sh
    sudo <clon de producción>/deploy/backup-restore.sh bajar <copia> <carpeta>
    ```
    Dice primero `Instalación: ferrebress (produccion)`. La aplicación de producción la baja de Drive y comprueba su
-   suma de control (contra su `.json` y contra la que guardó al copiarla); root deja el `.db.gz` y el `.json` en
-   `<carpeta>` (solo root los lee) y los borra de la carpeta de producción. Si no coincide, no deja nada.
+   suma de control (contra su `.json` y contra la que guardó al copiarla), y anota en el `.json` a quiénes se sacó y
+   qué roles y permisos hay en producción en ese momento; root deja el `.db.gz` y el `.json` en `<carpeta>` (solo
+   root los lee) y los borra de la carpeta de producción. Si no coincide, no deja nada. La copia para preproducción
+   sale siempre de `bajar`: una traída de Drive a mano, o bajada con una versión anterior de producción, no dice a
+   quiénes se sacó, y preproducción no la prueba ni la restaura.
 3. **Probarla en preproducción**, si se quiere, sin tocar su base:
    `sudo <clon de preproducción>/deploy/backup-restore.sh probar-archivo <carpeta>/<copia>`.
 4. **Restaurarla en preproducción**, con su nombre:
@@ -835,11 +860,16 @@ computadora (ADR-0057 §5, RF-CF-24). Preproducción no tiene Drive: en su clon,
    conozca. Antes de tocar nada comprueba que, con la copia descomprimida, al disco le quede el espacio libre mínimo
    de las copias (el ajuste de la base, nunca menos que su mínimo de seguridad): si no, no toca nada y dice cuánto
    falta. Preproducción guarda **una sola base de antes**: al restaurar bien, borra las anteriores.
-5. **Borrar los dos archivos** (tienen datos de clientes):
-   `sudo rm <carpeta>/<copia> <carpeta>/<copia sin .db.gz>.json`.
+5. **Borrar los dos archivos** (tienen datos de clientes) y comprobar que la carpeta quedó vacía (no muestra nada):
+   `sudo rm <carpeta>/<copia> <carpeta>/<copia sin .db.gz>.json` y `sudo ls -A <carpeta>`. Una orden que se corta
+   (Ctrl-C, la conexión SSH que se pierde) borra al terminar lo que dejó a medias, en la carpeta y en `data/`.
 6. **A mano, después**, como en producción: revisar en Administración de preproducción los cambios de roles y
    permisos que listó la terminal, y volver a borrar ahí a quienes pidieron la supresión de sus datos después de la
    fecha de la copia. Todos vuelven a entrar.
+7. **Mientras dura la prueba:** a quien se saque en producción después de `bajar` también hay que sacarlo en
+   preproducción (Administración → «Quitar el acceso»), traer otra copia o vaciar los datos: lo que cambia en
+   producción después de `bajar` no llega solo, y hasta entonces esa persona todavía entra a preproducción y ve datos
+   reales.
 
 ### Durante una prueba
 
@@ -891,7 +921,7 @@ sudo rm /etc/systemd/system/user@$(id -u ferrebress).service.d/ferrebress.conf
 sudo rm /etc/tmpfiles.d/ferrebress-web.conf && sudo rm -r /run/ferrebress-web
 sudo gpasswd -d <usuario de Caddy> ferrebress-web && sudo groupdel ferrebress-web   # Caddy lo suelta al reiniciarse
 sudo userdel -r ferrebress        # borra su carpeta: la base, las fotos y las copias
-sudo rm -r /usr/local/lib/ferrebress-deploy       # cosign (/usr/local/bin/cosign) queda si otra aplicación lo usa
+sudo rm -r /usr/local/lib/ferrebress-deploy       # sus scripts y su cosign; un /usr/local/bin/cosign de una instalación anterior queda si otra aplicación lo usa
 ```
 
 Las reglas de 80 y 443 quedan: las usa el Caddy compartido.

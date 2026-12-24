@@ -26,6 +26,9 @@ const business = [
   "anomalies.view",
   "anomalies.resolve",
   "feedback.manage",
+  "processes.view",
+  "processes.edit",
+  "processes.delete",
 ];
 
 // Without people: they are counted from mockUserRoles.
@@ -42,6 +45,7 @@ export const mockRoles: Omit<Role, "people">[] = [
       "backups.manage",
       "secrets.manage",
       "anomalies.security",
+      "audit.manage",
       "fixed.editAdmin",
     ],
     version: 1,
@@ -109,13 +113,10 @@ export const mockUserRoles: Record<string, string[]> = {
 export const peopleWith = (roleId: string): number =>
   Object.values(mockUserRoles).filter((roles) => roles.includes(roleId)).length;
 
-const permissionsOfRoles = (email: string): string[] => [
-  ...new Set(
-    mockRoles
-      .filter(({ id }) => mockUserRoles[email]?.includes(id))
-      .flatMap(({ permissions }) => permissions),
-  ),
-];
+const permissionsOfRoles = (email: string): string[] => {
+  const held = mockRoles.filter(({ id }) => mockUserRoles[email]?.includes(id));
+  return [...new Set(held.flatMap(({ permissions }) => permissions))];
+};
 
 // The sample account's permissions, when a visual test starts it with some that no invented role has alone (this
 // tab's «mock-permissions», a JSON list): «Ver anomalías» without «Resolver anomalías» (RF-AN-04).

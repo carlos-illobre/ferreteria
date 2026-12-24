@@ -77,9 +77,8 @@ test("RF-CF-16 RF-US-13 ADR-0049 §4: el correo de «Datos públicos» se guarda
   const email = page.getByLabel("Correo de Privacidad", { exact: true });
   await expect(email).toHaveValue("consultas@ejemplo.com");
   await email.fill("privacidad@ejemplo.com");
-  await page
-    .getByLabel("Proyecto de GitHub de los pedidos", { exact: true })
-    .fill("usuario-de-prueba/pedidos");
+  // S3 SRV-2: the GitHub project of the requests is not here, but in Claves de servicios.
+  await expect(page.getByLabel("Proyecto de GitHub de los pedidos", { exact: true })).toHaveCount(0);
   const isSaved = saved(page, "publicData");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await isSaved;
@@ -88,9 +87,6 @@ test("RF-CF-16 RF-US-13 ADR-0049 §4: el correo de «Datos públicos» se guarda
   // Back as it was, for Privacidad's own tests.
   await page.goto("/admin");
   await page.getByRole("radio", { name: "Datos públicos" }).click();
-  await expect(page.getByLabel("Proyecto de GitHub de los pedidos", { exact: true })).toHaveValue(
-    "usuario-de-prueba/pedidos",
-  );
   await page.getByLabel("Correo de Privacidad", { exact: true }).fill("consultas@ejemplo.com");
   const isBack = saved(page, "publicData");
   await page.getByRole("button", { name: "Guardar cambios" }).click();

@@ -23,18 +23,18 @@ instalar o vive en el servidor (`env`). Los comentarios citan ADR de este reposi
 | `env.example` | Los nombres de la configuración y los secretos, nunca sus valores; todos llegan al contenedor (el tema de ntfy no va acá) | Propio |
 | `site.caddy` | El bloque del sitio para el Caddy compartido: HTTPS, cabeceras de seguridad y CSP, compresión, topes de tamaño por ruta y tipo (ADR-0043 §3; una prueba del backend los compara con las rutas que reciben archivos); `@DOMAIN@` y `@SOCKET@` (el socket de la aplicación, [abajo](#cómo-se-conecta-caddy-con-cada-aplicación-socket)) se completan al instalar | Propio |
 | `app-setup.sh` | Opcional: los pasos propios de la instalación y sus opciones (Ferrebress: `--email` y `--email-again`, el primer correo autorizado, dos veces) y lo que nunca sale del servidor en una mudanza (las fotos de documentos, ADR-0026 §2) | Propio |
-| `sql.sh` | Una sentencia SQL sobre la base, dentro del contenedor, con parámetros (ADR-0032 §8) | Genérico para una imagen Node con `better-sqlite3` y `DB_FILE`; si no, se reescribe o se borra |
+| `sql.sh` | Una sentencia SQL sobre la base, dentro del contenedor, con parámetros (ADR-0032 §8); la que escribe pide `--instalacion <nombre>` (RF-CF-24) | Genérico para una imagen Node con `better-sqlite3` y `DB_FILE`; si no, se reescribe o se borra |
 | `install-common.sh` | Instalar, restaurar o poner al día, idempotente: paquetes y cosign, usuario, el socket y su grupo, Quadlet, `env` y el tema, imagen firmada, `app-setup.sh`, despliegue automático, sitio de Caddy, verificación. Root no escribe nada dentro de la carpeta del usuario: lo hace como ese usuario | Genérico |
 | `install-caddy.sh` | Lo usa el anterior: suma el sitio al Caddy compartido sin reemplazar su configuración, lo recarga (o lo reinicia una sola vez, para que tome el grupo del socket) y verifica HTTPS, salud y cabeceras | Genérico |
 | `app-user.sh` | Lo usan los scripts: lee `app.conf` y el archivo del ambiente del clon ([abajo](#preproducción-el-archivo-del-ambiente)), dice a qué instalación hablan, el usuario de la aplicación, la carpeta de root del despliegue, el socket y su grupo, `as_app` y `write_as_app`, las plantillas (`render`) y la revisión de `app.conf` | Genérico |
 | `app.container` | Plantilla del contenedor como Quadlet de Podman (ADR-0045): sin puerto, la carpeta del socket, topes, protecciones, registros | Genérico |
 | `listen.service`, `deploy.service` | Plantillas de las dos unidades de systemd del usuario: la que escucha el aviso y la que despliega | Genérico |
-| `switch.sh` | El despliegue (ADR-0032 §5): la imagen `:main`, o `sudo deploy/switch.sh <commit>` para volver atrás (en preproducción, la única forma); solo una imagen firmada | Genérico |
+| `switch.sh` | El despliegue (ADR-0032 §5): la imagen `:main`, o `sudo deploy/switch.sh --instalacion <nombre> <commit>` para volver atrás (en preproducción, la única forma); solo una imagen firmada | Genérico |
 | `signature.sh` | La firma de la imagen (ADR-0041 §6): instala cosign fijado por su SHA-256 y comprueba que la imagen la firmó `deploy.yml` en `main` para ese commit | Genérico |
 | `ntfy-listen.sh` | Escucha el tema secreto de ntfy con una conexión saliente y arranca el despliegue (ADR-0032 §4) | Genérico |
-| `data-copy.sh` | Exporta e importa los datos para mudar de máquina | Genérico |
+| `data-copy.sh` | Exporta e importa los datos para mudar de máquina; importar pide `--instalacion <nombre>` (RF-CF-24) | Genérico |
 | `backup-restore.sh` | Restaura una copia de Google Drive por SSH, o hace el simulacro, con la orden de la aplicación (`APP_RESTORE_COMMAND`); deja la base de antes al lado; baja una copia a una carpeta de root para llevarla a preproducción ([abajo](#copias-de-seguridad-en-google-drive)) | Genérico |
-| `oracle/install.sh`, `oracle/firewall.sh` | Lo propio de Oracle (abre 80 y 443 en el firewall de su imagen, ufw o iptables) y después `install-common.sh` | Genérico para Oracle |
+| `oracle/install.sh`, `oracle/firewall.sh` | `install-common.sh`, que corre lo propio de Oracle (abre 80 y 443 en el firewall de su imagen, ufw o iptables) recién cuando pasaron sus revisiones (`PROVIDER_STEP`) | Genérico para Oracle |
 | `test-kit.sh`, `*_test.sh` | Las pruebas (`pnpm checks`), cada una para esta aplicación y para otra inventada | Genérico |
 | `../.github/workflows/imagen.yml` | Construye la imagen al lado de la revisión de `main` (la llama `revision.yml`), comprueba su peso y la deja en un artefacto, con su SHA-256 en el registro del trabajo, sin publicar; lee `app.conf` | Genérico |
 | `../.github/workflows/deploy.yml` | «Despliegue»: si la revisión pasó, publica la imagen del artefacto (solo con el SHA-256 de ese registro, `tools/ci/image-sha.mjs`), la firma, avisa y espera la salud; lee `app.conf` | Genérico |
@@ -79,15 +79,23 @@ Con `<app>` = `APP_NAME`:
   instalación.
 - El despliegue automático: `/usr/local/lib/<app>-deploy/` (de root, 755, fuera de la carpeta del usuario) con
   las copias de `switch.sh`, `signature.sh`, `ntfy-listen.sh`, `app.conf` y `app-user.sh` (en preproducción, el
-  archivo del ambiente en lugar de `ntfy-listen.sh`);
+  archivo del ambiente en lugar de `ntfy-listen.sh`), su `cosign` y `clone`, con la carpeta del clon que la instaló;
   `~<app>/.config/systemd/user/` con `<app>-listen.service` y `<app>-deploy.service`, las dos activadas, y, si la
   máquina permite espacios de nombres de usuario, `<app>-listen.service.d/sandbox.conf`. Estado en
   `~<app>/.local/state/` (`<app>-listen/last-id`, `<app>-deploy/`). El tema de ntfy lleva solo los avisos de
   despliegue: si una instalación anterior dejó unidades `<app>-notice.*`, el instalador las apaga y las borra.
-- `cosign` en `/usr/local/bin/`, la versión fijada en `signature.sh` y comprobada por su SHA-256.
+- `cosign` en `/usr/local/lib/<app>-deploy/`, uno por instalación (el instalador de otra nunca lo cambia), la versión
+  fijada en `signature.sh` y comprobada por su SHA-256; `signature.sh` usa el que tiene al lado y, sin él (CI), el del
+  `PATH`.
 - Con `--ambiente`, `BACKUP_APP` (el `APP_NAME` de `app.conf`) y `BACKUP_ENVIRONMENT` (`produccion`, `pruebas` o
-  `preproduccion`) en `env`: los nombres de las copias en Google Drive. Un servidor no cambia de ambiente: otro valor
-  frena la instalación.
+  `preproduccion`) en el Quadlet (`Environment=`, que manda sobre `env`): los nombres de las copias en Google Drive.
+  No van en `env`, así editarlo nunca cambia el ambiente; los que dejó ahí una instalación anterior se borran. Un
+  servidor no cambia de ambiente: otro valor frena la instalación.
+- **Una instalación que ya está se cambia solo con un comando que la nombra:** con la instalación en la máquina, sin
+  `--ambiente` (un clon de preproducción lo dice solo), con otro ambiente o con otro `--domain` que el de su sitio de
+  Caddy, el instalador frena antes de cambiar nada. Un clon instala una sola instalación: otro nombre desde un clon
+  que ya instaló una frena. Con una versión instalada, `--commit` de otra frena y manda a `switch.sh`, que copia la
+  base y vuelve atrás si no arranca.
 - Un agregado de systemd solo para ese usuario, `/etc/systemd/system/user@<uid>.service.d/<app>.conf`, para que
   valgan los topes de CPU y memoria.
 - Comandos como ese usuario desde una sesión de administración: `sudo runuser -u <app> -- env -C /home/<app>
@@ -106,18 +114,22 @@ repositorio, instalado con `--ambiente preproduccion --commit <commit>`. El inst
   copias de producción que restaura. `switch.sh` saca el mismo nombre de la copia de root.
 - **Un clon no cambia de ambiente:** un clon con el archivo y otro `--ambiente` frena antes de cambiar nada; sin
   `--ambiente`, sigue siendo de preproducción. Un archivo que dice otra cosa frena cualquier script. Sin el archivo,
-  el clon es el de producción o el de pruebas, como siempre.
+  el clon es el de producción o el de pruebas, como siempre; el de producción no puede pasar a preproducción (la
+  carpeta de root de producción lo anotó), y un clon de preproducción que perdió el archivo frena sin `--ambiente`,
+  porque producción ya está instalada.
 - **Sin despliegue automático:** ni tema de ntfy, ni `<nombre>-listen.service` ni su script `ntfy-listen.sh`, ni
   `<nombre>-deploy.service` (si estaban, el instalador los apaga y los borra). La primera instalación pide `--commit`; volver a correrla sin
   `--commit` deja la imagen que corre (comprueba otra vez su firma). `switch.sh` sin commit frena; con un commit,
   como siempre: solo una imagen firmada por `deploy.yml` en `main`.
 - **Cada script dice a qué instalación habla** antes de hacer nada: `Instalación: <nombre> (<ambiente>)`
   (`install-common.sh`, `switch.sh`, `backup-restore.sh`, `data-copy.sh` y `sql.sh`; el ambiente, el del instalador,
-  el del archivo o el `BACKUP_ENVIRONMENT` de `env`).
+  el del archivo o el instalado, del Quadlet). Cada orden que cambia la base o la versión pide además el nombre:
+  `switch.sh` con un commit, `backup-restore.sh` al restaurar, `data-copy.sh import` y las sentencias de `sql.sh` que
+  escriben (RF-CF-24). El despliegue automático (`switch.sh` sin argumentos) no lo pide.
 
 Lo que queda en el servidor con preproducción: todo lo de [arriba](#qué-queda-en-el-servidor) dos veces, con
 `<app>` y con `<app>-preproduccion`, salvo que preproducción no tiene `ntfy-topic`, `ntfy-listen.sh` ni las dos
-unidades del despliegue automático. Las dos instalaciones comparten solo el Caddy compartido, cosign y la máquina; los topes de
+unidades del despliegue automático. Las dos instalaciones comparten solo el Caddy compartido y la máquina; los topes de
 `app.conf` (`APP_MEMORY`, `APP_CPUS`) valen para cada contenedor. Paso a paso:
 [oracle/README.md](oracle/README.md#preproducción).
 
@@ -176,8 +188,9 @@ unidades del despliegue automático. Las dos instalaciones comparten solo el Cad
    no `unknown`); escribe
    `Image=<imagen>@<digest>`, reinicia y espera hasta 2 minutos exactamente el commit en la salud, por el socket; si no llega, vuelven el
    `Image=` anterior y la copia de la base, y falla. Al final borra todas las imágenes menos la actual y la
-   anterior. Con un commit (`sudo deploy/switch.sh <commit>`): la imagen de ese commit, también firmada; nada si
-   la salud ya lo informa.
+   anterior. Con un commit (`sudo deploy/switch.sh --instalacion <nombre> <commit>`): la imagen de ese commit,
+   también firmada; nada si la salud ya lo informa. Sin lugar en el disco para el doble de la base, no copia ni
+   despliega.
 
 Las copias instaladas de `switch.sh`, `signature.sh`, `ntfy-listen.sh`, `app.conf` y `app-user.sh`, las unidades,
 cosign y el sitio de Caddy cambian en el servidor solo cuando se vuelve a correr el instalador, nunca con un despliegue.
@@ -311,7 +324,7 @@ segunda entrada del build y `APP_RESTORE_COMMAND` en `app.conf`. La orden recibe
 | `preparar <copia> <destino> <antes>` | Como `probar`, pero deja la copia comprobada en `<destino>` (dentro de la carpeta de datos), con su fila de restauración; rechaza otra aplicación u otro ambiente (por el nombre y por el `.json`) y una copia más nueva que la aplicación | 0 si quedó lista, 1 si no (no dejó nada) |
 | `preparar-archivo <archivo.db.gz> <destino> <antes>` | Lo mismo con una copia traída a mano, con su `.json` al lado | Igual |
 
-Qué copias toma cada instalación, por el `BACKUP_ENVIRONMENT` de su `env` (ADR-0057 §5): producción y pruebas, solo
+Qué copias toma cada instalación, por su `BACKUP_ENVIRONMENT` (ADR-0057 §5): producción y pruebas, solo
 las suyas; preproducción, solo las de producción, y ninguna de Drive (no tiene): ahí `lista`, `probar`, `bajar` y
 `preparar` dicen que se baje la copia en producción. En preproducción, `probar-archivo` y `preparar-archivo` piden
 además que, con la copia descomprimida, al disco le quede el espacio libre mínimo de las copias, y si no dicen cuánto
@@ -324,14 +337,18 @@ arranca y espera la salud. `data/secrets/` y los archivos no se tocan. Sus órde
 | Orden (`sudo <clon>/deploy/backup-restore.sh …`) | Qué hace |
 | --- | --- |
 | `lista` · `probar <copia>` · `probar-archivo <archivo.db.gz>` | Las de la aplicación; `probar-archivo` toma una copia que root lee (nunca un enlace ni algo dentro de la carpeta de la aplicación) |
-| `bajar <copia> <carpeta>` | La aplicación la baja y la comprueba; root copia los dos archivos a `<carpeta>` (existe, no es un enlace, de root, 700; los archivos, 600) y los borra de la carpeta de datos |
+| `bajar <copia> <carpeta>` | La aplicación la baja y la comprueba; root copia los dos archivos a `<carpeta>` (existe, no es un enlace, de root, 700, y ninguna carpeta de arriba la puede cambiar otro usuario; los archivos, 600) y los borra de la carpeta de datos |
 | `--instalacion <nombre> <copia>` | Restaura una copia de Drive |
 | `--instalacion <nombre> desde-archivo <archivo.db.gz>` | Restaura una copia traída (por `scp` o con `bajar`) |
 
 Las dos que cambian la base piden `--instalacion` con el nombre de la instalación (el `APP_NAME` que dice
 «Instalación:»; en preproducción, `<app>-preproduccion`): sin él u otro, frenan sin tocar nada. Así una orden pensada
 para una instalación, corrida desde el clon de otra, no la pisa. Una base de antes no se borra nunca, salvo en
-preproducción, que guarda una sola: al restaurar bien, borra las anteriores.
+preproducción, que guarda una sola: cuando la restaurada responde, borra las anteriores. El candado es de root y 600.
+Una orden que se corta (Ctrl-C, la conexión SSH que se pierde, `kill`) borra al terminar `data/.restore/` y lo que
+dejó a medias en la carpeta de `bajar` (también el `.new`), sin cortar el cambio de la base a la mitad; y cada orden
+empieza vaciando `data/.restore/`, así nada que haya quedado ahí (un enlace, una copia) se usa. `desde-archivo` y
+`probar-archivo` traen la copia solo si al disco le queda lugar para el doble de lo que ocupa.
 
 **Pasos para un proyecto nuevo en el mismo Drive (ADR-0048 §14)**, los hace el responsable:
 
@@ -340,7 +357,7 @@ preproducción, que guarda una sola: al restaurar bien, borra las anteriores.
    mismo cliente del ingreso de ese ambiente). Un proyecto por aplicación y ambiente: así uno no ve lo de otro.
 3. En el repositorio: lo de «Lo que da la aplicación», mergeado a `main`.
 4. En el servidor, volver a correr el instalador con los mismos parámetros más `--ambiente <produccion|pruebas>`:
-   deja `BACKUP_APP` y `BACKUP_ENVIRONMENT` en `env` y reinicia la aplicación.
+   deja `BACKUP_APP` y `BACKUP_ENVIRONMENT` en el Quadlet y reinicia la aplicación.
 5. En la aplicación, con la cuenta del responsable: «Conectar Google Drive». La aplicación crea la carpeta
    `<ambiente>` en la raíz de Mi unidad: moverla a `copias-de-seguridad/<app>/` (no renombrarla).
 6. Crear a mano `copias-de-seguridad/<app>/resguardo-<ambiente>/`, para las copias que la aplicación no puede borrar.

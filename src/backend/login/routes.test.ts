@@ -2,7 +2,7 @@
 // sessions.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { testApp } from "@backend/app/testApp";
-import type { Account, SignedInAccount } from "@shared/login/types";
+import type { Account, InstallationAnswer } from "@shared/login/types";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 
 describe("the signed-in account", () => {
@@ -17,7 +17,6 @@ describe("the signed-in account", () => {
       account: { name, email, initials },
       fingerprint: null,
       permissions: permissionCatalog.permissions.map(({ id }) => id),
-      isPreproduction: false,
     });
   });
 
@@ -41,19 +40,24 @@ describe("the installation's environment", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it.each([
-    ["preproduccion", true],
-    ["produccion", false],
-    ["pruebas", false],
-    ["", false],
-  ])("RF-CF-21: with BACKUP_ENVIRONMENT=%j the account says preproduction: %j", async (environment, isIt) => {
-    vi.stubEnv("BACKUP_ENVIRONMENT", environment);
-    const account = (await (
-      await testApp()
-    )
-      .request("/api/login/account")
-      .then((r) => r.json())) as SignedInAccount;
-    expect(account.isPreproduction).toBe(isIt);
-  });
+    ["produccion", "usual"],
+    ["pruebas", "usual"],
+    ["preproduccion", "preproduction"],
+    ["", "unknown"],
+    ["preproduccion ", "unknown"],
+    ['"preproduccion"', "unknown"],
+    ["Preproduccion", "unknown"],
+    ["preproducción", "unknown"],
+    ["produccion ", "unknown"],
+  ])(
+    "RF-CF-21 (S7 SRV-1, UI-5): with BACKUP_ENVIRONMENT=%j the server says %j",
+    async (environment, said) => {
+      vi.stubEnv("BACKUP_ENVIRONMENT", environment);
+      const app = await testApp();
+      const answer = (await (await app.request("/api/login/installation")).json()) as InstallationAnswer;
+      expect(answer).toEqual({ installation: said });
+    },
+  );
 });
 
 describe("«Salir»", () => {

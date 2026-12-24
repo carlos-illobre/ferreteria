@@ -38,6 +38,7 @@ const leaves: Record<string, (schema: Node) => boolean> = {
 
 const containers = [
   "object",
+  "strict_object",
   "array",
   "nullable",
   "optional",

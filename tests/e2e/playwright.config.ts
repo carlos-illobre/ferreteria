@@ -35,6 +35,8 @@ const server = {
     E2E_CONFIRMED_TOKEN: e2eConfirmedToken,
     E2E_CONFIRMED_PHONE_TOKEN: e2eConfirmedPhoneToken,
     E2E_PORT: String(e2ePort),
+    // RF-CF-21: the tests' environment.
+    BACKUP_ENVIRONMENT: "pruebas",
     // RF-GE-10: the photos are read by the invented reader, as if a provider were chosen.
     AI_READER: "invented",
     // RF-US-13: an invented contact for Privacidad.

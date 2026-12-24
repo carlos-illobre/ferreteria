@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { leftovers, type CopyBench } from "./copyFixtures";
 import type { FakeDriveFile } from "./drive/fakeDriveFiles";
 import { before, filesOf, readyFile, restoreWith } from "./restoreFixtures";
-import { benchWithCopies, fileNamed } from "./restoreTestFixtures";
+import { benchWithCopies, broughtManifest, fileNamed } from "./restoreTestFixtures";
 
 const name = "ferrebress-produccion-2026-12-20T0600Z-manual.db.gz";
 
@@ -18,11 +18,10 @@ const preproduction = async (): Promise<{ bench: CopyBench; file: string; rawByt
   bench.context = { ...bench.context, env: { ...bench.context.env, BACKUP_ENVIRONMENT: "preproduccion" } };
   const folder = mkdtempSync(join(tmpdir(), "ferrebress-brought-"));
   const [gz] = fileNamed(bench, ".db.gz") as [FakeDriveFile];
-  const [json] = fileNamed(bench, ".json") as [FakeDriveFile];
-  const manifest = { ...(JSON.parse(String(json.bytes)) as { rawBytes: number }), environment: "produccion" };
+  const manifest = await broughtManifest(bench, { environment: "produccion" });
   writeFileSync(join(folder, name), gz.bytes);
   writeFileSync(join(folder, name.replace(".db.gz", ".json")), JSON.stringify(manifest));
-  return { bench, file: join(folder, name), rawBytes: manifest.rawBytes };
+  return { bench, file: join(folder, name), rawBytes: Number(manifest["rawBytes"]) };
 };
 
 // 100 GB, with the 10 % of the setting free plus `extra` bytes.

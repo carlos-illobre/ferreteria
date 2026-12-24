@@ -25,8 +25,8 @@ const keptAfter = async (app: TestApp, saves: number): Promise<number> => {
 };
 
 describe("Procesos' numbers", () => {
-  it("RF-PN-13: «Versiones anteriores que se guardan» starts at 20, minimum 0, in the parameters", () => {
-    expect(paramCatalog.diagramVersions).toEqual({ initial: 20, min: 0 });
+  it("RF-PN-13: «Versiones anteriores que se guardan» starts at 20, from 0 to 50, in the parameters", () => {
+    expect(paramCatalog.diagramVersions).toEqual({ initial: 20, min: 0, max: 50 });
   });
 
   it("RF-PN-13: the versions of «Parámetros» rule each save", async () => {
@@ -76,6 +76,22 @@ describe("Procesos' numbers", () => {
     }
     const versions = await app.request("/api/admin/params", postJson({ values: { diagramVersions: 5 } }));
     expect(versions.status).toBe(200);
+  });
+
+  it("RF-PN-07 RF-PN-13: «Parámetros» takes the versions from 0 to 50, and refuses 51", async () => {
+    const app = await testApp();
+    for (const [value, status] of [
+      [0, 200],
+      [50, 200],
+      [51, 400],
+      [-1, 400],
+    ] as const) {
+      const response = await app.request(
+        "/api/admin/params",
+        postJson({ values: { diagramVersions: value } }),
+      );
+      expect(response.status).toBe(status);
+    }
   });
 
   it("RF-PN-13: past the total room, 409 diagrams_space_full and nothing changes", async () => {

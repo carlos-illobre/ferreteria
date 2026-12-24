@@ -24,7 +24,7 @@ const fresh = async () => {
   return page;
 };
 const [first] = mockRows as [CatalogRow];
-const full: FullCatalog = { version: 5, rows: [first] };
+const full: FullCatalog = { databaseId: "invented", version: 5, rows: [first] };
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -49,7 +49,7 @@ describe("the catalog is in (RF-LP-19, RF-VE-01)", () => {
 
   it("ADR-0029 §2: a kept copy is ready as soon as it is read", async () => {
     const { db, device } = await fresh();
-    vi.mocked(db.readCatalog).mockResolvedValueOnce({ version: 4, rows: [first] });
+    vi.mocked(db.readCatalog).mockResolvedValueOnce({ databaseId: "invented", version: 4, rows: [first] });
     await device.syncCatalog();
     expect(device.isCatalogReady.value).toBe(true);
   });
@@ -64,7 +64,7 @@ describe("the catalog is in (RF-LP-19, RF-VE-01)", () => {
 
   it("RNF-29: another account's copy goes, and the catalog is not ready until this one's arrives", async () => {
     const { api, db, device } = await fresh();
-    vi.mocked(db.readCatalog).mockResolvedValueOnce({ version: 4, rows: [first] });
+    vi.mocked(db.readCatalog).mockResolvedValueOnce({ databaseId: "invented", version: 4, rows: [first] });
     await device.syncCatalog();
     await device.catalogReader(true, true);
     expect(device.isCatalogReady.value).toBe(false);

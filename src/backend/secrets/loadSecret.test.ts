@@ -30,7 +30,7 @@ describe("the secrets screen", () => {
     const app = await secretsApp();
     expect(await screen(app)).toEqual({
       secrets: [{ ...github, state: "missing" }],
-      hasIssuesRepo: true,
+      issuesRepo: "someone/somewhere",
       notices: [],
     });
     vi.stubEnv("GITHUB_ISSUES_TOKEN", "made-up-env-token");
@@ -55,7 +55,7 @@ describe("the secrets screen", () => {
   it("RF-LP-02: without the requests' repository the screen says so", async () => {
     const app = await secretsApp();
     await app.db.deleteFrom("public_setting").execute();
-    expect((await screen(app)).hasIssuesRepo).toBe(false);
+    expect((await screen(app)).issuesRepo).toBeNull();
   });
 });
 

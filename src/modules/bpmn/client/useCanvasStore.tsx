@@ -20,6 +20,7 @@ interface StoreProps {
   model: BpmnModel;
   isEdit: boolean;
   onChange: ((model: BpmnModel) => void) | undefined;
+  readable: number | undefined;
 }
 
 const useSize = (svg: { current: SVGSVGElement | null }): ScreenSize => {
@@ -37,7 +38,7 @@ const useSize = (svg: { current: SVGSVGElement | null }): ScreenSize => {
   return size;
 };
 
-export const useCanvasStore = ({ model, isEdit, onChange }: StoreProps): CanvasStore => {
+export const useCanvasStore = ({ model, isEdit, onChange, readable }: StoreProps): CanvasStore => {
   const svg = useRef<SVGSVGElement>(null);
   const size = useSize(svg);
   const [state, setState] = useState(() => canvasState.open(model, { x: 0, y: 0, scale: 1 }));
@@ -48,7 +49,7 @@ export const useCanvasStore = ({ model, isEdit, onChange }: StoreProps): CanvasS
   };
   const seen = useRef<BpmnModel | null>(null);
   useLayoutEffect(() => {
-    const next = canvasSync(current.current, { model, seen: seen.current, size, isEdit });
+    const next = canvasSync(current.current, { model, seen: seen.current, size, isEdit, readable });
     if (size.width) seen.current = model;
     if (next) set(next);
   }, [model, size.width, size.height]);

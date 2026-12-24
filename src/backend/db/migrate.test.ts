@@ -29,6 +29,7 @@ const tables: Record<keyof Database, true> = {
   counter: true,
   customer: true,
   daily_run: true,
+  database_id: true,
   feedback_report: true,
   feedback_shot: true,
   fixed_cost: true,
