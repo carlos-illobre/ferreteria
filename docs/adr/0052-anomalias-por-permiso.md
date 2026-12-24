@@ -238,7 +238,7 @@ src/modules/anomalies/
   disparadores; PostgreSQL responde los conteos como texto y `countOpen` los pasa a número.
 
 ### 8. El pegamento de Ferrebress (fuera del módulo)
-- `src/shared/anomalies/kinds/<área>Kinds.ts` (listas, ventas, stock, compras, lectura), `src/shared/backup/anomalyKinds.ts`
+- `src/shared/anomalies/kinds/<área>Kinds.ts` (listas, ventas, stock, compras, lectura), `src/shared/backup/backupAnomalyKinds.ts`
   y `src/shared/audit/anomalyKinds.ts`: las declaraciones con `declareKind`, sus títulos y textos en castellano y sus
   permisos. `src/shared/anomalies/anomalyCatalog.ts` las junta con `buildKinds` (importación explícita, para no perder
   el tipo de los datos de cada una) y exporta `anomalySeers` y `anomalySeerOf(kind)` para el menú y los botones «Ver».

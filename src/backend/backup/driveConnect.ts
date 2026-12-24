@@ -7,6 +7,7 @@ import type { Context } from "hono";
 import type { BackupConnection, DriveConnectResult } from "@shared/backup/types";
 import { siteOrigin } from "@modules/signin/server/siteOrigin";
 import type { AppEnv } from "@backend/app/appEnv";
+import { auditSummary } from "@backend/app/audit";
 import { signin } from "@backend/app/signin";
 import { secretsDirOf } from "@backend/app/secretFiles";
 import { backupConfigOf, configuredBackups, isClosedToCopies, type BackupConfig } from "./backupConfig";
@@ -40,7 +41,7 @@ const start = async (c: Context<AppEnv>): Promise<{ url: string }> => {
   return { url };
 };
 
-const finish = async (c: Context<AppEnv>): Promise<DriveConnectResult> => {
+const connect = async (c: Context<AppEnv>): Promise<DriveConnectResult> => {
   const now = c.var.clock();
   const checks = driveConnectStates.take(c.req.query("state") ?? "", { tokenHash: tokenHashOf(c), now });
   const config = backupConfigOf(process.env);
@@ -55,6 +56,15 @@ const finish = async (c: Context<AppEnv>): Promise<DriveConnectResult> => {
     currentUrl: new URL(`${callbackOf(c)}?${new URL(c.req.url).searchParams}`),
     checks,
   });
+};
+
+// The return redirects whatever happened: its audit is told when Drive was not connected (RF-AU-10).
+const refusals = { otherAccount: "other_account", notConnected: "not_connected" } as const;
+
+const finish = async (c: Context<AppEnv>): Promise<DriveConnectResult> => {
+  const result = await connect(c);
+  if (result !== "connected") auditSummary({ rejected: refusals[result] });
+  return result;
 };
 
 const disconnect = async (c: Context<AppEnv>): Promise<{ connection: BackupConnection }> => {

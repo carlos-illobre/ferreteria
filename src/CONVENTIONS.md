@@ -258,7 +258,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 - Parameters: `param` holds only the changed ones, in `value_e4` (ten-thousandths of the parameter's unit); the rest
   keep their initial value of `@shared/admin/paramCatalog`. Anomalies: `anomaly.type` is an `AnomalyType`
   (`@shared/anomalies/types`), opened once per `key` with `openAnomaly`; its `data` has the shape its kind declares in
-  `@shared/anomalies/kinds/<area>AnomalyKinds.ts`, joined in `anomalyCatalog` (`openAnomaly` takes a `TypedAnomaly`,
+  `@shared/anomalies/kinds/<area>AnomalyKinds.ts` (the copies', `@shared/backup/backupAnomalyKinds.ts`), joined in `anomalyCatalog` (`openAnomaly` takes a `TypedAnomaly`,
   Anomalías reads it with the same schema). Only `backend/app/anomalies.ts` and the glue over the module
   (`openAnomaly`, `closeAnomaly`, `openAnomaliesOf`, `backend/anomalies/`) import `@modules/anomalies/server`, besides
   `db/schema.ts` (its `AnomalyTables`) and `app/requestGuard.ts` (which answers its `AnomalyError`). A

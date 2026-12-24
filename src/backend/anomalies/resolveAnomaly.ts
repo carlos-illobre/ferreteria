@@ -32,12 +32,17 @@ const openAnomaly = async (c: Context<AppEnv>, id: string): Promise<Open> => {
 };
 
 // The label of the way chosen: what is written when no comment is.
-const wayLabel = async (db: Kysely<Database>, anomaly: Open, way: ResolveAnomaly["way"]): Promise<string> => {
+const wayLabel = async (
+  db: Kysely<Database>,
+  anomaly: Open,
+  { way, now }: { way: ResolveAnomaly["way"]; now: Date },
+): Promise<string> => {
   const lookup = await anomalyFacts(db, [anomaly.data]);
   const look = anomalyLooks[anomaly.type]({
     ...anomaly,
     originId: anomaly.origin_id,
     closedOn: null,
+    now,
     ...lookup,
   });
   return way === "main" ? look.fix : look.alt;
@@ -59,7 +64,7 @@ export const resolveAnomaly = async (c: Context<AppEnv>, body: ResolveAnomaly): 
   const viewer = viewerOf(c);
   const { userId } = viewer;
   const anomaly = await openAnomaly(c, body.id);
-  const label = await wayLabel(db, anomaly, body.way);
+  const label = await wayLabel(db, anomaly, { way: body.way, now });
   checkWay(anomaly, { way: body.way, comment: body.comment, label });
   const done = await db.transaction().execute(async (trx): Promise<Done> => {
     await markReviewed(trx, anomalySetup, { id: anomaly.id, comment: body.comment || label, viewer, now });

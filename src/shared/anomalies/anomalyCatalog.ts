@@ -5,6 +5,7 @@
 import { buildKinds } from "@modules/anomalies/shared/buildKinds";
 import { reviewersOf, seersOf } from "@modules/anomalies/shared/visibleKinds";
 import type { AnomalyKinds } from "@modules/anomalies/shared/types";
+import { backupAnomalyKinds } from "../backup/backupAnomalyKinds";
 import { listAnomalyKinds } from "./kinds/listAnomalyKinds";
 import { purchaseAnomalyKinds } from "./kinds/purchaseAnomalyKinds";
 import { readingAnomalyKinds } from "./kinds/readingAnomalyKinds";
@@ -19,6 +20,7 @@ export const anomalyKindsById = {
   ...readingAnomalyKinds,
   ...saleAnomalyKinds,
   ...stockAnomalyKinds,
+  ...backupAnomalyKinds,
 };
 
 // Without the module's generic kinds yet (ADR-0052 §9, step 5).

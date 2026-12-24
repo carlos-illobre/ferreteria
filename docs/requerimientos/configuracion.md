@@ -125,7 +125,8 @@ Diseño técnico: [ADR-0057](../adr/0057-preproduccion.md).
   tarde hay que sacarlo también en preproducción, traer otra copia o vaciar los datos; la terminal lo recuerda al
   restaurar. Tiene su propio cliente de Google para el ingreso, como cada ambiente (RNF-18).
 - **RF-CF-23** `[SI]` **Sin copias propias:** preproducción no conecta Google Drive, no hace copias ni pruebas de
-  restauración y no abre las anomalías ni los avisos de las copias. Si quedó una clave de Drive de otro ambiente, la
+  restauración y no abre las anomalías ni los avisos de las copias; las anomalías de las copias que producción tenía
+  abiertas no llegan con la copia. Si quedó una clave de Drive de otro ambiente, la
   borra al arrancar, sin avisarle a Google (puede ser el mismo permiso que usa producción). Sus datos se descartan: se
   reemplazan con la próxima copia de producción, y la guía pide vaciarlos al terminar cada prueba. La parte «Copias de
   seguridad» de Administración dice «Este ambiente no hace copias: sus datos se descartan.», sin botones.

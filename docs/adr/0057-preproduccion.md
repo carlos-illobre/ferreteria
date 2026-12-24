@@ -111,8 +111,9 @@
 5. **Las copias en preproducción** (sigue a ADR-0048 y a C14):
    - **Sin copias propias:** con `BACKUP_ENVIRONMENT=preproduccion` no se conecta Drive (la ruta lo rechaza), no se
      arma el temporizador, no hay copias, pruebas de restauración ni retención, y no se abren las anomalías de las copias
-     (cambios sin copiar, copia que falta). «Copias de seguridad» dice «Este ambiente no hace copias: sus datos se
-     descartan.», sin botones (tarjeta Y3). Una clave de Drive que haya quedado (el `env` dijo otro ambiente un tiempo)
+     (cambios sin copiar, copia que falta). Las que producción tenía abiertas viajan en la copia: al restaurar
+     acá se sacan de la base restaurada, antes de arrancar con ella; las revisadas quedan. «Copias de seguridad» dice
+     «Este ambiente no hace copias: sus datos se descartan.», sin botones (tarjeta Y3). Una clave de Drive que haya quedado (el `env` dijo otro ambiente un tiempo)
      se borra al arrancar, y «Desconectar» la borra también con un ambiente desconocido. Solo se borra el archivo:
      devolvérsela a Google podría cortar las copias de producción, si es el mismo permiso.
    - **Restaura solo copias de producción:** el nombre que acepta es `<BACKUP_APP>-produccion-…`. Pruebas sigue
