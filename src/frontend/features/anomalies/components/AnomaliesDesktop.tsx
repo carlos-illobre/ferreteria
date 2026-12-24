@@ -29,7 +29,7 @@ const DoneButton = (): JSX.Element => {
   const store = useAnomalies();
   return (
     <Fill name="head-actions">
-      <Button variant="soft" icon="history" onClick={store.toggleDone}>
+      <Button variant="soft" icon="history" onClick={() => void store.toggleDone()}>
         {store.isDoneShown.value ? "Ocultar las revisadas" : "Ver las revisadas"}
       </Button>
     </Fill>
@@ -37,7 +37,8 @@ const DoneButton = (): JSX.Element => {
 };
 
 const Count = (): JSX.Element => {
-  const count = useAnomalies().shown.value.length;
+  // S5 SRV-10: over the whole set the filters leave, not only the page loaded.
+  const count = useAnomalies().listCount.value;
   return <span class={`${text.quiet} ${styles.count}`}>{count ? `${count} en la lista` : ""}</span>;
 };
 

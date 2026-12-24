@@ -5,9 +5,18 @@
     gap: var(--s3);
     align-items: center;
   }
+  /* S5 UI-4: a long word breaks inside the card instead of widening it. */
   .words {
     display: grid;
     justify-items: start;
+    min-width: 0;
+  }
+  /* S5 UI-4: what it is about, at most two lines with «…»; the facts below show it whole. */
+  .what {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   /* RF-AN-06: how many times, under what it is about. */
   .repeats {

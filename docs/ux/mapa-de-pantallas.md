@@ -187,6 +187,10 @@
 ### P-15 Anomalías
 - **Muestra:** lista (abiertas primero) con tipo, descripción, fecha, usuario; filtros por tipo y fecha.
 - **Acciones:** abrir la operación de origen · marcar revisada con comentario.
+- **En páginas:** la lista llega de a 50, las abiertas primero; al final, «Ver más antiguas» trae las siguientes. Los
+  chips, «Todas», «N en la lista» y los filtros cuentan todas, no solo las cargadas. Un nombre o un detalle de otro
+  se muestra tal cual es (sin marcas que inviertan el texto) y, si es muy largo, se corta dentro de la fila y de la
+  tarjeta.
 - **Por permiso** (RF-AN-04 a RF-AN-07): cada persona ve solo los tipos que sus permisos dejan ver, con un chip por
   tipo («Seguridad», «Copias», «Errores» se suman a los del negocio); el SuperAdministrador, solo los suyos
   (seguridad y copias), y «Todo en orden» si no hay ninguno. Los chips entran en una fila: con más de cinco tipos,

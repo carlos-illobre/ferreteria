@@ -1,0 +1,9 @@
+/* A row of Anomalías. S5 UI-4: what it is about, at most two lines with «…»; the card's facts show it whole. */
+@layer components {
+  .what {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}

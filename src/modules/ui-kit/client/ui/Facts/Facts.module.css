@@ -1,7 +1,8 @@
 @layer components {
   .facts {
     display: grid;
-    grid-template-columns: max-content 1fr;
+    /* S5 UI-4: a value with a long word breaks instead of widening the card. */
+    grid-template-columns: max-content minmax(0, 1fr);
     gap: 8px var(--s5);
     margin: 0;
   }
@@ -12,6 +13,7 @@
   }
   .facts dd {
     margin: 0;
+    min-width: 0;
     font-weight: 650;
   }
 }

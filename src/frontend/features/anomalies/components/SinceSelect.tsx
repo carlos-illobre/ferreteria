@@ -17,7 +17,12 @@ export const SinceSelect = (): JSX.Element => {
   const store = useAnomalies();
   return (
     <span class={styles.when}>
-      <Select options={options} value={store.since.value} label="Cuándo" onChange={store.pickSince} />
+      <Select
+        options={options}
+        value={store.since.value}
+        label="Cuándo"
+        onChange={(since) => void store.pickSince(since)}
+      />
     </span>
   );
 };
