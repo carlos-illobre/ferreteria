@@ -2,10 +2,12 @@
 // server keeps opens the confirmation over the screen; confirmed, the same action goes again; cancelled, it fails as
 // cancelled (not as a save) and is not repeated.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { accountMark } from "@domain/KeptForPerson/accountMark";
+import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
 import { http } from "@lib/http/http";
 import { httpSettings, type PendingAction } from "@lib/http/httpSettings";
 import { memoryStorage } from "@modules/ui-kit/client/storage/memoryStorage";
-import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
+import { personValue } from "@domain/KeptForPerson/personValue";
 import {
   answerConfirm,
   confirmAgain,
@@ -33,6 +35,14 @@ afterEach(() => {
   httpSettings.confirmAgain = null;
   vi.unstubAllGlobals();
   fakeFetch.mockReset();
+});
+
+// S6 UI-2: what the tab keeps is for the account the server said is in (personValue).
+beforeEach(() => {
+  whoIsIn.value = accountMark("usuario1@ejemplo.com");
+});
+afterEach(() => {
+  whoIsIn.value = null;
 });
 
 describe("confirming a change of power", () => {
@@ -82,13 +92,13 @@ describe("what waits for the confirmation (RF-US-29)", () => {
   it("RF-US-29: what an earlier visit left (Back from Google) does not join a new confirmation", async () => {
     void confirmAgain([action("admin")]);
     answerConfirm(false);
-    sessionValue.write("powerAction", JSON.stringify([action("superAdmin")]));
+    personValue.write("powerAction", JSON.stringify([action("superAdmin")]));
     void confirmAgain([action("mostrador")]);
     expect(takePendingActions()).toEqual([action("mostrador")]);
   });
 
   it("RF-US-29: the kept actions are taken once; anything else in their place is nothing", () => {
-    sessionValue.write("powerAction", JSON.stringify([action("admin"), action("mostrador")]));
+    personValue.write("powerAction", JSON.stringify([action("admin"), action("mostrador")]));
     expect(hasPendingActions()).toBe(true);
     expect(takePendingActions()).toEqual([action("admin"), action("mostrador")]);
     expect(takePendingActions()).toEqual([]);
@@ -97,7 +107,7 @@ describe("what waits for the confirmation (RF-US-29)", () => {
       JSON.stringify({ path: "/api/admin/giveRole" }),
       JSON.stringify([{ path: 1 }]),
     ]) {
-      sessionValue.write("powerAction", other);
+      personValue.write("powerAction", other);
       expect(hasPendingActions()).toBe(false);
     }
   });
@@ -111,7 +121,7 @@ describe("joining a gate already open", () => {
       key: "k1",
       actedAt: "2026-12-16T14:58:00.000Z",
     };
-    sessionValue.write("powerAction", JSON.stringify([kept]));
+    personValue.write("powerAction", JSON.stringify([kept]));
     frameAlerts.powerConfirm.value = "otherAccount";
     const asking = confirmAgain([{ ...kept, key: "k2" }]);
     expect(frameAlerts.powerConfirm.value).toBe("otherAccount");
@@ -130,9 +140,9 @@ describe("only preparing (ADR-0049 §3.1)", () => {
       actedAt: "2026-12-16T14:58:00.000Z",
     };
     expect(isOnlyPreparing()).toBe(false);
-    sessionValue.write("powerAction", JSON.stringify([{ ...one, isPreparation: true }]));
+    personValue.write("powerAction", JSON.stringify([{ ...one, isPreparation: true }]));
     expect(isOnlyPreparing()).toBe(true);
-    sessionValue.write("powerAction", JSON.stringify([{ ...one, isPreparation: true }, one]));
+    personValue.write("powerAction", JSON.stringify([{ ...one, isPreparation: true }, one]));
     expect(isOnlyPreparing()).toBe(false);
   });
 });
