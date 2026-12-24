@@ -927,3 +927,33 @@ Las entradas no hablan del producto, solo del proceso.
   («Mostrarla al entrar»).
 - **Decisión de proceso:** una prueba salteada para que los chequeos den verde no se acepta, aunque el agente explique
   por qué: se busca la causa y se repone antes de ofrecer el PR.
+
+## Entrada 70 — Las pruebas completas, solo en GitHub
+
+- **Decisión de proceso:** el dueño pidió varias veces lanzar más agentes. Con ocho a la vez, la máquina ya tenía ocho
+  veces más trabajo que procesadores, y las pruebas empezaban a fallar por lentitud. En lugar de sumar agentes,
+  aprobó que las pruebas completas corran solo en GitHub («si, dejalas solo en GitHub»); en la máquina quedan la
+  revisión del código y las pruebas de lo que cambió. Un PR se sigue ofreciendo solo con todo en verde.
+
+## Entrada 71 — Riesgos bajos aceptados, uno por uno
+
+- **Decisión del dueño:** aceptó de forma explícita dos riesgos bajos de las auditorías: que otro usuario del servidor
+  vea un instante lo que se escribe en una orden, y que quien puede cambiar un diagrama pueda empujar afuera sus
+  versiones viejas. En los dos pidió primero la explicación simple, la recomendación y la alternativa.
+- **Decisión de proceso:** ocho agentes a la vez agotaron el límite de uso de cinco horas y quedaron parados hasta que
+  se renovó. No se perdió trabajo, porque cada uno guarda en su propia carpeta. Los PR que dependen entre sí se abren
+  en fila, cada uno sobre el anterior, para no rehacer las capturas de prueba.
+- **Decisión de proceso:** una respuesta que nombra otra cosa («Apruebo Procesos» cuando se preguntaba por Actividad)
+  no se toma como aprobación: se vuelve a preguntar.
+
+## Entrada 72 — Lo probado contra un servicio simulado no está probado
+
+- **Corrección:** el dueño avisó que la ventana «Confirmá que sos vos» volvía a aparecer aunque confirmara con Google.
+  La confirmación en la computadora dependía de un dato que Google no manda, y había pasado todas las pruebas y una
+  auditoría porque el Google de las pruebas era inventado y sí lo mandaba.
+- **Decisión del dueño:** la computadora confirma con la huella del celular («si, con la huella del celular»).
+- **Decisión de proceso:** lo que se prueba solo contra un servicio simulado queda en una lista, y cada punto se prueba
+  una vez a mano contra el servicio real antes de darlo por hecho. Antes de apoyarse en un dato de un servicio ajeno se
+  lee su documentación y se cita.
+- **Decisión de proceso:** dos PR en verde por separado rompieron `main` al juntarse, sin chocar en ningún archivo.
+  Antes de ofrecer varios para mergear seguidos, se prueban juntos.

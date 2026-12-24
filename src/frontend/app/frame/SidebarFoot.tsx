@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { showToast } from "@modules/ui-kit/client/ui/index";
 import { useLinkedPhone } from "@domain/LinkedPhone/useLinkedPhone";
 import { UserButton } from "./UserButton";
-import styles from "./Sidebar.module.css";
+import styles from "./SidebarFoot.module.css";
 
 // The phone signed in with the same user works as this computer's barcode reader (RF-US-06); it shows while that
 // phone has its channel open (ADR-0030 §3).
@@ -23,10 +23,14 @@ const LinkedPhone = ({ owner }: { owner: string }): JSX.Element => (
   </button>
 );
 
-export const SidebarFoot = (): JSX.Element => {
+export interface SidebarFootProps {
+  isCollapsed: boolean;
+}
+
+export const SidebarFoot = ({ isCollapsed }: SidebarFootProps): JSX.Element => {
   const owner = useLinkedPhone();
   return (
-    <div class={styles.foot}>
+    <div class={`${styles.foot} ${isCollapsed ? styles.isCollapsed : ""}`}>
       {owner !== null && <LinkedPhone owner={owner} />}
       <UserButton />
     </div>

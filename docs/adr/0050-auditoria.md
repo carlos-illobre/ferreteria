@@ -337,7 +337,7 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
 
   Son lecturas: no llevan `audit` y no se registran.
 - El servidor responde con los nombres en palabras de cada tabla, campo, registro y rol, y con los montos y cantidades
-  ya formados (`src/shared/money`): la pantalla no conoce tablas.
+  ya formados (`src/modules/es-ar/shared/`): la pantalla no conoce tablas.
 - La lista y los filtros son iguales en el celular y en la compu (en el celular, los filtros en una hoja):
   - **«Hecho por»**: la persona;
   - **«Hecho a»**: a quién o a qué;

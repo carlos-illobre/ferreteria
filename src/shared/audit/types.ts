@@ -18,6 +18,8 @@ export interface ActivityTarget {
   kindName: string;
   nameThen: string | null;
   nameNow: string | null;
+  // A person with a name: their email, in small under it, so two of the same name read apart (S4 UI-12).
+  email?: string;
 }
 
 // One entry of the list: who, what, to whom, when and whether it was done.

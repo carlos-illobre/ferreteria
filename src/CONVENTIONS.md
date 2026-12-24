@@ -25,9 +25,13 @@ else, runs everything. Only a change to a file of the image (per `.dockerignore`
 ```
 src/modules/ui-kit/client/ui/<Name>/                   the kit's pieces: <Name>.tsx + <Name>.module.css
 src/modules/ui-kit/client/ui/index.ts                  the only re-export file (public API of the pieces)
+src/modules/ui-kit/THIRD-PARTY.md                      notices of what the kit copies (Lucide, the fonts): the same
+                                                       texts as src/frontend/public/LICENSES.txt
 src/modules/ui-kit/client/theme/                       tokens, themes, fonts, palettes; the mode/palette fade
 src/modules/ui-kit/client/motion/                      isMotionReduced: the motion setting or the system's
 src/modules/ui-kit/client/store/                       screen stores: createSelection, useStore, useLoaded, runHook
+src/modules/ui-kit/client/frame/                       the app frame (ADR-0009): createFrame(setup); the setup is
+                                                       app/frameSetup.ts
 src/frontend/lib/http/                                 the one HTTP client (http.get/post/upload, HttpError, httpSettings;
                                                        firstTries: the Acted-At of each action, RF-AU-06)
 src/modules/ui-kit/client/storage/                     the only way into the browser's storage: localValue, sessionValue
@@ -77,7 +81,7 @@ not a leaf (ESLint reads the line and stops on a dependency that is not a leaf).
 `shared` → nothing else (no Preact, never a module's `client/`). `frontend` → never `backend`. `backend` → `shared` and itself:
 a folder of `src/backend/` imports another only through `@backend/` and only a common one (`app`, `db`,
 `daily`, `reading`), never with `../`; Kysely's `sql`, `better-sqlite3` and `pg` only inside `db/`. `lib` → nothing above it, except
-a module's `shared/` and the kit's `client/` (`@modules/ui-kit/client/*`: theme, motion, storage, store; ADR-0055 §1)
+a module's `shared/` and the kit's `client/` (`@modules/ui-kit/client/*`: theme, motion, storage, store, frame; ADR-0055 §1)
 (modules are the lowest layer: the kit's pieces write amounts, numbers and days with
 `@modules/es-ar/shared/*`, ADR-0055 §1; `lib/http` takes the header names and `ErrorBody` from
 `@modules/request-guard/shared/protocol`, ADR-0054 §2–3, and `Acted-At` from `@modules/audit/shared/actedAtHeader`,

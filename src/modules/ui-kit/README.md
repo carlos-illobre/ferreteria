@@ -1,9 +1,8 @@
 # UI kit module: pieces, theme and app frame
 
 For the AI agent of **another project** that wants Ferrebress's look: minimal, rounded and friendly, on the computer
-and the phone, light and dark, four palettes. **Not extracted yet:** the code still lives in `src/frontend/lib/` and
-`src/frontend/app/frame/`. The design, the steps and the open points are in
-[ADR-0055](../../../docs/adr/0055-kit-de-pantallas.md). Until the last step, read this file as the target.
+and the phone, light and dark, four palettes. **Extracted:** all of it lives in this folder. The design is
+in [ADR-0055](../../../docs/adr/0055-kit-de-pantallas.md).
 
 Copy `src/modules/ui-kit/` **and** `src/modules/es-ar/` (the texts of amounts, numbers and days it writes). The kit
 knows nothing of the application it lives in.
@@ -20,7 +19,7 @@ says which here.
 - **One View Transition:** the fade when the mode or the palette changes (`theme/fade.ts`), queued so two changes never
   cut each other. Everything else moves with CSS keyframes, transitions or WAAPI, and stops with the motion setting or
   the system's reduced motion (`motion/isMotionReduced`).
-- **79 pieces** (`ui/<Name>/`): buttons, fields, money and date inputs, calendar, tables, lists, cards, stats, meters,
+- **The pieces** (`ui/<Name>/`): buttons, fields, money and date inputs, calendar, tables, lists, cards, stats, meters,
   charts, a kanban board, dialogs that become bottom sheets on the phone, pages pushed from the side, menus, popovers,
   tooltips, toasts with «Deshacer» and «Reintentar», a camera viewfinder, skeletons, empty states, and the hooks they
   share (`useViewport`, `useLayer`, `useExit`, `useFlash`, `useRowAdded`, `useAutoFocus`…). Props in, events out; no
@@ -40,7 +39,9 @@ says which here.
 client/   Preact and the browser; only the host's screens import it, never its server
   ui/index.ts        the only re-export: import pieces from here
   ui/<Name>/         one folder per piece: <Name>.tsx, <Name>.module.css and its own hooks
-  ui/Toast/toastSettings.ts   toastSettings.isCancelled(error): a failed save the person cancelled (no notice)
+  ui/Toast/toastSettings.ts   toastSettings.isCancelled(error): a failed save the person cancelled (no notice);
+                     toastSettings.placeOf(): where the person is, so what waits there can go (dropGone)
+  ui/Toast/dropGone.ts   dropGone(isGone): what waits or failed on a place they can no longer open
   theme/theme.ts     theme { mode, chosenMode, palette, isMotionOn, toggleMode, setPalette, setMotion, apply }
   theme/palettes.ts  palettes: { id, name }[]
   theme/fade.ts      fade(update): the only View Transition
@@ -49,8 +50,10 @@ client/   Preact and the browser; only the host's screens import it, never its s
   motion/isMotionReduced.ts
   storage/           localValue, sessionValue, storedValue, memoryStorage, keepStorageApart
   store/             useLoaded, loadFailure, createSelection, useStore, runHook
-  frame/createFrame.ts   createFrame(setup) → { Frame, useGo, findScreen, sectionOf, shownSections }
+  frame/createFrame.tsx   createFrame(setup) → Frame, a component: <Frame path={path}>{screen}</Frame>
   frame/types.ts     MenuSection<T>, MenuTab<T>, FrameScreen, FrameSetup<T>
+  frame/             also for the host, without loading the frame: shownSections(menu, canOpen),
+                     findFrameScreen(screens, path), goToScreen(screens, navigate)
 THIRD-PARTY.md       Lucide 0.460 icons (ISC) and the fonts (SIL OFL 1.1), with their notices
 ```
 
@@ -63,26 +66,31 @@ THIRD-PARTY.md       Lucide 0.460 icons (ISC) and the fonts (SIL OFL 1.1), with 
    `@modules/es-ar/shared/*`; the host's server never imports `client/`; `localStorage` and `sessionStorage` only
    inside `client/storage/`.
 3. **Start:** the host's entry imports `client/theme/theme` (it loads every CSS file in its order) and sets
-   `toastSettings.isCancelled` if its HTTP client has a «cancelled» failure. To apply a choice made on another device,
+   `toastSettings.isCancelled` if its HTTP client has a «cancelled» failure, and `toastSettings.placeOf` if a permission
+   can be taken away with the screen open (then it calls `dropGone`). To apply a choice made on another device,
    `theme.apply({ mode, palette, isMotionOn })`.
 4. **Mount once:** `ToastStack` and `Tooltips`, next to the router.
 5. **Frame:** one file of the host builds the setup and calls `createFrame`:
    ```ts
-   const frame = createFrame<{ permissions: readonly string[] }>({
+   const Frame = createFrame<{ permissions: readonly string[] }>({
      menu,                 // MenuSection<T>[]: id, name, short?, icon, key, count? (a getter), isMore?, tabs? | T
      screens,              // { id, path, title, parent?, isFrameless? }[]
      canOpen: (entry) => entry.permissions.every((id) => mine.has(id)),   // read while rendering
      useNavigate,          // () => (path) => void, from the host's router
      brand: { name: "Mi app", mark: { light, dark }, logo: { light, dark } },
-     Bands, HeaderButtons, SidebarFoot,   // the host's components (bands, header buttons, the menu's foot)
-     moreFoot: () => [{ icon: "log-out", label: "Salir", isDanger: true, onClick: signOut }],
+     Bands, HeaderButtons, SidebarFoot,   // the host's components (bands, header buttons, the menu's foot, told isCollapsed)
+     useMoreFoot: () => [{   // a hook, called while rendering
+       icon: "log-out", label: "Salir", isDanger: true, onClick: signOut }],
      ScreenBody,           // wraps each screen: «no permission», «could not load»
    });
    ```
-   Every route renders inside `<frame.Frame path={path}>`; a screen with `isFrameless` goes without it. Screens fill
+   Every route renders inside `<Frame path={path}>`; a screen with `isFrameless` goes without it. Screens fill
    the header with `<Fill name="head-actions">` and `<Fill name="head-more">`, and the phone's action bar with
-   `ActionBar`. `frame.useGo()(screenId)` navigates by id (a section goes to its first tab).
-6. **Look:** the host's own CSS uses only `var(--x)` from `theme/tokens.css`; the breakpoint is 900 px (`useViewport`).
+   `ActionBar`. `goToScreen(screens, useNavigate())(screenId)` navigates by id. The frame
+   publishes the height of `Bands` as `--frame-bands`: the pieces that cover the screen (`Page`, `Drawer`, `Gate`) start
+   under them.
+6. **Licenses:** keep `THIRD-PARTY.md` and `client/theme/fonts/OFL.txt`, and serve their notices with the app.
+7. **Look:** the host's own CSS uses only `var(--x)` from `theme/tokens.css`; the breakpoint is 900 px (`useViewport`).
 
 ## Tests
 

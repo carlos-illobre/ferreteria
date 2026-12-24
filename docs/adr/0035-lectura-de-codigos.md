@@ -7,7 +7,7 @@
 ## Contexto
 Se leen códigos de barras (EAN-13, EAN-8, UPC, Code 128) y el QR del ingreso con la cámara del celular
 (Android) y de la laptop (Windows, RNF-04). Chrome trae un lector nativo (`BarcodeDetector`) en Android,
-macOS y ChromeOS, **no en Windows**. `domain/BarcodeScanner` y `lib/ui/CameraView` hoy simulan la
+macOS y ChromeOS, **no en Windows**. `domain/BarcodeScanner` y `CameraView` (del kit) hoy simulan la
 cámara. Supuestos (RNF-20): `js.firstLoad` < 100 KB, `battery.proxies` (minutos con
 cámara).
 

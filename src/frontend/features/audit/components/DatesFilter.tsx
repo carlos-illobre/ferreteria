@@ -1,8 +1,11 @@
-// P-21 RF-AU-19: the dates of the list: a quick span, or two days on the calendar.
+// P-21 RF-AU-19: the dates of the list: a quick span, or two days on the calendar, up to today: the day of now, asked
+// again when «Entre dos fechas» is chosen and when the page comes back in view (S4 UI-13; no timer).
 import type { JSX } from "preact";
+import { useEffect, useState } from "preact/hooks";
 import { DateField, Select } from "@modules/ui-kit/client/ui/index";
 import { addDays } from "@modules/es-ar/shared/addDays";
 import type { ActivityDates } from "@shared/audit/types";
+import { activityToday } from "../activityToday";
 import { useActivity } from "../useActivity";
 import styles from "./ActivityFilters.module.css";
 
@@ -17,9 +20,29 @@ const options: { value: DatesChoice; label: string }[] = [
   { value: "between", label: "Entre dos fechas" },
 ];
 
-const Between = ({ dates }: { dates: { from: string; to: string } }): JSX.Element => {
+// Today, again once the page is back in view (a screen left open overnight).
+const useToday = (serverToday: string): [string, () => string] => {
+  const now = (): string => activityToday(serverToday, new Date());
+  const [today, setToday] = useState(now);
+  useEffect(() => {
+    const onVisible = (): void => {
+      if (document.visibilityState === "visible") setToday(now());
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [serverToday]);
+  return [
+    today,
+    () => {
+      const fresh = now();
+      setToday(fresh);
+      return fresh;
+    },
+  ];
+};
+
+const Between = ({ dates, today }: { dates: { from: string; to: string }; today: string }): JSX.Element => {
   const store = useActivity();
-  const { today } = store.choices;
   return (
     <span class={styles.between}>
       <DateField
@@ -45,10 +68,12 @@ const Between = ({ dates }: { dates: { from: string; to: string } }): JSX.Elemen
 export const DatesFilter = (): JSX.Element => {
   const store = useActivity();
   const { dates } = store.filters.value;
-  const { today } = store.choices;
-  // «Entre dos fechas» starts on the last week.
-  const pick = (value: DatesChoice): void =>
-    void store.filter({ dates: value === "between" ? { from: addDays(today, -6), to: today } : value });
+  const [today, refresh] = useToday(store.choices.today);
+  // «Entre dos fechas» starts on the last week, up to the day of now.
+  const pick = (value: DatesChoice): void => {
+    const day = refresh();
+    void store.filter({ dates: value === "between" ? { from: addDays(day, -6), to: day } : value });
+  };
   return (
     <span class={styles.dates}>
       <Select
@@ -57,7 +82,7 @@ export const DatesFilter = (): JSX.Element => {
         label="Fechas"
         onChange={pick}
       />
-      {typeof dates === "object" && <Between dates={dates} />}
+      {typeof dates === "object" && <Between dates={dates} today={today} />}
     </span>
   );
 };

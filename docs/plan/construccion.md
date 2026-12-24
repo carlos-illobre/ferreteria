@@ -67,7 +67,7 @@ cambiar uno, va en un **PR chico propio**, no dentro de la rebanada.
 | Catálogo en el dispositivo y `domain/ProductFinder` | V6 | Solo los usan |
 | Estados comunes (marco, `useLoaded`, avisos) | E1 | Solo los usan |
 | `app/session.ts` | V1 | Solo lo leen |
-| Galería `/dev/ui` (`app/dev/gallerySamples.ts`) y `lib/ui/index.ts` | — | Una línea por pieza nueva, en su lugar alfabético (dos tareas casi nunca tocan la misma línea) |
+| Galería `/dev/ui` (`app/dev/gallerySamples.ts`) y `ui-kit/client/ui/index.ts` | — | Una línea por pieza nueva, en su lugar alfabético (dos tareas casi nunca tocan la misma línea) |
 | Workflows de GitHub | Uno por propósito: revisión (B0), visuales y publicación (B5), recorridos completos (B8), despliegue (I1, I3) | No tocan los de otro |
 | `deploy/` | I1 → I2 → I3, en orden; en las ampliaciones, C14, T5, W4, Y1 e Y2, nunca a la vez | — |
 | Avisos por permiso en cualquier pantalla (`NoticePlace`, la lista de grupos en `shared/notices/noticeKinds.ts`, `domain/PermissionNotices`) | C2 | Cada ampliación llena su grupo `src/shared/<f>/<f>NoticeKinds.ts`, sumado con una línea en `shared/notices/noticeKinds.ts` |
@@ -77,7 +77,6 @@ cambiar uno, va en un **PR chico propio**, no dentro de la rebanada.
 | `features/admin/` en las ampliaciones | C6 (el horario), D7 y T2 (los datos públicos) | Piezas nuevas en archivos nuevos; en `AdminDesktop`, `AdminPhone`, `mocks/api.ts` y `paramGroups.ts`, una línea cada una; la que llega segunda mergea `main` |
 | Columnas de la auditoría en `session` (`ref`, `confirmed_with`) | L2 (migración del módulo de ingreso) | H3 las usa como están; `confirmed_with` lo escribe la confirmación (L4 o H3) |
 | Menú (`app/menu.ts`), permisos.md, `db/schema.ts`, el glosario de `src/CONVENTIONS.md` en las ampliaciones | — | Una línea por pantalla, permiso, tabla o término; la que llega segunda mergea `main` |
-| Imports de las piezas, el tema y los textos (`@lib/ui`, `@lib/theme`, `@lib/format`, `@shared/dates`, `@shared/money`) | U1, U2, U5 y U6 de «Extracción: kit de pantallas» | Mientras una está abierta, ninguna otra tarjeta abre un PR sobre `src/frontend`; después parten de `main` con los imports nuevos |
 
 **Modo de datos de prueba** (lo arma B5): en modo `mocks`, un import de `<carpeta>/<nombre>` se resuelve a
 `<carpeta>/mocks/<nombre>.ts` si existe. Lo usan `pnpm dev`, la publicación de cada rama, las pruebas
@@ -248,7 +247,7 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
 **B5 · Cliente HTTP y modo de datos de prueba** — M · **hecha**
 - **Objetivo:** que cada rebanada conecte su `api.ts` cambiando solo su cuerpo.
 - **Depende de:** B0.
-- **Lee:** ADR-0024 §4 (solo la cabecera), 0026 §1, 0027, 0028 §6–8, 0041 §3; `lib/store/useLoaded.ts`,
+- **Lee:** ADR-0024 §4 (solo la cabecera), 0026 §1, 0027, 0028 §6–8, 0041 §3; `ui-kit/client/store/useLoaded.ts`,
   `lib/dev/`, un `api.ts` de ejemplo (`features/sell/api.ts`).
 - **Dueña de:** `src/frontend/lib/http/` (JSON, `Idempotency-Key`, `X-Api-Version`, errores con tipo:
   no se pudo cargar, no se pudo guardar, sesión vencida, sin conexión, versión vieja; subida de archivos);
@@ -271,9 +270,9 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
   inventada solo en modo `mocks`.
 - **Depende de:** B5, D2 (cámara bloqueada aprobada).
 - **Lee:** ADR-0035, 0026 §1; RF-GE-06, RF-US-04; `domain/BarcodeScanner`, `domain/ProductCamera`,
-  `domain/CameraSample`, `lib/ui/CameraView`, los `*Layers.tsx` y las funciones `get*Sample` de los
+  `domain/CameraSample`, `ui-kit/client/ui/CameraView`, los `*Layers.tsx` y las funciones `get*Sample` de los
   `mocks/api.ts` de sell, catalog, count, orders, receive y product.
-- **Dueña de:** esas piezas de `domain/` y `lib/ui/CameraView`; saca las muestras de cámara de los
+- **Dueña de:** esas piezas de `domain/` y `ui-kit/client/ui/CameraView`; saca las muestras de cámara de los
   `mocks/api.ts` (pasan a `domain/CameraSample/mocks/`); los `*Layers.tsx` citados (solo la cámara).
 - **Pruebas:** visuales sin cambios; la cámara real la prueba el responsable en el celular y en la laptop.
 
@@ -281,7 +280,7 @@ Toda tarjeta V sigue estos pasos; la tarjeta dice solo lo propio.
 - **Objetivo:** la primera rebanada completa, que copian las demás; trae el arnés de recorridos completos.
 - **Depende de:** B2, B4, B5.
 - **Lee:** CU-17, CU-02 (solo RF-CF-01); ADR-0031 §7, 0038, 0046; `features/feedback/`, `features/settings/`,
-  `app/frame/ReportDialog.tsx`, `ReportShots.tsx`, `lib/storage/`.
+  `app/frame/ReportDialog.tsx`, `ReportShots.tsx`, `ui-kit/client/storage/`.
 - **Dueña de:** `src/backend/feedback/`, `src/backend/settings/`, sus carpetas en `src/shared/` y
   `src/frontend/features/`, `app/frame/Report*.tsx`; `tests/e2e/` (configuración: backend real con
   `db/seed`, reloj fijo, sesión puesta como cookie desde el seed, sin rutas de prueba en el servidor) y su
@@ -301,7 +300,7 @@ No tocan `api.ts` ni `src/backend`.
 
 | # | Cambios | Pantallas | Dueña de | Tamaño | Estado |
 |---|---|---|---|---|---|
-| D1 | RF-GE-01 a RF-GE-03, RF-GE-04, RF-GE-05, RF-US-10 | Todas | Piezas nuevas en `lib/ui` y `app/frame` | M | hecha |
+| D1 | RF-GE-01 a RF-GE-03, RF-GE-04, RF-GE-05, RF-US-10 | Todas | Piezas nuevas en `ui-kit/client/ui` y `app/frame` | M | hecha |
 | D2 | RF-PR-13, RF-LP-19, RF-GE-06 | P-04 y buscadores; ventana de la cámara | Componentes de `features/sell`, el aviso de avance de `domain/ProductFinder`, pieza nueva de cámara bloqueada en `domain/` | M | hecha |
 | D3 | RF-GE-07, RF-GE-08, RF-GE-09 | P-05, P-07, P-13, P-13b | `domain/ReceiptUpload` y los componentes de esas pantallas | M | hecha |
 | D4 | RF-LP-02, RF-LP-04, RF-AN-02, RF-LP-18, RF-US-11, RF-CF-04 | P-12, P-15, P-16 | Componentes y `mocks/` de lists, anomalies y admin (el tope de IA reusa `aiMax`) | M | hecha |
@@ -314,7 +313,7 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 **E1 · Estados comunes conectados** (RF-GE-01 a RF-GE-05) — M · **hecha**
 - **Depende de:** D1, B5, B8.
 - **Lee:** CU-18 «Errores y conexión» y «Versión nueva»; ADR-0027, 0028 §7, 0041 §3; lo que hizo D1.
-- **Dueña de:** el marco y `lib/store`: «no se pudo cargar» con «Reintentar» para toda pantalla (en un solo
+- **Dueña de:** el marco y `ui-kit/client/store`: «no se pudo cargar» con «Reintentar» para toda pantalla (en un solo
   lugar), «no se pudo guardar», aviso de sin conexión, «Hay una versión nueva», envío diferido de las
   acciones con Deshacer (5 s, `keepalive` al ocultarse) y su aviso que no se cierra solo.
 - **Pruebas:** stores; en `tests/e2e/`, capturas de cada estado cortando la red con Playwright.
@@ -549,7 +548,7 @@ Desde I3, la VPS muestra `main`, con todas las funcionalidades conectadas al ser
 - **Dueña de:** `features/login/publicDemo.ts` (los dos valores del build: `VITE_PUBLIC_DEMO`,
   `VITE_PUBLIC_DEMO_URL`), `PublicDemoLink`, `app/frame/PublicDemoBanner` y `PublicDemoStage`; la variable en
   `frontend-pages.yml` y el argumento `PUBLIC_DEMO_URL` de la imagen (`deploy.yml` lo arma desde el repositorio);
-  `lib/storage` (`localValue`, `sessionValue`: toda clave lleva el prefijo del build, y ESLint no deja usar
+  `ui-kit/client/storage` (`localValue`, `sessionValue`: toda clave lleva el prefijo del build, y ESLint no deja usar
   `localStorage` ni `sessionStorage` en otro lado, así «Empezar de nuevo» borra solo lo de la aplicación).
 - **Fuera:** datos que se mantienen entre pantallas y recorrido guiado.
 - **Pruebas:** `publicDemo.test.ts`, `storedValue.test.ts` y `phoneSignIn.test.ts`; visuales `publicDemo.spec.ts` contra un segundo build
@@ -1868,7 +1867,8 @@ hecha
 
 Pedida por el responsable (Constitución 12.8, [ADR-0055](../adr/0055-kit-de-pantallas.md)). Separa las piezas de
 pantalla, el tema y el marco en `src/modules/ui-kit/`, y los textos de montos, números y días en `src/modules/es-ar/`.
-No es una funcionalidad nueva: **en pantalla no cambia nada**. Estas tarjetas son la planificación, **pendientes**.
+No es una funcionalidad nueva: **en pantalla no cambia nada**. La extracción está **terminada**: cómo queda lo dice
+ADR-0055; estas tarjetas nombran las carpetas de las que se movió cada cosa.
 
 **Todas las tarjetas de esta extracción:**
 - Leen ADR-0055, `src/modules/ui-kit/README.md`, `src/modules/es-ar/README.md` y `src/modules/access/README.md` (la forma
@@ -1877,7 +1877,7 @@ No es una funcionalidad nueva: **en pantalla no cambia nada**. Estas tarjetas so
 - **Cobertura 100 % de todo `.ts` de los dos módulos**, ganchos incluidos. Las pruebas de un archivo se escriben
   **antes** de moverlo, en `lib/`, sumando su carpeta a `vitest.config.ts`. Los `.tsx` los cubren las capturas y los
   recorridos (ADR-0046). Lo que no se puede probar se borra; nunca se excluye.
-- Cada prueba cita el RF, CU o sección del ADR de la pieza que prueba (ADR-0055 §8).
+- Cada prueba cita el RF, CU o sección del ADR de la pieza que prueba (ADR-0055 §6).
 - **Prueba de que nada cambió:**
   - las 330 capturas pasan en el PR sin actualizar ninguna: el PR no toca `tests/visual/__screenshots__/`;
   - el PR anota `pnpm size` antes y después: 73,2 KB ± 0,2 KB;
@@ -1918,7 +1918,7 @@ graph LR
 
 **U1 · Módulo `es-ar`: montos, números y días** (ADR-0055 §1, §3, §5) — M · hecha
 - **Depende de:** aprobación del plan; sin otro PR abierto sobre `src/` (regla de horario).
-- **Lee:** ADR-0055 §1, §3 y §8; `src/shared/money/`, `src/shared/dates/`, `src/frontend/lib/format/`; `eslint.config.js`
+- **Lee:** ADR-0055 §1, §3 y §6; `src/shared/money/`, `src/shared/dates/`, `src/frontend/lib/format/`; `eslint.config.js`
   (reglas de `src/modules`).
 - **Dueña de:**
   - la **regla del módulo hoja** en `src/CONVENTIONS.md` y en ESLint: un módulo importa solo el `shared/` de un módulo
@@ -1950,7 +1950,7 @@ graph LR
 
 **U3 · Pruebas de las piezas, salvo el tablero** (ADR-0055 §3, ADR-0046) — M · hecha
 - **Depende de:** aprobación del plan. No mueve nada: corre en paralelo con cualquier tarjeta.
-- **Lee:** ADR-0055 §3 y §8, ADR-0046; los `.ts` de `src/frontend/lib/ui/` fuera de `Board/` (unos 1.000 renglones);
+- **Lee:** ADR-0055 §3 y §6, ADR-0046; los `.ts` de `src/frontend/lib/ui/` fuera de `Board/` (unos 1.000 renglones);
   `lib/store/runHook.ts`, `lib/events/listenServerEvent.test.ts` (cómo se falsea el navegador).
 - **Dueña de:**
   - las pruebas de `Toast/`, `Overlay/`, `Popover/placePopover`, `Calendar/calendarDates`, `ViewSwitch/`,
@@ -1989,7 +1989,7 @@ graph LR
   sin cambios. Los recorridos de «Deshacer» y «Reintentar». La galería `/dev/ui`, abierta a mano.
 - **Listo cuando:** `lib/ui` ya no existe; todo en verde; tamaño anotado.
 
-**U6 · El marco en `ui-kit/client/frame`** (ADR-0009, ADR-0055 §2, RF-US-22, RF-US-24) — M · pendiente
+**U6 · El marco en `ui-kit/client/frame`** (ADR-0009, ADR-0055 §2, RF-US-22, RF-US-24) — M · hecha
 - **Depende de:** U5, y la tarjeta de la extracción del ingreso que toca `app/frame/` y `AppFrame.tsx`; sin otro PR
   abierto sobre `src/frontend`.
 - **Lee:** ADR-0055 §2 y §5; `src/frontend/app/AppFrame.tsx`, `app/frame/`, `app/{menu,shownMenu,sectionOf,
@@ -2007,7 +2007,7 @@ graph LR
   pestañas, volver, minimizado) sin cambios. Recorridos `permissions.spec.ts` y `everyScreen.spec.ts`.
 - **Listo cuando:** el marco no importa nada de Ferrebress (ESLint); todo en verde; tamaño anotado.
 
-**U7 · Cierre de la extracción** (ADR-0055 §4, Constitución 8.6) — S · pendiente
+**U7 · Cierre de la extracción** (ADR-0055 §4, Constitución 8.6) — S · hecha
 - **Depende de:** U6.
 - **Lee:** ADR-0055 §4; `TERCEROS.md`, `src/frontend/public/LICENSES.txt`, ADR-0007, ADR-0008, ADR-0012, ADR-0013,
   `src/CONVENTIONS.md`.
@@ -2016,7 +2016,8 @@ graph LR
   - `src/modules/ui-kit/THIRD-PARTY.md` con los avisos de Lucide (ISC) y de las fuentes (OFL 1.1);
   - las rutas en `TERCEROS.md`, en los ADR nombrados y en «Layout» de `src/CONVENTIONS.md`.
 - **Pruebas:** los enlaces de los documentos (`pnpm checks`).
-- **Listo cuando:** ningún documento nombra `lib/ui`, `lib/theme`, `lib/format`, `src/shared/money` ni `src/shared/dates`.
+- **Listo cuando:** ningún documento, salvo las tarjetas de esta extracción, nombra `lib/ui`, `lib/theme`,
+  `lib/format`, `src/shared/money` ni `src/shared/dates`.
 
 ### Ampliación: auditoría
 
@@ -2074,7 +2075,7 @@ permiso»: cada una tiene su ADR, su módulo y su auditoría de seguridad, y se 
 - **Kit de pantallas (U, ADR-0055):** D8, H4, H7 (solo la llamada de «Cancelar»), H9, H10 y H12 tocan `src/frontend` y
   siguen su regla de horario: no abren PR mientras U1, U2, U5 o U6 están abiertas. D8 empieza con U5 mergeada, como D6 y
   D7: es la pantalla que más piezas importa. Las de solo servidor (H1 a H3, H5, H6, H8, H11) chocan solo con U1
-  (`@shared/money`, `@shared/dates`).
+  (los imports de montos y días).
 - **Copias (C):** C17 pone `audit(...)` en `backup/routes.ts` y la cabeza de la cadena en los metadatos de cada copia
   (ADR-0050 §6 y §12): espera a C16, H3 y X4. Ninguna tarjeta de esta sección la repite.
 - **Procesos (ADR-0051, «Ampliación: diagramas BPMN»):** si sus rutas llegan después de H3, llevan su `audit(...)` (ADR-0051 §8);
@@ -2297,7 +2298,7 @@ RF-US-29) — M · **hecha**
 **H9 · Actividad conectada** (RF-AU-03, RF-AU-04, RF-AU-18, RF-AU-19, CU-21; ADR-0050 §9) — M · **hecha**
 - **Depende de:** D8, H2 y H3.
 - **Lee:** CU-21, ADR-0050 §1.2, §8 y §9; la [receta](#receta-de-una-rebanada); `features/audit/`; los montos de
-  `src/shared/money` (o `@modules/es-ar/shared`, si U1 ya está).
+  `@modules/es-ar/shared`.
 - **Dueña de:**
   - **`src/shared/audit/`:** `permissions.ts` con `audit.manage` (exclusivo, con `confirm`; su fila pasa de «Propuestos»
     a la tabla de permisos.md), `schemas.ts` y `types.ts` de la pantalla;
@@ -2935,8 +2936,8 @@ hecha
 - **Dueña de:**
   - **`features/processes/`, con datos de prueba y sin `api.ts` real:**
     - la lista (con «Nuevo diagrama» y, vacía, la invitación a dibujar el primero), el visor ajustado a la pantalla y el
-      editor con lo de alrededor, con `lib/ui`: «Guardar», deshacer y rehacer, acercar, alejar y ajustar, «Agregar» (una
-      barra al costado en la compu, una hoja en el celular), «Agregar carril», «Bajar», «Traer de un archivo»,
+      editor con lo de alrededor, con las piezas del kit: «Guardar», deshacer y rehacer, acercar, alejar y ajustar,
+      «Agregar» (una barra al costado en la compu, una hoja en el celular), «Agregar carril», «Bajar», «Traer de un archivo»,
       «Versiones», «Cambiar nombre» y «Borrar»;
     - en el celular, el editor a pantalla entera, con «Guardar», «Deshacer» y «Listo» arriba y «Agregar» abajo;
     - cada estado de P-24: nombre repetido, salir sin guardar, otra persona guardó o borró, archivo rechazado con la

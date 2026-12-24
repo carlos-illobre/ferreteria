@@ -1,5 +1,5 @@
 // Tests of tools/vite/licenseNotices.ts with node:test (S6 DEP-4): the packages a build bundles, by their folder in
-// node_modules (pnpm's too), and the ones LICENSES.txt does not name in its list. Run: node --test
+// node_modules (pnpm's too), and the ones LICENSES.txt does not name in its list; the kit's own notices are in it. Run: node --test
 // tools/vite/licenseNotices.test.ts (pnpm checks).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -20,6 +20,21 @@ describe("bundledPackages", () => {
         "\0vite/modulepreload-polyfill.js",
       ]),
       ["@preact/signals", "preact", "valibot"],
+    );
+  });
+});
+
+describe("the kit's THIRD-PARTY.md", () => {
+  test("ADR-0055 §4: its notices, and the fonts' whole license, are the ones served with the app", () => {
+    const kit = new URL("../../src/modules/ui-kit/", import.meta.url);
+    const texts = [
+      ...readFileSync(new URL("THIRD-PARTY.md", kit), "utf8").matchAll(/^```text\n(.*?)\n```$/gms),
+    ].map(([, text]) => text ?? "");
+    const license = readFileSync(new URL("client/theme/fonts/OFL.txt", kit), "utf8").trim();
+    assert.equal(texts.length, 2);
+    assert.deepEqual(
+      [...texts, license].filter((text) => !notices.includes(text)),
+      [],
     );
   });
 });

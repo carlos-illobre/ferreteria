@@ -43,7 +43,7 @@
 | Roles fijos | **Filas con clave fija en `role`; SuperAdministrador sin filas de permisos (los suyos son los marcados `exclusive` del catálogo); Administrador con filas, como cualquier rol** | Un permiso exclusivo nuevo ya es del SuperAdministrador sin migrar; el Administrador se edita con el mismo código que los demás | Dos claves conocidas por la aplicación |
 | | Reglas en el código («si es SuperAdministrador…») | Sin permisos nuevos | Reglas sueltas que otro proyecto no puede ajustar; contra RF-US-19 |
 | Pantallas | **Quedan en la aplicación**; el módulo da la lógica (`can`, operaciones) | Usan el sistema visual aprobado (ADR-0007) | Otro proyecto dibuja sus pantallas |
-| | Pantallas dentro del módulo | El módulo trae todo | Lo ata a `lib/ui` de Ferrebress: deja de ser reutilizable |
+| | Pantallas dentro del módulo | El módulo trae todo | Lo ata a las piezas de pantalla de Ferrebress: deja de ser reutilizable |
 
 ## Decisión
 1. **Módulo `src/modules/access/`**, que no sabe nada de Ferrebress:
@@ -164,6 +164,10 @@
      `invalid_body`); como mucho 100 roles (`saveRole` de uno nuevo, 409 `too_many_roles`) y 50 roles por persona
      (`giveRole`, 409 `too_many_user_roles`). Las dos cantidades son opciones del módulo; Ferrebress se las pasa desde su archivo de
      configuración de seguridad (`src/shared/security/securityLimits.ts`), que Administración no edita (RF-CF-17).
+   - **Caracteres del nombre:** el nombre no acepta las marcas que dan vuelta la dirección del texto ni los
+     caracteres que no se ven (`withoutNameMarks`, 400 `invalid_body`); la pantalla los saca antes de mandarlo. Así
+     un rol no se hace pasar por otro ni da vuelta una frase de Actividad. Los nombres guardados antes de esta regla no
+     se limpian: hasta ahora solo existe la base de pruebas.
 3. **El servidor es la autoridad:**
    - Toda ruta de `routes.ts` lleva como **primer manejador** `allow("<id>")`, `allow.anyOf(...)` (los datos que
      comparten pantallas, permisos.md «Lo que comparten varias pantallas») o `allow.signedIn` (lo que puede
