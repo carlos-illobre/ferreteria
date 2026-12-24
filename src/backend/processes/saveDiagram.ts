@@ -24,11 +24,14 @@ import { savedAnswer } from "./savedAnswer";
 
 type SaveQuery = v.InferOutput<typeof saveQuerySchema>;
 
+// S6 SRV-3: a file refused counts too, or a slow broken one would never show in the metric.
 const timed = async <T>(c: Context<AppEnv>, check: () => Promise<T>): Promise<T> => {
   const started = performance.now();
-  const done = await check();
-  c.var.recordMetric("bpmn.checkMs", performance.now() - started);
-  return done;
+  try {
+    return await check();
+  } finally {
+    c.var.recordMetric("bpmn.checkMs", performance.now() - started);
+  }
 };
 
 type CopyQuery = Extract<SaveQuery, { copyOf: string }>;

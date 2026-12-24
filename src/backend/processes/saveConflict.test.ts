@@ -78,4 +78,18 @@ describe("saving over someone else's save", () => {
       ).toEqual([{ count: 2 }]),
     );
   });
+
+  it("S6 SRV-3 RNF-20: a file refused counts in bpmn.checkMs too", async () => {
+    const app = await testApp();
+    const { id } = await createDiagramNamed(app, "Venta");
+    const refused = await saveXml(app, { id, version: 1 }, { body: "<?xml version=\"1.0\"?><a/>" });
+    expect(refused.status).toBe(400);
+    app.setNow("2026-12-16T16:00:00.000Z");
+    await app.request("/api/processes/list");
+    await vi.waitFor(async () =>
+      expect(
+        await app.db.selectFrom("metric_hour").select("count").where("name", "=", "bpmn.checkMs").execute(),
+      ).toEqual([{ count: 1 }]),
+    );
+  });
 });
