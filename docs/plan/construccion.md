@@ -3192,6 +3192,8 @@ Ningún cambio se da por terminado sin todo esto, y el resultado va en el PR:
 1. **`pnpm check` en verde:** lint con los límites, tipos, formato, build de los dos lados, peso de la
    primera carga, secretos, `pnpm audit --prod`, chequeos propios (cabeceras, enlaces, migraciones) y
    `pnpm test` con la cobertura exigida.
+   Lo completo corre en GitHub, en el PR, igual que los recorridos y las visuales. En la máquina del agente corren
+   lint, tipos, formato, `pnpm checks`, `pnpm secrets` antes de cada push y solo las pruebas de lo que cambió.
 2. **Pruebas que nacen de los requisitos** (ADR-0046): cada caso cita su RF o CU; lo que ninguna ejercita
    se borra, no se tapa con una prueba hecha para la línea.
 3. **Recorridos completos y visuales en CI**, en verde. Una captura que cambia es un cambio de diseño:
