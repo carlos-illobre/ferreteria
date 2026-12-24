@@ -6,6 +6,7 @@ import type { ParserRequest } from "@shared/lists/types";
 import { anomalyKinds } from "../anomalyKinds";
 import { repeatsText } from "../repeatsText";
 import text from "@modules/ui-kit/client/theme/text.module.css";
+import styles from "./AnomalyItem.module.css";
 
 export interface AnomalyItemProps {
   anomaly: Anomaly;
@@ -39,7 +40,8 @@ const KindPill = ({ anomaly }: { anomaly: Anomaly }): JSX.Element => {
 };
 
 // One anomaly: its kind, what happened and when (one that repeats, how many times and the last one, RF-AN-06); a
-// reviewed one is struck through. What it says comes from elsewhere (a file name, a product): ForeignText.
+// reviewed one is struck through. What it says comes from elsewhere (a file name, a product): ForeignText, at most
+// two lines (the card shows it whole).
 export const AnomalyItem = ({ anomaly, isOpen, onOpen }: AnomalyItemProps): JSX.Element => {
   const look = anomalyKinds[anomaly.kind];
   const end = (
@@ -57,7 +59,7 @@ export const AnomalyItem = ({ anomaly, isOpen, onOpen }: AnomalyItemProps): JSX.
   return (
     <ListItem lead={<Tile icon={look.icon} tone={look.tile} />} end={end} isOpen={isOpen} onClick={onOpen}>
       <ForeignText class={`${text.row} ${anomaly.review ? text.strike : ""}`}>{anomaly.title}</ForeignText>
-      <ForeignText class={text.quiet}>{anomaly.what}</ForeignText>
+      <ForeignText class={`${text.quiet} ${styles.what}`}>{anomaly.what}</ForeignText>
     </ListItem>
   );
 };

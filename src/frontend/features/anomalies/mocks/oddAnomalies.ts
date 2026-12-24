@@ -1,6 +1,8 @@
 // S5 mocks: the list as some states of the visual tests and the captures need it. /anomalies?anomalies=many adds 60
 // older reviewed ones, so «Ver más antiguas» shows (SRV-10); ?anomalies=odd puts first a sheet whose name hides its
 // real end with a direction mark (UI-3) and one with a name of 255 letters without spaces (UI-4). Invented data.
+import { addDays } from "@modules/es-ar/shared/addDays";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import type { Anomaly } from "@shared/anomalies/types";
 
@@ -32,13 +34,14 @@ const odd: Anomaly[] = [
   sheet("odd2", `lista-${"precios".repeat(35)}-${"x".repeat(5)}.xlsx`.slice(0, 255)),
 ];
 
+// The newest of them on 31/10 (41 days before the captures' 11/12), each one a day older.
 const older = (at: number): Anomaly => ({
   id: `old${at}`,
   kind: "cash",
   title: "Diferencia en el cierre de caja",
   what: `Efectivo · faltan ${formatMoney((at + 1) * 100)}`,
-  when: `${String((at % 27) + 1).padStart(2, "0")}/10, 20:00`,
-  daysAgo: 60 + at,
+  when: `${dayMonth(addDays("2026-10-31", -at))}, 20:00`,
+  daysAgo: 41 + at,
   who: "Usuario de prueba",
   detail: null,
   fix: "Marcar revisada",

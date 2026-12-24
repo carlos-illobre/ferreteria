@@ -36,9 +36,9 @@ describe("the list in pages (S5 SRV-10)", () => {
   it("S5 SRV-10: 50 at a time, then the rest; the chips and the total count the whole set", async () => {
     const app = await withMany();
     const first = await listed(app);
-    expect([first.anomalies.length, first.anomalies[0]?.what, first.total, first.open]).toEqual([
-      50,
-      "Caja 54",
+    // Newest first: «Caja 54» (13:54) down to «Caja 5»; the next page goes on from there.
+    expect([first.anomalies.map(({ what }) => what), first.total, first.open]).toEqual([
+      Array.from({ length: 50 }, (_, at) => `Caja ${54 - at}`),
       56,
       { cash: 55, order: 1 },
     ]);

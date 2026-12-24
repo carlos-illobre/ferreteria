@@ -17,7 +17,7 @@ export const AnomalyHead = ({ anomaly }: { anomaly: Anomaly }): JSX.Element => {
         <h2 class={`${text.section} ${styles.title}`}>
           <ForeignText>{anomaly.title}</ForeignText>
         </h2>
-        <ForeignText class={text.quiet}>{anomaly.what}</ForeignText>
+        <ForeignText class={`${text.quiet} ${styles.what}`}>{anomaly.what}</ForeignText>
         {anomaly.repeats && (
           <Pill tone="neutral" icon="history" class={styles.repeats}>
             {repeatsText(anomaly.repeats)}
