@@ -98,7 +98,7 @@ server/   kysely; only the host's backend imports it
   errorKey.ts       errorKey(signature): its sha256, 16 hexadecimal characters
   anomaliesFixtures.ts   the module's own test helpers (in-memory SQLite, an invented host with two kinds)
 client/   DOM TypeScript, no framework; the host's screens import it
-  catchScreenErrors.ts   catchScreenErrors({ target, send, version, screenOf, isOwnFile }) → stop()
+  catchScreenErrors.ts   catchScreenErrors({ target, send, version, screenOf, isOwnFile, isExpected? }) → stop()
 migrations/<yyyymmddhhmm>_anomalies_<what>.ts   export up(db, tableEnd)
   ..._anomalies_anomaly.ts       creates `anomaly` and its indexes by day and kind, only if missing
   ..._anomalies_occurrences.ts   adds open_key (unique index), occurrences, last_at
@@ -153,6 +153,8 @@ rule reads these lines:
 12. **Catcher:** the host's screens call `catchScreenErrors({ target: window, send, version, screenOf, isOwnFile })`
     once at start, only in the real build: `send` posts the report to that route, `screenOf` answers the current
     screen's declared route, and `isOwnFile` tells the application's own script files (same origin, its assets).
+    `isExpected`, optional, tells a failure the host handles itself (a request the server refused or one without
+    connection: the server records its own), which is never sent (S5 UI-6).
 
 ## Table
 

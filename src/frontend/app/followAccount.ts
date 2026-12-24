@@ -16,6 +16,8 @@ import { forgetKeptSale } from "@features/sell/keptSale";
 import { catalogReaders } from "@shared/catalog/catalogReaders";
 import type { SignedInAccount } from "@shared/login/types";
 import { answerConfirm } from "./confirmAgain";
+import { dropLost } from "./dropLost";
+import { menuCounts } from "./menuCounts";
 import { screenReload } from "./screenReload";
 
 // Who was in last on this device, as a mark of their email: it outlives the session, so not the email itself.
@@ -54,10 +56,12 @@ const forgetOther = (): void => {
   dropWaiting();
 };
 
-// What the same account can no longer use: the sale without «Cobrar», the drawing without «Cambiar procesos».
+// What the same account can no longer use: the sale without «Cobrar», the drawing without «Cambiar procesos», and
+// what waits or failed on a screen it can no longer open (S5 UI-1).
 const forgetLacking = (now: ReadonlySet<PermissionId>): void => {
   if (!now.has("sell.charge")) forgetKeptSale();
   if (!now.has("processes.edit")) forgetKeptDrawing();
+  dropLost(now);
 };
 
 export const followAccount = (before: WhoWasIn, { account, permissions }: SignedInAccount): void => {
@@ -66,5 +70,8 @@ export const followAccount = (before: WhoWasIn, { account, permissions }: Signed
   if (isOther) forgetOther();
   else forgetLacking(now);
   void catalogReader(canAny(now, catalogReaders), isOther);
-  if (changedOnScreen(before, isOther, now)) screenReload.value += 1;
+  if (!changedOnScreen(before, isOther, now)) return;
+  // S5 UI-5: the menu's numbers start again, before asking: none of what the person may no longer see.
+  menuCounts.forget();
+  screenReload.value += 1;
 };

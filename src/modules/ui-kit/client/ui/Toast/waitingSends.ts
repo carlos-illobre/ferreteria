@@ -6,6 +6,8 @@ export interface WaitingSend {
   send: () => Promise<void>;
   // Takes it away unsent, with its «Deshacer», without touching the screen.
   drop: () => void;
+  // Where it was done (toastSettings.placeOf, S5 UI-1).
+  place: string;
 }
 
 export const waitingSends = new Set<WaitingSend>();

@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { runHook } from "@modules/ui-kit/client/store/runHook";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
+import { httpFailure } from "@lib/http/httpFailure";
 import * as api from "./api";
 import { OrdersContext } from "./OrdersContext";
 import { loadedOrders, muteSaves, navigate, orderOf, settled } from "./ordersTestStore";
@@ -86,5 +87,17 @@ describe("acting on an order (CU-12)", () => {
     expect(api.saveNewOrder).toHaveBeenCalledWith("3GE");
     expect(navigate).toHaveBeenCalledWith("/order/P-0045");
     expect(suggestedOnOpen.take("P-0045")).toBe(false);
+  });
+
+  it("S5 UI-6 RF-GE-02: an order that could not be started says so, and «Reintentar» starts it and opens it", async () => {
+    const store = await loadedOrders();
+    vi.mocked(api.saveNewOrder)
+      .mockRejectedValueOnce(httpFailure("offline"))
+      .mockResolvedValueOnce({ ...orderOf(store, "P-0044"), id: "P-0045", supplier: "3GE" });
+    store.openFor("3GE", false);
+    await settled();
+    expect([lastToast()?.text, navigate.mock.calls.length]).toEqual(["No se pudo guardar el pedido", 0]);
+    expect(await lastToast()?.failure?.onRetry()).toBe(true);
+    expect(navigate).toHaveBeenCalledWith("/order/P-0045");
   });
 });

@@ -1,6 +1,7 @@
 // ADR-0027 §3–4, RF-GE-05, RNF-08: an operation that creates records, shown at once and sent 5 s later.
 import { saveOrRetry } from "./saveOrRetry";
 import { showToast } from "./showToast";
+import { toastSettings } from "./toastSettings";
 import type { ToastItem } from "./toastList";
 import { waitingSends } from "./waitingSends";
 
@@ -22,9 +23,9 @@ export interface SendWithUndo {
 // RF-GE-05: if it fails, it stays in memory, in a notice that does not close by itself, until «Reintentar».
 // «Reintentar» sends it with the same key.
 // RF-US-29: not confirming who acts puts the screen back, as «Deshacer» would.
-const sendNow = ({ send, undo, failedText, savedText }: SendWithUndo): Promise<void> => {
+const sendNow = ({ send, undo, failedText, savedText }: SendWithUndo, place: string): Promise<void> => {
   const key = crypto.randomUUID();
-  return saveOrRetry(() => send(key), { text: failedText, retriedText: savedText, revert: undo });
+  return saveOrRetry(() => send(key), { text: failedText, retriedText: savedText, revert: undo, place });
 };
 
 // The screen already shows the result; the request waits for «Deshacer» and goes out after 5 s, or at once
@@ -40,9 +41,9 @@ export const sendWithUndo = (operation: SendWithUndo): void => {
   };
   const send = (): Promise<void> => {
     drop();
-    return sendNow(operation);
+    return sendNow(operation, waiting.place);
   };
-  const waiting = { send, drop };
+  const waiting = { send, drop, place: toastSettings.placeOf() };
   const hide = showToast({
     ...operation.toast,
     onUndo: () => {
