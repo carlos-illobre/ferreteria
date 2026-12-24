@@ -97,6 +97,8 @@ const texts: Readonly<Record<string, string>> = {
   diagrams_space_full: "No quedaba lugar para más diagramas.",
   diagram_too_large: "El diagrama era más grande de lo permitido.",
   too_many_elements: "El diagrama tenía más elementos de los permitidos.",
+  too_many_lanes: "El diagrama tenía más carriles de los permitidos.",
+  too_many_diagrams: "Ya había tantos diagramas como se permiten.",
   not_bpmn: "El archivo no era un diagrama.",
   doctype_not_allowed: "El archivo traía partes que no se aceptan.",
   unsupported_elements: "El archivo traía elementos que el editor no dibuja.",
