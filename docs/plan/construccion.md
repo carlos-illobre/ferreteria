@@ -2603,7 +2603,7 @@ hecha
   datos de prueba el atrapador no se instala; recorrido completo «un error de la pantalla llega a Anomalías» para quien
   tiene `anomalies.errors`.
 
-**S5 · Auditoría de seguridad de las anomalías por permiso** (Constitución 2.4.4) — M · pendiente
+**S5 · Auditoría de seguridad de las anomalías por permiso** (Constitución 2.4.4) — M · hecha
 - **Depende de:** X5 y X7.
 - **Lee:** ADR-0052, CU-03, RF-AN-01 a RF-AN-09 y el código que agregaron o cambiaron X1 a X7 (sus PR lo listan).
 - **Cómo:** como S1, tres agentes a la vez:
