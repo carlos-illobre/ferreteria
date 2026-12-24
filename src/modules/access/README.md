@@ -27,6 +27,8 @@ nothing of the application it lives in (Ferrebress, ADR-0047). Copy `src/modules
   only while the host says the session is confirmed (`isConfirmedOf`). Otherwise it is left out of
   `c.var.permissions`, and `allow` answers 403 `confirm_needed` when the route, or the case the operation checks
   inside it, needs it; with a common permission nothing is asked. The host proves who acts and repeats the request.
+  `c.var.heldPermissions` also has the ones left out: only to tell what the person may know of (a thing hidden from
+  whoever lacks the permission answers `confirm_needed`, not «not found»), never to let an action through.
 - It does not draw screens: the host draws them with `can` and the operations below.
 
 ## Files and functions
@@ -114,8 +116,8 @@ role per call and idempotent. The returned `userIds` are the people the change r
    first account every fixed role (`grantFixedRoles` or the same rows by script).
 7. **Routes:** `const { allow, isAllowGuard, guardIds } = createAllow({ setup, dbOf: (c) => c.var.db, userIdOf: (c)
    => c.var.session.userId, isConfirmedOf: (c) => c.var.session.isConfirmed })`. Every route starts with `allow("x.y")`, `allow.anyOf("a", "b")` (data several screens
-   share) or `allow.signedIn` (anyone signed in); the handler finds `c.var.permissions` (the host's context type
-   must declare it, `AccessEnv`). A guard naming an id the catalogue lacks throws when declared. `guardIds(handler)` gives a guard's ids, for the
+   share) or `allow.signedIn` (anyone signed in); the handler finds `c.var.permissions` and `c.var.heldPermissions` (the host's context type
+   must declare them, `AccessEnv`). A guard naming an id the catalogue lacks throws when declared. `guardIds(handler)` gives a guard's ids, for the
    host's security test. On `confirm_needed` the host asks for a fresh proof, stores it in the session and repeats.
 8. **Errors:** the host's error handler answers an `AccessError` with `c.json(error.refusal, error.status)`.
 9. **Screens and API:** the host mounts its own routes that call `listRoles`, `saveRole`, `deleteRole`, `giveRole`,

@@ -28,5 +28,7 @@ export interface AppEnv {
     // What the user may do on this request, read by the route's allow guard (ADR-0047 §3, RF-US-24); on an action,
     // without the permissions that wait for a confirmation (§8).
     permissions: ReadonlySet<PermissionId>;
+    // Also those that wait: only to tell what the user may know of (viewerOf), never to let an action through.
+    heldPermissions: ReadonlySet<PermissionId>;
   };
 }

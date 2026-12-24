@@ -28,6 +28,7 @@ describe("GET /api/roles/roles", () => {
     ]);
     expect(roles[0]).toMatchObject({ description: fixedRoleTexts.superAdmin, version: 1 });
     expect(roles[0]?.permissions).toEqual([
+      "anomalies.security",
       "fixed.rolesOfAdmin",
       "fixed.giveAdmin",
       "fixed.giveSuperAdmin",
