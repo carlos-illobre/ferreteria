@@ -1,0 +1,1 @@
+import{Kr as e,Mr as t,Qr as n,Xr as r,qr as i}from"./index-DJ3xA7aS.js";var a=({name:a,children:o})=>{let[s,c]=i(null);return e(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&n(t(r,{children:o}),s)};export{a as t};
