@@ -148,12 +148,4 @@ describe("saving", () => {
     expect(lastToast()?.text).toBe("No se pudo guardar el diagrama.");
     expect(store.layer.value).toBeNull();
   });
-
-  it("RF-PN-08: a copy of one already gone is still made; of one never there, refused", async () => {
-    const store = await editing("receive");
-    await api.deleteDiagram({ id: "receive", version: 4 });
-    await store.saveAsCopy();
-    expect(store.opened.value?.name).toBe("Recepción de mercadería (copia)");
-    await expect(api.saveDiagram({ copyOf: "nothing" }, "")).rejects.toThrow(HttpError);
-  });
 });

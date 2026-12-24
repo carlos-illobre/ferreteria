@@ -14,5 +14,6 @@ export const processLimits = (versionsKept: number): BpmnLimits =>
     maxBytes: securityLimits.diagramBytes,
     maxElements: securityLimits.diagramElements,
     maxTotalBytes: securityLimits.diagramsTotalBytes,
+    maxDiagrams: securityLimits.diagramsMax,
     versionsKept,
   });

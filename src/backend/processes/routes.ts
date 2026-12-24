@@ -39,8 +39,8 @@ export const routes = new Hono<AppEnv>()
     c.json(await saveDiagram(c)),
   )
   .post("/rename", allow("processes.edit"), audit("processes.renamed", diagram), async (c) => {
-    const { id, version, ...draft } = await validBody(c, renameDiagramSchema);
-    return c.json(await processWrite(c, (write) => renameDiagram(write, { id, version, draft })));
+    const { id, version, read, ...draft } = await validBody(c, renameDiagramSchema);
+    return c.json(await processWrite(c, (write) => renameDiagram(write, { id, version, draft, read })));
   })
   .post("/restore", allow("processes.edit"), audit("processes.restored", diagram), async (c) => {
     const asked = await validBody(c, restoreDiagramSchema);

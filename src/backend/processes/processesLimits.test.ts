@@ -51,6 +51,7 @@ describe("Procesos' numbers", () => {
       maxBytes: securityLimits.diagramBytes,
       maxElements: securityLimits.diagramElements,
       maxTotalBytes: securityLimits.diagramsTotalBytes,
+      maxDiagrams: securityLimits.diagramsMax,
       versionsKept: 20,
     });
   });

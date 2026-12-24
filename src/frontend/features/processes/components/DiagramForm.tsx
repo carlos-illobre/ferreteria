@@ -2,7 +2,7 @@
 // wanted, what it is about (up to 300). Changing them leaves the drawing as it is.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { diagramDescriptionMax, diagramNameMax } from "@modules/bpmn/shared/diagramSchemas";
+import { diagramDescriptionMax, diagramNameMax, shownText } from "@modules/bpmn/shared/diagramSchemas";
 import {
   Button,
   ErrorText,
@@ -46,7 +46,7 @@ const NameField = ({
         isInvalid={Boolean(problem)}
         hasFocus
         onInput={(typed) => {
-          onInput(typed);
+          onInput(shownText(typed));
           store.nameProblem.value = null;
         }}
         onEnter={onEnter}
@@ -70,7 +70,7 @@ const DescriptionField = ({
       placeholder="De qué se trata el proceso"
       rows={3}
       maxLength={diagramDescriptionMax}
-      onInput={onInput}
+      onInput={(typed) => onInput(shownText(typed, { keepsLines: true }))}
     />
   </Field>
 );

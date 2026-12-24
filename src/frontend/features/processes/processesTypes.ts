@@ -2,7 +2,14 @@
 import type { DiagramData } from "@shared/processes/types";
 
 // Where a save goes: over the diagram at the version it was opened, or into a copy of it («Guardar el mío como copia»).
-export type SaveTarget = { id: string; version: number } | { copyOf: string };
+// S6 SRV-10: a copy also says the name and description on screen, for a diagram deleted meanwhile.
+export interface CopyTarget {
+  copyOf: string;
+  name?: string;
+  description?: string;
+}
+
+export type SaveTarget = { id: string; version: number } | CopyTarget;
 
 import type { ServerEvents } from "@shared/events/types";
 
@@ -19,5 +26,6 @@ export interface DiagramChange {
   by: string;
 }
 
-// The diagram open beside the list (computer) or in its page (phone), with its drawing.
-export type OpenDiagram = DiagramData["diagram"];
+// The diagram open beside the list (computer) or in its page (phone), with its drawing; S6 UI-3: whether the device
+// could not read it.
+export type OpenDiagram = DiagramData["diagram"] & { isUnreadable?: boolean };
