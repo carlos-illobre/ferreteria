@@ -6,8 +6,9 @@ import { http } from "@lib/http/http";
 import type { ServerEvents } from "@shared/events/types";
 import type { Account } from "@shared/login/types";
 
+// A state: listening after the channel opened still gets what the server said then.
 export const listenPresence = (listener: (presence: ServerEvents["presence"]) => void): (() => void) =>
-  listenServerEvent("presence", listener);
+  listenServerEvent("presence", listener, { isState: true });
 
 // The phone is the signed-in user's own: «Celular de <name>».
 export const getOwner = async (): Promise<string> =>
