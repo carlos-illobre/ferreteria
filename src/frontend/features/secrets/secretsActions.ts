@@ -2,10 +2,14 @@
 // acts, so the key is typed once and never kept on the device. It is tested by the server first: refused, the window
 // stays and says why; kept, it closes and the screen is the server's answer. If the confirmation ran out while typing,
 // the person confirms again and the window stays with the key, to send it once more. Not confirmed, nothing changes.
+// S3 PAN-1 PAN-2: a key is never sent again from a notice: if it could not be sent, the window says so and keeps it,
+// «Probar y guardar» tries again, and closing the window drops it.
 import { HttpError } from "@lib/http/HttpError";
+import { isCancelledRequest } from "@lib/http/isCancelledRequest";
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
-import type { SecretsData } from "@shared/secrets/types";
+import type { SecretId } from "@shared/secrets/secretCatalog";
+import type { SaveSecretAnswer, SecretsData } from "@shared/secrets/types";
 import { deleteSecret, saveSecret } from "./api";
 import type { SecretAsking, Secrets } from "./createSecrets";
 import { secretLooks } from "./secretLooks";
@@ -29,6 +33,7 @@ const closeOf = (store: Secrets) => (): void => {
   store.asking.value = null;
   store.refusal.value = null;
   store.isConfirmedAgain.value = false;
+  store.hasFailed.value = false;
 };
 
 // The window's action, once: busy until the server answers, saved or not.
@@ -60,24 +65,41 @@ const askOf =
     });
   };
 
+// RF-US-29: the confirmation ran out while typing: once confirmed again, the window waits for the key once more.
+const againOf =
+  (store: Secrets, id: SecretId) =>
+  async (error: unknown): Promise<null> => {
+    if (!isConfirmNeeded(error)) throw error;
+    await secretsReady(id);
+    store.isConfirmedAgain.value = true;
+    return null;
+  };
+
+const answeredOf =
+  (store: Secrets, id: SecretId) =>
+  (answer: SaveSecretAnswer | null): void => {
+    if (answer?.isSaved) doneOf(store)(answer.data, `${capital(secretLooks[id].what)} cargada.`);
+    else if (answer) store.refusal.value = answer.refusal;
+  };
+
 const saveOf =
   (store: Secrets) =>
   async (value: string): Promise<void> => {
     const id = store.asking.value?.id;
     if (!id) return;
-    const said = `${capital(secretLooks[id].what)} cargada.`;
     const send = async (): Promise<void> => {
       store.isConfirmedAgain.value = false;
-      const answer = await saveSecret({ secret: id, value }).catch(async (error: unknown) => {
-        if (!isConfirmNeeded(error)) throw error;
-        await secretsReady(id);
-        store.isConfirmedAgain.value = true;
-        return null;
-      });
-      if (answer?.isSaved) doneOf(store)(answer.data, said);
-      else if (answer) store.refusal.value = answer.refusal;
+      store.hasFailed.value = false;
+      try {
+        answeredOf(store, id)(await saveSecret({ secret: id, value }).catch(againOf(store, id)));
+      } catch (error) {
+        // Not confirmed: nothing failed, the window stays as it was.
+        if (isCancelledRequest(error)) return;
+        store.refusal.value = null;
+        store.hasFailed.value = true;
+      }
     };
-    await busy(store, () => saveOrRetry(send, { text: "No se pudo guardar la clave", retriedText: said }));
+    await busy(store, send);
   };
 
 const removeOf = (store: Secrets) => async (): Promise<void> => {

@@ -110,7 +110,9 @@
 
 ## Lo que se pierde
 - Rotar el secreto del cliente de Google del ingreso, o cambiar el ancla, pide SSH.
-- Un secreto del grupo 2 pasa por el navegador de quien lo carga (por HTTPS, sin guardarse en el dispositivo).
+- Un secreto del grupo 2 pasa por el navegador de quien lo carga (por HTTPS, sin guardarse en el dispositivo): vive solo
+  en la ventana de carga abierta. Si no se pudo mandar, lo dice esa ventana, nunca un aviso con «Reintentar»; se va al
+  cerrarla, al salir hacia Google y al esconderse la página; el campo no invita a guardarlo al gestor de contraseñas.
 - Una sesión robada y confirmada puede reemplazar una clave del grupo 2 (por ejemplo, la de IA por una suya); el aviso
   de «Avisos por permiso» lo muestra, pero el cambio ya está hecho hasta que alguien con el permiso lo vuelve atrás.
 - **Un aviso dentro de la aplicación se ve recién cuando alguien con el permiso abre esa pantalla:** un cambio de una

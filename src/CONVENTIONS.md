@@ -151,7 +151,9 @@ of its requirement.
   «sesión vencida» and «sin conexión»; `lastToast()` (`@modules/ui-kit/client/ui/Toast/lastToast`) is the notice shown. `useX()` runs with `runHook(useX, (inner) => h(XContext.Provider, { value }, inner))`
   (`@modules/ui-kit/client/store/runHook`). A store's `.ts` imports toasts from their files (`@modules/ui-kit/client/ui/Toast/showToast`,
   `saveWithUndo`, `saveOrRetry`, `showFailure`): `ui/index` loads every component, which needs a page.
-- A save that fails: `showFailure` (RF-GE-02) with «Reintentar»; what is on screen is not lost. A change already on
+- A save that fails: `showFailure` (RF-GE-02) with «Reintentar»; what is on screen is not lost. A service's key is never
+  retried from a notice: its load window says it failed and keeps it (ADR-0049 §3). «Salir», an account taken away and
+  another account coming in drop every «Reintentar» (`dropFailures`): it would go in the name of whoever is in. A change already on
   screen is saved with `saveOrRetry(save, { text, retriedText })`, which shows it. A change that may need to
   confirm who acts (RF-US-29) passes `revert` too: the person not confirming fails the request as `cancelled`, and
   `saveOrRetry` (and `sendWithUndo`, with its `undo`) puts the screen back without any notice.
