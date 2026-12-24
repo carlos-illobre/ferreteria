@@ -68,6 +68,7 @@ describe("the phrases", () => {
       "Pidió volver a contar un producto",
       "Vinculó un producto provisorio",
       "Descartó una planilla",
+      "La pantalla mandó un error",
       "Pidió el lector nuevo de una planilla",
     ]);
   });

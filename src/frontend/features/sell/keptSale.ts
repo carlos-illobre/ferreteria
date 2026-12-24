@@ -1,7 +1,8 @@
 // RF-GE-04, ADR-0041 §3: the sale in progress is kept on the device while it changes (sessionStorage: this tab
-// only), so «Actualizar» to a new version, or any reload, opens Vender with it.
+// only), so «Actualizar» to a new version, or any reload, opens Vender with it. It is the person's: only they get it
+// back (personValue, S6 UI-2).
 import { effect } from "@preact/signals";
-import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
+import { personValue } from "@domain/KeptForPerson/personValue";
 import type { Customer, InvoiceType, PaymentMethodId, SaleLine } from "@shared/sell/types";
 import type { Sell } from "./createSell";
 
@@ -14,9 +15,9 @@ export interface KeptSale {
 
 const KEY = "ferrebress-sale";
 
-// null: nothing was kept in this tab.
+// null: nothing was kept in this tab for whoever is in.
 export const keptSale = (): KeptSale | null => {
-  const kept = sessionValue.read(KEY);
+  const kept = personValue.read(KEY);
   return kept === null ? null : (JSON.parse(kept) as KeptSale);
 };
 
@@ -29,8 +30,8 @@ export const keepSale = (sell: Sell): (() => void) =>
       customer: sell.customer.value,
       paymentId: sell.paymentId.value,
     };
-    sessionValue.write(KEY, JSON.stringify(kept));
+    personValue.write(KEY, JSON.stringify(kept));
   });
 
 // RNF-29 «Salir»: the sale, with its customer and their debt, does not open for whoever signs in next in this tab.
-export const forgetKeptSale = (): void => sessionValue.write(KEY, null);
+export const forgetKeptSale = (): void => personValue.write(KEY, null);

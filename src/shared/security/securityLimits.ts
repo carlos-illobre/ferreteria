@@ -68,8 +68,15 @@ export const securityLimits = {
   roles: 100,
   // RF-US-26: roles one person may have.
   rolesPerPerson: 50,
-  // RF-AN-05, RF-AU-11, ADR-0052 §4 and §6: times an hour that one server error, or one account's suspicious requests,
-  // are written in Anomalías; past it nothing is, so a flood neither fills the database nor slows the server.
+  // RF-AN-07, ADR-0052 §5: reports of screen errors one session may send in an hour; past it they are not kept and the
+  // account opens «Demasiados reportes de errores desde una cuenta».
+  screenErrorsPerSessionHour: 20,
+  // RF-AN-07: different new screen errors a day; the next ones add to «Otros errores de pantalla».
+  newScreenErrorsPerDay: 50,
+  // RF-AN-07, ADR-0043 §5: bytes of a report of a screen error.
+  screenErrorBytes: 4 * kib,
+  // RF-AN-05, RF-AU-11, ADR-0052 §4 to §6: times an hour that one server error, or one account's suspicious requests
+  // or refused reports, are written in Anomalías; past it nothing is, so a flood neither fills the database nor slows the server.
   anomalyRecordsPerHour: 60,
   // S4 SRV-10, RF-AU-01: entries an hour one account may leave in Actividad for actions that changed nothing (refused,
   // cancelled); past it they are only counted in Anomalías. What changes something is always written.
