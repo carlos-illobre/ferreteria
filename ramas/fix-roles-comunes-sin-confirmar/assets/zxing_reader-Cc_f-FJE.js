@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-roles-comunes-sin-confirmar/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
