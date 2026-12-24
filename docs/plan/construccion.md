@@ -1378,7 +1378,8 @@ RF-US-29) — M · hecha
     `.json` de cada copia. La restauración por SSH y lo que hace el sistema solo (copias programadas, pruebas,
     retención) no se auditan.
   - **Anomalías:** los tipos de las copias, vistos y revisados con `backups.manage`, en `src/shared/backup/backupAnomalyKinds.ts`.
-    `reportBackupProblem` pasa a abrirlos.
+    `reportBackupProblem` pasa a abrirlos. Las anomalías de las copias no llegan abiertas desde producción: al
+    restaurar en preproducción se cierran o se sacan (RF-CF-23).
 - **Pruebas:** cada acción de una persona de §11.9 queda en la auditoría con quién, y la restauración por SSH no; cada falla de §11.10 abre su anomalía, que ve solo
   quien tiene `backups.manage`; revisarla pide confirmar.
 - **Revisión de seguridad:** la hace el área servidor de la auditoría de seguridad de la ampliación que llegue última
@@ -2945,7 +2946,7 @@ hecha
 - **Listo cuando:** el responsable aprueba las capturas y los videos, y las visuales nuevas están.
 
 **W9 · Pantallas de Procesos conectadas** (RF-PN-01, RF-PN-06 a RF-PN-12, RF-PN-16, RF-PN-21, RF-GE-02, RF-GE-04, CU-22)
-— L · pendiente
+— L · hecha
 - **Depende de:** D10 y W4. U5 mergeada; no abre PR mientras U1, U2, U5 o U6 están abiertas.
 - **Lee:** CU-22, ADR-0051 §3, §4 y §10, ADR-0027 §3; `features/processes/`, `src/shared/processes/`,
   `src/modules/bpmn/README.md`; `lib/http`, `saveOrRetry`, `sendWithUndo`, `sessionValue`; `tools/bundle-size/check.mjs`.
@@ -3175,6 +3176,8 @@ ADR-0048 §2, §8 y §12) — M · hecha
   Hallazgos `SRV-n`, `UI-n` y `DEP-n`, con gravedad y cómo reproducirlos.
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
   aceptó de forma explícita.
+- **Aceptado por el responsable:** DEP-16 (los valores de `sql.sh` y `--email` se ven en la lista de procesos;
+  ADR-0057, «Lo que se pierde»).
 
 ## Acciones del responsable
 

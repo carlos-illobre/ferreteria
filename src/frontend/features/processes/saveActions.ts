@@ -1,14 +1,17 @@
 // CU-22 RF-PN-06 RF-PN-08 RF-PN-13: «Guardar» and what can come back: someone else saved it first («Guardar el mío
 // como copia» or «Ver cómo quedó»), it was deleted, the room is full, or it did not reach the server («Reintentar»).
+import { canDo } from "@domain/Access/canDo";
 import { writeBpmn } from "@modules/bpmn/shared/writeBpmn";
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { HttpError } from "@lib/http/HttpError";
 import type { SavedAnswer } from "@shared/processes/types";
-import { getProcessesData, saveDiagram } from "./api";
+import { saveDiagram } from "./api";
 import type { Processes } from "./createProcesses";
 import { diagramOf } from "./diagramOf";
-import type { SaveTarget } from "./processesTypes";
+import { serverRefusalText } from "./fileRefusalText";
+import { listOf, ownWrite } from "./ownWrites";
+import { someoneElse, type SaveTarget } from "./processesTypes";
 
 export interface SaveActions {
   save: () => Promise<void>;
@@ -24,7 +27,7 @@ const refusals: Record<string, (store: Processes) => void> = {
   // Deleted meanwhile: the editor says so, with «Guardar el mío como copia».
   diagram_not_found: (store) => {
     const id = store.openId.value;
-    if (id) store.heard.value = { id, kind: "deleted", by: "Otra persona" };
+    if (id) store.heard.value = { id, kind: "deleted", by: someoneElse };
   },
   diagrams_space_full: () =>
     void showToast({
@@ -33,23 +36,36 @@ const refusals: Record<string, (store: Processes) => void> = {
     }),
 };
 
-const refusalOf = (error: unknown): ((store: Processes) => void) | undefined =>
-  error instanceof HttpError && error.code ? refusals[error.code] : undefined;
+// RF-PN-19: a drawing the server refused on reading it again: said like a file not brought in.
+const fileRefusalOf = (code: string, message: string): ((store: Processes) => void) | undefined => {
+  const text = serverRefusalText(code, message);
+  if (text === null) return undefined;
+  return (store) => {
+    store.refusal.value = text;
+    store.layer.value = "refused";
+  };
+};
+
+const refusalOf = (error: unknown): ((store: Processes) => void) | undefined => {
+  if (!(error instanceof HttpError) || !error.code) return undefined;
+  return refusals[error.code] ?? fileRefusalOf(error.code, error.message);
+};
 
 // What was saved becomes the open diagram, unedited, and the list shows it.
 const settle = async (store: Processes, answer: SavedAnswer): Promise<void> => {
   store.edited.value = null;
   store.openId.value = answer.id;
-  const [list, diagram] = await Promise.all([getProcessesData(), diagramOf(answer.id)]);
-  store.diagrams.value = list.diagrams;
+  const [list, diagram] = await Promise.all([listOf(store), diagramOf(answer.id)]);
+  store.diagrams.value = list;
   store.opened.value = diagram;
 };
 
-const send = async (store: Processes, target: SaveTarget): Promise<SavedAnswer | null> => {
+// The same key on every «Reintentar»: the server saves it once (ADR-0028 §6).
+const send = async (store: Processes, target: SaveTarget, key: string): Promise<SavedAnswer | null> => {
   const model = store.edited.value;
   if (!model) return null;
   try {
-    return await saveDiagram(target, writeBpmn(model, "Ferrebress"));
+    return await saveDiagram(target, writeBpmn(model, "Ferrebress"), key);
   } catch (error) {
     const refusal = refusalOf(error);
     if (!refusal) throw error;
@@ -64,13 +80,16 @@ const saveTo = async (
   target: SaveTarget,
   text: (answer: SavedAnswer) => string,
 ): Promise<void> => {
+  if (!canDo("processes.edit")) return;
   store.isSaving.value = true;
-  const attempt = async (): Promise<void> => {
-    const answer = await send(store, target);
-    if (!answer) return;
-    await settle(store, answer);
-    showToast({ text: text(answer), isOk: true });
-  };
+  const key = crypto.randomUUID();
+  const attempt = (): Promise<void> =>
+    ownWrite(store, async () => {
+      const answer = await send(store, target, key);
+      if (!answer) return;
+      await settle(store, answer);
+      showToast({ text: text(answer), isOk: true });
+    });
   await saveOrRetry(attempt, { text: "No se pudo guardar el diagrama.", retriedText: savedText });
   store.isSaving.value = false;
 };

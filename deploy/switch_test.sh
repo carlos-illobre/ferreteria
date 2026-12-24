@@ -188,7 +188,7 @@ test_goes_back_to_a_given_commit() {
   echo "$MAIN" >"$FAKE/running"
   sed -i "s/sha256:$OLD/sha256:$MAIN/" "$(quadlet)"
   local status=0
-  bash "$DIR/switch.sh" "$OLD" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" --instalacion "$APP_NAME" "$OLD" >/dev/null 2>&1 || status=$?
   check "switch.sh <commit> goes back (ADR-0041 §4)" "$status $(image_line)" "0 $REPO@sha256:$OLD"
 }
 
@@ -196,20 +196,20 @@ test_refuses_a_second_switch_within_a_minute() {
   setup
   bash "$DIR/switch.sh" >/dev/null 2>&1
   local status=0
-  bash "$DIR/switch.sh" "$OLD" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" --instalacion "$APP_NAME" "$OLD" >/dev/null 2>&1 || status=$?
   check "a second switch within 60 s fails and changes nothing" "$status $(image_line)" "1 $REPO@sha256:$MAIN"
 }
 
 test_refuses_bad_targets() {
   setup
   local status=0
-  bash "$DIR/switch.sh" abc >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" --instalacion "$APP_NAME" abc >/dev/null 2>&1 || status=$?
   check "a short commit is refused" "$status $(grep -c pull "$FAKE/calls" || true)" "1 0"
   status=0
-  bash "$DIR/switch.sh" "$OTHER" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" --instalacion "$APP_NAME" "$OTHER" >/dev/null 2>&1 || status=$?
   check "a commit without an image is refused and nothing changes" "$status $(image_line)" "1 $REPO@sha256:$OLD"
   status=0
-  bash "$DIR/switch.sh" "$OLD" "$MAIN" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" --instalacion "$APP_NAME" "$OLD" "$MAIN" >/dev/null 2>&1 || status=$?
   check "more than one argument is refused" "$status" 1
 }
 
@@ -330,7 +330,7 @@ test_a_commit_given_by_hand_must_be_signed_too() {
   sed -i "s/sha256:$OLD/sha256:$MAIN/" "$(quadlet)"
   : >"$FAKE/signed"
   local status=0
-  bash "$DIR/switch.sh" "$OLD" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" --instalacion "$APP_NAME" "$OLD" >/dev/null 2>&1 || status=$?
   check "switch.sh <commit> without its signature: refused, nothing restarted" \
     "$status $(grep -c systemctl "$FAKE/calls" || true) $(image_line)" "1 0 $REPO@sha256:$MAIN"
   rm -rf "$FAKE"
@@ -358,6 +358,40 @@ test_the_copies_stay_out_of_the_container() {
   check "nothing in data/backups, which the container can write" "$([[ -e $HOME/data/backups ]] && echo there || echo none)" none
 }
 
+test_a_version_by_hand_names_the_installation() {
+  setup
+  echo "$MAIN" >"$FAKE/running"
+  sed -i "s/sha256:$OLD/sha256:$MAIN/" "$(quadlet)"
+  local status name
+  for name in "" "otra-$APP_NAME"; do
+    status=0
+    bash "$DIR/switch.sh" ${name:+--instalacion "$name"} "$OLD" >"$FAKE/said" 2>&1 || status=$?
+    check "RF-CF-24, S7 DEP-3: a commit by hand ${name:+named $name}${name:-without a name}: refused before pulling, nothing changes" \
+      "$status $(grep -c -e pull -e systemctl "$FAKE/calls" || true) $(image_line) $(grep -c -e 'nombrá la instalación' -e "Esta instalación es $APP_NAME" "$FAKE/said")" \
+      "1 0 $REPO@sha256:$MAIN 1"
+  done
+  status=0
+  bash "$DIR/switch.sh" --instalacion >/dev/null 2>&1 || status=$?
+  check "S7 DEP-3: --instalacion without its name: refused" "$status $(grep -c pull "$FAKE/calls" || true)" "1 0"
+}
+
+test_without_room_for_the_copy_it_does_not_switch() {
+  setup
+  # shellcheck disable=SC2016 # expanded by the fake
+  printf '#!/usr/bin/env bash\nprintf "Avail\\n%%s\\n" "$(cat "$FAKE/free")"\n' >"$FAKE/bin/df"
+  chmod +x "$FAKE/bin/df"
+  echo $(($(stat -c %s "$FAKE_DB") * 2 - 1)) >"$FAKE/free"
+  local status=0
+  bash "$DIR/switch.sh" >"$FAKE/said" 2>&1 || status=$?
+  check "S7 DEP-5: less free than twice the database: no copy, no switch, it says why" \
+    "$status $(backups | wc -l) $(grep -c systemctl "$FAKE/calls" || true) $(image_line) $(grep -c 'No hay lugar' "$FAKE/said")" \
+    "1 0 0 $REPO@sha256:$OLD 1"
+  echo $(($(stat -c %s "$FAKE_DB") * 2)) >"$FAKE/free"
+  status=0
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
+  check "S7 DEP-5: with room for it, it switches" "$status $(image_line) $(backups | wc -l)" "0 $REPO@sha256:$MAIN 1"
+}
+
 # A preproduction install (ADR-0057 §2 and §4): its names from deploy/ambiente next to the script, and a version
 # only by its commit, signed as always.
 test_preproduction_takes_only_a_signed_commit() {
@@ -373,12 +407,12 @@ test_preproduction_takes_only_a_signed_commit() {
   : >"$FAKE/signed"
   sign "$OLD"
   status=0
-  bash "$DIR/switch.sh" "$MAIN" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" --instalacion "$APP_NAME" "$MAIN" >/dev/null 2>&1 || status=$?
   check "RF-CF-25: a commit deploy.yml on main did not sign: nothing restarted, no copy" \
     "$status $(grep -c systemctl "$FAKE/calls" || true) $(backups | wc -l) $(image_line)" "1 0 0 $REPO@sha256:$OLD"
   sign "$MAIN"
   status=0
-  bash "$DIR/switch.sh" "$MAIN" >/dev/null 2>&1 || status=$?
+  bash "$DIR/switch.sh" --instalacion "$APP_NAME" "$MAIN" >/dev/null 2>&1 || status=$?
   check "RF-CF-21: a signed commit, in the preproduction user's Quadlet, on its socket" \
     "$status $(image_line) $(backups | wc -l)" "0 $REPO@sha256:$MAIN 1"
   rm -rf "$copy"

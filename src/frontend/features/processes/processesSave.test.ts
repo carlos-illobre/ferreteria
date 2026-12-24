@@ -22,6 +22,7 @@ describe("saving", () => {
     expect(api.saveDiagram).toHaveBeenCalledWith(
       { id: "receive", version: 3 },
       expect.stringContaining("<bpmn:definitions"),
+      expect.any(String),
     );
     expect(store.isDirty.value).toBe(false);
     expect(store.isEditing.value).toBe(true);
@@ -89,13 +90,63 @@ describe("saving", () => {
     expect(store.isDirty.value).toBe(true);
   });
 
-  it("RF-GE-02: did not reach the server: the drawing stays and «Reintentar» saves it", async () => {
+  it("RF-GE-02: did not reach the server: the drawing stays and «Reintentar» saves it, with the same key", async () => {
     const store = await editing("close");
     await store.save();
     expect(lastToast()?.text).toBe("No se pudo guardar el diagrama.");
     expect(store.isDirty.value).toBe(true);
     await lastToast()?.failure?.onRetry();
     expect(store.isDirty.value).toBe(false);
+    const keys = vi.mocked(api.saveDiagram).mock.calls.map((call) => call[2]);
+    expect(new Set(keys).size).toBe(1);
+  });
+
+  it.each(["sessionExpired", "offline"] as const)(
+    "RF-PN-06: %s: the drawing stays unsaved, with «Reintentar»",
+    async (kind) => {
+      const store = await editing("receive");
+      vi.mocked(api.saveDiagram).mockRejectedValueOnce(
+        new HttpError({ kind, status: 0, code: null, message: kind }),
+      );
+      await store.save();
+      expect(lastToast()?.text).toBe("No se pudo guardar el diagrama.");
+      expect(store.isDirty.value).toBe(true);
+      expect(store.isSaving.value).toBe(false);
+    },
+  );
+
+  it.each([
+    {
+      code: "unsupported_elements",
+      message: "El archivo tiene elementos que el editor no dibuja: evento de tiempo (2).",
+      said: "El archivo tiene elementos que el editor no dibuja: evento de tiempo (2).",
+    },
+    {
+      code: "too_many_elements",
+      message: "",
+      said: "El diagrama es demasiado grande: tiene más de 1000 elementos.",
+    },
+    { code: "not_bpmn", message: "", said: "Ese archivo no es un diagrama BPMN." },
+  ])(
+    "RF-PN-19: the server read it again and refused it ($code): said why, and the drawing stays",
+    async (refusal) => {
+      const store = await editing("receive");
+      vi.mocked(api.saveDiagram).mockRejectedValueOnce(
+        new HttpError({ kind: "saveFailed", status: 400, code: refusal.code, message: refusal.message }),
+      );
+      await store.save();
+      expect(store.layer.value).toBe("refused");
+      expect(store.refusal.value).toBe(refusal.said);
+      expect(store.isDirty.value).toBe(true);
+    },
+  );
+
+  it("RF-GE-02: another refusal of the server is a failure, with «Reintentar»", async () => {
+    const store = await editing("receive");
+    vi.mocked(api.saveDiagram).mockRejectedValueOnce(refused("something_else"));
+    await store.save();
+    expect(lastToast()?.text).toBe("No se pudo guardar el diagrama.");
+    expect(store.layer.value).toBeNull();
   });
 
   it("RF-PN-08: a copy of one already gone is still made; of one never there, refused", async () => {

@@ -35,6 +35,10 @@ export interface Processes {
   heard: Signal<DiagramChange | null>;
   nameProblem: Signal<string | null>;
   isSaving: Signal<boolean>;
+  // RF-PN-08: the writes of this screen on their way (ownWrites).
+  writes: Set<Promise<unknown>>;
+  // RF-PN-09: deleted here, while «Deshacer» is offered and before the request goes.
+  removing: Set<string>;
 }
 
 export const createProcesses = ({ diagrams }: ProcessesData, isPhone: boolean): Processes => {
@@ -57,5 +61,7 @@ export const createProcesses = ({ diagrams }: ProcessesData, isPhone: boolean): 
     heard: signal(null),
     nameProblem: signal(null),
     isSaving: signal(false),
+    writes: new Set(),
+    removing: new Set(),
   };
 };

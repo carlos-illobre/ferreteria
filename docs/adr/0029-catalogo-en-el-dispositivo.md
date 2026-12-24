@@ -30,8 +30,11 @@ precio al instante con los datos del producto. Lo usan Vender, Productos, Invent
    visible. Nunca en segundo plano (RNF-14).
 4. La primera vez baja el catálogo entero comprimido; los buscadores muestran el avance. Si la descarga
    se corta, vuelve a empezar desde cero al volver la conexión o al reabrir (RF-LP-19). También baja el
-   catálogo entero cuando el servidor tiene una versión menor que la guardada en el dispositivo (su base
-   se reemplazó): no puede decir qué cambió. Al «Salir», el dispositivo borra su copia (tiene costos y stock:
+   catálogo entero cuando la base del servidor es otra que la de las filas guardadas o tiene una versión menor: no
+   puede decir qué cambió. Cada respuesta del catálogo lleva el **identificador de la base** (`databaseId`), que el
+   servidor renueva al arrancar si la base no es la del arranque anterior: una nueva, una copia restaurada
+   (ADR-0048 §12) o cualquier archivo puesto en su lugar (volver a la versión anterior, pasar a otra máquina). Un
+   reinicio o una versión nueva no lo cambian. Al «Salir», el dispositivo borra su copia (tiene costos y stock:
    RNF-29), y la sesión siguiente la baja entera. También la borra cuando el servidor le dice que la cuenta de su
    sesión se quitó (401 `account_removed` o el evento `accountRemoved`, ADR-0031 §5; RF-US-31). Una sesión que solo
    terminó (Chrome cerrado, la huella del día, sus días cumplidos) la deja si vuelve a entrar la misma cuenta:
