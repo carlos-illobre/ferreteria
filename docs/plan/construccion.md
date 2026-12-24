@@ -2492,7 +2492,7 @@ hecha
 - **Listo cuando:** nada cambia en pantalla ni en las respuestas, y nada de Ferrebress fuera del pegamento importa
   `@modules/anomalies/server`.
 
-**D9 · Diseño: Anomalías por permiso** (CU-03, RF-AN-02 a RF-AN-07, RF-RE-02, RF-GE-10, RF-US-29) — M · pendiente
+**D9 · Diseño: Anomalías por permiso** (CU-03, RF-AN-02 a RF-AN-07, RF-RE-02, RF-GE-10, RF-US-29) — M · hecha
 - **Depende de:** aprobación del plan; U5 mergeada (arriba).
 - **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-14, P-15, P-16), `docs/ux/lineamientos.md`, CU-03,
   ADR-0052 §1 a §6, ADR-0048 §11.10, ADR-0050 §5; permisos.md; `features/anomalies/`, `features/admin/`,
@@ -2501,7 +2501,7 @@ hecha
   - **Anomalías (`features/anomalies/`):** los chips «Seguridad», «Copias» y «Errores»; el aspecto de cada tipo nuevo
     (error del servidor y de la pantalla, «Otros errores de pantalla», pedido que la pantalla no ofrece, demasiados
     reportes, registro cambiado por fuera y los de las copias); «12 veces · la última, hoy 10:05»; revisar un tipo con
-    permiso exclusivo con su confirmación; la pantalla del SuperAdministrador, con solo lo de seguridad y vacía; quien
+    permiso exclusivo con su confirmación; la pantalla del SuperAdministrador, con solo lo de seguridad y las copias (`backups.manage` es suyo) y vacía; quien
     ve un tipo y no lo revisa (sin «Marcar revisada»);
   - **Reportes:** sin el recuadro de anomalías cuando la persona no ve ningún tipo;
   - **Administración (`features/admin/components/`, archivos nuevos):** la sección de los 20 ejemplos de IA con

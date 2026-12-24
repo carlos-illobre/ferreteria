@@ -1,10 +1,13 @@
-// CU-03 mocks: the invented anomalies.
+// CU-03 RF-AN-04 mocks: the invented anomalies, as the server answers the sample account: only the kinds it sees,
+// each saying how it reviews them.
+import { mockPermissionsOf, mockUserRoles } from "@domain/mocks/roles";
 import type { Anomaly } from "@shared/anomalies/types";
+import { backupAnomalies, errorAnomalies, securityAnomalies } from "./permissionAnomalies";
 
 // Five open, four reviewed (one closed by itself when its parser arrived, RF-LP-04). People are invented.
 const who = "Usuario de prueba";
 
-export const anomalies: Anomaly[] = [
+const business: Anomaly[] = [
   {
     id: "a1",
     kind: "price",
@@ -172,3 +175,37 @@ export const anomalies: Anomaly[] = [
     review: { label: "Se cerró sola", comment: "El lector nuevo importó la planilla el 25/11." },
   },
 ];
+
+// RF-AN-04: who sees and reviews each group, as the mocks' roles stand for the permissions (a visual test may start
+// the sample account with others, the tab's «mock-roles»): the business ones with «Ver anomalías» and «Resolver
+// anomalías»; the errors with Administrador («Errores de la aplicación»); security and the copies with
+// SuperAdministrador («Anomalías de seguridad», «Copias de seguridad»: exclusive, reviewing asks to confirm).
+const sample = "usuario1@ejemplo.com";
+const permissions = mockPermissionsOf(sample);
+const roles = mockUserRoles[sample] ?? [];
+
+const businessSeen = (): Anomaly[] => {
+  if (!permissions.includes("anomalies.view")) return [];
+  return permissions.includes("anomalies.resolve")
+    ? business
+    : business.map((anomaly) => ({ ...anomaly, reviewMode: "none" }));
+};
+
+const confirmed = (list: Anomaly[]): Anomaly[] =>
+  list.map((anomaly) => ({ ...anomaly, reviewMode: "confirm" }));
+
+const seen = [
+  ...businessSeen(),
+  ...(roles.includes("admin") ? errorAnomalies : []),
+  ...(roles.includes("superAdmin") ? confirmed([...securityAnomalies, ...backupAnomalies]) : []),
+];
+
+// Open ones first, then the reviewed or closed ones; newest first in each (the order the server sends).
+const timeOf = ({ when }: Anomaly): string => /\d\d:\d\d/.exec(when)?.[0] ?? "";
+
+const byWhen = (one: Anomaly, other: Anomaly): number =>
+  Number(Boolean(one.review)) - Number(Boolean(other.review)) ||
+  one.daysAgo - other.daysAgo ||
+  timeOf(other).localeCompare(timeOf(one));
+
+export const anomalies: Anomaly[] = seen.sort(byWhen);

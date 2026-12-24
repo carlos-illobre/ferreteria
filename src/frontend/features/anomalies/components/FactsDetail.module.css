@@ -1,0 +1,24 @@
+/* What is known of an error, a suspicious request or a copy, and the code's detail of an error. */
+@layer components {
+  .note {
+    margin: 0 0 var(--s1);
+  }
+  .more {
+    margin-top: var(--s1);
+  }
+  /* Read by whoever fixes the app: as it came, in a fixed-width font, long lines wrap. */
+  .code {
+    margin: 0;
+    padding: var(--s3);
+    list-style: none;
+    display: grid;
+    gap: 4px;
+    background: var(--sunken);
+    border-radius: var(--radius);
+    font-family: ui-monospace, monospace;
+    font-size: 12px;
+    line-height: 17px;
+    color: var(--text-2);
+    overflow-wrap: anywhere;
+  }
+}

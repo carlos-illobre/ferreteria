@@ -3,6 +3,7 @@ import type { ComponentChildren, JSX } from "preact";
 import { Columns } from "@modules/ui-kit/client/ui/index";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { useAdmin } from "../useAdmin";
+import { AiExamplesPart } from "./AiExamplesPart";
 import { ParamsCard } from "./ParamsCard";
 import { UsersCard } from "./UsersCard";
 import styles from "./AdminDesktop.module.css";
@@ -14,6 +15,7 @@ import styles from "./AdminDesktop.module.css";
 const Users = ({ backups }: { backups: ComponentChildren }): JSX.Element => (
   <div class={styles.users}>
     <PermissionNotices notices={useAdmin().notices} place="users" />
+    <AiExamplesPart />
     {backups}
     <UsersCard />
   </div>
@@ -23,10 +25,22 @@ export const AdminDesktop = ({ backups }: { backups: ComponentChildren }): JSX.E
   const { hasParams, hasUsers } = useAdmin();
   if (hasParams && hasUsers) {
     return (
-      <Columns side={<Users backups={backups} />} sideWidth="380px" gap="s5" class={styles.adm}>
+      <Columns side=<Users backups={backups} /> sideWidth="380px" gap="s5" class={styles.adm}>
         <ParamsCard />
       </Columns>
     );
   }
-  return <div class={styles.alone}>{hasParams ? <ParamsCard /> : <Users backups={backups} />}</div>;
+  if (!hasParams)
+    return (
+      <div class={styles.alone}>
+        <Users backups={backups} />
+      </div>
+    );
+  // RF-GE-10: without who may sign in, the photos for the AI test go above the parameters.
+  return (
+    <div class={`${styles.alone} ${styles.withPhotos}`}>
+      <AiExamplesPart />
+      <ParamsCard />
+    </div>
+  );
 };
