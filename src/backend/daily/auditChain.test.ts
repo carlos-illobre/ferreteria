@@ -55,12 +55,8 @@ describe("checking the activity's chain (daily)", () => {
     const app = await recordApp();
     await run(app);
     expect(await securityAnomalies(app)).toEqual([]);
-    const checked = await app.db
-      .selectFrom("param")
-      .select(["value_e4", "updated_at"])
-      .where("id", "=", "audit.chainChecked")
-      .execute();
-    expect(checked).toEqual([{ value_e4: 30_000, updated_at: "2026-12-16T15:00:00.000Z" }]);
+    const checked = await app.db.selectFrom("audit_chain_check").selectAll().execute();
+    expect(checked).toEqual([{ id: "chain", checked_at: "2026-12-16T15:00:00.000Z", checked: 3 }]);
   });
 
   it("RF-AU-13: an entry changed outside the app opens the anomaly once, as D9 drew it", async () => {
