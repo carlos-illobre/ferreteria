@@ -109,9 +109,12 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
 ## Flujo — la prueba de restauración (el sistema)
 1. Cada N días, un rato después del cierre y de la copia de cierre, prueba dos copias: la última buena y la más vieja
    que se guarda (casi siempre, la anual más vieja); si son la misma, una sola vez.
-2. A cada una la baja de Drive, comprueba su suma de control, la abre aparte (sin tocar la base en uso), comprueba
-   que esté sana y que tenga las filas que tenía al copiarla, la pone al día con las migraciones de la versión de
-   hoy y la borra. Así se sabe que hasta la copia más vieja se puede restaurar con la aplicación de hoy.
+2. Solo con el espacio libre mínimo de las copias (si no, falla diciendo que no hay lugar). A cada una la baja de
+   Drive, comprueba que su descripción (`.json`) diga esta aplicación y este ambiente, y que su suma de control sea la
+   de esa descripción y la que guardó este servidor al subirla; la abre aparte (sin tocar la base en uso) sin pasar
+   del tamaño que dice, comprueba que esté sana y que tenga las filas que tenía al copiarla, la pone al día con las
+   migraciones de la versión de hoy y la borra. Así se sabe que hasta la copia más vieja se puede restaurar con la
+   aplicación de hoy.
 3. Si una falla, abre una anomalía que dice cuál y por qué («La copia anual de 2027 no se pudo poner al día con la
    versión de hoy»). Si las dos juntas tardan más que el umbral, otra.
 
@@ -127,8 +130,17 @@ Recomendado al responsable; el sistema solo lo recuerda.
 No es un flujo de pantalla: ninguna pantalla ofrece restaurar (RF-CF-14). El responsable, en su terminal, lista las
 copias, elige una y la restaura con el script de la guía de operación, que la comprueba, deja la base anterior al
 lado. Una copia más vieja que la aplicación se pone al día sola al arrancar; una más nueva se rechaza sin tocar
-nada (primero hay que desplegar una versión que la conozca). **Después de restaurar**, el responsable revisa los
-pedidos de supresión de datos hechos después de la fecha de la copia y vuelve a borrar a mano a esas personas.
+nada (primero hay que desplegar una versión que la conozca). Una copia que dice ser de otra aplicación u otro
+ambiente, aunque su nombre sea de este, o que no es igual a la que este servidor subió, se rechaza sin tocar nada;
+también si el servidor no tiene el espacio libre mínimo de las copias para comprobarla.
+- **Las cuentas sacadas después de la copia siguen sacadas** (sin sus roles), y la terminal dice cuáles, por el
+  nombre de su perfil, nunca por el correo.
+- **Los cambios de roles y permisos hechos después de la copia quedan como estaban en ella:** la terminal los lista
+  (quién vuelve a tener o deja de tener un rol, qué rol vuelve a tener o deja de tener un permiso), por nombre de
+  perfil y nunca por correo, para revisarlos en Administración, y el aviso «Se restauró la copia…» dice cuántos son.
+
+**Después de restaurar**, el responsable revisa en Administración esos cambios de roles y permisos, y los pedidos de
+supresión de datos hechos después de la fecha de la copia, y vuelve a borrar a mano a esas personas.
 Después de restaurar, todos vuelven a entrar y vuelven a registrar el celular (las sesiones y las llaves de
 acceso no viajan en la copia). El simulacro
 (restaurar aparte, sin tocar la base en uso) se hace igual, recomendado cada 6 meses.

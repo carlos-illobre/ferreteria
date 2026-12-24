@@ -114,7 +114,7 @@ test_a_restore_keeps_the_database_before_beside_it() {
     "systemctl --user stop $APP_NAME.service as-app|systemctl --user start $APP_NAME.service as-app|clean 1"
   check "root itself wrote nothing in the app's home (ADR-0032 §6)" "$(cat "$FAKE/root-in-home" 2>/dev/null)" ""
   check "it says where the database before is, and what to do by hand" \
-    "$(grep -c -e "La base de antes quedó en $FAKE_HOME/data/$before" -e 'supresión de sus datos' "$FAKE/said")" 2
+    "$(grep -c -e "La base de antes quedó en $FAKE_HOME/data/$before" -e 'cambios de roles y permisos que se listaron arriba.*supresión de sus datos' "$FAKE/said")" 2
 }
 
 test_a_copy_the_app_refuses_touches_nothing() {

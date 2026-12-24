@@ -68,7 +68,7 @@ describe("prepareRestore", () => {
           file_name: dailyName,
           drive_file_id: gz?.id,
           reason: null,
-          reason_params: JSON.stringify({ before }),
+          reason_params: JSON.stringify({ before, changes: 0 }),
           is_notified: 0,
         },
       ],

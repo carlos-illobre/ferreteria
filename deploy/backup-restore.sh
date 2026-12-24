@@ -121,7 +121,7 @@ restore() {
   as_app rm -rf -- "$DATA/$RESTORE_DIR"
   (wait_health) || fail "$APP_NAME no arrancó con la copia restaurada. La base de antes quedó en $DATA/$before: para volver a ella, seguí «Restaurar una copia de Drive» de la guía."
   echo "Restaurada. La base de antes quedó en $DATA/$before."
-  echo "Ahora, a mano: volvé a borrar a quienes pidieron la supresión de sus datos después de la fecha de la copia. Todos vuelven a entrar."
+  echo "Ahora, a mano: revisá en Administración los cambios de roles y permisos que se listaron arriba, y volvé a borrar a quienes pidieron la supresión de sus datos después de la fecha de la copia. Todos vuelven a entrar."
 }
 
 run_order() {

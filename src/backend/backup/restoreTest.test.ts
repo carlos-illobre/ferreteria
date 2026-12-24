@@ -118,6 +118,7 @@ describe("runRestoreTest", () => {
     gz.bytes = Buffer.from("no es una copia");
     const sha256 = createHash("sha256").update(gz.bytes).digest("hex");
     editManifest(json, (manifest) => (manifest["sha256"] = sha256));
+    await bench.db.updateTable("backup_run").set({ sha256 }).where("drive_file_id", "=", gz.id).execute();
     await failedWith(bench, "testDamaged", daily);
   });
 });

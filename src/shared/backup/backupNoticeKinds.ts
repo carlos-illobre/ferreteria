@@ -22,6 +22,15 @@ const who = v.object({ who: plain });
 const hoursText = v.pipe(v.string(), v.maxLength(200));
 const year = v.pipe(v.number(), v.integer(), v.minValue(2000), v.maxValue(9999));
 const days = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(1000));
+// Optional: a notice of an older version has none.
+const changeCount = v.optional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(1_000_000)));
+
+const accessText = (changes: number): string => {
+  if (changes === 0) return "";
+  if (changes === 1)
+    return " Un cambio de roles o permisos hecho después de la copia quedó como estaba en ella: revisalo en Administración.";
+  return ` ${changes} cambios de roles o permisos hechos después de la copia quedaron como estaban en ella: revisalos en Administración.`;
+};
 
 export const backupNoticeKinds = {
   // ADR-0048 §7: an annual copy is deleted within the notice days of the settings.
@@ -61,10 +70,12 @@ export const backupNoticeKinds = {
     text: ({ who }) =>
       `${who} desconectó Google Drive: se dejan de hacer copias. Las que están en Drive quedan.`,
   }),
-  // ADR-0048 §11.9, §12: a restore made from the server's terminal, told when the app starts again.
+  // ADR-0048 §11.9, §12: a restore made from the server's terminal, told when the app starts again, with how many
+  // changes of roles and permissions made after the copy it left as the copy has them.
   backupRestored: declareNoticeKind({
     ...shown,
-    params: v.object({ name: v.pipe(v.string(), v.maxLength(200)) }),
-    text: ({ name }) => `Se restauró la copia ${name} desde la terminal del servidor.`,
+    params: v.object({ name: v.pipe(v.string(), v.maxLength(200)), changes: changeCount }),
+    text: ({ name, changes = 0 }) =>
+      `Se restauró la copia ${name} desde la terminal del servidor.${accessText(changes)}`,
   }),
 };

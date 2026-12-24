@@ -320,9 +320,14 @@
      abre una anomalía. La siguiente es la que toca.
 
 10. **Prueba automática de restauración** (cada N días, §8): prueba **dos copias**: la última
-    buena y **la más vieja que se guarda** (casi siempre, la anual más vieja); si son la misma, una sola vez. A cada
-    una: la baja de Drive, comprueba el SHA-256 contra su `.json`, la descomprime en `data/restore-test/`, corre
-    `integrity_check` y `foreign_key_check`, compara la última migración y la cantidad de filas de cada tabla con el
+    buena y **la más vieja que se guarda** (casi siempre, la anual más vieja); si son la misma, una sola vez. Antes de
+    bajar nada pide el espacio libre mínimo de §8 (si falta, falla con «No hay lugar en el servidor…»). A cada una: la
+    baja de Drive; antes de descomprimirla comprueba que su `.json` sea de formato 1 y diga esta aplicación y este
+    ambiente (si dice otro, cuenta como una copia cambiada), y que su SHA-256 sea el del `.json` y el que guarda
+    `backup_run` (quien tiene el token de Drive puede cambiar la copia y su `.json` juntos; la base en uso no). La
+    descomprime en `data/restore-test/` sin pasar del tamaño sin comprimir del `.json`, que a su vez tiene un tope
+    (`securityLimits.restoreDatabaseBytes`, 4 GiB, para que una copia mala no llene el disco; pasarlo es una copia
+    dañada), corre `integrity_check` y `foreign_key_check`, compara la última migración y la cantidad de filas de cada tabla con el
     `.json` y **corre sobre esa copia temporal las migraciones que le falten hasta el esquema de hoy** (las mismas
     del arranque, `migrate.ts`). Así se prueba que la copia más vieja todavía se restaura con la aplicación de hoy,
     después de todos los cambios de esquema desde que se hizo, y una migración que falla con datos viejos se ve
@@ -418,11 +423,18 @@
     `node /app/dist/backend/backupRestore.js`):
     - `lista`: las copias buenas de Drive, con fecha, tipo y tamaño.
     - `probar <copia>`: el simulacro, en una carpeta aparte, con las comprobaciones de §10.
-    - `<copia>`: la baja de Drive, comprueba el SHA-256, el nombre (capa 4: otra aplicación u otro ambiente se
-      rechazan), `integrity_check` y la migración (abajo); para el servicio, deja la base de antes al lado
-      (`<base>.before-<fecha>`), pone la restaurada, borra `-wal` y `-shm`, deja la restauración en `backup_run` «sin avisar» (§11.9), arranca y espera la salud. `data/secrets/`
-      y los archivos no se tocan. Por SSH no se puede avisar en vivo: al arrancar, la aplicación abre el aviso
-      «Se restauró la copia `<nombre>`» para quienes tienen `backups.manage`.
+    - `<copia>`: con el espacio libre mínimo de §8 (si falta, no baja nada), la baja de Drive y la comprueba como §10:
+      el nombre (capa 4) y lo que dice su `.json` (otra aplicación u otro ambiente se rechazan, aunque el nombre sea
+      de este), el SHA-256 contra el `.json` y contra el que guarda `backup_run` de esa copia, cuando este servidor la
+      subió (en una máquina nueva solo queda el del `.json`), el tamaño, `integrity_check` y la migración (abajo).
+      Las cuentas que en la base en uso están sacadas y en la copia no **siguen sacadas**: la restaurada recibe su
+      `removed_at` y pierde sus roles, como al sacarlas. Los cambios de roles y permisos posteriores a la copia
+      quedan como en ella: la terminal los lista, por nombre de perfil y nunca por correo, para revisarlos en
+      Administración, y el aviso de la restauración dice cuántos son. Después para el servicio, deja la base de antes
+      al lado (`<base>.before-<fecha>`), pone la restaurada, borra `-wal` y `-shm`, deja la restauración en
+      `backup_run` «sin avisar» (§11.9), arranca y espera la salud. `data/secrets/` y los archivos no se tocan. Por
+      SSH no se puede avisar en vivo: al arrancar, la aplicación abre el aviso «Se restauró la copia `<nombre>`» (con
+      cuántos cambios de roles y permisos quedaron como en la copia) para quienes tienen `backups.manage`.
     - `desde-archivo <archivo.db.gz>`: lo mismo con una copia bajada a mano (por ejemplo, desde `resguardo-…/`),
       pasada por `scp` con su `.json` al lado.
     - **Si cambió el esquema:** las migraciones son solo hacia adelante (ADR-0021 §3).
@@ -431,8 +443,9 @@
         migraciones sobre una copia temporal, también sobre la copia más vieja que se guarda (§10).
       - Una copia **más nueva** (su última migración no la conoce la aplicación instalada) la rechaza el script antes
         de tocar nada: para restaurarla, primero se despliega una versión que conozca esa migración.
-    - **Después de restaurar, a mano:** revisar los pedidos de supresión de datos hechos después de la fecha de la
-      copia y volver a borrar a esas personas (§11.7).
+    - **Después de restaurar, a mano:** revisar en Administración los cambios de roles y permisos que listó la
+      terminal, y los pedidos de supresión de datos hechos después de la fecha de la copia y volver a borrar a esas
+      personas (§11.7).
     - En una máquina nueva: instalar con el cliente de Google del **mismo** ambiente, entrar con la cuenta del
       responsable y conectar Drive (el mismo proyecto vuelve a ver su carpeta, capa 1); después, `lista` y la copia.
     - Una copia de producción solo la baja el cliente de producción. Pruebas la rechaza siempre; se prueba y se
