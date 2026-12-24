@@ -1,45 +1,14 @@
-// The changes of roles and permissions made after the copy (ADR-0048 §12; S2 report 1 SRV-2): a restore leaves them
-// as the copy has them, and the terminal lists each, for the owner to look over in Administración. One line per role
-// a person has in one database and not in the other, and per permission a role has in one and not in the other; a
-// person by their profile name, never their email.
-import type { Kysely } from "kysely";
+// The changes of roles and permissions made after the copy (ADR-0048 §12; S2 report 1 SRV-2; S7 SRV-4): a restore
+// leaves them as the copy has them, and the terminal lists each, for the owner to look over in Administración. One
+// line per role a person has now and not in the restored database, or the other way, and the same per permission of a
+// role; a person by their profile name, never their email.
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
-import { personName } from "@backend/app/personName";
-import type { Database } from "@backend/db/schema";
+import type { AccessNow, AccessPair } from "./accessNow";
 
-interface Pair {
-  owner: string;
-  item: string;
-}
-
-interface Pairs {
-  userRoles: Pair[];
-  rolePermissions: Pair[];
-  roleNames: Map<string, string>;
-}
-
-const pairsOf = async (db: Kysely<Database>): Promise<Pairs> => ({
-  userRoles: await db
-    .selectFrom("user_role")
-    .select(["user_id as owner", "role_id as item"])
-    .orderBy("user_id")
-    .orderBy("role_id")
-    .execute(),
-  rolePermissions: await db
-    .selectFrom("role_permission")
-    .select(["role_id as owner", "permission as item"])
-    .orderBy("role_id")
-    .orderBy("permission")
-    .execute(),
-  roleNames: new Map(
-    (await db.selectFrom("role").select(["id", "name"]).execute()).map(({ id, name }) => [id, name]),
-  ),
-});
-
-const keyOf = ({ owner, item }: Pair): string => JSON.stringify([owner, item]);
+const keyOf = ({ owner, item }: AccessPair): string => JSON.stringify([owner, item]);
 
 // What `one` has and `other` does not.
-const onlyIn = (one: Pair[], other: Pair[]): Pair[] => {
+const onlyIn = (one: AccessPair[], other: AccessPair[]): AccessPair[] => {
   const keys = new Set(other.map(keyOf));
   return one.filter((pair) => !keys.has(keyOf(pair)));
 };
@@ -49,21 +18,23 @@ const permissionName = (id: string): string =>
 
 const has = (isBack: boolean): string => (isBack ? "vuelve a tener" : "deja de tener");
 
-export const accessChanges = async (
-  live: Kysely<Database>,
-  restored: Kysely<Database>,
-): Promise<string[]> => {
-  const [now, copy] = [await pairsOf(live), await pairsOf(restored)];
-  // The copy's name wins: it is the one the role has after the restore. Every pair's role is in its database.
-  const names = new Map([...now.roleNames, ...copy.roleNames]);
-  const roleName = (id: string): string => names.get(id) as string;
-  const lines: string[] = [];
-  for (const isBack of [true, false]) {
-    const [from, to] = isBack ? [copy, now] : [now, copy];
-    for (const { owner, item } of onlyIn(from.userRoles, to.userRoles))
-      lines.push(`${await personName(live, owner)} ${has(isBack)} el rol «${roleName(item)}».`);
-    for (const { owner, item } of onlyIn(from.rolePermissions, to.rolePermissions))
-      lines.push(`El rol «${roleName(owner)}» ${has(isBack)} el permiso «${permissionName(item)}».`);
-  }
-  return lines;
+// The last one with the id wins. Everyone and every role of a pair is in its own access.
+export const nameIn = (named: AccessNow["people"], id: string): string =>
+  named.findLast((one) => one.id === id)?.name as string;
+
+export const accessChanges = (now: AccessNow, restored: AccessNow): string[] => {
+  // The name in use for a person, the copy's for a role: the one it has after the restore.
+  const personOf = (id: string): string => nameIn([...restored.people, ...now.people], id);
+  const roleOf = (id: string): string => nameIn([...now.roles, ...restored.roles], id);
+  return [true, false].flatMap((isBack) => {
+    const [from, to] = isBack ? [restored, now] : [now, restored];
+    return [
+      ...onlyIn(from.userRoles, to.userRoles).map(
+        ({ owner, item }) => `${personOf(owner)} ${has(isBack)} el rol «${roleOf(item)}».`,
+      ),
+      ...onlyIn(from.rolePermissions, to.rolePermissions).map(
+        ({ owner, item }) => `El rol «${roleOf(owner)}» ${has(isBack)} el permiso «${permissionName(item)}».`,
+      ),
+    ];
+  });
 };

@@ -14,6 +14,11 @@ export interface AppTables {
     last_seen_at: string | null;
     removed_at: string | null;
   };
+  // One row: the database's identifier and the file it was given to (ADR-0029 §4, app/databaseId.ts).
+  database_id: {
+    id: string;
+    file_ref: string;
+  };
   daily_run: {
     day: string;
     started_at: string;

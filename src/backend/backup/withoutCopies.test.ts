@@ -7,8 +7,10 @@ import { postJson } from "@backend/app/postJson";
 import { backupTimer } from "./backupTimer";
 import { minutes, timerBench, timerEnv } from "./backupTimerFixtures";
 import { screenData } from "./backupScreenFixtures";
-import { connectTestApp, savedToken } from "./connectTestApp";
-import { backupEnv } from "./driveConnectFixtures";
+import { backupNotices, connectTestApp, savedToken } from "./connectTestApp";
+import { backupEnv, connectThroughGoogle } from "./driveConnectFixtures";
+import { fakeRefreshToken } from "./drive/driveFixtures";
+import { onStart } from "./onStart";
 
 const preproduction = { ...backupEnv, BACKUP_ENVIRONMENT: "preproduccion" };
 
@@ -70,4 +72,48 @@ describe("an environment without copies", () => {
     expect(bench.asked).toEqual([]);
     expect(await bench.db.selectFrom("backup_run").select("id").execute()).toEqual([]);
   });
+});
+
+// S7 SRV-3: the environment said another valid name for a while (production's env copied whole), and Drive was
+// connected. It may be the same grant as production's: giving it back to Google would cut production's copies.
+describe("a Drive token left where no copies are made", () => {
+  const connectedByMistake = async () => {
+    const connected = await connectTestApp({}, { ...backupEnv, BACKUP_ENVIRONMENT: "produccion" });
+    await connectThroughGoogle(connected.test, connected.google);
+    expect(await savedToken(connected.secretsDir)).toBe(fakeRefreshToken);
+    return connected;
+  };
+
+  it.each(["preproduccion", "", "produccion "])(
+    "RF-CF-23 (S7 SRV-3): with the environment %j it can be deleted, without a word to Google nor a notice",
+    async (environment) => {
+      const { test, google, secretsDir } = await connectedByMistake();
+      const told = await backupNotices(test.db);
+      vi.stubEnv("BACKUP_ENVIRONMENT", environment);
+      const response = await test.request("/api/backup/drive/disconnect", { method: "POST" });
+      expect([response.status, await response.json()]).toEqual([200, { connection: "disconnected" }]);
+      expect(await savedToken(secretsDir)).toBeUndefined();
+      expect(google.revoked).toEqual([]);
+      expect(await backupNotices(test.db)).toEqual(told);
+    },
+  );
+
+  it.each([
+    ["preproduccion", undefined, 1],
+    ["", fakeRefreshToken, 0],
+  ])(
+    "RF-CF-23 (S7 SRV-3): starting with the environment %j, the token kept is %j",
+    async (environment, kept, logged) => {
+      const { test, google, secretsDir } = await connectedByMistake();
+      const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+      vi.stubEnv("BACKUP_ENVIRONMENT", environment);
+      const start = { db: test.db, clock: () => new Date("2026-12-16T15:00:00Z"), filesDir: test.filesDir };
+      await onStart(start);
+      await onStart(start);
+      expect(await savedToken(secretsDir)).toBe(kept);
+      expect(google.revoked).toEqual([]);
+      expect(log).toHaveBeenCalledTimes(logged);
+      log.mockRestore();
+    },
+  );
 });

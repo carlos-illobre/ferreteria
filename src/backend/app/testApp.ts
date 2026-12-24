@@ -13,6 +13,7 @@ import { migrationFiles } from "@backend/db/migrationFiles";
 import type { Database } from "@backend/db/schema";
 import { apiVersion } from "@shared/api-version";
 import type { AppEnv } from "./appEnv";
+import { renewDatabaseId } from "./databaseId";
 import { featureModules, type FeatureModules } from "./featureModules";
 import { apiVersionHeader, idempotencyKeyHeader } from "@modules/request-guard/shared/protocol";
 import { hashToken } from "@modules/signin/server/hashToken";
@@ -110,6 +111,8 @@ export const testApp = async (options: TestAppOptions = {}): Promise<TestApp> =>
   const filesDir = join(mkdtempSync(join(tmpdir(), "ferrebress-data-")), "files");
   mkdirSync(filesDir);
   const clock = (): Date => new Date(now);
+  // As startServer does; in memory there is no file.
+  await renewDatabaseId(db, { fileRef: "", clock });
   const metrics = await startMetrics({ db, clock });
   const app = createServer({ db, clock, version: "test", staticDir, filesDir, modules, metrics });
   return {
