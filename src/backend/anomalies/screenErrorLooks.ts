@@ -12,41 +12,49 @@ import type { AnomalyDetail } from "@shared/anomalies/types";
 import { securityLimits } from "@shared/security/securityLimits";
 import { parsed, reviewOnly, type AnomalyLook, type Look, type LookFacts } from "./anomalyLook";
 
-// A screen that no longer exists shows as it was declared.
-const nameOf = (screen: string): string => screenNames[screen] ?? screen;
+type ScreenError = v.InferOutput<typeof screenErrorData>;
 
-const errorDetail = (data: v.InferOutput<typeof screenErrorData>): AnomalyDetail => ({
+// The report names its screen: one the application does not have is never shown in the list as it came (S5 UI-9).
+const placeOf = (screen: string): string => {
+  const name = screenNames[screen];
+  return name ? `En ${name}` : "En una pantalla que ya no existe";
+};
+
+const codeOf = (data: ScreenError): string[] => [
+  `${data.name}: ${data.message}`,
+  `${data.screen} · ${data.cause}`,
+  ...data.frames.map(({ fn, file, line, column }) => `${fn} · ${file.replace(/^\//, "")}:${line}:${column}`),
+];
+
+const errorDetail = (data: ScreenError): AnomalyDetail => ({
   type: "facts",
   note: "La pantalla de alguien tuvo un error y lo mandó sola, sin mostrarle nada a la persona.",
   facts: [
-    ["Pantalla", nameOf(data.screen)],
+    ["Pantalla", screenNames[data.screen] ?? "Ya no existe"],
     ["Versión", data.version],
   ],
-  code: [
-    `${data.name}: ${data.message}`,
-    `${data.screen} · ${data.cause}`,
-    ...data.frames.map(
-      ({ fn, file, line, column }) => `${fn} · ${file.replace(/^\//, "")}:${line}:${column}`,
-    ),
-  ],
+  code: codeOf(data),
 });
 
-const others = ({ times }: LookFacts): AnomalyLook => {
-  const limit = securityLimits.newScreenErrorsPerDay;
+// S5 SRV-4: the last one that came here is in its detail, so a real error among them can still be fixed.
+const others = ({ times, data }: LookFacts): AnomalyLook => {
+  const { newScreenErrorsPerDay: limit, newScreenErrorsPerAccountDay: ofOne } = securityLimits;
+  const last = parsed(screenErrorData, data);
   return reviewOnly(
     {
       kind: "error",
       title: "Otros errores de pantalla",
-      what: `Más de ${limit} errores distintos en un día`,
+      what: "Los que pasaron el tope de errores distintos por día",
       ...{ alt: "", origin: "" },
     },
     {
       type: "facts",
-      note: `Cuando en un día llegan más de ${limit} errores distintos, los siguientes se juntan acá, así la lista no crece sin fin.`,
+      note: `Cuando en un día llegan más de ${limit} errores distintos, o más de ${ofOne} de una misma cuenta, los siguientes se juntan acá, así la lista no crece sin fin. En el detalle está el último.`,
       facts: [
-        ["Distintos ese día", String(limit)],
+        ["Distintos por día", String(limit)],
         ["Juntados acá", String(times)],
       ],
+      ...(last ? { code: codeOf(last) } : {}),
     },
   );
 };
@@ -58,7 +66,7 @@ const screenError: Look = (facts) => {
     {
       kind: "error",
       title: "Error inesperado en la pantalla",
-      what: `En ${nameOf(facts.subject)}`,
+      what: placeOf(facts.subject),
       ...{ alt: "", origin: "" },
     },
     error && errorDetail(error),
@@ -66,7 +74,7 @@ const screenError: Look = (facts) => {
 };
 
 const reportFlood: Look = ({ who, times, on }) => {
-  const limit = securityLimits.screenErrorsPerSessionHour;
+  const { screenErrorsPerAccountHour: ofHour, newScreenErrorsPerAccountDay: ofDay } = securityLimits;
   return reviewOnly(
     {
       kind: "security",
@@ -76,11 +84,12 @@ const reportFlood: Look = ({ who, times, on }) => {
     },
     {
       type: "facts",
-      note: `Una cuenta mandó más de ${limit} reportes de errores en una hora y los de más no se guardaron. Puede ser una pantalla rota en ese dispositivo, o alguien queriendo llenar la lista.`,
+      note: `Una cuenta mandó más de ${ofHour} reportes de errores en una hora, o más de ${ofDay} errores distintos en un día. Puede ser una pantalla rota en ese dispositivo, o alguien queriendo llenar la lista.`,
       facts: [
         ["Cuenta", who],
-        ["Tope por hora", `${limit} reportes`],
-        ["No se guardaron", String(times)],
+        ["Tope por hora", `${ofHour} reportes`],
+        ["Tope por día", `${ofDay} errores distintos`],
+        ["De más", String(times)],
       ],
     },
   );

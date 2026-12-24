@@ -1,6 +1,8 @@
 // The contract of Administración (CU-02, RF-CF-02..04; CU-01, RF-US-01, RF-US-11; ADR-0028 §3): what the client
 // sends, checked by the server.
 import * as v from "valibot";
+import { typedText } from "@modules/request-guard/shared/typedText";
+import { textLimits } from "../bounds/textLimits";
 import { toE4 } from "../units/toE4";
 import { paramCatalog } from "./paramCatalog";
 import { isParamInRange } from "./paramValue";
@@ -23,7 +25,13 @@ export const saveParamsSchema = v.object({
 });
 
 // An email as anyone would write it: compared without spaces nor capitals.
-export const emailSchema = v.pipe(v.string(), v.trim(), v.toLowerCase(), v.maxLength(254), v.email());
+export const emailSchema = v.pipe(
+  v.string(),
+  v.trim(),
+  v.toLowerCase(),
+  v.maxLength(textLimits.email),
+  v.email(),
+);
 
 // RF-US-01: a Google account.
 export const userEmailSchema = v.object({ email: emailSchema });
@@ -33,12 +41,12 @@ export const userEmailSchema = v.object({ email: emailSchema });
 export const issuesRepoSchema = v.pipe(
   v.string(),
   v.trim(),
-  v.regex(/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/(?!\.\.?$)[A-Za-z0-9._-]{1,100}$/),
+  v.regex(/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/(?!\.\.?$)[A-Za-z0-9._-]{1,100}$/, typedText),
 );
 
 // ADR-0049 §4: a public setting may also be taken out, left empty.
 const orEmpty = <T extends typeof emailSchema | typeof issuesRepoSchema>(rule: T) =>
-  v.union([v.pipe(v.string(), v.trim(), v.length(0)), rule]);
+  v.union([v.pipe(v.string(), v.trim(), v.length(0, typedText)), rule]);
 
 export const contactEmailSchema = orEmpty(emailSchema);
 export const issuesRepoOrEmptySchema = orEmpty(issuesRepoSchema);
@@ -51,8 +59,8 @@ export const savePublicDataSchema = v.strictObject({
 
 // RF-RE-03: a category of fixed costs, put back or added at its place in the list.
 export const addCategorySchema = v.object({
-  name: v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(60)),
+  name: v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(textLimits.category)),
   position: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(1000)),
 });
 
-export const removeCategorySchema = v.object({ name: v.pipe(v.string(), v.maxLength(60)) });
+export const removeCategorySchema = v.object({ name: v.pipe(v.string(), v.maxLength(textLimits.category)) });

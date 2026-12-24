@@ -38,6 +38,9 @@ export const screenErrorData = v.object({
 export const suspiciousRequestData = v.object({
   // times: how many of each.
   requests: v.array(v.object({ where: v.string(), code: v.string(), times: v.number() })),
+  // How many did not fit in the list, and whether more came than a limit an hour lets write.
+  others: v.optional(v.number(), 0),
+  isCapped: v.optional(v.boolean(), false),
 });
 
 export const reportFloodData = v.object({});

@@ -83,6 +83,14 @@ describe("catchScreenErrors", () => {
     expect(sent).toEqual([]);
   });
 
+  it("S5 UI-8: one raised in an extension that wraps the page's own functions is not the application's", async () => {
+    const wrapped = new Error("Ana Diaz");
+    wrapped.stack = `Error: Ana Diaz\n    at x (chrome-extension://abc/x.js:1:1)\n    at render (${own}:1:200)`;
+    raise(wrapped);
+    await settled();
+    expect(sent).toEqual([]);
+  });
+
   it("RF-AN-07: each signature once and at most 5 per load", async () => {
     raise(failure("Item 1 missing"));
     raise(failure("Item 2 missing"));
@@ -119,7 +127,7 @@ describe("catchScreenErrors", () => {
       screenOf: () => `/${"s".repeat(100)}`,
       isOwnFile: () => true,
     });
-    raise(failure("x", "/assets/a.js", "N".repeat(70)));
+    raise(failure("x", "/assets/a.js", "No ".repeat(30)));
     await settled();
     expect(sent[0]).toMatchObject({ frames: [{ file: "/assets/a.js" }, { file: "/x.js" }] });
     expect([sent[0]?.name.length, sent[0]?.screen.length, sent[0]?.version.length]).toEqual([60, 80, 40]);

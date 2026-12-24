@@ -5,6 +5,7 @@ import { isParamValueValid, paramProblemText } from "@shared/admin/paramValue";
 import type { ParamCell } from "@shared/admin/types";
 import { isUnitBefore, paramText, paramWithUnit } from "../paramText";
 import { useAdmin } from "../useAdmin";
+import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./ParamField.module.css";
 
 export interface ParamFieldProps {
@@ -44,6 +45,7 @@ const Field = ({ cell, text, isValid }: { cell: ParamCell; text: string; isValid
     <Input
       value={text}
       label={cell.name}
+      maxLength={textLimits.number}
       isNumeric
       inputMode="decimal"
       isInvalid={!isValid}

@@ -22,7 +22,8 @@ export interface InputProps {
   isNumeric?: boolean;
   // The phone's keyboard for it (decimals for quantities).
   inputMode?: "decimal" | "numeric" | undefined;
-  maxLength?: number | undefined;
+  // The most characters it takes, the same as whoever receives it: every field says its own (S5 SRV-1).
+  maxLength: number;
   // A secret being typed (a service's key): hidden as dots, not spell-checked, and nothing that asks the browser or a
   // password manager to save or fill it (S3 PAN-3).
   isSecret?: boolean;
@@ -92,11 +93,11 @@ const Group = (props: InputProps): JSX.Element => (
 );
 
 const Area = (props: InputProps): JSX.Element => {
-  const { id, placeholder, rows, value } = props;
+  const { id, placeholder, rows, value, maxLength } = props;
   return (
     <textarea
       class={`${styles.input} ${styles.area} ${props.isRoomy ? styles.roomy : ""}`}
-      {...{ id, placeholder, rows, value }}
+      {...{ id, placeholder, rows, value, maxLength }}
       onInput={typed(props.onInput)}
     />
   );

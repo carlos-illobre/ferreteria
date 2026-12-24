@@ -109,6 +109,8 @@ const texts: Readonly<Record<string, string>> = {
   broken_diagram: "El archivo tenía errores.",
   // What a request asked for, when it was not valid.
   invalid_body: "Faltaban datos o no eran válidos.",
+  invalid_value: "Un dato estaba mal escrito o era demasiado largo.",
+  body_too_large: "Lo que se mandaba era demasiado grande.",
   invalid_query: "Lo pedido no era válido.",
   invalid_since: "Lo pedido no era válido.",
   invalid_version: "La versión pedida no era válida.",

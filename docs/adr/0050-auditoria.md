@@ -207,7 +207,9 @@ src/modules/audit/
   que cambió algo: eso se escribe siempre.
 - **Si la entrada no se puede escribir** (base bloqueada, disco lleno), la respuesta es la del manejador: la acción ya
   está hecha y un error haría repetirla. Queda en el registro del servicio y en la anomalía `auditUnwritten`, con quién y
-  qué. Las dos anomalías se ven con `anomalies.security`.
+  qué; con la base bloqueada, se anota ahí cuando vuelve (`onceDatabaseIsBack`, ADR-0052 §4). Las dos anomalías se ven
+  con `anomalies.security`, y una catarata las escribe con los mismos topes que un pedido sospechoso (`floodLimit`,
+  ADR-0052 §6): la primera vez de cada ruta, siempre.
 - **Filas que una acción borra y vuelve a crear** (`isReplaced`: los renglones de un pedido en borrador): cuentan como un
   cambio cada una, con solo lo distinto, o como ninguno.
 - No guarda el cuerpo del pedido: lo que cambió sale de la base.
@@ -253,7 +255,7 @@ src/modules/audit/
 Ferrebress, no el módulo, abre estas anomalías con el módulo de anomalías (que se diseña aparte, filtrado por un
 permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el SuperAdministrador, con el permiso exclusivo
 `anomalies.security` («Anomalías de seguridad»):
-- **Pedido que la pantalla no ofrece** (`no_permission`, `not_own_permission`, `own_super_admin`, `exclusive_permission`, `unknown_permission`, `needs_permission` e `invalid_body`): la pantalla nunca lo ofrece ni lo manda. Una por cuenta, tipo y
+- **Pedido que la pantalla no ofrece** (`no_permission`, `not_own_permission`, `own_super_admin`, `exclusive_permission`, `unknown_permission`, `needs_permission`, `invalid_body`, `invalid_query`): la pantalla nunca lo ofrece ni lo manda. Una por cuenta, tipo y
   día, con cuántas veces pasó.
 - **Registro cambiado por fuera de la aplicación** (§6).
 

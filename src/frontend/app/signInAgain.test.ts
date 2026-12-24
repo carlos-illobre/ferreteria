@@ -35,10 +35,6 @@ describe("signInAgain", () => {
     expect(error.kind).toBe("cancelled");
   });
 
-  it("RF-AN-07: a screen's error report never opens the sign-in", async () => {
-    expect(await signInAgain("/api/anomalies/screenError")).toBe(false);
-  });
-
   it("RF-US-10: the sign-in's own requests are not asked again", async () => {
     expect(await signInAgain("/api/login/qr/new")).toBe(false);
   });

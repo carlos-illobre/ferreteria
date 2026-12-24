@@ -70,17 +70,21 @@ const reasons: Record<(typeof suspiciousCodes)[number], string> = {
   unknown_permission: "Nombró un permiso que no existe",
   needs_permission: "Quiso guardar un permiso sin los que necesita",
   invalid_body: "Mandó datos que la pantalla nunca manda",
+  invalid_query: "Pidió datos como la pantalla nunca los pide",
 };
 
-type Requests = v.InferOutput<typeof suspiciousRequestData>["requests"];
+type Suspicious = v.InferOutput<typeof suspiciousRequestData>;
+type Requests = Suspicious["requests"];
 
-// «Dar un rol (2) · Cambiar los parámetros (1)».
-const askedText = (requests: Requests): string => {
+// «Dar un rol (2) · Cambiar los parámetros (1)»: what a permission refused first, as the module keeps them; and how
+// many did not fit.
+const askedText = ({ requests, others }: Suspicious): string => {
   const times = new Map<string, number>();
   for (const request of requests) {
     const words = capitalized(requestWords(request.where));
     times.set(words, (times.get(words) ?? 0) + request.times);
   }
+  if (others > 0) times.set("Otros pedidos", others);
   return [...times].map(([words, count]) => `${words} (${count})`).join(" · ");
 };
 
@@ -88,6 +92,10 @@ const reasonsText = (requests: Requests): string => {
   const known: Record<string, string | undefined> = reasons;
   return [...new Set(requests.map(({ code }) => known[code] ?? code))].join(" · ");
 };
+
+// S5 SRV-2: past what is counted in an hour, the anomaly says that more came.
+const cappedFact = ({ isCapped }: Suspicious): [string, string][] =>
+  isCapped ? [["Ojo", "Llegaron muchos más de los que se cuentan por hora"]] : [];
 
 const suspiciousRequest: Look = ({ data, who, times, on }) => {
   const suspicious = parsed(suspiciousRequestData, data);
@@ -104,8 +112,9 @@ const suspiciousRequest: Look = ({ data, who, times, on }) => {
       note: "Llegaron pedidos que la pantalla nunca le ofrece a esta cuenta: puede ser alguien probando la aplicación por fuera, o una sesión robada. No se hizo nada.",
       facts: [
         ["Cuenta", who],
-        ["Qué pidió", askedText(suspicious.requests)],
+        ["Qué pidió", askedText(suspicious)],
         ["Motivo", reasonsText(suspicious.requests)],
+        ...cappedFact(suspicious),
       ],
     },
   );

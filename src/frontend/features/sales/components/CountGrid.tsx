@@ -6,6 +6,7 @@ import { countedMethods } from "@shared/sales/types";
 import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import type { CashCount } from "../useCashCount";
 import { MethodPill } from "./MethodPill";
+import { textLimits } from "@shared/bounds/textLimits";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./CountGrid.module.css";
 
@@ -26,6 +27,7 @@ export const CountGrid = ({ count }: { count: CashCount }): JSX.Element => (
         <Input
           value={count.counted[method]}
           label={`Contado en ${paymentLook[method].name}`}
+          maxLength={textLimits.number}
           affix="$"
           isNumeric
           inputMode="numeric"

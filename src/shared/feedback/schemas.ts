@@ -1,5 +1,6 @@
 // The contract of Sugerencias (CU-17, RF-EM-01..03, ADR-0028 §3): what the client sends, checked by the server.
 import * as v from "valibot";
+import { textLimits } from "../bounds/textLimits";
 import { boundedText } from "../bounds/boundedText";
 import { idSchema } from "../bounds/idSchema";
 
@@ -11,7 +12,7 @@ export const reportStateSchema = v.picklist(["open", "done", "gone"]);
 // /api/feedback/shot) and is sent by the name the server gave it: the hash of a WebP.
 export const sendReportSchema = v.object({
   kind: reportKindSchema,
-  message: boundedText(5000),
+  message: boundedText(textLimits.report),
   from: v.pipe(v.string(), v.nonEmpty(), v.maxLength(200)),
   fromPath: v.nullable(v.pipe(v.string(), v.startsWith("/"), v.maxLength(500))),
   shots: v.pipe(

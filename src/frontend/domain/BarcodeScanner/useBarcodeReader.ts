@@ -1,7 +1,9 @@
-// ADR-0035 §1 §2: reads the device camera's frames about every 100 ms and stops at the first code.
+// ADR-0035 §1 §2: reads the device camera's frames about every 100 ms and stops at the first code. One too long to be a
+// product's (the QR of a leaflet) is not a code: it keeps reading (S5 SRV-1).
 import type { RefObject } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import type { DetectedBarcode } from "barcode-detector/ponyfill";
+import { textLimits } from "@shared/bounds/textLimits";
 import { barcodeDetector } from "./barcodeDetector";
 
 const EVERY_MS = 100;
@@ -15,8 +17,8 @@ const detect = async (video: HTMLVideoElement): Promise<DetectedBarcode[]> => {
 // The code in the frame the video shows now; null while the camera is not playing yet or nothing is read.
 const readFrame = async (video: HTMLVideoElement | null): Promise<string | null> => {
   if (!video || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return null;
-  const [first] = await detect(video);
-  return first?.rawValue ?? null;
+  const read = await detect(video);
+  return read.find(({ rawValue }) => rawValue.length <= textLimits.barcode)?.rawValue ?? null;
 };
 
 export const useBarcodeReader = (

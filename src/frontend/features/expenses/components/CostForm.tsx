@@ -6,6 +6,7 @@ import { readReceipt } from "../api";
 import type { CostFormState } from "../costForm";
 import { useExpenses } from "../useExpenses";
 import { CategoryChips } from "./CategoryChips";
+import { textLimits } from "@shared/bounds/textLimits";
 
 export interface CostFormProps {
   state: CostFormState;
@@ -48,6 +49,7 @@ export const CostForm = ({ state, onSave }: CostFormProps): JSX.Element => {
             id="cost-name"
             value={form.name}
             placeholder="Ej.: Gas"
+            maxLength={textLimits.costName}
             onInput={(name) => patch({ name })}
             onEnter={onSave}
           />
