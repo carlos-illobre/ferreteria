@@ -7,6 +7,7 @@ import { canDo } from "@domain/Access/canDo";
 import { permissions as rolesPermissions } from "@shared/roles/permissions";
 import { useAdmin } from "../useAdmin";
 import { UserList } from "./UserList";
+import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./UsersCard.module.css";
 
 // CU-19: each person does what their roles let; whoever may change them has the key of their row.
@@ -40,6 +41,7 @@ const AddRow = (): JSX.Element => {
         value={email}
         placeholder="correo@gmail.com"
         label="Correo"
+        maxLength={textLimits.email}
         isInvalid={isInvalid}
         onInput={setEmail}
         onEnter={add}

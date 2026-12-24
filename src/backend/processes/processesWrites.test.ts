@@ -76,12 +76,12 @@ describe("Procesos' writes", () => {
   });
 
   it.each([
-    ["rename", { id: "x", version: -1, name: "Venta", description: "" }],
-    ["restore", { id: "x", version: 1, from: "2" }],
-    ["delete", { id: "", version: 1 }],
-  ])("RNF-30: %s with an invalid body answers 400 invalid_body", async (action, body) => {
+    ["rename", { id: "x", version: -1, name: "Venta", description: "" }, "invalid_body"],
+    ["restore", { id: "x", version: 1, from: "2" }, "invalid_body"],
+    ["delete", { id: "", version: 1 }, "invalid_body"],
+  ])("RNF-30: %s with an invalid body answers 400", async (action, body, code) => {
     const app = await testApp();
     const [status, refused] = await answer(post(app, action, body));
-    expect([status, (refused as { code: string }).code]).toEqual([400, "invalid_body"]);
+    expect([status, (refused as { code: string }).code]).toEqual([400, code]);
   });
 });

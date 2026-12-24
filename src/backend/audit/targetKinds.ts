@@ -6,7 +6,8 @@ type Named = "customer" | "supplier" | "product" | "role" | "fixed_cost";
 export interface TargetKind {
   name: string;
   // The table and column of its name today, by its id.
-  today?: { table: Named; column: "name" } | { table: "authorized_user"; column: "email" };
+  // A person's is their name, or their email while they have none (as the entry kept it: S4 UI-12).
+  today?: { table: Named; column: "name" } | { table: "authorized_user"; column: "name"; orElse: "email" };
 }
 
 const named = (table: Named) => ({ table, column: "name" }) as const;
@@ -22,7 +23,7 @@ export const targetKinds: Readonly<Record<string, TargetKind>> = {
   invoice: { name: "Factura" },
   order: { name: "Pedido" },
   param: { name: "Parámetro" },
-  person: { name: "Persona", today: { table: "authorized_user", column: "email" } },
+  person: { name: "Persona", today: { table: "authorized_user", column: "name", orElse: "email" } },
   product: { name: "Producto", today: named("product") },
   publicSetting: { name: "Dato público" },
   role: { name: "Rol", today: named("role") },

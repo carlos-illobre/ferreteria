@@ -21,8 +21,9 @@ export const shownAnomalies = async (app: Pick<TestApp, "request">): Promise<Ano
   const shownList: Anomaly[] = [];
   let after: string | undefined = "";
   while (after !== undefined) {
-    const query: string = after ? `?after=${after}` : "";
-    const page = (await (await app.request(`/api/anomalies/anomalies${query}`)).json()) as AnomaliesData;
+    // Empty, it is the first one.
+    const answer: Response = await app.request(`/api/anomalies/anomalies?after=${after}`);
+    const page = (await answer.json()) as AnomaliesData;
     shownList.push(...page.anomalies.map(asShown));
     after = page.next;
   }

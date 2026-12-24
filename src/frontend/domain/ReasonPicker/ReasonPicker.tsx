@@ -2,6 +2,7 @@
 import type { JSX } from "preact";
 import { ChipGroup, Field, Input } from "@modules/ui-kit/client/ui/index";
 import { OTHER_REASON } from "./reasonText";
+import { textLimits } from "@shared/bounds/textLimits";
 
 export interface ReasonPickerProps {
   // The chips, «Otro» last.
@@ -36,7 +37,7 @@ export const ReasonPicker = (props: ReasonPickerProps): JSX.Element => (
         <Input
           id={props.otherId}
           value={props.other}
-          maxLength={80}
+          maxLength={textLimits.reason}
           placeholder={props.otherPlaceholder}
           hasFocus
           focusDelay={30}

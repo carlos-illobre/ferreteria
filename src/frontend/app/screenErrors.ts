@@ -3,7 +3,8 @@
 // of Ingreso). Only from someone signed in, only errors of this build's own files, with the screen as it is declared
 // (never the address with its ids). The version is the build's: the entry file's hash.
 import { catchScreenErrors, type ErrorTarget } from "@modules/anomalies/client/catchScreenErrors";
-import { http } from "@lib/http/http";
+import { HttpError } from "@lib/http/HttpError";
+import { tell } from "@lib/http/tell";
 import { isSessionSimulated } from "@features/login/api";
 import { screenErrorPath } from "@shared/anomalies/screenErrorPath";
 import { demoFrame } from "./demo/demoFrame";
@@ -20,7 +21,9 @@ export const watchScreenErrors = (target: ErrorTarget): void => {
     target,
     version: buildOf(import.meta.url),
     screenOf: () => findScreen(location.pathname)?.path ?? "/",
+    // S5 UI-6: a request refused or without connection: the server records its own.
+    isExpected: (thrown) => thrown instanceof HttpError,
     isOwnFile: (file) => file.startsWith(ownFiles),
-    send: (report) => (session.user.email ? http.post(screenErrorPath, report) : undefined),
+    send: (report) => (session.user.email ? tell(screenErrorPath, report) : undefined),
   });
 };

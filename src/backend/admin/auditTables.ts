@@ -2,7 +2,14 @@
 // staff's name and email are kept as they are, with their before and after), the parameters and the shop's hours, «Datos públicos»,
 // and the categories of fixed costs. An account is read by its email: authorizing one removed before brings back
 // the same row, which keeps its id.
+import type { PublicSettingId } from "@shared/admin/publicSettings";
 import type { AuditTablesFile } from "@backend/app/auditTables";
+
+// S4 UI-18: each public setting as its screen names it.
+const publicSettingNames: Readonly<Record<string, string>> = {
+  contactEmail: "Correo de Privacidad",
+  issuesRepo: "Proyecto de GitHub",
+} satisfies Record<PublicSettingId, string>;
 
 export const auditTables: AuditTablesFile["auditTables"] = {
   authorized_user: {
@@ -28,7 +35,14 @@ export const auditTables: AuditTablesFile["auditTables"] = {
   public_setting: {
     key: ["id"],
     names: { table: "Dato público", fields: { id: "Dato", value: "Valor" } },
-    targetsOf: (row) => [{ kind: "publicSetting", id: String(row["id"]), name: String(row["id"]) }],
+    targetsOf: (row) => [
+      {
+        kind: "publicSetting",
+        id: String(row["id"]),
+        name: publicSettingNames[String(row["id"])] ?? String(row["id"]),
+      },
+    ],
+    values: { id: publicSettingNames },
     ignore: ["updated_at"],
     notPersonal: ["id", "value"],
   },

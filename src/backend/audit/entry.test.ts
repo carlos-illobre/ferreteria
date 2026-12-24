@@ -74,7 +74,7 @@ describe("an entry (GET /api/audit/entry/:id)", () => {
           record: "Cliente Vidriería del Norte",
           fields: [
             { name: "Nombre", isHidden: true },
-            { name: "Factura", before: "B", after: "A" },
+            { name: "Tipo de factura", before: "Factura B", after: "Factura A" },
             { name: "CUIT", isHidden: true },
           ],
         },
@@ -110,7 +110,7 @@ describe("an entry (GET /api/audit/entry/:id)", () => {
       summary: ["3.000 precios cambiados", "12 productos nuevos", "2 odd"],
       serverAt: "Miércoles 16/12/2026, 09:58:00",
       deviceAt: "Miércoles 16/12/2026, 09:44:00",
-      where: { device: "Celular", screen: "Pantalla Planillas", session: "7F3A21C9", ip: "192.0.2.41" },
+      where: { device: "Celular", screen: "Planillas", session: "7F3A21C9", ip: "192.0.2.41" },
       reasons: [
         { permission: "Listas de precios", roles: ["Encargado"], confirmation: "Con la huella, a las 08:51" },
         { permission: "Otro", roles: [], confirmation: "Confirmó, a las 08:52" },

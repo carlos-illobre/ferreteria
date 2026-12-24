@@ -71,16 +71,25 @@ export const securityLimits = {
   roles: 100,
   // RF-US-26: roles one person may have.
   rolesPerPerson: 50,
-  // RF-AN-07, ADR-0052 §5: reports of screen errors one session may send in an hour; past it they are not kept and the
+  // RF-AN-07, ADR-0052 §5: reports of screen errors one account may send in an hour; past it they are not kept and the
   // account opens «Demasiados reportes de errores desde una cuenta».
-  screenErrorsPerSessionHour: 20,
+  screenErrorsPerAccountHour: 20,
   // RF-AN-07: different new screen errors a day; the next ones add to «Otros errores de pantalla».
   newScreenErrorsPerDay: 50,
+  // RF-AN-07, S5 SRV-4: of those, the ones one account may bring; past it the account also opens «Demasiados reportes de
+  // errores desde una cuenta», so nobody uses up everyone's.
+  newScreenErrorsPerAccountDay: 10,
   // RF-AN-07, ADR-0043 §5: bytes of a report of a screen error.
   screenErrorBytes: 4 * kib,
-  // RF-AN-05, RF-AU-11, ADR-0052 §4 to §6: times an hour that one server error, or one account's suspicious requests
-  // or refused reports, are written in Anomalías; past it nothing is, so a flood neither fills the database nor slows the server.
+  // RF-AN-05, RF-AU-11, ADR-0052 §4 to §6: times an hour that one server error, one kind of suspicious request
+  // of an account or its refused reports are written in Anomalías; past it nothing is, so a flood neither fills the database nor slows the server.
   anomalyRecordsPerHour: 60,
+  // RF-AU-11, S5 SRV-2: the same for every suspicious request of an account together; the first of each kind is written
+  // all the same.
+  accountRecordsPerHour: 600,
+  // S5 UI-1, ADR-0052 §6: seconds after losing a permission in which an action that needed it, already on its way, is
+  // refused without accusing anyone; longer would hide who keeps trying.
+  lostPermissionSeconds: 60,
   // S4 SRV-10, RF-AU-01: entries an hour one account may leave in Actividad for actions that changed nothing (refused,
   // cancelled); past it they are only counted in Anomalías. What changes something is always written.
   auditEmptyPerHour: 60,

@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PermissionId } from "@modules/access/shared/types";
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
+import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import { toastSettings } from "@modules/ui-kit/client/ui/Toast/toastSettings";
 import { waitingSends } from "@modules/ui-kit/client/ui/Toast/waitingSends";
@@ -53,5 +54,17 @@ describe("dropLost", () => {
     done("Otra cosa");
     dropLost(new Set<PermissionId>(["expenses.manage"]));
     expect([waitingSends.size, texts()]).toEqual([2, ["Se anotó «Agua»", "Se anotó «Otra cosa»"]]);
+  });
+
+  it("S4 UI-16 RF-AU-11: without «Actividad», a filter that failed there has no «Reintentar» left to accuse anyone", () => {
+    at("audit");
+    showFailure({
+      text: "No se pudo cargar la actividad",
+      retriedText: "Se cargó",
+      isClosable: true,
+      onRetry: async () => true,
+    });
+    dropLost(new Set<PermissionId>(["sell.charge"]));
+    expect(texts()).toEqual(["No se hizo el cambio"]);
   });
 });

@@ -1,10 +1,11 @@
 // The contract of Productos (CU-06, RF-VE-10, RF-IN-11, RF-US-06; ADR-0028 §3): what the client sends, checked
 // by the server.
 import * as v from "valibot";
+import { textLimits } from "../bounds/textLimits";
 import { idSchema } from "../bounds/idSchema";
 
 // A code as the camera reads it: EAN-13 most of the time, other symbologies too (ADR-0035).
-const barcodeSchema = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(64));
+const barcodeSchema = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(textLimits.barcode));
 // A file uploaded first (POST /api/catalog/photo), named by the server: the hash of a WebP.
 const webpNameSchema = v.pipe(v.string(), v.regex(/^[0-9a-f]{64}\.webp$/));
 

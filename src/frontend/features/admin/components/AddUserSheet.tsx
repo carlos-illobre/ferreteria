@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Field, Input, Overlay } from "@modules/ui-kit/client/ui/index";
 import { useAdmin } from "../useAdmin";
+import { textLimits } from "@shared/bounds/textLimits";
 
 // The phone has no room for the field beside the list: «Agregar» asks for the address in a sheet.
 export const AddUserSheet = ({ onClose }: { onClose: () => void }): JSX.Element => {
@@ -30,6 +31,7 @@ export const AddUserSheet = ({ onClose }: { onClose: () => void }): JSX.Element 
           id="admin-email"
           value={email}
           placeholder="correo@gmail.com"
+          maxLength={textLimits.email}
           isInvalid={isInvalid}
           onInput={setEmail}
           onEnter={add}

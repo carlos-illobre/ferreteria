@@ -14,6 +14,7 @@ import {
   OverlayFoot,
 } from "@modules/ui-kit/client/ui/index";
 import { issuesRepoSchema } from "@shared/admin/schemas";
+import { textLimits } from "@shared/bounds/textLimits";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./SecretDialogs.module.css";
 
@@ -65,6 +66,7 @@ const RepoField = (props: RepoFieldProps): JSX.Element => {
           hasFocus
           isInvalid={isWrong || Boolean(props.refused)}
           placeholder="dueño/nombre"
+          maxLength={textLimits.publicValue}
           onInput={props.onInput}
           onEnter={props.onEnter}
         />

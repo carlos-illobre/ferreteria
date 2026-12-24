@@ -2353,7 +2353,7 @@ hecha
 - **Pruebas:** la página lo muestra, en la compu y en el celular.
 - **Listo cuando:** el responsable aprobó el texto y las capturas antes del PR.
 
-**S4 · Auditoría de seguridad de la auditoría** (Constitución 2.4.4) — M · pendiente
+**S4 · Auditoría de seguridad de la auditoría** (Constitución 2.4.4) — M · hecha
 - **Depende de:** H4, H8, H11 y H12.
 - **Lee:** ADR-0050, CU-21, RF-AU-01 a RF-AU-22 y el código que agregaron o cambiaron H1 a H12 (sus PR lo listan).
 - **Cómo:** como S1, tres agentes que no construyeron la ampliación, a la vez:
@@ -2603,7 +2603,7 @@ hecha
   datos de prueba el atrapador no se instala; recorrido completo «un error de la pantalla llega a Anomalías» para quien
   tiene `anomalies.errors`.
 
-**S5 · Auditoría de seguridad de las anomalías por permiso** (Constitución 2.4.4) — M · pendiente
+**S5 · Auditoría de seguridad de las anomalías por permiso** (Constitución 2.4.4) — M · hecha
 - **Depende de:** X5 y X7.
 - **Lee:** ADR-0052, CU-03, RF-AN-01 a RF-AN-09 y el código que agregaron o cambiaron X1 a X7 (sus PR lo listan).
 - **Cómo:** como S1, tres agentes a la vez:

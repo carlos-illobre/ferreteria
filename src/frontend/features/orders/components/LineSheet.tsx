@@ -1,6 +1,7 @@
 // CU-12 RF-CO-05 RNF-06
 import type { JSX } from "preact";
 import { parseDecimal } from "@modules/es-ar/shared/parseDecimal";
+import { textLimits } from "@shared/bounds/textLimits";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Button, Field, Input, Overlay, OverlayFoot, Stack, Stepper } from "@modules/ui-kit/client/ui/index";
 import { lineDiscount } from "@shared/orders/orderTotals";
@@ -61,6 +62,7 @@ export const LineSheet = ({ line, onClose }: LineSheetProps): JSX.Element => {
             <Input
               value={String(lineDiscount(line, order.order.value.discount))}
               label="Descuento de este renglón"
+              maxLength={textLimits.number}
               isNumeric
               inputMode="decimal"
               suffix="%"

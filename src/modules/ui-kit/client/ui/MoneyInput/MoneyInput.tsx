@@ -20,6 +20,9 @@ export interface MoneyInputProps {
   onEnter?: () => void;
 }
 
+// Whole pesos with their dots («999.999.999.999»).
+const longest = 15;
+
 const textOf = (value: number | null): string => (value === null ? "" : formatThousands(value));
 
 export const MoneyInput = ({ value, max, affix = "$", onChange, ...props }: MoneyInputProps): JSX.Element => {
@@ -40,6 +43,7 @@ export const MoneyInput = ({ value, max, affix = "$", onChange, ...props }: Mone
       affix={affix}
       isNumeric
       inputMode="numeric"
+      maxLength={longest}
       onInput={typed}
     />
   );

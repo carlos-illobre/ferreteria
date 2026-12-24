@@ -2,6 +2,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import { Help, Input, MiniStat, Pill, Stack } from "@modules/ui-kit/client/ui/index";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
+import { textLimits } from "@shared/bounds/textLimits";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { isUnread } from "@domain/ReceiptUpload/aiSpend";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
@@ -70,6 +71,7 @@ const NumberBox = ({ number }: { number: string }): JSX.Element => {
         <Input
           value={number}
           label="Número del remito"
+          maxLength={textLimits.deliveryNote}
           placeholder="Sin número"
           isNumeric
           onInput={receive.setNumber}

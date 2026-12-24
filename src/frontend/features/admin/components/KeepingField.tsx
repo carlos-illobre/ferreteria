@@ -3,6 +3,7 @@
 import type { JSX } from "preact";
 import { Button, ErrorText, Input } from "@modules/ui-kit/client/ui/index";
 import type { AuditKeepingNumber } from "@shared/audit/keepingTypes";
+import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./AuditKeepingCard.module.css";
 
 const looks = {
@@ -53,6 +54,7 @@ export const KeepingField = (props: KeepingFieldProps): JSX.Element => {
         <Input
           value={typed}
           label={look.name}
+          maxLength={textLimits.number}
           isNumeric
           inputMode="numeric"
           isInvalid={!isValid}

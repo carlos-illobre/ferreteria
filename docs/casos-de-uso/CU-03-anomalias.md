@@ -28,7 +28,7 @@ haber pasado según lo previsto.
 - **Error inesperado en el servidor:** un pedido o una tarea falla sin un rechazo previsto; el sistema abre (o suma
   una vez a) «Error inesperado en el servidor» con su firma. La persona ve el error de siempre (RF-GE-02).
 - **Error inesperado en la pantalla:** la página atrapa el error y lo manda sin mostrar nada; el servidor lo acepta
-  dentro de los topes (RF-AN-07) y abre o suma a «Error inesperado en la pantalla». Pasado el tope por hora, abre
+  dentro de los topes (RF-AN-07) y abre o suma a «Error inesperado en la pantalla». Pasado un tope de la cuenta, abre
   «Demasiados reportes de errores desde una cuenta».
 - **Pedido sospechoso:** el servidor rechaza algo que la pantalla nunca ofrece o nunca manda; no va a la auditoría:
   abre o suma a «Pedido que la pantalla no ofrece» de esa cuenta y ese día (RF-AU-11).

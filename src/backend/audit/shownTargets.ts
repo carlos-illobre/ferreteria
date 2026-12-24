@@ -9,17 +9,24 @@ import { targetKinds, type TargetKind } from "./targetKinds";
 
 type Today = NonNullable<TargetKind["today"]>;
 
-const namesOf = async (
-  db: Kysely<Database>,
-  { table, column }: Today,
-  ids: string[],
-): Promise<Map<string, string>> => {
+interface NameRow {
+  id: string;
+  name: string | null;
+  orElse?: string;
+}
+
+const namesOf = async (db: Kysely<Database>, today: Today, ids: string[]): Promise<Map<string, string>> => {
+  const columns = [
+    "id",
+    `${today.column} as name`,
+    ...("orElse" in today ? [`${today.orElse} as orElse`] : []),
+  ];
   const rows = await db
-    .selectFrom(table)
-    .select(["id", `${column} as name`] as never)
+    .selectFrom(today.table)
+    .select(columns as never)
     .where("id", "in", ids)
     .execute();
-  return new Map((rows as { id: string; name: string }[]).map(({ id, name }) => [id, name]));
+  return new Map((rows as NameRow[]).map(({ id, name, orElse }) => [id, String(name ?? orElse)]));
 };
 
 // For each kind that keeps a name of today, its names by id.

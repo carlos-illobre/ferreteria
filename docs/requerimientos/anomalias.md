@@ -64,7 +64,7 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   | Registro cambiado por fuera de la aplicación (RF-AU-13) | Una por entrada desde la que no coincide |
   | Una acción no quedó en Actividad: no se pudo escribir su entrada (ADR-0050 §4) | Una por cuenta y día, con qué pidió y cuántas veces |
   | Demasiadas acciones que no cambiaron nada desde una cuenta (RF-AU-01) | Una por cuenta y día, con qué pidió de más y cuántas veces |
-  | Pedido que la pantalla no ofrece: algo que los permisos de la persona no dejan, o con datos fuera de los límites de RNF-30, que la pantalla nunca manda (RF-AU-11) | Una por cuenta y día, con cuántas veces y qué pedidos |
+  | Pedido que la pantalla no ofrece: algo que los permisos de la persona no dejan, o armado como la pantalla nunca lo manda (RF-AU-11); un texto demasiado largo o un monto mal escrito, no | Una por cuenta y día, con cuántas veces y qué pedidos |
   | Demasiados reportes de errores desde una cuenta (RF-AN-07) | Una por cuenta y día, con cuántas veces |
 
   Van a la auditoría, no a las anomalías: las confirmaciones que fallan o se cancelan, los rechazos por una regla del
@@ -91,7 +91,8 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   pantalla, la pantalla, el tipo y el mensaje): un error que se repite es una sola anomalía con **cuántas veces** y la
   última. Revisada, si vuelve a pasar se abre otra. Guarda el detalle técnico (la versión, el mensaje, dónde en el
   código) **sin datos personales ni secretos**: nunca lo que mandó la persona, la dirección con sus datos, la sesión ni
-  el correo; los correos, números largos y textos entre comillas del mensaje se reemplazan por «…».
+  el correo; los correos, direcciones, claves, números largos y textos entre comillas del mensaje se reemplazan por
+  «…». Un nombre suelto no se puede distinguir: ningún mensaje propio de la aplicación lleva datos de personas.
 - **RF-AN-06** `[SI]` Las anomalías que se repiten (los errores, las de seguridad por cuenta y día) muestran cuántas
   veces pasó y cuándo fue la última. Las demás se abren una sola vez por caso, como siempre.
 - **RF-AN-07** `[SI]` **Topes de los reportes de la pantalla**, para que no sirvan para inundar: la página manda como
@@ -99,11 +100,13 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   con estos números de seguridad (RF-CF-17), que no se editan desde Administración:
   | Número | Valor |
   |---|---|
-  | Reportes de errores de pantalla por sesión y por hora | 20 |
+  | Reportes de errores de pantalla por cuenta y por hora | 20 |
   | Errores de pantalla distintos nuevos por día (los siguientes se suman a «Otros errores de pantalla») | 50 |
+  | De esos, los de una misma cuenta | 10 |
   | Tamaño máximo de un reporte | 4 KB |
 
-  Pasado el tope por hora, el reporte no se guarda y se abre «Demasiados reportes de errores desde una cuenta».
+  Pasado el tope por hora, el reporte no se guarda. Pasado ese tope o el de errores nuevos de la cuenta, se abre
+  «Demasiados reportes de errores desde una cuenta».
 - **RF-AN-08** `[SI]` **Módulo reutilizable** `src/modules/anomalies/`, como el de roles (ADR-0047): no sabe nada de
   Ferrebress y otro proyecto lo copia leyendo solo su carpeta y su README. Trae el mecanismo (abrir, cerrar, contar,
   listar y revisar por permiso), los errores inesperados del servidor y de la pantalla con sus topes, y los pedidos
