@@ -3,14 +3,14 @@
 import { paramCatalog } from "./paramCatalog";
 import type { ParamBlock, ParamCell, ParamGroup, ParamId } from "./types";
 
-const cellOf = (id: ParamId, name: string, more: { desc?: string; unit: string }): ParamCell => ({
+const cellOf = (id: ParamId, name: string, more: { desc?: string; unit?: string }): ParamCell => ({
   id,
   name,
   ...more,
   ...paramCatalog[id],
 });
 
-const value = (id: ParamId, name: string, more: { unit: string; desc: string }): ParamBlock => ({
+const value = (id: ParamId, name: string, more: { unit?: string; desc: string }): ParamBlock => ({
   type: "value",
   cell: cellOf(id, name, more),
 });
@@ -96,6 +96,10 @@ const alerts: ParamBlock[] = [
   value("symbolic", "Precio simbólico", {
     unit: "$",
     desc: "Un ítem con precio menor se importa como no vendible",
+  }),
+  // RF-AN-10: its unit is in the name, so the initial never reads «1 años».
+  value("errorYears", "Años que se guardan los errores revisados", {
+    desc: "Los de la aplicación, en Anomalías; después se borran solos. Entre 1 y 10",
   }),
 ];
 

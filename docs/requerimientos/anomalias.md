@@ -112,3 +112,7 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   listar y revisar por permiso), los errores inesperados del servidor y de la pantalla con sus topes, y los pedidos
   sospechosos. Ferrebress declara en archivos propios sus tipos, textos, permisos y pantallas.
 - **RF-AN-09** `[SI]` **Portable a PostgreSQL** (RNF-26): solo `text` e `integer`, sin disparadores ni SQL crudo.
+- **RF-AN-10** `[SI]` **Los errores de la aplicación ya revisados se borran solos** al año de revisados; cuántos años se
+  elige en Administración, en «Avisos» (de 1 a 10, inicial 1). Se borran «Error inesperado en el servidor», «Error
+  inesperado en la pantalla» y «Otros errores de pantalla». Los que siguen abiertos no se borran, y las anomalías del
+  negocio, de las copias y de seguridad, nunca.

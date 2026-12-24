@@ -36,6 +36,8 @@ export const paramCatalog = {
   belowCost: { initial: 0, min: 0 },
   badRows: { initial: 5, min: 0 },
   symbolic: { initial: 1, min: 0 },
+  // RF-AN-10: years an error of the application is kept once reviewed.
+  errorYears: { initial: 1, min: 1, max: 10 },
   // RNF-23: the monthly cap of AI spending, in US$.
   aiMax: { initial: 10, min: 0 },
   // RF-PN-07, RF-PN-13: earlier versions kept of each process diagram, at most 50 (the BPMN module's bound).
