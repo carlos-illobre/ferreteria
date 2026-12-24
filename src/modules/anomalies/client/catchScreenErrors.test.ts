@@ -124,4 +124,22 @@ describe("catchScreenErrors", () => {
     expect(sent[0]).toMatchObject({ frames: [{ file: "/assets/a.js" }, { file: "/x.js" }] });
     expect([sent[0]?.name.length, sent[0]?.screen.length, sent[0]?.version.length]).toEqual([60, 80, 40]);
   });
+
+  it("S5 UI-6: what the host expects (a refusal or no connection, which the server records itself) is never a screen error", async () => {
+    const refused = failure("Something failed.", own, "HttpError");
+    stop();
+    stop = catchScreenErrors({
+      target,
+      send: (report) => send(report),
+      version: "1.4.0",
+      screenOf: () => "/orders",
+      isOwnFile: (file) => file.startsWith("https://ejemplo.com/"),
+      isExpected: (thrown) => thrown === refused,
+    });
+    reject(refused);
+    raise(refused);
+    reject(failure("really broken"));
+    await settled();
+    expect(sent.map(({ message }) => message)).toEqual(["really broken"]);
+  });
 });

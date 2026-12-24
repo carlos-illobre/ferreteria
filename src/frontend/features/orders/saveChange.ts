@@ -4,6 +4,7 @@
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import type { Order } from "@shared/orders/types";
 import { saveDraft, saveSent, saveStatus } from "./api";
+import { orderSaveTexts } from "./orderSaveTexts";
 
 // ADR-0028: a change already on screen goes to the server as what the user did: a draft's content, sending it,
 // or another state (cancelled, and each «Deshacer»).
@@ -13,8 +14,7 @@ const intentOf = (before: Order, after: Order): Promise<Order> => {
   return saveStatus(after.id, before.status, after.status);
 };
 
-const texts = { text: "No se pudo guardar el pedido", retriedText: "Se guardó el pedido" };
 let queue: Promise<void> = Promise.resolve();
 
 export const saveChange = (before: Order, after: Order): Promise<void> =>
-  (queue = queue.then(() => saveOrRetry(() => intentOf(before, after), texts)));
+  (queue = queue.then(() => saveOrRetry(() => intentOf(before, after), orderSaveTexts)));

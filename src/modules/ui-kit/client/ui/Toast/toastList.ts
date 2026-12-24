@@ -22,6 +22,8 @@ export interface ToastFailure {
   retriedText: string;
   // Only when what failed is still on screen: closing loses nothing.
   isClosable?: boolean;
+  // Where it was done (toastSettings.placeOf, S5 UI-1).
+  place?: string;
 }
 
 export interface ToastAction {

@@ -157,7 +157,11 @@ of its requirement.
   retried from a notice: its load window says it failed and keeps it (ADR-0049 §3). «Salir», an account taken away and
   another account coming in drop every «Reintentar» (`dropFailures`): it would go in the name of whoever is in.
   What waits for its «Deshacer» (`waitingSends`) goes at once on «Salir», before the session ends (`sendWaiting`), and
-  is dropped unsent when another account comes in or the account is taken away (`dropWaiting`; ADR-0027 §3). A change already on
+  is dropped unsent when another account comes in or the account is taken away (`dropWaiting`; ADR-0027 §3).
+  Each one keeps the screen it was done on (`toastSettings.placeOf`, `app/screenPlace.ts`): when the same account can
+  no longer open that screen, what waits or failed there goes unsent and the person reads «No se hizo el cambio»
+  (`dropGone`, `app/dropLost.ts`; S5 UI-1). The menu's numbers start again at 0 when the account or its permissions
+  change (`menuCounts.forget`, `anomalyCountRound`; S5 UI-5). A change already on
   screen is saved with `saveOrRetry(save, { text, retriedText })`, which shows it. A change that may need to
   confirm who acts (RF-US-29) passes `revert` too: the person not confirming fails the request as `cancelled`, and
   `saveOrRetry` (and `sendWithUndo`, with its `undo`) puts the screen back without any notice.

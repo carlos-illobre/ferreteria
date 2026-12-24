@@ -18,6 +18,7 @@ import { preloadScreens } from "./screens";
 import { session } from "./session";
 import { confirmAgain } from "./confirmAgain";
 import { readConfirmReturn } from "./confirmReturn";
+import { screenPlace } from "./screenPlace";
 import { signInAgain } from "./signInAgain";
 
 // ADR-0041 §3: every request says which contract the app was built with (426 once the server drops it).
@@ -30,6 +31,8 @@ httpSettings.onAccountRemoved = () => void session.leaveRemoved();
 httpSettings.confirmAgain = confirmAgain;
 // RF-US-29, ADR-0055 §2: a save not confirmed shows no notice; the kit's notices learn it from the HTTP client.
 toastSettings.isCancelled = isCancelledRequest;
+// S5 UI-1: what waits or failed is of the screen it was done on (the list a screen opens from): it goes with it.
+toastSettings.placeOf = screenPlace;
 // RF-AN-05: an uncaught error goes to Anomalías, from the first line on.
 watchScreenErrors(window);
 restoreDeepLink();
