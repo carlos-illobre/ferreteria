@@ -56,5 +56,6 @@ export const savePublicData = (changed: Partial<PublicData>): Promise<PublicData
 export const getAuditKeeping = async (): Promise<AuditKeeping | null> =>
   canDo("audit.manage") ? http.get("/api/audit/keeping") : null;
 
-export const saveAuditKeeping = (changed: AuditKeepingChange): Promise<AuditKeeping | null> =>
-  http.post("/api/audit/keeping", changed);
+// key: the same on every retry of one save, so a save whose answer was lost is not done twice (S4 UI-6).
+export const saveAuditKeeping = (changed: AuditKeepingChange, key?: string): Promise<AuditKeeping | null> =>
+  http.post("/api/audit/keeping", changed, key);

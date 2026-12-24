@@ -6,6 +6,7 @@ import type { AuditEntryChange, AuditFieldChange } from "@modules/audit/shared/t
 import type { ActivityChange, ActivityField, ActivityTarget } from "@shared/audit/types";
 import { auditTables } from "@backend/app/auditTables";
 import { fieldValue } from "./fieldValue";
+import { paramChange } from "./paramChanges";
 
 const isNoise = (column: string): boolean => /^id$|_id$|_hash$|^search_text$|^catalog_version$/.test(column);
 
@@ -29,14 +30,19 @@ const recordOf = (change: AuditEntryChange, table: string, shown: readonly Activ
   return name ? `${table} ${name}` : table;
 };
 
+const tableChange = (change: AuditEntryChange, shown: readonly ActivityTarget[]): ActivityChange => {
+  const names = auditTables[change.table]?.names ?? { table: change.table, fields: {} };
+  const fields = Object.entries(change.fields)
+    .filter(([column]) => !isNoise(column))
+    .map(([column, value]) => fieldOf(column, names.fields[column] ?? column, value));
+  return { record: recordOf(change, names.table, shown), fields };
+};
+
+// A parameter keeps its value in its own unit: paramChanges says it.
 export const activityChanges = (
   changes: readonly AuditEntryChange[],
   shown: readonly ActivityTarget[],
 ): ActivityChange[] =>
-  changes.map((change) => {
-    const names = auditTables[change.table]?.names ?? { table: change.table, fields: {} };
-    const fields = Object.entries(change.fields)
-      .filter(([column]) => !isNoise(column))
-      .map(([column, value]) => fieldOf(column, names.fields[column] ?? column, value));
-    return { record: recordOf(change, names.table, shown), fields };
-  });
+  changes
+    .map((change) => (change.table === "param" ? paramChange(change) : tableChange(change, shown)))
+    .filter((change): change is ActivityChange => change !== null);
