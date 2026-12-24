@@ -16,8 +16,13 @@ export const restoreDiagramSchema = v.object({ id, version, from: version });
 
 export const deleteDiagramSchema = diagramRefSchema;
 
-// POST /save?id=…&version=… saves over the diagram; POST /save?copyOf=… makes a new one named after that diagram.
-export const saveQuerySchema = v.union([v.object({ id, version: versionText }), v.object({ copyOf: id })]);
+// POST /save?id=…&version=… saves over the diagram; POST /save?copyOf=…&name=…&description=… makes a new one named
+// after that diagram, or, if it was deleted meanwhile, after the name and description the screen had (S6 SRV-10).
+const { name, description } = diagramDraftSchema.entries;
+export const saveQuerySchema = v.union([
+  v.object({ id, version: versionText }),
+  v.object({ copyOf: id, name: v.optional(name), description: v.optional(description, "") }),
+]);
 
 // GET /version/:id/:version.
 export const versionPathSchema = v.object({ id, version: versionText });

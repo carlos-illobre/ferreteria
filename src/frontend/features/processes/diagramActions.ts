@@ -8,6 +8,7 @@ import type { DiagramRow, NewDiagram, VersionRow } from "@shared/processes/types
 import { createDiagram, deleteDiagram, renameDiagram, restoreDiagram } from "./api";
 import type { Processes } from "./createProcesses";
 import { diagramOf } from "./diagramOf";
+import { tooManyText } from "./tooManyText";
 import { listOf, ownWrite } from "./ownWrites";
 import { versionWhenText } from "./versionWhenText";
 
@@ -27,7 +28,13 @@ const fresh = async (store: Processes, id: string): Promise<void> => {
   store.opened.value = diagram;
 };
 
-// RF-PN-01: a name is not repeated; the form says so and stays open.
+// RF-PN-01: a name is not repeated; the form says so and stays open. S6 SRV-2: so does it when there are as many
+// diagrams as allowed.
+const formProblems: Record<string, string> = {
+  diagram_name_taken: takenText,
+  too_many_diagrams: tooManyText,
+};
+
 const named = async (store: Processes, ask: () => Promise<{ id: string }>): Promise<string | null> => {
   if (!canDo("processes.edit")) return null;
   store.isSaving.value = true;
@@ -37,8 +44,9 @@ const named = async (store: Processes, ask: () => Promise<{ id: string }>): Prom
     store.layer.value = null;
     return id;
   } catch (error) {
-    if (!(error instanceof HttpError) || error.code !== "diagram_name_taken") throw error;
-    store.nameProblem.value = takenText;
+    const problem = error instanceof HttpError && error.code ? formProblems[error.code] : undefined;
+    if (!problem) throw error;
+    store.nameProblem.value = problem;
     return null;
   } finally {
     store.isSaving.value = false;

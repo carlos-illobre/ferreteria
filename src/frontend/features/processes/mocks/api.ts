@@ -1,6 +1,7 @@
 // CU-22: the mock backend of Procesos (ADR-0046), answered in memory for pnpm dev, the previews, the visual tests and
 // the store's tests. The diagrams are processesMockData's; this tab's «mock-processes» set to «empty» starts with none
 // (the invitation to draw the first). Each answer is what the server answers (ADR-0051 §4), refusals included.
+import { securityLimits } from "@shared/security/securityLimits";
 import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import { HttpError } from "@lib/http/HttpError";
 import { mockDelay } from "@lib/dev/mockDelay";
@@ -18,12 +19,10 @@ import type {
   VersionData,
   VersionsData,
 } from "@shared/processes/types";
-import type { HeardChange, SaveTarget } from "../processesTypes";
+import type { CopyTarget, HeardChange, SaveTarget } from "../processesTypes";
 import { type MockDiagram, mockDiagrams } from "./processesMockData";
 
 const diagrams: MockDiagram[] = sessionValue.read("mock-processes") === "empty" ? [] : mockDiagrams();
-// The deleted ones, still there to name a copy of what was on screen (RF-PN-08).
-const removed: MockDiagram[] = [];
 const listeners = new Set<(heard: HeardChange) => void>();
 const done = new Set<string>();
 
@@ -54,7 +53,7 @@ const otherSaves = async (diagram: MockDiagram): Promise<void> => {
 
 const otherDeletes = async (diagram: MockDiagram): Promise<void> => {
   await mockDelay(1500);
-  removed.push(...diagrams.splice(diagrams.indexOf(diagram), 1));
+  diagrams.splice(diagrams.indexOf(diagram), 1);
   listeners.forEach((listener) => listener({ id: diagram.row.id, by: "Usuario de prueba C" }));
 };
 
@@ -91,6 +90,8 @@ export const getVersion = async (id: string, version: number): Promise<VersionDa
 
 export const createDiagram = async (draft: NewDiagram): Promise<DiagramRefAnswer> => {
   await mockDelay(400);
+  if (diagrams.length >= securityLimits.diagramsMax || sessionValue.read("mock-processes") === "full")
+    throw refusal(409, "too_many_diagrams", "There are as many diagrams as allowed.");
   if (isTaken(draft.name)) throw refusal(409, "diagram_name_taken", "Ya hay un diagrama con ese nombre.");
   const id = `new-${diagrams.length + 1}`;
   const row = {
@@ -127,12 +128,21 @@ const copyName = (name: string): string => {
   return free(n);
 };
 
-const saveCopy = (source: MockDiagram, xml: string): SavedAnswer => {
+// As the server (S6 SRV-10): named after the stored diagram, or, deleted meanwhile, after the name on screen.
+const saveCopy = (target: CopyTarget, xml: string): SavedAnswer => {
+  const source = find(target.copyOf)?.row;
+  if (!source && target.name === undefined)
+    throw refusal(404, "diagram_not_found", "The diagram is not there.");
+  if (diagrams.length >= securityLimits.diagramsMax || sessionValue.read("mock-processes") === "full")
+    throw refusal(409, "too_many_diagrams", "There are as many diagrams as allowed.");
+  const named = source ?? { name: target.name ?? "", description: target.description ?? "" };
   const id = `copy-${diagrams.length + 1}`;
   const row = {
-    ...source.row,
+    xmlBytes: 0,
+    elements: 1,
+    description: named.description,
     id,
-    name: copyName(source.row.name),
+    name: copyName(named.name),
     version: 1,
     updatedBy: "Usuario de prueba",
     updatedWhen: now,
@@ -169,13 +179,10 @@ const keepCurrent = (diagram: MockDiagram, xml: string): void => {
 
 export const saveDiagram = async (target: SaveTarget, xml: string): Promise<SavedAnswer> => {
   await mockDelay(600);
-  if ("copyOf" in target) {
-    const source = find(target.copyOf) ?? removed.find(({ row }) => row.id === target.copyOf);
-    if (source) return saveCopy(source, xml);
-  }
-  const id = "copyOf" in target ? target.copyOf : target.id;
+  if ("copyOf" in target) return saveCopy(target, xml);
+  const { id } = target;
   const diagram = find(id);
-  if (!diagram || "copyOf" in target) throw refusal(404, "diagram_not_found", "The diagram is not there.");
+  if (!diagram) throw refusal(404, "diagram_not_found", "The diagram is not there.");
   refuseSave(diagram, target.version);
   keepCurrent(diagram, xml);
   return { id, version: diagram.row.version, name: diagram.row.name, notices: [] };
@@ -194,7 +201,7 @@ export const restoreDiagram = async ({ id, from }: RestoreDiagram): Promise<Save
 export const deleteDiagram = async ({ id }: DeleteDiagram): Promise<{ id: string }> => {
   await mockDelay(400);
   const diagram = find(id);
-  if (diagram) removed.push(...diagrams.splice(diagrams.indexOf(diagram), 1));
+  if (diagram) diagrams.splice(diagrams.indexOf(diagram), 1);
   return { id };
 };
 

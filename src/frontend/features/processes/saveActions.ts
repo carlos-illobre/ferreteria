@@ -9,6 +9,7 @@ import type { SavedAnswer } from "@shared/processes/types";
 import { saveDiagram } from "./api";
 import type { Processes } from "./createProcesses";
 import { diagramOf } from "./diagramOf";
+import { tooManyText } from "./tooManyText";
 import { serverRefusalText } from "./fileRefusalText";
 import { listOf, ownWrite } from "./ownWrites";
 import { someoneElse, type SaveTarget } from "./processesTypes";
@@ -29,6 +30,8 @@ const refusals: Record<string, (store: Processes) => void> = {
     const id = store.openId.value;
     if (id) store.heard.value = { id, kind: "deleted", by: someoneElse };
   },
+  // S6 SRV-2: «Guardar el mío como copia» with as many diagrams as allowed.
+  too_many_diagrams: () => void showToast({ text: tooManyText, icon: "circle-alert" }),
   diagrams_space_full: () =>
     void showToast({
       text: "Se llenó el lugar de los diagramas. Borrá diagramas que no uses.",
@@ -104,7 +107,9 @@ export const saveActions = (store: Processes): SaveActions => ({
     const opened = store.opened.value;
     store.layer.value = null;
     store.heard.value = null;
-    if (opened) await saveTo(store, { copyOf: opened.id }, ({ name }) => `Listo: se guardó como «${name}».`);
+    if (!opened) return;
+    const { id: copyOf, name, description } = opened;
+    await saveTo(store, { copyOf, name, description }, (saved) => `Listo: se guardó como «${saved.name}».`);
   },
   // RF-PN-08: what is own is discarded; what was saved opens.
   seeLatest: async () => {
