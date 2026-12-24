@@ -57,8 +57,11 @@ export const securityLimits = {
   diagramBytes: 512 * kib,
   // RF-PN-13: elements of a process diagram (nodes, flows, participant, lanes, annotations and their links).
   diagramElements: 1000,
-  // RF-PN-13, RNF-27: bytes every diagram and every earlier version take together.
-  diagramsTotalBytes: 50 * mib,
+  // RF-PN-13, RNF-27: bytes every diagram and every earlier version take together; each backup copy carries them
+  // (S6 DEP-5, ADR-0048).
+  diagramsTotalBytes: 25 * mib,
+  // RF-PN-13, S6 SRV-2: diagrams there may be at once, so the list Procesos reads stays small.
+  diagramsMax: 500,
 
   // RF-US-26: roles in the whole system.
   roles: 100,

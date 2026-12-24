@@ -10,7 +10,8 @@ import type { BpmnLimits, BpmnModel, BpmnRefusal } from "./types";
 
 export const laneMax = 50;
 
-const lanesOf = (model: BpmnModel): number => model.participants.reduce((sum, { lanes }) => sum + lanes.length, 0);
+const lanesOf = (model: BpmnModel): number =>
+  model.participants.reduce((sum, { lanes }) => sum + lanes.length, 0);
 
 export const checkModel = (model: BpmnModel, limits: BpmnLimits): BpmnRefusal | null => {
   if (modelIds(model).length > limits.maxElements) {

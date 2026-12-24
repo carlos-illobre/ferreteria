@@ -75,6 +75,8 @@ export interface BpmnLimits {
   maxBytes: number;
   maxElements: number;
   maxTotalBytes: number;
+  // S6 SRV-2: diagrams there may be at once.
+  maxDiagrams: number;
   versionsKept: number;
 }
 

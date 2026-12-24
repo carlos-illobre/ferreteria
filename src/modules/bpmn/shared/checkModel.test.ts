@@ -48,7 +48,16 @@ describe("checkModel", () => {
   it("S6 SRV-1 RF-PN-13: up to 50 lanes; one more is refused, with the limit", () => {
     const lanes = (count: number): BpmnModel => ({
       ...long,
-      participants: [{ ...pool, lanes: Array.from({ length: count }, (_, n) => ({ id: `L${n}`, name: "", height: pool.bounds.height / count })) }],
+      participants: [
+        {
+          ...pool,
+          lanes: Array.from({ length: count }, (_, n) => ({
+            id: `L${n}`,
+            name: "",
+            height: pool.bounds.height / count,
+          })),
+        },
+      ],
     });
     expect(codeOf(lanes(50))).toBe("fine");
     expect(checkModel(lanes(51), defaultBpmnLimits)).toMatchObject({ code: "too_many_lanes", limit: 50 });

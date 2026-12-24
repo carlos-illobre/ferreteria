@@ -55,4 +55,16 @@ describe("createDiagram", () => {
     expect(await refusal(creating)).toEqual({ status: 409, code: "diagrams_space_full" });
     expect(await db.selectFrom("bpmn_diagram").select("id").execute()).toEqual([{ id: "d1" }]);
   });
+
+  it("S6 SRV-2 RF-PN-13: up to the diagrams allowed; one more, 409 too_many_diagrams, and the list stays bounded", async () => {
+    const db = await bpmnTestDb();
+    const create = (id: string) =>
+      inWrite(db, (write) => createDiagram(write, { id, draft: { name: id, description: "" } }), {
+        limits: { maxDiagrams: 2 },
+      });
+    await create("d1");
+    await create("d2");
+    expect(await refusal(create("d3"))).toEqual({ status: 409, code: "too_many_diagrams" });
+    expect(await db.selectFrom("bpmn_diagram").select("id").execute()).toHaveLength(2);
+  });
 });
