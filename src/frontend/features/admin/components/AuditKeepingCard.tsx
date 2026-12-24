@@ -5,7 +5,7 @@ import { useState } from "preact/hooks";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { Button, Card, Help } from "@modules/ui-kit/client/ui/index";
 import { getAuditKeeping } from "../api";
-import type { AuditKeeping } from "../auditKeepingTypes";
+import type { AuditKeeping } from "@shared/audit/keepingTypes";
 import { AuditKeepingDialog } from "./AuditKeepingDialog";
 import styles from "./AuditKeepingCard.module.css";
 

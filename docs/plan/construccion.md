@@ -2314,7 +2314,7 @@ RF-US-29) — M · **hecha**
   - store: cargar, filtrar, siguiente página, sesión vencida, sin conexión;
   - recorrido completo «una acción aparece en Actividad», en la compu y en el celular; las visuales de D8 sin cambios.
 
-**H10 · Cuánto se guarda la actividad** (RF-AU-15, RF-AU-16, RF-CF-17, RF-US-29; ADR-0050 §7) — M · pendiente
+**H10 · Cuánto se guarda la actividad** (RF-AU-15, RF-AU-16, RF-CF-17, RF-US-29; ADR-0050 §7) — M · **hecha**
 - **Depende de:** H9 y C2.
 - **Lee:** ADR-0050 §7, ADR-0049 §6, ADR-0047 §9; `src/shared/admin/paramCatalog.ts` y `paramGroups.ts`,
   `src/backend/admin/saveParams.ts`, `src/backend/daily/`, `src/shared/notices/`; los números de Administración de D8.
@@ -2327,7 +2327,7 @@ RF-US-29) — M · **hecha**
     nombra C2) y el lugar de Administración;
   - **el campo:** el de D8 conectado en Administración;
   - **`src/backend/daily/pruneAudit.ts`:** llama a `pruneEntries` con lo vencido según el valor que rige, de a 1000
-    entradas por día como mucho.
+    entradas por tanda, cediendo el turno entre tandas, hasta que no queda nada vencido.
 - **Pruebas:** RF-AU-15: bajar a 3 años no borra nada hasta el séptimo día y después borra lo vencido; subir rige
   enseguida; fuera de límites se rechaza; sin el permiso (403), sin confirmar (`confirm_needed`); el aviso a todos los
   que tienen el permiso; RF-AU-02: el borrado no deja entradas; RF-AU-13: después de borrar, la cadena se revisa desde

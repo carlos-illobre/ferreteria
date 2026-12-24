@@ -5,14 +5,8 @@ import type { Kysely } from "kysely";
 import { verifyChain } from "@modules/audit/server/verifyChain";
 import type { ActivityCheck } from "@shared/audit/types";
 import type { Database } from "@backend/db/schema";
-import { businessDay } from "@backend/app/businessDay";
-import { monthName } from "@backend/app/monthName";
 import { shopClock } from "@backend/app/shopClock";
-
-const dayWords = (instant: Date): string => {
-  const day = businessDay(instant);
-  return `${Number(day.slice(8, 10))} de ${monthName(day.slice(0, 7))}`;
-};
+import { dayWords } from "@backend/app/dayWords";
 
 export const activityCheck = async (db: Kysely<Database>, now: Date): Promise<ActivityCheck> => {
   const { ok, checked, since, brokenAt } = await verifyChain(db);
