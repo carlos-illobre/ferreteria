@@ -357,11 +357,10 @@
 - Una consulta más por pedido.
 - Un paso más (la huella) en cada cambio de poder; en la compu, leer un código con el celular.
 - **Hace falta un celular con huella** (o su PIN) para los cambios de poder, también desde la compu.
-- **Queda un hueco: la cuenta de Google abierta en el navegador de la compu.** Quien la usa puede entrar con Google
-  haciéndose pasar por un celular (ADR-0031, «Lo que se pierde») y registrar una huella inventada en los 10 minutos que
-  da RF-US-33, sin contraseña. Una sesión de Ferrebress robada o abierta no alcanza para eso. Se evita no dejando la
-  cuenta de Google puesta en el Chrome del mostrador; cerrarlo del todo pide que una huella más la apruebe una ya
-  registrada, y una salida para quien perdió el celular.
+- **Riesgo aceptado por el responsable (2026-12-24): la cuenta de Google abierta en una compu.** Quien la tenga a mano
+  puede entrar como esa persona y registrar una huella, porque una huella nueva no pide la aprobación de otra: una huella
+  sirve si la cuenta de Google a la que pertenece está autorizada en la aplicación, nada más. Una sesión de Ferrebress
+  sola no alcanza. Se evita no dejando la cuenta de Google abierta en la compu del mostrador.
 - La recuperación pide entrar al servidor y reiniciarlo; si roban el ancla, también quitar la cuenta robada con
   `sql.sh`.
 - Un ajuste más en el `env` (`OWNER_EMAIL`), aparte de `CONTACT_EMAIL`. El correo de la instalación (`--email`) y el
