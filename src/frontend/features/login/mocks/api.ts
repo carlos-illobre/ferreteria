@@ -4,13 +4,19 @@ import { mockDelay } from "@lib/dev/mockDelay";
 import { HttpError } from "@lib/http/HttpError";
 import { mockPermissionsOf } from "@domain/mocks/roles";
 import type { CodeComputer, CodeStep, CodeWait, Device, GoogleResult } from "@modules/signin/shared/types";
-import type { SignedInAccount } from "@shared/login/types";
+import type { Installation, SignedInAccount } from "@shared/login/types";
 import { securityLimits } from "@shared/security/securityLimits";
 import type { ComputerQr } from "../computerQr";
 import { qrSample } from "./qrSample";
 
-// RF-CF-21: ?ambiente=preproduccion on the first address opened, as the server of preproduction would say it.
-const isPreproduction = new URLSearchParams(globalThis.location?.search).get("ambiente") === "preproduccion";
+// RF-CF-21 S7 SRV-1: ?ambiente=preproduccion (or =desconocido) on the first address opened, as the server of
+// preproduction (or one that does not know its environment) would say it.
+const installations: Record<string, Installation> = {
+  preproduccion: "preproduction",
+  desconocido: "unknown",
+};
+const asked = new URLSearchParams(globalThis.location?.search).get("ambiente") ?? "";
+const installation: Installation = installations[asked] ?? "usual";
 
 // The invented user of the previews; never personal data (docs/ux/lineamientos.md). Like the first invented user of
 // the common data, its roles let it do everything (ADR-0047 §6).
@@ -18,7 +24,7 @@ export const getAccount = async (): Promise<SignedInAccount> => ({
   account: { name: "Usuario de prueba", email: "usuario1@ejemplo.com", initials: "UP" },
   fingerprint: { registeredOn: "02/12" },
   permissions: mockPermissionsOf("usuario1@ejemplo.com"),
-  isPreproduction,
+  installation,
 });
 
 // The sample user is always signed in: the computer's Ingreso does not go on to Vender, or it could not be seen.

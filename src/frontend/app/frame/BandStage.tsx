@@ -13,7 +13,7 @@ export interface BandStageProps {
 }
 
 export const BandStage = ({ children }: BandStageProps): JSX.Element =>
-  publicDemo.isOn() || (environment.band.value ?? "none") !== "none" ? (
+  publicDemo.isOn() || (environment.band.value ?? "usual") !== "usual" ? (
     <div class={styles.page}>
       <PublicDemoBanner />
       <EnvironmentBanner />

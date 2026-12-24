@@ -1,7 +1,9 @@
 // RF-US-22 RF-US-23 RF-US-24 RF-US-28
 import type { ComponentChildren, JSX } from "preact";
+import { useState } from "preact/hooks";
 import { useLocation } from "preact-iso";
-import { Empty, Icon, useScreenTitle } from "@modules/ui-kit/client/ui/index";
+import { Empty, Icon, LoadFailed, useScreenTitle } from "@modules/ui-kit/client/ui/index";
+import { environment } from "../environment";
 import { findScreen } from "../findScreen";
 import { screens } from "../screens";
 import { session } from "../session";
@@ -63,6 +65,24 @@ const NoRoles = ({ people }: { people: string[] }): JSX.Element => {
   );
 };
 
+// S7 UI-1 RF-CF-21: a device that never heard which installation this is lets nobody work until the server says it;
+// it asks again by itself when the connection comes back and when the page is in sight again (session.ts).
+const UnknownInstallation = (): JSX.Element => {
+  const [isRetrying, setIsRetrying] = useState(false);
+  const retry = async (): Promise<void> => {
+    setIsRetrying(true);
+    await session.load();
+    setIsRetrying(false);
+  };
+  return (
+    <LoadFailed
+      isRetrying={isRetrying}
+      onRetry={() => void retry()}
+      text="Este dispositivo necesita conexión una vez para empezar."
+    />
+  );
+};
+
 export interface ScreenLackingProps {
   screenId: string;
   children: ComponentChildren;
@@ -74,9 +94,11 @@ const entryOf = (screenId: string): string => screens.find(({ id }) => id === sc
 // What the frame shows instead of the screen while a permission is missing: the screen goes, and comes back by
 // itself, loading again, once the permission arrives (RF-US-24). The notice names who can give it once the server
 // says (RF-US-28). Before the account arrives, nothing: the screen would draw actions the person may not have.
+// Without ever knowing the installation, «No se pudo cargar» (S7 UI-1).
 export const ScreenLacking = ({ screenId, children }: ScreenLackingProps): JSX.Element | null => {
   const lacking = useLacking(entryOf(screenId));
   if (!session.isSettled) return null;
+  if (environment.band.value === null) return <UnknownInstallation />;
   if (!lacking) return <>{children}</>;
   return lacking.kind === "screen" ? <NoPermission lacking={lacking} /> : <NoRoles people={lacking.people} />;
 };

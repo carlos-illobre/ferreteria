@@ -21,6 +21,7 @@ import type { FeatureModules } from "./featureModules";
 import { startMetrics } from "./metrics";
 import type { ServerConfig } from "./readConfig";
 import { createServer } from "./server";
+import { warnUnknownInstallation } from "./warnUnknownInstallation";
 
 export interface RunningServer {
   // The TCP port; none on a socket.
@@ -58,6 +59,7 @@ export const startServer = async (
   modules: FeatureModules,
   clock: Clock,
 ): Promise<RunningServer> => {
+  warnUnknownInstallation(process.env["BACKUP_ENVIRONMENT"]);
   // The stored files live next to the database, in the same volume (ADR-0026 §6).
   const filesDir = join(dirname(config.dbFile), "files");
   mkdirSync(filesDir, { recursive: true });

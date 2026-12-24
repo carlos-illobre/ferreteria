@@ -8,6 +8,8 @@ import { apiVersion } from "@shared/api-version";
 import { render } from "preact";
 import { App } from "./App";
 import { demoFrame } from "./demo/demoFrame";
+import { environment } from "./environment";
+import { watchInstallationLook } from "./installationLook";
 import { watchFrameAlerts } from "./frame/frameAlerts";
 import { menuCounts } from "./menuCounts";
 import { restoreDeepLink } from "./restoreDeepLink";
@@ -31,7 +33,10 @@ restoreDeepLink();
 readConfirmReturn();
 
 const start = (): void => {
-  // CU-01: who is signed in; without a session, Ingreso. Then the menu's numbers.
+  // RF-CF-21 S7 UI-1: the band this device last heard, also without network; then who is signed in (without a
+  // session, Ingreso) and the menu's numbers.
+  environment.recall();
+  watchInstallationLook(document);
   void session.load().then(menuCounts.load);
   // ADR-0031 §7: the first frame uses the device's copy of the preferences; the user's come from the server.
   void syncPreferences(theme);

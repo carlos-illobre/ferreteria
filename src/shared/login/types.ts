@@ -6,11 +6,14 @@ import type { Settings } from "../settings/types";
 // The signed-in user as the frame and Configuración show them (CU-02).
 export type Account = Pick<Settings, "account" | "fingerprint">;
 
+// usual: production, or the tests' server; preproduction: a copy to try things; unknown: the server does not know
+// (its environment is missing or misspelt), so it may be any of them and is never to be taken for the shop's.
+export type Installation = "usual" | "preproduction" | "unknown";
+
 // GET /api/login/account: the account and what it may do now, in the catalogue's order (ADR-0047 §4); the screens
 // ask again on «permissionsChanged».
 export interface SignedInAccount extends Account {
   permissions: PermissionId[];
-  // RF-CF-21: the installation is preproduction, so every screen shows its band (optional: an older server says
-  // nothing).
-  isPreproduction?: boolean;
+  // RF-CF-21: which installation answers, so nobody takes one for another (optional: an older server says nothing).
+  installation?: Installation;
 }

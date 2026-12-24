@@ -3,33 +3,29 @@
 // that never heard it (null) lets nobody work until the server answers.
 import { signal, type ReadonlySignal } from "@preact/signals";
 import { localValue } from "@modules/ui-kit/client/storage/localValue";
-import type { SignedInAccount } from "@shared/login/types";
+import type { Installation, SignedInAccount } from "@shared/login/types";
 
-// none: production or tests; preproduction: its band; unrecognized: the server names an environment it does not know.
-export const environmentBands = ["none", "preproduction", "unrecognized"] as const;
-
-export type EnvironmentBand = (typeof environmentBands)[number];
+// usual: no band; preproduction: its band; unknown: its own band (the server does not know its environment).
+const installations: Installation[] = ["usual", "preproduction", "unknown"];
 
 const KEY = "environment-band";
 
-const remembered = (): EnvironmentBand | null =>
-  environmentBands.find((band) => band === localValue.read(KEY)) ?? null;
+const remembered = (): Installation | null =>
+  installations.find((one) => one === localValue.read(KEY)) ?? null;
 
-export const bandOf = (account: SignedInAccount): EnvironmentBand =>
-  account.isPreproduction ? "preproduction" : "none";
-
-const band = signal<EnvironmentBand | null>(null);
+const band = signal<Installation | null>(null);
 
 export const environment = {
   // Read in a render, it redraws once the band is known; null: never known on this device.
-  band: band as ReadonlySignal<EnvironmentBand | null>,
+  band: band as ReadonlySignal<Installation | null>,
   // At start, before any request: what this device last heard.
   recall: (): void => {
     band.value = remembered();
   },
   // Each answer about the account.
   heard: (account: SignedInAccount): void => {
-    band.value = bandOf(account);
+    // A server that says nothing may be any of them: never taken for the shop's (S7 SRV-1).
+    band.value = account.installation ?? "unknown";
     localValue.write(KEY, band.value);
   },
 };

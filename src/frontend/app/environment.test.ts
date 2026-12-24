@@ -31,15 +31,17 @@ describe("the environment's band", () => {
   });
 
   it.each([
-    [{ isPreproduction: true }, "preproduction"],
-    [{ isPreproduction: false }, "none"],
-  ] as const)("RF-CF-21: the account %j says the band %s", (more, band) => {
+    [{ installation: "preproduction" }, "preproduction"],
+    [{ installation: "usual" }, "usual"],
+    [{ installation: "unknown" }, "unknown"],
+    [{}, "unknown"],
+  ] as const)("RF-CF-21 S7 SRV-1: the account %j says the band %s", (more, band) => {
     environment.heard(account(more));
     expect(environment.band.value).toBe(band);
   });
 
   it("S7 UI-1: opened again without network, the device recalls the last band it heard", () => {
-    environment.heard(account({ isPreproduction: true }));
+    environment.heard(account({ installation: "preproduction" }));
     environment.recall();
     expect(environment.band.value).toBe("preproduction");
   });

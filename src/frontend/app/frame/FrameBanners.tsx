@@ -2,8 +2,8 @@
 // (RF-US-14), the installation's (RF-CF-21), the connection and a new version. Their height is published as
 // --frame-bands, so the layers that cover the screen (a phone's page, the side panel, the gate) start under them
 // and the bands stay in sight (S7 UI-2, UI-6).
-import type { JSX } from "preact";
-import { useEffect, useRef, useState, type RefObject } from "preact/hooks";
+import type { JSX, RefObject } from "preact";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { Banner, Button } from "@modules/ui-kit/client/ui/index";
 import { frameAlerts } from "./frameAlerts";
 import { EnvironmentBanner } from "./EnvironmentBanner";
@@ -65,7 +65,7 @@ const VersionBanner = (): JSX.Element => (
 );
 
 // The browser tells each change of size (a band opening or closing, the window): no polling.
-const usePublishedHeight = (bands: RefObject<HTMLDivElement>): void => {
+const usePublishedHeight = (bands: RefObject<HTMLDivElement | null>): void => {
   useEffect(() => {
     const element = bands.current;
     if (!element) return;

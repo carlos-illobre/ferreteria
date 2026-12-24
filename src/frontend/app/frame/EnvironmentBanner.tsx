@@ -5,9 +5,13 @@ import type { ComponentChildren, JSX } from "preact";
 import { Banner, useViewport } from "@modules/ui-kit/client/ui/index";
 import { environment } from "../environment";
 
-const Texts = ({ phone, computer }: { phone: ComponentChildren; computer: ComponentChildren }): JSX.Element => (
-  <>{useViewport().isPhone.value ? phone : computer}</>
-);
+const Texts = ({
+  phone,
+  computer,
+}: {
+  phone: ComponentChildren;
+  computer: ComponentChildren;
+}): JSX.Element => <>{useViewport().isPhone.value ? phone : computer}</>;
 
 export const EnvironmentBanner = (): JSX.Element | null => {
   const band = environment.band.value;
@@ -22,13 +26,14 @@ export const EnvironmentBanner = (): JSX.Element | null => {
           }
           computer={
             <>
-              <b>Preproducción:</b> es una copia para probar; lo que hagas acá no cambia los datos del negocio.
+              <b>Preproducción:</b> es una copia para probar; lo que hagas acá no cambia los datos del
+              negocio.
             </>
           }
         />
       </Banner>
     );
-  if (band !== "unrecognized") return null;
+  if (band !== "unknown") return null;
   return (
     <Banner isShown tone="urgent" icon="triangle-alert">
       <Texts
@@ -39,7 +44,8 @@ export const EnvironmentBanner = (): JSX.Element | null => {
         }
         computer={
           <>
-            <b>Atención:</b> no se sabe si esta es la del negocio o una copia para probar. Avisale al responsable.
+            <b>Atención:</b> no se sabe si esta es la del negocio o una copia para probar. Avisale al
+            responsable.
           </>
         }
       />
