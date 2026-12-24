@@ -17,6 +17,7 @@ import { DriveError } from "./drive/driveError";
 import type { DriveFile } from "./drive/driveFile";
 import { openDrive } from "./drive/openDrive";
 import { forgetCutDrive } from "./forgetCutDrive";
+import { leftRuns } from "./leftRuns";
 import { readBackupSettings } from "./readBackupSettings";
 
 import { roomLack } from "./roomLack";
@@ -131,7 +132,7 @@ export const runRestoreTest = async (
   try {
     return await test(run);
   } catch (error) {
-    return await testFailed(run, error);
+    return await testFailed(run, error).catch(leftRuns.keep(run.runId));
   } finally {
     await rm(run.work, { recursive: true, force: true });
   }

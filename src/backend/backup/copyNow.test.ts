@@ -4,6 +4,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { events } from "@backend/app/events";
 import { holdOnly } from "@backend/app/permissionFixtures";
+import { storedFailures } from "@backend/app/failuresFixtures";
+import { testApp } from "@backend/app/testApp";
+import { backupTimer } from "./backupTimer";
 import { addRun, screenData } from "./backupScreenFixtures";
 import { connectTestApp } from "./connectTestApp";
 import { afterCopy } from "./copyNow";
@@ -77,12 +80,17 @@ describe("a copy now", () => {
     });
   });
 
-  it("ADR-0046: what breaks even the record of a failed copy is logged, and the screens still hear it", async () => {
+  it("S5 SRV-6: what breaks even the record of a failed copy goes to Anomalías and arms the timer again, and the screens still hear it", async () => {
     const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const told = toldEnded();
-    await afterCopy(Promise.reject(new Error("la base se cerró")));
+    const rearm = vi.spyOn(backupTimer, "rearm").mockResolvedValue();
+    const { db } = await testApp();
+    const clock = () => new Date("2026-12-16T15:00:00.000Z");
+    await afterCopy({ db, clock }, Promise.reject(new Error("la base se cerró")));
     expect(await told).toEqual(["backupChanged", {}]);
     expect(logged).toHaveBeenCalledWith("A copy made by hand stopped:", expect.any(Error));
+    expect(rearm).toHaveBeenCalledOnce();
+    expect(await storedFailures({ db })).toMatchObject([{ data: { where: "copias de seguridad" } }]);
   });
 
   it("RF-US-19, RF-US-29: it asks for backups.manage, and for a confirmation", async () => {

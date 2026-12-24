@@ -1,5 +1,5 @@
-// RF-CF-09, RNF-28, ADR-0048 §6: the backups' timer when something goes wrong or overlaps: a task that fails, the
-// database gone, a change while a copy runs, a wait longer than setTimeout takes. Timers and clock faked.
+// RF-CF-09, RNF-28, ADR-0048 §6: the backups' timer when something overlaps (what goes wrong,
+// backupTimerFailures.test.ts): a change while a copy runs, a wait longer than setTimeout takes. Timers and clock faked.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { backupTimer } from "./backupTimer";
 import { minutes, ran, setParam, timerBench } from "./backupTimerFixtures";
@@ -13,25 +13,6 @@ afterEach(() => {
 const shut = (): void => undefined;
 
 describe("the backups' timer, at its edges (RF-CF-09)", () => {
-  it("RF-CF-09: a task that fails is logged and the timer stays armed for the next one", async () => {
-    const bench = await timerBench("2026-12-14T12:30:00");
-    await ran(bench.db, { operation: "copy", startedAt: "2026-12-14T09:00:00" });
-    const logged = vi.spyOn(console, "error").mockImplementation(shut);
-    const failing = { ...bench.tasks, copy: () => Promise.reject(new Error("invented")) };
-    await backupTimer.start(bench.context, failing);
-    expect(logged).toHaveBeenCalledWith("A backup task failed:", expect.any(Error));
-    expect(vi.getTimerCount()).toBe(1);
-  });
-
-  it("RF-CF-09: the database gone, the timer stops rather than retrying in a loop", async () => {
-    const bench = await timerBench("2026-12-14T12:30:00");
-    await bench.db.destroy();
-    const logged = vi.spyOn(console, "error").mockImplementation(shut);
-    await backupTimer.start(bench.context, bench.tasks);
-    expect(logged).toHaveBeenCalledWith("The backups' timer stopped:", expect.any(Error));
-    expect(vi.getTimerCount()).toBe(0);
-  });
-
   it("RF-CF-09: a change while a copy runs waits for it; the copy's end arms with the new setting", async () => {
     const bench = await timerBench("2026-12-14T12:30:00");
     await ran(bench.db, { operation: "copy", startedAt: "2026-12-14T09:00:00" });

@@ -117,6 +117,8 @@ export const securityLimits = {
   // ADR-0048 §6, §8: the closing copy runs every day; with no day open in the shop's hours there is no closing time,
   // and it runs (and the restore test counts from) this time of Argentina.
   backupClosingFallbackTime: { hour: 23, minute: 0 },
+  // S5 SRV-6: after the copies' timer fails (the database locked), the minutes until it tries again.
+  backupTimerRetryMinutes: 5,
 
   // RF-AU-16: the activity settings of Administración may only move within these bounds, so a stolen session with
   // audit.manage cannot erase the record nor stop checking it.
