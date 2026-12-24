@@ -49,6 +49,7 @@ muestran: quien tiene esos permisos los ve ahí.
 | Claves de servicios (P-23) | `secrets.manage` | Claves de servicios | Cargar, reemplazar y borrar las claves con las que la aplicación usa otros servicios (GitHub para pedir lectores y la lectura de fotos). Las claves nunca se ven. | — | exclusivo | — |
 | Roles (P-20) | `roles.manage` | Roles | Crear roles; renombrar, borrar y sumar o sacar permisos a los roles que no son fijos. | — | Administrador | CU-19 |
 | | `fixed.editAdmin` | Cambiar el rol Administrador | Sumarle o sacarle permisos al rol Administrador (nunca uno exclusivo). | — | exclusivo | CU-19 |
+| Actividad (P-21) | `audit.manage` | Actividad | Ver qué hizo cada persona en la aplicación, revisar que nadie haya cambiado ese registro y elegir cuántos años se guarda. | — | exclusivo | CU-21 |
 | Procesos (P-24) | `processes.view` | Ver procesos | Ver los diagramas de los procesos y sus versiones, y bajarlos como archivo o imagen. | — | — | CU-22 |
 | | `processes.edit` | Cambiar procesos | Crear diagramas, cambiarlos, traerlos de un archivo, cambiarles el nombre y volver a una versión anterior. | `processes.view` | — | CU-22 |
 | | `processes.delete` | Borrar procesos | Borrar diagramas con todas sus versiones. | `processes.view` | — | CU-22 |
@@ -58,10 +59,6 @@ muestran: quien tiene esos permisos los ve ahí.
 Pasan a la tabla de arriba, en el lugar indicado, cuando la construcción los declara en su `permissions.ts` (la prueba
 del catálogo compara la tabla con el código).
 
-- **Actividad** (CU-21, [ADR-0050](../adr/0050-auditoria.md)): pantalla Actividad (P-21, nueva, después de Roles); id
-  `audit.manage`; nombre «Actividad»; qué deja hacer: «Ver qué hizo cada persona en la aplicación, revisar que nadie
-  haya cambiado ese registro y elegir cuántos años se guarda.»; necesita: —; **exclusivo** (ver no pide confirmar;
-  cambiar cuántos años se guarda sí, RF-US-29).
 - **Anomalías por permiso** (CU-03, [ADR-0052](../adr/0052-anomalias-por-permiso.md)), pantalla Anomalías (P-15):
   - `anomalies.view` cambia su texto a «Ver las anomalías del negocio y su detalle.», y `anomalies.resolve` a «Marcar
     revisadas las del negocio y usar sus arreglos de un toque (precio, recuento, vincular, pedir el lector).»;

@@ -2,7 +2,7 @@
 // away; a secret or personal field only that it changed), and what the action made the system change.
 import type { JSX } from "preact";
 import { Icon } from "@modules/ui-kit/client/ui/index";
-import type { ActivityEntry, ActivityField } from "../activityTypes";
+import type { ActivityEntry, ActivityField } from "@shared/audit/types";
 import styles from "./ActivityDetail.module.css";
 
 const Value = ({ field }: { field: ActivityField }): JSX.Element => {

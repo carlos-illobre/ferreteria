@@ -12,10 +12,19 @@ import type {
   ActivityItem,
   ActivityPage,
   ActivityTarget,
-} from "../activityTypes";
+} from "@shared/audit/types";
 import { mockEntries, mockPeople } from "./activityEntries";
 
 const PAGE = 15;
+
+const noFilters: ActivityFilters = {
+  doneBy: null,
+  doneTo: null,
+  type: null,
+  group: null,
+  dates: "all",
+  outcome: "all",
+};
 
 const scenario = (): string | null => new URLSearchParams(globalThis.location?.search).get("audit");
 
@@ -23,7 +32,8 @@ const all = (): ActivityEntry[] => (scenario() === "empty" ? [] : mockEntries);
 
 // The business day of each entry, in Buenos Aires (UTC−3), and how many days before the mocks' today it is.
 const dayOf = (at: string): string => new Date(Date.parse(at) - 3 * 3600_000).toISOString().slice(0, 10);
-const daysAgo = (at: string): number => (Date.parse("2026-12-11") - Date.parse(dayOf(at))) / 86_400_000;
+const daysAgo = (at: string, today: string): number =>
+  (Date.parse(today) - Date.parse(dayOf(at))) / 86_400_000;
 
 const spans: Record<Exclude<ActivityDates, object>, number> = {
   all: Infinity,
@@ -33,19 +43,19 @@ const spans: Record<Exclude<ActivityDates, object>, number> = {
   month: 29,
 };
 
-const isInDates = (at: string, dates: ActivityDates): boolean => {
+const isInDates = (at: string, dates: ActivityDates, today: string): boolean => {
   if (typeof dates === "object") return dayOf(at) >= dates.from && dayOf(at) <= dates.to;
-  return daysAgo(at) <= spans[dates];
+  return daysAgo(at, today) <= spans[dates];
 };
 
-const fits = (entry: ActivityEntry, filters: ActivityFilters): boolean =>
+const fits = (entry: ActivityEntry, filters: ActivityFilters, today: string): boolean =>
   (!filters.doneBy || entry.who.id === filters.doneBy) &&
   (!filters.doneTo ||
     entry.shown.some(({ kind, id }) => kind === filters.doneTo?.kind && id === filters.doneTo.id)) &&
   (!filters.type || entry.type === filters.type) &&
   (!filters.group || auditTypeCatalog.get(entry.type)?.group === filters.group) &&
   (filters.outcome === "all" || entry.outcome === filters.outcome) &&
-  isInDates(entry.at, filters.dates);
+  isInDates(entry.at, filters.dates, today);
 
 // What the list carries of an entry: the rest is asked for when it opens.
 const itemOf = (entry: ActivityEntry): ActivityItem => {
@@ -54,21 +64,33 @@ const itemOf = (entry: ActivityEntry): ActivityItem => {
 };
 
 // The newest first; before: the seq the page starts under (the last of the page before).
-export const listActivity = async (filters: ActivityFilters, before?: number): Promise<ActivityPage> => {
-  const found = all().filter((entry) => fits(entry, filters) && (before === undefined || entry.seq < before));
+export const listActivity = async (
+  filters: ActivityFilters,
+  today: string,
+  before?: number,
+): Promise<ActivityPage> => {
+  const found = all().filter(
+    (entry) => fits(entry, filters, today) && (before === undefined || entry.seq < before),
+  );
   return mockDelay(250, { items: found.slice(0, PAGE).map(itemOf), hasMore: found.length > PAGE });
 };
 
-export const getActivityEntry = async (id: string): Promise<ActivityEntry | null> =>
-  mockDelay(120, all().find((entry) => entry.id === id) ?? null);
+export const getActivityEntry = async (id: string): Promise<ActivityEntry> =>
+  mockDelay(120, all().find((entry) => entry.id === id) as ActivityEntry);
 
 // Who acted and what was touched, once each, for «Hecho por» and «Hecho a».
-export const getActivityChoices = async (): Promise<ActivityChoices> => {
+const choices = (): ActivityChoices => {
   const targets = new Map<string, ActivityTarget>();
   for (const { shown } of all())
     for (const target of shown) targets.set(`${target.kind}:${target.id}`, target);
   return { today: "2026-12-11", people: all().length ? mockPeople : [], targets: [...targets.values()] };
 };
+
+// The screen's first page, with what the filters offer.
+export const openActivity = async (): Promise<ActivityPage & { choices: ActivityChoices }> => ({
+  ...(await listActivity(noFilters, "2026-12-11")),
+  choices: choices(),
+});
 
 // RF-AU-13: the chain walked; it takes a moment.
 export const checkActivity = async (): Promise<ActivityCheck> =>

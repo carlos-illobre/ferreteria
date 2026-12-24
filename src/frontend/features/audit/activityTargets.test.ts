@@ -1,7 +1,7 @@
 // RF-AU-19 (CU-21, ADR-0050 §1.2 §8): a target says its name then and, if it changed, today's; a customer, today's
 // name or «Cliente borrado».
 import { describe, expect, it } from "vitest";
-import type { ActivityTarget } from "./activityTypes";
+import type { ActivityTarget } from "@shared/audit/types";
 import { targetLabel, targetNamed, targetToday } from "./activityTargets";
 
 const target = (nameThen: string | null, nameNow: string | null, kindName = "Rol"): ActivityTarget => ({
