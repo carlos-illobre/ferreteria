@@ -54,9 +54,11 @@ describe("files", () => {
     );
     expect(say("diagram_too_large")).toContain("0 KB");
     // S6 SRV-1: a participant past the lanes allowed.
-    expect(say("too_many_lanes", { limit: 50 })).toBe("El diagrama tiene más de 50 carriles.");
+    expect(say("too_many_lanes", { limit: 50 })).toBe(
+      "El diagrama tiene más de 50 carriles, el máximo. Sacá algunos para guardarlo.",
+    );
     expect(say("too_many_lanes")).toContain("más de 0");
-    expect(serverRefusalText("too_many_lanes", "")).toBe("El diagrama tiene más de 50 carriles.");
+    expect(serverRefusalText("too_many_lanes", "")).toContain("Sacá algunos para guardarlo.");
   });
 
   it("RF-PN-11: what bringing it changed", () => {

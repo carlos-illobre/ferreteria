@@ -2988,7 +2988,7 @@ RF-PN-18, RF-PN-20; ADR-0051 §9) — M · hecha
 - **Pruebas:** los recorridos y las visuales en verde en CI; los enlaces de los documentos.
 - **Listo cuando:** un agente de otro proyecto puede adoptar el módulo leyendo solo su carpeta y su README (RF-PN-20).
 
-**S6 · Auditoría de seguridad de los diagramas** (Constitución 2.4.4, RF-PN-19) — M · pendiente
+**S6 · Auditoría de seguridad de los diagramas** (Constitución 2.4.4, RF-PN-19) — M · hecha
 - **Depende de:** W10.
 - **Lee:** ADR-0051, CU-22, procesos.md y el código que agregaron o cambiaron W1 a W10 y D10 (sus PR lo listan).
 - **Cómo:** como S1, tres agentes que no construyeron la ampliación, a la vez:
@@ -3008,6 +3008,10 @@ RF-PN-18, RF-PN-20; ADR-0051 §9) — M · hecha
   H8, las revisa S4.
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable
   lo aceptó de forma explícita.
+- **Riesgo aceptado (S6 SRV-7):** quien tiene «Cambiar procesos» puede guardar a propósito dibujos distintos hasta que
+  las versiones anteriores ya no tengan el dibujo que había, sin tener «Borrar procesos». El responsable lo aceptó
+  («Acepto el riesgo»): el registro dice quién lo hizo y el dibujo vuelve desde una copia de seguridad (ADR-0051 §7).
+  Un dibujo igual al actual no crea versión, así que no pasa sin querer.
 
 ### Ampliación: todo número se configura en Administración
 
@@ -3162,7 +3166,7 @@ ADR-0048 §2, §8 y §12) — M · hecha
   recorrido completo «preproducción», en la compu y en el celular; las visuales nuevas.
 - **Listo cuando:** el responsable aprobó las capturas antes del PR.
 
-**S7 · Auditoría de seguridad de la preproducción** (Constitución 2.4.4) — M · pendiente
+**S7 · Auditoría de seguridad de la preproducción** (Constitución 2.4.4) — M · hecha
 - **Depende de:** Y1, Y2 e Y3.
 - **Lee:** ADR-0057, CU-23, RF-CF-21 a RF-CF-26, RNF-32 y el código que agregaron o cambiaron Y1 a Y3 (sus PR lo
   listan).

@@ -15,6 +15,14 @@ export const annotationTextMax = 1000;
 const controls = /[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/u;
 const turnsOrHides = /[\u061C\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u00AD]/u;
 const isShown = (text: string): boolean => !controls.test(text) && !turnsOrHides.test(text);
+const hidden = new RegExp(`${controls.source}|${turnsOrHides.source}`, "gu");
+
+// What a form keeps of what is typed or pasted: without those characters (they are taken away, not named to the
+// person); a name's line break becomes a space.
+export const shownText = (text: string, { keepsLines = false } = {}): string => {
+  const shown = text.replace(hidden, "");
+  return keepsLines ? shown : shown.replace(/\n/g, " ");
+};
 
 export const diagramDraftSchema = v.object({
   name: v.pipe(

@@ -43,8 +43,7 @@ const formProblemOf = (error: unknown): string | undefined =>
   error instanceof HttpError && error.code ? formProblems[error.code] : undefined;
 
 // S6 SRV-8: a name the server would refuse is said in the form, before sending it.
-export const shownNameText =
-  "Escribí el nombre con letras o números, sin saltos de línea ni caracteres invisibles.";
+export const shownNameText = "Escribí el nombre con letras o números.";
 
 const isShownName = (store: Processes, draft: NewDiagram): boolean => {
   const isFine = v.is(diagramDraftSchema, draft);

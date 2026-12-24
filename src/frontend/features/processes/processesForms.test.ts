@@ -35,9 +35,7 @@ describe("the forms, after S6", () => {
     const store = await loaded();
     store.layer.value = "new";
     await store.create({ name: "Ven\u200Bta", description: "" });
-    expect(store.nameProblem.value).toBe(
-      "Escribí el nombre con letras o números, sin saltos de línea ni caracteres invisibles.",
-    );
+    expect(store.nameProblem.value).toBe("Escribí el nombre con letras o números.");
     expect(api.createDiagram).not.toHaveBeenCalled();
   });
   it("S6 SRV-2 RF-PN-13: with as many diagrams as allowed, the form says so and stays open", async () => {

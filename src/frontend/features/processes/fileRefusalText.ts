@@ -17,7 +17,8 @@ const words: Record<BpmnRefusalCode, (refusal: BpmnRefusal) => string> = {
   no_diagram_drawing: () => "El archivo no trae el dibujo del diagrama: exportalo de nuevo con el dibujo.",
   broken_diagram: () => "El archivo tiene errores y no se puede abrir.",
   too_many_elements: ({ limit = 0 }) => `El diagrama es demasiado grande: tiene más de ${limit} elementos.`,
-  too_many_lanes: ({ limit = 0 }) => `El diagrama tiene más de ${limit} carriles.`,
+  too_many_lanes: ({ limit = 0 }) =>
+    `El diagrama tiene más de ${limit} carriles, el máximo. Sacá algunos para guardarlo.`,
   diagram_too_large: ({ limit = 0 }) => `El diagrama es demasiado grande: pesa más de ${kb(limit)} KB.`,
 };
 
