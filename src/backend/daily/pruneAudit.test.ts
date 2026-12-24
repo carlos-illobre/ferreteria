@@ -1,6 +1,6 @@
 // RF-AU-15, RF-AU-02, RF-AU-13 (ADR-0050 §7, ADR-0037): the daily task deletes the activity older than the years in
-// force, never sooner than a lowering was announced, at most 1000 a day; it leaves no entry, and the chain is still
-// checked from the cut.
+// force, never sooner than a lowering was announced, all of it that day in batches of 1000; it leaves no entry, and
+// the chain is still checked from the cut.
 import { describe, expect, it } from "vitest";
 import { confirmedNow } from "@backend/app/confirmFixtures";
 import { postJson } from "@backend/app/postJson";
@@ -67,12 +67,13 @@ describe("pruning the activity (daily)", () => {
     expect(await verifyChain(app.db)).toMatchObject({ ok: true, checked: 3 });
   });
 
-  it("RF-AU-02: deleting leaves no entry; at most 1000 a day", async () => {
+  it("RF-AU-02: deleting leaves no entry; all that is overdue goes the same day, 1000 at a time", async () => {
     const app = await activityApp(
       Array.from({ length: 1002 }, (_, n) => ({ id: `e${n}`, at: "2010-01-01T12:00:00.000Z" })),
     );
     await sealedAt(app, [{ id: "young", at: "2026-12-16T12:00:00.000Z" }]);
     await run(app, "2026-12-16T15:00:00.000Z");
-    expect(await idsOf(app)).toEqual(["e1000", "e1001", "young"]);
+    expect(await idsOf(app)).toEqual(["young"]);
+    expect(await verifyChain(app.db)).toMatchObject({ ok: true, checked: 1 });
   });
 });

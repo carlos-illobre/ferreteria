@@ -258,8 +258,9 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
 - **Bajarlo rige a los 7 días.** El parámetro guarda el valor nuevo y desde cuándo rige. Además abre un aviso por
   permiso (ADR-0047 §9) para quien tiene `audit.manage`, arriba de Administración (P-16): «Se cambió cuánto se guarda la
   actividad: de 10 a 3 años, rige desde el 27 de diciembre.». Subirlo rige enseguida.
-- La tarea del día llama a `pruneEntries` con lo vencido, de a 1000 entradas por día como mucho (el primer pedido no se
-  demora).
+- La tarea del día, que corre después de contestar el primer pedido, llama a `pruneEntries` con lo vencido hasta que no
+  queda nada: de a 1000 entradas, cada tanda en una transacción corta, cediendo el turno entre tandas para no frenar
+  otros pedidos.
   - El corte queda en la cabeza (`pruned_seq`, `pruned_hash`), así la cadena se sigue revisando.
   - Como todo lo que hace el sistema, el borrado no se registra.
 

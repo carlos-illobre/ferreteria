@@ -82,8 +82,9 @@ context, nothing recorded.
 What the host does with them:
 
 - routes for the screens, behind its own permission (they are reads: no `audit` on them);
-- a daily task that calls `pruneEntries` with `before` = now minus the years it keeps entries, and a small `max`
-  (1000) so one day's first request is not delayed; and `verifyChain` every N days, reporting a broken chain where
+- a daily task, run after a request was answered, that calls `pruneEntries` with `before` = now minus the years it
+  keeps entries and a small `max` (1000), again until fewer than `max` go, yielding between batches so each
+  transaction is short and other requests are not held; and `verifyChain` every N days, reporting a broken chain where
   its people see it. The years and the days are the host's settings, with the bounds it allows; the module takes
   only the values. Run the two one after the other, never at once: a prune in the middle of a check shows as a
   broken link.

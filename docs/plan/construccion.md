@@ -2327,7 +2327,7 @@ RF-US-29) — M · **hecha**
     nombra C2) y el lugar de Administración;
   - **el campo:** el de D8 conectado en Administración;
   - **`src/backend/daily/pruneAudit.ts`:** llama a `pruneEntries` con lo vencido según el valor que rige, de a 1000
-    entradas por día como mucho.
+    entradas por tanda, cediendo el turno entre tandas, hasta que no queda nada vencido.
 - **Pruebas:** RF-AU-15: bajar a 3 años no borra nada hasta el séptimo día y después borra lo vencido; subir rige
   enseguida; fuera de límites se rechaza; sin el permiso (403), sin confirmar (`confirm_needed`); el aviso a todos los
   que tienen el permiso; RF-AU-02: el borrado no deja entradas; RF-AU-13: después de borrar, la cadena se revisa desde
