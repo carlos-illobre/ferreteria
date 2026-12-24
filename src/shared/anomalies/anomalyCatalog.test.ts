@@ -13,6 +13,7 @@ import {
 import type { AnomalyData, AnomalyType } from "./types";
 
 const samples: { [T in AnomalyType]: [data: AnomalyData<T>, text: string] } = {
+  auditChainBroken: [{ seq: 18240, at: null }, "Desde la entrada 18240 de Actividad"],
   sheetWithoutParser: [{ sheetId: "s1", sheets: [{ name: "Hoja1", rows: 2 }] }, "Hojas: 1"],
   sheetTwoParsers: [
     { sheetId: "s1", sheets: [], parserIds: ["erpa", "ixnova"] },
@@ -66,13 +67,13 @@ const samples: { [T in AnomalyType]: [data: AnomalyData<T>, text: string] } = {
 };
 
 describe("the anomaly catalog", () => {
-  it("RF-AN-03, ADR-0052 §2: the 19 kinds of the MVP, each under its own id", () => {
+  it("RF-AN-03, ADR-0052 §2: the kinds of the MVP and of the activity record, each under its own id", () => {
     expect([...anomalyCatalog.keys()].sort()).toEqual(Object.keys(samples).sort());
     for (const [id, kind] of Object.entries(anomalyKindsById)) expect(kind.id).toBe(id);
   });
 
-  it("ADR-0052 §9, step 2: every kind is seen with anomalies.view and reviewed with anomalies.resolve, once per case", () => {
-    for (const kind of anomalyCatalog.values())
+  it("ADR-0052 §9, step 2: every kind of the business is seen with anomalies.view and reviewed with anomalies.resolve, once per case", () => {
+    for (const kind of [...anomalyCatalog.values()].filter(({ id }) => id !== "auditChainBroken"))
       expect([kind.seeWith, kind.reviewWith, kind.repeat]).toEqual([
         "anomalies.view",
         "anomalies.resolve",
@@ -81,9 +82,14 @@ describe("the anomaly catalog", () => {
     expect(anomalySeerOf("lateOrder")).toBe("anomalies.view");
   });
 
+  it("RF-AU-13 RF-AN-04: the record changed outside the app, only with «Anomalías de seguridad», once per entry", () => {
+    const { seeWith, reviewWith, repeat } = anomalyKindsById.auditChainBroken;
+    expect([seeWith, reviewWith, repeat]).toEqual(["anomalies.security", "anomalies.security", "once"]);
+  });
+
   it("RF-AN-04: Anomalías opens with any permission that sees a kind, also the errors' and security's", () => {
-    expect(anomalySeers).toEqual(["anomalies.view", "anomalies.errors", "anomalies.security"]);
-    expect(anomalyReviewers).toEqual(["anomalies.resolve", "anomalies.errors", "anomalies.security"]);
+    expect(anomalySeers).toEqual(["anomalies.view", "anomalies.security", "anomalies.errors"]);
+    expect(anomalyReviewers).toEqual(["anomalies.resolve", "anomalies.security", "anomalies.errors"]);
   });
 
   it.each(Object.entries(samples))(
