@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { globSync } from "node:fs";
+import { guardCodes } from "@modules/request-guard/shared/protocol";
 import { suspiciousCodes } from "@backend/app/suspiciousCodes";
 import { refusalText } from "./refusalText";
 
@@ -59,6 +60,11 @@ describe("refusalText", () => {
     const codes = serverCodes().filter((code) => !unrecorded.has(code));
     expect(codes.length).toBeGreaterThan(80);
     expect(codes.filter((code) => refusalText("rejected", code) === null)).toEqual([]);
+  });
+
+  it("S5 SRV-1 SRV-11: what a person typed wrong and a file too big, which accuse nobody, say why too", () => {
+    for (const code of [guardCodes.invalidValue, guardCodes.bodyTooLarge])
+      expect(refusalText("rejected", code)).not.toBeNull();
   });
 
   it("S4 UI-2: a code with no words has no reason (the screen still says «No se hizo»); what was done has none", () => {
