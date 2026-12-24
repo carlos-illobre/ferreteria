@@ -92,17 +92,13 @@ const NOT_RECOGNIZED = [
   "Hace falta corregir el lector con esta planilla; en la anomalía se puede pedir otra vez, con una muestra nueva.",
 ].join("\n\n");
 
-// The issue's target, or null when the server has no token (A7).
-const targetOrNull = (): IssueTarget | null => {
-  try {
-    return issueTarget(process.env, fetch);
-  } catch {
-    return null;
-  }
-};
+// The issue's target, or null when the server has no token or no repository (ADR-0049 §3.6, §4).
+const targetOrNull = (start: StartContext): Promise<IssueTarget | null> =>
+  issueTarget({ ...start, env: process.env }, fetch).catch(() => null);
 
-const tellNotRecognized = async ({ db }: StartContext, { id, issue }: { id: string; issue: number }) => {
-  const target = targetOrNull();
+const tellNotRecognized = async (start: StartContext, { id, issue }: { id: string; issue: number }) => {
+  const { db } = start;
+  const target = await targetOrNull(start);
   if (!target || !(await githubIssues.isClosed(issue, target))) return;
   await githubIssues.comment(issue, NOT_RECOGNIZED, target);
   await db

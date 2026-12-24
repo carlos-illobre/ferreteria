@@ -135,7 +135,8 @@ const sentOnce = async <T>(path: string, sent: Sent, { key, actedAt }: Tried): P
   return answer;
 };
 
-const postAction = <T>(action: PendingAction, after: PendingAction[] = []): Promise<T> =>
+// ADR-0049 §3.1: an action that is not kept (isKept false) never reaches confirmAgain, which keeps it in the tab.
+const postAction = <T>(action: PendingAction, after: PendingAction[] = [], isKept = true): Promise<T> =>
   sentOnce<T>(
     action.path,
     {
@@ -143,8 +144,7 @@ const postAction = <T>(action: PendingAction, after: PendingAction[] = []): Prom
       body: action.body,
       keepalive: isHidden(),
       headers: { "Content-Type": "application/json" },
-      action,
-      after,
+      ...(isKept ? { action, after } : {}),
     },
     action,
   );
@@ -170,6 +170,15 @@ export const http = {
   // What the user does: POST /api/<feature>/<action> with the intention, as JSON.
   post: <T>(path: string, body: unknown, key: string = crypto.randomUUID()): Promise<T> =>
     postAction<T>(actionOf(path, body, key)),
+  // RF-US-29: an action with nothing of its own (an empty body) that only makes the person confirm who acts before one
+  // that must not wait for it (postUnkept). It waits like any action; back from confirming away from the page,
+  // nothing goes again.
+  prepare: <T>(path: string): Promise<T> =>
+    postAction<T>({ ...actionOf(path, {}, crypto.randomUUID()), isPreparation: true }),
+  // An action whose body must never be kept on the device (a key): if the server waits for a confirmation it fails
+  // at once with confirm_needed, nothing kept nor asked; the caller confirms with prepare and sends it again.
+  postUnkept: <T>(path: string, body: unknown): Promise<T> =>
+    postAction<T>(actionOf(path, body, crypto.randomUUID()), [], false),
   // Several actions in turn, each once the one before is saved (onSaved says which). One that waits for a
   // confirmation (RF-US-29) keeps those after it too: on the computer the page goes to confirm, and they all go again
   // when it comes back (again).

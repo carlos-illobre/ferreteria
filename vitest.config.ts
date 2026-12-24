@@ -24,6 +24,7 @@ export default defineConfig({
         "src/modules/**/*.ts",
         "src/frontend/lib/http/**/*.ts",
         "src/frontend/app/frame/frameAlerts.ts",
+        "src/frontend/app/frame/googleConfirmText.ts",
         // RF-US-22: what the person may open and do, from the session's permissions.
         "src/frontend/domain/Access/**/*.ts",
         "src/frontend/app/{menu,menuScreens,menuEntryOf,shownMenu,homeScreen,lackingOf,grantAskOf,namedLacking}.ts",

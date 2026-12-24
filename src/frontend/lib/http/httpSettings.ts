@@ -7,11 +7,14 @@
 // An action the server refused until the person confirms who acts (403 confirm_needed), as it was sent: the same
 // body and Idempotency-Key repeat it, also after the page went away to confirm and came back. actedAt is the instant
 // it was first tried (the Acted-At header, RF-AU-06), kept with it so the repeat still says when the person did it.
+// isPreparation: it only asks to confirm before an action that may not wait (postUnkept); once confirmed away from the
+// page, there is nothing to repeat nor to say was saved.
 export interface PendingAction {
   path: string;
   body: string;
   key: string;
   actedAt: string;
+  isPreparation?: boolean;
 }
 
 export interface HttpSettings {

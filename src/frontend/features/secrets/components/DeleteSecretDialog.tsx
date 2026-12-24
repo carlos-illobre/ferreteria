@@ -3,7 +3,7 @@
 import type { JSX } from "preact";
 import { Button, Notice, Overlay, OverlayFoot } from "@modules/ui-kit/client/ui/index";
 import { secretLooks } from "../secretLooks";
-import type { SecretId } from "../secretTypes";
+import type { SecretId } from "@shared/secrets/secretCatalog";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./SecretDialogs.module.css";
 

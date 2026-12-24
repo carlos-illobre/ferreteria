@@ -15,7 +15,7 @@ export const askParser = async (c: Context<AppEnv>, { id }: AskParser): Promise<
   const { db, filesDir } = c.var;
   const now = c.var.clock();
   const sheet = await pendingSheet(db, id);
-  const target = issueTarget(process.env, fetch);
+  const target = await issueTarget({ db, filesDir, env: process.env }, fetch);
   const issue = await githubIssues.open(await sheetIssue(filesDir, sheet), target);
   // The sheet's state is not touched: it stays pending, and an import meanwhile is fine.
   await db

@@ -1,9 +1,18 @@
 // The mock backend of the secrets screen (P-23, ADR-0046, RF-CF-16): what api.ts exports, answered in memory. The
-// state comes from /secrets?secrets=<scenario> (secretsMockData). A key with «vencida» in it is refused, as the
-// server does with one that does not pass its test (ADR-0049 §3.5).
+// state comes from /secrets?secrets=<scenario> (secretsMockData). A key with «vencida» in it is refused as GitHub not
+// taking it, one with «sin-permiso» as lacking the issues, and one with «sin-respuesta» as GitHub not answering, as
+// the server does with one that does not pass its test (ADR-0049 §3.5).
 import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
-import type { SecretId, SecretRefused, SecretsData, SecretShown } from "../secretTypes";
+import type { SecretId } from "@shared/secrets/secretCatalog";
+import type {
+  DeleteSecret,
+  SaveSecret,
+  SaveSecretAnswer,
+  SecretRefusal,
+  SecretsData,
+  SecretState,
+} from "@shared/secrets/types";
 import { secretsMockData, type SecretsScenario } from "./secretsMockData";
 
 const scenario = (): SecretsScenario => {
@@ -13,28 +22,33 @@ const scenario = (): SecretsScenario => {
 
 const state = keptMock(() => secretsMockData[scenario()]());
 
-const withSecret = (shown: SecretShown): SecretsData => {
+const withSecret = (id: SecretId, shown: SecretState): SecretsData => {
   const data = state.get();
-  const next = { ...data, secrets: data.secrets.map((one) => (one.id === shown.id ? shown : one)) };
-  state.set(next);
-  return next;
+  const secrets = data.secrets.map((one) => (one.id === id ? { id, name: one.name, ...shown } : one));
+  state.set({ ...data, secrets });
+  return state.get();
 };
 
-const refusals: Record<SecretId, string> = {
-  githubIssuesToken: "GitHub no aceptó esta clave: está vencida o mal copiada. No se guardó.",
-  aiKey: "El servicio de lectura no aceptó esta clave: está vencida o mal copiada. No se guardó.",
-};
+const refusals: [string, SecretRefusal][] = [
+  ["vencida", "rejected"],
+  ["sin-permiso", "noAccess"],
+  ["sin-respuesta", "unreachable"],
+];
 
 export const getSecrets = async (): Promise<SecretsData> => state.get();
 
+// The mocks never ask to confirm who acts.
+export const saveSecretReady = async (): Promise<{ isReady: true }> => ({ isReady: true });
+
 // Tested, then kept; it answers the screen as it is now, or why it was not saved. Never the value back.
-export const saveSecret = async (id: SecretId, value: string): Promise<SecretsData | SecretRefused> => {
+export const saveSecret = async ({ secret, value }: SaveSecret): Promise<SaveSecretAnswer> => {
   await mockDelay(900);
-  if (value.includes("vencida")) return { refused: refusals[id] };
-  return withSecret({ id, state: "saved", savedOn: "11/12/2026" });
+  const refusal = refusals.find(([word]) => value.includes(word))?.[1];
+  if (refusal) return { isSaved: false, refusal };
+  return { isSaved: true, data: withSecret(secret, { state: "loaded", loadedAt: new Date().toISOString() }) };
 };
 
-export const deleteSecret = async (id: SecretId): Promise<SecretsData> => {
+export const deleteSecret = async ({ secret }: DeleteSecret): Promise<SecretsData> => {
   await mockDelay(500);
-  return withSecret({ id, state: "missing" });
+  return withSecret(secret, { state: "missing" });
 };

@@ -3,6 +3,8 @@
 import { defineConfig } from "@playwright/test";
 import {
   e2eBarePhoneToken,
+  e2eConfirmedPhoneToken,
+  e2eConfirmedToken,
   e2eDemoUrl,
   e2eExpiredToken,
   e2eNoRolesEmail,
@@ -51,11 +53,16 @@ export default defineConfig({
       E2E_EXPIRED_TOKEN: e2eExpiredToken,
       E2E_NO_ROLES_TOKEN: e2eNoRolesToken,
       E2E_NO_ROLES_EMAIL: e2eNoRolesEmail,
+      E2E_CONFIRMED_TOKEN: e2eConfirmedToken,
+      E2E_CONFIRMED_PHONE_TOKEN: e2eConfirmedPhoneToken,
       E2E_PORT: String(e2ePort),
       // RF-GE-10: the photos are read by the invented reader, as if a provider were chosen.
       AI_READER: "invented",
       // RF-US-13: an invented contact for Privacidad.
       CONTACT_EMAIL: "consultas@ejemplo.com",
+      // RF-LP-02 ADR-0049 §4: an invented project for the parser requests, copied at start; GitHub is invented too
+      // (server.mjs).
+      GITHUB_ISSUES_REPO: "ejemplo/pedidos-de-lectores",
       // RF-US-21: the owner's account, the invented user that already holds both fixed roles: no role changes.
       OWNER_EMAIL: "usuario1@ejemplo.com",
       // RF-US-14: read by the build, like the image's in deploy.yml: «Probar la demo» on Ingreso.
