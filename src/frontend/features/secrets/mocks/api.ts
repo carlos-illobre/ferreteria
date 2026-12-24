@@ -1,6 +1,6 @@
 // The mock backend of the secrets screen (P-23, ADR-0046, RF-CF-16): what api.ts exports, answered in memory. The
 // state comes from /secrets?secrets=<scenario> (secretsMockData). A key with «vencida» in it is refused as GitHub not
-// taking it, one with «sin-permiso» as lacking the issues, and one with «sin-respuesta» as GitHub not answering, as
+// taking it, one with «ghp_» as a classic token (ADR-0025 §4), one with «sin-permiso» as lacking the issues, and one with «sin-respuesta» as GitHub not answering, as
 // the server does with one that does not pass its test (ADR-0049 §3.5).
 import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
@@ -31,6 +31,7 @@ const withSecret = (id: SecretId, shown: SecretState): SecretsData => {
 
 const refusals: [string, SecretRefusal][] = [
   ["vencida", "rejected"],
+  ["ghp_", "wrongKind"],
   ["sin-permiso", "noAccess"],
   ["sin-respuesta", "unreachable"],
 ];

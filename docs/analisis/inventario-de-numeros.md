@@ -157,7 +157,7 @@ No se duplican: cada una los declara. Los de seguridad, en `securityLimits.ts`.
 | Direcciones recordadas antes de limpiar los intentos | `src/modules/signin/server/attempts.ts` (`pruneAt`) | 1000 | Limpieza de memoria |
 | Ventana de dispositivos a la vez y hora de las métricas (ADR-0024) | `src/backend/app/metrics.ts:30`, `src/backend/app/hourlyMetrics.ts:8` | 5 min, 1 h | Definición de los indicadores de RNF-20 |
 | Bytes de muestras en `X-Metrics` | `src/frontend/lib/http/httpMetrics.ts:5` | 200 | Tamaño de una cabecera |
-| Segundos que espera a GitHub | `src/backend/app/githubIssues.ts:38` | 30 s | Nadie espera en pantalla: lo pide una anomalía |
+| Segundos que espera a GitHub | `src/backend/app/githubIssues.ts` (`githubAnswerSeconds`) | 30 s | Nadie espera en pantalla: lo pide una anomalía, o el arranque después de escuchar |
 | Caracteres del cuerpo del *issue* y del nombre de la muestra | `src/backend/anomalies/parserIssue.ts:15`, `src/backend/anomalies/sampleName.ts:9` | 65 000, 100 | Límite de GitHub y del título |
 | Menos de medio peso queda pagado | `src/shared/customers/isPurchasePaid.ts:5` | $ 0,50 | Los montos se escriben al peso |
 | Tamaño y calidad de las fotos al achicarlas (ADR-0026 §1) | `src/frontend/lib/image/imageSizes.ts:9-15` | 800, 160, 320, 1600, 1366 px | Dudoso: van atados a los 5 MB y a la lectura de IA; nadie del local los puede juzgar |

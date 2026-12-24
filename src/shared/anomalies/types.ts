@@ -5,8 +5,18 @@ import type { anomalyKindsById } from "./anomalyCatalog";
 import type { askParserSchema, resolveAnomalySchema } from "./schemas";
 
 // The chip it is filtered by: a price, a sheet, the stock, a provisional product, the cash, an order or the photos
-// for the AI test.
-export type AnomalyKind = "price" | "parser" | "count" | "provisional" | "cash" | "order" | "photos";
+// for the AI test; and the kinds of other permissions (RF-AN-03, RF-AN-04): security, the backups and the app's errors.
+export type AnomalyKind =
+  | "price"
+  | "parser"
+  | "count"
+  | "provisional"
+  | "cash"
+  | "order"
+  | "photos"
+  | "security"
+  | "backup"
+  | "error";
 
 // Every anomaly Ferrebress registers (RF-AN-03), as its catalog declares it (one file per area in kinds/), and
 // what each one stores (anomaly.data): Anomalías reads it with the same schema.
@@ -30,10 +40,12 @@ export interface ShownExample {
   facts: [string, string][];
 }
 
-// What the anomaly shows to decide: two values side by side, an unread sheet, a suggested product, or the examples
-// for the AI test.
+// What the anomaly shows to decide: two values side by side, an unread sheet, a suggested product, the examples
+// for the AI test, or what is known of an error, a suspicious request or a backup (RF-AN-03, RF-AN-05): what it
+// means in words, its facts and, for an error, where in the code it failed, for whoever fixes the app.
 export type AnomalyDetail =
   | { type: "compare"; expected: ComparedValue; found: ComparedValue; note?: string }
+  | { type: "facts"; note: string; facts: [string, string][]; code?: string[] }
   | { type: "parser"; note: string; facts: [string, string][]; request?: ParserRequest }
   | { type: "match"; note: string; name: string; detail: string }
   | { type: "examples"; note: string; examples: ShownExample[] };
@@ -58,9 +70,19 @@ export interface Anomaly {
   // The two ways to resolve it: the suggested one and the other ("": only the suggested one).
   fix: string;
   alt: string;
-  // The app path of the operation it comes from.
+  // The app path of the operation it comes from; "" when there is none to open (an error, a suspicious request).
   origin: string;
   review: AnomalyReview | null;
+  // RF-AN-06: a kind that repeats, when it happened more than once: how many times and the last one («hoy 10:05»).
+  repeats?: AnomalyRepeats;
+  // RF-AN-04 RF-US-29: how this person reviews it, when not as always: after confirming who acts («confirm»: its
+  // kind's permission to review is exclusive), or not at all («none»: they see it without the permission to review).
+  reviewMode?: "confirm" | "none";
+}
+
+export interface AnomalyRepeats {
+  times: number;
+  last: string;
 }
 
 // GET /api/anomalies/anomalies: open ones first, then the reviewed or closed ones; newest first in each.

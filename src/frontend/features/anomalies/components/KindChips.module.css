@@ -1,0 +1,12 @@
+/* The kinds' chips and «Más», in one row. */
+@layer components {
+  .kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+  }
+  /* The chips flow with «Más», wrapping as one row. */
+  .group {
+    display: contents;
+  }
+}

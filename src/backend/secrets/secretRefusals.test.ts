@@ -3,6 +3,7 @@
 // does not answer (RNF-31). Each refusal goes to the audit, rejected with why (RF-AU-10). GitHub is an invented fetch.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { entriesOf, phraseOf } from "@backend/app/auditLogFixtures";
+import { secretSettings } from "@shared/secrets/secretSettings";
 import type { SaveSecretAnswer } from "@shared/secrets/types";
 import {
   deleteToken,
@@ -30,12 +31,67 @@ describe("the test before keeping the GitHub token", () => {
     ["it may read but not write the issues", { write: 403 }, "noAccess"],
     ["it is taken no longer when writing", { write: 401 }, "rejected"],
     ["GitHub fails (RNF-31)", { repository: 503 }, "unreachable"],
+    [
+      "S3 SRV-3: a 422 that does not name the missing title",
+      { writeBody: '{"message":"Validation Failed"}' },
+      "noAccess",
+    ],
+    ["S3 SRV-3: a 422 that is no JSON", { writeBody: "Unprocessable" }, "noAccess"],
+    ["S3 SRV-5: GitHub limiting the requests (429)", { repository: 429 }, "unreachable"],
+    ["S3 SRV-5: the limit when writing (429)", { write: 429 }, "unreachable"],
+    [
+      "S3 SRV-5: the limit as a 403 with none left",
+      { repository: 403, headers: { "x-ratelimit-remaining": "0" } },
+      "unreachable",
+    ],
+    [
+      "S3 SRV-5: the limit as a 403 that says when to retry",
+      { write: 403, headers: { "retry-after": "60" } },
+      "unreachable",
+    ],
+    [
+      "S3 SRV-5: a 403 that is no limit",
+      { repository: 403, headers: { "x-ratelimit-remaining": "12" } },
+      "noAccess",
+    ],
   ])("ADR-0049 §3.5: %s: not kept, and it says why", async (_, answers, refusal) => {
     const app = await secretsApp();
     fakeGithub(answers);
     const answer = await answerOf(await saveToken(app));
     expect(answer).toEqual({ isSaved: false, refusal });
     expect([await savedToken(app), await secretNotices(app.db)]).toEqual([undefined, []]);
+  });
+
+  it("S3 SRV-3: GitHub's schema check naming the missing title in its message proves the write too", async () => {
+    const app = await secretsApp();
+    fakeGithub({ writeBody: JSON.stringify({ message: 'Invalid request.\n\n"title" wasn\'t supplied.' }) });
+    expect(await answerOf(await saveToken(app))).toMatchObject({ isSaved: true });
+  });
+
+  it("ADR-0025 §4 (S3 SRV-2): a classic token is never kept, and GitHub is not even asked", async () => {
+    const app = await secretsApp();
+    const fetcher = fakeGithub();
+    expect(await answerOf(await saveToken(app, "ghp_inventado1234"))).toEqual({
+      isSaved: false,
+      refusal: "wrongKind",
+    });
+    expect([fetcher.mock.calls.length, await savedToken(app), await secretNotices(app.db)]).toEqual([
+      0,
+      undefined,
+      [],
+    ]);
+  });
+
+  it("S3 SRV-6: one deadline of secretTestSeconds for the whole test, shared by both requests", async () => {
+    const app = await secretsApp();
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    const fetcher = fakeGithub();
+    await saveToken(app);
+    expect(timeout.mock.calls).toEqual([[secretSettings.secretTestSeconds.initial * 1000]]);
+    const [first, second] = fetcher.mock.calls.map(([, init]) => init?.signal);
+    expect(first).toBe(timeout.mock.results[0]?.value);
+    expect(second).toBe(first);
+    timeout.mockRestore();
   });
 
   it("RNF-31: GitHub not answering within secretTestSeconds counts as unreachable", async () => {

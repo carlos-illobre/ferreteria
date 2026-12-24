@@ -5,6 +5,14 @@
     gap: var(--s3);
     align-items: center;
   }
+  .words {
+    display: grid;
+    justify-items: start;
+  }
+  /* RF-AN-06: how many times, under what it is about. */
+  .repeats {
+    margin-top: 6px;
+  }
   @media (max-width: 899px) {
     .title {
       font-size: 17px;

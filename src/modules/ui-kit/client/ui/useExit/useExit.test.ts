@@ -1,6 +1,6 @@
 // A window that closes leaves at once for the app, while a still copy of it plays the way out where it was, with the
 // same scroll, and goes away (ADR-0014); with the animations off it just goes. The copy keeps no id, so a window opened
-// again at once is the one its labels point to.
+// again at once is the one its labels point to; a hidden field's copy holds only as many dots as it showed (S3 PAN-4).
 import { h, render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,10 +15,17 @@ interface FakeLayer {
   attributes: Record<string, string>;
   next: FakeLayer[];
   isRemoved: boolean;
+  secrets: { value: string }[];
 }
 
-const layerOf = (scrolls: number[], classes: string[] = ["isIn"]): FakeLayer & Record<string, unknown> => {
+const layerOf = (
+  scrolls: number[],
+  classes: string[] = ["isIn"],
+  secrets: string[] = [],
+): FakeLayer & Record<string, unknown> => {
   const layer = {
+    // The hidden fields inside it, with what was typed (the browser copies a field's value with it).
+    secrets: secrets.map((value) => ({ value })),
     ids: [{ id: "secret-value" as string | null }],
     isConnected: true,
     scrolls: scrolls.map((scrollTop) => ({ scrollTop })),
@@ -27,10 +34,10 @@ const layerOf = (scrolls: number[], classes: string[] = ["isIn"]): FakeLayer & R
     next: [] as FakeLayer[],
     isRemoved: false,
     // Every element inside it, and those with an id.
-    querySelectorAll: (selector: string) =>
-      selector === "[id]"
-        ? layer.ids.map((each) => ({ removeAttribute: () => (each.id = null) }))
-        : layer.scrolls,
+    querySelectorAll: (selector: string) => {
+      if (selector === "[id]") return layer.ids.map((each) => ({ removeAttribute: () => (each.id = null) }));
+      return selector === 'input[type="password"]' ? layer.secrets : layer.scrolls;
+    },
     classList: {
       remove: (name: string) => layer.classes.delete(name),
       add: (name: string) => layer.classes.add(name),
@@ -44,6 +51,7 @@ const layerOf = (scrolls: number[], classes: string[] = ["isIn"]): FakeLayer & R
       layerOf(
         scrolls.map(() => 0),
         [...layer.classes],
+        layer.secrets.map(({ value }) => value),
       ),
   };
   return layer;
@@ -88,6 +96,14 @@ describe("useExit", () => {
     expect(copy.isRemoved).toBe(false);
     vi.advanceTimersByTime(1);
     expect(copy.isRemoved).toBe(true);
+  });
+
+  it("ADR-0049 §3.1 RF-CF-16 S3 PAN-4: the copy never holds what was typed in a hidden field: the same dots, nothing else", () => {
+    const layer = layerOf([], ["isIn"], ["github_pat_inventado1234", ""]);
+    showAndClose(layer, { isIn: "isIn", ms: 160 });
+    const [copy] = layer.next as [FakeLayer];
+    expect(copy.secrets.map(({ value }) => value)).toEqual(["•".repeat(24), ""]);
+    expect(layer.secrets[0]?.value).toBe("github_pat_inventado1234");
   });
 
   it("ADR-0014: when the way out is the way in backwards, the copy only loses the class that holds it", () => {

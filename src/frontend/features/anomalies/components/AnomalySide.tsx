@@ -1,5 +1,5 @@
-// CU-03 RF-AN-01 RF-AN-02 RF-US-22
-import type { JSX } from "preact";
+// CU-03 RF-AN-01 RF-AN-02 RF-AN-04 RF-AN-06 RF-US-22 RF-US-29
+import type { ComponentChildren, JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useNavigate } from "@lib/router/useNavigate";
 import {
@@ -12,23 +12,30 @@ import {
   Input,
   LinkButton,
 } from "@modules/ui-kit/client/ui/index";
-import { canDo } from "@domain/Access/canDo";
 import type { Anomaly } from "@shared/anomalies/types";
+import { anomalyKinds } from "../anomalyKinds";
+import { reviewOf } from "../reviewOf";
 import { useAnomalies } from "../useAnomalies";
+import { ConfirmNote } from "./ConfirmNote";
+import { ReviewNote } from "./ReviewNote";
 import { AnomalyDetail } from "./AnomalyDetail";
 import { AnomalyHead } from "./AnomalyHead";
 import { ResolveButtons, needsComment } from "./ResolveButtons";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./AnomalySide.module.css";
 
-// Who and when, and the way to the operation it comes from (RF-AN-01).
+// Who and when (the first time and the last, RF-AN-06), and the way to the operation it comes from, if any (RF-AN-01).
 const Origin = ({ anomaly }: { anomaly: Anomaly }): JSX.Element => {
   const navigate = useNavigate();
-  const rows = [
-    ["Cuándo", anomaly.when],
-    ["Quién", anomaly.who],
-    ["Dónde", <LinkButton onClick={() => navigate(anomaly.origin)}>Abrir la operación</LinkButton>],
-  ] as const;
+  const rows: [string, ComponentChildren][] = [[anomaly.repeats ? "La primera vez" : "Cuándo", anomaly.when]];
+  if (anomaly.repeats) rows.push(["La última", anomaly.repeats.last]);
+  rows.push(["Quién", anomaly.who]);
+  if (anomaly.origin)
+    rows.push([
+      "Dónde",
+      <LinkButton onClick={() => navigate(anomaly.origin)}>Abrir la operación</LinkButton>,
+    ]);
+
   return (
     <Disclosure summary="Origen" value={`${anomaly.when} · ${anomaly.who}`} isInCard>
       <Facts rows={rows} />
@@ -54,7 +61,10 @@ const Comment = (props: {
         id="anomaly-comment"
         rows={3}
         value={props.value}
-        placeholder="Por ejemplo: llamé al proveedor y quedó en mandar la lista nueva"
+        placeholder={
+          anomalyKinds[props.anomaly.kind].hint ??
+          "Por ejemplo: llamé al proveedor y quedó en mandar la lista nueva"
+        }
         onInput={props.onInput}
       />
     )}
@@ -62,10 +72,11 @@ const Comment = (props: {
 );
 
 // The open anomaly; a new one pops in.
-// RF-US-22: resolving it, and its comment, ask for «Resolver anomalías»; how it was resolved, anyone who sees it.
+// RF-AN-04 RF-US-22: resolving it, and its comment, ask for its kind's permission to review (one that is exclusive
+// says it asks to confirm who acts, RF-US-29); how it was resolved, anyone who sees it.
 const SideCard = ({ anomaly }: { anomaly: Anomaly }): JSX.Element => {
   const [comment, setComment] = useState("");
-  const canResolve = canDo("anomalies.resolve");
+  const canResolve = reviewOf(anomaly) !== "none";
   return (
     <Card
       tag="aside"
@@ -73,13 +84,21 @@ const SideCard = ({ anomaly }: { anomaly: Anomaly }): JSX.Element => {
       isPop
       isFootStacked
       isFootLoose
-      foot={(canResolve || anomaly.review) && <ResolveButtons anomaly={anomaly} comment={comment} />}
+      foot={
+        (canResolve || anomaly.review) && (
+          <>
+            <ConfirmNote anomaly={anomaly} />
+            <ResolveButtons anomaly={anomaly} comment={comment} />
+          </>
+        )
+      }
     >
       <CardBody gap="s4">
         <AnomalyHead anomaly={anomaly} />
         <AnomalyDetail anomaly={anomaly} />
         <Origin anomaly={anomaly} />
         {(canResolve || anomaly.review) && <Comment anomaly={anomaly} value={comment} onInput={setComment} />}
+        <ReviewNote anomaly={anomaly} />
       </CardBody>
     </Card>
   );

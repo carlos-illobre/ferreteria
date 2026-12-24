@@ -1,12 +1,16 @@
-/* The row of chips and the date above the list. */
+/* The row of chips and, under it, the date and how many there are, above the list. */
 @layer components {
   .tools {
+    display: grid;
+    gap: var(--s2);
+  }
+  .row {
     display: flex;
     align-items: center;
     gap: var(--s2);
   }
   .count {
-    margin-left: auto;
+    white-space: nowrap;
   }
   .when {
     flex: none;
