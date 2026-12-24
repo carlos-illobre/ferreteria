@@ -25,6 +25,20 @@ const savedVersions = async (db: Kysely<BpmnTables>): Promise<number[]> =>
   (await listVersions(db, "d1")).map(({ version }) => version);
 
 describe("saveDiagramXml", () => {
+  it("S6 SRV-7 RF-PN-07: the same drawing saved again makes no version: the earlier ones stay", async () => {
+    const db = await bpmnTestDb();
+    await addDiagram(db, "d1");
+    await save(db, { version: 1, source: drawing(2) });
+    expect(await save(db, { version: 2, source: drawing(2) })).toEqual({
+      id: "d1",
+      version: 2,
+      notices: [],
+      versionsRemoved: 0,
+    });
+    expect(await savedVersions(db)).toEqual([1]);
+    expect((await readDiagram(db, "d1")).version).toBe(2);
+  });
+
   it("S6 SRV-1 RF-PN-08: a save over another version is refused before the file is read", async () => {
     const db = await bpmnTestDb();
     await addDiagram(db, "d1");

@@ -3,6 +3,7 @@
 // diagram changes only if it is still at the version the screen opened (else 409 diagram_changed, and nothing
 // changes); the versions past limits.versionsKept go now, counted in versionsRemoved (lowering the number removes
 // nothing until a diagram is saved); and the total room counts what came and what went (409 diagrams_space_full).
+// The same drawing as the current one is no new version (S6 SRV-7).
 import type { DiagramRef } from "../shared/diagramSchemas";
 import type { BpmnNotice } from "../shared/types";
 import type { BpmnWrite } from "./bpmnWrite";
@@ -66,12 +67,16 @@ export const saveDiagramXml = async (
   // SRV-1: a diagram gone or saved by someone else meanwhile is refused before the file is read, written and measured.
   const current = await write.db
     .selectFrom("bpmn_diagram")
-    .select(["xml", "xml_bytes", "updated_at", "updated_by", "version"])
+    .select(["xml", "xml_bytes", "xml_sha256", "updated_at", "updated_by", "version"])
     .where("id", "=", id)
     .executeTakeFirst();
   if (!current) throw diagramRefusals.notFound();
   if (current.version !== version) throw diagramRefusals.changed();
   const written = await writtenXml(write, source);
+  // S6 SRV-7: the same drawing again (its SHA-256) is no new version, so pressing «Guardar» again never pushes the
+  // earlier versions out.
+  if (written.xmlSha256 === current.xml_sha256)
+    return { id, version, notices: written.notices, versionsRemoved: 0 };
   await replaceXml(write, { id, version }, written);
   await write.db
     .insertInto("bpmn_diagram_version")
