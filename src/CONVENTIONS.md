@@ -153,7 +153,9 @@ of its requirement.
   `saveWithUndo`, `saveOrRetry`, `showFailure`): `ui/index` loads every component, which needs a page.
 - A save that fails: `showFailure` (RF-GE-02) with «Reintentar»; what is on screen is not lost. A service's key is never
   retried from a notice: its load window says it failed and keeps it (ADR-0049 §3). «Salir», an account taken away and
-  another account coming in drop every «Reintentar» (`dropFailures`): it would go in the name of whoever is in. A change already on
+  another account coming in drop every «Reintentar» (`dropFailures`): it would go in the name of whoever is in.
+  What waits for its «Deshacer» (`waitingSends`) goes at once on «Salir», before the session ends (`sendWaiting`), and
+  is dropped unsent when another account comes in or the account is taken away (`dropWaiting`; ADR-0027 §3). A change already on
   screen is saved with `saveOrRetry(save, { text, retriedText })`, which shows it. A change that may need to
   confirm who acts (RF-US-29) passes `revert` too: the person not confirming fails the request as `cancelled`, and
   `saveOrRetry` (and `sendWithUndo`, with its `undo`) puts the screen back without any notice.

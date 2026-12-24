@@ -8,6 +8,8 @@ import { signal } from "@preact/signals";
 import { isTopPage } from "@lib/frame/isTopPage";
 import { HttpError } from "@lib/http/HttpError";
 import { dropFailures } from "@modules/ui-kit/client/ui/Toast/dropFailures";
+import { dropWaiting } from "@modules/ui-kit/client/ui/Toast/dropWaiting";
+import { sendWaiting } from "@modules/ui-kit/client/ui/Toast/sendWaiting";
 import { useViewport } from "@modules/ui-kit/client/ui/useViewport/useViewport";
 import { myPermissions } from "@domain/Access/myPermissions";
 import { canDo } from "@domain/Access/canDo";
@@ -75,6 +77,7 @@ const goHome = (): void => {
 // of it before leaving, and opens Ingreso. It may hear it from a request and from the event channel at once.
 const leaveRemoved = async (): Promise<void> => {
   dropFailures();
+  dropWaiting();
   forgetKeptSale();
   await forgetCatalog();
   if (isTopPage()) toIngreso();
@@ -132,12 +135,16 @@ const ensureLoaded = (): void => {
 
 // «Salir»: the session ends on the server too; without connection, the screen leaves all the same. RNF-29: what
 // the user left in the browser (the sale in progress, the catalog with its costs) goes with it; so does every save
-// left to retry, which would go in the name of whoever comes in next (S3 PAN-1).
+// left to retry, which would go in the name of whoever comes in next (S3 PAN-1). ADR-0027 §3: what still waits for
+// its «Deshacer» was already done for the person: it goes first, while the session is theirs. If it fails, its
+// notice stays with «Reintentar», for this person only: another account drops it (followAccount; RF-US-10).
 const signOut = (): void => {
   dropFailures();
   forgetKeptSale();
   void forgetCatalog();
-  void deleteSession().catch(() => undefined);
+  void sendWaiting()
+    .then(deleteSession)
+    .catch(() => undefined);
 };
 
 export const session = {

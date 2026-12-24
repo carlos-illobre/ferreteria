@@ -27,6 +27,9 @@ obligatorio en el MVP: se puede quitar si es caro. Hay dos tipos de acción con 
 3. **Operaciones que crean registros:** el cliente muestra el resultado al instante, retiene el pedido
    **5 segundos** (lo que dura el aviso) y recién entonces lo manda; Deshacer lo descarta sin mandarlo.
    Si la pestaña se oculta o se cierra, lo pendiente se manda en ese momento (`fetch` con `keepalive`).
+   Con «Salir», lo pendiente se manda primero y después se cierra la sesión; si no se pudo mandar, queda su aviso con
+   «Reintentar», que sirve solo si vuelve a entrar la misma persona. Si entra otra cuenta, o la cuenta se da de baja,
+   lo pendiente se descarta sin mandarse: nunca sale a nombre de otra persona.
    Una sola función en el cliente, al lado de `saveWithUndo`.
 4. Si el envío diferido falla, aparece un aviso que no se cierra solo, con «Reintentar», aunque el
    usuario ya esté en otra tarea; lo pendiente queda en memoria mientras la aplicación esté abierta
