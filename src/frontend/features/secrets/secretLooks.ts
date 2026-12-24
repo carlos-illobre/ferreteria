@@ -26,6 +26,8 @@ export const secretLooks: Record<SecretId, SecretLook> = {
     without: "Sin ella no se pueden pedir lectores para planillas nuevas.",
     refusals: {
       rejected: "GitHub no aceptó esta clave: está vencida o mal copiada. No se guardó.",
+      wrongKind:
+        "Esta clave de GitHub es de las clásicas, que abren todos tus proyectos. Hace falta una «fine-grained», solo para el proyecto de los pedidos (empieza con github_pat_). No se guardó.",
       noAccess:
         "Esta clave no puede anotar pedidos en el proyecto de GitHub de los pedidos: le falta ese permiso. No se guardó.",
       unreachable: "No pudimos hablar con GitHub para probarla. No se guardó: probá de nuevo en un rato.",

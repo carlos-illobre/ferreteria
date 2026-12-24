@@ -49,6 +49,62 @@ describe("startServer", () => {
     await server.close();
   });
 
+  it("S3 SRV-4: what a start task leaves for after listening runs once serving, and never holds the start", async () => {
+    let finish = (): void => undefined;
+    let ended = (): void => undefined;
+    const isEnded = new Promise<void>((done) => (ended = done));
+    const ran: string[] = [];
+    const slow = (work: Promise<void>) => async (): Promise<void> => {
+      ran.push("slow");
+      await work;
+    };
+    const modules: FeatureModules = {
+      routes: {},
+      publicRoutes: {},
+      onStart: {
+        "../slow/onStart.ts": { onStart: async () => slow(new Promise((done) => (finish = done))) },
+        "../after/onStart.ts": {
+          onStart: async () => async () => {
+            ran.push("after");
+            ended();
+          },
+        },
+      },
+    };
+    const server = await startServer(config(dataFile()), modules, () => new Date());
+    const health = await fetch(`http://127.0.0.1:${String(server.port)}/api/health`);
+    expect([health.status, ran]).toEqual([200, ["slow"]]);
+    finish();
+    await isEnded;
+    expect(ran).toEqual(["slow", "after"]);
+    await server.close();
+  });
+
+  it("S3 SRV-4: one failing after listening does not stop the next one nor the server", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    let reached = (): void => undefined;
+    const isReached = new Promise<void>((done) => (reached = done));
+    const modules: FeatureModules = {
+      routes: {},
+      publicRoutes: {},
+      onStart: {
+        "../failing/onStart.ts": {
+          onStart: async () => () => Promise.reject(new Error("GitHub no contesta")),
+        },
+        "../next/onStart.ts": { onStart: async () => async () => reached() },
+      },
+    };
+    const server = await startServer(config(dataFile()), modules, () => new Date());
+    await isReached;
+    expect(errors).toHaveBeenCalledWith(
+      "A start task's work after listening failed:",
+      new Error("GitHub no contesta"),
+    );
+    expect((await fetch(`http://127.0.0.1:${String(server.port)}/api/health`)).status).toBe(200);
+    errors.mockRestore();
+    await server.close();
+  });
+
   it("ADR-0043 §3: on a socket it replaces a stale one, lets its group connect (660) and serves there", async () => {
     const socket = join(mkdtempSync(join(tmpdir(), "ferrebress-socket-")), "http.sock");
     // A socket a killed run left behind: the path exists, nobody serves it.

@@ -25,17 +25,31 @@ export interface GithubAnswers {
   // GET of the repository, and whether its issues are on.
   repository?: number;
   hasIssues?: boolean;
-  // POST of an issue without a title: 422 once the token may write.
+  // POST of an issue without a title: 422 naming the missing title once the token may write.
   write?: number;
+  writeBody?: string;
+  // The headers of every answer (GitHub's rate limit).
+  headers?: Record<string, string>;
 }
 
-export const fakeGithub = ({ repository = 200, hasIssues = true, write = 422 }: GithubAnswers = {}): Mock<
-  typeof fetch
-> => {
+const missingTitle = JSON.stringify({
+  message: "Validation Failed",
+  errors: [{ resource: "Issue", code: "missing_field", field: "title" }],
+});
+
+export const fakeGithub = (answers: GithubAnswers = {}): Mock<typeof fetch> => {
+  const { repository, hasIssues, write, writeBody, headers } = {
+    repository: 200,
+    hasIssues: true,
+    write: 422,
+    writeBody: missingTitle,
+    headers: {},
+    ...answers,
+  };
   const fetcher = vi.fn<typeof fetch>(async (_, init) =>
     init?.method === "POST"
-      ? new Response(JSON.stringify({ message: "Validation Failed" }), { status: write })
-      : new Response(JSON.stringify({ has_issues: hasIssues }), { status: repository }),
+      ? new Response(writeBody, { status: write, headers })
+      : new Response(JSON.stringify({ has_issues: hasIssues }), { status: repository, headers }),
   );
   vi.stubGlobal("fetch", fetcher);
   return fetcher;

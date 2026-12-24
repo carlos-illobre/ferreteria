@@ -57,16 +57,22 @@
    1. **Solo de escritura:** nunca se muestran de vuelta, ni enteros ni en parte. La pantalla dice «Cargada el
       `<fecha>`» con «Reemplazar» y «Borrar».
    2. **Fuera de la base:** cada uno en su archivo de `data/secrets/`, así nunca entra en una copia ni en un registro.
-      El servidor lo escribe con un nombre temporal y lo renombra, para no dejarlo a medias.
+      El servidor lo escribe con un nombre temporal y lo renombra, para no dejarlo a medias; al arrancar borra los
+      temporales de una escritura cortada. Nunca lee ni escribe a través de un enlace simbólico.
    3. **Permiso exclusivo con confirmación** (ADR-0047 §8).
    4. **Aviso en la aplicación en cada cambio** (cargado, reemplazado o borrado; qué secreto, nunca su valor) a
       **todos** los que tienen el permiso de esa pantalla de secretos, no solo a quien lo hizo: así los demás ven lo
-      que hace una sesión robada. Es un tipo de «Avisos por permiso» (ADR-0047 §9, declarado en
-      `src/shared/notices/noticeKinds.ts`): aparece arriba de la pantalla de secretos, para quienes tienen su
+      que hace una sesión robada. El archivo cambia junto con su aviso: si algo falla en el camino, el secreto queda
+      como estaba y no hay aviso. Los cambios de un mismo secreto van de a uno. Es un tipo de «Avisos por permiso»
+      (ADR-0047 §9, declarado en `src/shared/notices/noticeKinds.ts`): aparece arriba de la pantalla de secretos, para quienes tienen su
       permiso, y desaparece solo a los `noticeDays` días.
    5. **Se valida antes de guardar:** una clave de IA, con un pedido barato al proveedor; el token de GitHub, leyendo
       el repositorio de `GITHUB_ISSUES_REPO` y su permiso de *issues*; el de Drive llega validado por Google. Si no
-      pasa, no se guarda y se dice por qué.
+      pasa, no se guarda y se dice por qué. El token de GitHub tiene que ser *fine-grained* (empieza con
+      `github_pat_`, ADR-0025 §4): uno clásico se rechaza sin preguntarle a GitHub. El permiso de escribir se prueba
+      con un *issue* sin título, y solo cuenta el 422 que nombra el título que falta. Toda la prueba tiene un solo
+      tope, `secretTestSeconds`, y GitHub limitando los pedidos (429, o 403 por el límite) cuenta como que no
+      contestó.
    6. **El archivo manda sobre `env`** cuando están los dos: un secreto que se cargó en `env` en una instalación vieja
       sigue andando hasta que se carga desde Administración.
 4. **Grupo 3: ajustes públicos en la base**, con el permiso común de su pantalla y sin resguardos de secreto (no lo
