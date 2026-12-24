@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-celular-presencia/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
