@@ -3,7 +3,8 @@
 // per signature that counts, without a user. It keeps where (the route as declared, or the task), the name, the
 // message through redactText, up to 8 own frames (relative to the server's folder) and the version: never the body,
 // the query, the headers, the session nor an email. It never throws: if the database is what fails, only the host's
-// log remains. Call it outside the request's transaction, once that rolled back.
+// log remains. Past the limit of writes an hour of one error it writes nothing. Call it outside the request's
+// transaction, once that rolled back.
 import type { Kysely } from "kysely";
 import { serverSignature } from "../shared/errorSignature";
 import { genericKindIds } from "../shared/genericKinds";
@@ -12,6 +13,7 @@ import { stackFrames, type StackFrame } from "../shared/stackFrames";
 import type { AnomalySetup } from "./anomalySetup";
 import { errorKey } from "./errorKey";
 import { openAnomaly } from "./openAnomaly";
+import type { ReportLimiter } from "./reportLimiter";
 import type { AnomalyTables } from "./tables";
 
 export interface ServerErrorEvent {
@@ -19,7 +21,9 @@ export interface ServerErrorEvent {
   where: string;
   error: unknown;
   version: string;
+  // What the request was answered; 0 when nobody waited for an answer (a task).
   status: number;
+  limiter: ReportLimiter;
   now: Date;
 }
 
@@ -31,16 +35,22 @@ const relative = (file: string): string => {
   return path.startsWith(folder) ? path.slice(folder.length) : path.slice(path.lastIndexOf("/") + 1);
 };
 
+// The stack starts with the message, which may bring lines that look like frames: they are read only after it.
+const stackAfterMessage = ({ stack = "", message }: Error): string => {
+  const at = stack.indexOf(message);
+  return at < 0 ? "" : stack.slice(at + message.length);
+};
+
 const detailsOf = ({ where, error, version, status }: ServerErrorEvent) => {
   // Something thrown that is not an Error has no stack of its own.
   const failure = error instanceof Error ? error : { name: typeof error, message: String(error), stack: "" };
-  const frames = stackFrames(failure.stack)
+  const frames = stackFrames(stackAfterMessage(failure))
     .filter(isOwn)
     .slice(0, 8)
     .map(({ file, fn }) => ({ file: relative(file).slice(0, 120), fn: fn.slice(0, 80) }));
-  const name = failure.name.slice(0, 60);
+  const name = redactText(failure.name, 60);
   const message = redactText(failure.message, 300);
-  return { where, name, message, frames, version, status };
+  return { where, name, message, frames, version: version.slice(0, 40), status };
 };
 
 export const recordServerError = async (
@@ -57,9 +67,11 @@ export const recordServerError = async (
       data.name,
       data.frames.map(({ fn }) => fn),
     );
+    const key = errorKey(signature);
+    if (event.limiter.take(key, event.now) > setup.limits.recordsPerCaseHour) return;
     await openAnomaly(db, setup, {
       kind,
-      key: errorKey(signature),
+      key,
       data,
       subject: data.where,
       originId: null,

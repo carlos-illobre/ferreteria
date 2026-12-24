@@ -3,7 +3,8 @@
 import type { ComponentChildren, JSX } from "preact";
 import { MiniStat, Pill, type IconName } from "@modules/ui-kit/client/ui/index";
 import type { BackupRunShown } from "@shared/backup/types";
-import { durationText, sizeText } from "../backupTexts";
+import { sizeText } from "@shared/backup/sizeText";
+import { durationText } from "../backupTexts";
 import { useBackup } from "../useBackup";
 import styles from "./CopyStats.module.css";
 

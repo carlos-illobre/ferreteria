@@ -2,10 +2,11 @@
 import { expect, it } from "vitest";
 import { defaultErrorLimits } from "./defaultErrorLimits";
 
-it("RF-AN-07: 20 reports per session and hour, 50 new screen errors a day, 4 KB per report", () => {
+it("RF-AN-07: 20 reports per session and hour, 50 new screen errors a day, 4 KB per report, 60 writes of one case an hour", () => {
   expect(defaultErrorLimits).toEqual({
     reportsPerSessionHour: 20,
     newScreenErrorsPerDay: 50,
     reportBytes: 4096,
+    recordsPerCaseHour: 60,
   });
 });

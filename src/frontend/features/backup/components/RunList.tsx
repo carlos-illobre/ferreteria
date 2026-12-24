@@ -4,7 +4,8 @@ import type { JSX } from "preact";
 import { List, ListItem, Pill, Tile } from "@modules/ui-kit/client/ui/index";
 import type { IconName } from "@modules/ui-kit/client/ui/index";
 import type { BackupRunShown } from "@shared/backup/types";
-import { runTitle, sizeText } from "../backupTexts";
+import { sizeText } from "@shared/backup/sizeText";
+import { runTitle } from "../backupTexts";
 import { useBackup } from "../useBackup";
 import styles from "./RunList.module.css";
 

@@ -3,6 +3,7 @@
 // nothing connected there is nothing to do nor to tell.
 import type { Kysely } from "kysely";
 import type { BackupConnection } from "@shared/backup/types";
+import { auditSummary } from "@backend/app/audit";
 import { openNotice } from "@backend/app/openNotice";
 import { deleteSecret, readSecret } from "@backend/app/secretFiles";
 import type { Database } from "@backend/db/schema";
@@ -20,7 +21,10 @@ export interface DriveDisconnect {
 
 export const disconnectDrive = async (d: DriveDisconnect): Promise<{ connection: BackupConnection }> => {
   const token = await readSecret(d.secretsDir, "drive-token", {});
-  if (token === undefined) return { connection: "disconnected" };
+  if (token === undefined) {
+    auditSummary({ rejected: "not_connected" });
+    return { connection: "disconnected" };
+  }
   await driveGoogle.revoke(d.deps, token);
   await deleteSecret(d.secretsDir, "drive-token");
   const who = await personName(d.db, d.userId);

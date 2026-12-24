@@ -12,6 +12,8 @@ import { startBackupRun } from "./startBackupRun";
 const now = new Date("2026-12-16T15:00:00.000Z");
 const later = new Date("2026-12-16T15:02:00.000Z");
 
+const anomaly = async (): Promise<null> => null;
+
 // Each row's reason as the screen writes it.
 const shown = async (db: Kysely<Database>): Promise<object[]> => {
   const rows = await db.selectFrom("backup_run").selectAll().orderBy("id").execute();
@@ -29,7 +31,13 @@ describe("reportBackupProblem", () => {
   it("RF-CF-13: a copy that failed ends with why, in plain words", async () => {
     const { db } = await testApp();
     const runId = await startBackupRun(db, { run: { operation: "copy", copyKind: "diaria" }, now });
-    await reportBackupProblem(db, { runId: runId ?? "", reason: "wrongFolder", params: {}, now: later });
+    await reportBackupProblem(db, {
+      runId: runId ?? "",
+      reason: "wrongFolder",
+      params: {},
+      now: later,
+      anomaly,
+    });
     expect(await shown(db)).toEqual([
       {
         operation: "copy",
@@ -43,7 +51,7 @@ describe("reportBackupProblem", () => {
 
   it("RF-CF-13: an alert without a run is a row of its own, with its parameters", async () => {
     const { db } = await testApp();
-    await reportBackupProblem(db, { reason: "uncopiedChanges", params: { hours: 6 }, now });
+    await reportBackupProblem(db, { reason: "uncopiedChanges", params: { hours: 6 }, now, anomaly });
     expect(await shown(db)).toEqual([
       {
         operation: "alert",
@@ -58,6 +66,6 @@ describe("reportBackupProblem", () => {
   it("RF-CF-13: parameters that do not fit the reason are refused, so a text never shows a stray value", async () => {
     const { db } = await testApp();
     const params = { copy: "x".repeat(101) };
-    await expect(reportBackupProblem(db, { reason: "testDamaged", params, now })).rejects.toThrow();
+    await expect(reportBackupProblem(db, { reason: "testDamaged", params, now, anomaly })).rejects.toThrow();
   });
 });
