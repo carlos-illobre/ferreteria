@@ -13,6 +13,8 @@ import { sendWaiting } from "@modules/ui-kit/client/ui/Toast/sendWaiting";
 import { useViewport } from "@modules/ui-kit/client/ui/useViewport/useViewport";
 import { myPermissions } from "@domain/Access/myPermissions";
 import { canDo } from "@domain/Access/canDo";
+import { accountMark } from "@domain/KeptForPerson/accountMark";
+import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
 import { forgetCatalog } from "@domain/DeviceCatalog/deviceCatalog";
 import {
   deleteSession,
@@ -75,6 +77,7 @@ const goHome = (): void => {
 // RF-US-31: the account was taken away (Administración): the device forgets what «Salir» would take (RNF-29), all
 // of it before leaving, and opens Ingreso. It may hear it from a request and from the event channel at once.
 const leaveRemoved = async (): Promise<void> => {
+  whoIsIn.value = null;
   dropFailures();
   dropWaiting();
   forgetKeptSale();
@@ -89,6 +92,8 @@ const signedIn = (signedInAccount: SignedInAccount): void => {
   followAccount({ email: user.value.email, permissions: myPermissions.value }, signedInAccount);
   user.value = signedInAccount.account;
   myPermissions.value = new Set(signedInAccount.permissions);
+  // S6 UI-2: from now on, what this tab kept comes back only if it is this account's (personValue).
+  whoIsIn.value = accountMark(signedInAccount.account.email);
 };
 
 // RF-US-24: the menu, the actions and the screen redraw with what the person may do now; the menu's numbers too.
@@ -149,6 +154,8 @@ const ensureLoaded = (): void => {
 // its «Deshacer» was already done for the person: it goes first, while the session is theirs. If it fails, its
 // notice stays with «Reintentar», for this person only: another account drops it (followAccount; RF-US-10).
 const signOut = (): void => {
+  // S6 UI-4: nothing more is kept for the person while the screen is still up for a moment.
+  whoIsIn.value = null;
   dropFailures();
   forgetKeptSale();
   forgetKeptDrawing();

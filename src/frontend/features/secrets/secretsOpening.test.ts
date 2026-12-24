@@ -2,6 +2,8 @@
 // key is typed once; on the computer that goes to Google and back, and the window that waited opens by itself. The
 // tab remembers which key, never a value.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { accountMark } from "@domain/KeptForPerson/accountMark";
+import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
 import { httpFailure } from "@lib/http/httpFailure";
 import { isCancelledRequest } from "@lib/http/isCancelledRequest";
 import { toastSettings } from "@modules/ui-kit/client/ui/Toast/toastSettings";
@@ -28,6 +30,14 @@ afterEach(() => {
   toastList.value = [];
 });
 
+// S6 UI-2: what the tab keeps is for the account the server said is in (personValue).
+beforeEach(() => {
+  whoIsIn.value = accountMark("usuario1@ejemplo.com");
+});
+afterEach(() => {
+  whoIsIn.value = null;
+});
+
 describe("opening the load window (RF-US-29)", () => {
   it("RF-US-29: it opens once the person confirmed who acts, and remembers nothing", async () => {
     const store = await asking("load");
@@ -50,7 +60,10 @@ describe("opening the load window (RF-US-29)", () => {
   it("RF-US-29: back from confirming with Google, the window that waited opens by itself, once", async () => {
     vi.mocked(api.saveSecretReady).mockReturnValueOnce(new Promise(() => undefined));
     void loaded().ask({ kind: "load", id: "githubIssuesToken" });
-    expect(valuesOf(device)).toEqual(["githubIssuesToken"]);
+    // Only which key, and whose (S6 UI-2), never a value.
+    expect(valuesOf(device).map((kept) => (JSON.parse(kept) as { value: string }).value)).toEqual([
+      "githubIssuesToken",
+    ]);
     const back = loaded();
     await back.resume();
     expect([back.asking.value?.kind, valuesOf(device)]).toEqual(["load", []]);

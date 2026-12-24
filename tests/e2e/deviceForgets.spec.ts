@@ -18,8 +18,11 @@ const catalogDbs = (page: Page): Promise<string[]> =>
 
 const keptLines = (page: Page): Promise<number | null> =>
   page.evaluate((key) => {
+    // Kept with whose it is (personValue, S6 UI-2): { who, value }.
     const kept = sessionStorage.getItem(key);
-    return kept === null ? null : (JSON.parse(kept) as { lines: unknown[] }).lines.length;
+    if (kept === null) return null;
+    const { value } = JSON.parse(kept) as { value: string };
+    return (JSON.parse(value) as { lines: unknown[] }).lines.length;
   }, SALE);
 
 const newPage = async (browser: Browser): Promise<Page> =>

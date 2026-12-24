@@ -1,11 +1,13 @@
 // What Procesos keeps and brings in (RF-GE-04, RF-PN-06, RF-PN-11, RNF-29): the unsaved drawing comes back after
 // «Actualizar», read again like any file, and «Salir» forgets it; a file brought in is checked before it is read.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { accountMark } from "@domain/KeptForPerson/accountMark";
+import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
 import { myPermissions } from "@domain/Access/myPermissions";
 import { emptyModel } from "@modules/bpmn/shared/emptyModel";
 import type { BpmnRead } from "@modules/bpmn/shared/types";
 import { memoryStorage } from "@modules/ui-kit/client/storage/memoryStorage";
-import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
+import { personValue } from "@domain/KeptForPerson/personValue";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { bringFile } from "./bringFile";
 import { canvasLimits } from "./canvasLimits";
@@ -20,7 +22,15 @@ vi.mock("@lib/dev/mockDelay", () => ({
 resetEachTest();
 beforeEach(() => vi.stubGlobal("sessionStorage", memoryStorage({ length: 0 } as Storage)));
 
-const kept = (): string | null => sessionValue.read(keptDrawingKey);
+const kept = (): string | null => personValue.read(keptDrawingKey);
+
+// S6 UI-2: what the tab keeps is for the account the server said is in (personValue).
+beforeEach(() => {
+  whoIsIn.value = accountMark("usuario1@ejemplo.com");
+});
+afterEach(() => {
+  whoIsIn.value = null;
+});
 
 describe("the unsaved drawing", () => {
   it("RF-GE-04: kept while it changes and opened again in the editor, over the version it was drawn on", async () => {
@@ -60,7 +70,7 @@ describe("the unsaved drawing", () => {
     },
     { name: "of a diagram no longer there", value: JSON.stringify({ id: "gone", version: 1, xml: "" }) },
   ])("RF-PN-11: what comes back is read again: $name opens nothing and is forgotten", async ({ value }) => {
-    sessionValue.write(keptDrawingKey, value);
+    personValue.write(keptDrawingKey, value);
     expect(await recoverDrawing(await loaded())).toBe(false);
     expect(kept()).toBeNull();
   });
