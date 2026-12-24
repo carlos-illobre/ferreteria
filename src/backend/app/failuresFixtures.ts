@@ -59,6 +59,6 @@ export const storedFailures = async ({ db }: Pick<TestApp, "db">): Promise<Store
     .execute();
   return rows.map(({ data, ...row }) => ({
     ...row,
-    data: JSON.parse(data ?? "{}") as StoredFailure["data"],
+    data: JSON.parse(String(data)) as StoredFailure["data"],
   }));
 };
