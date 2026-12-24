@@ -1,5 +1,5 @@
-// P-21 CU-21 RF-AU-19 ADR-0050 §9: what Actividad shows, already in words (the server names tables, fields, records
-// and roles, and forms amounts and quantities): the screen knows no table. The type's phrase, group, icon and tone
+// P-21 CU-21 RF-AU-19 ADR-0050 §9: what Actividad shows, as GET /api/audit/* answers it, already in words (the server
+// names tables, fields, records and roles, and forms amounts and quantities): the screen knows no table. The type's phrase, group, icon and tone
 // come from @shared/audit/auditTypeCatalog with the entry's summary.
 import type { AuditEntrySummary } from "@modules/audit/shared/types";
 
@@ -83,10 +83,12 @@ export interface ActivityFilters {
   outcome: ActivityOutcome;
 }
 
-// A page of the list, the newest first; hasMore: there are older ones.
+// A page of the list, the newest first; hasMore: there are older ones. The first page the screen asks for also
+// brings what the filters offer.
 export interface ActivityPage {
   items: readonly ActivityItem[];
   hasMore: boolean;
+  choices?: ActivityChoices;
 }
 
 // What the filters offer: the people who acted and what was touched; today, the business day (ISO) the dates count

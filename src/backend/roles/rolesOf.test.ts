@@ -36,6 +36,7 @@ describe("GET /api/roles/roles", () => {
       "backups.manage",
       "secrets.manage",
       "fixed.editAdmin",
+      "audit.manage",
     ]);
     expect(roles[1]?.description).toBe(fixedRoleTexts.admin);
     expect(roles[2]).toMatchObject({ description: "", permissions: ["sell.charge", "products.view"] });

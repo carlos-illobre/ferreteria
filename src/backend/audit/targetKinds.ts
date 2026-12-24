@@ -1,0 +1,32 @@
+// The kinds of target of Ferrebress's audit tables, in words (ADR-0050 §1.2, RF-AU-19): «Producto», «Cliente»… and,
+// for those that may be renamed or deleted, where their name of today is: a customer or a supplier has no name in the
+// record (§8), so the screen only ever sees today's.
+export interface TargetKind {
+  name: string;
+  // The table and column of its name today, by its id.
+  today?:
+    | { table: "customer" | "supplier" | "product" | "role"; column: "name" }
+    | { table: "authorized_user"; column: "email" };
+}
+
+const named = (table: "customer" | "supplier" | "product" | "role") => ({ table, column: "name" }) as const;
+
+export const targetKinds: Readonly<Record<string, TargetKind>> = {
+  anomaly: { name: "Anomalía" },
+  cashRegister: { name: "Caja" },
+  costCategory: { name: "Categoría de costos" },
+  customer: { name: "Cliente", today: named("customer") },
+  diagram: { name: "Diagrama" },
+  feedback: { name: "Sugerencia" },
+  fixedCost: { name: "Costo fijo" },
+  invoice: { name: "Factura" },
+  order: { name: "Pedido" },
+  param: { name: "Parámetro" },
+  person: { name: "Persona", today: { table: "authorized_user", column: "email" } },
+  product: { name: "Producto", today: named("product") },
+  publicSetting: { name: "Dato público" },
+  role: { name: "Rol", today: named("role") },
+  sale: { name: "Venta" },
+  secret: { name: "Clave" },
+  supplier: { name: "Proveedor", today: named("supplier") },
+};

@@ -2,7 +2,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import { Facts } from "@modules/ui-kit/client/ui/index";
 import { targetNamed, targetToday } from "../activityTargets";
-import type { ActivityEntry, ActivityReason } from "../activityTypes";
+import type { ActivityEntry, ActivityReason } from "@shared/audit/types";
 import { ActivityChanges } from "./ActivityChanges";
 import styles from "./ActivityDetail.module.css";
 
