@@ -3,12 +3,17 @@ import type { CatalogChanges, FullCatalog } from "@shared/catalog/types";
 import { mockRows } from "./mockRows";
 
 export const getChanges = async (since: number): Promise<CatalogChanges> => ({
+  databaseId: "invented",
   version: since,
   rows: [],
   deletedIds: [],
 });
 
-export const getFull = async (): Promise<FullCatalog> => ({ version: 1, rows: mockRows });
+export const getFull = async (): Promise<FullCatalog> => ({
+  databaseId: "invented",
+  version: 1,
+  rows: mockRows,
+});
 
 export const onCatalogChanged = (): (() => void) => () => undefined;
 

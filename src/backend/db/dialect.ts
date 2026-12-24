@@ -1,6 +1,6 @@
 // The only non-portable module (ADR-0021 §1, ADR-0022 §2): everything SQLite-specific lives here, each piece
 // marked with its PostgreSQL equivalent, so moving engines means rewriting this file only (RNF-26).
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Sqlite from "better-sqlite3";
@@ -59,6 +59,11 @@ export const openDatabase = (file: string | Buffer): Kysely<Database> => {
   database.pragma("busy_timeout = 5000");
   return new Kysely<Database>({ dialect: auditedDialect(new FerrebressDialect(database)) });
 };
+
+// non-portable: PostgreSQL names its data directory with pg_control_system().system_identifier. Here, the file's
+// inode: whatever takes the database's place is written as a new file while the one in use is still there, so its
+// inode is always another one.
+export const databaseFileRef = (file: string): string => String(statSync(file, { bigint: true }).ino);
 
 // non-portable: PostgreSQL takes a consistent copy with pg_dump. VACUUM INTO writes a compact copy to a new file
 // while others keep writing (WAL), without stopping the server (ADR-0048 §4).

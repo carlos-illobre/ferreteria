@@ -12,11 +12,12 @@ import {
   type ServerType,
 } from "@hono/node-server";
 import type { Hono } from "hono";
-import { openDatabase } from "@backend/db/dialect";
+import { databaseFileRef, openDatabase } from "@backend/db/dialect";
 import { migrate } from "@backend/db/migrate";
 import { migrationFiles } from "@backend/db/migrationFiles";
 import type { AppEnv } from "./appEnv";
 import type { Clock } from "./clock";
+import { renewDatabaseId } from "./databaseId";
 import type { FeatureModules } from "./featureModules";
 import { startMetrics } from "./metrics";
 import type { ServerConfig } from "./readConfig";
@@ -65,6 +66,7 @@ export const startServer = async (
   mkdirSync(filesDir, { recursive: true });
   const db = openDatabase(config.dbFile);
   await migrate(db, migrationFiles);
+  await renewDatabaseId(db, { fileRef: databaseFileRef(config.dbFile), clock });
   for (const module of Object.values(modules.onStart)) await module.onStart({ db, clock, filesDir });
   const metrics = await startMetrics({ db, clock });
   const app = createServer({

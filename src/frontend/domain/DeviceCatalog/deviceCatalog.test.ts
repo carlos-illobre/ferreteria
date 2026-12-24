@@ -19,6 +19,8 @@ const fresh = async () => {
   return page;
 };
 const [first, second] = mockRows as [CatalogRow, CatalogRow];
+// The database of the mocks' server, and another one.
+const databaseId = "invented";
 const idsOf = (rows: CatalogRow[]): string[] => rows.map(({ id }) => id);
 
 afterEach(() => {
@@ -29,7 +31,12 @@ describe("catching up (ADR-0029 §2–3)", () => {
   it("ADR-0029 §2: with its copy, the device asks only for what changed since its version", async () => {
     const { api, device } = await fresh();
     const changed = { ...first, name: "Cemento de contacto nuevo" };
-    vi.mocked(api.getChanges).mockResolvedValueOnce({ version: 3, rows: [changed], deletedIds: [second.id] });
+    vi.mocked(api.getChanges).mockResolvedValueOnce({
+      databaseId,
+      version: 3,
+      rows: [changed],
+      deletedIds: [second.id],
+    });
     await device.syncCatalog();
     expect(device.deviceRows.value.find(({ id }) => id === first.id)?.name).toBe("Cemento de contacto nuevo");
     expect(idsOf(device.deviceRows.value)).not.toContain(second.id);
@@ -46,9 +53,9 @@ describe("catching up (ADR-0029 §2–3)", () => {
 
   it("ADR-0029 §4: a server behind the device's version sends the whole catalog again", async () => {
     const { api, db, device } = await fresh();
-    vi.mocked(db.readCatalog).mockResolvedValueOnce({ version: 4, rows: [first] });
-    vi.mocked(api.getChanges).mockResolvedValueOnce({ version: 0, rows: [], deletedIds: [] });
-    vi.mocked(api.getFull).mockResolvedValueOnce({ version: 2, rows: [second] });
+    vi.mocked(db.readCatalog).mockResolvedValueOnce({ databaseId, version: 4, rows: [first] });
+    vi.mocked(api.getChanges).mockResolvedValueOnce({ databaseId, version: 0, rows: [], deletedIds: [] });
+    vi.mocked(api.getFull).mockResolvedValueOnce({ databaseId, version: 2, rows: [second] });
     await device.syncCatalog();
     expect(idsOf(device.deviceRows.value)).toEqual([second.id]);
     await device.syncCatalog();
@@ -67,7 +74,7 @@ describe("catching up (ADR-0029 §2–3)", () => {
 });
 
 describe("the first download (ADR-0029 §4, RF-LP-19)", () => {
-  const full: FullCatalog = { version: 5, rows: [first] };
+  const full: FullCatalog = { databaseId, version: 5, rows: [first] };
 
   it("RF-LP-19: without a copy it downloads everything, telling how much came, and keeps it", async () => {
     const { api, db, device } = await fresh();
@@ -116,12 +123,12 @@ describe("the first download (ADR-0029 §4, RF-LP-19)", () => {
 describe("«Salir» (RNF-29)", () => {
   it("RNF-29: the device forgets its copy, and the next session downloads it all again (ADR-0029 §4)", async () => {
     const { api, db, device } = await fresh();
-    vi.mocked(db.readCatalog).mockResolvedValueOnce({ version: 4, rows: [first] });
+    vi.mocked(db.readCatalog).mockResolvedValueOnce({ databaseId, version: 4, rows: [first] });
     await device.syncCatalog();
     await device.forgetCatalog();
     expect(db.deleteCatalog).toHaveBeenCalledOnce();
     vi.mocked(db.readCatalog).mockResolvedValueOnce(null);
-    vi.mocked(api.getFull).mockResolvedValueOnce({ version: 6, rows: [second] });
+    vi.mocked(api.getFull).mockResolvedValueOnce({ databaseId, version: 6, rows: [second] });
     await device.syncCatalog();
     expect(idsOf(device.deviceRows.value)).toEqual([second.id]);
   });

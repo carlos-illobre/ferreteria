@@ -19,6 +19,8 @@ export const isCatalogReady = signal(isFirstReady);
 
 // null: the kept copy was not read yet; 0: there is none.
 let version: number | null = null;
+// The database the rows kept come from (ADR-0029 §4); null when the copy does not say it.
+let databaseId: string | null = null;
 let running: Promise<void> | null = null;
 let isAsked = false;
 // Whether the signed-in account may read the catalog: null until app/session.ts knows who is in. A sync asked for
@@ -29,7 +31,10 @@ let waited: Promise<void> | null = null;
 
 const readKept = async (): Promise<number> => {
   const kept = await readCatalog().catch(() => null);
-  if (kept) [deviceRows.value, isCatalogReady.value] = [kept.rows, true];
+  if (kept) {
+    [deviceRows.value, isCatalogReady.value] = [kept.rows, true];
+    databaseId = kept.databaseId;
+  }
   return kept?.version ?? 0;
 };
 
@@ -37,7 +42,7 @@ const readKept = async (): Promise<number> => {
 const keep = (changes: CatalogChanges, isFull: boolean): void => {
   deviceRows.value = isFull ? changes.rows : mergeRows(deviceRows.value, changes);
   isCatalogReady.value = true;
-  version = changes.version;
+  ({ version, databaseId } = changes);
   void writeCatalog(changes, isFull).catch(() => undefined);
 };
 
@@ -53,11 +58,15 @@ const download = async (): Promise<void> => {
   }
 };
 
-// A failed update waits for the next one (another screen, «el catálogo cambió», reopening). A server behind the
-// device's version (its database was replaced) cannot say what changed: the device downloads it all again.
+// A server on another database (a backup restored: its version says nothing, it may be ahead or behind) or behind the
+// device's version cannot say what changed: the device downloads it all again.
+const isOtherDatabase = (changes: CatalogChanges, since: number): boolean =>
+  changes.databaseId !== databaseId || changes.version < since;
+
+// A failed update waits for the next one (another screen, «el catálogo cambió», reopening).
 const update = async (since: number): Promise<void> => {
   const changes = await getChanges(since).catch(() => null);
-  if (changes && changes.version < since) await download();
+  if (changes && isOtherDatabase(changes, since)) await download();
   else if (changes) keep(changes, false);
 };
 

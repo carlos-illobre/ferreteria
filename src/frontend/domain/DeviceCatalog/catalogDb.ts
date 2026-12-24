@@ -1,8 +1,11 @@
-// ADR-0029 §1: the device's copy of the catalog, in IndexedDB: the rows by id and the version they are at. Mocks
+// ADR-0029 §1: the device's copy of the catalog, in IndexedDB: the rows by id, the version they are at and
+// the database they come from (§4). Mocks
 // mode puts mocks/catalogDb.ts in its place.
 import type { CatalogChanges, CatalogRow } from "@shared/catalog/types";
 
 export interface StoredCatalog {
+  // null: kept before the server said it.
+  databaseId: string | null;
   version: number;
   rows: CatalogRow[];
 }
@@ -35,16 +38,18 @@ const resultOf = <T>(request: IDBRequest<T>): Promise<T> =>
 // null: nothing kept yet (the first time, or the device's storage was cleared).
 export const readCatalog = async (): Promise<StoredCatalog | null> => {
   const transaction = (await db()).transaction(["rows", "meta"], "readonly");
-  const [version, rows] = await Promise.all([
+  const [databaseId, version, rows] = await Promise.all([
+    resultOf<unknown>(transaction.objectStore("meta").get("databaseId")),
     resultOf<unknown>(transaction.objectStore("meta").get("version")),
     resultOf<CatalogRow[]>(transaction.objectStore("rows").getAll()),
   ]);
-  return typeof version === "number" ? { version, rows } : null;
+  if (typeof version !== "number") return null;
+  return { databaseId: typeof databaseId === "string" ? databaseId : null, version, rows };
 };
 
 // Only what changed is written; the whole catalog replaces what was kept.
 export const writeCatalog = async (
-  { version, rows, deletedIds }: CatalogChanges,
+  { databaseId, version, rows, deletedIds }: CatalogChanges,
   isFull: boolean,
 ): Promise<void> => {
   const transaction = (await db()).transaction(["rows", "meta"], "readwrite");
@@ -52,6 +57,7 @@ export const writeCatalog = async (
   if (isFull) kept.clear();
   for (const row of rows) kept.put(row);
   for (const id of deletedIds) kept.delete(id);
+  transaction.objectStore("meta").put(databaseId, "databaseId");
   transaction.objectStore("meta").put(version, "version");
   await new Promise<void>((resolve, reject) => {
     transaction.oncomplete = () => resolve();
