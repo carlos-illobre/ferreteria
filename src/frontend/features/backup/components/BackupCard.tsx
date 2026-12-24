@@ -46,7 +46,7 @@ const SeeAll = (): JSX.Element => {
 const Actions = (): JSX.Element | null => {
   const store = useBackup();
   const { connection } = store.data.value;
-  if (connection === "unconfigured") return null;
+  if (connection === "unconfigured" || connection === "noCopies") return null;
   return (
     <div class={styles.actions}>
       {connection === "connected" ? (

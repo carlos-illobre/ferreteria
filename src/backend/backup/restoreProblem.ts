@@ -4,6 +4,7 @@
 // file and brought up to today's migrations.
 import type { Migration } from "kysely/migration";
 import { checkCopy, type CheckedCopy, type CopyCheckFailure } from "./checkCopy";
+import type { CopyTarget } from "./copyTarget";
 
 const failures: Record<Exclude<CopyCheckFailure, "otherTarget">, string> = {
   testDownloadChanged: "no es igual a la que se copió (su suma de control no coincide)",
@@ -33,9 +34,11 @@ export const restoreProblem = async (name: string, copy: CheckedCopy): Promise<s
   if (newer !== null)
     return `La copia ${name} es de una versión más nueva que la instalada (tiene la migración ${newer}): primero desplegá una versión que la conozca. No se tocó nada.`;
   const failure = await checkCopy(copy);
-  if (failure === "otherTarget") {
-    const { app, environment } = copy.target;
-    return `La copia ${name} no es de ${app} en ${environment} (lo dice su .json): no se usa. No se tocó nada.`;
-  }
-  return failure ? `La copia ${name} ${failures[failure]}. No se tocó nada.` : null;
+  return failure ? failureText(name, failure, copy.target) : null;
 };
+
+// A check that failed, said for the terminal (also `bajar`'s).
+export const failureText = (name: string, failure: CopyCheckFailure, target: CopyTarget): string =>
+  failure === "otherTarget"
+    ? `La copia ${name} no es de ${target.app} en ${target.environment} (lo dice su .json): no se usa. No se tocó nada.`
+    : `La copia ${name} ${failures[failure]}. No se tocó nada.`;

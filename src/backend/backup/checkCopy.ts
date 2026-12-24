@@ -4,7 +4,8 @@
 // than its .json's size, itself capped (securityLimits.restoreDatabaseBytes, so it cannot fill the disk); it passes
 // integrity_check and foreign_key_check, it has the last migration and the rows of each table its .json says, and
 // today's migrations (the same as at start) bring it to today's schema. Used by the restore test, and by `probar`
-// and the restore from the terminal (C14). The caller owns the file and deletes it.
+// and the restore from the terminal (C14); `bajar` checks only what comes before decompressing. The caller owns the
+// file and deletes it.
 import { createHash } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import { Readable, Transform } from "node:stream";
@@ -104,26 +105,39 @@ const upToDate = async ({ file, migrations }: CheckedCopy): Promise<CopyCheckFai
   }
 };
 
-const isOtherTarget = ({ target }: CheckedCopy, manifest: Manifest): boolean =>
+const isOtherTarget = ({ target }: Pick<CheckedCopy, "target">, manifest: Manifest): boolean =>
   manifest.app !== target.app || manifest.environment !== target.environment;
 
-const isChanged = (copy: CheckedCopy, manifest: Manifest): boolean => {
+const isChanged = (copy: Pick<CheckedCopy, "bytes" | "sha256">, manifest: Manifest): boolean => {
   const sha256 = createHash("sha256").update(copy.bytes).digest("hex");
   return sha256 !== manifest.sha256 || (copy.sha256 !== null && sha256 !== copy.sha256);
 };
 
+type DownloadedCopy = Pick<CheckedCopy, "bytes" | "manifest" | "target" | "sha256">;
+
 // What is wrong before decompressing it.
-const foreignOrChanged = (copy: CheckedCopy, manifest: Manifest): CopyCheckFailure | null => {
+const foreignOrChanged = (copy: DownloadedCopy, manifest: Manifest): CopyCheckFailure | null => {
   if (isOtherTarget(copy, manifest)) return "otherTarget";
   return isChanged(copy, manifest) ? "testDownloadChanged" : null;
 };
 
-// null: the copy serves.
-export const checkCopy = async (copy: CheckedCopy): Promise<CopyCheckFailure | null> => {
+// Its .json, or what is wrong before decompressing it.
+const checkedManifest = (copy: DownloadedCopy): Manifest | CopyCheckFailure => {
   const manifest = manifestOf(copy.manifest);
   if (!manifest) return "testDamaged";
-  const before = foreignOrChanged(copy, manifest);
-  if (before) return before;
+  return foreignOrChanged(copy, manifest) ?? manifest;
+};
+
+// null: its .json is this app's and environment's and it came down as it was copied (`bajar`, ADR-0057 §5).
+export const checkDownload = (copy: DownloadedCopy): CopyCheckFailure | null => {
+  const manifest = checkedManifest(copy);
+  return typeof manifest === "string" ? manifest : null;
+};
+
+// null: the copy serves.
+export const checkCopy = async (copy: CheckedCopy): Promise<CopyCheckFailure | null> => {
+  const manifest = checkedManifest(copy);
+  if (typeof manifest === "string") return manifest;
   const facts = await factsOf(copy, manifest);
   if (!facts) return "testDamaged";
   // A migration other than the .json's is also what it had when it was copied.

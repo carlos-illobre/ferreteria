@@ -1,11 +1,11 @@
 // What the restore command needs (ADR-0048 §12): the live database (only read: the settings, the folder, the copies'
 // SHA-256 and who was removed), the server's env, Google and its disk, today's migrations and where it tells the
-// terminal. And the copies of this server's folder
-// in Drive, opened as the copies open it.
+// terminal; and what it restores: this app's copies of the environment its installation restores (RF-CF-24). And the
+// copies of this server's folder in Drive, opened as the copies open it.
 import type { Migration } from "kysely/migration";
 import { secretsDirOf } from "@backend/app/secretFiles";
 import type { CopyContext } from "./copyRun";
-import type { CopyTarget } from "./copyTarget";
+import type { RestoreTarget } from "./copyTarget";
 import type { DriveClient } from "./drive/driveClient";
 import { DriveError } from "./drive/driveError";
 import { hasRoom } from "./hasRoom";
@@ -16,10 +16,12 @@ import { restoreCopies, type RestoreCopy } from "./restoreCopies";
 export interface RestoreContext extends CopyContext {
   migrations: Record<string, Migration>;
   print: (line: string) => void;
+  // The free and the total bytes of the disk that holds a folder (ADR-0057 §3 «Disco»).
+  disk: (dir: string) => Promise<{ freeBytes: number; totalBytes: number }>;
 }
 
 export interface RestoreRun extends RestoreContext {
-  target: CopyTarget;
+  target: RestoreTarget;
 }
 
 export const driveCopiesOf = async (

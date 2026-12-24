@@ -3097,7 +3097,7 @@ graph LR
 - **Listo cuando:** las pruebas pasan y la guía de preproducción tiene cada paso con sus marcadores.
 
 **Y2 · Las copias en preproducción** (RF-CF-11, RF-CF-14, RF-CF-23, RF-CF-24, RF-CF-26, ADR-0057 §2, §3 y §5;
-ADR-0048 §2, §8 y §12) — M · pendiente
+ADR-0048 §2, §8 y §12) — M · hecha
 - **Depende de:** C14, C16 e Y1 (`deploy/`, en orden).
 - **Lee:** ADR-0057 §2, §3 («Disco»), §5 y §6; ADR-0048 §2, §8, §10 y §12; `src/shared/backup/`
   (`backupEnvironment.ts`, `types.ts`), `src/backend/backup/` (`restore*.ts`, `prepareRestore.ts`, `drillRestore.ts`,

@@ -1,4 +1,5 @@
-// The restore's own part inside the app (RF-CF-14, RF-CF-20, ADR-0048 §11.9 and §12): with the free space of a copy,
+// The restore's own part inside the app (RF-CF-14, RF-CF-20, ADR-0048 §11.9 and §12): with the free space of a copy
+// (in preproduction, with the copy decompressed: ADR-0057 §3),
 // the copy, checked as the restore test checks it, left in the destination deploy/backup-restore.sh gives (beside
 // the live database, never on it), up to today's migrations; the accounts removed after it still removed, and the
 // changes of roles and permissions after it listed on the terminal and counted; with its row in backup_run: a restore
@@ -14,6 +15,7 @@ import { accessChanges } from "./accessChanges";
 import { emptyRun } from "./emptyRun";
 import { keepRemoved } from "./keepRemoved";
 import { restoreProblem } from "./restoreProblem";
+import { hasRoomForCopy } from "./restoreRoom";
 import type { RestoreSource } from "./restoreOrder";
 import { hasRoomToRestore, refuse, type RestoreRun } from "./restoreRun";
 import { fetchCopy, type FetchedCopy } from "./restoreSource";
@@ -86,6 +88,7 @@ export const prepareRestore = async (run: RestoreRun, preparing: Preparing): Pro
   if (!(await hasRoomToRestore(run))) return false;
   const copy = await fetchCopy(run, preparing.source);
   if (typeof copy === "string") return refuse(run, copy);
+  if (!(await hasRoomForCopy(run, copy.manifest))) return false;
   const file = preparing.destination;
   await clear(file);
   await mkdir(dirname(file), { recursive: true });

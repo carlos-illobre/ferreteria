@@ -602,12 +602,13 @@ cuenta del responsable y conectar Drive; la aplicación vuelve a ver su carpeta)
    ```
    Muestra las copias de Ferrebress de este ambiente en Drive, de la más nueva a la más vieja, con su tamaño. El
    nombre dice la fecha y la hora (UTC) y el tipo: `ferrebress-<ambiente>-2026-12-20T0600Z-diaria.db.gz`.
-2. **Restaurarla:**
+2. **Restaurarla**, con el nombre de la instalación (el que dice «Instalación:» al empezar, `ferrebress`):
    ```sh
-   sudo <clon>/deploy/backup-restore.sh <copia>
+   sudo <clon>/deploy/backup-restore.sh --instalacion ferrebress <copia>
    ```
-   La aplicación la baja de Drive y la comprueba antes de tocar nada: que sea de Ferrebress y de este ambiente (por
-   el nombre), su suma de control, que esté sana, que tenga las filas que tenía y que se ponga al día con las
+   Sin `--instalacion`, o con otro nombre, frena sin tocar nada: así una orden copiada para preproducción
+   (`ferrebress-preproduccion`) no restaura nunca sobre producción. La aplicación la baja de Drive y la comprueba
+   antes de tocar nada: que sea de Ferrebress y de este ambiente (por el nombre y por su `.json`), su suma de control, que esté sana, que tenga las filas que tenía y que se ponga al día con las
    migraciones de la versión instalada. Si algo falla, dice qué y **no cambia nada**. Si pasa: para el servicio,
    deja la base de antes al lado (`/home/ferrebress/data/ferrebress.db.before-<fecha UTC>`, con sus `-wal` y `-shm`
    si los tenía), pone la restaurada, arranca y espera que responda. `data/secrets/` (la conexión con Drive, las
@@ -637,12 +638,14 @@ comprobaciones en una carpeta aparte, sin tocar la base en uso, y dice cuánto t
 mismos, no enlaces) y:
 
 ```sh
-sudo <clon>/deploy/backup-restore.sh desde-archivo <carpeta>/<copia>
+sudo <clon>/deploy/backup-restore.sh probar-archivo <carpeta>/<copia>                   # el simulacro, si se quiere
+sudo <clon>/deploy/backup-restore.sh --instalacion ferrebress desde-archivo <carpeta>/<copia>
 rm <carpeta>/<copia> <carpeta>/<copia sin .db.gz>.json        # tienen datos de clientes
 ```
 
-Una copia de otra aplicación o de otro ambiente se rechaza por su nombre, también traída a mano: el servidor de
-pruebas no restaura copias de producción.
+Una copia de otra aplicación o de otro ambiente se rechaza por su nombre y por su `.json`, también traída a mano: el
+servidor de pruebas no restaura nunca copias de producción; se prueban y se restauran fuera de producción solo en
+[preproducción](#traer-una-copia-de-producción).
 
 **Recomendación al responsable** (el sistema solo lo recuerda con un aviso): cada mes, copiar en Drive la copia
 mensual a `copias-de-seguridad/ferrebress/resguardo-produccion/` con «Hacer una copia». Esa copia no la puede borrar
@@ -733,6 +736,42 @@ restaurar y migrar usan la CPU de la máquina que comparte con producción.
 
 Volver a correr el instalador (después de un `git -C <clon de preproducción> pull` que cambió `deploy/`) va con los
 mismos parámetros **sin** `--commit`: deja la versión que corre.
+
+### Traer una copia de producción
+
+La copia la baja la instalación de producción de la misma máquina y la restaura la de preproducción: no pasa por otra
+computadora (ADR-0057 §5, RF-CF-24). Preproducción no tiene Drive: en su clon, `lista`, `probar <copia>` y
+`<copia>` dicen que se baje la copia en producción. Restaurar usa CPU de la máquina que comparte con producción:
+**fuera del horario del local.**
+
+1. **Una carpeta de root** para los dos archivos, fuera de las dos instalaciones (la primera vez):
+   `sudo install -d -m 700 <carpeta>`. `bajar` solo deja la copia en una carpeta que existe, no es un enlace, es de
+   root y es 700.
+2. **Bajarla, desde el clon de producción:** elegir la copia con
+   `sudo <clon de producción>/deploy/backup-restore.sh lista` y
+   ```sh
+   sudo <clon de producción>/deploy/backup-restore.sh bajar <copia> <carpeta>
+   ```
+   Dice primero `Instalación: ferrebress (produccion)`. La aplicación de producción la baja de Drive y comprueba su
+   suma de control (contra su `.json` y contra la que guardó al copiarla); root deja el `.db.gz` y el `.json` en
+   `<carpeta>` (solo root los lee) y los borra de la carpeta de producción. Si no coincide, no deja nada.
+3. **Probarla en preproducción**, si se quiere, sin tocar su base:
+   `sudo <clon de preproducción>/deploy/backup-restore.sh probar-archivo <carpeta>/<copia>`.
+4. **Restaurarla en preproducción**, con su nombre:
+   ```sh
+   sudo <clon de preproducción>/deploy/backup-restore.sh --instalacion ferrebress-preproduccion desde-archivo <carpeta>/<copia>
+   ```
+   Dice primero `Instalación: ferrebress-preproduccion (preproduccion)`. Acepta solo una copia de producción (por el
+   nombre y por su `.json`) y la comprueba como en [Restaurar una copia de Drive](#restaurar-una-copia-de-drive); una
+   copia más nueva que la versión instalada se rechaza: primero [poner una versión](#poner-una-versión) que la
+   conozca. Antes de tocar nada comprueba que, con la copia descomprimida, al disco le quede el espacio libre mínimo
+   de las copias (el ajuste de la base, nunca menos que su mínimo de seguridad): si no, no toca nada y dice cuánto
+   falta. Preproducción guarda **una sola base de antes**: al restaurar bien, borra las anteriores.
+5. **Borrar los dos archivos** (tienen datos de clientes):
+   `sudo rm <carpeta>/<copia> <carpeta>/<copia sin .db.gz>.json`.
+6. **A mano, después**, como en producción: revisar en Administración de preproducción los cambios de roles y
+   permisos que listó la terminal, y volver a borrar ahí a quienes pidieron la supresión de sus datos después de la
+   fecha de la copia. Todos vuelven a entrar.
 
 ### Durante una prueba
 

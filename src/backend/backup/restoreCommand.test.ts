@@ -60,6 +60,12 @@ describe("restoreCommand", () => {
       ["preparar", dailyName, "x"],
       ["preparar", dailyName, "", "x"],
       ["preparar-archivo"],
+      ["probar-archivo"],
+      ["probar-archivo", "x.db.gz", "x"],
+      ["bajar"],
+      ["bajar", dailyName],
+      ["bajar", dailyName, "", "x"],
+      ["bajar", dailyName, "x", "y"],
     ];
     for (const args of wrong) {
       expect((await restoreWith(bench, args)).status).toBe(2);

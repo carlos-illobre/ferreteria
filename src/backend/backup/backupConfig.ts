@@ -3,7 +3,11 @@
 // account (OWNER_EMAIL, the anchor of the SuperAdministrador) and the sign-in's Google client. Missing any of them,
 // the copies are not configured. All from the server's env; none is ever shown nor logged.
 import * as v from "valibot";
-import { backupEnvironmentOf, type BackupEnvironment } from "@shared/backup/backupEnvironment";
+import {
+  backupEnvironmentOf,
+  installEnvironmentOf,
+  type BackupEnvironment,
+} from "@shared/backup/backupEnvironment";
 import { ApiError } from "@modules/request-guard/server/apiError";
 
 export interface BackupConfig {
@@ -40,8 +44,15 @@ export const backupConfigOf = (env: Env): BackupConfig | null => {
   };
 };
 
-// For an action that needs them: without the copies configured the screen offers none of them.
+// Preproduction makes no copies (RF-CF-23, ADR-0057 §5): it has nothing to connect, copy nor set.
+export const isWithoutCopies = (env: Env): boolean =>
+  installEnvironmentOf(env["BACKUP_ENVIRONMENT"]) === "preproduccion";
+
+// For an action that needs them: without the copies configured, or in an environment without copies, the screen
+// offers none of them.
 export const configuredBackups = (env: Env): BackupConfig => {
+  if (isWithoutCopies(env))
+    throw new ApiError(409, "environment_without_copies", "This environment makes no copies.");
   const config = backupConfigOf(env);
   if (!config)
     throw new ApiError(503, "backups_unconfigured", "The copies are not configured on this server.");
