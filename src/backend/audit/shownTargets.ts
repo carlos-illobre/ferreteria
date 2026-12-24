@@ -15,7 +15,16 @@ interface NameRow {
   orElse?: string;
 }
 
-const namesOf = async (db: Kysely<Database>, today: Today, ids: string[]): Promise<Map<string, string>> => {
+// Today's name by id, and a named person's email (S4 UI-12): their name, or their email while they have none.
+interface NameNow {
+  name: string;
+  email?: string;
+}
+
+const nameNowOf = ({ name, orElse }: NameRow): NameNow =>
+  name === null ? { name: String(orElse) } : { name, ...(orElse === undefined ? {} : { email: orElse }) };
+
+const namesOf = async (db: Kysely<Database>, today: Today, ids: string[]): Promise<Map<string, NameNow>> => {
   const columns = [
     "id",
     `${today.column} as name`,
@@ -26,16 +35,16 @@ const namesOf = async (db: Kysely<Database>, today: Today, ids: string[]): Promi
     .select(columns as never)
     .where("id", "in", ids)
     .execute();
-  return new Map((rows as NameRow[]).map(({ id, name, orElse }) => [id, String(name ?? orElse)]));
+  return new Map((rows as NameRow[]).map((row) => [row.id, nameNowOf(row)]));
 };
 
 // For each kind that keeps a name of today, its names by id.
 const todayNames = async (
   db: Kysely<Database>,
   targets: readonly AuditTarget[],
-): Promise<Map<string, Map<string, string>>> => {
+): Promise<Map<string, Map<string, NameNow>>> => {
   const kinds = [...new Set(targets.map(({ kind }) => kind))];
-  const found = new Map<string, Map<string, string>>();
+  const found = new Map<string, Map<string, NameNow>>();
   for (const kind of kinds) {
     const today = targetKinds[kind]?.today;
     const ids = targets.filter((target) => target.kind === kind).map(({ id }) => id);
@@ -44,14 +53,29 @@ const todayNames = async (
   return found;
 };
 
+// A kind that keeps no name of today shows the one then; one deleted since, none.
+const nameNowFrom = (
+  names: Map<string, NameNow> | undefined,
+  id: string,
+  then: string | null,
+): { name: string | null; email?: string } =>
+  names === undefined ? { name: then } : (names.get(id) ?? { name: null });
+
 export const shownTargets = async (
   db: Kysely<Database>,
   targets: readonly AuditTarget[],
 ): Promise<(target: AuditTarget) => ActivityTarget> => {
   const today = await todayNames(db, targets);
   return ({ kind, id, name }) => {
-    const names = today.get(kind);
-    const nameNow = names === undefined ? name : (names.get(id) ?? null);
-    return { kind, id, kindName: targetKinds[kind]?.name ?? kind, nameThen: name, nameNow };
+    const now = nameNowFrom(today.get(kind), id, name);
+    const kindName = targetKinds[kind]?.name ?? kind;
+    return {
+      kind,
+      id,
+      kindName,
+      nameThen: name,
+      nameNow: now.name,
+      ...("email" in now ? { email: now.email } : {}),
+    };
   };
 };
