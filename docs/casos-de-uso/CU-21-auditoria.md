@@ -73,13 +73,12 @@ permiso exclusivo «Actividad» (`audit.manage`, del SuperAdministrador), para v
    un aviso para quien tiene «Actividad» (ADR-0047 §9). Hasta esa fecha se puede volver atrás sin perder nada. Si lo
    sube, rige enseguida.
 
-## Privacidad: texto propuesto (a aprobar cuando se construya)
+## Privacidad: texto aprobado
 Se suma a la página de Privacidad (RF-US-13):
 
 > **Registro de actividad.** Guardamos lo que hace cada persona que usa la aplicación: qué hizo, cuándo, desde qué
 > dispositivo y dirección IP, y con qué permiso. Sirve para saber quién hizo cada cambio y para detectar usos indebidos.
-> Solo lo ve quien administra el sistema. Se guarda hasta 10 años (lo que se elija en Administración) y después se borra
-> solo.
+> Solo lo ve quien administra el sistema. Se guarda hasta 10 años.
 >
 > - **Si sos cliente o proveedor del local,** el registro no guarda tus datos personales: solo dice que alguien cambió,
 >   por ejemplo, tu CUIT, no cuál era ni cuál es. Si pedís que borremos tus datos, en el registro no queda nada tuyo
