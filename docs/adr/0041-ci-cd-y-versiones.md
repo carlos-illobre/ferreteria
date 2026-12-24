@@ -37,6 +37,9 @@ anterior (se actualizan al abrir, ADR-0036).
      no entero: las pruebas leen `docs/analisis/muestras`). Ante cualquier duda (sin commit base, un
      commit que no está por un *force push*, un patrón de `.dockerignore` que no sabe leer, un error de git)
      responde «código».
+   - **Un PR nunca cambia `proceso-sdd/`** (se escribe solo directo en `main`): en `cambios`,
+     `tools/ci/proceso-sdd.mjs` falla si los commits propios del PR la cambian respecto de la base común, y dice
+     cómo volverla a la de `main`.
    - «Revisión» reparte `pnpm check` en trabajos que corren a la vez después de `cambios` (lint, tipos,
      formato, chequeos propios, secretos y dependencias, build y peso, y las pruebas en dos partes), así que
      dura lo del más largo. Su trabajo final, `revisar`, es el que dice «la revisión pasó»: corre aunque otro

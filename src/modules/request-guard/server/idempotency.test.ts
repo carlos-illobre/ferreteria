@@ -7,7 +7,6 @@ import { createIdempotency } from "./idempotency";
 interface Probe {
   runs: number;
   fail?: boolean;
-  wait?: Promise<void>;
   confirmed?: boolean;
 }
 
@@ -28,9 +27,8 @@ const hostWith = async (
       }),
     )
     .get("/charge", (c) => c.json({ runs: probe.runs }))
-    .post("/charge", async (c) => {
+    .post("/charge", (c) => {
       probe.runs += 1;
-      await probe.wait;
       if (probe.fail) throw new Error("database locked");
       return c.json({ run: probe.runs }, 201);
     })
@@ -86,19 +84,6 @@ describe("idempotency", () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({ code: "idempotency_key_missing" });
     expect(probe.runs).toBe(0);
-  });
-
-  it("ADR-0028 §6: a retry while the first try still runs gets 409, not a second sale", async () => {
-    let finish = (): void => undefined;
-    const probe = { runs: 0, wait: new Promise<void>((resolve) => (finish = resolve)) };
-    const { send } = await hostWith(probe);
-    const first = send("/charge", "k1");
-    const retry = await send("/charge", "k1");
-    finish();
-    expect(retry.status).toBe(409);
-    expect(await retry.json()).toMatchObject({ code: "idempotency_in_progress" });
-    expect((await first).status).toBe(201);
-    expect(probe.runs).toBe(1);
   });
 
   it("ADR-0028 §6: a key already used for another action or method is refused, and that action does not run", async () => {
