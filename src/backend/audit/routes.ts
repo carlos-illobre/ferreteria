@@ -1,17 +1,21 @@
 // Actividad (CU-21, RF-AU-18, RF-AU-19, RF-AU-13; ADR-0050 §9): the list with its filters, one entry opened and
 // «Revisar el registro», only with «Actividad» (audit.manage), checked here on the server. They only read: no audit,
-// so looking at the activity leaves no activity (RF-AU-03). A secret or personal value never reaches them: the record
+// so looking at the activity leaves no activity (RF-AU-03). Saving how long it is kept is the one action here. A secret or personal value never reaches them: the record
 // keeps only that it changed (ADR-0050 §8).
 import { Hono } from "hono";
 import * as v from "valibot";
 import { allow } from "@backend/app/access";
+import { audit } from "@backend/app/audit";
 import type { AppEnv } from "@backend/app/appEnv";
 import { ApiError } from "@modules/request-guard/server/apiError";
-import { activityQuerySchema } from "@shared/audit/schemas";
+import { validBody } from "@modules/request-guard/server/validBody";
+import { activityQuerySchema, auditKeepingChangeSchema } from "@shared/audit/schemas";
 import { activityCheck } from "./activityCheck";
 import { activityChoices } from "./activityChoices";
 import { activityEntry } from "./activityEntry";
 import { activityPage } from "./activityPage";
+import { auditKeepingOf } from "@backend/app/auditKeeping";
+import { saveKeeping } from "./saveKeeping";
 
 export const routes = new Hono<AppEnv>()
   .get("/entries", allow("audit.manage"), async (c) => {
@@ -27,4 +31,9 @@ export const routes = new Hono<AppEnv>()
     if (entry === null) throw new ApiError(404, "entry_not_found", "No entry has that id.");
     return c.json(entry);
   })
-  .get("/check", allow("audit.manage"), async (c) => c.json(await activityCheck(c.var.db, c.var.clock())));
+  .get("/check", allow("audit.manage"), async (c) => c.json(await activityCheck(c.var.db, c.var.clock())))
+  // RF-AU-15, RF-AU-16: how long it is kept, read and saved from Administración; saving is recorded and confirmed.
+  .get("/keeping", allow("audit.manage"), async (c) => c.json(await auditKeepingOf(c.var.db, c.var.clock())))
+  .post("/keeping", allow("audit.manage"), audit("audit.keepingSaved", { edits: ["param"] }), async (c) =>
+    c.json(await saveKeeping(c, await validBody(c, auditKeepingChangeSchema))),
+  );

@@ -4,8 +4,9 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Notice, Overlay, OverlayFoot, showToast } from "@modules/ui-kit/client/ui/index";
-import { saveAuditKeeping } from "../api";
-import type { AuditKeeping, AuditKeepingChange } from "../auditKeepingTypes";
+import { loweringDay } from "../loweringDay";
+import { saveKeeping } from "../saveKeeping";
+import type { AuditKeeping, AuditKeepingChange } from "@shared/audit/keepingTypes";
 import { KeepingField, keepingValue } from "./KeepingField";
 import styles from "./AuditKeepingCard.module.css";
 
@@ -16,9 +17,6 @@ export interface AuditKeepingDialogProps {
   onSaved: (saved: AuditKeeping) => void;
   onClose: () => void;
 }
-
-// The mocks' today is Friday 11/12: a lowering applies 7 days later (the server sends the day with H10).
-const FROM = "18 de diciembre";
 
 // Only the numbers that changed, once both are valid; null with nothing to save.
 const changeOf = (data: AuditKeeping, typed: Typed): AuditKeepingChange | null => {
@@ -33,8 +31,8 @@ const changeOf = (data: AuditKeeping, typed: Typed): AuditKeepingChange | null =
 
 const Lowering = ({ years }: { years: number }): JSX.Element => (
   <Notice tone="urgent" icon="eraser" isInline>
-    <b>{`Se borrará la actividad de más de ${years} años a partir del ${FROM}.`}</b> Hasta ese día podés
-    volver atrás sin perder nada, y todos los que ven la actividad reciben un aviso.
+    <b>{`Se borrará la actividad de más de ${years} años a partir del ${loweringDay(new Date())}.`}</b> Hasta
+    ese día podés volver atrás sin perder nada, y todos los que ven la actividad reciben un aviso.
   </Notice>
 );
 
@@ -88,12 +86,13 @@ export const AuditKeepingDialog = ({ data, onSaved, onClose }: AuditKeepingDialo
   const change = changeOf(data, typed);
   const lowered = change?.years !== undefined && change.years < data.years.value ? change.years : null;
   const save = async (): Promise<void> => {
+    if (!change) return;
     setIsSaving(true);
-    const saved = change && (await saveAuditKeeping(change));
+    await saveKeeping(change, (saved) => {
+      showToast({ text: "Se guardó cuánto se guarda la actividad", icon: "circle-check" });
+      onSaved(saved);
+    });
     setIsSaving(false);
-    if (!saved) return;
-    showToast({ text: "Se guardó cuánto se guarda la actividad", icon: "circle-check" });
-    onSaved(saved);
   };
   return (
     <Overlay

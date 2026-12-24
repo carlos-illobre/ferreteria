@@ -14,4 +14,4 @@ export interface AuditKeeping {
   lowering?: { years: number; from: string };
 }
 
-export type AuditKeepingChange = Partial<Record<"years" | "checkDays", number>>;
+export type AuditKeepingChange = { years?: number | undefined; checkDays?: number | undefined };
