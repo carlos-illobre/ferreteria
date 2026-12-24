@@ -1,0 +1,1 @@
+import{Ei as e,ai as t,ci as n,vr as r}from"./index-BulwYThs.js";var i={isNegative:`_isNegative_p4q08_2`},a=({value:a})=>t(a)?n(`span`,{class:i.isNegative,children:r(a)}):n(e,{children:r(a)});export{a as t};
