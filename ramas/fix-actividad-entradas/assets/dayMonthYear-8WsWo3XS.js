@@ -1,0 +1,1 @@
+import{Hr as e}from"./index-Bo0-acDA.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
