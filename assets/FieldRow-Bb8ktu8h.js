@@ -1,1 +1,0 @@
-import{ci as e}from"./index-B95J3OrT.js";var t={row:`_row_1pme5_2`},n=({children:n,class:r=``})=>e(`div`,{class:`${t.row} ${r}`,children:n});export{n as t};
