@@ -4,7 +4,13 @@
 // with «prepare», which carries nothing, when the load window opens, and the key goes unkept (if the confirmation ran
 // out meanwhile, it fails at once and nothing is kept).
 import { http } from "@lib/http/http";
-import type { DeleteSecret, SaveSecret, SaveSecretAnswer, SecretsData } from "@shared/secrets/types";
+import type {
+  DeleteSecret,
+  SaveIssuesRepo,
+  SaveSecret,
+  SaveSecretAnswer,
+  SecretsData,
+} from "@shared/secrets/types";
 
 export const getSecrets = (): Promise<SecretsData> => http.get("/api/secrets/secrets");
 
@@ -17,3 +23,8 @@ export const saveSecret = (sent: SaveSecret): Promise<SaveSecretAnswer> =>
 
 export const deleteSecret = (sent: DeleteSecret): Promise<SecretsData> =>
   http.post("/api/secrets/delete", sent);
+
+// S3 SRV-2: the requests' project is no secret, so it may wait in the tab for the confirmation as any action; the
+// server tests it with the key in use first.
+export const saveIssuesRepo = (sent: SaveIssuesRepo): Promise<SaveSecretAnswer> =>
+  http.post("/api/secrets/repo", sent);

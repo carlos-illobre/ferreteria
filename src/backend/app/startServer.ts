@@ -1,7 +1,8 @@
 // Starting an instance (ADR-0041 §2): migrate first, then the features' start tasks, then serve, and only then what
 // they left for after listening, in the background (S3 SRV-4: a service that does not answer never holds the start
 // nor the deploy's health check). A failed migration stops the start, so the deploy goes back to the previous version. Closing writes the metrics and
-// records the orderly stop first (ADR-0024 §3). It serves on the Unix socket of LISTEN_SOCKET, the one only the
+// records the orderly stop first (ADR-0024 §3). A start task that fails, before or after listening, also goes to
+// Anomalías (RF-AN-05). It serves on the Unix socket of LISTEN_SOCKET, the one only the
 // shared Caddy can open (ADR-0043 §3), or else over TCP (development, tests); each request carries which.
 import { chmodSync, lstatSync, mkdirSync, rmSync } from "node:fs";
 import type { AddressInfo } from "node:net";
@@ -19,9 +20,10 @@ import { migrationFiles } from "@backend/db/migrationFiles";
 import type { AppEnv } from "./appEnv";
 import type { Clock } from "./clock";
 import { renewDatabaseId } from "./databaseId";
-import type { AfterListen, FeatureModules } from "./featureModules";
+import type { AfterListen, FeatureModules, StartContext } from "./featureModules";
 import { startMetrics } from "./metrics";
 import type { ServerConfig } from "./readConfig";
+import { recordFailure } from "./recordFailure";
 import { createServer } from "./server";
 import { warnUnknownInstallation } from "./warnUnknownInstallation";
 
@@ -56,11 +58,35 @@ const listen = (server: ServerType, config: ServerConfig): Promise<number | unde
     });
   });
 
+interface StartTask {
+  feature: string;
+  task: AfterListen;
+}
+
+const recordStart = (start: StartContext, feature: string, error: unknown): Promise<void> =>
+  recordFailure(start, { where: `tarea al arrancar: ${feature}`, error });
+
+// Each feature's start task, one after another; what each leaves for after listening. One failing stops the start.
+const runStartTasks = async (modules: FeatureModules, start: StartContext): Promise<StartTask[]> => {
+  const left: StartTask[] = [];
+  for (const [path, module] of Object.entries(modules.onStart)) {
+    // "../lists/onStart.ts" → "lists".
+    const feature = String(path.split("/")[1]);
+    const task = await module.onStart(start).catch(async (error: unknown) => {
+      await recordStart(start, feature, error);
+      throw error;
+    });
+    if (task) left.push({ feature, task });
+  }
+  return left;
+};
+
 // One after another; one failing does not stop the others nor the server.
-const runAfterListen = async (tasks: AfterListen[]): Promise<void> => {
-  for (const task of tasks)
-    await task().catch((error: unknown) => {
+const runAfterListen = async (tasks: StartTask[], start: StartContext): Promise<void> => {
+  for (const { feature, task } of tasks)
+    await task().catch(async (error: unknown) => {
       console.error("A start task's work after listening failed:", error);
+      await recordStart(start, feature, error);
     });
 };
 
@@ -76,11 +102,8 @@ export const startServer = async (
   const db = openDatabase(config.dbFile);
   await migrate(db, migrationFiles);
   await renewDatabaseId(db, { fileRef: databaseFileRef(config.dbFile), clock });
-  const afterListen: AfterListen[] = [];
-  for (const module of Object.values(modules.onStart)) {
-    const task = await module.onStart({ db, clock, filesDir });
-    if (task) afterListen.push(task);
-  }
+  const start = { db, clock, filesDir };
+  const afterListen = await runStartTasks(modules, start);
   const metrics = await startMetrics({ db, clock });
   const app = createServer({
     db,
@@ -94,7 +117,7 @@ export const startServer = async (
   const server = createAdaptorServer({ fetch: fetchOf(app, config.socket) });
   const port = await listen(server, config);
   console.log(`Ferrebress: ${config.socket ?? `http://${config.host}:${String(port)}`}`);
-  void runAfterListen(afterListen);
+  void runAfterListen(afterListen, start);
   const closeServer = (): Promise<void> => new Promise((closed) => server.close(() => closed(db.destroy())));
   return { port, close: () => metrics.stop().then(closeServer) };
 };

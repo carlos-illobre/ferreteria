@@ -1,7 +1,9 @@
 // The contract of the secrets screen (RF-CF-16, ADR-0049 §3, ADR-0028 §3): what the client sends, checked by the
-// server. Loading and replacing send the secret and its value; deleting sends only which one. A value is visible
+// server. Loading and replacing send the secret and its value; deleting sends only which one; the GitHub project of the
+// requests (S3 SRV-2) goes as dueño/nombre, never empty. A value is visible
 // characters without spaces (tokens and keys are), within its secret's maximum length (RNF-30).
 import * as v from "valibot";
+import { issuesRepoSchema } from "../admin/schemas";
 import { secretCatalog, secretIds } from "./secretCatalog";
 
 const longest = Math.max(...Object.values(secretCatalog).map(({ maxLength }) => maxLength));
@@ -17,3 +19,5 @@ export const saveSecretSchema = v.pipe(
 );
 
 export const deleteSecretSchema = v.object({ secret });
+
+export const saveIssuesRepoSchema = v.object({ repo: issuesRepoSchema });

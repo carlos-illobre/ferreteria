@@ -19,6 +19,4 @@ export interface InstallationAnswer {
 // ask again on «permissionsChanged».
 export interface SignedInAccount extends Account {
   permissions: PermissionId[];
-  // RF-CF-21: which installation answers, so nobody takes one for another (optional: an older server says nothing).
-  installation?: Installation;
 }

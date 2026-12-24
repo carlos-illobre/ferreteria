@@ -1,4 +1,4 @@
-// CU-03 RF-AN-01 RF-AN-03 RF-GE-10: each kind of anomaly has its chip, with its name, icon and color.
+// CU-03 RF-AN-01 RF-AN-03: each kind of anomaly has its chip, with its name, icon and color.
 import { describe, expect, it } from "vitest";
 import { anomalyKinds } from "./anomalyKinds";
 
@@ -11,7 +11,6 @@ describe("the kinds of anomaly (RF-AN-01)", () => {
       "Provisorio",
       "Caja",
       "Pedido",
-      "Fotos",
       "Seguridad",
       "Copias",
       "Errores",

@@ -47,9 +47,9 @@ describe("Anomalías in the audit", () => {
   it("RF-AU-10: «Marcar revisada» without its comment is rejected", async () => {
     const app = await seededApp();
     const id = await addAnomaly(app, {
-      type: "paperSale",
+      type: "cashDifference",
       subject: "Venta",
-      data: { saleId: "s1", day: "2026-12-16" },
+      data: { day: "2026-12-16", expectedCents: 100000, countedCents: 98000 },
     });
     expect((await resolve(app, { id, way: "main", comment: "" })).status).toBe(400);
     expect(await lastEntry(app)).toMatchObject({

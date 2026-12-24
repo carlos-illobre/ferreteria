@@ -7,7 +7,8 @@
 # it leaves it alone, but for removing that line if an earlier run added it (install-caddy.sh). A provider's
 # install.sh calls it after its own steps. Root never writes inside the app user's home itself (as_app,
 # app-user.sh). --ambiente turns the copies in Google Drive on: BACKUP_APP (app.conf's APP_NAME) and
-# BACKUP_ENVIRONMENT in env (ADR-0048 §2 capa 2). --ambiente preproduccion makes this clone a preproduction one
+# BACKUP_ENVIRONMENT in the Quadlet (ADR-0048 §2 capa 2). On a machine where the installation already exists, the
+# command names it: --ambiente (by itself in a preproduction clone) and its --domain; otherwise it stops. --ambiente preproduccion makes this clone a preproduction one
 # (ADR-0057 §2 and §4): it writes deploy/ambiente, the names get -preproduccion, the first install needs --commit
 # and there is no automatic deploy. Run from a clone of the repository:
 #   sudo deploy/install-common.sh --domain <name> [--ambiente produccion|pruebas|preproduccion] [--commit <sha of main>] \
@@ -80,16 +81,57 @@ check_first_commit() {
   fi
 }
 
-quadlet() {
-  echo "$APP_HOME/.config/containers/systemd/$APP_NAME.container"
+# The domain the installed Caddy site serves (its first line, «<domain> {»), empty if there is none.
+installed_domain() {
+  local site
+  site=$(dirname "$CADDYFILE")/$APP_NAME.caddy
+  [[ ! -f $DEPLOY_HOME/caddy-site ]] || site=$(<"$DEPLOY_HOME/caddy-site")
+  [[ -f $site ]] || return 0
+  sed -n 's/^\([a-z0-9.-]*\) {$/\1/p' "$site" | head -1
+}
+
+# An installation that exists is changed only by a command that names it (S7 DEP-1): its environment, with
+# --ambiente (a preproduction clone says it by itself), and the domain of its Caddy site. A version that runs is
+# changed only by switch.sh, which copies the database and goes back if the new one does not start (S7 DEP-8).
+# Before anything changes.
+check_existing() {
+  local installed domain running
+  installation_exists || return 0
+  installed=$(installed_environment)
+  [[ -n $ENVIRONMENT ]] ||
+    fail "Ya hay una instalación $APP_NAME${installed:+ ($installed)} en esta máquina y el comando no dice que es esa: falta --ambiente ${installed:-<su ambiente>}. Si querías la de preproducción, este clon no tiene deploy/ambiente: no es el de preproducción. No cambió nada."
+  [[ -z $installed || $installed == "$ENVIRONMENT" ]] ||
+    fail "$APP_NAME es de $installed, no de $ENVIRONMENT: un servidor no cambia de ambiente, y las copias de cada uno nunca se mezclan. No cambió nada."
+  domain=$(installed_domain)
+  [[ -z $domain || $domain == "$DOMAIN" ]] ||
+    fail "$APP_NAME sirve $domain, no $DOMAIN: con otro --domain, este comando es para otra instalación (¿falta --ambiente preproduccion, o es otro clon?). No cambió nada."
+  [[ -n $COMMIT ]] || return 0
+  running=$(as_app podman image inspect --format '{{index .Labels "org.opencontainers.image.revision"}}' \
+    "$(as_app sed -n 's/^Image=//p' "$(quadlet)")" 2>/dev/null) || true
+  [[ $running == "$COMMIT" ]] ||
+    fail "$APP_NAME ya tiene una versión${running:+ ($running)}: para cambiarla, sudo $DEPLOY_DIR/switch.sh --instalacion $APP_NAME $COMMIT, que copia la base y vuelve atrás si no arranca. No cambió nada."
+}
+
+# A clone installs one installation (S7 DEP-6): root's folder of each one notes the clone that installed it, and a
+# clone that installed another one stops (production's clone never becomes a preproduction one).
+check_clone() {
+  local noted other
+  for noted in "$(dirname "$DEPLOY_HOME")"/*-deploy/clone; do
+    [[ -f $noted && $(<"$noted") == "$DEPLOY_DIR" ]] || continue
+    other=$(dirname "$noted")
+    [[ $other != "$DEPLOY_HOME" ]] || continue
+    fail "Este clon ($DEPLOY_DIR) instaló ${other##*/}: no puede instalar también $APP_NAME. Para otra instalación, otro clon (deploy/oracle/README.md, «Preproducción»). No cambió nada."
+  done
 }
 
 preflight() {
   [[ $EUID -eq 0 ]] || fail "Correlo con sudo."
   check_app_conf
-  check_first_commit
   [[ ${DOMAIN:-} =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]] || usage
   [[ -z $COMMIT || $COMMIT =~ ^[0-9a-f]{40}$ ]] || fail "--commit: el SHA completo de 40 caracteres"
+  check_clone
+  check_existing
+  check_first_commit
   if [[ -f $APP_SETUP ]]; then
     "$APP_SETUP" check "${APP_ARGS[@]}"
   elif [[ ${#APP_ARGS[@]} -gt 0 ]]; then
@@ -118,9 +160,12 @@ install_packages() {
   [[ $had_podman == yes ]] || systemctl disable --now podman.socket podman.service podman-auto-update.timer
 }
 
-# cosign, to check each image's signature (signature.sh): one pinned binary, checked by its SHA-256.
+# cosign, to check each image's signature (signature.sh): one pinned binary, checked by its SHA-256, in root's
+# folder of this installation, next to its signature.sh (S7 DEP-9): another installation's installer never changes
+# the one this one uses.
 install_cosign() {
-  "$DEPLOY_DIR/signature.sh" install /usr/local/bin
+  install -d -m 755 -o root -g root "$DEPLOY_HOME"
+  "$DEPLOY_DIR/signature.sh" install "$DEPLOY_HOME"
 }
 
 check_podman() {
@@ -206,28 +251,11 @@ prepare_socket() {
   systemd-tmpfiles --create "$conf"
 }
 
-# With --ambiente, the copies' names in env (ADR-0048 §2 capa 2): BACKUP_APP, app.conf's APP_NAME (also in
-# preproduction, whose copies are production's: ADR-0057 §2), and BACKUP_ENVIRONMENT. A
-# server keeps its environment: another one stops before the container restarts, so production and test copies never
-# mix in one folder. Run as the app's user.
-backup_env() {
-  local env=$HOME/env current
-  current=$(sed -n 's/^BACKUP_ENVIRONMENT=//p' "$env")
-  if [[ -n $current && $current != "$2" ]]; then
-    echo "ERROR: este servidor es de $current (BACKUP_ENVIRONMENT en env): un servidor no cambia de ambiente." >&2
-    exit 1
-  fi
-  sed -i '/^BACKUP_APP=/d; /^BACKUP_ENVIRONMENT=/d' "$env"
-  printf 'BACKUP_APP=%s\nBACKUP_ENVIRONMENT=%s\n' "$1" "$2" >>"$env"
-}
-
 prepare_files() {
   local topic=topic
   [[ $ENVIRONMENT != preproduccion ]] || topic=no-topic
   # shellcheck disable=SC2016 # expanded by that bash
   as_app bash -euo pipefail -c "$(declare -f fill_files); fill_files \"\$1\"" _ "$topic" <"$DEPLOY_DIR/env.example"
-  [[ -z $ENVIRONMENT ]] ||
-    as_app bash -euo pipefail -c "$(declare -f backup_env); backup_env \"\$@\"" _ "$BACKUP_APP" "$ENVIRONMENT"
 }
 
 # The image of main (the tag :main, ADR-0041 §6) or of --commit, pinned by its digest (ADR-0032 §5). Before
@@ -260,10 +288,16 @@ pull_image() {
   as_app "$DEPLOY_HOME/signature.sh" verify "$IMAGE" "$commit"
 }
 
+# The Quadlet carries the copies' names (ADR-0048 §2 capa 2), from --ambiente: BACKUP_APP, app.conf's APP_NAME (also
+# in preproduction, whose copies are production's: ADR-0057 §2), and BACKUP_ENVIRONMENT; they win over env's, and the
+# ones an earlier install left in env go once the Quadlet has them, so editing env never changes the environment
+# (S7 SRV-1).
 start_container() {
   local dir=$APP_HOME/.config/containers/systemd
   as_app install -d -m 700 "$APP_HOME/.config" "$APP_HOME/.config/containers" "$dir"
   render app.container | write_as_app "$(quadlet)"
+  # shellcheck disable=SC2016 # expanded by that sh
+  as_app sh -c '[ ! -f "$1" ] || sed -i "/^BACKUP_APP=/d; /^BACKUP_ENVIRONMENT=/d" "$1"' _ "$APP_HOME/env"
   as_app systemctl --user daemon-reload
   as_app systemctl --user reset-failed "$APP_NAME.service" 2>/dev/null || true
   as_app systemctl --user restart "$APP_NAME.service"
@@ -279,6 +313,10 @@ install_scripts() {
   install -d -m 755 -o root -g root "$DEPLOY_HOME"
   install -m 755 -o root -g root "$DEPLOY_DIR/switch.sh" "$DEPLOY_DIR/signature.sh" "$DEPLOY_HOME/"
   install -m 644 -o root -g root "$DEPLOY_DIR/app.conf" "$DEPLOY_DIR/app-user.sh" "$DEPLOY_HOME/"
+  # The clone that installed it (check_clone).
+  printf '%s\n' "$DEPLOY_DIR" >"$DEPLOY_HOME/clone.new"
+  chmod 644 "$DEPLOY_HOME/clone.new"
+  mv -f -- "$DEPLOY_HOME/clone.new" "$DEPLOY_HOME/clone"
   if [[ -n $CLONE_ENVIRONMENT ]]; then
     install -m 644 -o root -g root "$CLONE_ENVIRONMENT_FILE" "$DEPLOY_HOME/ambiente"
     rm -f -- "$DEPLOY_HOME/ntfy-listen.sh"
@@ -390,6 +428,8 @@ main() {
   choose_environment
   say_installation
   preflight
+  # A provider's own step (its firewall), once the options and the machine passed every check (S7 DEP-10).
+  [[ -z ${PROVIDER_STEP:-} ]] || "$PROVIDER_STEP"
   write_clone_environment
   install_packages
   install_cosign

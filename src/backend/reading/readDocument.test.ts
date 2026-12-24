@@ -1,6 +1,7 @@
 // When the reading does not come back well (RF-GE-09, ADR-0034 §3 and §5): no answer in 30 s, a failure, an
 // answer off the schema; and «Reintentar» never pays twice for the same photo.
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { storedFailures } from "@backend/app/failuresFixtures";
 import { readingTimeoutMs } from "./readDocument";
 import { reader } from "./reader";
 import { testReading, webpPhoto } from "./testReading";
@@ -35,6 +36,13 @@ describe("readDocument", () => {
     ]);
     expect(app.files()).toEqual([]);
     expect(await paidReadings(app)).toEqual([]);
+    // RF-AN-05: the failure behind it goes to Anomalías.
+    expect(await storedFailures(app)).toMatchObject([
+      {
+        type: "serverError",
+        data: { where: "lectura de documentos: receipt", message: "provider down", status: 502 },
+      },
+    ]);
     expect((await app.read(webpPhoto(1), { key: "photo-1" })).status).toBe(200);
     expect(await paidReadings(app)).toEqual([1000]);
   });
@@ -67,6 +75,7 @@ describe("readDocument", () => {
       "reading_timeout",
     ]);
     expect(timeouts).toEqual([30_000]);
+    expect(await storedFailures(app)).toEqual([]);
     expect(app.files()).toEqual([]);
     expect(await paidReadings(app)).toEqual([]);
   });

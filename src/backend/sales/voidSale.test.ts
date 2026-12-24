@@ -1,6 +1,5 @@
 // Voiding a sale against the real server (CU-10, RF-VE-08; CU-08, ADR-0022 §5, ADR-0029 §3).
 import { describe, expect, it } from "vitest";
-import { shownAnomalies } from "@backend/app/shownAnomalies";
 import { addSale, ids, testSales, type SalesApp } from "./salesFixtures";
 
 // Silicone: 12 counted; cable: 85,5 m counted.
@@ -18,7 +17,7 @@ const withSale = async (): Promise<SalesApp> => {
 };
 
 describe("voiding a sale (POST /api/sales/void)", () => {
-  it("RF-VE-08: voided with when and why; everything sold goes back to the stock and to Anomalías", async () => {
+  it("RF-VE-08: voided with when and why; everything sold goes back to the stock and nothing opens in Anomalías", async () => {
     const app = await withSale();
     const response = await app.post("void", { saleId: "s1", reason: "se cobró dos veces" });
     expect(response.status).toBe(200);
@@ -27,19 +26,8 @@ describe("voiding a sale (POST /api/sales/void)", () => {
       voidNote: "Anulada a las 12:00. Motivo: «se cobró dos veces».",
     });
     expect([await app.stock(ids.silicone), await app.stock(ids.cable)]).toEqual([14, 95.5]);
-    expect(await app.anomalies()).toEqual([
-      {
-        type: "saleVoided",
-        subject: "$ 20.000",
-        data: JSON.stringify({ saleId: "s1", kind: "void", reason: "se cobró dos veces" }),
-        closed_at: null,
-      },
-    ]);
-    // RF-AN-01: as Anomalías shows it.
-    expect((await shownAnomalies(app))[0]).toMatchObject({
-      title: "Venta anulada o devuelta",
-      what: "$ 20.000 · se cobró dos veces",
-    });
+    // ADR-0052 §2: voiding is the normal flow; it stays in the audit and in Ventas del día.
+    expect(await app.anomalies()).toEqual([]);
   });
 
   it("RF-VE-08: what was already returned does not come back twice", async () => {

@@ -69,14 +69,24 @@
      grupo, sitio de Caddy, `/usr/local/lib/<nombre>-deploy/`) y `BACKUP_APP` sigue siendo el `APP_NAME` de `app.conf`,
      porque es el nombre de las copias de producción que restaura. Un clon cuyo archivo dice otro ambiente que
      `--ambiente` frena antes de cambiar nada. Sin el archivo, el clon es el de producción o el de pruebas, como hoy.
+   - **El instalador nunca actúa sobre una instalación que ya está sin que el comando la nombre:** si la instalación
+     existe, frena sin `--ambiente` (un clon de preproducción lo dice solo), con otro ambiente o con otro `--domain`
+     que el de su sitio de Caddy, antes de tocar usuarios, unidades, Caddy, firewall, imagen o base. Así un clon de
+     preproducción que perdió su archivo nunca cae sobre producción. Un clon instala una sola instalación: la carpeta
+     de root de cada una anota qué clon la instaló, y el clon de producción no puede pasar a preproducción. Con una
+     versión instalada, `--commit` de otra frena y manda a `switch.sh`, que copia la base y vuelve atrás.
    - Su **dirección propia** (`<subdominio de preproducción>`), con las mismas cabeceras de seguridad y el mismo
      `site.caddy`.
    - **Su `env`**, completado por el instalador como cualquier otro: su cliente de Google (punto 6), `OWNER_EMAIL` (el
-     mismo responsable), `CONTACT_EMAIL`, `BACKUP_APP` y `BACKUP_ENVIRONMENT=preproduccion`. Sin `GITHUB_ISSUES_TOKEN`.
+     mismo responsable) y `CONTACT_EMAIL`. Sin `GITHUB_ISSUES_TOKEN`. `BACKUP_APP` y `BACKUP_ENVIRONMENT=preproduccion`
+     no van en `env`: el instalador los escribe en el Quadlet, que manda sobre `env`, así editar `env` nunca cambia el
+     ambiente.
    - Cada script del clon dice primero a qué instalación habla («Instalación: `<nombre>` (`<ambiente>`)»), y las órdenes
-     que cambian la base (`<copia>` y `desde-archivo` de `backup-restore.sh`) piden el nombre de la instalación
-     (`--instalacion <nombre>`) y frenan si no coincide: así una orden pensada para preproducción, corrida por error
-     desde el clon de producción, no pisa la base de producción.
+     que cambian la base o la versión piden el nombre de la instalación (`--instalacion <nombre>`) y frenan si no
+     coincide (RF-CF-24): `<copia>` y `desde-archivo` de `backup-restore.sh`, `switch.sh <commit>`, `data-copy.sh
+     import` y las sentencias de `sql.sh` que escriben. Así una orden pensada para preproducción, corrida por error
+     desde el clon de producción, no pisa la base ni la versión de producción. El despliegue automático de `main`
+     (`switch.sh` sin argumentos, el del servidor de pruebas y el de producción) no lo pide.
 
 3. **Aislamiento en la máquina compartida:**
    - **Usuario y contenedor propios:** sin contraseña ni SSH, carpeta 700, `data/` 700 y archivos 600, `env` 600,
@@ -100,7 +110,8 @@
    escucha, ni el despliegue al arrancar la máquina, ni un ambiente de GitHub: `deploy.yml` no cambia.
    - La primera instalación pide `--commit`; volver a correr el instalador sin `--commit` deja la versión que corre
      (no salta a `:main`).
-   - El responsable pone la versión que quiere probar con `sudo <clon de preproducción>/deploy/switch.sh <commit>`: la
+   - El responsable pone la versión que quiere probar con
+     `sudo <clon de preproducción>/deploy/switch.sh --instalacion <app>-preproduccion <commit>`: la
      imagen de ese commit, publicada y firmada por `deploy.yml` en `main` (ADR-0041 §6). Nunca una rama: `switch.sh`
      solo acepta esa firma. Sin commit, `switch.sh` frena en preproducción.
    - Al arrancar, la versión corre sus migraciones sobre la copia de producción: es la prueba de que una migración
@@ -160,7 +171,12 @@
      vuelve a traer; un error que la rompe se arregla restaurando otra copia.
    - **Lo que no acota:** quien entra ve datos reales en otra dirección, y una persona puede confundirse de dirección y
      cargar una venta en preproducción. Por eso **todas sus pantallas muestran la franja «Preproducción»**, en la
-     computadora y en el celular (tarjeta Y3, con su diseño y sus capturas).
+     computadora y en el celular (tarjeta Y3, con su diseño y sus capturas). El servidor dice el ambiente y el
+     dispositivo recuerda el último: sin conexión abre con su franja, y uno que nunca lo supo no deja trabajar hasta
+     saberlo. Se ve también sin sesión (ingreso, Privacidad): el servidor dice sin sesión solo qué ambiente es
+     (`GET /api/login/installation`). Ninguna capa la tapa (fichas, panel lateral, «Se cerró la sesión»). La pestaña, su ícono y la aplicación
+     instalada se llaman «Preproducción» (la misma imagen: lo decide la página con lo que dice el servidor), y un
+     servidor que no sabe su ambiente muestra su propia franja.
 
 ## Justificación
 - **Seguridad y resguardo (1):** los datos reales no salen de la máquina ni se mezclan con los de pruebas; usuario,
@@ -188,6 +204,15 @@
 - **Un dato suprimido en producción** sigue en preproducción hasta que se vacía al terminar la prueba o se restaura
   otra copia, salvo que se borre a mano.
 - **`bajar`** deja por un rato datos reales en un archivo de root fuera de la instalación, hasta el `rm` de la guía.
+- **Riesgo aceptado por el responsable (auditoría S7, DEP-16): los valores de una orden se ven en la lista de
+  procesos.** Los correos y demás valores que se pasan a `sql.sh` y el `--email` del instalador van en la línea de
+  comandos, así que mientras la orden corre cualquier usuario de la máquina los ve con `ps`, porque `/proc` no se monta
+  con `hidepid`. Quién: un proceso de otro usuario de la máquina que corra fuera de su contenedor (por ejemplo, del
+  usuario de preproducción mirando una orden de producción). Una versión comprometida no los ve: el contenedor tiene
+  su propio espacio de procesos. Por qué no se arregla: los escribe el administrador como argumentos, y `sudo` y la
+  terminal que los recibe ya los muestran, así que pasarlos al contenedor por la entrada estándar no los esconde.
+  Esconderlos pide que cada orden pregunte sus valores en la terminal, o montar `/proc` con `hidepid`, que es de toda
+  la máquina y cambia a las otras aplicaciones.
 
 ## Se revisa si
 - La memoria de la máquina pasa el 70 % o `storage.used` pasa el 70 % (ADR-0032), o `time.server` de producción sube

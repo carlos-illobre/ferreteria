@@ -1,11 +1,15 @@
 // ADR-0006: the first load (frame + entry screen) must stay under 100 KB of gzipped JS.
 // Reads the built index.html and adds up the JS it loads right away (entry and modulepreload). The mocks of the
 // sample phone (app/demo/demoMocks.ts, ADR-0046 §7) come in a file of their own, never in that first load.
+// RNF-20, ADR-0051 §10 (RF-PN-21): js.bpmnEditor, the file apart with the BPMN editor and viewer that Procesos loads
+// with import() when a diagram opens (features/processes/components/DiagramCanvas.tsx), stays under 40 KB gzip
+// and out of the first load.
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { gzipSync } from "node:zlib";
 
 const LIMIT = 100 * 1024;
+const EDITOR_LIMIT = 40 * 1024;
 const dist = "dist/frontend";
 const html = readFileSync(join(dist, "index.html"), "utf8");
 const urls = [...html.matchAll(/(?:src|href)="([^"]+\.js)"/g)].map((match) => match[1]);
@@ -26,5 +30,18 @@ if (!readdirSync(join(dist, "assets")).some(isDemoMocks) || files.some(isDemoMoc
 }
 if (total > LIMIT) {
   console.error("La primera carga pasa el límite del ADR-0006.");
+  process.exit(1);
+}
+
+const isEditor = (file) => /^DiagramCanvas-.*\.js$/.test(basename(file));
+const editor = readdirSync(join(dist, "assets")).find(isEditor);
+if (!editor || files.some(isEditor)) {
+  console.error("El editor de diagramas tiene que venir en un archivo aparte, fuera de la primera carga.");
+  process.exit(1);
+}
+const editorSize = gzipSync(readFileSync(join(dist, "assets", editor))).length;
+console.log(`Editor de diagramas (js.bpmnEditor): ${kb(editorSize)} gzip (límite ${kb(EDITOR_LIMIT)})`);
+if (editorSize > EDITOR_LIMIT) {
+  console.error("El editor de diagramas pasa el límite del ADR-0051 §10.");
   process.exit(1);
 }

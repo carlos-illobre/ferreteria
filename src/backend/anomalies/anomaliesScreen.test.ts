@@ -5,15 +5,15 @@ import { seededApp } from "@backend/app/seededApp";
 import { addAnomaly, addStoredAnomaly } from "./anomaliesFixtures";
 import { shownAnomalies } from "@backend/app/shownAnomalies";
 
-const paper = { saleId: "sale-1", day: "2026-12-16" };
+const cash = { day: "2026-12-16", expectedCents: 100000, countedCents: 98000 };
 
 describe("the list", () => {
   it("CU-03: open ones first, newest first; who and when; a daily task's says Ferrebress", async () => {
     const app = await seededApp();
     const old = await addAnomaly(app, {
-      type: "paperSale",
+      type: "cashDifference",
       subject: "Vieja",
-      data: paper,
+      data: cash,
       at: "2026-12-07T13:00:00.000Z",
     });
     await addStoredAnomaly(app, {
@@ -24,9 +24,9 @@ describe("the list", () => {
       at: "2026-12-15T21:25:00.000Z",
     });
     const reviewed = await addAnomaly(app, {
-      type: "paperSale",
+      type: "cashDifference",
       subject: "Revisada",
-      data: paper,
+      data: cash,
       at: "2026-12-16T14:00:00.000Z",
     });
     await app.request("/api/anomalies/resolve", {
@@ -50,7 +50,7 @@ describe("the list", () => {
 
   it("RF-AN-02: a reviewed one says when: yesterday, a weekday within the week, the date before", async () => {
     const app = await seededApp();
-    const id = await addAnomaly(app, { type: "paperSale", subject: "Venta", data: paper });
+    const id = await addAnomaly(app, { type: "cashDifference", subject: "Venta", data: cash });
     const label = async (at: string) => {
       await app.db
         .updateTable("anomaly")
@@ -87,10 +87,10 @@ describe("the list", () => {
 
   it("CU-03: one stored without data still shows", async () => {
     const app = await seededApp();
-    await addAnomaly(app, { type: "paperSale", subject: "Venta", data: paper });
+    await addAnomaly(app, { type: "cashDifference", subject: "Venta", data: cash });
     await app.db.updateTable("anomaly").set({ data: null }).execute();
     expect((await shownAnomalies(app))[0]).toMatchObject({
-      title: "Venta cargada desde el papel",
+      title: "Diferencia en el cierre de caja",
       detail: null,
     });
   });
@@ -105,8 +105,8 @@ describe("how many are open (GET /api/anomalies/open)", () => {
     const app = await seededApp();
     const open = async (): Promise<unknown> => (await app.request("/api/anomalies/open")).json();
     expect(await open()).toEqual({ open: 0 });
-    await addAnomaly(app, { type: "paperSale", subject: "Abierta", data: paper });
-    const reviewed = await addAnomaly(app, { type: "paperSale", subject: "Revisada", data: paper });
+    await addAnomaly(app, { type: "cashDifference", subject: "Abierta", data: cash });
+    const reviewed = await addAnomaly(app, { type: "cashDifference", subject: "Revisada", data: cash });
     await addStoredAnomaly(app, { type: "lateOrder", subject: "P-0045", data: null });
     await app.db
       .updateTable("anomaly")

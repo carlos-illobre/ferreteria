@@ -82,7 +82,7 @@ describe("closing the cash register (POST /api/sales/close)", () => {
       ["mp", 300_000, 300_000],
       ["transfer", 0, 0],
     ]);
-    expect(await app.anomalies()).toHaveLength(1);
+    expect(await app.anomalies()).toEqual([]);
   });
 
   it("RF-VE-09: a difference closes it all the same and goes to Anomalías; a method not counted, as nothing", async () => {

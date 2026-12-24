@@ -2,7 +2,7 @@
 @layer components {
   .backdrop {
     position: fixed;
-    inset: 0;
+    inset: var(--frame-bands) 0 0;
     z-index: 90;
     background: var(--backdrop);
     backdrop-filter: blur(0);

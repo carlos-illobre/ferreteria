@@ -105,8 +105,8 @@ describe("hay una versión nueva (RF-GE-04)", () => {
 describe("lo que espera su «Deshacer» (RF-GE-05, ADR-0027 §3)", () => {
   it("ADR-0027 §3: the page hidden (maybe closing) sends at once everything that waits", () => {
     const page = watched();
-    const sends = [vi.fn(), vi.fn()];
-    sends.forEach((send) => waitingSends.add(send));
+    const sends = [vi.fn(async () => undefined), vi.fn(async () => undefined)];
+    sends.forEach((send) => waitingSends.add({ send, drop: vi.fn() }));
     page.document.visibilityState = "hidden";
     page.document.dispatchEvent(new Event("visibilitychange"));
     sends.forEach((send) => expect(send).toHaveBeenCalledOnce());
@@ -114,8 +114,8 @@ describe("lo que espera su «Deshacer» (RF-GE-05, ADR-0027 §3)", () => {
 
   it("ADR-0027 §3: the page shown again sends nothing: it still waits for its 5 s", () => {
     const page = watched();
-    const send = vi.fn();
-    waitingSends.add(send);
+    const send = vi.fn(async () => undefined);
+    waitingSends.add({ send, drop: vi.fn() });
     page.document.dispatchEvent(new Event("visibilitychange"));
     expect(send).not.toHaveBeenCalled();
   });
