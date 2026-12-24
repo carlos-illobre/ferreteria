@@ -6,6 +6,7 @@ import { paramCatalog } from "@shared/admin/paramCatalog";
 import { mockRoles, mockUserRoles } from "@domain/mocks/roles";
 import type { AdminParts, AuthorizedUser, ParamValues, PublicData } from "@shared/admin/types";
 import { noticeKinds } from "@shared/notices/noticeKinds";
+import { mockAiExamples } from "./aiExamples";
 import type { PermissionNotice } from "@shared/notices/types";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import type { RoleChoice } from "@shared/roles/types";
@@ -59,15 +60,34 @@ const notices: PermissionNotice[] = [
   },
 ];
 
+// RF-GE-10: the photos for the AI test go with the parameters, their notice with the others.
+const examples = (): ReturnType<typeof mockAiExamples> => (canDo("params.edit") ? mockAiExamples() : null);
+
+const noticesOf = (): PermissionNotice[] => [
+  ...(canDo(ownerRoles.permission) ? notices : []),
+  ...(examples()?.notices ?? []),
+];
+
+const paramsPart = (): AdminParts => {
+  const aiExamples = examples()?.aiExamples;
+  return {
+    ...{
+      values: { ...values },
+      shopHours,
+      categories: [...expenseCategories],
+      publicData: { ...publicData },
+    },
+    ...(aiExamples ? { aiExamples } : {}),
+  };
+};
+
 export const getAdminData = async (): Promise<AdminParts> => ({
-  ...(canDo("params.edit")
-    ? { values: { ...values }, shopHours, categories: [...expenseCategories], publicData: { ...publicData } }
-    : {}),
+  ...(canDo("params.edit") ? paramsPart() : {}),
   ...(canDo("users.manage", "users.roles", "users.rolesSelf", ...exclusive)
     ? { users: authorizedUsers.map(withRoles) }
     : {}),
   ...(canDo("users.roles", "users.rolesSelf", "roles.manage", ...exclusive) ? { roles: roleChoices() } : {}),
-  ...(canDo(ownerRoles.permission) ? { notices } : {}),
+  ...(noticesOf().length ? { notices: noticesOf() } : {}),
 });
 
 // RF-CF-02: applies the new values to every user (simulated: the server takes a moment).

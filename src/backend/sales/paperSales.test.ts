@@ -2,7 +2,6 @@
 // ADR-0022 §5, ADR-0039 §2).
 import { describe, expect, it } from "vitest";
 import type { PaperSales } from "@shared/sales/types";
-import { shownAnomalies } from "@backend/app/shownAnomalies";
 import { addCustomers, customerIds, ids, testSales } from "./salesFixtures";
 
 const paper = (change: Partial<PaperSales> = {}): PaperSales => ({
@@ -30,7 +29,7 @@ const codeOf = async (response: Response): Promise<[number, string]> => [
 ];
 
 describe("saving paper sales (POST /api/sales/paper)", () => {
-  it("RF-VE-05 CU-16: with their real day and no time, at the price noted, the stock taken and each one in Anomalías", async () => {
+  it("RF-VE-05 CU-16: with their real day and no time, at the price noted, the stock taken and nothing in Anomalías", async () => {
     const app = await testSales();
     await addCustomers(app);
     const response = await app.post("paper", paper());
@@ -53,15 +52,8 @@ describe("saving paper sales (POST /api/sales/paper)", () => {
       ...{ markup_e2: null, is_manual_price: 1 },
     });
     expect([await app.stock(ids.silicone), await app.stock(ids.cable)]).toEqual([10, 83]);
-    expect((await app.anomalies()).map(({ type, subject }) => [type, subject]).sort()).toEqual([
-      ["paperSale", "$ 2.000"],
-      ["paperSale", "$ 9.501"],
-    ]);
-    // RF-AN-01: as Anomalías shows them.
-    expect((await shownAnomalies(app)).map(({ title }) => title)).toEqual([
-      "Venta cargada desde el papel",
-      "Venta cargada desde el papel",
-    ]);
+    // ADR-0052 §2: paper sales are the normal flow; nothing opens in Anomalías.
+    expect(await app.anomalies()).toEqual([]);
     expect((await app.day("2026-12-15")).sales.map(({ time }) => time)).toEqual([null, null]);
   });
 

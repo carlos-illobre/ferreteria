@@ -1,7 +1,7 @@
 // POST /api/sales/return (CU-10, RF-VE-08; ADR-0022 §5): some products of a sale come back, with a reason. What
 // is given back is the sale's total in proportion to the lines returned (all of it returns the total); the
-// stock comes back (CU-08) and the return is listed in Anomalías, in one transaction. The sale is read locked:
-// two returns at once never give back more than was sold.
+// stock comes back (CU-08), in one transaction; the return stays in the audit and in Ventas del día, not in Anomalías
+// (ADR-0052 §2). The sale is read locked: two returns at once never give back more than was sold.
 import type { Context } from "hono";
 import type { Transaction } from "kysely";
 import { ApiError } from "@modules/request-guard/server/apiError";
@@ -12,12 +12,10 @@ import { catalogVersion } from "@backend/app/catalogVersion";
 import { events } from "@backend/app/events";
 import { moveStock } from "@backend/app/moveStock";
 import { newId } from "@backend/app/newId";
-import { openAnomaly } from "@backend/app/openAnomaly";
 import { forUpdate } from "@backend/db/dialect";
 import type { Database } from "@backend/db/schema";
 import { sumBy } from "@shared/arrays/sumBy";
 import type { DaySale, ReturnSale } from "@shared/sales/types";
-import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { saleTarget } from "@shared/sell/saleTarget";
 import { listedSale, saleLines, saleNotFound, type SaleLineLeft } from "./saleLines";
 
@@ -89,11 +87,6 @@ export const returnSale = async (c: Context<AppEnv>, wanted: ReturnSale): Promis
       })
       .execute();
     await giveBack(trx, returned, { returnId, userId, now });
-    await openAnomaly(trx, {
-      ...{ type: "saleVoided", key: returnId, subject: formatMoney(amountCents / 100) },
-      ...{ data: { saleId: wanted.saleId, kind: "return", reason: wanted.reason }, originId: wanted.saleId },
-      ...{ userId, now },
-    });
     return { sale, returned };
   });
   // The sale, named by its total, and the stock of each product back (RF-AU-05, ADR-0050 §1.2).
