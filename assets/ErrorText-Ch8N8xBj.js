@@ -1,1 +1,0 @@
-import{Tr as e,jr as t}from"./index-Dz_UHjDl.js";var n={error:`_error_1sm0y_2`},r=({children:r,class:i=``})=>t(`span`,{class:`${n.error} ${i}`,role:`alert`,children:[t(e,{name:`circle-alert`,size:`s`}),r]});export{r as t};
