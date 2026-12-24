@@ -1,5 +1,6 @@
 // The end of a reading (RF-GE-07, ADR-0026 §2, ADR-0024): confirmed or discarded, its photo is deleted and its
 // small record stays; the same photo read twice is kept while one of its readings waits.
+import { postJson } from "@backend/app/postJson";
 import { describe, expect, it } from "vitest";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { endReading } from "./endReading";
@@ -100,9 +101,7 @@ describe("endReading", () => {
       fromPath: "/vender",
       shots: [{ name: "Vender", file: shot.file }],
     };
-    expect(
-      (await app.request("/api/feedback/send", { method: "POST", body: JSON.stringify(report) })).status,
-    ).toBe(200);
+    expect((await app.request("/api/feedback/send", postJson(report))).status).toBe(200);
     await discard(app, { readingId: await readingOf(app, 2) });
     expect(app.files()).toEqual([shot.file]);
   });

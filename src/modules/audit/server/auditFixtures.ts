@@ -35,7 +35,7 @@ const setupOf = (db: () => TestDb, strict: boolean): AuditSetup<Env> => {
       route: `${c.req.method} ${routePath(c, -1)}`,
       deviceAt: c.req.header("acted-at") ?? null,
     }),
-    reasonsOf: async (_c, permissions) =>
+    reasonsOf: async () => (permissions) =>
       permissions.map((permission) => ({ permission, name: permission, grantedBy: [], confirmation: null })),
     skip: (_c, { status }) => status === 401,
     now: () => "2026-12-22T12:00:00.000Z",
@@ -74,9 +74,12 @@ const answerError = (error: Error, c: Context): Response =>
 export const auditTestHost = async ({
   strict = true,
   dialect = undefined as Dialect | undefined,
-} = {}): Promise<AuditTestHost> => {
+  ...changed
+}: { strict?: boolean; dialect?: Dialect | undefined } & Partial<
+  AuditSetup<Env>
+> = {}): Promise<AuditTestHost> => {
   const opened: { db?: TestDb } = {};
-  const kit = createAudit(setupOf(() => opened.db as TestDb, strict));
+  const kit = createAudit({ ...setupOf(() => opened.db as TestDb, strict), ...changed });
   const inner = dialect ?? new SqliteDialect({ database: new Sqlite(":memory:") });
   const db = new Kysely<AuditTables & HostTables>({ dialect: kit.auditedDialect(inner) });
   opened.db = db;

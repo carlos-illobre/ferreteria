@@ -69,7 +69,9 @@ anonimizadas en los *issues* (ADR-0025).
      esquiva el límite de intentos de ingreso inventando direcciones;
    - `/api/events` con `flush_interval -1`, para que los eventos de SSE salgan enseguida (ADR-0030);
    - tamaño máximo del cuerpo por ruta y tipo: fotos 5 MB y planillas 20 MB, solo en las rutas que las reciben
-     (una prueba del backend compara esas listas con las rutas que suben el tope); el resto, 100 KB.
+     (una prueba del backend compara esas listas con las rutas que suben el tope); el resto, 100 KB, leído
+     entero **antes** de mirar la sesión: un cuerpo retenido no deja que una acción corra con la sesión, la cuenta o el
+     rol ya terminados. Lo que cambia algo se manda como `application/json`; con otro tipo se rechaza (400).
 4. **Cookies:** `__Host-session`, `HttpOnly`, `Secure`, `SameSite=Lax`; cada `POST` verifica que `Origin`
    sea el propio dominio.
 5. **Límites:** el tamaño por ruta lo corta Caddy y el backend lo vuelve a verificar; intentos de ingreso
