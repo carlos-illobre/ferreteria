@@ -18,13 +18,13 @@ import type {
   VersionData,
   VersionsData,
 } from "@shared/processes/types";
-import type { DiagramChange, SaveTarget } from "../processesTypes";
+import type { HeardChange, SaveTarget } from "../processesTypes";
 import { type MockDiagram, mockDiagrams } from "./processesMockData";
 
 const diagrams: MockDiagram[] = sessionValue.read("mock-processes") === "empty" ? [] : mockDiagrams();
 // The deleted ones, still there to name a copy of what was on screen (RF-PN-08).
 const removed: MockDiagram[] = [];
-const listeners = new Set<(change: DiagramChange) => void>();
+const listeners = new Set<(heard: HeardChange) => void>();
 const done = new Set<string>();
 
 const refusal = (status: number, code: string, message: string): HttpError =>
@@ -49,15 +49,13 @@ const otherSaves = async (diagram: MockDiagram): Promise<void> => {
     updatedBy: "Usuario de prueba B",
     updatedWhen: now,
   });
-  listeners.forEach((listener) => listener({ id: diagram.row.id, kind: "saved", by: "Usuario de prueba B" }));
+  listeners.forEach((listener) => listener({ id: diagram.row.id, by: "Usuario de prueba B" }));
 };
 
 const otherDeletes = async (diagram: MockDiagram): Promise<void> => {
   await mockDelay(1500);
   removed.push(...diagrams.splice(diagrams.indexOf(diagram), 1));
-  listeners.forEach((listener) =>
-    listener({ id: diagram.row.id, kind: "deleted", by: "Usuario de prueba C" }),
-  );
+  listeners.forEach((listener) => listener({ id: diagram.row.id, by: "Usuario de prueba C" }));
 };
 
 const others: Record<string, (diagram: MockDiagram) => Promise<void>> = {
@@ -193,15 +191,15 @@ export const restoreDiagram = async ({ id, from }: RestoreDiagram): Promise<Save
 };
 
 // RF-PN-09: with its versions.
-export const deleteDiagram = async ({ id }: DeleteDiagram): Promise<DiagramRefAnswer> => {
+export const deleteDiagram = async ({ id }: DeleteDiagram): Promise<{ id: string }> => {
   await mockDelay(400);
   const diagram = find(id);
   if (diagram) removed.push(...diagrams.splice(diagrams.indexOf(diagram), 1));
-  return { id, version: diagram?.row.version ?? 0 };
+  return { id };
 };
 
-// RF-PN-08: the server's processesChanged, said with who and what for the open diagram.
-export const listenDiagramChanges = (listener: (change: DiagramChange) => void): (() => void) => {
+// RF-PN-08: the server's processesChanged, with the diagram and who.
+export const listenDiagramChanges = (listener: (heard: HeardChange) => void): (() => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };

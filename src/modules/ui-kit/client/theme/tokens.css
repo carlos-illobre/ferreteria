@@ -109,6 +109,9 @@
 
     /* El marco */
     --sidebar: 252px;
+    /* The height of the bands at the top of the app's frame (it sets it): the layers that cover the screen start
+       under them, so the bands stay in sight. */
+    --frame-bands: 0px;
     --sidebar-collapsed: 72px;
     --nav-h: 64px;
     --home-bar: 14px;

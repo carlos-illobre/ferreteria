@@ -2,6 +2,7 @@
 // refusal of the BPMN module in Ferrebress's words, with the elements it does not draw and how many of each.
 import type { BpmnRefusal, BpmnRefusalCode } from "@modules/bpmn/shared/types";
 import { unsupportedElementsText } from "@shared/processes/unsupportedElementsText";
+import { canvasLimits } from "./canvasLimits";
 
 const kb = (bytes: number): number => Math.round(bytes / 1024);
 
@@ -19,3 +20,21 @@ const words: Record<BpmnRefusalCode, (refusal: BpmnRefusal) => string> = {
 };
 
 export const fileRefusalText = (refusal: BpmnRefusal): string => words[refusal.code](refusal);
+
+const limitOf: Partial<Record<BpmnRefusalCode, number>> = {
+  diagram_too_large: canvasLimits.maxBytes,
+  too_many_elements: canvasLimits.maxElements,
+};
+
+// RF-PN-11 RF-PN-19: the server read a saved drawing again and refused it ({ code, message }): the same words. Its
+// message already names the elements it does not draw in Spanish (refusalMessage); null for any other code.
+export const serverRefusalText = (code: string, message: string): string | null => {
+  if (code === "unsupported_elements") return message;
+  if (!(code in words)) return null;
+  const known = code as BpmnRefusalCode;
+  return fileRefusalText({
+    code: known,
+    message,
+    ...(limitOf[known] !== undefined && { limit: limitOf[known] }),
+  });
+};

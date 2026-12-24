@@ -35,6 +35,7 @@ describe("tableKinds", () => {
       [
         "backup_run",
         "daily_run",
+        "database_id",
         "idempotency",
         "metric_hour",
         "passkey",

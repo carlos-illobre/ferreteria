@@ -3,6 +3,9 @@
 // src/backend or src/shared changes.
 import { createServer } from "vite";
 
+// Development is a tests' installation (RF-CF-21), unless the terminal says another.
+process.env.BACKUP_ENVIRONMENT ??= "pruebas";
+
 const backendUrl = "http://127.0.0.1:3001";
 const backend = await createServer({
   configFile: "vite.backend.config.ts",

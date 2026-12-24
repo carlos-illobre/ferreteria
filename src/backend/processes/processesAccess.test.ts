@@ -61,8 +61,9 @@ describe("Procesos and its permissions", () => {
     ]);
   });
 
-  it("RF-PN-08, ADR-0047 §4: each write tells processesChanged to whoever may see Procesos, after it commits", async () => {
+  it("RF-PN-08, ADR-0047 §4: each write tells processesChanged to whoever may see Procesos, after it commits, with who", async () => {
     const app = await testApp();
+    await app.db.updateTable("authorized_user").set({ name: "Usuario de prueba" }).execute();
     await app.db
       .insertInto("authorized_user")
       .values({ id: "other", email: "usuario2@ejemplo.com", created_at: "2026-12-16T15:00:00.000Z" })
@@ -73,15 +74,16 @@ describe("Procesos and its permissions", () => {
     expect([await mine.next(), await theirs.next()]).toEqual([presence, presence]);
     const sent = vi.spyOn(events, "sendAll");
     const { id } = await createDiagramNamed(app, "Venta");
-    expect(await mine.next()).toBe(eventText("processesChanged", { id }));
+    const by = "Usuario de prueba";
+    expect(await mine.next()).toBe(eventText("processesChanged", { id, by }));
     await saveXml(app, { id, version: 1 }, { body: drawing(1) });
-    expect(await mine.next()).toBe(eventText("processesChanged", { id }));
+    expect(await mine.next()).toBe(eventText("processesChanged", { id, by }));
     await events.send("other", "presence", { isPhoneConnected: false, isComputerConnected: true });
     expect(await theirs.next()).toBe(presence);
     await saveXml(app, { id, version: 1 }, { body: drawing(1) });
     expect(sent.mock.calls).toEqual([
-      ["processesChanged", { id }],
-      ["processesChanged", { id }],
+      ["processesChanged", { id, by }],
+      ["processesChanged", { id, by }],
     ]);
     await Promise.all([mine.close(), theirs.close()]);
   });

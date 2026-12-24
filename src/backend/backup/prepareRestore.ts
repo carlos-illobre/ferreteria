@@ -2,7 +2,8 @@
 // (in preproduction, with the copy decompressed: ADR-0057 §3),
 // the copy, checked as the restore test checks it, left in the destination deploy/backup-restore.sh gives (beside
 // the live database, never on it), up to today's migrations; the accounts removed after it still removed, and the
-// changes of roles and permissions after it listed on the terminal and counted; with its row in backup_run: a restore
+// changes of roles and permissions after it listed on the terminal and counted, both against the access in use where
+// the copy comes from (in preproduction, production's: accessNow); with its row in backup_run: a restore
 // from the terminal, not told yet (is_notified 0), so the app opens its notice, with that count, when it starts on it. It is not audited: nobody acts in the app (ADR-0050 §12). The
 // script then stops the service and puts it in place; data/secrets/ and the files are never touched.
 import { mkdir, rm } from "node:fs/promises";
@@ -11,7 +12,11 @@ import type { Kysely } from "kysely";
 import { newId } from "@backend/app/newId";
 import { openDatabase } from "@backend/db/dialect";
 import type { Database } from "@backend/db/schema";
-import { accessChanges } from "./accessChanges";
+import { dayMonthYear } from "@modules/es-ar/shared/dayMonthYear";
+import { businessDay } from "@backend/app/businessDay";
+import { shopClock } from "@backend/app/shopClock";
+import { accessChanges, nameIn } from "./accessChanges";
+import { readAccessNow, type AccessNow } from "./accessNow";
 import { emptyRun } from "./emptyRun";
 import { keepRemoved } from "./keepRemoved";
 import { restoreProblem } from "./restoreProblem";
@@ -61,24 +66,38 @@ const writeRow = async (run: RestoreRun, restored: Kysely<Database>, { copy, bef
     .execute();
 };
 
-// Tells the terminal who stays removed and what to look over.
-const printAccess = (run: RestoreRun, removed: string[], changes: string[]): void => {
+interface AccessAfter {
+  now: AccessNow;
+  removed: string[];
+  changes: string[];
+}
+
+// Tells the terminal who stays removed and what to look over; in preproduction, until when it is known.
+const printAccess = (run: RestoreRun, { now, removed, changes }: AccessAfter): void => {
   if (removed.length > 0)
-    run.print(`Siguen sacadas las cuentas que se sacaron después de la copia: ${removed.join(", ")}.`);
-  if (changes.length === 0) return;
-  run.print(
-    "Estos cambios de roles y permisos son de después de la copia y quedan como estaban en ella; revisalos en Administración:",
-  );
+    run.print(
+      `Siguen sacadas las cuentas que se sacaron después de la copia: ${removed.map((id) => nameIn(now.people, id)).join(", ")}.`,
+    );
+  if (changes.length > 0)
+    run.print(
+      "Estos cambios de roles y permisos son de después de la copia y quedan como estaban en ella; revisalos en Administración:",
+    );
   for (const line of changes) run.print(`- ${line}`);
+  if (run.target.installation !== "preproduccion") return;
+  const at = new Date(now.at);
+  run.print(
+    `Es lo que había en producción el ${dayMonthYear(businessDay(at))} a las ${shopClock(at)}, cuando se bajó la copia: a quien saques allá después, sacalo también acá.`,
+  );
 };
 
 const finish = async (run: RestoreRun, copy: FetchedCopy, { destination, before }: Preparing) => {
+  const now = copy.accessNow ?? (await readAccessNow(run.db, run.clock()));
   const restored = openDatabase(destination);
   try {
-    const removed = await keepRemoved(run.db, restored);
-    const changes = await accessChanges(run.db, restored);
+    const removed = await keepRemoved(now, restored);
+    const changes = accessChanges(now, await readAccessNow(restored, run.clock()));
     await writeRow(run, restored, { copy, before, changes: changes.length });
-    printAccess(run, removed, changes);
+    printAccess(run, { now, removed, changes });
   } finally {
     await restored.destroy();
   }
