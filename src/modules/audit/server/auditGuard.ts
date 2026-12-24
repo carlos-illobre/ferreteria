@@ -1,7 +1,7 @@
 // audit(type, { edits }): the handler every route that changes something declares right after its permission
 // (ADR-0050 §1, RF-AU-01). It opens the action's context only while the handler runs, then writes one entry: done,
-// or rejected with its answer's code (RF-AU-10), with what was noted. Nothing is written without a person or when
-// the host's skip says so (RF-AU-02, ADR-0050 §4). A type or table the setup does not declare throws when declared.
+// or rejected with its answer's code (RF-AU-10), with what was noted. Nothing is written without a person, of a type
+// declared isNeverRecorded or when the host's skip says so (RF-AU-02, ADR-0050 §4). A type or table the setup does not declare throws when declared.
 import type { Context, Env, MiddlewareHandler } from "hono";
 import { createMiddleware } from "hono/factory";
 import type { AuditTypeDeclaration, AuditTypeId } from "../shared/types";
@@ -33,13 +33,13 @@ const endingOf = async (
 };
 
 const writeEntry = async <E extends Env>(c: Context<E>, setup: AuditSetup<E>, action: ActionContext) => {
+  const { group, isNeverRecorded } = setup.catalog.get(action.type) as AuditTypeDeclaration;
   const userId = setup.whoOf(c);
-  if (userId === null) return;
+  if (userId === null || isNeverRecorded) return;
   const ending = await endingOf(c.res, action.rejected);
   if (setup.skip(c, ending)) return;
   const where = setup.whereOf(c);
   const reasons = await setup.reasonsOf(c, action.permissions);
-  const { group } = setup.catalog.get(action.type) as AuditTypeDeclaration;
   const counts = Object.keys(action.counts).length > 0 ? JSON.stringify({ counts: action.counts }) : null;
   const row = {
     id: setup.newId(c),

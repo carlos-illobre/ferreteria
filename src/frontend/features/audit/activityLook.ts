@@ -2,8 +2,13 @@
 // group, its icon and its tone. What deletes, voids or takes away is red; what was not done, amber, whatever its type.
 import { iconPaths } from "@modules/ui-kit/client/ui/Icon/iconPaths";
 import type { IconName } from "@modules/ui-kit/client/ui/Icon/Icon";
-import type { AuditEntrySummary } from "@modules/audit/shared/types";
+import type { AuditEntrySummary, AuditTypeDeclaration } from "@modules/audit/shared/types";
 import { auditTypeCatalog } from "@shared/audit/auditTypeCatalog";
+
+// RF-AU-19: the types the filters offer: not the ones never recorded, which would always come out empty.
+export const recordedTypes: readonly AuditTypeDeclaration[] = [...auditTypeCatalog.values()].filter(
+  ({ isNeverRecorded }) => !isNeverRecorded,
+);
 
 export interface ActivityLook {
   text: string;

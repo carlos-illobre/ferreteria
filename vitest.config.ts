@@ -32,6 +32,8 @@ export default defineConfig({
         // RNF-29 (S6 UI-2, UI-4): what the tab keeps for a person, only for that person.
         "src/frontend/domain/KeptForPerson/**/*.ts",
         "src/frontend/app/{menu,menuScreens,menuEntryOf,shownMenu,homeScreen,lackingOf,grantAskOf,namedLacking,environment}.ts",
+        // RF-AN-05: the page's uncaught errors.
+        "src/frontend/app/screenErrors.ts",
         "src/frontend/app/frame/createReportOpening.ts",
         "src/frontend/lib/image/captureMarks.ts",
         // What any screen changes of a product, and a product to its supplier's order.

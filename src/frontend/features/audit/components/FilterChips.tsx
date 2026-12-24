@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Chip, Icon, type IconName } from "@modules/ui-kit/client/ui/index";
 import type { AuditEntrySummary } from "@modules/audit/shared/types";
-import { auditTypeCatalog } from "@shared/audit/auditTypeCatalog";
+import { recordedTypes } from "../activityLook";
 import { targetLabel } from "../activityTargets";
 import type { ActivityFilters } from "@shared/audit/types";
 import type { ActivityStore } from "../AuditContext";
@@ -26,8 +26,7 @@ const blank: AuditEntrySummary = {
   },
 };
 
-const types = [...auditTypeCatalog.values()];
-const groups = [...new Set(types.map(({ group }) => group))].sort((one, other) =>
+const groups = [...new Set(recordedTypes.map(({ group }) => group))].sort((one, other) =>
   one.localeCompare(other, "es"),
 );
 
@@ -77,7 +76,7 @@ const looks: FilterLook[] = [
   {
     ...{ title: "Tipo", allLabel: "Todos los tipos", icon: "list" },
     options: ({ filters }) =>
-      types
+      recordedTypes
         .filter(({ group }) => !filters.value.group || group === filters.value.group)
         .map(({ id, text, group }) => ({ value: id, label: text({ ...blank, type: id }), sub: group })),
     value: ({ type }) => type,
