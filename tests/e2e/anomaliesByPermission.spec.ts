@@ -1,7 +1,8 @@
 // CU-03 RF-AN-04 RF-RE-02 RF-US-22 (ADR-0052 §1): Anomalías by permission, on the computer and on the phone, on the
 // real backend. The account without roles gets a role made for the test: with «Ver anomalías» it sees the business's
 // anomalies, without «Marcar revisada», and Reportes counts them; without it, neither the menu nor Reportes says there
-// are any; and as SuperAdministrador, Anomalías is in its menu, empty, with nothing of the business. It ends without
+// are any; and as SuperAdministrador, Anomalías has those of the
+// copies (RF-CF-13), with nothing of the business, and reviewing one asks to confirm who acts (RF-US-29). It ends without
 // roles again, as permissions.spec.ts needs it.
 import { expect, test, type Browser, type Locator, type Page, type Response } from "@playwright/test";
 import { e2eConfirmedToken, e2eNoRolesEmail, e2eNoRolesToken } from "./e2eSession";
@@ -108,12 +109,25 @@ const knowsOfNone = async (page: Page): Promise<void> => {
   await expect(page.getByText("No tenés permiso para ver esta pantalla.")).toBeVisible();
 };
 
-const seesItEmpty = async (page: Page): Promise<void> => {
+// RF-CF-13 RF-US-29: as SuperAdministrador, those of the copies and none of the business; marking one reviewed asks to
+// confirm who acts, and cancelled it stays open.
+const seesTheCopies = async (page: Page): Promise<void> => {
   await page.goto("/settings");
   const entry = await showMore(page);
   await entry("Anomalías").click();
-  await expect(page.getByText("Todo en orden")).toBeVisible();
+  await page.getByText("Una copia achicó mucho").first().click();
   await expect(page.getByText(BUSINESS)).toHaveCount(0);
+  const visible = (text: string | RegExp): Locator => page.getByText(text).filter({ visible: true });
+  await expect(visible("48 MB")).toBeVisible();
+  await expect(visible("Te vamos a pedir que confirmes que sos vos.")).toBeVisible();
+  await page.getByPlaceholder(/^(Por ejemplo: qué se hizo|Comentario para)/).fill("Era esperado");
+  await page.getByRole("button", { name: "Marcar revisada" }).click();
+  const gate = page.getByRole("dialog", { name: "Confirmá que sos vos" });
+  await expect(gate).toBeVisible({ timeout: 15_000 });
+  await gate.getByRole("button", { name: "Cancelar" }).click();
+  await expect(gate).toBeHidden();
+  await page.goto("/anomalies");
+  await expect(page.getByText("Una copia achicó mucho").first()).toBeVisible();
 };
 
 for (const isPhone of [false, true]) {
@@ -133,7 +147,7 @@ for (const isPhone of [false, true]) {
 
     await switchRole(page, ROLE, "takeRole");
     await switchRole(page, "SuperAdministrador", "giveRole");
-    await seesItEmpty(other);
+    await seesTheCopies(other);
 
     await switchRole(page, "SuperAdministrador", "takeRole");
     await page.goto("/roles");

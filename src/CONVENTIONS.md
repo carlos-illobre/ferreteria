@@ -262,7 +262,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 - Parameters: `param` holds only the changed ones, in `value_e4` (ten-thousandths of the parameter's unit); the rest
   keep their initial value of `@shared/admin/paramCatalog`. Anomalies: `anomaly.type` is an `AnomalyType`
   (`@shared/anomalies/types`), opened once per `key` with `openAnomaly`; its `data` has the shape its kind declares in
-  `@shared/anomalies/kinds/<area>AnomalyKinds.ts`, joined in `anomalyCatalog` (`openAnomaly` takes a `TypedAnomaly`,
+  `@shared/anomalies/kinds/<area>AnomalyKinds.ts` (the copies', `@shared/backup/backupAnomalyKinds.ts`), joined in `anomalyCatalog` (`openAnomaly` takes a `TypedAnomaly`,
   Anomalías reads it with the same schema). Only `backend/app/anomalies.ts` and the glue over the module
   (`openAnomaly`, `closeAnomaly`, `openAnomaliesOf`, `recordFailure`, `recordSuspicious`, `backend/anomalies/`) import `@modules/anomalies/server`, besides
   `db/schema.ts` (its `AnomalyTables`) and `app/requestGuard.ts` (which answers its `AnomalyError`). A
@@ -318,13 +318,17 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
    not exist, a repeated id or a cycle: `buildCatalog` throws (the server does not start, and the same test fails).
 3. **`allow(...)` first in every route** of `src/backend/<f>/routes.ts` (`allow.anyOf` for what several screens share,
    `allow.signedIn` for what anyone may do). Missing: `backend/app/security.test.ts` (it also asks 403 without roles).
-4. **An event:** its permission in `backend/app/eventPermissions.ts` (a `Record` of every `ServerEvents` name: the type
+4. **`audit("<f>.<what>", { edits })` right after the `allow`** of every route that is not `GET` («Audit» above), its
+   type in `src/shared/<f>/auditTypes.ts` with an icon no other type has, and its tables in
+   `src/backend/<f>/auditTables.ts`. Missing: `backend/app/auditedRoutes.test.ts`, where a step that only prepares an
+   action is listed with why; an undeclared type or table, or a repeated icon: the server does not start.
+5. **An event:** its permission in `backend/app/eventPermissions.ts` (a `Record` of every `ServerEvents` name: the type
    check fails without it).
-5. **The menu entry** (`app/menu.ts`): `permissions`, the ones its screen's `GET` asks for (`[]`: anyone). Without it the
+6. **The menu entry** (`app/menu.ts`): `permissions`, the ones its screen's `GET` asks for (`[]`: anyone). Without it the
    type check fails; an id that is not in the catalogue, or a screen of permisos.md that no entry opens:
    `app/menu.test.ts`. The menu, the first screen and «No tenés permiso para ver esta pantalla.» follow from it; a
    screen opened from a list (`parent`) takes its list's.
-6. **One `canDo(id)` per action** (`@domain/Access/canDo`), where the action is drawn: without the permission it is
+7. **One `canDo(id)` per action** (`@domain/Access/canDo`), where the action is drawn: without the permission it is
    not drawn, never disabled (a domain piece checks its own action once, for every screen). A link or a «Ver» to
    another screen asks for that screen's permission. A rule in a store's `.ts` gets its case in the store's test, with
    `myPermissions.value = new Set([...])` (`@domain/Access/myPermissions`); a screen, in an end-to-end test with a

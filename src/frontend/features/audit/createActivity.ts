@@ -1,7 +1,7 @@
 // P-21 RF-AU-19: the list of Actividad, its filters and the entry open.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import { createSelection, type Selection } from "@modules/ui-kit/client/store/createSelection";
-import type { ActivityChoices, ActivityFilters, ActivityItem, ActivityPage } from "./activityTypes";
+import type { ActivityChoices, ActivityFilters, ActivityItem, ActivityPage } from "@shared/audit/types";
 
 export const noActivityFilters: ActivityFilters = {
   doneBy: null,

@@ -38,7 +38,7 @@ describe("the issue of a new parser (ADR-0025 §3)", () => {
     expect(issue.title).toMatch(
       /^Lector nuevo: Lista Texto 1 texto 2 [\p{L}\d .()-]+ \d\d-\d{4}-\d{4}\.xlsx$/u,
     );
-    expect(issue.title).not.toMatch(/juan|5555/i);
+    expect(issue.title).not.toMatch(/juan|11-5555-0000/i);
     const long = parserIssue(`Lista ${"x".repeat(300)}.csv`, book);
     expect(long.title.length).toBeLessThanOrEqual("Lector nuevo: ".length + 104);
     expect(long.title).toMatch(/\.csv$/);

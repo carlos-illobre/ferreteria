@@ -11,9 +11,13 @@ import {
   anomalySeerOf,
   anomalySeers,
 } from "./anomalyCatalog";
+import { backupAnomalyKinds } from "../backup/backupAnomalyKinds";
 import type { AnomalyData, AnomalyType } from "./types";
 
-const samples: { [T in AnomalyType]: [data: AnomalyData<T>, text: string] } = {
+// The copies' own: shared/backup/backupAnomalyKinds.test.ts.
+type BackupType = keyof typeof backupAnomalyKinds;
+
+const samples: { [T in Exclude<AnomalyType, BackupType>]: [data: AnomalyData<T>, text: string] } = {
   sheetWithoutParser: [{ sheetId: "s1", sheets: [{ name: "Hoja1", rows: 2 }] }, "Hojas: 1"],
   sheetTwoParsers: [
     { sheetId: "s1", sheets: [], parserIds: ["erpa", "ixnova"] },
@@ -64,8 +68,9 @@ const samples: { [T in AnomalyType]: [data: AnomalyData<T>, text: string] } = {
 };
 
 describe("the anomaly catalog", () => {
-  it("RF-AN-03, ADR-0052 §2: the 16 kinds of the MVP that stay, each under its own id", () => {
-    expect(Object.keys(anomalyKindsById).sort()).toEqual(Object.keys(samples).sort());
+  it("RF-AN-03, ADR-0052 §2: the 16 kinds of the MVP that stay and the copies', each under its own id", () => {
+    const ids = [...Object.keys(samples), ...Object.keys(backupAnomalyKinds)];
+    expect(Object.keys(anomalyKindsById).sort()).toEqual(ids.sort());
     for (const [id, kind] of Object.entries(anomalyKindsById)) expect(kind.id).toBe(id);
   });
 
@@ -81,7 +86,7 @@ describe("the anomaly catalog", () => {
   });
 
   it("RF-AN-04: every kind of the business is seen with anomalies.view and reviewed with anomalies.resolve, once per case", () => {
-    for (const kind of Object.values(anomalyKindsById))
+    for (const kind of Object.values(anomalyKindsById).filter(({ id }) => id in samples))
       expect([kind.seeWith, kind.reviewWith, kind.repeat]).toEqual([
         "anomalies.view",
         "anomalies.resolve",
@@ -90,9 +95,19 @@ describe("the anomaly catalog", () => {
     expect(anomalySeerOf("lateOrder")).toBe("anomalies.view");
   });
 
-  it("RF-AN-04: Anomalías opens with any permission that sees a kind, also the errors' and security's", () => {
-    expect(anomalySeers).toEqual(["anomalies.view", "anomalies.errors", "anomalies.security"]);
-    expect(anomalyReviewers).toEqual(["anomalies.resolve", "anomalies.errors", "anomalies.security"]);
+  it("RF-AN-04: Anomalías opens with any permission that sees a kind, also the copies', the errors' and security's", () => {
+    expect(anomalySeers).toEqual([
+      "anomalies.view",
+      "backups.manage",
+      "anomalies.errors",
+      "anomalies.security",
+    ]);
+    expect(anomalyReviewers).toEqual([
+      "anomalies.resolve",
+      "backups.manage",
+      "anomalies.errors",
+      "anomalies.security",
+    ]);
   });
 
   it.each(Object.entries(samples))(

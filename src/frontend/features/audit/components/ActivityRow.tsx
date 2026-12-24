@@ -4,7 +4,7 @@ import type { JSX } from "preact";
 import { ListItem, Pill, Tile } from "@modules/ui-kit/client/ui/index";
 import { activityLook } from "../activityLook";
 import { targetLabel } from "../activityTargets";
-import type { ActivityItem } from "../activityTypes";
+import type { ActivityItem } from "@shared/audit/types";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./ActivityList.module.css";
 

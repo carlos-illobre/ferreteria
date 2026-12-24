@@ -6,8 +6,9 @@
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		# wasm-unsafe-eval: the barcode reader on Windows (ADR-0035). Nothing inline: scripts and styles come
-		# from the site alone. Framed only by itself: the computer's Ingreso shows the app on a phone (CU-01).
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+		# from the site alone. Framed only by itself: the computer's Ingreso shows the app on a phone (CU-01). A form
+		# only goes to the site (S6 DEP-1): the app has none, and signing in with Google is a navigation.
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "same-origin"
 		# The camera for the site; passkeys keep their default (the site); the rest off.
@@ -18,31 +19,32 @@
 	# Body size per route and kind (ADR-0043 §3, §5), the same as the backend checks again: photos (WebP) 5 MiB,
 	# sheets 20 MiB and process diagrams (.bpmn, ADR-0051 §4) 512 KiB, only on the routes that take them (the
 	# routes that call saveFile, take a photo to read or save a diagram; a backend test keeps these lists equal to
-	# them), anything else 100 KiB. The matchers exclude each other, so one limit applies.
+	# them), anything else 100 KiB. A type counts whole, with its parameters but nothing glued after it (S6 DEP-3).
+	# The matchers exclude each other, so one limit applies.
 	@photo {
 		path /api/catalog/photo /api/customers/logo /api/feedback/shot /api/receive/phonePhoto /api/receive/read /api/expenses/read /api/invoices/read /api/sales/readNotebook
-		header_regexp Content-Type ^image/webp
+		header_regexp Content-Type ^image/webp\s*(;|$)
 	}
 	@sheet {
 		path /api/lists/sheet
-		header_regexp Content-Type ^(text/csv|application/vnd\.ms-excel|application/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet)
+		header_regexp Content-Type ^(text/csv|application/vnd\.ms-excel|application/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet)\s*(;|$)
 	}
 	@diagram {
 		path /api/processes/save
-		header_regexp Content-Type ^application/vnd\.bpmn\+xml
+		header_regexp Content-Type ^application/vnd\.bpmn\+xml\s*(;|$)
 	}
 	@other {
 		not {
 			path /api/catalog/photo /api/customers/logo /api/feedback/shot /api/receive/phonePhoto /api/receive/read /api/expenses/read /api/invoices/read /api/sales/readNotebook
-			header_regexp Content-Type ^image/webp
+			header_regexp Content-Type ^image/webp\s*(;|$)
 		}
 		not {
 			path /api/lists/sheet
-			header_regexp Content-Type ^(text/csv|application/vnd\.ms-excel|application/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet)
+			header_regexp Content-Type ^(text/csv|application/vnd\.ms-excel|application/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet)\s*(;|$)
 		}
 		not {
 			path /api/processes/save
-			header_regexp Content-Type ^application/vnd\.bpmn\+xml
+			header_regexp Content-Type ^application/vnd\.bpmn\+xml\s*(;|$)
 		}
 	}
 	request_body @photo {

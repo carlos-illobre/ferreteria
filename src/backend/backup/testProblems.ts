@@ -1,0 +1,56 @@
+// How a restore test ends (RF-CF-18, RF-CF-13, ADR-0048 §10 and §11.10), through reportBackupProblem: each copy that
+// failed with its reason, a test slower than the setting, and one that stopped before judging any copy.
+import type { BackupSettingValues } from "@shared/backup/backupSettings";
+import type { BackupAnomaly } from "./openBackupAnomaly";
+import { reportBackupProblem } from "./reportBackupProblem";
+import type { RoomLack } from "./roomLack";
+import { stoppedAnomaly, type StopReason } from "./stoppedAnomaly";
+import { copyWords } from "./testedCopies";
+import type { FailedCopy, TestRun } from "./testRun";
+
+// The first copy that failed ends the run; another one is an alert of its own.
+export const endTest = async (run: TestRun, failed: FailedCopy[]): Promise<void> => {
+  const now = run.clock();
+  for (const [index, { copy, reason }] of failed.entries()) {
+    const { copyKind, startedAt: copyAt } = copy;
+    const data = {
+      ...{ isCopyBad: true as const, startedAt: run.startedAt.toISOString() },
+      ...{ reason, copyKind, copyAt },
+    };
+    const anomaly = async (): Promise<BackupAnomaly> => ({ type: "backupTestFailed", data });
+    const problem = { reason, params: { copy: copyWords(copy) }, now, anomaly };
+    await reportBackupProblem(run.db, index === 0 ? { ...problem, runId: run.runId } : problem);
+  }
+  await run.db
+    .updateTable("backup_run")
+    .set({ status: "done", busy: null, finished_at: now.toISOString() })
+    .where("id", "=", run.runId)
+    .where("busy", "=", 1)
+    .execute();
+};
+
+export const alertSlow = async (run: TestRun, settings: BackupSettingValues): Promise<void> => {
+  const now = run.clock();
+  const minutes = Math.floor((now.getTime() - run.startedAt.getTime()) / 60_000);
+  const alertMinutes = settings.backupTestSlowMinutes;
+  if (minutes <= alertMinutes) return;
+  const data = { startedAt: run.startedAt.toISOString(), minutes, alertMinutes };
+  await reportBackupProblem(run.db, {
+    reason: "testSlow",
+    params: { minutes },
+    now,
+    anomaly: async () => ({ type: "backupTestSlow", data }),
+  });
+};
+
+export const testStopped = async (run: TestRun, reason: StopReason, room?: RoomLack): Promise<"failed"> => {
+  const startedAt = run.startedAt.toISOString();
+  await reportBackupProblem(run.db, {
+    runId: run.runId,
+    reason,
+    params: {},
+    now: run.clock(),
+    anomaly: () => stoppedAnomaly(run.db, { operation: "test", startedAt, reason, room: room ?? null }),
+  });
+  return "failed";
+};

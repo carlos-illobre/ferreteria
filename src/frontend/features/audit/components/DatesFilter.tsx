@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { DateField, Select } from "@modules/ui-kit/client/ui/index";
 import { addDays } from "@modules/es-ar/shared/addDays";
-import type { ActivityDates } from "../activityTypes";
+import type { ActivityDates } from "@shared/audit/types";
 import { useActivity } from "../useActivity";
 import styles from "./ActivityFilters.module.css";
 

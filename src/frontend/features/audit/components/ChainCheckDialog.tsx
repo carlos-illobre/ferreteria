@@ -4,7 +4,7 @@ import type { JSX } from "preact";
 import { Button, CountUp, Empty, Notice, Overlay } from "@modules/ui-kit/client/ui/index";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { checkActivity } from "../api";
-import type { ActivityCheck } from "../activityTypes";
+import type { ActivityCheck } from "@shared/audit/types";
 import styles from "./ChainCheckDialog.module.css";
 
 const Result = ({ check }: { check: ActivityCheck | undefined }): JSX.Element => {

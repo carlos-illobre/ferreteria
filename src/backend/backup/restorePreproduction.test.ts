@@ -2,39 +2,21 @@
 // preproduction, two installations with a database each. Who was removed in production after the copy does not get in,
 // and the roles are compared with production's as `bajar` found them, never with preproduction's own database.
 import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { copyBench, thisMark, type CopyBench } from "./copyFixtures";
+import { broughtFrom, copyName, installedAs, prepare } from "./broughtFixtures";
+import type { CopyBench } from "./copyFixtures";
 import { addPerson, changeAfterCopy, copyWithPeople, created_at, removedAt } from "./restoreAccessFixtures";
-import { before, filesOf, openReady, readyFile, restoreWith } from "./restoreFixtures";
+import { filesOf, openReady, readyFile, restoreWith } from "./restoreFixtures";
 
-const copyName = "ferrebress-produccion-2026-12-21T0500Z-manual.db.gz";
 const checked = `La copia ${copyName} está comprobada y lista para restaurar.`;
 const until =
   "Es lo que había en producción el 21/12/2026 a las 04:00, cuando se bajó la copia: a quien saques allá después, sacalo también acá.";
-
-const installedAs = async (installation: string): Promise<CopyBench> => {
-  const bench = await copyBench({ ...thisMark("2026-12-16T15:00:00.000Z"), environment: "produccion" });
-  bench.context = { ...bench.context, env: { ...bench.context.env, BACKUP_ENVIRONMENT: installation } };
-  return bench;
-};
 
 const production = async (): Promise<CopyBench> => {
   const bench = await installedAs("produccion");
   await copyWithPeople(bench);
   return bench;
 };
-
-// `bajar` in production at 04:00 of 21/12/2026 in Argentina; where it leaves the copy.
-const broughtFrom = async (bench: CopyBench): Promise<string> => {
-  bench.setNow("2026-12-21T07:00:00.000Z");
-  const folder = join(bench.dataDir, ".restore", "out");
-  expect((await restoreWith(bench, ["bajar", copyName, folder])).status).toBe(0);
-  return join(folder, copyName);
-};
-
-const prepare = (bench: CopyBench, file: string) =>
-  restoreWith(bench, ["preparar-archivo", file, readyFile(bench), before]);
 
 const accessOf = async (bench: CopyBench) => {
   const ready = openReady(bench);

@@ -70,11 +70,15 @@
   ```
   Puede cambiar el tipo de la entrada cuando el resultado lo decide (`type: "lists.leftPending"`). Fuera de una ruta con
   `audit`, no hace nada (con `strict`, lanza).
-- **Qué ruta escribe: el método.** Toda ruta que no es `GET` cambia algo (ADR-0028). La prueba de seguridad
-  (`app/security.test.ts`), que ya recorre todas las rutas de todos los `routes.ts`, falla si una ruta que no es `GET`
-  no tiene un `audit` después de su `allow` (`isAuditGuard`). Un `GET` que hace una acción (las vueltas de Google) lleva
-  su `audit` igual; la prueba lista esos `GET` y falla si alguno lo pierde. Las rutas públicas de entrar
-  (`publicRoutes.ts`) también lo llevan.
+- **Qué ruta escribe: el método.** Toda ruta que no es `GET` es una acción (ADR-0028), con sus excepciones escritas
+  en la prueba:
+  - `app/auditedRoutes.test.ts` recorre todas las rutas de todos los `routes.ts` y `publicRoutes.ts` y falla si una que
+    no es `GET` no tiene un `audit` justo después de su `allow` (`isAuditGuard`; las públicas, primero).
+  - Un paso que solo prepara una acción (subir o leer una foto, un desafío de la huella, la dirección de Google, avisarle
+    al celular, comprobar los precios) no lleva `audit`: lo lleva la acción que prepara. La prueba lista cada paso con su
+    motivo y falla si uno sobra: una ruta nueva se registra o se suma ahí a propósito.
+  - Un `GET` que hace una acción (las vueltas de Google) lleva su `audit` igual; la prueba lista esos `GET` y falla si
+    alguno lo pierde.
 - **Lo que no se hizo pasa por la misma línea:** `audit` mira cómo terminó el manejador. Una regla del negocio que
   rechaza, un dato inválido, un `409` o una confirmación que falla quedan como `rejected` con su código. El manejador no
   llama a nada más.
@@ -258,8 +262,9 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
 - **Bajarlo rige a los 7 días.** El parámetro guarda el valor nuevo y desde cuándo rige. Además abre un aviso por
   permiso (ADR-0047 §9) para quien tiene `audit.manage`, arriba de Administración (P-16): «Se cambió cuánto se guarda la
   actividad: de 10 a 3 años, rige desde el 27 de diciembre.». Subirlo rige enseguida.
-- La tarea del día llama a `pruneEntries` con lo vencido, de a 1000 entradas por día como mucho (el primer pedido no se
-  demora).
+- La tarea del día, que corre después de contestar el primer pedido, llama a `pruneEntries` con lo vencido hasta que no
+  queda nada: de a 1000 entradas, cada tanda en una transacción corta, cediendo el turno entre tandas para no frenar
+  otros pedidos.
   - El corte queda en la cabeza (`pruned_seq`, `pruned_hash`), así la cadena se sigue revisando.
   - Como todo lo que hace el sistema, el borrado no se registra.
 
@@ -280,7 +285,7 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
   su antes y después cuando se cambian) y la IP. Se leen hasta que la entrada vence. Una supresión de una cuenta del
   personal no borra lo que esa persona hizo: se conserva para proteger derechos e intereses legítimos de terceros
   (art. 16 inc. 5).
-- Privacidad lo dice (texto propuesto en CU-21).
+- Privacidad lo dice (texto aprobado en CU-21).
 
 ### 9. Pantallas (P-21 y P-16)
 - Rutas, todas con `allow("audit.manage")` y sin confirmar:

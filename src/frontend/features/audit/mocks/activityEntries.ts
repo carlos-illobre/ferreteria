@@ -3,7 +3,7 @@
 // renamed («(hoy: …)») or deleted («Cliente borrado»), the system's summary and the device's own time.
 // Addresses from the documentation range (RFC 5737), never a real one.
 import type { AuditTarget } from "@modules/audit/shared/types";
-import type { ActivityEntry, ActivityPerson, ActivityTarget } from "../activityTypes";
+import type { ActivityEntry, ActivityPerson, ActivityTarget } from "@shared/audit/types";
 
 export const mockPeople: ActivityPerson[] = [
   { id: "u1", name: "Usuario de prueba", email: "usuario1@ejemplo.com" },

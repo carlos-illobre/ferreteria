@@ -1,6 +1,8 @@
 // CU-03, RF-AN-03: the look of every kind of anomaly: the ones of each use case, and the anomalies module's.
 import type { AnomalyType } from "@shared/anomalies/types";
 import type { Look } from "./anomalyLook";
+import { backupLooks } from "./backupLooks";
+import { backupTestLooks } from "./backupTestLooks";
 import { genericLooks } from "./genericLooks";
 import { screenErrorLooks } from "./screenErrorLooks";
 import { listLooks } from "./listLooks";
@@ -17,4 +19,6 @@ export const anomalyLooks: Record<ShownKind, Look> = {
   ...purchaseLooks,
   ...saleLooks,
   ...stockLooks,
+  ...backupLooks,
+  ...backupTestLooks,
 };

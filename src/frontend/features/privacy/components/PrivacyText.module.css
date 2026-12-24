@@ -17,7 +17,8 @@
     margin: 0;
   }
   .text p + p,
-  .text ul + p {
+  .text ul + p,
+  .text p + ul {
     margin-top: var(--s3);
   }
   .text ul {

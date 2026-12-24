@@ -5,7 +5,7 @@ import { Chip, Icon, type IconName } from "@modules/ui-kit/client/ui/index";
 import type { AuditEntrySummary } from "@modules/audit/shared/types";
 import { auditTypeCatalog } from "@shared/audit/auditTypeCatalog";
 import { targetLabel } from "../activityTargets";
-import type { ActivityFilters } from "../activityTypes";
+import type { ActivityFilters } from "@shared/audit/types";
 import type { ActivityStore } from "../AuditContext";
 import { useActivity } from "../useActivity";
 import { FilterPick, type PickOption } from "./FilterPick";

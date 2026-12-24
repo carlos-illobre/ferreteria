@@ -29,6 +29,7 @@ describe("roles_fixed", () => {
           "backups.manage",
           "secrets.manage",
           "fixed.editAdmin",
+          "audit.manage",
         ],
       },
       {

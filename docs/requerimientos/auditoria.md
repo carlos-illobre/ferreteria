@@ -80,7 +80,7 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
   - **del personal y la IP, como están:** la cuenta de quien actuó (nombre y correo) y la IP se leen hasta que la
     entrada vence. Una supresión de una cuenta del personal no borra lo que esa persona hizo: se conserva para proteger
     derechos e intereses legítimos de terceros (art. 16 inc. 5);
-  - Privacidad lo dice (RF-US-13; texto propuesto en CU-21, a aprobar cuando se construya).
+  - Privacidad lo dice (RF-US-13; texto aprobado en CU-21).
 - **RF-AU-15** `[SI]` **Cuánto se guarda:** en Administración, en años. **Inicial 10; entre 2 y 10**: el piso y el techo
   viven en el archivo de configuración de seguridad (`src/shared/security/securityLimits.ts`, RF-CF-17); el ajuste,
   con permiso exclusivo y confirmación. Bajarlo **rige a los 7 días** y abre un
