@@ -17,7 +17,6 @@ import { watchScreenErrors } from "./screenErrors";
 import { preloadScreens } from "./screens";
 import { session } from "./session";
 import { confirmAgain } from "./confirmAgain";
-import { readConfirmReturn } from "./confirmReturn";
 import { screenPlace } from "./screenPlace";
 import { signInAgain } from "./signInAgain";
 
@@ -27,7 +26,7 @@ httpSettings.apiVersion = apiVersion;
 httpSettings.signInAgain = signInAgain;
 // RF-US-31: an account taken away: the device forgets what it kept and opens Ingreso.
 httpSettings.onAccountRemoved = () => void session.leaveRemoved();
-// RF-US-29: a change of power asks to confirm who acts over the screen, then goes again; back from Google, it is ready.
+// RF-US-29: a change of power asks to confirm who acts over the screen, then goes again.
 httpSettings.confirmAgain = confirmAgain;
 // RF-US-29, ADR-0055 §2: a save not confirmed shows no notice; the kit's notices learn it from the HTTP client.
 toastSettings.isCancelled = isCancelledRequest;
@@ -42,11 +41,7 @@ const start = (): void => {
   // in (without a session, Ingreso) and the menu's numbers.
   void environment.start(window);
   watchInstallationLook(document);
-  // S6 UI-2: back from Google, what waited opens once the server said who is in: only for that same person.
-  void session.load().then(() => {
-    readConfirmReturn();
-    return menuCounts.load();
-  });
+  void session.load().then(() => menuCounts.load());
   // ADR-0031 §7: the first frame uses the device's copy of the preferences; the user's come from the server.
   void syncPreferences(theme);
   // RF-GE-03 RF-GE-04 RF-GE-05: the frame follows the connection, the page and the server's version.

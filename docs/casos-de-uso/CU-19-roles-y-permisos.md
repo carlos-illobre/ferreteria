@@ -49,13 +49,16 @@ RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30, 
 1. El usuario hace algo que pide un permiso exclusivo: da o quita un rol fijo, cambia los roles comunes de un
    Administrador, cambia el rol Administrador o quita la cuenta de alguien con un rol fijo.
 2. Antes de guardar, el sistema pide confirmar: «Para este cambio confirmá que sos vos.». En el celular pide la
-   huella; en la compu, entrar otra vez con Google (vuelve a la misma pantalla, con el cambio listo para confirmar).
+   huella; en la compu muestra un código que la persona lee con su celular, donde confirma que lo pidió y pone la
+   huella. La pantalla de la compu queda como estaba.
 3. Con la confirmación hecha, se guardan todos los pasos del cambio (por ejemplo, varios roles en un mismo
    guardado), y recién entonces se ve «Listo: se guardó el cambio». Durante unos minutos, otros cambios de poder en
    ese dispositivo no la vuelven a pedir.
 - Si cancela o la huella no coincide, no cambia nada.
-- Entrar con Google con otra cuenta no confirma: tiene que ser la misma de la sesión, y la confirmación tiene que
-  haberla pedido la aplicación en esa sesión (un enlace no la arranca).
+- Un celular con otra cuenta no confirma: lo dice en el celular y en la compu.
+- «No, cancelar» en el celular, o no poner la huella a tiempo: la compu lo dice y ofrece pedir otro código.
+- Sin huella registrada, la compu y el celular dicen cómo registrarla; una instalación nueva, usada solo desde la
+  compu, empieza así.
 - Registrar una huella nueva pide prueba reciente (RF-US-33): con una sesión robada no se registra una huella para
   confirmar.
 - La hoja de roles avisa antes de guardar que se va a pedir confirmar, también al cambiar los roles comunes de un

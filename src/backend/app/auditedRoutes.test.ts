@@ -22,13 +22,12 @@ const steps: Record<string, string> = {
   "POST /api/feedback/shot": "a capture uploaded; feedback/send uses it",
   "POST /api/invoices/read": "a photo read; invoices/add or reading/discard ends it",
   "POST /api/lists/sheet": "a file uploaded; lists/import uses it",
-  "POST /api/login/confirm/google": "Google's address; confirmed on its return",
+  "POST /api/login/confirm/code": "the computer's code; login/qr/confirm approves it on the phone",
   "POST /api/login/confirm/options": "a challenge; login/confirm/fingerprint answers it",
   "POST /api/login/fingerprint/new": "a challenge; login/fingerprint/save answers it",
   "POST /api/login/fingerprint/options": "a challenge; login/fingerprint/unlock answers it",
   "POST /api/login/qr/new": "the computer's code; login/qr/enter uses it",
   "POST /api/login/qr/options": "a challenge; login/qr/approve answers it",
-  "POST /api/login/qr/read": "the phone looks at the code; login/qr/approve decides",
   "POST /api/login/qr/wait": "the computer waits; login/qr/enter goes in",
   "POST /api/receive/askPhoto": "opens the camera of the person's own phone",
   "POST /api/receive/phonePhoto": "the phone's photo for the computer; receive/read reads it",
@@ -38,7 +37,7 @@ const steps: Record<string, string> = {
   "POST /api/sell/checkPrices": "only compares the prices; sell/charge charges",
 };
 
-// The returns from Google: a GET that signs in, confirms or connects Drive.
+// The returns from Google: a GET that signs in or connects Drive.
 const actingReads = ["GET /api/backup/drive/callback", "GET /api/login/google/callback"];
 
 const publicModules = Object.fromEntries(

@@ -21,8 +21,7 @@ const mapEntry = /\b\w+:\s*"([a-z]+_[a-z_]+)"/g;
 // The BPMN module's refusals, by their keys (the processes' routes answer them as their code).
 const bpmnKey = /^\s+([a-z]+_[a-z_]+):\s*"/gm;
 
-const isMapFile = (file: string): boolean =>
-  /([Rr]efusal|[Cc]odes|auditGoogleReturn|driveConnect)/.test(file);
+const isMapFile = (file: string): boolean => /([Rr]efusal|[Cc]odes|driveConnect)/.test(file);
 
 const matches = (source: string, pattern: RegExp): string[] =>
   [...source.matchAll(pattern)].map(([, code]) => code ?? "");

@@ -3,11 +3,11 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Empty, Gate, Icon, showToast, useViewport } from "@modules/ui-kit/client/ui/index";
 import { getGoogleSignIn } from "@features/login/api";
-import { QrCode } from "@features/login/components/QrCode";
-import { useComputerCode } from "@features/login/components/useComputerCode";
+import { useSignInCode } from "@features/login/components/useSignInCode";
 import { fingerprintSignIn } from "@features/login/fingerprintSignIn";
 import { environment } from "../environment";
 import { session } from "../session";
+import { CodeScan } from "./CodeScan";
 import { frameAlerts } from "./frameAlerts";
 import styles from "./SessionLayer.module.css";
 
@@ -29,11 +29,14 @@ const signedIn = async (): Promise<void> => {
   showToast({ text: "Listo: entraste de nuevo", isOk: true, icon: "fingerprint" });
 };
 
-const clock = (left: number): string => `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+const steps = [
+  "En el celular, abrí Ferrebress, tocá «Escanear código QR» y apuntá a este código.",
+  "Poné la huella en el celular. Esta pantalla sigue sola.",
+];
 
 // The computer: the phone reads its code and its owner puts the fingerprint (RF-US-02), as in Ingreso.
 const SessionQr = (): JSX.Element => {
-  const qr = useComputerCode(() => void signedIn());
+  const qr = useSignInCode(() => void signedIn());
   return (
     <div class={styles.card}>
       <span class={styles.badge}>
@@ -44,23 +47,7 @@ const SessionQr = (): JSX.Element => {
         Entrá de nuevo con tu celular para seguir. {KEEP}
         {placeText()}
       </p>
-      <div class={styles.scan}>
-        <div class={styles.qrBox}>
-          <QrCode
-            modules={qr.modules}
-            isRenewing={qr.isRenewing}
-            isRead={qr.isRead}
-            onRead={qr.onSimulatedRead}
-          />
-        </div>
-        <ol class={styles.steps}>
-          <li>En el celular, abrí Ferrebress, tocá «Escanear código QR» y apuntá a este código.</li>
-          <li>Poné la huella en el celular. Esta pantalla sigue sola.</li>
-        </ol>
-      </div>
-      <p class={styles.renew}>
-        El código cambia en <b>{clock(qr.left)}</b> y sirve una sola vez.
-      </p>
+      <CodeScan qr={qr} label="Código para entrar" steps={steps} />
     </div>
   );
 };

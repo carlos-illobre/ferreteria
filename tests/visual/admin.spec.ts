@@ -1,6 +1,5 @@
 // CU-02 Administración (/admin): the approved look of the screen, its views, layers and states.
-import { accountMark } from "../../src/frontend/domain/KeptForPerson/accountMark";
-import { test, type Page } from "@playwright/test";
+import { test, type Locator, type Page } from "@playwright/test";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
 import { shot } from "./shot";
@@ -93,30 +92,43 @@ test.describe("states", () => {
   });
 });
 
-// RF-US-29: a change of power asks to confirm who makes it over the screen: the fingerprint on the phone, Google on
-// the computer. Back from Google (?google=<result>, as the server sends the browser back): asking again (not
-// confirmed), ready to save, or another account. Only for a change this tab kept before going (audit UI-7).
-const confirmStates = [
-  ["notConfirmed", "admin-confirm"],
-  ["confirmed", "admin-confirm-ready"],
-  ["otherAccount", "admin-confirm-other-account"],
-] as const;
+// RF-US-29: a change of power asks to confirm who makes it over the screen: the fingerprint on the phone; on the
+// computer, a code for the phone, and how it went (the mocks' ?confirmar=; tapping the sample code plays the phone).
+const confirmGate = async (page: Page, how: string): Promise<void> => {
+  await open(page, `/admin?confirmar=${how}`, { ready: "Quién puede entrar" });
+  await page.getByRole("button", { name: "Cambiar los roles" }).nth(1).click();
+  await page.getByRole("checkbox", { name: /^\s*Administrador/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Guardar", exact: true }).click();
+  await page.getByRole("dialog", { name: "Confirmá que sos vos" }).waitFor();
+};
+// The countdown moves every second.
+const countdown = (page: Page): Locator[] => [page.getByText(/^El código cambia en/).locator("b")];
 
-for (const [result, name] of confirmStates) {
-  test(`confirm a change of power: ${result}`, async ({ page }) => {
-    test.skip(isPhone() && result !== "notConfirmed");
-    // Kept with whose it is (personValue, S6 UI-2): the mocks' account.
-    await page.addInitScript((who) => {
-      const kept = {
-        path: "/api/admin/giveRole",
-        body: '{"email":"usuario2@ejemplo.com","roleId":"admin"}',
-        key: "k",
-      };
-      sessionStorage.setItem("/|powerAction", JSON.stringify({ who, value: JSON.stringify([kept]) }));
-    }, accountMark("usuario1@ejemplo.com"));
-    await open(page, `/admin?google=${result}`, { ready: "Quién puede entrar" });
-    await page.getByRole("dialog", { name: "Confirmá que sos vos" }).waitFor();
-    await shot(page, name);
+test("confirm a change of power", async ({ page }) => {
+  await confirmGate(page, "approved");
+  await shot(page, "admin-confirm", { mask: isPhone() ? [] : countdown(page) });
+});
+
+// RF-US-33: on the phone, registering it comes first; the computer says how to begin.
+test("confirm a change of power without a fingerprint", async ({ page }) => {
+  await confirmGate(page, "noFingerprint");
+  if (isPhone()) {
+    await page.getByRole("button", { name: "Confirmar con la huella" }).click();
+    await page.getByText("Primero registrá tu huella").waitFor();
+  }
+  await shot(page, "admin-confirm-no-fingerprint", { mask: isPhone() ? [] : countdown(page) });
+});
+
+for (const [how, text] of [
+  ["refused", "En el celular pusiste que no"],
+  ["otherAccount", "Ese celular tiene otra cuenta"],
+] as const) {
+  test(`confirm a change of power: ${how}`, async ({ page }) => {
+    test.skip(isPhone());
+    await confirmGate(page, how);
+    await page.getByRole("button", { name: "Código para confirmar" }).click();
+    await page.getByText(text).waitFor();
+    await shot(page, `admin-confirm-${how === "refused" ? "refused" : "other-account"}`);
   });
 }
 

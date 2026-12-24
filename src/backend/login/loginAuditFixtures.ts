@@ -3,6 +3,7 @@
 import { entriesOf } from "@backend/app/auditLogFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { softAuthenticator, type SoftAuthenticator } from "@modules/signin/server/softAuthenticator";
+import type { ConfirmCode } from "@modules/signin/shared/types";
 import { addPhone, asPhone } from "./testPhone";
 
 // Each test from its own address: the failed attempts of one do not block another (ADR-0031 §8).
@@ -33,10 +34,21 @@ export const phoneWithFingerprint = async (): Promise<[TestApp, SoftAuthenticato
   return [app, key];
 };
 
+// The code the test user's computer shows to confirm who acts, and what the phone does with it.
+export const confirmCode = async (app: TestApp): Promise<string> =>
+  ((await (await app.request("/api/login/confirm/code", post)).json()) as ConfirmCode).code;
+
+export const onPhone = (app: TestApp, step: string, body: object): Promise<Response> =>
+  app.request(`/api/login/qr/${step}`, phone(body));
+
+export const confirmOnPhone = async (app: TestApp, key: SoftAuthenticator): Promise<Response> => {
+  const code = await confirmCode(app);
+  await onPhone(app, "read", { code });
+  const assertion = key.assert(await challengeOf(await onPhone(app, "options", { code })));
+  return onPhone(app, "confirm", { code, assertion });
+};
+
 export const confirmByFingerprint = async (app: TestApp, key: SoftAuthenticator): Promise<Response> => {
   const asked = await app.request("/api/login/confirm/options", phone({}));
   return app.request("/api/login/confirm/fingerprint", phone(key.assert(await challengeOf(asked))));
 };
-
-// testApp's clock, in seconds: Google asked for the account at that moment.
-export const justNow = Date.parse("2026-12-16T15:00:00.000Z") / 1000;

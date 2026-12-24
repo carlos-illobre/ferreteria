@@ -43,7 +43,13 @@ describe("letting the computer in", () => {
     await vi.advanceTimersByTimeAsync(1500);
     expect(hook.latest()).toMatchObject({
       step: "check",
-      computer: { browser: "Chrome", system: "Windows", askedAt: "10:00", isSameNetwork: true },
+      computer: {
+        browser: "Chrome",
+        system: "Windows",
+        askedAt: "10:00",
+        isSameNetwork: true,
+        purpose: "enter",
+      },
     });
     await vi.advanceTimersByTimeAsync(5000);
     expect(api.saveCodeApproval).not.toHaveBeenCalled();
@@ -52,7 +58,7 @@ describe("letting the computer in", () => {
     expect(hook.latest().step).toBe("fingerprint");
     expect(closed).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1600);
-    expect(api.saveCodeApproval).toHaveBeenCalledWith("a-code-read-on-the-computer");
+    expect(api.saveCodeApproval).toHaveBeenCalledWith("a-code-read-on-the-computer", "enter");
     expect(lastToast()).toBe("Listo: la compu ya entró");
     expect(closed).toHaveBeenCalledTimes(1);
   });

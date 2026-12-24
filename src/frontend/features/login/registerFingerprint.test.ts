@@ -5,14 +5,14 @@ import { HttpError } from "@lib/http/HttpError";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import * as api from "./api";
 import { fingerprintMark } from "./fingerprintMark";
-import { registerFingerprint } from "./registerFingerprint";
+import { registerFingerprint, type Registration } from "./registerFingerprint";
 import { fakeStorage } from "./testSignIn";
 
 vi.mock("./mocks/api", { spy: true });
 
 const failure = (status: number, code: string | null = null): HttpError =>
   new HttpError({ kind: status ? "saveFailed" : "offline", status, code, message: String(status) });
-const register = async (): Promise<boolean> => {
+const register = async (): Promise<Registration> => {
   const saved = registerFingerprint();
   await vi.advanceTimersByTimeAsync(2000);
   return saved;
@@ -31,7 +31,7 @@ afterEach(() => {
 
 describe("registering the fingerprint", () => {
   it("CU-01: once saved, this phone is known to have it", async () => {
-    expect(await register()).toBe(true);
+    expect(await register()).toBe("saved");
     expect(fingerprintMark.isHere()).toBe(true);
   });
 
@@ -40,22 +40,27 @@ describe("registering the fingerprint", () => {
     [failure(429), "Demasiados intentos. Esperá unos minutos y probá de nuevo."],
     [failure(400), "No se pudo registrar la huella. Probá de nuevo."],
     [failure(401), "No se pudo registrar la huella. Probá de nuevo."],
-    [failure(401, "session_expired"), "Para registrar tu huella, entrá de nuevo con Google en este celular."],
-    // RF-US-33 (audit S1 SRV-1): Google more than 10 minutes ago is no fresh proof.
-    [
-      failure(403, "fresh_sign_in_needed"),
-      "Para registrar tu huella, entrá de nuevo con Google en este celular.",
-    ],
   ])("CU-01: when it fails (%s) it says why and the sheet stays", async (error, text) => {
     vi.mocked(api.saveFingerprint).mockRejectedValueOnce(error);
-    expect(await register()).toBe(false);
+    expect(await register()).toBe("notSaved");
     expect(toastList.value.at(-1)?.text).toBe(text);
     expect(fingerprintMark.isHere()).toBe(false);
   });
 
+  // RF-US-33 (audit S1 SRV-1): Google more than 10 minutes ago is no fresh proof.
+  it.each([failure(401, "session_expired"), failure(403, "fresh_sign_in_needed")])(
+    "RF-US-09, RF-US-33: %s: Google again first, for whoever asked to say so",
+    async (error) => {
+      vi.mocked(api.saveFingerprint).mockRejectedValueOnce(error);
+      expect(await register()).toBe("google");
+      expect(toastList.value).toEqual([]);
+      expect(fingerprintMark.isHere()).toBe(false);
+    },
+  );
+
   it("CU-01: cancelled by the user, it says nothing", async () => {
     vi.mocked(api.saveFingerprint).mockRejectedValueOnce(new DOMException("Cancelled", "NotAllowedError"));
-    expect(await register()).toBe(false);
+    expect(await register()).toBe("notSaved");
     expect(toastList.value).toEqual([]);
   });
 });

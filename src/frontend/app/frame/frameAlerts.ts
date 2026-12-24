@@ -14,10 +14,6 @@ const isOldVersion = (error: unknown): boolean => error instanceof HttpError && 
 export type Lacking =
   { kind: "screen"; roles: string[] | null; people: string[] } | { kind: "noRoles"; people: string[] };
 
-// RF-US-29: confirming who makes a change of power: asked, back from Google ready to save, or back with another
-// Google account.
-export type PowerConfirm = "ask" | "ready" | "otherAccount";
-
 // No connection (RF-GE-03), a new version (RF-GE-04), the screen that could not load (RF-GE-01), the
 // session that expired (RF-US-10), a missing permission (RF-US-22) and a change of power to confirm (RF-US-29).
 // In development, ?estado= sets them too (devStates.ts); lacking, set, goes over what the permissions say
@@ -27,7 +23,9 @@ export const frameAlerts = {
   hasNewVersion: signal(false),
   isSessionExpired: signal(false),
   lacking: signal<Lacking | null>(null),
-  powerConfirm: signal<PowerConfirm | null>(null),
+  isConfirmAsked: signal(false),
+  // RF-US-02 RF-US-29: the phone reads a computer's code from «Más».
+  isScanningComputer: signal(false),
   // How to load the screen again (resolves true once it loaded); null while nothing failed, and for a load
   // the server refused for its version: only «Actualizar» helps then.
   loadRetry: computed(() => {

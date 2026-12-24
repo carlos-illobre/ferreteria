@@ -1,6 +1,6 @@
 // Google's OpenID Connect code flow, on the server (ADR-0031 §1): openid-client with PKCE, state and nonce, against
 // Google's fixed endpoints (nothing is fetched to start). The ID token comes straight from Google's token endpoint over
-// TLS, where OIDC needs no signature check. The module's sign-in and confirmation use it, and so may the host for its
+// TLS, where OIDC needs no signature check. The module's sign-in uses it, and so may the host for its
 // own grants of the same client (another scope, a refresh token): the caller says what to ask for. Tokens never reach a
 // log, an error nor an answer.
 import {

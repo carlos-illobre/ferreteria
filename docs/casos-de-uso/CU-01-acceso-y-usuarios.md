@@ -23,6 +23,8 @@ El ingreso es la dirección del sistema (`https://<dominio>/`). En la compu, si 
 3. La laptop queda logueada con ese usuario hasta que se cierra Chrome (como mucho 7 días), sin
    bloqueo por inactividad.
 - Alternativa: "Continuar con Google" también en la laptop.
+- El celular lee el código desde el ingreso o desde «Más», «Escanear código QR». El mismo lector lee el código con el
+  que una compu ya abierta pide confirmar un cambio de poder (RF-US-29, CU-19), y lo dice antes de la huella.
 
 ## Flujo — autorizar usuarios
 1. El correo del primer usuario se carga al instalar.
@@ -39,7 +41,7 @@ El ingreso es la dirección del sistema (`https://<dominio>/`). En la compu, si 
    Administración, «Datos públicos» (RF-CF-16).
 2. En cada dispositivo se instala la aplicación desde el menú de Chrome (la aplicación no lo ofrece).
 3. El primer usuario entra en el celular con Google y registra la huella; después entra en la laptop
-   con el QR.
+   con el QR. Si empezó por la compu con Google, el primer cambio de poder le dice cómo registrar la huella (RF-US-29).
 4. Autoriza los correos de los demás, que entran igual, y les da sus roles (CU-19).
 
 ## Flujo alternativo — sesión vencida a mitad de una tarea

@@ -244,11 +244,12 @@ src/modules/audit/
     entrada, con lo que valía al empezar. Si no se puede leer, la acción no corre;
   - `grantedBy` son los roles que la persona tiene en ese momento y que lo dan (directo o por lo que necesita,
     `withNeeds`), con sus nombres de entonces;
-  - `confirmation` es `{ method: "fingerprint" | "google", at }` si el permiso pide confirmar. La confirmación guarda
+  - `confirmation` es `{ method: "fingerprint" | "phone", at }` (`phone`: la huella del celular, para una compu) si el permiso pide confirmar. La confirmación guarda
     cómo se hizo en una columna nueva, `session.confirmed_with`;
   - `allow.signedIn` anota «cualquiera que entra».
-- **Confirmaciones:** la huella que no coincide y la vuelta de Google sin confirmar llevan su `audit` y quedan como
-  `rejected`. «Cancelar» la avisa el dispositivo con `POST /api/login/confirm/cancelled` (`allow.signedIn`, con su
+- **Confirmaciones:** la huella que no coincide, el celular con otra cuenta que lee el código de una compu y «No, cancelar» en el
+  celular llevan su `audit` y quedan como `rejected`, de la cuenta de ese celular. Leer un código es un paso y no deja
+  entrada, salvo ese rechazo. «Cancelar» la avisa el dispositivo con `POST /api/login/confirm/cancelled` (`allow.signedIn`, con su
   `audit`).
 
 ### 5. Lo que va a Anomalías

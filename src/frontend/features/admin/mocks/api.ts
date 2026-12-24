@@ -1,5 +1,6 @@
 // The mock backend (ADR-0046): what api.ts exports, answered in memory for pnpm dev, the previews, the visual
 // tests and the stores' tests.
+import { mockConfirm } from "@lib/dev/mockConfirm";
 import { mockDelay } from "@lib/dev/mockDelay";
 import { canDo } from "@domain/Access/canDo";
 import { paramCatalog } from "@shared/admin/paramCatalog";
@@ -143,6 +144,8 @@ export const saveRoleSteps = async (
   steps: { roleId: string; isGiven: boolean }[],
   onSaved: (roleId: string) => void,
 ): Promise<void> => {
+  // RF-US-29: a fixed role asks to confirm who acts.
+  if (steps.some(({ roleId }) => ["admin", "superAdmin"].includes(roleId))) await mockConfirm();
   for (const { roleId, isGiven } of steps) {
     (isGiven ? giveRole : takeRole)(email, roleId);
     onSaved(roleId);

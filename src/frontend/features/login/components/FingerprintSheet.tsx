@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Empty, Overlay, showToast, useAfterDelay } from "@modules/ui-kit/client/ui/index";
 import { registerFingerprint } from "../registerFingerprint";
+import { signInNotice } from "../signInNotice";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 
 export interface FingerprintSheetProps {
@@ -32,9 +33,10 @@ export const FingerprintSheet = ({ onDone, onClose }: FingerprintSheetProps): JS
   const isBusy = useAfterDelay(isSaving);
   const register = async (): Promise<void> => {
     setIsSaving(true);
-    const isSaved = await registerFingerprint();
+    const outcome = await registerFingerprint();
     setIsSaving(false);
-    if (!isSaved) return;
+    if (outcome === "google") signInNotice("googleAgain");
+    if (outcome !== "saved") return;
     onClose();
     showToast({ text: "Huella registrada", isOk: true, icon: "fingerprint" });
     onDone(700);

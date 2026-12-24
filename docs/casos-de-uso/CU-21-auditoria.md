@@ -29,7 +29,7 @@ permiso exclusivo «Actividad» (`audit.manage`, del SuperAdministrador), para v
   CUIT». «A quién» muestra el nombre de hoy del cliente, o «Cliente borrado».
 - **Cobro que esperó la conexión** (RF-GE-03): la entrada guarda la hora en que llegó y, aparte, «según el
   dispositivo», la hora en que se tocó «Cobrar».
-- **Cambio de poder** (RF-US-29): la entrada dice además cómo confirmó (huella o Google) y a qué hora.
+- **Cambio de poder** (RF-US-29): la entrada dice además cómo confirmó (con la huella, o con la del celular para una compu) y a qué hora.
 - **No se hizo** (RF-AU-10): una confirmación que falla o se cancela, una regla del negocio que rechaza («No hay stock
   suficiente») o un guardado que choca con el de otra persona quedan como «No se hizo», con el motivo. No se guarda lo
   que se mandó.

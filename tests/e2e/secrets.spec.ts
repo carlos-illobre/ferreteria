@@ -3,10 +3,8 @@
 // waits on the device; then a key GitHub does not take, a classic one, one without the issues, one kept, replaced and deleted, each
 // telling everyone with the permission on top. On the phone, kept and deleted. No errors and no sideways scroll.
 import { expect, test, type Page } from "@playwright/test";
-import { accountMark } from "../../src/frontend/domain/KeptForPerson/accountMark";
 import { e2eConfirmedPhoneToken, e2eConfirmedToken } from "./e2eSession";
 import { deviceHolds, KEY, opened, tryKey } from "./secretsPage";
-import { signedIn } from "./signedIn";
 
 // The load window opens once the person confirmed who acts (already, on these sessions).
 const loadKey = async (page: Page, button: "Cargar" | "Reemplazar", value: string): Promise<void> => {
@@ -35,42 +33,11 @@ test("RF-US-29 ADR-0049 §3.1: en la compu, «Cargar» pide confirmar antes de e
   const errors = await opened(page);
   await page.getByRole("button", { name: "Cargar", exact: true }).click();
   const gate = page.getByRole("dialog", { name: "Confirmá que sos vos" });
-  await expect(
-    gate.getByText(/Entrá otra vez con tu cuenta de Google: volvés a esta pantalla para seguir\./),
-  ).toBeVisible();
+  await expect(gate.getByRole("img", { name: "Código para confirmar" })).toBeVisible();
   await expect(page.getByLabel("La clave", { exact: true })).toHaveCount(0);
   await gate.getByRole("button", { name: "Cancelar" }).click();
   await expect(page.getByText("No se hizo el cambio")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  expect(errors).toEqual([]);
-});
-
-test("RF-US-29: de vuelta de Google ya confirmado, la ventana de carga se abre sola y nada dice que se guardó", async ({
-  page,
-}) => {
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  // What the tab kept before going to Google: only the preparation, which carries nothing, and which key.
-  // Each with whose it is (personValue, S6 UI-2): the first invented user's.
-  await page.addInitScript((who) => {
-    if (sessionStorage.getItem("/|secretsLoading")) return;
-    const preparation = {
-      path: "/api/secrets/prepare",
-      body: "{}",
-      key: "k",
-      actedAt: new Date().toISOString(),
-    };
-    const kept = (value: string): string => JSON.stringify({ who, value });
-    sessionStorage.setItem("/|powerAction", kept(JSON.stringify([{ ...preparation, isPreparation: true }])));
-    sessionStorage.setItem("/|secretsLoading", kept("githubIssuesToken"));
-  }, accountMark("usuario1@ejemplo.com"));
-  await signedIn(page, "/secrets?google=confirmed", e2eConfirmedToken);
-  await expect(page.getByLabel("La clave", { exact: true })).toBeVisible();
-  await expect(
-    page.getByText("Ya confirmaste que sos vos. La clave no queda guardada en este dispositivo."),
-  ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Guardar el cambio" })).toHaveCount(0);
-  await expect(page.getByText(/se guardó/)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

@@ -3195,6 +3195,25 @@ ADR-0048 §2, §8 y §12) — M · hecha
 - **Aceptado por el responsable:** DEP-16 (los valores de `sql.sh` y `--email` se ven en la lista de procesos;
   ADR-0057, «Lo que se pierde»).
 
+**S8 · Confirmar desde la compu con la huella del celular** (RF-US-29, RF-US-33, RF-US-02, RF-AU-10, CU-19, CU-01;
+ADR-0047 §8, ADR-0031 §1 y §4, ADR-0053) — L · hecha
+- **Depende de:** U6.
+- **Lee:** ADR-0047 §8, ADR-0031 §1 y §4, el README de `src/modules/signin/`.
+- **Es dueña de:** en `src/modules/signin/`, los códigos de la compu (`computerCodes`, `codeEntry`, `codeRoom`,
+  `computerCodeSteps`, `approveComputerCode`, `confirmCode`) y `confirmSession`; `src/backend/login/`; en
+  `src/frontend/app/`, `confirmAgain` y las piezas de confirmar de `frame/`; en `features/login/`, leer el código en el
+  celular.
+- **Hace:** la compu confirma un cambio de poder con un código que lee el celular de la misma cuenta, con una huella
+  puesta para ese código; Google deja de confirmar (no vuelve a pedir la cuenta cuando se le pide). «Escanear código QR»
+  también en «Más» del celular.
+- **Pruebas:** los dos propósitos de un código no se mezclan; otra cuenta, otra sesión, un código vencido, usado o de una
+  sesión que terminó, y una huella que falta o es de otro código no confirman; el límite por cuenta; una sesión robada
+  del celular no registra una huella (RF-US-33); lo que queda en la actividad (RF-AU-10). De punta a punta, con dos
+  dispositivos: una cuenta que nunca usó un celular empieza, cancela, confirma y el cambio se guarda solo.
+- **A mano, con un celular y el Google reales** (las pruebas usan un Google inventado, ADR-0031 «Lo que se pierde»):
+  confirmar un cambio desde la compu, y conectar Google Drive.
+- **Listo cuando:** el responsable aprobó las capturas y las pruebas están en verde.
+
 ## Acciones del responsable
 
 | # | Acción | La espera |

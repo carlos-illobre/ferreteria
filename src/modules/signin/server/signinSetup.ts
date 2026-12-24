@@ -11,8 +11,9 @@ export interface SignedInSession {
   email: string;
   device: Device;
   isConfirmed: boolean;
-  // How it was confirmed (null: before its method was kept) and until when, for an audit; only while isConfirmed.
-  confirmation?: { method: "fingerprint" | "google" | null; until: string };
+  // How it was confirmed (the fingerprint on this device, or on the person's phone for this computer; null: before its
+  // method was kept) and until when, for an audit; only while isConfirmed.
+  confirmation?: { method: "fingerprint" | "phone" | null; until: string };
   ref: string | null;
 }
 
@@ -45,12 +46,13 @@ export interface SigninLimits {
   computerCodeSeconds: number;
   computerCodesPerNetwork: number;
   computerCodesInAll: number;
+  // RF-US-29: live codes to confirm who acts that one account may hold, over all its computers.
+  confirmCodesPerAccount: number;
   // Failed attempts from one IP within signInFailureMinutes before the sign-in refuses it.
   signInFailures: number;
   signInFailureMinutes: number;
-  // Minutes to come back from Google; seconds before now in which Google must have asked, to confirm.
+  // Minutes to come back from Google.
   googleReturnMinutes: number;
-  googleFreshSeconds: number;
 }
 
 export interface SigninSetup<E extends SigninEnv> {

@@ -38,6 +38,11 @@ const deviceAtOf = (c: Context<AppEnv>): string | null => {
 // drive_not_started: a return from Google nobody of this session asked for.
 const skippedCodes = new Set(["confirm_needed", "drive_not_started", ...suspiciousCodes]);
 
+// RF-US-29, RF-AU-10: reading a computer's code is only a step (login/qr/confirm or qr/approve decides), but for the
+// phone of another account: a confirmation refused.
+const isOnlyReading = (route: string, code: string | null): boolean =>
+  route === "POST /api/login/qr/read" && code !== "code_of_other_account";
+
 const routeOf = (c: Context<AppEnv>): string => `${c.req.method} ${routePath(c)}`;
 
 export const auditSetup: AuditSetup<AppEnv> = {
@@ -54,7 +59,8 @@ export const auditSetup: AuditSetup<AppEnv> = {
     deviceAt: deviceAtOf(c),
   }),
   reasonsOf: auditReasons,
-  skip: (_, { status, code }) => status === 401 || skippedCodes.has(code ?? ""),
+  skip: (c, { status, code }) =>
+    status === 401 || skippedCodes.has(code ?? "") || isOnlyReading(routeOf(c), code),
   isTooMany: (c) => auditTrouble.isTooMany(c, routeOf(c)),
   onUnwritten: (c, lost) => auditTrouble.unwritten(c, { ...lost, where: routeOf(c) }),
   onWritten: (c, bytes) => c.var.recordMetric("audit.bytes", bytes),

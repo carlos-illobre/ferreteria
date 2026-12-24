@@ -10,7 +10,7 @@ const cares: [IconName, string, string][] = [
     "Se prueban antes de guardar",
     "Si el servicio no la acepta, no se guarda y se dice por qué.",
   ],
-  ["fingerprint", "Confirmás que sos vos", "Con la huella en el celular o con Google en la compu."],
+  ["fingerprint", "Confirmás que sos vos", "Con la huella de tu celular, también cuando estás en la compu."],
   [
     "triangle-alert",
     "Todos se enteran",

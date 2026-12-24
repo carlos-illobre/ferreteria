@@ -1,5 +1,6 @@
 // The mock backend (ADR-0046): what api.ts exports, with the invented anomalies, for the previews, the visual tests
 // and the store tests.
+import { mockConfirm } from "@lib/dev/mockConfirm";
 import { mockDelay } from "@lib/dev/mockDelay";
 import { HttpError } from "@lib/http/HttpError";
 import { anomalyPage } from "@shared/anomalies/anomalyPage";
@@ -53,7 +54,10 @@ export const getOpenAnomalyCount = async (): Promise<number> => 4;
 
 export const resolveAnomaly: (resolution: ResolveAnomaly, key?: string) => Promise<AnomalyResolved> = async ({
   id,
-}) => ({ id });
+}) => {
+  await mockConfirm();
+  return { id };
+};
 
 const todayText = (now = new Date()): string =>
   dayMonth(isoOf(now.getFullYear(), now.getMonth(), now.getDate()));

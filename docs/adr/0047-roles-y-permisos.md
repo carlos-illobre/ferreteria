@@ -258,26 +258,43 @@
    - **Celular:** la huella con la passkey de siempre (SimpleWebAuthn, verificación del usuario obligatoria, ADR-0031
      §3): `POST /api/login/confirm/options` y `POST /api/login/confirm/fingerprint`, con sesión, verifican una firma
      de una passkey del mismo usuario sobre un desafío nuevo.
-   - **Compu:** el flujo OIDC de siempre (ADR-0031 §1) con `prompt=login` y `max_age=0`, que la pantalla arranca
-     con la ruta a la que vuelve (`back`): la vuelta acepta solo si el `auth_time` del token es de este minuto y el
-     correo es el de la sesión; vuelve a `<ruta>` con `?google=confirmed`, `otherAccount` o `notConfirmed`. La
-     pantalla guarda en `sessionValue` todos los pasos que faltaban de lo que se iba a hacer (por ejemplo, varios
-     roles en un mismo guardado) y, confirmado, los ofrece con «Guardar el cambio»: los repite todos y vuelve a
-     cargar la pantalla. Sin nada guardado, `?google=confirmed` no muestra nada.
+   - **Compu:** no tiene huella propia, así que confirma la del celular, con el código de una sola vez del ingreso
+     (ADR-0031 §4) y otro propósito:
+     1. la compu lo pide con su sesión, `POST /api/login/confirm/code`, que responde el código, un secreto, cuánto vale
+        y si la persona tiene alguna huella registrada (`hasFingerprint`); lo muestra encima de la pantalla y espera por
+        `POST /api/login/qr/wait`, como en el ingreso;
+     2. un celular con sesión lo lee, `POST /api/login/qr/read`, que le dice qué compu lo pidió y **para qué es**
+        (`purpose: "confirm"`). Si el celular es de otra cuenta, 403 `code_of_other_account`: el código termina ahí y la
+        compu se entera;
+     3. con «Sí, lo pedí yo», la huella firma el desafío guardado con ese código (`POST /api/login/qr/options` y
+        `POST /api/login/qr/confirm`) y el servidor confirma **la sesión que lo pidió**, no la del celular ni otra. Con
+        «No, cancelar», `POST /api/login/qr/refuse`. La compu repite el pedido sola, sin haber salido de la pantalla:
+        no se guarda nada en el dispositivo.
+
+     **Los dos propósitos no se mezclan:** el código guarda la sesión que pide confirmar (o ninguna, si es para entrar);
+     `qr/enter` y `qr/approve` rechazan los de confirmar, y `qr/confirm` y `qr/refuse`, los de entrar. El secreto de un
+     código para confirmar no abre nada: solo deja escuchar sus pasos. Vale 60 s sin leer y otros 60 s para la huella,
+     una vez. Una cuenta tiene como mucho `confirmCodesPerAccount` vivos (5; uno más termina el más viejo), que no
+     cuentan para el límite por red: nadie sin sesión deja a una cuenta sin poder confirmar. Los rechazos cuentan para
+     el límite de intentos por IP (ADR-0031 §8).
+   - **Por qué no Google:** no vuelve a pedir la cuenta cuando se le pide (ADR-0031 §1), así que con la compu abierta y
+     la cuenta de Google puesta en Chrome, la ida y vuelta no probaría nada.
+   - **Qué ve quien pone la huella:** si alguien con una sesión robada le muestra un código, el celular dice que es para
+     confirmar un cambio en una compu que ya está con su cuenta, cuál y a qué hora, y que cancele si no lo pidió recién.
+   - **Sin huella registrada:** la compu muestra los pasos para empezar (Google en el celular, registrar la huella, leer
+     el código) y el celular ofrece registrarla en el momento, con la prueba reciente de abajo. Es el camino de una
+     instalación nueva usada solo desde la compu, de un celular nuevo y de después de restaurar una copia (las huellas
+     no van en las copias).
    - **El aviso dice la verdad:** «Listo: se guardó el cambio» sale solo después de que el servidor guardó. Un
      segundo pedido de confirmar mientras hay uno abierto espera al primero (o se suma a él), no lo deja colgado. La
      hoja de roles avisa que se va a pedir confirmar en todo cambio que pide un permiso exclusivo, también los roles
      comunes de un Administrador.
-   - **La confirmación con Google queda atada a la sesión que la arrancó:** la arranca la aplicación con esa sesión,
-     `POST /api/login/confirm/google {back}`, que responde `{url}` (la dirección de Google); no un enlace (un enlace
-     de otro sitio no puede arrancarla). El estado de la ida a Google, con la sesión que la arrancó, queda en la
-     cookie `__Host-googleConfirm`: sirve una vez y vence a los 10 minutos. La vuelta no confirma un estado de otra
-     sesión, ya usado o vencido.
    - **Una huella nueva pide prueba reciente (RF-US-33):** registrar una passkey pide que la sesión haya salido de
      un ingreso con Google hace menos de 10 minutos, o que esté confirmada; sin eso, 403 y no se registra nada. Así,
-     con una sesión robada no se registra una huella para confirmarla.
+     con una sesión robada no se registra una huella para confirmarla. Pasado ese tiempo, el celular manda a entrar otra
+     vez con Google y vuelve a donde estaba; el cambio se hace de nuevo a mano.
    - Con la confirmación, el servidor fija `confirmed_until` = ahora + 5 minutos en **esa** sesión, no en las demás
-     del usuario. Una cookie robada no tiene cómo conseguirla sin la huella o la cuenta de Google.
+     del usuario. Una cookie robada no tiene cómo conseguirla sin la huella de la persona.
    - **Prueba:** la de seguridad, para cada ruta cuyo permiso tiene `confirm`, pide 403 `confirm_needed` con el
      permiso y sin la prueba, y 200 con la prueba; otra prueba falla si un permiso exclusivo no tiene `confirm`.
    - El módulo no conoce la sesión: recibe `isConfirmedOf(c)` al conectarse, igual que `userIdOf`.
@@ -315,7 +332,7 @@
      cuenta con `sql.sh` le borra también sus filas de `user_role`.
 
 ## Justificación
-- **Seguridad (1):** los cambios de poder piden la huella o Google justo antes, así que una sesión robada no
+- **Seguridad (1):** los cambios de poder piden la huella del celular justo antes, así que una sesión robada no
   alcanza; si se pierde o roban una cuenta con SuperAdministrador, el ancla (`OWNER_EMAIL`, que no se muestra en ninguna
   pantalla) lo recupera con un reinicio. Nadie da más permisos de los que tiene, y los controles de roles corren
   dentro de la transacción que escribe. El permiso se verifica en el servidor en cada pedido, y una prueba que recorre todas las rutas
@@ -334,7 +351,13 @@
 
 ## Lo que se pierde
 - Una consulta más por pedido.
-- Un paso más (huella o Google) en cada cambio de poder; en la compu, una ida y vuelta a Google.
+- Un paso más (la huella) en cada cambio de poder; en la compu, leer un código con el celular.
+- **Hace falta un celular con huella** (o su PIN) para los cambios de poder, también desde la compu.
+- **Queda un hueco: la cuenta de Google abierta en el navegador de la compu.** Quien la usa puede entrar con Google
+  haciéndose pasar por un celular (ADR-0031, «Lo que se pierde») y registrar una huella inventada en los 10 minutos que
+  da RF-US-33, sin contraseña. Una sesión de Ferrebress robada o abierta no alcanza para eso. Se evita no dejando la
+  cuenta de Google puesta en el Chrome del mostrador; cerrarlo del todo pide que una huella más la apruebe una ya
+  registrada, y una salida para quien perdió el celular.
 - La recuperación pide entrar al servidor y reiniciarlo; si roban el ancla, también quitar la cuenta robada con
   `sql.sh`.
 - Un ajuste más en el `env` (`OWNER_EMAIL`), aparte de `CONTACT_EMAIL`. El correo de la instalación (`--email`) y el

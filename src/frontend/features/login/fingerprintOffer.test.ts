@@ -7,6 +7,7 @@ import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import * as api from "./api";
 import { useComputerScan } from "./components/useComputerScan";
 import { fingerprintMark } from "./fingerprintMark";
+import { googleTrip } from "./googleTrip";
 import { fakeStorage, testHook } from "./testSignIn";
 
 vi.mock("./mocks/api", { spy: true });
@@ -73,7 +74,12 @@ describe("a phone with no fingerprint registered", () => {
     expect(toastList.value.at(-1)).toMatchObject({
       text: "Para registrar tu huella, entrá de nuevo con Google en este celular.",
       icon: "fingerprint",
+      action: { label: "Entrar con Google" },
     });
+    // RF-US-33: back from Google, the camera opens again, once.
+    toastList.value.at(-1)?.action?.onClick();
+    expect(api.getGoogleSignIn).toHaveBeenCalledWith("phone");
+    expect([googleTrip.back(), googleTrip.back()]).toEqual(["scan", null]);
     expect(toastList.value.some(({ isOk }) => isOk)).toBe(false);
     expect(fingerprintMark.isHere()).toBe(false);
   });

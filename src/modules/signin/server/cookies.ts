@@ -6,6 +6,3 @@ export const sessionCookie = "__Host-session";
 
 // What the return from Google must match when signing in (RF-US-01, ADR-0031 §1).
 export const googleCookie = "__Host-google";
-
-// What the return from Google must match when confirming a session (RF-US-29, ADR-0047 §8).
-export const googleConfirmCookie = "__Host-googleConfirm";

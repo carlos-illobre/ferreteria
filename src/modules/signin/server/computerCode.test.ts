@@ -32,7 +32,7 @@ describe("entering the computer with the phone", () => {
     });
     const first = wait(w, "new");
     expect(await (await read(w)).json()).toEqual({
-      computer: { browser: null, system: null, askedAt: "15:00", isSameNetwork: true },
+      computer: { browser: null, system: null, askedAt: "15:00", isSameNetwork: true, purpose: "enter" },
     });
     expect(await first).toBe("read");
     const second = wait(w, "read");
@@ -95,7 +95,13 @@ describe("which computer asked (QRLjacking)", () => {
     };
     const code = (await (await w.ask("new", init)).json()) as ComputerCode;
     expect(await (await read({ ...w, code })).json()).toEqual({
-      computer: { browser: "Chrome", system: "Windows", askedAt: "15:42", isSameNetwork: true },
+      computer: {
+        browser: "Chrome",
+        system: "Windows",
+        askedAt: "15:42",
+        isSameNetwork: true,
+        purpose: "enter",
+      },
     });
   });
 

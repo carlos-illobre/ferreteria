@@ -2,7 +2,8 @@
 // email and profile: the name, for RF-US-28; none of them sensitive) with what its return must match, kept in a
 // __Host- cookie for googleReturnMinutes; the return checks it and lets in only a verified email the host authorizes
 // (accounts.ofGoogle, which gets the profile's name too). It ends on <paths.signIn>?google=<GoogleResult>, where the
-// screen goes on. Confirming a session comes back through the same return (googleConfirm.ts, RF-US-29).
+// screen goes on. Google only says who comes in: it never confirms who acts on a session (RF-US-29), since it does not
+// ask for the account again on request (ADR-0047 §8).
 import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import * as v from "valibot";
@@ -10,7 +11,6 @@ import { deviceSchema } from "../shared/schemas";
 import type { Device, GoogleResult } from "../shared/types";
 import { googleCookie as cookie } from "./cookies";
 import { google, type GoogleChecks, type GoogleClaims } from "./google";
-import { confirmKept, finishConfirm, forgetConfirm } from "./googleConfirm";
 import { googleCallbackOf, googleClientOf, googleCookieOptions, googleCurrentUrl } from "./googleReturn";
 import { SigninError } from "./signinError";
 import type { SigninEnv, SigninSetup } from "./signinSetup";
@@ -24,7 +24,6 @@ export const startGoogle = async <E extends SigninEnv>(
 ): Promise<Response> => {
   const device = v.safeParse(deviceSchema, c.req.query("device"));
   if (!device.success) throw new SigninError(400, "invalid_device", "The device must be phone or computer.");
-  forgetConfirm(c);
   const params = { scope: "openid email profile", prompt: "select_account" };
   const { url, checks } = await google.start(googleClientOf(setup, c), googleCallbackOf(setup, c), params);
   const kept = [device.output, checks.state, checks.nonce, checks.verifier].join(".");
@@ -104,8 +103,4 @@ const resultOf = async <E extends SigninEnv>(state: SigninState<E>, c: Context<E
 export const finishGoogle = async <E extends SigninEnv>(
   state: SigninState<E>,
   c: Context<E>,
-): Promise<Response> => {
-  const kept = confirmKept(c);
-  if (kept !== undefined) return finishConfirm(state, c, kept);
-  return c.redirect(`${state.setup.paths.signIn}?google=${await resultOf(state, c)}`);
-};
+): Promise<Response> => c.redirect(`${state.setup.paths.signIn}?google=${await resultOf(state, c)}`);

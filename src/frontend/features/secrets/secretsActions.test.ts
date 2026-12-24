@@ -15,7 +15,7 @@ import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import * as api from "./api";
 import { SecretsContext } from "./SecretsContext";
-import { asking, loaded, valuesOf } from "./secretsTestStore";
+import { asking, loaded } from "./secretsTestStore";
 import { useSecrets } from "./useSecrets";
 
 vi.mock("./mocks/api", { spy: true });
@@ -69,7 +69,7 @@ describe("loading a key", () => {
       "load",
       false,
     ]);
-    expect(valuesOf(device).join()).not.toContain(KEY);
+    expect(device).toHaveLength(0);
     await store.save(KEY);
     expect([store.data.value.secrets[0]?.state, store.isConfirmedAgain.value]).toEqual(["loaded", false]);
   });

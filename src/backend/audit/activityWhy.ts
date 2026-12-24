@@ -6,7 +6,10 @@ import type { ActivityEntry, ActivityReason } from "@shared/audit/types";
 import { shopClock } from "@backend/app/shopClock";
 
 const devices: Readonly<Record<string, string>> = { phone: "Celular", computer: "Computadora" };
-const methods: Readonly<Record<string, string>> = { fingerprint: "Con la huella", google: "Con Google" };
+const methods: Readonly<Record<string, string>> = {
+  fingerprint: "Con la huella",
+  phone: "Con la huella del celular",
+};
 
 export const activityWhere = (where: AuditWhere, group: string): ActivityEntry["where"] => ({
   device: devices[where.device ?? ""] ?? "Sin dispositivo",

@@ -11,6 +11,7 @@ import { PhotoForComputer } from "@features/receive/components/PhotoForComputer"
 import { findScreen } from "./findScreen";
 import { LazyConfirmLayer } from "./frame/LazyConfirmLayer";
 import { BandStage } from "./frame/BandStage";
+import { LazyComputerScan } from "./frame/LazyComputerScan";
 import { LazySessionLayer } from "./frame/LazySessionLayer";
 import { frameSetup } from "./frameSetup";
 import { session } from "./session";
@@ -41,6 +42,7 @@ export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
       <LazyConfirmLayer />
       <LinkedPhoneLayer />
       {isPhone && <PhotoForComputer />}
+      {isPhone && <LazyComputerScan />}
     </>
   );
   return (

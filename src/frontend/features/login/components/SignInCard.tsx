@@ -8,7 +8,7 @@ import { QrCode } from "./QrCode";
 import { SignInNotice } from "./SignInNotice";
 import { showToast } from "@modules/ui-kit/client/ui/index";
 import { useEnterApp } from "../useEnterApp";
-import { useComputerCode } from "./useComputerCode";
+import { useSignInCode } from "./useSignInCode";
 import { useDesktopSignIn } from "./useDesktopSignIn";
 import { PublicDemoLink } from "./PublicDemoLink";
 import styles from "./SignInCard.module.css";
@@ -62,7 +62,7 @@ export const SignInCard = (): JSX.Element => {
   const signIn = useDesktopSignIn();
   const enter = useEnterApp();
   // RF-US-02: the phone read the code and its owner put the fingerprint.
-  const qr = useComputerCode(() => {
+  const qr = useSignInCode(() => {
     showToast({ text: "Listo: entraste con la huella del celular", isOk: true, icon: "fingerprint" });
     enter(700);
   });

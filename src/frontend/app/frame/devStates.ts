@@ -34,9 +34,7 @@ const roleStates: Record<string, () => void> = {
   "sin-roles": () => {
     frameAlerts.lacking.value = { kind: "noRoles", people };
   },
-  confirmar: () => (frameAlerts.powerConfirm.value = "ask"),
-  "confirmar-listo": () => (frameAlerts.powerConfirm.value = "ready"),
-  "confirmar-otra-cuenta": () => (frameAlerts.powerConfirm.value = "otherAccount"),
+  confirmar: () => (frameAlerts.isConfirmAsked.value = true),
   "solo-superadmin": () => {
     mockUserRoles["usuario1@ejemplo.com"] = ["superAdmin"];
     myPermissions.value = new Set(mockPermissionsOf("usuario1@ejemplo.com"));

@@ -11,15 +11,12 @@ import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { SecretId } from "@shared/secrets/secretCatalog";
 import type { SaveSecretAnswer, SecretsData } from "@shared/secrets/types";
-import { deleteSecret, saveIssuesRepo, saveSecret } from "./api";
+import { deleteSecret, saveIssuesRepo, saveSecret, saveSecretReady } from "./api";
 import type { SecretAsking, Secrets } from "./createSecrets";
 import { secretLooks } from "./secretLooks";
-import { secretsReady, takeSecretLoading } from "./secretsReady";
 
 export interface SecretsActions {
   ask: (asking: SecretAsking) => Promise<void>;
-  // Back from confirming away from the page: the load window that waited opens.
-  resume: () => Promise<void>;
   close: () => void;
   save: (value: string) => Promise<void>;
   remove: () => Promise<void>;
@@ -58,7 +55,7 @@ const askOf =
   (store: Secrets) =>
   async (asking: SecretAsking): Promise<void> => {
     const open = async (): Promise<void> => {
-      if (asking.kind === "load") await secretsReady(asking.id);
+      if (asking.kind === "load") await saveSecretReady();
       closeOf(store)();
       store.asking.value = asking;
     };
@@ -70,10 +67,10 @@ const askOf =
 
 // RF-US-29: the confirmation ran out while typing: once confirmed again, the window waits for the key once more.
 const againOf =
-  (store: Secrets, id: SecretId) =>
+  (store: Secrets) =>
   async (error: unknown): Promise<null> => {
     if (!isConfirmNeeded(error)) throw error;
-    await secretsReady(id);
+    await saveSecretReady();
     store.isConfirmedAgain.value = true;
     return null;
   };
@@ -94,7 +91,7 @@ const saveOf =
       store.isConfirmedAgain.value = false;
       store.hasFailed.value = false;
       try {
-        answeredOf(store, id)(await saveSecret({ secret: id, value }).catch(againOf(store, id)));
+        answeredOf(store, id)(await saveSecret({ secret: id, value }).catch(againOf(store)));
       } catch (error) {
         // Not confirmed: nothing failed, the window stays as it was.
         if (isCancelledRequest(error)) return;
@@ -125,17 +122,10 @@ const saveRepoOf =
     await busy(store, () => saveOrRetry(send, { text: "No se pudo guardar el proyecto", retriedText: said }));
   };
 
-export const secretsActions = (store: Secrets): SecretsActions => {
-  const ask = askOf(store);
-  return {
-    ask,
-    resume: async () => {
-      const id = takeSecretLoading();
-      if (id) await ask({ kind: "load", id });
-    },
-    close: closeOf(store),
-    save: saveOf(store),
-    remove: removeOf(store),
-    saveRepo: saveRepoOf(store),
-  };
-};
+export const secretsActions = (store: Secrets): SecretsActions => ({
+  ask: askOf(store),
+  close: closeOf(store),
+  save: saveOf(store),
+  remove: removeOf(store),
+  saveRepo: saveRepoOf(store),
+});

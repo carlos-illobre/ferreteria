@@ -4,38 +4,13 @@
 // First in the run: the computer codes a network may hold at once run out by the end
 // (modules/signin/server/computerCodes.ts).
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { e2eNoRolesToken, e2ePhoneToken } from "./e2eSession";
-import { phoneContext } from "./phoneContext";
+import { e2eNoRolesToken } from "./e2eSession";
+import { nextCode, phoneWithFingerprint } from "./phoneFingerprint";
 import { signedIn } from "./signedIn";
-
-// The computer's next code, as the server gives it to the screen.
-const nextCode = (page: Page): Promise<string> =>
-  page
-    .waitForResponse((response) => response.url().endsWith("/api/login/qr/new"))
-    .then(async (response) => ((await response.json()) as { code: string }).code);
 
 // The first invented user's phone, back from Google with its fingerprint registered, on Ingreso.
 const otherPhone = async (browser: Browser): Promise<Page> => {
-  const context = await phoneContext(browser);
-  const phone = await context.newPage();
-  const cdp = await context.newCDPSession(phone);
-  await cdp.send("WebAuthn.enable");
-  await cdp.send("WebAuthn.addVirtualAuthenticator", {
-    options: {
-      protocol: "ctap2",
-      transport: "internal",
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-      automaticPresenceSimulation: true,
-    },
-  });
-  await signedIn(phone, "/?google=in", e2ePhoneToken);
-  await phone
-    .getByRole("dialog", { name: "Registrá tu huella" })
-    .getByRole("button", { name: "Registrar la huella" })
-    .click();
-  await expect(phone).toHaveURL(/\/sell$/);
+  const phone = await phoneWithFingerprint(browser);
   await phone.goto("/");
   return phone;
 };

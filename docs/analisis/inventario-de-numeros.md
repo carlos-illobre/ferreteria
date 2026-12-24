@@ -106,8 +106,8 @@ código que la lee.
 | Minutos de la confirmación de quién actúa (RF-US-29, ADR-0047 §8) | `securityLimits.ts` (`confirmationMinutes`), que lee `src/backend/login/confirmSession.ts` | 5 min | Una confirmación larga deja a una sesión robada cambiar el poder | En el archivo |
 | Minutos de la prueba reciente para registrar una huella (RF-US-33) | `securityLimits.ts` (`freshProofMinutes`), que usa `src/modules/signin/server/freshProof.ts` | 10 min | Ídem, para sumar una huella propia | En el archivo; el módulo los recibe en `limits` desde `src/backend/app/signin.ts`; su valor por defecto, `src/modules/signin/server/defaultSigninLimits.ts` |
 | Minutos que vive un desafío de la huella (ADR-0031 §3) | `securityLimits.ts` (`passkeyChallengeMinutes`), que usa `src/modules/signin/server/challenges.ts` | 5 min | Acota la repetición de una respuesta | Ídem |
-| Minutos para volver de Google al entrar o confirmar (cookie del estado) | `securityLimits.ts` (`googleReturnMinutes`), que leen `src/backend/login/googleSignIn.ts` y `src/backend/login/googleConfirm.ts` | 10 min | Un estado vivo más tiempo es más fácil de reusar | En el archivo |
-| Segundos en que Google tiene que haber pedido la cuenta para confirmar («de este minuto») | `securityLimits.ts` (`googleFreshSeconds`), que lee `src/backend/login/google.ts` | 60 s | Más aceptaría un ingreso viejo como confirmación | En el archivo |
+| Minutos para volver de Google al entrar (cookie del estado) | `securityLimits.ts` (`googleReturnMinutes`), que usa `src/modules/signin/server/googleSignIn.ts` | 10 min | Un estado vivo más tiempo es más fácil de reusar | En el archivo |
+| Códigos vivos para confirmar que puede tener una cuenta (RF-US-29) | `securityLimits.ts` (`confirmCodesPerAccount`), que usa `src/modules/signin/server/codeRoom.ts` | 5 | Una sesión robada no los acumula | En el archivo; el módulo los recibe en `limits` |
 
 ### Tamaños de lo que se recibe
 

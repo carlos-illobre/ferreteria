@@ -1,7 +1,7 @@
 // Tests only (ADR-0046): Google replaced by an invented token endpoint (no network), and the whole sign-in as the
-// browser does it: the start, Google's redirect back with a code, the return. Also confirming a session with Google
-// (RF-US-29), started by the browser's own session. It goes through whatever routes the host mounts (`GoogleBrowser`):
-// the module's test host or an application's own server.
+// browser does it: the start, Google's redirect back with a code, the return. It goes through whatever routes the host
+// mounts (`GoogleBrowser`): the module's test host or an application's own server. What it answers is only what Google
+// documents for these scopes: it says nothing of when the person last signed in (no auth_time; ADR-0031 §1).
 import { vi } from "vitest";
 
 export interface GoogleSignIn {
@@ -17,16 +17,6 @@ export interface GoogleSignIn {
   state?: string;
   nonce?: string;
   hasStartCookie?: boolean;
-  // When Google asked for the account, in seconds (the ID token's auth_time); none by default.
-  authTime?: number | undefined;
-}
-
-// Confirming: the screen to go back to, and the session the browser carries back: the one that started it, none,
-// or another one (its Cookie).
-export interface GoogleConfirm extends GoogleSignIn {
-  back?: string;
-  hasSession?: boolean;
-  returnSession?: string;
 }
 
 export interface GoogleRun {
@@ -37,11 +27,10 @@ export interface GoogleRun {
   tokenRequests: URLSearchParams[];
 }
 
-// Where the host mounts the module's Google operations, and the session cookie of the browser that confirms.
+// Where the host mounts the module's Google operations.
 export interface GoogleBrowser {
   request: (path: string, init: RequestInit) => Response | Promise<Response>;
-  paths: { start: string; callback: string; confirm: string };
-  session: string;
+  paths: { start: string; callback: string };
 }
 
 export const madeUpGoogleClient = {
@@ -63,7 +52,6 @@ const idToken = (run: GoogleSignIn, nonce: string): string => {
     nonce: run.nonce ?? nonce,
     iat: now,
     exp: now + 3600,
-    ...(run.authTime === undefined ? {} : { auth_time: run.authTime }),
   };
   return `${encoded({ alg: "RS256", kid: "made-up" })}.${encoded(claims)}.c2lnbmF0dXJl`;
 };
@@ -115,38 +103,5 @@ export const signInWithGoogle = async (browser: GoogleBrowser, run: GoogleSignIn
   nonce = authorization.searchParams.get("nonce") ?? "";
   const cookie = run.hasStartCookie === false ? "" : cookieOf(start);
   const callback = await backFromGoogle(browser, { run, authorization, cookie });
-  return { start, authorization, callback, tokenRequests };
-};
-
-// What the browser carries back: the start's cookie and, unless it lost it, the session.
-const returnCookie = (browser: GoogleBrowser, start: Response, run: GoogleConfirm): string =>
-  [cookieOf(start), ...(run.hasSession === false ? [] : [run.returnSession ?? browser.session])].join("; ");
-
-// The screen asks with the browser's session and gets Google's address.
-const confirmStart = async (
-  browser: GoogleBrowser,
-  run: GoogleConfirm,
-): Promise<{ start: Response; authorization: URL }> => {
-  const body = JSON.stringify({ back: run.back ?? "/admin" });
-  const headers = {
-    "Content-Type": "application/json",
-    Cookie: browser.session,
-    "X-Forwarded-For": run.ip ?? "203.0.113.1",
-  };
-  const start = await browser.request(browser.paths.confirm, { method: "POST", body, headers });
-  const { url } = start.ok ? ((await start.clone().json()) as { url: string }) : { url: "about:blank" };
-  return { start, authorization: new URL(url) };
-};
-
-export const confirmWithGoogle = async (browser: GoogleBrowser, run: GoogleConfirm): Promise<GoogleRun> => {
-  let nonce = "";
-  const tokenRequests = fakeGoogle(run, () => nonce);
-  const { start, authorization } = await confirmStart(browser, run);
-  nonce = authorization.searchParams.get("nonce") ?? "";
-  const callback = await backFromGoogle(browser, {
-    run,
-    authorization,
-    cookie: returnCookie(browser, start, run),
-  });
   return { start, authorization, callback, tokenRequests };
 };

@@ -39,7 +39,7 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
 - **RF-AU-07** `[SI]` **Dónde:** el dispositivo (celular o compu), la sesión (un número propio que no sirve para
   entrar), la pantalla y la acción (la ruta del pedido, ADR-0028) y la **dirección IP** desde la que llegó.
 - **RF-AU-08** `[SI]` **Por qué:** el permiso con el que se hizo y **los roles que lo daban en ese momento**, con sus
-  nombres de entonces; si pedía confirmar (RF-US-29), cómo se confirmó (huella o Google) y a qué hora. Lo que puede
+  nombres de entonces; si pedía confirmar (RF-US-29), cómo se confirmó (la huella, o la huella del celular para una compu) y a qué hora. Lo que puede
   cualquiera que entra (RF-US-22) dice «Lo puede hacer cualquiera que entra».
 - **RF-AU-09** `[SI]` **El ingreso y la salida** son acciones: quedan con quién, cuándo, dónde y cómo entró (huella,
   Google o el QR). Una cuenta no autorizada que intenta entrar no se registra en ningún lado.
@@ -47,7 +47,8 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
 ## Lo que no se hizo
 
 - **RF-AU-10** `[SI]` Van al registro, como parte del uso normal, con el motivo en palabras y sin lo que se mandó:
-  - una confirmación que falla o se cancela (otra cuenta de Google, la huella que no coincide, «Cancelar»);
+  - una confirmación que falla o se cancela (un celular con otra cuenta, la huella que no coincide, «No, cancelar» en el
+    celular, «Cancelar»);
   - una acción que una regla del negocio rechaza («No hay stock suficiente»);
   - un guardado que choca con el de otra persona («Otra persona lo cambió antes», 409).
 - **RF-AU-11** `[SI]` Van a **Anomalías**, no al registro:

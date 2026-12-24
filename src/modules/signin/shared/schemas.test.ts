@@ -1,5 +1,5 @@
-// What a client may send to sign in (CU-01, ADR-0031 §1, §3–4): WebAuthn's JSON within bounds (RNF-30), the
-// computer's code and secret, and only a path of the app's own to come back to after confirming (RF-US-29, RNF-29).
+// What a client may send to sign in (CU-01, ADR-0031 §1, §3–4): WebAuthn's JSON within bounds (RNF-30), and the
+// computer's code and secret.
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import {
@@ -8,9 +8,7 @@ import {
   codeSecretSchema,
   codeWaitSchema,
   computerCodeSchema,
-  confirmBackSchema,
   deviceSchema,
-  googleConfirmSchema,
   registrationSchema,
 } from "./schemas";
 
@@ -69,24 +67,5 @@ describe("sign-in schemas", () => {
     expect(fits(codeWaitSchema, { secret, after: "approved" })).toBe(false);
     expect(fits(approvalSchema, { code, assertion })).toBe(true);
     expect(fits(approvalSchema, { code })).toBe(false);
-  });
-
-  it.each(["/", "/admin", "/roles/x", "/roles/caja-1"])(
-    "RF-US-29, RNF-29: %s is a path of the app's own",
-    (back) => {
-      expect(fits(googleConfirmSchema, { back })).toBe(true);
-    },
-  );
-
-  it.each([
-    "",
-    "admin",
-    "//ejemplo.com",
-    "https://ejemplo.com/",
-    "/admin?x=1",
-    "/../admin",
-    `/${"a".repeat(200)}`,
-  ])("RF-US-29, RNF-29: %s is not a screen to come back to", (back) => {
-    expect(fits(confirmBackSchema, back)).toBe(false);
   });
 });

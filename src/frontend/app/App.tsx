@@ -1,5 +1,5 @@
 // The app: the router with every screen inside the frame (ADR-0009), and the dev gallery in development. A change
-// made away from the screen opens it again (screenReload, RF-US-29).
+// made away from the screen opens it again (screenReload, RF-US-24).
 import type { JSX } from "preact";
 import { lazy, LocationProvider, Route, Router } from "preact-iso";
 import { AppFrame } from "./AppFrame";
