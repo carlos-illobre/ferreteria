@@ -4,12 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 import type { AppEnv } from "@backend/app/appEnv";
 import { storedFailures } from "@backend/app/failuresFixtures";
 import { testApp } from "@backend/app/testApp";
-import { runDailyTasks, type DailyTask } from "./runDailyTasks";
+import { runDailyTasks, type DailyTask, type DailyTasks } from "./runDailyTasks";
 
 const wednesday = "2026-12-16T15:00:00.000Z";
 
 // A server with the runner and made-up tasks on the harness database and clock.
-const serverWith = async (task: DailyTask) => {
+const serverWith = async (task: DailyTask, others: DailyTasks = {}) => {
   const harness = await testApp();
   let now = wednesday;
   const instance = (): Hono<AppEnv> =>
@@ -19,7 +19,7 @@ const serverWith = async (task: DailyTask) => {
         c.set("clock", () => new Date(now));
         await next();
       })
-      .use(runDailyTasks({ "./probe.ts": { dailyTask: task } }))
+      .use(runDailyTasks({ "./probe.ts": { dailyTask: task }, ...others }))
       .get("/screen", (c) => c.text("ok"));
   return { db: harness.db, instance, setNow: (instant: string) => (now = instant) };
 };
@@ -83,6 +83,46 @@ describe("runDailyTasks", () => {
         data: { where: "tarea del día: probe", message: "database locked", status: 0 },
       },
     ]);
+    error.mockRestore();
+  });
+
+  it("S5 SRV-6: one that fails does not hold the others back, and only it runs again", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const ran: string[] = [];
+    const failing: DailyTask = async () => {
+      ran.push("probe");
+      if (ran.length < 4) throw new Error("invented");
+    };
+    const other = { dailyTask: async () => void ran.push("other") };
+    const { instance } = await serverWith(failing, { "./other.ts": other });
+    const app = instance();
+    await vi.waitFor(async () => {
+      await app.request("/screen");
+      expect(ran).toEqual(["probe", "other", "probe", "probe"]);
+    });
+    await app.request("/screen");
+    expect(ran).toHaveLength(4);
+    error.mockRestore();
+  });
+
+  it("S5 SRV-6: a day that could not be released is not given up: its failed task runs again", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    let runs = 0;
+    const { db, instance } = await serverWith(async () => {
+      runs += 1;
+      if (runs === 1) throw new Error("database locked");
+    });
+    const release = vi.spyOn(db, "deleteFrom").mockImplementationOnce(() => {
+      throw new Error("database locked");
+    });
+    const app = instance();
+    await app.request("/screen");
+    await vi.waitFor(() => expect(release).toHaveBeenCalledOnce());
+    await vi.waitFor(async () => {
+      await app.request("/screen");
+      expect(runs).toBe(2);
+    });
+    expect(await db.selectFrom("daily_run").select("day").execute()).toEqual([{ day: "2026-12-16" }]);
     error.mockRestore();
   });
 
