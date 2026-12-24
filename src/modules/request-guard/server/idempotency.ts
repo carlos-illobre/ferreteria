@@ -96,6 +96,15 @@ const bodyPrint = async (c: Context): Promise<string> => {
   }
 };
 
+// Read before the routes: the request gets its body back, as a new stream, so a route with a body cap of its own
+// (hono/body-limit) still reads it, and its cap still counts it. The host's cap ran before this, so what is read here
+// is never more than it allows.
+const readAgainPrint = async (c: Context): Promise<string> => {
+  const body = await c.req.arrayBuffer();
+  c.req.raw = new Request(c.req.raw, { body });
+  return fingerprint(body);
+};
+
 const isJson = (c: Context): boolean =>
   c.req.raw.body === null || String(c.req.header("Content-Type")).startsWith("application/json");
 
@@ -155,7 +164,7 @@ const keyOf = (c: Context, { keyMax }: IdempotencyLimits): string => {
 
 // A JSON body is known before the action runs; a file, only once the action read it (null until then).
 const firstPrint = async (c: Context, address: string): Promise<string | null> =>
-  isJson(c) ? `${address} ${await bodyPrint(c)}` : null;
+  isJson(c) ? `${address} ${await readAgainPrint(c)}` : null;
 
 // A server failure, or a refusal the host says will be repeated as it is, must let the action run again.
 const freesAfter = (c: Context, freesKey: (error: Error) => boolean): boolean =>

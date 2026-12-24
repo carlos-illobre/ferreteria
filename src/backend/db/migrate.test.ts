@@ -15,6 +15,7 @@ const tables: Record<keyof Database, true> = {
   ai_example: true,
   ai_reading: true,
   anomaly: true,
+  audit_chain_check: true,
   audit_change: true,
   audit_entry: true,
   audit_head: true,

@@ -405,6 +405,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Anomalía / Lo que guarda cada tipo | anomaly / the kind's `data` (`anomalyKindsById`, `TypedAnomaly`) |
 | Tipo de anomalía / Cuántas veces pasó | `anomalyKind` (`declareKind`, `anomalyCatalog`) / `occurrences` |
 | Permisos que ven algún tipo / que lo revisan / el que ve uno («Ver») / Cómo la revisa la persona | `anomalySeers` / `anomalyReviewers` / `anomalySeerOf` / `reviewMode` |
+| Error inesperado en la pantalla / Otros errores de pantalla / Demasiados reportes de errores | `screenError` (`watchScreenErrors`, `takeScreenError`, `screenNames`: a new screen gets its name there) / `otherScreenErrorsKey` / `reportFlood` |
 | Error inesperado en el servidor / Pedido que la pantalla no ofrece / Lo que hacía el pedido, en palabras | `serverError` (`recordFailure`) / `suspiciousRequest` (`recordSuspicious`, `suspiciousCodes`) / `requestWords` |
 | Camino sugerido / el otro (de una anomalía) | `way: "main"` / `"other"` |
 | Usar el precio de la factura | `keepInvoicePrice` (`invoice_cost`) |

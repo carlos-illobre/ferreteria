@@ -78,7 +78,8 @@ Se suma a la página de Privacidad (RF-US-13):
 
 > **Registro de actividad.** Guardamos lo que hace cada persona que usa la aplicación: qué hizo, cuándo, desde qué
 > dispositivo y dirección IP, y con qué permiso. Sirve para saber quién hizo cada cambio y para detectar usos indebidos.
-> Solo lo ve quien administra el sistema. Se guarda hasta 10 años.
+> Solo lo ve quien administra el sistema. Se guarda hasta 10 años (lo que se elija en Administración) y después se
+> borra solo.
 >
 > - **Si sos cliente o proveedor del local,** el registro no guarda tus datos personales: solo dice que alguien cambió,
 >   por ejemplo, tu CUIT, no cuál era ni cuál es. Si pedís que borremos tus datos, en el registro no queda nada tuyo

@@ -41,13 +41,16 @@ export interface AuditEntrySummary {
 }
 
 // One type of action as its feature declares it (ADR-0050 §1.1): the phrase in words built from the entry, the
-// screen or topic it belongs to, an icon no other type uses and its tone.
+// screen or topic it belongs to, an icon no other type uses and its tone. isNeverRecorded: its route is audited like
+// every other, but what it does is no action of a person (the page reports an error by itself): nothing is written and
+// the screens do not offer it.
 export interface AuditTypeDeclaration {
   id: AuditTypeId;
   text: (entry: AuditEntrySummary) => string;
   group: string;
   icon: string;
   tone: AuditTone;
+  isNeverRecorded?: boolean;
 }
 
 // Built once by buildAuditCatalog, by id.
