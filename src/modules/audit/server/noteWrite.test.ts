@@ -63,7 +63,6 @@ describe("noteWrite", () => {
           fields: { id: ["n2", null], title: ["Chores", null], author_id: ["a1", null] },
         },
       ],
-      [],
     ]);
   });
 
@@ -96,7 +95,6 @@ describe("noteWrite", () => {
           fields: { title: ["Shopping", "Shopping list"], token: { changed: true } },
         },
       ],
-      [],
     ]);
   });
 

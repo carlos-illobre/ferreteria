@@ -40,5 +40,6 @@ export const auditTables: Record<string, AuditTable> = {
       },
     },
     targetsOf: (row) => customer(row["customer_id"]),
+    notPersonal: ["id", "customer_id", "amount_cents", "payment_method", "created_at", "day"],
   },
 };

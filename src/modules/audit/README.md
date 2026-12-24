@@ -45,7 +45,13 @@ check the chain and delete expired entries.
 - **Nothing is written** without a person (`whoOf` returns null), of a type declared `isNeverRecorded` (what a page does
   by itself; the screens do not offer it as a filter) or when the host's `skip` says so (401, the
   answer that asks to confirm, a repeated answer of an idempotency key, refusals the host sends elsewhere). What
-  changed a row of `edits` is written whatever `skip` says.
+  changed a row of `edits`, or wrote any other table, is always written, whatever `skip` says. Otherwise: an action with
+  `edits` that ends well having changed nothing is no action (unless `auditSummary({ isStep: true })`), and the host is
+  asked `isTooMany(c, type)`, to cap the refusals of one account; past its cap it must leave its trace elsewhere.
+- **A failure to write never changes the answer.** The action is already done, and an error would make the client repeat
+  it: the host hears it in `onUnwritten(c, { error, type })` and must leave its trace. `onWritten(c, bytes)` says how much
+  each entry took.
+- **Rows deleted and brought back** (`isReplaced: true` on a table): one change each, with only what differs, or none.
 - **Chained.** Each entry stores `hash = sha256(prev_hash + its rows)`; the head row (`audit_head`) keeps the last
   `seq` and `hash`. Sealing raises the head's `seq` first, which takes that row's lock (also in PostgreSQL), so two
   actions at once are sealed one after the other.
@@ -191,8 +197,8 @@ each as JSON with sorted keys, one per line (`chainHash`); whoever checks it rea
 - Each write of an edited table adds up to two reads; keep `edits` to the few tables a person changes by hand.
 - A write outside a transaction is read before and after without a lock: another writer in between may show up in
   its diff. Wrap writes of edited tables in a transaction.
-- If the process stops between an action's commit and its entry, that action has no entry. If sealing fails, the
-  request answers 500 although the action's own data was saved.
+- An entry is written after the action commits: if that write fails, or the process stops in between, the action has no
+  entry; the first case is told to the host (`onUnwritten`).
 - It relies on Kysely's operation nodes (public, low level): a new Kysely version may need `writePlan.ts` and
   `insertedRows.ts` adjusted; the module's tests show it.
 - `AsyncLocalStorage` is Node's: another JavaScript engine needs an equivalent.

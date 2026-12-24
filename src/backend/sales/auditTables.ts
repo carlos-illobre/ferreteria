@@ -25,6 +25,9 @@ export const auditTables: Record<string, AuditTable> = {
       },
     },
     targetsOf: () => [],
+    // Free text: that there was a reason; it is read on the sale (S4 SRV-4).
+    personal: ["reason"],
+    notPersonal: ["id", "sale_id", "amount_cents", "created_at", "day"],
   },
   cash_register: {
     key: ["day"],
@@ -40,6 +43,7 @@ export const auditTables: Record<string, AuditTable> = {
       },
     },
     targetsOf: cashRegisterOf,
+    notPersonal: ["day", "opened_at", "opened_by", "change_cents", "closed_at", "closed_by"],
   },
   cash_count: {
     key: ["day", "payment_method"],
@@ -53,5 +57,6 @@ export const auditTables: Record<string, AuditTable> = {
       },
     },
     targetsOf: cashRegisterOf,
+    notPersonal: ["day", "payment_method", "expected_cents", "counted_cents"],
   },
 };

@@ -25,6 +25,8 @@ export interface AuditSummary {
   counts?: Readonly<Record<string, number>>;
   targets?: readonly AuditTarget[];
   rejected?: string;
+  // The action counts although it changed nothing (S4 SRV-14): it left something asked or waiting for the person.
+  isStep?: boolean;
 }
 
 // An entry as a list shows it: enough for its type's text(entry).

@@ -30,6 +30,10 @@ const knownType = <E extends Env>(setup: AuditSetup<E>, type: string): string =>
   return type;
 };
 
+const noteStep = (action: ActionContext, { isStep = false }: AuditSummary): void => {
+  action.isStep ||= isStep;
+};
+
 const addSummary = <E extends Env>(
   setup: AuditSetup<E>,
   action: ActionContext,
@@ -37,8 +41,9 @@ const addSummary = <E extends Env>(
 ): void => {
   action.type = knownType(setup, summary.type ?? action.type);
   action.rejected = summary.rejected ?? action.rejected;
-  addCounts(action, summary.counts ?? {});
   action.targets.push(...(summary.targets ?? []));
+  addCounts(action, summary.counts ?? {});
+  noteStep(action, summary);
 };
 
 export const createAudit = <E extends Env>(setup: AuditSetup<E>): AuditKit<E> => {

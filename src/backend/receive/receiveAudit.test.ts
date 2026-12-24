@@ -27,12 +27,9 @@ describe("Recepción in the audit", () => {
       kind: "insert",
       fields: { number: [null, document.number] },
     });
-    const readTexts = saved?.changes
-      .slice(1)
-      .map(({ table, fields }) => [table, (fields["read_text"] as [null, string])[1]]);
-    expect(readTexts?.sort()).toEqual(
-      document.lines.map(({ readText }) => ["receiving_line", readText]).sort(),
-    );
+    // S4 SRV-4: what the supplier's paper says, only that it was read.
+    const read = saved?.changes.slice(1).map(({ table, fields }) => [table, fields["read_text"]]);
+    expect(read).toEqual(document.lines.map(() => ["receiving_line", { changed: true }]));
   });
 
   it("RF-AU-05, RF-AN-03: what was read and then corrected says so", async () => {

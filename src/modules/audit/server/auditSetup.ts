@@ -18,6 +18,9 @@ export interface TableDeclaration {
   secret?: readonly string[];
   personal?: readonly string[];
   ignore?: readonly string[];
+  // An action deletes its rows and brings them back (the lines of a draft): one deleted and inserted with the same key
+  // counts as one change, with only what differs, or as none.
+  isReplaced?: boolean;
 }
 
 // How a request ended, for skip: its status and the code of its answer, if any.
@@ -40,6 +43,15 @@ export interface AuditSetup<E extends Env> {
   reasonsOf: (c: Context<E>) => Promise<(permissions: readonly string[]) => readonly AuditReason[]>;
   // Endings that are no action of a person (401, the step before confirming, a repeated answer…): nothing written.
   skip: (c: Context<E>, ending: AuditEnding) => boolean;
+  // Asked for each entry of an action that changed nothing and wrote nothing (a refusal, above all), so an account
+  // cannot flood the record: true, and it is not written; the host leaves its trace elsewhere (S4 SRV-10). What
+  // changed something is never asked: it is always written.
+  isTooMany: (c: Context<E>, type: string) => Promise<boolean>;
+  // An entry that could not be written. The answer stays the handler's: the action is already done, and an error would
+  // make the client repeat it (S4 SRV-2). It must not throw.
+  onUnwritten: (c: Context<E>, lost: { error: unknown; type: string }) => Promise<void>;
+  // About how many bytes an entry took, for the host's own measures.
+  onWritten: (c: Context<E>, bytes: number) => void;
   now: (c: Context<E>) => string;
   newId: (c: Context<E>) => string;
   // Tests and development: a write the module cannot read, or auditSummary outside an action, throws.

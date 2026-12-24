@@ -1,7 +1,6 @@
 // The route guard (RF-AU-01, RF-AU-04, RF-AU-07, RF-AU-08, RF-AU-10, ADR-0050 §1 and §4): one entry per action, with
 // who, where and why; what the handler refused, with its code; nothing without a person or when the host skips it;
 // the summary of what the system changed; and a type or table the setup does not declare fails when declared.
-import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { act, auditTestHost, writtenEntries } from "./auditFixtures";
 import { Refusal } from "./auditHostFixtures";
@@ -12,7 +11,7 @@ describe("audit", () => {
   it("RF-AU-01, RF-AU-04, RF-AU-07: a done action is one entry with who, where and its type's group", async () => {
     const host = await auditTestHost();
     const headers = { device: "phone", "acted-at": "2026-12-22T11:59:00.000Z" };
-    expect(await act(host, async () => undefined, { headers })).toBe(200);
+    expect(await act(host, async () => undefined, { headers, edits: [] })).toBe(200);
     const [entry, ...others] = await writtenEntries(host.db);
     expect(others).toEqual([]);
     expect(entry).toMatchObject({
@@ -108,7 +107,7 @@ describe("audit", () => {
         return c.redirect("/back");
       }),
     ).toBe(302);
-    expect(await act(host, async () => undefined)).toBe(200);
+    expect(await act(host, async () => undefined, { edits: [] })).toBe(200);
     const entries = await writtenEntries(host.db);
     expect(entries.map(({ outcome, outcome_code }) => [outcome, outcome_code])).toEqual([
       ["rejected", "cancelled"],
@@ -131,11 +130,15 @@ describe("audit", () => {
   it("RF-AU-08: the permissions noted during the action are its reasons, once each and in order", async () => {
     const host = await auditTestHost();
     host.kit.notePermission("outside.action");
-    await act(host, async () => {
-      host.kit.notePermission("notes.edit");
-      host.kit.notePermission("notes.view");
-      host.kit.notePermission("notes.edit");
-    });
+    await act(
+      host,
+      async () => {
+        host.kit.notePermission("notes.edit");
+        host.kit.notePermission("notes.view");
+        host.kit.notePermission("notes.edit");
+      },
+      { edits: [] },
+    );
     const [entry] = await writtenEntries(host.db);
     expect(entry?.reasons).toEqual([
       { permission: "notes.edit", name: "notes.edit", grantedBy: [], confirmation: null },
@@ -149,14 +152,5 @@ describe("audit", () => {
     expect(() => kit.audit("notes.saved", { edits: ["note", "secret_table"] })).toThrow(
       /undeclared table secret_table/,
     );
-  });
-
-  it("ADR-0050 §1: isAuditGuard tells the guard from any other handler, for the host's route test", async () => {
-    const { kit } = await auditTestHost();
-    const handler = kit.audit("notes.saved");
-    new Hono().post("/x", handler);
-    expect(kit.isAuditGuard(handler)).toBe(true);
-    expect(kit.isAuditGuard(() => undefined)).toBe(false);
-    expect(kit.isAuditGuard("notes.saved")).toBe(false);
   });
 });

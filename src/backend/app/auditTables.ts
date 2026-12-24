@@ -1,10 +1,11 @@
 // The tables Ferrebress's routes change by hand (ADR-0050 §2, §8): every feature's auditTables.ts, joined by glob like
-// the routes. Each declares its tables for the audit module and, in a table with personal columns, classifies every
-// other column as notPersonal (RF-AU-14: a test fails on a column in neither). A table declared twice throws.
+// the routes. Each declares its tables for the audit module and classifies every column that is
+// neither ignored nor secret as personal (what names someone outside, and any free text, which may) or notPersonal: a
+// test fails on one in neither (RF-AU-14, S4 SRV-4). A table declared twice throws.
 import type { TableDeclaration } from "@modules/audit/server/auditSetup";
 
 export interface AuditTable extends TableDeclaration {
-  notPersonal?: readonly string[];
+  notPersonal: readonly string[];
 }
 
 export interface AuditTablesFile {

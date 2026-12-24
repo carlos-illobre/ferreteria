@@ -198,6 +198,18 @@ src/modules/audit/
   `403 confirm_needed` (el paso normal antes de confirmar); una respuesta repetida por `Idempotency-Key`; y
   los rechazos que la pantalla nunca provoca, que Ferrebress manda a Anomalías (§5). Lo que cambió una fila de `edits`
   se escribe siempre, termine como termine.
+- **No es una acción lo que no cambió nada:** una ruta con `edits` que termina bien sin cambiar una fila ni escribir en
+  otra tabla no deja entrada (guardar lo que ya estaba). Un paso que deja algo preguntado lo dice con
+  `auditSummary({ isStep: true })`. La vuelta de Google de «Conectar» sin un comienzo de esa sesión tampoco: es un enlace
+  que alguien abrió.
+- **Tope de lo que no cambia nada** (`securityLimits.auditEmptyPerHour`, 60 por cuenta y hora): lo rechazado o cancelado
+  de más no se escribe, se cuenta en la anomalía `auditFlood`, con quién, qué pidió y cuántas veces. El tope nunca toca lo
+  que cambió algo: eso se escribe siempre.
+- **Si la entrada no se puede escribir** (base bloqueada, disco lleno), la respuesta es la del manejador: la acción ya
+  está hecha y un error haría repetirla. Queda en el registro del servicio y en la anomalía `auditUnwritten`, con quién y
+  qué. Las dos anomalías se ven con `anomalies.security`.
+- **Filas que una acción borra y vuelve a crear** (`isReplaced`: los renglones de un pedido en borrador): cuentan como un
+  cambio cada una, con solo lo distinto, o como ninguno.
 - No guarda el cuerpo del pedido: lo que cambió sale de la base.
 - Tablas del módulo (ADR-0022: solo `text` e `integer`, estrictas; JSON como texto):
   - `audit_entry`:
@@ -295,11 +307,18 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
   sus valores.
 - **Qué es personal** lo declara Ferrebress por tabla (`personal` en `auditTables.ts`). Hoy, según el esquema:
   - `customer`: `name`, `description` (texto libre), `cuit`, `logo_hash` (el logo puede ser una foto);
-  - `supplier`: `name`.
+  - `supplier`: `name`;
+  - **texto libre que puede nombrarlos:** el motivo de una anulación (`sale.void_reason`) o de una devolución
+    (`sale_return.reason`), lo leído de un remito (`receiving_line.read_text`), el nombre y el comprobante de un costo fijo
+    (`fixed_cost.name`, `receipt_name`), el mensaje de una sugerencia y el título de la pantalla de donde salió
+    (`feedback_report.message`, `from_title`: puede ser el nombre del cliente), y el comentario de una anomalía. La entrada
+    dice que se escribió; se lee donde corresponde (el motivo, en la venta).
 
-  Los clientes no tienen hoy teléfono, correo, DNI ni dirección: si se suman, se suman a la lista. En una tabla con
-  `personal`, cada columna se clasifica (`personal` o `notPersonal`); una prueba compara con las columnas de la tabla y
-  falla si una nueva no está en ninguna de las dos.
+  Los clientes no tienen hoy teléfono, correo, DNI ni dirección: si se suman, se suman a la lista. **Cada columna de toda
+  tabla de `edits`** se clasifica (`personal`, `notPersonal`, `secret` o `ignore`); una prueba compara con las columnas de
+  la tabla y falla si una no está en ninguna.
+- **Nada guardado que limpiar:** hoy solo existe una base de pruebas, con datos inventados. Antes de que haya datos reales
+  no hay entradas con esos textos, así que no hace falta corregir ninguna (la cadena no lo permitiría).
 - **Así se cumple una supresión sin cifrar** (Ley 25.326, art. 16): el registro no tiene nada personal de ese cliente
   o proveedor, así que no hay nada que borrar. Queda que alguien cambió algo de un cliente con tal id.
 - **Lo que sí se guarda tal cual:** la cuenta de quien actuó (nombre y correo del personal, en `authorized_user`, con
@@ -339,7 +358,7 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
 | Por mes (22 días) | 150 × ~0,7 KB × 22, más 20 % de índices | ~3 MB |
 | A los 10 años | — | ~330 MB (la copia, comprimida, 70–110 MB) |
 
-- Supuesto medido nuevo (RNF-20) `audit.bytesPerMonth`: ≤ 3 MB; revisar si pasa de 5 MB. Entra en el ≤ 10 MB de
+- Supuesto medido nuevo (RNF-20) `audit.bytesPerMonth` (la suma de `audit.bytes`, lo que ocupa cada entrada): ≤ 3 MB; revisar si pasa de 5 MB. Entra en el ≤ 10 MB de
   RNF-27.
 - **CPU:** cada acción suma dos lecturas por escritura en las pocas tablas de `edits`, el JSON y un `sha256`: menos de
   1 ms. Sin temporizadores: todo corre en un pedido o en la tarea del día que ya existe.

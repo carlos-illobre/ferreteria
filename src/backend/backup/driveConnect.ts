@@ -41,11 +41,12 @@ const start = async (c: Context<AppEnv>): Promise<{ url: string }> => {
   return { url };
 };
 
-const connect = async (c: Context<AppEnv>): Promise<DriveConnectResult> => {
+const connect = async (c: Context<AppEnv>): Promise<DriveConnectResult | "notStarted"> => {
   const now = c.var.clock();
   const checks = driveConnectStates.take(c.req.query("state") ?? "", { tokenHash: tokenHashOf(c), now });
   const config = backupConfigOf(process.env);
-  if (!checks || !config) return "notConnected";
+  if (!checks) return "notStarted";
+  if (!config) return "notConnected";
   return finishDriveConnect({
     db: c.var.db,
     config,
@@ -59,12 +60,17 @@ const connect = async (c: Context<AppEnv>): Promise<DriveConnectResult> => {
 };
 
 // The return redirects whatever happened: its audit is told when Drive was not connected (RF-AU-10).
-const refusals = { otherAccount: "other_account", notConnected: "not_connected" } as const;
+// Without a start of this session it is no action of theirs, only a link somebody opened: nothing is written (S4 SRV-13).
+const refusals = {
+  otherAccount: "other_account",
+  notConnected: "not_connected",
+  notStarted: "drive_not_started",
+} as const;
 
 const finish = async (c: Context<AppEnv>): Promise<DriveConnectResult> => {
   const result = await connect(c);
   if (result !== "connected") auditSummary({ rejected: refusals[result] });
-  return result;
+  return result === "notStarted" ? "notConnected" : result;
 };
 
 const disconnect = async (c: Context<AppEnv>): Promise<{ connection: BackupConnection }> => {

@@ -87,7 +87,7 @@ describe("auditedDialect", () => {
       titles.push(...(await host.db.selectFrom("note").select("title").execute()).map(({ title }) => title));
     });
     expect(titles).toEqual(["Shopping", "Chores", "Shopping", "Chores"]);
-    expect(await changesOf(host.db)).toEqual([[]]);
+    expect(await changesOf(host.db)).toEqual([]);
   });
 
   it("RF-AU-02: a savepoint outside an action passes", async () => {

@@ -44,16 +44,15 @@ const columnsOf = async (db: Kysely<Database>): Promise<Map<string, string[]>> =
     ]),
   );
 
-// The columns of a table with personal ones that are in neither list.
+// The columns that would be kept without anyone having decided it (S4 SRV-4).
 const unclassified = (
   tables: Readonly<Record<string, AuditTable>>,
   columns: Map<string, string[]>,
 ): string[] =>
-  Object.entries(tables)
-    .filter(([, { personal = [] }]) => personal.length > 0)
-    .flatMap(([table, { personal = [], notPersonal = [] }]) =>
-      (columns.get(table) ?? []).filter((column) => ![...personal, ...notPersonal].includes(column)),
-    );
+  Object.entries(tables).flatMap(([table, { personal = [], ignore = [], secret = [], notPersonal }]) => {
+    const decided = new Set([...personal, ...ignore, ...secret, ...notPersonal]);
+    return (columns.get(table) ?? []).filter((column) => !decided.has(column));
+  });
 
 describe("audit types", () => {
   it("RF-AU-20: every type used is declared, and every one declared is used", () => {
@@ -99,14 +98,10 @@ describe("audit tables", () => {
     expect(missing).toEqual([]);
   });
 
-  it("RF-AU-14: in a table with personal columns, every column is personal or notPersonal", async () => {
+  it("RF-AU-14, S4 SRV-4: every column of every table is personal, notPersonal, secret or ignored", async () => {
     const columns = await columnsOf((await testApp()).db);
     expect(unclassified(auditTables, columns)).toEqual([]);
-    const customer = {
-      ...testAuditTables.auditTables["param"],
-      personal: ["name", "cuit"],
-      notPersonal: ["id"],
-    };
-    expect(unclassified({ customer } as Record<string, AuditTable>, columns)).toContain("description");
+    const sale = { ...testAuditTables.auditTables["param"], notPersonal: ["id"] };
+    expect(unclassified({ sale } as Record<string, AuditTable>, columns)).toContain("void_reason");
   });
 });

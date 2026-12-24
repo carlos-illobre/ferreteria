@@ -223,4 +223,4 @@ siguiente (sin pedidos extra).
 | `host.engineOverhead` | ≤ 20 MB | A mano, con el comando de `deploy/<proveedor>/README.md`, al instalar y al cambiar el motor de contenedores | > 50 MB | ADR-0045 |
 | `image.bytes` | ≤ 250 MB | CI, al construir la imagen | > 300 MB | ADR-0041; ADR-0019; ADR-0045 |
 | `db.growthPerMonth` | ≤ 10 MB | Servidor: tamaño de la base en el primer pedido de cada día | > 30 MB | ADR-0021; ADR-0026 |
-| `audit.bytesPerMonth` | ≤ 3 MB (dentro de `db.growthPerMonth`) | Derivada: lo que suman en el mes las entradas del registro de actividad | > 5 MB | ADR-0050 |
+| `audit.bytesPerMonth` | ≤ 3 MB (dentro de `db.growthPerMonth`) | Derivada: la suma del mes de `audit.bytes`, lo que ocupa cada entrada del registro de actividad | > 5 MB | ADR-0050 |

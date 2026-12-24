@@ -2,13 +2,20 @@
 // inside an open action, read the rows it may touch, run it, read them again by their keys and note what changed,
 // in the same transaction. Outside an action, or for a table the action does not edit, it only runs. A write the
 // module cannot read throws when strict; otherwise it is noted as a change without detail and the write runs.
-import type { CompiledQuery, DatabaseConnection, QueryCompiler, QueryResult } from "kysely";
+import {
+  RawNode,
+  SelectQueryNode,
+  type CompiledQuery,
+  type DatabaseConnection,
+  type QueryCompiler,
+  type QueryResult,
+} from "kysely";
 import { keepChanges, type ActionContext } from "./actionContext";
 import type { TableDeclaration } from "./auditSetup";
 import type { WriteWatch } from "./auditedDialect";
 import { keysMatch, readRows } from "./readRows";
 import { pickKey, rowChanges } from "./rowChanges";
-import { planOf, type WritePlan } from "./writePlan";
+import { planOf, writesRaw, type WritePlan } from "./writePlan";
 
 type Watch = WriteWatch & { compiler: QueryCompiler };
 
@@ -47,6 +54,24 @@ const noteRows = async <R>(
   return result;
 };
 
+const isWriting = (query: CompiledQuery): boolean => {
+  const { query: node } = query;
+  if (RawNode.is(node)) return writesRaw(node);
+  return !SelectQueryNode.is(node);
+};
+
+// A write of a table the action does not edit has no detail, but it is an effect (S4 SRV-14).
+const noteOther = async <R>(
+  action: ActionContext,
+  query: CompiledQuery,
+  run: () => Promise<QueryResult<R>>,
+): Promise<QueryResult<R>> => {
+  const result = await run();
+  const touched = Number(result.numAffectedRows ?? result.rows.length);
+  if (touched > 0 && isWriting(query)) action.hasOtherWrites = true;
+  return result;
+};
+
 export const noteWrite = async <R>(
   site: WriteSite,
   run: () => Promise<QueryResult<R>>,
@@ -54,7 +79,7 @@ export const noteWrite = async <R>(
   const action = site.watch.storage.getStore();
   if (action === undefined) return run();
   const plan = planOf(site.query.query, action.edits, site.watch.tables);
-  if (plan === null) return run();
+  if (plan === null) return noteOther(action, site.query, run);
   if ("unreadable" in plan) {
     unreadable({
       action,

@@ -1,5 +1,5 @@
 // The table Costos fijos' person changes by hand, for the audit (RF-AU-05, ADR-0050 §1.2 and §2): the fixed cost,
-// named as it was saved («Luz»).
+// without its name (Actividad shows today's).
 import type { AuditTable } from "@backend/app/auditTables";
 
 export const auditTables: Record<string, AuditTable> = {
@@ -20,6 +20,18 @@ export const auditTables: Record<string, AuditTable> = {
         created_at: "Cargado",
       },
     },
-    targetsOf: (row) => [{ kind: "fixedCost", id: String(row["id"]), name: String(row["name"]) }],
+    targetsOf: (row) => [{ kind: "fixedCost", id: String(row["id"]), name: null }],
+    // Free text and a file's name, which may be of whoever is paid (S4 SRV-4).
+    personal: ["name", "receipt_name"],
+    notPersonal: [
+      "id",
+      "category",
+      "amount_cents",
+      "paid_day",
+      "month",
+      "is_recurring",
+      "recurring_from_id",
+      "created_at",
+    ],
   },
 };
