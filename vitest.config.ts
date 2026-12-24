@@ -23,6 +23,8 @@ export default defineConfig({
         // store among them).
         "src/modules/**/*.ts",
         "src/frontend/lib/http/**/*.ts",
+        // ADR-0030 §1 §3: the event channel and the states it keeps.
+        "src/frontend/lib/events/**/*.ts",
         "src/frontend/app/frame/frameAlerts.ts",
         "src/frontend/app/frame/googleConfirmText.ts",
         // RF-US-22: what the person may open and do, from the session's permissions.

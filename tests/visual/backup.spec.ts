@@ -58,6 +58,14 @@ for (const [query, name] of states) {
   });
 }
 
+// RF-CF-23: preproduction makes no copies: no button but «Ver todo», with its notices and why there are none.
+test("an environment without copies", async ({ page }) => {
+  await openBackup(page, "?ambiente=preproduccion&backup=noCopies");
+  await shot(page, "backup-no-copies");
+  await openAll(page);
+  await shot(page, "backup-no-copies-all");
+});
+
 // RF-CF-12: each reason in plain words.
 test("failed, the operations", async ({ page }) => {
   await openBackup(page, "?backup=failed");

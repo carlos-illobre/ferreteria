@@ -42,11 +42,18 @@ const SeeAll = (): JSX.Element => {
   );
 };
 
-// The buttons: connect while it is not; a copy now and everything else once it is.
+// The buttons: connect while it is not; a copy now and everything else once it is. Without copies (RF-CF-23), only
+// everything else: its notices («Se restauró la copia…»).
 const Actions = (): JSX.Element | null => {
   const store = useBackup();
   const { connection } = store.data.value;
-  if (connection === "unconfigured" || connection === "noCopies") return null;
+  if (connection === "unconfigured") return null;
+  if (connection === "noCopies")
+    return (
+      <div class={styles.actions}>
+        <SeeAll />
+      </div>
+    );
   return (
     <div class={styles.actions}>
       {connection === "connected" ? (

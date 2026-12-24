@@ -10,4 +10,7 @@ export type Account = Pick<Settings, "account" | "fingerprint">;
 // ask again on «permissionsChanged».
 export interface SignedInAccount extends Account {
   permissions: PermissionId[];
+  // RF-CF-21: the installation is preproduction, so every screen shows its band (optional: an older server says
+  // nothing).
+  isPreproduction?: boolean;
 }

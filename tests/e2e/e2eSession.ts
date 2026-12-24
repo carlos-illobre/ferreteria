@@ -26,3 +26,5 @@ export const e2eConfirmedPhoneToken = "e2e-made-up-confirmed-phone-token";
 // RF-US-14: the public demo's address, as deploy.yml sets it for the image's build (invented).
 export const e2eDemoUrl = "https://demo.ejemplo.com/";
 export const e2ePort = Number(process.env["E2E_PORT"] ?? 4330);
+// RF-CF-21: the server of preproduction's tests, next to it.
+export const e2ePreproductionPort = e2ePort + 1;
