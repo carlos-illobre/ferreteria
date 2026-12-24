@@ -3,12 +3,13 @@
 // session, idempotency, the feature routes; the common checks are the request-guard module's (ADR-0054 §1). The
 // daily tasks run after the first signed-in request of the day (ADR-0037). Each feature's routes mount at
 // /api/<feature>.
-import { Hono } from "hono";
+import { Hono, type MiddlewareHandler } from "hono";
 import type { Kysely } from "kysely";
 import { dailyTasks } from "@backend/daily/dailyTasks";
 import { runDailyTasks } from "@backend/daily/runDailyTasks";
 import type { Database } from "@backend/db/schema";
 import { answerNotFound } from "@modules/request-guard/server/answerError";
+import { isRead } from "@modules/request-guard/server/isRead";
 import { noStore } from "@modules/request-guard/server/noStore";
 import { originCheck } from "@modules/request-guard/server/originCheck";
 import type { AppEnv } from "./appEnv";
@@ -16,6 +17,7 @@ import type { Clock } from "./clock";
 import { commonRoutes } from "./commonRoutes";
 import type { FeatureModules } from "./featureModules";
 import type { ServerMetrics } from "./metrics";
+import { tellWaiting } from "./recordFailure";
 import { answerError, apiVersionCheck, bodyLimit, idempotency } from "./requestGuard";
 import { signin } from "./signin";
 import { staticFrontend } from "./staticFrontend";
@@ -32,6 +34,12 @@ export interface ServerDeps {
 
 // "../sell/routes.ts" → "/api/sell".
 const prefixOf = (path: string): string => `/api/${path.split("/")[1]}`;
+
+// S5 SRV-9: an action that could write says the database is back: what failed meanwhile is told then.
+const tellOnceBack: MiddlewareHandler<AppEnv> = async (c, next) => {
+  await next();
+  if (!isRead(c.req.method) && c.res.ok) await tellWaiting(c.var.db);
+};
 
 export const createServer = (deps: ServerDeps): Hono<AppEnv> => {
   const app = new Hono<AppEnv>();
@@ -50,7 +58,7 @@ export const createServer = (deps: ServerDeps): Hono<AppEnv> => {
   app.use("/api/*", noStore);
   for (const [path, module] of Object.entries(deps.modules.publicRoutes))
     app.route(prefixOf(path), module.publicRoutes);
-  app.use("/api/*", signin.sessionCheck, runDailyTasks(dailyTasks), idempotency);
+  app.use("/api/*", signin.sessionCheck, runDailyTasks(dailyTasks), tellOnceBack, idempotency);
   for (const [path, module] of Object.entries(deps.modules.routes)) app.route(prefixOf(path), module.routes);
   return app;
 };

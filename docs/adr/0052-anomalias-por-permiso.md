@@ -130,8 +130,9 @@ errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tr
   seguridad en `securityLimits.ts`), contadas en la memoria del proceso; pasado el tope no se escribe nada y la cantidad
   sigue en la hora siguiente. El registro del servicio las tiene todas.
 - **No falla nunca:** se escribe en una sentencia propia, después de que la transacción del pedido se revirtió; si la
-  base es lo que falla (disco lleno, base bloqueada), queda solo el registro del servicio: en esos casos ni se intenta
-  (`isDatabaseStuck`), porque otra escritura volvería a frenar todo el servidor. No se llama a sí mismo.
+  base es lo que falla, queda solo el registro del servicio. Con la base bloqueada o el disco lleno
+  (`isDatabaseStuck`), otra escritura volvería a frenar todo el servidor: la falla espera en memoria, la última de cada
+  lugar, y se escribe con su hora cuando una acción pudo escribir (`tellWaiting`). No se llama a sí mismo.
 
 ### 5. Errores inesperados en la pantalla (tipo del módulo `screenError`)
 - **Quién los atrapa:** `client/catchScreenErrors.ts` (TypeScript con el DOM, sin Preact) escucha `error` y
@@ -180,10 +181,11 @@ errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tr
 - **`suspiciousRequest`** (del módulo): «Pedido que la pantalla no ofrece». La aplicación pasa en la configuración
   los códigos de rechazo que sus pantallas nunca provocan; Ferrebress: `no_permission`, `not_own_permission`,
   `own_super_admin`, `exclusive_permission`, `unknown_permission`, `needs_permission`,
-  `invalid_body` e `invalid_query` (un cuerpo o una consulta que no tienen la forma esperada) e `idempotency_key_reused`
-  (la marca de una acción en otra distinta). **No van, porque el uso normal los provoca:** `invalid_value` (un valor
+  `invalid_body` e `invalid_query` (un cuerpo o una consulta que no tienen la forma
+  esperada). **No van, porque el uso normal los provoca:** `invalid_value` (un valor
   fuera de sus topes, de RNF-30, que una persona puede escribir; igual cada campo corta en su tope, de
-  `src/shared/bounds/textLimits.ts`, el mismo del esquema), `body_too_large` (una foto o una planilla grande) y los 404
+  `src/shared/bounds/textLimits.ts`, el mismo del esquema), `body_too_large` (una foto o una planilla grande), `idempotency_key_reused`
+  («Reintentar» después de seguir dibujando un diagrama) y los 404
   (un enlace viejo). `answerError` llama
   `recordRefusal(db, setup, { userId, where, code, limiter, now })`; una por cuenta, tipo y día, con cantidad y las
   rutas (cada una con sus veces). **El relleno no tapa nada:** el tope por hora de §4 es por cuenta, ruta y código, con

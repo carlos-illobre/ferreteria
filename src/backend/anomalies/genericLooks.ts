@@ -71,7 +71,6 @@ const reasons: Record<(typeof suspiciousCodes)[number], string> = {
   needs_permission: "Quiso guardar un permiso sin los que necesita",
   invalid_body: "Mandó datos que la pantalla nunca manda",
   invalid_query: "Pidió datos como la pantalla nunca los pide",
-  idempotency_key_reused: "Repitió la marca de un pedido en otro distinto",
 };
 
 type Suspicious = v.InferOutput<typeof suspiciousRequestData>;

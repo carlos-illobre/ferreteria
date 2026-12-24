@@ -66,6 +66,7 @@ describe("a refusal", () => {
     ["asking to confirm", 403, "confirm_needed"],
     ["a value out of its bounds, typed by a person (S5 SRV-1)", 400, "invalid_value"],
     ["a file too big (S5 SRV-11)", 413, "body_too_large"],
+    ["a key used with other data (S5 SRV-11)", 422, "idempotency_key_reused"],
     ["an address that is gone (S5 SRV-11)", 404, "anomaly_not_found"],
     ["a clash (409)", 409, "role_changed"],
     ["a rule of the business", 400, "comment_required"],
