@@ -1,7 +1,7 @@
 // CU-02 RF-CF-02 RF-CF-03
 import type { JSX } from "preact";
 import { Button, ErrorText, Input } from "@modules/ui-kit/client/ui/index";
-import { isParamValueValid, readParamValue } from "@shared/admin/paramValue";
+import { isParamValueValid, paramProblemText } from "@shared/admin/paramValue";
 import type { ParamCell } from "@shared/admin/types";
 import { isUnitBefore, paramText, paramWithUnit } from "../paramText";
 import { useAdmin } from "../useAdmin";
@@ -12,13 +12,6 @@ export interface ParamFieldProps {
   // A value alone takes the whole row on the phone.
   isSingle?: boolean;
 }
-
-const errorOf = (cell: ParamCell, text: string): string => {
-  const value = readParamValue(cell, text);
-  return value === null || cell.min === undefined
-    ? "Tiene que ser un número"
-    : `Tiene que ser ${cell.min} o más`;
-};
 
 // Under the field: its initial value, or, once changed, the way back to it.
 const Foot = ({ cell, isChanged }: { cell: ParamCell; isChanged: boolean }): JSX.Element => {
@@ -78,7 +71,7 @@ export const ParamField = ({ cell, isSingle }: ParamFieldProps): JSX.Element => 
       <div class={styles.foot}>
         <Field cell={cell} text={text} isValid={isValid} />
         <Foot cell={cell} isChanged={isChanged} />
-        {!isValid && <ErrorText>{errorOf(cell, text)}</ErrorText>}
+        {!isValid && <ErrorText>{paramProblemText(cell, text)}</ErrorText>}
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 // The parameters of Administración by module, as the screen shows them (CU-02, RF-CF-04): the names, units and
-// order live here; the initial value and the minimum, only in the catalogue.
+// order live here; the initial value, the minimum and the maximum, only in the catalogue.
 import { paramCatalog } from "./paramCatalog";
 import type { ParamBlock, ParamCell, ParamGroup, ParamId } from "./types";
 
@@ -115,6 +115,15 @@ const shopHours: ParamBlock = {
   desc: "Las copias de seguridad se hacen en este horario y al cierre",
 };
 
+// RF-PN-07, RF-PN-13: the earlier versions kept of each diagram; past 50 the BPMN module keeps 50 (clampBpmnLimits).
+// Size, elements and total room are security numbers: they have no field (securityLimits.ts).
+const processes: ParamBlock[] = [
+  value("diagramVersions", "Versiones anteriores que se guardan", {
+    unit: "versiones",
+    desc: "De cada diagrama, entre 0 y 50",
+  }),
+];
+
 export const paramGroups: ParamGroup[] = [
   { id: "prices", name: "Precios", blocks: prices },
   { id: "sales", name: "Ventas", blocks: sales },
@@ -123,4 +132,5 @@ export const paramGroups: ParamGroup[] = [
   { id: "alerts", name: "Avisos", blocks: alerts },
   { id: "exp", name: "Costos fijos", blocks: [categories] },
   { id: "hours", name: "Horario del local", blocks: [shopHours] },
+  { id: "processes", name: "Procesos", blocks: processes },
 ];

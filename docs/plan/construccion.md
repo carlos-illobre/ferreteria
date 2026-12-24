@@ -2905,7 +2905,7 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · hecha
   Mostrador; sigue: Evento de fin «Vendido»»).
 
 **D10 · Diseño: Procesos y sus números** (CU-22, RF-PN-01, RF-PN-05 a RF-PN-11, RF-PN-13, RF-PN-16, RF-PN-17) — M ·
-pendiente
+hecha
 - **Depende de:** W4 (los permisos, para el menú) y W7. U5 mergeada; no abre PR mientras U1, U2, U5 o U6 están abiertas.
 - **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-24, P-16), `docs/ux/lineamientos.md`, CU-22,
   procesos.md, ADR-0051 §1 y §3; `features/roles/` (una pantalla de «Más» con permisos), `features/admin/components/`
@@ -2935,7 +2935,7 @@ pendiente
 - **Listo cuando:** el responsable aprueba las capturas y los videos, y las visuales nuevas están.
 
 **W9 · Pantallas de Procesos conectadas** (RF-PN-01, RF-PN-06 a RF-PN-12, RF-PN-16, RF-PN-21, RF-GE-02, RF-GE-04, CU-22)
-— L · hecha
+— L · pendiente
 - **Depende de:** D10 y W4. U5 mergeada; no abre PR mientras U1, U2, U5 o U6 están abiertas.
 - **Lee:** CU-22, ADR-0051 §3, §4 y §10, ADR-0027 §3; `features/processes/`, `src/shared/processes/`,
   `src/modules/bpmn/README.md`; `lib/http`, `saveOrRetry`, `sendWithUndo`, `sessionValue`; `tools/bundle-size/check.mjs`.
@@ -3195,6 +3195,8 @@ Ningún cambio se da por terminado sin todo esto, y el resultado va en el PR:
 1. **`pnpm check` en verde:** lint con los límites, tipos, formato, build de los dos lados, peso de la
    primera carga, secretos, `pnpm audit --prod`, chequeos propios (cabeceras, enlaces, migraciones) y
    `pnpm test` con la cobertura exigida.
+   Lo completo corre en GitHub, en el PR, igual que los recorridos y las visuales. En la máquina del agente corren
+   lint, tipos, formato, `pnpm checks`, `pnpm secrets` antes de cada push y solo las pruebas de lo que cambió.
 2. **Pruebas que nacen de los requisitos** (ADR-0046): cada caso cita su RF o CU; lo que ninguna ejercita
    se borra, no se tapa con una prueba hecha para la línea.
 3. **Recorridos completos y visuales en CI**, en verde. Una captura que cambia es un cambio de diseño:
