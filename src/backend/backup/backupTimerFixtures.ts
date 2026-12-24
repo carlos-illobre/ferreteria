@@ -3,6 +3,7 @@
 import { vi } from "vitest";
 import type { Kysely } from "kysely";
 import type { BackupCopyKind, BackupOperation } from "@shared/backup/types";
+import { securityLimits } from "@shared/security/securityLimits";
 import { newId } from "@backend/app/newId";
 import { testApp } from "@backend/app/testApp";
 import type { Database } from "@backend/db/schema";
@@ -38,7 +39,15 @@ export const timerBench = async (
   };
   // The tasks are invented: no copy asks the disk.
   const freeSpace = freeSpacePercent;
-  const context: CopyContext = { db, clock: () => new Date(), filesDir, env, google: { fetch }, freeSpace };
+  const context: CopyContext = {
+    db,
+    clock: () => new Date(),
+    filesDir,
+    env,
+    google: { fetch },
+    freeSpace,
+    restoreBytes: securityLimits.restoreDatabaseBytes,
+  };
   return { db, context, asked, tasks };
 };
 

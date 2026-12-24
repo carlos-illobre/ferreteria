@@ -1,11 +1,7 @@
 // End-to-end tests (ADR-0046): a browser context like the user's phone (RF-US-02, RF-US-06): its size, language and
-// time zone, and a camera that "reads" whatever globalThis.e2eCode holds (BarcodeDetector made up).
+// time zone, and a camera that "reads" whatever globalThis.e2eCode holds (fakeBarcodeCamera).
 import { test, type Browser, type BrowserContext } from "@playwright/test";
-
-declare global {
-  // The code the phone's camera has in front of it.
-  var e2eCode: string | undefined;
-}
+import { fakeBarcodeCamera } from "./fakeBarcodeCamera";
 
 export const phoneContext = async (browser: Browser): Promise<BrowserContext> => {
   const { baseURL } = test.info().project.use;
@@ -16,12 +12,6 @@ export const phoneContext = async (browser: Browser): Promise<BrowserContext> =>
     locale: "es-AR",
     timezoneId: "America/Argentina/Buenos_Aires",
   });
-  await context.addInitScript(() => {
-    (globalThis as unknown as { BarcodeDetector: unknown }).BarcodeDetector = class {
-      async detect(): Promise<{ rawValue: string }[]> {
-        return globalThis.e2eCode ? [{ rawValue: globalThis.e2eCode }] : [];
-      }
-    };
-  });
+  await fakeBarcodeCamera(context);
   return context;
 };

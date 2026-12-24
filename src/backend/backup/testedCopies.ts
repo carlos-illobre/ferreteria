@@ -14,6 +14,8 @@ export interface TestedCopy {
   driveFileId: string;
   copyKind: BackupCopyKind;
   startedAt: string;
+  // Of its .db.gz, as this server sent it (or Drive's appProperties, when backup_run was rebuilt).
+  sha256: string | null;
 }
 
 // A few dozen rows at most: the retention keeps them few (§7).
@@ -26,6 +28,7 @@ export const testedCopies = async (db: Kysely<Database>): Promise<TestedCopy[]> 
       "drive_file_id as driveFileId",
       "copy_kind as copyKind",
       "started_at as startedAt",
+      "sha256",
     ])
     .where("operation", "=", "copy")
     .where("status", "=", "done")

@@ -12,6 +12,10 @@ import { mergeRows } from "./mergeRows";
 export const deviceRows = signal<CatalogRow[]>(firstRows);
 // While the first download lasts; null once the rows are in.
 export const catalogPrep = signal<CatalogPrep | null>(null);
+// Whether the rows are this account's catalog (a kept copy read, or a download ended): until then a code found in
+// none of them may still be in it (RF-VE-10 waits). Mocks mode starts with the invented catalog in.
+const isFirstReady = firstRows.length > 0;
+export const isCatalogReady = signal(isFirstReady);
 
 // null: the kept copy was not read yet; 0: there is none.
 let version: number | null = null;
@@ -25,13 +29,14 @@ let waited: Promise<void> | null = null;
 
 const readKept = async (): Promise<number> => {
   const kept = await readCatalog().catch(() => null);
-  if (kept) deviceRows.value = kept.rows;
+  if (kept) [deviceRows.value, isCatalogReady.value] = [kept.rows, true];
   return kept?.version ?? 0;
 };
 
 // Without storage (private mode, full disk) the rows last only while the app is open.
 const keep = (changes: CatalogChanges, isFull: boolean): void => {
   deviceRows.value = isFull ? changes.rows : mergeRows(deviceRows.value, changes);
+  isCatalogReady.value = true;
   version = changes.version;
   void writeCatalog(changes, isFull).catch(() => undefined);
 };
@@ -92,7 +97,7 @@ export const catalogReader = async (isAllowed: boolean, isOther: boolean): Promi
   isReader = false;
   if (!isAllowed || isOther) {
     await forgetCatalog();
-    deviceRows.value = firstRows;
+    [deviceRows.value, isCatalogReady.value] = [firstRows, isFirstReady];
   }
   isReader = isAllowed;
   const resolve = waiting;

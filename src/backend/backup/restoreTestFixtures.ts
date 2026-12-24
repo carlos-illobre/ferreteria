@@ -1,5 +1,7 @@
 // Tests only (plan C11): a server with good copies in the invented Drive of C7 (never Google), made by runCopy from
 // testApp's invented database (no real document or photo), and the ways to spoil them.
+import { createHash } from "node:crypto";
+import { gunzipSync, gzipSync } from "node:zlib";
 import type { Migration } from "kysely/migration";
 import type { BackupCopyKind } from "@shared/backup/types";
 import { migrationFiles } from "@backend/db/migrationFiles";
@@ -46,6 +48,16 @@ export const benchWithCopies = async ({ older = false } = {}): Promise<CopyBench
 // The copies' files whose name ends so, in the order they went up.
 export const fileNamed = (bench: CopyBench, end: string): FakeDriveFile[] =>
   bench.copies().filter(({ name }) => name.endsWith(end));
+
+// Someone with the Drive token swaps the last good copy for another one and writes its .json to match (S2 report 2
+// SRV-1): here the same database compressed again, so only backup_run's SHA-256 can tell.
+export const swapInDrive = (bench: CopyBench): void => {
+  const [gz] = fileNamed(bench, ".db.gz") as [FakeDriveFile];
+  const [json] = fileNamed(bench, ".json") as [FakeDriveFile];
+  gz.bytes = gzipSync(gunzipSync(gz.bytes), { level: 1 });
+  const sha256 = createHash("sha256").update(gz.bytes).digest("hex");
+  editManifest(json, (manifest) => (manifest["sha256"] = sha256));
+};
 
 export const editManifest = (
   file: FakeDriveFile,

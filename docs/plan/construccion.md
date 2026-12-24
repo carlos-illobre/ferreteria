@@ -1355,7 +1355,7 @@ RF-US-29) — M · hecha
   - recorrido completo «sin configurar» y «sin conectar», en la compu y en el celular;
   - las visuales de D6 sin cambios.
 
-**S2 · Auditoría de seguridad de las copias** (Constitución 2.4.4) — M · pendiente
+**S2 · Auditoría de seguridad de las copias** (Constitución 2.4.4) — M · hecha
 - **Depende de:** C14, C15, C16 y C18.
 - **Lee:** ADR-0048, CU-20, RF-CF-05 a RF-CF-20 y el código que agregaron o cambiaron C1 a C18 (sus PR lo listan).
 - **Cómo:** como S1, tres agentes que no construyeron la ampliación, a la vez:
