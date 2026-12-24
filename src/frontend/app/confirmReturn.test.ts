@@ -46,6 +46,42 @@ afterEach(() => {
   replaceState.mockReset();
 });
 
+const preparation: PendingAction = {
+  path: "/api/secrets/prepare",
+  body: "{}",
+  key: "key-prepare",
+  actedAt: "2026-12-16T14:58:00.000Z",
+  isPreparation: true,
+};
+
+describe("back from Google after a preparation (RF-US-29, ADR-0049 §3.1)", () => {
+  it("RF-US-29: confirmed, nothing opens, nothing goes again and nothing says it was saved", () => {
+    keep([preparation]);
+    backFromGoogle("confirmed");
+    expect([frameAlerts.powerConfirm.value, hasPendingActions(), lastToast()]).toEqual([
+      null,
+      false,
+      undefined,
+    ]);
+    expect(fakeFetch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["notConfirmed", "ask"],
+    ["otherAccount", "otherAccount"],
+  ])("RF-US-29: %s, it asks again as any change", (result, state) => {
+    keep([preparation]);
+    backFromGoogle(result);
+    expect(frameAlerts.powerConfirm.value).toBe(state);
+  });
+
+  it("RF-US-29: with a real change kept too, it opens ready as always", () => {
+    keep([preparation, action("admin")]);
+    backFromGoogle("confirmed");
+    expect(frameAlerts.powerConfirm.value).toBe("ready");
+  });
+});
+
 describe("back from Google (RF-US-29)", () => {
   it("RF-US-29: with a change kept, it opens ready, ready to save it, and the result leaves the address", () => {
     keep([action("admin")]);

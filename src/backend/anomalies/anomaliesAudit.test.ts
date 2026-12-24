@@ -4,6 +4,7 @@
 // about, which may be a supplier.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { entriesOf } from "@backend/app/auditLogFixtures";
+import { saveIssuesRepo } from "@backend/app/issuesRepoFixtures";
 import { postJson } from "@backend/app/postJson";
 import { seededApp } from "@backend/app/seededApp";
 import type { TestApp } from "@backend/app/testApp";
@@ -104,8 +105,8 @@ describe("Anomalías in the audit", () => {
       vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ number: 12 }), { status: 201 })),
     );
     vi.stubEnv("GITHUB_ISSUES_TOKEN", "made-up-token");
-    vi.stubEnv("GITHUB_ISSUES_REPO", "someone/somewhere");
     const app = await seededApp();
+    await saveIssuesRepo(app.db);
     const { anomalyId } = await addPendingSheet(app);
     expect((await app.request("/api/anomalies/askParser", postJson({ id: anomalyId }))).status).toBe(200);
     await resolve(app, { id: anomalyId, way: "other", comment: "" });

@@ -16,9 +16,18 @@ describe("secretNoticeKinds", () => {
   });
 
   it.each([
-    [secretNoticeKinds.secretLoaded.text(params), "Usuario de prueba cargó «Clave de GitHub»."],
-    [secretNoticeKinds.secretReplaced.text(params), "Usuario de prueba reemplazó «Clave de GitHub»."],
-    [secretNoticeKinds.secretDeleted.text(params), "Usuario de prueba borró «Clave de GitHub»."],
+    [
+      secretNoticeKinds.secretLoaded.text(params),
+      "Usuario de prueba cargó la clave de GitHub de los pedidos de lectores.",
+    ],
+    [
+      secretNoticeKinds.secretReplaced.text(params),
+      "Usuario de prueba reemplazó la clave de GitHub de los pedidos de lectores.",
+    ],
+    [
+      secretNoticeKinds.secretDeleted.text(params),
+      "Usuario de prueba borró la clave de GitHub de los pedidos de lectores.",
+    ],
   ])("ADR-0049 §3.4: «%s»", (text, expected) => {
     expect(text).toBe(expected);
   });

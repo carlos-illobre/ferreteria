@@ -1,7 +1,8 @@
 // RF-CF-16 ADR-0049 §3: the secrets the app uses to talk to other services, one row each, never their value.
 import type { JSX } from "preact";
 import { Card, Help } from "@lib/ui/index";
-import type { SecretId, SecretsData } from "../secretTypes";
+import type { SecretId } from "@shared/secrets/secretCatalog";
+import type { SecretsData } from "@shared/secrets/types";
 import { SecretRow } from "./SecretRow";
 
 const SecretsHelp = (): JSX.Element => (

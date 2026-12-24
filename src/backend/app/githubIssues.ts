@@ -1,8 +1,12 @@
 // ADR-0025 §3–4: this repository's issues, with a fine-grained token limited to them: open the one that asks for a
-// new parser (RF-LP-02), see whether it was closed and comment on it (RF-LP-04). The token and the repository
-// («owner/name») come from the server's env (A7), never from the repository; fetch is passed in so the tests use an
-// invented one.
+// new parser (RF-LP-02), see whether it was closed and comment on it (RF-LP-04). The token is the one loaded from the
+// secrets screen and, without it, the server's env (ADR-0049 §3.6); the repository («owner/name») is the one of
+// «Datos públicos» (ADR-0049 §4). fetch is passed in so the tests use an invented one.
+import type { Kysely } from "kysely";
 import { ApiError } from "@modules/request-guard/server/apiError";
+import type { Database } from "@backend/db/schema";
+import { publicSetting } from "./publicSetting";
+import { readSecret, secretsDirOf } from "./secretFiles";
 
 export interface IssueTarget {
   token: string;
@@ -15,32 +19,51 @@ export interface NewIssue {
   body: string;
 }
 
+export interface IssueSources {
+  db: Kysely<Database>;
+  filesDir: string;
+  env: Record<string, string | undefined>;
+}
+
 // Checked before anything else: without them, asking fails at once and the anomaly stays as it was.
-export const issueTarget = (env: Record<string, string | undefined>, fetcher: typeof fetch): IssueTarget => {
-  const token = env["GITHUB_ISSUES_TOKEN"];
-  const repository = env["GITHUB_ISSUES_REPO"];
+export const issueTarget = async (
+  { db, filesDir, env }: IssueSources,
+  fetcher: typeof fetch,
+): Promise<IssueTarget> => {
+  const token = await readSecret(secretsDirOf(filesDir), "github-issues-token", env);
+  const repository = await publicSetting(db, "issuesRepo");
   if (!token || !repository)
     throw new ApiError(503, "parser_request_not_configured", "Asking for a parser is not configured.");
   return { token, repository, fetch: fetcher };
 };
 
+export interface GithubRequest {
+  method: "GET" | "POST";
+  body?: unknown;
+  seconds: number;
+}
+
+// One request to the repository's API (path after /repos/<owner>/<name>). It rejects when GitHub gives no answer in
+// time or cannot be reached; any answer, also a refusal, comes back as it is.
+export const githubRequest = (target: IssueTarget, path: string, sent: GithubRequest): Promise<Response> =>
+  target.fetch(`https://api.github.com/repos/${target.repository}${path}`, {
+    method: sent.method,
+    headers: {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${target.token}`,
+      "Content-Type": "application/json",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+    ...(sent.body === undefined ? {} : { body: JSON.stringify(sent.body) }),
+    signal: AbortSignal.timeout(sent.seconds * 1000),
+  });
+
 const call = async (target: IssueTarget, path: string, body?: unknown): Promise<unknown> => {
-  const response = await target
-    .fetch(`https://api.github.com/repos/${target.repository}/issues${path}`, {
-      method: body === undefined ? "GET" : "POST",
-      headers: {
-        Accept: "application/vnd.github+json",
-        Authorization: `Bearer ${target.token}`,
-        "Content-Type": "application/json",
-        "X-GitHub-Api-Version": "2022-11-28",
-      },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      signal: AbortSignal.timeout(30_000),
-    })
-    .catch(() => {
-      // No answer in time, or no way to reach it: GitHub is down for the server (RNF-31).
-      throw new ApiError(502, "parser_request_failed", "GitHub did not answer.");
-    });
+  const method = body === undefined ? "GET" : "POST";
+  const response = await githubRequest(target, `/issues${path}`, { method, body, seconds: 30 }).catch(() => {
+    // No answer in time, or no way to reach it: GitHub is down for the server (RNF-31).
+    throw new ApiError(502, "parser_request_failed", "GitHub did not answer.");
+  });
   if (!response.ok) throw new ApiError(502, "parser_request_failed", `GitHub answered ${response.status}.`);
   return response.json();
 };

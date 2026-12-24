@@ -3,6 +3,7 @@
 // sheet stays pending.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { holdOnly } from "@backend/app/permissionFixtures";
+import { saveIssuesRepo } from "@backend/app/issuesRepoFixtures";
 import { postJson } from "@backend/app/postJson";
 import { seededApp } from "@backend/app/seededApp";
 import type { TestApp } from "@backend/app/testApp";
@@ -34,7 +35,6 @@ const sheetOf = ({ db }: TestApp, id: string) =>
 const github = (fetcher: typeof fetch): void => {
   vi.stubGlobal("fetch", fetcher);
   vi.stubEnv("GITHUB_ISSUES_TOKEN", "made-up-token");
-  vi.stubEnv("GITHUB_ISSUES_REPO", "someone/somewhere");
 };
 
 afterEach(() => {
@@ -73,6 +73,7 @@ describe("the sample without the automatic request (RNF-31)", { timeout: 20_000 
     const opened = vi.fn<typeof fetch>(
       async () => new Response(JSON.stringify({ number: 12 }), { status: 201 }),
     );
+    await saveIssuesRepo(app.db);
     github(opened);
     await ask(app, anomalyId);
     const issue = JSON.parse(String(opened.mock.calls[0]?.[1]?.body)) as { body: string };

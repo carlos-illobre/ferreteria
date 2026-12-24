@@ -1,6 +1,8 @@
-// RF-CF-16: how the secrets screen names each secret, in plain words: what it lets the app do.
+// RF-CF-16: how the secrets screen names each secret, in plain words: what it lets the app do, and why its test
+// refused one (ADR-0049 §3.5).
 import type { IconName } from "@lib/ui/index";
-import type { SecretId } from "./secretTypes";
+import type { SecretId } from "@shared/secrets/secretCatalog";
+import type { SecretRefusal } from "@shared/secrets/types";
 
 export interface SecretLook {
   name: string;
@@ -11,6 +13,8 @@ export interface SecretLook {
   icon: IconName;
   // What stops working without it.
   without: string;
+  // Why it was not kept, said under the field.
+  refusals: Record<SecretRefusal, string>;
 }
 
 export const secretLooks: Record<SecretId, SecretLook> = {
@@ -20,12 +24,13 @@ export const secretLooks: Record<SecretId, SecretLook> = {
     what: "clave de GitHub",
     icon: "file-spreadsheet",
     without: "Sin ella no se pueden pedir lectores para planillas nuevas.",
-  },
-  aiKey: {
-    name: "Lectura de fotos",
-    use: "La clave del servicio de inteligencia artificial que lee las fotos de remitos y facturas.",
-    what: "clave de lectura de fotos",
-    icon: "scan-text",
-    without: "Sin ella las fotos de remitos y facturas quedan sin leer.",
+    refusals: {
+      rejected: "GitHub no aceptó esta clave: está vencida o mal copiada. No se guardó.",
+      noAccess:
+        "Esta clave no puede anotar pedidos en el proyecto de GitHub de los pedidos: le falta ese permiso. No se guardó.",
+      unreachable: "No pudimos hablar con GitHub para probarla. No se guardó: probá de nuevo en un rato.",
+      needsRepo:
+        "Primero hay que cargar el proyecto de GitHub de los pedidos, en Administración. No se guardó.",
+    },
   },
 };

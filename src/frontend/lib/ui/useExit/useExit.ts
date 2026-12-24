@@ -21,10 +21,18 @@ const keepScroll = (from: Element, to: Element): void => {
   });
 };
 
+// The copy keeps no id: while it plays out, a layer opened again has the same ids, and a label (for=) or a lookup by
+// id would find the copy, which comes first, instead of the field of the layer now open.
+const withoutIds = (copy: HTMLElement): void => {
+  copy.removeAttribute("id");
+  copy.querySelectorAll("[id]").forEach((each) => each.removeAttribute("id"));
+};
+
 const playOut = (layer: HTMLElement, exit: Exit): void => {
   const copy = layer.cloneNode(true) as HTMLElement;
   copy.inert = true;
   copy.setAttribute("aria-hidden", "true");
+  withoutIds(copy);
   layer.after(copy);
   keepScroll(layer, copy);
   // Flush the styles so the class change below runs as a transition.

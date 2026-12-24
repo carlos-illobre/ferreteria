@@ -5,7 +5,9 @@ import { Button, LinkButton, Pill, Tile } from "@lib/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
 import { canDo } from "@domain/Access/canDo";
 import { secretLooks } from "../secretLooks";
-import type { SecretShown } from "../secretTypes";
+import { dayMonthYear } from "@modules/es-ar/shared/dayMonthYear";
+import { shopTime } from "@shared/shopHours/shopTime";
+import type { SecretShown } from "@shared/secrets/types";
 import styles from "./SecretRow.module.css";
 
 export interface SecretRowProps {
@@ -17,10 +19,10 @@ export interface SecretRowProps {
 }
 
 const StatePill = ({ secret }: { secret: SecretShown }): JSX.Element => {
-  if (secret.state === "saved")
+  if (secret.state === "loaded")
     return (
       <Pill size="sm" tone="success" icon="circle-check">
-        {`Cargada el ${secret.savedOn}`}
+        {`Cargada el ${dayMonthYear(shopTime.dayOf(new Date(secret.loadedAt)))}`}
       </Pill>
     );
   if (secret.state === "server")
@@ -65,7 +67,7 @@ const Actions = ({ secret, onLoad, onDelete }: Omit<SecretRowProps, "isWaitingRe
       <Button variant="soft" icon="refresh-cw" onClick={onLoad}>
         Reemplazar
       </Button>
-      {secret.state === "saved" && (
+      {secret.state === "loaded" && (
         <Button variant="danger" icon="trash-2" onClick={onDelete}>
           Borrar
         </Button>

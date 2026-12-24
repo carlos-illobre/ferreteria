@@ -4,16 +4,16 @@ import { useState } from "preact/hooks";
 import { Button, Empty, Gate, Notice, showToast, useViewport } from "@lib/ui/index";
 import { saveConfirmCancelled } from "@features/login/api";
 import { GoogleButton } from "@features/login/components/GoogleButton";
-import { answerConfirm } from "../confirmAgain";
+import { answerConfirm, isOnlyPreparing } from "../confirmAgain";
 import { repeatPendingAction } from "../confirmReturn";
 import { session } from "../session";
 import { frameAlerts } from "./frameAlerts";
 import { confirmWithGoogle } from "./confirmWithGoogle";
+import { googleConfirmText } from "./googleConfirmText";
 import { useFingerprintConfirm } from "./useFingerprintConfirm";
 import styles from "./ConfirmLayer.module.css";
 
 const ASK = "Para este cambio confirmá que sos vos.";
-const BY_GOOGLE = "Entrá otra vez con tu cuenta de Google: volvés a esta pantalla con el cambio listo.";
 
 // The change waiting is not made (lib/http answers it as a save that failed). The audit hears it (RF-AU-10) without
 // the layer waiting: a failure there tells nobody.
@@ -40,7 +40,8 @@ const Ready = (): JSX.Element => (
   </div>
 );
 
-// The computer: Google again, the same account; it comes back to this screen with the change ready.
+// The computer: Google again, the same account; it comes back to this screen with the change ready, or to go on
+// when only a preparation waits (what confirmAgain kept, written before the gate opens).
 const ByGoogle = (): JSX.Element => {
   const state = frameAlerts.powerConfirm.value;
   const [isBusy, setIsBusy] = useState(false);
@@ -52,7 +53,7 @@ const ByGoogle = (): JSX.Element => {
   return (
     <div class={styles.card}>
       <Empty icon="shield-check" iconSize="xl" title="Confirmá que sos vos" badgeMotion="pulse" isEntering>
-        <p class={styles.sub}>{`${ASK} ${BY_GOOGLE}`}</p>
+        <p class={styles.sub}>{`${ASK} ${googleConfirmText(isOnlyPreparing())}`}</p>
       </Empty>
       {state === "otherAccount" && (
         <Notice tone="error" icon="circle-alert" isInline>

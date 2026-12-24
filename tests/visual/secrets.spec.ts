@@ -26,7 +26,7 @@ for (const [query, name] of [
 }
 
 test("load a key", async ({ page }) => {
-  await openSecrets(page);
+  await openSecrets(page, "?secrets=missing");
   await page.getByRole("button", { name: "Cargar", exact: true }).click();
   await page.getByRole("dialog").waitFor();
   await shot(page, "secrets-load");

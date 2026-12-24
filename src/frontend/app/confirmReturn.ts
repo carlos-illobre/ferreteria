@@ -8,7 +8,7 @@ import { showFailure } from "@lib/ui/Toast/showFailure";
 import { showToast } from "@lib/ui/Toast/showToast";
 import { googleConfirmResult } from "@modules/signin/shared/googleResult";
 import type { GoogleConfirmResult } from "@modules/signin/shared/types";
-import { hasPendingActions, takePendingActions } from "./confirmAgain";
+import { hasPendingActions, isOnlyPreparing, takePendingActions } from "./confirmAgain";
 import { findScreen } from "./findScreen";
 import { frameAlerts, type PowerConfirm } from "./frame/frameAlerts";
 import { screenReload } from "./screenReload";
@@ -21,9 +21,12 @@ const states: Record<GoogleConfirmResult, PowerConfirm> = {
 
 const SAVED = "Listo: se guardó el cambio";
 
-// Only what this tab sent to Google opens again.
+// Only what this tab sent to Google opens again. Confirmed when it only prepared an action that is never kept
+// (http.prepare): the session is confirmed, nothing was saved and nothing is said; the screen goes on by itself.
 const open = (result: GoogleConfirmResult): void => {
-  if (hasPendingActions()) frameAlerts.powerConfirm.value = states[result];
+  if (!hasPendingActions()) return;
+  if (result === "confirmed" && isOnlyPreparing()) takePendingActions();
+  else frameAlerts.powerConfirm.value = states[result];
 };
 
 export const readConfirmReturn = (): void => {

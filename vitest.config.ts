@@ -29,6 +29,7 @@ export default defineConfig({
         "src/frontend/lib/ui/{Toast,Overlay,Popover,Calendar,ViewSwitch,Segmented,CameraView}/**/*.ts",
         "src/frontend/lib/ui/{useRowAdded,useScreenTitle,useViewport,useLayer,useExit,useFlash,useAfterDelay,useAutoFocus,dataOf}/**/*.ts",
         "src/frontend/app/frame/frameAlerts.ts",
+        "src/frontend/app/frame/googleConfirmText.ts",
         // RF-US-22: what the person may open and do, from the session's permissions.
         "src/frontend/domain/Access/**/*.ts",
         "src/frontend/app/{menu,menuScreens,menuEntryOf,shownMenu,homeScreen,lackingOf,grantAskOf,namedLacking}.ts",

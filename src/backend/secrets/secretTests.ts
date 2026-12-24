@@ -1,0 +1,18 @@
+// ADR-0049 §3.5: how each secret is tested before it is kept: a cheap request to its service with the value. The
+// GitHub token waits for the repository of the requests (RF-LP-02), since it is tested against it. A new secret is
+// one entry (the AI key, T4).
+import type { Context } from "hono";
+import type { AppEnv } from "@backend/app/appEnv";
+import { publicSetting } from "@backend/app/publicSetting";
+import type { SecretId } from "@shared/secrets/secretCatalog";
+import type { SecretRefusal } from "@shared/secrets/types";
+import { testGithubToken } from "./testGithubToken";
+
+export type SecretTest = (c: Context<AppEnv>, value: string) => Promise<SecretRefusal | null>;
+
+export const secretTests: Record<SecretId, SecretTest> = {
+  githubIssuesToken: async (c, token) => {
+    const repository = await publicSetting(c.var.db, "issuesRepo");
+    return repository ? testGithubToken({ token, repository, fetch }) : "needsRepo";
+  },
+};
