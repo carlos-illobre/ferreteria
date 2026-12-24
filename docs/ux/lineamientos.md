@@ -96,11 +96,23 @@
 - **[OK]** La franja de preproducción (RF-CF-21) es la misma pieza que la de la demo (`Banner`, tono de la marca),
   con el ícono de advertencia, arriba de todo en todas las pantallas y sin botón para cerrarla. En la compu dice
   «Preproducción: es una copia para probar; lo que hagas acá no cambia los datos del negocio.»; en el celular,
-  «Preproducción: una copia para probar». En el ingreso y en Privacidad aparece cuando ya hay sesión (sin sesión el
-  servidor no dice el ambiente).
+  «Preproducción: una copia para probar». En el ingreso y en Privacidad aparece cuando el dispositivo ya lo sabe (sin
+  sesión el servidor no dice el ambiente).
+- **[OK]** El dispositivo recuerda el último ambiente que dijo el servidor: sin conexión abre con su franja. Uno que
+  nunca lo supo no deja trabajar: en lugar de la pantalla, «No se pudo cargar» con «Este dispositivo necesita conexión
+  una vez para empezar.» y «Reintentar»; vuelve a preguntar solo al volver la conexión y al volver a la pestaña.
+- **[OK]** Un servidor que no sabe su ambiente (falta o está mal escrito) tiene su propia franja, en tono urgente: en
+  la compu «Atención: no se sabe si esta es la del negocio o una copia para probar. Avisale al responsable.»; en el
+  celular, «Atención: no se sabe si es la del negocio».
+- **[OK]** Las franjas quedan siempre a la vista: las fichas a pantalla completa del celular, el panel lateral de la
+  compu y el aviso «Se cerró la sesión» empiezan debajo de ellas. Ese aviso dice además «Es la preproducción: una
+  copia para probar.».
+- **[OK]** En preproducción la pestaña se llama «Preproducción · Ferrebress», con su ícono (el de siempre sobre lila,
+  con un círculo violeta de advertencia), y se instala como «Ferrebress Preproducción».
 - **[OK]** «Copias de seguridad» en preproducción (RF-CF-23): la pastilla «Sin copias», «Este ambiente no hace copias:
   sus datos se descartan.» con «Se reemplazan con la próxima copia de producción.» debajo, y solo «Ver todo», con sus
-  avisos y ese mismo estado.
+  avisos y ese mismo estado. Su ayuda «?» dice que es una copia para probar, que no guarda copias y que sus datos se
+  reemplazan con la próxima copia de producción; una vuelta de Google en la dirección no muestra ningún cartel.
 
 ## Datos de prueba
 - **[SI]** Inventados y verosímiles; nunca datos personales reales. La persona es «Usuario de prueba».

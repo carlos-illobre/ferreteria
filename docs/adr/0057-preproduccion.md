@@ -147,7 +147,11 @@
      vuelve a traer; un error que la rompe se arregla restaurando otra copia.
    - **Lo que no acota:** quien entra ve datos reales en otra dirección, y una persona puede confundirse de dirección y
      cargar una venta en preproducción. Por eso **todas sus pantallas muestran la franja «Preproducción»**, en la
-     computadora y en el celular (tarjeta Y3, con su diseño y sus capturas).
+     computadora y en el celular (tarjeta Y3, con su diseño y sus capturas). El ambiente llega con la cuenta y el
+     dispositivo recuerda el último: sin conexión abre con su franja, y uno que nunca lo supo no deja trabajar hasta
+     saberlo. Ninguna capa la tapa (fichas, panel lateral, «Se cerró la sesión»). La pestaña, su ícono y la aplicación
+     instalada se llaman «Preproducción» (la misma imagen: lo decide la página con lo que dice el servidor), y un
+     servidor que no sabe su ambiente muestra su propia franja.
 
 ## Justificación
 - **Seguridad y resguardo (1):** los datos reales no salen de la máquina ni se mezclan con los de pruebas; usuario,
