@@ -67,13 +67,14 @@ describe("a flood of actions that change nothing", () => {
     for (let n = 0; n < limit + 3; n += 1) await cancel(app);
     await save(app, "no-such-palette");
     await app.request("/api/feedback/state", postJson({ reportId: "nope", state: "done" }));
+    await cancel(app);
     expect(await entriesOf(app.db)).toHaveLength(limit);
     expect(await troubleOf(app)).toEqual([
       {
-        ...{ type: "auditFlood", user_id: app.userId, occurrences: 4 },
+        ...{ type: "auditFlood", user_id: app.userId, occurrences: 5 },
         data: {
           requests: [
-            { where: "POST /api/login/confirm/cancelled", times: 3 },
+            { where: "POST /api/login/confirm/cancelled", times: 4 },
             { where: "POST /api/feedback/state", times: 1 },
           ],
         },
