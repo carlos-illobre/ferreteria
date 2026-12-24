@@ -1,7 +1,7 @@
 // CU-03 RF-AN-02 RF-AN-03 RF-LP-02 RF-LP-04 RF-US-22 RNF-31 RF-GE-10
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Facts, GoRow, Money } from "@lib/ui/index";
+import { Facts, GoRow, Money } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import type { Anomaly, AnomalyDetail as Detail } from "@shared/anomalies/types";
 import { useAnomalies } from "../useAnomalies";

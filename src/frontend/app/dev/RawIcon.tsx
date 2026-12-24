@@ -1,8 +1,8 @@
 // Dev gallery: an icon at an exact pixel size.
 import type { JSX } from "preact";
-import { iconPaths } from "@lib/ui/Icon/iconPaths";
+import { iconPaths } from "@modules/ui-kit/client/ui/Icon/iconPaths";
 
-// Icon at an exact pixel size (the gallery needs 14 px, which lib/ui/Icon has no size for).
+// Icon at an exact pixel size (the gallery needs 14 px, which ui-kit/client/ui/Icon has no size for).
 
 export interface RawIconProps {
   name: keyof typeof iconPaths;

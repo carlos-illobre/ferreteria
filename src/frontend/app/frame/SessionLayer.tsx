@@ -1,7 +1,7 @@
 // RF-US-10 RF-US-02 RF-US-09
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Empty, Gate, Icon, showToast, useViewport } from "@lib/ui/index";
+import { Button, Empty, Gate, Icon, showToast, useViewport } from "@modules/ui-kit/client/ui/index";
 import { getGoogleSignIn } from "@features/login/api";
 import { QrCode } from "@features/login/components/QrCode";
 import { useComputerCode } from "@features/login/components/useComputerCode";

@@ -1,8 +1,8 @@
 // CU-03 RF-AN-02 RF-LP-02: what the user does in Anomalías. A resolution shows at once and is sent once «Deshacer»
 // is gone (ADR-0027 §3); asking for a parser goes in parserRequestActions.
-// The toasts from their own modules: lib/ui/index loads every component, which needs a page (the tests run in Node).
+// The toasts from their own modules: ui-kit/client/ui/index loads every component, which needs a page (the tests run in Node).
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
-import { sendWithUndo } from "@lib/ui/Toast/sendWithUndo";
+import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import type { Anomaly, ResolveAnomaly } from "@shared/anomalies/types";
 import { replaceById } from "@shared/arrays/replaceById";
 import { resolveAnomaly } from "./api";

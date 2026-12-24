@@ -1,6 +1,6 @@
 // CU-13 RF-CO-06 RF-CO-07 RF-CO-09
 import type { JSX } from "preact";
-import { Notice } from "@lib/ui/index";
+import { Notice } from "@modules/ui-kit/client/ui/index";
 import { isPriceOff } from "@shared/receive/lineCheck";
 import { useReceive } from "../useReceive";
 import { priceText, shortText } from "../receiveTexts";

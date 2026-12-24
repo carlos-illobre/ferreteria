@@ -1,7 +1,7 @@
 // CU-14 RF-CC-02 RF-CC-06
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Icon, Pill, Table, TableCell, TableRow } from "@lib/ui/index";
+import { Icon, Pill, Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
 import type { CustomerSummary } from "@shared/customers/types";
 import { useCustomers } from "../useCustomers";
 import { CustomerAvatar } from "./CustomerAvatar";

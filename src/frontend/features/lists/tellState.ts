@@ -1,6 +1,6 @@
 // CU-04 alternative flows, RF-LP-02, RF-LP-04, RF-US-22: a file no parser could take says why, with «Ver» to open
 // it in Anomalías for whoever may see them.
-import { showToast } from "@lib/ui/Toast/showToast";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { canDo } from "@domain/Access/canDo";
 import type { ParserRequest, SupplierList } from "@shared/lists/types";
 import { listStageOf, type ListStage } from "./listStage";

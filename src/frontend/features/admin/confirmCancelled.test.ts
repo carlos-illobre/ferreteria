@@ -2,13 +2,17 @@
 // The screen goes back to how it was, quietly: no «Se quitó…» or «Se guardaron…», no «No se pudo guardar…».
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { httpFailure } from "@lib/http/httpFailure";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { isCancelledRequest } from "@lib/http/isCancelledRequest";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
+import { toastSettings } from "@modules/ui-kit/client/ui/Toast/toastSettings";
 import { accessActions } from "./accessActions";
 import * as api from "./api";
 import { createAdmin, type Admin } from "./createAdmin";
 import { userRoleActions } from "./userRoleActions";
 
 vi.mock("./mocks/api", { spy: true });
+// As app/main.tsx sets it at start (ADR-0055 §2).
+toastSettings.isCancelled = isCancelledRequest;
 
 const loaded = async (): Promise<
   Admin & ReturnType<typeof accessActions> & ReturnType<typeof userRoleActions>

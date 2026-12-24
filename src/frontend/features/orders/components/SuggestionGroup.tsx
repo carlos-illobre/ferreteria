@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Button, Pill } from "@lib/ui/index";
+import { Button, Pill } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import type { SupplierSuggestions } from "@shared/orders/types";
 import { suggestionsTotal } from "../boardItems";

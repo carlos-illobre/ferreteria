@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import type { DaySale } from "@shared/sales/types";
 import * as api from "./api";
 import { createSales } from "./createSales";

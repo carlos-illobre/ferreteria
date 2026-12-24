@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
-import { Stack, useViewport } from "@lib/ui/index";
+import { Stack, useViewport } from "@modules/ui-kit/client/ui/index";
 import type { LinkedPhone } from "@shared/settings/types";
 import { getSettings, listenLinkedPhone } from "./api";
 import { AccountCard } from "./components/AccountCard";

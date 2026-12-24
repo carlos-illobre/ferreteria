@@ -1,7 +1,7 @@
 // CU-02 RF-CF-02 RF-CF-03 RF-CF-04
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
-import { Button, Card, Help, Segmented } from "@lib/ui/index";
+import { Button, Card, Help, Segmented } from "@modules/ui-kit/client/ui/index";
 import { paramGroups } from "@shared/admin/paramGroups";
 import { useAdmin } from "../useAdmin";
 import { ParamGroupBody } from "./ParamGroupBody";

@@ -1,7 +1,7 @@
 // CU-14 RF-CC-02 RF-CC-04
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Card, CardBody, CountUp, Help, Hero, Pill, Stack } from "@lib/ui/index";
+import { Card, CardBody, CountUp, Help, Hero, Pill, Stack } from "@modules/ui-kit/client/ui/index";
 import { debtNote, invoiceText, lastPaymentAmount, lastPaymentText, takenTotal } from "../accountText";
 import { useAccount } from "../useAccount";
 import text from "@modules/ui-kit/client/theme/text.module.css";

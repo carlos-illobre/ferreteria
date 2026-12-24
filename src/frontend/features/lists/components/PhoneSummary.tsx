@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Button, CountUp, Disclosure, Empty, Facts, Hero, Stack } from "@lib/ui/index";
+import { Button, CountUp, Disclosure, Empty, Facts, Hero, Stack } from "@modules/ui-kit/client/ui/index";
 import { changeText } from "@shared/lists/changeText";
 import type { ImportSummary, VatQuestion } from "@shared/lists/types";
 import { useLists } from "../useLists";

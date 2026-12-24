@@ -7,7 +7,7 @@
     height: 100%;
     min-height: 0;
   }
-  /* Each column's cards enter one after the other (lib/ui Stack isStaggered). */
+  /* Each column's cards enter one after the other (ui-kit/client/ui Stack isStaggered). */
   .col {
     grid-template-rows: auto minmax(0, 1fr);
     min-height: 0;

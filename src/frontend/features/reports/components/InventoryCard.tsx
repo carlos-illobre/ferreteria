@@ -4,7 +4,7 @@ import { useNavigate } from "@lib/router/useNavigate";
 import { canDo } from "@domain/Access/canDo";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Button, CountUp, Help, Meter, Stack, useViewport } from "@lib/ui/index";
+import { Button, CountUp, Help, Meter, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
 import { useReports } from "../useReports";
 import styles from "./InventoryCard.module.css";
 

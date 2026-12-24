@@ -1,6 +1,6 @@
 // CU-17 RF-EM-03
 import type { JSX } from "preact";
-import { Pill } from "@lib/ui/index";
+import { Pill } from "@modules/ui-kit/client/ui/index";
 import type { Report } from "@shared/feedback/types";
 import { reportLooks } from "../reportLooks";
 

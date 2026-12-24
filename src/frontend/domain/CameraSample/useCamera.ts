@@ -1,6 +1,6 @@
 // ADR-0035 RF-GE-06: what a camera window shows: the simulated camera of a sample (mocks mode) or, without
 // one, the device's camera, on while `isOn`.
-import { useCameraStream, type CameraStream } from "@lib/ui/index";
+import { useCameraStream, type CameraStream } from "@modules/ui-kit/client/ui/index";
 import type { CameraSample } from "./CameraSample";
 
 export interface Camera extends CameraStream {

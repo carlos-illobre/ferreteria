@@ -1,4 +1,4 @@
-/* The product search with suggestions; the field is lib/ui SearchField. */
+/* The product search with suggestions; the field is ui-kit/client/ui SearchField. */
 @layer components {
   .find {
     position: relative;
@@ -86,7 +86,7 @@
   }
   @media (max-width: 899px) {
     /* Next to the scan button it is 56 px; inline in a window, the usual 52
-       (lib/ui SearchField). */
+       (ui-kit/client/ui SearchField). */
     .search.search {
       height: 56px;
     }

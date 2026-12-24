@@ -1,6 +1,6 @@
 // CU-10 RF-VE-12
 import type { JSX } from "preact";
-import { ChipGroup } from "@lib/ui/index";
+import { ChipGroup } from "@modules/ui-kit/client/ui/index";
 import { filterSales, saleFilters } from "../saleFilters";
 import { useSales } from "../useSales";
 

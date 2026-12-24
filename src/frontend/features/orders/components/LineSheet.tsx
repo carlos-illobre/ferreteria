@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { parseDecimal } from "@modules/es-ar/shared/parseDecimal";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Button, Field, Input, Overlay, OverlayFoot, Stack, Stepper } from "@lib/ui/index";
+import { Button, Field, Input, Overlay, OverlayFoot, Stack, Stepper } from "@modules/ui-kit/client/ui/index";
 import { lineDiscount } from "@shared/orders/orderTotals";
 import type { OrderLine } from "@shared/orders/types";
 import { lineKey } from "../lineKey";

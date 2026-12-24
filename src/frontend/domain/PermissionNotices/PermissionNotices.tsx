@@ -1,7 +1,7 @@
 // ADR-0047 §9 RF-US-21: the notices by permission of one place of a screen, newest first, each with when. The screen
 // passes the notices the server sent with its data; this piece reads no store.
 import type { JSX } from "preact";
-import { Notice } from "@lib/ui/index";
+import { Notice } from "@modules/ui-kit/client/ui/index";
 import type { NoticePlace, PermissionNotice } from "@shared/notices/types";
 import styles from "./PermissionNotices.module.css";
 

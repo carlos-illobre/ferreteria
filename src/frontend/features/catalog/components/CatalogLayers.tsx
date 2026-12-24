@@ -1,6 +1,6 @@
 // CU-06 RF-VE-01 RF-VE-10 RF-IN-11 RF-LP-08
 import type { JSX } from "preact";
-import { useViewport } from "@lib/ui/index";
+import { useViewport } from "@modules/ui-kit/client/ui/index";
 import { scanSample } from "@domain/CameraSample/scanSample";
 import { ProductCameraLayers } from "@domain/ProductCamera/ProductCameraLayers";
 import type { Product } from "@shared/sell/types";

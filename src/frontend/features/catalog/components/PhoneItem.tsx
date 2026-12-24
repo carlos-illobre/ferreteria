@@ -1,7 +1,7 @@
 // CU-06 RF-VE-01 RF-VE-02 RF-IN-11 RF-LP-17
 import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { ListItem, Pill, Thumb } from "@lib/ui/index";
+import { ListItem, Pill, Thumb } from "@modules/ui-kit/client/ui/index";
 import { photoTap } from "@domain/ProductPhoto/photoTap";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { Product } from "@shared/sell/types";

@@ -28,7 +28,7 @@
     position: relative;
     padding: 4px 4px 2px;
   }
-  /* The search on lib/ui SearchField sm: the icon 12 px in, in text-3 and a bit low
+  /* The search on ui-kit/client/ui SearchField sm: the icon 12 px in, in text-3 and a bit low
      (translateY(-40%) from the middle); the text 36 px in (the input keeps its 2 px), 48 px high on the phone. */
   .search.search {
     padding-left: 11px;

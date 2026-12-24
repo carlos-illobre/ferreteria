@@ -1,6 +1,6 @@
 // RF-GE-08 RNF-23
 import type { JSX } from "preact";
-import { Pill } from "@lib/ui/index";
+import { Pill } from "@modules/ui-kit/client/ui/index";
 import { aiSpend, type AiSpend } from "./aiSpend";
 import styles from "./ReadProblem.module.css";
 

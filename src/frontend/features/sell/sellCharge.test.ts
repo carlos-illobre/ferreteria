@@ -1,12 +1,12 @@
 // Charging the sale (CU-09 step 5, RF-PR-13, RF-GE-03, RF-GE-04, RF-GE-05, RNF-08; ADR-0027 §3): the server
 // checks the prices first, and the charge goes 5 s later.
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { customers } from "@domain/mocks/customers";
 import type { HttpErrorKind } from "@lib/http/HttpError";
-import { toastList, type ToastFailure } from "@lib/ui/Toast/toastList";
-import { waitingSends } from "@lib/ui/Toast/waitingSends";
+import { toastList, type ToastFailure } from "@modules/ui-kit/client/ui/Toast/toastList";
+import { waitingSends } from "@modules/ui-kit/client/ui/Toast/waitingSends";
 import type { Customer } from "@shared/sell/types";
 import * as api from "./api";
 import { lineOf, loadedSell, productOf } from "./sellTestStore";

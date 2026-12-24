@@ -1,7 +1,7 @@
 // CU-10 RF-VE-09 RF-VE-12
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Disclosure, GroupHead, Stack } from "@lib/ui/index";
+import { Disclosure, GroupHead, Stack } from "@modules/ui-kit/client/ui/index";
 import { expectedTotal, expectedWith } from "@shared/sales/cashTotals";
 import { countedMethods } from "@shared/sales/types";
 import { useChange } from "../useChange";

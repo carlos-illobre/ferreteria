@@ -1,6 +1,6 @@
 // CU-19 RF-US-18 RF-US-20
 import type { JSX } from "preact";
-import { Check } from "@lib/ui/index";
+import { Check } from "@modules/ui-kit/client/ui/index";
 import type { RoleChoice } from "@shared/roles/types";
 import styles from "./UserRoles.module.css";
 

@@ -4,7 +4,7 @@ import { canDo } from "@domain/Access/canDo";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { useNavigate } from "@lib/router/useNavigate";
-import { MiniStat } from "@lib/ui/index";
+import { MiniStat } from "@modules/ui-kit/client/ui/index";
 import type { PermissionId } from "@modules/access/shared/types";
 import { grossMargin } from "@shared/reports/grossMargin";
 import { useReports } from "../useReports";

@@ -1,5 +1,5 @@
 // RF-CF-16: how the secrets screen names each secret, in plain words: what it lets the app do.
-import type { IconName } from "@lib/ui/index";
+import type { IconName } from "@modules/ui-kit/client/ui/index";
 import type { SecretId } from "./secretTypes";
 
 export interface SecretLook {

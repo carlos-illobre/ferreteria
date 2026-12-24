@@ -1,7 +1,7 @@
 // CU-01
 // The computer's entry: the original screen the owner chose, copied as is (lineamientos [SI]).
 import type { JSX } from "preact";
-import { ThemeToggle } from "@lib/ui/index";
+import { ThemeToggle } from "@modules/ui-kit/client/ui/index";
 import { DesktopPitch } from "./DesktopPitch";
 import { DesktopEdges } from "./DesktopEdges";
 import { DesktopScene } from "./DesktopScene";

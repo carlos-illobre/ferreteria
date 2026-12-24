@@ -1,10 +1,10 @@
 // The store of Administración, who may sign in and the categories of fixed costs (CU-01 RF-US-01 RF-US-11, CU-02
 // RF-RE-03): each change shows at once, is saved and can be undone; what fails to save is said.
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { HttpErrorKind } from "@lib/http/HttpError";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import { accessActions } from "./accessActions";
 import type { AdminStore } from "./AdminContext";
 import * as api from "./api";

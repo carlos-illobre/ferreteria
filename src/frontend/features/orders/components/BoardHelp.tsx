@@ -1,6 +1,6 @@
 // CU-12 RF-CO-06
 import type { JSX } from "preact";
-import { Help } from "@lib/ui/index";
+import { Help } from "@modules/ui-kit/client/ui/index";
 import { useOrders } from "../useOrders";
 
 // What the board is and how a card moves.

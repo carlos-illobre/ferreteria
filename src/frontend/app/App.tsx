@@ -8,7 +8,7 @@ import { screens } from "./screens";
 import { NotReadyScreen } from "./NotReadyScreen";
 import { screenReload } from "./screenReload";
 
-// Dev only: the gallery of lib/ui pieces, without a menu entry; the production build drops it.
+// Dev only: the gallery of ui-kit/client/ui pieces, without a menu entry; the production build drops it.
 const devRoutes = import.meta.env.DEV
   ? [
       <Route

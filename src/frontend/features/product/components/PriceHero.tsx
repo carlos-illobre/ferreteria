@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Amount, Hero, useFlash } from "@lib/ui/index";
+import { Amount, Hero, useFlash } from "@modules/ui-kit/client/ui/index";
 import { priceFromCost } from "@shared/sell/priceFromCost";
 import { useProductRecord } from "../useProductRecord";
 

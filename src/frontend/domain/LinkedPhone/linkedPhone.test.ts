@@ -2,8 +2,8 @@
 // connected, and the computer's wait for its scan.
 import { h, render } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { lastToast } from "@lib/ui/Toast/lastToast";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import * as api from "./mocks/linkedPhoneApi";
 import { usePhoneRead } from "./usePhoneRead";
 import { useLinkedPhone } from "./useLinkedPhone";

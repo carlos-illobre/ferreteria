@@ -1,7 +1,7 @@
 // CU-11 RF-IN-11
 import type { JSX } from "preact";
 import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
-import { List, ListItem, Thumb } from "@lib/ui/index";
+import { List, ListItem, Thumb } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { photoTap } from "@domain/ProductPhoto/photoTap";
 import { unitLabel } from "@domain/StockLabel/unitLabel";

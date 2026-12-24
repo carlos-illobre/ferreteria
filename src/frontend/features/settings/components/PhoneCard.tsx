@@ -2,7 +2,7 @@
 // RF-US-06: the phone signed in with the same user works as this computer's reader and camera.
 import type { JSX } from "preact";
 import type { LinkedPhone } from "@shared/settings/types";
-import { Card, CardBody, Help, Notice, Pill, Tile, useViewport } from "@lib/ui/index";
+import { Card, CardBody, Help, Notice, Pill, Tile, useViewport } from "@modules/ui-kit/client/ui/index";
 import styles from "./PhoneCard.module.css";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 

@@ -1,5 +1,5 @@
 // Dev gallery: the columns and cards of the board sample.
-import type { BoardColumn, BoardMoveResult } from "@lib/ui/index";
+import type { BoardColumn, BoardMoveResult } from "@modules/ui-kit/client/ui/index";
 
 // The orders board: its columns and cards.
 export type SampleCol = "sug" | "draft" | "sent" | "partial" | "done" | "cancel";

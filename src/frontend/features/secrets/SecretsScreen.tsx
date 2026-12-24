@@ -3,7 +3,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
-import { Columns, showToast, Stack, useViewport } from "@lib/ui/index";
+import { Columns, showToast, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { deleteSecret, getSecrets, saveSecret } from "./api";
 import { CareCard } from "./components/CareCard";

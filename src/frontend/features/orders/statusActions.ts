@@ -1,8 +1,8 @@
 // CU-12
 // Each change of state offers «Deshacer», which puts the order back as it was.
-import { saveWithUndo } from "@lib/ui/Toast/saveWithUndo";
-import { showFailure } from "@lib/ui/Toast/showFailure";
-import { showToast } from "@lib/ui/Toast/showToast";
+import { saveWithUndo } from "@modules/ui-kit/client/ui/Toast/saveWithUndo";
+import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { orderTotals } from "@shared/orders/orderTotals";
 import type { Order } from "@shared/orders/types";
 import { saveSent } from "./api";

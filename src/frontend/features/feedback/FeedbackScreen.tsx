@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useEffect } from "preact/hooks";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
-import { useViewport } from "@lib/ui/index";
+import { useViewport } from "@modules/ui-kit/client/ui/index";
 import { listReports } from "./api";
 import { FeedbackDesktop } from "./components/FeedbackDesktop";
 import { FeedbackPhone } from "./components/FeedbackPhone";

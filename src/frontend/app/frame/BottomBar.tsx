@@ -1,7 +1,7 @@
 // The main sections at hand; the rest, and «Salir», in «Más»; only what the person may open (RF-US-22).
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Icon, Menu, type IconName, type MenuItem } from "@lib/ui/index";
+import { Icon, Menu, type IconName, type MenuItem } from "@modules/ui-kit/client/ui/index";
 import { firstScreenOf } from "../firstScreenOf";
 import { sectionOf } from "../sectionOf";
 import { session } from "../session";

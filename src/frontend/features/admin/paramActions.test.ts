@@ -1,12 +1,12 @@
 // The store of Administración, its parameters (CU-02, RF-CF-02; ADR-0046 «Stores del frontend»): typing, going
 // back, discarding, saving for everyone with «Deshacer», and what fails to save.
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { h } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HttpErrorKind } from "@lib/http/HttpError";
 import { runHook } from "@modules/ui-kit/client/store/runHook";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import { paramCatalog } from "@shared/admin/paramCatalog";
 import type { ParamCell, ParamValues } from "@shared/admin/types";
 import { accessActions } from "./accessActions";

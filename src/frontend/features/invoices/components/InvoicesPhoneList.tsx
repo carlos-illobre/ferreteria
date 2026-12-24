@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { List, ListItem } from "@lib/ui/index";
+import { List, ListItem } from "@modules/ui-kit/client/ui/index";
 import type { SupplierInvoice } from "@shared/invoices/types";
 import { dueText } from "../dueText";
 import { useInvoices } from "../useInvoices";

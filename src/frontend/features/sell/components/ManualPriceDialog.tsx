@@ -3,7 +3,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Button, Field, MoneyInput, Overlay, OverlayFoot, Stack } from "@lib/ui/index";
+import { Button, Field, MoneyInput, Overlay, OverlayFoot, Stack } from "@modules/ui-kit/client/ui/index";
 import { priceFromCost } from "@shared/sell/priceFromCost";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";

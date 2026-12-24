@@ -5,10 +5,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { HttpError, type HttpErrorKind } from "@lib/http/HttpError";
 import { httpSettings } from "@lib/http/httpSettings";
 import { loadFailure } from "@modules/ui-kit/client/store/loadFailure";
-import { showFailure } from "@lib/ui/Toast/showFailure";
-import { showToast } from "@lib/ui/Toast/showToast";
-import { toastList } from "@lib/ui/Toast/toastList";
-import { waitingSends } from "@lib/ui/Toast/waitingSends";
+import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
+import { waitingSends } from "@modules/ui-kit/client/ui/Toast/waitingSends";
 import { frameAlerts, watchFrameAlerts } from "./frameAlerts";
 
 interface FakePage extends EventTarget {

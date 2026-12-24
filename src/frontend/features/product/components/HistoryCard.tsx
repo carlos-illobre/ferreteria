@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Card, Help, Segmented } from "@lib/ui/index";
+import { Card, Help, Segmented } from "@modules/ui-kit/client/ui/index";
 import { priceRise } from "@shared/catalog/priceRise";
 import type { MonthPrice } from "@shared/catalog/types";
 import { useProductRecord } from "../useProductRecord";

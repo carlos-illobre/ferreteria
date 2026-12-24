@@ -1,6 +1,6 @@
 // CU-11 RF-IN-04
 import type { JSX } from "preact";
-import { Button, Empty, useViewport } from "@lib/ui/index";
+import { Button, Empty, useViewport } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { useCount } from "../useCount";
 import styles from "./Found.module.css";

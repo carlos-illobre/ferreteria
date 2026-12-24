@@ -1,7 +1,7 @@
 // CU-09
 // RF-PR-13: the sale was not charged because prices changed; the seller checks and taps «Cobrar» again.
 import type { JSX } from "preact";
-import { Notice } from "@lib/ui/index";
+import { Notice } from "@modules/ui-kit/client/ui/index";
 import { useSell } from "../useSell";
 import styles from "./NewPricesNotice.module.css";
 

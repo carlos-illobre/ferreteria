@@ -1,6 +1,6 @@
 // CU-06 RF-VE-01 RF-VE-10 RF-US-06
 import type { JSX } from "preact";
-import { Button, Icon } from "@lib/ui/index";
+import { Button, Icon } from "@modules/ui-kit/client/ui/index";
 import type { ScanVia } from "./scanVia";
 import styles from "./BarcodeScanner.module.css";
 

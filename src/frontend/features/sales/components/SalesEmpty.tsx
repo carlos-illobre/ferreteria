@@ -1,7 +1,7 @@
 // CU-10 RF-VE-13 RF-US-22
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Button, Empty } from "@lib/ui/index";
+import { Button, Empty } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { useSales } from "../useSales";
 import text from "@modules/ui-kit/client/theme/text.module.css";

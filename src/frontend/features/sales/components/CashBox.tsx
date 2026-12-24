@@ -1,6 +1,6 @@
 // CU-10 RF-VE-09 RF-VE-13 RF-US-22
 import type { JSX } from "preact";
-import { Card, CardBody, CountUp, Help, Hero } from "@lib/ui/index";
+import { Card, CardBody, CountUp, Help, Hero } from "@modules/ui-kit/client/ui/index";
 import { expectedTotal } from "@shared/sales/cashTotals";
 import { hasCashButton } from "../hasCashButton";
 import { useSales } from "../useSales";

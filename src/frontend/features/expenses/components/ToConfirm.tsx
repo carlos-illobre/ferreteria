@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Button, GroupHead, Help, Icon, Stack, Tile, useViewport } from "@lib/ui/index";
+import { Button, GroupHead, Help, Icon, Stack, Tile, useViewport } from "@modules/ui-kit/client/ui/index";
 import type { RecurringRow } from "../costRows";
 import { useExpenses } from "../useExpenses";
 import styles from "./ToConfirm.module.css";

@@ -1,6 +1,6 @@
 // CU-10 RF-VE-05 RF-VE-12 RF-US-22
 import type { JSX } from "preact";
-import { HeadActions } from "@lib/ui/index";
+import { HeadActions } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { useSales } from "../useSales";
 

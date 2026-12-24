@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useRoute } from "preact-iso";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
-import { Empty, useScreenTitle, useViewport } from "@lib/ui/index";
+import { Empty, useScreenTitle, useViewport } from "@modules/ui-kit/client/ui/index";
 import { getProductData } from "./api";
 import { ProductDesktop } from "./components/ProductDesktop";
 import { ProductHeadActions } from "./components/ProductHeadActions";

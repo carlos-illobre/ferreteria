@@ -1,6 +1,6 @@
 // CU-17 RF-EM-03
 import type { JSX } from "preact";
-import { Stack } from "@lib/ui/index";
+import { Stack } from "@modules/ui-kit/client/ui/index";
 import { FeedbackList } from "./FeedbackList";
 import { KindSegmented, StateChips } from "./FeedbackFilters";
 import { ReportPage } from "./ReportPage";

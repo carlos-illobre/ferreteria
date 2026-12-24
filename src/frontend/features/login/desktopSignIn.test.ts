@@ -1,7 +1,7 @@
 // The computer's sign-in with Google (CU-01 «Alternativa», RF-US-01): busy while Google answers, back from it in or
 // with the red notice. Against the mocks, no page (the code the phone reads: computerCode.test.ts).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import * as api from "./api";
 import { useDesktopSignIn } from "./components/useDesktopSignIn";
 import { testHook } from "./testSignIn";

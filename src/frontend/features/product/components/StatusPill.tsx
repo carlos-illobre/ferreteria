@@ -1,6 +1,6 @@
 // CU-07 RF-LP-14 RF-CO-08
 import type { JSX } from "preact";
-import { Pill } from "@lib/ui/index";
+import { Pill } from "@modules/ui-kit/client/ui/index";
 import type { ProductStatus } from "@shared/catalog/types";
 
 const pills: Partial<Record<ProductStatus, { tone: "brand" | "urgent" | "error"; label: string }>> = {

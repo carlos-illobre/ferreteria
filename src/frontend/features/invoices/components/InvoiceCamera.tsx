@@ -1,7 +1,7 @@
 // CU-15 RF-CO-04 RF-GE-06 RF-GE-08 ADR-0035 (Constitución 6: the invoice is photographed, not typed)
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { CameraView, grabFrame, ShutterRow, Stack } from "@lib/ui/index";
+import { CameraView, grabFrame, ShutterRow, Stack } from "@modules/ui-kit/client/ui/index";
 import { isUnread, SAVING_PHOTO } from "@domain/ReceiptUpload/aiSpend";
 import { CameraBlocked } from "@domain/CameraBlocked/CameraBlocked";
 import { useCamera, type Camera } from "@domain/CameraSample/useCamera";

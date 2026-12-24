@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
 import { useNavigate } from "@lib/router/useNavigate";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Button, CalendarPopover, Overlay, OverlayFoot, Stack } from "@lib/ui/index";
+import { Button, CalendarPopover, Overlay, OverlayFoot, Stack } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { addDays } from "@modules/es-ar/shared/addDays";
 import { arrivalQuick } from "../arrivalQuick";

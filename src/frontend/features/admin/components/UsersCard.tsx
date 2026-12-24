@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Button, Card, Help, Icon, Input, LinkButton } from "@lib/ui/index";
+import { Button, Card, Help, Icon, Input, LinkButton } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { permissions as rolesPermissions } from "@shared/roles/permissions";
 import { useAdmin } from "../useAdmin";

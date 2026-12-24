@@ -1,12 +1,12 @@
 // The store of Productos (CU-06, RF-VE-01, RF-IN-14, RF-PR-02; ADR-0046 «Stores del frontend»): the products of
 // the device's catalog and their filters, a product read by the camera and the markup.
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { signal } from "@preact/signals";
 import { h } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockRows } from "@domain/DeviceCatalog/mocks/mockRows";
 import { runHook } from "@modules/ui-kit/client/store/runHook";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import type { Product } from "@shared/sell/types";
 import * as api from "./api";
 import { CatalogContext, type CatalogStore } from "./CatalogContext";

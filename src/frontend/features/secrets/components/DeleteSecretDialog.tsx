@@ -1,7 +1,7 @@
 // RF-CF-16 ADR-0049 §3.3 §3.4 RF-US-29: deleting a key asks first, then confirming who acts; everyone with the
 // permission gets a notice.
 import type { JSX } from "preact";
-import { Button, Notice, Overlay, OverlayFoot } from "@lib/ui/index";
+import { Button, Notice, Overlay, OverlayFoot } from "@modules/ui-kit/client/ui/index";
 import { secretLooks } from "../secretLooks";
 import type { SecretId } from "../secretTypes";
 import text from "@modules/ui-kit/client/theme/text.module.css";

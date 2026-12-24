@@ -1,6 +1,6 @@
 // CU-17 RF-EM-02 RF-EM-03
 import type { JSX } from "preact";
-import { Columns, Help, Toolbar } from "@lib/ui/index";
+import { Columns, Help, Toolbar } from "@modules/ui-kit/client/ui/index";
 import { FeedbackList } from "./FeedbackList";
 import { KindSegmented, StateChips } from "./FeedbackFilters";
 import { FeedbackSide } from "./FeedbackSide";

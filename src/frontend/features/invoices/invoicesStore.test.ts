@@ -6,7 +6,7 @@ import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { receivedInvoices } from "@domain/mocks/receivedInvoices";
 import { httpFailure } from "@lib/http/httpFailure";
 import { runHook } from "@modules/ui-kit/client/store/runHook";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import type { SupplierInvoice } from "@shared/invoices/types";
 import * as api from "./api";
 import { createInvoices } from "./createInvoices";

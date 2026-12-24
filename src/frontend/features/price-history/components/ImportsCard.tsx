@@ -1,7 +1,7 @@
 // CU-04 RF-LP-07 RF-LP-08
 import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Card, CardBody, Help, Tile } from "@lib/ui/index";
+import { Card, CardBody, Help, Tile } from "@modules/ui-kit/client/ui/index";
 import { changeText } from "@shared/lists/changeText";
 import type { PriceImport } from "@shared/lists/types";
 import { useHistory } from "../useHistory";

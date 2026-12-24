@@ -1,6 +1,6 @@
 // CU-14 RF-CC-01
 import type { JSX } from "preact";
-import { Avatar } from "@lib/ui/index";
+import { Avatar } from "@modules/ui-kit/client/ui/index";
 import type { CustomerSummary } from "@shared/customers/types";
 import styles from "./CustomerAvatar.module.css";
 

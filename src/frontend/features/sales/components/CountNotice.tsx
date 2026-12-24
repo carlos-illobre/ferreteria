@@ -1,7 +1,7 @@
 // CU-10 RF-VE-09
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Notice } from "@lib/ui/index";
+import { Notice } from "@modules/ui-kit/client/ui/index";
 import type { CashDifference } from "@shared/sales/types";
 import { methodPlace } from "../methodPlace";
 

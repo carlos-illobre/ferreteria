@@ -1,6 +1,6 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
-import { Columns } from "@lib/ui/index";
+import { Columns } from "@modules/ui-kit/client/ui/index";
 import { useExpenses } from "../useExpenses";
 import { CostFilters } from "./CostFilters";
 import { CostStats } from "./CostStats";

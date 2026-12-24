@@ -3,7 +3,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { ActionBar, List, Stack, useFlash } from "@lib/ui/index";
+import { ActionBar, List, Stack, useFlash } from "@modules/ui-kit/client/ui/index";
 import { useSell } from "../useSell";
 import { ChargeButton } from "./ChargeButton";
 import { ChargeSheet } from "./ChargeSheet";

@@ -33,7 +33,7 @@
     gap: var(--s2);
     align-content: start;
   }
-  /* The label and the note of each lib/ui MiniStat: 12.5 px here (.bz-boxes .bx .quieter). */
+  /* The label and the note of each ui-kit/client/ui MiniStat: 12.5 px here (.bz-boxes .bx .quieter). */
   .box > span {
     font-size: 12.5px;
   }

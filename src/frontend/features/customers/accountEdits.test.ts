@@ -2,8 +2,8 @@
 // details, saved at once with «Deshacer», and what fails to save.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import { fieldsOf } from "./accountText";
 import { failures, loaded, retried } from "./accountTestStore";
 import * as api from "./api";

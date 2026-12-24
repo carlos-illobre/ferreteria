@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Board, Icon, type BoardColumn } from "@lib/ui/index";
+import { Board, Icon, type BoardColumn } from "@modules/ui-kit/client/ui/index";
 import { withColumnTotals } from "@domain/BoardTotals/withColumnTotals";
 import type { InvoiceState, SupplierInvoice } from "@shared/invoices/types";
 import { useInvoices } from "../useInvoices";

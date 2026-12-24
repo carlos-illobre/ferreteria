@@ -1,7 +1,7 @@
 // RF-GE-06: the camera's window when the camera does not open: blocked by Chrome, missing or busy.
 import type { ComponentChildren, JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, type CameraProblem } from "@lib/ui/index";
+import { Button, type CameraProblem } from "@modules/ui-kit/client/ui/index";
 import { CameraBlocked } from "@domain/CameraBlocked/CameraBlocked";
 import { ScanDialog } from "@domain/BarcodeScanner/ScanDialog";
 import { PhotoCamera } from "@domain/ProductPhoto/PhotoCamera";

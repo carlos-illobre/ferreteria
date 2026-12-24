@@ -1,7 +1,7 @@
 // CU-14 RF-CC-02 RF-CC-07
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
-import { Columns, Help, SearchField, Toolbar } from "@lib/ui/index";
+import { Columns, Help, SearchField, Toolbar } from "@modules/ui-kit/client/ui/index";
 import { useCustomers } from "../useCustomers";
 import { CustomersTable } from "./CustomersTable";
 import { DebtSide } from "./DebtSide";

@@ -3,7 +3,7 @@
 // sign-in). No frame: whoever reads it may not be in. The contact comes from the server (ADR-0031 §10).
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { Icon, ThemeToggle } from "@lib/ui/index";
+import { Icon, ThemeToggle } from "@modules/ui-kit/client/ui/index";
 import logo from "@domain/Brand/logo.svg";
 import logoDark from "@domain/Brand/logo-oscuro.svg";
 import { getPrivacyContact } from "./api";

@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { useDeviceCatalog } from "@domain/DeviceCatalog/useDeviceCatalog";
 import { ProductFinder } from "@domain/ProductFinder/ProductFinder";
-import { Notice, Overlay, OverlayFoot } from "@lib/ui/index";
+import { Notice, Overlay, OverlayFoot } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import styles from "./AnomalySide.module.css";
 

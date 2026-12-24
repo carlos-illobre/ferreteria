@@ -1,7 +1,7 @@
 // CU-10 RF-VE-05 RF-VE-08 RF-VE-12
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Pill, Table, TableCell, TableRow } from "@lib/ui/index";
+import { Pill, Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
 import type { DaySale } from "@shared/sales/types";
 import { useSales } from "../useSales";
 import { MethodPill } from "./MethodPill";

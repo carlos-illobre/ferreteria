@@ -1,8 +1,8 @@
-// The toasts from their own modules: lib/ui/index loads every component, which needs a page (the tests run in Node).
-import { saveWithUndo } from "@lib/ui/Toast/saveWithUndo";
-import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
-import { showFailure } from "@lib/ui/Toast/showFailure";
-import { showToast } from "@lib/ui/Toast/showToast";
+// The toasts from their own modules: ui-kit/client/ui/index loads every component, which needs a page (the tests run in Node).
+import { saveWithUndo } from "@modules/ui-kit/client/ui/Toast/saveWithUndo";
+import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
+import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { replaceById } from "@shared/arrays/replaceById";
 import type { Report, ReportState } from "@shared/feedback/types";
 import { saveState } from "./api";

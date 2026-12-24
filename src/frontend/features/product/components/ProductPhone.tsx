@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { ActionBar, Button, Card, CardBody, Stack, Thumb } from "@lib/ui/index";
+import { ActionBar, Button, Card, CardBody, Stack, Thumb } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { ProductPricing } from "@domain/ProductDetail/ProductPricing";
 import { photoTap } from "@domain/ProductPhoto/photoTap";

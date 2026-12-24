@@ -1,7 +1,7 @@
 // CU-06 RF-VE-01 RF-IN-14 RF-LP-08
 import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { ActionBar, List, SearchField, Segmented, Stack } from "@lib/ui/index";
+import { ActionBar, List, SearchField, Segmented, Stack } from "@modules/ui-kit/client/ui/index";
 import { ScanButton } from "@domain/BarcodeScanner/ScanButton";
 import { stockFilters } from "../stockFilters";
 import { useCatalog } from "../useCatalog";

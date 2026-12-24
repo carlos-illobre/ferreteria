@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
-import { useViewport } from "@lib/ui/index";
+import { useViewport } from "@modules/ui-kit/client/ui/index";
 import { getListsData } from "./api";
 import { createLists } from "./createLists";
 import { ListsContext, type ListsStore } from "./ListsContext";

@@ -3,10 +3,12 @@
 import { h } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { httpFailure } from "@lib/http/httpFailure";
+import { isCancelledRequest } from "@lib/http/isCancelledRequest";
 import type { HttpErrorKind } from "@lib/http/HttpError";
 import { runHook } from "@modules/ui-kit/client/store/runHook";
-import { lastToast } from "@lib/ui/Toast/lastToast";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
+import { toastSettings } from "@modules/ui-kit/client/ui/Toast/toastSettings";
 import type { BackupSettingShown } from "@shared/backup/types";
 import * as api from "./api";
 import { backupActions } from "./backupActions";
@@ -17,6 +19,8 @@ import { openInDrive } from "./openInDrive";
 import { useBackup } from "./useBackup";
 
 vi.mock("./mocks/api", { spy: true });
+// As app/main.tsx sets it at start (ADR-0055 §2).
+toastSettings.isCancelled = isCancelledRequest;
 
 const loaded = (): BackupStore => {
   const backup = createBackup(backupMockData.default(), null);

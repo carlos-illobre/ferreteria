@@ -1,6 +1,6 @@
 // CU-12 RF-CO-05 RF-LP-16 RF-IN-07
 import type { JSX } from "preact";
-import { Columns } from "@lib/ui/index";
+import { Columns } from "@modules/ui-kit/client/ui/index";
 import { useOrder } from "../useOrder";
 import { OrderFind } from "./OrderFind";
 import { OrderLinesTable } from "./OrderLinesTable";

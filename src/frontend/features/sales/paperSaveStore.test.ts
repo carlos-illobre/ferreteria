@@ -2,7 +2,7 @@
 // what is sent, once «Deshacer» goes by, and what fails to send (RF-GE-05).
 import { describe, expect, it, vi } from "vitest";
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { notebookPage } from "./mocks/notebookPage";
 import * as api from "./api";
 import { createPaper, type Paper } from "./createPaper";

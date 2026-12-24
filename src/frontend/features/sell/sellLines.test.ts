@@ -1,9 +1,9 @@
 // The lines of the sale in progress (CU-09 steps 1–3, CU-07, RF-VE-02, RF-VE-07, RF-PR-02..RF-PR-06, RF-PR-08,
 // RF-PR-10): what each one is worth and what the seller does with them.
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { pricingSettings } from "@domain/mocks/pricingSettings";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import * as api from "./api";
 import { isSellable } from "./isSellable";
 import { lineOf, loadedSell, productOf } from "./sellTestStore";

@@ -1,7 +1,7 @@
 // CU-12 RF-IN-07
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
-import { Button, Chip, Help, Icon, useViewport } from "@lib/ui/index";
+import { Button, Chip, Help, Icon, useViewport } from "@modules/ui-kit/client/ui/index";
 import type { SuggestedProduct } from "@shared/orders/types";
 import { useOrder } from "../useOrder";
 import styles from "./SuggestBar.module.css";

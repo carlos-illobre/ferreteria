@@ -1964,7 +1964,7 @@ graph LR
 - **Pruebas:** citan CU-03 (anomalías en tablero) y CU-17 (sugerencias en tablero). Capturas y recorridos iguales.
 - **Listo cuando:** `Board/` al 100 %.
 
-**U5 · Mover las piezas a `ui-kit/client/ui`** (ADR-0055 §1, §2, §5) — L · pendiente
+**U5 · Mover las piezas a `ui-kit/client/ui`** (ADR-0055 §1, §2, §5) — L · hecha
 - **Depende de:** U2, U3 y U4; sin otro PR abierto sobre `src/frontend`.
 - **Lee:** ADR-0055 §2 y §5; `src/frontend/lib/ui/`, `lib/ui/Toast/saveOrRetry.ts` y `sendWithUndo.ts`, `app/main.tsx`.
 - **Dueña de:**
@@ -2934,7 +2934,7 @@ pendiente
 - **Listo cuando:** el responsable aprueba las capturas y los videos, y las visuales nuevas están.
 
 **W9 · Pantallas de Procesos conectadas** (RF-PN-01, RF-PN-06 a RF-PN-12, RF-PN-16, RF-PN-21, RF-GE-02, RF-GE-04, CU-22)
-— L · pendiente
+— L · hecha
 - **Depende de:** D10 y W4. U5 mergeada; no abre PR mientras U1, U2, U5 o U6 están abiertas.
 - **Lee:** CU-22, ADR-0051 §3, §4 y §10, ADR-0027 §3; `features/processes/`, `src/shared/processes/`,
   `src/modules/bpmn/README.md`; `lib/http`, `saveOrRetry`, `sendWithUndo`, `sessionValue`; `tools/bundle-size/check.mjs`.

@@ -1,7 +1,7 @@
 // CU-01 RF-US-02: why the sign-in did not go in, in the app's toast (the same one that tells the phone an account is not
 // authorized). A fingerprint the user cancelled says nothing: they know.
-import { showToast } from "@lib/ui/Toast/showToast";
-import type { ToastItem } from "@lib/ui/Toast/toastList";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
+import type { ToastItem } from "@modules/ui-kit/client/ui/Toast/toastList";
 
 export type SignInProblem =
   | "failed"

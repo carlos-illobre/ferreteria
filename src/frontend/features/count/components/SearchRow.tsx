@@ -1,7 +1,7 @@
 // CU-11 CU-06 RF-IN-04 RF-VE-01
 import type { JSX } from "preact";
 import { useEffect, useRef } from "preact/hooks";
-import { Help, Pill } from "@lib/ui/index";
+import { Help, Pill } from "@modules/ui-kit/client/ui/index";
 import { FindRow } from "@domain/ProductFinder/FindRow";
 import { ProductFinder } from "@domain/ProductFinder/ProductFinder";
 import type { Product } from "@shared/sell/types";

@@ -1,7 +1,7 @@
 // CU-04 RF-LP-07
 import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { CardBody, CountUp, Disclosure, Help, Pill } from "@lib/ui/index";
+import { CardBody, CountUp, Disclosure, Help, Pill } from "@modules/ui-kit/client/ui/index";
 import { changeText } from "@shared/lists/changeText";
 import type { ImportSummary } from "@shared/lists/types";
 import { useLists } from "../useLists";

@@ -1,5 +1,5 @@
 // CU-12 RF-CO-06: what is done on Pedidos: the filter, cancelling and opening an order.
-import { saveWithUndo } from "@lib/ui/Toast/saveWithUndo";
+import { saveWithUndo } from "@modules/ui-kit/client/ui/Toast/saveWithUndo";
 import { replaceById } from "@shared/arrays/replaceById";
 import type { Order } from "@shared/orders/types";
 import { saveNewOrder } from "./api";

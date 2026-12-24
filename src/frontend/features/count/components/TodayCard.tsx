@@ -1,6 +1,6 @@
 // CU-11
 import type { JSX } from "preact";
-import { Card, CardBody, Count } from "@lib/ui/index";
+import { Card, CardBody, Count } from "@modules/ui-kit/client/ui/index";
 import { useCount } from "../useCount";
 import { TodayList } from "./TodayList";
 import card from "./countCard.module.css";

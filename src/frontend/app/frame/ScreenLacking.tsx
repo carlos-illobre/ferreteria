@@ -1,7 +1,7 @@
 // RF-US-22 RF-US-23 RF-US-24 RF-US-28
 import type { ComponentChildren, JSX } from "preact";
 import { useLocation } from "preact-iso";
-import { Empty, Icon, useScreenTitle } from "@lib/ui/index";
+import { Empty, Icon, useScreenTitle } from "@modules/ui-kit/client/ui/index";
 import { findScreen } from "../findScreen";
 import { screens } from "../screens";
 import { session } from "../session";

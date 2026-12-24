@@ -1,6 +1,6 @@
 // CU-10 RF-VE-04 RF-VE-05
 import type { JSX } from "preact";
-import { Select } from "@lib/ui/index";
+import { Select } from "@modules/ui-kit/client/ui/index";
 import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import type { InvoiceType, PaymentMethodId } from "@shared/sell/types";
 import type { Paper, PaperSale } from "../createPaper";

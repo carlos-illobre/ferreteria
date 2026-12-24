@@ -1,9 +1,9 @@
 // CU-13 step 1 RF-CO-02 RF-GE-02 RF-GE-06 ADR-0030 §2 ADR-0035: the phone's camera for the computer's Recepción.
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { CameraView, grabFrame, Overlay, ShutterRow } from "@lib/ui/index";
-import { showFailure } from "@lib/ui/Toast/showFailure";
-import { showToast } from "@lib/ui/Toast/showToast";
+import { CameraView, grabFrame, Overlay, ShutterRow } from "@modules/ui-kit/client/ui/index";
+import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { CameraBlocked } from "@domain/CameraBlocked/CameraBlocked";
 import { useCamera } from "@domain/CameraSample/useCamera";
 import { listenAskPhoto, sendPhonePhoto } from "../api";

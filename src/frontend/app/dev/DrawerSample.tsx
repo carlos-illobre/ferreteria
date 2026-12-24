@@ -1,7 +1,7 @@
 // Dev gallery: the drawer, as Reportes opens a summary's detail at the side.
 import type { JSX } from "preact";
 import { PaymentPill, type PaymentPillProps } from "@domain/PaymentPill/PaymentPill";
-import { Drawer, Table, TableCell, TableRow } from "@lib/ui/index";
+import { Drawer, Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
 import text from "./UiGallery.module.css";
 
 // Reports: a summary card opens its detail at the side. The payment colours are a domain piece: drawn

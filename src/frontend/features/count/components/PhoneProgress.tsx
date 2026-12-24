@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { countText } from "@modules/es-ar/shared/countText";
 import { formatPercent } from "@modules/es-ar/shared/formatPercent";
-import { Meter } from "@lib/ui/index";
+import { Meter } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { useCount } from "../useCount";
 import styles from "./CountPhone.module.css";

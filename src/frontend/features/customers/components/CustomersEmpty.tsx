@@ -1,6 +1,6 @@
 // CU-14 RF-CC-01 RF-CC-02 RF-US-22
 import type { JSX } from "preact";
-import { Button, Empty } from "@lib/ui/index";
+import { Button, Empty } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { useCustomers } from "../useCustomers";
 import text from "@modules/ui-kit/client/theme/text.module.css";

@@ -3,7 +3,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
-import { Slot } from "@lib/ui/index";
+import { Slot } from "@modules/ui-kit/client/ui/index";
 import { BackLink } from "./BackLink";
 import type { FrameProps } from "./frameProps";
 import { FrameBanners } from "./FrameBanners";

@@ -1,6 +1,6 @@
 // CU-11 RF-IN-11
 import type { ComponentChildren, JSX } from "preact";
-import { Thumb } from "@lib/ui/index";
+import { Thumb } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { photoTap } from "@domain/ProductPhoto/photoTap";
 import type { Product } from "@shared/sell/types";

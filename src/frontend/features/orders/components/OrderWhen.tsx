@@ -1,7 +1,7 @@
 // CU-12 RF-CO-01
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
-import { GroupHead, Help, Segmented } from "@lib/ui/index";
+import { GroupHead, Help, Segmented } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { dateText } from "@modules/es-ar/shared/dateText";
 import { arrivalQuick } from "../arrivalQuick";

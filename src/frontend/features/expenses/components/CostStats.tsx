@@ -1,6 +1,6 @@
 // CU-15 RF-RE-03
 import type { JSX } from "preact";
-import { CountUp, Stat, Stats } from "@lib/ui/index";
+import { CountUp, Stat, Stats } from "@modules/ui-kit/client/ui/index";
 import { isTax } from "@shared/expenses/isTax";
 import { sumAmounts } from "@shared/expenses/sumAmounts";
 import { useExpenses } from "../useExpenses";

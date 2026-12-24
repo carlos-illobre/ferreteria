@@ -1,7 +1,7 @@
 // CU-17 RF-EM-03
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Card, CardBody, Empty, Facts, LinkButton } from "@lib/ui/index";
+import { Card, CardBody, Empty, Facts, LinkButton } from "@modules/ui-kit/client/ui/index";
 import type { Report } from "@shared/feedback/types";
 import { useFeedback } from "../useFeedback";
 import { ReportHead } from "./ReportHead";

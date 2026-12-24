@@ -1,4 +1,4 @@
-/* «Para pedir»: each supplier and the card's foot (the card: lib/ui Card). */
+/* «Para pedir»: each supplier and the card's foot (the card: ui-kit/client/ui Card). */
 @layer components {
   .title.title {
     margin-right: auto;

@@ -1,6 +1,6 @@
 // CU-03 RF-AN-01 RF-LP-02
 import type { JSX } from "preact";
-import { ListItem, Pill, Tile, type IconName } from "@lib/ui/index";
+import { ListItem, Pill, Tile, type IconName } from "@modules/ui-kit/client/ui/index";
 import type { Anomaly } from "@shared/anomalies/types";
 import type { ParserRequest } from "@shared/lists/types";
 import { anomalyKinds } from "../anomalyKinds";

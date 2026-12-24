@@ -1,11 +1,11 @@
 // The store of Planillas (CU-04; ADR-0046 «Stores del frontend»): what it shows and an import with its steps, the
 // files no parser takes and what fails to import (RF-GE-02).
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { h } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runHook } from "@modules/ui-kit/client/store/runHook";
-import { toastList } from "@lib/ui/Toast/toastList";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import type { ImportAnswer, ListsData, SupplierList } from "@shared/lists/types";
 import * as api from "./api";
 import { sideOf } from "./createLists";

@@ -1,6 +1,6 @@
 // Closed, it shows the sum of the counts inside (open anomalies), so they stay in sight.
 import type { JSX } from "preact";
-import { Icon } from "@lib/ui/index";
+import { Icon } from "@modules/ui-kit/client/ui/index";
 import type { MenuSection } from "../menu";
 import styles from "./Sidebar.module.css";
 

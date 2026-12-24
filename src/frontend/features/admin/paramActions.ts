@@ -1,8 +1,8 @@
 // CU-02 RF-CF-02 RF-CF-04 RF-CF-16: the parameters typed, the shop's hours and «Datos públicos» wait for «Guardar
 // cambios», which applies them to everyone; «Deshacer» saves the values of before.
-import { saveOrRetry } from "@lib/ui/Toast/saveOrRetry";
-import { showFailure } from "@lib/ui/Toast/showFailure";
-import { showToast } from "@lib/ui/Toast/showToast";
+import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
+import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
+import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { PublicSettingId } from "@shared/admin/publicSettings";
 import type { ParamCell, ParamId } from "@shared/admin/types";
 import { textsOf, type Admin } from "./createAdmin";

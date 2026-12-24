@@ -1,7 +1,7 @@
 // The photo of the delivery note (CU-13 step 1, RF-GE-07, ADR-0030 §2): the phone's own camera, or the linked
 // phone's for the computer; what is not confirmed is discarded.
 import { describe, expect, it, vi } from "vitest";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import * as api from "./api";
 import { loaded, photo, read, resetEachTest } from "./receiveTestStore";
 

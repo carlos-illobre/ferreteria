@@ -1,6 +1,6 @@
 // CU-01 RF-US-01 RF-US-02 RF-US-03 RF-US-05 RF-US-07 RF-US-08
 import type { JSX } from "preact";
-import { useViewport } from "@lib/ui/index";
+import { useViewport } from "@modules/ui-kit/client/ui/index";
 import { LoginDesktop } from "./components/LoginDesktop";
 import { LoginPhone } from "./components/LoginPhone";
 

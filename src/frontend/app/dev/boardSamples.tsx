@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Board, Icon, List, ListItem, useStoredView, ViewSwitch } from "@lib/ui/index";
+import { Board, Icon, List, ListItem, useStoredView, ViewSwitch } from "@modules/ui-kit/client/ui/index";
 import { withColumnTotals } from "@domain/BoardTotals/withColumnTotals";
 import { OrderCard } from "./boardSampleCards";
 import {

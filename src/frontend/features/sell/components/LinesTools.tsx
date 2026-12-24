@@ -2,7 +2,7 @@
 // «Lo que lleva»: the head of the lines, with how many there are.
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
-import { GroupHead, Help, Toolbar, useViewport } from "@lib/ui/index";
+import { GroupHead, Help, Toolbar, useViewport } from "@modules/ui-kit/client/ui/index";
 import { useSell } from "../useSell";
 
 export const LinesTools = (): JSX.Element => {

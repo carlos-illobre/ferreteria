@@ -1,6 +1,6 @@
 // CU-13 CU-18 RF-CO-02 RF-GE-09
 import type { JSX } from "preact";
-import { ActionBar, Button, Stack } from "@lib/ui/index";
+import { ActionBar, Button, Stack } from "@modules/ui-kit/client/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
 import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
 import { isUnread } from "@domain/ReceiptUpload/aiSpend";

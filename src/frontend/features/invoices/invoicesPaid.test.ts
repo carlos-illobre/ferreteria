@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { receivedInvoices } from "@domain/mocks/receivedInvoices";
 import { httpFailure } from "@lib/http/httpFailure";
-import { lastToast } from "@lib/ui/Toast/lastToast";
+import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import type { SupplierInvoice } from "@shared/invoices/types";
 import * as api from "./api";
 import { added, failures, loaded, resetEachTest, sent } from "./invoicesTestStore";

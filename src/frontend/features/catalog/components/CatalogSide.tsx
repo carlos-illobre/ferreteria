@@ -1,7 +1,7 @@
 // CU-06 RF-PR-01 RF-PR-04
 import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Card, Empty } from "@lib/ui/index";
+import { Card, Empty } from "@modules/ui-kit/client/ui/index";
 import { useCatalog } from "../useCatalog";
 import { SideFoot, SideProduct } from "./SideProduct";
 import styles from "./CatalogSide.module.css";

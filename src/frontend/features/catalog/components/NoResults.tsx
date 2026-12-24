@@ -1,7 +1,7 @@
 // CU-06 RF-VE-01
 import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Empty, useViewport } from "@lib/ui/index";
+import { Empty, useViewport } from "@modules/ui-kit/client/ui/index";
 import { useCatalog } from "../useCatalog";
 
 // Nothing matches the search: what to try instead (docs/ux/lineamientos.md «Vacíos»). Fewer words only

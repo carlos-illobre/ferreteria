@@ -1,7 +1,7 @@
 // CU-12 RF-CO-01 RF-CO-06
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { List, ListItem, Tile } from "@lib/ui/index";
+import { List, ListItem, Tile } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import type { OrderRow } from "../createOrders";
 import { whenText } from "../orderDates";

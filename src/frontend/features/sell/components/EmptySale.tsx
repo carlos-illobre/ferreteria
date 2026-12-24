@@ -2,7 +2,7 @@
 // Nothing in the sale yet: search or scan, or browse the products.
 import type { JSX } from "preact";
 import { useLocation } from "preact-iso";
-import { Button, Empty } from "@lib/ui/index";
+import { Button, Empty } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./EmptySale.module.css";
 

@@ -21,8 +21,8 @@ else, runs everything. Only a change to a file of the image (per `.dockerignore`
 
 ## Layout (ADR-0008, ADR-0012)
 ```
-src/frontend/lib/ui/<Name>/<Name>.tsx + .module.css   reusable components
-src/frontend/lib/ui/index.ts                           the only re-export file (public API of lib/ui)
+src/modules/ui-kit/client/ui/<Name>/                   the kit's pieces: <Name>.tsx + <Name>.module.css
+src/modules/ui-kit/client/ui/index.ts                  the only re-export file (public API of the pieces)
 src/modules/ui-kit/client/theme/                       tokens, themes, fonts, palettes; the mode/palette fade
 src/modules/ui-kit/client/motion/                      isMotionReduced: the motion setting or the system's
 src/modules/ui-kit/client/store/                       screen stores: createSelection, useStore, useLoaded, runHook
@@ -76,13 +76,13 @@ not a leaf (ESLint reads the line and stops on a dependency that is not a leaf).
 a folder of `src/backend/` imports another only through `@backend/` and only a common one (`app`, `db`,
 `daily`, `reading`), never with `../`; Kysely's `sql`, `better-sqlite3` and `pg` only inside `db/`. `lib` → nothing above it, except
 a module's `shared/` and the kit's `client/` (`@modules/ui-kit/client/*`: theme, motion, storage, store; ADR-0055 §1)
-(modules are the lowest layer: `lib/ui` writes amounts, numbers and days with
+(modules are the lowest layer: the kit's pieces write amounts, numbers and days with
 `@modules/es-ar/shared/*`, ADR-0055 §1; `lib/http` takes the header names and `ErrorBody` from
 `@modules/request-guard/shared/protocol`, ADR-0054 §2–3, and `Acted-At` from `@modules/audit/shared/actedAtHeader`,
 ADR-0050 §4).
 `domain` → `lib`, `shared`. `features/x` → `lib`, `domain`, `shared` (never another feature).
 `app` → `lib`, `domain`, `features`, `shared`.
-Where a piece goes: generic → `lib/ui`; knows the business and 2+ features use it → `domain`;
+Where a piece goes: generic → the kit (`@modules/ui-kit/client/ui`); knows the business and 2+ features use it → `domain`;
 one feature only → `features/<feature>/components`; rule or type without UI → `shared`.
 
 ## Naming
@@ -102,8 +102,8 @@ Cyclomatic complexity ≤ 5 · function ≤ 40 lines · file ≤ 150 lines · ne
 params ≤ 3 (use one props object) · no `any` · no non-null `!` · explicit return types on exports.
 
 ## Components
-- Props in, events out. No data fetching, no mocks, no business rules inside `lib/ui`.
-- Texts come from props; `lib/ui` may default to Spanish (`closeLabel = "Cerrar"`).
+- Props in, events out. No data fetching, no mocks, no business rules inside the kit's pieces.
+- Texts come from props; the kit's pieces may default to Spanish (`closeLabel = "Cerrar"`).
 - State: local `useSignal`/`useComputed`; lift to the screen only when two children need it.
 - Desktop and phone share the component (ADR-0009). Layout differences: CSS media query at the
   token breakpoint. Interaction differences (dialog vs sheet, sidebar vs bottom bar): `useViewport()`.
@@ -148,9 +148,9 @@ of its requirement.
   the screens that change them update `openAnomalyCount` (`domain/Anomaly`).
 - Store tests (`features/<f>/<name>.test.ts`, Node, no page): `vi.mock("./mocks/api", { spy: true })`, then
   `vi.mocked(api.saveX).mockRejectedValueOnce(httpFailure(kind))` (`@lib/http/httpFailure`) for «error al guardar»,
-  «sesión vencida» and «sin conexión»; `lastToast()` (`@lib/ui/Toast/lastToast`) is the notice shown. `useX()` runs with `runHook(useX, (inner) => h(XContext.Provider, { value }, inner))`
-  (`@modules/ui-kit/client/store/runHook`). A store's `.ts` imports toasts from their files (`@lib/ui/Toast/showToast`,
-  `saveWithUndo`, `saveOrRetry`, `showFailure`): `lib/ui/index` loads every component, which needs a page.
+  «sesión vencida» and «sin conexión»; `lastToast()` (`@modules/ui-kit/client/ui/Toast/lastToast`) is the notice shown. `useX()` runs with `runHook(useX, (inner) => h(XContext.Provider, { value }, inner))`
+  (`@modules/ui-kit/client/store/runHook`). A store's `.ts` imports toasts from their files (`@modules/ui-kit/client/ui/Toast/showToast`,
+  `saveWithUndo`, `saveOrRetry`, `showFailure`): `ui/index` loads every component, which needs a page.
 - A save that fails: `showFailure` (RF-GE-02) with «Reintentar»; what is on screen is not lost. A change already on
   screen is saved with `saveOrRetry(save, { text, retriedText })`, which shows it. A change that may need to
   confirm who acts (RF-US-29) passes `revert` too: the person not confirming fails the request as `cancelled`, and

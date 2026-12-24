@@ -1,6 +1,6 @@
 // CU-19 RF-US-16 RF-US-17 RF-US-26
 import type { JSX } from "preact";
-import { Columns } from "@lib/ui/index";
+import { Columns } from "@modules/ui-kit/client/ui/index";
 import { GiveRolesTip } from "./GiveRolesTip";
 import { AtMaxNotice, RoleList } from "./RoleList";
 import { RoleEditor } from "./RoleEditor";

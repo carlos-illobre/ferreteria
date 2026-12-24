@@ -1,6 +1,6 @@
 // CU-04 RF-LP-02 RF-LP-04
 import type { JSX } from "preact";
-import { Help } from "@lib/ui/index";
+import { Help } from "@modules/ui-kit/client/ui/index";
 import type { SupplierList } from "@shared/lists/types";
 import { listStageOf } from "../listStage";
 

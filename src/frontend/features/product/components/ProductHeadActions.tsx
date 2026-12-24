@@ -1,6 +1,6 @@
 // CU-07 CU-08 RF-IN-06 RF-IN-07 RF-LP-15 RF-US-22
 import type { JSX } from "preact";
-import { HeadActions } from "@lib/ui/index";
+import { HeadActions } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { addToOrder } from "@domain/OrderAdd/addToOrder";
 import { useProductRecord } from "../useProductRecord";

@@ -1,6 +1,6 @@
 // CU-13 CU-18 RF-CO-02 RF-CO-07 RF-GE-09 RF-GE-10
 import type { JSX } from "preact";
-import { Button, Card, CardBody, Help, Skeleton } from "@lib/ui/index";
+import { Button, Card, CardBody, Help, Skeleton } from "@modules/ui-kit/client/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
 import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
 import { UnreadNotice } from "@domain/ReceiptUpload/UnreadNotice";

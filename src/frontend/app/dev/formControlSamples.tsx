@@ -1,7 +1,7 @@
 // Dev gallery: the form pieces that choose (reason, supplier, markup, place and minimum).
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { DecisionButtons, Field, FieldRow, Input, MoneyInput } from "@lib/ui/index";
+import { DecisionButtons, Field, FieldRow, Input, MoneyInput } from "@modules/ui-kit/client/ui/index";
 import { ReasonPicker } from "@domain/ReasonPicker/ReasonPicker";
 
 const noop = (): void => undefined;

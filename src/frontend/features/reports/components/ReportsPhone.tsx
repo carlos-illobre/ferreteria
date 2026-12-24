@@ -1,7 +1,7 @@
 // CU-16 RF-RE-01 RF-RE-02
 import type { ComponentChildren, JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Card, CardBody, Stack } from "@lib/ui/index";
+import { Card, CardBody, Stack } from "@modules/ui-kit/client/ui/index";
 import { useReports } from "../useReports";
 import { BusinessPanel } from "./BusinessPanel";
 import { InventoryCard } from "./InventoryCard";

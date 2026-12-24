@@ -1,7 +1,7 @@
 // CU-17 RF-EM-03
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
-import { ListItem, Tile } from "@lib/ui/index";
+import { ListItem, Tile } from "@modules/ui-kit/client/ui/index";
 import type { Report } from "@shared/feedback/types";
 import { reportLooks } from "../reportLooks";
 import { StatePill } from "./StatePill";

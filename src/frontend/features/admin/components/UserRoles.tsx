@@ -1,6 +1,6 @@
 // CU-19 RF-US-18
 import type { JSX } from "preact";
-import { Pill } from "@lib/ui/index";
+import { Pill } from "@modules/ui-kit/client/ui/index";
 import type { AuthorizedUser } from "@shared/admin/types";
 import type { RoleChoice } from "@shared/roles/types";
 import styles from "./UserRoles.module.css";

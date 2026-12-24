@@ -1,6 +1,6 @@
 // CU-10 RF-VE-05
 import type { ComponentChildren, JSX } from "preact";
-import { Input } from "@lib/ui/index";
+import { Input } from "@modules/ui-kit/client/ui/index";
 import type { Paper, PaperLine } from "../createPaper";
 import { setLine } from "../paperActions";
 import { PaperProduct } from "./PaperProduct";

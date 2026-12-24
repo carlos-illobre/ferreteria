@@ -1,7 +1,7 @@
 // CU-13 RF-CO-02 RF-US-06 RF-GE-06 RF-GE-08 ADR-0030 §2 ADR-0035
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { Button, CameraView, grabFrame, Icon, Pill, useViewport } from "@lib/ui/index";
+import { Button, CameraView, grabFrame, Icon, Pill, useViewport } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { CameraBlocked } from "@domain/CameraBlocked/CameraBlocked";
 import { useCamera, type Camera } from "@domain/CameraSample/useCamera";

@@ -15,7 +15,7 @@ import {
   showFailure,
   showToast,
   useViewport,
-} from "@lib/ui/index";
+} from "@modules/ui-kit/client/ui/index";
 import type { ReportKind } from "@shared/feedback/types";
 import { routePath } from "../routePath";
 import { ReportShots } from "./ReportShots";
