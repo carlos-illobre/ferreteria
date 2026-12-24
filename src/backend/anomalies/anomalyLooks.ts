@@ -2,16 +2,18 @@
 import type { AnomalyType } from "@shared/anomalies/types";
 import type { Look } from "./anomalyLook";
 import { genericLooks } from "./genericLooks";
+import { screenErrorLooks } from "./screenErrorLooks";
 import { listLooks } from "./listLooks";
 import { purchaseLooks } from "./purchaseLooks";
 import { readingLooks } from "./readingLooks";
 import { saleLooks } from "./saleLooks";
 import { stockLooks } from "./stockLooks";
 
-export type ShownKind = AnomalyType | keyof typeof genericLooks;
+export type ShownKind = AnomalyType | keyof typeof genericLooks | keyof typeof screenErrorLooks;
 
 export const anomalyLooks: Record<ShownKind, Look> = {
   ...genericLooks,
+  ...screenErrorLooks,
   ...listLooks,
   ...purchaseLooks,
   ...readingLooks,

@@ -1,0 +1,27 @@
+// RF-AN-05: each screen's name by its declared route, as a screen error says it in Anomalías («En Vender»): the titles
+// of src/frontend/app/routes, which the server cannot read (app/screenErrors.test.ts checks they are the same).
+export const screenNames: Readonly<Record<string, string>> = {
+  "/": "Ingreso",
+  "/admin": "Administración",
+  "/anomalies": "Anomalías",
+  "/catalog": "Productos",
+  "/count": "Inventario",
+  "/customer/:id": "Cliente",
+  "/customers": "Clientes",
+  "/expenses": "Costos fijos",
+  "/feedback": "Sugerencias",
+  "/invoices": "Facturas",
+  "/lists": "Planillas",
+  "/order/:id": "Pedido",
+  "/orders": "Pedidos",
+  "/price-history": "Historial de precios",
+  "/privacidad": "Privacidad",
+  "/product/:id": "Producto",
+  "/receive": "Recepción",
+  "/reports": "Reportes",
+  "/roles": "Roles",
+  "/sales": "Ventas del día y caja",
+  "/secrets": "Claves de servicios",
+  "/sell": "Vender",
+  "/settings": "Configuración",
+};

@@ -30,6 +30,8 @@ export default defineConfig({
         // RF-US-22: what the person may open and do, from the session's permissions.
         "src/frontend/domain/Access/**/*.ts",
         "src/frontend/app/{menu,menuScreens,menuEntryOf,shownMenu,homeScreen,lackingOf,grantAskOf,namedLacking}.ts",
+        // RF-AN-05: the page's uncaught errors.
+        "src/frontend/app/screenErrors.ts",
         "src/frontend/app/frame/createReportOpening.ts",
         "src/frontend/lib/image/captureMarks.ts",
         // What any screen changes of a product, and a product to its supplier's order.

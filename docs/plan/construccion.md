@@ -2573,7 +2573,7 @@ hecha
   sus rutas; `confirm_needed`, un 409 y una regla del negocio no abren nada; RF-AN-04: lo ve solo quien tiene su
   permiso.
 
-**X7 · Errores de la pantalla** (RF-AN-05, RF-AN-07, RF-CF-17, RF-US-29; ADR-0052 §5) — M · pendiente
+**X7 · Errores de la pantalla** (RF-AN-05, RF-AN-07, RF-CF-17, RF-US-29; ADR-0052 §5) — M · hecha
 - **Depende de:** X6 y D9.
 - **Lee:** ADR-0052 §5, ADR-0049 §6, ADR-0043; `src/frontend/app/main.tsx`, `lib/http`; `src/backend/anomalies/routes.ts`;
   `src/shared/security/securityLimits.ts` (ADR-0049 §6).

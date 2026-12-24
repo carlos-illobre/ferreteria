@@ -6,7 +6,6 @@
 import type { Context } from "hono";
 import { requirePermission } from "@modules/access/server/requirePermission";
 import type { AnomalySetup } from "@modules/anomalies/server/anomalySetup";
-import { defaultErrorLimits } from "@modules/anomalies/server/defaultErrorLimits";
 import type { AnomalyViewer } from "@modules/anomalies/shared/types";
 import { anomalyCatalog } from "@shared/anomalies/anomalyCatalog";
 import { securityLimits } from "@shared/security/securityLimits";
@@ -19,8 +18,12 @@ import { suspiciousCodes } from "./suspiciousCodes";
 export const anomalySetup: AnomalySetup = {
   kinds: anomalyCatalog,
   suspiciousCodes,
-  // RF-AN-07: the module's numbers of the screen's reports until securityLimits has its own (ADR-0052 §9, step 6).
-  limits: { ...defaultErrorLimits, recordsPerCaseHour: securityLimits.anomalyRecordsPerHour },
+  limits: {
+    reportsPerSessionHour: securityLimits.screenErrorsPerSessionHour,
+    newScreenErrorsPerDay: securityLimits.newScreenErrorsPerDay,
+    reportBytes: securityLimits.screenErrorBytes,
+    recordsPerCaseHour: securityLimits.anomalyRecordsPerHour,
+  },
   newId,
   dayOf: businessDay,
 };

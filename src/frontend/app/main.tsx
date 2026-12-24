@@ -11,6 +11,7 @@ import { demoFrame } from "./demo/demoFrame";
 import { watchFrameAlerts } from "./frame/frameAlerts";
 import { menuCounts } from "./menuCounts";
 import { restoreDeepLink } from "./restoreDeepLink";
+import { watchScreenErrors } from "./screenErrors";
 import { preloadScreens } from "./screens";
 import { session } from "./session";
 import { confirmAgain } from "./confirmAgain";
@@ -27,6 +28,8 @@ httpSettings.onAccountRemoved = () => void session.leaveRemoved();
 httpSettings.confirmAgain = confirmAgain;
 // RF-US-29, ADR-0055 §2: a save not confirmed shows no notice; the kit's notices learn it from the HTTP client.
 toastSettings.isCancelled = isCancelledRequest;
+// RF-AN-05: an uncaught error goes to Anomalías, from the first line on.
+watchScreenErrors(window);
 restoreDeepLink();
 readConfirmReturn();
 
