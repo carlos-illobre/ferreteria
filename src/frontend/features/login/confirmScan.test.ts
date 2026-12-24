@@ -12,12 +12,12 @@ vi.mock("./mocks/api", { spy: true });
 
 const failure = (status: number, kind: HttpErrorKind = "saveFailed"): HttpError =>
   new HttpError({ kind, status, code: null, message: String(status) });
+const CODE = "AbCdEfGhIjKlMnOpQrSt-_";
 const lastToast = (): string | undefined => toastList.value.at(-1)?.text;
 const closed = vi.fn();
 
 const scanning = (): TestHook<ComputerScan> => {
-  const hook = testHook(() => useComputerScan(closed));
-  hook.latest().read("a-code-read-on-the-computer");
+  const hook = testHook(() => useComputerScan(CODE, closed));
   return hook;
 };
 
@@ -35,15 +35,16 @@ const toConfirm = async (): Promise<TestHook<ComputerScan>> => {
     purpose: "confirm",
   });
   const hook = scanning();
-  await vi.advanceTimersByTimeAsync(0);
+  // Preact runs the effects after the frame.
+  await vi.advanceTimersByTimeAsync(100);
   return hook;
 };
 
 describe("confirming a change on the computer (RF-US-29)", () => {
   it("RF-US-29: approves it as what it is, and does not say that anything was saved", async () => {
-    (await toConfirm()).latest().confirm();
+    (await toConfirm()).latest().go();
     await vi.advanceTimersByTimeAsync(1600);
-    expect(api.saveCodeApproval).toHaveBeenCalledWith("a-code-read-on-the-computer", "confirm");
+    expect(api.saveCodeApproval).toHaveBeenCalledWith(CODE, "confirm");
     expect(lastToast()).toBe("Listo: confirmaste. El cambio sigue en la compu.");
   });
 
@@ -51,14 +52,26 @@ describe("confirming a change on the computer (RF-US-29)", () => {
     vi.mocked(api.saveCodeRefusal).mockRejectedValueOnce(failure(0, "offline"));
     (await toConfirm()).latest().cancel();
     await vi.advanceTimersByTimeAsync(0);
-    expect(api.saveCodeRefusal).toHaveBeenCalledWith("a-code-read-on-the-computer");
+    expect(api.saveCodeRefusal).toHaveBeenCalledWith(CODE);
     expect(lastToast()).toBe("No se confirmó nada en la compu");
     expect([closed.mock.calls.length, vi.mocked(api.saveCodeApproval).mock.calls.length]).toEqual([1, 0]);
   });
 
+  it("RF-US-29: opened by any camera's link, it asks first and never goes on by itself, also after a fingerprint cancelled", async () => {
+    const hook = await toConfirm();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(hook.latest().step).toBe("check");
+    expect(api.saveCodeApproval).not.toHaveBeenCalled();
+    vi.mocked(api.saveCodeApproval).mockRejectedValueOnce(new DOMException("Cancelled", "NotAllowedError"));
+    hook.latest().go();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(hook.latest().step).toBe("check");
+  });
+
   it("RF-US-02: cancelling a computer that wants to come in only closes", async () => {
+    vi.mocked(api.saveCodeApproval).mockRejectedValueOnce(new DOMException("Cancelled", "NotAllowedError"));
     const hook = scanning();
-    await vi.advanceTimersByTimeAsync(1500);
+    await vi.advanceTimersByTimeAsync(1600);
     hook.latest().cancel();
     expect([closed.mock.calls.length, vi.mocked(api.saveCodeRefusal).mock.calls.length]).toEqual([1, 0]);
     expect(toastList.value).toEqual([]);
@@ -70,7 +83,7 @@ describe("confirming a change on the computer (RF-US-29)", () => {
     });
     vi.mocked(api.saveCodeRead).mockRejectedValueOnce(other);
     scanning();
-    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(100);
     expect(lastToast()).toBe("Esa compu está con otra cuenta. Se confirma con el celular de esa cuenta.");
     expect(closed).toHaveBeenCalledTimes(1);
   });
@@ -79,14 +92,9 @@ describe("confirming a change on the computer (RF-US-29)", () => {
     ["a fingerprint refused", failure(403), "No se pudo confirmar con la huella. Probá de nuevo."],
     ["a server failure", failure(500), "No se pudo confirmar el cambio de la compu. Probá de nuevo."],
     ["a code that ran out", failure(410), "Ese código ya no sirve. Escaneá el que muestra la compu ahora."],
-    [
-      "no fingerprint registered",
-      failure(409),
-      "Para confirmar el cambio, primero registrá tu huella en este celular.",
-    ],
   ])("RF-US-29: approving with %s", async (_, error, text) => {
     vi.mocked(api.saveCodeApproval).mockRejectedValueOnce(error);
-    (await toConfirm()).latest().confirm();
+    (await toConfirm()).latest().go();
     await vi.advanceTimersByTimeAsync(0);
     expect(lastToast()).toBe(text);
   });

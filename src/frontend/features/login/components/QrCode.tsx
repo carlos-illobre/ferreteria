@@ -4,12 +4,15 @@ import type { HTMLAttributes, JSX } from "preact";
 import isotype from "../assets/isotipo.svg";
 import styles from "./QrCode.module.css";
 
-// The three finder squares, the same in every code (29 × 29 modules): drawn apart from each code's modules (qrPath).
-const FINDERS =
-  "M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM22 0h7v7h-7zM23 1v5h5V1zM24 2h3v3h-3zM0 22h7v7H0zM1 23v5h5v-5zM2 24h3v3H2z";
+// The three finder squares, the same in every code but for how far apart: drawn apart from its modules (qrPath).
+const finderAt = (x: number, y: number): string =>
+  `M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5zM${x + 2} ${y + 2}h3v3h-3z`;
+const findersOf = (size: number): string => finderAt(0, 0) + finderAt(size - 7, 0) + finderAt(0, size - 7);
 
 export interface QrCodeProps {
   modules: string;
+  // Modules on each side.
+  size: number;
   // What it is for, for a screen reader; by default, to come in.
   label?: string;
   isRenewing: boolean;
@@ -36,6 +39,7 @@ const roleOf = (onRead: (() => void) | null): HTMLAttributes<HTMLDivElement> & {
 
 export const QrCode = ({
   modules,
+  size,
   label = "Código para entrar",
   isRenewing,
   isRead,
@@ -46,10 +50,10 @@ export const QrCode = ({
     aria-label={label}
     {...roleOf(onRead)}
   >
-    <svg class={styles.code} viewBox="0 0 29 29" shape-rendering="crispEdges" aria-hidden="true">
-      <rect width="29" height="29" fill="#fff" />
+    <svg class={styles.code} viewBox={`0 0 ${size} ${size}`} shape-rendering="crispEdges" aria-hidden="true">
+      <rect width={size} height={size} fill="#fff" />
       <g fill="#280D5F" fill-rule="evenodd">
-        <path d={FINDERS} />
+        <path d={findersOf(size)} />
         <path d={modules} />
       </g>
     </svg>

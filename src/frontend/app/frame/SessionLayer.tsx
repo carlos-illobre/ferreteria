@@ -29,10 +29,7 @@ const signedIn = async (): Promise<void> => {
   showToast({ text: "Listo: entraste de nuevo", isOk: true, icon: "fingerprint" });
 };
 
-const steps = [
-  "En el celular, abrí Ferrebress, tocá «Escanear código QR» y apuntá a este código.",
-  "Poné la huella en el celular. Esta pantalla sigue sola.",
-];
+const steps = ["Apuntá la cámara del celular a este código.", "Poné la huella. Esta pantalla sigue sola."];
 
 // The computer: the phone reads its code and its owner puts the fingerprint (RF-US-02), as in Ingreso.
 const SessionQr = (): JSX.Element => {

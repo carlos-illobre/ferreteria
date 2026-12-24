@@ -38,7 +38,7 @@ export const useScanRead = (of: ScanReadOf): boolean => {
   latest.current = of.onRead;
   useSimulatedRead(of, setCode);
   const isReal = !of.sample && code === null;
-  useBarcodeReader(of.video, isReal && of.via !== "phone" && !of.isBlocked, setCode);
+  useBarcodeReader(of.video, { isOn: isReal && of.via !== "phone" && !of.isBlocked }, setCode);
   usePhoneRead(isReal && of.via === "phone", setCode);
   useEffect(() => {
     if (code === null) return undefined;

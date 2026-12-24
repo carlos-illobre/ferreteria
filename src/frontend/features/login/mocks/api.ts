@@ -13,8 +13,9 @@ import type {
 } from "@modules/signin/shared/types";
 import type { Installation, InstallationAnswer, SignedInAccount } from "@shared/login/types";
 import { securityLimits } from "@shared/security/securityLimits";
+import { computerLink } from "../computerLink";
 import type { ComputerQr, ConfirmQr } from "../computerQr";
-import { qrSample } from "./qrSample";
+import { qrPath } from "../qrPath";
 
 // RF-CF-21 S7 SRV-1: ?ambiente=preproduccion (or =desconocido) on the first address opened, as the server of
 // preproduction (or one that does not know its environment) would say it.
@@ -44,11 +45,11 @@ export const getGoogleSignIn: (device: Device) => Promise<GoogleResult> = async 
 
 // RF-US-02 on the computer: the sample code; the first one starts at 0:44 (lineamientos [OK]).
 let codes = 0;
+const sampleCode = (): string => String(codes).padStart(22, "AbCdEfGhIjKlMnOpQrSt-_");
 export const saveComputerCode = async (): Promise<ComputerQr> => {
   codes += 1;
-  return codes === 1
-    ? { modules: qrSample.first, secret: "sample", seconds: 44 }
-    : { modules: qrSample.renew(), secret: "sample", seconds: securityLimits.computerCodeSeconds };
+  const drawing = await qrPath(computerLink.of(sampleCode()));
+  return { ...drawing, secret: "sample", seconds: codes === 1 ? 44 : securityLimits.computerCodeSeconds };
 };
 
 // RF-US-29: how confirming on the computer goes, to see it in the previews (lib/dev/mockConfirm asks for it):
@@ -60,7 +61,7 @@ const afterRead = (): Promise<CodeStep> => {
   return mockDelay<CodeStep>(1600, confirming() === "refused" ? "refused" : "approved");
 };
 export const saveConfirmCode = async (): Promise<ConfirmQr> => ({
-  modules: qrSample.first,
+  ...(await qrPath(computerLink.of(sampleCode()))),
   secret: "sample",
   seconds: securityLimits.computerCodeSeconds,
   hasFingerprint: confirming() !== "noFingerprint",
@@ -111,19 +112,38 @@ export const saveFingerprint = fingerprint;
 export const saveFingerprintSignIn = fingerprint;
 
 // RF-US-02 on the phone: no camera opens; the sample code is read after a moment and tells which computer asked for
-// it (on another network with /?network=other, or to confirm a change with /?scan=confirm, to see them in the
-// previews); once the fingerprint is put the computer goes in.
+// it; once the fingerprint is put the computer goes in. To see the other cases in the previews: on another network,
+// /?network=other; ?scan=confirm (to confirm a change), cancelled (the fingerprint, by hand), noFingerprint, noSession
+// or expired.
 export const isCodeSimulated: boolean = true;
-export const saveCodeRead: (code: string) => Promise<CodeComputer> = async () =>
-  mockDelay(1500, {
+const query = (name: string): string | null => new URLSearchParams(globalThis.location?.search).get(name);
+const refusal = (status: number, code: string): HttpError =>
+  new HttpError({ kind: "saveFailed", status, code, message: code });
+const readFailures: Record<string, HttpError> = {
+  noSession: refusal(401, "session_expired"),
+  expired: refusal(410, "code_expired"),
+};
+export const saveCodeRead: (code: string) => Promise<CodeComputer> = async () => {
+  await mockDelay(1500);
+  const failure = readFailures[query("scan") ?? ""];
+  if (failure) throw failure;
+  return {
     browser: "Chrome",
     system: "Windows",
     askedAt: "10:00",
-    isSameNetwork: new URLSearchParams(globalThis.location?.search).get("network") !== "other",
-    purpose: new URLSearchParams(globalThis.location?.search).get("scan") === "confirm" ? "confirm" : "enter",
-  });
-export const saveCodeApproval: (code: string, purpose: CodePurpose) => Promise<void> = async () =>
-  mockDelay(1600);
+    isSameNetwork: query("network") !== "other",
+    purpose: query("scan") === "confirm" ? "confirm" : "enter",
+  };
+};
+const approvalFailures: Record<string, Error> = {
+  cancelled: new DOMException("Cancelled", "NotAllowedError"),
+  noFingerprint: refusal(409, "no_fingerprint"),
+};
+export const saveCodeApproval: (code: string, purpose: CodePurpose) => Promise<void> = async () => {
+  const failure = approvalFailures[query("scan") ?? ""];
+  if (failure) throw failure;
+  await mockDelay(1600);
+};
 export const saveCodeRefusal: (code: string) => Promise<void> = async () => undefined;
 
 // «Salir».

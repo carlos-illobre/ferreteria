@@ -6,7 +6,7 @@ import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import * as api from "./api";
 import { fingerprintMark } from "./fingerprintMark";
 import { registerFingerprint, type Registration } from "./registerFingerprint";
-import { fakeStorage } from "./testSignIn";
+import { fakePage } from "./testSignIn";
 
 vi.mock("./mocks/api", { spy: true });
 
@@ -20,7 +20,7 @@ const register = async (): Promise<Registration> => {
 
 beforeEach(() => {
   vi.useFakeTimers();
-  fakeStorage();
+  fakePage();
 });
 afterEach(() => {
   vi.useRealTimers();

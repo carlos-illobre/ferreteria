@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type { CodeStep } from "@modules/signin/shared/types";
 import { securityLimits } from "@shared/security/securityLimits";
 import { simulatedCodeRead, waitComputerCode } from "../api";
-import type { ComputerQr } from "../computerQr";
+import type { ComputerQr, QrDrawing } from "../computerQr";
 
 const QR_EVERY = securityLimits.computerCodeSeconds;
 const FADE_MS = 280;
@@ -24,11 +24,10 @@ export interface CodeUse {
   endsOnce?: boolean;
 }
 
-export interface ComputerCode {
+export interface ComputerCode extends QrDrawing {
   left: number;
   // What is left of the code's time, from 1 to 0 (the ring).
   share: number;
-  modules: string;
   isRenewing: boolean;
   isRead: boolean;
   // Only with endsOnce, until `renew`.
@@ -83,6 +82,11 @@ const useEverySecond = (onTick: () => void): void => {
   }, []);
 };
 
+const drawingOf = (qr: ComputerQr | null): QrDrawing => {
+  const { modules, size } = qr ?? { modules: "", size: 29 };
+  return { modules, size };
+};
+
 // Follows the code shown until it changes or leaves the screen.
 const useFollow = (qr: ComputerQr | null, on: Pick<Follow, "onRead"> & { onLast: OnLast }): void =>
   useEffect(() => {
@@ -127,7 +131,7 @@ export const useComputerCode = ({ ask, approved, endsOnce = false }: CodeUse): C
   return {
     left: code.left,
     share: code.left / QR_EVERY,
-    modules: code.qr?.modules ?? "",
+    ...drawingOf(code.qr),
     isRenewing: code.isRenewing,
     isRead: code.readAt !== null,
     end: code.end,

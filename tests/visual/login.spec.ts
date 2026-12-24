@@ -37,7 +37,11 @@ const openStill = async (page: Page, mode: Mode = "light", path = "/"): Promise<
   await open(page, path, { mode, ready: loginReady() });
   if (!isPhone()) await page.frameLocator("iframe").getByRole("heading", { name: "Vender" }).waitFor();
   await page.clock.runFor(DRAW_MS);
-  if (!isPhone()) await frameDrawn(page);
+  if (isPhone()) return;
+  // The code's drawing is fetched apart: once it is there, one more frame, so the screen follows it.
+  await page.getByLabel("Código para entrar").locator('path[d^="M"]').nth(1).waitFor({ state: "attached" });
+  await page.clock.runFor(100);
+  await frameDrawn(page);
 };
 
 // The computer's countdown moves every second: its ring and its seconds are masked.
@@ -88,12 +92,13 @@ test.describe("states", () => {
     await shot(page, "login-read", { mask: countdown(page) });
   });
 
-  // RF-US-02: which computer asked for the code read, before the fingerprint.
-  test("computer to check (phone)", async ({ page }) => {
+  // RF-US-02: the fingerprint, asked at once over which computer wants in; by the app's scanner or any camera's link.
+  test("fingerprint for a computer (phone)", async ({ page }) => {
     test.skip(!isPhone());
-    await scanSheet(page);
-    await page.getByText("¿Sos vos en esa compu?").waitFor();
-    await shot(page, "login-scan-check");
+    await openLogin(page, "light", "/#qr=AbCdEfGhIjKlMnOpQrSt-_");
+    await page.getByText("Con tu huella entra esta compu:").waitFor();
+    await freeze(page);
+    await shot(page, "login-scan-fingerprint");
   });
 
   // RF-US-29: the same scanner reads the code of a computer that asks to confirm a change, and says so.
@@ -105,22 +110,19 @@ test.describe("states", () => {
     await shot(page, "login-scan-confirm");
   });
 
-  test("computer on another network (phone)", async ({ page }) => {
-    test.skip(!isPhone());
-    await openLogin(page, "light", "/?network=other");
-    await scanSheet(page);
-    await page.getByText("Otra, no la del celular").waitFor();
-    await shot(page, "login-scan-elsewhere");
-  });
-
-  test("code read (phone)", async ({ page }) => {
-    test.skip(!isPhone());
-    await scanSheet(page);
-    await page.getByRole("button", { name: "Sí, soy yo" }).click();
-    await page.getByText("Código leído").waitFor();
-    await freeze(page);
-    await shot(page, "login-scan-read");
-  });
+  for (const [query, text, name] of [
+    ["scan=cancelled&network=other", "Falta la huella", "elsewhere"],
+    ["scan=noSession", "Primero entrá con Google", "no-session"],
+    ["scan=noFingerprint", "Primero registrá tu huella", "no-fingerprint"],
+  ] as const) {
+    test(`computer's code: ${name} (phone)`, async ({ page }) => {
+      test.skip(!isPhone());
+      await openLogin(page, "light", `/?${query}`);
+      await scanSheet(page);
+      await page.getByText(text).waitFor();
+      await shot(page, `login-scan-${name}`);
+    });
+  }
 });
 
 // CU-01: why the sign-in did not go in, in the app's toast. The previews reach each case by the address: the return

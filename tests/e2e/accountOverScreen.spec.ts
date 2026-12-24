@@ -18,10 +18,6 @@ const otherPhone = async (browser: Browser): Promise<Page> => {
 const scan = async (phone: Page, code: string): Promise<void> => {
   await phone.evaluate((read) => (globalThis.e2eCode = read), code);
   await phone.getByRole("button", { name: /^Escanear código QR/ }).click();
-  await phone
-    .getByRole("dialog", { name: "Confirmá la compu" })
-    .getByRole("button", { name: "Sí, soy yo" })
-    .click();
   await expect(phone.getByText("Listo: la compu ya entró")).toBeVisible();
 };
 

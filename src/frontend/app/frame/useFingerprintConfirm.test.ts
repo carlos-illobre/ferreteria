@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HttpError } from "@lib/http/HttpError";
 import * as api from "@features/login/api";
-import { fakeStorage, testHook, type TestHook } from "@features/login/testSignIn";
+import { fakePage, testHook, type TestHook } from "@features/login/testSignIn";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import { answerConfirm, confirmAgain } from "../confirmAgain";
@@ -28,7 +28,7 @@ const go = async (): Promise<void> => {
 
 beforeEach(() => {
   vi.useFakeTimers();
-  fakeStorage();
+  fakePage();
   asked = confirmAgain();
   hook = testHook(useFingerprintConfirm);
 });

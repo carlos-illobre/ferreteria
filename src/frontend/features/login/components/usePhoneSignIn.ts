@@ -11,12 +11,15 @@ import { googleResult } from "@modules/signin/shared/googleResult";
 import { publicDemo } from "../publicDemo";
 import { signInNotice } from "../signInNotice";
 import { useEnterApp } from "../useEnterApp";
+import { useLinkedCode } from "./useLinkedCode";
 
 export type PhoneWay = "google" | "finger";
 
 export interface PhoneSignIn {
   busy: PhoneWay | null;
   sheet: "fingerprint" | "scan" | null;
+  // The computer's code to go on with in «scan», brought by its link (RF-US-02); null: the camera reads it.
+  code: string | null;
   signIn: (way: PhoneWay) => void;
   scan: () => void;
   closeSheet: () => void;
@@ -41,24 +44,27 @@ export const usePhoneSignIn = (): PhoneSignIn => {
   const enterApp = useEnterApp();
   const { query } = useLocation();
   const [busy, setBusy] = useState<PhoneWay | null>(null);
-  const [sheet, setSheet] = useState<PhoneSignIn["sheet"]>(null);
+  const [{ sheet, code }, setOpen] = useState<Pick<PhoneSignIn, "sheet" | "code">>({
+    sheet: null,
+    code: null,
+  });
+  const openCode = (read: string | null): void => setOpen({ sheet: "scan", code: read });
   // RF-US-33: back from the Google a fingerprint needed, to what it was doing; otherwise, to the first screen.
   const enter = (delay?: number): void => {
     const back = googleTrip.back();
-    if (back === "scan") setSheet("scan");
+    if (back && "code" in back) openCode(back.code);
     else enterApp(delay, back?.path);
   };
   const afterGoogle = (result: GoogleResult | null): void => {
-    if (result === "in") return offersFingerprint() ? setSheet("fingerprint") : enter();
+    if (result === "in") return offersFingerprint() ? setOpen({ sheet: "fingerprint", code: null }) : enter();
     if (result === "denied") return deny();
     if (result) signInNotice(result);
   };
   useEffect(() => afterGoogle(googleResult(query)), []);
+  useLinkedCode(openCode);
   const google = async (): Promise<void> => {
     setBusy("google");
-    const result = await getGoogleSignIn("phone");
-    setBusy(null);
-    afterGoogle(result);
+    afterGoogle(await getGoogleSignIn("phone").finally(() => setBusy(null)));
   };
   const finger = async (): Promise<void> => {
     setBusy("finger");
@@ -67,12 +73,10 @@ export const usePhoneSignIn = (): PhoneSignIn => {
     if (outcome === "in") enter();
     if (outcome === "google") await google();
   };
+  const signIn = (way: PhoneWay): void => void (way === "google" ? google() : finger());
   return {
-    busy,
-    sheet,
-    signIn: (way) => void (way === "google" ? google() : finger()),
-    scan: () => setSheet("scan"),
-    closeSheet: () => setSheet(null),
-    enter,
+    ...{ busy, sheet, code, signIn, enter },
+    scan: () => openCode(null),
+    closeSheet: () => setOpen({ sheet: null, code: null }),
   };
 };

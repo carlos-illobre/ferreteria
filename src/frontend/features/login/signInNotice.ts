@@ -9,7 +9,6 @@ export type SignInProblem =
   | "offline"
   | "fingerprint"
   | "register"
-  | "phone"
   | "code"
   | "computer"
   | "googleAgain"
@@ -29,9 +28,8 @@ const notices: Record<SignInProblem, Omit<ToastItem, "id">> = {
     text: "Para registrar tu huella, entrá de nuevo con Google en este celular.",
     icon: "fingerprint",
   },
-  // RF-US-02 on the phone: it has no session (or nothing to unlock with), the code no longer serves (or is no
-  // computer's code), or the computer could not go in for any other reason.
-  phone: { text: "Primero entrá en este celular con Google y tu huella.", icon: "fingerprint" },
+  // RF-US-02 on the phone: the code no longer serves (or is no computer's code), or the computer could not go in for
+  // any other reason.
   code: { text: "Ese código ya no sirve. Escaneá el que muestra la compu ahora.", icon: "qr-code" },
   computer: { text: "No se pudo hacer entrar a la compu. Probá de nuevo.", icon: "monitor-smartphone" },
   // RF-US-29: the fingerprint again before a change of power did not go through.

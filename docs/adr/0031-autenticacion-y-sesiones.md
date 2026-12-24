@@ -59,21 +59,33 @@ subdominio gratuito de **DuckDNS** (RNF-24).
    celular, con prueba reciente (ingreso con Google en los últimos 10 minutos o sesión confirmada, [ADR-0047](0047-roles-y-permisos.md)
    §8, RF-US-33); verificación del usuario obligatoria. La parte del cliente se carga solo en el ingreso.
 4. **QR de la laptop:**
-   1. la laptop pide un código: un id público (va en el QR) y un secreto que **solo la laptop** conoce;
-      vale 60 s y se renueva; el QR se dibuja con `uqr` (MIT, unos KB), cargado solo en el ingreso. El
-      servidor guarda con el código el navegador y el sistema que dice el `User-Agent` de la laptop, la hora y
-      su red (la IP; en IPv6, su mitad `/64`). Una red tiene **como mucho 10 códigos vivos** (las pocas
-      compus del local, cada una con el suyo) y todas juntas, 1000: nadie sin sesión agota los códigos de
-      los demás;
-   2. el celular lo lee con el lector de la aplicación (ADR-0035) y el servidor le dice qué compu lo pidió:
-      navegador, sistema, hora y si está en la misma red que el celular. El celular lo muestra con «¿Sos vos
-      en esa compu?» y, con «Sí, soy yo», pide la huella (RF-US-02). Es la defensa contra el código reenviado
-      (*QRLjacking*: alguien abre el ingreso en su propia compu y le hace llegar el QR al usuario). El
-      `User-Agent` lo escribe la compu: es una pista, no una prueba; la hora y la red las ve el servidor. El
-      lugar no se muestra: saberlo por la IP exige un servicio de terceros. La aprobación no se rechaza por
-      estar en otra red: el celular puede estar con datos móviles;
+   1. la laptop pide un código: un id público y un secreto que **solo la laptop** conoce; vale 60 s y se renueva. El QR
+      lleva un enlace al ingreso con el id después del «#» (`https://<sitio>/#qr=<id>`): lo abre cualquier cámara, y esa
+      parte de la dirección nunca viaja al servidor ni queda en el registro de un proxy. Se dibuja con `uqr` (MIT, unos
+      KB), cargado solo en el ingreso, tan chico como deja la dirección del sitio. El servidor guarda con el código el
+      navegador y el sistema que dice el `User-Agent` de la laptop, la hora y su red (la IP; en IPv6, su mitad `/64`).
+      Una red tiene **como mucho 10 códigos vivos** (las pocas compus del local, cada una con el suyo) y todas juntas,
+      1000: nadie sin sesión agota los códigos de los demás;
+   2. el celular lo abre desde cualquier cámara o lo lee con la de la aplicación (ADR-0035), que solo acepta enlaces de su
+      propio sitio. El ingreso saca el id de la dirección en el acto, y no hace nada con él hasta que la persona ve la
+      página (una pestaña de fondo o abierta por adelantado espera). Con la sesión del celular, el servidor le dice qué
+      compu lo pidió: navegador, sistema, hora y si está en la misma red. El celular lo muestra y pide la huella **en el
+      momento**; si el navegador exige un toque, o la persona la cancela, queda «Poner la huella». Sin sesión o sin
+      huella, hace lo que falta y sigue con el mismo id, que guarda en la pestaña solo durante la ida a Google;
    3. el servidor liga el código al usuario y avisa a la laptop por su canal (ADR-0030);
    4. la laptop canjea el id + su secreto por la sesión. El código no se puede usar dos veces.
+
+   **Lo que protege sin agregar pasos:** el secreto que solo tiene la laptop, un solo uso, 60 s, los límites por red y de
+   intentos, la cuenta autorizada y la huella puesta para ese código. Abrir el enlace sin sesión (una vista previa de un
+   mensaje, un robot) recibe 401 sin tocar el código, que sigue sirviendo; abrirlo dos veces en el mismo celular es el
+   mismo código, que se aprueba una vez.
+
+   **Riesgo aceptado por el responsable (2026-12-24): el enlace reenviado** (*QRLjacking*). Alguien puede mandarle a un
+   usuario el enlace de su propia compu; si el usuario lo abre y pone la huella, esa compu entra con su cuenta. El
+   celular muestra qué compu es y si está en otra red, pero no lo pregunta: se eligió un escaneo y una huella, sin más
+   pasos. El `User-Agent` lo escribe la compu: es una pista, no una prueba; «la misma red» tampoco lo es (con datos
+   móviles, muchos teléfonos comparten una IP). Con esa sesión no se cambia el poder de nadie: eso pide otra huella, con
+   su pregunta (RF-US-29). Se evita no poniendo la huella por un enlace que llegó por mensaje.
 
    Una compu ya abierta usa el mismo código, con **otro propósito**, para confirmar un cambio de poder (RF-US-29,
    [ADR-0047](0047-roles-y-permisos.md) §8). El servidor guarda para qué es cada código y cada operación rechaza los
@@ -116,7 +128,7 @@ subdominio gratuito de **DuckDNS** (RNF-24).
 
 ## Justificación
 - **Seguridad:** sesiones revocables; la huella no sale del celular; el QR no sirve sin el secreto de la
-  laptop, y el celular muestra qué compu lo pidió antes de la huella.
+  laptop, y el celular muestra qué compu lo pidió mientras pide la huella.
 - **Datos y velocidad:** sin scripts de terceros; las librerías del ingreso se bajan solo en el ingreso.
 - **Agentes y KISS:** tres librerías chicas y conocidas; todo en `src/backend/login/` y
   `features/login`.
@@ -132,8 +144,8 @@ subdominio gratuito de **DuckDNS** (RNF-24).
   | Entrar con Google (compu y celular) | Probado por el responsable |
   | Conectar Google Drive ([ADR-0048](0048-copias-de-seguridad-en-google-drive.md) §3) | **Falta** |
 
-  La huella se prueba con un autenticador inventado de Chromium; con un celular real, leer el código de la compu y
-  confirmar un cambio también se prueban a mano.
+  La huella se prueba con un autenticador inventado de Chromium. Con un celular real se prueban a mano: abrir el código
+  de la compu con la cámara del teléfono (y si su navegador pide la huella solo o quiere un toque) y confirmar un cambio.
 - El riesgo de DuckDNS hasta tener dominio propio.
 - **Una cuenta quitada solo limpia los dispositivos que todavía tienen su cookie** (RF-US-31). Una compu cuyo Chrome
   se cerró ya no la tiene: su copia del catálogo queda hasta el próximo «Salir» en ese navegador. Las filas de sesión
