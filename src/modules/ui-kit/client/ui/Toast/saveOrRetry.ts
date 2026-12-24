@@ -13,6 +13,8 @@ export interface SaveOrRetryTexts {
   isClosable?: boolean;
   // Puts the screen back as it was before the change, without saving anything.
   revert?: () => void;
+  // Where it was done, when it fails later than that (sendWithUndo; S5 UI-1).
+  place?: string;
 }
 
 type Outcome = "saved" | "failed" | "cancelled";

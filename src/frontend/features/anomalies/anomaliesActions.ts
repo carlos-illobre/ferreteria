@@ -1,6 +1,7 @@
 // CU-03 RF-AN-02 RF-LP-02: what the user does in Anomalías. A resolution shows at once and is sent once «Deshacer»
 // is gone (ADR-0027 §3); asking for a parser goes in parserRequestActions.
 // The toasts from their own modules: ui-kit/client/ui/index loads every component, which needs a page (the tests run in Node).
+import { anomalyCountRound } from "@domain/Anomaly/anomalyCountRound";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import type { Anomaly, ResolveAnomaly } from "@shared/anomalies/types";
@@ -31,10 +32,13 @@ export const countOpen = (items: Anomaly[]): void => {
   openAnomalyCount.value = items.filter((anomaly) => !anomaly.review).length;
 };
 
-const setReview = (store: Anomalies, id: string, review: Anomaly["review"]): void => {
-  store.items.value = replaceById(store.items.value, id, { review });
-  countOpen(store.items.value);
-};
+// S5 UI-5: the badge only within the round of the menu's numbers it was done in (anomalyCountRound).
+const setReviewOf =
+  (store: Anomalies, round = anomalyCountRound.value) =>
+  (id: string, review: Anomaly["review"]): void => {
+    store.items.value = replaceById(store.items.value, id, { review });
+    if (round === anomalyCountRound.value) countOpen(store.items.value);
+  };
 
 interface Resolution {
   way: Way;
@@ -51,11 +55,12 @@ const bodyOf = (anomaly: Anomaly, { way, comment, picked }: Resolution): Resolve
 
 const resolve = (store: Anomalies, anomaly: Anomaly, resolution: Resolution): void => {
   const how = resolution.picked?.how ?? (resolution.way === "main" ? anomaly.fix : anomaly.alt);
-  setReview(store, anomaly.id, { label: "Revisada recién", comment: resolution.comment || how });
+  const setReview = setReviewOf(store);
+  setReview(anomaly.id, { label: "Revisada recién", comment: resolution.comment || how });
   sendWithUndo({
     toast: { text: `«${anomaly.title}»: ${how.charAt(0).toLowerCase()}${how.slice(1)}`, isOk: true },
     send: (key) => resolveAnomaly(bodyOf(anomaly, resolution), key),
-    undo: () => setReview(store, anomaly.id, null),
+    undo: () => setReview(anomaly.id, null),
     failedText: `No se pudo guardar «${anomaly.title}»`,
     savedText: `Se guardó «${anomaly.title}»`,
   });

@@ -28,7 +28,8 @@ describe("showFailure", () => {
       {
         id: expect.any(Number),
         text: "No se pudo guardar el cobro de $ 95.000",
-        failure: { retriedText: "Se guardó el cobro", onRetry },
+        // Where it was done (S5 UI-1): the host says it; by default, nowhere in particular.
+        failure: { retriedText: "Se guardó el cobro", onRetry, place: "" },
       },
     ]);
   });

@@ -1,8 +1,8 @@
 // The screens' catcher of unexpected errors (ADR-0052 §5, RF-AN-05, RF-AN-07): it listens to the page's uncaught
 // errors and rejected promises and passes each report to the host's send. Only errors of the application's own files
 // (isOwnFile): «Script error.», extensions and scripts of another origin are left out. At most 5 reports per page load
-// and each signature once. It never retries, never shows anything, and a failure to send is not reported. Plain DOM
-// TypeScript, no framework; stop() removes the listeners.
+// and each signature once; never what the host expects (isExpected). It never retries, never shows anything, and a
+// failure to send is not reported. Plain DOM TypeScript, no framework; stop() removes the listeners.
 import { screenSignature } from "../shared/errorSignature";
 import { redactText } from "../shared/redactText";
 import type { ScreenErrorReport } from "../shared/screenErrorSchema";
@@ -23,6 +23,9 @@ export interface ScreenErrorCatcher {
   // The current screen's route as it is declared (/product/:id), never the address with its ids.
   screenOf(): string;
   isOwnFile(file: string): boolean;
+  // S5 UI-6: a failure the host expects and handles (a request refused, no connection: the server records its own),
+  // never a screen error.
+  isExpected?(thrown: unknown): boolean;
 }
 
 const perLoad = 5;
@@ -75,10 +78,14 @@ const deliver = (catcher: ScreenErrorCatcher, report: ScreenErrorReport): void =
     .catch(() => undefined);
 };
 
+// Under the cap, and not one the host expects.
+const isReported = (catcher: ScreenErrorCatcher, thrown: unknown, count: number): boolean =>
+  count < perLoad && !catcher.isExpected?.(thrown);
+
 export const catchScreenErrors = (catcher: ScreenErrorCatcher): (() => void) => {
   const sent = new Set<string>();
   const take = (thrown: unknown, cause: ScreenErrorReport["cause"]): void => {
-    const report = sent.size < perLoad ? reportOf(thrown, cause, catcher) : null;
+    const report = isReported(catcher, thrown, sent.size) ? reportOf(thrown, cause, catcher) : null;
     if (!report || sent.has(screenSignature(report))) return;
     sent.add(screenSignature(report));
     deliver(catcher, report);
