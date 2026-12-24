@@ -1,1 +1,0 @@
-import{gi as e,mi as t}from"./index-CyjsxL1F.js";var n=(n,r)=>{let i=typeof r==`object`&&r?r:e(r);return{openId:i,pageId:e(null),opened:t(()=>n.value.find(({id:e})=>e===i.value)??n.value[0]??null)}};export{n as t};
