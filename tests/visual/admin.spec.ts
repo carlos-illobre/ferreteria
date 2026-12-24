@@ -1,4 +1,5 @@
 // CU-02 Administración (/admin): the approved look of the screen, its views, layers and states.
+import { accountMark } from "../../src/frontend/domain/KeptForPerson/accountMark";
 import { test, type Page } from "@playwright/test";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
@@ -104,14 +105,15 @@ const confirmStates = [
 for (const [result, name] of confirmStates) {
   test(`confirm a change of power: ${result}`, async ({ page }) => {
     test.skip(isPhone() && result !== "notConfirmed");
-    await page.addInitScript(() => {
+    // Kept with whose it is (personValue, S6 UI-2): the mocks' account.
+    await page.addInitScript((who) => {
       const kept = {
         path: "/api/admin/giveRole",
         body: '{"email":"usuario2@ejemplo.com","roleId":"admin"}',
         key: "k",
       };
-      sessionStorage.setItem("/|powerAction", JSON.stringify([kept]));
-    });
+      sessionStorage.setItem("/|powerAction", JSON.stringify({ who, value: JSON.stringify([kept]) }));
+    }, accountMark("usuario1@ejemplo.com"));
     await open(page, `/admin?google=${result}`, { ready: "Quién puede entrar" });
     await page.getByRole("dialog", { name: "Confirmá que sos vos" }).waitFor();
     await shot(page, name);

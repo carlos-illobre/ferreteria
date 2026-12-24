@@ -109,8 +109,8 @@ errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tr
 
 ### 4. Errores inesperados del servidor (tipo del módulo `serverError`)
 - **Cuándo:** todo error que no es un rechazo esperado mientras se atiende un pedido (`answerError`, el 500), y los que
-  hoy solo van al registro en las tareas al arrancar y del día, la lectura de documentos y el canal de eventos. El
-  pegamento llama `recordServerError(db, setup, { where, error, version, status, limiter, now })` en esos lugares, además del
+  hoy solo van al registro en las tareas al arrancar y del día, la lectura de documentos, el canal de eventos y las
+  copias de seguridad (su temporizador, ADR-0048 §6). El pegamento llama `recordServerError(db, setup, { where, error, version, status, limiter, now })` en esos lugares, además del
   `console.error` de siempre.
 - **Firma** (dónde falló): `sha256(where + nombre del error + las funciones de los 3 primeros marcos propios de la
   pila, sin líneas)`, 16 caracteres. `where` es la ruta como se declaró (`POST /api/sell/charge`, `GET
@@ -140,7 +140,10 @@ errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tr
   reintenta, nunca muestra nada y un fallo al mandar no se reporta.
 - **Reporte** (`screenErrorSchema`, en `shared/`): `name` (≤ 60), `message` (≤ 300, ya pasado por `redactText`),
   `screen` (la ruta de la pantalla como se declaró, `/product/:id`, ≤ 80), `frames` (≤ 10, `{ file ≤ 120, fn ≤ 80,
-  line, column }`), `version` (≤ 40), `cause` (`error` o `rejection`). El servidor vuelve a pasar `redactText`.
+  line, column }`), `version` (≤ 40), `cause` (`error` o `rejection`). El servidor vuelve a pasar
+  `redactText` (también por el nombre y las funciones); la pantalla no admite números ni espacios (un id, una consulta)
+  y un archivo, solo lo que lleva una ruta. En Ferrebress la versión es la huella del archivo de entrada de esa
+  compilación.
 - **Firma:** `pantalla + nombre + mensaje con los números cambiados por «#»`. Sin marcos: el frente está minificado y
   sus posiciones cambian en cada versión; los marcos de la última vez se guardan con su versión para ubicarlos.
 - **Autenticación y topes**, para que no sirva para inundar:
@@ -149,7 +152,7 @@ errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tr
   - **Tamaño:** el cuerpo con un tope propio, menor que el general de 100 KB.
   - **Por sesión:** hasta N reportes por hora, contados en la memoria del proceso por la sesión y la hora
     (`createReportLimiter`); al leer se descartan las horas viejas: sin temporizadores. Pasado el tope, el reporte no
-    se guarda y la cuenta abre (una por cuenta y día, con cantidad) la anomalía de seguridad **«Demasiados reportes de
+    se guarda y la cuenta abre (una por cuenta y día, con cantidad, hasta el tope por hora de §4) la anomalía de seguridad **«Demasiados reportes de
     errores desde una cuenta»** (`reportFlood`).
   - **Por día:** hasta M firmas nuevas; las siguientes se suman a una sola anomalía «Otros errores de pantalla» (firma
     fija), así la tabla no crece sin límite.
@@ -260,9 +263,10 @@ src/modules/anomalies/
 - `src/backend/anomalies/`: rutas (`screenError` nueva), la pantalla, cómo se ve cada tipo (`*Looks.ts`, que leen
   nombres de productos), los arreglos de un toque (`anomalyWays.ts`) y `resolveAnomaly.ts`, que usa `markReviewed`.
 - `src/frontend/features/anomalies/`: la pantalla con los chips nuevos («Seguridad», «Copias», «Errores») y
-  `src/frontend/app/screenErrors.ts`, que instala el atrapador. Administración suma los tres números de §5.
+  `src/frontend/app/screenErrors.ts`, que instala el atrapador.
 - **Auditoría** (ADR-0050): la anomalía que abre una acción de una persona queda en la entrada de esa acción;
-  «Marcar revisada» y los arreglos de un toque son acciones y se registran. La ruta `screenError` va en `skip` (no es
+  «Marcar revisada» y los arreglos de un toque son acciones y se registran. La ruta `screenError` lleva un tipo declarado
+  `isNeverRecorded`: nunca se registra ni sale en los filtros de Actividad (no es
   una acción de la persona) y lo que abre el sistema solo (errores del servidor, tareas del día) no se registra
   (RF-AU-02).
 

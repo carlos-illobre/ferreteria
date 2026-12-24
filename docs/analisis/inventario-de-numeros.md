@@ -112,6 +112,7 @@ código que la lee.
 | Número | Dónde | Hoy | Por qué es de seguridad | Estado |
 |---|---|---|---|---|
 | Tamaño máximo de un pedido común (ADR-0043 §5) | `src/shared/security/securityLimits.ts` (`requestBytes`), que `src/backend/app/requestGuard.ts` pasa como `standardBytes` a `src/modules/request-guard/server/bodyLimit.ts` | 100 KB | Frena pedidos que llenan memoria o disco | En el archivo. Caddy corta lo mismo antes (`deploy/site.caddy:47`, §5): cambiarlo es cambiar los dos |
+| Clave de idempotencia: largo y respuestas guardadas por cuenta (ADR-0028 §6, S5 SRV-5) | `src/shared/security/securityLimits.ts` (`idempotencyKeyLength`, `idempotencyKeysPerUser`), que `src/backend/app/requestGuard.ts` pasa a `src/modules/request-guard/server/idempotency.ts` | 64 letras; 2000 por cuenta durante 24 h | Frena una cuenta que llena el disco con claves; pasando el tope se va la más vieja, nunca un «Reintentar» reciente | En el archivo |
 | Tamaño máximo de una foto (ya achicada a WebP) | `securityLimits.ts` (`photoBytes`), que lee `src/backend/app/fileKinds.ts` | 5 MB | Ídem | Ídem (`site.caddy:41`) |
 | Tamaño máximo de una planilla (.xlsx, .xls, .csv) | `securityLimits.ts` (`sheetBytes`), que lee `fileKinds.ts` | 20 MB | Ídem | Ídem (`site.caddy:44`) |
 | Lo máximo que puede desarmarse una planilla .xlsx (RNF-30) | `securityLimits.ts` (`sheetUnzippedBytes`), que lee `src/backend/app/sheetLimits.ts` | 50 MB | Frena una bomba zip | En el archivo |
@@ -127,6 +128,9 @@ código que la lee.
 |---|---|---|---|---|
 | Roles en total (RF-US-26) | `src/shared/security/securityLimits.ts` (`roles`), que leen `src/shared/roles/roleLimits.ts` y `src/backend/app/access.ts` (al módulo, en `limits`); el valor por defecto del módulo, `src/modules/access/server/defaultAccessLimits.ts` | 100 | Acota lo que crea una sesión | En el archivo; el módulo lo recibe del anfitrión (ADR-0047 §2) |
 | Roles por persona (RF-US-26) | `securityLimits.ts` (`rolesPerPerson`), que leen `roleLimits.ts` y `access.ts`; por defecto, `defaultAccessLimits.ts` | 50 | Ídem | Ídem |
+| Reportes de errores de pantalla por sesión y por hora (RF-AN-07) | `securityLimits.ts` (`screenErrorsPerSessionHour`), que `src/backend/app/anomalies.ts` pasa al módulo en `limits` | 20 | La ruta la puede usar cualquiera que entró: sin tope sirve para inundar | En el archivo |
+| Errores de pantalla distintos nuevos por día (RF-AN-07) | `securityLimits.ts` (`newScreenErrorsPerDay`), ídem | 50 | Sin tope, la tabla crece sin fin | En el archivo |
+| Tamaño máximo de un reporte de error de pantalla (RF-AN-07) | `securityLimits.ts` (`screenErrorBytes`), que además usa `src/backend/anomalies/takeScreenError.ts` | 4 KB | Ídem | En el archivo |
 | Veces por hora que se escribe en Anomalías un mismo error del servidor, o los pedidos sospechosos de una cuenta (RF-AN-05, RF-AU-11, ADR-0052 §4 y §6) | `securityLimits.ts` (`anomalyRecordsPerHour`), que `src/backend/app/anomalies.ts` pasa al módulo en `limits`; por defecto, `defaultErrorLimits.ts` | 60 | Sin tope, una catarata de errores o de rechazos ocupa la base y frena al servidor | En el archivo |
 | Días que se ve un aviso de «Avisos por permiso» (ADR-0047 §9) | `src/shared/security/securityLimits.ts` (`noticeDays`), que lee `src/backend/app/noticesOf.ts` | 7 días | Acortarlo esconde lo que hizo una sesión robada | En el archivo; ya no está en la tabla de ajustes (la migración `202612221300_admin_dropSecurityParams.ts` lo borró) |
 

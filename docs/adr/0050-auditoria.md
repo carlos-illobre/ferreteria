@@ -93,6 +93,8 @@
   - `icon`: único por tipo;
   - `tone`: `destructive` (se muestra en rojo: borrar, anular, quitar) o `plain`. Una entrada `rejected` se muestra en
     ámbar, sea del tipo que sea.
+  - `isNeverRecorded` (opcional): la ruta lleva su `audit` como todas, pero lo que hace no es una acción de la persona
+    (la pantalla avisa sola un error): no se escribe nada y los filtros de Actividad no ofrecen el tipo.
 - Ferrebress declara los suyos al lado de cada funcionalidad, en `src/shared/<feature>/auditTypes.ts`, juntados por
   glob como los permisos: la pantalla los usa para el texto, el ícono y los filtros.
 - **Pruebas:**
@@ -121,7 +123,7 @@ src/modules/audit/
                        how to adopt it (copy the folder, fill AuditSetup, wrap the dialect, add audit to every route that
                        is not GET, add the route test, run the migrations); the rules it enforces; what the host must do
   shared/              plain TypeScript (valibot only): the screens may import it
-    types.ts           AuditTypeDeclaration (id, text, group, icon, tone), AuditOutcome (done, rejected), AuditWhere,
+    types.ts           AuditTypeDeclaration (id, text, group, icon, tone, isNeverRecorded?), AuditOutcome (done, rejected), AuditWhere,
                        AuditReason, AuditTarget, AuditFieldChange, AuditSummary, AuditEntrySummary, AuditEntryDetail,
                        AuditFilter, ChainCheck
     buildAuditCatalog.ts   buildAuditCatalog(declarations): throws on a repeated id or icon

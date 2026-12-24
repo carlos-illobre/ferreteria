@@ -8,16 +8,21 @@ import { securityLimits } from "@shared/security/securityLimits";
 import type { AppEnv } from "@backend/app/appEnv";
 import { auditSummary } from "@backend/app/audit";
 import { events } from "@backend/app/events";
+import { recordFailure, type FailureContext } from "@backend/app/recordFailure";
 import { configuredBackups } from "./backupConfig";
+import { backupTimer } from "./backupTimer";
 import { freeSpacePercent } from "./freeSpace";
 import { startCopy } from "./runCopy";
 
-// A copy fails into backup_run by itself; this logs only what broke even that (the database closed).
-export const afterCopy = async (done: Promise<unknown>): Promise<void> => {
+// A copy fails into backup_run by itself; this is only for what broke even that (the database locked or closed): it is
+// told, and the timer arms again, which frees the slot the copy still holds (S5 SRV-6).
+export const afterCopy = async (context: FailureContext, done: Promise<unknown>): Promise<void> => {
   try {
     await done;
   } catch (error) {
     console.error("A copy made by hand stopped:", error);
+    await recordFailure(context, { where: "copias de seguridad", error });
+    void backupTimer.rearm();
   }
   await events.sendAll("backupChanged", {});
 };
@@ -34,6 +39,6 @@ export const copyNow = async (c: Context<AppEnv>): Promise<CopyNowAnswer> => {
     auditSummary({ rejected: "copy_already_running" });
     return { isAlreadyRunning: started === "busy" };
   }
-  void afterCopy(started.done);
+  void afterCopy(context, started.done);
   return { isAlreadyRunning: false };
 };

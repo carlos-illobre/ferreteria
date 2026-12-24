@@ -12,6 +12,7 @@ const actions: Record<string, string> = {
   "admin/giveRole": "dar un rol",
   "admin/takeRole": "quitar un rol",
   "anomalies/resolve": "resolver una anomalía",
+  "anomalies/screenError": "avisar un error de la pantalla",
   "anomalies/askParser": "pedir un lector de planillas",
   "audit/keeping": "cambiar cuánto se guarda la actividad",
   "backup/settings": "cambiar los ajustes de las copias",
@@ -114,6 +115,7 @@ const works: Record<string, string> = {
   "tarea del día": "hacer las tareas del día",
   "tarea al arrancar": "arrancar la aplicación",
   "lectura de documentos": "leer una foto",
+  "copias de seguridad": "hacer una copia de seguridad",
   "canal de eventos": "avisar a las pantallas abiertas",
 };
 

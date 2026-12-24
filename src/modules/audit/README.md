@@ -42,7 +42,8 @@ check the chain and delete expired entries.
   transaction committed and a later one failed, the entry has the error and what was saved. A refusal that is no
   error answer (a sign-in callback redirects whatever happened; «Cancel» on a step is no error) is told with
   `auditSummary({ rejected: code })`.
-- **Nothing is written** without a person (`whoOf` returns null) or when the host's `skip` says so (401, the
+- **Nothing is written** without a person (`whoOf` returns null), of a type declared `isNeverRecorded` (what a page does
+  by itself; the screens do not offer it as a filter) or when the host's `skip` says so (401, the
   answer that asks to confirm, a repeated answer of an idempotency key, refusals the host sends elsewhere).
 - **Chained.** Each entry stores `hash = sha256(prev_hash + its rows)`; the head row (`audit_head`) keeps the last
   `seq` and `hash`. Sealing raises the head's `seq` first, which takes that row's lock (also in PostgreSQL), so two
@@ -97,7 +98,7 @@ What the host does with them:
 
 ```
 shared/   plain TypeScript (valibot only): the screens may import it
-  types.ts             AuditTypeDeclaration (id, text(entry), group, icon, tone), AuditCatalog, AuditOutcome, AuditTone,
+  types.ts             AuditTypeDeclaration (id, text(entry), group, icon, tone, isNeverRecorded?), AuditCatalog, AuditOutcome, AuditTone,
                        AuditTarget, AuditSummary, AuditEntrySummary, AuditWhere, AuditReason, AuditFieldChange,
                        AuditEntryChange, AuditEntryDetail, AuditFilter, AuditBrokenLink, ChainCheck
   buildAuditCatalog.ts buildAuditCatalog(declarations) → AuditCatalog; throws on a repeated id or icon
@@ -147,7 +148,8 @@ rule reads these lines:
    host's database type.
 4. **Types of action:** one file per feature (`AuditTypeDeclaration[]`), joined by glob and passed to
    `buildAuditCatalog` at start. `text(entry)` builds the phrase in words from the entry; `icon` is unique per type;
-   `tone` is `destructive` (delete, void, take away) or `plain`.
+   `tone` is `destructive` (delete, void, take away) or `plain`; `isNeverRecorded`, for a route that is audited like every
+   other but does nothing for a person, writes nothing and is left out of the screen's filters.
 5. **Edited tables:** one declaration per table any route names in `edits` (`TableDeclaration`): its key columns
    (every insert brings them as plain values), its name and its fields' names in words, `targetsOf(row)` (whom or
    what a row is: `{ kind, id, name }`, `name: null` for personal data of someone outside), and its `secret`,
