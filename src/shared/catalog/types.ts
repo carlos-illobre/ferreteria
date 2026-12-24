@@ -64,6 +64,8 @@ export interface CatalogRow extends Product {
 
 // ADR-0029 §2: what changed after a version: rows to put and ids to drop (a provisional product once linked).
 export interface CatalogChanges {
+  // ADR-0029 §4: the database that answers; another than the one the device kept: its rows are of no use.
+  databaseId: string;
   version: number;
   rows: CatalogRow[];
   deletedIds: string[];
@@ -71,6 +73,7 @@ export interface CatalogChanges {
 
 // ADR-0029 §4: the whole catalog, downloaded gzipped the first time.
 export interface FullCatalog {
+  databaseId: string;
   version: number;
   rows: CatalogRow[];
 }

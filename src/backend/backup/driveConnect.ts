@@ -2,18 +2,19 @@
 // that asks to confirm who acts, answers Google's address and keeps its state with this session; the return comes
 // from Google with the same session (its cookie is SameSite=Lax) to /api/backup/drive/callback, a return address of
 // the sign-in's client, and ends on /admin?drive=<result>. Without the copies configured there is no start nor disconnecting (the screen
-// offers neither).
+// offers neither); where the copies are closed, disconnecting only forgets a token left there (S7 SRV-3).
 import type { Context } from "hono";
 import type { BackupConnection, DriveConnectResult } from "@shared/backup/types";
 import { siteOrigin } from "@modules/signin/server/siteOrigin";
 import type { AppEnv } from "@backend/app/appEnv";
 import { signin } from "@backend/app/signin";
 import { secretsDirOf } from "@backend/app/secretFiles";
-import { backupConfigOf, configuredBackups, type BackupConfig } from "./backupConfig";
+import { backupConfigOf, configuredBackups, isClosedToCopies, type BackupConfig } from "./backupConfig";
 import { disconnectDrive } from "./disconnectDrive";
 import { driveConnectStates } from "./driveConnectStates";
 import { driveGoogle } from "./driveGoogle";
 import { finishDriveConnect } from "./finishDriveConnect";
+import { forgetDriveToken } from "./forgetStrayDrive";
 import { readBackupSettings } from "./readBackupSettings";
 import type { DriveDeps } from "./drive/driveFetch";
 
@@ -58,6 +59,10 @@ const finish = async (c: Context<AppEnv>): Promise<DriveConnectResult> => {
 
 const disconnect = async (c: Context<AppEnv>): Promise<{ connection: BackupConnection }> => {
   const { db, filesDir, session } = c.var;
+  if (isClosedToCopies(process.env)) {
+    await forgetDriveToken(filesDir);
+    return { connection: "disconnected" };
+  }
   const deps = await depsOf(c, configured());
   return disconnectDrive({
     db,
