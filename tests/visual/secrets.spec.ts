@@ -42,6 +42,14 @@ test("a key refused", async ({ page }) => {
   await shot(page, "secrets-refused");
 });
 
+// S3 SRV-2: the GitHub project of the requests, next to its key: changed in its own window, tested first.
+test("change the project", async ({ page }) => {
+  await openSecrets(page);
+  await page.getByRole("button", { name: "Cambiar", exact: true }).click();
+  await page.getByRole("dialog").waitFor();
+  await shot(page, "secrets-repo");
+});
+
 test("delete asks first", async ({ page }) => {
   await openSecrets(page);
   await page.getByRole("button", { name: "Borrar", exact: true }).click();

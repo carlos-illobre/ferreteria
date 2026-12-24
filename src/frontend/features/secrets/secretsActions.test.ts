@@ -128,3 +128,31 @@ describe("the windows", () => {
     expect(runHook(useSecrets, (inner) => h(SecretsContext.Provider, { value }, inner))).toBe(value);
   });
 });
+
+describe("the GitHub project of the requests (S3 SRV-2)", () => {
+  it("S3 SRV-2: kept, the window closes, the row shows it and it says «Proyecto de GitHub guardado.»", async () => {
+    const store = loaded("empty");
+    await store.ask({ kind: "repo", id: "githubIssuesToken" });
+    await store.saveRepo("ferreteria/pedidos");
+    expect(api.saveIssuesRepo).toHaveBeenCalledWith({ repo: "ferreteria/pedidos" });
+    expect([store.data.value.issuesRepo, store.asking.value]).toEqual(["ferreteria/pedidos", null]);
+    expect(lastToast()).toMatchObject({ text: "Proyecto de GitHub guardado." });
+  });
+
+  it("S3 SRV-2: refused by the key's test, the one there was stays and the window says why", async () => {
+    const store = loaded("default");
+    await store.ask({ kind: "repo", id: "githubIssuesToken" });
+    await store.saveRepo("dueno/sin-permiso");
+    expect([store.refusal.value, store.asking.value?.kind]).toEqual(["noAccess", "repo"]);
+    expect(store.data.value.issuesRepo).toBe("usuario-de-prueba/pedidos");
+  });
+
+  it.each(failures)("RF-GE-02: a save that fails (%s) says so with «Reintentar»", async (kind) => {
+    vi.mocked(api.saveIssuesRepo).mockRejectedValueOnce(httpFailure(kind));
+    const store = loaded("default");
+    await store.ask({ kind: "repo", id: "githubIssuesToken" });
+    await store.saveRepo("ferreteria/pedidos");
+    expect(lastToast()).toMatchObject({ text: "No se pudo guardar el proyecto" });
+    expect(store.isBusy.value).toBe(false);
+  });
+});

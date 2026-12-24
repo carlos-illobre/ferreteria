@@ -2,7 +2,7 @@
 // waits for «Guardar cambios» with the parameters.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import { is } from "valibot";
-import { publicSettings, type PublicSettingId } from "@shared/admin/publicSettings";
+import { adminPublicIds, publicSettings, type AdminPublicId } from "@shared/admin/publicSettings";
 import type { PublicData } from "@shared/admin/types";
 
 export interface PublicDataSignals {
@@ -11,21 +11,21 @@ export interface PublicDataSignals {
   savedPublic: Signal<PublicData>;
   typedPublic: Signal<PublicData>;
   // Typed, valid and different from the value in use; and those that break their rule.
-  changedPublic: ReadonlySignal<PublicSettingId[]>;
-  invalidPublic: ReadonlySignal<PublicSettingId[]>;
+  changedPublic: ReadonlySignal<AdminPublicId[]>;
+  invalidPublic: ReadonlySignal<AdminPublicId[]>;
 }
 
-const ids = Object.keys(publicSettings) as PublicSettingId[];
+const ids = adminPublicIds;
 
-const none: PublicData = { contactEmail: "", issuesRepo: "" };
+const none: PublicData = { contactEmail: "" };
 
-export const isPublicValid = (id: PublicSettingId, text: string): boolean =>
+export const isPublicValid = (id: AdminPublicId, text: string): boolean =>
   is(publicSettings[id].schema, text);
 
 export const publicDataSignals = (data: PublicData | undefined): PublicDataSignals => {
   const savedPublic = signal(data ?? none);
   const typedPublic = signal(data ?? none);
-  const isValid = (id: PublicSettingId): boolean => isPublicValid(id, typedPublic.value[id]);
+  const isValid = (id: AdminPublicId): boolean => isPublicValid(id, typedPublic.value[id]);
   return {
     hasPublic: Boolean(data),
     savedPublic,

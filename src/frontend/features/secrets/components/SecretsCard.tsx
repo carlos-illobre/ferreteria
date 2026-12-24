@@ -22,15 +22,17 @@ export interface SecretsCardProps {
   data: SecretsData;
   onLoad: (id: SecretId) => void;
   onDelete: (id: SecretId) => void;
+  // S3 SRV-2: the GitHub project of the requests, next to its key.
+  onRepo: () => void;
 }
 
-export const SecretsCard = ({ data, onLoad, onDelete }: SecretsCardProps): JSX.Element => (
+export const SecretsCard = ({ data, onLoad, onDelete, onRepo }: SecretsCardProps): JSX.Element => (
   <Card title="Las claves" help={<SecretsHelp />} isPop>
     {data.secrets.map((secret) => (
       <SecretRow
         key={secret.id}
         secret={secret}
-        isWaitingRepo={secret.id === "githubIssuesToken" && !data.hasIssuesRepo}
+        project={secret.id === "githubIssuesToken" ? { repo: data.issuesRepo, onChange: onRepo } : null}
         onLoad={() => onLoad(secret.id)}
         onDelete={() => onDelete(secret.id)}
       />
