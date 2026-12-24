@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-confirmar-con-el-celular/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
