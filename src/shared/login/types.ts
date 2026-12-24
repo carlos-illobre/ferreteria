@@ -10,6 +10,11 @@ export type Account = Pick<Settings, "account" | "fingerprint">;
 // (its environment is missing or misspelt), so it may be any of them and is never to be taken for the shop's.
 export type Installation = "usual" | "preproduction" | "unknown";
 
+// GET /api/login/installation, without a session (S7 UI-5): that word and nothing else.
+export interface InstallationAnswer {
+  installation: Installation;
+}
+
 // GET /api/login/account: the account and what it may do now, in the catalogue's order (ADR-0047 §4); the screens
 // ask again on «permissionsChanged».
 export interface SignedInAccount extends Account {

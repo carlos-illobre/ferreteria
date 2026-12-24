@@ -4,11 +4,13 @@
 // with none, the sheet waits, marked with its parser, until someone answers the question in Planillas: a wrong
 // guess would move every price by the VAT. A sheet whose parser was asked for, once its issue is closed (the parser
 // was delivered) and still no parser reads it, says «El lector nuevo no la reconoce» and the issue gets a comment
-// (RF-LP-04, ADR-0025 §3); without GitHub it is tried at the next start. Sheet files no sheet names (a question never
+// (RF-LP-04, ADR-0025 §3); without GitHub it is tried at the next start. Only
+// production and tests do it: preproduction's request came with production's copy (RF-CF-26). Sheet files no sheet names (a question never
 // answered) are deleted. One that can no longer be read within the limits is dropped (dropUnreadable, RNF-30).
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Kysely, Selectable } from "kysely";
+import { backupEnvironmentOf } from "@shared/backup/backupEnvironment";
 import type { StartContext } from "@backend/app/featureModules";
 import { deleteFile } from "@backend/app/deleteFile";
 import { githubIssues, issueTarget, type IssueTarget } from "@backend/app/githubIssues";
@@ -98,6 +100,8 @@ const targetOrNull = (start: StartContext): Promise<IssueTarget | null> =>
 
 const tellNotRecognized = async (start: StartContext, { id, issue }: { id: string; issue: number }) => {
   const { db } = start;
+  // RF-CF-26 (S7 SRV-5): nor an environment nobody knows.
+  if (!backupEnvironmentOf(process.env["BACKUP_ENVIRONMENT"])) return;
   const target = await targetOrNull(start);
   if (!target || !(await githubIssues.isClosed(issue, target))) return;
   await githubIssues.comment(issue, NOT_RECOGNIZED, target);

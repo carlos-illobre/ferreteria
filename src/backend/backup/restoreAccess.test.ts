@@ -4,62 +4,17 @@
 import { describe, expect, it } from "vitest";
 import { noticesOf } from "@backend/app/noticesOf";
 import type { CopyBench } from "./copyFixtures";
+import { changeAfterCopy, copyWithPeople, created_at, removedAt } from "./restoreAccessFixtures";
 import { before, openReady, readyFile, restoreWith } from "./restoreFixtures";
 import { restoreNotices } from "./restoreNotices";
 import { benchWithCopies } from "./restoreTestFixtures";
-import { runCopy } from "./runCopy";
 
 const copyName = "ferrebress-pruebas-2026-12-21T0500Z-manual.db.gz";
-const removedAt = "2026-12-21T06:00:00.000Z";
-const created_at = "2026-12-16T15:00:00.000Z";
 
-const addPerson = async (bench: CopyBench, id: string, removed_at: string | null = null): Promise<void> => {
-  const name = `Usuario de prueba ${id.toUpperCase()}`;
-  await bench.db
-    .insertInto("authorized_user")
-    .values({ id, email: `usuario-${id}@ejemplo.com`, name, created_at, removed_at })
-    .execute();
-};
-
-// In the copy: B holds «Copias» (Copias de seguridad); C holds nothing; E was removed before it.
-const copyWithPeople = async (): Promise<CopyBench> => {
+const benchWithPeople = async (): Promise<CopyBench> => {
   const bench = await benchWithCopies();
-  const role = {
-    id: "rol-copias",
-    name: "Copias",
-    name_key: "copias",
-    description: "",
-    version: 1,
-    created_at,
-  };
-  await bench.db.insertInto("role").values(role).execute();
-  await bench.db
-    .insertInto("role_permission")
-    .values({ role_id: role.id, permission: "backups.manage" })
-    .execute();
-  await addPerson(bench, "b");
-  await addPerson(bench, "c");
-  await addPerson(bench, "e", created_at);
-  await bench.db.insertInto("user_role").values({ user_id: "b", role_id: role.id }).execute();
-  bench.setNow("2026-12-21T05:00:00.000Z");
-  await runCopy(bench.context, "manual");
+  await copyWithPeople(bench);
   return bench;
-};
-
-// After the copy: B is removed (and loses its roles), C gets «Copias», and «Copias» changes its permissions.
-const changeAfterCopy = async (bench: CopyBench): Promise<void> => {
-  await bench.db
-    .updateTable("authorized_user")
-    .set({ removed_at: removedAt })
-    .where("id", "=", "b")
-    .execute();
-  await bench.db.deleteFrom("user_role").where("user_id", "=", "b").execute();
-  await bench.db.insertInto("user_role").values({ user_id: "c", role_id: "rol-copias" }).execute();
-  await bench.db.deleteFrom("role_permission").where("role_id", "=", "rol-copias").execute();
-  await bench.db
-    .insertInto("role_permission")
-    .values(["secrets.manage", "permiso.viejo"].map((permission) => ({ role_id: "rol-copias", permission })))
-    .execute();
 };
 
 const accessOf = async (bench: CopyBench) => {
@@ -78,7 +33,7 @@ const accessOf = async (bench: CopyBench) => {
 
 describe("restoring and the access after the copy", () => {
   it("ADR-0048 §12, RF-US-25 (S2 report 1 SRV-2): an account removed after the copy stays removed, without its roles", async () => {
-    const bench = await copyWithPeople();
+    const bench = await benchWithPeople();
     await changeAfterCopy(bench);
     const { status, lines } = await restoreWith(bench, ["preparar", copyName, readyFile(bench), before]);
     expect(status).toBe(0);
@@ -104,7 +59,7 @@ describe("restoring and the access after the copy", () => {
   });
 
   it("RF-CF-20, ADR-0048 §12 (S2 report 1 SRV-2): the restore notice says how many changes were left as in the copy", async () => {
-    const bench = await copyWithPeople();
+    const bench = await benchWithPeople();
     await changeAfterCopy(bench);
     await restoreWith(bench, ["preparar", copyName, readyFile(bench), before]);
     const ready = openReady(bench);
@@ -122,7 +77,7 @@ describe("restoring and the access after the copy", () => {
   });
 
   it("ADR-0048 §12 (S2 report 1 SRV-2): with nothing changed after the copy, it says nothing of the access", async () => {
-    const bench = await copyWithPeople();
+    const bench = await benchWithPeople();
     expect((await restoreWith(bench, ["preparar", copyName, readyFile(bench), before])).lines).toEqual([
       `La copia ${copyName} está comprobada y lista para restaurar.`,
     ]);

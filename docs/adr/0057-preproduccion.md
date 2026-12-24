@@ -55,7 +55,11 @@
 ## Decisión
 1. **Tres ambientes:** `pruebas` (datos inventados, toma cada merge solo), `produccion` (datos reales, copias en
    Drive) y `preproduccion` (copias de producción, sin copias propias). Un ambiente es una instalación; una instalación
-   nunca cambia de ambiente (la regla de C14 sigue).
+   nunca cambia de ambiente (la regla de C14 sigue). Un `BACKUP_ENVIRONMENT` que falta, está vacío o no es exactamente
+   uno de los tres es un ambiente **desconocido**: la aplicación arranca (una instalación anterior sigue andando),
+   deja un error en el registro y no se comporta como ninguno: sin copias, sin restaurar y sin tocar GitHub al
+   arrancar. `GET /api/login/installation`, sin sesión, dice solo `usual` (producción o pruebas), `preproduction` o
+   `unknown`: ni la dirección, ni la versión, ni el valor cargado.
 
 2. **La instalación de preproducción, aparte en la máquina de producción:**
    - **Un segundo clon** del repositorio (`<clon de preproducción>`) en la máquina. El instalador, con `--ambiente
@@ -107,8 +111,10 @@
 5. **Las copias en preproducción** (sigue a ADR-0048 y a C14):
    - **Sin copias propias:** con `BACKUP_ENVIRONMENT=preproduccion` no se conecta Drive (la ruta lo rechaza), no se
      arma el temporizador, no hay copias, pruebas de restauración ni retención, y no se abren las anomalías de las copias
-     (cambios sin copiar, copia que falta). «Copias de seguridad» dice «Este ambiente no hace copias: sus datos se descartan.», sin
-     botones (tarjeta Y3).
+     (cambios sin copiar, copia que falta). «Copias de seguridad» dice «Este ambiente no hace copias: sus datos se
+     descartan.», sin botones (tarjeta Y3). Una clave de Drive que haya quedado (el `env` dijo otro ambiente un tiempo)
+     se borra al arrancar, y «Desconectar» la borra también con un ambiente desconocido. Solo se borra el archivo:
+     devolvérsela a Google podría cortar las copias de producción, si es el mismo permiso.
    - **Restaura solo copias de producción:** el nombre que acepta es `<BACKUP_APP>-produccion-…`. Pruebas sigue
      aceptando solo `pruebas` y producción solo `produccion`: una copia de producción en pruebas se rechaza siempre.
    - **Traer la copia** (dos pasos, por SSH):
@@ -116,11 +122,16 @@
         aplicación de producción la baja de Drive, comprueba su suma de control contra el `.json` y deja el `.db.gz` y
         el `.json` en su `data/`; root los copia a `<carpeta>` (una carpeta del administrador, que existe, no es un
         enlace y es de root, 700), con 600, y los borra de `data/`. La orden es genérica: sirve en cualquier
-        instalación con copias.
+        instalación con copias. En el `.json` que deja suma `accessNow`: las cuentas sacadas y los roles y permisos de
+        producción en ese momento, con ids y nombres de perfil, nunca correos (el de Drive no cambia).
      2. Preproducción la prueba o la restaura: `probar-archivo <carpeta>/<copia>` (el simulacro, aparte) o
         `--instalacion <nombre> desde-archivo <carpeta>/<copia>`, con las comprobaciones de siempre (nombre, suma de
         control, sana, filas, migraciones; una copia más nueva que la versión se rechaza). En preproducción `lista`,
         `probar <copia>` y `<copia>` no tienen Drive: dicen que se use `bajar` en producción.
+        Aplica `accessNow` como una restauración de producción aplica su base en uso (ADR-0048 §12): las cuentas
+        sacadas quedan sacadas y sin roles, y los cambios de roles y permisos que lista son los de producción, nunca la
+        diferencia con la prueba anterior. Una copia sin `accessNow` se rechaza. Lo que cambie en producción después
+        de `bajar` no llega: la terminal dice hasta cuándo vale.
      3. La guía termina con `rm` de los dos archivos de `<carpeta>`.
    - Después de restaurar rige lo de siempre (ADR-0048 §4 y §12): las tablas técnicas empiezan vacías, todos vuelven a
      entrar y a registrar el celular, las filas cuyo archivo no está quedan sin él, y queda el aviso «Se restauró la
@@ -136,8 +147,9 @@
      `<subdominio de preproducción>` y **sin la API de Drive ni `drive.file`** (RNF-18: uno por ambiente). No comparte
      el secreto del ingreso de producción.
    - **Sin claves que hablen afuera:** el token de GitHub, las claves de IA y el acceso a Drive viven en `data/secrets/`
-     de cada instalación y no viajan en la copia (ADR-0049): preproducción empieza sin ellas. La guía no las carga salvo que una prueba las
-     necesite: sin ellas, lo que las usa dice que no pudo y todo sigue a mano (RNF-31).
+     de cada instalación y no viajan en la copia (ADR-0049): preproducción empieza sin ellas. La guía no las carga salvo
+     que una prueba las necesite. Al arrancar no se lee ni se escribe ningún pedido de GitHub (los que trae la copia son
+     de producción), aunque haya un token. Sin las claves, lo que las usa dice que no pudo y todo sigue a mano (RNF-31).
 
 7. **El riesgo de datos reales en una versión menos probada:**
    - Es un commit de `main`: pasó la revisión del responsable, la de CI y la firma; lo que le falta es el uso en

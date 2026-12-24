@@ -6,10 +6,11 @@ import type { Database } from "@backend/db/schema";
 import type { FullCatalog } from "@shared/catalog/types";
 import { catalogRows } from "./catalogRows";
 import { catalogVersion } from "./catalogVersion";
+import { databaseId } from "./databaseId";
 
 export const fullCatalogGzip = async (db: Kysely<Database>): Promise<Uint8Array<ArrayBuffer>> => {
   const version = await catalogVersion(db);
   const { rows } = await catalogRows(db, 0);
-  const full: FullCatalog = { version, rows };
+  const full: FullCatalog = { databaseId: await databaseId(db), version, rows };
   return gzipSync(JSON.stringify(full));
 };

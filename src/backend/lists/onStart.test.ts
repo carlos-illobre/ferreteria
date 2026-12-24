@@ -4,11 +4,11 @@ import { readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ListsData } from "@shared/lists/types";
-import { saveIssuesRepo } from "@backend/app/issuesRepoFixtures";
 import { shownAnomalies } from "@backend/app/shownAnomalies";
 import { onStart } from "./onStart";
 import type { ParserContract } from "./parserContract";
-import { csvOf, listsApp, sheetOf, testParser, type ListsApp, type TestRow } from "./testLists";
+import { pendingApp } from "./pendingFixtures";
+import { csvOf, testParser, type ListsApp } from "./testLists";
 
 const { parsers } = vi.hoisted(() => ({ parsers: [] as ParserContract[] }));
 vi.mock("./parsers", () => ({ parsers }));
@@ -28,13 +28,9 @@ const github = (state: string, commentStatus = 201) => {
   );
   vi.stubGlobal("fetch", fetcher);
   vi.stubEnv("GITHUB_ISSUES_TOKEN", "made-up-token");
+  vi.stubEnv("BACKUP_ENVIRONMENT", "produccion");
   return fetcher;
 };
-
-const rows: TestRow[] = [
-  ["B1", "Bulón 1/4", 10],
-  ["B2", "Bulón 3/8", 20],
-];
 
 // The deploy, the next day.
 const started = async (app: ListsApp): Promise<ListsData> => {
@@ -44,23 +40,6 @@ const started = async (app: ListsApp): Promise<ListsData> => {
   return (await app.request("/api/lists/lists")).json() as Promise<ListsData>;
 };
 const anomalies = (app: ListsApp) => app.db.selectFrom("anomaly").select(["type", "closed_at"]).execute();
-
-// A file no parser knows yet, kept pending; its parser asked when isAsked.
-const pendingApp = async (isAsked = false): Promise<ListsApp> => {
-  const app = await listsApp();
-  await saveIssuesRepo(app.db);
-  await app.importSheet(sheetOf("bulonera", rows), { fileName: "Precios Bulonera.csv" });
-  if (isAsked)
-    await app.db
-      .updateTable("supplier_sheet")
-      .set({
-        parser_requested_at: "2026-12-16T15:00:00.000Z",
-        parser_request_state: "waiting",
-        parser_issue_number: 7,
-      })
-      .execute();
-  return app;
-};
 
 // Each test reads its sheets as the server does, each in a process of its own (readBook, RNF-30): slower than the
 // default 5 s under a loaded machine.
@@ -147,6 +126,7 @@ describe("the parser delivered that does not read the sheet (RF-LP-04, ADR-0025 
     ["ADR-0025 §4: GitHub not reachable: it is tried at the next start", () => github("closed", 500)],
     ["ADR-0025 §4: without the token nothing is asked", () => vi.stubGlobal("fetch", vi.fn())],
   ])("%s", async (_, setUp) => {
+    vi.stubEnv("BACKUP_ENVIRONMENT", "produccion");
     setUp();
     const app = await pendingApp(true);
     expect((await started(app)).lists[0]?.parserRequest).toEqual({ on: "16/12", state: "waiting" });

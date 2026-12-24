@@ -406,6 +406,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Escanear con el celular para la compu | `askPhoneScan` (event `phoneScan`) / `ScanForComputer` (on the phone) |
 | Catálogo en el dispositivo | deviceCatalog (`domain/DeviceCatalog`) |
 | Versión del catálogo / «El catálogo cambió» | catalogVersion / `catalogChanged` |
+| Identificador de la base (del catálogo en el dispositivo) | `databaseId` (tabla `database_id`, `renewDatabaseId`) |
 | Importación (de una planilla) | import (`list_import`) |
 | Historial de precios / Cambio de precio | priceHistory (`price-history`) / priceChange (`list_price_change`) |
 | Lector (de planillas) | parser |
@@ -424,6 +425,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Aviso por permiso / Tipo de aviso / Días que se muestra | `PermissionNotice` (`permission_notice`, `openNotice`, `noticesOf`) / `noticeKinds` / `noticeDays` |
 | Copia de seguridad / Tipo de copia (frecuente, diaria… hecha a mano) / Ambiente | backup / `BackupCopyKind` / `BackupEnvironment` (`BACKUP_ENVIRONMENT`) |
 | Ambiente de una instalación (también preproducción) / De cuál restaura / «Este ambiente no hace copias» / Bajar una copia | `InstallEnvironment` (`installEnvironmentOf`) / `restoredEnvironmentOf` / `noCopies` (`BackupConnection`) / `bajar` (`downloadCopy`) |
+| Qué instalación es, para la pantalla (la del negocio o pruebas, preproducción, desconocida) / Quién puede hacer qué ahora, para restaurar | `installation` (`usual`, `preproduction`, `unknown`; `installationNow`) / `accessNow` (`readAccessNow`) |
 | Operación de copia (copia, prueba de restauración, restauración, alerta) / Una sola a la vez | `backup_run` (`BackupOperation`) / `startBackupRun` (`busy`) |
 | Ajustes de las copias | `backupSettings` (`readBackupSettings`, `backupSettingRange`) |
 | Motivo de una falla de las copias / Alerta | `backupReasons` (`reportBackupProblem`) / operation `alert` |

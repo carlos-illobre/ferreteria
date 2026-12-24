@@ -3,6 +3,7 @@
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { bumpCatalogVersion } from "@backend/app/bumpCatalogVersion";
+import { databaseId } from "@backend/app/databaseId";
 import type { TestApp } from "@backend/app/testApp";
 import type { CatalogChanges, CatalogScreenData, FullCatalog } from "@shared/catalog/types";
 import { seededApp } from "@backend/app/seededApp";
@@ -18,7 +19,7 @@ describe("the rows changed since a version (ADR-0029 §2)", () => {
     const app = await seededApp();
     const all = await changes(app, 0);
     expect([all.version, all.rows.length, all.deletedIds]).toEqual([1, 8, []]);
-    expect(await changes(app, 1)).toEqual({ version: 1, rows: [], deletedIds: [] });
+    expect(await changes(app, 1)).toMatchObject({ version: 1, rows: [], deletedIds: [] });
     await bump(app, ids.wrench);
     const after = await changes(app, 1);
     expect([after.version, after.rows.map(({ id }) => id)]).toEqual([2, [ids.wrench]]);
@@ -46,7 +47,7 @@ describe("the rows changed since a version (ADR-0029 §2)", () => {
       .where("id", "=", provisionalId)
       .execute();
     await bump(app, provisionalId);
-    expect(await changes(app, 2)).toEqual({ version: 3, rows: [], deletedIds: [provisionalId] });
+    expect(await changes(app, 2)).toMatchObject({ version: 3, rows: [], deletedIds: [provisionalId] });
     expect((await changes(app, 0)).rows.map(({ id }) => id)).not.toContain(provisionalId);
   });
 
@@ -72,7 +73,11 @@ describe("the whole catalog (ADR-0029 §4, RF-LP-19)", () => {
     const full = JSON.parse(gunzipSync(bytes).toString()) as FullCatalog;
     expect(response.headers.get("Content-Type")).toBe("application/gzip");
     expect(response.headers.get("Content-Length")).toBe(String(bytes.byteLength));
-    expect(full).toEqual({ version: 2, rows: (await changes(app, 0)).rows });
+    expect(full).toEqual({
+      databaseId: await databaseId(app.db),
+      version: 2,
+      rows: (await changes(app, 0)).rows,
+    });
     expect(full.rows).toHaveLength(9);
   });
 });
