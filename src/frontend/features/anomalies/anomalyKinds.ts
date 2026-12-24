@@ -8,7 +8,11 @@ export interface KindLook {
   icon: IconName;
   tile: "urgent" | "danger" | "muted";
   pill: "urgent" | "error" | "outline";
+  // What the comment's example says, when the business one does not fit.
+  hint?: string;
 }
+
+const hint = "Por ejemplo: qué se hizo, o por qué está bien";
 
 const urgent = { tile: "urgent", pill: "urgent" } as const;
 
@@ -21,4 +25,9 @@ export const anomalyKinds: Record<AnomalyKind, KindLook> = {
   order: { label: "Pedido", icon: "truck", ...urgent },
   // RF-GE-10: the photos for the AI test, to check.
   photos: { label: "Fotos", icon: "camera", tile: "muted", pill: "outline" },
+  // RF-AN-03 RF-AN-04: the kinds of other permissions: a suspicious request or a changed record, the backups, and the
+  // app's unexpected errors.
+  security: { label: "Seguridad", icon: "shield-x", tile: "danger", pill: "error", hint },
+  backup: { label: "Copias", icon: "archive", ...urgent, hint },
+  error: { label: "Errores", icon: "bug", tile: "danger", pill: "error", hint },
 };

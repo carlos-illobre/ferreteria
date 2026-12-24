@@ -919,3 +919,18 @@ Las entradas no hablan del producto, solo del proceso.
   con el mismo permiso, la confirmación, la prueba y el aviso («Pasarlo a Claves»).
 - **Le gustó:** aprobó de a una, y sin pedir cambios, Anomalías por permiso, Procesos, Actividad y los dos cambios de
   Claves que salieron de la auditoría.
+
+## Entrada 69 — La franja de preproducción, también antes de entrar
+
+- **Decisión del dueño:** había aprobado que la franja se viera solo con sesión. La auditoría de seguridad mostró que
+  eso contradecía su propio requisito («todas sus pantallas»), y eligió mostrarla también en la pantalla de entrada
+  («Mostrarla al entrar»).
+- **Decisión de proceso:** una prueba salteada para que los chequeos den verde no se acepta, aunque el agente explique
+  por qué: se busca la causa y se repone antes de ofrecer el PR.
+
+## Entrada 70 — Las pruebas completas, solo en GitHub
+
+- **Decisión de proceso:** el dueño pidió varias veces lanzar más agentes. Con ocho a la vez, la máquina ya tenía ocho
+  veces más trabajo que procesadores, y las pruebas empezaban a fallar por lentitud. En lugar de sumar agentes,
+  aprobó que las pruebas completas corran solo en GitHub («si, dejalas solo en GitHub»); en la máquina quedan la
+  revisión del código y las pruebas de lo que cambió. Un PR se sigue ofreciendo solo con todo en verde.

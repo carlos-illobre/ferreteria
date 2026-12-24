@@ -32,11 +32,11 @@ const github = (state: string, commentStatus = 201) => {
   return fetcher;
 };
 
-// The deploy, the next day.
+// The deploy, the next day: the start, then what it left for once the server listens.
 const started = async (app: ListsApp): Promise<ListsData> => {
   const next = "2026-12-17T15:00:00.000Z";
   app.setNow(next);
-  await onStart({ db: app.db, filesDir: app.filesDir, clock: () => new Date(next) });
+  await onStart({ db: app.db, filesDir: app.filesDir, clock: () => new Date(next) }).then((later) => later());
   return (await app.request("/api/lists/lists")).json() as Promise<ListsData>;
 };
 const anomalies = (app: ListsApp) => app.db.selectFrom("anomaly").select(["type", "closed_at"]).execute();

@@ -103,3 +103,62 @@ test("empty after filtering", async ({ page }) => {
   await page.getByRole("menuitem", { name: "Hoy" }).click();
   await shot(page, "anomalies-none");
 });
+
+// RF-AN-02 RF-AN-04 RF-AN-07 ADR-0052: the kinds each person sees by their permissions (the sample account sees them
+// all): errors with how many times and the detail for whoever fixes the application, security and backup ones.
+const permissionKinds = [
+  ["Error inesperado en el servidor", "anomalies-server-error"],
+  ["Error inesperado en la pantalla", "anomalies-screen-error"],
+  ["Otros errores de pantalla", "anomalies-other-screen-errors"],
+  ["Pedido que la pantalla no ofrece", "anomalies-suspicious-request"],
+  ["Demasiados reportes de errores desde una cuenta", "anomalies-too-many-reports"],
+  ["Registro cambiado por fuera de la aplicación", "anomalies-changed-outside"],
+  ["Una copia achicó mucho", "anomalies-backup-shrank"],
+  ["Falló una copia de seguridad", "anomalies-backup-failed"],
+  ["La prueba de restauración falló", "anomalies-restore-test-failed"],
+] as const;
+
+for (const [title, name] of permissionKinds) {
+  test(`kind: ${name}`, async ({ page }) => {
+    await openAnomalies(page);
+    await openRow(page, title);
+    await page.getByText(title).last().waitFor();
+    await shot(page, name);
+  });
+}
+
+test("kind: detail for whoever fixes the application", async ({ page }) => {
+  test.skip(isPhone());
+  await openAnomalies(page);
+  await openRow(page, "Error inesperado en el servidor");
+  await page.getByText("Detalle para quien arregla la aplicación").last().click();
+  await page.getByText("POST /api/sell/charge · 500").scrollIntoViewIfNeeded();
+  await shot(page, "anomalies-server-error-detail");
+});
+
+// RF-AN-01: Seguridad is under «Más»; chosen there, it gets its chip.
+test("chip Seguridad", async ({ page }) => {
+  await openAnomalies(page);
+  await page.getByRole("button", { name: /^Más\s*\d/ }).click();
+  await page.getByRole("menuitem", { name: /Seguridad/ }).click();
+  await shot(page, "anomalies-security");
+});
+
+// RF-US-29: a kind only one permission reviews asks to confirm who marks it reviewed, back from Google.
+test("review that asks to confirm", async ({ page }) => {
+  await page.addInitScript(() => {
+    const kept = { path: "/api/anomalies/resolve", body: '{"id":"s1","way":"main","comment":""}', key: "k" };
+    sessionStorage.setItem("/|powerAction", JSON.stringify([kept]));
+  });
+  await open(page, "/anomalies?google=notConfirmed", { ready: "Llegó una planilla que no sabemos leer" });
+  await page.getByRole("dialog", { name: "Confirmá que sos vos" }).waitFor();
+  await shot(page, "anomalies-confirm");
+});
+
+// RF-AN-01: with more than five kinds, the chips fit in one row and the rest go under «Más» (a sheet on the phone).
+test("more kinds", async ({ page }) => {
+  await openAnomalies(page);
+  await page.getByRole("button", { name: /^Más\s*\d/ }).click();
+  await page.getByRole("menuitem", { name: /Seguridad/ }).waitFor();
+  await shot(page, "anomalies-more-kinds");
+});

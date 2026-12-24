@@ -3,6 +3,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { catalogReader } from "@domain/DeviceCatalog/deviceCatalog";
 import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
+import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import type { PermissionId } from "@modules/access/shared/types";
 import type { SignedInAccount } from "@shared/login/types";
 import { answerConfirm, confirmAgain, hasPendingActions } from "./confirmAgain";
@@ -41,6 +43,7 @@ beforeEach(() => {
   screenReload.value = 0;
 });
 afterEach(() => {
+  toastList.value = [];
   answerConfirm(false);
   vi.unstubAllGlobals();
   vi.clearAllMocks();
@@ -118,5 +121,15 @@ describe("followAccount", () => {
     followAccount(nobody, account(first, seller));
     expect(hasPendingActions()).toBe(true);
     expect(frameAlerts.powerConfirm.value).toBe("ask");
+  });
+
+  it("RF-GE-05 ADR-0049 §3.1 (S3 PAN-1): another account finds no «Reintentar» of the one before; the same account keeps it", () => {
+    const retry = vi.fn(async () => true);
+    followAccount(nobody, account(first, seller));
+    showFailure({ text: "No se pudo borrar la clave", retriedText: "Clave borrada.", onRetry: retry });
+    followAccount({ email: first, permissions: new Set(seller) }, account(first, seller));
+    expect(toastList.value).toHaveLength(1);
+    followAccount({ email: first, permissions: new Set(seller) }, account(second, seller));
+    expect([toastList.value, retry.mock.calls]).toEqual([[], []]);
   });
 });

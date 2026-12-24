@@ -182,10 +182,21 @@
 ### P-14 Reportes
 - **Muestra:** selector de período (día/semana/mes/año); gráfico de ventas; indicadores de RF-RE-02; costos fijos y resultado.
 - **Acciones:** cambiar período · tocar un indicador para ver el detalle.
+- **Anomalías abiertas** (en «El negocio»): el recuadro está solo si la persona ve algún tipo de anomalía (RF-RE-02).
 
 ### P-15 Anomalías
 - **Muestra:** lista (abiertas primero) con tipo, descripción, fecha, usuario; filtros por tipo y fecha.
 - **Acciones:** abrir la operación de origen · marcar revisada con comentario.
+- **Por permiso** (RF-AN-04 a RF-AN-07): cada persona ve solo los tipos que sus permisos dejan ver, con un chip por
+  tipo («Seguridad», «Copias», «Errores» se suman a los del negocio); el SuperAdministrador, solo los suyos
+  (seguridad y copias), y «Todo en orden» si no hay ninguno. Los chips entran en una fila: con más de cinco tipos,
+  los primeros cuatro, en su orden de siempre, tienen el suyo (lo que cuentan no los mueve) y el resto va en «Más» (con cuántas hay; abre la lista, en el celular
+  una hoja), y el elegido siempre tiene su chip; debajo, cuántas hay en la lista y la fecha. Lo que se repite muestra «12 veces · la última, hoy 10:05» (en el renglón, «12 veces ·
+  hoy 10:05») y su origen dice la primera vez y la última. Los errores y los de seguridad dicen qué pasó en palabras,
+  sus datos y «Detalle para quien arregla la aplicación», cerrado. Un tipo que revisa un permiso exclusivo avisa «Te
+  vamos a pedir que confirmes que sos vos.» y, al marcarla revisada, pide confirmar (RF-US-29). Quien ve un tipo y no
+  lo revisa no tiene comentario ni «Marcar revisada»: «Podés verla. Marcarla revisada lo hace quien tiene «Resolver
+  anomalías».».
 
 ### P-16 Administración
 - **Muestra:** parámetros agrupados por módulo con valor actual e inicial; usuarios autorizados, cada uno con sus
@@ -194,6 +205,10 @@
 - **Acciones:** cambiar un parámetro (validado) · agregar o quitar correos autorizados (el de alguien con un rol
   fijo, solo con «Quitar cuentas con rol fijo») · dar o quitar roles a una persona, también a uno mismo, cada uno
   con su permiso (los fijos, con los exclusivos); en el renglón propio, SuperAdministrador no se desmarca (RF-US-20).
+- **Fotos para la prueba de IA** (RF-GE-10, solo con `params.edit`, cuando están guardadas): su aviso arriba («Ya
+  están las fotos para la prueba de IA…») y una tarjeta arriba de las copias (sin la lista de correos, arriba de
+  los parámetros; en el celular, siempre arriba de los parámetros) con cuántas hay de cada clase y «Revisar las fotos», que abre el panel con las 20, por clase, cada una
+  con su foto y lo que se cargó.
 - **Copias de seguridad** (CU-20, solo con `backups.manage`): una tarjeta arriba de «Quién puede entrar» (en el
   celular, entre los parámetros y la lista de correos) con cómo están conectadas («Drive conectado», «Sin
   conectar», «Sin configurar»; nunca el correo), la última copia y la próxima, «Mové la carpeta…» hasta la primera
@@ -234,8 +249,12 @@
 - **Acciones:** cargar · reemplazar (también la que está en el servidor) · borrar (pregunta antes). Cargar y
   reemplazar piden la clave en un campo oculto y la prueban antes de guardarla («Probar y guardar»); todo pide
   confirmar que sos vos (RF-US-29). Sin Deshacer.
-- **Estados:** clave rechazada por el servicio (no se guarda y dice por qué) · sin el proyecto de los pedidos (pide
-  cargarlo antes en Administración, con «Ir a Administración») · sin claves cargadas.
+- **Estados:** clave rechazada por el servicio (no se guarda y dice por qué) · no se pudo guardar (sin conexión o
+  falla del servidor: lo dice la ventana, que queda con la clave, y «Probar y guardar» la manda otra vez; nunca un
+  aviso con «Reintentar») · sin el proyecto de los pedidos (pide cargarlo antes en Administración, con «Ir a
+  Administración») · sin claves cargadas.
+- **Al cerrar la ventana de carga** (Cancelar, ✕, Esc, al ir a Google a confirmar o al esconderse la página) la clave
+  escrita se va con ella (ADR-0049 §3).
 
 ### P-24 Procesos
 - **Muestra:** la lista de los diagramas BPMN de los procesos del negocio, con nombre, descripción y quién lo cambió
@@ -342,6 +361,8 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-RE-03 | P-13, P-16 | «Anotar un costo fijo»; recurrentes; categorías en el grupo Costos fijos |
 | RF-RE-04 | Sin pantalla | Montos nominales |
 | RF-AN-01 a RF-AN-03 | P-15, P-16 | Lista con filtros por tipo y fecha; revisar con comentario; umbrales en Avisos |
+| RF-AN-04 a RF-AN-07 | P-15, P-14 | Cada uno ve sus tipos; «12 veces · la última…»; revisar con confirmación; sin «Marcar revisada» si solo la ve |
+| RF-GE-10 | P-16 | «Fotos para la prueba de IA» con `params.edit` y su aviso |
 | RF-CF-01 | P-17 | Animaciones y colores, por usuario |
 | RF-CF-02 a RF-CF-04 | P-16 | Parámetros por grupo |
 | RF-CF-16 | P-23, P-16 | Claves de servicios: cargar, reemplazar y borrar, nunca mostradas; «Datos públicos» en los parámetros |

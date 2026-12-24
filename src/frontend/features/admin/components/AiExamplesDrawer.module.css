@@ -1,0 +1,42 @@
+/* RF-GE-10: the photos for the AI test by kind, one under the other, coming up in turn; each photo over what was typed. */
+@layer components {
+  .sections {
+    display: grid;
+    gap: var(--s5);
+  }
+  .note {
+    margin: 0;
+  }
+  .section {
+    display: grid;
+    gap: var(--s2);
+    animation: photos-up 360ms var(--ease) both;
+  }
+  .section:nth-of-type(2) {
+    animation-delay: 60ms;
+  }
+  .section:nth-of-type(n + 3) {
+    animation-delay: 120ms;
+  }
+  @keyframes photos-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  .examples {
+    display: grid;
+    gap: var(--s2);
+  }
+  .example {
+    display: grid;
+    gap: var(--s3);
+  }
+  .photo {
+    width: 100%;
+    max-height: 420px;
+    object-fit: contain;
+    border-radius: var(--radius);
+    background: var(--sunken-2);
+  }
+}

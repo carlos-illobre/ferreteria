@@ -7,6 +7,7 @@
 import { signal } from "@preact/signals";
 import { isTopPage } from "@lib/frame/isTopPage";
 import { HttpError } from "@lib/http/HttpError";
+import { dropFailures } from "@modules/ui-kit/client/ui/Toast/dropFailures";
 import { useViewport } from "@modules/ui-kit/client/ui/useViewport/useViewport";
 import { myPermissions } from "@domain/Access/myPermissions";
 import { canDo } from "@domain/Access/canDo";
@@ -71,6 +72,7 @@ const goHome = (): void => {
 // RF-US-31: the account was taken away (Administración): the device forgets what «Salir» would take (RNF-29), all
 // of it before leaving, and opens Ingreso. It may hear it from a request and from the event channel at once.
 const leaveRemoved = async (): Promise<void> => {
+  dropFailures();
   forgetKeptSale();
   await forgetCatalog();
   if (isTopPage()) toIngreso();
@@ -137,8 +139,10 @@ const ensureLoaded = (): void => {
 };
 
 // «Salir»: the session ends on the server too; without connection, the screen leaves all the same. RNF-29: what
-// the user left in the browser (the sale in progress, the catalog with its costs) goes with it.
+// the user left in the browser (the sale in progress, the catalog with its costs) goes with it; so does every save
+// left to retry, which would go in the name of whoever comes in next (S3 PAN-1).
 const signOut = (): void => {
+  dropFailures();
   forgetKeptSale();
   void forgetCatalog();
   void deleteSession().catch(() => undefined);

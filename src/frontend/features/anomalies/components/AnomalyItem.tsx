@@ -1,9 +1,10 @@
-// CU-03 RF-AN-01 RF-LP-02
+// CU-03 RF-AN-01 RF-AN-06 RF-LP-02
 import type { JSX } from "preact";
 import { ListItem, Pill, Tile, type IconName } from "@modules/ui-kit/client/ui/index";
 import type { Anomaly } from "@shared/anomalies/types";
 import type { ParserRequest } from "@shared/lists/types";
 import { anomalyKinds } from "../anomalyKinds";
+import { repeatsText } from "../repeatsText";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 
 export interface AnomalyItemProps {
@@ -37,7 +38,8 @@ const KindPill = ({ anomaly }: { anomaly: Anomaly }): JSX.Element => {
   );
 };
 
-// One anomaly: its kind, what happened and when; a reviewed one is struck through.
+// One anomaly: its kind, what happened and when (one that repeats, how many times and the last one, RF-AN-06); a
+// reviewed one is struck through.
 export const AnomalyItem = ({ anomaly, isOpen, onOpen }: AnomalyItemProps): JSX.Element => {
   const look = anomalyKinds[anomaly.kind];
   const end = (
@@ -49,7 +51,7 @@ export const AnomalyItem = ({ anomaly, isOpen, onOpen }: AnomalyItemProps): JSX.
       ) : (
         <KindPill anomaly={anomaly} />
       )}
-      <span class={text.quieter}>{anomaly.when}</span>
+      <span class={text.quieter}>{anomaly.repeats ? repeatsText(anomaly.repeats, true) : anomaly.when}</span>
     </>
   );
   return (
