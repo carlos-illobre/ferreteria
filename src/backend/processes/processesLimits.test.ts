@@ -25,8 +25,8 @@ const keptAfter = async (app: TestApp, saves: number): Promise<number> => {
 };
 
 describe("Procesos' numbers", () => {
-  it("RF-PN-13: «Versiones anteriores que se guardan» starts at 20, minimum 0, in the parameters", () => {
-    expect(paramCatalog.diagramVersions).toEqual({ initial: 20, min: 0 });
+  it("RF-PN-13: «Versiones anteriores que se guardan» starts at 20, from 0 to 50, in the parameters", () => {
+    expect(paramCatalog.diagramVersions).toEqual({ initial: 20, min: 0, max: 50 });
   });
 
   it("RF-PN-13: the versions of «Parámetros» rule each save", async () => {

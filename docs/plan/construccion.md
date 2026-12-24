@@ -2904,7 +2904,7 @@ RF-PN-21, CU-22; ADR-0051 §4 y §6 a §8) — L · hecha
   Mostrador; sigue: Evento de fin «Vendido»»).
 
 **D10 · Diseño: Procesos y sus números** (CU-22, RF-PN-01, RF-PN-05 a RF-PN-11, RF-PN-13, RF-PN-16, RF-PN-17) — M ·
-pendiente
+hecha
 - **Depende de:** W4 (los permisos, para el menú) y W7. U5 mergeada; no abre PR mientras U1, U2, U5 o U6 están abiertas.
 - **Lee:** el [mapa de pantallas](../ux/mapa-de-pantallas.md) (P-24, P-16), `docs/ux/lineamientos.md`, CU-22,
   procesos.md, ADR-0051 §1 y §3; `features/roles/` (una pantalla de «Más» con permisos), `features/admin/components/`
@@ -2934,7 +2934,7 @@ pendiente
 - **Listo cuando:** el responsable aprueba las capturas y los videos, y las visuales nuevas están.
 
 **W9 · Pantallas de Procesos conectadas** (RF-PN-01, RF-PN-06 a RF-PN-12, RF-PN-16, RF-PN-21, RF-GE-02, RF-GE-04, CU-22)
-— L · hecha
+— L · pendiente
 - **Depende de:** D10 y W4. U5 mergeada; no abre PR mientras U1, U2, U5 o U6 están abiertas.
 - **Lee:** CU-22, ADR-0051 §3, §4 y §10, ADR-0027 §3; `features/processes/`, `src/shared/processes/`,
   `src/modules/bpmn/README.md`; `lib/http`, `saveOrRetry`, `sendWithUndo`, `sessionValue`; `tools/bundle-size/check.mjs`.

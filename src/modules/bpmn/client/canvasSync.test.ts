@@ -42,6 +42,18 @@ describe("canvasSync", () => {
     expect(canvasSync(state, { model, seen: model, size, isEdit: true })).toBeNull();
   });
 
+  it("RF-PN-16: with a readable scale, opens no smaller than it", () => {
+    const small = { width: 200, height: 600 };
+    const next = canvasSync(openCanvas(model), {
+      model,
+      seen: null,
+      size: small,
+      isEdit: false,
+      readable: 0.9,
+    });
+    expect(next?.view.scale).toBe(0.9);
+  });
+
   it("fits the viewer again when the size changes", () => {
     expect(canvasSync(openCanvas(model), { model, seen: model, size, isEdit: false })?.view).toEqual(fitted);
   });
