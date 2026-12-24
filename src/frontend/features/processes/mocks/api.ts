@@ -1,7 +1,7 @@
 // CU-22: the mock backend of Procesos (ADR-0046), answered in memory for pnpm dev, the previews, the visual tests and
 // the store's tests. The diagrams are processesMockData's; this tab's «mock-processes» set to «empty» starts with none
 // (the invitation to draw the first), to «full» refuses one more (S6 SRV-2) and to «unreadable» brings a drawing the
-// device cannot read (S6 UI-3). Each answer is what the server answers (ADR-0051 §4), refusals included.
+// device cannot read (S6 UI-3); «changed» makes a rename find it renamed by someone else (S6 SRV-6). Each answer is what the server answers (ADR-0051 §4), refusals included.
 import { securityLimits } from "@shared/security/securityLimits";
 import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import { HttpError } from "@lib/http/HttpError";
@@ -123,7 +123,10 @@ export const renameDiagram = async ({
   if (isTaken(name, id)) throw refusal(409, "diagram_name_taken", "Ya hay un diagrama con ese nombre.");
   const row = find(id)?.row;
   if (!row) throw refusal(404, "diagram_not_found", "The diagram is not there.");
-  const isAsRead = row.version === version && row.name === read.name && row.description === read.description;
+  // With «mock-processes» set to «changed», someone else renamed it first (S6 SRV-6).
+  const isChanged = sessionValue.read("mock-processes") === "changed";
+  const isAsRead =
+    !isChanged && row.version === version && row.name === read.name && row.description === read.description;
   if (!isAsRead) throw refusal(409, "diagram_changed", "The diagram changed.");
   Object.assign(row, { name, description, updatedBy: "Usuario de prueba", updatedWhen: now });
   return { id, version };
