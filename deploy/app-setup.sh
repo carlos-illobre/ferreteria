@@ -47,11 +47,11 @@ first_email() {
   hex=$(printf '%012x' "$(date +%s%3N)")
   rnd=$(openssl rand -hex 10)
   id=${hex:0:8}-${hex:8:4}-7${rnd:0:3}-$(printf '%x' $(((0x${rnd:3:1} & 3) | 8)))${rnd:4:3}-${rnd:7:12}
-  "$DEPLOY_DIR/sql.sh" "insert into authorized_user (id, email, created_at, last_seen_at, removed_at)
+  "$DEPLOY_DIR/sql.sh" --instalacion "$APP_NAME" "insert into authorized_user (id, email, created_at, last_seen_at, removed_at)
     select ?, ?, ?, null, null where not exists (select 1 from authorized_user)" \
     "$id" "$EMAIL" "$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)" >/dev/null
   # DEP-4: a removed account's leftover rows hold nothing, as in src/backend/roles/onStart.ts.
-  "$DEPLOY_DIR/sql.sh" "insert into user_role (user_id, role_id)
+  "$DEPLOY_DIR/sql.sh" --instalacion "$APP_NAME" "insert into user_role (user_id, role_id)
     select authorized_user.id, role.id from authorized_user, role
     where authorized_user.email = ? and authorized_user.removed_at is null and role.id in ('superAdmin', 'admin')
     and not exists (select 1 from user_role join authorized_user as holder on holder.id = user_role.user_id
