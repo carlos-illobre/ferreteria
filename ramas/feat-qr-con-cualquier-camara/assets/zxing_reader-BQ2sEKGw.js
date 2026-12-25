@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-qr-con-cualquier-camara/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
