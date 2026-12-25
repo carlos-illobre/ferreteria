@@ -957,3 +957,14 @@ Las entradas no hablan del producto, solo del proceso.
   lee su documentación y se cita.
 - **Decisión de proceso:** dos PR en verde por separado rompieron `main` al juntarse, sin chocar en ningún archivo.
   Antes de ofrecer varios para mergear seguidos, se prueban juntos.
+
+## Entrada 73 — Entrar es escanear y poner la huella, nada más
+
+- **Corrección:** crear un rol común pedía confirmar quién era. El dueño lo marcó: «¿no se supone que solo pide
+  autorización para aquellos permisos críticos?». El requisito ya lo decía y el código no lo cumplía; ninguna prueba
+  recorría una instalación nueva con una sola cuenta.
+- **Corrección:** el QR de la computadora solo lo entendía el lector de Ferrebress, y el dueño lo leyó con la cámara
+  común, como cualquier QR. Quiere escanear una vez, poner la huella y entrar.
+- **Decisión del dueño:** «una huella loguea si el gmail asociado a esa huella fue autorizado en la app, nada más». No
+  quiso que otra huella apruebe las nuevas ni preguntas extra al entrar, sabiendo los riesgos.
+- **Le gustó:** la confirmación de los cambios críticos con la huella del celular; la aprobó a la primera.
