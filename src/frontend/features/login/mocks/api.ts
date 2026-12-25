@@ -13,7 +13,6 @@ import type {
 } from "@modules/signin/shared/types";
 import type { Installation, InstallationAnswer, SignedInAccount } from "@shared/login/types";
 import { securityLimits } from "@shared/security/securityLimits";
-import { computerLink } from "../computerLink";
 import type { ComputerQr, ConfirmQr } from "../computerQr";
 import { qrPath } from "../qrPath";
 
@@ -45,10 +44,12 @@ export const getGoogleSignIn: (device: Device) => Promise<GoogleResult> = async 
 
 // RF-US-02 on the computer: the sample code; the first one starts at 0:44 (lineamientos [OK]).
 let codes = 0;
-const sampleCode = (): string => String(codes).padStart(22, "AbCdEfGhIjKlMnOpQrSt-_");
+// Of an invented site, the same wherever the previews run: its drawing never changes, and scanned it opens nothing.
+const sampleLink = (): string =>
+  `https://ferrebress.ejemplo.com/#qr=${String(codes).padStart(22, "AbCdEfGhIjKlMnOpQrSt-_")}`;
 export const saveComputerCode = async (): Promise<ComputerQr> => {
   codes += 1;
-  const drawing = await qrPath(computerLink.of(sampleCode()));
+  const drawing = await qrPath(sampleLink());
   return { ...drawing, secret: "sample", seconds: codes === 1 ? 44 : securityLimits.computerCodeSeconds };
 };
 
@@ -61,7 +62,7 @@ const afterRead = (): Promise<CodeStep> => {
   return mockDelay<CodeStep>(1600, confirming() === "refused" ? "refused" : "approved");
 };
 export const saveConfirmCode = async (): Promise<ConfirmQr> => ({
-  ...(await qrPath(computerLink.of(sampleCode()))),
+  ...(await qrPath(sampleLink())),
   secret: "sample",
   seconds: securityLimits.computerCodeSeconds,
   hasFingerprint: confirming() !== "noFingerprint",
