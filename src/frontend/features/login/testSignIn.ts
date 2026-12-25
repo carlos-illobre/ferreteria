@@ -1,5 +1,7 @@
 // Tests only (ADR-0046): runs a hook of Ingreso as the screen does, at the site's address with the given query and without a
 // page; keeps its latest answer, where it sent the user, and how to take it off the screen.
+// Loaded beforehand: the code is drawn as soon as it comes, also with fake timers.
+import "uqr";
 import { h, render } from "preact";
 import { LocationProvider, type useLocation } from "preact-iso";
 import { vi } from "vitest";
@@ -23,8 +25,9 @@ export const testHook = <T>(hook: () => T, query: Record<string, string> = {}): 
   return { latest: () => ran[ran.length - 1] as T, route, unmount: () => render(null, container) };
 };
 
-// A fake localStorage and sessionStorage, so what the device and the tab remember last the test.
-export const fakeStorage = (): void => {
+// A fake page: Ingreso in sight, with a localStorage and a sessionStorage, so what the device and the tab remember last
+// the test.
+export const fakePage = (): void => {
   for (const name of ["localStorage", "sessionStorage"]) {
     const kept = new Map<string, string>();
     vi.stubGlobal(name, {
@@ -33,4 +36,10 @@ export const fakeStorage = (): void => {
       removeItem: (key: string) => kept.delete(key),
     });
   }
+  // Ingreso's own page, in sight.
+  vi.stubGlobal("location", new URL("https://ferrebress.ejemplo.com/"));
+  vi.stubGlobal("document", Object.assign(new EventTarget(), { visibilityState: "visible" }));
+  const page = new EventTarget();
+  vi.stubGlobal("addEventListener", page.addEventListener.bind(page));
+  vi.stubGlobal("removeEventListener", page.removeEventListener.bind(page));
 };

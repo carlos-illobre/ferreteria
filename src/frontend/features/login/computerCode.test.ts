@@ -7,8 +7,7 @@ import { securityLimits } from "@shared/security/securityLimits";
 import * as api from "./api";
 import type { ComputerCode } from "./components/useComputerCode";
 import { useSignInCode } from "./components/useSignInCode";
-import { qrSample } from "./mocks/qrSample";
-import { testHook, type TestHook } from "./testSignIn";
+import { fakePage, testHook, type TestHook } from "./testSignIn";
 
 vi.mock("./mocks/api", { spy: true });
 
@@ -32,9 +31,13 @@ const showing = async (): Promise<TestHook<ComputerCode>> => {
   return hook;
 };
 
-beforeEach(() => vi.useFakeTimers());
+beforeEach(() => {
+  vi.useFakeTimers();
+  fakePage();
+});
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   vi.mocked(api.waitComputerCode).mockReset();
   vi.clearAllMocks();
 });
@@ -44,15 +47,16 @@ describe("the code and its countdown", () => {
     const hook = await showing();
     expect(hook.latest()).toMatchObject({
       left: 44,
-      modules: qrSample.first,
       isRenewing: false,
       isRead: false,
     });
+    const { modules: first } = hook.latest();
+    expect(first).not.toBe("");
     await vi.advanceTimersByTimeAsync(44_000);
     expect(hook.latest()).toMatchObject({ left: lasts, share: 1, isRenewing: true });
     await vi.advanceTimersByTimeAsync(300);
     expect(hook.latest().isRenewing).toBe(false);
-    expect(hook.latest().modules).toMatch(/M22 22h5v5h-5z/);
+    expect(hook.latest().modules).not.toBe(first);
     expect(api.saveComputerCode).toHaveBeenCalledTimes(2);
     hook.unmount();
   });

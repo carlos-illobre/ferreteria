@@ -5,12 +5,16 @@
   desde Administración. Quitar el correo de alguien que tiene un rol fijo pide además un permiso exclusivo del
   SuperAdministrador (RF-US-20).
 - **RF-US-02** `[SI]` La huella se usa **solo en el celular** (la laptop no tiene lector).
-  Login en la laptop: la pantalla muestra un **QR** de un solo uso que se renueva periódicamente; al
-  escanearlo con el celular, este muestra **qué compu lo pidió** (navegador, sistema, la hora en que lo pidió y si
-  está en la misma red que el celular; el lugar no, porque saberlo exige un servicio de terceros) y pregunta
-  «¿Sos vos en esa compu?» (con el título «Confirmá la compu»). Con «Sí, soy yo» pide la huella y la laptop queda logueada; con «No, cancelar» la
-  laptop no entra. Así, un código que otra persona hace llegar al celular (por mensaje o en otra pantalla) no le
-  abre a esa persona la sesión sin que el dueño del celular lo note. El celular lee el código desde el ingreso o, ya adentro, desde «Más», «Escanear código QR». La laptop también ofrece "Continuar con Google". Referencia funcional: [`../ux/referencias/login-laptop.webp`](../ux/referencias/login-laptop.webp).
+  Login en la laptop: la pantalla muestra un **QR** de un solo uso que se renueva periódicamente. **Se lee con
+  cualquier cámara del celular** (la del teléfono, o «Escanear código QR» de Ferrebress en el ingreso o en «Más»): es
+  un enlace que abre Ferrebress, que pide la huella en el momento y, si es válida, la laptop queda logueada. **Un
+  escaneo, una huella, nada más:** la huella sirve si la cuenta de Google a la que pertenece está autorizada. Mientras
+  tanto el celular muestra qué compu lo pidió (navegador, sistema, la hora y si está en su misma red; el lugar no, porque
+  saberlo exige un servicio de terceros), con «Cancelar». Si la huella se cancela, o el navegador quiere un toque antes,
+  queda el botón «Poner la huella». **Lo que falte se hace en el camino**, con la misma compu mientras el código sirva:
+  sin sesión en ese celular, entrar con Google; sin huella, registrarla (RF-US-33). Un código vencido, ya usado o de otro
+  sitio lo dice y hay que escanear de nuevo. Abrir el enlace sin sesión (una vista previa) no hace nada ni gasta el
+  código. La laptop también ofrece "Continuar con Google". Referencia funcional: [`../ux/referencias/login-laptop.webp`](../ux/referencias/login-laptop.webp).
 - **RF-US-03** `[SI]` Lo que cada usuario puede ver y hacer lo deciden sus **roles** (RF-US-15 a RF-US-30, RF-US-32 y
   RF-US-33).
 - **RF-US-04** `[SI]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas.
@@ -144,8 +148,8 @@
   quitar Administrador o SuperAdministrador, cambiar los roles de un Administrador, cambiar el rol Administrador y
   quitar la cuenta de alguien con un rol fijo, [permisos.md](permisos.md)) pide confirmar justo antes, **siempre con la huella de su celular**:
   - **En el celular**, la huella otra vez.
-  - **En la compu**, la pantalla muestra un código QR; la persona lo lee con su celular («Escanear código QR», en el
-    ingreso o en «Más»), el celular dice que va a confirmar un cambio en esa compu, con el navegador, el sistema, la
+  - **En la compu**, la pantalla muestra un código QR; la persona lo lee con cualquier cámara de su celular
+    (RF-US-02), el celular dice que va a confirmar un cambio en esa compu, con el navegador, el sistema, la
     hora y si está en su misma red, y pregunta «¿Estás haciendo un cambio en esa compu?». Con «Sí, lo pedí yo» pone la
     huella y el cambio se guarda solo en la compu, sin salir de la pantalla ni perder lo escrito. Con «No, cancelar»
     no se confirma nada y la compu lo dice. El código vale 60 s, sirve una sola vez, y solo lo confirma un celular con

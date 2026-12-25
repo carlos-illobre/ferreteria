@@ -3214,6 +3214,18 @@ ADR-0047 §8, ADR-0031 §1 y §4, ADR-0053) — L · hecha
   confirmar un cambio desde la compu, y conectar Google Drive.
 - **Listo cuando:** el responsable aprobó las capturas y las pruebas están en verde.
 
+**S9 · El QR de la compu, con cualquier cámara** (RF-US-02, RF-US-29, RF-US-33, CU-01; ADR-0031 §4) — M · hecha
+- **Depende de:** S8.
+- **Lee:** ADR-0031 §4.
+- **Es dueña de:** en `src/frontend/features/login/`, leer el código en el celular (`computerLink`, `useComputerScan`,
+  `ComputerScanSheet`, `googleTrip`) y dibujarlo (`qrPath`, `QrCode`).
+- **Hace:** el QR es un enlace; cualquier cámara lo abre, el celular pide la huella en el momento y la compu entra. Lo
+  que falte (Google, registrar la huella) se hace en el camino. El de confirmar un cambio pregunta siempre antes.
+- **Pruebas:** un enlace de otro sitio, usado, abierto dos veces, sin sesión o en una página que nadie ve; el código
+  nunca viaja en una dirección.
+- **A mano, con un celular real:** si el navegador pide la huella solo o quiere un toque.
+- **Listo cuando:** el responsable aprobó las capturas y las pruebas están en verde.
+
 ## Acciones del responsable
 
 | # | Acción | La espera |

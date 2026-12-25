@@ -6,7 +6,7 @@ import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import * as api from "./api";
 import { usePhoneSignIn } from "./components/usePhoneSignIn";
 import { fingerprintMark } from "./fingerprintMark";
-import { fakeStorage, testHook } from "./testSignIn";
+import { fakePage, testHook } from "./testSignIn";
 
 vi.mock("./mocks/api", { spy: true });
 
@@ -17,7 +17,7 @@ const settle = async (): Promise<void> => void (await vi.advanceTimersByTimeAsyn
 
 beforeEach(() => {
   vi.useFakeTimers();
-  fakeStorage();
+  fakePage();
 });
 afterEach(() => {
   vi.useRealTimers();

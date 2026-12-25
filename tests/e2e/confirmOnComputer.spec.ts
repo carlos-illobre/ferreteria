@@ -72,8 +72,8 @@ test("RF-US-29 RF-US-33: sin huella todavía, la compu dice cómo empezar; una s
 }) => {
   await signedIn(page, "/admin", e2eOwnerToken);
   const code = await changeSuperAdmin(page);
-  await expect(gateOf(page).getByText(`entrá con Google, con ${e2eOwnerEmail}`)).toBeVisible();
-  await expect(gateOf(page).getByText(/«Registrar la huella»: se puede hasta 10 minutos/)).toBeVisible();
+  await expect(gateOf(page).getByText(`Entrá con Google, con ${e2eOwnerEmail}`)).toBeVisible();
+  await expect(gateOf(page).getByText(/Registrá la huella \(se puede hasta 10 minutos/)).toBeVisible();
 
   const thief = await (await phoneContext(browser)).newPage();
   await addFingerprintReader(thief);
@@ -85,9 +85,9 @@ test("RF-US-29 RF-US-33: sin huella todavía, la compu dice cómo empezar; una s
   await readFromMore(thief, code);
   await expect(question(thief)).toBeVisible();
   await thief.getByRole("button", { name: "Sí, lo pedí yo" }).click();
-  await expect(thief.getByText("primero registrá tu huella en este celular")).toBeVisible();
-  await thief.getByRole("button", { name: "Registrar huella" }).click();
-  await expect(thief.getByRole("button", { name: "Entrar con Google" })).toBeVisible();
+  await expect(thief.getByText("Primero registrá tu huella")).toBeVisible();
+  await thief.getByRole("button", { name: "Registrar la huella" }).click();
+  await expect(thief.getByText("Primero entrá con Google")).toBeVisible();
   await expect(gateOf(page)).toBeVisible();
   await gateOf(page).getByRole("button", { name: "Cancelar" }).click();
   await expect(page.getByText("No se hizo el cambio")).toBeVisible();
@@ -116,7 +116,9 @@ test("RF-US-29: la compu confirma con la huella del celular y el cambio se guard
   await phone.getByRole("button", { name: "No, cancelar" }).click();
   await expect(gateOf(page).getByText("En el celular pusiste que no")).toBeVisible();
   await expect(phone.getByRole("dialog")).toHaveCount(0);
-  await readFromMore(phone, await anotherCode(page));
+  // The link of any camera asks the same: it never skips the question (RF-US-29).
+  await phone.goto(await anotherCode(page));
+  await expect(question(phone)).toBeVisible();
   const given = page.waitForResponse((r) => r.url().endsWith("/api/admin/giveRole") && r.ok());
   await phone.getByRole("button", { name: "Sí, lo pedí yo" }).click();
   await expect(phone.getByText("Listo: confirmaste. El cambio sigue en la compu.")).toBeVisible();

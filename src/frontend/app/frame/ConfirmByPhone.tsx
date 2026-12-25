@@ -10,24 +10,15 @@ import { CodeScan } from "./CodeScan";
 import { useConfirmCode, type ConfirmCodeShown } from "./useConfirmCode";
 import styles from "./ConfirmLayer.module.css";
 
-const READ = (
-  <>
-    En el celular, abrí Ferrebress y tocá <b>«Escanear código QR»</b> (también está en «Más»).
-  </>
-);
-const steps = [READ, "Apuntá a este código y poné la huella. Esta pantalla sigue sola."];
+const AIM = "Apuntá la cámara del celular a este código.";
+const steps = [AIM, "Decí que el cambio es tuyo y poné la huella. Esta pantalla sigue sola."];
 
-const firstSteps = (email: string): JSX.Element[] => [
+const firstSteps = (email: string): (string | JSX.Element)[] => [
+  AIM,
   <>
-    En el celular, abrí Ferrebress y entrá con Google, con <b>{email}</b>
+    Entrá con Google, con <b>{email}</b>
   </>,
-  <>
-    Tocá <b>«Registrar la huella»</b>: se puede hasta {securityLimits.freshProofMinutes} minutos después de
-    entrar.
-  </>,
-  <>
-    Tocá <b>«Más»</b> y <b>«Escanear código QR»</b>, y apuntá a este código.
-  </>,
+  `Registrá la huella (se puede hasta ${securityLimits.freshProofMinutes} minutos después de entrar) y confirmá. Si el código cambió, apuntá de nuevo.`,
 ];
 
 const Asking = ({ code }: { code: ConfirmCodeShown }): JSX.Element => (

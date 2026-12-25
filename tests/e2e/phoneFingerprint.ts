@@ -38,8 +38,12 @@ export const phoneWithFingerprint = async (browser: Browser, token = e2ePhoneTok
   return phone;
 };
 
-// The computer's next code, as the server gives it to the screen: to come in, or to confirm who acts (RF-US-29).
+// The link in the computer's next QR, from the code the server gives the screen: to come in, or to confirm who acts
+// (RF-US-29). Any camera opens it; the app's own reads it.
 export const nextCode = (page: Page, path = "/api/login/qr/new"): Promise<string> =>
   page
     .waitForResponse((response) => response.url().endsWith(path))
-    .then(async (response) => ((await response.json()) as { code: string }).code);
+    .then(async (response) => {
+      const { code } = (await response.json()) as { code: string };
+      return `${new URL(response.url()).origin}/#qr=${code}`;
+    });

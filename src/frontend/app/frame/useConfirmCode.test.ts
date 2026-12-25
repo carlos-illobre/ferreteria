@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CodeStep } from "@modules/signin/shared/types";
 import { securityLimits } from "@shared/security/securityLimits";
 import * as api from "@features/login/api";
-import { testHook, type TestHook } from "@features/login/testSignIn";
+import { fakePage, testHook, type TestHook } from "@features/login/testSignIn";
 import { answerConfirm, confirmAgain } from "../confirmAgain";
 import { useConfirmCode, type ConfirmCodeShown } from "./useConfirmCode";
 
@@ -27,11 +27,15 @@ const show = async (): Promise<void> => {
   await vi.advanceTimersByTimeAsync(100);
 };
 
-beforeEach(() => vi.useFakeTimers());
+beforeEach(() => {
+  vi.useFakeTimers();
+  fakePage();
+});
 afterEach(() => {
   hook.unmount();
   answerConfirm(false);
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   vi.mocked(api.waitComputerCode).mockReset();
   vi.clearAllMocks();
 });
@@ -75,7 +79,7 @@ describe("the computer's code to confirm", () => {
 
   it("RF-US-29, RF-US-33: unread, it changes by itself, and tells when there is a fingerprint at last", async () => {
     hears();
-    const sample = { modules: "M9 9h1v1h-1z", secret: "s", seconds: lasts };
+    const sample = { modules: "M9 9h1v1h-1z", size: 29, secret: "s", seconds: lasts };
     vi.mocked(api.saveConfirmCode).mockResolvedValueOnce({ ...sample, hasFingerprint: false });
     await show();
     expect(hook.latest().hasFingerprint).toBe(false);

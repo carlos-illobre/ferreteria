@@ -72,6 +72,7 @@ export const SignInCard = (): JSX.Element => {
       <p class={styles.sub}>Con tu huella, sin contraseñas.</p>
       <QrCode
         modules={qr.modules}
+        size={qr.size}
         isRenewing={qr.isRenewing}
         isRead={qr.isRead}
         onRead={qr.onSimulatedRead}
@@ -79,11 +80,11 @@ export const SignInCard = (): JSX.Element => {
       <div class={styles.steps}>
         <div>
           <i>1</i>
-          <span>En el celular, abrí Ferrebress, tocá «Escanear código QR» y apuntá a este código.</span>
+          <span>Apuntá la cámara del celular a este código.</span>
         </div>
         <div>
           <i>2</i>
-          <span>Poné la huella en el celular. Esta pantalla entra sola.</span>
+          <span>Poné la huella. Esta pantalla entra sola.</span>
         </div>
       </div>
       <Countdown left={qr.left} share={qr.share} />

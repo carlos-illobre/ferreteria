@@ -20,6 +20,7 @@ export const CodeScan = ({ qr, label, steps }: CodeScanProps): JSX.Element => (
       <div class={styles.qrBox}>
         <QrCode
           modules={qr.modules}
+          size={qr.size}
           label={label}
           isRenewing={qr.isRenewing}
           isRead={qr.isRead}

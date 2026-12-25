@@ -17,6 +17,7 @@ import type {
   GoogleResult,
 } from "@modules/signin/shared/types";
 import type { InstallationAnswer, SignedInAccount } from "@shared/login/types";
+import { computerLink } from "./computerLink";
 import type { ComputerQr, ConfirmQr } from "./computerQr";
 import { qrPath } from "./qrPath";
 
@@ -62,7 +63,7 @@ export const saveFingerprintConfirm = async (): Promise<void> => {
 export const saveConfirmCode = async (): Promise<ConfirmQr> => {
   const answer = await http.post<ConfirmCode>("/api/login/confirm/code", {});
   const { code, secret, seconds, hasFingerprint } = answer;
-  return { modules: await qrPath(code), secret, seconds, hasFingerprint };
+  return { ...(await qrPath(computerLink.of(code))), secret, seconds, hasFingerprint };
 };
 
 // RF-AU-10: «Cancelar» on the request to confirm who acts, for the audit. Nothing waits for it.
@@ -88,7 +89,7 @@ export const listenPermissionsChanged = (listener: () => void): (() => void) =>
 // RF-US-02 on the computer (ADR-0031 §4): a new one-time code, drawn as its QR.
 export const saveComputerCode = async (): Promise<ComputerQr> => {
   const { code, secret, seconds } = await http.post<ComputerCode>("/api/login/qr/new", {});
-  return { modules: await qrPath(code), secret, seconds };
+  return { ...(await qrPath(computerLink.of(code))), secret, seconds };
 };
 
 // ADR-0030 §4: the computer's own channel, without session: the step of its code after the one it knows, once it

@@ -104,6 +104,16 @@ describe("who approves", () => {
     expect(await codeOf(await read(w, init))).toEqual([401, "session_expired"]);
   });
 
+  it("RF-US-02, ADR-0031 §4: whoever opens the link without a session (a preview) spends nothing: it still serves", async () => {
+    const w = await world();
+    await read(w, post({ code: w.code.code }, w.ip, { Cookie: "" }));
+    expect((await read(w)).status).toBe(200);
+    // Opened twice on the same phone: the same code, once.
+    expect((await read(w)).status).toBe(200);
+    expect((await approve(w)).status).toBe(200);
+    expect(await codeOf(await read(w))).toEqual([410, "code_expired"]);
+  });
+
   it("RF-US-02: only the phone that read the code approves it; the computer cannot", async () => {
     const w = await world();
     await read(w);

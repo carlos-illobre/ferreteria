@@ -1,24 +1,33 @@
-// RF-US-02, RF-US-29 on the phone (ADR-0031 §4 steps 2–3, ADR-0047 §8): the computer's code it read, then which computer
-// asked for it and what for, for its owner to say it is theirs (a code someone else passed on lets that person in, or
-// confirms what they do), then the fingerprint, which unlocks this phone for the day and approves the code: the
-// computer goes in, or goes on with its change. The sheet closes either way, saying why it did not. Leaving a code to
-// confirm without approving it tells the computer (RF-AU-10).
+// RF-US-02, RF-US-29 on the phone (ADR-0031 §4 steps 2–3, ADR-0047 §8): the computer's code, read with this camera or
+// brought by the link any other one opened. To come in, the fingerprint is asked at once, over which computer asks; to
+// confirm a change, only after its owner says it is theirs. The fingerprint also unlocks this phone for the day. What
+// is missing is done on the way, with the same code while it lasts: signing in with Google, registering the fingerprint
+// (RF-US-33). A fingerprint cancelled, or that the browser only takes from a tap, waits for the button. Anything else
+// closes, saying why; leaving a code to confirm tells the computer (RF-AU-10).
 import { useEffect, useRef, useState } from "preact/hooks";
+import { HttpError } from "@lib/http/HttpError";
+import { isCeremonyCancelled } from "@modules/signin/client/passkeyCeremony";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { CodeComputer, CodePurpose } from "@modules/signin/shared/types";
 import { saveCodeApproval, saveCodeRead, saveCodeRefusal } from "../api";
+import { computerLink } from "../computerLink";
+import { googleTrip } from "../googleTrip";
+import { registerFingerprint } from "../registerFingerprint";
 import { scanNotice } from "../scanFailure";
 
-// Aiming at the code, checking the computer that asked for it, putting the fingerprint.
-export type ScanStep = "aim" | "check" | "fingerprint";
+// Aiming at the code; looking at the computer that asked, to say it is theirs or to put the fingerprint by hand; putting
+// it; registering it first; signing in with Google first.
+export type ScanStep = "aim" | "check" | "fingerprint" | "register" | "google";
 
 export interface ComputerScan {
   step: ScanStep;
-  // The computer that asked for the code read; null while aiming.
+  isBusy: boolean;
+  // The computer that asked for the code read; null until then.
   computer: CodeComputer | null;
-  read: (code: string) => void;
-  // Its owner says it is theirs: the fingerprint comes next.
-  confirm: () => void;
+  // What the camera read.
+  read: (text: string) => void;
+  // The step's button: the fingerprint, registering it, or Google.
+  go: () => void;
   // Its owner says it is not, or closes the sheet.
   cancel: () => void;
 }
@@ -34,42 +43,91 @@ const refuse = (code: string): void => {
   showToast({ text: "No se confirmó nada en la compu", icon: "undo-2" });
 };
 
-export const useComputerScan = (onClose: () => void): ComputerScan => {
+// Where a failure goes on, instead of closing.
+const nextStepOf = (error: unknown): ScanStep | null => {
+  if (error instanceof HttpError) return ({ 401: "google", 409: "register" } as const)[error.status] ?? null;
+  return isCeremonyCancelled(error) ? "check" : null;
+};
+
+const notOurs = (): HttpError =>
+  new HttpError({ kind: "saveFailed", status: 400, code: null, message: "not a computer's code" });
+
+interface Scan {
+  code: string;
+  onClose: () => void;
+  setStep: (step: ScanStep) => void;
+}
+
+const approve = async ({ code, onClose, setStep }: Scan, purpose: CodePurpose): Promise<void> => {
+  setStep("fingerprint");
+  try {
+    await saveCodeApproval(code, purpose);
+    showToast({ text: done[purpose], isOk: true, icon: "monitor-smartphone" });
+    onClose();
+  } catch (error) {
+    const next = nextStepOf(error);
+    if (next) return setStep(next);
+    scanNotice(error, purpose);
+    onClose();
+  }
+};
+
+const register = async (scan: Scan, purpose: CodePurpose): Promise<void> => {
+  const outcome = await registerFingerprint();
+  if (outcome === "saved") await approve(scan, purpose);
+  if (outcome === "google") scan.setStep("google");
+};
+
+type Action = (scan: Scan, purpose: CodePurpose) => Promise<void>;
+
+// What each step's button does.
+const actions: Partial<Record<ScanStep, Action>> = {
+  check: approve,
+  register,
+  google: async ({ code }) => googleTrip.start({ code }),
+};
+
+const useIsOpen = (): { current: boolean } => {
+  const isOpen = useRef(true);
+  useEffect(() => () => void (isOpen.current = false), []);
+  return isOpen;
+};
+
+export const useComputerScan = (linked: string | null, onClose: () => void): ComputerScan => {
   const [computer, setComputer] = useState<CodeComputer | null>(null);
   const [step, setStep] = useState<ScanStep>("aim");
-  const code = useRef("");
-  const isOpen = useRef(true);
-  useEffect(
-    () => () => {
-      isOpen.current = false;
-    },
-    [],
-  );
+  const [isBusy, setIsBusy] = useState(false);
+  const code = useRef(linked ?? "");
+  const isOpen = useIsOpen();
   const purpose = computer?.purpose ?? "enter";
+  const scan = (): Scan => ({ code: code.current, onClose, setStep });
   const failed = (error: unknown): void => {
+    if (nextStepOf(error) === "google") return setStep("google");
     scanNotice(error, purpose);
     onClose();
   };
-  const read = async (scanned: string): Promise<void> => {
-    code.current = scanned;
-    const asking = await saveCodeRead(scanned).catch(failed);
+  const look = async (): Promise<void> => {
+    const asking = await saveCodeRead(code.current).catch(failed);
     if (!asking || !isOpen.current) return;
     setComputer(asking);
-    setStep("check");
+    if (asking.purpose === "enter") await approve(scan(), "enter");
+    else setStep("check");
   };
-  const confirm = async (): Promise<void> => {
-    setStep("fingerprint");
-    try {
-      await saveCodeApproval(code.current, purpose);
-      showToast({ text: done[purpose], isOk: true, icon: "monitor-smartphone" });
-      onClose();
-    } catch (error) {
-      failed(error);
-    }
+  useEffect(() => void (linked && look()), []);
+  const read = (text: string): void => {
+    const found = computerLink.read(text);
+    if (!found) return failed(notOurs());
+    code.current = found;
+    void look();
+  };
+  const go = async (): Promise<void> => {
+    setIsBusy(true);
+    await actions[step]?.(scan(), purpose);
+    setIsBusy(false);
   };
   const cancel = (): void => {
     onClose();
-    if (step === "check" && purpose === "confirm") refuse(code.current);
+    if (purpose === "confirm") refuse(code.current);
   };
-  return { step, computer, read: (scanned) => void read(scanned), confirm: () => void confirm(), cancel };
+  return { step, isBusy, computer, read, go: () => void go(), cancel };
 };
