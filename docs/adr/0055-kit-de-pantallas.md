@@ -65,7 +65,7 @@ src/modules/ui-kit/THIRD-PARTY.md   Lucide 0.460 (ISC) and the fonts (OFL 1.1), 
   `app/frame/`: `HeaderButtons`, `FrameBanners`, `EnvironmentBanner`, `PublicDemoBanner`, `BandStage` (lo que va sin
   marco), `ScreenBody`, `useMoreFoot`, `ScreenLacking`, `ScreenLoadFailed`, `SessionLayer`,
   `ConfirmLayer`, `Lazy*`, `ReportDialog`, `ReportShots`, `SidebarFoot`, `UserButton` y sus `.ts` (`frameAlerts`,
-  `grantTexts`, `useGranters`, `useLacking`, `confirmWithGoogle`, `useFingerprintConfirm`, `createReportOpening`,
+  `grantTexts`, `useGranters`, `useLacking`, `useConfirmCode`, `useFingerprintConfirm`, `createReportOpening`,
   `useReportShots`, `devStates`). El logo sigue en `domain/Brand/`.
 
 ### 2. El contrato con el anfitrión

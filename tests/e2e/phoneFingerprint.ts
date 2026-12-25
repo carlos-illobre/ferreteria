@@ -1,0 +1,45 @@
+// End-to-end tests (ADR-0046): the phone's fingerprint reader, Chromium's WebAuthn with a made-up authenticator that
+// always recognizes its owner (RF-US-09); the phone with it registered; and the computer's code it reads (RF-US-02).
+import { expect, type Browser, type Page } from "@playwright/test";
+import { e2ePhoneToken } from "./e2eSession";
+import { phoneContext } from "./phoneContext";
+import { signedIn } from "./signedIn";
+
+export const addFingerprintReader = async (page: Page): Promise<void> => {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("WebAuthn.enable");
+  await cdp.send("WebAuthn.addVirtualAuthenticator", {
+    options: {
+      protocol: "ctap2",
+      transport: "internal",
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+      automaticPresenceSimulation: true,
+    },
+  });
+};
+
+// Back from Google, the phone registers its fingerprint and goes in.
+export const registerOnPhone = async (page: Page, token = e2ePhoneToken): Promise<void> => {
+  await signedIn(page, "/?google=in", token);
+  await page
+    .getByRole("dialog", { name: "Registrá tu huella" })
+    .getByRole("button", { name: "Registrar la huella" })
+    .click();
+  await expect(page).toHaveURL(/\/sell$/);
+};
+
+// A phone of its own, with that session and its fingerprint registered.
+export const phoneWithFingerprint = async (browser: Browser, token = e2ePhoneToken): Promise<Page> => {
+  const phone = await (await phoneContext(browser)).newPage();
+  await addFingerprintReader(phone);
+  await registerOnPhone(phone, token);
+  return phone;
+};
+
+// The computer's next code, as the server gives it to the screen: to come in, or to confirm who acts (RF-US-29).
+export const nextCode = (page: Page, path = "/api/login/qr/new"): Promise<string> =>
+  page
+    .waitForResponse((response) => response.url().endsWith(path))
+    .then(async (response) => ((await response.json()) as { code: string }).code);

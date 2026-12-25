@@ -173,8 +173,7 @@ of its requirement.
   `domain/ProductEdits` (`productEdits(products)` for a list, its requests in `productEditsApi.ts`), never a copy
   in the feature's `api.ts`. The linked phone is `useLinkedPhone()` (`domain/LinkedPhone`; `ScanDialog` reads it
   itself): no screen data carries it.
-- What the device keeps for a person (the sale in progress, the unsaved drawing, a change of power waiting for Google,
-  the key whose load window waits) goes through `personValue` (`domain/KeptForPerson`), never `sessionValue`: it
+- What the device keeps for a person (the sale in progress, the unsaved drawing) goes through `personValue` (`domain/KeptForPerson`), never `sessionValue`: it
   carries whose it is (`accountMark`), comes back only to that account once the server said who is in (`whoIsIn`, set
   by `app/session.ts`), and nothing is written after «Salir» (RNF-29; S6 UI-2, UI-4). Preferences of the device
   (mode, palette, views, the frame) stay in `localValue`/`sessionValue`.

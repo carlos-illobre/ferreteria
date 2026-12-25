@@ -23,11 +23,14 @@ export const testHook = <T>(hook: () => T, query: Record<string, string> = {}): 
   return { latest: () => ran[ran.length - 1] as T, route, unmount: () => render(null, container) };
 };
 
-// A fake localStorage, so what the device remembers lasts the test.
+// A fake localStorage and sessionStorage, so what the device and the tab remember last the test.
 export const fakeStorage = (): void => {
-  const kept = new Map<string, string>();
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => kept.get(key) ?? null,
-    setItem: (key: string, value: string) => kept.set(key, value),
-  });
+  for (const name of ["localStorage", "sessionStorage"]) {
+    const kept = new Map<string, string>();
+    vi.stubGlobal(name, {
+      getItem: (key: string) => kept.get(key) ?? null,
+      setItem: (key: string, value: string) => kept.set(key, value),
+      removeItem: (key: string) => kept.delete(key),
+    });
+  }
 };

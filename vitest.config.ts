@@ -26,7 +26,9 @@ export default defineConfig({
         // ADR-0030 §1 §3: the event channel and the states it keeps.
         "src/frontend/lib/events/**/*.ts",
         "src/frontend/app/frame/frameAlerts.ts",
-        "src/frontend/app/frame/googleConfirmText.ts",
+        // RF-US-29: confirming who acts, on the phone and on the computer.
+        "src/frontend/app/confirmAgain.ts",
+        "src/frontend/app/frame/{useFingerprintConfirm,useConfirmCode}.ts",
         // RF-US-22: what the person may open and do, from the session's permissions.
         "src/frontend/domain/Access/**/*.ts",
         // RNF-29 (S6 UI-2, UI-4): what the tab keeps for a person, only for that person.

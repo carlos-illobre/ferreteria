@@ -10,7 +10,7 @@
   está en la misma red que el celular; el lugar no, porque saberlo exige un servicio de terceros) y pregunta
   «¿Sos vos en esa compu?» (con el título «Confirmá la compu»). Con «Sí, soy yo» pide la huella y la laptop queda logueada; con «No, cancelar» la
   laptop no entra. Así, un código que otra persona hace llegar al celular (por mensaje o en otra pantalla) no le
-  abre a esa persona la sesión sin que el dueño del celular lo note. La laptop también ofrece "Continuar con Google". Referencia funcional: [`../ux/referencias/login-laptop.webp`](../ux/referencias/login-laptop.webp).
+  abre a esa persona la sesión sin que el dueño del celular lo note. El celular lee el código desde el ingreso o, ya adentro, desde «Más», «Escanear código QR». La laptop también ofrece "Continuar con Google". Referencia funcional: [`../ux/referencias/login-laptop.webp`](../ux/referencias/login-laptop.webp).
 - **RF-US-03** `[SI]` Lo que cada usuario puede ver y hacer lo deciden sus **roles** (RF-US-15 a RF-US-30, RF-US-32 y
   RF-US-33).
 - **RF-US-04** `[SI]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas.
@@ -142,9 +142,21 @@
   entró nunca no aparece. A la cuenta sin roles le nombra quiénes pueden darle un rol.
 - **RF-US-29** `[SI]` **Confirmar antes de los cambios de poder.** Todo lo que pide un permiso exclusivo (dar o
   quitar Administrador o SuperAdministrador, cambiar los roles de un Administrador, cambiar el rol Administrador y
-  quitar la cuenta de alguien con un rol fijo, [permisos.md](permisos.md)) pide confirmar justo antes: en el celular, la huella otra vez; en la
-  compu, entrar otra vez con Google. La confirmación vale unos minutos y solo en ese dispositivo; con una sesión
-  robada no alcanza. Lo demás no la pide: armar, cambiar o dar un rol común, también el SuperAdministrador.
+  quitar la cuenta de alguien con un rol fijo, [permisos.md](permisos.md)) pide confirmar justo antes, **siempre con la huella de su celular**:
+  - **En el celular**, la huella otra vez.
+  - **En la compu**, la pantalla muestra un código QR; la persona lo lee con su celular («Escanear código QR», en el
+    ingreso o en «Más»), el celular dice que va a confirmar un cambio en esa compu, con el navegador, el sistema, la
+    hora y si está en su misma red, y pregunta «¿Estás haciendo un cambio en esa compu?». Con «Sí, lo pedí yo» pone la
+    huella y el cambio se guarda solo en la compu, sin salir de la pantalla ni perder lo escrito. Con «No, cancelar»
+    no se confirma nada y la compu lo dice. El código vale 60 s, sirve una sola vez, y solo lo confirma un celular con
+    **la misma cuenta**; uno con otra cuenta recibe el rechazo y la compu avisa. Un código para confirmar nunca hace
+    entrar a nadie, y uno para entrar nunca confirma.
+  - **Sin huella registrada todavía**, la compu dice cómo empezar (entrar en el celular con Google, registrar la huella
+    en los 10 minutos siguientes, RF-US-33, y leer el código), y el celular ofrece registrarla ahí mismo.
+
+  La confirmación vale unos minutos y solo en ese dispositivo; con una sesión robada, o con la compu abierta en el
+  mostrador, no alcanza. Lo demás no la pide: armar, cambiar o dar un rol común, también el SuperAdministrador. Google no confirma: no vuelve a pedir la cuenta cuando se le pide
+  ([ADR-0047](../adr/0047-roles-y-permisos.md) §8).
 - **RF-US-30** `[SI]` **Recuperar el SuperAdministrador con el ancla (RF-US-21).** La cuenta de `OWNER_EMAIL`
   siempre vuelve a ser SuperAdministrador al reiniciar el servidor:
   - **Si roban otra cuenta con SuperAdministrador:** aunque el ladrón le quite el rol al ancla, reiniciar el servidor
@@ -159,7 +171,8 @@
   Administrador. Roles y Administración ofrecen solo lo que la persona puede dar.
 - **RF-US-33** `[SI]` **Una huella nueva pide prueba reciente.** Registrar una huella se puede justo después de
   entrar con Google (en los 10 minutos siguientes) o con la confirmación de RF-US-29 hecha. Así, con una sesión
-  robada no se registra una huella para confirmar cambios de poder.
+  robada no se registra una huella para confirmar cambios de poder. Si pasaron los 10 minutos, el celular pide entrar
+  de nuevo con Google y vuelve a lo que estaba haciendo (la pantalla del cambio, o leer el código de la compu).
 
   Paso a paso: [`deploy/oracle/README.md`](../../deploy/oracle/README.md#recuperar-el-superadministrador).
 

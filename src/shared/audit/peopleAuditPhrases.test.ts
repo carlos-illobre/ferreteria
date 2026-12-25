@@ -59,7 +59,7 @@ describe("the phrases", () => {
       "Salió",
       "Registró la huella del celular",
       "Confirmó con la huella que es quien hace el cambio",
-      "Confirmó con Google que es quien hace el cambio",
+      "Confirmó con la huella un cambio en una compu",
       "Canceló la confirmación de un cambio",
       "Mandó una sugerencia",
       "Cambió el estado de una sugerencia",

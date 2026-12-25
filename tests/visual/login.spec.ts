@@ -96,6 +96,15 @@ test.describe("states", () => {
     await shot(page, "login-scan-check");
   });
 
+  // RF-US-29: the same scanner reads the code of a computer that asks to confirm a change, and says so.
+  test("change to confirm on a computer (phone)", async ({ page }) => {
+    test.skip(!isPhone());
+    await openLogin(page, "light", "/?scan=confirm");
+    await scanSheet(page);
+    await page.getByText("¿Estás haciendo un cambio en esa compu?").waitFor();
+    await shot(page, "login-scan-confirm");
+  });
+
   test("computer on another network (phone)", async ({ page }) => {
     test.skip(!isPhone());
     await openLogin(page, "light", "/?network=other");

@@ -1,12 +1,12 @@
 // Who a request without the session check names once it ends (ADR-0050 §4, RF-AU-09, RF-AU-10): the new session
-// of a sign-in, the phone's that put the fingerprint (also when it was refused) and the one confirming with Google,
+// of a sign-in and the phone's that put the fingerprint (also when it was refused),
 // left in c.var.session as sessionCheck leaves it, so an audit knows who acted; nobody when nobody was let in.
 import * as webauthn from "@simplewebauthn/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { approve, enter, read, world } from "./computerCodeFixtures";
-import { confirmWithGoogle, signInWithGoogle } from "./googleFixtures";
+import { signInWithGoogle } from "./googleFixtures";
 import { addPasskey, assertion } from "./passkeyFixtures";
-import { hostBrowser, hostNow, testHost, type TestHost } from "./signinFixtures";
+import { hostBrowser, testHost, type TestHost } from "./signinFixtures";
 
 vi.mock("@simplewebauthn/server", { spy: true });
 afterEach(() => {
@@ -82,13 +82,5 @@ describe("the session a request names once it ends", () => {
     expect(last(w.host)).toMatchObject({ userId: "u1", device: "phone" });
     await enter(w);
     expect(last(w.host)).toMatchObject({ userId: "u1", device: "computer" });
-  });
-
-  it("RF-AU-10: the return of a confirmation names the session that confirms, also with another account", async () => {
-    const host = await testHost();
-    const { cookie } = await host.enter("u1", "computer");
-    const authTime = Date.parse(hostNow) / 1000;
-    await confirmWithGoogle(hostBrowser(host, cookie), { email: "usuario2@ejemplo.com", authTime });
-    expect(last(host)).toMatchObject({ userId: "u1", device: "computer" });
   });
 });

@@ -5,6 +5,7 @@ import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { GoogleResult } from "@modules/signin/shared/types";
 import { getGoogleSignIn } from "../api";
 import { fingerprintMark } from "../fingerprintMark";
+import { googleTrip } from "../googleTrip";
 import { fingerprintSignIn } from "../fingerprintSignIn";
 import { googleResult } from "@modules/signin/shared/googleResult";
 import { publicDemo } from "../publicDemo";
@@ -37,10 +38,16 @@ const offersFingerprint = (): boolean => !fingerprintMark.isHere() && !publicDem
 // attempts are told so. «Escanear código
 // QR» lets the computer in. In the public demo, Google goes straight in: one tap (RF-US-14).
 export const usePhoneSignIn = (): PhoneSignIn => {
-  const enter = useEnterApp();
+  const enterApp = useEnterApp();
   const { query } = useLocation();
   const [busy, setBusy] = useState<PhoneWay | null>(null);
   const [sheet, setSheet] = useState<PhoneSignIn["sheet"]>(null);
+  // RF-US-33: back from the Google a fingerprint needed, to what it was doing; otherwise, to the first screen.
+  const enter = (delay?: number): void => {
+    const back = googleTrip.back();
+    if (back === "scan") setSheet("scan");
+    else enterApp(delay, back?.path);
+  };
   const afterGoogle = (result: GoogleResult | null): void => {
     if (result === "in") return offersFingerprint() ? setSheet("fingerprint") : enter();
     if (result === "denied") return deny();

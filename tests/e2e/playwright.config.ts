@@ -4,6 +4,10 @@ import { defineConfig } from "@playwright/test";
 import {
   e2eBarePhoneToken,
   e2eConfirmedPhoneToken,
+  e2eOwnerEmail,
+  e2eOwnerOldPhoneToken,
+  e2eOwnerPhoneToken,
+  e2eOwnerToken,
   e2eConfirmedToken,
   e2eDemoUrl,
   e2eExpiredToken,
@@ -42,6 +46,10 @@ const server = {
     E2E_OWNER_ONLY_EMAIL: e2eOwnerOnlyEmail,
     E2E_CONFIRMED_TOKEN: e2eConfirmedToken,
     E2E_CONFIRMED_PHONE_TOKEN: e2eConfirmedPhoneToken,
+    E2E_OWNER_EMAIL: e2eOwnerEmail,
+    E2E_OWNER_TOKEN: e2eOwnerToken,
+    E2E_OWNER_PHONE_TOKEN: e2eOwnerPhoneToken,
+    E2E_OWNER_OLD_PHONE_TOKEN: e2eOwnerOldPhoneToken,
     E2E_PORT: String(e2ePort),
     // RF-CF-21: the tests' environment.
     BACKUP_ENVIRONMENT: "pruebas",

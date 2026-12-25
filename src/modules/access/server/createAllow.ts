@@ -26,7 +26,7 @@ export interface AllowOptions<E extends AccessEnv> {
   setup: AccessSetup;
   dbOf: (c: Context<E>) => Kysely<AccessTables>;
   userIdOf: (c: Context<E>) => string;
-  // Whether this session proved who acts a moment ago (RF-US-29: the fingerprint, or Google again).
+  // Whether this session proved who acts a moment ago (RF-US-29: the fingerprint again).
   isConfirmedOf: (c: Context<E>) => boolean;
 }
 

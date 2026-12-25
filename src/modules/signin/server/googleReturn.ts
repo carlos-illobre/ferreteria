@@ -1,4 +1,4 @@
-// What signing in and confirming with Google share (ADR-0031 §1, ADR-0047 §8): the host's OAuth client, read on use
+// What the start and the return of signing in with Google share (ADR-0031 §1): the host's OAuth client, read on use
 // (none: 503), the address Google sends the browser back to (the host's paths.googleCallback on the site's own
 // origin), and how the start's __Host- cookie is set: SameSite=Lax, so it comes back with Google's redirect.
 import type { Context } from "hono";

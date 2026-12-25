@@ -26,8 +26,7 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
 
 ## Flujo principal — conectar Google Drive (Administración)
 1. El usuario abre **Administración** y ve la parte «Copias de seguridad»: «Las copias no están conectadas.»
-2. Toca «Conectar Google Drive». El sistema pide confirmar que es él (RF-US-29): huella en el celular, Google en la
-   compu.
+2. Toca «Conectar Google Drive». El sistema pide confirmar que es él (RF-US-29): con la huella de su celular.
 3. Se abre la pantalla de Google, que pide permiso para que Ferrebress guarde archivos en su Drive. Elige la cuenta
    del responsable y acepta.
 4. Vuelve a Administración: «Listo: Google Drive conectado.», en la tarjeta. Todos los que tienen el permiso ven el

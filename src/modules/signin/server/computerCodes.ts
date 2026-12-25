@@ -4,9 +4,26 @@
 // read, as long again for the fingerprint, which signs a challenge kept with the code; expiry compares instants,
 // nothing is scheduled. The computer waits on its own request, without session, which learns only the steps of its
 // own code. The phone that reads it learns which computer asked (ADR-0031 §4 step 2), so that its owner checks it is
-// theirs before the fingerprint. One memory per createSignin.
+// theirs before the fingerprint. A code serves one purpose: to let a computer in, or to confirm who acts on the
+// session that asked for it (RF-US-29, ADR-0047 §8), which only a phone of the same account reads; one never serves
+// as the other. One memory per createSignin.
 import { randomBytes } from "node:crypto";
-import type { CodeComputer, CodeStep, CodeWait } from "../shared/types";
+import type { CodeComputer, CodePurpose, CodeStep, CodeWait } from "../shared/types";
+import {
+  codeGone,
+  end,
+  live,
+  openFor,
+  purposeOf,
+  readOf,
+  stepOf,
+  tell,
+  type Code,
+  type CodeReader,
+  type Codes,
+  type CodeSession,
+} from "./codeEntry";
+import { checkRoom, makeRoom, prune } from "./codeRoom";
 import { computerOf } from "./computerOf";
 import { hashToken } from "./hashToken";
 import { SigninError } from "./signinError";
@@ -15,70 +32,16 @@ import type { SigninLimits } from "./signinSetup";
 type CodeSetup = Pick<Memory, "limits" | "timeTextOf">;
 type NewCode = { code: string; secret: string };
 
-// The computer that asks for a code: its network (clientNetwork.ts) and its User-Agent.
+// The computer that asks for a code: its network (clientNetwork.ts), its User-Agent and, to confirm, its session
+// (null: to come in).
 interface CodeAsker {
   network: string;
   userAgent: string;
+  confirms: CodeSession | null;
 }
 
-interface Code {
-  secretHash: string;
-  until: number;
-  network: string;
-  computer: Omit<CodeComputer, "isSameNetwork">;
-  // The phone session (its token's hash) that read it: only that one approves it.
-  readBy: string | null;
-  // The challenge the phone that read it must sign to approve it (ADR-0031 §4): used once, it expires with the code.
-  challenge: string | null;
-  // Who approved it with the fingerprint: the computer goes in as them.
-  userId: string | null;
-  // The computer's waiting request, answered at the next step.
-  waiter: ((step: CodeStep) => void) | null;
-}
-
-// By the hash of the code's id.
-type Codes = Map<string, Code>;
-
-const tell = (code: Code, step: CodeStep): void => {
-  const waiter = code.waiter;
-  code.waiter = null;
-  waiter?.(step);
-};
-
-const prune = (codes: Codes, now: number): void => {
-  for (const [key, code] of codes) {
-    if (code.until > now) continue;
-    tell(code, "expired");
-    codes.delete(key);
-  }
-};
-
-const stepOf = (code: Code): CodeWait | "approved" => {
-  if (code.userId) return "approved";
-  return code.readBy ? "read" : "new";
-};
-
-const live = (code: Code | undefined, now: Date): Code | undefined =>
-  code && code.until > now.getTime() ? code : undefined;
-
-const gone = (): SigninError =>
-  new SigninError(410, "code_expired", "The code no longer serves: scan the new one.");
-
-const tooMany = (): SigninError => new SigninError(429, "too_many_codes", "Too many codes: wait a while.");
-
-// The phone session that read a code, now.
-export interface CodeReader {
-  code: string;
-  sessionHash: string;
-  now: Date;
-}
-
-// A live code read by this phone session and not approved yet.
-const readOf = (codes: Codes, { code, sessionHash, now }: CodeReader): Code => {
-  const entry = live(codes.get(hashToken(code)), now);
-  if (!entry || entry.readBy !== sessionHash || entry.userId) throw gone();
-  return entry;
-};
+const otherAccount = (): SigninError =>
+  new SigninError(403, "code_of_other_account", "The code belongs to another account.");
 
 // A createSignin's codes and the host's numbers and clock text they follow.
 interface Memory {
@@ -89,23 +52,22 @@ interface Memory {
 
 const lastsMs = ({ limits }: Memory): number => limits.computerCodeSeconds * 1000;
 
-// ADR-0043 §5: a network holds at most computerCodesPerNetwork live codes (a shop's few computers, each renewing its
-// own), so nobody without session can use up the codes of everyone; past computerCodesInAll, nobody gets a new one
-// until some expire: the memory stays bounded.
-const checkRoom = ({ codes, limits }: Memory, network: string): void => {
-  const ofNetwork = [...codes.values()].filter((code) => code.network === network).length;
-  if (codes.size >= limits.computerCodesInAll || ofNetwork >= limits.computerCodesPerNetwork) throw tooMany();
-};
-
-const issue = (memory: Memory, now: Date, { network, userAgent }: CodeAsker): NewCode => {
+const issue = (memory: Memory, now: Date, { network, userAgent, confirms }: CodeAsker): NewCode => {
   prune(memory.codes, now.getTime());
-  checkRoom(memory, network);
+  if (confirms) makeRoom(memory, confirms);
+  else checkRoom(memory, network);
   const code = randomBytes(16).toString("base64url");
   const secret = randomBytes(32).toString("base64url");
   const entry = {
     secretHash: hashToken(secret),
     network,
-    computer: { ...computerOf(userAgent), askedAt: memory.timeTextOf(now) },
+    computer: {
+      ...computerOf(userAgent),
+      askedAt: memory.timeTextOf(now),
+      purpose: purposeOf({ confirms }),
+    },
+    confirms,
+    ended: null,
     readBy: null,
     challenge: null,
     userId: null,
@@ -116,12 +78,16 @@ const issue = (memory: Memory, now: Date, { network, userAgent }: CodeAsker): Ne
 };
 
 // The phone's session reads it: from now on only that session approves it, within computerCodeSeconds. It learns
-// which computer asked for it.
-const read = (memory: Memory, { code, sessionHash, now }: CodeReader, network: string): CodeComputer => {
-  const entry = live(memory.codes.get(hashToken(code)), now);
-  if (!entry || (entry.readBy ?? sessionHash) !== sessionHash || entry.userId) throw gone();
-  entry.readBy = sessionHash;
-  entry.until = now.getTime() + lastsMs(memory);
+// which computer asked for it, and what for. A code to confirm read with another account ends there: neither that
+// phone nor the next one approves it, and the computer says why.
+const read = (memory: Memory, reader: CodeReader, network: string): CodeComputer => {
+  const entry = openFor(memory.codes, reader);
+  if (entry.confirms && entry.confirms.userId !== reader.userId) {
+    end(entry, "otherAccount");
+    throw otherAccount();
+  }
+  entry.readBy = reader.sessionHash;
+  entry.until = reader.now.getTime() + lastsMs(memory);
   tell(entry, "read");
   return { ...entry.computer, isSameNetwork: entry.network === network };
 };
@@ -132,6 +98,26 @@ const takeChallenge = (codes: Codes, reader: CodeReader): string | undefined => 
   const { challenge } = entry;
   entry.challenge = null;
   return challenge ?? undefined;
+};
+
+// The fingerprint answered this challenge (undefined: none was asked); the session it confirms (null: it lets a
+// computer in).
+export interface CodeApproval {
+  challenge: string | undefined;
+  confirms: CodeSession | null;
+}
+
+// The code this phone is about to approve for that purpose: its challenge, spent, and the session it confirms.
+const takeFor = (codes: Codes, reader: CodeReader, purpose: CodePurpose): CodeApproval => {
+  if (purposeOf(readOf(codes, reader)) !== purpose) throw codeGone();
+  return { challenge: takeChallenge(codes, reader), confirms: readOf(codes, reader).confirms };
+};
+
+// RF-US-29: its owner did not ask to confirm anything.
+const refuse = (codes: Codes, reader: CodeReader): void => {
+  const entry = readOf(codes, reader);
+  if (!entry.confirms) throw codeGone();
+  end(entry, "refused");
 };
 
 // The computer's next step after the one it knows; it waits while nothing happens.
@@ -151,14 +137,18 @@ const wait = (
   return new Promise((resolve) => (entry.waiter = resolve));
 };
 
+// Approved, to come in: a code to confirm lets nobody in, whoever holds its secret.
+const mayEnter = (code: Code | undefined): code is Code & { userId: string } =>
+  Boolean(code?.userId) && !code?.confirms;
+
 // Once: the approved code is spent as the computer goes in; who approved it.
 const take = (codes: Codes, secret: string, now: Date): string => {
   const secretHash = hashToken(secret);
   const found = [...codes].find(([, code]) => code.secretHash === secretHash);
-  const userId = found && live(found[1], now)?.userId;
-  if (!found || !userId) throw gone();
+  const code = live(found?.[1], now);
+  if (!found || !mayEnter(code)) throw codeGone();
   codes.delete(found[0]);
-  return userId;
+  return code.userId;
 };
 
 export interface ComputerCodes {
@@ -167,8 +157,10 @@ export interface ComputerCodes {
   // The challenge for the fingerprint that approves it, given only to the phone session that read it.
   ask: (reader: CodeReader, challenge: string) => void;
   takeChallenge: (reader: CodeReader) => string | undefined;
-  // The fingerprint answered the challenge: the computer can go in as this user.
-  approve: (reader: CodeReader, userId: string) => void;
+  takeFor: (reader: CodeReader, purpose: CodePurpose) => CodeApproval;
+  // The fingerprint answered the challenge: the computer can go in as this phone's user, or its session is confirmed.
+  approve: (reader: CodeReader) => void;
+  refuse: (reader: CodeReader) => void;
   wait: (secret: string, after: CodeWait, now: Date) => Promise<CodeStep>;
   take: (secret: string, now: Date) => string;
 }
@@ -181,9 +173,11 @@ export const createComputerCodes = ({ limits, timeTextOf }: CodeSetup): Computer
     read: (reader, network) => read(memory, reader, network),
     ask: (reader, challenge) => void (readOf(codes, reader).challenge = challenge),
     takeChallenge: (reader) => takeChallenge(codes, reader),
-    approve: (reader, userId) => {
+    takeFor: (reader, purpose) => takeFor(codes, reader, purpose),
+    refuse: (reader) => refuse(codes, reader),
+    approve: (reader) => {
       const entry = readOf(codes, reader);
-      entry.userId = userId;
+      entry.userId = reader.userId;
       tell(entry, "approved");
     },
     wait: (secret, after, now) => wait(codes, secret, { after, now }),

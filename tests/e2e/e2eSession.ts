@@ -27,10 +27,17 @@ export const e2eProcessesEditToken = "e2e-made-up-processes-edit-token";
 // Administrador), never confirmed: as right after the install. Only its test uses it.
 export const e2eOwnerOnlyToken = "e2e-made-up-owner-only-token";
 export const e2eOwnerOnlyEmail = "usuario10@ejemplo.com";
-// RF-US-29: the first user's computer and phone, which confirmed who acts a moment ago (the computer confirms with
-// Google, which these tests cannot reach): for the walk of the secrets screen only.
+// RF-US-29: the first user's computer and phone, which confirmed who acts a moment ago: for the screens whose test is
+// not about confirming.
 export const e2eConfirmedToken = "e2e-made-up-confirmed-token";
 export const e2eConfirmedPhoneToken = "e2e-made-up-confirmed-phone-token";
+// RF-US-29, RF-US-33: an account of its own with both fixed roles that never used a phone, as the only one of a new
+// installation: its computer, its phone just signed in with Google, and another phone's session of it from more than
+// 10 minutes ago, as somebody who copied its cookie would have. For confirmOnComputer.spec.ts only.
+export const e2eOwnerEmail = "responsable@ejemplo.com";
+export const e2eOwnerToken = "e2e-made-up-owner-token";
+export const e2eOwnerPhoneToken = "e2e-made-up-owner-phone-token";
+export const e2eOwnerOldPhoneToken = "e2e-made-up-owner-old-phone-token";
 // RF-US-14: the public demo's address, as deploy.yml sets it for the image's build (invented).
 export const e2eDemoUrl = "https://demo.ejemplo.com/";
 export const e2ePort = Number(process.env["E2E_PORT"] ?? 4330);

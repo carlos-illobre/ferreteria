@@ -75,7 +75,7 @@
 ### P-01 Ingreso
 - **Dirección:** `/`, la del sitio. En la compu, con sesión, pasa a Vender (RF-US-07); en el celular se queda.
 - **Laptop:** QR de un solo uso con cuenta regresiva y los pasos "apuntá el celular / poné la huella"; "Continuar con Google" como alternativa. Referencia: [`referencias/login-laptop.webp`](referencias/login-laptop.webp).
-- **Celular:** "Continuar con Google"; después, huella. Al escanear un QR de laptop: confirmación + huella.
+- **Celular:** "Continuar con Google"; después, huella. Al escanear un QR de laptop (también desde «Más», «Escanear código QR»): confirmación + huella; dice si es para entrar o para confirmar un cambio (RF-US-29).
 - **Estados:** QR vencido (se renueva solo) · correo no autorizado · sin conexión · primera vez (ofrecer registrar huella).
 - **Privacidad:** enlace discreto a P-19 (compu: pie de la tarjeta; celular: final de «Conocer más»).
 - **Probar la demo:** enlace discreto junto a «Privacidad» a la demo pública, solo si su dirección está fijada; no
@@ -278,7 +278,7 @@
   falla del servidor: lo dice la ventana, que queda con la clave, y «Probar y guardar» la manda otra vez; nunca un
   aviso con «Reintentar») · sin el proyecto de los pedidos (pide cargarlo antes, con «Cargar el proyecto») · proyecto
   rechazado por la prueba de la clave · sin claves cargadas.
-- **Al cerrar la ventana de carga** (Cancelar, ✕, Esc, al ir a Google a confirmar o al esconderse la página) la clave
+- **Al cerrar la ventana de carga** (Cancelar, ✕, Esc, al irse o esconderse la página) la clave
   escrita se va con ella (ADR-0049 §3).
 
 ### P-24 Procesos
@@ -343,7 +343,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-21 | Sin pantalla | El correo de la instalación tiene SuperAdministrador y Administrador |
 | RF-US-22, RF-US-23, RF-US-28 | Todas | Menú y acciones según permisos; avisos «No tenés permiso…» y «Todavía no tenés permisos…», con los roles y las personas que lo dan |
 | RF-US-26, RF-US-27 | P-20, P-16 | Límites; «Alguien cambió este rol mientras lo editabas…» |
-| RF-US-29 | P-16, P-20 | «Para este cambio confirmá que sos vos.»: huella en el celular, Google en la compu |
+| RF-US-29 | P-16, P-20 | «Para este cambio confirmá que sos vos.»: la huella en el celular; en la compu, un código para el celular: esperando, aprobado, rechazado, otra cuenta, vencido y sin huella |
 | RF-US-30 | Sin pantalla | El ancla `OWNER_EMAIL` vuelve a ser SuperAdministrador al arrancar; no se muestra en ninguna pantalla |
 | RF-US-32 | P-20, P-16 | Roles y la hoja de roles ofrecen solo los permisos y los roles que la persona tiene |
 | RF-US-33 | P-01 | «Registrar la huella» justo después de entrar con Google |
@@ -424,5 +424,5 @@ de cómo está y cómo quedaría antes de construirlo (RNF-02).
 - **Roles y permisos** (CU-19, ampliación del MVP): la pantalla nueva Roles (P-20); los roles de cada persona en
   la lista de correos de Administración (P-16), con su ayuda «?» sin «Todos pueden hacer todo»; el aviso «Todavía
   no tenés permisos…» (RF-US-23); el aviso «No tenés permiso para ver esta pantalla.» (RF-US-22), los dos con quién
-  lo da (RF-US-28); el pedido de confirmar un cambio de poder con la huella o Google (RF-US-29); y cómo queda
+  lo da (RF-US-28); el pedido de confirmar un cambio de poder con la huella del celular (RF-US-29); y cómo queda
   cada pantalla sin las acciones que la persona no puede hacer.

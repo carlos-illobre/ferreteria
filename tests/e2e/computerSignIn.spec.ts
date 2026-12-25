@@ -5,48 +5,23 @@
 // no fingerprint registers it from the notice (RF-US-09). The phone has Chromium's WebAuthn with a made-up
 // authenticator; its camera "reads" the code the computer asked the server for.
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { e2eBarePhoneToken, e2eNow, e2ePhoneToken } from "./e2eSession";
+import { e2eBarePhoneToken, e2eNow } from "./e2eSession";
 import { phoneContext } from "./phoneContext";
+import { addFingerprintReader, nextCode, phoneWithFingerprint } from "./phoneFingerprint";
 import { signedIn } from "./signedIn";
 
-// The computer's next code, as the server gives it to the screen.
-const nextCode = (page: Page): Promise<string> =>
-  page
-    .waitForResponse((response) => response.url().endsWith("/api/login/qr/new"))
-    .then(async (response) => ((await response.json()) as { code: string }).code);
-
 // A phone signed in with Google today, with no fingerprint registered yet; its camera reads e2eCode.
-const phoneWithoutFingerprint = async (
-  browser: Browser,
-  path: string,
-  token = e2ePhoneToken,
-): Promise<Page> => {
+const phoneWithoutFingerprint = async (browser: Browser, path: string, token: string): Promise<Page> => {
   const context = await phoneContext(browser);
   const phone = await context.newPage();
-  const cdp = await context.newCDPSession(phone);
-  await cdp.send("WebAuthn.enable");
-  await cdp.send("WebAuthn.addVirtualAuthenticator", {
-    options: {
-      protocol: "ctap2",
-      transport: "internal",
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-      automaticPresenceSimulation: true,
-    },
-  });
+  await addFingerprintReader(phone);
   await signedIn(phone, path, token);
   return phone;
 };
 
 // The same phone, with its fingerprint registered, on Ingreso.
 const signedInPhone = async (browser: Browser): Promise<Page> => {
-  const phone = await phoneWithoutFingerprint(browser, "/?google=in");
-  await phone
-    .getByRole("dialog", { name: "Registrá tu huella" })
-    .getByRole("button", { name: "Registrar la huella" })
-    .click();
-  await expect(phone).toHaveURL(/\/sell$/);
+  const phone = await phoneWithFingerprint(browser);
   await phone.goto("/");
   return phone;
 };

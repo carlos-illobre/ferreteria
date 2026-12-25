@@ -5,3 +5,8 @@ export interface ComputerQr {
   secret: string;
   seconds: number;
 }
+
+// RF-US-29: the code that confirms who acts on this computer; whether the person has a fingerprint to approve it with.
+export interface ConfirmQr extends ComputerQr {
+  hasFingerprint: boolean;
+}

@@ -113,8 +113,8 @@
 ## Justificación
 - **Seguridad (1):** lo que decide quién entra no se toca desde una pantalla, así que ni un error ni una sesión robada
   dejan a todos afuera ni cambian el ingreso o el ancla. Los demás secretos, solo de escritura y fuera de la base, no
-  se filtran por una pantalla, una copia ni un registro; el permiso exclusivo con confirmación pide la huella o Google
-  justo antes; el aviso hace que un cambio no esperado se vea enseguida; la validación evita guardar uno roto. Los
+  se filtran por una pantalla, una copia ni un registro; el permiso exclusivo con confirmación pide la huella del
+  celular justo antes; el aviso hace que un cambio no esperado se vea enseguida; la validación evita guardar uno roto. Los
   números de seguridad, fuera de Administración, no se pueden debilitar desde una pantalla.
 - **Agentes y KISS (4):** tres lugares con una regla cada uno, en vez de una excepción por valor.
 
@@ -122,7 +122,7 @@
 - Rotar el secreto del cliente de Google del ingreso, o cambiar el ancla, pide SSH.
 - Un secreto del grupo 2 pasa por el navegador de quien lo carga (por HTTPS, sin guardarse en el dispositivo): vive solo
   en la ventana de carga abierta. Si no se pudo mandar, lo dice esa ventana, nunca un aviso con «Reintentar»; se va al
-  cerrarla, al salir hacia Google y al esconderse la página; el campo no invita a guardarlo al gestor de contraseñas.
+  cerrarla, al irse o esconderse la página; el campo no invita a guardarlo al gestor de contraseñas.
 - Una sesión robada y confirmada puede reemplazar una clave del grupo 2 (por ejemplo, la de IA por una suya); el aviso
   de «Avisos por permiso» lo muestra, pero el cambio ya está hecho hasta que alguien con el permiso lo vuelve atrás.
 - **Un aviso dentro de la aplicación se ve recién cuando alguien con el permiso abre esa pantalla:** un cambio de una

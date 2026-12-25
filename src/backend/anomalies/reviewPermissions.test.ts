@@ -17,7 +17,7 @@ const review = async (app: TestApp, id: string, comment = "Listo"): Promise<[num
 const confirmSession = (app: TestApp): Promise<unknown> =>
   app.db
     .updateTable("session")
-    .set({ confirmed_until: "2026-12-16T15:05:00.000Z", confirmed_with: "google" })
+    .set({ confirmed_until: "2026-12-16T15:05:00.000Z", confirmed_with: "phone" })
     .execute();
 const reviewedIds = async ({ db }: TestApp): Promise<string[]> =>
   (await db.selectFrom("anomaly").select("id").where("reviewed_at", "is not", null).execute()).map(

@@ -8,18 +8,18 @@ import type {
   RegistrationResponseJSON,
 } from "@simplewebauthn/server";
 import type { Context, MiddlewareHandler } from "hono";
-import type { CodeComputer, CodeStep, CodeWait, ComputerCode } from "../shared/types";
-import { approveComputerCode, computerCodeOptions } from "./approveComputerCode";
+import type { CodeComputer, CodeStep, CodeWait, ComputerCode, ConfirmCode } from "../shared/types";
+import { approveComputerCode, computerCodeOptions, type CodeApprovalBody } from "./approveComputerCode";
 import { createAttempts } from "./attempts";
 import { createChallenges } from "./challenges";
 import { newComputerCode, readComputerCode, waitComputerCode } from "./computerCodeSteps";
 import { createComputerCodes } from "./computerCodes";
+import { approveConfirmCode, newConfirmCode, refuseConfirmCode } from "./confirmCode";
 import { confirmByFingerprint, confirmOptions } from "./confirmFingerprint";
 import { endUserSessions } from "./endUserSessions";
 import { enterComputer } from "./enterComputer";
 import { fingerprintOptions } from "./fingerprintOptions";
 import { findSession } from "./findSession";
-import { startConfirm } from "./googleConfirm";
 import { finishGoogle, startGoogle } from "./googleSignIn";
 import { lastPasskeyAt } from "./lastPasskeyAt";
 import { saveFingerprint } from "./saveFingerprint";
@@ -38,11 +38,10 @@ export interface Signin<E extends SigninEnv> {
   tokenHashOf: (c: Context<E>) => string;
   // For the operations that end in a session: Google and the computer's code.
   startSession: (c: Context<E>, session: NewSession) => Promise<void>;
-  // Google: the start (?device=) and the return, which signs in or ends a confirmation.
+  // Google: the start (?device=) and the return, which signs in.
   startGoogle: (c: Context<E>) => Promise<Response>;
   finishGoogle: (c: Context<E>) => Promise<Response>;
-  // Confirming this session (RF-US-29): Google again, or the fingerprint again.
-  startConfirm: (c: Context<E>, back: string) => Promise<{ url: string }>;
+  // Confirming this session (RF-US-29) with the fingerprint again, on the phone itself.
   confirmOptions: (c: Context<E>) => Promise<PublicKeyCredentialRequestOptionsJSON>;
   confirmByFingerprint: (
     c: Context<E>,
@@ -58,10 +57,12 @@ export interface Signin<E extends SigninEnv> {
   enterComputer: (c: Context<E>, secret: string) => Promise<{ isIn: true }>;
   readComputerCode: (c: Context<E>, code: string) => Promise<{ computer: CodeComputer }>;
   computerCodeOptions: (c: Context<E>, code: string) => Promise<PublicKeyCredentialRequestOptionsJSON>;
-  approveComputerCode: (
-    c: Context<E>,
-    approval: { code: string; assertion: AuthenticationResponseJSON },
-  ) => Promise<{ isApproved: true }>;
+  approveComputerCode: (c: Context<E>, approval: CodeApprovalBody) => Promise<{ isApproved: true }>;
+  // Confirming a computer's session (RF-US-29) with the fingerprint on the phone: the computer asks with its session
+  // and waits with waitComputerCode; the phone reads it as any code and approves or refuses it.
+  newConfirmCode: (c: Context<E>) => Promise<ConfirmCode>;
+  approveConfirmCode: (c: Context<E>, approval: CodeApprovalBody) => Promise<{ isApproved: true }>;
+  refuseConfirmCode: (c: Context<E>, code: string) => Promise<{ isRefused: true }>;
   signOut: (c: Context<E>) => Promise<{ isSignedOut: true }>;
   endUserSessions: typeof endUserSessions;
   lastPasskeyAt: typeof lastPasskeyAt;
@@ -81,7 +82,6 @@ export const createSignin = <E extends SigninEnv>(setup: SigninSetup<E>): Signin
     startSession: (c, session) => startSession(setup, c, session),
     startGoogle: (c) => startGoogle(state, c),
     finishGoogle: (c) => finishGoogle(state, c),
-    startConfirm: (c, back) => startConfirm(state, c, back),
     confirmOptions: (c) => confirmOptions(state, c),
     confirmByFingerprint: (c, response) => confirmByFingerprint(state, c, response),
     fingerprintOptions: (c) => fingerprintOptions(state, c),
@@ -94,6 +94,9 @@ export const createSignin = <E extends SigninEnv>(setup: SigninSetup<E>): Signin
     readComputerCode: (c, code) => readComputerCode(state, c, code),
     computerCodeOptions: (c, code) => computerCodeOptions(state, c, code),
     approveComputerCode: (c, approval) => approveComputerCode(state, c, approval),
+    newConfirmCode: (c) => newConfirmCode(state, c),
+    approveConfirmCode: (c, approval) => approveConfirmCode(state, c, approval),
+    refuseConfirmCode: (c, code) => refuseConfirmCode(state, c, code),
     signOut: (c) => signOut(setup, c),
     endUserSessions,
     lastPasskeyAt,

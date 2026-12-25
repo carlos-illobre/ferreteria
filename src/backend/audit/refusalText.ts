@@ -4,8 +4,9 @@
 const texts: Readonly<Record<string, string>> = {
   // Confirming who acts, and the sign-in (RF-US-29, RF-AU-10).
   confirm_cancelled: "Se canceló la confirmación de quién lo hacía.",
-  other_account: "Se confirmó con otra cuenta de Google.",
-  not_confirmed: "No se confirmó quién lo hacía.",
+  confirm_refused: "En el celular se eligió que no.",
+  code_of_other_account: "El código era de una compu con otra cuenta.",
+  other_account: "Se eligió otra cuenta de Google.",
   fingerprint_rejected: "La huella no se aceptó.",
   no_fingerprint: "Ese celular no tenía la huella registrada.",
   fresh_sign_in_needed: "Hacía falta volver a entrar.",

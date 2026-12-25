@@ -40,7 +40,7 @@ describe("the computer's QR in Ferrebress", () => {
       app.request(`/api/login/qr/${path}`, init);
     const code = (await (await ask("new", computer({}, ip))).json()) as ComputerCode;
     expect(await (await ask("read", phone({ code: code.code }, ip))).json()).toEqual({
-      computer: { browser: null, system: null, askedAt: "12:00", isSameNetwork: true },
+      computer: { browser: null, system: null, askedAt: "12:00", isSameNetwork: true, purpose: "enter" },
     });
     const asked = await ask("options", phone({ code: code.code }, ip));
     const assertion = key.assert(await challengeOf(asked));

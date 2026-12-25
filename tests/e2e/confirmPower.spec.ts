@@ -1,11 +1,11 @@
 // RF-US-29 (ADR-0047 §8): a change of power asks to confirm who makes it. On the phone, taking away the access of an
 // account with Administrador, or giving Administrador to someone, opens «Confirmá que sos vos» over Administración;
 // cancelled, only «No se hizo el cambio» shows and the screen goes back to how it was; with the fingerprint, the same
-// change goes again by itself, and for 5 minutes the next one does not ask. On the computer it asks for Google
-// again. Each «Cancelar» goes to the audit (RF-AU-10) while the layer closes at once. The real WebAuthn of Chromium,
+// change goes again by itself, and for 5 minutes the next one does not ask. On the computer it asks for the phone
+// (confirmOnComputer.spec.ts), and cancelled there it is the same. Each «Cancelar» goes to the audit (RF-AU-10) while the layer closes at once. The real WebAuthn of Chromium,
 // with a made-up authenticator.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { e2ePhoneToken } from "./e2eSession";
+import { addFingerprintReader, registerOnPhone } from "./phoneFingerprint";
 import { signedIn } from "./signedIn";
 
 test.use({ viewport: { width: 390, height: 844 } });
@@ -13,23 +13,10 @@ test.use({ viewport: { width: 390, height: 844 } });
 const REMOVED = "usuario4@ejemplo.com";
 const GIVEN = "usuario5@ejemplo.com";
 
-// A phone with a fingerprint reader that always recognizes its owner, registered back from Google.
+// This page as a phone with its fingerprint registered, back from Google.
 const phoneWithFingerprint = async (page: Page): Promise<void> => {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("WebAuthn.enable");
-  await cdp.send("WebAuthn.addVirtualAuthenticator", {
-    options: {
-      protocol: "ctap2",
-      transport: "internal",
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-      automaticPresenceSimulation: true,
-    },
-  });
-  await signedIn(page, "/?google=in", e2ePhoneToken);
-  await page.getByRole("button", { name: "Registrar la huella" }).click();
-  await expect(page.getByText("Huella registrada", { exact: true })).toBeVisible();
+  await addFingerprintReader(page);
+  await registerOnPhone(page);
 };
 
 // The row of an account: the innermost block with its email and the button.
@@ -64,13 +51,13 @@ const cancel = async (page: Page, gate: Locator): Promise<void> => {
 test.describe("en la compu", () => {
   test.use({ viewport: { width: 1366, height: 768 } });
 
-  test("RF-US-29 RF-AU-10: dar Administrador pide Google otra vez; «Cancelar» no cambia nada y queda en la auditoría", async ({
+  test("RF-US-29 RF-AU-10: dar Administrador pide la huella del celular; «Cancelar» no cambia nada y queda en la auditoría", async ({
     page,
   }) => {
     await signedIn(page, "/admin");
     const gate = page.getByRole("dialog", { name: "Confirmá que sos vos" });
     await giveAdmin(page);
-    await expect(gate.getByText(/Entrá otra vez con tu cuenta de Google/)).toBeVisible();
+    await expect(gate.getByRole("img", { name: "Código para confirmar" })).toBeVisible();
     await cancel(page, gate);
     await expect(rowOf(page, GIVEN, "Cambiar los roles")).not.toContainText("Administrador");
   });

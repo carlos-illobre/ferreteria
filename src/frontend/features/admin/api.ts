@@ -32,8 +32,8 @@ export const removeCategory = (name: string): Promise<string[]> =>
   http.post("/api/admin/removeCategory", { name });
 
 // CU-19 RF-US-18 RF-US-27: the roles of one person, one role at a time and in the order given, so two people changing
-// them never undo each other; onSaved says each role once saved. RF-US-29: one that waits for a confirmation keeps
-// the ones after it, so on the computer they all go once back from Google.
+// them never undo each other; onSaved says each role once saved. RF-US-29: one that waits for a confirmation goes
+// again once confirmed, then the ones after it.
 export const saveRoleSteps = (
   email: string,
   steps: { roleId: string; isGiven: boolean }[],

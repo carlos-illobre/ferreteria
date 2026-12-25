@@ -1,14 +1,18 @@
-// Confirming who acts, and the steps, in the audit (RF-AU-03, RF-AU-10, ADR-0050 §4): the fingerprint or Google
-// again before a change of power are entries; another Google account, a fingerprint that does not match and
-// «Cancelar» are rejected; the steps that only ask for a challenge, a code or Google's address leave nothing.
-import { afterEach, describe, expect, it, vi } from "vitest";
+// Confirming who acts, and the steps, in the audit (RF-AU-03, RF-AU-10, ADR-0050 §4): the fingerprint again before a
+// change of power, on the phone or for a computer, is an entry; a fingerprint that does not match, a phone with
+// another account, «No, cancelar» on the phone and «Cancelar» are rejected; the steps that only ask for a challenge or
+// a code, or read it, leave nothing.
+import { describe, expect, it } from "vitest";
 import { entriesOf } from "@backend/app/auditLogFixtures";
+import { addPerson } from "@backend/app/roleFixtures";
 import { testApp } from "@backend/app/testApp";
 import type { AuditEntryDetail } from "@modules/audit/shared/types";
 import { softAuthenticator } from "@modules/signin/server/softAuthenticator";
 import {
   confirmByFingerprint,
-  justNow,
+  confirmCode,
+  confirmOnPhone,
+  onPhone,
   outcomes,
   phone,
   phoneWithFingerprint,
@@ -16,12 +20,6 @@ import {
   request,
 } from "./loginAuditFixtures";
 import { addPhone } from "./testPhone";
-import { confirmWithGoogle } from "./testGoogle";
-
-afterEach(() => {
-  vi.unstubAllEnvs();
-  vi.unstubAllGlobals();
-});
 
 describe("confirming who acts in the audit", () => {
   it("RF-AU-10: the fingerprint again is an entry; one that does not match is rejected", async () => {
@@ -34,20 +32,40 @@ describe("confirming who acts in the audit", () => {
     ]);
   });
 
-  it("RF-AU-10: Google again is an entry; another Google account, or too late, is rejected", async () => {
-    const app = await testApp();
-    await confirmWithGoogle(app, { email: "user@example.com", authTime: justNow });
-    await confirmWithGoogle(app, { email: "usuario2@ejemplo.com", authTime: justNow });
-    await confirmWithGoogle(app, { email: "user@example.com", authTime: justNow - 3600 });
-    expect(await outcomes(app)).toEqual([
-      ["login.confirmedGoogle", "done", null],
-      ["login.confirmedGoogle", "rejected", "other_account"],
-      ["login.confirmedGoogle", "rejected", "not_confirmed"],
+  it("RF-AU-10, RF-US-29: confirming a computer is an entry of the phone; refused or with another finger, rejected", async () => {
+    const [app, key] = await phoneWithFingerprint();
+    expect((await confirmOnPhone(app, key)).status).toBe(200);
+    expect((await confirmOnPhone(app, softAuthenticator())).status).toBe(403);
+    const code = await confirmCode(app);
+    await onPhone(app, "read", { code });
+    expect(await (await onPhone(app, "refuse", { code })).json()).toEqual({ isRefused: true });
+    expect((await outcomes(app)).slice(1)).toEqual([
+      ["login.computerConfirmed", "done", null],
+      ["login.computerConfirmed", "rejected", "fingerprint_rejected"],
+      ["login.computerConfirmed", "rejected", "confirm_refused"],
     ]);
-    expect((await entriesOf(app.db))[0]).toMatchObject({
+    expect((await entriesOf(app.db))[1]).toMatchObject({
       userId: app.userId,
-      where: { device: "computer", route: "GET /api/login/google/callback" },
+      where: { device: "phone", route: "POST /api/login/qr/confirm" },
     });
+  });
+
+  const other = "usuario2";
+  it("RF-AU-10, RF-US-29: a phone with another account that reads the code is an entry of that account, rejected", async () => {
+    const app = await testApp();
+    await addPhone(app);
+    await addPerson(app, { id: other });
+    await app.db.updateTable("session").set({ user_id: other }).where("device", "=", "phone").execute();
+    const response = await onPhone(app, "read", { code: await confirmCode(app) });
+    expect([response.status, await response.json()]).toMatchObject([403, { code: "code_of_other_account" }]);
+    expect(await entriesOf(app.db)).toMatchObject([
+      {
+        userId: other,
+        type: "login.computerConfirmed",
+        outcome: "rejected",
+        outcomeCode: "code_of_other_account",
+      },
+    ]);
   });
 
   it("RF-AU-10: «Cancelar» on the request to confirm is rejected, and answers it was heard", async () => {
@@ -59,14 +77,17 @@ describe("confirming who acts in the audit", () => {
 });
 
 describe("the steps of an action", () => {
-  it("RF-AU-03: asking for a challenge, a code or Google's address leaves nothing", async () => {
+  it("RF-AU-03: asking for a challenge or a code, or reading it (also one that ran out), leaves nothing", async () => {
     const app = await testApp();
     await addPhone(app);
     await app.request("/api/login/fingerprint/new", phone({}));
     await app.request("/api/login/fingerprint/options", phone({}));
     await app.request("/api/login/confirm/options", phone({}));
     await app.request("/api/login/qr/new", request({}, { Cookie: "" }));
-    await app.request("/api/login/confirm/google", { ...post, body: JSON.stringify({ back: "/admin" }) });
+    const code = await confirmCode(app);
+    expect((await onPhone(app, "read", { code })).status).toBe(200);
+    app.setNow("2026-12-16T15:30:00.000Z");
+    expect((await onPhone(app, "read", { code })).status).toBe(410);
     expect(await entriesOf(app.db)).toEqual([] satisfies AuditEntryDetail[]);
   });
 });

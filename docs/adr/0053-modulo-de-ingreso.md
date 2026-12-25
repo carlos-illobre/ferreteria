@@ -34,7 +34,7 @@ Archivos de hoy que hacen el ingreso y las sesiones, leídos con sus importacion
 
 | Dónde | Archivos | Qué hacen |
 |---|---|---|
-| `backend/login/` | `google.ts`, `googleCallback.ts`, `googleSignIn.ts`, `googleConfirm.ts`, `siteOrigin.ts` | OIDC con PKCE, state y nonce; la vuelta de Google para entrar y para confirmar |
+| `backend/login/` | `google.ts`, `googleCallback.ts`, `googleSignIn.ts`, `siteOrigin.ts` | OIDC con PKCE, state y nonce; la vuelta de Google para entrar |
 | | `fingerprintOptions.ts`, `saveFingerprint.ts`, `freshProof.ts`, `phoneOnly.ts` | Registrar la passkey del celular con prueba reciente (RF-US-33) |
 | | `unlockOptions.ts`, `unlockSession.ts`, `fingerprintCheck.ts`, `phoneSession.ts`, `endOfDay.ts` | La huella del día (RF-US-09) |
 | | `confirmFingerprint.ts`, `confirmSession.ts` | La confirmación reciente (RF-US-29) |
@@ -50,7 +50,7 @@ Archivos de hoy que hacen el ingreso y las sesiones, leídos con sus importacion
 | `backend/db/` | `tables/app.ts` (`session`), `tables/login.ts` (`passkey`, `login_code`), migraciones `202612160000_app_users`, `202612161005_login_passkeys`, `202612191630_app_sessionConfirmed` | Tablas |
 | `shared/login/` | `schemas.ts`, `types.ts` | El contrato del ingreso; `Account` y `SignedInAccount` dependen de Configuración y de los permisos |
 | `frontend/features/login/` | `api.ts`, `googleResult.ts`, `fingerprintFailure.ts`, `fingerprintSignIn.ts`, `registerFingerprint.ts`, `computerQr.ts`, `qrPath.ts` y las pantallas | El ingreso en el navegador |
-| `frontend/app/` | `session.ts`, `signInAgain.ts`, `confirmAgain.ts`, `confirmReturn.ts`, `followAccount.ts` | Sesión de la aplicación, entrar encima de la pantalla, confirmar y volver de Google |
+| `frontend/app/` | `session.ts`, `signInAgain.ts`, `confirmAgain.ts`, `followAccount.ts` | Sesión de la aplicación, entrar encima de la pantalla y confirmar |
 | `frontend/lib/http/` | `httpSettings.ts` (`signInAgain`, `confirmAgain`, `onAccountRemoved`) | Cómo reacciona cada pedido a un 401 o a `confirm_needed` |
 | `tests/e2e/` | `server.mjs` (`hashToken`) | Sesiones de los recorridos completos |
 
@@ -83,36 +83,36 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
      README.md
      shared/    plain TypeScript (valibot only)
        schemas.ts       deviceSchema, registrationSchema, authenticationSchema, computerCodeSchema, codeSecretSchema,
-                        codeWaitSchema, approvalSchema, confirmBackSchema, googleConfirmSchema
-       types.ts         Device, GoogleResult, GoogleConfirmResult, ComputerCode, CodeComputer, CodeStep, CodeWait
-       googleResult.ts  googleResult(query), googleConfirmResult(query)
+                        codeWaitSchema, approvalSchema
+       types.ts         Device, GoogleResult, ComputerCode, ConfirmCode, CodePurpose, CodeComputer, CodeStep, CodeWait
+       googleResult.ts  googleResult(query)
      server/    kysely, hono, valibot, node:crypto, @simplewebauthn/server, openid-client
        tables.ts        SigninTables (session, passkey), SigninMigration
        signinSetup.ts   SigninSetup<E>, SigninAccounts, SigninLimits, SigninEnv, SignedInSession
        defaultSigninLimits.ts
        signinError.ts   SigninError(status, code, message)
        createSignin.ts  createSignin(setup) → Signin: las operaciones de abajo con su estado en memoria
-       hashToken.ts  cookies.ts (__Host-session, __Host-google, __Host-googleConfirm)
+       hashToken.ts  cookies.ts (__Host-session, __Host-google)
        findSession.ts  sessionEnded.ts  sessionCheck.ts  startSession.ts  signOut.ts  endUserSessions.ts
        lastPasskeyAt.ts
        attempts.ts  limitedAttempt.ts  challenges.ts  clientNetwork.ts
        fingerprintCheck.ts  phoneSession.ts  phoneOnly.ts  freshProof.ts  fingerprintOptions.ts  saveFingerprint.ts
        unlockOptions.ts  unlockSession.ts
-       siteOrigin.ts  google.ts  googleSignIn.ts  googleConfirm.ts  confirmSession.ts  confirmFingerprint.ts
-       computerOf.ts  computerCodes.ts  computerCodeSteps.ts  approveComputerCode.ts  enterComputer.ts
+       siteOrigin.ts  google.ts  googleSignIn.ts  confirmSession.ts  confirmFingerprint.ts
+       computerOf.ts  codeEntry.ts  codeRoom.ts  computerCodes.ts  confirmCode.ts  computerCodeSteps.ts  approveComputerCode.ts  enterComputer.ts
        signinFixtures.ts  softAuthenticator.ts  googleFixtures.ts   (tests only)
      client/    passkeyCeremony.ts: createPasskey(options), signWithPasskey(options) (cargan
                 @simplewebauthn/browser al usarse), isCeremonyCancelled(error)
      migrations/<yyyymmddhhmm>_signin_sessions.ts
    ```
    - **Lo que hace, igual que hoy:** las sesiones (token de 32 bytes en `__Host-session`, solo su hash en la base;
-     celular 30 días con la huella del día, compu 7 días con cookie de navegador), Google para entrar y para
-     confirmar, la passkey del celular (registro con prueba reciente, desbloqueo del día, confirmación), el QR de la
-     compu (código y secreto, qué compu lo pidió, aprobación con huella), la confirmación de 5 minutos atada a una
+     celular 30 días con la huella del día, compu 7 días con cookie de navegador), Google para entrar, la
+     passkey del celular (registro con prueba reciente, desbloqueo del día, confirmación), el QR de la
+     compu (código y secreto, qué compu lo pidió, aprobación con huella; el mismo código, con otro propósito, para confirmar en una compu), la confirmación de 5 minutos atada a una
      sesión, el límite de intentos fallidos por IP y de códigos vivos por red, y salir.
    - **Errores:** cada operación lanza `SigninError` con los mismos estados y códigos de hoy (`session_expired`,
      `account_removed`, `fingerprint_rejected`, `no_fingerprint`, `fresh_sign_in_needed`, `phone_only`,
-     `code_expired`, `too_many_codes`, `too_many_attempts`, `google_not_configured`, `invalid_device`). La aplicación
+     `code_expired`, `code_of_other_account`, `too_many_codes`, `too_many_attempts`, `google_not_configured`, `invalid_device`). La aplicación
      lo responde como `{ code, message }` en `answerError.ts`, como a `AccessError`.
    - **Anomalías (ADR-0052 §6):** como pasan por `answerError`, la aplicación decide qué códigos de rechazo abren
      `suspiciousRequest`; el módulo no sabe nada de Anomalías. En Ferrebress ninguno del ingreso: una huella
@@ -141,7 +141,7 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
    | `paths` | La pantalla de ingreso (`/`) y la vuelta de Google (`/api/login/google/callback`) | Los de hoy |
    | `siteName` | El nombre que muestra el celular al registrar la huella | «Ferrebress» |
    | `onSessionEnded(c, { userId, tokenHash })` | Qué hacer al salir | Cierra el canal de eventos de ese dispositivo (ADR-0030) |
-   | `limits` | Los números (`defaultSigninLimits`: 30 y 7 días, 5 min de confirmación, 10 min de prueba reciente, 60 s del código, 10 códigos por red y 1000 en total, 10 fallos en 15 min); fijos en el código, nunca desde una pantalla | Los valores del archivo de números de seguridad del repositorio (PR #233); `defaultSigninLimits` queda como valor por defecto del módulo, para otros proyectos |
+   | `limits` | Los números (`defaultSigninLimits`: 30 y 7 días, 5 min de confirmación, 10 min de prueba reciente, 60 s del código, 10 códigos por red y 1000 en total, 5 para confirmar por cuenta, 10 fallos en 15 min); fijos en el código, nunca desde una pantalla | Los valores del archivo de números de seguridad del repositorio (PR #233); `defaultSigninLimits` queda como valor por defecto del módulo, para otros proyectos |
 
    El módulo devuelve: `sessionCheck` (deja `c.var.session` = `{ userId, email, device, isConfirmed }` o lanza el
    401), `findSession`, `tokenHashOf`, cada operación del ingreso (de a una por ruta de hoy), `endUserSessions(trx,
@@ -151,7 +151,7 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
    (ADR-0047 §1). Los une la aplicación con dos valores del contexto que pone `sessionCheck`:
    `createAllow({ userIdOf: (c) => c.var.session.userId, isConfirmedOf: (c) => c.var.session.isConfirmed })`.
    `access` decide **cuándo** hace falta confirmar (403 `confirm_needed`); `signin` sabe **cómo** se confirma
-   (huella o Google) y hasta cuándo vale. `access` sirve con otro ingreso (por ejemplo, contraseña) y `signin` sin
+   (la huella, en el celular o para una compu) y hasta cuándo vale. `access` sirve con otro ingreso (por ejemplo, contraseña) y `signin` sin
    roles. Las rutas del ingreso con sesión llevan `allow.signedIn` porque las monta la aplicación.
 4. **Queda en Ferrebress (pegamento):**
    - `src/backend/app/signin.ts` (nuevo): arma `SigninSetup` y exporta `signin`; `app/clientIp.ts` (sale de
@@ -165,7 +165,7 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
    - `src/shared/login/types.ts` queda con `Account` y `SignedInAccount`.
    - Todo el frontend menos lo de `client/` y `googleResult`: las pantallas, `api.ts` (los caminos y `lib/http`),
      `fingerprintFailure.ts` (usa `isCeremonyCancelled`), `qrPath.ts` (el dibujo aprobado del QR, `uqr`),
-     `app/session.ts`, `signInAgain.ts`, `confirmAgain.ts`, `confirmReturn.ts`, `followAccount.ts` y `lib/http`.
+     `app/session.ts`, `signInAgain.ts`, `confirmAgain.ts`, `followAccount.ts` y `lib/http`.
 5. **Migraciones:** `<ts>_signin_sessions.ts` crea `session` y `passkey` con sus columnas de hoy, `user_id` sin
    clave foránea (la tabla de usuarios es de la aplicación) y su índice por `user_id`, con `ifNotExists()`. En
    Ferrebress las tablas ya existen (las crearon sus migraciones, que no cambian): la del módulo no hace nada. En otro
@@ -182,7 +182,7 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
 ## Migración
 | Hoy | Después |
 |---|---|
-| `backend/login/google.ts`, `googleSignIn.ts`, `googleConfirm.ts`, `siteOrigin.ts`, `confirmSession.ts`, `confirmFingerprint.ts`, `freshProof.ts`, `fingerprintCheck.ts`, `fingerprintOptions.ts`, `saveFingerprint.ts`, `unlockOptions.ts`, `unlockSession.ts`, `phoneSession.ts`, `phoneOnly.ts`, `startSession.ts`, `signOut.ts`, `attempts.ts`, `limitedAttempt.ts`, `challenges.ts`, `clientNetwork.ts`, `computerOf.ts`, `computerCodes.ts`, `computerCodeSteps.ts`, `approveComputerCode.ts`, `enterComputer.ts` | `modules/signin/server/` con el mismo nombre |
+| `backend/login/google.ts`, `googleSignIn.ts`, `siteOrigin.ts`, `confirmSession.ts`, `confirmFingerprint.ts`, `freshProof.ts`, `fingerprintCheck.ts`, `fingerprintOptions.ts`, `saveFingerprint.ts`, `unlockOptions.ts`, `unlockSession.ts`, `phoneSession.ts`, `phoneOnly.ts`, `startSession.ts`, `signOut.ts`, `attempts.ts`, `limitedAttempt.ts`, `challenges.ts`, `clientNetwork.ts`, `computerOf.ts`, `computerCodes.ts`, `computerCodeSteps.ts`, `approveComputerCode.ts`, `enterComputer.ts` | `modules/signin/server/` con el mismo nombre |
 | `backend/login/googleCallback.ts` | `paths` del contrato (en `googleSignIn.ts` del módulo) |
 | `backend/login/endOfDay.ts` | `dayEndOf` en `app/signin.ts` |
 | `backend/login/clientIp.ts` (+ prueba) | `backend/app/clientIp.ts` |
@@ -197,7 +197,7 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
 | Migraciones de `db/migrations/` | Quedan como están |
 | `shared/login/schemas.ts` | `modules/signin/shared/schemas.ts` |
 | `shared/login/types.ts` | Lo del ingreso a `modules/signin/shared/types.ts`; `Account`, `SignedInAccount` quedan |
-| `frontend/features/login/googleResult.ts` | `modules/signin/shared/googleResult.ts` (y el de confirmar, de `app/confirmReturn.ts`) |
+| `frontend/features/login/googleResult.ts` | `modules/signin/shared/googleResult.ts` |
 | `frontend/features/login/api.ts` (llamadas a `@simplewebauthn/browser`) | `modules/signin/client/passkeyCeremony.ts`; `api.ts` queda con los pedidos |
 | `frontend/features/login/fingerprintFailure.ts` | Queda; su `isCancelled` pasa a `isCeremonyCancelled` |
 | El resto de `frontend/features/login/`, `frontend/app/`, `frontend/lib/http/` | Quedan |
@@ -211,7 +211,7 @@ Cada paso deja todo andando y `pnpm check` en verde. Es una tarjeta del plan.
 | L1 | **Base:** `shared/` (esquemas, tipos, `googleResult`), `tables.ts`, la migración, `SigninError`, `hashToken`, `cookies.ts`; la regla de ESLint con librerías por módulo; `db/schema.ts`, `answerError.ts`; Ferrebress importa los esquemas y tipos del módulo | M | — |
 | L2 | **Sesiones:** `signinSetup.ts`, `createSignin`, `findSession`, `sessionEnded`, `sessionCheck`, `startSession`, `signOut`, `endUserSessions`, `lastPasskeyAt`; `app/signin.ts`, `app/clientIp.ts`; `server.ts`, `commonRoutes.ts`, `events.ts`, `requestGuard.ts`, `removeUser.ts`, las ayudas de prueba y `tests/e2e/server.mjs` | L | L1 |
 | L3 | **Huella:** intentos, desafíos, `fingerprintCheck`, `phoneSession`, prueba reciente, registrar y desbloquear; `softAuthenticator` y `signinFixtures` | M | L2 |
-| L4 | **Google y confirmar:** `google`, entrar, confirmar con Google y con la huella | M | L3 |
+| L4 | **Google y confirmar:** `google`, entrar, confirmar con la huella | M | L3 |
 | L5 | **QR de la compu:** `clientNetwork`, `computerOf`, los códigos y sus pasos | M | L3 |
 | L6 | **Navegador y cierre:** `client/passkeyCeremony.ts`; `features/login/api.ts`; README sin «no extraído»; `src/CONVENTIONS.md` (librerías por módulo en `server/` y `client/`) | S | L4, L5 |
 | L7 | **Borrar `login_code`** (Ferrebress, no el módulo) | S | — |
@@ -232,7 +232,7 @@ fila (Constitución 2.1.5).
 | `login/clientIp` | `app/clientIp.test.ts` | ADR-0043 §3 |
 | `login/computerCode`, `computerCodeApproval`, `computerCodeCap` | Módulo | RF-US-02, RF-US-09, CU-01, ADR-0030 §4 |
 | `login/fingerprintSave`, `fingerprintUnlock`, `fingerprintRefused` | Módulo; en Ferrebress, `last_seen_at` y la huella de `GET /account` | CU-01, CU-02, RF-US-02, RF-US-09 |
-| `login/freshProof`, `confirmFingerprint`, `googleConfirm` | Módulo | RF-US-29, RF-US-33, RNF-29 |
+| `login/freshProof`, `confirmFingerprint`, `confirmCode` | Módulo | RF-US-29, RF-US-33, RNF-29 |
 | `login/googleSignIn`, `googleRefused` | Módulo (state, nonce, correo verificado, intentos, cookie, duración por dispositivo); en Ferrebress, correo no autorizado o quitado y el nombre guardado | CU-01, RF-US-01, RF-US-05, RF-US-09, RF-US-28 |
 | `login/routes` | Queda | CU-01, CU-02 |
 | `app/sessionCheck` | Módulo (vencida, bloqueada, confirmada); en Ferrebress, `account_removed` por pedido y por el canal | RF-US-05, RF-US-09, RF-US-10, RF-US-31 |

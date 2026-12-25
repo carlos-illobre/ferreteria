@@ -11,6 +11,7 @@ const { E2E_NOW, E2E_TOKEN, E2E_PHONE_TOKEN, E2E_BARE_PHONE_TOKEN, E2E_PORT } = 
 const { E2E_REMOVED_TOKEN, E2E_REMOVED_PHONE_TOKEN, E2E_EXPIRED_TOKEN } = process.env;
 const { E2E_NO_ROLES_TOKEN, E2E_NO_ROLES_EMAIL, E2E_CONFIRMED_TOKEN, E2E_CONFIRMED_PHONE_TOKEN } =
   process.env;
+const { E2E_OWNER_EMAIL, E2E_OWNER_TOKEN, E2E_OWNER_PHONE_TOKEN, E2E_OWNER_OLD_PHONE_TOKEN } = process.env;
 const { E2E_PROCESSES_VIEW_TOKEN, E2E_PROCESSES_EDIT_TOKEN } = process.env;
 const { E2E_OWNER_ONLY_TOKEN, E2E_OWNER_ONLY_EMAIL } = process.env;
 const now = new Date(E2E_NOW);
@@ -77,7 +78,7 @@ await db
     session(E2E_REMOVED_PHONE_TOKEN, 2, "phone", monthLater, dayEnd),
     session(E2E_EXPIRED_TOKEN, 0, "computer", minuteAgo),
     session(E2E_NO_ROLES_TOKEN, 3, "computer", weekLater),
-    { ...session(E2E_CONFIRMED_TOKEN, 0, "computer", weekLater), ...confirmed("google") },
+    { ...session(E2E_CONFIRMED_TOKEN, 0, "computer", weekLater), ...confirmed("phone") },
     { ...session(E2E_CONFIRMED_PHONE_TOKEN, 0, "phone", monthLater, dayEnd), ...confirmed("fingerprint") },
   ])
   .execute();
@@ -96,6 +97,30 @@ await db
 await db
   .insertInto("user_role")
   .values({ user_id: "00000000-0000-7000-8000-000000000904", role_id: "admin" })
+  .execute();
+// RF-US-29, RF-US-33: an account with both fixed roles that never used a phone (confirmOnComputer.spec.ts only): its
+// computer, its phone just signed in with Google, and a phone's session of it from 11 minutes ago.
+const ownerId = "00000000-0000-7000-8000-000000000911";
+await db
+  .insertInto("authorized_user")
+  .values({ id: ownerId, email: E2E_OWNER_EMAIL, created_at: now.toISOString() })
+  .execute();
+await db
+  .insertInto("user_role")
+  .values(["superAdmin", "admin"].map((role) => ({ user_id: ownerId, role_id: role })))
+  .execute();
+const owned = (token, device, expiresAt, unlockedUntil) => ({
+  ...session(token, 0, device, expiresAt, unlockedUntil),
+  user_id: ownerId,
+});
+const elevenMinutesAgo = new Date(now.getTime() - 11 * 60 * 1000).toISOString();
+await db
+  .insertInto("session")
+  .values([
+    owned(E2E_OWNER_TOKEN, "computer", weekLater),
+    owned(E2E_OWNER_PHONE_TOKEN, "phone", monthLater, dayEnd),
+    { ...owned(E2E_OWNER_OLD_PHONE_TOKEN, "phone", monthLater, dayEnd), created_at: elevenMinutesAgo },
+  ])
   .execute();
 // RF-PN-12: two more invented accounts, of Procesos only (no other test uses them; adminPartial adds the seventh):
 // the eighth may only look at the diagrams, the ninth may also change them but not delete them.

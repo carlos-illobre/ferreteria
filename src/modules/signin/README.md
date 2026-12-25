@@ -20,10 +20,16 @@ in, nor of the access module.
   User-Agent, the time, whether it is on the same network), approves it with the fingerprint, and the computer trades
   id + secret for its own session. The computer waits on its own request, without a session. At most 10 live codes
   per network (IPv4, or the IPv6 /64) and 1000 in all.
-- **Confirming a sensitive action:** the fingerprint again (phone) or Google again with `prompt=login` and
-  `max_age=0` (computer; `auth_time` within a minute and the session's own email). It confirms **that session only**
-  for 5 minutes (`isConfirmed`) and keeps how (`confirmed_with`: `fingerprint` or `google`). Who decides that an action needs it is not this module: with the access module,
-  `allow` answers 403 `confirm_needed` and the host calls these operations, then repeats the request.
+- **Confirming a sensitive action** is always a fingerprint. On the phone, its own again. On a computer, which has none,
+  the same code as above **with another purpose**: the computer asks for it with its session, a phone signed in to the
+  same account reads it, learns that it is to confirm (`purpose`), and approves it with the fingerprint or refuses it.
+  The server confirms **the session that asked, only that one**, for 5 minutes (`isConfirmed`) and keeps how
+  (`confirmed_with`: `fingerprint`, or `phone` for a computer). A code of one purpose never serves for the other, and the
+  secret of one to confirm opens nothing. At most 5 live codes to confirm per account, apart from the network's cap. Never
+  use Google for this: it does not ask for the account again on request (`prompt=login` and `max_age` are undocumented, `auth_time`
+  comes only to verified apps that enabled it), and a test with an invented Google does not notice. Who decides that an
+  action needs it is not this module: with the access module, `allow` answers 403 `confirm_needed` and the host calls
+  these operations, then repeats the request.
 - **Attempt limits:** after 10 failed attempts in 15 minutes from one IP the sign-in operations answer 429; only
   failures count (a shop's users share one IP). WebAuthn challenges are used once and last 5 minutes.
 - **How a session ends:** «sign out» deletes it and calls `onSessionEnded`; an account the host removes gets its
@@ -31,8 +37,7 @@ in, nor of the access module.
   of a removed account gets 401 `account_removed`; expired, locked, unknown or missing, 401 `session_expired`.
 - **Who acted, also without the session check.** Whatever reads the request once its handler ends (an audit) finds
   the session in `c.var.session`: the new one after a sign-in (`startSession`), the phone's that put the fingerprint
-  to unlock or to approve a computer's code, also when it was refused, and the one coming back from confirming with
-  Google. An account nobody let in leaves none. The operations themselves go by what they read, never by it.
+  to unlock or to approve a computer's code, also when it was refused. An account nobody let in leaves none. The operations themselves go by what they read, never by it.
 - Attempts, challenges and codes live in the process's memory (`createSignin` holds them): one instance only.
 - It draws no screens and sets no routes: the host mounts one route per operation and draws its own sign-in.
 
@@ -41,14 +46,14 @@ in, nor of the access module.
 ```
 shared/   plain TypeScript (valibot only): the screens may import it
   schemas.ts        deviceSchema, registrationSchema, authenticationSchema, computerCodeSchema, codeSecretSchema,
-                    codeWaitSchema, approvalSchema, confirmBackSchema (a path of the app's own), googleConfirmSchema
-  types.ts          Device, GoogleResult, GoogleConfirmResult, ComputerCode, CodeComputer, CodeStep, CodeWait
-  googleResult.ts   googleResult(query), googleConfirmResult(query): how a return from Google ended
+                    codeWaitSchema, approvalSchema
+  types.ts          Device, GoogleResult, ComputerCode, ConfirmCode, CodePurpose, CodeComputer, CodeStep, CodeWait
+  googleResult.ts   googleResult(query): how a return from Google ended
 server/   kysely, hono, valibot, node:crypto, @simplewebauthn/server, openid-client; only the host's backend imports it
   tables.ts         SigninTables (Kysely types), SigninMigration
   signinSetup.ts    SigninSetup<E>, SigninAccounts, SigninLimits, SigninEnv, SignedInSession
   defaultSigninLimits.ts   30 and 7 days, 5 min confirmation, 10 min fresh proof, 60 s codes, 10 per network,
-                    1000 in all, 10 failures in 15 min
+                    1000 in all, 5 to confirm per account, 10 failures in 15 min
   signinError.ts    SigninError(status, code, message)
   createSignin.ts   createSignin(setup) → Signin (below), with its own in-memory state
   hashToken.ts      hashToken(token)
@@ -59,13 +64,15 @@ server/   kysely, hono, valibot, node:crypto, @simplewebauthn/server, openid-cli
   attempts.ts  limitedAttempt.ts  challenges.ts   failed attempts per IP, WebAuthn challenges used once
   siteOrigin.ts  phoneSession.ts  phoneOnly.ts  freshProof.ts  fingerprintCheck.ts
   fingerprintOptions.ts  saveFingerprint.ts  unlockOptions.ts  unlockSession.ts   the fingerprint, bound by createSignin
-  computerCodes.ts  computerOf.ts  clientNetwork.ts   the live codes, the computer's browser and system, the network
-  computerCodeSteps.ts  approveComputerCode.ts  enterComputer.ts   the computer's code, bound by createSignin
+  codeEntry.ts  codeRoom.ts  computerCodes.ts  computerOf.ts  clientNetwork.ts   one live code, how many there may be,
+                    all of them, the computer's browser and system, the network
+  computerCodeSteps.ts  approveComputerCode.ts  enterComputer.ts  confirmCode.ts   the computer's code, to come in and
+                    to confirm, bound by createSignin
   google.ts         google.start, google.grant, google.verifiedEmailOf: Google's code flow (PKCE, state, nonce) for a
                     client and the parameters the caller asks; the host may use it for its own grants of that client
-  googleReturn.ts  googleSignIn.ts  googleConfirm.ts  confirmSession.ts  confirmFingerprint.ts
-                    Google to sign in and to confirm, the fingerprint to confirm, bound by createSignin
-  signinFixtures.ts  passkeyFixtures.ts  softAuthenticator.ts  googleFixtures.ts  computerCodeFixtures.ts
+  googleReturn.ts  googleSignIn.ts  confirmSession.ts  confirmFingerprint.ts
+                    Google to sign in, the fingerprint to confirm, bound by createSignin
+  signinFixtures.ts  passkeyFixtures.ts  softAuthenticator.ts  googleFixtures.ts  computerCodeFixtures.ts  confirmCodeFixtures.ts
                     the module's own test helpers
                     (googleFixtures also runs through a host's own routes: GoogleBrowser)
 client/   browser only
@@ -82,13 +89,14 @@ What `createSignin(setup)` returns:
 | `sessionCheck` | Middleware: sets `c.var.session` = `{ userId, email, device, isConfirmed, confirmation?, ref }` (`confirmation`: how and until when, only while confirmed) | 401 `session_expired`, `account_removed` |
 | `findSession(c)`, `tokenHashOf(c)` | The same without refusing; the hash of this request's token | — |
 | `startSession(c, { userId, device })` | A new session for an account let in (Google, the computer's code); replaces this browser's; calls `accounts.onSeen`; leaves the new one in `c.var.session` | — |
-| `startGoogle(c)`, `finishGoogle(c)` | Redirect to Google (`?device=`); the return signs in, or confirms if a confirmation was started; ends on `paths.signIn?google=<GoogleResult>` or `<back>?google=<GoogleConfirmResult>` | 400 `invalid_device`, 503 `google_not_configured` |
-| `startConfirm(c, back)` | `{ url }` of Google to confirm this session (needs a session) | 503 |
+| `startGoogle(c)`, `finishGoogle(c)` | Redirect to Google (`?device=`); the return signs in; ends on `paths.signIn?google=<GoogleResult>` | 400 `invalid_device`, 503 `google_not_configured` |
 | `fingerprintOptions(c)`, `saveFingerprint(c, body)` | Register the phone's passkey | 403 `phone_only`, `fresh_sign_in_needed`; 400 `fingerprint_rejected` |
 | `unlockOptions(c)`, `unlockSession(c, body)` | The day's fingerprint (no session check: the phone is locked) | 401; 403 `fingerprint_rejected`; 429 |
 | `confirmOptions(c)`, `confirmByFingerprint(c, body)` | Confirm this session with the fingerprint | 409 `no_fingerprint`; 403; 429 |
+| `newConfirmCode(c)` | The computer's code to confirm its session, and whether the person has a fingerprint; its steps come through `waitComputerCode` | 429 |
+| `approveConfirmCode(c, body)`, `refuseConfirmCode(c, code)` | The phone's side, after `readComputerCode` and `computerCodeOptions` | 401; 409 `no_fingerprint`; 410; 403 `fingerprint_rejected`; 429 |
 | `newComputerCode(c)`, `waitComputerCode(c, body)`, `enterComputer(c, secret)` | The computer's side, without session | 410 `code_expired`; 429 `too_many_codes`, `too_many_attempts` |
-| `readComputerCode(c, code)`, `computerCodeOptions(c, code)`, `approveComputerCode(c, body)` | The phone's side (locked or not: approving unlocks it) | 401; 409 `no_fingerprint`; 410; 403; 429 |
+| `readComputerCode(c, code)`, `computerCodeOptions(c, code)`, `approveComputerCode(c, body)` | The phone's side (locked or not: approving unlocks it); reading a code to confirm needs the same account | 403 `code_of_other_account`; 401; 409 `no_fingerprint`; 410; 403; 429 |
 | `signOut(c)` | Ends this session, clears the cookie, calls `onSessionEnded` | — |
 | `endUserSessions(trx, userId, now)` | When the host removes an account | — |
 | `lastPasskeyAt(db, userId)` | When the user's last passkey was registered, or null | — |
@@ -142,15 +150,15 @@ rule reads these lines:
    expired code), so none is by default.
 8. **Screens:** sign in with a link to the Google start (`?device=phone|computer`); register and put the fingerprint
    with `client/passkeyCeremony.ts`; on 401 `session_expired` sign in over the screen and repeat; on 401
-   `account_removed` forget what the device kept; on 403 `confirm_needed` confirm (fingerprint, or `startConfirm` and
-   back with `googleConfirmResult`) and repeat.
+   `account_removed` forget what the device kept; on 403 `confirm_needed` confirm (the fingerprint on the phone; on
+   a computer, draw `newConfirmCode` and wait) and repeat.
 9. **Removing an account:** call `endUserSessions` in the same transaction.
 
 ## Tables
 
 | Table | Columns | Notes |
 |---|---|---|
-| `session` | `token_hash` (key), `ref`, `user_id` (indexed), `device`, `expires_at`, `unlocked_until`, `created_at`, `confirmed_until`, `confirmed_with` | A computer's `unlocked_until` equals `expires_at`; `confirmed_until` null: never confirmed; `ref` (the host's id, set on start) and `confirmed_with` (`fingerprint` or `google`) are for an audit |
+| `session` | `token_hash` (key), `ref`, `user_id` (indexed), `device`, `expires_at`, `unlocked_until`, `created_at`, `confirmed_until`, `confirmed_with` | A computer's `unlocked_until` equals `expires_at`; `confirmed_until` null: never confirmed; `ref` (the host's id, set on start) and `confirmed_with` (`fingerprint` or `phone`) are for an audit |
 | `passkey` | `id` (credential id, key), `user_id` (indexed), `public_key`, `counter`, `transports` (JSON), `created_at` | Only the public key; the fingerprint never leaves the phone |
 
 `user_id` has no foreign key: the users table is the host's. Text and integer columns only, no raw SQL, no database
@@ -160,7 +168,8 @@ defaults.
 
 The module's own tests run without the host: an in-memory SQLite with only these migrations, an invented host
 (accounts in a `Map`), a new `createSignin` per test, a software passkey (`softAuthenticator.ts`) through
-`@simplewebauthn/server`'s real checks and Google replaced by an invented token endpoint. The host must have:
+`@simplewebauthn/server`'s real checks and Google replaced by an invented token
+endpoint, which answers only what Google documents: what depends on the real one is checked by hand. The host must have:
 
 - a sign-in test through its own server: an authorized account gets in, an unknown or removed one does not;
 - a request with the cookie of a removed account answers 401 `account_removed`, also on its event channel if it has one;

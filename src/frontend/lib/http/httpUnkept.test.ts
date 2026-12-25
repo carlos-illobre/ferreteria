@@ -1,6 +1,5 @@
 // RF-US-29 ADR-0049 §3.1 in the HTTP client, against a fake fetch: an action whose body must never be kept on the
-// device (a key) fails at once when the server waits for a confirmation, without asking nor keeping anything; the
-// preparation that asks for that confirmation carries nothing and is marked so.
+// device (a key) fails at once when the server waits for a confirmation, without asking.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { http } from "./http";
 import { httpSettings } from "./httpSettings";
@@ -40,19 +39,6 @@ describe("an action that is never kept (ADR-0049 §3.1)", () => {
     expect([headers.get("Content-Type"), Boolean(headers.get("Idempotency-Key"))]).toEqual([
       "application/json",
       true,
-    ]);
-  });
-});
-
-describe("a preparation (RF-US-29)", () => {
-  it("RF-US-29: it carries an empty body, waits for the confirmation marked as a preparation, then goes again", async () => {
-    const confirmAgain = vi.fn(async () => true);
-    httpSettings.confirmAgain = confirmAgain;
-    confirmNeeded();
-    json({ isReady: true });
-    expect(await http.prepare("/api/secrets/prepare")).toEqual({ isReady: true });
-    expect(confirmAgain).toHaveBeenCalledWith([
-      expect.objectContaining({ path: "/api/secrets/prepare", body: "{}", isPreparation: true }),
     ]);
   });
 });

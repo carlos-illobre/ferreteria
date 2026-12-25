@@ -3,9 +3,10 @@
 // at 23:59 UTC and its time told as UTC «15:00», the client's IP from X-Forwarded-For, a made-up Google client) with a
 // new createSignin per test, and routes that mount the operations: a made-up way in (POST /enter), who asks without
 // refusing (GET /who), the fingerprint of the day (POST /fingerprint/options, /fingerprint/unlock), Google (GET
-// /google, /google/callback) and the computer's code (POST /qr/new, wait, read, options, approve, enter), then the
+// /google, /google/callback) and the computer's code (POST /qr/new, wait, read, options, approve, confirm, refuse,
+// enter), then the
 // session check, who asks (GET /me), registering the fingerprint (POST /fingerprint/new, /fingerprint/save),
-// confirming (POST /confirm/google, /confirm/options, /confirm/fingerprint) and «Salir» (POST /out). Once each
+// confirming (POST /confirm/code, /confirm/options, /confirm/fingerprint) and «Salir» (POST /out). Once each
 // request ends, the host notes the session its context names (actedBy), as an audit reads it.
 import Sqlite from "better-sqlite3";
 import { Hono } from "hono";
@@ -78,6 +79,10 @@ const codeRoutesOf = (signin: Signin<SigninEnv>): Hono<SigninEnv> =>
       c.json(await signin.computerCodeOptions(c, (await c.req.json<{ code: string }>()).code)),
     )
     .post("/approve", async (c) => c.json(await signin.approveComputerCode(c, await c.req.json())))
+    .post("/confirm", async (c) => c.json(await signin.approveConfirmCode(c, await c.req.json())))
+    .post("/refuse", async (c) =>
+      c.json(await signin.refuseConfirmCode(c, (await c.req.json<{ code: string }>()).code)),
+    )
     .post("/enter", async (c) =>
       c.json(await signin.enterComputer(c, (await c.req.json<{ secret: string }>()).secret)),
     );
@@ -99,9 +104,7 @@ const routesOf = (signin: Signin<SigninEnv>, actedBy: TestHost["actedBy"]): Hono
     .get("/me", (c) => c.json(c.var.session))
     .post("/fingerprint/new", async (c) => c.json(await signin.fingerprintOptions(c)))
     .post("/fingerprint/save", async (c) => c.json(await signin.saveFingerprint(c, await c.req.json())))
-    .post("/confirm/google", async (c) =>
-      c.json(await signin.startConfirm(c, (await c.req.json<{ back: string }>()).back)),
-    )
+    .post("/confirm/code", async (c) => c.json(await signin.newConfirmCode(c)))
     .post("/confirm/options", async (c) => c.json(await signin.confirmOptions(c)))
     .post("/confirm/fingerprint", async (c) =>
       c.json(await signin.confirmByFingerprint(c, await c.req.json())),
@@ -169,9 +172,8 @@ export const testHost = async ({ hasGoogleClient = true } = {}): Promise<TestHos
   return { app, db, signin, accounts, seen, fromGoogle, ended, actedBy, setNow, ...requestsOf(app) };
 };
 
-// The host's browser for googleFixtures, carrying that session.
-export const hostBrowser = ({ app }: TestHost, session = ""): GoogleBrowser => ({
+// The host's browser for googleFixtures.
+export const hostBrowser = ({ app }: TestHost): GoogleBrowser => ({
   request: (path, init) => app.request(path, init),
-  paths: { start: "/google", callback: "/google/callback", confirm: "/confirm/google" },
-  session,
+  paths: { start: "/google", callback: "/google/callback" },
 });

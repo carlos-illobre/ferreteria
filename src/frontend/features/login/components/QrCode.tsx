@@ -1,5 +1,5 @@
 // CU-01
-// RF-US-02: the computer's one-time code.
+// RF-US-02 RF-US-29: the computer's one-time code.
 import type { HTMLAttributes, JSX } from "preact";
 import isotype from "../assets/isotipo.svg";
 import styles from "./QrCode.module.css";
@@ -10,6 +10,8 @@ const FINDERS =
 
 export interface QrCodeProps {
   modules: string;
+  // What it is for, for a screen reader; by default, to come in.
+  label?: string;
   isRenewing: boolean;
   isRead: boolean;
   // Mocks only: tapping the sample code plays the phone reading it.
@@ -32,10 +34,16 @@ const roleOf = (onRead: (() => void) | null): HTMLAttributes<HTMLDivElement> & {
       }
     : { role: "img", style: { cursor: "default" } };
 
-export const QrCode = ({ modules, isRenewing, isRead, onRead }: QrCodeProps): JSX.Element => (
+export const QrCode = ({
+  modules,
+  label = "Código para entrar",
+  isRenewing,
+  isRead,
+  onRead,
+}: QrCodeProps): JSX.Element => (
   <div
     class={`${styles.qr} ${isRenewing ? styles.isRenewing : ""} ${isRead ? styles.isRead : ""}`}
-    aria-label="Código para entrar"
+    aria-label={label}
     {...roleOf(onRead)}
   >
     <svg class={styles.code} viewBox="0 0 29 29" shape-rendering="crispEdges" aria-hidden="true">

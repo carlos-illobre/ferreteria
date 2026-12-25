@@ -19,11 +19,11 @@ const confirmed = async (): Promise<TestApp> => {
   const app = await testApp();
   await app.db
     .updateTable("session")
-    .set({ confirmed_until: "2026-12-16T15:04:00.000Z", confirmed_with: "google" })
+    .set({ confirmed_until: "2026-12-16T15:04:00.000Z", confirmed_with: "phone" })
     .execute();
   return app;
 };
-const confirmation = { method: "google", at: "2026-12-16T14:59:00.000Z" };
+const confirmation = { method: "phone", at: "2026-12-16T14:59:00.000Z" };
 
 const entryOf = async ({ db }: TestApp, type: string): Promise<AuditEntryDetail | undefined> =>
   (await entriesOf(db)).find((entry) => entry.type === type);

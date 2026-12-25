@@ -22,9 +22,7 @@ import styles from "./SecretsScreen.module.css";
 
 const loadSecrets = async (): Promise<SecretsStore> => {
   const secrets = createSecrets(await getSecrets());
-  const store = { ...secrets, ...secretsActions(secrets) };
-  void store.resume();
-  return store;
+  return { ...secrets, ...secretsActions(secrets) };
 };
 
 // ADR-0049 §3.5: why the last key or project typed was not kept, in the words of the key asked about.

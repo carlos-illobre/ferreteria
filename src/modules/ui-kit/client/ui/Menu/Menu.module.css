@@ -64,5 +64,10 @@
       font-size: 16px;
       padding: 8px 4px;
     }
+    /* A long menu (every permission) tightens, still easy to touch, so its last entry fits on the sheet. */
+    .list:has(> :nth-child(14)) .item {
+      min-height: 48px;
+      padding-block: 4px;
+    }
   }
 }

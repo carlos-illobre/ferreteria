@@ -8,12 +8,16 @@ const kib = 1024;
 const mib = 1024 * kib;
 
 export const securityLimits = {
-  // RF-US-02, RF-US-09: seconds the computer's QR lasts unread, and as many more once read, for the fingerprint.
+  // RF-US-02, RF-US-09: seconds the computer's QR lasts unread, and as many more once read, for the fingerprint;
+  // RF-US-29: the same for its QR to confirm who acts.
   computerCodeSeconds: 60,
   // ADR-0043 §5: live QR codes one network may hold, so nobody without session uses up everyone's.
   computerCodesPerNetwork: 10,
   // ADR-0043 §5: live QR codes in all, so the memory stays bounded without session.
   computerCodesInAll: 1000,
+  // RF-US-29, ADR-0047 §8: live QR codes to confirm who acts that one account may hold, over all its computers; one more
+  // ends the oldest, so a stolen session cannot pile them up.
+  confirmCodesPerAccount: 5,
   // ADR-0031 §8: failed sign-in attempts from one IP before the sign-in routes refuse it.
   signInFailures: 10,
   // ADR-0031 §8: minutes of the window those failed attempts are counted in.
@@ -28,10 +32,8 @@ export const securityLimits = {
   freshProofMinutes: 10,
   // ADR-0031 §3: minutes a fingerprint challenge waits for its answer.
   passkeyChallengeMinutes: 5,
-  // Minutes to come back from Google when signing in or confirming (the state cookie).
+  // Minutes to come back from Google when signing in (the state cookie).
   googleReturnMinutes: 10,
-  // Seconds before now in which Google must have asked for the account, to count as a confirmation.
-  googleFreshSeconds: 60,
 
   // ADR-0043 §5: bytes of an ordinary request (Caddy cuts the same before: deploy/site.caddy).
   requestBytes: 100 * kib,

@@ -8,14 +8,16 @@ import { apiVersionHeader } from "@modules/request-guard/shared/protocol";
 import { createPasskey, signWithPasskey } from "@modules/signin/client/passkeyCeremony";
 import type {
   CodeComputer,
+  CodePurpose,
   CodeStep,
   CodeWait,
   ComputerCode,
+  ConfirmCode,
   Device,
   GoogleResult,
 } from "@modules/signin/shared/types";
 import type { InstallationAnswer, SignedInAccount } from "@shared/login/types";
-import type { ComputerQr } from "./computerQr";
+import type { ComputerQr, ConfirmQr } from "./computerQr";
 import { qrPath } from "./qrPath";
 
 // ADR-0047 §4: with what the person may do now.
@@ -55,13 +57,12 @@ export const saveFingerprintConfirm = async (): Promise<void> => {
   await http.post("/api/login/confirm/fingerprint", await signWithPasskey(options));
 };
 
-// RF-US-29 on the computer: this session asks for it (never a plain link: audit S1 SRV-6), Google asks for the
-// account again and the browser comes back to `back`, the screen that asked, with ?google=<GoogleConfirmResult>:
-// this never resolves.
-export const getGoogleConfirm = async (back: string): Promise<never> => {
-  const { url } = await http.post<{ url: string }>("/api/login/confirm/google", { back });
-  location.assign(url);
-  return new Promise(() => undefined);
+// RF-US-29 on the computer (ADR-0047 §8): this session's code for the phone to confirm who acts, drawn as its QR; its
+// steps come through waitComputerCode. Approved, the server has already confirmed this session.
+export const saveConfirmCode = async (): Promise<ConfirmQr> => {
+  const answer = await http.post<ConfirmCode>("/api/login/confirm/code", {});
+  const { code, secret, seconds, hasFingerprint } = answer;
+  return { modules: await qrPath(code), secret, seconds, hasFingerprint };
 };
 
 // RF-AU-10: «Cancelar» on the request to confirm who acts, for the audit. Nothing waits for it.
@@ -119,13 +120,24 @@ export const saveComputerSignIn = async (secret: string): Promise<void> => {
 // RF-US-02 on the phone: its own camera reads the computer's code (ADR-0035).
 export const isCodeSimulated: boolean = false;
 
-// The computer's code it read: which computer asked for it. 401: this phone has no session (it signs in first).
+// The computer's code it read: which computer asked for it, and what for. 401: this phone has no session (it signs in first).
 export const saveCodeRead = async (code: string): Promise<CodeComputer> =>
   (await http.post<{ computer: CodeComputer }>("/api/login/qr/read", { code })).computer;
 
 // ADR-0031 §4: a fresh fingerprint answers the challenge the server keeps with the code read, and approves it (it
 // also unlocks this phone for the day): the computer goes in. 409: this phone has no fingerprint registered.
-export const saveCodeApproval = async (code: string): Promise<void> => {
+// What the code is for goes in the address: the server refuses a code of the other purpose (RF-US-29), so the phone
+// never approves anything but what it showed.
+const approvals: Record<CodePurpose, string> = {
+  enter: "/api/login/qr/approve",
+  confirm: "/api/login/qr/confirm",
+};
+export const saveCodeApproval = async (code: string, purpose: CodePurpose): Promise<void> => {
   const options = await http.post<Parameters<typeof signWithPasskey>[0]>("/api/login/qr/options", { code });
-  await http.post("/api/login/qr/approve", { code, assertion: await signWithPasskey(options) });
+  await http.post(approvals[purpose], { code, assertion: await signWithPasskey(options) });
+};
+
+// RF-US-29: «No, cancelar»: the person did not ask to confirm anything; the computer hears it.
+export const saveCodeRefusal = async (code: string): Promise<void> => {
+  await http.post("/api/login/qr/refuse", { code });
 };

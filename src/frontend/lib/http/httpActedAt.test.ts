@@ -69,13 +69,6 @@ describe("Acted-At (RF-AU-06)", () => {
     expect([actedAtOf(0), actedAtOf(1)]).toEqual([charged, charged]);
   });
 
-  it("RF-AU-06, RF-US-29: actions kept while the page went to confirm go again with their own instant", async () => {
-    json({});
-    later(3);
-    await http.again([{ path: "/api/admin/giveRole", body: "{}", key: "key-1", actedAt: charged }]);
-    expect(actedAtOf(0)).toBe(charged);
-  });
-
   it("RF-AU-06: a retried upload keeps the instant of its first try too", async () => {
     const photo = new Blob(["webp bytes"], { type: "image/webp" });
     offline();

@@ -38,6 +38,11 @@ subdominio gratuito de **DuckDNS** (RNF-24).
 ## Decisión
 1. **Google por flujo OIDC con código** en el servidor; se acepta solo si el correo verificado está en la
    tabla de usuarios autorizados. El primer correo lo carga el script de instalación (ADR-0032).
+   - **Google solo dice quién entra.** No sirve para confirmar quién hace algo con una sesión ya abierta: «Google does
+     not support Google Account reauth requests» ([Security bundle](https://developers.google.com/identity/siwg/security-bundle)).
+     No documenta `prompt=login` ni `max_age`, así que no vuelve a pedir la cuenta por mandarlos; y `auth_time` lo manda
+     solo a una app publicada **y verificada** que activó «Session age claims» y lo pide en `claims`. Ninguna decisión de
+     seguridad depende de eso (la confirmación: [ADR-0047](0047-roles-y-permisos.md) §8).
    - **La app de OAuth de Google va publicada** («In production»), sin usuarios de prueba, también en el
      ambiente de pruebas, para que funcione igual que producción: quién entra lo decide solo esa tabla, los
      correos se manejan en un solo lugar y el modo de prueba admite como mucho 100 usuarios en toda su vida.
@@ -46,7 +51,7 @@ subdominio gratuito de **DuckDNS** (RNF-24).
 2. **Sesión:** 32 bytes al azar en una cookie `HttpOnly`, `Secure`, `SameSite=Lax` (nombre y prefijo en
    ADR-0043); en la base, su hash, el usuario, el tipo de dispositivo y hasta cuándo vale. Qué puede hacer la
    sesión lo dicen los roles de su usuario, leídos en cada pedido; los cambios de poder piden además confirmar
-   con la huella o con Google justo antes (`session.confirmed_until`, [ADR-0047](0047-roles-y-permisos.md) §3 y §8).
+   con la huella del celular justo antes (`session.confirmed_until`, [ADR-0047](0047-roles-y-permisos.md) §3 y §8).
    - **Celular:** la sesión dura 30 días; cada día **la primera vez pide la huella** (passkey con
      verificación del usuario) y queda desbloqueada hasta las 23:59.
    - **Laptop:** cookie sin vencimiento (se borra al cerrar Chrome) y como mucho 7 días en el servidor.
@@ -69,6 +74,10 @@ subdominio gratuito de **DuckDNS** (RNF-24).
       estar en otra red: el celular puede estar con datos móviles;
    3. el servidor liga el código al usuario y avisa a la laptop por su canal (ADR-0030);
    4. la laptop canjea el id + su secreto por la sesión. El código no se puede usar dos veces.
+
+   Una compu ya abierta usa el mismo código, con **otro propósito**, para confirmar un cambio de poder (RF-US-29,
+   [ADR-0047](0047-roles-y-permisos.md) §8). El servidor guarda para qué es cada código y cada operación rechaza los
+   del otro; el celular muestra una pregunta distinta para cada uno.
 5. **Quitar un correo** termina sus sesiones y borra sus passkeys. El servidor rechaza quitar el propio correo
    (RF-US-11). Las sesiones no se borran: quedan vencidas (vencen y se bloquean en ese instante), para que cada
    dispositivo de esa cuenta se entere al volver a pedir algo (RF-US-31):
@@ -116,6 +125,15 @@ subdominio gratuito de **DuckDNS** (RNF-24).
 ## Lo que se pierde
 - Depender de Google para el primer ingreso de cada dispositivo (RF-US-01).
 - Si se pierde el celular, la laptop entra con Google hasta registrar la huella en el nuevo.
+- **Lo que las pruebas no ven:** todas usan un Google inventado, que contesta solo lo que Google documenta. Contra el
+  Google real se prueba a mano, una vez por cliente nuevo o cuando cambia ese pedido:
+  | Camino | Contra el Google real |
+  |---|---|
+  | Entrar con Google (compu y celular) | Probado por el responsable |
+  | Conectar Google Drive ([ADR-0048](0048-copias-de-seguridad-en-google-drive.md) §3) | **Falta** |
+
+  La huella se prueba con un autenticador inventado de Chromium; con un celular real, leer el código de la compu y
+  confirmar un cambio también se prueban a mano.
 - El riesgo de DuckDNS hasta tener dominio propio.
 - **Una cuenta quitada solo limpia los dispositivos que todavía tienen su cookie** (RF-US-31). Una compu cuyo Chrome
   se cerró ya no la tiene: su copia del catálogo queda hasta el próximo «Salir» en ese navegador. Las filas de sesión

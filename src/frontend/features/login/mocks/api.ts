@@ -3,10 +3,17 @@
 import { mockDelay } from "@lib/dev/mockDelay";
 import { HttpError } from "@lib/http/HttpError";
 import { mockPermissionsOf } from "@domain/mocks/roles";
-import type { CodeComputer, CodeStep, CodeWait, Device, GoogleResult } from "@modules/signin/shared/types";
+import type {
+  CodeComputer,
+  CodePurpose,
+  CodeStep,
+  CodeWait,
+  Device,
+  GoogleResult,
+} from "@modules/signin/shared/types";
 import type { Installation, InstallationAnswer, SignedInAccount } from "@shared/login/types";
 import { securityLimits } from "@shared/security/securityLimits";
-import type { ComputerQr } from "../computerQr";
+import type { ComputerQr, ConfirmQr } from "../computerQr";
 import { qrSample } from "./qrSample";
 
 // RF-CF-21 S7 SRV-1: ?ambiente=preproduccion (or =desconocido) on the first address opened, as the server of
@@ -44,6 +51,21 @@ export const saveComputerCode = async (): Promise<ComputerQr> => {
     : { modules: qrSample.renew(), secret: "sample", seconds: securityLimits.computerCodeSeconds };
 };
 
+// RF-US-29: how confirming on the computer goes, to see it in the previews (lib/dev/mockConfirm asks for it):
+// ?confirmar=refused|expired|otherAccount|noFingerprint; anything else, approved.
+const confirming = (): string =>
+  new URLSearchParams(globalThis.location?.search).get("confirmar") ?? "approved";
+const afterRead = (): Promise<CodeStep> => {
+  if (confirming() === "expired") return new Promise(() => undefined);
+  return mockDelay<CodeStep>(1600, confirming() === "refused" ? "refused" : "approved");
+};
+export const saveConfirmCode = async (): Promise<ConfirmQr> => ({
+  modules: qrSample.first,
+  secret: "sample",
+  seconds: securityLimits.computerCodeSeconds,
+  hasFingerprint: confirming() !== "noFingerprint",
+});
+
 // Nobody reads the sample code until it is tapped (simulatedCodeRead); the fingerprint then takes a moment.
 let read: ((step: CodeStep) => void) | null = null;
 export const waitComputerCode: (
@@ -51,10 +73,11 @@ export const waitComputerCode: (
   after: CodeWait,
   signal?: AbortSignal,
 ) => Promise<CodeStep> = async (_, after) =>
-  after === "new" ? new Promise((resolve) => (read = resolve)) : mockDelay<CodeStep>(1600, "approved");
+  after === "new" ? new Promise((resolve) => (read = resolve)) : afterRead();
 
 // lineamientos «Ingreso en la computadora» [OK]: with sample data, tapping the code plays the phone reading it.
-export const simulatedCodeRead: (() => void) | null = () => read?.("read");
+export const simulatedCodeRead: (() => void) | null = () =>
+  read?.(confirming() === "otherAccount" ? "otherAccount" : "read");
 
 // The computer goes in with its approved code.
 export const saveComputerSignIn: (secret: string) => Promise<void> = async () => undefined;
@@ -73,14 +96,12 @@ const fingerprint = async (): Promise<void> => {
   if (failure) throw failure;
 };
 
-// RF-US-29: the fingerprint again before a change of power (/?fingerprint=… shows its failures too).
-export const saveFingerprintConfirm: () => Promise<void> = fingerprint;
-
-// RF-US-29 on the computer: Google said it is the same account; back on the same screen.
-export const getGoogleConfirm: (back: string) => Promise<never> = async (back) => {
-  await mockDelay(900);
-  location.assign(`${back}?google=confirmed`);
-  return new Promise(() => undefined);
+// RF-US-29: the fingerprint again before a change of power (/?fingerprint=… shows its failures too), or none
+// registered on this phone (?confirmar=noFingerprint).
+export const saveFingerprintConfirm: () => Promise<void> = async () => {
+  await fingerprint();
+  if (confirming() === "noFingerprint")
+    throw new HttpError({ kind: "saveFailed", status: 409, code: "no_fingerprint", message: "none" });
 };
 
 // CU-01: the fingerprint of this phone, registered the first time.
@@ -90,8 +111,8 @@ export const saveFingerprint = fingerprint;
 export const saveFingerprintSignIn = fingerprint;
 
 // RF-US-02 on the phone: no camera opens; the sample code is read after a moment and tells which computer asked for
-// it (on another network with /?network=other, to see it in the previews); once the fingerprint is put the computer
-// goes in.
+// it (on another network with /?network=other, or to confirm a change with /?scan=confirm, to see them in the
+// previews); once the fingerprint is put the computer goes in.
 export const isCodeSimulated: boolean = true;
 export const saveCodeRead: (code: string) => Promise<CodeComputer> = async () =>
   mockDelay(1500, {
@@ -99,8 +120,11 @@ export const saveCodeRead: (code: string) => Promise<CodeComputer> = async () =>
     system: "Windows",
     askedAt: "10:00",
     isSameNetwork: new URLSearchParams(globalThis.location?.search).get("network") !== "other",
+    purpose: new URLSearchParams(globalThis.location?.search).get("scan") === "confirm" ? "confirm" : "enter",
   });
-export const saveCodeApproval: (code: string) => Promise<void> = async () => mockDelay(1600);
+export const saveCodeApproval: (code: string, purpose: CodePurpose) => Promise<void> = async () =>
+  mockDelay(1600);
+export const saveCodeRefusal: (code: string) => Promise<void> = async () => undefined;
 
 // «Salir».
 export const deleteSession = async (): Promise<void> => undefined;

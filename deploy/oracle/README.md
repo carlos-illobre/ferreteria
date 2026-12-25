@@ -340,8 +340,8 @@ el repositorio y un token *fine-grained* que solo pueda hacer eso.
    `GITHUB_ISSUES_REPO` tiene un valor en `env`, ya está cargado: al arrancar, la aplicación lo copia solo si no tiene
    uno, y desde entonces manda el de «Claves de servicios».
 7. **El token**, en Ferrebress, con el permiso «Claves de servicios» (permisos.md, `secrets.manage`): «Más» →
-   «Claves de servicios» → «Pedidos de lectores» → «Cargar» (o «Reemplazar»). Pide confirmar que sos vos: con la
-   huella en el celular o con Google en la compu. Pegar el token en «La clave» → «Probar y guardar».
+   «Claves de servicios» → «Pedidos de lectores» → «Cargar» (o «Reemplazar»). Pide confirmar que sos vos, con la
+   huella del celular (RF-US-29). Pegar el token en «La clave» → «Probar y guardar».
    - Antes de guardarlo, el servidor lo prueba contra GitHub: que lea el repositorio del paso 6, que tenga los
      *issues* activos y que pueda escribirlos (prueba con un pedido vacío que GitHub rechaza sin crear nada).
    - Si no pasa, no lo guarda y dice por qué: vencido o mal copiado, sin permiso de *issues*, GitHub sin respuesta,
@@ -655,7 +655,8 @@ personales (nunca un correo compartido). Desde [tu terminal](#tu-terminal-por-ss
    ```
 3. Reiniciar: `fb systemctl --user restart ferrebress`. Cada SuperAdministrador ve en la aplicación el aviso de
    que la cuenta del dueño recibió los roles fijos.
-4. Entrar con la cuenta nueva y mirar Administración: que la vieja ya no esté y que nadie más tenga un rol fijo
+4. Entrar con la cuenta nueva **en el celular** con Google y registrar la huella: hace falta para los cambios de
+   poder, también desde la compu (RF-US-29). Mirar Administración: que la vieja ya no esté y que nadie más tenga un rol fijo
    que no corresponde. Privacidad no cambia (`CONTACT_EMAIL` es otro ajuste).
 5. Desde ahí, en los próximos comandos del instalador, `--email <correo nuevo> --email-again <correo nuevo>`.
 6. `clear` y `exit`.

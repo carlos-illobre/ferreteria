@@ -13,7 +13,9 @@ export type SignInProblem =
   | "code"
   | "computer"
   | "googleAgain"
-  | "confirm";
+  | "confirm"
+  | "otherAccount"
+  | "confirmComputer";
 
 const notices: Record<SignInProblem, Omit<ToastItem, "id">> = {
   failed: { text: "No se pudo entrar con Google. Probá de nuevo.", icon: "circle-x" },
@@ -34,6 +36,12 @@ const notices: Record<SignInProblem, Omit<ToastItem, "id">> = {
   computer: { text: "No se pudo hacer entrar a la compu. Probá de nuevo.", icon: "monitor-smartphone" },
   // RF-US-29: the fingerprint again before a change of power did not go through.
   confirm: { text: "No se pudo confirmar con la huella. Probá de nuevo.", icon: "fingerprint" },
+  // RF-US-29: the phone read the code of a computer where someone else is in.
+  otherAccount: {
+    text: "Esa compu está con otra cuenta. Se confirma con el celular de esa cuenta.",
+    icon: "circle-alert",
+  },
+  confirmComputer: { text: "No se pudo confirmar el cambio de la compu. Probá de nuevo.", icon: "shield-x" },
 };
 
 export const signInNotice = (problem: SignInProblem): void => {

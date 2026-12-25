@@ -5,9 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CodeStep } from "@modules/signin/shared/types";
 import { securityLimits } from "@shared/security/securityLimits";
 import * as api from "./api";
-import { useComputerCode } from "./components/useComputerCode";
+import type { ComputerCode } from "./components/useComputerCode";
+import { useSignInCode } from "./components/useSignInCode";
 import { qrSample } from "./mocks/qrSample";
-import { testHook } from "./testSignIn";
+import { testHook, type TestHook } from "./testSignIn";
 
 vi.mock("./mocks/api", { spy: true });
 
@@ -24,8 +25,8 @@ const heldWaits = (): ((step: CodeStep) => void)[] => {
   return answers;
 };
 const signedIn = vi.fn();
-const showing = async (): Promise<ReturnType<typeof testHook<ReturnType<typeof useComputerCode>>>> => {
-  const hook = testHook(() => useComputerCode(signedIn));
+const showing = async (): Promise<TestHook<ComputerCode>> => {
+  const hook = testHook(() => useSignInCode(signedIn));
   // Preact runs the effects after the frame.
   await vi.advanceTimersByTimeAsync(100);
   return hook;

@@ -1,6 +1,6 @@
 // The types of action of the sign-in (RF-AU-09, RF-AU-10, ADR-0050 §1.1 and §4): coming in with Google, the
 // fingerprint of the day or the computer's code, letting a computer in from the phone, registering the fingerprint,
-// confirming who acts (the fingerprint, Google, or cancelling it) and «Salir». An account nobody let in leaves none.
+// confirming who acts (the fingerprint on this phone, or on the phone for a computer, or cancelling it) and «Salir». An account nobody let in leaves none.
 import type { AuditTypeDeclaration } from "@modules/audit/shared/types";
 
 const group = "Ingreso";
@@ -21,6 +21,6 @@ export const auditTypes: readonly AuditTypeDeclaration[] = [
   declare("login.signedOut", "Salió", "log-out"),
   declare("login.fingerprintSaved", "Registró la huella del celular", "fingerprint"),
   declare("login.confirmedFingerprint", "Confirmó con la huella que es quien hace el cambio", "shield-check"),
-  declare("login.confirmedGoogle", "Confirmó con Google que es quien hace el cambio", "user-check"),
+  declare("login.computerConfirmed", "Confirmó con la huella un cambio en una compu", "user-check"),
   declare("login.confirmCancelled", "Canceló la confirmación de un cambio", "shield-x"),
 ];
