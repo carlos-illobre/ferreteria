@@ -1,1 +1,0 @@
-import{Ei as e,Ti as t,di as n,ji as r,ki as i}from"./index-BrXMpPRr.js";var a=({name:a,children:o})=>{let[s,c]=e(null);return t(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&r(n(i,{children:o}),s)};export{a as t};
