@@ -53,3 +53,8 @@ costos fijos (RF-RE-03).
 - **RF-GE-11** `[OK]` **Sin IA configurada** (RNF-31): si, ya elegido el proveedor, falta su clave en el
   servidor, las fotos no se leen y la pantalla abre el formulario para cargar a mano con la foto a la vista,
   con el aviso «Las fotos no se leen: falta configurar la IA». No se guarda ningún ejemplo ni se paga nada.
+- **RF-GE-12** `[OK]` **La versión a la vista:** la pestaña del navegador dice «Ferrebress · v0.<número>» (en
+  preproducción, «Preproducción · Ferrebress · v0.<número>»), y Configuración la dice al pie de «Tu cuenta», también
+  en el celular, que no tiene pestaña. Es la versión de la página que está abierta, no la del servidor. El número
+  crece solo con cada merge a `main`; el 0 dice que todavía no hay producción y pasa a 1 al lanzarla (ADR-0041 §6).
+  El nombre de la aplicación instalada no cambia.

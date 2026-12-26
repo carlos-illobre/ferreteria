@@ -18,7 +18,7 @@ anterior (se actualizan al abrir, ADR-0036).
 | | Paso aparte del workflow | Visible en el registro | Un paso más que puede quedar a medias |
 | Cliente viejo | **Número de API compatible hacia atrás una versión** | Los cambios aditivos no molestan; solo un cambio que rompe obliga a recargar | Hay que acordarse de subir el número |
 | | Recargar siempre que cambie el build | Simple | Recargas sin necesidad, a veces en medio de una venta |
-| Versiones | **El commit desplegado** | Nada que mantener | No hay números «lindos» |
+| Versiones | **El commit desplegado, y a la vista `v0.<número>`** (el número cuenta los commits de `main`, RF-GE-12) | Nada que mantener; se ve de un vistazo qué versión tiene cada página | El número dice el orden, no qué cambió: para eso, el commit |
 | | Versiones semánticas con *releases* | Conocido | Trabajo sin usuarios externos que lo pidan |
 
 ## Decisión
@@ -77,6 +77,12 @@ anterior (se actualizan al abrir, ADR-0036).
      El commit va también en la etiqueta `org.opencontainers.image.revision`, la que leen el workflow y
      `switch.sh` sin correr la imagen; cuenta solo si la firma (abajo) nombra ese commit. La imagen final no
      trae con qué instalar programas (npm, npx, corepack, yarn, apk); `tini`, con su versión fijada.
+   - **La versión a la vista** (RF-GE-12): `imagen.yml` cuenta los commits de `main` hasta el de la imagen sin
+     entrar a las ramas mergeadas (`git rev-list --count --first-parent`, uno más por cada merge) y lo pasa como
+     `BUILD_NUMBER` al lado de `VERSION`; el build del frontend lo guarda, y cada página dice `v0.<número>` en el
+     título de la pestaña y en Configuración: la de esa página, no la del servidor. Sin número (en una computadora,
+     la demo) dice `v0.dev`. El `0` es `majorVersion` en `src/shared/app-version.ts`: dice que todavía no hay
+     producción, y al lanzarla se cambia a mano a `1`. Nadie mantiene el número.
    - **Archivos de la imagen:** los que entran al build según `.dockerignore` (su lista de permitidos con
      exclusiones), más `deploy/Dockerfile`, `.dockerignore`, `imagen.yml` y `deploy.yml`. `.dockerignore` es
      la única fuente de esa lista.
