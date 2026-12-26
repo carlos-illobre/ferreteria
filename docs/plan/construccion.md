@@ -3245,6 +3245,7 @@ ADR-0047 §8, ADR-0031 §1 y §4, ADR-0053) — L · hecha
 | A13 | Generar un token de GitHub nuevo, cargarlo desde la pantalla de secretos, revocar en GitHub el viejo y recién entonces vaciar `GITHUB_ISSUES_TOKEN` en `env` desde su terminal por SSH (`deploy/oracle/README.md`, A7, «Una instalación que tiene el token en `env`»; mientras siga en `env`, anda igual) | T3 (en el servidor; no frena nada) |
 | A14 | En Roles, dar «Ver procesos», «Cambiar procesos» y «Borrar procesos» a los roles que correspondan: ningún rol los tiene al empezar (RF-PN-12, RF-US-32) | W9 (en el servidor; no frena nada) |
 | A15 | Cuando exista el servidor de producción ([guía, «Preproducción»](../../deploy/oracle/README.md)): crear el subdominio de preproducción; un proyecto de Google Cloud propio con su cliente del ingreso publicado, la vuelta `https://<subdominio de preproducción>/api/login/google/callback` y **sin** «Google Drive API»; en la máquina de producción, un segundo clon y el instalador con `--ambiente preproduccion --commit <el commit de producción>`; cargar en su `env` el cliente, `OWNER_EMAIL` y `CONTACT_EMAIL`; traer la primera copia de producción con `bajar` y `desde-archivo` | Y2 (en el servidor; no frena nada) |
+| A16 | Al lanzar producción: cambiar `majorVersion` de `0` a `1` en `src/shared/app-version.ts`, así las páginas dicen `v1.<número>` (RF-GE-12, ADR-0041 §6) | El lanzamiento de producción |
 
 ## Cómo se verifica un cambio
 

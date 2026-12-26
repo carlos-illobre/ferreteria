@@ -98,7 +98,7 @@ test.describe("sin sesión", () => {
 
 test("S7 UI-4: la pestaña dice «Preproducción» y se instala con su propio nombre", async ({ page }) => {
   await signedIn(page, "/sell");
-  await expect(page).toHaveTitle("Preproducción · Ferrebress");
+  await expect(page).toHaveTitle("Preproducción · Ferrebress · v0.dev");
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
     "href",
     "/manifest-preproduccion.webmanifest",

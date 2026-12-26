@@ -1,6 +1,8 @@
 // CU-02
-// RF-US-02: the fingerprint is registered on the phone only. The phone shows the same card.
+// RF-US-02: the fingerprint is registered on the phone only. The phone shows the same card. Its foot says the version
+// this page was built as (RF-GE-12): a phone has no tab to show it.
 import type { JSX } from "preact";
+import { versionLabel } from "@shared/app-version";
 import type { Settings } from "@shared/settings/types";
 import { Avatar, Button, Card, CardBody, Pill, Setting, showToast } from "@modules/ui-kit/client/ui/index";
 import { useLocation } from "preact-iso";
@@ -23,7 +25,9 @@ const useLogout = (): (() => void) => {
 
 const Foot = (): JSX.Element => (
   <>
-    <span class={`${text.quieter} ${text.grow}`}>Ferrebress · versión de prueba</span>
+    <span class={`${text.quieter} ${text.grow}`}>
+      Ferrebress · {versionLabel(import.meta.env.VITE_BUILD_NUMBER)}
+    </span>
     <Button variant="plain" size="sm" icon="log-out" onClick={useLogout()}>
       Salir
     </Button>
