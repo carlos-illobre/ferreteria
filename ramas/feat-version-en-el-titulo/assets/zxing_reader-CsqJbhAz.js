@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-version-en-el-titulo/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
