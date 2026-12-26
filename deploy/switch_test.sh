@@ -392,6 +392,27 @@ test_without_room_for_the_copy_it_does_not_switch() {
   check "S7 DEP-5: with room for it, it switches" "$status $(image_line) $(backups | wc -l)" "0 $REPO@sha256:$MAIN 1"
 }
 
+test_a_signature_ghcr_shows_late_is_found() {
+  setup
+  # cosign finds nothing the first time (GHCR has not shown the signature yet), then finds it.
+  # shellcheck disable=SC2016 # expanded by the fake
+  sed -i '3i if [[ ! -f $FAKE/seen-once ]]; then touch "$FAKE/seen-once"; echo "Error: no signatures found" >&2; exit 10; fi' "$FAKE/bin/cosign"
+  local status=0
+  bash "$DIR/switch.sh" >"$FAKE/said" 2>&1 || status=$?
+  check "a signature GHCR shows a moment later: deployed, after saying it looks again" \
+    "$status $(image_line) $(grep -c '^cosign verify' "$FAKE/calls") $(grep -c 'pruebo de nuevo en 10 s' "$FAKE/said")" \
+    "0 $REPO@sha256:$MAIN 2 1"
+  rm -rf "$FAKE"
+  setup
+  : >"$FAKE/signed"
+  sign "$OLD"
+  status=0
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
+  check "ADR-0041 §6: never signed: refused after three looks, nothing restarted, no copy" \
+    "$status $(grep -c '^cosign verify' "$FAKE/calls") $(grep -c systemctl "$FAKE/calls" || true) $(backups | wc -l) $(image_line)" \
+    "1 3 0 0 $REPO@sha256:$OLD"
+}
+
 # A preproduction install (ADR-0057 §2 and §4): its names from deploy/ambiente next to the script, and a version
 # only by its commit, signed as always.
 test_preproduction_takes_only_a_signed_commit() {

@@ -171,6 +171,18 @@ switch_to() {
   fail "No se desplegó $commit; quedaron la versión y la base anteriores."
 }
 
+# The signature of deploy.yml on main for that commit, strict as always; GHCR may take a few seconds to show one just
+# pushed (it has no referrers API: the signature goes in the index of the tag sha256-<digest>), so up to three
+# looks, 10 s apart, before giving up with nothing changed.
+signed() {
+  local try
+  for try in 1 2 3; do
+    "$(dirname "$0")/signature.sh" verify "$1" "$2" && return 0
+    [[ $try -eq 3 ]] || { echo "No veo todavía la firma de $2 en GHCR: pruebo de nuevo en 10 s." >&2; sleep 10; }
+  done
+  return 1
+}
+
 main() {
   say_installation
   [[ $(id -un) == "$APP_NAME" ]] || fail "Correlo con sudo."
@@ -215,7 +227,7 @@ main() {
     check_gap
   fi
   # Anyone who can push to the repository can push to GHCR and move a tag; only deploy.yml on main signs.
-  "$(dirname "$0")/signature.sh" verify "$REPO@$digest" "$commit"
+  signed "$REPO@$digest" "$commit"
   switch_to "$commit" "$digest"
 }
 
