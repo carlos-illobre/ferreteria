@@ -6,7 +6,7 @@
 // on the same machine, so a slow runner does not fail them.
 import { describe, expect, it } from "vitest";
 import { defaultBpmnLimits } from "./bpmnLimits";
-import { fastestMs, yardsticks } from "./cpuFixtures";
+import { fastestMs } from "./cpuFixtures";
 import { longProcess, testNode } from "./modelFixtures";
 import { readBpmn } from "./readBpmn";
 import type { BpmnModel } from "./types";
@@ -37,6 +37,21 @@ const fullModel = (): BpmnModel => {
     associations: [...model.associations, ...links],
   };
 };
+
+// A fixed piece of work in plain JavaScript, the yardstick: 20.000 small records built, turned into text and summed
+// up again: a slower machine slows it as much as the code under test, so a budget in yardsticks stays the same.
+const yardstick = (): number => {
+  let total = 0;
+  for (let n = 0; n < 20_000; n += 1) {
+    const record = { id: `Task_${n}`, name: `Tarea ${n}`, x: n, y: n * 2 };
+    const text = `${record.id}|${record.name}|${record.x}|${record.y}`;
+    for (const part of text.split("|")) total += part.length;
+  }
+  return total;
+};
+
+// How many yardsticks the work takes.
+const yardsticks = (run: () => void): number => fastestMs(run) / Math.max(fastestMs(yardstick), 0.001);
 
 describe("readBpmn and writeBpmn speed", () => {
   it("RF-PN-21: a file of the size limit is read, checked and written again in under 200 ms", () => {

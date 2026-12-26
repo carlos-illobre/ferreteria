@@ -22,7 +22,7 @@
     "checks": "node tools/checks/headers.mjs && node tools/checks/links.mjs && node tools/checks/migrations.mjs && node tools/checks/coverageIgnores.mjs && node tools/checks/deploy.mjs && node tools/checks/conflictMarkers.mjs && node --test --test-reporter=dot tools/checks/conflictMarkers.test.mjs tools/vite/licenseNotices.test.ts",
     "secrets": "secretlint \"**/*\"",
     "audit:prod": "pnpm audit --prod && node tools/ci/url-dependencies.mjs",
-    "test": "vitest run --coverage",
+    "test": "vitest run --coverage && vitest run -c vitest.speed.config.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm checks && pnpm secrets && pnpm audit:prod && pnpm test && pnpm build && pnpm size",
     "test:visual": "playwright test -c tests/visual",
     "test:visual:update": "playwright test -c tests/visual --update-snapshots=changed"

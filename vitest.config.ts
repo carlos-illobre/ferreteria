@@ -1,7 +1,7 @@
 // Vitest (ADR-0046): everything that is not a browser test. The frontend runs in mocks mode; coverage must be 100 %
 // of the backend, the reusable modules, the shared rules, the HTTP client, the screens' stores and rules (every
 // feature's .ts) and the pieces listed, the requests (api.ts) and the mocks aside: the end-to-end tests cover those.
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import { mocksMode } from "./tools/vite/mocksMode.ts";
 import viteConfig from "./vite.config.ts";
 
@@ -13,6 +13,9 @@ export default defineConfig({
   resolve: { alias: { ...viteConfig.resolve?.alias, "@backend": dir("./src/backend") } },
   test: {
     include: ["src/**/*.test.ts"],
+    // The tests that time a requirement's number (*Speed.test.ts) run apart, without coverage, which slows the code
+    // several times over (vitest.speed.config.ts); every line they run is covered by the others.
+    exclude: [...configDefaults.exclude, "src/**/*Speed.test.ts"],
     passWithNoTests: true,
     coverage: {
       provider: "v8",

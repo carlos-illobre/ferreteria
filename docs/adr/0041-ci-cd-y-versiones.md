@@ -41,8 +41,9 @@ anterior (se actualizan al abrir, ADR-0036).
      `tools/ci/proceso-sdd.mjs` falla si los commits propios del PR la cambian respecto de la base común, y dice
      cómo volverla a la de `main`.
    - «Revisión» reparte `pnpm check` en trabajos que corren a la vez después de `cambios` (lint, tipos,
-     formato, chequeos propios, secretos y dependencias, build y peso, y las pruebas en dos partes), así que
-     dura lo del más largo. Su trabajo final, `revisar`, es el que dice «la revisión pasó»: corre aunque otro
+     formato, chequeos propios, secretos y dependencias, build y peso, las pruebas en dos partes y `velocidad`: las
+     que miden el número de un requisito, `*Speed.test.ts`, sin cobertura, que hace lento el código varias veces),
+     así que dura lo del más largo. Su trabajo final, `revisar`, es el que dice «la revisión pasó»: corre aunque otro
      falle, falla si alguno falló o se cortó, y junta los resultados y la cobertura de las dos partes de las
      pruebas para exigir el 100 % de `vitest.config.ts` sobre el total (cada parte sola no lo mide: no cubre
      todo). Termina siempre en éxito o error (sin `paths-ignore`: un chequeo obligatorio salteado dejaría el
