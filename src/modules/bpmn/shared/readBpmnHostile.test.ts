@@ -1,8 +1,10 @@
 // S6 SRV-3, UI-8 (RF-PN-19, RF-PN-21, ADR-0051 §6 and §10): broken files built to make the reader slow are refused
 // before saxen reads them, in well under the 200 ms of bpmn.checkMs: one tag of hundreds of KB (attributes without
-// value, with odd names or repeated) and thousands of namespace declarations. Every good file passes.
+// value, with odd names or repeated) and thousands of namespace declarations. Every good file passes. Without the
+// machine's speed: each is refused in less time than a plain file of the same size is read (cpuFixtures).
 import { describe, expect, it } from "vitest";
 import { defaultBpmnLimits } from "./bpmnLimits";
+import { fastestMs } from "./cpuFixtures";
 import { goodFiles } from "./fileFixtures";
 import { readBpmn } from "./readBpmn";
 
@@ -21,23 +23,18 @@ const hostile = {
   "thousands of namespace declarations": filled((n) => `<x xmlns:p${n}="urn:${n}" xmlns="z"/>`),
 };
 
-const cpuMs = (run: () => void): number => {
-  run();
-  const began = process.cpuUsage();
-  run();
-  const { user, system } = process.cpuUsage(began);
-  return (user + system) / 1000;
-};
+// A plain file of the same 500 KB: one task after another, read whole.
+const plain = filled((n) => `<bpmn:task id="Task_${n}"/>`);
 
 describe("S6 SRV-3: files built to be slow", () => {
   it.each(Object.entries(hostile))("S6 SRV-3 RF-PN-21: %s is refused, fast", (_, xml) => {
     let code = "";
-    const ms = cpuMs(() => {
+    const ms = fastestMs(() => {
       const read = readBpmn(xml, defaultBpmnLimits);
       code = "code" in read ? read.code : "read";
     });
     expect(code).toBe("broken_diagram");
-    expect(ms).toBeLessThan(100);
+    expect(ms).toBeLessThan(fastestMs(() => readBpmn(plain, defaultBpmnLimits)));
   });
 
   it.each(Object.keys(goodFiles))("S6 SRV-3 RF-PN-11: the good file %s still passes", (name) => {

@@ -138,7 +138,16 @@ jobs:
           digest() { docker buildx imagetools inspect "$1" --format '{{json .Manifest}}' | jq -r .digest; }
           commit_digest=$(digest "$IMAGE")
           cosign sign --yes -a "commit=$COMMIT" "$REPO@$commit_digest"
-          deploy/signature.sh verify "$REPO@$commit_digest" "$COMMIT"
+          # GHCR no tiene la API de referrers: cosign deja la firma en el índice de la etiqueta sha256-<digest>, que
+          # GHCR puede tardar unos segundos en mostrar (una vez dio «no signatures found» 3 s después de subirla). Se
+          # vuelve a comprobar, como mucho 6 veces en un minuto; sin firma, nunca se mueve :main.
+          for try in 1 2 3 4 5 6; do
+            deploy/signature.sh verify "$REPO@$commit_digest" "$COMMIT" && break
+            [[ $try -lt 6 ]] ||
+              { echo "::error::La firma de $COMMIT no aparece en GHCR después de un minuto: no se mueve :main."; exit 1; }
+            echo "La firma todavía no se ve en GHCR (intento $try de 6): pruebo de nuevo en 10 s."
+            sleep 10
+          done
           docker buildx imagetools create --prefer-index=false --tag "$REPO:main" "$IMAGE"
           main_digest=$(digest "$REPO:main")
           docker logout ghcr.io
