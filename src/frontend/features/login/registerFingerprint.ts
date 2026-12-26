@@ -23,8 +23,7 @@ export type Registration = "saved" | "google" | "notSaved";
 
 export const registerFingerprint = async (): Promise<Registration> => {
   try {
-    await saveFingerprint();
-    fingerprintMark.set();
+    fingerprintMark.set(await saveFingerprint());
     return "saved";
   } catch (error) {
     if (isLocked(error)) return "google";

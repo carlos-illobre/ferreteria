@@ -42,12 +42,12 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
   nombres de entonces; si pedía confirmar (RF-US-29), cómo se confirmó (la huella, o la huella del celular para una compu) y a qué hora. Lo que puede
   cualquiera que entra (RF-US-22) dice «Lo puede hacer cualquiera que entra».
 - **RF-AU-09** `[SI]` **El ingreso y la salida** son acciones: quedan con quién, cuándo, dónde y cómo entró (huella,
-  Google o el QR). Una cuenta no autorizada que intenta entrar no se registra en ningún lado.
+  Google o el QR; la huella que hace entrar a la vez al celular y a una compu lo dice). Una cuenta no autorizada que intenta entrar no se registra en ningún lado.
 
 ## Lo que no se hizo
 
 - **RF-AU-10** `[SI]` Van al registro, como parte del uso normal, con el motivo en palabras y sin lo que se mandó:
-  - una confirmación que falla o se cancela (un celular con otra cuenta, la huella que no coincide, «No, cancelar» en el
+  - una confirmación que falla o se cancela (la huella de otra cuenta, la que no coincide, «No, cancelar» en el
     celular, «Cancelar»);
   - una acción que una regla del negocio rechaza («No hay stock suficiente»);
   - un guardado que choca con el de otra persona («Otra persona lo cambió antes», 409).

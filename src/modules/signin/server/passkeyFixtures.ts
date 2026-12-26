@@ -24,11 +24,15 @@ export const addPasskey = async (
 
 const credential = { rawId: "made-up-credential", type: "public-key", clientExtensionResults: {} };
 
-// What the phone answers once the fingerprint is put.
-export const assertion = (id = "made-up-credential"): object => ({
+// What the phone answers once the fingerprint is put, over that challenge.
+export const assertion = (id = "made-up-credential", challenge = ""): object => ({
   ...credential,
   id,
-  response: { clientDataJSON: "e30", authenticatorData: "AAAA", signature: "c2lnbmF0dXJl" },
+  response: {
+    clientDataJSON: Buffer.from(JSON.stringify({ challenge })).toString("base64url"),
+    authenticatorData: "AAAA",
+    signature: "c2lnbmF0dXJl",
+  },
 });
 
 // What the phone answers once a new fingerprint is registered.

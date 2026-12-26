@@ -1,7 +1,7 @@
 // The fingerprint put on the phone (ADR-0031 §3; RF-US-09, RF-US-02): what the phone needs to put it (a new challenge
 // and this user's passkeys, user verification required), the check of its answer against the challenge just given,
-// and what a good answer saves: the passkey's counter and the phone unlocked until the host's dayEndOf (never past
-// its phoneSessionDays); then the host hears that the person was seen.
+// and what a good answer saves: the passkey's counter and, with a session on the phone, the phone unlocked until the
+// host's dayEndOf (never past its phoneSessionDays); then the host hears that the person was seen.
 import type { Context } from "hono";
 import {
   generateAuthenticationOptions,
@@ -47,6 +47,22 @@ const request = async <E extends SigninEnv>(
   });
 };
 
+// For whoever has a passkey of this site on the phone, without saying who (RF-US-02): the passkey itself says it.
+const requestOfAnyone = <E extends SigninEnv>(
+  c: Context<E>,
+): Promise<PublicKeyCredentialRequestOptionsJSON> =>
+  generateAuthenticationOptions({ rpID: siteOrigin(c).rpID, userVerification: "required" });
+
+// Whose passkey it is; undefined when it is nobody's (any more).
+const ownerOf = async <E extends SigninEnv>(
+  setup: SigninSetup<E>,
+  c: Context<E>,
+  passkeyId: string,
+): Promise<string | undefined> => {
+  const passkeys = setup.dbOf(c).selectFrom("passkey").select("user_id").where("id", "=", passkeyId);
+  return (await passkeys.executeTakeFirst())?.user_id;
+};
+
 // The passkey's new signature counter, if the answer is for that challenge, from one of this user's passkeys, with
 // the user verified.
 const verify = async <E extends SigninEnv>(
@@ -81,23 +97,25 @@ const verify = async <E extends SigninEnv>(
 
 const save = async <E extends SigninEnv>(
   { setup, c }: { setup: SigninSetup<E>; c: Context<E> },
-  session: PhoneSession,
+  session: Pick<PhoneSession, "userId"> & Partial<PhoneSession>,
   { passkeyId, counter }: CheckedFingerprint,
 ): Promise<void> => {
   const now = setup.clockOf(c);
-  const until = new Date(Math.min(setup.dayEndOf(now).getTime(), new Date(session.expiresAt).getTime()));
+  const { tokenHash, expiresAt } = session;
   await setup
     .dbOf(c)
     .transaction()
     .execute(async (trx) => {
       await trx.updateTable("passkey").set({ counter }).where("id", "=", passkeyId).execute();
+      if (!tokenHash || !expiresAt) return;
+      const until = new Date(Math.min(setup.dayEndOf(now).getTime(), new Date(expiresAt).getTime()));
       await trx
         .updateTable("session")
         .set({ unlocked_until: until.toISOString() })
-        .where("token_hash", "=", session.tokenHash)
+        .where("token_hash", "=", tokenHash)
         .execute();
     });
   await setup.accounts.onSeen(c, session.userId, now);
 };
 
-export const fingerprintCheck = { request, verify, save };
+export const fingerprintCheck = { request, requestOfAnyone, ownerOf, verify, save };

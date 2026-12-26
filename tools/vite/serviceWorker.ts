@@ -19,7 +19,7 @@ export const serviceWorker = (entry: string): Plugin => ({
     const hash = createHash("sha256");
     for (const file of others) hash.update(file.type === "chunk" ? file.code : file.source);
     const build = {
-      cache: `app-${hash.digest("hex").slice(0, 12)}`,
+      cache: `build-${hash.digest("hex").slice(0, 12)}`,
       files: others.map((file) => file.fileName),
     };
     sw.code = sw.code.replace("__BUILD__", JSON.stringify(build));

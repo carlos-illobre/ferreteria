@@ -7,6 +7,9 @@ import { frameAlerts } from "./frameAlerts";
 
 const close = (): void => void (frameAlerts.isScanningComputer.value = false);
 
+// In already, it stays on its screen.
+const stay = (): void => undefined;
+
 export const LazyComputerScan = (): JSX.Element | null => {
   const [Sheet, setSheet] = useState<ComponentType<ComputerScanSheetProps> | null>(null);
   const isAsked = frameAlerts.isScanningComputer.value;
@@ -16,5 +19,5 @@ export const LazyComputerScan = (): JSX.Element | null => {
         setSheet(() => m.ComputerScanSheet),
       );
   }, [isAsked]);
-  return Sheet && isAsked ? <Sheet onClose={close} /> : null;
+  return Sheet && isAsked ? <Sheet onClose={close} onIn={stay} /> : null;
 };

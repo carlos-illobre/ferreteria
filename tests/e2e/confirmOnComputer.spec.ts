@@ -1,17 +1,11 @@
 // RF-US-29 (ADR-0047 §8): on the computer, a change of power is confirmed with the fingerprint on the phone. The real
 // server and Chromium's WebAuthn, with two devices: the computer shows its code and stays where it was, with what was
 // typed; the phone reads it from «Más», says what it approves and puts the fingerprint, and the change goes through.
-// Also what must not confirm: «No, cancelar», a phone with another account, a code to come in, and a stolen session of
+// Also what must not confirm: «No, cancelar», another account's fingerprint, a code to come in, and a stolen session of
 // the phone more than 10 minutes after Google (RF-US-33). The account is as the only one of a new installation: it never
 // used a phone, so the computer says how to begin. The tests go in order: the fingerprint is registered in the second.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import {
-  e2eBarePhoneToken,
-  e2eOwnerEmail,
-  e2eOwnerOldPhoneToken,
-  e2eOwnerPhoneToken,
-  e2eOwnerToken,
-} from "./e2eSession";
+import { e2eOwnerEmail, e2eOwnerOldPhoneToken, e2eOwnerPhoneToken, e2eOwnerToken } from "./e2eSession";
 import { phoneContext } from "./phoneContext";
 import { addFingerprintReader, nextCode, phoneWithFingerprint } from "./phoneFingerprint";
 import { signedIn } from "./signedIn";
@@ -100,16 +94,16 @@ test("RF-US-29: la compu confirma con la huella del celular y el cambio se guard
   browser,
 }) => {
   await signedIn(page, "/admin", e2eOwnerToken);
-  // A phone with another account is told so, and so is the computer.
-  const others = await (await phoneContext(browser)).newPage();
-  await signedIn(others, "/sell", e2eBarePhoneToken);
+  // The fingerprint of another account is told so, and so is the computer.
+  const others = await phoneWithFingerprint(browser);
   await readFromMore(others, await changeSuperAdmin(page));
+  await others.getByRole("button", { name: "Sí, lo pedí yo" }).click();
   await expect(others.getByText("Esa compu está con otra cuenta.")).toBeVisible();
   await expect(gateOf(page).getByText("Ese celular tiene otra cuenta")).toBeVisible();
   await others.context().close();
 
   // The owner's phone: first «No, cancelar», then the fingerprint.
-  const phone = await phoneWithFingerprint(browser, e2eOwnerPhoneToken);
+  const phone = await phoneWithFingerprint(browser, { token: e2eOwnerPhoneToken });
   await readFromMore(phone, await anotherCode(page));
   await expect(question(phone)).toBeVisible();
   await expect(gateOf(page).getByText("Esperando la huella")).toBeVisible();

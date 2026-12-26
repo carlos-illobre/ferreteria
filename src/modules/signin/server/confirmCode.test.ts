@@ -44,6 +44,7 @@ describe("confirming a computer with the phone", () => {
     const first = wait(at, "new");
     expect(await (await read(at)).json()).toEqual({
       computer: { browser: null, system: null, askedAt: "15:00", isSameNetwork: true, purpose: "confirm" },
+      isSignedIn: true,
     });
     expect(await first).toBe("read");
     const second = wait(at, "read");
@@ -81,6 +82,13 @@ describe("confirming a computer with the phone", () => {
     expect((await at.host.send("/me", at.phone)).status).toBe(401);
     expect((await approve(later)).status).toBe(200);
     expect((await at.host.send("/me", at.phone)).status).toBe(200);
+  });
+
+  it("RF-US-29, RF-US-02: a phone nobody is signed in to confirms with the fingerprint, and stays signed out", async () => {
+    const at = await counter();
+    expect((await approve(at, { cookie: "" })).status).toBe(200);
+    expect(await confirmations(at)).toMatchObject([{ device: "computer", confirmed_with: "phone" }]);
+    expect(at.host.actedBy.at(-1)).toMatchObject({ userId: "u1", device: "phone", ref: null });
   });
 
   it("RF-US-29, RF-US-33: with no fingerprint registered the computer learns it, and the phone cannot approve", async () => {

@@ -72,6 +72,7 @@ describe("opening it on the phone", () => {
   it("RF-US-02: Ingreso goes on with that computer", async () => {
     const hook = await shown();
     expect(hook.latest()).toMatchObject({ sheet: "scan", code: CODE });
+    hook.latest().closeSheet();
     hook.unmount();
   });
 
@@ -83,7 +84,21 @@ describe("opening it on the phone", () => {
     win.dispatchEvent(new Event("hashchange"));
     await vi.advanceTimersByTimeAsync(100);
     expect(hook.latest()).toMatchObject({ sheet: "scan", code: CODE });
+    hook.latest().closeSheet();
     hook.unmount();
+  });
+
+  it("RF-US-02: drawn again while it goes on (the app heard who is in), it goes on; once closed, no more", async () => {
+    (await shown()).unmount();
+    // The address no longer has it.
+    openAt(HOME);
+    const again = await shown();
+    expect(again.latest()).toMatchObject({ sheet: "scan", code: CODE });
+    again.latest().closeSheet();
+    again.unmount();
+    const later = await shown();
+    expect(later.latest().sheet).toBeNull();
+    later.unmount();
   });
 
   it("ADR-0031 §4: prerendered or in a tab behind it does nothing until the person sees it, once", async () => {
@@ -114,5 +129,6 @@ describe("opening it on the phone", () => {
     page.dispatchEvent(new Event("visibilitychange"));
     await vi.advanceTimersByTimeAsync(100);
     expect(hook.latest().sheet).toBeNull();
+    hook.latest().closeSheet();
   });
 });

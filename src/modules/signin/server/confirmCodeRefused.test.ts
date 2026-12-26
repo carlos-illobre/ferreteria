@@ -35,33 +35,28 @@ const after = (seconds: number): string => new Date(Date.parse(hostNow) + second
 const gone = [410, "code_expired"];
 
 describe("who confirms", () => {
-  it("RF-US-29: a phone with another account is told so; the code ends and the computer hears why", async () => {
-    const at = await counter();
-    const other = await otherPhone(at);
-    const waiting = wait(at, "new");
-    expect(await codeOf(await read(at, other))).toEqual([403, "code_of_other_account"]);
-    expect(await waiting).toBe("otherAccount");
-    expect(await codeOf(await approve(at, other))).toEqual(gone);
-    expect(await codeOf(await approve(at))).toEqual(gone);
-    expect(await confirmations(at)).toEqual([]);
-  });
+  it.each(["", "own"])(
+    "RF-US-29: another person's fingerprint is told so (session: %j); the code ends and the computer hears why",
+    async (session) => {
+      const at = await counter();
+      const other = await otherPhone(at);
+      const waiting = wait(at, "new");
+      const hand = { cookie: session === "own" ? other : "", passkey: "other-credential" };
+      expect(await codeOf(await approve(at, hand))).toEqual([403, "code_of_other_account"]);
+      expect(await waiting).toBe("read");
+      expect(await wait(at, "read")).toBe("otherAccount");
+      expect(at.host.actedBy.some((who) => who?.userId === "u2")).toBe(true);
+      expect(await codeOf(await approve(at))).toEqual(gone);
+      expect(await confirmations(at)).toEqual([]);
+    },
+  );
 
-  it("RF-US-29: once the owner's phone read it, no other phone reads, approves nor refuses it", async () => {
+  it("RF-US-29: a stolen session of the computer, or of the phone, confirms nothing without the finger", async () => {
     const at = await counter();
-    const other = await otherPhone(at);
-    await read(at);
-    await askFingerprint(at);
-    expect(await codeOf(await read(at, other))).toEqual(gone);
-    expect(await codeOf(await answer(at, other))).toEqual(gone);
-    expect(await codeOf(await refuse(at, other))).toEqual(gone);
-    expect((await answer(at)).status).toBe(200);
-  });
-
-  it("RF-US-29: a stolen session of the computer cannot approve its own code", async () => {
-    const at = await counter();
-    expect(await codeOf(await read(at, at.computer))).toEqual([401, "session_expired"]);
-    await read(at);
-    expect(await codeOf(await answer(at, at.computer))).toEqual([401, "session_expired"]);
+    await askFingerprint(at, at.computer);
+    verified(false);
+    for (const cookie of [at.computer, at.phone, ""])
+      expect(await codeOf(await answer(at, { cookie }))).toEqual([403, "fingerprint_rejected"]);
     expect(await confirmations(at)).toEqual([]);
   });
 

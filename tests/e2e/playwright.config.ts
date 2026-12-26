@@ -4,6 +4,8 @@ import { defineConfig } from "@playwright/test";
 import {
   e2eBarePhoneToken,
   e2eConfirmedPhoneToken,
+  e2eLeavingEmail,
+  e2eLeavingPhoneToken,
   e2eOwnerEmail,
   e2eOwnerOldPhoneToken,
   e2eOwnerPhoneToken,
@@ -46,6 +48,8 @@ const server = {
     E2E_OWNER_ONLY_EMAIL: e2eOwnerOnlyEmail,
     E2E_CONFIRMED_TOKEN: e2eConfirmedToken,
     E2E_CONFIRMED_PHONE_TOKEN: e2eConfirmedPhoneToken,
+    E2E_LEAVING_EMAIL: e2eLeavingEmail,
+    E2E_LEAVING_PHONE_TOKEN: e2eLeavingPhoneToken,
     E2E_OWNER_EMAIL: e2eOwnerEmail,
     E2E_OWNER_TOKEN: e2eOwnerToken,
     E2E_OWNER_PHONE_TOKEN: e2eOwnerPhoneToken,

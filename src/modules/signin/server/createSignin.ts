@@ -8,7 +8,14 @@ import type {
   RegistrationResponseJSON,
 } from "@simplewebauthn/server";
 import type { Context, MiddlewareHandler } from "hono";
-import type { CodeComputer, CodeStep, CodeWait, ComputerCode, ConfirmCode } from "../shared/types";
+import type {
+  CodeRead,
+  CodeStep,
+  ComputerApproved,
+  CodeWait,
+  ComputerCode,
+  ConfirmCode,
+} from "../shared/types";
 import { approveComputerCode, computerCodeOptions, type CodeApprovalBody } from "./approveComputerCode";
 import { createAttempts } from "./attempts";
 import { createChallenges } from "./challenges";
@@ -51,13 +58,13 @@ export interface Signin<E extends SigninEnv> {
   saveFingerprint: (c: Context<E>, response: RegistrationResponseJSON) => Promise<{ isSaved: true }>;
   unlockOptions: (c: Context<E>) => Promise<PublicKeyCredentialRequestOptionsJSON>;
   unlockSession: (c: Context<E>, response: AuthenticationResponseJSON) => Promise<{ isUnlocked: true }>;
-  // The computer's code (RF-US-02): the computer's side without session, then the phone's, locked or not.
+  // The computer's code (RF-US-02): the computer's side, then the phone's; neither needs a session.
   newComputerCode: (c: Context<E>) => Promise<ComputerCode>;
   waitComputerCode: (c: Context<E>, wait: { secret: string; after: CodeWait }) => Promise<{ step: CodeStep }>;
   enterComputer: (c: Context<E>, secret: string) => Promise<{ isIn: true }>;
-  readComputerCode: (c: Context<E>, code: string) => Promise<{ computer: CodeComputer }>;
+  readComputerCode: (c: Context<E>, code: string) => Promise<CodeRead>;
   computerCodeOptions: (c: Context<E>, code: string) => Promise<PublicKeyCredentialRequestOptionsJSON>;
-  approveComputerCode: (c: Context<E>, approval: CodeApprovalBody) => Promise<{ isApproved: true }>;
+  approveComputerCode: (c: Context<E>, approval: CodeApprovalBody) => Promise<ComputerApproved>;
   // Confirming a computer's session (RF-US-29) with the fingerprint on the phone: the computer asks with its session
   // and waits with waitComputerCode; the phone reads it as any code and approves or refuses it.
   newConfirmCode: (c: Context<E>) => Promise<ConfirmCode>;

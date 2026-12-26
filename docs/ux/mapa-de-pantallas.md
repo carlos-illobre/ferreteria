@@ -75,7 +75,7 @@
 ### P-01 Ingreso
 - **Dirección:** `/`, la del sitio. En la compu, con sesión, pasa a Vender (RF-US-07); en el celular se queda.
 - **Laptop:** QR de un solo uso con cuenta regresiva y los pasos "apuntá la cámara del celular / poné la huella"; "Continuar con Google" como alternativa. Referencia: [`referencias/login-laptop.webp`](referencias/login-laptop.webp).
-- **Celular:** "Continuar con Google"; después, huella. El QR de la laptop se lee con cualquier cámara, o con «Escanear código QR» (ingreso y «Más»): para entrar pide la huella en el momento, sobre qué compu lo pidió; para confirmar un cambio pregunta antes (RF-US-29). En el camino: entrar con Google, registrar la huella, «Poner la huella», código vencido.
+- **Celular:** "Continuar con Google"; después, huella. El QR de la laptop se lee con cualquier cámara, o con «Escanear código QR» (ingreso y «Más»): para entrar pide la huella en el momento, sobre qué compu lo pidió; para confirmar un cambio pregunta antes (RF-US-29). Con esa huella entra también el celular, a su primera pantalla. No hace falta sesión en el celular; sin huella, en el camino: entrar con Google, registrarla, «Poner la huella», código vencido.
 - **Estados:** QR vencido (se renueva solo) · correo no autorizado · sin conexión · primera vez (ofrecer registrar huella).
 - **Privacidad:** enlace discreto a P-19 (compu: pie de la tarjeta; celular: final de «Conocer más»).
 - **Probar la demo:** enlace discreto junto a «Privacidad» a la demo pública, solo si su dirección está fijada; no

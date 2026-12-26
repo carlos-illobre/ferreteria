@@ -1,7 +1,6 @@
 // CU-01 RF-US-01 RF-US-09 RF-US-14
 import { useEffect, useState } from "preact/hooks";
 import { useLocation } from "preact-iso";
-import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { GoogleResult } from "@modules/signin/shared/types";
 import { getGoogleSignIn } from "../api";
 import { fingerprintMark } from "../fingerprintMark";
@@ -23,18 +22,13 @@ export interface PhoneSignIn {
   signIn: (way: PhoneWay) => void;
   scan: () => void;
   closeSheet: () => void;
-  enter: (delay: number) => void;
+  enter: (delay?: number) => void;
 }
-
-const deny = (): void => {
-  showToast({
-    text: "Esa cuenta no está autorizada. Pedile a alguien del negocio que la agregue.",
-    icon: "shield-x",
-  });
-};
 
 // CU-01 «la primera vez»: a phone without its fingerprint is offered to register it; never in the public demo.
 const offersFingerprint = (): boolean => !fingerprintMark.isHere() && !publicDemo.isOn();
+
+const closed: Pick<PhoneSignIn, "sheet" | "code"> = { sheet: null, code: null };
 
 // The phone's ways in (CU-01): Google or the fingerprint of the day (RF-US-09); back from Google, the first time
 // on this phone it offers to register the fingerprint; an account nobody authorized, a failed return or too many
@@ -44,10 +38,7 @@ export const usePhoneSignIn = (): PhoneSignIn => {
   const enterApp = useEnterApp();
   const { query } = useLocation();
   const [busy, setBusy] = useState<PhoneWay | null>(null);
-  const [{ sheet, code }, setOpen] = useState<Pick<PhoneSignIn, "sheet" | "code">>({
-    sheet: null,
-    code: null,
-  });
+  const [{ sheet, code }, setOpen] = useState(closed);
   const openCode = (read: string | null): void => setOpen({ sheet: "scan", code: read });
   // RF-US-33: back from the Google a fingerprint needed, to what it was doing; otherwise, to the first screen.
   const enter = (delay?: number): void => {
@@ -57,11 +48,10 @@ export const usePhoneSignIn = (): PhoneSignIn => {
   };
   const afterGoogle = (result: GoogleResult | null): void => {
     if (result === "in") return offersFingerprint() ? setOpen({ sheet: "fingerprint", code: null }) : enter();
-    if (result === "denied") return deny();
     if (result) signInNotice(result);
   };
   useEffect(() => afterGoogle(googleResult(query)), []);
-  useLinkedCode(openCode);
+  const forgetCode = useLinkedCode(openCode);
   const google = async (): Promise<void> => {
     setBusy("google");
     afterGoogle(await getGoogleSignIn("phone").finally(() => setBusy(null)));
@@ -77,6 +67,9 @@ export const usePhoneSignIn = (): PhoneSignIn => {
   return {
     ...{ busy, sheet, code, signIn, enter },
     scan: () => openCode(null),
-    closeSheet: () => setOpen({ sheet: null, code: null }),
+    closeSheet: () => {
+      forgetCode();
+      setOpen(closed);
+    },
   };
 };

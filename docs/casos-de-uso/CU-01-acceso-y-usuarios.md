@@ -18,16 +18,18 @@ El ingreso es la dirección del sistema (`https://<dominio>/`). En la compu, si 
 ## Flujo principal — entrar en la laptop
 1. La pantalla de login muestra un QR de un solo uso que vale 60 s y se renueva solo.
 2. El usuario le apunta con cualquier cámara del celular. Se abre Ferrebress, que muestra qué compu lo pidió (navegador,
-   sistema, hora y si está en su misma red) y pide la huella en el momento.
-3. La laptop queda logueada con ese usuario hasta que se cierra Chrome (como mucho 7 días), sin
+   sistema, hora y si está en su misma red) y pide la huella en el momento, haya o no una sesión en ese celular.
+3. Con esa misma huella entran los dos: el celular queda en su primera pantalla (RF-US-07), y la laptop, logueada con ese usuario hasta que se cierra Chrome (como mucho 7 días), sin
    bloqueo por inactividad.
 - Alternativa: "Continuar con Google" también en la laptop.
 - El celular también lee el código con «Escanear código QR» de Ferrebress, en el ingreso o en «Más». El código con el
   que una compu ya abierta pide confirmar un cambio de poder (RF-US-29, CU-19) se lee igual, pero antes de la huella
   pregunta si el cambio es suyo.
-- Si el celular no tiene sesión, primero entra con Google; si no tiene huella, primero la registra. Después sigue con la
-  misma compu; si el código venció, pide escanear de nuevo.
-- Con «Cancelar», o sin huella válida, la compu no entra.
+- Si el celular no tiene huella, primero entra con Google (si no hay sesión) y la registra. Después sigue con la misma
+  compu; si el código venció, pide escanear de nuevo.
+- Con «Cancelar», sin huella válida, o con la de una cuenta que ya no está autorizada, no entra
+  ninguno de los dos; con el código vencido o ya usado, tampoco, y el celular lo dice.
+- Si en el celular está la sesión de otra persona, entra solo la laptop, con la cuenta de quien puso la huella.
 
 ## Flujo — autorizar usuarios
 1. El correo del primer usuario se carga al instalar.

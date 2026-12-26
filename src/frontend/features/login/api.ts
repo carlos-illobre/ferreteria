@@ -7,8 +7,9 @@ import { httpSettings } from "@lib/http/httpSettings";
 import { apiVersionHeader } from "@modules/request-guard/shared/protocol";
 import { createPasskey, signWithPasskey } from "@modules/signin/client/passkeyCeremony";
 import type {
-  CodeComputer,
   CodePurpose,
+  ComputerApproved,
+  CodeRead,
   CodeStep,
   CodeWait,
   ComputerCode,
@@ -37,18 +38,24 @@ export const getGoogleSignIn = async (device: Device): Promise<GoogleResult> => 
 };
 
 // CU-01 «la primera vez»: the phone's passkey, with the fingerprint; throws if it was cancelled or refused.
-export const saveFingerprint = async (): Promise<void> => {
+// Answers which passkey it is.
+export const saveFingerprint = async (): Promise<string> => {
   const options = await http.post<Parameters<typeof createPasskey>[0]>("/api/login/fingerprint/new", {});
-  await http.post("/api/login/fingerprint/save", await createPasskey(options));
+  const passkey = await createPasskey(options);
+  await http.post("/api/login/fingerprint/save", passkey);
+  return passkey.id;
 };
 
 // RF-US-09: the fingerprint of the day unlocks the phone's session. 401: nothing to unlock with (Google again).
-export const saveFingerprintSignIn = async (): Promise<void> => {
+// Answers which passkey it was.
+export const saveFingerprintSignIn = async (): Promise<string> => {
   const options = await http.post<Parameters<typeof signWithPasskey>[0]>(
     "/api/login/fingerprint/options",
     {},
   );
-  await http.post("/api/login/fingerprint/unlock", await signWithPasskey(options));
+  const answer = await signWithPasskey(options);
+  await http.post("/api/login/fingerprint/unlock", answer);
+  return answer.id;
 };
 
 // RF-US-29 (ADR-0047 §8): the fingerprint again before a change of power confirms this session; throws if it was
@@ -121,21 +128,37 @@ export const saveComputerSignIn = async (secret: string): Promise<void> => {
 // RF-US-02 on the phone: its own camera reads the computer's code (ADR-0035).
 export const isCodeSimulated: boolean = false;
 
-// The computer's code it read: which computer asked for it, and what for. 401: this phone has no session (it signs in first).
-export const saveCodeRead = async (code: string): Promise<CodeComputer> =>
-  (await http.post<{ computer: CodeComputer }>("/api/login/qr/read", { code })).computer;
+// The computer's code it read: which computer asked for it, and what for; and whether this phone has a session, which it
+// does not need, but says what it lacks when it has no fingerprint.
+export const saveCodeRead = (code: string): Promise<CodeRead> =>
+  http.post<CodeRead>("/api/login/qr/read", { code });
 
-// ADR-0031 §4: a fresh fingerprint answers the challenge the server keeps with the code read, and approves it (it
-// also unlocks this phone for the day): the computer goes in. 409: this phone has no fingerprint registered.
+// ADR-0031 §4: a fresh fingerprint answers a challenge the server keeps with the code read, and approves it: the
+// computer goes in as whoever put it, whatever the session of this phone (its own, it unlocks for the day). 409: whoever
+// is in here has no fingerprint registered. With nobody in, the options name no passkey: this phone's own, if it is
+// known (passkeyId), so the fingerprint is asked at once and not which account. Answers which passkey it was, and
+// whether this phone is in as whoever put it (never by a code to confirm).
 // What the code is for goes in the address: the server refuses a code of the other purpose (RF-US-29), so the phone
 // never approves anything but what it showed.
 const approvals: Record<CodePurpose, string> = {
   enter: "/api/login/qr/approve",
   confirm: "/api/login/qr/confirm",
 };
-export const saveCodeApproval = async (code: string, purpose: CodePurpose): Promise<void> => {
+export interface CodeApproved {
+  passkeyId: string;
+  isPhoneIn: boolean;
+}
+export const saveCodeApproval = async (
+  code: string,
+  purpose: CodePurpose,
+  passkeyId: string | null,
+): Promise<CodeApproved> => {
   const options = await http.post<Parameters<typeof signWithPasskey>[0]>("/api/login/qr/options", { code });
-  await http.post(approvals[purpose], { code, assertion: await signWithPasskey(options) });
+  if (passkeyId && !options.allowCredentials?.length)
+    options.allowCredentials = [{ id: passkeyId, type: "public-key", transports: ["internal"] }];
+  const assertion = await signWithPasskey(options);
+  const { phone } = await http.post<Partial<ComputerApproved>>(approvals[purpose], { code, assertion });
+  return { passkeyId: assertion.id, isPhoneIn: phone === "in" || phone === "entered" };
 };
 
 // RF-US-29: «No, cancelar»: the person did not ask to confirm anything; the computer hears it.

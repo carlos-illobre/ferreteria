@@ -38,6 +38,20 @@ export interface CodeComputer {
   purpose: CodePurpose;
 }
 
+// What the phone that reads a code learns: that computer, and whether the phone has a session, locked or not.
+export interface CodeRead {
+  computer: CodeComputer;
+  isSignedIn: boolean;
+}
+
+// What approving a computer leaves the phone (RF-US-02): it was in as that person, it just came in, or it has someone
+// else's session, which stays.
+export type PhoneAfter = "in" | "entered" | "other";
+export interface ComputerApproved {
+  isApproved: true;
+  phone: PhoneAfter;
+}
+
 // Where the computer's code is: the phone read it, its owner approved it with the fingerprint, or it no longer
 // serves (it expired, or this computer asked for another one). A code to confirm also ends when its owner refuses it
 // on the phone, or when a phone with another account reads it.

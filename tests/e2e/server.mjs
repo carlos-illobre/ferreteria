@@ -13,6 +13,7 @@ const { E2E_NO_ROLES_TOKEN, E2E_NO_ROLES_EMAIL, E2E_CONFIRMED_TOKEN, E2E_CONFIRM
   process.env;
 const { E2E_OWNER_EMAIL, E2E_OWNER_TOKEN, E2E_OWNER_PHONE_TOKEN, E2E_OWNER_OLD_PHONE_TOKEN } = process.env;
 const { E2E_PROCESSES_VIEW_TOKEN, E2E_PROCESSES_EDIT_TOKEN } = process.env;
+const { E2E_LEAVING_EMAIL, E2E_LEAVING_PHONE_TOKEN } = process.env;
 const { E2E_OWNER_ONLY_TOKEN, E2E_OWNER_ONLY_EMAIL } = process.env;
 const now = new Date(E2E_NOW);
 const weekLater = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
@@ -175,6 +176,16 @@ await db
 await db
   .insertInto("session")
   .values({ ...session(E2E_OWNER_ONLY_TOKEN, 0, "computer", weekLater), user_id: ownerOnlyId })
+  .execute();
+// RF-US-01 RF-US-02: an account whose access its own test takes away (computerLink.spec.ts only), with its phone.
+const leavingId = "00000000-0000-7000-8000-000000000912";
+await db
+  .insertInto("authorized_user")
+  .values({ id: leavingId, email: E2E_LEAVING_EMAIL, created_at: now.toISOString() })
+  .execute();
+await db
+  .insertInto("session")
+  .values({ ...session(E2E_LEAVING_PHONE_TOKEN, 0, "phone", monthLater, dayEnd), user_id: leavingId })
   .execute();
 // ADR-0047 §9 RF-US-21: the notice a start leaves when it gives the owner's account SuperAdministrador back.
 const { openNotice } = await load("/src/backend/app/openNotice.ts");

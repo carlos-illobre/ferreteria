@@ -23,6 +23,8 @@ export interface World {
   code: ComputerCode;
   // The phone's cookie.
   phoneCookie: string;
+  // The last challenge its browser was given.
+  challenge?: string;
   ask: (path: string, init: RequestInit) => Promise<Response>;
 }
 
@@ -48,10 +50,19 @@ export const world = async (): Promise<World> => {
 export const read = (w: World, init = phone(w, { code: w.code.code }, w.ip)): Promise<Response> =>
   w.ask("read", init);
 // The phone asks for the challenge kept with the code, then answers it with the fingerprint.
-export const askFingerprint = (w: World, headers: Record<string, string> = {}): Promise<Response> =>
-  w.ask("options", asPhone(w, post({ code: w.code.code }, w.ip, headers)));
-export const answer = (w: World, headers: Record<string, string> = {}): Promise<Response> =>
-  w.ask("approve", asPhone(w, post({ code: w.code.code, assertion: assertion() }, w.ip, headers)));
+export const askFingerprint = async (w: World, headers: Record<string, string> = {}): Promise<Response> => {
+  const response = await w.ask("options", asPhone(w, post({ code: w.code.code }, w.ip, headers)));
+  w.challenge = ((await response.clone().json()) as { challenge?: string }).challenge ?? "";
+  return response;
+};
+export const answer = (
+  w: World,
+  headers: Record<string, string> = {},
+  passkey = "made-up-credential",
+): Promise<Response> => {
+  const body = { code: w.code.code, assertion: assertion(passkey, w.challenge) };
+  return w.ask("approve", asPhone(w, post(body, w.ip, headers)));
+};
 export const approve = async (w: World, headers: Record<string, string> = {}): Promise<Response> => {
   await askFingerprint(w, headers);
   return answer(w, headers);

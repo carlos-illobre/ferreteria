@@ -48,6 +48,8 @@ export interface SigninLimits {
   computerCodesInAll: number;
   // RF-US-29: live codes to confirm who acts that one account may hold, over all its computers.
   confirmCodesPerAccount: number;
+  // RF-US-02: fingerprint challenges one code may have waiting (phones asking at once).
+  challengesPerCode: number;
   // Failed attempts from one IP within signInFailureMinutes before the sign-in refuses it.
   signInFailures: number;
   signInFailureMinutes: number;

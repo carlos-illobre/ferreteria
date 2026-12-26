@@ -112,7 +112,7 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
      sesión, el límite de intentos fallidos por IP y de códigos vivos por red, y salir.
    - **Errores:** cada operación lanza `SigninError` con los mismos estados y códigos de hoy (`session_expired`,
      `account_removed`, `fingerprint_rejected`, `no_fingerprint`, `fresh_sign_in_needed`, `phone_only`,
-     `code_expired`, `code_of_other_account`, `too_many_codes`, `too_many_attempts`, `google_not_configured`, `invalid_device`). La aplicación
+     `code_expired`, `code_of_other_account`, `account_not_authorized`, `too_many_codes`, `too_many_attempts`, `google_not_configured`, `invalid_device`). La aplicación
      lo responde como `{ code, message }` en `answerError.ts`, como a `AccessError`.
    - **Anomalías (ADR-0052 §6):** como pasan por `answerError`, la aplicación decide qué códigos de rechazo abren
      `suspiciousRequest`; el módulo no sabe nada de Anomalías. En Ferrebress ninguno del ingreso: una huella
@@ -230,7 +230,7 @@ fila (Constitución 2.1.5).
 |---|---|---|
 | `login/attempts`, `challenges`, `clientNetwork`, `computerOf` | Módulo, los mismos casos | ADR-0031 §3, §8; ADR-0043 §5; RF-US-02 |
 | `login/clientIp` | `app/clientIp.test.ts` | ADR-0043 §3 |
-| `login/computerCode`, `computerCodeApproval`, `computerCodeCap` | Módulo | RF-US-02, RF-US-09, CU-01, ADR-0030 §4 |
+| `login/computerCode`, `computerCodeApproval`, `computerCodeAnyone`, `computerCodeCap` | Módulo | RF-US-02, RF-US-09, CU-01, ADR-0030 §4 |
 | `login/fingerprintSave`, `fingerprintUnlock`, `fingerprintRefused` | Módulo; en Ferrebress, `last_seen_at` y la huella de `GET /account` | CU-01, CU-02, RF-US-02, RF-US-09 |
 | `login/freshProof`, `confirmFingerprint`, `confirmCode` | Módulo | RF-US-29, RF-US-33, RNF-29 |
 | `login/googleSignIn`, `googleRefused` | Módulo (state, nonce, correo verificado, intentos, cookie, duración por dispositivo); en Ferrebress, correo no autorizado o quitado y el nombre guardado | CU-01, RF-US-01, RF-US-05, RF-US-09, RF-US-28 |

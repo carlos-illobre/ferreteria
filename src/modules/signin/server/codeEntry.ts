@@ -18,10 +18,10 @@ export interface Code {
   confirms: CodeSession | null;
   // A code to confirm that no longer serves: its owner refused it, or a phone with another account read it.
   ended: "refused" | "otherAccount" | null;
-  // The phone session (its token's hash) that read it: only that one approves it.
-  readBy: string | null;
-  // The challenge the phone that read it must sign to approve it (ADR-0031 §4): used once, it expires with the code.
-  challenge: string | null;
+  // Some phone read it; from then on it lasts as long again, once.
+  isRead: boolean;
+  // The challenges given to approve it with a fingerprint (ADR-0031 §4): each one used once, they go with the code.
+  challenges: Set<string>;
   // Who approved it with the fingerprint: the computer goes in as them.
   userId: string | null;
   // The computer's waiting request, answered at the next step.
@@ -40,7 +40,7 @@ export const tell = (code: Code, step: CodeStep): void => {
 export const stepOf = (code: Code): CodeWait | CodeStep => {
   if (code.ended) return code.ended;
   if (code.userId) return "approved";
-  return code.readBy ? "read" : "new";
+  return code.isRead ? "read" : "new";
 };
 
 export const live = (code: Code | undefined, now: Date): Code | undefined =>
@@ -49,27 +49,16 @@ export const live = (code: Code | undefined, now: Date): Code | undefined =>
 export const codeGone = (): SigninError =>
   new SigninError(410, "code_expired", "The code no longer serves: scan the new one.");
 
-// The phone session that read a code, now.
-export interface CodeReader {
+// A code a phone read, now. Its id is all it takes to read it; to approve it, a fingerprint (approveComputerCode.ts).
+export interface CodeAt {
   code: string;
-  sessionHash: string;
-  userId: string;
   now: Date;
 }
 
-const isOpen = (entry: Code): boolean => !entry.ended && !entry.userId;
-
-// A live code still to approve, which this phone session read or may read.
-export const openFor = (codes: Codes, { code, sessionHash, now }: CodeReader): Code => {
+// A live code still to approve.
+export const openCode = (codes: Codes, { code, now }: CodeAt): Code => {
   const entry = live(codes.get(hashToken(code)), now);
-  if (!entry || !isOpen(entry) || (entry.readBy ?? sessionHash) !== sessionHash) throw codeGone();
-  return entry;
-};
-
-// A live code read by this phone session and not approved yet.
-export const readOf = (codes: Codes, reader: CodeReader): Code => {
-  const entry = openFor(codes, reader);
-  if (!entry.readBy) throw codeGone();
+  if (!entry || entry.ended || entry.userId) throw codeGone();
   return entry;
 };
 

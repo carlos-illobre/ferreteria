@@ -108,6 +108,7 @@ código que la lee.
 | Minutos que vive un desafío de la huella (ADR-0031 §3) | `securityLimits.ts` (`passkeyChallengeMinutes`), que usa `src/modules/signin/server/challenges.ts` | 5 min | Acota la repetición de una respuesta | Ídem |
 | Minutos para volver de Google al entrar (cookie del estado) | `securityLimits.ts` (`googleReturnMinutes`), que usa `src/modules/signin/server/googleSignIn.ts` | 10 min | Un estado vivo más tiempo es más fácil de reusar | En el archivo |
 | Códigos vivos para confirmar que puede tener una cuenta (RF-US-29) | `securityLimits.ts` (`confirmCodesPerAccount`), que usa `src/modules/signin/server/codeRoom.ts` | 5 | Una sesión robada no los acumula | En el archivo; el módulo los recibe en `limits` |
+| Desafíos de la huella que un código QR puede tener esperando (RF-US-02) | `securityLimits.ts` (`challengesPerCode`), que usa `src/modules/signin/server/computerCodes.ts` | 5 | Uno más saca el más viejo: nadie llena la memoria pidiéndolos | En el archivo; el módulo los recibe en `limits` |
 
 ### Tamaños de lo que se recibe
 

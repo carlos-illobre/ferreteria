@@ -13,6 +13,7 @@ export const defaultSigninLimits: SigninLimits = {
   computerCodesPerNetwork: 10,
   computerCodesInAll: 1000,
   confirmCodesPerAccount: 5,
+  challengesPerCode: 5,
   signInFailures: 10,
   signInFailureMinutes: 15,
   googleReturnMinutes: 10,

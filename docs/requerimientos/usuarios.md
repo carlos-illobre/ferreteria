@@ -4,17 +4,22 @@
   carga al instalar; quien tiene el permiso «Autorizar correos» (RF-US-15) autoriza o quita los demás correos
   desde Administración. Quitar el correo de alguien que tiene un rol fijo pide además un permiso exclusivo del
   SuperAdministrador (RF-US-20).
-- **RF-US-02** `[SI]` La huella se usa **solo en el celular** (la laptop no tiene lector).
-  Login en la laptop: la pantalla muestra un **QR** de un solo uso que se renueva periódicamente. **Se lee con
-  cualquier cámara del celular** (la del teléfono, o «Escanear código QR» de Ferrebress en el ingreso o en «Más»): es
-  un enlace que abre Ferrebress, que pide la huella en el momento y, si es válida, la laptop queda logueada. **Un
-  escaneo, una huella, nada más:** la huella sirve si la cuenta de Google a la que pertenece está autorizada. Mientras
-  tanto el celular muestra qué compu lo pidió (navegador, sistema, la hora y si está en su misma red; el lugar no, porque
-  saberlo exige un servicio de terceros), con «Cancelar». Si la huella se cancela, o el navegador quiere un toque antes,
-  queda el botón «Poner la huella». **Lo que falte se hace en el camino**, con la misma compu mientras el código sirva:
-  sin sesión en ese celular, entrar con Google; sin huella, registrarla (RF-US-33). Un código vencido, ya usado o de otro
-  sitio lo dice y hay que escanear de nuevo. Abrir el enlace sin sesión (una vista previa) no hace nada ni gasta el
-  código. La laptop también ofrece "Continuar con Google". Referencia funcional: [`../ux/referencias/login-laptop.webp`](../ux/referencias/login-laptop.webp).
+- **RF-US-02** `[SI]` La huella se usa **solo en el celular** (la laptop no tiene lector). Login en la laptop: la
+  pantalla muestra un **QR** de un solo uso que se renueva periódicamente. **Se lee con cualquier cámara del
+  celular** (la del teléfono, o «Escanear código QR» de Ferrebress en el ingreso o en «Más»): es un enlace que abre
+  Ferrebress, que pide la huella en el momento y, si es válida, la laptop queda logueada. **Un escaneo, una huella,
+  nada más:** la huella sirve si la cuenta de Google a la que pertenece está autorizada, **aunque en ese celular no
+  haya nadie adentro**; una sesión abierta, sin la huella, no hace entrar a la laptop. **Con esa misma huella entra
+  también el celular** y queda en su primera pantalla (RF-US-07); si ya estaba adentro, sigue adentro, y si en ese
+  celular está otra persona, no se cambia de cuenta: entra solo la laptop. Si el código ya no sirve, no entra
+  ninguno. El enlace abre siempre la versión publicada (ADR-0036). Mientras tanto el celular muestra qué compu lo
+  pidió (navegador, sistema, la hora y si está en su misma red; el lugar no, porque saberlo exige un servicio de
+  terceros), con «Cancelar». Si la huella se cancela, o el navegador quiere un toque antes, queda el botón «Poner la
+  huella». **Solo si ese celular no tiene huella** se hace lo que falta en el camino, con la misma compu mientras el
+  código sirva: entrar con Google y registrarla (RF-US-33). Un código vencido, ya usado o de otro sitio lo dice y
+  hay que escanear de nuevo. Abrir el enlace sin poner la huella (una vista previa) no gasta el código. La laptop
+  también ofrece "Continuar con Google". Referencia funcional:
+  [`../ux/referencias/login-laptop.webp`](../ux/referencias/login-laptop.webp).
 - **RF-US-03** `[SI]` Lo que cada usuario puede ver y hacer lo deciden sus **roles** (RF-US-15 a RF-US-30, RF-US-32 y
   RF-US-33).
 - **RF-US-04** `[SI]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas.
@@ -30,7 +35,8 @@
 - **RF-US-08** `[SI]` El MVP **no incluye manual de usuario** ni un botón para abrirlo desde el ingreso. Se
   retoma cuando exista el manual.
 - **RF-US-09** `[SI]` En el celular la huella se pide **la primera vez de cada día**; la sesión dura 30
-  días y después se entra otra vez con Google. El QR de la laptop vale 60 s y se renueva solo.
+  días y después se entra otra vez con Google. Hacer entrar a la laptop (RF-US-02) no depende de esa sesión: pide la huella
+  siempre, y deja también al celular adentro, con sus 30 días de nuevo. El QR de la laptop vale 60 s y se renueva solo.
 - **RF-US-10** `[OK]` Si la sesión vence a mitad de una tarea, la pantalla queda como está y se pide
   entrar encima (huella en el celular, QR en la laptop): lo cargado no se pierde.
 - **RF-US-11** `[OK]` Nadie puede quitar su propio correo: siempre queda al menos un usuario autorizado.
@@ -152,8 +158,8 @@
     (RF-US-02), el celular dice que va a confirmar un cambio en esa compu, con el navegador, el sistema, la
     hora y si está en su misma red, y pregunta «¿Estás haciendo un cambio en esa compu?». Con «Sí, lo pedí yo» pone la
     huella y el cambio se guarda solo en la compu, sin salir de la pantalla ni perder lo escrito. Con «No, cancelar»
-    no se confirma nada y la compu lo dice. El código vale 60 s, sirve una sola vez, y solo lo confirma un celular con
-    **la misma cuenta**; uno con otra cuenta recibe el rechazo y la compu avisa. Un código para confirmar nunca hace
+    no se confirma nada y la compu lo dice. El código vale 60 s, sirve una sola vez, y solo lo confirma la huella de
+    **la misma cuenta**, haya o no una sesión en ese celular; la de otra cuenta recibe el rechazo y la compu avisa. Un código para confirmar nunca hace
     entrar a nadie, y uno para entrar nunca confirma.
   - **Sin huella registrada todavía**, la compu dice cómo empezar (entrar en el celular con Google, registrar la huella
     en los 10 minutos siguientes, RF-US-33, y leer el código), y el celular ofrece registrarla ahí mismo.
@@ -174,7 +180,7 @@
   Administrador solo lo cambia (también para sacarle permisos) o lo borra quien puede cambiar los roles de un
   Administrador. Roles y Administración ofrecen solo lo que la persona puede dar.
 - **RF-US-33** `[SI]` **Una huella nueva pide prueba reciente.** Registrar una huella se puede justo después de
-  entrar con Google (en los 10 minutos siguientes) o con la confirmación de RF-US-29 hecha. Así, con una sesión
+  entrar con Google o de hacer entrar una compu con la huella (en los 10 minutos siguientes), o con la confirmación de RF-US-29 hecha. Así, con una sesión
   robada no se registra una huella para confirmar cambios de poder. Si pasaron los 10 minutos, el celular pide entrar
   de nuevo con Google y vuelve a lo que estaba haciendo (la pantalla del cambio, o leer el código de la compu).
 
