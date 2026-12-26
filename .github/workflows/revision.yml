@@ -152,6 +152,19 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  # Las pruebas que miden el número de un requisito (*Speed.test.ts), aparte y sin cobertura, que hace lento el
+  # código varias veces y las haría fallar por azar (vitest.speed.config.ts).
+  velocidad:
+    needs: cambios
+    if: needs.cambios.outputs.docs-only != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/preparar
+      - run: pnpm exec vitest run -c vitest.speed.config.ts
+
   build:
     name: build y peso
     needs: cambios
@@ -170,7 +183,7 @@ jobs:
   # «La revisión pasó»: el resultado de cada trabajo y la cobertura total. Corre aunque otro falle, para no quedar
   # salteado (un salteado no frena un merge); solo no corre si se canceló la corrida entera.
   revisar:
-    needs: [cambios, lint, tipos, formato, propios, secretos, pruebas, build]
+    needs: [cambios, lint, tipos, formato, propios, secretos, pruebas, velocidad, build]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     env:
