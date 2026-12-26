@@ -3,11 +3,19 @@
 import { test, type Browser, type BrowserContext } from "@playwright/test";
 import { fakeBarcodeCamera } from "./fakeBarcodeCamera";
 
-export const phoneContext = async (browser: Browser): Promise<BrowserContext> => {
+export interface PhoneOptions {
+  // Only for what the service worker does (ADR-0036): elsewhere it would answer instead of the server under test.
+  serviceWorkers?: "allow" | "block";
+}
+
+export const phoneContext = async (
+  browser: Browser,
+  { serviceWorkers = "block" }: PhoneOptions = {},
+): Promise<BrowserContext> => {
   const { baseURL } = test.info().project.use;
   const context = await browser.newContext({
     baseURL: String(baseURL),
-    serviceWorkers: "block",
+    serviceWorkers,
     viewport: { width: 390, height: 844 },
     locale: "es-AR",
     timezoneId: "America/Argentina/Buenos_Aires",

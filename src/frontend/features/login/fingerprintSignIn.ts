@@ -8,8 +8,7 @@ import { signInNotice } from "./signInNotice";
 
 export const fingerprintSignIn = async (): Promise<"in" | "google" | null> => {
   try {
-    await saveFingerprintSignIn();
-    fingerprintMark.set();
+    fingerprintMark.set(await saveFingerprintSignIn());
     return "in";
   } catch (error) {
     const failure = fingerprintFailure(error);

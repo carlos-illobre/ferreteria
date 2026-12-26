@@ -28,6 +28,7 @@ const steps: Record<string, string> = {
   "POST /api/login/fingerprint/options": "a challenge; login/fingerprint/unlock answers it",
   "POST /api/login/qr/new": "the computer's code; login/qr/enter uses it",
   "POST /api/login/qr/options": "a challenge; login/qr/approve answers it",
+  "POST /api/login/qr/read": "the phone looks at the code; login/qr/approve or qr/confirm decides",
   "POST /api/login/qr/wait": "the computer waits; login/qr/enter goes in",
   "POST /api/receive/askPhoto": "opens the camera of the person's own phone",
   "POST /api/receive/phonePhoto": "the phone's photo for the computer; receive/read reads it",

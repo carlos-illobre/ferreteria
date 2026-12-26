@@ -1,12 +1,12 @@
 // RF-US-29 (ADR-0047 §8): a computer has no fingerprint of its own, so who acts on it confirms with the one on their
 // phone. The computer asks with its session for a one-time code, shows it and waits for its steps (waitComputerCode); a
-// phone of the same account reads it (readComputerCode, which tells it what the code is for) and puts a fresh
-// fingerprint for that very code (computerCodeOptions, then here), or refuses it. It confirms the session that asked
+// phone reads it (readComputerCode, which tells it what the code is for) and puts a fresh fingerprint of the same account
+// for that very code (computerCodeOptions, then here; no session needed on the phone), or refuses it. It confirms the session that asked
 // and no other: the code's secret opens nothing, it only tells the computer how its code goes. A code to come in never
 // gets here, nor this one to enterComputer.
 import type { Context } from "hono";
 import type { ConfirmCode } from "../shared/types";
-import { checkedApproval, codeReader, type CodeApprovalBody } from "./approveComputerCode";
+import { checkedApproval, phoneSessionIfAny, type CodeApprovalBody } from "./approveComputerCode";
 import { clientNetwork } from "./clientNetwork";
 import { codeGone, type CodeSession } from "./codeEntry";
 import { confirmSession } from "./confirmSession";
@@ -39,12 +39,13 @@ export const approveConfirmCode = <E extends SigninEnv>(
 ): Promise<{ isApproved: true }> =>
   limitedAttempt(state.attempts, c, async () => {
     const { setup, codes } = state;
-    const { reader, confirms } = await checkedApproval({ state, c }, body, "confirm");
+    const { at, userId, confirms } = await checkedApproval({ state, c }, body, "confirm");
     // The purpose was checked: a code to confirm always names its session.
-    const { tokenHash } = confirms as CodeSession;
-    const confirmed = { tokenHash, now: reader.now, method: "phone" } as const;
+    const { tokenHash, userId: isIn } = confirms as CodeSession;
+    if (isIn !== userId) throw codes.ofOtherAccount(at);
+    const confirmed = { tokenHash, now: at.now, method: "phone" } as const;
     if (!(await confirmSession(setup.dbOf(c), setup.limits, confirmed))) throw codeGone();
-    codes.approve(reader);
+    codes.approve(at, userId);
     return { isApproved: true as const };
   });
 
@@ -54,7 +55,8 @@ export const refuseConfirmCode = <E extends SigninEnv>(
   code: string,
 ): Promise<{ isRefused: true }> =>
   limitedAttempt(state.attempts, c, async () => {
-    const [, reader] = await codeReader(state, c, code);
-    state.codes.refuse(reader);
+    // Whose phone it was, for an audit, if it has a session.
+    await phoneSessionIfAny(state, c);
+    state.codes.refuse({ code, now: state.setup.clockOf(c) });
     return { isRefused: true as const };
   });

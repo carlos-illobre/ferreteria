@@ -56,7 +56,7 @@ subdominio gratuito de **DuckDNS** (RNF-24).
      verificación del usuario) y queda desbloqueada hasta las 23:59.
    - **Laptop:** cookie sin vencimiento (se borra al cerrar Chrome) y como mucho 7 días en el servidor.
 3. **Passkeys con SimpleWebAuthn:** la huella se registra después del primer ingreso con Google en el
-   celular, con prueba reciente (ingreso con Google en los últimos 10 minutos o sesión confirmada, [ADR-0047](0047-roles-y-permisos.md)
+   celular, con prueba reciente (ingreso en los últimos 10 minutos, con Google o con la huella del paso 4, o sesión confirmada, [ADR-0047](0047-roles-y-permisos.md)
    §8, RF-US-33); verificación del usuario obligatoria. La parte del cliente se carga solo en el ingreso.
 4. **QR de la laptop:**
    1. la laptop pide un código: un id público y un secreto que **solo la laptop** conoce; vale 60 s y se renueva. El QR
@@ -68,21 +68,37 @@ subdominio gratuito de **DuckDNS** (RNF-24).
       1000: nadie sin sesión agota los códigos de los demás;
    2. el celular lo abre desde cualquier cámara o lo lee con la de la aplicación (ADR-0035), que solo acepta enlaces de su
       propio sitio. El ingreso saca el id de la dirección en el acto, y no hace nada con él hasta que la persona ve la
-      página (una pestaña de fondo o abierta por adelantado espera). Con la sesión del celular, el servidor le dice qué
-      compu lo pidió: navegador, sistema, hora y si está en la misma red. El celular lo muestra y pide la huella **en el
-      momento**; si el navegador exige un toque, o la persona la cancela, queda «Poner la huella». Sin sesión o sin
-      huella, hace lo que falta y sigue con el mismo id, que guarda en la pestaña solo durante la ida a Google;
-   3. el servidor liga el código al usuario y avisa a la laptop por su canal (ADR-0030);
+      página (una pestaña de fondo o abierta por adelantado espera). El servidor le dice qué compu lo pidió: navegador,
+      sistema, hora y si está en la misma red. El celular lo muestra y pide la huella **en el momento**, **tenga o no
+      sesión**; si la persona la cancela, o el navegador exige un toque, queda «Poner la huella»;
+   3. la passkey dice quién es. El servidor comprueba la firma sobre un desafío guardado con ese código y que, **en ese
+      momento, su cuenta esté autorizada**; si no, 403 `account_not_authorized`. Liga el código a esa persona y avisa a la
+      laptop por su canal (ADR-0030). **Con esa misma huella entra también el
+      celular:** si tenía la sesión de esa persona, queda desbloqueada por el día; si no tenía ninguna, el servidor le da
+      una de celular, como las del paso 2, en la respuesta a ese navegador y a nadie más (no viaja por el código, el enlace
+      ni la laptop). Si en ese navegador está **otra** persona, su sesión queda como estaba: no se cambia de cuenta un
+      celular en uso; entra solo la laptop. Si el código venció o ya se usó, no entra ninguno de los dos y el celular lo
+      dice. **Solo sin huella en ese celular** hace lo que falta (Google, si no hay sesión;
+      registrar la huella, RF-US-33) y sigue con el mismo id, que guarda en la pestaña solo durante la ida a Google;
    4. la laptop canjea el id + su secreto por la sesión. El código no se puede usar dos veces.
 
    **Lo que protege sin agregar pasos:** el secreto que solo tiene la laptop, un solo uso, 60 s, los límites por red y de
-   intentos, la cuenta autorizada y la huella puesta para ese código. Abrir el enlace sin sesión (una vista previa de un
-   mensaje, un robot) recibe 401 sin tocar el código, que sigue sirviendo; abrirlo dos veces en el mismo celular es el
-   mismo código, que se aprueba una vez.
+   intentos, la cuenta autorizada y la huella puesta para ese código. Una sesión abierta nunca alcanza, y sin sesión no
+   se pierde nada: quien ve el código sin tener la huella de una cuenta autorizada solo puede saber qué navegador lo pidió.
+   Leerlo no lo ata a ningún celular y lo alarga una sola vez; guarda hasta 5 desafíos a la vez (`challengesPerCode`), cada
+   uno de un solo uso, para que dos celulares no se pisen. Quien lo tiene a la vista puede, como mucho, estorbar (pedir
+   desafíos sin parar, o cancelar uno de confirmar): la compu pide otro. Adivinar un código (128 bits al azar, 60 s) choca con
+   el límite de intentos. El registro de actividad anota a quien puso la huella; una huella que no se pudo comprobar, a
+   quien tenía la sesión de ese celular, o a nadie.
+
+   **Lo que cambia al no pedir la sesión:** una huella registrada sirve mientras su cuenta esté autorizada, también pasados
+   los 30 días del celular (paso 2), que por este camino empiezan de nuevo sin Google. Quitar el correo la borra en el
+   acto (paso 5).
 
    **Riesgo aceptado por el responsable (2026-12-24): el enlace reenviado** (*QRLjacking*). Alguien puede mandarle a un
-   usuario el enlace de su propia compu; si el usuario lo abre y pone la huella, esa compu entra con su cuenta. El
-   celular muestra qué compu es y si está en otra red, pero no lo pregunta: se eligió un escaneo y una huella, sin más
+   usuario el enlace de su propia compu; si el usuario lo abre y pone la huella, esa compu entra con su cuenta (que además
+   entre el celular del usuario no le da nada más a quien lo mandó). El
+   celular muestra qué compu es y si está en otra red, pero no lo pregunta, ni hace falta que ese celular tenga sesión: se eligió un escaneo y una huella, sin más
    pasos. El `User-Agent` lo escribe la compu: es una pista, no una prueba; «la misma red» tampoco lo es (con datos
    móviles, muchos teléfonos comparten una IP). Con esa sesión no se cambia el poder de nadie: eso pide otra huella, con
    su pregunta (RF-US-29). Se evita no poniendo la huella por un enlace que llegó por mensaje.

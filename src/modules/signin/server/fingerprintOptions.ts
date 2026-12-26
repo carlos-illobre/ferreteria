@@ -28,7 +28,8 @@ export const fingerprintOptions = async <E extends SigninEnv>(
     attestationType: "none",
     authenticatorSelection: {
       authenticatorAttachment: "platform",
-      residentKey: "preferred",
+      // Kept on the phone with whose it is, so it also says who puts it when nobody is signed in (RF-US-02).
+      residentKey: "required",
       userVerification: "required",
     },
   });

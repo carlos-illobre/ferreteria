@@ -267,11 +267,11 @@
      1. la compu lo pide con su sesión, `POST /api/login/confirm/code`, que responde el código, un secreto, cuánto vale
         y si la persona tiene alguna huella registrada (`hasFingerprint`); lo muestra encima de la pantalla y espera por
         `POST /api/login/qr/wait`, como en el ingreso;
-     2. un celular con sesión lo lee, `POST /api/login/qr/read`, que le dice qué compu lo pidió y **para qué es**
-        (`purpose: "confirm"`). Si el celular es de otra cuenta, 403 `code_of_other_account`: el código termina ahí y la
-        compu se entera;
+     2. un celular lo lee, con o sin sesión, `POST /api/login/qr/read`, que le dice qué compu lo pidió y **para qué es**
+        (`purpose: "confirm"`);
      3. con «Sí, lo pedí yo», la huella firma el desafío guardado con ese código (`POST /api/login/qr/options` y
-        `POST /api/login/qr/confirm`) y el servidor confirma **la sesión que lo pidió**, no la del celular ni otra. Con
+        `POST /api/login/qr/confirm`) y el servidor confirma **la sesión que lo pidió**, no la del celular ni otra. La
+        huella de otra cuenta recibe 403 `code_of_other_account`: el código termina ahí y la compu se entera. Con
         «No, cancelar», `POST /api/login/qr/refuse`. La compu repite el pedido sola, sin haber salido de la pantalla:
         no se guarda nada en el dispositivo.
 
@@ -294,7 +294,7 @@
      hoja de roles avisa que se va a pedir confirmar en todo cambio que pide un permiso exclusivo, también los roles
      comunes de un Administrador.
    - **Una huella nueva pide prueba reciente (RF-US-33):** registrar una passkey pide que la sesión haya salido de
-     un ingreso con Google hace menos de 10 minutos, o que esté confirmada; sin eso, 403 y no se registra nada. Así,
+     un ingreso hace menos de 10 minutos (con Google, o con la huella que dejó entrar una compu, ADR-0031 §4), o que esté confirmada; sin eso, 403 y no se registra nada. Así,
      con una sesión robada no se registra una huella para confirmarla. Pasado ese tiempo, el celular manda a entrar otra
      vez con Google y vuelve a donde estaba; el cambio se hace de nuevo a mano.
    - Con la confirmación, el servidor fija `confirmed_until` = ahora + 5 minutos en **esa** sesión, no en las demás

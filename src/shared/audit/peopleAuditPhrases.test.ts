@@ -55,6 +55,7 @@ describe("the phrases", () => {
       "Entró con Google",
       "Entró con la huella",
       "Dejó entrar una compu con la huella",
+      "Entró con la huella y dejó entrar una compu",
       "Entró en la compu con el QR",
       "Salió",
       "Registró la huella del celular",

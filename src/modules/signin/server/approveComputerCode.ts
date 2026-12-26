@@ -1,47 +1,50 @@
-// RF-US-02 (ADR-0031 §4 step 2, CU-01 «entrar en la laptop»): the phone that read the computer's code puts the
-// fingerprint to approve it. The server gives a challenge kept with that code (it expires with it) and checks the
-// phone's answer before letting the computer in: a missing, reused or foreign answer is refused and counts as a
-// failed attempt. A good one also unlocks the phone for the day (RF-US-09). Without a registered fingerprint there is
-// nothing to approve with (409). Approving a code to confirm who acts (confirmCode.ts) shares the challenge and the
-// check, never the purpose: each operation refuses a code of the other.
+// RF-US-02 (ADR-0031 §4 step 2, CU-01 «entrar en la laptop»): a fingerprint approves the computer's code. It takes no
+// session on the phone, whatever its state: the passkey says who puts it, and a valid one lets the computer in while its
+// Google account is authorized, nothing more. The server gives a challenge kept with that code (it goes with it) and
+// checks the answer before letting the computer in: a missing, reused or foreign one is refused and counts as a failed
+// attempt. The same fingerprint signs its owner in on the phone that put it, as any phone session (RF-US-09): the one it
+// had, unlocked for the day, or a new one for this browser. A session of someone else there stays as it was: nobody is
+// swapped on a phone in use. Without the computer (a code that ran out) nobody gets in on the phone either.
+// Approving a code to confirm who acts (confirmCode.ts) shares the challenge and the check, never the purpose: each
+// operation refuses a code of the other.
 import type { Context } from "hono";
 import type {
   AuthenticationResponseJSON,
   PublicKeyCredentialRequestOptionsJSON,
 } from "@simplewebauthn/server";
-import type { CodePurpose } from "../shared/types";
-import type { CodeReader, CodeSession } from "./codeEntry";
+import type { CodePurpose, ComputerApproved } from "../shared/types";
+import type { CodeAt, CodeSession } from "./codeEntry";
 import { fingerprintCheck } from "./fingerprintCheck";
 import { limitedAttempt } from "./limitedAttempt";
 import { phoneSession, type PhoneSession } from "./phoneSession";
 import { SigninError } from "./signinError";
 import type { SigninEnv } from "./signinSetup";
 import type { SigninState } from "./signinState";
+import { startSession } from "./startSession";
+import { tokenHashOf } from "./tokenHashOf";
 
-// The phone session of this request, as who reads that code now.
-export const codeReader = async <E extends SigninEnv>(
+// The session of the phone that has the code in front, if it has one (locked or not).
+export const phoneSessionIfAny = <E extends SigninEnv>(
   { setup }: SigninState<E>,
   c: Context<E>,
-  code: string,
-): Promise<[PhoneSession, CodeReader]> => {
-  const session = await phoneSession(setup, c);
-  const { tokenHash, userId } = session;
-  return [session, { code, sessionHash: tokenHash, userId, now: setup.clockOf(c) }];
-};
+): Promise<PhoneSession | undefined> => phoneSession(setup, c).catch(() => undefined);
 
+// With a session, its person's passkeys (none registered: 409, the phone registers it first); without one, whichever
+// this phone has.
 export const computerCodeOptions = <E extends SigninEnv>(
   state: SigninState<E>,
   c: Context<E>,
   code: string,
 ): Promise<PublicKeyCredentialRequestOptionsJSON> =>
   limitedAttempt(state.attempts, c, async () => {
-    const [session, reader] = await codeReader(state, c, code);
-    // Only for a code this phone read; a challenge asked before no longer serves.
-    state.codes.takeChallenge(reader);
-    const options = await fingerprintCheck.request(state.setup, c, session.userId);
+    const { setup, codes } = state;
+    const session = await phoneSessionIfAny(state, c);
+    const options = session
+      ? await fingerprintCheck.request(setup, c, session.userId)
+      : await fingerprintCheck.requestOfAnyone(c);
     if (!options)
       throw new SigninError(409, "no_fingerprint", "Register the fingerprint on this phone first.");
-    state.codes.ask(reader, options.challenge);
+    codes.ask({ code, now: setup.clockOf(c) }, options.challenge);
     return options;
   });
 
@@ -50,30 +53,105 @@ export interface CodeApprovalBody {
   assertion: AuthenticationResponseJSON;
 }
 
-// The fresh fingerprint for a code of that purpose this phone read: who approves it and the session it confirms.
+// The challenge the answer says it signed; the check of the signature then proves it.
+const answeredIn = ({ response }: AuthenticationResponseJSON): string => {
+  try {
+    const client = JSON.parse(Buffer.from(response.clientDataJSON, "base64url").toString()) as object;
+    return String((client as { challenge?: unknown }).challenge);
+  } catch {
+    return "";
+  }
+};
+
+const rejected = (): SigninError =>
+  new SigninError(403, "fingerprint_rejected", "The fingerprint was not accepted.");
+
+interface Putting<E extends SigninEnv> {
+  state: SigninState<E>;
+  c: Context<E>;
+}
+
+interface Proved {
+  userId: string;
+  email: string;
+  counter: number;
+}
+
+// Whose fingerprint it is, once it is proved, and only if the host still has the account.
+const provedOwner = async <E extends SigninEnv>(
+  { state: { setup }, c }: Putting<E>,
+  response: AuthenticationResponseJSON,
+  challenge: string | undefined,
+): Promise<Proved> => {
+  const userId = await fingerprintCheck.ownerOf(setup, c, response.id);
+  if (!userId) throw rejected();
+  const counter = await fingerprintCheck.verify({ setup, c }, { userId, response }, challenge);
+  if (counter === undefined) throw rejected();
+  const account = await setup.accounts.ofUser(c, userId);
+  if (!account || account.isRemoved)
+    throw new SigninError(403, "account_not_authorized", "This account is not authorized.");
+  return { userId, email: account.email, counter };
+};
+
+// The person is left in the context, so whatever reads the request once it ends (an audit, ADR-0050 §4) knows who
+// approved or was refused; a fingerprint not proved names only the phone's session, if there is one.
+const putFingerprint = async <E extends SigninEnv>(
+  putting: Putting<E>,
+  assertion: AuthenticationResponseJSON,
+  challenge: string | undefined,
+): Promise<string> => {
+  const { c, state } = putting;
+  const session = await phoneSessionIfAny(state, c);
+  const { userId, email, counter } = await provedOwner(putting, assertion, challenge);
+  const own = session?.userId === userId ? session : undefined;
+  if (!own) c.set("session", { userId, email, device: "phone", isConfirmed: false, ref: null });
+  const checked = { passkeyId: assertion.id, counter };
+  await fingerprintCheck.save({ setup: state.setup, c }, own ?? { userId }, checked);
+  return userId;
+};
+
+// Also a computer's session (a browser with a fingerprint reader): it is somebody's, and it is not replaced.
+const whoIsIn = async <E extends SigninEnv>({ state: { setup }, c }: Putting<E>): Promise<string | null> => {
+  const session = await setup
+    .dbOf(c)
+    .selectFrom("session")
+    .select("user_id")
+    .where("token_hash", "=", tokenHashOf(c))
+    .where("expires_at", ">", setup.clockOf(c).toISOString())
+    .executeTakeFirst();
+  return session?.user_id ?? null;
+};
+
+export interface CheckedApproval {
+  at: CodeAt;
+  userId: string;
+  confirms: CodeSession | null;
+  // Whose live session this browser had, locked or not; null: nobody's.
+  whoWasIn: string | null;
+}
+
+// A fresh fingerprint for that very code, of that purpose: who puts it, and the session it confirms.
 export const checkedApproval = async <E extends SigninEnv>(
-  { state, c }: { state: SigninState<E>; c: Context<E> },
+  putting: Putting<E>,
   { code, assertion }: CodeApprovalBody,
   purpose: CodePurpose,
-): Promise<{ reader: CodeReader; confirms: CodeSession | null }> => {
-  const { setup, codes } = state;
-  const [session, reader] = await codeReader(state, c, code);
-  const { challenge, confirms } = codes.takeFor(reader, purpose);
-  const answer = { userId: session.userId, response: assertion };
-  const counter = await fingerprintCheck.verify({ setup, c }, answer, challenge);
-  if (counter === undefined)
-    throw new SigninError(403, "fingerprint_rejected", "The fingerprint was not accepted.");
-  await fingerprintCheck.save({ setup, c }, session, { passkeyId: assertion.id, counter });
-  return { reader, confirms };
+): Promise<CheckedApproval> => {
+  const { setup, codes } = putting.state;
+  const at = { code, now: setup.clockOf(putting.c) };
+  const { challenge, confirms } = codes.takeFor(at, { purpose, answered: answeredIn(assertion) });
+  const whoWasIn = await whoIsIn(putting);
+  return { at, confirms, whoWasIn, userId: await putFingerprint(putting, assertion, challenge) };
 };
 
 export const approveComputerCode = <E extends SigninEnv>(
   state: SigninState<E>,
   c: Context<E>,
   body: CodeApprovalBody,
-): Promise<{ isApproved: true }> =>
+): Promise<ComputerApproved> =>
   limitedAttempt(state.attempts, c, async () => {
-    const { reader } = await checkedApproval({ state, c }, body, "enter");
-    state.codes.approve(reader);
-    return { isApproved: true as const };
+    const { at, userId, whoWasIn } = await checkedApproval({ state, c }, body, "enter");
+    state.codes.approve(at, userId);
+    if (whoWasIn !== null) return { isApproved: true, phone: whoWasIn === userId ? "in" : "other" };
+    await startSession(state.setup, c, { userId, device: "phone" });
+    return { isApproved: true, phone: "entered" };
   });

@@ -36,7 +36,7 @@ describe("back from Google", () => {
   });
 
   it("RF-US-07: on a phone that has its fingerprint, it goes in to Vender", async () => {
-    fingerprintMark.set();
+    fingerprintMark.set("this-phones");
     const hook = testHook(usePhoneSignIn, { google: "in" });
     await settle();
     expect(hook.latest().sheet).toBeNull();

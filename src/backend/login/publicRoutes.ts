@@ -6,7 +6,7 @@
 // actions (ADR-0043 §4); the failed attempts are limited per IP. Coming in, unlocking, approving and confirming go
 // to the audit (RF-AU-09, RF-AU-10): the sign-in module leaves the session in the context, so an account nobody let
 // in leaves nothing. And which installation this is (RF-CF-21; S7 UI-5): one of three words. Asking for a challenge, a code or Google's address is a step, not an
-// action; reading a code too, but with another account it is a confirmation refused (app/audit.ts keeps only that).
+// action; reading a code too.
 import { Hono } from "hono";
 import { audit, auditSummary } from "@backend/app/audit";
 import type { AppEnv } from "@backend/app/appEnv";
@@ -32,15 +32,18 @@ export const publicRoutes = new Hono<AppEnv>()
   )
   .post("/qr/new", async (c) => c.json(await signin.newComputerCode(c)))
   .post("/qr/wait", async (c) => c.json(await signin.waitComputerCode(c, await validBody(c, codeWaitSchema))))
-  .post("/qr/read", audit("login.computerConfirmed"), async (c) =>
+  .post("/qr/read", async (c) =>
     c.json(await signin.readComputerCode(c, (await validBody(c, computerCodeSchema)).code)),
   )
   .post("/qr/options", async (c) =>
     c.json(await signin.computerCodeOptions(c, (await validBody(c, computerCodeSchema)).code)),
   )
-  .post("/qr/approve", audit("login.computerApproved"), async (c) =>
-    c.json(await signin.approveComputerCode(c, await validBody(c, approvalSchema))),
-  )
+  .post("/qr/approve", audit("login.computerApproved"), async (c) => {
+    const approved = await signin.approveComputerCode(c, await validBody(c, approvalSchema));
+    // The same fingerprint signed the phone in: the activity says both.
+    if (approved.phone === "entered") auditSummary({ type: "login.phoneAndComputer" });
+    return c.json(approved);
+  })
   .post("/qr/confirm", audit("login.computerConfirmed"), async (c) =>
     c.json(await signin.approveConfirmCode(c, await validBody(c, approvalSchema))),
   )

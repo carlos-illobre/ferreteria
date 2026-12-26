@@ -19,6 +19,8 @@ export interface ComputerScanSheetProps {
   // The code the link brought; without one, the camera reads it.
   code?: string | null;
   onClose: () => void;
+  // This phone is in too, having let a computer in; inside the app it stays where it is.
+  onIn: () => void;
 }
 
 // With sample data no camera opens: the sample code is read after a moment.
@@ -67,12 +69,17 @@ const Reading = (): JSX.Element => (
   </Empty>
 );
 
+// The computer that asks, shown over every step but going to Google, which is about this phone.
+const computerOver = ({ step, computer }: ComputerScan): CodeComputer | null =>
+  step === "google" ? null : computer;
+
 // Aiming (the sample code with sample data) or opening the link; then what comes next, over the computer that asks.
 const Step = ({ scan, isLinked }: { scan: ComputerScan; isLinked: boolean }): JSX.Element => {
   const look = scanLookOf(scan);
   const Aim = isCodeSimulated ? SimulatedAim : CodeCamera;
   if (!look) return isLinked ? <Reading /> : <Aim onCode={scan.read} />;
-  return <Message look={look}>{scan.computer && <Computer computer={scan.computer} />}</Message>;
+  const computer = computerOver(scan);
+  return <Message look={look}>{computer && <Computer computer={computer} />}</Message>;
 };
 
 const Foot = ({ scan }: { scan: ComputerScan }): JSX.Element => {
@@ -100,8 +107,8 @@ const Foot = ({ scan }: { scan: ComputerScan }): JSX.Element => {
 
 const firstTitle = (code: string | null): string => (code ? "Entrar en la compu" : "Apuntá al código");
 
-export const ComputerScanSheet = ({ code = null, onClose }: ComputerScanSheetProps): JSX.Element => {
-  const scan = useComputerScan(code, onClose);
+export const ComputerScanSheet = ({ code = null, onClose, onIn }: ComputerScanSheetProps): JSX.Element => {
+  const scan = useComputerScan(code, { onClose, onIn });
   const look = scanLookOf(scan);
   return (
     <Overlay

@@ -38,6 +38,10 @@ export const e2eOwnerEmail = "responsable@ejemplo.com";
 export const e2eOwnerToken = "e2e-made-up-owner-token";
 export const e2eOwnerPhoneToken = "e2e-made-up-owner-phone-token";
 export const e2eOwnerOldPhoneToken = "e2e-made-up-owner-old-phone-token";
+// RF-US-01 RF-US-02: the phone of an account that is authorized until its own test takes its access away
+// (computerLink.spec.ts only).
+export const e2eLeavingEmail = "usuario11@ejemplo.com";
+export const e2eLeavingPhoneToken = "e2e-made-up-leaving-phone-token";
 // RF-US-14: the public demo's address, as deploy.yml sets it for the image's build (invented).
 export const e2eDemoUrl = "https://demo.ejemplo.com/";
 export const e2ePort = Number(process.env["E2E_PORT"] ?? 4330);

@@ -1,10 +1,10 @@
 // RF-US-02 (ADR-0031 §4): the steps of the computer's code. The computer, without session, asks for a code and waits
-// for what happens to it; the signed-in phone reads it (still locked: the fingerprint comes next). Approving it with
+// for what happens to it; any phone reads it, without a session or with one (the fingerprint, next, says who it is). Approving it with
 // the fingerprint: approveComputerCode.ts. Reading it tells the phone which computer asked (ADR-0031 §4 step 2) and
-// what for: a code to confirm who acts (confirmCode.ts) is read and waited for here too.
+// what for, and whether the phone has a session, to know what it lacks if it has no fingerprint: a code to confirm who acts (confirmCode.ts) is read and waited for here too.
 import type { Context } from "hono";
-import type { CodeComputer, CodeStep, CodeWait, ComputerCode } from "../shared/types";
-import { codeReader } from "./approveComputerCode";
+import type { CodeRead, CodeStep, CodeWait, ComputerCode } from "../shared/types";
+import { phoneSessionIfAny } from "./approveComputerCode";
 import { clientNetwork } from "./clientNetwork";
 import { limitedAttempt } from "./limitedAttempt";
 import type { SigninEnv } from "./signinSetup";
@@ -33,8 +33,9 @@ export const readComputerCode = <E extends SigninEnv>(
   state: SigninState<E>,
   c: Context<E>,
   code: string,
-): Promise<{ computer: CodeComputer }> =>
+): Promise<CodeRead> =>
   limitedAttempt(state.attempts, c, async () => {
-    const [, reader] = await codeReader(state, c, code);
-    return { computer: state.codes.read(reader, clientNetwork(state.setup.clientIpOf(c))) };
+    const network = clientNetwork(state.setup.clientIpOf(c));
+    const computer = state.codes.read({ code, now: state.setup.clockOf(c) }, network);
+    return { computer, isSignedIn: (await phoneSessionIfAny(state, c)) !== undefined };
   });

@@ -33,10 +33,11 @@ describe("entering the computer with the phone", () => {
     const first = wait(w, "new");
     expect(await (await read(w)).json()).toEqual({
       computer: { browser: null, system: null, askedAt: "15:00", isSameNetwork: true, purpose: "enter" },
+      isSignedIn: true,
     });
     expect(await first).toBe("read");
     const second = wait(w, "read");
-    expect(await (await approve(w)).json()).toEqual({ isApproved: true });
+    expect(await (await approve(w)).json()).toEqual({ isApproved: true, phone: "in" });
     expect(await second).toBe("approved");
     const response = await enter(w);
     expect(await response.json()).toEqual({ isIn: true });
@@ -94,7 +95,7 @@ describe("which computer asked (QRLjacking)", () => {
       headers: { Cookie: "", "X-Forwarded-For": w.ip, "User-Agent": windowsChrome },
     };
     const code = (await (await w.ask("new", init)).json()) as ComputerCode;
-    expect(await (await read({ ...w, code })).json()).toEqual({
+    expect(await (await read({ ...w, code })).json()).toMatchObject({
       computer: {
         browser: "Chrome",
         system: "Windows",

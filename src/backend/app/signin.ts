@@ -16,7 +16,8 @@ import { shopClock } from "./shopClock";
 const { phoneSessionDays, computerSessionDays, confirmationMinutes, freshProofMinutes } = securityLimits;
 const { passkeyChallengeMinutes, computerCodeSeconds, computerCodesPerNetwork, computerCodesInAll } =
   securityLimits;
-const { confirmCodesPerAccount, signInFailures, signInFailureMinutes, googleReturnMinutes } = securityLimits;
+const { confirmCodesPerAccount, challengesPerCode } = securityLimits;
+const { signInFailures, signInFailureMinutes, googleReturnMinutes } = securityLimits;
 
 const signinSetup: SigninSetup<AppEnv> = {
   dbOf: (c) => c.var.db,
@@ -66,7 +67,8 @@ const signinSetup: SigninSetup<AppEnv> = {
   limits: {
     ...{ phoneSessionDays, computerSessionDays, confirmationMinutes, freshProofMinutes },
     ...{ passkeyChallengeMinutes, computerCodeSeconds, computerCodesPerNetwork, computerCodesInAll },
-    ...{ confirmCodesPerAccount, signInFailures, signInFailureMinutes, googleReturnMinutes },
+    ...{ confirmCodesPerAccount, challengesPerCode },
+    ...{ signInFailures, signInFailureMinutes, googleReturnMinutes },
   },
 };
 

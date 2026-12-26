@@ -13,6 +13,7 @@ export type SignInProblem =
   | "computer"
   | "googleAgain"
   | "confirm"
+  | "denied"
   | "otherAccount"
   | "confirmComputer";
 
@@ -34,6 +35,11 @@ const notices: Record<SignInProblem, Omit<ToastItem, "id">> = {
   computer: { text: "No se pudo hacer entrar a la compu. Probá de nuevo.", icon: "monitor-smartphone" },
   // RF-US-29: the fingerprint again before a change of power did not go through.
   confirm: { text: "No se pudo confirmar con la huella. Probá de nuevo.", icon: "fingerprint" },
+  // CU-01 step 2: the Google account of whoever puts it is not (or no longer) authorized.
+  denied: {
+    text: "Esa cuenta no está autorizada. Pedile a alguien del negocio que la agregue.",
+    icon: "shield-x",
+  },
   // RF-US-29: the phone read the code of a computer where someone else is in.
   otherAccount: {
     text: "Esa compu está con otra cuenta. Se confirma con el celular de esa cuenta.",

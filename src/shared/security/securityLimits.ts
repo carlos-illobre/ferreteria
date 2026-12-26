@@ -18,6 +18,9 @@ export const securityLimits = {
   // RF-US-29, ADR-0047 §8: live QR codes to confirm who acts that one account may hold, over all its computers; one more
   // ends the oldest, so a stolen session cannot pile them up.
   confirmCodesPerAccount: 5,
+  // RF-US-02: fingerprint challenges one QR code may have waiting, for a few phones asking at once; one more drops the
+  // oldest, so nobody fills the memory with them.
+  challengesPerCode: 5,
   // ADR-0031 §8: failed sign-in attempts from one IP before the sign-in routes refuse it.
   signInFailures: 10,
   // ADR-0031 §8: minutes of the window those failed attempts are counted in.

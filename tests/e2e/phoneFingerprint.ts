@@ -2,7 +2,7 @@
 // always recognizes its owner (RF-US-09); the phone with it registered; and the computer's code it reads (RF-US-02).
 import { expect, type Browser, type Page } from "@playwright/test";
 import { e2ePhoneToken } from "./e2eSession";
-import { phoneContext } from "./phoneContext";
+import { phoneContext, type PhoneOptions } from "./phoneContext";
 import { signedIn } from "./signedIn";
 
 export const addFingerprintReader = async (page: Page): Promise<void> => {
@@ -31,8 +31,11 @@ export const registerOnPhone = async (page: Page, token = e2ePhoneToken): Promis
 };
 
 // A phone of its own, with that session and its fingerprint registered.
-export const phoneWithFingerprint = async (browser: Browser, token = e2ePhoneToken): Promise<Page> => {
-  const phone = await (await phoneContext(browser)).newPage();
+export const phoneWithFingerprint = async (
+  browser: Browser,
+  { token = e2ePhoneToken, ...options }: PhoneOptions & { token?: string } = {},
+): Promise<Page> => {
+  const phone = await (await phoneContext(browser, options)).newPage();
   await addFingerprintReader(phone);
   await registerOnPhone(phone, token);
   return phone;
@@ -44,6 +47,7 @@ export const nextCode = (page: Page, path = "/api/login/qr/new"): Promise<string
   page
     .waitForResponse((response) => response.url().endsWith(path))
     .then(async (response) => {
+      expect(response.status()).toBe(200);
       const { code } = (await response.json()) as { code: string };
       return `${new URL(response.url()).origin}/#qr=${code}`;
     });

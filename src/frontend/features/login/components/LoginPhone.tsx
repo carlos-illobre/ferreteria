@@ -84,7 +84,9 @@ export const LoginPhone = (): JSX.Element => {
         <PhoneMore onBack={() => scene.current?.scrollTo({ top: 0 })} />
       </div>
       {way.sheet === "fingerprint" && <FingerprintSheet onDone={way.enter} onClose={way.closeSheet} />}
-      {way.sheet === "scan" && <ComputerScanSheet key={way.code} code={way.code} onClose={way.closeSheet} />}
+      {way.sheet === "scan" && (
+        <ComputerScanSheet key={way.code} code={way.code} onClose={way.closeSheet} onIn={way.enter} />
+      )}
     </main>
   );
 };

@@ -41,11 +41,13 @@ describe("the computer's QR in Ferrebress", () => {
     const code = (await (await ask("new", computer({}, ip))).json()) as ComputerCode;
     expect(await (await ask("read", phone({ code: code.code }, ip))).json()).toEqual({
       computer: { browser: null, system: null, askedAt: "12:00", isSameNetwork: true, purpose: "enter" },
+      isSignedIn: true,
     });
     const asked = await ask("options", phone({ code: code.code }, ip));
     const assertion = key.assert(await challengeOf(asked));
     expect(await (await ask("approve", phone({ code: code.code, assertion }, ip))).json()).toEqual({
       isApproved: true,
+      phone: "in",
     });
     expect(await (await ask("wait", computer({ secret: code.secret, after: "read" }, ip))).json()).toEqual({
       step: "approved",

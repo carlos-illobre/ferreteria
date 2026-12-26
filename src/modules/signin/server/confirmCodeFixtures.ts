@@ -16,6 +16,8 @@ export interface Counter {
   computer: string;
   phone: string;
   code: ConfirmCode;
+  // The last challenge the phone was given.
+  challenge?: string;
 }
 
 export const askCode = async (host: TestHost, cookie: string, ip: string): Promise<ConfirmCode> =>
@@ -37,23 +39,40 @@ export const otherPhone = async ({ host }: Counter): Promise<string> => {
   return (await host.enter("u2", "phone")).cookie;
 };
 
-// The phone's steps with the code the computer shows (another phone's, with its cookie).
-const step =
-  (path: string, body: (code: string) => object) =>
-  ({ host, ip, phone, code }: Counter, cookie = phone): Promise<Response> =>
-    host.post(`/qr/${path}`, { cookie, ip, body: body(code.code) });
+// The phone's steps with the code the computer shows: another phone's with its cookie («» without a session), and
+// another person's fingerprint with its passkey.
+const send = (
+  { host, ip }: Counter,
+  path: string,
+  sent: { cookie: string; body: object },
+): Promise<Response> => host.post(`/qr/${path}`, { ip, ...sent });
 
-export const read = step("read", (code) => ({ code }));
-export const askFingerprint = step("options", (code) => ({ code }));
-export const answer = step("confirm", (code) => ({ code, assertion: assertion() }));
-export const refuse = step("refuse", (code) => ({ code }));
+export const read = (at: Counter, cookie = at.phone): Promise<Response> =>
+  send(at, "read", { cookie, body: { code: at.code.code } });
+export const refuse = (at: Counter, cookie = at.phone): Promise<Response> =>
+  send(at, "refuse", { cookie, body: { code: at.code.code } });
+export const askFingerprint = async (at: Counter, cookie = at.phone): Promise<Response> => {
+  const response = await send(at, "options", { cookie, body: { code: at.code.code } });
+  at.challenge = ((await response.clone().json()) as { challenge?: string }).challenge ?? "";
+  return response;
+};
+
+export interface Hand {
+  cookie?: string;
+  passkey?: string;
+}
+const answerAt =
+  (path: string) =>
+  (at: Counter, { cookie = at.phone, passkey }: Hand = {}): Promise<Response> =>
+    send(at, path, { cookie, body: { code: at.code.code, assertion: assertion(passkey, at.challenge) } });
+export const answer = answerAt("confirm");
 // The same fingerprint sent where a computer is let in.
-export const answerToEnter = step("approve", (code) => ({ code, assertion: assertion() }));
+export const answerToEnter = answerAt("approve");
 
-export const approve = async (at: Counter, cookie = at.phone): Promise<Response> => {
-  await read(at, cookie);
-  await askFingerprint(at, cookie);
-  return answer(at, cookie);
+export const approve = async (at: Counter, hand: Hand = {}): Promise<Response> => {
+  await read(at, hand.cookie);
+  await askFingerprint(at, hand.cookie);
+  return answer(at, hand);
 };
 
 // What the computer hears of its code, on its own channel.

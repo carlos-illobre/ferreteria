@@ -1,5 +1,5 @@
 // Confirming who acts, and the steps, in the audit (RF-AU-03, RF-AU-10, ADR-0050 §4): the fingerprint again before a
-// change of power, on the phone or for a computer, is an entry; a fingerprint that does not match, a phone with
+// change of power, on the phone or for a computer, is an entry; a fingerprint that does not match, one of
 // another account, «No, cancelar» on the phone and «Cancelar» are rejected; the steps that only ask for a challenge or
 // a code, or read it, leave nothing.
 import { describe, expect, it } from "vitest";
@@ -50,22 +50,19 @@ describe("confirming who acts in the audit", () => {
     });
   });
 
-  const other = "usuario2";
-  it("RF-AU-10, RF-US-29: a phone with another account that reads the code is an entry of that account, rejected", async () => {
-    const app = await testApp();
-    await addPhone(app);
-    await addPerson(app, { id: other });
-    await app.db.updateTable("session").set({ user_id: other }).where("device", "=", "phone").execute();
-    const response = await onPhone(app, "read", { code: await confirmCode(app) });
+  it("RF-AU-10, RF-US-29: a fingerprint for a computer with another account is an entry of whoever put it, rejected", async () => {
+    const [app, key] = await phoneWithFingerprint();
+    await addPerson(app, { id: "usuario2" });
+    const other = { user_id: "usuario2" };
+    await app.db.updateTable("session").set(other).where("device", "=", "computer").execute();
+    const response = await confirmOnPhone(app, key);
     expect([response.status, await response.json()]).toMatchObject([403, { code: "code_of_other_account" }]);
-    expect(await entriesOf(app.db)).toMatchObject([
-      {
-        userId: other,
-        type: "login.computerConfirmed",
-        outcome: "rejected",
-        outcomeCode: "code_of_other_account",
-      },
-    ]);
+    expect((await entriesOf(app.db)).at(-1)).toMatchObject({
+      userId: app.userId,
+      type: "login.computerConfirmed",
+      outcome: "rejected",
+      outcomeCode: "code_of_other_account",
+    });
   });
 
   it("RF-AU-10: «Cancelar» on the request to confirm is rejected, and answers it was heard", async () => {

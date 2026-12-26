@@ -3226,6 +3226,21 @@ ADR-0047 §8, ADR-0031 §1 y §4, ADR-0053) — L · hecha
 - **A mano, con un celular real:** si el navegador pide la huella solo o quiere un toque.
 - **Listo cuando:** el responsable aprobó las capturas y las pruebas están en verde.
 
+**S10 · El enlace del QR, siempre al día y sin sesión** (RF-US-02, RF-US-09, RF-US-29, RNF-17; ADR-0031 §4, ADR-0036) — M · hecha
+- **Depende de:** S9.
+- **Lee:** ADR-0031 §4, ADR-0036 §3 y §4.
+- **Es dueña de:** los pasos del celular con el código en `src/modules/signin/server/` (`computerCodes`,
+  `approveComputerCode`, `computerCodeSteps`), `useComputerScan` y `src/frontend/sw.ts`.
+- **Hace:** el enlace abre la versión publicada aunque el celular tenga otra guardada y abierta; la huella se pide sin que
+  el celular tenga sesión, y hace entrar a la compu y al celular si su cuenta está autorizada. Google y registrar la huella, solo en
+  un celular que no la tiene.
+- **Pruebas:** la versión vieja guardada y abierta más el enlace, con el service worker de antes y con el nuevo; con mala
+  señal y sin señal; sin sesión, vencida, bloqueada, de otra persona; una cuenta que ya no está autorizada; un tercero que
+  lee el código antes que su dueño.
+- **A mano, con un celular real:** si el navegador pide la huella solo o quiere un toque; si la aplicación instalada
+  recibe el enlace.
+- **Listo cuando:** las pruebas están en verde.
+
 ## Acciones del responsable
 
 | # | Acción | La espera |

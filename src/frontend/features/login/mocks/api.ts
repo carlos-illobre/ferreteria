@@ -1,11 +1,13 @@
 // The mock backend (ADR-0046): what api.ts exports, answered in memory for pnpm dev, the previews, the visual
 // tests and the stores' tests.
+import type { CodeApproved } from "../api";
+import { fingerprintMark } from "../fingerprintMark";
 import { mockDelay } from "@lib/dev/mockDelay";
 import { HttpError } from "@lib/http/HttpError";
 import { mockPermissionsOf } from "@domain/mocks/roles";
 import type {
-  CodeComputer,
   CodePurpose,
+  CodeRead,
   CodeStep,
   CodeWait,
   Device,
@@ -92,6 +94,7 @@ const failures: Record<string, HttpError> = {
   failed: new HttpError({ kind: "saveFailed", status: 500, code: "server_failure", message: "failed" }),
   fresh: new HttpError({ kind: "saveFailed", status: 403, code: "fresh_sign_in_needed", message: "fresh" }),
 };
+const samplePasskey = "sample-passkey";
 const fingerprint = async (): Promise<void> => {
   await mockDelay(1100);
   const failure = failures[new URLSearchParams(globalThis.location?.search).get("fingerprint") ?? ""];
@@ -107,10 +110,13 @@ export const saveFingerprintConfirm: () => Promise<void> = async () => {
 };
 
 // CU-01: the fingerprint of this phone, registered the first time.
-export const saveFingerprint = fingerprint;
+export const saveFingerprint = async (): Promise<string> => {
+  await fingerprint();
+  return samplePasskey;
+};
 
 // RF-US-09: the fingerprint of the day.
-export const saveFingerprintSignIn = fingerprint;
+export const saveFingerprintSignIn = saveFingerprint;
 
 // RF-US-02 on the phone: no camera opens; the sample code is read after a moment and tells which computer asked for
 // it; once the fingerprint is put the computer goes in. To see the other cases in the previews: on another network,
@@ -120,30 +126,37 @@ export const isCodeSimulated: boolean = true;
 const query = (name: string): string | null => new URLSearchParams(globalThis.location?.search).get(name);
 const refusal = (status: number, code: string): HttpError =>
   new HttpError({ kind: "saveFailed", status, code, message: code });
-const readFailures: Record<string, HttpError> = {
-  noSession: refusal(401, "session_expired"),
-  expired: refusal(410, "code_expired"),
-};
-export const saveCodeRead: (code: string) => Promise<CodeComputer> = async () => {
+export const saveCodeRead: (code: string) => Promise<CodeRead> = async () => {
   await mockDelay(1500);
-  const failure = readFailures[query("scan") ?? ""];
-  if (failure) throw failure;
+  if (query("scan") === "expired") throw refusal(410, "code_expired");
   return {
-    browser: "Chrome",
-    system: "Windows",
-    askedAt: "10:00",
-    isSameNetwork: query("network") !== "other",
-    purpose: query("scan") === "confirm" ? "confirm" : "enter",
+    computer: {
+      browser: "Chrome",
+      system: "Windows",
+      askedAt: "10:00",
+      isSameNetwork: query("network") !== "other",
+      purpose: query("scan") === "confirm" ? "confirm" : "enter",
+    },
+    isSignedIn: query("scan") !== "noSession",
   };
 };
+const cancelled = new DOMException("Cancelled", "NotAllowedError");
 const approvalFailures: Record<string, Error> = {
-  cancelled: new DOMException("Cancelled", "NotAllowedError"),
+  cancelled,
+  noSession: cancelled,
   noFingerprint: refusal(409, "no_fingerprint"),
 };
-export const saveCodeApproval: (code: string, purpose: CodePurpose) => Promise<void> = async () => {
+export const saveCodeApproval: (
+  code: string,
+  purpose: CodePurpose,
+  passkeyId: string | null,
+) => Promise<CodeApproved> = async (_, purpose) => {
   const failure = approvalFailures[query("scan") ?? ""];
+  // The cancelled one is of a phone that has its fingerprint.
+  if (failure && query("scan") === "cancelled") fingerprintMark.set(samplePasskey);
   if (failure) throw failure;
   await mockDelay(1600);
+  return { passkeyId: samplePasskey, isPhoneIn: purpose === "enter" };
 };
 export const saveCodeRefusal: (code: string) => Promise<void> = async () => undefined;
 

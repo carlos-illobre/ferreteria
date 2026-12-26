@@ -16,13 +16,16 @@ in, nor of the access module.
   the phone only, and only with a **fresh proof**: the Google sign-in of the last 10 minutes or a live confirmation.
   It unlocks the phone each day.
 - **The computer's code** (no Bluetooth needed): the computer asks for a code (a public id for the QR and a secret only
-  it keeps; 60 s), the signed-in phone reads it and learns which computer asked (browser and system from its
+  it keeps; 60 s), a phone reads it and learns which computer asked (browser and system from its
   User-Agent, the time, whether it is on the same network), approves it with the fingerprint, and the computer trades
-  id + secret for its own session. The computer waits on its own request, without a session. At most 10 live codes
+  id + secret for its own session. **The phone needs no session:** the passkey says who it is, and it is enough while the
+  host still has that account (`accounts.ofUser`); an open session alone lets no computer in. The same fingerprint
+  signs the phone in (`phone`: `in`, it already was; `entered`, a new phone session set on that answer; `other`, someone
+  else's session is there and stays). Reading a code binds it to no phone, and gives it more time only once. The computer waits on its own request, without a session. At most 10 live codes
   per network (IPv4, or the IPv6 /64) and 1000 in all.
 - **Confirming a sensitive action** is always a fingerprint. On the phone, its own again. On a computer, which has none,
-  the same code as above **with another purpose**: the computer asks for it with its session, a phone signed in to the
-  same account reads it, learns that it is to confirm (`purpose`), and approves it with the fingerprint or refuses it.
+  the same code as above **with another purpose**: the computer asks for it with its session, a phone
+  reads it, learns that it is to confirm (`purpose`), and approves it with a fingerprint of the same account or refuses it.
   The server confirms **the session that asked, only that one**, for 5 minutes (`isConfirmed`) and keeps how
   (`confirmed_with`: `fingerprint`, or `phone` for a computer). A code of one purpose never serves for the other, and the
   secret of one to confirm opens nothing. At most 5 live codes to confirm per account, apart from the network's cap. Never
@@ -36,8 +39,8 @@ in, nor of the access module.
   sessions expired and its passkeys deleted (`endUserSessions`, in the host's transaction). A request with the cookie
   of a removed account gets 401 `account_removed`; expired, locked, unknown or missing, 401 `session_expired`.
 - **Who acted, also without the session check.** Whatever reads the request once its handler ends (an audit) finds
-  the session in `c.var.session`: the new one after a sign-in (`startSession`), the phone's that put the fingerprint
-  to unlock or to approve a computer's code, also when it was refused. An account nobody let in leaves none. The operations themselves go by what they read, never by it.
+  the session in `c.var.session`: the new one after a sign-in (`startSession`), whoever put the fingerprint
+  to unlock or to approve a computer's code (one not proved: the phone's session, if any), also when it was refused. An account nobody let in leaves none. The operations themselves go by what they read, never by it.
 - Attempts, challenges and codes live in the process's memory (`createSignin` holds them): one instance only.
 - It draws no screens and sets no routes: the host mounts one route per operation and draws its own sign-in.
 
@@ -94,9 +97,9 @@ What `createSignin(setup)` returns:
 | `unlockOptions(c)`, `unlockSession(c, body)` | The day's fingerprint (no session check: the phone is locked) | 401; 403 `fingerprint_rejected`; 429 |
 | `confirmOptions(c)`, `confirmByFingerprint(c, body)` | Confirm this session with the fingerprint | 409 `no_fingerprint`; 403; 429 |
 | `newConfirmCode(c)` | The computer's code to confirm its session, and whether the person has a fingerprint; its steps come through `waitComputerCode` | 429 |
-| `approveConfirmCode(c, body)`, `refuseConfirmCode(c, code)` | The phone's side, after `readComputerCode` and `computerCodeOptions` | 401; 409 `no_fingerprint`; 410; 403 `fingerprint_rejected`; 429 |
+| `approveConfirmCode(c, body)`, `refuseConfirmCode(c, code)` | The phone's side, after `readComputerCode` and `computerCodeOptions` | 409 `no_fingerprint`; 410; 403 `fingerprint_rejected`, `account_not_authorized`, `code_of_other_account`; 429 |
 | `newComputerCode(c)`, `waitComputerCode(c, body)`, `enterComputer(c, secret)` | The computer's side, without session | 410 `code_expired`; 429 `too_many_codes`, `too_many_attempts` |
-| `readComputerCode(c, code)`, `computerCodeOptions(c, code)`, `approveComputerCode(c, body)` | The phone's side (locked or not: approving unlocks it); reading a code to confirm needs the same account | 403 `code_of_other_account`; 401; 409 `no_fingerprint`; 410; 403; 429 |
+| `readComputerCode(c, code)`, `computerCodeOptions(c, code)`, `approveComputerCode(c, body)` | The phone's side, with or without a session (its own, approving unlocks it); reading says which computer and whether the phone is signed in | 409 `no_fingerprint` (signed in, none registered); 410; 403 `fingerprint_rejected`, `account_not_authorized`; 429 |
 | `signOut(c)` | Ends this session, clears the cookie, calls `onSessionEnded` | — |
 | `endUserSessions(trx, userId, now)` | When the host removes an account | — |
 | `lastPasskeyAt(db, userId)` | When the user's last passkey was registered, or null | — |
