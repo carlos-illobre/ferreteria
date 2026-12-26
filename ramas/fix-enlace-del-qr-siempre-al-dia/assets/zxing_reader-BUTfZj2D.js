@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-enlace-del-qr-siempre-al-dia/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
