@@ -67,11 +67,13 @@ test("ADR-0036 §4 RF-US-02: un celular que todavía tiene el service worker de 
   expect(await entryOf(first)).toContain("-older.js");
   await expect(first).toHaveURL(/#qr=/);
   await expect.poll(async () => (await cached(first)).length).toBe(2);
-  await expect
-    .poll(() =>
-      first.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.waiting ?? null),
-    )
-    .toBeNull();
+  // It installs in the background, and then it is in charge.
+  const isTakenOver = (): Promise<boolean> =>
+    first.evaluate(async () => {
+      const { installing, waiting, active } = (await navigator.serviceWorker.getRegistration()) ?? {};
+      return !installing && !waiting && active?.state === "activated";
+    });
+  await expect.poll(isTakenOver).toBe(true);
   // With both pages of the older version still open.
   const second = await openLink(context, "#qr=AbCdEfGhIjKlMnOpQrSt-_");
   await expect(second.getByText("Ese código ya no sirve.")).toBeVisible();
