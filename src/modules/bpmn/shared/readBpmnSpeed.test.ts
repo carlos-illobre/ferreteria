@@ -71,17 +71,17 @@ const manyLanes = (lanes: number, tasks: number): BpmnModel => ({
 });
 
 describe("S6 SRV-1: many lanes", () => {
-  it("S6 SRV-1 RF-PN-21: the lanes and the flows are written in one pass: 400 lanes and 400 tasks in under seven yardsticks", () => {
+  it("S6 SRV-1 RF-PN-21: the lanes and the flows are written in one pass: 400 lanes and 400 tasks in under twelve yardsticks", () => {
     const model = manyLanes(400, 400);
-    // 50 ms on a developer's computer, where a yardstick takes about 7.
-    expect(yardsticks(() => writeBpmn(model, "Pruebas"))).toBeLessThan(7);
+    // 50 ms on a developer's computer, where a yardstick takes about 4.
+    expect(yardsticks(() => writeBpmn(model, "Pruebas"))).toBeLessThan(12);
   });
 
   it("S6 SRV-1 RF-PN-13: a file with more lanes than allowed is refused, fast", () => {
     const xml = (lanes: number): string => writeBpmn(manyLanes(lanes, Math.round(lanes / 2)), "Pruebas");
     expect(readBpmn(xml(660), defaultBpmnLimits)).toMatchObject({ code: "too_many_lanes", limit: 50 });
     const file = xml(660);
-    // 200 ms on a developer's computer, where a yardstick takes about 7.
-    expect(yardsticks(() => readBpmn(file, defaultBpmnLimits))).toBeLessThan(28);
+    // 200 ms on a developer's computer, where a yardstick takes about 4.
+    expect(yardsticks(() => readBpmn(file, defaultBpmnLimits))).toBeLessThan(50);
   });
 });

@@ -21,15 +21,18 @@ export const growth = (run: (size: number) => void, size: number, times = 4): nu
     0.001,
   );
 
-// A fixed piece of work, the yardstick: 20.000 small records written as JSON and read back. A budget in yardsticks
-// is the same on a slow runner and on a fast one; one yardstick takes about 7 ms on a developer's computer.
-const records = Array.from({ length: 20_000 }, (_, n) => ({
-  id: `Task_${n}`,
-  name: `Tarea ${n}`,
-  x: n,
-  y: n * 2,
-}));
-const yardstickMs = (): number => fastestMs(() => JSON.parse(JSON.stringify(records)));
+// A fixed piece of work in plain JavaScript, the yardstick: 20.000 small records built, turned into text and summed
+// up again. Written here, so whatever slows the code under test (a slower machine, coverage counting every branch)
+// slows it too, and a budget in yardsticks stays the same.
+const yardstick = (): number => {
+  let total = 0;
+  for (let n = 0; n < 20_000; n += 1) {
+    const record = { id: `Task_${n}`, name: `Tarea ${n}`, x: n, y: n * 2 };
+    const text = `${record.id}|${record.name}|${record.x}|${record.y}`;
+    for (const part of text.split("|")) total += part.length;
+  }
+  return total;
+};
 
 // How many yardsticks the work takes.
-export const yardsticks = (run: () => void): number => fastestMs(run) / Math.max(yardstickMs(), 0.001);
+export const yardsticks = (run: () => void): number => fastestMs(run) / Math.max(fastestMs(yardstick), 0.001);
