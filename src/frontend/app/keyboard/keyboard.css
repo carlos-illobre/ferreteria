@@ -1,0 +1,47 @@
+/* ADR-0058 §4: the look of the mark (mark.css) and of the menu's letters: the ink, never the color of the focus nor the one
+   of what is open. */
+@import "../../../modules/keyboard-navigation/client/mark.css" layer(components);
+
+@layer components {
+  :root {
+    --mark-color: var(--ink);
+    --mark-gap: -2px;
+  }
+  [data-letters] {
+    --mark-gap: 1px;
+  }
+  [data-tabs] {
+    --mark-gap: 3px;
+  }
+  [data-mark-box] {
+    transition-timing-function: var(--ease);
+  }
+
+  /* While the menu's letters work, each takes the place of its section's icon (RF-TE-18). */
+  [data-menu-letters] [data-letters] [data-key] > svg {
+    visibility: hidden;
+  }
+  [data-menu-letters] [data-letters] [data-key]::before {
+    content: attr(data-key);
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin: 0 -2px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--surface);
+    font: 600 14px/1 var(--font-display);
+    box-shadow:
+      0 0 0 2px var(--surface),
+      0 4px 10px -2px rgba(0, 0, 0, 0.35);
+    animation: letter-in 120ms var(--ease);
+  }
+  @keyframes letter-in {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+  }
+}

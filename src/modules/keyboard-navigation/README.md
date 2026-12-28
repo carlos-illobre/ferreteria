@@ -41,7 +41,8 @@ It does not listen to shortcuts: the host calls `toMenu` and `openMore` from its
 | `data-key` | In the menu, or in a menu that opens over the page, the letter that chooses it alone |
 | `data-tabs` | The tabs: its `[role=tab]` |
 | `data-cancel` | In a window that asks something, the button that does not do it |
-| `data-more` | A button of the row, or of the page, that goes in «more»; its value goes before its name |
+| `data-more` | A button or a box of the row, or of the page, that goes in «more»; its value, if it has one, is its name there |
+| `data-own-keys` | It uses the keys itself (a drawing): with the cursor in it they are all its own. Esc, if it does not use it, takes the cursor out |
 | `data-danger` | With `data-more`: it deletes or takes something away |
 
 Also `aria-current` and `aria-selected` (the open section and tab), `aria-checked`, `disabled` and `inert`. What is off,

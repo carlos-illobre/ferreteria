@@ -3,7 +3,7 @@
 // moves the cursor or writes takes it away too, so Enter is never of two things at once (RF-TE-11). A held key, or a barcode reader that types, presses nothing twice
 // (RF-TE-13, RF-TE-14), and with a window open Tab stays inside it (RF-TE-08).
 import { announceMarks, type Say } from "./announce";
-import { isKeyOfField } from "./boxes";
+import { hasOwnKeys, isKeyOfField } from "./boxes";
 import { keepMark } from "./keepMark";
 import { drawMarks } from "./markBox";
 import { mark, marked, openMarked, unmark } from "./marks";
@@ -45,20 +45,30 @@ const onArrow = (event: KeyboardEvent, key: ArrowKey): void => {
   if (next) mark(next);
 };
 
+// Out of what has its own keys, once it has no use for Esc.
+const leaveOwnKeys = (event: KeyboardEvent): void => {
+  if (event.key === "Escape") (document.activeElement as HTMLElement | null)?.blur();
+};
+
 const onEscape = (event: KeyboardEvent, menu: MenuLetters): void => {
   if (!marked()) return;
   event.preventDefault();
   if (!menu.leaveMenu()) unmark();
 };
 
-// After the page: a key someone already used is not the navigation's.
 const onKey = (event: KeyboardEvent, menu: MenuLetters): void => {
   const { key } = event;
-  if (event.defaultPrevented) return;
   keepTabInside(event);
   if (!isPlain(event)) return;
   if (isArrow(key)) onArrow(event, key);
   if (key === "Escape") onEscape(event, menu);
+};
+
+// After the page: a key someone already used is not the navigation's.
+const onLast = (event: KeyboardEvent, menu: MenuLetters): void => {
+  if (event.defaultPrevented) return;
+  if (hasOwnKeys(event.target)) leaveOwnKeys(event);
+  else onKey(event, menu);
 };
 
 // Nobody else gets the key.
@@ -87,13 +97,14 @@ export const startNavigation = ({ isOn, say, onMenu, drawMore }: NavigationSetup
   const stops = [drawMarks(), announceMarks(say), keepMark(), windows.stop, menu.stop];
   const onFirst = (event: KeyboardEvent): void => {
     windows.setByKey(true);
+    if (hasOwnKeys(event.target)) return;
     if (isExtra(event) || (isPlain(event) && chooseByLetter(event))) take(event);
     else onEnter(event);
   };
   addEventListener("keydown", whenOn(onFirst), { signal, capture: true });
   addEventListener(
     "keydown",
-    whenOn((event) => onKey(event, menu)),
+    whenOn((event) => onLast(event, menu)),
     { signal },
   );
   for (const moved of ["mousedown", "input", "focusin"])

@@ -19,8 +19,8 @@ const html = `${menuHtml}
     <li id="row" data-mark>
       <button id="photo" data-more aria-label="Ver la foto">img</button>
       <button id="code" data-more>Vincular código</button>
-      <button id="half" data-more="Margin" role="radio" aria-checked="false">50 %</button>
-      <button id="double" data-more="Margin" role="radio" aria-checked="true">100 %</button>
+      <button id="half" data-more="Margin 50 %" role="radio" aria-checked="false">50</button>
+      <button id="double" data-more="Margin 100 %" role="radio" aria-checked="true">100</button>
       <button id="gone" data-more data-danger>Vv</button>
       <button id="off" data-more disabled>Off</button>
       <button id="own">With its own key</button>
@@ -41,7 +41,7 @@ describe("RF-TE-19: more of the marked row", () => {
       "2 Margin 100 %",
       "A Vv",
     ]);
-    expect(drawn[0]?.row?.id).toBe("row");
+    expect([drawn[0]?.row?.id, drawn[0]?.near.id]).toEqual(["row", "row"]);
     expect(drawn[0]?.items.map(({ isOn, isDanger }) => [isOn, isDanger])).toEqual([
       [false, false],
       [false, false],
@@ -59,11 +59,20 @@ describe("RF-TE-19: more of the marked row", () => {
     expect(clicks).toEqual(["code"]);
   });
 
+  it("choosing a box takes the cursor to it", () => {
+    draw('<p id="line" data-mark><input id="discount" data-more="Discount" /></p>');
+    press("ArrowDown");
+    navigation.openMore();
+    drawn[0]?.items[0]?.run();
+    expect(document.activeElement?.id).toBe("discount");
+  });
+
   it("with no row marked, or in the menu, those of the page", () => {
     draw(html);
     navigation.openMore();
     press("ArrowLeft");
     navigation.openMore();
+    expect(drawn.map(({ near }) => near.id)).toEqual(["help", "help"]);
     expect(drawn.map(({ row, items }) => [row, items.map(({ name }) => name)])).toEqual([
       [null, ["Help"]],
       [null, ["Help"]],

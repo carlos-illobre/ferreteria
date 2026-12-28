@@ -13,6 +13,7 @@ import { LazyConfirmLayer } from "./frame/LazyConfirmLayer";
 import { BandStage } from "./frame/BandStage";
 import { LazyComputerScan } from "./frame/LazyComputerScan";
 import { LazySessionLayer } from "./frame/LazySessionLayer";
+import { LazyKeyboard } from "./keyboard/LazyKeyboard";
 import { frameSetup } from "./frameSetup";
 import { session } from "./session";
 
@@ -24,6 +25,13 @@ const Frame = createFrame(frameSetup);
 
 // Development only: ?estado= shows the common states (RF-GE-01 to RF-GE-05, RF-US-10) on any screen.
 if (import.meta.env.DEV) void import("./frame/devStates").then((m) => m.applyDevStates());
+
+const PhoneLayers = (): JSX.Element => (
+  <>
+    <PhotoForComputer />
+    <LazyComputerScan />
+  </>
+);
 
 export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
   const path = useLocation().path;
@@ -41,8 +49,7 @@ export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
       <LazySessionLayer />
       <LazyConfirmLayer />
       <LinkedPhoneLayer />
-      {isPhone && <PhotoForComputer />}
-      {isPhone && <LazyComputerScan />}
+      {isPhone ? <PhoneLayers /> : <LazyKeyboard />}
     </>
   );
   return (

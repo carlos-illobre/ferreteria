@@ -24,6 +24,8 @@ const RemoveButton = ({ user }: { user: AuthorizedUser }): JSX.Element => {
       label={user.isYou ? "No podés quitar tu propio acceso" : "Quitar el acceso"}
       tip={user.isYou ? undefined : "Quitar el acceso"}
       icon="user-minus"
+      data-more
+      data-danger
       isDisabled={Boolean(user.isYou)}
       onClick={() => admin.removeUser(user.email)}
     />
@@ -51,6 +53,7 @@ const Ends = ({ user, onRoles }: { user: AuthorizedUser; onRoles: () => void }):
         label="Cambiar los roles"
         tip="Cambiar los roles"
         icon="key-round"
+        data-more
         onClick={onRoles}
       />
     )}

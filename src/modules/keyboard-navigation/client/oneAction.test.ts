@@ -45,11 +45,11 @@ describe("RF-TE-13: a held key does the action once", () => {
 
 describe("RF-TE-14: a barcode reader that types presses no button", () => {
   // The Enter that comes `ms` after a digit, on `id`: is it one too many?
-  const isStopped = (id: string, ms: number): boolean => {
+  const isStopped = (id: string, ms: number, more: KeyboardEventInit = {}): boolean => {
     draw(rowsHtml);
     const isExtra = createOneAction();
     const at = (key: string, timeStamp: number): boolean => {
-      const event = new KeyboardEvent("keydown", { key });
+      const event = new KeyboardEvent("keydown", { key, ...more });
       Object.defineProperties(event, { timeStamp: { value: timeStamp }, target: { value: byId(id) } });
       return isExtra(event);
     };
@@ -61,4 +61,6 @@ describe("RF-TE-14: a barcode reader that types presses no button", () => {
     expect(isStopped("pay", 5)).toBe(true));
   it("in a box it confirms, as always", () => expect(isStopped("find", 5)).toBe(false));
   it("a person's Enter is slower", () => expect(isStopped("pay", 50)).toBe(false));
+  it("nor is a shortcut a digit: the Enter right after it is a person's", () =>
+    expect(isStopped("pay", 5, { altKey: true })).toBe(false));
 });

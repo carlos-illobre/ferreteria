@@ -4,6 +4,10 @@ const textTypes = new Set(["text", "search", "email", "tel", "url", "password"])
 const stillTypes = new Set(["checkbox", "button", "submit", "reset", "file", "image"]);
 const ownArrows = "textarea, select, [contenteditable]:not([contenteditable=false])";
 
+// RF-TE-16: what uses the keys itself, a drawing for example, keeps them all ([data-own-keys]).
+export const hasOwnKeys = (target: EventTarget | null): boolean =>
+  target instanceof Element && target.closest("[data-own-keys]") !== null;
+
 // A box of one line where text is written.
 const isLineBox = (target: Element): target is HTMLInputElement =>
   target instanceof HTMLInputElement && textTypes.has(target.type);

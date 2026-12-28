@@ -59,8 +59,10 @@ export const watchMenu = (onMenu: (isIn: boolean) => void): MenuLetters => {
       before = box && { box, row: marked() };
       box?.blur();
       goHome();
-      // Told that the mark is in the menu, the page may show more of it, the open section included.
-      requestAnimationFrame(() => isIn && goHome());
+      // Told that the mark is in the menu, the page may show more of it, the open section included; unless an arrow
+      // has moved the mark meanwhile.
+      const first = marked();
+      requestAnimationFrame(() => isIn && marked() === first && goHome());
     },
     leaveMenu: () => {
       if (!isIn || !before) return false;

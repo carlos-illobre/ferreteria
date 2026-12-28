@@ -24,6 +24,7 @@ export const LineMarkup = ({ line }: LineMarkupProps): JSX.Element => {
             type="button"
             role="radio"
             aria-checked={markup === line.markup}
+            data-more={`Ganancia ${formatPercent(markup)}`}
             class={markup === line.markup ? styles.isOn : ""}
             onClick={() => sell.setMarkup(line, markup)}
           >

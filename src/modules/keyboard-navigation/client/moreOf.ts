@@ -15,13 +15,15 @@ export interface MoreItem {
 
 export interface More {
   row: HTMLElement | null;
+  // What to draw it beside: the row, or the first of the page's buttons.
+  near: HTMLElement;
   items: MoreItem[];
 }
 
 const chosen = '[aria-checked="true"], [aria-pressed="true"], [aria-selected="true"]';
 
 const nameOf = (button: HTMLElement): string =>
-  `${button.getAttribute("data-more") as string} ${button.getAttribute("aria-label") ?? button.innerText}`.trim();
+  button.dataset["more"] || (button.getAttribute("aria-label") ?? button.innerText).trim();
 
 const plain = (text: string): string =>
   text
@@ -52,18 +54,23 @@ const markedRow = (): HTMLElement | null => {
   return element?.closest("[data-letters], [data-tabs]") ? null : element;
 };
 
+// A box gets the cursor; a button, the click.
+const use = (element: HTMLElement): void =>
+  element.matches("input, textarea, select") ? element.focus() : element.click();
+
 // null: there is nothing more, or something is already open.
 export const moreNow = (): More | null => {
   const row = markedRow();
   const buttons = openLayer() ? [] : buttonsOf(row);
-  if (buttons.length === 0) return null;
+  const [first] = buttons;
+  if (!first) return null;
   const letterOf = createLetters();
   const items = buttons.map((button) => ({
     name: nameOf(button),
     letter: letterOf(button),
     isOn: button.matches(chosen),
     isDanger: button.dataset["danger"] !== undefined,
-    run: () => button.click(),
+    run: () => use(button),
   }));
-  return { row, items };
+  return { row, near: row ?? first, items };
 };

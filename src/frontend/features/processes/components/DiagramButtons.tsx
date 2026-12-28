@@ -18,7 +18,7 @@ const RemoveButton = ({ id }: { id: string }): JSX.Element | null => {
   const row = store.diagrams.value.find((one) => one.id === id);
   if (!canDo("processes.delete") || !row) return null;
   return (
-    <Button variant="danger" size="sm" icon="trash-2" onClick={() => store.remove(row)}>
+    <Button variant="danger" size="sm" icon="trash-2" data-more data-danger onClick={() => store.remove(row)}>
       Borrar
     </Button>
   );
@@ -30,12 +30,24 @@ export const DiagramButtons = ({ variant }: { variant: "plain" | "soft" }): JSX.
   if (!opened) return null;
   return (
     <>
-      <Button variant={variant} size="sm" icon="history" onClick={() => (store.layer.value = "versions")}>
+      <Button
+        variant={variant}
+        size="sm"
+        icon="history"
+        data-more
+        onClick={() => (store.layer.value = "versions")}
+      >
         Versiones
       </Button>
       <DownloadMenu variant={variant} />
       {canDo("processes.edit") && (
-        <Button variant={variant} size="sm" icon="pencil" onClick={() => (store.layer.value = "rename")}>
+        <Button
+          variant={variant}
+          size="sm"
+          icon="pencil"
+          data-more
+          onClick={() => (store.layer.value = "rename")}
+        >
           Cambiar nombre
         </Button>
       )}
