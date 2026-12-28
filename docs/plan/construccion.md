@@ -3439,7 +3439,7 @@ Van en fila: VP4 a VP7 tocan la misma pantalla. Cada una deja algo que ya sirve.
   descargar y el historial contestan 403.
 - **Cambio visible:** capturas de Roles y de Planillas para ese empleado, antes del PR.
 
-**VP3 · El pedido de la planilla** (RF-VP-03 a RF-VP-06, RF-VP-08, RF-VP-09, RF-VP-25, RF-VP-28; ADR-0059 §3 y §4) — M · pendiente
+**VP3 · El pedido de la planilla** (RF-VP-03 a RF-VP-06, RF-VP-08, RF-VP-09, RF-VP-25, RF-VP-28; ADR-0059 §3 y §4) — M · hecha
 - **Depende de:** VP2.
 - **Dueña de:** `GET /api/lists/sheetView/:id`, su contrato en `src/shared/lists/`, el encabezado, la columna del nombre y la
   unión de cada fila con su producto.
