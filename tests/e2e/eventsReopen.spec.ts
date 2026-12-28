@@ -72,15 +72,16 @@ test("RF-US-10: the session ended; signing in again over the screen, the channel
   await page.clock.setFixedTime(new Date(e2eNow));
   const first = nextCode(page);
   // At rest: a request of its start that found the session ended would open the sign-in by itself.
-  const start = ["/api/settings/shortcuts", "/api/catalog/full"].map(async (path) => {
-    const answer = await page.waitForResponse((one) => one.url().endsWith(path) && one.ok());
-    await answer.finished();
-  });
+  const start = ["/api/settings/shortcuts", "/api/catalog/full"].map((path) =>
+    page.waitForResponse((one) => one.url().endsWith(path) && one.ok()),
+  );
   const opened = channel(page, 200);
   await page.goto("/");
   await scan(phone, await first);
   await expect(page).toHaveURL(/\/sell$/);
   await Promise.all([opened, ...start]);
+  // The whole catalog is in: the finder says so. Playwright does not always tell that its download, read bit by bit, ended.
+  await expect(page.getByPlaceholder("Buscá un producto para sumarlo")).toBeVisible();
 
   const ended = channel(page, 401);
   await page.request.post("/api/login/signOut", {
