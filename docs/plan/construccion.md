@@ -3667,11 +3667,11 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **Pruebas:** ida y vuelta con miles de importes inventados: exacto, o un centavo de más; igual, menor y apenas mayor que el
   mínimo; la escala que absorbe una parte o todo.
 
-**RS5 · El PDF y el logo** (RF-RS-07, RF-RS-32 a RF-RS-35; RNF-30; ADR-0061 §5 y §6; Constitución 8.6) — L · pendiente
+**RS5 · El PDF y el logo** (RF-RS-07, RF-RS-32 a RF-RS-35; RNF-30; ADR-0061 §5 y §6; Constitución 8.6) — L · hecha
 - **Depende de:** RS1.
 - **Dueña de:** `renderPayslip` en `server/`, la letra en TTF, `pdfkit` y sus licencias en `TERCEROS.md`, y las revisiones
   del logo. La librería nueva se nombra en el PR.
-- **Pruebas:** comparación de imagen con los tres aprobados; acentos y letras incluidas; un nombre muy largo; más renglones de
+- **Pruebas:** comparación trazo por trazo con los tres aprobados; acentos y letras incluidas; un nombre muy largo; más renglones de
   los que entran; dos corridas iguales; un PNG que miente sus medidas, cortado o enorme. Tiempo medido en la VPS.
 
 **RS6 · Lo que completa el contador** (RF-RS-20 a RF-RS-22, RF-RS-60 a RF-RS-63; ADR-0061 §3) — L · pendiente

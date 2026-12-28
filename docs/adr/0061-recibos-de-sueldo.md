@@ -86,10 +86,12 @@ src/modules/payslip/
 - Una hoja A4 según el Anexo III del Decreto 407/2026, más el neto en letras y las dos firmas. **Imprimir** saca dos hojas con
   el mismo contenido: «Original, para firmar» y «Copia para el empleado».
 - **El aspecto está aprobado:** emitido (sus dos hojas), borrador y anulado, en
-  [referencias/recibo-de-sueldo](../ux/referencias/recibo-de-sueldo/recibo-emitido.pdf), con datos inventados. La prueba de
-  imagen compara con ellos; un cambio se muestra antes.
+  [referencias/recibo-de-sueldo](../ux/referencias/recibo-de-sueldo/recibo-emitido.pdf), con datos inventados. La prueba
+  compara con ellos trazo por trazo; un cambio se muestra antes.
 - El modelo lleva versión. Un recibo viejo muestra **su** PDF guardado, no uno nuevo.
 - **Letra Manrope en TTF** dentro del módulo (OFL). En WOFF2 el texto sale invisible en algunos lectores.
+- **Nada se corta:** un texto largo se achica o sigue en otra línea, y con muchos renglones baja su alto. Si ni así entran,
+  se rechaza.
 - Con la hora fija, dos corridas dan el mismo archivo: así se compara en las pruebas.
 - **Clave del PDF que va por correo:** se cifra al mandarlo, con AES-256 (`pdfVersion: "1.7ext3"`, revisión 5), y se abre con
   el DNI. No se guarda esa versión.

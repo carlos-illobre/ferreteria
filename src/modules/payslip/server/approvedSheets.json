@@ -1,0 +1,251 @@
+{
+  "issued": {
+    "number": "00000012",
+    "issuedOn": "04/01/2027",
+    "business": {
+      "tradeName": "El Tornillo Contento",
+      "legalName": "Comercio de Prueba S.R.L.",
+      "taxId": "30-00000001-5",
+      "address": "Calle Inventada 123, Ciudad de Ejemplo, Buenos Aires"
+    },
+    "employee": {
+      "name": "Ejemplo, Ana",
+      "taxId": "27-00000001-4",
+      "file": "001",
+      "startedOn": "01/12/2021",
+      "seniority": "5 años",
+      "category": "Vendedor B · Empleados de Comercio, CCT 130/75",
+      "hours": "48 horas por semana"
+    },
+    "month": "Diciembre",
+    "year": "2026",
+    "paidAt": "Acreditación en cuenta sueldo, Banco de Prueba",
+    "paidOn": "04/01/2027",
+    "lastDeposit": "10/12/2026 · período 11/2026 · Banco de Prueba",
+    "rows": {
+      "employer": [
+        { "name": "ART", "unit": "3,00 % + $ 1.765", "base": 161876601, "cents": 5032798 },
+        {
+          "name": "Contribución Jubilación y seguridad social",
+          "unit": "14,13 %",
+          "base": 149801233,
+          "cents": 21166914
+        },
+        { "name": "Contribución PAMI", "unit": "1,37 %", "base": 149801233, "cents": 2052277 },
+        { "name": "Fondo de Asistencia Laboral", "unit": "2,50 %", "base": 149801233, "cents": 3745031 },
+        { "name": "Contribución Obra Social", "unit": "6,00 %", "base": 161876601, "cents": 9712596 },
+        { "name": "Seguro de vida obligatorio", "unit": "Fijo", "base": 42462, "cents": 42462 }
+      ],
+      "agreement": [
+        { "name": "Contribución OSECAC", "unit": "Fijo", "base": 2800000, "cents": 2800000 },
+        { "name": "Contribución INACAP", "unit": "Fijo", "base": 556794, "cents": 556794 },
+        { "name": "Seguro de retiro La Estrella", "unit": "1,60 %", "base": 150501601, "cents": 2408026 },
+        { "name": "Seguro de vida del convenio", "unit": "Fijo", "base": 638100, "cents": 638100 }
+      ],
+      "taxable": [
+        { "name": "Sueldo básico", "unit": "30 días", "base": 132309100, "cents": 132309100 },
+        { "name": "Antigüedad", "unit": "5 %", "base": 132309100, "cents": 6615455 },
+        { "name": "Asistencia y puntualidad", "unit": "1/12", "base": 138924555, "cents": 11577046 }
+      ],
+      "nonTaxable": [
+        { "name": "No remunerativo, acuerdo 2026", "unit": "1", "base": 10000000, "cents": 10000000 },
+        { "name": "Antigüedad, no remunerativo", "unit": "5 %", "base": 10000000, "cents": 500000 },
+        { "name": "Asistencia, no remunerativo", "unit": "1/12", "base": 10500000, "cents": 875000 }
+      ],
+      "deductions": [
+        { "name": "Jubilación", "unit": "11,00 %", "base": 150501601, "cents": 16555176 },
+        { "name": "Ley 19.032 (PAMI)", "unit": "3,00 %", "base": 150501601, "cents": 4515048 },
+        { "name": "Obra social (OSECAC)", "unit": "3,00 %", "base": 161876601, "cents": 4856298 },
+        { "name": "Sindicato, art. 100 del convenio", "unit": "2,00 %", "base": 161876601, "cents": 3237532 },
+        { "name": "FAECYS, art. 100 del convenio", "unit": "0,50 %", "base": 161876601, "cents": 809383 }
+      ]
+    },
+    "totals": {
+      "taxable": 150501601,
+      "nonTaxable": 11375000,
+      "gross": 161876601,
+      "deductions": 29973437,
+      "net": 131903164,
+      "employer": 48154998,
+      "cost": 210031599
+    },
+    "groups": [
+      { "group": "socialSecurity", "fromEmployee": 16555176, "fromEmployer": 21166914 },
+      { "group": "health", "fromEmployee": 4856298, "fromEmployer": 12512596 },
+      { "group": "union", "fromEmployee": 4046915, "fromEmployer": 3046126 },
+      { "group": "pami", "fromEmployee": 4515048, "fromEmployer": 2052277 },
+      { "group": "workRisk", "fromEmployee": 0, "fromEmployer": 5032798 },
+      { "group": "chambers", "fromEmployee": 0, "fromEmployer": 556794 },
+      { "group": "laborFund", "fromEmployee": 0, "fromEmployer": 3745031 },
+      { "group": "lifeInsurance", "fromEmployee": 0, "fromEmployer": 42462 }
+    ],
+    "netInWords": "Un millón trescientos diecinueve mil treinta y un pesos con 64/100"
+  },
+  "draft": {
+    "number": null,
+    "issuedOn": null,
+    "business": {
+      "tradeName": "El Tornillo Contento",
+      "legalName": "Comercio de Prueba S.R.L.",
+      "taxId": "30-00000001-5",
+      "address": "Calle Inventada 123, Ciudad de Ejemplo, Buenos Aires"
+    },
+    "employee": {
+      "name": "Ejemplo, Bruno",
+      "taxId": "20-00000002-8",
+      "file": "002",
+      "startedOn": "15/03/2024",
+      "seniority": "2 años",
+      "category": "Vendedor B · Empleados de Comercio, CCT 130/75",
+      "hours": "48 horas por semana"
+    },
+    "month": "Diciembre",
+    "year": "2026",
+    "paidAt": "Acreditación en cuenta sueldo, Banco de Prueba",
+    "paidOn": "—",
+    "lastDeposit": "10/12/2026 · período 11/2026 · Banco de Prueba",
+    "rows": {
+      "employer": [
+        { "name": "ART", "unit": "3,00 % + $ 1.765", "base": 241179427, "cents": 7411883 },
+        {
+          "name": "Contribución Jubilación y seguridad social",
+          "unit": "14,13 %",
+          "base": 229429059,
+          "cents": 32418326
+        },
+        { "name": "Contribución PAMI", "unit": "1,37 %", "base": 229429059, "cents": 3143178 },
+        { "name": "Fondo de Asistencia Laboral", "unit": "2,50 %", "base": 229429059, "cents": 5735726 },
+        { "name": "Contribución Obra Social", "unit": "6,00 %", "base": 241179427, "cents": 14470766 },
+        { "name": "Seguro de vida obligatorio", "unit": "Fijo", "base": 42462, "cents": 42462 }
+      ],
+      "agreement": [
+        { "name": "Contribución OSECAC", "unit": "Fijo", "base": 2800000, "cents": 2800000 },
+        { "name": "Contribución INACAP", "unit": "Fijo", "base": 556794, "cents": 556794 },
+        { "name": "Seguro de retiro La Estrella", "unit": "1,60 %", "base": 230129427, "cents": 3682071 },
+        { "name": "Seguro de vida del convenio", "unit": "Fijo", "base": 638100, "cents": 638100 }
+      ],
+      "taxable": [
+        { "name": "Sueldo básico", "unit": "30 días", "base": 132309100, "cents": 132309100 },
+        { "name": "Antigüedad", "unit": "2 %", "base": 132309100, "cents": 2646182 },
+        { "name": "Horas extra al 50 %", "unit": "6 h", "base": 725776, "cents": 6531988 },
+        { "name": "A cuenta de futuros aumentos", "unit": "1", "base": 70939893, "cents": 70939893 },
+        { "name": "Asistencia y puntualidad", "unit": "1/12", "base": 212427163, "cents": 17702264 }
+      ],
+      "nonTaxable": [
+        { "name": "No remunerativo, acuerdo 2026", "unit": "1", "base": 10000000, "cents": 10000000 },
+        { "name": "Antigüedad, no remunerativo", "unit": "2 %", "base": 10000000, "cents": 200000 },
+        { "name": "Asistencia, no remunerativo", "unit": "1/12", "base": 10200000, "cents": 850000 }
+      ],
+      "deductions": [
+        { "name": "Jubilación", "unit": "11,00 %", "base": 230129427, "cents": 25314237 },
+        { "name": "Ley 19.032 (PAMI)", "unit": "3,00 %", "base": 230129427, "cents": 6903883 },
+        { "name": "Obra social (OSECAC)", "unit": "3,00 %", "base": 241179427, "cents": 7235383 },
+        { "name": "Sindicato, art. 100 del convenio", "unit": "2,00 %", "base": 241179427, "cents": 4823589 },
+        { "name": "FAECYS, art. 100 del convenio", "unit": "0,50 %", "base": 241179427, "cents": 1205897 }
+      ]
+    },
+    "totals": {
+      "taxable": 230129427,
+      "nonTaxable": 11050000,
+      "gross": 241179427,
+      "deductions": 45482989,
+      "net": 195696438,
+      "employer": 70899306,
+      "cost": 312078733
+    },
+    "groups": [
+      { "group": "socialSecurity", "fromEmployee": 25314237, "fromEmployer": 32418326 },
+      { "group": "health", "fromEmployee": 7235383, "fromEmployer": 17270766 },
+      { "group": "union", "fromEmployee": 6029486, "fromEmployer": 4320171 },
+      { "group": "pami", "fromEmployee": 6903883, "fromEmployer": 3143178 },
+      { "group": "workRisk", "fromEmployee": 0, "fromEmployer": 7411883 },
+      { "group": "chambers", "fromEmployee": 0, "fromEmployer": 556794 },
+      { "group": "laborFund", "fromEmployee": 0, "fromEmployer": 5735726 },
+      { "group": "lifeInsurance", "fromEmployee": 0, "fromEmployer": 42462 }
+    ],
+    "netInWords": "Un millón novecientos cincuenta y seis mil novecientos sesenta y cuatro pesos con 38/100"
+  },
+  "voided": {
+    "number": "00000011",
+    "issuedOn": "04/01/2027",
+    "business": {
+      "tradeName": "El Tornillo Contento",
+      "legalName": "Comercio de Prueba S.R.L.",
+      "taxId": "30-00000001-5",
+      "address": "Calle Inventada 123, Ciudad de Ejemplo, Buenos Aires"
+    },
+    "employee": {
+      "name": "Ejemplo, Carla",
+      "taxId": "27-00000003-0",
+      "file": "003",
+      "startedOn": "01/08/2016",
+      "seniority": "10 años",
+      "category": "Administrativo A · Empleados de Comercio, CCT 130/75",
+      "hours": "24 horas por semana"
+    },
+    "month": "Diciembre",
+    "year": "2026",
+    "paidAt": "Acreditación en cuenta sueldo, Banco de Prueba",
+    "paidOn": "04/01/2027",
+    "lastDeposit": "10/12/2026 · período 11/2026 · Banco de Prueba",
+    "rows": {
+      "employer": [
+        { "name": "ART", "unit": "3,00 % + $ 1.765", "base": 80355513, "cents": 2587165 },
+        {
+          "name": "Contribución Jubilación y seguridad social",
+          "unit": "14,13 %",
+          "base": 73696812,
+          "cents": 10413360
+        },
+        { "name": "Contribución PAMI", "unit": "1,37 %", "base": 73696812, "cents": 1009646 },
+        { "name": "Fondo de Asistencia Laboral", "unit": "2,50 %", "base": 73696812, "cents": 1842420 },
+        { "name": "Contribución Obra Social", "unit": "6,00 %", "base": 160711026, "cents": 9642662 },
+        { "name": "Seguro de vida obligatorio", "unit": "Fijo", "base": 42462, "cents": 42462 }
+      ],
+      "agreement": [
+        { "name": "Contribución OSECAC", "unit": "Fijo", "base": 2800000, "cents": 2800000 },
+        { "name": "Contribución INACAP", "unit": "Fijo", "base": 556794, "cents": 556794 },
+        { "name": "Seguro de retiro La Estrella", "unit": "1,60 %", "base": 74397180, "cents": 1190355 },
+        { "name": "Seguro de vida del convenio", "unit": "Fijo", "base": 638100, "cents": 638100 }
+      ],
+      "taxable": [
+        { "name": "Sueldo básico", "unit": "30 días", "base": 129168000, "cents": 64584000 },
+        { "name": "Falta sin justificar", "unit": "1 día", "base": 64584000, "cents": -2152800 },
+        { "name": "Antigüedad", "unit": "10 %", "base": 62431200, "cents": 6243120 },
+        { "name": "Asistencia y puntualidad", "unit": "1/12", "base": 68674320, "cents": 5722860 }
+      ],
+      "nonTaxable": [
+        { "name": "No remunerativo, acuerdo 2026", "unit": "1", "base": 10000000, "cents": 5000000 },
+        { "name": "Antigüedad, no remunerativo", "unit": "10 %", "base": 5000000, "cents": 500000 },
+        { "name": "Asistencia, no remunerativo", "unit": "1/12", "base": 5500000, "cents": 458333 }
+      ],
+      "deductions": [
+        { "name": "Jubilación", "unit": "11,00 %", "base": 74397180, "cents": 8183690 },
+        { "name": "Ley 19.032 (PAMI)", "unit": "3,00 %", "base": 74397180, "cents": 2231915 },
+        { "name": "Obra social (OSECAC)", "unit": "3,00 %", "base": 160711026, "cents": 4821331 },
+        { "name": "Sindicato, art. 100 del convenio", "unit": "2,00 %", "base": 80355513, "cents": 1607110 },
+        { "name": "FAECYS, art. 100 del convenio", "unit": "0,50 %", "base": 80355513, "cents": 401778 }
+      ]
+    },
+    "totals": {
+      "taxable": 74397180,
+      "nonTaxable": 5958333,
+      "gross": 80355513,
+      "deductions": 17245824,
+      "net": 63109689,
+      "employer": 30722964,
+      "cost": 111078477
+    },
+    "groups": [
+      { "group": "socialSecurity", "fromEmployee": 8183690, "fromEmployer": 10413360 },
+      { "group": "health", "fromEmployee": 4821331, "fromEmployer": 12442662 },
+      { "group": "union", "fromEmployee": 2008888, "fromEmployer": 1828455 },
+      { "group": "pami", "fromEmployee": 2231915, "fromEmployer": 1009646 },
+      { "group": "workRisk", "fromEmployee": 0, "fromEmployer": 2587165 },
+      { "group": "chambers", "fromEmployee": 0, "fromEmployer": 556794 },
+      { "group": "laborFund", "fromEmployee": 0, "fromEmployer": 1842420 },
+      { "group": "lifeInsurance", "fromEmployee": 0, "fromEmployer": 42462 }
+    ],
+    "netInWords": "Seiscientos treinta y un mil noventa y seis pesos con 89/100"
+  }
+}
