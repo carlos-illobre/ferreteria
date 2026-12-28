@@ -1,6 +1,6 @@
 // CU-27 RF-VP-12 RF-VP-26, ADR-0059 §5: the box a sheet scrolls in, the only thing that goes sideways, and which of its
 // lines are in sight.
-import type { ComponentChildren, JSX, RefObject } from "preact";
+import type { ComponentChildren, JSX, RefObject, TargetedFocusEvent } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { Sheet } from "../createSheet";
 import type { SheetSizes } from "../sheetSizes";
@@ -103,6 +103,12 @@ const useKeys = (boxes: Boxes, props: SheetBoxProps): ((event: KeyboardEvent) =>
   };
 };
 
+// The arrows come in at the match it is at, only from the keyboard: with a tap the sheet would move under the finger, and
+// the row touched would be another.
+const comeIn = ({ currentTarget }: TargetedFocusEvent<HTMLElement>, sheet: Sheet): void => {
+  if (sheet.cursor.value === null && currentTarget.matches(":focus-visible")) sheet.enter();
+};
+
 export const SheetBox = (props: SheetBoxProps): JSX.Element => {
   const { sheet, sizes } = props;
   const boxes: Boxes = { box: useRef<HTMLDivElement>(null), lines: useRef<HTMLDivElement>(null) };
@@ -125,7 +131,7 @@ export const SheetBox = (props: SheetBoxProps): JSX.Element => {
       style={{ "--sheet-columns": sizes.widths.map((width) => `${width}px`).join(" ") }}
       onScroll={look}
       onKeyDown={onKeyDown}
-      onFocus={() => sheet.cursor.value ?? sheet.enter()}
+      onFocus={(event) => comeIn(event, sheet)}
     >
       <div class={styles.inner}>
         {props.top}
