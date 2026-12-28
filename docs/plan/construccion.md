@@ -3287,7 +3287,7 @@ graph LR
   navegador simulado).
 - **Listo cuando:** las pruebas de hoy siguen igual y ESLint frena un import de Preact en el `client/` de los tres.
 
-**J2 · Moverse: la marca, las zonas y las cajas** (RF-TE-03 a RF-TE-07, RF-TE-09, RF-TE-11, RF-TE-12; ADR-0058 §2 y §7) — M · pendiente
+**J2 · Moverse: la marca, las zonas y las cajas** (RF-TE-03 a RF-TE-07, RF-TE-09, RF-TE-11, RF-TE-12; ADR-0058 §2 y §7) — M · hecha
 - **Depende de:** J1.
 - **Lee:** ADR-0058 §1, §2 y §7; [analisis/teclado.md](../analisis/teclado.md) §2.
 - **Dueña de:** `src/modules/keyboard-navigation/client/` (`startNavigation`, `marks`, `zones`, `boxes`, `layers`).
