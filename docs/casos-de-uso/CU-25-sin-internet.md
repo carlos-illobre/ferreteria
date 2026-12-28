@@ -59,7 +59,7 @@ La computadora tiene la función activada, la sesión abierta y el catálogo baj
 ## Flujo — revisar lo que no se pudo registrar
 1. En Anomalías, «Hecho sin internet, para revisar» muestra quién, cuándo, qué y por qué.
 2. «Registrar igual» la registra con su hora. «No registrar» la descarta y dice qué deja sin coincidir (stock y caja).
-   Las dos piden un comentario y se pueden usar para todas juntas.
+   El comentario es opcional.
 
 ## Celular
 Igual, con la función activada a mano (RF-SC-02). La caja no se abre ni se cierra ahí durante un corte (RF-SC-28).

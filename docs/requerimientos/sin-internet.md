@@ -30,10 +30,10 @@ llegó al servidor.
 ## Durante el corte
 
 - **RF-SC-06** `[SI]` **Se busca y se escanea en la copia del dispositivo,** con su precio y su stock. `[OK]` La
-  pantalla dice de cuándo son («Precios y stock de hoy, 10:42»). El stock que se muestra ya descuenta lo vendido en ese
+  pantalla dice de cuándo son («Precios y stock de las 10:40»). El stock que se muestra ya descuenta lo vendido en ese
   dispositivo.
 - **RF-SC-07** `[SI]` **Se cobra normalmente.** No aparece ninguna ventana ni un paso de más: arriba dice «Sin internet:
-  seguí vendiendo. 3 ventas guardadas en esta compu». `[OK]` La pantalla dice «Cobrado» recién cuando la venta quedó
+  seguí vendiendo», con cuántas ventas hay guardadas. `[OK]` La pantalla dice «Cobrado» recién cuando la venta quedó
   escrita en el disco. Si no se pudo escribir, dice «No se pudo guardar: anotala en papel» y la venta queda en pantalla.
 - **RF-SC-08** `[OK]` **«Deshacer» funciona igual** (RNF-08): dentro de esos segundos, la operación no sale.
 - **RF-SC-09** `[OK]` **Lo guardado aguanta** recargar la página, cambiar de pantalla, cerrar la pestaña, cerrar Chrome
@@ -76,7 +76,7 @@ llegó al servidor.
 - **RF-SC-16** `[OK]` **Solo queda sin registrar, «para revisar» en Anomalías,** lo que el servidor no puede registrar
   por su cuenta: la persona ya no tiene el permiso; el producto o el cliente ya no existe; lo que se corrige no está; o
   los datos no tienen sentido; o pasaron más de 30 días desde que se hizo. Quien tiene «Resolver anomalías» elige
-  «Registrar igual» o «No registrar», de a una o todas juntas, con un comentario. «No registrar» avisa lo que deja: el
+  «Registrar igual» o «No registrar», con un comentario si quiere. «No registrar» avisa lo que deja: el
   producto salió y la plata entró, así que el stock y la caja no van a coincidir. **Una operación nunca frena a las que
   siguen.**
 - **RF-SC-17** `[OK]` **Lo guardado se borra del dispositivo solo cuando el servidor contestó** que lo registró o que lo
