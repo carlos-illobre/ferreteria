@@ -981,3 +981,19 @@ Las entradas no hablan del producto, solo del proceso.
 - **Decisión de proceso:** antes de analizar algo que el dueño ya construyó en otro proyecto, preguntarle si quiere que
   se mire. Antes de recomendar una tecla o un servicio ajeno, leer qué documenta quien lo hace.
 - **Decisión de proceso:** «ya podés probar» se dice solo después de ver que el servidor informa esa versión.
+
+## Entrada 75 — Tres ampliaciones nuevas y una auditoría que frenó a tiempo
+
+- **Le gustó:** el diseño del teclado («me gustó mucho cómo quedó, apruebo todo») y pidió no generar todas las capturas
+  cuando las principales alcanzan.
+- **Decisión del dueño:** quiere probar todo junto al final, no en cada paso.
+- **Decisión del dueño:** tres ampliaciones: ver las planillas dentro de Ferrebress, vender sin internet (solo el
+  mostrador, por etapas) y recibos de sueldo que la aplicación calcula y el contador verifica.
+- **Decisión de proceso, del dueño:** cuando ya existe algo parecido en otro proyecto suyo, primero un análisis propio e
+  independiente y después la comparación, para no heredar complejidad que no hace falta.
+- **Corrección:** el agente siguió pidiendo mergear un PR ya mergeado («no hay 397»). El estado se mira antes de
+  listar acciones.
+- **Decisión de proceso:** un PR en verde no alcanza si toca seguridad, dinero o copias: lo ataca antes otro agente. Así
+  se frenaron copias que se repetían sin fin, una venta a nombre de otro y un atajo que cobraba al apretar dos veces.
+- **Arrepentimiento del agente:** pasó como listo un PR con atajos antes de su revisión de seguridad, y recomendó guardar
+  ventas en la compu antes de que alguien intentara abusarlo. Tuvo que desdecirse las dos veces.

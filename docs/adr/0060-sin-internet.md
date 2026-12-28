@@ -10,7 +10,7 @@ El mostrador tiene que seguir vendiendo en un corte. Este ADR decide la base com
 computadora**, sin cuenta corriente. Hechos que obligan:
 - El catálogo ya está en el dispositivo y el *service worker* ya abre la aplicación sin red. Lo que falta es saber quién
   está adentro, los parámetros del precio y un lugar donde guardar lo cobrado: hoy vive en memoria.
-- La computadora se apaga cada noche: la sesión no llega al día siguiente, lo guardado sí tiene que llegar.
+- Al apagar la computadora la sesión termina (RF-US-05); lo guardado tiene que llegar al día siguiente.
 - La clave contra repetidos dura 24 horas y el permiso para cobrar a un precio, 10 minutos (ADR-0028 §6, ADR-0027 §3).
 - Guardar pedidos en el navegador ya se probó y se sacó: cualquiera en esa compu podía dejar uno que corriera a nombre
   de otro.
@@ -24,7 +24,7 @@ Lo medido, las fuentes y la comparación con las aplicaciones anteriores: [anál
 | | Pedidos HTTP | Nada que declarar | Cualquier ruta, a nombre de cualquiera |
 | | La base entera sincronizada | Todo anda sin red | Las reglas del negocio en dos lados |
 | Cuándo pasa por ahí | **Siempre, también con internet** | Un solo camino, probado todos los días; resuelve la respuesta perdida | Unos ms más por venta |
-| | Solo en un corte | No toca lo de hoy | Se usa una vez por mes y se rompe sin que nadie lo note; dos caminos para la misma venta |
+| | Solo en un corte | No toca lo de hoy | Se usa poco y se rompe sin que nadie lo note; dos caminos para la misma venta |
 | Quién abre lo cifrado | **El servidor** | El dispositivo no necesita llaves viejas; lo plantado no abre | El servidor guarda una llave por ingreso |
 | | El dispositivo, y manda en claro | Más simple | Hay que devolverle la llave de ayer, y una llave robada sirve para siempre |
 | Quién manda | **La página abierta** | La persona lo ve; usa su sesión | Con la aplicación cerrada no sale |
@@ -156,13 +156,13 @@ archivo en el *service worker*, que la comprueba antes de servirlo. Es una falla
   la caja.
 - **Borrar no se puede impedir.** Un hueco en el medio se nota; las últimas borradas, no. Tampoco una venta que nunca se
   cargó, como hoy.
-- Lo guardado de noche está en un solo disco.
+- Hasta que sale, lo guardado está en un solo disco.
 - La copia del catálogo sigue sin cifrar (ADR-0029).
-- En un corte, dos personas no se pueden turnar en la misma compu. En este local la usa una sola.
+- En un corte, dos personas no se pueden turnar en la misma compu. Está pensado para una sola persona en el mostrador.
 - Lo guardado por una cuenta quitada no sale: se carga como ventas en papel.
 - «Sin internet» lo dice el dispositivo: alguien podría decirlo para cobrar un precio viejo. Queda la anomalía.
 - Una fila más por venta en la base.
 
 ## Se revisa si
-`js.firstLoad` pasa 95 KB, hay más de una venta por mes para revisar, el local suma otra persona en el mostrador, o se
+`js.firstLoad` pasa 95 KB, las ventas para revisar dejan de ser raras, hay más de una persona en el mostrador, o se
 empiezan a emitir facturas.

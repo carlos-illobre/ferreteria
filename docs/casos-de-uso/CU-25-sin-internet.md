@@ -23,7 +23,8 @@ La computadora tiene la función activada, la sesión abierta y el catálogo baj
 - **La respuesta se perdió:** la venta llegó pero la contestación no. Sigue guardada, se vuelve a mandar y el servidor
   contesta lo mismo sin repetirla.
 - **Internet va y viene, o tarda mucho:** pasados unos segundos sin respuesta, la venta queda guardada y se sigue.
-- **El corte agarra la apertura, o la computadora se apaga en el medio:** se comparten los datos del celular, se entra, y
+- **La computadora está apagada cuando empieza el corte, o se apaga en el medio:** se comparten los datos del celular,
+  se entra, y
   cuando dice «Listo: podés seguir sin internet» se cortan. Sin señal, papel.
 - **La cámara no lee el código:** «Buscar por nombre», ahí mismo.
 - **No queda lugar o el disco falla:** «No se pudo guardar: anotala en papel».

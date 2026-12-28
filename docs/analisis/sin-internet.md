@@ -3,8 +3,8 @@
 Sostiene los requisitos de [sin-internet.md](../requerimientos/sin-internet.md) y
 [CU-25](../casos-de-uso/CU-25-sin-internet.md). Cuando exista su ADR, las decisiones técnicas quedan allá.
 
-**Sobre la independencia:** está hecho a partir de lo que pidió el responsable y de este proyecto. Quien lo escribe ya
-había leído parte de las dos aplicaciones anteriores antes de que se le pidiera trabajar aparte. La idea de la llave
+**Sobre la independencia:** está hecho a partir de los requisitos y de este proyecto. Quien lo escribe ya había
+leído parte de las dos aplicaciones anteriores antes de que se le pidiera trabajar aparte. La idea de la llave
 que da el servidor y dura lo que la pestaña (§4) coincide con una de ellas y no se puede presentar como independiente.
 La comparación con las dos, y lo que se tomó de ellas, está en §14.
 
@@ -37,7 +37,7 @@ lleva siempre la hora de llegada.
 
 | Salida | Costo | Qué cubre | Qué no |
 |---|---|---|---|
-| **Compartir los datos del celular con la laptop** (sirve desde hoy) | Cero desarrollo; unos MB por corte | Un corte del proveedor de internet, con todo funcionando | El servidor caído, zona sin señal, o un corte de luz que se lleva la antena. El plan es del empleado (RNF-13) |
+| **Compartir los datos del celular con la laptop** (sirve desde hoy) | Cero desarrollo; unos MB por corte | Un corte del proveedor de internet, con todo funcionando | El servidor caído, zona sin señal, o un corte de luz que se lleva la antena. El plan puede ser de quien usa el celular (RNF-13) |
 | Un segundo internet (módem 4G con chip) | Un aparato y un abono | Lo mismo, sin depender del celular | Igual |
 | **Esta ampliación** | Unas 7 tarjetas la primera etapa | También el servidor caído y la falta de señal; y el internet lento de todos los días | Entrar (hace falta un minuto de internet); laptop sin batería |
 | Papel | Cero | Todo | Hay que cargarlo después |
@@ -51,9 +51,9 @@ la primera etapa hace que ninguna venta cobrada se pierda.
 |---|---|---|---|
 | Qué se guarda | **Operaciones del negocio, de una lista cerrada** | El servidor las entiende, las revisa y las vuelve a decidir; aguantan un cambio de versión | Hay que declarar cada una |
 | | Pedidos HTTP tal cual | Nada que declarar | Fue el agujero de #396: cualquier ruta y cualquier cuerpo |
-| | La base entera copiada y sincronizada (CRDT, PouchDB) | Todo anda sin red | Enorme para un corte mensual; reglas del negocio en dos lados |
+| | La base entera copiada y sincronizada (CRDT, PouchDB) | Todo anda sin red | Enorme para cortes de unas horas; reglas del negocio en dos lados |
 | Cuándo pasa por ahí | **Siempre: cada cobro se escribe primero en el dispositivo y enseguida se manda** | Un solo camino, usado todos los días; un corte no es un modo especial; resuelve la respuesta perdida | Con conexión, unos ms más |
-| | Solo cuando se detecta el corte | Lo de hoy no se toca | Un camino que se usa una vez por mes y se rompe sin que nadie lo note; dos caminos para la misma venta pueden duplicarla |
+| | Solo cuando se detecta el corte | Lo de hoy no se toca | Un camino que se usa poco y se rompe sin que nadie lo note; dos caminos para la misma venta pueden duplicarla |
 | Dónde | **IndexedDB, escritura `strict`** | Transacciones; varias pestañas; ya se usa | Se borra con los datos del navegador |
 | | `localStorage` | Simple | Sin transacciones; bloquea; lo edita cualquiera |
 | Quién manda | **La página abierta, una pestaña por vez (`navigator.locks`)** | La persona lo ve; sirve la sesión; probado en #396 | Con la aplicación cerrada no sale |
@@ -106,19 +106,19 @@ cambiar desde ese mismo navegador, y el *service worker* los sirve sin comprobar
 
 **Límites honestos del cifrado:**
 - Chrome escribe `sessionStorage` en el disco, y puede devolverlo al restaurar pestañas: por eso la llave va partida.
-- Durante un corte, otra persona no puede entrar: vendería con la sesión de la primera. En este local los dos
-  dispositivos son del mismo empleado.
+- Durante un corte, otra persona no puede entrar: vendería con la sesión de la primera.
 - Con Chrome abierto y la sesión puesta, quien se siente ahí hace lo que podría hacer sin esta ampliación (RF-US-05: la
   laptop no se bloquea).
 - Un programa malicioso en la laptop lo ve todo.
 - **La copia del catálogo sigue sin cifrar,** con costos y stock, como hoy (ADR-0029).
 - Quien usa esa compu puede **borrar** lo guardado aunque no lo lea.
-- Una venta guardada de noche está **solo en ese disco.**
+- Hasta que sale, una venta guardada está **solo en ese disco.**
 
 **Dispositivo robado:** con la sesión cerrada, lo guardado no se lee, pero se pierde. Se quita el correo o se cierran las sesiones, y las ventas
 de ese rato se cargan como ventas en papel.
 
-**De un día para el otro** (la computadora se apaga cada noche). Probado en Chromium con un perfil real, 24 operaciones
+**De un día para el otro,** si la computadora se apagó con algo sin mandar. Probado en Chromium con un perfil real, 24
+operaciones
 cifradas, la red cortada, y el navegador cerrado bien y matado de golpe:
 
 | Paso | Qué pasa |
@@ -212,22 +212,22 @@ La cámara del celular lee para la laptop **a través del servidor** (ADR-0030):
 | **La cámara de la laptop** | Ya está, no usa la red, cero costo | Hay que acercar el producto |
 | **Un lector de mano USB** | El más rápido, todos los días; escribe como un teclado y RF-TE-14 ya lo cuida | Se compra; hay que probar que el buscador agregue solo |
 | Buscar por nombre | Siempre anda | Más lento |
-| Conexión directa entre los dos (WebRTC) por el wifi | El celular lee como siempre | Ver abajo. Tamaño L para un corte por mes |
+| Conexión directa entre los dos (WebRTC) por el wifi | El celular lee como siempre | Ver abajo. Tamaño L para algo que se usa poco |
 | Activar la función en el celular y vender desde ahí | Sin nada nuevo entre los dos | Hay que cobrar en el celular |
 
 **Por qué no la conexión directa:**
 - Tiene que estar armada **antes** del corte: se presentan a través del servidor. Si se corta (celular bloqueado,
   aplicación tapada, wifi que parpadea), no se rearma sin internet.
 - Obliga a tener una conexión abierta todo el día (RNF-14).
-- Los navegadores esconden la dirección con mDNS (en el local anduvo), y hay redes que no lo dejan pasar
+- Los navegadores esconden la dirección con mDNS (en una prueba anduvo), y hay redes que no lo dejan pasar
   ([IETF](https://datatracker.ietf.org/doc/html/draft-ietf-mmusic-mdns-ice-candidates-03)); un router que aísla los
   aparatos lo impide del todo.
 - Chrome empezó a pedir permiso para hablar con la red local; Microsoft dice que alcanza a WebRTC desde la versión 146
   ([Microsoft](https://learn.microsoft.com/en-us/ecdn/how-to/configure-local-network-access-policy)). No se encontró la
   confirmación de Chrome.
 
-**A favor, con pruebas:** en ferrebress se midió **en el wifi del local**, con esta clase de equipos (Chrome 156, Windows
-y Android): abre en décimas de segundo y un mensaje va y vuelve en 8 ms. El wifi no lo impide. Lo que no dice esa prueba
+**A favor, con pruebas:** en ferrebress se midió en un wifi común (Chrome 156, Windows y
+Android): abre en décimas de segundo y un mensaje va y vuelve en 8 ms. El wifi no lo impide. Lo que no dice esa prueba
 es qué pasa con internet cortado un rato largo.
 
 **Si igual se quiere,** el punto de partida es el paquete `conexion` de ferre: sin dependencias, unas 1.500 líneas sin
@@ -248,7 +248,7 @@ Tamaños: XS S M L XL. Cada etapa se usa sola y termina con su auditoría de seg
 | **4. Caja** | Abrir y cerrar | Caja y ventas que llegan después (M) |
 | **5. El celular** | El interruptor del celular | Prueba en el equipo real, hora al dormir, dos dispositivos (M) · opcional: abrirlo con la huella sin internet (M), que cubre el corte a la apertura |
 
-Después de la 1 conviene usarla un tiempo antes de seguir: puede que un corte de 4 horas no pida más.
+Después de la 1 conviene usarla un tiempo antes de seguir: puede que no haga falta más.
 
 ## 12. Qué probar en el local antes de construir
 
@@ -257,7 +257,7 @@ Después de la 1 conviene usarla un tiempo antes de seguir: puede que un corte d
    chico). Cuáles lee, a qué distancia y en cuánto tiempo.
 3. **Cortar el internet del router** (no el wifi) con Vender abierta: buscar un producto y leer un código.
 4. **¿Hay un limpiador** (CCleaner, el del antivirus), o Chrome está puesto para borrar datos al cerrar?
-5. **La batería** de la laptop: cuánto dura desenchufada. ¿El corte suele ser de luz?
+5. **La batería** de la laptop: cuánto dura desenchufada, para un corte de luz.
 
 ## 13. Cómo se prueba
 
@@ -271,7 +271,7 @@ Después de la 1 conviene usarla un tiempo antes de seguir: puede que un corte d
 - **Versiones:** lo guardado por la versión anterior lo manda la nueva.
 - **Seguridad:** una prueba por cada fila de §4; y una que recorre la lista cerrada y falla si aparece una operación
   sin permiso, sin límites o que toca roles, personas, parámetros o claves.
-- **En el local:** un corte de verdad, cortando el router una hora con el dueño presente, antes de darla por terminada.
+- **En el local:** un corte de verdad, cortando el router una hora, antes de darla por terminada.
 
 ## 14. Comparación con las dos aplicaciones anteriores
 
@@ -281,7 +281,7 @@ Se leyeron sus reglas, sus diseños y su código, solo como referencia.
 
 | | Entrar sin internet | Vender sin internet | Celular y laptop directo |
 |---|---|---|---|
-| **ferrebress** | **Hecho** y probado por el responsable: la huella del celular (unas 900 líneas) | **Solo escrito:** reglas, pantallas aprobadas y diseño técnico. No hay módulo de ventas en el código | Hecho, con el espejo |
+| **ferrebress** | **Hecho** y probado: la huella del celular (unas 900 líneas) | **Solo escrito:** reglas, pantallas aprobadas y diseño técnico. No hay módulo de ventas en el código | Hecho, con el espejo |
 | **ferre** | No | **Hecho:** cola de ventas, conteos y ajustes, con sus pruebas | Hecho, con el espejo |
 
 **Punto por punto:**
@@ -296,18 +296,19 @@ Se leyeron sus reglas, sus diseños y su código, solo como referencia.
 | Buscar en un corte | Sí, con una copia sin costos | Solo si se bajó a mano | Sí, el catálogo de siempre | Acá no hay que bajar nada. La copia sin costos no se puede: el precio se calcula en el dispositivo a partir del costo ([permisos](../requerimientos/permisos.md)) |
 | Cifrado | Con la huella en el celular, llave del servidor en la compu | No | Llave del servidor | ferrebress protege más el celular, con más piezas |
 | Quién lo puede usar | Un permiso propio | Cualquiera | Cualquiera, con los permisos de siempre | Acá: un permiso menos |
-| Tope | 24 h desde el último contacto | No tiene | 12 h | Acá: la compu se apaga cada noche, así que alcanza con un día de trabajo |
+| Tope | 24 h desde el último contacto | No tiene | 12 h | Acá: alcanza con un día de trabajo, porque al apagar la compu la sesión termina |
 | Apagar la función con ventas guardadas | Se mandan | **Se pierden,** con aviso | Se mandan | ferrebress y acá |
 | Cuenta quitada | Todo a revisión | Se entrega con la sesión cerrada, hasta 30 días, y solo para eso | No sale: se carga como papel | ferrebress y ferre. Acá se deja afuera: pide que el mismo día haya un corte y se quite la cuenta |
-| Choques entre dispositivos | Se ven los dos lados y se elige | En los cambios de un producto, gana el último | Vale el primero; la caja, solo en la compu | Acá: más simple para una sola persona |
+| Choques entre dispositivos | Se ven los dos lados y se elige | En los cambios de un producto, gana el último | Vale el primero; la caja, solo en la compu | Acá: más simple |
 | Rechazar algo ya hecho | Dice cómo quedan el stock y la caja | Lo descarta | Avisa qué queda sin coincidir | ferrebress. Se tomó la idea, sin corregir el stock y la caja solos |
 | Corte a la apertura | El celular entra con la huella | No | Un minuto con los datos del celular; la huella, opcional en la etapa 5 | Acá, si hay señal: no hay nada que construir |
-| Tamaño | 14 secciones y 99 escenarios | Chico | 35 requisitos, por etapas | Acá, para un corte de 4 horas por mes |
+| Tamaño | 14 secciones y 99 escenarios | Chico | 35 requisitos, por etapas | Acá: se construye de a poco |
 
 **Qué se tomó y por qué:** el número que es el de la venta (se puede anular antes de mandarla); el límite de 30 días
-(una venta olvidada no obliga a entender versiones viejas para siempre); decir qué queda sin coincidir y decidir todas juntas; la huella del celular como opción; y la medición en el
-wifi del local, que corrige lo que este análisis daba por incierto.
+(una venta olvidada no obliga a entender versiones viejas para siempre); decir qué queda sin coincidir y decidir todas
+juntas; la huella del celular como opción; y la medición en un
+wifi común, que corrige lo que este análisis daba por incierto.
 
 **Qué no hace falta:** el espejo; un permiso propio; que nadie decida lo que hizo uno mismo (Actividad ya lo muestra);
-la luz en rojo a las 4 horas, que es justo un corte típico; la firma de cada operación con una llave del dispositivo,
+la luz en rojo a las 4 horas, que puede durar un corte; la firma de cada operación con una llave del dispositivo,
 además del cifrado; facturar al volver; y una base copiada para buscar.
