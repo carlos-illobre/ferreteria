@@ -1,5 +1,9 @@
 // ADR-0036 RF-US-12: the app's own service worker. It keeps the build in a cache so the frame opens without
 // network; it never touches /api nor the photos (ADR-0026), which are not build files.
+// ADR-0036 §6 (S11 NEW-21): whoever sits at the browser can rewrite that cache, or fill another with the same name, and
+// what it holds becomes code in the next person's page. So nothing kept is served without its bytes being the build's:
+// their hashes travel in this file, which the browser keeps out of the page's reach. Only the bytes come from the
+// cache: the type and the headers of the answer, the CSP among them, are the ones written here.
 
 // The DOM types lack the service worker's events; only what this file uses.
 interface ExtendableEvent extends Event {
@@ -7,24 +11,80 @@ interface ExtendableEvent extends Event {
 }
 interface FetchEvent extends ExtendableEvent {
   readonly request: Request;
+  readonly clientId: string;
   respondWith(response: Promise<Response>): void;
 }
+interface Clients {
+  get(id: string): Promise<{ postMessage(message: unknown): void } | undefined>;
+}
 
-// Written by the build (tools/vite/serviceWorker.ts): the build's files, relative to this file, and a cache
-// name that changes when any of them does.
-declare const __BUILD__: { cache: string; files: string[] };
+// Written by the build (tools/vite/serviceWorker.ts): the build's files, relative to this file, each with its hash (as in
+// `integrity`) and its type; the headers of index.html; and a cache name that changes when any of them does.
+declare const __BUILD__: {
+  cache: string;
+  files: Record<string, [integrity: string, type: string]>;
+  pageHeaders: Record<string, string>;
+};
 const build = __BUILD__;
-const files = new Set(build.files);
+const files = new Map(Object.entries(build.files));
 const scope = new URL("./", location.href);
+const worker = globalThis as unknown as { clients: Clients; skipWaiting: () => Promise<void> };
 
+const PAGE = "index.html";
 // What an opening waits for the network before showing the app as it was last kept: opening it must stay fast with a bad
 // signal (time.appStart, RNF-20).
 const OPENING_MS = 1000;
-// The builds kept: this one and the two before it, for the pages of theirs that may still be open.
-const KEPT_BUILDS = 3;
+// How the caches of the workers that check what they serve are called (tools/vite/serviceWorker.ts).
+const CHECKED = "checked-";
 
-const fromCache = async (file: string, request: Request): Promise<Response> =>
-  (await caches.match(file, { cacheName: build.cache })) ?? fetch(request);
+const integrityOf = async (bytes: ArrayBuffer): Promise<string> => {
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return `sha256-${btoa(String.fromCharCode(...hash))}`;
+};
+
+// The browser itself refuses an answer that is not the build's file.
+const askFor = (file: string): Request => new Request(file, { integrity: files.get(file)?.[0] ?? "" });
+
+// Kept again, for the next opening without network. If it cannot be (no network, a newer version published), it goes on
+// being asked for.
+const keepAgain = async (file: string): Promise<void> => {
+  const cache = await caches.open(build.cache);
+  await cache.add(askFor(file)).catch(() => undefined);
+};
+
+// RF-AN-05: the page that asked tells Anomalías (app/changedFiles.ts).
+const tellPage = async (event: FetchEvent, file: string): Promise<void> =>
+  (await worker.clients.get(event.clientId))?.postMessage({ changedFile: file });
+
+// The answer as it was kept, for the code the browser already compiled when it was: made again, it compiles it at every
+// opening. Only a script asked from its own address: with its bytes checked, no other header changes what it does.
+const isOwnScript = ({ type, url, headers }: Response, file: string): boolean =>
+  type === "basic" &&
+  url === new URL(file, scope).href &&
+  /^text\/javascript\b/.test(headers.get("Content-Type") ?? "");
+
+// Its bytes, already checked, with the type and the headers written here.
+const madeAgain = (bytes: ArrayBuffer, file: string): Response => {
+  const headers = file === PAGE ? build.pageHeaders : {};
+  return new Response(bytes, { headers: { ...headers, "Content-Type": files.get(file)?.[1] ?? "" } });
+};
+
+// The kept file, or nothing if it is missing or is not the build's. Checked every time it is served, on the same bytes
+// that are answered: checked once, it could be changed right after.
+const kept = async (event: FetchEvent, file: string): Promise<Response | null> => {
+  const found = await caches.match(file, { cacheName: build.cache });
+  if (found) {
+    const bytes = await found.clone().arrayBuffer();
+    if ((await integrityOf(bytes)) === files.get(file)?.[0])
+      return isOwnScript(found, file) ? found : madeAgain(bytes, file);
+    event.waitUntil(tellPage(event, file));
+  }
+  event.waitUntil(keepAgain(file));
+  return null;
+};
+
+const fromCache = async (event: FetchEvent, file: string): Promise<Response> =>
+  (await kept(event, file).catch(() => null)) ?? fetch(event.request);
 
 // The published app, or nothing: no network, the server restarting for a deploy, or no answer within ms (the request is
 // then cut: nobody would read it).
@@ -44,56 +104,49 @@ const published = async (request: Request, ms?: number): Promise<Response | null
 // A page that opens is always the published version (ADR-0036 §4), and without network, or past OPENING_MS, the one
 // kept. The link of a computer's QR (RF-US-02) and a reload (the «Actualizar» of RF-GE-04) wait for the network as long
 // as it takes: they need it anyway, and an older version may not know what to do with the link.
-const openPage = async (request: Request): Promise<Response> => {
+const openPage = async (event: FetchEvent): Promise<Response> => {
+  const { request } = event;
   const isPatient = request.cache === "no-cache" || new URL(request.url).hash.startsWith("#qr=");
-  return (await published(request, isPatient ? undefined : OPENING_MS)) ?? fromCache("index.html", request);
+  return (await published(request, isPatient ? undefined : OPENING_MS)) ?? fromCache(event, PAGE);
 };
 
-// A file of an older build, for a page of it still open: the server no longer has it.
-const fromAnyBuild = async (request: Request): Promise<Response> =>
-  (await caches.match(request)) ?? fetch(request);
-
-const respond = (request: Request, path: string): Promise<Response> | undefined => {
+// A file of another version (its page is still open, or opened before this worker was replaced) cannot be checked: the
+// browser asks for it as if there were no worker, and has it in its own cache, which no page can write.
+const respond = (event: FetchEvent, path: string): Promise<Response> | undefined => {
   if (path.startsWith("api/")) return undefined;
-  if (request.mode === "navigate") return openPage(request);
-  if (files.has(path)) return fromCache(path, request);
-  return path.startsWith("assets/") ? fromAnyBuild(request) : undefined;
+  if (event.request.mode === "navigate") return openPage(event);
+  return files.has(path) ? fromCache(event, path) : undefined;
 };
-
-// Whether the worker in charge is of the versions that showed the kept app first (their caches are «app-…»), or there is
-// none.
-const isFirstOfItsKind = (names: string[]): boolean =>
-  names.every((name) => name === build.cache || name.startsWith("app-"));
 
 const forget = async (names: string[]): Promise<void> =>
   void (await Promise.all(names.map(async (name) => caches.delete(name))));
 
 const install = async (): Promise<void> => {
   const cache = await caches.open(build.cache);
-  await cache.addAll(build.files);
+  await cache.addAll([...files.keys()].map(askFor));
   const names = await caches.keys();
-  // With pages always open none of the workers waiting takes over: the first caches (the one in charge is there) and the
-  // last are enough.
-  await forget(names.slice(KEPT_BUILDS, -KEPT_BUILDS));
-  const worker = globalThis as unknown as { skipWaiting: () => Promise<void> };
-  if (isFirstOfItsKind(names)) await worker.skipWaiting();
+  // With pages always open the workers waiting are replaced without ever taking over: only the first cache (the one in
+  // charge's) and this one are of use.
+  await forget(names.slice(1).filter((name) => name !== build.cache));
+  if (names.some((name) => !name.startsWith(CHECKED))) await worker.skipWaiting();
 };
 
 // It takes over when the pages close, as the browser does by itself, never while one is loading: whichever worker is in
-// charge, what opens is the published version. Only over one of the versions before, which did not do so, it takes over
-// at once: on a phone the pages may take days to close. Either way a page already open goes on with its code (RNF-17).
+// charge, what opens is the published version. Only over one of the versions before, which served what it kept
+// unchecked, it takes over at once: on a phone the pages may take days to close. Either way a page already open goes on
+// with its code (RNF-17).
 addEventListener("install", (event) => (event as ExtendableEvent).waitUntil(install()));
 
+// The caches before its own are of workers already gone.
 addEventListener("activate", (event) => {
-  const old = caches.keys().then((names) => names.slice(0, -KEPT_BUILDS));
-  const deleted = old.then(async (names) => forget(names.filter((name) => name !== build.cache)));
-  (event as ExtendableEvent).waitUntil(deleted);
+  const names = caches.keys();
+  (event as ExtendableEvent).waitUntil(names.then((all) => forget(all.slice(0, all.indexOf(build.cache)))));
 });
 
 addEventListener("fetch", (event) => {
   const fetchEvent = event as FetchEvent;
   const url = new URL(fetchEvent.request.url);
   if (url.origin !== scope.origin) return;
-  const response = respond(fetchEvent.request, url.pathname.slice(scope.pathname.length));
+  const response = respond(fetchEvent, url.pathname.slice(scope.pathname.length));
   if (response) fetchEvent.respondWith(response);
 });

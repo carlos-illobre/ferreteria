@@ -12,7 +12,7 @@ import { BpmnError } from "@modules/bpmn/server/bpmnError";
 import { createAnswerError, type Refusal } from "@modules/request-guard/server/answerError";
 import { createApiVersionCheck } from "@modules/request-guard/server/apiVersionCheck";
 import { createBodyLimit } from "@modules/request-guard/server/bodyLimit";
-import { createIdempotency } from "@modules/request-guard/server/idempotency";
+import { createIdempotency, defaultKeptMs } from "@modules/request-guard/server/idempotency";
 import { SigninError } from "@modules/signin/server/signinError";
 import { apiVersion } from "@shared/api-version";
 import { refusalMessage } from "@shared/processes/refusalMessage";
@@ -22,6 +22,7 @@ import { fileKinds } from "./fileKinds";
 import { recordFailure } from "./recordFailure";
 import { recordSuspicious } from "./recordSuspicious";
 import { signin } from "./signin";
+import { sureNow } from "./sureNow";
 
 const refusalOf = (error: Error): Refusal | undefined => {
   if (error instanceof AccessError) return { status: error.status, body: error.refusal };
@@ -55,6 +56,11 @@ export const idempotency = createIdempotency<AppEnv>({
   dbOf: (c) => c.var.db,
   userIdOf: (c) => c.var.session.userId,
   nowOf: (c) => c.var.clock(),
+  // RNF-33: a clock gone ahead never forgets an answer before its time: the sale retried would be recorded twice.
+  forgetBefore: async (c) => {
+    const sure = await sureNow(c.var.db, c.var.clock(), 1);
+    return sure && new Date(sure.getTime() - defaultKeptMs);
+  },
   freesKey: (error) => error instanceof AccessError && error.refusal.code === "confirm_needed",
   limits: {
     keyMax: securityLimits.idempotencyKeyLength,

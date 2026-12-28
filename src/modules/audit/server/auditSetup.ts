@@ -21,6 +21,10 @@ export interface TableDeclaration {
   // An action deletes its rows and brings them back (the lines of a draft): one deleted and inserted with the same key
   // counts as one change, with only what differs, or as none.
   isReplaced?: boolean;
+  // A list kept as rows (what a person chose, one row each): the rows an action changes are one change, whose key lacks
+  // the column `field` and whose fields are that column's values, each with the before and after of the column `value`;
+  // `absent` stands for the side without a row. A list saved again and again then takes little.
+  asFields?: { field: string; value: string; absent: string };
 }
 
 // How a request ended, for skip: its status and the code of its answer, if any.

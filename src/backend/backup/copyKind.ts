@@ -10,6 +10,7 @@ import type { BackupCopyKind, BackupRunStatus } from "@shared/backup/types";
 import { addDays } from "@modules/es-ar/shared/addDays";
 import { shopTime } from "@shared/shopHours/shopTime";
 import type { Database } from "@backend/db/schema";
+import { latestDate } from "./latestDate";
 
 // What asks for the copy: the timer (C13), in the hours or at the closing, or «Hacer una copia ahora» (C16).
 export type CopyRequest = "frequent" | "closing" | "manual";
@@ -99,6 +100,8 @@ export const pastRuns = (db: Kysely<Database>, now: Date): Promise<PastRun[]> =>
     .where("copy_kind", "!=", "manual")
     .where("status", "in", ["done", "failed"])
     .where("started_at", ">=", new Date(now.getTime() - pastDays * dayMs).toISOString())
+    // Not those of a clock that was ahead and is back.
+    .where("started_at", "<=", latestDate(now))
     .orderBy("started_at", "desc")
     .orderBy("id", "desc")
     .$narrowType<PastRun>()

@@ -93,7 +93,7 @@ Desde enero, $ 20.000 por mes pasan de «no remunerativo» a «básico», hasta 
 | Asistencia y puntualidad | (Lo anterior) ÷ 12 | Se pierde con más de una falta en el mes; no cuentan enfermedad, accidente, vacaciones ni licencias (art. 40) | [10] [12] | Si suma las horas extra |
 | Hora extra | Sueldo ÷ 200 × 1,5; × 2 el sábado después de las 13, domingo y feriado | El recargo es de ley (art. 201). El **200** es el uso; hay quien usa 192 | [1] [14] | Divisor y base |
 | Feriado trabajado | Un día más: sueldo ÷ 25 | Sin trabajarlo, no cambia nada | LCT 166, 169, 155 [1] | — |
-| Falta sin justificar | − sueldo ÷ 30 por día | Uso habitual, no lo fija la ley | — | Sí |
+| Falta sin justificar | − sueldo ÷ 30 por día | Uso habitual, no lo fija la ley. Baja también lo no remunerativo: el acuerdo de octubre lo dice de su suma única, y el resumen del de marzo, de las suyas | [11] [13] | Las dos cosas |
 | Licencias pagas | Como trabajado | Casamiento 12 días, fallecimiento, nacimiento, examen y otras del convenio (arts. 77 a 87) | [12]; LCT 158 [1] | — |
 | Enfermedad | Como trabajado, 3 a 12 meses según antigüedad y familia | Se anota solo «licencia paga» | LCT 208 [1] | — |
 | Accidente de trabajo | 10 días a cargo del comercio; después, la ART | Desde el día 11, «Lo pone el contador» | Ley 24.557, art. 13 [15] | Sí |
@@ -109,7 +109,7 @@ Desde enero, $ 20.000 por mes pasan de «no remunerativo» a «básico», hasta 
 
 **Los aportes del convenio están en discusión.** La Ley 27.802 (art. 133) puso un tope de 2 % [9]. La prensa informa que
 un juez suspendió ese tope y prorrogó la suspensión seis meses el 4 de noviembre, con alcance limitado al caso [20].
-Si se retiene 2 % o 2,5 % en este comercio: **contador**.
+Si se retiene 2 % o 2,5 % en cada comercio: **contador**.
 
 **Lo que paga el comercio** (no se le descuenta al empleado)
 
@@ -254,7 +254,7 @@ imagen, no solo el texto.
   entran; un importe nunca se corta.
 - **Muchos renglones:** sigue en otra hoja, con «Hoja 1 de 2».
 - **Imprimir saca dos hojas iguales:** la ley ya no pide duplicado, pero para firmar en papel hacen falta la firmada, que
-  queda en el comercio, y la copia del empleado. La ferretería no tiene impresora (RNF-07): «Descargar» sirve para
+  queda en el comercio, y la copia del empleado. Donde no hay impresora (RNF-07), «Descargar» sirve para
   imprimir en otro lado. En el celular, imprimir usa el servicio de impresión de Android; se prueba en el diseño.
 - **Foto de la hoja firmada: no en la primera versión.** El papel ya es la prueba, y una foto suma otro archivo con
   sueldo, CUIL y firma. Si se suma (etapa 6), va en la base, como el PDF, para que entre en las copias: digitalizado
@@ -265,8 +265,10 @@ imagen, no solo el texto.
 
 Sale desde el Gmail del negocio, con un módulo aparte: opciones, relación con Google Drive y límites en
 [correo.md](correo.md). Lo propio de los recibos:
-- **Clave del PDF:** el DNI frena a un desconocido, no a un conocido ni a quien pruebe todos los números. Es una defensa
-  contra equivocarse de dirección.
+- **Clave del PDF:** el archivo va cifrado con AES-256, pero la clave es un DNI: ocho números, que además un conocido puede
+  saber. `pdfkit` 0.21.0 usa la revisión 5 del cifrado de PDF, que comprueba cada intento con una sola cuenta rápida. Medido
+  con un programa simple y un solo núcleo, probar los cien millones de números lleva unos 8 minutos; con mejores
+  herramientas, menos. **Frena a un curioso, no a alguien decidido.**
 - **La hoja firmada que vuelve por correo** queda en la casilla del negocio: quien la lee ve sueldos.
 
 ## 10. Privacidad y seguridad
@@ -284,8 +286,8 @@ Sale desde el Gmail del negocio, con un módulo aparte: opciones, relación con 
 - **Costos fijos y Caja:** el sueldo ya es un costo fijo, «Sueldos», que se repite y se confirma. Escribirlo también desde Recibos lo contaría
   dos veces. Caja no interviene: el pago sale por el banco.
 - **Copias:** van sin cifrar al Google Drive del responsable (RF-CF-15) y pasan a llevar sueldos y CUIL. Quien entra a
-  esa cuenta es la misma persona que ve los sueldos; el riesgo es que se la roben. El responsable lo acepta, con la
-  verificación en dos pasos activada (RF-RS-50).
+  esa cuenta ve los sueldos; el riesgo es que se la roben. Se acepta con una condición: la verificación en dos pasos
+  (RF-RS-50).
 - **Preproducción** recibe datos de producción: no manda correos (no tiene la llave, y además se lo impide el código).
 - **Demo pública y pruebas:** solo datos inventados, con CUIL y CUIT inventados.
 - **El repositorio es público:** los valores del convenio pueden estar; ningún dato del comercio ni del empleado.
@@ -299,23 +301,22 @@ Sale desde el Gmail del negocio, con un módulo aparte: opciones, relación con 
 Las pantallas quedan en `src/frontend/features/payslips/`, con el kit. Los módulos no se importan entre sí. El correo es el módulo
 `mailer` ([correo.md](correo.md)).
 
-## 12. Etapas, tamaño y pruebas
+## 12. Etapas y pruebas
 
-| Etapa | Qué deja andando | Tarjetas |
-|---|---|---|
-| **0. Con el contador** | La lista de §2 y las respuestas de «contador». Sin código | — |
-| **1. El recibo** | Comercio, empleado, conceptos escritos a mano con las sumas controladas, neto en letras, PDF oficial, emitir, anular, historial, imprimir, descargar y «Firmado». Ya sirve | R1 cuentas y neto en letras (M) · R2 datos, permisos y Actividad (L) · R3 PDF y logo (L) · R4 diseño de pantallas (M) · R5 pantallas (L) · R6 emitir, anular, historial, imprimir y firma (M) |
-| **2. El cálculo y el contador** | Valores con fecha, mes común calculado, revisar y corregir | R7 escala, lo que completa el contador y su lista (L) · R8 lo que cobra (L) · R9 descuentos y contribuciones (L) · R17 categoría, sueldo acordado y costo (M) · R10 revisar y corregir (M) · R11 pantallas (L) |
-| **3. La prueba del contador** | Casos de referencia aprobados. **Ningún recibo real calculado antes de esto** | R12 (S) |
-| **4. El correo** | Mandar, estado y reenvío. Antes van las tres tarjetas de [correo.md](correo.md) (S, M, M) | R13 mandar el recibo (S) |
-| **5. Vacaciones y aguinaldo** | Antes de junio de 2027 | R14 (L) |
-| **6. Firma** (opcional) | Adjuntar la foto de la hoja firmada; el empleado ve sus recibos y firma con su huella | R15 (L) |
-| **Cierre** | Auditoría de seguridad (Constitución 2.4.4) y Privacidad | R16 (M) |
+Las tarjetas, con su tamaño: [plan de construcción](../plan/construccion.md#ampliación-recibos-de-sueldo-y-correo-del-negocio).
 
-R1, R3 y R4 pueden ir a la vez; R8 y R9, después de R7; R17, después de R9; las del correo, en cualquier momento.
+| Etapa | Qué deja andando |
+|---|---|
+| **1. El recibo** | Cálculo de un mes común, lo que completa el contador, revisar, emitir, imprimir, historial. Con su auditoría |
+| **2. El correo** | El Gmail del negocio y mandar el recibo. Con su auditoría |
+| **3. Vacaciones y aguinaldo** | Hasta entonces, los pone el contador |
+| **4. Firma** (opcional) | Adjuntar la hoja firmada, o firmar en la aplicación con la huella |
+
+Antes de la primera: la lista de §2 y las respuestas marcadas «contador». Antes del primer recibo verdadero, el contador
+aprueba los casos de referencia.
 
 **Pruebas**
-- **Casos a mano:** al menos uno por fila de §3 y sus bordes: 9 y 10 años, una y dos faltas, medio día, ingreso el 31,
+- **Casos a mano:** al menos uno por fila de §3 y sus bordes: 9 y 10 años, una y dos faltas (en lo remunerativo y en lo no remunerativo), medio día, ingreso el 31,
   febrero, sueldo sobre el tope y bajo el mínimo, jornada parcial, corrección que arrastra descuentos.
 - **Lo que falta completar:** cada dato sin confirmar frena la aprobación; un cambio con su mes no toca lo emitido; la
   escala que se termina.

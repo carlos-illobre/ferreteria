@@ -11,14 +11,17 @@
 - Hoy todo vive en el disco de la VPS (RNF-01): si se pierden la máquina, su disco o la cuenta de Oracle, se
   pierden los datos. Las copias de `switch.sh` (ADR-0032 §5) nunca salen de la máquina y no son respaldos.
 - **Qué se copia (decisión del responsable): solo la base.** Lo que no se puede recuperar son los datos propios de
-  la ferretería: ventas, caja, cuentas corrientes, pedidos, recepciones, stock, costos, precios, clientes, usuarios,
+  el negocio: ventas, caja, cuentas corrientes, pedidos, recepciones, stock, costos, precios, clientes, usuarios,
   roles y demás datos operativos. Las fotos (productos, logos, documentos), las planillas y las capturas de
   Sugerencias quedan afuera: se vuelven a sacar o se vuelven a pedir a los proveedores.
 - **Sin cifrado en el MVP** (decisión del responsable). Fuera de eso, la copia sigue las prácticas de una empresa
   grande que depende de su software para operar y tiene obligaciones legales; cada una tiene su decisión en §11.
-- El destino es el Google Drive del responsable (varios TB libres, verificación en dos pasos activada), configurado
-  desde Administración. El mismo Drive lo usan otros proyectos suyos, cada uno con pruebas y producción: nada se
-  mezcla entre aplicaciones ni ambientes. Hoy solo Google Drive; más adelante, quizás otros proveedores.
+- El destino es el Google Drive del responsable, configurado desde Administración. **Condición:** la cuenta tiene que
+  tener
+    la verificación en dos pasos activada y lugar libre (abajo, cuánto). El mismo Drive puede servir a otras
+  aplicaciones, cada
+    una con pruebas y producción: nada se mezcla entre aplicaciones ni ambientes. Hoy solo Google Drive; más adelante,
+  quizás otros proveedores.
 - Todo número del negocio que afecta a la aplicación, también horarios y frecuencias, se configura en Administración
   dentro de límites fijos en el código (RF-CF-03, ADR-0049); los de seguridad no se editan desde Administración
   (RF-CF-17). Los secretos de servicios (como el token de Drive) van en `data/secrets/`,
@@ -271,6 +274,12 @@
      aplicación y ambiente. Bajar un número de retención rige para las copias que se hagan desde ese momento: las
      que ya están siguen guardadas el tiempo que tenían (cada copia guarda en `backup_run` y en Drive lo que le tocó).
      Subirlo alarga también las que ya están.
+   - **Con el reloj del servidor adelantado** no se borra ninguna anual antes de tiempo (RNF-33). Cuando el reloj vuelve,
+     las copias y las pruebas fechadas en el futuro no cuentan como la última (ni para la próxima, ni para «sin
+     cambios», ni para la prueba de restauración) y son las primeras en salir: nunca sale la más reciente.
+   - **Un piso, pase lo que pase:** entre dos copias programadas, o dos pruebas, pasan de verdad por lo menos 30 minutos
+     (`backupFloorMinutes`), también si la aplicación se reinicia (`backup_turn`); si el reloj de las copias vuelve
+     a pedir la misma, el doble cada vez, hasta un día, y queda en Anomalías como un error inesperado.
    - **Aviso antes de borrar una anual:** en cada copia programada (también en las que se saltean por no tener
      cambios) la aplicación mira si alguna anual vence dentro de N días (§8, inicial 30). Si es así, abre una sola vez
      un aviso de «Avisos por permiso», arriba de «Copias de seguridad» y para todos los que tienen `backups.manage`:
@@ -447,7 +456,9 @@
       Las cuentas que en la base en uso están sacadas y en la copia no **siguen sacadas**: la restaurada recibe su
       `removed_at` y pierde sus roles, como al sacarlas. Los cambios de roles y permisos posteriores a la copia
       quedan como en ella: la terminal los lista, por nombre de perfil y nunca por correo, para revisarlos en
-      Administración, y el aviso de la restauración dice cuántos son. Después para el servicio, deja la base de antes
+      Administración, y el aviso de la restauración dice cuántos son. **Riesgo aceptado por el responsable (2026-12-28,
+      auditoría S11, SRV-3):** a quien se sacó y se volvió a autorizar después de la copia le vuelven los atajos de
+      teclado y las preferencias que tenía en ella. Después para el servicio, deja la base de antes
       al lado (`<base>.before-<fecha>`), pone la restaurada, borra `-wal` y `-shm`, deja la restauración en
       `backup_run` «sin avisar» (§11.9), arranca y espera la salud. `data/secrets/` y los archivos no se tocan. Por
       SSH no se puede avisar en vivo: al arrancar, la aplicación abre el aviso «Se restauró la copia `<nombre>`» (con
@@ -492,7 +503,7 @@
 - **Agentes (4):** un módulo con una frontera angosta; un archivo por copia; sin SDK de Google ni librerías nuevas.
 - **Disco, memoria, CPU (5–7):** decenas de MB por copia; compresión y subida por partes, sin cargar la base en
   memoria; sin copias en el disco del servidor.
-- **KISS y costo:** solo la base; el espacio ya está pago; sin proveedor genérico hasta tener dos.
+- **KISS y costo:** solo la base; alcanza con el espacio de una cuenta de Google; sin proveedor genérico hasta tener dos.
 
 ## Lo que se pierde
 - **Al restaurar en una máquina nueva faltan las fotos, las planillas y las capturas:** se vuelven a sacar o a pedir.

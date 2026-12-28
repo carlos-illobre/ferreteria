@@ -49,7 +49,7 @@ export const backupOf = async (c: Context<AppEnv>): Promise<BackupData> => {
   const connected = connection === "connected";
   return {
     connection,
-    ...(connected ? await driveShown(db, { settings, environment }) : driveNotShown),
+    ...(connected ? await driveShown(db, { settings, environment, now }) : driveNotShown),
     ...(connected ? await nextShown(db, { environment, now }) : notScheduled),
     ...(await runsShown(db, now)),
     uncopiedHours: await uncopiedHours(db, now),
