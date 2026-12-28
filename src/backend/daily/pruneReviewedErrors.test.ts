@@ -1,9 +1,9 @@
 // RF-AN-10 (ADR-0052 §3, ADR-0037): the application's errors are deleted by themselves the years of Administración
-// after being reviewed; nothing else is, and never on a day that does not follow the last one closely (S4 SRV-15).
+// after being reviewed; nothing else is, and never by a clock gone ahead (S4 SRV-15, RNF-33).
 import { describe, expect, it } from "vitest";
 import { genericKindIds } from "@modules/anomalies/shared/genericKinds";
 import { anomalyCatalog } from "@shared/anomalies/anomalyCatalog";
-import { ranEveryDay } from "@backend/app/daysRunFixtures";
+import { knownClock } from "@backend/app/sureClockFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { dailyTask } from "./pruneReviewedErrors";
 
@@ -23,7 +23,7 @@ const appWith = async (rows: ReturnType<typeof rowOf>[], lastRun: string | null 
       .insertInto("anomaly")
       .values(rows.slice(at, at + 500))
       .execute();
-  if (lastRun) await ranEveryDay(app.db, lastRun);
+  if (lastRun) await knownClock(app.db, lastRun);
   return app;
 };
 const setYears = ({ db }: TestApp, years: number) =>
@@ -80,23 +80,10 @@ describe("deleting the errors already reviewed (daily)", () => {
   });
 
   it.each([
-    ["a clock gone ahead, or the app off for long", "2026-11-02T15:00:00.000Z"],
+    ["a clock gone ahead", "2016-12-16T15:00:00.000Z"],
     ["a restored copy, or a new database", null],
   ])("RF-AN-10 S4 SRV-15: %s deletes nothing that day", async (_, lastRun) => {
     const app = await appWith(byAge, lastRun);
-    await run(app);
-    expect(await left(app)).toHaveLength(byAge.length);
-  });
-
-  it("RF-AN-10 S4 SRV-15: nor the days after, while the clock stays ahead", async () => {
-    const app = await appWith(byAge, "2016-12-16T15:00:00.000Z");
-    for (const day of [13, 14, 15]) {
-      const started_at = `2026-12-${day}T15:00:00.000Z`;
-      await app.db
-        .insertInto("daily_run")
-        .values({ day: started_at.slice(0, 10), started_at })
-        .execute();
-    }
     await run(app);
     expect(await left(app)).toHaveLength(byAge.length);
   });

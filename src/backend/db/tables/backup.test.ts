@@ -28,6 +28,7 @@ const expected: ColumnKinds<BackupTables> = {
     mark_install_id: "text null",
     is_notified: "integer",
   },
+  backup_turn: { operation: "text", uptime_s: "integer", is_waiting: "integer", held: "integer" },
   backup_drive: { install_id: "text", folder_id: "text null", created_at: "text" },
 };
 

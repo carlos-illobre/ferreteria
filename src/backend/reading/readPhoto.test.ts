@@ -2,7 +2,7 @@
 // records and keeps, the month's AI cap at 80 % and 100 %, and the abandoned photos deleted with a new one.
 import type { Kysely } from "kysely";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ranEveryDay } from "@backend/app/daysRunFixtures";
+import { knownClock } from "@backend/app/sureClockFixtures";
 import type { Database } from "@backend/db/schema";
 import type { DocumentKind } from "@shared/reading/types";
 import { inventedDocuments } from "./mocks/inventedDocuments";
@@ -123,7 +123,7 @@ describe("readPhoto", () => {
     setNow("2026-12-16T15:00:00.001Z");
     await read(recent);
     setNow("2026-12-23T15:00:00.001Z");
-    await ranEveryDay(db, "2026-12-23T15:00:00.000Z");
+    await knownClock(db, "2026-12-23T15:00:00.001Z");
     // Signed in again that day.
     const until = "2026-12-30T15:00:00.000Z";
     await db.updateTable("session").set({ expires_at: until, unlocked_until: until }).execute();

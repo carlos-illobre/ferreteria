@@ -2621,7 +2621,7 @@ hecha
 - **Depende de:** X7 y H10 (la tarea que borra la actividad vencida).
 - **Lee:** ADR-0052 §3; `src/backend/daily/pruneAudit.ts`; `src/shared/admin/paramCatalog.ts` y `paramGroups.ts`.
 - **Dueña de:** `pruneReviewed` en el módulo y `isPrunedOnceReviewed` en la declaración de un tipo;
-  `src/backend/daily/pruneReviewedErrors.ts`; `src/backend/app/daysFollow.ts`, que comparte con `pruneAudit`; el
+  `src/backend/daily/pruneReviewedErrors.ts`; `src/backend/app/sureNow.ts`, que comparte con `pruneAudit`; el
   parámetro `errorYears`, en «Avisos».
 - **Pruebas:** RF-AN-10: se cuenta desde la revisión; lo abierto queda; de todo el catálogo se borran solo los errores de
   la aplicación; fuera de límites vale 1; de a 1000 en el mismo día; con el reloj adelantado o una copia recién

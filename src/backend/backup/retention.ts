@@ -4,6 +4,7 @@
 // them longer too. Never the last good copy, and never an annual before its time.
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import type { BackupCopyKind } from "@shared/backup/types";
+import { latestDate } from "./latestDate";
 
 export interface KeptCopy {
   id: string;
@@ -50,6 +51,8 @@ const keptCount = (copy: KeptCopy, settings: BackupSettingValues): number =>
 interface Sorting {
   settings: BackupSettingValues;
   now: string;
+  // A date that has surely come (sureNow), for the annuals; null: none goes yet.
+  sure: string | null;
   // The last good copy: never deleted.
   lastId: string;
 }
@@ -57,13 +60,16 @@ interface Sorting {
 // The copies that go to the trash, of the ones kept (any order).
 export const surplusOf = <C extends KeptCopy>(
   copies: readonly C[],
-  { settings, now, lastId }: Sorting,
+  { settings, now, sure, lastId }: Sorting,
 ): C[] => {
-  // One dated ahead is of a clock that was ahead and is back: the real ones come first.
-  const age = ({ startedAt }: C): string => (startedAt > now ? "" : startedAt);
-  const newest = [...copies].sort((one, other) => age(other).localeCompare(age(one)));
+  // Those dated ahead (latestDate) after the rest, each group by its date: back on time, they are the first to go.
+  const latest = latestDate(new Date(now));
+  const isAhead = ({ startedAt }: C): number => Number(startedAt > latest);
+  const newest = [...copies].sort(
+    (one, other) => isAhead(one) - isAhead(other) || other.startedAt.localeCompare(one.startedAt),
+  );
   const isSurplus = (copy: C): boolean => {
-    if (copy.kind === "anual") return annualUntil(copy, settings) <= now;
+    if (copy.kind === "anual") return sure !== null && annualUntil(copy, settings) <= sure;
     const rank = newest.filter((other) => other.kind === copy.kind).indexOf(copy);
     return rank >= keptCount(copy, settings);
   };

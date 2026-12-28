@@ -166,10 +166,15 @@ depende de él.
   ≤ 120 MB y menos de 2 ms de CPU por pedido en promedio; lo que el motor de contenedores agrega por
   aplicación, ≤ 20 MB; la imagen, ≤ 250 MB y como mucho dos guardadas; la base crece ≤ 10 MB por mes.
   Las imágenes subidas que ninguna fila usa se borran al día siguiente (ADR-0026 §7).
-- **RNF-33** `[OK]` **Un reloj del servidor mal puesto no borra nada antes de tiempo:** lo que se borra por su edad (la
-  actividad, los errores revisados, las copias anuales, las fotos sin confirmar y las imágenes sin usar) espera a que los
-  días en que se usó la aplicación confirmen la fecha: hasta 30 días seguidos (`clockVouchDays`, `app/daysFollow.ts`).
-  Tampoco alarga las sesiones ni frena las copias cuando el reloj vuelve.
+- **RNF-33** `[OK]` **Un reloj del servidor mal puesto no rompe nada:**
+  - **No borra antes de tiempo.** Lo que se borra por su edad (la actividad, los errores revisados, las copias anuales,
+    las fotos sin confirmar, las imágenes sin usar y las respuestas guardadas para los reintentos) se cuenta con una
+    fecha que seguro ya llegó (`app/sureNow.ts`): la más temprana que dijo el reloj más el tiempo que pasó de verdad,
+    medido por la máquina. Un reloj adelantado no la apura, dure lo que dure, y avanza aunque nadie use la aplicación. Una
+    base nueva o restaurada espera a conocer su reloj lo que se guarda cada cosa, hasta 30 días (`clockKnownDays`).
+    Si la máquina estuvo apagada más de un día, se borra ese tiempo más tarde, nunca antes.
+  - **No alarga las sesiones** ni los desbloqueos del celular cuando el reloj vuelve (`clockToleranceMinutes`).
+  - **No frena ni repite las copias** (ADR-0048 §6), y nunca saca la más reciente.
 - **RNF-32** `[SI]` **Preproducción no molesta a producción en la máquina compartida** (ADR-0057 §3): su usuario y su
   contenedor, con los mismos topes de memoria y CPU que producción y una sola instancia; nada residente fuera del
   contenedor ni nada que corra por reloj; una sola base de antes guardada; antes de restaurar comprueba que quede el

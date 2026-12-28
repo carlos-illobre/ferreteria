@@ -7,10 +7,12 @@
 import type { BackupEnvironment } from "@shared/backup/backupEnvironment";
 import { securityLimits } from "@shared/security/securityLimits";
 import { events } from "@backend/app/events";
+import { backupTurns } from "./backupTurns";
 import { copyTargetOf } from "./copyTarget";
 import type { CopyContext } from "./copyRun";
+import { lastDone } from "./lastDone";
 import { leftRuns } from "./leftRuns";
-import { nextTask, type BackupTask, type LastTasks } from "./nextTask";
+import { nextTask, type BackupTask, type LastTasks, type NextTask } from "./nextTask";
 import { runRestoreTest } from "./restoreTest";
 import { runCopy } from "./runCopy";
 import { timerFailure } from "./timerFailure";
@@ -50,12 +52,10 @@ interface CopyDue {
 
 let armed: Armed | null = null;
 
-const latest = (one: Date | null, other: Date | null): Date | null =>
-  one && other ? (one > other ? one : other) : (one ?? other);
-
 // It counts as done before it runs: one that throws is not repeated, so it never holds the copies back.
 const test = async (timer: Armed, now: Date): Promise<void> => {
   timer.handled.test = now;
+  await backupTurns.take(timer.context, "test");
   await timer.tasks.test(timer.context);
 };
 
@@ -63,6 +63,7 @@ const test = async (timer: Armed, now: Date): Promise<void> => {
 // is still owed when the timer tries again (armSafely).
 const copy = async (timer: Armed, { task, now }: CopyDue): Promise<void> => {
   await timer.tasks.copy(timer.context, task);
+  await backupTurns.take(timer.context, "copy");
   timer.handled.copy = now;
 };
 
@@ -88,20 +89,25 @@ const retryLater = (timer: Armed): void => {
   if (armed === timer && !timer.isRunning) sleep(timer, securityLimits.backupTimerRetryMinutes * 60_000);
 };
 
+const nextOf = async (timer: Armed, now: Date): Promise<NextTask> => {
+  const { schedule, last } = await timerInputs(timer.context.db, timer.environment, now);
+  // Started with the clock ahead, what was never done is owed from when it is back.
+  if (timer.startedAt > now) timer.startedAt = now;
+  return nextTask(schedule, { now, last: lastDone(last, timer.handled, now), since: timer.startedAt });
+};
+
+// Until its time and, once due, what is left of the least time between two (backupTurns).
+const waitOf = async ({ context }: Armed, { task, at }: NextTask, now: Date): Promise<number> =>
+  at > now ? at.getTime() - now.getTime() : backupTurns.waitMs(context.db, task === "test" ? "test" : "copy");
+
 const arm = async (timer: Armed): Promise<void> => {
   const turn = ++timer.turn;
   clearTimeout(timer.timeout);
-  const { context } = timer;
-  await leftRuns.free(context);
-  const { schedule, last } = await timerInputs(context.db, timer.environment);
-  const now = context.clock();
-  const handled = {
-    copy: latest(last.copy, timer.handled.copy),
-    test: latest(last.test, timer.handled.test),
-  };
-  const next = nextTask(schedule, { now, last: handled, since: timer.startedAt });
+  await leftRuns.free(timer.context);
+  const now = timer.context.clock();
+  const next = await nextOf(timer, now);
+  const wait = await waitOf(timer, next, now);
   if (turn !== timer.turn || armed !== timer) return;
-  const wait = next.at.getTime() - now.getTime();
   if (wait > 0) return sleep(timer, wait);
   await run(timer, { task: next.task, now });
   await arm(timer);
@@ -115,7 +121,8 @@ const armSafely = async (timer: Armed): Promise<void> => {
     await arm(timer);
     timer.failingSince = null;
   } catch (error) {
-    timer.failingSince ??= timer.context.clock();
+    const now = timer.context.clock();
+    if (!timer.failingSince || timer.failingSince > now) timer.failingSince = now;
     retryLater(timer);
     await timerFailure(timer.context, {
       environment: timer.environment,

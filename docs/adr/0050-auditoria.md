@@ -301,7 +301,8 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
 - La tarea del día, que corre después de contestar el primer pedido, llama a `pruneEntries` con lo vencido hasta que no
   queda nada: de a 1000 entradas, cada tanda en una transacción corta, cediendo el turno entre tandas para no frenar
   otros pedidos.
-  - No borra nada hasta que los días en que corrió se siguen de cerca durante 30 (RNF-33, `app/daysFollow.ts`).
+  - Cuenta los años con una fecha que seguro ya llegó (RNF-33, `app/sureNow.ts`). Una entrada fechada en el futuro (el
+    reloj estaba adelantado) no frena el borrado de las vencidas que la siguen.
   - El corte queda en la cabeza (`pruned_seq`, `pruned_hash`), así la cadena se sigue revisando.
   - Como todo lo que hace el sistema, el borrado no se registra.
 

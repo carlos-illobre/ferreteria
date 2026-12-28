@@ -1,9 +1,9 @@
 // After each good copy, never after a failed one (RF-CF-10, ADR-0048 §7 and §9.5): the copies the retention does not
 // keep go to Drive's trash, the .db.gz and its .json, never deleted (the trash keeps them 30 days, so a mistake of the
-// app is undone from Drive). An annual, only once the days run vouch for the clock (daysFollow, S4 SRV-15). Only this app's and environment's copies, which backup_run records.
+// app is undone from Drive). An annual, by a date that has surely come (sureNow, RNF-33). Only this app's and environment's copies, which backup_run records.
 import type { Kysely } from "kysely";
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
-import { daysFollow } from "@backend/app/daysFollow";
+import { sureNow } from "@backend/app/sureNow";
 import type { Database } from "@backend/db/schema";
 import type { CopyRun } from "./copyRun";
 import { copyNameOf } from "./driveCopies";
@@ -53,10 +53,8 @@ export const trimCopies = async (run: CopyRun, { drive, listed, settings }: Trim
   const copies = await keptCopies(run.db);
   const clock = run.clock();
   const now = clock.toISOString();
-  const isClockSure = (await daysFollow(run.db, clock, yearDays)) === "close";
-  const surplus = surplusOf(copies, { settings, now, lastId: run.runId }).filter(
-    ({ kind }) => kind !== "anual" || isClockSure,
-  );
+  const sure = (await sureNow(run.db, clock, yearDays))?.toISOString() ?? null;
+  const surplus = surplusOf(copies, { settings, now, sure, lastId: run.runId });
   for (const copy of surplus.filter(({ fileName }) => copyNameOf(run.target, fileName))) {
     await drive.trash(copy.driveFileId);
     const json = listed.find(({ name }) => name === copy.fileName.replace(/\.db\.gz$/, ".json"));

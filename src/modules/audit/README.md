@@ -85,7 +85,7 @@ context, nothing recorded.
   ones missing (`id` and `at` null); `broken` every one that does not, up to 100: after a broken link it goes on from
   that entry as stored, so a later change shows too. Some 330,000 entries (ten years at 150 a day) take
   seconds.
-- **`pruneEntries(db, { before, max })` → how many went**: deletes the oldest entries written before `before`, at
+- **`pruneEntries(db, { before, now, max })` → how many went**: deletes the oldest entries written before `before`, at
   most `max`, with their changes and targets, only as a run from the oldest one, in one transaction; the last one
   deleted becomes the head's cut, so the chain is still checked.
 
@@ -128,7 +128,7 @@ server/   kysely, hono, node:crypto and node:async_hooks; only the host's backen
   readEntry.ts         readEntry(db, id) → AuditEntryDetail | null
   entrySummaryOf.ts    an entry row and its targets as AuditEntrySummary (readTargets)
   verifyChain.ts       verifyChain(db) → ChainCheck
-  pruneEntries.ts      pruneEntries(db, { before, max }) → how many went; the cut stays in the head
+  pruneEntries.ts      pruneEntries(db, { before, now, max }) → how many went; the cut stays in the head
   auditFixtures.ts     the module's own test helpers (in-memory SQLite, the module plugged in, one action per call)
   auditHostFixtures.ts the invented host of the tests (a notes app)
   auditEntryFixtures.ts entries sealed directly, for the tests of reading the log

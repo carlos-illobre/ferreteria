@@ -2,7 +2,7 @@
 import { readdirSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ranEveryDay } from "@backend/app/daysRunFixtures";
+import { knownClock } from "@backend/app/sureClockFixtures";
 import { seededApp } from "@backend/app/seededApp";
 import type { TestApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
@@ -23,13 +23,13 @@ describe("unused images (daily)", () => {
   it.each([
     ["the clock ahead (S4 SRV-15)", "2026-12-14T15:00:00.000Z"],
     ["a restored copy, or a new database", null],
-  ])("RNF-27: %s deletes none that day; the next one, yes", async (_, lastRun) => {
+  ])("RNF-27: %s deletes none; once the date is sure, yes", async (_, lastRun) => {
     const app = await seededApp();
     stored(app.filesDir, `${"a".repeat(64)}.webp`, 25);
-    if (lastRun) await ranEveryDay(app.db, lastRun);
+    if (lastRun) await knownClock(app.db, lastRun);
     await sweep(app);
     expect(readdirSync(app.filesDir)).toHaveLength(1);
-    await ranEveryDay(app.db, now.toISOString(), 1);
+    await knownClock(app.db, now.toISOString());
     await sweep(app);
     expect(readdirSync(app.filesDir)).toEqual([]);
   });
@@ -46,7 +46,7 @@ describe("unused images (daily)", () => {
       .set({ photo_hash: photo as string })
       .where("id", "=", commonIds.products.tape)
       .execute();
-    await ranEveryDay(app.db, now.toISOString(), 1);
+    await knownClock(app.db, now.toISOString());
     await sweep(app);
     expect(readdirSync(app.filesDir).sort()).toEqual(
       [`${recent}.webp`, `${photo}.webp`, `${sheet}.csv`].sort(),

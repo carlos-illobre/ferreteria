@@ -3,8 +3,7 @@
 // requests are not held, and never at once with a check of the chain (auditChainTurn). A lowering still waiting does
 // not count yet, so nothing goes sooner than announced; the cut it leaves is remembered, so a cut moved from outside
 // shows (S4 SRV-5). Like everything the system does, deleting leaves no entry (RF-AU-02).
-// S4 SRV-15: nothing is deleted until the days run vouch for the clock for a month (daysFollow): not with a clock gone
-// ahead, the app off for long, nor a restored copy, which comes without the days run. A
+// S4 SRV-15, RNF-33: the date that rules is one that has surely come (sureNow), never a clock gone ahead's. A
 // database without any day before (just restored, or new) counts a waiting lowering's 7 days again, with its notice.
 import type { Kysely } from "kysely";
 import { pruneEntries } from "@modules/audit/server/pruneEntries";
@@ -12,7 +11,8 @@ import { knownId } from "@backend/app/auditChainCheck";
 import { oneAtATime, yieldTurn } from "@backend/app/auditChainTurn";
 import { keepingState } from "@backend/app/auditKeeping";
 import { restartLowering } from "@backend/app/auditLowering";
-import { daysFollow } from "@backend/app/daysFollow";
+import { businessDay } from "@backend/app/businessDay";
+import { sureNow } from "@backend/app/sureNow";
 import type { Database } from "@backend/db/schema";
 import type { DailyTask } from "./runDailyTasks";
 
@@ -37,16 +37,20 @@ const prune = async (db: Kysely<Database>, now: Date): Promise<void> => {
   before.setUTCFullYear(before.getUTCFullYear() - inForce);
   let deleted = 0;
   for (let batch = perBatch; batch === perBatch; await yieldTurn()) {
-    batch = await pruneEntries(db, { before: before.toISOString(), max: perBatch });
+    batch = await pruneEntries(db, { before: before.toISOString(), now: now.toISOString(), max: perBatch });
     deleted += batch;
   }
   if (deleted > 0) await keepCut(db);
 };
 
+// Without any day before: a new database, or a restored copy, which comes without them.
+const isFirstDay = async (db: Kysely<Database>, now: Date): Promise<boolean> =>
+  (await db.selectFrom("daily_run").select("day").where("day", "<", businessDay(now)).executeTakeFirst()) ===
+  undefined;
+
 export const dailyTask: DailyTask = async ({ db, clock }) => {
   const now = clock();
-  const days = await daysFollow(db, now, yearDays);
-  if (days === "first") return restartLowering(db, now);
-  if (days === "far") return;
-  await oneAtATime(() => prune(db, now));
+  if (await isFirstDay(db, now)) await restartLowering(db, now);
+  const sure = await sureNow(db, now, yearDays);
+  if (sure) await oneAtATime(() => prune(db, sure));
 };

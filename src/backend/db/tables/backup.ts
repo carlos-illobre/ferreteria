@@ -40,6 +40,14 @@ export interface BackupTables {
     // 0 only for a restore from the terminal until the app, at start, opens its notice (§11.9).
     is_notified: 0 | 1;
   };
+  // The timer's last scheduled copy and last test, by the machine's seconds since it started (backup/backupTurns.ts):
+  // whether the next one waits for the least time between two, and how many in a row had to.
+  backup_turn: {
+    operation: Extract<BackupOperation, "copy" | "test">;
+    uptime_s: number;
+    is_waiting: 0 | 1;
+    held: number;
+  };
   // The connection with Drive: one row. Business data: it comes back with the copy, so a new machine reconnects
   // to the same folder (§3.5, §12). The token is not here, but in data/secrets/drive-token (ADR-0049 §3).
   backup_drive: {

@@ -153,10 +153,14 @@ export const securityLimits = {
   backupClosingFallbackTime: { hour: 23, minute: 0 },
   // S5 SRV-6: after the copies' timer fails (the database locked), the minutes until it tries again.
   backupTimerRetryMinutes: 5,
+  // RF-CF-09, RNF-33: the least minutes that must really pass between two copies (or two tests) of the timer, whatever
+  // asked for them; twice as many each time that happens again in a row, up to a day: a timer that went mad never fills
+  // Drive nor pushes the good copies out.
+  backupFloorMinutes: 30,
 
-  // RF-AU-15, RF-AN-10, RF-CF-10: days running the daily tasks must have run before anything kept for longer is deleted by
-  // its age: a server's clock gone ahead, and staying there, would delete it for good before its time.
-  clockVouchDays: 30,
+  // RNF-33: days a new or a restored database must have known the server's clock before anything kept for longer is deleted
+  // by its age: one that came to life with the clock ahead would delete it for good before its time.
+  clockKnownDays: 30,
 
   // RF-AU-16: the activity settings of Administración may only move within these bounds, so a stolen session with
   // audit.manage cannot erase the record nor stop checking it.

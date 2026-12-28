@@ -271,8 +271,12 @@
      aplicación y ambiente. Bajar un número de retención rige para las copias que se hagan desde ese momento: las
      que ya están siguen guardadas el tiempo que tenían (cada copia guarda en `backup_run` y en Drive lo que le tocó).
      Subirlo alarga también las que ya están.
-   - **Con el reloj del servidor adelantado** no se borra ninguna anual (RNF-33). Cuando el reloj vuelve, las copias
-     fechadas en el futuro son las primeras en salir, y la próxima copia y la próxima prueba se cuentan desde ahora.
+   - **Con el reloj del servidor adelantado** no se borra ninguna anual antes de tiempo (RNF-33). Cuando el reloj vuelve,
+     las copias y las pruebas fechadas en el futuro no cuentan como la última (ni para la próxima, ni para «sin
+     cambios», ni para la prueba de restauración) y son las primeras en salir: nunca sale la más reciente.
+   - **Un piso, pase lo que pase:** entre dos copias programadas, o dos pruebas, pasan de verdad por lo menos 30 minutos
+     (`backupFloorMinutes`), también si la aplicación se reinicia (`backup_turn`); si vuelve a pasar enseguida, el doble
+     cada vez, hasta un día, y queda en Anomalías como un error inesperado.
    - **Aviso antes de borrar una anual:** en cada copia programada (también en las que se saltean por no tener
      cambios) la aplicación mira si alguna anual vence dentro de N días (§8, inicial 30). Si es así, abre una sola vez
      un aviso de «Avisos por permiso», arriba de «Copias de seguridad» y para todos los que tienen `backups.manage`:

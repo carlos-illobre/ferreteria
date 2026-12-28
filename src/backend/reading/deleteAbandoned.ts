@@ -1,11 +1,11 @@
 // RF-GE-07, ADR-0026 §2: the photos of readings left unconfirmed for more than 7 days are deleted, at start and
 // with each new document photo (no timer), without notice; their small record stays. So are the photos that waited
-// as long to be an example (RF-GE-10), with their row; the kept examples stay. Not until the
-// days run vouch for the clock (daysFollow, S4 SRV-15).
+// as long to be an example (RF-GE-10), with their row; the kept examples stay. By a date
+// that has surely come (sureNow, RNF-33).
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
-import { daysFollow } from "@backend/app/daysFollow";
 import { deleteUnusedImages } from "@backend/app/deleteUnusedImages";
+import { sureNow } from "@backend/app/sureNow";
 import { dropExample } from "./dropExample";
 
 const keptDays = 7;
@@ -22,8 +22,9 @@ const deleteWaitingExamples = async (db: Kysely<Database>, filesDir: string, bef
 };
 
 export const deleteAbandoned = async (db: Kysely<Database>, filesDir: string, now: Date): Promise<void> => {
-  if ((await daysFollow(db, now, keptDays)) !== "close") return;
-  const before = new Date(now.getTime() - keptMs).toISOString();
+  const sure = await sureNow(db, now, keptDays);
+  if (!sure) return;
+  const before = new Date(sure.getTime() - keptMs).toISOString();
   const abandoned = await db
     .selectFrom("ai_reading")
     .select("file_hash")

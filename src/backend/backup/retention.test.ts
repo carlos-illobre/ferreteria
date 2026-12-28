@@ -5,11 +5,15 @@ import { backupSettingValues } from "@shared/backup/backupSettingValue";
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import type { BackupCopyKind } from "@shared/backup/types";
 import { copyKindOf, pastDays, type CopyRequest, type PastRun } from "./copyKind";
-import { keepOf, surplusOf, type KeptCopy } from "./retention";
+import { keepOf, surplusOf as surplusAt, type KeptCopy } from "./retention";
 
 const production = backupSettingValues({}, "produccion");
 const tests = backupSettingValues({}, "pruebas");
 const dayMs = 86_400_000;
+// With the clock right, the date that has surely come is now's.
+type Sorting = Omit<Parameters<typeof surplusAt>[1], "sure">;
+const surplusOf = <C extends KeptCopy>(copies: readonly C[], sorting: Sorting): C[] =>
+  surplusAt(copies, { ...sorting, sure: sorting.now });
 // 11:00, 13:00 and 15:00 in Argentina, then the closing copy at 20:15.
 const schedule: [CopyRequest, number][] = [
   ["frequent", 14 * 60],
@@ -137,18 +141,6 @@ describe("the retention", () => {
     expect(
       surplusOf([rebuilt], { settings: production, now: "2037-03-02T00:00:00.000Z", lastId: "otra" }),
     ).toEqual([rebuilt]);
-  });
-
-  it("RF-CF-10: copies dated ahead (a clock that was ahead and is back) go before the real ones", () => {
-    const ahead = Array.from({ length: 7 }, (_, day) => copy("diaria", 400 + day));
-    const real = Array.from({ length: 7 }, (_, day) => copy("diaria", day));
-    const last = real.at(-1) as KeptCopy;
-    const surplus = surplusOf([...ahead, ...real], {
-      settings: production,
-      now: last.startedAt,
-      lastId: last.id,
-    });
-    expect(surplus.map(({ id }) => id).sort()).toEqual(ahead.map(({ id }) => id).sort());
   });
 
   it("RF-CF-10: the copies made by hand keep their own last N", () => {

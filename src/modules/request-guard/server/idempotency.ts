@@ -15,6 +15,7 @@ import { ApiError } from "./apiError";
 import { raiseBodyLimit, type RequestGuardEnv } from "./bodyLimit";
 import { isRead } from "./isRead";
 import type { IdempotencyTables } from "./tables";
+import { trimAnswers } from "./trimAnswers";
 
 export const defaultKeptMs = 24 * 60 * 60 * 1000;
 
@@ -33,6 +34,9 @@ export interface IdempotencyOptions<E extends Env> {
   nowOf: (c: Context<E>) => Date;
   freesKey?: (error: Error) => boolean;
   keptMs?: number;
+  // The instant before which an answer may be forgotten (null: none yet), for a host that does not trust its clock: gone
+  // ahead, it would forget one whose retry is still to come, and the action would run twice. keptMs before now, unless said.
+  forgetBefore?: (c: Context<E>) => Promise<Date | null>;
   limits?: IdempotencyLimits;
 }
 
@@ -43,29 +47,10 @@ interface Claim {
   request: string;
 }
 
-// The account's oldest answers past the ones it may keep.
-const trim = async ({ db, userId }: Claim, keysPerUser: number): Promise<void> => {
-  const past = await db
-    .selectFrom("idempotency")
-    .select("key")
-    .where("user_id", "=", userId)
-    .orderBy("created_at", "desc")
-    .orderBy("key", "desc")
-    .offset(keysPerUser)
-    .limit(1_000_000)
-    .execute();
-  if (past.length === 0) return;
-  const keys = past.map(({ key }) => key);
-  await db.deleteFrom("idempotency").where("user_id", "=", userId).where("key", "in", keys).execute();
-};
-
 // Reserves the key; false when it was already used within keptMs.
-const reserve = async (claim: Claim, now: Date, keptMs: number): Promise<boolean> => {
+const reserve = async (claim: Claim, now: Date, before: Date | null): Promise<boolean> => {
   const { db, userId, key, request } = claim;
-  await db
-    .deleteFrom("idempotency")
-    .where("created_at", "<", new Date(now.getTime() - keptMs).toISOString())
-    .execute();
+  if (before) await db.deleteFrom("idempotency").where("created_at", "<", before.toISOString()).execute();
   const { numInsertedOrUpdatedRows } = await db
     .insertInto("idempotency")
     .values({ user_id: userId, key, request, status: null, body: null, created_at: now.toISOString() })
@@ -176,6 +161,7 @@ export const createIdempotency = <E extends Env>({
   nowOf,
   freesKey = () => false,
   keptMs = defaultKeptMs,
+  forgetBefore = async (c) => new Date(nowOf(c).getTime() - keptMs),
   limits = defaultIdempotencyLimits,
 }: IdempotencyOptions<E>): MiddlewareHandler<E> =>
   createMiddleware<E>(async (c, next) => {
@@ -184,8 +170,9 @@ export const createIdempotency = <E extends Env>({
     const address = addressOf(c);
     const first = await firstPrint(c, address);
     const claim = { db: dbOf(c), userId: userIdOf(c), key, request: first ?? address };
-    if (!(await reserve(claim, nowOf(c), keptMs))) return replay(c, { ...claim, request: address });
-    await trim(claim, limits.keysPerUser);
+    const now = nowOf(c);
+    if (!(await reserve(claim, now, await forgetBefore(c)))) return replay(c, { ...claim, request: address });
+    await trimAnswers(claim, now, limits.keysPerUser);
     await next();
     const request = first ?? `${address} ${await bodyPrint(c)}`;
     await settle({ ...claim, request }, c.res, freesAfter(c, freesKey));
