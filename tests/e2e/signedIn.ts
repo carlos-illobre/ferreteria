@@ -28,8 +28,7 @@ export const signedInAtRest = async (page: Page, path: string): Promise<void> =>
   await (await last).finished();
 };
 
-// On the computer, once the person's shortcuts came and are the ones in use: the keyboard starts again with them, and the
-// letters of an Alt already held would go.
+// On the computer, once the person's shortcuts came and are the ones in use: from here on the letters do not change.
 export const keysInUse = async (page: Page): Promise<void> => {
   await page.waitForFunction(() => localStorage.getItem("/|ferrebress-shortcuts") !== null);
 };

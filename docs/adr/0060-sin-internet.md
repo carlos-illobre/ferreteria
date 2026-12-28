@@ -38,7 +38,8 @@ Lo medido, las fuentes y la comparación con las aplicaciones anteriores: [anál
 2. La venta se escribe en IndexedDB, cifrada, con `durability: "strict"`. Recién ahí dice «Cobrado». Si no se pudo
    escribir, la venta queda en pantalla y lo dice.
 3. Pasados los segundos de «Deshacer», sale. **«Deshacer»** la reemplaza por una entrada vacía, que también sale: así el
-   orden no queda con huecos.
+   orden no queda con huecos. Cada entrada se vuelve a leer justo antes de salir y queda marcada: desde ahí «Deshacer»
+   dice que no.
 4. El servidor contesta y la entrada se borra.
 
 Con la función desactivada (RF-SC-03), cobrar es lo de hoy.
@@ -46,17 +47,21 @@ Con la función desactivada (RF-SC-03), cobrar es lo de hoy.
 ### 2. Lo que se guarda
 - **Una entrada:** número de llave, orden, vector al azar y contenido cifrado. El número de llave y el orden van
   autenticados. El orden se toma dentro de la transacción de IndexedDB, para que dos pestañas no lo repitan.
-- **Adentro:** tipo y versión (`sale`, 1), número de la operación (es el de la venta), cuenta, hora calculada, hora del
+- **Adentro:** tipo y versión (`sale`, 1), número de la operación (es el de la venta), hora calculada, hora del
   reloj, versión del catálogo, si había conexión, y la venta: renglones, precios, ganancia, medio, factura y total.
 - **Copia para abrir sin red,** cifrada con la misma llave: quién está adentro, sus permisos, los medios de pago y los
   parámetros del precio. **Sin clientes** en la etapa 1. Si no abre, no hay nadie adentro: no se vende.
+- **Lo que hay en el disco pudo cambiarlo cualquiera en ese navegador:** se comprueba al leer. Lo que no es una entrada, o
+  no abre, se aparta, se cuenta y no frena a las demás; las fallas se cuentan en memoria. Lo que pasa del tamaño que
+  acepta el servidor no se guarda, y lo dice.
 - Al activar la función se pide almacenamiento protegido (`navigator.storage.persist()`).
 
 ### 3. La llave
 - AES-GCM de 256 bits, **una nueva por cada ingreso**. `GET /api/offline/key` da la de esa sesión, con `no-store`: nunca
   en la respuesta de un `POST`, que quedaría guardada con la clave contra repetidos.
 - En el dispositivo, partida en dos: una mitad en `sessionStorage` y otra en IndexedDB. «Salir» borra la segunda, y con
-  eso muere cualquier copia que Chrome conserve de la pestaña.
+  eso muere cualquier copia que Chrome conserve de la pestaña. Cada pestaña tiene su par, y antes de cifrar se comprueba
+  que las dos mitades son de la misma llave.
 - El servidor la guarda con su cuenta y cuándo se dio. **Se cierra** cuando un ingreso posterior termina de mandar lo
   suyo, o a los 30 días. Lo que llegue con una llave cerrada va a revisar.
 - La tabla de llaves y la de operaciones registradas **van en las copias de seguridad** (excepción a las tablas técnicas
@@ -64,14 +69,16 @@ Con la función desactivada (RF-SC-03), cobrar es lo de hoy.
   falta el disco de esa compu.
 
 ### 4. Mandar
-- `POST /api/offline/send`, **una entrada por pedido, en orden**, una pestaña por vez (`navigator.locks`). Cada intento lleva su
+- `POST /api/offline/send`, **una entrada por pedido, en orden**, una pestaña por vez (`navigator.locks`); la que llega
+  mientras otra manda espera su turno, así lo agregado en el medio también sale. Todo envío tiene un límite de tiempo. Cada intento lleva su
   propia `Idempotency-Key`: lo que evita repetir es el número de la operación, no la memoria de 24 horas. Primero lo de
   ingresos anteriores, después lo de hoy.
 - **Cuándo:** al terminar «Deshacer», al entrar, al volver a la pantalla, con el aviso `online` y al reconectarse el canal
   de eventos. **Un temporizador, el único** (RNF-28): si el servidor contesta errores, el navegador abandona el canal y
   no hay evento que avise que volvió. Con algo guardado y la pantalla a la vista, se prueba a los 30 s, y cada vez más
   espaciado hasta 5 minutos.
-- Una entrada que falla 3 veces mientras otras pasan se saltea, queda guardada y se muestra.
+- Una entrada que falla 3 veces mientras otras pasan se saltea, queda guardada y se muestra. La que el servidor no pudo
+  leer vuelve a probarse al abrir la aplicación.
 - Este pedido acepta cualquier versión de la aplicación (no contesta 426): lo guardado sale antes de «Actualizar».
 
 ### 5. Lo que hace el servidor
@@ -81,7 +88,7 @@ En orden, y con todo lo que escribe en una transacción:
 |---|---|
 | Tamaño: hasta 100 KB, como todo pedido; tope de envíos y de pendientes de revisar por cuenta | «Ahora no» |
 | ¿Conoce la llave? | «Ahora no». **Nunca se descarta:** puede ser una copia restaurada |
-| ¿Es de la cuenta de la sesión? | «Ahora no»: espera a su dueño |
+| ¿La llave es de la cuenta de la sesión? | «Ahora no»: espera a su dueño |
 | ¿Abre? | «No se pudo leer»: el dispositivo la aparta, la muestra y no la borra |
 | ¿Ya está registrada? Mismo contenido: contesta lo mismo | Otro contenido, o un número que ya es de otra venta: a revisar |
 | ¿Tiene la forma, los límites y el permiso de hoy? ¿La llave está abierta? | A revisar |
@@ -138,10 +145,10 @@ Configuración que ya existen.
 | Otra persona | «Hay cosas sin mandar de otra persona.» |
 | Configuración | Tarjeta «Sin internet» con su interruptor; en el celular, «Por ahora, solo en la compu.», sin interruptor, hasta la etapa 5 |
 
-### 11. Antes de construir
-**El *service worker* comprueba lo que sirve.** Hoy, desde ese navegador se puede cambiar el código guardado de la
-aplicación, y corre cuando entra la persona siguiente: el cifrado no serviría de nada. El build escribe la suma de cada
-archivo en el *service worker*, que la comprueba antes de servirlo. Es una falla de hoy y va en su propia tarea.
+### 11. De qué depende
+**El *service worker* comprueba lo que sirve** (NEW-21): si no, desde ese navegador se podría cambiar el código guardado de
+la aplicación, que correría cuando entra la persona siguiente, y el cifrado no serviría de nada. La función no se enciende
+hasta que eso, la reparación de la página guardada y la recarga al salir estén en producción.
 
 ## Justificación
 - **Seguridad y resguardo (1):** una venta cobrada no se pierde al cerrar ni al apagar; nada corre a nombre de otro; el
@@ -152,12 +159,16 @@ archivo en el *service worker*, que la comprueba antes de servirlo. Es una falla
 - **KISS:** el *service worker* no cambia de tarea, no hay librerías ni piezas de pantalla nuevas.
 
 ## Lo que se pierde
-- **El cifrado no protege** de quien usa la compu con la sesión abierta, de una extensión del navegador ni de un programa
-  malicioso. Quien copió la llave de una sesión abierta puede plantar ventas hasta que se cierre: se ven en la lista y en
+- **El cifrado no protege** de quien usa la compu con la sesión abierta (también en una pestaña que quedó abierta), de una
+  extensión del navegador ni de un programa malicioso. Tampoco si se cierra Chrome sin «Salir» y el navegador restaura la
+  pestaña: la llave sigue ahí hasta «Salir» o hasta otro ingreso. Quien copió la llave de una sesión abierta puede plantar ventas hasta que se cierre: se ven en la lista y en
   la caja.
 - **Borrar no se puede impedir.** Un hueco en el medio se nota; las últimas borradas, no. Tampoco una venta que nunca se
   cargó, como hoy.
 - Hasta que sale, lo guardado está en un solo disco.
+- **Sin abrir nada se ve** cuántas entradas hay, en qué orden, de qué ingreso, su tamaño y el número de cada operación; no
+  qué se vendió ni quién.
+- Los topes del dispositivo (12 horas, tamaño, «Deshacer») son una cortesía: el que decide es el servidor.
 - La copia del catálogo sigue sin cifrar (ADR-0029).
 - En un corte, dos personas no se pueden turnar en la misma compu. Está pensado para una sola persona en el mostrador.
 - Lo guardado por una cuenta quitada no sale: se carga como ventas en papel.

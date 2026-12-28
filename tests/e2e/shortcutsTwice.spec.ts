@@ -1,7 +1,16 @@
 // RF-TE-13, RF-TE-23 (S11 UI-1, UI-4, UI-11): a shortcut pressed twice by mistake does one thing, although the first
 // one opened a window, changed the screen or took the row out, and although the server is slow.
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { addPriced, lines, openKeyboard, pressAfter, refuseSaves } from "./shortcutsPage";
+
+// Open since the morning, and not closed yet, whatever another test did.
+const cashIsOpen = (page: Page): Promise<unknown> =>
+  page.route("**/api/sales/sales", async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    const opening = { time: "08:30", change: 0, by: "Usuario de prueba" };
+    await route.fulfill({ response, json: { ...data, day: { ...data.day, opening, close: null } } });
+  });
 
 for (const gap of [120, 300])
   test(`RF-TE-13: Productos: Alt + P twice (${gap} ms) adds to the sale and does not charge it`, async ({
@@ -45,12 +54,7 @@ test("RF-TE-13: with a Vender that takes long to open, the second Alt + P does n
 test("RF-TE-13: Ventas del día: Alt + P twice opens the count of the cash and does not close it", async ({
   page,
 }) => {
-  // Not closed yet, although another test closed it.
-  await page.route("**/api/sales/sales", async (route) => {
-    const response = await route.fetch();
-    const data = await response.json();
-    await route.fulfill({ response, json: { ...data, day: { ...data.day, close: null } } });
-  });
+  await cashIsOpen(page);
   await openKeyboard(page, "/sales");
   const sent = await refuseSaves(page);
   await page.keyboard.press("Alt+p");
@@ -62,13 +66,7 @@ test("RF-TE-13: Ventas del día: Alt + P twice opens the count of the cash and d
 test("RF-TE-24: Ventas del día: in the count of the cash Alt + P only takes the cursor to «Cerrar la caja»; Enter closes it", async ({
   page,
 }) => {
-  // Open since the morning, and not closed yet, whatever another test did.
-  await page.route("**/api/sales/sales", async (route) => {
-    const response = await route.fetch();
-    const data = await response.json();
-    const opening = { time: "08:30", change: 0, by: "Usuario de prueba" };
-    await route.fulfill({ response, json: { ...data, day: { ...data.day, opening, close: null } } });
-  });
+  await cashIsOpen(page);
   await openKeyboard(page, "/sales");
   const sent = await refuseSaves(page);
   await page.keyboard.press("Alt+p");
