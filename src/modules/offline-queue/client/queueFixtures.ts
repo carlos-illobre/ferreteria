@@ -4,7 +4,7 @@ import { base64url } from "../shared/base64url";
 import type { DeviceKey, Operation } from "../shared/types";
 import { createKeyKeeper, type KeyKeeper, type TabValue } from "./keyKeeper";
 import { createQueue, type Queue } from "./createQueue";
-import { openQueueDb } from "./queueDb";
+import { type KeptEntry, openQueueDb, type QueueStore, settled, written } from "./queueDb";
 
 export const tabValue = (): TabValue => {
   let kept: string | null = null;
@@ -43,21 +43,24 @@ export const testDevice = async (name: string = crypto.randomUUID()): Promise<Te
   return { name, db, tab, keeper, queue, clock };
 };
 
-// navigator.locks: one holder at a time; with ifAvailable, whoever finds it taken gets null.
+// What is on the disk, and writes it by hand, as anybody at this browser could.
+export const rowsOf = ({ db }: TestDevice): Promise<KeptEntry[]> =>
+  settled(db.transaction("entries").objectStore("entries").getAll() as IDBRequest<KeptEntry[]>);
+
+export const plant = (
+  { db }: TestDevice,
+  [store, name]: [QueueStore, string?],
+  value: unknown,
+): Promise<void> =>
+  written(db, [store], async (transaction) => void transaction.objectStore(store).put(value, name));
+
+// navigator.locks: one holder of a name at a time, the others wait for their turn.
 export const fakeLocks = (): Pick<LockManager, "request"> => {
-  const taken = new Set<string>();
-  const request = async (
-    name: string,
-    _: LockOptions,
-    run: (lock: Lock | null) => Promise<unknown>,
-  ): Promise<unknown> => {
-    if (taken.has(name)) return run(null);
-    taken.add(name);
-    try {
-      return await run({ name, mode: "exclusive" });
-    } finally {
-      taken.delete(name);
-    }
+  const last = new Map<string, Promise<unknown>>();
+  const request = (name: string, run: () => Promise<unknown>): Promise<unknown> => {
+    const turn = (last.get(name) ?? Promise.resolve()).catch(() => undefined).then(run);
+    last.set(name, turn);
+    return turn;
   };
   return { request } as unknown as Pick<LockManager, "request">;
 };

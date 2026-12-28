@@ -11,6 +11,7 @@ import { demoFrame } from "./demo/demoFrame";
 import { environment } from "./environment";
 import { watchInstallationLook } from "./installationLook";
 import { watchFrameAlerts } from "./frame/frameAlerts";
+import { watchKeptFiles } from "./keptFiles";
 import { menuCounts } from "./menuCounts";
 import { restoreDeepLink } from "./restoreDeepLink";
 import { watchScreenErrors } from "./screenErrors";
@@ -51,7 +52,9 @@ const start = (): void => {
   // The screens loaded apart are fetched once the first one is up: moving to them is then immediate.
   requestIdleCallback(preloadScreens);
   // ADR-0036: the frame opens from the service worker's cache, also without network (production build only).
-  if (import.meta.env.PROD) void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
+  if (!import.meta.env.PROD) return;
+  watchKeptFiles(navigator.serviceWorker);
+  void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
 };
 
 // The sample phone of the computer's Ingreso starts once its invented data is in place.

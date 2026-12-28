@@ -3,6 +3,7 @@
 // the device's clock.
 import type { DoneAt } from "../shared/types";
 import type { TabValue } from "./keyKeeper";
+import { readTab } from "./readTab";
 
 export interface TrueTime {
   // The server answered, with its time.
@@ -34,10 +35,8 @@ const toleranceMs = 2 * 60_000;
 // A reload takes seconds: a longer jump from one page to the next cannot be told from a changed clock.
 const reloadMaxMs = 5 * 60_000;
 
-const readMark = (kept: TabValue): Mark | null => {
-  const text = kept.read();
-  return text === null ? null : (JSON.parse(text) as Mark);
-};
+const isMark = ({ server, isSure, clock, heard }: Partial<Mark>): boolean =>
+  typeof isSure === "boolean" && [server, clock, heard].every(Number.isFinite);
 
 // The page starts from the mark of the one before.
 const resumed = (mark: Mark, clock: number): Mark => {
@@ -48,7 +47,7 @@ const resumed = (mark: Mark, clock: number): Mark => {
 
 export const createTrueTime = ({ clock, stopwatch, kept }: TrueTimeSetup): TrueTime => {
   let started = stopwatch();
-  const before = readMark(kept);
+  const before = readTab<Mark>(kept, isMark);
   let from = before && resumed(before, clock());
   const current = (): Mark | null => {
     if (!from) return null;

@@ -73,6 +73,9 @@
 | P-24 | Procesos | Más | CU-22 |
 | P-25 | Atajos de teclado (solo computadora) | Configuración | CU-24 |
 | P-26 | Planilla de un proveedor | Listas de precios | CU-27 |
+| P-27 | Recibos de sueldo (historial) y lo que falta completar | Más | CU-26 |
+| P-28 | Recibo de sueldo | Más | CU-26, CU-28 |
+| P-29 | Empleados, Comercio y Escala | Más | CU-26 |
 
 ### P-01 Ingreso
 - **Dirección:** `/`, la del sitio. En la compu, con sesión, pasa a Vender (RF-US-07); en el celular se queda.
@@ -184,6 +187,28 @@
 - **Acciones:** anotar un costo fijo (categoría, qué fue, día del pago, monto, si se repite) · confirmar uno que
   se repite (un toque).
 - **Estados:** con costos del mes · mes recién empezado (solo los que se repiten, para confirmar).
+
+### P-27 Recibos de sueldo
+- **Muestra:** los recibos de todos los meses, con período, número, envío, lo que se cobra en mano y su estado; arriba, cuántos
+  datos faltan completar.
+- **Acciones:** hacer los del mes · buscar por empleado o mes · filtrar por estado · abrir uno · abrir lo que falta: confirmar lo
+  propuesto, cambiarlo o completarlo.
+- **Estados:** importes ocultos (así se abre) · sin recibos · con datos por completar · sin permiso para prepararlos (el
+  contador).
+
+### P-28 Recibo de sueldo
+- **Muestra:** cada concepto con su cuenta, los totales y el costo; emitido, su hoja y sus envíos.
+- **Acciones:** anotar qué pasó en el mes · pasar a revisar · corregir con motivo · aprobar · emitir · mandar por correo ·
+  imprimir · descargar · marcar firmado · anular con motivo.
+- **Estados:** borrador · para revisar · aprobado · emitido, falta la firma · firmado · anulado · no se puede aprobar (falta
+  algo).
+
+### P-29 Empleados, Comercio y Escala
+- **Muestra:** cada empleado con su categoría, lo que cobra y lo que cuesta; el comercio como sale en el recibo; la escala, con
+  su acuerdo y hasta qué mes llega; en los dos primeros, lo que completa el contador.
+- **Acciones:** agregar y cambiar empleados y comercios · poner el logo · elegir la categoría por la tarea · cargar una escala
+  nueva y confirmarla.
+- **Estados:** propuesto, sin confirmar · confirmado · la escala no llega al mes.
 
 ### P-13b Facturas de proveedores (Mercadería › Facturas)
 - **Muestra:** a pagar, vencido y pagado este mes; facturas para pagar, vencidas y pagadas; lo que se debe a
@@ -352,7 +377,7 @@ Solo en la computadora (RF-TE-01). Se abre desde la tarjeta «Teclado» de Confi
 Cada CU tiene al menos una pantalla: CU-01 (P-01, P-16, P-19) · CU-02 (P-16, P-17) · CU-03 (P-15) ·
 CU-04 (P-12) · CU-05 (sin pantalla: código) · CU-06 (P-02, P-03) · CU-07 (P-03, P-04) · CU-08 (P-03) ·
 CU-09 (P-04) · CU-10 (P-05) · CU-11 (P-06, P-03) · CU-12 (P-08, P-09) · CU-13 (P-07) · CU-14 (P-10,
-P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18) · CU-19 (P-20, P-16) · CU-20 (P-16) · CU-21 (P-21, P-16) · CU-22 (P-24, P-16) · CU-24 (P-25, y todas en la computadora) · CU-25 (P-04, P-01, P-15, P-17) · CU-27 (P-26, P-12).
+P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18) · CU-19 (P-20, P-16) · CU-20 (P-16) · CU-21 (P-21, P-16) · CU-22 (P-24, P-16) · CU-24 (P-25, y todas en la computadora) · CU-25 (P-04, P-01, P-15, P-17) · CU-26 (P-27, P-28, P-29, P-20) · CU-27 (P-26, P-12) · CU-28 (P-23, P-28).
 
 ## Trazabilidad (requisito → pantalla y acción) [OK]
 Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que se cumple en el sistema, no en una pantalla.
@@ -373,6 +398,8 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-33 | P-01 | «Registrar la huella» justo después de entrar con Google |
 | RF-AU-01 a RF-AU-17, RF-AU-20 a RF-AU-22 | Sin pantalla | Cada acción de una persona queda registrada en el servidor |
 | RF-AU-18, RF-AU-19 | P-21, P-16 | Lista con filtros, detalle con Quién, Qué, Cuándo, Dónde y Por qué, «Revisar el registro»; en P-16, cuánto se guarda |
+| RF-RS-01 a RF-RS-63 | P-27, P-28, P-29, P-20, P-16 | Historial, recibo, datos y escala; los tres permisos; el aviso de las copias |
+| RF-CR-01 a RF-CR-14 | P-23, P-28 | El Gmail del negocio; «Mandar por correo» y sus estados |
 | RF-PN-01 a RF-PN-12, RF-PN-16 a RF-PN-18 | P-24 | Lista, visor y editor de diagramas; versiones, bajar y traer; en el celular, con gestos |
 | RF-PN-13 | P-16 | Números de los diagramas en los parámetros |
 | RF-PN-14, RF-PN-15, RF-PN-19 a RF-PN-21 | Sin pantalla | Registro, copias, revisión del XML en el servidor y módulo aparte |

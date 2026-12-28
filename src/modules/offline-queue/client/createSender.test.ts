@@ -1,9 +1,10 @@
 // ADR-0060 §4 (RF-SC-13, RF-SC-16, RF-SC-17): taking what waits to the server.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { QueueAnswer } from "../shared/types";
-import { createSender, failuresMax } from "./createSender";
+import { failuresMax } from "./createQueue";
+import { createSender } from "./createSender";
 import type { KeptEntry } from "./queueDb";
-import { deviceKey, fakeLocks, operation, testDevice, type TestDevice } from "./queueFixtures";
+import { deviceKey, fakeLocks, operation, rowsOf, testDevice, type TestDevice } from "./queueFixtures";
 
 const recorded: QueueAnswer = { result: "recorded", answer: "ok" };
 
@@ -17,10 +18,10 @@ const deviceWith = async (count: number, holdMs = 0): Promise<TestDevice> => {
   for (let at = 0; at < count; at += 1) await device.queue.add(operation(), holdMs);
   return device;
 };
-const senderOf = ({ queue, clock }: TestDevice, post: (entry: KeptEntry) => Promise<QueueAnswer | null>) =>
-  createSender({ queue, post, now: () => clock.now, turn: "send" });
-const left = async ({ queue }: TestDevice): Promise<number[]> =>
-  (await queue.entries()).map(({ position }) => position);
+const senderOf = ({ queue }: TestDevice, post: (entry: KeptEntry) => Promise<QueueAnswer | null>) =>
+  createSender({ queue, post, turn: "send" });
+const left = async (device: TestDevice): Promise<number[]> =>
+  (await rowsOf(device)).map(({ position }) => position);
 
 describe("a round", () => {
   it("RF-SC-13 RF-SC-17: one at a time, in order, and only what the server has goes from the device", async () => {
@@ -59,6 +60,7 @@ describe("a round", () => {
     }
     await send();
     expect(await left(device)).toEqual([1]);
+    expect(await device.queue.waiting()).toMatchObject({ leftBehind: 1, unreadable: 0 });
   });
 
   it("RF-SC-20: another person's, or a key the server does not know, waits; the rest goes", async () => {
@@ -70,10 +72,10 @@ describe("a round", () => {
     );
     expect(await senderOf(device, post)()).toMatchObject({ hasOthers: true, recorded: ["ok"] });
     expect(post).toHaveBeenCalledTimes(2);
-    expect((await device.queue.entries()).map(({ keyId }) => keyId)).toEqual(["k1", "k1"]);
+    expect((await rowsOf(device)).map(({ keyId }) => keyId)).toEqual(["k1", "k1"]);
     const unknown = async (): Promise<QueueAnswer> => ({ result: "notNow", reason: "unknownKey" });
     expect(await senderOf(device, unknown)()).toMatchObject({ hasOthers: false, recorded: [] });
-    expect(await device.queue.entries()).toHaveLength(2);
+    expect(await rowsOf(device)).toHaveLength(2);
   });
 
   it("ADR-0060 §5: one that does not open is set aside, kept, and does not go again", async () => {
@@ -86,6 +88,7 @@ describe("a round", () => {
     await send();
     expect(post).toHaveBeenCalledTimes(2);
     expect(await left(device)).toEqual([1]);
+    expect(await device.queue.waiting()).toMatchObject({ unreadable: 1, leftBehind: 0 });
   });
 
   it("RF-SC-08: what can still be undone does not go, nor what came after it", async () => {
@@ -98,13 +101,4 @@ describe("a round", () => {
     await senderOf(device, post)();
     expect(post).toHaveBeenCalledTimes(2);
   });
-});
-
-it("ADR-0060 §4: with two tabs, only one sends", async () => {
-  const device = await deviceWith(1);
-  const post = vi.fn(async () => recorded);
-  const [one, two] = await Promise.all([senderOf(device, post)(), senderOf(device, post)()]);
-  expect(one).not.toBeNull();
-  expect(two).toBeNull();
-  expect(post).toHaveBeenCalledOnce();
 });

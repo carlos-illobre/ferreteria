@@ -3,8 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 import { undoneKind } from "../shared/undoneKind";
 import { createKeyKeeper, type KeptKey } from "./keyKeeper";
 import type { KeptEntry } from "./queueDb";
-import { createQueue, isHeld } from "./createQueue";
-import { deviceKey, operation, testDevice, type TestDevice } from "./queueFixtures";
+import { createQueue } from "./createQueue";
+import { isHeld } from "./keptEntries";
+import { deviceKey, operation, rowsOf, testDevice, type TestDevice } from "./queueFixtures";
 import { unseal } from "./unseal";
 
 const signedIn = async (id = "k1"): Promise<TestDevice> => {
@@ -12,8 +13,10 @@ const signedIn = async (id = "k1"): Promise<TestDevice> => {
   await device.keeper.keep(deviceKey(id));
   return device;
 };
-const placesOf = async ({ queue }: TestDevice): Promise<[string, number][]> =>
-  (await queue.entries()).map(({ keyId, position }) => [keyId, position]);
+const placesOf = async (device: TestDevice): Promise<[string, number][]> =>
+  (await rowsOf(device)).map(({ keyId, position }) => [keyId, position]);
+
+const rest = { others: 0, unreadable: 0, leftBehind: 0 };
 
 describe("keeping what was done", () => {
   it("RF-SC-13: in order, with no hole", async () => {
@@ -25,7 +28,7 @@ describe("keeping what was done", () => {
       ["k1", 1],
       ["k1", 2],
     ]);
-    expect(await device.queue.waiting()).toEqual({ mine: [one, two], others: 0 });
+    expect(await device.queue.waiting()).toEqual({ mine: [one, two], ...rest });
   });
 
   it("ADR-0060 §2: two tabs at once never take the same place", async () => {
@@ -48,13 +51,14 @@ describe("keeping what was done", () => {
   });
 
   it("ADR-0060 §2: without a key nothing is kept, and it says so", async () => {
-    const { queue } = await testDevice();
-    await expect(queue.add(operation(), 0)).rejects.toThrow("Nobody's key");
-    expect(await queue.entries()).toEqual([]);
+    const device = await testDevice();
+    await expect(device.queue.add(operation(), 0)).rejects.toThrow("Nobody's key");
+    expect(await rowsOf(device)).toEqual([]);
   });
 
   it("RF-SC-07: one that cannot be written fails, and is not there", async () => {
-    const { db, keeper, queue } = await signedIn();
+    const device = await signedIn();
+    const { db, keeper } = device;
     const full = Object.create(db, {
       transaction: {
         value: (stores: string[], mode?: IDBTransactionMode) => {
@@ -66,7 +70,7 @@ describe("keeping what was done", () => {
     }) as IDBDatabase;
     const broken = createQueue({ db: full, key: keeper.read, now: () => 0 });
     await expect(broken.add(operation(), 0)).rejects.toThrow();
-    expect(await queue.entries()).toEqual([]);
+    expect(await rowsOf(device)).toEqual([]);
   });
 
   it("RF-SC-24 RF-SC-34: another sign-in sees that something waits, not what", async () => {
@@ -75,19 +79,9 @@ describe("keeping what was done", () => {
     await device.keeper.keep(deviceKey("k2"));
     const own = operation();
     await device.queue.add(own, 0);
-    expect(await device.queue.waiting()).toEqual({ mine: [own], others: 1 });
+    expect(await device.queue.waiting()).toEqual({ mine: [own], ...rest, others: 1 });
     await device.keeper.forget();
-    expect(await device.queue.waiting()).toEqual({ mine: [], others: 2 });
-  });
-
-  it("ADR-0060 §5: a damaged one is not listed and does not hide the others", async () => {
-    const device = await signedIn();
-    const [one, two] = [operation(), operation()];
-    await device.queue.add(one, 0);
-    await device.queue.add(two, 0);
-    const [damaged] = await device.queue.entries();
-    await device.queue.update({ ...(damaged as KeptEntry), sealed: "AAAA" });
-    expect((await device.queue.waiting()).mine).toEqual([two]);
+    expect(await device.queue.waiting()).toEqual({ mine: [], ...rest, others: 2 });
   });
 });
 
@@ -100,7 +94,7 @@ describe("«Deshacer» (RF-SC-08)", () => {
     expect(await device.queue.undo(one.id)).toBe(true);
     expect(await placesOf(device)).toHaveLength(2);
     expect((await device.queue.waiting()).mine).toEqual([two]);
-    const [undone] = await device.queue.entries();
+    const [undone] = await rowsOf(device);
     const key = await createKeyKeeper(device.db, device.tab).read();
     expect(await unseal(key as KeptKey, undone as KeptEntry)).toEqual({
       ...one,
@@ -124,20 +118,20 @@ describe("«Deshacer» (RF-SC-08)", () => {
     const device = await signedIn();
     const one = operation();
     await device.queue.add(one, 5000);
-    const [entry] = await device.queue.entries();
+    const [entry] = await rowsOf(device);
     const { encrypt } = crypto.subtle;
     vi.spyOn(crypto.subtle, "encrypt").mockImplementationOnce(async (...how) => {
       await device.queue.drop(entry as KeptEntry);
       return encrypt.apply(crypto.subtle, how);
     });
     expect(await device.queue.undo(one.id)).toBe(false);
-    expect(await device.queue.entries()).toEqual([]);
+    expect(await rowsOf(device)).toEqual([]);
   });
 
   it("RF-SC-18: a clock put back does not hold one for hours", async () => {
     const device = await signedIn();
     await device.queue.add(operation(), 5000);
-    const [entry] = await device.queue.entries();
+    const [entry] = await rowsOf(device);
     expect(isHeld(entry as KeptEntry, device.clock.now)).toBe(true);
     expect(isHeld(entry as KeptEntry, device.clock.now - 3_600_000)).toBe(false);
   });

@@ -1,19 +1,17 @@
 // ADR-0060 §2: the browser's database of the queue. entries: what waits, in the order it was done; positions: the last
-// place given out by each key; halves: the half of the key that stays on the disk; copies: what the application needs to
+// place given out by each key; halves: the half of the key that stays on the disk, one per tab; copies: what the application needs to
 // open without a network, sealed.
 import type { SealedEntry } from "../shared/types";
 
 export interface KeptEntry extends SealedEntry {
   // Given by the database, across keys.
-  order?: number;
+  order: number;
   // In the open: only to find it again («Deshacer»).
   operationId: string;
   // Until then it can still be undone and does not go; by the device's clock, never more than holdMaxMs away.
   heldUntil: number;
-  // Times the server failed with it.
-  failures: number;
-  // The server could not open it: it stays, and does not go again.
-  isUnreadable: boolean;
+  // It went to the server, at least once: it cannot be undone any more.
+  isGoing: boolean;
 }
 
 export type QueueStore = "entries" | "positions" | "halves" | "copies";
@@ -31,10 +29,13 @@ const create = (db: IDBDatabase): void => {
   db.createObjectStore("copies");
 };
 
-export const openQueueDb = (name: string): Promise<IDBDatabase> => {
+export const openQueueDb = async (name: string): Promise<IDBDatabase> => {
   const request = indexedDB.open(name, 1);
   request.onupgradeneeded = () => create(request.result);
-  return settled(request);
+  const db = await settled(request);
+  // A newer version of the application changes the database: this tab lets go, and says it cannot keep anything.
+  db.onversionchange = () => db.close();
+  return db;
 };
 
 // Runs one transaction and answers once it is really on the disk: Chrome's default says «done» before

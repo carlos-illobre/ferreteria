@@ -1,17 +1,13 @@
 // ADR-0060 §4: takes what waits to the server, one at a time and in order, from one tab of the browser at a time.
 import type { QueueAnswer } from "../shared/types";
-import { isHeld, type Queue } from "./createQueue";
+import type { Queue } from "./createQueue";
 import type { KeptEntry } from "./queueDb";
-
-// One that fails while others pass must not stop them: after these times it is left behind, kept.
-export const failuresMax = 3;
 
 export interface SenderSetup {
   queue: Queue;
-  // Takes one entry to the server. null: there was no answer (no network, or it took too long); it throws when the
-  // server failed with this one.
+  // Takes one entry to the server, with a time limit of the host's: one that never answers would keep every tab waiting.
+  // null: there was no answer (no network, or it took too long); it throws when the server failed with this one.
   post: (entry: KeptEntry) => Promise<QueueAnswer | null>;
-  now: () => number;
   // The name of the turn (navigator.locks).
   turn: string;
 }
@@ -40,7 +36,7 @@ const settle = async ({ queue, sent }: Round, entry: KeptEntry, told: QueueAnswe
   }
   if (told.result === "unreadable") {
     sent.unreadable += 1;
-    await queue.update({ ...entry, isUnreadable: true });
+    queue.unreadable(entry);
     return "goOn";
   }
   sent[told.result].push(told.answer);
@@ -48,25 +44,29 @@ const settle = async ({ queue, sent }: Round, entry: KeptEntry, told: QueueAnswe
   return "goOn";
 };
 
-const takeOne = async (round: Round, entry: KeptEntry): Promise<Next> => {
-  // Its order counts: what comes after waits with it.
-  if (isHeld(entry, round.now())) return "stop";
+const answerOf = async (round: Round, entry: KeptEntry): Promise<Next> => {
+  let told: QueueAnswer | null;
   try {
-    const told = await round.post(entry);
-    if (told) return await settle(round, entry, told);
-    round.sent.isCut = true;
-    return "stop";
+    told = await round.post(entry);
   } catch {
-    const failures = entry.failures + 1;
-    await round.queue.update({ ...entry, failures });
-    return failures < failuresMax ? "stop" : "goOn";
+    return round.queue.failed(entry) ? "goOn" : "stop";
   }
+  if (told) return settle(round, entry, told);
+  round.sent.isCut = true;
+  return "stop";
+};
+
+// As it is now, not as it was when the round began: it may have been undone meanwhile.
+const takeOne = async (round: Round, listed: KeptEntry): Promise<Next> => {
+  const entry = await round.queue.take(listed);
+  if (entry === "gone") return "goOn";
+  // Its order counts: what comes after waits with it.
+  return entry === "held" ? "stop" : answerOf(round, entry);
 };
 
 const run = async (round: Round): Promise<Sent> => {
   const skipped = new Set<string>();
-  const waiting = (await round.queue.entries()).filter(({ isUnreadable }) => !isUnreadable);
-  for (const entry of waiting) {
+  for (const entry of await round.queue.toSend()) {
     const next = skipped.has(entry.keyId) ? "goOn" : await takeOne(round, entry);
     if (next === "stop") break;
     if (next === "skipKey") skipped.add(entry.keyId);
@@ -76,8 +76,13 @@ const run = async (round: Round): Promise<Sent> => {
 
 const nothingYet = (): Sent => ({ recorded: [], review: [], unreadable: 0, hasOthers: false, isCut: false });
 
-// null: another tab is at it.
-export const createSender = (setup: SenderSetup) => (): Promise<Sent | null> =>
-  navigator.locks.request(setup.turn, { ifAvailable: true }, async (lock) =>
-    lock ? run({ ...setup, sent: nothingYet() }) : null,
-  );
+// Asked while a round goes on, here or in another tab, it waits for its turn: what was added meanwhile goes too.
+// Asked many times while it waits, it is one round.
+export const createSender = (setup: SenderSetup): (() => Promise<Sent>) => {
+  let next: Promise<Sent> | null = null;
+  return () =>
+    (next ??= navigator.locks.request(setup.turn, () => {
+      next = null;
+      return run({ ...setup, sent: nothingYet() });
+    }));
+};

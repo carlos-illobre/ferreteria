@@ -96,3 +96,14 @@ describe("after a reload (RF-SC-09)", () => {
     expect(reload(made, 1000).now().isSure).toBe(false);
   });
 });
+
+it.each(["{no", '{"server":1}', '{"server":null,"isSure":true,"clock":1,"heard":1}'])(
+  "D6: a mark that is not one (%s) counts as none",
+  (mark) => {
+    const { page } = device();
+    const kept = tabValue();
+    kept.write(mark);
+    expect(page(kept).sinceHeard()).toBe(Infinity);
+    expect(page(kept).now().isSure).toBe(false);
+  },
+);
