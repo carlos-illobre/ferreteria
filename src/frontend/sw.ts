@@ -12,6 +12,8 @@ interface ExtendableEvent extends Event {
 interface FetchEvent extends ExtendableEvent {
   readonly request: Request;
   readonly clientId: string;
+  // The page that is opening, for its own request.
+  readonly resultingClientId: string;
   respondWith(response: Promise<Response>): void;
 }
 interface Clients {
@@ -45,16 +47,16 @@ const integrityOf = async (bytes: ArrayBuffer): Promise<string> => {
 // The browser itself refuses an answer that is not the build's file.
 const askFor = (file: string): Request => new Request(file, { integrity: files.get(file)?.[0] ?? "" });
 
-// Kept again, for the next opening without network. If it cannot be (no network, a newer version published), it goes on
-// being asked for.
+// Kept again, for the next opening without network. If it cannot be (no network, a newer version published), the next
+// opening tries again.
 const keepAgain = async (file: string): Promise<void> => {
   const cache = await caches.open(build.cache);
   await cache.add(askFor(file)).catch(() => undefined);
 };
 
-// RF-AN-05: the page that asked tells Anomalías (app/changedFiles.ts).
+// RF-AN-05: the page that asked tells Anomalías (app/keptFiles.ts).
 const tellPage = async (event: FetchEvent, file: string): Promise<void> =>
-  (await worker.clients.get(event.clientId))?.postMessage({ changedFile: file });
+  (await worker.clients.get(event.resultingClientId || event.clientId))?.postMessage({ changedFile: file });
 
 // The answer as it was kept, for the code the browser already compiled when it was: made again, it compiles it at every
 // opening. Only a script asked from its own address: with its bytes checked, no other header changes what it does.
@@ -69,22 +71,43 @@ const madeAgain = (bytes: ArrayBuffer, file: string): Response => {
   return new Response(bytes, { headers: { ...headers, "Content-Type": files.get(file)?.[1] ?? "" } });
 };
 
-// The kept file, or nothing if it is missing or is not the build's. Checked every time it is served, on the same bytes
-// that are answered: checked once, it could be changed right after.
-const kept = async (event: FetchEvent, file: string): Promise<Response | null> => {
+// The kept file, or why it cannot be served: it is missing, or it is not the build's. Checked every time it is served, on
+// the same bytes that are answered: checked once, it could be changed right after.
+const kept = async (file: string): Promise<Response | "missing" | "changed"> => {
   const found = await caches.match(file, { cacheName: build.cache });
-  if (found) {
-    const bytes = await found.clone().arrayBuffer();
-    if ((await integrityOf(bytes)) === files.get(file)?.[0])
-      return isOwnScript(found, file) ? found : madeAgain(bytes, file);
-    event.waitUntil(tellPage(event, file));
-  }
-  event.waitUntil(keepAgain(file));
-  return null;
+  if (!found) return "missing";
+  const bytes = await found.clone().arrayBuffer();
+  if ((await integrityOf(bytes)) !== files.get(file)?.[0]) return "changed";
+  return isOwnScript(found, file) ? found : madeAgain(bytes, file);
 };
 
-const fromCache = async (event: FetchEvent, file: string): Promise<Response> =>
-  (await kept(event, file).catch(() => null)) ?? fetch(event.request);
+// Once one file is wrong any other may be, also one no page asks for until there is no network: all are checked, the
+// page first, and the wrong ones kept again. One round at a time, whoever finds the next.
+let repairing: Promise<void> | null = null;
+const repairAll = async (event: FetchEvent): Promise<void> => {
+  for (const file of new Set([PAGE, ...files.keys()])) {
+    const answer = await kept(file);
+    if (answer === "changed") await tellPage(event, file);
+    if (typeof answer === "string") await keepAgain(file);
+  }
+};
+const repair = (event: FetchEvent): Promise<void> =>
+  (repairing ??= repairAll(event)
+    .catch(() => undefined)
+    .finally(() => (repairing = null)));
+
+const fromCache = async (event: FetchEvent, file: string): Promise<Response> => {
+  const answer = await kept(file).catch(() => "missing" as const);
+  if (typeof answer !== "string") return answer;
+  event.waitUntil(repair(event));
+  return fetch(event.request);
+};
+
+// The published page never reads the kept one, which is what opens without network: it is checked on its own, once the
+// page has its answer.
+const checkPage = async (event: FetchEvent): Promise<void> => {
+  if (typeof (await kept(PAGE)) === "string") await repair(event);
+};
 
 // The published app, or nothing: no network, the server restarting for a deploy, or no answer within ms (the request is
 // then cut: nobody would read it).
@@ -107,7 +130,10 @@ const published = async (request: Request, ms?: number): Promise<Response | null
 const openPage = async (event: FetchEvent): Promise<Response> => {
   const { request } = event;
   const isPatient = request.cache === "no-cache" || new URL(request.url).hash.startsWith("#qr=");
-  return (await published(request, isPatient ? undefined : OPENING_MS)) ?? fromCache(event, PAGE);
+  const response = await published(request, isPatient ? undefined : OPENING_MS);
+  if (!response) return fromCache(event, PAGE);
+  event.waitUntil(checkPage(event).catch(() => undefined));
+  return response;
 };
 
 // A file of another version (its page is still open, or opened before this worker was replaced) cannot be checked: the
