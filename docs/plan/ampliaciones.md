@@ -64,7 +64,7 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   menú, las pestañas y los renglones; Enter abre lo marcado.
 - Es un **módulo reutilizable**, separado del código de Ferrebress ([visión](../vision.md)).
 - **Proceso:** análisis hecho: [requisitos](../requerimientos/teclado.md), [CU-24](../casos-de-uso/CU-24-teclado.md) y
-  [análisis](../analisis/teclado.md). Sigue el diseño, después de probar las teclas en la notebook del local.
+  [análisis](../analisis/teclado.md). Diseño: [ADR-0058](../adr/0058-teclado.md), propuesto.
 
 ## 4. Atajos de teclado configurables
 
@@ -74,7 +74,7 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   defecto que se pueden redefinir. Un atajo se puede repetir solo en pantallas distintas.
 - Es un **módulo reutilizable**, separado del código de Ferrebress.
 - **Proceso:** análisis hecho: [requisitos](../requerimientos/teclado.md), [CU-24](../casos-de-uso/CU-24-teclado.md) y
-  [análisis](../analisis/teclado.md). Sigue el diseño, después de probar las teclas en la notebook del local.
+  [análisis](../analisis/teclado.md). Diseño: [ADR-0058](../adr/0058-teclado.md), propuesto.
 
 ## Ideas a futuro, sin planificar
 

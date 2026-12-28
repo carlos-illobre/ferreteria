@@ -1,0 +1,204 @@
+# ADR-0058 — Teclado: módulos reutilizables `src/modules/keyboard-navigation/` (las flechas) y `src/modules/shortcuts/` (los atajos)
+
+- **Estado:** Propuesto
+- **Fecha:** 2026-12-28
+- **Requerimientos relacionados:** RF-TE-01 a RF-TE-38, CU-24; RF-CF-01, RF-US-22, RF-US-29, RF-US-31, RF-PN-18;
+  RNF-06, RNF-09, RNF-12, RNF-20, RNF-28, RNF-30; ADR-0006, ADR-0014, ADR-0022, ADR-0028, ADR-0031, ADR-0046,
+  ADR-0047, ADR-0050, ADR-0051, ADR-0052, ADR-0055
+
+## Contexto
+- El responsable decidió: el cursor queda en su caja y las flechas mueven una marca aparte por el menú, las pestañas y
+  los renglones; Tab es el del navegador; los atajos son Alt y una letra, de cada persona, y hacen lo mismo que un
+  clic; todo en módulos propios, sobre `packages/keyboard`, de su aplicación anterior.
+- La base son 898 líneas sin librerías, con 72 pruebas y el 100 % de cobertura, y pesa 4,0 KB gzip. Con las pantallas de
+  hoy ya recorre renglones y menú. También tiene defectos medidos: un Enter puede hacer dos cosas (abrir un renglón y
+  cobrar) y una tecla mantenida repite ([analisis/teclado.md](../analisis/teclado.md)).
+- El teclado es un `client/` puro: no hay nada que decida el servidor, salvo guardar lo que cada persona eligió.
+- Supuestos de RNF-20: `js.keyboard` < 8 KB gzip los dos módulos juntos; la primera carga crece < 1 KB (hoy, 85,1 de
+  100).
+
+## Alternativas consideradas
+
+| Tema | Opción | A favor | En contra |
+|---|---|---|---|
+| Cuántos módulos | **Dos, sin importarse** | Cada uno sirve solo; la aplicación los junta en un archivo | Dos README |
+| | Uno, como la base | Un solo lugar | Quien quiere uno copia los dos |
+| Cómo sabe un atajo qué hacer | **Una tabla de datos y un atributo en el botón** (`data-shortcut="sell.charge"`): el atajo toca ese botón | «Lo mismo que un clic» sale solo: sin permiso no hay botón, apagado no hace nada, y la letra se dibuja sobre él; la tabla no tiene funciones y se cambia sola | Lo que no tiene botón necesita su función |
+| | Comandos sobre el modelo de cada pantalla, como la base | No depende del dibujo | Repite en cada pantalla el permiso, el apagado y la espera que ya sabe el botón; 60 funciones; hay que decir aparte dónde va la letra |
+| Quién dibuja la marca | **El módulo: un recuadro fijo sobre lo marcado, con variables CSS** | Se desliza de un lugar a otro; no toca el HTML de la aplicación; igual en tablas, listas y menú | Hay que seguirla cuando algo se desplaza o cambia de tamaño |
+| | Una clase en lo marcado, como la base | Más simple | No se desliza; un renglón de tabla no acepta bordes redondeados |
+| Quién dibuja «Otras cosas» y las letras | **La aplicación, con lo que le pasa el módulo** | Usa sus piezas y su estilo | Un archivo más del anfitrión |
+| Cómo se entera un lector de pantalla | **`aria-activedescendant` desde la caja a su lista, y una región de avisos para lo demás** | Lo estándar donde la norma lo permite | Dos caminos |
+| | Mover el foco real | Un solo camino | Saca el cursor de la caja: contra lo decidido |
+| Dónde se guardan las teclas | **Una tabla de Ferrebress, `user_shortcut`** | Una fila por tecla cambiada; borrar la fila es volver a la de fábrica | Una migración |
+| | Una columna JSON en `user_preference` | Sin tabla nueva | La auditoría mostraría un texto ilegible; dos guardados distintos pisan la misma fila |
+| | Una parte `server/` del módulo | Lista para copiar | Sin un segundo uso hoy (12.4) |
+| Traer el código | **Copiarlo a los dos módulos y adaptarlo, con sus pruebas** | Se cumplen las convenciones; sin dependencia entre repositorios | Los dos quedan separados: un arreglo en uno no llega al otro |
+| | Usarlo como paquete | Un solo código | Otro repositorio en el build; sus defectos vienen con él |
+
+## Decisión
+
+### 1. Los módulos
+```
+src/modules/keyboard-navigation/
+  README.md
+  client/  browser TypeScript, no framework
+    startNavigation   the only entry: listens to the keys and returns what the host calls
+    marks, markBox    what can be marked; the box drawn over it, following scroll and resize
+    zones, boxes      menu, tabs and rows; when the arrows are the text's
+    layers            the window on top ([role=dialog], [role=menu], [aria-modal=true])
+    tabInside         Tab goes round inside the window on top
+    oneAction         a held key acts once; an Enter glued to other characters presses nothing
+    announce          aria-activedescendant, or the live region
+    moreOf            the actions of the marked row, with their letters
+src/modules/shortcuts/
+  README.md
+  shared/  plain TypeScript, valibot
+    types             ShortcutAction, ShortcutPlace, Choice
+    combo             normalizeCombo, comboOf
+    allowed           whyNotAllowed(combo): "browser" | "navigation" | "shape" | null
+    keymap            resolveKeymap(table, choices), clashOf, swapKeys
+    choicesSchema     what the host's route receives, with its limits
+  client/  browser TypeScript, no framework
+    startShortcuts    the only entry
+    captureKey        waits for the new key, for the host's screen
+```
+
+### 2. Contrato de `keyboard-navigation`
+```ts
+interface NavigationSetup {
+  isOn: () => boolean;                       // Ferrebress: the computer's view
+  say: (name: string, at: number, count: number) => string;   // «Clientes, 5 de 15»
+  // «Otras cosas»: the host draws it; the module marks inside it, and closes it with Esc.
+  drawMore: (more: { row: Element | null; items: MoreItem[]; close: () => void }) => void;
+  onMenu?: (isIn: boolean) => void;          // the menu shows its letters, and «Más» opens
+}
+interface MoreItem { name: string; letter: string; isOn: boolean; isDanger: boolean; run: () => void }
+startNavigation(setup) → { stop(): void; toMenu(): void; openMore(): void; marked(): HTMLElement | null }
+```
+Lo que lee del HTML, además de `role`, `aria-*`, `disabled` e `inert`:
+
+| Atributo | Qué dice |
+|---|---|
+| `data-mark` | Se puede marcar; con `data-mark="columns"`, un tablero o un calendario: ← y → también van adentro |
+| `data-mark-main` | Dentro de lo marcado, lo que toca Enter (el nombre del producto); si no hay, lo marcado mismo |
+| `data-letters`, `data-key` | El menú y la letra sola de cada opción |
+| `data-tabs` | Las pestañas |
+| `data-own-keys` | Una parte que usa sus propias teclas (el dibujo de Procesos); Esc sale de ella |
+| `data-more` | Un botón del renglón o de la cabecera que va en «Otras cosas»; con texto, va delante de su nombre |
+
+- **Enter es de uno solo:** con algo marcado, el módulo frena el del navegador. Tab, un clic o escribir sacan la marca.
+- **Esc:** la aplicación cierra sus ventanas; el módulo no actúa sobre una tecla que ya se usó.
+- **Sin temporizadores** (RNF-28): los 50 ms salen de comparar la hora de dos teclas. La marca sigue a su elemento con
+  los eventos de desplazamiento, `ResizeObserver` y `MutationObserver`.
+
+### 3. Contrato de `shortcuts`
+```ts
+interface ShortcutAction {
+  id: string;                 // "sell.charge": its button has data-shortcut="sell.charge"
+  name: string;               // what the list says
+  keys: string | null;        // "Alt+P"; null: «Sin tecla»
+  isOfRow?: boolean;          // its button is looked for in the row
+  isToButton?: boolean;       // no undo nor confirmation: the cursor goes to the button, Enter does it
+  run?: () => void;           // only what has no button (go to the menu, «Otras cosas», undo)
+}
+interface ShortcutPlace { id: string; name: string; actions: ShortcutAction[] }   // "app": everywhere
+interface ShortcutsSetup {
+  isOn: () => boolean;
+  table: ShortcutPlace[];
+  choices: Choice[];                         // { action, keys | null }: only what the person changed
+  place: () => string;                       // the screen that is open
+  row: () => Element | null;                 // Ferrebress: navigation.marked(), or the last line added
+  showKeys: (keys: { button: Element; keys: string }[]) => void;   // Alt is down; []: it is up
+}
+startShortcuts(setup) → stop()
+```
+- El atajo busca su botón a la vista en la ventana de arriba: una caja recibe el cursor; un botón, el clic. Sin botón o
+  apagado, no hace nada.
+- **En una ventana,** Alt + P toca su botón `data-shortcut="window.main"`. Si ese botón es la única protección, lleva
+  además `data-shortcut-ask` y solo recibe el cursor.
+- `captureKey(onKey)` apaga los atajos mientras se espera una tecla y devuelve la combinación o por qué no se puede.
+- **La tabla es una sola:** `src/frontend/app/keyboard/keyTable.ts`, con las teclas de fábrica. De ella salen las letras
+  sobre los botones y la lista de Configuración. Lo que diga la prueba en la notebook del local cambia solo ese archivo.
+  Las letras del menú son el `key` de cada sección de `app/menu.ts`.
+
+### 4. Lo que pone Ferrebress
+- **Un solo archivo que junta los dos módulos,** `src/frontend/app/keyboard/startKeyboard.ts`: prende la navegación y
+  los atajos, y conecta «Ir al menú» y «Otras cosas» con `toMenu()` y `openMore()`. Se baja aparte después de la
+  primera pantalla, como `preloadScreens`, y solo en la vista de computadora.
+- **Las piezas de `ui-kit`** suman los atributos: `SideItem`, `FrameTabs`, `TableRow`, `ListItem`, `StepRow`,
+  `BoardCard`, `MenuList` y `CalendarDays`. `Button`, `CircleButton`, `SearchField`, `Input` y `Stepper` aceptan
+  `shortcut`, que es solo el atributo. El kit no importa los módulos: sin ellos, los atributos no hacen nada.
+- **Los renglones que abren algo** tienen un botón con su nombre, así se alcanzan también con Tab.
+- **La marca y las letras** usan la tinta de la paleta (`--ink`), que no es el color del foco (`--brand`), ni el de lo
+  abierto (`--brand-soft`), ni el de la acción. Contra los fondos donde aparecen, el contraste es de 11 a 1 o más en
+  las cuatro paletas y los dos modos. La marca es un recuadro con una punta; el foco, un borde fino sin punta.
+- **Las animaciones** (deslizar la marca, aparecer las letras) siguen el ajuste de movimiento (ADR-0014).
+
+### 5. Lo que elige cada persona
+- **Tabla `user_shortcut`:** `user_id`, `action`, `keys` (nulo: «Sin tecla»), `updated_at`; clave (`user_id`,
+  `action`). La crea una migración de `settings`. Al quitar la cuenta se borra con sus preferencias.
+- **Rutas,** junto a las preferencias, con `allow.signedIn`: `GET /api/settings/shortcuts` y `POST
+  /api/settings/shortcuts`, que recibe la lista entera de lo cambiado y la reemplaza en una transacción. «Deshacer»
+  manda la lista anterior.
+- **El servidor revisa** con `choicesSchema`: hasta 200 teclas, ids de hasta 60 letras con la forma `lugar.accion`, y
+  cada combinación con `whyNotAllowed`. La cuenta sale de la sesión, nunca del pedido. Una acción que no existe se
+  guarda y la pantalla la ignora: el servidor no conoce la tabla.
+- **Auditoría:** `settings.shortcutsChanged`, «Cambió sus atajos de teclado».
+- **En el dispositivo** queda una copia (`localValue`) para tenerlas desde el arranque y sin conexión; se borra con
+  las demás al cambiar de cuenta (RF-US-31).
+
+### 6. Reglas
+- `keyboard-navigation` y `shortcuts` no importan nada fuera de su carpeta, salvo `valibot` en `shortcuts/shared/`.
+  Sus README no declaran «Depends on». ESLint ya lo controla por módulo; la regla de «`client/` sin framework» de
+  `anomalies` pasa a una lista con los tres.
+- Solo `src/frontend/app/keyboard/` importa los `client/` de los dos; el backend, solo `shortcuts/shared/`.
+- Fuera de los módulos no se escuchan teclas de toda la página: `useCountKeys` es la excepción, y respeta una tecla ya
+  usada.
+
+### 7. Cómo viene el código
+1. Copia de `packages/keyboard` a los dos módulos, con sus pruebas, nombres y comentarios en inglés.
+2. Se separa lo compartido: `layers` queda en `keyboard-navigation` y `combo` en `shortcuts`.
+3. Se corrigen los defectos medidos, cada uno con la prueba que lo muestra: Enter doble, tecla mantenida, lector de
+   códigos, Tab en una ventana.
+4. Se reemplaza lo que cambia: los comandos por la tabla y `data-shortcut`; la clase por el recuadro; las teclas que se
+   pueden elegir.
+5. Se saca lo que no se usa: `data-default`, `data-slash`, `data-page`, `data-arrows`, `data-card` y `data-dots`, y la
+   dependencia de Preact que declara sin usar.
+
+### 8. Pruebas
+| Dónde | Qué |
+|---|---|
+| Los dos módulos, `.ts` al 100 % | Las de la base, adaptadas, y las de cada RF-TE; con una aplicación inventada |
+| Entorno | `happy-dom` (MIT), librería nueva solo de desarrollo, en un PR propio (Constitución 8.6); solo para estos módulos |
+| Una página de HTML común, con Playwright | El ejemplo del README, sin `ui-kit` ni Preact |
+| `keyTable.test.ts` | Hasta ocho letras por pantalla, sin choques, sin teclas prohibidas |
+| Recorridos | Cada pantalla solo con el teclado; todo lo que se toca se alcanza; cada id de la tabla tiene su botón |
+| Visuales | La marca, las letras, «Otras cosas» y «Atajos de teclado», en los dos modos |
+
+`pnpm size` mide `js.keyboard` y falla si pasa de 8 KB o si entra en la primera carga.
+
+### 9. Dependencias y licencias
+Ninguna en producción: `valibot` (MIT) ya está. `happy-dom` (MIT) es de desarrollo. La base es del responsable.
+
+## Justificación
+- **Seguridad:** el teclado solo toca botones que la persona ya ve; los permisos y la huella los decide el servidor,
+  como siempre. Lo que llega de los atajos es poco, propio y acotado.
+- **Batería y datos:** nada corre sin una tecla; unos 8 KB, una vez, y solo en la computadora.
+- **Código para agentes:** la tabla es un archivo de datos; una tecla se cambia en una línea y un atajo se suma con un
+  atributo.
+- **KISS:** el atributo aprovecha lo que el botón ya sabe, en lugar de repetirlo en sesenta comandos.
+- **Reutilización:** cada módulo se copia solo; en HTML común alcanza con los atributos.
+
+## Lo que se pierde
+- El módulo y la aplicación anterior quedan separados.
+- Una acción sin botón a la vista (dentro de un menú cerrado) no tiene atajo si no trae su `run`.
+- Los atributos son un contrato que TypeScript no controla: lo cuidan los recorridos.
+- `happy-dom` no es un navegador: lo que depende del dibujo se prueba con Playwright.
+- Con un lector de pantalla, la marca del menú se anuncia por una región de avisos, no como foco.
+
+## Se revisa si
+- `js.keyboard` pasa de 8 KB, o la primera carga crece más de 1 KB.
+- La prueba en la notebook del local muestra que Alt y una letra no llega a la página.
+- Un segundo proyecto pide guardar las teclas igual: ahí se justifica una parte `server/`.
+- Chrome trae un recorrido con flechas que cubra la página entera.
