@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-teclado-z1-teclas/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
