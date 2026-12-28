@@ -45,7 +45,14 @@ export const BoardMoveButton = (props: BoardMoveButtonProps): JSX.Element | null
   };
   return (
     <>
-      <Button variant="soft" size="sm" class={styles.move} tip={tipOf(props, only)} onClick={onClick}>
+      <Button
+        variant="soft"
+        size="sm"
+        data-more
+        class={styles.move}
+        tip={tipOf(props, only)}
+        onClick={onClick}
+      >
         <Icon name="arrow-right" size="s" />
         {textOf(props.label, only)}
       </Button>

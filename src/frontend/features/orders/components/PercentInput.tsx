@@ -46,6 +46,7 @@ export const PercentInput = (props: PercentInputProps): JSX.Element => {
         value={text}
         inputMode="decimal"
         aria-label={props.label}
+        data-more=""
         onInput={(event) => {
           setText(event.currentTarget.value);
           if (props.isLive) props.onChange(parse(event.currentTarget.value));

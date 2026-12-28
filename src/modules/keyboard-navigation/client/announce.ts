@@ -13,9 +13,11 @@ const longest = 120;
 const nameOf = (element: HTMLElement): string =>
   (element.getAttribute("aria-label") ?? element.innerText).replace(/\s+/g, " ").trim().slice(0, longest);
 
+// Not role=status, which is what the host's own notices are.
 const newRegion = (): HTMLElement => {
   const region = document.createElement("div");
-  region.setAttribute("role", "status");
+  region.setAttribute("aria-live", "polite");
+  region.setAttribute("aria-atomic", "true");
   region.dataset["keyboardSaid"] = "";
   Object.assign(region.style, { position: "fixed", width: "1px", height: "1px", overflow: "hidden" });
   Object.assign(region.style, { clipPath: "inset(50%)", whiteSpace: "nowrap" });

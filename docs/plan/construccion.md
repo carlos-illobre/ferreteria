@@ -3317,7 +3317,7 @@ graph LR
   `MenuList`, `CalendarDays`) y el botón con el nombre en los renglones que abren algo (Historial, Ventas y Clientes).
 - **Pruebas:** visuales iguales; con Tab se abre un cliente, una venta y un producto del Historial.
 
-**J7 · Las flechas en Ferrebress** (RF-TE-01, RF-TE-12 a RF-TE-14, RF-TE-29, RF-TE-37; ADR-0058 §4) — M · pendiente
+**J7 · Las flechas en Ferrebress** (RF-TE-01, RF-TE-12 a RF-TE-14, RF-TE-29, RF-TE-37; ADR-0058 §4) — M · hecha
 - **Depende de:** J6.
 - **Dueña de:** `src/frontend/app/keyboard/` (`startKeyboard`, el aspecto de la marca, las letras del menú y la lista de «Otras cosas»),
   `key` en `app/menu.ts` y la medida `js.keyboard` en `pnpm size`.

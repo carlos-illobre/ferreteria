@@ -23,15 +23,17 @@ const isOnControl = (event: MouseEvent): boolean =>
 // The photo (a new one, tapping it) with the barcode button under it (RF-VE-10), with «Cambiar productos».
 const PhotoCol = ({ product }: { product: Product }): JSX.Element => {
   const catalog = useCatalog();
+  const tap = photoTap(product, () => (catalog.photoId.value = product.id));
   return (
     <span class={styles.photoCol}>
-      <Thumb src={thumbOf(product)} {...photoTap(product, () => (catalog.photoId.value = product.id))} />
+      <Thumb src={thumbOf(product)} {...tap} data-more={tap.tip} />
       {canDo("products.edit") && (
         <Button
           variant="plain"
           size="sm"
           isIcon
           icon="barcode"
+          data-more
           class={styles.barcode}
           label="Actualizar el código de barras"
           tip="Actualizar el código de barras"

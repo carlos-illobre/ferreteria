@@ -23,6 +23,12 @@ describe("menu", () => {
     expect(unopened.map(({ name }) => name)).toEqual([]);
   });
 
+  it("RF-TE-18: cada sección se abre con una letra sola, distinta de las demás", () => {
+    const keys = menu.map(({ key }) => key);
+    expect(keys.join("")).toMatch(/^[A-Z]{15}$/);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
   it("CU-22 RF-PN-01: Procesos va en «Más», después de Roles, y se abre con «Ver procesos»", () => {
     const ids = menu.map(({ id }) => id);
     const processes = menu.find(({ id }) => id === "processes");

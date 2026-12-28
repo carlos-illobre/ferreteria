@@ -32,20 +32,15 @@ export interface HeadActionsProps {
   help?: ComponentChildren;
 }
 
-const ActionButton = ({
-  action,
-  look,
-}: {
-  action: HeadAction;
-  look: "plain" | "phone" | "main";
-}): JSX.Element => (
-  <Button
-    variant={look === "plain" ? "plain" : "soft"}
-    size={look === "main" ? "md" : "sm"}
-    icon={action.icon}
-    class={look === "main" ? undefined : styles[look === "plain" ? "more" : "phone"]}
-    onClick={action.onClick}
-  >
+// The quiet ones say they may go in a list of «more» (ui-kit README, «Usable with the keyboard»).
+const looks = {
+  plain: { variant: "plain", size: "sm", class: styles.more, "data-more": true },
+  phone: { variant: "soft", size: "sm", class: styles.phone },
+  main: { variant: "soft", size: "md" },
+} as const;
+
+const ActionButton = ({ action, look }: { action: HeadAction; look: keyof typeof looks }): JSX.Element => (
+  <Button {...looks[look]} icon={action.icon} onClick={action.onClick}>
     {action.label}
   </Button>
 );

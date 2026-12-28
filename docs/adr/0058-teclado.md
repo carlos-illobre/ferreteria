@@ -84,7 +84,7 @@ Lo que lee del HTML, además de `role`, `aria-*`, `disabled` e `inert`:
 | `data-tabs` | Las pestañas |
 | `data-cancel` | En una ventana que pregunta, el botón que no lo hace: ahí empieza el cursor |
 | `data-own-keys` | Una parte que usa sus propias teclas (el dibujo de Procesos); Esc sale de ella |
-| `data-more` | Un botón del renglón o de la cabecera que va en «Otras cosas»; con texto, va delante de su nombre |
+| `data-more` | Un botón o una caja del renglón o de la cabecera que va en «Otras cosas»; con texto, ese es su nombre ahí |
 | `data-danger` | Con `data-more`: borra o quita algo |
 
 - **Enter es de uno solo:** con algo marcado, el módulo frena el del navegador. Tab, un clic o escribir sacan la marca.

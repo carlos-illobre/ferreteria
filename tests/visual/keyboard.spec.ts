@@ -1,0 +1,58 @@
+// RF-TE-11, RF-TE-18, RF-TE-19 (ADR-0058 §4): the approved look of the arrows' mark, the menu's letters and «Otras cosas».
+// Only the computer has them (RF-TE-01).
+import { expect, type Page, test } from "@playwright/test";
+import { isPhone } from "./isPhone";
+import { open, type OpenOptions } from "./open";
+import { shot } from "./shot";
+
+test.beforeEach(() => test.skip(isPhone(), "Only the computer has the keyboard's mark"));
+
+const openWithKeyboard = async (page: Page, path: string, options: OpenOptions): Promise<void> => {
+  await open(page, path, options);
+  await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
+};
+
+const press = async (page: Page, ...keys: string[]): Promise<void> => {
+  for (const key of keys) await page.keyboard.press(key);
+};
+
+for (const mode of ["light", "dark"] as const) {
+  test(`a row of Vender, ${mode}`, async ({ page }) => {
+    await openWithKeyboard(page, "/sell", { mode, ready: "Lo que lleva" });
+    await press(page, "ArrowDown", "ArrowDown");
+    await shot(page, "keyboard-sell");
+  });
+
+  test(`a customer, ${mode}`, async ({ page }) => {
+    await openWithKeyboard(page, "/customers", { mode, ready: "Herrería Hermanos Gómez" });
+    await press(page, "ArrowDown", "ArrowDown", "ArrowDown");
+    await shot(page, "keyboard-customers");
+  });
+
+  test(`a tab, ${mode}`, async ({ page }) => {
+    await openWithKeyboard(page, "/orders", { mode, ready: "Pedidos" });
+    await press(page, "ArrowRight");
+    await shot(page, "keyboard-tabs");
+  });
+
+  test(`the menu with its letters, ${mode}`, async ({ page }) => {
+    await openWithKeyboard(page, "/sell", { mode, ready: "Lo que lleva" });
+    await press(page, "Alt+0", "ArrowDown");
+    await expect(page.locator("[data-marked]")).toHaveAccessibleName("Listas de precios");
+    await shot(page, "keyboard-menu");
+  });
+
+  test(`«Otras cosas» in Vender, ${mode}`, async ({ page }) => {
+    await openWithKeyboard(page, "/sell", { mode, ready: "Lo que lleva" });
+    await press(page, "ArrowDown", "ArrowDown", "Alt+.");
+    await page.getByRole("menu", { name: "Otras cosas" }).waitFor();
+    await shot(page, "keyboard-more-sell");
+  });
+
+  test(`«Otras cosas» of a person, ${mode}`, async ({ page }) => {
+    await openWithKeyboard(page, "/admin", { mode, ready: "Quién puede entrar" });
+    await press(page, "ArrowDown", "ArrowDown", "Alt+.");
+    await page.getByRole("menu", { name: "Otras cosas" }).waitFor();
+    await shot(page, "keyboard-more-admin");
+  });
+}

@@ -65,6 +65,7 @@ export const DownloadMenu = ({ variant = "plain" }: { variant?: "plain" | "soft"
         variant={variant}
         size="sm"
         icon="download"
+        data-more
         onClick={(event) => setAnchor(event.currentTarget as Element)}
       >
         Bajar
