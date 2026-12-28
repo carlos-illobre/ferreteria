@@ -33,11 +33,11 @@ El ingreso es la dirección del sistema (`https://<dominio>/`). En la compu, si 
 
 ## Flujo — autorizar usuarios
 1. El correo del primer usuario se carga al instalar.
-2. Quien tiene el permiso «Autorizar correos» agrega o quita correos autorizados; quitar el de alguien con un rol
-   fijo pide «Quitar cuentas con rol fijo», exclusivo del SuperAdministrador. Un correo nuevo entra sin roles
-   (CU-19). Quitar un correo cierra sus sesiones, borra sus huellas y sus preferencias (colores y animaciones) y le quita sus roles; cada dispositivo de esa cuenta
-   borra lo que guardaba y vuelve al ingreso (RF-US-31). Nadie puede quitar su
-   propio correo.
+2. Quien tiene el permiso «Autorizar correos» agrega o quita correos autorizados; quitar el de alguien con un rol fijo
+   pide «Quitar cuentas con rol fijo», exclusivo del SuperAdministrador. Un correo nuevo entra sin roles (CU-19).
+   Quitar un correo cierra sus sesiones, borra sus huellas y sus preferencias (colores, animaciones y atajos) y le
+   quita sus roles; cada dispositivo de esa cuenta borra lo que guardaba y vuelve al ingreso (RF-US-31). Nadie puede
+   quitar su propio correo.
 
 ## Flujo — primer día
 1. El responsable instala el sistema con el correo del primer usuario (lo escribe dos veces), que tiene los roles
