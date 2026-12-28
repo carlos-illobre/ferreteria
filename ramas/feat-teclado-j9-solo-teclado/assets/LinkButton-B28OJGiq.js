@@ -1,0 +1,1 @@
+import{Si as e}from"./index-B6fY_1JY.js";var t={link:`_link_4f9xp_2`},n=({children:n,class:r=``,onClick:i})=>e(`button`,{type:`button`,class:`${t.link} ${r}`,onClick:i,children:n});export{n as t};
