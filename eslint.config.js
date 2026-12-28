@@ -147,30 +147,33 @@ const moduleLibraryRules = moduleNames.flatMap((name) => {
   ];
 });
 
-// ADR-0052 §5, §7: the anomalies module's client/ is DOM TypeScript without a framework: it imports only itself and its
-// shared/ (its tests also vitest). Only this module: other modules' client/ keep the rule above.
-const anomaliesClientImports = (isTest) => [
+// ADR-0052 §5, §7, ADR-0058 §6: the client/ of these modules is DOM TypeScript without a framework: it imports only
+// itself and its shared/ (its tests also vitest). Only these: other modules' client/ keep the rule above.
+const plainClients = ["anomalies", "keyboard-navigation", "shortcuts"];
+const plainClientImports = (isTest) => [
   "error",
   {
     patterns: [
       {
         regex: `^(?!\\./|\\.\\./shared/${isTest ? "|vitest$" : ""})`,
         message:
-          "The anomalies module's client/ imports only itself and its shared/, no framework (ADR-0052 §7).",
+          "This module's client/ imports only itself and its shared/, no framework (ADR-0052 §7, ADR-0058 §6).",
       },
       aboveModule,
     ],
   },
 ];
-const anomaliesClientRules = [
+const plainClientRules = [
   {
-    files: ["src/modules/anomalies/client/**/*.{ts,tsx}"],
+    files: plainClients.map((name) => `src/modules/${name}/client/**/*.{ts,tsx}`),
     ignores: moduleTests,
-    rules: { "no-restricted-imports": anomaliesClientImports(false) },
+    rules: { "no-restricted-imports": plainClientImports(false) },
   },
   {
-    files: ["src/modules/anomalies/client/**/*.test.ts"],
-    rules: { "no-restricted-imports": anomaliesClientImports(true) },
+    files: plainClients.flatMap((name) =>
+      ["*.test.ts", "*Fixtures.ts"].map((file) => `src/modules/${name}/client/**/${file}`),
+    ),
+    rules: { "no-restricted-imports": plainClientImports(true) },
   },
 ];
 
@@ -439,7 +442,7 @@ export default tseslint.config(
     rules: { "no-restricted-imports": moduleImports({ isShared: false, isTest: true }) },
   },
   ...moduleLibraryRules,
-  ...anomaliesClientRules,
+  ...plainClientRules,
   {
     // A test is a table of cases inside describe(): the function limit would only split the table.
     files: ["src/**/*.test.ts"],

@@ -142,7 +142,9 @@ Vitest, `x.test.ts` next to `x.ts`; each case names the RF or CU it comes from. 
 mode (`<folder>/<name>` resolves to `<folder>/mocks/<name>.ts` when it exists) and demands 100 % coverage
 of `src/backend`, `src/shared`, `src/frontend/lib/http`, every feature's `.ts` and the pieces `vitest.config.ts`
 lists, but the requests (`api.ts`, `<x>Api.ts`) and `mocks/`: the end-to-end tests cover those. No coverage ignore comments: untested code is deleted or gets the test
-of its requirement.
+of its requirement. Tests run in Node, without a page; a module whose code is all about the page
+(`keyboard-navigation`, `shortcuts`) asks for a simulated browser with `// @vitest-environment happy-dom` under the
+test's header (ADR-0058 §8). It draws nothing: what depends on sizes or on the browser's own keys goes in Playwright.
 
 ### A feature's data (model slice: `feedback`, `settings`)
 - `api.ts` calls `@lib/http` (`http.get`, `http.post`, `http.upload`; a failure is an `HttpError` with its `kind`); a

@@ -3279,7 +3279,7 @@ graph LR
   Z3 --> Z4
 ```
 
-**J1 · El navegador simulado de las pruebas y las reglas de los módulos** (ADR-0058 §6, §8, §9; Constitución 8.6) — XS · pendiente
+**J1 · El navegador simulado de las pruebas y las reglas de los módulos** (ADR-0058 §6, §8, §9; Constitución 8.6) — XS · hecha
 - **Depende de:** —
 - **Lee:** ADR-0058 §6 y §8; `eslint.config.js`, `package.json`, `TERCEROS.md`.
 - **Dueña de:** `happy-dom` como librería de desarrollo, con su licencia revisada; en `eslint.config.js`, la regla de «`client/` sin
