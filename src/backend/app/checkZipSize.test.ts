@@ -53,6 +53,17 @@ describe("checkZipSize", () => {
     await expect(checkZipSize(zip, { ...sheetLimits, unzippedBytes: 100 })).rejects.toThrow();
   });
 
+  it.each(["Index.zip", "copia/INDEX.ZIP", "Index/Document.iwa", "/index\\\\tables.iwa", "Ind\u0001ex.zip"])(
+    "RNF-30: a zip with %j, packed in its own way inside, cannot be measured: it is refused",
+    async (name) => {
+      await expect(measured({ name })).rejects.toThrow();
+    },
+  );
+
+  it("RF-LP-10: the names of an .xlsx's files are not taken for those", async () => {
+    await expect(measured({ name: "xl/worksheets/sheet1.xml" })).resolves.toBeUndefined();
+  });
+
   it("RNF-30: the files are measured together", async () => {
     const zip = lyingZip([{ content }, { content }]);
     const limits = { ...sheetLimits, unzippedBytes: content.length * 2 };

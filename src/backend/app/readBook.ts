@@ -17,27 +17,39 @@ export type SheetCell = string | number | null;
 export type SheetBook = { name: string; rows: SheetCell[][] }[];
 
 // CommonJS, run by `node -e`: it gets SheetJS by its path, the file (bytes, or a CSV's text) and the limits, and
-// answers the book. What a file has is counted here, before it is answered: the server never receives more.
+// answers the book. What a file has is counted here, before it is answered: the server never receives more. A row ends at
+// its last written cell: a sheet may say it is far wider, for one cell with a color, and those empty ones are not read.
 const readerCode = `
 process.once("message", ({ library, input, limits }) => {
   const { read, utils } = require(library);
   const isText = typeof input === "string";
-  const book = read(isText ? input : Buffer.from(input), { type: isText ? "string" : "buffer", sheetRows: limits.rows + 1 });
+  const book = read(isText ? input : Buffer.from(input), { type: isText ? "string" : "buffer", dense: true, sheetRows: limits.rows + 1 });
   const count = { tabs: 0, rows: 0, cells: 0, letters: 0 };
   const add = (what, many) => {
     count[what] += many;
     if (count[what] > limits[what]) throw new Error("Too many " + what + ".");
   };
+  const isEmpty = (cell) => !cell || cell.v === undefined || cell.v === null || cell.t === "e";
+  const rowReader = (sheet, from) => (r) => {
+    const cells = sheet["!data"][r] || [];
+    let end = cells.length;
+    while (end > from && isEmpty(cells[end - 1])) end -= 1;
+    if (end <= from) return [];
+    add("cells", end - from);
+    const range = { s: { r, c: from }, e: { r, c: end - 1 } };
+    const [row] = utils.sheet_to_json(sheet, { header: 1, raw: true, defval: null, range });
+    for (const cell of row) if (typeof cell === "string") add("letters", cell.length);
+    return row;
+  };
   const sheets = book.SheetNames.map((name) => {
     add("tabs", 1);
     add("letters", name.length);
-    const rows = utils.sheet_to_json(book.Sheets[name], { header: 1, raw: true, defval: null });
-    add("rows", rows.length);
-    for (const row of rows) {
-      add("cells", row.length);
-      for (const cell of row) if (typeof cell === "string") add("letters", cell.length);
-    }
-    return { name, rows };
+    const sheet = book.Sheets[name];
+    if (!sheet || !sheet["!ref"]) return { name, rows: [] };
+    const { s, e } = utils.decode_range(sheet["!ref"]);
+    add("rows", e.r - s.r + 1);
+    const readRow = rowReader(sheet, s.c);
+    return { name, rows: Array.from({ length: e.r - s.r + 1 }, (_, at) => readRow(s.r + at)) };
   });
   process.send(sheets, () => process.disconnect());
 });

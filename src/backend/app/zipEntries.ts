@@ -71,12 +71,21 @@ const entryAt = (zip: DataView, at: number): ZipEntry => {
   const listed = declaredAt(zip, at + 10, at + 46);
   const local = zip.getUint32(at + 42, true);
   checkHeader(zip, local, listed);
+  checkName(zip, local);
   return {
     isStored: listed.method === 0,
     packed: listed.packed,
     unpacked: listed.unpacked,
     start: local + 30 + zip.getUint16(local + 26, true) + zip.getUint16(local + 28, true),
   };
+};
+
+// What a Numbers file keeps its sheets in: packed again inside in a way of its own, so its real size cannot be measured
+// here, and SheetJS would open it. As SheetJS looks for them, in any folder; the name it believes is the header's.
+const checkName = (zip: DataView, local: number): void => {
+  const bytes = new Uint8Array(zip.buffer, zip.byteOffset + local + 30, zip.getUint16(local + 26, true));
+  const name = String.fromCharCode(...bytes).toLowerCase();
+  if (/\.iwa|index\.zip/.test(name.replace(/[^a-z.]/g, ""))) refuse("A Numbers file, not an .xlsx.");
 };
 
 // The end of the index: the last signature there is, wherever it is; cut short, the zip is broken.
