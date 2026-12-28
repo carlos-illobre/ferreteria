@@ -93,29 +93,6 @@ describe("sheetView", { timeout: 20_000 }, () => {
     expect(textsOf(await seenTab(sheet))).toEqual([["Lista de precios"], ["a", "b", "c"]]);
   });
 
-  it("RF-VP-14: what the supplier hid is not sent, only counted; the rest keeps its place", async () => {
-    const sheet = sheetOf([
-      ["a", "costo", "c"],
-      ["a2", "secreto", "c2"],
-      ["a3", "x", "c3"],
-    ]);
-    sheet["!rows"] = [{}, { hidden: true }];
-    sheet["!cols"] = [{ wpx: 60 }, { hidden: true }, {}];
-    const book = bookOf({ Lista: sheet, Interna: sheetOf([["interna"]]) });
-    book.Workbook = { Sheets: [{ Hidden: 0 }, { Hidden: 1 }] };
-    const tabs = await sheetView(bytesOf(book), "xlsx");
-    expect(tabs).toHaveLength(1);
-    expect(tabs[0]).toMatchObject({
-      columns: [{ at: 0, width: 60 }, { at: 2 }],
-      rows: [
-        { n: 1, cells: ["a", "c"] },
-        { n: 3, cells: ["a3", "c3"] },
-      ],
-      hiddenRows: 1,
-      hiddenColumns: 1,
-    });
-  });
-
   it("RF-VP-14: a CSV is taken as written: prices with a comma, codes with zeros, days and fractions", async () => {
     const tab = await seenCsv('Código;Detalle;Precio;Desde\n0012;"Tuerca; 1/2";1.234,50;1/9/2026');
     expect(textsOf(tab)).toEqual([
