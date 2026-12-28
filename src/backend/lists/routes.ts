@@ -5,15 +5,19 @@ import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
 import { audit } from "@backend/app/audit";
 import { saveFile } from "@backend/app/saveFile";
+import { canAny } from "@modules/access/shared/can";
 import { validBody } from "@modules/request-guard/server/validBody";
 import { importSheetSchema } from "@shared/lists/schemas";
 import { importSheet } from "./importSheet";
 import { listsData } from "./listsData";
+import { seenLists } from "./seenLists";
 
 export const routes = new Hono<AppEnv>()
-  .get("/lists", allow("lists.import"), async (c) =>
-    c.json(await listsData(c.var.db, c.var.filesDir, c.var.clock())),
-  )
+  .get("/lists", allow("lists.view"), async (c) => {
+    const { db, filesDir, clock, permissions } = c.var;
+    const canImport = canAny(permissions, ["lists.import"]);
+    return c.json(await (canImport ? listsData(db, filesDir, clock()) : seenLists(db, clock())));
+  })
   .post("/sheet", allow("lists.import"), async (c) =>
     c.json({ file: await saveFile(c, ["xlsx", "xls", "csv"]) }),
   )

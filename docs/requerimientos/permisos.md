@@ -20,7 +20,8 @@ muestran: quien tiene esos permisos los ve ahí.
 | Vender (P-04) | `sell.charge` | Vender | Armar una venta y cobrarla, también a cuenta corriente y con precio a mano. | — | — | CU-09 |
 | Productos y ficha (P-02, P-03) | `products.view` | Ver productos | Buscar productos y ver su ficha: precio, cómo se forma, stock, ubicación e historial. | — | — | CU-06, CU-07, CU-08 |
 | | `products.edit` | Cambiar productos | Asociar códigos de barras, sacar fotos, cambiar ubicación y mínimo, elegir el % de ganancia y dar de baja unidades, desde cualquier pantalla. | `products.view` | — | CU-06, CU-08, CU-11 |
-| Planillas e Historial (P-12, P-12b) | `lists.import` | Listas de precios | Ver las listas de cada proveedor, importar planillas y ver el historial de precios. | — | — | CU-04 |
+| Planillas e Historial (P-12, P-12b) | `lists.view` | Ver las planillas | Ver la última lista de cada proveedor, con sus precios, y buscar en ella. | — | — | CU-27 |
+| | `lists.import` | Listas de precios | Importar y descargar planillas, y ver el historial de precios. | `lists.view` | — | CU-04 |
 | Inventario (P-06) | `count.save` | Contar stock | Ver el avance del inventario y cargar lo contado. | — | — | CU-11 |
 | Recepción (P-07) | `receive.save` | Recibir mercadería | Sacar la foto del remito, revisarlo y sumar la mercadería al stock. | — | — | CU-13 |
 | Pedidos (P-08, P-09) | `orders.manage` | Pedidos | Ver, armar, mandar, cancelar y borrar pedidos a proveedores. | — | — | CU-12 |
