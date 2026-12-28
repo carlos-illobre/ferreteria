@@ -89,9 +89,9 @@ export const listenAccountRemoved = (listener: () => void): (() => void) =>
   listenServerEvent("accountRemoved", listener);
 
 // RF-US-24 (ADR-0047 §4): the event channel says this user's roles, or a role's permissions, changed: the account is
-// asked again. Returns the function that stops listening.
+// asked again, also when it may have been missed. Returns the function that stops listening.
 export const listenPermissionsChanged = (listener: () => void): (() => void) =>
-  listenServerEvent("permissionsChanged", listener);
+  listenServerEvent("permissionsChanged", listener, { onMissed: listener });
 
 // RF-US-02 on the computer (ADR-0031 §4): a new one-time code, drawn as its QR.
 export const saveComputerCode = async (): Promise<ComputerQr> => {

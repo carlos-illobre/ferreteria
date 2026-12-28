@@ -1,11 +1,12 @@
 // CU-24 part B (RF-TE-21, RF-TE-23, RF-TE-25): each screen answers its own letters, with the real server.
 import { expect, type Page, test } from "@playwright/test";
 import { pressAfter } from "./shortcutsPage";
-import { signedIn } from "./signedIn";
+import { keysInUse, signedIn } from "./signedIn";
 
 const open = async (page: Page, path: string): Promise<void> => {
   await signedIn(page, path);
   await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
+  await keysInUse(page);
 };
 
 // The letters over the screen's own buttons, without the ones of the whole app.
@@ -84,6 +85,7 @@ test("RF-TE-21 RF-TE-23: Ventas del día y caja and a customer: their windows op
   await page.keyboard.press("Escape");
   await page.goto("/customers");
   await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
+  await keysInUse(page);
   await page.locator("tbody tr").first().click();
   await expect(page).toHaveURL(/\/customer\//);
   await page.keyboard.press("Alt+r");

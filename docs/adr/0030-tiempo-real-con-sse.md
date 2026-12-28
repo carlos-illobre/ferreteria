@@ -26,6 +26,12 @@ Supuestos (RNF-20): `devices.concurrent` = 2, `battery.proxies`.
    los de ese usuario, al instante; antes de cada comentario el servidor vuelve a revisar la sesión, así que el
    bloqueo del celular a las 23:59 o una sesión vencida lo cierran en menos de 50 s. A una sesión cuya cuenta se
    quitó, el canal le manda `accountRemoved` y termina (ADR-0031 §5, RF-US-31).
+   - **Si se corta por la red,** el navegador lo abre de nuevo solo. **Si el servidor contesta otra cosa** (el 502 del
+     proxy durante un despliegue), el navegador lo cierra del todo y lo abre la aplicación (`reopening.ts`), solo con la
+     pantalla visible: espera hasta 2 s y cada vez el doble, con tope de 1 minuto y la mitad al azar, para que los
+     dispositivos no vuelvan juntos. Antes pregunta por la cuenta con un pedido chico, porque `EventSource` no dice por
+     qué lo rechazaron: con un 401 prueba una vez más y no insiste.
+   - **Al volver** pide lo que se pudo perder: el catálogo, los permisos, las copias de seguridad y los diagramas.
 2. Para mandar (escaneo, foto), el celular hace un `POST` común; el servidor lo reenvía a las laptops del
    **mismo usuario** con el canal abierto; la pantalla abierta decide si lo usa.
 3. **Presencia:** «celular conectado» = el celular del usuario tiene el canal abierto. El servidor la manda a los
@@ -39,7 +45,7 @@ Supuestos (RNF-20): `devices.concurrent` = 2, `battery.proxies`.
    `permissionsChanged` avisa a quien le cambiaron los permisos ([ADR-0047](0047-roles-y-permisos.md) §4).
 
 ## Justificación
-- **Batería y datos:** nada abierto con la pantalla apagada; ningún pedido periódico.
+- **Batería y datos:** nada abierto con la pantalla apagada; ningún pedido periódico con el canal abierto.
 - **Agentes y KISS:** API nativa del navegador; un módulo en el backend (`app/events.ts`) y uno en el
   cliente.
 
