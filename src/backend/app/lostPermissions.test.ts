@@ -81,7 +81,7 @@ describe("a permission just lost", () => {
     const { app, ask } = await world(["sell.charge", "count.save"]);
     await editRole(app, ["count.save"]);
     app.setNow("2026-12-16T15:02:00.000Z");
-    expect((await editRole(app, ["lists.import"], 2)).status).toBe(200);
+    expect((await editRole(app, ["lists.view", "lists.import"], 2)).status).toBe(200);
     expect(await ask("/api/count/save")).toBe(403);
     expect(await storedFailures(app)).toEqual([]);
     expect(await ask("/api/sell/charge")).toBe(403);
