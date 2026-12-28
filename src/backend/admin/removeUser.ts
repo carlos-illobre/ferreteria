@@ -2,7 +2,7 @@
 // fixed.removeAccount when it holds a fixed role (ADR-0047 §2), but never one's own, so someone can always sign in.
 // The user is kept (what it did still says who, ADR-0023 §6) without its roles: authorized again, it enters without
 // any. Its sessions end, but stay so that its devices learn the account was taken away and forget what they kept
-// (RF-US-31); its passkeys go (ADR-0031 §5), and its open screens stop getting events (ADR-0030).
+// (RF-US-31); its passkeys go (ADR-0031 §5), its shortcuts too (ADR-0058 §5), and its open screens stop getting events (ADR-0030).
 import type { Context } from "hono";
 import type { Kysely, Transaction } from "kysely";
 import { accessSetup } from "@backend/app/access";
@@ -22,6 +22,7 @@ const endAccess = async (trx: Transaction<Database>, userId: string, now: Date):
   await trx.updateTable("authorized_user").set({ removed_at: removedAt }).where("id", "=", userId).execute();
   await signin.endUserSessions(trx, userId, now);
   await removeUserRoles(trx, userId);
+  await trx.deleteFrom("user_shortcut").where("user_id", "=", userId).execute();
 };
 
 export const removeUser = async (c: Context<AppEnv>, { email }: UserEmail): Promise<AuthorizedUser[]> => {

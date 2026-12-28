@@ -3344,7 +3344,7 @@ graph LR
 - **Pruebas:** toca el botón de la ventana de arriba; apagado o ausente, nada; mantenido, una vez; lo que no se deshace
   recibe el foco y no el clic; AltGr no es Alt; las letras se piden al apretar Alt y se van al soltarlo o al perder el foco.
 
-**Z3 · Las teclas de cada persona, guardadas** (RF-TE-21, RF-TE-26, RF-TE-28, RF-TE-35, RNF-30; ADR-0058 §3 y §5) — S · pendiente
+**Z3 · Las teclas de cada persona, guardadas** (RF-TE-21, RF-TE-26, RF-TE-28, RF-TE-35, RNF-30; ADR-0058 §3 y §5) — S · hecha
 - **Depende de:** Z1.
 - **Dueña de:** `src/frontend/app/keyboard/keyTable.ts` con su prueba; la tabla `user_shortcut`, su migración, las rutas
   `settings/shortcuts` y su tipo de acción en `src/backend/settings/` y `src/shared/settings/`; los datos de prueba.

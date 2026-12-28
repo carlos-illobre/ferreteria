@@ -1,4 +1,4 @@
-// The table Configuración's person changes by hand, for the audit (RF-AU-05, ADR-0050 §2): their own preferences;
+// The tables Configuración's person changes by hand, for the audit (RF-AU-05, ADR-0050 §2): their own preferences and shortcuts;
 // whom it touched is who acted, so no target.
 import type { AuditTable } from "@backend/app/auditTables";
 
@@ -23,5 +23,15 @@ export const auditTables: Record<string, AuditTable> = {
     targetsOf: () => [],
     ignore: ["updated_at"],
     notPersonal: ["user_id", "is_motion_on", "palette", "color_mode"],
+  },
+  user_shortcut: {
+    key: ["user_id", "action"],
+    names: {
+      table: "Atajo de teclado",
+      fields: { user_id: "Persona", action: "Acción", keys: "Tecla", updated_at: "Cambiado" },
+    },
+    targetsOf: () => [],
+    ignore: ["updated_at"],
+    notPersonal: ["user_id", "action", "keys"],
   },
 };

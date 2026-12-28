@@ -1,4 +1,4 @@
-// What Configuración leaves in the audit (RF-AU-05, RF-AU-08; ADR-0050 §1 and §4): the person's own preferences,
+// What Configuración leaves in the audit (RF-AU-05, RF-AU-08; ADR-0050 §1 and §4): the person's own preferences and shortcuts,
 // before and after, done by anyone who signs in; the time they were saved is no change.
 import { describe, expect, it } from "vitest";
 import { entriesOf, phraseOf } from "@backend/app/auditLogFixtures";
@@ -6,7 +6,7 @@ import { postJson } from "@backend/app/postJson";
 import { testApp } from "@backend/app/testApp";
 import type { AuditEntrySummary } from "@modules/audit/shared/types";
 
-describe("the audit of the preferences", () => {
+describe("the audit of Configuración", () => {
   it("RF-AU-05: the first save and a change, with only what changed", async () => {
     const app = await testApp();
     await app.request(
@@ -33,5 +33,26 @@ describe("the audit of the preferences", () => {
       },
     ]);
     expect(phraseOf(first as AuditEntrySummary)).toBe("Cambió sus preferencias de colores y movimiento");
+  });
+
+  it("RF-AU-05, RF-TE-26: the shortcuts, only those that changed, each saying which action", async () => {
+    const app = await testApp();
+    const save = (choices: { action: string; keys: string | null }[]): Promise<Response> =>
+      app.request("/api/settings/shortcuts", postJson({ choices }));
+    const kept = { action: "sell.scan", keys: "Alt+Q" };
+    await save([kept, { action: "sell.charge", keys: "Alt+K" }]);
+    await save([kept, { action: "sell.charge", keys: "Alt+J" }]);
+    await save([kept, { action: "sell.charge", keys: "Alt+J" }]);
+    const entries = await entriesOf(app.db);
+    expect(entries.map(({ type }) => type)).toEqual([
+      "settings.shortcutsChanged",
+      "settings.shortcutsChanged",
+    ]);
+    const key = { user_id: app.userId, action: "sell.charge" };
+    expect(entries[1]?.changes).toMatchObject([
+      { table: "user_shortcut", key, kind: "delete", fields: { keys: ["Alt+K", null] } },
+      { table: "user_shortcut", key, kind: "insert", fields: { keys: [null, "Alt+J"] } },
+    ]);
+    expect(phraseOf(entries[0] as AuditEntrySummary)).toBe("Cambió sus atajos de teclado");
   });
 });
