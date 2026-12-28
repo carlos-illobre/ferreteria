@@ -1,5 +1,6 @@
 // RF-TE-05: where each arrow takes the mark. Three zones: the menu ([data-letters]), the tabs ([data-tabs]) and the
 // rows, everything else that can be marked. With a window open there is one zone: what is inside it.
+import { nextInColumns, nowInColumns } from "./columns";
 import { isUsable, openLayer } from "./layers";
 import { marked, marksIn } from "./marks";
 
@@ -74,8 +75,16 @@ const inLayer = (layer: Element, key: ArrowKey): Next => {
   return beside(marksIn(layer), key === "ArrowDown" ? 1 : -1);
 };
 
+// From the first column of the page, ← goes to the menu, as from any row.
+const besideColumns = (now: HTMLElement, key: ArrowKey): Next => {
+  const next = nextInColumns(now, key);
+  return !next && key === "ArrowLeft" && !openLayer() ? menuHome() : next;
+};
+
 // Where the arrow takes the mark; undefined: it stays where it is.
 export const nextMark = (key: ArrowKey): Next => {
+  const inColumns = nowInColumns();
+  if (inColumns) return besideColumns(inColumns, key);
   const layer = openLayer();
   if (layer) return inLayer(layer, key);
   const now = marked();

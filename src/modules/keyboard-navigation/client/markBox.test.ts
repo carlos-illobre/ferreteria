@@ -62,6 +62,16 @@ describe("the frame over what is marked", () => {
     expect(box().top).toBe("50px");
   });
 
+  it("follows it when a class moves it, with no animation", async () => {
+    draw(list);
+    at("a", 10, 28);
+    press("ArrowDown");
+    at("a", 10, 20);
+    byId("list").classList.add("isIn");
+    await seen();
+    expect(box().top).toBe("20px");
+  });
+
   it("at the edge of its list, its gap shows whole", () => {
     draw(list);
     at("a", 0, 0);

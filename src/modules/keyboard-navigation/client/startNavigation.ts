@@ -9,6 +9,7 @@ import { drawMarks } from "./markBox";
 import { mark, marked, openMarked, unmark } from "./marks";
 import { chooseByLetter, type MenuLetters, watchMenu } from "./menuLetters";
 import { type More, moreNow } from "./moreOf";
+import { watchMoreRows } from "./moreRows";
 import { createOneAction } from "./oneAction";
 import { keepTabInside } from "./tabInside";
 import { watchWindows } from "./windows";
@@ -94,7 +95,7 @@ export const startNavigation = ({ isOn, say, onMenu, drawMore }: NavigationSetup
   const isExtra = createOneAction();
   const windows = watchWindows(isOn);
   const menu = watchMenu(onMenu);
-  const stops = [drawMarks(), announceMarks(say), keepMark(), windows.stop, menu.stop];
+  const stops = [drawMarks(), announceMarks(say), keepMark(), watchMoreRows(isOn), windows.stop, menu.stop];
   const onFirst = (event: KeyboardEvent): void => {
     windows.setByKey(true);
     if (hasOwnKeys(event.target)) return;
@@ -107,8 +108,8 @@ export const startNavigation = ({ isOn, say, onMenu, drawMore }: NavigationSetup
     whenOn((event) => onLast(event, menu)),
     { signal },
   );
-  for (const moved of ["mousedown", "input", "focusin"])
-    addEventListener(moved, unmark, { signal, capture: true });
+  for (const moved of ["mousedown", "input"]) addEventListener(moved, unmark, { signal, capture: true });
+  addEventListener("focusin", ({ target }) => target !== marked() && unmark(), { signal, capture: true });
   addEventListener("mousedown", () => windows.setByKey(false), { signal, capture: true });
   return {
     stop: () => {

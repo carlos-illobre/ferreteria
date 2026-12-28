@@ -19,7 +19,7 @@ export const GoRow = ({
   class: className = "",
   onClick,
 }: GoRowProps): JSX.Element => (
-  <button type="button" class={`${styles.row} ${className}`} onClick={onClick}>
+  <button type="button" data-mark class={`${styles.row} ${className}`} onClick={onClick}>
     <Icon name={icon} class={styles.icon} />
     <span class={styles.text}>
       {children}

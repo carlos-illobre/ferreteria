@@ -15,6 +15,7 @@ const More = (): JSX.Element | null => {
       <Button
         variant="soft"
         icon="history"
+        data-more-rows
         isBusy={store.isLoading.value}
         onClick={() => void store.loadMore()}
       >
