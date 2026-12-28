@@ -51,7 +51,10 @@ test("CU-24 CU-09: una venta entera sin el mouse: buscar, precio, cantidad, clie
   await expect(customers.getByRole("searchbox")).toBeFocused();
   await page.keyboard.type("gómez");
   await expect(customers.getByRole("button", { name: /Herrería Hermanos Gómez/ })).toHaveCount(1);
-  await press(page, "ArrowDown", "Enter");
+  // Slower than a barcode reader, whose Enter opens nothing (RF-TE-14).
+  await press(page, "ArrowDown");
+  await page.waitForTimeout(80);
+  await press(page, "Enter");
   await expect(customers).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Herrería Hermanos Gómez/ })).toBeVisible();
 
