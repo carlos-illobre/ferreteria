@@ -48,7 +48,7 @@ export const DiagramCanvas = ({
   const source = mode === "edit" ? opening : xml;
   const model = useMemo(() => modelOf(source), [source]);
   return (
-    <div key={source} class={styles.drawing}>
+    <div key={source} class={styles.drawing} data-own-keys>
       <BpmnCanvas
         model={model}
         mode={mode}

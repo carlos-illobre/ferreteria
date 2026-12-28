@@ -67,6 +67,13 @@ describe("RF-TE-18: to the menu", () => {
     expect(markedId()).toBeUndefined();
   });
 
+  it("an arrow right after stays: the mark does not go back to the open section", async () => {
+    navigation.toMenu();
+    press("ArrowUp");
+    await drawn();
+    expect(markedId()).toBe("notes");
+  });
+
   it("when the page shows more sections, it goes to the open one among them", async () => {
     byId("tasks").removeAttribute("aria-current");
     onMenu = () =>
