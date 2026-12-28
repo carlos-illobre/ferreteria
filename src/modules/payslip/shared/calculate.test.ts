@@ -1,37 +1,9 @@
 // RF-RS-04 RF-RS-14 RF-RS-16 RF-RS-17: what is paid in an ordinary month, each concept against a sum done by hand.
 import { describe, expect, it } from "vitest";
-import { calculate } from "./calculate";
-import { paidConcepts, paidValues, proposedChoices, type CountingChoices } from "./commerceConcepts";
-import { categories, type Category } from "./commerceScale";
-import type { Concept, Employment, MonthFacts, MonthNews, Values, WorkedLine } from "./monthTypes";
+import { paidConcepts, paidValues } from "./commerceConcepts";
+import { categoryOf, centsOf, linesOf } from "./commerceMonth";
+import type { Concept, DatedValue, Values } from "./monthTypes";
 import { publishedCases } from "./publishedCases";
-
-const categoryOf = (id: string): Category => categories.find((one) => one.id === id) as Category;
-const usual: MonthNews = { absences: 0, extraMinutes50: 0, extraMinutes100: 0, holidays: 0 };
-const fiveYears: Employment = {
-  ...{ hours: 48, fullWeek: 48, seniorityFrom: "2021-12-01", startedOn: "2021-12-01", leftOn: null },
-};
-
-interface Asked {
-  employment?: Partial<Employment>;
-  news?: Partial<MonthNews>;
-  choices?: Partial<CountingChoices>;
-  month?: string;
-  values?: Values;
-  concepts?: Concept[];
-}
-
-const factsOf = (asked: Asked): MonthFacts => ({
-  month: asked.month ?? "2026-12",
-  employment: { ...fiveYears, ...asked.employment },
-  news: { ...usual, ...asked.news },
-  concepts: asked.concepts ?? paidConcepts({ ...proposedChoices, ...asked.choices }),
-  values: asked.values ?? paidValues(categoryOf("salesB")),
-});
-
-const linesOf = (asked: Asked = {}): WorkedLine[] => calculate(factsOf(asked)).lines ?? [];
-const centsOf = (asked: Asked = {}): Record<string, number> =>
-  Object.fromEntries(linesOf(asked).map(({ id, cents }) => [id, cents]));
 
 const paidIn = (name: string): Record<string, number> => {
   const lines = publishedCases.find((one) => one.name.startsWith(name))?.lines ?? [];
@@ -57,11 +29,16 @@ describe("calculate: an ordinary month", () => {
         const form = one.form.type === "monthly" ? { ...one.form, value: "recoverySum" } : one.form;
         return { ...one, id: one.id.replace("fixed", "recovery"), base, form };
       });
-    const may = (value: number): Values[string] => [{ from: "2026-05", until: "2026-05", value, source: "" }];
+    const may = (value: number): DatedValue[] => [{ from: "2026-05", until: "2026-05", value, source: "" }];
     const values: Values = {
-      ...paidValues(categoryOf("officeA")),
+      // The same rates and divisors, in that month.
+      ...Object.fromEntries(
+        Object.entries(paidValues(categoryOf("officeA"))).map(([id, [first]]) => [
+          id,
+          may(Number(first?.value)),
+        ]),
+      ),
       ...{ basic: may(110812200), fixedSum: may(10000000), recoverySum: may(2000000) },
-      yearRate: may(100),
     };
     const cents = centsOf({
       ...{ month: "2026-05", values, concepts: [...paidConcepts(), ...recovery] },
@@ -134,45 +111,5 @@ describe("calculate: what happened in the month", () => {
 
   it("RF-RS-14: an absence does not make the extra hours cheaper", () => {
     expect(centsOf({ news: { absences: 1, extraMinutes50: 360 } })).toMatchObject({ extra50: 6724105 });
-  });
-});
-
-describe("calculate: part of a week or of a month", () => {
-  it("RF-RS-14: half the hours, half the pay (LCT art. 92 ter); the extra hour costs the same", () => {
-    const cents = centsOf({ employment: { hours: 24 }, news: { extraMinutes50: 360, holidays: 1 } });
-    expect(cents).toMatchObject({ basic: 66154550, fixedSum: 5000000, extra50: 6724105, holiday: 2988491 });
-  });
-
-  it("RF-RS-14: starting on the 16th pays fifteen days, and its extra hours are still a whole month's", () => {
-    const cents = centsOf({
-      ...{
-        employment: { startedOn: "2026-12-16", seniorityFrom: "2026-12-16" },
-        news: { extraMinutes50: 60 },
-      },
-    });
-    // 1.323.091 ÷ 2 and 100.000 ÷ 2; (1.323.091 + 100.000) ÷ 200 × 1,5.
-    expect(cents).toMatchObject({ basic: 66154550, fixedSum: 5000000, extra50: 1067318 });
-  });
-
-  it("RF-RS-14: a month nobody worked in has no lines", () => {
-    expect(linesOf({ employment: { startedOn: "2027-01-01" } })).toEqual([]);
-  });
-});
-
-describe("calculate: what is missing", () => {
-  it("RF-RS-04 RF-RS-22: a month out of the scale says what is missing, and gives no amount", () => {
-    expect(calculate(factsOf({ month: "2027-06" }))).toEqual({ lines: null, missing: ["basic", "fixedSum"] });
-  });
-
-  it("RF-RS-04: a value nobody loaded is named once, though many lines need it", () => {
-    const values: Values = { ...paidValues(categoryOf("salesB")), yearRate: [] };
-    expect(calculate(factsOf({ values })).missing).toEqual(["yearRate"]);
-  });
-
-  it("ADR-0061 §2: a concept worked out on one that is not there is a mistake of the pack, not a zero", () => {
-    const concepts: Concept[] = [
-      { id: "lost", kind: "taxable", name: "Perdido", form: { type: "part", whole: 2 }, base: ["nowhere"] },
-    ];
-    expect(() => calculate(factsOf({ concepts }))).toThrow("nowhere");
   });
 });

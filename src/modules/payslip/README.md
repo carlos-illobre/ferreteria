@@ -35,5 +35,5 @@ is paid as worked. Vacations, the yearly bonus, a final settlement and the incom
 ## Files
 
 ```
-shared/   one function per file, named like it; tests next to them. publishedCases.ts: worked examples, only for tests
+shared/   one function per file, named like it; tests next to them. publishedCases.ts and commerceMonth.ts: only for tests
 ```
