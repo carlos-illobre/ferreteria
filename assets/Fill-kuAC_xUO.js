@@ -1,1 +1,0 @@
-import{Di as e,Ni as t,Oi as n,ji as r,pi as i}from"./index-DKjrDdGl.js";var a=({name:a,children:o})=>{let[s,c]=n(null);return e(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&t(i(r,{children:o}),s)};export{a as t};
