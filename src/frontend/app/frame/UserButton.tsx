@@ -1,23 +1,17 @@
 // CU-01: the signed-in user in the frame, with «Salir».
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Avatar, Icon, Menu, showToast } from "@modules/ui-kit/client/ui/index";
+import { Avatar, Icon, Menu } from "@modules/ui-kit/client/ui/index";
 import { session } from "../session";
 import { useGo } from "../useGo";
+import { useLeave } from "../useLeave";
 import styles from "./SidebarFoot.module.css";
-
-// «Salir»: the session ends (CU-01) and Ingreso opens.
-const logoutWith = (go: (screenId: string) => void) => (): void => {
-  session.signOut();
-  showToast({ text: "Saliste de Ferrebress", icon: "log-out" });
-  setTimeout(() => go("login"), 900);
-};
 
 export const UserButton = (): JSX.Element => {
   const { user } = session;
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const go = useGo();
-  const logout = logoutWith(go);
+  const logout = useLeave();
   return (
     <>
       <button

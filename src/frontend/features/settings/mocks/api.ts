@@ -19,5 +19,3 @@ export const listenLinkedPhone = (
 export const getPreferences = async (): Promise<Preferences | null> => null;
 
 export const savePreferences = async (preferences: Preferences): Promise<Preferences> => preferences;
-
-export const deleteSession = async (): Promise<void> => undefined;

@@ -53,10 +53,21 @@ const toIngreso = (): void => {
   if (!findScreen(location.pathname)?.isFrameless) location.replace(LOGIN);
 };
 
+// RNF-29: what the person leaves in the browser goes, whichever way they leave; answers once the catalog went too.
+const forgetWork = (): Promise<void> => {
+  whoIsIn.value = null;
+  dropFailures();
+  forgetKeptSale();
+  forgetKeptDrawing();
+  return forgetCatalog();
+};
+
 // S4 UI-17: «Salir» in another tab of this browser closed this session too: this tab leaves as well (not the sample
-// phone of the computer's Ingreso, the app in a frame).
+// phone of the computer's Ingreso, the app in a frame), forgetting its own sale and drawing, which each tab keeps apart.
 const otherTabs = signedOutElsewhere(LOGIN, () => {
-  if (isTopPage()) toIngreso();
+  if (!isTopPage()) return;
+  void forgetWork();
+  toIngreso();
 });
 
 // RF-US-07: the computer's Ingreso with a session goes on to the first screen, replacing the address. Not back from
@@ -84,12 +95,8 @@ const goHome = (): void => {
 // RF-US-31: the account was taken away (Administración): the device forgets what «Salir» would take (RNF-29), all
 // of it before leaving, and opens Ingreso. It may hear it from a request and from the event channel at once.
 const leaveRemoved = async (): Promise<void> => {
-  whoIsIn.value = null;
-  dropFailures();
   dropWaiting();
-  forgetKeptSale();
-  forgetKeptDrawing();
-  await forgetCatalog();
+  await forgetWork();
   if (isTopPage()) toIngreso();
 };
 // One listener, however many times the session loads.
@@ -163,11 +170,7 @@ const ensureLoaded = (): void => {
 const signOut = (): void => {
   otherTabs.tell();
   // S6 UI-4: nothing more is kept for the person while the screen is still up for a moment.
-  whoIsIn.value = null;
-  dropFailures();
-  forgetKeptSale();
-  forgetKeptDrawing();
-  void forgetCatalog();
+  void forgetWork();
   void sendWaiting()
     .then(deleteSession)
     .catch(() => undefined);
