@@ -77,8 +77,8 @@ measured by depth, as in `src/backend`. The exception is `bpmn` (ADR-0051 §1), 
 `shared/` also imports `saxen`; its `server/`, itself, its `shared/`, `valibot`, `saxen` and `kysely` (no `sql`); its
 `client/`, itself, its `shared/`, `preact` and `@preact/signals` (`.ts` and `.tsx`). `shared` → a module's `shared/`
 only; `frontend` → its `shared/` and `client/`; `backend` → its `shared/` and `server/`.
-The `client/` of `anomalies`, `keyboard-navigation` and `shortcuts` has no framework: only itself and its `shared/`
-(ADR-0052 §7, ADR-0058 §6). The two keyboard modules never import each other: only `src/frontend/app/keyboard/` joins
+The `client/` of `anomalies`, `keyboard-navigation`, `offline-queue` and `shortcuts` has no framework: only itself and its
+`shared/` (ADR-0052 §7, ADR-0058 §6, ADR-0060 §9). The two keyboard modules never import each other: only `src/frontend/app/keyboard/` joins
 their `client/`, and `features/shortcuts` takes `captureKey`.
 **Leaf modules** (ADR-0055 §1): a module with no `**Depends on:**` line in its README depends on no other module (a
 leaf, like `es-ar`). A module may also import the `shared/` of the leaf modules its README declares on that line
@@ -150,7 +150,8 @@ of `src/backend`, `src/shared`, `src/frontend/lib/http`, every feature's `.ts` a
 lists, but the requests (`api.ts`, `<x>Api.ts`) and `mocks/`: the end-to-end tests cover those. No coverage ignore comments: untested code is deleted or gets the test
 of its requirement. Tests run in Node, without a page; a module whose code is all about the page
 (`keyboard-navigation`, `shortcuts`) asks for a simulated browser with `// @vitest-environment happy-dom` under the
-test's header (ADR-0058 §8). It draws nothing: what depends on sizes or on the browser's own keys goes in Playwright.
+test's header (ADR-0058 §8). It draws nothing: what depends on sizes or on the browser's own keys goes in Playwright. A module that keeps things in the browser's
+database (`offline-queue`) tests it with `fake-indexeddb` (ADR-0060 §9).
 
 ### A feature's data (model slice: `feedback`, `settings`)
 - `api.ts` calls `@lib/http` (`http.get`, `http.post`, `http.upload`; a failure is an `HttpError` with its `kind`); a

@@ -3492,6 +3492,7 @@ otras etapas ([análisis §11](../analisis/sin-internet.md#11-etapas)) se planif
   sirve (ADR-0060 §11).
 - **La función queda apagada hasta SC7:** la enciende la preferencia, y la preferencia recién existe ahí. Hasta entonces,
   cobrar es lo de hoy.
+- **Una tarjeta puede ir en más de un PR chico,** en fila.
 - **El módulo no sabe nada de Ferrebress** (RF-SC-31).
 - **El aspecto está aprobado** (`docs/ux/lineamientos.md`, «Sin internet»). Lo que se vea distinto frena antes del PR.
 
@@ -3507,7 +3508,8 @@ graph LR
 **SC1 · El módulo en el dispositivo: guardar, cifrar y ordenar** (RF-SC-09, RF-SC-18, RF-SC-21, RF-SC-31; ADR-0060 §2, §3, §6 y §9) — M · pendiente
 - **Depende de:** —
 - **Lee:** ADR-0060; `src/modules/request-guard/README.md` como ejemplo de módulo.
-- **Dueña de:** `src/modules/offline-queue/{shared,client}` y su README: el contrato (lo que viaja y lo que contesta el
+- **Dueña de:** `fake-indexeddb`, librería solo de desarrollo, en un PR propio (Constitución 8.6);
+  `src/modules/offline-queue/{shared,client}` y su README: el contrato (lo que viaja y lo que contesta el
   servidor), cifrar, el almacén en IndexedDB, la llave partida, la hora y la entrada vacía de «Deshacer».
 - **Pruebas:** dos pestañas no repiten el orden; una entrada rota no frena a las demás; recargar conserva la llave y
   «Salir» la mata; reloj adelantado, atrasado y cambiado en el medio.
