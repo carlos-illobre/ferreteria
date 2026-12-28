@@ -44,8 +44,8 @@ test("NEW-21 RF-AN-05: un archivo cambiado desde la consola no corre en la pági
       new URL(entryFile).pathname,
     );
   await expect.poll(isEntryKeptWell).toBe(true);
-  // The other screens' files too, loaded apart.
-  await next.goto(`${site.origin}/catalog`);
+  // The other screens' files too, loaded apart. (Its report stays in Anomalías: not on the screens of screenError.spec.ts.)
+  await next.goto(`${site.origin}/orders`);
   await expect(next.getByRole("navigation", { name: "Menú" })).toBeVisible();
   expect(await isPlanted(next)).toBe(false);
 });
