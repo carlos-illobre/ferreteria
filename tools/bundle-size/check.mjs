@@ -13,7 +13,7 @@ import { gzipSync } from "node:zlib";
 const LIMIT = 100 * 1024;
 const EDITOR_LIMIT = 40 * 1024;
 const KEYBOARD_LIMIT = 8 * 1024;
-const MORE_LIMIT = 2 * 1024;
+const DRAWINGS_LIMIT = 2 * 1024;
 const dist = "dist/frontend";
 const html = readFileSync(join(dist, "index.html"), "utf8");
 const urls = [...html.matchAll(/(?:src|href)="([^"]+\.js)"/g)].map((match) => match[1]);
@@ -72,9 +72,9 @@ checkApart({
   rule: "ADR-0058 §8",
 });
 checkApart({
-  name: "La lista de «Otras cosas»",
-  measure: "js.keyboardMore",
-  chunks: ["MoreMenu"],
-  limit: MORE_LIMIT,
+  name: "Lo que dibuja el teclado",
+  measure: "js.keyboardDrawings",
+  chunks: ["KeyboardDrawings"],
+  limit: DRAWINGS_LIMIT,
   rule: "ADR-0058 §8",
 });

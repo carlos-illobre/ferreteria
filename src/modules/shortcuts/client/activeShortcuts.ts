@@ -2,8 +2,9 @@
 // the screen that is open or, with a window open, those that have their button in it.
 import { resolveKeymap } from "../shared/keymap";
 import { appPlace, type ShortcutAction } from "../shared/types";
-import { buttonOf, openWindow, useButton } from "./buttons";
-import { createOnePress, pressNow } from "./onePress";
+import { buttonOf, isOnlyFocused, openWindow } from "./buttons";
+import { keepTyped } from "./keepTyped";
+import { createOnePress } from "./onePress";
 import type { ShortcutsSetup } from "./startShortcuts";
 
 export interface ShownKey {
@@ -47,32 +48,34 @@ const createActionsNow = (setup: ShortcutsSetup): ActionsNow => {
   };
 };
 
-// keepTyped: what is in the box that has the cursor is kept, as when a click leaves it.
-export const createActive = (setup: ShortcutsSetup, keepTyped: () => void): ActiveShortcuts => {
-  const once = createOnePress();
+// signal: when it stops.
+export const createActive = (setup: ShortcutsSetup, signal: AbortSignal): ActiveShortcuts => {
+  const once = createOnePress(setup, signal);
   const actionsNow = createActionsNow(setup);
   const buttonNow = ({ id, isOfRow }: ShortcutAction, top: Element | null): HTMLElement | null => {
     const page = top ?? document.body;
     const within = isOfRow ? setup.row() : page;
     return within && page.contains(within) ? buttonOf(id, within) : null;
   };
-  const actOn = (action: ActionWithKeys, top: Element | null): boolean => {
-    const button = buttonNow(action, top);
-    if (!button) return runOwn(action, top);
+  const clickOnce = (button: HTMLElement, action: ActionWithKeys, at: number): void => {
+    const click = { combo: action.keys, at, isOfRow: action.isOfRow === true };
+    if (!action.isHarmless) {
+      if (once.isExtra(click)) return;
+      once.did(click);
+    }
     keepTyped();
-    useButton(button, action.isToButton === true);
-    return true;
+    button.click();
   };
   return {
     act: (combo, at) => {
       const top = openWindow();
       const action = actionsNow(top).find(({ keys }) => keys === combo);
       if (!action) return false;
-      const press = pressNow(setup, { combo, at, top });
-      if (once.isExtra(press)) return true;
-      const isDone = actOn(action, top);
-      if (isDone) once.did(press);
-      return isDone;
+      const button = buttonNow(action, top);
+      if (!button) return runOwn(action, top);
+      if (isOnlyFocused(button, action.isToButton)) button.focus();
+      else clickOnce(button, action, at);
+      return true;
     },
     shownNow: () => {
       const top = openWindow();

@@ -4,8 +4,8 @@ import type { JSX } from "preact";
 import { useLocation } from "preact-iso";
 import { useEffect, useState } from "preact/hooks";
 import type { More } from "@modules/keyboard-navigation/client/moreOf";
-import { LazyMore } from "./LazyMore";
-import { ShortcutLetters, type ShownLetter } from "./ShortcutLetters";
+import { LazyDrawings } from "./LazyDrawings";
+import type { ShownLetter } from "./ShortcutLetters";
 import { startKeyboard } from "./startKeyboard";
 
 export const KeyboardLayer = (): JSX.Element => {
@@ -15,10 +15,5 @@ export const KeyboardLayer = (): JSX.Element => {
   // What it lists is of the screen it was opened on.
   const { path } = useLocation();
   useEffect(() => setMore(null), [path]);
-  return (
-    <>
-      <LazyMore more={more} onClose={() => setMore(null)} />
-      {letters.length > 0 && <ShortcutLetters letters={letters} />}
-    </>
-  );
+  return <LazyDrawings more={more} letters={letters} onClose={() => setMore(null)} />;
 };

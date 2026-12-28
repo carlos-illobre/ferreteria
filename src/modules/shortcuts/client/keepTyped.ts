@@ -1,12 +1,10 @@
-// RF-TE-23: a click takes the cursor out of the box, and the browser then tells the box that its value changed. A
-// shortcut leaves the cursor where it is, so it tells the box itself, before doing anything.
-export const watchTyped = (signal: AbortSignal): (() => void) => {
-  let typed: EventTarget | null = null;
-  const options = { signal, capture: true };
-  addEventListener("input", ({ target }) => void (typed = target), options);
-  addEventListener("change", () => void (typed = null), options);
-  return () => {
-    typed?.dispatchEvent(new Event("change", { bubbles: true }));
-    typed = null;
-  };
+// RF-TE-23: a click takes the cursor out of the box, and the box then keeps what was typed. A shortcut takes it out and
+// puts it back, so the box keeps it, once, before anything else is done. What is searched is kept as it is typed.
+const keeps = 'input:not([type="search"], [role="combobox"]), textarea, select';
+
+export const keepTyped = (): void => {
+  const box = document.activeElement;
+  if (!(box instanceof HTMLElement) || !box.matches(keeps)) return;
+  box.blur();
+  box.focus({ preventScroll: true });
 };

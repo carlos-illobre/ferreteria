@@ -119,7 +119,7 @@ depende de él.
 - **RNF-22** `[OK]` Las fotos de remitos, facturas, hojas del cuaderno y comprobantes se pueden mandar
   al proveedor de IA. Datos personales: solo clientes (nombre, CUIT, deuda) y correos de los usuarios,
   guardados en el servidor propio.
-- **RNF-29** `[OK]` **Lo que queda en el navegador:** al «Salir» se borran del navegador la venta en curso
+- **RNF-29** `[OK]` **Lo que queda en el navegador:** al «Salir», desde cualquiera de sus botones, se borran del navegador la venta en curso
   (con su cliente y su deuda) y la copia del catálogo del dispositivo (con costos y stock); la sesión siguiente
   la baja entera otra vez (ADR-0029 §4). Lo mismo cuando se quita la cuenta de la sesión (RF-US-31), cuando entra otra cuenta en el dispositivo y, con lo
   que la cuenta ya no puede ver, cuando pierde un permiso (RF-US-24). Las respuestas de la API no se guardan en la caché del navegador. Un

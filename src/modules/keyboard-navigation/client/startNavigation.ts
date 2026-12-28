@@ -109,9 +109,9 @@ const createFirst = (letters: Letters, windows: Windows): { onDown: Handle; onUp
 };
 
 // RF-TE-11: the mark goes with a click, with what is written and when the cursor moves to something else.
-const unmarkOnMoves = (signal: AbortSignal): void => {
-  for (const moved of ["mousedown", "input"]) addEventListener(moved, unmark, { signal, capture: true });
-  addEventListener("focusin", ({ target }) => target !== marked() && unmark(), { signal, capture: true });
+const unmarkOnMoves = (first: AddEventListenerOptions): void => {
+  for (const moved of ["mousedown", "input"]) addEventListener(moved, unmark, first);
+  addEventListener("focusin", ({ target }) => target !== marked() && unmark(), first);
 };
 
 const openMore = (drawMore: NavigationSetup["drawMore"]): void => {
@@ -122,6 +122,7 @@ const openMore = (drawMore: NavigationSetup["drawMore"]): void => {
 export const startNavigation = ({ isOn, say, onMenu, drawMore }: NavigationSetup): Navigation => {
   const listening = new AbortController();
   const { signal } = listening;
+  const first = { signal, capture: true };
   const whenOn = (handle: (event: KeyboardEvent) => void) => (event: KeyboardEvent) => {
     if (isOn()) handle(event);
   };
@@ -138,15 +139,15 @@ export const startNavigation = ({ isOn, say, onMenu, drawMore }: NavigationSetup
     letters.stop,
   ];
   const { onDown, onUp } = createFirst(letters, windows);
-  addEventListener("keydown", whenOn(onDown), { signal, capture: true });
-  addEventListener("keyup", whenOn(onUp), { signal, capture: true });
+  addEventListener("keydown", whenOn(onDown), first);
+  addEventListener("keyup", whenOn(onUp), first);
   addEventListener(
     "keydown",
     whenOn((event) => onLast(event, menu)),
     { signal },
   );
-  unmarkOnMoves(signal);
-  addEventListener("mousedown", () => windows.setByKey(false), { signal, capture: true });
+  unmarkOnMoves(first);
+  addEventListener("mousedown", () => windows.setByKey(false), first);
   return {
     stop: () => {
       listening.abort();
