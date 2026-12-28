@@ -23,7 +23,7 @@ export const keyTable: KeyPlace[] = [
     { id: "sell.charge", name: "Cobrar", keys: "Alt+P" },
     { id: "sell.quantity", name: "Cantidad del renglón", keys: "Alt+N", isOfRow: true },
     { id: "sell.manualPrice", name: "Precio a mano", keys: "Alt+O", isOfRow: true },
-    { id: "sell.remove", name: "Sacar el renglón", keys: "Alt+X", isOfRow: true },
+    { id: "sell.remove", name: "Sacar el renglón", keys: "Alt+X", isOfRow: true, isInARow: true },
     { id: "sell.customer", name: "Cliente", keys: "Alt+C" },
     { id: "sell.payment", name: "Cómo paga", keys: "Alt+G" },
     { id: "sell.invoiceType", name: "Factura A o B", keys: null },
@@ -66,7 +66,7 @@ export const keyTable: KeyPlace[] = [
     { id: "order.scan", name: "Escanear", keys: "Alt+S" },
     { id: "order.quantity", name: "Cantidad del renglón", keys: "Alt+N", isOfRow: true },
     { id: "order.addSuggested", name: "Sumar todos los sugeridos", keys: "Alt+U" },
-    { id: "order.remove", name: "Sacar el renglón", keys: "Alt+X", isOfRow: true },
+    { id: "order.remove", name: "Sacar el renglón", keys: "Alt+X", isOfRow: true, isInARow: true },
   ]),
   keyPlace("invoices", "Facturas", [
     { id: "invoices.photo", name: "Fotografiar una factura", keys: "Alt+P" },

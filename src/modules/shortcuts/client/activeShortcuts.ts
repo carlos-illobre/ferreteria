@@ -58,7 +58,7 @@ export const createActive = (setup: ShortcutsSetup, signal: AbortSignal): Active
     return within && page.contains(within) ? buttonOf(id, within) : null;
   };
   const clickOnce = (button: HTMLElement, action: ActionWithKeys, at: number): void => {
-    const click = { combo: action.keys, at, isOfRow: action.isOfRow === true };
+    const click = { combo: action.keys, at, isInARow: action.isInARow === true };
     if (!action.isHarmless) {
       if (once.isExtra(click)) return;
       once.did(click);

@@ -14,8 +14,8 @@
   hoy ya recorre renglones y menú. También tiene defectos medidos: un Enter puede hacer dos cosas (abrir un renglón y
   cobrar) y una tecla mantenida repite ([analisis/teclado.md](../analisis/teclado.md)).
 - El teclado es un `client/` puro: no hay nada que decida el servidor, salvo guardar lo que cada persona eligió.
-- Supuestos de RNF-20: `js.keyboard` < 8 KB gzip los dos módulos juntos; la primera carga crece < 1 KB (hoy, 85,1 de
-  100).
+- Supuesto de RNF-20: `js.keyboard` < 8 KB gzip los dos módulos juntos. La primera carga crece 1,1 KB, medido (86,2 de
+  100). Se estimaba < 1 KB; revisado, no pide cambios, porque queda dentro del tope de RNF-12.
 
 ## Alternativas consideradas
 
@@ -103,6 +103,7 @@ interface ShortcutAction {
   name: string;               // what the list says
   keys: string | null;        // "Alt+P"; null: «Sin tecla»
   isOfRow?: boolean;          // its button is looked for in the row
+  isInARow?: boolean;         // done on one row after another on purpose: only a double tap is one too many
   isHarmless?: boolean;       // pressed twice by mistake it breaks nothing: it never waits
   isToButton?: boolean;       // no undo nor confirmation: the cursor goes to the button, Enter does it
   run?: () => void;           // only what has no button (go to the menu, «Otras cosas», undo)
@@ -122,8 +123,8 @@ startShortcuts(setup) → stop()
   apagado o guardando (`aria-busy`), no hace nada. Una ventana que se está cerrando (`inert`) ya no cuenta.
 - **Dos veces por error es una** (`onePress.ts`, con todos los números). Solo frena clics: lo que mueve el cursor,
   «Deshacer», el menú y las pestañas pasan siempre. Después de un atajo, una pantalla o una ventana que aparece no recibe
-  clics por 600 ms, contados desde que está, aunque tarde en llegar. La misma tecla espera 600 ms, o 250 ms si es de un
-  renglón. Escribir, hacer clic con el mouse o apretar Enter termina la espera.
+  clics por 600 ms, contados desde que está, aunque tarde en llegar. La misma tecla espera 600 ms, o 250 ms si saca
+  renglones (`isInARow`): pagar o cancelar dos seguidos por error es peor que esperar. Escribir, hacer clic con el mouse o apretar Enter termina la espera.
 - **Antes del clic** saca el cursor de la caja y lo devuelve: la caja guarda lo escrito una vez, como con el mouse.
 - **En una ventana,** Alt + P toca su botón `data-shortcut="window.main"`. Si ese botón es la única protección, lleva
   además `data-shortcut-ask` y solo recibe el cursor. También lo lleva «Cerrar la caja», que tiene «Deshacer».
@@ -215,7 +216,7 @@ Ninguna en producción: `valibot` (MIT) ya está. `happy-dom` (MIT) es de desarr
 - Con un lector de pantalla, la marca del menú se anuncia por una región de avisos, no como foco.
 
 ## Se revisa si
-- `js.keyboard` pasa de 8 KB, o la primera carga crece más de 1 KB.
+- `js.keyboard` pasa de 8 KB, o el teclado suma a la primera carga bastante más de los 1,1 KB medidos.
 - La prueba en la notebook del local muestra que Alt y una letra no llega a la página.
 - Un segundo proyecto pide guardar las teclas igual: ahí se justifica una parte `server/`.
 - Chrome trae un recorrido con flechas que cubra la página entera.

@@ -18,8 +18,8 @@ neither saves nor draws anything itself. Copy `src/modules/shortcuts/` as it is.
   goes on.
 - **Pressed twice by mistake, it does one thing.** Only a click is held back; what moves the cursor and what the table
   marks `isHarmless` (undo, going to a tab) always pass. After a shortcut, a screen or a window that appears takes no
-  click for 600 ms, counted since it is there: a screen that arrives late too. The same key waits 600 ms, or 250 ms on
-  the next row. Writing, a click of the mouse or Enter ends the wait. The numbers are in `onePress.ts`.
+  click for 600 ms, counted since it is there: a screen that arrives late too. The same key waits 600 ms, or 250 ms
+  if the table marks it `isInARow` (taking one row out after another). Writing, a click of the mouse or Enter ends the wait. The numbers are in `onePress.ts`.
 - **What was typed is kept first:** the cursor leaves the box and comes back before the button is clicked, as when a
   click takes it out.
 - **What has neither undo nor confirmation** (`isToButton`) only takes the cursor to its button: Enter does it.
@@ -71,7 +71,7 @@ const table: ShortcutPlace[] = [
     actions: [
       { id: "notes.find", name: "Find", keys: "Alt+B" },
       { id: "notes.save", name: "Save", keys: "Alt+P" },
-      { id: "notes.delete", name: "Delete", keys: "Alt+X", isOfRow: true },
+      { id: "notes.delete", name: "Delete", keys: "Alt+X", isOfRow: true, isInARow: true },
     ],
   },
 ];
@@ -101,7 +101,7 @@ startShortcuts({
 
 ```
 shared/   plain TypeScript (valibot only): the host's server may import it
-  types.ts          ShortcutAction { id, name, keys, isOfRow?, isToButton?, run? }, ShortcutPlace { id, name, actions },
+  types.ts          ShortcutAction { id, name, keys, isOfRow?, isInARow?, isToButton?, isHarmless?, run? }, ShortcutPlace { id, name, actions },
                     appPlace ("app": everywhere), Choice { action, keys }: only what a person changed
   combo.ts          comboOf(keyPress): one way to write a combination («Alt+K»)
   normalizeCombo.ts normalizeCombo(text): a combination written in any way, as comboOf writes it

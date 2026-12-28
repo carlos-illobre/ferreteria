@@ -1,5 +1,6 @@
 // CU-02 Administración (/admin): the approved look of the screen, its views, layers and states.
-import { test, type Locator, type Page } from "@playwright/test";
+import { test, type Page } from "@playwright/test";
+import { countdown } from "./countdown";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
 import { shot } from "./shot";
@@ -101,14 +102,6 @@ const confirmGate = async (page: Page, how: string): Promise<void> => {
   await page.getByRole("dialog").getByRole("button", { name: "Guardar", exact: true }).click();
   await page.getByRole("dialog", { name: "Confirmá que sos vos" }).waitFor();
 };
-// The countdown moves every second: its number keeps one width, so its centered sentence stays.
-const countdown = async (page: Page): Promise<Locator[]> => {
-  if (isPhone()) return [];
-  const left = page.getByText(/^El código cambia en/).locator("b");
-  await left.evaluate((number) => Object.assign(number.style, { display: "inline-block", width: "28px" }));
-  return [left];
-};
-
 test("confirm a change of power", async ({ page }) => {
   await confirmGate(page, "approved");
   await shot(page, "admin-confirm", { mask: await countdown(page) });

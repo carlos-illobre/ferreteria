@@ -1,0 +1,107 @@
+// RF-TE-02, RF-TE-04, RF-TE-38, CU-24: on every screen, whatever can be clicked is reached with Tab, and every row, section
+// and tab with the arrows. A new screen that is not here fails too.
+import { readdirSync, readFileSync } from "node:fs";
+import { expect, type Page, test } from "@playwright/test";
+import { missedByArrows, missedByTab, watchReach } from "./keyboardReach";
+import { tabAround, tabThrough, walkWithArrows } from "./keyboardWalks";
+import { signedIn } from "./signedIn";
+
+const openFirst = (selector: string) => (page: Page) => page.locator(selector).first().click();
+
+// Each screen by its route; the ones of one thing (a customer), from the list that opens them.
+const screens: Record<string, { from?: string; open?: (page: Page) => Promise<void> }> = {
+  "/sell": {},
+  "/lists": {},
+  "/catalog": {},
+  "/price-history": {},
+  "/product/:id": { from: "/price-history", open: openFirst("tbody [data-mark-main]") },
+  "/count": {},
+  "/receive": {},
+  "/orders": {},
+  "/order/:id": { from: "/orders", open: openFirst('[data-card^="P-"]') },
+  "/invoices": {},
+  "/sales": {},
+  "/customers": {},
+  "/customer/:id": { from: "/customers", open: openFirst("tbody [data-mark-main]") },
+  "/expenses": {},
+  "/reports": {},
+  "/anomalies": {},
+  "/admin": {},
+  "/roles": {},
+  "/audit": {},
+  "/processes": {},
+  "/secrets": {},
+  "/settings": {},
+  "/shortcuts": {},
+  "/feedback": {},
+};
+// Without the frame: only Tab goes over them.
+const frameless = { "/": "Continuar con Google", "/privacidad": "consultas@ejemplo.com" };
+
+const isLoaded = async (page: Page): Promise<void> => {
+  await page.locator("h1").first().waitFor();
+  await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
+};
+
+const go = async (page: Page, route: string): Promise<void> => {
+  await watchReach(page);
+  const { from = route, open } = screens[route] ?? {};
+  await signedIn(page, from);
+  await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
+  await isLoaded(page);
+  if (!open) return;
+  await open(page);
+  await page.waitForURL(new RegExp(route.replace(":id", ".")));
+  await isLoaded(page);
+};
+
+test("every screen of the application is here", () => {
+  const folder = "src/frontend/app/routes";
+  const files = readdirSync(folder).map((file) => readFileSync(`${folder}/${file}`, "utf8"));
+  const routes = files.flatMap((text) => /path: "([^"]+)"/.exec(text)?.[1] ?? []);
+  expect([...Object.keys(screens), ...Object.keys(frameless)].sort()).toEqual(routes.sort());
+});
+
+for (const route of Object.keys(screens)) {
+  test(`${route}: Tab gets to everything that can be clicked, and the arrows to every row`, async ({
+    page,
+  }) => {
+    await go(page, route);
+    // Again if something arrived while it walked.
+    await expect(async () => {
+      await tabThrough(page);
+      expect(await missedByTab(page)).toEqual([]);
+      await walkWithArrows(page);
+      expect(await missedByArrows(page)).toEqual([]);
+    }).toPass({ timeout: 25_000 });
+  });
+}
+
+for (const [route, ready] of Object.entries(frameless)) {
+  test(`${route}: Tab gets to everything that can be clicked`, async ({ page }) => {
+    await watchReach(page);
+    await page.goto(route);
+    await page.getByText(ready).first().waitFor();
+    await tabThrough(page);
+    expect(await missedByTab(page)).toEqual([]);
+  });
+}
+
+// RF-TE-08: a window of each kind, opened with the keyboard: Tab goes round inside and gets to all of it.
+for (const [route, button] of [
+  ["/customers", "Agregar un cliente"],
+  ["/sales", "Cargar ventas en papel"],
+  ["/sales", "Ver otro día"],
+  ["/expenses", "Anotar un costo fijo"],
+  ["/count", "Dar de baja unidades"],
+  ["/sell", "Reportar un error o una mejora"],
+] as const) {
+  test(`${route}, «${button}»: Tab gets to everything in the window`, async ({ page }) => {
+    await go(page, route);
+    await page.getByRole("button", { name: button }).focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("dialog").waitFor();
+    await tabAround(page);
+    expect(await missedByTab(page, "[role=dialog]")).toEqual([]);
+  });
+}
