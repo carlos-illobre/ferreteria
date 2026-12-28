@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/ci-recorridos-en-dos-partes/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
