@@ -101,6 +101,7 @@ interface ShortcutAction {
   name: string;               // what the list says
   keys: string | null;        // "Alt+P"; null: «Sin tecla»
   isOfRow?: boolean;          // its button is looked for in the row
+  isHarmless?: boolean;       // pressed twice by mistake it breaks nothing: it never waits
   isToButton?: boolean;       // no undo nor confirmation: the cursor goes to the button, Enter does it
   run?: () => void;           // only what has no button (go to the menu, «Otras cosas», undo)
 }
@@ -117,11 +118,13 @@ startShortcuts(setup) → stop()
 ```
 - El atajo busca su botón a la vista en la ventana de arriba: una caja recibe el cursor; un botón, el clic. Sin botón,
   apagado o guardando (`aria-busy`), no hace nada. Una ventana que se está cerrando (`inert`) ya no cuenta.
-- **Dos veces por error es una:** compara la hora de los eventos, sin relojes propios. Ignora la misma tecla dentro de
-  600 ms, y cualquier atajo dentro de 600 ms de uno que cambió la ventana, la pantalla o sacó el renglón.
-- **Antes del clic** le manda `change` a la caja con algo escrito, como hace el navegador cuando el clic la deja.
+- **Dos veces por error es una** (`onePress.ts`, con todos los números). Solo frena clics: lo que mueve el cursor,
+  «Deshacer», el menú y las pestañas pasan siempre. Después de un atajo, una pantalla o una ventana que aparece no recibe
+  clics por 600 ms, contados desde que está, aunque tarde en llegar. La misma tecla espera 600 ms, o 250 ms si es de un
+  renglón. Escribir, hacer clic con el mouse o apretar Enter termina la espera.
+- **Antes del clic** saca el cursor de la caja y lo devuelve: la caja guarda lo escrito una vez, como con el mouse.
 - **En una ventana,** Alt + P toca su botón `data-shortcut="window.main"`. Si ese botón es la única protección, lleva
-  además `data-shortcut-ask` y solo recibe el cursor.
+  además `data-shortcut-ask` y solo recibe el cursor. También lo lleva «Cerrar la caja», que tiene «Deshacer».
 - `captureKey(onKey)` apaga los atajos mientras se espera una tecla y devuelve la combinación o por qué no se puede.
 - **La tabla es una sola:** `src/frontend/domain/Shortcuts/keyTable.ts`, con las teclas de fábrica y el permiso que pide
   cada acción (`needs`); `myKeyTable` deja solo lo que la persona puede hacer. De ella salen las letras sobre los

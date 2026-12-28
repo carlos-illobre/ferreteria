@@ -5,7 +5,6 @@ import { comboOf } from "../shared/combo";
 import type { Choice, ShortcutPlace } from "../shared/types";
 import { type ActiveShortcuts, createActive, type ShownKey } from "./activeShortcuts";
 import { isCapturing } from "./capturing";
-import { watchTyped } from "./keepTyped";
 
 export interface ShortcutsSetup {
   // Read on each key: the shortcuts are only for the computer.
@@ -61,7 +60,7 @@ const createOnKeyDown = (
 export const startShortcuts = (setup: ShortcutsSetup): (() => void) => {
   const listening = new AbortController();
   const { signal } = listening;
-  const { act, shownNow } = createActive(setup, watchTyped(signal));
+  const { act, shownNow } = createActive(setup, signal);
   let isShown = false;
   const show = (): void => {
     isShown = true;

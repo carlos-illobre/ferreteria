@@ -36,12 +36,13 @@ it("RF-GE-02: a change made while «Reintentar» saves the one before is not tak
   vi.mocked(api.saveDraft).mockRejectedValueOnce(httpFailure("offline"));
   store.setDiscount(30);
   await settled();
-  const slow = Promise.withResolvers<Order>();
-  vi.mocked(api.saveDraft).mockReturnValueOnce(slow.promise).mockRejectedValueOnce(httpFailure("offline"));
+  const answer: { late?: (order: Order) => void } = {};
+  const slow = new Promise<Order>((done) => (answer.late = done));
+  vi.mocked(api.saveDraft).mockReturnValueOnce(slow).mockRejectedValueOnce(httpFailure("offline"));
   const retried = retry(lastToast());
   store.setDiscount(35);
   await settled();
-  slow.resolve(store.order.value);
+  answer.late?.(store.order.value);
   await retried;
   await retry(lastToast());
   expect(vi.mocked(api.saveDraft).mock.lastCall?.[0].discount).toBe(35);

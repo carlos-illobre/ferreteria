@@ -21,11 +21,12 @@ const draftColumns = [...columns, { label: "" }];
 export const OrderLinesTable = (): JSX.Element => {
   const order = useOrder();
   const { lines } = order.order.value;
+  const latest = lines.find((line) => line.productId === order.latestId.value) ?? lines.at(-1);
   if (!lines.length) return <EmptyOrder />;
   return (
     <Table columns={order.isDraft.value ? draftColumns : columns} class={styles.table}>
-      {lines.map((line, index) => (
-        <OrderLineRow key={lineKey(line)} line={line} isLatest={index === lines.length - 1} />
+      {lines.map((line) => (
+        <OrderLineRow key={lineKey(line)} line={line} isLatest={line === latest} />
       ))}
     </Table>
   );

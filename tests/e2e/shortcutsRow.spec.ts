@@ -18,9 +18,9 @@ test("the marked line, also after going to its quantity", async ({ page }) => {
   await page.keyboard.press("Alt+b");
   await page.keyboard.press("ArrowUp");
   await expect(silicona(page)).toHaveAttribute("data-marked", "");
-  await pressAfter(page, 700, "Alt+n");
+  await pressAfter(page, 100, "Alt+n");
   await expect(silicona(page).getByRole("textbox", { name: "Cantidad" })).toBeFocused();
-  await pressAfter(page, 700, "Alt+x");
+  await pressAfter(page, 100, "Alt+x");
   await expect(silicona(page)).toHaveCount(0);
   await expect(llave(page)).toHaveCount(1);
 });
@@ -40,10 +40,32 @@ test("the open line, with nothing marked", async ({ page }) => {
   await expect(llave(page)).toHaveCount(1);
 });
 
+test("from the search box, the last one added goes before the open one", async ({ page }) => {
+  await openSale(page);
+  await silicona(page).click({ position: { x: 500, y: 8 } });
+  await addToSale(page, "llave", /Llave/);
+  await page.keyboard.press("Alt+x");
+  await expect(llave(page)).toHaveCount(0);
+  await expect(silicona(page)).toHaveCount(1);
+});
+
+test("one more of a product that was there is the last one added", async ({ page }) => {
+  await openSale(page);
+  await page.getByPlaceholder("Buscá un producto para sumarlo").fill("silicona");
+  await page
+    .getByRole("option", { name: /Silicona acética/ })
+    .first()
+    .click();
+  await expect(silicona(page).getByRole("textbox", { name: "Cantidad" })).toHaveValue("2");
+  await page.keyboard.press("Alt+x");
+  await expect(silicona(page)).toHaveCount(0);
+  await expect(llave(page)).toHaveCount(1);
+});
+
 test("with the mark in the menu, none", async ({ page }) => {
   await openSale(page);
   await page.keyboard.press("Alt+0");
-  await pressAfter(page, 700, "Alt+x");
+  await pressAfter(page, 100, "Alt+x");
   await expect(lines(page)).toHaveCount(2);
 });
 
@@ -57,8 +79,8 @@ test("a draft order: the marked line, also after going to its quantity", async (
   const marked = page.locator("tbody tr[data-marked]");
   const name = (await marked.innerText()).split("\n")[0] as string;
   expect(first).not.toContain(name);
-  await pressAfter(page, 700, "Alt+n");
-  await pressAfter(page, 700, "Alt+x");
+  await pressAfter(page, 100, "Alt+n");
+  await pressAfter(page, 100, "Alt+x");
   await expect(lines(page).filter({ hasText: name })).toHaveCount(0);
   await expect(lines(page).first()).toContainText(first.split("\n")[0] as string);
 });

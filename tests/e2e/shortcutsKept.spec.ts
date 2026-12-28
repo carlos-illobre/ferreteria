@@ -19,15 +19,33 @@ test("RF-TE-23 RF-CO-05: Alt + P keeps the discount just typed before sending th
   await expect(page.getByText("No se pudo marcar como enviado")).toBeVisible();
   await expect(discount).toBeFocused();
   await page.getByRole("button", { name: "Reintentar" }).last().click();
-  await expect.poll(() => sent.length).toBeGreaterThan(2);
+  await expect.poll(() => sent.length).toBe(3);
   for (const change of sent) expect(change).toMatch(/^\/api\/orders\/draft .*27/);
 });
 
-test("RF-TE-26 RF-US-31: «Deshacer» after «Salir» does not bring the keys back to the device", async ({
+test("RF-TE-23 RF-CO-05: the discount goes once: the order is sent with it, and no false notice comes", async ({
   page,
 }) => {
+  await openKeyboard(page, "/order/P-0043");
+  const sent: string[] = [];
+  await page.route("**/api/orders/*", (route) => {
+    const request = route.request();
+    if (request.method() === "GET") return route.fallback();
+    sent.push(new URL(request.url()).pathname);
+    return route.fulfill({ json: {} });
+  });
+  const discount = page.locator("tbody").getByLabel("Descuento").first();
+  await discount.click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("22");
+  await page.keyboard.press("Alt+p");
+  await expect(page.getByText("Pedido marcado como enviado")).toBeVisible();
+  expect(sent).toEqual(["/api/orders/draft", "/api/orders/send"]);
+});
+
+// Nothing reaches the server: its session is of the other tests too.
+const changeKey = async (page: Page): Promise<void> => {
   await openKeyboard(page, "/shortcuts");
-  // Nothing reaches the server: its session is of the other tests too.
   await page.route("**/api/settings/shortcuts", (route) =>
     route.request().method() === "GET"
       ? route.continue()
@@ -42,6 +60,12 @@ test("RF-TE-26 RF-US-31: «Deshacer» after «Salir» does not bring the keys ba
   await page.getByRole("button", { name: "Cambiar la tecla de «Buscar»" }).first().click();
   await page.keyboard.press("Alt+q");
   await expect.poll(() => kept(page)).toContain("Alt+Q");
+};
+
+test("RF-TE-26 RF-US-31: «Deshacer» after «Salir» does not bring the keys back to the device", async ({
+  page,
+}) => {
+  await changeKey(page);
   await page
     .getByRole("button", { name: /usuario1/i })
     .first()
@@ -51,6 +75,18 @@ test("RF-TE-26 RF-US-31: «Deshacer» after «Salir» does not bring the keys ba
   await page.getByRole("button", { name: "Deshacer" }).click();
   await expect(page.getByRole("button", { name: "Deshacer" })).toHaveCount(0);
   expect(await kept(page)).toBeNull();
+});
+
+test("RF-TE-26 RF-US-31: leaving from Configuración takes the keys off the device", async ({ page }) => {
+  await changeKey(page);
+  await page
+    .getByRole("link", { name: "Configuración" })
+    .or(page.getByRole("button", { name: "Configuración" }))
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/settings$/);
+  await page.locator('[data-shortcut="app.signOut"]').click();
+  await expect.poll(() => kept(page)).toBeNull();
 });
 
 test("RF-TE-20: a key in the device's copy that is not allowed is not used", async ({ page }) => {

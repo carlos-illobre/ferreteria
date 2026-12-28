@@ -16,10 +16,12 @@ neither saves nor draws anything itself. Copy `src/modules/shortcuts/` as it is.
   key is the browser's.
 - **A held key acts once,** also if Alt comes up first. A key that was used is `defaultPrevented`; one that is nobody's
   goes on.
-- **Pressed twice by mistake, it does one thing.** The same key within 600 ms does nothing, nor does any other shortcut
-  within 600 ms of one that opened or closed a window, changed the screen or took the row out.
-- **What was typed is kept first:** the box that has the cursor gets its `change` event before the button is clicked, as
-  when a click leaves it.
+- **Pressed twice by mistake, it does one thing.** Only a click is held back; what moves the cursor and what the table
+  marks `isHarmless` (undo, going to a tab) always pass. After a shortcut, a screen or a window that appears takes no
+  click for 600 ms, counted since it is there: a screen that arrives late too. The same key waits 600 ms, or 250 ms on
+  the next row. Writing, a click of the mouse or Enter ends the wait. The numbers are in `onePress.ts`.
+- **What was typed is kept first:** the cursor leaves the box and comes back before the button is clicked, as when a
+  click takes it out.
 - **What has neither undo nor confirmation** (`isToButton`) only takes the cursor to its button: Enter does it.
 - **With a window open** (the last visible `[role=dialog]`, `[role=menu]` or `[aria-modal=true]`) only what has its
   button inside it works, and Alt + P is always `data-shortcut="window.main"`, its main button. If that button is the only

@@ -17,10 +17,30 @@ for (const gap of [120, 300])
     await expect(page).toHaveURL(/\/sell$/);
     await expect(page.getByRole("textbox", { name: "Cantidad" })).toHaveValue("2");
     expect(sent).toEqual([]);
-    await pressAfter(page, 700, "Alt+p");
+    await pressAfter(page, 900, "Alt+p");
     await expect(page.getByText(/^Cobrado ·/)).toBeVisible();
     await page.keyboard.press("Alt+z");
   });
+
+test("RF-TE-13: with a Vender that takes long to open, the second Alt + P does not charge as it appears", async ({
+  page,
+}) => {
+  await openKeyboard(page, "/sell");
+  await addPriced(page);
+  await openKeyboard(page, "/catalog");
+  await page.getByRole("button", { name: /^Silicona acética/ }).click();
+  await page.route("**/api/sell/sell*", async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+  const sent = await refuseSaves(page);
+  await page.keyboard.press("Alt+p");
+  await expect(page.getByPlaceholder("Buscá un producto para sumarlo")).toBeVisible();
+  await page.keyboard.press("Alt+p");
+  await pressAfter(page, 300, "Alt+p");
+  await expect(page.getByRole("textbox", { name: "Cantidad" })).toHaveValue("2");
+  expect(sent).toEqual([]);
+});
 
 test("RF-TE-13: Ventas del día: Alt + P twice opens the count of the cash and does not close it", async ({
   page,
