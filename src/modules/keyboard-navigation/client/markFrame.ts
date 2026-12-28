@@ -13,29 +13,35 @@ const cut = (a: Edges, b: Edges): Edges => ({
   bottom: Math.min(a.bottom, b.bottom),
 });
 
+const grow = ({ left, top, right, bottom }: Edges, by: number): Edges => ({
+  left: left - by,
+  top: top - by,
+  right: right + by,
+  bottom: bottom + by,
+});
+
 const cutsInside = (element: Element): boolean => {
   const { overflowX, overflowY } = getComputedStyle(element);
   return `${overflowX}${overflowY}`.replaceAll("visible", "") !== "";
 };
 
-const shownPart = (element: Element, frame: Edges): Edges => {
+// The frame goes out of what is marked by its gap: at the edge of what scrolls it, that much shows too.
+const shownPart = (element: Element, frame: Edges, gap: number): Edges => {
   let shown = frame;
   for (let up = element.parentElement; up && up !== document.body; up = up.parentElement)
-    if (cutsInside(up)) shown = cut(shown, up.getBoundingClientRect());
+    if (cutsInside(up)) shown = cut(shown, grow(up.getBoundingClientRect(), Math.max(gap, 0)));
   return shown;
 };
 
-const frameOf = (element: Element): Edges => {
-  const gap = parseFloat(getComputedStyle(element).getPropertyValue("--mark-gap")) || 0;
-  const { left, top, right, bottom } = element.getBoundingClientRect();
-  return { left: left - gap, top: top - gap, right: right + gap, bottom: bottom + gap };
-};
+const gapOf = (element: Element): number =>
+  parseFloat(getComputedStyle(element).getPropertyValue("--mark-gap")) || 0;
 
 const px = (value: number): string => `${value}px`;
 
 export const placeBox = (box: HTMLElement, element: Element): void => {
-  const frame = frameOf(element);
-  const shown = shownPart(element, frame);
+  const gap = gapOf(element);
+  const frame = grow(element.getBoundingClientRect(), gap);
+  const shown = shownPart(element, frame, gap);
   const hidden = [
     shown.top - frame.top,
     frame.right - shown.right,
