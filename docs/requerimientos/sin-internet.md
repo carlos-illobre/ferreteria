@@ -1,10 +1,9 @@
 # SC — Trabajar sin conexión en el mostrador
 
-Ampliación pedida por el responsable: el empleado del mostrador sigue vendiendo aunque se corte internet, y todo se
-actualiza solo al volver. Un corte típico: 4 horas, una vez por mes. Un solo local, una laptop y un celular, los dos
-con el mismo empleado. La computadora se apaga todos los días al cierre. Caso de uso:
-[CU-25](../casos-de-uso/CU-25-sin-internet.md). Mediciones, opciones técnicas,
-seguridad y etapas: [analisis/sin-internet.md](../analisis/sin-internet.md).
+Quien atiende el mostrador sigue vendiendo aunque se corte internet, y todo se actualiza solo al volver. Está pensado para
+un comercio chico: un local, con una computadora y un celular, y cortes de unas horas. Caso de uso:
+[CU-25](../casos-de-uso/CU-25-sin-internet.md). Mediciones, opciones técnicas, seguridad y etapas:
+[analisis/sin-internet.md](../analisis/sin-internet.md).
 
 **Tipos:** `[SI]` es lo que decidió el responsable. `[OK]` es un detalle resuelto con la opción más simple. Hasta que se
 construya cada etapa, vale lo de hoy (vender en papel, RF-VE-05).
@@ -30,10 +29,10 @@ llegó al servidor.
 ## Durante el corte
 
 - **RF-SC-06** `[SI]` **Se busca y se escanea en la copia del dispositivo,** con su precio y su stock. `[OK]` La
-  pantalla dice de cuándo son («Precios y stock de hoy, 10:42»). El stock que se muestra ya descuenta lo vendido en ese
+  pantalla dice de cuándo son («Precios y stock de las 10:40»). El stock que se muestra ya descuenta lo vendido en ese
   dispositivo.
 - **RF-SC-07** `[SI]` **Se cobra normalmente.** No aparece ninguna ventana ni un paso de más: arriba dice «Sin internet:
-  seguí vendiendo. 3 ventas guardadas en esta compu». `[OK]` La pantalla dice «Cobrado» recién cuando la venta quedó
+  seguí vendiendo», con cuántas ventas hay guardadas. `[OK]` La pantalla dice «Cobrado» recién cuando la venta quedó
   escrita en el disco. Si no se pudo escribir, dice «No se pudo guardar: anotala en papel» y la venta queda en pantalla.
 - **RF-SC-08** `[OK]` **«Deshacer» funciona igual** (RNF-08): dentro de esos segundos, la operación no sale.
 - **RF-SC-09** `[OK]` **Lo guardado aguanta** recargar la página, cambiar de pantalla, cerrar la pestaña, cerrar Chrome
@@ -41,8 +40,9 @@ llegó al servidor.
   ventana de incógnito ni que se rompa o se pierda la computadora.
 - **RF-SC-10** `[OK]` **La aplicación abre sin internet** en una computadora con la sesión abierta: recargar o cambiar de
   pantalla no corta el trabajo.
-- **RF-SC-32** `[SI]` **Entrar necesita internet, solo por un minuto.** La computadora se apaga cada noche y su sesión
-  termina (RF-US-05). `[OK]` Si el corte agarra la apertura, o si se apaga durante un corte, se comparten los datos del
+- **RF-SC-32** `[SI]` **Entrar necesita internet, solo por un minuto.** Si la computadora se apagó o se cerró
+    Chrome, la sesión terminó (RF-US-05). `[OK]` Si el corte agarra la apertura, o si se apaga durante un corte, se
+  comparten los datos del
   celular hasta entrar. Cuando ya se puede cortar, la pantalla lo dice: «Listo: podés seguir sin internet». Sin señal en
   el celular, papel.
 - **RF-SC-11** `[OK]` **Hay un tope de 12 horas** desde el último contacto con el servidor, que se cambia en
@@ -51,7 +51,8 @@ llegó al servidor.
   los datos del celular, o papel. **El tope es para vender, no para mandar:** lo guardado sale igual al día siguiente.
 - **RF-SC-12** `[OK]` **Lo guardado se ve:** tocar el aviso abre la lista, con la hora, qué es y el importe, para no
   volver a cargar a mano una venta que ya está.
-- **RF-SC-33** `[OK]` **Al cierre con algo sin mandar:** la lista dice «Si apagás la compu no se pierden: salen cuando
+- **RF-SC-33** `[OK]` **Apagar la computadora con algo sin mandar:** la lista dice «Si apagás la compu no se pierden:
+  salen cuando
   vuelvas a entrar», y cómo mandarlas ya (compartir un minuto los datos del celular). El navegador no deja mostrar un
   texto propio al apagar, así que el aviso está a la vista todo el corte. **Hasta que salgan, esas ventas están solo en
   esa computadora:** no van en la copia de seguridad de ese día.
@@ -76,7 +77,7 @@ llegó al servidor.
 - **RF-SC-16** `[OK]` **Solo queda sin registrar, «para revisar» en Anomalías,** lo que el servidor no puede registrar
   por su cuenta: la persona ya no tiene el permiso; el producto o el cliente ya no existe; lo que se corrige no está; o
   los datos no tienen sentido; o pasaron más de 30 días desde que se hizo. Quien tiene «Resolver anomalías» elige
-  «Registrar igual» o «No registrar», de a una o todas juntas, con un comentario. «No registrar» avisa lo que deja: el
+  «Registrar igual» o «No registrar», con un comentario si quiere. «No registrar» avisa lo que deja: el
   producto salió y la plata entró, así que el stock y la caja no van a coincidir. **Una operación nunca frena a las que
   siguen.**
 - **RF-SC-17** `[OK]` **Lo guardado se borra del dispositivo solo cuando el servidor contestó** que lo registró o que lo
@@ -139,15 +140,14 @@ llegó al servidor.
 | Leer fotos con IA | No | La IA está afuera | — |
 | Planillas, precios, % de ganancia para todos | No | Cambian los precios de todos y salen de archivos nuevos | — |
 | Marcar un pedido como enviado | No | Es administración: puede esperar | — |
-| Bloquear o editar clientes, facturas, costos fijos | No | Pueden esperar 4 horas | — |
+| Bloquear o editar clientes, facturas, costos fijos | No | Pueden esperar unas horas | — |
 | Reportes, Anomalías, Actividad, Procesos | No | Se calculan o viven en el servidor | — |
 | Administración, Roles, Claves | No | Cambian lo que puede hacer cada persona: el servidor las tiene que ver en el momento | — |
 | Entrar desde cero | No | Lo verifican Google y el servidor (RF-US-01) | — |
 
 ## Reglas aprobadas que cambian
 
-El responsable cambió las dos `[SI]` al pedir la ampliación: «La idea es que el empleado que está en el mostrador pueda
-seguir vendiendo aunque haya cortes de internet y que se actualice solo». Rigen desde que se construye la etapa 1.
+El responsable aprobó cambiar las dos `[SI]`. Rigen desde que se construye la etapa 1.
 
 | Regla | Hoy | Queda |
 |---|---|---|

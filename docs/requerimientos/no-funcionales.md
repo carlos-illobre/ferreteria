@@ -16,7 +16,7 @@ depende de él.
   obligaciones fiscales quedan fuera.
 - **RNF-06** `[SI]` **Todas** las funciones están disponibles en el celular y en la laptop. Excepción: el
   uso con el teclado (las flechas y los atajos) es solo de la laptop (RF-TE-01).
-- **RNF-07** `[OK]` En el MVP **no se imprime nada**: la ferretería no tiene impresora. Ninguna pantalla
+- **RNF-07** `[OK]` En el MVP **no se imprime nada**: no se supone que haya una impresora. Ninguna pantalla
   ofrece imprimir (ni comprobantes, ni pedidos, ni resúmenes, ni reportes). Excepción, cuando se construya:
   los recibos de sueldo, que se firman en papel (RF-RS-41).
 - **RNF-08** `[SI]` **Deshacer solo donde tiene sentido:** las acciones que no se revierten con el mismo
@@ -29,8 +29,8 @@ depende de él.
   reducir movimiento).
 
 ## Uso y volumen
-- **RNF-10** `[OK]` Uso a la vez: **1 laptop + 1 celular**. Local abierto de **lunes a viernes, de 9 a
-  17**. Una venta cada 10 minutos (unas **50 por día**), **7 renglones** por venta. **20 proveedores**
+- **RNF-10** `[OK]` Supuestos de un comercio chico (RNF-20). Uso a la vez: **1 laptop + 1 celular**. Abierto de **lunes a
+  viernes, de 9 a 17**. Una venta cada 10 minutos (unas **50 por día**), **7 renglones** por venta. **20 proveedores**
   con lista; productos sin límite conocido (supuesto: hasta **50.000**, 20 listas del tamaño promedio de
   las muestras). **10 fotos** de documentos por día.
 
@@ -44,10 +44,10 @@ depende de él.
   | Abrir la aplicación ya instalada | < 1,5 s |
   | Leer la foto de un documento | < 15 s |
 - **RNF-12** `[SI]` Primera carga (marco + pantalla de entrada): **< 100 KB gzip de JS** (ADR-0006).
-- **RNF-13** `[OK]` Datos móviles: el plan es **del empleado**. El celular usa el wifi del local
-  (estable; el 4G también anda bien adentro). Objetivo: **< 100 MB por mes** de la aplicación fuera
+- **RNF-13** `[OK]` Datos móviles: el plan puede ser **de quien usa el celular**, así que se cuidan. Lo normal es el wifi
+  del local. Objetivo: **< 100 MB por mes** de la aplicación fuera
   del wifi.
-- **RNF-14** `[OK]` Batería: el celular se carga en el local y su uso depende del empleado. La
+- **RNF-14** `[OK]` Batería: la
   aplicación **no trabaja en segundo plano**: sin conexiones abiertas ni consultas periódicas cuando no
   está en pantalla, y apaga la cámara apenas deja de usarla. *Por qué:* cuesta poco cumplirlo y evita
   que la batería dependa del diseño.
