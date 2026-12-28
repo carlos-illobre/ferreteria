@@ -1,4 +1,5 @@
 // CU-03 RF-AN-02 RF-CO-08 RF-LP-02
+import { isAskingParser } from "../parserRequestActions";
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useNavigate } from "@lib/router/useNavigate";
@@ -102,6 +103,9 @@ export const ResolveButtons = ({ anomaly, comment, onDone }: ResolveButtonsProps
         isWide={Boolean(onDone)}
         isBusy={isBusy}
         isDisabled={isWaitingComment(anomaly, comment)}
+        mainShortcut="anomalies.solve"
+        // RF-TE-24: it opens a public request, with neither undo nor confirmation.
+        isMainAsked={isAskingParser(anomaly)}
         onMain={fix}
         onOther={other.onOther}
       />

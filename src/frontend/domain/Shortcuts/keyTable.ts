@@ -31,10 +31,10 @@ export const keyTable: KeyPlace[] = [
   ]),
   keyPlace("lists", "Planillas", [{ id: "lists.choose", name: "Elegir archivo", keys: "Alt+P" }]),
   keyPlace("catalog", "Productos", [
-    { id: "catalog.sell", name: "Agregar a la venta", keys: "Alt+P", isOfRow: true, needs: ["sell.charge"] },
+    { id: "catalog.sell", name: "Agregar a la venta", keys: "Alt+P", needs: ["sell.charge"] },
     { id: "catalog.find", name: "Buscar", keys: "Alt+B" },
     { id: "catalog.scan", name: "Escanear", keys: "Alt+S" },
-    { id: "catalog.order", name: "Sumar al pedido", keys: "Alt+U", isOfRow: true, needs: ["orders.manage"] },
+    { id: "catalog.order", name: "Sumar al pedido", keys: "Alt+U", needs: ["orders.manage"] },
   ]),
   keyPlace("price-history", "Historial", [{ id: "price-history.find", name: "Buscar", keys: "Alt+B" }]),
   keyPlace("product", "Ficha del producto", [

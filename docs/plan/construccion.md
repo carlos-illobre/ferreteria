@@ -3351,7 +3351,7 @@ graph LR
 - **Pruebas:** hasta ocho letras por pantalla, sin choques ni teclas prohibidas; nadie guarda atajos de otra persona; los
   topes; quitar la cuenta los borra; queda en la actividad.
 
-**Z4 · Las letras sobre los botones** (RF-TE-21 a RF-TE-25, RF-TE-27, RF-TE-37; ADR-0058 §3 y §4) — M · pendiente
+**Z4 · Las letras sobre los botones** (RF-TE-21 a RF-TE-25, RF-TE-27, RF-TE-37; ADR-0058 §3 y §4) — M · hecha
 - **Depende de:** J7, Z2 y Z3.
 - **Dueña de:** `data-shortcut` en los botones de cada pantalla, las letras a la vista y prender `shortcuts` en
   `src/frontend/app/keyboard/`.

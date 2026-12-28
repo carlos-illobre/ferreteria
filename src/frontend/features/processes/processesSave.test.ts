@@ -31,6 +31,12 @@ describe("saving", () => {
     expect(store.isSaving.value).toBe(false);
   });
 
+  it("RF-TE-23: asked again while it is being saved, it is saved once", async () => {
+    const store = await editing("receive");
+    await Promise.all([store.save(), store.save()]);
+    expect(api.saveDiagram).toHaveBeenCalledTimes(1);
+  });
+
   it("RF-PN-06: with nothing changed nothing is sent", async () => {
     const store = await editing("receive");
     store.edited.value = null;

@@ -16,6 +16,7 @@ export const SalesHeadActions = (): JSX.Element => {
               {
                 label: "Cargar ventas en papel",
                 icon: "calendar-clock" as const,
+                shortcut: "sales.paper",
                 isMain: true,
                 help: "Carga juntas las ventas que se anotaron en papel en un día (por ejemplo, sin luz o sin internet), a mano o desde una foto del cuaderno.",
                 onClick: () => (layer.value = { kind: "paper" }),
@@ -25,6 +26,7 @@ export const SalesHeadActions = (): JSX.Element => {
         {
           label: "Ver otro día",
           icon: "history",
+          shortcut: "sales.otherDay",
           help: "Muestra las ventas y la caja de un día anterior.",
           onClick: (event) => (dayAnchor.value = event.currentTarget as HTMLElement),
         },

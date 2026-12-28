@@ -37,6 +37,7 @@ const Shoot = (): JSX.Element => {
         title="También con la computadora"
         hint="Con su cámara, o una foto ya guardada: se lee igual"
         readingText="Leyendo el remito…"
+        fileShortcut="receive.upload"
         onManual={receive.manual}
         // The camera above already says the 80 % (RF-GE-08): said once.
         spend={aiSpend.value === "near" ? "ok" : aiSpend.value}

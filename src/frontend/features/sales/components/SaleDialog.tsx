@@ -23,12 +23,18 @@ const Foot = ({ sale }: { sale: DaySale }): JSX.Element => {
   // RF-US-22: with «Anular y devolver».
   const start = !sale.voidNote && canDo("sales.void") && (
     <>
-      <Button variant="danger" icon="ban" onClick={() => (layer.value = { kind: "void", saleId: sale.id })}>
+      <Button
+        variant="danger"
+        icon="ban"
+        data-shortcut="sales.void"
+        onClick={() => (layer.value = { kind: "void", saleId: sale.id })}
+      >
         Anular
       </Button>
       <Button
         variant="soft"
         icon="undo-2"
+        data-shortcut="sales.return"
         onClick={() => (layer.value = { kind: "return", saleId: sale.id })}
       >
         Devolver productos

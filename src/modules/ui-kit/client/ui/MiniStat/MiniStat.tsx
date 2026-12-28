@@ -1,4 +1,5 @@
 // A sunken box with a quiet label over its value.
+import { dataOf } from "../dataOf/dataOf";
 import type { ComponentChildren, JSX } from "preact";
 import styles from "./MiniStat.module.css";
 
@@ -20,6 +21,8 @@ export interface MiniStatProps {
   ariaLabel?: string | undefined;
   onClick?: ((event: MouseEvent) => void) | undefined;
   class?: string | undefined;
+  // Passed to the button (data-shortcut…).
+  [data: `data-${string}`]: string | boolean | undefined;
 }
 
 const classOf = ({ size, isRound, onClick, class: className = "" }: MiniStatProps): string =>
@@ -55,6 +58,7 @@ export const MiniStat = (props: MiniStatProps): JSX.Element => {
       class={classOf(props)}
       data-tip={props.tip}
       aria-label={props.ariaLabel}
+      {...dataOf(props)}
       onClick={props.onClick}
     >
       <Parts {...props} />

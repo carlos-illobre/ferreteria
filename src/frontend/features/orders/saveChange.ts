@@ -16,5 +16,8 @@ const intentOf = (before: Order, after: Order): Promise<Order> => {
 
 let queue: Promise<void> = Promise.resolve();
 
+// The changes made so far were sent.
+export const changesSent = (): Promise<void> => queue;
+
 export const saveChange = (before: Order, after: Order): Promise<void> =>
   (queue = queue.then(() => saveOrRetry(() => intentOf(before, after), orderSaveTexts)));

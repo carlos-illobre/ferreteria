@@ -67,7 +67,15 @@ export const DropZone = (): JSX.Element => {
           O tocá para elegirla. Excel (.xlsx, .xls) o .csv: reconoce solo de qué proveedor es.
         </span>
       </span>
-      <Button variant="primary" icon="folder-open" class={styles.pick} data-mark-main onClick={picker.open}>
+      <Button
+        variant="primary"
+        icon="folder-open"
+        class={styles.pick}
+        data-mark-main
+        // Alt + P is the question's while there is one (VatAsk).
+        data-shortcut={lists.side.value === "vat" ? undefined : "lists.choose"}
+        onClick={picker.open}
+      >
         Elegir archivo
       </Button>
       <HowTo />

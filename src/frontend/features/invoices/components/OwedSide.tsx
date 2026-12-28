@@ -14,6 +14,7 @@ export const OwedSide = (): JSX.Element => {
       variant="primary"
       size="lg"
       icon="camera"
+      data-shortcut="invoices.photo"
       isBlock
       onClick={() => (invoices.isAdding.value = true)}
     >

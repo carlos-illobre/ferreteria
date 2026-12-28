@@ -1,7 +1,7 @@
 // ADR-0006: the first load (frame + entry screen) must stay under 100 KB of gzipped JS.
 // Reads the built index.html and adds up the JS it loads right away (entry and modulepreload). The mocks of the
 // sample phone (app/demo/demoMocks.ts, ADR-0046 §7) come in a file of their own, never in that first load.
-// RF-TE-37, ADR-0058 §8: js.keyboard, the file apart with the keyboard modules (app/keyboard/KeyboardLayer.tsx), stays
+// RF-TE-37, ADR-0058 §8: js.keyboard, the files apart with the keyboard modules (app/keyboard/KeyboardLayer.tsx), stay
 // under 8 KB gzip and out of the first load.
 // RNF-20, ADR-0051 §10 (RF-PN-21): js.bpmnEditor, the file apart with the BPMN editor and viewer that Procesos loads
 // with import() when a diagram opens (features/processes/components/DiagramCanvas.tsx), stays under 40 KB gzip
@@ -13,6 +13,7 @@ import { gzipSync } from "node:zlib";
 const LIMIT = 100 * 1024;
 const EDITOR_LIMIT = 40 * 1024;
 const KEYBOARD_LIMIT = 8 * 1024;
+const MORE_LIMIT = 2 * 1024;
 const dist = "dist/frontend";
 const html = readFileSync(join(dist, "index.html"), "utf8");
 const urls = [...html.matchAll(/(?:src|href)="([^"]+\.js)"/g)].map((match) => match[1]);
@@ -36,15 +37,18 @@ if (total > LIMIT) {
   process.exit(1);
 }
 
-// A part that comes in a file of its own, out of the first load, and under its limit.
-const checkApart = ({ name, measure, chunk, limit, rule }) => {
-  const isChunk = (file) => new RegExp(`^${chunk}-.*\\.js$`).test(basename(file));
-  const found = readdirSync(join(dist, "assets")).find(isChunk);
-  if (!found || files.some(isChunk)) {
+// A part that comes in files of its own, out of the first load, and under its limit.
+const checkApart = ({ name, measure, chunks, limit, rule }) => {
+  const isChunk = (file) => new RegExp(`^(${chunks.join("|")})-.*\\.js$`).test(basename(file));
+  const found = readdirSync(join(dist, "assets")).filter(isChunk);
+  if (found.length !== chunks.length || files.some(isChunk)) {
     console.error(`${name} tiene que venir en un archivo aparte, fuera de la primera carga.`);
     process.exit(1);
   }
-  const size = gzipSync(readFileSync(join(dist, "assets", found))).length;
+  const size = found.reduce(
+    (sum, file) => sum + gzipSync(readFileSync(join(dist, "assets", file))).length,
+    0,
+  );
   console.log(`${name} (${measure}): ${kb(size)} gzip (límite ${kb(limit)})`);
   if (size > limit) {
     console.error(`${name} pasa el límite del ${rule}.`);
@@ -55,14 +59,22 @@ const checkApart = ({ name, measure, chunk, limit, rule }) => {
 checkApart({
   name: "El editor de diagramas",
   measure: "js.bpmnEditor",
-  chunk: "DiagramCanvas",
+  chunks: ["DiagramCanvas"],
   limit: EDITOR_LIMIT,
   rule: "ADR-0051 §10",
 });
 checkApart({
   name: "El teclado",
   measure: "js.keyboard",
-  chunk: "KeyboardLayer",
+  // capturing: what the shortcuts share with the screen that changes them.
+  chunks: ["KeyboardLayer", "capturing"],
   limit: KEYBOARD_LIMIT,
+  rule: "ADR-0058 §8",
+});
+checkApart({
+  name: "La lista de «Otras cosas»",
+  measure: "js.keyboardMore",
+  chunks: ["MoreMenu"],
+  limit: MORE_LIMIT,
   rule: "ADR-0058 §8",
 });

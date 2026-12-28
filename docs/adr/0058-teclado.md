@@ -55,7 +55,8 @@ src/modules/shortcuts/
     types             ShortcutAction, ShortcutPlace, Choice
     combo             normalizeCombo, comboOf
     allowed           whyNotAllowed(combo): "browser" | "navigation" | "shape" | null
-    keymap            resolveKeymap(table, choices), clashOf, swapKeys
+    keymap            resolveKeymap(table, choices)
+    swapKeys          clashOf, swapKeys(table, choices, asked)
     choicesSchema     what the host's route receives, with its limits
   client/  browser TypeScript, no framework
     startShortcuts    the only entry
@@ -111,13 +112,16 @@ interface ShortcutsSetup {
   table: ShortcutPlace[];
   choices: Choice[];                         // { action, keys | null }: only what the person changed
   place: () => string;                       // the screen that is open
-  row: () => Element | null;                 // Ferrebress: navigation.marked(), or the last line added
+  row: () => Element | null;                 // Ferrebress: marked, with the cursor, open, or the last one added
   showKeys: (keys: { button: Element; keys: string }[]) => void;   // Alt is down; []: it is up
 }
 startShortcuts(setup) → stop()
 ```
-- El atajo busca su botón a la vista en la ventana de arriba: una caja recibe el cursor; un botón, el clic. Sin botón o
-  apagado, no hace nada.
+- El atajo busca su botón a la vista en la ventana de arriba: una caja recibe el cursor; un botón, el clic. Sin botón,
+  apagado o guardando (`aria-busy`), no hace nada. Una ventana que se está cerrando (`inert`) ya no cuenta.
+- **Dos veces por error es una:** compara la hora de los eventos, sin relojes propios. Ignora la misma tecla dentro de
+  600 ms, y cualquier atajo dentro de 600 ms de uno que cambió la ventana, la pantalla o sacó el renglón.
+- **Antes del clic** le manda `change` a la caja con algo escrito, como hace el navegador cuando el clic la deja.
 - **En una ventana,** Alt + P toca su botón `data-shortcut="window.main"`. Si ese botón es la única protección, lleva
   además `data-shortcut-ask` y solo recibe el cursor.
 - `captureKey(onKey)` apaga los atajos mientras se espera una tecla y devuelve la combinación o por qué no se puede.
@@ -180,7 +184,9 @@ startShortcuts(setup) → stop()
 | Recorridos | Cada pantalla solo con el teclado; todo lo que se toca se alcanza; cada id de la tabla tiene su botón |
 | Visuales | La marca, las letras, «Otras cosas» y «Atajos de teclado», en los dos modos |
 
-`pnpm size` mide `js.keyboard` y falla si pasa de 8 KB o si entra en la primera carga.
+`pnpm size` mide `js.keyboard` (los dos módulos y lo que los une) y falla si pasa de 8 KB o si entra en la primera
+carga. La lista de «Otras cosas», que es de Ferrebress y no de los módulos, viene aparte (`js.keyboardMore`, menos de
+2 KB) con la primera tecla que se aprieta: así quien usa solo el mouse no la baja, y Alt + . la encuentra lista.
 
 ### 9. Dependencias y licencias
 Ninguna en producción: `valibot` (MIT) ya está. `happy-dom` (MIT) es de desarrollo. La base es del responsable.

@@ -44,6 +44,7 @@ export const CustomersDesktop = (): JSX.Element => {
           value={customers.query.value}
           placeholder="Buscá un cliente por nombre"
           inputProps={{ controls: "customers-table" }}
+          data-shortcut="customers.find"
           onInput={customers.search}
         />
         <WhoHelp />

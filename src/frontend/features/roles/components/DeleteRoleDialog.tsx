@@ -22,6 +22,8 @@ export const DeleteRoleDialog = (): JSX.Element | null => {
   const foot = (
     <OverlayFoot back={{ onClick: close }}>
       <Button
+        data-shortcut="window.main"
+        data-shortcut-ask
         variant="dangerStrong"
         icon="trash-2"
         isBusy={store.isSaving.value}

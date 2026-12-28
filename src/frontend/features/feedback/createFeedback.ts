@@ -12,6 +12,8 @@ export interface Feedback extends Selection<Report> {
   // The capture shown big: its report and its place among the report's captures.
   zoom: Signal<{ report: Report; index: number } | null>;
   shown: ReadonlySignal<Report[]>;
+  // Those being marked as done, until the backend answers.
+  marking: Set<string>;
 }
 
 export const createFeedback = (items: Report[]): Feedback => {
@@ -29,6 +31,7 @@ export const createFeedback = (items: Report[]): Feedback => {
     kind,
     zoom: signal(null),
     shown,
+    marking: new Set(),
     ...createSelection(shown, items[0]?.id ?? null),
   };
 };

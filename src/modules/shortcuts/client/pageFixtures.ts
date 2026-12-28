@@ -48,8 +48,16 @@ export const draw = (html: string): string[] => {
 
 export const byId = (id: string): HTMLElement => document.getElementById(id) as HTMLElement;
 
+// Each key comes a second after the one before, unless soon() says how many ms.
+let now = 0;
+let gap: number | null = null;
+export const soon = (ms: number): void => void (gap = ms);
+
 const send = (type: string, init: KeyboardEventInit): KeyboardEvent => {
   const event = new KeyboardEvent(type, { bubbles: true, cancelable: true, ...init });
+  now += gap ?? 1000;
+  gap = null;
+  Object.defineProperty(event, "timeStamp", { value: now });
   (document.activeElement as Element).dispatchEvent(event);
   return event;
 };

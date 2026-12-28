@@ -13,13 +13,24 @@ export interface ToastStackProps {
   undoLabel?: string;
   retryLabel?: string;
   closeLabel?: string;
+  // The data-shortcut of the last «Deshacer».
+  undoShortcut?: string | undefined;
 }
 
-type Labels = Required<ToastStackProps>;
+type Labels = Required<Omit<ToastStackProps, "undoShortcut">>;
 
 // The toast's button: it runs, then the toast goes away.
-const ToastButton = ({ action, onDone }: { action: ToastAction; onDone: () => void }): JSX.Element => (
+const ToastButton = ({
+  action,
+  shortcut,
+  onDone,
+}: {
+  action: ToastAction;
+  shortcut?: string | undefined;
+  onDone: () => void;
+}): JSX.Element => (
   <Button
+    data-shortcut={shortcut}
     size="sm"
     class={styles.undo}
     onClick={() => {
@@ -56,10 +67,12 @@ const undoOf = ({ onUndo, undoneText }: ToastItem, label: string): ToastAction |
 const ToastBody = ({
   toast,
   labels,
+  undoShortcut,
   hide,
 }: {
   toast: ToastItem;
   labels: Labels;
+  undoShortcut: string | undefined;
   hide: () => void;
 }): JSX.Element => {
   if (toast.failure)
@@ -77,13 +90,19 @@ const ToastBody = ({
     <>
       <ToastLead toast={toast} />
       <span class={styles.text}>{toast.text}</span>
-      {undo && <ToastButton action={undo} onDone={hide} />}
+      {undo && <ToastButton action={undo} shortcut={undoShortcut} onDone={hide} />}
       {toast.action && <ToastButton action={toast.action} onDone={hide} />}
     </>
   );
 };
 
-const Toast = ({ toast, labels }: { toast: ToastItem; labels: Labels }): JSX.Element => {
+interface ToastProps {
+  toast: ToastItem;
+  labels: Labels;
+  undoShortcut: string | undefined;
+}
+
+const Toast = ({ toast, labels, undoShortcut }: ToastProps): JSX.Element => {
   const [isIn, setIsIn] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useExit(ref, { isIn: styles.isIn, isOut: styles.isOut, ms: 260 });
@@ -100,7 +119,7 @@ const Toast = ({ toast, labels }: { toast: ToastItem; labels: Labels }): JSX.Ele
       class={`${styles.toast} ${look} ${isIn ? styles.isIn : ""}`}
       role={toast.failure ? "alert" : "status"}
     >
-      <ToastBody toast={toast} labels={labels} hide={hide} />
+      <ToastBody toast={toast} labels={labels} undoShortcut={undoShortcut} hide={hide} />
     </div>
   );
 };
@@ -109,10 +128,19 @@ export const ToastStack = ({
   undoLabel = "Deshacer",
   retryLabel = "Reintentar",
   closeLabel = "Cerrar",
-}: ToastStackProps): JSX.Element => (
-  <div class={styles.stack}>
-    {toastList.value.map((toast) => (
-      <Toast key={toast.id} toast={toast} labels={{ undoLabel, retryLabel, closeLabel }} />
-    ))}
-  </div>
-);
+  undoShortcut,
+}: ToastStackProps): JSX.Element => {
+  const lastUndo = toastList.value.findLast(({ onUndo }) => onUndo);
+  return (
+    <div class={styles.stack}>
+      {toastList.value.map((toast) => (
+        <Toast
+          key={toast.id}
+          toast={toast}
+          labels={{ undoLabel, retryLabel, closeLabel }}
+          undoShortcut={toast === lastUndo ? undoShortcut : undefined}
+        />
+      ))}
+    </div>
+  );
+};

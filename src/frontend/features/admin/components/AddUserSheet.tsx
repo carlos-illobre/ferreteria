@@ -19,7 +19,7 @@ export const AddUserSheet = ({ onClose }: { onClose: () => void }): JSX.Element 
       <Button variant="plain" onClick={onClose}>
         Cancelar
       </Button>
-      <Button variant="soft" onClick={add}>
+      <Button data-shortcut="window.main" variant="soft" onClick={add}>
         Autorizar
       </Button>
     </>

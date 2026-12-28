@@ -19,6 +19,7 @@ export const frameSetup: FrameSetup<MenuOpener> = {
   menu,
   screens,
   canOpen,
+  tabShortcut: (at) => `app.tab${at}`,
   useNavigate,
   brand: {
     name: "Ferrebress",

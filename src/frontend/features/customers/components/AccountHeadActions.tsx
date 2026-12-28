@@ -16,12 +16,14 @@ export const AccountHeadActions = (): JSX.Element | null => {
         {
           label: "Editar los datos",
           icon: "pen-line",
+          shortcut: "customer.edit",
           help: "Cambia el nombre, la descripción, la factura y el CUIT del cliente.",
           onClick: () => (account.isEditing.value = true),
         },
         {
           label: isBlocked ? "Desbloquear" : "Bloquear",
           icon: isBlocked ? "circle-check" : "ban",
+          shortcut: "customer.block",
           help: "Ya no puede llevar a cuenta; desbloquearlo lo vuelve a habilitar.",
           onClick: account.toggleBlock,
         },

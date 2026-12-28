@@ -30,7 +30,7 @@ const PriceForm = ({ line, onClose }: PriceFormProps): JSX.Element => {
   };
   const foot = (
     <OverlayFoot back={{ label: "Volver", onClick: onClose }}>
-      <Button variant="soft" onClick={use}>
+      <Button data-shortcut="window.main" variant="soft" onClick={use}>
         Usar este precio
       </Button>
     </OverlayFoot>

@@ -58,7 +58,12 @@ const Foot = ({ step, onAgain, onSave, onClose }: FootProps): JSX.Element => {
   );
   return (
     <OverlayFoot start={again || undefined}>
-      <Button variant="soft" isDisabled={!isDraftReady(step.draft)} onClick={() => onSave(step.draft)}>
+      <Button
+        data-shortcut="window.main"
+        variant="soft"
+        isDisabled={!isDraftReady(step.draft)}
+        onClick={() => onSave(step.draft)}
+      >
         Guardar
       </Button>
     </OverlayFoot>

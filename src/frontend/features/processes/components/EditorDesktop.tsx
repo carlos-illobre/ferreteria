@@ -80,6 +80,7 @@ const Bar = (): JSX.Element => {
       <Button
         variant="primary"
         icon="save"
+        data-shortcut="processes.main"
         isDisabled={!store.isDirty.value}
         isBusy={store.isSaving.value}
         onClick={() => void store.save()}

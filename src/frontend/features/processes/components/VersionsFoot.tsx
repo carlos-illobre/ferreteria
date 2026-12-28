@@ -10,7 +10,13 @@ const RestoreButton = ({ chosen }: { chosen: VersionRow | null }): JSX.Element |
   const store = useProcesses();
   if (!chosen || !canDo("processes.edit")) return null;
   return (
-    <Button variant="primary" icon="rotate-ccw" onClick={() => void store.restore(chosen)}>
+    <Button
+      data-shortcut="window.main"
+      data-shortcut-ask
+      variant="primary"
+      icon="rotate-ccw"
+      onClick={() => void store.restore(chosen)}
+    >
       Volver a esta versión
     </Button>
   );
