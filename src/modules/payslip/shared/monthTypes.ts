@@ -1,0 +1,83 @@
+// ADR-0061 §2 §3: what a month is worked out from. Amounts in cents, rates in hundredths of a percent (1 % = 100).
+import type { LineKind, PayslipLine } from "./types";
+
+// «2026-12»: it compares as text.
+export type Month = string;
+
+// A value of the law or of an agreement, with the months it counts for and where it was read (RF-RS-20).
+export interface DatedValue {
+  from: Month;
+  // Null while no end is known.
+  until: Month | null;
+  value: number;
+  source: string;
+}
+
+export type ValueId = string;
+export type Values = Readonly<Record<ValueId, readonly DatedValue[]>>;
+
+// What happened in the month (RF-RS-13). Extra time in minutes, so half an hour is a whole number.
+export interface MonthNews {
+  absences: number;
+  extraMinutes50: number;
+  extraMinutes100: number;
+  holidays: number;
+}
+
+// How a base is measured: what is paid this month (hours a week and days worked), a whole month at the person's hours,
+// or a whole month full time.
+export type Measure = "paid" | "month" | "fullTime";
+
+// The ways a line is worked out (ADR-0061 §2); a percentage of a base comes with the deductions.
+export type Form =
+  // An amount of the month, by the hours a week and the days worked.
+  | { type: "monthly"; value: ValueId }
+  // A rate for each full year.
+  | { type: "years"; rate: ValueId }
+  // Base × units × part ÷ (whole × divisor).
+  | { type: "units"; units: keyof MonthNews; part: number; whole: number; divisor: ValueId; measure: Measure }
+  | { type: "part"; whole: number };
+
+export interface Concept {
+  id: string;
+  kind: LineKind;
+  name: string;
+  form: Form;
+  // The concepts it is worked out on; a monthly amount has none.
+  base: readonly string[];
+  // It lowers what is paid.
+  isLess?: true;
+  // Lost with more absences than these.
+  absencesAllowed?: number;
+}
+
+export interface Employment {
+  // Hours a week; fullWeek is the whole day's.
+  hours: number;
+  fullWeek: number;
+  // Days (ISO): since when the years count, and the first and last day worked, if known.
+  seniorityFrom: string;
+  startedOn: string;
+  leftOn: string | null;
+}
+
+export interface MonthFacts {
+  month: Month;
+  employment: Employment;
+  news: MonthNews;
+  concepts: readonly Concept[];
+  values: Values;
+}
+
+export interface WorkedLine extends PayslipLine {
+  name: string;
+  // Where the amount comes from: base × part ÷ whole (RF-RS-16).
+  base: number;
+  part: number;
+  whole: number;
+  // Of the value it used, if any.
+  source: string | null;
+}
+
+// RF-RS-04: a month with something missing has no lines, so it can never look like a zero.
+export type WorkedMonth = { lines: WorkedLine[]; missing: null } | { lines: null; missing: ValueId[] };

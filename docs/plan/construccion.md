@@ -3599,10 +3599,10 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **Pruebas:** los totales del caso a mano y del ejemplo publicado, escritos renglón por renglón; bruto − descuentos = neto y
   bruto + contribuciones = costo con miles de recibos al azar; letras de 0, 1, 21, 1.000, 1.000.000 y centavos.
 
-**RS2 · Lo que cobra** (RF-RS-04, RF-RS-14, RF-RS-16, RF-RS-20, RF-RS-23; ADR-0061 §2) — L · pendiente
+**RS2 · Lo que cobra** (RF-RS-04, RF-RS-14, RF-RS-16, RF-RS-20, RF-RS-23; ADR-0061 §2) — L · hecha
 - **Depende de:** RS1.
 - **Lee:** el análisis §3 y §6; el acuerdo y la escala que cita.
-- **Dueña de:** las cinco formas de cuenta, los valores con fecha, el paquete `commerce-130-75` (escala, categorías con sus
+- **Dueña de:** las cinco formas de cuenta, los valores con fecha, el paquete del convenio (`commerce*.ts`: escala, categorías con sus
   tareas y conceptos) y básico, no remunerativo, antigüedad, asistencia, horas extra, feriado, falta, licencia paga,
   jornada parcial e ingreso o salida a mitad de mes. **La falta baja también lo no remunerativo**, salvo que el contador diga
   otra cosa.

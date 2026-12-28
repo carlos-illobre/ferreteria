@@ -39,7 +39,8 @@ modelo. Normas, cuentas y fuentes: [analisis/recibos-de-sueldo.md](../analisis/r
 src/modules/payslip/
   README.md            for an agent of another project
   shared/              types, concept kinds, calculate(), netToGross(), totals, amountInWords(), check digits, states
-    packs/commerce-130-75/   the agreement as data: categories with their tasks, concepts and proposals, each with source
+                       commerce*.ts: the agreement (CCT 130/75) as data: categories with their tasks, concepts and
+                       proposals, each with source
   server/              tables, operations (one per action), renderPayslip(), logo checks, fonts (TTF)
   migrations/
 ```

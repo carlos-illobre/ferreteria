@@ -497,3 +497,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Remunerativo / No remunerativo / Descuento / Contribución (del comercio) | `taxable` / `nonTaxable` / `deduction` / `employer` (`LineKind`) |
 | Bruto / Neto, en mano / Lo que le cuesta al comercio | gross / net / cost |
 | CUIL, CUIT | taxId |
+| Concepto (del recibo) / Forma de la cuenta / Valor con fecha | `Concept` / `Form` / `DatedValue` |
+| Novedades del mes / Falta / Feriado trabajado | `MonthNews` / absence / holiday |
+| Básico / Antigüedad / Asistencia y puntualidad / Suma no remunerativa del acuerdo | basic / seniority / attendance / `fixedSum` |
+| Escala / Categoría / Cómo se cuenta (lo que elige el contador) | `commerceScale` / `Category` / `CountingChoices` |
