@@ -1,7 +1,7 @@
 // RF-US-13 RF-CF-15 RF-AU-14
 // The text of Privacidad: only what the app really does (ADR-0031, ADR-0034 §7, ADR-0048 §15, RNF-01, RNF-22), in
-// plain words. The backups' paragraph is CU-20's approved text, and the activity log's CU-21's (ActivityLog), word
-// for word.
+// plain words. The backups' paragraph is CU-20's approved text, the activity log's CU-21's (ActivityLog), and what
+// goes with an account taken away RF-US-13's, word for word.
 // A change to what the app keeps or shares changes this text and its date.
 import type { JSX } from "preact";
 import { ActivityLog } from "./ActivityLog";
@@ -9,7 +9,7 @@ import { PrivacyPart } from "./PrivacyPart";
 import styles from "./PrivacyText.module.css";
 
 // The day of the text's last change: no history, only this date.
-const updated = "24 de diciembre de 2026";
+const updated = "28 de diciembre de 2026";
 
 export interface PrivacyTextProps {
   // From the server's CONTACT_EMAIL; null: none; undefined: still asking.
@@ -93,8 +93,9 @@ const WhereAndHowLong = (): JSX.Element => (
       </li>
       <li>La sesión dura hasta 30 días en el celular y hasta 7 días en la compu.</li>
       <li>
-        Si a alguien le quitan el permiso, ya no puede entrar y se borran sus sesiones, su llave de acceso y
-        sus roles. Su correo queda junto a lo que hizo, por ejemplo una venta.
+        Si a alguien le quitan el permiso, ya no puede entrar: se cierran sus sesiones y se borran su llave de
+        acceso, sus roles, sus colores y animaciones, y sus atajos. Su correo queda junto a lo que hizo, por
+        ejemplo una venta.
       </li>
     </ul>
   </PrivacyPart>
