@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-cuenta-quitada-preferencias/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
