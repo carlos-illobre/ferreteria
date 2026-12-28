@@ -24,16 +24,33 @@ const productRows = (db: Db, ids: string[]) =>
     .where("id", "in", ids)
     .execute();
 
-const mustBeSellable = (ids: string[], found: Map<string, SellProduct>): void => {
+export interface SellableOptions {
+  // Sold already, without internet: whether it is for sale today, the caller decides (RF-SC-16).
+  isAnyStatus?: boolean;
+}
+
+const refusalOf = (status: ProductStatus | undefined, isAnyStatus: boolean): ApiError | null => {
+  if (!status) return new ApiError(404, "product_not_found", "A product of the sale does not exist.");
+  if (status !== "notForSale" || isAnyStatus) return null;
+  return new ApiError(409, "not_for_sale", "A product of the sale is not for sale.");
+};
+
+const mustBeSellable = (
+  ids: string[],
+  found: Map<string, SellProduct>,
+  { isAnyStatus = false }: SellableOptions,
+): void => {
   for (const id of ids) {
-    const product = found.get(id);
-    if (!product) throw new ApiError(404, "product_not_found", "A product of the sale does not exist.");
-    if (product.status === "notForSale")
-      throw new ApiError(409, "not_for_sale", "A product of the sale is not for sale.");
+    const refusal = refusalOf(found.get(id)?.status, isAnyStatus);
+    if (refusal) throw refusal;
   }
 };
 
-export const sellProducts = async (db: Db, ids: string[]): Promise<Map<string, SellProduct>> => {
+export const sellProducts = async (
+  db: Db,
+  ids: string[],
+  options: SellableOptions = {},
+): Promise<Map<string, SellProduct>> => {
   const [rows, discounts] = await Promise.all([productRows(db, ids), lastOrderDiscounts(db, ids)]);
   const found = new Map(
     rows.map((row): [string, SellProduct] => [
@@ -41,6 +58,6 @@ export const sellProducts = async (db: Db, ids: string[]): Promise<Map<string, S
       { ...priceFactsOf(row, discounts.get(row.id) ?? null), name: row.name, status: row.status },
     ]),
   );
-  mustBeSellable(ids, found);
+  mustBeSellable(ids, found, options);
   return found;
 };

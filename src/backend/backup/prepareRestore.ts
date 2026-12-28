@@ -3,7 +3,8 @@
 // the copy, checked as the restore test checks it, left in the destination deploy/backup-restore.sh gives (beside
 // the live database, never on it), up to today's migrations; the accounts removed after it still removed, and the
 // changes of roles and permissions after it listed on the terminal and counted, both against the access in use where
-// the copy comes from (in preproduction, production's: accessNow); in preproduction, without the copies' anomalies; with its row in backup_run: a restore
+// the copy comes from (in preproduction, production's: accessNow); in preproduction, without the copies' anomalies nor what
+// was kept without internet; with its row in backup_run: a restore
 // from the terminal, not told yet (is_notified 0), so the app opens its notice, with that count, when it starts on it. It is not audited: nobody acts in the app (ADR-0050 §12). The
 // script then stops the service and puts it in place; data/secrets/ and the files are never touched.
 import { mkdir, rm } from "node:fs/promises";
@@ -18,6 +19,7 @@ import { shopClock } from "@backend/app/shopClock";
 import { accessChanges, nameIn } from "./accessChanges";
 import { readAccessNow, type AccessNow } from "./accessNow";
 import { dropCopyAnomalies } from "./dropCopyAnomalies";
+import { dropOffline } from "./dropOffline";
 import { emptyRun } from "./emptyRun";
 import { keepRemoved } from "./keepRemoved";
 import { restoreProblem } from "./restoreProblem";
@@ -97,7 +99,10 @@ const finish = async (run: RestoreRun, copy: FetchedCopy, { destination, before 
   try {
     const removed = await keepRemoved(now, restored);
     const changes = accessChanges(now, await readAccessNow(restored, run.clock()));
-    if (run.target.installation === "preproduccion") await dropCopyAnomalies(restored);
+    if (run.target.installation === "preproduccion") {
+      await dropCopyAnomalies(restored);
+      await dropOffline(restored);
+    }
     await writeRow(run, restored, { copy, before, changes: changes.length });
     printAccess(run, { now, removed, changes });
   } finally {

@@ -117,3 +117,8 @@ export interface ChargeDone {
   saleId: string;
   total: number;
 }
+
+// CU-25: a sale that arrived later, as it was recorded; doneAt, when it was made.
+export interface OfflineSaleDone extends ChargeDone {
+  doneAt: string;
+}
