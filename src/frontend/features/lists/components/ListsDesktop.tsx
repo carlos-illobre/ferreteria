@@ -1,5 +1,6 @@
 // CU-04 RF-LP-01 RF-LP-07 RF-LP-08
 import type { JSX } from "preact";
+import { canDo } from "@domain/Access/canDo";
 import { countText } from "@modules/es-ar/shared/countText";
 import { Columns, GroupHead, Help, Toolbar } from "@modules/ui-kit/client/ui/index";
 import { useLists } from "../useLists";
@@ -25,10 +26,18 @@ const Tools = (): JSX.Element => {
   );
 };
 
+// RF-VP-31: whoever only sees the sheets has the lists, and nothing to import with.
+const SeenLists = (): JSX.Element => (
+  <Columns side={null} mainRows="auto minmax(0, max-content) minmax(0, 1fr)">
+    <Tools />
+    <ListsTable />
+  </Columns>
+);
+
 // The file goes in at the top; the lists in force and the past imports under it (both scroll when the
 // files waiting for a parser make the lists long); what the last one
 // changed on the right.
-export const ListsDesktop = (): JSX.Element => (
+const ImportedLists = (): JSX.Element => (
   <Columns
     side={<SummarySide />}
     sideWidth="clamp(320px, 26vw, 380px)"
@@ -40,3 +49,5 @@ export const ListsDesktop = (): JSX.Element => (
     <PastImports />
   </Columns>
 );
+
+export const ListsDesktop = (): JSX.Element => (canDo("lists.import") ? <ImportedLists /> : <SeenLists />);

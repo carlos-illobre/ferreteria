@@ -27,7 +27,7 @@ export const menu: MenuSection<MenuOpener>[] = [
     icon: "search",
     key: "L",
     tabs: [
-      { id: "lists", name: "Planillas", permissions: ["lists.import"] },
+      { id: "lists", name: "Planillas", permissions: ["lists.view"] },
       { id: "catalog", name: "Productos", permissions: ["products.view"] },
       { id: "price-history", name: "Historial", permissions: ["lists.import"] },
     ],

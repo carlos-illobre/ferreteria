@@ -3440,14 +3440,14 @@ graph LR
 
 Van en fila: VP4 a VP7 tocan la misma pantalla. Cada una deja algo que ya sirve.
 
-**VP1 · Leer el archivo para verlo** (RF-VP-07, RF-VP-14, RF-VP-29, RNF-30; ADR-0059 §1, §2 y §6) — M · pendiente
+**VP1 · Leer el archivo para verlo** (RF-VP-07, RF-VP-14, RF-VP-29, RNF-30; ADR-0059 §1, §2 y §6) — M · hecha
 - **Depende de:** —
 - **Lee:** ADR-0059 §1, §2 y §6; [analisis/ver-planillas.md](../analisis/ver-planillas.md) §6; ADR-0025, ADR-0043 §5.
 - **Dueña de:** en `src/backend/app/`, la lectura para ver, que comparte con `readBook` el proceso aparte, la fila de espera
   y los topes; los topes nuevos en `securityLimits`.
 - **Pruebas:** una planilla inventada por cada forma de la lista de `analisis/ver-planillas.md` §9.
 
-**VP2 · El permiso «Ver las planillas»** (RF-VP-05, RF-VP-30, RF-VP-31, RF-US-16, RF-US-22; ADR-0059 §7) — S · pendiente
+**VP2 · El permiso «Ver las planillas»** (RF-VP-05, RF-VP-30, RF-VP-31, RF-US-16, RF-US-22; ADR-0059 §7) — S · hecha
 - **Depende de:** VP1 (solo para ir en fila).
 - **Dueña de:** `lists.view` en `src/shared/lists/permissions.ts` y en `permisos.md`, qué manda
   `GET /api/lists/lists` a quien solo mira, la entrada del menú y Planillas sin lo de importar.
@@ -3455,7 +3455,7 @@ Van en fila: VP4 a VP7 tocan la misma pantalla. Cada una deja algo que ya sirve.
   descargar y el historial contestan 403.
 - **Cambio visible:** capturas de Roles y de Planillas para ese empleado, antes del PR.
 
-**VP3 · El pedido de la planilla** (RF-VP-03 a RF-VP-06, RF-VP-08, RF-VP-09, RF-VP-25, RF-VP-28; ADR-0059 §3 y §4) — M · pendiente
+**VP3 · El pedido de la planilla** (RF-VP-03 a RF-VP-06, RF-VP-08, RF-VP-09, RF-VP-25, RF-VP-28; ADR-0059 §3 y §4) — M · hecha
 - **Depende de:** VP2.
 - **Dueña de:** `GET /api/lists/sheetView/:id`, su contrato en `src/shared/lists/`, el encabezado, la columna del nombre y la
   unión de cada fila con su producto.
