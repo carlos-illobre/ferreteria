@@ -123,6 +123,9 @@ código que la lee.
 | Memoria del lector de planillas | `securityLimits.ts` (`sheetReaderMb`), que lee `sheetLimits.ts` | 256 MB | No deja sin memoria al contenedor (768 MB, §5) | En el archivo |
 | Segundos del lector de planillas | `securityLimits.ts` (`sheetReaderSeconds`), que lee `sheetLimits.ts` | 30 s | Frena una planilla que no termina de leerse | En el archivo |
 | Filas máximas de una planilla | `securityLimits.ts` (`sheetRows`), que lee `sheetLimits.ts` | 100 000 | Ídem (RNF-20: hasta 50 000 productos) | En el archivo |
+| Columnas de una hoja que se abre para verla (ADR-0059 §6) | `securityLimits.ts` (`sheetColumns`), que lee `sheetLimits.ts` | 200 | Una planilla que se abre muchas veces no llena la memoria del servidor ni la del dispositivo | En el archivo |
+| Celdas escritas de un archivo que se abre para verlo | `securityLimits.ts` (`sheetCells`), que lee `sheetLimits.ts` | 1 500 000 | Ídem | En el archivo |
+| Letras que se muestran de una celda | `securityLimits.ts` (`sheetCellLetters`), que lee `sheetLimits.ts` | 1000 | Ídem | En el archivo |
 | Filas por hoja de la muestra anonimizada que va al *issue* público (RF-LP-02, RF-LP-17) | `securityLimits.ts` (`publicSampleRows`), que lee `src/backend/anomalies/anonymizeSheet.ts` | 50 | Cuánto de una planilla de terceros se publica (dudoso) | En el archivo |
 
 ### Roles y avisos

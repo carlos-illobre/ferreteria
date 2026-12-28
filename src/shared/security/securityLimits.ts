@@ -58,6 +58,12 @@ export const securityLimits = {
   sheetReaderSeconds: 30,
   // RNF-30, RNF-20: rows a sheet may have.
   sheetRows: 100_000,
+  // RNF-30, ADR-0059 §6: columns of a sheet that is opened to be seen.
+  sheetColumns: 200,
+  // RNF-30, ADR-0059 §6: filled cells, over all its tabs, of a file that is opened to be seen.
+  sheetCells: 1_500_000,
+  // RNF-30, ADR-0059 §6: letters shown of one cell; the rest is cut.
+  sheetCellLetters: 1000,
   // RF-LP-02, RF-LP-17: rows of each sheet that the anonymized sample in the public issue keeps.
   publicSampleRows: 50,
 

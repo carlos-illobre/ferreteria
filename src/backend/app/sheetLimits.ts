@@ -10,6 +10,10 @@ export interface SheetLimits {
   heapMb: number;
   timeoutMs: number;
   rows: number;
+  // ADR-0059 §6: only of a file opened to be seen.
+  columns: number;
+  cells: number;
+  cellLetters: number;
 }
 
 export const sheetLimits: SheetLimits = {
@@ -18,4 +22,7 @@ export const sheetLimits: SheetLimits = {
   heapMb: securityLimits.sheetReaderMb,
   timeoutMs: securityLimits.sheetReaderSeconds * 1000,
   rows: securityLimits.sheetRows,
+  columns: securityLimits.sheetColumns,
+  cells: securityLimits.sheetCells,
+  cellLetters: securityLimits.sheetCellLetters,
 };
