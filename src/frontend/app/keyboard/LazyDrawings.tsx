@@ -4,20 +4,27 @@ import type { ComponentType, JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type { KeyboardDrawingsProps } from "./KeyboardDrawings";
 
-const get = () => import("./KeyboardDrawings");
+type DrawingsFile = typeof import("./KeyboardDrawings");
+
+// A file that could not be loaded may be remembered as such by the browser, which then never asks for it again (it depends
+// on the browser): with something added to its address it is another file. The address is the one its error gives.
+let tries = 0;
+const getAgain = (error: unknown): Promise<DrawingsFile> => {
+  const [address] = /https?:\S+/.exec(String(error)) ?? [];
+  if (!address) throw error;
+  tries += 1;
+  return import(/* @vite-ignore */ `${address}?try=${tries}`) as Promise<DrawingsFile>;
+};
 
 export const LazyDrawings = (props: KeyboardDrawingsProps): JSX.Element | null => {
   const [Drawings, setDrawings] = useState<ComponentType<KeyboardDrawingsProps> | null>(null);
   useEffect(() => {
     let isLoading = false;
-    // If it fails (the connection went for a moment), the next key tries again. Twice each time: the browser may answer the
-    // first with the failure it remembers, without asking for the file.
+    // If it fails (the connection went for a moment), the next key tries again.
     const load = async (): Promise<void> => {
       if (isLoading) return;
       isLoading = true;
-      const loaded = await get()
-        .catch(get)
-        .catch(() => null);
+      const loaded = await import("./KeyboardDrawings").catch(getAgain).catch(() => null);
       isLoading = false;
       if (!loaded) return;
       removeEventListener("keydown", load, true);
