@@ -7,6 +7,7 @@ import { expect } from "vitest";
 import type { Operation, QueueAnswer, SealedEntry } from "../shared/types";
 import { deviceKeyOf } from "./deviceKeyOf";
 import { ForReview } from "./forReview";
+import { ownReasons } from "./ownReasons";
 import { defaultOfflineLimits, type InReview, type OfflineSetup } from "./offlineSetup";
 import { sealRaw } from "./sealRawFixtures";
 import type { OfflineQueueMigration, OfflineQueueTables } from "./tables";
@@ -56,8 +57,15 @@ export interface TestDevice {
 }
 
 // Texts the invented host answers in its own way: «stop» needs a person, «break» fails.
+const noteReasons: OfflineSetup<HostTables>["kinds"][string]["reasons"] = async (_, { data }) =>
+  (data as { text: string }).text === "stop" ? ["stopped"] : [];
+
+const isTaken = async (trx: Kysely<HostTables>, id: string): Promise<boolean> =>
+  Boolean(await trx.selectFrom("note").select("id").where("id", "=", id).executeTakeFirst());
+
 const recordNote: OfflineSetup<HostTables>["kinds"][string]["record"] = async (trx, arrived) => {
   const { text } = arrived.data as { text: string };
+  if (await isTaken(trx, arrived.id)) throw new ForReview([ownReasons.repeated]);
   await trx
     .insertInto("note")
     .values({
@@ -66,7 +74,6 @@ const recordNote: OfflineSetup<HostTables>["kinds"][string]["record"] = async (t
     })
     .execute();
   if (text === "break") throw new Error("The server broke.");
-  if (text === "stop" && arrived.accepted !== "stopped") throw new ForReview("stopped");
   return { noted: text };
 };
 
@@ -74,10 +81,10 @@ export const testHost = async (limits = defaultOfflineLimits): Promise<TestHost>
   const db = await offlineTestDb();
   const reviews: InReview[] = [];
   const setup: OfflineSetup<HostTables> = {
-    kinds: { note: { versions: [1], record: recordNote } },
+    kinds: { note: { versions: [1], reasons: noteReasons, record: recordNote } },
     onReview: async (_, review) => {
       reviews.push(review);
-      return { waits: review.reason };
+      return { waits: review.reasons };
     },
     newId: () => crypto.randomUUID(),
     limits,

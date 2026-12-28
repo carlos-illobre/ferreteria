@@ -48,8 +48,9 @@ server/   kysely (no sql) and valibot
   deviceKeyOf.ts     deviceKeyOf(db, { userId, signIn }, { now, id }) → the key of a sign-in
   takeEntry.ts       takeEntry(db, setup, { entry, userId, now }) → QueueAnswer
   closeKeys.ts       closeKeys(db, { userId, keyIds, signIn, now }) → how many operations never arrived
-  decideReview.ts    decideReview(db, setup, { id, isRecorded, now }) → { answer }, undefined if already decided
-  isRecordable.ts    whether a review can still be recorded; forReview.ts: ForReview(reason), ownReasons.ts
+  decideReview.ts    decideReview(db, setup, { id, isRecorded, now }) → { answer }, { reasons } if it cannot be, undefined if
+                     already decided
+  isRecordable.ts    whether a review can still be recorded; forReview.ts: ForReview(reasons), ownReasons.ts
 migrations/<yyyymmddhhmm>_offline-queue_queue.ts   export up(db, tableEnd)
 ```
 
@@ -76,9 +77,10 @@ They go in the host's backups: without them, a database put back could neither o
    the server answers again. The module has no timers of its own.
 5. **On the server:** `GET <key>` answers `deviceKeyOf` (never a request whose answer is kept or cached); `POST <send>` validates
    the body with `sealedEntrySchema` and answers `takeEntry`; `POST <close>` calls `closeKeys` with the keys the device has
-   nothing left of. Each kind's `record` checks the permission **held now**, its data with its own schema, and writes
-   everything in the transaction it is given; it throws `ForReview("<reason>")` when it cannot decide. With `accepted`, a
-   person decided: that reason is not checked again, everything else is.
+   nothing left of. Each kind's `reasons` tells every one why a person has to decide (the permission **held now** is one),
+   and `record` checks its data with its own schema and writes everything in the transaction it is given; it throws
+   `ForReview([ownReasons.repeated])` when the host already has that id. What a person decides accepts every reason it was
+   kept for; anything new keeps it open, with all of them.
 6. `trueTime.heard(date)` with the time of every answer; `trueTime.mark()` with each operation and on `pagehide`.
 
 ## Tests

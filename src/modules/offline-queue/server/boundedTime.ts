@@ -9,16 +9,20 @@ export interface BoundedTime {
   isExact: boolean;
 }
 
+type Key = Pick<OfflineQueueTables["offline_key"], "created_at" | "last_done_at">;
+
+// What was written while the server's clock was ahead says nothing: it would leave everything after it in the future.
+const earliestOf = ({ created_at, last_done_at }: Key, now: Date): number =>
+  Math.max(
+    0,
+    ...[created_at, last_done_at ?? created_at].map(Date.parse).filter((time) => time <= now.getTime()),
+  );
+
 const momentMs = 60_000;
 
-export const boundedTime = (
-  said: DoneAt | null,
-  key: Pick<OfflineQueueTables["offline_key"], "created_at" | "last_done_at">,
-  now: Date,
-): BoundedTime => {
-  const from = Date.parse(key.last_done_at ?? key.created_at);
+export const boundedTime = (said: DoneAt | null, key: Key, now: Date): BoundedTime => {
   const time = said ? Date.parse(said.time) : now.getTime();
-  const bounded = Math.min(Math.max(time, from), Math.max(now.getTime(), from));
+  const bounded = Math.min(Math.max(time, earliestOf(key, now)), now.getTime());
   const isExact = Boolean(said?.isSure) && Math.abs(bounded - time) <= momentMs;
   return { doneAt: new Date(bounded), isExact };
 };

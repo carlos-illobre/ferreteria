@@ -20,11 +20,19 @@ type KeyRow = OfflineQueueTables["offline_key"];
 const printOf = ({ iv, sealed }: SealedEntry): string =>
   createHash("sha256").update(`${iv}|${sealed}`).digest("base64url");
 
+// Given while the server's clock was ahead: it would never get old.
+const givenNow = async (db: Own, key: KeyRow, now: Date): Promise<KeyRow> => {
+  const created_at = now.toISOString();
+  await db.updateTable("offline_key").set({ created_at }).where("id", "=", key.id).execute();
+  return { ...key, created_at };
+};
+
 // Of the person who sends it. Without its key it may be a copy of the database put back: never thrown away.
-const keyOf = async (db: Own, { entry, userId }: Arrival): Promise<KeyRow | QueueAnswer> => {
+const keyOf = async (db: Own, { entry, userId, now }: Arrival): Promise<KeyRow | QueueAnswer> => {
   const key = await db.selectFrom("offline_key").selectAll().where("id", "=", entry.keyId).executeTakeFirst();
   if (!key) return { result: "notNow", reason: "unknownKey" };
-  return key.user_id === userId ? key : { result: "notNow", reason: "otherAccount" };
+  if (key.user_id !== userId) return { result: "notNow", reason: "otherAccount" };
+  return key.created_at > now.toISOString() ? givenNow(db, key, now) : key;
 };
 
 const hasTooMany = async (db: Own, userId: string, max: number): Promise<boolean> => {
@@ -62,12 +70,12 @@ const settle = async <DB extends OfflineQueueTables>(
   step: OfflineStep<DB>,
 ): Promise<QueueAnswer> => {
   if (step.operation && (await isIdTaken(ownTables(db), step.operation.id)))
-    return reviewEntry(db, step, ownReasons.repeated);
+    return reviewEntry(db, step, [ownReasons.repeated]);
   try {
     return await recordEntry(db, step);
   } catch (error) {
     if (!(error instanceof ForReview)) throw error;
-    return reviewEntry(db, step, error.reason);
+    return reviewEntry(db, step, error.reasons);
   }
 };
 

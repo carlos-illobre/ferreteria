@@ -33,7 +33,8 @@ export interface OfflineQueueTables {
     operation: string;
     done_at: string;
     is_exact: 0 | 1;
-    reason: string;
+    // JSON: a list of codes.
+    reasons: string;
     arrived_at: string;
     decided_at: string | null;
     decision: "recorded" | "discarded" | null;

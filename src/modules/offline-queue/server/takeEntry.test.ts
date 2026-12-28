@@ -108,3 +108,13 @@ describe("unreadable: the device sets it aside", () => {
     expect(await notes()).toHaveLength(1);
   });
 });
+
+it("OQ-1: a key given with the server's clock ahead counts as given now, and gets old like any other", async () => {
+  const { device, notes, reviews } = await testHost();
+  const day = 24 * 60;
+  const laptop = await device("ana", "s1", later(365 * day));
+  await laptop.send(laptop.close(1, note("one", 30)), later(40));
+  expect(await notes()).toEqual([{ text: "one", done_at: later(40).toISOString() }]);
+  await laptop.send(laptop.close(2, note("two", 41)), later(40 * day));
+  expect(reviews).toMatchObject([{ reasons: ["closedKey"] }]);
+});

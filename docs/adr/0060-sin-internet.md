@@ -92,7 +92,11 @@ En orden, y con todo lo que escribe en una transacción:
 - La venta queda en el día y la hora en que se hizo; en Actividad, además, cuándo llegó y «Hecho sin internet».
 - **Anomalías:** precio distinto del vigente o a mano (los tipos de hoy); ventas que entran en otro día o en una caja ya
   cerrada (**una sola** por envío); un hueco en el orden; hora acotada; y «Venta sin internet para revisar».
-- **«Registrar igual»** vuelve a pasar todas las comprobaciones, salvo la que la frenó.
+- **Una para revisar guarda todos los motivos que la frenan,** no solo el primero, y se muestran todos. **«Registrar igual»**
+  los acepta juntos y vuelve a comprobar todo lo demás: si aparece uno nuevo, sigue para revisar con ese también. Lo que no
+  se puede escribir (un producto que no existe, un número ya usado) no lo acepta nadie.
+- **Un reloj del servidor adelantado no fija nada:** lo que quedó con fecha futura no cuenta como «no antes de», y una
+  llave dada así cuenta como dada al llegar lo primero.
 - El contenido que no tiene la forma esperada se muestra solo como texto.
 
 ### 6. La hora

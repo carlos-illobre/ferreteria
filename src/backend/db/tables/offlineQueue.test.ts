@@ -14,7 +14,7 @@ const expected: ColumnKinds<OfflineQueueTables> = {
   },
   offline_review: {
     ...{ id: "text", user_id: "text", operation: "text", done_at: "text", is_exact: "integer" },
-    ...{ reason: "text", arrived_at: "text", decided_at: "text null", decision: "text null" },
+    ...{ reasons: "text", arrived_at: "text", decided_at: "text null", decision: "text null" },
   },
 };
 

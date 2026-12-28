@@ -29,7 +29,13 @@ it("moved by a moment, it is still exact: the clocks were compared over a networ
   expect(boundedTime(said(62), key, later(60))).toEqual({ doneAt: later(60), isExact: false });
 });
 
-it("without the device's word, when it arrived; a server's clock put back does not turn it around", () => {
+it("without the device's word, when it arrived", () => {
   expect(boundedTime(null, key, later(60))).toEqual({ doneAt: later(60), isExact: false });
-  expect(boundedTime(said(30), key, later(-60))).toEqual({ doneAt: start, isExact: false });
+});
+
+it("OQ-1: what was written with the server's clock ahead is no limit: never later than now", () => {
+  const ahead = later(365 * 24 * 60).toISOString();
+  expect(boundedTime(said(30), { ...key, created_at: ahead }, later(40)).doneAt).toEqual(later(30));
+  expect(boundedTime(said(30), { ...key, last_done_at: ahead }, later(40)).doneAt).toEqual(later(30));
+  expect(boundedTime(said(30), key, later(-60))).toEqual({ doneAt: later(-60), isExact: false });
 });

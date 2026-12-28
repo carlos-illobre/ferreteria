@@ -17,15 +17,15 @@ export interface Arrived {
   doneAt: Date;
   isExact: boolean;
   now: Date;
-  // Someone decided to record it anyway, for this reason: that one is not checked again.
-  accepted: string | null;
 }
 
-// A kind of operation. record writes it, with everything it brings, inside the transaction, and answers what the
-// device is told. It throws ForReview when it cannot decide by itself; any other error undoes everything and the
-// device tries again.
+// A kind of operation. reasons: every one why a person has to decide it, all of them, read inside the transaction; a person
+// may accept them. record writes it, with everything it brings, in the same transaction, and answers what the device is
+// told; it throws ForReview for what nobody can accept (ownReasons.repeated: the host already has that id). Any other
+// error undoes everything and the device tries again.
 export interface OfflineKind<DB extends OfflineQueueTables> {
   versions: number[];
+  reasons?: (trx: OfflineTrx<DB>, arrived: Arrived) => Promise<string[]>;
   record: (trx: OfflineTrx<DB>, arrived: Arrived) => Promise<unknown>;
 }
 
@@ -36,7 +36,7 @@ export interface InReview {
   // As it arrived: null when it is not even an operation.
   operation: { id: string; kind: string; version: number; data: unknown } | null;
   doneAt: Date;
-  reason: string;
+  reasons: string[];
   now: Date;
 }
 

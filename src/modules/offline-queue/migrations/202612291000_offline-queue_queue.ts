@@ -37,7 +37,7 @@ const reviews = (db: Kysely<unknown>, tableEnd: Expression<unknown>): Promise<vo
     .addColumn("operation", "text", (column) => column.notNull())
     .addColumn("done_at", "text", (column) => column.notNull())
     .addColumn("is_exact", "integer", (column) => column.notNull())
-    .addColumn("reason", "text", (column) => column.notNull())
+    .addColumn("reasons", "text", (column) => column.notNull())
     .addColumn("arrived_at", "text", (column) => column.notNull())
     .addColumn("decided_at", "text")
     .addColumn("decision", "text")

@@ -10,12 +10,12 @@ describe("for review (RF-SC-16)", () => {
     const stopped = note("stop", 30);
     expect(await laptop.send(laptop.close(1, stopped), later(40))).toEqual({
       result: "review",
-      answer: { waits: "stopped" },
+      answer: { waits: ["stopped"] },
     });
     expect((await laptop.send(laptop.close(2, note("two", 31)), later(41))).result).toBe("recorded");
     expect((await notes()).map(({ text }) => text)).toEqual(["two"]);
     expect(reviews).toMatchObject([
-      { userId: "ana", reason: "stopped", operation: stopped, doneAt: later(30), now: later(40) },
+      { userId: "ana", reasons: ["stopped"], operation: stopped, doneAt: later(30), now: later(40) },
     ]);
     const kept = await db.selectFrom("offline_review").selectAll().executeTakeFirstOrThrow();
     expect(JSON.parse(kept.operation)).toEqual(stopped);
@@ -34,7 +34,10 @@ describe("for review (RF-SC-16)", () => {
     ];
     for (const [at, operation] of wrong.entries())
       expect((await laptop.send(laptop.close(at + 1, operation), later(40))).result).toBe("review");
-    expect(reviews.map(({ reason }) => reason)).toEqual(Array(5).fill("malformed"));
+    expect(reviews.flatMap(({ reasons }) => reasons)).toEqual([
+      ...["malformed", "malformed"],
+      ...["unknownKind", "unknownKind", "unknownKind"],
+    ]);
     expect(await notes()).toEqual([]);
   });
 
@@ -44,7 +47,7 @@ describe("for review (RF-SC-16)", () => {
     const one = note("one", 30);
     await laptop.send(laptop.close(1, one), later(40));
     await laptop.send(laptop.close(2, { ...note("two", 31), id: one.id }), later(41));
-    expect(reviews.map(({ reason }) => reason)).toEqual(["repeated"]);
+    expect(reviews.flatMap(({ reasons }) => reasons)).toEqual(["repeated"]);
     expect(await notes()).toHaveLength(1);
   });
 
@@ -58,7 +61,7 @@ describe("for review (RF-SC-16)", () => {
       .set({ closed_at: later(40).toISOString() })
       .execute();
     await laptop.send(laptop.close(2, note("two", 31)), later(50));
-    expect(reviews.map(({ reason }) => reason)).toEqual(["closedKey", "closedKey"]);
+    expect(reviews.flatMap(({ reasons }) => reasons)).toEqual(["closedKey", "closedKey"]);
   });
 });
 
@@ -68,5 +71,35 @@ it("RF-SC-22: a text that opens but is not JSON goes to review too", async () =>
   const { secret } = await db.selectFrom("offline_key").select("secret").executeTakeFirstOrThrow();
   const entry = sealRaw(secret, { keyId: laptop.keyId, position: 1 }, "{not json");
   expect((await laptop.send(entry, later(5))).result).toBe("review");
-  expect(reviews).toMatchObject([{ operation: null, doneAt: later(5), reason: "malformed" }]);
+  expect(reviews).toMatchObject([{ operation: null, doneAt: later(5), reasons: ["malformed"] }]);
+});
+
+it("OQ-4: the host already has that id: it is kept, and never as another one's", async () => {
+  const { db, device, reviews } = await testHost();
+  const laptop = await device("ana", "s1");
+  const one = note("one", 30);
+  await db
+    .insertInto("note")
+    .values({ id: one.id, text: "made before", user_id: "bea", done_at: "x", is_exact: 1 })
+    .execute();
+  const entry = laptop.close(1, { ...one, id: one.id.toUpperCase() });
+  const first = await laptop.send(entry, later(40));
+  expect(first.result).toBe("review");
+  expect(await laptop.send(entry, later(41))).toEqual(first);
+  expect(reviews).toMatchObject([{ reasons: ["repeated"] }]);
+});
+
+it("OQ-6: what is nested too deep to be written again is kept as malformed", async () => {
+  const { db, device, reviews } = await testHost();
+  const laptop = await device("ana", "s1");
+  const { secret } = await db.selectFrom("offline_key").select("secret").executeTakeFirstOrThrow();
+  for (const [at, levels] of [30, 5000, 30_000].entries()) {
+    const data = `${"[".repeat(levels)}${"]".repeat(levels)}`;
+    const text = JSON.stringify({ ...note("x", 1), data: 0 }).replace('"data":0', `"data":${data}`);
+    const entry = sealRaw(secret, { keyId: laptop.keyId, position: at + 1 }, text);
+    expect((await laptop.send(entry, later(5))).result).toBe("review");
+  }
+  expect(reviews.map(({ reasons, operation }) => [reasons, operation])).toEqual(
+    Array(3).fill([["malformed"], null]),
+  );
 });

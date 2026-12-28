@@ -9,13 +9,13 @@ import { ownTables } from "./ownTables";
 import type { OfflineQueueTables } from "./tables";
 
 // The id of a repeated one is already another's.
-const idToKeep = <DB extends OfflineQueueTables>({ operation }: OfflineStep<DB>, reason: string) =>
-  operation && reason !== ownReasons.repeated ? operation.id : null;
+const idToKeep = <DB extends OfflineQueueTables>({ operation }: OfflineStep<DB>, reasons: string[]) =>
+  operation && !reasons.includes(ownReasons.repeated) ? operation.id : null;
 
 export const reviewEntry = <DB extends OfflineQueueTables>(
   db: Kysely<DB>,
   step: OfflineStep<DB>,
-  reason: string,
+  reasons: string[],
 ): Promise<QueueAnswer> =>
   db.transaction().execute(async (trx) => {
     const { setup, now, userId, operation, key } = step;
@@ -25,10 +25,10 @@ export const reviewEntry = <DB extends OfflineQueueTables>(
       .insertInto("offline_review")
       .values({
         ...{ id, user_id: userId, operation: JSON.stringify(operation), done_at: doneAt.toISOString() },
-        ...{ is_exact: isExact ? 1 : 0, reason, arrived_at: now.toISOString() },
+        ...{ is_exact: isExact ? 1 : 0, reasons: JSON.stringify(reasons), arrived_at: now.toISOString() },
         ...{ decided_at: null, decision: null },
       })
       .execute();
-    const answer = await setup.onReview(trx, { id, userId, operation, doneAt, reason, now });
-    return keepEntry(trx, step, { result: "review", answer, operationId: idToKeep(step, reason) });
+    const answer = await setup.onReview(trx, { id, userId, operation, doneAt, reasons, now });
+    return keepEntry(trx, step, { result: "review", answer, operationId: idToKeep(step, reasons) });
   });
