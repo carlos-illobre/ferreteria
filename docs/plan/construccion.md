@@ -3333,7 +3333,7 @@ graph LR
 - **Depende de:** J8.
 - **Dueña de:** `tests/e2e/`: un recorrido por pantalla, y el que falla si algo que se toca no se alcanza.
 
-**Z1 · Las teclas, sin navegador** (RF-TE-20, RF-TE-25, RF-TE-28, RF-TE-35; ADR-0058 §1, §3 y §7) — S · pendiente
+**Z1 · Las teclas, sin navegador** (RF-TE-20, RF-TE-25, RF-TE-28, RF-TE-35; ADR-0058 §1, §3 y §7) — S · hecha
 - **Depende de:** J1.
 - **Lee:** ADR-0058 §1, §3, §5 y §7.
 - **Dueña de:** `src/modules/shortcuts/shared/` (`types`, `combo`, `allowed`, `keymap`, `choicesSchema`).
