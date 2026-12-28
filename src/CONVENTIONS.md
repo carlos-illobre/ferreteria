@@ -55,6 +55,8 @@ src/modules/<module>/{shared,server,client,migrations}/  reusable modules that k
                                                        did what, ADR-0050; bpmn: process
                                                        diagrams, ADR-0051; es-ar: amounts, numbers and days as
                                                        every screen and every server text writes them, ADR-0055;
+                                                       keyboard-navigation: the arrows, and shortcuts: Alt and a
+                                                       letter, ADR-0058;
                                                        notices: notices by permission, ADR-0056;
                                                        request-guard: the common checks of every request, ADR-0054;
                                                        signin: Google, passkeys, the computer's code and the
@@ -74,6 +76,9 @@ measured by depth, as in `src/backend`. The exception is `bpmn` (ADR-0051 §1), 
 `shared/` also imports `saxen`; its `server/`, itself, its `shared/`, `valibot`, `saxen` and `kysely` (no `sql`); its
 `client/`, itself, its `shared/`, `preact` and `@preact/signals` (`.ts` and `.tsx`). `shared` → a module's `shared/`
 only; `frontend` → its `shared/` and `client/`; `backend` → its `shared/` and `server/`.
+The `client/` of `anomalies`, `keyboard-navigation` and `shortcuts` has no framework: only itself and its `shared/`
+(ADR-0052 §7, ADR-0058 §6). The two keyboard modules never import each other: only `src/frontend/app/keyboard/` joins
+their `client/`, and `features/shortcuts` takes `captureKey`.
 **Leaf modules** (ADR-0055 §1): a module with no `**Depends on:**` line in its README depends on no other module (a
 leaf, like `es-ar`). A module may also import the `shared/` of the leaf modules its README declares on that line
 (`` **Depends on:** `es-ar` ``), from its `shared/`, `server/` and `client/`; never another module, nor a module that is
@@ -481,3 +486,9 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Ver, cambiar y borrar procesos (permisos) / Un diagrama cambió | `processes.view`, `processes.edit`, `processes.delete` / event `processesChanged` |
 | Guardar el mío como copia / Versiones anteriores que se guardan / Tamaño, elementos y lugar total | `POST /save?copyOf=` (`copyName`, `createDiagramFromXml`) / param `diagramVersions` / `diagramBytes`, `diagramElements`, `diagramsTotalBytes` (`processLimits`) |
 | Los elementos que el editor no dibuja, en palabras | `unsupportedElementsText` («evento de tiempo (2)») |
+| La marca de las flechas / Las zonas por donde anda / La ventana de arriba | `mark` / `zone` / `topLayer`, `openLayer` (`@modules/keyboard-navigation`) |
+| «Otras cosas» / Lo que borra o quita / Las letras del menú | `more` (`openMore`, `moreNow`) / `data-danger` / `menuLetters` |
+| Atajo / Su tecla / La tecla de fábrica / Sin tecla | shortcut (`data-shortcut="sell.charge"`) / `keys` / `keyTable` (`domain/Shortcuts`) / `keys: null` |
+| Los atajos de una persona / Uno que cambió / Los que puede usar | `Shortcuts` (`user_shortcut`) / `Choice` / `myKeyTable` |
+| Cambiarlas de lugar / Volver a como viene / Esperando la tecla nueva | `swapKeys` / `reset`, `resetAll` / `waiting` (`captureKey`) |
+| El botón principal de una ventana / Solo lleva el cursor al botón | `data-shortcut="window.main"` / `isToButton`, `data-shortcut-ask` |
