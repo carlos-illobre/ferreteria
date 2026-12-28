@@ -27,13 +27,16 @@ deletes the browser's data. Check the files your service worker serves: changed 
 shared/   plain TypeScript and valibot: the contract
   types.ts               SealedEntry, Operation, DoneAt, QueueAnswer, DeviceKey
   sealedEntrySchema.ts   the body of a sending; operationSchema.ts, what an opened entry must be
+  isSealedEntry.ts       whether something is an entry the server would take
   undoneKind.ts          the kind of an undone operation
   boundTo.ts             what the seal is bound to; base64url.ts
 client/   the browser, no framework
   queueDb.ts         openQueueDb(name) → the browser's database; settled(request), written(db, stores, run)
-  keyKeeper.ts       createKeyKeeper(db, tab) → { keep(deviceKey), read(), forget() }
-  createQueue.ts     createQueue({ db, key, now }) → { add(operation, holdMs), undo(id), waiting(), entries(), drop, update }
-  createSender.ts    createSender({ queue, post, now, turn }) → () => Promise<Sent | null> (null: another tab is at it)
+  keyKeeper.ts       createKeyKeeper(db, tab) → { keep(deviceKey), read(), forget() }; each tab has its own halves
+  createQueue.ts     createQueue({ db, key, now }) → { add(operation, holdMs), undo(id), waiting() → { mine, others, unreadable,
+                     leftBehind } } and what the sender uses; addEntry.ts, keptEntries.ts, its parts
+  createSender.ts    createSender({ queue, post, turn }) → () => Promise<Sent>; asked during a round, it waits for its turn
+  readTab.ts         what a tab's storage says, or nothing
   createCopy.ts      createCopy(db, key) → { keep(value), read() }: what the app needs to open without a network, sealed
   createTrueTime.ts  createTrueTime({ clock, stopwatch, kept }) → { heard(serverTime), now(), sinceHeard(), mark() }
   seal.ts, unseal.ts
@@ -43,7 +46,10 @@ client/   the browser, no framework
 
 1. `const db = await openQueueDb("<app>-queue")`; ask for protected storage (`navigator.storage.persist()`).
 2. After signing in, ask the server for this session's key and `keeper.keep(key)`; on «Sign out», `keeper.forget()`.
-3. An action: `await queue.add(operation, undoMs)`, then tell the person it is done, then send.
+3. An action: `await queue.add(operation, undoMs)`, then tell the person it is done, then send. Until it answers nothing was
+   kept: with a time limit of yours, tell them to write it on paper. `undo` that says no: it may be on the server already.
+   `post` needs a time limit too: one that never answers keeps every tab waiting. While `waiting()` counts any, also the
+   unreadable and those left behind, not everything is on the server.
 4. Send after the undo time, on signing in, when the page is back in sight, on `online`, and with whatever tells the host that
    the server answers again. The module has no timers of its own.
 5. `trueTime.heard(date)` with the time of every answer; `trueTime.mark()` with each operation and on `pagehide`.
