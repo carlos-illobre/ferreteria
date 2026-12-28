@@ -109,7 +109,7 @@ Desde enero, $ 20.000 por mes pasan de «no remunerativo» a «básico», hasta 
 
 **Los aportes del convenio están en discusión.** La Ley 27.802 (art. 133) puso un tope de 2 % [9]. La prensa informa que
 un juez suspendió ese tope y prorrogó la suspensión seis meses el 4 de noviembre, con alcance limitado al caso [20].
-Si se retiene 2 % o 2,5 % en este comercio: **contador**.
+Si se retiene 2 % o 2,5 % en cada comercio: **contador**.
 
 **Lo que paga el comercio** (no se le descuenta al empleado)
 
@@ -254,7 +254,7 @@ imagen, no solo el texto.
   entran; un importe nunca se corta.
 - **Muchos renglones:** sigue en otra hoja, con «Hoja 1 de 2».
 - **Imprimir saca dos hojas iguales:** la ley ya no pide duplicado, pero para firmar en papel hacen falta la firmada, que
-  queda en el comercio, y la copia del empleado. La ferretería no tiene impresora (RNF-07): «Descargar» sirve para
+  queda en el comercio, y la copia del empleado. Donde no hay impresora (RNF-07), «Descargar» sirve para
   imprimir en otro lado. En el celular, imprimir usa el servicio de impresión de Android; se prueba en el diseño.
 - **Foto de la hoja firmada: no en la primera versión.** El papel ya es la prueba, y una foto suma otro archivo con
   sueldo, CUIL y firma. Si se suma (etapa 6), va en la base, como el PDF, para que entre en las copias: digitalizado
@@ -286,8 +286,8 @@ Sale desde el Gmail del negocio, con un módulo aparte: opciones, relación con 
 - **Costos fijos y Caja:** el sueldo ya es un costo fijo, «Sueldos», que se repite y se confirma. Escribirlo también desde Recibos lo contaría
   dos veces. Caja no interviene: el pago sale por el banco.
 - **Copias:** van sin cifrar al Google Drive del responsable (RF-CF-15) y pasan a llevar sueldos y CUIL. Quien entra a
-  esa cuenta es la misma persona que ve los sueldos; el riesgo es que se la roben. El responsable lo acepta, con la
-  verificación en dos pasos activada (RF-RS-50).
+  esa cuenta ve los sueldos; el riesgo es que se la roben. Se acepta con una condición: la verificación en dos pasos
+  (RF-RS-50).
 - **Preproducción** recibe datos de producción: no manda correos (no tiene la llave, y además se lo impide el código).
 - **Demo pública y pruebas:** solo datos inventados, con CUIL y CUIT inventados.
 - **El repositorio es público:** los valores del convenio pueden estar; ningún dato del comercio ni del empleado.

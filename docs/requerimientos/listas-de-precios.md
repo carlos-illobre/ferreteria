@@ -23,7 +23,7 @@
   la respuesta de la importación anterior del mismo formato. Si la respuesta cambia, se genera una anomalía.
 - **RF-LP-07** `[SI]` Una lista nueva de un proveedor reemplaza a la vigente; se conserva el
   **historial de precios**. Los productos que no aparecen en la lista nueva quedan **discontinuados**
-  (no se borran). Las listas llegan aproximadamente una vez por mes.
+  (no se borran). Se supone una lista por mes de cada proveedor.
 - **RF-LP-08** `[SI]` Pantalla propia de importación y de **búsqueda en el catálogo** de
   proveedores, aunque el producto no esté en el inventario, para armar pedidos de compra.
 - **RF-LP-09** `[OK]` Un mismo artículo ofrecido por varios proveedores se trata como productos

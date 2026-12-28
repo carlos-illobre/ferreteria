@@ -19,7 +19,7 @@
 
 ## Computadora y celular
 - **[SI]** Las dos versiones existen para cada pantalla, con un selector para pasar de una a otra.
-- **[SI]** Computadora: quien la usa está aprendiendo. Aprovecha todo el espacio (sin zonas vacías) y
+- **[SI]** Computadora: se diseña para quien está aprendiendo. Aprovecha todo el espacio (sin zonas vacías) y
   cada parte tiene su ayuda «?» que explica cómo funciona.
 - **[SI]** Celular: tiene **todo lo que tiene la computadora** (los mismos datos, textos, íconos y
   funciones), adaptado a la pantalla del celular con las buenas prácticas de diseño para celular (una
@@ -275,7 +275,7 @@
   el producto, la cantidad y el precio anotado en el papel (RF-VE-05, CU-10).
 
 ## Lo que no se ofrece
-- **[OK]** No se ofrece imprimir en ninguna pantalla: la ferretería no tiene impresora (RNF-07).
+- **[OK]** No se ofrece imprimir en ninguna pantalla (RNF-07).
 - **[OK]** No se ofrece bajar resúmenes: lo que hay se ve en la propia pantalla. Las planillas sí se bajan: en Planillas, cada
   lista vigente y cada planilla pendiente tiene «Descargar» (RF-LP-18). Tampoco «Dejar en
   espera» una venta.
@@ -515,6 +515,16 @@
   stock arriba, y la fila completa abajo, en un recuadro hundido aparte.
 - **[SI]** En el celular la descripción queda fija a la izquierda, en hasta tres renglones, y se abre ahí: el precio se ve
   sin correr nada. Las hojas son un desplegable.
+
+## Sin internet
+- **[SI]** Un corte se ve en la franja de siempre, arriba, en el tono de aviso: «Sin internet: seguí vendiendo. Precios y stock
+  de las 10:40.» Con ventas guardadas, la franja lleva el botón «3 ventas guardadas», que abre el panel del costado con
+  cada una (hora, productos, medio e importe) y qué hacer si se apaga la compu.
+- **[SI]** Cobrar se ve igual que siempre. Lo que no anda en un corte queda apagado y lo dice en su lugar («Necesita internet»).
+- **[SI]** Al volver, la franja pasa al verde: «Mandando 2 de 3 ventas…» y «Se guardaron 3 ventas por $ 89.000.»; si algo quedó
+  para revisar, con «Ver cuál».
+- **[SI]** En «Salir» con ventas sin mandar, la acción principal es «Quedarme».
+- **[SI]** El celular dice «Por ahora, solo en la compu.», sin interruptor.
 
 ## Recibos de sueldo
 Imágenes aprobadas: [referencias/recibos-de-sueldo](referencias/README.md). Los importes del ejemplo no son la referencia: los da el
