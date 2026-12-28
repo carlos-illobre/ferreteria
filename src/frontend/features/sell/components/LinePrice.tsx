@@ -34,6 +34,8 @@ export const LinePrice = ({ line }: LinePriceProps): JSX.Element => {
         class={`${styles.edit} ${toneOf(line, price, old !== undefined) ?? ""}`}
         data-keep
         data-tip="Cambiar el precio a mano"
+        data-shortcut="sell.manualPrice"
+        data-letter="beside"
         onClick={() => (sell.manualLineId.value = line.productId)}
       >
         {shown}

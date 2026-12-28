@@ -8,6 +8,8 @@ export interface PickFileProps {
   // The phone opens its camera straight away.
   isCamera?: boolean;
   variant: "soft" | "plain";
+  // Its data-shortcut.
+  shortcut?: string | undefined;
   children: ComponentChildren;
   onFile: (file: File) => void;
 }

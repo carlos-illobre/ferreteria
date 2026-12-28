@@ -18,6 +18,7 @@ export const ProductHeadActions = (): JSX.Element => {
               {
                 label: "Agregar a un pedido",
                 icon: "clipboard-plus" as const,
+                shortcut: "product.order",
                 help: "Lo suma al pedido en borrador de su proveedor.",
                 isMain: true,
                 onClick: () => addToOrder({ product: record.file.value.product, isNamed: false }),
@@ -29,6 +30,7 @@ export const ProductHeadActions = (): JSX.Element => {
               {
                 label: "Editar ubicación y mínimo",
                 icon: "map-pin" as const,
+                shortcut: "product.place",
                 help: "Dónde está en el local y debajo de cuántas unidades avisa que hay que pedirlo.",
                 onClick: () => (record.isPlacing.value = true),
               },

@@ -68,6 +68,7 @@ export const useCashCount = (): CashCount => {
     }))
     .filter(({ amount }) => amount !== 0);
   const confirm = async (): Promise<void> => {
+    if (isSaving) return;
     setSaving(true);
     await close(sales, counted as CashCount["counted"], () => navigate("/anomalies"));
     setSaving(false);

@@ -32,6 +32,10 @@ const PriceHelp = ({ supplier, discount }: { supplier: string; discount: number 
   </Help>
 );
 
+const Sell = ({ id, isDisabled }: { id: string; isDisabled: boolean }): JSX.Element => (
+  <AddToSaleButton productId={id} isDisabled={isDisabled} shortcut="product.sell" />
+);
+
 // RF-PR-01..05, RF-PR-09: the suggested sale price, its markup, how it comes out, and the prices to
 // compare it with; «Agregar a la venta» at the bottom (not for a product not for sale, RF-LP-14). Choosing the % asks
 // for «Cambiar productos»; adding to the sale, for «Vender».
@@ -52,11 +56,7 @@ export const PriceCard = (): JSX.Element => {
       isFill
       isPop
       isFootStacked
-      foot={
-        canDo("sell.charge") && (
-          <AddToSaleButton productId={product.id} isDisabled={status === "notForSale"} />
-        )
-      }
+      foot={canDo("sell.charge") && <Sell id={product.id} isDisabled={status === "notForSale"} />}
     >
       <CardBody isScroll>
         <PriceHero />

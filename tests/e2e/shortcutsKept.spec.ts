@@ -1,0 +1,64 @@
+// RF-TE-23, RF-TE-26 (S11 UI-5, UI-9, UI-10): a shortcut keeps first what was typed in the box, as leaving it with the
+// mouse does; and the device's copy of the keys: gone for good when the person leaves, and never with a key that is not
+// allowed.
+import { expect, type Page, test } from "@playwright/test";
+import { addPriced, openKeyboard, refuseSaves } from "./shortcutsPage";
+
+const copy = "/|ferrebress-shortcuts";
+const kept = (page: Page): Promise<string | null> => page.evaluate((key) => localStorage.getItem(key), copy);
+
+test("RF-TE-23 RF-CO-05: Alt + P keeps the discount just typed before sending the order", async ({
+  page,
+}) => {
+  await openKeyboard(page, "/order/P-0043");
+  const discount = page.locator("tbody").getByLabel("Descuento").first();
+  await discount.fill("27");
+  const sent = await refuseSaves(page);
+  await page.keyboard.press("Alt+p");
+  await expect.poll(() => sent.length).toBeGreaterThan(1);
+  expect(sent[0]).toContain("27");
+  await expect(discount).toBeFocused();
+});
+
+test("RF-TE-26 RF-US-31: «Deshacer» after «Salir» does not bring the keys back to the device", async ({
+  page,
+}) => {
+  await openKeyboard(page, "/shortcuts");
+  // Nothing reaches the server: its session is of the other tests too.
+  await page.route("**/api/settings/shortcuts", (route) =>
+    route.request().method() === "GET"
+      ? route.continue()
+      : route.fulfill({ json: route.request().postDataJSON() }),
+  );
+  await page.route(/signOut/, async (route) => {
+    await page.route("**/api/**", (other) =>
+      other.fulfill({ status: 401, json: { code: "x", message: "x" } }),
+    );
+    await route.fulfill({ json: {} });
+  });
+  await page.getByRole("button", { name: "Cambiar la tecla de «Buscar»" }).first().click();
+  await page.keyboard.press("Alt+q");
+  await expect.poll(() => kept(page)).toContain("Alt+Q");
+  await page
+    .getByRole("button", { name: /usuario1/i })
+    .first()
+    .click();
+  await page.getByRole("menuitem", { name: "Salir" }).click();
+  await expect.poll(() => kept(page)).toBeNull();
+  await page.getByRole("button", { name: "Deshacer" }).click();
+  await expect(page.getByRole("button", { name: "Deshacer" })).toHaveCount(0);
+  expect(await kept(page)).toBeNull();
+});
+
+test("RF-TE-20: a key in the device's copy that is not allowed is not used", async ({ page }) => {
+  await openKeyboard(page, "/sell");
+  await addPriced(page);
+  await page.evaluate((key) => localStorage.setItem(key, '[{"action":"sell.charge","keys":"A"}]'), copy);
+  await page.route("**/api/settings/shortcuts", (route) => route.abort());
+  await page.reload();
+  await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
+  await page.keyboard.press("Alt+b");
+  await page.keyboard.type("a");
+  await expect(page.getByPlaceholder("Buscá un producto para sumarlo")).toHaveValue("a");
+  await expect(page.getByText(/^Cobrado ·/)).toHaveCount(0);
+});

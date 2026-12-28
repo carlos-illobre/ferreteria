@@ -24,11 +24,15 @@
   [data-menu-letters] [data-letters] [data-key]::before {
     content: attr(data-key);
     position: absolute;
+    margin: 0 -2px;
+  }
+  /* A letter to press: the menu's and, over its button, each shortcut's (RF-TE-22). */
+  [data-menu-letters] [data-letters] [data-key]::before,
+  [data-shortcut-letter] {
     display: grid;
     place-items: center;
     width: 24px;
     height: 24px;
-    margin: 0 -2px;
     border-radius: 8px;
     background: var(--ink);
     color: var(--surface);
@@ -37,6 +41,11 @@
       0 0 0 2px var(--surface),
       0 4px 10px -2px rgba(0, 0, 0, 0.35);
     animation: letter-in 120ms var(--ease);
+  }
+  [data-shortcut-letter] {
+    position: fixed;
+    z-index: 80;
+    pointer-events: none;
   }
   @keyframes letter-in {
     from {

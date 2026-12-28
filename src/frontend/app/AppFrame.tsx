@@ -55,7 +55,7 @@ export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
   return (
     <>
       {isFrameless ? <BandStage>{children}</BandStage> : framed}
-      <ToastStack />
+      <ToastStack undoShortcut="app.undo" />
       <Tooltips />
     </>
   );

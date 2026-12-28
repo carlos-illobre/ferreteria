@@ -97,7 +97,7 @@ const saveTo = async (
   target: SaveTarget,
   text: (answer: SavedAnswer) => string,
 ): Promise<void> => {
-  if (!canDo("processes.edit")) return;
+  if (store.isSaving.value || !canDo("processes.edit")) return;
   store.isSaving.value = true;
   const last = { sent: null as Sent | null };
   const attempt = (): Promise<void> =>

@@ -4,7 +4,8 @@
 import { comboOf } from "../shared/combo";
 import type { Choice, ShortcutPlace } from "../shared/types";
 import { type ActiveShortcuts, createActive, type ShownKey } from "./activeShortcuts";
-import { isCapturing } from "./captureKey";
+import { isCapturing } from "./capturing";
+import { watchTyped } from "./keepTyped";
 
 export interface ShortcutsSetup {
   // Read on each key: the shortcuts are only for the computer.
@@ -36,11 +37,11 @@ const createOnKeyDown = (
     isBrowsers: (combo: string) => boolean;
   },
 ): ((event: KeyboardEvent) => void) => {
-  // The key that acted, while it is held: it acts once (RF-TE-13).
+  // The physical key that acted, while it is held: it acts once (RF-TE-13), and writes nothing if Alt comes up first.
   let used: string | null = null;
-  const isUsed = (combo: string, isRepeat: boolean): boolean => {
-    if (!isRepeat) used = act(combo) ? combo : null;
-    return used === combo;
+  const isUsed = (combo: string, { code, repeat, timeStamp }: KeyboardEvent): boolean => {
+    if (!repeat) used = act(combo, timeStamp) ? code : null;
+    return used === code;
   };
   // The browser would open its menu.
   const isAlt = (combo: string, isRepeat: boolean): boolean => {
@@ -52,15 +53,15 @@ const createOnKeyDown = (
     if (isForOthers(event)) return;
     const combo = comboOf(event);
     if (isBrowsers(combo)) return;
-    if (isAlt(combo, event.repeat) || isUsed(combo, event.repeat)) event.preventDefault();
+    if (isAlt(combo, event.repeat) || isUsed(combo, event)) event.preventDefault();
   };
 };
 
 // Returns how to stop.
 export const startShortcuts = (setup: ShortcutsSetup): (() => void) => {
-  const { act, shownNow } = createActive(setup);
   const listening = new AbortController();
   const { signal } = listening;
+  const { act, shownNow } = createActive(setup, watchTyped(signal));
   let isShown = false;
   const show = (): void => {
     isShown = true;

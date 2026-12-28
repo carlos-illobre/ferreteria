@@ -77,6 +77,7 @@ const Verify = (): JSX.Element => {
           variant="primary"
           size="lg"
           icon="package-check"
+          data-shortcut="receive.main"
           isDisabled={!receive.canConfirm.value}
           onClick={() => receive.confirm(navigate)}
         >

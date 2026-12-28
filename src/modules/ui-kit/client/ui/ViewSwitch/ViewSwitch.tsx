@@ -15,6 +15,8 @@ export interface ViewSwitchProps {
   listTip?: string;
   boardTip?: string;
   class?: string | undefined;
+  // The data-shortcut of the view not shown.
+  shortcut?: string | undefined;
 }
 
 const TEXTS = {
@@ -38,6 +40,7 @@ export const ViewSwitch = (props: ViewSwitchProps): JSX.Element => {
         { value: "list", label: texts.listLabel, icon: "rows-3", tip: texts.listTip },
         { value: "board", label: texts.boardLabel, icon: "layout-grid", tip: texts.boardTip },
       ]}
+      shortcut={props.shortcut}
       onChange={props.onChange}
     />
   );

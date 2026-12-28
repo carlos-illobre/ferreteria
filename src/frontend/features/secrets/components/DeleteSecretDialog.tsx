@@ -23,7 +23,14 @@ export const DeleteSecretDialog = ({
   const look = secretLooks[id];
   const foot = (
     <OverlayFoot back={{ label: "Cancelar", onClick: onClose }}>
-      <Button variant="dangerStrong" icon="trash-2" isBusy={isDeleting} onClick={onDelete}>
+      <Button
+        data-shortcut="window.main"
+        data-shortcut-ask
+        variant="dangerStrong"
+        icon="trash-2"
+        isBusy={isDeleting}
+        onClick={onDelete}
+      >
         Borrar
       </Button>
     </OverlayFoot>

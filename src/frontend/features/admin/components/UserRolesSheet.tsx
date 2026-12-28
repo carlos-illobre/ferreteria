@@ -67,7 +67,13 @@ const AtMax = ({ picked }: { picked: string[] }): JSX.Element | null =>
 
 const Foot = (props: { isChanged: boolean; onClose: () => void; onSave: () => void }): JSX.Element => (
   <OverlayFoot back={{ onClick: props.onClose }}>
-    <Button variant="primary" isDisabled={!props.isChanged} onClick={props.onSave}>
+    <Button
+      data-shortcut="window.main"
+      data-shortcut-ask
+      variant="primary"
+      isDisabled={!props.isChanged}
+      onClick={props.onSave}
+    >
       Guardar
     </Button>
   </OverlayFoot>

@@ -63,7 +63,7 @@ export const AddCostDialog = ({ onClose }: AddCostDialogProps): JSX.Element => {
   };
   const foot = (
     <OverlayFoot back={{ onClick: close }}>
-      <Button variant="soft" isDisabled={!state.canSave} onClick={save}>
+      <Button data-shortcut="window.main" variant="soft" isDisabled={!state.canSave} onClick={save}>
         Guardar
       </Button>
     </OverlayFoot>

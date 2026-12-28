@@ -20,7 +20,7 @@ export const PaperFoot = ({ check, onSave, onClose }: PaperFootProps): JSX.Eleme
       <span class={text.quiet}>{countText(check.count, "venta")}</span>
       <b class={text.num}>{formatMoney(check.total)}</b>
     </span>
-    <Button variant="soft" isDisabled={!check.canSave} onClick={onSave}>
+    <Button data-shortcut="window.main" variant="soft" isDisabled={!check.canSave} onClick={onSave}>
       {check.count > 1 ? `Guardar las ${countText(check.count, "venta")}` : "Guardar la venta"}
     </Button>
   </OverlayFoot>

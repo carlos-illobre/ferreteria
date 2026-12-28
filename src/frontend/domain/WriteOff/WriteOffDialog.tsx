@@ -31,7 +31,7 @@ export const WriteOffDialog = (props: WriteOffDialogProps): JSX.Element => {
   const state = useWriteOff(props);
   const foot = (
     <OverlayFoot back={{ onClick: onClose }}>
-      <Button variant="danger" isDisabled={!state.canSave} onClick={state.save}>
+      <Button data-shortcut="window.main" variant="danger" isDisabled={!state.canSave} onClick={state.save}>
         Dar de baja
       </Button>
     </OverlayFoot>

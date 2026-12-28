@@ -12,6 +12,7 @@ export const SendButton = (): JSX.Element => {
       size="lg"
       icon="send"
       isBlock
+      data-shortcut="order.main"
       isBusy={useAfterDelay(order.isSending.value)}
       isDisabled={!order.order.value.lines.length}
       onClick={order.markSent}

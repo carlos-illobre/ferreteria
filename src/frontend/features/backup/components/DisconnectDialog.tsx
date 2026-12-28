@@ -12,6 +12,8 @@ export const DisconnectDialog = (): JSX.Element => {
   const foot = (
     <OverlayFoot back={{ onClick: close }}>
       <Button
+        data-shortcut="window.main"
+        data-shortcut-ask
         variant="dangerStrong"
         icon="cloud-off"
         isBusy={store.isDisconnecting.value}

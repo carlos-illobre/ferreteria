@@ -19,7 +19,7 @@ const FirstRole = (): JSX.Element => {
         Administración.
       </p>
       {!isPhone && (
-        <Button variant="soft" icon="plus" onClick={store.startNew}>
+        <Button variant="soft" icon="plus" data-shortcut="roles.new" onClick={store.startNew}>
           Crear el primer rol
         </Button>
       )}

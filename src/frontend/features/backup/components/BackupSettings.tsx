@@ -38,13 +38,14 @@ export const SettingsFoot = (): JSX.Element => {
       <span class={`${text.quiet} ${text.grow}`}>
         {count ? countText(count, "cambio sin guardar", { many: "cambios sin guardar" }) : "Sin cambios"}
       </span>
-      <Button variant="plain" isDisabled={!count} onClick={store.discard}>
+      <Button variant="plain" isDisabled={!count} data-shortcut="admin.discardBackup" onClick={store.discard}>
         Descartar
       </Button>
       <Button
         variant="primary"
         isDisabled={!canSave}
         isBusy={store.isSaving.value}
+        data-shortcut="window.main"
         onClick={() => void store.save()}
       >
         Guardar cambios

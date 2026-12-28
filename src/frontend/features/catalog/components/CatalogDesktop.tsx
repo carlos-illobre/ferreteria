@@ -24,12 +24,17 @@ const SearchHelp = (): JSX.Element => (
 const SearchRow = (): JSX.Element => {
   const catalog = useCatalog();
   return (
-    <FindRow help={<SearchHelp />} onScan={() => (catalog.isScanning.value = true)}>
+    <FindRow
+      help={<SearchHelp />}
+      scanShortcut="catalog.scan"
+      onScan={() => (catalog.isScanning.value = true)}
+    >
       <SearchField
         size="lg"
         value={catalog.query.value}
         placeholder="Buscá por nombre, marca o código"
         inputProps={{ controls: "catalog-table" }}
+        data-shortcut="catalog.find"
         onInput={(query) => (catalog.query.value = query)}
       />
     </FindRow>

@@ -11,7 +11,9 @@ export const RolesHeadActions = (): JSX.Element | null => {
   if (store.isAtMax.value || !canDo("roles.manage")) return null;
   return (
     <HeadActions
-      actions={[{ label: "Nuevo rol", icon: "plus", isMain: true, onClick: store.startNew }]}
+      actions={[
+        { label: "Nuevo rol", icon: "plus", shortcut: "roles.new", isMain: true, onClick: store.startNew },
+      ]}
       helpTitle="Los roles"
       helpLabel="Cómo funcionan los roles"
       helpWidth={360}

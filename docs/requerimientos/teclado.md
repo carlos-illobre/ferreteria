@@ -50,7 +50,8 @@ calendario.
 - **RF-TE-12** `[OK]` **Una tecla hace una sola cosa.** Con algo marcado, Enter es de la marca y de nada más: no aprieta
   también el botón que tenga el cursor.
 - **RF-TE-13** `[SI]` **Una tecla mantenida no repite la acción:** Enter, la barra espaciadora y los atajos actúan una
-  sola vez. Las flechas sí se repiten.
+  sola vez. Las flechas sí se repiten. Un atajo apretado dos veces por error tampoco: el mismo dentro de 0,6 s no hace
+  nada, ni otro dentro de 0,6 s de uno que abrió o cerró una ventana, cambió de pantalla o sacó el renglón.
 - **RF-TE-14** `[OK]` **Un lector de códigos que escribe como teclado no aprieta botones:** un Enter que llega a menos
   de 50 ms de otro carácter no activa un botón. En una caja funciona como hoy. El MVP escanea con la cámara
   (RF-VE-01): protege si se suma un lector de mano.
@@ -86,7 +87,10 @@ calendario.
 - **RF-TE-22** `[SI]` **Las letras se ven sobre sus botones mientras Alt está apretado** y se van al soltarlo. No hay
   letras a la vista el resto del tiempo.
 - **RF-TE-23** `[SI]` **Un atajo hace en el momento lo mismo que un clic en su botón,** también cobrar y borrar, con su
-  mismo «Deshacer» o su misma ventana para confirmar. Si el botón está apagado o no está, no hace nada.
+  mismo «Deshacer» o su misma ventana para confirmar. Si el botón está apagado, guardando o no está, no hace
+  nada. Lo escrito en la caja se guarda antes, como al salir de ella con el mouse. El de un renglón va al marcado; si no
+  hay, al que tiene el cursor, al abierto o, solo desde el buscador o sin cursor, al último que se sumó. Con la marca en
+  el menú o en una pestaña, a ninguno.
 - **RF-TE-24** `[SI]` **Lo que hoy no tiene «Deshacer» ni confirmación** no se hace con una tecla sola: su atajo lleva
   el cursor al botón, y Enter lo hace. Son los de [esta
   lista](../analisis/teclado.md#acciones-sin-deshacer-ni-confirmación). Vale igual si la persona les cambia la tecla.

@@ -17,7 +17,7 @@ export const PhotoViewer = ({ product, onRetake, onClose }: PhotoViewerProps): J
   const foot = (
     <OverlayFoot back={{ label: "Cerrar", onClick: onClose }}>
       {canDo("products.edit") && (
-        <Button variant="soft" onClick={onRetake}>
+        <Button data-shortcut="window.main" variant="soft" onClick={onRetake}>
           <Icon name="camera" size="s" />
           Sacarle otra foto
         </Button>

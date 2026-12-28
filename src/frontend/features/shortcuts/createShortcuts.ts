@@ -3,6 +3,7 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import type { KeyAction, KeyPlace } from "@domain/Shortcuts/keyPlace";
 import { type Keymap, resolveKeymap } from "@modules/shortcuts/shared/keymap";
+import { keepShortcuts, myShortcuts } from "@domain/Shortcuts/myShortcuts";
 import type { Choice } from "@modules/shortcuts/shared/types";
 import type { Shortcuts } from "@shared/settings/types";
 import { isShortcutFound } from "./isShortcutFound";
@@ -51,14 +52,14 @@ const shownPlace = (place: KeyPlace, keymap: Keymap, choices: readonly Choice[])
 };
 
 export const createShortcuts = (table: KeyPlace[], { choices: saved }: Shortcuts): ShortcutsData => {
-  const choices = signal<Choice[]>(saved);
+  keepShortcuts(saved);
   const query = signal("");
   // The first screen: the whole app's come before it.
   const openId = signal((table[1] ?? table[0])?.id ?? "");
   const listed = computed(() => {
-    const keymap = resolveKeymap(table, choices.value);
+    const keymap = resolveKeymap(table, myShortcuts.value);
     return table
-      .map((place) => shownPlace(place, keymap, choices.value))
+      .map((place) => shownPlace(place, keymap, myShortcuts.value))
       .map((place) => ({
         ...place,
         actions: place.actions.filter(
@@ -70,7 +71,7 @@ export const createShortcuts = (table: KeyPlace[], { choices: saved }: Shortcuts
   return {
     table,
     factory: new Map(table.flatMap(({ actions }) => actions.map(({ id, keys }) => [id, keys] as const))),
-    choices,
+    choices: myShortcuts,
     query,
     openId,
     waiting: signal(null),

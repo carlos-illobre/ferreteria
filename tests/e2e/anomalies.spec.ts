@@ -73,7 +73,11 @@ test("RNF-31 RF-LP-02: sin el pedido automático, bajar la muestra de la planill
   await page.goto("/anomalies");
   await page.getByText("Lista Bulonera Los Tilos.csv").first().click();
   const side = page.getByRole("complementary");
-  await side.getByRole("button", { name: "Pedir el lector nuevo" }).click();
+  const ask = side.getByRole("button", { name: "Pedir el lector nuevo" });
+  // RF-TE-24: it opens a public request, so its shortcut only takes the cursor there.
+  await page.keyboard.press("Alt+p");
+  await expect(ask).toBeFocused();
+  await ask.click();
   await expect(side.getByText("El pedido automático no está configurado.")).toBeVisible();
   const download = page.waitForEvent("download");
   await side.getByRole("button", { name: "Bajar la muestra" }).click();
