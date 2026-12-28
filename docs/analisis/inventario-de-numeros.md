@@ -172,7 +172,7 @@ No se duplican: cada una los declara. Los de seguridad, en `securityLimits.ts`.
 | Segundos que espera a GitHub | `src/backend/app/githubIssues.ts` (`githubAnswerSeconds`) | 30 s | Nadie espera en pantalla: lo pide una anomalía, o el arranque después de escuchar |
 | Caracteres del cuerpo del *issue* y del nombre de la muestra | `src/backend/anomalies/parserIssue.ts:15`, `src/backend/anomalies/sampleName.ts:9` | 65 000, 100 | Límite de GitHub y del título |
 | Menos de medio peso queda pagado | `src/shared/customers/isPurchasePaid.ts:5` | $ 0,50 | Los montos se escriben al peso |
-| Tamaño y calidad de las fotos al achicarlas (ADR-0026 §1) | `src/frontend/lib/image/imageSizes.ts:9-15` | 800, 160, 320, 1600, 1366 px | Dudoso: van atados a los 5 MB y a la lectura de IA; nadie del local los puede juzgar |
+| Tamaño y calidad de las fotos al achicarlas (ADR-0026 §1) | `src/frontend/lib/image/imageSizes.ts:9-15` | 800, 160, 320, 1600, 1366 px | Dudoso: van atados a los 5 MB y a la lectura de IA; nadie los puede juzgar desde una pantalla |
 | Cada cuánto mira la cámara un código | `src/frontend/domain/BarcodeScanner/useBarcodeReader.ts:7` | 100 ms | Batería contra rapidez (ADR-0035) |
 | Segundos para volver a pedir un QR sin conexión | `useComputerCode.ts:12` | 5 s | Reintento de red |
 | Cifras del teclado de Inventario | `src/frontend/features/count/typeKey.ts:4` | 6 | Sigue al máximo del esquema (999 999) |
