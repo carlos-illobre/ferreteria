@@ -3468,7 +3468,7 @@ Van en fila: VP4 a VP7 tocan la misma pantalla. Cada una deja algo que ya sirve.
   filas a la vista, moverse con el teclado, el ojito.
 - **Pruebas:** visuales de las formas aprobadas; de punta a punta, abrir una planilla importada y una pendiente.
 
-**VP5 · La planilla en el celular** (RF-VP-01, RF-VP-12; RNF-06) — S · pendiente
+**VP5 · La planilla en el celular** (RF-VP-01, RF-VP-12; RNF-06) — S · hecha
 - **Depende de:** VP4.
 - **Dueña de:** «Ver» en Planillas (celular), la descripción fija, dónde se abre y las hojas en un desplegable.
 - **Pruebas:** nada fuera del recuadro se corre de costado, de 360 a 430 de ancho.

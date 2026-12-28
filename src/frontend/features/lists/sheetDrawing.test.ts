@@ -1,7 +1,8 @@
 // How a sheet is drawn, without a page (ADR-0059 §5): which lines, how wide each column and its texts.
 import { describe, expect, it } from "vitest";
 import type { SheetRow, SheetTab } from "@shared/lists/sheetTypes";
-import { columnLetters, sheetHidden, sheetOrigin } from "./sheetTexts";
+import { sheetSizes } from "./sheetSizes";
+import { columnLetters, sheetHidden, sheetOrigin, sheetTitle } from "./sheetTexts";
 import { linesInSight, scrollToLine } from "./sheetWindow";
 import { sheetWidths } from "./sheetWidths";
 
@@ -21,6 +22,7 @@ const tabOf = (rows: SheetRow[], more: Partial<SheetTab> = {}): SheetTab => ({
   nameColumn: null,
   ...more,
 });
+const products = [{ id: "p1", from: 0, to: 3 }];
 
 describe("linesInSight", () => {
   const sight = { height: 360, rowHeight: 36, count: 1000 };
@@ -68,6 +70,33 @@ describe("sheetWidths", () => {
   });
 });
 
+describe("sheetSizes", () => {
+  const rows = [
+    rowOf(["Membrete"]),
+    rowOf(["Marca", "Descripción", "Precio", ""]),
+    rowOf(["ACME", "Bisagra", "10,00", "x".repeat(60)], { numbers: [2], products }),
+  ];
+  const tab = tabOf(rows, { head: 1, nameColumn: 1 });
+
+  it("RF-VP-09: on the computer it opens at its first row and column", () => {
+    expect(sheetSizes(tab, false)).toMatchObject({ rowHeight: 36, opensAt: { left: 0, top: 0 } });
+  });
+
+  it("RF-VP-12: on the phone it opens at its header, with the names at the left edge", () => {
+    expect(sheetSizes(tab, true)).toEqual({
+      widths: [56, 186, 63, 230],
+      rowHeight: 56,
+      headHeight: 40,
+      opensAt: { left: 56, top: 27 },
+    });
+  });
+
+  it("RF-VP-12: one without a header nor names, at its start", () => {
+    const unread = tabOf(rows, { head: null, nameColumn: null });
+    expect(sheetSizes(unread, true).opensAt).toEqual({ left: 0, top: 0 });
+  });
+});
+
 describe("what a sheet says of itself", () => {
   const data = { supplier: "IXNOVA", file: "lista 48.xlsx", tabs: [] };
 
@@ -77,6 +106,12 @@ describe("what a sheet says of itself", () => {
     expect(sheetOrigin({ ...data, supplier: null, when: "07/12" })).toBe(
       "Subida el 07/12 · todavía sin lector",
     );
+  });
+
+  it("RF-VP-11: whose it is; the phone's title is shorter; one nobody read, by its file", () => {
+    expect(sheetTitle(data, false)).toBe("Planilla de IXNOVA");
+    expect(sheetTitle(data, true)).toBe("IXNOVA");
+    expect(sheetTitle({ ...data, supplier: null }, false)).toBe("lista 48.xlsx");
   });
 
   it.each([

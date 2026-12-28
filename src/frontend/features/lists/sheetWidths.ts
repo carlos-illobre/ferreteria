@@ -43,3 +43,14 @@ export const sheetWidths = (tab: SheetTab): number[] =>
     const width = tab.columns[at]?.width ?? text;
     return Math.round(Math.min(Math.max(width, number, narrowest), widest));
   });
+
+// RF-VP-12: on the phone the names take half the screen, in up to three lines, and the rest is a little narrower, so the
+// price after the name is in sight.
+const phoneName = 186;
+const phoneWidest = 230;
+const phoneScale = 0.88;
+
+export const phoneSheetWidths = (tab: SheetTab): number[] =>
+  sheetWidths(tab).map((width, at) =>
+    at === tab.nameColumn ? phoneName : Math.round(Math.min(width * phoneScale, phoneWidest)),
+  );

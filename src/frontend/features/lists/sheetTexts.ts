@@ -8,6 +8,14 @@ export const sheetOrigin = ({ supplier, file, when }: SheetViewData): string => 
   return supplier === null ? `Subida ${day} · todavía sin lector` : `${file} · importada ${day}`;
 };
 
+export const sheetTitle = (
+  { supplier, file }: Pick<SheetViewData, "supplier" | "file">,
+  isShort: boolean,
+): string => {
+  if (supplier === null) return file;
+  return isShort ? supplier : `Planilla de ${supplier}`;
+};
+
 // RF-VP-14: «2 columnas y 1 fila ocultas en el archivo»; null when nothing is.
 export const sheetHidden = ({ hiddenRows, hiddenColumns }: SheetTab): string | null => {
   const parts = [

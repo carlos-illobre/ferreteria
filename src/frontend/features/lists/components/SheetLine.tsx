@@ -67,15 +67,28 @@ const Cells = ({ tab, row, part }: Pick<SheetLineProps, "tab" | "part"> & { row:
   );
 };
 
-export const SheetLine = ({ tab, at, part, isCursor, top }: SheetLineProps): JSX.Element | null => {
+// A letterhead of one text stays in sight on the phone too, where the sheet opens away from its first column.
+const lineClassOf = ({ tab, part, isCursor }: SheetLineProps, row: SheetRow): string => {
+  const isAlone = part === "note" && row.cells.filter(Boolean).length === 1;
+  return [
+    styles.line,
+    styles[part ?? lookOf(tab, row)],
+    isCursor && styles.isCursor,
+    isAlone && styles.isAlone,
+  ]
+    .filter(Boolean)
+    .join(" ");
+};
+
+export const SheetLine = (props: SheetLineProps): JSX.Element | null => {
+  const { tab, at, part, top } = props;
   const row = tab.rows[at];
   if (!row) return null;
-  const look = styles[part ?? lookOf(tab, row)];
   return (
     <div
       role="row"
       aria-rowindex={at + 1}
-      class={`${styles.line} ${look} ${isCursor ? styles.isCursor : ""}`}
+      class={lineClassOf(props, row)}
       style={top === undefined ? undefined : { position: "absolute", top: `${top}px` }}
     >
       <span class={styles.number}>{row.n}</span>

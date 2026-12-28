@@ -9,8 +9,6 @@ const openSheet = async (page: Page, id: string, mode: Mode = "light"): Promise<
   await page.getByRole("grid").waitFor();
 };
 
-test.beforeEach(() => test.skip(isPhone(), "VP5"));
-
 for (const mode of ["light", "dark"] as const) {
   // RF-VP-07, RF-VP-09, RF-VP-11: a letterhead, the header on row 9, a group and three tabs.
   test(`letterhead and groups, ${mode}`, async ({ page }) => {
@@ -29,7 +27,8 @@ test("scrolled", async ({ page }) => {
 
 test("another tab", async ({ page }) => {
   await openSheet(page, "ixnova");
-  await page.getByRole("radio", { name: "Cambios de precios" }).click();
+  if (isPhone()) await page.getByRole("button", { name: "Hojas de la planilla" }).click();
+  await page.getByRole(isPhone() ? "menuitem" : "radio", { name: "Cambios de precios" }).click();
   await page.getByText("Precio anterior").waitFor();
   await shot(page, "sheet-tab");
 });
@@ -64,6 +63,21 @@ test("with the keyboard", async ({ page }) => {
   await page.getByRole("grid").focus();
   for (let step = 0; step < 3; step += 1) await page.keyboard.press("ArrowDown");
   await shot(page, "sheet-cursor");
+});
+
+// RF-VP-12: only the sheet goes sideways, on every phone.
+test("nothing else goes sideways", async ({ page }) => {
+  test.skip(!isPhone());
+  for (const width of [360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await openSheet(page, "erpa");
+    const wider = await page.evaluate(() =>
+      [...document.querySelectorAll("body *")]
+        .filter((one) => !one.closest("[role=grid]") && one.getBoundingClientRect().right > innerWidth + 1)
+        .map((one) => one.className),
+    );
+    expect(wider).toEqual([]);
+  }
 });
 
 // RF-VP-03: another one replaced it.

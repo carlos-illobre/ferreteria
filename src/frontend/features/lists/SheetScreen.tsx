@@ -2,13 +2,14 @@
 import type { JSX } from "preact";
 import { useRoute } from "preact-iso";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
-import { HeadActions, useScreenTitle } from "@modules/ui-kit/client/ui/index";
+import { HeadActions, useScreenTitle, useViewport } from "@modules/ui-kit/client/ui/index";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { getSheetFile } from "./api";
 import { SheetFacts } from "./components/SheetFacts";
 import { SheetGrid } from "./components/SheetGrid";
 import { SheetMissing } from "./components/SheetMissing";
 import type { Sheet } from "./createSheet";
+import { sheetTitle } from "./sheetTexts";
 import { loadSheet } from "./loadSheet";
 import styles from "./components/Sheet.module.css";
 
@@ -24,12 +25,14 @@ const Download = ({ sheet: { data } }: { sheet: Sheet }): JSX.Element | null => 
 
 const Loaded = ({ sheet }: { sheet: Sheet }): JSX.Element => {
   const { supplier, file } = sheet.data;
-  useScreenTitle(supplier === null ? file : `Planilla de ${supplier}`);
+  // The phone's title has one line: the way back already says «Planillas».
+  const isPhone = useViewport().isPhone.value;
+  useScreenTitle(sheetTitle({ supplier, file }, isPhone));
   return (
-    <div class={styles.screen}>
-      <Download sheet={sheet} />
+    <div class={styles.screen} data-sheet-screen>
       <SheetFacts sheet={sheet} />
-      <SheetGrid key={sheet.tabAt.value} sheet={sheet} />
+      <Download sheet={sheet} />
+      <SheetGrid key={`${sheet.tabAt.value}${isPhone}`} sheet={sheet} />
     </div>
   );
 };

@@ -150,4 +150,77 @@
     border-radius: 8px;
     pointer-events: none;
   }
+  /* The phone: no numbers of row (they are in the row's data), the names in up to three lines and, under the frame's
+     title, all the height there is for the sheet. */
+  .phoneFacts {
+    display: contents;
+  }
+  .phoneFacts > * {
+    align-self: center;
+  }
+  @media (max-width: 899px) {
+    .screen {
+      gap: 10px;
+    }
+    .box {
+      --sheet-number: 0px;
+    }
+    .line {
+      height: 56px;
+      font-size: 13px;
+      line-height: 16px;
+    }
+    .number {
+      visibility: hidden;
+      overflow: hidden;
+      border: 0;
+    }
+    .cell {
+      padding: 0 8px;
+    }
+    .product .text,
+    .unknown .text {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      white-space: normal;
+    }
+    .product .isNumber .text {
+      display: block;
+      white-space: nowrap;
+    }
+    .isPinned {
+      box-shadow: 6px 0 10px -8px color-mix(in srgb, var(--ink) 35%, transparent);
+    }
+    .head {
+      height: 40px;
+    }
+    .letters {
+      height: 30px;
+    }
+    .note {
+      height: 27px;
+    }
+    .group {
+      font-size: 14px;
+    }
+    .group .text,
+    .isAlone .text {
+      position: sticky;
+      left: 8px;
+      overflow: visible;
+    }
+    :global(div:has(> section [data-sheet-screen])) {
+      display: flex;
+      flex-direction: column;
+    }
+    :global(section:has([data-sheet-screen])) {
+      box-sizing: border-box;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      padding-top: 6px;
+      padding-bottom: 10px;
+    }
+  }
 }
