@@ -1,0 +1,1 @@
+import{Jr as e}from"./index-DPJenWw6.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
