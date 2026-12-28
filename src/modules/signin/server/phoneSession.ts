@@ -3,6 +3,7 @@
 // is left in c.var.session, so whatever reads the request once its handler ends (an audit, ADR-0050 §4) knows whose
 // phone put the fingerprint, also when it was refused; the handler itself goes by what this returns.
 import type { Context } from "hono";
+import { sessionIsFromAhead } from "./sessionIsFromAhead";
 import { SigninError } from "./signinError";
 import type { SigninEnv, SigninSetup } from "./signinSetup";
 import { tokenHashOf } from "./tokenHashOf";
@@ -15,24 +16,30 @@ export interface PhoneSession {
 
 const signInAgain = (): SigninError => new SigninError(401, "session_expired", "Sign in with Google again.");
 
+// The cookie's, live now, of a phone.
+const liveOf = async <E extends SigninEnv>(setup: SigninSetup<E>, c: Context<E>, now: Date) => {
+  const session = await setup
+    .dbOf(c)
+    .selectFrom("session")
+    .select(["user_id as userId", "device", "expires_at", "ref", "confirmed_until"])
+    .where("token_hash", "=", tokenHashOf(c))
+    .where("device", "=", "phone")
+    .where("expires_at", ">", now.toISOString())
+    .executeTakeFirst();
+  return session && !sessionIsFromAhead(setup, session, now) ? session : undefined;
+};
+
 export const phoneSession = async <E extends SigninEnv>(
   setup: SigninSetup<E>,
   c: Context<E>,
 ): Promise<PhoneSession> => {
-  const tokenHash = tokenHashOf(c);
-  const session = await setup
-    .dbOf(c)
-    .selectFrom("session")
-    .select(["user_id as userId", "expires_at as expiresAt", "ref", "confirmed_until"])
-    .where("token_hash", "=", tokenHash)
-    .where("device", "=", "phone")
-    .where("expires_at", ">", setup.clockOf(c).toISOString())
-    .executeTakeFirst();
+  const now = setup.clockOf(c);
+  const session = await liveOf(setup, c, now);
   if (!session) throw signInAgain();
   const account = await setup.accounts.ofUser(c, session.userId);
   if (!account || account.isRemoved) throw signInAgain();
-  const { userId, expiresAt, ref } = session;
-  const isConfirmed = (session.confirmed_until ?? "") > setup.clockOf(c).toISOString();
+  const { userId, expires_at: expiresAt, ref } = session;
+  const isConfirmed = (session.confirmed_until ?? "") > now.toISOString();
   c.set("session", { userId, email: account.email, device: "phone", isConfirmed, ref });
-  return { tokenHash, userId, expiresAt };
+  return { tokenHash: tokenHashOf(c), userId, expiresAt };
 };

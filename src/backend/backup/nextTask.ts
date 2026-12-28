@@ -26,7 +26,8 @@ export interface TaskSchedule {
   settings: TimerSettings;
 }
 
-// When each was last taken care of (its last run started), null if never: then it is owed from Moment.since on.
+// When each was last taken care of (its last run started), null if never: then it is owed from Moment.since on. One of
+// after now is of a clock that was ahead and is back: it counts as never, or nothing would be done until then.
 export interface LastTasks {
   copy: Date | null;
   test: Date | null;
@@ -104,12 +105,14 @@ const firstAfter = (
     .sort((one, other) => one.at.getTime() - other.at.getTime())[0];
 };
 
+const notAhead = (last: Date | null, now: Date): Date | null => (last && last > now ? null : last);
+
 const sinceOf = (
   last: Date | null,
   { now, days, since = now }: { now: Date; days: number; since?: Date | undefined },
 ): Date => {
   const oldest = new Date(now.getTime() - days * dayMs);
-  if (!last) return since;
+  if (!last) return since > now ? now : since;
   return last > oldest ? last : oldest;
 };
 
@@ -127,8 +130,9 @@ const nextTest = (schedule: TaskSchedule, { now, last: { test: last }, since }: 
 // own: «Copias de seguridad» shows both (RF-CF-12).
 export const nextTasks = (
   schedule: TaskSchedule,
-  { now, last, since }: Moment,
+  { now, last: done, since }: Moment,
 ): { copy: NextTask | undefined; test: NextTask } => {
+  const last = { copy: notAhead(done.copy, now), test: notAhead(done.test, now) };
   const after = sinceOf(last.copy, { now, days: pastDays, since });
   const copy = firstAfter((day) => copiesOf(schedule, day), { after, days: pastDays });
   return { copy, test: nextTest(schedule, { now, last, ...(since && { since }) }) };

@@ -139,6 +139,18 @@ describe("the retention", () => {
     ).toEqual([rebuilt]);
   });
 
+  it("RF-CF-10: copies dated ahead (a clock that was ahead and is back) go before the real ones", () => {
+    const ahead = Array.from({ length: 7 }, (_, day) => copy("diaria", 400 + day));
+    const real = Array.from({ length: 7 }, (_, day) => copy("diaria", day));
+    const last = real.at(-1) as KeptCopy;
+    const surplus = surplusOf([...ahead, ...real], {
+      settings: production,
+      now: last.startedAt,
+      lastId: last.id,
+    });
+    expect(surplus.map(({ id }) => id).sort()).toEqual(ahead.map(({ id }) => id).sort());
+  });
+
   it("RF-CF-10: the copies made by hand keep their own last N", () => {
     const manuals = Array.from({ length: 4 }, (_, day) => copy("manual", day));
     const last = manuals.at(-1) as KeptCopy;

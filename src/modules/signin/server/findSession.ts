@@ -2,6 +2,7 @@
 // phone, is unlocked for today (RF-US-09), of an account the host still has (CU-01); undefined otherwise. Whether it
 // confirmed who acts a moment ago (RF-US-29), and its ref (ADR-0050 §4).
 import type { Context } from "hono";
+import { isFromAhead } from "./isFromAhead";
 import type { SignedInSession, SigninEnv, SigninSetup } from "./signinSetup";
 import type { SigninTables } from "./tables";
 import { tokenHashOf } from "./tokenHashOf";
@@ -20,16 +21,17 @@ export const findSession = async <E extends SigninEnv>(
   setup: SigninSetup<E>,
   c: Context<E>,
 ): Promise<SignedInSession | undefined> => {
-  const now = setup.clockOf(c).toISOString();
+  const at = setup.clockOf(c);
+  const now = at.toISOString();
   const found = await setup
     .dbOf(c)
     .selectFrom("session")
-    .select(["user_id", "device", "confirmed_until", "confirmed_with", "ref"])
+    .select(["user_id", "device", "expires_at", "unlocked_until", "confirmed_until", "confirmed_with", "ref"])
     .where("token_hash", "=", tokenHashOf(c))
     .where("expires_at", ">", now)
     .where("unlocked_until", ">", now)
     .executeTakeFirst();
-  if (!found) return undefined;
+  if (!found || isFromAhead(setup, found, at)) return undefined;
   const account = await setup.accounts.ofUser(c, found.user_id);
   if (!account || account.isRemoved) return undefined;
   const { user_id: userId, device, ref } = found;

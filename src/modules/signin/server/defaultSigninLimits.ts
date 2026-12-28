@@ -16,5 +16,6 @@ export const defaultSigninLimits: SigninLimits = {
   challengesPerCode: 5,
   signInFailures: 10,
   signInFailureMinutes: 15,
+  clockToleranceMinutes: 5,
   googleReturnMinutes: 10,
 };

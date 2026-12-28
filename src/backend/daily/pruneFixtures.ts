@@ -1,6 +1,7 @@
 // Tests only (ADR-0046): a record with old and new entries for the daily deletion of the activity, the task run at an
-// instant (run: with the day before run too, as on a server that runs every day) and the entries left.
+// instant (run: with the days before run too, as on a server used every day) and the entries left.
 import { seededApp } from "@backend/app/seededApp";
+import { ranEveryDay } from "@backend/app/daysRunFixtures";
 import type { TestApp } from "@backend/app/testApp";
 import { sealEntry } from "@modules/audit/server/sealEntry";
 import { dailyTask } from "./pruneAudit";
@@ -37,14 +38,9 @@ export const activityApp = async (entries: readonly { id: string; at: string }[]
 export const task = (app: TestApp, now: string): Promise<void> =>
   dailyTask({ db: app.db, clock: () => new Date(now), filesDir: app.filesDir });
 
-// The day before ran too, as on a server that runs every day.
+// The days before ran too, as on a server used every day.
 export const run = async (app: TestApp, now: string): Promise<void> => {
-  const day = new Date(Date.parse(now) - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-  await app.db
-    .insertInto("daily_run")
-    .values({ day, started_at: now })
-    .onConflict((conflict) => conflict.column("day").doNothing())
-    .execute();
+  await ranEveryDay(app.db, now);
   await task(app, now);
 };
 

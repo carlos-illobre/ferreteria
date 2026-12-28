@@ -99,7 +99,7 @@ const cases: NextTaskCase[] = [
     settings: { backupEveryHours: 1, backupClosingMinutes: 60, backupClosingCopy: 0 },
     now: "2026-12-14T16:00:00",
     copy: "2026-12-14T16:00:00",
-    test: "2026-12-14T18:00:00",
+    test: "2026-12-14T08:00:00",
     task: "frequent",
     expected: "2026-12-15T10:00:00",
   },

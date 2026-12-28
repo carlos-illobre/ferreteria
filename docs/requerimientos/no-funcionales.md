@@ -166,6 +166,10 @@ depende de él.
   ≤ 120 MB y menos de 2 ms de CPU por pedido en promedio; lo que el motor de contenedores agrega por
   aplicación, ≤ 20 MB; la imagen, ≤ 250 MB y como mucho dos guardadas; la base crece ≤ 10 MB por mes.
   Las imágenes subidas que ninguna fila usa se borran al día siguiente (ADR-0026 §7).
+- **RNF-33** `[OK]` **Un reloj del servidor mal puesto no borra nada antes de tiempo:** lo que se borra por su edad (la
+  actividad, los errores revisados, las copias anuales, las fotos sin confirmar y las imágenes sin usar) espera a que los
+  días en que se usó la aplicación confirmen la fecha: hasta 30 días seguidos (`clockVouchDays`, `app/daysFollow.ts`).
+  Tampoco alarga las sesiones ni frena las copias cuando el reloj vuelve.
 - **RNF-32** `[SI]` **Preproducción no molesta a producción en la máquina compartida** (ADR-0057 §3): su usuario y su
   contenedor, con los mismos topes de memoria y CPU que producción y una sola instancia; nada residente fuera del
   contenedor ni nada que corra por reloj; una sola base de antes guardada; antes de restaurar comprueba que quede el

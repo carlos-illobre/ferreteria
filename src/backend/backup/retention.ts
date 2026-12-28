@@ -59,7 +59,9 @@ export const surplusOf = <C extends KeptCopy>(
   copies: readonly C[],
   { settings, now, lastId }: Sorting,
 ): C[] => {
-  const newest = [...copies].sort((one, other) => other.startedAt.localeCompare(one.startedAt));
+  // One dated ahead is of a clock that was ahead and is back: the real ones come first.
+  const age = ({ startedAt }: C): string => (startedAt > now ? "" : startedAt);
+  const newest = [...copies].sort((one, other) => age(other).localeCompare(age(one)));
   const isSurplus = (copy: C): boolean => {
     if (copy.kind === "anual") return annualUntil(copy, settings) <= now;
     const rank = newest.filter((other) => other.kind === copy.kind).indexOf(copy);

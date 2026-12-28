@@ -2,6 +2,7 @@
 // gone ahead, the app off for long), and a database without the days it ran (a restored copy) counts a waiting
 // lowering's 7 days again, with its notice.
 import { describe, expect, it } from "vitest";
+import { ranEveryDay } from "@backend/app/daysRunFixtures";
 import { noticesOf } from "@backend/app/noticesOf";
 import { activityApp, entries, idsOf, run, task } from "./pruneFixtures";
 
@@ -13,6 +14,22 @@ describe("deleting the activity, when the days do not follow", () => {
       .values({ day: "2026-12-16", started_at: "2026-12-16T15:00:00.000Z" })
       .execute();
     await task(app, "2037-12-16T15:00:00.000Z");
+    expect(await idsOf(app)).toEqual(["old", "mid", "new"]);
+  });
+
+  it("S4 SRV-15: a clock that stays ahead deletes nothing the next days either, and back on time all is there", async () => {
+    const app = await activityApp(entries);
+    await ranEveryDay(app.db, "2026-12-16T15:00:00.000Z");
+    for (const day of [16, 17, 18, 21, 28]) {
+      const ahead = `2037-12-${day}T15:00:00.000Z`;
+      await task(app, ahead);
+      await app.db
+        .insertInto("daily_run")
+        .values({ day: ahead.slice(0, 10), started_at: ahead })
+        .execute();
+    }
+    expect(await idsOf(app)).toEqual(["old", "mid", "new"]);
+    await task(app, "2026-12-16T15:00:00.000Z");
     expect(await idsOf(app)).toEqual(["old", "mid", "new"]);
   });
 

@@ -32,7 +32,7 @@ const addOther = async ({ db }: TestApp): Promise<void> => {
       user_id: "other",
       device: "phone",
       expires_at: until,
-      unlocked_until: until,
+      unlocked_until: "2026-12-17T02:59:59.999Z",
       created_at: now,
     })
     .execute();

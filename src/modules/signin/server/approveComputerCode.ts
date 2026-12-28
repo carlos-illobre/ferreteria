@@ -17,6 +17,7 @@ import type { CodeAt, CodeSession } from "./codeEntry";
 import { fingerprintCheck } from "./fingerprintCheck";
 import { limitedAttempt } from "./limitedAttempt";
 import { phoneSession, type PhoneSession } from "./phoneSession";
+import { sessionIsFromAhead } from "./sessionIsFromAhead";
 import { SigninError } from "./signinError";
 import type { SigninEnv } from "./signinSetup";
 import type { SigninState } from "./signinState";
@@ -112,14 +113,15 @@ const putFingerprint = async <E extends SigninEnv>(
 
 // Also a computer's session (a browser with a fingerprint reader): it is somebody's, and it is not replaced.
 const whoIsIn = async <E extends SigninEnv>({ state: { setup }, c }: Putting<E>): Promise<string | null> => {
+  const now = setup.clockOf(c);
   const session = await setup
     .dbOf(c)
     .selectFrom("session")
-    .select("user_id")
+    .select(["user_id", "device", "expires_at"])
     .where("token_hash", "=", tokenHashOf(c))
-    .where("expires_at", ">", setup.clockOf(c).toISOString())
+    .where("expires_at", ">", now.toISOString())
     .executeTakeFirst();
-  return session?.user_id ?? null;
+  return session && !sessionIsFromAhead(setup, session, now) ? session.user_id : null;
 };
 
 export interface CheckedApproval {

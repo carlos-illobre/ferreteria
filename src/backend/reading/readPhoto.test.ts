@@ -2,6 +2,7 @@
 // records and keeps, the month's AI cap at 80 % and 100 %, and the abandoned photos deleted with a new one.
 import type { Kysely } from "kysely";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ranEveryDay } from "@backend/app/daysRunFixtures";
 import type { Database } from "@backend/db/schema";
 import type { DocumentKind } from "@shared/reading/types";
 import { inventedDocuments } from "./mocks/inventedDocuments";
@@ -117,11 +118,15 @@ describe("readPhoto", () => {
   it("RF-GE-07 ADR-0026 §2: a new photo deletes those left unconfirmed more than 7 days; their record stays", async () => {
     const { read, db, files, setNow } = await testReading();
     const [old, recent, next] = [webpPhoto(1), webpPhoto(2), webpPhoto(3)];
-    setNow("2026-12-09T14:59:59.999Z");
-    await read(old);
-    setNow("2026-12-09T15:00:00.000Z");
-    await read(recent);
     setNow("2026-12-16T15:00:00.000Z");
+    await read(old);
+    setNow("2026-12-16T15:00:00.001Z");
+    await read(recent);
+    setNow("2026-12-23T15:00:00.001Z");
+    await ranEveryDay(db, "2026-12-23T15:00:00.000Z");
+    // Signed in again that day.
+    const until = "2026-12-30T15:00:00.000Z";
+    await db.updateTable("session").set({ expires_at: until, unlocked_until: until }).execute();
     await read(next);
     expect(files().sort()).toEqual([`${hashOf(recent)}.webp`, `${hashOf(next)}.webp`].sort());
     const kept = await db.selectFrom("ai_reading").select("file_hash").orderBy("created_at").execute();

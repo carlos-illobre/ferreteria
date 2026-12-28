@@ -3,8 +3,8 @@
 // requests are not held, and never at once with a check of the chain (auditChainTurn). A lowering still waiting does
 // not count yet, so nothing goes sooner than announced; the cut it leaves is remembered, so a cut moved from outside
 // shows (S4 SRV-5). Like everything the system does, deleting leaves no entry (RF-AU-02).
-// S4 SRV-15: nothing is deleted on a day that does not follow the last one closely (a clock gone ahead, the app off
-// for long, or a restored copy, which comes without the days run): only the next day, when the days follow again. A
+// S4 SRV-15: nothing is deleted until the days run vouch for the clock for a month (daysFollow): not with a clock gone
+// ahead, the app off for long, nor a restored copy, which comes without the days run. A
 // database without any day before (just restored, or new) counts a waiting lowering's 7 days again, with its notice.
 import type { Kysely } from "kysely";
 import { pruneEntries } from "@modules/audit/server/pruneEntries";
@@ -17,6 +17,7 @@ import type { Database } from "@backend/db/schema";
 import type { DailyTask } from "./runDailyTasks";
 
 const perBatch = 1000;
+const yearDays = 365;
 // Before any cut was known, a check of the chain is due at once.
 const neverChecked = "1970-01-01T00:00:00.000Z";
 
@@ -44,7 +45,7 @@ const prune = async (db: Kysely<Database>, now: Date): Promise<void> => {
 
 export const dailyTask: DailyTask = async ({ db, clock }) => {
   const now = clock();
-  const days = await daysFollow(db, now);
+  const days = await daysFollow(db, now, yearDays);
   if (days === "first") return restartLowering(db, now);
   if (days === "far") return;
   await oneAtATime(() => prune(db, now));

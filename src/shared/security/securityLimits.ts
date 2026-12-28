@@ -29,6 +29,9 @@ export const securityLimits = {
   phoneSessionDays: 30,
   // RF-US-09: days the server keeps a computer's session at most.
   computerSessionDays: 7,
+  // RF-US-05, RF-US-09: minutes the server's clock may be corrected backwards without ending the sessions opened, or the
+  // phones unlocked, just before; with more left than they last, they are of a clock that was ahead, and end.
+  clockToleranceMinutes: 5,
   // RF-US-29, ADR-0047 §8: minutes a confirmation of who acts lets this session change power.
   confirmationMinutes: 5,
   // RF-US-33: minutes after signing in with Google in which a session may register a fingerprint.
@@ -150,6 +153,10 @@ export const securityLimits = {
   backupClosingFallbackTime: { hour: 23, minute: 0 },
   // S5 SRV-6: after the copies' timer fails (the database locked), the minutes until it tries again.
   backupTimerRetryMinutes: 5,
+
+  // RF-AU-15, RF-AN-10, RF-CF-10: days running the daily tasks must have run before anything kept for longer is deleted by
+  // its age: a server's clock gone ahead, and staying there, would delete it for good before its time.
+  clockVouchDays: 30,
 
   // RF-AU-16: the activity settings of Administración may only move within these bounds, so a stolen session with
   // audit.manage cannot erase the record nor stop checking it.

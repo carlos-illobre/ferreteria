@@ -3,11 +3,11 @@
 import { describe, expect, it } from "vitest";
 import { genericKindIds } from "@modules/anomalies/shared/genericKinds";
 import { anomalyCatalog } from "@shared/anomalies/anomalyCatalog";
+import { ranEveryDay } from "@backend/app/daysRunFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { dailyTask } from "./pruneReviewedErrors";
 
 const now = "2026-12-16T15:00:00.000Z";
-const yesterday = "2026-12-15";
 const { serverError, screenError } = genericKindIds;
 
 const rowOf = (id: string, type: string, reviewed: string | null) => ({
@@ -16,14 +16,14 @@ const rowOf = (id: string, type: string, reviewed: string | null) => ({
   ...{ closed_at: null, reviewed_at: reviewed, reviewed_by: null, review_comment: null },
 });
 
-const appWith = async (rows: ReturnType<typeof rowOf>[], lastDay: string | null = yesterday) => {
+const appWith = async (rows: ReturnType<typeof rowOf>[], lastRun: string | null = now) => {
   const app = await testApp();
   for (let at = 0; at < rows.length; at += 500)
     await app.db
       .insertInto("anomaly")
       .values(rows.slice(at, at + 500))
       .execute();
-  if (lastDay) await app.db.insertInto("daily_run").values({ day: lastDay, started_at: now }).execute();
+  if (lastRun) await ranEveryDay(app.db, lastRun);
   return app;
 };
 const setYears = ({ db }: TestApp, years: number) =>
@@ -80,10 +80,23 @@ describe("deleting the errors already reviewed (daily)", () => {
   });
 
   it.each([
-    ["a clock gone ahead, or the app off for long", "2026-11-01"],
+    ["a clock gone ahead, or the app off for long", "2026-11-02T15:00:00.000Z"],
     ["a restored copy, or a new database", null],
-  ])("RF-AN-10 S4 SRV-15: %s deletes nothing that day", async (_, lastDay) => {
-    const app = await appWith(byAge, lastDay);
+  ])("RF-AN-10 S4 SRV-15: %s deletes nothing that day", async (_, lastRun) => {
+    const app = await appWith(byAge, lastRun);
+    await run(app);
+    expect(await left(app)).toHaveLength(byAge.length);
+  });
+
+  it("RF-AN-10 S4 SRV-15: nor the days after, while the clock stays ahead", async () => {
+    const app = await appWith(byAge, "2016-12-16T15:00:00.000Z");
+    for (const day of [13, 14, 15]) {
+      const started_at = `2026-12-${day}T15:00:00.000Z`;
+      await app.db
+        .insertInto("daily_run")
+        .values({ day: started_at.slice(0, 10), started_at })
+        .execute();
+    }
     await run(app);
     expect(await left(app)).toHaveLength(byAge.length);
   });

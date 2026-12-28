@@ -2,7 +2,9 @@
 import { readdirSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { ranEveryDay } from "@backend/app/daysRunFixtures";
 import { seededApp } from "@backend/app/seededApp";
+import type { TestApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
 import { dailyTask } from "./unusedImages";
 
@@ -15,7 +17,23 @@ const stored = (filesDir: string, name: string, hours: number): void => {
   utimesSync(path, hoursAgo(hours), hoursAgo(hours));
 };
 
+const sweep = ({ db, filesDir }: TestApp): Promise<void> => dailyTask({ db, clock: () => now, filesDir });
+
 describe("unused images (daily)", () => {
+  it.each([
+    ["the clock ahead (S4 SRV-15)", "2026-12-14T15:00:00.000Z"],
+    ["a restored copy, or a new database", null],
+  ])("RNF-27: %s deletes none that day; the next one, yes", async (_, lastRun) => {
+    const app = await seededApp();
+    stored(app.filesDir, `${"a".repeat(64)}.webp`, 25);
+    if (lastRun) await ranEveryDay(app.db, lastRun);
+    await sweep(app);
+    expect(readdirSync(app.filesDir)).toHaveLength(1);
+    await ranEveryDay(app.db, now.toISOString(), 1);
+    await sweep(app);
+    expect(readdirSync(app.filesDir)).toEqual([]);
+  });
+
   it("RNF-27: an image uploaded more than a day ago that no row names is deleted; the others stay", async () => {
     const app = await seededApp();
     const [unused, recent, photo, sheet] = ["a", "b", "c", "d"].map((char) => char.repeat(64));
@@ -28,7 +46,8 @@ describe("unused images (daily)", () => {
       .set({ photo_hash: photo as string })
       .where("id", "=", commonIds.products.tape)
       .execute();
-    await dailyTask({ db: app.db, clock: () => now, filesDir: app.filesDir });
+    await ranEveryDay(app.db, now.toISOString(), 1);
+    await sweep(app);
     expect(readdirSync(app.filesDir).sort()).toEqual(
       [`${recent}.webp`, `${photo}.webp`, `${sheet}.csv`].sort(),
     );
