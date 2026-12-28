@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-teclado-j6-piezas/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
