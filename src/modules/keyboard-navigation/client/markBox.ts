@@ -37,9 +37,10 @@ export const drawMarks = (): (() => void) => {
   const { signal } = drawing;
   document.addEventListener("keyboard:mark", draw, { signal });
   for (const change of pageChanges) addEventListener(change, draw, { signal, capture: true, passive: true });
-  // A box that comes or goes is a change of the page too: drawing again places the same ones, and it ends there.
+  // A box that comes or goes is a change of the page too: drawing again places the same ones, and it ends there. A class
+  // may move or grow what is marked, with no animation whose end to wait for; placing a box changes only its style.
   const observer = new MutationObserver(draw);
-  observer.observe(document.body, { childList: true, subtree: true });
+  observer.observe(document.body, { childList: true, subtree: true, attributeFilter: ["class"] });
   return () => {
     drawing.abort();
     observer.disconnect();
