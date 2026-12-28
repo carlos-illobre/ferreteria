@@ -1,1 +1,0 @@
-import{Ai as e,Mi as t}from"./index-dHSoLQi0.js";var n=(n,r)=>{let i=typeof r==`object`&&r?r:t(r);return{openId:i,pageId:t(null),opened:e(()=>n.value.find(({id:e})=>e===i.value)??n.value[0]??null)}};export{n as t};
