@@ -3504,7 +3504,7 @@ graph LR
 
 **Paralelización:** SC1 y SC2 comparten solo el contrato, que va en SC1: SC2 lo toma de ahí.
 
-**SC1 · El módulo en el dispositivo: guardar, cifrar y ordenar** (RF-SC-09, RF-SC-18, RF-SC-21, RF-SC-31; ADR-0060 §2, §3, §6 y §9) — M · pendiente
+**SC1 · El módulo en el dispositivo: guardar, cifrar y ordenar** (RF-SC-09, RF-SC-18, RF-SC-21, RF-SC-31; ADR-0060 §2, §3, §6 y §9) — M · hecha
 - **Depende de:** —
 - **Lee:** ADR-0060; `src/modules/request-guard/README.md` como ejemplo de módulo.
 - **Dueña de:** `fake-indexeddb`, librería solo de desarrollo, en un PR propio (Constitución 8.6);

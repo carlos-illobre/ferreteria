@@ -58,6 +58,7 @@ src/modules/<module>/{shared,server,client,migrations}/  reusable modules that k
                                                        keyboard-navigation: the arrows, and shortcuts: Alt and a
                                                        letter, ADR-0058;
                                                        notices: notices by permission, ADR-0056;
+                                                       offline-queue: what was done without a network, ADR-0060;
                                                        request-guard: the common checks of every request, ADR-0054;
                                                        signin: Google, passkeys, the computer's code and the
                                                        sessions, ADR-0053), each with its README.md

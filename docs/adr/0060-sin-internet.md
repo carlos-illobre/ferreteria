@@ -46,7 +46,7 @@ Con la función desactivada (RF-SC-03), cobrar es lo de hoy.
 ### 2. Lo que se guarda
 - **Una entrada:** número de llave, orden, vector al azar y contenido cifrado. El número de llave y el orden van
   autenticados. El orden se toma dentro de la transacción de IndexedDB, para que dos pestañas no lo repitan.
-- **Adentro:** tipo y versión (`sale`, 1), número de la operación (es el de la venta), cuenta, hora calculada, hora del
+- **Adentro:** tipo y versión (`sale`, 1), número de la operación (es el de la venta), hora calculada, hora del
   reloj, versión del catálogo, si había conexión, y la venta: renglones, precios, ganancia, medio, factura y total.
 - **Copia para abrir sin red,** cifrada con la misma llave: quién está adentro, sus permisos, los medios de pago y los
   parámetros del precio. **Sin clientes** en la etapa 1. Si no abre, no hay nadie adentro: no se vende.
@@ -81,7 +81,7 @@ En orden, y con todo lo que escribe en una transacción:
 |---|---|
 | Tamaño: hasta 100 KB, como todo pedido; tope de envíos y de pendientes de revisar por cuenta | «Ahora no» |
 | ¿Conoce la llave? | «Ahora no». **Nunca se descarta:** puede ser una copia restaurada |
-| ¿Es de la cuenta de la sesión? | «Ahora no»: espera a su dueño |
+| ¿La llave es de la cuenta de la sesión? | «Ahora no»: espera a su dueño |
 | ¿Abre? | «No se pudo leer»: el dispositivo la aparta, la muestra y no la borra |
 | ¿Ya está registrada? Mismo contenido: contesta lo mismo | Otro contenido, o un número que ya es de otra venta: a revisar |
 | ¿Tiene la forma, los límites y el permiso de hoy? ¿La llave está abierta? | A revisar |
