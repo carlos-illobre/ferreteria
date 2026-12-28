@@ -85,6 +85,8 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0058](0058-teclado.md) | Teclado: módulos reutilizables `src/modules/keyboard-navigation/` y `src/modules/shortcuts/`; una marca aparte del cursor y una tabla de atajos por persona | Aceptado (diseño) |
 | [0059](0059-ver-planillas.md) | Ver las planillas: el servidor lee el archivo sin interpretarlo y manda las celdas como texto; la fila se une a su producto por el código | Aceptado (diseño) |
 | [0060](0060-sin-internet.md) | Sin internet: lo cobrado se guarda cifrado en el dispositivo y el servidor lo registra al volver | Aceptado (diseño) |
+| [0061](0061-recibos-de-sueldo.md) | Recibos de sueldo: módulo reutilizable `src/modules/payslip/`, valores con fecha y PDF hecho en el servidor | Aceptado (diseño) |
+| [0062](0062-correo-del-negocio.md) | Correo del negocio: módulo reutilizable `src/modules/mailer/`, un Gmail que solo envía y su propio proyecto de Google | Aceptado (diseño) |
 
 ## Decisiones de arquitectura pendientes
 

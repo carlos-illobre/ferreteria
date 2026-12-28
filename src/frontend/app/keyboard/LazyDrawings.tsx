@@ -5,11 +5,14 @@ import { useEffect, useState } from "preact/hooks";
 import type * as DrawingsFile from "./KeyboardDrawings";
 
 // A file that could not be loaded may be remembered as such by the browser, which then never asks for it again (it depends
-// on the browser): with something added to its address it is another file. The address is the one its error gives.
+// on the browser): with something added to its address it is another file. The address is the one its error gives, and only
+// one of this app's own files, those in the folder of this one: an error's text never decides where code comes from (S11
+// NEW-21).
+const folder = new URL(/* @vite-ignore */ "./", import.meta.url).href;
 let tries = 0;
 const getAgain = (error: unknown): Promise<typeof DrawingsFile> => {
   const [address] = /https?:\S+/.exec(String(error)) ?? [];
-  if (!address) throw error;
+  if (!address || new URL("./", address).href !== folder) throw error;
   tries += 1;
   return import(/* @vite-ignore */ `${address}?try=${tries}`) as Promise<typeof DrawingsFile>;
 };
