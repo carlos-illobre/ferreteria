@@ -2,12 +2,12 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createOneAction } from "./oneAction";
-import { byId, draw, press, rowsHtml } from "./pageFixtures";
+import { byId, draw, press, rowsHtml, say } from "./pageFixtures";
 import { type Navigation, startNavigation } from "./startNavigation";
 
 let navigation: Navigation;
 beforeEach(() => {
-  navigation = startNavigation({ isOn: () => true });
+  navigation = startNavigation({ isOn: () => true, say });
 });
 afterEach(() => navigation.stop());
 

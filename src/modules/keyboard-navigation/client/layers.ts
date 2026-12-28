@@ -8,4 +8,7 @@ export const isUsable = (element: Element): boolean =>
 export const openLayer = (): Element | null =>
   [...document.querySelectorAll(layerSelector)].filter(isUsable).at(-1) ?? null;
 
+// The window an element is in; in none, the page.
+export const layerOf = (element: Element): Element => element.closest(layerSelector) ?? document.body;
+
 export const topLayer = (): Element => openLayer() ?? document.body;

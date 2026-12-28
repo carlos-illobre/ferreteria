@@ -32,3 +32,6 @@ export const draw = (html: string): string[] => {
 
 export const byId = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 export const markedId = (): string | undefined => document.querySelector("[data-marked]")?.id;
+export const say = (name: string, at: number, count: number): string => `${name}, ${at} of ${count}`;
+// What the module sees of a change of the page comes right after it.
+export const seen = (): Promise<void> => new Promise((resolve) => setTimeout(resolve));

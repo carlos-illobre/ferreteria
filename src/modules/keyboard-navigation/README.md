@@ -24,12 +24,17 @@ is inside it can be marked. What is `disabled`, `inert` or not visible is passed
 
 ```
 client/   browser TypeScript, no framework
-  startNavigation.ts   startNavigation({ isOn }) → { stop, marked }: the only entry
+  startNavigation.ts   startNavigation({ isOn, say }) → { stop, marked }: the only entry
   marks.ts             mark, marked, unmark, marksIn; «keyboard:mark» on the document when it changes
   zones.ts             nextMark(key): menu, tabs and rows
   boxes.ts             isKeyOfField: when an arrow is the text's or the field's
   oneAction.ts         createOneAction: a held key or a reader's glued Enter is one too many
   tabInside.ts         keepTabInside: Tab goes round inside the window on top
   windows.ts           watchWindows: with the keyboard, the cursor goes into a window and comes back
-  layers.ts            openLayer, topLayer, isUsable
+  markBox.ts           drawMarks: the frame over what is marked, one in each window
+  markFrame.ts         placeBox: where it goes and how much of it shows
+  mark.css             its look: --mark-color, --mark-radius, --mark-time, --mark-layer, --mark-gap
+  announce.ts          announceMarks: what a screen reader hears
+  keepMark.ts          keepMark: when the marked row goes away, the one left in its place
+  layers.ts            openLayer, topLayer, layerOf, isUsable
 ```

@@ -1,7 +1,7 @@
 // RF-TE-08, RF-TE-10 (ADR-0058 §2)
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { byId, draw, menuHtml, press, rowsHtml } from "./pageFixtures";
+import { byId, draw, menuHtml, press, rowsHtml, say, seen } from "./pageFixtures";
 import { type Navigation, startNavigation } from "./startNavigation";
 
 let navigation: Navigation;
@@ -9,12 +9,11 @@ let isOn: boolean;
 beforeEach(() => {
   isOn = true;
   draw(menuHtml + rowsHtml);
-  navigation = startNavigation({ isOn: () => isOn });
+  navigation = startNavigation({ isOn: () => isOn, say });
 });
 afterEach(() => navigation.stop());
 
 const focused = (): string | undefined => document.activeElement?.id;
-const seen = (): Promise<void> => new Promise((resolve) => setTimeout(resolve));
 const openWindow = async (inside: string, role = "dialog", id = "window"): Promise<void> => {
   document.body.insertAdjacentHTML("beforeend", `<div role="${role}" id="${id}">${inside}</div>`);
   await seen();

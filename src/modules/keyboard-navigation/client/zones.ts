@@ -5,7 +5,7 @@ import { marked, marksIn } from "./marks";
 
 export type ArrowKey = "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight";
 type Next = HTMLElement | undefined;
-type Zone = "menu" | "tabs" | "rows" | "none";
+type Zone = "menu" | "tabs" | "rows";
 
 const isInside = (selector: string, element: Element): boolean => element.closest(selector) !== null;
 
@@ -29,7 +29,7 @@ const beside = (items: HTMLElement[], step: 1 | -1): Next => {
   return items[items.indexOf(now) + step];
 };
 
-const moves: Record<Zone, Record<ArrowKey, () => Next>> = {
+const moves: Record<Zone | "none", Record<ArrowKey, () => Next>> = {
   menu: {
     ArrowUp: () => beside(menuItems(), -1),
     ArrowDown: () => beside(menuItems(), 1),
@@ -56,10 +56,17 @@ const moves: Record<Zone, Record<ArrowKey, () => Next>> = {
   },
 };
 
-const zoneOf = (element: Element | null): Zone => {
-  if (!element) return "none";
+const zoneOf = (element: Element): Zone => {
   if (isInside("[data-letters]", element)) return "menu";
   return isInside("[data-tabs]", element) ? "tabs" : "rows";
+};
+
+const zoneItems: Record<Zone, () => HTMLElement[]> = { menu: menuItems, tabs, rows };
+
+// What the arrows walk where this one is: its section, its tabs, its rows or its window.
+export const itemsAround = (element: Element): HTMLElement[] => {
+  const layer = openLayer();
+  return layer ? marksIn(layer) : zoneItems[zoneOf(element)]();
 };
 
 const inLayer = (layer: Element, key: ArrowKey): Next => {
@@ -70,5 +77,7 @@ const inLayer = (layer: Element, key: ArrowKey): Next => {
 // Where the arrow takes the mark; undefined: it stays where it is.
 export const nextMark = (key: ArrowKey): Next => {
   const layer = openLayer();
-  return layer ? inLayer(layer, key) : moves[zoneOf(marked())][key]();
+  if (layer) return inLayer(layer, key);
+  const now = marked();
+  return moves[now ? zoneOf(now) : "none"][key]();
 };

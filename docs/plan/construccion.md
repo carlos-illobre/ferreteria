@@ -3300,7 +3300,7 @@ graph LR
 - **Pruebas:** Enter y la barra mantenidos sobre un botón y sobre la marca; un Enter pegado a otros caracteres; Tab da la
   vuelta en la ventana de arriba y el foco vuelve a donde estaba.
 
-**J4 · La marca se ve y se anuncia** (RF-TE-11, RF-TE-15, RF-TE-17; ADR-0058 §2 y §4) — M · pendiente
+**J4 · La marca se ve y se anuncia** (RF-TE-11, RF-TE-15, RF-TE-17; ADR-0058 §2 y §4) — M · hecha
 - **Depende de:** J3.
 - **Dueña de:** en el módulo, `markBox` y `announce`.
 - **Pruebas:** el recuadro sigue a lo marcado al desplazar, cambiar de tamaño y reordenar; pasa al vecino si desaparece;

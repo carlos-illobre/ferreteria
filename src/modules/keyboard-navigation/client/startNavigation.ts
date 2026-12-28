@@ -2,7 +2,10 @@
 // box (RF-TE-03); Enter opens what is marked, and nothing else (RF-TE-12); Esc takes the mark away (RF-TE-09). Whatever
 // moves the cursor or writes takes it away too, so Enter is never of two things at once (RF-TE-11). A held key, or a barcode reader that types, presses nothing twice
 // (RF-TE-13, RF-TE-14), and with a window open Tab stays inside it (RF-TE-08).
+import { announceMarks, type Say } from "./announce";
 import { isKeyOfField } from "./boxes";
+import { keepMark } from "./keepMark";
+import { drawMarks } from "./markBox";
 import { mark, marked, openMarked, unmark } from "./marks";
 import { createOneAction } from "./oneAction";
 import { keepTabInside } from "./tabInside";
@@ -12,6 +15,8 @@ import { type ArrowKey, nextMark } from "./zones";
 export interface NavigationSetup {
   // Read on each key: the arrows are only for the computer's view.
   isOn: () => boolean;
+  // What a screen reader hears of what is marked: «Customers, 5 of 15».
+  say: Say;
 }
 
 export interface Navigation {
@@ -61,7 +66,7 @@ const onEnter = (event: KeyboardEvent): void => {
   openMarked(element);
 };
 
-export const startNavigation = ({ isOn }: NavigationSetup): Navigation => {
+export const startNavigation = ({ isOn, say }: NavigationSetup): Navigation => {
   const listening = new AbortController();
   const { signal } = listening;
   const whenOn = (handle: (event: KeyboardEvent) => void) => (event: KeyboardEvent) => {
@@ -69,6 +74,7 @@ export const startNavigation = ({ isOn }: NavigationSetup): Navigation => {
   };
   const isExtra = createOneAction();
   const windows = watchWindows(isOn);
+  const stops = [drawMarks(), announceMarks(say), keepMark(), windows.stop];
   const onFirst = (event: KeyboardEvent): void => {
     windows.setByKey(true);
     if (isExtra(event)) take(event);
@@ -82,8 +88,8 @@ export const startNavigation = ({ isOn }: NavigationSetup): Navigation => {
   return {
     stop: () => {
       listening.abort();
-      windows.stop();
       unmark();
+      for (const stop of stops) stop();
     },
     marked,
   };

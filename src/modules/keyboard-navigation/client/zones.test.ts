@@ -1,12 +1,12 @@
 // RF-TE-04, RF-TE-05, RF-TE-10 (CU-24 part A, ADR-0058 §2)
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { byId, draw, markedId, menuHtml, press, rowsHtml, tabsHtml } from "./pageFixtures";
+import { byId, draw, markedId, menuHtml, press, rowsHtml, tabsHtml, say } from "./pageFixtures";
 import { type Navigation, startNavigation } from "./startNavigation";
 
 let navigation: Navigation;
 beforeEach(() => {
-  navigation = startNavigation({ isOn: () => true });
+  navigation = startNavigation({ isOn: () => true, say });
 });
 afterEach(() => navigation.stop());
 

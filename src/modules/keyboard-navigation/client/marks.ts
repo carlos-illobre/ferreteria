@@ -12,6 +12,10 @@ export const marksIn = (root: Element): HTMLElement[] =>
 export const marked = (): HTMLElement | null =>
   [...topLayer().querySelectorAll<HTMLElement>(`[${markedAttribute}]`)].find(isUsable) ?? null;
 
+// Also what waits behind a window.
+export const allMarked = (): HTMLElement[] =>
+  [...document.querySelectorAll<HTMLElement>(`[${markedAttribute}]`)].filter(isUsable);
+
 const change = (next: HTMLElement | null): void => {
   marked()?.removeAttribute(markedAttribute);
   next?.setAttribute(markedAttribute, "");
