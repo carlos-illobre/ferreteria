@@ -171,7 +171,8 @@ depende de él.
     las fotos sin confirmar, las imágenes sin usar y las respuestas guardadas para los reintentos) espera a que el reloj
     pase sin saltos el tiempo que se guarda, hasta 30 días (`clockKnownDays`, `app/sureNow.ts`). Un salto es que el reloj
     no coincida con el tiempo que pasó de verdad, medido por la máquina; apagada hasta un día no cuenta. Vale igual
-    aunque nadie use la aplicación.
+    aunque nadie use la aplicación. Un salto de un día o más queda en Anomalías, una vez, como un error inesperado del
+    servidor (RF-AN-05), para corregirlo mucho antes.
     *Límites conocidos:* con el reloj adelantado más de 30 días seguidos sin que nadie lo corrija, lo que se guarda años
     se borra antes; y con la máquina apagada menos de un día, un adelanto menor a un día no se nota.
   - **No alarga las sesiones** ni los desbloqueos del celular cuando el reloj vuelve: los de entonces terminan para siempre

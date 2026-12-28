@@ -85,6 +85,6 @@ describe("deleting the errors already reviewed (daily)", () => {
   ])("RF-AN-10 S4 SRV-15: %s deletes nothing that day", async (_, lastRun) => {
     const app = await appWith(byAge, lastRun);
     await run(app);
-    expect(await left(app)).toHaveLength(byAge.length);
+    expect(await left(app)).toEqual(expect.arrayContaining(byAge.map(({ id }) => id)));
   });
 });

@@ -52,6 +52,7 @@ it(
   "RNF-33: a month, a jump ahead, three days so, the return and another month",
   { timeout: 120_000 },
   async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const bench = await copyBench();
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date", "performance"] });
     vi.setSystemTime(at("2026-11-02T08:00:00"));
@@ -113,7 +114,10 @@ it(
       ...["2028-01-10", "2026-12-07", "2026-12-14", "2026-12-21", "2026-12-28", "2027-01-04"],
     ];
     expect(tests.map(({ started_at }) => started_at.slice(0, 10))).toEqual(mondays);
-    expect(await storedFailures(bench)).toEqual([]);
+    // Only the two jumps are told: nothing of the timer.
+    expect(await storedFailures(bench)).toMatchObject([
+      { occurrences: 2, data: { where: "tarea del día: reloj del servidor" } },
+    ]);
     expect((await copyRuns(bench)).filter(({ missing_at }) => missing_at !== null)).toEqual([]);
   },
 );

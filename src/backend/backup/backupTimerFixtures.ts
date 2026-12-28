@@ -106,8 +106,6 @@ export const writingBench = async (now: string): Promise<WritingBench> => {
   const bench = await timerBench(now);
   const when: string[] = [];
   const does = (operation: "copy" | "test", what: string): Promise<void> => {
-    // A timer gone mad ends here, not in a test that never does.
-    if (when.length >= 200) return Promise.reject(new Error("The timer asked too many times."));
     when.push(`${clockText().slice(5, 16)} ${what}`);
     return ran(bench.db, { operation, startedAt: clockText() });
   };

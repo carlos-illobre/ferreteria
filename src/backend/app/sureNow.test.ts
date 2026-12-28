@@ -1,6 +1,7 @@
 // RNF-33 (CLK-3, CLK-7, CLK-8, CLK-10): what is deleted by its age goes only by a clock that has gone without a jump for as
 // long as it is kept, a month at most; and it always comes to be sure again, with nobody using the application.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { storedFailures } from "./failuresFixtures";
 import { knownClock, realTime } from "./sureClockFixtures";
 import { sureNow } from "./sureNow";
 import { testApp, type TestApp } from "./testApp";
@@ -14,6 +15,7 @@ let time: ReturnType<typeof realTime>;
 beforeEach(async () => {
   app = await testApp();
   time = realTime();
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -77,14 +79,39 @@ describe("a clock sure enough to delete by", () => {
     expect(await isSure(20)).toEqual(none);
   });
 
+  const told = async (): Promise<unknown[]> =>
+    (await storedFailures(app)).map(({ occurrences, data }) => [occurrences, data.where, data.message]);
+
+  it("RF-AN-05: a jump of a day or more goes to Anomalías, once each, however many requests notice it", async () => {
+    await knownClock(app.db, hoursAfter(0).toISOString());
+    const text = (way: string): string =>
+      `The server's clock went 400 days ${way} the time that passed. Check its date.`;
+    const where = "tarea del día: reloj del servidor";
+    await Promise.all([1, 2, 3].map(() => sureNow(app.db, hoursAfter(400 * day), 1)));
+    time.pass(day);
+    await sureNow(app.db, hoursAfter(401 * day), 1);
+    expect(await told()).toEqual([[1, where, text("ahead of")]]);
+    await sureNow(app.db, hoursAfter(day), 1);
+    await sureNow(app.db, hoursAfter(day), 1);
+    expect((await told()).at(-1)).toEqual([2, where, text("behind")]);
+  });
+
+  it("a new database, a small jump and a machine off for less than a day tell nothing", async () => {
+    await isSure(0);
+    await isSure(23);
+    time.restartMachine();
+    await isSure(23 + 20);
+    expect(await told()).toEqual([]);
+  });
+
   it("it is not written on every request", async () => {
     await knownClock(app.db, hoursAfter(0).toISOString());
-    const insert = vi.spyOn(app.db, "insertInto");
+    const update = vi.spyOn(app.db, "updateTable");
     time.pass(0.1);
     await sureNow(app.db, hoursAfter(0.1), 1);
-    expect(insert).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
     time.pass(0.1);
     await sureNow(app.db, hoursAfter(0.2), 1);
-    expect(insert).toHaveBeenCalledOnce();
+    expect(update).toHaveBeenCalledOnce();
   });
 });
