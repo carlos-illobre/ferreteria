@@ -516,6 +516,25 @@
 - **[SI]** En el celular la descripción queda fija a la izquierda, en hasta tres renglones, y se abre ahí: el precio se ve
   sin correr nada. Las hojas son un desplegable.
 
+## Recibos de sueldo
+Imágenes aprobadas: [referencias/recibos-de-sueldo](referencias/README.md). Los importes del ejemplo no son la referencia: los da el
+cálculo.
+- **[SI]** Cuatro pestañas: Recibos, Empleados, Comercio y Escala. La sección se abre **con los importes ocultos**; la hoja
+  del recibo se difumina entera.
+- **[SI]** Historial: buscador, filtros por estado con cuántos hay, y una pastilla por estado. «Falta la firma» va en
+  ámbar.
+- **[SI]** Cada importe dice abajo de dónde sale. En la computadora, con unidad y base en columnas; en el celular, debajo
+  del nombre.
+- **[SI]** Al costado (arriba, en el celular), lo que cobra en mano en grande, y el bruto, los descuentos y lo que le cuesta al
+  comercio. Debajo, una sola acción fuerte: Pasar a revisar, Aprobar, Emitir o Mandar por correo.
+- **[SI]** Lo corregido por el contador va sobre el tono de aviso, con el motivo, y lo calculado tachado al lado.
+- **[SI]** Un aviso arriba dice cuántos datos faltan completar y lleva a la lista. Lo propuesto se confirma con un toque.
+- **[SI]** El recibo emitido muestra su hoja. «Mandar por correo», «Imprimir» y «Descargar» van juntos; «Anular», aparte y
+  abajo de todo.
+- **[SI]** Al lado de «Aprobar», y en ningún otro lado: «La aplicación ayuda a calcular; lo que se aprueba lo responde quien
+  lo revisa.»
+- **[SI]** El Gmail del negocio es una fila más de «Claves de servicios».
+
 ## Requisitos en las pantallas (V)
 - **[OK]** Los números inventados coinciden entre pantallas: Reportes toma los costos fijos de Costos fijos
   (2.090.800 en el mes, 320.800 en la semana), lo pagado a proveedores de Facturas (1.286.600) y el día de Ventas
