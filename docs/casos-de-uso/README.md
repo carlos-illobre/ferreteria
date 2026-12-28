@@ -35,7 +35,7 @@ CU-14 (cuenta corriente). Los RNF aplican a todos los CU (RNF-06: todo CU funcio
 | [CU-22](CU-22-procesos-del-negocio.md) | Procesos del negocio: diagramas BPMN (ampliación) | PN-01 a 21 | CU-19 | CU-02, CU-20, CU-21 |
 | [CU-23](CU-23-preproduccion.md) | Preproducción (ampliación) | CF-21 a 26 | CU-20 | — |
 | [CU-24](CU-24-teclado.md) | Usar la aplicación con el teclado (ampliación) | TE-01 a 38 | — | CU-02, CU-19, CU-21 |
-| [CU-25](CU-25-sin-internet.md) | Seguir vendiendo sin internet (ampliación, en análisis) | SC-01 a 31 | CU-03, CU-06, CU-09 | CU-02, CU-10 a 14, CU-18, CU-21 |
+| [CU-25](CU-25-sin-internet.md) | Seguir vendiendo sin internet (ampliación) | SC-01 a 35 | CU-03, CU-06, CU-09 | CU-02, CU-10 a 14, CU-18, CU-21 |
 
 - **Dura:** el CU necesita el código o los datos del otro para funcionar.
 - **Blanda:** se puede desarrollar con un sustituto (usuario simulado, valores por defecto, datos de

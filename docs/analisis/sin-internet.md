@@ -37,12 +37,13 @@ lleva siempre la hora de llegada.
 
 | Salida | Costo | Qué cubre | Qué no |
 |---|---|---|---|
-| **Compartir los datos del celular con la laptop** | Cero desarrollo; unos MB por corte | Un corte del proveedor de internet, con todo funcionando | El servidor caído, zona sin señal, o un corte de luz que se lleva la antena. El plan es del empleado (RNF-13) |
+| **Compartir los datos del celular con la laptop** (sirve desde hoy) | Cero desarrollo; unos MB por corte | Un corte del proveedor de internet, con todo funcionando | El servidor caído, zona sin señal, o un corte de luz que se lleva la antena. El plan es del empleado (RNF-13) |
 | Un segundo internet (módem 4G con chip) | Un aparato y un abono | Lo mismo, sin depender del celular | Igual |
-| **Esta ampliación** | Unas 7 tarjetas la primera etapa | También el servidor caído y la falta de señal; y el internet lento de todos los días | Chrome cerrado; laptop sin batería |
+| **Esta ampliación** | Unas 7 tarjetas la primera etapa | También el servidor caído y la falta de señal; y el internet lento de todos los días | Entrar (hace falta un minuto de internet); laptop sin batería |
 | Papel | Cero | Todo | Hay que cargarlo después |
 
-No compiten: compartir datos sirve desde hoy, y la primera etapa además hace que ninguna venta cobrada se pierda → Q-135.
+No compiten: compartir datos es la primera salida y además la forma de entrar si el corte agarra la apertura (RF-SC-32);
+la primera etapa hace que ninguna venta cobrada se pierda.
 
 ## 3. Opciones para el ADR
 
@@ -103,9 +104,24 @@ de vender: lo decide una persona.
 - Un programa malicioso en la laptop lo ve todo.
 - **La copia del catálogo sigue sin cifrar,** con costos y stock, como hoy (ADR-0029).
 - Quien usa esa compu puede **borrar** lo guardado aunque no lo lea.
+- Una venta guardada de noche está **solo en ese disco.**
 
 **Dispositivo robado:** lo guardado no se lee, pero se pierde. Se quita el correo o se cierran las sesiones, y las ventas
 de ese rato se cargan como ventas en papel.
+
+**De un día para el otro** (la computadora se apaga cada noche). Probado en Chromium con un perfil real, 24 operaciones
+cifradas, la red cortada, y el navegador cerrado bien y matado de golpe:
+
+| Paso | Qué pasa |
+|---|---|
+| Se apaga | Se van la sesión y la llave de la pestaña. Quedan las 24 operaciones y el catálogo |
+| Al otro día, sin entrar | Abre el ingreso. Lo guardado no se puede leer |
+| Entra la misma persona | El servidor da la misma llave (por persona y dispositivo) y las 24 se leen, en orden. El catálogo pide **solo los cambios**, no se baja entero: entrar con los datos del celular gasta poco |
+
+Lo que eso pide: el dispositivo guarda un identificador propio, que no es secreto; el servidor **no cambia la llave
+mientras pueda haber algo esperando** (30 días); y la memoria contra repetidos no vence en 24 horas. Las tablas de
+sesiones van vacías en las copias de seguridad (RF-CF-06): si la de llaves también fuera vacía, restaurar una copia
+dejaría lo guardado sin poder leerse. Va en la copia: sin el disco de esa computadora no abre nada.
 
 ## 5. La hora
 
@@ -208,7 +224,8 @@ es qué pasa con internet cortado un rato largo.
 **Si igual se quiere,** el punto de partida es el paquete `conexion` de ferre: sin dependencias, unas 1.500 líneas sin
 contar pruebas. El de ferrebress (unas 4.500 con pantallas y servidor) está hecho alrededor del espejo.
 
-→ Q-134.
+**Decidido:** la cámara de la laptop (RF-SC-35). Las cámaras de notebook enfocan mal de cerca: qué códigos lee y a qué
+distancia se prueba en el local, y buscar por nombre queda a un toque.
 
 ## 11. Etapas
 
@@ -226,13 +243,12 @@ Después de la 1 conviene usarla un tiempo antes de seguir: puede que un corte d
 
 ## 12. Qué probar en el local antes de construir
 
-1. **Compartir los datos del celular** con la laptop y vender así 10 minutos: ¿hay señal adentro?
-2. **Cortar el internet del router** (no el wifi) con Vender abierta: buscar y leer un código con la cámara de la laptop.
-3. **Cerrar Chrome y abrirlo:** ¿vuelve con la sesión? Cambia si está puesto «Continuar donde lo dejaste».
-4. **Apagar de golpe la laptop** y prenderla: ¿Chrome ofrece restaurar? ¿Sigue la sesión?
-5. **¿Hay un limpiador** (CCleaner, el del antivirus) o Chrome borra datos al cerrar?
-6. **¿Cuánto dura la batería** de la laptop? ¿El corte suele ser de luz?
-7. **A qué hora** fueron los últimos cortes: ¿alguno agarró la apertura?
+1. **Compartir los datos del celular** con la laptop, entrar y vender: ¿hay señal adentro?
+2. **La cámara de la laptop:** diez productos de todos los días (una lata, una bolsa, un blíster brillante, un código
+   chico). Cuáles lee, a qué distancia y en cuánto tiempo.
+3. **Cortar el internet del router** (no el wifi) con Vender abierta: buscar un producto y leer un código.
+4. **¿Hay un limpiador** (CCleaner, el del antivirus), o Chrome está puesto para borrar datos al cerrar?
+5. **La batería** de la laptop: cuánto dura desenchufada. ¿El corte suele ser de luz?
 
 ## 13. Cómo se prueba
 
@@ -271,17 +287,16 @@ Se leyeron sus reglas, sus diseños y su código, solo como referencia.
 | Buscar en un corte | Sí, con una copia sin costos | Solo si se bajó a mano | Sí, el catálogo de siempre | Acá no hay que bajar nada. La copia sin costos no se puede: el precio se calcula en el dispositivo a partir del costo ([permisos](../requerimientos/permisos.md)) |
 | Cifrado | Con la huella en el celular, llave del servidor en la compu | No | Llave del servidor | ferrebress protege más el celular, con más piezas |
 | Quién lo puede usar | Un permiso propio | Cualquiera | Cualquiera, con los permisos de siempre | Acá: un permiso menos |
-| Tope | 24 h desde el último contacto | No tiene | 72 h (Q-133) | Con 24 h, un corte el lunes a la mañana deja afuera: pasaron 64 desde el viernes |
+| Tope | 24 h desde el último contacto | No tiene | 12 h | Acá: la compu se apaga cada noche, así que alcanza con un día de trabajo |
 | Apagar la función con ventas guardadas | Se mandan | **Se pierden,** con aviso | Se mandan | ferrebress y acá |
-| Cuenta quitada | Todo a revisión | Se entrega con la sesión cerrada, hasta 30 días, y solo para eso | Igual que ferre | ferre. Se tomó |
+| Cuenta quitada | Todo a revisión | Se entrega con la sesión cerrada, hasta 30 días, y solo para eso | Lo entrega cerrado quien entre después | Acá: la sesión no sobrevive a la noche |
 | Choques entre dispositivos | Se ven los dos lados y se elige | En los cambios de un producto, gana el último | Vale el primero; la caja, solo en la compu | Acá: más simple para una sola persona |
 | Rechazar algo ya hecho | Dice cómo quedan el stock y la caja | Lo descarta | Avisa qué queda sin coincidir | ferrebress. Se tomó la idea, sin corregir el stock y la caja solos |
-| Corte a la apertura | El celular entra con la huella | No | Chrome abierto o papel; la huella, opcional en la etapa 5 | ferrebress |
-| Tamaño | 14 secciones y 99 escenarios | Chico | 31 requisitos, por etapas | Acá, para un corte de 4 horas por mes |
+| Corte a la apertura | El celular entra con la huella | No | Un minuto con los datos del celular; la huella, opcional en la etapa 5 | Acá, si hay señal: no hay nada que construir |
+| Tamaño | 14 secciones y 99 escenarios | Chico | 35 requisitos, por etapas | Acá, para un corte de 4 horas por mes |
 
 **Qué se tomó y por qué:** el número que es el de la venta (se puede anular antes de mandarla); el límite de 30 días
-(una venta olvidada no obliga a entender versiones viejas para siempre); entregar lo de una cuenta quitada con su sesión
-cerrada; decir qué queda sin coincidir y decidir todas juntas; la huella del celular como opción; y la medición en el
+(una venta olvidada no obliga a entender versiones viejas para siempre); decir qué queda sin coincidir y decidir todas juntas; la huella del celular como opción; y la medición en el
 wifi del local, que corrige lo que este análisis daba por incierto.
 
 **Qué no hace falta:** el espejo; un permiso propio; que nadie decida lo que hizo uno mismo (Actividad ya lo muestra);

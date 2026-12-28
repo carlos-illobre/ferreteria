@@ -1,7 +1,7 @@
 # CU-25 — Seguir vendiendo sin internet
 
 **Objetivo:** que un corte no frene el mostrador, y que al volver todo quede como si no hubiera pasado.
-**Actores:** vendedor; quien revisa las anomalías. **Requisitos:** RF-SC-01 a RF-SC-31
+**Actores:** vendedor; quien revisa las anomalías. **Requisitos:** RF-SC-01 a RF-SC-35
 ([sin-internet.md](../requerimientos/sin-internet.md)). **Dependencias:**
 - **Dura:** CU-06 (catálogo en el dispositivo), CU-09, CU-03. Por etapa: CU-10, CU-14, CU-11, CU-12, CU-13.
 - **Blanda:** CU-02 (el interruptor), CU-21 (Actividad), CU-18 (avisos de conexión).
@@ -23,13 +23,23 @@ La computadora tiene la función activada, la sesión abierta y el catálogo baj
 - **La respuesta se perdió:** la venta llegó pero la contestación no. Sigue guardada, se vuelve a mandar y el servidor
   contesta lo mismo sin repetirla.
 - **Internet va y viene, o tarda mucho:** pasados unos segundos sin respuesta, la venta queda guardada y se sigue.
-- **Se apaga la computadora:** lo guardado no se pierde. Si Chrome restaura las pestañas, se sigue; si pide entrar, se
-  vende en papel hasta que vuelva internet.
-- **El corte empezó con Chrome cerrado:** no se puede entrar; papel → Q-133.
+- **El corte agarra la apertura, o la computadora se apaga en el medio:** se comparten los datos del celular, se entra, y
+  cuando dice «Listo: podés seguir sin internet» se cortan. Sin señal, papel.
+- **La cámara no lee el código:** «Buscar por nombre», ahí mismo.
 - **No queda lugar o el disco falla:** «No se pudo guardar: anotala en papel».
-- **Se llega al tope de horas:** avisa una hora antes; después, papel.
+- **Se llega al tope de horas:** avisa una hora antes; después no cobra hasta un contacto (los datos del celular un minuto) o papel.
 - **Código desconocido:** se busca por nombre; no se asocia.
 - **Toca algo que necesita internet:** está apagado y lo dice.
+
+## Flujo — llega el cierre y no volvió internet
+1. El aviso sigue diciendo cuántas ventas están guardadas y que no se pierden al apagar.
+2. Si quiere, el vendedor comparte los datos del celular un minuto y salen. Si no, cuenta la plata, anota y apaga.
+3. Al otro día la entrada dice «Hay ventas de ayer sin mandar en esta compu». El vendedor entra.
+4. Las ventas de ayer salen primero, con su día y su hora. Aparece «Se guardaron 24 ventas de ayer».
+5. Cierra la caja de ayer, con todo adentro, y abre la de hoy.
+- **Entra otra persona:** las ventas siguen esperando a quien las hizo.
+- **La respuesta de una venta se había perdido ayer:** el servidor la reconoce aunque haya pasado un día y no la repite.
+- **A la mañana sigue sin haber internet:** se entra con los datos del celular; en ese minuto salen las de ayer.
 
 ## Variantes al volver
 - **La sesión venció:** pide entrar encima de la pantalla; después sale todo.

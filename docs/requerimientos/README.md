@@ -28,7 +28,7 @@ Un requisito que depende de una pregunta abierta la cita como `→ Q-NN`.
 | AU — Auditoría: quién hizo qué | [auditoria.md](auditoria.md) |
 | PN — Procesos del negocio (diagramas BPMN) | [procesos.md](procesos.md) |
 | TE — Teclado: cursor de las flechas y atajos | [teclado.md](teclado.md) |
-| SC — Trabajar sin conexión en el mostrador (en análisis) | [sin-internet.md](sin-internet.md) |
+| SC — Trabajar sin conexión en el mostrador | [sin-internet.md](sin-internet.md) |
 | EM — Sugerencias (errores y mejoras) | [errores-y-mejoras.md](errores-y-mejoras.md) |
 | GE — Comportamiento común (errores, conexión, versiones, cámara, lectura con IA) | [general.md](general.md) |
 | RNF — No funcionales | [no-funcionales.md](no-funcionales.md) |
