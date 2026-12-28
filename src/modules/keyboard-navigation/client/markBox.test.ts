@@ -1,7 +1,7 @@
 // RF-TE-05, RF-TE-11 (ADR-0058 §2, §4)
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { byId, draw, press, host, seen, tabsHtml } from "./pageFixtures";
+import { byId, draw, press, host, tabsHtml, seen } from "./pageFixtures";
 import { type Navigation, startNavigation } from "./startNavigation";
 
 let navigation: Navigation;
@@ -10,6 +10,11 @@ beforeEach(() => {
 });
 afterEach(() => navigation.stop());
 
+// It draws once in the frame after a change.
+const drawn = async (): Promise<void> => {
+  await seen();
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+};
 const boxes = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>("[data-mark-box]")];
 const box = (): CSSStyleDeclaration => (boxes()[0] as HTMLElement).style;
 const at = (id: string, x: number, y: number): void => {
@@ -55,10 +60,11 @@ describe("the frame over what is marked", () => {
     expect(box().clipPath).toBe("inset(0px 0px 0px 0px)");
     at("a", 10, 90);
     dispatchEvent(new Event("scroll"));
+    await drawn();
     expect([box().top, box().clipPath]).toEqual(["90px", "inset(0px 0px 10px 0px)"]);
     at("a", 10, 50);
     byId("list").prepend(document.createElement("p"));
-    await seen();
+    await drawn();
     expect(box().top).toBe("50px");
   });
 
@@ -68,7 +74,7 @@ describe("the frame over what is marked", () => {
     press("ArrowDown");
     at("a", 10, 20);
     byId("list").classList.add("isIn");
-    await seen();
+    await drawn();
     expect(box().top).toBe("20px");
   });
 
@@ -89,18 +95,19 @@ describe("the frame over what is marked", () => {
       "beforeend",
       '<div role="menu" id="menu" style="z-index: 60"><p id="c" data-mark>C</p></div>',
     );
-    await seen();
+    await drawn();
     expect(boxes().map(({ style }) => style.zIndex)).toEqual(["", "61"]);
     byId("menu").remove();
-    await seen();
+    await drawn();
     expect(boxes()).toHaveLength(1);
   });
 
-  it("stopped, nothing stays drawn", () => {
+  it("stopped, nothing stays drawn", async () => {
     draw(`${list}<div role="menu"><p data-mark>C</p></div>`);
     press("ArrowDown");
     byId("a").setAttribute("data-marked", "");
     dispatchEvent(new Event("resize"));
+    await drawn();
     expect(boxes()).toHaveLength(2);
     navigation.stop();
     expect(boxes()).toEqual([]);

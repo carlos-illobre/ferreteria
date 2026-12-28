@@ -20,7 +20,7 @@ const pressesOutside = (event: KeyboardEvent): boolean => presses(event) && !isI
 const isOnBusy = (event: KeyboardEvent): boolean => presses(event) && isIn(event, '[aria-busy="true"]');
 
 // A shortcut writes nothing: the Enter after it is a person's.
-const isCharacter = ({ key, altKey, ctrlKey, metaKey }: KeyboardEvent): boolean =>
+export const isCharacter = ({ key, altKey, ctrlKey, metaKey }: KeyboardEvent): boolean =>
   key.length === 1 && !(altKey || ctrlKey || metaKey);
 
 export interface OneAction {

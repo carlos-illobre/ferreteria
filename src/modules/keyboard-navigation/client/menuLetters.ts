@@ -2,7 +2,7 @@
 // with its letter alone. In the page's menu only while the cursor is in no box: there a letter is written.
 import { isUsable, openLayer } from "./layers";
 import { mark, marked, onMark, unmark } from "./marks";
-import { scannerMs } from "./oneAction";
+import { isCharacter, scannerMs } from "./oneAction";
 import { menuHome } from "./zones";
 
 const boxes = "input, textarea, select, [contenteditable]:not([contenteditable=false])";
@@ -25,26 +25,42 @@ const optionOf = (letters: Element, key: string): HTMLElement | undefined =>
     (option) => isUsable(option) && option.dataset["key"]?.toLowerCase() === key.toLowerCase(),
   );
 
-// RF-TE-14: a letter chooses when no other key came right after it: a barcode reader's first one looks like a person's,
-// and only the next one tells. It is the module's one timer, a single wait of 50 ms.
+// RF-TE-14: a letter chooses when no other character came right after it: a barcode reader's first one looks like a
+// person's, and only the next one tells. It is the module's one timer, a single wait of 50 ms.
 export interface Letters {
+  // Before any key is handled: a letter that waits is a reader's if a character or Enter follows; with any other key it
+  // is a person's, and it chooses now, so that key finds the page already changed.
+  settle: (event: KeyboardEvent) => void;
   // Whether the key was the letters': every character is while they are on, so none is written behind them.
   take: (event: KeyboardEvent, isGlued: boolean) => boolean;
   stop: () => void;
 }
 
 export const createLetters = (): Letters => {
-  let waiting = 0;
-  const stop = (): void => clearTimeout(waiting);
-  const choose = (key: string): void => {
+  let timer = 0;
+  let waiting = "";
+  const stop = (): void => {
+    clearTimeout(timer);
+    waiting = "";
+  };
+  const choose = (): void => {
     const letters = lettersNow();
-    if (letters) optionOf(letters, key)?.click();
+    const option = letters && optionOf(letters, waiting);
+    stop();
+    option?.click();
   };
   return {
+    settle: (event) => {
+      // Shift comes before a capital, a reader's too.
+      if (!waiting || event.key === "Shift") return;
+      if (isCharacter(event) || event.key === "Enter") stop();
+      else choose();
+    },
     take: ({ key, repeat }, isGlued) => {
-      stop();
       if (key.length !== 1 || !lettersNow()) return false;
-      if (!repeat && !isGlued) waiting = window.setTimeout(() => choose(key), scannerMs);
+      if (repeat || isGlued) return true;
+      waiting = key;
+      timer = window.setTimeout(choose, scannerMs);
       return true;
     },
     stop,

@@ -1,6 +1,6 @@
 // CU-10 RF-VE-05 RF-VE-06 RF-VE-01
 import type { JSX } from "preact";
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { foldText } from "@modules/es-ar/shared/foldText";
 import { SearchField } from "@modules/ui-kit/client/ui/index";
 import { useDeviceCatalog } from "@domain/DeviceCatalog/useDeviceCatalog";
@@ -74,12 +74,27 @@ const useFinder = ({ product, isPicked, onType, onPick }: PaperProductProps): Fi
   };
 };
 
+// The list stays while Tab goes over its suggestions; once one is picked the cursor goes back to the box, or it would fall
+// out of the window with the list (RF-TE-08).
+const useCursor = (finder: Finder) => {
+  const wrap = useRef<HTMLDivElement>(null);
+  const onFocusOut = (event: FocusEvent): void => {
+    if (!wrap.current?.contains(event.relatedTarget as Node | null)) setTimeout(finder.close, 150);
+  };
+  const pick = (hit: Product): void => {
+    wrap.current?.querySelector("input")?.focus();
+    finder.pick(hit);
+  };
+  return { wrap, onFocusOut, pick };
+};
+
 // The product of a paper line, searched in the device's catalog as in Vender: typing shows up to five
 // suggestions, picked with a tap or with the arrows and Enter (RF-VE-01); only one picked can be saved.
 export const PaperProduct = (props: PaperProductProps): JSX.Element => {
   const finder = useFinder(props);
+  const { wrap, onFocusOut, pick } = useCursor(finder);
   return (
-    <div class={find.find} onFocusOut={() => setTimeout(finder.close, 150)}>
+    <div ref={wrap} class={find.find} onFocusOut={onFocusOut}>
       <SearchField
         class={styles.search}
         value={props.product}
@@ -101,7 +116,7 @@ export const PaperProduct = (props: PaperProductProps): JSX.Element => {
               words={finder.words}
               isActive={index === finder.active}
               meta={null}
-              onPick={() => finder.pick(hit)}
+              onPick={() => pick(hit)}
             />
           ))}
         </div>

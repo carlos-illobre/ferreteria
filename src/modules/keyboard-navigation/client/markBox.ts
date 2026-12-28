@@ -36,9 +36,14 @@ export const drawMarks = (): (() => void) => {
   };
   const drawing = new AbortController();
   const { signal } = drawing;
-  // With nothing marked there is nothing to follow.
+  // With nothing marked there is nothing to follow; and however much changes, once in each frame.
+  let frame = 0;
   const follow = (): void => {
-    if (boxes.size > 0) draw();
+    if (boxes.size === 0 || frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      draw();
+    });
   };
   document.addEventListener("keyboard:mark", draw, { signal });
   for (const change of pageChanges)
@@ -48,6 +53,7 @@ export const drawMarks = (): (() => void) => {
   const stopWatching = watchPage(follow, ["class"]);
   return () => {
     drawing.abort();
+    cancelAnimationFrame(frame);
     stopWatching();
     for (const layer of [...boxes.keys()]) drop(layer);
   };
