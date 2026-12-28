@@ -105,7 +105,12 @@ test("in «Cargar ventas en papel» the list stays if the cursor comes back befo
 
 test("what the keyboard draws is asked for again if it could not be loaded", async ({ page }) => {
   let isDown = true;
-  await page.route("**/KeyboardDrawings-*.js", (route) => (isDown ? route.abort() : route.continue()));
+  // It fails a moment later, as a connection does.
+  await page.route("**/KeyboardDrawings-*.js", async (route) => {
+    if (!isDown) return route.continue();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    return route.abort();
+  });
   await openWithKeyboard(page, "/sell");
   await page.keyboard.press("Alt+b");
   await settled(page);

@@ -4,15 +4,20 @@ import type { ComponentType, JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type { KeyboardDrawingsProps } from "./KeyboardDrawings";
 
+const get = () => import("./KeyboardDrawings");
+
 export const LazyDrawings = (props: KeyboardDrawingsProps): JSX.Element | null => {
   const [Drawings, setDrawings] = useState<ComponentType<KeyboardDrawingsProps> | null>(null);
   useEffect(() => {
     let isLoading = false;
-    // If it fails (the connection went for a moment), the next key tries again.
+    // If it fails (the connection went for a moment), the next key tries again. Twice each time: the browser may answer the
+    // first with the failure it remembers, without asking for the file.
     const load = async (): Promise<void> => {
       if (isLoading) return;
       isLoading = true;
-      const loaded = await import("./KeyboardDrawings").catch(() => null);
+      const loaded = await get()
+        .catch(get)
+        .catch(() => null);
       isLoading = false;
       if (!loaded) return;
       removeEventListener("keydown", load, true);
