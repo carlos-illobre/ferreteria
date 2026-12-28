@@ -9,6 +9,7 @@ import { accessSetup } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import { events } from "@backend/app/events";
+import { forgetSettings } from "@backend/app/forgetSettings";
 import { signin } from "@backend/app/signin";
 import type { Database } from "@backend/db/schema";
 import { AccessError } from "@modules/access/server/accessError";
@@ -20,6 +21,8 @@ import { usersOf } from "./usersOf";
 const endAccess = async (trx: Transaction<Database>, userId: string, now: Date): Promise<void> => {
   const removedAt = now.toISOString();
   await trx.updateTable("authorized_user").set({ removed_at: removedAt }).where("id", "=", userId).execute();
+  // The colours and the motion they chose (ADR-0058 §5).
+  await forgetSettings(trx, userId);
   await signin.endUserSessions(trx, userId, now);
   await removeUserRoles(trx, userId);
 };

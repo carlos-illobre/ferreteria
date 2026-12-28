@@ -63,6 +63,20 @@ describe("preferences", () => {
     expect(await saved(app, other)).toBeNull();
   });
 
+  it("ADR-0058 §5, RF-US-13: taking an account away deletes its preferences, and nobody else's", async () => {
+    const app = await testApp();
+    const other = await signInOther(app);
+    await app.request("/api/settings/preferences", save(dark));
+    await app.request("/api/settings/preferences", {
+      ...save(dark),
+      headers: { ...save(dark).headers, ...other.headers },
+    });
+    await app.request("/api/admin/removeUser", save({ email: "other@example.com" }));
+    expect(await app.db.selectFrom("user_preference").select("user_id").execute()).toEqual([
+      { user_id: app.userId },
+    ]);
+  });
+
   it.each([
     ["an unknown palette", { ...dark, palette: "pink" }],
     ["a missing mode", { isMotionOn: true, palette: "clay" }],
