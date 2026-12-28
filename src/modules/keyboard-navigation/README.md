@@ -21,7 +21,7 @@ box and walks its results at the same time.
   a barcode reader types it, presses no button.
 - **Windows** (the last visible `[role=dialog]`, `[role=menu]` or `[aria-modal=true]`): only what is inside can be marked,
   and Tab goes round inside. Opened with a key, the cursor goes to its first box, or to the button that does not do it;
-  in a menu, the chosen option is marked and the cursor stays. When it closes, cursor and mark are where they were.
+  in a menu or a list with one chosen, that option is marked and the cursor stays. When it closes, cursor and mark are where they were.
   Opened with the mouse, nothing moves. Closing it with Esc is the host's.
 - **`toMenu()`** marks the open section and takes the cursor out of its box: each section then opens with its letter
   alone. Esc goes back.
@@ -35,7 +35,7 @@ It does not listen to shortcuts: the host calls `toMenu` and `openMore` from its
 
 | Attribute | What it says |
 |---|---|
-| `data-mark` | The arrows can mark it; Enter clicks it |
+| `data-mark` | The arrows can mark it; Enter clicks it. `data-mark="columns"`, the cards of a board: ← and → change the column. `data-mark="grid"`, the days of a calendar: ← and → change the day, ↑ and ↓ the week |
 | `data-mark-main` | Inside something marked, what Enter clicks instead |
 | `data-letters` | The menu |
 | `data-key` | In the menu, or in a menu that opens over the page, the letter that chooses it alone |
@@ -43,6 +43,7 @@ It does not listen to shortcuts: the host calls `toMenu` and `openMore` from its
 | `data-cancel` | In a window that asks something, the button that does not do it |
 | `data-more` | A button or a box of the row, or of the page, that goes in «more»; its value, if it has one, is its name there |
 | `data-own-keys` | It uses the keys itself (a drawing): with the cursor in it they are all its own. Esc, if it does not use it, takes the cursor out |
+| `data-more-rows` | A button that brings more rows: pressed with the keyboard, the mark goes to the first new one |
 | `data-danger` | With `data-more`: it deletes or takes something away |
 
 Also `aria-current` and `aria-selected` (the open section and tab), `aria-checked`, `disabled` and `inert`. What is off,
@@ -127,6 +128,7 @@ client/   browser TypeScript, no framework
   startNavigation.ts   startNavigation({ isOn, say, onMenu, drawMore }) → { toMenu, openMore, marked, stop }: the only
                        entry; NavigationSetup, Navigation
   zones.ts             nextMark(key): menu, tabs and rows; itemsAround, menuHome
+  columns.ts           nextInColumns: a board or a calendar, by where each thing is drawn
   marks.ts             mark, marked, unmark, marksIn; «keyboard:mark» on the document when it changes
   boxes.ts             isKeyOfField: when an arrow is the text's or the field's
   oneAction.ts         createOneAction: a held key or a reader's glued Enter is one too many
@@ -139,6 +141,7 @@ client/   browser TypeScript, no framework
   mark.css             its look
   announce.ts          announceMarks: what a screen reader hears
   keepMark.ts          keepMark: when the marked row goes away, the one left in its place
+  moreRows.ts          watchMoreRows: to the first of the rows a button brought
   layers.ts            openLayer, topLayer, layerOf, isUsable
 ```
 

@@ -13,7 +13,7 @@ export interface SupplierRowProps {
 
 // The chosen one carries the check; «all» the layers; the rest, a truck.
 export const SupplierRow = ({ label, sub, isAll, isOn, onPick }: SupplierRowProps): JSX.Element => (
-  <button type="button" role="option" aria-selected={isOn} class={styles.row} onClick={onPick}>
+  <button type="button" role="option" data-mark aria-selected={isOn} class={styles.row} onClick={onPick}>
     <Icon name={isOn ? "check" : isAll ? "layers" : "truck"} class={styles.rowIcon} />
     <span class={styles.text}>
       {label}

@@ -3325,7 +3325,7 @@ graph LR
   foco en «Cobrar» no cobra; Enter mantenido actúa una vez; Enter en el buscador vacío no cobra; un lector de códigos que
   escribe no cobra. Visuales de la marca en Vender, Clientes y las pestañas, del menú y de «Otras cosas».
 
-**J8 · Ventanas, listas, calendario, tableros, Inventario y Procesos** (RF-TE-05, RF-TE-10, RF-TE-16; ADR-0058 §2) — M · pendiente
+**J8 · Ventanas, listas, calendario, tableros, Inventario y Procesos** (RF-TE-05, RF-TE-10, RF-TE-16; ADR-0058 §2) — M · hecha
 - **Depende de:** J7.
 - **Dueña de:** lo que cada una de esas partes necesita en su pantalla; `useCountKeys`; `data-own-keys` en el dibujo de Procesos.
 
