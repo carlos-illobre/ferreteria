@@ -80,9 +80,17 @@ const nothingYet = (): Sent => ({ recorded: [], review: [], unreadable: 0, hasOt
 // Asked many times while it waits, it is one round.
 export const createSender = (setup: SenderSetup): (() => Promise<Sent>) => {
   let next: Promise<Sent> | null = null;
-  return () =>
-    (next ??= navigator.locks.request(setup.turn, () => {
+  const ask = async (): Promise<Sent> => {
+    try {
+      return await navigator.locks.request(setup.turn, () => {
+        next = null;
+        return run({ ...setup, sent: nothingYet() });
+      });
+    } catch (error) {
+      // Refused its turn, or failed in it: the next time asks again.
       next = null;
-      return run({ ...setup, sent: nothingYet() });
-    }));
+      throw error;
+    }
+  };
+  return () => (next ??= ask());
 };

@@ -37,6 +37,8 @@ interface DiskHalf {
   print: string;
 }
 
+const keyBytes = 32;
+
 type Bytes = Uint8Array<ArrayBuffer>;
 
 const xor = (one: Uint8Array, other: Uint8Array): Bytes =>
@@ -53,21 +55,30 @@ const isHalf = ({ id, tab, half }: Partial<TabHalf>): boolean =>
 
 const nameOf = ({ id, tab }: Pick<TabHalf, "id" | "tab">): string => `${id}|${tab}`;
 
-// Only this sign-in's stay: an older half opens nothing that is still needed (the server opens what waits).
-const keepHalf = (db: IDBDatabase, mine: TabHalf, other: DiskHalf): Promise<void> =>
+// Only this sign-in's other tabs' stay: an older half opens nothing that is still needed (the server opens what waits).
+const keepHalf = (
+  db: IDBDatabase,
+  mine: TabHalf,
+  given: { other: DiskHalf; before: string },
+): Promise<void> =>
   written(db, ["halves"], async (transaction) => {
     const halves = transaction.objectStore("halves");
     for (const name of await settled(halves.getAllKeys()))
-      if (!String(name).startsWith(`${mine.id}|`)) halves.delete(name);
-    halves.put(other, nameOf(mine));
+      if (name === given.before || !String(name).startsWith(`${mine.id}|`)) halves.delete(name);
+    halves.put(given.other, nameOf(mine));
   });
+
+const isDiskHalf = (value: unknown): value is DiskHalf => {
+  const { half, print } = (value ?? {}) as Partial<DiskHalf>;
+  return half instanceof Uint8Array && typeof print === "string";
+};
 
 const readKey = async (db: IDBDatabase, tab: TabValue): Promise<KeptKey | null> => {
   const mine = readTab<TabHalf>(tab, isHalf);
   if (!mine) return null;
   const halves = db.transaction("halves").objectStore("halves");
-  const other = await settled<DiskHalf | undefined>(halves.get(nameOf(mine)));
-  if (!other) return null;
+  const other: unknown = await settled(halves.get(nameOf(mine)));
+  if (!isDiskHalf(other)) return null;
   const whole = xor(other.half, base64url.decode(mine.half));
   return (await printOf(whole)) === other.print ? { id: mine.id, key: await keyOf(whole) } : null;
 };
@@ -75,9 +86,12 @@ const readKey = async (db: IDBDatabase, tab: TabValue): Promise<KeptKey | null> 
 export const createKeyKeeper = (db: IDBDatabase, tab: TabValue): KeyKeeper => ({
   keep: async ({ id, secret }) => {
     const whole = base64url.decode(secret);
-    const half = crypto.getRandomValues(new Uint8Array(32));
+    if (whole.length !== keyBytes) throw new Error("This is not a key.");
+    const before = readTab<TabHalf>(tab, isHalf);
+    const half = crypto.getRandomValues(new Uint8Array(keyBytes));
     const mine = { id, tab: crypto.randomUUID(), half: base64url.encode(half) };
-    await keepHalf(db, mine, { half: xor(whole, half), print: await printOf(whole) });
+    const other = { half: xor(whole, half), print: await printOf(whole) };
+    await keepHalf(db, mine, { other, before: before ? nameOf(before) : "" });
     tab.write(JSON.stringify(mine));
   },
   read: () => readKey(db, tab),

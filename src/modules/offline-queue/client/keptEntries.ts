@@ -54,12 +54,20 @@ export const takeEntry = async (db: IDBDatabase, order: number, now: number): Pr
   }
 };
 
+interface Replacing {
+  was: KeptEntry;
+  next: KeptEntry;
+  // Asked inside the step that writes: it may have gone while the other content was being sealed.
+  isGone: () => boolean;
+}
+
 // Puts other content in its place, only if it is still there as it was read and never went.
-export const replaceEntry = (db: IDBDatabase, was: KeptEntry, next: KeptEntry): Promise<boolean> =>
+export const replaceEntry = (db: IDBDatabase, { was, next, isGone }: Replacing): Promise<boolean> =>
   written(db, ["entries"], async (transaction) => {
     const entries = transaction.objectStore("entries");
     const entry = await entryNow(entries, was.order);
-    if (!entry || entry.isGoing || entry.sealed !== was.sealed) return false;
+    const isAsItWas = entry?.sealed === was.sealed && !entry.isGoing;
+    if (!isAsItWas || isGone()) return false;
     entries.put(next);
     return true;
   });
