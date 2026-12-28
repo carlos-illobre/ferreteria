@@ -101,12 +101,17 @@ const confirmGate = async (page: Page, how: string): Promise<void> => {
   await page.getByRole("dialog").getByRole("button", { name: "Guardar", exact: true }).click();
   await page.getByRole("dialog", { name: "Confirmá que sos vos" }).waitFor();
 };
-// The countdown moves every second, and its sentence is centered: a narrower number moves all of it.
-const countdown = (page: Page): Locator[] => [page.getByText(/^El código cambia en/)];
+// The countdown moves every second: its number keeps one width, so its centered sentence stays.
+const countdown = async (page: Page): Promise<Locator[]> => {
+  if (isPhone()) return [];
+  const left = page.getByText(/^El código cambia en/).locator("b");
+  await left.evaluate((number) => Object.assign(number.style, { display: "inline-block", width: "28px" }));
+  return [left];
+};
 
 test("confirm a change of power", async ({ page }) => {
   await confirmGate(page, "approved");
-  await shot(page, "admin-confirm", { mask: isPhone() ? [] : countdown(page) });
+  await shot(page, "admin-confirm", { mask: await countdown(page) });
 });
 
 // RF-US-33: on the phone, registering it comes first; the computer says how to begin.
@@ -116,7 +121,7 @@ test("confirm a change of power without a fingerprint", async ({ page }) => {
     await page.getByRole("button", { name: "Confirmar con la huella" }).click();
     await page.getByText("Primero registrá tu huella").waitFor();
   }
-  await shot(page, "admin-confirm-no-fingerprint", { mask: isPhone() ? [] : countdown(page) });
+  await shot(page, "admin-confirm-no-fingerprint", { mask: await countdown(page) });
 });
 
 for (const [how, text] of [
