@@ -2,7 +2,7 @@
 // so the audit says which keys changed.
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
-import { forUpdate } from "@backend/db/dialect";
+import { lockAccount } from "@backend/app/lockAccount";
 import type { Shortcuts } from "@shared/settings/types";
 import { shortcutsOf } from "./shortcutsOf";
 
@@ -13,7 +13,7 @@ export const saveShortcuts = async (c: Context<AppEnv>, shortcuts: Shortcuts): P
   const now = c.var.clock().toISOString();
   await c.var.db.transaction().execute(async (trx) => {
     // Two computers saving at once go one after the other; the last one stays.
-    await forUpdate(trx.selectFrom("authorized_user").select("id").where("id", "=", userId)).execute();
+    await lockAccount(trx, userId);
     const before = await shortcutsOf(trx, userId);
     const isKept = ({ action }: Choice): boolean => shortcuts.choices.some((one) => one.action === action);
     const gone = before.filter((one) => !isKept(one)).map(({ action }) => action);

@@ -147,17 +147,17 @@ const moduleLibraryRules = moduleNames.flatMap((name) => {
   ];
 });
 
-// ADR-0052 §5, §7, ADR-0058 §6: the client/ of these modules is DOM TypeScript without a framework: it imports only
-// itself and its shared/ (its tests also vitest). Only these: other modules' client/ keep the rule above.
-const plainClients = ["anomalies", "keyboard-navigation", "shortcuts"];
+// ADR-0052 §5, §7, ADR-0058 §6, ADR-0060 §9: the client/ of these modules is DOM TypeScript without a framework: it imports
+// only itself and its shared/ (its tests also vitest and fake-indexeddb, a browser's database in Node). Only these: other modules' client/ keep the rule above.
+const plainClients = ["anomalies", "keyboard-navigation", "offline-queue", "shortcuts"];
 const plainClientImports = (isTest) => [
   "error",
   {
     patterns: [
       {
-        regex: `^(?!\\./|\\.\\./shared/${isTest ? "|vitest$" : ""})`,
+        regex: `^(?!\\./|\\.\\./shared/${isTest ? "|vitest$|fake-indexeddb(/|$)" : ""})`,
         message:
-          "This module's client/ imports only itself and its shared/, no framework (ADR-0052 §7, ADR-0058 §6).",
+          "This module's client/ imports only itself and its shared/, no framework (ADR-0052 §7, ADR-0058 §6, ADR-0060 §9).",
       },
       aboveModule,
     ],

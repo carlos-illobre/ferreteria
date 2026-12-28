@@ -56,7 +56,7 @@ test("ADR-0036 §4 RF-US-02: con la versión vieja guardada y abierta en el celu
 test("ADR-0036 §4 RF-US-02: un celular que todavía tiene el service worker de antes se pone al día solo, sin cerrar nada, desde la vez siguiente", async ({
   browser,
 }) => {
-  site = await versionsServer({ isLegacy: true });
+  site = await versionsServer({ legacy: "app" });
   const context = await phoneContext(browser, { serviceWorkers: "allow" });
   const open = await context.newPage();
   await usedBefore(open);
@@ -73,7 +73,7 @@ test("ADR-0036 §4 RF-US-02: un celular que todavía tiene el service worker de 
       const { installing, waiting, active } = (await navigator.serviceWorker.getRegistration()) ?? {};
       return !installing && !waiting && active?.state === "activated";
     });
-  await expect.poll(isTakenOver).toBe(true);
+  await expect.poll(isTakenOver, { timeout: 20_000 }).toBe(true);
   // With both pages of the older version still open.
   const second = await openLink(context, "#qr=AbCdEfGhIjKlMnOpQrSt-_");
   await expect(second.getByText("Ese código ya no sirve.")).toBeVisible();

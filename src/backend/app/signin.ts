@@ -18,10 +18,12 @@ const { passkeyChallengeMinutes, computerCodeSeconds, computerCodesPerNetwork, c
   securityLimits;
 const { confirmCodesPerAccount, challengesPerCode } = securityLimits;
 const { signInFailures, signInFailureMinutes, googleReturnMinutes } = securityLimits;
+const { fingerprintsPerAccount, fingerprintMinutes, clockToleranceMinutes } = securityLimits;
 
 const signinSetup: SigninSetup<AppEnv> = {
   dbOf: (c) => c.var.db,
   clockOf: (c) => c.var.clock(),
+  elapsedMsOf: () => performance.now(),
   newId,
   accounts: {
     ofGoogle: async (c, { email, name }) => {
@@ -69,6 +71,7 @@ const signinSetup: SigninSetup<AppEnv> = {
     ...{ passkeyChallengeMinutes, computerCodeSeconds, computerCodesPerNetwork, computerCodesInAll },
     ...{ confirmCodesPerAccount, challengesPerCode },
     ...{ signInFailures, signInFailureMinutes, googleReturnMinutes },
+    ...{ fingerprintsPerAccount, fingerprintMinutes, clockToleranceMinutes },
   },
 };
 

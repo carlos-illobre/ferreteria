@@ -2,6 +2,7 @@
 // params.edit (whoever checks them in Administración), out of reach of /api/files and of the daily sweep of unused images; a photo that waited more than
 // 7 days to be confirmed goes, a kept one stays.
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { knownClock } from "@backend/app/sureClockFixtures";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { dailyTask } from "@backend/daily/unusedImages";
 import { deleteAbandoned } from "./deleteAbandoned";
@@ -67,6 +68,7 @@ describe("cleaning up", () => {
     noProviderChosen();
     const app = await testReading();
     const id = await kept(app);
+    await knownClock(app.db, "2027-02-01T15:00:00.000Z");
     await dailyTask({
       db: app.db,
       filesDir: app.filesDir,
@@ -80,8 +82,10 @@ describe("cleaning up", () => {
     const app = await testReading();
     const id = await kept(app, 1);
     const waiting = await takePhoto(app, "invoice", 2);
+    await knownClock(app.db, "2026-12-23T14:00:00.000Z");
     await deleteAbandoned(app.db, app.filesDir, new Date("2026-12-23T14:00:00.000Z"));
     expect(app.examples()).toHaveLength(2);
+    await knownClock(app.db, "2026-12-23T16:00:00.000Z");
     await deleteAbandoned(app.db, app.filesDir, new Date("2026-12-23T16:00:00.000Z"));
     expect(app.examples()).toEqual([`${id}.webp`]);
     expect(await app.db.selectFrom("ai_example").select("id").where("id", "=", waiting).execute()).toEqual(

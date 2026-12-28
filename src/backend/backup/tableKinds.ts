@@ -27,6 +27,7 @@ export const tableKinds: Record<TableName, TableKind> = {
   // The connection with Drive comes back with the copy: a new machine reconnects to the same folder (ADR-0048 §3.5).
   backup_drive: "business",
   backup_run: "technical",
+  backup_turn: "technical",
   // RF-PN-15: the diagrams and their versions are the store's own data.
   bpmn_diagram: "business",
   bpmn_diagram_version: "business",
@@ -76,6 +77,8 @@ export const tableKinds: Record<TableName, TableKind> = {
   supplier: "business",
   supplier_invoice: "business",
   supplier_sheet: "business",
+  // Of this machine: a restored copy starts to know its clock again (RNF-33).
+  sure_clock: "technical",
   user_preference: "business",
   user_role: "business",
   user_shortcut: "business",
