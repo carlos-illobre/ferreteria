@@ -168,8 +168,8 @@ startShortcuts(setup) → stop()
   Sus README no declaran «Depends on». ESLint ya lo controla por módulo; la regla de «`client/` sin framework» de
   `anomalies` pasa a una lista con los tres.
 - Solo `src/frontend/app/keyboard/` importa los `client/` de los dos, y la pantalla «Atajos de teclado», `captureKey`; el backend, solo `shortcuts/shared/`.
-- Fuera de los módulos no se escuchan teclas de toda la página: `useCountKeys` es la excepción, y respeta una tecla ya
-  usada.
+- Fuera de los módulos no se escuchan teclas de toda la página. Hay dos excepciones, que respetan una tecla ya usada:
+  `useCountKeys` y el Ctrl + F de una planilla abierta (ADR-0059 §5).
 
 ### 7. Cómo viene el código
 1. Copia de `packages/keyboard` a los dos módulos, con sus pruebas, nombres y comentarios en inglés.

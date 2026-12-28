@@ -4,8 +4,19 @@ import type { ComponentChildren, JSX, RefObject } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { Sheet } from "../createSheet";
 import type { SheetSizes } from "../sheetSizes";
-import { linesInSight, scrollToLine, type SheetSight } from "../sheetWindow";
+import { matchColumn } from "../matchColumn";
+import {
+  columnPlace,
+  linesInSight,
+  scrollToColumn,
+  scrollToLine,
+  scrollToMatch,
+  type SheetSight,
+} from "../sheetWindow";
 import styles from "./Sheet.module.css";
+
+// What the search finds in: the arrows go there from its field.
+export const sheetGridId = "sheet-grid";
 
 export interface SheetBoxProps {
   sheet: Sheet;
@@ -57,6 +68,25 @@ const useSight = (boxes: Boxes, props: SheetBoxProps): { from: number; to: numbe
   return { ...lines, look };
 };
 
+const scrollTo = (box: HTMLElement, top: number | null, left: number | null): void =>
+  box.scrollTo({ ...(top === null ? {} : { top }), ...(left === null ? {} : { left }) });
+
+// RF-VP-16: the match it is at comes into sight, down and to the side.
+const useMatch = (boxes: Boxes, props: SheetBoxProps): void => {
+  const { sheet, sizes } = props;
+  const { current, words } = sheet.search;
+  const lines = sheet.lines.value;
+  useLayoutEffect(() => {
+    const sight = sightOf(boxes, props);
+    const [box, at] = [boxes.box.current, current.value];
+    if (at === undefined || !sight || !box) return;
+    const top = scrollToMatch(lines.indexOf(at), sight, sizes.headHeight);
+    const column = columnPlace(sizes.widths, matchColumn(sheet.tab.value, at, words.value));
+    const left = scrollToColumn(column, { left: box.scrollLeft, width: box.clientWidth });
+    scrollTo(box, top === null ? null : top + sight.start, left);
+  }, [current.value, words.value, lines]);
+};
+
 // RF-VP-26: the arrows go from row to row, and the box follows them.
 const useKeys = (boxes: Boxes, props: SheetBoxProps): ((event: KeyboardEvent) => void) => {
   const { sheet, sizes } = props;
@@ -79,10 +109,12 @@ export const SheetBox = (props: SheetBoxProps): JSX.Element => {
   const { name, rows, columns } = sheet.tab.value;
   const lines = sheet.lines.value;
   const { from, to, look } = useSight(boxes, props);
+  useMatch(boxes, props);
   const onKeyDown = useKeys(boxes, props);
   return (
     <div
       ref={boxes.box}
+      id={sheetGridId}
       class={styles.box}
       role="grid"
       aria-label={name}
@@ -93,6 +125,7 @@ export const SheetBox = (props: SheetBoxProps): JSX.Element => {
       style={{ "--sheet-columns": sizes.widths.map((width) => `${width}px`).join(" ") }}
       onScroll={look}
       onKeyDown={onKeyDown}
+      onFocus={() => sheet.cursor.value ?? sheet.enter()}
     >
       <div class={styles.inner}>
         {props.top}

@@ -3473,7 +3473,7 @@ Van en fila: VP4 a VP7 tocan la misma pantalla. Cada una deja algo que ya sirve.
 - **Dueña de:** «Ver» en Planillas (celular), la descripción fija, dónde se abre y las hojas en un desplegable.
 - **Pruebas:** nada fuera del recuadro se corre de costado, de 360 a 430 de ancho.
 
-**VP6 · Buscar en la planilla** (RF-VP-16 a RF-VP-20, RF-VP-26) — M · pendiente
+**VP6 · Buscar en la planilla** (RF-VP-16 a RF-VP-20, RF-VP-26) — M · hecha
 - **Depende de:** VP5.
 - **Dueña de:** la búsqueda, las marcas, «3 de 12», «Ver solo esas filas» y Ctrl + F.
 - **Pruebas:** el store completo; de punta a punta, solo con el teclado; 50.000 filas dentro de `time.search`.

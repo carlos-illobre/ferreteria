@@ -57,6 +57,38 @@ test("prices hidden", async ({ page }) => {
   await shot(page, "sheet-hidden");
 });
 
+const search = async (page: Page, text: string): Promise<void> => {
+  await page.getByPlaceholder("Buscá en la planilla").fill(text);
+  await page.getByRole("status").first().waitFor();
+};
+
+for (const mode of ["light", "dark"] as const) {
+  // RF-VP-16, RF-VP-19: what matches, the third of them, and how many each tab has.
+  test(`searching, ${mode}`, async ({ page }) => {
+    await openSheet(page, "ixnova", mode);
+    await search(page, "silicona fixnova");
+    for (let step = 0; step < 2; step += 1) await page.getByRole("button", { name: "La siguiente" }).click();
+    await page.getByText("3 de 12").waitFor();
+    await shot(page, "sheet-search");
+  });
+}
+
+// RF-VP-17
+test("only the rows that match", async ({ page }) => {
+  await openSheet(page, "ixnova");
+  await search(page, "silicona fixnova");
+  await page.getByRole("switch", { name: "Ver solo esas filas" }).click();
+  await shot(page, "sheet-only");
+});
+
+// RF-VP-19
+test("no matches", async ({ page }) => {
+  await openSheet(page, "ixnova");
+  await search(page, "amoladora");
+  await page.getByText("Tampoco en las otras hojas de la planilla.").waitFor();
+  await shot(page, "sheet-none");
+});
+
 // RF-VP-26: the row the arrows are at.
 test("with the keyboard", async ({ page }) => {
   await openSheet(page, "erpa");

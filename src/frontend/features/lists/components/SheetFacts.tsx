@@ -4,6 +4,7 @@ import text from "@modules/ui-kit/client/theme/text.module.css";
 import { ChipGroup, ForeignText, Pill, Select, useViewport } from "@modules/ui-kit/client/ui/index";
 import { Fill } from "@modules/ui-kit/client/ui/Slot/Fill";
 import type { Sheet } from "../createSheet";
+import { sheetTabOptions } from "../sheetTabOptions";
 import { sheetHidden, sheetOrigin } from "../sheetTexts";
 import styles from "./Sheet.module.css";
 
@@ -16,7 +17,7 @@ const Tabs = ({ sheet }: { sheet: Sheet }): JSX.Element | null => {
     <Choice
       label="Hojas de la planilla"
       value={String(sheet.tabAt.value)}
-      options={tabs.map(({ name }, at) => ({ value: String(at), label: name }))}
+      options={sheetTabOptions(sheet, isPhone)}
       onChange={(at) => sheet.chooseTab(Number(at))}
     />
   );

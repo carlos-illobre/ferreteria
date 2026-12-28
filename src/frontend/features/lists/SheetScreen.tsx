@@ -6,8 +6,10 @@ import { HeadActions, useScreenTitle, useViewport } from "@modules/ui-kit/client
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { getSheetFile } from "./api";
 import { SheetFacts } from "./components/SheetFacts";
+import { SheetFind } from "./components/SheetFind";
 import { SheetGrid } from "./components/SheetGrid";
 import { SheetMissing } from "./components/SheetMissing";
+import { SheetNone } from "./components/SheetNone";
 import type { Sheet } from "./createSheet";
 import { sheetTitle } from "./sheetTexts";
 import { loadSheet } from "./loadSheet";
@@ -28,11 +30,17 @@ const Loaded = ({ sheet }: { sheet: Sheet }): JSX.Element => {
   // The phone's title has one line: the way back already says «Planillas».
   const isPhone = useViewport().isPhone.value;
   useScreenTitle(sheetTitle({ supplier, file }, isPhone));
+  const isNone = sheet.search.words.value.length > 0 && sheet.search.matches.value.length === 0;
   return (
     <div class={styles.screen} data-sheet-screen>
+      <SheetFind sheet={sheet} />
       <SheetFacts sheet={sheet} />
       <Download sheet={sheet} />
-      <SheetGrid key={`${sheet.tabAt.value}${isPhone}`} sheet={sheet} />
+      {isNone ? (
+        <SheetNone sheet={sheet} />
+      ) : (
+        <SheetGrid key={`${sheet.tabAt.value}${isPhone}`} sheet={sheet} />
+      )}
     </div>
   );
 };

@@ -35,6 +35,10 @@
     outline: none;
     box-shadow: var(--ring);
   }
+  .isEmpty {
+    display: grid;
+    place-items: center;
+  }
   .inner {
     width: max-content;
     min-width: 100%;
@@ -139,6 +143,23 @@
   }
   .product:hover {
     background: var(--surface-hover);
+  }
+  /* RF-VP-16: what matches, only in the rows that do; the one it is at, stronger. */
+  .text mark {
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--urgent) 34%, transparent);
+    color: inherit;
+  }
+  .line.isCurrent {
+    background: var(--brand-soft);
+  }
+  .isCurrent mark {
+    background: var(--urgent);
+    color: var(--on-action);
+  }
+  .isCurrent .number {
+    background: var(--brand);
+    color: var(--on-brand);
   }
   /* The row the arrows are at: over its cells, so no pinned one covers it. */
   .box:focus-visible .isCursor::after {

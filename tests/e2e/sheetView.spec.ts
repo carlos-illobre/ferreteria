@@ -15,11 +15,16 @@ const upload = async (page: Page, file: string | Upload): Promise<void> => {
   await (await chooser).setFiles(file);
 };
 
-test("RF-VP-01: la planilla importada, con su encabezado fijo, y con el teclado", async ({ page }) => {
+// The one list these tests import: the server is the same for every spec, and another one would fill their catalogue.
+const openErpa = async (page: Page): Promise<void> => {
   await signedIn(page, "/lists");
   await upload(page, "docs/analisis/muestras/Lista ERPA.xlsx");
   await page.getByRole("button", { name: "Confirmar e importar" }).click();
   await page.getByRole("button", { name: "Ver Lista ERPA.xlsx" }).click();
+};
+
+test("RF-VP-01: la planilla importada, con su encabezado fijo, y con el teclado", async ({ page }) => {
+  await openErpa(page);
 
   await expect(page.getByRole("heading", { name: "Planilla de ERPA" })).toBeVisible();
   await expect(page.getByText("Precios del proveedor, no de venta")).toBeVisible();
@@ -49,4 +54,26 @@ test("RF-VP-04: una que ningún lector reconoce, con las letras de las columnas"
   await expect(sheet.getByText("1.234,50")).toBeVisible();
   // ADR-0059 §5: what a cell says is never HTML.
   await expect(sheet.getByText("<b>Nota</b>")).toBeVisible();
+});
+
+// RF-VP-16 to RF-VP-19, RF-VP-26: without the mouse.
+test("RF-VP-16: buscar en la planilla solo con el teclado", async ({ page }) => {
+  await openErpa(page);
+  const sheet = page.getByRole("grid");
+  await expect(sheet).toBeVisible();
+
+  await page.keyboard.press("Control+f");
+  await page.keyboard.type("adhesivo suprabond");
+  const count = page.getByRole("status").filter({ hasText: / de / });
+  await expect(count).toHaveText(/^1 de \d+$/);
+  await expect(sheet.locator("mark").first()).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(count).toHaveText(/^2 de \d+$/);
+  await page.keyboard.press("Shift+Enter");
+  await expect(count).toHaveText(/^1 de \d+$/);
+  await page.keyboard.press("ArrowDown");
+  await expect(sheet).toBeFocused();
+
+  await page.getByPlaceholder("Buscá en la planilla").fill("no hay nada así");
+  await expect(page.getByText("Ninguna fila tiene «no hay nada así»")).toBeVisible();
 });

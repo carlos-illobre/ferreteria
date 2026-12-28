@@ -30,3 +30,35 @@ export const scrollToLine = (
   if (top < above + headHeight) return top - headHeight;
   return top + rowHeight > above + height ? top + rowHeight - height : null;
 };
+
+export interface ColumnPlace {
+  from: number;
+  to: number;
+}
+
+// Where a column starts and ends, from the first one; null for none.
+export const columnPlace = (widths: number[], column: number | null): ColumnPlace | null => {
+  if (column === null) return null;
+  const from = widths.slice(0, column).reduce((sum, width) => sum + width, 0);
+  return { from, to: from + (widths[column] ?? 0) };
+};
+
+// Where to scroll for a match (RF-VP-16): well inside what is in sight, with some rows over it; null when it already is.
+export const scrollToMatch = (
+  line: number,
+  { above, height, rowHeight }: SheetSight,
+  headHeight: number,
+): number | null => {
+  const top = line * rowHeight;
+  const isInSight = top >= above + headHeight && top + rowHeight * 2 <= above + height;
+  return isInSight ? null : Math.round(top - height / 2.6);
+};
+
+// The same to the side, for the column that matches.
+export const scrollToColumn = (
+  column: ColumnPlace | null,
+  { left, width }: { left: number; width: number },
+): number | null => {
+  if (!column || (column.from >= left && column.to <= left + width)) return null;
+  return Math.max(0, Math.round(column.from - width / 3));
+};

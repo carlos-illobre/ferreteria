@@ -24,14 +24,15 @@ const Letters = ({ tab }: { tab: SheetTab }): JSX.Element => (
   </div>
 );
 
-const Top = ({ tab }: { tab: SheetTab }): JSX.Element => {
+// Seeing only the rows that match, the letterhead goes too.
+const Top = ({ sheet }: { sheet: Sheet }): JSX.Element => {
+  const tab = sheet.tab.value;
   const { head, rows } = tab;
   if (head === null) return <Letters tab={tab} />;
   return (
     <>
-      {rows.slice(0, head).map((_, at) => (
-        <SheetLine key={at} tab={tab} at={at} part="note" />
-      ))}
+      {!sheet.isOnlyMatches.value &&
+        rows.slice(0, head).map((_, at) => <SheetLine key={at} tab={tab} at={at} part="note" />)}
       <SheetLine tab={tab} at={head} part="head" />
     </>
   );
@@ -41,10 +42,21 @@ export const SheetGrid = ({ sheet }: { sheet: Sheet }): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   const tab = sheet.tab.value;
   const sizes = useMemo(() => sheetSizes(tab, isPhone), [tab, isPhone]);
+  const { matches, words, current } = sheet.search;
+  const matched = useMemo(() => new Set(matches.value), [matches.value]);
   const drawLine = (line: number): JSX.Element => {
     const at = sheet.lines.value[line] as number;
-    const isCursor = sheet.cursor.value === line;
-    return <SheetLine key={at} tab={tab} at={at} isCursor={isCursor} top={line * sizes.rowHeight} />;
+    return (
+      <SheetLine
+        key={at}
+        tab={tab}
+        at={at}
+        words={matched.has(at) ? words.value : undefined}
+        isCurrent={current.value === at}
+        isCursor={sheet.cursor.value === line}
+        top={line * sizes.rowHeight}
+      />
+    );
   };
-  return <SheetBox sheet={sheet} sizes={sizes} top={<Top tab={tab} />} drawLine={drawLine} />;
+  return <SheetBox sheet={sheet} sizes={sizes} top={<Top sheet={sheet} />} drawLine={drawLine} />;
 };
