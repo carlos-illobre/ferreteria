@@ -34,7 +34,13 @@ const openHere = (path: string): void => {
 
 // With sample data nobody signs in (the public demo, the computer's sample phone): it opens without loading.
 export const openFresh = async (path: string, open: (path: string) => void = openHere): Promise<void> => {
-  if (isSessionSimulated || !isTopPage() || !(await canLoad())) return open(path);
+  if (isSessionSimulated || !isTopPage()) return open(path);
+  // Before the wait, which a notice may not outlive, and after it, with the ones shown meanwhile.
+  keptNotices.keep();
+  if (!(await canLoad())) {
+    keptNotices.forget();
+    return open(path);
+  }
   keptNotices.keep();
   location.replace(path);
 };

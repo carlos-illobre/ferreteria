@@ -102,6 +102,11 @@ anonimizadas en los *issues* (ADR-0025).
    de eventos y los archivos, que tienen sus propias cabeceras;
    `?p=` (ADR-0011) solo acepta direcciones propias de la aplicación (`src/frontend/app/restoreDeepLink.ts`):
    otra cosa abre el ingreso.
+   **La página se carga de nuevo** cuando alguien sale, por cualquier camino, cuando alguien entra desde el ingreso y
+   cuando otra cuenta entra sobre la sesión vencida (`src/frontend/features/login/openFresh.ts`): lo que alguien haya
+   escrito en la consola del navegador no sigue con la sesión de quien entra después. Sin conexión la abre el
+   *service worker* (ADR-0036); si tampoco hay copia de la aplicación, el ingreso se abre sin cargar y la carga llega
+   cuando alguien entra.
 
 ## Justificación
 - **Seguridad** (criterio 1): el temporizador de `unattended-upgrades` se justifica (RNF-28) porque las
@@ -119,6 +124,10 @@ anonimizadas en los *issues* (ADR-0025).
 - El socket sirve solo en la misma máquina: un Caddy en otra necesitaría otra defensa (por ejemplo, el
   encabezado secreto).
 - Leer una planilla arranca un proceso: unas décimas de segundo más por importación.
+- Volver a cargar la página no cubre **otra pestaña que quedó abierta**: las de la aplicación también se cargan de nuevo,
+  pero código escrito a propósito en una puede impedirlo y usar la sesión de quien entra después. Tampoco cubre lo que
+  alguien instale en el navegador (una extensión). Contra quien se sienta en esa compu con mala intención sirve cerrar el
+  navegador entero antes de entrar.
 
 ## Se revisa si
 Un aviso de seguridad de Dependabot queda sin resolver más de una semana.

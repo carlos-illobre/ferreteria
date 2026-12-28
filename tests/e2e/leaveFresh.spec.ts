@@ -32,7 +32,7 @@ const leave = async (page: Page): Promise<void> => {
 
 const isFreshIngreso = async (page: Page): Promise<void> => {
   await expect(page.getByText(INGRESO)).toBeVisible({ timeout: 15_000 });
-  await expect.poll(() => isPlanted(page)).toBe(false);
+  await expect.poll(() => isPlanted(page).catch(() => true)).toBe(false);
 };
 
 const scan = async (browser: Browser, code: Promise<string>): Promise<void> => {
@@ -64,10 +64,11 @@ test("S11 NEW-22: «Salir» carga la página de nuevo en todas las pestañas, co
   await privacy.getByRole("heading", { name: "Privacidad" }).waitFor();
   for (const tab of [page, other, privacy]) await plant(tab);
   await leave(page);
-  await isFreshIngreso(page);
+  await expect.poll(() => isPlanted(page).catch(() => true), { timeout: 15_000 }).toBe(false);
   await expect(page.getByText("Saliste de Ferrebress")).toBeVisible();
+  await isFreshIngreso(page);
   await isFreshIngreso(other);
-  await expect.poll(() => isPlanted(privacy)).toBe(false);
+  await expect.poll(() => isPlanted(privacy).catch(() => true)).toBe(false);
   await expect(privacy).toHaveURL(/\/privacidad$/);
 });
 
@@ -82,7 +83,7 @@ test("S11 NEW-22: lo que se dejó escrito en el ingreso tampoco sigue cuando alg
   await scan(browser, code);
   await expect(page).toHaveURL(/\/sell$/);
   await expect(page.getByText("Listo: entraste con la huella del celular")).toBeVisible();
-  await expect.poll(() => isPlanted(page)).toBe(false);
+  await expect.poll(() => isPlanted(page).catch(() => true)).toBe(false);
 });
 
 test("S11 NEW-22: si entra otra cuenta sobre la sesión vencida, la página se carga de nuevo", async ({
@@ -98,7 +99,7 @@ test("S11 NEW-22: si entra otra cuenta sobre la sesión vencida, la página se c
   await expect(page.getByRole("dialog", { name: "Se cerró la sesión" })).toBeVisible();
   await scan(browser, code);
   await expect(page.getByRole("button", { name: "Usuario1" })).toBeVisible();
-  await expect.poll(() => isPlanted(page)).toBe(false);
+  await expect.poll(() => isPlanted(page).catch(() => true)).toBe(false);
   await expect(page).toHaveURL(/\/settings$/);
 });
 

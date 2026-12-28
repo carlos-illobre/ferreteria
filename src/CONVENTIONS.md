@@ -185,7 +185,8 @@ database (`offline-queue`) tests it with `fake-indexeddb` (ADR-0060 §9).
   itself): no screen data carries it.
 - What the device keeps for a person (the sale in progress, the unsaved drawing) goes through `personValue` (`domain/KeptForPerson`), never `sessionValue`: it
   carries whose it is (`accountMark`), comes back only to that account once the server said who is in (`whoIsIn`, set
-  by `app/session.ts`), and nothing is written after «Salir» (RNF-29; S6 UI-2, UI-4). Preferences of the device
+  by `app/session.ts`), and nothing is written after «Salir» (RNF-29; S6 UI-2, UI-4). Leaving and signing in open the next screen with
+  `openFresh` (`features/login`), never the router alone: the page loads again (ADR-0043 §9). Preferences of the device
   (mode, palette, views, the frame) stay in `localValue`/`sessionValue`.
 - `app/main.tsx` sets `httpSettings.apiVersion` from `src/shared/api-version.ts` before anything asks the server.
 

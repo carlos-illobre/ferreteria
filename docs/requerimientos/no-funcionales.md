@@ -124,7 +124,8 @@ depende de él.
 - **RNF-29** `[OK]` **Lo que queda en el navegador:** al «Salir», desde cualquiera de sus botones, se borran del navegador la venta en curso
   (con su cliente y su deuda) y la copia del catálogo del dispositivo (con costos y stock); la sesión siguiente
   la baja entera otra vez (ADR-0029 §4). Las otras pestañas salen en el momento, y ninguna vuelve a entrar con esa sesión aunque el servidor tarde en
-  cerrarla o no haya conexión: se cierra apenas se puede. Lo mismo cuando se quita la cuenta de la sesión (RF-US-31), cuando entra otra cuenta en el dispositivo y, con lo
+  cerrarla o no haya conexión: se cierra apenas se puede. La página se carga de nuevo al salir y al entrar otra persona, también
+  sin conexión, para que no siga nada escrito en la consola del navegador. Lo mismo cuando se quita la cuenta de la sesión (RF-US-31), cuando entra otra cuenta en el dispositivo y, con lo
   que la cuenta ya no puede ver, cuando pierde un permiso (RF-US-24). Las respuestas de la API no se guardan en la caché del navegador. Un
   enlace con `?p=` que no es una dirección propia de la aplicación abre el ingreso, nunca una página en blanco
   (ADR-0043 §9).

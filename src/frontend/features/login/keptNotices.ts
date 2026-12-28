@@ -17,16 +17,22 @@ export const entryNotices = {
 
 const names = Object.keys(entryNotices) as (keyof typeof entryNotices)[];
 
+const read = (): string[] => (sessionValue.read(KEY) ?? "").split(" ");
+const forget = (): void => sessionValue.write(KEY, null);
+
 export const keptNotices = {
-  // The ones on screen now.
+  // The ones on screen now, with those kept a moment ago, which may have gone meanwhile.
   keep: (): void => {
     const shown = new Set(toastList.value.map(({ text }) => text));
-    sessionValue.write(KEY, names.filter((name) => shown.has(entryNotices[name].text)).join(" "));
+    const isKept = (name: (typeof names)[number]): boolean =>
+      shown.has(entryNotices[name].text) || read().includes(name);
+    sessionValue.write(KEY, names.filter(isKept).join(" "));
   },
+  forget,
   // On the page that opened: once.
   show: (): void => {
-    const kept = (sessionValue.read(KEY) ?? "").split(" ");
-    sessionValue.write(KEY, null);
+    const kept = read();
+    forget();
     for (const name of names) if (kept.includes(name)) showToast(entryNotices[name]);
   },
 };
