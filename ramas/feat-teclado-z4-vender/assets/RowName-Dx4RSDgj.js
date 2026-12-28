@@ -1,0 +1,1 @@
+import{vr as e,xi as t}from"./index-DZDvM7R_.js";var n={name:`_name_1dn7s_3`},r=({children:r,class:i=``})=>t(`button`,{type:`button`,class:`${e.row} ${n.name} ${i}`,"data-mark-main":!0,children:r});export{r as t};
