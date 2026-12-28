@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-recargar-al-salir/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
