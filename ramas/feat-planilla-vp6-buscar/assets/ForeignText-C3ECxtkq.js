@@ -1,0 +1,1 @@
+import{Si as e}from"./index-Cdb8nIeM.js";var t=/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g,n=e=>e.replace(t,``),r={foreign:`_foreign_1qsab_3`},i=({children:t,class:i=``})=>e(`bdi`,{class:`${r.foreign} ${i}`,children:n(t)});export{n,i as t};

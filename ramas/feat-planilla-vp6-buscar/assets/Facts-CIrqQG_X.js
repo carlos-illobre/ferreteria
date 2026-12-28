@@ -1,0 +1,1 @@
+import{Bi as e,Si as t}from"./index-Cdb8nIeM.js";import{t as n}from"./ForeignText-C3ECxtkq.js";var r={facts:`_facts_30lk1_2`},i=({rows:i,class:a=``})=>t(`dl`,{class:`${r.facts} ${a}`,children:i.map(([r,i])=>t(e,{children:[t(`dt`,{children:r}),t(`dd`,{children:typeof i==`string`?t(n,{children:i}):i})]},r))});export{i as t};
