@@ -3,6 +3,7 @@
 import { isReachable, layerSelector, openLayer } from "./layers";
 import { mark, marked, marksIn } from "./marks";
 import { focusablesIn } from "./tabInside";
+import { watchPage } from "./watchPage";
 
 const chosen = '[aria-checked="true"], [aria-selected="true"], [aria-current="true"], [aria-pressed="true"]';
 const box = "input, textarea";
@@ -89,15 +90,14 @@ export const watchWindows = (isOn: () => boolean): Windows => {
   // Only a window that comes, or anything that goes while one is open: a long list that changes costs nothing.
   const isLayerIn = (node: Node): boolean =>
     node instanceof Element && (node.matches(layerSelector) || node.querySelector(layerSelector) !== null);
-  const observer = new MutationObserver((changes) => {
+  const stopWatching = watchPage((changes) => {
     if (open.length > 0 || changes.some(({ addedNodes }) => [...addedNodes].some(isLayerIn))) look();
   });
-  observer.observe(document.body, { childList: true, subtree: true });
   document.addEventListener("focusin", follow);
   return {
     setByKey: (isKey) => (isByKey = isKey),
     stop: () => {
-      observer.disconnect();
+      stopWatching();
       document.removeEventListener("focusin", follow);
     },
   };

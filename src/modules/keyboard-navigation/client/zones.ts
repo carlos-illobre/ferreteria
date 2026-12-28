@@ -7,6 +7,7 @@ import { allMarksIn, marksIn } from "./marks";
 export type ArrowKey = "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight";
 type Next = HTMLElement | undefined;
 type Now = HTMLElement | null;
+type Moves = Record<ArrowKey, (now: Now) => Next>;
 type Zone = "menu" | "tabs" | "rows";
 
 const isInside = (selector: string, element: Element): boolean => element.closest(selector) !== null;
@@ -34,31 +35,23 @@ const beside = (items: HTMLElement[], step: 1 | -1, now: Now): Next => {
   const ahead = step === 1 ? items.slice(from + 1) : items.slice(0, Math.max(from, 0)).reverse();
   return ahead.find(isUsable);
 };
-const moves: Record<Zone | "none", Record<ArrowKey, (now: Now) => Next>> = {
-  menu: {
-    ArrowUp: (now) => beside(menuItems(), -1, now),
-    ArrowDown: (now) => beside(menuItems(), 1, now),
-    ArrowLeft: () => undefined,
-    ArrowRight: () => home(tabs()) ?? firstRow(),
-  },
+const upAndDown = (items: () => HTMLElement[]): Pick<Moves, "ArrowUp" | "ArrowDown"> => ({
+  ArrowUp: (now) => beside(items(), -1, now),
+  ArrowDown: (now) => beside(items(), 1, now),
+});
+const nowhere = (): Next => undefined;
+const toTabs = (): Next => home(tabs()) ?? menuHome();
+
+const moves: Record<Zone | "none", Moves> = {
+  menu: { ...upAndDown(menuItems), ArrowLeft: nowhere, ArrowRight: () => home(tabs()) ?? firstRow() },
   tabs: {
-    ArrowUp: () => undefined,
+    ArrowUp: nowhere,
     ArrowDown: firstRow,
     ArrowLeft: (now) => beside(tabs(), -1, now) ?? menuHome(),
     ArrowRight: (now) => beside(tabs(), 1, now),
   },
-  rows: {
-    ArrowUp: (now) => beside(allRows(), -1, now),
-    ArrowDown: (now) => beside(allRows(), 1, now),
-    ArrowLeft: menuHome,
-    ArrowRight: menuHome,
-  },
-  none: {
-    ArrowUp: (now) => beside(allRows(), -1, now),
-    ArrowDown: (now) => beside(allRows(), 1, now),
-    ArrowLeft: () => home(tabs()) ?? menuHome(),
-    ArrowRight: () => home(tabs()) ?? menuHome(),
-  },
+  rows: { ...upAndDown(allRows), ArrowLeft: menuHome, ArrowRight: menuHome },
+  none: { ...upAndDown(allRows), ArrowLeft: toTabs, ArrowRight: toTabs },
 };
 
 const zoneOf = (element: Element): Zone => {

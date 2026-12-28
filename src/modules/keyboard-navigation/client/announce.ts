@@ -19,8 +19,6 @@ const newRegion = (): HTMLElement => {
   region.setAttribute("aria-live", "polite");
   region.setAttribute("aria-atomic", "true");
   region.dataset["keyboardSaid"] = "";
-  Object.assign(region.style, { position: "fixed", width: "1px", height: "1px", overflow: "hidden" });
-  Object.assign(region.style, { clipPath: "inset(50%)", whiteSpace: "nowrap" });
   document.body.append(region);
   return region;
 };

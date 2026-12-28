@@ -1,6 +1,7 @@
 // RF-TE-17: when the marked row goes away (deleted here, or by someone else), the mark goes to the one left in its place;
 // when its whole list goes away, so does the mark.
 import { isUsable } from "./layers";
+import { watchPage } from "./watchPage";
 import { allMarksIn, mark, onMark } from "./marks";
 
 interface Kept {
@@ -31,10 +32,9 @@ export const keepMark = (): (() => void) => {
     kept = null;
     if (heir) mark(heir);
   };
-  const observer = new MutationObserver(look);
-  observer.observe(document.body, { childList: true, subtree: true });
+  const stopWatching = watchPage(look);
   return () => {
     stop();
-    observer.disconnect();
+    stopWatching();
   };
 };
