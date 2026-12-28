@@ -53,7 +53,8 @@ depende de él.
 
 ## Disponibilidad y actualizaciones
 - **RNF-15** `[SI]` Sin modo offline: si el servidor o internet se caen, se vende en papel y se carga
-  después (RF-VE-05). Se tolera que **internet del local** esté caído **hasta una semana**.
+  después (RF-VE-05). Se tolera que **internet del local** esté caído **hasta una semana**. La ampliación
+  [sin internet](sin-internet.md) lo reemplaza para las operaciones del mostrador, desde que se construye cada etapa.
 - **RNF-16** `[OK]` Disponibilidad del **servidor** en la **ventana de servicio**, el horario del local
   con una hora de margen (lunes a viernes de **8 a 18**, hora de Argentina). Un solo servidor. Si se
   cae la máquina, **el responsable la restaura a mano** (con el script de instalación); no hay vigía

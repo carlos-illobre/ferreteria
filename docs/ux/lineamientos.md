@@ -226,6 +226,8 @@
 - **[SI]** Nunca scroll horizontal: el contenido se ajusta al ancho (columnas que se achican, filtros que
   pasan a otra línea, pestañas que se reparten el ancho). Se revisa en todas
   las pantallas, en anchos de 1280 a 1920 (computadora) y de 360 a 430 (celular).
+  **Única excepción:** la planilla de un proveedor (P-26, RF-VP-12) se corre de costado **solo dentro de su recuadro**; la
+  pantalla que la rodea, nunca. Una planilla de trece columnas no entra en ningún ancho, y achicarla la haría ilegible.
 - **[SI]** El scroll vertical está permitido, con barra fina y redondeada.
 
 ## Cobrar
@@ -500,6 +502,20 @@
 - **[OK]** Con la primera planilla, la pantalla deja de estar vacía: aparece la lista y el costado dice «Primera
   importación» (productos nuevos, renglones no leídos), sin comparación porque no hay lista anterior.
 
+## La planilla de un proveedor
+- **[SI]** «Ver» es un botón suave con texto, al lado de «Descargar»: el ícono del ojo ya es el que tapa los precios.
+- **[SI]** Ocupa toda la pantalla de trabajo: el buscador, las hojas con cuántas filas coinciden y la planilla, con renglones
+  parejos, números a la derecha y el encabezado fijo. En la computadora, con los números de fila del archivo.
+- **[SI]** Arriba, siempre a la vista y en el tono de aviso, «Precios del proveedor, no de venta» (en el celular, «Precios
+  del proveedor»). En los datos de la fila se repite.
+- **[SI]** Las coincidencias llevan un fondo ámbar suave; la fila en la que se está, el ámbar lleno y el fondo suave de la
+  marca. Se marcan solo en las filas que coinciden.
+- **[SI]** Las filas del título de un grupo van en Kanit sobre un fondo apenas hundido; las que no son un producto, en gris.
+- **[SI]** Tocar una fila abre el panel del costado, que en el celular es una página: el producto con nuestro precio y
+  stock arriba, y la fila completa abajo, en un recuadro hundido aparte.
+- **[SI]** En el celular la descripción queda fija a la izquierda, en hasta tres renglones, y se abre ahí: el precio se ve
+  sin correr nada. Las hojas son un desplegable.
+
 ## Requisitos en las pantallas (V)
 - **[OK]** Los números inventados coinciden entre pantallas: Reportes toma los costos fijos de Costos fijos
   (2.090.800 en el mes, 320.800 en la semana), lo pagado a proveedores de Facturas (1.286.600) y el día de Ventas
@@ -511,7 +527,7 @@
   solo Bloquear/Desbloquear arriba; Pedido no repite Recibir en la cabecera; Productos no repite «Asociar uno».
 - **[OK]** **Recepción** lee también la factura que vino con la mercadería (número, total y vencimiento) y al
   confirmar pasa sola a **Facturas**. Las que llegan aparte se fotografían desde Facturas.
-- **[OK]** En el celular **no hay desplazamiento horizontal**. Administración muestra los grupos uno debajo del
+- **[OK]** En el celular **no hay desplazamiento horizontal**, salvo dentro de una planilla (P-26). Administración muestra los grupos uno debajo del
   otro, sin pestañas. La barra de abajo es Vender · Listas · Mercadería · Caja · Más.
 - **[OK]** En el celular también están: «Cómo sale el total» al cobrar, lo que se debe a cada proveedor, los costos
   por categoría, la lista, los descuentos y el total con IVA del pedido, las ventas por hora y, en el cliente,
