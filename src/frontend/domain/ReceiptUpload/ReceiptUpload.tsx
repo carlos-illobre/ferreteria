@@ -26,6 +26,8 @@ export interface ReceiptUploadProps {
   // While it is read, and once read («la factura» in Facturas).
   readingText?: string;
   readText?: string;
+  // The data-shortcut of «Subir un archivo».
+  fileShortcut?: string;
 }
 
 type Step = { kind: "idle" } | { kind: "reading" | "read" | "failed"; file: File };
@@ -49,7 +51,15 @@ const DEFAULTS = {
 const StepView = ({ step, spend, onFile, onClear, ...given }: StepViewProps): JSX.Element => {
   const props = { ...DEFAULTS, ...given };
   if (step.kind === "idle")
-    return <ReceiptIdle title={props.title} hint={props.hint} spend={spend} onFile={onFile} />;
+    return (
+      <ReceiptIdle
+        title={props.title}
+        hint={props.hint}
+        fileShortcut={props.fileShortcut}
+        spend={spend}
+        onFile={onFile}
+      />
+    );
   if (step.kind === "reading")
     return (
       <>

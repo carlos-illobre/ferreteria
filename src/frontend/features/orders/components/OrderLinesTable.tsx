@@ -24,8 +24,8 @@ export const OrderLinesTable = (): JSX.Element => {
   if (!lines.length) return <EmptyOrder />;
   return (
     <Table columns={order.isDraft.value ? draftColumns : columns} class={styles.table}>
-      {lines.map((line) => (
-        <OrderLineRow key={lineKey(line)} line={line} />
+      {lines.map((line, index) => (
+        <OrderLineRow key={lineKey(line)} line={line} isLatest={index === lines.length - 1} />
       ))}
     </Table>
   );

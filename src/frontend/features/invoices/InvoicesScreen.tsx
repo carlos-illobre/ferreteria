@@ -24,7 +24,7 @@ export const InvoicesScreen = (): JSX.Element | null => {
   if (!invoices) return null;
   return (
     <InvoicesContext.Provider value={invoices}>
-      <HeadActions actions={[]} view={stored} />
+      <HeadActions actions={[]} view={stored} viewShortcut="invoices.view" />
       {isPhone ? <InvoicesPhone view={stored.view} /> : <InvoicesDesktop view={stored.view} />}
       <InvoiceDetail />
       <AddInvoice />

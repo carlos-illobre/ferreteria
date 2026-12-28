@@ -58,6 +58,7 @@ const Tools = (): JSX.Element => {
         variant="primary"
         size="lg"
         icon="clipboard-plus"
+        data-shortcut="orders.new"
         onClick={(event) => pick(orders)(event.currentTarget as HTMLElement)}
       >
         Hacer un pedido

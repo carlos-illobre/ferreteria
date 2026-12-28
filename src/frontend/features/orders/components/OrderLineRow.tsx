@@ -14,6 +14,8 @@ import styles from "./OrderLinesTable.module.css";
 
 export interface OrderLineRowProps {
   line: OrderLine;
+  // The last one added.
+  isLatest?: boolean;
 }
 
 const Product = ({ line }: OrderLineRowProps): JSX.Element => (
@@ -55,25 +57,31 @@ const Remove = ({ line }: OrderLineRowProps): JSX.Element => {
       icon="trash-2"
       isIcon
       label="Sacar"
+      data-shortcut="order.remove"
       onClick={() => order.remove(lineKey(line))}
     />
   );
 };
 
 // One line: only a draft changes its quantity or discount, or takes it out; once sent it is read (RF-CO-06).
-export const OrderLineRow = ({ line }: OrderLineRowProps): JSX.Element => {
+export const OrderLineRow = ({ line, isLatest = false }: OrderLineRowProps): JSX.Element => {
   const order = useOrder();
   const key = lineKey(line);
   const isDraft = order.isDraft.value;
   const { discount } = order.order.value;
   return (
-    <TableRow isMarkable={isDraft}>
+    <TableRow isMarkable={isDraft} isLatest={isLatest}>
       <TableCell isLead>
         <Product line={line} />
       </TableCell>
       <TableCell>
         {isDraft ? (
-          <Stepper value={String(line.quantity)} class={styles.qty} onStep={(way) => order.step(key, way)} />
+          <Stepper
+            value={String(line.quantity)}
+            class={styles.qty}
+            data-shortcut="order.quantity"
+            onStep={(way) => order.step(key, way)}
+          />
         ) : (
           <span class={`${text.body} ${text.num}`}>{line.quantity}</span>
         )}

@@ -14,6 +14,7 @@ export const ReceiveButton = ({ hasIcon }: { hasIcon: boolean }): JSX.Element =>
       size="lg"
       icon={hasIcon ? "package-check" : undefined}
       isBlock
+      data-shortcut="order.main"
       onClick={() => navigate("/receive")}
     >
       {isPartial ? "Recibir lo que falta" : "Recibir mercadería"}
