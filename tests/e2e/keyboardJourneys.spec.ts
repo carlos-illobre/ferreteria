@@ -1,6 +1,6 @@
 // CU-24, part A: Vender, Listas de precios and Mercadería used with the keyboard alone, from the menu.
 import { expect, test } from "@playwright/test";
-import { button, goTo, marked, markRow, press, pressButton, tabTo, write } from "./keyboardSteps";
+import { button, goTo, marked, markRow, openMore, press, pressButton, tabTo, write } from "./keyboardSteps";
 
 test("Vender: a whole sale, from the search to «Cobrado»", async ({ page }) => {
   await goTo(page, { letter: "v", path: "/sell" });
@@ -11,7 +11,8 @@ test("Vender: a whole sale, from the search to «Cobrado»", async ({ page }) =>
   await press(page, "Enter");
   await markRow(page, "Silicona acética");
   await expect(finder).toBeFocused();
-  await press(page, "Alt+.", "3");
+  await openMore(page);
+  await press(page, "3");
   await expect(page.getByRole("radio", { name: /^100/ })).toBeChecked();
   await tabTo(page, page.locator('[aria-haspopup="listbox"]'));
   await press(page, "Enter");
@@ -38,8 +39,7 @@ test("Productos: one opens beside the list, and its other things", async ({ page
       .getByText(/Silicona acética/)
       .first(),
   ).toBeVisible();
-  await press(page, "Alt+.");
-  await expect(page.getByRole("menu", { name: "Otras cosas" })).toBeVisible();
+  await openMore(page);
   await press(page, "Escape");
   await expect(marked(page)).toContainText("Silicona acética");
 });
@@ -88,7 +88,7 @@ test("Pedidos and Pedido: a card opens, and its header's actions", async ({ page
   await press(page, "Enter");
   await expect(page).toHaveURL(/\/order\/./);
   await button(page, "Cancelar el pedido").waitFor();
-  await press(page, "Alt+.");
+  await openMore(page);
   await expect(page.getByRole("menuitem", { name: /^Cancelar el pedido/ })).toBeVisible();
   await press(page, "Escape");
   await expect(page.getByRole("menu")).toHaveCount(0);

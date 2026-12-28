@@ -1,6 +1,6 @@
 // CU-24, part A: the other sections used with the keyboard alone, from the menu.
 import { expect, test } from "@playwright/test";
-import { button, goTo, marked, markRow, press, pressButton, tabTo, write } from "./keyboardSteps";
+import { button, goTo, marked, markRow, openMore, press, pressButton, tabTo, write } from "./keyboardSteps";
 import { signedIn } from "./signedIn";
 
 test("Ventas del día y caja: a sale opens, and the mark is on it when it closes", async ({ page }) => {
@@ -56,7 +56,8 @@ test("Anomalías: one opens beside the list", async ({ page }) => {
 test("Administración: a person's roles", async ({ page }) => {
   await goTo(page, { letter: "d", path: "/admin" });
   await markRow(page, "usuario2@ejemplo.com");
-  await press(page, "Alt+.", "Enter");
+  await openMore(page);
+  await press(page, "Enter");
   await expect(page.getByRole("dialog").getByText("usuario2@ejemplo.com").first()).toBeVisible();
   await press(page, "Escape");
   await expect(marked(page)).toContainText("usuario2@ejemplo.com");

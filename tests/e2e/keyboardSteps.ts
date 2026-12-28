@@ -1,5 +1,6 @@
 // CU-24: what a person does with the keyboard alone, step by step.
 import { expect, type Locator, type Page } from "@playwright/test";
+import { pressAfter } from "./shortcutsPage";
 import { signedIn } from "./signedIn";
 
 export const marked = (page: Page): Locator => page.locator("[data-marked]:not([inert] *)");
@@ -35,6 +36,12 @@ export const goTo = async (
 export const write = async (page: Page, text: string): Promise<void> => {
   await page.keyboard.type(text);
   await page.waitForTimeout(80);
+};
+
+// «Otras cosas», a moment after the last thing: a shortcut right after another that changed the screen is ignored.
+export const openMore = async (page: Page): Promise<void> => {
+  await pressAfter(page, 700, "Alt+.");
+  await expect(page.getByRole("menu", { name: "Otras cosas" })).toBeVisible();
 };
 
 // ↓ until the row with that text is marked.
