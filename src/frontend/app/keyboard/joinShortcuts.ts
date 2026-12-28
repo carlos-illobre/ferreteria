@@ -57,15 +57,18 @@ export const joinShortcuts = (
   drawLetters: (letters: ShownLetter[]) => void,
 ): (() => void) => {
   const runs = { "app.menu": navigation.toMenu, "app.more": navigation.openMore };
-  // It starts again when the person changes a key or may do something else.
-  return effect(() =>
-    startShortcuts({
+  let isAltHeld = false;
+  // It starts again when the person's keys arrive or change, or they may do something else: with Alt held, the letters stay.
+  return effect(() => {
+    const stop = startShortcuts({
       isOn: () => true,
       table: tableWith(runs),
       choices: myShortcuts.value,
       place: () => findScreen(location.pathname)?.id ?? "",
       row: rowOf(navigation),
       showKeys: (keys) => drawLetters(keys.length ? [...keys, ...moreLetter()] : []),
-    }),
-  );
+      isAltHeld,
+    });
+    return () => void (isAltHeld = stop());
+  });
 };

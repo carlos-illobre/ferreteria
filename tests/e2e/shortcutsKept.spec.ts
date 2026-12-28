@@ -101,3 +101,29 @@ test("RF-TE-20: a key in the device's copy that is not allowed is not used", asy
   await expect(page.getByPlaceholder("Buscá un producto para sumarlo")).toHaveValue("a");
   await expect(page.getByText(/^Cobrado ·/)).toHaveCount(0);
 });
+
+for (const [what, choices] of [
+  ["the same", []],
+  ["others", [{ action: "sell.find", keys: "Alt+K" }]],
+] as const)
+  test(`RF-TE-22 RF-TE-26: the person's keys arrive with Alt held, ${what}: the letters stay, with them`, async ({
+    page,
+  }) => {
+    let answer = (): void => undefined;
+    const isAnswered = new Promise<void>((done) => (answer = done));
+    await page.route("**/api/settings/shortcuts", async (route) => {
+      await isAnswered;
+      await route.fulfill({ json: { choices } });
+    });
+    await openKeyboard(page, "/sell");
+    await page.keyboard.down("Alt");
+    const letters = page.locator("[data-shortcut-letter]");
+    await expect(letters.filter({ hasText: /^B$/ })).toHaveCount(1);
+    const before = await letters.allTextContents();
+    answer();
+    await expect.poll(() => kept(page)).toBe(JSON.stringify(choices));
+    const after = before.map((letter) => (choices.length && letter === "B" ? "K" : letter));
+    await expect(letters).toHaveText(after);
+    await page.keyboard.up("Alt");
+    await expect(letters).toHaveCount(0);
+  });
