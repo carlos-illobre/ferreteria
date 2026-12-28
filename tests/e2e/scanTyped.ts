@@ -1,32 +1,19 @@
-// RF-TE-14: a barcode reader that types, whatever the speed of the machine: the browser's own keys, with the time a reader
-// leaves between them.
+// RF-TE-14: a barcode reader that types, whatever the speed of the machine: the browser's own keys, with the page's clock
+// (its timers and the time of each key) moved by hand, as long as a reader takes between two of them.
 import type { Page } from "@playwright/test";
+import { e2eNow } from "./e2eSession";
 
 const betweenKeysMs = 4;
 
-// Before the page's own code: while a code is typed, each key says it came a moment after the one before.
-export const watchScans = (page: Page): Promise<unknown> =>
-  page.addInitScript(() => {
-    const own = window as unknown as { scannedAt: number | null };
-    own.scannedAt = null;
-    const real = Object.getOwnPropertyDescriptor(Event.prototype, "timeStamp")?.get;
-    Object.defineProperty(Event.prototype, "timeStamp", {
-      configurable: true,
-      get(this: Event) {
-        return own.scannedAt ?? (real?.call(this) as number);
-      },
-    });
-  });
+// Before the page is opened.
+export const watchScans = (page: Page): Promise<void> => page.clock.install({ time: new Date(e2eNow) });
 
 export const scan = async (page: Page, code: string): Promise<void> => {
-  const setTime = (gap: number | null): Promise<void> =>
-    page.evaluate((by) => {
-      const own = window as unknown as { scannedAt: number | null };
-      own.scannedAt = by === null ? null : (own.scannedAt ?? new Event("now").timeStamp) + by;
-    }, gap);
+  const now = await page.evaluate(() => Date.now());
+  await page.clock.pauseAt(now + 1000);
   for (const key of [...code, "Enter"]) {
-    await setTime(betweenKeysMs);
     await page.keyboard.press(key);
+    await page.clock.runFor(betweenKeysMs);
   }
-  await setTime(null);
+  await page.clock.resume();
 };

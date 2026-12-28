@@ -2,22 +2,20 @@
 // the time a list or a letter is asked for, and whoever uses only the mouse never downloads it.
 import type { ComponentType, JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import type { KeyboardDrawingsProps } from "./KeyboardDrawings";
-
-type DrawingsFile = typeof import("./KeyboardDrawings");
+import type * as DrawingsFile from "./KeyboardDrawings";
 
 // A file that could not be loaded may be remembered as such by the browser, which then never asks for it again (it depends
 // on the browser): with something added to its address it is another file. The address is the one its error gives.
 let tries = 0;
-const getAgain = (error: unknown): Promise<DrawingsFile> => {
+const getAgain = (error: unknown): Promise<typeof DrawingsFile> => {
   const [address] = /https?:\S+/.exec(String(error)) ?? [];
   if (!address) throw error;
   tries += 1;
-  return import(/* @vite-ignore */ `${address}?try=${tries}`) as Promise<DrawingsFile>;
+  return import(/* @vite-ignore */ `${address}?try=${tries}`) as Promise<typeof DrawingsFile>;
 };
 
-export const LazyDrawings = (props: KeyboardDrawingsProps): JSX.Element | null => {
-  const [Drawings, setDrawings] = useState<ComponentType<KeyboardDrawingsProps> | null>(null);
+export const LazyDrawings = (props: DrawingsFile.KeyboardDrawingsProps): JSX.Element | null => {
+  const [Drawings, setDrawings] = useState<ComponentType<DrawingsFile.KeyboardDrawingsProps> | null>(null);
   useEffect(() => {
     let isLoading = false;
     // If it fails (the connection went for a moment), the next key tries again.
