@@ -66,7 +66,9 @@ Igual, con la función activada a mano (RF-SC-02). La caja no se abre ni se cier
 
 ## Anomalías que genera
 Precio distinto en una venta hecha sin internet · operación para revisar · hora que no se pudo saber · operación hecha
-pasado el tope. Una venta que pasa bien **no** genera anomalía.
+pasado el tope. Ventas que entran en un día
+anterior o en una caja ya cerrada (una sola, con todas) · falta una operación en el orden. Una venta del mismo día que
+pasa bien **no** genera anomalía.
 
 ## Parámetros
 Horas que se puede trabajar sin internet (Administración).

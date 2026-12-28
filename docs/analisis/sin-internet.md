@@ -95,10 +95,19 @@ misma transacción.
 **Permisos de entonces y de ahora:** manda el de ahora. Si lo perdió durante el corte, no se sabe si fue antes o después
 de vender: lo decide una persona.
 
-**La llave:** 256 bits al azar por persona y dispositivo, guardada en el servidor y entregada con la sesión; queda en
-`sessionStorage`, así aguanta recargar. Cifra con AES-GCM de Web Crypto, sin librerías.
+**La llave:** 256 bits al azar, **una nueva en cada ingreso**, guardada en el servidor. En el dispositivo va partida: una
+mitad en `sessionStorage`, así aguanta recargar, y otra en IndexedDB, que «Salir» borra. Cifra con AES-GCM de Web Crypto, sin librerías.
+
+**Revisado por la auditoría, en papel.** Lo que cambió: una llave por ingreso y no una para siempre; el servidor, y no el
+dispositivo, pone los límites de la hora; «no conozco esa llave» nunca descarta una venta; un número repetido con otro
+contenido va a revisar; un hueco en el orden abre una anomalía. El detalle va en el ADR. **Antes de la etapa 1** hay que
+corregir una falla de hoy que anularía el cifrado: los archivos de la aplicación guardados en el navegador se pueden
+cambiar desde ese mismo navegador, y el *service worker* los sirve sin comprobarlos.
 
 **Límites honestos del cifrado:**
+- Chrome escribe `sessionStorage` en el disco, y puede devolverlo al restaurar pestañas: por eso la llave va partida.
+- Durante un corte, otra persona no puede entrar: vendería con la sesión de la primera. En este local los dos
+  dispositivos son del mismo empleado.
 - Con Chrome abierto y la sesión puesta, quien se siente ahí hace lo que podría hacer sin esta ampliación (RF-US-05: la
   laptop no se bloquea).
 - Un programa malicioso en la laptop lo ve todo.
@@ -106,7 +115,7 @@ de vender: lo decide una persona.
 - Quien usa esa compu puede **borrar** lo guardado aunque no lo lea.
 - Una venta guardada de noche está **solo en ese disco.**
 
-**Dispositivo robado:** lo guardado no se lee, pero se pierde. Se quita el correo o se cierran las sesiones, y las ventas
+**Dispositivo robado:** con la sesión cerrada, lo guardado no se lee, pero se pierde. Se quita el correo o se cierran las sesiones, y las ventas
 de ese rato se cargan como ventas en papel.
 
 **De un día para el otro** (la computadora se apaga cada noche). Probado en Chromium con un perfil real, 24 operaciones
@@ -114,12 +123,12 @@ cifradas, la red cortada, y el navegador cerrado bien y matado de golpe:
 
 | Paso | Qué pasa |
 |---|---|
-| Se apaga | Se van la sesión y la llave de la pestaña. Quedan las 24 operaciones y el catálogo |
+| Se apaga | Se va la sesión, y con ella la llave de la pestaña. Quedan las 24 operaciones y el catálogo |
 | Al otro día, sin entrar | Abre el ingreso. Lo guardado no se puede leer |
-| Entra la misma persona | El servidor da la misma llave (por persona y dispositivo) y las 24 se leen, en orden. El catálogo pide **solo los cambios**, no se baja entero: entrar con los datos del celular gasta poco |
+| Entra la misma persona | Las 24 se abren con la llave de ayer, en orden (en la prueba, en el navegador; en el diseño las abre el servidor, que la conserva). El catálogo pide **solo los cambios**, no se baja entero: entrar con los datos del celular gasta poco |
 
-Lo que eso pide: el dispositivo guarda un identificador propio, que no es secreto; el servidor **no cambia la llave
-mientras pueda haber algo esperando** (30 días); y la memoria contra repetidos no vence en 24 horas. Las tablas de
+Lo que eso pide: el servidor **conserva la llave de cada ingreso mientras pueda haber algo esperando** (30 días), y la
+memoria contra repetidos no vence en 24 horas. Las tablas de
 sesiones van vacías en las copias de seguridad (RF-CF-06): si la de llaves también fuera vacía, restaurar una copia
 dejaría lo guardado sin poder leerse. Va en la copia: sin el disco de esa computadora no abre nada.
 
@@ -289,7 +298,7 @@ Se leyeron sus reglas, sus diseños y su código, solo como referencia.
 | Quién lo puede usar | Un permiso propio | Cualquiera | Cualquiera, con los permisos de siempre | Acá: un permiso menos |
 | Tope | 24 h desde el último contacto | No tiene | 12 h | Acá: la compu se apaga cada noche, así que alcanza con un día de trabajo |
 | Apagar la función con ventas guardadas | Se mandan | **Se pierden,** con aviso | Se mandan | ferrebress y acá |
-| Cuenta quitada | Todo a revisión | Se entrega con la sesión cerrada, hasta 30 días, y solo para eso | Lo entrega cerrado quien entre después | Acá: la sesión no sobrevive a la noche |
+| Cuenta quitada | Todo a revisión | Se entrega con la sesión cerrada, hasta 30 días, y solo para eso | No sale: se carga como papel | ferrebress y ferre. Acá se deja afuera: pide que el mismo día haya un corte y se quite la cuenta |
 | Choques entre dispositivos | Se ven los dos lados y se elige | En los cambios de un producto, gana el último | Vale el primero; la caja, solo en la compu | Acá: más simple para una sola persona |
 | Rechazar algo ya hecho | Dice cómo quedan el stock y la caja | Lo descarta | Avisa qué queda sin coincidir | ferrebress. Se tomó la idea, sin corregir el stock y la caja solos |
 | Corte a la apertura | El celular entra con la huella | No | Un minuto con los datos del celular; la huella, opcional en la etapa 5 | Acá, si hay señal: no hay nada que construir |

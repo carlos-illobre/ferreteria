@@ -2,7 +2,8 @@
 
 Ampliación pedida por el responsable: el empleado del mostrador sigue vendiendo aunque se corte internet, y todo se
 actualiza solo al volver. Un corte típico: 4 horas, una vez por mes. Un solo local, una laptop y un celular, los dos
-con el mismo empleado. La computadora se apaga todos los días al cierre. Caso de uso: [CU-25](../casos-de-uso/CU-25-sin-internet.md). Mediciones, opciones técnicas,
+con el mismo empleado. La computadora se apaga todos los días al cierre. Caso de uso:
+[CU-25](../casos-de-uso/CU-25-sin-internet.md). Mediciones, opciones técnicas,
 seguridad y etapas: [analisis/sin-internet.md](../analisis/sin-internet.md).
 
 **Tipos:** `[SI]` es lo que decidió el responsable. `[OK]` es un detalle resuelto con la opción más simple. Hasta que se
@@ -56,7 +57,8 @@ llegó al servidor.
   esa computadora:** no van en la copia de seguridad de ese día.
 - **RF-SC-34** `[OK]` **Al otro día,** la entrada dice «Hay ventas de ayer sin mandar en esta compu. Salen cuando entre
   quien las hizo». Al entrar esa persona salen primero, antes de vender, con su día y su hora. La caja de ayer se cierra
-  después.
+  después. Al terminar dice cuántas fueron y por cuánto, con la lista a un toque, y queda **una** anomalía con todas
+  juntas: son ventas que entran en otro día.
 
 - **RF-SC-35** `[SI]` **Para leer códigos en un corte, la cámara de la computadora.** El celular no se enlaza para esto.
   `[OK]` Un lector de mano que escribe como teclado anda sin cambios (RF-TE-14). Si la cámara no lee, la ventana de
@@ -88,19 +90,19 @@ llegó al servidor.
 ## De quién es y quién lo ve
 
 - **RF-SC-20** `[SI]` **Lo guardado es de quien lo hizo** y solo sale con esa persona adentro. Nunca a nombre de otra.
-- **RF-SC-21** `[SI]` **Se guarda cifrado,** con una llave que da el servidor cuando la persona entra y que no queda en
-  el disco: con Chrome cerrado, nadie lo lee ni lo cambia, y nadie puede dejar preparada una operación para que salga a
-  nombre de otro.
+- **RF-SC-21** `[SI]` **Se guarda cifrado,** con una llave que el servidor da en cada ingreso y que «Salir» inutiliza.
+  Otra cuenta, en ese mismo navegador, no lo puede leer, cambiar ni dejar preparada una venta a nombre de otro. No
+  protege de quien usa la compu con la sesión abierta, ni de un programa malicioso.
 - **RF-SC-22** `[OK]` **Solo operaciones de la lista de «Qué entra».** Nada que cambie permisos, personas, parámetros,
   claves o listas de precios se puede guardar ni mandar por este camino.
 - **RF-SC-23** `[SI]` **«Salir» con algo guardado:** con internet, primero lo manda. Sin internet, **quedan guardadas**, y
   antes de salir dice cuántas: «Hay 3 ventas sin mandar. Quedan guardadas en esta compu y salen cuando vuelvas a entrar
-  acá», con «Quedarme» y «Salir». Se pierden si esa persona no vuelve a entrar ahí o si se borran los datos de Chrome.
+    acá», con «Quedarme» y «Salir», y que sin internet nadie va a poder vender en esa compu. Se pierden si esa persona
+  no vuelve a entrar ahí o si se borran los datos de Chrome.
 - **RF-SC-24** `[SI]` **Si entra otra persona,** ve solo «Hay cosas sin mandar de otra persona», sin nombre, cantidades ni
   importes. No las puede ver, mandar ni borrar.
 - **RF-SC-25** `[OK]` **Cuenta quitada** (RF-US-31): el dispositivo borra la copia del catálogo y lo demás, como hoy. Lo
-  guardado no se borra ni se registra solo: cuando entra cualquier otra persona en esa computadora, sale cerrado, sin que
-  lo pueda leer, y queda entero para revisar.
+  guardado queda cerrado y no sale: esas ventas se cargan como ventas en papel (RF-VE-05).
 - **RF-SC-26** `[OK]` **Privacidad** (RF-US-13) dice qué queda en el dispositivo, cifrado, y hasta cuándo.
 
 ## Con el celular también activado
