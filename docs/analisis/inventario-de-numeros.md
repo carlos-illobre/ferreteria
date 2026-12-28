@@ -129,9 +129,10 @@ código que la lee.
 
 | Número | Dónde | Hoy | Por qué es de seguridad | Estado |
 |---|---|---|---|---|
-| Veces por hora que una cuenta guarda sus preferencias, y otras tantas sus atajos (RNF-30) | `src/shared/security/securityLimits.ts` (`savesPerAccountHour`), que lee `src/backend/settings/routes.ts` (`hourlyCap`) | 120 | Lo puede hacer cualquiera que entró: sin tope llena el disco y las copias | En el archivo |
+| Veces por hora que una cuenta guarda sus preferencias, y otras tantas sus atajos (RNF-30) | `src/shared/security/securityLimits.ts` (`savesPerAccountHour`), que lee `src/backend/settings/routes.ts` (`accountCap`) | 120 | Lo puede hacer cualquiera que entró: sin tope llena el disco y las copias | En el archivo |
 | Sugerencias que una cuenta manda por hora (RNF-30) | `securityLimits.ts` (`reportsPerAccountHour`), que lee `src/backend/feedback/routes.ts` | 20 | Ídem | En el archivo |
 | Capturas que una cuenta sube por hora (RNF-30) | `securityLimits.ts` (`capturesPerAccountHour`), ídem | 40 | Ídem; cada una pesa hasta `photoBytes` | En el archivo |
+| Capturas que una cuenta sube por día (RNF-30) | `securityLimits.ts` (`capturesPerAccountDay`), ídem | 100 | Con el tope por hora solo, serían casi 5 GB por día | En el archivo |
 | Huellas buenas que una cuenta pone o registra por hora (RNF-30) | `securityLimits.ts` (`fingerprintsPerAccountHour`), que `src/backend/app/signin.ts` pasa al módulo en `limits`; por defecto, `defaultSigninLimits.ts` | 60 | Cada una deja algo guardado | En el archivo |
 | Roles en total (RF-US-26) | `src/shared/security/securityLimits.ts` (`roles`), que leen `src/shared/roles/roleLimits.ts` y `src/backend/app/access.ts` (al módulo, en `limits`); el valor por defecto del módulo, `src/modules/access/server/defaultAccessLimits.ts` | 100 | Acota lo que crea una sesión | En el archivo; el módulo lo recibe del anfitrión (ADR-0047 §2) |
 | Roles por persona (RF-US-26) | `securityLimits.ts` (`rolesPerPerson`), que leen `roleLimits.ts` y `access.ts`; por defecto, `defaultAccessLimits.ts` | 50 | Ídem | Ídem |

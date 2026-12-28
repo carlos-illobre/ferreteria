@@ -1,4 +1,4 @@
-// RNF-30, S11 SRV-1: whatever anyone who signs in may save without a permission has its cap by account and hour, so
+// RNF-30, S11 SRV-1: whatever anyone who signs in may save without a permission has its cap by account and hour (captures, by day too), so
 // nobody fills the disk: past it 429, nothing saved, and it is told in Anomalías as any flood.
 import { describe, expect, it } from "vitest";
 import { securityLimits } from "@shared/security/securityLimits";
@@ -11,8 +11,8 @@ import { postJson } from "./postJson";
 import { addPerson } from "./roleFixtures";
 import { testApp, type TestApp } from "./testApp";
 
-const { savesPerAccountHour, reportsPerAccountHour, capturesPerAccountHour, auditEmptyPerHour } =
-  securityLimits;
+const { savesPerAccountHour, reportsPerAccountHour, auditEmptyPerHour } = securityLimits;
+const { capturesPerAccountHour, capturesPerAccountDay } = securityLimits;
 
 // Each save differs from the one before, as a script that wants to fill the disk would send it.
 const preferences = (n: number): RequestInit =>
@@ -28,11 +28,12 @@ const capture = (n: number): RequestInit => ({
 });
 
 type Save = readonly [path: string, perHour: number, of: (n: number) => RequestInit];
+const captures: Save = ["/api/feedback/shot", capturesPerAccountHour, capture];
 const saves: Save[] = [
   ["/api/settings/preferences", savesPerAccountHour, preferences],
   ["/api/settings/shortcuts", savesPerAccountHour, shortcuts],
   ["/api/feedback/send", reportsPerAccountHour, report],
-  ["/api/feedback/shot", capturesPerAccountHour, capture],
+  captures,
 ];
 
 const saveTimes = async (app: TestApp, [path, , of]: Save, times: number): Promise<number[]> => {
@@ -104,4 +105,22 @@ describe("what needs no permission and is saved", () => {
       ]);
     },
   );
+
+  it("S11 SRV-1: captures have a cap by day too, which what the hour refuses does not use up", async () => {
+    const app = await testApp();
+    const [path] = captures;
+    const saved: number[] = [];
+    for (const hour of [17, 18, 19]) {
+      app.setNow(`2026-12-17T${hour}:00:00.000Z`);
+      const statuses = await saveTimes(app, captures, capturesPerAccountHour + 5);
+      saved.push(statuses.filter((status) => status === 200).length);
+    }
+    const twoHours = 2 * capturesPerAccountHour;
+    expect(saved).toEqual([capturesPerAccountHour, capturesPerAccountHour, capturesPerAccountDay - twoHours]);
+    app.setNow("2026-12-17T20:00:00.000Z");
+    const refused = await app.request(path, capture(0));
+    expect([refused.status, await refused.json()]).toMatchObject([429, { code: "too_many_attempts" }]);
+    app.setNow("2026-12-18T15:00:00.000Z");
+    expect((await app.request(path, capture(0))).status).toBe(200);
+  });
 });

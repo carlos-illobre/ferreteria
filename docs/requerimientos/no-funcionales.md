@@ -180,7 +180,7 @@ depende de él.
   - Cuerpos de los pedidos: todo texto tiene largo máximo, todo número un mínimo y un máximo finitos y toda
     lista un máximo de elementos.
   - Lo que puede guardar cualquiera que entra, sin un permiso, tiene un tope por cuenta y hora: **120** cambios de las
-    preferencias y **120** de los atajos, **20** sugerencias, **40** capturas y **60** huellas puestas o registradas.
+    preferencias y **120** de los atajos, **20** sugerencias, **40** capturas (y **100** por día) y **60** huellas puestas o registradas.
     Pasado el tope no se guarda (429), y quien insiste queda en Anomalías.
 
 ## RNF-20 — Supuestos medidos

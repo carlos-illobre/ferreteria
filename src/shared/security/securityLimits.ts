@@ -77,6 +77,8 @@ export const securityLimits = {
   savesPerAccountHour: 120,
   reportsPerAccountHour: 20,
   capturesPerAccountHour: 40,
+  // Each weighs up to photoBytes: by the hour alone, an account could still save almost 5 GB a day.
+  capturesPerAccountDay: 100,
   // S11 SRV-1: the same for the fingerprints an account puts (to unlock, confirm, let a computer in) or registers.
   fingerprintsPerAccountHour: 60,
 
