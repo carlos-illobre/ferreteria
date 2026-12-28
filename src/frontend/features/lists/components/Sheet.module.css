@@ -1,0 +1,153 @@
+/* CU-27: a supplier's sheet: a grid of cells that scrolls both ways inside its own box (lineamientos, «La planilla de un
+   proveedor»). */
+@layer components {
+  .screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+    height: 100%;
+    min-height: 0;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2) var(--s3);
+  }
+  .origin {
+    margin-left: auto;
+  }
+  .box {
+    --sheet-number: 52px;
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  .box:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+  }
+  .inner {
+    width: max-content;
+    min-width: 100%;
+  }
+  .lines {
+    position: relative;
+  }
+  .line {
+    display: grid;
+    grid-template-columns: var(--sheet-number) var(--sheet-columns);
+    min-width: 100%;
+    height: 36px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .cell {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 0 10px;
+    border-right: 1px solid var(--rule);
+  }
+  .text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .isNumber {
+    justify-content: flex-end;
+    font-variant-numeric: tabular-nums;
+  }
+  .isWide {
+    border-right-color: transparent;
+  }
+  /* The row's number in the file, and the products' names: in sight while the rest goes sideways. */
+  .number,
+  .isPinned {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    border-right-color: var(--border);
+    background: inherit;
+  }
+  .isPinned {
+    left: var(--sheet-number);
+  }
+  .number {
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    border-right: 1px solid var(--border);
+    background: var(--surface-hover);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-3);
+  }
+  .head {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    height: 40px;
+    border-bottom-color: var(--border-strong);
+    background: var(--sunken);
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+  .head .number {
+    background: inherit;
+  }
+  .letters {
+    height: 30px;
+  }
+  .letters .cell {
+    justify-content: center;
+  }
+  .note {
+    height: 27px;
+    color: var(--text-2);
+  }
+  .note .cell,
+  .group .cell {
+    border-right-color: transparent;
+  }
+  .group {
+    background: color-mix(in srgb, var(--sunken) 55%, var(--surface));
+    font-family: var(--font-display);
+    font-weight: 500;
+  }
+  /* A group's title stays in sight too. */
+  .group .text {
+    position: sticky;
+    left: calc(var(--sheet-number) + 10px);
+    overflow: visible;
+  }
+  .unknown {
+    color: var(--text-3);
+  }
+  .product:hover {
+    background: var(--surface-hover);
+  }
+  /* The row the arrows are at: over its cells, so no pinned one covers it. */
+  .box:focus-visible .isCursor::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: 3;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    pointer-events: none;
+  }
+}

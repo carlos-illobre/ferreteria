@@ -8,12 +8,14 @@ const KEEP = "[data-keep], [role='tooltip'], script, style, template";
 
 const originals = new WeakMap<Text, string>();
 
-const followsCurrency = (node: Text): boolean =>
-  node.previousSibling instanceof HTMLElement && node.previousSibling.hasAttribute("data-currency");
+// A bare number is money after a raised «$», or where the page says so: a number of a supplier's sheet (RF-VP-15).
+const isMoney = (node: Text): boolean =>
+  (node.previousSibling instanceof HTMLElement && node.previousSibling.hasAttribute("data-currency")) ||
+  Boolean(node.parentElement?.closest("[data-amount]"));
 
 const masked = (node: Text): string => {
   const text = node.data.replace(MONEY, "$ ****").replace(PERCENT, "** %");
-  return text === node.data && followsCurrency(node) ? node.data.replace(BARE, "$1****$3") : text;
+  return text === node.data && isMoney(node) ? node.data.replace(BARE, "$1****$3") : text;
 };
 
 // The text nodes of the page whose numbers the eye hides, and what they said before.

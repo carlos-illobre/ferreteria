@@ -1,0 +1,73 @@
+// CU-27 P-26 A supplier's sheet (/lists/sheet/:id): the approved look of invented sheets of every shape.
+import { expect, test, type Page } from "@playwright/test";
+import { isPhone } from "./isPhone";
+import { open, type Mode } from "./open";
+import { shot } from "./shot";
+
+const openSheet = async (page: Page, id: string, mode: Mode = "light"): Promise<void> => {
+  await open(page, `/lists/sheet/${id}`, { mode });
+  await page.getByRole("grid").waitFor();
+};
+
+test.beforeEach(() => test.skip(isPhone(), "VP5"));
+
+for (const mode of ["light", "dark"] as const) {
+  // RF-VP-07, RF-VP-09, RF-VP-11: a letterhead, the header on row 9, a group and three tabs.
+  test(`letterhead and groups, ${mode}`, async ({ page }) => {
+    await openSheet(page, "ixnova", mode);
+    await shot(page, "sheet-default");
+  });
+}
+
+// RF-VP-09, RF-VP-24: the header stays; a row that is no product, in grey.
+test("scrolled", async ({ page }) => {
+  await openSheet(page, "ixnova");
+  await page.getByRole("grid").evaluate((grid) => (grid.scrollTop = 1200));
+  await expect(page.getByText("consultar", { exact: true })).toBeVisible();
+  await shot(page, "sheet-scrolled");
+});
+
+test("another tab", async ({ page }) => {
+  await openSheet(page, "ixnova");
+  await page.getByRole("radio", { name: "Cambios de precios" }).click();
+  await page.getByText("Precio anterior").waitFor();
+  await shot(page, "sheet-tab");
+});
+
+test("header on row 1", async ({ page }) => {
+  await openSheet(page, "erpa");
+  await shot(page, "sheet-row-1");
+});
+
+test("two blocks side by side", async ({ page }) => {
+  await openSheet(page, "herrajes");
+  await shot(page, "sheet-blocks");
+});
+
+// RF-VP-04, RF-VP-09: nobody read it: the letters of the columns.
+test("pending", async ({ page }) => {
+  await openSheet(page, "bulonera-oeste");
+  await shot(page, "sheet-pending");
+});
+
+// RF-VP-15: the eye hides every number, with «$» or without it.
+test("prices hidden", async ({ page }) => {
+  await openSheet(page, "herrajes");
+  await page.getByRole("button", { name: "Ocultar los importes" }).click();
+  await expect(page.getByText("****").first()).toBeVisible();
+  await shot(page, "sheet-hidden");
+});
+
+// RF-VP-26: the row the arrows are at.
+test("with the keyboard", async ({ page }) => {
+  await openSheet(page, "erpa");
+  await page.getByRole("grid").focus();
+  for (let step = 0; step < 3; step += 1) await page.keyboard.press("ArrowDown");
+  await shot(page, "sheet-cursor");
+});
+
+// RF-VP-03: another one replaced it.
+test("not kept any more", async ({ page }) => {
+  await open(page, "/lists/sheet/otra", { ready: "Esa planilla ya no está" });
+  await shot(page, "sheet-missing");
+});

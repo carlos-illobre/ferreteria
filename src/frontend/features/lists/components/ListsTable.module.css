@@ -16,12 +16,16 @@
     align-items: center;
     gap: 6px;
   }
-  /* One line where there is room; from 1300 px down the button may go under the state. */
+  /* «Ver» and «Descargar» go under the state where they do not fit beside it. */
   @media (min-width: 1300px) {
-    .state,
     .pill {
       flex-wrap: nowrap;
     }
+  }
+  .buttons {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
   }
   .note {
     display: block;

@@ -23,7 +23,8 @@ export interface SheetTab {
   name: string;
   // Each visible column: its place in the file (0 is A) and its width in pixels, null when the file does not say.
   columns: { at: number; width: number | null }[];
-  // From the first row with something written to the last one, the empty ones between them too.
+  // From the first row with something written to the last one. Of the empty ones between two, only the last three: the
+  // next row's number says how many there were.
   rows: SheetRow[];
   // What the supplier hid: only how much (RF-VP-14).
   hiddenRows: number;
@@ -41,4 +42,6 @@ export interface SheetViewData {
   // When it was imported, or uploaded if it was not: «Hoy, 09:12», «25/11».
   when: string;
   tabs: SheetTab[];
+  // RF-LP-18: where the file is downloaded from; absent for whoever only sees the sheets (RF-VP-31).
+  fileUrl?: string;
 }
