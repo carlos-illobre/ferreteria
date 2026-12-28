@@ -224,7 +224,7 @@ export const deleteDiagram = async ({ id, version, read }: DeleteDiagram): Promi
 };
 
 // RF-PN-08: the server's processesChanged, with the diagram and who.
-export const listenDiagramChanges = (listener: (heard: HeardChange) => void): (() => void) => {
+export const listenDiagramChanges = (listener: (heard: HeardChange | null) => void): (() => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };

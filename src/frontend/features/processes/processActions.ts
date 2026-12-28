@@ -15,7 +15,8 @@ export interface ProcessActions {
   changed: (model: BpmnModel) => void;
   finishEdit: () => void;
   leave: () => void;
-  hear: (heard: HeardChange) => Promise<void>;
+  // null: what was sent while the event channel was cut did not arrive.
+  hear: (heard: HeardChange | null) => Promise<void>;
   // RF-PN-08: after someone else deleted the open one: the computer opens the first of the list, the phone goes back.
   dropGone: () => Promise<void>;
 }
@@ -52,7 +53,12 @@ const openChange = (store: Processes, list: DiagramRow[], { id, by }: HeardChang
   return opened && opened.id === id && store.openId.value === id ? changeOf(list, opened, by) : null;
 };
 
-const hear = async (store: Processes, heard: HeardChange): Promise<void> => {
+// Missed, it may be the open one's; who deleted it is not known.
+const orOpened = (store: Processes, heard: HeardChange | null): HeardChange =>
+  heard ?? { id: store.openId.value ?? "", by: "Otra persona" };
+
+const hear = async (store: Processes, said: HeardChange | null): Promise<void> => {
+  const heard = orOpened(store, said);
   await ownWritesDone(store);
   const list = await listOf(store);
   store.diagrams.value = list;
