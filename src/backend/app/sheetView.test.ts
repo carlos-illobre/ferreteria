@@ -46,7 +46,7 @@ describe("sheetView", { timeout: 20_000 }, () => {
   });
 
   it("RF-VP-07: a table that starts at C3 keeps its columns and its row numbers", async () => {
-    const tab = await seenTab(utils.aoa_to_sheet([["Código"], ["A-1"]], { origin: "C3" }));
+    const tab = await seenTab(utils.sheet_add_aoa(sheetOf([]), [["Código"], ["A-1"]], { origin: "C3" }));
     expect(tab.rows).toMatchObject([
       { n: 3, cells: ["", "", "Código"] },
       { n: 4, cells: ["", "", "A-1"] },
