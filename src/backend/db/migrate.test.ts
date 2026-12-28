@@ -71,6 +71,7 @@ const tables: Record<keyof Database, true> = {
   supplier_sheet: true,
   user_preference: true,
   user_role: true,
+  user_shortcut: true,
 };
 
 const migrated = async (): Promise<Kysely<Database>> => {

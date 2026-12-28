@@ -1,0 +1,41 @@
+/* CU-24: «Atajos de teclado»: the screens on the left, the actions of the open one on the right. */
+@layer components {
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+    min-height: 0;
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+  .field {
+    flex: 1;
+    min-width: 0;
+  }
+  .places {
+    min-height: 0;
+    overflow: auto;
+  }
+  .place.place {
+    min-height: 46px;
+  }
+  .own {
+    font-family: var(--font-display);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    padding-right: 7px;
+    color: var(--brand-text);
+  }
+  .actions {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0 0 var(--s4);
+    overflow-y: auto;
+    list-style: none;
+  }
+}

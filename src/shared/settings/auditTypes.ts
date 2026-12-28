@@ -1,4 +1,5 @@
-// Configuración's type of action for the audit (RF-AU-05, ADR-0050 §1.1): the person's own preferences.
+// Configuración's types of action for the audit (RF-AU-05, ADR-0050 §1.1): the person's own preferences and
+// shortcuts (RF-TE-26).
 import type { AuditTypeDeclaration } from "@modules/audit/shared/types";
 
 export const auditTypes: AuditTypeDeclaration[] = [
@@ -7,6 +8,13 @@ export const auditTypes: AuditTypeDeclaration[] = [
     text: () => "Cambió sus preferencias de colores y movimiento",
     group: "Configuración",
     icon: "sliders-horizontal",
+    tone: "plain",
+  },
+  {
+    id: "settings.shortcutsChanged",
+    text: () => "Cambió sus atajos de teclado",
+    group: "Configuración",
+    icon: "keyboard",
     tone: "plain",
   },
 ];

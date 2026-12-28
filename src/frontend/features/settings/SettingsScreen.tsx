@@ -6,6 +6,7 @@ import { Stack, useViewport } from "@modules/ui-kit/client/ui/index";
 import type { LinkedPhone } from "@shared/settings/types";
 import { getSettings, listenLinkedPhone } from "./api";
 import { AccountCard } from "./components/AccountCard";
+import { KeyboardCard } from "./components/KeyboardCard";
 import { LookCard } from "./components/LookCard";
 import { PhoneCard } from "./components/PhoneCard";
 import styles from "./SettingsScreen.module.css";
@@ -24,6 +25,7 @@ const useLinkedDevice = (owner: string | undefined): LinkedPhone | null => {
 // Configuración: how the app looks and moves for this user, the linked phone and the account.
 export const SettingsScreen = (): JSX.Element | null => {
   const settings = useLoaded(getSettings);
+  const isPhone = useViewport().isPhone.value;
   const phone = useLinkedDevice(settings?.account.name);
   if (!settings) return null;
   return (
@@ -33,6 +35,7 @@ export const SettingsScreen = (): JSX.Element | null => {
         <PhoneCard phone={phone} />
       </Stack>
       <Stack gap="s4" isStaggered class={styles.col}>
+        {!isPhone && <KeyboardCard />}
         <AccountCard settings={settings} />
       </Stack>
     </div>
