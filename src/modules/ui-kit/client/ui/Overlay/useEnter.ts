@@ -9,9 +9,10 @@ export const useEnter = <T extends HTMLElement>(
 ): { isIn: boolean; ref: { current: T | null } } => {
   const [isIn, setIsIn] = useState(false);
   const ref = useRef<T | null>(null);
+  // While it is drawn for the first time: what goes inside may take the focus as soon as it is there.
+  const [previous] = useState(() => document.activeElement as HTMLElement | null);
   useSizeMorph(ref);
   useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
     const frame = requestAnimationFrame(() => setIsIn(true));
     if (isFocusing) ref.current?.querySelector<HTMLElement>("[autofocus], input, textarea")?.focus();
     return () => {

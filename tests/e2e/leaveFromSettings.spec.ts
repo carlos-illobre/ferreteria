@@ -69,6 +69,8 @@ test("S11 UI-2 RNF-29: en el celular, «Salir» en Configuración también", asy
 test("S11 UI-11b RF-US-10: una ventana que se abre después de «Se cerró la sesión» no se puede usar", async ({
   page,
 }) => {
+  // On a busy machine what slides in takes seconds to be still, and only then can it be clicked.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await signedIn(page, "/settings");
   await page.getByText("Cómo se ve").waitFor();
   await page.context().clearCookies();

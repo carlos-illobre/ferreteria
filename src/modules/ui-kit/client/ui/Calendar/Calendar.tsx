@@ -1,6 +1,6 @@
 // A month to choose a day from, with the shortcuts under it.
 import type { JSX } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Icon } from "../Icon/Icon";
 import { isoOf } from "@modules/es-ar/shared/isoOf";
 import { addMonths, monthDays, monthOf, MONTHS, type Month } from "./calendarDates";
@@ -62,18 +62,16 @@ const Head = ({ month, hasPrev, hasNext, onMove }: HeadProps): JSX.Element => (
   </div>
 );
 
-// The chosen day (or else the first that can be) takes the focus, so the keyboard goes on from there.
+// The chosen day (or else the first that can be) takes the focus, so the keyboard goes on from there: before the first
+// paint, so no key comes first.
 const useFocusDay = (): { current: HTMLDivElement | null } => {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const box = ref.current;
-      const day =
-        box?.querySelector<HTMLElement>("[data-day][aria-pressed=true]") ??
-        box?.querySelector<HTMLElement>("[data-day]:not(:disabled)");
-      day?.focus({ preventScroll: true });
-    }, 40);
-    return () => clearTimeout(timer);
+  useLayoutEffect(() => {
+    const box = ref.current;
+    const day =
+      box?.querySelector<HTMLElement>("[data-day][aria-pressed=true]") ??
+      box?.querySelector<HTMLElement>("[data-day]:not(:disabled)");
+    day?.focus({ preventScroll: true });
   }, []);
   return ref;
 };

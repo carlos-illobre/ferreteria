@@ -29,7 +29,9 @@ const enterList = (layer: HTMLElement): void => {
 };
 
 const enterWindow = (layer: HTMLElement): void => {
-  if (layer.contains(document.activeElement)) return;
+  // The page put the cursor in it already; on something that can be marked (a calendar's day), it is.
+  const now = document.activeElement as HTMLElement;
+  if (layer.contains(now)) return now.matches("[data-mark]") ? mark(now) : undefined;
   const first = firstIn(layer);
   if (first) first.focus();
   else enterList(layer);
