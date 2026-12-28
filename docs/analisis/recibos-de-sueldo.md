@@ -115,7 +115,7 @@ Si se retiene 2 % o 2,5 % en cada comercio: **contador**.
 
 | Concepto | Valor | Fuente | Contador |
 |---|---|---|---|
-| Contribuciones | 18 % (20,40 % para comercio y servicios que superan mediana tramo 2), sobre el remunerativo menos $ 7.003,68; el tope máximo rige para los aportes, no para esto | Ley 27.541, arts. 19 y 22 [21] | Porcentaje y descuento de base |
+| Contribuciones | 18 % (20,40 % para comercio y servicios que superan mediana tramo 2), sobre el remunerativo menos $ 7.003,68 (en proporción a las horas y los días) y, con hasta 25 empleados, menos $ 10.000 por mes para todo el comercio; el tope máximo rige para los aportes, no para esto | Ley 27.541, arts. 19, 22 y 23 [21] | Porcentaje y descuento de base |
 | Fondo de Asistencia Laboral | 2,5 % con certificado MiPyME; 1 % sin él. **Sale de adentro del 18 %**: el total no cambia | Ley 27.802, arts. 60 y 76 [9]; RG 5907 [6] | Cómo se muestra |
 | Obra social | 6 % | [19] | — |
 | ART | La de su contrato: un porcentaje y una suma fija | El contrato | Sí |
@@ -216,7 +216,7 @@ que la aplicación no calcula.
 
 - **Valores:** filas con qué valor es, a quién se aplica, desde, hasta, importe, fuente y quién lo cargó. Nunca en el código por mes.
 - **Conceptos:** cada uno declara grupo (remunerativo, no remunerativo, descuento, contribución), rubro del gráfico, qué
-  conceptos forman su base, tope y **una de cinco cuentas:** importe fijo, porcentaje de una base, por años, por
+  conceptos forman su base, tope y **una de seis cuentas:** importe del mes, importe fijo, porcentaje de una base, por años, por
   unidades (horas, días) y una parte de la base (÷ 12). No hay un lenguaje de fórmulas: sería otra cosa para aprender y
   para romper.
 - **Reglas de un convenio:** un paquete de datos, `commerce-130-75`. Otro convenio es otro paquete.

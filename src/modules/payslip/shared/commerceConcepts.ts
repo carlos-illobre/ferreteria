@@ -20,8 +20,8 @@ export const proposedChoices: CountingChoices = {
 const usualPay = ["basic", "seniority", "fixedSum", "fixedSeniority"];
 const extras = ["extra50", "extra100", "holiday"];
 
-const day = { type: "units", units: "absences", part: 1, whole: 1, measure: "month" } as const;
-const minute = { type: "units", divisor: "hoursInMonth", measure: "fullTime" } as const;
+const day = { type: "units", units: "absences", part: 1, whole: 1 } as const;
+const minute = { type: "units", divisor: "hoursInMonth", isFullTime: true } as const;
 
 const taxable: readonly Concept[] = [
   {
@@ -49,14 +49,7 @@ const taxable: readonly Concept[] = [
   },
   {
     ...{ id: "holiday", kind: "taxable", name: "Feriado trabajado", base: usualPay },
-    form: {
-      type: "units",
-      units: "holidays",
-      part: 1,
-      whole: 1,
-      divisor: "daysForHoliday",
-      measure: "month",
-    },
+    form: { type: "units", units: "holidays", part: 1, whole: 1, divisor: "daysForHoliday" },
   },
 ];
 

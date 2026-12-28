@@ -5,8 +5,8 @@ For the AI agent of **another project**. Read only this folder. The design is in
 [the analysis](../../../docs/analisis/recibos-de-sueldo.md). It knows nothing of the application, of its permissions,
 of its activity log nor of email.
 
-**Not usable on its own yet:** it holds the exact sums and what is paid in an ordinary month. The deductions, what the business
-pays, the tables and the PDF come with the next cards of the plan.
+**Not usable on its own yet:** it works a whole ordinary month out. The pay agreed above the scale, the corrections, the tables and
+the PDF come with the next cards of the plan.
 
 ## What it does
 
@@ -21,11 +21,15 @@ rounded lines and is never rounded again.
 - `isTaxId(text)`: whether a CUIL or CUIT has 11 digits and the right check digit.
 
 - `calculate(facts)`: the lines of a month. The concepts are **data** (`Concept`): which others they are worked out on and in
-  which form (`Form`: an amount of the month, a rate a year, by units, a part). Each line says its base, its share and the
+  which form (`Form`). Each line says its base, its share and the
   source of its value. **Something missing is never a zero:** it answers either the lines or the ids of the values missing.
 - `valueAt(values, month)`: every value has the months it counts for and its source (`DatedValue`); out of them, null.
-- `commerceScale.ts`, `commerceConcepts.ts`: the shop workers' agreement (CCT 130/75) as data. A new pay scale is more
-  `DatedValue`s. Another agreement is another pair of files.
+- `heldBase(base, month, limits)`: a base between its least and its greatest. Both are renewed every month and only matter near
+  them: an earlier month's will do while the base is far; close to one, that one is missing.
+- `costGroups(lines)`: the receipt's summary. With the net, it is the whole cost.
+- `commerceScale.ts`, `commerceConcepts.ts`, `commerceDues.ts`: the shop workers' agreement (CCT 130/75) and its dues as data.
+  `employerProposals` is what comes proposed for a business; what has no proposal is missing until someone fills it in. A new pay scale is more
+  `DatedValue`s. Another agreement is another set of files.
 
 ## What it leaves out
 

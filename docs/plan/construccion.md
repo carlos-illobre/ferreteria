@@ -3611,17 +3611,17 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **Pruebas:** un caso a mano por concepto y sus bordes: 9 y 10 años, una y dos faltas, medio día, ingreso el 31, febrero, el
   mes en que cumple años de antigüedad. Un valor que no cubre el mes da «falta», nunca cero.
 
-**RS3 · Descuentos y contribuciones** (RF-RS-04, RF-RS-14, RF-RS-18, RF-RS-19; ADR-0061 §2) — L · pendiente
+**RS3 · Descuentos y contribuciones** (RF-RS-04, RF-RS-14, RF-RS-22, RF-RS-32; ADR-0061 §2) — L · hecha
 - **Depende de:** RS2.
 - **Dueña de:** los aportes del empleado, los del convenio, las contribuciones y los seguros, con mínimo y tope; los grupos
-  del gráfico; el aviso de Ganancias y el de descuentos altos.
+  del gráfico.
 - **Pruebas:** el caso a mano de punta a punta; **el ejemplo publicado, al centavo**; bajo el mínimo, sobre el tope, jornada
   parcial con la obra social de jornada completa.
 
-**RS4 · El sueldo acordado y las correcciones** (RF-RS-26, RF-RS-57 a RF-RS-59; ADR-0061 §2) — M · pendiente
+**RS4 · El sueldo acordado y las correcciones** (RF-RS-18, RF-RS-19, RF-RS-26, RF-RS-57 a RF-RS-59; ADR-0061 §2) — M · pendiente
 - **Depende de:** RS3.
 - **Dueña de:** de en mano a bruto, la diferencia con el convenio y qué pasa cuando sube la escala; corregir un renglón y
-  arrastrar lo que depende de él.
+  arrastrar lo que depende de él; el renglón que pone el contador, el aviso de Ganancias y el de descuentos altos.
 - **Pruebas:** ida y vuelta con miles de importes inventados: exacto, o un centavo de más; igual, menor y apenas mayor que el
   mínimo; la escala que absorbe una parte o todo.
 

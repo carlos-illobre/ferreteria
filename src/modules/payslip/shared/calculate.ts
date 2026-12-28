@@ -1,6 +1,7 @@
 // RF-RS-04 RF-RS-14 RF-RS-16 ADR-0061 §2: the lines of a month, from concepts that are only data. With a value missing
 // there are no lines at all: what is missing is never a zero.
-import { shareFor, valueIdOf } from "./formShares";
+import { baseOf } from "./baseOf";
+import { shareFor, valuesNeeded } from "./formShares";
 import type {
   Concept,
   DatedValue,
@@ -20,57 +21,64 @@ interface Worked {
   cents: number;
 }
 
-// Each value the concepts need, as it is in the month.
-const valuesFor = ({ concepts, values, month }: MonthFacts): Map<ValueId, DatedValue | null> => {
-  const ids = concepts.map(({ form }) => valueIdOf(form)).filter((id) => id !== null);
-  return new Map(ids.map((id) => [id, valueAt(values[id], month)]));
-};
+type FoundValues = Map<ValueId, DatedValue | null>;
+
+const paid: Measure = { isFullTime: false, isWholeMonth: false };
+
+const valuesFor = ({ concepts, values, month }: MonthFacts): FoundValues =>
+  new Map(concepts.flatMap(({ form }) => valuesNeeded(form)).map((id) => [id, valueAt(values[id], month)]));
 
 const isLost = ({ absencesAllowed }: Concept, { news }: MonthFacts): boolean =>
   absencesAllowed !== undefined && news.absences > absencesAllowed;
 
+// The amount a percentage adds on top, when there is something to pay.
+const plusOf = ({ form }: Concept, base: number): ValueId | undefined =>
+  form.type === "percent" && base !== 0 ? form.plus : undefined;
+
+interface Worker {
+  work: (id: string, measure: Measure) => Worked;
+  // The limits that turned out to matter and are not known for the month (RF-RS-22).
+  missing: Set<ValueId>;
+}
+
 // Works each concept out once for each measure: a base is asked again by every line on top of it.
-const createWorker = (
-  facts: MonthFacts,
-  valueOf: (id: ValueId | null) => number,
-): ((id: string, measure: Measure) => Worked) => {
+const createWorker = (facts: MonthFacts, found: FoundValues): Worker => {
   const byId = new Map(facts.concepts.map((concept) => [concept.id, concept]));
   const done = new Map<string, Worked>();
+  const missing = new Set<ValueId>();
+  const valueOf = (id: ValueId | undefined): number => found.get(id ?? "")?.value ?? 0;
   const conceptOf = (id: string): Concept => {
     const concept = byId.get(id);
     if (!concept) throw new Error(`No concept «${id}» to work on`);
     return concept;
   };
-  const baseOf = ({ form, base }: Concept, measure: Measure): number =>
-    form.type === "monthly"
-      ? valueOf(form.value)
-      : base.reduce((sum, id) => sum + work(id, measure).cents, 0);
+  const tools = { facts, valueOf, centsOf: (id: string, measure: Measure) => work(id, measure).cents };
   const workOut = (concept: Concept, measure: Measure): Worked => {
     const { form, isLess } = concept;
-    const { part, whole } = shareFor(form, facts, { value: valueOf(valueIdOf(form)), measure });
-    const base = baseOf(concept, form.type === "units" ? form.measure : measure);
-    const cents = isLost(concept, facts) ? 0 : shareOf(isLess ? -base : base, part, whole);
-    return { base, part, whole, cents };
+    const held = baseOf(concept, measure, tools);
+    if (held.missing) missing.add(held.missing);
+    const { part, whole } = shareFor(form, facts, { value: valueOf(valuesNeeded(form)[0]), measure });
+    const share = isLost(concept, facts) ? 0 : shareOf(isLess ? -held.base : held.base, part, whole);
+    return { base: held.base, part, whole, cents: share + valueOf(plusOf(concept, held.base)) };
   };
   const work = (id: string, measure: Measure): Worked => {
-    const key = `${id} ${measure}`;
+    const key = `${id} ${measure.isFullTime} ${measure.isWholeMonth}`;
     const worked = done.get(key) ?? workOut(conceptOf(id), measure);
     done.set(key, worked);
     return worked;
   };
-  return work;
+  return { work, missing };
 };
 
 export const calculate = (facts: MonthFacts): WorkedMonth => {
-  const values = valuesFor(facts);
-  const missing = [...values].filter(([, found]) => found === null).map(([id]) => id);
-  if (missing.length > 0) return { lines: null, missing };
-  // What needs no value reads none.
-  const found = (id: ValueId | null): DatedValue | null => values.get(id ?? "") ?? null;
-  const work = createWorker(facts, (id) => Number(found(id)?.value));
-  const lines = facts.concepts.map(({ id, kind, name, form }): WorkedLine => ({
-    ...{ id, kind, name, ...work(id, "paid") },
-    source: found(valueIdOf(form))?.source ?? null,
+  const found = valuesFor(facts);
+  const absent = [...found].filter(([, value]) => value === null).map(([id]) => id);
+  if (absent.length > 0) return { lines: null, missing: absent };
+  const { work, missing } = createWorker(facts, found);
+  const lines = facts.concepts.map(({ id, kind, name, form, group = null }): WorkedLine => ({
+    ...{ id, kind, name, group, ...work(id, paid) },
+    source: found.get(valuesNeeded(form)[0] ?? "")?.source ?? null,
   }));
+  if (missing.size > 0) return { lines: null, missing: [...missing] };
   return { lines: lines.filter(({ cents }) => cents !== 0), missing: null };
 };

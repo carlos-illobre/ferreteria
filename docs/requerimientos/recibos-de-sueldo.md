@@ -100,7 +100,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   | | Horas por semana | 48, jornada completa |
   | | Sueldo acordado, en mano o en bruto, y qué es la diferencia | Sin acordar: el del convenio. Qué es la diferencia, sin propuesta |
   | | Aportes al sindicato y a FAECYS | 2 % y 0,5 % |
-  | Comercio | Contribuciones patronales, MiPyME y descuento de la base | 18 %; $ 7.003,68 |
+  | Comercio | Contribuciones patronales, MiPyME y descuentos de la base | 18 %; $ 7.003,68 y, con hasta 25 empleados, $ 10.000 a repartir |
   | | ART, seguros, OSECAC, INACAP y La Estrella | Lo de fuente oficial o del acuerdo; ART, sin propuesta |
   | | Cómo se cuenta: hora extra, falta, si la falta baja también lo no remunerativo, y si la asistencia incluye extras y diferencia | ÷ 200; ÷ 30; sí; sí |
 

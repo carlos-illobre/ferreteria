@@ -17,7 +17,7 @@ modelo. Normas, cuentas y fuentes: [analisis/recibos-de-sueldo.md](../analisis/r
 |---|---|---|---|
 | Dónde se calcula | **Función pura en `shared/`, que corre en los dos lados** | El borrador cambia al instante; el servidor vuelve a calcular y manda el suyo | Llega al dispositivo de quien ve sueldos |
 | | Solo en el servidor | Un lugar | Un viaje por cada toque |
-| Las cuentas | **Conceptos como datos, con cinco formas de cuenta** | Un porcentaje o un importe nuevo no pide versión; se prueba cada forma | Una cuenta de otra forma sí la pide |
+| Las cuentas | **Conceptos como datos, con pocas formas de cuenta** | Un porcentaje o un importe nuevo no pide versión; se prueba cada forma | Una cuenta de otra forma sí la pide |
 | | Fórmulas escritas por la persona | Todo se cambia | Un lenguaje para aprender y para romper; hay que protegerlo |
 | | Código por mes | Directo | Una versión por acuerdo; mezcla regla y valor |
 | Los valores | **Filas con desde qué mes valen** | Un mes viejo se calcula con los suyos; se ve qué valía | Hay que elegir la fila vigente |
@@ -53,8 +53,9 @@ src/modules/payslip/
 ### 2. Cuentas
 - **Centavos enteros** y porcentajes en centésimos: cada renglón es `redondear(base × parte ÷ total)`, con enteros. Los
   productos no pasan de 2^53 con los topes de RNF-30; un valor que lo pasaría se rechaza.
-- **Cinco formas:** importe fijo, porcentaje de una base, porcentaje por año, por unidades y parte de una base (÷ 12). Cada
-  concepto declara grupo, rubro del gráfico, qué conceptos forman su base, mínimo, tope y desde cuándo.
+- **Formas:** importe del mes (en proporción a las horas y los días), importe fijo por empleado, porcentaje de una base,
+  porcentaje por año, por unidades y parte de una base (÷ 12). Cada concepto declara grupo, rubro del gráfico y qué conceptos
+  forman su base; el porcentaje, además, lo que se le saca antes a la base, su mínimo y su tope.
 - **Cada renglón sale con su explicación:** la forma, sus números y la fuente. La pantalla y el PDF la escriben; no la
   arman de nuevo.
 - **Lo que falta es un resultado, no un cero:** `calculate` devuelve los renglones o la lista de lo que falta. Un neto con

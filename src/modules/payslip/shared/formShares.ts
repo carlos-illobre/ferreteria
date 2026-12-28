@@ -1,4 +1,4 @@
-// ADR-0061 §2: the ways a line is worked out, each as the share it takes: base × part ÷ whole.
+// ADR-0061 §2: the ways a line is worked out, each as the share it takes (base × part ÷ whole) and the values it reads.
 import { daysWorked } from "./daysWorked";
 import { fullYears } from "./fullYears";
 import type { Form, Measure, MonthFacts, ValueId } from "./monthTypes";
@@ -9,41 +9,57 @@ export interface Share {
 }
 
 type FormOf<T extends Form["type"]> = Extract<Form, { type: T }>;
-type ShareOf<T extends Form["type"]> = (
-  form: FormOf<T>,
-  facts: MonthFacts,
-  asked: { value: number; measure: Measure },
-) => Share;
+interface Asked {
+  value: number;
+  measure: Measure;
+}
+interface Way<T extends Form["type"]> {
+  // The values it cannot do without; the first one is what the share reads.
+  needs: (form: FormOf<T>) => readonly ValueId[];
+  share: (form: FormOf<T>, facts: MonthFacts, asked: Asked) => Share;
+}
 
 const wholeMonth = 30;
 const hundredPercent = 10_000;
 
-const shares: { [T in Form["type"]]: ShareOf<T> } = {
-  monthly: (_, { month, employment }, { measure }) => {
-    const { hours, fullWeek } = employment;
-    const paidHours = measure === "fullTime" ? fullWeek : hours;
-    const days = measure === "paid" ? daysWorked(month, employment) : wholeMonth;
-    return { part: paidHours * days, whole: fullWeek * wholeMonth };
+// The part of a full week and of a month that is paid.
+export const timeShare = ({ month, employment }: MonthFacts, measure: Measure): Share => {
+  const { hours, fullWeek } = employment;
+  const days = measure.isWholeMonth ? wholeMonth : daysWorked(month, employment);
+  return { part: (measure.isFullTime ? fullWeek : hours) * days, whole: fullWeek * wholeMonth };
+};
+
+const given = (...ids: (ValueId | undefined)[]): ValueId[] => ids.filter((id) => id !== undefined);
+
+const ways: { [T in Form["type"]]: Way<T> } = {
+  monthly: {
+    needs: ({ value }) => [value],
+    share: (_, facts, { measure }) => timeShare(facts, measure),
   },
-  years: (_, { month, employment }, { value }) => ({
-    part: value * fullYears(employment.seniorityFrom, month),
-    whole: hundredPercent,
-  }),
-  units: (form, { news }, { value }) => ({
-    part: news[form.units] * form.part,
-    whole: form.whole * value,
-  }),
-  part: (form) => ({ part: 1, whole: form.whole }),
+  flat: { needs: ({ value }) => [value], share: () => ({ part: 1, whole: 1 }) },
+  percent: {
+    needs: ({ rate, plus, rules }) => given(rate, plus, rules?.cut?.byTime, rules?.cut?.asIs),
+    share: (_, __, { value }) => ({ part: value, whole: hundredPercent }),
+  },
+  years: {
+    needs: ({ rate }) => [rate],
+    share: (_, { month, employment }, { value }) => ({
+      part: value * fullYears(employment.seniorityFrom, month),
+      whole: hundredPercent,
+    }),
+  },
+  units: {
+    needs: ({ divisor }) => [divisor],
+    share: (form, { news }, { value }) => ({
+      part: news[form.units] * form.part,
+      whole: form.whole * value,
+    }),
+  },
+  part: { needs: () => [], share: ({ whole }) => ({ part: 1, whole }) },
 };
 
-export const valueIdOf = (form: Form): ValueId | null => {
-  if (form.type === "part") return null;
-  if (form.type === "monthly") return form.value;
-  return form.type === "units" ? form.divisor : form.rate;
-};
+const wayOf = <T extends Form["type"]>(form: FormOf<T>): Way<T> => ways[form.type as T] as Way<T>;
 
-export const shareFor = <T extends Form["type"]>(
-  form: FormOf<T>,
-  facts: MonthFacts,
-  asked: { value: number; measure: Measure },
-): Share => (shares[form.type as T] as ShareOf<T>)(form, facts, asked);
+export const valuesNeeded = (form: Form): readonly ValueId[] => wayOf(form).needs(form);
+export const shareFor = (form: Form, facts: MonthFacts, asked: Asked): Share =>
+  wayOf(form).share(form, facts, asked);

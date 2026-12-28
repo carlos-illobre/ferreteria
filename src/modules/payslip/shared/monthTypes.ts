@@ -24,19 +24,45 @@ export interface MonthNews {
   holidays: number;
 }
 
-// How a base is measured: what is paid this month (hours a week and days worked), a whole month at the person's hours,
-// or a whole month full time.
-export type Measure = "paid" | "month" | "fullTime";
+// How a base is measured: by the person's hours a week or as if full time, and by the days worked or the whole month.
+export interface Measure {
+  isFullTime: boolean;
+  isWholeMonth: boolean;
+}
 
-// The ways a line is worked out (ADR-0061 §2); a percentage of a base comes with the deductions.
+// What a percentage does to its base before taking its part.
+export interface BaseRules {
+  // Taken off first: one by the hours and days worked, the other as it is.
+  cut?: { byTime: ValueId; asIs: ValueId };
+  // Never worked out on less, nor on more.
+  floor?: ValueId;
+  cap?: ValueId;
+}
+
+// The ways a line is worked out (ADR-0061 §2).
 export type Form =
   // An amount of the month, by the hours a week and the days worked.
   | { type: "monthly"; value: ValueId }
+  // An amount for each employee, the same whatever the hours and the days.
+  | { type: "flat"; value: ValueId }
+  // A rate of the base; plus is an amount on top.
+  | { type: "percent"; rate: ValueId; rules?: BaseRules; plus?: ValueId; isFullTime?: true }
   // A rate for each full year.
   | { type: "years"; rate: ValueId }
-  // Base × units × part ÷ (whole × divisor).
-  | { type: "units"; units: keyof MonthNews; part: number; whole: number; divisor: ValueId; measure: Measure }
+  // Base × units × part ÷ (whole × divisor), on a whole month's base.
+  | {
+      type: "units";
+      units: keyof MonthNews;
+      part: number;
+      whole: number;
+      divisor: ValueId;
+      isFullTime?: true;
+    }
   | { type: "part"; whole: number };
+
+// Where the cost of a line goes in the receipt's summary (Decreto 407/2026, Annex I art. 5).
+export type CostGroup =
+  "socialSecurity" | "health" | "union" | "pami" | "workRisk" | "chambers" | "laborFund" | "lifeInsurance";
 
 export interface Concept {
   id: string;
@@ -49,6 +75,8 @@ export interface Concept {
   isLess?: true;
   // Lost with more absences than these.
   absencesAllowed?: number;
+  // Of a deduction or of what the business pays.
+  group?: CostGroup;
 }
 
 export interface Employment {
@@ -77,6 +105,7 @@ export interface WorkedLine extends PayslipLine {
   whole: number;
   // Of the value it used, if any.
   source: string | null;
+  group: CostGroup | null;
 }
 
 // RF-RS-04: a month with something missing has no lines, so it can never look like a zero.
