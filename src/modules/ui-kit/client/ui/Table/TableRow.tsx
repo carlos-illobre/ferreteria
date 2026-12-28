@@ -29,6 +29,7 @@ export const TableRow = (props: TableRowProps): JSX.Element => (
     class={`${useRowAdded()} ${classOf(props)}`}
     data-view-item={props.viewItem}
     data-mark={props.onClick || props.isMarkable ? "" : undefined}
+    data-open={props.isOpen ? "" : undefined}
     data-latest={props.isLatest ? "" : undefined}
     onClick={props.onClick}
   >

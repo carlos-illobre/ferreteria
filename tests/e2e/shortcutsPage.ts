@@ -1,0 +1,43 @@
+// What the tests of the shortcuts share: the page with its keyboard on, a sale to work on, and what goes to the server.
+import { expect, type Locator, type Page } from "@playwright/test";
+import { signedIn } from "./signedIn";
+
+export const openKeyboard = async (page: Page, path: string): Promise<void> => {
+  await signedIn(page, path);
+  await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
+};
+
+// The same person, some time after the key before: 120 ms is a key pressed twice by mistake; a second, on purpose.
+export const pressAfter = async (page: Page, ms: number, key: string): Promise<void> => {
+  await page.waitForTimeout(ms);
+  await page.keyboard.press(key);
+};
+
+export const lines = (page: Page): Locator => page.locator("tbody tr");
+
+// Added one by one: the last one is the first line.
+export const addToSale = async (page: Page, query: string, name: RegExp): Promise<void> => {
+  await page.getByPlaceholder("Buscá un producto para sumarlo").fill(query);
+  await page.getByRole("option", { name }).first().click();
+  await expect(lines(page).first()).toContainText(name);
+};
+
+// With its price: it can be charged.
+export const addPriced = async (page: Page): Promise<void> => {
+  await addToSale(page, "silicona", /Silicona acética/);
+  await page.getByRole("radio", { name: /^100/ }).click();
+  await expect(page.getByRole("button", { name: /^Cobrar \$/ })).toBeEnabled();
+};
+
+// What is saved from now on, in order; the server gets none of it.
+export const refuseSaves = async (page: Page, delay = 0): Promise<string[]> => {
+  const sent: string[] = [];
+  await page.route("**/api/**", async (route) => {
+    const request = route.request();
+    if (request.method() === "GET") return route.fallback();
+    sent.push(`${new URL(request.url()).pathname} ${request.postData() ?? ""}`);
+    await new Promise((done) => setTimeout(done, delay));
+    return route.abort().catch(() => undefined);
+  });
+  return sent;
+};

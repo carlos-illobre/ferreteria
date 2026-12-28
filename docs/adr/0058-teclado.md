@@ -110,13 +110,16 @@ interface ShortcutsSetup {
   table: ShortcutPlace[];
   choices: Choice[];                         // { action, keys | null }: only what the person changed
   place: () => string;                       // the screen that is open
-  row: () => Element | null;                 // Ferrebress: navigation.marked(), or the last line added
+  row: () => Element | null;                 // Ferrebress: marked, with the cursor, open, or the last one added
   showKeys: (keys: { button: Element; keys: string }[]) => void;   // Alt is down; []: it is up
 }
 startShortcuts(setup) → stop()
 ```
-- El atajo busca su botón a la vista en la ventana de arriba: una caja recibe el cursor; un botón, el clic. Sin botón o
-  apagado, no hace nada.
+- El atajo busca su botón a la vista en la ventana de arriba: una caja recibe el cursor; un botón, el clic. Sin botón,
+  apagado o guardando (`aria-busy`), no hace nada. Una ventana que se está cerrando (`inert`) ya no cuenta.
+- **Dos veces por error es una:** compara la hora de los eventos, sin relojes propios. Ignora la misma tecla dentro de
+  600 ms, y cualquier atajo dentro de 600 ms de uno que cambió la ventana, la pantalla o sacó el renglón.
+- **Antes del clic** le manda `change` a la caja con algo escrito, como hace el navegador cuando el clic la deja.
 - **En una ventana,** Alt + P toca su botón `data-shortcut="window.main"`. Si ese botón es la única protección, lleva
   además `data-shortcut-ask` y solo recibe el cursor.
 - `captureKey(onKey)` apaga los atajos mientras se espera una tecla y devuelve la combinación o por qué no se puede.

@@ -21,6 +21,13 @@ describe("a new diagram and its name", () => {
     expect(store.isSaving.value).toBe(false);
   });
 
+  it("RF-TE-23: asked again while it is being saved, only one is made", async () => {
+    const store = await loaded();
+    const draft = { name: "Cobro con vales", description: "" };
+    await Promise.all([store.create(draft), store.create(draft)]);
+    expect(names(store).filter((name) => name === draft.name)).toHaveLength(1);
+  });
+
   it("CU-22: the new one opens in the editor, first in the list", async () => {
     const store = await loaded();
     store.layer.value = "new";

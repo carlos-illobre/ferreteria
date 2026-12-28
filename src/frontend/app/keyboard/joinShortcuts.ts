@@ -23,14 +23,23 @@ const tableWith = (runs: Readonly<Record<string, () => void>>): ShortcutPlace[] 
     }),
   }));
 
-// The marked row (neither the menu nor a tab), or the last line added.
+// The last line added, only from the search box or from nowhere.
+const latestRow = (): Element | null =>
+  document.activeElement?.matches("body, [type=search], [role=combobox]")
+    ? document.querySelector("[data-latest]")
+    : null;
+
+// The one that has the cursor, the open one or the last one added.
+const unmarkedRow = (): Element | null =>
+  document.activeElement?.closest("tr") ?? document.querySelector("tr[data-open]") ?? latestRow();
+
+// The marked row; with the mark in the menu or on a tab, none.
 const rowOf =
   ({ marked }: Navigation) =>
   (): Element | null => {
     const element = marked();
-    return element && !element.closest("[data-letters], [data-tabs]")
-      ? element
-      : document.querySelector("[data-latest]");
+    if (!element) return unmarkedRow();
+    return element.closest("[data-letters], [data-tabs]") ? null : element;
   };
 
 // «Otras cosas» has no button: its letter goes on the row it would open for.

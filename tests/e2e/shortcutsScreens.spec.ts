@@ -1,5 +1,6 @@
 // CU-24 part B (RF-TE-21, RF-TE-23, RF-TE-25): each screen answers its own letters, with the real server.
 import { expect, type Page, test } from "@playwright/test";
+import { pressAfter } from "./shortcutsPage";
 import { signedIn } from "./signedIn";
 
 const open = async (page: Page, path: string): Promise<void> => {
@@ -56,7 +57,7 @@ test("RF-TE-21 RF-TE-23: Pedidos: the list or the board, and a new order", async
   const isBoard = await board.isChecked();
   await page.keyboard.press("Alt+t");
   await expect(board).toBeChecked({ checked: !isBoard });
-  await page.keyboard.press("Alt+t");
+  await pressAfter(page, 700, "Alt+t");
   await expect(board).toBeChecked({ checked: isBoard });
   await page.keyboard.press("Alt+p");
   await expect(page.getByText("ERPA").last()).toBeVisible();

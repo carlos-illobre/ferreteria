@@ -36,6 +36,26 @@ describe("marking it as sent (RF-CO-01)", () => {
     expect(api.saveStatus).toHaveBeenCalledWith("P-0044", "sent", "draft");
   });
 
+  it("RF-CO-05: the discount changed right before arrives first", async () => {
+    const store = await loadedOrder();
+    store.setDiscount(27);
+    store.markSent();
+    await settled();
+    expect(vi.mocked(api.saveDraft).mock.lastCall?.[0].discount).toBe(27);
+    const [[drafted], [sent]] = [api.saveDraft, api.saveSent].map(
+      (save) => vi.mocked(save).mock.invocationCallOrder,
+    ) as [[number], [number]];
+    expect(drafted).toBeLessThan(sent);
+  });
+
+  it("RF-TE-23: asked again while it is being sent, it is sent once", async () => {
+    const store = await loadedOrder();
+    store.markSent();
+    store.markSent();
+    await settled();
+    expect(api.saveSent).toHaveBeenCalledTimes(1);
+  });
+
   it.each(failures)(
     "RF-GE-02: if it could not be sent (%s) it stays a draft; «Reintentar» sends it",
     async (kind) => {

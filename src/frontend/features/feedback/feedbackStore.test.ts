@@ -91,6 +91,13 @@ describe("changing a report's state (RF-EM-03)", () => {
     ]);
   });
 
+  it("RF-TE-23: asked again while it is being saved, it is marked once", async () => {
+    const store = await loaded();
+    const [first] = store.items.value as [Report];
+    await Promise.all([store.markDone(first), store.markDone(first)]);
+    expect(api.saveState).toHaveBeenCalledTimes(1);
+  });
+
   it.each(failures)(
     "RF-GE-05: a change that is not saved (%s) stays on screen until «Reintentar»",
     async (kind) => {

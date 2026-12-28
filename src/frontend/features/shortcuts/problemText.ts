@@ -1,5 +1,5 @@
 // CU-24 (P-25): why the key pressed did not stay, as the screen says it.
-import { comboText } from "@modules/shortcuts/shared/combo";
+import { comboText } from "@modules/shortcuts/shared/comboText";
 import type { WhyNot } from "@modules/shortcuts/shared/allowed";
 import { isTaken, type KeyProblem } from "./keyProblem";
 

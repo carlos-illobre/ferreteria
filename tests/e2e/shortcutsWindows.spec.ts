@@ -2,6 +2,7 @@
 // only protection of what it does, the key only takes the cursor there and Enter does it.
 import { expect, type Page, test } from "@playwright/test";
 import { e2eProcessesViewToken } from "./e2eSession";
+import { pressAfter } from "./shortcutsPage";
 import { signedIn } from "./signedIn";
 
 const open = async (page: Page, path: string): Promise<void> => {
@@ -14,12 +15,12 @@ test("RF-TE-25: Alt + P saves the form of a window, off while it cannot", async 
   await page.keyboard.press("Alt+p");
   const window = page.getByRole("dialog", { name: "Nuevo cliente" });
   await expect(window).toBeVisible();
-  await page.keyboard.press("Alt+p");
+  await pressAfter(page, 700, "Alt+p");
   await expect(window).toBeVisible();
   await window.getByLabel(/^Nombre/).fill("Cliente del teclado");
   await page.keyboard.down("Alt");
   await expect(page.locator("[data-shortcut-letter]")).toHaveText(["P"]);
-  await page.keyboard.press("p");
+  await pressAfter(page, 700, "p");
   await page.keyboard.up("Alt");
   await expect(window).toHaveCount(0);
   await expect(page.getByText("Cliente del teclado").first()).toBeVisible();
@@ -36,7 +37,7 @@ test("RF-TE-24: deleting a role: Alt + P, though repeated, only takes the cursor
   await page.keyboard.press("Alt+x");
   const window = page.getByRole("dialog", { name: "Borrar el rol «Rol para borrar»" });
   await expect(window).toBeVisible();
-  await page.keyboard.press("Alt+p");
+  await pressAfter(page, 700, "Alt+p");
   await page.keyboard.press("Alt+p");
   await expect(window.getByRole("button", { name: "Borrar el rol" })).toBeFocused();
   await expect(window).toBeVisible();
