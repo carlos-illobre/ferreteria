@@ -1,7 +1,7 @@
 // RF-GE-07, ADR-0026 §2: the photos of readings left unconfirmed for more than 7 days are deleted, at start and
 // with each new document photo (no timer), without notice; their small record stays. So are the photos that waited
-// as long to be an example (RF-GE-10), with their row; the kept examples stay. By a date
-// that has surely come (sureNow, RNF-33).
+// as long to be an example (RF-GE-10), with their row; the kept examples stay. Only by a
+// clock that is sure (sureNow, RNF-33).
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import { deleteUnusedImages } from "@backend/app/deleteUnusedImages";

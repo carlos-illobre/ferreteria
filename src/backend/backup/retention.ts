@@ -51,7 +51,7 @@ const keptCount = (copy: KeptCopy, settings: BackupSettingValues): number =>
 interface Sorting {
   settings: BackupSettingValues;
   now: string;
-  // A date that has surely come (sureNow), for the annuals; null: none goes yet.
+  // Now by a clock that is sure (sureNow), for the annuals; null: none goes yet.
   sure: string | null;
   // The last good copy: never deleted.
   lastId: string;

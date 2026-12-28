@@ -14,10 +14,10 @@ import type {
 } from "@simplewebauthn/server";
 import type { CodePurpose, ComputerApproved } from "../shared/types";
 import type { CodeAt, CodeSession } from "./codeEntry";
+import { endedFromAhead } from "./endedFromAhead";
 import { fingerprintCheck } from "./fingerprintCheck";
 import { limitedAttempt } from "./limitedAttempt";
 import { phoneSession, type PhoneSession } from "./phoneSession";
-import { sessionIsFromAhead } from "./sessionIsFromAhead";
 import { SigninError } from "./signinError";
 import type { SigninEnv } from "./signinSetup";
 import type { SigninState } from "./signinState";
@@ -121,7 +121,7 @@ const whoIsIn = async <E extends SigninEnv>({ state: { setup }, c }: Putting<E>)
     .where("token_hash", "=", tokenHashOf(c))
     .where("expires_at", ">", now.toISOString())
     .executeTakeFirst();
-  return session && !sessionIsFromAhead(setup, session, now) ? session.user_id : null;
+  return session && !(await endedFromAhead.session(setup, c, session)) ? session.user_id : null;
 };
 
 export interface CheckedApproval {

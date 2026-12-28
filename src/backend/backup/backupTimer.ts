@@ -97,8 +97,12 @@ const nextOf = async (timer: Armed, now: Date): Promise<NextTask> => {
 };
 
 // Until its time and, once due, what is left of the least time between two (backupTurns).
-const waitOf = async ({ context }: Armed, { task, at }: NextTask, now: Date): Promise<number> =>
-  at > now ? at.getTime() - now.getTime() : backupTurns.waitMs(context.db, task === "test" ? "test" : "copy");
+const waitOf = ({ context }: Armed, { task, at }: NextTask, now: Date): Promise<number> => {
+  const ms = at.getTime() - now.getTime();
+  return ms > 0
+    ? Promise.resolve(ms)
+    : backupTurns.waitMs(context.db, task === "test" ? "test" : "copy", -ms / 1000);
+};
 
 const arm = async (timer: Armed): Promise<void> => {
   const turn = ++timer.turn;

@@ -36,7 +36,7 @@ in, nor of the access module.
 - **Attempt limits:** after 10 failed attempts in 15 minutes from one IP the sign-in operations answer 429; only
   failures count (a shop's users share one IP). WebAuthn challenges are used once and last 5 minutes.
 - **A clock that was ahead and is back** lengthens no session: one with more time left than it ever lasts, or a phone
-  unlocked past the end of today, is over (`clockToleranceMinutes` of margin, so a small correction signs nobody out).
+  unlocked past the end of today, ends for good the first time it is seen (`clockToleranceMinutes` of margin, so a small correction signs nobody out).
 - **How a session ends:** «sign out» deletes it and calls `onSessionEnded`; an account the host removes gets its
   sessions expired and its passkeys deleted (`endUserSessions`, in the host's transaction). A request with the cookie
   of a removed account gets 401 `account_removed`; expired, locked, unknown or missing, 401 `session_expired`.

@@ -1,7 +1,7 @@
 // RF-AN-10, ADR-0052 §3, ADR-0037: once a day, after its first request was answered, the application's errors reviewed
 // longer ago than the years of Administración (errorYears) are deleted until none is left, 1000 per statement,
 // yielding between them so other requests are not held. Which kinds: the ones that declare it (isPrunedOnceReviewed).
-// S4 SRV-15, RNF-33: by a date that has surely come (sureNow), never by a clock gone ahead.
+// S4 SRV-15, RNF-33: only by a clock that is sure (sureNow), never by one gone ahead.
 import type { Kysely } from "kysely";
 import { pruneReviewed } from "@modules/anomalies/server/pruneReviewed";
 import { paramCatalog } from "@shared/admin/paramCatalog";

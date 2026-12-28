@@ -3,7 +3,7 @@
 // is left in c.var.session, so whatever reads the request once its handler ends (an audit, ADR-0050 §4) knows whose
 // phone put the fingerprint, also when it was refused; the handler itself goes by what this returns.
 import type { Context } from "hono";
-import { sessionIsFromAhead } from "./sessionIsFromAhead";
+import { endedFromAhead } from "./endedFromAhead";
 import { SigninError } from "./signinError";
 import type { SigninEnv, SigninSetup } from "./signinSetup";
 import { tokenHashOf } from "./tokenHashOf";
@@ -26,7 +26,7 @@ const liveOf = async <E extends SigninEnv>(setup: SigninSetup<E>, c: Context<E>,
     .where("device", "=", "phone")
     .where("expires_at", ">", now.toISOString())
     .executeTakeFirst();
-  return session && !sessionIsFromAhead(setup, session, now) ? session : undefined;
+  return session && !(await endedFromAhead.session(setup, c, session)) ? session : undefined;
 };
 
 export const phoneSession = async <E extends SigninEnv>(

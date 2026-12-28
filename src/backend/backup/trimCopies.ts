@@ -1,6 +1,6 @@
 // After each good copy, never after a failed one (RF-CF-10, ADR-0048 §7 and §9.5): the copies the retention does not
 // keep go to Drive's trash, the .db.gz and its .json, never deleted (the trash keeps them 30 days, so a mistake of the
-// app is undone from Drive). An annual, by a date that has surely come (sureNow, RNF-33). Only this app's and environment's copies, which backup_run records.
+// app is undone from Drive). An annual, only by a clock that is sure (sureNow, RNF-33). Only this app's and environment's copies, which backup_run records.
 import type { Kysely } from "kysely";
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import { sureNow } from "@backend/app/sureNow";

@@ -158,8 +158,8 @@ export const securityLimits = {
   // Drive nor pushes the good copies out.
   backupFloorMinutes: 30,
 
-  // RNF-33: days a new or a restored database must have known the server's clock before anything kept for longer is deleted
-  // by its age: one that came to life with the clock ahead would delete it for good before its time.
+  // RNF-33: days without a jump the server's clock must have gone before anything kept for longer is deleted by its age: one
+  // gone ahead would delete it for good before its time.
   clockKnownDays: 30,
 
   // RF-AU-16: the activity settings of Administración may only move within these bounds, so a stolen session with

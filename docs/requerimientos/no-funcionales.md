@@ -168,12 +168,14 @@ depende de él.
   Las imágenes subidas que ninguna fila usa se borran al día siguiente (ADR-0026 §7).
 - **RNF-33** `[OK]` **Un reloj del servidor mal puesto no rompe nada:**
   - **No borra antes de tiempo.** Lo que se borra por su edad (la actividad, los errores revisados, las copias anuales,
-    las fotos sin confirmar, las imágenes sin usar y las respuestas guardadas para los reintentos) se cuenta con una
-    fecha que seguro ya llegó (`app/sureNow.ts`): la más temprana que dijo el reloj más el tiempo que pasó de verdad,
-    medido por la máquina. Un reloj adelantado no la apura, dure lo que dure, y avanza aunque nadie use la aplicación. Una
-    base nueva o restaurada espera a conocer su reloj lo que se guarda cada cosa, hasta 30 días (`clockKnownDays`).
-    Si la máquina estuvo apagada más de un día, se borra ese tiempo más tarde, nunca antes.
-  - **No alarga las sesiones** ni los desbloqueos del celular cuando el reloj vuelve (`clockToleranceMinutes`).
+    las fotos sin confirmar, las imágenes sin usar y las respuestas guardadas para los reintentos) espera a que el reloj
+    pase sin saltos el tiempo que se guarda, hasta 30 días (`clockKnownDays`, `app/sureNow.ts`). Un salto es que el reloj
+    no coincida con el tiempo que pasó de verdad, medido por la máquina; apagada hasta un día no cuenta. Vale igual
+    aunque nadie use la aplicación.
+    *Límites conocidos:* con el reloj adelantado más de 30 días seguidos sin que nadie lo corrija, lo que se guarda años
+    se borra antes; y con la máquina apagada menos de un día, un adelanto menor a un día no se nota.
+  - **No alarga las sesiones** ni los desbloqueos del celular cuando el reloj vuelve: los de entonces terminan para siempre
+    la primera vez que se ven (`clockToleranceMinutes`).
   - **No frena ni repite las copias** (ADR-0048 §6), y nunca saca la más reciente.
 - **RNF-32** `[SI]` **Preproducción no molesta a producción en la máquina compartida** (ADR-0057 §3): su usuario y su
   contenedor, con los mismos topes de memoria y CPU que producción y una sola instancia; nada residente fuera del

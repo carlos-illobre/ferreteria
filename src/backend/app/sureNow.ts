@@ -1,29 +1,37 @@
-// RNF-33: a date that has surely come, for what is deleted by its age and is lost for good (S4 SRV-15; CLK-3, CLK-7):
-// the earliest the server's clock has said, plus the time that really passed since (machineUptime). A clock gone ahead,
-// for however long, moves it no faster; back on time it is the clock's again; and it needs nobody using the app. A machine
-// that was off for more than a day leaves it that much behind: things go later, never sooner. Null until this database
-// has known its clock for as long as the thing is kept, clockKnownDays at most: a new or a restored one deletes nothing yet.
+// RNF-33: now, when the server's clock is sure enough to delete for good what is past its age (S4 SRV-15; CLK-3, CLK-7);
+// null, when not. It is once it has gone without a jump for as long as the thing is kept, clockKnownDays at most: what a clock
+// gone ahead makes look old has then really been there that long, but for what is kept for years. A jump is the clock and
+// the machine's own seconds (machineUptime) not agreeing; a machine off for up to a day is none. So a new or a restored
+// database, a clock put right or a machine off for days only wait, and nobody needs to use the application meanwhile.
 import type { Kysely, Selectable } from "kysely";
 import { securityLimits } from "@shared/security/securityLimits";
 import type { Database } from "@backend/db/schema";
 import { machineUptime } from "./machineUptime";
 
 const daySeconds = 24 * 60 * 60;
-// Written again after these, or when the clock went back or the machine started: not on every request.
+// Written again after these, or when something jumped: not on every request.
 const writeSeconds = 600;
+const { clockKnownDays, clockToleranceMinutes } = securityLimits;
 
 type SureClock = Selectable<Database["sure_clock"]>;
 
-// Since it started, at least; and all that the clock says when it was off for up to a day (a restart).
-const passedOver = (row: SureClock, now: Date, uptime: number): number => {
-  const byClock = Math.floor((now.getTime() - Date.parse(row.seen_at)) / 1000);
-  return byClock > uptime && byClock <= daySeconds ? byClock : uptime;
+// The seconds without a jump up to now; 0 when it just jumped.
+const steadySeconds = (saved: SureClock, now: Date): number => {
+  const byClock = Math.floor((now.getTime() - Date.parse(saved.seen_at)) / 1000);
+  const passed = machineUptime.since(saved);
+  const mayBeOff = saved.boot_id === machineUptime.boot() ? 0 : daySeconds;
+  const missing = byClock - passed;
+  const tolerance = clockToleranceMinutes * 60;
+  return missing < -tolerance || missing > Math.max(tolerance, mayBeOff)
+    ? 0
+    : saved.steady_s + Math.max(passed, byClock);
 };
 
-const read = (db: Kysely<Database>): Promise<SureClock | undefined> =>
-  db.selectFrom("sure_clock").selectAll().executeTakeFirst();
-
-const write = async (db: Kysely<Database>, row: SureClock): Promise<void> => {
+const write = async (db: Kysely<Database>, now: Date, steady_s: number): Promise<void> => {
+  const row = {
+    ...{ id: "clock", seen_at: now.toISOString(), steady_s },
+    ...{ boot_id: machineUptime.boot(), uptime_s: machineUptime.seconds() },
+  };
   await db
     .insertInto("sure_clock")
     .values(row)
@@ -31,31 +39,12 @@ const write = async (db: Kysely<Database>, row: SureClock): Promise<void> => {
     .execute();
 };
 
-const next = (row: SureClock, now: Date, uptime: number): { row: SureClock; isDue: boolean } => {
-  const isRestarted = uptime < row.uptime_s;
-  const passed = isRestarted ? passedOver(row, now, uptime) : uptime - row.uptime_s;
-  const believed = Date.parse(row.sure_at) + passed * 1000;
-  const sure = Math.min(now.getTime(), believed);
-  return {
-    row: {
-      id: row.id,
-      sure_at: new Date(sure).toISOString(),
-      seen_at: now.toISOString(),
-      uptime_s: uptime,
-      known_s: row.known_s + passed,
-    },
-    isDue: isRestarted || sure < believed || passed >= writeSeconds,
-  };
-};
+const isDue = (saved: SureClock, steady: number): boolean =>
+  steady === 0 || steady >= saved.steady_s + writeSeconds;
 
 export const sureNow = async (db: Kysely<Database>, now: Date, keptDays: number): Promise<Date | null> => {
-  const uptime = machineUptime.seconds();
-  const kept = await read(db);
-  const at = now.toISOString();
-  const { row, isDue } = kept
-    ? next(kept, now, uptime)
-    : { row: { id: "clock", sure_at: at, seen_at: at, uptime_s: uptime, known_s: 0 }, isDue: true };
-  if (isDue) await write(db, row);
-  const neededDays = Math.min(keptDays, securityLimits.clockKnownDays);
-  return row.known_s >= neededDays * daySeconds ? new Date(row.sure_at) : null;
+  const saved = await db.selectFrom("sure_clock").selectAll().executeTakeFirst();
+  const steady = saved ? steadySeconds(saved, now) : 0;
+  if (!saved || isDue(saved, steady)) await write(db, now, steady);
+  return steady >= Math.min(keptDays, clockKnownDays) * daySeconds ? now : null;
 };

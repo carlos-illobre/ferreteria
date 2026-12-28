@@ -3,7 +3,7 @@
 // requests are not held, and never at once with a check of the chain (auditChainTurn). A lowering still waiting does
 // not count yet, so nothing goes sooner than announced; the cut it leaves is remembered, so a cut moved from outside
 // shows (S4 SRV-5). Like everything the system does, deleting leaves no entry (RF-AU-02).
-// S4 SRV-15, RNF-33: the date that rules is one that has surely come (sureNow), never a clock gone ahead's. A
+// S4 SRV-15, RNF-33: only by a clock that is sure (sureNow), never by one gone ahead. A
 // database without any day before (just restored, or new) counts a waiting lowering's 7 days again, with its notice.
 import type { Kysely } from "kysely";
 import { pruneEntries } from "@modules/audit/server/pruneEntries";

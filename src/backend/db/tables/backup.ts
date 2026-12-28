@@ -44,6 +44,7 @@ export interface BackupTables {
   // whether the next one waits for the least time between two, and how many in a row had to.
   backup_turn: {
     operation: Extract<BackupOperation, "copy" | "test">;
+    boot_id: string;
     uptime_s: number;
     is_waiting: 0 | 1;
     held: number;

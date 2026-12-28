@@ -1,5 +1,5 @@
-// RNF-33 (CLK-3, CLK-7): the date that rules what is deleted by its age never runs ahead of the time that really passed,
-// however long the clock stays ahead, and always goes on, with nobody using the application.
+// RNF-33 (CLK-3, CLK-7, CLK-8, CLK-10): what is deleted by its age goes only by a clock that has gone without a jump for as
+// long as it is kept, a month at most; and it always comes to be sure again, with nobody using the application.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { knownClock, realTime } from "./sureClockFixtures";
 import { sureNow } from "./sureNow";
@@ -17,74 +17,74 @@ beforeEach(async () => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-// What it says with the clock at that hour, for what is kept those days.
-const says = async (hours: number, keptDays = 1): Promise<number | null> => {
-  const sure = await sureNow(app.db, hoursAfter(hours), keptDays);
-  return sure && (sure.getTime() - start) / (60 * 60 * 1000);
+// Whether it is sure with the clock at that hour, for what is kept a day, a week and years.
+const isSure = async (hours: number): Promise<boolean[]> => {
+  const now = hoursAfter(hours);
+  const sure: boolean[] = [];
+  for (const kept of [1, 7, 3650]) sure.push((await sureNow(app.db, now, kept))?.getTime() === now.getTime());
+  return sure;
+};
+const [none, short, week, all] = [
+  [false, false, false],
+  [true, false, false],
+  [true, true, false],
+  [true, true, true],
+];
+
+// The clock and the real time together, from an hour of the clock; what it says a day, a week and a month later.
+const learnsFrom = async (clock: number): Promise<void> => {
+  expect(await isSure(clock)).toEqual(none);
+  time.pass(day);
+  expect(await isSure(clock + day)).toEqual(short);
+  time.pass(6 * day);
+  expect(await isSure(clock + 7 * day)).toEqual(week);
+  time.pass(23 * day - 1);
+  expect(await isSure(clock + 30 * day - 1)).toEqual(week);
+  time.pass(1);
+  expect(await isSure(clock + 30 * day)).toEqual(all);
 };
 
-describe("the date that has surely come", () => {
+describe("a clock sure enough to delete by", () => {
+  it("a new or a restored database learns it: a day, a week, a month", () => learnsFrom(0));
+
   it.each([
-    ["a day", 1, 1],
-    ["a week", 7, 7],
-    ["years", 3650, 30],
-  ])(
-    "a new or a restored database deletes nothing kept %s until it knows its clock for %i days",
-    async (_, kept, needed) => {
-      expect(await says(0, kept)).toBeNull();
-      time.pass(needed * day - 1);
-      expect(await says(needed * day - 1, kept)).toBeNull();
-      time.pass(1);
-      expect(await says(needed * day, kept)).toBe(needed * day);
-    },
-  );
-
-  it("a clock gone ahead moves it only by the time that really passed, for however long; back on time, it is the clock's", async () => {
+    ["ahead", 3650 * day],
+    ["behind", -2190 * day],
+  ])("CLK-8: a jump %s starts it again, and so does the return: never for ever", async (_, away) => {
     await knownClock(app.db, hoursAfter(0).toISOString());
-    const years = 10 * 365 * day;
-    for (let month = 1; month <= 12; month += 1) {
-      time.pass(30 * day);
-      expect(await says(years + month * 30 * day, 3650)).toBe(month * 30 * day);
-    }
-    time.pass(day);
-    expect(await says(361 * day)).toBe(361 * day);
-    time.pass(day);
-    expect(await says(2 * years)).toBe(362 * day);
-  });
-
-  it("a database born with the clock ahead follows it back, and a second jump does not run away either", async () => {
-    await says(100 * day);
-    time.pass(day);
-    expect(await says(day)).toBe(day);
-    time.pass(day);
-    expect(await says(200 * day)).toBe(2 * day);
+    expect(await isSure(0)).toEqual(all);
+    await learnsFrom(away);
+    await learnsFrom(30 * day);
   });
 
   it("CLK-7: used once a month it is as sure as used every day", async () => {
     await knownClock(app.db, hoursAfter(0).toISOString());
     time.pass(31 * day);
-    expect(await says(31 * day)).toBe(31 * day);
+    expect(await isSure(31 * day)).toEqual(all);
   });
 
-  it("the machine restarted: up to a day off counts; more, only what it has been on, later but never sooner", async () => {
+  it("the machine off for up to a day is no jump; for longer, it is", async () => {
     await knownClock(app.db, hoursAfter(0).toISOString());
     time.restartMachine();
-    expect(await says(20)).toBe(20);
+    expect(await isSure(23)).toEqual(all);
     time.restartMachine();
-    time.pass(-1 / 120);
-    expect(await says(20 + 10 * day)).toBeCloseTo(20 + 30 / 3600, 3);
-    time.pass(5);
-    expect(await says(25 + 10 * day)).toBeCloseTo(25 + 30 / 3600, 3);
+    expect(await isSure(23 + 2 * day)).toEqual(none);
+  });
+
+  it("CLK-10: the seconds of another process, a little behind, are not a machine that started again", async () => {
+    await knownClock(app.db, hoursAfter(0).toISOString());
+    time.pass(-1 / 3600);
+    expect(await isSure(20)).toEqual(none);
   });
 
   it("it is not written on every request", async () => {
     await knownClock(app.db, hoursAfter(0).toISOString());
     const insert = vi.spyOn(app.db, "insertInto");
     time.pass(0.1);
-    expect(await says(0.1)).toBeCloseTo(0.1, 3);
+    await sureNow(app.db, hoursAfter(0.1), 1);
     expect(insert).not.toHaveBeenCalled();
     time.pass(0.1);
-    await says(0.2);
+    await sureNow(app.db, hoursAfter(0.2), 1);
     expect(insert).toHaveBeenCalledOnce();
   });
 });

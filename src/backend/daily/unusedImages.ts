@@ -1,6 +1,6 @@
 // RNF-27, ADR-0026 §7, ADR-0037: once a day with its first request, the images uploaded more than a day ago that no
 // row names (a photo or a capture uploaded and never saved) are deleted, so uploads nobody used do not fill the disk.
-// A day, so an upload whose action has not arrived yet is kept; by a date that has surely come (sureNow, RNF-33), so a
+// A day, so an upload whose action has not arrived yet is kept; only by a clock that is sure (sureNow, RNF-33), so a
 // clock gone ahead deletes none before its time.
 import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";

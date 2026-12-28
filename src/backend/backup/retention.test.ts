@@ -10,7 +10,7 @@ import { keepOf, surplusOf as surplusAt, type KeptCopy } from "./retention";
 const production = backupSettingValues({}, "produccion");
 const tests = backupSettingValues({}, "pruebas");
 const dayMs = 86_400_000;
-// With the clock right, the date that has surely come is now's.
+// With the clock right, it is sure.
 type Sorting = Omit<Parameters<typeof surplusAt>[1], "sure">;
 const surplusOf = <C extends KeptCopy>(copies: readonly C[], sorting: Sorting): C[] =>
   surplusAt(copies, { ...sorting, sure: sorting.now });

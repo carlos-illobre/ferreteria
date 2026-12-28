@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { answer, askFingerprint, post, world } from "./computerCodeFixtures";
 import { defaultSigninLimits } from "./defaultSigninLimits";
 import { addPasskey, assertion } from "./passkeyFixtures";
-import { hostNow, testHost } from "./signinFixtures";
+import { hostNow, testHost, type TestHost } from "./signinFixtures";
 
 vi.mock("@simplewebauthn/server", { spy: true });
 beforeEach(() => {
@@ -45,6 +45,39 @@ describe("a clock that was ahead and is back", () => {
       expect((await host.send("/me", cookie)).status).toBe(200);
     },
   );
+
+  it.each([
+    ["a request", (host: TestHost, cookie: string) => host.send("/me", cookie)],
+    [
+      "the phone asking to unlock",
+      (host: TestHost, cookie: string) => host.post("/fingerprint/options", { cookie }),
+    ],
+  ])(
+    "RF-US-05: seen once by %s, the session of then does not come back when its date does",
+    async (_, seenBy) => {
+      const host = await testHost();
+      host.setNow(tomorrow);
+      const { cookie } = await host.enter("u1", "phone");
+      host.setNow(hostNow);
+      await seenBy(host, cookie);
+      host.setNow(tomorrow);
+      expect((await host.send("/me", cookie)).status).toBe(401);
+      expect((await host.post("/fingerprint/options", { cookie })).status).toBe(401);
+    },
+  );
+
+  it("RF-US-09: nor does the unlocking of then, once seen", async () => {
+    const host = await testHost();
+    await addPasskey(host.db, "u1");
+    const { cookie } = await host.enter("u1", "phone");
+    host.setNow(tomorrow);
+    await host.post("/fingerprint/options", { cookie });
+    expect((await host.post("/fingerprint/unlock", { cookie, body: assertion() })).status).toBe(200);
+    host.setNow(hostNow);
+    expect((await host.send("/me", cookie)).status).toBe(401);
+    host.setNow(tomorrow);
+    expect((await host.send("/me", cookie)).status).toBe(401);
+  });
 
   it("RF-US-09: a phone unlocked then waits for its fingerprint, and goes on with its session", async () => {
     const host = await testHost();

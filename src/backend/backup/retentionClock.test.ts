@@ -1,5 +1,5 @@
 // RF-CF-10, RNF-33 (CLK-5): what the retention takes out when the server's clock jumped: those dated ahead first, then the
-// oldest, never the most recent; and an annual only by a date that has surely come.
+// oldest, never the most recent; and an annual only by a clock that is sure.
 import { describe, expect, it } from "vitest";
 import { backupSettingValues } from "@shared/backup/backupSettingValue";
 import { surplusOf, type KeptCopy } from "./retention";
@@ -34,7 +34,7 @@ describe("the retention, with a clock that jumps (RNF-33)", () => {
     expect(goneAt("2026-12-13T19:59:30.000Z", [...real, made])).toEqual(["dec11"]);
   });
 
-  it("an annual goes only by a date that has surely come", () => {
+  it("an annual goes only by a clock that is sure", () => {
     const annual = {
       ...daily("annual", "2027-03-01T23:15:00.000Z"),
       ...{ kind: "anual" as const, keepCount: null, keepUntil: "2037-03-01T23:15:00.000Z" },

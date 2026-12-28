@@ -8,16 +8,23 @@ import { activityApp, entries, idsOf, run, task } from "./pruneFixtures";
 afterEach(() => vi.restoreAllMocks());
 
 describe("deleting the activity, when the clock is not sure", () => {
-  it("S4 SRV-15, RNF-33: a clock that stays ahead deletes nothing, not even after months, and back on time all is there", async () => {
+  it("S4 SRV-15, RNF-33: a clock that stays ahead deletes nothing, not even after 29 days in use, and back on time all is there", async () => {
     const time = realTime();
     const app = await activityApp(entries);
     await knownClock(app.db, "2026-12-16T15:00:00.000Z");
-    for (const month of ["01", "02", "03", "04", "05"]) {
-      time.pass(30 * 24);
-      await task(app, `2037-${month}-16T15:00:00.000Z`);
+    const dayMs = 24 * 60 * 60 * 1000;
+    // Every day used, so the days run follow each other too.
+    for (let day = 1; day <= 29; day += 1) {
+      time.pass(24);
+      const ahead = new Date(Date.parse("2037-01-01T15:00:00.000Z") + day * dayMs).toISOString();
+      await task(app, ahead);
+      await app.db
+        .insertInto("daily_run")
+        .values({ day: ahead.slice(0, 10), started_at: ahead })
+        .execute();
     }
     expect(await idsOf(app)).toEqual(["old", "mid", "new"]);
-    await task(app, "2027-05-16T15:00:00.000Z");
+    await task(app, "2027-01-14T15:00:00.000Z");
     expect(await idsOf(app)).toEqual(["old", "mid", "new"]);
   });
 
