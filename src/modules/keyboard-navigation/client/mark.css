@@ -36,3 +36,12 @@
 [data-marked]:focus-visible {
   outline: none;
 }
+/* RF-TE-15: what a screen reader hears of the mark, out of sight. */
+[data-keyboard-said] {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

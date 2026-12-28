@@ -90,7 +90,9 @@ Lo que lee del HTML, además de `role`, `aria-*`, `disabled` e `inert`:
 
 - **Enter es de uno solo:** con algo marcado, el módulo frena el del navegador. Tab, un clic o escribir sacan la marca.
 - **Esc:** la aplicación cierra sus ventanas; el módulo no actúa sobre una tecla que ya se usó.
-- **Sin temporizadores** (RNF-28): los 50 ms salen de comparar la hora de dos teclas. La marca sigue a su elemento con
+- **Un solo temporizador** (RNF-28), de 50 ms y de una vez: una letra sola del menú o de «Otras cosas» espera ese
+  momento, porque la primera de un lector de códigos es igual a la de una persona y solo la siguiente lo dice. Lo demás
+  sale de comparar la hora de dos teclas. La marca sigue a su elemento con
   los eventos de desplazamiento, de tamaño y de fin de animación, y con `MutationObserver`.
 
 ### 3. Contrato de `shortcuts`

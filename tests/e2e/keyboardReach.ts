@@ -44,12 +44,16 @@ export const missedByTab = (page: Page, inside = "body"): Promise<string[]> =>
     // A row is opened by its name; a label, by its box.
     const isInside = (element: Element): boolean =>
       isAny(element.querySelectorAll(element.matches("label") ? "input" : "[data-mark-main]"));
+    // What a search box suggests: its own arrows go over it.
+    const isSuggested = (element: Element): boolean =>
+      element.closest("[role=listbox]") !== null && isAny(document.querySelectorAll("[role=combobox]"));
     // One of a group with a single stop: its arrows go to the others.
     const isInGroup = (element: Element): boolean =>
       element.getAttribute("tabindex") === "-1" &&
       isAny(element.closest("[role=radiogroup], [role=tablist]")?.querySelectorAll("*") ?? []);
     return [...new Set([...clickable, ...document.querySelectorAll(controls)])]
-      .filter((one) => isThere(one) && !focused.has(one) && !isInside(one) && !isInGroup(one))
+      .filter((one) => isThere(one) && !focused.has(one) && !isInside(one))
+      .filter((one) => !isInGroup(one) && !isSuggested(one))
       .map((one) => `<${one.tagName.toLowerCase()}> ${one.getAttribute("aria-label") ?? one.textContent}`)
       .map((name) => name.slice(0, 90));
   }, inside);

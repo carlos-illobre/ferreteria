@@ -1,6 +1,6 @@
 // CU-24, part A: the other sections used with the keyboard alone, from the menu.
 import { expect, test } from "@playwright/test";
-import { button, goTo, marked, markRow, press, pressButton, tabTo } from "./keyboardSteps";
+import { button, goTo, marked, markRow, press, pressButton, tabTo, write } from "./keyboardSteps";
 import { signedIn } from "./signedIn";
 
 test("Ventas del día y caja: a sale opens, and the mark is on it when it closes", async ({ page }) => {
@@ -17,7 +17,7 @@ test("Clientes and Cliente: found by name, opened, and charged from its page", a
   await goTo(page, { letter: "c", path: "/customers" });
   const finder = page.getByPlaceholder("Buscá un cliente por nombre");
   await expect(finder).toBeFocused();
-  await page.keyboard.type("ruiz");
+  await write(page, "ruiz");
   await markRow(page, /Ruiz/);
   await press(page, "Enter");
   await expect(page).toHaveURL(/\/customer\/./);

@@ -2,14 +2,14 @@
 // the column, ← and → go to the nearest card of the next one. A calendar (data-mark="grid"): ↑ and ↓ change the week, ← and
 // → the day, also from one week to the next.
 import { topLayer } from "./layers";
-import { marked, marksIn } from "./marks";
+import { marksIn } from "./marks";
 import type { ArrowKey } from "./zones";
 
 const flat = '[data-mark="columns"], [data-mark="grid"]';
 
 // What is marked or, with nothing marked, what has the cursor.
-export const nowInColumns = (): HTMLElement | null => {
-  const now = marked() ?? (document.activeElement as HTMLElement);
+export const nowInColumns = (marked: HTMLElement | null): HTMLElement | null => {
+  const now = marked ?? (document.activeElement as HTMLElement);
   return now.matches(flat) ? now : null;
 };
 

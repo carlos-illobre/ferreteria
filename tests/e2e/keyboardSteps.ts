@@ -16,16 +16,25 @@ export const goTo = async (
   await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
   const { letter, path, tabs = 0 } = to;
   await press(page, "Alt+0", letter);
-  // A screen puts the cursor in its search box when it opens, and that takes the mark away: again, then.
-  if (tabs)
+  if (tabs) {
+    await expect(page.locator("[data-tabs]")).toBeVisible();
+    // A screen puts the cursor in its search box when it opens, and that takes the mark away: again, then.
     await expect(async () => {
       await press(page, "Escape", ...Array<string>(tabs + 1).fill("ArrowRight"));
       const tab = page.locator("[data-tabs] [role=tab]").nth(tabs);
       await expect(tab).toHaveAttribute("data-marked", "", { timeout: 300 });
       await press(page, "Enter");
+      await expect(page).toHaveURL(new RegExp(`${path}$`), { timeout: 1000 });
     }).toPass({ timeout: 10_000 });
+  }
   await expect(page).toHaveURL(new RegExp(`${path}$`));
   await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
+};
+
+// Writes, and lets a moment go by: an Enter glued to the last character is a barcode reader's (RF-TE-14).
+export const write = async (page: Page, text: string): Promise<void> => {
+  await page.keyboard.type(text);
+  await page.waitForTimeout(80);
 };
 
 // ↓ until the row with that text is marked.

@@ -90,4 +90,20 @@ describe("the computer's keys (RNF-08)", () => {
     await vi.advanceTimersByTimeAsync(200);
     expect(listeners.size).toBe(0);
   });
+
+  it("RF-TE-14: a code a barcode reader types leaves the count as it was; a person's digits stay", async () => {
+    const store = await loaded();
+    store.open(found(store, "p7"));
+    await mounted(store);
+    const typeAt = (keys: string, from: number, every: number): void =>
+      [...keys].forEach((key, at) => press(key, null, { timeStamp: from + at * every }));
+    typeAt("84", 1000, 45);
+    typeAt("7791234567890", 2000, 4);
+    expect(store.typed.value).toBe("84");
+    typeAt("5", 3000, 0);
+    expect(store.typed.value).toBe("845");
+    // A digit held down is a person's too.
+    [0, 1, 2].forEach((at) => press("1", null, { timeStamp: 4000 + at * 30, repeat: at > 0 }));
+    expect(store.typed.value).toBe("845111");
+  });
 });

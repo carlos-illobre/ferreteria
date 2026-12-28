@@ -1,7 +1,7 @@
 // RF-TE-18, CU-24 (ADR-0058 §2): a section opened from the menu.
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { byId, draw, host, markedId, menuHtml, press, rowsHtml, seen } from "./pageFixtures";
+import { alone, byId, draw, host, markedId, menuHtml, press, rowsHtml, seen } from "./pageFixtures";
 import { type Navigation, startNavigation } from "./startNavigation";
 
 let navigation: Navigation;
@@ -15,9 +15,10 @@ beforeEach(() => {
 afterEach(() => navigation.stop());
 
 describe("RF-TE-18: a section opened with the keyboard", () => {
-  it("the section opened, the next arrow is the new screen's", () => {
+  it("the section opened, the next arrow is the new screen's", async () => {
     navigation.toMenu();
     press("n");
+    await alone();
     expect([markedId(), told]).toEqual([undefined, [true, false]]);
     press("ArrowDown");
     expect(markedId()).toBe("one");
@@ -28,6 +29,7 @@ describe("RF-TE-18: a section opened with the keyboard", () => {
     async (key) => {
       navigation.toMenu();
       press(key);
+      await alone();
       byId("find").remove();
       await seen();
       expect(document.activeElement).toBe(document.body);
@@ -40,6 +42,7 @@ describe("RF-TE-18: a section opened with the keyboard", () => {
   it("not if the person did something else first", async () => {
     navigation.toMenu();
     press("n");
+    await alone();
     press("Tab");
     byId("find").replaceWith(Object.assign(document.createElement("input"), { type: "search" }));
     await seen();

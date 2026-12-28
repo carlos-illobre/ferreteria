@@ -1,12 +1,12 @@
 // CU-24, part A: Vender, Listas de precios and Mercadería used with the keyboard alone, from the menu.
 import { expect, test } from "@playwright/test";
-import { button, goTo, marked, markRow, press, pressButton, tabTo } from "./keyboardSteps";
+import { button, goTo, marked, markRow, press, pressButton, tabTo, write } from "./keyboardSteps";
 
 test("Vender: a whole sale, from the search to «Cobrado»", async ({ page }) => {
   await goTo(page, { letter: "v", path: "/sell" });
   const finder = page.getByPlaceholder("Buscá un producto para sumarlo");
   await tabTo(page, finder);
-  await page.keyboard.type("silicona");
+  await write(page, "silicona");
   await expect(page.getByRole("option", { name: /Silicona acética/ })).toBeVisible();
   await press(page, "Enter");
   await markRow(page, "Silicona acética");
@@ -87,6 +87,7 @@ test("Pedidos and Pedido: a card opens, and its header's actions", async ({ page
   await expect(marked(page)).toContainText(/P-\d+/);
   await press(page, "Enter");
   await expect(page).toHaveURL(/\/order\/./);
+  await button(page, "Cancelar el pedido").waitFor();
   await press(page, "Alt+.");
   await expect(page.getByRole("menuitem", { name: /^Cancelar el pedido/ })).toBeVisible();
   await press(page, "Escape");

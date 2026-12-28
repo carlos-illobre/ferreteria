@@ -1,8 +1,9 @@
 // RF-TE-10: with the keyboard, the cursor goes into a window when it opens and comes back when it closes. In a menu the
 // cursor stays where it was, and what is marked is the option chosen or the first. Opened with the mouse, nothing moves.
-import { isUsable, openLayer } from "./layers";
+import { isReachable, layerSelector, openLayer } from "./layers";
 import { mark, marked, marksIn } from "./marks";
 import { focusablesIn } from "./tabInside";
+import { watchPage } from "./watchPage";
 
 const chosen = '[aria-checked="true"], [aria-selected="true"], [aria-current="true"], [aria-pressed="true"]';
 const box = "input, textarea";
@@ -37,7 +38,7 @@ const enterWindow = (layer: HTMLElement): void => {
 // The cursor back where it was, without losing what was marked there.
 const comeBack = (to: Element | null): void => {
   const kept = marked();
-  if (to instanceof HTMLElement && isUsable(to)) to.focus();
+  if (to instanceof HTMLElement && isReachable(to)) to.focus();
   if (kept) mark(kept);
 };
 
@@ -53,7 +54,7 @@ interface OpenWindow {
   from: Element | null;
 }
 
-const isStillOpen = ({ layer }: OpenWindow): boolean => layer.isConnected && isUsable(layer);
+const isStillOpen = ({ layer }: OpenWindow): boolean => layer.isConnected && isReachable(layer);
 
 const enter = (layer: Element): void =>
   layer.matches('[role="menu"]') ? enterMenu(layer) : enterWindow(layer as HTMLElement);
@@ -86,13 +87,17 @@ export const watchWindows = (isOn: () => boolean): Windows => {
     if (isKnown()) lastFocused = event.target as Element;
   };
 
-  const observer = new MutationObserver(look);
-  observer.observe(document.body, { childList: true, subtree: true });
+  // Only a window that comes, or anything that goes while one is open: a long list that changes costs nothing.
+  const isLayerIn = (node: Node): boolean =>
+    node instanceof Element && (node.matches(layerSelector) || node.querySelector(layerSelector) !== null);
+  const stopWatching = watchPage((changes) => {
+    if (open.length > 0 || changes.some(({ addedNodes }) => [...addedNodes].some(isLayerIn))) look();
+  });
   document.addEventListener("focusin", follow);
   return {
     setByKey: (isKey) => (isByKey = isKey),
     stop: () => {
-      observer.disconnect();
+      stopWatching();
       document.removeEventListener("focusin", follow);
     },
   };
