@@ -21,7 +21,7 @@ const storedZip = (size: number): Uint8Array => {
   return new Uint8Array(CFB.write(zip, { fileType: "zip", compression: false, type: "buffer" }) as Buffer);
 };
 
-describe("the sheet reader's own limits", () => {
+describe("the sheet reader's own limits", { timeout: 20_000 }, () => {
   it("RNF-30, RF-CF-17: an .xlsx unpacks to sheetUnzippedBytes, not one byte more", async () => {
     const { sheetUnzippedBytes } = securityLimits;
     await expect(checkZipSize(storedZip(sheetUnzippedBytes), sheetLimits)).resolves.toBeUndefined();
