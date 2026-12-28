@@ -191,7 +191,9 @@ database (`offline-queue`) tests it with `fake-indexeddb` (ADR-0060 §9).
 `pnpm exec playwright test -c tests/e2e`: builds the app and starts `tests/e2e/server.mjs` (the real backend on a
 new database filled by `db/seed`, the fixed clock of `e2eSession.ts` and a session of the first invented user; no
 test routes). A test opens a screen with `signedIn(page, path)` (cookie + browser clock), drives only the UI and
-cites its RF. Workflow «Recorridos completos» (`e2e.yml`); its actions are pinned by commit SHA.
+cites its RF. Workflow «Recorridos completos» (`e2e.yml`), in two
+parts at once, by file, each with its own server and database: a test creates or simulates what it needs, never counts on
+another file's. Its actions are pinned by commit SHA.
 
 ## Backend (ADR-0020, ADR-0021, ADR-0022, ADR-0028)
 ```
