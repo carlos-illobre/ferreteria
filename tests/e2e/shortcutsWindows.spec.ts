@@ -3,11 +3,12 @@
 import { expect, type Page, test } from "@playwright/test";
 import { e2eProcessesViewToken } from "./e2eSession";
 import { pressAfter } from "./shortcutsPage";
-import { signedIn } from "./signedIn";
+import { keysInUse, signedIn } from "./signedIn";
 
 const open = async (page: Page, path: string): Promise<void> => {
   await signedIn(page, path);
   await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
+  await keysInUse(page);
 };
 
 test("RF-TE-25: Alt + P saves the form of a window, off while it cannot", async ({ page }) => {
@@ -64,6 +65,7 @@ test("RF-TE-24 RF-TE-27 RF-US-29: a change of power by keyboard asks for the fin
 test("RF-TE-27: without the permission there is no letter, and the key does nothing", async ({ page }) => {
   await signedIn(page, "/processes", e2eProcessesViewToken);
   await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
+  await keysInUse(page);
   await page.keyboard.down("Alt");
   await expect(page.locator("[data-shortcut-letter]")).toHaveText(["I"]);
   await page.keyboard.up("Alt");

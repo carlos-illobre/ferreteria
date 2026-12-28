@@ -17,7 +17,8 @@ depende de él.
 - **RNF-06** `[SI]` **Todas** las funciones están disponibles en el celular y en la laptop. Excepción: el
   uso con el teclado (las flechas y los atajos) es solo de la laptop (RF-TE-01).
 - **RNF-07** `[OK]` En el MVP **no se imprime nada**: la ferretería no tiene impresora. Ninguna pantalla
-  ofrece imprimir (ni comprobantes, ni pedidos, ni resúmenes, ni reportes).
+  ofrece imprimir (ni comprobantes, ni pedidos, ni resúmenes, ni reportes). Excepción, cuando se construya:
+  los recibos de sueldo, que se firman en papel (RF-RS-41).
 - **RNF-08** `[SI]` **Deshacer solo donde tiene sentido:** las acciones que no se revierten con el mismo
   control (cancelar un pedido, bloquear un cliente, anular una venta, cobrar, sacar un renglón, dar de
   baja, guardar un conteo) se pueden **deshacer** durante unos segundos, desde el aviso que confirma la
@@ -53,7 +54,8 @@ depende de él.
 
 ## Disponibilidad y actualizaciones
 - **RNF-15** `[SI]` Sin modo offline: si el servidor o internet se caen, se vende en papel y se carga
-  después (RF-VE-05). Se tolera que **internet del local** esté caído **hasta una semana**.
+  después (RF-VE-05). Se tolera que **internet del local** esté caído **hasta una semana**. La ampliación
+  [sin internet](sin-internet.md) lo reemplaza para las operaciones del mostrador, desde que se construye cada etapa.
 - **RNF-16** `[OK]` Disponibilidad del **servidor** en la **ventana de servicio**, el horario del local
   con una hora de margen (lunes a viernes de **8 a 18**, hora de Argentina). Un solo servidor. Si se
   cae la máquina, **el responsable la restaura a mano** (con el script de instalación); no hay vigía

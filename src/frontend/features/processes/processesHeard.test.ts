@@ -76,6 +76,18 @@ describe("someone else", () => {
     expect(store.heard.value).toBeNull();
   });
 
+  it("RF-PN-08: what was sent while the event channel was cut is asked for: the open one, or only the list", async () => {
+    const store = await loaded();
+    store.openId.value = null;
+    savedByOther(store, "count");
+    await store.hear(null);
+    expect([rowOf(store, "count").updatedBy, store.heard.value]).toEqual(["Usuario de prueba B", null]);
+    await store.open("count");
+    await deletedByOther("count");
+    await store.hear(null);
+    expect(store.heard.value).toEqual({ id: "count", kind: "deleted", by: "Otra persona" });
+  });
+
   it("RF-PN-08: on the phone it goes back to the list", async () => {
     const store = await loaded(true);
     await store.open("receive");

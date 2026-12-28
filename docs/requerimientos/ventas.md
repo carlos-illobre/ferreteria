@@ -19,7 +19,8 @@
   diferidas** con su fecha real. `[OK]` Se le saca una **foto a la hoja del cuaderno** y se leen
   sus ventas (productos, cantidades, precios y medio de pago); el vendedor revisa lo leído, corrige
   lo que haga falta y las guarda. También se pueden cargar a mano. *Excepción a la carga manual,
-  justificada por la falta de modo offline.*
+  justificada por la falta de modo offline.* Con la
+  ampliación [sin internet](sin-internet.md), el papel queda para lo que ella no cubre.
   `[OK]` Hasta 7 días atrás (configurable); quedan marcadas en Ventas del día y en la auditoría; se
   respeta el precio anotado en papel.
 - **RF-VE-06** `[OK]` Solo se venden productos de alguna lista de proveedor o productos provisorios (RF-CO-08).

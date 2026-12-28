@@ -1,12 +1,12 @@
 // RF-TE-23 (S11 UI-3): which row a shortcut of a row is done on: the marked one, the one that has the cursor, the open
 // one and, only from the search box or from nowhere, the last one added.
 import { expect, type Page, test } from "@playwright/test";
-import { addToSale, lines, openKeyboard, pressAfter, refuseSaves, wrench } from "./shortcutsPage";
+import { addToSale, lines, openKeyboard, pressAfter, refuseSaves } from "./shortcutsPage";
 
 const openSale = async (page: Page): Promise<void> => {
   await openKeyboard(page, "/sell");
   await addToSale(page, "silicona", /Silicona acética/);
-  await addToSale(page, "llave ajustable", wrench);
+  await addToSale(page, "llave", /Llave ajustable/i);
   await expect(lines(page)).toHaveCount(2);
 };
 
@@ -43,7 +43,7 @@ test("the open line, with nothing marked", async ({ page }) => {
 test("from the search box, the last one added goes before the open one", async ({ page }) => {
   await openSale(page);
   await silicona(page).click({ position: { x: 500, y: 8 } });
-  await addToSale(page, "llave ajustable", wrench);
+  await addToSale(page, "llave", /Llave ajustable/i);
   await page.keyboard.press("Alt+x");
   await expect(llave(page)).toHaveCount(0);
   await expect(silicona(page)).toHaveCount(1);

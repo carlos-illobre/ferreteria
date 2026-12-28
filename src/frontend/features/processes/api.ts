@@ -68,5 +68,6 @@ export const deleteDiagram = (ref: DeleteDiagram, key?: string): Promise<{ id: s
 
 // RF-PN-08: a diagram was created, saved, renamed, set back or deleted (processesChanged), and who did it; the store
 // reads the list to know what. Only while the screen is visible (ADR-0030).
-export const listenDiagramChanges = (listener: (heard: HeardChange) => void): (() => void) =>
-  listenServerEvent<HeardChange>("processesChanged", listener);
+// null: something may have changed while the channel was cut.
+export const listenDiagramChanges = (listener: (heard: HeardChange | null) => void): (() => void) =>
+  listenServerEvent<HeardChange>("processesChanged", listener, { onMissed: () => listener(null) });
