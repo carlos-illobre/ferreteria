@@ -30,7 +30,8 @@ Supuestos (RNF-20): `devices.concurrent` = 2, `battery.proxies`.
      proxy durante un despliegue), el navegador lo cierra del todo y lo abre la aplicación (`reopening.ts`), solo con la
      pantalla visible: espera hasta 2 s y cada vez el doble, con tope de 1 minuto y la mitad al azar, para que los
      dispositivos no vuelvan juntos. Antes pregunta por la cuenta con un pedido chico, porque `EventSource` no dice por
-     qué lo rechazaron: con un 401 prueba una vez más y no insiste.
+     qué lo rechazaron: con un 401 prueba una vez más y no insiste. Al entrar de nuevo sobre la
+     pantalla (RF-US-10) se abre otra vez.
    - **Al volver** pide lo que se pudo perder: el catálogo, los permisos, las copias de seguridad y los diagramas.
 2. Para mandar (escaneo, foto), el celular hace un `POST` común; el servidor lo reenvía a las laptops del
    **mismo usuario** con el canal abierto; la pantalla abierta decide si lo usa.
