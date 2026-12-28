@@ -53,6 +53,8 @@ const session = (token, user, device, expiresAt, unlockedUntil = expiresAt) => (
   unlocked_until: unlockedUntil,
   created_at: now.toISOString(),
   confirmed_until: null,
+  // Its name, as any session's (ADR-0050 §4): each one its own.
+  ref: `e2e-${hashToken(token).slice(0, 12)}`,
 });
 // RF-US-29: a session that confirmed who acts a moment ago (the clock is fixed: it stays so for the whole run).
 const confirmed = (method) => ({
@@ -188,12 +190,12 @@ await db
   .insertInto("session")
   .values({ ...session(E2E_LEAVING_PHONE_TOKEN, 0, "phone", monthLater, dayEnd), user_id: leavingId })
   .execute();
-// S11 NEW-4: the computers that sign out for real (leaveSlowly.spec.ts only), with their name as any new session has.
+// S11 NEW-4: the computers that sign out for real (leaveSlowly.spec.ts only).
 await db
   .insertInto("session")
   .values([
-    { ...session(E2E_SLOW_LEAVER_TOKEN, 0, "computer", weekLater), ref: "e2e-slow-leaver" },
-    { ...session(E2E_OFFLINE_LEAVER_TOKEN, 0, "computer", weekLater), ref: "e2e-offline-leaver" },
+    session(E2E_SLOW_LEAVER_TOKEN, 0, "computer", weekLater),
+    session(E2E_OFFLINE_LEAVER_TOKEN, 0, "computer", weekLater),
   ])
   .execute();
 // ADR-0047 §9 RF-US-21: the notice a start leaves when it gives the owner's account SuperAdministrador back.
