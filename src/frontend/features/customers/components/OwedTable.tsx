@@ -1,7 +1,7 @@
 // CU-14 RF-CC-02 RF-CC-04
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
+import { RowName, Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
 import { accountLinePrice } from "@shared/customers/accountLinePrice";
 import type { AccountLine, AccountProduct } from "@shared/customers/types";
 import { quantityText } from "../accountText";
@@ -33,7 +33,7 @@ const LineRow = ({ line, product, index }: LineRowProps): JSX.Element => {
       <TableRow isOpen={isOpen} onClick={() => store.toggleLine(index)}>
         <TableCell class={`${text.row} ${text.num}`}>{line.date}</TableCell>
         <TableCell>
-          <span class={`${text.row} ${styles.name}`}>{product.name}</span>
+          <RowName class={styles.name}>{product.name}</RowName>
           <span class={text.quieter}>
             {`Lo llevó a ${formatMoney(line.takenPrice)} c/u${line.manualPrice === null ? "" : " · precio a mano"}`}
           </span>

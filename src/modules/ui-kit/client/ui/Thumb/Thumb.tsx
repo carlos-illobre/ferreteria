@@ -1,5 +1,6 @@
 // A photo's thumbnail, or the place for one.
 import type { JSX } from "preact";
+import { asButton } from "../asButton/asButton";
 import { Icon } from "../Icon/Icon";
 import { useFlash } from "../useFlash/useFlash";
 import styles from "./Thumb.module.css";
@@ -17,11 +18,9 @@ export interface ThumbProps {
 const actionOf = ({ label, tip, onClick }: ThumbProps) =>
   onClick
     ? {
-        role: "button" as const,
-        tabIndex: 0,
+        ...asButton(onClick),
         "aria-label": label,
         "data-tip": tip,
-        onClick,
         class: styles.isAction,
       }
     : { class: "" };

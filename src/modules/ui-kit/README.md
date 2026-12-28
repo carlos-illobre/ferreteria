@@ -24,6 +24,10 @@ says which here.
   tooltips, toasts with «Deshacer» and «Reintentar», a camera viewfinder, skeletons, empty states, and the hooks they
   share (`useViewport`, `useLayer`, `useExit`, `useFlash`, `useRowAdded`, `useAutoFocus`…). Props in, events out; no
   data fetching, no business rules. Texts come by props, with Spanish defaults.
+- **Usable with the keyboard:** what opens something is a button or answers like one (`asButton`); a row that opens has
+  its name as a button (`RowName`). The pieces carry the attributes a keyboard module can read (`data-mark`,
+  `data-mark-main`, `data-letters`, `data-key`, `data-tabs`, `data-cancel`; `Button` passes any `data-*`). The kit needs no
+  such module: alone, they do nothing.
 - **Screen state** (`store/`): `useLoaded` (what a screen loads, its failure kept in `loadFailure` for the frame),
   `createSelection`, `useStore`, `runHook` for tests.
 - **Browser storage** (`storage/`): `localValue`, `sessionValue`, every key under the build's folder, so sites sharing

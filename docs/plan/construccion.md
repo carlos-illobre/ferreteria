@@ -3311,7 +3311,7 @@ graph LR
 - **Dueña de:** en el módulo, `toMenu`, `openMore`, `moreOf` y `README.md`; `tests/e2e/` de la página de HTML común.
 - **Listo cuando:** el ejemplo del README corre fuera de Ferrebress, sin `ui-kit` ni Preact.
 
-**J6 · Las piezas del kit se dejan marcar** (RF-TE-02, RF-TE-04, RF-TE-15, RF-TE-29; ADR-0058 §4) — M · pendiente
+**J6 · Las piezas del kit se dejan marcar** (RF-TE-02, RF-TE-04, RF-TE-15, RF-TE-29; ADR-0058 §4) — M · hecha
 - **Depende de:** J5. No a la vez que Z4.
 - **Dueña de:** los atributos en `ui-kit` (`Sidebar`, `SideItem`, `FrameTabs`, `TableRow`, `ListItem`, `StepRow`, `BoardCard`,
   `MenuList`, `CalendarDays`) y el botón con el nombre en los renglones que abren algo (Historial, Ventas y Clientes).

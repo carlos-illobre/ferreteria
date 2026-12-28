@@ -18,7 +18,12 @@ export const CatalogTable = (): JSX.Element => {
   const catalog = useCatalog();
   const shown = catalog.shown.value;
   return (
-    <Table columns={columns} bodyKey={catalog.filterKey.value} empty={!shown.length && <CatalogEmpty />}>
+    <Table
+      id="catalog-table"
+      columns={columns}
+      bodyKey={catalog.filterKey.value}
+      empty={!shown.length && <CatalogEmpty />}
+    >
       {shown.map((product) => (
         <CatalogRow key={product.id} product={product} isOpen={product.id === catalog.openId.value} />
       ))}

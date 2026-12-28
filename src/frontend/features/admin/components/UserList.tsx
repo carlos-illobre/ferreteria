@@ -83,6 +83,7 @@ export const UserList = ({ class: className }: { class?: string | undefined }): 
         {admin.users.value.map((user, index) => (
           <ListItem
             key={user.email}
+            isMarkable
             lead={<Avatar initials={`U${index + 1}`} />}
             end={<Ends user={user} onRoles={() => setEditing(user)} />}
           >

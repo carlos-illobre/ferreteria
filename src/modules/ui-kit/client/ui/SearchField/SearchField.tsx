@@ -11,6 +11,8 @@ export interface SearchInputProps {
   // of clearing what was typed.
   isCombobox?: boolean;
   isExpanded?: boolean;
+  // The id of the list or table it filters: a screen reader hears which row is marked (RF-TE-15).
+  controls?: string;
   // Read aloud instead of the placeholder.
   label?: string;
   onFocus?: () => void;
@@ -53,6 +55,7 @@ const Typed = ({
     value: props.value,
     placeholder: props.placeholder,
     "aria-label": extra.label ?? props.placeholder,
+    "aria-controls": extra.controls,
     autocomplete: "off",
     onInput: (event: Event) => props.onInput((event.currentTarget as HTMLInputElement).value),
     onFocus: extra.onFocus,

@@ -54,7 +54,7 @@ export const Sidebar = ({ parts, screenId, isCollapsed, onToggle }: SidebarProps
     <SideItem key={section.id} section={section} isActive={section.id === active?.id} onGo={go} />
   );
   return (
-    <nav class={`${styles.sidebar} ${collapsedClass}`} aria-label="Menú" data-tips={tips}>
+    <nav class={`${styles.sidebar} ${collapsedClass}`} aria-label="Menú" data-letters data-tips={tips}>
       <Brand parts={parts} isCollapsed={isCollapsed} onToggle={onToggle} />
       <div class={styles.scroll}>
         {main.map(item)}
