@@ -66,6 +66,18 @@ describe("RF-TE-26: the new key", () => {
     expect(reached).toBe(false);
   });
 
+  it("the keys the host leaves to the page reach it, and the wait goes on", () => {
+    cancel = captureKey(
+      (key) => void captured.push(key),
+      (keys) => keys === "Enter",
+    );
+    byId("save").focus();
+    expect(press("Enter").defaultPrevented).toBe(false);
+    expect(captured).toEqual([]);
+    pressAlt("y");
+    expect(captured).toEqual([{ keys: "Alt+Y", why: null }]);
+  });
+
   it("a key held since before, or one that only accompanies, is not the new one", () => {
     wait();
     press("Enter", { repeat: true });

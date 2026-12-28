@@ -47,6 +47,8 @@ import type * as sellApi from "@features/sell/api";
 import type * as sellMocks from "@features/sell/mocks/api";
 import type * as settingsApi from "@features/settings/api";
 import type * as settingsMocks from "@features/settings/mocks/api";
+import type * as shortcutsApi from "@features/shortcuts/api";
+import type * as shortcutsMocks from "@features/shortcuts/mocks/api";
 
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 type Check<T extends true> = T;
@@ -72,6 +74,7 @@ export type ApiMocksMatch = [
   Check<Same<typeof secretsApi, typeof secretsMocks>>,
   Check<Same<typeof sellApi, typeof sellMocks>>,
   Check<Same<typeof settingsApi, typeof settingsMocks>>,
+  Check<Same<typeof shortcutsApi, typeof shortcutsMocks>>,
   Check<Same<typeof linkedPhoneApi, typeof linkedPhoneMocks>>,
   Check<Same<typeof orderAddApi, typeof orderAddMocks>>,
   Check<Same<typeof productEditsApi, typeof productEditsMocks>>,

@@ -37,8 +37,9 @@ export default defineConfig({
         // RNF-29 (S6 UI-2, UI-4): what the tab keeps for a person, only for that person.
         "src/frontend/domain/KeptForPerson/**/*.ts",
         "src/frontend/app/{menu,canOpen,menuScreens,menuEntryOf,shownMenu,homeScreen,lackingOf,grantAskOf,namedLacking,environment,dropLost,screenPlace,signedOutElsewhere}.ts",
-        // RF-TE-21, ADR-0058 §3: the factory keys of the shortcuts.
-        "src/frontend/app/keyboard/keyTable.ts",
+        // RF-TE-21, ADR-0058 §3: the factory keys of the shortcuts, and what each person sees of them.
+        "src/frontend/domain/Shortcuts/**/*.ts",
+        "src/frontend/app/canOpenPlace.ts",
         // RF-AN-05: the page's uncaught errors.
         "src/frontend/app/screenErrors.ts",
         "src/frontend/app/frame/createReportOpening.ts",

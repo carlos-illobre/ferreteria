@@ -96,14 +96,15 @@ startShortcuts({
 shared/   plain TypeScript (valibot only): the host's server may import it
   types.ts          ShortcutAction { id, name, keys, isOfRow?, isToButton?, run? }, ShortcutPlace { id, name, actions },
                     appPlace ("app": everywhere), Choice { action, keys }: only what a person changed
-  combo.ts          comboOf(keyPress), normalizeCombo(text): one way to write a combination («Alt+K»)
+  combo.ts          comboOf(keyPress), normalizeCombo(text): one way to write a combination («Alt+K»);
+                    comboText(combo): as a person reads it («Alt + K»)
   allowed.ts        whyNotAllowed(combo) → "browser" | "navigation" | "shape" | null (it can be chosen)
   keymap.ts         resolveKeymap(table, choices) → the key of each action; clashOf(table, choices, asked) → who has that
                     key; swapKeys(table, choices, asked) → the new choices, whoever had it taking the one left
   choicesSchema.ts  choicesSchema: what the host's route receives, with its limits; maxChoices
 client/   browser TypeScript, no framework
   startShortcuts.ts   startShortcuts(setup) → stop(): the only entry; ShortcutsSetup
-  captureKey.ts       captureKey(onKey) → cancel(): waits for one key, with the shortcuts off
+  captureKey.ts       captureKey(onKey, isForPage?) → cancel(): waits for one key, with the shortcuts off
   activeShortcuts.ts  which shortcuts work now: the screen's, the whole app's, the window's
   buttons.ts          the window on top, the button of an action, the click or the cursor
   pageFixtures.ts     the invented page of the module's tests
@@ -124,7 +125,8 @@ client/   browser TypeScript, no framework
 5. **The screen to change them:**
    - `captureKey(({ keys, why }) => …)` when an action is touched. `keys` is `"Escape"`: leave it as it was. `why` says
      what to answer: the browser uses it, it is for moving around, or it is not Alt and a letter. It takes one key: to
-     wait for another, call it again. Call its `cancel()` if the screen closes.
+     wait for another, call it again. Call its `cancel()` if the screen closes. `isForPage(keys)`: those the page gets
+     meanwhile, such as Tab and Enter to reach a button that offers to swap.
    - `clashOf(table, choices, { action, keys })`: empty, it is free. Otherwise, who has it: offer to swap.
    - `swapKeys(table, choices, { action, keys })` gives the new choices in both cases. Back to the table's key is asking
      for it: what equals the table is no choice, so nothing is saved of it.

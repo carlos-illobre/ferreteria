@@ -24,6 +24,9 @@ export const comboOf = (press: KeyPress): string => {
   return [...modifiers.filter((name) => isHeld[name]), upperIfLetter(keyOf(press))].join("+");
 };
 
+// As a person reads it: «Alt + K».
+export const comboText = (combo: string): string => combo.replace("+", " + ");
+
 // Keys of two words, which a first capital letter does not fix.
 const twoWordKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown"];
 

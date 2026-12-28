@@ -14,7 +14,7 @@ export const auditTypes: AuditTypeDeclaration[] = [
     id: "settings.shortcutsChanged",
     text: () => "Cambió sus atajos de teclado",
     group: "Configuración",
-    icon: "laptop",
+    icon: "keyboard",
     tone: "plain",
   },
 ];

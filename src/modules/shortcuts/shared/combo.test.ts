@@ -1,6 +1,6 @@
 // RF-TE-20: a combination is written the same in the table and when it is pressed.
 import { describe, expect, it } from "vitest";
-import { comboOf, type KeyPress, normalizeCombo } from "./combo";
+import { comboOf, comboText, type KeyPress, normalizeCombo } from "./combo";
 
 const pressed = (press: Partial<KeyPress>): string =>
   comboOf({ key: "", code: "", ctrlKey: false, altKey: false, shiftKey: false, metaKey: false, ...press });
@@ -46,4 +46,9 @@ describe("normalizeCombo", () => {
   ])("«%s» → «%s»", (written, combo) => {
     expect(normalizeCombo(written)).toBe(combo);
   });
+});
+
+it("CU-24: a person reads «Alt + K»", () => {
+  expect(comboText("Alt+K")).toBe("Alt + K");
+  expect(comboText("Escape")).toBe("Escape");
 });

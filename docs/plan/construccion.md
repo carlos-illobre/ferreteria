@@ -3256,7 +3256,7 @@ ampliación (Constitución 2.4): análisis y diseño aprobados. Las flechas son 
   nuevas. Lo que se vea distinto frena antes del PR.
 - **Solo la computadora:** en el celular no cambia nada, y sus capturas quedan iguales.
 - **Las teclas son provisorias** hasta la prueba del responsable en la notebook del local, al final: viven solo en
-  `src/frontend/app/keyboard/keyTable.ts`.
+  `src/frontend/domain/Shortcuts/keyTable.ts`.
 
 **Paralelización:** desde J1, los atajos (Z1 a Z3) y las flechas (J2 a J9) avanzan a la vez: carpetas distintas. Z4 junta
 los dos y espera a J7; Z5 no lo espera. J6 y Z4 tocan las piezas de `ui-kit`: nunca a la vez.
@@ -3346,7 +3346,7 @@ graph LR
 
 **Z3 · Las teclas de cada persona, guardadas** (RF-TE-21, RF-TE-26, RF-TE-28, RF-TE-35, RNF-30; ADR-0058 §3 y §5) — S · hecha
 - **Depende de:** Z1.
-- **Dueña de:** `src/frontend/app/keyboard/keyTable.ts` con su prueba; la tabla `user_shortcut`, su migración, las rutas
+- **Dueña de:** `src/frontend/domain/Shortcuts/keyTable.ts` con su prueba; la tabla `user_shortcut`, su migración, las rutas
   `settings/shortcuts` y su tipo de acción en `src/backend/settings/` y `src/shared/settings/`; los datos de prueba.
 - **Pruebas:** hasta ocho letras por pantalla, sin choques ni teclas prohibidas; nadie guarda atajos de otra persona; los
   topes; quitar la cuenta los borra; queda en la actividad.
@@ -3359,7 +3359,7 @@ graph LR
   [esta lista](../analisis/teclado.md#acciones-sin-deshacer-ni-confirmación) lleva al botón; sin permiso no hay letra ni
   acción; un cambio de poder pide la huella. Visuales de Vender e Inventario con Alt apretado.
 
-**Z5 · «Atajos de teclado»** (RF-TE-26 a RF-TE-28, CU-24 parte B, P-25; ADR-0058 §3 y §5) — M · pendiente
+**Z5 · «Atajos de teclado»** (RF-TE-26 a RF-TE-28, CU-24 parte B, P-25; ADR-0058 §3 y §5) — M · hecha
 - **Depende de:** Z2 y Z3.
 - **Dueña de:** `src/frontend/features/shortcuts/`, su ruta y la tarjeta «Teclado» de Configuración.
 - **Pruebas:** el store completo; visuales de la lista, esperando, choque, tecla del navegador y vuelta a como viene.

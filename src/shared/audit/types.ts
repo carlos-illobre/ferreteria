@@ -44,6 +44,8 @@ export interface ActivityField {
 // What one record changed: «Producto Tornillo 6 mm», with its fields.
 export interface ActivityChange {
   record: string;
+  // A keyboard shortcut (CU-24): the id of its action, which only the screens can name.
+  shortcut?: string;
   fields: readonly ActivityField[];
 }
 

@@ -26,4 +26,5 @@ export const screenNames: Readonly<Record<string, string>> = {
   "/secrets": "Claves de servicios",
   "/sell": "Vender",
   "/settings": "Configuración",
+  "/shortcuts": "Atajos de teclado",
 };

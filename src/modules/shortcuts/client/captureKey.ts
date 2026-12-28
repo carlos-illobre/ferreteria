@@ -16,8 +16,13 @@ let waiting: AbortController | null = null;
 
 export const isCapturing = (): boolean => waiting !== null;
 
-// Returns how to stop waiting.
-export const captureKey = (onKey: (key: CapturedKey) => void): (() => void) => {
+const nothing = (): boolean => false;
+
+// Returns how to stop waiting. isForPage: the keys the page gets meanwhile (Tab and Enter, to reach a button).
+export const captureKey = (
+  onKey: (key: CapturedKey) => void,
+  isForPage: (keys: string) => boolean = nothing,
+): (() => void) => {
   waiting?.abort();
   const own = new AbortController();
   waiting = own;
@@ -26,12 +31,13 @@ export const captureKey = (onKey: (key: CapturedKey) => void): (() => void) => {
     if (waiting === own) waiting = null;
   };
   const onKeyDown = (event: KeyboardEvent): void => {
+    const keys = comboOf(event);
+    if (isForPage(keys)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     // A repeat is of the key that started the wait.
     if (event.repeat || companions.includes(event.key)) return;
     end();
-    const keys = comboOf(event);
     onKey({ keys, why: whyNotAllowed(keys) });
   };
   addEventListener("keydown", onKeyDown, { capture: true, signal: own.signal });

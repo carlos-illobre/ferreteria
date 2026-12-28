@@ -1,0 +1,45 @@
+// CU-24 RF-TE-26: a change of the person's keys: on screen at once, with «Deshacer», and saved.
+import { comboText } from "@modules/shortcuts/shared/combo";
+import { swapKeys } from "@modules/shortcuts/shared/keymap";
+import type { Choice } from "@modules/shortcuts/shared/types";
+import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
+import { saveWithUndo } from "@modules/ui-kit/client/ui/Toast/saveWithUndo";
+import type { KeyAction } from "@domain/Shortcuts/keyPlace";
+import { saveShortcuts } from "./api";
+import type { ShortcutsData } from "./createShortcuts";
+
+const keep = (store: ShortcutsData, choices: Choice[]): void => {
+  store.choices.value = choices;
+  // What is on screen when it goes, also from «Reintentar».
+  void saveOrRetry(() => saveShortcuts({ choices: store.choices.value }), {
+    text: "No se pudieron guardar tus atajos",
+    retriedText: "Se guardaron tus atajos",
+  });
+};
+
+// Only the last change offers «Deshacer»: it puts back the whole list there was before it.
+let hideLast = (): void => undefined;
+
+export const changeAll = (store: ShortcutsData, choices: Choice[], text: string): void => {
+  hideLast();
+  hideLast = saveWithUndo({
+    save: (each: Choice[]) => keep(store, each),
+    before: store.choices.value,
+    after: choices,
+    text,
+    isOk: true,
+  });
+};
+
+const sayKeys = (name: string, keys: string | null): string =>
+  keys === null ? `«${name}» quedó sin tecla` : `«${name}» ahora es ${comboText(keys)}`;
+
+// One action's, and whoever had that key takes the one it leaves.
+export const changeOne = (
+  store: ShortcutsData,
+  { id, name }: KeyAction,
+  { keys, text }: { keys: string | null; text?: string | undefined },
+): void => {
+  const choices = swapKeys(store.table, store.choices.value, { action: id, keys });
+  changeAll(store, choices, text ?? sayKeys(name, keys));
+};

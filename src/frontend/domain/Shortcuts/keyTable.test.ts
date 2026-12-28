@@ -6,13 +6,14 @@ import { whyNotAllowed } from "@modules/shortcuts/shared/allowed";
 import { choicesSchema } from "@modules/shortcuts/shared/choicesSchema";
 import { resolveKeymap } from "@modules/shortcuts/shared/keymap";
 import { appPlace } from "@modules/shortcuts/shared/types";
+import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { keyTable } from "./keyTable";
 
 const actions = keyTable.flatMap((place) => place.actions);
 const factory = Object.fromEntries(actions.map(({ id, keys }) => [id, keys]));
 const screens = keyTable.filter(({ id }) => id !== appPlace);
 // The screens there are, by the file of each route.
-const routes = Object.keys(import.meta.glob("../routes/*.ts")).map((file) =>
+const routes = Object.keys(import.meta.glob("../../app/routes/*.ts")).map((file) =>
   file.replace(/^.*\/|\.ts$/g, ""),
 );
 
@@ -74,6 +75,12 @@ describe("keyTable", () => {
       "roles.discard",
       "processes.seeOutcome",
     ]);
+  });
+
+  it("RF-TE-27: what an action needs are permissions that exist", () => {
+    const needs = actions.flatMap((action) => action.needs ?? []);
+    expect(needs.length).toBeGreaterThan(10);
+    expect(needs.filter((need) => !permissionCatalog.permissions.some(({ id }) => id === need))).toEqual([]);
   });
 
   it("RF-TE-26: every action has a name for the list, its own in its screen", () => {

@@ -21,11 +21,10 @@ import { usersOf } from "./usersOf";
 const endAccess = async (trx: Transaction<Database>, userId: string, now: Date): Promise<void> => {
   const removedAt = now.toISOString();
   await trx.updateTable("authorized_user").set({ removed_at: removedAt }).where("id", "=", userId).execute();
-  // The colours and the motion they chose (ADR-0058 §5).
+  // The colours, the motion and the shortcuts they chose (ADR-0058 §5).
   await forgetSettings(trx, userId);
   await signin.endUserSessions(trx, userId, now);
   await removeUserRoles(trx, userId);
-  await trx.deleteFrom("user_shortcut").where("user_id", "=", userId).execute();
 };
 
 export const removeUser = async (c: Context<AppEnv>, { email }: UserEmail): Promise<AuthorizedUser[]> => {

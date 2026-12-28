@@ -7,6 +7,7 @@ import type { ActivityChange, ActivityField, ActivityTarget } from "@shared/audi
 import { auditTables } from "@backend/app/auditTables";
 import { fieldValue } from "./fieldValue";
 import { paramChange } from "./paramChanges";
+import { shortcutChange } from "./shortcutChanges";
 
 // S4 UI-18: who opened or closed is who acted («Quién»): its id says nothing more.
 const isNoise = (column: string): boolean =>
@@ -59,11 +60,16 @@ const tableChange = (change: AuditEntryChange, shown: readonly ActivityTarget[])
   return isShown(change, fields) ? { record: recordOf(change, names.table, shown), fields } : null;
 };
 
-// A parameter keeps its value in its own unit: paramChanges says it.
+// Those that say their change in their own words: a parameter keeps its value in its own unit.
+const ownWords: Readonly<Record<string, (change: AuditEntryChange) => ActivityChange | null>> = {
+  param: paramChange,
+  user_shortcut: shortcutChange,
+};
+
 export const activityChanges = (
   changes: readonly AuditEntryChange[],
   shown: readonly ActivityTarget[],
 ): ActivityChange[] =>
   changes
-    .map((change) => (change.table === "param" ? paramChange(change) : tableChange(change, shown)))
+    .map((change) => (ownWords[change.table] ?? tableChange)(change, shown))
     .filter((change): change is ActivityChange => change !== null);

@@ -49,9 +49,8 @@ describe("the audit of Configuración", () => {
       "settings.shortcutsChanged",
     ]);
     const key = { user_id: app.userId, action: "sell.charge" };
-    expect(entries[1]?.changes).toMatchObject([
-      { table: "user_shortcut", key, kind: "delete", fields: { keys: ["Alt+K", null] } },
-      { table: "user_shortcut", key, kind: "insert", fields: { keys: [null, "Alt+J"] } },
+    expect(entries[1]?.changes).toEqual([
+      { table: "user_shortcut", key, kind: "update", fields: { keys: ["Alt+K", "Alt+J"] } },
     ]);
     expect(phraseOf(entries[0] as AuditEntrySummary)).toBe("Cambió sus atajos de teclado");
   });
