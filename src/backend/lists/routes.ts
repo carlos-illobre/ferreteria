@@ -1,4 +1,4 @@
-// Planillas (CU-04, P-12; ADR-0025, ADR-0028): the screen, a sheet's upload (.xlsx, .xls or .csv up to 20 MB,
+// Planillas (CU-04, P-12; ADR-0025, ADR-0028): the screen, a sheet to be seen (CU-27, ADR-0059), a sheet's upload (.xlsx, .xls or .csv up to 20 MB,
 // RF-LP-10) and its import, with the answer to the VAT question when the parser does not know it (RF-LP-06).
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
@@ -11,6 +11,7 @@ import { importSheetSchema } from "@shared/lists/schemas";
 import { importSheet } from "./importSheet";
 import { listsData } from "./listsData";
 import { seenLists } from "./seenLists";
+import { sheetViewData } from "./sheetViewData";
 
 export const routes = new Hono<AppEnv>()
   .get("/lists", allow("lists.view"), async (c) => {
@@ -18,6 +19,7 @@ export const routes = new Hono<AppEnv>()
     const canImport = canAny(permissions, ["lists.import"]);
     return c.json(await (canImport ? listsData(db, filesDir, clock()) : seenLists(db, clock())));
   })
+  .get("/sheetView/:id", allow("lists.view"), async (c) => c.json(await sheetViewData(c, c.req.param("id"))))
   .post("/sheet", allow("lists.import"), async (c) =>
     c.json({ file: await saveFile(c, ["xlsx", "xls", "csv"]) }),
   )
