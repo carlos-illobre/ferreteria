@@ -10,7 +10,14 @@ import styles from "./PaySide.module.css";
 
 type CardProps = ComponentProps<typeof Card>;
 
-export const PayButton = ({ hasIcon }: { hasIcon: boolean }): JSX.Element => {
+export const PayButton = ({
+  hasIcon,
+  shortcut,
+}: {
+  hasIcon: boolean;
+  // Its data-shortcut: of the page or of the phone's window.
+  shortcut: string;
+}): JSX.Element => {
   const store = useAccount();
   return (
     <Button
@@ -19,6 +26,7 @@ export const PayButton = ({ hasIcon }: { hasIcon: boolean }): JSX.Element => {
       isBlock
       icon={hasIcon ? "hand-coins" : undefined}
       isDisabled={!store.debt.value}
+      data-shortcut={shortcut}
       onClick={store.pay}
     >
       <span>Cobrar</span>
@@ -33,7 +41,13 @@ const NothingToCharge = (): JSX.Element => {
     <Empty icon="circle-check" title="No hay nada para cobrar" class={styles.empty}>
       <div class={text.quiet}>Puede seguir llevando a cuenta.</div>
       {canDo("sell.charge") && (
-        <Button variant="soft" size="sm" icon="shopping-cart" onClick={() => navigate("/sell")}>
+        <Button
+          variant="soft"
+          size="sm"
+          icon="shopping-cart"
+          data-shortcut="customer.sell"
+          onClick={() => navigate("/sell")}
+        >
           Venderle algo
         </Button>
       )}
@@ -45,8 +59,12 @@ const NothingToCharge = (): JSX.Element => {
 // nothing owed and not blocked there is nothing to charge.
 const chargeOf = (owes: boolean, isBlocked: boolean): Partial<CardProps> => {
   if (!owes && !isBlocked) return {};
-  if (isBlocked) return { foot: <PayButton hasIcon /> };
-  return { title: "Cobrar", foot: <PayButton hasIcon />, footHint: "Se descuenta de lo más viejo primero" };
+  if (isBlocked) return { foot: <PayButton hasIcon shortcut="customer.charge" /> };
+  return {
+    title: "Cobrar",
+    foot: <PayButton hasIcon shortcut="customer.charge" />,
+    footHint: "Se descuenta de lo más viejo primero",
+  };
 };
 
 // Charging, always in sight (only for whoever may charge, hasChargeSide): all or part of the debt; blocked (said above

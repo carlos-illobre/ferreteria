@@ -33,7 +33,13 @@ const NewFoot = (): JSX.Element => {
       <Button variant="plain" onClick={leave}>
         Cancelar
       </Button>
-      <Button variant="primary" icon="plus" isBusy={store.isSaving.value} onClick={() => void store.save()}>
+      <Button
+        variant="primary"
+        icon="plus"
+        isBusy={store.isSaving.value}
+        data-shortcut="roles.save"
+        onClick={() => void store.save()}
+      >
         Crear el rol
       </Button>
     </div>
@@ -76,18 +82,19 @@ const DesktopFoot = ({ role }: { role: Role }): JSX.Element => {
   return (
     <div class={styles.foot}>
       {!role.fixed && (
-        <Button variant="danger" icon="trash-2" onClick={store.askDelete}>
+        <Button variant="danger" icon="trash-2" data-shortcut="roles.delete" onClick={store.askDelete}>
           Borrar
         </Button>
       )}
       <Note />
-      <Button variant="plain" isDisabled={!isDirty} onClick={store.discard}>
+      <Button variant="plain" isDisabled={!isDirty} data-shortcut="roles.discard" onClick={store.discard}>
         Descartar
       </Button>
       <Button
         variant="primary"
         isDisabled={!isDirty}
         isBusy={store.isSaving.value}
+        data-shortcut="roles.save"
         onClick={() => void store.save()}
       >
         Guardar cambios

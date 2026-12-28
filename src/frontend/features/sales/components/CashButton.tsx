@@ -36,7 +36,7 @@ export const CashButton = ({ hasIcon }: { hasIcon: boolean }): JSX.Element | nul
   if (!hasCashButton(sales.day.value)) return null;
   const { label, icon, ...look } = lookOf(sales, sales.day.value);
   return (
-    <Button size="lg" isBlock icon={hasIcon ? icon : undefined} {...look}>
+    <Button size="lg" isBlock data-shortcut="sales.cash" icon={hasIcon ? icon : undefined} {...look}>
       {label}
     </Button>
   );

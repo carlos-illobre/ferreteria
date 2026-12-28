@@ -26,6 +26,8 @@ for (const [path, ready, letters] of [
   ["/receive", "Sacar la foto", "AP"],
   ["/orders", "Hacer un pedido", "PT"],
   ["/invoices", "Fotografiar una factura", "PT"],
+  ["/customers", "Agregar un cliente", "BP"],
+  ["/expenses", "Anotar un costo fijo", "PT"],
 ] as const)
   test(`RF-TE-21: the letters of ${path}`, async ({ page }) => {
     await open(page, path);
@@ -33,7 +35,9 @@ for (const [path, ready, letters] of [
     await expect.poll(() => lettersOf(page)).toBe(letters);
   });
 
-test("RF-TE-21: Productos and a product: their letters, and Alt + X opens the write-off", async ({ page }) => {
+test("RF-TE-21: Productos and a product: their letters, and Alt + X opens the write-off", async ({
+  page,
+}) => {
   // Tall enough for the foot of the side card: a button out of sight shows no letter.
   await page.setViewportSize({ width: 1366, height: 1000 });
   await open(page, "/catalog");
@@ -56,4 +60,31 @@ test("RF-TE-21 RF-TE-23: Pedidos: the list or the board, and a new order", async
   await expect(board).toBeChecked({ checked: isBoard });
   await page.keyboard.press("Alt+p");
   await expect(page.getByText("ERPA").last()).toBeVisible();
+});
+
+test("RF-TE-21 RF-TE-24: Roles: a new one, and saving only takes the cursor to its button", async ({
+  page,
+}) => {
+  await open(page, "/roles");
+  await page.keyboard.press("Alt+n");
+  await page.getByLabel("Nombre", { exact: true }).fill("Rol del teclado");
+  await page.keyboard.press("Alt+p");
+  const create = page.getByRole("button", { name: "Crear el rol" });
+  await expect(create).toBeFocused();
+  await expect(page.getByText("Se guardó el rol «Rol del teclado»")).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Se guardó el rol «Rol del teclado»")).toBeVisible();
+});
+
+test("RF-TE-21 RF-TE-23: Ventas del día y caja and a customer: their windows open", async ({ page }) => {
+  await open(page, "/sales");
+  await page.keyboard.press("Alt+v");
+  await expect(page.getByRole("dialog", { name: "Cargar ventas en papel" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.goto("/customers");
+  await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
+  await page.locator("tbody tr").first().click();
+  await expect(page).toHaveURL(/\/customer\//);
+  await page.keyboard.press("Alt+r");
+  await expect(page.getByRole("dialog", { name: "Editar el cliente" })).toBeVisible();
 });

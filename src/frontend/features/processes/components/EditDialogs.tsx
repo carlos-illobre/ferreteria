@@ -41,6 +41,8 @@ const ConflictDialog = (): JSX.Element => {
       otherLabel="Ver cómo quedó"
       isWide={store.isPhone}
       isBusy={store.isSaving.value}
+      mainShortcut="window.main"
+      otherShortcut="processes.seeOutcome"
       onMain={() => void store.saveAsCopy()}
       onOther={() => void store.seeLatest()}
     />

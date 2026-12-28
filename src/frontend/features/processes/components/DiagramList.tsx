@@ -45,7 +45,13 @@ export const FirstDiagram = (): JSX.Element => {
         mercadería.
       </p>
       {!isPhone && canDo("processes.edit") && (
-        <Button variant="primary" size="lg" icon="plus" onClick={() => (store.layer.value = "new")}>
+        <Button
+          variant="primary"
+          size="lg"
+          icon="plus"
+          data-shortcut="processes.new"
+          onClick={() => (store.layer.value = "new")}
+        >
           Nuevo diagrama
         </Button>
       )}

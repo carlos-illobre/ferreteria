@@ -36,10 +36,16 @@ export const ParamsFoot = (): JSX.Element => {
           ? countText(count, "cambio sin guardar", { many: "cambios sin guardar" })
           : admin.idleNote.value}
       </span>
-      <Button variant="plain" isDisabled={!count} onClick={admin.discard}>
+      <Button variant="plain" isDisabled={!count} data-shortcut="admin.discard" onClick={admin.discard}>
         Descartar
       </Button>
-      <Button variant="primary" isDisabled={!canSave} isBusy={admin.isSaving.value} onClick={admin.save}>
+      <Button
+        variant="primary"
+        isDisabled={!canSave}
+        isBusy={admin.isSaving.value}
+        data-shortcut="admin.save"
+        onClick={admin.save}
+      >
         Guardar cambios
       </Button>
     </div>

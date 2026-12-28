@@ -28,7 +28,7 @@ const Foot = (): JSX.Element => (
     <span class={`${text.quieter} ${text.grow}`}>
       Ferrebress · {versionLabel(import.meta.env.VITE_BUILD_NUMBER)}
     </span>
-    <Button variant="plain" size="sm" icon="log-out" onClick={useLogout()}>
+    <Button variant="plain" size="sm" icon="log-out" data-shortcut="app.signOut" onClick={useLogout()}>
       Salir
     </Button>
   </>

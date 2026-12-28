@@ -77,6 +77,7 @@ export const DebtSide = (): JSX.Element => {
       size="lg"
       isBlock
       icon="user-plus"
+      data-shortcut="customers.add"
       onClick={() => (customers.isAdding.value = true)}
     >
       <span>Agregar un cliente</span>
