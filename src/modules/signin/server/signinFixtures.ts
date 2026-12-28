@@ -147,6 +147,7 @@ export const testHost = async ({ hasGoogleClient = true } = {}): Promise<TestHos
   const setup: SigninSetup<SigninEnv> = {
     dbOf: () => db,
     clockOf: () => new Date(now),
+    elapsedMsOf: () => Date.parse(now),
     newId: () => `ref-${++ids}`,
     accounts: {
       ofGoogle: async (_, google) => {

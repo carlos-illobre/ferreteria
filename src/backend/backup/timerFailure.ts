@@ -30,7 +30,7 @@ const alertUncopied = async (
   const now = clock();
   const { backupUncopiedHours: alertHours } = await readBackupSettings(db, environment);
   if (now.getTime() - since.getTime() < alertHours * hourMs) return;
-  const last = await lastGoodCopy(db);
+  const last = await lastGoodCopy(db, now);
   if (last && (await hasChanges(db, last.finishedAt))) await uncopiedAlert(db, { last, alertHours, now });
 };
 

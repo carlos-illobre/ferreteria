@@ -91,6 +91,16 @@ describe("prices approved before charging", () => {
     expect((await charge(app, sale(lines, { approval }))).status).toBe(409);
   });
 
+  it("S11, RF-PR-13: one of when the server's clock was ahead does not last longer once it is back", async () => {
+    const app = await seededApp();
+    const lines = [line(ids.wrench)];
+    app.setNow("2026-12-16T18:00:00.000Z");
+    const approval = (await approvalOf(app, lines)) as string;
+    await raiseWrench(app);
+    app.setNow("2026-12-16T15:00:00.000Z");
+    expect((await charge(app, sale(lines, { approval }))).status).toBe(409);
+  });
+
   it("RF-PR-13: a line the approval does not have is refused", async () => {
     const app = await seededApp();
     const approval = (await approvalOf(app, [line(ids.wrench)])) as string;

@@ -1,12 +1,13 @@
 // Which copies the restore test tries (RF-CF-18, ADR-0048 §10): the last good one and the oldest one kept (almost
 // always the oldest annual), once when they are the same; and how a person reads which one failed: «La copia anual
-// de 2027».
+// de 2027». The last one is never one dated ahead while there is another (latestDate, RNF-33).
 import type { Kysely } from "kysely";
 import { copyKindNames } from "@shared/backup/copyKindNames";
 import type { BackupCopyKind } from "@shared/backup/types";
 import { businessDay } from "@backend/app/businessDay";
 import { shopClock } from "@backend/app/shopClock";
 import type { Database } from "@backend/db/schema";
+import { latestDate } from "./latestDate";
 
 // A good copy always ended with its file in Drive (endRun).
 export interface TestedCopy {
@@ -20,7 +21,7 @@ export interface TestedCopy {
 }
 
 // A few dozen rows at most: the retention keeps them few (§7).
-export const testedCopies = async (db: Kysely<Database>): Promise<TestedCopy[]> => {
+export const testedCopies = async (db: Kysely<Database>, now: Date): Promise<TestedCopy[]> => {
   const copies = await db
     .selectFrom("backup_run")
     .select([
@@ -38,7 +39,8 @@ export const testedCopies = async (db: Kysely<Database>): Promise<TestedCopy[]> 
     .orderBy("id", "desc")
     .$narrowType<TestedCopy>()
     .execute();
-  return [...new Set([copies[0], copies.at(-1)])].filter((copy) => copy !== undefined);
+  const last = copies.find(({ startedAt }) => startedAt <= latestDate(now)) ?? copies[0];
+  return [...new Set([last, copies.at(-1)])].filter((copy) => copy !== undefined);
 };
 
 export const copyWords = ({ copyKind, startedAt }: TestedCopy): string => {

@@ -1,10 +1,10 @@
 # Visión del producto
 
-**Ferrebress**: sistema web interno de inventario, ventas y compras para una ferretería de barrio
-(una sucursal, Responsable Inscripto).
+**Ferrebress**: sistema web interno de inventario, ventas y compras para una ferretería de barrio, de una sola
+sucursal, que factura A y B.
 
 ## Problema
-No hay sistema ni planillas: las ventas se anotan en un cuaderno y no hay registro de inventario.
+Un comercio chico sin sistema anota las ventas en un cuaderno y no tiene registro de inventario.
 El precio se calcula en el mostrador buscando el producto en la planilla Excel del proveedor,
 restando descuentos, sumando un % de ganancia y redondeando hacia arriba.
 
@@ -12,13 +12,13 @@ restando descuentos, sumando un % de ganancia y redondeando hacia arriba.
 - Conocer en todo momento el **stock** de cada producto, **cuánto vale** y las **ventas** diarias,
   para saber si el negocio es **rentable**.
 - Llegar en **~6 meses** a que el inventario del sistema coincida con el real, de forma incremental:
-  las ventas descuentan, las recepciones suman y el empleado cuenta productos en sus ratos libres.
-- Que al empleado le resulte **más fácil que el papel** (Constitución, art. 6 y 7).
+  las ventas descuentan, las recepciones suman y los productos se cuentan de a poco.
+- Que al vendedor le resulte **más fácil que el papel** (Constitución, art. 6 y 7).
 
 ## Usuarios
 | Usuario | Uso principal |
 |---|---|
-| Vendedor (único empleado) | Vende, recibe mercadería, cuenta stock, arma pedidos. Sin conocimientos informáticos. |
+| Vendedor | Vende, recibe mercadería, cuenta stock, arma pedidos. No se le piden conocimientos informáticos. |
 | Administrador | Mantiene el sistema, autoriza usuarios, gestiona parsers y parámetros globales. |
 | Dueño | Consulta indicadores del negocio. |
 
@@ -26,8 +26,8 @@ Lo que cada uno puede ver y hacer lo deciden los roles que se arman en la pantal
 (RF-US-03, CU-19).
 
 ## Dispositivos
-Laptop con wifi, cámara y Chrome en el mostrador (sin lector de huella), celular Android del
-empleado con Chrome (cámara, huella) y un VPS en Oracle Cloud para alojar el sistema.
+Está pensado para una laptop con cámara y Chrome en el mostrador (no hace falta lector de huella), un celular Android
+con Chrome (cámara, huella) y un VPS en Oracle Cloud para alojar el sistema.
 
 ## El MVP cubre
 - **Precios:** importa las listas de los proveedores y calcula el precio sugerido de cada producto con la

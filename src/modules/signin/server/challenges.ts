@@ -2,6 +2,7 @@
 // passkeyChallengeMinutes (the host's limits), so a fingerprint answer cannot be replayed. In the process's memory: a
 // restart in between only asks to try again.
 import type { SigninLimits } from "./signinSetup";
+import { stillLasts } from "./stillLasts";
 
 export interface Challenges {
   put: (key: string, challenge: string, now: Date) => void;
@@ -14,13 +15,13 @@ export const createChallenges = ({ passkeyChallengeMinutes }: SigninLimits): Cha
   const waiting = new Map<string, { challenge: string; until: number }>();
   return {
     put: (key, challenge, now) => {
-      for (const [old, entry] of waiting) if (entry.until <= now.getTime()) waiting.delete(old);
+      for (const [old, entry] of waiting) if (!stillLasts(entry.until, lastsMs, now)) waiting.delete(old);
       waiting.set(key, { challenge, until: now.getTime() + lastsMs });
     },
     take: (key, now) => {
       const entry = waiting.get(key);
       waiting.delete(key);
-      return entry && entry.until > now.getTime() ? entry.challenge : undefined;
+      return entry && stillLasts(entry.until, lastsMs, now) ? entry.challenge : undefined;
     },
   };
 };

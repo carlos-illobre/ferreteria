@@ -58,6 +58,7 @@ src/modules/<module>/{shared,server,client,migrations}/  reusable modules that k
                                                        keyboard-navigation: the arrows, and shortcuts: Alt and a
                                                        letter, ADR-0058;
                                                        notices: notices by permission, ADR-0056;
+                                                       offline-queue: what was done without a network, ADR-0060;
                                                        request-guard: the common checks of every request, ADR-0054;
                                                        signin: Google, passkeys, the computer's code and the
                                                        sessions, ADR-0053), each with its README.md
@@ -76,8 +77,8 @@ measured by depth, as in `src/backend`. The exception is `bpmn` (ADR-0051 §1), 
 `shared/` also imports `saxen`; its `server/`, itself, its `shared/`, `valibot`, `saxen` and `kysely` (no `sql`); its
 `client/`, itself, its `shared/`, `preact` and `@preact/signals` (`.ts` and `.tsx`). `shared` → a module's `shared/`
 only; `frontend` → its `shared/` and `client/`; `backend` → its `shared/` and `server/`.
-The `client/` of `anomalies`, `keyboard-navigation` and `shortcuts` has no framework: only itself and its `shared/`
-(ADR-0052 §7, ADR-0058 §6). The two keyboard modules never import each other: only `src/frontend/app/keyboard/` joins
+The `client/` of `anomalies`, `keyboard-navigation`, `offline-queue` and `shortcuts` has no framework: only itself and its
+`shared/` (ADR-0052 §7, ADR-0058 §6, ADR-0060 §9). The two keyboard modules never import each other: only `src/frontend/app/keyboard/` joins
 their `client/`, and `features/shortcuts` takes `captureKey`.
 **Leaf modules** (ADR-0055 §1): a module with no `**Depends on:**` line in its README depends on no other module (a
 leaf, like `es-ar`). A module may also import the `shared/` of the leaf modules its README declares on that line
@@ -149,7 +150,8 @@ of `src/backend`, `src/shared`, `src/frontend/lib/http`, every feature's `.ts` a
 lists, but the requests (`api.ts`, `<x>Api.ts`) and `mocks/`: the end-to-end tests cover those. No coverage ignore comments: untested code is deleted or gets the test
 of its requirement. Tests run in Node, without a page; a module whose code is all about the page
 (`keyboard-navigation`, `shortcuts`) asks for a simulated browser with `// @vitest-environment happy-dom` under the
-test's header (ADR-0058 §8). It draws nothing: what depends on sizes or on the browser's own keys goes in Playwright.
+test's header (ADR-0058 §8). It draws nothing: what depends on sizes or on the browser's own keys goes in Playwright. A module that keeps things in the browser's
+database (`offline-queue`) tests it with `fake-indexeddb` (ADR-0060 §9).
 
 ### A feature's data (model slice: `feedback`, `settings`)
 - `api.ts` calls `@lib/http` (`http.get`, `http.post`, `http.upload`; a failure is an `HttpError` with its `kind`); a
@@ -191,7 +193,9 @@ test's header (ADR-0058 §8). It draws nothing: what depends on sizes or on the 
 `pnpm exec playwright test -c tests/e2e`: builds the app and starts `tests/e2e/server.mjs` (the real backend on a
 new database filled by `db/seed`, the fixed clock of `e2eSession.ts` and a session of the first invented user; no
 test routes). A test opens a screen with `signedIn(page, path)` (cookie + browser clock), drives only the UI and
-cites its RF. Workflow «Recorridos completos» (`e2e.yml`); its actions are pinned by commit SHA.
+cites its RF. Workflow «Recorridos completos» (`e2e.yml`), in two
+parts at once, by file, each with its own server and database: a test creates or simulates what it needs, never counts on
+another file's. Its actions are pinned by commit SHA.
 
 ## Backend (ADR-0020, ADR-0021, ADR-0022, ADR-0028)
 ```
@@ -236,6 +240,8 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   changes more than what was touched, when the result decides the type, or with `rejected: "<code>"` when a refusal
   is no error answer (a redirect, «Cancelar»). A phrase names a target with `@shared/audit/targetName`. What changed nothing leaves no entry (`isStep` when it does count), and
   refusals only up to `auditEmptyPerHour`: past it, and an entry that cannot be written, go to Anomalías (`app/auditTrouble.ts`).
+  An action with `allow.signedIn` alone that saves something also gets `accountCap({ perHour, perDay? })`, from `securityLimits`,
+  (`app/accountCap.ts`), after its `audit`: `accountCap.test.ts` walks them all.
   `app/audit.ts` is the one file that plugs the module in (`audit`, `auditSummary`); reads, start and daily tasks,
   backups and seeds are never recorded.
 - Context: `c.var.db`, `c.var.clock()` (never `new Date()`: tests fix the clock), `c.var.session`

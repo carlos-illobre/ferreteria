@@ -23,6 +23,16 @@ it("RF-TE-26: what was kept is there the next time, before the server answers", 
   expect(myShortcuts.value).toEqual(choices);
 });
 
+it("RF-TE-22: the same keys again, from the copy or from the server, are no change: the keyboard does not start again", () => {
+  keepShortcuts(choices);
+  const kept = myShortcuts.value;
+  keepShortcuts(structuredClone(choices));
+  readKeptShortcuts();
+  expect(myShortcuts.value).toBe(kept);
+  keepShortcuts([{ action: "sell.charge", keys: "Alt+M" }]);
+  expect(myShortcuts.value).toEqual([{ action: "sell.charge", keys: "Alt+M" }]);
+});
+
 it("RF-US-31: forgotten, nothing is left on the device", () => {
   keepShortcuts(choices);
   forgetShortcuts();
