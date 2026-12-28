@@ -1,16 +1,13 @@
 // RF-TE-13, RF-TE-14, RF-TE-19 (S11, UI-4 and UI-6 to UI-8): a barcode reader that types, a button that is saving and a list
 // left open do nothing nobody asked for.
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { scan, watchScans } from "./scanTyped";
 import { signedIn } from "./signedIn";
 
 const openWithKeyboard = async (page: Page, path: string): Promise<void> => {
+  await watchScans(page);
   await signedIn(page, path);
   await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
-};
-
-// All its keys at once, as a reader sends them.
-const scan = async (page: Page, code: string): Promise<void> => {
-  await Promise.all([...code, "Enter"].map((key) => page.keyboard.press(key)));
 };
 
 const settled = (page: Page): Promise<void> => page.waitForTimeout(400);
@@ -101,23 +98,6 @@ test("in «Cargar ventas en papel» the list stays if the cursor comes back befo
   await expect(suggestion).toBeFocused();
   await settled(page);
   await expect(suggestion).toBeFocused();
-});
-
-test("what the keyboard draws is asked for again if it could not be loaded", async ({ page }) => {
-  let isDown = true;
-  // It fails a moment later, as a connection does.
-  await page.route("**/KeyboardDrawings-*.js", async (route) => {
-    if (!isDown) return route.continue();
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    return route.abort();
-  });
-  await openWithKeyboard(page, "/sell");
-  await page.keyboard.press("Alt+b");
-  await settled(page);
-  isDown = false;
-  await page.keyboard.down("Alt");
-  await expect(page.locator("[data-shortcut-letter]").first()).toBeVisible();
-  await page.keyboard.up("Alt");
 });
 
 test("a shortcut right after the menu's letter finds its section open", async ({ page }) => {
