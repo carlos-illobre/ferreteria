@@ -1,6 +1,7 @@
 // The tables Configuración's person changes by hand, for the audit (RF-AU-05, ADR-0050 §2): their own preferences and shortcuts;
 // whom it touched is who acted, so no target.
 import type { AuditTable } from "@backend/app/auditTables";
+import { factoryKeys } from "@shared/settings/factoryKeys";
 
 export const auditTables: Record<string, AuditTable> = {
   user_preference: {
@@ -33,5 +34,7 @@ export const auditTables: Record<string, AuditTable> = {
     targetsOf: () => [],
     ignore: ["updated_at"],
     notPersonal: ["user_id", "action", "keys"],
+    // S11 SRV-1: one change per save, whatever keys it changes.
+    asFields: { field: "action", value: "keys", absent: factoryKeys },
   },
 };

@@ -2,6 +2,7 @@
 // imported on a guess: it waits and Planillas asks; the answer imports it in its own row.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ImportAnswer, VatQuestion } from "@shared/lists/types";
+import { realTime } from "@backend/app/sureClockFixtures";
 import { onStart } from "./onStart";
 import type { ParserContract } from "./parserContract";
 import { listed, listsApp, postJson, sheetOf, testParser, type ListsApp } from "./testLists";
@@ -9,14 +10,19 @@ import { listed, listsApp, postJson, sheetOf, testParser, type ListsApp } from "
 const { parsers } = vi.hoisted(() => ({ parsers: [] as ParserContract[] }));
 vi.mock("./parsers", () => ({ parsers }));
 
-afterEach(() => void parsers.splice(0));
+afterEach(() => {
+  parsers.splice(0);
+  vi.restoreAllMocks();
+});
 
 // Uploaded while no parser knew it; the parser, deployed the next day, does not know the VAT.
 const waitingApp = async (): Promise<ListsApp> => {
+  const time = realTime();
   const app = await listsApp();
   await app.importSheet(sheetOf("bulonera", [["B1", "Bulón 1/4", 10]]), { fileName: "Precios Bulonera.csv" });
   parsers.push(testParser("bulonera", "Bulonera", null));
   const next = "2026-12-17T15:00:00.000Z";
+  time.pass(24);
   app.setNow(next);
   await onStart({ db: app.db, filesDir: app.filesDir, clock: () => new Date(next) });
   return app;

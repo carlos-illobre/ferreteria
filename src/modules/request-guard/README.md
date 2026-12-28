@@ -58,8 +58,9 @@ server/   hono, kysely (no sql) and valibot; only the host's backend imports it
                     raiseBodyLimit(c, bytes), RequestGuardEnv (Variables.maxBodyBytes)
   noStore.ts        noStore
   validBody.ts      validBody(c, schema) → the schema's output
-  idempotency.ts    createIdempotency({ dbOf, userIdOf, nowOf, freesKey?, keptMs?, limits? }), defaultKeptMs (24 h),
+  idempotency.ts    createIdempotency({ dbOf, userIdOf, nowOf, freesKey?, keptMs?, forgetBefore?, limits? }), defaultKeptMs (24 h),
                     defaultIdempotencyLimits ({ keyMax: 64, keysPerUser: 2000 })
+  trimAnswers.ts    the oldest saved answers of an account past the ones it may keep
   tables.ts         IdempotencyTables (Kysely types), RequestGuardMigration
   unboundedFields.ts  unboundedFields(schema, path) → the paths without a bound
   guardFixtures.ts  the module's own test helpers (in-memory SQLite, an invented host)
@@ -117,7 +118,7 @@ The codes and their statuses:
 
 | Table | Columns | Notes |
 |---|---|---|
-| `idempotency` | `user_id`, `key`, `request`, `status`, `body`, `created_at` | key (`user_id`, `key`); index on `created_at`; `request` is «METHOD /path»; `status` and `body` stay null while the first try runs; rows older than `keptMs` are deleted on the next action; `user_id` has no foreign key |
+| `idempotency` | `user_id`, `key`, `request`, `status`, `body`, `created_at` | key (`user_id`, `key`); index on `created_at`; `request` is «METHOD /path»; `status` and `body` stay null while the first try runs; rows older than `keptMs`, or than the instant `forgetBefore(c)` gives, are deleted on the next action; `user_id` has no foreign key |
 
 Text and integer columns only, no raw SQL, no database defaults.
 

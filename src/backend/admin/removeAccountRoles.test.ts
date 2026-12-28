@@ -12,12 +12,14 @@ import { testApp, type TestApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
 
 const until = "2026-12-23T15:00:00.000Z";
+const dayEnd = "2026-12-17T02:59:59.999Z";
 const created_at = "2026-12-16T15:00:00.000Z";
 const remove = postJson({ email: "other@example.com" });
 const as = (token: string): RequestInit => ({ headers: { Cookie: `${sessionCookie}=${token}` } });
 
 const addSession = async ({ db }: TestApp, token: string, device: "phone" | "computer"): Promise<void> => {
-  const session = { user_id: "other", device, expires_at: until, unlocked_until: until, created_at };
+  const unlocked_until = device === "phone" ? dayEnd : until;
+  const session = { user_id: "other", device, expires_at: until, unlocked_until, created_at };
   await db
     .insertInto("session")
     .values({ token_hash: hashToken(token), ...session })

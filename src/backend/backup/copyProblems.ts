@@ -30,7 +30,7 @@ const sawChanges = async (run: CopyRun, last: GoodCopy): Promise<boolean> => {
 };
 
 const alertUncopied = async (run: CopyRun): Promise<void> => {
-  const last = await lastGoodCopy(run.db);
+  const last = await lastGoodCopy(run.db, run.clock());
   if (!last || !(await sawChanges(run, last))) return;
   const { backupUncopiedHours: alertHours } = await readBackupSettings(run.db, run.target.environment);
   await uncopiedAlert(run.db, { last, alertHours, now: run.clock() });
