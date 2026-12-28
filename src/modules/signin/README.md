@@ -42,7 +42,7 @@ in, nor of the access module.
   the session in `c.var.session`: the new one after a sign-in (`startSession`), whoever put the fingerprint
   to unlock or to approve a computer's code (one not proved: the phone's session, if any), also when it was refused. An account nobody let in leaves none. The operations themselves go by what they read, never by it.
 - What lasts minutes (a challenge, a code, a confirmation, a fresh proof) never has more left than it lasts: a clock
-  that was ahead when it was given, and is back, ends it.
+  that was ahead when it was given, and is back, ends it; a confirmation is erased when first seen, so it does not come back when that date does.
 - Attempts, challenges, codes and each account's good fingerprints live in the process's memory (`createSignin` holds
   them): one instance only.
 - Past `fingerprintsPerAccount` good fingerprints of an account in `fingerprintMinutes` (to unlock, confirm, let a computer in or
@@ -70,7 +70,7 @@ server/   kysely, hono, valibot, node:crypto, @simplewebauthn/server, openid-cli
   endUserSessions.ts  lastPasskeyAt.ts   the sessions, bound by createSignin
   signinState.ts    SigninState: the setup and the memory createSignin binds to its operations
   attempts.ts  limitedAttempt.ts  challenges.ts   failed attempts per IP, WebAuthn challenges used once
-  goodFingerprints.ts   the good ones per account; stillLasts.ts  isConfirmedAt.ts   nothing outlives its minutes
+  goodFingerprints.ts   the good ones per account; stillLasts.ts  isConfirmedNow.ts   nothing outlives its minutes
   siteOrigin.ts  phoneSession.ts  phoneOnly.ts  freshProof.ts  fingerprintCheck.ts
   fingerprintOptions.ts  saveFingerprint.ts  unlockOptions.ts  unlockSession.ts   the fingerprint, bound by createSignin
   codeEntry.ts  codeRoom.ts  computerCodes.ts  computerOf.ts  clientNetwork.ts   one live code, how many there may be,

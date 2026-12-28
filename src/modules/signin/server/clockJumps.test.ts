@@ -40,6 +40,28 @@ describe("a clock that was ahead and is back", () => {
     expect(host.actedBy.at(-1)).toMatchObject({ isConfirmed: false });
   });
 
+  it.each([
+    ["a request", (host: TestHost, cookie: string) => host.send("/me", cookie)],
+    [
+      "the phone asking to unlock",
+      (host: TestHost, cookie: string) => host.post("/fingerprint/options", { cookie }),
+    ],
+  ])(
+    "CLK-4, RF-US-29: seen once by %s, it is no confirmation either when its date really comes",
+    async (_, seenBy) => {
+      const host = await testHost();
+      const cookie = await phoneOf(host);
+      host.setNow(ahead);
+      await confirm(host, cookie);
+      host.setNow(hostNow);
+      await seenBy(host, cookie);
+      host.setNow("2026-12-16T18:01:00.000Z");
+      expect(await me(host, cookie)).toMatchObject({ isConfirmed: false });
+      expect((await confirm(host, cookie)).status).toBe(200);
+      expect(await me(host, cookie)).toMatchObject({ isConfirmed: true });
+    },
+  );
+
   it("RF-US-33: a sign-in of then is no fresh proof to register a fingerprint", async () => {
     const host = await testHost();
     host.setNow(ahead);
