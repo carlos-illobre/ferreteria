@@ -86,7 +86,7 @@ export const ConfirmByPhone = ({ onCancel }: { onCancel: () => void }): JSX.Elem
   return (
     <div class={styles.card}>
       {code.end ? <Ended end={code.end} onAgain={code.renew} /> : <Asking code={code} />}
-      <Button variant="plain" onClick={onCancel}>
+      <Button variant="plain" data-cancel onClick={onCancel}>
         Cancelar
       </Button>
     </div>
