@@ -15,6 +15,10 @@ export const pressAfter = async (page: Page, ms: number, key: string): Promise<v
 
 export const lines = (page: Page): Locator => page.locator("tbody tr");
 
+// ERPA's wrench of the invented data: always the first one found. Another test imports ERPA's list, which writes this name
+// in capitals and brings dozens of «llave» in a different order each run.
+export const wrench = /llave ajustable profesional/i;
+
 // Added one by one: the last one is the first line.
 export const addToSale = async (page: Page, query: string, name: RegExp): Promise<void> => {
   await page.getByPlaceholder("Buscá un producto para sumarlo").fill(query);

@@ -1,6 +1,6 @@
 // RF-TE-13, RF-TE-23 (S11 NEW-1): quick work loses no key.
 import { expect, test } from "@playwright/test";
-import { addPriced, addToSale, lines, openKeyboard, pressAfter, refuseSaves } from "./shortcutsPage";
+import { addPriced, addToSale, lines, openKeyboard, pressAfter, refuseSaves, wrench } from "./shortcutsPage";
 
 test("Alt + X and Alt + Z right after: the line is back", async ({ page }) => {
   await openKeyboard(page, "/sell");
@@ -15,7 +15,7 @@ test("Alt + X three times at a normal pace takes three lines out", async ({ page
   await openKeyboard(page, "/sell");
   await addToSale(page, "silicona", /Silicona acética/);
   await addToSale(page, "cinta", /Cinta/);
-  await addToSale(page, "llave", /Llave/);
+  await addToSale(page, "llave ajustable", wrench);
   await expect(lines(page)).toHaveCount(3);
   await page.keyboard.press("Alt+x");
   await pressAfter(page, 300, "Alt+x");
