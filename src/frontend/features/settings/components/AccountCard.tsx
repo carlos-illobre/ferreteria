@@ -4,38 +4,32 @@
 import type { JSX } from "preact";
 import { versionLabel } from "@shared/app-version";
 import type { Settings } from "@shared/settings/types";
-import { Avatar, Button, Card, CardBody, Pill, Setting, showToast } from "@modules/ui-kit/client/ui/index";
-import { useLocation } from "preact-iso";
-import { deleteSession } from "../api";
+import { Avatar, Button, Card, CardBody, Pill, Setting } from "@modules/ui-kit/client/ui/index";
 import styles from "./AccountCard.module.css";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 
 export interface AccountCardProps {
   settings: Settings;
+  // «Salir», the app's own (app/useLeave.ts).
+  onLeave: () => void;
 }
 
-const useLogout = (): (() => void) => {
-  const { route } = useLocation();
-  return () => {
-    void deleteSession().catch(() => undefined);
-    showToast({ text: "Saliste de Ferrebress", icon: "log-out" });
-    setTimeout(() => route(import.meta.env.BASE_URL), 900);
-  };
-};
-
-const Foot = (): JSX.Element => (
+const Foot = ({ onLeave }: Pick<AccountCardProps, "onLeave">): JSX.Element => (
   <>
     <span class={`${text.quieter} ${text.grow}`}>
       Ferrebress · {versionLabel(import.meta.env.VITE_BUILD_NUMBER)}
     </span>
-    <Button variant="plain" size="sm" icon="log-out" data-shortcut="app.signOut" onClick={useLogout()}>
+    <Button variant="plain" size="sm" icon="log-out" data-shortcut="app.signOut" onClick={onLeave}>
       Salir
     </Button>
   </>
 );
 
-export const AccountCard = ({ settings: { account, fingerprint } }: AccountCardProps): JSX.Element => (
-  <Card title="Tu cuenta" foot={<Foot />}>
+export const AccountCard = ({
+  settings: { account, fingerprint },
+  onLeave,
+}: AccountCardProps): JSX.Element => (
+  <Card title="Tu cuenta" foot={<Foot onLeave={onLeave} />}>
     <CardBody>
       <div class={styles.person}>
         <Avatar initials={account.initials} size="lg" />

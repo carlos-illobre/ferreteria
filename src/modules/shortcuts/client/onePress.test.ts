@@ -1,8 +1,7 @@
-// RF-TE-13, RF-TE-23 (CU-24 part B, ADR-0058 §3): a shortcut pressed twice by mistake does one thing, and what was typed
-// in a box is kept before doing it.
+// RF-TE-13 (CU-24 part B, ADR-0058 §3): a shortcut pressed twice by mistake does one thing, and quick work loses none.
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { byId, draw, pageHtml, press, pressAlt, soon, tableOf } from "./pageFixtures";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { byId, clock, draw, later, pageHtml, press, pressAlt, soon, tableOf } from "./pageFixtures";
 import { startShortcuts } from "./startShortcuts";
 
 let clicks: string[];
@@ -10,6 +9,7 @@ let place: string;
 let stop: () => void;
 
 beforeEach(() => {
+  vi.spyOn(performance, "now").mockImplementation(clock);
   clicks = draw(pageHtml);
   place = "notes";
   stop = startShortcuts({
@@ -20,88 +20,132 @@ beforeEach(() => {
     row: () => document.querySelector("li"),
     showKeys: () => undefined,
   });
+  press("Escape");
 });
-afterEach(() => stop());
+afterEach(() => {
+  stop();
+  vi.restoreAllMocks();
+});
 
-const openWindow = (): void =>
+const seen = (): Promise<void> => new Promise((done) => setTimeout(done, 0));
+
+const openWindow = async (): Promise<void> => {
   document.body.insertAdjacentHTML(
     "beforeend",
     '<div role="dialog" id="window"><button id="yes" data-shortcut="window.main">Yes</button></div>',
   );
+  await seen();
+};
+const closeWindow = async (): Promise<void> => {
+  byId("window").setAttribute("inert", "");
+  await seen();
+};
+const after = (ms: number, key: string): boolean => {
+  soon(ms);
+  return pressAlt(key).defaultPrevented;
+};
 
-describe("RF-TE-13: the same key", () => {
-  it("pressed again within 600 ms does nothing, and nobody else gets it; later it does", () => {
-    pressAlt("p");
-    soon(599);
-    expect(pressAlt("p").defaultPrevented).toBe(true);
+describe("the same key", () => {
+  it("within 600 ms does nothing, and nobody else gets it; later it does", () => {
+    after(1000, "p");
+    expect(after(599, "p")).toBe(true);
     expect(clicks).toEqual(["save"]);
-    soon(600);
-    pressAlt("p");
+    after(600, "p");
     expect(clicks).toEqual(["save", "save"]);
   });
 
-  it("pressed again and again, it goes on being one", () => {
-    pressAlt("p");
-    for (let i = 0; i < 5; i += 1) {
-      soon(400);
-      pressAlt("p");
-    }
+  it("again and again, it goes on being one", () => {
+    after(1000, "p");
+    for (let i = 0; i < 5; i += 1) after(400, "p");
     expect(clicks).toEqual(["save"]);
   });
-});
 
-describe("RF-TE-13: another key within 600 ms", () => {
-  it("nothing moved: it does its own", () => {
-    pressAlt("i");
+  it("on the next row, only a double tap is one: at a normal pace one goes after another", () => {
+    after(1000, "x");
+    document.querySelector("li")?.remove();
+    after(249, "x");
+    expect(clicks).toEqual(["delete-one"]);
+    after(1, "x");
+    expect(clicks).toEqual(["delete-one", "delete-two"]);
+  });
+
+  it("once its window closed, also if it took long, it does not reach the screen; another key does", async () => {
+    await openWindow();
+    after(1000, "p");
+    later(2000);
+    await closeWindow();
+    after(300, "p");
+    expect(clicks).toEqual(["yes"]);
+    byId("window").remove();
+    await openWindow();
+    after(1000, "p");
+    await closeWindow();
     soon(100);
-    pressAlt("p");
-    expect(clicks).toEqual(["hide", "save"]);
-  });
-
-  it.each<[string, () => void, [string, string]]>([
-    ["the screen changed", () => (place = "tasks"), ["k", "done"]],
-    ["a window opened", openWindow, ["p", "yes"]],
-    ["the row went", () => document.querySelector("li")?.remove(), ["p", "save"]],
-  ])("%s: it does nothing; later it does", (_, move, [key, button]) => {
-    pressAlt("i");
-    move();
-    soon(599);
-    expect(pressAlt(key).defaultPrevented).toBe(true);
-    expect(clicks).toEqual(["hide"]);
-    pressAlt(key);
-    expect(clicks).toEqual(["hide", button]);
-  });
-
-  it("a window that is closing (inert) no longer holds the page back", () => {
-    openWindow();
-    byId("window").setAttribute("inert", "");
-    pressAlt("p");
-    expect(clicks).toEqual(["save"]);
+    pressAlt("x");
+    expect(clicks).toEqual(["yes", "yes", "delete-one"]);
   });
 });
 
-describe("RF-TE-23: what was typed is kept first, as when a click leaves the box", () => {
-  const type = (): void => {
-    byId("find").focus();
+describe("what just appeared", () => {
+  it.each([
+    ["the mouse", () => byId("find").dispatchEvent(new Event("mousedown", { bubbles: true }))],
+    ["Enter", () => press("Enter")],
+  ])("opened with %s, it does not wait", async (_, open) => {
+    after(1000, "p");
+    open();
+    await openWindow();
+    after(100, "p");
+    expect(clicks).toEqual(["save", "yes"]);
+  });
+
+  it("a window: no key presses its button for 600 ms, unless somebody writes in it", async () => {
+    after(1000, "x");
+    await openWindow();
+    after(599, "p");
+    expect(clicks).toEqual(["delete-one"]);
+    after(1, "p");
+    expect(clicks).toEqual(["delete-one", "yes"]);
+    await closeWindow();
+    byId("window").remove();
+    await openWindow();
     byId("find").dispatchEvent(new Event("input", { bubbles: true }));
-  };
-
-  it("the box hears that it changed, once, before the button is pressed; the cursor stays", () => {
-    byId("find").addEventListener("change", () => clicks.push("kept"));
-    type();
-    pressAlt("p");
-    pressAlt("i");
-    expect(clicks).toEqual(["kept", "save", "hide"]);
-    expect(document.activeElement).toBe(byId("find"));
+    after(100, "p");
+    expect(clicks).toEqual(["delete-one", "yes", "yes"]);
   });
 
-  it("nothing typed, or already kept: it hears nothing", () => {
-    pressAlt("p");
-    type();
-    byId("find").dispatchEvent(new Event("change", { bubbles: true }));
-    byId("find").addEventListener("change", () => clicks.push("kept"));
-    pressAlt("i");
-    expect(clicks).toEqual(["save", "hide"]);
-    expect(press("a").defaultPrevented).toBe(false);
+  it("a screen: counted since its buttons are on the page, however long it took", async () => {
+    after(1000, "p");
+    byId("done").remove();
+    place = "tasks";
+    await seen();
+    later(3000);
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<button id="done" data-shortcut="tasks.done">Done</button>',
+    );
+    await seen();
+    after(500, "k");
+    expect(clicks).toEqual(["save"]);
+    after(700, "k");
+    expect(clicks).toEqual(["save", "done"]);
   });
+
+  it("what is harmless and what only moves the cursor never wait", async () => {
+    place = "tasks";
+    await seen();
+    place = "notes";
+    await seen();
+    after(10, "i");
+    after(10, "i");
+    after(10, "b");
+    after(10, "l");
+    expect(clicks).toEqual(["hide", "hide"]);
+    expect(document.activeElement).toBe(byId("discard"));
+  });
+});
+
+it("another key on the same screen does its own at once", () => {
+  after(1000, "x");
+  after(10, "p");
+  expect(clicks).toEqual(["delete-one", "save"]);
 });

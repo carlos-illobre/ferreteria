@@ -20,7 +20,5 @@ export const buttonOf = (id: string, within: Element): HTMLElement | null =>
 
 // A box gets the cursor; so does a button that does something with neither undo nor confirmation, for Enter to do it
 // (RF-TE-24). Any other button, the click.
-export const useButton = (button: HTMLElement, isOnlyFocus: boolean): void => {
-  if (isOnlyFocus || button.matches(`${box}, [data-shortcut-ask]`)) button.focus();
-  else button.click();
-};
+export const isOnlyFocused = (button: HTMLElement, isToButton = false): boolean =>
+  isToButton || button.matches(`${box}, [data-shortcut-ask]`);

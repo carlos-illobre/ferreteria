@@ -25,6 +25,8 @@ export interface Sell extends LineMath {
   products: Signal<Product[]>;
   lines: Signal<SaleLine[]>;
   selectedId: Signal<string | null>;
+  // The last product added, also when it was there and there is one more of it.
+  latestId: Signal<string | null>;
   invoice: Signal<InvoiceType>;
   customer: Signal<Customer | null>;
   paymentId: Signal<PaymentMethodId>;
@@ -100,6 +102,7 @@ export const createSell = (
     products,
     lines,
     selectedId,
+    latestId: signal<string | null>(null),
     invoice: signal<InvoiceType>(sale.invoice),
     customer: signal<Customer | null>(sale.customer),
     paymentId,

@@ -23,15 +23,17 @@ const tableWith = (runs: Readonly<Record<string, () => void>>): ShortcutPlace[] 
     }),
   }));
 
-// The last line added, only from the search box or from nowhere.
-const latestRow = (): Element | null =>
-  document.activeElement?.matches("body, [type=search], [role=combobox]")
-    ? document.querySelector("[data-latest]")
-    : null;
+// From the search box, the last line added; from anywhere else, the open one; from nowhere, with none open, the last one.
+const rowFrom = (cursor: Element): Element | null => {
+  const latest = document.querySelector("[data-latest]");
+  if (latest && cursor.matches("[type=search], [role=combobox]")) return latest;
+  return document.querySelector("tr[data-open]") ?? (cursor === document.body ? latest : null);
+};
 
-// The one that has the cursor, the open one or the last one added.
-const unmarkedRow = (): Element | null =>
-  document.activeElement?.closest("tr") ?? document.querySelector("tr[data-open]") ?? latestRow();
+const unmarkedRow = (): Element | null => {
+  const cursor = document.activeElement ?? document.body;
+  return cursor.closest("tr") ?? rowFrom(cursor);
+};
 
 // The marked row; with the mark in the menu or on a tab, none.
 const rowOf =

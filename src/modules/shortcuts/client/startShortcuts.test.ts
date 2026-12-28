@@ -136,9 +136,10 @@ describe("RF-TE-13: a held key acts once", () => {
     expect(clicks).toEqual(["save", "save"]);
   });
 
-  it("Alt let go first: the letter still held writes nothing; pressed again, it writes", () => {
+  it("Alt let go first: the letter still held writes nothing, also if the shortcuts started again; pressed again, it writes", () => {
     pressAlt("b");
     release("Alt");
+    start();
     expect(press("b", { repeat: true }).defaultPrevented).toBe(true);
     expect(press("b").defaultPrevented).toBe(false);
   });

@@ -17,10 +17,30 @@ for (const gap of [120, 300])
     await expect(page).toHaveURL(/\/sell$/);
     await expect(page.getByRole("textbox", { name: "Cantidad" })).toHaveValue("2");
     expect(sent).toEqual([]);
-    await pressAfter(page, 700, "Alt+p");
+    await pressAfter(page, 900, "Alt+p");
     await expect(page.getByText(/^Cobrado ·/)).toBeVisible();
     await page.keyboard.press("Alt+z");
   });
+
+test("RF-TE-13: with a Vender that takes long to open, the second Alt + P does not charge as it appears", async ({
+  page,
+}) => {
+  await openKeyboard(page, "/sell");
+  await addPriced(page);
+  await openKeyboard(page, "/catalog");
+  await page.getByRole("button", { name: /^Silicona acética/ }).click();
+  await page.route("**/api/sell/sell*", async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+  const sent = await refuseSaves(page);
+  await page.keyboard.press("Alt+p");
+  await expect(page.getByPlaceholder("Buscá un producto para sumarlo")).toBeVisible();
+  await page.keyboard.press("Alt+p");
+  await pressAfter(page, 300, "Alt+p");
+  await expect(page.getByRole("textbox", { name: "Cantidad" })).toHaveValue("2");
+  expect(sent).toEqual([]);
+});
 
 test("RF-TE-13: Ventas del día: Alt + P twice opens the count of the cash and does not close it", async ({
   page,
@@ -37,6 +57,29 @@ test("RF-TE-13: Ventas del día: Alt + P twice opens the count of the cash and d
   await pressAfter(page, 120, "Alt+p");
   await expect(page.getByRole("dialog")).toBeVisible();
   expect(sent).toEqual([]);
+});
+
+test("RF-TE-24: Ventas del día: in the count of the cash Alt + P only takes the cursor to «Cerrar la caja»; Enter closes it", async ({
+  page,
+}) => {
+  // Open since the morning, and not closed yet, whatever another test did.
+  await page.route("**/api/sales/sales", async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    const opening = { time: "08:30", change: 0, by: "Usuario de prueba" };
+    await route.fulfill({ response, json: { ...data, day: { ...data.day, opening, close: null } } });
+  });
+  await openKeyboard(page, "/sales");
+  const sent = await refuseSaves(page);
+  await page.keyboard.press("Alt+p");
+  const window = page.getByRole("dialog", { name: "Cerrar la caja" });
+  await expect(window).toBeVisible();
+  await pressAfter(page, 700, "Alt+p");
+  await expect(window.getByRole("button", { name: "Cerrar la caja" })).toBeFocused();
+  await pressAfter(page, 700, "Alt+p");
+  expect(sent).toEqual([]);
+  await page.keyboard.press("Enter");
+  await expect.poll(() => sent.length).toBe(1);
 });
 
 test("RF-TE-13: Facturas: Alt + G twice pays the marked invoice and not the next one", async ({ page }) => {

@@ -20,10 +20,13 @@ const press = (key: string): boolean => {
   return isPrevented;
 };
 
-const open = (onClose: () => void): { update: (next: () => void) => void; close: () => void } => {
+const open = (
+  onClose: () => void,
+  isGate = false,
+): { update: (next: () => void) => void; close: () => void } => {
   const parent = {} as Element;
   const Layer = ({ onClose: close }: { onClose: () => void }): null => {
-    useLayer(close);
+    useLayer(close, { isGate });
     return null;
   };
   act(() => render(h(Layer, { onClose }), parent));
@@ -68,5 +71,17 @@ describe("useLayer", () => {
     expect(onClose).not.toHaveBeenCalled();
     layer.close();
     expect(press("Escape")).toBe(false);
+  });
+
+  it("S11 UI-11b: under a gate Esc closes nothing, nor a window that opened after it", () => {
+    const [onGate, onLate] = [vi.fn(), vi.fn()];
+    const gate = open(onGate, true);
+    const late = open(onLate);
+    press("Escape");
+    expect([onGate.mock.calls.length, onLate.mock.calls.length]).toEqual([1, 0]);
+    gate.close();
+    press("Escape");
+    expect(onLate).toHaveBeenCalledTimes(1);
+    late.close();
   });
 });

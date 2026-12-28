@@ -5,10 +5,9 @@ import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { orderTotals } from "@shared/orders/orderTotals";
 import type { Order } from "@shared/orders/types";
-import { saveSent } from "./api";
 import type { ShownOrder } from "./createOrder";
 import { keepOrder } from "./keepOrder";
-import { changesSent } from "./saveChange";
+import { changesSent, sendDraft } from "./saveChange";
 
 export interface StatusActions {
   // RF-CO-01: an internal record; the supplier gets it as always.
@@ -27,7 +26,7 @@ const sentText = "Pedido marcado como enviado";
 // The screen says it was sent once the server has it; what was changed right before (a discount) arrives first.
 const send = async (store: ShownOrder, draft: Order): Promise<boolean> => {
   await changesSent();
-  const isSent = await saveSent(draft.id, draft.expectedOn).then(
+  const isSent = await sendDraft(draft).then(
     () => true,
     () => false,
   );
