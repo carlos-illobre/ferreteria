@@ -1,4 +1,4 @@
-# ADR-0059 — Sin internet: lo cobrado se guarda cifrado en el dispositivo y el servidor lo registra al volver
+# ADR-0060 — Sin internet: lo cobrado se guarda cifrado en el dispositivo y el servidor lo registra al volver
 
 - **Estado:** Propuesto
 - **Fecha:** 2026-12-28

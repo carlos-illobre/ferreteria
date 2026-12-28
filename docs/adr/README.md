@@ -83,7 +83,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0056](0056-modulo-avisos-por-permiso.md) | Avisos por permiso: módulo reutilizable `src/modules/notices/`; Ferrebress pone los tipos, quién mira y los días | Aceptado (arquitectura) |
 | [0057](0057-preproduccion.md) | Preproducción: una instalación aparte en la máquina de producción, con copias de producción y sin copias propias | Aceptado (diseño) |
 | [0058](0058-teclado.md) | Teclado: módulos reutilizables `src/modules/keyboard-navigation/` y `src/modules/shortcuts/`; una marca aparte del cursor y una tabla de atajos por persona | Aceptado (diseño) |
-| [0059](0059-sin-internet.md) | Sin internet: lo cobrado se guarda cifrado en el dispositivo y el servidor lo registra al volver | Propuesto |
+| [0060](0060-sin-internet.md) | Sin internet: lo cobrado se guarda cifrado en el dispositivo y el servidor lo registra al volver | Propuesto |
 
 ## Decisiones de arquitectura pendientes
 
