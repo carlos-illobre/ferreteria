@@ -13,10 +13,13 @@ describe("the signed-in account", () => {
   ])("CU-02: %s is shown as «%s» (%s)", async (email, name, initials) => {
     const app = await testApp();
     await app.db.updateTable("authorized_user").set({ email }).execute();
+    // The session by its name, never its token (S11 NEW-4).
+    const { ref } = await app.db.selectFrom("session").select("ref").executeTakeFirstOrThrow();
     expect(await (await app.request("/api/login/account")).json()).toEqual({
       account: { name, email, initials },
       fingerprint: null,
       permissions: permissionCatalog.permissions.map(({ id }) => id),
+      sessionRef: ref,
     });
   });
 
