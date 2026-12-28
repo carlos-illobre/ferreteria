@@ -3329,7 +3329,7 @@ graph LR
 - **Depende de:** J7.
 - **Dueña de:** lo que cada una de esas partes necesita en su pantalla; `useCountKeys`; `data-own-keys` en el dibujo de Procesos.
 
-**J9 · Cada pantalla, solo con el teclado** (RF-TE-02, RF-TE-38, CU-24 parte A) — M · pendiente
+**J9 · Cada pantalla, solo con el teclado** (RF-TE-02, RF-TE-38, CU-24 parte A) — M · hecha
 - **Depende de:** J8.
 - **Dueña de:** `tests/e2e/`: un recorrido por pantalla, y el que falla si algo que se toca no se alcanza.
 
