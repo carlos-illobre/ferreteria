@@ -71,6 +71,8 @@ test("in «Cargar ventas en papel» the cursor never leaves the window over the 
   await page.getByRole("button", { name: "Cargar ventas en papel" }).focus();
   await page.keyboard.press("Enter");
   const box = page.getByRole("combobox").first();
+  // The window puts the cursor in its first box a moment after it opens.
+  await settled(page);
   await box.fill("cinta");
   await page.getByRole("option").first().waitFor();
   await page.keyboard.press("Tab");
