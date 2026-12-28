@@ -3508,7 +3508,7 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 
 #### Etapa 1 — El recibo
 
-**RS1 · Las cuentas** (RF-RS-09, RF-RS-17, RF-RS-33, RF-RS-54; ADR-0061 §1 y §2) — M · pendiente
+**RS1 · Las cuentas** (RF-RS-09, RF-RS-17, RF-RS-33, RF-RS-54; ADR-0061 §1 y §2) — M · hecha
 - **Depende de:** —
 - **Lee:** ADR-0061 §1 y §2, ADR-0023, ADR-0055 §1 y §3; [analisis/recibos-de-sueldo.md](../analisis/recibos-de-sueldo.md) §4.
 - **Dueña de:** `src/modules/payslip/` con su README, su lugar en ESLint y en la cobertura; en `shared/`, multiplicar y

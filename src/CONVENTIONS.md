@@ -58,6 +58,7 @@ src/modules/<module>/{shared,server,client,migrations}/  reusable modules that k
                                                        keyboard-navigation: the arrows, and shortcuts: Alt and a
                                                        letter, ADR-0058;
                                                        notices: notices by permission, ADR-0056;
+                                                       payslip: a month's salary receipt, to the cent, ADR-0061;
                                                        request-guard: the common checks of every request, ADR-0054;
                                                        signin: Google, passkeys, the computer's code and the
                                                        sessions, ADR-0053), each with its README.md
@@ -492,3 +493,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Los atajos de una persona / Uno que cambió / Los que puede usar | `Shortcuts` (`user_shortcut`) / `Choice` / `myKeyTable` |
 | Cambiarlas de lugar / Volver a como viene / Esperando la tecla nueva | `swapKeys` / `reset`, `resetAll` / `waiting` (`captureKey`) |
 | El botón principal de una ventana / Solo lleva el cursor al botón | `data-shortcut="window.main"` / `isToButton`, `data-shortcut-ask` |
+| Recibo de sueldo | payslip (`src/modules/payslip`) |
+| Remunerativo / No remunerativo / Descuento / Contribución (del comercio) | `taxable` / `nonTaxable` / `deduction` / `employer` (`LineKind`) |
+| Bruto / Neto, en mano / Lo que le cuesta al comercio | gross / net / cost |
+| CUIL, CUIT | taxId |
