@@ -64,6 +64,33 @@ test("in Inventario, a code read is not the count", async ({ page }) => {
   await expect(page.getByText("7un.", { exact: true })).toBeVisible();
 });
 
+test("in «Cargar ventas en papel» the cursor never leaves the window over the suggestions", async ({
+  page,
+}) => {
+  await openWithKeyboard(page, "/sales");
+  await page.getByRole("button", { name: "Cargar ventas en papel" }).focus();
+  await page.keyboard.press("Enter");
+  const box = page.getByRole("combobox").first();
+  await box.fill("cinta");
+  await page.getByRole("option").first().waitFor();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("option").first()).toBeFocused();
+  await settled(page);
+  await expect(page.getByRole("option").first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("option")).toHaveCount(0);
+  await expect(box).toBeFocused();
+});
+
+test("a shortcut right after the menu's letter finds its section open", async ({ page }) => {
+  await openWithKeyboard(page, "/sell");
+  await page.keyboard.press("Alt+0");
+  await page.keyboard.press("c");
+  await page.keyboard.down("Alt");
+  await page.keyboard.up("Alt");
+  await expect(page).toHaveURL(/\/customers$/);
+});
+
 test("«Otras cosas» goes with its screen", async ({ page }) => {
   await openSale(page);
   await page.goto("/customers");

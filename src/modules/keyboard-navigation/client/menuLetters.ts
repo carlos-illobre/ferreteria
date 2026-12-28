@@ -2,7 +2,7 @@
 // with its letter alone. In the page's menu only while the cursor is in no box: there a letter is written.
 import { isUsable, openLayer } from "./layers";
 import { mark, marked, onMark, openMarked, unmark } from "./marks";
-import { scannerMs } from "./oneAction";
+import { isCharacter, scannerMs } from "./oneAction";
 import { openSection } from "./openSection";
 import { menuHome } from "./zones";
 
@@ -32,27 +32,42 @@ export const choose = (option: HTMLElement): void => {
   else openMarked(option);
 };
 
-// RF-TE-14: a letter chooses when no other key came right after it: a barcode reader's first one looks like a person's,
-// and only the next one tells. It is the module's one timer, a single wait of 50 ms.
+// RF-TE-14: a letter chooses when no other character came right after it: a barcode reader's first one looks like a
+// person's, and only the next one tells. It is the module's one timer, a single wait of 50 ms.
 export interface Letters {
+  // Before any key is handled: a letter that waits is a reader's if a character or Enter follows; with any other key it
+  // is a person's, and it chooses now, so that key finds the page already changed.
+  settle: (event: KeyboardEvent) => void;
   // Whether the key was the letters': every character is while they are on, so none is written behind them.
   take: (event: KeyboardEvent, isGlued: boolean) => boolean;
   stop: () => void;
 }
 
 export const createLetters = (): Letters => {
-  let waiting = 0;
-  const stop = (): void => clearTimeout(waiting);
-  const chooseNow = (key: string): void => {
+  let timer = 0;
+  let waiting = "";
+  const stop = (): void => {
+    clearTimeout(timer);
+    waiting = "";
+  };
+  const chooseWaiting = (): void => {
     const letters = lettersNow();
-    const option = letters && optionOf(letters, key);
+    const option = letters && optionOf(letters, waiting);
+    stop();
     if (option) choose(option);
   };
   return {
+    settle: (event) => {
+      // Shift comes before a capital, a reader's too.
+      if (!waiting || event.key === "Shift") return;
+      if (isCharacter(event) || event.key === "Enter") stop();
+      else chooseWaiting();
+    },
     take: ({ key, repeat }, isGlued) => {
-      stop();
       if (key.length !== 1 || !lettersNow()) return false;
-      if (!repeat && !isGlued) waiting = window.setTimeout(() => chooseNow(key), scannerMs);
+      if (repeat || isGlued) return true;
+      waiting = key;
+      timer = window.setTimeout(chooseWaiting, scannerMs);
       return true;
     },
     stop,
@@ -73,7 +88,6 @@ export const watchMenu = (onMenu: (isIn: boolean) => void): MenuLetters => {
   const stop = onMark((now) => {
     if (isInMenu(now) === isIn) return;
     isIn = !isIn;
-    if (!isIn) before = null;
     onMenu(isIn);
   });
   const goHome = (): void => {

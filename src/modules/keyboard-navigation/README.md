@@ -145,6 +145,7 @@ client/   browser TypeScript, no framework
   keepMark.ts          keepMark: when the marked row goes away, the one left in its place
   openSection.ts       openSection: a section of the menu opens, and the cursor goes to its search box
   moreRows.ts          watchMoreRows: to the first of the rows a button brought
+  onceThere.ts         onceThere: what is about to come on the page, once it is there
   watchPage.ts         watchPage: what comes and goes on the page
   layers.ts            openLayer, topLayer, layerOf, isUsable
 ```

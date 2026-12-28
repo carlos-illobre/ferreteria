@@ -96,6 +96,7 @@ const createFirst = (letters: Letters, windows: Windows): { onDown: Handle; onUp
   const onDown = (event: KeyboardEvent): void => {
     windows.setByKey(true);
     if (hasOwnKeys(event.target)) return;
+    letters.settle(event);
     const isGlued = oneAction.isGlued(event);
     const isLetter = isPlain(event) && letters.take(event, isGlued);
     if (oneAction.isExtra(event, isGlued) || isLetter) take(event);

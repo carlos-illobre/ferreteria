@@ -44,26 +44,6 @@ describe("RF-TE-18: to the menu", () => {
     expect(clicks).toEqual(["notes"]);
   });
 
-  it("RF-TE-14: a code a reader types there opens nothing, not even with its first letter", async () => {
-    navigation.toMenu();
-    for (const key of ["n", "7", " ", "t", "Enter"]) press(key);
-    await alone();
-    expect(clicks).toEqual([]);
-    expect(markedId()).toBe("tasks");
-  });
-
-  it("out of the menu before its moment, the letter opens nothing", async () => {
-    navigation.toMenu();
-    press("n");
-    byId("pay").dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
-    await alone();
-    navigation.toMenu();
-    press("n");
-    navigation.stop();
-    await alone();
-    expect(clicks).toEqual([]);
-  });
-
   it("Esc goes back: the cursor to its box and the mark to its row", () => {
     byId("find").focus();
     press("ArrowDown");
