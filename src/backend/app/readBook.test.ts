@@ -68,8 +68,29 @@ describe("readBook", { timeout: 20_000 }, () => {
     await refused(readBook(lines(securityLimits.sheetRows + 1), "csv"));
   });
 
-  it("RNF-30: a sheet with more rows than the limit is refused", async () => {
-    expect(await readBook(csv, "csv", { ...sheetLimits, rows: 3 })).toHaveLength(1);
-    await refused(readBook(csv, "csv", { ...sheetLimits, rows: 2 }));
+  it.each([
+    ["rows", { rows: 3 }, { rows: 2 }],
+    ["cells", { cells: 6 }, { cells: 5 }],
+    ["letters", { letters: 22 }, { letters: 21 }],
+    ["sheets", { tabs: 1 }, { tabs: 0 }],
+  ])("RNF-30: a file of as many %s as the limit is read; one more is refused", async (_, most, fewer) => {
+    expect(await readBook(csv, "csv", { ...sheetLimits, ...most })).toHaveLength(1);
+    await refused(readBook(csv, "csv", { ...sheetLimits, ...fewer }));
+  });
+
+  it("RNF-30: the limits are for all the sheets of the file together", async () => {
+    const book = utils.book_new();
+    for (const name of ["Uno", "Dos"]) utils.book_append_sheet(book, utils.aoa_to_sheet(rows), name);
+    const file = new Uint8Array(write(book, { type: "buffer", bookType: "xlsx" }) as Buffer);
+    for (const [limit, together] of Object.entries({ tabs: 2, rows: 4, cells: 8, letters: 34 })) {
+      expect(await readBook(file, "xlsx", { ...sheetLimits, [limit]: together })).toHaveLength(2);
+      await refused(readBook(file, "xlsx", { ...sheetLimits, [limit]: together - 1 }));
+    }
+  });
+
+  it("RNF-30: a long text repeated in every row, small in the file, is refused before the server gets it", async () => {
+    const text = "x".repeat(1000);
+    const many = Array.from({ length: securityLimits.sheetLetters / 1000 + 1 }, () => [text]);
+    await refused(readBook(xlsxOf(many, true), "xlsx", { ...sheetLimits, unzippedRatio: 10_000 }));
   });
 });

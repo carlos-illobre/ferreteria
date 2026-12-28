@@ -2,7 +2,7 @@
 # inventados de db/seed, reloj fijo y una sesión puesta como cookie (tests/e2e/). Corre en cada PR y en main,
 # al lado de la revisión, sin frenarla; si el cambio es solo documentación (tools/ci/docs-only.sh, el mismo
 # criterio que «Revisión») el trabajo «recorrer» se saltea. Si falla, el artefacto «informe-e2e» trae el informe
-# con la traza.
+# con la traza; si se corta (los 15 minutos), trae la traza de cada recorrido que ya había fallado.
 # Las acciones van fijadas por commit (no por etiqueta) y el token solo puede leer.
 name: Recorridos completos
 
@@ -66,11 +66,12 @@ jobs:
       - name: Recorridos completos
         run: pnpm exec playwright test -c tests/e2e
       - name: Informe con la traza
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: informe-e2e
           path: |
             playwright-report/
             test-results/e2e/
+          if-no-files-found: ignore
           retention-days: 14
