@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-teclado-z4-ventanas/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
