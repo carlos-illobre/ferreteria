@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-teclado-j9-solo-teclado/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
