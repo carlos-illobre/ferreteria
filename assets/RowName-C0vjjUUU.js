@@ -1,0 +1,1 @@
+import{fr as e,mi as t}from"./index-BduFefTl.js";var n={name:`_name_1dn7s_3`},r=({children:r,class:i=``})=>t(`button`,{type:`button`,class:`${e.row} ${n.name} ${i}`,"data-mark-main":!0,children:r});export{r as t};

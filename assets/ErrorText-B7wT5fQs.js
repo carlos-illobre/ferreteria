@@ -1,0 +1,1 @@
+import{mi as e,si as t}from"./index-BduFefTl.js";var n={error:`_error_1sm0y_2`},r=({children:r,class:i=``})=>e(`span`,{class:`${n.error} ${i}`,role:`alert`,children:[e(t,{name:`circle-alert`,size:`s`}),r]});export{r as t};
