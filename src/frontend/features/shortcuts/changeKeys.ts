@@ -1,6 +1,6 @@
 // CU-24 RF-TE-26: a change of the person's keys: on screen at once, with «Deshacer», and saved.
 import { comboText } from "@modules/shortcuts/shared/combo";
-import { swapKeys } from "@modules/shortcuts/shared/keymap";
+import { swapKeys } from "@modules/shortcuts/shared/swapKeys";
 import type { Choice } from "@modules/shortcuts/shared/types";
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { saveWithUndo } from "@modules/ui-kit/client/ui/Toast/saveWithUndo";
