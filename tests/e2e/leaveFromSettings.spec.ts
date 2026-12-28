@@ -4,7 +4,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { e2ePhoneToken, e2eToken } from "./e2eSession";
 import { phoneContext } from "./phoneContext";
-import { signedIn } from "./signedIn";
+import { signedIn, signedInAtRest } from "./signedIn";
 
 const CATALOG = "ferrebress-catalog";
 const SALE = "/|ferrebress-sale";
@@ -71,7 +71,7 @@ test("S11 UI-11b RF-US-10: una ventana que se abre después de «Se cerró la se
 }) => {
   // On a busy machine what slides in takes seconds to be still, and only then can it be clicked.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await signedIn(page, "/settings");
+  await signedInAtRest(page, "/settings");
   await page.getByText("Cómo se ve").waitFor();
   await page.context().clearCookies();
   // The change that finds the session closed, and «Reportar» an instant later: its window opens once the screen is drawn.

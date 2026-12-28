@@ -64,3 +64,7 @@ No son ampliaciones pedidas: quedan anotadas para cuando el responsable las quie
   un aviso (una copia rota, un secreto cambiado) llegue sin abrir la aplicación. Necesita su propia llave (VAPID) y
   que cada persona lo acepte en su dispositivo. Hoy los avisos se ven recién al abrir la aplicación (ADR-0048 §11.10,
   ADR-0049).
+- **Alertas por correo** al responsable desde el Gmail del negocio ([CU-28](../casos-de-uso/CU-28-correo-del-negocio.md)),
+  después del MVP. Cambia RNF-24 (no se mandan alertas) y RF-CR-06 (cada correo lo pide una persona).
+- **Pedidos a proveedores por correo** desde el Gmail del negocio (CU-28), después del MVP. Cambia RF-CO-01 (el sistema
+  no se comunica con el proveedor) y pide guardar el correo de cada proveedor.
