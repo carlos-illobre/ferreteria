@@ -99,12 +99,14 @@ shared/   plain TypeScript (valibot only): the host's server may import it
   combo.ts          comboOf(keyPress), normalizeCombo(text): one way to write a combination («Alt+K»);
                     comboText(combo): as a person reads it («Alt + K»)
   allowed.ts        whyNotAllowed(combo) → "browser" | "navigation" | "shape" | null (it can be chosen)
-  keymap.ts         resolveKeymap(table, choices) → the key of each action; clashOf(table, choices, asked) → who has that
+  keymap.ts         resolveKeymap(table, choices) → the key of each action
+  swapKeys.ts       clashOf(table, choices, asked) → who has that
                     key; swapKeys(table, choices, asked) → the new choices, whoever had it taking the one left
   choicesSchema.ts  choicesSchema: what the host's route receives, with its limits; maxChoices
 client/   browser TypeScript, no framework
   startShortcuts.ts   startShortcuts(setup) → stop(): the only entry; ShortcutsSetup
   captureKey.ts       captureKey(onKey, isForPage?) → cancel(): waits for one key, with the shortcuts off
+  capturing.ts        whether a key is awaited: the shortcuts are off meanwhile
   activeShortcuts.ts  which shortcuts work now: the screen's, the whole app's, the window's
   buttons.ts          the window on top, the button of an action, the click or the cursor
   pageFixtures.ts     the invented page of the module's tests

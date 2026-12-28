@@ -1,6 +1,7 @@
 // RF-TE-25, RF-TE-26, RF-TE-28: the keys each person ends up with, and changing them (ADR-0058 §1).
 import { describe, expect, it } from "vitest";
-import { clashOf, resolveKeymap, swapKeys } from "./keymap";
+import { resolveKeymap } from "./keymap";
+import { clashOf, swapKeys } from "./swapKeys";
 import type { Choice, ShortcutPlace } from "./types";
 
 // An invented notes app; «find» in two screens has the same key.

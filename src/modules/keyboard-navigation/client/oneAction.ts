@@ -12,6 +12,10 @@ const isHeld = (event: KeyboardEvent): boolean =>
   event.repeat &&
   ((event.key === "Enter" && !isIn(event, writesLines)) || (event.key === " " && !isIn(event, writes)));
 
+// A shortcut writes nothing: the Enter after it is a person's.
+const isCharacter = ({ key, altKey, ctrlKey, metaKey }: KeyboardEvent): boolean =>
+  key.length === 1 && !(altKey || ctrlKey || metaKey);
+
 // Tells, key by key, whether it is one too many.
 export const createOneAction = (): ((event: KeyboardEvent) => boolean) => {
   let lastCharacterAt = -Infinity;
@@ -19,7 +23,7 @@ export const createOneAction = (): ((event: KeyboardEvent) => boolean) => {
     event.key === "Enter" && event.timeStamp - lastCharacterAt < scannerMs && !isIn(event, writes);
   return (event) => {
     const isExtra = isHeld(event) || isGlued(event);
-    if (event.key.length === 1) lastCharacterAt = event.timeStamp;
+    if (isCharacter(event)) lastCharacterAt = event.timeStamp;
     return isExtra;
   };
 };

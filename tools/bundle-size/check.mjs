@@ -65,8 +65,8 @@ checkApart({
 checkApart({
   name: "El teclado",
   measure: "js.keyboard",
-  // captureKey: what the shortcuts share with the screen that changes them.
-  chunks: ["KeyboardLayer", "captureKey"],
+  // capturing: what the shortcuts share with the screen that changes them.
+  chunks: ["KeyboardLayer", "capturing"],
   limit: KEYBOARD_LIMIT,
   rule: "ADR-0058 §8",
 });
