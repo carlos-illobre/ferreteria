@@ -1,8 +1,9 @@
 // RF-TE-18, RF-TE-19: the letters. In the menu, and in a menu that opens over the page, an option with data-key is chosen
 // with its letter alone. In the page's menu only while the cursor is in no box: there a letter is written.
 import { isUsable, openLayer } from "./layers";
-import { mark, marked, onMark, unmark } from "./marks";
+import { mark, marked, onMark, openMarked, unmark } from "./marks";
 import { isCharacter, scannerMs } from "./oneAction";
+import { openSection } from "./openSection";
 import { menuHome } from "./zones";
 
 const boxes = "input, textarea, select, [contenteditable]:not([contenteditable=false])";
@@ -25,6 +26,12 @@ const optionOf = (letters: Element, key: string): HTMLElement | undefined =>
     (option) => isUsable(option) && option.dataset["key"]?.toLowerCase() === key.toLowerCase(),
   );
 
+// A section of the page's menu, or an option of a menu over it.
+export const choose = (option: HTMLElement): void => {
+  if (option.closest("[data-letters]") && option.dataset["key"]) openSection(option);
+  else openMarked(option);
+};
+
 // RF-TE-14: a letter chooses when no other character came right after it: a barcode reader's first one looks like a
 // person's, and only the next one tells. It is the module's one timer, a single wait of 50 ms.
 export interface Letters {
@@ -43,24 +50,24 @@ export const createLetters = (): Letters => {
     clearTimeout(timer);
     waiting = "";
   };
-  const choose = (): void => {
+  const chooseWaiting = (): void => {
     const letters = lettersNow();
     const option = letters && optionOf(letters, waiting);
     stop();
-    option?.click();
+    if (option) choose(option);
   };
   return {
     settle: (event) => {
       // Shift comes before a capital, a reader's too.
       if (!waiting || event.key === "Shift") return;
       if (isCharacter(event) || event.key === "Enter") stop();
-      else choose();
+      else chooseWaiting();
     },
     take: ({ key, repeat }, isGlued) => {
       if (key.length !== 1 || !lettersNow()) return false;
       if (repeat || isGlued) return true;
       waiting = key;
-      timer = window.setTimeout(choose, scannerMs);
+      timer = window.setTimeout(chooseWaiting, scannerMs);
       return true;
     },
     stop,

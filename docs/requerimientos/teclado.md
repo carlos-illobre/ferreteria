@@ -51,7 +51,7 @@ calendario.
   también el botón que tenga el cursor.
 - **RF-TE-13** `[SI]` **Una tecla mantenida no repite la acción:** Enter, la barra espaciadora y los atajos actúan una
   sola vez. Las flechas sí se repiten. Un atajo apretado dos veces por error hace una sola
-  cosa: la misma tecla espera 0,6 s, o 0,25 s si es de un renglón, y lo que recién aparece (una pantalla, una ventana)
+  cosa: la misma tecla espera 0,6 s, o 0,25 s si saca renglones, y lo que recién aparece (una pantalla, una ventana)
   no recibe otra por 0,6 s. Mover el cursor, «Deshacer», el menú y las pestañas no esperan nunca.
 - **RF-TE-14** `[OK]` **Un lector de códigos que escribe como teclado no aprieta botones:** un Enter que llega a menos
   de 50 ms de otro carácter no activa un botón. En una caja funciona como hoy. El MVP escanea con la cámara
@@ -148,7 +148,8 @@ calendario.
 - **RF-TE-36** `[SI]` **README y pruebas propias:** cada README, para el agente de otro proyecto, trae un ejemplo
   mínimo que funciona fuera de Ferrebress. Las pruebas corren con una aplicación inventada, al 100 %, y un recorrido
   en una página de HTML común, sin `ui-kit`.
-- **RF-TE-37** `[OK]` **No pesa al abrir:** los dos se cargan después de la primera pantalla. Supuestos por medir
-  (RNF-20): la primera carga crece < 1 KB gzip; `js.keyboard`, los dos juntos, < 8 KB.
+- **RF-TE-37** `[OK]` **No pesa al abrir:** los dos se cargan después de la primera pantalla. Medido
+  (RNF-20): la primera carga crece 1,1 KB gzip (86,2 de 100), revisado en ADR-0058; `js.keyboard`, los dos juntos,
+  < 8 KB.
 - **RF-TE-38** `[OK]` **Nada queda afuera sin decirlo:** una prueba recorre cada pantalla y falla si algo que se toca
   no se alcanza con el teclado; otra, si una pantalla pasa de ocho letras, dos chocan o una acción no existe.

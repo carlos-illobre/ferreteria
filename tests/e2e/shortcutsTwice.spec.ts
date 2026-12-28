@@ -79,7 +79,8 @@ test("RF-TE-24: Ventas del día: in the count of the cash Alt + P only takes the
   await pressAfter(page, 700, "Alt+p");
   expect(sent).toEqual([]);
   await page.keyboard.press("Enter");
-  await expect.poll(() => sent.length).toBe(1);
+  // It goes to the server once its «Deshacer» is gone, 5 s later.
+  await expect.poll(() => sent.length, { timeout: 10_000 }).toBe(1);
 });
 
 test("RF-TE-13: Facturas: Alt + G twice pays the marked invoice and not the next one", async ({ page }) => {
@@ -90,7 +91,8 @@ test("RF-TE-13: Facturas: Alt + G twice pays the marked invoice and not the next
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Alt+g");
   await pressAfter(page, 120, "Alt+g");
-  await expect.poll(() => sent.length).toBe(1);
+  // It goes to the server once its «Deshacer» is gone, 5 s later.
+  await expect.poll(() => sent.length, { timeout: 10_000 }).toBe(1);
 });
 
 test("RF-TE-13: Ficha: Alt + P right after Alt + X does not write the unit off; later it does", async ({

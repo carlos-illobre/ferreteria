@@ -6,8 +6,8 @@ import { announceMarks, type Say } from "./announce";
 import { hasOwnKeys, isKeyOfField } from "./boxes";
 import { keepMark } from "./keepMark";
 import { drawMarks } from "./markBox";
-import { mark, marked, openMarked, unmark } from "./marks";
-import { createLetters, type Letters, type MenuLetters, watchMenu } from "./menuLetters";
+import { mark, marked, unmark } from "./marks";
+import { choose, createLetters, type Letters, type MenuLetters, watchMenu } from "./menuLetters";
 import { type More, moreNow } from "./moreOf";
 import { watchMoreRows } from "./moreRows";
 import { createOneAction } from "./oneAction";
@@ -85,7 +85,7 @@ const onEnter = (event: KeyboardEvent, isGlued: boolean): void => {
   const element = event.key === "Enter" && isPlain(event) ? marked() : null;
   if (!element) return;
   take(event);
-  if (!isGlued) openMarked(element);
+  if (!isGlued) choose(element);
 };
 
 type Handle = (event: KeyboardEvent) => void;

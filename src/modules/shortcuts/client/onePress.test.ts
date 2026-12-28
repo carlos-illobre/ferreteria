@@ -60,13 +60,13 @@ describe("the same key", () => {
     expect(clicks).toEqual(["save"]);
   });
 
-  it("on the next row, only a double tap is one: at a normal pace one goes after another", () => {
-    after(1000, "x");
-    document.querySelector("li")?.remove();
-    after(249, "x");
-    expect(clicks).toEqual(["delete-one"]);
-    after(1, "x");
-    expect(clicks).toEqual(["delete-one", "delete-two"]);
+  it("right after the page loads, a first key in a window opened with a key is not a second one", async () => {
+    later(100 - clock());
+    after(0, "p");
+    await openWindow();
+    byId("find").dispatchEvent(new Event("input", { bubbles: true }));
+    after(50, "p");
+    expect(clicks).toEqual(["save", "yes"]);
   });
 
   it("once its window closed, also if it took long, it does not reach the screen; another key does", async () => {

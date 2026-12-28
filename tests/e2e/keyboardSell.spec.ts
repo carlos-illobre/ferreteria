@@ -2,6 +2,7 @@
 // browser. One test for each way a sale was charged, or changed, without meaning to.
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { pressAfter } from "./shortcutsPage";
+import { scan, watchScans } from "./scanTyped";
 import { signedIn } from "./signedIn";
 
 const finder = (page: Page): Locator => page.getByPlaceholder("Buscá un producto para sumarlo");
@@ -14,17 +15,13 @@ const done = (page: Page): Locator => page.getByText(/^Cobrado ·/);
 
 // A sale with one product, ready to be charged, and the keyboard in place.
 const openSale = async (page: Page): Promise<void> => {
+  await watchScans(page);
   await signedIn(page, "/sell");
   await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
   await finder(page).fill("silicona");
   await page.getByRole("option", { name: /Silicona acética/ }).click();
   await page.getByRole("radio", { name: /^100/ }).click();
   await expect(charge(page)).toBeEnabled();
-};
-
-// Keys as a barcode reader that types sends them: all at once.
-const scan = async (page: Page, code: string): Promise<void> => {
-  await Promise.all([...[...code].map((digit) => page.keyboard.press(digit)), page.keyboard.press("Enter")]);
 };
 
 // What an Enter should not have done has had time to be done.

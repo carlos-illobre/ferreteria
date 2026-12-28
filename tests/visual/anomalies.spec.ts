@@ -1,5 +1,6 @@
 // CU-03 RF-AN-02 RF-LP-02 RF-LP-04 RNF-31 Anomalías (/anomalies): the approved look of the screen, its layers and its states.
 import { test, type Page } from "@playwright/test";
+import { countdown } from "./countdown";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
 import { shot } from "./shot";
@@ -152,8 +153,7 @@ test("review that asks to confirm", async ({ page }) => {
   await page.getByPlaceholder(/^(Por ejemplo: qué se hizo|Comentario para)/).fill("Era esperado");
   await page.getByRole("button", { name: "Marcar revisada" }).filter({ visible: true }).click();
   await page.getByRole("dialog", { name: "Confirmá que sos vos" }).waitFor();
-  const left = page.getByText(/^El código cambia en/).locator("b");
-  await shot(page, "anomalies-confirm", { mask: isPhone() ? [] : [left] });
+  await shot(page, "anomalies-confirm", { mask: await countdown(page) });
 });
 
 // RF-AN-01: with more than five kinds, the chips fit in one row and the rest go under «Más» (a sheet on the phone).

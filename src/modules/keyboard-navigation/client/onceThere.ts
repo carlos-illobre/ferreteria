@@ -1,4 +1,4 @@
-// What is about to come on the page (more rows), once it is there; unless the person does something
+// What is about to come on the page (a section's search box, more rows), once it is there; unless the person does something
 // else first.
 import { watchPage } from "./watchPage";
 

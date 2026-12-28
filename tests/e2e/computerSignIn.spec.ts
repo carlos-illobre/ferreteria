@@ -8,7 +8,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { e2eBarePhoneToken, e2eNow } from "./e2eSession";
 import { phoneContext } from "./phoneContext";
 import { addFingerprintReader, nextCode, phoneWithFingerprint } from "./phoneFingerprint";
-import { signedIn } from "./signedIn";
+import { signedIn, signedInAtRest } from "./signedIn";
 
 // A phone signed in with Google today, with no fingerprint registered yet; its camera reads e2eCode.
 const phoneWithoutFingerprint = async (browser: Browser, path: string, token: string): Promise<Page> => {
@@ -48,7 +48,7 @@ test("RF-US-02: entrar en la compu con el QR y la huella del celular", async ({ 
 
 test("RF-US-10: la sesión vencida pide entrar encima y repite lo que falló", async ({ page, browser }) => {
   const phone = await signedInPhone(browser);
-  await signedIn(page, "/settings");
+  await signedInAtRest(page, "/settings");
   await page.getByText("Cómo se ve").waitFor();
   await page.context().clearCookies();
   const code = nextCode(page);
