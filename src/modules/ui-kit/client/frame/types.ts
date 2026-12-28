@@ -47,6 +47,8 @@ export interface FrameSetup<T extends object = object> {
   screens: FrameScreen[];
   // Whether the person may open an entry; read while rendering, so the menu follows it.
   canOpen: (entry: T) => boolean;
+  // The data-shortcut of a tab, by its place (1, 2…).
+  tabShortcut?: (at: number) => string;
   // The host's router.
   useNavigate: () => (path: string) => void;
   // The name titles a page that is no screen; the mark stands for the logo in the collapsed menu.

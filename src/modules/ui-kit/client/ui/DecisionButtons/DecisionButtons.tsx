@@ -16,6 +16,10 @@ export interface DecisionButtonsProps {
   isBusy?: boolean;
   // Only the main one: the other way stays available (an anomaly's «Ver el pedido» while no comment is written).
   isDisabled?: boolean;
+  // The data-shortcut of each; isMainAsked: the main one only gets the cursor (data-shortcut-ask).
+  mainShortcut?: string;
+  otherShortcut?: string;
+  isMainAsked?: boolean;
   onMain: () => void;
   onOther: () => void;
 }
@@ -29,6 +33,8 @@ export const DecisionButtons = (props: DecisionButtonsProps): JSX.Element => (
       icon={props.mainIcon}
       isBusy={Boolean(props.isBusy)}
       isDisabled={Boolean(props.isDisabled)}
+      data-shortcut={props.mainShortcut}
+      data-shortcut-ask={props.isMainAsked || undefined}
       onClick={props.onMain}
     >
       <span>{props.mainLabel}</span>
@@ -38,6 +44,7 @@ export const DecisionButtons = (props: DecisionButtonsProps): JSX.Element => (
         variant="plain"
         size={props.isWide ? "md" : "sm"}
         isBlock={Boolean(props.isWide)}
+        data-shortcut={props.otherShortcut}
         onClick={props.onOther}
       >
         {props.otherLabel}

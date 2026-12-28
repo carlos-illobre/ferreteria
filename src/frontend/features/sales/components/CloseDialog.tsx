@@ -15,7 +15,14 @@ export const CloseDialog = (): JSX.Element => {
   const count = useCashCount();
   const foot = (
     <OverlayFoot back={{ label: "Volver", onClick: () => (layer.value = null) }}>
-      <Button variant="primary" size="lg" icon="lock" isBusy={count.isBusy} onClick={count.confirm}>
+      <Button
+        data-shortcut="window.main"
+        variant="primary"
+        size="lg"
+        icon="lock"
+        isBusy={count.isBusy}
+        onClick={count.confirm}
+      >
         Cerrar la caja
       </Button>
     </OverlayFoot>

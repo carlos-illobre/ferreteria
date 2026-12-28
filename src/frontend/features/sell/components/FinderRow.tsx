@@ -37,12 +37,18 @@ export const FinderRow = (): JSX.Element => {
   const sell = useSell();
   const isPhone = useViewport().isPhone.value;
   return (
-    <FindRow isRoomy help={<FinderHelp />} onScan={() => (sell.isScanning.value = true)}>
+    <FindRow
+      isRoomy
+      scanShortcut="sell.scan"
+      help={<FinderHelp />}
+      onScan={() => (sell.isScanning.value = true)}
+    >
       <ProductFinder
         products={sell.products.value.filter(isSellable)}
         placeholder={isPhone ? "Buscá un producto" : "Buscá un producto para sumarlo"}
         isLarge={!isPhone}
         meta={priceOf}
+        shortcut="sell.find"
         onPick={sell.addProduct}
       />
     </FindRow>

@@ -15,6 +15,7 @@ import styles from "./LinesTable.module.css";
 export interface LineRowProps {
   line: SaleLine;
   isSelected: boolean;
+  isLatest: boolean;
 }
 
 // RF-PR-13: the amount the device showed, when the server's price changed.
@@ -32,18 +33,41 @@ const useAmount = (line: SaleLine): string => {
 const isOnControl = (event: MouseEvent): boolean =>
   (event.target as Element).closest("button, input, [role='button']") !== null;
 
-export const LineRow = ({ line, isSelected }: LineRowProps): JSX.Element => {
+const RemoveButton = ({ line }: Pick<LineRowProps, "line">): JSX.Element => {
+  const sell = useSell();
+  return (
+    <span class={styles.acts}>
+      <Button
+        variant="plain"
+        size="sm"
+        isIcon
+        label="Sacar"
+        tip="Sacar de la venta"
+        icon="trash-2"
+        data-shortcut="sell.remove"
+        onClick={() => sell.remove(line)}
+      />
+    </span>
+  );
+};
+
+export const LineRow = ({ line, isSelected, isLatest }: LineRowProps): JSX.Element => {
   const sell = useSell();
   const amount = useAmount(line);
   const flash = useFlash<HTMLTableCellElement>(amount);
   return (
-    <TableRow isOpen={isSelected} onClick={(event) => isOnControl(event) || sell.select(line)}>
+    <TableRow
+      isOpen={isSelected}
+      isLatest={isLatest}
+      onClick={(event) => isOnControl(event) || sell.select(line)}
+    >
       <TableCell isLead>
         <LineProduct line={line} />
       </TableCell>
       <TableCell>
         <Stepper
           class={styles.qty}
+          data-shortcut="sell.quantity"
           value={formatDecimal(line.quantity)}
           unit={unitLabel(sell.productOf(line))}
           onStep={(direction) => sell.step(line, direction)}
@@ -57,17 +81,7 @@ export const LineRow = ({ line, isSelected }: LineRowProps): JSX.Element => {
         {amount}
       </TableCell>
       <TableCell>
-        <span class={styles.acts}>
-          <Button
-            variant="plain"
-            size="sm"
-            isIcon
-            label="Sacar"
-            tip="Sacar de la venta"
-            icon="trash-2"
-            onClick={() => sell.remove(line)}
-          />
-        </span>
+        <RemoveButton line={line} />
       </TableCell>
     </TableRow>
   );

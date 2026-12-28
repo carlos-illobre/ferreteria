@@ -12,12 +12,13 @@ export interface ReceiptIdleProps {
   title: string;
   hint: string;
   spend: AiSpend;
+  fileShortcut?: string | undefined;
   onFile: (file: File) => void;
 }
 
 const UNREAD_HINT = "La foto queda a la vista para cargar los datos";
 
-export const ReceiptIdle = ({ title, hint, spend, onFile }: ReceiptIdleProps): JSX.Element => (
+export const ReceiptIdle = ({ title, hint, spend, fileShortcut, onFile }: ReceiptIdleProps): JSX.Element => (
   <>
     <Tile icon="receipt-text" tone="muted" />
     <span class={styles.grow}>
@@ -29,7 +30,7 @@ export const ReceiptIdle = ({ title, hint, spend, onFile }: ReceiptIdleProps): J
       Sacarle una foto
     </PickFile>
     {!useViewport().isPhone.value && (
-      <PickFile accept="image/*" variant="plain" onFile={onFile}>
+      <PickFile accept="image/*" variant="plain" shortcut={fileShortcut} onFile={onFile}>
         <Icon name="upload" size="s" />
         Subir un archivo
       </PickFile>

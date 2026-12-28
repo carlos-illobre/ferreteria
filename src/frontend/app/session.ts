@@ -23,6 +23,7 @@ import {
   listenAccountRemoved,
   listenPermissionsChanged,
 } from "@features/login/api";
+import { forgetShortcuts } from "@domain/Shortcuts/myShortcuts";
 import { forgetKeptDrawing } from "@features/processes/forgetKeptDrawing";
 import { forgetKeptSale } from "@features/sell/keptSale";
 import type { Account, SignedInAccount } from "@shared/login/types";
@@ -89,6 +90,7 @@ const leaveRemoved = async (): Promise<void> => {
   dropWaiting();
   forgetKeptSale();
   forgetKeptDrawing();
+  forgetShortcuts();
   await forgetCatalog();
   if (isTopPage()) toIngreso();
 };
@@ -167,6 +169,7 @@ const signOut = (): void => {
   dropFailures();
   forgetKeptSale();
   forgetKeptDrawing();
+  forgetShortcuts();
   void forgetCatalog();
   void sendWaiting()
     .then(deleteSession)

@@ -18,8 +18,8 @@ export const LinesTable = (): JSX.Element => {
   const selected = sell.selected.value;
   return (
     <Table class={styles.lines} columns={columns}>
-      {sell.lines.value.map((line) => (
-        <LineRow key={line.productId} line={line} isSelected={line === selected} />
+      {sell.lines.value.map((line, index) => (
+        <LineRow key={line.productId} line={line} isSelected={line === selected} isLatest={index === 0} />
       ))}
     </Table>
   );

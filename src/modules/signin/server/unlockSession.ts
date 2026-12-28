@@ -10,7 +10,7 @@ import type { SigninEnv } from "./signinSetup";
 import type { SigninState } from "./signinState";
 
 export const unlockSession = async <E extends SigninEnv>(
-  { setup, attempts, challenges }: SigninState<E>,
+  { setup, attempts, challenges, fingerprints }: SigninState<E>,
   c: Context<E>,
   response: AuthenticationResponseJSON,
 ): Promise<{ isUnlocked: true }> => {
@@ -30,6 +30,7 @@ export const unlockSession = async <E extends SigninEnv>(
     attempts.fail(c);
     throw new SigninError(403, "fingerprint_rejected", "The fingerprint was not accepted.");
   }
+  fingerprints.add(c, session.userId);
   await fingerprintCheck.save({ setup, c }, session, { passkeyId: response.id, counter });
   return { isUnlocked: true };
 };

@@ -17,11 +17,13 @@ const { phoneSessionDays, computerSessionDays, confirmationMinutes, freshProofMi
 const { passkeyChallengeMinutes, computerCodeSeconds, computerCodesPerNetwork, computerCodesInAll } =
   securityLimits;
 const { confirmCodesPerAccount, challengesPerCode } = securityLimits;
-const { signInFailures, signInFailureMinutes, googleReturnMinutes, clockToleranceMinutes } = securityLimits;
+const { signInFailures, signInFailureMinutes, googleReturnMinutes } = securityLimits;
+const { fingerprintsPerAccount, fingerprintMinutes, clockToleranceMinutes } = securityLimits;
 
 const signinSetup: SigninSetup<AppEnv> = {
   dbOf: (c) => c.var.db,
   clockOf: (c) => c.var.clock(),
+  elapsedMsOf: () => performance.now(),
   newId,
   accounts: {
     ofGoogle: async (c, { email, name }) => {
@@ -68,7 +70,8 @@ const signinSetup: SigninSetup<AppEnv> = {
     ...{ phoneSessionDays, computerSessionDays, confirmationMinutes, freshProofMinutes },
     ...{ passkeyChallengeMinutes, computerCodeSeconds, computerCodesPerNetwork, computerCodesInAll },
     ...{ confirmCodesPerAccount, challengesPerCode },
-    ...{ signInFailures, signInFailureMinutes, googleReturnMinutes, clockToleranceMinutes },
+    ...{ signInFailures, signInFailureMinutes, googleReturnMinutes },
+    ...{ fingerprintsPerAccount, fingerprintMinutes, clockToleranceMinutes },
   },
 };
 

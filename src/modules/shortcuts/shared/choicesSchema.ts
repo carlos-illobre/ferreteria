@@ -4,7 +4,8 @@ import * as v from "valibot";
 import { whyNotAllowed } from "./allowed";
 import { normalizeCombo } from "./combo";
 
-export const maxChoices = 200;
+// Room for a table of up to 100 actions (S11 SRV-1).
+export const maxChoices = 100;
 
 const choiceSchema = v.object({
   // «place.action».

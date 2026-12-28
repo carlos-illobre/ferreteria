@@ -28,6 +28,7 @@ import { enterComputer } from "./enterComputer";
 import { fingerprintOptions } from "./fingerprintOptions";
 import { findSession } from "./findSession";
 import { finishGoogle, startGoogle } from "./googleSignIn";
+import { createGoodFingerprints } from "./goodFingerprints";
 import { lastPasskeyAt } from "./lastPasskeyAt";
 import { saveFingerprint } from "./saveFingerprint";
 import { sessionCheck } from "./sessionCheck";
@@ -81,6 +82,7 @@ export const createSignin = <E extends SigninEnv>(setup: SigninSetup<E>): Signin
     attempts: createAttempts(setup),
     challenges: createChallenges(setup.limits),
     codes: createComputerCodes(setup),
+    fingerprints: createGoodFingerprints(setup),
   };
   return {
     sessionCheck: sessionCheck(setup),

@@ -77,6 +77,7 @@ const Foot = (props: {
 }): JSX.Element => (
   <OverlayFoot back={{ label: "Cancelar", onClick: props.onClose }}>
     <Button
+      data-shortcut="window.main"
       variant="primary"
       icon="shield-check"
       isDisabled={!props.canSave}

@@ -3351,7 +3351,7 @@ graph LR
 - **Pruebas:** hasta ocho letras por pantalla, sin choques ni teclas prohibidas; nadie guarda atajos de otra persona; los
   topes; quitar la cuenta los borra; queda en la actividad.
 
-**Z4 · Las letras sobre los botones** (RF-TE-21 a RF-TE-25, RF-TE-27, RF-TE-37; ADR-0058 §3 y §4) — M · pendiente
+**Z4 · Las letras sobre los botones** (RF-TE-21 a RF-TE-25, RF-TE-27, RF-TE-37; ADR-0058 §3 y §4) — M · hecha
 - **Depende de:** J7, Z2 y Z3.
 - **Dueña de:** `data-shortcut` en los botones de cada pantalla, las letras a la vista y prender `shortcuts` en
   `src/frontend/app/keyboard/`.
@@ -3378,6 +3378,21 @@ graph LR
   Hallazgos `SRV-n` y `UI-n`, con gravedad y cómo reproducirlos.
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
   aceptó de forma explícita.
+- **Servidor: hecha.** Corregidos, cada uno con su prueba:
+  - SRV-1 (media): cualquier cuenta llenaba el disco guardando atajos. Topes por cuenta a todo lo que se guarda sin
+    un permiso (RNF-30), hasta 100 teclas y un solo cambio por guardado en la actividad (ADR-0058 §5);
+  - SRV-2 (baja): un guardado que llegaba mientras se quitaba la cuenta quedaba. Se rechaza, y al volver a autorizarla
+    no vuelve nada;
+  - SRV-4 (falta de prueba): nada fallaba si los atajos dejaban de borrarse con la cuenta, al quitarla o al restaurar;
+  - SRV-5 (baja): si el reloj del servidor se adelantaba y volvía, los topes quedaban trabados. Lo mismo el límite de
+    intentos de ingreso (ahora cuenta el tiempo que pasó de verdad) y los permisos recién perdidos (RF-AU-11). Y nada que dure minutos (código del QR, desafío, confirmación,
+    prueba reciente, estado de Drive, precio aprobado) vive más por ese salto: la confirmación de entonces se borra la primera vez que se ve;
+  - SRV-6 (baja): pasado el tope de huellas se podía esperar casi una hora; ahora, 10 minutos como mucho;
+  - CLK-1 a CLK-10: lo que un salto del reloj del servidor hacía con lo que se borra por su edad, las copias, las
+    ventas reintentadas y las sesiones (RNF-33, con sus límites conocidos; ADR-0048 §6 y §7).
+
+  Aceptado por el responsable (2026-12-28): SRV-3 (baja), restaurar una copia le devuelve los atajos y las
+  preferencias de antes a quien se sacó y se volvió a autorizar después de ella (ADR-0048 §12).
 - **A mano, el responsable, en la notebook del local:** la prueba de teclas y usar la aplicación solo con el teclado.
 
 ## Acciones del responsable

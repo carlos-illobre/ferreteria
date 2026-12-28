@@ -24,13 +24,14 @@ const useOpenFile = (product: Product): (() => void) => {
 // Adding to the sale asks for «Vender»; to the order, for «Pedidos».
 export const SideFoot = ({ product }: SideProductProps): JSX.Element => (
   <>
-    {canDo("sell.charge") && <AddToSaleButton productId={product.id} />}
+    {canDo("sell.charge") && <AddToSaleButton productId={product.id} shortcut="catalog.sell" />}
     <div class={styles.links}>
       {canDo("orders.manage") && (
         <Button
           variant="plain"
           size="sm"
           icon="clipboard-plus"
+          data-shortcut="catalog.order"
           onClick={() => addToOrder({ product, isNamed: true })}
         >
           {`Sumar al pedido de ${product.supplier}`}

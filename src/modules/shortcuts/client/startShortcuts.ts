@@ -4,7 +4,7 @@
 import { comboOf } from "../shared/combo";
 import type { Choice, ShortcutPlace } from "../shared/types";
 import { type ActiveShortcuts, createActive, type ShownKey } from "./activeShortcuts";
-import { isCapturing } from "./captureKey";
+import { isCapturing } from "./capturing";
 
 export interface ShortcutsSetup {
   // Read on each key: the shortcuts are only for the computer.
