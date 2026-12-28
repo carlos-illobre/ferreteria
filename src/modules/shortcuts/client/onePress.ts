@@ -6,14 +6,14 @@ import type { ShortcutsSetup } from "./startShortcuts";
 // A screen or a window that just appeared: whatever is pressed was meant for what was there before. Also the same key
 // again on the same button.
 const newMs = 600;
-// The same key on the next row: only a double tap, so one row after another can go.
+// The same key where the table says it goes on one row after another: only a double tap.
 const doubleTapMs = 250;
 
 export interface Click {
   combo: string;
   // The event's own time.
   at: number;
-  isOfRow: boolean;
+  isInARow: boolean;
 }
 
 export interface OnePress {
@@ -40,7 +40,7 @@ const watchChanges = (place: () => string, onChange: (isNew: boolean) => void): 
 
 export const createOnePress = ({ place }: Pick<ShortcutsSetup, "place">, signal: AbortSignal): OnePress => {
   let last: Click | null = null;
-  let changedAt = 0;
+  let changedAt = -Infinity;
   let isNew = false;
   const look = watchChanges(place, (isNewOne) => {
     changedAt = performance.now();
@@ -54,13 +54,13 @@ export const createOnePress = ({ place }: Pick<ShortcutsSetup, "place">, signal:
   // Who writes, clicks or chooses with Enter has seen what there is now.
   const onSeen = (event: Event): void => {
     if (event.type === "keydown" && (event as KeyboardEvent).key !== "Enter") return;
-    changedAt = 0;
+    changedAt = -Infinity;
     last = null;
   };
   for (const type of ["input", "mousedown", "keydown"])
     addEventListener(type, onSeen, { signal, capture: true });
-  const isAgain = ({ at, isOfRow }: Click, before: Click): boolean => {
-    if (isOfRow) return at - before.at < doubleTapMs;
+  const isAgain = ({ at, isInARow }: Click, before: Click): boolean => {
+    if (isInARow) return at - before.at < doubleTapMs;
     const isQuick = at - Math.max(before.at, changedAt) < newMs;
     // Pressed again and again, it goes on being the same press.
     before.at = at;

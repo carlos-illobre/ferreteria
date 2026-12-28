@@ -84,6 +84,37 @@ test("in «Cargar ventas en papel» the cursor never leaves the window over the 
   await expect(box).toBeFocused();
 });
 
+test("in «Cargar ventas en papel» the list stays if the cursor comes back before it closes", async ({
+  page,
+}) => {
+  await openWithKeyboard(page, "/sales");
+  await page.getByRole("button", { name: "Cargar ventas en papel" }).focus();
+  await page.keyboard.press("Enter");
+  const box = page.getByRole("combobox").first();
+  await settled(page);
+  await box.fill("cinta");
+  const suggestion = page.getByRole("option").first();
+  await suggestion.waitFor();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(suggestion).toBeFocused();
+  await settled(page);
+  await expect(suggestion).toBeFocused();
+});
+
+test("what the keyboard draws is asked for again if it could not be loaded", async ({ page }) => {
+  let isDown = true;
+  await page.route("**/KeyboardDrawings-*.js", (route) => (isDown ? route.abort() : route.continue()));
+  await openWithKeyboard(page, "/sell");
+  await page.keyboard.press("Alt+b");
+  await settled(page);
+  isDown = false;
+  await page.keyboard.down("Alt");
+  await expect(page.locator("[data-shortcut-letter]").first()).toBeVisible();
+  await page.keyboard.up("Alt");
+});
+
 test("a shortcut right after the menu's letter finds its section open", async ({ page }) => {
   await openWithKeyboard(page, "/sell");
   await page.keyboard.press("Alt+0");

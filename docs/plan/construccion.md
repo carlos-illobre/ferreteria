@@ -3378,6 +3378,31 @@ graph LR
   Hallazgos `SRV-n` y `UI-n`, con gravedad y cómo reproducirlos.
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
   aceptó de forma explícita.
+- **Pantallas: corregidos,** cada uno con su prueba:
+  - UI-1 (alta): el mismo atajo apretado dos veces seguidas hacía dos cosas: cobraba, pagaba otra factura o cerraba la caja
+    en cero. Ahora hace una (RF-TE-13), y cerrar la caja pide Enter, por decisión del responsable (#395);
+  - UI-2 (alta): «Salir» en Configuración dejaba la venta y el catálogo con sus costos en el navegador (#393);
+  - UI-3 (alta) y NEW-3 (media): el atajo de un renglón actuaba sobre otro (#395);
+  - UI-4 (media): Enter, una letra o un atajo apretaban un botón que estaba guardando (#394 y #395);
+  - UI-5 (media): el pedido salía antes de guardar el descuento recién escrito (#395);
+  - UI-6 (media): un lector de códigos que escribe un espacio apretaba el botón con el cursor (#394);
+  - UI-7 (baja): un código leído elegía opciones en el menú y en «Otras cosas», o quedaba como cantidad en Inventario (#394);
+  - UI-8 (baja): «Otras cosas» seguía abierta al cambiar de pantalla (#394);
+  - UI-9 y UI-10 (bajas): «Deshacer» después de «Salir» volvía a dejar las teclas en la computadora, y su copia aceptaba
+    teclas que no se pueden elegir (#395);
+  - UI-11 (baja): soltar Alt con la letra apretada escribía en la caja (#395); una ventana se podía usar debajo de «Se cerró
+    la sesión» (#393); y con 1.000 renglones las teclas tardaban. Mejoró (#394): cada cambio de la página, de 4,9 ms a 0,02;
+    una flecha, de unos 50 a unos 20. Lo que queda se deja así, medido;
+  - NEW-1 (media): la espera de UI-1 perdía teclas al trabajar rápido (#395);
+  - NEW-2 (baja): una letra del menú se perdía si enseguida se apretaba otra tecla (#394);
+  - NEW-5 (baja): en «Cargar ventas en papel», la lista se cerraba con el cursor adentro y Tab salía de la ventana
+    (#394 y #397);
+  - NEW-10 (baja): si lo que dibuja el teclado no se podía bajar una vez, no aparecía hasta recargar (#397);
+  - NEW-11 (baja): un doble toque lento pagaba dos facturas o cancelaba dos pedidos (#397).
+- **Pantallas: en #396,** que las cierra. NEW-4 (media): con dos pestañas, «Salir» dejaba el catálogo. NEW-6 (media): la
+  sesión volvía sola si se salía antes de saber quién entró. NEW-7 (media, anterior al teclado): se perdía una venta cobrada
+  en otra pestaña. NEW-8 y NEW-9 (bajas): una respuesta tardía de «Salir» borraba la sesión de quien entraba después, y los
+  navegadores sin turnos entre pestañas.
 - **A mano, el responsable, en la notebook del local:** la prueba de teclas y usar la aplicación solo con el teclado.
 
 ## Acciones del responsable

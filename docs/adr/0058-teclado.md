@@ -103,6 +103,7 @@ interface ShortcutAction {
   name: string;               // what the list says
   keys: string | null;        // "Alt+P"; null: «Sin tecla»
   isOfRow?: boolean;          // its button is looked for in the row
+  isInARow?: boolean;         // done on one row after another on purpose: only a double tap is one too many
   isHarmless?: boolean;       // pressed twice by mistake it breaks nothing: it never waits
   isToButton?: boolean;       // no undo nor confirmation: the cursor goes to the button, Enter does it
   run?: () => void;           // only what has no button (go to the menu, «Otras cosas», undo)
@@ -122,8 +123,8 @@ startShortcuts(setup) → stop()
   apagado o guardando (`aria-busy`), no hace nada. Una ventana que se está cerrando (`inert`) ya no cuenta.
 - **Dos veces por error es una** (`onePress.ts`, con todos los números). Solo frena clics: lo que mueve el cursor,
   «Deshacer», el menú y las pestañas pasan siempre. Después de un atajo, una pantalla o una ventana que aparece no recibe
-  clics por 600 ms, contados desde que está, aunque tarde en llegar. La misma tecla espera 600 ms, o 250 ms si es de un
-  renglón. Escribir, hacer clic con el mouse o apretar Enter termina la espera.
+  clics por 600 ms, contados desde que está, aunque tarde en llegar. La misma tecla espera 600 ms, o 250 ms si saca
+  renglones (`isInARow`): pagar o cancelar dos seguidos por error es peor que esperar. Escribir, hacer clic con el mouse o apretar Enter termina la espera.
 - **Antes del clic** saca el cursor de la caja y lo devuelve: la caja guarda lo escrito una vez, como con el mouse.
 - **En una ventana,** Alt + P toca su botón `data-shortcut="window.main"`. Si ese botón es la única protección, lleva
   además `data-shortcut-ask` y solo recibe el cursor. También lo lleva «Cerrar la caja», que tiene «Deshacer».

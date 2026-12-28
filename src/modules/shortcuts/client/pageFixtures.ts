@@ -17,7 +17,7 @@ export const tableOf = (done: string[]): ShortcutPlace[] => [
       { id: "notes.find", name: "Find", keys: "Alt+B" },
       { id: "notes.save", name: "Save", keys: "Alt+P" },
       { id: "notes.discard", name: "Discard", keys: "Alt+L", isToButton: true },
-      { id: "notes.delete", name: "Delete", keys: "Alt+X", isOfRow: true },
+      { id: "notes.delete", name: "Delete", keys: "Alt+X", isOfRow: true, isInARow: true },
       { id: "notes.print", name: "Print", keys: null },
     ],
   },

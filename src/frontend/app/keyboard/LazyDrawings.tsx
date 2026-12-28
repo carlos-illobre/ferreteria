@@ -7,9 +7,18 @@ import type { KeyboardDrawingsProps } from "./KeyboardDrawings";
 export const LazyDrawings = (props: KeyboardDrawingsProps): JSX.Element | null => {
   const [Drawings, setDrawings] = useState<ComponentType<KeyboardDrawingsProps> | null>(null);
   useEffect(() => {
-    const load = (): void =>
-      void import("./KeyboardDrawings").then((m) => setDrawings(() => m.KeyboardDrawings));
-    addEventListener("keydown", load, { once: true, capture: true });
+    let isLoading = false;
+    // If it fails (the connection went for a moment), the next key tries again.
+    const load = async (): Promise<void> => {
+      if (isLoading) return;
+      isLoading = true;
+      const loaded = await import("./KeyboardDrawings").catch(() => null);
+      isLoading = false;
+      if (!loaded) return;
+      removeEventListener("keydown", load, true);
+      setDrawings(() => loaded.KeyboardDrawings);
+    };
+    addEventListener("keydown", load, true);
     return () => removeEventListener("keydown", load, true);
   }, []);
   return Drawings && <Drawings {...props} />;

@@ -51,7 +51,7 @@ calendario.
   también el botón que tenga el cursor.
 - **RF-TE-13** `[SI]` **Una tecla mantenida no repite la acción:** Enter, la barra espaciadora y los atajos actúan una
   sola vez. Las flechas sí se repiten. Un atajo apretado dos veces por error hace una sola
-  cosa: la misma tecla espera 0,6 s, o 0,25 s si es de un renglón, y lo que recién aparece (una pantalla, una ventana)
+  cosa: la misma tecla espera 0,6 s, o 0,25 s si saca renglones, y lo que recién aparece (una pantalla, una ventana)
   no recibe otra por 0,6 s. Mover el cursor, «Deshacer», el menú y las pestañas no esperan nunca.
 - **RF-TE-14** `[OK]` **Un lector de códigos que escribe como teclado no aprieta botones:** un Enter que llega a menos
   de 50 ms de otro carácter no activa un botón. En una caja funciona como hoy. El MVP escanea con la cámara
