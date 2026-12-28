@@ -108,7 +108,7 @@ describe("readBook", { timeout: 20_000 }, () => {
     const [read] = await readBook(xlsxOf(sheet), "xlsx");
     expect(read?.rows).toEqual([["a"], [], [1]]);
     // One that says it starts at C3.
-    const lower = utils.aoa_to_sheet([["a", null, "b"]], { origin: "C3" });
+    const lower = utils.sheet_add_aoa(utils.aoa_to_sheet([]), [["a", null, "b"]], { origin: "C3" });
     lower["!ref"] = "C3:E3";
     const [from] = await readBook(xlsxOf(lower), "xlsx");
     expect(from?.rows).toEqual([["a", null, "b"]]);
