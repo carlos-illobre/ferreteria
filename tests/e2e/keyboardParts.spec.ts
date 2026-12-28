@@ -4,7 +4,8 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { create, element } from "./processesSteps";
 import { signedIn } from "./signedIn";
 
-const marked = (page: Page): Locator => page.locator("[data-marked]");
+// A list that closed plays its way out for a moment, inert: its mark is no longer one.
+const marked = (page: Page): Locator => page.locator("[data-marked]:not([inert] *)");
 const openWithKeyboard = async (page: Page, path: string): Promise<void> => {
   await signedIn(page, path);
   await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
@@ -42,12 +43,14 @@ test("a way to pay chosen with the arrows; Esc closes the list and the cursor co
 
 test("a card of the board, opened with Enter", async ({ page }) => {
   await openWithKeyboard(page, "/orders");
-  await page.getByRole("button", { name: "Tablero" }).click();
+  await page.getByText("Tablero", { exact: true }).click();
   await page.locator("[data-card]").first().waitFor();
   await page.keyboard.press("ArrowDown");
   const first = await marked(page).getAttribute("data-card");
   await page.keyboard.press("ArrowRight");
   await expect(marked(page)).not.toHaveAttribute("data-card", first ?? "");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/order\/./);
 });
 
 test("in Inventario the numbers write the count, and Enter with a row marked does not save it", async ({
@@ -55,7 +58,10 @@ test("in Inventario the numbers write the count, and Enter with a row marked doe
 }) => {
   await openWithKeyboard(page, "/count");
   await page.getByText("Contados hoy").waitFor();
+  // The screen opens with the cursor in its search box, where a number is text.
+  await page.getByRole("button", { name: "Borrar", exact: true }).focus();
   await page.keyboard.press("7");
+  await expect(page.getByText("7un.", { exact: true })).toBeVisible();
   await page.keyboard.press("ArrowDown");
   await expect(marked(page)).toHaveCount(1);
   await page.keyboard.press("Enter");
