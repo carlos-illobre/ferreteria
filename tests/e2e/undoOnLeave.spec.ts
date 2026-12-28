@@ -1,6 +1,6 @@
 // RNF-08 ADR-0027 §3 RF-GE-05 RF-US-10: «Salir» while a change still waits for its «Deshacer» (a recurring cost
 // confirmed in Costos fijos). It was already done for the person, so it goes first, while the session is theirs, and
-// only then the session ends; if it cannot go, its notice with «Reintentar» stays: nothing is lost silently.
+// only then the session ends; if it cannot go, its notice stays on Ingreso: nothing is lost silently.
 import { expect, test, type Page } from "@playwright/test";
 import { signedIn } from "./signedIn";
 
@@ -46,14 +46,15 @@ test("ADR-0027 §3: «Salir» manda antes lo que esperaba su «Deshacer» y desp
   await expect(page.getByRole("button", { name: "Reintentar" })).toHaveCount(0);
 });
 
-test("RF-GE-05 RF-US-10: si no se puede mandar al salir, el aviso queda con «Reintentar»: no se pierde sin avisar", async ({
+test("RF-GE-05 RF-US-10: si no se puede mandar al salir, el ingreso lo dice: no se pierde sin avisar", async ({
   page,
 }) => {
   const sent = posts(page);
   await page.route("**/api/expenses/confirm", (route) => route.abort("internetdisconnected"));
   await confirmAndLeave(page);
   await expect(page.getByText(/^No se pudo confirmar «/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
-  // Tried once more before the session closes, always with its key (S11 NEW-7).
-  await expect.poll(() => sent, { timeout: 20_000 }).toEqual([CONFIRM, CONFIRM, SIGN_OUT]);
+  // Nobody is in here: it only says so (S11 NEW-13).
+  await expect(page.getByRole("button", { name: "Reintentar" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Cerrar" })).toBeVisible();
+  await expect.poll(() => sent, { timeout: 20_000 }).toEqual([CONFIRM, SIGN_OUT]);
 });

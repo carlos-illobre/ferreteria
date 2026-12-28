@@ -42,17 +42,10 @@ describe.each([
     expect(entries(area)).toEqual([["other-site-key", "theirs"]]);
   });
 
-  it("S11 NEW-7: finds this build's keys that start so, without its prefix", () => {
-    fakeArea(name).setItem("/ramas/x/|unsent|3", "another build's");
-    value.write("unsent|1", "a");
-    value.write("ui-mode", "dark");
-    expect(value.keysOf("unsent|")).toEqual(["unsent|1"]);
-  });
-
   it("RF-US-14: without storage, it reads nothing and nothing breaks", () => {
     vi.stubGlobal(name, undefined);
     value.write("ui-mode", "dark");
     value.forgetAll();
-    expect([value.read("ui-mode"), value.keysOf("")]).toEqual([null, []]);
+    expect(value.read("ui-mode")).toBeNull();
   });
 });

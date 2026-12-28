@@ -1,5 +1,6 @@
 // The app's start: the HTTP client's settings, the session, the preferences, the frame's alerts and the first render.
 import { theme } from "@modules/ui-kit/client/theme/theme";
+import { firstTries } from "@lib/http/firstTries";
 import { httpSettings } from "@lib/http/httpSettings";
 import { isCancelledRequest } from "@lib/http/isCancelledRequest";
 import { toastSettings } from "@modules/ui-kit/client/ui/Toast/toastSettings";
@@ -10,8 +11,7 @@ import { App } from "./App";
 import { demoFrame } from "./demo/demoFrame";
 import { environment } from "./environment";
 import { watchInstallationLook } from "./installationLook";
-import { watchFrameAlerts } from "./frame/frameAlerts";
-import { keptPosts } from "./keptPosts";
+import { frameAlerts, watchFrameAlerts } from "./frame/frameAlerts";
 import { menuCounts } from "./menuCounts";
 import { restoreDeepLink } from "./restoreDeepLink";
 import { watchScreenErrors } from "./screenErrors";
@@ -34,10 +34,14 @@ httpSettings.confirmAgain = confirmAgain;
 toastSettings.isCancelled = isCancelledRequest;
 // S5 UI-1: what waits or failed is of the screen it was done on (the list a screen opens from): it goes with it.
 toastSettings.placeOf = screenPlace;
-// S11 NEW-7: what the person was told was done is not lost when they leave: no tab closes the session before it is sent,
-// and what is kept on the device is forgotten once saved.
-toastSettings.holdWhile = holdWhile;
-httpSettings.onSaved = keptPosts.forget;
+// S11 NEW-13: each action says whose it is, from when it is done; what failed is not sent again where nobody is in.
+httpSettings.whoActs = session.whoActs;
+toastSettings.canRetry = () => !frameAlerts.isFrameless.value;
+// S11 NEW-7: no tab closes the session before what the person was told was done is sent.
+toastSettings.holdWhile = (settled, key) => {
+  firstTries.whose(key);
+  holdWhile(settled);
+};
 // RF-AN-05: an uncaught error goes to Anomalías, from the first line on.
 watchScreenErrors(window);
 restoreDeepLink();

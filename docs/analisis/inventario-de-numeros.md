@@ -160,8 +160,8 @@ No se duplican: cada una los declara. Los de seguridad, en `securityLimits.ts`.
 
 | Número | Dónde | Hoy | Por qué no se expone |
 |---|---|---|---|
-| Tiempo que se guarda la respuesta de un pedido repetido (Idempotency-Key, ADR-0028 §6) | `src/backend/app/requestGuard.ts` (`keptMs`, de `deviceTimeDaysBefore`); el módulo, si nadie dice otra cosa, 24 h | 8 días | Corrección de los reintentos; menos repetiría una venta |
-| Espera máxima de cada paso al «Salir»: lo propio, lo de las otras pestañas y lo que quedó guardado (ADR-0027 §3) | `src/frontend/app/turns.ts` (`WAIT_MS`) | 5 s | Más es una sesión abierta de más; menos corta un guardado lento, que queda para cuando esa cuenta vuelva |
+| Horas que se guarda la respuesta de un pedido repetido (Idempotency-Key, ADR-0028 §6) | `src/modules/request-guard/server/idempotency.ts:15` (`defaultKeptMs`) | 24 h | Corrección de los reintentos; menos repetiría una venta |
+| Espera máxima de cada paso al «Salir»: lo propio y lo de las otras pestañas (ADR-0027 §3) | `src/frontend/app/turns.ts` (`WAIT_MS`) | 5 s | Más es una sesión abierta de más; menos corta un guardado lento |
 | Minutos que vale la aprobación del precio al cobrar (RF-PR-13) | `src/backend/sell/priceApproval.ts:10` | 10 min | Se deriva de «Deshacer» más «Reintentar»; dudoso: si «Deshacer» sube, tiene que seguir cubriéndolo |
 | Segundos entre latidos del tiempo real (ADR-0030 §1) | `src/backend/app/events.ts:35` | 50 s | Lo pide la red móvil, no el negocio |
 | Horas que se guarda una foto subida y nunca usada (RNF-27) | `src/backend/daily/unusedImages.ts:9` | 24 h | Tiene que superar el tiempo entre subir y guardar |

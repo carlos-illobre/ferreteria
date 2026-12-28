@@ -24,8 +24,6 @@ export interface ToastFailure {
   isClosable?: boolean;
   // Where it was done (toastSettings.placeOf, S5 UI-1).
   place?: string;
-  // Its Idempotency-Key, when it is an operation the host keeps if the person leaves (unsaved.ts).
-  key?: string;
 }
 
 export interface ToastAction {

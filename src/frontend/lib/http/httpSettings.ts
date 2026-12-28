@@ -13,8 +13,8 @@ export interface HttpSettings {
   // RF-US-29: asks the person to confirm who acts when the server keeps an action until then (403 confirm_needed);
   // resolves true once they did, so the action is repeated as it was, or false when they cancelled it.
   confirmAgain: (() => Promise<boolean>) | null;
-  // S11 NEW-7: an action was saved, by its key: the app no longer keeps it.
-  onSaved: ((key: string) => void) | null;
+  // S11 NEW-13: who is in on this page (accountMark), nobody once they left; null until it is known.
+  whoActs: () => string | null;
 }
 
 export const httpSettings: HttpSettings = {
@@ -23,5 +23,5 @@ export const httpSettings: HttpSettings = {
   signInAgain: null,
   onAccountRemoved: null,
   confirmAgain: null,
-  onSaved: null,
+  whoActs: () => null,
 };

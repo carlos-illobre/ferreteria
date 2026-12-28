@@ -109,7 +109,7 @@ const routesOf = (signin: Signin<SigninEnv>, actedBy: TestHost["actedBy"]): Hono
     .post("/confirm/fingerprint", async (c) =>
       c.json(await signin.confirmByFingerprint(c, await c.req.json())),
     )
-    .post("/out", async (c) => c.json(await signin.signOut(c)));
+    .post("/out", async (c) => c.json(await signin.signOut(c, c.req.query("ref"))));
 
 const cookieOf = (response: Response): string =>
   String(response.headers.getSetCookie()[0]).replace(/;.*/, "");

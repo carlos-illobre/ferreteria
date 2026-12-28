@@ -1,14 +1,11 @@
 // RNF-29 CU-01 (S11 NEW-4): who is in now, and the end of a session. The session the person left (leftSession) is nobody's
 // in this browser, though the server has not closed it yet: whoever finds it, in any tab, waits for the one that is closing
 // it and closes it if that one could not (it was shut, there was no network), and answers as without a session. Before
-// closing it, what every tab had told the person was done goes to the server, for a bounded time (S11 NEW-7); what could
-// not go is kept for that account (keptPosts).
+// closing it, what every tab had told the person was done goes to the server, for a bounded time (S11 NEW-7).
 import { HttpError } from "@lib/http/HttpError";
 import { deleteSession, getAccount } from "@features/login/api";
 import { leftSession } from "@features/login/leftSession";
-import { accountMark } from "@domain/KeptForPerson/accountMark";
 import type { SignedInAccount } from "@shared/login/types";
-import { keptPosts } from "./keptPosts";
 import { allSent, inTurn, within } from "./turns";
 
 const TURN = "leaving";
@@ -28,12 +25,18 @@ const askAccount = async (): Promise<SignedInAccount> => {
   }
 };
 
+// Only that one: the server closes none but the one named, so whoever came in meanwhile stays in. Without asking first who
+// is in: the sign-out goes even if that cannot be answered (S11 NEW-17). It never fails: the next accountNow tries again.
+const closeLeft = async (): Promise<void> => {
+  const left = leftSession.which();
+  if (left) await deleteSession(left.ref).then(leftSession.closed, () => undefined);
+};
+
 const finishLeaving = async (): Promise<SignedInAccount> => {
-  // Asked again in its turn: someone may have come in meanwhile, with another session, which is not to be closed.
+  // Asked again in its turn: someone may have come in meanwhile, with another session.
   const account = await askAccount();
   if (!isLeft(account)) return account;
-  await within(keptPosts.send(accountMark(account.account.email)));
-  await deleteSession().then(leftSession.closed, () => undefined);
+  await closeLeft();
   throw nobody();
 };
 
@@ -42,23 +45,12 @@ export const accountNow = async (): Promise<SignedInAccount> => {
   return isLeft(account) ? inTurn(TURN, finishLeaving) : account;
 };
 
-export interface Leaving {
-  // undefined: the app did not know yet who was in (S11 NEW-6).
-  ref: string | null | undefined;
-  // Whose is what was kept.
-  who: string | null;
-  // This tab's own operations, on their way.
-  sent: Promise<void>;
-}
-
-// It never fails: a session that could not be closed is closed by the next accountNow. Whoever leaves is told what did
-// not go, also from another tab.
-export const endSession = async ({ ref, who, sent }: Leaving): Promise<void> => {
+// The session's ref (undefined: the app did not know yet who was in, S11 NEW-6) and this tab's own operations, on their way.
+export const endSession = async (ref: string | null | undefined, sent: Promise<void>): Promise<void> => {
   leftSession.leave(ref);
   await inTurn(TURN, async () => {
     await within(sent);
     await allSent();
-    await finishLeaving();
-  }).catch(() => undefined);
-  if (who !== null) keptPosts.say(who);
+    await closeLeft();
+  });
 };

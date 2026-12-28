@@ -3,19 +3,15 @@
 // Against the mocks, no page.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as api from "@features/login/api";
-import { accountMark } from "@domain/KeptForPerson/accountMark";
 import { leftSession } from "@features/login/leftSession";
 import { memoryStorage } from "@modules/ui-kit/client/storage/memoryStorage";
 import type { SignedInAccount } from "@shared/login/types";
 import { HttpError } from "@lib/http/HttpError";
 import { accountNow, endSession } from "./accountNow";
 import { fakeLocks } from "./turnsFixtures";
-import { keptPosts } from "./keptPosts";
 import { holdWhile } from "./turns";
 
 vi.mock("@features/login/mocks/api", { spy: true });
-
-vi.mock("./keptPosts", () => ({ keptPosts: { send: vi.fn(async () => undefined), say: vi.fn() } }));
 
 const EMAIL = "usuario1@ejemplo.com";
 const offline = { kind: "offline" as const, status: 0, code: null, message: "" };
@@ -36,7 +32,7 @@ const serverHas = (sessionRef: string | null): SignedInAccount => {
   return account;
 };
 const noNetwork = (): void => void vi.mocked(api.deleteSession).mockRejectedValueOnce(new Error("offline"));
-const leaving = { who: "me", sent: Promise.resolve() };
+const allDone = Promise.resolve();
 const isNobody = { kind: "sessionExpired", code: null };
 
 beforeEach(() => {
@@ -47,7 +43,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
   vi.mocked(api.deleteSession).mockReset();
-  vi.mocked(keptPosts.send).mockImplementation(async () => undefined);
 });
 
 describe("the session the person left", () => {
@@ -56,7 +51,7 @@ describe("the session the person left", () => {
     vi.mocked(api.deleteSession).mockImplementation(async () => gone());
     let send = (): void => undefined;
     const sent = new Promise<void>((resolve) => (send = resolve));
-    const ended = endSession({ ref: "left", who: "me", sent });
+    const ended = endSession("left", sent);
     const other = expect(accountNow()).rejects.toMatchObject(isNobody);
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(api.deleteSession).not.toHaveBeenCalled();
@@ -65,37 +60,32 @@ describe("the session the person left", () => {
     expect(api.deleteSession).toHaveBeenCalledTimes(1);
   });
 
-  it("S11 NEW-7: what another tab has on its way, and what is kept of theirs, goes before the session does", async () => {
+  it("S11 NEW-7: what another tab has on its way goes before the session does", async () => {
     serverHas("left");
     let settle = (): void => undefined;
-    holdWhile(new Promise((resolve) => (settle = resolve)));
-    const order: string[] = [];
-    vi.mocked(keptPosts.send).mockImplementation(async (who) => void order.push(who));
-    vi.mocked(api.deleteSession).mockImplementation(async () => void order.push("closed"));
-    const ended = endSession({ ref: "left", ...leaving });
+    holdWhile(new Promise<void>((resolve) => (settle = resolve)));
+    const ended = endSession("left", allDone);
     await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(order).toEqual([]);
+    expect(api.deleteSession).not.toHaveBeenCalled();
     settle();
     await ended;
-    expect(order).toEqual([accountMark(EMAIL), "closed"]);
-    // Whoever leaves is told what could not go.
-    expect(keptPosts.say).toHaveBeenCalledExactlyOnceWith("me");
+    // Named, so the server closes no other.
+    expect(api.deleteSession).toHaveBeenCalledExactlyOnceWith("left");
   });
 
   it("S11 NEW-6: «Salir» before knowing who is in: whichever session answers next is the one left, until closed or someone signs in", async () => {
     const mine = serverHas("mine");
     noNetwork();
-    await endSession({ ref: undefined, who: null, sent: leaving.sent });
-    expect(keptPosts.say).not.toHaveBeenCalled();
+    await endSession(undefined, allDone);
     await expect(accountNow()).rejects.toMatchObject(isNobody);
     // Closed: the next one is another.
     await expect(accountNow()).resolves.toBe(mine);
     noNetwork();
-    await endSession({ ref: undefined, who: null, sent: leaving.sent });
+    await endSession(undefined, allDone);
     leftSession.comeBack();
     await expect(accountNow()).resolves.toBe(mine);
     noNetwork();
-    await endSession({ ref: undefined, who: null, sent: leaving.sent });
+    await endSession(undefined, allDone);
     gone();
     await expect(accountNow()).rejects.toMatchObject({ status: 401 });
     await expect(accountNow()).rejects.toMatchObject({ status: 401 });
@@ -103,19 +93,27 @@ describe("the session the person left", () => {
     await expect(accountNow()).resolves.toMatchObject({ sessionRef: "mine" });
   });
 
-  it("S11 NEW-4: somebody signed in while the one who left was still leaving: theirs is not closed", async () => {
-    const mine = serverHas("mine");
-    await endSession({ ref: "left", ...leaving });
-    expect(api.deleteSession).not.toHaveBeenCalled();
-    vi.mocked(api.getAccount).mockRejectedValueOnce(new HttpError({ ...offline }));
+  it("S11 NEW-17: the sign-out goes even if the server cannot say who is in", async () => {
+    vi.mocked(api.getAccount).mockRejectedValue(new HttpError(offline));
+    await endSession("left", allDone);
+    expect(api.deleteSession).toHaveBeenCalledExactlyOnceWith("left");
     await expect(accountNow()).rejects.toMatchObject({ kind: "offline" });
-    await expect(accountNow()).resolves.toBe(mine);
+  });
+
+  it("S11 NEW-8: somebody signed in before the session could be closed: there is none left to close", async () => {
+    let send = (): void => undefined;
+    const ended = endSession(undefined, new Promise<void>((resolve) => (send = resolve)));
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    leftSession.comeBack();
+    send();
+    await ended;
+    expect(api.deleteSession).not.toHaveBeenCalled();
   });
 
   it("S11 NEW-4: it could not be closed: the next one that finds it closes it, or stays out all the same", async () => {
     serverHas("left");
     noNetwork();
-    await endSession({ ref: "left", ...leaving });
+    await endSession("left", allDone);
     noNetwork();
     await expect(accountNow()).rejects.toMatchObject(isNobody);
     await expect(accountNow()).rejects.toMatchObject(isNobody);
@@ -124,17 +122,18 @@ describe("the session the person left", () => {
 
   it("another session goes in, also one that came in while this waited its turn, and is not closed", async () => {
     const mine = serverHas("mine");
-    await endSession({ ref: "left", ...leaving });
+    await endSession("left", allDone);
     await expect(accountNow()).resolves.toBe(mine);
     vi.mocked(api.getAccount).mockResolvedValueOnce({ ...mine, sessionRef: "left" });
     await expect(accountNow()).resolves.toBe(mine);
-    expect(api.deleteSession).not.toHaveBeenCalled();
+    // The only one it asks to close is the one left.
+    expect(vi.mocked(api.deleteSession).mock.calls).toEqual([["left"]]);
   });
 
   it("RF-US-09: the phone's fingerprint brings the same session back", async () => {
     const same = serverHas("left");
     noNetwork();
-    await endSession({ ref: "left", ...leaving });
+    await endSession("left", allDone);
     leftSession.comeBack();
     await expect(accountNow()).resolves.toBe(same);
   });
@@ -142,7 +141,7 @@ describe("the session the person left", () => {
   it("S11 NEW-4: one from before the sessions had a name stays out too, and a new one goes in", async () => {
     serverHas(null);
     noNetwork();
-    await endSession({ ref: null, ...leaving });
+    await endSession(null, allDone);
     await expect(accountNow()).rejects.toMatchObject(isNobody);
     const mine = serverHas("mine");
     await expect(accountNow()).resolves.toBe(mine);
@@ -152,7 +151,7 @@ describe("the session the person left", () => {
     vi.stubGlobal("navigator", {});
     serverHas("left");
     noNetwork();
-    await endSession({ ref: "left", ...leaving });
+    await endSession("left", allDone);
     await expect(accountNow()).rejects.toMatchObject(isNobody);
   });
 });

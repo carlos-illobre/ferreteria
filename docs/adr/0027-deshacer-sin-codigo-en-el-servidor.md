@@ -29,11 +29,13 @@ obligatorio en el MVP: se puede quitar si es caro. Hay dos tipos de acción con 
    Si la pestaña se oculta o se cierra, lo pendiente se manda en ese momento (`fetch` con `keepalive`).
    Con «Salir», lo pendiente **de todas las pestañas** se manda primero y después se cierra la sesión: cada operación sin
    terminar tiene un turno compartido (`navigator.locks`, `src/frontend/app/turns.ts`) y la pestaña que cierra la sesión
-   lo espera, como mucho 5 segundos. Antes de mandarla se guarda en el dispositivo el pedido (dirección, cuerpo, clave,
-   hora y de qué cuenta es, `src/frontend/app/keptPosts.ts`) y se borra al guardarse. Lo que no se pudo mandar queda con
-   su aviso y «Reintentar», y se manda solo cuando esa misma cuenta vuelve a entrar en ese dispositivo, con la **misma
-   clave**: el servidor la recuerda 8 días y no lo hace dos veces; pasados 7, no sale solo y decide la persona. Si entra
-   otra cuenta, no lo ve ni lo manda; si la cuenta se da de baja, se descarta.
+   lo espera, como mucho 5 segundos. Lo que había fallado se intenta una vez más. Lo que no se pudo mandar lo dice un aviso
+   en el ingreso, en la pestaña donde la persona salió, sin «Reintentar»: ahí no hay nadie. **No se guarda en el
+   dispositivo:** quien se siente después en esa compu podría cambiarlo, y saldría a nombre de otra persona.
+   Cada acción lleva de quién es desde que se hace (`X-Account`, una marca del correo); el servidor rechaza con 409
+   `account_changed` la que llega con la sesión de otra cuenta (`src/backend/app/sameAccount.ts`), así que un reintento o un
+   envío tardío nunca sale a nombre de quien entró después. Si entra otra cuenta en la misma página, o la cuenta se da de
+   baja, lo pendiente se descarta.
    Una sola función en el cliente, al lado de `saveWithUndo`.
 4. Si el envío diferido falla, aparece un aviso que no se cierra solo, con «Reintentar», aunque el
    usuario ya esté en otra tarea; lo pendiente queda en memoria mientras la aplicación esté abierta
@@ -46,9 +48,7 @@ obligatorio en el MVP: se puede quitar si es caro. Hay dos tipos de acción con 
 - **RNF-02:** ninguna pantalla aprobada cambia.
 
 ## Lo que se pierde
-- Lo que manda un archivo, o espera la respuesta de otra operación sin guardar, no se puede guardar en el dispositivo: si
-  al «Salir» no hay conexión, solo queda su aviso, en la pestaña donde la persona salió.
-- Un cobro que se manda días después cuenta en el día en que llega; la hora en que se hizo queda en la actividad.
+- Lo que no se pudo mandar al «Salir» se pierde, y se dice.
 - Una operación hecha justo antes de que la laptop se apague de golpe (sin ocultar la pestaña) se pierde.
   Es raro y se ve al instante (la venta no figura en Ventas del día).
 - Durante esos 5 s, otro dispositivo todavía no ve la operación.

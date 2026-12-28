@@ -16,7 +16,7 @@ export const within = (done: Promise<unknown>): Promise<void> =>
   Promise.race([done.then(nothing, nothing), new Promise<void>((resolve) => setTimeout(resolve, WAIT_MS))]);
 
 // Something of this tab is not on the server yet: the others wait for it before closing the session.
-export const holdWhile = (settled: Promise<void>): void =>
+export const holdWhile = (settled: Promise<unknown>): void =>
   void navigator.locks?.request(PENDING, { mode: "shared" }, () => settled);
 
 // Until no tab has anything on its way.

@@ -1,6 +1,7 @@
 // RNF-29 RF-US-24 (ADR-0047 §3; S1 UI-1, UI-2): what the device keeps and what the screen shows follow who is in
 // and what they may do now.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { accountMark } from "@domain/KeptForPerson/accountMark";
 import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
 import { catalogReader } from "@domain/DeviceCatalog/deviceCatalog";
 import { personValue } from "@domain/KeptForPerson/personValue";
@@ -11,9 +12,7 @@ import { waitingSends } from "@modules/ui-kit/client/ui/Toast/waitingSends";
 import type { PermissionId } from "@modules/access/shared/types";
 import type { SignedInAccount } from "@shared/login/types";
 import { answerConfirm, confirmAgain } from "./confirmAgain";
-import { accountMark } from "@domain/KeptForPerson/accountMark";
 import { followAccount } from "./followAccount";
-import { keptPosts } from "./keptPosts";
 import { frameAlerts } from "./frame/frameAlerts";
 import { screenReload } from "./screenReload";
 
@@ -152,15 +151,5 @@ describe("followAccount", () => {
     expect([toastList.value.length, waitingSends.size]).toEqual([2, 1]);
     followAccount({ email: first, permissions: new Set(seller) }, account(second, seller));
     expect([toastList.value, waitingSends.size, send.mock.calls]).toEqual([[], 0, []]);
-  });
-});
-
-describe("what the one before was told was done (S11 NEW-7)", () => {
-  it("is kept as theirs when another account comes in, and nobody else's page keeps anything", () => {
-    const keep = vi.spyOn(keptPosts, "keep");
-    followAccount(nobody, account(first, seller));
-    expect(keep).not.toHaveBeenCalled();
-    followAccount({ email: first, permissions: new Set(seller) }, account(second, seller));
-    expect(keep).toHaveBeenCalledExactlyOnceWith(accountMark(first));
   });
 });

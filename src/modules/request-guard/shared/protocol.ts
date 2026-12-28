@@ -5,6 +5,9 @@
 export const apiVersionHeader = "X-Api-Version";
 // A new UUID per action, the same one when the action is retried (ADR-0028 §6).
 export const idempotencyKeyHeader = "Idempotency-Key";
+// Whose action it is, as the page that did it knows (a mark the host gives and checks): one retried, or sent late, after
+// another account came in on that browser is refused, not done in the other one's name (S11 NEW-13).
+export const accountHeader = "X-Account";
 
 // Every refusal and failure answers this, with its HTTP status (ADR-0028 §7). A host may add fields of its own.
 export interface ErrorBody {

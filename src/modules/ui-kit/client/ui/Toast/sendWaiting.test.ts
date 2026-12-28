@@ -5,7 +5,7 @@ import { sendWaiting } from "./sendWaiting";
 import { sendWithUndo, type SendWithUndo } from "./sendWithUndo";
 import { toastList } from "./toastList";
 import { toastSettings } from "./toastSettings";
-import { unsaved } from "./unsaved";
+import { sendUnsaved, unsavedTexts } from "./sendUnsaved";
 import { waitingSends } from "./waitingSends";
 
 const operation = (name: string, send: (key: string) => Promise<unknown>): SendWithUndo => ({
@@ -60,10 +60,25 @@ describe("sendWaiting", () => {
     const count = (): void => void (settled += 1);
     const both = [sendWaiting().then(count), holdWhile.mock.calls[0]?.[0].then(count)];
     await vi.advanceTimersByTimeAsync(0);
-    expect([settled, unsaved().map(({ savedText }) => savedText)]).toEqual([0, ["Se guardó «Gas»"]]);
+    expect([settled, unsavedTexts()]).toEqual([0, ["No se pudo guardar «Gas»"]]);
     answer();
     await Promise.all(both);
-    expect([settled, send.mock.calls.length, unsaved()]).toEqual([2, 1, []]);
+    expect([settled, send.mock.calls.length, unsavedTexts()]).toEqual([2, 1, []]);
+  });
+
+  it("S11 NEW-7: leaving, what had failed is tried once more too: what is saved goes, the rest stays said", async () => {
+    let hasNetwork = false;
+    const send = vi.fn(async () => (hasNetwork ? {} : Promise.reject(new Error("offline"))));
+    sendWithUndo(operation("Agua", send));
+    await sendWaiting();
+    sendWithUndo(operation("Gas", async () => Promise.reject(new Error("refused"))));
+    hasNetwork = true;
+    await sendUnsaved();
+    expect(unsavedTexts()).toEqual(["No se pudo guardar «Gas»"]);
+    await sendUnsaved();
+    expect(unsavedTexts()).toEqual(["No se pudo guardar «Gas»"]);
+    // The same key: the server does it once.
+    expect(new Set(send.mock.calls.map(([key]: string[]) => key)).size).toBe(1);
   });
 
   it("ADR-0027 §3: with nothing waiting, it settles at once", async () => {

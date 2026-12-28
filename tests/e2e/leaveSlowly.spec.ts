@@ -103,12 +103,13 @@ test("S11 NEW-6: «Salir» antes de saber quién está: la respuesta que llega t
   });
   const asked = downloads(context);
   await signedIn(page, "/sell", e2eUnknownLeaverToken);
+  // It does not wait to know who is in (S11 NEW-17).
+  const closed = page.waitForResponse(SIGN_OUT);
   await page.locator('button[aria-haspopup="menu"][data-tip]').first().click();
   await page.getByRole("menuitem", { name: "Salir" }).click();
-  await isOut(page);
-  const closed = page.waitForResponse(SIGN_OUT);
-  answer();
   await closed;
+  await isOut(page);
+  answer();
   await page.waitForTimeout(1000);
   await isOut(page);
   expect(asked).toEqual([]);

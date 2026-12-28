@@ -163,7 +163,7 @@ export const saveCodeApproval: (
 export const saveCodeRefusal: (code: string) => Promise<void> = async () => undefined;
 
 // «Salir».
-export const deleteSession = async (): Promise<void> => undefined;
+export const deleteSession: (ref: string | null) => Promise<void> = async () => undefined;
 
 // RF-AU-10: there is no audit without the server.
 export const saveConfirmCancelled = async (): Promise<void> => undefined;

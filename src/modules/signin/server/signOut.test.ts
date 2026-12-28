@@ -18,3 +18,14 @@ it("CU-01: signing out deletes this session, and only it, and tells the host", a
   expect((await host.send("/me", cookie)).status).toBe(401);
   expect((await host.send("/me", phone.cookie)).status).toBe(200);
 });
+
+it("S11 NEW-8: a sign-out that names a session closes that one and no other", async () => {
+  const host = await testHost();
+  const { cookie } = await host.enter("u1", "computer");
+  const { ref } = await host.db.selectFrom("session").select("ref").executeTakeFirstOrThrow();
+  const other = await host.send("/out?ref=another", cookie, "POST");
+  expect([other.status, await other.json()]).toMatchObject([409, { code: "other_session" }]);
+  expect((await host.send("/me", cookie)).status).toBe(200);
+  expect((await host.send(`/out?ref=${ref}`, cookie, "POST")).status).toBe(200);
+  expect((await host.send("/me", cookie)).status).toBe(401);
+});

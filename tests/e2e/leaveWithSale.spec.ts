@@ -1,8 +1,8 @@
 // RF-GE-05 RNF-29 (S11 NEW-7): a sale charged in one tab and «Salir» in another before its 5 s go by: the sale is sent first
-// and only then the session closes; if it cannot go, whoever leaves sees its notice and the same account sends it, once,
-// when it comes back. The charge is answered here: the day's totals belong to other tests.
+// and only then the session closes; if it cannot go, whoever leaves is told, and it never goes in another account's name (S11
+// NEW-13). The charge is answered here: the day's totals belong to other tests.
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { e2eConfirmedToken, e2eSaleLeaverToken, e2eUnsentLeaverToken } from "./e2eSession";
+import { e2eProcessesEditToken, e2eSaleLeaverToken, e2eToken, e2eUnsentLeaverToken } from "./e2eSession";
 import { signedIn } from "./signedIn";
 
 const CHARGE = "**/api/sell/charge";
@@ -67,39 +67,39 @@ test("S11 NEW-7: la venta recién cobrada en otra pestaña se guarda antes de ce
   for (const tab of [page, other]) await isOut(tab);
   await expect.poll(() => order, { timeout: 20_000 }).toEqual(["/api/sell/charge", "/api/login/signOut"]);
   await expect(other.getByText(NOT_SAVED)).toHaveCount(0);
-  await page.reload();
-  await expect(page.getByText(NOT_SAVED)).toHaveCount(0);
 });
 
-test("S11 NEW-7: si no se puede mandar, el que sale lo ve y la venta se guarda una sola vez cuando esa cuenta vuelve", async ({
+test("S11 NEW-7: si no se puede mandar, el que sale lo ve donde salió; nada queda en el navegador y la sesión se cierra", async ({
   page,
   context,
 }) => {
   await context.route(CHARGE, (route) => route.abort("internetdisconnected"));
   const other = await chargedIn(page, e2eUnsentLeaverToken);
-  const keys = new Set<string | undefined>();
-  context.on("request", (request) => {
-    if (isCharge(request.url())) keys.add(request.headers()["idempotency-key"]);
-  });
   await leave(other);
   for (const tab of [page, other]) await isOut(tab);
   await expect(other.getByText(NOT_SAVED)).toBeVisible({ timeout: 20_000 });
-  await expect(other.getByRole("button", { name: "Reintentar" })).toBeVisible();
+  // At once: it does not wait for another notice to come or go.
+  expect(await other.getByRole("button", { name: "Reintentar" }).count()).toBe(0);
   await expect
     .poll(async () => (await other.request.get("/api/login/account")).status(), { timeout: 20_000 })
     .toBe(401);
+  const kept = await other.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
+  expect(kept).not.toMatch(/charge|cobro|unitPrice/);
+});
+
+test("S11 NEW-13: lo que quedó sin guardar de una cuenta no se guarda a nombre de la que entró después", async ({
+  page,
+  context,
+}) => {
+  await context.route(CHARGE, (route) => route.abort("internetdisconnected"));
+  const other = await chargedIn(page, e2eToken);
+  await expect(page.getByText(NOT_SAVED)).toBeVisible({ timeout: 20_000 });
+  // Someone else comes in on another tab of the same browser.
+  await signedIn(other, "/settings", e2eProcessesEditToken);
   await context.unroute(CHARGE);
-  await context.route(CHARGE, (route) => route.fulfill({ json: {} }));
-  await page.close();
-  const saved = other.waitForResponse(CHARGE);
-  await signedIn(other, "/settings", e2eConfirmedToken);
-  await saved;
-  await expect(other.getByText(/^Se guardó el cobro de/)).toBeVisible();
-  // The same one every time: the server does it once.
-  expect(keys.size).toBe(1);
-  let again = 0;
-  other.on("request", (request) => void (isCharge(request.url()) && (again += 1)));
-  await other.reload();
-  await other.getByText("Cómo se ve").waitFor();
-  expect(again).toBe(0);
+  const answered = page.waitForResponse(CHARGE);
+  await page.getByRole("button", { name: "Reintentar" }).click();
+  const response = await answered;
+  expect([response.status(), await response.json()]).toMatchObject([409, { code: "account_changed" }]);
+  await expect(page.getByText(NOT_SAVED)).toBeVisible();
 });

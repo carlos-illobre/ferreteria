@@ -15,8 +15,6 @@ export interface SaveOrRetryTexts {
   revert?: () => void;
   // Where it was done, when it fails later than that (sendWithUndo; S5 UI-1).
   place?: string;
-  // Its Idempotency-Key, likewise.
-  key?: string;
 }
 
 type Outcome = "saved" | "failed" | "cancelled";

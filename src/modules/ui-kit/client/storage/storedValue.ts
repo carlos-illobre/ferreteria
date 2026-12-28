@@ -10,8 +10,6 @@ export interface StoredValue {
   read: (key: string) => string | null;
   // null removes it.
   write: (key: string, value: string | null) => void;
-  // The keys this build kept that start so.
-  keysOf: (start: string) => string[];
   // Every key this build kept in this storage, and only those (RF-US-14 «Empezar de nuevo»).
   forgetAll: () => void;
 }
@@ -36,15 +34,6 @@ export const storedValue = (area: () => Storage): StoredValue => ({
       else area().setItem(PREFIX + key, value);
     } catch {
       // Without storage the value is not remembered.
-    }
-  },
-  keysOf: (start) => {
-    try {
-      return ownKeys(area())
-        .map((key) => key.slice(PREFIX.length))
-        .filter((key) => key.startsWith(start));
-    } catch {
-      return [];
     }
   },
   forgetAll: () => {

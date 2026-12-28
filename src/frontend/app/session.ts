@@ -6,8 +6,9 @@
 // comes from the server, with what they may do (ADR-0047 §4), asked again whenever it changes (RF-US-24).
 import { signal } from "@preact/signals";
 import { isTopPage } from "@lib/frame/isTopPage";
-import { HttpError } from "@lib/http/HttpError";
+import { dropFailures } from "@modules/ui-kit/client/ui/Toast/dropFailures";
 import { dropWaiting } from "@modules/ui-kit/client/ui/Toast/dropWaiting";
+import { sendUnsaved, unsavedTexts } from "@modules/ui-kit/client/ui/Toast/sendUnsaved";
 import { useViewport } from "@modules/ui-kit/client/ui/useViewport/useViewport";
 import { myPermissions } from "@domain/Access/myPermissions";
 import { canDo } from "@domain/Access/canDo";
@@ -15,19 +16,20 @@ import { accountMark } from "@domain/KeptForPerson/accountMark";
 import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
 import { isSessionSimulated, listenAccountRemoved, listenPermissionsChanged } from "@features/login/api";
 import { leftSession } from "@features/login/leftSession";
-import { googleResult } from "@modules/signin/shared/googleResult";
+import { nobodysAccount } from "@shared/login/nobodysAccount";
 import type { Account, SignedInAccount } from "@shared/login/types";
 import { accountNow, endSession } from "./accountNow";
 import { findScreen } from "./findScreen";
 import { followAccount } from "./followAccount";
 import { homeScreen } from "./homeScreen";
-import { keptPosts } from "./keptPosts";
+import { isOut } from "./isOut";
 import { menuCounts } from "./menuCounts";
 import { routePath } from "./routePath";
 import { screens } from "./screens";
-import { forgetWork, keepUnsaved, sendKept } from "./personsWork";
+import { forgetWork } from "./personsWork";
 import { signedOutElsewhere } from "./signedOutElsewhere";
 import { within } from "./turns";
+import { unsavedElsewhere } from "./unsavedElsewhere";
 
 const user = signal<Account["account"]>({ name: "", email: "", initials: "" });
 // Whether the first answer about the account came (or could not come): until then the frame draws no screen, so no
@@ -40,14 +42,6 @@ let leavings = 0;
 let loading: Promise<void> | null = null;
 let hasLoaded = false;
 const LOGIN = import.meta.env.BASE_URL;
-
-// Out: no session. The sample phone of the computer's Ingreso is the app in a frame: it stays where it is. An account
-// taken away leaves by itself (leaveRemoved), once the device forgot what it kept.
-const isOut = (error: unknown): boolean =>
-  error instanceof HttpError &&
-  error.kind === "sessionExpired" &&
-  error.code !== "account_removed" &&
-  isTopPage();
 
 // A screen without a session (Ingreso, Privacidad: RF-US-13) stays where it is.
 const toIngreso = (): void => {
@@ -65,18 +59,22 @@ const forgetPerson = (): void => {
 
 // S4 UI-17: «Salir» in another tab of this browser closed this session too: this tab leaves as well (not the sample
 // phone of the computer's Ingreso, the app in a frame), forgetting its own sale and drawing, which each tab keeps apart.
-// What it had told the person was done goes first, while the session is theirs: the tab where they left waits for it
-// (S11 NEW-7); meanwhile this one shows nothing.
+// What it had told the person was done goes first, while the session is theirs: the tab where they left waits for it, and
+// hears what could not go (S11 NEW-7); meanwhile this one shows nothing.
 const leaveToo = async (): Promise<void> => {
   if (!isTopPage()) return;
-  const sent = keepUnsaved();
+  const sent = sendUnsaved();
   forgetPerson();
   user.value = { name: "", email: "", initials: "" };
   isSettled.value = false;
   await within(sent);
+  otherTabs.tellUnsaved(unsavedTexts());
   toIngreso();
 };
-const otherTabs = signedOutElsewhere(LOGIN, () => void leaveToo());
+const otherTabs = signedOutElsewhere(LOGIN, {
+  leave: () => void leaveToo(),
+  unsaved: unsavedElsewhere.tell,
+});
 
 // RF-US-07: the computer's Ingreso with a session goes on to the first screen, replacing the address. Not back from
 // Google (?google=), which goes in by itself; not on the phone, whose Ingreso is where a signed-in phone reads the
@@ -104,7 +102,7 @@ const goHome = (): void => {
 // of it before leaving, and opens Ingreso. It may hear it from a request and from the event channel at once.
 const leaveRemoved = async (): Promise<void> => {
   dropWaiting();
-  if (whoIsIn.value !== null) keptPosts.forgetAll(whoIsIn.value);
+  dropFailures();
   await forgetWork();
   if (isTopPage()) toIngreso();
 };
@@ -118,6 +116,7 @@ const signedIn = (signedInAccount: SignedInAccount): void => {
   // S6 UI-2: from now on, what this tab kept comes back only if it is this account's (personValue).
   whoIsIn.value = accountMark(signedInAccount.account.email);
   sessionRef = signedInAccount.sessionRef;
+  unsavedElsewhere.forget();
 };
 
 // RF-US-24: the menu, the actions and the screen redraw with what the person may do now; the menu's numbers too.
@@ -150,8 +149,7 @@ const load = (): Promise<void> => {
   // The same listener is added only once, however many times the session loads.
   document.addEventListener("visibilitychange", onVisible);
   addEventListener("online", again);
-  // Back from Google: whatever session this browser has now is a new one.
-  if (googleResult(Object.fromEntries(new URLSearchParams(location.search))) === "in") leftSession.comeBack();
+  leftSession.fromGoogle(location.search);
   const before = leavings;
   loading = (async () => {
     try {
@@ -159,7 +157,6 @@ const load = (): Promise<void> => {
       if (before !== leavings) return;
       signedIn(account);
       hasLoaded = true;
-      void sendKept(accountMark(account.account.email));
       listenAccountRemoved(onRemoved);
       listenPermissionsChanged(onPermissionsChanged);
       goHome();
@@ -180,15 +177,14 @@ const ensureLoaded = (): void => {
 };
 
 // «Salir»: the session ends on the server too; without connection, the screen leaves all the same and the session is
-// closed as soon as there is one (accountNow). RNF-29: what
-// the user left in the browser (the sale in progress, the catalog with its costs) goes with it; so does every save
-// left to retry, which would go in the name of whoever comes in next (S3 PAN-1). ADR-0027 §3: what still waits for
-// its «Deshacer» was already done for the person: it goes first, while the session is theirs. If it fails, its
-// notice stays with «Reintentar», for this person only: another account drops it (followAccount; RF-US-10), and it is
-// kept for when they come back (S11 NEW-7).
+// closed as soon as there is one (accountNow). RNF-29: what the user left in the browser (the sale in progress, the catalog
+// with its costs) goes with it. ADR-0027 §3: what was already done for the person goes first, while the session is theirs:
+// what waits for its «Deshacer» and what had failed. What cannot go stays in its notice, in this page only, and is never
+// sent in the name of whoever comes in next (S3 PAN-1, S11 NEW-13): another account drops it (followAccount; RF-US-10).
 const signOut = (): void => {
   // Before the other tabs hear it: none goes back in while the server closes it (S11 NEW-4).
-  void endSession({ ref: sessionRef, who: whoIsIn.peek(), sent: keepUnsaved() });
+  void endSession(sessionRef, sendUnsaved());
+  unsavedElsewhere.expect();
   otherTabs.tell();
   // S6 UI-4: nothing more is kept for the person while the screen is still up for a moment.
   forgetPerson();
@@ -207,4 +203,6 @@ export const session = {
   ensureLoaded,
   signOut,
   leaveRemoved,
+  // S11 NEW-13: whose is what is done on this page; nobody's once they left, null until it is known.
+  whoActs: (): string | null => whoIsIn.peek() ?? (leavings > 0 ? nobodysAccount : null),
 };

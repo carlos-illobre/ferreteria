@@ -12,7 +12,7 @@ afterEach(() => {
 
 it("S11 NEW-7: waits for what is on its way", async () => {
   let settle = (): void => undefined;
-  holdWhile(new Promise((resolve) => (settle = resolve)));
+  holdWhile(new Promise<void>((resolve) => (settle = resolve)));
   let isOver = false;
   const all = allSent().then(() => (isOver = true));
   await new Promise((resolve) => setTimeout(resolve, 10));

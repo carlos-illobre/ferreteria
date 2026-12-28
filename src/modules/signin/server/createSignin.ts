@@ -70,7 +70,8 @@ export interface Signin<E extends SigninEnv> {
   newConfirmCode: (c: Context<E>) => Promise<ConfirmCode>;
   approveConfirmCode: (c: Context<E>, approval: CodeApprovalBody) => Promise<{ isApproved: true }>;
   refuseConfirmCode: (c: Context<E>, code: string) => Promise<{ isRefused: true }>;
-  signOut: (c: Context<E>) => Promise<{ isSignedOut: true }>;
+  // Only that session, when it is named; another one stays (S11 NEW-8).
+  signOut: (c: Context<E>, ref?: string | null) => Promise<{ isSignedOut: true }>;
   endUserSessions: typeof endUserSessions;
   lastPasskeyAt: typeof lastPasskeyAt;
 }
@@ -104,7 +105,7 @@ export const createSignin = <E extends SigninEnv>(setup: SigninSetup<E>): Signin
     newConfirmCode: (c) => newConfirmCode(state, c),
     approveConfirmCode: (c, approval) => approveConfirmCode(state, c, approval),
     refuseConfirmCode: (c, code) => refuseConfirmCode(state, c, code),
-    signOut: (c) => signOut(setup, c),
+    signOut: (c, ref) => signOut(setup, c, ref),
     endUserSessions,
     lastPasskeyAt,
   };
