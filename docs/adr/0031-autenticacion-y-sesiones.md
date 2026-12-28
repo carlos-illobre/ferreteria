@@ -106,7 +106,7 @@ subdominio gratuito de **DuckDNS** (RNF-24).
    Una compu ya abierta usa el mismo código, con **otro propósito**, para confirmar un cambio de poder (RF-US-29,
    [ADR-0047](0047-roles-y-permisos.md) §8). El servidor guarda para qué es cada código y cada operación rechaza los
    del otro; el celular muestra una pregunta distinta para cada uno.
-5. **Quitar un correo** termina sus sesiones y borra sus passkeys. El servidor rechaza quitar el propio correo
+5. **Quitar un correo** termina sus sesiones y borra sus passkeys y sus preferencias (paso 7). El servidor rechaza quitar el propio correo
    (RF-US-11). Las sesiones no se borran: quedan vencidas (vencen y se bloquean en ese instante), para que cada
    dispositivo de esa cuenta se entere al volver a pedir algo (RF-US-31):
    - un pedido con la cookie de una sesión cuyo usuario está quitado recibe **401 `account_removed`**; una sesión

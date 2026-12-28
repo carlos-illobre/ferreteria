@@ -5,9 +5,11 @@ import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
 import { audit } from "@backend/app/audit";
 import { validBody } from "@modules/request-guard/server/validBody";
-import { preferencesSchema } from "@shared/settings/schemas";
-import type { Preferences } from "@shared/settings/types";
+import { preferencesSchema, shortcutsSchema } from "@shared/settings/schemas";
+import type { Preferences, Shortcuts } from "@shared/settings/types";
 import { savePreferences } from "./savePreferences";
+import { saveShortcuts } from "./saveShortcuts";
+import { shortcutsOf } from "./shortcutsOf";
 
 export const routes = new Hono<AppEnv>()
   .get("/preferences", allow.signedIn, async (c) => {
@@ -26,4 +28,14 @@ export const routes = new Hono<AppEnv>()
     allow.signedIn,
     audit("settings.preferencesChanged", { edits: ["user_preference"] }),
     async (c) => c.json(await savePreferences(c, await validBody(c, preferencesSchema))),
+  )
+  // CU-24 part B, RF-TE-26, ADR-0058 §5: the keys the person changed, for any computer they use.
+  .get("/shortcuts", allow.signedIn, async (c) =>
+    c.json<Shortcuts>({ choices: await shortcutsOf(c.var.db, c.var.session.userId) }),
+  )
+  .post(
+    "/shortcuts",
+    allow.signedIn,
+    audit("settings.shortcutsChanged", { edits: ["user_shortcut"] }),
+    async (c) => c.json(await saveShortcuts(c, await validBody(c, shortcutsSchema))),
   );

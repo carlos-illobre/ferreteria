@@ -118,9 +118,10 @@ startShortcuts(setup) → stop()
 - **En una ventana,** Alt + P toca su botón `data-shortcut="window.main"`. Si ese botón es la única protección, lleva
   además `data-shortcut-ask` y solo recibe el cursor.
 - `captureKey(onKey)` apaga los atajos mientras se espera una tecla y devuelve la combinación o por qué no se puede.
-- **La tabla es una sola:** `src/frontend/app/keyboard/keyTable.ts`, con las teclas de fábrica. De ella salen las letras
-  sobre los botones y la lista de Configuración. Lo que diga la prueba en la notebook del local cambia solo ese archivo.
-  Las letras del menú son el `key` de cada sección de `app/menu.ts`.
+- **La tabla es una sola:** `src/frontend/domain/Shortcuts/keyTable.ts`, con las teclas de fábrica y el permiso que pide
+  cada acción (`needs`); `myKeyTable` deja solo lo que la persona puede hacer. De ella salen las letras sobre los
+  botones, la lista de Configuración y el nombre de cada acción en Actividad. Lo que diga la prueba en la notebook del
+  local cambia solo ese archivo. Las letras del menú son el `key` de cada sección de `app/menu.ts`.
 
 ### 4. Lo que pone Ferrebress
 - **Un solo archivo que junta los dos módulos,** `src/frontend/app/keyboard/startKeyboard.ts`: prende la navegación y
@@ -152,7 +153,7 @@ startShortcuts(setup) → stop()
 - `keyboard-navigation` y `shortcuts` no importan nada fuera de su carpeta, salvo `valibot` en `shortcuts/shared/`.
   Sus README no declaran «Depends on». ESLint ya lo controla por módulo; la regla de «`client/` sin framework» de
   `anomalies` pasa a una lista con los tres.
-- Solo `src/frontend/app/keyboard/` importa los `client/` de los dos; el backend, solo `shortcuts/shared/`.
+- Solo `src/frontend/app/keyboard/` importa los `client/` de los dos, y la pantalla «Atajos de teclado», `captureKey`; el backend, solo `shortcuts/shared/`.
 - Fuera de los módulos no se escuchan teclas de toda la página: `useCountKeys` es la excepción, y respeta una tecla ya
   usada.
 

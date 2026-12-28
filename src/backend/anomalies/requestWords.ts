@@ -77,6 +77,7 @@ const actions: Record<string, string> = {
   "sell/checkPrices": "revisar los precios antes de cobrar",
   "sell/charge": "cobrar una venta",
   "settings/preferences": "guardar la configuración",
+  "settings/shortcuts": "guardar los atajos de teclado",
 };
 
 // What reading anything of a feature is; signing in is all one, also its actions.

@@ -78,4 +78,5 @@ export const tableKinds: Record<TableName, TableKind> = {
   supplier_sheet: "business",
   user_preference: "business",
   user_role: "business",
+  user_shortcut: "business",
 };

@@ -1,6 +1,8 @@
 // More Lucide 0.460 icons (ISC license): those of the types of action of the audit catalogue and of Actividad (P-21);
 // split from morePaths.ts only to keep each file short.
 export const auditPaths = {
+  keyboard:
+    '<path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" />',
   "settings-2":
     '<path d="M20 7h-9" /> <path d="M14 17H5" /> <circle cx="17" cy="17" r="3" /> <circle cx="7" cy="7" r="3" />',
   globe:

@@ -1,4 +1,5 @@
-// Tables of Configuración (CU-02, RF-CF-01, ADR-0031 §7): each user's preferences, the same on every device.
+// Tables of Configuración (CU-02, RF-CF-01, ADR-0031 §7): each user's preferences and
+// shortcuts, the same on every device.
 export interface SettingsTables {
   user_preference: {
     user_id: string;
@@ -7,6 +8,15 @@ export interface SettingsTables {
     palette: "lavender" | "clay" | "steel" | "forest";
     // null: each device follows its system (the user never tapped the sun and moon).
     color_mode: "light" | "dark" | null;
+    updated_at: string;
+  };
+  // RF-TE-26, ADR-0058 §5: one row per key the person changed; without it, the factory's.
+  user_shortcut: {
+    user_id: string;
+    // «sell.charge»: the id of an action of the screens' table, which the server does not know.
+    action: string;
+    // null: the person left it without a key.
+    keys: string | null;
     updated_at: string;
   };
 }

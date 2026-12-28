@@ -11,6 +11,7 @@ const expected: ColumnKinds<SettingsTables> = {
     color_mode: "text null",
     updated_at: "text",
   },
+  user_shortcut: { user_id: "text", action: "text", keys: "text null", updated_at: "text" },
 };
 
 it("ADR-0022 §6: the tables of Configuración match the database the migrations leave", async () => {
