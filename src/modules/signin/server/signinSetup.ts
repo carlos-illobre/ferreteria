@@ -53,6 +53,8 @@ export interface SigninLimits {
   // Failed attempts from one IP within signInFailureMinutes before the sign-in refuses it.
   signInFailures: number;
   signInFailureMinutes: number;
+  // Good fingerprints one account may put, or register, in an hour: each leaves something saved.
+  fingerprintsPerAccountHour: number;
   // Minutes to come back from Google.
   googleReturnMinutes: number;
 }

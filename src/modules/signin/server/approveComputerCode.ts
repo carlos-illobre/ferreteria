@@ -105,6 +105,7 @@ const putFingerprint = async <E extends SigninEnv>(
   const { userId, email, counter } = await provedOwner(putting, assertion, challenge);
   const own = session?.userId === userId ? session : undefined;
   if (!own) c.set("session", { userId, email, device: "phone", isConfirmed: false, ref: null });
+  state.fingerprints.add(c, userId);
   const checked = { passkeyId: assertion.id, counter };
   await fingerprintCheck.save({ setup: state.setup, c }, own ?? { userId }, checked);
   return userId;

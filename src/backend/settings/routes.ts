@@ -4,8 +4,10 @@ import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
 import { audit } from "@backend/app/audit";
+import { hourlyCap } from "@backend/app/hourlyCap";
 import { validBody } from "@modules/request-guard/server/validBody";
 import { preferencesSchema, shortcutsSchema } from "@shared/settings/schemas";
+import { securityLimits } from "@shared/security/securityLimits";
 import type { Preferences, Shortcuts } from "@shared/settings/types";
 import { savePreferences } from "./savePreferences";
 import { saveShortcuts } from "./saveShortcuts";
@@ -27,6 +29,7 @@ export const routes = new Hono<AppEnv>()
     "/preferences",
     allow.signedIn,
     audit("settings.preferencesChanged", { edits: ["user_preference"] }),
+    hourlyCap(securityLimits.savesPerAccountHour),
     async (c) => c.json(await savePreferences(c, await validBody(c, preferencesSchema))),
   )
   // CU-24 part B, RF-TE-26, ADR-0058 §5: the keys the person changed, for any computer they use.
@@ -37,5 +40,6 @@ export const routes = new Hono<AppEnv>()
     "/shortcuts",
     allow.signedIn,
     audit("settings.shortcutsChanged", { edits: ["user_shortcut"] }),
+    hourlyCap(securityLimits.savesPerAccountHour),
     async (c) => c.json(await saveShortcuts(c, await validBody(c, shortcutsSchema))),
   );

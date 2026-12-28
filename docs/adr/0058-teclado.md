@@ -144,10 +144,13 @@ startShortcuts(setup) → stop()
 - **Rutas,** junto a las preferencias, con `allow.signedIn`: `GET /api/settings/shortcuts` y `POST
   /api/settings/shortcuts`, que recibe la lista entera de lo cambiado y la reemplaza en una transacción. «Deshacer»
   manda la lista anterior.
-- **El servidor revisa** con `choicesSchema`: hasta 200 teclas, ids de hasta 60 letras con la forma `lugar.accion`, y
+- **El servidor revisa** con `choicesSchema`: hasta 100 teclas, ids de hasta 60 letras con la forma `lugar.accion`, y
   cada combinación con `whyNotAllowed`. La cuenta sale de la sesión, nunca del pedido. Una acción que no existe se
-  guarda y la pantalla la ignora: el servidor no conoce la tabla.
-- **Auditoría:** `settings.shortcutsChanged`, «Cambió sus atajos de teclado».
+  guarda y la pantalla la ignora: el servidor no conoce la tabla. Si la cuenta se quitó mientras el pedido llegaba, no
+  se guarda nada (401 `account_removed`, `lockAccount`).
+- **Tope:** `securityLimits.savesPerAccountHour` (120 por cuenta y hora, las preferencias aparte); pasado, 429 (RNF-30).
+- **Auditoría:** `settings.shortcutsChanged`, «Cambió sus atajos de teclado»: un solo cambio por guardado, con el antes y
+  el después de cada tecla distinta (`asFields`, ADR-0050 §4).
 - **En el dispositivo** queda una copia (`localValue`) para tenerlas desde el arranque y sin conexión; se borra con
   las demás al cambiar de cuenta (RF-US-31).
 

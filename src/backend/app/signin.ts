@@ -17,7 +17,8 @@ const { phoneSessionDays, computerSessionDays, confirmationMinutes, freshProofMi
 const { passkeyChallengeMinutes, computerCodeSeconds, computerCodesPerNetwork, computerCodesInAll } =
   securityLimits;
 const { confirmCodesPerAccount, challengesPerCode } = securityLimits;
-const { signInFailures, signInFailureMinutes, googleReturnMinutes } = securityLimits;
+const { signInFailures, signInFailureMinutes, googleReturnMinutes, fingerprintsPerAccountHour } =
+  securityLimits;
 
 const signinSetup: SigninSetup<AppEnv> = {
   dbOf: (c) => c.var.db,
@@ -68,7 +69,7 @@ const signinSetup: SigninSetup<AppEnv> = {
     ...{ phoneSessionDays, computerSessionDays, confirmationMinutes, freshProofMinutes },
     ...{ passkeyChallengeMinutes, computerCodeSeconds, computerCodesPerNetwork, computerCodesInAll },
     ...{ confirmCodesPerAccount, challengesPerCode },
-    ...{ signInFailures, signInFailureMinutes, googleReturnMinutes },
+    ...{ signInFailures, signInFailureMinutes, googleReturnMinutes, fingerprintsPerAccountHour },
   },
 };
 

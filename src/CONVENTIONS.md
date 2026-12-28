@@ -235,6 +235,8 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   changes more than what was touched, when the result decides the type, or with `rejected: "<code>"` when a refusal
   is no error answer (a redirect, «Cancelar»). A phrase names a target with `@shared/audit/targetName`. What changed nothing leaves no entry (`isStep` when it does count), and
   refusals only up to `auditEmptyPerHour`: past it, and an entry that cannot be written, go to Anomalías (`app/auditTrouble.ts`).
+  An action with `allow.signedIn` alone that saves something also gets `hourlyCap(securityLimits.<…>PerAccountHour)`
+  (`app/hourlyCap.ts`), after its `audit`: `hourlyCap.test.ts` walks them all.
   `app/audit.ts` is the one file that plugs the module in (`audit`, `auditSummary`); reads, start and daily tasks,
   backups and seeds are never recorded.
 - Context: `c.var.db`, `c.var.clock()` (never `new Date()`: tests fix the clock), `c.var.session`

@@ -41,7 +41,10 @@ in, nor of the access module.
 - **Who acted, also without the session check.** Whatever reads the request once its handler ends (an audit) finds
   the session in `c.var.session`: the new one after a sign-in (`startSession`), whoever put the fingerprint
   to unlock or to approve a computer's code (one not proved: the phone's session, if any), also when it was refused. An account nobody let in leaves none. The operations themselves go by what they read, never by it.
-- Attempts, challenges and codes live in the process's memory (`createSignin` holds them): one instance only.
+- Attempts, challenges, codes and each account's good fingerprints live in the process's memory (`createSignin` holds
+  them): one instance only.
+- Past `fingerprintsPerAccountHour` good fingerprints of an account in an hour (to unlock, confirm, let a computer in or
+  register another), one more answers 429 `too_many_attempts` and saves nothing.
 - It draws no screens and sets no routes: the host mounts one route per operation and draws its own sign-in.
 
 ## Files and functions

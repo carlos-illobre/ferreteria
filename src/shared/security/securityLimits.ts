@@ -72,6 +72,14 @@ export const securityLimits = {
   // RF-PN-13, S6 SRV-2: diagrams there may be at once, so the list Procesos reads stays small.
   diagramsMax: 500,
 
+  // RNF-30, S11 SRV-1: what anyone who signs in may save without a permission, by account and hour, so nobody fills the
+  // disk nor the backups: each kind of save of Configuración (preferences, shortcuts), the reports sent and their captures.
+  savesPerAccountHour: 120,
+  reportsPerAccountHour: 20,
+  capturesPerAccountHour: 40,
+  // S11 SRV-1: the same for the fingerprints an account puts (to unlock, confirm, let a computer in) or registers.
+  fingerprintsPerAccountHour: 60,
+
   // RF-US-26: roles in the whole system.
   roles: 100,
   // RF-US-26: roles one person may have.

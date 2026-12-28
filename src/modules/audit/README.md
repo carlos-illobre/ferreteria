@@ -52,6 +52,9 @@ check the chain and delete expired entries.
   it: the host hears it in `onUnwritten(c, { error, type })` and must leave its trace. `onWritten(c, bytes)` says how much
   each entry took.
 - **Rows deleted and brought back** (`isReplaced: true` on a table): one change each, with only what differs, or none.
+- **A list kept as rows** (`asFields: { field, value, absent }` on a table: what a person chose, one row each): the rows an
+  action changes are one change, its key without the column `field` and its fields named by that column's values, each with
+  the before and after of `value`; `absent` says there was no row.
 - **Chained.** Each entry stores `hash = sha256(prev_hash + its rows)`; the head row (`audit_head`) keeps the last
   `seq` and `hash`. Sealing raises the head's `seq` first, which takes that row's lock (also in PostgreSQL), so two
   actions at once are sealed one after the other.
