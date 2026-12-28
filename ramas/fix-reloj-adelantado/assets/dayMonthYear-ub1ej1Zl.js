@@ -1,0 +1,1 @@
+import{Jr as e}from"./index-Der-R-lI.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
