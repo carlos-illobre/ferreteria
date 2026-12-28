@@ -1,11 +1,11 @@
 // RF-TE-08: Tab is the browser's, but with a window open it goes round inside it instead of reaching what is behind.
-import { isUsable, openLayer } from "./layers";
+import { isReachable, openLayer } from "./layers";
 
 const focusable = "a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]";
 
 export const focusablesIn = (layer: Element): HTMLElement[] =>
   [...layer.querySelectorAll<HTMLElement>(focusable)].filter(
-    (element) => isUsable(element) && element.tabIndex >= 0,
+    (element) => isReachable(element) && element.tabIndex >= 0,
   );
 
 // Where Tab goes when the browser would leave the window: its other end, or, with nothing to reach in it, nowhere.

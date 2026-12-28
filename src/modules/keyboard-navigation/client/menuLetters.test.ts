@@ -1,7 +1,7 @@
 // RF-TE-18, RF-TE-19 (ADR-0058 §2)
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { byId, draw, host, markedId, menuHtml, press, rowsHtml, seen } from "./pageFixtures";
+import { alone, byId, draw, host, markedId, menuHtml, press, rowsHtml, seen } from "./pageFixtures";
 import { type Navigation, startNavigation } from "./startNavigation";
 
 let navigation: Navigation;
@@ -33,12 +33,35 @@ describe("RF-TE-18: to the menu", () => {
     expect(told).toEqual([true]);
   });
 
-  it("a letter alone opens its section, in capitals too; one of none does nothing", () => {
+  it("a letter alone opens its section, in capitals too; one of none does nothing", async () => {
     navigation.toMenu();
     expect(press("x").defaultPrevented).toBe(true);
-    press("N", null);
+    await alone();
+    press("N");
+    await alone();
     press("n", null, { repeat: true });
+    await alone();
     expect(clicks).toEqual(["notes"]);
+  });
+
+  it("RF-TE-14: a code a reader types there opens nothing, not even with its first letter", async () => {
+    navigation.toMenu();
+    for (const key of ["n", "7", " ", "t", "Enter"]) press(key);
+    await alone();
+    expect(clicks).toEqual([]);
+    expect(markedId()).toBe("tasks");
+  });
+
+  it("out of the menu before its moment, the letter opens nothing", async () => {
+    navigation.toMenu();
+    press("n");
+    byId("pay").dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    await alone();
+    navigation.toMenu();
+    press("n");
+    navigation.stop();
+    await alone();
+    expect(clicks).toEqual([]);
   });
 
   it("Esc goes back: the cursor to its box and the mark to its row", () => {
@@ -127,8 +150,11 @@ describe("RF-TE-19: the letters of a menu over the page", () => {
     );
     await seen();
     expect(press("z").defaultPrevented).toBe(true);
+    await alone();
     press("o");
+    await alone();
     press("p");
+    await alone();
     expect(clicks).toEqual(["photo"]);
   });
 
