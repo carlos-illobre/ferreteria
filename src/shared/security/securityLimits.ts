@@ -56,8 +56,16 @@ export const securityLimits = {
   sheetReaderMb: 256,
   // RNF-30: seconds the sheet reader may take.
   sheetReaderSeconds: 30,
-  // RNF-30, RNF-20: rows a sheet may have.
+  // RNF-30, RNF-20: rows a file may have, over all its sheets.
   sheetRows: 100_000,
+  // RNF-30: sheets a file may have.
+  sheetTabs: 100,
+  // RNF-30: cells a file may have, over all its sheets, the empty ones between two filled too (50,000 products in 15
+  // columns are 750,000).
+  sheetCells: 2_000_000,
+  // RNF-30: letters of all the cells of a file together (50,000 products in 15 columns are about 8 million): the same
+  // text repeated takes little in the file and a lot once read.
+  sheetLetters: 20_000_000,
   // RF-LP-02, RF-LP-17: rows of each sheet that the anonymized sample in the public issue keeps.
   publicSampleRows: 50,
 

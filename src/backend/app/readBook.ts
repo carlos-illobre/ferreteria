@@ -16,16 +16,29 @@ import { sheetLimits, type SheetLimits } from "./sheetLimits";
 export type SheetCell = string | number | null;
 export type SheetBook = { name: string; rows: SheetCell[][] }[];
 
-// CommonJS, run by `node -e`: it gets SheetJS by its path and the file (bytes, or a CSV's text), and answers the book.
+// CommonJS, run by `node -e`: it gets SheetJS by its path, the file (bytes, or a CSV's text) and the limits, and
+// answers the book. What a file has is counted here, before it is answered: the server never receives more.
 const readerCode = `
-process.once("message", ({ library, input, rows }) => {
+process.once("message", ({ library, input, limits }) => {
   const { read, utils } = require(library);
   const isText = typeof input === "string";
-  const book = read(isText ? input : Buffer.from(input), { type: isText ? "string" : "buffer", sheetRows: rows + 1 });
-  const sheets = book.SheetNames.map((name) => ({
-    name,
-    rows: utils.sheet_to_json(book.Sheets[name], { header: 1, raw: true, defval: null }),
-  }));
+  const book = read(isText ? input : Buffer.from(input), { type: isText ? "string" : "buffer", sheetRows: limits.rows + 1 });
+  const count = { tabs: 0, rows: 0, cells: 0, letters: 0 };
+  const add = (what, many) => {
+    count[what] += many;
+    if (count[what] > limits[what]) throw new Error("Too many " + what + ".");
+  };
+  const sheets = book.SheetNames.map((name) => {
+    add("tabs", 1);
+    add("letters", name.length);
+    const rows = utils.sheet_to_json(book.Sheets[name], { header: 1, raw: true, defval: null });
+    add("rows", rows.length);
+    for (const row of rows) {
+      add("cells", row.length);
+      for (const cell of row) if (typeof cell === "string") add("letters", cell.length);
+    }
+    return { name, rows };
+  });
   process.send(sheets, () => process.disconnect());
 });
 `;
@@ -51,7 +64,7 @@ const apart = (input: Uint8Array | string, limits: SheetLimits): Promise<SheetBo
       clearTimeout(timer);
       reject(new Error("The sheet's reader stopped."));
     });
-    reader.send({ library, input, rows: limits.rows });
+    reader.send({ library, input, limits });
   });
 
 const read = async (
@@ -60,9 +73,7 @@ const read = async (
   limits: SheetLimits,
 ): Promise<SheetBook> => {
   if (kind === "xlsx") await checkZipSize(bytes, limits);
-  const book = await apart(kind === "csv" ? csvText(bytes) : bytes, limits);
-  if (book.some(({ rows }) => rows.length > limits.rows)) throw new Error("Too many rows.");
-  return book;
+  return apart(kind === "csv" ? csvText(bytes) : bytes, limits);
 };
 
 // One reading at a time: two hostile files never add up their memory.
