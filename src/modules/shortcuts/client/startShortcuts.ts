@@ -25,6 +25,10 @@ const altCombo = "Alt+Alt";
 // RF-TE-20: Alt and a number of the number pad writes a character in Windows (Alt + 64 is @).
 const isCharacterCode = (combo: string): boolean => /^Alt\+Numpad\d$/.test(combo);
 
+// The physical key that acted, while it is held: it acts once (RF-TE-13), and writes nothing if Alt comes up first. Of the
+// page: the shortcuts may start again meanwhile, as when the person's keys arrive.
+let used: string | null = null;
+
 const createOnKeyDown = (
   { isOn }: ShortcutsSetup,
   {
@@ -36,8 +40,6 @@ const createOnKeyDown = (
     isBrowsers: (combo: string) => boolean;
   },
 ): ((event: KeyboardEvent) => void) => {
-  // The physical key that acted, while it is held: it acts once (RF-TE-13), and writes nothing if Alt comes up first.
-  let used: string | null = null;
   const isUsed = (combo: string, { code, repeat, timeStamp }: KeyboardEvent): boolean => {
     if (!repeat) used = act(combo, timeStamp) ? code : null;
     return used === code;
