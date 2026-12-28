@@ -3,6 +3,7 @@
 // is left in c.var.session, so whatever reads the request once its handler ends (an audit, ADR-0050 §4) knows whose
 // phone put the fingerprint, also when it was refused; the handler itself goes by what this returns.
 import type { Context } from "hono";
+import { isConfirmedAt } from "./isConfirmedAt";
 import { SigninError } from "./signinError";
 import type { SigninEnv, SigninSetup } from "./signinSetup";
 import { tokenHashOf } from "./tokenHashOf";
@@ -32,7 +33,7 @@ export const phoneSession = async <E extends SigninEnv>(
   const account = await setup.accounts.ofUser(c, session.userId);
   if (!account || account.isRemoved) throw signInAgain();
   const { userId, expiresAt, ref } = session;
-  const isConfirmed = (session.confirmed_until ?? "") > setup.clockOf(c).toISOString();
+  const isConfirmed = isConfirmedAt(session.confirmed_until, setup.limits, setup.clockOf(c));
   c.set("session", { userId, email: account.email, device: "phone", isConfirmed, ref });
   return { tokenHash, userId, expiresAt };
 };

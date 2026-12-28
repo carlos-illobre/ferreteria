@@ -63,6 +63,9 @@ export interface SigninLimits {
 export interface SigninSetup<E extends SigninEnv> {
   dbOf: (c: Context<E>) => Kysely<SigninTables>;
   clockOf: (c: Context<E>) => Date;
+  // Milliseconds that really passed since any fixed moment, whatever is done to the clock (performance.now): the limit of
+  // failed attempts counts with it.
+  elapsedMsOf: (c: Context<E>) => number;
   // The id of a new session's ref (the host's ids; ADR-0050 §4: it names the session and opens nothing).
   newId: (now: Date) => string;
   accounts: SigninAccounts<E>;

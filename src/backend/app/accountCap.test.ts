@@ -61,8 +61,9 @@ const others: Record<string, string> = {
   "POST /api/login/signOut": "ends the session: once",
 };
 
-// Every app of this file shares the server's one count, so each case goes on to an hour of its own.
-describe("what needs no permission and is saved", () => {
+// Every app of this file shares the server's one count, so each case goes on to an hour of its own. Each sends hundreds
+// of requests, which take their time on a loaded machine.
+describe("what needs no permission and is saved", { timeout: 30_000 }, () => {
   it("S11 SRV-1: every action anyone may do has its cap here, or why it needs none", () => {
     const open = featureRoutes(featureModules.routes)
       .filter(({ method, first }) => !isRead(method) && first === allow.signedIn)

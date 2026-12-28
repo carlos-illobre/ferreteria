@@ -23,6 +23,7 @@ const { fingerprintsPerAccount, fingerprintMinutes } = securityLimits;
 const signinSetup: SigninSetup<AppEnv> = {
   dbOf: (c) => c.var.db,
   clockOf: (c) => c.var.clock(),
+  elapsedMsOf: () => performance.now(),
   newId,
   accounts: {
     ofGoogle: async (c, { email, name }) => {

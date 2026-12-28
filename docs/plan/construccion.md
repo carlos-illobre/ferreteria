@@ -3384,7 +3384,9 @@ graph LR
   - SRV-2 (baja): un guardado que llegaba mientras se quitaba la cuenta quedaba. Se rechaza, y al volver a autorizarla
     no vuelve nada;
   - SRV-4 (falta de prueba): nada fallaba si los atajos dejaban de borrarse con la cuenta, al quitarla o al restaurar;
-  - SRV-5 (baja): si el reloj del servidor se adelantaba y volvía, los topes quedaban trabados;
+  - SRV-5 (baja): si el reloj del servidor se adelantaba y volvía, los topes quedaban trabados. Lo mismo el límite de
+    intentos de ingreso (ahora cuenta el tiempo que pasó de verdad) y los permisos recién perdidos (RF-AU-11). Y nada que dure minutos (código del QR, desafío, confirmación,
+    prueba reciente, estado de Drive, precio aprobado) vive más por ese salto;
   - SRV-6 (baja): pasado el tope de huellas se podía esperar casi una hora; ahora, 10 minutos como mucho.
 
   Aceptado por el responsable (2026-12-28): SRV-3 (baja), restaurar una copia le devuelve los atajos y las
