@@ -35,13 +35,13 @@ lee .xlsx, .xls y .csv en un proceso aparte con topes (ADR-0025, ADR-0043 §5). 
 ### 1. El servidor lee, y no interpreta
 - **Ningún código por proveedor.** Una lectura para ver, al lado de la de importar, con el mismo proceso aparte, la misma
   fila de espera (una por vez) y los mismos topes. La de importar no cambia.
-- Devuelve, por hoja: su nombre, el ancho de cada columna y las filas con algo escrito. Cada fila lleva su número en el
+- Devuelve, por hoja: su nombre, el ancho de cada columna y sus filas, de la primera escrita a la última. Cada fila lleva su número en el
   archivo, sus celdas **como texto** y cuáles son números.
 - Se recorren solo las celdas que existen, no el rango que la hoja dice ocupar.
 
 ### 2. Cómo se escribe cada celda
-- **Número:** con el formato del archivo, y el punto y la coma como acá. **Fecha:** día/mes/año, con los meses en
-  castellano. **Fórmula:** su último resultado guardado; nunca se calcula.
+- **Número:** con el formato del archivo, y el punto y la coma como acá. **Fecha:** día/mes/año, siempre con
+  números. **Fórmula:** su último resultado guardado; nunca se calcula.
 - **.csv:** todo como está escrito. No se deja que la librería adivine: lee «1.234,50» como 1,2345.
 - **Oculto:** las filas, columnas y hojas que el proveedor ocultó no viajan; va cuántas filas y columnas son.
 - **Combinadas:** el texto va en la primera celda.

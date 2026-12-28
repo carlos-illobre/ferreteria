@@ -88,7 +88,7 @@ Probado con archivos inventados en .xlsx, .xls y .csv.
 | Caso | Qué pasa si no se cuida | Qué se hace |
 |---|---|---|
 | Números | La librería los escribe a la manera de Estados Unidos: «1,234.50» | Se dan vuelta el punto y la coma, solo en celdas de número |
-| Fechas | «m/d/aa», y los meses en inglés («Dec») | Día/mes/año, y los meses en castellano |
+| Fechas | «m/d/aa», y los meses en inglés («Dec») | Día/mes/año, siempre con números |
 | Número sin formato | Viene como está: «7399,9021» | Se muestra así, como en Excel |
 | Fórmulas | — | El último resultado guardado. Si el programa que la hizo no lo guardó, celda vacía |
 | **.csv** | **La librería adivina y se equivoca:** «1.234,50» pasa a 1,2345; «0012» a 12; «1/9/2026» al 9 de enero | Todo como texto, tal como está escrito |
