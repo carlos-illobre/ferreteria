@@ -37,6 +37,8 @@ CU-14 (cuenta corriente). Los RNF aplican a todos los CU (RNF-06: todo CU funcio
 | [CU-24](CU-24-teclado.md) | Usar la aplicación con el teclado (ampliación) | TE-01 a 38 | — | CU-02, CU-19, CU-21 |
 | [CU-25](CU-25-sin-internet.md) | Seguir vendiendo sin internet (ampliación) | SC-01 a 35 | CU-03, CU-06, CU-09 | CU-02, CU-10 a 14, CU-18, CU-21 |
 | [CU-27](CU-27-ver-planillas.md) | Ver la planilla de un proveedor (ampliación) | VP-01 a 31 | CU-04 | CU-06, CU-07, CU-19, CU-24 |
+| [CU-26](CU-26-recibos-de-sueldo.md) | Recibos de sueldo (ampliación) | RS-01 a 63 | CU-19, CU-21 | CU-15, CU-18, CU-20, CU-28 |
+| [CU-28](CU-28-correo-del-negocio.md) | Correo del negocio (ampliación) | CR-01 a 14 | CU-19, CU-21 | CU-03, CU-20 |
 
 - **Dura:** el CU necesita el código o los datos del otro para funcionar.
 - **Blanda:** se puede desarrollar con un sustituto (usuario simulado, valores por defecto, datos de
