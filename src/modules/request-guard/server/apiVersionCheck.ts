@@ -6,11 +6,20 @@ import { createMiddleware } from "hono/factory";
 import { apiVersionHeader, guardCodes } from "../shared/protocol";
 import { ApiError } from "./apiError";
 
-export const createApiVersionCheck = ({ current }: { current: number }): MiddlewareHandler => {
+export interface ApiVersionSetup {
+  current: number;
+  // A path served to every version.
+  isExempt?: (path: string) => boolean;
+}
+
+export const createApiVersionCheck = ({
+  current,
+  isExempt = () => false,
+}: ApiVersionSetup): MiddlewareHandler => {
   const accepted = new Set([String(current), String(current - 1)]);
   return createMiddleware(async (c, next) => {
     const version = c.req.header(apiVersionHeader);
-    if (version !== undefined && !accepted.has(version)) {
+    if (version !== undefined && !accepted.has(version) && !isExempt(c.req.path)) {
       throw new ApiError(426, guardCodes.versionOutdated, "The app has a new version: reload it.");
     }
     await next();

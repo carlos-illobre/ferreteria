@@ -53,7 +53,7 @@ server/   hono, kysely (no sql) and valibot; only the host's backend imports it
   answerError.ts    createAnswerError({ refusalOf?, onAnswered? }) → Hono's onError handler; answerNotFound
   isRead.ts         isRead(method)
   originCheck.ts    originCheck
-  apiVersionCheck.ts  createApiVersionCheck({ current })
+  apiVersionCheck.ts  createApiVersionCheck({ current, isExempt })
   bodyLimit.ts      createBodyLimit({ standardBytes, fileTypes, mayUpload(c) → Promise<boolean> }),
                     raiseBodyLimit(c, bytes), RequestGuardEnv (Variables.maxBodyBytes)
   noStore.ts        noStore
