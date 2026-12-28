@@ -3,6 +3,7 @@
 // one with the longest texts. Without products, nothing: the tab is seen just the same.
 import type { SheetViewRow, SheetViewTab } from "@backend/app/sheetView";
 import type { SheetTab } from "@shared/lists/sheetTypes";
+import { eachSheetCell } from "./eachSheetCell";
 import { sheetBlocks, type SheetBlock } from "./sheetBlocks";
 import { codeOf, sheetCodeColumns } from "./sheetCodeColumns";
 
@@ -22,9 +23,9 @@ const nameColumnOf = (rows: SheetViewRow[], blocks: SheetBlock[]): number | null
   const [block, another] = blocks;
   if (!block || another) return null;
   const letters = new Map<number, number>();
-  for (const { cells, numbers } of rows)
-    cells.forEach((text, at) => {
-      if (at !== block.code && !numbers.includes(at)) letters.set(at, (letters.get(at) ?? 0) + text.length);
+  for (const row of rows)
+    eachSheetCell(row, (text, at, isNumber) => {
+      if (at !== block.code && !isNumber) letters.set(at, (letters.get(at) ?? 0) + text.length);
     });
   const [longest] = [...letters].sort(([, one], [, other]) => other - one);
   return longest ? longest[0] : null;

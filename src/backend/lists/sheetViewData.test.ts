@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import * as reader from "@backend/app/sheetView";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import type { SheetViewData } from "@shared/lists/sheetTypes";
+import { securityLimits } from "@shared/security/securityLimits";
 import type { ParserContract } from "./parserContract";
 import { firstRows, listed, listsApp, secondRows, sheetOf, testParser, type ListsApp } from "./testLists";
 
@@ -110,6 +111,16 @@ describe("a sheet to be seen", { timeout: 20_000 }, () => {
     const answer = await view(app, await sheetIdOf(app));
     expect(answer.headers.get("Cache-Control")).toContain("no-store");
     expect(await entries()).toEqual(before);
+  });
+
+  it("RNF-30: an account with too many waiting is asked to wait, and then goes on", async () => {
+    const app = await imported();
+    const id = await sheetIdOf(app);
+    const many = Array.from({ length: securityLimits.sheetsPerAccount + 1 }, () => view(app, id));
+    const statuses = (await Promise.all(many)).map(({ status }) => status);
+    expect(statuses.filter((status) => status === 200)).toHaveLength(securityLimits.sheetsPerAccount);
+    expect(statuses.filter((status) => status === 429)).toHaveLength(1);
+    expect((await view(app, id)).status).toBe(200);
   });
 
   it("ADR-0059 §3: two requests at once share the reading; a later one reads again", async () => {

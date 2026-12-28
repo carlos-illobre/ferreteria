@@ -1,6 +1,6 @@
 // CU-27 RF-VP-03 RF-VP-04 RF-VP-06 RF-VP-29, ADR-0059 §3 and §4: a supplier's last sheet, or one no parser knows, opened
 // to be seen. It is asked for by its id, never by a file's name. It is read each time; two requests of the same sheet at
-// once share the reading.
+// once share the reading, and each one counts for its account (RNF-30).
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -8,6 +8,7 @@ import type { Context } from "hono";
 import type { Kysely, Selectable } from "kysely";
 import type { AppEnv } from "@backend/app/appEnv";
 import { importedWhen } from "@backend/app/importedWhen";
+import { sheetOfAccount } from "@backend/app/sheetOfAccount";
 import { sheetView, type SheetViewTab } from "@backend/app/sheetView";
 import type { Database } from "@backend/db/schema";
 import { ApiError } from "@modules/request-guard/server/apiError";
@@ -43,7 +44,7 @@ const readingOf = (path: string, kind: Sheet["file_kind"]): Promise<SheetViewTab
 };
 
 // RF-CF-07: a sheet whose file was missing at start has none.
-const tabsOf = (filesDir: string, { file_hash, file_kind }: Sheet): Promise<SheetViewTab[]> => {
+const tabsOf = async (filesDir: string, { file_hash, file_kind }: Sheet): Promise<SheetViewTab[]> => {
   const path = join(filesDir, `${file_hash}.${file_kind}`);
   if (file_hash === null || !existsSync(path)) throw notFound();
   return readingOf(path, file_kind);
@@ -62,9 +63,9 @@ const idsOf = async (db: Kysely<Database>, supplierId: string | null): Promise<M
 };
 
 export const sheetViewData = async (c: Context<AppEnv>, id: string): Promise<SheetViewData> => {
-  const { db, filesDir, clock } = c.var;
+  const { db, filesDir, clock, session } = c.var;
   const sheet = await sheetOf(db, id);
-  const tabs = await tabsOf(filesDir, sheet);
+  const tabs = await sheetOfAccount(session.userId, () => tabsOf(filesDir, sheet));
   const ids = await idsOf(db, sheet.supplier_id);
   return {
     supplier: sheet.supplier,
