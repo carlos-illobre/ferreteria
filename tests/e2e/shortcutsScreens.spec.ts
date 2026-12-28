@@ -1,11 +1,10 @@
 // CU-24 part B (RF-TE-21, RF-TE-23, RF-TE-25): each screen answers its own letters, with the real server.
 import { expect, type Page, test } from "@playwright/test";
-import { pressAfter } from "./shortcutsPage";
-import { keysInUse, signedIn } from "./signedIn";
+import { openKeyboard, pressAfter, screenIsUp } from "./shortcutsPage";
+import { keysInUse } from "./signedIn";
 
 const open = async (page: Page, path: string): Promise<void> => {
-  await signedIn(page, path);
-  await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
+  await openKeyboard(page, path);
   await keysInUse(page);
 };
 
@@ -84,10 +83,10 @@ test("RF-TE-21 RF-TE-23: Ventas del día y caja and a customer: their windows op
   await expect(page.getByRole("dialog", { name: "Cargar ventas en papel" })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.goto("/customers");
-  await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
+  await screenIsUp(page, "customers");
   await keysInUse(page);
   await page.locator("tbody tr").first().click();
-  await expect(page).toHaveURL(/\/customer\//);
+  await screenIsUp(page, "customer");
   await page.keyboard.press("Alt+r");
   await expect(page.getByRole("dialog", { name: "Editar el cliente" })).toBeVisible();
 });

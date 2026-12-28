@@ -6,6 +6,7 @@ import { holdOnly } from "@backend/app/permissionFixtures";
 import { commonIds } from "@backend/db/seed/commonIds";
 import { testApp, type TestApp } from "@backend/app/testApp";
 
+const longAgo = "1970-01-01T00:00:00.000Z";
 const now = "2026-12-16T15:00:00.000Z";
 const until = "2026-12-23T15:00:00.000Z";
 const post = (email: string, headers: Record<string, string> = {}): RequestInit => ({
@@ -32,7 +33,7 @@ const addOther = async ({ db }: TestApp): Promise<void> => {
       user_id: "other",
       device: "phone",
       expires_at: until,
-      unlocked_until: until,
+      unlocked_until: "2026-12-17T02:59:59.999Z",
       created_at: now,
     })
     .execute();
@@ -117,7 +118,7 @@ describe("who may sign in", () => {
       .select(["expires_at", "unlocked_until"])
       .where("user_id", "=", "other")
       .execute();
-    expect(sessions).toEqual([{ expires_at: now, unlocked_until: now }]);
+    expect(sessions).toEqual([{ expires_at: longAgo, unlocked_until: longAgo }]);
     expect(await passkeysOf(app)).toBe(0);
     expect((await app.request("/api/admin/admin", asOther)).status).toBe(401);
   });

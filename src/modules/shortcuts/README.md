@@ -113,7 +113,7 @@ shared/   plain TypeScript (valibot only): the host's server may import it
                     key; swapKeys(table, choices, asked) → the new choices, whoever had it taking the one left
   choicesSchema.ts  choicesSchema: what the host's route receives, with its limits; maxChoices
 client/   browser TypeScript, no framework
-  startShortcuts.ts   startShortcuts(setup) → stop(): the only entry; ShortcutsSetup
+  startShortcuts.ts   startShortcuts(setup) → stop() → whether the letters were shown: the only entry; ShortcutsSetup
   captureKey.ts       captureKey(onKey, isForPage?) → cancel(): waits for one key, with the shortcuts off
   capturing.ts        whether a key is awaited: the shortcuts are off meanwhile
   activeShortcuts.ts  which shortcuts work now: the screen's, the whole app's, the window's
@@ -132,7 +132,7 @@ client/   browser TypeScript, no framework
 2. **The attributes,** one per button.
 3. **`startShortcuts`,** once, when the page is up. `isOn` is read on each key (false on a phone). `place()` is the id of
    the screen that is open and `row()` the row of the actions `isOfRow`. When the choices change, call `stop()` and start
-   again.
+   again with what it returned as `isAltHeld`: with Alt still down, the letters stay, with the new keys.
 4. **Saving the choices:** the route takes the account from the session, never from the body, checks it with
    `choicesSchema` and saves the whole list. An id the table no longer has is ignored.
 5. **The screen to change them:**

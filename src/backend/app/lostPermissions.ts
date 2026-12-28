@@ -19,8 +19,12 @@ interface Change {
 const windowMs = securityLimits.lostPermissionSeconds * 1000;
 const lostAt = new Map<string, number>();
 
-const isRecent = (at: number | undefined, now: Date): boolean =>
-  at !== undefined && now.getTime() - at < windowMs;
+// One noted later than now is of a clock that was ahead: it excuses nobody (S11).
+const isRecent = (at: number | undefined, now: Date): boolean => {
+  if (at === undefined) return false;
+  const passed = now.getTime() - at;
+  return passed >= 0 && passed < windowMs;
+};
 
 const forgetOld = (now: Date): void => {
   for (const [key, at] of lostAt) if (!isRecent(at, now)) lostAt.delete(key);

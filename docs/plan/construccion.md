@@ -2622,7 +2622,7 @@ hecha
 - **Depende de:** X7 y H10 (la tarea que borra la actividad vencida).
 - **Lee:** ADR-0052 §3; `src/backend/daily/pruneAudit.ts`; `src/shared/admin/paramCatalog.ts` y `paramGroups.ts`.
 - **Dueña de:** `pruneReviewed` en el módulo y `isPrunedOnceReviewed` en la declaración de un tipo;
-  `src/backend/daily/pruneReviewedErrors.ts`; `src/backend/app/daysFollow.ts`, que comparte con `pruneAudit`; el
+  `src/backend/daily/pruneReviewedErrors.ts`; `src/backend/app/sureNow.ts`, que comparte con `pruneAudit`; el
   parámetro `errorYears`, en «Avisos».
 - **Pruebas:** RF-AN-10: se cuenta desde la revisión; lo abierto queda; de todo el catálogo se borran solo los errores de
   la aplicación; fuera de límites vale 1; de a 1000 en el mismo día; con el reloj adelantado o una copia recién
@@ -3379,6 +3379,21 @@ graph LR
   Hallazgos `SRV-n` y `UI-n`, con gravedad y cómo reproducirlos.
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
   aceptó de forma explícita.
+- **Servidor: hecha.** Corregidos, cada uno con su prueba:
+  - SRV-1 (media): cualquier cuenta llenaba el disco guardando atajos. Topes por cuenta a todo lo que se guarda sin
+    un permiso (RNF-30), hasta 100 teclas y un solo cambio por guardado en la actividad (ADR-0058 §5);
+  - SRV-2 (baja): un guardado que llegaba mientras se quitaba la cuenta quedaba. Se rechaza, y al volver a autorizarla
+    no vuelve nada;
+  - SRV-4 (falta de prueba): nada fallaba si los atajos dejaban de borrarse con la cuenta, al quitarla o al restaurar;
+  - SRV-5 (baja): si el reloj del servidor se adelantaba y volvía, los topes quedaban trabados. Lo mismo el límite de
+    intentos de ingreso (ahora cuenta el tiempo que pasó de verdad) y los permisos recién perdidos (RF-AU-11). Y nada que dure minutos (código del QR, desafío, confirmación,
+    prueba reciente, estado de Drive, precio aprobado) vive más por ese salto: la confirmación de entonces se borra la primera vez que se ve;
+  - SRV-6 (baja): pasado el tope de huellas se podía esperar casi una hora; ahora, 10 minutos como mucho;
+  - CLK-1 a CLK-10: lo que un salto del reloj del servidor hacía con lo que se borra por su edad, las copias, las
+    ventas reintentadas y las sesiones (RNF-33, con sus límites conocidos; ADR-0048 §6 y §7).
+
+  Aceptado por el responsable (2026-12-28): SRV-3 (baja), restaurar una copia le devuelve los atajos y las
+  preferencias de antes a quien se sacó y se volvió a autorizar después de ella (ADR-0048 §12).
 - **Pantallas: corregidos,** cada uno con su prueba:
   - UI-1 (alta): el mismo atajo apretado dos veces seguidas hacía dos cosas: cobraba, pagaba otra factura o cerraba la caja
     en cero. Ahora hace una (RF-TE-13), y cerrar la caja pide Enter, por decisión del responsable (#395);
@@ -3425,14 +3440,14 @@ graph LR
 
 Van en fila: VP4 a VP7 tocan la misma pantalla. Cada una deja algo que ya sirve.
 
-**VP1 · Leer el archivo para verlo** (RF-VP-07, RF-VP-14, RF-VP-29, RNF-30; ADR-0059 §1, §2 y §6) — M · pendiente
+**VP1 · Leer el archivo para verlo** (RF-VP-07, RF-VP-14, RF-VP-29, RNF-30; ADR-0059 §1, §2 y §6) — M · hecha
 - **Depende de:** —
 - **Lee:** ADR-0059 §1, §2 y §6; [analisis/ver-planillas.md](../analisis/ver-planillas.md) §6; ADR-0025, ADR-0043 §5.
 - **Dueña de:** en `src/backend/app/`, la lectura para ver, que comparte con `readBook` el proceso aparte, la fila de espera
   y los topes; los topes nuevos en `securityLimits`.
 - **Pruebas:** una planilla inventada por cada forma de la lista de `analisis/ver-planillas.md` §9.
 
-**VP2 · El permiso «Ver las planillas»** (RF-VP-05, RF-VP-30, RF-VP-31, RF-US-16, RF-US-22; ADR-0059 §7) — S · pendiente
+**VP2 · El permiso «Ver las planillas»** (RF-VP-05, RF-VP-30, RF-VP-31, RF-US-16, RF-US-22; ADR-0059 §7) — S · hecha
 - **Depende de:** VP1 (solo para ir en fila).
 - **Dueña de:** `lists.view` en `src/shared/lists/permissions.ts` y en `permisos.md`, qué manda
   `GET /api/lists/lists` a quien solo mira, la entrada del menú y Planillas sin lo de importar.
@@ -3440,7 +3455,7 @@ Van en fila: VP4 a VP7 tocan la misma pantalla. Cada una deja algo que ya sirve.
   descargar y el historial contestan 403.
 - **Cambio visible:** capturas de Roles y de Planillas para ese empleado, antes del PR.
 
-**VP3 · El pedido de la planilla** (RF-VP-03 a RF-VP-06, RF-VP-08, RF-VP-09, RF-VP-25, RF-VP-28; ADR-0059 §3 y §4) — M · pendiente
+**VP3 · El pedido de la planilla** (RF-VP-03 a RF-VP-06, RF-VP-08, RF-VP-09, RF-VP-25, RF-VP-28; ADR-0059 §3 y §4) — M · hecha
 - **Depende de:** VP2.
 - **Dueña de:** `GET /api/lists/sheetView/:id`, su contrato en `src/shared/lists/`, el encabezado, la columna del nombre y la
   unión de cada fila con su producto.
@@ -3505,7 +3520,7 @@ graph LR
 
 **Paralelización:** SC1 y SC2 comparten solo el contrato, que va en SC1: SC2 lo toma de ahí.
 
-**SC1 · El módulo en el dispositivo: guardar, cifrar y ordenar** (RF-SC-09, RF-SC-18, RF-SC-21, RF-SC-31; ADR-0060 §2, §3, §6 y §9) — M · pendiente
+**SC1 · El módulo en el dispositivo: guardar, cifrar y ordenar** (RF-SC-09, RF-SC-18, RF-SC-21, RF-SC-31; ADR-0060 §2, §3, §6 y §9) — M · hecha
 - **Depende de:** —
 - **Lee:** ADR-0060; `src/modules/request-guard/README.md` como ejemplo de módulo.
 - **Dueña de:** `fake-indexeddb`, librería solo de desarrollo, en un PR propio (Constitución 8.6);
@@ -3514,7 +3529,7 @@ graph LR
 - **Pruebas:** dos pestañas no repiten el orden; una entrada rota no frena a las demás; recargar conserva la llave y
   «Salir» la mata; reloj adelantado, atrasado y cambiado en el medio.
 
-**SC2 · El módulo en el servidor: llaves, abrir y contestar** (RF-SC-13, RF-SC-16, RF-SC-17, RF-SC-20, RF-SC-22; ADR-0060 §3 a §5) — M · pendiente
+**SC2 · El módulo en el servidor: llaves, abrir y contestar** (RF-SC-13, RF-SC-16, RF-SC-17, RF-SC-20, RF-SC-22; ADR-0060 §3 a §5) — M · hecha
 - **Depende de:** SC1 (el contrato).
 - **Dueña de:** `src/modules/offline-queue/{server,migrations}`: las tablas de llaves y de operaciones registradas, y los pasos
   de ADR-0060 §5 que no saben del negocio.
@@ -3525,12 +3540,28 @@ graph LR
 - **Depende de:** SC2.
 - **Dueña de:** `src/backend/offline/` (rutas de la llave y del envío), la operación `sale` en `src/backend/sell/`, sus
   anomalías, la marca en Actividad y las tablas del módulo en las copias de seguridad.
+- **Tiene que garantizar:**
+  - La llave se da solo con un `GET` sin guardar (`no-store`), a una sesión viva y desbloqueada; la cuenta y el ingreso
+    salen de la sesión, nunca del pedido. Una sesión vieja, sin nombre de ingreso, no recibe llave.
+  - El envío pasa por `sealedEntrySchema`, los 100 KB y el control de mismo sitio.
+  - Cada operación usa el permiso de hoy de quien la hizo, su propio esquema y sus comprobaciones dentro de la
+    transacción; los precios se vuelven a calcular.
+  - Un lugar inventado altísimo nunca se muestra como una cantidad de ventas que faltan.
+  - Hay un tope de envíos por cuenta. Las revisiones decididas y las llaves cerradas se borran por antigüedad, con el
+    mismo cuidado con el reloj que el borrado de Actividad; lo que llegó con una llave se guarda mientras esa llave se
+    pueda usar.
+  - Quitar una cuenta cierra sus llaves, también al restaurar una copia.
 - **Pruebas:** la venta queda en su día y su hora, al precio cobrado; precio cambiado, producto que no está, permiso
   perdido, caja cerrada, otro día, hueco en el orden; una copia restaurada no pierde ni repite.
 
 **SC4 · Revisar en Anomalías** (RF-SC-16; ADR-0060 §5 y §10) — S · pendiente
 - **Depende de:** SC3.
 - **Dueña de:** el tipo «Sin internet» en Anomalías, «Registrar igual» y «No registrar».
+- **Tiene que garantizar:**
+  - «Registrar igual» pide su propio permiso y deja en Actividad a las dos personas: quien la hizo y quien decidió.
+  - Se muestran todos los motivos, y el contenido siempre como texto.
+  - En preproducción, lo que vino para revisar con una copia de producción no se puede registrar allá como si fuera real:
+    decidir qué se hace con eso antes de construirla.
 - **Pruebas:** «Registrar igual» vuelve a comprobar todo; dos personas a la vez la registran una sola vez; visuales.
 
 **SC5 · Abrir y recargar sin red** (RF-SC-04, RF-SC-06, RF-SC-10, RF-SC-11, RF-SC-32; ADR-0060 §2 y §7) — M · pendiente
@@ -3539,17 +3570,28 @@ graph LR
   horas, con su parámetro en Administración.
 - **Pruebas, de punta a punta con el *service worker* puesto:** recargar sin red deja vender; otra cuenta no abre la copia;
   pasado el tope no se cobra.
+- **Tiene que garantizar:** el tope de horas en el dispositivo es una cortesía: el servidor vuelve a decidir todo.
 
 **SC6 · Cobrar por el camino nuevo y mandar** (RF-SC-07, RF-SC-08, RF-SC-13, RF-SC-14, RF-SC-34; ADR-0060 §1 y §4) — M · pendiente
 - **Depende de:** SC5.
 - **Dueña de:** «Cobrar» en `features/sell/actions/`, cuándo se manda y el catálogo al día después de mandar.
 - **Pruebas, de punta a punta:** la respuesta que se pierde; el navegador matado después de «Cobrado»; dos pestañas;
   «Deshacer»; el servidor que contesta 502 o tarda; el día siguiente con otra sesión.
+- **Tiene que garantizar:**
+  - «Cobrado» sale recién cuando `add` contesta. Si falla o tarda segundos: «No se pudo guardar: anotala en papel».
+  - Si «Deshacer» llega tarde (`undo` dice que no), se ofrece anular la venta.
+  - Todo envío tiene un límite de tiempo: uno que no termina deja esperando a todas las pestañas.
+  - Lo guardado se cuenta por número de venta: la misma, contestada dos veces, es una.
+  - No se enciende hasta que estén en `main` la reparación de la página guardada y la recarga al salir.
 
 **SC7 · Lo que se ve, y encenderla** (RF-SC-02, RF-SC-03, RF-SC-12, RF-SC-20, RF-SC-23, RF-SC-24, RF-SC-26, RF-SC-33 a RF-SC-35; ADR-0060 §10) — M · pendiente
 - **Depende de:** SC4 y SC6.
 - **Dueña de:** la preferencia y su tarjeta en Configuración, las franjas, la lista de guardadas, «Salir», el ingreso,
   escanear, lo que se apaga en un corte y el texto de Privacidad, que aprueba el responsable.
+- **Tiene que garantizar:** lo que no se pudo leer y lo que se salteó se ve en la lista, en «Salir» y al cerrar la caja;
+  mientras quede algo, nunca «todo guardado». «Se guardaron N ventas» se dice una sola vez, aunque varios lo hayan pedido.
+  Quien tenga permiso puede sacar una que no se puede leer: si no, «Salir» avisaría para siempre. Es nuevo en pantalla:
+  va con capturas al responsable antes de construirlo. Un texto que no esté en las capturas aprobadas frena para el responsable.
 - **Pruebas:** visuales de las capturas aprobadas; de punta a punta, un corte entero de CU-25, con el cierre y el otro día.
 
 **S13 · Auditoría de seguridad de sin internet** (Constitución 2.4.4) — S · pendiente

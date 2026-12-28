@@ -8,7 +8,7 @@ import { lastGoodCopy } from "./lastGoodCopy";
 const hourMs = 3_600_000;
 
 export const uncopiedHours = async (db: Kysely<Database>, now: Date): Promise<number | null> => {
-  const last = await lastGoodCopy(db);
+  const last = await lastGoodCopy(db, now);
   if (!last) return null;
   const alert = await db
     .selectFrom("backup_run")

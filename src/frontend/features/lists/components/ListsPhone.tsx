@@ -1,8 +1,18 @@
 // CU-04 RF-LP-01 RF-LP-02 RF-LP-04 RF-LP-07 RF-LP-08 RF-LP-18
 import type { JSX } from "preact";
+import { canDo } from "@domain/Access/canDo";
 import { countText } from "@modules/es-ar/shared/countText";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { ActionBar, Button, Card, CardBody, List, ListItem, Stack } from "@modules/ui-kit/client/ui/index";
+import {
+  ActionBar,
+  Button,
+  Card,
+  CardBody,
+  Empty,
+  List,
+  ListItem,
+  Stack,
+} from "@modules/ui-kit/client/ui/index";
 import type { SupplierList } from "@shared/lists/types";
 import { listStageNote } from "../listStage";
 import { useLists } from "../useLists";
@@ -61,25 +71,34 @@ const ImportBar = (): JSX.Element => {
   );
 };
 
-// The phone: the summary on top, then the lists and the past imports.
-export const ListsPhone = (): JSX.Element => {
+const Lists = (): JSX.Element | null => {
   const lists = useLists().lists.value;
+  if (!lists.length) return null;
   return (
-    <Stack>
-      <Card>
-        <CardBody gap="none">
-          <PhoneSummary />
-        </CardBody>
-      </Card>
-      {lists.length > 0 && (
-        <List>
-          {lists.map((list) => (
-            <Item key={list.file} list={list} />
-          ))}
-        </List>
-      )}
-      <PhonePast />
-      <ImportBar />
-    </Stack>
+    <List>
+      {lists.map((list) => (
+        <Item key={list.file} list={list} />
+      ))}
+    </List>
   );
 };
+
+// RF-VP-31: whoever only sees the sheets has the lists, and nothing to import with.
+const SeenLists = (): JSX.Element =>
+  useLists().lists.value.length ? <Lists /> : <Empty icon="inbox" title="Ninguna lista vigente" />;
+
+// The summary on top, then the lists and the past imports.
+const ImportedLists = (): JSX.Element => (
+  <Stack>
+    <Card>
+      <CardBody gap="none">
+        <PhoneSummary />
+      </CardBody>
+    </Card>
+    <Lists />
+    <PhonePast />
+    <ImportBar />
+  </Stack>
+);
+
+export const ListsPhone = (): JSX.Element => (canDo("lists.import") ? <ImportedLists /> : <SeenLists />);

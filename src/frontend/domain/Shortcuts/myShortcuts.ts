@@ -10,13 +10,18 @@ const KEY = "ferrebress-shortcuts";
 
 export const myShortcuts = signal<Choice[]>([]);
 
+// The same keys again are no change: the keyboard would start again for nothing.
+const use = (choices: Choice[]): void => {
+  if (JSON.stringify(choices) !== JSON.stringify(myShortcuts.peek())) myShortcuts.value = choices;
+};
+
 export const keepShortcuts = (choices: Choice[]): void => {
-  myShortcuts.value = choices;
+  use(choices);
   localValue.write(KEY, JSON.stringify(choices));
 };
 
 export const forgetShortcuts = (): void => {
-  myShortcuts.value = [];
+  use([]);
   localValue.write(KEY, null);
 };
 
@@ -29,7 +34,7 @@ const isChoice = (read: Partial<Choice> | null): boolean =>
 export const readKeptShortcuts = (): void => {
   try {
     const kept: unknown = JSON.parse(localValue.read(KEY) ?? "[]");
-    if (Array.isArray(kept)) myShortcuts.value = kept.filter(isChoice) as Choice[];
+    if (Array.isArray(kept)) use(kept.filter(isChoice) as Choice[]);
   } catch {
     // Broken: the server's come later.
   }

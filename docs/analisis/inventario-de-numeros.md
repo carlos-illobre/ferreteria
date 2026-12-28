@@ -101,6 +101,9 @@ código que la lee.
 | Intentos fallidos de ingreso por IP antes de cortar (ADR-0031 §8) | `securityLimits.ts` (`signInFailures`), que usa `src/modules/signin/server/attempts.ts` | 10 | Más intentos ayudan a adivinar | En el archivo; el módulo los recibe en `limits` desde `src/backend/app/signin.ts`; su valor por defecto, `src/modules/signin/server/defaultSigninLimits.ts` |
 | Minutos de la ventana de esos intentos | `securityLimits.ts` (`signInFailureMinutes`), que usa `attempts.ts` del módulo | 15 min | Una ventana corta deja probar más seguido | Ídem |
 | Días que dura la sesión del celular (cookie incluida) (RF-US-05) | `src/shared/security/securityLimits.ts` (`phoneSessionDays`), que usa `src/modules/signin/server/startSession.ts` | 30 días | Una cookie copiada sirve ese tiempo | En el archivo; el módulo los recibe en `limits` desde `src/backend/app/signin.ts`; su valor por defecto, `src/modules/signin/server/defaultSigninLimits.ts` |
+| Minutos que se puede corregir hacia atrás el reloj del servidor sin cortar las sesiones recién abiertas (RF-US-05, RF-US-09, RNF-33) | `securityLimits.ts` (`clockToleranceMinutes`), que usa `endedFromAhead.ts` del módulo de ingreso | 5 min | Una sesión abierta con el reloj adelantado duraría de más | En el archivo; el módulo lo recibe en `limits` |
+| Días sin saltos que tiene que llevar el reloj antes de borrar algo por su edad (RNF-33) | `securityLimits.ts` (`clockKnownDays`), que lee `src/backend/app/sureNow.ts` | 30 días, o lo que se guarda si es menos | Con el reloj adelantado se borraría para siempre la actividad o una copia anual | En el archivo |
+| Minutos que pasan de verdad, como mínimo, entre dos copias o dos pruebas del reloj de las copias (RF-CF-09, RNF-33) | `securityLimits.ts` (`backupFloorMinutes`), que lee `src/backend/backup/backupTurns.ts` | 30 min; si vuelve a pedir la misma, el doble cada vez seguida, hasta un día | Un reloj que se vuelve loco llena Drive y saca las copias buenas | En el archivo |
 | Días máximos de la sesión de la computadora (RF-US-09) | `securityLimits.ts` (`computerSessionDays`), que usa `startSession.ts` del módulo | 7 días | Ídem | Ídem |
 | Hora hasta la que queda desbloqueado el celular (RF-US-09) | `src/backend/app/signin.ts` (`dayEndOf`) | 23:59 del día comercial | Un celular perdido abierto más tiempo (dudoso: hoy es «la huella del día», no un número) | — |
 | Minutos de la confirmación de quién actúa (RF-US-29, ADR-0047 §8) | `securityLimits.ts` (`confirmationMinutes`), que lee `src/backend/login/confirmSession.ts` | 5 min | Una confirmación larga deja a una sesión robada cambiar el poder | En el archivo |
@@ -122,13 +125,25 @@ código que la lee.
 | Veces el tamaño del archivo que puede desarmarse | `securityLimits.ts` (`sheetUnzippedRatio`), que lee `sheetLimits.ts` | 100 | Ídem | En el archivo |
 | Memoria del lector de planillas | `securityLimits.ts` (`sheetReaderMb`), que lee `sheetLimits.ts` | 256 MB | No deja sin memoria al contenedor (768 MB, §5) | En el archivo |
 | Segundos del lector de planillas | `securityLimits.ts` (`sheetReaderSeconds`), que lee `sheetLimits.ts` | 30 s | Frena una planilla que no termina de leerse | En el archivo |
-| Filas máximas de una planilla | `securityLimits.ts` (`sheetRows`), que lee `sheetLimits.ts` | 100 000 | Ídem (RNF-20: hasta 50 000 productos) | En el archivo |
+| Filas máximas de una planilla, sumadas todas sus hojas | `securityLimits.ts` (`sheetRows`), que lee `sheetLimits.ts` | 100 000 | Ídem (RNF-20: hasta 50 000 productos) | En el archivo |
+| Hojas de una planilla | `securityLimits.ts` (`sheetTabs`), que lee `sheetLimits.ts` | 100 | Ídem | En el archivo |
+| Celdas de una planilla, sumadas todas sus hojas | `securityLimits.ts` (`sheetCells`), que lee `sheetLimits.ts` | 2 000 000 | No deja sin memoria al servidor (50 000 productos en 15 columnas son 750 000) | En el archivo |
+| Letras de todas las celdas de una planilla | `securityLimits.ts` (`sheetLetters`), que lee `sheetLimits.ts` | 20 000 000 | Ídem | En el archivo |
+| Columnas de una hoja que se abre para verla (ADR-0059 §6) | `securityLimits.ts` (`sheetColumns`), que lee `sheetLimits.ts` | 200 | Una planilla que se abre muchas veces no llena la memoria del servidor ni la del dispositivo | En el archivo |
+| Letras que se muestran de una celda | `securityLimits.ts` (`sheetCellLetters`), que lee `sheetLimits.ts` | 1000 | Ídem | En el archivo |
+| Planillas que una cuenta puede tener esperando su lectura | `securityLimits.ts` (`sheetsPerAccount`), que lee `src/backend/app/sheetOfAccount.ts` | 3 | Se leen de a una: nadie deja a los demás esperando detrás de las suyas | En el archivo |
 | Filas por hoja de la muestra anonimizada que va al *issue* público (RF-LP-02, RF-LP-17) | `securityLimits.ts` (`publicSampleRows`), que lee `src/backend/anomalies/anonymizeSheet.ts` | 50 | Cuánto de una planilla de terceros se publica (dudoso) | En el archivo |
 
 ### Roles y avisos
 
 | Número | Dónde | Hoy | Por qué es de seguridad | Estado |
 |---|---|---|---|---|
+| Veces por hora que una cuenta guarda sus preferencias, y otras tantas sus atajos (RNF-30) | `src/shared/security/securityLimits.ts` (`savesPerAccountHour`), que lee `src/backend/settings/routes.ts` (`accountCap`) | 120 | Lo puede hacer cualquiera que entró: sin tope llena el disco y las copias | En el archivo |
+| Sugerencias que una cuenta manda por hora (RNF-30) | `securityLimits.ts` (`reportsPerAccountHour`), que lee `src/backend/feedback/routes.ts` | 20 | Ídem | En el archivo |
+| Capturas que una cuenta sube por hora (RNF-30) | `securityLimits.ts` (`capturesPerAccountHour`), ídem | 40 | Ídem; cada una pesa hasta `photoBytes` | En el archivo |
+| Capturas que una cuenta sube por día (RNF-30) | `securityLimits.ts` (`capturesPerAccountDay`), ídem | 100 | Con el tope por hora solo, serían casi 5 GB por día | En el archivo |
+| Huellas buenas que una cuenta pone o registra en esos minutos (RNF-30) | `securityLimits.ts` (`fingerprintsPerAccount`), que `src/backend/app/signin.ts` pasa al módulo en `limits`; por defecto, `defaultSigninLimits.ts` | 20 | Cada una deja algo guardado | En el archivo |
+| Minutos en que se cuentan esas huellas (RNF-30) | `securityLimits.ts` (`fingerprintMinutes`), ídem | 10 min | La pantalla dice «Esperá unos minutos»: más sería mentira | En el archivo |
 | Roles en total (RF-US-26) | `src/shared/security/securityLimits.ts` (`roles`), que leen `src/shared/roles/roleLimits.ts` y `src/backend/app/access.ts` (al módulo, en `limits`); el valor por defecto del módulo, `src/modules/access/server/defaultAccessLimits.ts` | 100 | Acota lo que crea una sesión | En el archivo; el módulo lo recibe del anfitrión (ADR-0047 §2) |
 | Roles por persona (RF-US-26) | `securityLimits.ts` (`rolesPerPerson`), que leen `roleLimits.ts` y `access.ts`; por defecto, `defaultAccessLimits.ts` | 50 | Ídem | Ídem |
 | Reportes de errores de pantalla por cuenta y por hora (RF-AN-07) | `securityLimits.ts` (`screenErrorsPerAccountHour`), que `src/backend/app/anomalies.ts` pasa al módulo en `limits` | 20 | La ruta la puede usar cualquiera que entró: sin tope sirve para inundar | En el archivo |

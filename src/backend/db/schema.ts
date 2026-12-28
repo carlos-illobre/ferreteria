@@ -5,6 +5,7 @@ import type { AnomalyTables } from "@modules/anomalies/server/tables";
 import type { AuditTables } from "@modules/audit/server/tables";
 import type { BpmnTables } from "@modules/bpmn/server/tables";
 import type { NoticesTables } from "@modules/notices/server/tables";
+import type { OfflineQueueTables } from "@modules/offline-queue/server/tables";
 import type { IdempotencyTables } from "@modules/request-guard/server/tables";
 import type { SigninTables } from "@modules/signin/server/tables";
 import type { AdminTables } from "./tables/admin";
@@ -42,6 +43,7 @@ export type Database = AccessTables &
   KpiViews &
   ListsTables &
   NoticesTables &
+  OfflineQueueTables &
   OrdersTables &
   ReadingTables &
   ReceiveTables &

@@ -22,7 +22,7 @@ const copyStopped = async (
   db: Kysely<Database>,
   data: Omit<Extract<BackupAnomaly, { type: "backupCopyFailed" }>["data"], "lastGoodAt">,
 ): Promise<BackupAnomaly> => {
-  const lastGoodAt = (await lastGoodCopy(db))?.finishedAt ?? null;
+  const lastGoodAt = (await lastGoodCopy(db, new Date(data.startedAt)))?.finishedAt ?? null;
   const anomaly = { type: "backupCopyFailed" as const, data: { ...data, lastGoodAt } };
   return data.reason === "notConnected"
     ? { ...anomaly, key: `notConnected:${lastGoodAt ?? "never"}` }
