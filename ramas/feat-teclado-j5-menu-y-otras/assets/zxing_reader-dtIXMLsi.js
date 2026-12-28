@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-teclado-j5-menu-y-otras/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
