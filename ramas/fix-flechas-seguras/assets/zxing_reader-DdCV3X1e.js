@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-flechas-seguras/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
