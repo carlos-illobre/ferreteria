@@ -147,18 +147,20 @@ const tabReader = (write, limits, add) => (name, sheet) => {
 const noFills = new Proxy({}, { get: () => ({}) });
 Object.defineProperty(Object.prototype, "Fills", { value: noFills, writable: true, configurable: true });
 
-// How many columns Excel has.
-const excelColumns = 16384;
+// How many columns Excel has; a file badly written, but harmless, may say some widths again.
+const widthsAllowed = 4 * 16384;
 
-// SheetJS notes how wide each column is as many times as the file says it; an honest one says it once.
+// SheetJS notes how wide each column is as many times as the file says it; an honest one says it once. A side said twice, or
+// in capitals, counts by its worst.
 const checkWidths = (xml) => {
   let count = 0;
-  for (const [tag] of xml.matchAll(/<(?:\w+:)?col\b[^<>]*>/g)) {
-    const [min, max] = ["min", "max"].map((name) =>
-      parseInt((tag.match(new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)`)) || [])[1], 10),
-    );
-    count += Math.max(0, max - min + 1) || 0;
-    if (count > excelColumns) throw new Error("Too many columns.");
+  for (const [tag] of xml.matchAll(/<(?:\w*:)?col\b[^<>]*>/gi)) {
+    const sides = { min: [], max: [] };
+    for (const [, side, place] of tag.matchAll(/[\s:](min|max)\s*=\s*["']?\s*([+-]?\d+)/gi))
+      sides[side.toLowerCase()].push(Number(place));
+    if (sides.min.length && sides.max.length)
+      count += Math.max(0, Math.max(...sides.max) - Math.min(...sides.min) + 1);
+    if (count > widthsAllowed) throw new Error("Too many widths.");
   }
 };
 
@@ -170,9 +172,17 @@ const readZip = ({ CFB, parse_zip }, data, options) => {
   return parse_zip(zip, { ...options, sheetStubs: true });
 };
 
+// Suppliers' programs export lists as web pages too. SheetJS reads their table without saying what is hidden in it, so one
+// that hides something is not seen; an Excel 2003 XML does say it. The empty rows, as the hidden one Excel leaves at the
+// end of its pages, hide nothing.
+const hidesSomething = (text) => {
+  if (!/^\s*<(?!\?xml)/.test(text) || !/<(?:html|table|head|meta|style|div)/i.test(text)) return false;
+  const written = text.replace(/<tr\b[^<>]*>(?:\s|&nbsp;|<\/?t[dh]\b[^<>]*>)*<\/tr>/gi, "");
+  return /display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)|<[^<>]*\shidden(?=[\s=>/])/i.test(written);
+};
+
 const bookOf = (library, { data, type }, options) => {
-  // SheetJS would read a web page saved as .csv as a table, without saying what is hidden in it.
-  if (type === "string" && /^\s*</.test(data)) throw new Error("A web page, not a list.");
+  if (type === "string" && hidesSomething(data)) throw new Error("A web page with something hidden.");
   const isZip = type === "buffer" && data[0] === 0x50;
   return isZip ? readZip(library, data, options) : library.read(data, { ...options, type });
 };

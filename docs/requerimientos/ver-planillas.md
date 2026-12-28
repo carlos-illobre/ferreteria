@@ -84,7 +84,8 @@ venta. Esto muestra **el papel del proveedor**: sus columnas, su orden, sus nota
 - **RF-VP-28** `[OK]` **Verla no deja rastro en Actividad** (RF-AU-03: ninguna lectura se registra).
 - **RF-VP-29** `[OK]` Una planilla que no se puede leer dice «No se pudo abrir la planilla» y, a quien puede, le
   ofrece «Descargar». Pasa también con una que tiene algo escrito más allá de la columna 200, aunque se haya podido
-  importar, y con una página web guardada como .csv.
+  importar, y con una página web
+  (así exportan algunos programas, con nombre de planilla) que esconde algo: no se puede saber qué. Las demás se ven.
 
 ## Qué se pierde
 Colores y negritas · imágenes y logos · gráficos · comentarios de las celdas · enlaces (quedan como texto) · los filtros

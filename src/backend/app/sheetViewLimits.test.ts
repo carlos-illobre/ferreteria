@@ -76,8 +76,7 @@ describe("sheetView, hostile and huge files", { timeout: 20_000 }, () => {
     const zip = CFB.read(Buffer.from(bytesOf(bookOf({ Lista: sheetOf([["a"]]) }))), { type: "buffer" });
     const path = "/xl/worksheets/sheet1.xml";
     const xml = Buffer.from((CFB.find(zip, path) as { content: Uint8Array }).content).toString();
-    const seen = async (times: number): Promise<unknown> => {
-      const cols = '<col min="1" max="16384" width="9"/>'.repeat(times);
+    const seen = async (cols: string): Promise<unknown> => {
       CFB.utils.cfb_add(
         zip,
         path,
@@ -85,14 +84,11 @@ describe("sheetView, hostile and huge files", { timeout: 20_000 }, () => {
       );
       return sheetView(new Uint8Array(CFB.write(zip, { fileType: "zip", type: "buffer" }) as Buffer), "xlsx");
     };
-    await expect(seen(1)).resolves.toHaveLength(1);
-    await refused(seen(2));
-  });
-
-  it("RF-LP-10, RF-VP-14: a web page saved as .csv is no list: what it hides is not seen", async () => {
-    const page = "<table><tr><td>a</td></tr><tr style='display:none'><td>costo</td></tr></table>";
-    for (const text of [page, `\n  <html><body>${page}`])
-      await refused(sheetView(new TextEncoder().encode(text), "csv"));
+    const whole = '<col min="1" max="16384" width="9"/>';
+    // Badly written, but harmless.
+    await expect(seen(whole.repeat(4) + '<col width="9"/>')).resolves.toHaveLength(1);
+    const sly = ['<col min="1" max="1" width="9" max="16384"/>', "<x:col MIN = '1' MAX=16384 />"];
+    for (const col of [whole, ...sly]) await refused(seen(col.repeat(5)));
   });
 
   it("RNF-30: a sheet almost empty, with one row very far, takes as little as it has", async () => {
