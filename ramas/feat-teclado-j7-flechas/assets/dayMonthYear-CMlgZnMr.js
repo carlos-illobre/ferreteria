@@ -1,0 +1,1 @@
+import{Jr as e}from"./index-CdVKMA0u.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
