@@ -14,6 +14,7 @@ import { accountMark } from "@domain/KeptForPerson/accountMark";
 import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
 import { isSessionSimulated, listenAccountRemoved, listenPermissionsChanged } from "@features/login/api";
 import { leftSession } from "@features/login/leftSession";
+import { openFresh } from "@features/login/openFresh";
 import type { Account, SignedInAccount } from "@shared/login/types";
 import { accountNow, endSession } from "./accountNow";
 import { collectOwn } from "./collectOwn";
@@ -43,7 +44,7 @@ const LOGIN = import.meta.env.BASE_URL;
 
 // A screen without a session (Ingreso, Privacidad: RF-US-13) stays where it is.
 const toIngreso = (): void => {
-  if (!findScreen(location.pathname)?.isFrameless) location.replace(LOGIN);
+  if (!findScreen(location.pathname)?.isFrameless) void openFresh(LOGIN);
 };
 
 // Nobody is in on this page any more: whoever comes in next is asked for again.
@@ -64,7 +65,9 @@ const forgetPerson = (): void => {
 // What it had not saved was sent before, or the person chose to lose it (leaving.ts).
 const leaveToo = (): void => {
   if (!isTopPage()) return;
+  const hadSomeone = hasLoaded;
   forgetPerson();
+  if (hadSomeone && findScreen(location.pathname)?.isFrameless) void openFresh(location.pathname);
   toIngreso();
 };
 const otherTabs = signedOutElsewhere(LOGIN, { leave: leaveToo, collect: collectOwn });
@@ -108,12 +111,16 @@ const leaveRemoved = async (): Promise<void> => {
 const onRemoved = (): void => void leaveRemoved();
 
 const signedIn = (signedInAccount: SignedInAccount): void => {
+  const { email } = user.value;
   followAccount({ email: user.value.email, permissions: myPermissions.value }, signedInAccount);
   user.value = signedInAccount.account;
   myPermissions.value = new Set(signedInAccount.permissions);
   // S6 UI-2: from now on, what this tab kept comes back only if it is this account's (personValue).
   whoIsIn.value = accountMark(signedInAccount.account.email);
   sessionRef = signedInAccount.sessionRef;
+  // S11 NEW-22: another account over the screen of the one before.
+  if (![signedInAccount.account.email, ""].includes(email))
+    void openFresh(location.pathname + location.search);
 };
 
 // RF-US-24: the menu, the actions and the screen redraw with what the person may do now; the menu's numbers too.

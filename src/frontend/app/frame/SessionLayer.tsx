@@ -5,6 +5,7 @@ import { Button, Empty, Gate, Icon, showToast, useViewport } from "@modules/ui-k
 import { getGoogleSignIn } from "@features/login/api";
 import { useSignInCode } from "@features/login/components/useSignInCode";
 import { fingerprintSignIn } from "@features/login/fingerprintSignIn";
+import { entryNotices } from "@features/login/keptNotices";
 import { environment } from "../environment";
 import { session } from "../session";
 import { CodeScan } from "./CodeScan";
@@ -26,7 +27,7 @@ const placeText = (): string => places[environment.band.value ?? "usual"];
 const signedIn = async (): Promise<void> => {
   await session.load();
   frameAlerts.isSessionExpired.value = false;
-  showToast({ text: "Listo: entraste de nuevo", isOk: true, icon: "fingerprint" });
+  showToast(entryNotices.again);
 };
 
 const steps = ["Apuntá la cámara del celular a este código.", "Poné la huella. Esta pantalla sigue sola."];
