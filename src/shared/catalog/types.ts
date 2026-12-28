@@ -62,6 +62,13 @@ export interface CatalogRow extends Product {
   thumbUrl: string | null;
 }
 
+// RF-VE-14, ADR-0029 §8: the products from the one that sells most, without how much. The mark is of what the list says:
+// the device sends it, and gets the list again only when it is another.
+export interface BestSellers {
+  mark: string;
+  ids: string[];
+}
+
 // ADR-0029 §2: what changed after a version: rows to put and ids to drop (a provisional product once linked).
 export interface CatalogChanges {
   // ADR-0029 §4: the database that answers; another than the one the device kept: its rows are of no use.
@@ -69,6 +76,8 @@ export interface CatalogChanges {
   version: number;
   rows: CatalogRow[];
   deletedIds: string[];
+  // Only when they are not the ones the device has.
+  bestSellers?: BestSellers;
 }
 
 // ADR-0029 §4: the whole catalog, downloaded gzipped the first time.
@@ -76,6 +85,7 @@ export interface FullCatalog {
   databaseId: string;
   version: number;
   rows: CatalogRow[];
+  bestSellers?: BestSellers;
 }
 
 // What Productos needs besides the rows (RF-LP-08, RF-PR-02): every supplier, with products or not, and the

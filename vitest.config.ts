@@ -34,6 +34,8 @@ export default defineConfig({
         "src/frontend/app/frame/{useFingerprintConfirm,useConfirmCode}.ts",
         // RF-US-22: what the person may open and do, from the session's permissions.
         "src/frontend/domain/Access/**/*.ts",
+        // RF-VE-14: what the finder shows first.
+        "src/frontend/domain/ProductFinder/{searchProducts,matchQuality,hasProductWords}.ts",
         // RNF-29 (S6 UI-2, UI-4): what the tab keeps for a person, only for that person.
         "src/frontend/domain/KeptForPerson/**/*.ts",
         "src/frontend/app/{menu,canOpen,menuScreens,menuEntryOf,shownMenu,homeScreen,lackingOf,grantAskOf,namedLacking,environment,dropLost,screenPlace,signedOutElsewhere}.ts",
