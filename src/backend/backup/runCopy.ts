@@ -29,7 +29,7 @@ const makeCopy = async (run: CopyRun, settings: BackupSettingValues): Promise<"d
   const secretsDir = secretsDirOf(run.filesDir);
   const drive = await openDrive({ ...run.google, settings, env: run.env, secretsDir });
   const folder = await checkedFolder(run, drive);
-  const last = await lastGoodCopy(run.db);
+  const last = await lastGoodCopy(run.db, run.startedAt);
   const copy = await prepareCopy(run, { settings, last });
   if (copy.isUnchanged) {
     await endRun(run, { status: "unchanged" });

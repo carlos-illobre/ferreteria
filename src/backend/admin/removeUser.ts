@@ -23,7 +23,7 @@ const endAccess = async (trx: Transaction<Database>, userId: string, now: Date):
   await trx.updateTable("authorized_user").set({ removed_at: removedAt }).where("id", "=", userId).execute();
   // The colours, the motion and the shortcuts they chose (ADR-0058 §5).
   await forgetSettings(trx, userId);
-  await signin.endUserSessions(trx, userId, now);
+  await signin.endUserSessions(trx, userId);
   await removeUserRoles(trx, userId);
 };
 

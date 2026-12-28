@@ -35,13 +35,20 @@ in, nor of the access module.
   these operations, then repeats the request.
 - **Attempt limits:** after 10 failed attempts in 15 minutes from one IP the sign-in operations answer 429; only
   failures count (a shop's users share one IP). WebAuthn challenges are used once and last 5 minutes.
+- **A clock that was ahead and is back** lengthens no session: one with more time left than it ever lasts, or a phone
+  unlocked past the end of today, ends for good the first time it is seen (`clockToleranceMinutes` of margin, so a small correction signs nobody out).
 - **How a session ends:** «sign out» deletes it and calls `onSessionEnded`; an account the host removes gets its
   sessions expired and its passkeys deleted (`endUserSessions`, in the host's transaction). A request with the cookie
   of a removed account gets 401 `account_removed`; expired, locked, unknown or missing, 401 `session_expired`.
 - **Who acted, also without the session check.** Whatever reads the request once its handler ends (an audit) finds
   the session in `c.var.session`: the new one after a sign-in (`startSession`), whoever put the fingerprint
   to unlock or to approve a computer's code (one not proved: the phone's session, if any), also when it was refused. An account nobody let in leaves none. The operations themselves go by what they read, never by it.
-- Attempts, challenges and codes live in the process's memory (`createSignin` holds them): one instance only.
+- What lasts minutes (a challenge, a code, a confirmation, a fresh proof) never has more left than it lasts: a clock
+  that was ahead when it was given, and is back, ends it; a confirmation is erased when first seen, so it does not come back when that date does.
+- Attempts, challenges, codes and each account's good fingerprints live in the process's memory (`createSignin` holds
+  them): one instance only.
+- Past `fingerprintsPerAccount` good fingerprints of an account in `fingerprintMinutes` (to unlock, confirm, let a computer in or
+  register another), one more answers 429 `too_many_attempts` and saves nothing.
 - It draws no screens and sets no routes: the host mounts one route per operation and draws its own sign-in.
 
 ## Files and functions
@@ -65,6 +72,7 @@ server/   kysely, hono, valibot, node:crypto, @simplewebauthn/server, openid-cli
   endUserSessions.ts  lastPasskeyAt.ts   the sessions, bound by createSignin
   signinState.ts    SigninState: the setup and the memory createSignin binds to its operations
   attempts.ts  limitedAttempt.ts  challenges.ts   failed attempts per IP, WebAuthn challenges used once
+  goodFingerprints.ts   the good ones per account; stillLasts.ts  isConfirmedNow.ts   nothing outlives its minutes
   siteOrigin.ts  phoneSession.ts  phoneOnly.ts  freshProof.ts  fingerprintCheck.ts
   fingerprintOptions.ts  saveFingerprint.ts  unlockOptions.ts  unlockSession.ts   the fingerprint, bound by createSignin
   codeEntry.ts  codeRoom.ts  computerCodes.ts  computerOf.ts  clientNetwork.ts   one live code, how many there may be,
@@ -101,7 +109,7 @@ What `createSignin(setup)` returns:
 | `newComputerCode(c)`, `waitComputerCode(c, body)`, `enterComputer(c, secret)` | The computer's side, without session | 410 `code_expired`; 429 `too_many_codes`, `too_many_attempts` |
 | `readComputerCode(c, code)`, `computerCodeOptions(c, code)`, `approveComputerCode(c, body)` | The phone's side, with or without a session (its own, approving unlocks it); reading says which computer and whether the phone is signed in | 409 `no_fingerprint` (signed in, none registered); 410; 403 `fingerprint_rejected`, `account_not_authorized`; 429 |
 | `signOut(c)` | Ends this session, clears the cookie, calls `onSessionEnded` | — |
-| `endUserSessions(trx, userId, now)` | When the host removes an account | — |
+| `endUserSessions(trx, userId)` | When the host removes an account | — |
 | `lastPasskeyAt(db, userId)` | When the user's last passkey was registered, or null | — |
 
 ## Libraries
@@ -117,6 +125,7 @@ rule reads these lines:
 | Field | What the host gives |
 |---|---|
 | `dbOf(c)`, `clockOf(c)` | The database (with `SigninTables`) and the time |
+| `elapsedMsOf(c)` | Milliseconds that really passed since any fixed moment, whatever is done to the clock (`performance.now()`): for the limit of failed attempts |
 | `newId(now)` | The id of a new session's `ref` (it names the session for an audit and opens nothing) |
 | `accounts.ofGoogle(c, { email, name })` | The id of the authorized, active account with that verified email, or undefined; keep the name if wanted |
 | `accounts.ofUser(c, userId)` | `{ email, isRemoved }`, or undefined |

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { addSession } from "@backend/app/eventsFixtures";
 import { postJson } from "@backend/app/postJson";
 import { testApp, type TestApp } from "@backend/app/testApp";
+import { maxChoices } from "@modules/shortcuts/shared/choicesSchema";
 import type { Shortcuts } from "@shared/settings/types";
 
 const path = "/api/settings/shortcuts";
@@ -71,8 +72,8 @@ describe("the shortcuts of each person", () => {
 
   it.each<[string, unknown]>([
     [
-      "more than 200",
-      { choices: Array.from({ length: 201 }, (_, i) => ({ action: `a.b${i}`, keys: null })) },
+      "more than maxChoices",
+      { choices: Array.from({ length: maxChoices + 1 }, (_, i) => ({ action: `a.b${i}`, keys: null })) },
     ],
     ["an id of more than 60 letters", { choices: [{ action: `a.${"b".repeat(59)}`, keys: null }] }],
     ["the browser's key", { choices: [{ action: "sell.charge", keys: "Alt+D" }] }],
@@ -85,10 +86,10 @@ describe("the shortcuts of each person", () => {
     expect(await read(app)).toEqual({ choices });
   });
 
-  it("RNF-30: 200 fit", async () => {
+  it("RNF-30, S11 SRV-1: maxChoices fit", async () => {
     const app = await testApp();
-    const many = Array.from({ length: 200 }, (_, i) => ({ action: `a.b${i}`, keys: null }));
+    const many = Array.from({ length: maxChoices }, (_, i) => ({ action: `a.b${i}`, keys: null }));
     expect((await save(app, { choices: many })).status).toBe(200);
-    expect((await read(app)).choices).toHaveLength(200);
+    expect((await read(app)).choices).toHaveLength(maxChoices);
   });
 });

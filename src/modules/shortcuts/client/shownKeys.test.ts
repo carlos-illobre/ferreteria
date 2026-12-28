@@ -5,7 +5,7 @@ import { byId, draw, pageHtml, press, pressAlt, release, tableOf } from "./pageF
 import { type ShortcutsSetup, startShortcuts } from "./startShortcuts";
 
 let calls: string[][];
-let stop: () => void = () => undefined;
+let stop: () => boolean | undefined = () => undefined;
 
 const start = (more: Partial<ShortcutsSetup> = {}): void => {
   stop();
@@ -49,6 +49,19 @@ describe("RF-TE-22: the letters", () => {
     pressAlt("Alt");
     stop();
     expect(calls).toEqual([all, []]);
+  });
+
+  it("RF-TE-26: started again with Alt still down, because the person's keys arrived, are the new ones", () => {
+    pressAlt("Alt");
+    const first = stop;
+    stop = () => undefined;
+    const isAltHeld = first() === true;
+    expect(isAltHeld).toBe(true);
+    start({ isAltHeld, choices: [{ action: "notes.save", keys: "Alt+K" }] });
+    expect(calls.at(-1)).toEqual(all.map((shown) => (shown === "save Alt+P" ? "save Alt+K" : shown)));
+    release("Alt");
+    expect(calls.at(-1)).toEqual([]);
+    expect(stop()).toBe(false);
   });
 
   it("follow what a shortcut changed when its key comes up, with Alt still down", () => {
