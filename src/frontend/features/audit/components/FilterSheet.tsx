@@ -16,7 +16,7 @@ export const FilterSheet = ({ onClose }: { onClose: () => void }): JSX.Element =
         ? { back: { label: "Quitar los filtros", onClick: () => void store.clearFilters() } }
         : {})}
     >
-      <Button variant="primary" onClick={onClose}>
+      <Button data-shortcut="window.main" variant="primary" onClick={onClose}>
         Ver la actividad
       </Button>
     </OverlayFoot>

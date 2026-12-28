@@ -13,7 +13,13 @@ const LeaveDialog = (): JSX.Element => {
   };
   const foot = (
     <OverlayFoot back={{ label: "Seguir editando", onClick: stay }}>
-      <Button variant="dangerStrong" icon="log-out" onClick={store.leave}>
+      <Button
+        data-shortcut="window.main"
+        data-shortcut-ask
+        variant="dangerStrong"
+        icon="log-out"
+        onClick={store.leave}
+      >
         Salir sin guardar
       </Button>
     </OverlayFoot>
@@ -72,7 +78,7 @@ const RefusedDialog = (): JSX.Element => {
   };
   const foot = (
     <OverlayFoot back={{ label: "Cerrar", onClick: close }}>
-      <Button variant="soft" icon="file-up" onClick={pick.open}>
+      <Button data-shortcut="window.main" variant="soft" icon="file-up" onClick={pick.open}>
         Elegir otro archivo
       </Button>
       {pick.input}

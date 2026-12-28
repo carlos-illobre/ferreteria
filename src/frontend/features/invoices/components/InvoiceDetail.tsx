@@ -14,6 +14,7 @@ interface FootProps {
 
 const PayButton = ({ isPhone, onPay }: { isPhone: boolean; onPay: () => void }): JSX.Element => (
   <Button
+    data-shortcut="window.main"
     variant="soft"
     size={isPhone ? "lg" : "md"}
     icon="check"

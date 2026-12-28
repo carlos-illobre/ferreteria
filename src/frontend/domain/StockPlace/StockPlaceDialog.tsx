@@ -69,7 +69,7 @@ const PlaceFields = (props: PlaceFieldsProps): JSX.Element => (
 
 const PlaceFoot = ({ onSave, onClose }: { onSave: () => void; onClose: () => void }): JSX.Element => (
   <OverlayFoot back={{ onClick: onClose }}>
-    <Button variant="soft" onClick={onSave}>
+    <Button data-shortcut="window.main" variant="soft" onClick={onSave}>
       Guardar
     </Button>
   </OverlayFoot>
