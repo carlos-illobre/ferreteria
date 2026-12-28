@@ -24,6 +24,11 @@ it("never before the one recorded before it", () => {
   expect(boundedTime(said(30), after, later(60))).toEqual({ doneAt: later(40), isExact: false });
 });
 
+it("moved by a moment, it is still exact: the clocks were compared over a network", () => {
+  expect(boundedTime(said(61), key, later(60))).toEqual({ doneAt: later(60), isExact: true });
+  expect(boundedTime(said(62), key, later(60))).toEqual({ doneAt: later(60), isExact: false });
+});
+
 it("without the device's word, when it arrived; a server's clock put back does not turn it around", () => {
   expect(boundedTime(null, key, later(60))).toEqual({ doneAt: later(60), isExact: false });
   expect(boundedTime(said(30), key, later(-60))).toEqual({ doneAt: start, isExact: false });
