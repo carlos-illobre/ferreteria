@@ -63,11 +63,8 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   navegador, que se mueve con Tab, para las cajas de texto; y un segundo cursor, que se mueve con las flechas y recorre
   el menú, las grillas, las pestañas y los botones; Enter elige.
 - Es un **módulo reutilizable**, separado del código de Ferrebress ([visión](../vision.md)).
-- **Proceso:** análisis → diseño → planificación → construcción → auditoría de seguridad, todo pendiente.
-- **Puntos para el análisis:** cómo convive con los atajos de Alt y una letra que ya existen (y con la letra `key` de
-  cada sección de `app/menu.ts`, que hoy nada lee); la accesibilidad
-  (lectores de pantalla, foco visible); es una excepción explícita a que el celular tenga todo lo de la computadora,
-  porque el celular no tiene teclado.
+- **Proceso:** análisis en borrador, por aprobar: [requisitos](../requerimientos/teclado.md),
+  [CU-24](../casos-de-uso/CU-24-teclado.md) y [alternativas](../analisis/teclado.md). El resto, pendiente.
 
 ## 4. Atajos de teclado configurables
 
@@ -76,9 +73,8 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
 - **Qué agrega:** solo en la computadora, una pantalla con un atajo para cada acción de la aplicación, con valores por
   defecto que se pueden redefinir. Un atajo se puede repetir solo en pantallas distintas.
 - Es un **módulo reutilizable**, separado del código de Ferrebress.
-- **Proceso:** análisis → diseño → planificación → construcción → auditoría de seguridad, todo pendiente.
-- **Puntos para el análisis:** si los atajos son de cada persona o de toda la aplicación; los atajos de Alt y una
-  letra que ya existen; los choques con los atajos del navegador; la misma excepción del celular.
+- **Proceso:** análisis en borrador, por aprobar: [requisitos](../requerimientos/teclado.md),
+  [CU-24](../casos-de-uso/CU-24-teclado.md) y [alternativas](../analisis/teclado.md). El resto, pendiente.
 
 ## Ideas a futuro, sin planificar
 
