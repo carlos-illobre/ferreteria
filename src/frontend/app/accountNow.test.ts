@@ -83,15 +83,21 @@ describe("the session the person left", () => {
     expect(api.deleteSession).toHaveBeenCalledTimes(1);
   });
 
-  it("RF-US-09: the phone's fingerprint brings the same session back; one without a name is never taken for it", async () => {
+  it("RF-US-09: the phone's fingerprint brings the same session back", async () => {
     const same = serverHas("left");
     noNetwork();
     await endSession("left", nothing);
     leftSession.comeBack();
     await expect(accountNow()).resolves.toBe(same);
-    const old = serverHas(null);
+  });
+
+  it("S11 NEW-4: one from before the sessions had a name stays out too, and a new one goes in", async () => {
+    serverHas(null);
+    noNetwork();
     await endSession(null, nothing);
-    await expect(accountNow()).resolves.toBe(old);
+    await expect(accountNow()).rejects.toMatchObject(isNobody);
+    const mine = serverHas("mine");
+    await expect(accountNow()).resolves.toBe(mine);
   });
 
   it("without locks in the browser it does not wait, and nobody goes in either", async () => {

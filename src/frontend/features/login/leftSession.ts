@@ -5,9 +5,11 @@
 import { localValue } from "@modules/ui-kit/client/storage/localValue";
 
 const KEY = "ferrebress-left-session";
+// A session from before refs has none: they share this one until the last of them expires.
+const UNNAMED = "unnamed";
 
 export const leftSession = {
-  leave: (ref: string | null): void => localValue.write(KEY, ref),
-  isIt: (ref: string | null): boolean => ref !== null && localValue.read(KEY) === ref,
+  leave: (ref: string | null): void => localValue.write(KEY, ref ?? UNNAMED),
+  isIt: (ref: string | null): boolean => localValue.read(KEY) === (ref ?? UNNAMED),
   comeBack: (): void => localValue.write(KEY, null),
 };
