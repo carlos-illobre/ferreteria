@@ -36,6 +36,11 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   | Precio manual que difiere del sugerido más que el umbral | RF-PR-10 | El cobro |
   | Venta por debajo del costo | RF-AN-03 | El cobro |
   | Precio que cambió mientras se cobraba (se cobró el que se mostró) | RF-PR-13 | El cobro |
+  | Venta sin internet que no se pudo registrar sola | RF-SC-16 | Que quedó para revisar |
+  | Ventas sin internet que entraron en otro día o con la caja cerrada (una por persona y día) | RF-SC-15, RF-SC-34 | El cobro |
+  | Ventas sin internet con la hora sin confirmar (una por persona y día) | RF-SC-18 | El cobro |
+  | Venta sin internet con otro total: cambió el recargo o el redondeo | RF-SC-15 | El cobro |
+  | Faltan ventas hechas sin internet: el dispositivo las numeró y no llegaron | RF-SC-16 | — |
   | Diferencia en el cierre de caja | RF-VE-09 | Cerrar la caja |
   | Diferencia en un conteo de producto inventariado | RF-IN-05 | Guardar el conteo |
   | Pedido atrasado | RF-CO-06 | — (lo abre la tarea del día) |

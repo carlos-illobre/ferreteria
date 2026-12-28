@@ -154,6 +154,10 @@ código que la lee.
 | Tamaño máximo de un reporte de error de pantalla (RF-AN-07) | `securityLimits.ts` (`screenErrorBytes`), que además usa `src/backend/anomalies/takeScreenError.ts` | 4 KB | Ídem | En el archivo |
 | Veces por hora que se escribe en Anomalías un mismo error del servidor, o un mismo pedido sospechoso de una cuenta (RF-AN-05, RF-AU-11, ADR-0052 §4 y §6) | `securityLimits.ts` (`anomalyRecordsPerHour`), que `src/backend/app/anomalies.ts` pasa al módulo en `limits`; por defecto, `defaultErrorLimits.ts` | 60 | Sin tope, una catarata de errores o de rechazos ocupa la base y frena al servidor | En el archivo |
 | Días que se ve un aviso de «Avisos por permiso» (ADR-0047 §9) | `src/shared/security/securityLimits.ts` (`noticeDays`), que lee `src/backend/app/noticesOf.ts` | 7 días | Acortarlo esconde lo que hizo una sesión robada | En el archivo; ya no está en la tabla de ajustes (la migración `202612221300_admin_dropSecurityParams.ts` lo borró) |
+| Días que la llave de un ingreso abre lo guardado sin internet (ADR-0060 §3) | `securityLimits.ts` (`offlineKeyDays`), que `src/backend/offline/offlineSetup.ts` pasa al módulo en `limits`; por defecto, `defaultOfflineLimits` | 30 días | Más largo, una llave copiada planta ventas por más tiempo; después decide una persona | En el archivo |
+| Operaciones sin decidir que puede tener una cuenta (ADR-0060 §5) | `securityLimits.ts` (`offlineOpenReviews`), ídem | 200 | Sin tope, una cuenta llena la base | En el archivo |
+| Envíos de lo guardado, por cuenta y por hora (ADR-0060 §5) | `securityLimits.ts` (`offlineEntriesPerHour`), ídem | 1000 | Ídem | En el archivo |
+| Días que se guardan las llaves, lo que llegó con ellas y lo ya decidido (ADR-0060 §5) | `securityLimits.ts` (`offlineKeptDays`), que lee `src/backend/daily/pruneOffline.ts` | 180 días | Menos que los de la llave, se podría registrar dos veces lo mismo | En el archivo |
 
 ## 3. Los que crean otras tarjetas o ampliaciones
 
