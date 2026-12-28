@@ -54,6 +54,7 @@ const CancelButton = ({ row }: OrderRowItemProps): JSX.Element => {
       isIcon
       label="Cancelar el pedido"
       tip="Cancelar el pedido"
+      data-shortcut="orders.cancel"
       onClick={(event) => {
         event.stopPropagation();
         orders.cancel(row.order);

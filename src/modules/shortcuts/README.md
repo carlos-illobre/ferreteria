@@ -14,7 +14,14 @@ neither saves nor draws anything itself. Copy `src/modules/shortcuts/` as it is.
   with the cursor in a box, which keeps it, and write nothing there.
 - **Alt and the number pad** write a character in Windows (Alt + 64 is @): from its first digit until Alt comes up, every
   key is the browser's.
-- **A held key acts once.** A key that was used is `defaultPrevented`; one that is nobody's goes on.
+- **A held key acts once,** also if Alt comes up first. A key that was used is `defaultPrevented`; one that is nobody's
+  goes on.
+- **Pressed twice by mistake, it does one thing.** Only a click is held back; what moves the cursor and what the table
+  marks `isHarmless` (undo, going to a tab) always pass. After a shortcut, a screen or a window that appears takes no
+  click for 600 ms, counted since it is there: a screen that arrives late too. The same key waits 600 ms, or 250 ms on
+  the next row. Writing, a click of the mouse or Enter ends the wait. The numbers are in `onePress.ts`.
+- **What was typed is kept first:** the cursor leaves the box and comes back before the button is clicked, as when a
+  click takes it out.
 - **What has neither undo nor confirmation** (`isToButton`) only takes the cursor to its button: Enter does it.
 - **With a window open** (the last visible `[role=dialog]`, `[role=menu]` or `[aria-modal=true]`) only what has its
   button inside it works, and Alt + P is always `data-shortcut="window.main"`, its main button. If that button is the only
@@ -35,7 +42,7 @@ second.
 | `data-shortcut="window.main"` | The main button of a window: Alt + P |
 | `data-shortcut-ask` | It only gets the cursor |
 
-What is `disabled`, `aria-disabled`, `inert` or not visible is passed over.
+What is `disabled`, `aria-disabled`, `aria-busy`, `inert` or not visible is passed over.
 
 ## A minimal page
 
@@ -96,16 +103,22 @@ startShortcuts({
 shared/   plain TypeScript (valibot only): the host's server may import it
   types.ts          ShortcutAction { id, name, keys, isOfRow?, isToButton?, run? }, ShortcutPlace { id, name, actions },
                     appPlace ("app": everywhere), Choice { action, keys }: only what a person changed
-  combo.ts          comboOf(keyPress), normalizeCombo(text): one way to write a combination («Alt+K»);
-                    comboText(combo): as a person reads it («Alt + K»)
+  combo.ts          comboOf(keyPress): one way to write a combination («Alt+K»)
+  normalizeCombo.ts normalizeCombo(text): a combination written in any way, as comboOf writes it
+  comboText.ts      comboText(combo): as a person reads it («Alt + K»)
+  canBeChosen.ts    canBeChosen(combo): whether a person can choose it
   allowed.ts        whyNotAllowed(combo) → "browser" | "navigation" | "shape" | null (it can be chosen)
-  keymap.ts         resolveKeymap(table, choices) → the key of each action; clashOf(table, choices, asked) → who has that
+  keymap.ts         resolveKeymap(table, choices) → the key of each action
+  swapKeys.ts       clashOf(table, choices, asked) → who has that
                     key; swapKeys(table, choices, asked) → the new choices, whoever had it taking the one left
   choicesSchema.ts  choicesSchema: what the host's route receives, with its limits; maxChoices
 client/   browser TypeScript, no framework
   startShortcuts.ts   startShortcuts(setup) → stop(): the only entry; ShortcutsSetup
   captureKey.ts       captureKey(onKey, isForPage?) → cancel(): waits for one key, with the shortcuts off
+  capturing.ts        whether a key is awaited: the shortcuts are off meanwhile
   activeShortcuts.ts  which shortcuts work now: the screen's, the whole app's, the window's
+  onePress.ts         a shortcut pressed twice by mistake is one
+  keepTyped.ts        what was typed in a box is kept before the click
   buttons.ts          the window on top, the button of an action, the click or the cursor
   pageFixtures.ts     the invented page of the module's tests
 ```

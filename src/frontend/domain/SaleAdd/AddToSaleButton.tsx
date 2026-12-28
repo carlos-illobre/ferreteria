@@ -9,6 +9,8 @@ export interface AddToSaleButtonProps {
   isDisabled?: boolean;
   // The phone's bar says only the words.
   hasIcon?: boolean;
+  // Its data-shortcut.
+  shortcut?: string;
 }
 
 // RF-US-07: the product goes to the sale in progress, and Vender opens with it.
@@ -16,6 +18,7 @@ export const AddToSaleButton = ({
   productId,
   isDisabled,
   hasIcon = true,
+  shortcut,
 }: AddToSaleButtonProps): JSX.Element => {
   const navigate = useNavigate();
   return (
@@ -24,6 +27,7 @@ export const AddToSaleButton = ({
       size="lg"
       isBlock
       isDisabled={isDisabled ?? false}
+      data-shortcut={shortcut}
       onClick={() => navigate(`/sell?add=${productId}`)}
     >
       {hasIcon && <Icon name="shopping-cart" />}

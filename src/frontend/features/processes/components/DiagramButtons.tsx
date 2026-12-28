@@ -18,7 +18,15 @@ const RemoveButton = ({ id }: { id: string }): JSX.Element | null => {
   const row = store.diagrams.value.find((one) => one.id === id);
   if (!canDo("processes.delete") || !row) return null;
   return (
-    <Button variant="danger" size="sm" icon="trash-2" data-more data-danger onClick={() => store.remove(row)}>
+    <Button
+      variant="danger"
+      size="sm"
+      icon="trash-2"
+      data-more
+      data-danger
+      data-shortcut="processes.delete"
+      onClick={() => store.remove(row)}
+    >
       Borrar
     </Button>
   );
@@ -69,6 +77,7 @@ export const EditButton = ({ isBlock = false }: { isBlock?: boolean }): JSX.Elem
       size={isBlock ? "lg" : "md"}
       isBlock={isBlock}
       icon="pen-line"
+      data-shortcut="processes.main"
       onClick={store.startEdit}
     >
       Editar

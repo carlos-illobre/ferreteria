@@ -1,7 +1,8 @@
 // RF-TE-18, RF-TE-19: the letters. In the menu, and in a menu that opens over the page, an option with data-key is chosen
 // with its letter alone. In the page's menu only while the cursor is in no box: there a letter is written.
 import { isUsable, openLayer } from "./layers";
-import { mark, marked, unmark } from "./marks";
+import { mark, marked, onMark, unmark } from "./marks";
+import { isCharacter, scannerMs } from "./oneAction";
 import { menuHome } from "./zones";
 
 const boxes = "input, textarea, select, [contenteditable]:not([contenteditable=false])";
@@ -9,13 +10,14 @@ const boxes = "input, textarea, select, [contenteditable]:not([contenteditable=f
 const boxWithCursor = (): HTMLElement | null =>
   document.activeElement?.matches(boxes) ? (document.activeElement as HTMLElement) : null;
 
-const isInMenu = (): boolean => marked()?.closest("[data-letters]") != null && !boxWithCursor();
+const isInMenu = (now: HTMLElement | null): boolean =>
+  now?.closest("[data-letters]") != null && !boxWithCursor();
 
 // Where the letters are now: a menu over the page that has them, or the page's.
 const lettersNow = (): Element | null => {
   const layer = openLayer();
   if (layer) return layer.querySelector("[data-key]") ? layer : null;
-  return isInMenu() ? document.querySelector("[data-letters]") : null;
+  return isInMenu(marked()) ? document.querySelector("[data-letters]") : null;
 };
 
 const optionOf = (letters: Element, key: string): HTMLElement | undefined =>
@@ -23,12 +25,46 @@ const optionOf = (letters: Element, key: string): HTMLElement | undefined =>
     (option) => isUsable(option) && option.dataset["key"]?.toLowerCase() === key.toLowerCase(),
   );
 
-// Whether the key was the letters': every character is while they are on, so none is written behind them.
-export const chooseByLetter = (event: KeyboardEvent): boolean => {
-  const letters = event.key.length === 1 ? lettersNow() : null;
-  if (!letters) return false;
-  if (!event.repeat) optionOf(letters, event.key)?.click();
-  return true;
+// RF-TE-14: a letter chooses when no other character came right after it: a barcode reader's first one looks like a
+// person's, and only the next one tells. It is the module's one timer, a single wait of 50 ms.
+export interface Letters {
+  // Before any key is handled: a letter that waits is a reader's if a character or Enter follows; with any other key it
+  // is a person's, and it chooses now, so that key finds the page already changed.
+  settle: (event: KeyboardEvent) => void;
+  // Whether the key was the letters': every character is while they are on, so none is written behind them.
+  take: (event: KeyboardEvent, isGlued: boolean) => boolean;
+  stop: () => void;
+}
+
+export const createLetters = (): Letters => {
+  let timer = 0;
+  let waiting = "";
+  const stop = (): void => {
+    clearTimeout(timer);
+    waiting = "";
+  };
+  const choose = (): void => {
+    const letters = lettersNow();
+    const option = letters && optionOf(letters, waiting);
+    stop();
+    option?.click();
+  };
+  return {
+    settle: (event) => {
+      // Shift comes before a capital, a reader's too.
+      if (!waiting || event.key === "Shift") return;
+      if (isCharacter(event) || event.key === "Enter") stop();
+      else choose();
+    },
+    take: ({ key, repeat }, isGlued) => {
+      if (key.length !== 1 || !lettersNow()) return false;
+      if (repeat || isGlued) return true;
+      waiting = key;
+      timer = window.setTimeout(choose, scannerMs);
+      return true;
+    },
+    stop,
+  };
 };
 
 export interface MenuLetters {
@@ -42,16 +78,15 @@ export interface MenuLetters {
 export const watchMenu = (onMenu: (isIn: boolean) => void): MenuLetters => {
   let isIn = false;
   let before: { box: HTMLElement; row: HTMLElement | null } | null = null;
-  const tell = (): void => {
-    if (isInMenu() === isIn) return;
+  const stop = onMark((now) => {
+    if (isInMenu(now) === isIn) return;
     isIn = !isIn;
     onMenu(isIn);
-  };
+  });
   const goHome = (): void => {
     const home = menuHome();
     if (home && home !== marked()) mark(home);
   };
-  document.addEventListener("keyboard:mark", tell);
   return {
     toMenu: () => {
       if (openLayer() || !menuHome()) return;
@@ -73,6 +108,6 @@ export const watchMenu = (onMenu: (isIn: boolean) => void): MenuLetters => {
       if (row?.isConnected) mark(row);
       return true;
     },
-    stop: () => document.removeEventListener("keyboard:mark", tell),
+    stop,
   };
 };

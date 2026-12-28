@@ -31,6 +31,7 @@ const mapLine = (store: ShownOrder, key: string, change: (line: OrderLine) => Or
 // RF-LP-16: from the finder or the camera, at the offer's price if there is one; again, one more.
 const add = (store: ShownOrder, product: Product): void => {
   const { lines } = store.order.value;
+  store.latestId.value = product.id;
   const there = lines.find((line) => line.productId === product.id);
   if (there) mapLine(store, product.id, (line) => ({ ...line, quantity: line.quantity + 1 }));
   else keepLines(store, [...lines, productLine(product, 1, store.offers[product.id] ?? null)]);

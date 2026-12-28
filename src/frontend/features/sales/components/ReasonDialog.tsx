@@ -28,7 +28,12 @@ export const ReasonDialog = ({ kind, sale }: ReasonDialogProps): JSX.Element => 
   const state = useReason(kind, sale);
   const foot = (
     <OverlayFoot back={{ label: "Volver", onClick: () => (layer.value = { kind: "sale", saleId: sale.id }) }}>
-      <Button variant="dangerStrong" isDisabled={!state.isReady} onClick={state.confirm}>
+      <Button
+        data-shortcut="window.main"
+        variant="dangerStrong"
+        isDisabled={!state.isReady}
+        onClick={state.confirm}
+      >
         {kind === "void" ? "Anular la venta" : "Registrar la devolución"}
       </Button>
     </OverlayFoot>

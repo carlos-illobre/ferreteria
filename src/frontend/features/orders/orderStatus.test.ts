@@ -36,6 +36,60 @@ describe("marking it as sent (RF-CO-01)", () => {
     expect(api.saveStatus).toHaveBeenCalledWith("P-0044", "sent", "draft");
   });
 
+  it("RF-CO-05: the discount changed right before arrives first", async () => {
+    const store = await loadedOrder();
+    store.setDiscount(27);
+    store.markSent();
+    await settled();
+    expect(vi.mocked(api.saveDraft).mock.lastCall?.[0].discount).toBe(27);
+    const [[drafted], [sent]] = [api.saveDraft, api.saveSent].map(
+      (save) => vi.mocked(save).mock.invocationCallOrder,
+    ) as [[number], [number]];
+    expect(drafted).toBeLessThan(sent);
+  });
+
+  it.each(failures)(
+    "RF-CO-05 RF-GE-02: a discount that could not be saved (%s): it is not sent; «Reintentar» saves it and sends it",
+    async (kind) => {
+      const store = await loadedOrder();
+      vi.mocked(api.saveDraft)
+        .mockRejectedValueOnce(httpFailure(kind))
+        .mockRejectedValueOnce(httpFailure(kind));
+      store.setDiscount(27);
+      store.markSent();
+      await settled();
+      expect(api.saveSent).not.toHaveBeenCalled();
+      expect(store.order.value).toMatchObject({ status: "draft", discount: 27 });
+      expect(lastToast()?.text).toBe("No se pudo marcar como enviado");
+      expect(await lastToast()?.failure?.onRetry()).toBe(true);
+      expect(vi.mocked(api.saveDraft).mock.lastCall?.[0].discount).toBe(27);
+      expect(api.saveSent).toHaveBeenCalledTimes(1);
+      expect(store.order.value.status).toBe("sent");
+    },
+  );
+
+  it("RF-GE-02: once it was sent with its discount, the first notice's «Reintentar» saves nothing again", async () => {
+    const store = await loadedOrder();
+    vi.mocked(api.saveDraft).mockRejectedValueOnce(httpFailure("offline"));
+    store.setDiscount(27);
+    await settled();
+    const first = lastToast();
+    store.markSent();
+    await settled();
+    expect(store.order.value.status).toBe("sent");
+    vi.mocked(api.saveDraft).mockClear();
+    expect(await first?.failure?.onRetry()).toBe(true);
+    expect(api.saveDraft).not.toHaveBeenCalled();
+  });
+
+  it("RF-TE-23: asked again while it is being sent, it is sent once", async () => {
+    const store = await loadedOrder();
+    store.markSent();
+    store.markSent();
+    await settled();
+    expect(api.saveSent).toHaveBeenCalledTimes(1);
+  });
+
   it.each(failures)(
     "RF-GE-02: if it could not be sent (%s) it stays a draft; «Reintentar» sends it",
     async (kind) => {

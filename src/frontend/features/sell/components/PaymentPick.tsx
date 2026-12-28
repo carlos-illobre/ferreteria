@@ -18,6 +18,7 @@ export const PaymentPick = (): JSX.Element => {
         type="button"
         class={styles.pick}
         aria-haspopup="listbox"
+        data-shortcut="sell.payment"
         aria-expanded={anchor !== null}
         onClick={(event) => setAnchor(anchor ? null : event.currentTarget)}
       >

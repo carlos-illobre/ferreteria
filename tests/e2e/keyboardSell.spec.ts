@@ -1,6 +1,7 @@
 // RF-TE-03, RF-TE-06, RF-TE-12 to RF-TE-14, RF-TE-18, RF-TE-19, RF-TE-29 (ADR-0058): Vender with the keyboard, in a real
 // browser. One test for each way a sale was charged, or changed, without meaning to.
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { pressAfter } from "./shortcutsPage";
 import { signedIn } from "./signedIn";
 
 const finder = (page: Page): Locator => page.getByPlaceholder("Buscá un producto para sumarlo");
@@ -98,7 +99,7 @@ test("Alt + «.» lists what else the row can do, and a number changes its marku
   await expect(more.getByRole("menuitem", { name: "Ganancia 100 % La de ahora" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(more).toBeHidden();
-  await page.keyboard.press("Alt+.");
+  await pressAfter(page, 700, "Alt+.");
   await page.keyboard.press("2");
   await expect(more).toBeHidden();
   await expect(page.getByRole("radio", { name: /^200/ })).toBeChecked();
@@ -114,7 +115,7 @@ test("Alt + 0 goes to the menu, where a letter alone opens its section; Esc come
   await expect(marked(page)).toHaveAccessibleName("Vender");
   await page.keyboard.press("Escape");
   await expect(finder(page)).toBeFocused();
-  await page.keyboard.press("Alt+0");
+  await pressAfter(page, 700, "Alt+0");
   await page.keyboard.press("c");
   await expect(page).toHaveURL(/\/customers$/);
 });

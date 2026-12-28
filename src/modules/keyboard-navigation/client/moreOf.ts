@@ -54,9 +54,12 @@ const markedRow = (): HTMLElement | null => {
   return element?.closest("[data-letters], [data-tabs]") ? null : element;
 };
 
-// A box gets the cursor; a button, the click.
-const use = (element: HTMLElement): void =>
-  element.matches("input, textarea, select") ? element.focus() : element.click();
+// A box gets the cursor; a button, the click. Nothing if it is off or gone since the list opened.
+const use = (element: HTMLElement): void => {
+  if (!isUsable(element)) return;
+  if (element.matches("input, textarea, select")) element.focus();
+  else element.click();
+};
 
 // null: there is nothing more, or something is already open.
 export const moreNow = (): More | null => {

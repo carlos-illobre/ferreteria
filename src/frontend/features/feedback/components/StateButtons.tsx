@@ -13,6 +13,8 @@ export interface StateButtonsProps {
   onDone?: () => void;
 }
 
+const shortcuts = { mainShortcut: "feedback.done", otherShortcut: "feedback.discard" };
+
 // Pending: «Marcar hecho» (its spinner while it is saved, on the computer) or «Descartar»; closed: back
 // to pending.
 export const StateButtons = ({ report, onDone }: StateButtonsProps): JSX.Element => {
@@ -50,6 +52,7 @@ export const StateButtons = ({ report, onDone }: StateButtonsProps): JSX.Element
       mainIcon="check"
       isWide={Boolean(onDone)}
       isBusy={isBusy}
+      {...shortcuts}
       onMain={done}
       onOther={() => go("gone")}
     />

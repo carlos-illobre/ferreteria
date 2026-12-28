@@ -15,6 +15,7 @@ export const CountHead = (): JSX.Element | null => {
         {
           label: "Dar de baja unidades",
           icon: "package-minus",
+          shortcut: "count.writeOff",
           help: "Saca unidades del stock por rotura, vencimiento, uso interno u otro motivo que se escribe. No es una venta.",
           onClick: () => (count.isWritingOff.value = true),
         },

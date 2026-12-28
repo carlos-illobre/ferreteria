@@ -29,7 +29,7 @@ interface FootProps {
 
 const Foot = ({ canSave, onSave, onClose }: FootProps): JSX.Element => (
   <OverlayFoot back={{ onClick: onClose }}>
-    <Button variant="soft" isDisabled={!canSave} onClick={onSave}>
+    <Button data-shortcut="window.main" variant="soft" isDisabled={!canSave} onClick={onSave}>
       Guardar
     </Button>
   </OverlayFoot>

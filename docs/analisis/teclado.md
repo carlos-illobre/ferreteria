@@ -185,6 +185,7 @@ Estas no tienen ninguna de las dos, así que su atajo **lleva al botón**:
 
 También lleva al botón, y no lo aprieta, la P de una ventana que es la única protección: «Borrar el rol»,
 «Desconectar» Google Drive, «Borrar» una clave, «Salir sin guardar» y «Confirmar e importar» (IVA de una planilla).
+Lo mismo «Cerrar la caja», aunque tiene «Deshacer»: lo decidió el responsable. Abrirla es en el momento.
 Así, repetir la tecla no confirma sola.
 
 Guardar un diagrama no está en la lista: cada guardado es una versión y la anterior queda (RF-PN-07).

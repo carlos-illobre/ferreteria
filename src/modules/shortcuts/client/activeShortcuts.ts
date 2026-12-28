@@ -2,7 +2,9 @@
 // the screen that is open or, with a window open, those that have their button in it.
 import { resolveKeymap } from "../shared/keymap";
 import { appPlace, type ShortcutAction } from "../shared/types";
-import { buttonOf, openWindow, useButton } from "./buttons";
+import { buttonOf, isOnlyFocused, openWindow } from "./buttons";
+import { keepTyped } from "./keepTyped";
+import { createOnePress } from "./onePress";
 import type { ShortcutsSetup } from "./startShortcuts";
 
 export interface ShownKey {
@@ -12,8 +14,8 @@ export interface ShownKey {
 }
 
 export interface ActiveShortcuts {
-  // Does what the key is for; whether it did something.
-  act: (combo: string) => boolean;
+  // Does what the key is for, once if it is pressed twice by mistake; whether the key is used up. at: the event's time.
+  act: (combo: string, at: number) => boolean;
   // The keys that would do something, each with its button.
   shownNow: () => ShownKey[];
 }
@@ -30,31 +32,49 @@ const runOwn = ({ run }: ShortcutAction, top: Element | null): boolean => {
   return true;
 };
 
-export const createActive = (setup: ShortcutsSetup): ActiveShortcuts => {
+type ActionsNow = (top: Element | null) => ActionWithKeys[];
+
+const createActionsNow = (setup: ShortcutsSetup): ActionsNow => {
   const keymap = resolveKeymap(setup.table, setup.choices);
   const withKeys = (action: ShortcutAction): ActionWithKeys[] => {
     const keys = keymap[action.id] ?? null;
     return keys === null ? [] : [{ ...action, keys }];
   };
-  const actionsNow = (top: Element | null): ActionWithKeys[] => {
+  return (top) => {
     const own = setup.table
       .filter(({ id }) => id === appPlace || id === setup.place())
       .flatMap(({ actions }) => actions.flatMap(withKeys));
     return top ? [windowMain, ...own.filter(({ keys }) => keys !== windowMain.keys)] : own;
   };
+};
+
+// signal: when it stops.
+export const createActive = (setup: ShortcutsSetup, signal: AbortSignal): ActiveShortcuts => {
+  const once = createOnePress(setup, signal);
+  const actionsNow = createActionsNow(setup);
   const buttonNow = ({ id, isOfRow }: ShortcutAction, top: Element | null): HTMLElement | null => {
     const page = top ?? document.body;
     const within = isOfRow ? setup.row() : page;
     return within && page.contains(within) ? buttonOf(id, within) : null;
   };
+  const clickOnce = (button: HTMLElement, action: ActionWithKeys, at: number): void => {
+    const click = { combo: action.keys, at, isOfRow: action.isOfRow === true };
+    if (!action.isHarmless) {
+      if (once.isExtra(click)) return;
+      once.did(click);
+    }
+    keepTyped();
+    button.click();
+  };
   return {
-    act: (combo) => {
+    act: (combo, at) => {
       const top = openWindow();
       const action = actionsNow(top).find(({ keys }) => keys === combo);
       if (!action) return false;
       const button = buttonNow(action, top);
       if (!button) return runOwn(action, top);
-      useButton(button, action.isToButton === true);
+      if (isOnlyFocused(button, action.isToButton)) button.focus();
+      else clickOnce(button, action, at);
       return true;
     },
     shownNow: () => {

@@ -85,7 +85,10 @@ const Line = (props: InputProps): JSX.Element => {
 
 // The field with its affix or suffix inside one border, which carries the invalid look.
 const Group = (props: InputProps): JSX.Element => (
-  <div class={`${styles.group} ${props.isInvalid ? styles.invalid : ""} ${props.groupClass ?? ""}`}>
+  <div
+    data-field=""
+    class={`${styles.group} ${props.isInvalid ? styles.invalid : ""} ${props.groupClass ?? ""}`}
+  >
     {props.affix !== undefined && <span class={styles.affix}>{props.affix}</span>}
     <Line {...props} isInvalid={false} />
     {props.suffix !== undefined && <span class={`${styles.affix} ${styles.end}`}>{props.suffix}</span>}

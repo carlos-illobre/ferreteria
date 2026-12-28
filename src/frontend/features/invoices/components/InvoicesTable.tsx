@@ -39,6 +39,7 @@ const Row = ({ invoice }: { invoice: SupplierInvoice }): JSX.Element => {
             size="sm"
             icon="check"
             tip={payTip}
+            data-shortcut="invoices.pay"
             onClick={() => invoices.markPaid(invoice.id)}
           >
             Marcar pagada

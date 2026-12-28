@@ -1,7 +1,7 @@
 // CU-24 RF-AU-19: a keyboard shortcut a person changed, as Actividad says it: «Como viene» → «Alt + K». Its action goes by
 // its id: the screens have the table of shortcuts, and name it (domain/Shortcuts/shortcutName).
 import type { AuditEntryChange } from "@modules/audit/shared/types";
-import { comboText } from "@modules/shortcuts/shared/combo";
+import { comboText } from "@modules/shortcuts/shared/comboText";
 import type { ActivityChange } from "@shared/audit/types";
 
 const factory = "Como viene";

@@ -30,6 +30,17 @@ describe("closing it (RF-VE-09)", () => {
     expect(renders.at(-1)?.differences).toEqual([]);
   });
 
+  it("RF-TE-23: asked again while it is being closed, it is closed once", async () => {
+    const store = await loaded();
+    const renders: CashCount[] = [];
+    inScreen(store, () => renders[renders.push(useCashCount()) - 1] as CashCount);
+    renders.at(-1)?.confirm();
+    await vi.advanceTimersByTimeAsync(0);
+    renders.at(-1)?.confirm();
+    await vi.advanceTimersByTimeAsync(900);
+    expect(api.saveClose).toHaveBeenCalledTimes(1);
+  });
+
   it("RF-VE-09: an empty count is typed (the real one starts so)", async () => {
     const store = await loaded();
     const sample = vi.mocked(api.countedSample).mockReturnValue(null);

@@ -19,6 +19,7 @@ export const TotalWhy = ({ hasTotal }: TotalWhyProps): JSX.Element | null => {
   return (
     <Disclosure
       class={styles.why}
+      data-shortcut="sell.totalWhy"
       isOpen={sell.isWhyOpen.value}
       onToggle={(isOpen) => (sell.isWhyOpen.value = isOpen)}
       summary={

@@ -3,14 +3,10 @@
 import type { MenuItem } from "@modules/ui-kit/client/ui/index";
 import { session } from "../session";
 import { frameAlerts } from "./frameAlerts";
-import { useGo } from "../useGo";
+import { useLeave } from "../useLeave";
 
 export const useMoreFoot = (): MenuItem[] => {
-  const go = useGo();
-  const leave = (): void => {
-    session.signOut();
-    go("login");
-  };
+  const leave = useLeave();
   const scan = (): void => void (frameAlerts.isScanningComputer.value = true);
   return [
     { icon: "qr-code", label: "Escanear código QR", sub: "Entrar o confirmar en la compu", onClick: scan },

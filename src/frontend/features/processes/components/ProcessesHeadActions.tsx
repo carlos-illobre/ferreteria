@@ -13,6 +13,7 @@ export const ProcessesHeadActions = (): JSX.Element => {
           {
             label: "Nuevo diagrama",
             icon: "plus" as const,
+            shortcut: "processes.new",
             isMain: true,
             onClick: () => (store.layer.value = "new"),
           },

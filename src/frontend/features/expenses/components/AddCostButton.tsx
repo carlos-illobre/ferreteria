@@ -7,7 +7,14 @@ import { useExpenses } from "../useExpenses";
 export const AddCostButton = (): JSX.Element => {
   const expenses = useExpenses();
   return (
-    <Button variant="primary" size="lg" icon="plus" isBlock onClick={() => (expenses.isAdding.value = true)}>
+    <Button
+      variant="primary"
+      size="lg"
+      icon="plus"
+      isBlock
+      data-shortcut="expenses.add"
+      onClick={() => (expenses.isAdding.value = true)}
+    >
       Anotar un costo fijo
     </Button>
   );

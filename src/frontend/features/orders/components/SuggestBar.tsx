@@ -47,7 +47,7 @@ export const SuggestBar = (): JSX.Element | null => {
     <div class={`${styles.bar} ${styles.pop}`}>
       <Icon name="lightbulb" class={styles.bulb} />
       <Chips />
-      <Button variant="soft" size="sm" onClick={order.addAllSuggested}>
+      <Button variant="soft" size="sm" data-shortcut="order.addSuggested" onClick={order.addAllSuggested}>
         Sumar todos
       </Button>
       <Help title="Sugeridos">

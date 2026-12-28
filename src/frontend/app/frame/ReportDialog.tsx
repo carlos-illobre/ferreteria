@@ -77,7 +77,13 @@ const Actions = (props: {
     <Button variant="plain" onClick={props.onCancel}>
       Cancelar
     </Button>
-    <Button variant="primary" isDisabled={!props.canSend} isBusy={props.isSending} onClick={props.onSend}>
+    <Button
+      data-shortcut="window.main"
+      variant="primary"
+      isDisabled={!props.canSend}
+      isBusy={props.isSending}
+      onClick={props.onSend}
+    >
       <Icon name="send" size="s" />
       Mandar
     </Button>

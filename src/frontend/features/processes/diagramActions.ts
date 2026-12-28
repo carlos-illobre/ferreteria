@@ -54,12 +54,15 @@ const isShownName = (store: Processes, draft: NewDiagram): boolean => {
   return isFine;
 };
 
+// The screen shows that it is saving a little late: asked again meanwhile, it is not sent twice.
+const canSend = (store: Processes): boolean => !store.isSaving.value && canDo("processes.edit");
+
 const named = async (
   store: Processes,
   draft: NewDiagram,
   ask: () => Promise<{ id: string }>,
 ): Promise<string | null> => {
-  if (!canDo("processes.edit") || !isShownName(store, draft)) return null;
+  if (!canSend(store) || !isShownName(store, draft)) return null;
   store.isSaving.value = true;
   try {
     const { id } = await ask();

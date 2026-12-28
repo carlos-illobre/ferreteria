@@ -50,7 +50,7 @@ const PaySheet = (): JSX.Element => {
   return (
     <Overlay
       title="Cobrar"
-      foot={<PayButton hasIcon={false} />}
+      foot={<PayButton hasIcon={false} shortcut="window.main" />}
       onClose={() => (store.isPaying.value = false)}
     >
       <Stack>

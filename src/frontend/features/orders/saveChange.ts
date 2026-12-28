@@ -6,15 +6,39 @@ import type { Order } from "@shared/orders/types";
 import { saveDraft, saveSent, saveStatus } from "./api";
 import { orderSaveTexts } from "./orderSaveTexts";
 
+// The drafts whose last change the server does not have, by their id: each save is of the whole draft, so the last one
+// is enough.
+const unsaved = new Map<string, Order>();
+
+// Nothing, if a later save already took it.
+const saveUnsaved = async (id: string): Promise<void> => {
+  const draft = unsaved.get(id);
+  if (!draft) return;
+  await saveDraft(draft);
+  if (unsaved.get(id) === draft) unsaved.delete(id);
+};
+
+// RF-CO-01, RF-CO-05: an order is never sent without its last change: if that cannot be saved, neither is it sent.
+export const sendDraft = async ({ id, expectedOn }: Order): Promise<void> => {
+  await saveUnsaved(id);
+  await saveSent(id, expectedOn);
+};
+
 // ADR-0028: a change already on screen goes to the server as what the user did: a draft's content, sending it,
 // or another state (cancelled, and each «Deshacer»).
-const intentOf = (before: Order, after: Order): Promise<Order> => {
-  if (before.status === after.status) return saveDraft(after);
-  if (before.status === "draft" && after.status === "sent") return saveSent(after.id, after.expectedOn);
-  return saveStatus(after.id, before.status, after.status);
+const sendChange = async (before: Order, after: Order): Promise<void> => {
+  if (before.status === after.status) await saveUnsaved(after.id);
+  else if (before.status === "draft" && after.status === "sent") await sendDraft(after);
+  else await saveStatus(after.id, before.status, after.status);
 };
 
 let queue: Promise<void> = Promise.resolve();
 
+// The changes made so far were sent.
+export const changesSent = (): Promise<void> => queue;
+
 export const saveChange = (before: Order, after: Order): Promise<void> =>
-  (queue = queue.then(() => saveOrRetry(() => intentOf(before, after), orderSaveTexts)));
+  (queue = queue.then(() => {
+    if (before.status === after.status) unsaved.set(after.id, after);
+    return saveOrRetry(() => sendChange(before, after), orderSaveTexts);
+  }));

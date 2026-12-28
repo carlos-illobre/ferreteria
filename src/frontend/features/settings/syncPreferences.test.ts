@@ -82,6 +82,25 @@ describe("syncPreferences", () => {
     stop();
   });
 
+  it.each([
+    ["the rest comes from the server", forestDark, { isMotionOn: false, palette: "clay", colorMode: "dark" }],
+    ["nothing was saved before", null, { isMotionOn: true, palette: "clay", colorMode: null }],
+  ] as const)(
+    "RF-CF-01: what is chosen before the server answers stays and is saved: %s",
+    async (_, saved, all) => {
+      let answer: (saved: Preferences | null) => void = () => undefined;
+      vi.mocked(api.getPreferences).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+      const look = fakeLook();
+      const syncing = syncPreferences(look);
+      look.palette.value = "clay";
+      answer(saved);
+      const stop = await syncing;
+      expect(look.palette.value).toBe("clay");
+      expect(vi.mocked(api.savePreferences).mock.calls).toEqual([[all]]);
+      stop();
+    },
+  );
+
   it.each(["offline", "sessionExpired", "loadFailed"] as const)(
     "ADR-0031 §7: when the preferences cannot load (%s) the device's copy stays",
     async (kind) => {

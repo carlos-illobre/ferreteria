@@ -1,7 +1,7 @@
 // RF-TE-19 (ADR-0058 §2)
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { draw, host, menuHtml, press } from "./pageFixtures";
+import { byId, draw, host, menuHtml, press } from "./pageFixtures";
 import type { More } from "./moreOf";
 import { type Navigation, startNavigation } from "./startNavigation";
 
@@ -57,6 +57,17 @@ describe("RF-TE-19: more of the marked row", () => {
     navigation.openMore();
     drawn[0]?.items[1]?.run();
     expect(clicks).toEqual(["code"]);
+  });
+
+  it("what is gone, off or saving since the list opened does nothing", () => {
+    const clicks = draw(html);
+    press("ArrowDown");
+    navigation.openMore();
+    byId("photo").remove();
+    byId("code").setAttribute("aria-busy", "true");
+    byId("half").setAttribute("disabled", "");
+    for (const { run } of drawn[0]?.items.slice(0, 3) ?? []) run();
+    expect(clicks).toEqual([]);
   });
 
   it("choosing a box takes the cursor to it", () => {

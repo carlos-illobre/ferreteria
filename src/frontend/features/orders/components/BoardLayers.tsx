@@ -53,6 +53,7 @@ const Receiving = ({ asked }: { asked: AskedMove }): JSX.Element => {
     <OverlayFoot back={{ label: "Ahora no", onClick: close }}>
       {canDo("receive.save") && (
         <Button
+          data-shortcut="window.main"
           variant="soft"
           icon="camera"
           onClick={() => {
