@@ -17,7 +17,7 @@ const keep = (element: HTMLElement | null): Kept | null => {
 
 const heirOf = ({ list, at }: Kept): HTMLElement | undefined => {
   const left = list.isConnected ? allMarksIn(list) : [];
-  return left.slice(at).find(isUsable) ?? left.slice(0, at).reverse().find(isUsable);
+  return left.slice(at).find(isUsable) ?? left.slice(0, at).findLast(isUsable);
 };
 
 // Returns how to stop.

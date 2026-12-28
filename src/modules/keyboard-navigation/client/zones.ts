@@ -31,9 +31,9 @@ export const menuHome = (): Next => home(menuItems());
 // From what is marked, or from the end the arrow comes from, the first one that will do: a list may be long, and nothing
 // is asked of the rest of it.
 const beside = (items: HTMLElement[], step: 1 | -1, now: Now): Next => {
-  const from = now ? items.indexOf(now) : step === 1 ? -1 : items.length;
-  const ahead = step === 1 ? items.slice(from + 1) : items.slice(0, Math.max(from, 0)).reverse();
-  return ahead.find(isUsable);
+  const at = now ? items.indexOf(now) : -1;
+  if (step === 1) return items.slice(at + 1).find(isUsable);
+  return items.slice(0, now ? at : undefined).findLast(isUsable);
 };
 const upAndDown = (items: () => HTMLElement[]): Pick<Moves, "ArrowUp" | "ArrowDown"> => ({
   ArrowUp: (now) => beside(items(), -1, now),

@@ -14,7 +14,7 @@ export const isUsable = (element: Element): boolean =>
 
 // The newest window open, the last one in the page; none: null.
 export const openLayer = (): Element | null =>
-  [...document.querySelectorAll(layerSelector)].filter(isThere).at(-1) ?? null;
+  [...document.querySelectorAll(layerSelector)].findLast(isThere) ?? null;
 
 // The window an element is in; in none, the page.
 export const layerOf = (element: Element): Element => element.closest(layerSelector) ?? document.body;

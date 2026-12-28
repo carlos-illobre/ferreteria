@@ -143,6 +143,7 @@ client/   browser TypeScript, no framework
   announce.ts          announceMarks: what a screen reader hears
   keepMark.ts          keepMark: when the marked row goes away, the one left in its place
   moreRows.ts          watchMoreRows: to the first of the rows a button brought
+  onceThere.ts         onceThere: what is about to come on the page, once it is there
   watchPage.ts         watchPage: what comes and goes on the page
   layers.ts            openLayer, topLayer, layerOf, isUsable
 ```

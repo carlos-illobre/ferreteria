@@ -23,10 +23,7 @@ const middleOf = (element: Element): Middle => {
 };
 
 const nearest = (items: HTMLElement[], farOf: (item: HTMLElement) => number): HTMLElement | undefined =>
-  items.reduce<HTMLElement | undefined>(
-    (best, item) => (best && farOf(best) <= farOf(item) ? best : item),
-    undefined,
-  );
+  items.sort((one, other) => farOf(one) - farOf(other))[0];
 
 const isInColumnOf = (one: Element, other: Element): boolean =>
   Math.abs(middleOf(one).x - middleOf(other).x) < one.getBoundingClientRect().width / 2;

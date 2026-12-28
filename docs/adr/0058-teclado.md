@@ -188,8 +188,9 @@ startShortcuts(setup) → stop()
 | Visuales | La marca, las letras, «Otras cosas» y «Atajos de teclado», en los dos modos |
 
 `pnpm size` mide `js.keyboard` (los dos módulos y lo que los une) y falla si pasa de 8 KB o si entra en la primera
-carga. La lista de «Otras cosas», que es de Ferrebress y no de los módulos, viene aparte (`js.keyboardMore`, menos de
-2 KB) con la primera tecla que se aprieta: así quien usa solo el mouse no la baja, y Alt + . la encuentra lista.
+carga. Lo que dibuja Ferrebress, la lista de «Otras cosas» y las letras sobre los botones, no es de los módulos: viene
+aparte (`js.keyboardDrawings`, menos de 2 KB) con la primera tecla que se aprieta. Así quien usa solo el mouse no lo
+baja, y está listo cuando hace falta.
 
 ### 9. Dependencias y licencias
 Ninguna en producción: `valibot` (MIT) ya está. `happy-dom` (MIT) es de desarrollo. La base es del responsable.
