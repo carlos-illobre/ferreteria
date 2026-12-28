@@ -3,6 +3,7 @@
 // allowed.
 import { expect, type Page, test } from "@playwright/test";
 import { addPriced, openKeyboard, refuseSaves } from "./shortcutsPage";
+import { signedIn } from "./signedIn";
 
 const copy = "/|ferrebress-shortcuts";
 const kept = (page: Page): Promise<string | null> => page.evaluate((key) => localStorage.getItem(key), copy);
@@ -45,7 +46,8 @@ test("RF-TE-23 RF-CO-05: the discount goes once: the order is sent with it, and 
 
 // Nothing reaches the server: its session is of the other tests too.
 const changeKey = async (page: Page): Promise<void> => {
-  await openKeyboard(page, "/shortcuts");
+  await signedIn(page, "/shortcuts");
+  await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
   await page.route("**/api/settings/shortcuts", (route) =>
     route.request().method() === "GET"
       ? route.continue()

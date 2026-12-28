@@ -1,16 +1,15 @@
 // CU-24 part B, «Usar un atajo» (RF-TE-13, RF-TE-20 to RF-TE-25, RF-TE-27): Vender with Alt and a letter, in a real
 // browser and with the real server.
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { pressAfter } from "./shortcutsPage";
-import { keysInUse, signedIn } from "./signedIn";
+import { openKeyboard, pressAfter } from "./shortcutsPage";
+import { keysInUse } from "./signedIn";
 
 const finder = (page: Page): Locator => page.getByPlaceholder("Buscá un producto para sumarlo");
 const letters = (page: Page): Locator => page.locator("[data-shortcut-letter]");
 const rows = (page: Page): Locator => page.locator("tbody tr");
 
 const open = async (page: Page, path: string): Promise<void> => {
-  await signedIn(page, path);
-  await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
+  await openKeyboard(page, path);
   await keysInUse(page);
 };
 
