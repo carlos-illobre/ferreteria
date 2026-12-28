@@ -33,7 +33,9 @@ for (const [path, ready, letters] of [
     await expect.poll(() => lettersOf(page)).toBe(letters);
   });
 
-test("RF-TE-21: Productos and a product: their letters, and Alt + X opens the write-off", async ({ page }) => {
+test("RF-TE-21: Productos and a product: their letters, and Alt + X opens the write-off", async ({
+  page,
+}) => {
   // Tall enough for the foot of the side card: a button out of sight shows no letter.
   await page.setViewportSize({ width: 1366, height: 1000 });
   await open(page, "/catalog");
