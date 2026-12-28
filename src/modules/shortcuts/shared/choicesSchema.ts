@@ -2,7 +2,7 @@
 // each key one that can be chosen. An action the table no longer has passes: this does not know the table.
 import * as v from "valibot";
 import { whyNotAllowed } from "./allowed";
-import { normalizeCombo } from "./combo";
+import { normalizeCombo } from "./normalizeCombo";
 
 // Room for a table of up to 100 actions (S11 SRV-1).
 export const maxChoices = 100;

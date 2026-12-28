@@ -24,6 +24,7 @@ const patchLine = (store: Sell, id: string, patch: Partial<SaleLine>): void => {
 // last markup (RF-PR-02).
 const addProduct = (store: Sell, product: Product): void => {
   const line = store.lines.value.find(({ productId }) => productId === product.id);
+  store.latestId.value = product.id;
   if (!line) {
     const added = {
       productId: product.id,

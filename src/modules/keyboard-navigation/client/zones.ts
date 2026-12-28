@@ -2,20 +2,24 @@
 // rows, everything else that can be marked. With a window open there is one zone: what is inside it.
 import { nextInColumns, nowInColumns } from "./columns";
 import { isUsable, openLayer } from "./layers";
-import { marked, marksIn } from "./marks";
+import { allMarksIn, marksIn } from "./marks";
 
 export type ArrowKey = "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight";
 type Next = HTMLElement | undefined;
+type Now = HTMLElement | null;
+type Moves = Record<ArrowKey, (now: Now) => Next>;
 type Zone = "menu" | "tabs" | "rows";
 
 const isInside = (selector: string, element: Element): boolean => element.closest(selector) !== null;
 
-const menuItems = (): HTMLElement[] =>
-  marksIn(document.body).filter((element) => isInside("[data-letters]", element));
-const tabs = (): HTMLElement[] =>
-  [...document.querySelectorAll<HTMLElement>("[data-tabs] [role=tab]")].filter(isUsable);
-const rows = (): HTMLElement[] =>
-  marksIn(document.body).filter((element) => !isInside("[data-letters], [data-tabs]", element));
+const usable = (selector: string): HTMLElement[] =>
+  [...document.querySelectorAll<HTMLElement>(selector)].filter(isUsable);
+const menuItems = (): HTMLElement[] => usable("[data-letters] [data-mark]");
+const tabs = (): HTMLElement[] => usable("[data-tabs] [role=tab]");
+const allRows = (): HTMLElement[] =>
+  allMarksIn(document.body).filter((element) => !isInside("[data-letters], [data-tabs]", element));
+const rows = (): HTMLElement[] => allRows().filter(isUsable);
+const firstRow = (): Next => allRows().find(isUsable);
 
 const isOpenOne = (element: Element): boolean =>
   element.matches('[aria-selected="true"], [aria-current]:not([aria-current="false"])');
@@ -24,37 +28,30 @@ const home = (items: HTMLElement[]): Next => items.find(isOpenOne) ?? items[0];
 
 export const menuHome = (): Next => home(menuItems());
 
-const beside = (items: HTMLElement[], step: 1 | -1): Next => {
-  const now = marked();
-  if (!now) return step === 1 ? items[0] : items.at(-1);
-  return items[items.indexOf(now) + step];
+// From what is marked, or from the end the arrow comes from, the first one that will do: a list may be long, and nothing
+// is asked of the rest of it.
+const beside = (items: HTMLElement[], step: 1 | -1, now: Now): Next => {
+  const at = now ? items.indexOf(now) : -1;
+  if (step === 1) return items.slice(at + 1).find(isUsable);
+  return items.slice(0, now ? at : undefined).findLast(isUsable);
 };
+const upAndDown = (items: () => HTMLElement[]): Pick<Moves, "ArrowUp" | "ArrowDown"> => ({
+  ArrowUp: (now) => beside(items(), -1, now),
+  ArrowDown: (now) => beside(items(), 1, now),
+});
+const nowhere = (): Next => undefined;
+const toTabs = (): Next => home(tabs()) ?? menuHome();
 
-const moves: Record<Zone | "none", Record<ArrowKey, () => Next>> = {
-  menu: {
-    ArrowUp: () => beside(menuItems(), -1),
-    ArrowDown: () => beside(menuItems(), 1),
-    ArrowLeft: () => undefined,
-    ArrowRight: () => home(tabs()) ?? rows()[0],
-  },
+const moves: Record<Zone | "none", Moves> = {
+  menu: { ...upAndDown(menuItems), ArrowLeft: nowhere, ArrowRight: () => home(tabs()) ?? firstRow() },
   tabs: {
-    ArrowUp: () => undefined,
-    ArrowDown: () => rows()[0],
-    ArrowLeft: () => beside(tabs(), -1) ?? menuHome(),
-    ArrowRight: () => beside(tabs(), 1),
+    ArrowUp: nowhere,
+    ArrowDown: firstRow,
+    ArrowLeft: (now) => beside(tabs(), -1, now) ?? menuHome(),
+    ArrowRight: (now) => beside(tabs(), 1, now),
   },
-  rows: {
-    ArrowUp: () => beside(rows(), -1),
-    ArrowDown: () => beside(rows(), 1),
-    ArrowLeft: menuHome,
-    ArrowRight: menuHome,
-  },
-  none: {
-    ArrowUp: () => beside(rows(), -1),
-    ArrowDown: () => beside(rows(), 1),
-    ArrowLeft: () => home(tabs()) ?? menuHome(),
-    ArrowRight: () => home(tabs()) ?? menuHome(),
-  },
+  rows: { ...upAndDown(allRows), ArrowLeft: menuHome, ArrowRight: menuHome },
+  none: { ...upAndDown(allRows), ArrowLeft: toTabs, ArrowRight: toTabs },
 };
 
 const zoneOf = (element: Element): Zone => {
@@ -70,9 +67,9 @@ export const itemsAround = (element: Element): HTMLElement[] => {
   return layer ? marksIn(layer) : zoneItems[zoneOf(element)]();
 };
 
-const inLayer = (layer: Element, key: ArrowKey): Next => {
+const inLayer = (layer: Element, key: ArrowKey, now: Now): Next => {
   if (key === "ArrowLeft" || key === "ArrowRight") return undefined;
-  return beside(marksIn(layer), key === "ArrowDown" ? 1 : -1);
+  return beside(allMarksIn(layer), key === "ArrowDown" ? 1 : -1, now);
 };
 
 // From the first column of the page, ← goes to the menu, as from any row.
@@ -81,12 +78,11 @@ const besideColumns = (now: HTMLElement, key: ArrowKey): Next => {
   return !next && key === "ArrowLeft" && !openLayer() ? menuHome() : next;
 };
 
-// Where the arrow takes the mark; undefined: it stays where it is.
-export const nextMark = (key: ArrowKey): Next => {
-  const inColumns = nowInColumns();
+// Where the arrow takes the mark from what is marked now; undefined: it stays where it is.
+export const nextMark = (key: ArrowKey, now: Now): Next => {
+  const inColumns = nowInColumns(now);
   if (inColumns) return besideColumns(inColumns, key);
   const layer = openLayer();
-  if (layer) return inLayer(layer, key);
-  const now = marked();
-  return moves[now ? zoneOf(now) : "none"][key]();
+  if (layer) return inLayer(layer, key, now);
+  return moves[now ? zoneOf(now) : "none"][key](now);
 };

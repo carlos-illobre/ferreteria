@@ -17,8 +17,9 @@ box and walks its results at the same time.
   mark, Enter is of whatever has the cursor.
 - **The mark goes** with Esc, a click, writing, or when the cursor moves. If its row goes away, it passes to the one left
   in its place.
-- **A held key acts once** (Enter, the space); the arrows do repeat. An Enter less than 50 ms after another character, as
-  a barcode reader types it, presses no button.
+- **A held key acts once** (Enter, the space); the arrows do repeat. What comes less than 50 ms after
+  another character is a barcode reader's: its Enter and its spaces press no button and its letters choose nothing, for
+  which a letter alone waits those 50 ms. A button that is saving (`aria-busy`) is off.
 - **Windows** (the last visible `[role=dialog]`, `[role=menu]` or `[aria-modal=true]`): only what is inside can be marked,
   and Tab goes round inside. Opened with a key, the cursor goes to its first box, or to the button that does not do it;
   in a menu or a list with one chosen, that option is marked and the cursor stays. When it closes, cursor and mark are where they were.
@@ -142,6 +143,8 @@ client/   browser TypeScript, no framework
   announce.ts          announceMarks: what a screen reader hears
   keepMark.ts          keepMark: when the marked row goes away, the one left in its place
   moreRows.ts          watchMoreRows: to the first of the rows a button brought
+  onceThere.ts         onceThere: what is about to come on the page, once it is there
+  watchPage.ts         watchPage: what comes and goes on the page
   layers.ts            openLayer, topLayer, layerOf, isUsable
 ```
 

@@ -26,6 +26,8 @@ export interface ShownOrder {
   totals: ReadonlySignal<OrderTotals>;
   isScanning: Signal<boolean>;
   isSending: Signal<boolean>;
+  // The last product added one by one, also when it was there and there is one more of it; null: the last line.
+  latestId: Signal<string | null>;
   // What opened the calendar of the expected day.
   calendarAnchor: Signal<HTMLElement | null>;
   // The line open in its sheet on the phone (by its key).
@@ -54,6 +56,7 @@ export const createOrder = (data: OrderData): ShownOrder => {
     totals: computed(() => orderTotals(order.value)),
     isScanning: signal(false),
     isSending: signal(false),
+    latestId: signal<string | null>(null),
     calendarAnchor: signal(null),
     sheetLine: signal(null),
   };

@@ -1,7 +1,7 @@
 // RF-TE-01, RF-TE-13, RF-TE-20, RF-TE-23, RF-TE-27 (CU-24 part B, ADR-0058 §3): what each key does.
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { byId, draw, pageHtml, press, pressAlt, tableOf } from "./pageFixtures";
+import { byId, draw, pageHtml, press, pressAlt, release, tableOf } from "./pageFixtures";
 import { type ShortcutsSetup, startShortcuts } from "./startShortcuts";
 
 let clicks: string[];
@@ -60,6 +60,7 @@ describe("RF-TE-23: a shortcut does what a click on its button does", () => {
 
   it.each([
     ["disabled", (button: HTMLElement) => button.setAttribute("disabled", "")],
+    ["busy", (button: HTMLElement) => button.setAttribute("aria-busy", "true")],
     ["aria-disabled", (button: HTMLElement) => button.setAttribute("aria-disabled", "true")],
     ["not visible", (button: HTMLElement) => (button.style.display = "none")],
     ["inert", (button: HTMLElement) => button.parentElement?.setAttribute("inert", "")],
@@ -133,6 +134,14 @@ describe("RF-TE-13: a held key acts once", () => {
     expect(clicks).toEqual(["save"]);
     pressAlt("p");
     expect(clicks).toEqual(["save", "save"]);
+  });
+
+  it("Alt let go first: the letter still held writes nothing, also if the shortcuts started again; pressed again, it writes", () => {
+    pressAlt("b");
+    release("Alt");
+    start();
+    expect(press("b", { repeat: true }).defaultPrevented).toBe(true);
+    expect(press("b").defaultPrevented).toBe(false);
   });
 
   it("held since before its button could be used, it does not press it later", () => {

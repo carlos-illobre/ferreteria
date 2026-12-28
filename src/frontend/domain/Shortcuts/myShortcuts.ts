@@ -2,6 +2,7 @@
 // read them. The device keeps a copy, so they work from the start and without network; it goes when somebody else comes
 // in or the person leaves (RF-US-31).
 import { signal } from "@preact/signals";
+import { canBeChosen } from "@modules/shortcuts/shared/canBeChosen";
 import type { Choice } from "@modules/shortcuts/shared/types";
 import { localValue } from "@modules/ui-kit/client/storage/localValue";
 
@@ -19,14 +20,16 @@ export const forgetShortcuts = (): void => {
   localValue.write(KEY, null);
 };
 
-const isChoice = (read: Partial<Choice> | null): boolean =>
-  typeof read?.action === "string" && (read.keys === null || typeof read.keys === "string");
+const isKey = (keys: unknown): boolean => keys === null || (typeof keys === "string" && canBeChosen(keys));
 
-// What the device kept; nothing, or something broken, leaves the factory's keys.
+const isChoice = (read: Partial<Choice> | null): boolean =>
+  typeof read?.action === "string" && isKey(read.keys);
+
+// What the device kept, only with keys that can be chosen; nothing, or something broken, leaves the factory's.
 export const readKeptShortcuts = (): void => {
   try {
     const kept: unknown = JSON.parse(localValue.read(KEY) ?? "[]");
-    if (Array.isArray(kept) && kept.every(isChoice)) myShortcuts.value = kept as Choice[];
+    if (Array.isArray(kept)) myShortcuts.value = kept.filter(isChoice) as Choice[];
   } catch {
     // Broken: the server's come later.
   }

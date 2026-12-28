@@ -91,7 +91,9 @@ Lo que lee del HTML, además de `role`, `aria-*`, `disabled` e `inert`:
 
 - **Enter es de uno solo:** con algo marcado, el módulo frena el del navegador. Tab, un clic o escribir sacan la marca.
 - **Esc:** la aplicación cierra sus ventanas; el módulo no actúa sobre una tecla que ya se usó.
-- **Sin temporizadores** (RNF-28): los 50 ms salen de comparar la hora de dos teclas. La marca sigue a su elemento con
+- **Un solo temporizador** (RNF-28), de 50 ms y de una vez: una letra sola del menú o de «Otras cosas» espera ese
+  momento, porque la primera de un lector de códigos es igual a la de una persona y solo la siguiente lo dice. Lo demás
+  sale de comparar la hora de dos teclas. La marca sigue a su elemento con
   los eventos de desplazamiento, de tamaño y de fin de animación, y con `MutationObserver`.
 
 ### 3. Contrato de `shortcuts`
@@ -101,6 +103,7 @@ interface ShortcutAction {
   name: string;               // what the list says
   keys: string | null;        // "Alt+P"; null: «Sin tecla»
   isOfRow?: boolean;          // its button is looked for in the row
+  isHarmless?: boolean;       // pressed twice by mistake it breaks nothing: it never waits
   isToButton?: boolean;       // no undo nor confirmation: the cursor goes to the button, Enter does it
   run?: () => void;           // only what has no button (go to the menu, «Otras cosas», undo)
 }
@@ -110,15 +113,20 @@ interface ShortcutsSetup {
   table: ShortcutPlace[];
   choices: Choice[];                         // { action, keys | null }: only what the person changed
   place: () => string;                       // the screen that is open
-  row: () => Element | null;                 // Ferrebress: navigation.marked(), or the last line added
+  row: () => Element | null;                 // Ferrebress: marked, with the cursor, open, or the last one added
   showKeys: (keys: { button: Element; keys: string }[]) => void;   // Alt is down; []: it is up
 }
 startShortcuts(setup) → stop()
 ```
-- El atajo busca su botón a la vista en la ventana de arriba: una caja recibe el cursor; un botón, el clic. Sin botón o
-  apagado, no hace nada.
+- El atajo busca su botón a la vista en la ventana de arriba: una caja recibe el cursor; un botón, el clic. Sin botón,
+  apagado o guardando (`aria-busy`), no hace nada. Una ventana que se está cerrando (`inert`) ya no cuenta.
+- **Dos veces por error es una** (`onePress.ts`, con todos los números). Solo frena clics: lo que mueve el cursor,
+  «Deshacer», el menú y las pestañas pasan siempre. Después de un atajo, una pantalla o una ventana que aparece no recibe
+  clics por 600 ms, contados desde que está, aunque tarde en llegar. La misma tecla espera 600 ms, o 250 ms si es de un
+  renglón. Escribir, hacer clic con el mouse o apretar Enter termina la espera.
+- **Antes del clic** saca el cursor de la caja y lo devuelve: la caja guarda lo escrito una vez, como con el mouse.
 - **En una ventana,** Alt + P toca su botón `data-shortcut="window.main"`. Si ese botón es la única protección, lleva
-  además `data-shortcut-ask` y solo recibe el cursor.
+  además `data-shortcut-ask` y solo recibe el cursor. También lo lleva «Cerrar la caja», que tiene «Deshacer».
 - `captureKey(onKey)` apaga los atajos mientras se espera una tecla y devuelve la combinación o por qué no se puede.
 - **La tabla es una sola:** `src/frontend/domain/Shortcuts/keyTable.ts`, con las teclas de fábrica y el permiso que pide
   cada acción (`needs`); `myKeyTable` deja solo lo que la persona puede hacer. De ella salen las letras sobre los
@@ -182,7 +190,10 @@ startShortcuts(setup) → stop()
 | Recorridos | Cada pantalla solo con el teclado; todo lo que se toca se alcanza; cada id de la tabla tiene su botón |
 | Visuales | La marca, las letras, «Otras cosas» y «Atajos de teclado», en los dos modos |
 
-`pnpm size` mide `js.keyboard` y falla si pasa de 8 KB o si entra en la primera carga.
+`pnpm size` mide `js.keyboard` (los dos módulos y lo que los une) y falla si pasa de 8 KB o si entra en la primera
+carga. Lo que dibuja Ferrebress, la lista de «Otras cosas» y las letras sobre los botones, no es de los módulos: viene
+aparte (`js.keyboardDrawings`, menos de 2 KB) con la primera tecla que se aprieta. Así quien usa solo el mouse no lo
+baja, y está listo cuando hace falta.
 
 ### 9. Dependencias y licencias
 Ninguna en producción: `valibot` (MIT) ya está. `happy-dom` (MIT) es de desarrollo. La base es del responsable.

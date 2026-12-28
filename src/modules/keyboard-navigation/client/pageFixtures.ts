@@ -42,5 +42,7 @@ export const host: NavigationSetup = {
   onMenu: ignore,
   drawMore: ignore,
 };
+// A letter alone waits a moment, to see that no reader is typing.
+export const alone = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 60));
 // What the module sees of a change of the page comes right after it.
 export const seen = (): Promise<void> => new Promise((resolve) => setTimeout(resolve));

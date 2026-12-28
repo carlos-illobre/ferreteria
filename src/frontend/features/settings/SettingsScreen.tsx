@@ -22,8 +22,12 @@ const useLinkedDevice = (owner: string | undefined): LinkedPhone | null => {
   return phone;
 };
 
+export interface SettingsScreenProps {
+  onLeave: () => void;
+}
+
 // Configuración: how the app looks and moves for this user, the linked phone and the account.
-export const SettingsScreen = (): JSX.Element | null => {
+export const SettingsScreen = ({ onLeave }: SettingsScreenProps): JSX.Element | null => {
   const settings = useLoaded(getSettings);
   const isPhone = useViewport().isPhone.value;
   const phone = useLinkedDevice(settings?.account.name);
@@ -36,7 +40,7 @@ export const SettingsScreen = (): JSX.Element | null => {
       </Stack>
       <Stack gap="s4" isStaggered class={styles.col}>
         {!isPhone && <KeyboardCard />}
-        <AccountCard settings={settings} />
+        <AccountCard settings={settings} onLeave={onLeave} />
       </Stack>
     </div>
   );

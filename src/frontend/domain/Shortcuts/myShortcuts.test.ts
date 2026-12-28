@@ -31,6 +31,15 @@ it("RF-US-31: forgotten, nothing is left on the device", () => {
   expect(myShortcuts.value).toEqual([]);
 });
 
+it("RF-TE-20: a key that is not allowed is dropped; the others stay", () => {
+  localValue.write(
+    "ferrebress-shortcuts",
+    JSON.stringify([{ action: "sell.find", keys: "A" }, { action: "sell.scan", keys: "Ctrl+W" }, ...choices]),
+  );
+  readKeptShortcuts();
+  expect(myShortcuts.value).toEqual(choices);
+});
+
 it.each(["not json", "{}", "[null]", '[{"action":"a.b"}]', '[{"action":1,"keys":null}]'])(
   "a broken copy (%s) leaves the factory's keys",
   (kept) => {

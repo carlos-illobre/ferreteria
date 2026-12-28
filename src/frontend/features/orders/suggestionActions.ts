@@ -16,11 +16,13 @@ export interface SuggestionActions {
 
 export const suggestionActions = (store: ShownOrder): SuggestionActions => ({
   addSuggested: (product) => {
+    store.latestId.value = null;
     store.suggestions.value = store.suggestions.value.filter((each) => each !== product);
     keepLines(store, [...store.order.value.lines, suggestedLine(product)]);
   },
   addAllSuggested: () => {
     const before = { lines: store.order.value.lines, suggestions: store.suggestions.value };
+    store.latestId.value = null;
     store.suggestions.value = [];
     keepLines(store, [...before.lines, ...before.suggestions.map(suggestedLine)]);
     showToast({

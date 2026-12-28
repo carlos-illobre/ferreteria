@@ -1,7 +1,7 @@
 // CU-24 RF-AU-19: the keyboard shortcuts a person changed in one save, as Actividad says each: «Como viene» → «Alt + K».
 // Each action goes by its id: the screens have the table of shortcuts, and name it (domain/Shortcuts/shortcutName).
 import type { AuditEntryChange, AuditFieldChange } from "@modules/audit/shared/types";
-import { comboText } from "@modules/shortcuts/shared/combo";
+import { comboText } from "@modules/shortcuts/shared/comboText";
 import type { ActivityChange } from "@shared/audit/types";
 import { factoryKeys } from "@shared/settings/factoryKeys";
 

@@ -19,15 +19,38 @@ const isElsewhere = (count: CountStore, event: KeyboardEvent): boolean =>
 const keyOf = (event: KeyboardEvent): string | undefined =>
   /^[0-9]$/.test(event.key) ? event.key : KEYS[event.key];
 
-const onKeyOf =
-  (count: CountStore) =>
-  (event: KeyboardEvent): void => {
-    if (isElsewhere(count, event)) return;
-    const key = keyOf(event);
-    // Enter on a focused button is that button's.
-    if (event.key === "Enter" && !(event.target as Element).closest("button")) count.save();
-    else if (key) count.press(key);
+// RF-TE-14: three characters less than 50 ms apart are a barcode reader's that types, not a person's: the count goes back
+// to what it was before them, and the rest of the code is not written. Tells whether the key is one of those.
+const createScanGuard = (count: CountStore): ((event: KeyboardEvent) => boolean) => {
+  let lastAt = 0;
+  let run = 0;
+  let before = "";
+  const follow = (timeStamp: number): void => {
+    run = timeStamp - lastAt < 50 ? run + 1 : 1;
+    lastAt = timeStamp;
+    if (run === 1) before = count.typed.value;
   };
+  return ({ key, repeat, timeStamp }) => {
+    if (key.length !== 1 || repeat) return false;
+    follow(timeStamp);
+    if (run >= 3) count.typed.value = before;
+    return run >= 3;
+  };
+};
+
+const write = (count: CountStore, event: KeyboardEvent): void => {
+  const key = keyOf(event);
+  // Enter on a focused button is that button's.
+  if (event.key === "Enter" && !(event.target as Element).closest("button")) count.save();
+  else if (key) count.press(key);
+};
+
+const onKeyOf = (count: CountStore): ((event: KeyboardEvent) => void) => {
+  const isScan = createScanGuard(count);
+  return (event) => {
+    if (!isElsewhere(count, event) && !isScan(event)) write(count, event);
+  };
+};
 
 export const useCountKeys = (count: CountStore | null, isPhone: boolean): void => {
   useEffect(() => {

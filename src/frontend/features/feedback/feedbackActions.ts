@@ -52,13 +52,17 @@ const isSaved = (id: string, state: ReportState): Promise<boolean> =>
     () => false,
   );
 
-// The wait is on «Marcar hecho»; if it could not be saved, the report stays pending and the notice says so.
+// The wait is on «Marcar hecho», once for each report; if it could not be saved, the report stays pending and the notice says so.
 const markDone = async (store: Feedback, report: Report): Promise<void> => {
   const done = (): true => {
     putState(store, report.id, "done");
     return true;
   };
-  if (await isSaved(report.id, "done")) {
+  if (store.marking.has(report.id)) return;
+  store.marking.add(report.id);
+  const isDone = await isSaved(report.id, "done");
+  store.marking.delete(report.id);
+  if (isDone) {
     done();
     showToast({ text: sayState.done, isOk: true, onUndo: () => keepState(store, report.id, report.state) });
     return;

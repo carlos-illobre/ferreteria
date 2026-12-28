@@ -1,6 +1,7 @@
 // CU-24 part B, «Usar un atajo» (RF-TE-13, RF-TE-20 to RF-TE-25, RF-TE-27): Vender with Alt and a letter, in a real
 // browser and with the real server.
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { pressAfter } from "./shortcutsPage";
 import { signedIn } from "./signedIn";
 
 const finder = (page: Page): Locator => page.getByPlaceholder("Buscá un producto para sumarlo");
@@ -39,7 +40,7 @@ test("RF-TE-23 RF-TE-13: the row goes out and comes back, and a held Alt + P cha
   await finder(page).focus();
   await page.keyboard.press("Alt+x");
   await expect(rows(page)).toHaveCount(0);
-  await page.keyboard.press("Alt+z");
+  await pressAfter(page, 700, "Alt+z");
   await expect(rows(page)).toHaveCount(1);
   await expect(finder(page)).toBeFocused();
   await expect(finder(page)).toHaveValue("");
@@ -48,7 +49,7 @@ test("RF-TE-23 RF-TE-13: the row goes out and comes back, and a held Alt + P cha
   await page.keyboard.up("p");
   await page.keyboard.up("Alt");
   await expect(page.getByText(/^Cobrado ·/)).toHaveCount(1);
-  await page.keyboard.press("Alt+z");
+  await pressAfter(page, 700, "Alt+z");
   await expect(page.getByText(/^Cobrado ·/)).toHaveCount(0);
 });
 
@@ -69,7 +70,7 @@ test("RF-TE-20: Alt and a number goes to that tab; «Otras cosas» and the menu,
   await open(page, "/count");
   await page.keyboard.press("Alt+3");
   await expect(page).toHaveURL(/\/orders$/);
-  await page.keyboard.press("Alt+0");
+  await pressAfter(page, 700, "Alt+0");
   await page.keyboard.press("v");
   await expect(page).toHaveURL(/\/sell$/);
 });
