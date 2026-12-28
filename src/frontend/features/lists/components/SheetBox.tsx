@@ -99,7 +99,8 @@ const useKeys = (boxes: Boxes, props: SheetBoxProps): ((event: KeyboardEvent) =>
   }, [cursor]);
   return (event) => {
     const page = Math.floor((sightOf(boxes, props)?.height ?? 0) / sizes.rowHeight) - 2;
-    if (sheet.move(event.key, page)) event.preventDefault();
+    const isDone = event.key === "Enter" ? sheet.openCursor() : sheet.move(event.key, page);
+    if (isDone) event.preventDefault();
   };
 };
 

@@ -1,6 +1,9 @@
 // CU-27 RF-VP-01 RF-VP-02 RF-VP-07 RF-VP-29
 import type { JSX } from "preact";
 import { useRoute } from "preact-iso";
+import { canDo } from "@domain/Access/canDo";
+import { useDeviceCatalog } from "@domain/DeviceCatalog/useDeviceCatalog";
+import { catalogReaders } from "@shared/catalog/catalogReaders";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { HeadActions, useScreenTitle, useViewport } from "@modules/ui-kit/client/ui/index";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
@@ -9,6 +12,7 @@ import { SheetFacts } from "./components/SheetFacts";
 import { SheetFind } from "./components/SheetFind";
 import { SheetGrid } from "./components/SheetGrid";
 import { SheetMissing } from "./components/SheetMissing";
+import { SheetRowPanel } from "./components/SheetRowPanel";
 import { SheetNone } from "./components/SheetNone";
 import type { Sheet } from "./createSheet";
 import { sheetTitle } from "./sheetTexts";
@@ -25,6 +29,12 @@ const Download = ({ sheet: { data } }: { sheet: Sheet }): JSX.Element | null => 
   return <HeadActions actions={[{ label: "Descargar", icon: "download", onClick: download }]} />;
 };
 
+// ADR-0029 §3: our prices and stock, up to date; only for whoever may have the catalogue.
+const CatalogUpToDate = (): null => {
+  useDeviceCatalog();
+  return null;
+};
+
 const Loaded = ({ sheet }: { sheet: Sheet }): JSX.Element => {
   const { supplier, file } = sheet.data;
   // The phone's title has one line: the way back already says «Planillas».
@@ -36,11 +46,13 @@ const Loaded = ({ sheet }: { sheet: Sheet }): JSX.Element => {
       <SheetFind sheet={sheet} />
       <SheetFacts sheet={sheet} />
       <Download sheet={sheet} />
+      {canDo(...catalogReaders) && <CatalogUpToDate />}
       {isNone ? (
         <SheetNone sheet={sheet} />
       ) : (
         <SheetGrid key={`${sheet.tabAt.value}${isPhone}`} sheet={sheet} />
       )}
+      <SheetRowPanel sheet={sheet} />
     </div>
   );
 };

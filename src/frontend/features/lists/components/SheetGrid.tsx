@@ -54,6 +54,11 @@ export const SheetGrid = ({ sheet }: { sheet: Sheet }): JSX.Element => {
         words={matched.has(at) ? words.value : undefined}
         isCurrent={current.value === at}
         isCursor={sheet.cursor.value === line}
+        isOpen={sheet.opened.value?.at === at}
+        onOpen={(column) => {
+          sheet.cursor.value = line;
+          sheet.opened.value = { at, column };
+        }}
         top={line * sizes.rowHeight}
       />
     );

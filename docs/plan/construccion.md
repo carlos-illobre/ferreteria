@@ -3478,7 +3478,7 @@ Van en fila: VP4 a VP7 tocan la misma pantalla. Cada una deja algo que ya sirve.
 - **Dueña de:** la búsqueda, las marcas, «3 de 12», «Ver solo esas filas» y Ctrl + F.
 - **Pruebas:** el store completo; de punta a punta, solo con el teclado; 50.000 filas dentro de `time.search`.
 
-**VP7 · El producto de la fila** (RF-VP-21 a RF-VP-25) — M · pendiente
+**VP7 · El producto de la fila** (RF-VP-21 a RF-VP-25) — M · hecha
 - **Depende de:** VP6.
 - **Dueña de:** el panel de la fila, con el producto del catálogo del dispositivo.
 - **Pruebas:** el precio y el stock son los de la ficha; dos productos en una fila; una fila que no es un producto; sin

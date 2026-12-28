@@ -141,7 +141,8 @@
   .unknown {
     color: var(--text-3);
   }
-  .product:hover {
+  .product:hover,
+  .plain:hover {
     background: var(--surface-hover);
   }
   /* RF-VP-16: what matches, only in the rows that do; the one it is at, stronger. */
@@ -150,14 +151,19 @@
     background: color-mix(in srgb, var(--urgent) 34%, transparent);
     color: inherit;
   }
-  .line.isCurrent {
+  .line.isCurrent,
+  .line.isOpen {
     background: var(--brand-soft);
+  }
+  .isAction {
+    cursor: pointer;
   }
   .isCurrent mark {
     background: var(--urgent);
     color: var(--on-action);
   }
-  .isCurrent .number {
+  .isCurrent .number,
+  .isOpen .number {
     background: var(--brand);
     color: var(--on-brand);
   }

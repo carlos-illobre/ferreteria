@@ -17,6 +17,9 @@ export interface SheetLineProps {
   isCursor?: boolean;
   // Pixels from the lines' start.
   top?: number;
+  isOpen?: boolean;
+  // Its data (RF-VP-21), from the column touched.
+  onOpen?: (column: number) => void;
 }
 
 interface CellProps {
@@ -91,22 +94,32 @@ const lineClassOf = (props: SheetLineProps, row: SheetRow): string => {
   const looks = [
     [props.isCursor, styles.isCursor],
     [props.isCurrent, styles.isCurrent],
+    [props.isOpen, styles.isOpen],
+    [props.onOpen !== undefined && row.cells.length > 0, styles.isAction],
     [isLetterhead(props, row), styles.isAlone],
   ];
   const look = styles[props.part ?? lookOf(props.tab, row)];
   return [styles.line, look, ...looks.flatMap(([isOn, name]) => (isOn ? [name] : []))].join(" ");
 };
 
+const columnOf = (event: MouseEvent): number => {
+  const cell = (event.target as Element).closest("[aria-colindex]");
+  return Number(cell?.getAttribute("aria-colindex") ?? 1) - 1;
+};
+
 export const SheetLine = (props: SheetLineProps): JSX.Element | null => {
-  const { tab, at, top } = props;
+  const { tab, at, top, onOpen } = props;
   const row = tab.rows[at];
   if (!row) return null;
+  // An empty row has nothing to say.
+  const open = onOpen && row.cells.length ? (event: MouseEvent) => onOpen(columnOf(event)) : undefined;
   return (
     <div
       role="row"
       aria-rowindex={at + 1}
       class={lineClassOf(props, row)}
       style={top === undefined ? undefined : { position: "absolute", top: `${top}px` }}
+      onClick={open}
     >
       <span class={styles.number}>{row.n}</span>
       <Cells {...props} row={row} />

@@ -73,7 +73,8 @@ venta. Esto muestra **el papel del proveedor**: sus columnas, su orden, sus nota
 - **RF-VP-23** `[OK]` Desde ahí se agrega a la venta o se abre la ficha, con los permisos de siempre. Sin permiso para ver
   productos se ve solo la fila.
 - **RF-VP-24** `[OK]` Una fila que no es un producto (una nota, un «consultar precio») se ve gris y al tocarla lo dice.
-- **RF-VP-25** `[OK]` En una planilla con dos productos en la misma fila se abre el que se tocó.
+- **RF-VP-25** `[OK]` En una planilla con dos productos en la misma fila se abre el que se tocó. `[SI]` Un
+  botón **«Ver el otro producto de la fila»** lleva al otro.
 
 ## Teclado y cuidado de los datos
 

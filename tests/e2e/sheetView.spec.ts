@@ -74,6 +74,16 @@ test("RF-VP-16: buscar en la planilla solo con el teclado", async ({ page }) => 
   await page.keyboard.press("ArrowDown");
   await expect(sheet).toBeFocused();
 
+  // RF-VP-21, RF-VP-26: Enter opens the row, with our price and stock; Esc goes back to the sheet.
+  await page.keyboard.press("Enter");
+  const panel = page.getByRole("dialog");
+  await expect(panel.getByText("Precio de venta")).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Agregar a la venta" })).toBeVisible();
+  await expect(panel.getByText("Los precios de acá son los del proveedor")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(sheet).toBeFocused();
+
   await page.getByPlaceholder("Buscá en la planilla").fill("no hay nada así");
   await expect(page.getByText("Ninguna fila tiene «no hay nada así»")).toBeVisible();
 });
