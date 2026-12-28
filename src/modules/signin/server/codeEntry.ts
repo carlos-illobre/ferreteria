@@ -3,6 +3,7 @@
 import type { CodeComputer, CodePurpose, CodeStep, CodeWait } from "../shared/types";
 import { hashToken } from "./hashToken";
 import { SigninError } from "./signinError";
+import { stillLasts } from "./stillLasts";
 
 // The session that asks to confirm who acts on it, and whose it is.
 export interface CodeSession {
@@ -13,6 +14,8 @@ export interface CodeSession {
 export interface Code {
   secretHash: string;
   until: number;
+  // How long it lasts, unread or once read.
+  lastsMs: number;
   network: string;
   computer: Omit<CodeComputer, "isSameNetwork">;
   confirms: CodeSession | null;
@@ -44,7 +47,7 @@ export const stepOf = (code: Code): CodeWait | CodeStep => {
 };
 
 export const live = (code: Code | undefined, now: Date): Code | undefined =>
-  code && code.until > now.getTime() ? code : undefined;
+  code && stillLasts(code.until, code.lastsMs, now) ? code : undefined;
 
 export const codeGone = (): SigninError =>
   new SigninError(410, "code_expired", "The code no longer serves: scan the new one.");

@@ -17,7 +17,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   dos.
 - **RF-RS-02** `[SI]` **La aplicación calcula con las normas vigentes** y el contador verifica y, si hace falta,
   corrige.
-- **RF-RS-03** `[SI]` **Es el mejor esfuerzo, sin garantía legal.** `[OK]` Lo dice una sola línea al aprobar: «La
+- **RF-RS-03** `[SI]` **Es el mejor esfuerzo, sin garantía legal.** Lo dice una sola línea al lado de «Aprobar»: «La
   aplicación ayuda a calcular; lo que se aprueba lo responde quien lo revisa». Ningún otro texto promete validez.
 - **RF-RS-04** `[OK]` **Lo que no calcula, lo dice; nunca pone cero.** El renglón queda «Lo pone el contador» y el
   recibo no se aprueba hasta que alguien escribe el importe o marca «No corresponde».
@@ -102,7 +102,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   | | Aportes al sindicato y a FAECYS | 2 % y 0,5 % |
   | Comercio | Contribuciones patronales, MiPyME y descuento de la base | 18 %; $ 7.003,68 |
   | | ART, seguros, OSECAC, INACAP y La Estrella | Lo de fuente oficial o del acuerdo; ART, sin propuesta |
-  | | Cómo se cuenta: hora extra, falta, y si la asistencia incluye extras y diferencia | ÷ 200; ÷ 30; sí |
+  | | Cómo se cuenta: hora extra, falta, si la falta baja también lo no remunerativo, y si la asistencia incluye extras y diferencia | ÷ 200; ÷ 30; sí; sí |
 
 - **RF-RS-61** `[SI]` **«Lo que falta completar»** es una lista para el contador: qué falta, de quién y para qué se
   necesita («ART de Comercio de Prueba: sin eso no se sabe cuánto paga el comercio»). `[OK]` Va arriba de la sección, con
@@ -126,8 +126,9 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   la escribe la persona y no puede ser futura al emitir.
 - **RF-RS-30** `[OK]` **Meses anteriores a empezar:** al cargar el comercio se elige su primer mes en Ferrebress y no se
   hacen recibos de meses anteriores. Un mes posterior que se emite tarde muestra su fecha de emisión verdadera.
-- **RF-RS-31** `[OK]` **Corregir uno emitido:** se anula, con motivo, y se hace otro que dice a cuál reemplaza. El
-  anulado queda en el historial y su PDF dice «Anulado». Un solo recibo vigente por empleado, período y tipo.
+- **RF-RS-31** `[SI]` **Corregir uno emitido:** se anula y se hace otro, que dice a cuál reemplaza. **Anular pide el motivo**
+  y la huella; si ya se había mandado, dice a quién, para avisarle. `[OK]` El anulado queda en el historial, su número no
+  se vuelve a usar y su PDF dice «Anulado». Un solo recibo vigente por empleado, período y tipo.
 
 ## El recibo
 
@@ -148,8 +149,9 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-38** `[OK]` **Antes de mandar muestra a quién:** nombre y correo completos. El correo lleva el período y el
   nombre del comercio, sin importes, y **pide firmarlo y devolverlo** (`[SI]`): «Te mandamos tu recibo de sueldo de
   diciembre. Se abre con tu número de DNI. Por favor, imprimilo, firmalo y devolvelo en el local.»
-- **RF-RS-39** `[OK]` **El PDF que va por correo se abre con el número de DNI del empleado,** que sale de su CUIL: si
-  llega a otra persona, no lo ve. El que se descarga no tiene clave.
+- **RF-RS-39** `[OK]` **El PDF que va por correo se abre con el número de DNI del empleado,** que sale de su CUIL. Frena a
+  quien lo recibe por error y mira por curiosidad; **no frena a alguien decidido** a abrirlo. Lo que cuida de verdad es revisar
+  a quién se manda (RF-RS-38). El que se descarga no tiene clave.
 - **RF-RS-40** `[OK]` **El recibo muestra cada envío** con su estado (RF-CR-08) y «Mandar otra vez».
 - **RF-RS-41** `[SI]` **«Mandar por correo» e «Imprimir» van juntos en el recibo emitido.** `[OK]` Imprimir abre la
   impresión del navegador con dos hojas iguales: una firmada queda en el comercio y la otra es del empleado. Sin
@@ -179,7 +181,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   El rol «Contador» es un rol común con «Revisar sueldos».
 - **RF-RS-46** `[OK]` **Lo que deja hacer «Emitir recibos de sueldo» pide confirmar con la huella** (RF-US-29). Ver, preparar,
   corregir y aprobar no.
-- **RF-RS-47** `[OK]` **Los importes empiezan ocultos** cada vez que se abre la sección; el ojo de la cabecera los
+- **RF-RS-47** `[SI]` **Los importes empiezan ocultos** cada vez que se abre la sección; el ojo de la cabecera los
   muestra.
 - **RF-RS-48** `[OK]` **Actividad** guarda quién preparó, completó, corrigió, aprobó, emitió, anuló, mandó, marcó firmado o confirmó la escala,
   y de qué período; descargar e imprimir no, como toda lectura (RF-AU-03). Sin importes, CUIL, correo ni motivo: de esos campos dice solo que cambiaron. El empleado

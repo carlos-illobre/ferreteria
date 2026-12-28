@@ -1,6 +1,6 @@
 // How many live codes there may be (ADR-0043 §5, RF-US-29, RF-CF-17), and forgetting the ones that expired: per network
 // and in all for those who come in, without session; per account for those who confirm.
-import { tell, type Codes, type CodeSession } from "./codeEntry";
+import { live, tell, type Codes, type CodeSession } from "./codeEntry";
 import { SigninError } from "./signinError";
 import type { SigninLimits } from "./signinSetup";
 
@@ -11,9 +11,9 @@ interface Room {
 
 const tooMany = (): SigninError => new SigninError(429, "too_many_codes", "Too many codes: wait a while.");
 
-export const prune = (codes: Codes, now: number): void => {
+export const prune = (codes: Codes, now: Date): void => {
   for (const [key, code] of codes) {
-    if (code.until > now) continue;
+    if (live(code, now)) continue;
     tell(code, "expired");
     codes.delete(key);
   }

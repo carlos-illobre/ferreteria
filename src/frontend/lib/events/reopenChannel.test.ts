@@ -2,7 +2,7 @@
 // it opens again by itself with the screen visible, less and less often, and asks for what was missed.
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { fakeEachTest, FakeEventSource, open, show } from "./fakeEventSource";
-import { listenServerEvent } from "./listenServerEvent";
+import { listenServerEvent, restartEvents } from "./listenServerEvent";
 import { waitMs } from "./reopening";
 
 fakeEachTest();
@@ -110,6 +110,24 @@ it("RF-US-10: refused because the session ended (401), it is not tried again", a
   await vi.advanceTimersByTimeAsync(600_000);
   expect(FakeEventSource.opened).toHaveLength(2);
   expect(asked).toHaveBeenCalledOnce();
+});
+
+it("RF-US-10: once somebody comes in again, it opens at once and asks for what was missed; hidden, when seen", async () => {
+  answers(401);
+  last().open();
+  refuse();
+  await vi.advanceTimersByTimeAsync(2_000);
+  refuse();
+  restartEvents();
+  expect(open()).toHaveLength(1);
+  last().open();
+  expect(missed).toHaveBeenCalledOnce();
+  show("hidden");
+  restartEvents();
+  expect(open()).toEqual([]);
+  show("visible");
+  last().open();
+  expect(missed).toHaveBeenCalledTimes(2);
 });
 
 it("cut by the network, the browser opens it again itself; what was missed is asked for too", async () => {

@@ -5,6 +5,7 @@
 import type { Context } from "hono";
 import { SigninError } from "./signinError";
 import type { SigninEnv, SigninSetup } from "./signinSetup";
+import { stillLasts } from "./stillLasts";
 import { tokenHashOf } from "./tokenHashOf";
 
 // A phone's session is only ever made by Google or by the fingerprint that let a computer in (RF-US-02): its creation is
@@ -20,7 +21,7 @@ export const needFreshProof = async <E extends SigninEnv>(
     .where("token_hash", "=", tokenHashOf(c))
     .executeTakeFirstOrThrow();
   const freshMs = setup.limits.freshProofMinutes * 60 * 1000;
-  const isJustIn = setup.clockOf(c).getTime() < new Date(session.created_at).getTime() + freshMs;
+  const isJustIn = stillLasts(Date.parse(session.created_at) + freshMs, freshMs, setup.clockOf(c));
   if (isJustIn || c.var.session.isConfirmed) return;
   throw new SigninError(403, "fresh_sign_in_needed", "Sign in with Google again to register a fingerprint.");
 };

@@ -18,7 +18,7 @@ export const addPerson = async (
     .execute();
 };
 
-// In the copy: B holds «Copias» (Copias de seguridad); C holds nothing; both chose their colours; E was removed before it.
+// In the copy: B holds «Copias» (Copias de seguridad); C holds nothing; both chose their colours and a shortcut; E was removed before it.
 export const copyWithPeople = async (bench: CopyBench): Promise<void> => {
   const role = {
     id: "rol-copias",
@@ -46,6 +46,11 @@ export const copyWithPeople = async (bench: CopyBench): Promise<void> => {
   await bench.db
     .insertInto("user_preference")
     .values(["b", "c"].map((user_id) => ({ user_id, ...look })))
+    .execute();
+  const shortcut = { action: "sell.charge", keys: "Alt+K", updated_at: created_at };
+  await bench.db
+    .insertInto("user_shortcut")
+    .values(["b", "c"].map((user_id) => ({ user_id, ...shortcut })))
     .execute();
   bench.setNow("2026-12-21T05:00:00.000Z");
   await runCopy(bench.context, "manual");

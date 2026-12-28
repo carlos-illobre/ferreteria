@@ -13,7 +13,7 @@ const newAttempts = (): ReturnType<typeof createAttempts<SigninEnv>> =>
   createAttempts({
     limits: { ...defaultSigninLimits, signInFailures: 2 },
     clientIpOf: () => "192.0.2.70",
-    clockOf: () => new Date("2026-12-16T15:00:00.000Z"),
+    elapsedMsOf: () => 0,
   } as unknown as SigninSetup<SigninEnv>);
 const refusing = (error: Error) => (): never => {
   throw error;
