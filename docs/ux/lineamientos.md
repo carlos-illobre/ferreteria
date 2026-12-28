@@ -19,7 +19,7 @@
 
 ## Computadora y celular
 - **[SI]** Las dos versiones existen para cada pantalla, con un selector para pasar de una a otra.
-- **[SI]** Computadora: quien la usa está aprendiendo. Aprovecha todo el espacio (sin zonas vacías) y
+- **[SI]** Computadora: se diseña para quien está aprendiendo. Aprovecha todo el espacio (sin zonas vacías) y
   cada parte tiene su ayuda «?» que explica cómo funciona.
 - **[SI]** Celular: tiene **todo lo que tiene la computadora** (los mismos datos, textos, íconos y
   funciones), adaptado a la pantalla del celular con las buenas prácticas de diseño para celular (una
@@ -275,7 +275,7 @@
   el producto, la cantidad y el precio anotado en el papel (RF-VE-05, CU-10).
 
 ## Lo que no se ofrece
-- **[OK]** No se ofrece imprimir en ninguna pantalla: la ferretería no tiene impresora (RNF-07).
+- **[OK]** No se ofrece imprimir en ninguna pantalla (RNF-07).
 - **[OK]** No se ofrece bajar resúmenes: lo que hay se ve en la propia pantalla. Las planillas sí se bajan: en Planillas, cada
   lista vigente y cada planilla pendiente tiene «Descargar» (RF-LP-18). Tampoco «Dejar en
   espera» una venta.
