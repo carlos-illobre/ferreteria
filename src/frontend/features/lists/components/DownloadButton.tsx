@@ -35,6 +35,7 @@ export const DownloadButton = ({ list }: { list: SupplierList }): JSX.Element =>
       label={`Descargar ${list.file}`}
       tip="Descargar"
       icon="download"
+      data-more="Descargar"
       onClick={(event) => {
         dropArrow(event);
         lists.download(list);

@@ -25,6 +25,8 @@ export interface TableProps {
   // On the phone the empty state sits in a card inside the list.
   isEmptyCard?: boolean;
   class?: string | undefined;
+  // So a search box says it handles it (aria-controls).
+  id?: string | undefined;
 }
 
 const Body = ({ children }: { children?: ComponentChildren }): JSX.Element => (
@@ -42,12 +44,13 @@ export const Table = ({
   empty,
   isEmptyCard,
   class: className = "",
+  id,
 }: TableProps): JSX.Element => {
   if (isShown(empty))
     return <div class={`${styles.wrap} ${isEmptyCard ? styles.isEmptyCard : ""} ${className}`}>{empty}</div>;
   return (
     <div class={`${styles.wrap} ${className}`}>
-      <table class={styles.table}>
+      <table id={id} class={styles.table}>
         <thead>
           <tr>
             {columns.map(({ label, isRight }, index) => (

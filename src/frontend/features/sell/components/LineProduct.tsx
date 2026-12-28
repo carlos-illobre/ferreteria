@@ -32,13 +32,21 @@ const MarkupOrManual = ({ line }: LineProductProps): JSX.Element => {
   );
 };
 
+// The photo enlarges, or invites to take the first one; also in «Otras cosas» (RF-TE-19).
+const Photo = ({ line }: LineProductProps): JSX.Element => {
+  const sell = useSell();
+  const product = sell.productOf(line);
+  const tap = photoTap(product, () => (sell.photoId.value = product.id));
+  return <Thumb src={product.photoUrl} {...tap} data-more={tap.tip} />;
+};
+
 export const LineProduct = ({ line }: LineProductProps): JSX.Element => {
   const sell = useSell();
   const product = sell.productOf(line);
   return (
     <>
       <span class={styles.photoCol}>
-        <Thumb src={product.photoUrl} {...photoTap(product, () => (sell.photoId.value = product.id))} />
+        <Photo line={line} />
         {canDo("products.edit") && (
           <Button
             variant="plain"
@@ -48,6 +56,7 @@ export const LineProduct = ({ line }: LineProductProps): JSX.Element => {
             label="Actualizar el código de barras"
             tip="Actualizar el código de barras"
             icon="barcode"
+            data-more
             onClick={() => (sell.barcodeId.value = product.id)}
           />
         )}
@@ -56,6 +65,7 @@ export const LineProduct = ({ line }: LineProductProps): JSX.Element => {
         <button
           type="button"
           class={styles.name}
+          data-mark-main
           data-tip="Ver los datos del producto"
           onClick={() => (sell.detailId.value = product.id)}
         >

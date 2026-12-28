@@ -1,7 +1,7 @@
 // CU-10 RF-VE-05 RF-VE-08 RF-VE-12
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Pill, Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
+import { Pill, RowName, Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
 import type { DaySale } from "@shared/sales/types";
 import { useSales } from "../useSales";
 import { MethodPill } from "./MethodPill";
@@ -38,7 +38,7 @@ const Marks = ({ sale }: { sale: DaySale }): JSX.Element => (
 
 const What = ({ sale }: { sale: DaySale }): JSX.Element => (
   <>
-    <span class={`${text.row} ${styles.what}`}>{sale.summary}</span>
+    <RowName class={styles.what}>{sale.summary}</RowName>
     {sale.customer && <span class={text.quieter}>{sale.customer}</span>}
     {sale.customer && " "}
     <Marks sale={sale} />

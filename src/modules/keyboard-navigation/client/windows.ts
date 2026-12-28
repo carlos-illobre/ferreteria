@@ -1,0 +1,88 @@
+// RF-TE-10: with the keyboard, the cursor goes into a window when it opens and comes back when it closes. In a menu the
+// cursor stays where it was, and what is marked is the option chosen or the first. Opened with the mouse, nothing moves.
+import { isUsable, openLayer } from "./layers";
+import { mark, marked, marksIn } from "./marks";
+import { focusablesIn } from "./tabInside";
+
+const chosen = '[aria-checked="true"], [aria-selected="true"], [aria-current="true"], [aria-pressed="true"]';
+const box = "input, textarea";
+
+// Its first box; asking something, the button that does not do it ([data-cancel]); else the window itself, where
+// Enter does nothing.
+const enterWindow = (layer: HTMLElement): void => {
+  if (layer.contains(document.activeElement)) return;
+  const all = focusablesIn(layer);
+  const first = all.find((one) => one.matches(box)) ?? all.find((one) => one.matches("[data-cancel]"));
+  if (!first) layer.tabIndex = -1;
+  (first ?? layer).focus();
+};
+
+const enterMenu = (layer: Element): void => {
+  const options = marksIn(layer);
+  const first = options.find((one) => one.matches(chosen)) ?? options[0];
+  if (first) mark(first);
+};
+
+// The cursor back where it was, without losing what was marked there.
+const comeBack = (to: Element | null): void => {
+  const kept = marked();
+  if (to instanceof HTMLElement && isUsable(to)) to.focus();
+  if (kept) mark(kept);
+};
+
+export interface Windows {
+  // The last thing done was with a key, or with the mouse.
+  setByKey: (isByKey: boolean) => void;
+  stop: () => void;
+}
+
+// A window open and where the cursor was before it.
+interface OpenWindow {
+  layer: Element;
+  from: Element | null;
+}
+
+const isStillOpen = ({ layer }: OpenWindow): boolean => layer.isConnected && isUsable(layer);
+
+const enter = (layer: Element): void =>
+  layer.matches('[role="menu"]') ? enterMenu(layer) : enterWindow(layer as HTMLElement);
+
+export const watchWindows = (isOn: () => boolean): Windows => {
+  let isByKey = false;
+  let open: OpenWindow[] = [];
+  let lastFocused = document.activeElement;
+  const isKnown = (): boolean => openLayer() === (open.at(-1)?.layer ?? null);
+
+  // Forgets the windows that closed; where the cursor was before the first of them, or where it is now.
+  const forgetClosed = (): Element | null => {
+    const closed = open.find((one) => !isStillOpen(one));
+    open = open.filter(isStillOpen);
+    return closed ? closed.from : lastFocused;
+  };
+  const move = (go: () => void): void => {
+    if (isByKey && isOn()) go();
+  };
+  const look = (): void => {
+    if (isKnown()) return;
+    const from = forgetClosed();
+    const top = openLayer();
+    if (!top || isKnown()) return move(() => comeBack(from));
+    open.push({ layer: top, from });
+    move(() => enter(top));
+  };
+  // The page may put the cursor in a window before this sees it open: that is not where it was.
+  const follow = (event: FocusEvent): void => {
+    if (isKnown()) lastFocused = event.target as Element;
+  };
+
+  const observer = new MutationObserver(look);
+  observer.observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("focusin", follow);
+  return {
+    setByKey: (isKey) => (isByKey = isKey),
+    stop: () => {
+      observer.disconnect();
+      document.removeEventListener("focusin", follow);
+    },
+  };
+};

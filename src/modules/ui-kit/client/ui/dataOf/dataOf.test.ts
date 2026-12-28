@@ -7,9 +7,15 @@ describe("dataOf", () => {
     expect(
       dataOf({ "data-view-pane": true, "data-keep": "1", title: "Anomalías", onClick: () => undefined }),
     ).toEqual({
-      "data-view-pane": true,
+      "data-view-pane": "",
       "data-keep": "1",
     });
     expect(dataOf({ title: "Sugerencias" })).toEqual({});
   });
+
+  it("one that is only there has no value", () =>
+    expect(dataOf({ "data-more": true, "data-keep": false })).toEqual({
+      "data-more": "",
+      "data-keep": false,
+    }));
 });

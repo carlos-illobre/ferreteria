@@ -3,6 +3,7 @@
 // (sellList); the Thumb tilts on hover through its data-thumb.
 import type { ComponentChildren, JSX } from "preact";
 import { Icon } from "../Icon/Icon";
+import { asButton } from "../asButton/asButton";
 import { useRowAdded } from "../useRowAdded/useRowAdded";
 import styles from "./List.module.css";
 
@@ -24,18 +25,14 @@ export interface ListItemProps {
   onClick?: (event: MouseEvent) => void;
   // Only the main lines open it, the item holds other controls (a photo, a stepper: sell PhoneLine).
   onMainClick?: () => void;
+  // It opens nothing but has something to do: the arrows mark it too (RF-TE-04).
+  isMarkable?: boolean;
 }
 
 const Main = ({ children, onMainClick }: ListItemProps): JSX.Element => {
   if (!onMainClick) return <span class={styles.main}>{children}</span>;
   return (
-    <span
-      class={styles.main}
-      role="button"
-      tabIndex={0}
-      onClick={onMainClick}
-      onKeyDown={(event) => event.key === "Enter" && onMainClick()}
-    >
+    <span class={styles.main} data-mark-main {...asButton(onMainClick)}>
       {children}
     </span>
   );
@@ -50,16 +47,19 @@ const Parts = (props: ListItemProps): JSX.Element => (
   </>
 );
 
+const markOf = ({ onMainClick, isMarkable }: ListItemProps): "" | undefined =>
+  onMainClick || isMarkable ? "" : undefined;
+
 export const ListItem = (props: ListItemProps): JSX.Element => {
   const look = `${styles.item} ${useRowAdded()} ${props.isOpen ? styles.isOpen : ""} ${props.class ?? ""}`;
   if (!props.onClick)
     return (
-      <div class={look} data-view-item={props.viewItem}>
+      <div class={look} data-view-item={props.viewItem} data-mark={markOf(props)}>
         <Parts {...props} />
       </div>
     );
   return (
-    <button type="button" class={look} data-view-item={props.viewItem} onClick={props.onClick}>
+    <button type="button" class={look} data-view-item={props.viewItem} data-mark onClick={props.onClick}>
       <Parts {...props} />
     </button>
   );

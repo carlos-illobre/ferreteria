@@ -30,6 +30,7 @@ export const BoardCard = (props: BoardCardProps): JSX.Element => {
       class={`${styles.card} ${props.isTap ? styles.isTap : ""} ${props.class ?? ""}`}
       data-card={props.id}
       data-view-item={props.id}
+      data-mark
       tabIndex={0}
       style={{ "--j": Math.min(props.index, 6) }}
       onClick={open}

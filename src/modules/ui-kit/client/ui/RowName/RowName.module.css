@@ -1,0 +1,7 @@
+/* The name of a row: a button that reads as its text. */
+@layer components {
+  .name {
+    text-align: inherit;
+    border-radius: 4px;
+  }
+}

@@ -1,0 +1,24 @@
+// RF-TE-03, RF-TE-07: when an arrow belongs to the text or to the field that has the cursor, and not to the mark.
+const textTypes = new Set(["text", "search", "email", "tel", "url", "password"]);
+// The other inputs change their value with the arrows (a number, a date, a radio), but these do not.
+const stillTypes = new Set(["checkbox", "button", "submit", "reset", "file", "image"]);
+const ownArrows = "textarea, select, [contenteditable]:not([contenteditable=false])";
+
+// A box of one line where text is written.
+const isLineBox = (target: Element): target is HTMLInputElement =>
+  target instanceof HTMLInputElement && textTypes.has(target.type);
+
+// ← and → leave a box only from the ends of its text. A box that does not tell where the cursor is (an email) keeps
+// them while it has text.
+const isTextsSideways = (box: HTMLInputElement, key: string): boolean => {
+  if (box.value === "") return false;
+  if (box.selectionStart === null || box.selectionEnd === null) return true;
+  return key === "ArrowLeft" ? box.selectionEnd > 0 : box.selectionStart < box.value.length;
+};
+
+export const isKeyOfField = (target: EventTarget | null, key: string): boolean => {
+  if (!(target instanceof Element)) return false;
+  if (isLineBox(target)) return /Left|Right/.test(key) && isTextsSideways(target, key);
+  if (target instanceof HTMLInputElement) return !stillTypes.has(target.type);
+  return target.matches(ownArrows);
+};

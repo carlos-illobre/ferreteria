@@ -1,5 +1,6 @@
 // A step of a calculation: its label and amount; the last one is the result.
 import type { ComponentChildren, JSX } from "preact";
+import { asButton } from "../asButton/asButton";
 import { useFlash } from "../useFlash/useFlash";
 import styles from "./StepList.module.css";
 
@@ -16,7 +17,7 @@ export interface StepRowProps {
 }
 
 export const StepRow = (props: StepRowProps): JSX.Element => {
-  const action = props.onClick ? { role: "button" as const, tabIndex: 0, onClick: props.onClick } : {};
+  const action = props.onClick ? asButton(props.onClick) : {};
   const flash = useFlash<HTMLElement>(props.amount, "right");
   return (
     <div

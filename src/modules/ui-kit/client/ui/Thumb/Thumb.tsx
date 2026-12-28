@@ -1,5 +1,7 @@
 // A photo's thumbnail, or the place for one.
 import type { JSX } from "preact";
+import { asButton } from "../asButton/asButton";
+import { dataOf } from "../dataOf/dataOf";
 import { Icon } from "../Icon/Icon";
 import { useFlash } from "../useFlash/useFlash";
 import styles from "./Thumb.module.css";
@@ -12,16 +14,16 @@ export interface ThumbProps {
   tip?: string;
   class?: string | undefined;
   onClick?: () => void;
+  // Passed to the element (data-more…).
+  [data: `data-${string}`]: string | boolean | undefined;
 }
 
 const actionOf = ({ label, tip, onClick }: ThumbProps) =>
   onClick
     ? {
-        role: "button" as const,
-        tabIndex: 0,
+        ...asButton(onClick),
         "aria-label": label,
         "data-tip": tip,
-        onClick,
         class: styles.isAction,
       }
     : { class: "" };
@@ -48,6 +50,7 @@ export const Thumb = (props: ThumbProps): JSX.Element => {
       // A ListItem tilts it on hover.
       data-thumb
       {...action}
+      {...dataOf(props)}
       class={`${styles.thumb} ${styles[size]} ${look.class} ${action.class} ${className}`}
       style={look.style}
     >

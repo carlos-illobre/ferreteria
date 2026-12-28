@@ -3287,37 +3287,37 @@ graph LR
   navegador simulado).
 - **Listo cuando:** las pruebas de hoy siguen igual y ESLint frena un import de Preact en el `client/` de los tres.
 
-**J2 · Moverse: la marca, las zonas y las cajas** (RF-TE-03 a RF-TE-07, RF-TE-09, RF-TE-11, RF-TE-12; ADR-0058 §2 y §7) — M · pendiente
+**J2 · Moverse: la marca, las zonas y las cajas** (RF-TE-03 a RF-TE-07, RF-TE-09, RF-TE-11, RF-TE-12; ADR-0058 §2 y §7) — M · hecha
 - **Depende de:** J1.
 - **Lee:** ADR-0058 §1, §2 y §7; [analisis/teclado.md](../analisis/teclado.md) §2.
 - **Dueña de:** `src/modules/keyboard-navigation/client/` (`startNavigation`, `marks`, `zones`, `boxes`, `layers`).
 - **Pruebas:** las de la base que siguen valiendo; Enter es de uno solo (con algo marcado y el foco en un botón, un solo
   clic); Tab, un clic y escribir sacan la marca; Enter en una caja vacía sin nada marcado no hace nada.
 
-**J3 · Una tecla, una vez, y adentro de la ventana** (RF-TE-08, RF-TE-10, RF-TE-13, RF-TE-14; ADR-0058 §2) — S · pendiente
+**J3 · Una tecla, una vez, y adentro de la ventana** (RF-TE-08, RF-TE-10, RF-TE-13, RF-TE-14; ADR-0058 §2) — S · hecha
 - **Depende de:** J2.
 - **Dueña de:** en el módulo, `oneAction` y `tabInside`.
 - **Pruebas:** Enter y la barra mantenidos sobre un botón y sobre la marca; un Enter pegado a otros caracteres; Tab da la
   vuelta en la ventana de arriba y el foco vuelve a donde estaba.
 
-**J4 · La marca se ve y se anuncia** (RF-TE-11, RF-TE-15, RF-TE-17; ADR-0058 §2 y §4) — M · pendiente
+**J4 · La marca se ve y se anuncia** (RF-TE-11, RF-TE-15, RF-TE-17; ADR-0058 §2 y §4) — M · hecha
 - **Depende de:** J3.
 - **Dueña de:** en el módulo, `markBox` y `announce`.
 - **Pruebas:** el recuadro sigue a lo marcado al desplazar, cambiar de tamaño y reordenar; pasa al vecino si desaparece;
   `aria-activedescendant` desde la caja y la región de avisos en los demás casos.
 
-**J5 · El menú, «Otras cosas» y el README** (RF-TE-18, RF-TE-19, RF-TE-30, RF-TE-36; ADR-0058 §2 y §8) — M · pendiente
+**J5 · El menú, «Otras cosas» y el README** (RF-TE-18, RF-TE-19, RF-TE-30, RF-TE-36; ADR-0058 §2 y §8) — M · hecha
 - **Depende de:** J4.
 - **Dueña de:** en el módulo, `toMenu`, `openMore`, `moreOf` y `README.md`; `tests/e2e/` de la página de HTML común.
 - **Listo cuando:** el ejemplo del README corre fuera de Ferrebress, sin `ui-kit` ni Preact.
 
-**J6 · Las piezas del kit se dejan marcar** (RF-TE-02, RF-TE-04, RF-TE-15, RF-TE-29; ADR-0058 §4) — M · pendiente
+**J6 · Las piezas del kit se dejan marcar** (RF-TE-02, RF-TE-04, RF-TE-15, RF-TE-29; ADR-0058 §4) — M · hecha
 - **Depende de:** J5. No a la vez que Z4.
 - **Dueña de:** los atributos en `ui-kit` (`Sidebar`, `SideItem`, `FrameTabs`, `TableRow`, `ListItem`, `StepRow`, `BoardCard`,
   `MenuList`, `CalendarDays`) y el botón con el nombre en los renglones que abren algo (Historial, Ventas y Clientes).
 - **Pruebas:** visuales iguales; con Tab se abre un cliente, una venta y un producto del Historial.
 
-**J7 · Las flechas en Ferrebress** (RF-TE-01, RF-TE-12 a RF-TE-14, RF-TE-29, RF-TE-37; ADR-0058 §4) — M · pendiente
+**J7 · Las flechas en Ferrebress** (RF-TE-01, RF-TE-12 a RF-TE-14, RF-TE-29, RF-TE-37; ADR-0058 §4) — M · hecha
 - **Depende de:** J6.
 - **Dueña de:** `src/frontend/app/keyboard/` (`startKeyboard`, el aspecto de la marca, las letras del menú y la lista de «Otras cosas»),
   `key` en `app/menu.ts` y la medida `js.keyboard` en `pnpm size`.

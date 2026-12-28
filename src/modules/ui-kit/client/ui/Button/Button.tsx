@@ -1,5 +1,6 @@
 // A button: its variants, sizes, icon and busy state.
 import type { ComponentChildren, JSX } from "preact";
+import { dataOf } from "../dataOf/dataOf";
 import { Icon, type IconName } from "../Icon/Icon";
 import styles from "./Button.module.css";
 
@@ -21,6 +22,8 @@ export interface ButtonProps {
   tip?: string | undefined;
   class?: string | undefined;
   onClick?: (event: MouseEvent) => void;
+  // Passed to the element (data-more, data-shortcut…).
+  [data: `data-${string}`]: string | boolean | undefined;
 }
 
 const flags = (props: ButtonProps): [boolean | undefined, string | undefined][] => [
@@ -47,6 +50,7 @@ export const Button = (props: ButtonProps): JSX.Element => (
     disabled={props.isDisabled}
     aria-label={props.label}
     data-tip={props.tip}
+    {...dataOf(props)}
     aria-busy={props.isBusy}
     onClick={props.onClick}
   >

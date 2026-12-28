@@ -59,6 +59,7 @@ export const ImportDetail = (): JSX.Element => {
             class={styles.search}
             value={history.query.value}
             placeholder="Buscá un producto"
+            inputProps={{ controls: "changes-table" }}
             onInput={(query) => (history.query.value = query)}
           />
         </div>
