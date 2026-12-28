@@ -101,8 +101,8 @@ const confirmGate = async (page: Page, how: string): Promise<void> => {
   await page.getByRole("dialog").getByRole("button", { name: "Guardar", exact: true }).click();
   await page.getByRole("dialog", { name: "Confirmá que sos vos" }).waitFor();
 };
-// The countdown moves every second.
-const countdown = (page: Page): Locator[] => [page.getByText(/^El código cambia en/).locator("b")];
+// The countdown moves every second, and its sentence is centered: a narrower number moves all of it.
+const countdown = (page: Page): Locator[] => [page.getByText(/^El código cambia en/)];
 
 test("confirm a change of power", async ({ page }) => {
   await confirmGate(page, "approved");
