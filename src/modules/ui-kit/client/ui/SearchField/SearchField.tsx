@@ -1,4 +1,5 @@
 // A search field with its icon and its clear button.
+import { dataOf } from "../dataOf/dataOf";
 import type { JSX, RefObject } from "preact";
 import { useRef } from "preact/hooks";
 import { Icon } from "../Icon/Icon";
@@ -37,6 +38,8 @@ export interface SearchFieldProps {
   class?: string | undefined;
   onInput: (value: string) => void;
   onEnter?: () => void;
+  // Passed to the input (data-shortcut…).
+  [data: `data-${string}`]: string | boolean | undefined;
 }
 
 const sizeOf = ({ size, isLarge }: SearchFieldProps): "sm" | "md" | "lg" => size ?? (isLarge ? "lg" : "md");
@@ -57,6 +60,7 @@ const Typed = ({
     "aria-label": extra.label ?? props.placeholder,
     "aria-controls": extra.controls,
     autocomplete: "off",
+    ...dataOf(props),
     onInput: (event: Event) => props.onInput((event.currentTarget as HTMLInputElement).value),
     onFocus: extra.onFocus,
     onKeyDown: extra.onKeyDown ?? ((event: KeyboardEvent) => event.key === "Enter" && props.onEnter?.()),
@@ -72,7 +76,7 @@ export const SearchField = (props: SearchFieldProps): JSX.Element => {
   useAutoFocus(ref, Boolean(props.hasFocus), props.focusDelay);
   const size = sizeOf(props);
   return (
-    <label class={`${styles.search} ${size === "md" ? "" : styles[size]} ${props.class ?? ""}`}>
+    <label data-field="" class={`${styles.search} ${size === "md" ? "" : styles[size]} ${props.class ?? ""}`}>
       <Icon name="search" size={size === "sm" ? "s" : "m"} class={styles.icon} />
       <Typed props={props} field={ref} />
     </label>

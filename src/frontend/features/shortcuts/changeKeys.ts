@@ -5,11 +5,12 @@ import type { Choice } from "@modules/shortcuts/shared/types";
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { saveWithUndo } from "@modules/ui-kit/client/ui/Toast/saveWithUndo";
 import type { KeyAction } from "@domain/Shortcuts/keyPlace";
+import { keepShortcuts } from "@domain/Shortcuts/myShortcuts";
 import { saveShortcuts } from "./api";
 import type { ShortcutsData } from "./createShortcuts";
 
 const keep = (store: ShortcutsData, choices: Choice[]): void => {
-  store.choices.value = choices;
+  keepShortcuts(choices);
   // What is on screen when it goes, also from «Reintentar».
   void saveOrRetry(() => saveShortcuts({ choices: store.choices.value }), {
     text: "No se pudieron guardar tus atajos",

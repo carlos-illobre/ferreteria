@@ -56,3 +56,21 @@ for (const mode of ["light", "dark"] as const) {
     await shot(page, "keyboard-more-admin");
   });
 }
+
+// RF-TE-22: the letters over their buttons, while Alt is held.
+for (const mode of ["light", "dark"] as const) {
+  test(`the letters of Vender, ${mode}`, async ({ page }) => {
+    await openWithKeyboard(page, "/sell", { mode, ready: "Lo que lleva" });
+    await press(page, "ArrowDown", "ArrowDown");
+    await page.keyboard.down("Alt");
+    await expect(page.locator("[data-shortcut-letter]")).toHaveCount(10);
+    await shot(page, "keyboard-letters-sell");
+  });
+
+  test(`the letters of Inventario, ${mode}`, async ({ page }) => {
+    await openWithKeyboard(page, "/count", { mode, ready: "¿Cuántos hay?" });
+    await page.keyboard.down("Alt");
+    await expect(page.locator("[data-shortcut-letter]")).toHaveCount(10);
+    await shot(page, "keyboard-letters-count");
+  });
+}

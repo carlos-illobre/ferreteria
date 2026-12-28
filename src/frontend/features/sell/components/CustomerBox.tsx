@@ -54,6 +54,7 @@ export const CustomerBox = (): JSX.Element => {
       <button
         type="button"
         class={`${styles.pick} ${customer ? styles.has : ""}`}
+        data-shortcut="sell.customer"
         onClick={() => (sell.customerPick.value = "sale")}
       >
         {customer ? <Chosen customer={customer} /> : <Counter />}

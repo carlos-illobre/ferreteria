@@ -11,6 +11,7 @@ import { dropWaiting } from "@modules/ui-kit/client/ui/Toast/dropWaiting";
 import { canAny } from "@modules/access/shared/can";
 import type { PermissionId } from "@modules/access/shared/types";
 import { catalogReader } from "@domain/DeviceCatalog/deviceCatalog";
+import { forgetShortcuts } from "@domain/Shortcuts/myShortcuts";
 import { forgetKeptDrawing } from "@features/processes/forgetKeptDrawing";
 import { forgetKeptSale } from "@features/sell/keptSale";
 import { catalogReaders } from "@shared/catalog/catalogReaders";
@@ -51,6 +52,7 @@ const changedOnScreen = (before: WhoWasIn, isOther: boolean, now: ReadonlySet<Pe
 const forgetOther = (): void => {
   forgetKeptSale();
   forgetKeptDrawing();
+  forgetShortcuts();
   answerConfirm(false);
   dropFailures();
   dropWaiting();

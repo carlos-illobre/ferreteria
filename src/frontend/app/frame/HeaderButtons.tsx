@@ -31,6 +31,7 @@ export const HeaderButtons = ({ title }: HeaderButtonsProps): JSX.Element => {
         icon={isPrivate ? "eye-off" : "eye"}
         label={isPrivate ? "Mostrar los importes" : "Ocultar los importes"}
         isPressed={isPrivate}
+        data-shortcut="app.amounts"
         onClick={privacy.toggle}
       />
       <CircleButton

@@ -5,7 +5,7 @@ import type { FrameSetup, MenuSection, MenuTab } from "./types";
 // The host's setup, ready to draw (framePartsOf).
 export interface FrameParts extends Pick<
   FrameSetup,
-  "brand" | "Bands" | "HeaderButtons" | "SidebarFoot" | "useMoreFoot" | "ScreenBody"
+  "brand" | "tabShortcut" | "Bands" | "HeaderButtons" | "SidebarFoot" | "useMoreFoot" | "ScreenBody"
 > {
   // The menu, only what the person may open.
   sections: () => MenuSection[];

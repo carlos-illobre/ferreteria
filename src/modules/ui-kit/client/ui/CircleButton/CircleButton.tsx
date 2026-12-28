@@ -1,4 +1,5 @@
 // The round button of the header (sun and moon, eye, report); its label shows as a tooltip.
+import { dataOf } from "../dataOf/dataOf";
 import type { ComponentChildren, JSX } from "preact";
 import { Icon, type IconName } from "../Icon/Icon";
 import buttonStyles from "../Button/Button.module.css";
@@ -14,6 +15,8 @@ export interface CircleButtonProps {
   isBusy?: boolean;
   class?: string | undefined;
   onClick: () => void;
+  // Passed to the element (data-shortcut…).
+  [data: `data-${string}`]: string | boolean | undefined;
 }
 
 const content = (props: CircleButtonProps): ComponentChildren =>
@@ -27,6 +30,7 @@ export const CircleButton = (props: CircleButtonProps): JSX.Element => (
     aria-pressed={props.isPressed}
     aria-busy={props.isBusy}
     data-tip={props.label}
+    {...dataOf(props)}
     onClick={props.onClick}
   >
     {props.isBusy ? (
