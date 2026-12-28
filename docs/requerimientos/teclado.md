@@ -45,7 +45,7 @@ calendario.
 - **RF-TE-10** `[OK]` **Ventanas:** al abrirse, el cursor va a su primera caja o, si pide confirmar, al botón que
   **no** lo hace. En una lista desplegable queda marcada la opción elegida; en el calendario, el día elegido, y las
   flechas cambian de día y de semana. Al cerrarse, el cursor y la marca vuelven a donde estaban.
-- **RF-TE-11** `[OK]` **Cuándo se ve la marca:** aparece con la primera flecha y se va al hacer clic, al escribir, con
+- **RF-TE-11** `[SI]` **Cuándo se ve la marca:** aparece con la primera flecha y se va al hacer clic, al escribir, con
   Tab o con Esc. Se ve igual en todas las pantallas y se distingue del cursor por la forma, no solo por el color.
 - **RF-TE-12** `[OK]` **Una tecla hace una sola cosa.** Con algo marcado, Enter es de la marca y de nada más: no aprieta
   también el botón que tenga el cursor.
@@ -70,7 +70,7 @@ calendario.
   muestra su letra y se abre con la letra sola, sin Alt. Esc vuelve a donde se estaba, con el cursor en su caja.
 - **RF-TE-19** `[SI]` **Alt + . muestra «Otras cosas»:** las acciones del renglón marcado que no tienen letra propia;
   sin renglón marcado, las de la cabecera de la pantalla. Se recorre con ↑ y ↓, se elige con Enter o con su letra
-  sola, y Esc lo cierra. Abre también con el cursor en una caja, sin escribir nada. `[OK]` La lista se arma con los
+  sola, y Esc lo cierra. Abre también con el cursor en una caja, sin escribir nada. `[SI]` La lista se arma con los
   botones que ya están en el renglón o en la cabecera: no agrega ningún botón a las pantallas.
 
 ## Atajos
@@ -87,13 +87,13 @@ calendario.
   letras a la vista el resto del tiempo.
 - **RF-TE-23** `[SI]` **Un atajo hace en el momento lo mismo que un clic en su botón,** también cobrar y borrar, con su
   mismo «Deshacer» o su misma ventana para confirmar. Si el botón está apagado o no está, no hace nada.
-- **RF-TE-24** `[OK]` **Lo que hoy no tiene «Deshacer» ni confirmación** no se hace con una tecla sola: su atajo lleva
+- **RF-TE-24** `[SI]` **Lo que hoy no tiene «Deshacer» ni confirmación** no se hace con una tecla sola: su atajo lleva
   el cursor al botón, y Enter lo hace. Son los de [esta
   lista](../analisis/teclado.md#acciones-sin-deshacer-ni-confirmación). Vale igual si la persona les cambia la tecla.
 - **RF-TE-25** `[SI]` **Un atajo se repite solo en pantallas distintas.** Los que valen en toda la aplicación no se
   repiten en ninguna. Con una ventana abierta valen los de la ventana, donde P es su botón principal; los de la
   pantalla esperan.
-- **RF-TE-26** `[SI]` **Son de cada persona y se cambian en Configuración,** en «Atajos de teclado»: valen en cualquier
+- **RF-TE-26** `[SI]` **Son de cada persona y se cambian en Configuración,** en «Atajos de teclado» (P-25): valen en cualquier
   computadora donde entre. No hace falta ningún permiso.
   - Se toca una acción, se aprieta la tecla nueva y queda, sin «Guardar». Esc la deja como estaba.
   - Si la tecla ya es de otra acción, dice cuál y ofrece «Cambiarlas de lugar» o «Cancelar».

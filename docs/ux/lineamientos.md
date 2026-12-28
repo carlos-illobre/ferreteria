@@ -28,6 +28,20 @@
   - **la cámara**: el celular usa la suya directo; la computadora usa la suya y tiene un botón para
     usar la del celular conectado.
 
+## Teclado (computadora)
+- **[SI]** **La marca** de las flechas es un recuadro grueso de puntas redondeadas, con una punta de flecha adentro: a la
+  izquierda en el menú y los renglones, arriba en las pestañas. Se desliza de un lugar a otro. Es del color de la letra
+  de la paleta: oscura de día, clara de noche. El foco del navegador sigue siendo el borde fino del color de
+  Ferrebress, y lo abierto, el fondo suave: las tres cosas se distinguen aunque estén juntas.
+- **[SI]** **Las letras** son cuadraditos del mismo color, con un borde que los separa del fondo, en la esquina de arriba a
+  la izquierda de su botón. Aparecen con Alt apretado y se van al soltarlo. En un botón que es solo texto van al costado,
+  para no taparlo; en el menú (Alt + 0) ocupan el lugar del ícono; el punto de «Otras cosas» va en la esquina de arriba a
+  la derecha del renglón.
+- **[SI]** **«Otras cosas»** se abre al costado del renglón marcado, sin taparlo, con el estilo de los menús: cada opción con
+  su letra a la derecha, lo elegido con «La de ahora» y lo que quita en rojo. El renglón sigue marcado.
+- **[OK]** Una pantalla que sigue estos puntos no necesita capturas nuevas; lo que se vea distinto se muestra antes al
+  responsable.
+
 ## Movimiento
 - **[SI]** Animaciones abundantes y fluidas (entradas escalonadas, números que cuentan, barras que crecen,
   realce al pasar el mouse). Las animaciones son muy importantes: no se limitan a `transform` y `opacity`;

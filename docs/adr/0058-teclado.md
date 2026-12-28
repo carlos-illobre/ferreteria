@@ -1,6 +1,6 @@
 # ADR-0058 — Teclado: módulos reutilizables `src/modules/keyboard-navigation/` (las flechas) y `src/modules/shortcuts/` (los atajos)
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (diseño)
 - **Fecha:** 2026-12-28
 - **Requerimientos relacionados:** RF-TE-01 a RF-TE-38, CU-24; RF-CF-01, RF-US-22, RF-US-29, RF-US-31, RF-PN-18;
   RNF-06, RNF-09, RNF-12, RNF-20, RNF-28, RNF-30; ADR-0006, ADR-0014, ADR-0022, ADR-0028, ADR-0031, ADR-0046,

@@ -82,7 +82,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0055](0055-kit-de-pantallas.md) | Kit de pantallas: módulos reutilizables `src/modules/ui-kit/` (piezas, tema, marco) y `src/modules/es-ar/` (textos y días) | Aceptado (arquitectura) |
 | [0056](0056-modulo-avisos-por-permiso.md) | Avisos por permiso: módulo reutilizable `src/modules/notices/`; Ferrebress pone los tipos, quién mira y los días | Aceptado (arquitectura) |
 | [0057](0057-preproduccion.md) | Preproducción: una instalación aparte en la máquina de producción, con copias de producción y sin copias propias | Aceptado (diseño) |
-| [0058](0058-teclado.md) | Teclado: módulos reutilizables `src/modules/keyboard-navigation/` y `src/modules/shortcuts/`; una marca aparte del cursor y una tabla de atajos por persona | Propuesto |
+| [0058](0058-teclado.md) | Teclado: módulos reutilizables `src/modules/keyboard-navigation/` y `src/modules/shortcuts/`; una marca aparte del cursor y una tabla de atajos por persona | Aceptado (diseño) |
 
 ## Decisiones de arquitectura pendientes
 

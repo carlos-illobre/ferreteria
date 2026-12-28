@@ -18,6 +18,7 @@
   «Diagramas BPMN» (W1 a W10, D10 y S6) y, de «Todo número se configura en Administración», F1 (los números de
   seguridad en su archivo).
 - **Planificada, pendiente:** «Preproducción» (Y1 a Y3 y S7).
+- **En marcha:** «Teclado» (J1 a J9, Z1 a Z6 y S11).
 
 ## Cómo está armado
 
@@ -3240,6 +3241,144 @@ ADR-0047 §8, ADR-0031 §1 y §4, ADR-0053) — L · hecha
 - **A mano, con un celular real:** si el navegador pide la huella solo o quiere un toque; si la aplicación instalada
   recibe el enlace.
 - **Listo cuando:** las pruebas están en verde.
+
+### Ampliación: teclado
+
+Pedida por el responsable (CU-24, RF-TE-01 a RF-TE-38, [ADR-0058](../adr/0058-teclado.md)). Sigue el proceso de una
+ampliación (Constitución 2.4): análisis y diseño aprobados. Las flechas son las tarjetas J; los atajos, las Z.
+
+**Todas las tarjetas de esta ampliación:**
+- Cada prueba cita el RF, CU o sección del ADR de su tarjeta y se escribe antes que el código. La cobertura queda en
+  100 %.
+- **Los dos módulos no saben nada de Ferrebress ni uno del otro** (RF-TE-33). El código que viene de la base del
+  responsable se copia con sus pruebas y se pasa a inglés y a `src/CONVENTIONS.md`.
+- **El diseño está aprobado** (`docs/ux/lineamientos.md`, «Teclado»): una pantalla que lo sigue no necesita capturas
+  nuevas. Lo que se vea distinto frena antes del PR.
+- **Solo la computadora:** en el celular no cambia nada, y sus capturas quedan iguales.
+- **Las teclas son provisorias** hasta la prueba del responsable en la notebook del local, al final: viven solo en
+  `src/frontend/app/keyboard/keyTable.ts`.
+
+**Paralelización:** desde J1, los atajos (Z1 a Z3) y las flechas (J2 a J9) avanzan a la vez: carpetas distintas. Z4 junta
+los dos y espera a J7; Z5 no lo espera. J6 y Z4 tocan las piezas de `ui-kit`: nunca a la vez.
+
+| Ola | Flechas | Atajos |
+|---|---|---|
+| 0 | J1 | — |
+| 1 | J2 → J3 → J4 → J5 | Z1 → Z2 · Z3 (después de Z1) |
+| 2 | J6 → J7 | Z5 (después de Z2 y Z3) |
+| 3 | J8 → J9 | Z4 (después de J7) → Z6 |
+| 4 | S11 | S11 |
+
+```mermaid
+graph LR
+  J1 --> J2 --> J3 --> J4 --> J5 --> J6 --> J7 --> J8 --> J9 --> S11
+  J1 --> Z1 --> Z2 --> Z5
+  Z1 --> Z3 --> Z5 --> Z6
+  J7 --> Z4 --> Z6 --> S11
+  Z2 --> Z4
+  Z3 --> Z4
+```
+
+**J1 · El navegador simulado de las pruebas y las reglas de los módulos** (ADR-0058 §6, §8, §9; Constitución 8.6) — XS · pendiente
+- **Depende de:** —
+- **Lee:** ADR-0058 §6 y §8; `eslint.config.js`, `package.json`, `TERCEROS.md`.
+- **Dueña de:** `happy-dom` como librería de desarrollo, con su licencia revisada; en `eslint.config.js`, la regla de «`client/` sin
+  framework» para `anomalies`, `keyboard-navigation` y `shortcuts`; `src/CONVENTIONS.md` (cómo pide una prueba el
+  navegador simulado).
+- **Listo cuando:** las pruebas de hoy siguen igual y ESLint frena un import de Preact en el `client/` de los tres.
+
+**J2 · Moverse: la marca, las zonas y las cajas** (RF-TE-03 a RF-TE-07, RF-TE-09, RF-TE-11, RF-TE-12; ADR-0058 §2 y §7) — M · pendiente
+- **Depende de:** J1.
+- **Lee:** ADR-0058 §1, §2 y §7; [analisis/teclado.md](../analisis/teclado.md) §2.
+- **Dueña de:** `src/modules/keyboard-navigation/client/` (`startNavigation`, `marks`, `zones`, `boxes`, `layers`).
+- **Pruebas:** las de la base que siguen valiendo; Enter es de uno solo (con algo marcado y el foco en un botón, un solo
+  clic); Tab, un clic y escribir sacan la marca; Enter en una caja vacía sin nada marcado no hace nada.
+
+**J3 · Una tecla, una vez, y adentro de la ventana** (RF-TE-08, RF-TE-10, RF-TE-13, RF-TE-14; ADR-0058 §2) — S · pendiente
+- **Depende de:** J2.
+- **Dueña de:** en el módulo, `oneAction` y `tabInside`.
+- **Pruebas:** Enter y la barra mantenidos sobre un botón y sobre la marca; un Enter pegado a otros caracteres; Tab da la
+  vuelta en la ventana de arriba y el foco vuelve a donde estaba.
+
+**J4 · La marca se ve y se anuncia** (RF-TE-11, RF-TE-15, RF-TE-17; ADR-0058 §2 y §4) — M · pendiente
+- **Depende de:** J3.
+- **Dueña de:** en el módulo, `markBox` y `announce`.
+- **Pruebas:** el recuadro sigue a lo marcado al desplazar, cambiar de tamaño y reordenar; pasa al vecino si desaparece;
+  `aria-activedescendant` desde la caja y la región de avisos en los demás casos.
+
+**J5 · El menú, «Otras cosas» y el README** (RF-TE-18, RF-TE-19, RF-TE-30, RF-TE-36; ADR-0058 §2 y §8) — M · pendiente
+- **Depende de:** J4.
+- **Dueña de:** en el módulo, `toMenu`, `openMore`, `moreOf` y `README.md`; `tests/e2e/` de la página de HTML común.
+- **Listo cuando:** el ejemplo del README corre fuera de Ferrebress, sin `ui-kit` ni Preact.
+
+**J6 · Las piezas del kit se dejan marcar** (RF-TE-02, RF-TE-04, RF-TE-15, RF-TE-29; ADR-0058 §4) — M · pendiente
+- **Depende de:** J5. No a la vez que Z4.
+- **Dueña de:** los atributos en `ui-kit` (`Sidebar`, `SideItem`, `FrameTabs`, `TableRow`, `ListItem`, `StepRow`, `BoardCard`,
+  `MenuList`, `CalendarDays`) y el botón con el nombre en los renglones que abren algo (Historial, Ventas y Clientes).
+- **Pruebas:** visuales iguales; con Tab se abre un cliente, una venta y un producto del Historial.
+
+**J7 · Las flechas en Ferrebress** (RF-TE-01, RF-TE-12 a RF-TE-14, RF-TE-29, RF-TE-37; ADR-0058 §4) — M · pendiente
+- **Depende de:** J6.
+- **Dueña de:** `src/frontend/app/keyboard/` (`startKeyboard`, el aspecto de la marca, las letras del menú y la lista de «Otras cosas»),
+  `key` en `app/menu.ts` y la medida `js.keyboard` en `pnpm size`.
+- **Pruebas, de punta a punta en Vender,** una por cada falla que cobraba sin querer: un Enter con un renglón marcado y el
+  foco en «Cobrar» no cobra; Enter mantenido actúa una vez; Enter en el buscador vacío no cobra; un lector de códigos que
+  escribe no cobra. Visuales de la marca en Vender, Clientes y las pestañas, del menú y de «Otras cosas».
+
+**J8 · Ventanas, listas, calendario, tableros, Inventario y Procesos** (RF-TE-05, RF-TE-10, RF-TE-16; ADR-0058 §2) — M · pendiente
+- **Depende de:** J7.
+- **Dueña de:** lo que cada una de esas partes necesita en su pantalla; `useCountKeys`; `data-own-keys` en el dibujo de Procesos.
+
+**J9 · Cada pantalla, solo con el teclado** (RF-TE-02, RF-TE-38, CU-24 parte A) — M · pendiente
+- **Depende de:** J8.
+- **Dueña de:** `tests/e2e/`: un recorrido por pantalla, y el que falla si algo que se toca no se alcanza.
+
+**Z1 · Las teclas, sin navegador** (RF-TE-20, RF-TE-25, RF-TE-28, RF-TE-35; ADR-0058 §1, §3 y §7) — S · pendiente
+- **Depende de:** J1.
+- **Lee:** ADR-0058 §1, §3, §5 y §7.
+- **Dueña de:** `src/modules/shortcuts/shared/` (`types`, `combo`, `allowed`, `keymap`, `choicesSchema`).
+
+**Z2 · Los atajos en la página** (RF-TE-20, RF-TE-22 a RF-TE-25, RF-TE-30, RF-TE-36; ADR-0058 §3) — S · pendiente
+- **Depende de:** Z1.
+- **Dueña de:** `src/modules/shortcuts/client/` (`startShortcuts`, `captureKey`) y su `README.md`.
+- **Pruebas:** toca el botón de la ventana de arriba; apagado o ausente, nada; mantenido, una vez; lo que no se deshace
+  recibe el foco y no el clic; AltGr no es Alt; las letras se piden al apretar Alt y se van al soltarlo o al perder el foco.
+
+**Z3 · Las teclas de cada persona, guardadas** (RF-TE-21, RF-TE-26, RF-TE-28, RF-TE-35, RNF-30; ADR-0058 §3 y §5) — S · pendiente
+- **Depende de:** Z1.
+- **Dueña de:** `src/frontend/app/keyboard/keyTable.ts` con su prueba; la tabla `user_shortcut`, su migración, las rutas
+  `settings/shortcuts` y su tipo de acción en `src/backend/settings/` y `src/shared/settings/`; los datos de prueba.
+- **Pruebas:** hasta ocho letras por pantalla, sin choques ni teclas prohibidas; nadie guarda atajos de otra persona; los
+  topes; quitar la cuenta los borra; queda en la actividad.
+
+**Z4 · Las letras sobre los botones** (RF-TE-21 a RF-TE-25, RF-TE-27, RF-TE-37; ADR-0058 §3 y §4) — M · pendiente
+- **Depende de:** J7, Z2 y Z3.
+- **Dueña de:** `data-shortcut` en los botones de cada pantalla, las letras a la vista y prender `shortcuts` en
+  `src/frontend/app/keyboard/`.
+- **Pruebas:** cada id de la tabla tiene su botón; lo de
+  [esta lista](../analisis/teclado.md#acciones-sin-deshacer-ni-confirmación) lleva al botón; sin permiso no hay letra ni
+  acción; un cambio de poder pide la huella. Visuales de Vender e Inventario con Alt apretado.
+
+**Z5 · «Atajos de teclado»** (RF-TE-26 a RF-TE-28, CU-24 parte B, P-25; ADR-0058 §3 y §5) — M · pendiente
+- **Depende de:** Z2 y Z3.
+- **Dueña de:** `src/frontend/features/shortcuts/`, su ruta y la tarjeta «Teclado» de Configuración.
+- **Pruebas:** el store completo; visuales de la lista, esperando, choque, tecla del navegador y vuelta a como viene.
+
+**Z6 · Recorridos de los atajos** (CU-24 parte B, RF-TE-21 a RF-TE-28) — S · pendiente
+- **Depende de:** Z4 y Z5.
+- **Dueña de:** `tests/e2e/`: vender solo con atajos; cambiar una tecla y usarla en otra computadora; sin conexión.
+
+**S11 · Auditoría de seguridad del teclado** (Constitución 2.4.4) — S · pendiente
+- **Depende de:** J9 y Z6.
+- **Lee:** ADR-0058, CU-24 y el código que agregaron o cambiaron J1 a J9 y Z1 a Z6.
+- **Cómo:** dos agentes que no construyeron la ampliación, a la vez (no toca el despliegue):
+  - **servidor:** las rutas de los atajos, sus topes, que la cuenta salga de la sesión, lo que queda en la actividad;
+  - **pantallas:** que ninguna tecla haga lo que el botón no deja, cobre o borre sin querer, saltee la huella o actúe
+    detrás de una ventana; lo que guarda el dispositivo y cuándo lo borra; los textos que muestra la marca.
+  Hallazgos `SRV-n` y `UI-n`, con gravedad y cómo reproducirlos.
+- **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
+  aceptó de forma explícita.
+- **A mano, el responsable, en la notebook del local:** la prueba de teclas y usar la aplicación solo con el teclado.
 
 ## Acciones del responsable
 
