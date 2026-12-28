@@ -1,0 +1,1 @@
+@layer components{._notices_70zdt_3{gap:var(--s2);display:grid}._notice_70zdt_3{animation:_notice-in_70zdt_27 .42s var(--ease) .12s backwards}._when_70zdt_10{opacity:.8;margin-top:2px;font-size:13px;font-weight:500;display:block}@keyframes _notice-in_70zdt_27{0%{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}}
