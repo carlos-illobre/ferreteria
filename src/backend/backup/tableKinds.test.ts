@@ -35,6 +35,7 @@ describe("tableKinds", () => {
       [
         "audit_chain_check",
         "backup_run",
+        "backup_turn",
         "daily_run",
         "database_id",
         "idempotency",
@@ -43,6 +44,7 @@ describe("tableKinds", () => {
         "permission_notice",
         "server_run",
         "session",
+        "sure_clock",
       ].sort(),
     );
   });

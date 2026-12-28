@@ -26,7 +26,7 @@ export const confirmOptions = async <E extends SigninEnv>(
 };
 
 export const confirmByFingerprint = async <E extends SigninEnv>(
-  { setup, attempts, challenges }: SigninState<E>,
+  { setup, attempts, challenges, fingerprints }: SigninState<E>,
   c: Context<E>,
   response: AuthenticationResponseJSON,
 ): Promise<{ isConfirmed: true }> => {
@@ -40,6 +40,7 @@ export const confirmByFingerprint = async <E extends SigninEnv>(
     attempts.fail(c);
     throw new SigninError(403, "fingerprint_rejected", "The fingerprint was not accepted.");
   }
+  fingerprints.add(c, userId);
   const confirmed = { tokenHash: tokenHashOf(c), now, method: "fingerprint" } as const;
   await setup
     .dbOf(c)

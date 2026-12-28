@@ -52,10 +52,13 @@ interface Memory {
   timeTextOf: (now: Date) => string;
 }
 
-const lastsMs = ({ limits }: Memory): number => limits.computerCodeSeconds * 1000;
+const lastsFrom = ({ limits }: Memory, now: Date): Pick<Code, "until" | "lastsMs"> => {
+  const lastsMs = limits.computerCodeSeconds * 1000;
+  return { until: now.getTime() + lastsMs, lastsMs };
+};
 
 const issue = (memory: Memory, now: Date, { network, userAgent, confirms }: CodeAsker): NewCode => {
-  prune(memory.codes, now.getTime());
+  prune(memory.codes, now);
   if (confirms) makeRoom(memory, confirms);
   else checkRoom(memory, network);
   const code = randomBytes(16).toString("base64url");
@@ -74,11 +77,7 @@ const issue = (memory: Memory, now: Date, { network, userAgent, confirms }: Code
     userId: null,
     waiter: null,
   };
-  memory.codes.set(hashToken(code), {
-    ...entry,
-    challenges: new Set(),
-    until: now.getTime() + lastsMs(memory),
-  });
+  memory.codes.set(hashToken(code), { ...entry, challenges: new Set(), ...lastsFrom(memory, now) });
   return { code, secret };
 };
 
@@ -88,7 +87,7 @@ const read = (memory: Memory, at: CodeAt, network: string): CodeComputer => {
   const entry = openCode(memory.codes, at);
   if (!entry.isRead) {
     entry.isRead = true;
-    entry.until = at.now.getTime() + lastsMs(memory);
+    entry.until = lastsFrom(memory, at.now).until;
     tell(entry, "read");
   }
   return { ...entry.computer, isSameNetwork: entry.network === network };

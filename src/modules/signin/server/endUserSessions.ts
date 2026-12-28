@@ -3,15 +3,13 @@
 import type { Transaction } from "kysely";
 import type { SigninTables } from "./tables";
 
-export const endUserSessions = async (
-  trx: Transaction<SigninTables>,
-  userId: string,
-  now: Date,
-): Promise<void> => {
-  const at = now.toISOString();
+// Not now: a clock that was ahead, once back, would bring them to life (S11).
+const longAgo = "1970-01-01T00:00:00.000Z";
+
+export const endUserSessions = async (trx: Transaction<SigninTables>, userId: string): Promise<void> => {
   await trx
     .updateTable("session")
-    .set({ expires_at: at, unlocked_until: at })
+    .set({ expires_at: longAgo, unlocked_until: longAgo })
     .where("user_id", "=", userId)
     .execute();
   await trx.deleteFrom("passkey").where("user_id", "=", userId).execute();

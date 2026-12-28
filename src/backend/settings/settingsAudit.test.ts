@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { entriesOf, phraseOf } from "@backend/app/auditLogFixtures";
 import { postJson } from "@backend/app/postJson";
 import { testApp } from "@backend/app/testApp";
+import { maxChoices } from "@modules/shortcuts/shared/choicesSchema";
 import type { AuditEntrySummary } from "@modules/audit/shared/types";
 
 describe("the audit of Configuración", () => {
@@ -48,10 +49,30 @@ describe("the audit of Configuración", () => {
       "settings.shortcutsChanged",
       "settings.shortcutsChanged",
     ]);
-    const key = { user_id: app.userId, action: "sell.charge" };
-    expect(entries[1]?.changes).toEqual([
-      { table: "user_shortcut", key, kind: "update", fields: { keys: ["Alt+K", "Alt+J"] } },
+    const key = { user_id: app.userId };
+    expect(entries.map(({ changes }) => changes)).toEqual([
+      [
+        {
+          ...{ table: "user_shortcut", key, kind: "update" },
+          fields: { "sell.scan": ["factory", "Alt+Q"], "sell.charge": ["factory", "Alt+K"] },
+        },
+      ],
+      [{ table: "user_shortcut", key, kind: "update", fields: { "sell.charge": ["Alt+K", "Alt+J"] } }],
     ]);
     expect(phraseOf(entries[0] as AuditEntrySummary)).toBe("Cambió sus atajos de teclado");
+  });
+
+  it("S11 SRV-1: the longest list changed whole is one change, and its entry stays small", async () => {
+    const app = await testApp();
+    const list = (name: string) =>
+      Array.from({ length: maxChoices }, (_, i) => ({
+        action: `${name}${i}.`.padEnd(60, "x"),
+        keys: "Alt+K",
+      }));
+    for (const name of ["p", "q"])
+      await app.request("/api/settings/shortcuts", postJson({ choices: list(name) }));
+    const changes = await app.db.selectFrom("audit_change").select(["entry_id", "fields"]).execute();
+    expect(changes).toHaveLength(2);
+    expect(String(changes[1]?.fields).length).toBeLessThan(20_000);
   });
 });

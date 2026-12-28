@@ -145,7 +145,7 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
 
    El módulo devuelve: `sessionCheck` (deja `c.var.session` = `{ userId, email, device, isConfirmed }` o lanza el
    401), `findSession`, `tokenHashOf`, cada operación del ingreso (de a una por ruta de hoy), `endUserSessions(trx,
-   userId, now)` (vence sus sesiones y borra sus passkeys, en la transacción de la aplicación, como
+   userId)` (vence sus sesiones y borra sus passkeys, en la transacción de la aplicación, como
    `removeUserRoles`) y `lastPasskeyAt(db, userId)`.
 3. **Con `access` no hay dependencia en ningún sentido**, y no hay ciclo: los módulos no se importan entre sí
    (ADR-0047 §1). Los une la aplicación con dos valores del contexto que pone `sessionCheck`:

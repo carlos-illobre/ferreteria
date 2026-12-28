@@ -79,7 +79,7 @@ const testAll = async (run: TestRun, settings: BackupSettingValues): Promise<Fai
   });
   const testing = { drive, files: await drive.list(await folderOf(run)) };
   const failed: FailedCopy[] = [];
-  for (const copy of await testedCopies(run.db)) {
+  for (const copy of await testedCopies(run.db, run.startedAt)) {
     const reason = await testOne(run, testing, copy);
     if (reason) failed.push({ copy, reason });
   }
@@ -112,8 +112,8 @@ const startTest = async (
 ): Promise<TestRun | NotStarted> => {
   const target = copyTargetOf(context.env);
   if (!target) return "unconfigured";
-  if ((await testedCopies(context.db)).length === 0) return "noCopies";
   const startedAt = context.clock();
+  if ((await testedCopies(context.db, startedAt)).length === 0) return "noCopies";
   const runId = await startBackupRun(context.db, {
     run: { operation: "test", copyKind: null },
     now: startedAt,

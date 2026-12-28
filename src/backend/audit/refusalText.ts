@@ -52,6 +52,7 @@ const texts: Readonly<Record<string, string>> = {
   sheet_not_found: "La planilla ya no estaba.",
   sheet_not_pending: "La planilla ya no estaba esperando.",
   sheet_unreadable: "La planilla no se pudo leer.",
+  too_many_sheets: "Ya tenía otras planillas esperando que se leyeran.",
   no_list_price: "No había precio de lista para usar.",
   order_changed: "Otra persona cambió el pedido mientras tanto.",
   order_empty: "El pedido estaba vacío.",

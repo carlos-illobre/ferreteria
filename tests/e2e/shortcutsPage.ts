@@ -2,9 +2,18 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { signedIn } from "./signedIn";
 
+const keyboardIsOn = (page: Page): Promise<void> =>
+  page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
+
+// The keyboard may be on before the screen has its data: until its buttons are there, their keys do nothing.
+export const screenIsUp = async (page: Page, screen: string): Promise<void> => {
+  await keyboardIsOn(page);
+  await page.locator(`[data-shortcut^="${screen}."]`).first().waitFor({ state: "attached" });
+};
+
 export const openKeyboard = async (page: Page, path: string): Promise<void> => {
   await signedIn(page, path);
-  await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
+  await screenIsUp(page, path.split("/")[1] ?? "");
 };
 
 // The same person, some time after the key before: 120 ms is a key pressed twice by mistake; a second, on purpose.

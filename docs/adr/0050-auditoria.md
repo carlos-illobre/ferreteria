@@ -212,6 +212,8 @@ src/modules/audit/
   ADR-0052 §6): la primera vez de cada ruta, siempre.
 - **Filas que una acción borra y vuelve a crear** (`isReplaced`: los renglones de un pedido en borrador): cuentan como un
   cambio cada una, con solo lo distinto, o como ninguno.
+- **Una lista guardada en filas** (`asFields`: los atajos de una persona, una fila por acción): las filas que cambia una
+  acción son un solo cambio, con el antes y el después de cada una y `absent` donde no había fila.
 - No guarda el cuerpo del pedido: lo que cambió sale de la base.
 - Tablas del módulo (ADR-0022: solo `text` e `integer`, estrictas; JSON como texto):
   - `audit_entry`:
@@ -301,6 +303,8 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
 - La tarea del día, que corre después de contestar el primer pedido, llama a `pruneEntries` con lo vencido hasta que no
   queda nada: de a 1000 entradas, cada tanda en una transacción corta, cediendo el turno entre tandas para no frenar
   otros pedidos.
+  - Borra solo con un reloj seguro (RNF-33, `app/sureNow.ts`). Una entrada fechada en el futuro (el
+    reloj estaba adelantado) no frena el borrado de las vencidas que la siguen.
   - El corte queda en la cabeza (`pruned_seq`, `pruned_hash`), así la cadena se sigue revisando.
   - Como todo lo que hace el sistema, el borrado no se registra.
 

@@ -21,6 +21,7 @@ export class FakeEventSource {
   // Refused by an answer of the server, for good; or cut, and the browser tries again.
   fail({ isForGood }: { isForGood: boolean }): void {
     this.readyState = isForGood ? this.CLOSED : 0;
+    this.isClosed = isForGood;
     this.onerror?.();
   }
   receive(name: string, data: unknown): void {

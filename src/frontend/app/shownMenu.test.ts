@@ -15,8 +15,13 @@ describe("shownMenu", () => {
   });
 
   it("RF-US-22: una sección con pestañas muestra solo las que se pueden abrir", () => {
-    myPermissions.value = new Set(["count.save", "invoices.manage", "lists.import"]);
+    myPermissions.value = new Set(["count.save", "invoices.manage", "lists.view", "lists.import"]);
     expect(shown()).toEqual(["prices:lists,price-history", "depot:count,invoices", "settings"]);
+  });
+
+  it("RF-VP-31: con «Ver las planillas» solo, Listas de precios tiene Planillas y no el Historial", () => {
+    myPermissions.value = new Set(["lists.view"]);
+    expect(shown()).toEqual(["prices:lists", "settings"]);
   });
 
   it("RF-US-22: Administración con un permiso suyo o del SuperAdministrador; Roles con uno de los suyos", () => {

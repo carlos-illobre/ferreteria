@@ -39,9 +39,15 @@ const readApproval = (approval: string): Approved | null => {
   return JSON.parse(Buffer.from(payload, "base64url").toString()) as Approved;
 };
 
+// Never with more left than it ever lasts: a clock that was ahead when it was given, and is back (S11).
+const isInTime = ({ until }: Approved, now: Date): boolean => {
+  const left = until - now.getTime();
+  return left >= 0 && left <= validMs;
+};
+
 // The same lines, in the same order, at the same prices, and not expired.
 export const isApproved = (approval: string | undefined, lines: ApprovedLine[], now: Date): boolean => {
   const approved = approval === undefined ? null : readApproval(approval);
-  if (approved === null || approved.until < now.getTime()) return false;
+  if (approved === null || !isInTime(approved, now)) return false;
   return JSON.stringify(approved.lines) === JSON.stringify(linesOf(lines));
 };

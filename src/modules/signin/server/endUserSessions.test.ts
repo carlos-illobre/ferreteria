@@ -21,12 +21,12 @@ it("ADR-0031 §5: an account's sessions end and its passkeys go, in the host's t
       { ...passkey, id: "k2", user_id: "u2" },
     ])
     .execute();
-  const now = new Date("2026-12-16T15:30:00.000Z");
-  await host.db.transaction().execute((trx) => host.signin.endUserSessions(trx, "u1", now));
+  await host.db.transaction().execute((trx) => host.signin.endUserSessions(trx, "u1"));
+  const longAgo = "1970-01-01T00:00:00.000Z";
   host.accounts.set("u1", { email: "usuario1@ejemplo.com", isRemoved: true });
   const sessions = host.db.selectFrom("session").select(["user_id", "expires_at", "unlocked_until"]);
   expect(await sessions.where("user_id", "=", "u1").execute()).toEqual([
-    { user_id: "u1", expires_at: now.toISOString(), unlocked_until: now.toISOString() },
+    { user_id: "u1", expires_at: longAgo, unlocked_until: longAgo },
   ]);
   expect(await host.db.selectFrom("passkey").select("id").execute()).toEqual([{ id: "k2" }]);
   expect((await host.send("/me", cookie)).status).toBe(401);
