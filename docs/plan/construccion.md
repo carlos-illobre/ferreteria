@@ -3573,7 +3573,9 @@ graph LR
 - **Dueña de:** la preferencia y su tarjeta en Configuración, las franjas, la lista de guardadas, «Salir», el ingreso,
   escanear, lo que se apaga en un corte y el texto de Privacidad, que aprueba el responsable.
 - **Tiene que garantizar:** lo que no se pudo leer y lo que se salteó se ve en la lista, en «Salir» y al cerrar la caja;
-  mientras quede algo, nunca «todo guardado». Un texto que no esté en las capturas aprobadas frena para el responsable.
+  mientras quede algo, nunca «todo guardado». «Se guardaron N ventas» se dice una sola vez, aunque varios lo hayan pedido.
+  Quien tenga permiso puede sacar una que no se puede leer: si no, «Salir» avisaría para siempre. Es nuevo en pantalla:
+  va con capturas al responsable antes de construirlo. Un texto que no esté en las capturas aprobadas frena para el responsable.
 - **Pruebas:** visuales de las capturas aprobadas; de punta a punta, un corte entero de CU-25, con el cierre y el otro día.
 
 **S13 · Auditoría de seguridad de sin internet** (Constitución 2.4.4) — S · pendiente

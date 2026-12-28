@@ -1,8 +1,8 @@
 // ADR-0060 §3 (RF-SC-21): the key of a sign-in in two halves.
 import { describe, expect, it } from "vitest";
 import { createKeyKeeper, type KeptKey } from "./keyKeeper";
-import { settled } from "./queueDb";
-import { deviceKey, tabValue, testDevice } from "./queueFixtures";
+import { settled, written } from "./queueDb";
+import { deviceKey, operation, tabValue, testDevice } from "./queueFixtures";
 import { seal } from "./seal";
 import { unseal } from "./unseal";
 
@@ -76,4 +76,36 @@ describe("the key on the device", () => {
       expect(await keeper.read()).toBeNull();
     },
   );
+
+  it("a tab that takes its key again leaves one half, and the other tabs' stay", async () => {
+    const one = await testDevice();
+    const two = await testDevice(one.name);
+    const given = deviceKey("k1");
+    await two.keeper.keep(given);
+    for (let time = 0; time < 3; time += 1) await one.keeper.keep(given);
+    expect(await halvesOf(one.db)).toHaveLength(2);
+    expect(await two.keeper.read()).not.toBeNull();
+  });
+
+  it.each([7, { print: "y" }, { half: "x", print: "y" }, { half: new Uint8Array(3), print: "y" }])(
+    "a damaged half on the disk is no key, and what waits is told all the same",
+    async (damaged) => {
+      const { db, keeper, queue } = await testDevice();
+      await keeper.keep(deviceKey("k1"));
+      await queue.add(operation(), 0);
+      await written(db, ["halves"], async (transaction) => {
+        const halves = transaction.objectStore("halves");
+        for (const name of await settled(halves.getAllKeys())) halves.put(damaged, name);
+      });
+      expect(await keeper.read()).toBeNull();
+      expect(await queue.waiting()).toMatchObject({ mine: [], others: 1 });
+    },
+  );
+
+  it("what is not a key of 32 bytes is refused, and the one before stays", async () => {
+    const { keeper } = await testDevice();
+    await keeper.keep(deviceKey("k1"));
+    await expect(keeper.keep({ id: "k2", secret: "AAAA" })).rejects.toThrow("not a key");
+    expect((await keeper.read())?.id).toBe("k1");
+  });
 });
