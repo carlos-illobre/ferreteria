@@ -968,3 +968,16 @@ Las entradas no hablan del producto, solo del proceso.
 - **Decisión del dueño:** «una huella loguea si el gmail asociado a esa huella fue autorizado en la app, nada más». No
   quiso que otra huella apruebe las nuevas ni preguntas extra al entrar, sabiendo los riesgos.
 - **Le gustó:** la confirmación de los cambios críticos con la huella del celular; la aprobó a la primera.
+
+## Entrada 74 — Mirar primero lo que el dueño ya había resuelto
+
+- **Le gustó:** entrar en la computadora con la cámara y la huella, probado en su celular: «buenísimo, funcionó». Pidió
+  que con la misma huella entre también el celular.
+- **Corrección:** el agente comparó los atajos con los de Word, que usan Ctrl. «Es una aplicación web, el ctrl ya tiene
+  los atajos del browser, pensá bien antes de recomendar».
+- **Corrección:** el dueño mandó mirar el teclado de sus dos proyectos anteriores. Resolvían mejor varias cosas, y dos
+  respuestas de ese mismo día se dieron vuelta: vuelven los dos focos, y Tab llega también a los botones.
+- **Decisión del dueño:** la base es el teclado de ferrebress; va en módulos propios, para otras aplicaciones.
+- **Decisión de proceso:** antes de analizar algo que el dueño ya construyó en otro proyecto, preguntarle si quiere que
+  se mire. Antes de recomendar una tecla o un servicio ajeno, leer qué documenta quien lo hace.
+- **Decisión de proceso:** «ya podés probar» se dice solo después de ver que el servidor informa esa versión.
