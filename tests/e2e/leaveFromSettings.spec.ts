@@ -29,13 +29,15 @@ const sellCable = async (page: Page, token: string): Promise<void> => {
   await expect.poll(() => keeps(page)).toEqual([true, true]);
 };
 
-// The session stays on the server, since the other tests sign in with it; this browser no longer has it.
+// The session stays on the server, since the other tests sign in with it; this browser no longer has it once it is
+// answered, as with the real one: before, what the page still asks for would find the session closed.
 const leave = async (page: Page): Promise<void> => {
-  await page.route(SIGN_OUT, (route) => route.fulfill({ json: {} }));
+  await page.route(SIGN_OUT, async (route) => {
+    await page.context().clearCookies();
+    await route.fulfill({ json: {} });
+  });
   await page.goto("/settings");
   const button = page.locator("section").getByRole("button", { name: "Salir" });
-  await button.waitFor();
-  await page.context().clearCookies();
   const isAsked = page.waitForRequest(SIGN_OUT);
   await button.click();
   await isAsked;
