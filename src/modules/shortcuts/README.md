@@ -10,8 +10,10 @@ neither saves nor draws anything itself. Copy `src/modules/shortcuts/` as it is.
   `data-shortcut="<id>"` on each button. Without the button (no permission, another screen) or with it disabled, the key
   does nothing. A box to write in gets the cursor instead of the click.
 - **Alt and a letter, a digit or the dot.** Never D, E nor F, which are the browser's; no Ctrl, Shift nor function keys.
-  Letters come from the physical key, so they work with any layout. AltGr is not Alt: it writes as always. They also
-  work with the cursor in a box, which keeps it, and write nothing there.
+  Letters come from the physical key, so they work with any layout. AltGr is not Alt: it writes as always. They also work
+  with the cursor in a box, which keeps it, and write nothing there.
+- **Alt and the number pad** write a character in Windows (Alt + 64 is @): from its first digit until Alt comes up, every
+  key is the browser's.
 - **A held key acts once.** A key that was used is `defaultPrevented`; one that is nobody's goes on.
 - **What has neither undo nor confirmation** (`isToButton`) only takes the cursor to its button: Enter does it.
 - **With a window open** (the last visible `[role=dialog]`, `[role=menu]` or `[aria-modal=true]`) only what has its

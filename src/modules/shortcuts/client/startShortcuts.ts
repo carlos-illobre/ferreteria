@@ -3,7 +3,7 @@
 // button. It listens before the page: a key that is a shortcut writes nothing and moves nothing.
 import { comboOf } from "../shared/combo";
 import type { Choice, ShortcutPlace } from "../shared/types";
-import { createActive, type ShownKey } from "./activeShortcuts";
+import { type ActiveShortcuts, createActive, type ShownKey } from "./activeShortcuts";
 import { isCapturing } from "./captureKey";
 
 export interface ShortcutsSetup {
@@ -22,10 +22,19 @@ export interface ShortcutsSetup {
 
 // Alt alone. With Ctrl it is AltGr.
 const altCombo = "Alt+Alt";
+// RF-TE-20: Alt and a number of the number pad writes a character in Windows (Alt + 64 is @).
+const isCharacterCode = (combo: string): boolean => /^Alt\+Numpad\d$/.test(combo);
 
 const createOnKeyDown = (
   { isOn }: ShortcutsSetup,
-  { act, show }: { act: (combo: string) => boolean; show: () => void },
+  {
+    act,
+    show,
+    isBrowsers,
+  }: Pick<ActiveShortcuts, "act"> & {
+    show: () => void;
+    isBrowsers: (combo: string) => boolean;
+  },
 ): ((event: KeyboardEvent) => void) => {
   // The key that acted, while it is held: it acts once (RF-TE-13).
   let used: string | null = null;
@@ -42,6 +51,7 @@ const createOnKeyDown = (
   return (event) => {
     if (isForOthers(event)) return;
     const combo = comboOf(event);
+    if (isBrowsers(combo)) return;
     if (isAlt(combo, event.repeat) || isUsed(combo, event.repeat)) event.preventDefault();
   };
 };
@@ -60,14 +70,27 @@ export const startShortcuts = (setup: ShortcutsSetup): (() => void) => {
     if (isShown) setup.showKeys([]);
     isShown = false;
   };
+  // Since a digit of the number pad, Alt is the browser's until it comes up.
+  let isWriting = false;
+  const isBrowsers = (combo: string): boolean => {
+    if (isCharacterCode(combo)) {
+      isWriting = true;
+      hide();
+    }
+    return isWriting;
+  };
+  const altIsUp = (): void => {
+    isWriting = false;
+    hide();
+  };
   // A shortcut may have changed the buttons while Alt is held: when its key comes up, the page is already drawn.
   const onKeyUp = ({ key }: KeyboardEvent): void => {
-    if (key === "Alt") hide();
+    if (key === "Alt") altIsUp();
     else if (isShown) show();
   };
-  addEventListener("keydown", createOnKeyDown(setup, { act, show }), { signal, capture: true });
+  addEventListener("keydown", createOnKeyDown(setup, { act, show, isBrowsers }), { signal, capture: true });
   addEventListener("keyup", onKeyUp, { signal, capture: true });
-  addEventListener("blur", hide, { signal });
+  addEventListener("blur", altIsUp, { signal });
   return () => {
     listening.abort();
     hide();

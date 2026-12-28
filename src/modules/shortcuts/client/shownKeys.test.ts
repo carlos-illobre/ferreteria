@@ -96,4 +96,25 @@ describe("RF-TE-22: the letters", () => {
     expect(pressAlt("Alt").defaultPrevented).toBe(false);
     expect(calls).toEqual([]);
   });
+
+  it("RF-TE-20: with a digit of the number pad (Alt + 64 is @) Alt is the browser's until it comes up", () => {
+    pressAlt("Alt");
+    for (const digit of ["6", "4"]) {
+      expect(pressAlt(digit, { code: `Numpad${digit}` }).defaultPrevented).toBe(false);
+      expect(release(digit, { code: `Numpad${digit}`, altKey: true }).defaultPrevented).toBe(false);
+    }
+    expect(pressAlt("Alt", { repeat: true }).defaultPrevented).toBe(false);
+    expect(pressAlt("p").defaultPrevented).toBe(false);
+    expect(release("Alt").defaultPrevented).toBe(false);
+    expect(calls).toEqual([all, []]);
+    // The next time Alt goes down it is the shortcuts' again.
+    expect(pressAlt("Alt").defaultPrevented).toBe(true);
+    expect(calls).toEqual([all, [], all]);
+  });
+
+  it("RF-TE-20: also when Alt came up while the page did not have the focus", () => {
+    pressAlt("6", { code: "Numpad6" });
+    dispatchEvent(new Event("blur"));
+    expect(pressAlt("p").defaultPrevented).toBe(true);
+  });
 });
