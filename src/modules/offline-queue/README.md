@@ -1,6 +1,6 @@
 # Offline-queue module: what was done without a network, kept on the device and recorded once
 
-> **Being built** (ADR-0060): the device's side is here; the server's side comes next, and Ferrebress does not use it yet.
+> **Being built** (ADR-0060): both sides are here; Ferrebress does not use it yet.
 
 For the AI agent of **another project** whose people must go on working while the network or the server is down. Read only
 this folder: the module knows nothing of the application it lives in. Copy `src/modules/offline-queue/` as it is.
@@ -16,6 +16,10 @@ this folder: the module knows nothing of the application it lives in. Copy `src/
 - **«Done» means on the disk:** every write asks for `durability: "strict"`. `add` fails when it could not be written.
 - **Sends one at a time**, from one tab of the browser at a time (`navigator.locks`), and forgets an entry only once the
   server recorded it or kept it for review. One that fails too many times, or does not open, does not stop the others.
+- **The server opens and decides.** An entry closed by anybody else does not open; one that arrives twice is answered the same
+  and not done again, however late; what a kind cannot decide by itself is kept whole for a person. The time it was done is
+  bounded by what the server knows.
+- **Nothing is dropped in silence:** each entry ends recorded, for review, set aside in sight, or still waiting.
 - **Knows the server's time without asking it:** its last answer's plus the browser's stopwatch, and says when it is not sure.
 
 **What the seal does not stop:** whoever uses the browser with the session open, an extension, malware, or someone who
@@ -30,6 +34,7 @@ shared/   plain TypeScript and valibot: the contract
   isSealedEntry.ts       whether something is an entry the server would take
   undoneKind.ts          the kind of an undone operation
   boundTo.ts             what the seal is bound to; base64url.ts
+  sealedExample.ts       an entry with its key: check another client against it
 client/   the browser, no framework
   queueDb.ts         openQueueDb(name) → the browser's database; settled(request), written(db, stores, run)
   keyKeeper.ts       createKeyKeeper(db, tab) → { keep(deviceKey), read(), forget() }; each tab has its own halves
@@ -40,7 +45,31 @@ client/   the browser, no framework
   createCopy.ts      createCopy(db, key) → { keep(value), read() }: what the app needs to open without a network, sealed
   createTrueTime.ts  createTrueTime({ clock, stopwatch, kept }) → { heard(serverTime), now(), sinceHeard(), mark() }
   seal.ts, unseal.ts
+server/   kysely (no sql) and valibot
+  tables.ts          OfflineQueueTables (Kysely types), OfflineQueueMigration
+  offlineSetup.ts    what the host brings: { kinds, onReview, newId, limits }; Arrived, InReview, defaultOfflineLimits
+  deviceKeyOf.ts     deviceKeyOf(db, { userId, signIn }, { now, id }) → the key of a sign-in
+  takeEntry.ts       takeEntry(db, setup, { entry, userId, now }) → QueueAnswer
+  closeKeys.ts       closeKeys(db, { userId, keyIds, signIn, now }) → how many operations never arrived
+  decideReview.ts    decideReview(db, setup, { id, isRecorded, now }) → { answer }, { reasons } if it cannot be, undefined if
+                     already decided
+  isRecordable.ts    whether a review can still be recorded; forReview.ts: ForReview(reasons), ownReasons.ts
+migrations/<yyyymmddhhmm>_offline-queue_queue.ts   export up(db, tableEnd)
 ```
+
+## Libraries
+
+- `server/`: `node:crypto`
+
+## Tables
+
+| Table | What | Notes |
+|---|---|---|
+| `offline_key` | One key per sign-in | `sign_in` is unique: what names the sign-in for the host |
+| `offline_entry` | What arrived in each place of a key | key (`key_id`, `position`); `operation_id` unique |
+| `offline_review` | What waits for a person | `decided_at` null while open |
+
+They go in the host's backups: without them, a database put back could neither open what waits nor tell what it already did.
 
 ## Plugging it in
 
@@ -52,7 +81,13 @@ client/   the browser, no framework
    unreadable and those left behind, not everything is on the server.
 4. Send after the undo time, on signing in, when the page is back in sight, on `online`, and with whatever tells the host that
    the server answers again. The module has no timers of its own.
-5. `trueTime.heard(date)` with the time of every answer; `trueTime.mark()` with each operation and on `pagehide`.
+5. **On the server:** `GET <key>` answers `deviceKeyOf` (never a request whose answer is kept or cached); `POST <send>` validates
+   the body with `sealedEntrySchema` and answers `takeEntry`; `POST <close>` calls `closeKeys` with the keys the device has
+   nothing left of. Each kind's `reasons` tells every one why a person has to decide (the permission **held now** is one),
+   and `record` checks its data with its own schema and writes everything in the transaction it is given; it throws
+   `ForReview([ownReasons.repeated])` when the host already has that id. What a person decides accepts every reason it was
+   kept for; anything new keeps it open, with all of them.
+6. `trueTime.heard(date)` with the time of every answer; `trueTime.mark()` with each operation and on `pagehide`.
 
 ## Tests
 

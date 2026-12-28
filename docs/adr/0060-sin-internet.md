@@ -90,7 +90,8 @@ En orden, y con todo lo que escribe en una transacción:
 | ¿Conoce la llave? | «Ahora no». **Nunca se descarta:** puede ser una copia restaurada |
 | ¿La llave es de la cuenta de la sesión? | «Ahora no»: espera a su dueño |
 | ¿Abre? | «No se pudo leer»: el dispositivo la aparta, la muestra y no la borra |
-| ¿Ya está registrada? Mismo contenido: contesta lo mismo | Otro contenido, o un número que ya es de otra venta: a revisar |
+| ¿Ese lugar está libre? Si ya llegó lo mismo, contesta lo mismo | Otro contenido en ese lugar: «No se pudo leer» |
+| ¿El número de la operación es nuevo? | A revisar: ya es de otra |
 | ¿Tiene la forma, los límites y el permiso de hoy? ¿La llave está abierta? | A revisar |
 | ¿Es posible la hora? No antes de que se dio la llave ni de la última registrada con ella; no después de ahora | Se acota y se marca |
 | Vuelve a calcular precios y total, y **registra lo cobrado** | La diferencia abre su anomalía |
@@ -98,7 +99,11 @@ En orden, y con todo lo que escribe en una transacción:
 - La venta queda en el día y la hora en que se hizo; en Actividad, además, cuándo llegó y «Hecho sin internet».
 - **Anomalías:** precio distinto del vigente o a mano (los tipos de hoy); ventas que entran en otro día o en una caja ya
   cerrada (**una sola** por envío); un hueco en el orden; hora acotada; y «Venta sin internet para revisar».
-- **«Registrar igual»** vuelve a pasar todas las comprobaciones, salvo la que la frenó.
+- **Una para revisar guarda todos los motivos que la frenan,** no solo el primero, y se muestran todos. **«Registrar igual»**
+  los acepta juntos y vuelve a comprobar todo lo demás: si aparece uno nuevo, sigue para revisar con ese también. Lo que no
+  se puede escribir (un producto que no existe, un número ya usado) no lo acepta nadie.
+- **Un reloj del servidor adelantado no fija nada:** lo que quedó con fecha futura no cuenta como «no antes de», y una
+  llave dada así cuenta como dada al llegar lo primero.
 - El contenido que no tiene la forma esperada se muestra solo como texto.
 
 ### 6. La hora
@@ -173,7 +178,10 @@ hasta que eso, la reparación de la página guardada y la recarga al salir esté
 - En un corte, dos personas no se pueden turnar en la misma compu. Está pensado para una sola persona en el mostrador.
 - Lo guardado por una cuenta quitada no sale: se carga como ventas en papel.
 - «Sin internet» lo dice el dispositivo: alguien podría decirlo para cobrar un precio viejo. Queda la anomalía.
-- Una fila más por venta en la base.
+- Una fila más por venta en la base, y una llave por ingreso: un ingreso cuenta como un cambio para las copias de
+  seguridad.
+- Restaurar una copia anterior al último ingreso deja lo que esperaba en los dispositivos sin su llave: queda a la vista y
+  se carga como ventas en papel.
 
 ## Se revisa si
 `js.firstLoad` pasa 95 KB, las ventas para revisar dejan de ser raras, hay más de una persona en el mostrador, o se

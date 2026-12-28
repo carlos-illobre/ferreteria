@@ -40,8 +40,10 @@ const listOf = (row: Row, isNewest: boolean, now: Date): SupplierList => ({
         },
       }
     : {}),
-  // RF-CF-07: a list in force whose file was missing at start has nothing to download.
-  ...(row.file_hash === null ? {} : { fileUrl: `/api/files/${row.file_hash}.${row.file_kind}` }),
+  // RF-CF-07: a list in force whose file was missing at start has nothing to see nor download.
+  ...(row.file_hash === null
+    ? {}
+    : { sheetId: row.id, fileUrl: `/api/files/${row.file_hash}.${row.file_kind}` }),
 });
 
 export const supplierLists = async (db: Kysely<Database>, now: Date): Promise<SupplierList[]> => {
