@@ -30,6 +30,12 @@ const vite = await createServer({
 });
 const load = (path) => vite.ssrLoadModule(path);
 
+// The clock is fixed, so the minutes the fingerprints are counted in never end, and the whole run puts more than an
+// account may in them (S11 SRV-6): only here, no cap (it has its own test, goodFingerprints.test.ts). Before the
+// sign-in module's setup reads it.
+const { securityLimits } = await load("/src/shared/security/securityLimits.ts");
+securityLimits.fingerprintsPerAccount = Infinity;
+
 const dbFile = join(mkdtempSync(join(tmpdir(), "ferrebress-e2e-")), "ferrebress.db");
 const { seedFile } = await load("/src/backend/db/seed/seedFile.ts");
 await seedFile(dbFile, now);

@@ -1,15 +1,15 @@
 // RNF-30, ADR-0043 §5: a supplier's sheet is read within its limits. A zip that unpacks past them (a decompression
 // bomb) is refused before SheetJS sees it, and the reading runs apart, with its own memory cap and time limit.
-import { utils, write } from "xlsx";
+import { utils, write, type WorkSheet } from "xlsx";
 import { describe, expect, it } from "vitest";
 import { securityLimits } from "@shared/security/securityLimits";
 import { readBook } from "./readBook";
 import { sheetLimits } from "./sheetLimits";
 import { zipBomb } from "./zipBomb";
 
-const xlsxOf = (rows: (string | number)[][], compression = false): Uint8Array => {
+const xlsxOf = (rows: (string | number)[][] | WorkSheet, compression = false): Uint8Array => {
   const book = utils.book_new();
-  utils.book_append_sheet(book, utils.aoa_to_sheet(rows), "Hoja1");
+  utils.book_append_sheet(book, Array.isArray(rows) ? utils.aoa_to_sheet(rows) : rows, "Hoja1");
   return new Uint8Array(write(book, { type: "buffer", bookType: "xlsx", compression }) as Buffer);
 };
 const rows = [
@@ -86,6 +86,32 @@ describe("readBook", { timeout: 20_000 }, () => {
       expect(await readBook(file, "xlsx", { ...sheetLimits, [limit]: together })).toHaveLength(2);
       await refused(readBook(file, "xlsx", { ...sheetLimits, [limit]: together - 1 }));
     }
+  });
+
+  it("RF-LP-10, RNF-30: the empty cells at the end of a row are no cells, however wide the sheet says it is", async () => {
+    const list = Array.from({ length: 20_000 }, (_, at) => [`A${at}`, at]);
+    const colored = utils.aoa_to_sheet(list);
+    // One cell in column IV with a color and nothing written, and another with a note.
+    utils.sheet_add_aoa(colored, [["nota"]], { origin: "IV7" });
+    colored["IV9"] = { t: "z" };
+    const [sheet] = await readBook(xlsxOf(colored), "xlsx");
+    expect(sheet?.rows).toHaveLength(20_000);
+    expect(sheet?.rows[0]).toEqual(["A0", 0]);
+    expect(sheet?.rows[6]).toEqual(["A6", 6, ...Array.from({ length: 253 }, () => null), "nota"]);
+    expect(sheet?.rows[8]).toEqual(["A8", 8]);
+  });
+
+  it("RF-LP-10: an empty row, an empty cell between two and an error stay where they were", async () => {
+    const sheet = utils.aoa_to_sheet([["a", null, "b"], [], [1, null, null]]);
+    sheet["B3"] = { t: "e", v: 0x2a, w: "#N/A" };
+    sheet["C1"] = { t: "e", v: 0x2a, w: "#N/A" };
+    const [read] = await readBook(xlsxOf(sheet), "xlsx");
+    expect(read?.rows).toEqual([["a"], [], [1]]);
+    // One that says it starts at C3.
+    const lower = utils.sheet_add_aoa(utils.aoa_to_sheet([]), [["a", null, "b"]], { origin: "C3" });
+    lower["!ref"] = "C3:E3";
+    const [from] = await readBook(xlsxOf(lower), "xlsx");
+    expect(from?.rows).toEqual([["a", null, "b"]]);
   });
 
   it("RNF-30: a long text repeated in every row, small in the file, is refused before the server gets it", async () => {

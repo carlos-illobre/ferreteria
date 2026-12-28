@@ -16,7 +16,7 @@ depende de él.
   obligaciones fiscales quedan fuera.
 - **RNF-06** `[SI]` **Todas** las funciones están disponibles en el celular y en la laptop. Excepción: el
   uso con el teclado (las flechas y los atajos) es solo de la laptop (RF-TE-01).
-- **RNF-07** `[OK]` En el MVP **no se imprime nada**: la ferretería no tiene impresora. Ninguna pantalla
+- **RNF-07** `[OK]` En el MVP **no se imprime nada**: no se supone que haya una impresora. Ninguna pantalla
   ofrece imprimir (ni comprobantes, ni pedidos, ni resúmenes, ni reportes). Excepción, cuando se construya:
   los recibos de sueldo, que se firman en papel (RF-RS-41).
 - **RNF-08** `[SI]` **Deshacer solo donde tiene sentido:** las acciones que no se revierten con el mismo
@@ -29,8 +29,8 @@ depende de él.
   reducir movimiento).
 
 ## Uso y volumen
-- **RNF-10** `[OK]` Uso a la vez: **1 laptop + 1 celular**. Local abierto de **lunes a viernes, de 9 a
-  17**. Una venta cada 10 minutos (unas **50 por día**), **7 renglones** por venta. **20 proveedores**
+- **RNF-10** `[OK]` Supuestos de un comercio chico (RNF-20). Uso a la vez: **1 laptop + 1 celular**. Abierto de **lunes a
+  viernes, de 9 a 17**. Una venta cada 10 minutos (unas **50 por día**), **7 renglones** por venta. **20 proveedores**
   con lista; productos sin límite conocido (supuesto: hasta **50.000**, 20 listas del tamaño promedio de
   las muestras). **10 fotos** de documentos por día.
 
@@ -44,10 +44,10 @@ depende de él.
   | Abrir la aplicación ya instalada | < 1,5 s |
   | Leer la foto de un documento | < 15 s |
 - **RNF-12** `[SI]` Primera carga (marco + pantalla de entrada): **< 100 KB gzip de JS** (ADR-0006).
-- **RNF-13** `[OK]` Datos móviles: el plan es **del empleado**. El celular usa el wifi del local
-  (estable; el 4G también anda bien adentro). Objetivo: **< 100 MB por mes** de la aplicación fuera
+- **RNF-13** `[OK]` Datos móviles: el plan puede ser **de quien usa el celular**, así que se cuidan. Lo normal es el wifi
+  del local. Objetivo: **< 100 MB por mes** de la aplicación fuera
   del wifi.
-- **RNF-14** `[OK]` Batería: el celular se carga en el local y su uso depende del empleado. La
+- **RNF-14** `[OK]` Batería: la
   aplicación **no trabaja en segundo plano**: sin conexiones abiertas ni consultas periódicas cuando no
   está en pantalla, y apaga la cámara apenas deja de usarla. *Por qué:* cuesta poco cumplirlo y evita
   que la batería dependa del diseño.
@@ -168,6 +168,18 @@ depende de él.
   ≤ 120 MB y menos de 2 ms de CPU por pedido en promedio; lo que el motor de contenedores agrega por
   aplicación, ≤ 20 MB; la imagen, ≤ 250 MB y como mucho dos guardadas; la base crece ≤ 10 MB por mes.
   Las imágenes subidas que ninguna fila usa se borran al día siguiente (ADR-0026 §7).
+- **RNF-33** `[OK]` **Un reloj del servidor mal puesto no rompe nada:**
+  - **No borra antes de tiempo.** Lo que se borra por su edad (la actividad, los errores revisados, las copias anuales,
+    las fotos sin confirmar, las imágenes sin usar y las respuestas guardadas para los reintentos) espera a que el reloj
+    pase sin saltos el tiempo que se guarda, hasta 30 días (`clockKnownDays`, `app/sureNow.ts`). Un salto es que el reloj
+    no coincida con el tiempo que pasó de verdad, medido por la máquina; apagada hasta un día no cuenta. Vale igual
+    aunque nadie use la aplicación. Un salto de un día o más queda en Anomalías, una vez, como un error inesperado del
+    servidor (RF-AN-05), para corregirlo mucho antes.
+    *Límites conocidos:* con el reloj adelantado más de 30 días seguidos sin que nadie lo corrija, lo que se guarda años
+    se borra antes; y con la máquina apagada menos de un día, un adelanto menor a un día no se nota.
+  - **No alarga las sesiones** ni los desbloqueos del celular cuando el reloj vuelve: los de entonces terminan para siempre
+    la primera vez que se ven (`clockToleranceMinutes`).
+  - **No frena ni repite las copias** (ADR-0048 §6), y nunca saca la más reciente.
 - **RNF-32** `[SI]` **Preproducción no molesta a producción en la máquina compartida** (ADR-0057 §3): su usuario y su
   contenedor, con los mismos topes de memoria y CPU que producción y una sola instancia; nada residente fuera del
   contenedor ni nada que corra por reloj; una sola base de antes guardada; antes de restaurar comprueba que quede el
@@ -181,6 +193,10 @@ depende de él.
     una pendiente que deja de poder leerse se descarta sola al arrancar y su anomalía se cierra.
   - Cuerpos de los pedidos: todo texto tiene largo máximo, todo número un mínimo y un máximo finitos y toda
     lista un máximo de elementos.
+  - Lo que puede guardar cualquiera que entra, sin un permiso, tiene un tope por cuenta y hora: **120** cambios de las
+    preferencias y **120** de los atajos, **20** sugerencias, **40** capturas (y **100** por día), y **20** huellas puestas o
+    registradas cada **10 minutos**.
+    Pasado el tope no se guarda (429), y quien insiste queda en Anomalías.
 
 ## RNF-20 — Supuestos medidos
 

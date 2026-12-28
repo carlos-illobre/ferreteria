@@ -1,18 +1,23 @@
 // End-to-end tests (ADR-0036, ADR-0046): the published site over time, on a port of its own: first an older version of
 // the app, then the one under test, both on the tests' real server (its /api). The older one is the same build changed
-// so that it does not know the link of a computer's QR, as the versions before it; its service worker may be the one
-// those versions had (legacyWorker), which kept showing the app it had until every page closed.
+// so that it does not know the link of a computer's QR, as the versions before it; its service worker may be one of
+// before (legacyWorker), which kept showing the app it had until every page closed and served it unchecked.
 import { cp, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer, request, type IncomingMessage, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
+import { frameHeaders } from "../../tools/vite/frameHeaders.ts";
+import { buildList } from "../../tools/vite/serviceWorker.ts";
 import { e2ePort } from "./e2eSession";
 
 const BUILD = "dist/frontend";
 export const versionsPort = e2ePort + 2;
 
 // What the service worker did until RF-US-02's links: the kept app first, and the new worker waits.
-const legacyWorker = (build: string): string => `const build = ${build};
+const legacyWorker = (
+  cache: string,
+  kept: string[],
+): string => `const build = ${JSON.stringify({ cache, files: kept })};
 const files = new Set(build.files);
 const kept = async (file, request) =>
   (await caches.match(file, { cacheName: build.cache })) ?? fetch(request);
@@ -28,25 +33,39 @@ addEventListener("fetch", (event) => {
 // A hashed name of the build, which the older version has different, as any file that changed: two versions never share
 // one with different contents.
 const renamed = (text: string): string => text.replace(/(-[\w-]{8})\.(js|css)\b/g, "$1-older.$2");
-const buildIn = (worker: string): string => /\{\s*"?cache"?:.*?\]\s*\}/s.exec(worker)?.[0] ?? "";
+// What the build wrote in its service worker, with the hash of each file.
+const listIn = (worker: string): string => {
+  const [list] = /\{"cache":.*?"pageHeaders":\{.*?\}\}/s.exec(worker) ?? [];
+  if (!list) throw new Error("sw.js has no list of the build's files");
+  return list;
+};
+
+// How the caches of the workers of before are called: the ones that showed the kept app first, and the ones after.
+export type LegacyKind = "app" | "build";
 
 const textFiles = async (dir: string): Promise<string[]> =>
   (await readdir(dir, { recursive: true })).filter((file) => /\.(js|css|html)$/.test(file));
 
-const olderBuild = async (isLegacy: boolean): Promise<string> => {
+// The older worker: its list is of the older files.
+const olderWorker = async (dir: string, legacy?: LegacyKind): Promise<string> => {
+  const worker = renamed(await readFile(join(dir, "sw.js"), "utf8"));
+  const list = listIn(worker);
+  const names = Object.keys((JSON.parse(list) as ReturnType<typeof buildList>).files);
+  if (legacy) return legacyWorker(`${legacy}-older`, names);
+  const older = names.map(async (name) => ({ name, content: await readFile(join(dir, name)) }));
+  const { cache, ...rest } = buildList(await Promise.all(older));
+  return worker.replace(list, () => JSON.stringify({ cache: `${cache}-older`, ...rest }));
+};
+
+const olderBuild = async (legacy?: LegacyKind): Promise<string> => {
   const dir = await mkdtemp(join(tmpdir(), "ferrebress-older-"));
   await cp(BUILD, dir, { recursive: true, filter: (from) => !from.endsWith(".br") });
-  for (const file of await textFiles(dir)) {
+  for (const file of (await textFiles(dir)).filter((name) => name !== "sw.js")) {
     const older = renamed(await readFile(join(dir, file), "utf8"));
     await rm(join(dir, file));
-    await writeFile(join(dir, renamed(file)), file === "sw.js" ? older : older.replaceAll("#qr=", "#no="));
+    await writeFile(join(dir, renamed(file)), older.replaceAll("#qr=", "#no="));
   }
-  const file = join(dir, "sw.js");
-  const worker = (await readFile(file, "utf8")).replace(
-    /build-[0-9a-f]{12}/,
-    isLegacy ? "app-older" : "build-older",
-  );
-  await writeFile(file, isLegacy ? legacyWorker(buildIn(worker)) : worker);
+  await writeFile(join(dir, "sw.js"), await olderWorker(dir, legacy));
   return dir;
 };
 
@@ -81,8 +100,8 @@ const toApi = (from: IncomingMessage, to: ServerResponse): void => {
   from.pipe(call);
 };
 
-export const versionsServer = async ({ isLegacy = false } = {}): Promise<VersionsServer> => {
-  const older = await olderBuild(isLegacy);
+export const versionsServer = async ({ legacy }: { legacy?: LegacyKind } = {}): Promise<VersionsServer> => {
+  const older = await olderBuild(legacy);
   let root = older;
   let pageMs = 0;
   const server = createServer((from, to) => {
@@ -93,7 +112,10 @@ export const versionsServer = async ({ isLegacy = false } = {}): Promise<Version
     const answer = (): void =>
       void readFile(file).then(
         (body) => {
-          to.writeHead(200, { "Content-Type": types[extname(file)] ?? "application/octet-stream" });
+          to.writeHead(200, {
+            ...frameHeaders,
+            "Content-Type": types[extname(file)] ?? "application/octet-stream",
+          });
           to.end(body);
         },
         () => to.writeHead(404).end(),

@@ -4,6 +4,7 @@ import { vi } from "vitest";
 import type { Kysely } from "kysely";
 import type { BackupCopyKind, BackupOperation } from "@shared/backup/types";
 import { securityLimits } from "@shared/security/securityLimits";
+import { machineUptime } from "@backend/app/machineUptime";
 import { newId } from "@backend/app/newId";
 import { testApp } from "@backend/app/testApp";
 import type { Database } from "@backend/db/schema";
@@ -30,8 +31,12 @@ export const timerBench = async (
   env: Record<string, string> = timerEnv,
 ): Promise<TimerBench> => {
   const { db, filesDir } = await testApp();
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "Date"] });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "Date", "performance"] });
   vi.setSystemTime(at(now));
+  // The time that really passes goes with the timers, never with a jump of the clock (setSystemTime).
+  vi.spyOn(machineUptime, "seconds").mockImplementation(
+    () => 1_000_000 + Math.round(performance.now() / 1000),
+  );
   const asked: string[] = [];
   const tasks: BackupTasks = {
     copy: (_, request) => Promise.resolve(asked.push(request)),
@@ -88,3 +93,25 @@ export const setParam = async (db: Kysely<Database>, id: string, value: number):
 };
 
 export const minutes = (count: number): number => count * 60_000;
+
+const clockText = (): string => new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString().slice(0, 19);
+
+export interface WritingBench extends TimerBench {
+  // «12-14T11:00 frequent», in order.
+  when: string[];
+}
+
+// Its tasks write their row, as the real ones do.
+export const writingBench = async (now: string): Promise<WritingBench> => {
+  const bench = await timerBench(now);
+  const when: string[] = [];
+  const does = (operation: "copy" | "test", what: string): Promise<void> => {
+    when.push(`${clockText().slice(5, 16)} ${what}`);
+    return ran(bench.db, { operation, startedAt: clockText() });
+  };
+  const tasks = {
+    copy: (_: unknown, request: string) => does("copy", request),
+    test: () => does("test", "test"),
+  };
+  return { ...bench, tasks, when };
+};

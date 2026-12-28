@@ -23,6 +23,15 @@ export interface AppTables {
     day: string;
     started_at: string;
   };
+  // One row («clock», RNF-33, app/sureNow.ts): the server's clock and the machine's start and seconds when it was written,
+  // and the seconds the clock had gone without a jump.
+  sure_clock: {
+    id: string;
+    seen_at: string;
+    boot_id: string;
+    uptime_s: number;
+    steady_s: number;
+  };
   // One row («chain»): the last check of the activity's whole chain, and how many entries matched (RF-AU-13); the head
   // that check saw and the cut the app's own deletion left (S4 SRV-5), null until known.
   audit_chain_check: {

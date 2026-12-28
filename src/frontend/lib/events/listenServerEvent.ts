@@ -62,6 +62,14 @@ const sync = (): void => {
   else closeSource();
 };
 
+// RF-US-10: somebody came in again over an ended session, maybe with another account: the channel starts anew for them,
+// and what was missed is asked for. Hidden, it opens once it is seen.
+export const restartEvents = (): void => {
+  closeSource();
+  wasCut = listeners.size > 0;
+  sync();
+};
+
 // A listener of a state that joins an open channel: the last one it sent.
 const giveLatest = (name: string, listener: Listener, isState: boolean): void => {
   if (isState && latest.has(name)) listener(latest.get(name));

@@ -112,8 +112,8 @@ errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tr
     errores de pantalla», que es del mismo tipo). Uno nuevo no se borra si nadie lo decide. Lo abierto y lo que se cerró
     solo quedan.
   - `pruneReviewed` (módulo) borra de a 1000; la tarea del día `pruneReviewedErrors` (ADR-0037) la repite hasta terminar,
-    y cede el turno entre tandas. Como la de Actividad, no borra nada un día que no sigue de cerca al anterior: un reloj
-    adelantado, la aplicación apagada más de una semana o una copia restaurada (`app/daysFollow.ts`).
+    y cede el turno entre tandas. Como la de Actividad, borra solo con un reloj
+    seguro (RNF-33, `app/sureNow.ts`): un reloj adelantado no borra nada antes de tiempo.
   - No deja entrada en la auditoría: lo hace el sistema (RF-AU-02). La de quien la revisó queda.
 
 ### 4. Errores inesperados del servidor (tipo del módulo `serverError`)

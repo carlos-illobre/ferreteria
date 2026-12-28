@@ -9,7 +9,7 @@ RF-CF-11). Los 17 puntos coinciden con el ADR: lo que depende de Google se const
 - **Fecha:** 2026-12-21.
 - **Dónde:** el servidor de pruebas (la VPS de Oracle), con la sonda [`tools/drive-probe/`](../../tools/drive-probe/README.md)
   corrida por el responsable desde su terminal por SSH, con el Node de la imagen de la aplicación.
-- **Cuenta:** una cuenta personal de Google (la del responsable), la misma en los dos proyectos.
+- **Cuenta:** una cuenta personal de Google, la misma en los dos proyectos.
 - **Primer proyecto:** el proyecto de Google Cloud de pruebas; su cliente es el del ingreso del ambiente de pruebas
   (A6), con `drive.file` en *Data Access*, «Google Drive API» habilitada y, solo para la prueba, una dirección de
   vuelta local. La guía de A6 ([deploy/oracle/README.md](../../deploy/oracle/README.md#5-ingreso-con-google-a6))

@@ -47,7 +47,7 @@
 - **Los valores cambiaron después de calcular:** el borrador lo dice y ofrece «Calcular de nuevo»; lo corregido a mano
   se conserva.
 - **Dos personas cambian el mismo borrador:** la segunda ve «Otra persona lo cambió antes».
-- **Estaba mal y ya se emitió:** «Anular», con motivo. Se hace otro, que dice a cuál reemplaza, y pasa de nuevo por el
+- **Estaba mal y ya se emitió:** «Anular», con motivo y la huella; si ya se mandó, dice a quién avisarle. Se hace otro, que dice a cuál reemplaza, y pasa de nuevo por el
   contador.
 - **El correo no salió:** dice por qué, con «Mandar otra vez» y «Descargar». Si no se sabe si salió, lo dice.
 - **La dirección estaba mal:** el aviso llega a la casilla del comercio. Se corrige en el empleado y se manda otra vez.

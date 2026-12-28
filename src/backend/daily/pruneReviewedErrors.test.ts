@@ -1,13 +1,13 @@
 // RF-AN-10 (ADR-0052 §3, ADR-0037): the application's errors are deleted by themselves the years of Administración
-// after being reviewed; nothing else is, and never on a day that does not follow the last one closely (S4 SRV-15).
+// after being reviewed; nothing else is, and never by a clock gone ahead (S4 SRV-15, RNF-33).
 import { describe, expect, it } from "vitest";
 import { genericKindIds } from "@modules/anomalies/shared/genericKinds";
 import { anomalyCatalog } from "@shared/anomalies/anomalyCatalog";
+import { knownClock } from "@backend/app/sureClockFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { dailyTask } from "./pruneReviewedErrors";
 
 const now = "2026-12-16T15:00:00.000Z";
-const yesterday = "2026-12-15";
 const { serverError, screenError } = genericKindIds;
 
 const rowOf = (id: string, type: string, reviewed: string | null) => ({
@@ -16,14 +16,14 @@ const rowOf = (id: string, type: string, reviewed: string | null) => ({
   ...{ closed_at: null, reviewed_at: reviewed, reviewed_by: null, review_comment: null },
 });
 
-const appWith = async (rows: ReturnType<typeof rowOf>[], lastDay: string | null = yesterday) => {
+const appWith = async (rows: ReturnType<typeof rowOf>[], lastRun: string | null = now) => {
   const app = await testApp();
   for (let at = 0; at < rows.length; at += 500)
     await app.db
       .insertInto("anomaly")
       .values(rows.slice(at, at + 500))
       .execute();
-  if (lastDay) await app.db.insertInto("daily_run").values({ day: lastDay, started_at: now }).execute();
+  if (lastRun) await knownClock(app.db, lastRun);
   return app;
 };
 const setYears = ({ db }: TestApp, years: number) =>
@@ -80,11 +80,11 @@ describe("deleting the errors already reviewed (daily)", () => {
   });
 
   it.each([
-    ["a clock gone ahead, or the app off for long", "2026-11-01"],
+    ["a clock gone ahead", "2016-12-16T15:00:00.000Z"],
     ["a restored copy, or a new database", null],
-  ])("RF-AN-10 S4 SRV-15: %s deletes nothing that day", async (_, lastDay) => {
-    const app = await appWith(byAge, lastDay);
+  ])("RF-AN-10 S4 SRV-15: %s deletes nothing that day", async (_, lastRun) => {
+    const app = await appWith(byAge, lastRun);
     await run(app);
-    expect(await left(app)).toHaveLength(byAge.length);
+    expect(await left(app)).toEqual(expect.arrayContaining(byAge.map(({ id }) => id)));
   });
 });

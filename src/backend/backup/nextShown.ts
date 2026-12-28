@@ -12,7 +12,7 @@ export const nextShown = async (
   db: Kysely<Database>,
   { environment, now }: { environment: BackupEnvironment; now: Date },
 ): Promise<Pick<BackupData, "nextCopy" | "nextTest">> => {
-  const { schedule, last } = await timerInputs(db, environment);
+  const { schedule, last } = await timerInputs(db, environment, now);
   const { copy, test } = nextTasks(schedule, { now, last });
   const textOf = ({ at }: NextTask): string => whenText(at > now ? at : now, now);
   return { nextCopy: copy ? textOf(copy) : null, nextTest: textOf(test) };

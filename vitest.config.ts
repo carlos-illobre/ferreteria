@@ -44,6 +44,8 @@ export default defineConfig({
         "src/frontend/app/canOpenPlace.ts",
         // RF-AN-05: the page's uncaught errors.
         "src/frontend/app/screenErrors.ts",
+        // ADR-0036 §6: a kept file of the app that was not the published one.
+        "src/frontend/app/keptFiles.ts",
         "src/frontend/app/frame/createReportOpening.ts",
         "src/frontend/lib/image/captureMarks.ts",
         // What any screen changes of a product, and a product to its supplier's order.
