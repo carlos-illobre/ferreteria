@@ -43,7 +43,7 @@ in, nor of the access module.
   to unlock or to approve a computer's code (one not proved: the phone's session, if any), also when it was refused. An account nobody let in leaves none. The operations themselves go by what they read, never by it.
 - Attempts, challenges, codes and each account's good fingerprints live in the process's memory (`createSignin` holds
   them): one instance only.
-- Past `fingerprintsPerAccountHour` good fingerprints of an account in an hour (to unlock, confirm, let a computer in or
+- Past `fingerprintsPerAccount` good fingerprints of an account in `fingerprintMinutes` (to unlock, confirm, let a computer in or
   register another), one more answers 429 `too_many_attempts` and saves nothing.
 - It draws no screens and sets no routes: the host mounts one route per operation and draws its own sign-in.
 

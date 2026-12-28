@@ -1,12 +1,12 @@
-// S11 SRV-1: the good fingerprints of an account in an hour have their cap, whatever they are for (unlock the phone,
+// S11 SRV-1, SRV-6: the good fingerprints of an account in a few minutes have their cap, whatever they are for (unlock the phone,
 // confirm who acts, let a computer in, register another): each leaves something saved. Past it, 429 and nothing changes;
-// someone else's count apart, and the next hour starts again.
+// someone else's count apart, and fingerprintMinutes later it starts again.
 import * as webauthn from "@simplewebauthn/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { answer, askFingerprint, codeOf, world, type World } from "./computerCodeFixtures";
 import { defaultSigninLimits } from "./defaultSigninLimits";
 import { addPasskey, assertion, attestation } from "./passkeyFixtures";
-import { testHost, type TestHost } from "./signinFixtures";
+import { hostNow, testHost, type TestHost } from "./signinFixtures";
 
 vi.mock("@simplewebauthn/server", { spy: true });
 beforeEach(() => {
@@ -20,7 +20,7 @@ beforeEach(() => {
   } as unknown as webauthn.VerifiedRegistrationResponse);
 });
 
-const { fingerprintsPerAccountHour } = defaultSigninLimits;
+const { fingerprintsPerAccount, fingerprintMinutes } = defaultSigninLimits;
 const tooMany = [429, "too_many_attempts"];
 
 const confirm = async (host: TestHost, cookie: string): Promise<Response> => {
@@ -28,8 +28,7 @@ const confirm = async (host: TestHost, cookie: string): Promise<Response> => {
   return host.post("/confirm/fingerprint", { cookie, body: assertion() });
 };
 const confirmAll = async (host: TestHost, cookie: string): Promise<void> => {
-  for (let n = 0; n < fingerprintsPerAccountHour; n += 1)
-    expect((await confirm(host, cookie)).status).toBe(200);
+  for (let n = 0; n < fingerprintsPerAccount; n += 1) expect((await confirm(host, cookie)).status).toBe(200);
 };
 // The account already put as many as it may.
 const usedUp = async (): Promise<World> => {
@@ -39,12 +38,13 @@ const usedUp = async (): Promise<World> => {
 };
 
 describe("the good fingerprints of an account", () => {
-  it("S11 SRV-1: one more in the hour is refused and leaves the passkey as it was; the next hour it serves", async () => {
+  it("S11 SRV-6: one more is refused and leaves the passkey as it was; it waits a few minutes at most, as the screen says", async () => {
     const { host, phoneCookie } = await usedUp();
     await host.db.updateTable("passkey").set({ counter: 1 }).execute();
     expect(await codeOf(await confirm(host, phoneCookie))).toEqual(tooMany);
     expect(await host.db.selectFrom("passkey").select("counter").execute()).toEqual([{ counter: 1 }]);
-    host.setNow("2026-12-16T16:00:00.000Z");
+    expect(fingerprintMinutes).toBeLessThanOrEqual(10);
+    host.setNow(new Date(Date.parse(hostNow) + fingerprintMinutes * 60_000).toISOString());
     expect((await confirm(host, phoneCookie)).status).toBe(200);
   });
 

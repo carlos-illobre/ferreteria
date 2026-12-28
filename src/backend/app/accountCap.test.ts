@@ -54,10 +54,10 @@ const others: Record<string, string> = {
   "POST /api/catalog/scan": "saves nothing",
   "POST /api/login/confirm/cancelled": "a refusal: auditEmptyPerHour",
   "POST /api/login/confirm/code": "in memory: confirmCodesPerAccount",
-  "POST /api/login/confirm/fingerprint": "fingerprintsPerAccountHour",
+  "POST /api/login/confirm/fingerprint": "fingerprintsPerAccount",
   "POST /api/login/confirm/options": "in memory, one per session",
   "POST /api/login/fingerprint/new": "in memory, one per account",
-  "POST /api/login/fingerprint/save": "fingerprintsPerAccountHour",
+  "POST /api/login/fingerprint/save": "fingerprintsPerAccount",
   "POST /api/login/signOut": "ends the session: once",
 };
 
