@@ -27,5 +27,8 @@ export const deleteDrive = async (): Promise<BackupData> => {
 };
 
 // RF-CF-12: a copy or a restore test ended (backupChanged); only while the screen is visible (RNF-14).
-export const listenBackupChanged = (listener: (data: BackupData) => void): (() => void) =>
-  listenServerEvent("backupChanged", () => void getBackupData().then(listener));
+export const listenBackupChanged = (listener: (data: BackupData) => void): (() => void) => {
+  // Without an answer the screen keeps what it had.
+  const ask = (): void => void getBackupData().then(listener, () => undefined);
+  return listenServerEvent("backupChanged", ask, { onMissed: ask });
+};

@@ -1,0 +1,204 @@
+# RS — Recibos de sueldo
+
+Ampliación pedida por el responsable: hacer los recibos de sueldo en Ferrebress, guardarlos y mandarlos por correo en
+PDF. **La aplicación calcula, el contador verifica y corrige, y el responsable emite.** Convenio: Empleados de
+Comercio (CCT 130/75). Caso de uso: [CU-26](../casos-de-uso/CU-26-recibos-de-sueldo.md). Fórmulas, fuentes, opciones y
+etapas: [analisis/recibos-de-sueldo.md](../analisis/recibos-de-sueldo.md).
+
+**Tipos:** `[SI]` es lo que pidió o decidió el responsable. `[OK]` es un detalle resuelto con la opción más simple.
+
+**Palabras:** el **comercio** es quien paga el sueldo. Un **concepto** es un renglón del recibo. Un **remunerativo**
+paga jubilación; un **no remunerativo**, no. Los **valores** son los números que cambian con cada acuerdo o resolución
+(básicos, porcentajes, topes). El **período** es el mes que se paga.
+
+## Alcance
+
+- **RF-RS-01** `[SI]` **Pantalla propia, «Recibos de sueldo»,** en la computadora y en el celular, con lo mismo en los
+  dos.
+- **RF-RS-02** `[SI]` **La aplicación calcula con las normas vigentes** y el contador verifica y, si hace falta,
+  corrige.
+- **RF-RS-03** `[SI]` **Es el mejor esfuerzo, sin garantía legal.** `[OK]` Lo dice una sola línea al aprobar: «La
+  aplicación ayuda a calcular; lo que se aprueba lo responde quien lo revisa». Ningún otro texto promete validez.
+- **RF-RS-04** `[OK]` **Lo que no calcula, lo dice; nunca pone cero.** El renglón queda «Lo pone el contador» y el
+  recibo no se aprueba hasta que alguien escribe el importe o marca «No corresponde».
+- **RF-RS-05** `[SI]` **La liquidación final y el impuesto a las Ganancias los hace el contador:** la aplicación dice que
+  no los calcula y él pone el importe (RF-RS-04). `[OK]` Tampoco calcula indemnizaciones, embargos, comisiones ni sueldos
+  por hora o por día.
+- **RF-RS-06** `[OK]` **No reemplaza ningún trámite:** no registra al empleado, no presenta el F.931, no carga el
+  Libro de Sueldos Digital y no paga.
+
+## Datos
+
+- **RF-RS-07** `[SI]` **Comercio:** nombre o razón social, CUIT, domicilio, **nombre de fantasía** y **logo**, que no
+  tienen por qué ser los de Ferrebress. `[OK]` Puede haber más de uno. El recibo muestra siempre la razón social y el
+  CUIT, también cuando lleva nombre de fantasía.
+- **RF-RS-08** `[OK]` Del comercio se guarda también lo que cambia sus contribuciones: porcentaje patronal,
+  certificado MiPyME (con vencimiento), ART, seguros y lo que pide el convenio. Lo completa el contador (RF-RS-60).
+- **RF-RS-09** `[SI]` **Empleado:** nombre y apellido, CUIL, legajo, fecha de ingreso (la escribe la persona), categoría,
+  horas por semana, correo, y comercio. `[OK]` Se carga una vez y se reutiliza. El CUIL y el CUIT se revisan con su
+  dígito verificador.
+- **RF-RS-10** `[OK]` **Solo lo necesario:** no se guardan CBU, número de cuenta, estado civil, diagnósticos,
+  certificados ni la afiliación al sindicato como dato del empleado. Un descuento sindical es un concepto del recibo.
+- **RF-RS-11** `[OK]` **Deja de trabajar:** se anota la fecha. No aparece para meses posteriores y sus recibos quedan.
+- **RF-RS-12** `[SI]` **Un recibo emitido no cambia** cuando cambian los datos del comercio, del empleado o los valores:
+  guarda todo como estaba, con su PDF.
+
+## Cálculo
+
+- **RF-RS-13** `[OK]` **El mes empieza calculado:** la aplicación propone el recibo con los datos del mes anterior y
+  pregunta solo lo que pasó en el mes: faltas, horas extra, feriados trabajados, licencias.
+- **RF-RS-14** `[SI]` **Calcula en un mes común:** básico por categoría, antigüedad, asistencia y puntualidad, sumas no
+  remunerativas, horas extra, feriado trabajado, faltas, licencias pagas, jornada parcial, ingreso o salida a mitad de
+  mes, aportes del empleado, descuentos del convenio y contribuciones del comercio. Fórmulas en el
+  [análisis](../analisis/recibos-de-sueldo.md#3-cómo-se-calcula-cada-concepto).
+- **RF-RS-15** `[OK]` **Después:** vacaciones y aguinaldo, en su propia etapa. Hasta entonces rige RF-RS-04.
+- **RF-RS-16** `[OK]` **Cada renglón explica su cuenta** en palabras y muestra base, unidad y monto: «11 % de
+  $ 1.505.016,01».
+- **RF-RS-17** `[OK]` **Cuentas exactas:** en centavos enteros; cada renglón se redondea al centavo más cercano (el medio
+  centavo, para arriba) y los totales suman los renglones ya redondeados.
+- **RF-RS-18** `[OK]` **Aviso de Ganancias:** si el sueldo llega al importe que carga el contador, agrega el renglón
+  «Impuesto a las Ganancias: lo pone el contador» (RF-RS-04).
+- **RF-RS-19** `[OK]` **Aviso de descuentos altos:** si los descuentos que no son de ley pasan el 20 %, lo dice (LCT,
+  art. 133).
+- **RF-RS-56** `[SI]` **La categoría se elige de la lista del convenio,** nunca se escribe. `[OK]` Están todos los grupos
+  (maestranza, administrativos, cajeros, auxiliares, auxiliares especializados y ventas), cada categoría con sus tareas en
+  palabras simples y su básico del mes. La decide **la tarea, no el importe**: la aplicación no la deduce del sueldo. El contador la confirma (RF-RS-62).
+- **RF-RS-57** `[SI]` **Sueldo acordado por encima del convenio:** en el empleado se escribe lo acordado, en mano o en
+  bruto, para un mes sin novedades. La aplicación muestra el mínimo del convenio para su categoría y antigüedad y agrega
+  la diferencia como un concepto aparte, remunerativo. Las faltas y las horas extra del mes se calculan después, sobre ese sueldo.
+  - `[OK]` **Si es menos que el mínimo,** lo dice y usa el mínimo: «Lo acordado es menos que el convenio».
+  - `[OK]` **Qué es la diferencia lo elige el contador:** «A cuenta de futuros aumentos» (cuando sube el convenio, la
+    diferencia baja y lo acordado queda igual) o «Adicional voluntario» (no baja). Sin elegirlo no se aprueba.
+- **RF-RS-58** `[OK]` **De en mano a bruto, exacto:** encuentra el importe que da ese neto al centavo. Cuando el redondeo
+  no lo permite, da el neto más cercano sin quedar por debajo, y la pantalla muestra los centavos de más.
+- **RF-RS-59** `[SI]` **El costo para el negocio va al lado del neto,** en el empleado y en el borrador: cuánto cobra en
+  mano, cuánto es el bruto y cuánto le cuesta al comercio.
+
+## Valores
+
+- **RF-RS-20** `[OK]` **Cada valor lleva desde cuándo rige, hasta cuándo si se sabe, y de dónde sale** (acuerdo o
+  resolución, con su enlace). Uno nuevo se agrega: no pisa al anterior, así un mes viejo se calcula con los suyos.
+- **RF-RS-21** `[OK]` **Se cargan en «Valores»,** dentro de la sección, con el permiso de revisar. Los básicos se pueden
+  pegar desde una planilla. Los que vienen de fábrica, con su fuente, son una propuesta a confirmar.
+- **RF-RS-22** `[SI]` **Lo único que se vuelve a confirmar es la escala, cuando cambia.** `[OK]` Una escala confirmada vale
+  para todos los meses que trae. **Nunca hace pasar por actual un valor viejo:** si ninguno cubre el mes, el borrador lo
+  dice y no se puede aprobar. Al revisar se ve siempre de qué acuerdo es la escala, de qué fecha y hasta qué mes llega.
+  El tope de jubilación, que cambia todos los meses, se pide solo si el sueldo llega al 90 % del último cargado.
+- **RF-RS-23** `[OK]` **Qué cambia sin versión nueva:** básicos, porcentajes, topes, sumas fijas, qué conceptos suman a
+  cada base, y un concepto nuevo que sea un importe fijo o un porcentaje. **Qué necesita una versión nueva:** una cuenta
+  de otra forma, otro modelo de recibo, Ganancias.
+
+## Lo que completa el contador
+
+- **RF-RS-60** `[SI]` **Se completa una vez y queda guardado.** Todo lo que hay que saber de sueldos lo completa el
+  contador, por empleado o por comercio, y se usa todos los meses sin volver a preguntarlo. El responsable no necesita saberlo.
+
+  | De quién | Qué completa | Propuesta de fábrica |
+  |---|---|---|
+  | Empleado | Categoría | Vendedor B, para quien atiende el mostrador |
+  | | Fecha desde la que cuenta la antigüedad | La de ingreso |
+  | | Horas por semana | 48, jornada completa |
+  | | Sueldo acordado, en mano o en bruto, y qué es la diferencia | Sin acordar: el del convenio. Qué es la diferencia, sin propuesta |
+  | | Aportes al sindicato y a FAECYS | 2 % y 0,5 % |
+  | Comercio | Contribuciones patronales, MiPyME y descuento de la base | 18 %; $ 7.003,68 |
+  | | ART, seguros, OSECAC, INACAP y La Estrella | Lo de fuente oficial o del acuerdo; ART, sin propuesta |
+  | | Cómo se cuenta: hora extra, falta, y si la asistencia incluye extras y diferencia | ÷ 200; ÷ 30; sí |
+
+- **RF-RS-61** `[SI]` **«Lo que falta completar»** es una lista para el contador: qué falta, de quién y para qué se
+  necesita («ART de Comercio de Prueba: sin eso no se sabe cuánto paga el comercio»). `[OK]` Va arriba de la sección, con
+  cuántas quedan; cada una se abre, se completa y sale de la lista. Quien no puede completarla la ve sin poder tocarla.
+- **RF-RS-62** `[SI]` **Lo que viene de fábrica dice «Propuesto, sin confirmar»** hasta que el contador lo confirma o lo
+  cambia. Con algo necesario sin confirmar, el borrador se calcula y **ningún recibo se aprueba**.
+- **RF-RS-63** `[SI]` **Un cambio dice desde qué mes vale.** `[OK]` Al principio propone el primer mes sin recibo emitido y no
+  deja elegir uno anterior. Los recibos emitidos quedan como estaban y se ve qué valía en cada mes.
+
+## Revisar, aprobar y emitir
+
+- **RF-RS-24** `[SI]` **El contador entra con su cuenta de Google y su rol,** y ve solo las pantallas de sueldos.
+- **RF-RS-25** `[SI]` **Estados:** borrador → para revisar → aprobado → emitido → anulado. El contador corrige y aprueba;
+  emite el responsable o quien tenga el permiso.
+- **RF-RS-26** `[OK]` **Corregir pide un motivo.** El renglón muestra lo calculado, lo corregido y el motivo. Lo que
+  depende de él se recalcula. «Volver a lo calculado» lo deshace.
+- **RF-RS-27** `[OK]` Cambiar algo de un recibo aprobado lo devuelve a «para revisar».
+- **RF-RS-28** `[OK]` **Emitir** le pone número, la fecha del día y lo cierra. El número es correlativo por comercio y
+  no se reutiliza.
+- **RF-RS-29** `[SI]` **Nunca una fecha falsa:** la fecha de emisión la pone el servidor y no se edita; la fecha de pago
+  la escribe la persona y no puede ser futura al emitir.
+- **RF-RS-30** `[OK]` **Meses anteriores a empezar:** al cargar el comercio se elige su primer mes en Ferrebress y no se
+  hacen recibos de meses anteriores. Un mes posterior que se emite tarde muestra su fecha de emisión verdadera.
+- **RF-RS-31** `[OK]` **Corregir uno emitido:** se anula, con motivo, y se hace otro que dice a cuál reemplaza. El
+  anulado queda en el historial y su PDF dice «Anulado». Un solo recibo vigente por empleado, período y tipo.
+
+## El recibo
+
+- **RF-RS-32** `[OK]` **Sigue el modelo oficial** (Decreto 407/2026, Anexo III): datos, lo que paga el comercio, sueldo
+  bruto y descuentos, neto, detalle de la composición y gráfico.
+- **RF-RS-33** `[OK]` **Suma lo que la ley pide y el modelo no muestra:** el neto en letras y el lugar para la firma del
+  empleado («Recibí copia fiel de este recibo»). Más la fecha de pago y la del último depósito de aportes, con su
+  período y banco.
+- **RF-RS-34** `[SI]` **PDF en A4, igual siempre y en todos los dispositivos,** con logo, letra incluida y acentos. Una
+  hoja por recibo; al imprimir salen dos (RF-RS-41).
+- **RF-RS-35** `[OK]` Un borrador en PDF dice «Borrador, sin valor» cruzado en la hoja.
+
+## Mandarlo por correo
+
+- **RF-RS-36** `[SI]` **Manda el PDF al correo del empleado,** desde el recibo emitido.
+- **RF-RS-37** `[SI]` **Sale desde el Gmail del negocio** ([correo.md](correo.md), RF-CR-01 a RF-CR-14): los recibos son
+  su primer uso.
+- **RF-RS-38** `[OK]` **Antes de mandar muestra a quién:** nombre y correo completos. El correo lleva el período y el
+  nombre del comercio, sin importes, y **pide firmarlo y devolverlo** (`[SI]`): «Te mandamos tu recibo de sueldo de
+  diciembre. Se abre con tu número de DNI. Por favor, imprimilo, firmalo y devolvelo en el local.»
+- **RF-RS-39** `[OK]` **El PDF que va por correo se abre con el número de DNI del empleado,** que sale de su CUIL: si
+  llega a otra persona, no lo ve. El que se descarga no tiene clave.
+- **RF-RS-40** `[OK]` **El recibo muestra cada envío** con su estado (RF-CR-08) y «Mandar otra vez».
+- **RF-RS-41** `[SI]` **«Mandar por correo» e «Imprimir» van juntos en el recibo emitido.** `[OK]` Imprimir abre la
+  impresión del navegador con dos hojas iguales: una firmada queda en el comercio y la otra es del empleado. Sin
+  impresora, «Descargar» da el mismo PDF para imprimirlo en otro lado. Sin correo configurado, todo lo demás anda igual.
+- **RF-RS-42** `[OK]` **Fuera de producción no sale ningún recibo** (RF-CR-12).
+
+## Historial
+
+- **RF-RS-43** `[SI]` **Todos los recibos generados,** con su estado y sus envíos. `[OK]` Se buscan por persona, período
+  y comercio, y se descargan o se vuelven a mandar.
+- **RF-RS-44** `[SI]` **El empleado firma en papel.** `[OK]` Un recibo emitido dice «Falta la firma» hasta que alguien con
+  «Recibos de sueldo» toca «Firmado» y elige la fecha (entre la de emisión y hoy; al principio, hoy). Se puede sacar la
+  marca. El historial se filtra por «Falta la firma». La marca no prueba nada por sí sola: la prueba es el papel, que se guarda 10
+  años, y la pantalla lo recuerda al marcarlo.
+
+## Quién lo ve y cómo se cuida
+
+- **RF-RS-45** `[SI]` **Ve los sueldos solo quien el responsable elija.** `[OK]` Son tres permisos propios que ningún rol
+  trae de fábrica, tampoco Administrador; los da el SuperAdministrador.
+
+  | Id | Nombre | Qué deja hacer | Necesita |
+  |---|---|---|---|
+  | `payroll.review` | Revisar sueldos | Ver los recibos, los comercios y los empleados, completar lo que falta, cargar la escala, corregir y aprobar. | — |
+  | `payroll.manage` | Recibos de sueldo | Cargar comercios y empleados y preparar los recibos y marcarlos firmados. | `payroll.review` |
+  | `payroll.issue` | Emitir recibos de sueldo | Emitir, mandar y anular recibos, y cambiar el correo de un empleado. | `payroll.manage` |
+
+  El rol «Contador» es un rol común con «Revisar sueldos».
+- **RF-RS-46** `[OK]` **Lo que deja hacer «Emitir recibos de sueldo» pide confirmar con la huella** (RF-US-29). Ver, preparar,
+  corregir y aprobar no.
+- **RF-RS-47** `[OK]` **Los importes empiezan ocultos** cada vez que se abre la sección; el ojo de la cabecera los
+  muestra.
+- **RF-RS-48** `[OK]` **Actividad** guarda quién preparó, completó, corrigió, aprobó, emitió, anuló, mandó, marcó firmado o confirmó la escala,
+  y de qué período; descargar e imprimir no, como toda lectura (RF-AU-03). Sin importes, CUIL, correo ni motivo: de esos campos dice solo que cambiaron. El empleado
+  va por su número interno, como un cliente (RF-AU-14).
+- **RF-RS-49** `[OK]` **Nada queda en el dispositivo,** salvo el PDF que alguien descarga; al descargarlo en la compu
+  dice «Quedó en Descargas de esta compu».
+- **RF-RS-50** `[SI]` **Van en las copias de seguridad** (RF-CF-05), con su PDF y su logo, aunque no estén cifradas:
+  quien robe esa cuenta de Google ve los sueldos. **Condición:** la verificación en dos pasos en esa cuenta. `[OK]`
+  «Copias de seguridad», en Administración, lo dice: «Las copias llevan los recibos de sueldo. Tené activada la
+  verificación en dos pasos en esa cuenta de Google.»
+- **RF-RS-51** `[OK]` **Se guardan al menos 10 años.** Ninguna pantalla borra un emitido. Un borrador y un empleado sin
+  recibos emitidos se borran.
+- **RF-RS-52** `[OK]` **Privacidad** (RF-US-13) lo cuenta: qué datos del empleado se guardan, para qué, quién los ve, que
+  Google los transporta si se mandan por correo, y que no se borran antes de los 10 años.
+- **RF-RS-53** `[OK]` **Lo único que sale por Reportes o Costos fijos es lo que se anota ahí a mano:** Recibos no escribe
+  en Costos fijos ni en Caja. Pagar el sueldo se anota en Costos fijos, categoría «Sueldos», como hoy.
+
+## Módulos
+
+- **RF-RS-54** `[SI]` **Módulo reutilizable de recibos** (`src/modules/payslip/`), que no sabe nada de Ferrebress:
+  cálculo, valores, estados, número en letras y PDF.
+- **RF-RS-55** `[OK]` **El correo es otro módulo** (`src/modules/mailer/`, RF-CR-02), que no sabe qué es un recibo.

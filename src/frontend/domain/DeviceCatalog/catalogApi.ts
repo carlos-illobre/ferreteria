@@ -46,7 +46,7 @@ export const getFull = async (onProgress: (percent: number) => void): Promise<Fu
 
 // Only while the screen is visible (listenServerEvent closes the channel when hidden, RNF-14).
 export const onCatalogChanged = (listener: () => void): (() => void) =>
-  listenServerEvent("catalogChanged", listener);
+  listenServerEvent("catalogChanged", listener, { onMissed: listener });
 
 // RF-LP-19: a download cut by the connection goes on by itself when it comes back.
 export const whenOnline = (listener: () => void): void =>
