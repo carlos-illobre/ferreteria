@@ -54,5 +54,6 @@ test("RF-GE-05 RF-US-10: si no se puede mandar al salir, el aviso queda con «Re
   await confirmAndLeave(page);
   await expect(page.getByText(/^No se pudo confirmar «/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
-  await expect.poll(() => sent).toEqual([CONFIRM, SIGN_OUT]);
+  // Tried once more before the session closes, always with its key (S11 NEW-7).
+  await expect.poll(() => sent, { timeout: 20_000 }).toEqual([CONFIRM, CONFIRM, SIGN_OUT]);
 });

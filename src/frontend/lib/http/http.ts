@@ -2,7 +2,7 @@
 // an Idempotency-Key on every action, and failures as a typed HttpError. A feature's api.ts changes only its
 // body to use it. It also carries the device's measures (ADR-0024 §4): how long screens and saves take, and the
 // outages it sees; and on every action the instant the person first tried it (Acted-At, RF-AU-06).
-import { firstTries } from "./firstTries";
+import { firstTries, type FirstTry } from "./firstTries";
 import { HttpError, type HttpErrorKind } from "./HttpError";
 import { httpMetrics } from "./httpMetrics";
 import { httpSettings } from "./httpSettings";
@@ -128,6 +128,7 @@ const sentOnce = async <T>(path: string, sent: Sent, key: string): Promise<T> =>
   };
   const answer = await request<T>(path, { ...sent, headers });
   firstTries.forget(key);
+  httpSettings.onSaved?.(key);
   return answer;
 };
 
@@ -150,8 +151,15 @@ export const http = {
   // What a screen shows: GET /api/<feature>/<screen>.
   get: <T>(path: string): Promise<T> => request<T>(path, { method: "GET" }),
   // What the user does: POST /api/<feature>/<action> with the intention, as JSON.
-  post: <T>(path: string, body: unknown, key: string = crypto.randomUUID()): Promise<T> =>
-    sentOnce<T>(path, { ...jsonOf(body), mayConfirm: true }, key),
+  post: <T>(path: string, body: unknown, key: string = crypto.randomUUID()): Promise<T> => {
+    firstTries.note(key, path, body);
+    return sentOnce<T>(path, { ...jsonOf(body), mayConfirm: true }, key);
+  },
+  // One kept from another page (app/keptPosts.ts), as it was: its key makes the server do it once.
+  postAgain: async (key: string, first: FirstTry): Promise<void> => {
+    firstTries.resume(key, first);
+    await http.post(first.path, first.body, key);
+  },
   // An action whose body must never wait on the device (a key): if the server waits for a confirmation it fails at
   // once with confirm_needed, nothing asked; the caller has the person confirm with an empty action and sends it again.
   postUnkept: <T>(path: string, body: unknown): Promise<T> =>

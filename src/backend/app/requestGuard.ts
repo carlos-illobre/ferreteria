@@ -55,6 +55,8 @@ export const idempotency = createIdempotency<AppEnv>({
   dbOf: (c) => c.var.db,
   userIdOf: (c) => c.var.session.userId,
   nowOf: (c) => c.var.clock(),
+  // S11 NEW-7: what a device kept when the person left goes again when they come back, days later, and is done once.
+  keptMs: securityLimits.deviceTimeDaysBefore * 24 * 60 * 60 * 1000,
   freesKey: (error) => error instanceof AccessError && error.refusal.code === "confirm_needed",
   limits: {
     keyMax: securityLimits.idempotencyKeyLength,

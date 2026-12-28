@@ -27,9 +27,13 @@ obligatorio en el MVP: se puede quitar si es caro. Hay dos tipos de acción con 
 3. **Operaciones que crean registros:** el cliente muestra el resultado al instante, retiene el pedido
    **5 segundos** (lo que dura el aviso) y recién entonces lo manda; Deshacer lo descarta sin mandarlo.
    Si la pestaña se oculta o se cierra, lo pendiente se manda en ese momento (`fetch` con `keepalive`).
-   Con «Salir», lo pendiente se manda primero y después se cierra la sesión; si no se pudo mandar, queda su aviso con
-   «Reintentar», que sirve solo si vuelve a entrar la misma persona. Si entra otra cuenta, o la cuenta se da de baja,
-   lo pendiente se descarta sin mandarse: nunca sale a nombre de otra persona.
+   Con «Salir», lo pendiente **de todas las pestañas** se manda primero y después se cierra la sesión: cada operación sin
+   terminar tiene un turno compartido (`navigator.locks`, `src/frontend/app/turns.ts`) y la pestaña que cierra la sesión
+   lo espera, como mucho 5 segundos. Antes de mandarla se guarda en el dispositivo el pedido (dirección, cuerpo, clave,
+   hora y de qué cuenta es, `src/frontend/app/keptPosts.ts`) y se borra al guardarse. Lo que no se pudo mandar queda con
+   su aviso y «Reintentar», y se manda solo cuando esa misma cuenta vuelve a entrar en ese dispositivo, con la **misma
+   clave**: el servidor la recuerda 8 días y no lo hace dos veces; pasados 7, no sale solo y decide la persona. Si entra
+   otra cuenta, no lo ve ni lo manda; si la cuenta se da de baja, se descarta.
    Una sola función en el cliente, al lado de `saveWithUndo`.
 4. Si el envío diferido falla, aparece un aviso que no se cierra solo, con «Reintentar», aunque el
    usuario ya esté en otra tarea; lo pendiente queda en memoria mientras la aplicación esté abierta
@@ -42,6 +46,9 @@ obligatorio en el MVP: se puede quitar si es caro. Hay dos tipos de acción con 
 - **RNF-02:** ninguna pantalla aprobada cambia.
 
 ## Lo que se pierde
+- Lo que manda un archivo, o espera la respuesta de otra operación sin guardar, no se puede guardar en el dispositivo: si
+  al «Salir» no hay conexión, solo queda su aviso, en la pestaña donde la persona salió.
+- Un cobro que se manda días después cuenta en el día en que llega; la hora en que se hizo queda en la actividad.
 - Una operación hecha justo antes de que la laptop se apague de golpe (sin ocultar la pestaña) se pierde.
   Es raro y se ve al instante (la venta no figura en Ventas del día).
 - Durante esos 5 s, otro dispositivo todavía no ve la operación.

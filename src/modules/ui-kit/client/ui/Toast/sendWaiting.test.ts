@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sendWaiting } from "./sendWaiting";
 import { sendWithUndo, type SendWithUndo } from "./sendWithUndo";
 import { toastList } from "./toastList";
+import { toastSettings } from "./toastSettings";
+import { unsaved } from "./unsaved";
 import { waitingSends } from "./waitingSends";
 
 const operation = (name: string, send: (key: string) => Promise<unknown>): SendWithUndo => ({
@@ -46,6 +48,22 @@ describe("sendWaiting", () => {
     sendWithUndo(operation("Agua", async () => Promise.reject(new Error("offline"))));
     await sendWaiting();
     expect(texts()).toEqual(["No se pudo guardar «Agua»"]);
+  });
+
+  it("S11 NEW-7: one already on its way is waited for too, and the host heard of it until it was saved", async () => {
+    const holdWhile = vi.spyOn(toastSettings, "holdWhile");
+    let answer = (): void => undefined;
+    const send = vi.fn(() => new Promise<unknown>((resolve) => (answer = () => resolve({}))));
+    sendWithUndo(operation("Gas", send));
+    await vi.advanceTimersByTimeAsync(5000);
+    let settled = 0;
+    const count = (): void => void (settled += 1);
+    const both = [sendWaiting().then(count), holdWhile.mock.calls[0]?.[0].then(count)];
+    await vi.advanceTimersByTimeAsync(0);
+    expect([settled, unsaved().map(({ savedText }) => savedText)]).toEqual([0, ["Se guardó «Gas»"]]);
+    answer();
+    await Promise.all(both);
+    expect([settled, send.mock.calls.length, unsaved()]).toEqual([2, 1, []]);
   });
 
   it("ADR-0027 §3: with nothing waiting, it settles at once", async () => {

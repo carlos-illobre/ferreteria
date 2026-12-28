@@ -36,9 +36,7 @@ const leave = async (page: Page): Promise<void> => {
   const button = page.locator("section").getByRole("button", { name: "Salir" });
   await button.waitFor();
   await page.context().clearCookies();
-  const isAsked = page.waitForRequest(SIGN_OUT);
   await button.click();
-  await isAsked;
 };
 
 test("S11 UI-2 RNF-29: «Salir» en Configuración borra la venta y el catálogo, y saca a la otra pestaña sin la suya", async ({

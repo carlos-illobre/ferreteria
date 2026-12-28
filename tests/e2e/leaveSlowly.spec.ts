@@ -2,7 +2,7 @@
 // session is closed on the server nothing in this browser goes back in nor downloads the catalog with its costs; a
 // session left without network is closed as soon as there is one. With a session of its own for each test: it really signs out.
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { e2eOfflineLeaverToken, e2eSlowLeaverToken } from "./e2eSession";
+import { e2eOfflineLeaverToken, e2eSlowLeaverToken, e2eUnknownLeaverToken } from "./e2eSession";
 import { signedIn } from "./signedIn";
 
 const SIGN_OUT = "**/api/login/signOut";
@@ -89,4 +89,28 @@ test("S11 NEW-4: sin poder cerrar la sesión en el servidor, nadie vuelve a entr
   await other.evaluate(() => dispatchEvent(new Event("online")));
   await closed;
   expect((await other.request.get("/api/login/account")).status()).toBe(401);
+});
+
+test("S11 NEW-6: «Salir» antes de saber quién está: la respuesta que llega tarde no vuelve a entrar, y la sesión se cierra", async ({
+  page,
+  context,
+}) => {
+  let answer = (): void => undefined;
+  const isAnswered = new Promise<void>((resolve) => (answer = resolve));
+  await context.route("**/api/login/account", async (route) => {
+    await isAnswered;
+    await route.continue();
+  });
+  const asked = downloads(context);
+  await signedIn(page, "/sell", e2eUnknownLeaverToken);
+  await page.locator('button[aria-haspopup="menu"][data-tip]').first().click();
+  await page.getByRole("menuitem", { name: "Salir" }).click();
+  await isOut(page);
+  const closed = page.waitForResponse(SIGN_OUT);
+  answer();
+  await closed;
+  await page.waitForTimeout(1000);
+  await isOut(page);
+  expect(asked).toEqual([]);
+  expect((await page.request.get("/api/login/account")).status()).toBe(401);
 });

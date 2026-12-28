@@ -16,7 +16,11 @@ Lo que pasa igual en todas las pantallas: errores, conexión, versiones, cámara
 - **RF-GE-05** `[OK]` Si falla el guardado de una acción con Deshacer (RNF-08), que sale unos segundos
   después, aparece un aviso que no se cierra solo («No se pudo guardar el cobro de $ X») con
   «Reintentar», aunque el usuario ya esté en otra tarea. Lo pendiente queda en memoria mientras la
-  aplicación esté abierta. Cerrar la pestaña manda lo pendiente sin mostrar nada.
+  aplicación esté abierta. Cerrar la pestaña manda lo pendiente sin mostrar nada. **Al «Salir» no se pierde:** cada
+  pestaña manda lo suyo antes de que se cierre la sesión (hasta 5 segundos de espera por paso); lo que no se pudo
+  mandar se ve en el ingreso, con su aviso y «Reintentar», y queda guardado en ese dispositivo hasta que esa misma
+  cuenta vuelve a entrar ahí: entonces se manda solo, una sola vez. Lo mismo si entra otra cuenta sobre la sesión
+  vencida. Otra cuenta no lo ve ni lo manda.
 
 ## Cámara
 - **RF-GE-06** `[OK]` Si la cámara no se puede usar, la ventana de la cámara lo dice en lugar de la imagen,

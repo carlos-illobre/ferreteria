@@ -11,6 +11,7 @@ import { demoFrame } from "./demo/demoFrame";
 import { environment } from "./environment";
 import { watchInstallationLook } from "./installationLook";
 import { watchFrameAlerts } from "./frame/frameAlerts";
+import { keptPosts } from "./keptPosts";
 import { menuCounts } from "./menuCounts";
 import { restoreDeepLink } from "./restoreDeepLink";
 import { watchScreenErrors } from "./screenErrors";
@@ -19,6 +20,7 @@ import { session } from "./session";
 import { confirmAgain } from "./confirmAgain";
 import { screenPlace } from "./screenPlace";
 import { signInAgain } from "./signInAgain";
+import { holdWhile } from "./turns";
 
 // ADR-0041 §3: every request says which contract the app was built with (426 once the server drops it).
 httpSettings.apiVersion = apiVersion;
@@ -32,6 +34,10 @@ httpSettings.confirmAgain = confirmAgain;
 toastSettings.isCancelled = isCancelledRequest;
 // S5 UI-1: what waits or failed is of the screen it was done on (the list a screen opens from): it goes with it.
 toastSettings.placeOf = screenPlace;
+// S11 NEW-7: what the person was told was done is not lost when they leave: no tab closes the session before it is sent,
+// and what is kept on the device is forgotten once saved.
+toastSettings.holdWhile = holdWhile;
+httpSettings.onSaved = keptPosts.forget;
 // RF-AN-05: an uncaught error goes to Anomalías, from the first line on.
 watchScreenErrors(window);
 restoreDeepLink();

@@ -17,6 +17,7 @@ import { catalogReaders } from "@shared/catalog/catalogReaders";
 import type { SignedInAccount } from "@shared/login/types";
 import { answerConfirm } from "./confirmAgain";
 import { dropLost } from "./dropLost";
+import { keptPosts } from "./keptPosts";
 import { menuCounts } from "./menuCounts";
 import { screenReload } from "./screenReload";
 
@@ -48,7 +49,9 @@ const changedOnScreen = (before: WhoWasIn, isOther: boolean, now: ReadonlySet<Pe
 
 // What the one before left waiting: the sale in progress, a change of power to confirm, a save to retry and an
 // operation still waiting for its «Deshacer» (dropped unsent, never sent in the new one's name).
-const forgetOther = (): void => {
+const forgetOther = ({ email }: WhoWasIn): void => {
+  // S11 NEW-7: what they were told was done is theirs, for when they come back.
+  if (email !== "") keptPosts.keep(accountMark(email));
   forgetKeptSale();
   forgetKeptDrawing();
   answerConfirm(false);
@@ -67,7 +70,7 @@ const forgetLacking = (now: ReadonlySet<PermissionId>): void => {
 export const followAccount = (before: WhoWasIn, { account, permissions }: SignedInAccount): void => {
   const isOther = wasOnDevice(account.email) || wasOnScreen(before, account.email);
   const now = new Set(permissions);
-  if (isOther) forgetOther();
+  if (isOther) forgetOther(before);
   else forgetLacking(now);
   void catalogReader(canAny(now, catalogReaders), isOther);
   if (!changedOnScreen(before, isOther, now)) return;
