@@ -63,6 +63,15 @@ describe("a permission just lost", () => {
     expect(await storedFailures(app)).toHaveLength(1);
   });
 
+  it("S11, RF-AU-11: taken with the server's clock ahead, it excuses nobody until the clock catches up again", async () => {
+    const { app, ask, take } = await world(["anomalies.view", "anomalies.resolve"]);
+    app.setNow("2026-12-16T18:00:00.000Z");
+    expect((await take()).status).toBe(200);
+    app.setNow("2026-12-16T15:02:00.000Z");
+    expect(await ask("/api/anomalies/resolve")).toBe(403);
+    expect(await storedFailures(app)).toHaveLength(1);
+  });
+
   it("S5 UI-1: also when the route takes any of several and the one lost is not the first", async () => {
     const { app, ask, take } = await world(["anomalies.errors"]);
     await take();

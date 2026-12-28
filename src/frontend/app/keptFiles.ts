@@ -1,0 +1,42 @@
+// RF-AN-05, ADR-0036 §6 (S11 NEW-21): the service worker found that a file of the app kept in this browser was not the
+// published one, and did not use it: nothing is shown to the person, and Anomalías gets it as an error of the screen,
+// once per page, with the files' names. It waits for who is signed in, as every report (screenErrors.ts).
+import { effect, signal } from "@preact/signals";
+import { isSessionSimulated } from "@features/login/api";
+import { tell } from "@lib/http/tell";
+import type { ScreenErrorReport } from "@modules/anomalies/shared/screenErrorSchema";
+import { screenErrorPath } from "@shared/anomalies/screenErrorPath";
+import { buildVersion } from "./buildVersion";
+import { demoFrame } from "./demo/demoFrame";
+import { findScreen } from "./findScreen";
+import { session } from "./session";
+
+// «assets/index-Ab12Cd34.js» → «index.js»: with its hash, the name would be hidden as a key (redactText).
+const plainName = (file: string): string => file.replace(/^.*\//, "").replace(/-[\w-]{8}\./, ".");
+
+const reportOf = (files: string[]): ScreenErrorReport => ({
+  name: "ChangedFile",
+  message: "The app's files kept in this browser were not the published ones; they were not used",
+  screen: findScreen(location.pathname)?.path ?? "/",
+  frames: files
+    .slice(0, 10)
+    .map((file) => ({ file: "/sw.js", fn: plainName(file).slice(0, 80), line: 0, column: 0 })),
+  version: buildVersion,
+  cause: "error",
+});
+
+// worker: navigator.serviceWorker, where the service worker's messages arrive.
+export const watchKeptFiles = (worker: EventTarget): void => {
+  if (isSessionSimulated || demoFrame.isOn) return;
+  const changed = signal<string[]>([]);
+  worker.addEventListener("message", (event) => {
+    const { changedFile } = (event as MessageEvent<{ changedFile: string }>).data;
+    changed.value = [...changed.value, changedFile];
+  });
+  let isTold = false;
+  effect(() => {
+    if (isTold || !session.user.email || changed.value.length === 0) return;
+    isTold = true;
+    void tell(screenErrorPath, reportOf(changed.value));
+  });
+};

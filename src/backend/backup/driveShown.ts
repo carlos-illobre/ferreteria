@@ -54,22 +54,22 @@ const toSafekeepOf = (copies: KeptFile[]): DriveShown["toSafekeep"] => {
 
 const folderToMoveOf = async (
   db: Kysely<Database>,
-  environment: BackupEnvironment,
+  { environment, now }: { environment: BackupEnvironment; now: Date },
 ): Promise<DriveShown["folderToMove"]> => {
   const drive = await db.selectFrom("backup_drive").select("folder_id").executeTakeFirst();
-  if (!drive?.folder_id || (await lastGoodCopy(db))) return null;
+  if (!drive?.folder_id || (await lastGoodCopy(db, now))) return null;
   return { name: environment, url: `https://drive.google.com/drive/folders/${drive.folder_id}` };
 };
 
 export const driveShown = async (
   db: Kysely<Database>,
-  { settings, environment }: { settings: BackupSettingValues; environment: BackupEnvironment },
+  { settings, ...asked }: { settings: BackupSettingValues; environment: BackupEnvironment; now: Date },
 ): Promise<DriveShown> => {
   const copies = await keptCopies(db);
   return {
     kept: keptOf(copies),
     nextAnnualDeleted: nextAnnualOf(copies, settings),
     toSafekeep: toSafekeepOf(copies),
-    folderToMove: await folderToMoveOf(db, environment),
+    folderToMove: await folderToMoveOf(db, asked),
   };
 };

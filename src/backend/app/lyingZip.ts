@@ -10,6 +10,8 @@ interface Header {
 
 export interface LyingEntry {
   content: Uint8Array;
+  // What its own header calls it.
+  name?: string;
   isStored?: boolean;
   // Bit 3 of the header's flags: the sizes were not known yet.
   isStreamed?: boolean;
@@ -90,7 +92,7 @@ export const lyingZip = (
   let files = Buffer.alloc(0);
   let index = Buffer.alloc(0);
   entries.forEach((entry, at) => {
-    const { file, line } = written(entry, Buffer.from(`f${at}`), files.length);
+    const { file, line } = written(entry, Buffer.from(entry.name ?? `f${at}`), files.length);
     files = Buffer.concat([files, file]);
     index = Buffer.concat([index, line]);
   });
