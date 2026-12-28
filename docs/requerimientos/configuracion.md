@@ -47,7 +47,8 @@ Diseño técnico:
   tomada de forma consistente y comprobada antes de subirla, con una suma de control que se verifica después de
   subirla. Las tablas técnicas (métricas, tareas, sesiones e ingreso, llaves de acceso, avisos, el estado de las
   copias) van vacías: una base restaurada tiene todas sus tablas, pero todos vuelven a entrar y vuelven a registrar
-  el celular.
+  el celular. Las llaves de lo que se guarda sin internet sí van: sin ellas, lo que espera en un dispositivo no se podría
+  abrir (ADR-0060 §3).
 - **RF-CF-07** `[SI]` **Qué no lleva:** fotos (productos, logos, documentos), planillas y capturas de Sugerencias,
   porque se vuelven a sacar o a pedir; las fotos de ejemplo de la prueba de IA; los secretos y la configuración del
   servidor; el código y los parsers; los reportes; los registros. **Al restaurar en una máquina nueva**, lo que nombra

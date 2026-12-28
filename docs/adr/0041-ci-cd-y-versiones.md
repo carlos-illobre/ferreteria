@@ -49,8 +49,9 @@ anterior (se actualizan al abrir, ADR-0036).
      todo). Termina siempre en éxito o error (sin `paths-ignore`: un chequeo obligatorio salteado dejaría el
      PR esperando, y el despliegue espera la revisión). Con solo documentación corren formato, `pnpm checks`
      (enlaces, cabeceras…) y secretos; se saltean lint, tipos, auditoría, pruebas, build y peso, y `revisar`
-     acepta esos salteados. «Recorridos completos» saltea su
-     trabajo `recorrer`. Un PR compara su base con el commit de merge; un push a `main` compara el `main`
+     acepta esos salteados. «Recorridos completos» reparte
+     sus pruebas en dos partes, `recorrer (1)` y `recorrer (2)`, y con solo documentación saltea su trabajo
+     `recorrer`. Un PR compara su base con el commit de merge; un push a `main` compara el `main`
      anterior y además el commit de la imagen `:main` (punto 6): un commit de documentación que sigue a uno
      de código todavía no desplegado corre la revisión completa. Cada push a `main` tiene su corrida, que
      no se cancela.

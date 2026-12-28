@@ -9,6 +9,7 @@ const business = [
   "sell.charge",
   "products.view",
   "products.edit",
+  "lists.view",
   "lists.import",
   "count.save",
   "receive.save",

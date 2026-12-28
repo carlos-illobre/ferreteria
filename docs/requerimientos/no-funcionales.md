@@ -168,6 +168,18 @@ depende de él.
   ≤ 120 MB y menos de 2 ms de CPU por pedido en promedio; lo que el motor de contenedores agrega por
   aplicación, ≤ 20 MB; la imagen, ≤ 250 MB y como mucho dos guardadas; la base crece ≤ 10 MB por mes.
   Las imágenes subidas que ninguna fila usa se borran al día siguiente (ADR-0026 §7).
+- **RNF-33** `[OK]` **Un reloj del servidor mal puesto no rompe nada:**
+  - **No borra antes de tiempo.** Lo que se borra por su edad (la actividad, los errores revisados, las copias anuales,
+    las fotos sin confirmar, las imágenes sin usar y las respuestas guardadas para los reintentos) espera a que el reloj
+    pase sin saltos el tiempo que se guarda, hasta 30 días (`clockKnownDays`, `app/sureNow.ts`). Un salto es que el reloj
+    no coincida con el tiempo que pasó de verdad, medido por la máquina; apagada hasta un día no cuenta. Vale igual
+    aunque nadie use la aplicación. Un salto de un día o más queda en Anomalías, una vez, como un error inesperado del
+    servidor (RF-AN-05), para corregirlo mucho antes.
+    *Límites conocidos:* con el reloj adelantado más de 30 días seguidos sin que nadie lo corrija, lo que se guarda años
+    se borra antes; y con la máquina apagada menos de un día, un adelanto menor a un día no se nota.
+  - **No alarga las sesiones** ni los desbloqueos del celular cuando el reloj vuelve: los de entonces terminan para siempre
+    la primera vez que se ven (`clockToleranceMinutes`).
+  - **No frena ni repite las copias** (ADR-0048 §6), y nunca saca la más reciente.
 - **RNF-32** `[SI]` **Preproducción no molesta a producción en la máquina compartida** (ADR-0057 §3): su usuario y su
   contenedor, con los mismos topes de memoria y CPU que producción y una sola instancia; nada residente fuera del
   contenedor ni nada que corra por reloj; una sola base de antes guardada; antes de restaurar comprueba que quede el
@@ -181,6 +193,10 @@ depende de él.
     una pendiente que deja de poder leerse se descarta sola al arrancar y su anomalía se cierra.
   - Cuerpos de los pedidos: todo texto tiene largo máximo, todo número un mínimo y un máximo finitos y toda
     lista un máximo de elementos.
+  - Lo que puede guardar cualquiera que entra, sin un permiso, tiene un tope por cuenta y hora: **120** cambios de las
+    preferencias y **120** de los atajos, **20** sugerencias, **40** capturas (y **100** por día), y **20** huellas puestas o
+    registradas cada **10 minutos**.
+    Pasado el tope no se guarda (429), y quien insiste queda en Anomalías.
 
 ## RNF-20 — Supuestos medidos
 

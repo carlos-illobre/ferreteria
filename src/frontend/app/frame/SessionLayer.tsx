@@ -2,6 +2,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Empty, Gate, Icon, showToast, useViewport } from "@modules/ui-kit/client/ui/index";
+import { restartEvents } from "@lib/events/listenServerEvent";
 import { getGoogleSignIn } from "@features/login/api";
 import { useSignInCode } from "@features/login/components/useSignInCode";
 import { fingerprintSignIn } from "@features/login/fingerprintSignIn";
@@ -22,9 +23,11 @@ const places = {
 const placeText = (): string => places[environment.band.value ?? "usual"];
 
 // The gate goes once the account is known, and the requests that were waiting go again (app/signInAgain.ts). Whoever
-// came in may be someone else (another phone approved the code): the frame shows who, and what waited is dropped.
+// came in may be someone else (another phone approved the code): the frame shows who, and what waited is dropped. The
+// event channel closed with the session: it opens again (ADR-0030 §1).
 const signedIn = async (): Promise<void> => {
   await session.load();
+  restartEvents();
   frameAlerts.isSessionExpired.value = false;
   showToast({ text: "Listo: entraste de nuevo", isOk: true, icon: "fingerprint" });
 };

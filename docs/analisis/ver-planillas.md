@@ -125,11 +125,11 @@ todos. El responsable aprobó una aparte:
 | Riesgo | Cómo se evita |
 |---|---|
 | Archivo hostil: un zip que se infla, uno que cuelga o llena la memoria | La lectura de hoy: proceso aparte, sin secretos a mano, 256 MB y 30 s, de a una por vez. Pasa cada vez que se abre, no solo al importar |
-| Abrir muchas veces para cargar el servidor | Dos pedidos de la misma planilla comparten la lectura; las demás hacen fila; vale el tope de pedidos por cuenta. Una lectura larga hace esperar a una importación |
+| Abrir muchas veces para cargar el servidor | Dos pedidos de la misma planilla comparten la lectura; las demás hacen fila, y cada cuenta espera como mucho tres. Una lectura larga hace esperar a una importación |
 | Código en una celda (`<img onerror=…>`) | Las celdas son texto y se dibujan como texto, nunca como HTML. Una prueba abre una planilla con eso |
 | Texto que se da vuelta para engañar | `ForeignText`, la pieza que ya se usa con textos de otros |
 | Fórmulas (`=HYPERLINK(…)`) | No se calculan ni se siguen: viaja el resultado como texto. No hay enlaces que se toquen |
-| Una respuesta enorme | Topes de columnas, de celdas y de largo de cada texto; lo que pasa dice «No se pudo abrir», con «Descargar» |
+| Una respuesta enorme | Topes de hojas, filas, celdas y letras de todo el archivo, contados en el proceso aparte antes de contestar; lo que pasa dice «No se pudo abrir» |
 | Pedir la planilla de otro archivo | Se pide por el id de la planilla, nunca por un nombre de archivo; el permiso se controla en cada pedido |
 | Precios a la vista de un cliente | El ojito los tapa (RF-VP-15) |
 | Queda en una computadora compartida | `no-store`, sin guardar en el dispositivo, y se va con «Salir» |

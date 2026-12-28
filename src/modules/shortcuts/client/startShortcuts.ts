@@ -18,6 +18,8 @@ export interface ShortcutsSetup {
   row: () => Element | null;
   // Alt is down; []: it is up.
   showKeys: (keys: ShownKey[]) => void;
+  // It starts again with Alt still down, as the stop before said: the letters are shown at once.
+  isAltHeld?: boolean;
 }
 
 // Alt alone. With Ctrl it is AltGr.
@@ -58,8 +60,8 @@ const createOnKeyDown = (
   };
 };
 
-// Returns how to stop.
-export const startShortcuts = (setup: ShortcutsSetup): (() => void) => {
+// Returns how to stop, which says whether the letters were shown.
+export const startShortcuts = (setup: ShortcutsSetup): (() => boolean) => {
   const listening = new AbortController();
   const { signal } = listening;
   const { act, shownNow } = createActive(setup, signal);
@@ -93,8 +95,11 @@ export const startShortcuts = (setup: ShortcutsSetup): (() => void) => {
   addEventListener("keydown", createOnKeyDown(setup, { act, show, isBrowsers }), { signal, capture: true });
   addEventListener("keyup", onKeyUp, { signal, capture: true });
   addEventListener("blur", altIsUp, { signal });
+  if (setup.isAltHeld) show();
   return () => {
     listening.abort();
+    const wasShown = isShown;
     hide();
+    return wasShown;
   };
 };

@@ -14,6 +14,13 @@ const expected: ColumnKinds<AppTables> = {
   },
   database_id: { id: "text", file_ref: "text" },
   daily_run: { day: "text", started_at: "text" },
+  sure_clock: {
+    id: "text",
+    seen_at: "text",
+    boot_id: "text",
+    uptime_s: "integer",
+    steady_s: "integer",
+  },
   audit_chain_check: {
     id: "text",
     checked_at: "text",

@@ -29,6 +29,9 @@ export const securityLimits = {
   phoneSessionDays: 30,
   // RF-US-09: days the server keeps a computer's session at most.
   computerSessionDays: 7,
+  // RF-US-05, RF-US-09: minutes the server's clock may be corrected backwards without ending the sessions opened, or the
+  // phones unlocked, just before; with more left than they last, they are of a clock that was ahead, and end.
+  clockToleranceMinutes: 5,
   // RF-US-29, ADR-0047 §8: minutes a confirmation of who acts lets this session change power.
   confirmationMinutes: 5,
   // RF-US-33: minutes after signing in with Google in which a session may register a fingerprint.
@@ -56,8 +59,23 @@ export const securityLimits = {
   sheetReaderMb: 256,
   // RNF-30: seconds the sheet reader may take.
   sheetReaderSeconds: 30,
-  // RNF-30, RNF-20: rows a sheet may have.
+  // RNF-30, RNF-20: rows a file may have, over all its sheets.
   sheetRows: 100_000,
+  // RNF-30: sheets a file may have.
+  sheetTabs: 100,
+  // RNF-30: cells a file may have, over all its sheets, the empty ones between two filled too (50,000 products in 15
+  // columns are 750,000).
+  sheetCells: 2_000_000,
+  // RNF-30: letters of all the cells of a file together (50,000 products in 15 columns are about 8 million): the same
+  // text repeated takes little in the file and a lot once read.
+  sheetLetters: 20_000_000,
+  // RNF-30, ADR-0059 §6: columns of a sheet that is opened to be seen.
+  sheetColumns: 200,
+  // RNF-30, ADR-0059 §6: letters shown of one cell; the rest is cut.
+  sheetCellLetters: 1000,
+  // RNF-30: sheets one account may have waiting to be read, over all its devices: they are read one at a time, so nobody
+  // keeps the rest waiting behind theirs.
+  sheetsPerAccount: 3,
   // RF-LP-02, RF-LP-17: rows of each sheet that the anonymized sample in the public issue keeps.
   publicSampleRows: 50,
 
@@ -71,6 +89,18 @@ export const securityLimits = {
   diagramsTotalBytes: 25 * mib,
   // RF-PN-13, S6 SRV-2: diagrams there may be at once, so the list Procesos reads stays small.
   diagramsMax: 500,
+
+  // RNF-30, S11 SRV-1: what anyone who signs in may save without a permission, by account and hour, so nobody fills the
+  // disk nor the backups: each kind of save of Configuración (preferences, shortcuts), the reports sent and their captures.
+  savesPerAccountHour: 120,
+  reportsPerAccountHour: 20,
+  capturesPerAccountHour: 40,
+  // Each weighs up to photoBytes: by the hour alone, an account could still save almost 5 GB a day.
+  capturesPerAccountDay: 100,
+  // S11 SRV-1: the same for the fingerprints an account puts (to unlock, confirm, let a computer in) or registers.
+  fingerprintsPerAccount: 20,
+  // S11 SRV-6: minutes those are counted in; the screen says «Esperá unos minutos», so never more than a few.
+  fingerprintMinutes: 10,
 
   // RF-US-26: roles in the whole system.
   roles: 100,
@@ -150,6 +180,14 @@ export const securityLimits = {
   backupClosingFallbackTime: { hour: 23, minute: 0 },
   // S5 SRV-6: after the copies' timer fails (the database locked), the minutes until it tries again.
   backupTimerRetryMinutes: 5,
+  // RF-CF-09, RNF-33: the least minutes that must really pass between two copies (or two tests) of the timer, whatever
+  // asked for them; twice as many each time that happens again in a row, up to a day: a timer that went mad never fills
+  // Drive nor pushes the good copies out.
+  backupFloorMinutes: 30,
+
+  // RNF-33: days without a jump the server's clock must have gone before anything kept for longer is deleted by its age: one
+  // gone ahead would delete it for good before its time.
+  clockKnownDays: 30,
 
   // RF-AU-16: the activity settings of Administración may only move within these bounds, so a stolen session with
   // audit.manage cannot erase the record nor stop checking it.

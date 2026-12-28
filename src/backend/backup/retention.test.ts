@@ -5,11 +5,15 @@ import { backupSettingValues } from "@shared/backup/backupSettingValue";
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import type { BackupCopyKind } from "@shared/backup/types";
 import { copyKindOf, pastDays, type CopyRequest, type PastRun } from "./copyKind";
-import { keepOf, surplusOf, type KeptCopy } from "./retention";
+import { keepOf, surplusOf as surplusAt, type KeptCopy } from "./retention";
 
 const production = backupSettingValues({}, "produccion");
 const tests = backupSettingValues({}, "pruebas");
 const dayMs = 86_400_000;
+// With the clock right, it is sure.
+type Sorting = Omit<Parameters<typeof surplusAt>[1], "sure">;
+const surplusOf = <C extends KeptCopy>(copies: readonly C[], sorting: Sorting): C[] =>
+  surplusAt(copies, { ...sorting, sure: sorting.now });
 // 11:00, 13:00 and 15:00 in Argentina, then the closing copy at 20:15.
 const schedule: [CopyRequest, number][] = [
   ["frequent", 14 * 60],
