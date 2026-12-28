@@ -44,6 +44,12 @@ const showsActivityText = async (page: Page): Promise<void> => {
   for (const text of [paragraph, ...items]) await expect(page.getByText(text, { exact: true })).toBeVisible();
 };
 
+// RF-US-13: what is deleted with an account taken away, as the requirement quotes it.
+const removedAccountText = (): string => {
+  const doc = readFileSync(new URL("../../docs/requerimientos/usuarios.md", import.meta.url), "utf8");
+  return (/texto aprobado: «([^»]+)»/.exec(doc)?.[1] ?? "").replace(/\s+/g, " ");
+};
+
 const showsBackupsText = async (page: Page): Promise<void> => {
   await page.goto("/privacidad");
   const text = backupsText();
@@ -73,6 +79,12 @@ test("RF-US-13: el enlace «Privacidad» del ingreso lleva a la página", async 
   await page.getByRole("link", { name: "Privacidad" }).click();
   await expect(page).toHaveURL(/\/privacidad$/);
   await expect(page.getByText("Última actualización:")).toBeVisible();
+});
+
+test("RF-US-13 CU-01: dice qué se borra al quitar una cuenta, con el texto aprobado", async ({ page }) => {
+  await page.goto("/privacidad");
+  expect(removedAccountText()).toContain("sus atajos");
+  await expect(page.getByText(removedAccountText())).toBeVisible();
 });
 
 test("RF-US-13 CU-20: dice dónde van las copias de seguridad y cuánto se guardan, con el texto aprobado", async ({
