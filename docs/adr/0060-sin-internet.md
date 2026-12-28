@@ -109,7 +109,8 @@ Al entrar la misma persona salen solas y después dice cuántas y por cuánto, c
 venta que no reconoce se anula como cualquier otra.
 
 ### 9. El módulo
-`src/modules/offline-queue/{shared,client,server,migrations}`, sin librerías nuevas ni nada de Ferrebress.
+`src/modules/offline-queue/{shared,client,server,migrations}`, sin librerías nuevas ni nada de Ferrebress. Solo para
+probarlo, `fake-indexeddb` (Apache 2.0, sin dependencias): la base del navegador, en Node.
 
 | El módulo | La aplicación |
 |---|---|
