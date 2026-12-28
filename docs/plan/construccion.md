@@ -18,7 +18,7 @@
   «Diagramas BPMN» (W1 a W10, D10 y S6) y, de «Todo número se configura en Administración», F1 (los números de
   seguridad en su archivo).
 - **Planificada, pendiente:** «Preproducción» (Y1 a Y3 y S7).
-- **En marcha:** «Teclado» (J1 a J9, Z1 a Z6 y S11).
+- **En marcha:** «Teclado» (J1 a J9, Z1 a Z6 y S11) y «Sin internet», etapa 1 (SC1 a SC7 y S13).
 
 ## Cómo está armado
 
@@ -3404,6 +3404,163 @@ graph LR
   en otra pestaña. NEW-8 y NEW-9 (bajas): una respuesta tardía de «Salir» borraba la sesión de quien entraba después, y los
   navegadores sin turnos entre pestañas.
 - **A mano, el responsable, en la notebook del local:** la prueba de teclas y usar la aplicación solo con el teclado.
+
+### Ampliación: ver las planillas
+
+Pedida por el responsable (CU-27, RF-VP-01 a RF-VP-31, [ADR-0059](../adr/0059-ver-planillas.md)). Sigue el proceso de una
+ampliación (Constitución 2.4): análisis, diseño y aspecto aprobados.
+
+**Todas las tarjetas de esta ampliación:**
+- Cada prueba cita el RF, CU o sección del ADR de su tarjeta y se escribe antes que el código. La cobertura queda en 100 %.
+- **Las planillas de las pruebas y las capturas son inventadas.** Las tres muestras de `docs/analisis/muestras/` se usan
+  solo en pruebas del servidor.
+- **El aspecto está aprobado** (`docs/ux/lineamientos.md`, «La planilla de un proveedor»). Lo que se vea distinto frena antes
+  del PR; Roles y Planillas con solo «Ver las planillas» llevan capturas propias (VP2).
+
+```mermaid
+graph LR
+  VP1 --> VP2 --> VP3 --> VP4 --> VP5 --> VP6 --> VP7 --> S12
+```
+
+Van en fila: VP4 a VP7 tocan la misma pantalla. Cada una deja algo que ya sirve.
+
+**VP1 · Leer el archivo para verlo** (RF-VP-07, RF-VP-14, RF-VP-29, RNF-30; ADR-0059 §1, §2 y §6) — M · pendiente
+- **Depende de:** —
+- **Lee:** ADR-0059 §1, §2 y §6; [analisis/ver-planillas.md](../analisis/ver-planillas.md) §6; ADR-0025, ADR-0043 §5.
+- **Dueña de:** en `src/backend/app/`, la lectura para ver, que comparte con `readBook` el proceso aparte, la fila de espera
+  y los topes; los topes nuevos en `securityLimits`.
+- **Pruebas:** una planilla inventada por cada forma de la lista de `analisis/ver-planillas.md` §9.
+
+**VP2 · El permiso «Ver las planillas»** (RF-VP-05, RF-VP-30, RF-VP-31, RF-US-16, RF-US-22; ADR-0059 §7) — S · pendiente
+- **Depende de:** VP1 (solo para ir en fila).
+- **Dueña de:** `lists.view` en `src/shared/lists/permissions.ts` y en `permisos.md`, qué manda
+  `GET /api/lists/lists` a quien solo mira, la entrada del menú y Planillas sin lo de importar.
+- **Pruebas:** un rol con `lists.import` queda con los dos y uno sin él no cambia; con `lists.view` solo, importar,
+  descargar y el historial contestan 403.
+- **Cambio visible:** capturas de Roles y de Planillas para ese empleado, antes del PR.
+
+**VP3 · El pedido de la planilla** (RF-VP-03 a RF-VP-06, RF-VP-08, RF-VP-09, RF-VP-25, RF-VP-28; ADR-0059 §3 y §4) — M · pendiente
+- **Depende de:** VP2.
+- **Dueña de:** `GET /api/lists/sheetView/:id`, su contrato en `src/shared/lists/`, el encabezado, la columna del nombre y la
+  unión de cada fila con su producto.
+- **Pruebas:** en las tres muestras, cada producto que lee su lector queda unido a su fila; la prueba corre con cada lector
+  registrado. Sin permiso, 403; una planilla que no está, 404; dañada, 422; nada en la actividad.
+
+**VP4 · La planilla en la computadora** (RF-VP-01, RF-VP-02, RF-VP-07 a RF-VP-15, RF-VP-26, RF-VP-27, RF-VP-29; ADR-0059 §5) — L · pendiente
+- **Depende de:** VP3.
+- **Dueña de:** la ruta `/lists/sheet/:id`, «Ver» en Planillas (computadora) y la pantalla: hojas, encabezado fijo, solo las
+  filas a la vista, moverse con el teclado, el ojito.
+- **Pruebas:** visuales de las formas aprobadas; de punta a punta, abrir una planilla importada y una pendiente.
+
+**VP5 · La planilla en el celular** (RF-VP-01, RF-VP-12; RNF-06) — S · pendiente
+- **Depende de:** VP4.
+- **Dueña de:** «Ver» en Planillas (celular), la descripción fija, dónde se abre y las hojas en un desplegable.
+- **Pruebas:** nada fuera del recuadro se corre de costado, de 360 a 430 de ancho.
+
+**VP6 · Buscar en la planilla** (RF-VP-16 a RF-VP-20, RF-VP-26) — M · pendiente
+- **Depende de:** VP5.
+- **Dueña de:** la búsqueda, las marcas, «3 de 12», «Ver solo esas filas» y Ctrl + F.
+- **Pruebas:** el store completo; de punta a punta, solo con el teclado; 50.000 filas dentro de `time.search`.
+
+**VP7 · El producto de la fila** (RF-VP-21 a RF-VP-25) — M · pendiente
+- **Depende de:** VP6.
+- **Dueña de:** el panel de la fila, con el producto del catálogo del dispositivo.
+- **Pruebas:** el precio y el stock son los de la ficha; dos productos en una fila; una fila que no es un producto; sin
+  permiso para ver productos, solo la fila.
+
+**S12 · Auditoría de seguridad de ver las planillas** (Constitución 2.4.4) — S · pendiente
+- **Depende de:** VP7.
+- **Lee:** ADR-0059, CU-27 y el código que agregaron o cambiaron VP1 a VP7.
+- **Cómo:** dos agentes que no construyeron la ampliación, a la vez:
+  - **servidor:** archivos hostiles que se abren muchas veces, topes, memoria, la fila de espera compartida con importar,
+    los dos permisos, y qué se manda de lo oculto y a quien solo mira;
+  - **pantallas:** celdas con HTML o con marcas que dan vuelta el texto, lo que queda en el dispositivo, el ojito.
+  Hallazgos `SRV-n` y `UI-n`, con gravedad y cómo reproducirlos.
+- **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
+  aceptó de forma explícita.
+
+### Ampliación: sin internet
+
+Pedida por el responsable (CU-25, RF-SC-01 a RF-SC-35, [ADR-0060](../adr/0060-sin-internet.md)). Análisis, diseño y capturas
+aprobados. Estas tarjetas son la **etapa 1: buscar y vender en la computadora**, sin cuenta corriente ni elegir cliente. Las
+otras etapas ([análisis §11](../analisis/sin-internet.md#11-etapas)) se planifican después de usarla un tiempo.
+
+**Todas las tarjetas de esta ampliación:**
+- Cada prueba cita el RF, CU o sección del ADR de su tarjeta y se escribe antes que el código. La cobertura queda en 100 %.
+- **Nada que deje una venta en el dispositivo llega a `main` antes** de que el *service worker* compruebe los archivos que
+  sirve (ADR-0060 §11).
+- **La función queda apagada hasta SC7:** la enciende la preferencia, y la preferencia recién existe ahí. Hasta entonces,
+  cobrar es lo de hoy.
+- **El módulo no sabe nada de Ferrebress** (RF-SC-31).
+- **El aspecto está aprobado** (`docs/ux/lineamientos.md`, «Sin internet»). Lo que se vea distinto frena antes del PR.
+
+```mermaid
+graph LR
+  SC1 --> SC5
+  SC2 --> SC3 --> SC4 --> SC7
+  SC3 --> SC5 --> SC6 --> SC7 --> S13
+```
+
+**Paralelización:** SC1 y SC2 comparten solo el contrato, que va en SC1: SC2 lo toma de ahí.
+
+**SC1 · El módulo en el dispositivo: guardar, cifrar y ordenar** (RF-SC-09, RF-SC-18, RF-SC-21, RF-SC-31; ADR-0060 §2, §3, §6 y §9) — M · pendiente
+- **Depende de:** —
+- **Lee:** ADR-0060; `src/modules/request-guard/README.md` como ejemplo de módulo.
+- **Dueña de:** `src/modules/offline-queue/{shared,client}` y su README: el contrato (lo que viaja y lo que contesta el
+  servidor), cifrar, el almacén en IndexedDB, la llave partida, la hora y la entrada vacía de «Deshacer».
+- **Pruebas:** dos pestañas no repiten el orden; una entrada rota no frena a las demás; recargar conserva la llave y
+  «Salir» la mata; reloj adelantado, atrasado y cambiado en el medio.
+
+**SC2 · El módulo en el servidor: llaves, abrir y contestar** (RF-SC-13, RF-SC-16, RF-SC-17, RF-SC-20, RF-SC-22; ADR-0060 §3 a §5) — M · pendiente
+- **Depende de:** SC1 (el contrato).
+- **Dueña de:** `src/modules/offline-queue/{server,migrations}`: las tablas de llaves y de operaciones registradas, y los pasos
+  de ADR-0060 §5 que no saben del negocio.
+- **Pruebas:** una por fila de ADR-0060 §5; la misma entrada dos veces a la vez se registra una; lo que falla en el medio no
+  deja nada.
+
+**SC3 · Registrar una venta hecha sin internet** (RF-SC-15, RF-SC-16, RF-SC-18, RF-SC-19, RF-PR-13, RF-AN-03; ADR-0060 §5) — M · pendiente
+- **Depende de:** SC2.
+- **Dueña de:** `src/backend/offline/` (rutas de la llave y del envío), la operación `sale` en `src/backend/sell/`, sus
+  anomalías, la marca en Actividad y las tablas del módulo en las copias de seguridad.
+- **Pruebas:** la venta queda en su día y su hora, al precio cobrado; precio cambiado, producto que no está, permiso
+  perdido, caja cerrada, otro día, hueco en el orden; una copia restaurada no pierde ni repite.
+
+**SC4 · Revisar en Anomalías** (RF-SC-16; ADR-0060 §5 y §10) — S · pendiente
+- **Depende de:** SC3.
+- **Dueña de:** el tipo «Sin internet» en Anomalías, «Registrar igual» y «No registrar».
+- **Pruebas:** «Registrar igual» vuelve a comprobar todo; dos personas a la vez la registran una sola vez; visuales.
+
+**SC5 · Abrir y recargar sin red** (RF-SC-04, RF-SC-06, RF-SC-10, RF-SC-11, RF-SC-32; ADR-0060 §2 y §7) — M · pendiente
+- **Depende de:** SC1 y SC3.
+- **Dueña de:** la copia para abrir, quién está adentro sin servidor (`app/session.ts`), la detección del corte y el tope de
+  horas, con su parámetro en Administración.
+- **Pruebas, de punta a punta con el *service worker* puesto:** recargar sin red deja vender; otra cuenta no abre la copia;
+  pasado el tope no se cobra.
+
+**SC6 · Cobrar por el camino nuevo y mandar** (RF-SC-07, RF-SC-08, RF-SC-13, RF-SC-14, RF-SC-34; ADR-0060 §1 y §4) — M · pendiente
+- **Depende de:** SC5.
+- **Dueña de:** «Cobrar» en `features/sell/actions/`, cuándo se manda y el catálogo al día después de mandar.
+- **Pruebas, de punta a punta:** la respuesta que se pierde; el navegador matado después de «Cobrado»; dos pestañas;
+  «Deshacer»; el servidor que contesta 502 o tarda; el día siguiente con otra sesión.
+
+**SC7 · Lo que se ve, y encenderla** (RF-SC-02, RF-SC-03, RF-SC-12, RF-SC-20, RF-SC-23, RF-SC-24, RF-SC-26, RF-SC-33 a RF-SC-35; ADR-0060 §10) — M · pendiente
+- **Depende de:** SC4 y SC6.
+- **Dueña de:** la preferencia y su tarjeta en Configuración, las franjas, la lista de guardadas, «Salir», el ingreso,
+  escanear, lo que se apaga en un corte y el texto de Privacidad, que aprueba el responsable.
+- **Pruebas:** visuales de las capturas aprobadas; de punta a punta, un corte entero de CU-25, con el cierre y el otro día.
+
+**S13 · Auditoría de seguridad de sin internet** (Constitución 2.4.4) — S · pendiente
+- **Depende de:** SC7.
+- **Lee:** ADR-0060, CU-25, [análisis §4](../analisis/sin-internet.md#4-seguridad) y el código que agregaron o cambiaron SC1 a SC7.
+- **Cómo:** dos agentes que no construyeron la ampliación, a la vez:
+  - **servidor:** entradas plantadas, repetidas, cambiadas de orden, de otra cuenta o con la hora mentida; topes; una copia
+    restaurada; «Registrar igual» como atajo;
+  - **pantallas:** quien se sienta en ese navegador antes, durante y después; la llave en pestañas duplicadas o restauradas;
+    «Salir»; lo que queda en el dispositivo.
+  Hallazgos `SRV-n` y `UI-n`, con gravedad y cómo reproducirlos.
+- **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
+  aceptó de forma explícita. **Además, a mano y en el local:** lo de [análisis §12](../analisis/sin-internet.md#12-qué-probar-en-el-local-antes-de-construir)
+  y una hora con internet cortado.
 
 ## Acciones del responsable
 

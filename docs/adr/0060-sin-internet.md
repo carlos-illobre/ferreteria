@@ -1,6 +1,6 @@
 # ADR-0060 — Sin internet: lo cobrado se guarda cifrado en el dispositivo y el servidor lo registra al volver
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (diseño)
 - **Fecha:** 2026-12-28
 - **Requerimientos relacionados:** RF-SC-01 a RF-SC-35, CU-25; RF-GE-03, RF-GE-05, RF-PR-13, RF-US-05, RF-US-10, RF-AU-06,
   RF-AN-03; RNF-12, RNF-14, RNF-15, RNF-28, RNF-29; ADR-0027, ADR-0028, ADR-0029, ADR-0031, ADR-0036, ADR-0050, ADR-0052
