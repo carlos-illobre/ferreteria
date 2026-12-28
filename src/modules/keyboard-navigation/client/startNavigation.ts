@@ -1,8 +1,12 @@
 // ADR-0058 §2: the arrows. They move the mark through the menu, the tabs and the rows while the text cursor stays in its
 // box (RF-TE-03); Enter opens what is marked, and nothing else (RF-TE-12); Esc takes the mark away (RF-TE-09). Whatever
-// moves the cursor or writes takes it away too, so Enter is never of two things at once (RF-TE-11).
+// moves the cursor or writes takes it away too, so Enter is never of two things at once (RF-TE-11). A held key, or a barcode reader that types, presses nothing twice
+// (RF-TE-13, RF-TE-14), and with a window open Tab stays inside it (RF-TE-08).
 import { isKeyOfField } from "./boxes";
 import { mark, marked, openMarked, unmark } from "./marks";
+import { createOneAction } from "./oneAction";
+import { keepTabInside } from "./tabInside";
+import { watchWindows } from "./windows";
 import { type ArrowKey, nextMark } from "./zones";
 
 export interface NavigationSetup {
@@ -36,17 +40,24 @@ const onEscape = (event: KeyboardEvent): void => {
 // After the page: a key someone already used is not the navigation's.
 const onKey = (event: KeyboardEvent): void => {
   const { key } = event;
-  if (event.defaultPrevented || !isPlain(event)) return;
+  if (event.defaultPrevented) return;
+  keepTabInside(event);
+  if (!isPlain(event)) return;
   if (isArrow(key)) onArrow(event, key);
   if (key === "Escape") onEscape(event);
+};
+
+// Nobody else gets the key.
+const take = (event: KeyboardEvent): void => {
+  event.preventDefault();
+  event.stopImmediatePropagation();
 };
 
 // Before the page: the Enter of the mark reaches neither the box nor the button that has the cursor.
 const onEnter = (event: KeyboardEvent): void => {
   const element = marked();
   if (event.key !== "Enter" || !isPlain(event) || !element) return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
+  take(event);
   openMarked(element);
 };
 
@@ -56,13 +67,22 @@ export const startNavigation = ({ isOn }: NavigationSetup): Navigation => {
   const whenOn = (handle: (event: KeyboardEvent) => void) => (event: KeyboardEvent) => {
     if (isOn()) handle(event);
   };
-  addEventListener("keydown", whenOn(onEnter), { signal, capture: true });
+  const isExtra = createOneAction();
+  const windows = watchWindows(isOn);
+  const onFirst = (event: KeyboardEvent): void => {
+    windows.setByKey(true);
+    if (isExtra(event)) take(event);
+    else onEnter(event);
+  };
+  addEventListener("keydown", whenOn(onFirst), { signal, capture: true });
   addEventListener("keydown", whenOn(onKey), { signal });
   for (const moved of ["mousedown", "input", "focusin"])
     addEventListener(moved, unmark, { signal, capture: true });
+  addEventListener("mousedown", () => windows.setByKey(false), { signal, capture: true });
   return {
     stop: () => {
       listening.abort();
+      windows.stop();
       unmark();
     },
     marked,

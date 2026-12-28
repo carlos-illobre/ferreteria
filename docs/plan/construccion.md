@@ -3294,7 +3294,7 @@ graph LR
 - **Pruebas:** las de la base que siguen valiendo; Enter es de uno solo (con algo marcado y el foco en un botón, un solo
   clic); Tab, un clic y escribir sacan la marca; Enter en una caja vacía sin nada marcado no hace nada.
 
-**J3 · Una tecla, una vez, y adentro de la ventana** (RF-TE-08, RF-TE-10, RF-TE-13, RF-TE-14; ADR-0058 §2) — S · pendiente
+**J3 · Una tecla, una vez, y adentro de la ventana** (RF-TE-08, RF-TE-10, RF-TE-13, RF-TE-14; ADR-0058 §2) — S · hecha
 - **Depende de:** J2.
 - **Dueña de:** en el módulo, `oneAction` y `tabInside`.
 - **Pruebas:** Enter y la barra mantenidos sobre un botón y sobre la marca; un Enter pegado a otros caracteres; Tab da la
