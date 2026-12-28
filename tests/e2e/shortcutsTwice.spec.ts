@@ -25,6 +25,12 @@ for (const gap of [120, 300])
 test("RF-TE-13: Ventas del día: Alt + P twice opens the count of the cash and does not close it", async ({
   page,
 }) => {
+  // Not closed yet, although another test closed it.
+  await page.route("**/api/sales/sales", async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    await route.fulfill({ response, json: { ...data, day: { ...data.day, close: null } } });
+  });
   await openKeyboard(page, "/sales");
   const sent = await refuseSaves(page);
   await page.keyboard.press("Alt+p");
