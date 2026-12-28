@@ -113,6 +113,8 @@ it("RF-US-10: refused because the session ended (401), it is not tried again", a
 });
 
 it("cut by the network, the browser opens it again itself; what was missed is asked for too", async () => {
+  // This one has nothing to ask for: a code read meanwhile is read again.
+  const stopScan = listenServerEvent("scan", () => undefined);
   last().open();
   last().fail({ isForGood: false });
   await vi.advanceTimersByTimeAsync(600_000);
@@ -120,4 +122,5 @@ it("cut by the network, the browser opens it again itself; what was missed is as
   last().open();
   last().open();
   expect(missed).toHaveBeenCalledOnce();
+  stopScan();
 });
