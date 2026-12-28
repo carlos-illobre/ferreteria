@@ -62,6 +62,16 @@ describe("the frame over what is marked", () => {
     expect(box().top).toBe("50px");
   });
 
+  it("at the edge of its list, its gap shows whole", () => {
+    draw(list);
+    at("a", 0, 0);
+    byId("a").style.setProperty("--mark-gap", "3px");
+    byId("list").style.overflowY = "auto";
+    byId("list").getBoundingClientRect = () => new DOMRect(0, 0, 100, 100);
+    press("ArrowDown");
+    expect(box().clipPath).toBe("inset(0px 0px 0px 0px)");
+  });
+
   it("RF-TE-10: what was marked behind a menu still shows, and the menu's goes over it", async () => {
     draw(list);
     press("ArrowDown");

@@ -55,7 +55,8 @@ src/modules/shortcuts/
     types             ShortcutAction, ShortcutPlace, Choice
     combo             normalizeCombo, comboOf
     allowed           whyNotAllowed(combo): "browser" | "navigation" | "shape" | null
-    keymap            resolveKeymap(table, choices), clashOf, swapKeys
+    keymap            resolveKeymap(table, choices)
+    swapKeys          clashOf, swapKeys(table, choices, asked)
     choicesSchema     what the host's route receives, with its limits
   client/  browser TypeScript, no framework
     startShortcuts    the only entry
