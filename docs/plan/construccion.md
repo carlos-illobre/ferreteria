@@ -3338,7 +3338,7 @@ graph LR
 - **Lee:** ADR-0058 §1, §3, §5 y §7.
 - **Dueña de:** `src/modules/shortcuts/shared/` (`types`, `combo`, `allowed`, `keymap`, `choicesSchema`).
 
-**Z2 · Los atajos en la página** (RF-TE-20, RF-TE-22 a RF-TE-25, RF-TE-30, RF-TE-36; ADR-0058 §3) — S · pendiente
+**Z2 · Los atajos en la página** (RF-TE-20, RF-TE-22 a RF-TE-25, RF-TE-30, RF-TE-36; ADR-0058 §3) — S · hecha
 - **Depende de:** Z1.
 - **Dueña de:** `src/modules/shortcuts/client/` (`startShortcuts`, `captureKey`) y su `README.md`.
 - **Pruebas:** toca el botón de la ventana de arriba; apagado o ausente, nada; mantenido, una vez; lo que no se deshace

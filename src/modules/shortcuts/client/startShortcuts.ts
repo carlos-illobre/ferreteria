@@ -1,0 +1,75 @@
+// RF-TE-20 to RF-TE-28, ADR-0058 §3: the shortcuts on the page. Alt and a key does what a click on its button does, in
+// the screen that is open or in the window on top; while Alt is held, the host is told which letter goes on which
+// button. It listens before the page: a key that is a shortcut writes nothing and moves nothing.
+import { comboOf } from "../shared/combo";
+import type { Choice, ShortcutPlace } from "../shared/types";
+import { createActive, type ShownKey } from "./activeShortcuts";
+import { isCapturing } from "./captureKey";
+
+export interface ShortcutsSetup {
+  // Read on each key: the shortcuts are only for the computer.
+  isOn: () => boolean;
+  table: ShortcutPlace[];
+  // Only what the person changed; when it changes, stop and start again.
+  choices: Choice[];
+  // The screen that is open.
+  place: () => string;
+  // The row the actions of a row are done on.
+  row: () => Element | null;
+  // Alt is down; []: it is up.
+  showKeys: (keys: ShownKey[]) => void;
+}
+
+// Alt alone. With Ctrl it is AltGr.
+const altCombo = "Alt+Alt";
+
+const createOnKeyDown = (
+  { isOn }: ShortcutsSetup,
+  { act, show }: { act: (combo: string) => boolean; show: () => void },
+): ((event: KeyboardEvent) => void) => {
+  // The key that acted, while it is held: it acts once (RF-TE-13).
+  let used: string | null = null;
+  const isUsed = (combo: string, isRepeat: boolean): boolean => {
+    if (!isRepeat) used = act(combo) ? combo : null;
+    return used === combo;
+  };
+  // The browser would open its menu.
+  const isAlt = (combo: string, isRepeat: boolean): boolean => {
+    if (combo === altCombo && !isRepeat) show();
+    return combo === altCombo;
+  };
+  const isForOthers = (event: KeyboardEvent): boolean => event.defaultPrevented || isCapturing() || !isOn();
+  return (event) => {
+    if (isForOthers(event)) return;
+    const combo = comboOf(event);
+    if (isAlt(combo, event.repeat) || isUsed(combo, event.repeat)) event.preventDefault();
+  };
+};
+
+// Returns how to stop.
+export const startShortcuts = (setup: ShortcutsSetup): (() => void) => {
+  const { act, shownNow } = createActive(setup);
+  const listening = new AbortController();
+  const { signal } = listening;
+  let isShown = false;
+  const show = (): void => {
+    isShown = true;
+    setup.showKeys(shownNow());
+  };
+  const hide = (): void => {
+    if (isShown) setup.showKeys([]);
+    isShown = false;
+  };
+  // A shortcut may have changed the buttons while Alt is held: when its key comes up, the page is already drawn.
+  const onKeyUp = ({ key }: KeyboardEvent): void => {
+    if (key === "Alt") hide();
+    else if (isShown) show();
+  };
+  addEventListener("keydown", createOnKeyDown(setup, { act, show }), { signal, capture: true });
+  addEventListener("keyup", onKeyUp, { signal, capture: true });
+  addEventListener("blur", hide, { signal });
+  return () => {
+    listening.abort();
+    hide();
+  };
+};
