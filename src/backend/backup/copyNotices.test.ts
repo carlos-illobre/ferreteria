@@ -1,10 +1,13 @@
 // RF-CF-13, ADR-0048 §7 and §11.6 (plan C10): the notices of the retention, in production, through Avisos por
 // permiso: an annual copy deleted soon, told once, also on copies skipped for having no changes; and a new monthly
 // or annual copy to copy by hand to resguardo-produccion/.
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { machineUptime } from "@backend/app/machineUptime";
 import { addSupplier, copyBench, copyEnv, thisMark, type CopyBench } from "./copyFixtures";
 import type { CopyRequest } from "./copyKind";
 import { runCopy } from "./runCopy";
+
+afterEach(() => vi.restoreAllMocks());
 
 const productionBench = async (): Promise<CopyBench> => {
   const bench = await copyBench({ ...thisMark("2026-12-16T15:00:00.000Z"), environment: "produccion" });
@@ -36,6 +39,8 @@ describe("the notices of the retention", () => {
 
   it("RF-CF-10: the annual deleted within the notice days is told once, also on a copy without changes", async () => {
     const bench = await productionBench();
+    // Years that really pass: no jump of the clock to tell (sureNow).
+    vi.spyOn(machineUptime, "seconds").mockImplementation(() => bench.context.clock().getTime() / 1000);
     await copyAt(bench, "closing", "2027-01-01T23:15:00.000Z");
     await bench.db.deleteFrom("permission_notice").execute();
     expect(await copyAt(bench, "frequent", "2036-12-01T14:00:00.000Z")).toBe("unchanged");

@@ -30,12 +30,15 @@ const accessOf = async (bench: CopyBench) => {
   const preferences = (await ready.selectFrom("user_preference").select("user_id").execute()).map(
     ({ user_id }) => user_id,
   );
+  const shortcuts = (await ready.selectFrom("user_shortcut").select("user_id").execute()).map(
+    ({ user_id }) => user_id,
+  );
   await ready.destroy();
-  return { people, roles, preferences, params: row?.reason_params };
+  return { people, roles, preferences, shortcuts, params: row?.reason_params };
 };
 
 describe("restoring and the access after the copy", () => {
-  it("ADR-0048 §12, RF-US-25 (S2 report 1 SRV-2): an account removed after the copy stays removed, without its roles nor its preferences", async () => {
+  it("ADR-0048 §12, RF-US-25 (S2 report 1 SRV-2, S11 SRV-4): an account removed after the copy stays removed, without its roles, its preferences nor its shortcuts", async () => {
     const bench = await benchWithPeople();
     await changeAfterCopy(bench);
     const { status, lines } = await restoreWith(bench, ["preparar", copyName, readyFile(bench), before]);
@@ -58,6 +61,7 @@ describe("restoring and the access after the copy", () => {
       ],
       roles: [],
       preferences: ["c"],
+      shortcuts: ["c"],
       params: JSON.stringify({ before, changes: 4 }),
     });
   });

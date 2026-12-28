@@ -14,7 +14,7 @@ const rejected = (): SigninError =>
   new SigninError(400, "fingerprint_rejected", "The fingerprint was not registered.");
 
 export const saveFingerprint = async <E extends SigninEnv>(
-  { setup, challenges }: SigninState<E>,
+  { setup, challenges, fingerprints }: SigninState<E>,
   c: Context<E>,
   response: RegistrationResponseJSON,
 ): Promise<{ isSaved: true }> => {
@@ -33,6 +33,7 @@ export const saveFingerprint = async <E extends SigninEnv>(
     requireUserVerification: true,
   }).catch(() => undefined);
   if (!verification?.verified) throw rejected();
+  fingerprints.add(c, session.userId);
   const { credential } = verification.registrationInfo;
   await setup
     .dbOf(c)

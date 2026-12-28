@@ -8,6 +8,7 @@ import { createMiddleware } from "hono/factory";
 import type { AuditReason, AuditTypeDeclaration, AuditTypeId } from "../shared/types";
 import { newAction, type ActionContext, type ActionStorage } from "./actionContext";
 import type { AuditEnding, AuditSetup } from "./auditSetup";
+import { joinRows } from "./joinRows";
 import { mergeReplaced } from "./mergeReplaced";
 import { sealEntry } from "./sealEntry";
 
@@ -64,7 +65,7 @@ const writeEntry = async <E extends Env>(
   const { group, isNeverRecorded } = setup.catalog.get(action.type) as AuditTypeDeclaration;
   const userId = isNeverRecorded ? null : setup.whoOf(c);
   if (userId === null) return;
-  action.changes = mergeReplaced(action.changes, setup.tables);
+  action.changes = joinRows(mergeReplaced(action.changes, setup.tables), setup.tables);
   const ending = await endingOf(c.res, action.rejected);
   if (await isLeftOut(c, setup, { action, ending })) return;
   const where = setup.whereOf(c);

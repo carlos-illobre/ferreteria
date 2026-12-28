@@ -23,6 +23,8 @@ export interface SupplierList {
   state: SupplierListState;
   // The new reader asked for this format (RF-LP-02, RF-LP-04); absent when none was asked.
   parserRequest?: ParserRequest;
+  // CU-27: the sheet to ask for with «Ver»; absent when its file was missing at start (RF-VP-06).
+  sheetId?: string;
   // RF-LP-18: where the file is downloaded from, as it was uploaded; absent when the file was missing at start
   // (RF-CF-07).
   fileUrl?: string;

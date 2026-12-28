@@ -2,12 +2,11 @@
 // only protection of what it does, the key only takes the cursor there and Enter does it.
 import { expect, type Page, test } from "@playwright/test";
 import { e2eProcessesViewToken } from "./e2eSession";
-import { pressAfter } from "./shortcutsPage";
+import { openKeyboard, pressAfter } from "./shortcutsPage";
 import { keysInUse, signedIn } from "./signedIn";
 
 const open = async (page: Page, path: string): Promise<void> => {
-  await signedIn(page, path);
-  await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
+  await openKeyboard(page, path);
   await keysInUse(page);
 };
 

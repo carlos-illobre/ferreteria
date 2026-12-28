@@ -35,15 +35,19 @@ lee .xlsx, .xls y .csv en un proceso aparte con topes (ADR-0025, ADR-0043 §5). 
 ### 1. El servidor lee, y no interpreta
 - **Ningún código por proveedor.** Una lectura para ver, al lado de la de importar, con el mismo proceso aparte, la misma
   fila de espera (una por vez) y los mismos topes. La de importar no cambia.
-- Devuelve, por hoja: su nombre, el ancho de cada columna y sus filas, de la primera escrita a la última. Cada fila lleva su número en el
-  archivo, sus celdas **como texto** y cuáles son números.
-- Se recorren solo las celdas que existen, no el rango que la hoja dice ocupar.
+- **Todo el trabajo se hace en el proceso aparte,** también escribir cada celda, bajo su tope de tiempo y de memoria. El
+  servidor solo pasa lo que recibe.
+- Devuelve, por hoja: su nombre, el ancho de cada columna y sus filas, de la primera escrita a la última. Cada fila lleva
+  su número en el archivo, sus celdas **como texto** y cuáles son números.
+- Se recorren solo las celdas que existen, no el rango que la hoja dice ocupar. De las filas vacías entre dos escritas van
+  las tres últimas; el número de la siguiente dice cuántas eran.
 
 ### 2. Cómo se escribe cada celda
 - **Número:** con el formato del archivo, y el punto y la coma como acá. **Fecha:** día/mes/año, siempre con
   números. **Fórmula:** su último resultado guardado; nunca se calcula.
 - **.csv:** todo como está escrito. No se deja que la librería adivine: lee «1.234,50» como 1,2345.
-- **Oculto:** las filas, columnas y hojas que el proveedor ocultó no viajan; va cuántas filas y columnas son.
+- **Oculto:** las filas, columnas y hojas que el proveedor ocultó no viajan, tampoco las que dejó sin alto o sin
+  ancho; va cuántas filas y columnas son.
 - **Combinadas:** el texto va en la primera celda.
 
 ### 3. El pedido
@@ -67,8 +71,11 @@ lee .xlsx, .xls y .csv en un proceso aparte con topes (ADR-0025, ADR-0043 §5). 
 - Las celdas se dibujan como texto, sin las marcas que dan vuelta su dirección.
 
 ### 6. Topes
-Los de leer una planilla (ADR-0043 §5), más tres en `securityLimits`: columnas por hoja, celdas en total y letras por celda.
-Una celda más larga se corta; pasar los otros dos es una planilla que no se puede ver.
+- Los mismos de importar (ADR-0043 §5), en `securityLimits`: hojas, filas, celdas y letras, **sumadas todas las hojas**, y
+  contadas antes de contestarle al servidor. Pasar uno es una planilla que no se puede ver.
+- Dos propios: columnas por hoja, que también es una planilla que no se puede ver, y letras por celda, que se corta.
+- **Una cuenta espera como mucho tres planillas a la vez,** entre ver, importar y pedir un lector: se leen de a una. La
+  siguiente contesta 429.
 
 ### 7. El permiso
 - `lists.view`, «Ver las planillas»: la lista de Planillas y abrir cada una. `lists.import` lo **necesita** (RF-US-16) y

@@ -4,6 +4,7 @@
 // and the sheet is still not read, lists/onStart comments on it (RF-LP-04).
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
+import { sheetOfAccount } from "@backend/app/sheetOfAccount";
 import { businessDay } from "@backend/app/businessDay";
 import { githubIssues, issueTarget } from "@backend/app/githubIssues";
 import type { AskParser, ParserAsked } from "@shared/anomalies/types";
@@ -16,7 +17,10 @@ export const askParser = async (c: Context<AppEnv>, { id }: AskParser): Promise<
   const now = c.var.clock();
   const sheet = await pendingSheet(c, id);
   const target = await issueTarget({ db, filesDir, env: process.env }, fetch);
-  const issue = await githubIssues.open(await sheetIssue(filesDir, sheet), target);
+  const issue = await githubIssues.open(
+    await sheetOfAccount(c.var.session.userId, () => sheetIssue(filesDir, sheet)),
+    target,
+  );
   // The sheet's state is not touched: it stays pending, and an import meanwhile is fine.
   await db
     .updateTable("supplier_sheet")

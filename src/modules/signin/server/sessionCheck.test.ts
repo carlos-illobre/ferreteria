@@ -67,7 +67,7 @@ describe("session check", () => {
     const { cookie } = await host.enter("u1", "phone");
     await host.db
       .updateTable("session")
-      .set({ unlocked_until: daysAfter(31) })
+      .set({ unlocked_until: `${daysAfter(30).slice(0, 10)}T23:59:59.999Z` })
       .execute();
     host.setNow(daysAfter(30, -1));
     expect((await host.send("/me", cookie)).status).toBe(200);

@@ -1,8 +1,9 @@
 # Recorridos completos (ADR-0046, plan B8): la aplicación compilada contra el backend real, con los datos
 # inventados de db/seed, reloj fijo y una sesión puesta como cookie (tests/e2e/). Corre en cada PR y en main,
-# al lado de la revisión, sin frenarla; si el cambio es solo documentación (tools/ci/docs-only.sh, el mismo
-# criterio que «Revisión») el trabajo «recorrer» se saltea. Si falla, el artefacto «informe-e2e» trae el informe
-# con la traza; si se corta (los 15 minutos), trae la traza de cada recorrido que ya había fallado.
+# al lado de la revisión, sin frenarla, en 2 partes a la vez, cada una con su servidor y su base; si el cambio es
+# solo documentación (tools/ci/docs-only.sh, el mismo criterio que «Revisión») el trabajo «recorrer» se saltea.
+# Si una parte falla, su artefacto «informe-e2e-N» trae el informe con la traza; si se corta (los 15 minutos), trae
+# la traza de cada recorrido que ya había fallado.
 # Las acciones van fijadas por commit (no por etiqueta) y el token solo puede leer.
 name: Recorridos completos
 
@@ -53,6 +54,11 @@ jobs:
     # La imagen oficial de Playwright, la misma versión que package.json, fijada por su digest: trae Chromium.
     container: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
     timeout-minutes: 15
+    # Sin `matrix` en el nombre, como «pruebas» de «Revisión»: «recorrer (1)», y salteado, «recorrer».
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -64,12 +70,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Recorridos completos
-        run: pnpm exec playwright test -c tests/e2e
+        run: pnpm exec playwright test -c tests/e2e --shard=${{ matrix.parte }}/2
       - name: Informe con la traza
         if: failure() || cancelled()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: informe-e2e
+          name: informe-e2e-${{ matrix.parte }}
           path: |
             playwright-report/
             test-results/e2e/

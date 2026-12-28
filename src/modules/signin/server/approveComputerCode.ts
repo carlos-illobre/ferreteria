@@ -14,6 +14,7 @@ import type {
 } from "@simplewebauthn/server";
 import type { CodePurpose, ComputerApproved } from "../shared/types";
 import type { CodeAt, CodeSession } from "./codeEntry";
+import { endedFromAhead } from "./endedFromAhead";
 import { fingerprintCheck } from "./fingerprintCheck";
 import { limitedAttempt } from "./limitedAttempt";
 import { phoneSession, type PhoneSession } from "./phoneSession";
@@ -105,6 +106,7 @@ const putFingerprint = async <E extends SigninEnv>(
   const { userId, email, counter } = await provedOwner(putting, assertion, challenge);
   const own = session?.userId === userId ? session : undefined;
   if (!own) c.set("session", { userId, email, device: "phone", isConfirmed: false, ref: null });
+  state.fingerprints.add(c, userId);
   const checked = { passkeyId: assertion.id, counter };
   await fingerprintCheck.save({ setup: state.setup, c }, own ?? { userId }, checked);
   return userId;
@@ -112,14 +114,15 @@ const putFingerprint = async <E extends SigninEnv>(
 
 // Also a computer's session (a browser with a fingerprint reader): it is somebody's, and it is not replaced.
 const whoIsIn = async <E extends SigninEnv>({ state: { setup }, c }: Putting<E>): Promise<string | null> => {
+  const now = setup.clockOf(c);
   const session = await setup
     .dbOf(c)
     .selectFrom("session")
-    .select("user_id")
+    .select(["user_id", "device", "expires_at"])
     .where("token_hash", "=", tokenHashOf(c))
-    .where("expires_at", ">", setup.clockOf(c).toISOString())
+    .where("expires_at", ">", now.toISOString())
     .executeTakeFirst();
-  return session?.user_id ?? null;
+  return session && !(await endedFromAhead.session(setup, c, session)) ? session.user_id : null;
 };
 
 export interface CheckedApproval {

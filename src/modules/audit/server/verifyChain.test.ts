@@ -122,7 +122,7 @@ describe("verifyChain", () => {
 
   it("RF-AU-13, RF-AU-15: after deleting expired entries, the chain is checked from the cut", async () => {
     const db = await logWithFour();
-    expect(await pruneEntries(db, { before: at(3), max: 1000 })).toBe(2);
+    expect(await pruneEntries(db, { before: at(3), now: at(9), max: 1000 })).toBe(2);
     expect(await verifyChain(db)).toEqual({ ok: true, checked: 2, since: at(3), brokenAt: null, broken: [] });
     await db
       .updateTable("audit_head")

@@ -274,6 +274,12 @@
      aplicación y ambiente. Bajar un número de retención rige para las copias que se hagan desde ese momento: las
      que ya están siguen guardadas el tiempo que tenían (cada copia guarda en `backup_run` y en Drive lo que le tocó).
      Subirlo alarga también las que ya están.
+   - **Con el reloj del servidor adelantado** no se borra ninguna anual antes de tiempo (RNF-33). Cuando el reloj vuelve,
+     las copias y las pruebas fechadas en el futuro no cuentan como la última (ni para la próxima, ni para «sin
+     cambios», ni para la prueba de restauración) y son las primeras en salir: nunca sale la más reciente.
+   - **Un piso, pase lo que pase:** entre dos copias programadas, o dos pruebas, pasan de verdad por lo menos 30 minutos
+     (`backupFloorMinutes`), también si la aplicación se reinicia (`backup_turn`); si el reloj de las copias vuelve
+     a pedir la misma, el doble cada vez, hasta un día, y queda en Anomalías como un error inesperado.
    - **Aviso antes de borrar una anual:** en cada copia programada (también en las que se saltean por no tener
      cambios) la aplicación mira si alguna anual vence dentro de N días (§8, inicial 30). Si es así, abre una sola vez
      un aviso de «Avisos por permiso», arriba de «Copias de seguridad» y para todos los que tienen `backups.manage`:
@@ -450,7 +456,9 @@
       Las cuentas que en la base en uso están sacadas y en la copia no **siguen sacadas**: la restaurada recibe su
       `removed_at` y pierde sus roles, como al sacarlas. Los cambios de roles y permisos posteriores a la copia
       quedan como en ella: la terminal los lista, por nombre de perfil y nunca por correo, para revisarlos en
-      Administración, y el aviso de la restauración dice cuántos son. Después para el servicio, deja la base de antes
+      Administración, y el aviso de la restauración dice cuántos son. **Riesgo aceptado por el responsable (2026-12-28,
+      auditoría S11, SRV-3):** a quien se sacó y se volvió a autorizar después de la copia le vuelven los atajos de
+      teclado y las preferencias que tenía en ella. Después para el servicio, deja la base de antes
       al lado (`<base>.before-<fecha>`), pone la restaurada, borra `-wal` y `-shm`, deja la restauración en
       `backup_run` «sin avisar» (§11.9), arranca y espera la salud. `data/secrets/` y los archivos no se tocan. Por
       SSH no se puede avisar en vivo: al arrancar, la aplicación abre el aviso «Se restauró la copia `<nombre>`» (con

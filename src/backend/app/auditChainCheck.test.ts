@@ -45,7 +45,11 @@ describe("an end a copy kept", () => {
       .select(["seq", "hash"])
       .where("id", "=", "e1")
       .executeTakeFirstOrThrow();
-    await pruneEntries(app.db, { before: "2026-01-03T00:00:00.000Z", max: 1000 });
+    await pruneEntries(app.db, {
+      before: "2026-01-03T00:00:00.000Z",
+      now: "2126-01-01T00:00:00.000Z",
+      max: 1000,
+    });
     expect(await endBreak(app.db, { ...second, createdAt })).toBeNull();
     expect(await endBreak(app.db, { seq: 2, hash: "0".repeat(64), createdAt })).toEqual({
       seq: 3,

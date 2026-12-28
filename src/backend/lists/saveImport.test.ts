@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ImportAnswer } from "@shared/lists/types";
 import { shownAnomalies } from "@backend/app/shownAnomalies";
+import { realTime } from "@backend/app/sureClockFixtures";
 import type { ParserContract } from "./parserContract";
 import {
   firstRows as first,
@@ -16,7 +17,10 @@ import {
 const { parsers } = vi.hoisted(() => ({ parsers: [] as ParserContract[] }));
 vi.mock("./parsers", () => ({ parsers }));
 
-afterEach(() => void parsers.splice(0));
+afterEach(() => {
+  parsers.splice(0);
+  vi.restoreAllMocks();
+});
 
 const products = ({ db }: ListsApp) =>
   db
@@ -45,11 +49,13 @@ describe("anomalies of an import (CU-04, RF-AN-03)", reading, () => {
   });
 
   it("RF-AN-03: more unread rows than the threshold (5 %)", async () => {
+    const time = realTime();
     parsers.push(testParser("erpa", "ERPA"));
     const app = await listsApp();
     const many: TestRow[] = Array.from({ length: 19 }, (_, index) => [`C${index}`, "Clavo", 10]);
     await app.importSheet([...sheetOf("erpa", many), ["título", "", ""]]);
     expect(await anomalies(app)).toEqual([]);
+    time.pass(24);
     app.setNow("2026-12-17T15:00:00.000Z");
     await app.importSheet([...sheetOf("erpa", many), ["título", "", ""], ["nota", "", ""]]);
     expect(await anomalies(app)).toEqual([{ type: "unreadRows", subject: "ERPA", closed_at: null }]);
@@ -102,6 +108,7 @@ describe("the VAT question (CU-04 step 3, RF-LP-06)", reading, () => {
   });
 
   it("RF-LP-06: answered, it imports; the next list comes marked with that answer", async () => {
+    const time = realTime();
     parsers.push(testParser("ixnova", "IXNOVA", null));
     const app = await listsApp();
     const answer = await ask(app, true);
@@ -112,6 +119,7 @@ describe("the VAT question (CU-04 step 3, RF-LP-06)", reading, () => {
     expect((await app.db.selectFrom("product").select("is_list_with_vat").execute())[0]).toEqual({
       is_list_with_vat: 1,
     });
+    time.pass(4 * 24);
     app.setNow("2026-12-20T15:00:00.000Z");
     expect(await ask(app, null)).toMatchObject({
       question: { previousHasVat: true, previousNote: "Marcado: lo que respondiste el 16/12." },
