@@ -1,0 +1,1 @@
+import{ei as e}from"./index-Dffcz8EM.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
