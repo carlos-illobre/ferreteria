@@ -5,7 +5,7 @@ relacionados y es lo bastante chico para que varios agentes trabajen en paralelo
 su archivo de CU, los requisitos que cita y la [Constitución](../constitucion.md).
 
 **Cobertura:** cada RF está en un solo CU, salvo RF-VE-04 (medios de pago), repartido entre CU-09 y
-CU-14 (cuenta corriente). Los RNF aplican a todos los CU (RNF-06: todo CU funciona en celular y laptop).
+CU-14 (cuenta corriente). Los RNF aplican a todos los CU (RNF-06: todo CU funciona en celular y laptop, salvo CU-24).
 
 ## Casos de uso
 
@@ -34,7 +34,7 @@ CU-14 (cuenta corriente). Los RNF aplican a todos los CU (RNF-06: todo CU funcio
 | [CU-21](CU-21-auditoria.md) | Auditoría: quién hizo qué (ampliación) | AU-01 a 22 | CU-19, CU-20 | CU-02, CU-03; todos (cada ruta que cambia algo declara su acción) |
 | [CU-22](CU-22-procesos-del-negocio.md) | Procesos del negocio: diagramas BPMN (ampliación) | PN-01 a 21 | CU-19 | CU-02, CU-20, CU-21 |
 | [CU-23](CU-23-preproduccion.md) | Preproducción (ampliación) | CF-21 a 26 | CU-20 | — |
-| [CU-24](CU-24-teclado.md) | Usar la aplicación con el teclado (ampliación, borrador) | TE-01 a 36 | — | CU-02, CU-19, CU-21 |
+| [CU-24](CU-24-teclado.md) | Usar la aplicación con el teclado (ampliación) | TE-01 a 38 | — | CU-02, CU-19, CU-21 |
 
 - **Dura:** el CU necesita el código o los datos del otro para funcionar.
 - **Blanda:** se puede desarrollar con un sustituto (usuario simulado, valores por defecto, datos de
@@ -99,7 +99,7 @@ Según las dependencias duras. Dentro de una ola, los CU se pueden hacer en para
 | Ampliación | CU-21, después de las copias de seguridad (CU-20) |
 | Ampliación | CU-22, en cualquier momento: CU-19 ya está |
 | Ampliación | CU-23, con CU-20 construido (su restauración por SSH) |
-| Ampliación | CU-24, en cualquier momento: el cursor primero y los atajos después |
+| Ampliación | CU-24, en cualquier momento: las flechas primero y los atajos después |
 
 **Condición previa al paralelismo:** el **modelo de datos común** (producto, lista, movimiento de stock,
 venta, pedido, anomalía, parámetro) lo deja completo la tarea B2 del

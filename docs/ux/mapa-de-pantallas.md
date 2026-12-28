@@ -421,6 +421,9 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 Requisitos que cambian pantallas aprobadas. Cada uno se diseña y se muestra al responsable con capturas
 de cómo está y cómo quedaría antes de construirlo (RNF-02).
 
+- **Teclado** (CU-24, computadora): la marca de las flechas; las letras sobre los botones con Alt apretado y en el menú
+  con Alt + 0; la lista de «Otras cosas» (Alt + .); y «Atajos de teclado» en Configuración (P-17).
+
 - **Roles y permisos** (CU-19, ampliación del MVP): la pantalla nueva Roles (P-20); los roles de cada persona en
   la lista de correos de Administración (P-16), con su ayuda «?» sin «Todos pueden hacer todo»; el aviso «Todavía
   no tenés permisos…» (RF-US-23); el aviso «No tenés permiso para ver esta pantalla.» (RF-US-22), los dos con quién

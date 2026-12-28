@@ -16,6 +16,7 @@
   |---|---|---|
   | Animaciones activadas | Configuración | RF-CF-01 |
   | Paleta de colores | Configuración | RF-CF-01 |
+  | Atajos de teclado (computadora) | Configuración | RF-TE-26 |
   | Múltiplo de redondeo | Administración | RF-PR-07 |
   | Opciones de % de ganancia | Administración | RF-PR-02 |
   | Umbral de diferencia del precio manual | Administración | RF-PR-10 |
