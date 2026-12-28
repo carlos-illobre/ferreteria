@@ -3513,7 +3513,7 @@ graph LR
 - **Pruebas:** dos pestañas no repiten el orden; una entrada rota no frena a las demás; recargar conserva la llave y
   «Salir» la mata; reloj adelantado, atrasado y cambiado en el medio.
 
-**SC2 · El módulo en el servidor: llaves, abrir y contestar** (RF-SC-13, RF-SC-16, RF-SC-17, RF-SC-20, RF-SC-22; ADR-0060 §3 a §5) — M · pendiente
+**SC2 · El módulo en el servidor: llaves, abrir y contestar** (RF-SC-13, RF-SC-16, RF-SC-17, RF-SC-20, RF-SC-22; ADR-0060 §3 a §5) — M · hecha
 - **Depende de:** SC1 (el contrato).
 - **Dueña de:** `src/modules/offline-queue/{server,migrations}`: las tablas de llaves y de operaciones registradas, y los pasos
   de ADR-0060 §5 que no saben del negocio.

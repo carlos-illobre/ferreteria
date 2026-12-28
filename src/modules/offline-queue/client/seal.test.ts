@@ -1,5 +1,6 @@
 // ADR-0060 §2 (RF-SC-21): what is sealed opens only with its key and in its place.
 import { describe, expect, it } from "vitest";
+import { sealedExample } from "../shared/sealedExample";
 import type { KeptKey } from "./keyKeeper";
 import { deviceKey, testDevice } from "./queueFixtures";
 import { seal } from "./seal";
@@ -36,5 +37,12 @@ describe("the seal", () => {
   it("the same thing sealed twice is not the same text", async () => {
     const key = await keyNamed("k1");
     expect((await seal(key, 1, "x")).iv).not.toBe((await seal(key, 1, "x")).iv);
+  });
+
+  it("ADR-0060 §2: understands the server: the same example opens here", async () => {
+    const { secret, entry, value } = sealedExample;
+    const { keeper } = await testDevice();
+    await keeper.keep({ id: entry.keyId, secret });
+    expect(await unseal((await keeper.read()) as KeptKey, entry)).toEqual(value);
   });
 });

@@ -83,7 +83,8 @@ En orden, y con todo lo que escribe en una transacción:
 | ¿Conoce la llave? | «Ahora no». **Nunca se descarta:** puede ser una copia restaurada |
 | ¿La llave es de la cuenta de la sesión? | «Ahora no»: espera a su dueño |
 | ¿Abre? | «No se pudo leer»: el dispositivo la aparta, la muestra y no la borra |
-| ¿Ya está registrada? Mismo contenido: contesta lo mismo | Otro contenido, o un número que ya es de otra venta: a revisar |
+| ¿Ese lugar está libre? Si ya llegó lo mismo, contesta lo mismo | Otro contenido en ese lugar: «No se pudo leer» |
+| ¿El número de la operación es nuevo? | A revisar: ya es de otra |
 | ¿Tiene la forma, los límites y el permiso de hoy? ¿La llave está abierta? | A revisar |
 | ¿Es posible la hora? No antes de que se dio la llave ni de la última registrada con ella; no después de ahora | Se acota y se marca |
 | Vuelve a calcular precios y total, y **registra lo cobrado** | La diferencia abre su anomalía |
@@ -162,7 +163,10 @@ archivo en el *service worker*, que la comprueba antes de servirlo. Es una falla
 - En un corte, dos personas no se pueden turnar en la misma compu. Está pensado para una sola persona en el mostrador.
 - Lo guardado por una cuenta quitada no sale: se carga como ventas en papel.
 - «Sin internet» lo dice el dispositivo: alguien podría decirlo para cobrar un precio viejo. Queda la anomalía.
-- Una fila más por venta en la base.
+- Una fila más por venta en la base, y una llave por ingreso: un ingreso cuenta como un cambio para las copias de
+  seguridad.
+- Restaurar una copia anterior al último ingreso deja lo que esperaba en los dispositivos sin su llave: queda a la vista y
+  se carga como ventas en papel.
 
 ## Se revisa si
 `js.firstLoad` pasa 95 KB, las ventas para revisar dejan de ser raras, hay más de una persona en el mostrador, o se

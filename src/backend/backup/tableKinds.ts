@@ -50,6 +50,10 @@ export const tableKinds: Record<TableName, TableKind> = {
   list_price_change: "business",
   manual_price: "business",
   metric_hour: "technical",
+  // ADR-0060 §3: without them, a database put back could neither open what waits on a device nor tell what it already did.
+  offline_entry: "business",
+  offline_key: "business",
+  offline_review: "business",
   param: "business",
   parser_vat: "business",
   // After a restore everyone enrolls their phone again: a phone revoked after the backup never comes back.
