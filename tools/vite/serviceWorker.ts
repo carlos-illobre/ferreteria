@@ -1,27 +1,70 @@
-// ADR-0036 RF-US-12: builds src/frontend/sw.ts into sw.js at the root of the build and writes into it the
-// list of the build's files (what it keeps in its cache) and a cache name that changes with any of them.
+// ADR-0036 RF-US-12: builds src/frontend/sw.ts into sw.js at the root of the build and writes into it the list of the
+// build's files (what it keeps in its cache), each with its SHA-256 and its type (§6, S11 NEW-21: nothing kept is served
+// unchecked), and a cache name that changes with any of them.
 import { createHash } from "node:crypto";
+import { extname } from "node:path";
 import type { Plugin } from "vite";
+import { frameHeaders } from "./frameHeaders.ts";
 
 const SW_FILE = "sw.js";
+
+const types: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".jpg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".woff2": "font/woff2",
+  ".wasm": "application/wasm",
+};
+
+const hashOf = (content: string | Uint8Array, as: "base64" | "hex"): string =>
+  createHash("sha256").update(content).digest(as);
+
+// A file of a new kind stops the build until its type is here: the worker would serve it without one.
+const typeOf = (file: string): string => {
+  const type = types[extname(file)];
+  if (!type) throw new Error(`tools/vite/serviceWorker.ts does not know the type of ${file}`);
+  return type;
+};
+
+export interface BuiltFile {
+  name: string;
+  content: string | Uint8Array;
+}
+
+// What sw.ts reads as __BUILD__.
+export const buildList = (
+  built: BuiltFile[],
+): { cache: string; files: Record<string, [string, string]>; pageHeaders: Record<string, string> } => {
+  const files = Object.fromEntries(
+    built.map(({ name, content }): [string, [string, string]] => [
+      name,
+      [`sha256-${hashOf(content, "base64")}`, typeOf(name)],
+    ]),
+  );
+  const list = { files, pageHeaders: frameHeaders };
+  return { cache: `checked-${hashOf(JSON.stringify(list), "hex").slice(0, 12)}`, ...list };
+};
 
 export const serviceWorker = (entry: string): Plugin => ({
   name: "ferrebress-service-worker",
   apply: "build",
-  enforce: "post",
   buildStart() {
     this.emitFile({ type: "chunk", id: entry, fileName: SW_FILE });
   },
-  generateBundle(_, bundle) {
-    const sw = bundle[SW_FILE];
-    if (sw?.type !== "chunk") return;
-    const others = Object.values(bundle).filter((file) => file !== sw);
-    const hash = createHash("sha256");
-    for (const file of others) hash.update(file.type === "chunk" ? file.code : file.source);
-    const build = {
-      cache: `build-${hash.digest("hex").slice(0, 12)}`,
-      files: others.map((file) => file.fileName),
-    };
-    sw.code = sw.code.replace("__BUILD__", JSON.stringify(build));
+  // After every other plugin's: the hashes are of the files as they are written.
+  generateBundle: {
+    order: "post",
+    handler(_, bundle) {
+      const sw = bundle[SW_FILE];
+      if (sw?.type !== "chunk") return;
+      const built = Object.values(bundle)
+        .filter((file) => file !== sw)
+        .map((file) => ({ name: file.fileName, content: file.type === "chunk" ? file.code : file.source }));
+      sw.code = sw.code.replace("__BUILD__", () => JSON.stringify(buildList(built)));
+    },
   },
 });
