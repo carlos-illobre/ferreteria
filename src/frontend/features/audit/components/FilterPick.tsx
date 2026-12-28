@@ -43,7 +43,7 @@ interface RowProps {
 
 // The chosen one carries the check.
 const Row = ({ label, sub, icon, isOn, onPick }: RowProps): JSX.Element => (
-  <button type="button" role="option" aria-selected={isOn} class={styles.row} onClick={onPick}>
+  <button type="button" role="option" data-mark aria-selected={isOn} class={styles.row} onClick={onPick}>
     <Icon name={isOn ? "check" : icon} class={styles.rowIcon} />
     <span class={styles.text}>
       {label}

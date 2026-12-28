@@ -7,20 +7,31 @@ import { focusablesIn } from "./tabInside";
 const chosen = '[aria-checked="true"], [aria-selected="true"], [aria-current="true"], [aria-pressed="true"]';
 const box = "input, textarea";
 
-// Its first box; asking something, the button that does not do it ([data-cancel]); else the window itself, where
-// Enter does nothing.
-const enterWindow = (layer: HTMLElement): void => {
-  if (layer.contains(document.activeElement)) return;
-  const all = focusablesIn(layer);
-  const first = all.find((one) => one.matches(box)) ?? all.find((one) => one.matches("[data-cancel]"));
-  if (!first) layer.tabIndex = -1;
-  (first ?? layer).focus();
-};
-
 const enterMenu = (layer: Element): void => {
   const options = marksIn(layer);
   const first = options.find((one) => one.matches(chosen)) ?? options[0];
   if (first) mark(first);
+};
+
+// Its first box; asking something, the button that does not do it ([data-cancel]).
+const firstIn = (layer: HTMLElement): HTMLElement | undefined => {
+  const all = focusablesIn(layer);
+  return all.find((one) => one.matches(box)) ?? all.find((one) => one.matches("[data-cancel]"));
+};
+
+// With neither, a list with one chosen (a calendar) marks it; anything else takes the cursor itself, where Enter does
+// nothing.
+const enterList = (layer: HTMLElement): void => {
+  if (marksIn(layer).some((one) => one.matches(chosen))) return enterMenu(layer);
+  layer.tabIndex = -1;
+  layer.focus();
+};
+
+const enterWindow = (layer: HTMLElement): void => {
+  if (layer.contains(document.activeElement)) return;
+  const first = firstIn(layer);
+  if (first) first.focus();
+  else enterList(layer);
 };
 
 // The cursor back where it was, without losing what was marked there.

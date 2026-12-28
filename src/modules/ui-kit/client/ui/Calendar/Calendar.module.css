@@ -48,6 +48,8 @@
     cursor: default;
   }
   .grid {
+    /* The keyboard's mark goes around the day, not over its number. */
+    --mark-gap: 2px;
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 2px;
