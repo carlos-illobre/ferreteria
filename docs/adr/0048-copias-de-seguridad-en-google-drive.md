@@ -11,14 +11,17 @@
 - Hoy todo vive en el disco de la VPS (RNF-01): si se pierden la máquina, su disco o la cuenta de Oracle, se
   pierden los datos. Las copias de `switch.sh` (ADR-0032 §5) nunca salen de la máquina y no son respaldos.
 - **Qué se copia (decisión del responsable): solo la base.** Lo que no se puede recuperar son los datos propios de
-  la ferretería: ventas, caja, cuentas corrientes, pedidos, recepciones, stock, costos, precios, clientes, usuarios,
+  el negocio: ventas, caja, cuentas corrientes, pedidos, recepciones, stock, costos, precios, clientes, usuarios,
   roles y demás datos operativos. Las fotos (productos, logos, documentos), las planillas y las capturas de
   Sugerencias quedan afuera: se vuelven a sacar o se vuelven a pedir a los proveedores.
 - **Sin cifrado en el MVP** (decisión del responsable). Fuera de eso, la copia sigue las prácticas de una empresa
   grande que depende de su software para operar y tiene obligaciones legales; cada una tiene su decisión en §11.
-- El destino es el Google Drive del responsable (varios TB libres, verificación en dos pasos activada), configurado
-  desde Administración. El mismo Drive lo usan otros proyectos suyos, cada uno con pruebas y producción: nada se
-  mezcla entre aplicaciones ni ambientes. Hoy solo Google Drive; más adelante, quizás otros proveedores.
+- El destino es el Google Drive del responsable, configurado desde Administración. **Condición:** la cuenta tiene que
+  tener
+    la verificación en dos pasos activada y lugar libre (abajo, cuánto). El mismo Drive puede servir a otras
+  aplicaciones, cada
+    una con pruebas y producción: nada se mezcla entre aplicaciones ni ambientes. Hoy solo Google Drive; más adelante,
+  quizás otros proveedores.
 - Todo número del negocio que afecta a la aplicación, también horarios y frecuencias, se configura en Administración
   dentro de límites fijos en el código (RF-CF-03, ADR-0049); los de seguridad no se editan desde Administración
   (RF-CF-17). Los secretos de servicios (como el token de Drive) van en `data/secrets/`,
@@ -492,7 +495,7 @@
 - **Agentes (4):** un módulo con una frontera angosta; un archivo por copia; sin SDK de Google ni librerías nuevas.
 - **Disco, memoria, CPU (5–7):** decenas de MB por copia; compresión y subida por partes, sin cargar la base en
   memoria; sin copias en el disco del servidor.
-- **KISS y costo:** solo la base; el espacio ya está pago; sin proveedor genérico hasta tener dos.
+- **KISS y costo:** solo la base; alcanza con el espacio de una cuenta de Google; sin proveedor genérico hasta tener dos.
 
 ## Lo que se pierde
 - **Al restaurar en una máquina nueva faltan las fotos, las planillas y las capturas:** se vuelven a sacar o a pedir.
