@@ -79,13 +79,14 @@ Lo que lee del HTML, además de `role`, `aria-*`, `disabled` e `inert`:
 
 | Atributo | Qué dice |
 |---|---|
-| `data-mark` | Se puede marcar; con `data-mark="columns"`, un tablero o un calendario: ← y → también van adentro |
+| `data-mark` | Se puede marcar. Con `data-mark="columns"`, las tarjetas de un tablero: ← y → cambian de columna. Con `data-mark="grid"`, los días de un calendario: ← y → cambian de día, ↑ y ↓ de semana |
 | `data-mark-main` | Dentro de lo marcado, lo que toca Enter (el nombre del producto); si no hay, lo marcado mismo |
 | `data-letters`, `data-key` | El menú y la letra sola de cada opción |
 | `data-tabs` | Las pestañas |
 | `data-cancel` | En una ventana que pregunta, el botón que no lo hace: ahí empieza el cursor |
 | `data-own-keys` | Una parte que usa sus propias teclas (el dibujo de Procesos); Esc sale de ella |
 | `data-more` | Un botón o una caja del renglón o de la cabecera que va en «Otras cosas»; con texto, ese es su nombre ahí |
+| `data-more-rows` | Un botón que trae más renglones: con el teclado, la marca va al primero de los nuevos |
 | `data-danger` | Con `data-more`: borra o quita algo |
 
 - **Enter es de uno solo:** con algo marcado, el módulo frena el del navegador. Tab, un clic o escribir sacan la marca.

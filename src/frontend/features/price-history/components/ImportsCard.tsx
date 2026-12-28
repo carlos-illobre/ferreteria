@@ -14,6 +14,7 @@ const Item = ({ each }: { each: PriceImport }): JSX.Element => {
   return (
     <button
       type="button"
+      data-mark
       class={`${styles.item} ${isOn ? styles.isOn : ""}`}
       aria-pressed={isOn}
       onClick={() => history.pickImport(each.id)}

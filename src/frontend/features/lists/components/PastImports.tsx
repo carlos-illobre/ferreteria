@@ -18,7 +18,7 @@ const useOpenImport = (): ((past: PriceImport) => void) => {
 const Item = ({ past }: { past: PriceImport }): JSX.Element => {
   const open = useOpenImport();
   return (
-    <button type="button" class={styles.item} onClick={() => open(past)}>
+    <button type="button" data-mark class={styles.item} onClick={() => open(past)}>
       <Tile icon="history" tone="muted" />
       <span class={styles.main}>
         <span class={`${text.row} ${styles.name}`}>{`${past.supplier} · ${past.importedAt}`}</span>
