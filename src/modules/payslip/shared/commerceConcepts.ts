@@ -94,8 +94,9 @@ export const paidConcepts = (choices: CountingChoices = proposedChoices): Concep
   ...nonTaxable(choices),
 ];
 
-const always = (value: number, from: string, source: string): DatedValue[] => [
-  { from, until: null, value, source },
+// Read in force in December 2026: no earlier month is worked out with them, and none has an end written.
+const inForce = (value: number, source: string): DatedValue[] => [
+  { from: "2026-12", until: null, value, source },
 ];
 const law = "https://www.argentina.gob.ar/normativa/nacional/ley-20744-25552/actualizacion";
 const custom = "Uso habitual, no lo fija una norma: lo confirma el contador";
@@ -103,9 +104,9 @@ const custom = "Uso habitual, no lo fija una norma: lo confirma el contador";
 export const paidValues = ({ basic }: Category): Values => ({
   ...{ basic, fixedSum },
   // 1 % a year, over both sums (the circular's note on each table).
-  yearRate: always(100, "2026-10", scaleSource),
+  yearRate: inForce(100, scaleSource),
   // LCT arts. 155 and 169: a day's pay is a twenty-fifth of the month's.
-  daysForHoliday: always(25, "1976-05", law),
-  daysForAbsence: always(30, "1976-05", custom),
-  hoursInMonth: always(200, "1976-05", custom),
+  daysForHoliday: inForce(25, law),
+  daysForAbsence: inForce(30, custom),
+  hoursInMonth: inForce(200, custom),
 });
