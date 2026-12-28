@@ -15,9 +15,12 @@ test("RF-TE-23 RF-CO-05: Alt + P keeps the discount just typed before sending th
   await discount.fill("27");
   const sent = await refuseSaves(page);
   await page.keyboard.press("Alt+p");
-  await expect.poll(() => sent.length).toBeGreaterThan(1);
-  expect(sent[0]).toContain("27");
+  // The server has none of it: the order is not sent without its discount, and «Reintentar» begins with it.
+  await expect(page.getByText("No se pudo marcar como enviado")).toBeVisible();
   await expect(discount).toBeFocused();
+  await page.getByRole("button", { name: "Reintentar" }).last().click();
+  await expect.poll(() => sent.length).toBeGreaterThan(2);
+  for (const change of sent) expect(change).toMatch(/^\/api\/orders\/draft .*27/);
 });
 
 test("RF-TE-26 RF-US-31: «Deshacer» after «Salir» does not bring the keys back to the device", async ({

@@ -39,6 +39,29 @@ test("RF-TE-13: Ventas del día: Alt + P twice opens the count of the cash and d
   expect(sent).toEqual([]);
 });
 
+test("RF-TE-24: Ventas del día: in the count of the cash Alt + P only takes the cursor to «Cerrar la caja»; Enter closes it", async ({
+  page,
+}) => {
+  // Open since the morning, and not closed yet, whatever another test did.
+  await page.route("**/api/sales/sales", async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    const opening = { time: "08:30", change: 0, by: "Usuario de prueba" };
+    await route.fulfill({ response, json: { ...data, day: { ...data.day, opening, close: null } } });
+  });
+  await openKeyboard(page, "/sales");
+  const sent = await refuseSaves(page);
+  await page.keyboard.press("Alt+p");
+  const window = page.getByRole("dialog", { name: "Cerrar la caja" });
+  await expect(window).toBeVisible();
+  await pressAfter(page, 700, "Alt+p");
+  await expect(window.getByRole("button", { name: "Cerrar la caja" })).toBeFocused();
+  await pressAfter(page, 700, "Alt+p");
+  expect(sent).toEqual([]);
+  await page.keyboard.press("Enter");
+  await expect.poll(() => sent.length).toBe(1);
+});
+
 test("RF-TE-13: Facturas: Alt + G twice pays the marked invoice and not the next one", async ({ page }) => {
   await openKeyboard(page, "/invoices");
   await page.getByRole("radio", { name: "Lista" }).click();
