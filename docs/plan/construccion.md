@@ -3378,6 +3378,17 @@ graph LR
   Hallazgos `SRV-n` y `UI-n`, con gravedad y cómo reproducirlos.
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
   aceptó de forma explícita.
+- **Servidor: hecha.** Corregidos, cada uno con su prueba:
+  - SRV-1 (media): cualquier cuenta llenaba el disco guardando atajos. Topes por cuenta a todo lo que se guarda sin
+    un permiso (RNF-30), hasta 100 teclas y un solo cambio por guardado en la actividad (ADR-0058 §5);
+  - SRV-2 (baja): un guardado que llegaba mientras se quitaba la cuenta quedaba. Se rechaza, y al volver a autorizarla
+    no vuelve nada;
+  - SRV-4 (falta de prueba): nada fallaba si los atajos dejaban de borrarse con la cuenta, al quitarla o al restaurar;
+  - SRV-5 (baja): si el reloj del servidor se adelantaba y volvía, los topes quedaban trabados;
+  - SRV-6 (baja): pasado el tope de huellas se podía esperar casi una hora; ahora, 10 minutos como mucho.
+
+  Aceptado por el responsable (2026-12-28): SRV-3 (baja), restaurar una copia le devuelve los atajos y las
+  preferencias de antes a quien se sacó y se volvió a autorizar después de ella (ADR-0048 §12).
 - **A mano, el responsable, en la notebook del local:** la prueba de teclas y usar la aplicación solo con el teclado.
 
 ## Acciones del responsable

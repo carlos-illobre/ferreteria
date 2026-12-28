@@ -447,7 +447,9 @@
       Las cuentas que en la base en uso están sacadas y en la copia no **siguen sacadas**: la restaurada recibe su
       `removed_at` y pierde sus roles, como al sacarlas. Los cambios de roles y permisos posteriores a la copia
       quedan como en ella: la terminal los lista, por nombre de perfil y nunca por correo, para revisarlos en
-      Administración, y el aviso de la restauración dice cuántos son. Después para el servicio, deja la base de antes
+      Administración, y el aviso de la restauración dice cuántos son. **Riesgo aceptado por el responsable (2026-12-28,
+      auditoría S11, SRV-3):** a quien se sacó y se volvió a autorizar después de la copia le vuelven los atajos de
+      teclado y las preferencias que tenía en ella. Después para el servicio, deja la base de antes
       al lado (`<base>.before-<fecha>`), pone la restaurada, borra `-wal` y `-shm`, deja la restauración en
       `backup_run` «sin avisar» (§11.9), arranca y espera la salud. `data/secrets/` y los archivos no se tocan. Por
       SSH no se puede avisar en vivo: al arrancar, la aplicación abre el aviso «Se restauró la copia `<nombre>`» (con
