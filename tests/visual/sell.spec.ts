@@ -70,6 +70,15 @@ test.describe("layers", () => {
     await shot(page, "sell-payment");
   });
 
+  test("payment of a large sale: no name under its amount (computer)", async ({ page }) => {
+    test.skip(isPhone());
+    await openManualPrice(page);
+    await page.getByLabel("Precio por unidad").fill("1170400");
+    await page.getByLabel("Precio por unidad").press("Enter");
+    await page.getByRole("button", { name: /^Efectivo \$ 1\.250\.000/ }).click();
+    await shot(page, "sell-payment-large");
+  });
+
   test("line (phone)", async ({ page }) => {
     test.skip(!isPhone());
     await openLine(page);
