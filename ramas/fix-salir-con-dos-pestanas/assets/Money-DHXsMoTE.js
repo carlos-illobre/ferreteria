@@ -1,0 +1,1 @@
+import{Ni as e,fi as t,hi as n,wr as r}from"./index-CuOv17EX.js";var i={isNegative:`_isNegative_p4q08_2`},a=({value:a})=>t(a)?n(`span`,{class:i.isNegative,children:r(a)}):n(e,{children:r(a)});export{a as t};

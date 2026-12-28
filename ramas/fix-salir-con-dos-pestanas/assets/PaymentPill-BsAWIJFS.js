@@ -1,0 +1,1 @@
+import{hi as e}from"./index-CuOv17EX.js";var t={pill:`_pill_1ffcc_2`,cash:`_cash_1ffcc_12`,transfer:`_transfer_1ffcc_17`,card:`_card_1ffcc_22`,account:`_account_1ffcc_27`},n=({tone:n,children:r,class:i=``})=>e(`span`,{class:`${t.pill} ${t[n]} ${i}`,children:r});export{n as t};
