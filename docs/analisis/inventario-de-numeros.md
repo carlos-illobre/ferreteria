@@ -131,6 +131,7 @@ código que la lee.
 | Letras de todas las celdas de una planilla | `securityLimits.ts` (`sheetLetters`), que lee `sheetLimits.ts` | 20 000 000 | Ídem | En el archivo |
 | Columnas de una hoja que se abre para verla (ADR-0059 §6) | `securityLimits.ts` (`sheetColumns`), que lee `sheetLimits.ts` | 200 | Una planilla que se abre muchas veces no llena la memoria del servidor ni la del dispositivo | En el archivo |
 | Letras que se muestran de una celda | `securityLimits.ts` (`sheetCellLetters`), que lee `sheetLimits.ts` | 1000 | Ídem | En el archivo |
+| Productos de una fila que se abre para verla | `securityLimits.ts` (`sheetRowProducts`), que lee `src/backend/lists/sheetCodeColumns.ts` | 10 | La respuesta no crece con un código repetido; las listas traen uno o dos por fila | En el archivo |
 | Planillas que una cuenta puede tener esperando su lectura | `securityLimits.ts` (`sheetsPerAccount`), que lee `src/backend/app/sheetOfAccount.ts` | 3 | Se leen de a una: nadie deja a los demás esperando detrás de las suyas | En el archivo |
 | Filas por hoja de la muestra anonimizada que va al *issue* público (RF-LP-02, RF-LP-17) | `securityLimits.ts` (`publicSampleRows`), que lee `src/backend/anomalies/anonymizeSheet.ts` | 50 | Cuánto de una planilla de terceros se publica (dudoso) | En el archivo |
 

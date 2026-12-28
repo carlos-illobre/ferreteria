@@ -72,6 +72,29 @@ describe("sheetView, hostile and huge files", { timeout: 20_000 }, () => {
     await refused(sheetView(bytes, "xlsx", { ...sheetLimits, timeoutMs: 15_000 }));
   });
 
+  it("RNF-30: a sheet that says how wide its columns are over and over is refused before reading it", async () => {
+    const zip = CFB.read(Buffer.from(bytesOf(bookOf({ Lista: sheetOf([["a"]]) }))), { type: "buffer" });
+    const path = "/xl/worksheets/sheet1.xml";
+    const xml = Buffer.from((CFB.find(zip, path) as { content: Uint8Array }).content).toString();
+    const seen = async (times: number): Promise<unknown> => {
+      const cols = '<col min="1" max="16384" width="9"/>'.repeat(times);
+      CFB.utils.cfb_add(
+        zip,
+        path,
+        Buffer.from(xml.replace("<sheetData>", `<cols>${cols}</cols><sheetData>`)),
+      );
+      return sheetView(new Uint8Array(CFB.write(zip, { fileType: "zip", type: "buffer" }) as Buffer), "xlsx");
+    };
+    await expect(seen(1)).resolves.toHaveLength(1);
+    await refused(seen(2));
+  });
+
+  it("RF-LP-10, RF-VP-14: a web page saved as .csv is no list: what it hides is not seen", async () => {
+    const page = "<table><tr><td>a</td></tr><tr style='display:none'><td>costo</td></tr></table>";
+    for (const text of [page, `\n  <html><body>${page}`])
+      await refused(sheetView(new TextEncoder().encode(text), "csv"));
+  });
+
   it("RNF-30: a sheet almost empty, with one row very far, takes as little as it has", async () => {
     const sheet = utils.sheet_add_aoa(sheetOf([["a"]]), [["b"]], { origin: `A${sheetLimits.rows}` });
     const { rows } = await seenTab(sheet);
