@@ -1,1 +1,0 @@
-import{Bi as e,Hi as t,Ii as n,Li as r,Si as i}from"./index-RmgrvKag.js";var a=({name:a,children:o})=>{let[s,c]=r(null);return n(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&t(i(e,{children:o}),s)};export{a as t};
