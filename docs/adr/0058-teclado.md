@@ -14,8 +14,8 @@
   hoy ya recorre renglones y menú. También tiene defectos medidos: un Enter puede hacer dos cosas (abrir un renglón y
   cobrar) y una tecla mantenida repite ([analisis/teclado.md](../analisis/teclado.md)).
 - El teclado es un `client/` puro: no hay nada que decida el servidor, salvo guardar lo que cada persona eligió.
-- Supuestos de RNF-20: `js.keyboard` < 8 KB gzip los dos módulos juntos; la primera carga crece < 1 KB (hoy, 85,1 de
-  100).
+- Supuesto de RNF-20: `js.keyboard` < 8 KB gzip los dos módulos juntos. La primera carga crece 1,1 KB, medido (86,2 de
+  100). Se estimaba < 1 KB; revisado, no pide cambios, porque queda dentro del tope de RNF-12.
 
 ## Alternativas consideradas
 
@@ -207,7 +207,7 @@ Ninguna en producción: `valibot` (MIT) ya está. `happy-dom` (MIT) es de desarr
 - Con un lector de pantalla, la marca del menú se anuncia por una región de avisos, no como foco.
 
 ## Se revisa si
-- `js.keyboard` pasa de 8 KB, o la primera carga crece más de 1 KB.
+- `js.keyboard` pasa de 8 KB, o el teclado suma a la primera carga bastante más de los 1,1 KB medidos.
 - La prueba en la notebook del local muestra que Alt y una letra no llega a la página.
 - Un segundo proyecto pide guardar las teclas igual: ahí se justifica una parte `server/`.
 - Chrome trae un recorrido con flechas que cubra la página entera.

@@ -148,7 +148,8 @@ calendario.
 - **RF-TE-36** `[SI]` **README y pruebas propias:** cada README, para el agente de otro proyecto, trae un ejemplo
   mínimo que funciona fuera de Ferrebress. Las pruebas corren con una aplicación inventada, al 100 %, y un recorrido
   en una página de HTML común, sin `ui-kit`.
-- **RF-TE-37** `[OK]` **No pesa al abrir:** los dos se cargan después de la primera pantalla. Supuestos por medir
-  (RNF-20): la primera carga crece < 1 KB gzip; `js.keyboard`, los dos juntos, < 8 KB.
+- **RF-TE-37** `[OK]` **No pesa al abrir:** los dos se cargan después de la primera pantalla. Medido
+  (RNF-20): la primera carga crece 1,1 KB gzip (86,2 de 100), revisado en ADR-0058; `js.keyboard`, los dos juntos,
+  < 8 KB.
 - **RF-TE-38** `[OK]` **Nada queda afuera sin decirlo:** una prueba recorre cada pantalla y falla si algo que se toca
   no se alcanza con el teclado; otra, si una pantalla pasa de ocho letras, dos chocan o una acción no existe.

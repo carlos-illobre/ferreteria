@@ -3364,7 +3364,7 @@ graph LR
 - **Dueña de:** `src/frontend/features/shortcuts/`, su ruta y la tarjeta «Teclado» de Configuración.
 - **Pruebas:** el store completo; visuales de la lista, esperando, choque, tecla del navegador y vuelta a como viene.
 
-**Z6 · Recorridos de los atajos** (CU-24 parte B, RF-TE-21 a RF-TE-28) — S · pendiente
+**Z6 · Recorridos de los atajos** (CU-24 parte B, RF-TE-21 a RF-TE-28) — S · hecha
 - **Depende de:** Z4 y Z5.
 - **Dueña de:** `tests/e2e/`: vender solo con atajos; cambiar una tecla y usarla en otra computadora; sin conexión.
 
