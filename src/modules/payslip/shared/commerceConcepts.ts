@@ -8,22 +8,35 @@ export interface CountingChoices {
   absenceLowersFixedSum: boolean;
   // The attendance pay is also worked out on the extra time and the holidays worked.
   attendanceCountsExtras: boolean;
+  // And on what was agreed above the scale.
+  attendanceCountsAgreed: boolean;
 }
+
+// What the pay agreed above the scale is: it goes down when the scale goes up, or it stays (RF-RS-57).
+export type AgreedKind = "onAccount" | "voluntary";
 
 // What comes proposed, to be confirmed.
 export const proposedChoices: CountingChoices = {
   absenceLowersFixedSum: true,
   attendanceCountsExtras: true,
+  attendanceCountsAgreed: true,
 };
 
-// The pay of an hour or a day of a usual month, whatever was missed or added in this one.
-const usualPay = ["basic", "seniority", "fixedSum", "fixedSeniority"];
+const agreedNames: Record<AgreedKind, string> = {
+  onAccount: "A cuenta de futuros aumentos",
+  voluntary: "Adicional voluntario",
+};
+const agreedConcept = (kind: AgreedKind): Concept => ({
+  ...{ id: "agreed", kind: "taxable", name: agreedNames[kind], base: [] },
+  form: { type: "monthly", value: "agreedExtra" },
+});
+
 const extras = ["extra50", "extra100", "holiday"];
 
 const day = { type: "units", units: "absences", part: 1, whole: 1 } as const;
 const minute = { type: "units", divisor: "hoursInMonth", isFullTime: true } as const;
 
-const taxable: readonly Concept[] = [
+const scalePay: readonly Concept[] = [
   {
     id: "basic",
     kind: "taxable",
@@ -35,28 +48,40 @@ const taxable: readonly Concept[] = [
     ...{ id: "seniority", kind: "taxable", name: "Antigüedad", base: ["basic"] },
     form: { type: "years", rate: "yearRate" },
   },
-  {
-    ...{ id: "absence", kind: "taxable", name: "Falta sin justificar", base: ["basic", "seniority"] },
-    ...{ form: { ...day, divisor: "daysForAbsence" }, isLess: true },
-  },
-  {
-    ...{ id: "extra50", kind: "taxable", name: "Horas extra al 50 %", base: usualPay },
-    form: { ...minute, units: "extraMinutes50", part: 3, whole: 120 },
-  },
-  {
-    ...{ id: "extra100", kind: "taxable", name: "Horas extra al 100 %", base: usualPay },
-    form: { ...minute, units: "extraMinutes100", part: 2, whole: 60 },
-  },
-  {
-    ...{ id: "holiday", kind: "taxable", name: "Feriado trabajado", base: usualPay },
-    form: { type: "units", units: "holidays", part: 1, whole: 1, divisor: "daysForHoliday" },
-  },
 ];
 
-const attendance = (choices: CountingChoices): Concept => ({
+// What the month added or took, on the pay of an hour or a day of a usual month. The agreed pay, if any, is part of it.
+const newsPay = (agreed: readonly string[]): Concept[] => {
+  const base = ["basic", "seniority", ...agreed, "fixedSum", "fixedSeniority"];
+  return [
+    {
+      ...{ id: "absence", kind: "taxable", name: "Falta sin justificar" },
+      base: ["basic", "seniority", ...agreed],
+      ...{ form: { ...day, divisor: "daysForAbsence" }, isLess: true },
+    },
+    {
+      ...{ id: "extra50", kind: "taxable", name: "Horas extra al 50 %", base },
+      form: { ...minute, units: "extraMinutes50", part: 3, whole: 120 },
+    },
+    {
+      ...{ id: "extra100", kind: "taxable", name: "Horas extra al 100 %", base },
+      form: { ...minute, units: "extraMinutes100", part: 2, whole: 60 },
+    },
+    {
+      ...{ id: "holiday", kind: "taxable", name: "Feriado trabajado", base },
+      form: { type: "units", units: "holidays", part: 1, whole: 1, divisor: "daysForHoliday" },
+    },
+  ];
+};
+
+const attendance = (choices: CountingChoices, agreed: readonly string[]): Concept => ({
   ...{ id: "attendance", kind: "taxable", name: "Asistencia y puntualidad" },
   ...{ form: { type: "part", whole: 12 }, absencesAllowed: 1 },
-  base: ["basic", "seniority", "absence", ...(choices.attendanceCountsExtras ? extras : [])],
+  base: [
+    ...["basic", "seniority", "absence"],
+    ...(choices.attendanceCountsAgreed ? agreed : []),
+    ...(choices.attendanceCountsExtras ? extras : []),
+  ],
 });
 
 const fixedAbsence: Concept = {
@@ -81,11 +106,18 @@ const nonTaxable = (choices: CountingChoices): Concept[] => [
   },
 ];
 
-export const paidConcepts = (choices: CountingChoices = proposedChoices): Concept[] => [
-  ...taxable,
-  attendance(choices),
-  ...nonTaxable(choices),
-];
+// With a kind, it also pays what was agreed above the scale (the value «agreedExtra»).
+export const paidConcepts = (
+  choices: CountingChoices = proposedChoices,
+  agreedKind: AgreedKind | null = null,
+): Concept[] => {
+  const agreed = agreedKind ? [agreedConcept(agreedKind)] : [];
+  const agreedIds = agreed.map(({ id }) => id);
+  return [
+    ...[...scalePay, ...agreed, ...newsPay(agreedIds)],
+    ...[attendance(choices, agreedIds), ...nonTaxable(choices)],
+  ];
+};
 
 // Read in force in December 2026: no earlier month is worked out with them, and none has an end written.
 const inForce = (value: number, source: string): DatedValue[] => [

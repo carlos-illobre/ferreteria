@@ -3618,7 +3618,7 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **Pruebas:** el caso a mano de punta a punta; **el ejemplo publicado, al centavo**; bajo el mínimo, sobre el tope, jornada
   parcial con la obra social de jornada completa.
 
-**RS4 · El sueldo acordado y las correcciones** (RF-RS-18, RF-RS-19, RF-RS-26, RF-RS-57 a RF-RS-59; ADR-0061 §2) — M · pendiente
+**RS4 · El sueldo acordado y las correcciones** (RF-RS-18, RF-RS-19, RF-RS-26, RF-RS-57 a RF-RS-59; ADR-0061 §2) — M · hecha
 - **Depende de:** RS3.
 - **Dueña de:** de en mano a bruto, la diferencia con el convenio y qué pasa cuando sube la escala; corregir un renglón y
   arrastrar lo que depende de él; el renglón que pone el contador, el aviso de Ganancias y el de descuentos altos.

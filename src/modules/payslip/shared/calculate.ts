@@ -1,6 +1,7 @@
 // RF-RS-04 RF-RS-14 RF-RS-16 ADR-0061 §2: the lines of a month, from concepts that are only data. With a value missing
 // there are no lines at all: what is missing is never a zero.
 import { baseOf } from "./baseOf";
+import { correctedCents } from "./correctedCents";
 import { shareFor, valuesNeeded } from "./formShares";
 import type {
   Concept,
@@ -18,6 +19,7 @@ interface Worked {
   base: number;
   part: number;
   whole: number;
+  calculated: number;
   cents: number;
 }
 
@@ -59,11 +61,19 @@ const createWorker = (facts: MonthFacts, found: FoundValues): Worker => {
     if (held.missing) missing.add(held.missing);
     const { part, whole } = shareFor(form, facts, { value: valueOf(valuesNeeded(form)[0]), measure });
     const share = isLost(concept, facts) ? 0 : shareOf(isLess ? -held.base : held.base, part, whole);
-    return { base: held.base, part, whole, cents: share + valueOf(plusOf(concept, held.base)) };
+    const calculated = share + valueOf(plusOf(concept, held.base));
+    return { base: held.base, part, whole, calculated, cents: calculated };
+  };
+  // What depends on a corrected line goes on from what was written (RF-RS-26).
+  const correct = (id: string, measure: Measure, worked: Worked): Worked => {
+    const written = facts.corrections?.[id];
+    if (written === undefined) return worked;
+    const { calculated } = measure === paid ? worked : work(id, paid);
+    return { ...worked, cents: correctedCents(facts, measure, { ...worked, written, paid: calculated }) };
   };
   const work = (id: string, measure: Measure): Worked => {
     const key = `${id} ${measure.isFullTime} ${measure.isWholeMonth}`;
-    const worked = done.get(key) ?? workOut(conceptOf(id), measure);
+    const worked = done.get(key) ?? correct(id, measure, workOut(conceptOf(id), measure));
     done.set(key, worked);
     return worked;
   };
@@ -75,10 +85,12 @@ export const calculate = (facts: MonthFacts): WorkedMonth => {
   const absent = [...found].filter(([, value]) => value === null).map(([id]) => id);
   if (absent.length > 0) return { lines: null, missing: absent };
   const { work, missing } = createWorker(facts, found);
+  // A correction of a line that is not there would be lost in silence: this throws.
+  for (const id of Object.keys(facts.corrections ?? {})) work(id, paid);
   const lines = facts.concepts.map(({ id, kind, name, form, group = null }): WorkedLine => ({
     ...{ id, kind, name, group, ...work(id, paid) },
     source: found.get(valuesNeeded(form)[0] ?? "")?.source ?? null,
   }));
   if (missing.size > 0) return { lines: null, missing: [...missing] };
-  return { lines: lines.filter(({ cents }) => cents !== 0), missing: null };
+  return { lines: lines.filter(({ cents, calculated }) => cents !== 0 || calculated !== 0), missing: null };
 };

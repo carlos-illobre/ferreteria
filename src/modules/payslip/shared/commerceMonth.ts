@@ -1,9 +1,24 @@
 // RF-RS-14: an ordinary month of an invented shop worker (Vendedor B, full time, 5 years, December 2026), with what each test
 // changes of it. Only for tests: no code of the application reads it.
 import { calculate } from "./calculate";
-import { paidConcepts, paidValues, proposedChoices, type CountingChoices } from "./commerceConcepts";
+import {
+  type AgreedKind,
+  type CountingChoices,
+  paidConcepts,
+  paidValues,
+  proposedChoices,
+} from "./commerceConcepts";
+import { dueConcepts, dueValues, employerProposals } from "./commerceDues";
 import { categories, type Category } from "./commerceScale";
-import type { Concept, Employment, MonthFacts, MonthNews, Values, WorkedLine } from "./monthTypes";
+import type {
+  Concept,
+  DatedValue,
+  Employment,
+  MonthFacts,
+  MonthNews,
+  Values,
+  WorkedLine,
+} from "./monthTypes";
 
 export const categoryOf = (id: string): Category => categories.find((one) => one.id === id) as Category;
 const usual: MonthNews = { absences: 0, extraMinutes50: 0, extraMinutes100: 0, holidays: 0 };
@@ -18,16 +33,46 @@ export interface Asked {
   month?: string;
   values?: Values;
   concepts?: Concept[];
+  agreedKind?: AgreedKind;
+  corrections?: Record<string, number>;
 }
 
 export const factsOf = (asked: Asked): MonthFacts => ({
   month: asked.month ?? "2026-12",
   employment: { ...fiveYears, ...asked.employment },
   news: { ...usual, ...asked.news },
-  concepts: asked.concepts ?? paidConcepts({ ...proposedChoices, ...asked.choices }),
+  concepts: asked.concepts ?? paidConcepts({ ...proposedChoices, ...asked.choices }, asked.agreedKind),
+  corrections: asked.corrections ?? {},
   values: asked.values ?? paidValues(categoryOf("salesB")),
 });
 
 export const linesOf = (asked: Asked = {}): WorkedLine[] => calculate(factsOf(asked)).lines as WorkedLine[];
 export const centsOf = (asked: Asked = {}): Record<string, number> =>
   Object.fromEntries(linesOf(asked).map(({ id, cents }) => [id, cents]));
+
+export const inventedValue = (cents: number): DatedValue[] => [
+  { from: "2026-12", until: null, value: cents, source: "invented" },
+];
+// What has no proposal, filled in with invented amounts.
+export const filledIn: Values = {
+  ...{
+    workRiskRate: inventedValue(300),
+    workRiskSum: inventedValue(176500),
+    training: inventedValue(500000),
+  },
+  ...{ retirementRate: inventedValue(160), agreementLife: inventedValue(600000) },
+};
+const receiptValues: Values = {
+  ...{ ...paidValues(categoryOf("salesB")), ...dueValues, ...filledIn },
+  ...employerProposals({ hasSmallBusinessCertificate: true, payrollSize: 1 }),
+};
+
+// The whole receipt, with the deductions and what a small business pays.
+export const receiptOf = (asked: Asked = {}): MonthFacts => {
+  const facts = factsOf(asked);
+  return {
+    ...facts,
+    concepts: asked.concepts ?? [...facts.concepts, ...dueConcepts(facts.concepts)],
+    values: { ...receiptValues, ...asked.values },
+  };
+};

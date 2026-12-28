@@ -62,7 +62,15 @@ export type Form =
 
 // Where the cost of a line goes in the receipt's summary (Decreto 407/2026, Annex I art. 5).
 export type CostGroup =
-  "socialSecurity" | "health" | "union" | "pami" | "workRisk" | "chambers" | "laborFund" | "lifeInsurance";
+  | "socialSecurity"
+  | "health"
+  | "union"
+  | "pami"
+  | "workRisk"
+  | "chambers"
+  | "laborFund"
+  | "lifeInsurance"
+  | "other";
 
 export interface Concept {
   id: string;
@@ -75,8 +83,10 @@ export interface Concept {
   isLess?: true;
   // Lost with more absences than these.
   absencesAllowed?: number;
-  // Of a deduction or of what the business pays.
+  // Of a deduction or of what the business pays; without one, it goes to «other».
   group?: CostGroup;
+  // A deduction the law orders: it does not count for the 20 % of LCT art. 133.
+  isByLaw?: true;
 }
 
 export interface Employment {
@@ -95,6 +105,8 @@ export interface MonthFacts {
   news: MonthNews;
   concepts: readonly Concept[];
   values: Values;
+  // Amounts someone wrote over the ones worked out, by concept, signed as the line is (RF-RS-26).
+  corrections?: Readonly<Record<string, number>>;
 }
 
 export interface WorkedLine extends PayslipLine {
@@ -103,6 +115,8 @@ export interface WorkedLine extends PayslipLine {
   base: number;
   part: number;
   whole: number;
+  // What was worked out: other than the cents only in a corrected line.
+  calculated: number;
   // Of the value it used, if any.
   source: string | null;
   group: CostGroup | null;

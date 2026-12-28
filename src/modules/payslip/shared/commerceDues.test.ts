@@ -1,28 +1,14 @@
 // RF-RS-04 RF-RS-14 RF-RS-22 RF-RS-32 RF-RS-62: a whole receipt, from the pay to the cost, to the cent.
 import { describe, expect, it } from "vitest";
 import { calculate } from "./calculate";
-import { dueConcepts, dueValues, employerProposals } from "./commerceDues";
-import { paidConcepts, paidValues } from "./commerceConcepts";
-import { type Asked, categoryOf, factsOf } from "./commerceMonth";
+import { dueConcepts, employerProposals } from "./commerceDues";
+import { type Asked, filledIn, inventedValue as value, receiptOf } from "./commerceMonth";
 import { costGroups } from "./costGroups";
-import type { DatedValue, Values, WorkedLine } from "./monthTypes";
+import type { Values, WorkedLine } from "./monthTypes";
 import { publishedCases } from "./publishedCases";
 import { totalsOf } from "./totalsOf";
 
-const value = (cents: number): DatedValue[] => [
-  { from: "2026-12", until: null, value: cents, source: "invented" },
-];
-// What has no proposal, filled in with invented amounts.
-const filledIn: Values = {
-  ...{ workRiskRate: value(300), workRiskSum: value(176500), training: value(500000) },
-  ...{ retirementRate: value(160), agreementLife: value(600000) },
-};
-const small = employerProposals({ hasSmallBusinessCertificate: true, payrollSize: 1 });
-const all: Values = { ...paidValues(categoryOf("salesB")), ...dueValues, ...small, ...filledIn };
-const concepts = [...paidConcepts(), ...dueConcepts(paidConcepts())];
-
-const month = (asked: Asked = {}): ReturnType<typeof calculate> =>
-  calculate(factsOf({ concepts, ...asked, values: { ...all, ...asked.values } }));
+const month = (asked: Asked = {}): ReturnType<typeof calculate> => calculate(receiptOf(asked));
 const linesOf = (asked: Asked = {}): WorkedLine[] => month(asked).lines as WorkedLine[];
 const lineOf = (id: string, asked: Asked = {}): WorkedLine | undefined =>
   linesOf(asked).find((line) => line.id === id);

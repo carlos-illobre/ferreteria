@@ -5,8 +5,8 @@ For the AI agent of **another project**. Read only this folder. The design is in
 [the analysis](../../../docs/analisis/recibos-de-sueldo.md). It knows nothing of the application, of its permissions,
 of its activity log nor of email.
 
-**Not usable on its own yet:** it works a whole ordinary month out. The pay agreed above the scale, the corrections, the tables and
-the PDF come with the next cards of the plan.
+**Not usable on its own yet:** it works a whole ordinary month out. The tables, the
+pages and the PDF come with the next cards of the plan.
 
 ## What it does
 
@@ -26,6 +26,12 @@ rounded lines and is never rounded again.
 - `valueAt(values, month)`: every value has the months it counts for and its source (`DatedValue`); out of them, null.
 - `heldBase(base, month, limits)`: a base between its least and its greatest. Both are renewed every month and only matter near
   them: an earlier month's will do while the base is far; close to one, that one is missing.
+- `facts.corrections`: amounts written over a line, by concept. The line keeps what was worked out (`calculated`) and what depends
+  on it follows what was written. The reason and who wrote it are kept by the caller.
+- `agreedExtra(facts, agreed)`: what to add to the scale to reach the pay agreed, in hand or gross. **On account**, ask it again each
+  month: it goes down when the scale goes up. **Voluntary**, ask it once, with the month it was agreed.
+- `withIncomeTax(facts)`: `calculate`, plus the income tax line that waits for its amount from the pay the accountant says.
+- `hasHighDeductions(lines, concepts)`: more than 20 % besides what the law orders (LCT art. 133).
 - `costGroups(lines)`: the receipt's summary. With the net, it is the whole cost.
 - `commerceScale.ts`, `commerceConcepts.ts`, `commerceDues.ts`: the shop workers' agreement (CCT 130/75) and its dues as data.
   `employerProposals` is what comes proposed for a business; what has no proposal is missing until someone fills it in. A new pay scale is more

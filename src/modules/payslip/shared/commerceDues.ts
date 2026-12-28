@@ -9,6 +9,7 @@ interface Due {
   name: string;
   group: CostGroup;
   form: Concept["form"];
+  isByLaw?: true;
   // Worked out on all the pay, not only on what pays contributions.
   isOnGross?: true;
 }
@@ -21,16 +22,16 @@ const ownRules: BaseRules = { floor: "leastBase", cap: "greatestBase" };
 
 const taken: readonly Due[] = [
   {
-    ...{ id: "pension", name: "Jubilación", group: "socialSecurity" },
+    ...{ id: "pension", name: "Jubilación", group: "socialSecurity", isByLaw: true },
     form: { type: "percent", rate: "pensionRate", rules: ownRules },
   },
   {
-    ...{ id: "pami", name: "Ley 19.032 (PAMI)", group: "pami" },
+    ...{ id: "pami", name: "Ley 19.032 (PAMI)", group: "pami", isByLaw: true },
     form: { type: "percent", rate: "pamiRate", rules: ownRules },
   },
   // LCT art. 92 ter 4: part time pays health as a full-time worker of the same category.
   {
-    ...{ id: "health", name: "Obra social", group: "health", isOnGross: true },
+    ...{ id: "health", name: "Obra social", group: "health", isOnGross: true, isByLaw: true },
     form: { type: "percent", rate: "healthRate", isFullTime: true },
   },
   {

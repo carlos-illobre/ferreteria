@@ -15,10 +15,14 @@ const order: readonly CostGroup[] = [
 
 export const costGroups = (lines: readonly WorkedLine[]): CostShare[] => {
   const sumOf = (group: CostGroup, kind: WorkedLine["kind"]): number =>
-    lines.reduce((sum, line) => (line.group === group && line.kind === kind ? sum + line.cents : sum), 0);
-  return order.map((group) => ({
-    group,
-    fromEmployee: sumOf(group, "deduction"),
-    fromEmployer: sumOf(group, "employer"),
-  }));
+    lines
+      .filter((line) => (line.group ?? "other") === group && line.kind === kind)
+      .reduce((sum, { cents }) => sum + cents, 0);
+  const shareOfGroup = (group: CostGroup): CostShare => ({
+    ...{ group, fromEmployee: sumOf(group, "deduction"), fromEmployer: sumOf(group, "employer") },
+  });
+  // What has no group of its own, such as the income tax: only when there is any.
+  const other = shareOfGroup("other");
+  const isThereOther = other.fromEmployee !== 0 || other.fromEmployer !== 0;
+  return [...order.map(shareOfGroup), ...(isThereOther ? [other] : [])];
 };
