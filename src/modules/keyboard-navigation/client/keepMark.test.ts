@@ -1,7 +1,7 @@
 // RF-TE-17 (ADR-0058 §2)
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { byId, draw, markedId, press, say, seen } from "./pageFixtures";
+import { byId, draw, markedId, press, host, seen } from "./pageFixtures";
 import { type Navigation, startNavigation } from "./startNavigation";
 
 let navigation: Navigation;
@@ -9,7 +9,7 @@ beforeEach(() => {
   draw(
     '<ul id="list"><li id="a" data-mark>A</li><li id="b" data-mark>B</li><li id="c" data-mark>C</li></ul>',
   );
-  navigation = startNavigation({ isOn: () => true, say });
+  navigation = startNavigation(host);
 });
 afterEach(() => navigation.stop());
 

@@ -3306,7 +3306,7 @@ graph LR
 - **Pruebas:** el recuadro sigue a lo marcado al desplazar, cambiar de tamaño y reordenar; pasa al vecino si desaparece;
   `aria-activedescendant` desde la caja y la región de avisos en los demás casos.
 
-**J5 · El menú, «Otras cosas» y el README** (RF-TE-18, RF-TE-19, RF-TE-30, RF-TE-36; ADR-0058 §2 y §8) — M · pendiente
+**J5 · El menú, «Otras cosas» y el README** (RF-TE-18, RF-TE-19, RF-TE-30, RF-TE-36; ADR-0058 §2 y §8) — M · hecha
 - **Depende de:** J4.
 - **Dueña de:** en el módulo, `toMenu`, `openMore`, `moreOf` y `README.md`; `tests/e2e/` de la página de HTML común.
 - **Listo cuando:** el ejemplo del README corre fuera de Ferrebress, sin `ui-kit` ni Preact.

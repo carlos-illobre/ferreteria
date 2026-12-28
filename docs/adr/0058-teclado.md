@@ -44,13 +44,11 @@ src/modules/keyboard-navigation/
   README.md
   client/  browser TypeScript, no framework
     startNavigation   the only entry: listens to the keys and returns what the host calls
-    marks, markBox    what can be marked; the box drawn over it, following scroll and resize
-    zones, boxes      menu, tabs and rows; when the arrows are the text's
-    layers            the window on top ([role=dialog], [role=menu], [aria-modal=true])
-    tabInside         Tab goes round inside the window on top
-    oneAction         a held key acts once; an Enter glued to other characters presses nothing
-    announce          aria-activedescendant, or the live region
-    moreOf            the actions of the marked row, with their letters
+    marks, zones, boxes, layers      what is marked; menu, tabs and rows; when an arrow is the text's; the window on top
+    oneAction, tabInside, windows    a held key acts once; Tab goes round inside a window; the cursor goes in and back
+    markBox, markFrame, mark.css     the box drawn over what is marked, following scroll and changes
+    announce, keepMark               what a screen reader hears; the row left in the place of one that goes
+    menuLetters, moreOf              the menu and its letters; the actions of the marked row
 src/modules/shortcuts/
   README.md
   shared/  plain TypeScript, valibot
@@ -69,9 +67,9 @@ src/modules/shortcuts/
 interface NavigationSetup {
   isOn: () => boolean;                       // Ferrebress: the computer's view
   say: (name: string, at: number, count: number) => string;   // «Clientes, 5 de 15»
-  // «Otras cosas»: the host draws it; the module marks inside it, and closes it with Esc.
-  drawMore: (more: { row: Element | null; items: MoreItem[]; close: () => void }) => void;
-  onMenu?: (isIn: boolean) => void;          // the menu shows its letters, and «Más» opens
+  onMenu: (isIn: boolean) => void;           // the menu shows its letters, and «Más» opens
+  // «Otras cosas»: the host draws it as a [role=menu], and closes it with Esc or once one is chosen.
+  drawMore: (more: { row: HTMLElement | null; items: MoreItem[] }) => void;
 }
 interface MoreItem { name: string; letter: string; isOn: boolean; isDanger: boolean; run: () => void }
 startNavigation(setup) → { stop(): void; toMenu(): void; openMore(): void; marked(): HTMLElement | null }
@@ -84,13 +82,15 @@ Lo que lee del HTML, además de `role`, `aria-*`, `disabled` e `inert`:
 | `data-mark-main` | Dentro de lo marcado, lo que toca Enter (el nombre del producto); si no hay, lo marcado mismo |
 | `data-letters`, `data-key` | El menú y la letra sola de cada opción |
 | `data-tabs` | Las pestañas |
+| `data-cancel` | En una ventana que pregunta, el botón que no lo hace: ahí empieza el cursor |
 | `data-own-keys` | Una parte que usa sus propias teclas (el dibujo de Procesos); Esc sale de ella |
 | `data-more` | Un botón del renglón o de la cabecera que va en «Otras cosas»; con texto, va delante de su nombre |
+| `data-danger` | Con `data-more`: borra o quita algo |
 
 - **Enter es de uno solo:** con algo marcado, el módulo frena el del navegador. Tab, un clic o escribir sacan la marca.
 - **Esc:** la aplicación cierra sus ventanas; el módulo no actúa sobre una tecla que ya se usó.
 - **Sin temporizadores** (RNF-28): los 50 ms salen de comparar la hora de dos teclas. La marca sigue a su elemento con
-  los eventos de desplazamiento, `ResizeObserver` y `MutationObserver`.
+  los eventos de desplazamiento, de tamaño y de fin de animación, y con `MutationObserver`.
 
 ### 3. Contrato de `shortcuts`
 ```ts

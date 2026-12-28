@@ -1,11 +1,35 @@
 # Keyboard navigation module: the arrows move a mark, the text cursor stays
 
 For the AI agent of **another project** that wants its web application used with the keyboard on a computer. Read only
-this folder: the module knows nothing of the application it lives in, needs no framework and has no dependencies
-(ADR-0058, `docs/adr/0058-teclado.md`).
+this folder and copy it as it is: the module knows nothing of the application it lives in (Ferrebress, ADR-0058), needs
+no framework and has no dependencies.
 
 Two things are never confused: the **text cursor** (the browser's focus: Tab moves it through boxes and buttons) and the
-**mark** (the arrows move it through the menu, the tabs and the rows, never onto a button).
+**mark** (the arrows move it through the menu, the tabs and the rows, never onto a button). So a person writes in a search
+box and walks its results at the same time.
+
+## What it does
+
+- **Arrows.** ↑ and ↓ walk the rows, or the menu; ← goes to the tabs and, past the first, to the menu; → comes back.
+  From a row, ← and → go to the menu. At the ends the mark stays. In a box, ← and → are the text's except at its ends; a
+  text of several lines, a list or a number keeps the four.
+- **Enter opens what is marked, and nothing else:** neither the box nor the button with the cursor gets it. Without a
+  mark, Enter is of whatever has the cursor.
+- **The mark goes** with Esc, a click, writing, or when the cursor moves. If its row goes away, it passes to the one left
+  in its place.
+- **A held key acts once** (Enter, the space); the arrows do repeat. An Enter less than 50 ms after another character, as
+  a barcode reader types it, presses no button.
+- **Windows** (the last visible `[role=dialog]`, `[role=menu]` or `[aria-modal=true]`): only what is inside can be marked,
+  and Tab goes round inside. Opened with a key, the cursor goes to its first box, or to the button that does not do it;
+  in a menu, the chosen option is marked and the cursor stays. When it closes, cursor and mark are where they were.
+  Opened with the mouse, nothing moves. Closing it with Esc is the host's.
+- **`toMenu()`** marks the open section and takes the cursor out of its box: each section then opens with its letter
+  alone. Esc goes back.
+- **`openMore()`** gives the host the actions of the marked row that it says are «more», each with a letter.
+- **Screen readers** hear what is marked: a box that handles a list (`aria-controls`) points to its row with
+  `aria-activedescendant`; the rest is said in a live region.
+
+It does not listen to shortcuts: the host calls `toMenu` and `openMore` from its own (for example, the `shortcuts` module).
 
 ## What it reads in the HTML
 
@@ -14,27 +38,129 @@ Two things are never confused: the **text cursor** (the browser's focus: Tab mov
 | `data-mark` | The arrows can mark it; Enter clicks it |
 | `data-mark-main` | Inside something marked, what Enter clicks instead |
 | `data-letters` | The menu |
+| `data-key` | In the menu, or in a menu that opens over the page, the letter that chooses it alone |
 | `data-tabs` | The tabs: its `[role=tab]` |
-| `data-cancel` | In a window that asks something, the button that does not do it: the cursor starts there |
+| `data-cancel` | In a window that asks something, the button that does not do it |
+| `data-more` | A button of the row, or of the page, that goes in «more»; its value goes before its name |
+| `data-danger` | With `data-more`: it deletes or takes something away |
 
-The window on top is the last visible `[role=dialog]`, `[role=menu]` or `[aria-modal=true]`: while it is open, only what
-is inside it can be marked. What is `disabled`, `inert` or not visible is passed over.
+Also `aria-current` and `aria-selected` (the open section and tab), `aria-checked`, `disabled` and `inert`. What is off,
+hidden or inert is passed over. The module writes `data-marked`, `data-mark-box`, `data-keyboard-said`,
+`aria-activedescendant` and, when it needs one, an `id`.
+
+## Example
+
+A whole page, without a build step beyond turning the TypeScript into JavaScript. The host's end-to-end tests run it.
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Notes</title>
+    <link rel="stylesheet" href="./keyboard-navigation/client/mark.css" />
+    <style>
+      ul { --mark-gap: -2px; }
+    </style>
+  </head>
+  <body>
+    <nav data-letters>
+      <button data-mark data-key="n" aria-current="page">Notes</button>
+      <button data-mark data-key="t">Trash</button>
+    </nav>
+    <main>
+      <input type="search" aria-label="Find" aria-controls="notes" />
+      <ul id="notes">
+        <li data-mark>
+          <button data-mark-main>First note</button> <button data-more>Copy</button>
+          <button data-more data-danger>Delete</button>
+        </li>
+        <li data-mark><button data-mark-main>Second note</button></li>
+      </ul>
+      <button id="add">Add</button>
+      <p id="log"></p>
+    </main>
+    <script type="module">
+      import { startNavigation } from "./keyboard-navigation/client/startNavigation.js";
+
+      const log = document.getElementById("log");
+      document.querySelector("main").onclick = ({ target }) => {
+        if (target.matches("button")) log.append(`${target.textContent}. `);
+      };
+
+      const drawMore = ({ items }) => {
+        const menu = document.createElement("div");
+        menu.setAttribute("role", "menu");
+        for (const { name, letter, run } of items) {
+          const option = document.createElement("button");
+          option.append(`${name} (${letter})`);
+          option.dataset.mark = "";
+          option.dataset.key = letter;
+          option.onclick = () => {
+            menu.remove();
+            run();
+          };
+          menu.append(option);
+        }
+        document.body.append(menu);
+      };
+
+      const navigation = startNavigation({
+        isOn: () => matchMedia("(hover: hover)").matches,
+        say: (name, at, count) => `${name}, ${at} of ${count}`,
+        onMenu: (isIn) => document.body.classList.toggle("shows-letters", isIn),
+        drawMore,
+      });
+      addEventListener("keydown", (event) => {
+        if (event.altKey && event.key === "0") navigation.toMenu();
+        if (event.altKey && event.key === ".") navigation.openMore();
+      });
+    </script>
+  </body>
+</html>
+```
 
 ## Files and functions
 
 ```
 client/   browser TypeScript, no framework
-  startNavigation.ts   startNavigation({ isOn, say }) → { stop, marked }: the only entry
+  startNavigation.ts   startNavigation({ isOn, say, onMenu, drawMore }) → { toMenu, openMore, marked, stop }: the only
+                       entry; NavigationSetup, Navigation
+  zones.ts             nextMark(key): menu, tabs and rows; itemsAround, menuHome
   marks.ts             mark, marked, unmark, marksIn; «keyboard:mark» on the document when it changes
-  zones.ts             nextMark(key): menu, tabs and rows
   boxes.ts             isKeyOfField: when an arrow is the text's or the field's
   oneAction.ts         createOneAction: a held key or a reader's glued Enter is one too many
   tabInside.ts         keepTabInside: Tab goes round inside the window on top
   windows.ts           watchWindows: with the keyboard, the cursor goes into a window and comes back
+  menuLetters.ts       watchMenu, chooseByLetter: to the menu and back, and the letters alone
+  moreOf.ts            moreNow: «more» of the marked row; More, MoreItem
   markBox.ts           drawMarks: the frame over what is marked, one in each window
   markFrame.ts         placeBox: where it goes and how much of it shows
-  mark.css             its look: --mark-color, --mark-radius, --mark-time, --mark-layer, --mark-gap
+  mark.css             its look
   announce.ts          announceMarks: what a screen reader hears
   keepMark.ts          keepMark: when the marked row goes away, the one left in its place
   layers.ts            openLayer, topLayer, layerOf, isUsable
 ```
+
+## Plugging it in, step by step
+
+1. **HTML:** put the attributes. A row that opens something needs a button with its name (`data-mark-main`), so Tab
+   reaches it too.
+2. **Look:** load `mark.css` and set, where it fits, `--mark-color`, `--mark-radius`, `--mark-time` (0ms: it does not
+   glide), `--mark-layer` (its z-index over the page; over a window, one more than the window's) and `--mark-gap`.
+3. **Start** it once, after the page is drawn, with `isOn` telling whether it is a computer. `stop()` undoes everything.
+4. **`onMenu(true)`:** show the letters and every section, the ones folded away included. The module then marks the open
+   one.
+5. **`drawMore`:** draw `items` as a `[role=menu]`, each option with `data-mark` and `data-key`; choosing one closes the
+   menu and calls its `run`. Close it with Esc.
+6. **Your own key handlers:** `preventDefault` a key you used, and the module leaves it. A handler on the whole page must
+   skip a key with `defaultPrevented`.
+7. **Lint rule:** `client/` imports only itself; only the host's screens import it.
+
+## Tests
+
+The module's own tests run without the host, on an invented page in a simulated browser (`happy-dom`), at 100 % coverage.
+A simulated browser draws nothing and has no keys of its own, so the host must have, in a real one:
+
+- the example above (in Ferrebress, `tests/e2e/keyboardNavigationAlone.spec.ts`);
+- that each screen is used from beginning to end with the keyboard, and that everything that can be clicked is reached;
+- a screenshot of the mark on the menu, the tabs and a row.

@@ -7,6 +7,8 @@ import { isKeyOfField } from "./boxes";
 import { keepMark } from "./keepMark";
 import { drawMarks } from "./markBox";
 import { mark, marked, openMarked, unmark } from "./marks";
+import { chooseByLetter, type MenuLetters, watchMenu } from "./menuLetters";
+import { type More, moreNow } from "./moreOf";
 import { createOneAction } from "./oneAction";
 import { keepTabInside } from "./tabInside";
 import { watchWindows } from "./windows";
@@ -17,9 +19,16 @@ export interface NavigationSetup {
   isOn: () => boolean;
   // What a screen reader hears of what is marked: «Customers, 5 of 15».
   say: Say;
+  // The mark came into the menu with its letters working, or left: the host shows them, and all its sections.
+  onMenu: (isIn: boolean) => void;
+  // «More» of the marked row: the host draws it as a menu ([role=menu]), each option with data-mark and its data-key,
+  // and closes it with Esc or once one is chosen.
+  drawMore: (more: More) => void;
 }
 
 export interface Navigation {
+  toMenu: () => void;
+  openMore: () => void;
   stop: () => void;
   marked: () => HTMLElement | null;
 }
@@ -36,20 +45,20 @@ const onArrow = (event: KeyboardEvent, key: ArrowKey): void => {
   if (next) mark(next);
 };
 
-const onEscape = (event: KeyboardEvent): void => {
+const onEscape = (event: KeyboardEvent, menu: MenuLetters): void => {
   if (!marked()) return;
   event.preventDefault();
-  unmark();
+  if (!menu.leaveMenu()) unmark();
 };
 
 // After the page: a key someone already used is not the navigation's.
-const onKey = (event: KeyboardEvent): void => {
+const onKey = (event: KeyboardEvent, menu: MenuLetters): void => {
   const { key } = event;
   if (event.defaultPrevented) return;
   keepTabInside(event);
   if (!isPlain(event)) return;
   if (isArrow(key)) onArrow(event, key);
-  if (key === "Escape") onEscape(event);
+  if (key === "Escape") onEscape(event, menu);
 };
 
 // Nobody else gets the key.
@@ -66,7 +75,7 @@ const onEnter = (event: KeyboardEvent): void => {
   openMarked(element);
 };
 
-export const startNavigation = ({ isOn, say }: NavigationSetup): Navigation => {
+export const startNavigation = ({ isOn, say, onMenu, drawMore }: NavigationSetup): Navigation => {
   const listening = new AbortController();
   const { signal } = listening;
   const whenOn = (handle: (event: KeyboardEvent) => void) => (event: KeyboardEvent) => {
@@ -74,14 +83,19 @@ export const startNavigation = ({ isOn, say }: NavigationSetup): Navigation => {
   };
   const isExtra = createOneAction();
   const windows = watchWindows(isOn);
-  const stops = [drawMarks(), announceMarks(say), keepMark(), windows.stop];
+  const menu = watchMenu(onMenu);
+  const stops = [drawMarks(), announceMarks(say), keepMark(), windows.stop, menu.stop];
   const onFirst = (event: KeyboardEvent): void => {
     windows.setByKey(true);
-    if (isExtra(event)) take(event);
+    if (isExtra(event) || (isPlain(event) && chooseByLetter(event))) take(event);
     else onEnter(event);
   };
   addEventListener("keydown", whenOn(onFirst), { signal, capture: true });
-  addEventListener("keydown", whenOn(onKey), { signal });
+  addEventListener(
+    "keydown",
+    whenOn((event) => onKey(event, menu)),
+    { signal },
+  );
   for (const moved of ["mousedown", "input", "focusin"])
     addEventListener(moved, unmark, { signal, capture: true });
   addEventListener("mousedown", () => windows.setByKey(false), { signal, capture: true });
@@ -92,5 +106,10 @@ export const startNavigation = ({ isOn, say }: NavigationSetup): Navigation => {
       for (const stop of stops) stop();
     },
     marked,
+    toMenu: menu.toMenu,
+    openMore: () => {
+      const more = moreNow();
+      if (more) drawMore(more);
+    },
   };
 };

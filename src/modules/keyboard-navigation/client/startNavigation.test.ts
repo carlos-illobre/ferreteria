@@ -1,7 +1,7 @@
 // RF-TE-01, RF-TE-03, RF-TE-06, RF-TE-07, RF-TE-09, RF-TE-11, RF-TE-12 (CU-24 part A, ADR-0058 §2)
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { byId, draw, markedId, menuHtml, press, rowsHtml, tabsHtml, say } from "./pageFixtures";
+import { byId, draw, markedId, menuHtml, press, rowsHtml, tabsHtml, host } from "./pageFixtures";
 import { type Navigation, startNavigation } from "./startNavigation";
 
 const page = menuHtml + tabsHtml + rowsHtml;
@@ -10,7 +10,7 @@ let isOn = true;
 
 beforeEach(() => {
   isOn = true;
-  navigation = startNavigation({ isOn: () => isOn, say });
+  navigation = startNavigation({ ...host, isOn: () => isOn });
 });
 afterEach(() => navigation.stop());
 

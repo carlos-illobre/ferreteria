@@ -1,4 +1,6 @@
 // The invented page of the module's tests: a menu, tabs, a search box, rows and a button, and the keys pressed on it.
+import type { NavigationSetup } from "./startNavigation";
+
 export const press = (key: string, on?: Element | null, more: KeyboardEventInit = {}): KeyboardEvent => {
   const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...more });
   ((on ?? document.activeElement) as Element).dispatchEvent(event);
@@ -32,6 +34,13 @@ export const draw = (html: string): string[] => {
 
 export const byId = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 export const markedId = (): string | undefined => document.querySelector("[data-marked]")?.id;
-export const say = (name: string, at: number, count: number): string => `${name}, ${at} of ${count}`;
+const ignore = (): void => undefined;
+// The invented host, always on; a test changes what it looks at.
+export const host: NavigationSetup = {
+  isOn: () => true,
+  say: (name, at, count) => `${name}, ${at} of ${count}`,
+  onMenu: ignore,
+  drawMore: ignore,
+};
 // What the module sees of a change of the page comes right after it.
 export const seen = (): Promise<void> => new Promise((resolve) => setTimeout(resolve));

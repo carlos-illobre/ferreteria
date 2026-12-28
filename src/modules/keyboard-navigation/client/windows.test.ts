@@ -1,7 +1,7 @@
 // RF-TE-08, RF-TE-10 (ADR-0058 §2)
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { byId, draw, menuHtml, press, rowsHtml, say, seen } from "./pageFixtures";
+import { byId, draw, menuHtml, press, rowsHtml, host, seen } from "./pageFixtures";
 import { type Navigation, startNavigation } from "./startNavigation";
 
 let navigation: Navigation;
@@ -9,7 +9,7 @@ let isOn: boolean;
 beforeEach(() => {
   isOn = true;
   draw(menuHtml + rowsHtml);
-  navigation = startNavigation({ isOn: () => isOn, say });
+  navigation = startNavigation({ ...host, isOn: () => isOn });
 });
 afterEach(() => navigation.stop());
 
