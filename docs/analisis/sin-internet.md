@@ -6,6 +6,7 @@ Sostiene los requisitos de [sin-internet.md](../requerimientos/sin-internet.md) 
 **Sobre la independencia:** está hecho a partir de lo que pidió el responsable y de este proyecto. Quien lo escribe ya
 había leído parte de las dos aplicaciones anteriores antes de que se le pidiera trabajar aparte. La idea de la llave
 que da el servidor y dura lo que la pestaña (§4) coincide con una de ellas y no se puede presentar como independiente.
+La comparación con las dos, y lo que se tomó de ellas, está en §14.
 
 ## 1. Cómo está hoy
 
@@ -79,7 +80,8 @@ quitada; un error que mezcla personas.
 | Una venta cobrada dos veces a mano | La lista de lo guardado está a la vista (RF-SC-12) |
 | Trabajo hecho antes de saber quién es | No se guarda nada hasta conocer la cuenta |
 
-**Qué lleva cada operación:** tipo y versión, número único, orden en ese dispositivo, cuenta, referencia de la sesión
+**Qué lleva cada operación:** tipo y versión, un número único que pone el dispositivo y **es el de la venta** (así se la
+puede anular antes de que salga), orden en ese dispositivo, cuenta, referencia de la sesión
 (no sirve para entrar), hora calculada y hora del reloj, y los datos con que se decidió: precios, recargo, total,
 versión del catálogo.
 
@@ -149,8 +151,8 @@ navegador, que no se mueve al cambiar el reloj. La hora de una venta es la suma.
   casos que no suman tienen su regla: el conteo (vale para su hora) y la caja (solo en la compu).
 - **Lo que depende de otra** (anular una venta que quedó para revisar) queda para revisar junto con ella.
 - **Producto vinculado a otro** durante el corte: se registra en el nuevo.
-- **Versión nueva:** lo guardado lleva su versión y el servidor entiende las anteriores mientras pueda haber alguna
-  esperando. Ese envío no se rechaza por versión vieja (426). En el medio de un corte no puede llegar una versión.
+- **Versión nueva:** lo guardado lleva su versión y el servidor entiende las de los últimos 30 días; lo más viejo va a
+  revisar. Ese envío no se rechaza por versión vieja (426). En el medio de un corte no puede llegar una versión.
 - **Migraciones de la base:** no tocan lo guardado: son datos con forma propia, no filas.
 - **Copia restaurada en el servidor:** lo que ya se había mandado después de esa copia se pierde, como todo lo demás
   (RNF-01).
@@ -192,13 +194,19 @@ La cámara del celular lee para la laptop **a través del servidor** (ADR-0030):
 - Tiene que estar armada **antes** del corte: se presentan a través del servidor. Si se corta (celular bloqueado,
   aplicación tapada, wifi que parpadea), no se rearma sin internet.
 - Obliga a tener una conexión abierta todo el día (RNF-14).
-- Los navegadores esconden la dirección con mDNS, y hay redes que no lo dejan pasar
+- Los navegadores esconden la dirección con mDNS (en el local anduvo), y hay redes que no lo dejan pasar
   ([IETF](https://datatracker.ietf.org/doc/html/draft-ietf-mmusic-mdns-ice-candidates-03)); un router que aísla los
   aparatos lo impide del todo.
 - Chrome empezó a pedir permiso para hablar con la red local; Microsoft dice que alcanza a WebRTC desde la versión 146
   ([Microsoft](https://learn.microsoft.com/en-us/ecdn/how-to/configure-local-network-access-policy)). No se encontró la
   confirmación de Chrome.
-- En la misma máquina, sin servidores externos, el canal abre. Eso no prueba nada del wifi del local.
+
+**A favor, con pruebas:** en ferrebress se midió **en el wifi del local**, con esta clase de equipos (Chrome 156, Windows
+y Android): abre en décimas de segundo y un mensaje va y vuelve en 8 ms. El wifi no lo impide. Lo que no dice esa prueba
+es qué pasa con internet cortado un rato largo.
+
+**Si igual se quiere,** el punto de partida es el paquete `conexion` de ferre: sin dependencias, unas 1.500 líneas sin
+contar pruebas. El de ferrebress (unas 4.500 con pantallas y servidor) está hecho alrededor del espejo.
 
 → Q-134.
 
@@ -212,7 +220,7 @@ Tamaños: XS S M L XL. Cada etapa se usa sola y termina con su auditoría de seg
 | **2. Clientes y correcciones** | A cuenta, cobrar deudas, agregar un cliente, anular y devolver | Copia de clientes, cifrada (M) · a cuenta, deudas y alta (M) · ventas del día, anular y devolver (M) · auditoría (XS) |
 | **3. Mercadería** | Recibir, contar, dar de baja, sumar al pedido | Recibir (M) · contar y dar de baja (S) · sumar al pedido (S) · auditoría (XS) |
 | **4. Caja** | Abrir y cerrar | Caja y ventas que llegan después (M) |
-| **5. El celular** | El interruptor del celular | Prueba en el equipo real, hora al dormir, dos dispositivos (M) |
+| **5. El celular** | El interruptor del celular | Prueba en el equipo real, hora al dormir, dos dispositivos (M) · opcional: abrirlo con la huella sin internet (M), que cubre el corte a la apertura |
 
 Después de la 1 conviene usarla un tiempo antes de seguir: puede que un corte de 4 horas no pida más.
 
@@ -233,7 +241,49 @@ Después de la 1 conviene usarla un tiempo antes de seguir: puede que un corte d
 - **De punta a punta,** con el *service worker* puesto y la red cortada: vender, recargar, vender, volver; matar el
   navegador después de «Cobrado» y encontrar la venta; dos pestañas; el servidor que contesta 502 o tarda.
 - **La hora:** reloj adelantado, atrasado y cambiado a mitad del corte.
+- **Nada se descarta en silencio:** con cada respuesta posible del servidor, la operación termina registrada, para
+  revisar o todavía guardada.
 - **Versiones:** lo guardado por la versión anterior lo manda la nueva.
 - **Seguridad:** una prueba por cada fila de §4; y una que recorre la lista cerrada y falla si aparece una operación
   sin permiso, sin límites o que toca roles, personas, parámetros o claves.
 - **En el local:** un corte de verdad, cortando el router una hora con el dueño presente, antes de darla por terminada.
+
+## 14. Comparación con las dos aplicaciones anteriores
+
+Se leyeron sus reglas, sus diseños y su código, solo como referencia.
+
+**Qué hay construido de verdad:**
+
+| | Entrar sin internet | Vender sin internet | Celular y laptop directo |
+|---|---|---|---|
+| **ferrebress** | **Hecho** y probado por el responsable: la huella del celular (unas 900 líneas) | **Solo escrito:** reglas, pantallas aprobadas y diseño técnico. No hay módulo de ventas en el código | Hecho, con el espejo |
+| **ferre** | No | **Hecho:** cola de ventas, conteos y ajustes, con sus pruebas | Hecho, con el espejo |
+
+**Punto por punto:**
+
+| Tema | ferrebress | ferre | Acá | Mejor |
+|---|---|---|---|---|
+| Qué se guarda | Comandos declarados, firmados y cifrados | El pedido entero: método, ruta y cuerpo | Operaciones de una lista cerrada | ferrebress y acá. Lo de ferre es el agujero de #396 |
+| Lo que el servidor rechaza | A «Hecho sin conexión» | **Se borra** y queda en la consola del navegador | A «para revisar» | ferrebress y acá: en ferre se puede perder una venta cobrada sin que nadie lo vea |
+| Cuándo pasa por la cola | Solo sin conexión | **Siempre** | Siempre | ferre y acá |
+| Número de la operación | Propio | **El de la venta**, lo pone el dispositivo | El de la venta | ferre: más simple. Se tomó |
+| Hora | Hora del servidor más cronómetro; «hora no confirmada» | El reloj del dispositivo, sin revisar | Como ferrebress | ferrebress y acá |
+| Buscar en un corte | Sí, con una copia sin costos | Solo si se bajó a mano | Sí, el catálogo de siempre | Acá no hay que bajar nada. La copia sin costos no se puede: el precio se calcula en el dispositivo a partir del costo ([permisos](../requerimientos/permisos.md)) |
+| Cifrado | Con la huella en el celular, llave del servidor en la compu | No | Llave del servidor | ferrebress protege más el celular, con más piezas |
+| Quién lo puede usar | Un permiso propio | Cualquiera | Cualquiera, con los permisos de siempre | Acá: un permiso menos |
+| Tope | 24 h desde el último contacto | No tiene | 72 h (Q-133) | Con 24 h, un corte el lunes a la mañana deja afuera: pasaron 64 desde el viernes |
+| Apagar la función con ventas guardadas | Se mandan | **Se pierden,** con aviso | Se mandan | ferrebress y acá |
+| Cuenta quitada | Todo a revisión | Se entrega con la sesión cerrada, hasta 30 días, y solo para eso | Igual que ferre | ferre. Se tomó |
+| Choques entre dispositivos | Se ven los dos lados y se elige | En los cambios de un producto, gana el último | Vale el primero; la caja, solo en la compu | Acá: más simple para una sola persona |
+| Rechazar algo ya hecho | Dice cómo quedan el stock y la caja | Lo descarta | Avisa qué queda sin coincidir | ferrebress. Se tomó la idea, sin corregir el stock y la caja solos |
+| Corte a la apertura | El celular entra con la huella | No | Chrome abierto o papel; la huella, opcional en la etapa 5 | ferrebress |
+| Tamaño | 14 secciones y 99 escenarios | Chico | 31 requisitos, por etapas | Acá, para un corte de 4 horas por mes |
+
+**Qué se tomó y por qué:** el número que es el de la venta (se puede anular antes de mandarla); el límite de 30 días
+(una venta olvidada no obliga a entender versiones viejas para siempre); entregar lo de una cuenta quitada con su sesión
+cerrada; decir qué queda sin coincidir y decidir todas juntas; la huella del celular como opción; y la medición en el
+wifi del local, que corrige lo que este análisis daba por incierto.
+
+**Qué no hace falta:** el espejo; un permiso propio; que nadie decida lo que hizo uno mismo (Actividad ya lo muestra);
+la luz en rojo a las 4 horas, que es justo un corte típico; la firma de cada operación con una llave del dispositivo,
+además del cifrado; facturar al volver; y una base copiada para buscar.

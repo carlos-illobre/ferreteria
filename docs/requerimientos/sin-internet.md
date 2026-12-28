@@ -58,8 +58,10 @@ llegó al servidor.
   cierra. `[OK?]` Una venta queda **al precio que se cobró**, aunque haya cambiado mientras tanto.
 - **RF-SC-16** `[OK?]` **Solo queda sin registrar, «para revisar» en Anomalías,** lo que el servidor no puede registrar
   por su cuenta: la persona ya no tiene el permiso; el producto o el cliente ya no existe; lo que se corrige no está; o
-  los datos no tienen sentido. Quien tiene «Resolver anomalías» elige «Registrar igual» o «No registrar», con un
-  comentario. **Una operación nunca frena a las que siguen.**
+  los datos no tienen sentido; o pasaron más de 30 días desde que se hizo. Quien tiene «Resolver anomalías» elige
+  «Registrar igual» o «No registrar», de a una o todas juntas, con un comentario. «No registrar» avisa lo que deja: el
+  producto salió y la plata entró, así que el stock y la caja no van a coincidir. **Una operación nunca frena a las que
+  siguen.**
 - **RF-SC-17** `[OK?]` **Lo guardado se borra del dispositivo solo cuando el servidor contestó** que lo registró o que lo
   dejó para revisar.
 - **RF-SC-18** `[OK?]` **Cada operación queda con la hora en que se hizo,** en la venta, en el stock y en la caja de ese
@@ -81,7 +83,8 @@ llegó al servidor.
 - **RF-SC-24** `[OK?]` **Si entra otra persona,** ve solo «Hay cosas sin mandar de otra persona», sin nombre, cantidades ni
   importes. No las puede ver, mandar ni borrar.
 - **RF-SC-25** `[OK?]` **Cuenta quitada** (RF-US-31): el dispositivo borra la copia del catálogo y lo demás, como hoy. Lo
-  guardado, si la sesión estaba abierta, se entrega antes y queda entero para revisar: no se registra solo.
+  guardado se entrega antes, si el dispositivo todavía tiene la sesión de esa cuenta (hasta 30 días), y queda entero para
+  revisar: no se registra solo. Esa sesión no sirve para nada más.
 - **RF-SC-26** `[OK?]` **Privacidad** (RF-US-13) dice qué queda en el dispositivo, cifrado, y hasta cuándo.
 
 ## Con el celular también activado
