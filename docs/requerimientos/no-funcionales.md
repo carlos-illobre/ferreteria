@@ -14,7 +14,8 @@ depende de él.
 - **RNF-05** `[SI]` En el MVP no hay integración con terceros del negocio (proveedores, Mercado
   Pago, bancos, ARCA, clientes): el sistema es de uso interno. ARCA, facturación electrónica y
   obligaciones fiscales quedan fuera.
-- **RNF-06** `[SI]` **Todas** las funciones están disponibles en el celular y en la laptop.
+- **RNF-06** `[SI]` **Todas** las funciones están disponibles en el celular y en la laptop. Excepción: el
+  uso con el teclado (las flechas y los atajos) es solo de la laptop (RF-TE-01).
 - **RNF-07** `[OK]` En el MVP **no se imprime nada**: la ferretería no tiene impresora. Ninguna pantalla
   ofrece imprimir (ni comprobantes, ni pedidos, ni resúmenes, ni reportes).
 - **RNF-08** `[SI]` **Deshacer solo donde tiene sentido:** las acciones que no se revierten con el mismo

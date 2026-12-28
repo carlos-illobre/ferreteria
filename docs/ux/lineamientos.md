@@ -11,8 +11,9 @@
 - **[OK]** Paleta por defecto Lavanda; se elige en Configuración, aparte del modo claro/oscuro.
 - **[OK]** El sol y la luna van en la cabecera de cada pantalla, en la punta derecha, a la derecha del botón de
   reportar (en la computadora no van en el menú lateral).
-- **[SI]** Sin atajos de teclado en el MVP (nada de Alt + letra ni letras sobre los botones). Esc cierra la ventana
-  o la hoja abierta y Enter confirma dentro de un campo, como en cualquier página.
+- **[SI]** En la computadora, la aplicación se recorre con las flechas y tiene atajos de Alt y una letra (CU-24). Las
+  letras se ven sobre los botones solo mientras Alt está apretado. Esc cierra la ventana o la hoja abierta y Enter
+  confirma dentro de un campo, como en cualquier página.
 - **[SI]** Cada pantalla destaca sus botones, campos y grillas principales; lo complementario va más chico,
   en desplegables o detrás de una ayuda «?».
 
