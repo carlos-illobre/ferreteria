@@ -56,26 +56,6 @@ auditoría de seguridad. Una ampliación sale de esta lista cuando sus tarjetas 
   ellos, los límites de roles de ADR-0047 §2, `noticeDays`, cuántos días dura un aviso de «Avisos por permiso» (7), y
   los pisos y techos de los ajustes de las copias y de la actividad, que siguen en Administración.
 
-## 3. Uso completo con el teclado
-
-- **Prioridad:** media. **Dependencias:** ninguna.
-- **Qué agrega:** solo en la computadora, toda la aplicación se usa con el teclado. Hay dos focos: el normal del
-  navegador, que se mueve con Tab por las cajas y los botones; y la marca, que se mueve con las flechas y recorre el
-  menú, las pestañas y los renglones; Enter abre lo marcado.
-- Es un **módulo reutilizable**, separado del código de Ferrebress ([visión](../vision.md)).
-- **Proceso:** análisis hecho: [requisitos](../requerimientos/teclado.md), [CU-24](../casos-de-uso/CU-24-teclado.md) y
-  [análisis](../analisis/teclado.md). Sigue el diseño, después de probar las teclas en la notebook del local.
-
-## 4. Atajos de teclado configurables
-
-- **Prioridad:** baja. **Dependencias:** se apoya en el módulo del ítem 3: empieza después de su diseño, para no
-  rehacer.
-- **Qué agrega:** solo en la computadora, una pantalla con un atajo para cada acción de la aplicación, con valores por
-  defecto que se pueden redefinir. Un atajo se puede repetir solo en pantallas distintas.
-- Es un **módulo reutilizable**, separado del código de Ferrebress.
-- **Proceso:** análisis hecho: [requisitos](../requerimientos/teclado.md), [CU-24](../casos-de-uso/CU-24-teclado.md) y
-  [análisis](../analisis/teclado.md). Sigue el diseño, después de probar las teclas en la notebook del local.
-
 ## Ideas a futuro, sin planificar
 
 No son ampliaciones pedidas: quedan anotadas para cuando el responsable las quiera evaluar.

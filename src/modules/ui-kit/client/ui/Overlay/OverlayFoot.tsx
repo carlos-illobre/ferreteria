@@ -15,7 +15,7 @@ export interface OverlayFootProps {
 export const OverlayFoot = ({ back, start, children }: OverlayFootProps): JSX.Element => (
   <>
     {back && (
-      <Button variant="plain" onClick={back.onClick}>
+      <Button variant="plain" data-cancel onClick={back.onClick}>
         {back.label ?? "Cancelar"}
       </Button>
     )}

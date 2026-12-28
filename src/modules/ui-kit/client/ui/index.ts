@@ -74,6 +74,7 @@ export { Skeleton } from "./Skeleton/Skeleton";
 export { Slot } from "./Slot/Slot";
 export { Stack } from "./Stack/Stack";
 export { Stat } from "./Stat/Stat";
+export { RowName } from "./RowName/RowName";
 export { StatPill } from "./StatPill/StatPill";
 export { Stats } from "./Stat/Stats";
 export { StepList } from "./StepList/StepList";

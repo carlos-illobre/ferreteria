@@ -22,7 +22,7 @@ export const FrameTabs = ({ parts, screenId, tabId }: FrameTabsProps): JSX.Eleme
   const look = useViewport().isPhone.value ? styles.phone : styles.desktop;
   if (tabs.length < 2) return null;
   return (
-    <nav class={`${styles.tabs} ${look}`} role="tablist" data-frame-tabs>
+    <nav class={`${styles.tabs} ${look}`} role="tablist" data-frame-tabs data-tabs>
       <div ref={strip} class={styles.strip}>
         {tabs.map((tab) => (
           <button

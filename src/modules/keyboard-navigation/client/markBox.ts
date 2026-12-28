@@ -1,0 +1,48 @@
+// RF-TE-05, RF-TE-11: draws the mark, a fixed frame over what is marked (mark.css), one in each window, so what was
+// marked behind a menu still shows. It glides from one place to the next and follows what is marked when the page
+// scrolls, changes or moves.
+import { layerOf } from "./layers";
+import { placeBox } from "./markFrame";
+import { allMarked } from "./marks";
+
+// Over its window, under the ones opened later.
+const newBox = (layer: Element): HTMLElement => {
+  const box = document.createElement("div");
+  const height = Number(getComputedStyle(layer).zIndex);
+  if (height) box.style.zIndex = String(height + 1);
+  document.body.append(box);
+  return box;
+};
+
+const pageChanges = ["scroll", "resize", "transitionend", "animationend"];
+
+// Returns how to stop drawing.
+export const drawMarks = (): (() => void) => {
+  const boxes = new Map<Element, HTMLElement>();
+  const boxOf = (layer: Element): HTMLElement => {
+    const box = boxes.get(layer) ?? newBox(layer);
+    boxes.set(layer, box);
+    return box;
+  };
+  const drop = (layer: Element): void => {
+    boxes.get(layer)?.remove();
+    boxes.delete(layer);
+  };
+  const draw = (): void => {
+    const shown = new Map(allMarked().map((element) => [layerOf(element), element]));
+    for (const [layer, element] of shown) placeBox(boxOf(layer), element);
+    for (const layer of [...boxes.keys()]) if (!shown.has(layer)) drop(layer);
+  };
+  const drawing = new AbortController();
+  const { signal } = drawing;
+  document.addEventListener("keyboard:mark", draw, { signal });
+  for (const change of pageChanges) addEventListener(change, draw, { signal, capture: true, passive: true });
+  // A box that comes or goes is a change of the page too: drawing again places the same ones, and it ends there.
+  const observer = new MutationObserver(draw);
+  observer.observe(document.body, { childList: true, subtree: true });
+  return () => {
+    drawing.abort();
+    observer.disconnect();
+    for (const layer of [...boxes.keys()]) drop(layer);
+  };
+};

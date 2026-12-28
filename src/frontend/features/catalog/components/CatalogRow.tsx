@@ -1,7 +1,7 @@
 // CU-06 RF-VE-01 RF-VE-02 RF-VE-10 RF-IN-11 RF-LP-17 RF-US-22
 import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Button, Pill, TableCell, TableRow, Thumb } from "@modules/ui-kit/client/ui/index";
+import { Button, Pill, RowName, TableCell, TableRow, Thumb } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { photoTap } from "@domain/ProductPhoto/photoTap";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
@@ -16,8 +16,9 @@ export interface CatalogRowProps {
   isOpen: boolean;
 }
 
+// The row's own name is the row.
 const isOnControl = (event: MouseEvent): boolean =>
-  (event.target as Element).closest("button, [role='button']") !== null;
+  (event.target as Element).closest("button:not([data-mark-main]), [role='button']") !== null;
 
 // The photo (a new one, tapping it) with the barcode button under it (RF-VE-10), with «Cambiar productos».
 const PhotoCol = ({ product }: { product: Product }): JSX.Element => {
@@ -44,7 +45,7 @@ const PhotoCol = ({ product }: { product: Product }): JSX.Element => {
 // The name with brand, presentation and code.
 const Name = ({ product }: { product: Product }): JSX.Element => (
   <span class={styles.nm}>
-    <span class={text.row}>{product.name}</span>
+    <RowName>{product.name}</RowName>
     <span class={text.quieter}>
       {`${product.brand} · ${product.presentation} · ${product.code}`}
       {product.isDiscontinued && (

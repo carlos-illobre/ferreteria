@@ -26,6 +26,8 @@ const Row = ({ item, onClose }: { item: MenuItem; onClose: () => void }): JSX.El
     type="button"
     role="menuitem"
     class={rowClass(item)}
+    aria-current={item.isSelected}
+    data-mark
     onClick={() => {
       onClose();
       item.onClick();

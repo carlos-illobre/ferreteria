@@ -14,7 +14,11 @@ const Row = ({ invoice }: { invoice: SupplierInvoice }): JSX.Element => {
   const invoices = useInvoices();
   const state = invoices.stateOf(invoice);
   return (
-    <TableRow viewItem={invoice.id} class={state === "paid" ? styles.isPaid : undefined}>
+    <TableRow
+      isMarkable={state !== "paid"}
+      viewItem={invoice.id}
+      class={state === "paid" ? styles.isPaid : undefined}
+    >
       <TableCell isLead>
         <InvoiceTile state={state} isPhone={false} />
         <span class={styles.name}>

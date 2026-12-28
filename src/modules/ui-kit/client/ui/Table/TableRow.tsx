@@ -13,6 +13,8 @@ export interface TableRowProps {
   // Its id when the same item is also a card of a Board (useStoredView animates between both).
   viewItem?: string | undefined;
   onClick?: (event: MouseEvent) => void;
+  // A row that opens nothing but has something to do: the arrows mark it too (RF-TE-04).
+  isMarkable?: boolean;
 }
 
 const classOf = ({ isOpen, tone, onClick, class: className = "" }: TableRowProps): string =>
@@ -21,7 +23,12 @@ const classOf = ({ isOpen, tone, onClick, class: className = "" }: TableRowProps
   );
 
 export const TableRow = (props: TableRowProps): JSX.Element => (
-  <tr class={`${useRowAdded()} ${classOf(props)}`} data-view-item={props.viewItem} onClick={props.onClick}>
+  <tr
+    class={`${useRowAdded()} ${classOf(props)}`}
+    data-view-item={props.viewItem}
+    data-mark={props.onClick || props.isMarkable ? "" : undefined}
+    onClick={props.onClick}
+  >
     {props.children}
   </tr>
 );

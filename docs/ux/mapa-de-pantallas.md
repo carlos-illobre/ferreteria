@@ -71,6 +71,7 @@
 | P-21 | Actividad | Más | CU-21 |
 | P-23 | Claves de servicios | Más | — (RF-CF-16) |
 | P-24 | Procesos | Más | CU-22 |
+| P-25 | Atajos de teclado (solo computadora) | Configuración | CU-24 |
 
 ### P-01 Ingreso
 - **Dirección:** `/`, la del sitio. En la compu, con sesión, pasa a Vender (RF-US-07); en el celular se queda.
@@ -313,8 +314,19 @@
   pudo guardar (el dibujo queda en pantalla, con «Reintentar»).
 
 ### P-17 Configuración
-- **Muestra:** preferencias del usuario (MVP: animaciones activadas).
+- **Muestra:** preferencias del usuario (MVP: animaciones activadas); en la computadora, la tarjeta «Teclado», que abre
+  «Atajos de teclado» (P-25).
 - **Acciones:** activar/desactivar.
+
+### P-25 Atajos de teclado
+Solo en la computadora (RF-TE-01). Se abre desde la tarjeta «Teclado» de Configuración y vuelve con «‹ Configuración».
+- **Muestra:** a la izquierda, un buscador por acción o por tecla y la lista de pantallas, con «Toda la aplicación»
+  primero y cuántas teclas cambió la persona en cada una («2 tuyas»); a la derecha, las acciones de la elegida con su
+  tecla o «Sin tecla».
+- **Acciones:** cambiar una tecla o ponerle una (se aprieta y queda) · «Cambiarlas de lugar» si ya es de otra · «Volver a
+  como viene» en una o «Volver todo a como viene», con «Deshacer».
+- **Estados:** esperando la tecla · la tecla ya es de otra acción · la usa el navegador · es para moverse · le falta Alt ·
+  sin resultados · no se pudo guardar («Reintentar»).
 
 ### P-18 Sugerencias
 - **Muestra:** lista de reportes (pendientes primero) con tipo (error o mejora), mensaje, quién, cuándo,
@@ -328,7 +340,7 @@
 Cada CU tiene al menos una pantalla: CU-01 (P-01, P-16, P-19) · CU-02 (P-16, P-17) · CU-03 (P-15) ·
 CU-04 (P-12) · CU-05 (sin pantalla: código) · CU-06 (P-02, P-03) · CU-07 (P-03, P-04) · CU-08 (P-03) ·
 CU-09 (P-04) · CU-10 (P-05) · CU-11 (P-06, P-03) · CU-12 (P-08, P-09) · CU-13 (P-07) · CU-14 (P-10,
-P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18) · CU-19 (P-20, P-16) · CU-20 (P-16) · CU-21 (P-21, P-16) · CU-22 (P-24, P-16).
+P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18) · CU-19 (P-20, P-16) · CU-20 (P-16) · CU-21 (P-21, P-16) · CU-22 (P-24, P-16) · CU-24 (P-25, y todas en la computadora).
 
 ## Trazabilidad (requisito → pantalla y acción) [OK]
 Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que se cumple en el sistema, no en una pantalla.
@@ -409,6 +421,9 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-AN-04 a RF-AN-07 | P-15, P-14 | Cada uno ve sus tipos; «12 veces · la última…»; revisar con confirmación; sin «Marcar revisada» si solo la ve |
 | RF-GE-10 | P-16 | «Fotos para la prueba de IA» con `params.edit` y su aviso |
 | RF-CF-01 | P-17 | Animaciones y colores, por usuario |
+| RF-TE-03 a RF-TE-19 | Todas, en la computadora | La marca de las flechas; las letras del menú con Alt + 0; «Otras cosas» con Alt + . |
+| RF-TE-20 a RF-TE-25 | Todas, en la computadora | Alt y una letra; las letras sobre los botones con Alt apretado |
+| RF-TE-26 | P-25, P-17 | Lista de atajos: cambiar, cambiar de lugar y volver a como viene; su tarjeta en Configuración |
 | RF-CF-02 a RF-CF-04, RF-AN-10 | P-16 | Parámetros por grupo |
 | RF-CF-16 | P-23, P-16 | Claves de servicios: cargar, reemplazar y borrar, nunca mostradas, y el proyecto de los pedidos; «Datos públicos» en los parámetros |
 | RF-CF-08 a RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-18, RF-CF-20 | P-16 | «Copias de seguridad»: conexión, estado, avisos, registro y ajustes |
@@ -421,8 +436,6 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 Requisitos que cambian pantallas aprobadas. Cada uno se diseña y se muestra al responsable con capturas
 de cómo está y cómo quedaría antes de construirlo (RNF-02).
 
-- **Teclado** (CU-24, computadora): la marca de las flechas; las letras sobre los botones con Alt apretado y en el menú
-  con Alt + 0; la lista de «Otras cosas» (Alt + .); y «Atajos de teclado» en Configuración (P-17).
 
 - **Roles y permisos** (CU-19, ampliación del MVP): la pantalla nueva Roles (P-20); los roles de cada persona en
   la lista de correos de Administración (P-16), con su ayuda «?» sin «Todos pueden hacer todo»; el aviso «Todavía

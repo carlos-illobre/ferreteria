@@ -67,7 +67,7 @@ export const OrderLineRow = ({ line }: OrderLineRowProps): JSX.Element => {
   const isDraft = order.isDraft.value;
   const { discount } = order.order.value;
   return (
-    <TableRow>
+    <TableRow isMarkable={isDraft}>
       <TableCell isLead>
         <Product line={line} />
       </TableCell>

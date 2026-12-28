@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
+import { RowName, Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
 import type { PriceChange } from "@shared/lists/types";
 import { useHistory } from "../useHistory";
 import { ChangeCell } from "./ChangeCell";
@@ -25,7 +25,7 @@ const Row = ({ change }: { change: PriceChange }): JSX.Element => {
     <TableRow {...(onClick ? { onClick } : {})}>
       <TableCell>
         <span class={local.nm}>
-          <span class={text.row}>{change.name}</span>
+          {onClick ? <RowName>{change.name}</RowName> : <span class={text.row}>{change.name}</span>}
           <span class={text.quieter}>{change.code}</span>
         </span>
       </TableCell>
@@ -46,7 +46,11 @@ const Row = ({ change }: { change: PriceChange }): JSX.Element => {
 export const ChangesTable = (): JSX.Element => {
   const history = useHistory();
   return (
-    <Table bodyKey={`${history.openId.value ?? ""}-${history.kind.value}`} columns={columns}>
+    <Table
+      id="changes-table"
+      bodyKey={`${history.openId.value ?? ""}-${history.kind.value}`}
+      columns={columns}
+    >
       {history.rows.value.map((change) => (
         <Row key={change.code} change={change} />
       ))}

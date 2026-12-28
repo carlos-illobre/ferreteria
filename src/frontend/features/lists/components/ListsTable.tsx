@@ -4,7 +4,7 @@ import { countText } from "@modules/es-ar/shared/countText";
 import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Empty } from "@modules/ui-kit/client/ui/index";
-import { Pill, Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
+import { Pill, RowName, Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
 import type { SupplierList } from "@shared/lists/types";
 import { listStageNote } from "../listStage";
 import { useLists } from "../useLists";
@@ -39,7 +39,7 @@ const Name = ({ list }: { list: SupplierList }): JSX.Element => (
   <TableCell isLead>
     <ListTile list={list} />
     <span class={local.nm}>
-      <span class={text.row}>{list.supplier ?? "¿?"}</span>
+      <RowName>{list.supplier ?? "¿?"}</RowName>
       <span class={text.quieter}>{list.file}</span>
     </span>
   </TableCell>
@@ -73,7 +73,9 @@ const State = ({ list }: { list: SupplierList }): JSX.Element => (
   </TableCell>
 );
 
-const isOnControl = (event: MouseEvent): boolean => (event.target as Element).closest("button") !== null;
+// The row's own name is the row.
+const isOnControl = (event: MouseEvent): boolean =>
+  (event.target as Element).closest("button:not([data-mark-main])") !== null;
 
 const Row = ({ list }: { list: SupplierList }): JSX.Element => {
   const lists = useLists();

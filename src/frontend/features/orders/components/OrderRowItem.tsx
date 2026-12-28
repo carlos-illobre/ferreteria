@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { Button, Icon, Pill, TableCell, TableRow, Tile } from "@modules/ui-kit/client/ui/index";
+import { Button, Icon, Pill, RowName, TableCell, TableRow, Tile } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import type { OrderRow } from "../createOrders";
 import { madeOn, onDay, whenText } from "../orderDates";
@@ -38,7 +38,7 @@ const Supplier = ({ row }: OrderRowItemProps): JSX.Element => (
   <div class={styles.who}>
     <Tile icon="truck" tone={row.isLate ? "danger" : "brand"} />
     <span class={styles.names}>
-      <span class={text.row}>{row.order.supplier}</span>
+      <RowName>{row.order.supplier}</RowName>
       <span class={text.quieter}>{row.order.id}</span>
     </span>
   </div>

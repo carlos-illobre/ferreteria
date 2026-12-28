@@ -56,6 +56,7 @@ export const LineProduct = ({ line }: LineProductProps): JSX.Element => {
         <button
           type="button"
           class={styles.name}
+          data-mark-main
           data-tip="Ver los datos del producto"
           onClick={() => (sell.detailId.value = product.id)}
         >

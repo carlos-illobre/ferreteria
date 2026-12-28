@@ -20,6 +20,8 @@ export const SideItem = ({ section, isActive, onGo }: SideItemProps): JSX.Elemen
     class={itemClass(section, isActive)}
     aria-current={isActive}
     aria-label={section.name}
+    data-mark
+    data-key={section.key}
     data-tip={section.name}
     data-tip-side="right"
     onClick={() => onGo(firstScreenOf(section))}

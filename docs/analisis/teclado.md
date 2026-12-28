@@ -1,7 +1,6 @@
 # Teclado: lo relevado, la base y las teclas
 
-Análisis de las ampliaciones 3 y 4 ([ampliaciones.md](../plan/ampliaciones.md)). Sostiene los requisitos de
-[teclado.md](../requerimientos/teclado.md) y CU-24. Cuando su ADR se acepte, las decisiones técnicas quedan allá.
+Sostiene los requisitos de [teclado.md](../requerimientos/teclado.md) y [CU-24](../casos-de-uso/CU-24-teclado.md).
 
 ## 1. Cómo está hoy
 
@@ -109,10 +108,13 @@ renglón marcado como su elemento activo; falta ponerle nombre al renglón.
 | «/» | En el teclado en español son dos teclas (Mayús + 7), y no sirve dentro de una caja, que es donde suele estar el cursor; se usa en nombres como 1/2" |
 | Alt + D, E y F | Barra de direcciones y menú de Chrome |
 
-Quedan 24 letras: A, B, C, G a Z y Ñ. **Falta probarlas en la notebook del local** antes del diseño, con el navegador
+Quedan 24 letras: A, B, C, G a Z y Ñ. **Falta probarlas en la notebook del local** al final, con el navegador
 que se usa: las pruebas automáticas mandan la tecla directo a la página y no ven lo que hace el navegador.
 
 ## Teclas de fábrica
+
+**Provisorias** hasta que el responsable las pruebe en la notebook del local, junto con sus demás pruebas al terminar la
+construcción. Están todas en un archivo (ADR-0058 §3): lo que diga la prueba cambia solo ese archivo y esta tabla.
 
 **En toda la aplicación** (no cuentan en las ocho):
 
@@ -187,90 +189,12 @@ Así, repetir la tecla no confirma sola.
 
 Guardar un diagrama no está en la lista: cada guardado es una versión y la anterior queda (RF-PN-07).
 
-## 4. Los módulos
+## 4. Módulos, orden y tamaño
 
-| Alternativa | A favor | En contra |
-|---|---|---|
-| **Dos: `keyboard-navigation` y `shortcuts`** (elegida) | Cada uno sirve solo; ninguno importa al otro | Dos README |
-| Uno, como la base | Un solo lugar | Quien quiere uno copia los dos |
-| Dentro de `ui-kit` | Las piezas ya están ahí | Obliga a copiar el kit |
+Los módulos, sus contratos y cómo viene el código: [ADR-0058](../adr/0058-teclado.md). Las tarjetas:
+[plan de construcción](../plan/construccion.md#ampliación-teclado).
 
-```
-src/modules/keyboard-navigation/
-  client/    browser TypeScript, no framework: startNavigation(options) → { stop, toMenu, openMore }
-             marks, zones, boxes, layers, tabInside, oneAction (held key, scanner burst), announce
-src/modules/shortcuts/
-  shared/    plain TypeScript, valibot: choicesSchema, normalizeCombo, isAllowed, resolveKeymap, swapKeys
-  client/    browser TypeScript, no framework: defineShortcuts, startShortcuts(setup) → stop, captureKey
-```
-
-- **Se juntan en la aplicación:** «Ir al menú» y «Otras cosas» son dos acciones de `shortcuts` que llaman a las
-  funciones de `keyboard-navigation`. Quien usa un solo módulo llama a esas funciones con lo que quiera.
-- **Dependencias:** ninguna en `keyboard-navigation`; `valibot` (MIT, ya está) en `shortcuts`.
-- **ESLint:** la regla de cada módulo sale de su README. Se suma que su `client/` no usa ningún framework, como el de
-  `anomalies`.
-- **Guardado:** una tabla de Ferrebress junto a las preferencias, con lo cambiado por cada persona. La ruta revisa cada
-  tecla con la misma función que la pantalla y declara su acción en la auditoría.
-
-**Ejemplo mínimo para los README,** en una página cualquiera:
-
-```html
-<nav data-letters>
-  <button data-mark data-key="n" aria-current="page">Notes</button>
-  <button data-mark data-key="t">Trash</button>
-</nav>
-<main>
-  <input id="find" type="search" aria-label="Find" aria-controls="notes" />
-  <ul id="notes">
-    <li id="n1" data-mark onclick="openNote(1)">First note</li>
-    <li id="n2" data-mark onclick="openNote(2)">Second note</li>
-  </ul>
-  <button id="add" onclick="addNote()">Add</button>
-</main>
-<script type="module">
-  import { startNavigation } from "./keyboard-navigation/client/startNavigation.js";
-  import { defineShortcuts } from "./shortcuts/client/defineShortcuts.js";
-  import { startShortcuts } from "./shortcuts/client/startShortcuts.js";
-
-  const navigation = startNavigation({ say: (name, at, count) => `${name}, ${at} of ${count}` });
-  startShortcuts({
-    declared: [
-      defineShortcuts("app", { menu: { name: "Go to the menu", run: () => navigation.toMenu() } }),
-      defineShortcuts("notes", {
-        find: { name: "Find", run: () => document.getElementById("find").focus() },
-        add: { name: "Add", run: () => document.getElementById("add").click() },
-      }),
-    ],
-    keymap: { "app.menu": "Alt+0", "notes.find": "Alt+B", "notes.add": "Alt+P" },
-    topScreen: () => ({ name: "notes" }),
-    showKeys: () => {},
-  });
-</script>
-```
-
-## 5. Orden, tamaño y efecto
-
-**Las flechas van primero.** `shortcuts` puede traerse en paralelo desde que se acepta el ADR.
-
-| Flechas | Tamaño | Atajos | Tamaño |
-|---|---|---|---|
-| Diseño de la marca y de «Otras cosas», con capturas | S | Diseño de las letras y de la lista, con capturas | S |
-| `happy-dom`, módulo `keyboard-navigation`, README y pruebas | M | Módulo `shortcuts`, README y pruebas | S |
-| Marcas en `ui-kit` y renglones con su botón | M | Guardado: tabla, ruta y auditoría | S |
-| Ventanas, listas y calendario | M | «Atajos de teclado» en Configuración | M |
-| Inventario, tableros y Procesos | S | Declarar las acciones, hasta ocho por pantalla | M |
-| Recorridos con teclado de cada pantalla | M | Recorridos | S |
-| Auditoría de seguridad | XS | Auditoría de seguridad | S |
-| **Total** (7 tarjetas) | **L** | **Total** (7 tarjetas) | **L** |
-
-- **Peso:** la primera carga mide **85,1 KB** gzip de 100. La base entera pesa 4,0 KB; con los agregados se estima
-  menos de 8, y se carga después de la primera pantalla.
-- **Capturas** (549): no deberían cambiar, porque la marca y las letras no se ven hasta tocar una tecla. Se suman las
-  suyas.
-- **Recorridos:** tres usan el teclado; dos solo Esc, que no cambia. `processesTouchKeys` entra al dibujo con Tab, que
-  sigue siendo el del navegador: se revisa.
-
-## 6. Fuentes
+## 5. Fuentes
 
 - La base: `packages/keyboard` y las reglas de sus atajos, y las decisiones sobre el teclado de la otra aplicación
   anterior del responsable, leídas en sus repositorios.

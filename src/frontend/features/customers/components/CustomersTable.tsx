@@ -1,7 +1,7 @@
 // CU-14 RF-CC-02 RF-CC-06
 import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Icon, Pill, Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
+import { Icon, Pill, RowName, Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
 import type { CustomerSummary } from "@shared/customers/types";
 import { useCustomers } from "../useCustomers";
 import { CustomerAvatar } from "./CustomerAvatar";
@@ -30,7 +30,7 @@ const Row = ({ customer }: { customer: CustomerSummary }): JSX.Element => {
       <TableCell isLead>
         <CustomerAvatar customer={customer} />
         <span class={styles.name}>
-          <span class={text.row}>{customer.name}</span>
+          <RowName>{customer.name}</RowName>
           <span class={text.quieter}>{customer.description}</span>
         </span>
       </TableCell>
@@ -57,7 +57,7 @@ const Row = ({ customer }: { customer: CustomerSummary }): JSX.Element => {
 export const CustomersTable = (): JSX.Element => {
   const shown = useCustomers().shown.value;
   return (
-    <Table columns={columns} empty={shown.length ? undefined : <CustomersEmpty />}>
+    <Table id="customers-table" columns={columns} empty={shown.length ? undefined : <CustomersEmpty />}>
       {shown.map((customer) => (
         <Row key={customer.id} customer={customer} />
       ))}
