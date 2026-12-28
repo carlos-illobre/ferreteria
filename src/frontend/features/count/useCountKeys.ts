@@ -5,14 +5,15 @@ import { ERASE } from "./typeKey";
 
 const KEYS: Record<string, string> = { Backspace: ERASE, ",": ",", ".": "," };
 
-// A shortcut of the browser, or of someone else.
-const isModified = (event: KeyboardEvent): boolean => event.ctrlKey || event.metaKey || event.altKey;
+// A shortcut of the browser, or of someone else, or a key someone already used.
+const isTaken = (event: KeyboardEvent): boolean =>
+  event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey;
 
 // Nothing is typed into the count while a window is open or a field has the keys.
 const isElsewhere = (count: CountStore, event: KeyboardEvent): boolean =>
-  isModified(event) ||
+  isTaken(event) ||
   (event.target as Element).closest("input, textarea, [role='dialog']") !== null ||
-  document.querySelector("[role='dialog']") !== null ||
+  document.querySelector("[role='dialog'], [role='menu']") !== null ||
   count.isScanning.value;
 
 const keyOf = (event: KeyboardEvent): string | undefined =>
