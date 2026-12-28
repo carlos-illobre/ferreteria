@@ -27,7 +27,14 @@ export const DoneCard = (): JSX.Element => {
         </Pill>
       </div>
       <div class={payCard.foot}>
-        <Button variant="primary" size="lg" isBlock icon="plus" onClick={sell.startOver}>
+        <Button
+          variant="primary"
+          size="lg"
+          isBlock
+          icon="plus"
+          data-shortcut="sell.charge"
+          onClick={sell.startOver}
+        >
           Empezar otra venta
         </Button>
       </div>

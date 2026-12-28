@@ -16,10 +16,12 @@ const columns = [
 export const LinesTable = (): JSX.Element => {
   const sell = useSell();
   const selected = sell.selected.value;
+  const lines = sell.lines.value;
+  const latest = lines.find((line) => line.productId === sell.latestId.value) ?? lines[0];
   return (
     <Table class={styles.lines} columns={columns}>
-      {sell.lines.value.map((line) => (
-        <LineRow key={line.productId} line={line} isSelected={line === selected} />
+      {lines.map((line) => (
+        <LineRow key={line.productId} line={line} isSelected={line === selected} isLatest={line === latest} />
       ))}
     </Table>
   );

@@ -14,7 +14,13 @@ const { E2E_NO_ROLES_TOKEN, E2E_NO_ROLES_EMAIL, E2E_CONFIRMED_TOKEN, E2E_CONFIRM
 const { E2E_OWNER_EMAIL, E2E_OWNER_TOKEN, E2E_OWNER_PHONE_TOKEN, E2E_OWNER_OLD_PHONE_TOKEN } = process.env;
 const { E2E_PROCESSES_VIEW_TOKEN, E2E_PROCESSES_EDIT_TOKEN } = process.env;
 const { E2E_SLOW_LEAVER_TOKEN, E2E_OFFLINE_LEAVER_TOKEN } = process.env;
-const { E2E_SALE_LEAVER_TOKEN, E2E_UNSENT_LEAVER_TOKEN, E2E_UNKNOWN_LEAVER_TOKEN } = process.env;
+const {
+  E2E_SALE_LEAVER_TOKEN,
+  E2E_UNSENT_LEAVER_TOKEN,
+  E2E_UNKNOWN_LEAVER_TOKEN,
+  E2E_LOSER_TOKEN,
+  E2E_BACK_TOKEN,
+} = process.env;
 const { E2E_LEAVING_EMAIL, E2E_LEAVING_PHONE_TOKEN } = process.env;
 const { E2E_OWNER_ONLY_TOKEN, E2E_OWNER_ONLY_EMAIL } = process.env;
 const now = new Date(E2E_NOW);
@@ -199,6 +205,8 @@ await db
     session(E2E_OFFLINE_LEAVER_TOKEN, 0, "computer", weekLater),
     session(E2E_UNKNOWN_LEAVER_TOKEN, 0, "computer", weekLater),
     session(E2E_SALE_LEAVER_TOKEN, 0, "computer", weekLater),
+    session(E2E_LOSER_TOKEN, 0, "computer", weekLater),
+    session(E2E_BACK_TOKEN, 0, "computer", weekLater),
     session(E2E_UNSENT_LEAVER_TOKEN, 0, "computer", weekLater),
   ])
   .execute();

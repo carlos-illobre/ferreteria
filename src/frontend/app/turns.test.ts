@@ -1,33 +1,43 @@
-// S11 NEW-4 NEW-7 NEW-9: turns between the tabs of the browser: whoever closes the session waits for what the others have on
-// their way, but not for ever; without locks nobody waits.
+// S11 NEW-4 NEW-7 NEW-9: what the tabs of the browser know of each other: which ones have something not saved; and a wait
+// that never lasts for ever; without locks nobody waits.
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { allSent, holdWhile, inTurn, within } from "./turns";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
+import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
+import { holdFailures } from "./holdFailures";
+import { holdWhile, inTurn, tabsPending, within } from "./turns";
 import { fakeLocks } from "./turnsFixtures";
+
+const heard = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 5));
 
 beforeEach(() => vi.stubGlobal("navigator", { locks: fakeLocks() }));
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.resetModules();
+  toastList.value = [];
 });
 
-it("S11 NEW-7: waits for what is on its way", async () => {
+it("S11 NEW-7: a tab knows of another with something on its way, or failed, until it is saved; not of itself", async () => {
+  vi.resetModules();
+  const other = await import("./turns");
   let settle = (): void => undefined;
   holdWhile(new Promise<void>((resolve) => (settle = resolve)));
-  let isOver = false;
-  const all = allSent().then(() => (isOver = true));
-  await new Promise((resolve) => setTimeout(resolve, 10));
-  expect(isOver).toBe(false);
+  await heard();
+  expect([await tabsPending(), (await other.tabsPending()).length]).toEqual([[], 1]);
   settle();
-  await all;
+  await heard();
+  expect(await other.tabsPending()).toEqual([]);
+  const stop = holdFailures();
+  const close = showFailure({ text: "x", retriedText: "", onRetry: async () => true });
+  await heard();
+  expect(await other.tabsPending()).toHaveLength(1);
+  close();
+  await heard();
+  expect(await other.tabsPending()).toEqual([]);
+  stop();
 });
 
-it("S11 NEW-7: a tab that never answers is not waited for more than its time", async () => {
-  const time = new AbortController();
-  vi.spyOn(AbortSignal, "timeout").mockReturnValueOnce(time.signal);
-  holdWhile(new Promise(() => undefined));
-  const all = allSent();
-  time.abort();
-  await expect(all).resolves.toBeUndefined();
+it("S11 NEW-7: no wait lasts more than its time, nor fails", async () => {
   vi.useFakeTimers();
   const never = within(new Promise(() => undefined));
   await vi.advanceTimersByTimeAsync(5000);
@@ -35,9 +45,16 @@ it("S11 NEW-7: a tab that never answers is not waited for more than its time", a
   await expect(within(Promise.reject(new Error("no network")))).resolves.toBeUndefined();
 });
 
+it("a lock without a name, or a browser that says none, is no tab of ours", async () => {
+  vi.stubGlobal("navigator", { locks: { query: async () => ({ held: [{}] }) } });
+  expect(await tabsPending()).toEqual([]);
+  vi.stubGlobal("navigator", { locks: { query: async () => ({}) } });
+  expect(await tabsPending()).toEqual([]);
+});
+
 it("S11 NEW-9: without locks nobody waits, and nothing fails", async () => {
   vi.stubGlobal("navigator", {});
   holdWhile(new Promise(() => undefined));
-  await allSent();
+  expect(await tabsPending()).toEqual([]);
   await expect(inTurn("x", async () => 1)).resolves.toBe(1);
 });

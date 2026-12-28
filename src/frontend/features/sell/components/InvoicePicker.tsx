@@ -23,6 +23,7 @@ export const InvoicePicker = (): JSX.Element => {
         isBlock
         options={INVOICES}
         value={chosen}
+        shortcut="sell.invoiceType"
         onChange={(type) => sell.setInvoice(type)}
       />
       {isByCustomer && <span class={styles.note}>Elegida por el cliente</span>}

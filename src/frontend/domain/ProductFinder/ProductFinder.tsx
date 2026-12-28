@@ -22,6 +22,8 @@ export interface ProductFinderProps {
   // RF-LP-19: while the products arrive for the first time; it searches once they are in. Only with `products`:
   // the device's catalog brings its own.
   prep?: CatalogPrep | null | undefined;
+  // The data-shortcut of its box.
+  shortcut?: string;
   onPick: (product: Product) => void;
 }
 
@@ -90,6 +92,7 @@ const Field = ({ finder, props }: FieldProps): JSX.Element => (
         onFocus: finder.onFocus,
         onKeyDown: finder.onKey,
       }}
+      data-shortcut={props.shortcut}
       onInput={finder.onInput}
     />
     {props.prep && <PrepBar prep={props.prep} />}

@@ -34,6 +34,7 @@ const PlaceBox = ({ product }: { product: Product }): JSX.Element => {
       note={minText(product, place)}
       ariaLabel="Cambiar la ubicación y el mínimo"
       class={styles.loc}
+      data-shortcut="count.place"
       onClick={() => (count.isPlacing.value = true)}
     >
       <span class={`${text.row} ${styles.row} ${location ? "" : styles.add}`}>{location || "Agregar"}</span>

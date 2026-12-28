@@ -36,9 +36,9 @@ export default defineConfig({
         "src/frontend/domain/Access/**/*.ts",
         // RNF-29 (S6 UI-2, UI-4): what the tab keeps for a person, only for that person.
         "src/frontend/domain/KeptForPerson/**/*.ts",
-        "src/frontend/app/{menu,canOpen,menuScreens,menuEntryOf,shownMenu,homeScreen,lackingOf,grantAskOf,namedLacking,environment,dropLost,screenPlace,signedOutElsewhere,accountNow,turns,unsavedElsewhere}.ts",
+        "src/frontend/app/{menu,canOpen,menuScreens,menuEntryOf,shownMenu,homeScreen,lackingOf,grantAskOf,namedLacking,environment,dropLost,screenPlace,signedOutElsewhere,accountNow,turns,holdFailures,leaving,unsavedTexts}.ts",
         // RF-TE-19: where «Otras cosas» goes.
-        "src/frontend/app/keyboard/placeMore.ts",
+        "src/frontend/app/keyboard/{placeMore,letterSpot,followShortcuts}.ts",
         // RF-TE-21, ADR-0058 §3: the factory keys of the shortcuts, and what each person sees of them.
         "src/frontend/domain/Shortcuts/**/*.ts",
         "src/frontend/app/canOpenPlace.ts",

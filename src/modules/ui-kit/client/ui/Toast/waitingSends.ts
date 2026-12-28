@@ -10,9 +10,16 @@ export interface WaitingSend {
   place: string;
 }
 
-export interface SendingNow {
-  // What its notice will say if it cannot be sent.
-  failedText: string;
+// Something not saved, as its notice says it; kind, the host's word for what it is (a sale).
+export interface Unsaved {
+  id: string;
+  text: string;
+  kind?: string | undefined;
+  // It was not saved; nobody knows (S11 NEW-20); it is on its way.
+  state: "failed" | "unsure" | "waiting";
+}
+
+export interface SendingNow extends Omit<Unsaved, "state"> {
   // Settles as send does.
   settled: Promise<void>;
 }

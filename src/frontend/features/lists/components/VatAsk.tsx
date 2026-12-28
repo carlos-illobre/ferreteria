@@ -76,7 +76,16 @@ export const VatAsk = (): JSX.Element => {
         </Disclosure>
       </CardBody>
       <CardBody gap="s4" class={`${styles.body} ${styles.foot}`}>
-        <Button variant="primary" size="lg" icon="check" isBlock onClick={lists.confirmVat}>
+        <Button
+          variant="primary"
+          size="lg"
+          icon="check"
+          isBlock
+          data-shortcut="lists.choose"
+          // RF-TE-24: the only check before the prices change.
+          data-shortcut-ask
+          onClick={lists.confirmVat}
+        >
           Confirmar e importar
         </Button>
       </CardBody>

@@ -1,12 +1,11 @@
 // RNF-29 CU-01 (S11 NEW-4): who is in now, and the end of a session. The session the person left (leftSession) is nobody's
 // in this browser, though the server has not closed it yet: whoever finds it, in any tab, waits for the one that is closing
-// it and closes it if that one could not (it was shut, there was no network), and answers as without a session. Before
-// closing it, what every tab had told the person was done goes to the server, for a bounded time (S11 NEW-7).
+// it and closes it if that one could not (it was shut, there was no network), and answers as without a session.
 import { HttpError } from "@lib/http/HttpError";
 import { deleteSession, getAccount } from "@features/login/api";
 import { leftSession } from "@features/login/leftSession";
 import type { SignedInAccount } from "@shared/login/types";
-import { allSent, inTurn, within } from "./turns";
+import { inTurn } from "./turns";
 
 const TURN = "leaving";
 
@@ -45,12 +44,8 @@ export const accountNow = async (): Promise<SignedInAccount> => {
   return isLeft(account) ? inTurn(TURN, finishLeaving) : account;
 };
 
-// The session's ref (undefined: the app did not know yet who was in, S11 NEW-6) and this tab's own operations, on their way.
-export const endSession = async (ref: string | null | undefined, sent: Promise<void>): Promise<void> => {
+// The session's ref; undefined: the app did not know yet who was in (S11 NEW-6).
+export const endSession = async (ref: string | null | undefined): Promise<void> => {
   leftSession.leave(ref);
-  await inTurn(TURN, async () => {
-    await within(sent);
-    await allSent();
-    await closeLeft();
-  });
+  await inTurn(TURN, closeLeft);
 };

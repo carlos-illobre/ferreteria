@@ -3,6 +3,7 @@
 import { h } from "preact";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { httpFailure } from "@lib/http/httpFailure";
+import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
 import { keyTable } from "@domain/Shortcuts/keyTable";
 import type { Choice } from "@modules/shortcuts/shared/types";
 import { runHook } from "@modules/ui-kit/client/store/runHook";
@@ -93,6 +94,17 @@ describe("back to how it comes", () => {
     store.reset(actionOf(store, "sell.totalWhy"));
     expect(lastToast()?.text).toBe("«Cómo sale el total» quedó sin tecla");
     expect(lastSaved()).toEqual([]);
+  });
+
+  it("RF-US-31: «Deshacer» once the person left brings nothing back", () => {
+    whoIsIn.value = "one";
+    const store = storeWith([{ action: "sell.charge", keys: "Alt+K" }]);
+    store.resetAll();
+    whoIsIn.value = null;
+    vi.mocked(api.saveShortcuts).mockClear();
+    lastToast()?.onUndo?.();
+    expect(store.choices.value).toEqual([]);
+    expect(api.saveShortcuts).not.toHaveBeenCalled();
   });
 
   it("RF-TE-26: all together", () => {

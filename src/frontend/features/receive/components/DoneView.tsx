@@ -46,7 +46,7 @@ export const DoneView = (): JSX.Element => {
       </div>
       <InvoiceLine />
       {!isPhone && (
-        <Button variant="soft" size="sm" onClick={receive.retake}>
+        <Button variant="soft" size="sm" data-shortcut="receive.main" onClick={receive.retake}>
           Recibir otro remito
         </Button>
       )}

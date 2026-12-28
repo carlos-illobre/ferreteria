@@ -112,15 +112,9 @@
   .pick[aria-expanded="true"] .chevron {
     transform: rotate(180deg);
   }
-  .pop {
-    padding: 4px;
-  }
+  /* As wide as the pick: a long name goes on two lines, never under its amount. */
   .pop .pays {
     border: 0;
-  }
-  .pop .nm b,
-  .pop .nm span {
-    white-space: nowrap;
   }
   @keyframes pop {
     0% {

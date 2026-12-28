@@ -9,13 +9,21 @@ import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./SalesDialog.module.css";
 
 // RF-VE-09: what is expected in each payment method against what was counted; it closes even with
-// differences, which go to Anomalías.
+// differences, which go to Anomalías. Alt + P only takes the cursor to its button (RF-TE-25).
 export const CloseDialog = (): JSX.Element => {
   const { layer } = useSales();
   const count = useCashCount();
   const foot = (
     <OverlayFoot back={{ label: "Volver", onClick: () => (layer.value = null) }}>
-      <Button variant="primary" size="lg" icon="lock" isBusy={count.isBusy} onClick={count.confirm}>
+      <Button
+        data-shortcut="window.main"
+        data-shortcut-ask
+        variant="primary"
+        size="lg"
+        icon="lock"
+        isBusy={count.isBusy}
+        onClick={count.confirm}
+      >
         Cerrar la caja
       </Button>
     </OverlayFoot>

@@ -3329,7 +3329,7 @@ graph LR
 - **Depende de:** J7.
 - **Dueña de:** lo que cada una de esas partes necesita en su pantalla; `useCountKeys`; `data-own-keys` en el dibujo de Procesos.
 
-**J9 · Cada pantalla, solo con el teclado** (RF-TE-02, RF-TE-38, CU-24 parte A) — M · pendiente
+**J9 · Cada pantalla, solo con el teclado** (RF-TE-02, RF-TE-38, CU-24 parte A) — M · hecha
 - **Depende de:** J8.
 - **Dueña de:** `tests/e2e/`: un recorrido por pantalla, y el que falla si algo que se toca no se alcanza.
 
@@ -3351,7 +3351,7 @@ graph LR
 - **Pruebas:** hasta ocho letras por pantalla, sin choques ni teclas prohibidas; nadie guarda atajos de otra persona; los
   topes; quitar la cuenta los borra; queda en la actividad.
 
-**Z4 · Las letras sobre los botones** (RF-TE-21 a RF-TE-25, RF-TE-27, RF-TE-37; ADR-0058 §3 y §4) — M · pendiente
+**Z4 · Las letras sobre los botones** (RF-TE-21 a RF-TE-25, RF-TE-27, RF-TE-37; ADR-0058 §3 y §4) — M · hecha
 - **Depende de:** J7, Z2 y Z3.
 - **Dueña de:** `data-shortcut` en los botones de cada pantalla, las letras a la vista y prender `shortcuts` en
   `src/frontend/app/keyboard/`.
@@ -3364,7 +3364,7 @@ graph LR
 - **Dueña de:** `src/frontend/features/shortcuts/`, su ruta y la tarjeta «Teclado» de Configuración.
 - **Pruebas:** el store completo; visuales de la lista, esperando, choque, tecla del navegador y vuelta a como viene.
 
-**Z6 · Recorridos de los atajos** (CU-24 parte B, RF-TE-21 a RF-TE-28) — S · pendiente
+**Z6 · Recorridos de los atajos** (CU-24 parte B, RF-TE-21 a RF-TE-28) — S · hecha
 - **Depende de:** Z4 y Z5.
 - **Dueña de:** `tests/e2e/`: vender solo con atajos; cambiar una tecla y usarla en otra computadora; sin conexión.
 
@@ -3378,7 +3378,106 @@ graph LR
   Hallazgos `SRV-n` y `UI-n`, con gravedad y cómo reproducirlos.
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
   aceptó de forma explícita.
+- **Pantallas: corregidos,** cada uno con su prueba:
+  - UI-1 (alta): el mismo atajo apretado dos veces seguidas hacía dos cosas: cobraba, pagaba otra factura o cerraba la caja
+    en cero. Ahora hace una (RF-TE-13), y cerrar la caja pide Enter, por decisión del responsable (#395);
+  - UI-2 (alta): «Salir» en Configuración dejaba la venta y el catálogo con sus costos en el navegador (#393);
+  - UI-3 (alta) y NEW-3 (media): el atajo de un renglón actuaba sobre otro (#395);
+  - UI-4 (media): Enter, una letra o un atajo apretaban un botón que estaba guardando (#394 y #395);
+  - UI-5 (media): el pedido salía antes de guardar el descuento recién escrito (#395);
+  - UI-6 (media): un lector de códigos que escribe un espacio apretaba el botón con el cursor (#394);
+  - UI-7 (baja): un código leído elegía opciones en el menú y en «Otras cosas», o quedaba como cantidad en Inventario (#394);
+  - UI-8 (baja): «Otras cosas» seguía abierta al cambiar de pantalla (#394);
+  - UI-9 y UI-10 (bajas): «Deshacer» después de «Salir» volvía a dejar las teclas en la computadora, y su copia aceptaba
+    teclas que no se pueden elegir (#395);
+  - UI-11 (baja): soltar Alt con la letra apretada escribía en la caja (#395); una ventana se podía usar debajo de «Se cerró
+    la sesión» (#393); y con 1.000 renglones las teclas tardaban. Mejoró (#394): cada cambio de la página, de 4,9 ms a 0,02;
+    una flecha, de unos 50 a unos 20. Lo que queda se deja así, medido;
+  - NEW-1 (media): la espera de UI-1 perdía teclas al trabajar rápido (#395);
+  - NEW-2 (baja): una letra del menú se perdía si enseguida se apretaba otra tecla (#394);
+  - NEW-5 (baja): en «Cargar ventas en papel», la lista se cerraba con el cursor adentro y Tab salía de la ventana
+    (#394 y #397);
+  - NEW-10 (baja): si lo que dibuja el teclado no se podía bajar una vez, no aparecía hasta recargar (#397);
+  - NEW-11 (baja): un doble toque lento pagaba dos facturas o cancelaba dos pedidos (#397).
+- **Pantallas: en #396,** que las cierra. NEW-4 (media): con dos pestañas, «Salir» dejaba el catálogo. NEW-6 (media): la
+  sesión volvía sola si se salía antes de saber quién entró. NEW-7 (media, anterior al teclado): se perdía una venta cobrada
+  en otra pestaña. NEW-8 y NEW-9 (bajas): una respuesta tardía de «Salir» borraba la sesión de quien entraba después, y los
+  navegadores sin turnos entre pestañas.
 - **A mano, el responsable, en la notebook del local:** la prueba de teclas y usar la aplicación solo con el teclado.
+
+### Ampliación: ver las planillas
+
+Pedida por el responsable (CU-27, RF-VP-01 a RF-VP-31, [ADR-0059](../adr/0059-ver-planillas.md)). Sigue el proceso de una
+ampliación (Constitución 2.4): análisis, diseño y aspecto aprobados.
+
+**Todas las tarjetas de esta ampliación:**
+- Cada prueba cita el RF, CU o sección del ADR de su tarjeta y se escribe antes que el código. La cobertura queda en 100 %.
+- **Las planillas de las pruebas y las capturas son inventadas.** Las tres muestras de `docs/analisis/muestras/` se usan
+  solo en pruebas del servidor.
+- **El aspecto está aprobado** (`docs/ux/lineamientos.md`, «La planilla de un proveedor»). Lo que se vea distinto frena antes
+  del PR; Roles y Planillas con solo «Ver las planillas» llevan capturas propias (VP2).
+
+```mermaid
+graph LR
+  VP1 --> VP2 --> VP3 --> VP4 --> VP5 --> VP6 --> VP7 --> S12
+```
+
+Van en fila: VP4 a VP7 tocan la misma pantalla. Cada una deja algo que ya sirve.
+
+**VP1 · Leer el archivo para verlo** (RF-VP-07, RF-VP-14, RF-VP-29, RNF-30; ADR-0059 §1, §2 y §6) — M · pendiente
+- **Depende de:** —
+- **Lee:** ADR-0059 §1, §2 y §6; [analisis/ver-planillas.md](../analisis/ver-planillas.md) §6; ADR-0025, ADR-0043 §5.
+- **Dueña de:** en `src/backend/app/`, la lectura para ver, que comparte con `readBook` el proceso aparte, la fila de espera
+  y los topes; los topes nuevos en `securityLimits`.
+- **Pruebas:** una planilla inventada por cada forma de la lista de `analisis/ver-planillas.md` §9.
+
+**VP2 · El permiso «Ver las planillas»** (RF-VP-05, RF-VP-30, RF-VP-31, RF-US-16, RF-US-22; ADR-0059 §7) — S · pendiente
+- **Depende de:** VP1 (solo para ir en fila).
+- **Dueña de:** `lists.view` en `src/shared/lists/permissions.ts` y en `permisos.md`, qué manda
+  `GET /api/lists/lists` a quien solo mira, la entrada del menú y Planillas sin lo de importar.
+- **Pruebas:** un rol con `lists.import` queda con los dos y uno sin él no cambia; con `lists.view` solo, importar,
+  descargar y el historial contestan 403.
+- **Cambio visible:** capturas de Roles y de Planillas para ese empleado, antes del PR.
+
+**VP3 · El pedido de la planilla** (RF-VP-03 a RF-VP-06, RF-VP-08, RF-VP-09, RF-VP-25, RF-VP-28; ADR-0059 §3 y §4) — M · pendiente
+- **Depende de:** VP2.
+- **Dueña de:** `GET /api/lists/sheetView/:id`, su contrato en `src/shared/lists/`, el encabezado, la columna del nombre y la
+  unión de cada fila con su producto.
+- **Pruebas:** en las tres muestras, cada producto que lee su lector queda unido a su fila; la prueba corre con cada lector
+  registrado. Sin permiso, 403; una planilla que no está, 404; dañada, 422; nada en la actividad.
+
+**VP4 · La planilla en la computadora** (RF-VP-01, RF-VP-02, RF-VP-07 a RF-VP-15, RF-VP-26, RF-VP-27, RF-VP-29; ADR-0059 §5) — L · pendiente
+- **Depende de:** VP3.
+- **Dueña de:** la ruta `/lists/sheet/:id`, «Ver» en Planillas (computadora) y la pantalla: hojas, encabezado fijo, solo las
+  filas a la vista, moverse con el teclado, el ojito.
+- **Pruebas:** visuales de las formas aprobadas; de punta a punta, abrir una planilla importada y una pendiente.
+
+**VP5 · La planilla en el celular** (RF-VP-01, RF-VP-12; RNF-06) — S · pendiente
+- **Depende de:** VP4.
+- **Dueña de:** «Ver» en Planillas (celular), la descripción fija, dónde se abre y las hojas en un desplegable.
+- **Pruebas:** nada fuera del recuadro se corre de costado, de 360 a 430 de ancho.
+
+**VP6 · Buscar en la planilla** (RF-VP-16 a RF-VP-20, RF-VP-26) — M · pendiente
+- **Depende de:** VP5.
+- **Dueña de:** la búsqueda, las marcas, «3 de 12», «Ver solo esas filas» y Ctrl + F.
+- **Pruebas:** el store completo; de punta a punta, solo con el teclado; 50.000 filas dentro de `time.search`.
+
+**VP7 · El producto de la fila** (RF-VP-21 a RF-VP-25) — M · pendiente
+- **Depende de:** VP6.
+- **Dueña de:** el panel de la fila, con el producto del catálogo del dispositivo.
+- **Pruebas:** el precio y el stock son los de la ficha; dos productos en una fila; una fila que no es un producto; sin
+  permiso para ver productos, solo la fila.
+
+**S12 · Auditoría de seguridad de ver las planillas** (Constitución 2.4.4) — S · pendiente
+- **Depende de:** VP7.
+- **Lee:** ADR-0059, CU-27 y el código que agregaron o cambiaron VP1 a VP7.
+- **Cómo:** dos agentes que no construyeron la ampliación, a la vez:
+  - **servidor:** archivos hostiles que se abren muchas veces, topes, memoria, la fila de espera compartida con importar,
+    los dos permisos, y qué se manda de lo oculto y a quien solo mira;
+  - **pantallas:** celdas con HTML o con marcas que dan vuelta el texto, lo que queda en el dispositivo, el ojito.
+  Hallazgos `SRV-n` y `UI-n`, con gravedad y cómo reproducirlos.
+- **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
+  aceptó de forma explícita.
 
 ## Acciones del responsable
 

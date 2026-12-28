@@ -8,7 +8,7 @@ import { httpSettings } from "./httpSettings";
 const fakeFetch = vi.fn<typeof fetch>();
 const said = (): (string | null)[] =>
   fakeFetch.mock.calls.map(([, init]) => new Headers(init?.headers).get("X-Account"));
-const isIn = (who: string | null): void => void (httpSettings.whoActs = () => who);
+const isIn = (who: string | null | undefined): void => void (httpSettings.whoActs = () => who);
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fakeFetch);
@@ -44,4 +44,13 @@ it("the sign-in's own say nobody's, nor any until it is known who is in", async 
   isIn(null);
   await http.post("/api/sell/charge", {});
   expect(said()).toEqual([null, null]);
+});
+
+it("S11 NEW-19: done before knowing who came in, it is of whoever turns out to be, not nobody's for ever", async () => {
+  isIn(undefined);
+  fakeFetch.mockResolvedValueOnce(new Response("{}", { status: 409 }));
+  await expect(http.post("/api/sell/charge", {}, "early")).rejects.toThrow();
+  isIn("one");
+  await http.post("/api/sell/charge", {}, "early");
+  expect(said()).toEqual(["nobody", "one"]);
 });

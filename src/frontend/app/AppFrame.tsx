@@ -14,6 +14,7 @@ import { LazyConfirmLayer } from "./frame/LazyConfirmLayer";
 import { BandStage } from "./frame/BandStage";
 import { LazyComputerScan } from "./frame/LazyComputerScan";
 import { LazySessionLayer } from "./frame/LazySessionLayer";
+import { UnsavedLayer } from "./frame/UnsavedLayer";
 import { LazyKeyboard } from "./keyboard/LazyKeyboard";
 import { frameSetup } from "./frameSetup";
 import { session } from "./session";
@@ -50,6 +51,7 @@ export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
       <Frame path={path}>{children}</Frame>
       <LazySessionLayer />
       <LazyConfirmLayer />
+      <UnsavedLayer />
       <LinkedPhoneLayer />
       {isPhone ? <PhoneLayers /> : <LazyKeyboard />}
     </>
@@ -57,7 +59,7 @@ export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
   return (
     <>
       {isFrameless ? <BandStage>{children}</BandStage> : framed}
-      <ToastStack />
+      <ToastStack undoShortcut="app.undo" />
       <Tooltips />
     </>
   );

@@ -1,8 +1,14 @@
 // RF-GE-05 RNF-29 (S11 NEW-7): a sale charged in one tab and «Salir» in another before its 5 s go by: the sale is sent first
-// and only then the session closes; if it cannot go, whoever leaves is told, and it never goes in another account's name (S11
+// and only then the session closes; if it cannot go, whoever leaves is asked, and it never goes in another account's name (S11
 // NEW-13). The charge is answered here: the day's totals belong to other tests.
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { e2eProcessesEditToken, e2eSaleLeaverToken, e2eToken, e2eUnsentLeaverToken } from "./e2eSession";
+import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
+import {
+  e2eLoserToken,
+  e2eProcessesEditToken,
+  e2eSaleLeaverToken,
+  e2eToken,
+  e2eUnsentLeaverToken,
+} from "./e2eSession";
 import { signedIn } from "./signedIn";
 
 const CHARGE = "**/api/sell/charge";
@@ -62,29 +68,84 @@ test("S11 NEW-7: la venta recién cobrada en otra pestaña se guarda antes de ce
   const other = await chargedIn(page, e2eSaleLeaverToken);
   const order = ended(context);
   await leave(other);
-  // Nothing of the person stays in sight meanwhile.
-  await expect(page.getByPlaceholder("Buscá un producto para sumarlo")).toHaveCount(0);
+  // It takes a moment, and says so.
+  await expect(other.getByRole("dialog", { name: "Guardando antes de salir" })).toBeVisible();
   for (const tab of [page, other]) await isOut(tab);
   await expect.poll(() => order, { timeout: 20_000 }).toEqual(["/api/sell/charge", "/api/login/signOut"]);
   await expect(other.getByText(NOT_SAVED)).toHaveCount(0);
 });
 
-test("S11 NEW-7: si no se puede mandar, el que sale lo ve donde salió; nada queda en el navegador y la sesión se cierra", async ({
+const windowOf = (page: Page): Locator =>
+  page.getByRole("dialog", { name: "Falta guardar algo antes de salir" });
+
+const NAME = /^Guardar el cobro de \$ /;
+
+test("S11 NEW-7 NEW-18: lo que no se guardó en otra pestaña se pregunta: quedarse, reintentar uno por uno y salir solo", async ({
   page,
   context,
 }) => {
-  await context.route(CHARGE, (route) => route.abort("internetdisconnected"));
+  const sent: string[] = [];
+  await context.route(CHARGE, async (route) => {
+    sent.push(String(route.request().headers()["idempotency-key"]));
+    await route.fulfill({ status: 500, json: { code: "x", message: "x" } });
+  });
   const other = await chargedIn(page, e2eUnsentLeaverToken);
+  await other.bringToFront();
   await leave(other);
+  const asked = windowOf(other);
+  await expect(asked.getByText(NAME)).toBeVisible({ timeout: 20_000 });
+  await expect(asked.getByText("No se guardó.")).toBeVisible();
+  await expect(asked.getByText(/«Cargar ventas en papel»/)).toBeVisible();
+  await asked.getByRole("button", { name: "Quedarme" }).last().click();
+  await expect(asked).toHaveCount(0);
+  await expect(other).toHaveURL(/\/settings$/);
+  await expect(page.getByText(NOT_SAVED)).toBeVisible();
+  // Leaving again does not send what had failed: they may have charged it again by hand.
+  await leave(other);
+  await expect(asked.getByText(NAME)).toBeVisible({ timeout: 20_000 });
+  expect(sent).toHaveLength(1);
+  await asked.getByRole("button", { name: "Reintentar" }).click();
+  await expect(asked.getByText("Sigue sin guardarse.")).toBeVisible({ timeout: 20_000 });
+  await context.unroute(CHARGE);
+  await context.route(CHARGE, async (route) => {
+    sent.push(String(route.request().headers()["idempotency-key"]));
+    await route.fulfill({ json: {} });
+  });
+  await asked.getByRole("button", { name: "Reintentar" }).click();
   for (const tab of [page, other]) await isOut(tab);
-  await expect(other.getByText(NOT_SAVED)).toBeVisible({ timeout: 20_000 });
-  // At once: it does not wait for another notice to come or go.
-  expect(await other.getByRole("button", { name: "Reintentar" }).count()).toBe(0);
+  expect([sent.length, new Set(sent).size]).toEqual([3, 1]);
+});
+
+test("S11 NEW-20: si el servidor no contesta no dice que no se guardó; con el teclado, Enter nunca pierde nada; salir igual no deja nada", async ({
+  page,
+  context,
+}) => {
+  await context.route(CHARGE, () => undefined);
+  const other = await chargedIn(page, e2eLoserToken);
+  await other.close();
+  // With the keys, from the menu to the window.
+  await page
+    .getByRole("button", { name: /usuario1/i })
+    .first()
+    .press("Enter");
+  await page.getByRole("menuitem", { name: "Salir" }).press("Enter");
+  const asked = windowOf(page);
+  await expect(asked.getByText("Esperando la respuesta del servidor…")).toBeVisible({ timeout: 20_000 });
+  // The cursor is on staying.
+  await page.keyboard.press("Enter");
+  await expect(asked).toHaveCount(0);
+  await expect(page).toHaveURL(/\/sell$/);
+  // It still has no answer.
+  await leave(page);
+  await expect(asked.getByText(NAME)).toBeVisible({ timeout: 20_000 });
+  await asked.getByRole("button", { name: "Salir igual" }).click();
+  await isOut(page);
   await expect
-    .poll(async () => (await other.request.get("/api/login/account")).status(), { timeout: 20_000 })
+    .poll(async () => (await page.request.get("/api/login/account")).status(), { timeout: 20_000 })
     .toBe(401);
-  const kept = await other.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
+  const kept = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
   expect(kept).not.toMatch(/charge|cobro|unitPrice/);
+  await expect(page.getByText(NOT_SAVED)).toHaveCount(0);
 });
 
 test("S11 NEW-13: lo que quedó sin guardar de una cuenta no se guarda a nombre de la que entró después", async ({

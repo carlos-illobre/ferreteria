@@ -11,7 +11,7 @@ import styles from "./SalesDialog.module.css";
 
 const OpenFoot = ({ onOpen, onClose }: { onOpen: () => void; onClose: () => void }): JSX.Element => (
   <OverlayFoot back={{ onClick: onClose }}>
-    <Button variant="primary" icon="lock-open" onClick={onOpen}>
+    <Button data-shortcut="window.main" variant="primary" icon="lock-open" onClick={onOpen}>
       Abrir la caja
     </Button>
   </OverlayFoot>

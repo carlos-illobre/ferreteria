@@ -92,12 +92,12 @@ const Form = ({ isNew }: { isNew: boolean }): JSX.Element => {
   const store = useProcesses();
   const [draft, setDraft] = useDraft(isNew);
   const said = words[isNew ? "new" : "rename"];
-  const close = (): void => closeForm(store);
   const trimmed = { name: draft.name.trim(), description: draft.description.trim() };
   const send = (): void => void (isNew ? store.create(trimmed) : store.rename(trimmed));
   const foot = (
-    <OverlayFoot back={{ onClick: close }}>
+    <OverlayFoot back={{ onClick: () => closeForm(store) }}>
       <Button
+        data-shortcut="window.main"
         variant="primary"
         icon="check"
         isDisabled={!trimmed.name}
@@ -116,7 +116,7 @@ const Form = ({ isNew }: { isNew: boolean }): JSX.Element => {
       isIconDesktopOnly
       foot={foot}
       width={480}
-      onClose={close}
+      onClose={() => closeForm(store)}
     >
       <Stack>
         <NameField value={draft.name} onInput={(name) => setDraft({ ...draft, name })} onEnter={send} />

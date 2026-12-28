@@ -36,13 +36,14 @@ export const OrderFind = (): JSX.Element => {
     </Help>
   );
   return (
-    <FindRow help={help} onScan={() => (order.isScanning.value = true)}>
+    <FindRow help={help} scanShortcut="order.scan" onScan={() => (order.isScanning.value = true)}>
       <ProductFinder
         products={order.supplierProducts.value}
         prep={catalogPrep.value}
         placeholder={`Sumá un producto de ${supplier}`}
         isLarge={!isPhone}
         meta={(product) => <PriceOf product={product} />}
+        shortcut="order.find"
         onPick={order.add}
       />
     </FindRow>

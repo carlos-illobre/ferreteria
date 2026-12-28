@@ -19,3 +19,17 @@ export const signedIn = async (page: Page, path: string, token = e2eToken): Prom
   ]);
   await page.goto(path);
 };
+
+// On the computer, once the page has asked for the last thing of its start, the person's shortcuts: a session closed before
+// that would be found closed by that request, not by what the test does.
+export const signedInAtRest = async (page: Page, path: string): Promise<void> => {
+  const last = page.waitForResponse((response) => response.url().endsWith("/api/settings/shortcuts"));
+  await signedIn(page, path);
+  await (await last).finished();
+};
+
+// On the computer, once the person's shortcuts came and are the ones in use: the keyboard starts again with them, and the
+// letters of an Alt already held would go.
+export const keysInUse = async (page: Page): Promise<void> => {
+  await page.waitForFunction(() => localStorage.getItem("/|ferrebress-shortcuts") !== null);
+};

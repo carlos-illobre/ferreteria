@@ -8,8 +8,12 @@ export interface ShortcutAction {
   keys: string | null;
   // Its button is looked for in the row.
   isOfRow?: boolean;
+  // Done on one row after another, on purpose (taking lines out): only a double tap is one too many (RF-TE-13).
+  isInARow?: boolean;
   // Neither undo nor confirmation: the cursor goes to the button, Enter does it (RF-TE-24).
   isToButton?: boolean;
+  // Pressed twice by mistake it breaks nothing (undo, going to a tab): it never waits (RF-TE-13).
+  isHarmless?: boolean;
   // Only what has no button.
   run?: () => void;
 }

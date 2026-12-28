@@ -1,8 +1,7 @@
 // S11 NEW-13: an action done by one person never goes with the session of another who came in later on the same browser,
 // whichever of the two it is; nothing is done and its key stays free for whoever did it.
 import { expect, it } from "vitest";
-import { accountHeader } from "@modules/request-guard/shared/protocol";
-import { nobodysAccount } from "@shared/login/nobodysAccount";
+import { accountHeader, nobodysAccount } from "@modules/request-guard/shared/protocol";
 import { accountMark } from "@shared/login/accountMark";
 import { testApp } from "./testApp";
 

@@ -18,17 +18,19 @@ export interface SendWithUndo {
   // What the notice says if it could not be sent («No se pudo guardar el cobro de $ X»), and once it is.
   failedText: string;
   savedText: string;
+  // The host's word for what it is (S11 NEW-7: a sale).
+  kind?: string;
 }
 
 // RF-GE-05: if it fails, it stays in memory, in a notice that does not close by itself, until «Reintentar».
 // «Reintentar» sends it with the same key.
 // RF-US-29: not confirming who acts puts the screen back, as «Deshacer» would.
 const sendNow = (
-  { send, undo, failedText, savedText }: SendWithUndo,
+  { send, undo, failedText, savedText, kind }: SendWithUndo,
   key: string,
   place: string,
 ): Promise<void> =>
-  saveOrRetry(() => send(key), { text: failedText, retriedText: savedText, revert: undo, place });
+  saveOrRetry(() => send(key), { text: failedText, retriedText: savedText, revert: undo, place, kind });
 
 // settle is told once it is undone, dropped, saved or failed.
 const waitToSend = (operation: SendWithUndo, key: string, settle: () => void): void => {
@@ -41,7 +43,7 @@ const waitToSend = (operation: SendWithUndo, key: string, settle: () => void): v
     forget();
     hide();
     const settled = sendNow(operation, key, place);
-    const onItsWay = { failedText: operation.failedText, settled };
+    const onItsWay = { id: key, text: operation.failedText, kind: operation.kind, settled };
     sendingNow.add(onItsWay);
     await settled;
     sendingNow.delete(onItsWay);
@@ -67,8 +69,8 @@ const waitToSend = (operation: SendWithUndo, key: string, settle: () => void): v
 
 // The screen already shows the result; the request waits for «Deshacer» and goes out after 5 s, or at once
 // from waitingSends (the page is hidden, the person leaves), or never (another account came in). S11 NEW-7: the host hears
-// of it at once, by its key (it is whoever's did it, S11 NEW-13), and until when it is not settled, so no tab closes the
-// session meanwhile.
+// of it at once, by its key (it is whoever's did it, S11 NEW-13), and until when it is not settled, so no tab leaves
+// without it.
 export const sendWithUndo = (operation: SendWithUndo): void => {
   const key = crypto.randomUUID();
   toastSettings.holdWhile(new Promise((settle) => waitToSend(operation, key, settle)), key);

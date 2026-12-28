@@ -1,6 +1,8 @@
 // RF-TE-03, RF-TE-06, RF-TE-12 to RF-TE-14, RF-TE-18, RF-TE-19, RF-TE-29 (ADR-0058): Vender with the keyboard, in a real
 // browser. One test for each way a sale was charged, or changed, without meaning to.
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { pressAfter } from "./shortcutsPage";
+import { scan, watchScans } from "./scanTyped";
 import { signedIn } from "./signedIn";
 
 const finder = (page: Page): Locator => page.getByPlaceholder("Buscá un producto para sumarlo");
@@ -13,17 +15,13 @@ const done = (page: Page): Locator => page.getByText(/^Cobrado ·/);
 
 // A sale with one product, ready to be charged, and the keyboard in place.
 const openSale = async (page: Page): Promise<void> => {
+  await watchScans(page);
   await signedIn(page, "/sell");
   await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
   await finder(page).fill("silicona");
   await page.getByRole("option", { name: /Silicona acética/ }).click();
   await page.getByRole("radio", { name: /^100/ }).click();
   await expect(charge(page)).toBeEnabled();
-};
-
-// Keys as a barcode reader that types sends them: all at once.
-const scan = async (page: Page, code: string): Promise<void> => {
-  await Promise.all([...[...code].map((digit) => page.keyboard.press(digit)), page.keyboard.press("Enter")]);
 };
 
 // What an Enter should not have done has had time to be done.
@@ -98,7 +96,7 @@ test("Alt + «.» lists what else the row can do, and a number changes its marku
   await expect(more.getByRole("menuitem", { name: "Ganancia 100 % La de ahora" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(more).toBeHidden();
-  await page.keyboard.press("Alt+.");
+  await pressAfter(page, 700, "Alt+.");
   await page.keyboard.press("2");
   await expect(more).toBeHidden();
   await expect(page.getByRole("radio", { name: /^200/ })).toBeChecked();
@@ -114,7 +112,7 @@ test("Alt + 0 goes to the menu, where a letter alone opens its section; Esc come
   await expect(marked(page)).toHaveAccessibleName("Vender");
   await page.keyboard.press("Escape");
   await expect(finder(page)).toBeFocused();
-  await page.keyboard.press("Alt+0");
+  await pressAfter(page, 700, "Alt+0");
   await page.keyboard.press("c");
   await expect(page).toHaveURL(/\/customers$/);
 });

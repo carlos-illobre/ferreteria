@@ -17,10 +17,14 @@ Lo que pasa igual en todas las pantallas: errores, conexión, versiones, cámara
   después, aparece un aviso que no se cierra solo («No se pudo guardar el cobro de $ X») con
   «Reintentar», aunque el usuario ya esté en otra tarea. Lo pendiente queda en memoria mientras la
   aplicación esté abierta. Cerrar la pestaña manda lo pendiente sin mostrar nada. **Al «Salir»**, cada
-  pestaña manda antes lo suyo, también lo que había fallado, y recién después se cierra la sesión (hasta 5 segundos de
-  espera por paso). Lo que no se pudo mandar se dice en el ingreso, donde la persona salió, sin «Reintentar» y sin
-  guardar nada en el dispositivo. Lo que hizo una cuenta **nunca** se guarda a nombre de otra que entró después en ese
-  navegador: el servidor lo rechaza.
+  pestaña manda antes lo que espera su «Deshacer» y lo que está en camino, y recién después se cierra la sesión. Si algo
+  no se guardó, en cualquier pestaña, no sale todavía: la ventana «Falta guardar algo antes de salir» lo muestra uno por
+  uno, con su importe si es una venta, y dice cuál de los tres casos es: no se guardó; no se sabe (hay que fijarse antes
+  de hacerlo de nuevo; una venta, en Ventas del día); o espera la respuesta del servidor. Lo que había fallado **no se
+  manda solo**, porque la persona pudo hacerlo otra vez a mano: elige «Reintentar» o «Descartar» en cada uno, y sin nada
+  pendiente sale solo. La opción principal es «Quedarme»; «Salir igual» avisa que se pierde y, a quien puede, que una
+  venta se carga después en «Cargar ventas en papel» (RF-VE-05). No se guarda nada en el dispositivo. Lo que hizo una
+  cuenta **nunca** se guarda a nombre de otra que entró después en ese navegador: el servidor lo rechaza.
 
 ## Cámara
 - **RF-GE-06** `[OK]` Si la cámara no se puede usar, la ventana de la cámara lo dice en lugar de la imagen,

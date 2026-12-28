@@ -33,6 +33,7 @@ export const ToOrderCard = (): JSX.Element => {
           variant="primary"
           size="lg"
           icon="clipboard-plus"
+          data-shortcut="orders.new"
           isBlock
           onClick={(event) => (orders.pickerAnchor.value = event.currentTarget as HTMLElement)}
         >

@@ -42,13 +42,15 @@ export const e2eOwnerOldPhoneToken = "e2e-made-up-owner-old-phone-token";
 // (computerLink.spec.ts only).
 export const e2eLeavingEmail = "usuario11@ejemplo.com";
 export const e2eLeavingPhoneToken = "e2e-made-up-leaving-phone-token";
-// S11 NEW-4: three computers of the first user that really sign out, one for each test of leaveSlowly.spec.ts only.
+// S11 NEW-4: four computers of the first user that really sign out, one for each test of leaveSlowly.spec.ts only.
 export const e2eSlowLeaverToken = "e2e-made-up-slow-leaver-token";
 export const e2eOfflineLeaverToken = "e2e-made-up-offline-leaver-token";
 export const e2eUnknownLeaverToken = "e2e-made-up-unknown-leaver-token";
+export const e2eBackToken = "e2e-made-up-back-token";
 // S11 NEW-7: two more, for leaveWithSale.spec.ts only.
 export const e2eSaleLeaverToken = "e2e-made-up-sale-leaver-token";
 export const e2eUnsentLeaverToken = "e2e-made-up-unsent-leaver-token";
+export const e2eLoserToken = "e2e-made-up-loser-token";
 // RF-US-14: the public demo's address, as deploy.yml sets it for the image's build (invented).
 export const e2eDemoUrl = "https://demo.ejemplo.com/";
 export const e2ePort = Number(process.env["E2E_PORT"] ?? 4330);

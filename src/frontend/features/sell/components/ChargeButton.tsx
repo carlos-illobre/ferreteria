@@ -30,6 +30,7 @@ export const ChargeButton = ({ isShort, onCharge }: ChargeButtonProps): JSX.Elem
       size="lg"
       isBlock={!isShort}
       isBusy={isBusy}
+      data-shortcut="sell.charge"
       isDisabled={!sell.lines.value.length || pending > 0}
       onClick={onCharge ?? (() => void sell.charge())}
     >

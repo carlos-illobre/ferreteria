@@ -72,11 +72,13 @@
 | P-23 | Claves de servicios | Más | — (RF-CF-16) |
 | P-24 | Procesos | Más | CU-22 |
 | P-25 | Atajos de teclado (solo computadora) | Configuración | CU-24 |
+| P-26 | Planilla de un proveedor | Listas de precios | CU-27 |
 
 ### P-01 Ingreso
 - **Dirección:** `/`, la del sitio. En la compu, con sesión, pasa a Vender (RF-US-07); en el celular se queda.
 - **Laptop:** QR de un solo uso con cuenta regresiva y los pasos "apuntá la cámara del celular / poné la huella"; "Continuar con Google" como alternativa. Referencia: [`referencias/login-laptop.webp`](referencias/login-laptop.webp).
 - **Celular:** "Continuar con Google"; después, huella. El QR de la laptop se lee con cualquier cámara, o con «Escanear código QR» (ingreso y «Más»): para entrar pide la huella en el momento, sobre qué compu lo pidió; para confirmar un cambio pregunta antes (RF-US-29). Con esa huella entra también el celular, a su primera pantalla. No hace falta sesión en el celular; sin huella, en el camino: entrar con Google, registrarla, «Poner la huella», código vencido.
+- **«Salir» con algo sin guardar** (desde cualquier pantalla, RF-GE-05): «Guardando antes de salir», si tarda; «Falta guardar algo antes de salir», con cada cosa (no se guardó · no se sabe · esperando), «Reintentar» y «Descartar»; «Quedarme» y «Salir igual».
 - **Estados:** QR vencido (se renueva solo) · correo no autorizado · sin conexión · primera vez (ofrecer registrar huella).
 - **Privacidad:** enlace discreto a P-19 (compu: pie de la tarjeta; celular: final de «Conocer más»).
 - **Probar la demo:** enlace discreto junto a «Privacidad» a la demo pública, solo si su dirección está fijada; no
@@ -153,9 +155,19 @@
 
 ### P-12 Planillas
 - **Muestra:** listas vigentes por proveedor (fecha, cantidad de productos); planillas pendientes de parser.
-- **Acciones:** **importar archivo** · ver resumen de la última importación (nuevos, cambios de precio,
+- **Acciones:** **importar archivo** · ver una planilla (P-26) · descargarla · ver resumen de la última importación (nuevos, cambios de precio,
   discontinuados, filas no leídas) · responder el selector de IVA cuando aparece.
-- **Estados:** importando · importada · pendiente (sin parser) · rechazada (dos parsers la reconocen).
+- **Estados:** importando · importada · pendiente (sin parser) · rechazada (dos parsers la reconocen) · solo para ver (con
+  «Ver las planillas» y nada más: las listas y su «Ver»).
+
+### P-26 Planilla de un proveedor
+- **Muestra:** la última planilla del proveedor como él la mandó, con sus hojas, columnas y filas; que son los precios del
+  proveedor y no los de venta; la fecha y el nombre del archivo.
+- **Acciones:** buscar y pasar de una coincidencia a otra · ver solo esas filas · cambiar de hoja · tocar una fila: nuestro
+  producto con precio de venta y stock, y la fila completa · agregarlo a la venta · abrir su ficha · descargar.
+- **Se llega:** con «Ver», en Planillas. Vuelve con «‹ Planillas».
+- **Estados:** con encabezado conocido · sin lector (letras A, B, C) · ninguna fila coincide, acá o en otra hoja · la fila no
+  es un producto · no se pudo abrir · ya no está.
 
 ### P-12b Historial de precios `[OK: a confirmar si entra en el MVP]`
 - **Muestra:** las importaciones de cada proveedor (fecha, archivo, cuánto subieron en promedio). De la
@@ -340,7 +352,7 @@ Solo en la computadora (RF-TE-01). Se abre desde la tarjeta «Teclado» de Confi
 Cada CU tiene al menos una pantalla: CU-01 (P-01, P-16, P-19) · CU-02 (P-16, P-17) · CU-03 (P-15) ·
 CU-04 (P-12) · CU-05 (sin pantalla: código) · CU-06 (P-02, P-03) · CU-07 (P-03, P-04) · CU-08 (P-03) ·
 CU-09 (P-04) · CU-10 (P-05) · CU-11 (P-06, P-03) · CU-12 (P-08, P-09) · CU-13 (P-07) · CU-14 (P-10,
-P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18) · CU-19 (P-20, P-16) · CU-20 (P-16) · CU-21 (P-21, P-16) · CU-22 (P-24, P-16) · CU-24 (P-25, y todas en la computadora).
+P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18) · CU-19 (P-20, P-16) · CU-20 (P-16) · CU-21 (P-21, P-16) · CU-22 (P-24, P-16) · CU-24 (P-25, y todas en la computadora) · CU-27 (P-26, P-12).
 
 ## Trazabilidad (requisito → pantalla y acción) [OK]
 Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que se cumple en el sistema, no en una pantalla.

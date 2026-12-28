@@ -36,12 +36,13 @@ export const SearchRow = (): JSX.Element => {
   useEffect(() => row.current?.querySelector("input")?.focus(), []);
   return (
     <div ref={row}>
-      <FindRow help={<ScanHelp />} onScan={() => (count.isScanning.value = true)}>
+      <FindRow help={<ScanHelp />} scanShortcut="count.scan" onScan={() => (count.isScanning.value = true)}>
         <ProductFinder
           products={count.products.value}
           placeholder="Buscá un producto para contarlo"
           isLarge
           meta={uncounted}
+          shortcut="count.find"
           onPick={(product) => count.open(product)}
         />
       </FindRow>

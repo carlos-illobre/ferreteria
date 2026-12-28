@@ -74,7 +74,14 @@ interface FootProps {
 
 const Foot = ({ isReady, isSaving, onSave, onClose }: FootProps): JSX.Element => (
   <OverlayFoot back={{ label: "Cancelar", onClick: onClose }}>
-    <Button variant="primary" icon="check" isDisabled={!isReady} isBusy={isSaving} onClick={onSave}>
+    <Button
+      data-shortcut="window.main"
+      variant="primary"
+      icon="check"
+      isDisabled={!isReady}
+      isBusy={isSaving}
+      onClick={onSave}
+    >
       Guardar
     </Button>
   </OverlayFoot>

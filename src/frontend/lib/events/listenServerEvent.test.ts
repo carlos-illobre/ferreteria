@@ -1,39 +1,10 @@
 // The client side of the event channel (ADR-0030 §1; RF-US-06): open only while a screen listens and the
 // screen is visible, closed when hidden, each event to the listeners of its name.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { fakeEachTest, FakeEventSource, open, show } from "./fakeEventSource";
 import { listenServerEvent } from "./listenServerEvent";
 
-class FakeEventSource {
-  static opened: FakeEventSource[] = [];
-  onmessage: ((message: MessageEvent<string>) => void) | null = null;
-  isClosed = false;
-  constructor(readonly url: string) {
-    FakeEventSource.opened.push(this);
-  }
-  close(): void {
-    this.isClosed = true;
-  }
-  receive(name: string, data: unknown): void {
-    this.onmessage?.(new MessageEvent("message", { data: JSON.stringify({ name, data }) }));
-  }
-}
-
-const page = new EventTarget() as EventTarget & { visibilityState: DocumentVisibilityState };
-const show = (state: DocumentVisibilityState): void => {
-  page.visibilityState = state;
-  page.dispatchEvent(new Event("visibilitychange"));
-};
-const open = (): FakeEventSource[] => FakeEventSource.opened.filter((source) => !source.isClosed);
-
-beforeEach(() => {
-  FakeEventSource.opened = [];
-  page.visibilityState = "visible";
-  vi.stubGlobal("EventSource", FakeEventSource);
-  vi.stubGlobal("document", page);
-});
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
+fakeEachTest();
 
 describe("listenServerEvent", () => {
   it("ADR-0030 §1: one channel for every listener, closed when the last one stops", () => {

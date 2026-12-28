@@ -26,6 +26,7 @@ const load = async (history: History): Promise<void> => {
   if (id === null || (await isLoaded(history, id))) return;
   showFailure({
     text: "No se pudieron cargar los cambios",
+    isLoad: true,
     retriedText: "Se cargaron los cambios",
     isClosable: true,
     onRetry: () => isLoaded(history, id),

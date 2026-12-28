@@ -30,7 +30,7 @@ const Views = (): JSX.Element => {
   const isBoard = view.view === "board";
   return (
     <>
-      <HeadActions actions={[]} view={view} />
+      <HeadActions actions={[]} view={view} viewShortcut="orders.view" />
       {isPhone && <OrdersPhone isBoard={isBoard} />}
       {!isPhone && (isBoard ? <OrdersBoard /> : <OrdersDesktop />)}
     </>

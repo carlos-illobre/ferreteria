@@ -8,6 +8,8 @@ export const idempotencyKeyHeader = "Idempotency-Key";
 // Whose action it is, as the page that did it knows (a mark the host gives and checks): one retried, or sent late, after
 // another account came in on that browser is refused, not done in the other one's name (S11 NEW-13).
 export const accountHeader = "X-Account";
+// What a page says once its person left and nobody is known to be in: no account has this mark.
+export const nobodysAccount = "nobody";
 
 // Every refusal and failure answers this, with its HTTP status (ADR-0028 §7). A host may add fields of its own.
 export interface ErrorBody {

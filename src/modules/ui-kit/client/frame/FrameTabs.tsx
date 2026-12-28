@@ -24,13 +24,14 @@ export const FrameTabs = ({ parts, screenId, tabId }: FrameTabsProps): JSX.Eleme
   return (
     <nav class={`${styles.tabs} ${look}`} role="tablist" data-frame-tabs data-tabs>
       <div ref={strip} class={styles.strip}>
-        {tabs.map((tab) => (
+        {tabs.map((tab, index) => (
           <button
             key={tab.id}
             type="button"
             role="tab"
             aria-selected={tab.id === tabId}
             class={styles.tab}
+            data-shortcut={parts.tabShortcut?.(index + 1)}
             onClick={() => tab.id !== screenId && go(tab.id)}
           >
             {tab.name}

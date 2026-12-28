@@ -6,9 +6,7 @@
 // comes from the server, with what they may do (ADR-0047 §4), asked again whenever it changes (RF-US-24).
 import { signal } from "@preact/signals";
 import { isTopPage } from "@lib/frame/isTopPage";
-import { dropFailures } from "@modules/ui-kit/client/ui/Toast/dropFailures";
-import { dropWaiting } from "@modules/ui-kit/client/ui/Toast/dropWaiting";
-import { sendUnsaved, unsavedTexts } from "@modules/ui-kit/client/ui/Toast/sendUnsaved";
+import { dropUnsaved } from "@modules/ui-kit/client/ui/Toast/sendUnsaved";
 import { useViewport } from "@modules/ui-kit/client/ui/useViewport/useViewport";
 import { myPermissions } from "@domain/Access/myPermissions";
 import { canDo } from "@domain/Access/canDo";
@@ -16,20 +14,20 @@ import { accountMark } from "@domain/KeptForPerson/accountMark";
 import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
 import { isSessionSimulated, listenAccountRemoved, listenPermissionsChanged } from "@features/login/api";
 import { leftSession } from "@features/login/leftSession";
-import { nobodysAccount } from "@shared/login/nobodysAccount";
 import type { Account, SignedInAccount } from "@shared/login/types";
 import { accountNow, endSession } from "./accountNow";
+import { collectOwn } from "./collectOwn";
 import { findScreen } from "./findScreen";
 import { followAccount } from "./followAccount";
 import { homeScreen } from "./homeScreen";
 import { isOut } from "./isOut";
+import type { UnsavedAct, UnsavedItem } from "./leaving";
 import { menuCounts } from "./menuCounts";
 import { routePath } from "./routePath";
 import { screens } from "./screens";
 import { forgetWork } from "./personsWork";
 import { signedOutElsewhere } from "./signedOutElsewhere";
-import { within } from "./turns";
-import { unsavedElsewhere } from "./unsavedElsewhere";
+import { tabsPending } from "./turns";
 
 const user = signal<Account["account"]>({ name: "", email: "", initials: "" });
 // Whether the first answer about the account came (or could not come): until then the frame draws no screen, so no
@@ -50,7 +48,11 @@ const toIngreso = (): void => {
 
 // Nobody is in on this page any more: whoever comes in next is asked for again.
 const forgetPerson = (): void => {
+  dropUnsaved();
   void forgetWork();
+  // Nothing of theirs stays in sight, nor can be done, until the server says who is in (S11 NEW-19).
+  user.value = { name: "", email: "", initials: "" };
+  isSettled.value = false;
   sessionRef = undefined;
   loading = null;
   hasLoaded = false;
@@ -59,22 +61,19 @@ const forgetPerson = (): void => {
 
 // S4 UI-17: «Salir» in another tab of this browser closed this session too: this tab leaves as well (not the sample
 // phone of the computer's Ingreso, the app in a frame), forgetting its own sale and drawing, which each tab keeps apart.
-// What it had told the person was done goes first, while the session is theirs: the tab where they left waits for it, and
-// hears what could not go (S11 NEW-7); meanwhile this one shows nothing.
-const leaveToo = async (): Promise<void> => {
+// What it had not saved was sent before, or the person chose to lose it (leaving.ts).
+const leaveToo = (): void => {
   if (!isTopPage()) return;
-  const sent = sendUnsaved();
   forgetPerson();
-  user.value = { name: "", email: "", initials: "" };
-  isSettled.value = false;
-  await within(sent);
-  otherTabs.tellUnsaved(unsavedTexts());
   toIngreso();
 };
-const otherTabs = signedOutElsewhere(LOGIN, {
-  leave: () => void leaveToo(),
-  unsaved: unsavedElsewhere.tell,
-});
+const otherTabs = signedOutElsewhere(LOGIN, { leave: leaveToo, collect: collectOwn });
+
+// S11 NEW-7: what is not saved, in every tab.
+const collect = async (act?: UnsavedAct): Promise<UnsavedItem[]> => {
+  const others = tabsPending().then((tabs) => (tabs.length > 0 ? otherTabs.ask(tabs, act) : []));
+  return [...(await collectOwn(act)), ...(await others)];
+};
 
 // RF-US-07: the computer's Ingreso with a session goes on to the first screen, replacing the address. Not back from
 // Google (?google=), which goes in by itself; not on the phone, whose Ingreso is where a signed-in phone reads the
@@ -101,8 +100,7 @@ const goHome = (): void => {
 // RF-US-31: the account was taken away (Administración): the device forgets what «Salir» would take (RNF-29), all
 // of it before leaving, and opens Ingreso. It may hear it from a request and from the event channel at once.
 const leaveRemoved = async (): Promise<void> => {
-  dropWaiting();
-  dropFailures();
+  dropUnsaved();
   await forgetWork();
   if (isTopPage()) toIngreso();
 };
@@ -116,7 +114,6 @@ const signedIn = (signedInAccount: SignedInAccount): void => {
   // S6 UI-2: from now on, what this tab kept comes back only if it is this account's (personValue).
   whoIsIn.value = accountMark(signedInAccount.account.email);
   sessionRef = signedInAccount.sessionRef;
-  unsavedElsewhere.forget();
 };
 
 // RF-US-24: the menu, the actions and the screen redraw with what the person may do now; the menu's numbers too.
@@ -178,13 +175,11 @@ const ensureLoaded = (): void => {
 
 // «Salir»: the session ends on the server too; without connection, the screen leaves all the same and the session is
 // closed as soon as there is one (accountNow). RNF-29: what the user left in the browser (the sale in progress, the catalog
-// with its costs) goes with it. ADR-0027 §3: what was already done for the person goes first, while the session is theirs:
-// what waits for its «Deshacer» and what had failed. What cannot go stays in its notice, in this page only, and is never
-// sent in the name of whoever comes in next (S3 PAN-1, S11 NEW-13): another account drops it (followAccount; RF-US-10).
+// with its costs) goes with it. ADR-0027 §3: what was not saved went first (leaving.ts), or the person chose to lose it:
+// nothing of it is left to go in the name of whoever comes in next (S3 PAN-1, S11 NEW-13).
 const signOut = (): void => {
   // Before the other tabs hear it: none goes back in while the server closes it (S11 NEW-4).
-  void endSession(sessionRef, sendUnsaved());
-  unsavedElsewhere.expect();
+  void endSession(sessionRef);
   otherTabs.tell();
   // S6 UI-4: nothing more is kept for the person while the screen is still up for a moment.
   forgetPerson();
@@ -201,8 +196,9 @@ export const session = {
   },
   load,
   ensureLoaded,
+  collect,
   signOut,
   leaveRemoved,
-  // S11 NEW-13: whose is what is done on this page; nobody's once they left, null until it is known.
-  whoActs: (): string | null => whoIsIn.peek() ?? (leavings > 0 ? nobodysAccount : null),
+  // S11 NEW-13: whose is what is done on this page; undefined once they left, null until it is known.
+  whoActs: (): string | null | undefined => whoIsIn.peek() ?? (leavings > 0 ? undefined : null),
 };

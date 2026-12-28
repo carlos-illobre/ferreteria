@@ -53,6 +53,7 @@ const StockActions = (): JSX.Element => {
           variant="soft"
           size="sm"
           icon="clipboard-check"
+          data-shortcut="product.count"
           class={text.grow}
           onClick={() => navigate("/count")}
         >
@@ -64,6 +65,7 @@ const StockActions = (): JSX.Element => {
           variant="plain"
           size="sm"
           icon="package-minus"
+          data-shortcut="product.writeOff"
           class={text.grow}
           onClick={() => (record.isWritingOff.value = true)}
         >

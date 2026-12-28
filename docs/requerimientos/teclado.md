@@ -50,7 +50,9 @@ calendario.
 - **RF-TE-12** `[OK]` **Una tecla hace una sola cosa.** Con algo marcado, Enter es de la marca y de nada más: no aprieta
   también el botón que tenga el cursor.
 - **RF-TE-13** `[SI]` **Una tecla mantenida no repite la acción:** Enter, la barra espaciadora y los atajos actúan una
-  sola vez. Las flechas sí se repiten.
+  sola vez. Las flechas sí se repiten. Un atajo apretado dos veces por error hace una sola
+  cosa: la misma tecla espera 0,6 s, o 0,25 s si saca renglones, y lo que recién aparece (una pantalla, una ventana)
+  no recibe otra por 0,6 s. Mover el cursor, «Deshacer», el menú y las pestañas no esperan nunca.
 - **RF-TE-14** `[OK]` **Un lector de códigos que escribe como teclado no aprieta botones:** un Enter que llega a menos
   de 50 ms de otro carácter no activa un botón. En una caja funciona como hoy. El MVP escanea con la cámara
   (RF-VE-01): protege si se suma un lector de mano.
@@ -86,13 +88,17 @@ calendario.
 - **RF-TE-22** `[SI]` **Las letras se ven sobre sus botones mientras Alt está apretado** y se van al soltarlo. No hay
   letras a la vista el resto del tiempo.
 - **RF-TE-23** `[SI]` **Un atajo hace en el momento lo mismo que un clic en su botón,** también cobrar y borrar, con su
-  mismo «Deshacer» o su misma ventana para confirmar. Si el botón está apagado o no está, no hace nada.
+  mismo «Deshacer» o su misma ventana para confirmar. Si el botón está apagado, guardando o no está, no hace
+  nada. Lo escrito en la caja se guarda antes, como al salir de ella con el mouse. El de un renglón va al marcado; si no hay, al que
+  tiene el cursor. Desde el buscador, al último que se sumó; desde otro lado, al abierto. Con la marca en el menú o en
+  una pestaña, a ninguno.
 - **RF-TE-24** `[SI]` **Lo que hoy no tiene «Deshacer» ni confirmación** no se hace con una tecla sola: su atajo lleva
   el cursor al botón, y Enter lo hace. Son los de [esta
   lista](../analisis/teclado.md#acciones-sin-deshacer-ni-confirmación). Vale igual si la persona les cambia la tecla.
 - **RF-TE-25** `[SI]` **Un atajo se repite solo en pantallas distintas.** Los que valen en toda la aplicación no se
   repiten en ninguna. Con una ventana abierta valen los de la ventana, donde P es su botón principal; los de la
-  pantalla esperan.
+  pantalla esperan. En la ventana que cierra la caja, P solo lleva el cursor a «Cerrar la caja» y Enter la cierra;
+  abrirla es en el momento.
 - **RF-TE-26** `[SI]` **Son de cada persona y se cambian en Configuración,** en «Atajos de teclado» (P-25): valen en cualquier
   computadora donde entre. No hace falta ningún permiso.
   - Se toca una acción, se aprieta la tecla nueva y queda, sin «Guardar». Esc la deja como estaba.
@@ -142,7 +148,8 @@ calendario.
 - **RF-TE-36** `[SI]` **README y pruebas propias:** cada README, para el agente de otro proyecto, trae un ejemplo
   mínimo que funciona fuera de Ferrebress. Las pruebas corren con una aplicación inventada, al 100 %, y un recorrido
   en una página de HTML común, sin `ui-kit`.
-- **RF-TE-37** `[OK]` **No pesa al abrir:** los dos se cargan después de la primera pantalla. Supuestos por medir
-  (RNF-20): la primera carga crece < 1 KB gzip; `js.keyboard`, los dos juntos, < 8 KB.
+- **RF-TE-37** `[OK]` **No pesa al abrir:** los dos se cargan después de la primera pantalla. Medido
+  (RNF-20): la primera carga crece 1,1 KB gzip (86,2 de 100), revisado en ADR-0058; `js.keyboard`, los dos juntos,
+  < 8 KB.
 - **RF-TE-38** `[OK]` **Nada queda afuera sin decirlo:** una prueba recorre cada pantalla y falla si algo que se toca
   no se alcanza con el teclado; otra, si una pantalla pasa de ocho letras, dos chocan o una acción no existe.

@@ -2,7 +2,13 @@
 // session is closed on the server nothing in this browser goes back in nor downloads the catalog with its costs; a
 // session left without network is closed as soon as there is one. With a session of its own for each test: it really signs out.
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { e2eOfflineLeaverToken, e2eSlowLeaverToken, e2eUnknownLeaverToken } from "./e2eSession";
+import {
+  e2eBackToken,
+  e2eConfirmedToken,
+  e2eOfflineLeaverToken,
+  e2eSlowLeaverToken,
+  e2eUnknownLeaverToken,
+} from "./e2eSession";
 import { signedIn } from "./signedIn";
 
 const SIGN_OUT = "**/api/login/signOut";
@@ -114,4 +120,36 @@ test("S11 NEW-6: «Salir» antes de saber quién está: la respuesta que llega t
   await isOut(page);
   expect(asked).toEqual([]);
   expect((await page.request.get("/api/login/account")).status()).toBe(401);
+});
+
+test("S11 NEW-19: al volver a entrar en la misma página, nada se puede hacer ni se ve de quien salió hasta saber quién entró", async ({
+  page,
+  context,
+}) => {
+  await signedIn(page, "/sell", e2eBackToken);
+  await leave(page);
+  await isOut(page);
+  let answer = (): void => undefined;
+  const isAnswered = new Promise<void>((resolve) => (answer = resolve));
+  await context.route("**/api/login/account", async (route) => {
+    await isAnswered;
+    await route.continue();
+  });
+  await context.addCookies([
+    {
+      ...{ name: "__Host-session", value: e2eConfirmedToken, domain: "localhost", path: "/" },
+      ...{ secure: true, httpOnly: true, sameSite: "Lax" as const },
+    },
+  ]);
+  // As Ingreso does once the phone let the computer in: without loading the page again.
+  await page.evaluate(() => {
+    history.pushState(null, "", "/sell");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await expect(page.getByRole("heading", { name: "Vender", level: 1 })).toBeVisible();
+  await expect(page.getByPlaceholder("Buscá un producto para sumarlo")).toHaveCount(0);
+  await expect(page.getByText("usuario1@ejemplo.com")).toHaveCount(0);
+  answer();
+  await expect(page.getByPlaceholder("Buscá un producto para sumarlo")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("usuario1@ejemplo.com")).toBeVisible();
 });

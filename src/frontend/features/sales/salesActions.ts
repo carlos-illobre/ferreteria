@@ -64,6 +64,7 @@ const showDay = async (sales: Sales, date?: string): Promise<void> => {
   if (await isShown(sales, date)) return;
   showFailure({
     text: "No se pudo cargar ese día",
+    isLoad: true,
     retriedText: "Se cargó el día",
     isClosable: true,
     onRetry: () => isShown(sales, date),

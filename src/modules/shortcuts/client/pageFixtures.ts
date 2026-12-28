@@ -7,7 +7,7 @@ export const tableOf = (done: string[]): ShortcutPlace[] => [
     name: "Everywhere",
     actions: [
       { id: "app.menu", name: "Go to the menu", keys: "Alt+0", run: () => void done.push("menu") },
-      { id: "app.hide", name: "Hide", keys: "Alt+I" },
+      { id: "app.hide", name: "Hide", keys: "Alt+I", isHarmless: true },
     ],
   },
   {
@@ -17,7 +17,7 @@ export const tableOf = (done: string[]): ShortcutPlace[] => [
       { id: "notes.find", name: "Find", keys: "Alt+B" },
       { id: "notes.save", name: "Save", keys: "Alt+P" },
       { id: "notes.discard", name: "Discard", keys: "Alt+L", isToButton: true },
-      { id: "notes.delete", name: "Delete", keys: "Alt+X", isOfRow: true },
+      { id: "notes.delete", name: "Delete", keys: "Alt+X", isOfRow: true, isInARow: true },
       { id: "notes.print", name: "Print", keys: null },
     ],
   },
@@ -48,8 +48,18 @@ export const draw = (html: string): string[] => {
 
 export const byId = (id: string): HTMLElement => document.getElementById(id) as HTMLElement;
 
+// Each key comes a second after the one before, unless soon() says how many ms. clock: what performance.now() has to say.
+let now = 0;
+export const clock = (): number => now;
+export const later = (ms: number): void => void (now += ms);
+let gap: number | null = null;
+export const soon = (ms: number): void => void (gap = ms);
+
 const send = (type: string, init: KeyboardEventInit): KeyboardEvent => {
   const event = new KeyboardEvent(type, { bubbles: true, cancelable: true, ...init });
+  now += gap ?? 1000;
+  gap = null;
+  Object.defineProperty(event, "timeStamp", { value: now });
   (document.activeElement as Element).dispatchEvent(event);
   return event;
 };

@@ -71,6 +71,16 @@ describe("RF-TE-10: a calendar", () => {
     expect(walk("ArrowDown", "ArrowUp", "ArrowRight", "ArrowRight")).toEqual(["d5", "d2", "d3", "d4"]);
   });
 
+  it("a calendar that puts the cursor on its day opens with it marked", async () => {
+    draw(`${menuHtml}<button id="open">Date</button>`);
+    byId("open").focus();
+    press("Enter");
+    document.body.insertAdjacentHTML("beforeend", `<div role="dialog">${day("d1")}${day("d2")}</div>`);
+    byId("d2").focus();
+    await seen();
+    expect(markedId()).toBe("d2");
+  });
+
   it("the days that cannot be chosen are passed over, and at the ends it stays", async () => {
     await openMonth("d3");
     expect(walk("ArrowDown", "ArrowRight", "ArrowRight", "ArrowRight")).toEqual(["d3", "d4", "d5", "d5"]);

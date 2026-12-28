@@ -1,6 +1,7 @@
 // CU-24 RF-TE-26 (P-25): why a key pressed does not stay: it cannot be chosen, or other actions have it.
 import { type WhyNot } from "@modules/shortcuts/shared/allowed";
-import { clashOf, resolveKeymap, swapKeys } from "@modules/shortcuts/shared/keymap";
+import { resolveKeymap } from "@modules/shortcuts/shared/keymap";
+import { clashOf, swapKeys } from "@modules/shortcuts/shared/swapKeys";
 import type { ShortcutsData } from "./createShortcuts";
 
 export interface TakenKey {

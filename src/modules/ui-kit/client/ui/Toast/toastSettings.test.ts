@@ -8,6 +8,7 @@ describe("toastSettings", () => {
   });
 
   it("RF-GE-05: without the host's word, what failed can be sent again anywhere", () => {
-    expect(toastSettings.canRetry()).toBe(true);
+    expect(toastSettings.reachOf(new Error("x"))).toBe("refused");
+    expect([toastSettings.canRetry(), toastSettings.showsFailures()]).toEqual([true, true]);
   });
 });

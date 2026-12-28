@@ -4,7 +4,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { e2ePhoneToken, e2eToken } from "./e2eSession";
 import { phoneContext } from "./phoneContext";
-import { signedIn } from "./signedIn";
+import { signedIn, signedInAtRest } from "./signedIn";
 
 const CATALOG = "ferrebress-catalog";
 const SALE = "/|ferrebress-sale";
@@ -29,14 +29,18 @@ const sellCable = async (page: Page, token: string): Promise<void> => {
   await expect.poll(() => keeps(page)).toEqual([true, true]);
 };
 
-// The session stays on the server, since the other tests sign in with it; this browser no longer has it.
+// The session stays on the server, since the other tests sign in with it; this browser no longer has it once it is
+// answered, as with the real one: before, what the page still asks for would find the session closed.
 const leave = async (page: Page): Promise<void> => {
-  await page.route(SIGN_OUT, (route) => route.fulfill({ json: {} }));
+  await page.route(SIGN_OUT, async (route) => {
+    await page.context().clearCookies();
+    await route.fulfill({ json: {} });
+  });
   await page.goto("/settings");
   const button = page.locator("section").getByRole("button", { name: "Salir" });
-  await button.waitFor();
-  await page.context().clearCookies();
+  const isAsked = page.waitForRequest(SIGN_OUT);
   await button.click();
+  await isAsked;
 };
 
 test("S11 UI-2 RNF-29: «Salir» en Configuración borra la venta y el catálogo, y saca a la otra pestaña sin la suya", async ({
@@ -65,12 +69,17 @@ test("S11 UI-2 RNF-29: en el celular, «Salir» en Configuración también", asy
 test("S11 UI-11b RF-US-10: una ventana que se abre después de «Se cerró la sesión» no se puede usar", async ({
   page,
 }) => {
-  await signedIn(page, "/settings");
+  // On a busy machine what slides in takes seconds to be still, and only then can it be clicked.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await signedInAtRest(page, "/settings");
   await page.getByText("Cómo se ve").waitFor();
   await page.context().clearCookies();
   // The change that finds the session closed, and «Reportar» an instant later: its window opens once the screen is drawn.
-  await page.getByRole("radio", { name: /Bosque/ }).click();
-  await page.evaluate(() => document.querySelector<HTMLElement>('[aria-label^="Reportar"]')?.click());
+  await page.evaluate(() => {
+    const click = (what: string): void => document.querySelector<HTMLElement>(what)?.click();
+    click('[role="radio"][aria-checked="false"]');
+    click('[aria-label^="Reportar"]');
+  });
   const gate = page.getByRole("dialog", { name: "Se cerró la sesión" });
   // Drawing the screen for the report holds the page: on a busy machine, for seconds.
   await expect(gate).toBeVisible({ timeout: 20_000 });

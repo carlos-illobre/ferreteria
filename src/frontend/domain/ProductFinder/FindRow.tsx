@@ -11,13 +11,15 @@ export interface FindRowProps {
   help?: ComponentChildren;
   // 10 px between them on the phone.
   isRoomy?: boolean;
+  // The data-shortcut of its scan button.
+  scanShortcut?: string;
   onScan: () => void;
 }
 
 // Scan on the left of the search, its «?» on the right (sell, count, order, catalog).
-export const FindRow = ({ children, help, isRoomy, onScan }: FindRowProps): JSX.Element => (
+export const FindRow = ({ children, help, isRoomy, scanShortcut, onScan }: FindRowProps): JSX.Element => (
   <div class={`${styles.row} ${isRoomy ? styles.roomy : ""}`}>
-    <ScanButton onScan={onScan} />
+    <ScanButton shortcut={scanShortcut} onScan={onScan} />
     <div class={styles.grow}>{children}</div>
     {!useViewport().isPhone.value && help}
   </div>

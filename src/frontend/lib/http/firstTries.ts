@@ -5,7 +5,7 @@
 import { httpSettings } from "./httpSettings";
 
 const instants = new Map<string, string>();
-const owners = new Map<string, string | null>();
+const owners = new Map<string, string>();
 
 export const firstTries = {
   of: (key: string): string => {
@@ -13,11 +13,11 @@ export const firstTries = {
     instants.set(key, at);
     return at;
   },
-  // null: the page does not know who is in yet.
-  whose: (key: string): string | null => {
-    const kept = owners.get(key);
-    const who = kept === undefined ? httpSettings.whoActs() : kept;
-    owners.set(key, who);
+  // null: the page does not know who is in yet; undefined: nobody. Neither stays with it: it is of whoever turns out to be
+  // in, once known (S11 NEW-19).
+  whose: (key: string): string | null | undefined => {
+    const who = owners.get(key) ?? httpSettings.whoActs();
+    if (who) owners.set(key, who);
     return who;
   },
   forget: (key: string): void => {

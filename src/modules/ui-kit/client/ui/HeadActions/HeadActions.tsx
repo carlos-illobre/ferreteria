@@ -18,6 +18,8 @@ export interface HeadAction {
   help?: ComponentChildren;
   // The screen's main one: on the computer a soft button among the header's buttons, not next to the title.
   isMain?: boolean;
+  // Its data-shortcut.
+  shortcut?: string;
   onClick: (event: MouseEvent) => void;
 }
 
@@ -25,6 +27,8 @@ export interface HeadActionsProps {
   actions: HeadAction[];
   // «Lista | Tablero» (with useStoredView).
   view?: StoredView | undefined;
+  // The data-shortcut of its other view.
+  viewShortcut?: string;
   helpTitle?: string;
   helpLabel?: string;
   helpWidth?: number | undefined;
@@ -40,7 +44,7 @@ const looks = {
 } as const;
 
 const ActionButton = ({ action, look }: { action: HeadAction; look: keyof typeof looks }): JSX.Element => (
-  <Button {...looks[look]} icon={action.icon} onClick={action.onClick}>
+  <Button {...looks[look]} icon={action.icon} data-shortcut={action.shortcut} onClick={action.onClick}>
     {action.label}
   </Button>
 );
@@ -55,9 +59,15 @@ const helpOf = (actions: HeadAction[]): ComponentChildren[] =>
     ));
 
 // «Lista | Tablero» alone stays among the header's buttons, on the phone too.
-const ViewsAlone = ({ view }: { view: StoredView }): JSX.Element => (
+const ViewsAlone = ({
+  view,
+  viewShortcut,
+}: {
+  view: StoredView;
+  viewShortcut: string | undefined;
+}): JSX.Element => (
   <Fill name="head-actions">
-    <ViewSwitch value={view.view} onChange={view.setView} />
+    <ViewSwitch value={view.view} shortcut={viewShortcut} onChange={view.setView} />
   </Fill>
 );
 
@@ -85,12 +95,12 @@ const hasHelp = ({ help, actions }: HeadActionsProps): boolean =>
   help !== undefined || actions.some((action) => action.help !== undefined);
 
 // The main ones after «Lista | Tablero», among the header's buttons.
-const MainActions = ({ actions, view }: HeadActionsProps): JSX.Element | null => {
+const MainActions = ({ actions, view, viewShortcut }: HeadActionsProps): JSX.Element | null => {
   const main = actions.filter((action) => action.isMain);
   if (!view && !main.length) return null;
   return (
     <Fill name="head-actions">
-      {view && <ViewSwitch value={view.view} onChange={view.setView} />}
+      {view && <ViewSwitch value={view.view} shortcut={viewShortcut} onChange={view.setView} />}
       {main.map((action, index) => (
         <ActionButton key={index} action={action} look="main" />
       ))}
@@ -114,6 +124,7 @@ const DesktopActions = (props: HeadActionsProps): JSX.Element => (
 
 export const HeadActions = (props: HeadActionsProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
-  if (props.view && !props.actions.length) return <ViewsAlone view={props.view} />;
+  if (props.view && !props.actions.length)
+    return <ViewsAlone view={props.view} viewShortcut={props.viewShortcut} />;
   return isPhone ? <PhoneActions {...props} /> : <DesktopActions {...props} />;
 };

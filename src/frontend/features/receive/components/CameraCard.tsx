@@ -32,6 +32,7 @@ const DesktopText = (): JSX.Element => {
         variant="primary"
         size="lg"
         icon="camera"
+        data-shortcut="receive.main"
         isBusy={receive.isShooting.value}
         onClick={() => receive.shoot(linkedPhone !== null)}
       >
