@@ -22,31 +22,25 @@ export interface OnePress {
   did: (click: Click) => void;
 }
 
-const never = -Infinity;
-
 // The screen that is open, once one of its buttons is on the page (it may take long to arrive), and the window on top.
 const watchChanges = (place: () => string, onChange: (isNew: boolean) => void): (() => void) => {
-  let last = place();
+  let screen = place();
   let top = openWindow();
-  let isShown = true;
-  const lookScreen = (): void => {
-    if (last !== place()) isShown = false;
-    last = place();
-    if (isShown || !document.querySelector(`[data-shortcut^="${last}."]`)) return;
-    isShown = true;
-    onChange(true);
-  };
   return () => {
-    lookScreen();
-    const now = openWindow();
-    if (now !== top) onChange(now !== null);
-    top = now;
+    const nowScreen = place();
+    const nowTop = openWindow();
+    if (nowTop !== top) onChange(nowTop !== null);
+    if (nowScreen !== screen && document.querySelector(`[data-shortcut^="${nowScreen}."]`)) {
+      screen = nowScreen;
+      onChange(true);
+    }
+    top = nowTop;
   };
 };
 
 export const createOnePress = ({ place }: Pick<ShortcutsSetup, "place">, signal: AbortSignal): OnePress => {
   let last: Click | null = null;
-  let changedAt = never;
+  let changedAt = 0;
   let isNew = false;
   const look = watchChanges(place, (isNewOne) => {
     changedAt = performance.now();
@@ -60,7 +54,7 @@ export const createOnePress = ({ place }: Pick<ShortcutsSetup, "place">, signal:
   // Who writes, clicks or chooses with Enter has seen what there is now.
   const onSeen = (event: Event): void => {
     if (event.type === "keydown" && (event as KeyboardEvent).key !== "Enter") return;
-    changedAt = never;
+    changedAt = 0;
     last = null;
   };
   for (const type of ["input", "mousedown", "keydown"])

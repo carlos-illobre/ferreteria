@@ -21,11 +21,6 @@ export const listenLinkedPhone = (
     { isState: true },
   );
 
-// «Salir»: the session ends on the server too (CU-01).
-export const deleteSession = async (): Promise<void> => {
-  await http.post("/api/login/signOut", {});
-};
-
 // ADR-0031 §7: the signed-in user's preferences; null while they never chose any.
 export const getPreferences = (): Promise<Preferences | null> => http.get("/api/settings/preferences");
 
