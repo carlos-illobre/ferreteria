@@ -6,8 +6,8 @@ import { announceMarks, type Say } from "./announce";
 import { hasOwnKeys, isKeyOfField } from "./boxes";
 import { keepMark } from "./keepMark";
 import { drawMarks } from "./markBox";
-import { mark, marked, openMarked, unmark } from "./marks";
-import { chooseByLetter, type MenuLetters, watchMenu } from "./menuLetters";
+import { mark, marked, unmark } from "./marks";
+import { choose, chooseByLetter, type MenuLetters, watchMenu } from "./menuLetters";
 import { type More, moreNow } from "./moreOf";
 import { watchMoreRows } from "./moreRows";
 import { createOneAction } from "./oneAction";
@@ -83,7 +83,7 @@ const onEnter = (event: KeyboardEvent): void => {
   const element = marked();
   if (event.key !== "Enter" || !isPlain(event) || !element) return;
   take(event);
-  openMarked(element);
+  choose(element);
 };
 
 export const startNavigation = ({ isOn, say, onMenu, drawMore }: NavigationSetup): Navigation => {

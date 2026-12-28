@@ -1,7 +1,8 @@
 // RF-TE-18, RF-TE-19: the letters. In the menu, and in a menu that opens over the page, an option with data-key is chosen
 // with its letter alone. In the page's menu only while the cursor is in no box: there a letter is written.
 import { isUsable, openLayer } from "./layers";
-import { mark, marked, unmark } from "./marks";
+import { mark, marked, openMarked, unmark } from "./marks";
+import { openSection } from "./openSection";
 import { menuHome } from "./zones";
 
 const boxes = "input, textarea, select, [contenteditable]:not([contenteditable=false])";
@@ -23,11 +24,18 @@ const optionOf = (letters: Element, key: string): HTMLElement | undefined =>
     (option) => isUsable(option) && option.dataset["key"]?.toLowerCase() === key.toLowerCase(),
   );
 
+// A section of the page's menu, or an option of a menu over it.
+export const choose = (option: HTMLElement): void => {
+  if (option.closest("[data-letters]") && option.dataset["key"]) openSection(option);
+  else openMarked(option);
+};
+
 // Whether the key was the letters': every character is while they are on, so none is written behind them.
 export const chooseByLetter = (event: KeyboardEvent): boolean => {
   const letters = event.key.length === 1 ? lettersNow() : null;
   if (!letters) return false;
-  if (!event.repeat) optionOf(letters, event.key)?.click();
+  const option = event.repeat ? undefined : optionOf(letters, event.key);
+  if (option) choose(option);
   return true;
 };
 
@@ -45,6 +53,7 @@ export const watchMenu = (onMenu: (isIn: boolean) => void): MenuLetters => {
   const tell = (): void => {
     if (isInMenu() === isIn) return;
     isIn = !isIn;
+    if (!isIn) before = null;
     onMenu(isIn);
   };
   const goHome = (): void => {

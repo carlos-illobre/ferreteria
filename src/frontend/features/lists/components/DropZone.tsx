@@ -67,7 +67,7 @@ export const DropZone = (): JSX.Element => {
           O tocá para elegirla. Excel (.xlsx, .xls) o .csv: reconoce solo de qué proveedor es.
         </span>
       </span>
-      <Button variant="primary" icon="folder-open" class={styles.pick} onClick={picker.open}>
+      <Button variant="primary" icon="folder-open" class={styles.pick} data-mark-main onClick={picker.open}>
         Elegir archivo
       </Button>
       <HowTo />
