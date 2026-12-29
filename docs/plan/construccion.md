@@ -3462,29 +3462,29 @@ Van en fila: VP4 a VP7 tocan la misma pantalla. Cada una deja algo que ya sirve.
 - **Pruebas:** en las tres muestras, cada producto que lee su lector queda unido a su fila; la prueba corre con cada lector
   registrado. Sin permiso, 403; una planilla que no está, 404; dañada, 422; nada en la actividad.
 
-**VP4 · La planilla en la computadora** (RF-VP-01, RF-VP-02, RF-VP-07 a RF-VP-15, RF-VP-26, RF-VP-27, RF-VP-29; ADR-0059 §5) — L · pendiente
+**VP4 · La planilla en la computadora** (RF-VP-01, RF-VP-02, RF-VP-07 a RF-VP-15, RF-VP-26, RF-VP-27, RF-VP-29; ADR-0059 §5) — L · hecha
 - **Depende de:** VP3.
 - **Dueña de:** la ruta `/lists/sheet/:id`, «Ver» en Planillas (computadora) y la pantalla: hojas, encabezado fijo, solo las
   filas a la vista, moverse con el teclado, el ojito.
 - **Pruebas:** visuales de las formas aprobadas; de punta a punta, abrir una planilla importada y una pendiente.
 
-**VP5 · La planilla en el celular** (RF-VP-01, RF-VP-12; RNF-06) — S · pendiente
+**VP5 · La planilla en el celular** (RF-VP-01, RF-VP-12; RNF-06) — S · hecha
 - **Depende de:** VP4.
 - **Dueña de:** «Ver» en Planillas (celular), la descripción fija, dónde se abre y las hojas en un desplegable.
 - **Pruebas:** nada fuera del recuadro se corre de costado, de 360 a 430 de ancho.
 
-**VP6 · Buscar en la planilla** (RF-VP-16 a RF-VP-20, RF-VP-26) — M · pendiente
+**VP6 · Buscar en la planilla** (RF-VP-16 a RF-VP-20, RF-VP-26) — M · hecha
 - **Depende de:** VP5.
 - **Dueña de:** la búsqueda, las marcas, «3 de 12», «Ver solo esas filas» y Ctrl + F.
 - **Pruebas:** el store completo; de punta a punta, solo con el teclado; 50.000 filas dentro de `time.search`.
 
-**VP7 · El producto de la fila** (RF-VP-21 a RF-VP-25) — M · pendiente
+**VP7 · El producto de la fila** (RF-VP-21 a RF-VP-25) — M · hecha
 - **Depende de:** VP6.
 - **Dueña de:** el panel de la fila, con el producto del catálogo del dispositivo.
 - **Pruebas:** el precio y el stock son los de la ficha; dos productos en una fila; una fila que no es un producto; sin
   permiso para ver productos, solo la fila.
 
-**S12 · Auditoría de seguridad de ver las planillas** (Constitución 2.4.4) — S · pendiente
+**S12 · Auditoría de seguridad de ver las planillas** (Constitución 2.4.4) — S · hecha
 - **Depende de:** VP7.
 - **Lee:** ADR-0059, CU-27 y el código que agregaron o cambiaron VP1 a VP7.
 - **Cómo:** dos agentes que no construyeron la ampliación, a la vez:

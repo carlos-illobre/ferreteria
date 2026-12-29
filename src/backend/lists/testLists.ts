@@ -62,6 +62,7 @@ export const testParser = (
   isWithVat: boolean | null = false,
 ): ParserContract => ({
   id,
+  codeTitle: "Interno",
   recognize: (book) => book[0]?.rows[0]?.[0] === id,
   parse: (book) => {
     const [sheet] = book as [SheetBook[number]];
