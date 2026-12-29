@@ -5,6 +5,7 @@ import * as v from "valibot";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { tell } from "@lib/http/tell";
 import { screenErrorSchema } from "@modules/anomalies/shared/screenErrorSchema";
+import { memoryStorage } from "@modules/ui-kit/client/storage/memoryStorage";
 import { watchKeptFiles } from "./keptFiles";
 
 const state = vi.hoisted(() => ({ isSimulated: false, isDemo: false, email: { value: "" } }));
@@ -39,6 +40,7 @@ beforeEach(() => {
   Object.assign(state, { isSimulated: false, isDemo: false, email: signal("") });
   vi.mocked(tell).mockClear();
   vi.stubGlobal("location", { pathname: "/sell" });
+  vi.stubGlobal("localStorage", memoryStorage({ length: 0 } as Storage));
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -59,6 +61,20 @@ it("RF-AN-05: it waits for who is signed in, and tells once, with the files' nam
     screen: "/sell",
     frames: [{ fn: "index.js" }, { fn: "index.css" }],
   });
+});
+
+it("RF-AN-05: closed before anyone signed in, the next page tells it, once", () => {
+  watchKeptFiles(worker);
+  found("assets/index-Ab12Cd34.js");
+  found("assets/index-Ab12Cd34.js");
+  found("assets/index-Zz-_9876.css");
+  state.email = signal("usuario1@ejemplo.com");
+  watchKeptFiles(new EventTarget());
+  expect(vi.mocked(tell).mock.calls[0]?.[1]).toMatchObject({
+    frames: [{ fn: "index.js" }, { fn: "index.css" }],
+  });
+  watchKeptFiles(new EventTarget());
+  expect(tell).toHaveBeenCalledTimes(1);
 });
 
 it("RF-AN-05: on an address of no screen, it says the site's", () => {

@@ -67,8 +67,10 @@ desarrollo aparte después del MVP (`vision.md`) y puede reemplazar este *servic
      se revisan todos y se vuelven a guardar los que hagan falta, también los que ninguna pantalla pidió: así la próxima
      apertura sin conexión funciona. Si ya se publicó otra versión, los repone el service worker nuevo al instalarse.
    - **Lo que no está en la lista** (de otra versión, o puesto por alguien) no sale de la caché.
-   - **Aviso:** si había un archivo cambiado, la página manda a Anomalías un error de pantalla `ChangedFile` con los nombres
-     (RF-AN-05), sin mostrar nada. Es una señal, no una prueba: quien borra la caché en vez de cambiarla no deja aviso.
+   - **Aviso:** si había un archivo cambiado, la página manda a Anomalías un error de pantalla `ChangedFile` con los
+     nombres (RF-AN-05), sin mostrar nada. Si la página que lo encontró se cierra antes de avisar, o todavía no entró
+     nadie, lo avisa la siguiente. Es una señal, no una prueba: quien borra la caché en vez de cambiarla no deja
+     aviso.
    - **Otro service worker** no se puede poner desde la página: tiene que ser un script del sitio, y el sitio no sirve
      ninguno que suba una persona. Sacarlo solo hace que los archivos vengan de la red.
    - **Lo demás que se guarda en el dispositivo** (`localStorage`, `sessionStorage`, IndexedDB) se lee como datos: nunca se
