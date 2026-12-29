@@ -34,6 +34,8 @@ test("ADR-0036 §4 RF-US-02: con la versión vieja guardada y abierta en el celu
   page: computer,
   browser,
 }) => {
+  // Six pages, each as slow as a bad signal.
+  test.slow();
   site = await versionsServer();
   const phone = await phoneWithFingerprint(browser, { serviceWorkers: "allow" });
   await usedBefore(phone);

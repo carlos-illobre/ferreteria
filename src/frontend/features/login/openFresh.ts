@@ -6,8 +6,9 @@ import { isTopPage } from "@lib/frame/isTopPage";
 import { isSessionSimulated } from "./api";
 import { keptNotices } from "./keptNotices";
 
-// What an answer from the server is waited for, without the service worker.
-const ANSWER_MS = 3000;
+// What an answer from the server is waited for, without the service worker: a slow one still loads the page. Without network
+// it fails at once.
+const ANSWER_MS = 10_000;
 
 // The service worker opens the app also without network (ADR-0036).
 const isKept = async (): Promise<boolean> =>
