@@ -62,7 +62,7 @@ describe("the sales of a day (GET /api/sales/day)", () => {
           { lineId: "s2-0", name: "Cable unipolar 2,5 mm² celeste", quantity: 25.5, unit: "m" },
           { lineId: "s2-1", name: 'Llave ajustable profesional 6" serie 700 Cr-V', quantity: 1, unit: null },
         ],
-        ...{ total: 30_000, returned: 0, paymentMethod: "account", invoiceType: "B" },
+        ...{ total: 30_000, returned: 0, inCash: 0, paymentMethod: "account", invoiceType: "B" },
         ...{ customer: "Plomería Ruiz", voidNote: null },
       },
       expect.objectContaining({

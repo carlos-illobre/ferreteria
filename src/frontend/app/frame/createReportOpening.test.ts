@@ -65,4 +65,42 @@ describe("createReportOpening", () => {
     expect(opening.isPreparing.value).toBe(false);
     expect(opening.reporting.value).toEqual({ shot: null, hasSalaries: true });
   });
+
+  it("S14 UI-2 RF-RS-45: a screen with salaries that opens while it is drawn drops the picture, and it says why", async () => {
+    const drawn = later();
+    let isSalary = false;
+    const opening = createReportOpening(
+      () => drawn.promise,
+      () => isSalary,
+    );
+    const opened = opening.open();
+    isSalary = true;
+    drawn.resolve(new Blob(["a salary"]));
+    await opened;
+    expect(opening.reporting.value).toEqual({ shot: null, hasSalaries: true });
+  });
+
+  it("S14 UI-2 RF-RS-45: also if they have already left it when the picture is ready; the next report starts afresh", async () => {
+    const drawn = [later(), later()];
+    let isSalary = false;
+    let taps = 0;
+    const opening = createReportOpening(
+      () => (drawn[taps++] as ReturnType<typeof later>).promise,
+      () => isSalary,
+    );
+    const opened = opening.open();
+    isSalary = true;
+    opening.onScreen();
+    isSalary = false;
+    opening.onScreen();
+    drawn[0]?.resolve(new Blob(["a salary"]));
+    await opened;
+    expect(opening.reporting.value).toEqual({ shot: null, hasSalaries: true });
+    opening.close();
+    const again = opening.open();
+    const shot = new Blob(["screen"]);
+    drawn[1]?.resolve(shot);
+    await again;
+    expect(opening.reporting.value).toEqual({ shot, hasSalaries: false });
+  });
 });

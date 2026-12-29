@@ -37,11 +37,19 @@ const drawn = async (): Promise<void> => {
 
 describe("the reason window (RF-VE-08)", () => {
   it("RF-VE-08: a void with a chip's reason goes in lowercase", async () => {
-    const { store, sale, reason } = await reasonOf("void", "v6");
+    const store = await loaded();
+    store.layer.value = { kind: "void", saleId: "v6" };
+    const sale = saleOf(store, "v6");
+    const reason = inScreen(store, () => useReason("void", sale));
     vi.spyOn(store, "voidSale");
     expect(reason.isReady).toBe(true);
     reason.confirm();
-    expect(store.voidSale).toHaveBeenCalledWith(sale, "se cobró mal");
+    // Tapped twice, once.
+    reason.confirm();
+    await drawn();
+    expect(store.voidSale).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ sale, reason: "se cobró mal", money: [] }),
+    );
     expect(store.layer.value).toBeNull();
   });
 
@@ -56,7 +64,10 @@ describe("the reason window (RF-VE-08)", () => {
     last().setOther("Lo pidió el dueño");
     await drawn();
     last().confirm();
-    expect(store.voidSale).toHaveBeenCalledWith(sale, "Lo pidió el dueño");
+    await drawn();
+    expect(store.voidSale).toHaveBeenCalledWith(
+      expect.objectContaining({ sale, reason: "Lo pidió el dueño" }),
+    );
   });
 
   it("RF-VE-08: a return offers one product whole; of several, one unit of the first", async () => {
@@ -73,14 +84,16 @@ describe("the reason window (RF-VE-08)", () => {
   });
 
   it("RF-VE-08: the return sends the lines that come back, each with how much", async () => {
-    const { store, reason } = await reasonOf("return", "v8");
+    const store = await loaded();
     vi.spyOn(store, "registerReturn");
-    reason.confirm();
-    expect(store.registerReturn).toHaveBeenCalledWith({
-      saleId: "v8",
-      reason: "se cobró mal",
-      lines: [{ lineId: "v8-0", quantity: 1 }],
-    });
+    const last = rendersOf(store, "return", saleOf(store, "v8"));
+    await drawn();
+    last().confirm();
+    await drawn();
+    expect(store.registerReturn).toHaveBeenCalledWith(
+      expect.objectContaining({ sale: saleOf(store, "v8"), reason: "se cobró mal" }),
+      [{ lineId: "v8-0", quantity: 1 }],
+    );
   });
 
   it("RF-VE-07: each product moves by its unit's step, up to what the customer has", async () => {

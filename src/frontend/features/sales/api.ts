@@ -3,6 +3,7 @@
 import { http } from "@lib/http/http";
 import { readPhoto } from "@domain/ReceiptUpload/readPhoto";
 import type {
+  AccountPaid,
   CashClose,
   CashOpening,
   CloseCash,
@@ -26,6 +27,10 @@ export const getSalesData = (): Promise<SalesData> => http.get("/api/sales/sales
 // RF-VE-12: another day; today without a date.
 export const getSalesDay = async (date?: string): Promise<SalesDay> =>
   date ? http.get(`/api/sales/day?date=${date}`) : (await getSalesData()).day;
+
+// RF-VE-08: what was paid of a purchase on account, asked when its window opens: a payment may have come meanwhile.
+export const getAccountPaid = (saleId: string): Promise<AccountPaid> =>
+  http.get(`/api/sales/accountPaid?saleId=${encodeURIComponent(saleId)}`);
 
 export const saveVoid = (body: VoidSale, key: string): Promise<DaySale> =>
   http.post("/api/sales/void", body, key);

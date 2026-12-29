@@ -7,10 +7,19 @@ import { filterSales, type SaleFilter } from "./saleFilters";
 // What a sale's reason window does: void all of it or return some products (RF-VE-08).
 export type ReasonKind = "void" | "return";
 
+// RF-VE-08: a reason window that opens again as it was left, since what is given back changed before it was sent.
+export interface Picked {
+  reason: string;
+  other: string;
+  back: number[];
+  // Its notice goes away once the window is seen.
+  onSeen: () => void;
+}
+
 // The windows the screen opens; one at a time.
 export type SalesLayer =
   | { kind: "sale"; saleId: string }
-  | { kind: ReasonKind; saleId: string }
+  | { kind: ReasonKind; saleId: string; picked?: Picked }
   | { kind: "open" | "close" | "paper" };
 
 export interface Sales {

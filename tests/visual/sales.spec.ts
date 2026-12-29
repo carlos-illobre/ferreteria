@@ -45,9 +45,17 @@ test.describe("layers", () => {
     await shot(page, "sales-void");
   });
 
+  test("void of a purchase on account already paid", async ({ page }) => {
+    await openSale(page, "Cable unipolar 2,5 mm² · 25 m · y 1 más");
+    await page.getByRole("button", { name: "Anular" }).click();
+    await page.getByText(/^Hay que devolverle/).waitFor();
+    await shot(page, "sales-void-paid");
+  });
+
   test("return", async ({ page }) => {
     await openSale(page, "Cable unipolar 2,5 mm² · 25 m · y 1 más");
     await page.getByRole("button", { name: "Devolver productos" }).click();
+    await page.getByText(/^No hay que devolverle plata/).waitFor();
     await shot(page, "sales-return");
   });
 

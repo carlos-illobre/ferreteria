@@ -32,4 +32,4 @@ recibos de sueldo ([RS](recibos-de-sueldo.md)); los demás se agregan sin cambia
 - **RF-CR-13** `[OK]` **Si Google corta el permiso,** hay una anomalía, los usos dicen «El correo no está conectado» y
   siguen andando sin él. Todo uso tiene un camino sin correo.
 - **RF-CR-14** `[OK]` **Actividad** registra cada envío y cada conexión, sin la dirección ni el contenido. **Privacidad**
-  dice que Google transporta los correos y para qué se usan.
+  dice que Google transporta los correos, para qué se usan y que quedan en «Enviados».

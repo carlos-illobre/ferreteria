@@ -130,6 +130,8 @@ export interface MonthFacts {
   values: Values;
   // Amounts someone wrote over the ones worked out, by concept, signed as the line is (RF-RS-26).
   corrections?: Readonly<Record<string, number>>;
+  // The income tax was written for another pay: it has to be written again (RF-RS-18).
+  isTaxAsked?: boolean;
 }
 
 export interface WorkedLine extends PayslipLine {

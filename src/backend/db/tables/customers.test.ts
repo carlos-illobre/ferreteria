@@ -24,6 +24,14 @@ const expected: ColumnKinds<CustomersTables> = {
     day: "text",
   },
   account_imputation: { payment_id: "text", sale_id: "text", amount_cents: "integer", is_settled: "integer" },
+  account_refund: {
+    id: "text",
+    payment_id: "text",
+    sale_id: "text",
+    amount_cents: "integer",
+    created_at: "text",
+    day: "text",
+  },
 };
 
 it("ADR-0022 §6: the tables of Clientes match the database the migrations leave", async () => {

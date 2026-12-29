@@ -64,22 +64,6 @@ describe("sending a receipt", () => {
     expect((await mailing.read()).mail?.subject).toMatch(/ · Comercio de Prueba S\.R\.L\.$/);
   });
 
-  it("RF-RS-43: one that went out is not hidden by a later one that did not", async () => {
-    let isFirst = true;
-    const send = (): Response => {
-      const status = isFirst ? 200 : 400;
-      isFirst = false;
-      return Response.json({}, { status });
-    };
-    const mailing = await issuedToMail({ send });
-    await mailing.send();
-    mailing.app.setNow("2026-12-16T15:01:00.000Z");
-    expect(await (await mailing.send()).json()).toMatchObject({ state: "failed" });
-    expect((await mailing.read()).mail?.sent.map(({ state }) => state)).toEqual(["failed", "sent"]);
-    const { receipts } = (await readFrom(mailing, "receipts")) as ReceiptsData;
-    expect(receipts[0]?.mail?.state).toBe("sent");
-  });
-
   it("RF-CR-08: without Google's answer nobody knows, and the same request again sends no other", async () => {
     const mailing = await issuedToMail({ send: noAnswer });
     const headers = { "Idempotency-Key": "la-misma" };

@@ -1,9 +1,12 @@
 // RF-CC-04, RF-CC-05, RF-VE-08: the life of a customer's account, at random: purchases of every kind, lists, orders,
-// payments and returns. After each step the server owes what a book kept by hand says, to the peso. A seed that fails
+// payments, returns and voids. After each step the server owes, and keeps of what was paid by each means, what a book
+// kept by hand says, to the peso; and so the cash of each day, with what is sold at the counter. A seed that fails
 // fails again: the message has it, with its last steps.
 import { expect, it } from "vitest";
+import type { Means } from "./cashBookFixtures";
 import { DebtBook, type BookLine } from "./debtBookFixtures";
 import { debtShop, type DebtShop } from "./debtShopFixtures";
+import { counterSteps } from "./counterStepsFixtures";
 import { ids, line } from "./sellFixtures";
 
 const lists = { [ids.wrench]: 9420.1, [ids.superglue]: 7399.9 };
@@ -60,7 +63,10 @@ const steps: ((story: Story) => Promise<string>)[] = [
   async (story) => {
     const bought = boughtLine(story, true);
     const { productId, left: quantity, price } = bought;
-    story.book.buy(await story.shop.buyOnPaper({ productId, quantity, price: price as number }), [bought]);
+    story.book.buy(
+      await story.shop.buyOnPaper({ productId, quantity, price: price as number }, story.now.slice(0, 10)),
+      [bought],
+    );
     return `on paper ${JSON.stringify(bought)}`;
   },
   // Made without internet a moment before a list, it arrives after it.
@@ -89,14 +95,15 @@ const steps: ((story: Story) => Promise<string>)[] = [
   async ({ shop, book, pick }) => {
     const amount = Math.round(book.debt() * pick([0.2, 0.5, 0.9, 1]) * 100) / 100;
     if (amount < 1) return "nothing to pay";
-    await shop.pay(amount);
-    book.pay(amount);
-    return `pays ${amount}`;
+    const means = pick(["cash", "mp", "transfer"] as const);
+    await shop.pay(amount, means);
+    book.pay(amount, means);
+    return `pays ${amount} by ${means}`;
   },
   async ({ shop, book, pick }) => {
     if (!book.purchases.length) return "nothing to bring back";
     // One paid in part is where most can go wrong: half of the times.
-    const partly = book.purchases.filter(({ paid, isDone }) => paid > 0 && !isDone);
+    const partly = book.purchases.filter((each) => book.paid(each) > 0 && !each.isDone);
     const purchase = pick(pick([book.purchases, partly.length ? partly : book.purchases]));
     const position = pick([...purchase.lines.keys()]);
     const line = purchase.lines[position] as BookLine;
@@ -107,20 +114,49 @@ const steps: ((story: Story) => Promise<string>)[] = [
     expect(response.status).toBe(book.bringBack(purchase, position, quantity) ? 200 : 409);
     return `brings back ${quantity} of ${purchase.id}, line ${position}: ${response.status}`;
   },
+  // One of three times, so the account is not left empty.
+  async ({ shop, book, pick }) => {
+    if (!book.purchases.length || pick([true, true, false])) return "nothing to void";
+    const purchase = pick(book.purchases);
+    const response = await shop.voidSale(purchase.id);
+    expect(response.status).toBe(book.void(purchase) ? 200 : 409);
+    return `voids ${purchase.id}: ${response.status}`;
+  },
+  ...counterSteps.map(
+    (step) =>
+      ({ shop, book, pick }: Story) =>
+        step({ shop, cash: book.cash, pick }),
+  ),
 ];
+
+// Seven steps a day.
+const at = (step: number): string =>
+  new Date(
+    Date.parse("2026-12-16T15:00:00.000Z") + Math.floor(step / 7) * 86_400_000 + step * 60_000,
+  ).toISOString();
+
+const agree = async ({ shop, book }: Story, told: string): Promise<void> => {
+  expect(Math.abs((await shop.debt()) - book.debt()), told).toBeLessThanOrEqual(1);
+  const sameMeans = (found: Record<Means, number>, kept: Record<Means, number>, where: string): void => {
+    for (const means of ["cash", "mp", "transfer"] as const)
+      expect(Math.abs(found[means] - kept[means]), `${where}, ${means}, ${told}`).toBeLessThanOrEqual(1);
+  };
+  sameMeans(await shop.kept(), book.kept, "payments");
+  for (const [day, held] of Object.entries(book.cash.holds())) sameMeans(await shop.holds(day), held, day);
+};
 
 const seeds = Array.from({ length: 12 }, (_, index) => index + 1);
 
-it.each(seeds)("RF-CC-04, RF-CC-05, RF-VE-08: story %i", { timeout: 60_000 }, async (seed) => {
+it.each(seeds)("RF-CC-04, RF-CC-05, RF-VE-08, RF-VE-09: story %i", { timeout: 60_000 }, async (seed) => {
   const random = randomOf(seed);
   const pick = <T>(from: readonly T[]): T => from[Math.floor(random() * from.length)] as T;
   const story: Story = { shop: await debtShop(), book: new DebtBook(lists), pick, now: "" };
   const told: string[] = [];
-  for (let minute = 1; minute <= 25; minute += 1) {
-    story.now = new Date(Date.parse("2026-12-16T15:00:00.000Z") + minute * 60_000).toISOString();
+  for (let step = 1; step <= 30; step += 1) {
+    story.now = at(step);
+    story.book.cash.today = story.now.slice(0, 10);
     story.shop.app.setNow(story.now);
     told.push(await pick(steps)(story));
-    const difference = Math.abs((await story.shop.debt()) - story.book.debt());
-    expect(difference, `seed ${seed}: ${told.slice(-6).join("\n")}`).toBeLessThanOrEqual(1);
+    await agree(story, `seed ${seed}: ${told.slice(-6).join("\n")}`);
   }
 });

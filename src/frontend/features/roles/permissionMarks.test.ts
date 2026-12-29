@@ -33,9 +33,7 @@ describe("the permissions of a role", () => {
     expect(offered).not.toContain("fixed.giveAdmin");
     expect(offered).not.toContain("fixed.editAdmin");
     expect(offered).toContain("roles.manage");
-    expect(offered).toHaveLength(30);
-    // Recibos de sueldo, until it is on the menu.
-    expect(offered).not.toContain("payroll.review");
+    expect(offered).toHaveLength(33);
     expect(marks.offered.map(({ name }) => name)).toEqual([
       "Vender",
       "Productos y ficha",
@@ -47,6 +45,7 @@ describe("the permissions of a role", () => {
       "Ventas del día y caja",
       "Clientes",
       "Costos fijos",
+      "Recibos de sueldo",
       "Reportes",
       "Anomalías",
       "Sugerencias",

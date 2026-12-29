@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { postJson } from "@backend/app/postJson";
 import type { TestApp } from "@backend/app/testApp";
 import { seededApp } from "@backend/app/seededApp";
+import { returnAsSaid } from "./givenBackFixtures";
 import { addCustomers, customerIds, ids, line, sale } from "./sellFixtures";
 import type { ReportsData } from "@shared/reports/types";
 import type { CustomerAccount } from "@shared/customers/types";
@@ -23,12 +24,7 @@ const buy = async (app: TestApp, quantity: number): Promise<string> => {
   return (sold as { saleId: string }).saleId;
 };
 const bringBack = async (app: TestApp, saleId: string, quantity: number): Promise<void> => {
-  const { id } = await app.db
-    .selectFrom("sale_line")
-    .select("id")
-    .where("sale_id", "=", saleId)
-    .executeTakeFirstOrThrow();
-  await post(app, "/api/sales/return", { saleId, reason: "Vino fallado", lines: [{ lineId: id, quantity }] });
+  expect((await returnAsSaid(app, saleId, { position: 0, quantity })).status).toBe(200);
 };
 const pay = (app: TestApp, amount: number) =>
   post(app, "/api/customers/charge", { customerId, amount, method: "cash" }) as Promise<CustomerAccount>;

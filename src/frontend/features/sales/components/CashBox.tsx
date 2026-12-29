@@ -7,6 +7,7 @@ import { useSales } from "../useSales";
 import { useChange } from "../useChange";
 import { ByMethod } from "./ByMethod";
 import { CashButton } from "./CashButton";
+import { CashNotes } from "./CashNotes";
 import { CashBoxHead } from "./CashBoxHead";
 import { BoxHours } from "./BoxHours";
 import styles from "./CashBox.module.css";
@@ -14,12 +15,12 @@ import styles from "./CashBox.module.css";
 const BoxHelp = (): JSX.Element => (
   <Help title="Cómo se cierra la caja" width={360}>
     <p>
-      La caja compara <b>lo que debería haber</b> (lo vendido en cada medio de pago) con <b>lo que contás</b>{" "}
-      al final del día.
+      La caja compara <b>lo que debería haber</b> (lo cobrado menos lo devuelto en cada medio de pago) con{" "}
+      <b>lo que contás</b> al final del día.
     </p>
     <ol>
       <li>Contá el efectivo del cajón.</li>
-      <li>Mirá en Mercado Pago, el banco y el posnet cuánto entró.</li>
+      <li>Mirá en Mercado Pago, el banco y el posnet cuánto entró, y restale lo que devolviste.</li>
       <li>
         Escribí cada número y tocá <b>Cerrar la caja</b>.
       </li>
@@ -32,7 +33,7 @@ const BoxHelp = (): JSX.Element => (
 // hour and the button to open or close it, which stays in sight while the rest scrolls.
 export const CashBox = (): JSX.Element => {
   const day = useSales().day.value;
-  const { sales, opening } = day;
+  const { opening } = day;
   const change = useChange();
   const foot = {
     foot: <CashButton hasIcon />,
@@ -45,10 +46,11 @@ export const CashBox = (): JSX.Element => {
         <Hero
           label="Tendría que haber"
           help={<BoxHelp />}
-          note="Lo cobrado (sin la cuenta corriente) más el cambio del inicio"
+          note="Lo cobrado, menos lo devuelto, más el cambio del inicio"
         >
-          <CountUp value={expectedTotal(sales, change)} />
+          <CountUp value={expectedTotal(day, change)} />
         </Hero>
+        <CashNotes />
         <ByMethod />
         <BoxHours />
       </CardBody>

@@ -25,14 +25,15 @@ export const Salaries = (): JSX.Element | null =>
         </li>
       </ul>
       <p>
-        Sirven para hacer tus recibos, dártelos y guardarlos. Los ven solo las personas que elige el
-        responsable del negocio, por ejemplo el contador. También van en las copias de seguridad. Si alguien
-        descarga un recibo, ese archivo queda en su dispositivo.
+        Sirven para hacer tus recibos, dártelos y guardarlos. Los ven solo las personas a las que el
+        SuperAdministrador les dio permiso, por ejemplo el contador. También van en las copias de seguridad.
+        Si alguien descarga un recibo, ese archivo queda en su dispositivo.
       </p>
       <p>
         Si te lo mandamos por correo, sale desde el Gmail del negocio y lo transporta Google. El archivo se
         abre con tu número de DNI: frena a quien lo recibe por error, no a alguien decidido a abrirlo.
-        Guardamos a qué correo se mandó, cuándo y si salió.
+        Guardamos a qué correo se mandó, cuándo y si salió. El correo queda también en «Enviados» de ese
+        Gmail: quien entra a esa casilla puede abrir tu recibo.
       </p>
       <p>
         Los recibos emitidos se guardan por lo menos 10 años, por las obligaciones de conservación de
