@@ -2,7 +2,14 @@
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Card, CardBody, CountUp, Help, Hero, Pill, Stack } from "@modules/ui-kit/client/ui/index";
-import { debtNote, invoiceText, lastPaymentAmount, lastPaymentText, takenTotal } from "../accountText";
+import {
+  debtNote,
+  invoiceText,
+  lastPaymentAmount,
+  lastPaymentText,
+  riseText,
+  takenTotal,
+} from "../accountText";
 import { useAccount } from "../useAccount";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./CustomerDesktop.module.css";
@@ -60,15 +67,13 @@ const FactCard = ({ label, value, note }: { label: string; value: string; note: 
 export const DebtCards = (): JSX.Element => {
   const store = useAccount();
   const account = store.account.value;
-  const then = takenTotal(account);
-  const rise = store.debt.value - then;
   return (
     <Stack isStaggered class={styles.head}>
       <DebtCard />
       <FactCard
         label="Cuando lo llevó"
-        value={formatMoney(then)}
-        note={account.lines.length ? `Subió ${formatMoney(rise)} por la lista nueva` : "—"}
+        value={formatMoney(takenTotal(account))}
+        note={riseText(account, store.products)}
       />
       <FactCard label="Último pago" value={lastPaymentAmount(account)} note={lastPaymentText(account)} />
     </Stack>

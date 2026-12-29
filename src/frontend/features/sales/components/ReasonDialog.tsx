@@ -22,7 +22,7 @@ const words = {
 } as const;
 
 // RF-VE-08: void the whole sale or return some of its products, always with a reason; the stock comes
-// back and it goes to Anomalías. «Volver» goes back to the sale.
+// back and it stays in Actividad (ADR-0052 §2). «Volver» goes back to the sale.
 export const ReasonDialog = ({ kind, sale }: ReasonDialogProps): JSX.Element => {
   const { layer } = useSales();
   const state = useReason(kind, sale);
@@ -52,7 +52,7 @@ export const ReasonDialog = ({ kind, sale }: ReasonDialogProps): JSX.Element => 
           onPick={state.setReason}
           onOther={state.setOther}
         />
-        <p class={`${styles.note} ${text.quiet}`}>{`${words[kind].note} y queda anotado en Anomalías.`}</p>
+        <p class={`${styles.note} ${text.quiet}`}>{`${words[kind].note} y queda anotado en Actividad.`}</p>
       </Stack>
     </Overlay>
   );
