@@ -4,12 +4,14 @@
 import type { Kysely, Selectable } from "kysely";
 import type { Database } from "@backend/db/schema";
 import { addDays } from "@modules/es-ar/shared/addDays";
+import { groupBy } from "@shared/arrays/groupBy";
 import type { CountProgress } from "@shared/count/types";
 import { catalogRows } from "./catalogRows";
 import { countProgress } from "./countProgress";
 import type { ProductSales } from "./countSales";
 import { seededApp } from "./seededApp";
-import { addYear, newDice } from "./yearFixtures";
+import { newDice } from "./yearDiceFixtures";
+import { addYear } from "./yearFixtures";
 
 const LAST = "2026-12-16";
 const dice = newDice(3);
@@ -41,11 +43,6 @@ export const added = (rows: [string, number][]): Map<string, number> => {
   for (const [key, value] of rows) sums.set(key, (sums.get(key) ?? 0) + value);
   return sums;
 };
-const groupedBy = <Item>(items: Item[], keyOf: (item: Item) => string): Map<string, Item[]> => {
-  const groups = new Map<string, Item[]>();
-  for (const item of items) groups.set(keyOf(item), [...(groups.get(keyOf(item)) ?? []), item]);
-  return groups;
-};
 export const total = (values: number[]): number => values.reduce((sum, value) => sum + value, 0);
 
 export const readBooks = async (db: Kysely<Database>): Promise<Books> => {
@@ -56,7 +53,7 @@ export const readBooks = async (db: Kysely<Database>): Promise<Books> => {
   return {
     db,
     sale: await db.selectFrom("sale").selectAll().execute(),
-    linesOf: groupedBy(lines, ({ sale_id }) => sale_id),
+    linesOf: groupBy(lines, ({ sale_id }) => sale_id),
     givenBack: added(returns.map((back) => [back.sale_id, back.amount_cents])),
     unitsBack: added(returned.map((back) => [back.sale_line_id, back.quantity_milli])),
     names: new Map(products.map(({ id, name }) => [id, name])),
@@ -74,7 +71,7 @@ export const soldBetween = (books: Books, from: string, to: string): All<"sale">
 export const soldSince = (books: Books, from: string): Map<string, ProductSales> => {
   const lines = soldBetween(books, from, "9999").flatMap(({ id }) => books.linesOf.get(id) ?? []);
   return new Map(
-    [...groupedBy(lines, ({ product_id }) => product_id)].map(([id, own]) => [
+    [...groupBy(lines, ({ product_id }) => product_id)].map(([id, own]) => [
       id,
       {
         sales: new Set(own.map(({ sale_id }) => sale_id)).size,

@@ -14,7 +14,7 @@ import {
   productId,
   type Row,
   type YearSize,
-} from "./yearFixtures";
+} from "./yearDiceFixtures";
 
 export interface Shop {
   dice: Dice;

@@ -3,6 +3,8 @@
 // One that came back whole is not owed.
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
+import { groupBy } from "@shared/arrays/groupBy";
+import { sumBy } from "@shared/arrays/sumBy";
 
 type Db = Kysely<Database>;
 
@@ -73,14 +75,14 @@ export const openSales = async (db: Db, customerId: string | null): Promise<Open
   const ids = sales.map(({ id }) => id);
   if (!ids.length) return [];
   const [lines, paid] = await Promise.all([linesOf(db, ids), paidOf(db, ids)]);
+  const linesBySale = groupBy(lines, (line) => line.sale_id);
+  const paidBySale = groupBy(paid, (each) => each.sale_id);
   const open = sales.map((sale) => ({
     id: sale.id,
     customerId: sale.customer_id,
     day: sale.day,
-    paid:
-      paid.filter((each) => each.sale_id === sale.id).reduce((sum, each) => sum + each.amount_cents, 0) / 100,
-    lines: lines
-      .filter((line) => line.sale_id === sale.id)
+    paid: sumBy(paidBySale.get(sale.id) ?? [], (each) => each.amount_cents) / 100,
+    lines: (linesBySale.get(sale.id) ?? [])
       .map((line) => ({
         productId: line.product_id,
         quantityMilli: line.quantity_milli - Number(line.returned_milli ?? 0),

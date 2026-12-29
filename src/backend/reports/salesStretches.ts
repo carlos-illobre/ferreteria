@@ -2,26 +2,24 @@
 // a sale, or the current one, to the current one; a paper sale has no time and is in no hour), the week by day from
 // Monday, the month by day and the year by month; and which one is still running.
 import { shopClock } from "@backend/app/shopClock";
-import { sumBy } from "@shared/arrays/sumBy";
 import { addDays } from "@modules/es-ar/shared/addDays";
 import { daysBetween } from "@modules/es-ar/shared/daysBetween";
 import { weekdayName } from "@modules/es-ar/shared/weekdayName";
 import type { PeriodReport, ReportPeriod } from "@shared/reports/types";
-import type { RangeSale } from "./db/salesOfRange";
+import type { RangeSales } from "./db/salesOfRange";
 import { mondayOf } from "./reportRange";
-import { wholePesos } from "./wholePesos";
 
 interface Shape {
   labels: string[];
-  // The bar a sale goes in; -1 for none.
-  indexOf: (sale: RangeSale) => number;
+  // The bar some sales go in; -1 for none.
+  indexOf: (sold: RangeSales) => number;
   current: number;
 }
 
 interface Given {
   today: string;
   now: Date;
-  sales: RangeSale[];
+  sales: RangeSales[];
 }
 
 const MONTHS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
@@ -74,11 +72,15 @@ export const salesStretches = (
   given: Given,
 ): Pick<PeriodReport, "stretches" | "current"> => {
   const { labels, indexOf, current } = shapes[period](given);
-  const within = (index: number) => given.sales.filter((sale) => indexOf(sale) === index);
+  const cents = new Map<number, number>();
+  for (const sold of given.sales) {
+    const index = indexOf(sold);
+    cents.set(index, (cents.get(index) ?? 0) + sold.cents);
+  }
   return {
     stretches: labels.map((label, index) => ({
       label,
-      amount: wholePesos(sumBy(within(index), ({ amount }) => amount)),
+      amount: Math.round((cents.get(index) ?? 0) / 100),
     })),
     current,
   };

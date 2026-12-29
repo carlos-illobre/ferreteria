@@ -4,7 +4,7 @@ import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import { commonIds } from "@backend/db/seed/commonIds";
 import { addDays } from "@modules/es-ar/shared/addDays";
-import { CUSTOMERS, customerId, insertAll, productId, type Row } from "./yearFixtures";
+import { CUSTOMERS, customerId, insertAll, productId, type Row } from "./yearDiceFixtures";
 import type { Shop } from "./yearShopFixtures";
 
 const suppliers = Object.values(commonIds.suppliers);

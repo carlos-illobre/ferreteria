@@ -10,29 +10,36 @@ import { paymentMethodNames } from "@shared/sell/paymentMethodNames";
 import { paymentMethodIds } from "@shared/sell/schemas";
 import { changeTexts, type Figures } from "./changeTexts";
 import { collectedOf } from "./db/collectedOf";
+import { costOfRange } from "./db/costOfRange";
 import { fixedCostsOf } from "./db/fixedCostsOf";
 import { paidToSuppliersOf } from "./db/paidToSuppliersOf";
 import { purchasesOf } from "./db/purchasesOf";
-import { salesOfRange, type RangeSale, type SalesRange } from "./db/salesOfRange";
+import { salesOfRange, type RangeSales, type SalesRange } from "./db/salesOfRange";
 import { topSoldOf } from "./db/topSoldOf";
 import { periodWords } from "./periodWords";
 import { reportRange } from "./reportRange";
 import { salesStretches } from "./salesStretches";
-import { wholePesos } from "./wholePesos";
 
 type Db = Kysely<Database>;
 
-const amountOf = (sales: RangeSale[]): number => wholePesos(sumBy(sales, ({ amount }) => amount));
+const centsOf = (sales: RangeSales[]): number => sumBy(sales, ({ cents }) => cents);
+const amountOf = (sales: RangeSales[]): number => Math.round(centsOf(sales) / 100);
+const countOf = (sales: RangeSales[]): number => sumBy(sales, ({ count }) => count);
 
-const paymentsOf = (sales: RangeSale[]): PeriodReport["payments"] =>
+const paymentsOf = (sales: RangeSales[]): PeriodReport["payments"] =>
   paymentMethodIds.map((method) => {
     const paid = sales.filter(({ paymentMethod }) => paymentMethod === method);
-    return { method, name: paymentMethodNames[method], amount: amountOf(paid), count: paid.length };
+    return { method, name: paymentMethodNames[method], amount: amountOf(paid), count: countOf(paid) };
   });
 
-const figuresOf = async (db: Db, range: SalesRange) => {
-  const [sales, byCategory] = await Promise.all([salesOfRange(db, range), fixedCostsOf(db, range)]);
-  const profit = wholePesos(sumBy(sales, ({ amount, cost }) => amount - cost));
+const figuresOf = async (db: Db, range: SalesRange, isByHour: boolean) => {
+  const [sales, cost, byCategory] = await Promise.all([
+    salesOfRange(db, range, isByHour),
+    costOfRange(db, range),
+    fixedCostsOf(db, range),
+  ]);
+  // In ten-thousandths of a peso, whole numbers, until the last step (ADR-0023).
+  const profit = Math.round((centsOf(sales) * 100 - cost) / 10_000);
   const fixedCosts = sumBy(byCategory, ({ amount }) => amount);
   const figures: Figures = { sales: amountOf(sales), profit, fixedCosts, result: profit - fixedCosts };
   return { sales, byCategory, figures };
@@ -46,8 +53,8 @@ export const periodReport = async (
   const range = reportRange(period, today, now);
   const words = periodWords[period](today);
   const [current, before, purchases, paidToSuppliers, collected, topSold] = await Promise.all([
-    figuresOf(db, range.current),
-    figuresOf(db, range.before),
+    figuresOf(db, range.current, period === "day"),
+    figuresOf(db, range.before, false),
     purchasesOf(db, range.current),
     paidToSuppliersOf(db, range.current),
     collectedOf(db, range.current),
@@ -60,7 +67,7 @@ export const periodReport = async (
     ...salesStretches(period, { today, now, sales }),
     ...{
       sales: figures.sales,
-      salesCount: sales.length,
+      salesCount: countOf(sales),
       profit: figures.profit,
       fixedCosts: figures.fixedCosts,
     },

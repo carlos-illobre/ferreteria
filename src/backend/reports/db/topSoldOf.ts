@@ -3,6 +3,7 @@
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { PeriodReport } from "@shared/reports/types";
+import { returnedMilli } from "./returnedMilli";
 
 const SHOWN = 6;
 
@@ -10,17 +11,11 @@ export const topSoldOf = async (
   db: Kysely<Database>,
   range: { from: string; to: string },
 ): Promise<PeriodReport["topSold"]> => {
-  const returned = db
-    .selectFrom("sale_return_line")
-    .select("sale_line_id")
-    .select((eb) => eb.fn.sum<number>("quantity_milli").as("milli"))
-    .groupBy("sale_line_id")
-    .as("back");
-  // The sales of those days first, and only their lines after (as in salesOfRange); the names, at the end.
+  // The sales of those days first, and only their lines after (as in costOfRange); the names, at the end.
   const sums = db
     .selectFrom("sale")
     .crossJoin("sale_line as line")
-    .leftJoin(returned, "back.sale_line_id", "line.id")
+    .leftJoin(returnedMilli(db, range), "back.sale_line_id", "line.id")
     .select("line.product_id")
     .select((eb) => {
       const kept = eb.parens("line.quantity_milli", "-", eb.fn.coalesce("back.milli", eb.lit(0)));
