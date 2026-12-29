@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/pruebas-manda-recibos/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
