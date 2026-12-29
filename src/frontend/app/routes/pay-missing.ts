@@ -9,5 +9,5 @@ export const route: ScreenRoute = {
   path: "/pay-missing",
   title: "Lo que falta completar",
   Screen: MissingScreen,
-  parent: "employees",
+  parent: "payslips",
 };

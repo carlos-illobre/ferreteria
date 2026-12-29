@@ -2,7 +2,7 @@
 // back to how it was for the other screens.
 import { privacy } from "@lib/privacy/privacy";
 
-const screens = /\/(employees|employee\/[^/]+|business|pay-scale|pay-missing)$/;
+const screens = /\/(payslips|payslip\/[^/]+|employees|employee\/[^/]+|business|pay-scale|pay-missing)$/;
 
 export const sectionPrivacy = {
   enter: privacy.startHidden,

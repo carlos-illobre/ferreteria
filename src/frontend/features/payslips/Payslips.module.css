@@ -1,4 +1,4 @@
-/* CU-26: Empleados, Empleado, Comercio, Escala and Lo que falta completar. */
+/* CU-26: Recibos de sueldo, Recibo de sueldo, Empleados, Empleado, Comercio, Escala and Lo que falta completar. */
 @layer components {
   .two {
     display: grid;
@@ -29,6 +29,16 @@
   .scroll {
     min-height: 0;
     overflow: auto;
+  }
+  .top {
+    align-content: start;
+  }
+  .groupCell {
+    padding-block: var(--s2) var(--s1);
+  }
+  .struck {
+    color: var(--text-3);
+    text-decoration: line-through;
   }
   .missing {
     display: grid;

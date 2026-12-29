@@ -1,38 +1,12 @@
 // CU-26 Recibos de sueldo (/employees, /employee/:id, /business, /pay-scale, /pay-missing): the approved look of the data screens and
 // their windows. The amounts open hidden (RF-RS-47): each test shows them, but the one that looks at that.
-import { test, type Page } from "@playwright/test";
+import { test } from "@playwright/test";
 import { isPhone } from "./isPhone";
-import { open, type Mode } from "./open";
+import { open } from "./open";
+import { payslipSteps } from "./payslipSteps";
 import { shot } from "./shot";
 
-// With the keyboard: the mouse would leave the eye's tip in some shots.
-const show = async (page: Page): Promise<void> => {
-  await page.getByRole("button", { name: "Mostrar los importes" }).press("Enter");
-  await page.getByRole("button", { name: "Ocultar los importes" }).blur();
-};
-
-const openShown = async (
-  page: Page,
-  path: string,
-  { ready, mode = "light" }: { ready: string; mode?: Mode },
-): Promise<void> => {
-  await open(page, path, { mode, ready });
-  await show(page);
-};
-// Written, and the cursor out: the window puts it in its own place a moment after it opens.
-const write = async (page: Page, label: string, text: string): Promise<void> => {
-  await page.getByLabel(label).fill(text);
-  await page.getByLabel(label).blur();
-};
-const button = (page: Page, name: string): Promise<void> =>
-  page.getByRole("button", { name, exact: true }).first().click();
-const row = (page: Page, name: string): Promise<void> =>
-  page
-    .locator("div", { has: page.getByText(name, { exact: true }) })
-    .last()
-    .getByRole("button")
-    .first()
-    .click();
+const { openShown, write, button, row } = payslipSteps;
 
 for (const mode of ["light", "dark"] as const)
   test(`default, ${mode}`, async ({ page }) => {

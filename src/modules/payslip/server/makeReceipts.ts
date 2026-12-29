@@ -4,11 +4,10 @@ import * as v from "valibot";
 import { monthSchema } from "../shared/amountSchemas";
 import type { Month, MonthNews } from "../shared/monthTypes";
 import { checked } from "./checked";
-import { employedIn } from "./employedIn";
 import type { StoredReceipt } from "./openReceipt";
 import { payslipRefusals } from "./payslipRefusals";
 import type { PayslipWrite } from "./payslipWrite";
-import { isMonthOf } from "./requireFirstMonth";
+import { type Waiting, waitingIn } from "./waitingIn";
 import { seenOf, workReceipt } from "./workReceipt";
 
 const askedSchema = v.strictObject({
@@ -39,19 +38,6 @@ const blank = {
   ...{ voided_at: null, voided_by: null, void_reason: null, voided_pdf: null },
 };
 
-type Person = Awaited<ReturnType<typeof employedIn>>[number];
-
-// Who has none that counts, in a business that makes them here since that month or before.
-const waitingIn = async ({ db }: PayslipWrite, month: Month): Promise<Person[]> => {
-  const businesses = await db.selectFrom("payslip_business").select(["id", "first_month"]).execute();
-  const open = new Set(businesses.filter((one) => isMonthOf(one.first_month, month)).map(({ id }) => id));
-  const current = db.selectFrom("payslip_receipt").select("employee_id").where("month", "=", month);
-  const made = new Set(
-    (await current.where("status", "!=", "voided").execute()).map((one) => one.employee_id),
-  );
-  return (await employedIn(db, month)).filter((one) => open.has(one.business_id) && !made.has(one.id));
-};
-
 // What happened in the month is still what it was: only what was wrong has to be put right. What was corrected by hand is not carried
 // over: the accountant looks at it again (RF-RS-31).
 const voidedOf = async (
@@ -75,7 +61,7 @@ const voidedOf = async (
 
 const makeOne = async (
   write: PayslipWrite,
-  person: Person,
+  person: Waiting,
   { month, id }: { month: Month; id: string },
 ): Promise<string> => {
   const { db, now, userId } = write;
@@ -99,7 +85,7 @@ export const makeReceipts = async (
 ): Promise<string[]> => {
   const { month, employeeId } = checked(askedSchema, asked);
   if (month > today.slice(0, 7)) throw payslipRefusals.monthOut();
-  const waiting = await waitingIn(write, month);
+  const waiting = await waitingIn(write.db, month);
   const ids: string[] = [];
   for (const person of waiting.filter(({ id }) => id === (employeeId ?? id)))
     ids.push(await makeOne(write, person, { month, id: newId() }));

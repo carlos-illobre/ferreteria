@@ -136,6 +136,9 @@ servidor mira la firma del archivo, su peso y las medidas declaradas antes de ab
 - **A dónde llega un recibo** lo decide quien puede emitir: cargar a alguien con correo, o cambiar el CUIL de quien tiene uno, también
   pide `payroll.issue` y confirmar.
 - Una copia restaurada en preproducción llega sin las tablas de sueldos (`backup/dropPayroll.ts`), como con las llaves sin internet.
+- **Cada paso con su permiso:** `review` escribe los importes del contador, corrige, calcula de nuevo y aprueba; `manage` hace los
+  recibos, anota qué pasó en el mes, los pasa a revisar o los vuelve a borrador, los marca firmados y borra lo que nunca se
+  emitió; `issue` emite y anula.
 - Un PDF se sirve con `no-store` y `payroll.review`.
 - **En Actividad**, las columnas de importes, CUIL, correo, nombre, motivo y PDF son `personal`: queda que cambiaron. El
   destino es el número del empleado.

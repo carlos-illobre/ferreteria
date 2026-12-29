@@ -1,6 +1,7 @@
 // CU-26 RF-RS-60 RF-RS-61 RF-RS-62: Lo que falta completar: what a salary needs and nobody confirmed yet, a card for each person or business.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
+import { useRoute } from "preact-iso";
 import { countText } from "@modules/es-ar/shared/countText";
 import { useNavigate } from "@lib/router/useNavigate";
 import text from "@modules/ui-kit/client/theme/text.module.css";
@@ -17,8 +18,8 @@ import { groupsOf } from "./groupsOf";
 import { plainName } from "./plainName";
 import { savePayroll } from "./savePayroll";
 
-const load = async (): Promise<PendingRow[]> => {
-  const [{ employees }, rows] = await Promise.all([getPeople(), getPending()]);
+const load = async (month?: string): Promise<PendingRow[]> => {
+  const [{ employees }, rows] = await Promise.all([getPeople(), getPending(month)]);
   const people = new Set(employees.map(({ id }) => id));
   return rows.map((row) => (people.has(row.ownerId) ? { ...row, ownerName: plainName(row.ownerName) } : row));
 };
@@ -64,8 +65,12 @@ const Missing = ({ rows, reload }: { rows: PendingRow[]; reload: () => void }): 
   );
 };
 
-export const MissingScreen = (): JSX.Element => (
-  <PayrollScreen load={load}>
-    {(rows, reload) => (rows.length ? <Missing {...{ rows, reload }} /> : <Nothing />)}
-  </PayrollScreen>
-);
+// Opened from a receipt, what is missing for its month.
+export const MissingScreen = (): JSX.Element => {
+  const { month } = useRoute().query;
+  return (
+    <PayrollScreen load={() => load(month)}>
+      {(rows, reload) => (rows.length ? <Missing {...{ rows, reload }} /> : <Nothing />)}
+    </PayrollScreen>
+  );
+};

@@ -9,6 +9,7 @@ import {
   Icon,
   List,
   ListItem,
+  RowName,
   Table,
   TableCell,
   TableRow,
@@ -54,7 +55,7 @@ const Row = ({ employee, onOpen }: RowProps): JSX.Element => {
       <TableCell isLead>
         <Avatar initials={initialsOf(name)} />
         <span class={styles.two}>
-          <span class={text.row}>{name}</span>
+          <RowName>{name}</RowName>
           <span class={text.quieter}>{since}</span>
         </span>
       </TableCell>

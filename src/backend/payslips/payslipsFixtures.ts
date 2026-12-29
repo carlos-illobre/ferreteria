@@ -3,6 +3,9 @@ import { confirmedNow } from "@backend/app/confirmFixtures";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { postJson } from "@backend/app/postJson";
 import { testApp, type TestApp } from "@backend/app/testApp";
+import { agreementId } from "@modules/payslip/shared/agreementId";
+import { settings } from "@modules/payslip/shared/settings";
+import { allRows } from "@modules/payslip/shared/settledFixtures";
 import { factoryScale } from "@modules/payslip/shared/scaleContent";
 import type { PermissionId } from "@modules/access/shared/types";
 import type { SavedRef } from "@shared/payslips/types";
@@ -47,6 +50,24 @@ export const payrollApp = async (): Promise<Payroll> => {
   const businessId = await add("business", aBusiness);
   const employeeId = await add("employee", { ...anEmployee, businessId });
   return { app, businessId, employeeId, become };
+};
+
+// With everything the accountant has to fill in, confirmed from December 2026.
+export const settledApp = async (): Promise<Payroll> => {
+  const payroll = await payrollApp();
+  const { businessId, employeeId, app } = payroll;
+  const owners = { business: businessId, employee: employeeId, agreement: agreementId };
+  const saved = { version: 1, saved_at: "2026-12-11T12:00:00.000Z", saved_by: app.userId };
+  const rows = allRows.map(({ setting, from, until, content, source }) => ({
+    ...{ owner_id: owners[settings[setting].owner], setting, from_month: from, until_month: until },
+    ...{ content: JSON.stringify(content), source, ...saved },
+  }));
+  await app.db.insertInto("payslip_setting").values(rows).execute();
+  await app.db
+    .insertInto("payslip_scale")
+    .values({ content: JSON.stringify(factoryScale), ...saved })
+    .execute();
+  return payroll;
 };
 
 // The status of doing each thing, with a body that is right.

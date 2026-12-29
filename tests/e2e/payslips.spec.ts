@@ -1,81 +1,15 @@
 // CU-26 RF-RS-07 RF-RS-09 RF-RS-45 RF-RS-47 RF-RS-57 RF-RS-59 to RF-RS-63: Recibos de sueldo against the server: load a business with its
 // logo and an employee, fill in what is missing, see what the salary is, agree on a pay, and who cannot open it. The section is not on
 // the menu yet: its screens open by their address.
-import { expect, test, type Locator, type Page } from "@playwright/test";
-import { e2ePayrollToken, e2eToken } from "./e2eSession";
+import { expect, test } from "@playwright/test";
+import { e2eAccountantToken, e2ePayrollToken, e2eToken } from "./e2eSession";
 import { watchReach } from "./keyboardReach";
 import { walkAll } from "./keyboardWalks";
+import { payslipSteps } from "./payslipSteps";
 import { signedIn } from "./signedIn";
 
 const photo = "src/frontend/features/login/assets/local.jpg";
-const button = (page: Page | Locator, name: string | RegExp): Locator =>
-  page.getByRole("button", { name, exact: typeof name === "string" });
-const show = (page: Page): Promise<void> => button(page, "Mostrar los importes").click();
-
-const addBusiness = async (page: Page): Promise<void> => {
-  await signedIn(page, "/business", e2ePayrollToken);
-  await button(page, "Agregar el comercio").click();
-  await page.getByLabel("Razón social").fill("Comercio de Prueba S.R.L.");
-  await page.getByLabel("CUIT").fill("30000000015");
-  await page.getByLabel("Domicilio").fill("Calle Inventada 123");
-  await page.getByLabel("Primer mes acá").fill("12/2026");
-  await button(page, "Guardar").click();
-  await expect(page.getByText("30-00000001-5")).toBeVisible();
-};
-
-const addEmployee = async (page: Page): Promise<void> => {
-  await page.getByRole("tab", { name: "Empleados" }).click();
-  await button(page, "Agregar un empleado").click();
-  await page.getByLabel("Apellido").fill("Ejemplo");
-  await page.getByLabel("Nombre", { exact: true }).fill("Ana");
-  await page.getByLabel("CUIL").fill("27-00000001-4");
-  await page.getByLabel("Legajo").fill("001");
-  await page.getByLabel("Ingresó el").fill("01/12/2021");
-  // Without «Emitir» there is no mail to load (RF-RS-45).
-  await expect(page.getByLabel("Correo")).toHaveCount(0);
-  await button(page, "Guardar").click();
-  await expect(page.getByText("Faltan datos")).toBeVisible();
-};
-
-// What nobody proposes, as its window asks it.
-const answers: Record<string, (page: Page) => Promise<void>> = {
-  ART: async (page) => {
-    await page.getByRole("textbox", { name: "Porcentaje" }).fill("3");
-    await page.getByRole("textbox", { name: "Importe por empleado" }).fill("1.765");
-  },
-  "La Estrella": (page) => page.getByRole("textbox", { name: "De lo remunerativo" }).fill("1,6"),
-  "Banco de los aportes": (page) => page.getByRole("textbox", { name: "Banco" }).fill("Banco de Prueba"),
-  "Seguro del convenio": (page) =>
-    page.getByRole("textbox", { name: "Por empleado y por mes" }).fill("6.000"),
-  "Desde qué sueldo se mira Ganancias": (page) =>
-    page.getByRole("textbox", { name: "Sueldo bruto" }).fill("3.500.000"),
-  "Cuántas personas emplea": (page) => page.getByRole("textbox", { name: "Personas" }).fill("1"),
-  "Obra social": (page) => page.getByRole("textbox", { name: "Nombre" }).fill("OSECAC"),
-};
-const yes = new Set(["Certificado MiPyME"]);
-
-const fillOne = async (page: Page, left: number): Promise<void> => {
-  const isProposed = (await button(page, "Confirmar").count()) > 0;
-  if (isProposed) await button(page, "Confirmar").first().click();
-  else {
-    await button(page, "Completar").first().click();
-    const dialog = page.getByRole("dialog");
-    const title = String(await dialog.getAttribute("aria-label"));
-    const answer = answers[title];
-    if (answer) await answer(page);
-    else await dialog.getByRole("radio", { name: yes.has(title) ? "Sí" : "No" }).click();
-    await button(page, "Guardar").click();
-  }
-  const text = left === 1 ? "No falta nada" : new RegExp(`^${left - 1} datos? para completar`);
-  await expect(page.getByText(text)).toBeVisible();
-};
-
-const changePay = (page: Page): Promise<void> =>
-  page
-    .getByText("Sueldo acordado", { exact: true })
-    .locator("xpath=ancestor::div[.//button][1]")
-    .getByRole("button")
-    .click();
+const { button, show, addBusiness, addEmployee, fillOne, changePay } = payslipSteps;
 
 test("RF-RS-07 RF-RS-59 RF-RS-61: un comercio, un empleado y lo que falta completar, hasta saber el sueldo", async ({
   page,
@@ -131,6 +65,55 @@ test("RF-RS-07 RF-RS-59 RF-RS-61: un comercio, un empleado y lo que falta comple
   await page.reload();
   await expect(page.getByText("Sueldo acordado", { exact: true })).toBeVisible();
   await walkAll(page);
+});
+
+// With the business and the employee of the test above.
+test("CU-26 RF-RS-24 RF-RS-25 RF-RS-26: uno prepara el recibo del mes; el contador corrige con su motivo y aprueba", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await signedIn(page, "/payslips", e2ePayrollToken);
+  await show(page);
+  await button(page, "Hacer los de diciembre").click();
+  await page.getByText("Ana Ejemplo").click();
+  await expect(page.getByText("$ 1.900.000,00")).toBeVisible();
+  // RF-RS-13: one absence, seen at once and worked out again.
+  const absences = page.getByText("¿Faltó sin justificar?").locator("xpath=ancestor::div[.//button][1]");
+  await absences.getByRole("button", { name: "Más" }).click();
+  await expect(page.getByText("Falta sin justificar", { exact: true })).toBeVisible();
+  await expect(page.getByText("$ 1.900.000,00")).toHaveCount(0);
+  await button(page, "Pasar a revisar").click();
+  await expect(page.getByText("Para revisar", { exact: true })).toBeVisible();
+  // RF-TE-02 RF-TE-04: with the keyboard, as keyboardEveryScreen.spec.ts does with the others.
+  await watchReach(page);
+  await page.reload();
+  await expect(page.getByText("Para revisar", { exact: true })).toBeVisible();
+  await walkAll(page);
+  for (const list of ["/payslips", "/employees"]) {
+    await page.goto(list);
+    await expect(page.getByText("Ana Ejemplo")).toBeVisible();
+    await walkAll(page);
+  }
+
+  await signedIn(page, "/payslips", e2eAccountantToken);
+  await expect(button(page, /^Hacer/)).toHaveCount(0);
+  await page.getByText("Ana Ejemplo").click();
+  await show(page);
+  await expect(button(page, "Volver a borrador")).toHaveCount(0);
+  await page.getByText("Sueldo básico", { exact: true }).click();
+  await page.getByLabel("Importe corregido").fill("1.400.000");
+  await page.getByLabel("Por qué").fill("La categoría es otra");
+  await button(page, "Guardar").click();
+  await expect(page.getByText("Corregido: La categoría es otra")).toBeVisible();
+  await expect(page.getByText("$ 1.400.000,00").first()).toBeVisible();
+  await button(page, "Aprobar").click();
+  await expect(page.getByText("Aprobado", { exact: true })).toBeVisible();
+
+  // RF-RS-27: whoever prepares can take it back.
+  await signedIn(page, "/payslips", e2ePayrollToken);
+  await page.getByText("Ana Ejemplo").click();
+  await button(page, "Volver a borrador").click();
+  await expect(page.getByText("Borrador", { exact: true })).toBeVisible();
 });
 
 test("RF-RS-47: mostrar los importes en la sección no los muestra en las demás pantallas", async ({
