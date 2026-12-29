@@ -19,7 +19,7 @@
   seguridad en su archivo).
 - **Planificada, pendiente:** «Preproducción» (Y1 a Y3 y S7).
 - **En marcha:** «Teclado» (J1 a J9, Z1 a Z6 y S11) y «Sin internet», etapa 1 (SC1 a SC7 y S13).
-- **Planificada, pendiente:** «Recibos de sueldo y correo del negocio» (RS1 a RS14, CR1 a CR3, S14 y S15).
+- **En marcha:** «Recibos de sueldo y correo del negocio» (RS1 a RS14, CR1 a CR3, S14 y S15). La sección está en el menú.
 
 ## Cómo está armado
 
@@ -3629,7 +3629,7 @@ diseño y aspecto aprobados.
   convenio, solo lo publicado.
 - **Cada valor de una norma o de un acuerdo lleva desde cuándo rige y de dónde sale.** Uno sin fuente no entra.
 - **El aspecto está aprobado** (`docs/ux/lineamientos.md`, «Recibos de sueldo»). Lo que se vea distinto frena antes del PR.
-- La sección no aparece en el menú, y nadie recibe sus permisos, hasta que S14 está cerrada.
+- La sección está en el menú y Roles ofrece sus permisos: S14 está cerrada. Ningún rol los trae de fábrica (A19).
 
 ```mermaid
 graph LR
@@ -3729,7 +3729,7 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **Pruebas:** visuales; de punta a punta hasta «Firmado» y hasta «Anulado» con su reemplazo; imprimir en el celular, probado a
   mano.
 
-**S14 · Auditoría de seguridad de los recibos** (Constitución 2.4.4) — M · pendiente
+**S14 · Auditoría de seguridad de los recibos** (Constitución 2.4.4) — M · hecha
 - **Depende de:** RS11.
 - **Lee:** ADR-0061, CU-26 y el código que agregaron o cambiaron RS1 a RS11.
 - **Cómo:** agentes que no construyeron la ampliación, a la vez:
@@ -3741,9 +3741,11 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
   Hallazgos `SRV-n`, `UI-n` y `CTA-n`, con gravedad y cómo reproducirlos.
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
   aceptó de forma explícita. Recién ahí se abre la sección y se dan los permisos.
-- **Abrir la sección:** sacar `isUnlisted` de `app/payrollSection.ts` y el nombre de `shared/roles/comingGroups.ts`; poner la fecha del día en
-  `features/privacy/components/PrivacyText.tsx` y renovar las capturas de Roles, «Copias de seguridad», Privacidad y Claves de servicios (la fila
-  «Gmail del negocio», con sus estados en `?gmail=`).
+- **Abrir la sección:** sacar `isUnlisted` de `app/payrollSection.ts` y el nombre de `shared/roles/comingGroups.ts`, las dos cosas a la vez
+  (`app/menu.test.ts`); poner la fecha del día en `features/privacy/components/PrivacyText.tsx`; en `features/roles/permissionMarks.test.ts`, los
+  tres permisos (de 30 a 33) y su grupo; en `docs/ux/lineamientos.md`, su lugar en «Más»; una prueba de punta a punta que entra desde el menú; y
+  renovar las capturas: las de todas las pantallas con «Más» abierto (el renglón nuevo), Roles, «Copias de seguridad», Privacidad y Claves de
+  servicios (la fila «Gmail del negocio», con sus estados en `?gmail=`). Va después de RS12, porque esa fila y lo de Privacidad se ven con ella.
 
 #### Etapa 2 — El correo
 
