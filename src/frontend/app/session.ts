@@ -24,6 +24,7 @@ import { isOut } from "./isOut";
 import type { UnsavedAct, UnsavedItem } from "./leaving";
 import { menuCounts } from "./menuCounts";
 import { routePath } from "./routePath";
+import { createRemovedAccount } from "./removedAccount";
 import { screens } from "./screens";
 import { forgetWork } from "./personsWork";
 import { signedOutElsewhere } from "./signedOutElsewhere";
@@ -97,15 +98,9 @@ const goHome = (): void => {
   dispatchEvent(new PopStateEvent("popstate"));
 };
 
-// RF-US-31: the account was taken away (Administración): the device forgets what «Salir» would take (RNF-29), all
-// of it before leaving, and opens Ingreso. It may hear it from a request and from the event channel at once.
-const leaveRemoved = async (): Promise<void> => {
-  dropUnsaved();
-  await forgetWork();
-  if (isTopPage()) toIngreso();
-};
+const removed = createRemovedAccount(toIngreso);
 // One listener, however many times the session loads.
-const onRemoved = (): void => void leaveRemoved();
+const onRemoved = (): void => void removed.leave();
 
 const signedIn = (signedInAccount: SignedInAccount): void => {
   followAccount({ email: user.value.email, permissions: myPermissions.value }, signedInAccount);
@@ -154,6 +149,7 @@ const load = (): Promise<void> => {
       if (before !== leavings) return;
       signedIn(account);
       hasLoaded = true;
+      removed.signedIn();
       listenAccountRemoved(onRemoved);
       listenPermissionsChanged(onPermissionsChanged);
       goHome();
@@ -198,7 +194,7 @@ export const session = {
   ensureLoaded,
   collect,
   signOut,
-  leaveRemoved,
+  leaveRemoved: removed.leave,
   // S11 NEW-13: whose is what is done on this page; undefined once they left, null until it is known.
   whoActs: (): string | null | undefined => whoIsIn.peek() ?? (leavings > 0 ? undefined : null),
 };
