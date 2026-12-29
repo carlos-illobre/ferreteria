@@ -41,6 +41,7 @@ const screens: Record<string, Way> = {
   "/customers": {},
   "/customer/:id": { from: "/customers", open: openFirst("tbody [data-mark-main]") },
   "/expenses": {},
+  "/payslips": { token: e2ePayrollToken },
   "/employees": { token: e2ePayrollToken },
   "/business": { token: e2ePayrollToken },
   "/pay-scale": { token: e2ePayrollToken },
@@ -56,8 +57,8 @@ const screens: Record<string, Way> = {
   "/shortcuts": {},
   "/feedback": {},
 };
-// The seed has nobody employed: payslips.spec.ts walks over the one it adds.
-const elsewhere = ["/employee/:id"];
+// The seed has nobody employed: payslips.spec.ts walks over what it adds.
+const elsewhere = ["/employee/:id", "/payslip/:id"];
 // Without the frame: only Tab goes over them.
 const frameless = { "/": "Continuar con Google", "/privacidad": "consultas@ejemplo.com" };
 

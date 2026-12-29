@@ -11,12 +11,13 @@ export const readHeading = async (
   db: Kysely<PayslipTables>,
   employeeId: string,
   facts: MonthFacts,
-): Promise<{ heading: SeenHeading; logo: string | null }> => {
+): Promise<{ heading: SeenHeading; logo: string | null; category: string }> => {
   const people = db.selectFrom("payslip_employee").selectAll().where("id", "=", employeeId);
   const employee = await people.executeTakeFirstOrThrow();
   const businesses = db.selectFrom("payslip_business").selectAll();
   const business = await businesses.where("id", "=", employee.business_id).executeTakeFirstOrThrow();
   const read = readerFor(await readRecord(db, employeeId), facts.month);
   const known = { category: categoryFrom(read).name, bank: read("depositBank").content };
-  return { heading: headingOf({ business, employee, ...known, facts }), logo: business.logo };
+  const heading = headingOf({ business, employee, ...known, facts });
+  return { heading, logo: business.logo, category: known.category };
 };

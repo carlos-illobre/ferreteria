@@ -2,12 +2,19 @@
 // mocks/api.ts has the same exports.
 import { http } from "@lib/http/http";
 import type { WorkedExtra } from "@modules/payslip/shared/payrollViews";
+import type { ReceiptDetail } from "@modules/payslip/shared/receiptViews";
 import type {
   BusinessDetail,
   ChangeEmail,
+  CorrectLine,
   EmployeeData,
   PendingRow,
   PeopleData,
+  MakeReceipts,
+  ReceiptRef,
+  ReceiptsData,
+  SaveAmounts,
+  SaveNews,
   SaveBusiness,
   SavedRef,
   SaveEmployee,
@@ -22,7 +29,12 @@ export const getEmployee = (id: string): Promise<EmployeeData> =>
   http.get(`/api/payslips/employee/${encodeURIComponent(id)}`);
 export const getBusiness = (id: string): Promise<BusinessDetail> =>
   http.get(`/api/payslips/business/${encodeURIComponent(id)}`);
-export const getPending = (): Promise<PendingRow[]> => http.get("/api/payslips/pending");
+// month: of a receipt; without it, each employee's in the first month they have none of.
+export const getPending = (month?: string): Promise<PendingRow[]> =>
+  http.get(`/api/payslips/pending${month ? `/${month}` : ""}`);
+export const getReceipts = (): Promise<ReceiptsData> => http.get("/api/payslips/receipts");
+export const getReceipt = (id: string): Promise<ReceiptDetail> =>
+  http.get(`/api/payslips/receipt/${encodeURIComponent(id)}`);
 export const getScale = (): Promise<ScaleData> => http.get("/api/payslips/scale");
 // RF-RS-57: what a voluntary extra would be from a month on.
 export const getExtra = (id: string, month: string): Promise<WorkedExtra> =>
@@ -43,3 +55,23 @@ export const saveSetting = (change: SaveSetting, key: string): Promise<{ version
   http.post("/api/payslips/setting", change, key);
 export const saveScale = (saving: SaveScale, key: string): Promise<{ version: number }> =>
   http.post("/api/payslips/scale", saving, key);
+
+// CU-26 ADR-0061 §4: the receipts, step by step.
+export const makeReceipts = (asked: MakeReceipts, key: string): Promise<{ ids: string[] }> =>
+  http.post("/api/payslips/receipts/make", asked, key);
+export const saveNews = (asked: SaveNews, key: string): Promise<SavedRef> =>
+  http.post("/api/payslips/receipt/news", asked, key);
+export const saveAmounts = (asked: SaveAmounts, key: string): Promise<SavedRef> =>
+  http.post("/api/payslips/receipt/amounts", asked, key);
+export const correctLine = (asked: CorrectLine, key: string): Promise<SavedRef> =>
+  http.post("/api/payslips/receipt/correct", asked, key);
+export const recalculate = (ref: ReceiptRef, key: string): Promise<SavedRef> =>
+  http.post("/api/payslips/receipt/recalculate", ref, key);
+export const sendToReview = (ref: ReceiptRef, key: string): Promise<SavedRef> =>
+  http.post("/api/payslips/receipt/review", ref, key);
+export const backToDraft = (ref: ReceiptRef, key: string): Promise<SavedRef> =>
+  http.post("/api/payslips/receipt/draft", ref, key);
+export const approveReceipt = (ref: ReceiptRef, key: string): Promise<SavedRef> =>
+  http.post("/api/payslips/receipt/approve", ref, key);
+export const deleteDraft = (ref: ReceiptRef, key: string): Promise<{ id: string }> =>
+  http.post("/api/payslips/receipt/delete", ref, key);

@@ -6,6 +6,7 @@ import type { MonthNews } from "../shared/monthTypes";
 import type { Corrections, ReceiptDetail, ReceiptLine, ReceiptRow } from "../shared/receiptViews";
 import type { MonthAmounts } from "../shared/settleMonth";
 import { totalsOf } from "../shared/totalsOf";
+import { askedAmounts, askedNews } from "../shared/askedMonth";
 import { numberText } from "./headingOf";
 import { isOutdated } from "./isOutdated";
 import type { StoredReceipt } from "./openReceipt";
@@ -62,17 +63,26 @@ export const readReceipts = async (db: Kysely<PayslipTables>): Promise<ReceiptRo
   return found.map(rowOf);
 };
 
-type Live = Pick<ReceiptDetail, "pending" | "missing" | "problems" | "isOutdated" | "hasHighDeductions">;
+type Live = Omit<
+  ReceiptDetail,
+  keyof ReceiptRow | "news" | "amounts" | "corrections" | "lines" | "totals" | "voidReason"
+>;
+const closed: Live = {
+  ...{ pending: [], missing: [], problems: [], askedNews: [], askedAmounts: [] },
+  ...{ isOutdated: false, hasHighDeductions: false },
+};
 
 const liveOf = async (db: Kysely<PayslipTables>, receipt: StoredReceipt): Promise<Live> => {
-  if (receipt.number !== null)
-    return { pending: [], missing: [], problems: [], isOutdated: false, hasHighDeductions: false };
+  if (receipt.number !== null) return closed;
   const worked = await workReceipt(db, receipt);
   const { settled, lines, missing, problems } = worked;
+  const amounts = JSON.parse(receipt.amounts) as MonthAmounts;
   return {
     ...{ pending: settled.pending.map(({ setting }) => setting), missing, problems },
     isOutdated: isOutdated(receipt.worked, worked),
     hasHighDeductions: lines !== null && hasHighDeductions(lines, settled.facts.concepts),
+    askedNews: askedNews(settled.facts),
+    askedAmounts: askedAmounts(settled.facts, { amounts, missing }),
   };
 };
 

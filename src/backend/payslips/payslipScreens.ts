@@ -7,9 +7,11 @@ import { firstOpenOf } from "@modules/payslip/server/openMonths";
 import { ordinaryMonth } from "@modules/payslip/server/ordinaryMonth";
 import { payslipRefusals } from "@modules/payslip/server/payslipRefusals";
 import { readBusinesses, readEmployees } from "@modules/payslip/server/readPeople";
+import { readReceipts } from "@modules/payslip/server/readReceipts";
 import { readRecord } from "@modules/payslip/server/readRecord";
 import { readScale } from "@modules/payslip/server/readScale";
 import { readSettings } from "@modules/payslip/server/readSettings";
+import { monthsToMake } from "@modules/payslip/server/waitingIn";
 import { agreementId } from "@modules/payslip/shared/agreementId";
 import type { StoredBusiness, StoredEmployee } from "@modules/payslip/shared/payrollViews";
 import { readerFor } from "@modules/payslip/shared/settingReader";
@@ -20,6 +22,7 @@ import type {
   EmployeeRow,
   PendingRow,
   PeopleData,
+  ReceiptsData,
   ScaleData,
 } from "@shared/payslips/types";
 import { payslipDb } from "./payslipWrite";
@@ -94,4 +97,14 @@ export const pendingRows = async (c: Context<AppEnv>, asked?: string): Promise<P
   return pending.map((datum) => ({
     ...{ ...datum, ownerName: names.get(datum.ownerId) ?? "Convenio de Empleados de Comercio" },
   }));
+};
+
+export const receiptsData = async (c: Context<AppEnv>): Promise<ReceiptsData> => {
+  const db = payslipDb(c);
+  const names = new Map((await readBusinesses(db)).map((one) => [one.id, one.tradeName ?? one.legalName]));
+  const receipts = await readReceipts(db);
+  return {
+    toMake: await monthsToMake(db, businessDay(c.var.clock())),
+    receipts: receipts.map((row) => ({ ...row, businessName: String(names.get(row.businessId)) })),
+  };
 };

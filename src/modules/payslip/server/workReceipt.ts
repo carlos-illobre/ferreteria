@@ -5,11 +5,12 @@ import type { Corrections, ReceiptLine } from "../shared/receiptViews";
 import type { MonthAmounts, SettledMonth } from "../shared/settleMonth";
 import { withIncomeTax } from "../shared/withIncomeTax";
 import type { SeenHeading } from "./headingOf";
+import { howText } from "../shared/howText";
 import type { StoredReceipt } from "./openReceipt";
 import { readHeading } from "./readHeading";
 import { settledMonthOf } from "./settledMonthOf";
 import type { PayslipTables } from "./tables";
-import { unitText } from "./unitText";
+import { unitText } from "../shared/unitText";
 
 export type Written = Pick<StoredReceipt, "employee_id" | "month" | "news" | "amounts" | "corrections">;
 
@@ -30,16 +31,23 @@ const centsOf = (corrections: Corrections): Record<string, number> =>
   Object.fromEntries(Object.entries(corrections).map(([line, { cents }]) => [line, cents]));
 
 export const workReceipt = async (db: Kysely<PayslipTables>, written: Written): Promise<WorkedReceipt> => {
-  const settled = await settledMonthOf(db, written.employee_id, {
-    month: written.month,
+  const { employee_id: employeeId, month } = written;
+  const settled = await settledMonthOf(db, employeeId, {
+    month,
     news: JSON.parse(written.news) as MonthNews,
     amounts: JSON.parse(written.amounts) as MonthAmounts,
     corrections: centsOf(JSON.parse(written.corrections) as Corrections),
   });
-  const { lines, missing, problems } = withIncomeTax(settled.facts);
+  const { facts } = settled;
+  const { lines, missing, problems } = withIncomeTax(facts);
+  const { heading, logo, category } = await readHeading(db, employeeId, facts);
   return {
     ...{ settled, missing: missing ?? [], problems: problems ?? [] },
-    ...(await readHeading(db, written.employee_id, settled.facts)),
-    lines: lines && lines.map((line) => ({ ...line, unit: unitText(settled.facts, line) })),
+    ...{ heading, logo },
+    lines:
+      lines &&
+      lines.map((line) => ({
+        ...{ ...line, unit: unitText(facts, line), how: howText({ facts, line, category }) },
+      })),
   };
 };

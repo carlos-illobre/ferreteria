@@ -60,6 +60,8 @@ rounded lines and is never rounded again.
   (`payslip_outdated`).
 - **Issuing** takes the next number of the business and the host's `today`, and keeps the sheet, the logo and the PDF. From then on
   only the signature and the voiding are written. It draws the PDF inside the host's transaction: if it fails, nothing is issued.
+- Each line says its «Unidad» (`unitText`) and where it comes from (`howText`); `askedNews` and `askedAmounts`, what to ask of a month.
+  `monthsToMake` (`server/`) is the months where somebody still waits for theirs.
 - `readReceipts`, `readReceipt` and `readReceiptPdf` read them. `openFromOf` is the first month whose data may change; `firstOpenOf`,
   the one data are asked for. `listPending` asks for each employee's in their own.
 - `sheetOf(facts, lines, heading)` (`server/`): the sheet from the worked lines. Use it: a sheet typed by hand can say another base.

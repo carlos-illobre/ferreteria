@@ -1,6 +1,6 @@
 // RF-RS-07 RF-RS-32 RF-RS-33: the top of the receipt: the business, the receipt's number, and the boxes with the data of the
 // employee, the job and the payment. It answers where it ends.
-import { formatMoney } from "./formatMoney";
+import { formatMoney } from "../shared/formatMoney";
 import type { PayslipSheet } from "./payslipSheet";
 import { inks, sheet, type Pen } from "./pen";
 

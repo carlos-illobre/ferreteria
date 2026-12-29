@@ -9,13 +9,22 @@ import type {
   StoredBusiness,
   StoredEmployee,
 } from "@modules/payslip/shared/payrollViews";
+import type { MonthToMake, ReceiptRow } from "@modules/payslip/shared/receiptViews";
 import type {
   changeEmailSchema,
+  correctLineSchema,
+  issueReceiptSchema,
+  makeReceiptsSchema,
+  markSignedSchema,
+  refSchema,
+  saveAmountsSchema,
   saveBusinessSchema,
   saveEmployeeSchema,
   saveLogoSchema,
+  saveNewsSchema,
   saveScaleSchema,
   saveSettingSchema,
+  voidReceiptSchema,
 } from "./schemas";
 
 export interface PeopleData {
@@ -51,6 +60,13 @@ export interface BusinessDetail {
   settings: SettingView[];
 }
 
+// RF-RS-43: every receipt, last month first.
+export interface ReceiptsData {
+  // «Hacer los de diciembre»: the months that lack some.
+  toMake: MonthToMake[];
+  receipts: (ReceiptRow & { businessName: string })[];
+}
+
 export interface SavedRef {
   id: string;
   version: number;
@@ -62,3 +78,11 @@ export type ChangeEmail = InferOutput<typeof changeEmailSchema>;
 export type SaveLogo = InferOutput<typeof saveLogoSchema>;
 export type SaveSetting = InferOutput<typeof saveSettingSchema>;
 export type SaveScale = InferOutput<typeof saveScaleSchema>;
+export type ReceiptRef = InferOutput<typeof refSchema>;
+export type MakeReceipts = InferOutput<typeof makeReceiptsSchema>;
+export type SaveNews = InferOutput<typeof saveNewsSchema>;
+export type SaveAmounts = InferOutput<typeof saveAmountsSchema>;
+export type CorrectLine = InferOutput<typeof correctLineSchema>;
+export type IssueReceipt = InferOutput<typeof issueReceiptSchema>;
+export type MarkSigned = InferOutput<typeof markSignedSchema>;
+export type VoidReceipt = InferOutput<typeof voidReceiptSchema>;

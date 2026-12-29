@@ -10,6 +10,8 @@ export const screenNames: Readonly<Record<string, string>> = {
   "/customer/:id": "Cliente",
   "/customers": "Clientes",
   "/expenses": "Costos fijos",
+  "/payslips": "Recibos de sueldo",
+  "/payslip/:id": "Recibo de sueldo",
   "/employees": "Empleados",
   "/employee/:id": "Empleado",
   "/business": "Comercio",

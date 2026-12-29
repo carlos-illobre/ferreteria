@@ -6,17 +6,23 @@ import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 
 export interface PayrollSaving {
-  // What the notice says if it could not be saved, and once it was.
+  // What the notice says if it could not be saved, and once it was; null, it is seen on the screen.
   failed: string;
-  saved: string;
+  saved: string | null;
   reload: () => void;
 }
 
 const refusals = new Map([
   ["payslip_changed", "Otra persona lo cambió recién. Así quedó."],
-  ["payslip_pending", "Primero hay que confirmar lo demás que decide ese importe."],
+  ["payslip_pending", "Primero hay que completar o confirmar lo que falta."],
   ["payslip_tax_id_taken", "Ya hay otro con ese número."],
   ["payslip_month_issued", "Ese mes ya tiene un recibo emitido."],
+  ["payslip_wrong_step", "Alguien ya lo pasó a otro estado. Así quedó."],
+  ["payslip_outdated", "Los datos cambiaron después de calcularlo: hay que calcularlo de nuevo."],
+  ["payslip_impossible", "Eso no puede ser en ese mes."],
+  ["payslip_net_below_zero", "Los descuentos son más que lo que cobra."],
+  ["payslip_month_out", "De ese mes no se hacen recibos acá."],
+  ["payslip_not_found", "Ya no está."],
   ["payslip_logo_refused", "Ese logo no se puede usar. Probá con otra imagen."],
 ]);
 const refusalOf = (error: unknown): string | undefined =>
@@ -35,8 +41,9 @@ export const savePayroll = (
         return said;
       },
     );
-    showToast({ text: refusal ?? saved, isOk: refusal === null });
+    const text = refusal ?? saved;
+    if (text !== null) showToast({ text, isOk: refusal === null });
     reload();
   };
-  return saveOrRetry(attempt, { text: failed, retriedText: saved });
+  return saveOrRetry(attempt, { text: failed, retriedText: saved ?? "Se guardó" });
 };

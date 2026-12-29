@@ -3697,9 +3697,9 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **Pruebas:** cada paso que no corresponde se rechaza; dos emisiones a la vez dan un solo recibo vigente y números seguidos;
   la fecha la pone el servidor; un emitido no cambia al cambiar lo demás; el PDF que falla no emite.
 
-**RS8 · Rutas, permisos y actividad** (RF-RS-41, RF-RS-45, RF-RS-46, RF-RS-48 a RF-RS-50, RF-RS-52; ADR-0061 §7) — L · en curso
-- **Está hecho** lo de los datos: comercios, empleados, escala y lo que completa el contador, con los tres permisos. **Falta** lo de
-  los recibos.
+**RS8 · Rutas, permisos y actividad** (RF-RS-41, RF-RS-45, RF-RS-46, RF-RS-48 a RF-RS-50, RF-RS-52; ADR-0061 §7) — L · hecha
+- **Van con RS11,** cuando la sección está en el menú: el aviso de «Copias de seguridad» (RF-RS-50) y lo de Privacidad (RF-RS-52). Antes
+  contarían datos que nadie puede cargar.
 - **Depende de:** RS5 y RS7 (lo de los datos, solo de RS6).
 - **Dueña de:** `src/backend/payslips/`, los tres permisos (también en `permisos.md`), los tipos de Actividad con lo
   personal tapado, las copias (`backup/tableKinds`), el aviso de «Copias de seguridad» y Privacidad.
@@ -3708,16 +3708,15 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **Cambio visible:** Roles y «Copias de seguridad», como en lo aprobado.
 
 **RS9 · Empleados, Comercio y Escala** (RF-RS-01, RF-RS-07 a RF-RS-11, RF-RS-21, RF-RS-56, RF-RS-59) — L · hecha
-- **Queda para después:** «Lo que falta completar» se abre desde Empleados hasta que esté
-  la pestaña Recibos, que va primera (RS10).
-- **Para RS10:** los datos se leen y se completan para el primer mes sin recibo. Desde un recibo, la lista de lo que falta se pide con su
-  mes (`/pending/:month`).
-- **Al mostrar la sección en el menú (RS11):** sacar `isUnlisted` de `app/payrollSection.ts` y el nombre de `shared/roles/comingGroups.ts`.
+- **Al mostrar la sección en el menú (RS11):** sacar `isUnlisted` de `app/payrollSection.ts` y el nombre de `shared/roles/comingGroups.ts`; el
+  aviso de «Copias de seguridad» y lo de Privacidad (RS8).
 - **Depende de:** RS8.
 - **Dueña de:** las tres pestañas y elegir la categoría, en computadora y celular.
 - **Pruebas:** visuales de lo aprobado; de punta a punta, cargar un comercio con su logo y un empleado.
 
-**RS10 · El recibo del mes y el contador** (RF-RS-02, RF-RS-03, RF-RS-13, RF-RS-16, RF-RS-24 a RF-RS-27, RF-RS-60 a RF-RS-62) — L · pendiente
+**RS10 · El recibo del mes y el contador** (RF-RS-02, RF-RS-03, RF-RS-13, RF-RS-16, RF-RS-24 a RF-RS-27, RF-RS-60 a RF-RS-62) — L · hecha
+- **Queda para RS11:** el buscador, los filtros y la columna del correo del historial. Un recibo emitido se abre con sus renglones, sin
+  acciones, hasta que esté su hoja. Las rutas de emitir, firmar y anular ya están.
 - **Depende de:** RS9.
 - **Dueña de:** el borrador, «Qué pasó en el mes», lo que falta completar, corregir y aprobar.
 - **Pruebas:** visuales; de punta a punta, dos cuentas: una prepara y la otra completa, corrige y aprueba.

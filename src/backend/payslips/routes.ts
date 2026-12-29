@@ -29,6 +29,7 @@ import {
 } from "@shared/payslips/schemas";
 import type { SavedRef } from "@shared/payslips/types";
 import { businessDetail, employeeData, pendingRows, peopleData, scaleData } from "./payslipScreens";
+import { receiptRoutes } from "./receiptRoutes";
 import { payslipDb, payslipWrite } from "./payslipWrite";
 
 const business = { edits: ["payslip_business"] };
@@ -59,6 +60,7 @@ const save = async (
 };
 
 export const routes = new Hono<AppEnv>()
+  .route("/", receiptRoutes)
   .get("/people", allow("payroll.review"), async (c) => c.json(await peopleData(c)))
   .get("/employee/:id", allow("payroll.review"), async (c) =>
     c.json(await employeeData(c, c.req.param("id"))),

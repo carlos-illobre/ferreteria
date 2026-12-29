@@ -1,15 +1,12 @@
 // RF-RS-07 RF-RS-32 RF-RS-33: the texts of a receipt's sheet, from the business, the employee and the data of the month.
 import type { Selectable } from "kysely";
 import { fullYears } from "../shared/fullYears";
+import { monthName } from "../shared/monthName";
 import type { MonthFacts } from "../shared/monthTypes";
 import type { Payment } from "../shared/receiptSchemas";
 import type { SheetHeading } from "./sheetOf";
 import type { PayslipTables } from "./tables";
 
-const monthNames = [
-  ...["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio"],
-  ...["Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
-];
 const dayText = (day: string): string => day.split("-").toReversed().join("/");
 const monthText = (month: string): string => `${month.slice(5)}/${month.slice(0, 4)}`;
 const hoursText = (hours: number): string => `${String(hours).replace(".", ",")} horas por semana`;
@@ -42,6 +39,7 @@ export interface Issuing {
 
 export const headingOf = ({ business, employee, category, bank, facts }: HeadingFacts): SeenHeading => {
   const { month, employment } = facts;
+  const name = monthName(month);
   return {
     ...{ paidAt: business.payment_place ?? business.address, bank },
     business: {
@@ -55,7 +53,7 @@ export const headingOf = ({ business, employee, category, bank, facts }: Heading
       category: `${category} · Empleados de Comercio, CCT 130/75`,
       hours: hoursText(employment.hours),
     },
-    ...{ month: String(monthNames[Number(month.slice(5)) - 1]), year: month.slice(0, 4) },
+    ...{ month: `${name.charAt(0).toUpperCase()}${name.slice(1)}`, year: month.slice(0, 4) },
   };
 };
 

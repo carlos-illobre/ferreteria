@@ -48,7 +48,7 @@ describe("saving", () => {
 
   it.each([
     ["payslip_changed", "Otra persona lo cambió recién. Así quedó."],
-    ["payslip_pending", "Primero hay que confirmar lo demás que decide ese importe."],
+    ["payslip_pending", "Primero hay que completar o confirmar lo que falta."],
     ["payslip_tax_id_taken", "Ya hay otro con ese número."],
     ["payslip_month_issued", "Ese mes ya tiene un recibo emitido."],
     ["payslip_logo_refused", "Ese logo no se puede usar. Probá con otra imagen."],

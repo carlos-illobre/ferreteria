@@ -1,7 +1,7 @@
 // RF-RS-16: the «Unidad» of a line in words: «11,00 %», «15 días», «1,5 h», «1/12».
-import { daysWorked } from "../shared/daysWorked";
-import type { Form, MonthFacts, WorkedLine } from "../shared/monthTypes";
-import { valueAt } from "../shared/valueAt";
+import { daysWorked } from "./daysWorked";
+import type { Form, MonthFacts, WorkedLine } from "./monthTypes";
+import { valueAt } from "./valueAt";
 import { formatMoney } from "./formatMoney";
 
 const inDays = (days: number): string => (days === 1 ? "1 día" : `${days} días`);

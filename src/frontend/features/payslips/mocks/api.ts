@@ -13,9 +13,11 @@ import { type OwnerKind, settingIds, settings } from "@modules/payslip/shared/se
 import { scaleIn } from "@modules/payslip/shared/settledValues";
 import { settleMonth } from "@modules/payslip/shared/settleMonth";
 import { totalsOf } from "@modules/payslip/shared/totalsOf";
+import type { SavedRef } from "@shared/payslips/types";
 import type * as real from "../api";
 import logo from "./logo.png";
 import { month, payroll, recordOf } from "./payroll";
+import { detailOf, type MockReceipt, newReceipt, receipts } from "./receipts";
 
 const news = {
   ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
@@ -164,4 +166,59 @@ export const saveScale: typeof real.saveScale = async ({ seen, content }) => {
   const version = (seen ?? 0) + 1;
   payroll.scales = [...payroll.scales, { version, content, savedAt: "2026-12-11T13:00:00.000Z" }];
   return { version };
+};
+
+const receiptAt = (id: string): MockReceipt => found(receipts.all, id);
+const businessNameOf = (id: string): string => String(found(payroll.businesses, id).tradeName);
+const isMade = (employeeId: string, made: string): boolean =>
+  receipts.all.some((one) => one.employeeId === employeeId && one.month === made);
+const january = "2027-01";
+
+export const getReceipts: typeof real.getReceipts = async () => {
+  const { length: count } = payroll.employees.filter(({ id }) => !isMade(id, january));
+  return {
+    toMake: count > 0 ? [{ month: january, count }] : [],
+    receipts: receipts.all
+      .map(detailOf)
+      .map((row) => ({ ...row, businessName: businessNameOf(row.businessId) })),
+  };
+};
+export const getReceipt: typeof real.getReceipt = async (id) => detailOf(receiptAt(id));
+
+export const makeReceipts: typeof real.makeReceipts = async ({ month: asked }) => {
+  const waiting = payroll.employees.filter(({ id }) => !isMade(id, asked));
+  const made = waiting.map(({ id }) => newReceipt(nextId(), id, { month: asked }));
+  receipts.all = [...made, ...receipts.all];
+  return { ids: made.map(({ id }) => id) };
+};
+
+const change = ({ id, seen }: { id: string; seen: number }, changes: Partial<MockReceipt>): SavedRef => {
+  const version = seen + 1;
+  receipts.all = receipts.all.map((one) => (one.id === id ? { ...one, ...changes, version } : one));
+  return { id, version };
+};
+// What is changed after it was sent has to be looked at again.
+const written = (ref: { id: string; seen: number }, changes: Partial<MockReceipt>): SavedRef =>
+  change(ref, { ...changes, status: receiptAt(ref.id).status === "draft" ? "draft" : "review" });
+
+export const saveNews: typeof real.saveNews = async ({ news: asked, ...ref }) =>
+  written(ref, { news: asked });
+export const saveAmounts: typeof real.saveAmounts = async ({ amounts, ...ref }) =>
+  written(ref, { amounts: amounts as MockReceipt["amounts"] });
+export const correctLine: typeof real.correctLine = async ({
+  correction: { line, written: fix },
+  ...ref
+}) => {
+  const others = Object.entries(receiptAt(ref.id).corrections).filter(([id]) => id !== line);
+  const by = { by: "user", at: "2026-12-11T13:00:00.000Z" };
+  const corrections = Object.fromEntries([...others, ...(fix ? [[line, { ...fix, ...by }] as const] : [])]);
+  return written(ref, { corrections });
+};
+export const recalculate: typeof real.recalculate = async (ref) => written(ref, {});
+export const sendToReview: typeof real.sendToReview = async (ref) => change(ref, { status: "review" });
+export const backToDraft: typeof real.backToDraft = async (ref) => change(ref, { status: "draft" });
+export const approveReceipt: typeof real.approveReceipt = async (ref) => change(ref, { status: "approved" });
+export const deleteDraft: typeof real.deleteDraft = async ({ id }) => {
+  receipts.all = receipts.all.filter((one) => one.id !== id);
+  return { id };
 };

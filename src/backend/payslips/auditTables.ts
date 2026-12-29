@@ -1,8 +1,21 @@
 // What Actividad keeps of the tables of Recibos de sueldo (RF-RS-48, ADR-0061 §7): that something changed, and since which month; never an
 // amount, a CUIL, a mail nor a name.
 import type { AuditTablesFile } from "@backend/app/auditTables";
+import { monthName } from "@modules/payslip/shared/monthName";
+import type { ReceiptStatus } from "@modules/payslip/shared/receiptSteps";
 
 const written = ["updated_at", "updated_by"];
+const monthOf = (month: string): string => `${monthName(month)} de ${month.slice(0, 4)}`;
+
+const statusNames: Record<ReceiptStatus, string> = {
+  ...{
+    draft: "Borrador",
+    review: "Para revisar",
+    approved: "Aprobado",
+    issued: "Emitido",
+    voided: "Anulado",
+  },
+};
 
 export const auditTables: AuditTablesFile["auditTables"] = {
   payslip_business: {
@@ -57,5 +70,35 @@ export const auditTables: AuditTablesFile["auditTables"] = {
     ignore: ["saved_at", "saved_by"],
     personal: ["content"],
     notPersonal: ["version"],
+  },
+  payslip_receipt: {
+    key: ["id"],
+    names: {
+      table: "Recibo de sueldo",
+      fields: {
+        ...{ id: "Recibo", employee_id: "Empleado", business_id: "Comercio", month: "Mes", kind: "Tipo" },
+        ...{ status: "Estado", replaces_id: "Reemplaza a", news: "Qué pasó en el mes" },
+        ...{ amounts: "Importes que se escriben", corrections: "Correcciones", worked: "Cálculo" },
+        ...{ number: "Número", issued_on: "Fecha de emisión", sheet: "Hoja", logo: "Logo", pdf: "PDF" },
+        ...{ signed_on: "Firmado el", void_reason: "Motivo", voided_pdf: "PDF anulado", version: "Versión" },
+      },
+    },
+    values: { status: statusNames, kind: { monthly: "Mensual" } },
+    // The number is the receipt's, not the person's.
+    targetsOf: (row) => [
+      { kind: "employee", id: String(row["employee_id"]), name: null },
+      { kind: "payslipMonth", id: String(row["month"]), name: monthOf(String(row["month"])) },
+      ...(typeof row["number"] === "number"
+        ? [{ kind: "payslipNumber", id: String(row["id"]), name: `N.º ${row["number"]}` }]
+        : []),
+    ],
+    ignore: [...written, "approved_at", "approved_by", "issued_at", "issued_by", "voided_at", "voided_by"],
+    personal: [
+      ...["news", "amounts", "corrections", "worked", "sheet", "logo", "pdf", "void_reason", "voided_pdf"],
+    ],
+    notPersonal: [
+      ...["id", "employee_id", "business_id", "month", "kind", "status", "replaces_id", "number"],
+      ...["issued_on", "signed_on", "version"],
+    ],
   },
 };

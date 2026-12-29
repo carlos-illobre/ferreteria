@@ -1,7 +1,14 @@
 // The contract of Recibos de sueldo (CU-26, ADR-0028 §3): what the client sends, checked by the server. What each datum takes is
 // the payslip module's.
 import * as v from "valibot";
-import { monthSchema } from "@modules/payslip/shared/amountSchemas";
+import { daySchema, monthSchema } from "@modules/payslip/shared/amountSchemas";
+import {
+  correctionSchema,
+  monthAmountsSchema,
+  newsSchema,
+  paymentSchema,
+  reasonSchema,
+} from "@modules/payslip/shared/receiptSchemas";
 import { businessSchema, emailSchema, employeeSchema } from "@modules/payslip/shared/peopleSchemas";
 import { scaleSchema } from "@modules/payslip/shared/scaleContent";
 import { type SettingId, settings } from "@modules/payslip/shared/settings";
@@ -36,3 +43,14 @@ export const saveSettingSchema = v.object({
   // Bounded here as any of them; the module checks it as its own datum's.
   content: v.union(contentSchemas),
 });
+
+// CU-26 ADR-0061 §4: the receipts. Each step takes the version on the screen.
+export const refSchema = v.object(ref);
+// employeeId: only theirs, in place of a voided one.
+export const makeReceiptsSchema = v.object({ month: monthSchema, employeeId: v.optional(idSchema) });
+export const saveNewsSchema = v.object({ ...ref, news: newsSchema });
+export const saveAmountsSchema = v.object({ ...ref, amounts: monthAmountsSchema });
+export const correctLineSchema = v.object({ ...ref, correction: correctionSchema });
+export const issueReceiptSchema = v.object({ ...ref, payment: paymentSchema });
+export const markSignedSchema = v.object({ ...ref, signedOn: v.nullable(daySchema) });
+export const voidReceiptSchema = v.object({ ...ref, reason: reasonSchema });

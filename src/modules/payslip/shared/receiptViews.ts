@@ -5,8 +5,8 @@ import type { ReceiptStatus } from "./receiptSteps";
 import type { MonthAmounts } from "./settleMonth";
 import type { PayslipTotals } from "./types";
 
-// A line with its «Unidad» in words.
-export type ReceiptLine = WorkedLine & { unit: string };
+// A line with its «Unidad» and where it comes from, in words.
+export type ReceiptLine = WorkedLine & { unit: string; how: string };
 
 export interface Correction {
   cents: number;
@@ -48,6 +48,15 @@ export interface ReceiptDetail extends ReceiptRow {
   problems: FactProblem[];
   // The data changed since it was worked out: it has to be worked out again (CU-26).
   isOutdated: boolean;
+  // What is asked of the month, in order; of an issued one, nothing.
+  askedNews: (keyof MonthNews)[];
+  askedAmounts: (keyof MonthAmounts)[];
   // RF-RS-19: what the law does not order takes more than 20 %.
   hasHighDeductions: boolean;
+}
+
+export interface MonthToMake {
+  month: Month;
+  // How many wait for theirs.
+  count: number;
 }
