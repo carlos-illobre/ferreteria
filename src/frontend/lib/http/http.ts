@@ -68,6 +68,15 @@ const commonHeaders = (): Record<string, string> => {
 // the browser caps what keepalive requests carry (64 KB), which a photo may pass.
 const isHidden = (): boolean => typeof document !== "undefined" && document.visibilityState === "hidden";
 
+const noAnswer = (): void => {
+  httpMetrics.failed(Date.now());
+  httpSettings.contact?.onSilence();
+};
+const answered = ({ headers }: Response): void => {
+  httpMetrics.answered();
+  httpSettings.contact?.onAnswer(headers.get("Date"));
+};
+
 const request = async <T>(path: string, sent: Sent): Promise<T> => {
   const { method, headers, body = null, keepalive } = sent;
   const started = performance.now();
@@ -80,11 +89,11 @@ const request = async <T>(path: string, sent: Sent): Promise<T> => {
     cache: "no-store",
     headers: { ...commonHeaders(), ...headers },
   }).catch((error: unknown) => {
-    httpMetrics.failed(Date.now());
+    noAnswer();
     throw new HttpError({ kind: "offline", status: 0, code: null, message: String(error), isUnsent });
   });
-  if (isDown(response.status)) httpMetrics.failed(Date.now());
-  else httpMetrics.answered();
+  if (isDown(response.status)) noAnswer();
+  else answered(response);
   if (!response.ok) return failed(path, sent, response);
   httpMetrics.add(timeNames[method], performance.now() - started);
   // Every answer is JSON (CONVENTIONS «Backend»): an action never answers an empty 204.

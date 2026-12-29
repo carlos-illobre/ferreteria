@@ -13,6 +13,8 @@ export interface OpenSaleLine {
   unitCostE4: number;
   // The supplier's discount that cost has, in hundredths of a percent; null: recorded before it was kept, the product's own.
   costDiscountE2: number | null;
+  // The person accepted the one Vender offers (RF-PR-08).
+  isDiscountAccepted: boolean;
   markupE2: number | null;
   isManualPrice: boolean;
 }
@@ -86,6 +88,7 @@ export const openSales = async (db: Db, customerId: string | null): Promise<Open
         unitCostE4: line.unit_cost_e4,
         // Recorded before the usual one was kept: the one that came.
         costDiscountE2: line.cost_discount_e2 ?? line.supplier_discount_e2,
+        isDiscountAccepted: line.supplier_discount_e2 !== null,
         markupE2: line.markup_e2,
         isManualPrice: line.is_manual_price === 1,
       }))

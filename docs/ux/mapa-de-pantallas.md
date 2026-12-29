@@ -96,7 +96,7 @@
 - **Acciones:** «Volver al ingreso» · sol y luna.
 
 ### P-02 Productos
-- **Muestra:** buscador con foco listo; resultados con la foto de cada producto y el **precio de lista
+- **Muestra:** buscador con foco listo, que busca y ordena como el de Vender (RF-VE-14); resultados con la foto de cada producto y el **precio de lista
   del proveedor** (RF-LP-17); al elegir uno, su ficha con el precio de venta y la fórmula.
 - **Acciones:** **Agregar a la venta** (abre P-04 con el producto) · ver detalle (P-03) · escanear.
 - **Estados:** sin listas importadas (invita a ir a P-12) · sin resultados · código desconocido (asociar).
@@ -399,7 +399,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-33 | P-01 | «Registrar la huella» justo después de entrar con Google |
 | RF-AU-01 a RF-AU-17, RF-AU-20 a RF-AU-22 | Sin pantalla | Cada acción de una persona queda registrada en el servidor |
 | RF-AU-18, RF-AU-19 | P-21, P-16 | Lista con filtros, detalle con Quién, Qué, Cuándo, Dónde y Por qué, «Revisar el registro»; en P-16, cuánto se guarda |
-| RF-RS-01 a RF-RS-63 | P-27, P-28, P-29, P-20, P-16 | Historial, recibo, datos y escala; los tres permisos; el aviso de las copias |
+| RF-RS-01 a RF-RS-66 | P-27, P-28, P-29, P-20, P-16 | Historial, recibo, datos y escala; los tres permisos; el aviso de las copias |
 | RF-CR-01 a RF-CR-14 | P-23, P-28 | El Gmail del negocio; «Mandar por correo» y sus estados |
 | RF-PN-01 a RF-PN-12, RF-PN-16 a RF-PN-18 | P-24 | Lista, visor y editor de diagramas; versiones, bajar y traer; en el celular, con gestos |
 | RF-PN-13 | P-16 | Números de los diagramas en los parámetros |

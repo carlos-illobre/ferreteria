@@ -18,12 +18,16 @@ export const failures: HttpErrorKind[] = ["saveFailed", "sessionExpired", "offli
 export const navigate = vi.fn();
 
 export const muteSaves = (): void => {
-  const answer = async (order: Order | string): Promise<Order> => order as Order;
+  const answer = async (order: unknown): Promise<Order> => order as Order;
   vi.mocked(api.saveDraft).mockImplementation(answer);
   vi.mocked(api.saveSent).mockImplementation(answer);
   vi.mocked(api.saveStatus).mockImplementation(answer);
   vi.mocked(api.deleteOrder).mockResolvedValue();
 };
+
+// The changes of state sent, in order: which order, from what and to what.
+export const statusSent = (): string[][] =>
+  vi.mocked(api.saveStatus).mock.calls.map(([{ orderId, from, to }]) => [orderId, from, to]);
 
 export const loadedOrders = async (): Promise<OrdersStore> => {
   const { settings, orders, suggestions } = structuredClone(await api.getOrdersData());

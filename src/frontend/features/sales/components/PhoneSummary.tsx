@@ -8,6 +8,7 @@ import { soldDigital, soldTotal, soldWith } from "@shared/sales/cashTotals";
 import type { CashClose, SalesDay } from "@shared/sales/types";
 import { useSales } from "../useSales";
 import { DayBar } from "./DayBar";
+import { LateNotice } from "./LateNotice";
 import { PhoneMore } from "./PhoneMore";
 import styles from "./SalesPhone.module.css";
 
@@ -41,6 +42,7 @@ export const PhoneSummary = (): JSX.Element => {
       <Hero label={day.pastLabel ? "Vendido ese día" : "Vendido hoy"} note={<State day={day} />}>
         <CountUp value={soldTotal(day.sales)} />
       </Hero>
+      <LateNotice />
       <Stats class={styles.stats}>
         <Stat class={styles.stat} label="Efectivo">
           {formatMoney(soldWith(day.sales, "cash"))}

@@ -12,6 +12,7 @@ const { E2E_NO_ROLES_TOKEN, E2E_NO_ROLES_EMAIL, E2E_CONFIRMED_TOKEN, E2E_CONFIRM
   process.env;
 const { E2E_OWNER_EMAIL, E2E_OWNER_TOKEN, E2E_OWNER_PHONE_TOKEN, E2E_OWNER_OLD_PHONE_TOKEN } = process.env;
 const { E2E_PROCESSES_VIEW_TOKEN, E2E_PROCESSES_EDIT_TOKEN } = process.env;
+const { E2E_PAYROLL_TOKEN, E2E_ACCOUNTANT_TOKEN } = process.env;
 const { E2E_SLOW_LEAVER_TOKEN, E2E_OFFLINE_LEAVER_TOKEN } = process.env;
 const {
   E2E_SALE_LEAVER_TOKEN,
@@ -20,6 +21,7 @@ const {
   E2E_LOSER_TOKEN,
   E2E_BACK_TOKEN,
 } = process.env;
+const { E2E_OFFLINE_SELLER_TOKEN, E2E_CUT_LEAVER_TOKEN } = process.env;
 const { E2E_LEAVING_EMAIL, E2E_LEAVING_PHONE_TOKEN } = process.env;
 const { E2E_OWNER_ONLY_TOKEN, E2E_OWNER_ONLY_EMAIL } = process.env;
 const now = new Date(E2E_NOW);
@@ -142,7 +144,7 @@ await db
   .execute();
 // RF-PN-12: two more invented accounts, of Procesos only (no other test uses them; adminPartial adds the seventh):
 // the eighth may only look at the diagrams, the ninth may also change them but not delete them.
-const processRoles = [
+const ownRoles = [
   { n: 8, name: "Mira procesos", permissions: ["processes.view"], token: E2E_PROCESSES_VIEW_TOKEN },
   {
     n: 9,
@@ -150,10 +152,13 @@ const processRoles = [
     permissions: ["processes.view", "processes.edit"],
     token: E2E_PROCESSES_EDIT_TOKEN,
   },
+  // RF-RS-45: and one that loads people and fills in what the salaries need (payslips.spec.ts only).
+  { n: 20, name: "Sueldos", permissions: ["payroll.review", "payroll.manage"], token: E2E_PAYROLL_TOKEN },
+  { n: 21, name: "Contador", permissions: ["payroll.review"], token: E2E_ACCOUNTANT_TOKEN },
 ];
-for (const { n, name, permissions, token } of processRoles) {
-  const userId = `00000000-0000-7000-8000-00000000090${n}`;
-  const roleId = `00000000-0000-7000-8000-00000000095${n}`;
+for (const { n, name, permissions, token } of ownRoles) {
+  const userId = `00000000-0000-7000-8000-000000000${900 + n}`;
+  const roleId = `00000000-0000-7000-8000-000000000${950 + n}`;
   await db
     .insertInto("authorized_user")
     .values({ id: userId, email: `usuario${n}@ejemplo.com`, created_at: now.toISOString() })
@@ -215,7 +220,16 @@ await db
     session(E2E_LOSER_TOKEN, 0, "computer", weekLater),
     session(E2E_BACK_TOKEN, 0, "computer", weekLater),
     session(E2E_UNSENT_LEAVER_TOKEN, 0, "computer", weekLater),
+    // CU-25: offlineDay.spec.ts and offlineOpen.spec.ts only.
+    session(E2E_CUT_LEAVER_TOKEN, 0, "computer", weekLater),
+    session(E2E_OFFLINE_SELLER_TOKEN, 0, "computer", weekLater),
   ])
+  .execute();
+// RF-SC-02: everybody sells as published, without the function; the offline tests switch it on (offlineChoice.ts).
+const everybody = await db.selectFrom("authorized_user").select("id").execute();
+await db
+  .insertInto("user_offline")
+  .values(everybody.map(({ id }) => ({ user_id: id, is_on_computer: 0, updated_at: now.toISOString() })))
   .execute();
 // ADR-0047 §9 RF-US-21: the notice a start leaves when it gives the owner's account SuperAdministrador back.
 const { openNotice } = await load("/src/backend/app/openNotice.ts");

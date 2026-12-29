@@ -74,7 +74,7 @@ describe("closing it (RF-VE-09)", () => {
     const store = await loaded();
     myPermissions.value = new Set(["sales.view", "cash.manage"]);
     store.closeCash(
-      { time: "19:05", by: "x", differences: [{ paymentMethod: "cash", amount: -2000 }] },
+      { time: "19:05", by: "x", differences: [{ paymentMethod: "cash", amount: -2000 }], late: null },
       navigate,
     );
     myPermissions.value = null;
@@ -84,7 +84,7 @@ describe("closing it (RF-VE-09)", () => {
 
   it("RF-VE-09: everything matched, it says so", async () => {
     const store = await loaded();
-    store.closeCash({ time: "19:05", by: "x", differences: [] }, () => undefined);
+    store.closeCash({ time: "19:05", by: "x", differences: [], late: null }, () => undefined);
     expect(lastToast()?.text).toBe("Caja cerrada · todo coincidió");
   });
 
@@ -109,7 +109,7 @@ describe("closing it (RF-VE-09)", () => {
 
   it("RNF-08: «Deshacer» leaves it open again and the server is told", async () => {
     const store = await loaded();
-    store.closeCash({ time: "19:05", by: "x", differences: [] }, () => undefined);
+    store.closeCash({ time: "19:05", by: "x", differences: [], late: null }, () => undefined);
     lastToast()?.onUndo?.();
     await vi.advanceTimersByTimeAsync(0);
     expect(store.day.value.close).toBeNull();
@@ -119,7 +119,7 @@ describe("closing it (RF-VE-09)", () => {
   it.each(failures)("RF-GE-05: the server not told (%s), «Reintentar» tells it", async (kind) => {
     const store = await loaded();
     vi.mocked(api.reopenCash).mockRejectedValueOnce(httpFailure(kind));
-    store.closeCash({ time: "19:05", by: "x", differences: [] }, () => undefined);
+    store.closeCash({ time: "19:05", by: "x", differences: [], late: null }, () => undefined);
     undo();
     await vi.advanceTimersByTimeAsync(0);
     expect(lastToast()?.text).toBe("No se pudo volver a abrir la caja");
@@ -133,7 +133,11 @@ describe("«Ver el cierre»", () => {
     ["RF-VE-12: another day's", "Jueves 10/12", "Cierre del 10/12 a las 19:05 · lo contó Ana"],
   ])("%s", async (_, pastLabel, text) => {
     const store = await loaded();
-    store.day.value = { ...store.day.value, pastLabel, close: { time: "19:05", by: "Ana", differences: [] } };
+    store.day.value = {
+      ...store.day.value,
+      pastLabel,
+      close: { time: "19:05", by: "Ana", differences: [], late: null },
+    };
     store.showClose();
     expect(lastToast()?.text).toBe(text);
   });
@@ -148,7 +152,7 @@ describe("«Ver el cierre»", () => {
 describe("the cash register's button (RF-US-22)", () => {
   it("RF-US-22: opening and closing it ask for «Caja»; how it was closed, only for seeing the sales", async () => {
     const { day } = await loaded();
-    const closed = { ...day.value, close: { time: "19:05", by: "Ana", differences: [] } };
+    const closed = { ...day.value, close: { time: "19:05", by: "Ana", differences: [], late: null } };
     myPermissions.value = new Set(["sales.view"]);
     expect([hasCashButton(day.value), hasCashButton(closed)]).toEqual([false, true]);
     myPermissions.value = new Set(["sales.view", "cash.manage"]);

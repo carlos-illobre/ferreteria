@@ -35,7 +35,7 @@ const idOf = (name: string): string =>
 
 export const getRolesData = async (): Promise<RolesData> => ({ roles: mockRoles.map(withPeople) });
 
-export const saveRole = async (edit: RoleEdit): Promise<RoleSaved> => {
+export const saveRole: (edit: RoleEdit, key: string) => Promise<RoleSaved> = async (edit) => {
   if (edit.id === "deposito") otherEdit();
   const role = current(edit.id);
   if (edit.id && (!role || role.version !== edit.version))
@@ -47,7 +47,7 @@ export const saveRole = async (edit: RoleEdit): Promise<RoleSaved> => {
 };
 
 // RF-US-25: whoever had it loses it.
-export const deleteRole = async ({ id, version }: Role): Promise<RoleSaved> => {
+export const deleteRole: (sent: Role, key: string) => Promise<RoleSaved> = async ({ id, version }) => {
   if (id === "deposito") otherEdit();
   const role = current(id);
   if (!role || role.version !== version)

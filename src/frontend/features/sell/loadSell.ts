@@ -4,10 +4,10 @@
 import type { Signal } from "@preact/signals";
 import { deviceRows, syncCatalog } from "@domain/DeviceCatalog/deviceCatalog";
 import type { Product } from "@shared/sell/types";
-import { getSellData } from "./api";
 import { createSell } from "./createSell";
 import { keptSale, type KeptSale } from "./keptSale";
 import type { SellStore } from "./SellContext";
+import { sellDataNow } from "./sellDataNow";
 import { sellActions } from "./sellActions";
 import { takeProductToAdd } from "./takeProductToAdd";
 
@@ -21,7 +21,7 @@ const isPlacing = (kept: KeptSale | null, addId: string | null): boolean =>
 
 export const loadSell = async (): Promise<SellStore> => {
   const addId = takeProductToAdd();
-  const data = await getSellData();
+  const data = await sellDataNow();
   const kept = keptSale();
   if (isPlacing(kept, addId) && deviceRows.value.length === 0) await syncCatalog();
   const sell = createSell(data, deviceRows as Signal<Product[]>, knownLines(kept));

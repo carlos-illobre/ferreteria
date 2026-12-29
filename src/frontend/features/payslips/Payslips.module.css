@@ -1,0 +1,93 @@
+/* CU-26: Recibos de sueldo, Recibo de sueldo, Empleados, Empleado, Comercio, Escala and Lo que falta completar. */
+@layer components {
+  .two {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .end {
+    display: grid;
+    gap: 4px;
+    justify-items: end;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    min-width: 0;
+  }
+  .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2);
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  .scroll {
+    min-height: 0;
+    overflow: auto;
+  }
+  .top {
+    align-content: start;
+  }
+  .groupCell {
+    padding-block: var(--s2) var(--s1);
+  }
+  .struck {
+    color: var(--text-3);
+    text-decoration: line-through;
+  }
+  .missing {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s3);
+    align-items: center;
+    padding: var(--s4) var(--s5);
+  }
+  .missing + .missing {
+    border-top: 1px solid var(--rule);
+  }
+  .logo {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    border-radius: var(--radius);
+  }
+  .actions {
+    display: grid;
+    gap: var(--s2);
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s2);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s5);
+    align-items: start;
+  }
+  .option {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    padding: var(--s3);
+    text-align: start;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .isPicked {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+  }
+  @media (max-width: 767px) {
+    .missing,
+    .cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

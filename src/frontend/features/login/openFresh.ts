@@ -2,6 +2,7 @@
 // whenever a person leaves and whenever one signs in: none of it is there with the next one's session. In the
 // history the page takes the place of the one before, which is not there to go back to. When nothing could give the page
 // (no network, and no copy of the app), it opens without loading: never the browser's error page.
+import { offlineDevice } from "@domain/Offline/offlineDevice";
 import { isTopPage } from "@lib/frame/isTopPage";
 import { isSessionSimulated } from "./api";
 import { keptNotices } from "./keptNotices";
@@ -10,9 +11,18 @@ import { keptNotices } from "./keptNotices";
 // it fails at once.
 const ANSWER_MS = 10_000;
 
-// The service worker opens the app also without network (ADR-0036).
-const isKept = async (): Promise<boolean> =>
-  Boolean((await navigator.serviceWorker?.getRegistration())?.active);
+// The service worker opens the app also without network (ADR-0036). On a first visit it may still be keeping it: it is waited
+// for, since a page only the network gives may still fail to come after the check (S11 R-3).
+const isKept = async (): Promise<boolean> => {
+  const worker = navigator.serviceWorker;
+  const registration = await worker?.getRegistration();
+  if (!registration) return false;
+  if (!registration.active) await within(worker.ready);
+  return Boolean(registration.active);
+};
+
+const within = (done: Promise<unknown>): Promise<unknown> =>
+  Promise.race([done, new Promise((resolve) => setTimeout(resolve, ANSWER_MS))]);
 
 const isServed = async (): Promise<boolean> => {
   const signal = AbortSignal.timeout(ANSWER_MS);
@@ -58,8 +68,15 @@ const mayLoad = async (): Promise<boolean> => {
   return isThere;
 };
 
-export const openFresh = async (path: string, how: OpenFresh = {}): Promise<void> => {
-  if (!(await mayLoad())) return (how.open ?? openHere)(path);
+// Whether another page is on its way: this one is only there until it comes, seconds with a bad signal.
+export const openFresh = async (path: string, how: OpenFresh = {}): Promise<boolean> => {
+  if (!(await mayLoad())) {
+    (how.open ?? openHere)(path);
+    return false;
+  }
+  // RF-SC-21: the half of the key on the disk goes before the page does, or a tab the browser puts back would open with it.
+  await offlineDevice.settled();
   if (how.isSigningIn) loadPublished(path);
   else location.replace(path);
+  return true;
 };

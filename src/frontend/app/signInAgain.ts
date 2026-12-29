@@ -3,6 +3,7 @@
 // anyone was in (the app then opens Ingreso: app/session.ts), nor on Ingreso itself. If someone else came in (another
 // phone approved the code), what waited was the other account's: it is dropped, as «cancelled», and the screen opens
 // again for whoever is in now (followAccount).
+import { offlineDevice } from "@domain/Offline/offlineDevice";
 import { HttpError } from "@lib/http/HttpError";
 import { findScreen } from "./findScreen";
 import { frameAlerts } from "./frame/frameAlerts";
@@ -25,6 +26,8 @@ const isAsked = (path: string): boolean =>
 export const signInAgain = async (path: string): Promise<boolean> => {
   if (!isAsked(path)) return false;
   const before = session.user.email;
+  // That session is over: it does not open without internet either. What waits to be sent stays.
+  void offlineDevice.forget();
   frameAlerts.isSessionExpired.value = true;
   await untilSignedIn();
   if (session.user.email === before) return true;

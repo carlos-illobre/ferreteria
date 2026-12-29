@@ -6,11 +6,14 @@ import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import type { Anomaly, ResolveAnomaly } from "@shared/anomalies/types";
 import { replaceById } from "@shared/arrays/replaceById";
 import { resolveAnomaly } from "./api";
+import { changedMeanwhile } from "./changedMeanwhile";
 import { anomaliesPaging, countOpen } from "./anomaliesPaging";
 import type { Anomalies, AnomalyKindFilter, AnomalySinceFilter } from "./createAnomalies";
 import { askOrRetry, downloadSample, isAskingParser } from "./parserRequestActions";
 
 type Way = ResolveAnomaly["way"];
+
+type Store = Anomalies & { reload: () => Promise<void> };
 
 export interface AnomaliesActions {
   // S5 SRV-10: each filter asks the server again; «Ver más antiguas» brings the next page.
@@ -53,25 +56,27 @@ interface Resolution {
 const bodyOf = (anomaly: Anomaly, { way, comment, picked }: Resolution): ResolveAnomaly =>
   picked
     ? { id: anomaly.id, way, comment: comment || picked.how, productId: picked.productId }
-    : { id: anomaly.id, way, comment };
+    : { id: anomaly.id, way, comment, ...(anomaly.seen ? { seen: anomaly.seen } : {}) };
 
-const resolve = (store: Anomalies, anomaly: Anomaly, resolution: Resolution): void => {
+const resolve = (store: Store, anomaly: Anomaly, resolution: Resolution): void => {
   const how = resolution.picked?.how ?? (resolution.way === "main" ? anomaly.fix : anomaly.alt);
   const setReview = setReviewOf(store);
+  const failedText = `No se pudo guardar «${anomaly.title}»`;
   setReview(anomaly, { label: "Revisada recién", comment: resolution.comment || how });
   sendWithUndo({
     toast: { text: `«${anomaly.title}»: ${how.charAt(0).toLowerCase()}${how.slice(1)}`, isOk: true },
-    send: (key) => resolveAnomaly(bodyOf(anomaly, resolution), key),
+    send: (key) =>
+      resolveAnomaly(bodyOf(anomaly, resolution), key).catch(changedMeanwhile(store, failedText)),
     undo: () => setReview(anomaly, null),
-    failedText: `No se pudo guardar «${anomaly.title}»`,
+    failedText,
     savedText: `Se guardó «${anomaly.title}»`,
   });
 };
 
 const filtering = (
   store: Anomalies,
+  { reload, loadMore }: ReturnType<typeof anomaliesPaging>,
 ): Pick<AnomaliesActions, "pickKind" | "pickSince" | "toggleDone" | "loadMore"> => {
-  const { reload, loadMore } = anomaliesPaging(store);
   return {
     pickKind: (kind) => ((store.kind.value = kind), reload()),
     pickSince: (since) => ((store.since.value = since), reload()),
@@ -80,18 +85,22 @@ const filtering = (
   };
 };
 
-export const anomaliesActions = (store: Anomalies): AnomaliesActions => ({
-  ...filtering(store),
-  resolve: (anomaly, way, comment) => resolve(store, anomaly, { way, comment }),
-  link: (anomaly, product, comment) =>
-    resolve(store, anomaly, {
-      way: "other",
-      comment,
-      picked: { productId: product.id, how: `Vincular con ${product.name}` },
-    }),
-  fix: async (anomaly, comment) => {
-    if (isAskingParser(anomaly)) return askOrRetry(store, anomaly);
-    resolve(store, anomaly, { way: "main", comment });
-  },
-  downloadSample,
-});
+export const anomaliesActions = (anomalies: Anomalies): AnomaliesActions => {
+  const paging = anomaliesPaging(anomalies);
+  const store = { ...anomalies, reload: paging.reload };
+  return {
+    ...filtering(anomalies, paging),
+    resolve: (anomaly, way, comment) => resolve(store, anomaly, { way, comment }),
+    link: (anomaly, product, comment) =>
+      resolve(store, anomaly, {
+        way: "other",
+        comment,
+        picked: { productId: product.id, how: `Vincular con ${product.name}` },
+      }),
+    fix: async (anomaly, comment) => {
+      if (isAskingParser(anomaly)) return askOrRetry(store, anomaly);
+      resolve(store, anomaly, { way: "main", comment });
+    },
+    downloadSample,
+  };
+};

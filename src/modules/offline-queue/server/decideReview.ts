@@ -13,6 +13,8 @@ import type { OfflineQueueTables } from "./tables";
 export interface Decision {
   id: string;
   isRecorded: boolean;
+  // The reasons the person saw: only those are accepted. For leaving it out they do not matter.
+  accepted: string[];
   now: Date;
 }
 
@@ -23,15 +25,17 @@ const reasonsOf = ({ reasons }: ReviewRow): string[] => JSON.parse(reasons) as s
 const recordIt = async <DB extends OfflineQueueTables>(
   trx: OfflineTrx<DB>,
   setup: OfflineSetup<DB>,
-  { row, now }: { row: ReviewRow; now: Date },
+  { row, accepted, now }: { row: ReviewRow; accepted: string[]; now: Date },
 ): Promise<unknown> => {
-  const accepted = reasonsOf(row);
-  if (!isRecordable(accepted)) throw new ForReview(accepted);
+  const reasons = reasonsOf(row);
+  // One they did not see, or that nobody can accept.
+  if (!isRecordable(reasons) || reasons.some((reason) => !accepted.includes(reason)))
+    throw new ForReview(reasons);
   // Not malformed: it is an operation.
   const { id, kind, version, data } = JSON.parse(row.operation) as Operation;
   const when = { doneAt: new Date(row.done_at), isExact: row.is_exact === 1, now };
   return recordOperation(trx, {
-    ...{ setup, accepted, own: [] },
+    ...{ setup, accepted: reasons, own: [] },
     arrived: { id, kind, version, data, userId: row.user_id, ...when },
   });
 };
@@ -48,7 +52,7 @@ export interface Decided {
 export const decideReview = async <DB extends OfflineQueueTables>(
   trx: OfflineTrx<DB>,
   setup: OfflineSetup<DB>,
-  { id, isRecorded, now }: Decision,
+  { id, isRecorded, accepted, now }: Decision,
 ): Promise<Decided | undefined> => {
   const row = await ownTables(trx)
     .updateTable("offline_review")
@@ -58,6 +62,6 @@ export const decideReview = async <DB extends OfflineQueueTables>(
     .returningAll()
     .executeTakeFirst();
   if (!row) return undefined;
-  const answer = isRecorded ? await recordIt(trx, setup, { row, now }) : null;
+  const answer = isRecorded ? await recordIt(trx, setup, { row, accepted, now }) : null;
   return { answer, userId: row.user_id, doneAt: row.done_at };
 };

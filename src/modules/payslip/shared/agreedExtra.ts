@@ -23,6 +23,8 @@ export type AgreedExtra =
       least: number;
       over: number;
       isBelowScale: boolean;
+      // The month without news it was worked out on, with the extra in it.
+      usual: MonthFacts;
       missing: null;
     }
   | { extra: null; missing: ValueId[]; problems: FactProblem[] };
@@ -39,7 +41,9 @@ const sinceFor = (since: string, month: Month, yearsAt: Month): string =>
 
 // The month as if nothing had happened in it: no news, no corrections and all its days.
 const usualMonth = ({ month, employment, concepts, values }: MonthFacts, yearsAt: Month): MonthFacts => ({
-  ...{ month, concepts, news: noNews, values, partialMonth: "thirty" },
+  ...{ month, news: noNews, values, partialMonth: "thirty" },
+  // What the business pays on top moves neither what is paid nor what is taken off.
+  concepts: concepts.filter(({ kind }) => kind !== "employer"),
   employment: {
     ...{ ...employment, startedOn: `${month}-01`, leftOn: null },
     seniorityFrom: sinceFor(employment.seniorityFrom, month, yearsAt),
@@ -91,5 +95,12 @@ export const agreedExtra = (facts: MonthFacts, { cents, as, yearsAt }: AgreedPay
   const extra = least >= cents ? 0 : closest(payFor, cents);
   const { lines, missing, problems } = monthWith(extra);
   if (!lines) return { extra: null, missing, problems };
-  return { extra, least, over: payFor(extra) - cents, isBelowScale: least > cents, missing: null };
+  return {
+    extra,
+    least,
+    over: payFor(extra) - cents,
+    isBelowScale: least > cents,
+    usual: withExtra(usual, extra),
+    missing: null,
+  };
 };

@@ -44,8 +44,8 @@ export const ordersActions = (orders: Orders, navigate: Navigate): OrdersActions
     openFor: (supplier, withSuggested) => {
       const draft = orders.orders.value.find((each) => each.supplier === supplier && each.status === "draft");
       // S5 UI-6 RF-GE-02: an order that could not be started says so, and «Reintentar» starts it and opens it.
-      const start = async (): Promise<void> => {
-        const order = draft ?? (await saveNewOrder(supplier));
+      const start = async (key: string): Promise<void> => {
+        const order = draft ?? (await saveNewOrder(supplier, key));
         if (withSuggested) suggestedOnOpen.ask(order.id);
         open(order);
       };

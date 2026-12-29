@@ -160,6 +160,8 @@ startShortcuts(setup) → stop()
 - **Tope:** `securityLimits.savesPerAccountHour` (120 por cuenta y hora, las preferencias aparte); pasado, 429 (RNF-30).
 - **Auditoría:** `settings.shortcutsChanged`, «Cambió sus atajos de teclado»: un solo cambio por guardado, con el antes y
   el después de cada tecla distinta (`asFields`, ADR-0050 §4).
+- **Lo que la persona cambia gana siempre:** una respuesta del servidor pedida antes del cambio, o con un cambio todavía
+  sin guardar, no lo pisa (`takeShortcuts`). Los guardados salen de a uno, cada uno con la lista entera.
 - **En el dispositivo** queda una copia (`localValue`) para tenerlas desde el arranque y sin conexión; se borra con
   las demás al cambiar de cuenta (RF-US-31).
 

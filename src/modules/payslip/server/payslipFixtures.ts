@@ -40,6 +40,25 @@ export const approved: readonly Approved[] = [
   },
 ];
 
+// With 16 invented lines more, it goes on in a second sheet; the approved file is one copy of it.
+const more = Array.from({ length: 16 }, (_, at) => ({
+  ...{ name: `Concepto inventado ${at + 1}`, unit: "1", base: 1_000_000, cents: 1_000_000 },
+}));
+const added = 16_000_000;
+const { totals: usual, rows: usualRows } = issued.sheet;
+export const inTwoSheets: Approved = {
+  ...{ name: "en-dos-hojas", file: referenceAt("en-dos-hojas") },
+  sheet: {
+    ...{ ...issued.sheet, rows: { ...usualRows, taxable: [...usualRows.taxable, ...more] } },
+    netInWords: amountInWords(usual.net + added),
+    totals: {
+      ...{ ...usual, taxable: usual.taxable + added, gross: usual.gross + added },
+      ...{ net: usual.net + added, cost: usual.cost + added },
+    },
+  },
+  options: optionsOf(["Original, para firmar"], null),
+};
+
 // Every stream of a PDF, unpacked: what each page draws, the letters it carries and its images.
 export const streamsOf = (pdf: Buffer): string[] => {
   const text = pdf.toString("latin1");

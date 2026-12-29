@@ -50,7 +50,8 @@ export const recordOfflineSale = async (trx: Trx, arrived: Arrived): Promise<Off
   const { surcharge, total, isOffline } = sale;
   const origin = { saleId: arrived.id, userId: arrived.userId, now: arrived.doneAt, params };
   await writeSale(trx, { sale, priced, surcharge, total, writtenAt: arrived.now }, origin);
-  const today = { surcharge: params.surcharges[sale.paymentMethod], roundMultiple: params.roundMultiple };
+  const { surcharges, roundMultiple, manualPriceThreshold: tolerance } = params;
+  const today = { surcharge: surcharges[sale.paymentMethod], roundMultiple, tolerance };
   await offlineSaleAnomalies(trx, arrived, { subtotal: subtotalOf(priced), total, surcharge, today });
   auditSummary({ type: "sell.charged", counts: { products: priced.length } });
   if (isOffline) auditSummary({ type: "sell.chargedOffline" });

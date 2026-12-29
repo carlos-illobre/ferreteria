@@ -43,14 +43,17 @@ test("S1 UI-2 RF-US-10 S3 PAN-1: si entra otra cuenta sobre la sesión vencida, 
   await page.keyboard.press("Escape");
   await expect(report).toBeHidden();
   await page.unroute("**/api/feedback/send");
-  await page.context().clearCookies();
   const code = nextCode(page);
+  await page.context().clearCookies();
   const sent: number[] = [];
   page.on("response", (response) => {
     const isSave = response.request().method() === "POST";
     if (isSave && response.url().endsWith("/api/settings/preferences")) sent.push(response.status());
   });
-  await page.getByRole("radio", { name: /Bosque/ }).click();
+  // Something the page asks by itself may meet the closed session first, and its window cover the button.
+  await page.evaluate(() =>
+    document.querySelector<HTMLElement>('[role="radio"][aria-checked="false"]')?.click(),
+  );
   await expect(page.getByRole("dialog", { name: "Se cerró la sesión" })).toBeVisible();
   await scan(phone, await code);
   await expect(page.getByText("Listo: entraste de nuevo")).toBeVisible();

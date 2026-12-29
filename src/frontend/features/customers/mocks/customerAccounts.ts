@@ -14,6 +14,7 @@ const line = (date: string, productId: string, [quantity, takenPrice, markup]: n
   takenPrice: takenPrice ?? 0,
   markup: markup ?? 0,
   manualPrice: null,
+  discount: null,
   costRise: 0,
 });
 

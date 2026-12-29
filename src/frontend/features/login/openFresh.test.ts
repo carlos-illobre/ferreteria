@@ -1,6 +1,7 @@
 // RNF-29 (S11 NEW-22): the page loads again when a person leaves or signs in, with the notice on screen; when nothing could
 // give it, it opens without loading.
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { offlineDevice } from "@domain/Offline/offlineDevice";
 import { memoryStorage } from "@modules/ui-kit/client/storage/memoryStorage";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
@@ -22,6 +23,8 @@ const open = vi.fn();
 const ask = vi.fn<() => Promise<{ ok: boolean }>>();
 const texts = (): string[] => toastList.value.map(({ text }) => text);
 const workerIs = (active: object | null): void => {
+  if (!active)
+    return void vi.stubGlobal("navigator", { serviceWorker: { getRegistration: async () => undefined } });
   vi.stubGlobal("navigator", { serviceWorker: { getRegistration: async () => ({ active }) } });
 };
 
@@ -47,6 +50,31 @@ it("S11 NEW-22: with the app kept by its worker, it loads without asking the ser
   workerIs({});
   await openFresh("/", { open });
   expect([replace.mock.calls, open.mock.calls, ask.mock.calls]).toEqual([[["/"]], [], []]);
+});
+
+it("RF-SC-21: the page goes only once what this device forgets is gone", async () => {
+  workerIs({});
+  let isGone = false;
+  vi.spyOn(offlineDevice, "settled").mockImplementationOnce(async () => {
+    expect(replace).not.toHaveBeenCalled();
+    isGone = true;
+  });
+  await openFresh("/", { open });
+  expect([isGone, replace.mock.calls]).toEqual([true, [["/"]]]);
+});
+
+it("S11 R-3: on a first visit it waits for the worker to keep the app; if it cannot, it asks the server", async () => {
+  const registration: { active: object | null } = { active: null };
+  const ready = Promise.resolve().then(() => (registration.active = {}));
+  vi.stubGlobal("navigator", { serviceWorker: { ready, getRegistration: async () => registration } });
+  expect(await openFresh("/", { open })).toBe(true);
+  expect(ask).not.toHaveBeenCalled();
+  const never = { ready: new Promise(() => undefined), getRegistration: async () => ({ active: null }) };
+  vi.stubGlobal("navigator", { serviceWorker: never });
+  const opening = openFresh("/", { open });
+  await vi.advanceTimersByTimeAsync(10_000);
+  expect(await opening).toBe(true);
+  expect([ask.mock.calls.length, replace.mock.calls.length]).toEqual([1, 2]);
 });
 
 it("S11 NEW-22: without the worker, it loads if the server answers", async () => {

@@ -4,10 +4,11 @@
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import type { PermissionId } from "@modules/access/shared/types";
 import { permissions as adminPermissions } from "@shared/admin/permissions";
-import { anomalySeers } from "@shared/anomalies/anomalyCatalog";
+import { anomalySeers } from "@shared/anomalies/anomalySeers";
 import { permissions as rolesPermissions } from "@shared/roles/permissions";
 import type { MenuSection } from "@modules/ui-kit/client/frame/types";
 import { menuCounts } from "./menuCounts";
+import { payrollSection } from "./payrollSection";
 
 // What opens an entry of the menu: a section without tabs, or a tab.
 export interface MenuOpener {
@@ -76,6 +77,7 @@ export const menu: MenuSection<MenuOpener>[] = [
     isMore: true,
     permissions: ["expenses.manage"],
   },
+  payrollSection,
   {
     id: "reports",
     name: "Reportes",

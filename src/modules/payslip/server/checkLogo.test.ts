@@ -58,6 +58,36 @@ describe("checkLogo", () => {
     expect(checkLogo(pngOf({ pixels: Buffer.alloc(17) }))).toBe("broken");
   });
 
+  it("RNF-30: refuses pieces the device does not write: a text, a photo's data, or anything after the end", () => {
+    const [head, pixels] = [headerOf({}), chunk("IDAT", deflateSync(Buffer.alloc(18)))];
+    const png = (...pieces: Buffer[]): Buffer => Buffer.concat([signature, head, ...pieces]);
+    for (const type of ["tEXt", "zTXt", "iTXt", "eXIf", "iCCP", "acTL", "abCD"]) {
+      expect(checkLogo(png(chunk(type, Buffer.from("Zz")), pixels, end))).toBe("broken");
+    }
+    expect(checkLogo(png(pixels, end, pixels, end))).toBe("broken");
+    expect(checkLogo(png(head, pixels, end))).toBe("broken");
+    expect(checkLogo(png(pixels, chunk("IEND", Buffer.from("Zz"))))).toBe("broken");
+  });
+
+  it("RNF-30: takes each extra piece once: repeated, they would carry something", () => {
+    const image = chunk("IDAT", deflateSync(Buffer.alloc(18)));
+    const size = chunk("pHYs", Buffer.alloc(9));
+    const png = (...pieces: Buffer[]): Buffer =>
+      Buffer.concat([signature, headerOf({}), ...pieces, image, end]);
+    expect(checkLogo(png(size))).toBeNull();
+    expect(checkLogo(png(size, size))).toBe("broken");
+  });
+
+  it("RNF-30: refuses anything after the image's own data, in the same piece or in another", () => {
+    const image = deflateSync(Buffer.alloc(18));
+    const more = Buffer.from("Zz: algo escondido");
+    const png = (...parts: Buffer[]): Buffer =>
+      Buffer.concat([signature, headerOf({}), ...parts.map((part) => chunk("IDAT", part)), end]);
+    expect(checkLogo(png(Buffer.concat([image, more])))).toBe("broken");
+    expect(checkLogo(png(image, more))).toBe("broken");
+    expect(checkLogo(png(image.subarray(0, 5), image.subarray(5)))).toBeNull();
+  });
+
   it("RNF-30: refuses one cut anywhere", () => {
     for (const length of [8, 15, 30, 60, approvedLogo.length - 12, approvedLogo.length - 1]) {
       expect(checkLogo(approvedLogo.subarray(0, length))).toBe("broken");

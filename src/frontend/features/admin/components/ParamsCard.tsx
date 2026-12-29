@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import { Button, Card, Help, Segmented } from "@modules/ui-kit/client/ui/index";
-import { paramGroups } from "@shared/admin/paramGroups";
+import { paramGroupsHere } from "../shownParamGroups";
 import { useAdmin } from "../useAdmin";
 import { ParamGroupBody } from "./ParamGroupBody";
 import { PUBLIC_GROUP, PublicDataBlock } from "./PublicDataBlock";
@@ -55,14 +55,14 @@ export const ParamsFoot = (): JSX.Element => {
 // The group in sight: one of the parameters, or «Datos públicos» when the server sends them.
 const GroupBody = ({ id, hasPublic }: { id: string; hasPublic: boolean }): JSX.Element | null => {
   if (hasPublic && id === PUBLIC_GROUP.id) return <PublicDataBlock />;
-  const group = paramGroups.find((one) => one.id === id) ?? paramGroups[0];
+  const group = paramGroupsHere.find((one) => one.id === id) ?? paramGroupsHere[0];
   return group ? <ParamGroupBody key={group.id} group={group} /> : null;
 };
 
 // The parameters by module, one module at a time.
 export const ParamsCard = (): JSX.Element => {
   const admin = useAdmin();
-  const groups = admin.hasPublic ? [...paramGroups, PUBLIC_GROUP] : paramGroups;
+  const groups = admin.hasPublic ? [...paramGroupsHere, PUBLIC_GROUP] : paramGroupsHere;
   const options = groups.map(({ id, name }) => ({ value: id, label: name }));
   return (
     <Card title="Parámetros" help={<ParamsHelp />} isPop class={styles.params}>

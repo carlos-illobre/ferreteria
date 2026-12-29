@@ -92,7 +92,7 @@ describe("deleting a key", () => {
   it("ADR-0049 §3.4: deleted, the window closes, the row says it is missing and it says «Clave de GitHub borrada.»", async () => {
     const store = await asking("delete", "default");
     await store.remove();
-    expect(api.deleteSecret).toHaveBeenCalledWith({ secret: "githubIssuesToken" });
+    expect(api.deleteSecret).toHaveBeenCalledWith({ secret: "githubIssuesToken" }, expect.any(String));
     expect([store.data.value.secrets[0]?.state, store.asking.value]).toEqual(["missing", null]);
     expect(lastToast()).toMatchObject({ text: "Clave de GitHub borrada." });
   });
@@ -134,7 +134,7 @@ describe("the GitHub project of the requests (S3 SRV-2)", () => {
     const store = loaded("empty");
     await store.ask({ kind: "repo", id: "githubIssuesToken" });
     await store.saveRepo("ferreteria/pedidos");
-    expect(api.saveIssuesRepo).toHaveBeenCalledWith({ repo: "ferreteria/pedidos" });
+    expect(api.saveIssuesRepo).toHaveBeenCalledWith({ repo: "ferreteria/pedidos" }, expect.any(String));
     expect([store.data.value.issuesRepo, store.asking.value]).toEqual(["ferreteria/pedidos", null]);
     expect(lastToast()).toMatchObject({ text: "Proyecto de GitHub guardado." });
   });

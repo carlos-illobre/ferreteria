@@ -25,6 +25,16 @@ export const auditTables: Record<string, AuditTable> = {
     ignore: ["updated_at"],
     notPersonal: ["user_id", "is_motion_on", "palette", "color_mode"],
   },
+  user_offline: {
+    key: ["user_id"],
+    names: {
+      table: "Sin internet",
+      fields: { user_id: "Persona", is_on_computer: "Seguir vendiendo sin internet", updated_at: "Cambiado" },
+    },
+    targetsOf: () => [],
+    ignore: ["updated_at"],
+    notPersonal: ["user_id", "is_on_computer"],
+  },
   user_shortcut: {
     key: ["user_id", "action"],
     names: {

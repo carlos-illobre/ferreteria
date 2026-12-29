@@ -1,7 +1,7 @@
 // Where Ferrebress plugs in the request-guard module (ADR-0054 §2 and §4): its pieces, set up with what is
 // Ferrebress's own. The one place that turns a failure into an answer (ADR-0028 §7, ADR-0046 §3): the module answers
 // its ApiError and the 500; refusalOf answers the refusals of the access module, naming the missing permission
-// (ADR-0047 §3), of the sign-in module (ADR-0053 §1), of the anomalies module (ADR-0052 §1) and of the BPMN module,
+// (ADR-0047 §3), of the sign-in module (ADR-0053 §1), of the anomalies module (ADR-0052 §1), of the payslips module (ADR-0061 §1) and of the BPMN module,
 // with its elements in Spanish words (ADR-0051 §4). The contract version (ADR-0041 §3), the body size of
 // securityLimits with the kinds of file and only with a session (ADR-0043 §5), and the Idempotency-Key per user,
 // freed by a refusal that asks to confirm who acts (ADR-0028 §6, RF-US-29). Every answered failure goes to Anomalías:
@@ -9,6 +9,7 @@
 import { AccessError } from "@modules/access/server/accessError";
 import { AnomalyError } from "@modules/anomalies/server/anomalyError";
 import { BpmnError } from "@modules/bpmn/server/bpmnError";
+import { PayslipError } from "@modules/payslip/server/payslipError";
 import { createAnswerError, type Refusal } from "@modules/request-guard/server/answerError";
 import { createApiVersionCheck } from "@modules/request-guard/server/apiVersionCheck";
 import { createBodyLimit } from "@modules/request-guard/server/bodyLimit";
@@ -24,10 +25,16 @@ import { recordSuspicious } from "./recordSuspicious";
 import { signin } from "./signin";
 import { sureNow } from "./sureNow";
 
+// The modules whose refusals are a status, a code and a message.
+const plainRefusals = [SigninError, AnomalyError, PayslipError];
+
 const refusalOf = (error: Error): Refusal | undefined => {
   if (error instanceof AccessError) return { status: error.status, body: error.refusal };
-  if (error instanceof SigninError || error instanceof AnomalyError)
-    return { status: error.status, body: { code: error.code, message: error.message } };
+  if (plainRefusals.some((kind) => error instanceof kind))
+    return {
+      status: (error as SigninError).status,
+      body: { code: (error as SigninError).code, message: error.message },
+    };
   if (error instanceof BpmnError)
     return {
       status: error.status,

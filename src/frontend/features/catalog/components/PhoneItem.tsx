@@ -2,6 +2,7 @@
 import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { ListItem, Pill, Thumb } from "@modules/ui-kit/client/ui/index";
+import { MarkedName } from "@domain/ProductFinder/MarkedName";
 import { photoTap } from "@domain/ProductPhoto/photoTap";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { Product } from "@shared/sell/types";
@@ -34,7 +35,9 @@ export const PhoneItem = ({ product }: PhoneItemProps): JSX.Element => {
       }
       onClick={open}
     >
-      <span class={text.row}>{product.name}</span>
+      <span class={text.row}>
+        <MarkedName name={product.name} words={catalog.words.value} />
+      </span>
       <span class={text.quieter}>{`${product.brand} · ${product.presentation}`}</span>
       <span class={text.quieter}>
         {`${product.supplier} · `}

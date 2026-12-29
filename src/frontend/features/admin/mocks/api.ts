@@ -110,21 +110,20 @@ export const saveShopHours = async (days: ShopHours): Promise<ShopHours> => {
 };
 
 // The screen already shows the change: the answer is not used.
-export const addUser = async (email: string): Promise<AuthorizedUser[]> => [
+export const addUser: (email: string, key: string) => Promise<AuthorizedUser[]> = async (email) => [
   ...authorizedUsers,
   { email, lastSeen: "Nunca entró" },
 ];
 
-export const removeUser = async (email: string): Promise<AuthorizedUser[]> =>
+export const removeUser: (email: string, key: string) => Promise<AuthorizedUser[]> = async (email) =>
   authorizedUsers.filter((user) => user.email !== email);
 
-export const addCategory = async (name: string, position: number): Promise<string[]> => [
-  ...expenseCategories.slice(0, position),
+export const addCategory: (name: string, position: number, key: string) => Promise<string[]> = async (
   name,
-  ...expenseCategories.slice(position),
-];
+  position,
+) => [...expenseCategories.slice(0, position), name, ...expenseCategories.slice(position)];
 
-export const removeCategory = async (name: string): Promise<string[]> =>
+export const removeCategory: (name: string, key: string) => Promise<string[]> = async (name) =>
   expenseCategories.filter((category) => category !== name);
 
 // CU-19: the roles of the person, kept for Roles to count them.

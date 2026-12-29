@@ -45,19 +45,26 @@ const isEnd = (text: string, at: number, end: number): boolean => {
   return !isLetter(last) || isWordEnd(text, end) || isWordEnd(text, pluralEnd(text, at, end));
 };
 
+const qualityAt = (text: string, word: string, at: number): number => {
+  if (!isStart(text, at)) return 2;
+  return isEnd(text, at, at + word.length) ? 0 : 1;
+};
+
 const qualityOf = (text: string, word: string): number => {
   let quality = Infinity;
   for (let at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + 1)) {
-    const isAtStart = isStart(text, at);
-    if (isAtStart && isEnd(text, at, at + word.length)) return 0;
-    quality = Math.min(quality, isAtStart ? 1 : 2);
+    const here = qualityAt(text, word, at);
+    if (here === 0) return 0;
+    if (here < quality) quality = here;
   }
   return quality;
 };
 
 const typedQuality = (text: string, { word, singulars }: TypedWord): number => {
   const quality = qualityOf(text, word);
-  return quality > 0 && singulars.some((singular) => qualityOf(text, singular) === 0) ? 0 : quality;
+  return quality > 0 && singulars.length > 0 && singulars.some((singular) => qualityOf(text, singular) === 0)
+    ? 0
+    : quality;
 };
 
 export const matchQuality = (text: string, words: readonly TypedWord[]): number => {
@@ -67,6 +74,17 @@ export const matchQuality = (text: string, words: readonly TypedWord[]): number 
     if (quality === Infinity) break;
   }
   return quality;
+};
+
+// Where a word matches best, to mark it.
+export const bestPlace = (text: string, typed: TypedWord): { at: number; length: number } | null => {
+  const [word = ""] = [typed.word, ...typed.singulars.filter((one) => qualityOf(text, one) === 0)].sort(
+    (one, other) => qualityOf(text, one) - qualityOf(text, other),
+  );
+  const quality = qualityOf(text, word);
+  let at = text.indexOf(word);
+  while (at >= 0 && qualityAt(text, word, at) > quality) at = text.indexOf(word, at + 1);
+  return at < 0 ? null : { at, length: word.length };
 };
 
 // RF-VE-14, 4: where the word typed first is, itself or its singular. Nothing typed: the same place for all.

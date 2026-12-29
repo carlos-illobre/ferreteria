@@ -27,6 +27,7 @@ const serverHas = (sessionRef: string | null): SignedInAccount => {
     fingerprint: null,
     permissions: [],
     sessionRef,
+    offline: { isOn: false, hours: 12 },
   };
   vi.mocked(api.getAccount).mockResolvedValue(account);
   return account;

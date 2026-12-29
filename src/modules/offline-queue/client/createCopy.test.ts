@@ -12,6 +12,8 @@ it("RF-SC-10: the same sign-in reads the last one it kept", async () => {
   await copy.keep({ who: "one" });
   await copy.keep({ who: "one", may: ["sell"] });
   expect(await copy.read()).toEqual({ who: "one", may: ["sell"] });
+  await copy.forget();
+  expect(await copy.read()).toBeUndefined();
 });
 
 it("RF-SC-21: another sign-in does not open it, without a key none is kept, and «Salir» takes it", async () => {

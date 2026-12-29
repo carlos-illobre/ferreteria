@@ -117,7 +117,7 @@ describe("editing a role", () => {
     };
     vi.mocked(api.saveRole).mockResolvedValueOnce({ isChanged: false, role: saved });
     await store.save();
-    expect(api.saveRole).toHaveBeenCalledWith(expect.objectContaining({ id: null, name: "Caja" }));
+    expect(vi.mocked(api.saveRole).mock.lastCall?.[0]).toMatchObject({ id: null, name: "Caja" });
     expect(names(store)).toContain("Caja");
     expect(store.opened.value).toEqual(saved);
     expect(lastToast()).toMatchObject({ text: "Se guardó el rol «Caja»", isOk: true });

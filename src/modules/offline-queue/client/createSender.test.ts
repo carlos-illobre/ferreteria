@@ -35,7 +35,7 @@ describe("a round", () => {
     expect(seen).toEqual([1, 2, 3]);
     expect(sent).toEqual({
       ...{ recorded: ["ok", "ok"], review: ["two"], unreadable: 0 },
-      ...{ hasOthers: false, isCut: false },
+      ...{ hasOthers: false, isRefused: false, isCut: false },
     });
     expect(await left(device)).toEqual([]);
   });
@@ -60,7 +60,7 @@ describe("a round", () => {
     }
     await send();
     expect(await left(device)).toEqual([1]);
-    expect(await device.queue.waiting()).toMatchObject({ leftBehind: 1, unreadable: 0 });
+    expect(await device.queue.waiting()).toMatchObject({ leftBehind: 1, unreadable: [] });
   });
 
   it("RF-SC-20: another person's, or a key the server does not know, waits; the rest goes", async () => {
@@ -70,12 +70,36 @@ describe("a round", () => {
     const post = vi.fn(async ({ keyId }: KeptEntry): Promise<QueueAnswer> =>
       keyId === "k1" ? { result: "notNow", reason: "otherAccount" } : recorded,
     );
-    expect(await senderOf(device, post)()).toMatchObject({ hasOthers: true, recorded: ["ok"] });
+    expect(await senderOf(device, post)()).toMatchObject({
+      ...{ hasOthers: true, isRefused: false, recorded: ["ok"] },
+    });
     expect(post).toHaveBeenCalledTimes(2);
     expect((await rowsOf(device)).map(({ keyId }) => keyId)).toEqual(["k1", "k1"]);
     const unknown = async (): Promise<QueueAnswer> => ({ result: "notNow", reason: "unknownKey" });
-    expect(await senderOf(device, unknown)()).toMatchObject({ hasOthers: false, recorded: [] });
+    expect(await senderOf(device, unknown)()).toMatchObject({
+      ...{ hasOthers: false, isRefused: true, recorded: [] },
+    });
     expect(await rowsOf(device)).toHaveLength(2);
+  });
+
+  it("RF-SC-25 RF-SC-36: to whoever may take them out, each one of another person's is asked for, once", async () => {
+    const device = await deviceWith(3);
+    const post = vi.fn(
+      async ({ position }: KeptEntry): Promise<QueueAnswer> =>
+        ({
+          1: { result: "notNow", reason: "otherChecked" },
+          2: { result: "unreadable" },
+          3: { result: "notNow", reason: "closedAccount" },
+        })[position] as QueueAnswer,
+    );
+    const send = senderOf(device, post);
+    expect(await send()).toMatchObject({ hasOthers: true, isRefused: false });
+    expect(await send()).toMatchObject({ hasOthers: true, isRefused: false });
+    expect(post).toHaveBeenCalledTimes(3);
+    await device.keeper.keep(deviceKey("k2"));
+    expect(await device.queue.waiting()).toMatchObject({ others: 1, unreadable: [2], closedAccount: [3] });
+    await device.queue.discard([2, 3]);
+    expect(await device.queue.waiting()).toMatchObject({ others: 1, unreadable: [], closedAccount: [] });
   });
 
   it("ADR-0060 §5: one that does not open is set aside, kept, and does not go again", async () => {
@@ -88,7 +112,7 @@ describe("a round", () => {
     await send();
     expect(post).toHaveBeenCalledTimes(2);
     expect(await left(device)).toEqual([1]);
-    expect(await device.queue.waiting()).toMatchObject({ unreadable: 1, leftBehind: 0 });
+    expect(await device.queue.waiting()).toMatchObject({ unreadable: [1], leftBehind: 0, mine: [] });
   });
 
   it("RF-SC-08: what can still be undone does not go, nor what came after it", async () => {

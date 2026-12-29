@@ -12,7 +12,7 @@ const closedOnes = async ({ db }: TestHost) =>
     ({ id }) => id,
   );
 
-it("closes the person's earlier ones, once, and says how many operations never arrived", async () => {
+it("closes the person's earlier ones, and says how many operations of each never arrived", async () => {
   const host = await testHost();
   const [first, empty, now] = [
     await host.device("ana", "s0"),
@@ -21,15 +21,29 @@ it("closes the person's earlier ones, once, and says how many operations never a
   ];
   for (const position of [1, 2, 5])
     await first.send(first.close(position, note(`n${position}`, position)), later(30));
-  expect(await close(host, [first.keyId, empty.keyId, now.keyId])).toBe(2);
+  expect(await close(host, [first.keyId, empty.keyId, now.keyId])).toEqual([
+    { keyId: first.keyId, userId: "ana", missing: 2 },
+  ]);
   expect((await closedOnes(host)).sort()).toEqual([first.keyId, empty.keyId].sort());
-  expect(await close(host, [first.keyId])).toBe(0);
+  // Its answer got lost: the device asks again, and hears the same.
+  expect(await close(host, [first.keyId])).toHaveLength(1);
 });
 
-it("RF-SC-20: never another person's, and with none nothing", async () => {
+it("RF-SC-20: never another person's, but what is missing of theirs is told too; with none, nothing", async () => {
   const host = await testHost();
   const laptop = await host.device("ana", "s0");
-  expect(await close(host, [laptop.keyId], { userId: "bea", signIn: "s9" })).toBe(0);
-  expect(await close(host, [])).toBe(0);
+  await laptop.send(laptop.close(2, note("two", 2)), later(30));
+  const bea = { userId: "bea", signIn: "s9" };
+  expect(await close(host, [laptop.keyId], bea)).toEqual([
+    { keyId: laptop.keyId, userId: "ana", missing: 1 },
+  ]);
+  expect(await close(host, [], bea)).toEqual([]);
   expect(await closedOnes(host)).toEqual([]);
+});
+
+it("ADR-0060 §3: the sign-in in use is not over: nothing of it is told", async () => {
+  const host = await testHost();
+  const laptop = await host.device("ana", "s2");
+  await laptop.send(laptop.close(2, note("two", 2)), later(30));
+  expect(await close(host, [laptop.keyId])).toEqual([]);
 });

@@ -18,7 +18,7 @@ const plain = (id: string, needs: string[] = []): PermissionDeclaration => ({
 describe("buildCatalog", () => {
   it("RF-US-15: groups keep the order they first appear in, with their permissions", () => {
     const catalog = buildCatalog(testDeclarations);
-    expect(catalog.groups.map(({ name }) => name)).toEqual(["notes", "people", "roles", "fixed"]);
+    expect(catalog.groups.map(({ name }) => name)).toEqual(["notes", "pay", "people", "roles", "fixed"]);
     expect(catalog.groups[0]?.ids).toEqual(["notes.view", "notes.edit", "notes.publish"]);
   });
 

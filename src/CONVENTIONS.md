@@ -172,7 +172,7 @@ database (`offline-queue`) tests it with `fake-indexeddb` (ADR-0060 §9).
   another account coming in drop every «Reintentar» (`dropFailures`): it would go in the name of whoever is in.
   What waits for its «Deshacer» (`waitingSends`) goes at once on «Salir», before the session ends (`sendWaiting`); what is
   not saved is asked about one by one (`app/leaving.ts`: a failed save never goes again on its own). A save counts as on its way through
-  `saveOrRetry` or `sendWithUndo`; one that asks something first, through `countSaving`; and
+  `saveOrRetry` or `sendWithUndo`; one that asks something first, through `countSaving`. Its api function takes the `key` they give (`sameKey` for a `showFailure` of its own), never one made at each try; and
   is dropped unsent when another account comes in or the account is taken away (`dropWaiting`; ADR-0027 §3).
   Each one keeps the screen it was done on (`toastSettings.placeOf`, `app/screenPlace.ts`): when the same account can
   no longer open that screen, what waits or failed there goes unsent and the person reads «No se hizo el cambio»
@@ -517,5 +517,6 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Aportes y contribuciones / Rubro (del costo) / Mínimo y tope de la base | dues (`commerceDues`) / `CostGroup` / `floor`, `cap` (`heldBase`) |
 | Sueldo acordado / Diferencia con el convenio / A cuenta de futuros aumentos / Adicional voluntario | `AgreedPay` / `agreedExtra` / `onAccount` / `voluntary` |
 | Tareas que el convenio paga aparte / Datos imposibles | `SpecialTasks` / `FactProblem` |
+| Dato del contador / Propuesto, sin confirmar / Lo que falta completar | `SettingId` / `proposed` / `PendingDatum` |
 | Corrección / Lo calculado | `corrections` / `calculated` |
 | Escala / Categoría / Cómo se cuenta (lo que elige el contador) | `commerceScale` / `Category` / `CountingChoices` |

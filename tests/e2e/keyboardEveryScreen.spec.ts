@@ -2,8 +2,9 @@
 // and tab with the arrows. A new screen that is not here fails too.
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
-import { missedByArrows, missedByTab, watchReach } from "./keyboardReach";
-import { tabAround, tabThrough, walkWithArrows } from "./keyboardWalks";
+import { missedByTab, watchReach } from "./keyboardReach";
+import { e2ePayrollToken } from "./e2eSession";
+import { tabAround, tabThrough, walkAll } from "./keyboardWalks";
 import { signedIn } from "./signedIn";
 
 const openFirst = (selector: string) => (page: Page) => page.locator(selector).first().click();
@@ -19,7 +20,12 @@ const openSheet = async (page: Page): Promise<void> => {
 };
 
 // Each screen by its route; the ones of one thing (a customer), from the list that opens them.
-const screens: Record<string, { from?: string; open?: (page: Page) => Promise<void> }> = {
+interface Way {
+  from?: string;
+  open?: (page: Page) => Promise<void>;
+  token?: string;
+}
+const screens: Record<string, Way> = {
   "/sell": {},
   "/lists": {},
   "/lists/sheet/:id": { from: "/lists", open: openSheet },
@@ -35,6 +41,11 @@ const screens: Record<string, { from?: string; open?: (page: Page) => Promise<vo
   "/customers": {},
   "/customer/:id": { from: "/customers", open: openFirst("tbody [data-mark-main]") },
   "/expenses": {},
+  "/payslips": { token: e2ePayrollToken },
+  "/employees": { token: e2ePayrollToken },
+  "/business": { token: e2ePayrollToken },
+  "/pay-scale": { token: e2ePayrollToken },
+  "/pay-missing": { token: e2ePayrollToken },
   "/reports": {},
   "/anomalies": {},
   "/admin": {},
@@ -46,6 +57,8 @@ const screens: Record<string, { from?: string; open?: (page: Page) => Promise<vo
   "/shortcuts": {},
   "/feedback": {},
 };
+// The seed has nobody employed: payslips.spec.ts walks over what it adds.
+const elsewhere = ["/employee/:id", "/payslip/:id"];
 // Without the frame: only Tab goes over them.
 const frameless = { "/": "Continuar con Google", "/privacidad": "consultas@ejemplo.com" };
 
@@ -56,8 +69,8 @@ const isLoaded = async (page: Page): Promise<void> => {
 
 const go = async (page: Page, route: string): Promise<void> => {
   await watchReach(page);
-  const { from = route, open } = screens[route] ?? {};
-  await signedIn(page, from);
+  const { from = route, open, token } = screens[route] ?? {};
+  await signedIn(page, from, token);
   await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
   await isLoaded(page);
   if (!open) return;
@@ -70,7 +83,8 @@ test("every screen of the application is here", () => {
   const folder = "src/frontend/app/routes";
   const files = readdirSync(folder).map((file) => readFileSync(`${folder}/${file}`, "utf8"));
   const routes = files.flatMap((text) => /path: "([^"]+)"/.exec(text)?.[1] ?? []);
-  expect([...Object.keys(screens), ...Object.keys(frameless)].sort()).toEqual(routes.sort());
+  const here = [...Object.keys(screens), ...Object.keys(frameless), ...elsewhere];
+  expect(here.sort()).toEqual(routes.sort());
 });
 
 for (const route of Object.keys(screens)) {
@@ -78,13 +92,7 @@ for (const route of Object.keys(screens)) {
     page,
   }) => {
     await go(page, route);
-    // Again if something arrived while it walked.
-    await expect(async () => {
-      await tabThrough(page);
-      expect(await missedByTab(page)).toEqual([]);
-      await walkWithArrows(page);
-      expect(await missedByArrows(page)).toEqual([]);
-    }).toPass({ timeout: 25_000 });
+    await walkAll(page);
   });
 }
 

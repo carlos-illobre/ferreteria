@@ -16,7 +16,7 @@ const signedIn = async (id = "k1"): Promise<TestDevice> => {
 const placesOf = async (device: TestDevice): Promise<[string, number][]> =>
   (await rowsOf(device)).map(({ keyId, position }) => [keyId, position]);
 
-const rest = { others: 0, unreadable: 0, leftBehind: 0 };
+const rest = { others: 0, unreadable: [], closedAccount: [], leftBehind: 0 };
 
 describe("keeping what was done", () => {
   it("RF-SC-13: in order, with no hole", async () => {
@@ -135,4 +135,22 @@ describe("«Deshacer» (RF-SC-08)", () => {
     expect(isHeld(entry as KeptEntry, device.clock.now)).toBe(true);
     expect(isHeld(entry as KeptEntry, device.clock.now - 3_600_000)).toBe(false);
   });
+});
+
+it("RF-SC-08: once its «Deshacer» is over it may go, and cannot be undone; a page that opens frees every one, whoever left it", async () => {
+  const device = await signedIn();
+  const [one, two] = [operation(), operation()];
+  await device.queue.add(one, 60_000);
+  await device.queue.add(two, 60_000);
+  await device.queue.release(one.id);
+  const held = async (): Promise<boolean[]> =>
+    (await rowsOf(device)).map((entry) => isHeld(entry, device.clock.now));
+  expect(await held()).toEqual([false, true]);
+  expect(await device.queue.undo(one.id)).toBe(false);
+  await device.keeper.keep(deviceKey("k2"));
+  await device.queue.add(operation(), 60_000);
+  expect(await held()).toEqual([false, true, true]);
+  await device.keeper.forget();
+  await device.queue.release();
+  expect(await held()).toEqual([false, false, false]);
 });

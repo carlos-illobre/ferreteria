@@ -23,6 +23,10 @@ export const e2eNoRolesEmail = "usuario6@ejemplo.com";
 // look at the diagrams («Ver procesos»), the other also change them, but not delete them.
 export const e2eProcessesViewToken = "e2e-made-up-processes-view-token";
 export const e2eProcessesEditToken = "e2e-made-up-processes-edit-token";
+// RF-RS-45: the computer of an invented account that loads people and fills in what the salaries need.
+export const e2ePayrollToken = "e2e-made-up-payroll-token";
+// The accountant: only «Revisar sueldos» (RF-RS-24).
+export const e2eAccountantToken = "e2e-made-up-accountant-token";
 // RF-US-29 RF-US-32: the computer of an invented owner with only the two system roles (SuperAdministrador and
 // Administrador), never confirmed: as right after the install. Only its test uses it.
 export const e2eOwnerOnlyToken = "e2e-made-up-owner-only-token";
@@ -51,6 +55,10 @@ export const e2eBackToken = "e2e-made-up-back-token";
 export const e2eSaleLeaverToken = "e2e-made-up-sale-leaver-token";
 export const e2eUnsentLeaverToken = "e2e-made-up-unsent-leaver-token";
 export const e2eLoserToken = "e2e-made-up-loser-token";
+// CU-25: a computer that goes on without internet and signs out, for offlineOpen.spec.ts only.
+export const e2eOfflineSellerToken = "e2e-made-up-offline-seller-token";
+// CU-25 RF-SC-23: another one, for offlineDay.spec.ts only.
+export const e2eCutLeaverToken = "e2e-made-up-cut-leaver-token";
 // RF-US-14: the public demo's address, as deploy.yml sets it for the image's build (invented).
 export const e2eDemoUrl = "https://demo.ejemplo.com/";
 export const e2ePort = Number(process.env["E2E_PORT"] ?? 4330);

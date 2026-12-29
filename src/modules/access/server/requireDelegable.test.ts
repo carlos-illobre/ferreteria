@@ -71,6 +71,19 @@ describe("saveRole: nobody adds what they lack (SRV-2, ADR-0047 §2)", () => {
     ).toMatchObject({ status: 400 });
   });
 
+  it("RF-RS-45: a reserved permission is given only by the owner: whoever has it does not pass it on", async () => {
+    const db = await setUp();
+    const boss = actor("u1", ["roles.manage", "pay.view"]);
+    const make = inWrite(db, boss, (w) => saveRole(w, draft({ permissions: ["pay.view"] }), stamp));
+    expect(await refusal(make)).toMatchObject({
+      ...{ status: 403, code: "not_own_permission", permission: "pay.view" },
+    });
+    // It stays where it was, and it may go.
+    await addTestRole(db, "accountant", ["pay.view"]);
+    const kept = draft({ id: "accountant", version: 1, name: "Accountant", permissions: ["pay.view"] });
+    await expect(inWrite(db, boss, (w) => saveRole(w, kept, stamp))).resolves.toMatchObject({ version: 2 });
+  });
+
   it("SRV-2: the owner (every exclusive permission) adds anything", async () => {
     const db = await accessTestDb();
     const owner = actor("u1", ["roles.manage", ...owners]);

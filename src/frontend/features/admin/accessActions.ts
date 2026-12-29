@@ -27,13 +27,13 @@ const userTexts = {
 
 const putCategory = (store: Admin, name: string, index: number): void => {
   store.categories.value = insertAt(store.categories.value, index, name);
-  void saveOrRetry(() => addCategory(name, index), categoryTexts);
+  void saveOrRetry((key) => addCategory(name, index, key), categoryTexts);
 };
 
 const takeCategory = (store: Admin, name: string): void => {
   const index = store.categories.value.indexOf(name);
   store.categories.value = store.categories.value.filter((category) => category !== name);
-  void saveOrRetry(() => removeCategory(name), categoryTexts);
+  void saveOrRetry((key) => removeCategory(name, key), categoryTexts);
   showToast({ text: `Se sacó «${name}»`, onUndo: () => putCategory(store, name, index) });
 };
 
@@ -49,11 +49,11 @@ const takeUser = (store: Admin, email: string): void => {
     text: `Se quitó a ${email}`,
     onUndo: () => {
       putBack();
-      void saveOrRetry(() => addUser(email), userTexts);
+      void saveOrRetry((key) => addUser(email, key), userTexts);
     },
   });
   // RF-US-29: removing an account with a fixed role asks to confirm who acts; not confirmed, it never happened.
-  void saveOrRetry(() => removeUser(email), {
+  void saveOrRetry((key) => removeUser(email, key), {
     ...userTexts,
     revert: () => {
       hide();
@@ -72,13 +72,13 @@ const putUser = (store: Admin, typed: string): boolean => {
   if (store.users.value.some((other) => other.email === email)) return true;
   const user = { email, lastSeen: "Nunca entró" };
   store.users.value = [...store.users.value, user];
-  void saveOrRetry(() => addUser(email), userTexts);
+  void saveOrRetry((key) => addUser(email, key), userTexts);
   showToast({
     text: `Se autorizó a ${email}`,
     isOk: true,
     onUndo: () => {
       store.users.value = store.users.value.filter((other) => other !== user);
-      void saveOrRetry(() => removeUser(email), userTexts);
+      void saveOrRetry((key) => removeUser(email, key), userTexts);
     },
   });
   return true;

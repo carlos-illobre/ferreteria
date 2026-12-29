@@ -3,6 +3,7 @@
 // failed: no notice, and the screen goes back to how it was (`revert`). The host says which failure that is
 // (toastSettings.isCancelled, ADR-0055 §2).
 import { countSaving } from "./countSaving";
+import { sameKey } from "./sameKey";
 import { showFailure } from "./showFailure";
 import { toastSettings } from "./toastSettings";
 
@@ -35,9 +36,12 @@ const triesOf = (save: () => Promise<unknown>): { go: () => Promise<Outcome>; is
   return { go: () => save().then(() => "saved" as const, fail), isUnsure: () => isUnsure };
 };
 
-const saveOnce = async (save: () => Promise<unknown>, options: SaveOrRetryTexts): Promise<void> => {
+const saveOnce = async (
+  save: (key: string) => Promise<unknown>,
+  options: SaveOrRetryTexts,
+): Promise<void> => {
   const { revert, ...texts } = options;
-  const { go, isUnsure } = triesOf(save);
+  const { go, isUnsure } = triesOf(sameKey(save));
   const outcome = await go();
   if (outcome === "cancelled") revert?.();
   if (outcome !== "failed") return;
@@ -45,8 +49,8 @@ const saveOnce = async (save: () => Promise<unknown>, options: SaveOrRetryTexts)
   showFailure({ ...texts, isUnsure, onRetry: async () => (await go()) === "saved" });
 };
 
-// Nobody leaves while it is on its way (S11 S-2).
+// Nobody leaves while it is on its way (S11 S-2). save is given the key every try carries (sameKey).
 export const saveOrRetry = (
-  save: () => Promise<unknown>,
+  save: (key: string) => Promise<unknown>,
   { id, ...options }: SaveOrRetryTexts,
 ): Promise<void> => countSaving({ id, text: options.text, kind: options.kind }, saveOnce(save, options));

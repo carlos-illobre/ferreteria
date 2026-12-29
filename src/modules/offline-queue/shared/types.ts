@@ -32,7 +32,9 @@ export interface Operation {
 // notNow: it stays on the device. unreadable: the seal does not open; it is set aside, never deleted by itself.
 export type QueueResult = "recorded" | "review" | "notNow" | "unreadable";
 
-export type NotNowReason = "unknownKey" | "otherAccount" | "tooMany";
+// otherChecked, closedAccount: only for whoever may take out of the device what will never go in (Arrival.mayTakeOut): another
+// person's that was looked at and waits for them, or whose account was taken away.
+export type NotNowReason = "unknownKey" | "otherAccount" | "otherChecked" | "closedAccount" | "tooMany";
 
 export interface QueueAnswer {
   result: QueueResult;
@@ -45,4 +47,6 @@ export interface QueueAnswer {
 export interface DeviceKey {
   id: string;
   secret: string;
+  // The last place something arrived in, 0 with none: a device that lost its database goes on after it.
+  last: number;
 }

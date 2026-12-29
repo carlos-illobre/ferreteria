@@ -19,17 +19,17 @@ const saveUnsaved = async (id: string): Promise<void> => {
 };
 
 // RF-CO-01, RF-CO-05: an order is never sent without its last change: if that cannot be saved, neither is it sent.
-export const sendDraft = async ({ id, expectedOn }: Order): Promise<void> => {
+export const sendDraft = async ({ id, expectedOn }: Order, key: string): Promise<void> => {
   await saveUnsaved(id);
-  await saveSent(id, expectedOn);
+  await saveSent(id, expectedOn, key);
 };
 
 // ADR-0028: a change already on screen goes to the server as what the user did: a draft's content, sending it,
 // or another state (cancelled, and each «Deshacer»).
-const sendChange = async (before: Order, after: Order): Promise<void> => {
+const sendChange = async (before: Order, after: Order, key: string): Promise<void> => {
   if (before.status === after.status) await saveUnsaved(after.id);
-  else if (before.status === "draft" && after.status === "sent") await sendDraft(after);
-  else await saveStatus(after.id, before.status, after.status);
+  else if (before.status === "draft" && after.status === "sent") await sendDraft(after, key);
+  else await saveStatus({ orderId: after.id, from: before.status, to: after.status }, key);
 };
 
 let queue: Promise<void> = Promise.resolve();
@@ -42,6 +42,6 @@ export const saveChange = (before: Order, after: Order): Promise<void> => {
   const turn = queue.then(() => {
     if (before.status === after.status) unsaved.set(after.id, after);
   });
-  queue = saveOrRetry(() => turn.then(() => sendChange(before, after)), orderSaveTexts);
+  queue = saveOrRetry((key) => turn.then(() => sendChange(before, after, key)), orderSaveTexts);
   return queue;
 };

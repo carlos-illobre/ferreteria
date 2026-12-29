@@ -3505,8 +3505,8 @@ otras etapas ([análisis §11](../analisis/sin-internet.md#11-etapas)) se planif
 - Cada prueba cita el RF, CU o sección del ADR de su tarjeta y se escribe antes que el código. La cobertura queda en 100 %.
 - **Nada que deje una venta en el dispositivo llega a `main` antes** de que el *service worker* compruebe los archivos que
   sirve (ADR-0060 §11).
-- **La función queda apagada hasta SC7:** la enciende la preferencia, y la preferencia recién existe ahí. Hasta entonces,
-  cobrar es lo de hoy.
+- **La función queda apagada para todos hasta que se cierre S13:** solo la tiene el build con `VITE_OFFLINE=1`, y ningún
+  build publicado lo lleva. Hasta entonces, cobrar es lo de hoy.
 - **Una tarjeta puede ir en más de un PR chico,** en fila.
 - **El módulo no sabe nada de Ferrebress** (RF-SC-31).
 - **El aspecto está aprobado** (`docs/ux/lineamientos.md`, «Sin internet»). Lo que se vea distinto frena antes del PR.
@@ -3563,15 +3563,17 @@ graph LR
   - En preproducción no llega nada para revisar de producción: se borra al restaurar (RF-CF-23).
 - **Pruebas:** «Registrar igual» vuelve a comprobar todo; dos personas a la vez la registran una sola vez; visuales.
 
-**SC5 · Abrir y recargar sin red** (RF-SC-04, RF-SC-06, RF-SC-10, RF-SC-11, RF-SC-32; ADR-0060 §2 y §7) — M · pendiente
+**SC5 · Abrir y recargar sin red** (RF-SC-04, RF-SC-06, RF-SC-10, RF-SC-11, RF-SC-32; ADR-0060 §2 y §7) — M · hecha
 - **Depende de:** SC1 y SC3.
-- **Dueña de:** la copia para abrir, quién está adentro sin servidor (`app/session.ts`), la detección del corte y el tope de
-  horas, con su parámetro en Administración.
+- **Dueña de:** la copia para abrir, quién está adentro sin servidor (`app/session.ts`) y la detección del corte. El tope de
+  horas ya se mide; no cobrar pasado el tope es de SC6, y su parámetro en Administración, de SC7, cuando la función se vea.
+- **Apagada:** solo la tiene el build con `VITE_OFFLINE=1`, que es el de las pruebas, y ahí cada dispositivo la enciende para
+  sí. SC7 la reemplaza por la preferencia.
 - **Pruebas, de punta a punta con el *service worker* puesto:** recargar sin red deja vender; otra cuenta no abre la copia;
-  pasado el tope no se cobra.
+  después de «Salir» no abre nada.
 - **Tiene que garantizar:** el tope de horas en el dispositivo es una cortesía: el servidor vuelve a decidir todo.
 
-**SC6 · Cobrar por el camino nuevo y mandar** (RF-SC-07, RF-SC-08, RF-SC-13, RF-SC-14, RF-SC-34; ADR-0060 §1 y §4) — M · pendiente
+**SC6 · Cobrar por el camino nuevo y mandar** (RF-SC-07, RF-SC-08, RF-SC-11, RF-SC-13, RF-SC-34; ADR-0060 §1 y §4) — M · hecha
 - **Depende de:** SC5.
 - **Dueña de:** «Cobrar» en `features/sell/actions/`, cuándo se manda y el catálogo al día después de mandar.
 - **Pruebas, de punta a punta:** la respuesta que se pierde; el navegador matado después de «Cobrado»; dos pestañas;
@@ -3585,13 +3587,16 @@ graph LR
   - Lo guardado se cuenta por número de venta: la misma, contestada dos veces, es una.
   - No se enciende hasta que estén en `main` la reparación de la página guardada y la recarga al salir.
 
-**SC7 · Lo que se ve, y encenderla** (RF-SC-02, RF-SC-03, RF-SC-12, RF-SC-20, RF-SC-23, RF-SC-24, RF-SC-26, RF-SC-33 a RF-SC-35; ADR-0060 §10) — M · pendiente
+**SC7 · Lo que se ve, y la preferencia** (RF-SC-02, RF-SC-03, RF-SC-12, RF-SC-14, RF-SC-20, RF-SC-23, RF-SC-24, RF-SC-26, RF-SC-33 a RF-SC-35; ADR-0060 §10) — M · hecha
 - **Depende de:** SC4 y SC6.
 - **Dueña de:** la preferencia y su tarjeta en Configuración, las franjas, la lista de guardadas, «Salir», el ingreso,
   escanear, lo que se apaga en un corte y el texto de Privacidad, que aprueba el responsable.
 - **Tiene que garantizar:** lo que no se pudo leer y lo que se salteó se ve en la lista, en «Salir» y al cerrar la caja;
   mientras quede algo, nunca «todo guardado». «Se guardaron N ventas» se dice una sola vez, aunque varios lo hayan pedido.
   Una que no se puede leer se saca como dice RF-SC-36, con las capturas aprobadas. Un texto que no esté en las capturas aprobadas frena para el responsable.
+- **Dónde está cada cosa:** la preferencia y las horas llegan con la cuenta (`GET /api/login/account`, `offline`) y
+  `offlineSwitch` las recuerda en el dispositivo; `offlineBand` y `entryBand` dicen qué franja va en cada momento;
+  `keptHere`, lo que espera; `offlineNews`, lo que pasó con lo que se mandó.
 - **Pruebas:** visuales de las capturas aprobadas; de punta a punta, un corte entero de CU-25, con el cierre y el otro día.
 
 **S13 · Auditoría de seguridad de sin internet** (Constitución 2.4.4) — S · pendiente
@@ -3603,13 +3608,18 @@ graph LR
   - **pantallas:** quien se sienta en ese navegador antes, durante y después; la llave en pestañas duplicadas o restauradas;
     «Salir»; lo que queda en el dispositivo.
   Hallazgos `SRV-n` y `UI-n`, con gravedad y cómo reproducirlos.
+- **Nunca se apaga publicando un build sin `VITE_OFFLINE`:** ese build no manda ni muestra lo que las computadoras ya
+  guardaron, y esas ventas quedarían trabadas sin que nadie lo vea. Se apaga con su preferencia en Configuración, que deja de
+  guardar cosas nuevas y manda lo que hay (RF-SC-03).
+- **Para encenderla,** con la auditoría cerrada: `VITE_OFFLINE=1` en el build publicado, la fecha de Privacidad y el tope
+  propio en `pnpm size` (ADR-0060 §9).
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
   aceptó de forma explícita. **Además, a mano y en el local:** lo de [análisis §12](../analisis/sin-internet.md#12-qué-probar-en-el-local-antes-de-construir)
   y una hora con internet cortado.
 
 ### Ampliación: recibos de sueldo y correo del negocio
 
-Pedida por el responsable (CU-26, RF-RS-01 a RF-RS-63, [ADR-0061](../adr/0061-recibos-de-sueldo.md); CU-28, RF-CR-01 a
+Pedida por el responsable (CU-26, RF-RS-01 a RF-RS-66, [ADR-0061](../adr/0061-recibos-de-sueldo.md); CU-28, RF-CR-01 a
 RF-CR-14, [ADR-0062](../adr/0062-correo-del-negocio.md)). Sigue el proceso de una ampliación (Constitución 2.4): análisis,
 diseño y aspecto aprobados.
 
@@ -3674,33 +3684,41 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **Pruebas:** comparación trazo por trazo con los tres aprobados; acentos y letras incluidas; un nombre muy largo; más renglones de
   los que entran; dos corridas iguales; un PNG que miente sus medidas, cortado o enorme. Tiempo medido en la VPS.
 
-**RS6 · Lo que completa el contador** (RF-RS-20 a RF-RS-22, RF-RS-60 a RF-RS-63; ADR-0061 §3) — L · pendiente
+**RS6 · Lo que completa el contador** (RF-RS-20 a RF-RS-22, RF-RS-60 a RF-RS-63; ADR-0061 §3) — L · hecha
 - **Depende de:** RS4.
 - **Dueña de:** en el módulo, las tablas y migraciones de comercios, empleados y valores; propuestas y confirmaciones; la
   lista de lo que falta; la escala nueva.
 - **Pruebas:** cada dato sin confirmar frena; un cambio con su mes no toca lo emitido; dos personas a la vez; un CUIL con el
   dígito mal.
 
-**RS7 · Los recibos y sus estados** (RF-RS-11 a RF-RS-13, RF-RS-25 a RF-RS-31, RF-RS-44, RF-RS-51; ADR-0061 §4) — L · pendiente
+**RS7 · Los recibos y sus estados** (RF-RS-11 a RF-RS-13, RF-RS-25 a RF-RS-31, RF-RS-44, RF-RS-51, RF-RS-66; ADR-0061 §4) — L · hecha
 - **Depende de:** RS6.
 - **Dueña de:** la tabla de recibos, los pasos de borrador a anulado, el número, la foto de lo emitido y la firma.
+- **Le pasa a RS6** el primer mes abierto (`openFrom`): el siguiente al **último** emitido, nunca el primer hueco; para un dato del
+  comercio o del convenio, el de todos los empleados.
 - **Pruebas:** cada paso que no corresponde se rechaza; dos emisiones a la vez dan un solo recibo vigente y números seguidos;
   la fecha la pone el servidor; un emitido no cambia al cambiar lo demás; el PDF que falla no emite.
 
-**RS8 · Rutas, permisos y actividad** (RF-RS-41, RF-RS-45, RF-RS-46, RF-RS-48 a RF-RS-50, RF-RS-52; ADR-0061 §7) — L · pendiente
-- **Depende de:** RS5 y RS7.
+**RS8 · Rutas, permisos y actividad** (RF-RS-41, RF-RS-45, RF-RS-46, RF-RS-48 a RF-RS-50, RF-RS-52; ADR-0061 §7) — L · hecha
+- **Van con RS11,** cuando la sección está en el menú: el aviso de «Copias de seguridad» (RF-RS-50) y lo de Privacidad (RF-RS-52). Antes
+  contarían datos que nadie puede cargar.
+- **Depende de:** RS5 y RS7 (lo de los datos, solo de RS6).
 - **Dueña de:** `src/backend/payslips/`, los tres permisos (también en `permisos.md`), los tipos de Actividad con lo
   personal tapado, las copias (`backup/tableKinds`), el aviso de «Copias de seguridad» y Privacidad.
 - **Pruebas:** cada ruta con y sin permiso; quien solo revisa no prepara, no emite y no anula; ningún rol recibe los
   permisos solo; ni un importe ni un CUIL en Actividad, registros o anomalías; una copia restaurada trae recibos y PDF.
 - **Cambio visible:** Roles y «Copias de seguridad», como en lo aprobado.
 
-**RS9 · Empleados, Comercio y Escala** (RF-RS-01, RF-RS-07 a RF-RS-11, RF-RS-21, RF-RS-56, RF-RS-59) — L · pendiente
+**RS9 · Empleados, Comercio y Escala** (RF-RS-01, RF-RS-07 a RF-RS-11, RF-RS-21, RF-RS-56, RF-RS-59) — L · hecha
+- **Al mostrar la sección en el menú (RS11):** sacar `isUnlisted` de `app/payrollSection.ts` y el nombre de `shared/roles/comingGroups.ts`; el
+  aviso de «Copias de seguridad» y lo de Privacidad (RS8).
 - **Depende de:** RS8.
 - **Dueña de:** las tres pestañas y elegir la categoría, en computadora y celular.
 - **Pruebas:** visuales de lo aprobado; de punta a punta, cargar un comercio con su logo y un empleado.
 
-**RS10 · El recibo del mes y el contador** (RF-RS-02, RF-RS-03, RF-RS-13, RF-RS-16, RF-RS-24 a RF-RS-27, RF-RS-60 a RF-RS-62) — L · pendiente
+**RS10 · El recibo del mes y el contador** (RF-RS-02, RF-RS-03, RF-RS-13, RF-RS-16, RF-RS-24 a RF-RS-27, RF-RS-60 a RF-RS-62) — L · hecha
+- **Queda para RS11:** el buscador, los filtros y la columna del correo del historial. Un recibo emitido se abre con sus renglones, sin
+  acciones, hasta que esté su hoja. Las rutas de emitir, firmar y anular ya están.
 - **Depende de:** RS9.
 - **Dueña de:** el borrador, «Qué pasó en el mes», lo que falta completar, corregir y aprobar.
 - **Pruebas:** visuales; de punta a punta, dos cuentas: una prepara y la otra completa, corrige y aprueba.

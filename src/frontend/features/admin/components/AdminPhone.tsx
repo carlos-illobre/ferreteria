@@ -4,7 +4,7 @@ import { useState } from "preact/hooks";
 import { ActionBar, Button, Card, Stack } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
-import { paramGroups } from "@shared/admin/paramGroups";
+import { paramGroupsHere } from "../shownParamGroups";
 import { useAdmin } from "../useAdmin";
 import { AddUserSheet } from "./AddUserSheet";
 import { AiExamplesPart } from "./AiExamplesPart";
@@ -105,7 +105,7 @@ const PublicGroup = (): JSX.Element | null => {
 // Each group of parameters is a card with its title, one under the other.
 const Params = (): JSX.Element => (
   <div class={styles.groups}>
-    {paramGroups.map((group) => (
+    {paramGroupsHere.map((group) => (
       <div key={group.id}>
         <h2 class={`${text.section} ${styles.groupTitle}`}>{group.name}</h2>
         <Card class={styles.card}>

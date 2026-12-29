@@ -2,7 +2,8 @@
 import { http } from "@lib/http/http";
 import { listenServerEvent } from "@lib/events/listenServerEvent";
 import type { ServerEvents } from "@shared/events/types";
-import type { LinkedPhone, Preferences, Settings } from "@shared/settings/types";
+import type { SignedInAccount } from "@shared/login/types";
+import type { LinkedPhone, OfflineChoice, Preferences, Settings } from "@shared/settings/types";
 import { linkedPhone } from "./linkedPhone";
 
 // CU-01: the account and the fingerprint come from Ingreso.
@@ -27,3 +28,9 @@ export const getPreferences = (): Promise<Preferences | null> => http.get("/api/
 // RF-CF-01: saved for the user, the same on every device.
 export const savePreferences = (preferences: Preferences): Promise<Preferences> =>
   http.post("/api/settings/preferences", preferences);
+
+// RF-SC-02: whether the person's computers go on selling without internet; answers the account, which says it from then on.
+export const saveOffline = async (choice: OfflineChoice): Promise<SignedInAccount> => {
+  await http.post("/api/settings/offline", choice);
+  return http.get("/api/login/account");
+};

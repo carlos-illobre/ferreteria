@@ -1,6 +1,7 @@
 // CU-02 RF-CF-01 RF-US-02 RF-US-06
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
+import { canDo } from "@domain/Access/canDo";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { Stack, useViewport } from "@modules/ui-kit/client/ui/index";
 import type { LinkedPhone } from "@shared/settings/types";
@@ -8,6 +9,7 @@ import { getSettings, listenLinkedPhone } from "./api";
 import { AccountCard } from "./components/AccountCard";
 import { KeyboardCard } from "./components/KeyboardCard";
 import { LookCard } from "./components/LookCard";
+import { OfflineCard } from "./components/OfflineCard";
 import { PhoneCard } from "./components/PhoneCard";
 import styles from "./SettingsScreen.module.css";
 
@@ -21,6 +23,9 @@ const useLinkedDevice = (owner: string | undefined): LinkedPhone | null => {
   );
   return phone;
 };
+
+// RF-SC-02: for whoever may sell.
+const Offline = (): JSX.Element | null => (canDo("sell.charge") ? <OfflineCard /> : null);
 
 export interface SettingsScreenProps {
   onLeave: () => void;
@@ -39,6 +44,7 @@ export const SettingsScreen = ({ onLeave }: SettingsScreenProps): JSX.Element | 
         <PhoneCard phone={phone} />
       </Stack>
       <Stack gap="s4" isStaggered class={styles.col}>
+        {import.meta.env.VITE_OFFLINE === "1" && <Offline />}
         {!isPhone && <KeyboardCard />}
         <AccountCard settings={settings} onLeave={onLeave} />
       </Stack>

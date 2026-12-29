@@ -2,13 +2,10 @@
 // says who is in. Without an answer the copy stays.
 import { effect } from "@preact/signals";
 import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
-import { keepShortcuts, readKeptShortcuts } from "@domain/Shortcuts/myShortcuts";
+import { readKeptShortcuts, takeShortcuts } from "@domain/Shortcuts/myShortcuts";
 import { getShortcuts } from "@features/shortcuts/api";
 
-const load = async (who: string): Promise<void> => {
-  const { choices } = await getShortcuts();
-  if (whoIsIn.peek() === who) keepShortcuts(choices);
-};
+const load = (who: string): Promise<void> => takeShortcuts(getShortcuts, () => whoIsIn.peek() === who);
 
 // Returns how to stop.
 export const followShortcuts = (): (() => void) => {

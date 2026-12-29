@@ -14,5 +14,5 @@ oscura sale del mismo diseño.
 
 | Carpeta | Qué fija |
 |---|---|
-| `recibo-de-sueldo/` | El PDF del recibo: emitido (dos hojas), borrador y anulado (RF-RS-32 a RF-RS-35) |
+| `recibo-de-sueldo/` | El PDF del recibo: emitido (dos copias), borrador, anulado y en dos hojas (RF-RS-32 a RF-RS-35) |
 | `recibos-de-sueldo/` | Las pantallas de CU-26 y CU-28, en computadora y celular: 2 historial, 3 datos, 4 borrador, 5 contador, 6 emitido, 7 roles, Gmail y copias, 8 anular. En `4-01`, la falta no baja lo no remunerativo; al construir, sí (RF-RS-60) |

@@ -14,6 +14,7 @@ export const tabValue = (): TabValue => {
 export const deviceKey = (id: string): DeviceKey => ({
   id,
   secret: base64url.encode(crypto.getRandomValues(new Uint8Array(32))),
+  last: 0,
 });
 
 export const operation = (kind = "note", data: unknown = { text: "one" }): Operation => ({

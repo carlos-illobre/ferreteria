@@ -22,4 +22,6 @@ export interface SignedInAccount extends Account {
   // Which session answers: its ref opens nothing (ADR-0050 §4); null on one from before refs. The device knows by it the
   // one the person left (S11 NEW-4).
   sessionRef: string | null;
+  // RF-SC-02, RF-SC-11: whether this device goes on selling without internet, and how many hours since the last answer.
+  offline: { isOn: boolean; hours: number };
 }

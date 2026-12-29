@@ -3,6 +3,7 @@
 // fails here. CU-03 RF-AN-01, CU-12 RF-CO-06: the badges follow their counts, none at zero.
 import { describe, expect, it, vi } from "vitest";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
+import { comingGroups } from "@shared/roles/comingGroups";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { menu } from "./menu";
 import { menuScreens } from "./menuScreens";
@@ -23,9 +24,14 @@ describe("menu", () => {
     expect(unopened.map(({ name }) => name)).toEqual([]);
   });
 
+  it("RF-RS-45: Roles no ofrece todavía los permisos de las secciones que el menú no muestra, y de ninguna otra", () => {
+    const unlisted = menu.filter(({ isUnlisted }) => isUnlisted).map(({ name }) => name);
+    expect(unlisted).toEqual([...comingGroups]);
+  });
+
   it("RF-TE-18: cada sección se abre con una letra sola, distinta de las demás", () => {
     const keys = menu.map(({ key }) => key);
-    expect(keys.join("")).toMatch(/^[A-Z]{15}$/);
+    expect(keys.join("")).toMatch(/^[A-Z]{16}$/);
     expect(new Set(keys).size).toBe(keys.length);
   });
 

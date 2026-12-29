@@ -23,7 +23,12 @@
   .pm:last-child {
     border-bottom: 0;
   }
-  .pm:hover {
+  /* What needs internet, in a cut. */
+  .pm:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .pm:not(:disabled):hover {
     background: var(--surface-hover);
   }
   .pm[aria-checked="true"] {

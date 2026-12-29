@@ -52,6 +52,11 @@ const tables: Record<keyof Database, true> = {
   param: true,
   parser_vat: true,
   passkey: true,
+  payslip_business: true,
+  payslip_employee: true,
+  payslip_receipt: true,
+  payslip_scale: true,
+  payslip_setting: true,
   permission_notice: true,
   product: true,
   product_barcode: true,
@@ -74,6 +79,7 @@ const tables: Record<keyof Database, true> = {
   sure_clock: true,
   supplier_invoice: true,
   supplier_sheet: true,
+  user_offline: true,
   user_preference: true,
   user_role: true,
   user_shortcut: true,
@@ -83,6 +89,12 @@ const migrated = async (): Promise<Kysely<Database>> => {
   const db = openDatabase(":memory:");
   await migrate(db, migrationFiles);
   return db;
+};
+
+const now = "2026-12-16T15:00:00.000Z";
+const addUser = async (db: Kysely<Database>): Promise<void> => {
+  const user = { id: "u1", email: "user@example.com", created_at: now };
+  await db.insertInto("authorized_user").values(user).execute();
 };
 
 describe("migrations", () => {
@@ -117,11 +129,7 @@ describe("migrations", () => {
 
   it("ADR-0022 §3: tables are STRICT: a value of the wrong type is rejected, as in PostgreSQL", async () => {
     const db = await migrated();
-    const now = "2026-12-16T15:00:00.000Z";
-    await db
-      .insertInto("authorized_user")
-      .values({ id: "u1", email: "user@example.com", created_at: now })
-      .execute();
+    await addUser(db);
     const wrong = {
       user_id: "u1",
       key: "k1",
@@ -134,11 +142,7 @@ describe("migrations", () => {
 
   it("ADR-0031 §5: removing an authorized email removes its sessions", async () => {
     const db = await migrated();
-    const now = "2026-12-16T15:00:00.000Z";
-    await db
-      .insertInto("authorized_user")
-      .values({ id: "u1", email: "user@example.com", created_at: now })
-      .execute();
+    await addUser(db);
     const session = {
       user_id: "u1",
       device: "phone" as const,

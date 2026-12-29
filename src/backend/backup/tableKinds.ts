@@ -59,6 +59,12 @@ export const tableKinds: Record<TableName, TableKind> = {
   parser_vat: "business",
   // After a restore everyone enrolls their phone again: a phone revoked after the backup never comes back.
   passkey: "technical",
+  // RF-RS-50: who is paid, by whom and with which values: without them no receipt can be made again.
+  payslip_business: "business",
+  payslip_employee: "business",
+  payslip_receipt: "business",
+  payslip_scale: "business",
+  payslip_setting: "business",
   permission_notice: "technical",
   product: "business",
   product_barcode: "business",
@@ -83,6 +89,7 @@ export const tableKinds: Record<TableName, TableKind> = {
   supplier_sheet: "business",
   // Of this machine: a restored copy starts to know its clock again (RNF-33).
   sure_clock: "technical",
+  user_offline: "business",
   user_preference: "business",
   user_role: "business",
   user_shortcut: "business",

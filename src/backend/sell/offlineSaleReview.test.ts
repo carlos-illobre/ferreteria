@@ -37,6 +37,16 @@ describe("what a person has to decide (RF-SC-16)", () => {
     await isKept(app, await sendSale(device), ["no_permission", "not_for_sale"]);
   });
 
+  it("RV-2: of every product, not only the first", async () => {
+    const { app, device } = await setUp();
+    await app.db.updateTable("product").set({ status: "notForSale" }).where("id", "=", ids.wrench).execute();
+    const lines = [line(ids.wrench), line("gone"), line(ids.cable, { markup: null }), line("gone")];
+    await isKept(app, await sendSale(device, { lines }), [
+      ...["not_for_sale", "product_not_found"],
+      "line_without_price",
+    ]);
+  });
+
   it("an id another sale already has", async () => {
     const { app, device } = await setUp();
     await sendSale(device);

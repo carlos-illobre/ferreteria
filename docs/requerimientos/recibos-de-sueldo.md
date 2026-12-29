@@ -70,7 +70,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   la diferencia como un concepto aparte, remunerativo. Las faltas y las horas extra del mes se calculan después, sobre ese sueldo.
   - `[OK]` **Si es menos que el mínimo,** lo dice y usa el mínimo: «Lo acordado es menos que el convenio».
   - `[OK]` **Qué es la diferencia lo elige el contador:** «A cuenta de futuros aumentos» (cuando sube el convenio, la
-    diferencia baja y lo acordado queda igual) o «Adicional voluntario» (no baja). Sin elegirlo no se aprueba.
+    diferencia baja y lo acordado queda igual) o «Adicional voluntario» (no baja: el importe se confirma una vez y queda). Sin
+    elegirlo no se aprueba. Si cambia lo acordado, se vuelve a preguntar.
 - **RF-RS-58** `[OK]` **De en mano a bruto, exacto:** encuentra el importe que da ese neto al centavo. Cuando el redondeo
   no lo permite, da el neto más cercano sin quedar por debajo, y la pantalla muestra los centavos de más.
 - **RF-RS-59** `[SI]` **El costo para el negocio va al lado del neto,** en el empleado y en el borrador: cuánto cobra en
@@ -84,7 +85,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   pegar desde una planilla. Los que vienen de fábrica, con su fuente, son una propuesta a confirmar.
 - **RF-RS-22** `[SI]` **Lo único que se vuelve a confirmar es la escala, cuando cambia.** `[OK]` Una escala confirmada vale
   para todos los meses que trae. **Nunca hace pasar por actual un valor viejo:** si ninguno cubre el mes, el borrador lo
-  dice y no se puede aprobar. Al revisar se ve siempre de qué acuerdo es la escala, de qué fecha y hasta qué mes llega.
+  dice y no se puede aprobar. Cuando termina una escala nueva, no vuelve la anterior: falta. Al revisar se ve siempre de qué acuerdo es la escala, de qué fecha y hasta qué mes llega.
   El tope de jubilación, que cambia todos los meses, se pide solo si el sueldo llega al 90 % del último cargado.
 - **RF-RS-23** `[OK]` **Qué cambia sin versión nueva:** básicos, porcentajes, topes, sumas fijas, qué conceptos suman a
   cada base, y un concepto nuevo que sea un importe fijo o un porcentaje. **Qué necesita una versión nueva:** una cuenta
@@ -100,15 +101,18 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   | Empleado | Categoría | Vendedor B, para quien atiende el mostrador |
   | | Fecha desde la que cuenta la antigüedad | La de ingreso |
   | | Horas por semana | 48, jornada completa |
+  | | Obra social: su nombre, o que diga solo «Obra social» | Sin propuesta |
   | | Sueldo acordado, en mano o en bruto, y qué es la diferencia | Sin acordar: el del convenio. Qué es la diferencia, sin propuesta |
   | | Aportes al sindicato y a FAECYS | 2 % y 0,5 % |
   | Comercio | Contribuciones patronales, MiPyME y descuentos de la base | 18 %; $ 7.003,68 y, con hasta 25 empleados, $ 10.000 a repartir |
+  | | Banco donde se depositan los aportes | Sin propuesta |
   | | ART, seguros, OSECAC, INACAP y La Estrella | Lo de fuente oficial o del acuerdo; ART, La Estrella y el seguro del convenio, sin propuesta |
   | | Hora extra y falta | Sueldo ÷ 200; sueldo ÷ 30 |
   | | Si la falta baja también lo no remunerativo y los $ 7.003,68 | Sí; sí |
   | | Horas extra y feriados sobre las sumas no remunerativas | En un renglón aparte, no remunerativo |
   | | Si la asistencia cuenta las extras, los feriados y la diferencia con el convenio | Sí |
   | | Si el faltante de caja suma a la asistencia | No |
+  | | Si el faltante de caja y los kilómetros se pagan aparte del sueldo acordado | Sí |
   | | Feriado no trabajado | Se descuenta un día ÷ 30 y se paga uno ÷ 25 |
   | | Media jornada: las horas de más, hasta la jornada completa | Sin recargo, en un renglón aparte |
   | | Si «a cuenta de futuros aumentos» absorbe también los años nuevos de antigüedad | No |
@@ -123,8 +127,13 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-64** `[OK]` **Tareas que el convenio paga aparte:** pregunta, por empleado, si cobra dinero a los clientes en
   forma habitual, si arma vidrieras y si hace viajes largos como chofer o ayudante. Todo cajero cobra dinero: no se pregunta. Sin
   la respuesta, falta un dato; con un sí, el recibo lleva su renglón (convenio, arts. 23, 30 y 36).
-- **RF-RS-63** `[SI]` **Un cambio dice desde qué mes vale.** `[OK]` Al principio propone el primer mes sin recibo emitido y no
+- **RF-RS-63** `[SI]` **Un cambio dice desde qué mes vale,** y uno cargado para más adelante no se pierde si después se carga otro
+  anterior. `[OK]` Al principio propone el primer mes sin recibo emitido y no
   deja elegir uno anterior. Los recibos emitidos quedan como estaban y se ve qué valía en cada mes.
+
+- **RF-RS-66** `[SI]` **El lugar de pago y el banco del último depósito son datos del comercio:** se completan una vez y quedan guardados. El lugar es
+  su domicilio mientras no se escriba otro. `[OK]` El banco lo completa el contador, y sin él falta un dato: el recibo tiene que
+  decirlo (RF-RS-33). Cada recibo emitido guarda los que usó.
 
 ## Revisar, aprobar y emitir
 
@@ -137,12 +146,16 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-28** `[OK]` **Emitir** le pone número, la fecha del día y lo cierra. El número es correlativo por comercio y
   no se reutiliza.
 - **RF-RS-29** `[SI]` **Nunca una fecha falsa:** la fecha de emisión la pone el servidor y no se edita; la fecha de pago
-  la escribe la persona y no puede ser futura al emitir.
+  la escribe la persona y no puede ser futura al emitir, ni anterior al mes del recibo. El último depósito de aportes puede ser de
+  algunos meses antes, no de un año o más.
 - **RF-RS-30** `[OK]` **Meses anteriores a empezar:** al cargar el comercio se elige su primer mes en Ferrebress y no se
   hacen recibos de meses anteriores. Un mes posterior que se emite tarde muestra su fecha de emisión verdadera.
 - **RF-RS-31** `[SI]` **Corregir uno emitido:** se anula y se hace otro, que dice a cuál reemplaza. **Anular pide el motivo**
   y la huella; si ya se había mandado, dice a quién, para avisarle. `[OK]` El anulado queda en el historial, su número no
   se vuelve a usar y su PDF dice «Anulado». Un solo recibo vigente por empleado, período y tipo.
+  - `[SI]` **El que lo reemplaza empieza con lo que pasó en el mes** en el anulado, para corregir solo lo que estaba mal. `[OK]` También con los
+    importes que puso el contador; lo corregido a mano no pasa.
+  - `[SI]` **Cuál reemplaza lo dice la pantalla,** no el PDF.
 
 ## El recibo
 
@@ -185,7 +198,9 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 ## Quién lo ve y cómo se cuida
 
 - **RF-RS-45** `[SI]` **Ve los sueldos solo quien el responsable elija.** `[OK]` Son tres permisos propios que ningún rol
-  trae de fábrica, tampoco Administrador; los da el SuperAdministrador.
+  trae de fábrica, tampoco Administrador; los da solo el SuperAdministrador: quien los tiene no los puede pasar. Se ven en
+  Roles cuando la sección está en el menú. Cargar a alguien con su correo, o cambiarle el CUIL a quien tiene uno, también pide
+  «Emitir recibos de sueldo» y confirmar: decide a dónde llega un recibo. En preproducción no hay datos de sueldos (RF-CF-23).
 
   | Id | Nombre | Qué deja hacer | Necesita |
   |---|---|---|---|
@@ -197,7 +212,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-46** `[OK]` **Lo que deja hacer «Emitir recibos de sueldo» pide confirmar con la huella** (RF-US-29). Ver, preparar,
   corregir y aprobar no.
 - **RF-RS-47** `[SI]` **Los importes empiezan ocultos** cada vez que se abre la sección; el ojo de la cabecera los
-  muestra.
+  muestra. Tapan también el importe que ya trae el campo de una ventana, que tiene su propio ojo. Mostrarlos acá no cambia
+  las demás pantallas.
 - **RF-RS-48** `[OK]` **Actividad** guarda quién preparó, completó, corrigió, aprobó, emitió, anuló, mandó, marcó firmado o confirmó la escala,
   y de qué período; descargar e imprimir no, como toda lectura (RF-AU-03). Sin importes, CUIL, correo ni motivo: de esos campos dice solo que cambiaron. El empleado
   va por su número interno, como un cliente (RF-AU-14).

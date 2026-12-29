@@ -11,6 +11,8 @@ export interface CountingChoices {
   attendanceCountsAgreed: boolean;
   // The cash shortage has attendance too: the circular says so of arts. 23 and 36, and nothing of art. 30.
   attendanceCountsCash: boolean;
+  // The cash shortage and the kilometres are paid on top of the pay agreed, which is for a month without news (RF-RS-57).
+  isTaskPayOnTop: boolean;
   // A holiday at home: a thirtieth less and a twenty-fifth more, or nothing.
   holidayOff: "difference" | "nothing";
   // The hours of someone part time up to the full week, with the 50 % on top or without it.
@@ -30,6 +32,7 @@ export interface CountingChoices {
 export const proposedChoices: CountingChoices = {
   ...{ extrasOnFixedSum: "nonTaxable", absenceLowersFixedSum: true },
   ...{ attendanceCountsExtras: true, attendanceCountsAgreed: true, attendanceCountsCash: false },
+  isTaskPayOnTop: true,
   ...{ holidayOff: "difference" },
   ...{ hasSurchargeAboveDay: false, isSeniorityAbsorbed: false },
   ...{ partialMonth: "thirty", isCapByDays: true, absenceLowersCut: true, agreementHealthGroup: "health" },

@@ -22,6 +22,8 @@
   | Umbral de diferencia del precio manual | Administración | RF-PR-10 |
   | Recargos y descuentos por medio de pago | Administración | RF-PR-11 |
   | Días máximos para cargar ventas diferidas | Administración | RF-VE-05 |
+  | Seguir vendiendo sin internet (computadora) | Configuración | RF-SC-02 |
+  | Horas que se puede vender sin internet | Administración | RF-SC-11 |
   | Paso de venta por defecto de cada unidad | Administración | RF-VE-07 |
   | Días considerados en el avance del inventario | Administración | RF-IN-10 |
   | Umbrales de anomalías | Administración | RF-AN-03 |
@@ -130,7 +132,8 @@ Diseño técnico: [ADR-0057](../adr/0057-preproduccion.md).
 - **RF-CF-23** `[SI]` **Sin copias propias:** preproducción no conecta Google Drive, no hace copias ni pruebas de
   restauración y no abre las anomalías ni los avisos de las copias; las anomalías de las copias que producción tenía
   abiertas no llegan con la copia, y tampoco lo que se vendió sin internet y espera: las llaves y lo que está para revisar
-  se borran al restaurar (RF-SC-16), así nadie registra allá una venta real. Si quedó una clave de Drive de otro ambiente, la
+  se borran al restaurar (RF-SC-16), así nadie registra allá una venta real. Tampoco llegan los datos de sueldos: comercios,
+  empleados, lo que completó el contador y la escala (RF-RS-45). Lo borrado tampoco queda dentro del archivo. Si quedó una clave de Drive de otro ambiente, la
   borra al arrancar, sin avisarle a Google (puede ser el mismo permiso que usa producción). Sus datos se descartan: se
   reemplazan con la próxima copia de producción, y la guía pide vaciarlos al terminar cada prueba. La parte «Copias de
   seguridad» de Administración dice «Este ambiente no hace copias: sus datos se descartan.», sin botones.

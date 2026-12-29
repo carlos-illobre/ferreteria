@@ -5,7 +5,7 @@ import type {
   AwaitingOrders,
   Order,
   OrderScreenData,
-  OrderStatus,
+  SaveStatus,
   OrdersData,
   SaveDraft,
 } from "@shared/orders/types";
@@ -21,7 +21,8 @@ export const getOrder = (id: string): Promise<OrderScreenData | null> =>
   http.get(`/api/orders/order/${encodeURIComponent(id)}`);
 
 // CU-12: the supplier's draft if it has one; else a new one, with the discount of its last order (RF-CO-05).
-export const saveNewOrder = (supplier: string): Promise<Order> => http.post("/api/orders/new", { supplier });
+export const saveNewOrder = (supplier: string, key: string): Promise<Order> =>
+  http.post("/api/orders/new", { supplier }, key);
 
 // What a draft holds now: each change, and its «Deshacer» (ADR-0027 §2).
 export const saveDraft = (order: Order): Promise<Order> => {
@@ -38,14 +39,14 @@ export const saveDraft = (order: Order): Promise<Order> => {
 };
 
 // RF-CO-01: an internal record; the supplier gets the order as always.
-export const saveSent = (orderId: string, expectedOn: string | null): Promise<Order> =>
-  http.post("/api/orders/send", { orderId, expectedOn });
+export const saveSent = (orderId: string, expectedOn: string | null, key: string): Promise<Order> =>
+  http.post("/api/orders/send", { orderId, expectedOn }, key);
 
 // RF-CO-06: cancelled, or the state before it (and before sending it) with «Deshacer».
-export const saveStatus = (orderId: string, from: OrderStatus, to: OrderStatus): Promise<Order> =>
-  http.post("/api/orders/status", { orderId, from, to });
+export const saveStatus = (sent: SaveStatus, key: string): Promise<Order> =>
+  http.post("/api/orders/status", sent, key);
 
 // The «Deshacer» of a draft just started from «Para pedir».
-export const deleteOrder = async (orderId: string): Promise<void> => {
-  await http.post("/api/orders/delete", { orderId });
+export const deleteOrder = async (orderId: string, key: string): Promise<void> => {
+  await http.post("/api/orders/delete", { orderId }, key);
 };

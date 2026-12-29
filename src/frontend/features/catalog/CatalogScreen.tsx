@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { useViewport } from "@modules/ui-kit/client/ui/index";
-import { catalogPrep, deviceRows } from "@domain/DeviceCatalog/deviceCatalog";
+import { catalogPrep, deviceRows, salesRanks } from "@domain/DeviceCatalog/deviceCatalog";
 import { useDeviceCatalog } from "@domain/DeviceCatalog/useDeviceCatalog";
 import { getCatalogData } from "./api";
 import { catalogActions } from "./catalogActions";
@@ -14,7 +14,11 @@ import { createCatalog } from "./createCatalog";
 
 // ADR-0029: the products are the device's catalog; the first time, the list says how much of it came (RF-LP-19).
 const loadCatalog = async (): Promise<CatalogStore> => {
-  const store = createCatalog(await getCatalogData(), deviceRows, catalogPrep);
+  const store = createCatalog(await getCatalogData(), {
+    products: deviceRows,
+    prep: catalogPrep,
+    ranks: salesRanks,
+  });
   return { ...store, ...catalogActions(store) };
 };
 

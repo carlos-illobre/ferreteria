@@ -7,29 +7,30 @@
 import { signal } from "@preact/signals";
 import { isTopPage } from "@lib/frame/isTopPage";
 import { dropUnsaved } from "@modules/ui-kit/client/ui/Toast/sendUnsaved";
-import { useViewport } from "@modules/ui-kit/client/ui/useViewport/useViewport";
 import { myPermissions } from "@domain/Access/myPermissions";
-import { canDo } from "@domain/Access/canDo";
 import { accountMark } from "@domain/KeptForPerson/accountMark";
 import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
-import { isSessionSimulated, listenAccountRemoved, listenPermissionsChanged } from "@features/login/api";
+import { listenAccountRemoved, listenPermissionsChanged } from "@features/login/api";
 import { leftSession } from "@features/login/leftSession";
 import { openFresh } from "@features/login/openFresh";
 import type { Account, SignedInAccount } from "@shared/login/types";
+import { offlineDevice } from "@domain/Offline/offlineDevice";
+import { accountInCut, type Asked } from "./accountInCut";
 import { accountNow, endSession } from "./accountNow";
 import { collectOwn } from "./collectOwn";
 import { findScreen } from "./findScreen";
 import { followAccount } from "./followAccount";
-import { homeScreen } from "./homeScreen";
+import { forgetEnded } from "./forgetEnded";
+import { goHome } from "./goHome";
 import { isOut } from "./isOut";
 import type { UnsavedAct, UnsavedItem } from "./leaving";
 import { menuCounts } from "./menuCounts";
-import { routePath } from "./routePath";
 import { createRemovedAccount } from "./removedAccount";
-import { screens } from "./screens";
+import { nextPage } from "./nextPage";
 import { forgetWork } from "./personsWork";
 import { signedOutElsewhere } from "./signedOutElsewhere";
-import { tabsPending } from "./turns";
+import { startOffline } from "./startOffline";
+import { tabsPending, within } from "./turns";
 
 const user = signal<Account["account"]>({ name: "", email: "", initials: "" });
 // Whether the first answer about the account came (or could not come): until then the frame draws no screen, so no
@@ -48,30 +49,36 @@ const toIngreso = (): void => {
   if (!findScreen(location.pathname)?.isFrameless) void openFresh(LOGIN);
 };
 
-// Nobody is in on this page any more: whoever comes in next is asked for again.
-const forgetPerson = (): void => {
-  dropUnsaved();
-  void forgetWork();
-  // Nothing of theirs stays in sight, nor can be done, until the server says who is in (S11 NEW-19).
+// Nothing of theirs stays in sight, nor can be done, until the server says who is in (S11 NEW-19).
+const showNobody = (): void => {
   user.value = { name: "", email: "", initials: "" };
   isSettled.value = false;
+};
+
+// Nobody is in on this page any more: whoever comes in next is asked for again. Answers once the device forgot everything.
+const forgetPerson = (): Promise<void> => {
+  dropUnsaved();
+  showNobody();
   sessionRef = undefined;
   loading = null;
   hasLoaded = false;
   leavings += 1;
+  return forgetWork();
 };
 
 // S4 UI-17: «Salir» in another tab of this browser closed this session too: this tab leaves as well (not the sample
 // phone of the computer's Ingreso, the app in a frame), forgetting its own sale and drawing, which each tab keeps apart.
 // What it had not saved was sent before, or the person chose to lose it (leaving.ts).
-const leaveToo = (): void => {
+const leaveToo = async (): Promise<void> => {
   if (!isTopPage()) return;
   // A screen that needs no session stays, loaded again if somebody was in.
-  if (hasLoaded && findScreen(location.pathname)?.isFrameless) void openFresh(location.pathname);
-  forgetPerson();
-  toIngreso();
+  const isAgain = hasLoaded && findScreen(location.pathname)?.isFrameless;
+  // Loading the page would cut what is still being deleted (RF-SC-21).
+  await within(forgetPerson());
+  if (isAgain) void openFresh(location.pathname);
+  else toIngreso();
 };
-const otherTabs = signedOutElsewhere(LOGIN, { leave: leaveToo, collect: collectOwn });
+const otherTabs = signedOutElsewhere(LOGIN, { leave: () => void leaveToo(), collect: collectOwn });
 
 // S11 NEW-7: what is not saved, in every tab.
 const collect = async (act?: UnsavedAct): Promise<UnsavedItem[]> => {
@@ -79,53 +86,37 @@ const collect = async (act?: UnsavedAct): Promise<UnsavedItem[]> => {
   return [...(await collectOwn(act)), ...(await others)];
 };
 
-// RF-US-07: the computer's Ingreso with a session goes on to the first screen, replacing the address. Not back from
-// Google (?google=), which goes in by itself; not on the phone, whose Ingreso is where a signed-in phone reads the
-// computer's code (RF-US-02); not with sample data, always signed in, or Ingreso could not be seen.
-const goesOn = (): boolean =>
-  findScreen(location.pathname)?.id === "login" &&
-  !new URLSearchParams(location.search).has("google") &&
-  !useViewport().isPhone.value &&
-  !isSessionSimulated;
-
-// RF-US-07 RF-US-23: entering at Vender without «Vender» goes on to the first screen the person may open; without
-// any, Vender's place shows «Todavía no tenés permisos.» (app/lackingOf.ts).
-const entersElsewhere = (): boolean => findScreen(location.pathname)?.id === "sell" && !canDo("sell.charge");
-
-const goHome = (): void => {
-  if (!goesOn() && !entersElsewhere()) return;
-  const home = screens.find(({ id }) => id === (homeScreen() ?? "sell"));
-  if (!home || findScreen(location.pathname) === home) return;
-  history.replaceState(null, "", routePath(home.path));
-  // The router follows the address on popstate (preact-iso): the screen opens without loading the page again.
-  dispatchEvent(new PopStateEvent("popstate"));
-};
-
-const removed = createRemovedAccount(toIngreso);
+const removed = createRemovedAccount({ forget: forgetPerson, toIngreso });
 // One listener, however many times the session loads.
 const onRemoved = (): void => void removed.leave();
 
-const signedIn = (signedInAccount: SignedInAccount): void => {
+// Whether they are in on this page.
+const signedIn = async (signedInAccount: SignedInAccount): Promise<boolean> => {
   const before = { email: user.value.email, permissions: myPermissions.value };
-  const isOver = followAccount(before, signedInAccount);
+  if (followAccount(before, signedInAccount) && (await nextPage.giveWay(showNobody))) return false;
   user.value = signedInAccount.account;
   myPermissions.value = new Set(signedInAccount.permissions);
   // S6 UI-2: from now on, what this tab kept comes back only if it is this account's (personValue).
   whoIsIn.value = accountMark(signedInAccount.account.email);
   sessionRef = signedInAccount.sessionRef;
-  // S11 NEW-22: another account over the screen of the one before.
-  if (isOver) void openFresh(location.pathname + location.search, { isSigningIn: true });
+  return true;
+};
+
+// Whoever is in now, unless the person left since (S11 NEW-6).
+const enter = async (asked: Asked, before: number): Asked => {
+  const account = await asked;
+  return account && before === leavings && (await signedIn(account)) ? account : null;
 };
 
 // RF-US-24: the menu, the actions and the screen redraw with what the person may do now; the menu's numbers too.
 // What they may no longer see goes, from the device and from the screen (followAccount).
 // Hidden, the page has no event channel (ADR-0030 §1): back in sight, it asks once for what it may have missed.
 const reload = async (): Promise<void> => {
-  const before = leavings;
   try {
-    const account = await accountNow();
-    if (before !== leavings) return;
-    signedIn(account);
+    const account = await enter(accountNow(), leavings);
+    if (!account) return;
+    isSettled.value = true;
+    void offlineDevice.keep(account);
     await menuCounts.load();
   } catch {
     // Without an answer the screen keeps what it had; the server refuses what it must anyway.
@@ -143,6 +134,13 @@ const onVisible = (): void => {
   if (document.visibilityState === "visible") again();
 };
 
+// RF-SC-10: without the server, whoever its copy says goes on; it is asked again as after any load that failed.
+const openInCut = async (error: unknown, before: number): Promise<void> => {
+  if (!(await enter(accountInCut(error), before))) return;
+  void startOffline();
+  goHome();
+};
+
 const load = (): Promise<void> => {
   // The same listener is added only once, however many times the session loads.
   document.addEventListener("visibilitychange", onVisible);
@@ -151,10 +149,10 @@ const load = (): Promise<void> => {
   const before = leavings;
   loading = (async () => {
     try {
-      const account = await accountNow();
-      if (before !== leavings) return;
-      signedIn(account);
+      const account = await enter(accountNow(), before);
+      if (!account) return;
       hasLoaded = true;
+      void offlineDevice.keep(account).then(startOffline);
       removed.signedIn();
       listenAccountRemoved(onRemoved);
       listenPermissionsChanged(onPermissionsChanged);
@@ -162,7 +160,9 @@ const load = (): Promise<void> => {
     } catch (error) {
       if (before !== leavings) return;
       loading = null;
+      forgetEnded(error);
       if (isOut(error)) toIngreso();
+      await openInCut(error, before);
     }
     isSettled.value = true;
   })();
@@ -187,7 +187,7 @@ const signOut = (): void => {
   void endSession(sessionRef);
   otherTabs.tell();
   // S6 UI-4: nothing more is kept for the person while the screen is still up for a moment.
-  forgetPerson();
+  void forgetPerson();
 };
 
 export const session = {

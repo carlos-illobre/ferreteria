@@ -8,7 +8,7 @@ import { anomalyCountRound } from "@domain/Anomaly/anomalyCountRound";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import { getOpenAnomalyCount } from "@features/anomalies/api";
 import { getAwaitingOrderCount } from "@features/orders/api";
-import { anomalySeers } from "@shared/anomalies/anomalyCatalog";
+import { anomalySeers } from "@shared/anomalies/anomalySeers";
 
 const awaitingOrders = signal(0);
 
