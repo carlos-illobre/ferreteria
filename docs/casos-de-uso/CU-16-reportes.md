@@ -20,7 +20,8 @@
   cuenta en el día de la venta). **Ganancia estimada:** las ventas menos el costo de cada producto guardado
   al venderlo. **Costos fijos:** los pagados en el período. **Compras:** lo recibido en Recepción, con IVA como
   las ventas: el precio del remito más el IVA del producto. **Pagado a proveedores:** las facturas marcadas
-  pagadas en el período. **Cobrado a clientes:** los pagos de cuenta corriente. **Lo más vendido:** los seis
+  pagadas en el período. **Cobrado a clientes:** los pagos de cuenta corriente, menos
+  lo que se les devolvió en el período (RF-VE-08). **Lo más vendido:** los seis
   productos que más plata trajeron.
 - Deudas, anomalías abiertas e inventario son de hoy; el inventario se mide como en Inventario.
 - **Comparación:** con el período anterior hasta el mismo punto: ayer hasta esta hora, la semana anterior

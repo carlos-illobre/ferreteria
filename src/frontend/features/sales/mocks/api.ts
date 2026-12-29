@@ -7,6 +7,7 @@ import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { weekdayName } from "@modules/es-ar/shared/weekdayName";
 import { expectedWith } from "@shared/sales/cashTotals";
 import type {
+  AccountPaid,
   CashClose,
   CashOpening,
   CloseCash,
@@ -50,9 +51,19 @@ export const getSalesData = async (): Promise<SalesData> => ({
 
 const saleOf = (saleId: string): DaySale => days.todayNormal.sales.find(({ id }) => id === saleId) as DaySale;
 
+// RF-VE-08: the purchase on account, paid in part in two times.
+export const getAccountPaid: (saleId: string) => Promise<AccountPaid> = async () => ({
+  payments: [
+    { paymentId: "p2", method: "mp", amount: 20000 },
+    { paymentId: "p1", method: "cash", amount: 30000 },
+  ],
+  worth: { "v8-0": 3200, "v8-1": 7000 },
+});
+
 // RF-VE-08: the sale voided at the mock's time.
 export const saveVoid: (body: VoidSale, key: string) => Promise<DaySale> = async ({ saleId, reason }) => ({
   ...saleOf(saleId),
+  inCash: 0,
   voidNote: `Anulada a las ${NOW}. Motivo: «${reason}».`,
 });
 
@@ -78,13 +89,13 @@ export const saveOpening: (body: OpenCash, key: string) => Promise<CashOpening> 
 
 // RF-VE-09: closing takes a moment; what differs from what today's sample expects.
 export const saveClose: (body: CloseCash, key: string) => Promise<CashClose> = async ({ counted }) => {
-  const { sales, opening } = days.todayNormal;
+  const { opening } = days.todayNormal;
   const differences = countedMethods
     .map((paymentMethod) => ({
       paymentMethod,
       amount:
         (counted.find((count) => count.paymentMethod === paymentMethod)?.amount ?? 0) -
-        expectedWith(sales, paymentMethod, opening?.change ?? 0),
+        expectedWith(days.todayNormal, paymentMethod, opening?.change ?? 0),
     }))
     .filter(({ amount }) => amount !== 0);
   return mockDelay(900, { time: NOW, by: USER, differences, late: null });

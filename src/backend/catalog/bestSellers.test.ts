@@ -110,6 +110,27 @@ describe("RF-VE-14: the best sellers", () => {
   });
 });
 
+describe("RNF-20 `time.server`: the list kept in memory", () => {
+  it("a sale of before that comes in late or is voided makes another one, and so does another day", async () => {
+    await sell("2026-12-15", [ids.tape]);
+    expect(await sellers()).toEqual([ids.tape]);
+    await sell("2026-12-14", [ids.cable]);
+    await sell("2026-12-13", [ids.cable]);
+    expect(await sellers()).toEqual([ids.cable, ids.tape]);
+    await app.db
+      .updateTable("sale")
+      .set({ voided_at: "2026-12-16T15:00:00.000Z", void_reason: "Se arrepintió" })
+      .where("day", "<", "2026-12-15")
+      .execute();
+    expect(await sellers()).toEqual([ids.tape]);
+    await sell("2026-12-16", [ids.wrench]);
+    await sell("2026-12-16", [ids.wrench]);
+    expect(await sellers()).toEqual([ids.tape]);
+    app.setNow("2026-12-17T15:00:00.000Z");
+    expect(await sellers()).toEqual([ids.wrench, ids.tape]);
+  });
+});
+
 describe("ADR-0029 §8: how they travel", () => {
   it("only the ids and their mark: no quantity nor amount", async () => {
     await sell("2026-12-15", [ids.tape]);

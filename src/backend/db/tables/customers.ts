@@ -33,4 +33,13 @@ export interface CustomersTables {
     amount_cents: number;
     is_settled: 0 | 1;
   };
+  // RF-VE-08: what was given back of a payment when a sale it paid was voided or returned, the day it was.
+  account_refund: {
+    id: string;
+    payment_id: string;
+    sale_id: string;
+    amount_cents: number;
+    created_at: string;
+    day: string;
+  };
 }

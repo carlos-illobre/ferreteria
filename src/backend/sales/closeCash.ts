@@ -14,6 +14,7 @@ import { expectedWith } from "@shared/sales/cashTotals";
 import { countedMethods, type CashClose, type CloseCash } from "@shared/sales/types";
 import { paymentMethodNames } from "@shared/sell/paymentMethodNames";
 import { toCents } from "@shared/units/toCents";
+import { cashMoves } from "./cashMoves";
 import { cashOfDay } from "./cashOfDay";
 import { daySales } from "./daySales";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
@@ -30,11 +31,11 @@ const openRegister = async (trx: Transaction<Database>, day: string): Promise<nu
 
 // Expected and counted in cents, by method; a method not counted counts as nothing.
 const countRows = async (trx: Transaction<Database>, { day, counted }: CloseCash, change: number) => {
-  const sales = await daySales(trx, day);
+  const found = { sales: await daySales(trx, day), moves: await cashMoves(trx, day) };
   return countedMethods.map((method) => ({
     day,
     payment_method: method,
-    expected_cents: toCents(expectedWith(sales, method, change)),
+    expected_cents: toCents(expectedWith(found, method, change)),
     counted_cents: toCents(counted.find(({ paymentMethod }) => paymentMethod === method)?.amount ?? 0),
   }));
 };

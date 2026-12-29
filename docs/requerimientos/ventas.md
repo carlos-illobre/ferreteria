@@ -31,7 +31,23 @@
   al stock; queda en la auditoría.
   `[OK]` Lo devuelto de una venta en cuenta corriente deja de deberse, a lo que vale ese día (RF-CC-04); lo ya pagado
   de esa venta cuenta para lo que el cliente se queda (RF-CC-05).
+  `[SI]` Al **anular** una venta en cuenta corriente que el cliente ya pagó, entera o en parte, **se le devuelve lo que
+  había pagado de ella**, por el mismo medio de cada pago, el día que se anula. Al **devolver** algunos productos se le
+  devuelve lo que pagó de más por lo que se queda. Esa plata no paga otras compras que deba: quedan como estaban, y nadie
+  tiene plata a favor.
+  `[OK]` Lo que se queda vale a precio de hoy mientras la venta se deba en parte (RF-CC-04). De una venta pagada entera se
+  devuelve, de lo pagado, la parte que los productos que vuelven tenían en la venta, aunque el precio haya cambiado. Con
+  dos medios, sale primero del último pago, y nunca más de lo que se pagó con cada uno. Menos de medio peso no se devuelve.
+  `[OK]` La ventana dice cuánto hay que devolver y por qué medio **antes de confirmar**. Si
+  mientras tanto cambia (otro pago, otro precio, otra devolución), no se anula ni se devuelve nada: dice lo nuevo y pide
+  confirmar otra vez.
 - **RF-VE-09** `[OK]` Cierre de caja diario por medio de pago; las diferencias generan una anomalía.
+  `[SI]` **La plata cuenta en la caja del día en que se mueve, por el medio con que se mueve.** Lo que un cliente paga de su
+  cuenta corriente entra el día que se cobra. Lo que se devuelve sale el día que se devuelve: de una cuenta corriente
+  (RF-VE-08) o de una venta ya cobrada, que en la caja de su día queda como estaba, cerrada o no. Un cierre ya
+  registrado no cambia. Lo vendido sigue otra regla: una venta anulada o devuelta deja de contar en el día en que se vendió.
+  `[OK]` De un medio nunca se espera menos de cero. La caja dice en palabras lo que entró de cuentas corrientes, lo que salió
+  por devoluciones y lo de ese día que se devolvió después.
 - **RF-VE-10** `[SI]` Si se escanea un código de barras desconocido, el vendedor busca el producto por
   texto y el sistema **asocia ese código** al producto para siempre. Así se van cargando los códigos
   a medida que se vende o se cuenta (la mayoría de las listas no los trae). *Carga manual mínima,

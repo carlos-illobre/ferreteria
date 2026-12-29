@@ -4,6 +4,7 @@ import { useNavigate } from "@lib/router/useNavigate";
 import { Button, Card, CardBody, Empty } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { useAccount } from "../useAccount";
+import { DebtChangedNotice } from "./DebtChangedNotice";
 import { PayForm } from "./PayForm";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./PaySide.module.css";
@@ -76,7 +77,14 @@ export const PaySide = (): JSX.Element => {
   return (
     <Card tag="aside" isScroll isPop isFootStacked {...chargeOf(owes, isBlocked)}>
       <CardBody gap="s4" class={styles.body}>
-        {owes ? <PayForm /> : <NothingToCharge />}
+        {owes ? (
+          <PayForm />
+        ) : (
+          <>
+            <DebtChangedNotice />
+            <NothingToCharge />
+          </>
+        )}
       </CardBody>
     </Card>
   );

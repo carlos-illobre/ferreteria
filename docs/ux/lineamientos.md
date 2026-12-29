@@ -331,6 +331,10 @@
 - **[OK]** «Devolver productos» lista los renglones de la venta con cuánto llevó y un contador de cuánto devuelve
   (de entrada, uno del primero); pide el motivo, y «Otro» pide escribirlo (RF-VE-08, CU-10). «Anular» pide el
   mismo motivo. Sin nada para devolver o sin el texto de «Otro», no se puede registrar.
+  De una compra en cuenta corriente ya pagada, un aviso dice antes de confirmar cuánto devolver y por qué medio: «Hay que
+  devolverle $ 12.000 en efectivo, de lo que ya pagó de esta compra.»; al devolver, cambia con lo que se elige.
+  Si cambió antes de confirmar, la ventana sigue abierta y el aviso empieza con «Cambió lo que hay que devolver.»; si cambió
+  antes de mandarse, se vuelve a abrir como estaba.
 - **[OK]** «Cargar ventas en papel» es una planilla con **todas las ventas anotadas a mano en un día**, no una
   por una. Arriba, el día (campo corto) y «Sacarle una foto al cuaderno». Cada venta es un renglón: producto,
   cantidad, precio anotado por unidad y tres desplegables (cómo pagó, cliente, factura B o A, que sigue al

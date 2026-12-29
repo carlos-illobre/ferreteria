@@ -73,7 +73,7 @@ export const DebtCards = (): JSX.Element => {
       <FactCard
         label="Cuando lo llevó"
         value={formatMoney(takenTotal(account))}
-        note={riseText(account, store.products)}
+        note={riseText(account, store.products.value)}
       />
       <FactCard label="Último pago" value={lastPaymentAmount(account)} note={lastPaymentText(account)} />
     </Stack>

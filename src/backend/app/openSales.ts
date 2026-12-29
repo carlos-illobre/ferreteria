@@ -1,5 +1,6 @@
 // CU-14, RF-CC-04, RF-CC-05: the account sales a customer still owes (not voided, not settled by a payment), oldest
-// first, with their lines as they were sold, without what came back (RF-VE-08), and what payments already paid of each.
+// first, with their lines as they were sold, without what came back (RF-VE-08), and what payments already paid of each,
+// less what was given back.
 // One that came back whole is not owed.
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
@@ -9,6 +10,7 @@ import { sumBy } from "@shared/arrays/sumBy";
 type Db = Kysely<Database>;
 
 export interface OpenSaleLine {
+  id: string;
   productId: string;
   quantityMilli: number;
   unitPriceE4: number;
@@ -56,19 +58,20 @@ const linesOf = (db: Db, saleIds: string[]) =>
         .whereRef("back.sale_line_id", "=", "sale_line.id")
         .as("returned_milli"),
     )
-    .select(["sale_id", "product_id", "quantity_milli", "unit_price_e4", "unit_cost_e4", "markup_e2"])
+    .select(["id", "sale_id", "product_id", "quantity_milli", "unit_price_e4", "unit_cost_e4", "markup_e2"])
     .select(["is_manual_price", "supplier_discount_e2", "cost_discount_e2"])
     .where("sale_id", "in", saleIds)
     .orderBy("sale_id")
     .orderBy("position")
     .execute();
 
-const paidOf = (db: Db, saleIds: string[]) =>
-  db
-    .selectFrom("account_imputation")
-    .select(["sale_id", "amount_cents"])
-    .where("sale_id", "in", saleIds)
-    .execute();
+// What was given back takes away (RF-VE-08).
+const paidOf = async (db: Db, saleIds: string[]) => {
+  const amountsIn = (table: "account_imputation" | "account_refund") =>
+    db.selectFrom(table).select(["sale_id", "amount_cents"]).where("sale_id", "in", saleIds).execute();
+  const [paid, back] = await Promise.all([amountsIn("account_imputation"), amountsIn("account_refund")]);
+  return [...paid, ...back.map((each) => ({ ...each, amount_cents: -each.amount_cents }))];
+};
 
 export const openSales = async (db: Db, customerId: string | null): Promise<OpenSale[]> => {
   const sales = await salesOf(db, customerId);
@@ -84,6 +87,7 @@ export const openSales = async (db: Db, customerId: string | null): Promise<Open
     paid: sumBy(paidBySale.get(sale.id) ?? [], (each) => each.amount_cents) / 100,
     lines: (linesBySale.get(sale.id) ?? [])
       .map((line) => ({
+        id: line.id,
         productId: line.product_id,
         quantityMilli: line.quantity_milli - Number(line.returned_milli ?? 0),
         unitPriceE4: line.unit_price_e4,

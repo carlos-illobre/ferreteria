@@ -17,6 +17,7 @@ import {
   returnSaleSchema,
   voidSaleSchema,
 } from "@shared/sales/schemas";
+import { accountPaid } from "./accountPaid";
 import { closeCash } from "./closeCash";
 import { openCash } from "./openCash";
 import { readNotebook } from "./readNotebook";
@@ -38,11 +39,20 @@ export const routes = new Hono<AppEnv>()
   .get("/day", allow("sales.view"), async (c) =>
     c.json(await salesDay(c.var.db, c.var.clock(), dayOf(c.req.query("date")))),
   )
-  .post("/void", allow("sales.void"), audit("sales.voided", { edits: ["sale"] }), async (c) =>
-    c.json(await voidSale(c, await validBody(c, voidSaleSchema))),
+  .get("/accountPaid", allow("sales.void"), async (c) =>
+    c.json(await accountPaid(c.var.db, c.req.query("saleId") ?? "")),
   )
-  .post("/return", allow("sales.void"), audit("sales.returned", { edits: ["sale_return"] }), async (c) =>
-    c.json(await returnSale(c, await validBody(c, returnSaleSchema))),
+  .post(
+    "/void",
+    allow("sales.void"),
+    audit("sales.voided", { edits: ["sale", "account_refund"] }),
+    async (c) => c.json(await voidSale(c, await validBody(c, voidSaleSchema))),
+  )
+  .post(
+    "/return",
+    allow("sales.void"),
+    audit("sales.returned", { edits: ["sale_return", "account_refund"] }),
+    async (c) => c.json(await returnSale(c, await validBody(c, returnSaleSchema))),
   )
   .post("/open", allow("cash.manage"), audit("sales.cashOpened", { edits: ["cash_register"] }), async (c) =>
     c.json(await openCash(c, await validBody(c, openCashSchema))),
