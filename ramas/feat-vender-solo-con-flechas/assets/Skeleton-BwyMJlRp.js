@@ -1,0 +1,1 @@
+import{oi as e}from"./index-B8KYV263.js";var t={skeleton:`_skeleton_rwuog_3`,shimmer:`_shimmer_rwuog_33`},n=({width:n,height:r=`16px`,class:i=``})=>e(`div`,{class:`${t.skeleton} ${i}`,style:{width:n,height:r},"aria-hidden":`true`});export{n as t};

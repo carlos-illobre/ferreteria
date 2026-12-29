@@ -1,0 +1,1 @@
+import{Br as e}from"./index-B8KYV263.js";var t=new Intl.DateTimeFormat(`es-AR`,{month:`long`,timeZone:`UTC`}),n=n=>`${t.format(e(`${n}-01`))} de ${n.slice(0,4)}`;export{n as t};
