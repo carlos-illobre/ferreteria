@@ -16,7 +16,7 @@ import { toCents } from "@shared/units/toCents";
 import { accountProducts } from "@backend/app/accountProducts";
 import { openSales } from "@backend/app/openSales";
 import { customerNotFound, readAccount } from "./readAccount";
-import { saleDebt } from "./saleDebt";
+import { saleDebt } from "@backend/app/saleDebt";
 
 interface Imputed {
   saleId: string;

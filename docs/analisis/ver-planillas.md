@@ -97,9 +97,14 @@ Probado con archivos inventados en .xlsx, .xls y .csv.
 | Filas, columnas y hojas ocultas | Se verían | No viajan al dispositivo; se dice cuántas filas y columnas son. En .xls falta confirmar que la librería informe las filas ocultas |
 | Hoja que dice ocupar un millón de filas | Recorrerla entera traba el proceso | Se recorren solo las celdas que existen |
 
-**Encontrado de paso, fuera de esta ampliación:** la lectura que usan hoy los importadores tiene ese mismo problema con
-los .csv. No afecta a ningún precio cargado, porque los tres lectores actuales son de planillas de Excel, pero hay que
-arreglarlo antes del primer lector de un .csv.
+**Encontrado de paso:** la lectura que usan los importadores tenía ese mismo problema con los .csv. Los
+tres lectores esperan una planilla de Excel, pero el de ERPA acepta cualquiera que tenga sus encabezados: una de ellos
+guardada como .csv o como página web habría entrado con los precios mal. Ya lee los números con una regla propia (ADR-0025,
+decisión 2).
+
+**También:** la librería elegía con qué signo se separan las columnas de un .csv contando los del comienzo, y con muchas
+comas en las descripciones cortaba mal un archivo con punto y coma, que es como lo guarda Excel en español. Ahora decide
+el archivo entero, al importar y al ver (ADR-0025, decisión 2).
 
 ## 7. Permisos
 Con una sola llave, `lists.import`, quien puede ver las listas también puede **importar** y cambiar así los precios de

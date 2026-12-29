@@ -132,6 +132,7 @@ código que la lee.
 | Columnas de una hoja que se abre para verla (ADR-0059 §6) | `securityLimits.ts` (`sheetColumns`), que lee `sheetLimits.ts` | 200 | Una planilla que se abre muchas veces no llena la memoria del servidor ni la del dispositivo | En el archivo |
 | Letras que se muestran de una celda | `securityLimits.ts` (`sheetCellLetters`), que lee `sheetLimits.ts` | 1000 | Ídem | En el archivo |
 | Productos de una fila que se abre para verla | `securityLimits.ts` (`sheetRowProducts`), que lee `src/backend/lists/sheetCodeColumns.ts` | 10 | La respuesta no crece con un código repetido; las listas traen uno o dos por fila | En el archivo |
+| Filas que puede haber arriba del encabezado de una planilla que se abre para verla | `securityLimits.ts` (`sheetRowsOverHead`), que lee `src/backend/lists/knownSheet.ts` | 50 | Se dibujan todas a la vez, y un celular lento tardaría; con más, se ven las letras de las columnas | En el archivo |
 | Planillas que una cuenta puede tener esperando su lectura | `securityLimits.ts` (`sheetsPerAccount`), que lee `src/backend/app/sheetOfAccount.ts` | 3 | Se leen de a una: nadie deja a los demás esperando detrás de las suyas | En el archivo |
 | Filas por hoja de la muestra anonimizada que va al *issue* público (RF-LP-02, RF-LP-17) | `securityLimits.ts` (`publicSampleRows`), que lee `src/backend/anomalies/anonymizeSheet.ts` | 50 | Cuánto de una planilla de terceros se publica (dudoso) | En el archivo |
 
@@ -182,6 +183,7 @@ No se duplican: cada una los declara. Los de seguridad, en `securityLimits.ts`.
 |---|---|---|---|
 | Horas que se guarda la respuesta de un pedido repetido (Idempotency-Key, ADR-0028 §6) | `src/modules/request-guard/server/idempotency.ts:15` (`defaultKeptMs`) | 24 h | Corrección de los reintentos; menos repetiría una venta |
 | Espera máxima de cada paso al «Salir»: lo propio y lo de las otras pestañas (ADR-0027 §3) | `src/frontend/app/turns.ts` (`WAIT_MS`) | 5 s | Más es una sesión abierta de más; menos corta un guardado lento |
+| Espera a que el servidor conteste antes de cargar la página de nuevo, sin *service worker* (ADR-0043 §9) | `src/frontend/features/login/openFresh.ts` (`ANSWER_MS`) | 10 s | Un servidor lento igual carga; pasado eso, el ingreso se abre sin cargar |
 | Minutos que vale la aprobación del precio al cobrar (RF-PR-13) | `src/backend/sell/priceApproval.ts:10` | 10 min | Se deriva de «Deshacer» más «Reintentar»; dudoso: si «Deshacer» sube, tiene que seguir cubriéndolo |
 | Segundos entre latidos del tiempo real (ADR-0030 §1) | `src/backend/app/events.ts:35` | 50 s | Lo pide la red móvil, no el negocio |
 | Horas que se guarda una foto subida y nunca usada (RNF-27) | `src/backend/daily/unusedImages.ts:9` | 24 h | Tiene que superar el tiempo entre subir y guardar |

@@ -5,12 +5,13 @@ import type { Transaction } from "kysely";
 import { moveStock } from "@backend/app/moveStock";
 import type { Database } from "@backend/db/schema";
 import { toE4 } from "@shared/units/toE4";
+import { discountCheck } from "./discountCheck";
 import { saleAnomalies, type SaleLineFacts, type SaleOrigin } from "./saleAnomalies";
 
 const toE2 = (percent: number | null): number | null => (percent === null ? null : Math.round(percent * 100));
 
-const lineRow = ({ lineId, priced }: SaleLineFacts, saleId: string, position: number) => {
-  const { line, unitPrice, cost } = priced;
+const lineRow = ({ lineId, priced, check }: SaleLineFacts, saleId: string, position: number) => {
+  const { line, unitPrice } = priced;
   const isManual = line.manualPrice !== null;
   return {
     id: lineId,
@@ -19,10 +20,11 @@ const lineRow = ({ lineId, priced }: SaleLineFacts, saleId: string, position: nu
     product_id: line.productId,
     quantity_milli: Math.round(line.quantity * 1000),
     unit_price_e4: toE4(unitPrice),
-    unit_cost_e4: toE4(cost),
+    unit_cost_e4: toE4(check.stored.cost),
     markup_e2: isManual ? null : toE2(line.markup),
     is_manual_price: isManual ? (1 as const) : (0 as const),
     supplier_discount_e2: toE2(line.supplierDiscount),
+    cost_discount_e2: toE2(check.stored.discount),
   };
 };
 
@@ -53,12 +55,17 @@ const keepMarkup = async (trx: Transaction<Database>, { line }: SaleLineFacts["p
 
 export const writeSaleLine = async (
   trx: Transaction<Database>,
-  facts: SaleLineFacts & { position: number },
+  { position, ...line }: Omit<SaleLineFacts, "check"> & { position: number },
   origin: SaleOrigin,
 ): Promise<void> => {
+  const check = await discountCheck(trx, line.priced, {
+    at: origin.now,
+    threshold: origin.params.manualPriceThreshold,
+  });
+  const facts = { ...line, check };
   await trx
     .insertInto("sale_line")
-    .values(lineRow(facts, origin.saleId, facts.position))
+    .values(lineRow(facts, origin.saleId, position))
     .execute();
   await keepManualPrice(trx, facts, origin);
   await keepMarkup(trx, facts.priced);

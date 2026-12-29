@@ -30,10 +30,6 @@ export const sheetOf = (format: string, rows: TestRow[]): Cell[][] => [
   ...(rows as Cell[][]),
 ];
 
-// SheetJS reads a CSV date as the spreadsheet's day number.
-const isoOfSerial = (serial: number): string =>
-  new Date(Date.UTC(1899, 11, 30) + serial * 86_400_000).toISOString().slice(0, 10);
-
 const productOf = ([
   code,
   name,
@@ -54,7 +50,7 @@ const productOf = ([
   vatRateE2: 2100,
   quantityNote: note ? String(note) : null,
   offerPriceE4: offer ? toE4(Number(offer)) : null,
-  offerUntilDay: until ? isoOfSerial(Number(until)) : null,
+  offerUntilDay: until ? String(until) : null,
   unit: null,
   sheet: "Hoja1",
 });
@@ -66,6 +62,7 @@ export const testParser = (
   isWithVat: boolean | null = false,
 ): ParserContract => ({
   id,
+  codeTitle: "Interno",
   recognize: (book) => book[0]?.rows[0]?.[0] === id,
   parse: (book) => {
     const [sheet] = book as [SheetBook[number]];

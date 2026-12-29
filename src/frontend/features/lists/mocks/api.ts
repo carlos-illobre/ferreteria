@@ -1,9 +1,12 @@
 // The mock backend (ADR-0046): what api.ts exports, answered in memory for pnpm dev, the previews, the visual tests
 // and the stores' tests.
 import { canDo } from "@domain/Access/canDo";
+import { HttpError } from "@lib/http/HttpError";
+import type { SheetViewData } from "@shared/lists/sheetTypes";
 import type { ImportAnswer, ListsData, SupplierList, VatQuestion } from "@shared/lists/types";
 import { lastImport } from "./lastImport";
 import { pastImports } from "./pastImports";
+import { sheetViews } from "./sheetViews";
 import { firstList, supplierLists } from "./supplierLists";
 
 const all = (): ListsData => ({ lists: supplierLists, pastImports, lastImport, vatQuestion: null });
@@ -42,5 +45,20 @@ export const saveVatAnswer: (question: VatQuestion, isWithVat: boolean) => Promi
   changedCount: 0,
 });
 
+// CU-27: without that sheet, as the server answers.
+export const getSheetView = async (id: string): Promise<SheetViewData> => {
+  const view = sheetViews[id];
+  if (!view) {
+    const message = "The sheet is not kept any more.";
+    throw new HttpError({ kind: "loadFailed", status: 404, code: "sheet_not_found", message });
+  }
+  return {
+    ...view,
+    tabs: view.tabs(),
+    ...(canDo("lists.import") ? { fileUrl: `/api/files/${id}.xlsx` } : {}),
+  };
+};
+
 // RF-LP-18: the mocks keep no files.
-export const getSheetFile: (list: SupplierList) => Promise<void> = async () => undefined;
+export const getSheetFile: (list: Pick<SupplierList, "file" | "fileUrl">) => Promise<void> = async () =>
+  undefined;
