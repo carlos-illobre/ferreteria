@@ -65,7 +65,7 @@ export const OwedTable = (): JSX.Element => {
   return (
     <Table columns={columns}>
       {store.account.value.lines.map((line, index) => {
-        const product = store.products.find(({ id }) => id === line.productId);
+        const product = store.products.value.find(({ id }) => id === line.productId);
         return (
           product && (
             <LineRow key={`${line.date}-${line.productId}`} line={line} product={product} index={index} />

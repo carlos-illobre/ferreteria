@@ -18,5 +18,11 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
     .execute();
   for (const column of ["payment_id", "sale_id", "day"])
     await db.schema.createIndex(`account_refund_${column}`).on("account_refund").column(column).execute();
-  await db.schema.createIndex("sale_voided_at").on("sale").column("voided_at").execute();
+  // Only the voided ones: over all of them SQLite would take it for the sales of a range that are not voided (RNF-20).
+  await db.schema
+    .createIndex("sale_voided_at")
+    .on("sale")
+    .column("voided_at")
+    .where("voided_at" as never, "is not", null)
+    .execute();
 };

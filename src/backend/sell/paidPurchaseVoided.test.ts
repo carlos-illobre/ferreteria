@@ -121,6 +121,18 @@ describe("voiding a purchase on account already paid", () => {
     expect([await refunds(shop), await shop.debt(), await noteOf(shop, saleId)]).toEqual([[], 6000, null]);
   });
 
+  it("RF-CC-03, RF-VE-08: one of two purchases voided, a screen that still shows both cannot charge both", async () => {
+    const shop = await debtShop();
+    const first = await shop.buyOnPaper(wrench(1), "2026-12-14");
+    await shop.buyOnPaper(wrench(2), "2026-12-15");
+    await shop.voidSale(first);
+    const charge = { customerId: customerIds.account, amount: 36_000, method: "cash" };
+    expect((await shop.app.request("/api/customers/charge", postJson(charge))).status).toBe(409);
+    expect([await shop.debt(), (await shop.holds("2026-12-16")).cash]).toEqual([24_000, 0]);
+    await shop.pay(24_000);
+    expect([await shop.debt(), (await shop.holds("2026-12-16")).cash]).toEqual([0, 24_000]);
+  });
+
   it("RF-US-15: without «Anular y devolver», nothing is voided, given back nor said", async () => {
     const shop = await debtShop();
     const saleId = await shop.buyOnPaper(wrench(1));

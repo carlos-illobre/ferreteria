@@ -9,6 +9,8 @@
   caso su **CUIT**. Sus ventas toman esa factura sola (RF-VE-03).
 - **RF-CC-02** `[SI]` Buscar un cliente y ver su deuda, fechas y productos comprados.
 - **RF-CC-03** `[SI]` Registrar el pago y cancelar la deuda.
+  `[OK]` Nunca se cobra más de lo que debe hoy. Si la deuda bajó desde que se abrió la pantalla (otro pago, una compra
+  anulada, otro precio), no se cobra nada: queda lo escrito, muestra la deuda nueva y pide corregir.
 - **RF-CC-04** `[SI]` La deuda se cobra a **precio actual**: se guarda como productos y cantidades
   y su monto se recalcula al precio de venta vigente, con el % de ganancia de la venta.
   `[SI]` Si al vender se aceptó el descuento del proveedor (RF-PR-08), el cliente lo conserva, aunque después haya un

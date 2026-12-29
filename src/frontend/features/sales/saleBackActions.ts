@@ -1,9 +1,9 @@
 // CU-10 RF-VE-08 RF-GE-05: voiding a sale and returning products, shown or told at once and sent once «Deshacer» goes by.
 // What is given back of a purchase on account is what the window said: if it changed before it was sent, nothing is done
 // and the window opens again with the new amount.
-import { HttpError } from "@lib/http/HttpError";
+import { noticeRefused } from "@domain/RefusedSave/noticeRefused";
+import { refusedAs } from "@domain/RefusedSave/refusedAs";
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
-import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { replaceById } from "@shared/arrays/replaceById";
 import { givenBackText } from "@shared/sales/givenBackText";
@@ -49,31 +49,20 @@ const whichSale = (sale: DaySale): string =>
 
 // The notice stays, on any screen, until the window is seen; «Reintentar» works if the amount is again the one said.
 const askAgain = async (sales: Sales, back: Back): Promise<void> => {
-  const hide = showFailure({
-    text: `${back.failedText}: cambió lo que hay que devolver`,
-    retriedText: back.savedText,
-    isClosable: true,
-    onRetry: () =>
-      back.send(crypto.randomUUID()).then(
-        () => true,
-        () => false,
-      ),
-  });
+  const hide = noticeRefused({ ...back, because: "cambió lo que hay que devolver" });
   await refreshDay(sales);
   sales.layer.value = { kind: back.kind, saleId: back.sale.id, picked: { ...back.picked, onSeen: hide } };
 };
-
-const isRefundChanged = (error: unknown): boolean =>
-  error instanceof HttpError && error.code === "refund_changed";
 
 const sendBack = async (sales: Sales, back: Back, key: string): Promise<void> => {
   try {
     putSale(sales, await back.send(key));
   } catch (error) {
-    if (!isRefundChanged(error)) throw error;
+    const refused = refusedAs(error, ["refund_changed"]);
+    if (!refused) throw error;
     void askAgain(sales, back);
     // Nothing was done: the screen goes back to how it was, without «No se pudo…» twice.
-    throw new HttpError({ kind: "cancelled", status: 409, code: "refund_changed", message: "Asked again." });
+    throw refused;
   }
   if (back.money.length) await refreshDay(sales);
 };

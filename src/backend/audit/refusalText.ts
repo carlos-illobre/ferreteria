@@ -50,6 +50,7 @@ const texts: Readonly<Record<string, string>> = {
   customer_in_use: "El cliente ya tenía movimientos.",
   customer_not_found: "El cliente ya no estaba.",
   nothing_owed: "El cliente no debía nada.",
+  debt_changed: "El cliente debía menos de lo que se quiso cobrar.",
   // Products, lists, orders, receiving and invoices.
   product_not_found: "El producto ya no estaba.",
   product_required: "Faltaba elegir el producto.",
