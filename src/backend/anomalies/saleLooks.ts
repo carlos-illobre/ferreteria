@@ -1,7 +1,8 @@
-// CU-09, CU-10: how the anomalies of a sale and of the cash show (RF-PR-10, RF-PR-13, RF-AN-03, RF-VE-09). They are only marked reviewed; the other button opens Ventas del día.
+// CU-09, CU-10: how the anomalies of a sale and of the cash show (RF-PR-10, RF-PR-13, RF-PR-14, RF-AN-03, RF-VE-09). They are only marked reviewed; the other button opens Ventas del día.
 import { saleAnomalyKinds as kinds } from "@shared/anomalies/kinds/saleAnomalyKinds";
 import type { AnomalyType } from "@shared/anomalies/types";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
+import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { compare, parsed, reviewOnly, type Look } from "./anomalyLook";
 
 const sale = { alt: "Ver la venta", origin: "/sales" } as const;
@@ -42,6 +43,16 @@ const priceChangedAtCharge: Look = ({ subject, data }) => {
   );
 };
 
+const supplierDiscount: Look = ({ subject, data }) => {
+  const facts = parsed(kinds.supplierDiscount.data, data);
+  const title = "Descuento del proveedor lejos del habitual";
+  return reviewOnly(
+    { kind: "price", title, what: subject, ...sale },
+    facts &&
+      compare(["Habitual", formatPercent(facts.usual)], ["En la venta", formatPercent(facts.discount)]),
+  );
+};
+
 const belowCost: Look = ({ subject, data }) => {
   const facts = parsed(kinds.belowCost.data, data);
   const look = { kind: "price", title: "Venta por debajo del costo", what: subject, ...sale } as const;
@@ -67,5 +78,6 @@ export const saleLooks = {
   manualPrice,
   priceChangedAtCharge,
   belowCost,
+  supplierDiscount,
   cashDifference,
 } satisfies Partial<Record<AnomalyType, Look>>;

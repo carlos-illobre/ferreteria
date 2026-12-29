@@ -74,6 +74,7 @@ const types: Record<string, string> = {
   ".html": "text/html",
   ".css": "text/css",
   ".svg": "image/svg+xml",
+  ".txt": "text/plain",
 };
 
 export interface VersionsServer {

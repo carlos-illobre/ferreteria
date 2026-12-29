@@ -6,7 +6,14 @@ import { auditLooks } from "./auditLooks";
 
 const facts: LookFacts = {
   ...{ subject: "Actividad", data: { seq: "x" }, originId: null, products: new Map(), requests: new Map() },
-  ...{ who: "Ferrebress", times: 1, on: "hoy", closedOn: null, now: new Date("2026-12-16T15:00:00.000Z") },
+  ...{
+    who: "Ferrebress",
+    times: 1,
+    on: "hoy",
+    closedOn: null,
+    at: new Date(0),
+    now: new Date("2026-12-16T15:00:00.000Z"),
+  },
 };
 
 describe("the look of the activity record's anomaly", () => {

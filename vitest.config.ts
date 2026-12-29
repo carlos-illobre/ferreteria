@@ -28,6 +28,8 @@ export default defineConfig({
         "src/frontend/lib/http/**/*.ts",
         // ADR-0030 §1 §3: the event channel and the states it keeps.
         "src/frontend/lib/events/**/*.ts",
+        // RF-PR-12 RF-VP-15: what the eye hides.
+        "src/frontend/lib/privacy/hiddenText.ts",
         "src/frontend/app/frame/frameAlerts.ts",
         // RF-US-29: confirming who acts, on the phone and on the computer.
         "src/frontend/app/confirmAgain.ts",

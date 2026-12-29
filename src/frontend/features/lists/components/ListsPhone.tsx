@@ -22,6 +22,7 @@ import { ListTile } from "./ListTile";
 import { ListStatePill } from "./ListStatePill";
 import { PhonePast } from "./PhonePast";
 import { PhoneSummary } from "./PhoneSummary";
+import { ViewButton } from "./ViewButton";
 import { useListFile } from "./useListFile";
 import styles from "./ListsPhone.module.css";
 
@@ -35,11 +36,14 @@ const detailOf = (list: SupplierList): string =>
     .filter(Boolean)
     .join(" · ");
 
-// The state (not for a list in force) and «Descargar» (RF-LP-18).
+// The state (not for a list in force) and, under it, «Ver» (RF-VP-01) and «Descargar» (RF-LP-18).
 const End = ({ list }: { list: SupplierList }): JSX.Element => (
   <span class={styles.end}>
     {list.state !== "current" && <ListStatePill list={list} />}
-    {canDownload(list) && <DownloadButton list={list} />}
+    <span class={styles.buttons}>
+      <ViewButton list={list} />
+      {canDownload(list) && <DownloadButton list={list} />}
+    </span>
   </span>
 );
 

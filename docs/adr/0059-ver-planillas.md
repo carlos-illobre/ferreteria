@@ -65,7 +65,11 @@ lee .xlsx, .xls y .csv en un proceso aparte con topes (ADR-0025, ADR-0043 §5). 
 - El servidor manda el id del producto. El precio y el stock salen del catálogo del dispositivo (ADR-0029).
 
 ### 5. La pantalla
-- En `features/lists`, con su ruta `/lists/sheet/:id`, que baja aparte. Solo están en la página las filas a la vista.
+- En `features/lists`, con su ruta `/lists/sheet/:id`, que baja aparte. Solo están en la página las filas a la vista, y
+  como mucho 50 arriba del encabezado; con más, el encabezado no se da por conocido.
+- **Pendiente:** cada fila dibuja todas sus columnas, también las que no se ven. Con 200 columnas, que es el tope, un celular
+  lento se nota al bajar; las listas reales tienen menos de 20. Dibujar solo las que se ven choca con la columna fija del
+  nombre y con los textos que pasan sobre las celdas vacías.
 - Se busca en memoria sobre el texto sin acentos ni mayúsculas. Nada se escribe en el dispositivo.
 - La planilla usa sus propias teclas (`data-own-keys`, ADR-0058): las filas que no están en la página no se pueden marcar.
 - Las celdas se dibujan como texto, sin las marcas que dan vuelta su dirección.

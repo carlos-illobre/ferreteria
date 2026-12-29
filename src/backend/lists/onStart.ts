@@ -20,11 +20,11 @@ import { importList } from "./importList";
 import type { ParsedList } from "./parsedList";
 import type { SheetBook } from "@backend/app/readBook";
 import type { ParserContract } from "./parserContract";
-import { readBook } from "@backend/app/readBook";
 import { recognizeSheet } from "./recognizeSheet";
 import { dropUnreadable } from "./dropUnreadable";
 import type { SheetFacts } from "./replaceSheet";
 import { sheetSizes } from "./sheetSizes";
+import { readList } from "./readList";
 
 type Pending = Selectable<Database["supplier_sheet"]> & SheetWithFile;
 
@@ -107,7 +107,7 @@ const tryParsers = async (
 
 const retry = async (start: StartContext, pending: Pending): Promise<AwaitingParser[]> => {
   const file = await readFile(join(start.filesDir, `${pending.file_hash}.${pending.file_kind}`));
-  const book = await readBook(file, pending.file_kind).catch(() => null);
+  const book = await readList(file, pending.file_kind).catch(() => null);
   if (book) return tryParsers(start, pending, book);
   await dropUnreadable(start, pending.id);
   return [];
