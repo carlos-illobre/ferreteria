@@ -1,6 +1,6 @@
 // RF-RS-04 RF-RS-05 RF-RS-31 (S14 CTA-5): amounts whose line the month no longer has are taken off one at a time, and a receipt made in
 // place of a voided one does not bring them.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { approveReceipt } from "./approveReceipt";
 import { correctLine, saveAmounts } from "./changeReceipt";
 import { issueReceipt } from "./issueReceipt";
@@ -9,6 +9,8 @@ import { employee, inWrite, refusal, requireMail } from "./payrollFixtures";
 import { type Bench, payment, receiptBench, today } from "./receiptFixtures";
 import { saveEmployee } from "./saveEmployee";
 import { voidReceipt } from "./issuedReceipt";
+
+vi.mock("./renderPayslip", () => import("./undrawnFixtures"));
 
 interface Leaving extends Bench {
   id: string;
