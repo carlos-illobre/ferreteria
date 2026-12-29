@@ -1,30 +1,7 @@
-// RF-VE-14: the five products the finder shows, and in which order.
+// RF-VE-14: the five products the finder shows, and in which order (the plural and the place in the name:
+// searchWords.test.ts).
 import { describe, expect, it } from "vitest";
-import { foldText } from "@modules/es-ar/shared/foldText";
-import type { Product } from "@shared/sell/types";
-import { products } from "../mocks/products";
-import { searchProducts, type SearchOrder } from "./searchProducts";
-
-const [any] = products as [Product];
-const product = (name: string, more: Partial<Product> = {}): Product => ({
-  ...any,
-  id: name,
-  name,
-  brand: "",
-  presentation: "",
-  code: "",
-  supplier: "ERPA",
-  stock: null,
-  isCounted: false,
-  ...more,
-});
-const counted = (name: string, stock: number): Product => product(name, { stock, isCounted: true });
-const soldInOrder = (...ids: string[]): SearchOrder["ranks"] => new Map(ids.map((id, index) => [id, index]));
-
-const search = (typed: string, list: Product[], order: Partial<SearchOrder> = {}): string[] =>
-  searchProducts(list, foldText(typed).split(/\s+/).filter(Boolean), { ranks: new Map(), ...order }).map(
-    ({ id }) => id,
-  );
+import { counted, product, search, soldInOrder } from "./searchFixtures";
 
 describe("RF-VE-01: which ones", () => {
   it("those with every word typed, five at most", () => {
@@ -33,13 +10,14 @@ describe("RF-VE-01: which ones", () => {
     );
     expect(search("llave", list)).toEqual(["Llave 1", "Llave 2", "Llave 4", "Llave 5", "Llave 6"]);
     expect(search("mecha 7", list)).toEqual([]);
+    expect(search("", list, { ranks: soldInOrder("Llave 7") })).toHaveLength(5);
   });
 });
 
 describe("RF-VE-14, 1: the ones that match best", () => {
   it("a whole word, then the start of one, then inside, whatever the order they come in", () => {
-    const list = ["Portallave", "Llaves surtidas", "Set (llave) corto"].map((name) => product(name));
-    expect(search("llave", list)).toEqual(["Set (llave) corto", "Llaves surtidas", "Portallave"]);
+    const list = ["Portallave", "Llavero surtido", "Set (llave) corto"].map((name) => product(name));
+    expect(search("llave", list)).toEqual(["Set (llave) corto", "Llavero surtido", "Portallave"]);
   });
 
   it.each([
@@ -101,7 +79,7 @@ describe("RF-VE-14, 2: what there is", () => {
   });
 });
 
-describe("RF-VE-14, 3 and 4: the best sellers, and the fixed tie-break", () => {
+describe("RF-VE-14, 3 and 5: the best sellers, and the fixed tie-break", () => {
   it("the ones that sell most; one never sold goes after, by name", () => {
     const list = ["Llave nueva", "Llave a", "Llave b", "Llave c"].map((name) => product(name));
     expect(search("llave", list, { ranks: soldInOrder("Llave c", "Llave b") })).toEqual([

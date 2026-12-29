@@ -50,7 +50,7 @@ const fastest = (typed: string): number =>
     ...Array.from({ length: 6 }, () => fastestMs(() => searchProducts(rows, typed.split(" "), { ranks }))),
   );
 
-it.each(["m", "llave", "llave 8", "serie de mm 8", "zzz"])(
+it.each(["m", "llave", "llave 8", "serie de mm 8", "tornillos", "zzz"])(
   "RF-VE-14 RNF-20: «%s» among 50.000 products",
   (typed) => {
     expect(fastest(typed)).toBeLessThan(25);
