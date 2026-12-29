@@ -12,7 +12,7 @@ test("RF-US-21 ADR-0047 §9: el SuperAdministrador ve el aviso del arranque arri
   await signedIn(page, "/admin");
   await expect(
     page.getByText(
-      "Al arrancar, el sistema le dio SuperAdministrador a la cuenta del dueño. Si no lo esperabas, revisá esta lista.",
+      "Al arrancar, el sistema le dio SuperAdministrador a la cuenta que se eligió al instalar Ferrebress. Si no lo esperabas, revisá esta lista.",
     ),
   ).toBeVisible();
 });
@@ -57,6 +57,10 @@ test("RF-US-01: autorizar y quitar un correo; el propio no se puede quitar", asy
   const row = page.locator("div").filter({ hasText: email }).filter({ has: remove }).last();
   const isRemoved = saved(page, "removeUser");
   await row.getByRole("button", { name: "Quitar el acceso" }).click();
+  await page
+    .getByRole("dialog", { name: "¿Quitar el acceso?" })
+    .getByRole("button", { name: "Quitar el acceso" })
+    .click();
   await isRemoved;
   await page.reload();
   // The own row, the innermost block holding the button that can't be used: the side menu shows the same

@@ -74,7 +74,7 @@ librería nueva de desarrollo y va en un PR propio (Constitución 8.6, ADR-0055 
 |---|---|---|
 | `data-mark` | Lo que se recorre | `SideItem`, `TableRow`, `ListItem`, `StepRow`, `BoardCard`, `MenuList`, `CalendarDays` |
 | `data-letters`, `data-key` | El menú y sus letras | `Sidebar`, `SideItem` |
-| `data-tabs` | Las pestañas | `FrameTabs` |
+| `data-tabs` | Las pestañas, de la sección y de adentro de la pantalla | `FrameTabs`, `Segmented`, `ChipGroup` |
 | La ventana de arriba | Se reconoce por `role="dialog"` y `role="menu"`, que ya están | `Drawer`, a revisar |
 | `id` y nombre del renglón | Para el lector de pantalla | `TableRow` (hoy el renglón no tiene nombre), `SearchField` |
 

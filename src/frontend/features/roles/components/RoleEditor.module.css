@@ -93,6 +93,10 @@
   .grow {
     flex: 1;
   }
+  /* «Descartar» stands away from «Guardar»: they are not pressed one for the other. */
+  .apart {
+    margin-right: var(--s5);
+  }
   @media (max-width: 899px) {
     .fields {
       grid-template-columns: minmax(0, 1fr);

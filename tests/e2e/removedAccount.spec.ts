@@ -43,6 +43,10 @@ const removeThirdUser = async (browser: Browser): Promise<void> => {
     .last();
   const removed = admin.waitForResponse((r) => r.url().endsWith("/api/admin/removeUser") && r.ok());
   await row.getByRole("button", { name: "Quitar el acceso" }).click();
+  await admin
+    .getByRole("dialog", { name: "¿Quitar el acceso?" })
+    .getByRole("button", { name: "Quitar el acceso" })
+    .click();
   await removed;
   // A context of its own outlives the test: open, it would go on reacting to the next tests' changes.
   await admin.context().close();

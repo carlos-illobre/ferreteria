@@ -97,6 +97,7 @@ const texts: Readonly<Record<string, string>> = {
   secret_rejected: "El servicio no aceptó la clave.",
   secret_wrong_kind: "La clave no era del tipo que corresponde.",
   secret_no_access: "La clave no tenía el permiso que hace falta.",
+  secret_unproven: "No se pudo comprobar el permiso de la clave.",
   secret_unreachable: "El servicio no respondió a la prueba.",
   secret_needs_repo: "Faltaba el proyecto de los pedidos.",
   secret_not_loaded: "Esa clave no estaba cargada.",

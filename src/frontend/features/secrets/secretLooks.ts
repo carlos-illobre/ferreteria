@@ -30,6 +30,8 @@ export const secretLooks: Record<SecretId, SecretLook> = {
         "Esta clave de GitHub es de las clásicas, que abren todos tus proyectos. Hace falta una «fine-grained», solo para el proyecto de los pedidos (empieza con github_pat_). No se guardó.",
       noAccess:
         "Esta clave no puede anotar pedidos en el proyecto de GitHub de los pedidos: le falta ese permiso. No se guardó.",
+      unproven:
+        "No pudimos comprobar si esta clave puede anotar pedidos. Fijate que el proyecto de GitHub de los pedidos tenga al menos una etiqueta («label») y probá de nuevo. No se guardó.",
       unreachable: "No pudimos hablar con GitHub para probarla. No se guardó: probá de nuevo en un rato.",
       needsRepo:
         "Primero hay que cargar el proyecto de GitHub de los pedidos, en esta misma pantalla. No se guardó.",

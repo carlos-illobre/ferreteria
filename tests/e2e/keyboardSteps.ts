@@ -18,7 +18,7 @@ export const goTo = async (
   const { letter, path, tabs = 0 } = to;
   await press(page, "Alt+0", letter);
   if (tabs) {
-    await expect(page.locator("[data-tabs]")).toBeVisible();
+    await expect(page.locator("[data-frame-tabs]")).toBeVisible();
     // A screen puts the cursor in its search box when it opens, and that takes the mark away: again, then.
     await expect(async () => {
       await press(page, "Escape", ...Array<string>(tabs + 1).fill("ArrowRight"));

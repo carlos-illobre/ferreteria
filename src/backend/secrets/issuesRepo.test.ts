@@ -42,9 +42,10 @@ describe("the requests' project in Claves de servicios (S3 SRV-2)", () => {
         ],
       },
     });
-    expect(fetcher.mock.calls.slice(2).map(([url]) => url)).toEqual([
+    expect(fetcher.mock.calls.slice(3).map(([url]) => url)).toEqual([
       "https://api.github.com/repos/dueno/pedidos",
-      "https://api.github.com/repos/dueno/pedidos/issues",
+      "https://api.github.com/repos/dueno/pedidos/labels?per_page=1",
+      "https://api.github.com/repos/dueno/pedidos/labels/good%20first%20issue",
     ]);
     expect(await publicSetting(app.db, "issuesRepo")).toBe("dueno/pedidos");
     expect((await activity(app)).at(-1)).toEqual([

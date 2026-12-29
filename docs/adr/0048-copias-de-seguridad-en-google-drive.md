@@ -145,8 +145,8 @@
       cliente, y la vuelta termina en Administración con `?drive=connected`, `otherAccount` o `notConnected`.
    2. El **servidor** canjea el código directo con Google: nadie ve ni escribe el token de refresco. Solo acepta si
       el correo verificado del token de identidad es `OWNER_EMAIL`; si no, revoca lo recibido, no guarda nada y
-      muestra «Esa cuenta de Google no es la del responsable. Entrá con la cuenta del responsable.», sin decir cuál
-      es. Una sesión robada no puede mandar las copias a otro Drive.
+      muestra «Esa cuenta de Google no es la de las copias. Entrá con la del SuperAdministrador
+      que se eligió al instalar Ferrebress.», sin decir cuál es. Una sesión robada no puede mandar las copias a otro Drive.
    3. El token se guarda en `data/secrets/drive-token` (600, fuera de la base, ADR-0049): nunca entra en una copia.
    4. Sin carpeta, la crea en la raíz de Mi unidad como `<ambiente>`, con la descripción «Copias de `<app>`
       `<ambiente>`: moverla a copias-de-seguridad/`<app>`/», escribe la marca y guarda el id. Administración pide

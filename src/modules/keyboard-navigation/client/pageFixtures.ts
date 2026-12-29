@@ -17,6 +17,12 @@ export const tabsHtml = `
     <button id="today" role="tab" aria-selected="false">Today</button>
     <button id="later" role="tab" aria-selected="true">Later</button>
   </div>`;
+// Tabs inside the screen, of what one of its cards shows.
+export const viewsHtml = `
+  <div data-tabs>
+    <button id="owed" role="radio" aria-checked="false">Owed</button>
+    <button id="paid" role="radio" aria-checked="true">Paid</button>
+  </div>`;
 export const rowsHtml = `
   <main>
     <input id="find" type="search" aria-label="Find" />

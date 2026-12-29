@@ -5,6 +5,7 @@ export const secretRefusalCodes: Record<SecretRefusal, string> = {
   rejected: "secret_rejected",
   wrongKind: "secret_wrong_kind",
   noAccess: "secret_no_access",
+  unproven: "secret_unproven",
   unreachable: "secret_unreachable",
   needsRepo: "secret_needs_repo",
 };

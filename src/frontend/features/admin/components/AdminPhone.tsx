@@ -3,6 +3,7 @@ import type { ComponentChildren, JSX } from "preact";
 import { useState } from "preact/hooks";
 import { ActionBar, Button, Card, Stack } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
+import { DiscardButton } from "@domain/DiscardButton/DiscardButton";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { paramGroupsHere } from "../shownParamGroups";
 import { useAdmin } from "../useAdmin";
@@ -22,14 +23,16 @@ const ParamsButtons = (): JSX.Element => {
   const count = admin.pendingCount.value;
   return (
     <>
-      <Button
+      <DiscardButton
         variant="plain"
         size="lg"
         isIcon
         icon="rotate-ccw"
         label="Descartar los cambios"
+        class={styles.apart}
         isDisabled={!count}
-        onClick={admin.discard}
+        hasChanges={count > 0}
+        onDiscard={admin.discard}
       />
       <Button
         variant="primary"

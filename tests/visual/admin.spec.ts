@@ -83,10 +83,10 @@ test.describe("states", () => {
   test("email not valid", async ({ page }) => {
     if (isPhone()) {
       await page.getByRole("button", { name: "Agregar", exact: true }).click();
-      await page.getByPlaceholder("correo@gmail.com").fill("juan");
+      await page.getByPlaceholder("correo").fill("usuario1@");
       await page.getByRole("button", { name: "Autorizar" }).click();
     } else {
-      await page.getByPlaceholder("correo@gmail.com").fill("juan");
+      await page.getByPlaceholder("correo").fill("usuario1@");
       await page.getByRole("button", { name: "Agregar", exact: true }).click();
     }
     await shot(page, "admin-email-invalid");

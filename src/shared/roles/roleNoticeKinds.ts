@@ -13,7 +13,7 @@ export const roleNoticeKinds = {
     // The names of the roles given, «SuperAdministrador y Administrador».
     params: v.object({ roles: v.pipe(v.string(), v.maxLength(100)), hasSignedIn: v.boolean() }),
     text: ({ roles, hasSignedIn }) =>
-      `Al arrancar, el sistema le dio ${roles} a la cuenta del dueño` +
+      `Al arrancar, el sistema le dio ${roles} a la cuenta que se eligió al instalar Ferrebress` +
       `${hasSignedIn ? "" : ", que todavía no entró nunca"}. Si no lo esperabas, revisá esta lista.`,
   }),
 };

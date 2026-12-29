@@ -327,9 +327,9 @@
      de seguridad `src/shared/security/securityLimits.ts`; no se edita desde Administración, ADR-0049 §6), contados al leer: sin botón, sin ruta y sin temporizador. `ownerRoles` pide
      `fixed.giveSuperAdmin`, exclusivo, así que lo ven solo los SuperAdministradores, arriba de «Quién puede
      entrar» (en el celular, primero en la pantalla). Sus textos: «Al arrancar, el sistema le dio
-     SuperAdministrador y Administrador a la cuenta del dueño, que todavía no entró nunca. Si no lo esperabas,
-     revisá esta lista.» y «Al arrancar, el sistema le dio SuperAdministrador a la cuenta del dueño. Si no lo
-     esperabas, revisá esta lista.».
+     SuperAdministrador y Administrador a la cuenta que se eligió al instalar Ferrebress, que todavía no entró
+     nunca. Si no lo esperabas, revisá esta lista.» y «Al arrancar, el sistema le dio SuperAdministrador a la
+     cuenta que se eligió al instalar Ferrebress. Si no lo esperabas, revisá esta lista.».
    - **Recuperación:** si roban otra cuenta con `superAdmin`, reiniciar le devuelve el rol al ancla y el ancla
      quita lo robado desde la aplicación; si roban el ancla, el responsable quita con `sql.sh` la cuenta robada con
      sus roles, sesiones y passkeys, cambia `OWNER_EMAIL` por otra cuenta suya y reinicia

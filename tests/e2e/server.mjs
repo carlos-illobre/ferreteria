@@ -245,18 +245,20 @@ await openNotice(db, { kind: "ownerRoles", params, now: new Date(minuteAgo) });
 await db.destroy();
 
 // ADR-0049 §3.5: GitHub, invented, so the server never reaches the real one. A token with «vencida» in it is not taken
-// (401); one with «sin-permiso» reads the repository but may not write its issues (403); any other may (an issue
-// without a title is refused as invalid, 422 naming the missing title) and opens issue 1. Every other address goes out as it is.
+// (401); one with «sin-permiso» reads the repository but may not write its issues (403); any other may
+// (it edits a label) and opens issue 1. As the real one, an issue without a title is a 422 for every token. Every
+// other address goes out as it is.
 const { fetch: realFetch, Headers, Response } = globalThis;
 const github = (status, body = {}) => new Response(JSON.stringify(body), { status });
 globalThis.fetch = async (input, init = {}) => {
   if (!String(input).startsWith("https://api.github.com/")) return realFetch(input, init);
   const token = new Headers(init.headers).get("Authorization") ?? "";
   if (token.includes("vencida")) return github(401);
-  if (init.method !== "POST") return github(200, { has_issues: true, state: "open" });
+  if (String(input).includes("/labels?")) return github(200, [{ name: "bug" }]);
+  if (!init.method || init.method === "GET") return github(200, { has_issues: true, state: "open" });
+  if (init.method === "POST" && init.body === "{}") return github(422, { message: "Validation Failed" });
   if (token.includes("sin-permiso")) return github(403);
-  const missingTitle = { message: "Validation Failed", errors: [{ code: "missing_field", field: "title" }] };
-  return init.body === "{}" ? github(422, missingTitle) : github(201, { number: 1 });
+  return init.method === "PATCH" ? github(200) : github(201, { number: 1 });
 };
 
 const { startServer } = await load("/src/backend/app/startServer.ts");
