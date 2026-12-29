@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-recibos-rs8-datos/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};

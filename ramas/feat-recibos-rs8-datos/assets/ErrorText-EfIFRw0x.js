@@ -1,0 +1,1 @@
+import{_i as e,wi as t}from"./index-6Rb1IkXD.js";var n={error:`_error_1sm0y_2`},r=({children:r,class:i=``})=>t(`span`,{class:`${n.error} ${i}`,role:`alert`,children:[t(e,{name:`circle-alert`,size:`s`}),r]});export{r as t};
