@@ -17,7 +17,7 @@ interface Asked {
 
 // A text that goes over the empty cell after it (sheetCells) asks for no width.
 const isOverNext = (tab: SheetTab, row: SheetRow, at: number): boolean =>
-  !row.numbers.includes(at) && at + 1 < tab.columns.length && !row.cells[at + 1] && !isTableRow(tab, row);
+  at + 1 < tab.columns.length && !row.cells[at + 1] && !isTableRow(tab, row);
 
 // Nor does a row with one text (a letterhead, a group).
 const askedOf = (tab: SheetTab): Asked[] => {
@@ -26,10 +26,13 @@ const askedOf = (tab: SheetTab): Asked[] => {
   rows.slice(head ?? 0).forEach((row, index) => {
     const { cells, numbers } = row;
     if (cells.filter(Boolean).length < 2) return;
+    // They come in order: each is looked for once, not in every cell (a sheet may have two million).
+    let next = 0;
     const ofText = head !== null && index === 0 ? narrowLetter : letter;
     cells.forEach((cell, at) => {
-      if (isOverNext(tab, row, at)) return;
-      const isNumber = numbers.includes(at);
+      const isNumber = numbers[next] === at;
+      if (isNumber) next += 1;
+      else if (isOverNext(tab, row, at)) return;
       const kind = isNumber ? "number" : "text";
       const column = asked[at] as Asked;
       column[kind] = Math.max(column[kind], cell.length * (isNumber ? narrowLetter : ofText) + padding);
