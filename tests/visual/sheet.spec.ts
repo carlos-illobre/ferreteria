@@ -54,8 +54,22 @@ test("prices hidden", async ({ page }) => {
   await openSheet(page, "herrajes");
   await page.getByRole("button", { name: "Ocultar los importes" }).click();
   await expect(page.getByText("****").first()).toBeVisible();
+  // Away from the button: whether its bubble was out depended on the moment.
+  await page.mouse.move(0, 0);
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
   await shot(page, "sheet-hidden");
 });
+
+// RF-VP-15: every digit of the prices in sight, and what copying them gives.
+const digitsOfPrices = (page: Page): Promise<string[]> =>
+  page.evaluate(() => {
+    const amounts = [...document.querySelectorAll("[data-amount]")];
+    getSelection()?.selectAllChildren(document.body);
+    const copied = String(getSelection());
+    getSelection()?.removeAllRanges();
+    if (!amounts.length || !copied.includes("****")) return ["nothing to look at"];
+    return amounts.map(({ textContent }) => textContent).filter((text) => /\d/.test(text));
+  });
 
 const search = async (page: Page, text: string): Promise<void> => {
   await page.getByPlaceholder("Buscá en la planilla").fill(text);
@@ -121,6 +135,24 @@ test("a row with two products", async ({ page }) => {
   await page.getByRole("grid").locator('[aria-colindex="5"]').nth(4).click();
   await page.getByRole("button", { name: "Ver el otro producto de la fila" }).waitFor();
   await shot(page, "sheet-two-products");
+});
+
+// RF-VP-15: searching a part of a price with the eye closed does not cut it, nor is it read in the row's data.
+test("no price can be read with the eye closed", async ({ page }) => {
+  await openSheet(page, "ixnova");
+  await search(page, "9");
+  await expect(page.locator("[data-amount] mark").first()).toBeVisible();
+  await page.getByRole("button", { name: "Ocultar los importes" }).click();
+  await expect(page.locator("[data-amount] mark")).toHaveCount(0);
+  expect(await digitsOfPrices(page)).toEqual([]);
+  await search(page, "4.980");
+  expect(await digitsOfPrices(page)).toEqual([]);
+  await openRow(page, "0010280/1");
+  expect(await digitsOfPrices(page)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Mostrar los importes" }).click();
+  await expect(page.getByRole("grid").getByText("4.980").first()).toBeVisible();
+  await expect(page.getByRole("row").filter({ hasText: "0010280/1" })).toContainText("$ 4.980,50");
 });
 
 // RF-VP-26: the row the arrows are at.

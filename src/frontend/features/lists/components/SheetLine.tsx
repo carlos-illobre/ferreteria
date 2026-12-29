@@ -1,7 +1,8 @@
 // CU-27 RF-VP-07 RF-VP-09 RF-VP-10 RF-VP-13 RF-VP-15 RF-VP-24: one row of a sheet: its number in the file and its cells.
 import type { JSX } from "preact";
+import { privacy } from "@lib/privacy/privacy";
 import type { SheetRow, SheetTab } from "@shared/lists/sheetTypes";
-import { markedParts } from "../markedParts";
+import { isMarkable, markedParts } from "../markedParts";
 import { drawnCells, headCells, isRight, isTableRow, lookOf, type DrawnCell } from "../sheetCells";
 import styles from "./Sheet.module.css";
 
@@ -30,15 +31,19 @@ interface CellProps {
   words: string[] | undefined;
 }
 
-const Text = ({ cell, words }: Pick<CellProps, "cell" | "words">): JSX.Element => (
-  <span class={styles.text}>
-    {words
-      ? markedParts(cell, words).map(({ text, isMarked }, at) =>
-          isMarked ? <mark key={at}>{text}</mark> : text,
-        )
-      : cell.text}
-  </span>
-);
+const Text = ({ cell, words }: Pick<CellProps, "cell" | "words">): JSX.Element => {
+  const isPrivate = privacy.isPrivate.value;
+  return (
+    // Closing or opening the eye draws it again: it had changed this text's nodes.
+    <span key={String(isPrivate)} class={styles.text}>
+      {words && isMarkable(cell, isPrivate)
+        ? markedParts(cell, words).map(({ text, isMarked }, at) =>
+            isMarked ? <mark key={at}>{text}</mark> : text,
+          )
+        : cell.text}
+    </span>
+  );
+};
 
 const classOf = ({ cell, isPinned, isRight: isNumber }: CellProps): string => {
   const looks = [
@@ -57,7 +62,8 @@ const Cell = (props: CellProps): JSX.Element => {
       aria-colindex={at + 1}
       class={classOf(props)}
       style={{ gridColumn: `span ${span}` }}
-      data-amount={isNumber || undefined}
+      // A header's name is no price, though it goes to the right over them.
+      data-amount={(isNumber && props.role === "gridcell") || undefined}
     >
       <Text cell={props.cell} words={props.words} />
     </span>

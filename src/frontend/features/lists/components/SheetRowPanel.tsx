@@ -114,7 +114,7 @@ const Panel = ({ sheet, opened }: { sheet: Sheet; opened: OpenRow }): JSX.Elemen
     >
       <div class={styles.panel}>
         {product && <Product product={product} />}
-        {!linked && <NoProduct isRead={tab.head !== null} />}
+        {!linked && <NoProduct isRead={sheet.data.supplier !== null} />}
         <Row {...props} />
         <Others {...props} />
       </div>

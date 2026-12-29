@@ -24,6 +24,10 @@ const marksOf = ({ text, isNumber }: DrawnCell, words: string[]): boolean[] => {
   return marks;
 };
 
+// With the eye closed, a price is neither cut nor marked: its pieces would tell where the searched digits are (RF-VP-15).
+export const isMarkable = ({ text, isNumber }: DrawnCell, isPrivate: boolean): boolean =>
+  !isPrivate || (!isNumber && !/[$%]/.test(text));
+
 export const markedParts = (cell: DrawnCell, words: string[]): MarkedPart[] => {
   const parts: MarkedPart[] = [];
   marksOf(cell, words).forEach((isMarked, at) => {

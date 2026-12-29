@@ -3,6 +3,7 @@
 // one with the longest texts. Without products, nothing: the tab is seen just the same.
 import type { SheetViewRow, SheetViewTab } from "@backend/app/sheetView";
 import type { SheetTab } from "@shared/lists/sheetTypes";
+import { securityLimits } from "@shared/security/securityLimits";
 import { eachSheetCell } from "./eachSheetCell";
 import { sheetBlocks, type SheetBlock } from "./sheetBlocks";
 import { codeOf, sheetCodeColumns } from "./sheetCodeColumns";
@@ -15,7 +16,7 @@ const headOf = (rows: SheetViewRow[], firstProduct: number): number | null => {
     if (row.numbers.length || filled(row) < 2) return;
     if (head === null || filled(row) >= filled(rows[head] as SheetViewRow)) head = at;
   });
-  return head;
+  return head !== null && head <= securityLimits.sheetRowsOverHead ? head : null;
 };
 
 // Two blocks have two names: none of them is the tab's.

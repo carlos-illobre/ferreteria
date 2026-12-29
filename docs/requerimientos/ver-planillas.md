@@ -39,6 +39,7 @@ venta. Esto muestra **el papel del proveedor**: sus columnas, su orden, sus nota
   encabezado y qué producto es cada fila. Sin eso, la planilla se ve y se busca igual.
 - **RF-VP-09** `[SI]` **El encabezado queda fijo** al bajar. Las filas de arriba (membrete, notas) se ven antes y pasan.
   `[OK]` Si no se sabe cuál es el encabezado, quedan fijas las letras de las columnas (A, B, C), como en Excel.
+  Pasa también si tiene más de 50 filas arriba.
 - **RF-VP-10** `[OK]` En la computadora se ven los números de fila del archivo, para poder decirle a alguien «mirá la 812».
   En el celular están al tocar la fila.
 - **RF-VP-11** `[SI]` **Se dice siempre que son los precios del proveedor, no los de venta:** arriba, a la vista en las dos
@@ -53,6 +54,7 @@ venta. Esto muestra **el papel del proveedor**: sus columnas, su orden, sus nota
   se ve, como en Excel, y la pantalla dice cuántas filas y columnas son.
 - **RF-VP-15** `[OK]` **El ojito** tapa los precios de la planilla: todo número y toda celda con «$» o «%», también en los
   datos de la fila. No adivina cuál es un precio: ante la duda, tapa. Los códigos escritos como texto quedan.
+  Al buscar con el ojito cerrado, los precios no se resaltan: mostraría dónde están los números buscados.
 
 ## Buscar
 

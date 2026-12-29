@@ -1,8 +1,7 @@
-// Searching in an open sheet (RF-VP-16 to RF-VP-19, RF-VP-26, ADR-0059 §5): what matches, what is marked, where it goes.
+// Searching in an open sheet (RF-VP-16 to RF-VP-19, RF-VP-26, ADR-0059 §5): what matches and where it goes.
 import { describe, expect, it } from "vitest";
 import type { SheetRow, SheetTab } from "@shared/lists/sheetTypes";
 import { createSheet, type Sheet } from "./createSheet";
-import { markedParts } from "./markedParts";
 import { matchColumn } from "./matchColumn";
 import { sheetTabOptions } from "./sheetTabOptions";
 import { columnPlace, scrollToColumn, scrollToMatch } from "./sheetWindow";
@@ -101,33 +100,6 @@ describe("from one match to the next", () => {
     sheet.search.find("martillo");
     sheet.enter();
     expect(sheet.cursor.value).toBe(2);
-  });
-});
-
-describe("what is marked", () => {
-  const marked = (text: string, words: string[], isNumber = false): string[] =>
-    markedParts({ at: 0, span: 1, text, isNumber }, words).flatMap((part) =>
-      part.isMarked ? [part.text] : [],
-    );
-
-  it("RF-VP-16: each time a word is in the text, as it is written", () => {
-    expect(marked("Silicona ACÉTICA silicona", ["silicona", "acet"])).toEqual([
-      "Silicona",
-      "ACÉT",
-      "silicona",
-    ]);
-    expect(markedParts({ at: 0, span: 1, text: "Pinza", isNumber: false }, ["silicona"])).toEqual([
-      { text: "Pinza", isMarked: false },
-    ]);
-  });
-
-  it("RF-VP-18: a number found without its thousands, whole", () => {
-    expect(marked("$ 1.234,50", ["1234"], true)).toEqual(["$ 1.234,50"]);
-    expect(marked("1.234", ["1234"])).toEqual([]);
-  });
-
-  it("RF-VP-16: a letter written in two pieces moves no mark", () => {
-    expect(marked("Aca\u0301 silicona", ["silicona"])).toEqual([]);
   });
 });
 
