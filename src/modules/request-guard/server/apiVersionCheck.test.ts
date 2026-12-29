@@ -5,7 +5,8 @@ import { createAnswerError } from "./answerError";
 import { createApiVersionCheck } from "./apiVersionCheck";
 
 const app = new Hono()
-  .use(createApiVersionCheck({ current: 7 }))
+  .use(createApiVersionCheck({ current: 7, isExempt: (path) => path === "/late" }))
+  .get("/late", (c) => c.json("served"))
   .get("/screen", (c) => c.json("served"))
   .onError(createAnswerError());
 
@@ -20,6 +21,10 @@ describe("createApiVersionCheck", () => {
   ])("RF-GE-04, ADR-0041 §3: a client with %s gets %s", async (_, headers, status) => {
     const response = await app.request("/screen", { headers });
     expect(response.status).toBe(status);
+  });
+
+  it("ADR-0060 §4: a path the host exempts serves any version", async () => {
+    expect((await app.request("/late", { headers: { "X-Api-Version": "5" } })).status).toBe(200);
   });
 
   it("RF-GE-04: the 426 tells the client to reload", async () => {

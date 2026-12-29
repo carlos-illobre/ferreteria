@@ -29,6 +29,7 @@ const daysBeforeMs = securityLimits.deviceTimeDaysBefore * 24 * 60 * minuteMs;
 const minutesAfterMs = securityLimits.deviceTimeMinutesAfter * minuteMs;
 
 const deviceAtOf = (c: Context<AppEnv>): string | null => {
+  if (c.var.actedAt !== undefined) return c.var.actedAt;
   const at = Date.parse(c.req.header(actedAtHeader) ?? "");
   const now = c.var.clock().getTime();
   const isWithin = at >= now - daysBeforeMs && at <= now + minutesAfterMs;

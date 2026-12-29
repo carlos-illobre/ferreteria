@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import type { Kysely } from "kysely";
 import type { QueueAnswer, SealedEntry } from "../shared/types";
 import { ForReview } from "./forReview";
+import { hasTooMany } from "./hasTooMany";
 import type { OfflineSetup } from "./offlineSetup";
 import type { Arrival, OfflineStep } from "./offlineStep";
 import { openEntry } from "./openEntry";
@@ -20,30 +21,14 @@ type KeyRow = OfflineQueueTables["offline_key"];
 const printOf = ({ iv, sealed }: SealedEntry): string =>
   createHash("sha256").update(`${iv}|${sealed}`).digest("base64url");
 
-// Given while the server's clock was ahead: it would never get old.
-const givenNow = async (db: Own, key: KeyRow, now: Date): Promise<KeyRow> => {
-  const created_at = now.toISOString();
-  await db.updateTable("offline_key").set({ created_at }).where("id", "=", key.id).execute();
-  return { ...key, created_at };
-};
-
 // Of the person who sends it. Without its key it may be a copy of the database put back: never thrown away.
 const keyOf = async (db: Own, { entry, userId, now }: Arrival): Promise<KeyRow | QueueAnswer> => {
   const key = await db.selectFrom("offline_key").selectAll().where("id", "=", entry.keyId).executeTakeFirst();
   if (!key) return { result: "notNow", reason: "unknownKey" };
   if (key.user_id !== userId) return { result: "notNow", reason: "otherAccount" };
-  return key.created_at > now.toISOString() ? givenNow(db, key, now) : key;
-};
-
-const hasTooMany = async (db: Own, userId: string, max: number): Promise<boolean> => {
-  const waiting = await db
-    .selectFrom("offline_review")
-    .select("id")
-    .where("user_id", "=", userId)
-    .where("decided_at", "is", null)
-    .limit(max)
-    .execute();
-  return waiting.length >= max;
+  // Given while the server's clock was ahead, or it is behind now: it counts as given now, and its date stays as it was.
+  const at = now.toISOString();
+  return key.created_at > at ? { ...key, created_at: at } : key;
 };
 
 // What the device was told of this same place; another content in it was not what took it.
@@ -84,7 +69,7 @@ export const takeEntry = async <DB extends OfflineQueueTables>(
   setup: OfflineSetup<DB>,
   arrival: Arrival,
 ): Promise<QueueAnswer> => {
-  const [own, { entry, userId }] = [ownTables(db), arrival];
+  const [own, { entry }] = [ownTables(db), arrival];
   const key = await keyOf(own, arrival);
   if ("result" in key) return key;
   const text = openEntry(key.secret, entry);
@@ -92,6 +77,6 @@ export const takeEntry = async <DB extends OfflineQueueTables>(
   const print = printOf(entry);
   const told = await toldBefore(own, entry, print);
   if (told) return told;
-  if (await hasTooMany(own, userId, setup.limits.openReviews)) return { result: "notNow", reason: "tooMany" };
+  if (await hasTooMany(own, arrival, setup.limits)) return { result: "notNow", reason: "tooMany" };
   return settle(db, { ...arrival, setup, key, print, operation: readOperation(text) });
 };

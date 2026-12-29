@@ -65,7 +65,8 @@ del catálogo compara la tabla con el código). Hoy no hay ninguno.
 ## Sin permiso
 
 Lo que puede cualquiera que entra (RF-US-22): entrar y salir, registrar la huella (con prueba reciente, RF-US-33),
-conectar el celular como lector o cámara de la compu, Configuración (sus preferencias) y el botón de reportar de la cabecera.
+conectar el celular como lector o cámara de la compu, Configuración (sus preferencias) y el botón de reportar de la cabecera. También mandar lo
+que su dispositivo guardó sin internet: cada operación pide su propio permiso al registrarse (RF-SC-04).
 
 ## Lo que comparten varias pantallas
 
