@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-venta-que-cambia-al-cobrar/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
