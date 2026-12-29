@@ -30,6 +30,10 @@ const typeOf = (file: string): string => {
   return type;
 };
 
+// What only a few people open, with network and heavy, is not kept on every device: it is asked for when it is needed. pdf.js, which draws a
+// salary receipt (ADR-0061 §5), and the invented one of the mocks.
+const isApart = (file: string): boolean => /\/pdf(\.\w+)*-[\w-]+\.js$|\.pdf$/.test(file);
+
 export interface BuiltFile {
   name: string;
   content: string | Uint8Array;
@@ -40,10 +44,12 @@ export const buildList = (
   built: BuiltFile[],
 ): { cache: string; files: Record<string, [string, string]>; pageHeaders: Record<string, string> } => {
   const files = Object.fromEntries(
-    built.map(({ name, content }): [string, [string, string]] => [
-      name,
-      [`sha256-${hashOf(content, "base64")}`, typeOf(name)],
-    ]),
+    built
+      .filter(({ name }) => !isApart(name))
+      .map(({ name, content }): [string, [string, string]] => [
+        name,
+        [`sha256-${hashOf(content, "base64")}`, typeOf(name)],
+      ]),
   );
   const list = { files, pageHeaders: frameHeaders };
   return { cache: `checked-${hashOf(JSON.stringify(list), "hex").slice(0, 12)}`, ...list };

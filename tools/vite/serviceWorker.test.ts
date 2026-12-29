@@ -28,6 +28,12 @@ test("ADR-0036 §6: a file of a type it does not know stops the build", () => {
   assert.throws(() => buildList([{ name: "assets/a.xyz", content: "" }]), /a\.xyz/);
 });
 
+test("ADR-0036 §6: what draws a PDF is not kept on every device", () => {
+  const apart = ["assets/pdf-Ab1_2-d.js", "assets/pdf.worker-Ab12Cd34.js", "assets/receipt-Ab12.pdf"];
+  const { files } = buildList([page, ...apart.map((name) => ({ name, content: "" }))]);
+  assert.deepEqual(Object.keys(files), [page.name]);
+});
+
 test("ADR-0036 §6: a page from the cache has the site's own headers", () => {
   const site = readFileSync(new URL("../../deploy/site.caddy", import.meta.url), "utf8");
   for (const [name, value] of Object.entries(buildList([page]).pageHeaders))

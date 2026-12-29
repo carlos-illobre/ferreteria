@@ -22,6 +22,7 @@ const refusals = new Map([
   ["payslip_impossible", "Eso no puede ser en ese mes."],
   ["payslip_net_below_zero", "Los descuentos son más que lo que cobra."],
   ["payslip_month_out", "De ese mes no se hacen recibos acá."],
+  ["payslip_day_out", "Esa fecha no puede ser."],
   ["payslip_not_found", "Ya no está."],
   ["payslip_logo_refused", "Ese logo no se puede usar. Probá con otra imagen."],
 ]);

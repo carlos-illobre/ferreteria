@@ -3627,7 +3627,7 @@ diseño y aspecto aprobados.
   convenio, solo lo publicado.
 - **Cada valor de una norma o de un acuerdo lleva desde cuándo rige y de dónde sale.** Uno sin fuente no entra.
 - **El aspecto está aprobado** (`docs/ux/lineamientos.md`, «Recibos de sueldo»). Lo que se vea distinto frena antes del PR.
-- La sección no aparece en el menú hasta RS11, y nadie recibe sus permisos hasta que S14 está cerrada.
+- La sección no aparece en el menú, y nadie recibe sus permisos, hasta que S14 está cerrada.
 
 ```mermaid
 graph LR
@@ -3698,8 +3698,7 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
   la fecha la pone el servidor; un emitido no cambia al cambiar lo demás; el PDF que falla no emite.
 
 **RS8 · Rutas, permisos y actividad** (RF-RS-41, RF-RS-45, RF-RS-46, RF-RS-48 a RF-RS-50, RF-RS-52; ADR-0061 §7) — L · hecha
-- **Van con RS11,** cuando la sección está en el menú: el aviso de «Copias de seguridad» (RF-RS-50) y lo de Privacidad (RF-RS-52). Antes
-  contarían datos que nadie puede cargar.
+- **Están en RS11:** el aviso de «Copias de seguridad» (RF-RS-50) y lo de Privacidad (RF-RS-52).
 - **Depende de:** RS5 y RS7 (lo de los datos, solo de RS6).
 - **Dueña de:** `src/backend/payslips/`, los tres permisos (también en `permisos.md`), los tipos de Actividad con lo
   personal tapado, las copias (`backup/tableKinds`), el aviso de «Copias de seguridad» y Privacidad.
@@ -3708,22 +3707,23 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **Cambio visible:** Roles y «Copias de seguridad», como en lo aprobado.
 
 **RS9 · Empleados, Comercio y Escala** (RF-RS-01, RF-RS-07 a RF-RS-11, RF-RS-21, RF-RS-56, RF-RS-59) — L · hecha
-- **Al mostrar la sección en el menú (RS11):** sacar `isUnlisted` de `app/payrollSection.ts` y el nombre de `shared/roles/comingGroups.ts`; el
-  aviso de «Copias de seguridad» y lo de Privacidad (RS8).
 - **Depende de:** RS8.
 - **Dueña de:** las tres pestañas y elegir la categoría, en computadora y celular.
 - **Pruebas:** visuales de lo aprobado; de punta a punta, cargar un comercio con su logo y un empleado.
 
 **RS10 · El recibo del mes y el contador** (RF-RS-02, RF-RS-03, RF-RS-13, RF-RS-16, RF-RS-24 a RF-RS-27, RF-RS-60 a RF-RS-62) — L · hecha
-- **Queda para RS11:** el buscador, los filtros y la columna del correo del historial. Un recibo emitido se abre con sus renglones, sin
-  acciones, hasta que esté su hoja. Las rutas de emitir, firmar y anular ya están.
 - **Depende de:** RS9.
 - **Dueña de:** el borrador, «Qué pasó en el mes», lo que falta completar, corregir y aprobar.
 - **Pruebas:** visuales; de punta a punta, dos cuentas: una prepara y la otra completa, corrige y aprueba.
 
-**RS11 · Emitir, imprimir, firmar, anular y el historial** (RF-RS-28 a RF-RS-31, RF-RS-41, RF-RS-43, RF-RS-44, RF-RS-47, RF-RS-49) — L · pendiente
+**RS11 · Emitir, imprimir, firmar, anular y el historial** (RF-RS-28 a RF-RS-31, RF-RS-41, RF-RS-43, RF-RS-44, RF-RS-47, RF-RS-49) — L · hecha
 - **Depende de:** RS10.
-- **Dueña de:** el recibo emitido, sus ventanas, el historial, los importes ocultos al abrir, la entrada del menú y sus letras.
+- **Dueña de:** el recibo emitido, sus ventanas, el historial, los importes ocultos al abrir, el aviso de «Copias de seguridad» y
+  lo de Privacidad.
+- **El aviso y Privacidad se ven solos cuando la sección se abre** (`shared/roles/isPayrollOpen.ts`): antes contarían datos que nadie puede
+  cargar.
+- **Queda para RS12:** «Mandar por correo», la columna del correo del historial, a quién avisarle al anular uno ya mandado, y en Privacidad
+  que Google los transporta.
 - **Pruebas:** visuales; de punta a punta hasta «Firmado» y hasta «Anulado» con su reemplazo; imprimir en el celular, probado a
   mano.
 
@@ -3738,7 +3738,9 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
   - **cuentas:** otro agente calcula a mano, desde las normas, un caso por concepto y los compara.
   Hallazgos `SRV-n`, `UI-n` y `CTA-n`, con gravedad y cómo reproducirlos.
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
-  aceptó de forma explícita. Recién ahí se dan los permisos.
+  aceptó de forma explícita. Recién ahí se abre la sección y se dan los permisos.
+- **Abrir la sección:** sacar `isUnlisted` de `app/payrollSection.ts` y el nombre de `shared/roles/comingGroups.ts`; poner la fecha del día en
+  `features/privacy/components/PrivacyText.tsx` y renovar las capturas de Roles, «Copias de seguridad» y Privacidad.
 
 #### Etapa 2 — El correo
 

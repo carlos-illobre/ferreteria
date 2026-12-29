@@ -6,6 +6,7 @@
 import type { JSX } from "preact";
 import { ActivityLog } from "./ActivityLog";
 import { PrivacyPart } from "./PrivacyPart";
+import { Salaries } from "./Salaries";
 import styles from "./PrivacyText.module.css";
 
 // The day of the text's last change: no history, only this date.
@@ -113,6 +114,7 @@ export const PrivacyText = ({ email }: PrivacyTextProps): JSX.Element => (
     <WhoSeesIt />
     <WhereAndHowLong />
     <ActivityLog />
+    <Salaries />
     <PrivacyPart title="Cookies">
       <p>
         Solo las necesarias para entrar y mantener la sesión abierta. La compu o el celular también recuerdan

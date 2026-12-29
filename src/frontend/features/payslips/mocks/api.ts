@@ -18,7 +18,8 @@ import type { SavedRef } from "@shared/payslips/types";
 import type * as real from "../api";
 import logo from "./logo.png";
 import { month, payroll, recordOf } from "./payroll";
-import { detailOf, type MockReceipt, newReceipt, receipts } from "./receipts";
+import receiptPdf from "./receipt.pdf?url";
+import { detailOf, isMade, type MockReceipt, newReceipt, nextNumber, receipts, today } from "./receipts";
 
 const news = {
   ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
@@ -171,8 +172,6 @@ export const saveScale: typeof real.saveScale = async ({ seen, content }) => {
 
 const receiptAt = (id: string): MockReceipt => found(receipts.all, id);
 const businessNameOf = (id: string): string => String(found(payroll.businesses, id).tradeName);
-const isMade = (employeeId: string, made: string): boolean =>
-  receipts.all.some((one) => one.employeeId === employeeId && one.month === made);
 const january = "2027-01";
 
 export const getReceipts: typeof real.getReceipts = async () => {
@@ -186,9 +185,16 @@ export const getReceipts: typeof real.getReceipts = async () => {
 };
 export const getReceipt: typeof real.getReceipt = async (id) => detailOf(receiptAt(id));
 
-export const makeReceipts: typeof real.makeReceipts = async ({ month: asked }) => {
-  const waiting = payroll.employees.filter(({ id }) => !isMade(id, asked));
-  const made = waiting.map(({ id }) => newReceipt(nextId(), id, { month: asked }));
+export const getReceiptPdf: typeof real.getReceiptPdf = async () => (await fetch(receiptPdf)).blob();
+
+// After voiding one, the next starts with its news.
+const startOf = (employeeId: string, asked: string): Partial<MockReceipt> => {
+  const voided = receipts.all.find((one) => one.employeeId === employeeId && one.month === asked);
+  return { month: asked, ...(voided && { replaces: String(voided.number), news: voided.news }) };
+};
+export const makeReceipts: typeof real.makeReceipts = async ({ month: asked, employeeId }) => {
+  const waiting = payroll.employees.filter(({ id }) => id === (employeeId ?? id) && !isMade(id, asked));
+  const made = waiting.map(({ id }) => newReceipt(nextId(), id, startOf(id, asked)));
   receipts.all = [...made, ...receipts.all];
   return { ids: made.map(({ id }) => id) };
 };
@@ -223,6 +229,11 @@ export const recalculate: typeof real.recalculate = async (ref) => written(ref, 
 export const sendToReview: typeof real.sendToReview = async (ref) => change(ref, { status: "review" });
 export const backToDraft: typeof real.backToDraft = async (ref) => change(ref, { status: "draft" });
 export const approveReceipt: typeof real.approveReceipt = async (ref) => change(ref, { status: "approved" });
+export const issueReceipt: typeof real.issueReceipt = async ({ id, seen }) =>
+  change({ id, seen }, { status: "issued", number: nextNumber(), issuedOn: today });
+export const markSigned: typeof real.markSigned = async ({ signedOn, ...ref }) => change(ref, { signedOn });
+export const voidReceipt: typeof real.voidReceipt = async ({ reason, ...ref }) =>
+  change(ref, { status: "voided", voidReason: reason });
 export const deleteDraft: typeof real.deleteDraft = async ({ id }) => {
   receipts.all = receipts.all.filter((one) => one.id !== id);
   return { id };

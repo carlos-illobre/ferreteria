@@ -37,6 +37,7 @@ src/frontend/lib/http/                                 the one HTTP client (http
 src/modules/ui-kit/client/storage/                     the only way into the browser's storage: localValue, sessionValue
                                                        (every key under the build's prefix; ESLint forbids the globals)
 src/frontend/lib/image/                                images shrunk to WebP before uploading: shrinkImage, imageSizes, captureScreen
+src/frontend/lib/pdf/                                  a PDF as pictures and on paper (pdf.js, loaded apart): pdfPages, printPages
 src/frontend/lib/dev/                                  development-only plumbing: mock delay, kept mock
 src/frontend/domain/<Name>/                            business pieces used by 2+ features (ProductFinder…)
 src/frontend/domain/mocks/                             test data shared by several features

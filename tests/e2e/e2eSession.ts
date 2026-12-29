@@ -27,6 +27,8 @@ export const e2eProcessesEditToken = "e2e-made-up-processes-edit-token";
 export const e2ePayrollToken = "e2e-made-up-payroll-token";
 // The accountant: only «Revisar sueldos» (RF-RS-24).
 export const e2eAccountantToken = "e2e-made-up-accountant-token";
+// Who issues them, confirmed a moment ago (RF-RS-45, RF-RS-46).
+export const e2eIssuerToken = "e2e-made-up-issuer-token";
 // RF-US-29 RF-US-32: the computer of an invented owner with only the two system roles (SuperAdministrador and
 // Administrador), never confirmed: as right after the install. Only its test uses it.
 export const e2eOwnerOnlyToken = "e2e-made-up-owner-only-token";

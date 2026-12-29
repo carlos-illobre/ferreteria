@@ -3,6 +3,7 @@
 // issued. Its answer is the new version.
 import { type Payment, paymentSchema } from "../shared/receiptSchemas";
 import { checked } from "./checked";
+import { nextReceiptNumber } from "./nextReceiptNumber";
 import { type AskedReceipt, openReceipt } from "./openReceipt";
 import { payslipRefusals } from "./payslipRefusals";
 import type { PayslipWrite } from "./payslipWrite";
@@ -10,16 +11,6 @@ import { bothCopies, pdfOf, sheetFor } from "./printReceipt";
 import { requireFirstMonth } from "./requireFirstMonth";
 import { requireSame } from "./requireSame";
 import { writeReceipt } from "./writeReceipt";
-
-// One that was voided keeps its number, so the greatest one is always there; two at once cannot take the same one (the table's key).
-export const nextNumber = async ({ db }: Pick<PayslipWrite, "db">, businessId: string): Promise<number> => {
-  const { last } = await db
-    .selectFrom("payslip_receipt")
-    .select(({ fn }) => fn.max("number").as("last"))
-    .where("business_id", "=", businessId)
-    .executeTakeFirstOrThrow();
-  return Number(last) + 1;
-};
 
 const monthsOf = (day: string): number => Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7));
 
@@ -48,7 +39,7 @@ export const issueReceipt = async (
     .where("id", "=", receipt.employee_id)
     .executeTakeFirstOrThrow();
   await requireFirstMonth(write.db, businessId, receipt.month);
-  const number = await nextNumber(write, businessId);
+  const number = await nextReceiptNumber(write.db, businessId);
   const { logo } = worked;
   const sheet = sheetFor(worked, { number, on: today, payment });
   const pdf = await pdfOf(sheet, logo, { copies: bothCopies, stamp: null, now: write.now });

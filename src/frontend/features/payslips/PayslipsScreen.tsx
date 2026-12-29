@@ -8,7 +8,7 @@ import { getPending, getReceipts } from "./api";
 import { MakeReceipts } from "./components/MakeReceipts";
 import { MissingNotice } from "./components/MissingNotice";
 import { PayrollScreen } from "./components/PayrollScreen";
-import { ReceiptRows } from "./components/ReceiptRows";
+import { ReceiptSearch } from "./components/ReceiptSearch";
 import styles from "./Payslips.module.css";
 
 const load = async (): Promise<ReceiptsData & { missing: number }> => {
@@ -26,20 +26,29 @@ const None = ({ canMake }: { canMake: boolean }): JSX.Element => (
 
 type Shown = Awaited<ReturnType<typeof load>>;
 
-const Make = ({ data, reload }: { data: Shown; reload: () => void }): JSX.Element | null => {
+// Before the first receipt there is nothing to look for: only what makes them.
+const First = ({ make, canMake }: { make: JSX.Element | null; canMake: boolean }): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
-  if (!canDo("payroll.manage") || data.toMake.length === 0) return null;
-  const make = <MakeReceipts toMake={data.toMake} reload={reload} />;
-  return isPhone ? <ActionBar>{make}</ActionBar> : <div class={styles.wrap}>{make}</div>;
+  return (
+    <>
+      {make && (isPhone ? <ActionBar>{make}</ActionBar> : <div class={styles.wrap}>{make}</div>)}
+      <None canMake={canMake} />
+    </>
+  );
 };
 
 const Payslips = ({ data, reload }: { data: Shown; reload: () => void }): JSX.Element => {
   const { receipts, toMake, missing } = data;
+  const canMake = toMake.length > 0;
+  const make = canDo("payroll.manage") && canMake ? <MakeReceipts toMake={toMake} reload={reload} /> : null;
   return (
     <Stack isOneColumn>
       <MissingNotice count={missing} />
-      <Make data={data} reload={reload} />
-      {receipts.length > 0 ? <ReceiptRows receipts={receipts} /> : <None canMake={toMake.length > 0} />}
+      {receipts.length > 0 ? (
+        <ReceiptSearch receipts={receipts}>{make}</ReceiptSearch>
+      ) : (
+        <First {...{ make, canMake }} />
+      )}
     </Stack>
   );
 };

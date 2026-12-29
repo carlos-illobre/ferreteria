@@ -1,5 +1,5 @@
-// CU-26: Recibos de sueldo in the menu, with its tabs. Not listed until a receipt can be issued
-// (docs/plan/construccion.md, RS11).
+// CU-26: Recibos de sueldo in the menu, with its tabs. Not listed until its security audit is closed
+// (docs/plan/construccion.md, S14).
 import type { MenuSection, MenuTab } from "@modules/ui-kit/client/frame/types";
 import type { MenuOpener } from "./menu";
 
