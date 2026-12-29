@@ -46,32 +46,56 @@ const wordsOf = (text) =>
     .trim()
     .toLowerCase();
 
-// The title of a column of codes: a parser's one, or a usual one («Cod Articulo», «Producto_id», «SKU»), and not of what a
-// code costs or a box brings.
+// The title of a column of codes: the one a parser names, or a usual one («Cod Articulo», «Producto_id», «SKU»), and not of
+// what a code costs or a box brings.
 const codeTitle = (titles) => {
-  const known = new Set(titles.map(wordsOf));
-  return (text) => {
+  const known = new Set(titles.map(wordsOf).filter(Boolean));
+  // Most cells are numbers: they are not looked at.
+  const isNamed = (text) => text.length <= 40 && /\p{L}/u.test(text) && known.has(wordsOf(text));
+  const isUsual = (text) => {
     if (text.length > 40) return false;
     const words = wordsOf(text);
-    const isUsual = /^(?:cod[a-z]*|sku|ref|referencia|art|articulo|ean|id)\b|\bid$/.test(words);
-    return known.has(words) || (isUsual && !/precio|caja|bulto|cant/.test(words));
+    return (
+      /^(?:cod[a-z]*|sku|ref|referencia|art|articulo|ean|id)\b|\bid$/.test(words) &&
+      !/precio|caja|bulto|cant/.test(words)
+    );
   };
+  return { isNamed, isTitle: (text) => isNamed(text) || isUsual(text) };
 };
 
-// The columns of codes, by the header: of the rows without numbers that have such a title, the one with more cells; on a
-// tie the last one before the numbers start. So a note over it, or a text among the prices, says nothing.
-const codeColumnsOf = (rows, isCodeTitle) => {
-  let [header, hasNumbers] = [[], false];
+// The columns of codes, by the header. A row with the title a parser names is always one, wherever it is, and there may be
+// more than one. Without any, of the rows over the numbers that have a usual title, the one with more cells, the last on a
+// tie: a note over it, or a text among the prices, says nothing.
+const codeColumnsOf = (rows, { isNamed, isTitle }) => {
+  const named = new Set();
+  let [usual, hasNumbers] = [[], false];
+  const titled = (texts) => texts.flatMap(([text, at]) => (isTitle(text) ? [at] : []));
   rows.forEach((cells) => {
-    const fewest = header.length + (hasNumbers ? 1 : 0);
-    if (cells.length < fewest) return;
     const texts = [];
     cells.forEach((cell, at) => cell.t === "s" && cell.v.trim() && texts.push([cell.v, at]));
-    if (texts.length < fewest) return;
-    if (texts.some(([text]) => readingOf(text))) hasNumbers = true;
-    else if (texts.some(([text]) => isCodeTitle(text))) header = texts;
+    if (texts.some(([text]) => isNamed(text))) titled(texts).forEach((at) => named.add(at));
+    if (hasNumbers) return;
+    hasNumbers = texts.some(([text]) => readingOf(text));
+    if (!hasNumbers && texts.length >= usual.length && titled(texts).length) usual = texts;
   });
-  return new Set(header.flatMap(([text, at]) => (isCodeTitle(text) ? [at] : [])));
+  return named.size ? named : new Set(titled(usual));
+};
+
+// A quote out of place takes the rest of its row and the next ones into one cell, with its line breaks and separators. A
+// cell with two lines cut in columns is that: its row says another's price, so it goes too. With the separators in one
+// line it may be a text written like that: the row stays, and it is told.
+const dropSwallowed = (rows, separator) => {
+  let lost = 0;
+  rows.forEach((cells, r) => {
+    for (const cell of cells) {
+      if (!cell || cell.t !== "s" || !/[\r\n]/.test(cell.v) || !cell.v.includes(separator)) continue;
+      const cut = cell.v.split(/[\r\n]+/).map((line) => line.split(separator).length - 1);
+      const lines = cut.filter(Boolean).length;
+      if (lines > 1) rows[r] = [];
+      lost += lines > 1 ? lines : Number(Math.max(...cut) > 1);
+    }
+  });
+  return lost;
 };
 
 // How many of a column prove how it writes its decimals: a stray cell proves nothing.
@@ -95,7 +119,7 @@ const columnNumbers = (cells) => {
     if (kind !== "doubtful" || isProved) Object.assign(cell, { t: "n", v: value });
 };
 
-const ownNumbers = (rows, isCodeTitle) => {
+const ownNumbers = (rows, titles) => {
   const columns = new Map();
   const add = (cell, at) => {
     if (cell.t !== "s") return;
@@ -106,7 +130,7 @@ const ownNumbers = (rows, isCodeTitle) => {
     columns.get(at).push(cell);
   };
   rows.forEach((cells) => cells.forEach(add));
-  const codes = codeColumnsOf(rows, isCodeTitle);
+  const codes = codeColumnsOf(rows, titles);
   for (const [at, cells] of columns) if (!codes.has(at)) columnNumbers(cells);
 };
 
@@ -122,17 +146,19 @@ globalThis.readSheet = (library, { data, type, separator }, limits, add) => {
   if (book.bookType === "rtf") throw new Error("A text document, not a list.");
   // The other formats that are text (an Excel 2003 XML) say which cells are numbers.
   const isGuessed = isText && [undefined, "html"].includes(book.bookType);
-  const isCodeTitle = codeTitle(limits.codeTitles || []);
+  const titles = codeTitle(limits.codeTitles || []);
   const readRow = rowReader(library, add);
   return book.SheetNames.map((name) => {
     add("tabs", 1);
     add("letters", name.length);
     const sheet = book.Sheets[name];
     if (!sheet || !sheet["!ref"]) return { name, rows: [] };
-    if (isGuessed) ownNumbers(sheet["!data"], isCodeTitle);
+    const lostRows = separator ? dropSwallowed(sheet["!data"], separator) : 0;
+    if (isGuessed) ownNumbers(sheet["!data"], titles);
     const { s, e } = library.utils.decode_range(sheet["!ref"]);
     const length = e.r - s.r + 1;
     add("rows", length);
-    return { name, rows: Array.from({ length }, (_, at) => readRow(sheet, s.c, s.r + at)) };
+    const rows = Array.from({ length }, (_, at) => readRow(sheet, s.c, s.r + at));
+    return { name, rows, ...(lostRows ? { lostRows } : {}) };
   });
 };
