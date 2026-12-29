@@ -45,7 +45,8 @@ test("a key refused", async ({ page }) => {
 // S3 SRV-2: the GitHub project of the requests, next to its key: changed in its own window, tested first.
 test("change the project", async ({ page }) => {
   await openSecrets(page);
-  await page.getByRole("button", { name: "Cambiar", exact: true }).click();
+  // The business Gmail, the last row, has its own.
+  await page.getByRole("button", { name: "Cambiar", exact: true }).first().click();
   await page.getByRole("dialog").waitFor();
   await shot(page, "secrets-repo");
 });
