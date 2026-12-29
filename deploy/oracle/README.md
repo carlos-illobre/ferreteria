@@ -343,7 +343,9 @@ el repositorio y un token *fine-grained* que solo pueda hacer eso.
    «Claves de servicios» → «Pedidos de lectores» → «Cargar» (o «Reemplazar»). Pide confirmar que sos vos, con la
    huella del celular (RF-US-29). Pegar el token en «La clave» → «Probar y guardar».
    - Antes de guardarlo, el servidor lo prueba contra GitHub: que lea el repositorio del paso 6, que tenga los
-     *issues* activos y que pueda escribirlos (prueba con un pedido vacío que GitHub rechaza sin crear nada).
+     *issues* activos y que pueda escribirlos (edita una etiqueta del repositorio sin cambiarle
+     nada: si GitHub lo deja, puede). El repositorio tiene que tener al menos una etiqueta (*label*); GitHub pone
+     varias en cada repositorio nuevo.
    - Si no pasa, no lo guarda y dice por qué: vencido o mal copiado, sin permiso de *issues*, GitHub sin respuesta,
      o falta el repositorio (con «Cargar el proyecto»).
    - Si pasa, lo guarda en `data/secrets/github-issues-token` (600) y el renglón dice «Cargada el `<fecha>`».

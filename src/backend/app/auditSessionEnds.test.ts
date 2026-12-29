@@ -69,11 +69,9 @@ const endings = {
 // GitHub takes the key it is asked to test; `first` runs while the server waits for its first answer.
 const githubThat = (first: () => Promise<void>) => {
   const once = vi.fn(first);
-  vi.stubGlobal("fetch", async (_: string, init?: RequestInit) => {
+  vi.stubGlobal("fetch", async (url: string) => {
     if (once.mock.calls.length === 0) await once();
-    return init?.method === "POST"
-      ? Response.json({ errors: [{ code: "missing_field", field: "title" }] }, { status: 422 })
-      : Response.json({ has_issues: true });
+    return Response.json(url.includes("/labels?") ? [{ name: "bug" }] : { has_issues: true });
   });
   return once;
 };

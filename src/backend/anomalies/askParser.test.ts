@@ -92,11 +92,9 @@ describe("asking for a new parser", { timeout: 20_000 }, () => {
   });
 
   it("RF-LP-02 ADR-0049 §3: with the token loaded from the secrets screen (no env), the issue is opened with it", async () => {
-    const fetcher = vi.fn<typeof fetch>(async (_, init) => {
-      if (init?.method !== "POST") return new Response(JSON.stringify({ has_issues: true }), { status: 200 });
-      return init.body === "{}"
-        ? new Response('{"errors":[{"code":"missing_field","field":"title"}]}', { status: 422 })
-        : new Response('{"number":12}', { status: 201 });
+    const fetcher = vi.fn<typeof fetch>(async (url, init) => {
+      if (init?.method === "POST") return new Response('{"number":12}', { status: 201 });
+      return Response.json(String(url).includes("/labels?") ? [{ name: "bug" }] : { has_issues: true });
     });
     vi.stubGlobal("fetch", fetcher);
     const app = await seededApp();

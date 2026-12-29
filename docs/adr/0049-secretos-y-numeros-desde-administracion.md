@@ -70,9 +70,21 @@
       el repositorio de `GITHUB_ISSUES_REPO` y su permiso de *issues*; el de Drive llega validado por Google. Si no
       pasa, no se guarda y se dice por qué. El token de GitHub tiene que ser *fine-grained* (empieza con
       `github_pat_`, ADR-0025 §4): uno clásico se rechaza sin preguntarle a GitHub. El permiso de escribir se prueba
-      con un *issue* sin título, y solo cuenta el 422 que nombra el título que falta. Toda la prueba tiene un solo
-      tope, `secretTestSeconds`, y GitHub limitando los pedidos (429, o 403 por el límite) cuenta como que no
+      editando una etiqueta (*label*) del repositorio sin mandar ningún cambio, y solo cuenta que GitHub lo haga
+      (200); sin permiso contesta 403 y nada queda escrito. Toda la prueba tiene un
+      solo tope, `secretTestSeconds`, y GitHub limitando los pedidos (429, o 403 por el límite) cuenta como que no
       contestó.
+      - **Por qué así:** un *issue* sin título no sirve de prueba: GitHub revisa lo mandado antes que el permiso y
+        contesta el mismo 422 a un token de solo lectura (visto con el GitHub real). Un rechazo de lo mandado nunca
+        prueba un permiso; que haga el pedido, sí. Editar una etiqueta pide
+        [*Issues* de escritura](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens)
+        y [ninguno de sus campos es obligatorio](https://docs.github.com/en/rest/issues/labels#update-a-label). Una
+        etiqueta y no un *issue*, porque no tiene fecha de cambio, historial ni a quién avisarle, y
+        [GitHub pone varias en cada repositorio nuevo](https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/managing-labels).
+      - **Si no se puede saber** (el repositorio no tiene etiquetas, o GitHub contesta 422), no se guarda y se dice.
+      - **Límite:** GitHub acepta ese pedido también con *Pull requests* de escritura. Un token con ese permiso y con
+        *Issues* de solo lectura pasa la prueba y falla recién al pedir un lector; los pasos de carga piden solo
+        *Issues*.
    6. **El archivo manda sobre `env`** cuando están los dos: un secreto que se cargó en `env` en una instalación vieja
       sigue andando hasta que se carga desde Administración.
 4. **Grupo 3: ajustes públicos en la base**, sin resguardos de secreto (no lo son): se muestran tal cual.

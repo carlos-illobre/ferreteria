@@ -38,7 +38,7 @@ export const issueTarget = async (
 };
 
 export interface GithubRequest {
-  method: "GET" | "POST";
+  method: "GET" | "POST" | "PATCH";
   body?: unknown;
   // When to give up (S3 SRV-6: a test of several requests passes one deadline to all of them).
   signal: AbortSignal;

@@ -31,12 +31,9 @@ describe("the test before keeping the GitHub token", () => {
     ["it may read but not write the issues", { write: 403 }, "noAccess"],
     ["it is taken no longer when writing", { write: 401 }, "rejected"],
     ["GitHub fails (RNF-31)", { repository: 503 }, "unreachable"],
-    [
-      "S3 SRV-3: a 422 that does not name the missing title",
-      { writeBody: '{"message":"Validation Failed"}' },
-      "noAccess",
-    ],
-    ["S3 SRV-3: a 422 that is no JSON", { writeBody: "Unprocessable" }, "noAccess"],
+    ["it does not see the repository's labels", { labels: 403 }, "noAccess"],
+    ["S3 SRV-3: GitHub does not say whether it may write (422)", { write: 422 }, "unproven"],
+    ["S3 SRV-3: the repository has no label to try the write with", { labelNames: [] }, "unproven"],
     ["S3 SRV-5: GitHub limiting the requests (429)", { repository: 429 }, "unreachable"],
     ["S3 SRV-5: the limit when writing (429)", { write: 429 }, "unreachable"],
     [
@@ -62,10 +59,24 @@ describe("the test before keeping the GitHub token", () => {
     expect([await savedToken(app), await secretNotices(app.db)]).toEqual([undefined, []]);
   });
 
-  it("S3 SRV-3: GitHub's schema check naming the missing title in its message proves the write too", async () => {
+  it("S3 SRV-3: an issue without a title is a 422 for a read-only token too, so it is no proof and is never sent", async () => {
     const app = await secretsApp();
-    fakeGithub({ writeBody: JSON.stringify({ message: 'Invalid request.\n\n"title" wasn\'t supplied.' }) });
+    const fetcher = fakeGithub({ write: 403 });
+    const untitled = await fetch("https://api.github.com/repos/someone/somewhere/issues", { method: "POST" });
+    expect(untitled.status).toBe(422);
+    expect(await answerOf(await saveToken(app))).toEqual({ isSaved: false, refusal: "noAccess" });
+    expect(fetcher.mock.calls.slice(1).map(([, init]) => init?.method)).toEqual(["GET", "GET", "PATCH"]);
+  });
+
+  it("S3 SRV-3: the write is tried on a label with nothing to change, and nothing else is written", async () => {
+    const app = await secretsApp();
+    const fetcher = fakeGithub();
     expect(await answerOf(await saveToken(app))).toMatchObject({ isSaved: true });
+    expect(fetcher.mock.calls.map(([url, init]) => [init?.method, url, init?.body])).toEqual([
+      ["GET", "https://api.github.com/repos/someone/somewhere", undefined],
+      ["GET", "https://api.github.com/repos/someone/somewhere/labels?per_page=1", undefined],
+      ["PATCH", "https://api.github.com/repos/someone/somewhere/labels/good%20first%20issue", "{}"],
+    ]);
   });
 
   it("ADR-0025 §4 (S3 SRV-2): a classic token is never kept, and GitHub is not even asked", async () => {
@@ -82,15 +93,15 @@ describe("the test before keeping the GitHub token", () => {
     ]);
   });
 
-  it("S3 SRV-6: one deadline of secretTestSeconds for the whole test, shared by both requests", async () => {
+  it("S3 SRV-6: one deadline of secretTestSeconds for the whole test, shared by its requests", async () => {
     const app = await secretsApp();
     const timeout = vi.spyOn(AbortSignal, "timeout");
     const fetcher = fakeGithub();
     await saveToken(app);
     expect(timeout.mock.calls).toEqual([[secretSettings.secretTestSeconds.initial * 1000]]);
-    const [first, second] = fetcher.mock.calls.map(([, init]) => init?.signal);
-    expect(first).toBe(timeout.mock.results[0]?.value);
-    expect(second).toBe(first);
+    const deadline: unknown = timeout.mock.results[0]?.value;
+    const signals = fetcher.mock.calls.map(([, init]) => init?.signal);
+    expect(signals.map((signal) => signal === deadline)).toEqual([true, true, true]);
     timeout.mockRestore();
   });
 
