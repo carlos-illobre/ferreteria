@@ -38,6 +38,7 @@ const isWithVat = (book: SheetBook): boolean | null =>
 
 export const ixnova: ParserContract = {
   id: "ixnova",
+  codeTitle: "Cod Articulo",
   recognize: (book) => book.some(hasHeader),
   parse: (book) => {
     const offers = ixnovaOffers(book);

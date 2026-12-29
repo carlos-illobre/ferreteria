@@ -1,0 +1,15 @@
+/* CU-27: the data of a sheet's row; what the supplier wrote, apart from what is ours. */
+@layer components {
+  .panel {
+    display: grid;
+    gap: var(--s4);
+    align-content: start;
+  }
+  .row {
+    display: grid;
+    gap: var(--s2);
+    padding: var(--s3) var(--s4);
+    border-radius: var(--radius);
+    background: var(--sunken);
+  }
+}

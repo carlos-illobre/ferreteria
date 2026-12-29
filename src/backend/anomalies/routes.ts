@@ -35,7 +35,7 @@ export const routes = new Hono<AppEnv>()
   .post(
     "/resolve",
     allow.anyOf(...anomalyReviewers),
-    audit("anomalies.reviewed", { edits: ["anomaly"] }),
+    audit("anomalies.reviewed", { edits: ["anomaly", "sale"] }),
     async (c) => c.json(await resolveAnomaly(c, await validBody(c, resolveAnomalySchema))),
   )
   .post("/askParser", allow.anyOf(...anomalyReviewers), audit("anomalies.parserAsked"), async (c) =>

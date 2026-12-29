@@ -26,7 +26,8 @@
 - **Cuenta corriente:** lo agrega CU-14.
 
 ## Anomalías que genera
-Precio manual fuera del umbral · venta por debajo del costo · precio que cambió mientras se cobraba.
+Precio manual fuera del umbral · venta por debajo del costo o en $ 0 · descuento del
+proveedor lejos del habitual (RF-PR-14) · precio que cambió mientras se cobraba.
 
 ## Parámetros
 Umbral de diferencia del precio manual · paso de venta por defecto de cada unidad.

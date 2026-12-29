@@ -1,20 +1,16 @@
 // CU-25: how the anomalies of what was sold without internet show (RF-SC-15, RF-SC-16, RF-SC-18, RF-AN-03). They are only
-// marked reviewed; the other button opens Ventas del día.
+// marked reviewed; the other button opens Ventas del día. The one a person decides: offlineReviewLook.ts.
 import { offlineAnomalyKinds as kinds } from "@shared/anomalies/kinds/offlineAnomalyKinds";
-import type { AnomalyType } from "@shared/anomalies/types";
+import type { AnomalyData, AnomalyType } from "@shared/anomalies/types";
+import { percent } from "./anomalyFigures";
 import { compare, parsed, reviewOnly, type Look } from "./anomalyLook";
 
-const sales = { kind: "cash", alt: "Ver las ventas", origin: "/sales" } as const;
+const sales = { kind: "offline", alt: "Ver las ventas", origin: "/sales" } as const;
 
 const noted =
   (title: string, note: string): Look =>
   ({ subject }) =>
     reviewOnly({ ...sales, title, what: subject }, { type: "facts", note, facts: [] });
-
-const offlineForReview = noted(
-  kinds.offlineForReview.title,
-  "No se registró: el producto salió y la plata entró, así que el stock y la caja no van a coincidir.",
-);
 
 const offlineLate: Look = ({ subject, data }) => {
   const isCashClosed = parsed(kinds.offlineLate.data, data)?.isCashClosed;
@@ -32,12 +28,20 @@ const offlineTime = noted(
   "El reloj del dispositivo no coincidía: la hora puede no ser exacta.",
 );
 
+const totalNote = (facts: AnomalyData<"offlineTotal">): string => {
+  const { isExplained, surcharge, surchargeToday } = facts;
+  if (!isExplained)
+    return "El total no sale de los precios, el recargo ni el redondeo. Se registró lo que dijo el dispositivo: revisala con quien la hizo.";
+  if (surcharge === surchargeToday)
+    return "El redondeo cambió antes de que llegara: se registró lo que se cobró.";
+  return `Se cobró con un recargo de ${percent(surcharge)} y hoy es de ${percent(surchargeToday)}: se registró lo que se cobró.`;
+};
+
 const offlineTotal: Look = ({ subject, data }) => {
   const facts = parsed(kinds.offlineTotal.data, data);
-  const note = "El recargo o el redondeo cambiaron antes de que llegara: se registró lo que se cobró.";
   return reviewOnly(
     { ...sales, title: kinds.offlineTotal.title, what: subject },
-    facts && compare(["Hoy sería", facts.expected], ["Se cobró", facts.charged], note),
+    facts && compare(["Hoy sería", facts.expected], ["Se cobró", facts.charged], totalNote(facts)),
   );
 };
 
@@ -47,7 +51,6 @@ const offlineMissing = noted(
 );
 
 export const offlineLooks = {
-  offlineForReview,
   offlineLate,
   offlineTime,
   offlineTotal,

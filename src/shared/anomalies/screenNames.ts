@@ -13,6 +13,7 @@ export const screenNames: Readonly<Record<string, string>> = {
   "/feedback": "Sugerencias",
   "/invoices": "Facturas",
   "/lists": "Planillas",
+  "/lists/sheet/:id": "Planilla",
   "/order/:id": "Pedido",
   "/orders": "Pedidos",
   "/price-history": "Historial de precios",

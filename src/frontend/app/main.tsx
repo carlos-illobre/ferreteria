@@ -5,6 +5,7 @@ import { httpSettings } from "@lib/http/httpSettings";
 import { isCancelledRequest } from "@lib/http/isCancelledRequest";
 import { reachOf } from "@lib/http/reachOf";
 import { toastSettings } from "@modules/ui-kit/client/ui/Toast/toastSettings";
+import { keptNotices } from "@features/login/keptNotices";
 import { syncPreferences } from "@features/settings/syncPreferences";
 import { apiVersion } from "@shared/api-version";
 import { render } from "preact";
@@ -68,6 +69,8 @@ const start = (): void => {
   watchFrameAlerts(window);
   const root = document.getElementById("app");
   if (root) render(<App />, root);
+  // S11 NEW-22: the notice of who left or came in, over the page loaded again.
+  keptNotices.show();
   // The screens loaded apart are fetched once the first one is up: moving to them is then immediate.
   requestIdleCallback(preloadScreens);
   // ADR-0036: the frame opens from the service worker's cache, also without network (production build only).

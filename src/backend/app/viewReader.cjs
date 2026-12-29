@@ -42,11 +42,13 @@ const plainText = (text) =>
     .replace(/\s+/g, " ")
     .trim();
 
-// RF-VP-15: a text that is an amount («$ 1.234,50», «21%») counts as a number; in a CSV, where everything is text, so does
-// a whole number that does not start with zero.
+// RF-VP-15: a text that is an amount («$ 1.234,50», «21%», «€ 45,00», «USD 5», «(1.234,50)») counts as a number; in a CSV,
+// where everything is text, so does a whole number that does not start with zero.
+const currency = "U\\$S|US\\$|AR\\$|USD|ARS|EUR|[$€]";
+const amount = new RegExp(`^(?:${currency}|[-+(\\s])*\\d[\\d.,]*\\s*(?:%|${currency})?\\s*\\)?$`, "i");
+const surelyAmount = new RegExp(`${currency}|%|\\d[.,]\\d`, "i");
 const isAmount = (text, isCsv) =>
-  /^(?:U\$S|[-+$\s])*\d[\d.,]*\s*%?$/.test(text) &&
-  (/[$%]|\d[.,]\d/.test(text) || (isCsv && /^[1-9]\d*$/.test(text)));
+  amount.test(text) && (surelyAmount.test(text) || (isCsv && /^[1-9]\d*$/.test(text)));
 
 const words = { true: "VERDADERO", false: "FALSO" };
 
@@ -181,10 +183,10 @@ const hidesSomething = (text) => {
   return /display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)|<[^<>]*\shidden(?=[\s=>/])/i.test(written);
 };
 
-const bookOf = (library, { data, type }, options) => {
+const bookOf = (library, { data, type, separator }, options) => {
   if (type === "string" && hidesSomething(data)) throw new Error("A web page with something hidden.");
   const isZip = type === "buffer" && data[0] === 0x50;
-  return isZip ? readZip(library, data, options) : library.read(data, { ...options, type });
+  return isZip ? readZip(library, data, options) : library.read(data, { ...options, type, FS: separator });
 };
 
 globalThis.readSheet = (library, file, limits, add) => {

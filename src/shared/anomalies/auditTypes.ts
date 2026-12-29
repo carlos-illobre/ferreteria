@@ -18,6 +18,8 @@ export const auditTypes: readonly AuditTypeDeclaration[] = [
   declare("anomalies.invoicePriceKept", "Usó el precio de la factura", "receipt-text"),
   declare("anomalies.recountAsked", "Pidió volver a contar un producto", "rotate-ccw"),
   declare("anomalies.provisionalLinked", "Vinculó un producto provisorio", "link"),
+  declare("anomalies.saleRecorded", "Registró una venta hecha sin internet que estaba para revisar", "eye"),
+  declare("anomalies.saleLeftOut", "Dejó sin registrar una venta hecha sin internet", "minus"),
   { ...declare("anomalies.sheetDiscarded", "Descartó una planilla", "archive"), tone: "destructive" },
   { ...declare("anomalies.screenError", "La pantalla mandó un error", "bug"), isNeverRecorded: true },
   declare("anomalies.parserAsked", "Pidió el lector nuevo de una planilla", "bot"),

@@ -18,11 +18,11 @@ import { keepUnread } from "./keepUnread";
 import { listsData } from "./listsData";
 import type { SheetBook } from "@backend/app/readBook";
 import type { ParserContract } from "./parserContract";
-import { readBook } from "@backend/app/readBook";
 import { sheetOfAccount } from "@backend/app/sheetOfAccount";
 import { recognizeSheet } from "./recognizeSheet";
 import type { ImportedSheet } from "./replaceSheet";
 import { vatQuestion } from "./vatQuestion";
+import { readList } from "./readList";
 
 interface Read {
   c: Context<AppEnv>;
@@ -111,7 +111,7 @@ const sheetOf = async (
 export const importSheet = async (c: Context<AppEnv>, request: ImportSheet): Promise<ImportAnswer> => {
   const [fileHash, fileKind] = request.file.split(".") as [string, ImportedSheet["fileKind"]];
   const bytes = await readUpload(c.var.filesDir, request.file);
-  const book = await sheetOfAccount(c.var.session.userId, () => readBook(bytes, fileKind));
+  const book = await sheetOfAccount(c.var.session.userId, () => readList(bytes, fileKind));
   const sheet = await sheetOf(c, request.fileName, [fileHash, fileKind]);
   const recognized = recognizeSheet(book, request.fileName);
   if (recognized.kind === "one") return read({ c, request, sheet, book }, recognized.parser);

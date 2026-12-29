@@ -11,6 +11,7 @@ import { importedWhen } from "@backend/app/importedWhen";
 import { sheetOfAccount } from "@backend/app/sheetOfAccount";
 import { sheetView, type SheetViewTab } from "@backend/app/sheetView";
 import type { Database } from "@backend/db/schema";
+import { canAny } from "@modules/access/shared/can";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import type { SheetViewData } from "@shared/lists/sheetTypes";
 import { knownSheet } from "./knownSheet";
@@ -63,7 +64,7 @@ const idsOf = async (db: Kysely<Database>, supplierId: string | null): Promise<M
 };
 
 export const sheetViewData = async (c: Context<AppEnv>, id: string): Promise<SheetViewData> => {
-  const { db, filesDir, clock, session } = c.var;
+  const { db, filesDir, clock, session, permissions } = c.var;
   const sheet = await sheetOf(db, id);
   const tabs = await sheetOfAccount(session.userId, () => tabsOf(filesDir, sheet));
   const ids = await idsOf(db, sheet.supplier_id);
@@ -72,5 +73,8 @@ export const sheetViewData = async (c: Context<AppEnv>, id: string): Promise<She
     file: sheet.file_name,
     when: importedWhen(sheet.imported_at ?? sheet.uploaded_at, clock()),
     tabs: tabs.map((tab) => knownSheet(tab, ids)),
+    ...(canAny(permissions, ["lists.import"])
+      ? { fileUrl: `/api/files/${sheet.file_hash}.${sheet.file_kind}` }
+      : {}),
   };
 };

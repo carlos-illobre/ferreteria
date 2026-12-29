@@ -5,7 +5,7 @@ import { anomalyLooks, type ShownKind } from "./anomalyLooks";
 
 const blank = {
   ...{ subject: "", data: null, originId: null, products: new Map(), requests: new Map() },
-  ...{ who: "", times: 1, on: "", closedOn: null, now: new Date(0) },
+  ...{ who: "", times: 1, on: "", closedOn: null, at: new Date(0), now: new Date(0) },
 };
 
 export const chipOfKind = new Map(

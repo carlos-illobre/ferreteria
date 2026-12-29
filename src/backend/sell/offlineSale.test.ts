@@ -1,5 +1,6 @@
 // CU-25: a sale made without internet, sent to the real server when it is back (RF-SC-13, RF-SC-15, RF-SC-18; ADR-0060 §5).
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { events } from "@backend/app/events";
 import { entriesOf } from "@backend/app/auditLogFixtures";
 import { operationId } from "@backend/app/offlineDeviceFixtures";
 import { ids } from "./sellFixtures";
@@ -52,13 +53,39 @@ describe("a sale that arrives later", () => {
     expect((await anomalies(app)).map(({ type }) => type)).toEqual(["priceChangedAtCharge"]);
   });
 
-  it("RF-SC-15: a surcharge that changed meanwhile: what was charged, and an anomaly", async () => {
+  // 17 097,48 at 5 % is 17 952,35; at today's 10 %, 18 807,23 → 19 000.
+  it.each([
+    [{ surcharge: 5 }, { charged: 18_000, expected: 19_000, isExplained: true }],
+    [
+      { surcharge: 11, total: 19_000 },
+      { charged: 19_000, expected: 19_000, isExplained: true },
+    ],
+    [
+      { surcharge: 10, total: 1000 },
+      { charged: 1000, expected: 19_000, isExplained: false },
+    ],
+    [
+      { surcharge: 5, total: 25_000 },
+      { charged: 25_000, expected: 19_000, isExplained: false },
+    ],
+  ])("RF-SC-15: %j is not today's: what was charged, and an anomaly", async (change, data) => {
     const { app, device } = await setUp();
-    await sendSale(device, { paymentMethod: "credit", surcharge: 5 });
-    expect(await sold(app)).toEqual([expect.objectContaining({ total_cents: 1_800_000, surcharge_e2: 500 })]);
-    expect(await anomalies(app)).toEqual([
-      expect.objectContaining({ type: "offlineTotal", data: { charged: 18_000, expected: 19_000 } }),
-    ]);
+    await sendSale(device, { paymentMethod: "credit", ...change });
+    expect(await sold(app)).toMatchObject([{ total_cents: data.charged * 100 }]);
+    const surcharges = { surcharge: change.surcharge, surchargeToday: 10 };
+    expect(await anomalies(app)).toMatchObject([{ type: "offlineTotal", data: { ...data, ...surcharges } }]);
+  });
+
+  it("SC3-4: only what is recorded tells every screen that the products changed", async () => {
+    const { device } = await setUp();
+    const told = vi.spyOn(events, "sendAll");
+    const entry = device.seal({ data: wrenchSale });
+    await device.send(entry);
+    expect(told).toHaveBeenCalledOnce();
+    await device.send(entry);
+    await sendSale(device, { lines: [] });
+    expect(told).toHaveBeenCalledOnce();
+    told.mockRestore();
   });
 
   it("«Deshacer»: what was undone takes its place and leaves nothing, nor in Actividad", async () => {

@@ -8,10 +8,21 @@ import { signedIn } from "./signedIn";
 
 const openFirst = (selector: string) => (page: Page) => page.locator(selector).first().click();
 
+// CU-27: the seed keeps no files, so there is no sheet to see until one is uploaded.
+const openSheet = async (page: Page): Promise<void> => {
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Elegir archivo" }).click();
+  await (
+    await chooser
+  ).setFiles({ name: "sin-lector.csv", mimeType: "text/csv", buffer: Buffer.from("Uno,1\nDos,2") });
+  await page.getByRole("button", { name: "Ver sin-lector.csv" }).first().click();
+};
+
 // Each screen by its route; the ones of one thing (a customer), from the list that opens them.
 const screens: Record<string, { from?: string; open?: (page: Page) => Promise<void> }> = {
   "/sell": {},
   "/lists": {},
+  "/lists/sheet/:id": { from: "/lists", open: openSheet },
   "/catalog": {},
   "/price-history": {},
   "/product/:id": { from: "/price-history", open: openFirst("tbody [data-mark-main]") },

@@ -29,12 +29,15 @@ const ListSteps = ({ line, product }: LineFormulaProps): JSX.Element => {
   );
 };
 
+// In hundredths of a percent; never «-0».
+const shownRise = ({ costRise }: AccountLine): number => (Math.round(costRise * 100) || 0) / 100;
+
 // Sold at a manual price: that price, plus what the cost rose since.
 const ManualSteps = ({ line, product }: LineFormulaProps): JSX.Element => (
   <>
     <StepRow label={`Precio a mano el ${line.date}`} amount={formatMoney(line.manualPrice ?? 0)} />
     <StepRow
-      label={`+ ${formatPercent(line.costRise)} que subió el costo de ${product.supplier} desde entonces`}
+      label={`+ ${formatPercent(shownRise(line))} que subió el costo de ${product.supplier} desde entonces`}
       amount={formatMoney(accountLinePrice(line, product))}
     />
   </>

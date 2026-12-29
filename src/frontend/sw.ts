@@ -56,9 +56,16 @@ const keep = async (file: string): Promise<void> => {
   await (await caches.open(build.cache)).put(file, answer);
 };
 
-// RF-AN-05: the page that asked tells Anomalías (app/keptFiles.ts).
-const tellPage = async (event: FetchEvent, file: string): Promise<void> =>
-  (await worker.clients.get(event.resultingClientId || event.clientId))?.postMessage({ changedFile: file });
+// RF-AN-05: the page that asks tells Anomalías (app/keptFiles.ts). The one that found a changed file may be gone by then:
+// what no page heard waits for the next one that asks for anything.
+const untold = new Set<string>();
+const tellPage = async (event: FetchEvent): Promise<void> => {
+  if (untold.size === 0) return;
+  const page = await worker.clients.get(event.resultingClientId || event.clientId);
+  if (!page) return;
+  for (const file of untold) page.postMessage({ changedFile: file });
+  untold.clear();
+};
 
 // The answer as it was kept, for the code the browser already compiled when it was: made again, it compiles it at every
 // opening. Only a script asked from its own address: with its bytes checked, no other header changes what it does.
@@ -79,7 +86,10 @@ const kept = async (file: string): Promise<Response | "missing" | "changed"> => 
   const found = await caches.match(file, { cacheName: build.cache });
   if (!found) return "missing";
   const bytes = await found.clone().arrayBuffer();
-  if ((await integrityOf(bytes)) !== files.get(file)?.[0]) return "changed";
+  if ((await integrityOf(bytes)) !== files.get(file)?.[0]) {
+    untold.add(file);
+    return "changed";
+  }
   return isOwnScript(found, file) ? found : madeAgain(bytes, file);
 };
 
@@ -89,7 +99,7 @@ let repairing: Promise<void> | null = null;
 const repairAll = async (event: FetchEvent): Promise<void> => {
   for (const file of new Set([PAGE, ...files.keys()])) {
     const answer = await kept(file);
-    if (answer === "changed") await tellPage(event, file);
+    if (answer === "changed") await tellPage(event);
     // If it cannot be (no network, a newer version published), the next opening tries again.
     if (typeof answer === "string") await keep(file).catch(() => undefined);
   }
@@ -101,6 +111,7 @@ const repair = (event: FetchEvent): Promise<void> =>
 
 const fromCache = async (event: FetchEvent, file: string): Promise<Response> => {
   const answer = await kept(file).catch(() => "missing" as const);
+  event.waitUntil(tellPage(event));
   if (typeof answer !== "string") return answer;
   event.waitUntil(repair(event));
   // The page may be of a newer version, which is as good: the site's, whatever it is.
