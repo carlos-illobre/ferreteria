@@ -26,41 +26,78 @@ const english = numberWith(",", ".");
 // The digits a number keeps.
 const mostDigits = 15;
 
-// What a text may be: a number written as here, or as in English; both, when it may be two different ones («1.234»).
-const readingsOf = (text) => {
+// What a text is: a number that can only be so, written as here or as in English; a doubtful one («1.234» may be two
+// different numbers), with its value as here; or, undefined, not a number.
+const readingOf = (text) => {
   const written = text.trim();
-  if (written.replace(/\D/g, "").length > mostDigits) return {};
-  return {
-    here: here.test(written) ? Number(written.replaceAll(".", "").replace(",", ".")) : undefined,
-    english: english.test(written) ? Number(written.replaceAll(",", "")) : undefined,
-  };
+  if (written.replace(/\D/g, "").length > mostDigits) return undefined;
+  const own = here.test(written) ? Number(written.replaceAll(".", "").replace(",", ".")) : undefined;
+  const other = english.test(written) ? Number(written.replaceAll(",", "")) : undefined;
+  if (own === undefined) return other === undefined ? undefined : { kind: "english", value: other };
+  if (other === undefined) return { kind: "here", value: own };
+  return { kind: own === other ? "whole" : "doubtful", value: own };
 };
 
-// A doubtful one is read as here only when its column has others that can only be so, and none that can only be English;
-// otherwise it stays as text: a wrong price is worse than a row that is not read.
+// The title of a column of codes («Cod Articulo», «Producto_id», «SKU»), and not of what a code costs or a box brings.
+const isCodeTitle = (text) => {
+  const words = text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^a-z]+/gi, " ")
+    .trim()
+    .toLowerCase();
+  return (
+    /^(?:cod[a-z]*|sku|ref|referencia|art|articulo|ean|id)\b|\bid$/.test(words) &&
+    !/precio|caja|bulto|cant/.test(words)
+  );
+};
+
+// How many of a column prove how it writes its decimals: a stray cell proves nothing.
+const fewestClear = 3;
+const doubtfulPerClear = 10;
+
+// The cells of a column as numbers. A doubtful one is read as here only when enough others of its column can only be so,
+// and none can only be English; otherwise it stays as text: a wrong price is worse than a row that is not read. A code
+// stays as written: «1.10» and «1.1» are two products.
+const columnNumbers = (cells) => {
+  if (cells.some(({ v }) => isCodeTitle(v))) return;
+  const count = { here: 0, english: 0, whole: 0, doubtful: 0 };
+  const read = cells.flatMap((cell) => {
+    const reading = readingOf(cell.v);
+    if (!reading) return [];
+    count[reading.kind] += 1;
+    return [{ cell, ...reading }];
+  });
+  const isProved =
+    !count.english && count.here >= fewestClear && count.here * doubtfulPerClear >= count.doubtful;
+  for (const { cell, kind, value } of read)
+    if (kind !== "doubtful" || isProved) Object.assign(cell, { t: "n", v: value });
+};
+
 const ownNumbers = (rows) => {
-  const doubtful = [];
-  const [asHere, asEnglish] = [new Set(), new Set()];
-  const setNumber = (cell, value) => Object.assign(cell, { t: "n", v: value });
-  const read = (cell, at) => {
+  const columns = new Map();
+  const add = (cell, at) => {
     if (cell.t !== "s") return;
     // How a program says that a code is a text.
     const [, code] = /^="(.*)"$/.exec(cell.v) || [];
     if (code !== undefined) return void (cell.v = code);
-    const { here: own, english: other } = readingsOf(cell.v);
-    if (own === undefined && other === undefined) return;
-    if (own === other) return void setNumber(cell, own);
-    if (own !== undefined && other !== undefined) return void doubtful.push([cell, at, own]);
-    (own === undefined ? asEnglish : asHere).add(at);
-    setNumber(cell, own ?? other);
+    if (!columns.has(at)) columns.set(at, []);
+    columns.get(at).push(cell);
   };
-  rows.forEach((cells) => cells.forEach(read));
-  for (const [cell, at, own] of doubtful) if (asHere.has(at) && !asEnglish.has(at)) setNumber(cell, own);
+  rows.forEach((cells) => cells.forEach(add));
+  for (const cells of columns.values()) columnNumbers(cells);
 };
 
-globalThis.readSheet = (library, { data, type }, limits, add) => {
+globalThis.readSheet = (library, { data, type, separator }, limits, add) => {
   const isText = type === "string";
-  const book = library.read(data, { type, dense: true, raw: isText, sheetRows: limits.rows + 1 });
+  const book = library.read(data, {
+    type,
+    dense: true,
+    raw: isText,
+    FS: separator,
+    sheetRows: limits.rows + 1,
+  });
+  if (book.bookType === "rtf") throw new Error("A text document, not a list.");
   // The other formats that are text (an Excel 2003 XML) say which cells are numbers.
   const isGuessed = isText && [undefined, "html"].includes(book.bookType);
   const readRow = rowReader(library, add);

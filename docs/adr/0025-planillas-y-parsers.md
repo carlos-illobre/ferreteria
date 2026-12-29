@@ -34,9 +34,16 @@ Supuesto (RNF-20): `suppliers.withList` = 20.
    anota en `TERCEROS.md` (Constitución 8.6). **Los números de un .csv no los adivina la librería:** leía
    «1.234,50» como 1,2345. Se leen con una regla propia, igual que los de una lista exportada como página web:
    - «1.234,50» y «1234,50» son 1234,5; «12.5» y «1,234.50» también se entienden;
-   - lo que puede ser dos números («1.234») se lee como acá solo si otra celda de su columna no deja dudas; si no,
-     queda como texto, y el parser decide o cuenta la fila como no leída: un precio equivocado es peor;
+   - lo que puede ser dos números («1.234») se lee como acá solo si al menos tres celdas de su columna no dejan
+     dudas, y son una por cada diez dudosas o más; si no, queda como texto, y el parser decide o cuenta la fila como
+     no leída: un precio equivocado es peor;
+   - una columna de códigos (por su título) queda como está escrita: «1.10» y «1.1» son dos productos;
+   - en una página web, un precio tachado y el nuevo en la misma celda no se juntan: no es un número;
    - los códigos con ceros adelante, las fechas, los porcentajes y los importes con «$» quedan como texto.
+
+   **El signo que separa sus columnas lo decide el archivo entero:** el punto y coma, la tabulación o la barra si corta
+   en partes iguales al menos la mitad de las filas; si no, el que corte iguales más filas, también la coma. Lo que va
+   entre comillas no cuenta. Vale para importar y para ver. Un documento de texto (RTF) no se importa.
 3. **Planilla sin parser:** queda **pendiente** + anomalía (RF-LP-02). Al tocar «Pedir el parser nuevo»
    en la anomalía (RF-AN-02), el servidor abre un *issue* con:
    - una **muestra anonimizada**, como mucho 50 filas por hoja, con las mismas hojas, filas y celdas vacías.

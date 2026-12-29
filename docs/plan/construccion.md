@@ -3484,7 +3484,7 @@ Van en fila: VP4 a VP7 tocan la misma pantalla. Cada una deja algo que ya sirve.
 - **Pruebas:** el precio y el stock son los de la ficha; dos productos en una fila; una fila que no es un producto; sin
   permiso para ver productos, solo la fila.
 
-**S12 · Auditoría de seguridad de ver las planillas** (Constitución 2.4.4) — S · pendiente
+**S12 · Auditoría de seguridad de ver las planillas** (Constitución 2.4.4) — S · hecha
 - **Depende de:** VP7.
 - **Lee:** ADR-0059, CU-27 y el código que agregaron o cambiaron VP1 a VP7.
 - **Cómo:** dos agentes que no construyeron la ampliación, a la vez:

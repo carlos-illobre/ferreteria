@@ -9,12 +9,13 @@ import { createRequire } from "node:module";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import { checkZipSize } from "./checkZipSize";
 import type { SheetLimits } from "./sheetLimits";
+import textFileCode from "./textFile.cjs?raw";
 
 export type SheetFileKind = "xlsx" | "xls" | "csv";
 
 export interface SheetReading {
   // A script (bookReader.cjs, viewReader.cjs), run by `node -e`, with its `globalThis.readSheet = (library, file, limits, add) =>
-  // answer`. It gets SheetJS, the file (bytes, or a CSV's text), the limits and `add(what, many)`, which counts rows,
+  // answer`. It gets SheetJS, the file (bytes, or a CSV's text and its separator), the limits and `add(what, many)`, which counts rows,
   // cells… over the whole file and stops past their limit, so the server never receives more. What it throws is an
   // unreadable sheet.
   code: string;
@@ -26,7 +27,7 @@ export interface SheetReading {
 const runCode = `
 process.once("message", ({ library, input, limits }) => {
   const isText = typeof input === "string";
-  const file = { data: isText ? input : Buffer.from(input), type: isText ? "string" : "buffer" };
+  const file = isText ? textFile(input) : { data: Buffer.from(input), type: "buffer" };
   const count = { tabs: 0, rows: 0, cells: 0, letters: 0 };
   const add = (what, many) => {
     count[what] += many;
@@ -46,11 +47,15 @@ const csvText = (bytes: Uint8Array): string => {
 
 const apart = <Answer>({ code, bytes, kind, limits }: SheetReading): Promise<Answer> =>
   new Promise((resolve, reject) => {
-    const reader = spawn(process.execPath, [`--max-old-space-size=${limits.heapMb}`, "-e", code + runCode], {
-      env: {},
-      stdio: ["ignore", "ignore", "ignore", "ipc"],
-      serialization: "advanced",
-    });
+    const reader = spawn(
+      process.execPath,
+      [`--max-old-space-size=${limits.heapMb}`, "-e", textFileCode + code + runCode],
+      {
+        env: {},
+        stdio: ["ignore", "ignore", "ignore", "ipc"],
+        serialization: "advanced",
+      },
+    );
     const timer = setTimeout(() => reader.kill("SIGKILL"), limits.timeoutMs);
     reader.on("error", reject);
     reader.once("message", (answer) => resolve(answer as Answer));

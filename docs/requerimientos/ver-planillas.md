@@ -51,7 +51,7 @@ venta. Esto muestra **el papel del proveedor**: sus columnas, su orden, sus nota
 - **RF-VP-14** `[OK]` Los números y las fechas se ven **con el formato del archivo, escritos como acá** (1.234,50 y
   25/11/2026). Una fórmula muestra el último resultado guardado. Lo que el proveedor ocultó (filas, columnas, hojas) no
   se ve, como en Excel, y la pantalla dice cuántas filas y columnas son.
-- **RF-VP-15** `[OK]` **El ojito** tapa los precios de la planilla: todo número y toda celda con «$» o «%», también en los
+- **RF-VP-15** `[OK]` **El ojito** tapa los precios de la planilla: todo número y toda celda con «$», «%» u otra moneda («€», «USD»), también en los
   datos de la fila. No adivina cuál es un precio: ante la duda, tapa. Los códigos escritos como texto quedan.
 
 ## Buscar

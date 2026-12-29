@@ -33,21 +33,54 @@ describe("the numbers of a .csv", { timeout: 20_000 }, () => {
     expect(await cellsOf(["1.234", "1,234", "-12.500"])).toEqual(["1.234", "1,234", "-12.500"]);
   });
 
-  it("RF-LP-03: with another of its column written as here, it is read like it", async () => {
-    const text = "Código;Precio;Medida\nA1;1.234;1.234\nA2;980,50;12.5\nA3;2,125;x";
+  it("RF-LP-03: with three of its column written as here, it is read like them", async () => {
+    const text = "Nombre;Precio;Medida\nA1;1.234;1.234\nA2;980,50;12.5\nA3;2,125;x\nA4;12,5;y\nA5;7,00;z";
     expect(await rowsOf(text)).toEqual([
-      ["Código", "Precio", "Medida"],
+      ["Nombre", "Precio", "Medida"],
       ["A1", 1234, "1.234"],
       ["A2", 980.5, 12.5],
       ["A3", 2.125, "x"],
+      ["A4", 12.5, "y"],
+      ["A5", 7, "z"],
+    ]);
+  });
+
+  it("RF-LP-03: a few stray cells prove nothing of a whole column", async () => {
+    const column = async (doubtful: number, clear: number): Promise<SheetCell | undefined> => {
+      const cells = [
+        ...Array.from({ length: doubtful }, () => "1.234"),
+        ...Array.from({ length: clear }, () => "9,5"),
+      ];
+      return (await rowsOf(cells.map((cell) => `${cell};x`).join("\n")))[0]?.[0];
+    };
+    expect(await column(1, 2)).toBe("1.234");
+    expect(await column(30, 3)).toBe(1234);
+    expect(await column(31, 3)).toBe("1.234");
+  });
+
+  it("RF-LP-11: a column of codes keeps them as written: «1.10» and «1.1» are two products", async () => {
+    for (const title of ["Código", "Cod Articulo", "Producto_id", "CodigoBarra", "SKU", "Art."])
+      expect(await rowsOf(`${title};Precio\n1.10;1,5\n1.1;2,5\n0012;3,5\n1234;4,5`)).toEqual([
+        [title, "Precio"],
+        ["1.10", 1.5],
+        ["1.1", 2.5],
+        ["0012", 3.5],
+        ["1234", 4.5],
+      ]);
+    // Neither a price nor a quantity, though its title says of what.
+    expect(await rowsOf("Precio por código;Art. por caja\n1,5;12")).toEqual([
+      ["Precio por código", "Art. por caja"],
+      [1.5, 12],
     ]);
   });
 
   it("RF-LP-03: a column that writes its decimals in both ways says nothing of the doubtful ones", async () => {
-    expect(await rowsOf("1.234;a\n980,50;b\n12.5;c")).toEqual([
+    expect(await rowsOf("1.234;a\n980,50;b\n1,5;c\n2,5;d\n12.5;e")).toEqual([
       ["1.234", "a"],
       [980.5, "b"],
-      [12.5, "c"],
+      [1.5, "c"],
+      [2.5, "d"],
+      [12.5, "e"],
     ]);
   });
 
@@ -61,6 +94,25 @@ describe("the numbers of a .csv", { timeout: 20_000 }, () => {
   it("RF-LP-10: a list exported as a web page is read by the same rule", async () => {
     const page = "<table><tr><td>0012</td><td>1.234,50</td><td>1.234</td></tr></table>";
     expect(await rowsOf(page)).toEqual([["0012", 1234.5, "1.234"]]);
+  });
+
+  it("RF-LP-03: a crossed-out price and the new one in a cell of a web page are never one number", async () => {
+    const cells = [
+      "<s>1500</s> 1200",
+      "<s>1500</s>1200",
+      "1.234<sup>50</sup>",
+      "<b>15</b><i>,20</i>",
+      "<b>980,50</b>",
+    ];
+    const [row] = await rowsOf(
+      `<table><tr>${cells.map((cell) => `<td>${cell}</td>`).join("")}<td>7</td></tr></table>`,
+    );
+    expect(row).toEqual(["1500 1200", "1500 1200", "1.234 50", "15 ,20", 980.5, 7]);
+  });
+
+  it("RF-LP-10: a text document (RTF) is no list", async () => {
+    const reading = rowsOf("{\\rtf1 {\\trowd\\cellx1000 A1\\cell\\row}}");
+    await expect(reading).rejects.toMatchObject({ status: 422, code: "sheet_unreadable" });
   });
 
   it.each<BookType>(["xlsx", "biff8", "xlml"])(
