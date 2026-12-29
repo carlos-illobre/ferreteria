@@ -91,6 +91,12 @@ const migrated = async (): Promise<Kysely<Database>> => {
   return db;
 };
 
+const now = "2026-12-16T15:00:00.000Z";
+const addUser = async (db: Kysely<Database>): Promise<void> => {
+  const user = { id: "u1", email: "user@example.com", created_at: now };
+  await db.insertInto("authorized_user").values(user).execute();
+};
+
 describe("migrations", () => {
   it("ADR-0022 §6: the migrations leave exactly the tables and views the types declare", async () => {
     const db = await migrated();
@@ -123,11 +129,7 @@ describe("migrations", () => {
 
   it("ADR-0022 §3: tables are STRICT: a value of the wrong type is rejected, as in PostgreSQL", async () => {
     const db = await migrated();
-    const now = "2026-12-16T15:00:00.000Z";
-    await db
-      .insertInto("authorized_user")
-      .values({ id: "u1", email: "user@example.com", created_at: now })
-      .execute();
+    await addUser(db);
     const wrong = {
       user_id: "u1",
       key: "k1",
@@ -140,11 +142,7 @@ describe("migrations", () => {
 
   it("ADR-0031 §5: removing an authorized email removes its sessions", async () => {
     const db = await migrated();
-    const now = "2026-12-16T15:00:00.000Z";
-    await db
-      .insertInto("authorized_user")
-      .values({ id: "u1", email: "user@example.com", created_at: now })
-      .execute();
+    await addUser(db);
     const session = {
       user_id: "u1",
       device: "phone" as const,
