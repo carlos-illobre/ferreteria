@@ -1,0 +1,1 @@
+import{Gt as e,ji as t,wi as n,xi as r}from"./index-DHapoU-p.js";var i=({productId:i,isDisabled:a,hasIcon:o=!0,shortcut:s})=>{let c=e();return t(r,{variant:`primary`,size:`lg`,isBlock:!0,isDisabled:a??!1,"data-shortcut":s,onClick:()=>c(`/sell?add=${i}`),children:[o&&t(n,{name:`shopping-cart`}),t(`span`,{children:`Agregar a la venta`})]})};export{i as t};

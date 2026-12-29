@@ -1,0 +1,1 @@
+import{Oi as e,Qi as t,ji as n,zr as r}from"./index-DHapoU-p.js";var i={isNegative:`_isNegative_p4q08_2`},a=({value:a})=>e(a)?n(`span`,{class:i.isNegative,children:r(a)}):n(t,{children:r(a)});export{a as t};
