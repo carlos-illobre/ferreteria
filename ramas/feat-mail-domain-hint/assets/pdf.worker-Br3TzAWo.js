@@ -1,0 +1,1 @@
+function e(e){return new Worker(`/ferreteria/ramas/feat-mail-domain-hint/assets/pdf.worker-BFuImb8i.js`,{name:e?.name})}export{e as default};
