@@ -11,6 +11,11 @@ export const monthAfter = (month: Month): Month => {
   return at === 12 ? `${year + 1}-01` : `${year}-${String(at + 1).padStart(2, "0")}`;
 };
 
+export const monthBefore = (month: Month): Month => {
+  const [year, at] = [Number(month.slice(0, 4)), Number(month.slice(5))];
+  return at === 1 ? `${year - 1}-12` : `${year}-${String(at - 1).padStart(2, "0")}`;
+};
+
 // The month after the last one issued of anyone it reaches; null when none is.
 export const openFromOf = async (db: Kysely<PayslipTables>, ownerId: string): Promise<Month | null> => {
   const issued = db

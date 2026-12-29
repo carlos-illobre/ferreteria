@@ -18,7 +18,7 @@ const requireSameStart = async ({ db }: PayslipWrite, id: string, firstMonth: st
   if (!(await receipts.where("number", "is not", null).executeTakeFirst())) return;
   const stored = db.selectFrom("payslip_business").select("first_month").where("id", "=", id);
   const { first_month: first } = await stored.executeTakeFirstOrThrow();
-  if (first !== firstMonth) throw payslipRefusals.monthIssued();
+  if (first !== firstMonth) throw payslipRefusals.firstMonthFixed();
 };
 
 export const saveBusiness = async (write: PayslipWrite, { id, seen, data }: Saving): Promise<number> => {

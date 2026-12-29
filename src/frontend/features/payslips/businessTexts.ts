@@ -60,7 +60,10 @@ export const businessTexts = {
     say: (said) => as<string>(said),
   }),
   payroll: single(["Personas", "count"], {
-    ...{ name: "Cuántas personas emplea", why: "Con hasta 25, el comercio paga menos contribuciones." },
+    ...{
+      name: "Cuántas personas emplea",
+      why: "Con hasta 25, el comercio paga menos contribuciones. Si entra o se va alguien, se confirma de nuevo.",
+    },
     say: (said) => countText(as<number>(said), "persona"),
   }),
   workRisk: {

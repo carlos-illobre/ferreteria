@@ -54,8 +54,14 @@ const contributions: Propose = (facts) => {
   return fromValues({ ...dueValues, ...proposed }, ids, withSplit)(facts);
 };
 
+// Decreto 433/94, on art. 9 of Ley 24.241, point 2; and what is taken off the business's base, Ley 27.541 art. 22.
+const bonusLaw =
+  "https://www.argentina.gob.ar/normativa/nacional/decreto-433-1994-10844/actualizacion · https://www.argentina.gob.ar/normativa/nacional/ley-27541-333564/actualizacion";
 const choices = Object.fromEntries(
-  Object.entries(proposedChoices).map(([id, content]) => [`choice.${id}`, () => plain(content)]),
+  Object.entries(proposedChoices).map(([id, content]) => [
+    `choice.${id}`,
+    () => ({ ...plain(content), source: id === "isBonusApart" ? bonusLaw : "" }),
+  ]),
 );
 
 const proposals: Partial<Record<SettingId, Propose>> = {

@@ -10,6 +10,7 @@ import {
   Field,
   Icon,
   Input,
+  Notice,
   Overlay,
   Segmented,
   showFailure,
@@ -27,6 +28,8 @@ export interface ReportDialogProps {
   from: string;
   // The screen as it was when the button was touched (ADR-0038); null if it could not be drawn.
   screenShot: Blob | null;
+  // RF-RS-45: the screen shows salaries, so its capture was not taken.
+  hasSalaries: boolean;
   onClose: () => void;
 }
 
@@ -114,7 +117,7 @@ const MessageField = (props: {
 const useFromPath = (): string => useLocation().path.slice(routePath("").length) || "/";
 
 // RF-EM-01, RF-EM-02: report an error or an improvement from any screen, with its capture.
-export const ReportDialog = ({ from, screenShot, onClose }: ReportDialogProps): JSX.Element => {
+export const ReportDialog = ({ from, screenShot, hasSalaries, onClose }: ReportDialogProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   const fromPath = useFromPath();
   const [kind, setKind] = useState<ReportKind>("error");
@@ -135,6 +138,11 @@ export const ReportDialog = ({ from, screenShot, onClose }: ReportDialogProps): 
       <div class={styles.form}>
         <Segmented options={kinds} value={kind} label="Qué es" isBlock onChange={setKind} />
         <MessageField kind={kind} message={message} onInput={setMessage} />
+        {hasSalaries && (
+          <Notice isInline icon="eye-off">
+            Esta pantalla muestra sueldos: su captura no se suma sola. Contalo con palabras, sin importes.
+          </Notice>
+        )}
         <Field label="Capturas">
           <ReportShots shots={shots.shots} onAdd={shots.add} onRemove={shots.remove} />
         </Field>

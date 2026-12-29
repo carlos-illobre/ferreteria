@@ -4,21 +4,32 @@ import type { Month, MonthNews } from "../shared/monthTypes";
 import type { OwnedDatum } from "../shared/payrollViews";
 import { type OwnerKind, settings } from "../shared/settings";
 import { lastVersion } from "../shared/lastVersion";
-import { settleMonth } from "../shared/settleMonth";
+import { type AskedMonth, settleMonth } from "../shared/settleMonth";
 import { employedIn } from "./employedIn";
 import { firstOpenOf } from "./openMonths";
 import { readRecord } from "./readRecord";
 import { agreementId } from "../shared/agreementId";
 import type { PayslipTables } from "./tables";
+import { writtenMonth } from "./writtenMonth";
 
 const noNews: MonthNews = {
-  ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
+  ...{
+    absences: 0,
+    extraMinutes50: 0,
+    extraMinutes100: 0,
+    minutesAboveDay: 0,
+    holidays: 0,
+    holidaysOff: 0,
+    vacationDays: 0,
+  },
 };
 
 interface Person {
   id: string;
   business_id: string;
   month: Month;
+  // What is written in their receipt of the month, if it is the one asked for: it may need more than a month without news.
+  written?: Omit<AskedMonth, "month"> | undefined;
 }
 
 // The month in which each one is asked for: the first they have no receipt of; whoever left before it needs nothing. today: the month
@@ -32,14 +43,20 @@ const eachInTheirs = async (db: Kysely<PayslipTables>, today: Month): Promise<Pe
     .filter(({ started_on: from, left_on: to, month }) => from <= `${month}-31` && (to ?? month) >= month);
 };
 
-const inOne = async (db: Kysely<PayslipTables>, month: Month): Promise<Person[]> =>
-  (await employedIn(db, month)).map((person) => ({ ...person, month }));
+const inOne = async (db: Kysely<PayslipTables>, month: Month): Promise<Person[]> => {
+  const query = db.selectFrom("payslip_receipt").select(["employee_id", "news", "amounts", "corrections"]);
+  const receipts = await query.where("month", "=", month).where("number", "is", null).execute();
+  const written = new Map(receipts.map((one) => [one.employee_id, writtenMonth(one)]));
+  return (await employedIn(db, month)).map((person) => ({
+    ...{ ...person, month, written: written.get(person.id) },
+  }));
+};
 
 const lackedBy = async (db: Kysely<PayslipTables>, person: Person): Promise<OwnedDatum[]> => {
-  const { id, business_id: business, month } = person;
+  const { id, business_id: business, month, written = { news: noNews } } = person;
   const owners: Record<OwnerKind, string> = { employee: id, business, agreement: agreementId };
   const record = await readRecord(db, id);
-  return settleMonth(record, { month, news: noNews }).pending.map((datum) => {
+  return settleMonth(record, { month, ...written }).pending.map((datum) => {
     const { setting } = datum;
     const isScale = setting === "scale";
     const written = isScale ? record.scales : record.rows.filter((row) => row.setting === setting);

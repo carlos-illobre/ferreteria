@@ -1,4 +1,4 @@
-// RF-RS-11: the last day an employee worked; their receipts stay.
+// RF-RS-05 RF-RS-11 CU-26: the last day an employee worked; their receipts stay.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { dayMonthYear } from "@modules/es-ar/shared/dayMonthYear";
@@ -12,6 +12,17 @@ import { savePayroll } from "../savePayroll";
 import type { EmployeeDialogProps } from "./EmailDialog";
 import { SaveDialog } from "./SaveDialog";
 import { TextField } from "./TextField";
+
+const whatFollows = (
+  <>
+    <Notice isInline icon="info">
+      No aparece en los meses que siguen. Sus recibos quedan.
+    </Notice>
+    <Notice isInline icon="calculator">
+      La liquidación final no la calcula la aplicación: la pone el contador en el recibo de su último mes.
+    </Notice>
+  </>
+);
 
 export const LeaveDialog = ({ employee, reload, onClose }: EmployeeDialogProps): JSX.Element => {
   const { id, version: seen, leftOn } = employee;
@@ -45,9 +56,7 @@ export const LeaveDialog = ({ employee, reload, onClose }: EmployeeDialogProps):
         {...{ id: "employee-left", label: "Último día que trabajó", value: typed, checked: "day" }}
         onInput={setTyped}
       />
-      <Notice isInline icon="info">
-        No aparece en los meses que siguen. Sus recibos quedan.
-      </Notice>
+      {whatFollows}
     </SaveDialog>
   );
 };

@@ -4,6 +4,7 @@ import type { ScaleContent } from "../shared/scaleContent";
 import type { PayrollRecord, ScaleRow } from "../shared/settledRows";
 import { payslipRefusals } from "./payslipRefusals";
 import { rowsOf } from "./rowsOf";
+import { staffOf } from "./staffOf";
 import { agreementId } from "../shared/agreementId";
 import type { PayslipTables } from "./tables";
 
@@ -21,6 +22,7 @@ export const readRecord = async (db: Kysely<PayslipTables>, employeeId: string):
   if (!employee) throw payslipRefusals.notFound();
   return {
     employee: { startedOn: employee.started_on, leftOn: employee.left_on },
+    staff: await staffOf(db, employee.business_id),
     rows: await rowsOf(db, [employeeId, employee.business_id, agreementId]),
     scales: await scalesOf(db),
   };

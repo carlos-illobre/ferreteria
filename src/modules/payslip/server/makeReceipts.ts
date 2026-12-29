@@ -23,7 +23,15 @@ export interface Making {
 }
 
 const noNews: MonthNews = {
-  ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
+  ...{
+    absences: 0,
+    extraMinutes50: 0,
+    extraMinutes100: 0,
+    minutesAboveDay: 0,
+    holidays: 0,
+    holidaysOff: 0,
+    vacationDays: 0,
+  },
 };
 const blank = {
   ...{

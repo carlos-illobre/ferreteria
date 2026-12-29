@@ -62,8 +62,10 @@ export const openApproved = async (page: Page): Promise<void> => {
   await settle(page, { business: businessId, employee: employeeId });
   const { ids } = await ask<{ ids: string[] }>(page, "receipts/make", { month: "2026-12", employeeId });
   const id = String(ids[0]);
-  await ask(page, "receipt/review", { id, seen: 1 });
-  await ask(page, "receipt/approve", { id, seen: 2 });
+  // December waits for its yearly bonus (RF-RS-15).
+  await ask(page, "receipt/amounts", { id, seen: 1, amounts: { bonus: 0 } });
+  await ask(page, "receipt/review", { id, seen: 2 });
+  await ask(page, "receipt/approve", { id, seen: 3 });
   await page.goto(`/payslip/${id}`);
 };
 

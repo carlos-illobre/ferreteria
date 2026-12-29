@@ -37,10 +37,18 @@ export interface MockReceipt {
 }
 
 const quiet: MonthNews = {
-  ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
+  ...{
+    absences: 0,
+    extraMinutes50: 0,
+    extraMinutes100: 0,
+    minutesAboveDay: 0,
+    holidays: 0,
+    holidaysOff: 0,
+    vacationDays: 0,
+  },
 };
 export const newReceipt = (id: string, employeeId: string, more: Partial<MockReceipt>): MockReceipt => ({
-  ...{ id, employeeId, month: "2026-12", status: "draft", version: 1, news: quiet, amounts: {} },
+  ...{ id, employeeId, month: "2026-12", status: "draft", version: 1, news: quiet, amounts: { bonus: 0 } },
   ...{ corrections: {}, number: null, issuedOn: null, signedOn: null, ...more },
 });
 const past = (employeeId: string, number: string, more: Partial<MockReceipt>): MockReceipt =>

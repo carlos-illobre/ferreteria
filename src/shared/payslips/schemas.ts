@@ -54,5 +54,5 @@ export const correctLineSchema = v.object({ ...ref, correction: correctionSchema
 export const issueReceiptSchema = v.object({ ...ref, payment: paymentSchema });
 export const markSignedSchema = v.object({ ...ref, signedOn: v.nullable(daySchema) });
 // to: the address on the screen; if it is another by now, nothing is sent (RF-RS-38).
-export const mailReceiptSchema = v.object({ ...ref, to: v.nonNullable(emailSchema) });
+export const mailReceiptSchema = v.object({ ...ref, to: emailSchema.wrapped });
 export const voidReceiptSchema = v.object({ ...ref, reason: reasonSchema });

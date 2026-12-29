@@ -57,9 +57,9 @@ describe("what nobody works out here (RF-RS-04)", () => {
     expect(await refusal(step(id, approveReceipt))).toBe("409 payslip_pending");
     const amounts = (given: unknown): Promise<number> =>
       step(id, (write, asked) => saveAmounts(write, { ...asked, amounts: given }));
-    expect(await refusal(amounts({ bonus: 1 }))).toBe("400 payslip_invalid_value");
-    await amounts({ driving: 0 });
-    expect(await read(id)).toMatchObject({ missing: [], amounts: { driving: 0 }, net: 131903164 });
+    expect(await refusal(amounts({ prize: 1 }))).toBe("400 payslip_invalid_value");
+    await amounts({ bonus: 0, driving: 0 });
+    expect(await read(id)).toMatchObject({ missing: [], amounts: { bonus: 0, driving: 0 }, net: 131903164 });
     await step(id, approveReceipt);
     expect(await statusOf(bench)).toBe("approved");
   });

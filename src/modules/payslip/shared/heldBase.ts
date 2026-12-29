@@ -15,6 +15,8 @@ export interface HeldBase {
   base: number;
   // The limit that has to be loaded before trusting the base.
   missing: ValueId | null;
+  // Close to a limit known for the month: it matters.
+  isNear: boolean;
 }
 
 type Side = "floor" | "cap";
@@ -39,19 +41,24 @@ const holdBy = (
   { base, month }: { base: number; month: Month },
 ): HeldBase => {
   const current = valueAt(values, month);
-  if (current) return { base: sides[side].hold(current.value, base), missing: null };
+  const { hold, isFar } = sides[side];
+  if (current) return { base: hold(current.value, base), missing: null, isNear: !isFar(current.value, base) };
   const old = newestBy(values, month);
-  return { base, missing: old && sides[side].isFar(old.value, base) ? null : id };
+  return { base, missing: old && isFar(old.value, base) ? null : id, isNear: false };
 };
 
 export const heldBase = (base: number, month: Month, limits: Limits): HeldBase => {
   // Nothing paid is not lifted to the least.
-  if (base === 0) return { base, missing: null };
+  if (base === 0) return { base, missing: null, isNear: false };
   const given = (["floor", "cap"] as const).flatMap((side) =>
     limits[side] ? [[side, limits[side]] as const] : [],
   );
   return given.reduce<HeldBase>(
-    (held, [side, limit]) => (held.missing ? held : holdBy(side, limit, { base: held.base, month })),
-    { base, missing: null },
+    (held, [side, limit]) => {
+      if (held.missing) return held;
+      const next = holdBy(side, limit, { base: held.base, month });
+      return { ...next, isNear: held.isNear || next.isNear };
+    },
+    { base, missing: null, isNear: false },
   );
 };

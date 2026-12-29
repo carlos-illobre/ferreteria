@@ -4,6 +4,7 @@
 import type { Month } from "../shared/monthTypes";
 import { type EmployeeData, employeeSchema } from "../shared/peopleSchemas";
 import { checked } from "./checked";
+import { monthBefore } from "./openMonths";
 import { payslipRefusals } from "./payslipRefusals";
 import type { PayslipWrite } from "./payslipWrite";
 import type { OpenMonths } from "./requireOpen";
@@ -50,7 +51,8 @@ const requireSameMail = (stored: Kept, { email, taxId }: EmployeeData, requireMa
 };
 
 const requireChange = (stored: Kept, data: EmployeeData, { openFrom, requireMail }: EmployeeRules): void => {
-  if (openFrom !== null && !isAllowed(stored, data, openFrom)) throw payslipRefusals.monthIssued();
+  if (openFrom !== null && !isAllowed(stored, data, openFrom))
+    throw payslipRefusals.monthIssued(monthBefore(openFrom));
   requireSameMail(stored, data, requireMail);
 };
 

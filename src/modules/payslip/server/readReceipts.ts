@@ -2,7 +2,7 @@
 // was last worked out, and it says so when the data changed since.
 import type { Kysely } from "kysely";
 import { hasHighDeductions } from "../shared/hasHighDeductions";
-import type { Month, MonthNews } from "../shared/monthTypes";
+import type { Month } from "../shared/monthTypes";
 import type { Corrections, ReceiptDetail, ReceiptLine, ReceiptRow } from "../shared/receiptViews";
 import type { MonthAmounts } from "../shared/settleMonth";
 import { totalsOf } from "../shared/totalsOf";
@@ -16,6 +16,7 @@ import type { PayslipSheet } from "./payslipSheet";
 import type { PayslipTables } from "./tables";
 import { waitingIn } from "./waitingIn";
 import { type SeenReceipt, workReceipt } from "./workReceipt";
+import { newsIn } from "./writtenMonth";
 
 const query = (db: Kysely<PayslipTables>) =>
   db
@@ -106,7 +107,7 @@ export const readReceipt = async (db: Kysely<PayslipTables>, id: string): Promis
   const lines = linesOf(receipt);
   return {
     ...{ ...rowOf(found), lines, totals: lines && totalsOf(lines), voidReason: receipt.void_reason },
-    news: JSON.parse(receipt.news) as MonthNews,
+    news: newsIn(receipt.news),
     amounts: JSON.parse(receipt.amounts) as MonthAmounts,
     corrections: JSON.parse(receipt.corrections) as Corrections,
     ...(await liveOf(db, receipt, found.business_now)),

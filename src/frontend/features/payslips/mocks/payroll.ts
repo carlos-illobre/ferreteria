@@ -81,6 +81,7 @@ export const payroll: {
 
 export const recordOf = (employee: StoredEmployee): PayrollRecord => ({
   employee,
+  staff: { people: payroll.employees, openFrom: null },
   rows: [employee.id, employee.businessId, agreementId].flatMap((id) => payroll.rows.get(id) ?? []),
   scales: payroll.scales,
 });

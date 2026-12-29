@@ -30,6 +30,7 @@ import {
 } from "@shared/payslips/schemas";
 import type { ReceiptRef } from "@shared/payslips/types";
 import { mailUses } from "@shared/mail/mailUses";
+import { closeUnissued } from "./closeUnissued";
 import { mailReceipt } from "./receiptMails";
 import { receiptData, receiptsData } from "./payslipScreens";
 import { payslipDb, payslipWrite } from "./payslipWrite";
@@ -46,7 +47,9 @@ const step =
   ) =>
   async (c: Context<AppEnv>): Promise<Response> => {
     const asked = await validBody(c, schema);
-    const version = await payslipWrite(c, (write) => operation(write, asked, dayOf(c)));
+    const version = await closeUnissued(c, asked.id, () =>
+      payslipWrite(c, (write) => operation(write, asked, dayOf(c))),
+    );
     return c.json({ id: asked.id, version });
   };
 const removal =

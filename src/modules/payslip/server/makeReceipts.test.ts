@@ -110,7 +110,7 @@ describe("taking away (RF-RS-51)", () => {
     expect(await start("2026-11", 1)).toBe(2);
     expect(await start("2026-12", 2)).toBe(3);
     await bench.issue();
-    expect(await refusal(start("2026-11", 3))).toBe("409 payslip_month_issued");
+    expect(await refusal(start("2026-11", 3))).toBe("409 payslip_first_month_fixed");
     expect(await start("2026-12", 3)).toBe(4);
   });
 });

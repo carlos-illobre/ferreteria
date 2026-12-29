@@ -10,7 +10,7 @@ const problemTexts: Partial<Record<FactProblem, string>> = {
   absences: "Son más faltas que días trabajados.",
   news: "Lo que pasó en el mes no entra en sus días y sus horas.",
   corrections: "Hay un importe corregido en un renglón que ya no está.",
-  amounts: "Hay un importe de una tarea que ya no tiene: hay que sacarlo.",
+  amounts: "Hay un importe que ya no va en este mes: hay que sacarlo.",
 };
 
 export type StopKind = "data" | "outdated" | "amounts" | "problem" | "net";

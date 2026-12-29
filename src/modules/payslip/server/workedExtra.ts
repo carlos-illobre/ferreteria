@@ -9,7 +9,15 @@ import { readRecord } from "./readRecord";
 import type { PayslipTables } from "./tables";
 
 const news: MonthNews = {
-  ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
+  ...{
+    absences: 0,
+    extraMinutes50: 0,
+    extraMinutes100: 0,
+    minutesAboveDay: 0,
+    holidays: 0,
+    holidaysOff: 0,
+    vacationDays: 0,
+  },
 };
 // Stored once, it cannot follow the cash shortage nor the kilometres of each month.
 const amounts = { cashShortage: 0, driving: 0 };
@@ -29,7 +37,7 @@ export const workedExtra = async (
   const record = await readRecord(db, employeeId);
   // As if it were on account: that is how it is worked out.
   const rows = record.rows.filter(({ setting }) => setting !== "agreedKind");
-  const { agreed, pending } = settleMonth({ ...record, rows }, { month: from, news, amounts });
+  const { agreed, pending } = settleMonth({ ...record, rows }, { month: from, news, amounts, isUsual: true });
   return {
     lacking: pending.map(({ setting }) => setting).filter(isNeeded),
     extra: agreed?.extra ?? null,

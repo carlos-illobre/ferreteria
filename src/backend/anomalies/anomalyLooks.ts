@@ -11,6 +11,7 @@ import { listLooks } from "./listLooks";
 import { mailLooks } from "./mailLooks";
 import { offlineLooks } from "./offlineLooks";
 import { offlineReviewLook } from "./offlineReviewLook";
+import { payslipLooks } from "./payslipLooks";
 import { purchaseLooks } from "./purchaseLooks";
 import { saleLooks } from "./saleLooks";
 import { stockLooks } from "./stockLooks";
@@ -28,6 +29,7 @@ export const anomalyLooks: Record<ShownKind, Look> = {
   ...offlineLooks,
   offlineForReview: offlineReviewLook,
   ...stockLooks,
+  ...payslipLooks,
   ...backupLooks,
   ...backupTestLooks,
   ...mailLooks,

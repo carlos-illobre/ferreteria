@@ -10,7 +10,7 @@ const started = async (): Promise<Bench & { id: string; write: (amounts: object)
   const bench = await receiptBench();
   const id = String((await bench.make())[0]);
   const write = (amounts: object): Promise<number> =>
-    bench.step(id, (write, asked) => saveAmounts(write, { ...asked, amounts }));
+    bench.step(id, (write, asked) => saveAmounts(write, { ...asked, amounts: { bonus: 0, ...amounts } }));
   return { ...bench, id, write };
 };
 
@@ -19,7 +19,10 @@ describe("an amount written by hand", () => {
     const { db, read, step, write, id } = await started();
     const before = Number((await read(id)).net);
     await write({ incomeTax: 500_000 });
-    expect(await read(id)).toMatchObject({ net: before - 500_000, amounts: { incomeTax: 500_000 } });
+    expect(await read(id)).toMatchObject({
+      net: before - 500_000,
+      amounts: { bonus: 0, incomeTax: 500_000 },
+    });
     expect((await read(id)).lines).toContainEqual(
       expect.objectContaining({ id: "incomeTax", cents: 500_000 }),
     );
@@ -39,7 +42,7 @@ describe("an amount written by hand", () => {
     const { read, write, id } = await started();
     for (const amounts of [{ cashShortage: 100 }, { driving: 100 }, { driving: 0 }])
       expect(await refusal(write(amounts))).toBe("409 payslip_impossible");
-    expect(await read(id)).toMatchObject({ amounts: {}, version: 1 });
+    expect(await read(id)).toMatchObject({ amounts: { bonus: 0 }, version: 1 });
   });
 
   it("RF-RS-64: if the task goes away later, the receipt says that its amount has no place, until it is taken off", async () => {

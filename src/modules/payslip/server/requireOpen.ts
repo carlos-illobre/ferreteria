@@ -1,5 +1,6 @@
 // RF-RS-12 RF-RS-63: what an issued receipt was worked out on does not change.
 import type { Month } from "../shared/monthTypes";
+import { monthBefore } from "./openMonths";
 import { payslipRefusals } from "./payslipRefusals";
 
 export interface OpenMonths {
@@ -9,5 +10,5 @@ export interface OpenMonths {
 }
 
 export const requireOpen = (from: Month, openFrom: Month | null): void => {
-  if (openFrom !== null && from < openFrom) throw payslipRefusals.monthIssued();
+  if (openFrom !== null && from < openFrom) throw payslipRefusals.monthIssued(monthBefore(openFrom));
 };

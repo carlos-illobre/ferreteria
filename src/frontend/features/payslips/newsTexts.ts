@@ -20,6 +20,9 @@ export const newsTexts: Readonly<Record<keyof MonthNews, NewsText>> = {
   },
   holidays: { name: "¿Trabajó un feriado?", detail: "Se paga un día más", step: 1 },
   holidaysOff: { name: "¿Hubo un feriado que no trabajó?", detail: "Se paga aparte, como feriado", step: 1 },
+  vacationDays: {
+    ...{ name: "¿Tomó vacaciones?", detail: "Cuántos días. El contador pone lo que se suma", step: 1 },
+  },
 };
 
 const isTime = (id: keyof MonthNews): boolean => newsTexts[id].step > 1;

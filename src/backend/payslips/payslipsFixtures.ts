@@ -60,7 +60,7 @@ export const settledApp = async (): Promise<Payroll> => {
   const saved = { version: 1, saved_at: "2026-12-11T12:00:00.000Z", saved_by: app.userId };
   const rows = allRows.map(({ setting, from, until, content, source }) => ({
     ...{ owner_id: owners[settings[setting].owner], setting, from_month: from, until_month: until },
-    ...{ content: JSON.stringify(content), source, ...saved },
+    ...{ content: JSON.stringify(content), source, basis: null, ...saved },
   }));
   await app.db.insertInto("payslip_setting").values(rows).execute();
   await app.db

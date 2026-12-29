@@ -18,6 +18,7 @@ const news = {
     minutesAboveDay: 0,
     holidays: 0,
     holidaysOff: 0,
+    vacationDays: 0,
   },
 };
 const payment = { paidOn: "2026-12-11", lastDeposit: { on: "2026-12-10", month: "2026-11" } };
@@ -32,7 +33,7 @@ const made = async (): Promise<Payroll & { id: string; read: () => Promise<Recei
 };
 const bodies: Record<string, object> = {
   "receipt/news": { news },
-  "receipt/amounts": { amounts: { incomeTax: 100 } },
+  "receipt/amounts": { amounts: { bonus: 0, incomeTax: 100 } },
   "receipt/correct": { correction: { line: "basic", written: { cents: 100_000_000, reason: "Prueba" } } },
   "receipt/issue": { payment },
   "receipt/sign": { signedOn: null },
@@ -65,6 +66,8 @@ describe("the receipts", () => {
       return (await postTo(payroll, `receipt/${what}`, { id, seen, ...bodies[`receipt/${what}`], ...more }))
         .status;
     };
+    // RF-RS-04: December waits for its yearly bonus.
+    expect(await step("amounts")).toBe(200);
     const draft = await app.request(`/api/payslips/receipt/${id}/pdf`);
     expect([draft.headers.get("Content-Type"), draft.headers.get("Cache-Control")]).toEqual([
       "application/pdf",

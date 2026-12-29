@@ -9,5 +9,6 @@ export const rowsOf = async (db: Kysely<PayslipTables>, owners: readonly string[
   return rows.map((row) => ({
     ...{ setting: row.setting as SettingId, version: row.version, source: row.source },
     ...{ from: row.from_month, until: row.until_month, content: JSON.parse(row.content) as unknown },
+    basis: row.basis === null ? null : (JSON.parse(row.basis) as unknown),
   }));
 };

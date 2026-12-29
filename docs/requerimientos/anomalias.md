@@ -64,6 +64,10 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   el recordatorio mensual, un ajuste cambiado, Drive conectado o desconectado por una persona, la restauración hecha
   por SSH) sigue en los avisos por permiso.
 
+  **De los sueldos**, con «Recibos de sueldo» para ver y para revisar (RF-RS-45): un recibo aprobado que no se emitió y ya pasaron los cuatro días
+  hábiles para pagar (CU-26; LCT, art. 128). Se mira con las tareas del día, contando de lunes a viernes. Dice solo el mes, y se cierra
+  sola cuando el recibo se emite, cambia o vuelve a borrador. Una por aprobación.
+
   **De seguridad**, con «Anomalías de seguridad» (exclusivo, RF-AN-04):
   | Anomalía | Cómo se agrupa |
   |---|---|

@@ -10,7 +10,15 @@ import { readRecord } from "./readRecord";
 import type { PayslipTables } from "./tables";
 
 const news: MonthNews = {
-  ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
+  ...{
+    absences: 0,
+    extraMinutes50: 0,
+    extraMinutes100: 0,
+    minutesAboveDay: 0,
+    holidays: 0,
+    holidaysOff: 0,
+    vacationDays: 0,
+  },
 };
 
 export const ordinaryMonth = async (
@@ -18,7 +26,7 @@ export const ordinaryMonth = async (
   employeeId: string,
   month: Month,
 ): Promise<OrdinaryMonth | null> => {
-  const { facts, agreed } = settleMonth(await readRecord(db, employeeId), { month, news });
+  const { facts, agreed } = settleMonth(await readRecord(db, employeeId), { month, news, isUsual: true });
   const { lines } = calculate(facts);
   const none = [{ from: month, until: month, value: 0, source: "" }];
   const { lines: least } = calculate({ ...facts, values: { ...facts.values, agreedExtra: none } });

@@ -34,7 +34,7 @@ export interface PayslipTables {
     updated_by: string;
   };
   // What the accountant confirmed, in rows that are only added. owner_id: an employee, a business or the agreement.
-  // content: JSON, as the setting's schema takes it. until_month: null while no end is known.
+  // content: JSON, as the setting's schema takes it. basis: JSON, what it was confirmed for (settingBasis.ts); null, nothing else. until_month: null while no end is known.
   payslip_setting: {
     owner_id: string;
     setting: string;
@@ -43,6 +43,7 @@ export interface PayslipTables {
     until_month: string | null;
     content: string;
     source: string;
+    basis: string | null;
     saved_at: string;
     saved_by: string;
   };

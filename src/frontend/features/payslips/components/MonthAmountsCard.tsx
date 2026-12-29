@@ -3,8 +3,9 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { canDo } from "@domain/Access/canDo";
 import type { ReceiptDetail } from "@modules/payslip/shared/receiptViews";
+import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Button, Card, Setting } from "@modules/ui-kit/client/ui/index";
-import { type AmountId, amountNames, sayAmount } from "../amountTexts";
+import { type AmountId, amountHints, amountNames, sayAmount } from "../amountTexts";
 import { saveAmounts } from "../api";
 import type { OpenReceipt } from "../createReceipt";
 import { formatCents } from "../formatCents";
@@ -20,6 +21,11 @@ interface AmountDialogProps {
   onSave: (cents: number | undefined) => void;
   onClose: () => void;
 }
+
+const Hint = ({ id }: { id: AmountId }): JSX.Element | null => {
+  const hint = amountHints[id];
+  return hint ? <span class={text.quiet}>{hint}</span> : null;
+};
 
 const AmountDialog = ({ id, receipt, onSave, onClose }: AmountDialogProps): JSX.Element => {
   const now = receipt.amounts[id];
@@ -40,6 +46,7 @@ const AmountDialog = ({ id, receipt, onSave, onClose }: AmountDialogProps): JSX.
       }
       onSave={cents === null || hasNoPlace ? null : () => onSave(cents)}
     >
+      <Hint id={id} />
       <AmountField
         {...{ id: "month-amount", label: "Importe del mes", value: typed, maxLength: 18, affix: "$" }}
         {...{ isNumeric: true, onInput: setTyped }}
@@ -48,18 +55,22 @@ const AmountDialog = ({ id, receipt, onSave, onClose }: AmountDialogProps): JSX.
   );
 };
 
+const save = (open: OpenReceipt, id: AmountId, cents: number | undefined): void => {
+  const { askedAmounts, amounts } = open.receipt.value;
+  // A «No corresponde» of a line that is no longer in the month goes with it.
+  const isAsked = (one: string): boolean => (askedAmounts as string[]).includes(one);
+  const others = Object.entries(amounts).filter(([other]) => other !== id && isAsked(other));
+  const written = Object.fromEntries([...others, ...(cents === undefined ? [] : [[id, cents] as const])]);
+  void open.act((ref, key) => saveAmounts({ ...ref, amounts: written }, key), {
+    ...{ failed: `No se pudo guardar «${amountNames[id]}»`, saved: `Se guardó «${amountNames[id]}»` },
+  });
+};
+
 export const MonthAmountsCard = ({ open }: { open: OpenReceipt }): JSX.Element | null => {
   const [asked, setAsked] = useState<AmountId | null>(null);
   const receipt = open.receipt.value;
   const { askedAmounts, amounts } = receipt;
   if (askedAmounts.length === 0) return null;
-  const save = (id: AmountId, cents: number | undefined): void => {
-    const others = Object.entries(amounts).filter(([other]) => other !== id);
-    const written = Object.fromEntries([...others, ...(cents === undefined ? [] : [[id, cents] as const])]);
-    void open.act((ref, key) => saveAmounts({ ...ref, amounts: written }, key), {
-      ...{ failed: `No se pudo guardar «${amountNames[id]}»`, saved: `Se guardó «${amountNames[id]}»` },
-    });
-  };
   return (
     <Card title="Lo que pone el contador">
       <div>
@@ -81,7 +92,7 @@ export const MonthAmountsCard = ({ open }: { open: OpenReceipt }): JSX.Element |
       {asked && (
         <AmountDialog
           {...{ id: asked, receipt }}
-          onSave={(cents) => save(asked, cents)}
+          onSave={(cents) => save(open, asked, cents)}
           onClose={() => setAsked(null)}
         />
       )}
