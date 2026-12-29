@@ -1,5 +1,4 @@
 // CU-09 RF-PR-11 RF-PR-13: the invoice, the customer, the payment method and «Cobrar».
-import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { HttpError } from "@lib/http/HttpError";
 import { countSaving } from "@modules/ui-kit/client/ui/Toast/countSaving";
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
@@ -16,6 +15,7 @@ import type {
 } from "@shared/sell/types";
 import { checkPrices, saveCharge } from "../api";
 import type { Sell } from "../createSell";
+import { isStillIt, sayItChanged, takeSale, type FailedCharge, type TakenSale } from "./takenSale";
 
 export interface ChargeActions {
   setInvoice: (invoice: InvoiceType) => void;
@@ -67,13 +67,6 @@ const showNewPrices = (store: Sell, changed: PriceFacts[]): void => {
   store.oldTotal.value = oldTotal;
 };
 
-const chargeOf = (store: Sell): ChargeSale => ({
-  lines: store.lines.value.map((line) => ({ ...line, unitPrice: store.unitPrice(line) as number })),
-  paymentMethod: store.paymentId.value,
-  invoiceType: store.invoice.value,
-  customerId: store.customer.value?.id ?? null,
-});
-
 // RF-PR-13: the products the server prices otherwise, or its signed approval of the prices shown, which the charge
 // carries. Without its answer the charge goes on, and the server checks them again when it arrives; but a new
 // version (RF-GE-04) keeps the sale on screen for «Actualizar».
@@ -87,20 +80,10 @@ const priceCheckOf = async (sale: ChargeSale): Promise<PriceCheck | null> => {
   }
 };
 
-// What the person hears of it if it is not saved.
-interface FailedCharge {
-  money: string;
-  text: string;
-  kind: string;
-}
-const failedOf = (store: Sell): FailedCharge => {
-  const money = formatMoney(store.total.value);
-  return { money, text: `No se pudo guardar el cobro de ${money}`, kind: "sale" };
-};
-
 // CU-09 step 5, ADR-0027 §3: the screen is free for the next customer at once; the charge goes 5 s later, and
 // «Deshacer» brings the sale back without sending it. If it fails, its notice keeps it (RF-GE-05).
-const sendCharge = (store: Sell, sale: ChargeSale, failed: FailedCharge): void => {
+const sendCharge = (store: Sell, { sale, failed }: TakenSale, approval: PriceCheck["approval"]): void => {
+  const sent = approval === null ? sale : { ...sale, approval };
   const before = { lines: store.lines.value, customer: store.customer.value, invoice: store.invoice.value };
   const paymentId = store.paymentId.value;
   clearOldPrices(store);
@@ -112,7 +95,7 @@ const sendCharge = (store: Sell, sale: ChargeSale, failed: FailedCharge): void =
       isOk: true,
       undoneText: "Se anuló el cobro: la venta volvió a la pantalla",
     },
-    send: (key) => saveCharge(sale, key),
+    send: (key) => saveCharge(sent, key),
     undo: () => {
       store.lines.value = before.lines;
       setCustomer(store, before.customer);
@@ -130,19 +113,24 @@ const STOPPED = "sell.charge";
 const stop = (store: Sell, { text, kind }: FailedCharge): void =>
   void stoppedSaves.set(STOPPED, { text, kind, isThere: () => store.lines.value.length > 0 });
 
-const checkAndSend = async (store: Sell, failed: FailedCharge): Promise<void> => {
-  const sale = chargeOf(store);
+// Whether the sale goes on: a new version keeps it for «Actualizar»; new prices, or a sale that changed, for «Cobrar» again.
+const isReadyToGo = (store: Sell, taken: TakenSale, check: PriceCheck | null): check is PriceCheck => {
+  if (check === null) return false;
+  const { newPrices } = check;
+  if (newPrices.length) showNewPrices(store, newPrices);
+  else if (isStillIt(store, taken)) return true;
+  else sayItChanged();
+  return false;
+};
+
+const checkAndSend = async (store: Sell, taken: TakenSale): Promise<void> => {
   const who = whoIsIn.peek();
-  const check = await priceCheckOf(sale);
+  const check = await priceCheckOf(taken.sale);
   store.isCharging.value = false;
   // They left meanwhile, knowing it: it is nobody's any more.
   if (whoIsIn.peek() !== who) return;
-  if (check === null) return stop(store, failed);
-  if (check.newPrices.length) {
-    showNewPrices(store, check.newPrices);
-    return stop(store, failed);
-  }
-  sendCharge(store, check.approval === null ? sale : { ...sale, approval: check.approval }, failed);
+  if (!isReadyToGo(store, taken, check)) return stop(store, taken.failed);
+  sendCharge(store, taken, check.approval);
 };
 
 // From the tap on, it is something not saved (S11 S-1).
@@ -150,8 +138,8 @@ const charge = async (store: Sell): Promise<void> => {
   if (store.isCharging.value) return;
   store.isCharging.value = true;
   stoppedSaves.delete(STOPPED);
-  const failed = failedOf(store);
-  await countSaving(failed, checkAndSend(store, failed));
+  const taken = takeSale(store);
+  await countSaving(taken.failed, checkAndSend(store, taken));
 };
 
 export const chargeActions = (store: Sell): ChargeActions => ({
