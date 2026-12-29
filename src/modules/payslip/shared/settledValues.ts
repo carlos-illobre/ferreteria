@@ -82,14 +82,20 @@ export const valuesFrom = (record: PayrollRecord, read: SettingReader, month: Mo
   };
 };
 
-export const conceptsFrom = (read: SettingReader, agreedKind: AgreedKind | null): Concept[] => {
+// once: what is not paid every month (commerceOnce.ts).
+export const conceptsFrom = (
+  read: SettingReader,
+  agreedKind: AgreedKind | null,
+  once: readonly Concept[],
+): Concept[] => {
   const choices = choicesFrom(read);
   const tasks = {
     collectsMoney: read("collectsMoney").content,
     dressesWindows: read("dressesWindows").content,
     drivesFar: read("drivesFar").content,
   };
-  const paid = paidConcepts({ category: categoryFrom(read), tasks, choices, agreedKind });
+  const category = categoryFrom(read);
+  const paid = [...paidConcepts({ category, tasks, choices, agreedKind }), ...once];
   const { content: insurer } = read("healthInsurer");
   const dues = dueConcepts(paid, choices).map((due) =>
     due.id === "health" && insurer ? { ...due, name: `${due.name} (${insurer})` } : due,

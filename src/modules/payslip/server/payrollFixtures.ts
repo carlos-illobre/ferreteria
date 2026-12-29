@@ -79,9 +79,18 @@ export const payrollDb = async ({ isSettled = false } = {}): Promise<Kysely<Pays
 };
 
 const news: MonthNews = {
-  ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
+  ...{
+    absences: 0,
+    extraMinutes50: 0,
+    extraMinutes100: 0,
+    minutesAboveDay: 0,
+    holidays: 0,
+    holidaysOff: 0,
+    vacationDays: 0,
+  },
 };
-export const inDecember = { month: "2026-12", news };
+// Its yearly bonus says «No corresponde».
+export const inDecember = { month: "2026-12", news, amounts: { bonus: 0 } };
 
 // Whoever writes may say where receipts go.
 export const requireMail = (): void => undefined;

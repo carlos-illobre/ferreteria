@@ -1,4 +1,5 @@
 // RF-RS-04 RF-RS-13: what is asked of a month: what may have happened to this person in it, and the amounts nobody works out here.
+import { writtenAmounts } from "./factProblems";
 import type { MonthFacts, MonthNews } from "./monthTypes";
 import type { MonthAmounts } from "./settleMonth";
 
@@ -12,17 +13,17 @@ const order = [
 export const askedNews = ({ concepts, employment }: MonthFacts): (keyof MonthNews)[] => {
   const used = new Set(concepts.flatMap(({ form }) => (form.type === "units" ? [form.units] : [])));
   const isPartTime = employment.hours < employment.fullWeek;
-  return order.filter((id) => used.has(id) && (id !== "minutesAboveDay" || isPartTime));
+  const paid = order.filter((id) => used.has(id) && (id !== "minutesAboveDay" || isPartTime));
+  // Their pay is written by the accountant, so no line counts them.
+  return [...paid, "vacationDays"];
 };
 
 export const askedAmounts = (
   { concepts }: MonthFacts,
   { amounts, missing }: { amounts: MonthAmounts; missing: readonly string[] },
 ): (keyof MonthAmounts)[] => {
-  // One written for a task they no longer have is asked again, to take it off.
-  const paid = (["cashShortage", "driving"] as const).filter(
-    (id) => concepts.some((one) => one.id === id) || (amounts[id] ?? 0) > 0,
-  );
+  // One written for a line they no longer have is asked again, to take it off.
+  const paid = writtenAmounts.filter((id) => concepts.some((one) => one.id === id) || (amounts[id] ?? 0) > 0);
   const hasTax = missing.includes("incomeTax") || amounts.incomeTax !== undefined;
   return [...paid, ...(hasTax ? (["incomeTax"] as const) : [])];
 };

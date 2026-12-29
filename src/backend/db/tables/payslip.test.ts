@@ -26,7 +26,7 @@ const expected: ColumnKinds<PayslipTables> = {
   },
   payslip_setting: {
     ...{ owner_id: "text", setting: "text", from_month: "text", until_month: "text null", source: "text" },
-    ...saved,
+    ...{ basis: "text null", ...saved },
   },
   payslip_scale: saved,
   payslip_receipt: {

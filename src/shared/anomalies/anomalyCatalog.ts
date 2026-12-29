@@ -12,6 +12,7 @@ import { backupAnomalyKinds } from "../backup/backupAnomalyKinds";
 import { mailAnomalyKinds } from "../mail/mailAnomalyKinds";
 import { listAnomalyKinds } from "./kinds/listAnomalyKinds";
 import { offlineAnomalyKinds } from "./kinds/offlineAnomalyKinds";
+import { payslipAnomalyKinds } from "./kinds/payslipAnomalyKinds";
 import { purchaseAnomalyKinds } from "./kinds/purchaseAnomalyKinds";
 import { saleAnomalyKinds } from "./kinds/saleAnomalyKinds";
 import { stockAnomalyKinds } from "./kinds/stockAnomalyKinds";
@@ -24,6 +25,7 @@ export const anomalyKindsById = {
   ...saleAnomalyKinds,
   ...offlineAnomalyKinds,
   ...stockAnomalyKinds,
+  ...payslipAnomalyKinds,
   ...backupAnomalyKinds,
   ...mailAnomalyKinds,
   ...auditAnomalyKinds,

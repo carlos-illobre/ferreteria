@@ -56,6 +56,20 @@ test("the accountant's amount, and data missing", async ({ page }) => {
   await shot(page, "payslips-amount");
 });
 
+test("December's yearly bonus", async ({ page }) => {
+  await openShown(page, "/payslip/bruno-12", { ready: "Cobra en mano" });
+  await row(page, "Aguinaldo");
+  await write(page, "Importe del mes", "950.000");
+  await shot(page, "payslips-bonus");
+});
+
+test("a report from a screen with salaries", async ({ page }) => {
+  await openShown(page, "/payslips", { ready: "Ana Ejemplo" });
+  await button(page, "Reportar un error o una mejora");
+  await page.getByText(/^Esta pantalla muestra sueldos/).waitFor();
+  await shot(page, "payslips-report");
+});
+
 // Its sheet is drawn by the browser, once its library has loaded.
 const sheet = (page: Page): Locator => page.getByRole("img", { name: /^Recibo N\.º/ });
 const openSheet = async (page: Page, id: string): Promise<void> => {

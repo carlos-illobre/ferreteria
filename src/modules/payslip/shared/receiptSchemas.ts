@@ -12,13 +12,17 @@ const minutes = count(31 * 24 * 60);
 
 export const newsSchema = v.strictObject({
   ...{ absences: days, holidays: days, holidaysOff: days },
+  // A page opened before it was asked does not send it.
+  vacationDays: v.optional(days, 0),
   ...{ extraMinutes50: minutes, extraMinutes100: minutes, minutesAboveDay: minutes },
 });
 
 // The amounts nobody works out here (RF-RS-04). Zero says «No corresponde»; one that is not there is still missing.
 export const monthAmountsSchema = v.strictObject({
   ...{ cashShortage: v.optional(centsSchema), driving: v.optional(centsSchema) },
-  incomeTax: v.optional(centsSchema),
+  ...{ incomeTax: v.optional(centsSchema), bonus: v.optional(centsSchema) },
+  ...{ vacation: v.optional(centsSchema), finalPay: v.optional(centsSchema) },
+  finalPayFree: v.optional(centsSchema),
 });
 
 export const reasonSchema = shownText(200);

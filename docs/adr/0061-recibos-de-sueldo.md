@@ -58,6 +58,9 @@ src/modules/payslip/
   forman su base; el porcentaje, además, lo que se le saca antes a la base, su mínimo y su tope.
 - **Cada renglón sale con su explicación:** la forma, sus números y la fuente. La pantalla y el PDF la escriben; no la
   arman de nuevo.
+- **Lo que no se paga todos los meses** (aguinaldo, vacaciones, liquidación final) es un concepto de importe escrito que existe solo en el mes en
+  que puede ir (`commerceOnce.ts`). Ni el sueldo acordado ni el costo de un mes común lo cuentan. El aguinaldo sale aparte en cada base,
+  con la mitad de sus límites por los días del semestre (RF-RS-15).
 - **Lo que falta es un resultado, no un cero:** `calculate` devuelve los renglones o la lista de lo que falta. Un neto con
   algo pendiente no existe en el tipo.
 - **Corregir** reemplaza el importe de un renglón y sigue: lo que depende de él se calcula con lo corregido. Se guardan los
@@ -75,7 +78,9 @@ src/modules/payslip/
 - Un mes lee el dato que empieza más cerca de él, no el último escrito. Si ese terminó, falta: no vuelve uno más viejo. Vale también
   para la escala.
 - **Lo confirmado para otra cosa se vuelve a preguntar:** el reparto de las contribuciones, si cambia el certificado MiPyME; el
-  adicional voluntario, si cambia el sueldo acordado. El importe del voluntario se guarda: ni otra escala ni otro mes lo mueven. Al
+  adicional voluntario, si cambia el sueldo acordado o se corrige con qué se calculó; la antigüedad, si se corrige el ingreso; cuántas
+  personas emplea, si alguien entra o se va. El servidor guarda junto a la fila para qué se confirmó (`payslip_setting.basis`) y lo compara al leer.
+  La cantidad de personas no se compara en un mes que ya tiene un recibo emitido de alguien: nadie podría contestarla. El importe del voluntario se guarda: ni otra escala ni otro mes lo mueven. Al
   guardarlo, el servidor lo vuelve a calcular, con todo lo que lo mueve ya confirmado, y rechaza otro número.
 - **Hasta el último mes emitido no cambia nada** de lo que leyó un recibo: ni un dato, ni la escala, ni el ingreso o el comercio del
   empleado. Para un dato del comercio o del convenio cuentan los recibos de todos.

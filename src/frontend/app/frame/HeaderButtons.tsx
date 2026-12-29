@@ -5,6 +5,7 @@ import { captureScreen } from "@lib/image/captureScreen";
 import { imageSizes } from "@lib/image/imageSizes";
 import { CircleButton, ThemeToggle } from "@modules/ui-kit/client/ui/index";
 import { privacy } from "@lib/privacy/privacy";
+import { showsSalaries } from "../showsSalaries";
 import { createReportOpening } from "./createReportOpening";
 import { ReportDialog } from "./ReportDialog";
 import styles from "./HeaderButtons.module.css";
@@ -21,7 +22,7 @@ const drawScreen = async (): Promise<Blob> => {
 
 export const HeaderButtons = ({ title }: HeaderButtonsProps): JSX.Element => {
   // RF-EM-01, RF-EM-02, ADR-0038: the screen is drawn before the dialog opens over it.
-  const opening = useMemo(() => createReportOpening(drawScreen), []);
+  const opening = useMemo(() => createReportOpening(drawScreen, showsSalaries), []);
   const isPreparing = opening.isPreparing.value;
   const reporting = opening.reporting.value;
   const isPrivate = privacy.isPrivate.value;
@@ -42,7 +43,14 @@ export const HeaderButtons = ({ title }: HeaderButtonsProps): JSX.Element => {
         onClick={() => void opening.open()}
       />
       <ThemeToggle />
-      {reporting && <ReportDialog from={title} screenShot={reporting.shot} onClose={opening.close} />}
+      {reporting && (
+        <ReportDialog
+          from={title}
+          screenShot={reporting.shot}
+          hasSalaries={reporting.hasSalaries}
+          onClose={opening.close}
+        />
+      )}
     </>
   );
 };

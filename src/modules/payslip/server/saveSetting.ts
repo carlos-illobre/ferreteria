@@ -5,12 +5,14 @@ import { monthSchema } from "../shared/amountSchemas";
 import { type Contents, settings, type SettingId } from "../shared/settings";
 import { type Proposal, proposeSetting } from "../shared/settingProposals";
 import { readerFor } from "../shared/settingReader";
+import { basisOf } from "../shared/settingBasis";
+import type { PayrollRecord } from "../shared/settledRows";
 import { checked } from "./checked";
+import { ownerRecord } from "./ownerRecord";
 import { payslipRefusals } from "./payslipRefusals";
 import { type OpenMonths, requireOpen } from "./requireOpen";
 import type { PayslipWrite } from "./payslipWrite";
 import { requireExtra } from "./requireExtra";
-import { rowsOf } from "./rowsOf";
 import { agreementId } from "../shared/agreementId";
 
 const changeSchema = v.pipe(
@@ -38,22 +40,27 @@ const requireOwner = async ({ db }: PayslipWrite, { ownerId, setting }: SettingC
   if (!isThere) throw payslipRefusals.notFound();
 };
 
-const startedOnOf = async ({ db }: PayslipWrite, employeeId: string): Promise<string> => {
-  const person = db.selectFrom("payslip_employee").select("started_on").where("id", "=", employeeId);
-  return (await person.executeTakeFirst())?.started_on ?? "";
-};
-
 // What came proposed that month, if it is confirmed as it was: its source and its end are kept.
-const confirmedProposal = async (
-  write: PayslipWrite,
-  { ownerId, setting, from: month }: SettingChange,
+const confirmedProposal = (
+  record: PayrollRecord,
+  { setting, from: month }: SettingChange,
   content: string,
-): Promise<Pick<Proposal, "until" | "source">> => {
-  const rows = await rowsOf(write.db, [ownerId]);
-  const startedOn = await startedOnOf(write, ownerId);
-  const read = readerFor({ employee: { startedOn, leftOn: null }, rows, scales: [] }, month);
+): Pick<Proposal, "until" | "source"> => {
+  const read = readerFor(record, month);
+  const { startedOn } = record.employee;
   const proposal = proposeSetting(setting, { month, startedOn, read: (other) => read(other).content });
   return proposal && JSON.stringify(proposal.content) === content ? proposal : { until: null, source: "" };
+};
+
+// What it is confirmed for, as it is now.
+const basisNow = (
+  record: PayrollRecord,
+  { setting, from }: SettingChange,
+  content: unknown,
+): string | null => {
+  const datum = { setting, content, from };
+  const basis = basisOf(record, datum, (month) => (other) => readerFor(record, month)(other).content);
+  return basis === null ? null : JSON.stringify(basis);
 };
 
 const requireSeen = async (
@@ -102,7 +109,8 @@ export const saveSetting = async (
   const given = checked(settings[setting].schema, change.content);
   if (setting === "agreedKind") await checkKind(write, change, given as Contents["agreedKind"]);
   const content = JSON.stringify(given);
-  const { until, source } = await confirmedProposal(write, change, content);
+  const { record } = await ownerRecord(write.db, ownerId);
+  const { until, source } = confirmedProposal(record, change, content);
   // The bases are of one month (RF-RS-22).
   const end = setting === "bases" ? from : (change.until ?? until);
   const version = Number(seen) + 1;
@@ -110,6 +118,7 @@ export const saveSetting = async (
     .insertInto("payslip_setting")
     .values({
       ...{ owner_id: ownerId, setting, version, from_month: from, until_month: end, content, source },
+      basis: basisNow(record, change, given),
       ...{ saved_at: write.now, saved_by: write.userId },
     })
     .execute();

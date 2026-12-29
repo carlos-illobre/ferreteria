@@ -1,14 +1,17 @@
 // RF-RS-04 RF-RS-13 RF-RS-26 RF-RS-27: what is written in a receipt before it is issued: what happened in the month, the amounts nobody
 // works out here, and what is written over a line. Each works it out again and, once sent, leaves it «para revisar». They answer the new
 // version.
+import { writtenAmounts } from "../shared/factProblems";
 import { correctionSchema, monthAmountsSchema, newsSchema } from "../shared/receiptSchemas";
 import type { Corrections } from "../shared/receiptViews";
+import type { MonthAmounts } from "../shared/settleMonth";
 import { checked } from "./checked";
 import { type AskedReceipt, openReceipt, type StoredReceipt } from "./openReceipt";
 import { payslipRefusals } from "./payslipRefusals";
 import type { PayslipWrite } from "./payslipWrite";
 import { seenOf, type WorkedReceipt, workReceipt } from "./workReceipt";
 import { writeReceipt } from "./writeReceipt";
+import { newsIn } from "./writtenMonth";
 
 const change = async (
   write: PayslipWrite,
@@ -35,8 +38,15 @@ export const saveNews = async (
   write: PayslipWrite,
   { news, ...asked }: AskedReceipt & { news: unknown },
 ): Promise<number> => {
-  const written = JSON.stringify(checked(newsSchema, news));
-  return changeTrue(write, asked, () => ({ news: written }));
+  const written = checked(newsSchema, news);
+  // What was written for some days of vacation is not of others: it is asked again.
+  const amountsFor = (receipt: StoredReceipt): Partial<StoredReceipt> => {
+    if (newsIn(receipt.news).vacationDays === written.vacationDays) return {};
+    // Undefined, it is not written.
+    const amounts = JSON.parse(receipt.amounts) as MonthAmounts;
+    return { amounts: JSON.stringify({ ...amounts, vacation: undefined }) };
+  };
+  return changeTrue(write, asked, (receipt) => ({ news: JSON.stringify(written), ...amountsFor(receipt) }));
 };
 
 export const saveAmounts = async (
@@ -47,9 +57,7 @@ export const saveAmounts = async (
   const { version, worked } = await change(write, asked, () => ({ amounts: JSON.stringify(written) }));
   // Not even a zero, for a line this person does not have.
   const has = (id: string): boolean => worked.settled.facts.concepts.some((concept) => concept.id === id);
-  const isAskedFor = (["cashShortage", "driving"] as const).every(
-    (id) => written[id] === undefined || has(id),
-  );
+  const isAskedFor = writtenAmounts.every((id) => written[id] === undefined || has(id));
   if (!isAskedFor || worked.problems.length > 0) throw payslipRefusals.impossible();
   return version;
 };

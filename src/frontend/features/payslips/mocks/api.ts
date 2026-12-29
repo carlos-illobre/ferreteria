@@ -22,11 +22,19 @@ import receiptPdf from "./receipt.pdf?url";
 import { detailOf, isMade, type MockReceipt, newReceipt, nextNumber, receipts, today } from "./receipts";
 
 const news = {
-  ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
+  ...{
+    absences: 0,
+    extraMinutes50: 0,
+    extraMinutes100: 0,
+    minutesAboveDay: 0,
+    holidays: 0,
+    holidaysOff: 0,
+    vacationDays: 0,
+  },
 };
 
 const ordinaryOf = (employee: StoredEmployee): OrdinaryMonth | null => {
-  const { facts, agreed } = settleMonth(recordOf(employee), { month, news });
+  const { facts, agreed } = settleMonth(recordOf(employee), { month, news, isUsual: true });
   const none = [{ from: month, until: month, value: 0, source: "" }];
   const { lines } = calculate(facts);
   const { lines: least } = calculate({ ...facts, values: { ...facts.values, agreedExtra: none } });
@@ -38,7 +46,10 @@ const ordinaryOf = (employee: StoredEmployee): OrdinaryMonth | null => {
 
 const viewsOf = (ownerId: string, owner: OwnerKind, startedOn = ""): SettingView[] => {
   const rows = payroll.rows.get(ownerId) ?? [];
-  const read = readerFor({ employee: { startedOn, leftOn: null }, rows, scales: [] }, month);
+  const read = readerFor(
+    { employee: { startedOn, leftOn: null }, staff: { people: [], openFrom: null }, rows, scales: [] },
+    month,
+  );
   return settingIds
     .filter((setting) => settings[setting].owner === owner)
     .map((setting) => ({
@@ -103,7 +114,7 @@ export const getScale: typeof real.getScale = async () => {
 export const getExtra: typeof real.getExtra = async (id, from): Promise<WorkedExtra> => {
   const record = recordOf(found(payroll.employees, id));
   const rows = record.rows.filter(({ setting }) => setting !== "agreedKind");
-  const { agreed } = settleMonth({ ...record, rows }, { month: from, news });
+  const { agreed } = settleMonth({ ...record, rows }, { month: from, news, isUsual: true });
   return {
     ...{ lacking: [], extra: agreed?.extra ?? null },
     pay: readerFor({ ...record, rows }, from)("agreedPay").content,

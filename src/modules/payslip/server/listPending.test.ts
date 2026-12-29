@@ -37,7 +37,8 @@ it("RF-RS-61: somebody loaded late is asked for in their month, and the others i
   // Ana has December's; nothing of hers is missing in January. Bruno lacks December's.
   await add(db, "bruno", { taxId: "20-00000002-8", name: "Ejemplo, Bruno" });
   await add(db, "carla", { taxId: "27-00000003-0", name: "Ejemplo, Carla", startedOn: "2027-02-10" });
-  expect(await monthsOf(db)).toEqual({ bruno: ["2026-12"], carla: ["2027-02"] });
+  // Somebody else works there since then: how many it employs is confirmed again, from the first month still open (S14 CTA-3).
+  expect(await monthsOf(db)).toEqual({ bruno: ["2026-12"], carla: ["2027-02"], shop: ["2027-01"] });
 });
 
 it("RF-RS-11 RF-RS-61: whoever left is asked for only what they worked, and holds nobody back", async () => {

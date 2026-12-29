@@ -10,6 +10,7 @@ import { inWrite, payrollDb } from "./payrollFixtures";
 import type { PayslipWrite } from "./payslipWrite";
 import { readReceipt } from "./readReceipts";
 import type { PayslipTables } from "./tables";
+import { seenOf, workReceipt } from "./workReceipt";
 
 // The start of the next month, when December's are made.
 export const today = "2027-01-04";
@@ -19,7 +20,15 @@ export const payment = {
   lastDeposit: { on: "2026-12-10", month: "2026-11" },
 };
 export const quietNews: MonthNews = {
-  ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
+  ...{
+    absences: 0,
+    extraMinutes50: 0,
+    extraMinutes100: 0,
+    minutesAboveDay: 0,
+    holidays: 0,
+    holidaysOff: 0,
+    vacationDays: 0,
+  },
 };
 
 export interface Bench {
@@ -38,14 +47,26 @@ export interface Bench {
   issue: (month?: string) => Promise<string>;
 }
 
-export const benchOn = (db: Kysely<PayslipTables>): Bench => {
+// December's yearly bonus says «No corresponde», without counting as a change: a test that is about something else starts there.
+const sayNoBonus = async ({ db }: PayslipWrite, id: string): Promise<void> => {
+  const query = db.selectFrom("payslip_receipt").selectAll().where("id", "=", id);
+  const receipt = await query.executeTakeFirstOrThrow();
+  const amounts = JSON.stringify({ bonus: 0, ...(JSON.parse(receipt.amounts) as object) });
+  const worked = seenOf(await workReceipt(db, { ...receipt, amounts }));
+  await db.updateTable("payslip_receipt").set({ amounts, worked }).where("id", "=", id).execute();
+};
+
+export const benchOn = (db: Kysely<PayslipTables>, { isBonusSaid = true } = {}): Bench => {
   let made = 0;
   const run: Bench["run"] = (operation) => inWrite(db, operation, january);
   const newId = (): string => `r${(made += 1)}`;
   const make: Bench["make"] = (month = "2026-12", employeeId) =>
-    run((write) =>
-      makeReceipts(write, { month, ...(employeeId ? { employeeId } : {}) }, { today: "2027-03-31", newId }),
-    );
+    run(async (write) => {
+      const asked = { month, ...(employeeId ? { employeeId } : {}) };
+      const ids = await makeReceipts(write, asked, { today: "2027-03-31", newId });
+      if (month === "2026-12" && isBonusSaid) for (const id of ids) await sayNoBonus(write, id);
+      return ids;
+    });
   const read: Bench["read"] = (id) => readReceipt(db, id);
   const step: Bench["step"] = async (id, operation) => {
     const { version: seen } = await read(id);
@@ -64,5 +85,5 @@ export const benchOn = (db: Kysely<PayslipTables>): Bench => {
   return { db, run, make, read, step, finish, issue };
 };
 
-export const receiptBench = async ({ isSettled = true } = {}): Promise<Bench> =>
-  benchOn(await payrollDb({ isSettled }));
+export const receiptBench = async ({ isSettled = true, isBonusSaid = true } = {}): Promise<Bench> =>
+  benchOn(await payrollDb({ isSettled }), { isBonusSaid });

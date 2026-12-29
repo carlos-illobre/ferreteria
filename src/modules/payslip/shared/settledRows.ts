@@ -11,6 +11,8 @@ export interface SettingRow {
   until: Month | null;
   content: unknown;
   source: string;
+  // What it was confirmed for, if it depends on something else (settingBasis.ts).
+  basis?: unknown;
 }
 
 export interface ScaleRow {
@@ -18,8 +20,15 @@ export interface ScaleRow {
   content: ScaleContent;
 }
 
+interface Stay {
+  startedOn: string;
+  leftOn: string | null;
+}
+
 export interface PayrollRecord {
-  employee: { startedOn: string; leftOn: string | null };
+  employee: Stay;
+  // Everybody of their business, and the first month with no receipt of any of them; null if there is none.
+  staff: { people: readonly Stay[]; openFrom: Month | null };
   // The employee's, their business's and the agreement's: each setting has only one owner.
   rows: readonly SettingRow[];
   scales: readonly ScaleRow[];

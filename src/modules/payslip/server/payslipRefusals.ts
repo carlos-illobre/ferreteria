@@ -20,8 +20,12 @@ const impossible = (): PayslipError =>
 const belowZero = (): PayslipError =>
   new PayslipError(409, "payslip_net_below_zero", "The deductions are more than the pay.");
 
-const monthIssued = (): PayslipError =>
-  new PayslipError(409, "payslip_month_issued", "That month already has an issued receipt.");
+// Its message names the last month issued («2026-12»), which the screens read to say which receipt to void first.
+const monthIssued = (month: string): PayslipError =>
+  new PayslipError(409, "payslip_month_issued", `The receipts are issued up to ${month}.`);
+
+const firstMonthFixed = (): PayslipError =>
+  new PayslipError(409, "payslip_first_month_fixed", "It already has issued receipts.");
 
 const wrongStep = (): PayslipError =>
   new PayslipError(409, "payslip_wrong_step", "That cannot be done in the state it is in.");
@@ -35,7 +39,7 @@ const hasReceipts = (): PayslipError =>
   new PayslipError(409, "payslip_has_receipts", "There are issued receipts of it.");
 
 export const payslipRefusals = {
-  ...{ notFound, changed, invalid, taxIdTaken, monthIssued, emailApart },
+  ...{ notFound, changed, invalid, taxIdTaken, monthIssued, firstMonthFixed, emailApart },
   ...{ pending, impossible, belowZero },
   ...{ wrongStep, outdated, dayOut, monthOut, hasReceipts },
 };

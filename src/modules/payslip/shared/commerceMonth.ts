@@ -19,7 +19,15 @@ import type {
 
 export const categoryOf = (id = "salesB"): Category => categories.find((one) => one.id === id) as Category;
 const usual: MonthNews = {
-  ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
+  ...{
+    absences: 0,
+    extraMinutes50: 0,
+    extraMinutes100: 0,
+    minutesAboveDay: 0,
+    holidays: 0,
+    holidaysOff: 0,
+    vacationDays: 0,
+  },
 };
 const noTasks: SpecialTasks = { collectsMoney: false, dressesWindows: false, drivesFar: false };
 const fiveYears: Employment = {

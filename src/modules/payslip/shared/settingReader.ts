@@ -2,7 +2,8 @@
 import * as v from "valibot";
 import type { Month } from "./monthTypes";
 import { type Contents, type SettingId, settings } from "./settings";
-import { proposeSetting } from "./settingProposals";
+import { headcountIn, isBasisGone, type ReadIn } from "./settingBasis";
+import { type Proposal, type ProposalFacts, proposeSetting } from "./settingProposals";
 import { type PayrollRecord, rowIn, type SettingRow } from "./settledRows";
 
 export type SettingState = "confirmed" | "proposed" | "missing";
@@ -31,12 +32,31 @@ const isStale = ({ setting, content }: SettingRow, read: (other: SettingId) => u
   return isVoluntary && JSON.stringify(kind.pay) !== JSON.stringify(read("agreedPay"));
 };
 
-export const readerFor = ({ rows, employee }: PayrollRecord, month: Month): SettingReader => {
+// How many people it employs, with who came and who left since it was said: to confirm it again (RF-RS-60).
+const withComings = (record: PayrollRecord, { content, basis }: SettingRow, month: Month): Proposal => {
+  const people = Number(content) + headcountIn(record, month) - Number(basis);
+  return { content: Math.max(1, people), until: null, source: "" };
+};
+
+// What comes proposed, or what comes back to be confirmed.
+const proposalFor = (
+  { record, row }: { record: PayrollRecord; row: SettingRow | undefined },
+  setting: SettingId,
+  { month, read }: Pick<ProposalFacts, "month" | "read">,
+): Proposal | null =>
+  row && setting === "payroll"
+    ? withComings(record, row, month)
+    : proposeSetting(setting, { month, startedOn: record.employee.startedOn, read });
+
+export const readerFor = (record: PayrollRecord, month: Month): SettingReader => {
+  const readIn: ReadIn = (asked) => (setting) => readerFor(record, asked)(setting).content;
+  const read = (setting: SettingId): unknown => find(setting).content;
+  const isConfirmed = (row: SettingRow): boolean =>
+    !isBasisGone(record, row, { month, read: readIn }) && !isStale(row, read);
   const find = (setting: SettingId): Reading<unknown> => {
-    const row = rowIn(rows, setting, month);
-    if (row && !isStale(row, (other) => find(other).content)) return { ...row, state: "confirmed" };
-    const asked = { month, startedOn: employee.startedOn, read: (other: SettingId) => find(other).content };
-    const proposal = proposeSetting(setting, asked);
+    const row = rowIn(record.rows, setting, month);
+    if (row && isConfirmed(row)) return { ...row, state: "confirmed" };
+    const proposal = proposalFor({ record, row }, setting, { month, read });
     return proposal ? { ...proposal, state: "proposed", from: null } : missing;
   };
   // Stored contents were checked when written; they are checked again so that their type is true.

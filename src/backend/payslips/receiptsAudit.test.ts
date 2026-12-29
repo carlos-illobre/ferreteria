@@ -16,6 +16,7 @@ const news = {
     minutesAboveDay: 0,
     holidays: 0,
     holidaysOff: 0,
+    vacationDays: 0,
   },
 };
 const correction = { line: "basic", written: { cents: 123_456_789, reason: "Motivo secreto" } };
@@ -23,7 +24,11 @@ const payment = { paidOn: "2026-12-11", lastDeposit: { on: "2026-12-10", month: 
 const steps: [string, object, string][] = [
   ["news", { news }, `Preparó un recibo de ${month}`],
   ["review", {}, `Preparó un recibo de ${month}`],
-  ["amounts", { amounts: { incomeTax: 7_654_321 } }, `Completó un importe de un recibo de ${month}`],
+  [
+    "amounts",
+    { amounts: { bonus: 0, incomeTax: 7_654_321 } },
+    `Completó un importe de un recibo de ${month}`,
+  ],
   ["correct", { correction }, `Corrigió un recibo de ${month}`],
   ["approve", {}, `Aprobó un recibo de ${month}`],
   ["issue", { payment }, `Emitió el recibo N.º 1 de ${month}`],

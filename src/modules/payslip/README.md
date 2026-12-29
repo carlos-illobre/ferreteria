@@ -37,6 +37,7 @@ rounded lines and is never rounded again.
 - `commerce*.ts`: the shop workers' agreement (CCT 130/75) as data: `commerceScale` (categories and sums), `commerceConcepts` (what
   is paid), `commerceTasks` (what it pays for some tasks), `commerceDues` and `commerceDueValues` (deductions and contributions).
   A new pay scale is more `DatedValue`s. Another agreement is another set of files.
+- A stored datum keeps what it was confirmed for (`settingBasis`), so it is asked again when that changes.
 - `CountingChoices` (`commerceChoices`): where law and agreement leave room. `proposedChoices` is a proposal **nobody confirmed**:
   the caller has to have it confirmed, and give the same one to `paidConcepts`, `dueConcepts` and `facts.partialMonth`. None has a
   default: what is forgotten does not compile.
@@ -75,7 +76,8 @@ rounded lines and is never rounded again.
 
 ## What it leaves out
 
-Vacations, the yearly bonus, a final settlement and the income tax are not worked out. The cash shortage of cashiers and the
+Vacations, the yearly bonus, a final settlement and the income tax are not worked out: in the months they may be paid (`commerceOnce`) their
+line waits for its gross amount, and what is taxable of it pays its deductions and contributions; the bonus, under half of each limit. The cash shortage of cashiers and the
 kilometres of drivers have a line, but their amount is asked. A leave with pay needs no line: it is paid as worked.
 
 ## Tables

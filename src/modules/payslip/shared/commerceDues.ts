@@ -16,11 +16,14 @@ interface Due {
   isOnGross?: true;
 }
 
-const socialRules = ({ absenceLowersCut }: CountingChoices): BaseRules => ({
+const socialRules = ({ absenceLowersCut, isBonusApart }: CountingChoices): BaseRules => ({
+  isBonusApart,
   cut: { byTime: "contributionCut", asIs: "smallPayrollCut", isLessAbsences: absenceLowersCut },
   floor: "leastBase",
 });
-const capOf = ({ isCapByDays }: CountingChoices): BaseRules => ({ cap: "greatestBase", isCapByDays });
+const capOf = ({ isCapByDays, isBonusApart }: CountingChoices): BaseRules => ({
+  ...{ cap: "greatestBase", isCapByDays, isBonusApart },
+});
 
 const takenOf = (choices: CountingChoices): Due[] => [
   {
@@ -98,7 +101,11 @@ const paidOnTopOf = (choices: CountingChoices): Due[] => [
   },
   {
     ...{ id: "employerHealth", name: "Contribución Obra Social", group: "health", isOnGross: true },
-    form: { type: "percent", rate: "employerHealthRate", rules: { isLeastFullTime: true } },
+    form: {
+      type: "percent",
+      rate: "employerHealthRate",
+      rules: { isLeastFullTime: true, isBonusApart: choices.isBonusApart },
+    },
   },
   ...fixedOf(choices),
 ];

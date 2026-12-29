@@ -70,7 +70,14 @@ describe("where a line comes from", () => {
 
 describe("what is asked of a month", () => {
   it("RF-RS-13: hours over the ones agreed, only part time", () => {
-    const whole = ["absences", "extraMinutes50", "extraMinutes100", "holidays", "holidaysOff"];
+    const whole = [
+      "absences",
+      "extraMinutes50",
+      "extraMinutes100",
+      "holidays",
+      "holidaysOff",
+      "vacationDays",
+    ];
     expect(askedNews(receiptOf({ values: insured }))).toEqual(whole);
     const part = receiptOf({ employment: { hours: 24 }, values: insured });
     expect(askedNews(part)).toContain("minutesAboveDay");
