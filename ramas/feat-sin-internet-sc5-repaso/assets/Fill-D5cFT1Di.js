@@ -1,0 +1,1 @@
+import{Gi as e,Ki as t,Oi as n,Yi as r,Zi as i}from"./index-CVadVNx8.js";var a=({name:a,children:o})=>{let[s,c]=t(null);return e(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&i(n(r,{children:o}),s)};export{a as t};

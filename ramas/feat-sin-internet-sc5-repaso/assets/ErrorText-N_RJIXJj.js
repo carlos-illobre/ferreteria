@@ -1,0 +1,1 @@
+import{Oi as e,xi as t}from"./index-CVadVNx8.js";var n={error:`_error_1sm0y_2`},r=({children:r,class:i=``})=>e(`span`,{class:`${n.error} ${i}`,role:`alert`,children:[e(t,{name:`circle-alert`,size:`s`}),r]});export{r as t};
