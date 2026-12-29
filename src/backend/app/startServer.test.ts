@@ -1,7 +1,7 @@
 // Starting an instance (ADR-0041 §2): migrate, run the features' start tasks, then serve over HTTP, on TCP or on
 // the Unix socket only the shared Caddy can open (ADR-0043 §3).
 import { request } from "node:http";
-import { mkdtempSync, statSync, writeFileSync } from "node:fs";
+import { statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,8 +9,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDatabase } from "@backend/db/dialect";
 import type { FeatureModules } from "./featureModules";
 import { startServer } from "./startServer";
+import { tempFolder } from "./tempFolder";
 
-const dataFile = (): string => join(mkdtempSync(join(tmpdir(), "ferrebress-")), "data", "ferrebress.db");
+const dataFile = (): string => join(tempFolder(), "data", "ferrebress.db");
 const config = (dbFile: string, socket?: string) => ({
   host: "127.0.0.1",
   port: 0,
@@ -106,7 +107,7 @@ describe("startServer", () => {
   });
 
   it("ADR-0043 §3: on a socket it replaces a stale one, lets its group connect (660) and serves there", async () => {
-    const socket = join(mkdtempSync(join(tmpdir(), "ferrebress-socket-")), "http.sock");
+    const socket = join(tempFolder(), "http.sock");
     // A socket a killed run left behind: the path exists, nobody serves it.
     const stale = createServer().listen(socket);
     await new Promise((listening) => stale.once("listening", listening));
@@ -127,7 +128,7 @@ describe("startServer", () => {
   });
 
   it("ADR-0043 §3: a file that is not a socket is never removed: the start fails", async () => {
-    const socket = join(mkdtempSync(join(tmpdir(), "ferrebress-socket-")), "http.sock");
+    const socket = join(tempFolder(), "http.sock");
     writeFileSync(socket, "kept");
     await expect(startServer(config(dataFile(), socket), noModules, () => new Date())).rejects.toThrow(
       "EADDRINUSE",

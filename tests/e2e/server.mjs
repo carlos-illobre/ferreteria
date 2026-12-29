@@ -1,11 +1,10 @@
 // The end-to-end tests' server (ADR-0046, plan B8): the real backend, built frontend included, on a new database
 // with the invented data of db/seed, a fixed clock and one session of the first invented user, so the browser
 // enters with its cookie. Nothing of this reaches the server's code: no test routes.
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 import { createServer } from "vite";
+import { tempFolder } from "../../tools/tempFolder.ts";
 
 const { E2E_NOW, E2E_TOKEN, E2E_PHONE_TOKEN, E2E_BARE_PHONE_TOKEN, E2E_PORT } = process.env;
 const { E2E_REMOVED_TOKEN, E2E_REMOVED_PHONE_TOKEN, E2E_EXPIRED_TOKEN } = process.env;
@@ -44,7 +43,9 @@ const load = (path) => vite.ssrLoadModule(path);
 const { securityLimits } = await load("/src/shared/security/securityLimits.ts");
 securityLimits.fingerprintsPerAccount = Infinity;
 
-const dbFile = join(mkdtempSync(join(tmpdir(), "ferrebress-e2e-")), "ferrebress.db");
+// Playwright stops it with SIGTERM (gracefulShutdown), and a person with Ctrl + C: its folder goes with it.
+for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"]) process.once(signal, () => process.exit());
+const dbFile = join(tempFolder(), "ferrebress.db");
 const { seedFile } = await load("/src/backend/db/seed/seedFile.ts");
 await seedFile(dbFile, now);
 

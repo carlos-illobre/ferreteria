@@ -24,9 +24,9 @@ export const pressAfter = async (page: Page, ms: number, key: string): Promise<v
 
 export const lines = (page: Page): Locator => page.locator("tbody tr");
 
-// Added one by one: the last one is the first line. `name` is one of the invented products, whatever its case: the
-// list imported by lists.spec.ts renames some in capitals and brings dozens more, in another order each run. Their
-// own ids go first, so they are always among the five suggestions. One that is not says so before the test's time ends.
+// Added one by one: the last one is the first line. `name` is one of the invented products, whatever its case, and
+// `query` says enough of it: the list imported by lists.spec.ts renames some in capitals and brings dozens more, and the
+// finder shows five (RF-VE-14). One that is not there says so before the test's time ends.
 export const addToSale = async (page: Page, query: string, name: RegExp): Promise<void> => {
   await page.getByPlaceholder("Buscá un producto para sumarlo").fill(query);
   const option = page.getByRole("option", { name }).first();
@@ -37,7 +37,7 @@ export const addToSale = async (page: Page, query: string, name: RegExp): Promis
 
 // With its price: it can be charged.
 export const addPriced = async (page: Page): Promise<void> => {
-  await addToSale(page, "silicona", /Silicona acética/);
+  await addToSale(page, "silicona acetica", /Silicona acética/);
   await page.getByRole("radio", { name: /^100/ }).click();
   await expect(page.getByRole("button", { name: /^Cobrar \$/ })).toBeEnabled();
 };

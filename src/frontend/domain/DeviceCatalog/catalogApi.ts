@@ -8,8 +8,9 @@ import { httpSettings } from "@lib/http/httpSettings";
 import { apiVersionHeader } from "@modules/request-guard/shared/protocol";
 import type { CatalogChanges, FullCatalog } from "@shared/catalog/types";
 
-export const getChanges = (since: number): Promise<CatalogChanges> =>
-  http.get(`/api/catalog/changes?since=${since}`);
+// sellers: the mark of the best sellers it has (ADR-0029 §8); empty, none.
+export const getChanges = (since: number, sellers: string): Promise<CatalogChanges> =>
+  http.get(`/api/catalog/changes?since=${since}&sellers=${sellers}`);
 
 // The gzip file as it arrives, telling how much of it came (0–100).
 const readGzip = async (response: Response, onProgress: (percent: number) => void): Promise<Blob> => {

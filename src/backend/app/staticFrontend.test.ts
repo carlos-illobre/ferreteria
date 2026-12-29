@@ -1,13 +1,13 @@
 // The built frontend served by the instance (ADR-0041 §5, ADR-0028 §4).
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { testApp } from "./testApp";
+import { tempFolder } from "./tempFolder";
 
 // A tiny build: index.html and a hashed asset, each with its brotli copy as the build leaves them.
 const built = (): string => {
-  const dir = mkdtempSync(join(tmpdir(), "ferrebress-frontend-"));
+  const dir = tempFolder();
   mkdirSync(join(dir, "assets"));
   writeFileSync(join(dir, "index.html"), "<!doctype html>app");
   writeFileSync(join(dir, "index.html.br"), "brotli html");

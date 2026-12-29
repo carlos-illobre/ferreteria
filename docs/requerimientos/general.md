@@ -16,7 +16,9 @@ Lo que pasa igual en todas las pantallas: errores, conexión, versiones, cámara
 - **RF-GE-05** `[OK]` Si falla el guardado de una acción con Deshacer (RNF-08), que sale unos segundos
   después, aparece un aviso que no se cierra solo («No se pudo guardar el cobro de $ X») con
   «Reintentar», aunque el usuario ya esté en otra tarea. Si se mandó y no llegó la respuesta, el aviso no dice que no se guardó: «Guardar el
-  cobro de $ X. No sabemos si se guardó. Fijate en Ventas del día antes de cobrar de nuevo.» Lo pendiente queda en memoria mientras la
+  cobro de $ X. No sabemos si se guardó. Fijate en Ventas del día antes de cobrar de nuevo.» Lo que no es una venta: «Fijate antes de
+  hacerlo de nuevo.»; lo que no es guardar (anular, empezar una copia): «No sabemos si se hizo. Fijate antes de hacerlo de
+  nuevo.» Lo pendiente queda en memoria mientras la
   aplicación esté abierta. Cerrar la pestaña manda lo pendiente sin mostrar nada. **Al «Salir»**, cada
   pestaña manda antes lo que espera su «Deshacer» y termina lo que está en camino, tenga o no «Deshacer», y recién después
   se cierra la sesión. Una venta cuenta desde que se toca «Cobrar», también mientras se comprueban sus precios; si cambiaron

@@ -88,11 +88,16 @@ Desde enero, $ 20.000 por mes pasan de «no remunerativo» a «básico», hasta 
 | Concepto | Cuenta | Reglas | Fuente | Contador |
 |---|---|---|---|---|
 | Básico | Escala × horas ÷ jornada completa × días ÷ 30 | Mes entero: sin dividir. A mitad de mes: días corridos | [10]; LCT 92 ter [1] | Categoría; ÷ 30 |
-| No remunerativo | Suma del acuerdo, en la misma proporción | Suma a antigüedad, asistencia, extras, vacaciones y aguinaldo | [10] [13] | Sí |
+| No remunerativo | Dos sumas del acuerdo de marzo, en la misma proporción: «Incremento No Remunerativo - Acuerdo Abril 2026» ($ 80.000 en diciembre) y «Recomposición No Remunerativo - Acuerdo Abril 2026» ($ 20.000) | Cada una con su renglón, su antigüedad y su presentismo, con los nombres que ordena la cláusula tercera. Suman a extras, vacaciones y aguinaldo. El acuerdo de julio no dice cuál de las dos pasa primero al básico: se toma la primera, como el recibo publicado de diciembre | [10] [13] [26] [27] | Cuál baja primero |
 | Antigüedad | 1 % por año × (básico y no remunerativo) | El año se cuenta desde el primer día del mes en que se cumple (art. 33) | [10] [12] | — |
 | Asistencia y puntualidad | (Lo anterior) ÷ 12 | Se pierde con más de una falta en el mes; no cuentan enfermedad, accidente, vacaciones ni licencias (art. 40) | [10] [12] | Si suma las horas extra |
-| Hora extra | Sueldo ÷ 200 × 1,5; × 2 el sábado después de las 13, domingo y feriado | El recargo es de ley (art. 201). El **200** es el uso; hay quien usa 192 | [1] [14] | Divisor y base |
-| Feriado trabajado | Un día más: sueldo ÷ 25 | Sin trabajarlo, no cambia nada | LCT 166, 169, 155 [1] | — |
+| Hora extra | Sueldo ÷ 200 × 1,5; × 2 el sábado después de las 13, domingo y feriado | El recargo es de ley (art. 201). El **200** es el uso; hay quien usa 192. Lo que sale de las sumas no remunerativas va en otro renglón, también no remunerativo | [1] [14] [27] | Divisor y base |
+| Horas de más con media jornada | Sueldo de jornada completa ÷ 200, sin recargo | Son «suplementarias» hasta la jornada completa, no extraordinarias (art. 92 ter, inc. 2) | [1] | Si llevan recargo |
+| Feriado trabajado | Un día más: sueldo con asistencia ÷ 25 | Sobre las sumas no remunerativas, en otro renglón | LCT 166, 169, 155 [1]; [27] | — |
+| Feriado no trabajado | − sueldo ÷ 30, + sueldo ÷ 25 | Dos recibos publicados lo hacen así; otros no cambian nada | [27] [28] | Cuál de las dos |
+| Armado de vidriera | $ 50.674,40 en diciembre, por mes | Para quien además arma vidrieras (art. 23); suma a la asistencia | [10] [12] | Si corresponde |
+| Faltante de caja | Cajeros A y C, $ 158.780,24 por año; B, $ 625.175,70, en cuotas por trimestre vencido | Los $ 1.635,18 por mes que agrega la tabla de la B son solo para cajeros de grandes cadenas (acuerdo de 2011, art. 18 [31]). También para quien tiene la obligación de cobrarles a los clientes, no para quien lo hace cada tanto (art. 30). No lleva aportes. La aplicación pide el importe del mes | [10] [12] [31] | Si corresponde, cuánto, y si suma a la asistencia: la circular lo dice de los arts. 23 y 36, no de este |
+| Kilometraje de larga distancia | Por kilómetro, según la tabla | Choferes y ayudantes (art. 36); suma a la asistencia. La aplicación pide el importe | [10] [12] | Si corresponde y cuánto |
 | Falta sin justificar | − sueldo ÷ 30 por día | Uso habitual, no lo fija la ley. Baja también lo no remunerativo: el acuerdo de octubre lo dice de su suma única, y el resumen del de marzo, de las suyas | [11] [13] | Las dos cosas |
 | Licencias pagas | Como trabajado | Casamiento 12 días, fallecimiento, nacimiento, examen y otras del convenio (arts. 77 a 87) | [12]; LCT 158 [1] | — |
 | Enfermedad | Como trabajado, 3 a 12 meses según antigüedad y familia | Se anota solo «licencia paga» | LCT 208 [1] | — |
@@ -104,24 +109,26 @@ Desde enero, $ 20.000 por mes pasan de «no remunerativo» a «básico», hasta 
 |---|---|---|---|
 | Jubilación | 11 % | Remunerativo, entre $ 152.838,61 y $ 4.967.183,95 (diciembre) | Ley 24.241, arts. 9 y 11 [16]; ANSES 327/2026 [17] |
 | Ley 19.032 (PAMI) | 3 % | Igual | [18] |
-| Obra social | 3 % | También lo no remunerativo; con jornada parcial, sobre el sueldo de jornada completa | Ley 23.660, art. 16 [19]; [13]; LCT 92 ter |
+| Obra social | 3 % | También lo no remunerativo, hasta el mismo tope de $ 4.967.183,95; el 6 % del comercio no lo tiene. Con jornada parcial, sobre el sueldo de convenio de jornada completa, o lo que cobra si es más | Ley 23.660, art. 16 [19]; [13]; LCT 92 ter; ARCA [29] |
 | Aportes del convenio | 2 % al sindicato y 0,5 % a FAECYS | También lo no remunerativo | Art. 100 [12]; [13] |
 
 **Los aportes del convenio están en discusión.** La Ley 27.802 (art. 133) puso un tope de 2 % [9]. La prensa informa que
-un juez suspendió ese tope y prorrogó la suspensión seis meses el 4 de noviembre, con alcance limitado al caso [20].
+un juez suspendió ese tope y prorrogó la suspensión seis meses el 4 de noviembre, con alcance limitado al caso [20]. Por
+eso los dos porcentajes valen hasta abril de 2027: desde mayo la aplicación los pide de nuevo.
 Si se retiene 2 % o 2,5 % en cada comercio: **contador**.
 
 **Lo que paga el comercio** (no se le descuenta al empleado)
 
 | Concepto | Valor | Fuente | Contador |
 |---|---|---|---|
-| Contribuciones | 18 % (20,40 % para comercio y servicios que superan mediana tramo 2), sobre el remunerativo menos $ 7.003,68; el tope máximo rige para los aportes, no para esto | Ley 27.541, arts. 19 y 22 [21] | Porcentaje y descuento de base |
+| Contribuciones | 18 % (20,40 % para comercio y servicios que superan mediana tramo 2), sobre el remunerativo menos $ 7.003,68 (en proporción a las horas y los días; que las faltas también lo bajen es una lectura del art. 22) y, con hasta 25 empleados, menos $ 10.000 por mes para todo el comercio; el tope máximo rige para los aportes, no para esto | Ley 27.541, arts. 19, 22 y 23 [21] | Porcentaje y descuento de base |
 | Fondo de Asistencia Laboral | 2,5 % con certificado MiPyME; 1 % sin él. **Sale de adentro del 18 %**: el total no cambia | Ley 27.802, arts. 60 y 76 [9]; RG 5907 [6] | Cómo se muestra |
 | Obra social | 6 % | [19] | — |
 | ART | La de su contrato: un porcentaje y una suma fija | El contrato | Sí |
 | Seguro de vida obligatorio | $ 424,62 hasta febrero de 2027 | [22] | Sí |
 | OSECAC | $ 28.000 por empleado y por mes, hasta marzo de 2031 | [13] | Sí |
-| INACAP, La Estrella, seguro del convenio | Importe vigente | Solo fuentes no oficiales [23] | Sí |
+| INACAP | 0,50 % del básico inicial de Maestranza A: $ 6.391,11 en diciembre, y cambia todos los meses. Desde enero, la misma cuenta sobre la escala ya acordada, hasta que haya otra circular | Circular de INACAP, octubre a diciembre de 2026 [30] | Sí |
+| La Estrella, seguro del convenio | Importe vigente | Solo fuentes no oficiales [23] [27] | Sí |
 
 El comienzo del Fondo muestra lo rápido que cambia todo: la resolución de ARCA dice noviembre y el Decreto 1228/2026 lo
 corrió al 1 de diciembre [24]. Diciembre está alcanzado según las dos.
@@ -175,8 +182,8 @@ Vendedor B, jornada completa, 5 años, sin faltas, diciembre de 2026, con 2,5 % 
 | Antigüedad | 5 % | 66.154,55 |
 | Asistencia | 1.389.245,55 ÷ 12 | 115.770,46 |
 | **Remunerativo** | | **1.505.016,01** |
-| No remunerativo | Acuerdo | 100.000,00 |
-| Su antigüedad y su asistencia | 5 %; 105.000 ÷ 12 | 13.750,00 |
+| Incremento no remunerativo, con antigüedad y presentismo | 80.000 + 5 % = 84.000; ÷ 12 | 91.000,00 |
+| Recomposición no remunerativa, con antigüedad y presentismo | 20.000 + 5 % = 21.000; ÷ 12 | 22.750,00 |
 | **Bruto** | | **1.618.766,01** |
 | Jubilación | 11 % de 1.505.016,01 | − 165.551,76 |
 | Ley 19.032 | 3 % de 1.505.016,01 | − 45.150,48 |
@@ -184,9 +191,9 @@ Vendedor B, jornada completa, 5 años, sin faltas, diciembre de 2026, con 2,5 % 
 | Sindicato y FAECYS | 2 % y 0,5 % de 1.618.766,01 | − 40.469,15 |
 | **Neto** | | **1.319.031,64** |
 
-**Control contra un ejemplo publicado:** las mismas cuentas, con los datos del recibo modelo de comercio de Ignacio
-Online (mayo de 2026) [23], dan igual al centavo sus tres totales: neto $ 1.198.147,20, contribuciones $ 429.614,34 y costo
-total $ 1.893.126,39. Ese ejemplo no es oficial: prueba la aritmética, no el encuadre.
+**Control contra recibos publicados:** la aplicación da iguales, renglón por renglón y al centavo, los tres recibos de comercio de
+Ignacio Online: mayo [23], noviembre y diciembre de 2026 [27], con feriados trabajados y no trabajados. El de diciembre no muestra lo
+que paga el comercio. No son oficiales y son de un mismo autor: prueban la aritmética, no el encuadre.
 
 **Por qué lo carga el contador y no una página de internet:** para diciembre, dos sitios dan básicos distintos del
 Vendedor A ($ 1.296.165 y $ 1.220.875). El primero coincide con la circular del sindicato.
@@ -216,7 +223,7 @@ que la aplicación no calcula.
 
 - **Valores:** filas con qué valor es, a quién se aplica, desde, hasta, importe, fuente y quién lo cargó. Nunca en el código por mes.
 - **Conceptos:** cada uno declara grupo (remunerativo, no remunerativo, descuento, contribución), rubro del gráfico, qué
-  conceptos forman su base, tope y **una de cinco cuentas:** importe fijo, porcentaje de una base, por años, por
+  conceptos forman su base, tope y **una de seis cuentas:** importe del mes, importe fijo, porcentaje de una base, por años, por
   unidades (horas, días) y una parte de la base (÷ 12). No hay un lenguaje de fórmulas: sería otra cosa para aprender y
   para romper.
 - **Reglas de un convenio:** un paquete de datos, `commerce-130-75`. Otro convenio es otro paquete.
@@ -322,7 +329,7 @@ aprueba los casos de referencia.
   escala que se termina.
 - **Sueldo acordado:** neto a bruto y vuelta con miles de importes inventados; igual, menor y apenas mayor que el mínimo;
   sobre el tope; la escala que sube y absorbe una parte o todo.
-- **Casos publicados:** el de §4, con su fuente. Ningún recibo real entra al repositorio.
+- **Casos publicados:** los de §4, con su fuente. Ningún recibo real entra al repositorio.
 - **Los aprueba el contador** en una hoja con datos inventados. Si más adelante hay recibos reales, se comparan fuera del
   repositorio.
 - **Siempre se cumple:** bruto − descuentos = neto; bruto + contribuciones = costo total; el detalle suma lo mismo que los
@@ -364,5 +371,12 @@ Normas en su texto oficial, salvo donde se aclara.
 23. [Ignacio Online, recibo modelo de comercio](https://www.ignacioonline.com.ar/nuevo-recibo-de-sueldo-ejemplo-para-empleados-de-comercio/) (no oficial).
 24. [Decreto 408/2026, con el art. 27 según el Decreto 1228/2026](https://biblioteca.afip.gov.ar/dcp/DEC_C_000408_2026_05_29).
 25. [Ley 25.326](https://www.argentina.gob.ar/normativa/nacional/ley-25326-64790/actualizacion).
+26. [Acuerdo del 22 de julio de 2026](https://www.ignacioonline.com.ar/wp-content/uploads/2026/07/Acuerdo-Firmado-JUL26.pdf), copia firmada: el paso de los $ 120.000 al básico.
+27. Ignacio Online, recibos de [noviembre](https://tributum.news/liquidacion-noviembre-2026-para-empleados-de-comercio-aumento-del-19-y-una-suma-no-remunerativa-de-25-000-ejemplo-paso-a-paso/)
+    y [diciembre de 2026](https://www.ignacioonline.com.ar/empleados-de-comercio-liquidacion-diciembre-2026/) (no oficial).
+28. [iProfesional, cómo se paga el Día del Empleado de Comercio](https://www.iprofesional.com/impuestos/438203-como-se-liquida-el-dia-del-empleado-de-comercio-caso-practico) (prensa; nombra los tres criterios del feriado no trabajado).
+29. [ARCA, Libro de Sueldos Digital, guía 18](https://www.afip.gob.ar/LibrodeSueldosDigital/documentos/nuevos/G18-Armado-bases-imponibles-LSD.pdf): bases de cálculo 4 y 8.
+30. [INACAP, circular de octubre a diciembre de 2026](https://jorgevega.com.ar/pdfs/comercio/inacap/2026-10a12.pdf), copia.
+31. [Ignacio Online, adicional de cajeros](https://www.ignacioonline.com.ar/empleados-de-comercio-adicional-cajeros-montos-y-clases/) (no oficial).
 
 El piso de Ganancias es una estimación de prensa de junio de 2026: el contador carga el importe del aviso.

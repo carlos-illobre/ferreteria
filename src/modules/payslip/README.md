@@ -1,0 +1,71 @@
+# payslip module: a month's salary receipt, worked out to the cent
+
+For the AI agent of **another project**. Read only this folder. The design is in
+[ADR-0061](../../../docs/adr/0061-recibos-de-sueldo.md); the rules it applies and their sources, in
+[the analysis](../../../docs/analisis/recibos-de-sueldo.md). It knows nothing of the application, of its permissions,
+of its activity log nor of email.
+
+**Not usable on its own yet:** it works a whole ordinary month out and draws its PDF. The
+tables and the pages come with the next cards of the plan.
+
+## What it does
+
+Every amount is a whole number of **cents**. A line is rounded once, to the nearest cent, half a cent up; a total adds
+rounded lines and is never rounded again.
+
+- `shareOf(base, part, whole)`: `base × part ÷ whole`, exact and rounded once: 11 % is `shareOf(base, 1100, 10000)`, a
+  twelfth is `shareOf(base, 1, 12)`. A negative base (an absence) rounds like its opposite. It throws a `RangeError` rather than
+  answer a number it cannot hold exactly.
+- `totalsOf(lines)`: gross, deductions, net, what the business pays on top and the whole cost.
+- `amountInWords(cents)`: the net in Spanish words, as the law asks for.
+- `isTaxId(text)`: whether a CUIL or CUIT has 11 digits, a prefix ARCA gives and the right check digit.
+- `calculate(facts)`: the lines of a month. The concepts are **data** (`Concept`): which others they are worked out on and in
+  which form (`Form`). Each line says its base, its share and the
+  source of its value. **Something missing is never a zero:** it answers either the lines, or the ids of the values
+  missing (`missing`) or what cannot be true (`problems`: more absences than days, a date that does not exist, a correction with the
+  other sign). With lines, `warnings` says when the net is under zero.
+- `valueAt(values, month)`: every value has the months it counts for and its source (`DatedValue`); out of them, null.
+- `heldBase(base, month, limits)`: a base between its least and its greatest. Both are renewed every month and only matter near
+  them: an earlier month's will do while the base is far; close to one, that one is missing.
+- `facts.corrections`: amounts written over a line, by concept. The line keeps what was worked out (`calculated`) and what depends
+  on it follows what was written. The reason and who wrote it are kept by the caller.
+- `agreedExtra(facts, agreed)`: what to add to the scale to reach the pay agreed, in hand or gross. `yearsAt` is the
+  month whose years of seniority count: the one it was agreed, or this one to take new years in. **On account**, ask it again each month:
+  it goes down when the scale goes up. **Voluntary**, ask it once, with the month it was agreed.
+- `withIncomeTax(facts)`: `calculate`, plus the income tax line that waits for its amount from the pay the accountant says.
+- `hasHighDeductions(lines, concepts)`: more than 20 % besides what the law orders (LCT art. 133).
+- `costGroups(lines)`: the receipt's summary. With the net, it is the whole cost.
+- `commerce*.ts`: the shop workers' agreement (CCT 130/75) as data: `commerceScale` (categories and sums), `commerceConcepts` (what
+  is paid), `commerceTasks` (what it pays for some tasks), `commerceDues` and `commerceDueValues` (deductions and contributions).
+  A new pay scale is more `DatedValue`s. Another agreement is another set of files.
+- `CountingChoices` (`commerceChoices`): where law and agreement leave room. `proposedChoices` is a proposal **nobody confirmed**:
+  the caller has to have it confirmed, and give the same one to `paidConcepts`, `dueConcepts` and `facts.partialMonth`. None has a
+  default: what is forgotten does not compile.
+- `SpecialTasks`: a null is a question nobody answered, and the month has no lines until someone does.
+- `employerProposals`: what comes proposed for a business; what has no proposal is missing until someone fills it in.
+
+- `renderPayslip(sheet, options)` (`server/`): the receipt as a PDF, one A4 sheet for each copy, or two when it has many lines.
+  `PayslipSheet` brings the texts ready to read and the amounts in cents. It refuses figures that do not belong together (rows,
+  totals, groups, the net in words) and a net below zero. The same data and hour give the same file. Nothing is cut; past what two
+  sheets hold it throws a `RangeError`. With a `password` it is encrypted, which only stops a casual reader.
+- `checkLogo(bytes)` (`server/`): null when it is a PNG of up to 600 px and 300 KB, whole and with the pixels it declares; if
+  not, what is wrong. Call it before keeping a logo: `renderPayslip` does not look.
+
+## What it leaves out
+
+Vacations, the yearly bonus, a final settlement and the income tax are not worked out. The cash shortage of cashiers and the
+kilometres of drivers have a line, but their amount is asked. A leave with pay needs no line: it is paid as worked.
+
+## Libraries
+
+- `server/`: `node:crypto`, `node:zlib`, `pdfkit`, `node:fs` (only the tests)
+
+The tests run with `vitest`. The approved receipts they compare with are in `docs/ux/referencias/recibo-de-sueldo/`.
+
+## Files
+
+```
+shared/   one function per file, named like it; tests next to them. publishedCases.ts and commerceMonth.ts: only for tests
+server/   the PDF, one piece of the sheet per draw*.ts, and the logo's check. fonts/: Manrope (SIL OFL 1.1, OFL.txt).
+          payslipFixtures.ts, approvedSheets.json and approvedLogo.png: only for tests, with invented data
+```

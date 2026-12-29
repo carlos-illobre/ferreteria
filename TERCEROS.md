@@ -11,10 +11,11 @@ Ferrebress. **No cubre** el material de terceros de esta lista, que mantiene su 
 | saxen 12.1.0 (lee el XML de los diagramas de procesos) | dependencia (`package.json`), dentro del build | MIT, sin dependencias | Incluir su aviso de copyright |
 | better-sqlite3 (incluye SQLite) | dependencia del servidor (`package.json`) | MIT; SQLite es de dominio público | Incluir su aviso de copyright |
 | SheetJS edición comunitaria (`xlsx` 0.20.3) | dependencia del servidor, instalada desde `cdn.sheetjs.com` (no desde npm, ADR-0025) | Apache 2.0 | Incluir la licencia y avisar si se modifica |
+| pdfkit 0.21.0 (hace los PDF; con fontkit, png-js, linebreak, restructure, unicode-properties, unicode-trie, dfa, brotli, fflate, @noble/ciphers y @noble/hashes) | dependencia del servidor (`package.json`) | MIT | Incluir su aviso de copyright |
 | barcode-detector y zxing-wasm (incluye zxing-cpp y zint) | dependencia del frontend, cargada solo al abrir la cámara en Windows (ADR-0035) | MIT; zxing-cpp Apache 2.0; zint BSD-3 | Incluir las licencias y sus avisos |
 | Dependencias de las anteriores (asn1js, @peculiar/*, pvtsutils, tslib, reflect-metadata y otras) | `pnpm-lock.yaml` | MIT, BSD-3, 0BSD, Apache 2.0 | Incluir su aviso de copyright |
 | Íconos Lucide 0.460 | `src/modules/ui-kit/client/ui/` (`Icon/`, `Calendar/DateField.tsx`, `PalettePicker/PalettePicker.tsx`) | ISC (aviso en `src/modules/ui-kit/THIRD-PARTY.md`) | Incluir su aviso de copyright |
-| Fuentes Kanit, Manrope y Caveat | `src/modules/ui-kit/client/theme/fonts/`, `src/frontend/features/login/assets/` (Caveat), `.claude/skills/pancake-mockup/assets/kit/fonts/` | SIL OFL 1.1 (texto en `OFL.txt` de cada carpeta) | Incluir la licencia; no venderlas solas |
+| Fuentes Kanit, Manrope y Caveat | `src/modules/ui-kit/client/theme/fonts/`, `src/frontend/features/login/assets/` (Caveat), `src/modules/payslip/server/fonts/` (Manrope en TTF, para los PDF), `.claude/skills/pancake-mockup/assets/kit/fonts/` | SIL OFL 1.1 (texto en `OFL.txt` de cada carpeta) | Incluir la licencia; no venderlas solas |
 | Listas de precios de proveedores | `docs/analisis/muestras/*.xlsx` | De cada proveedor | Listas viejas, ya sin vigencia, publicadas como muestras de formato |
 
 El logo (`src/frontend/domain/Brand/`, `src/frontend/features/login/assets/isotipo.svg`) y las fotos del

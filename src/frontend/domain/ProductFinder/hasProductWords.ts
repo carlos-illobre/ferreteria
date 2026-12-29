@@ -6,7 +6,10 @@ import type { Product } from "@shared/sell/types";
 
 const isRow = (product: Product): product is CatalogRow => "searchText" in product;
 
+export const searchTextOf = (product: Product): string =>
+  isRow(product) ? product.searchText : productSearchText(product);
+
 export const hasProductWords = (product: Product, words: readonly string[]): boolean => {
-  const text = isRow(product) ? product.searchText : productSearchText(product);
+  const text = searchTextOf(product);
   return words.every((word) => text.includes(word));
 };

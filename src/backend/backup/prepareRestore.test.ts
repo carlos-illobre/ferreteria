@@ -1,7 +1,7 @@
 // RF-CF-14, RF-CF-20, ADR-0048 §11.9 and §12 (plan C14): `preparar` and `preparar-archivo` leave the copy, checked and
 // up to date, where the script asks, beside the live database and never on it, with its restore row not told yet;
 // another app or environment, a copy newer than the app and a copy that fails its checks touch nothing.
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -10,6 +10,7 @@ import type { CopyBench } from "./copyFixtures";
 import type { FakeDriveFile } from "./drive/fakeDriveFiles";
 import { before, downloads, filesOf, openReady, readyFile, restoreWith } from "./restoreFixtures";
 import { benchWithCopies, editManifest, fileNamed } from "./restoreTestFixtures";
+import { tempFolder } from "@backend/app/tempFolder";
 
 const dailyName = "ferrebress-pruebas-2026-12-20T0600Z-manual.db.gz";
 
@@ -18,7 +19,7 @@ const prepare = (bench: CopyBench, name: string, migrations = migrationFiles) =>
 
 // The copy's two files, as the owner brings them by hand.
 const broughtByHand = (bench: CopyBench, { withManifest = true } = {}): string => {
-  const folder = mkdtempSync(join(tmpdir(), "ferrebress-brought-"));
+  const folder = tempFolder();
   const [gz] = fileNamed(bench, ".db.gz") as [FakeDriveFile];
   const [manifest] = fileNamed(bench, ".json") as [FakeDriveFile];
   writeFileSync(join(folder, dailyName), gz.bytes);

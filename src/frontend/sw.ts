@@ -44,14 +44,16 @@ const integrityOf = async (bytes: ArrayBuffer): Promise<string> => {
   return `sha256-${btoa(String.fromCharCode(...hash))}`;
 };
 
-// The browser itself refuses an answer that is not the build's file.
-const askFor = (file: string): Request => new Request(file, { integrity: files.get(file)?.[0] ?? "" });
+// A file of the build from the site. The browser itself refuses an answer that is not it, and it is asked for once more
+// past the browser's own cache, which may have been told to keep a wrong one for a year.
+const fromSite = async (file: string): Promise<Response> => {
+  const integrity = files.get(file)?.[0] ?? "";
+  return fetch(file, { integrity }).catch(() => fetch(file, { integrity, cache: "reload" }));
+};
 
-// Kept again, for the next opening without network. If it cannot be (no network, a newer version published), the next
-// opening tries again.
-const keepAgain = async (file: string): Promise<void> => {
-  const cache = await caches.open(build.cache);
-  await cache.add(askFor(file)).catch(() => undefined);
+const keep = async (file: string): Promise<void> => {
+  const answer = await fromSite(file);
+  await (await caches.open(build.cache)).put(file, answer);
 };
 
 // RF-AN-05: the page that asked tells Anomalías (app/keptFiles.ts).
@@ -88,7 +90,8 @@ const repairAll = async (event: FetchEvent): Promise<void> => {
   for (const file of new Set([PAGE, ...files.keys()])) {
     const answer = await kept(file);
     if (answer === "changed") await tellPage(event, file);
-    if (typeof answer === "string") await keepAgain(file);
+    // If it cannot be (no network, a newer version published), the next opening tries again.
+    if (typeof answer === "string") await keep(file).catch(() => undefined);
   }
 };
 const repair = (event: FetchEvent): Promise<void> =>
@@ -100,7 +103,8 @@ const fromCache = async (event: FetchEvent, file: string): Promise<Response> => 
   const answer = await kept(file).catch(() => "missing" as const);
   if (typeof answer !== "string") return answer;
   event.waitUntil(repair(event));
-  return fetch(event.request);
+  // The page may be of a newer version, which is as good: the site's, whatever it is.
+  return file === PAGE ? fetch(event.request) : fromSite(file);
 };
 
 // The published page never reads the kept one, which is what opens without network: it is checked on its own, once the
@@ -148,8 +152,7 @@ const forget = async (names: string[]): Promise<void> =>
   void (await Promise.all(names.map(async (name) => caches.delete(name))));
 
 const install = async (): Promise<void> => {
-  const cache = await caches.open(build.cache);
-  await cache.addAll([...files.keys()].map(askFor));
+  await Promise.all([...files.keys()].map(keep));
   const names = await caches.keys();
   // With pages always open the workers waiting are replaced without ever taking over: only the first cache (the one in
   // charge's) and this one are of use.

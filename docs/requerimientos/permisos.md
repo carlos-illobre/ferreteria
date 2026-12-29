@@ -65,7 +65,8 @@ del catálogo compara la tabla con el código). Hoy no hay ninguno.
 ## Sin permiso
 
 Lo que puede cualquiera que entra (RF-US-22): entrar y salir, registrar la huella (con prueba reciente, RF-US-33),
-conectar el celular como lector o cámara de la compu, Configuración (sus preferencias) y el botón de reportar de la cabecera.
+conectar el celular como lector o cámara de la compu, Configuración (sus preferencias) y el botón de reportar de la cabecera. También mandar lo
+que su dispositivo guardó sin internet: cada operación pide su propio permiso al registrarse (RF-SC-04).
 
 ## Lo que comparten varias pantallas
 
@@ -73,7 +74,7 @@ Un dato que usan varias pantallas se pide con cualquiera de sus permisos:
 
 | Qué | Lo pide quien tiene |
 |---|---|
-| El catálogo del dispositivo y sus cambios (buscador) | `products.view`, `sell.charge`, `count.save`, `orders.manage` o `receive.save` |
+| El catálogo del dispositivo y sus cambios (buscador), con los más vendidos en orden y sin cantidades (RF-VE-14) | `products.view`, `sell.charge`, `count.save`, `orders.manage` o `receive.save` |
 | Los clientes que ofrece Vender, con su deuda | `sell.charge` |
 | La cantidad de anomalías abiertas del menú y de Reportes (cuenta solo los tipos que la persona ve, RF-AN-04) | Cualquier permiso que ve un tipo: `anomalies.view`, `anomalies.errors`, `anomalies.security` o `backups.manage` |
 | La cantidad de pedidos que esperan mercadería del menú | `orders.manage` o `receive.save` |

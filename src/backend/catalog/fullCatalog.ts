@@ -5,6 +5,6 @@ import type { AppEnv } from "@backend/app/appEnv";
 import { fullCatalogGzip } from "@backend/app/fullCatalogGzip";
 
 export const fullCatalog = async (c: Context<AppEnv>): Promise<Response> => {
-  const body = await fullCatalogGzip(c.var.db);
+  const body = await fullCatalogGzip(c.var.db, c.var.clock());
   return c.body(body, 200, { "Content-Type": "application/gzip", "Content-Length": String(body.byteLength) });
 };

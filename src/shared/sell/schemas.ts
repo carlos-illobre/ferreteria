@@ -4,7 +4,7 @@ import * as v from "valibot";
 import { idSchema } from "../bounds/idSchema";
 
 // An amount in pesos the *_e4 columns keep as a safe integer (ADR-0023).
-const amountSchema = v.pipe(v.number(), v.minValue(0), v.maxValue(1e9));
+export const amountSchema = v.pipe(v.number(), v.minValue(0), v.maxValue(1e9));
 const percentSchema = v.pipe(v.number(), v.minValue(0), v.maxValue(10_000));
 
 // A line as the device priced it: its intent (quantity, markup or price by hand, the supplier's discount)

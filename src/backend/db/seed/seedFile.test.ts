@@ -1,15 +1,14 @@
 // The invented data of `pnpm dev:full` and the end-to-end tests (plan B2, ADR-0046).
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { chargeTotal } from "@shared/sell/chargeTotal";
 import { openDatabase } from "../dialect";
 import { commonIds } from "./commonIds";
 import { seedFile } from "./seedFile";
+import { tempFolder } from "@backend/app/tempFolder";
 
 const clock = new Date("2026-12-16T15:00:00.000Z");
-const newFile = (): string => join(mkdtempSync(join(tmpdir(), "ferrebress-seed-")), "data", "seed.db");
+const newFile = (): string => join(tempFolder(), "data", "seed.db");
 
 const read = async (file: string): Promise<{ users: number; products: number; stock: number[] }> => {
   const db = openDatabase(file);
