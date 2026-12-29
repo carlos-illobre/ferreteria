@@ -7,12 +7,10 @@
 import { signal } from "@preact/signals";
 import { isTopPage } from "@lib/frame/isTopPage";
 import { dropUnsaved } from "@modules/ui-kit/client/ui/Toast/sendUnsaved";
-import { useViewport } from "@modules/ui-kit/client/ui/useViewport/useViewport";
 import { myPermissions } from "@domain/Access/myPermissions";
-import { canDo } from "@domain/Access/canDo";
 import { accountMark } from "@domain/KeptForPerson/accountMark";
 import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
-import { isSessionSimulated, listenAccountRemoved, listenPermissionsChanged } from "@features/login/api";
+import { listenAccountRemoved, listenPermissionsChanged } from "@features/login/api";
 import { leftSession } from "@features/login/leftSession";
 import { openFresh } from "@features/login/openFresh";
 import type { Account, SignedInAccount } from "@shared/login/types";
@@ -24,8 +22,7 @@ import { goHome } from "./goHome";
 import { isOut } from "./isOut";
 import type { UnsavedAct, UnsavedItem } from "./leaving";
 import { menuCounts } from "./menuCounts";
-import { routePath } from "./routePath";
-import { screens } from "./screens";
+import { createRemovedAccount } from "./removedAccount";
 import { forgetWork } from "./personsWork";
 import { signedOutElsewhere } from "./signedOutElsewhere";
 import { tabsPending } from "./turns";
@@ -47,10 +44,9 @@ const toIngreso = (): void => {
   if (!findScreen(location.pathname)?.isFrameless) void openFresh(LOGIN);
 };
 
-// Nobody is in on this page any more: whoever comes in next is asked for again.
-const forgetPerson = (): void => {
+// Nobody is in on this page any more: whoever comes in next is asked for again. Answers once the device forgot everything.
+const forgetPerson = (): Promise<void> => {
   dropUnsaved();
-  void forgetWork();
   // Nothing of theirs stays in sight, nor can be done, until the server says who is in (S11 NEW-19).
   user.value = { name: "", email: "", initials: "" };
   isSettled.value = false;
@@ -58,6 +54,7 @@ const forgetPerson = (): void => {
   loading = null;
   hasLoaded = false;
   leavings += 1;
+  return forgetWork();
 };
 
 // S4 UI-17: «Salir» in another tab of this browser closed this session too: this tab leaves as well (not the sample
@@ -67,7 +64,7 @@ const leaveToo = (): void => {
   if (!isTopPage()) return;
   // A screen that needs no session stays, loaded again if somebody was in.
   if (hasLoaded && findScreen(location.pathname)?.isFrameless) void openFresh(location.pathname);
-  forgetPerson();
+  void forgetPerson();
   toIngreso();
 };
 const otherTabs = signedOutElsewhere(LOGIN, { leave: leaveToo, collect: collectOwn });
@@ -78,15 +75,9 @@ const collect = async (act?: UnsavedAct): Promise<UnsavedItem[]> => {
   return [...(await collectOwn(act)), ...(await others)];
 };
 
-// RF-US-31: the account was taken away (Administración): the device forgets what «Salir» would take (RNF-29), all
-// of it before leaving, and opens Ingreso. It may hear it from a request and from the event channel at once.
-const leaveRemoved = async (): Promise<void> => {
-  dropUnsaved();
-  await forgetWork();
-  if (isTopPage()) toIngreso();
-};
+const removed = createRemovedAccount({ forget: forgetPerson, toIngreso });
 // One listener, however many times the session loads.
-const onRemoved = (): void => void leaveRemoved();
+const onRemoved = (): void => void removed.leave();
 
 // S11 NEW-22 R-2: another account over the screen of the one before gets a page of its own. Until it comes this one shows
 // nobody's things, and never takes the new account in; only if none can come does it go on with it.
@@ -110,15 +101,19 @@ const signedIn = async (signedInAccount: SignedInAccount): Promise<boolean> => {
   return true;
 };
 
+// Whoever is in now, unless the person left since (S11 NEW-6).
+const enter = async (before: number): Promise<boolean> => {
+  const account = await accountNow();
+  return before === leavings && signedIn(account);
+};
+
 // RF-US-24: the menu, the actions and the screen redraw with what the person may do now; the menu's numbers too.
 // What they may no longer see goes, from the device and from the screen (followAccount).
 // Hidden, the page has no event channel (ADR-0030 §1): back in sight, it asks once for what it may have missed.
 const reload = async (): Promise<void> => {
   const before = leavings;
   try {
-    const account = await accountNow();
-    if (before !== leavings) return;
-    if (!(await signedIn(account))) return;
+    if (!(await enter(before))) return;
     isSettled.value = true;
     await menuCounts.load();
   } catch {
@@ -145,10 +140,9 @@ const load = (): Promise<void> => {
   const before = leavings;
   loading = (async () => {
     try {
-      const account = await accountNow();
-      if (before !== leavings) return;
-      if (!(await signedIn(account))) return;
+      if (!(await enter(before))) return;
       hasLoaded = true;
+      removed.signedIn();
       listenAccountRemoved(onRemoved);
       listenPermissionsChanged(onPermissionsChanged);
       goHome();
@@ -180,7 +174,7 @@ const signOut = (): void => {
   void endSession(sessionRef);
   otherTabs.tell();
   // S6 UI-4: nothing more is kept for the person while the screen is still up for a moment.
-  forgetPerson();
+  void forgetPerson();
 };
 
 export const session = {
@@ -200,7 +194,7 @@ export const session = {
   ensureLoaded,
   collect,
   signOut,
-  leaveRemoved,
+  leaveRemoved: removed.leave,
   // S11 NEW-13: whose is what is done on this page; undefined once they left, null until it is known.
   whoActs: (): string | null | undefined => whoIsIn.peek() ?? (leavings > 0 ? undefined : null),
 };

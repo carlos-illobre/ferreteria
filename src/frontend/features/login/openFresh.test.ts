@@ -22,6 +22,8 @@ const open = vi.fn();
 const ask = vi.fn<() => Promise<{ ok: boolean }>>();
 const texts = (): string[] => toastList.value.map(({ text }) => text);
 const workerIs = (active: object | null): void => {
+  if (!active)
+    return void vi.stubGlobal("navigator", { serviceWorker: { getRegistration: async () => undefined } });
   vi.stubGlobal("navigator", { serviceWorker: { getRegistration: async () => ({ active }) } });
 };
 
@@ -47,6 +49,20 @@ it("S11 NEW-22: with the app kept by its worker, it loads without asking the ser
   workerIs({});
   await openFresh("/", { open });
   expect([replace.mock.calls, open.mock.calls, ask.mock.calls]).toEqual([[["/"]], [], []]);
+});
+
+it("S11 R-3: on a first visit it waits for the worker to keep the app; if it cannot, it asks the server", async () => {
+  const registration: { active: object | null } = { active: null };
+  const ready = Promise.resolve().then(() => (registration.active = {}));
+  vi.stubGlobal("navigator", { serviceWorker: { ready, getRegistration: async () => registration } });
+  expect(await openFresh("/", { open })).toBe(true);
+  expect(ask).not.toHaveBeenCalled();
+  const never = { ready: new Promise(() => undefined), getRegistration: async () => ({ active: null }) };
+  vi.stubGlobal("navigator", { serviceWorker: never });
+  const opening = openFresh("/", { open });
+  await vi.advanceTimersByTimeAsync(10_000);
+  expect(await opening).toBe(true);
+  expect([ask.mock.calls.length, replace.mock.calls.length]).toEqual([1, 2]);
 });
 
 it("S11 NEW-22: without the worker, it loads if the server answers", async () => {
