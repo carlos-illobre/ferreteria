@@ -96,7 +96,7 @@
 - **Acciones:** «Volver al ingreso» · sol y luna.
 
 ### P-02 Productos
-- **Muestra:** buscador con foco listo; resultados con la foto de cada producto y el **precio de lista
+- **Muestra:** buscador con foco listo, que busca y ordena como el de Vender (RF-VE-14); resultados con la foto de cada producto y el **precio de lista
   del proveedor** (RF-LP-17); al elegir uno, su ficha con el precio de venta y la fórmula.
 - **Acciones:** **Agregar a la venta** (abre P-04 con el producto) · ver detalle (P-03) · escanear.
 - **Estados:** sin listas importadas (invita a ir a P-12) · sin resultados · código desconocido (asociar).

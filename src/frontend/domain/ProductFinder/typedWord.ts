@@ -1,4 +1,6 @@
 // RF-VE-14, 1: the plural is the same word, with a final «s» or «es»: «tornillo» and «Tornillos», «pincel» and «Pinceles».
+import { foldSearchText } from "@shared/catalog/foldSearchText";
+
 export interface TypedWord {
   // Folded, as the products' text.
   word: string;
@@ -25,3 +27,6 @@ export const pluralEnd = (text: string, at: number, end: number): number => {
   if (text[end] === "s") return end + 1;
   return text.startsWith("es", end) && beforeEs.test(text.slice(at, end)) ? end + 2 : end;
 };
+
+// What is typed, in words.
+export const wordsOf = (typed: string): string[] => foldSearchText(typed).split(/\s+/).filter(Boolean);

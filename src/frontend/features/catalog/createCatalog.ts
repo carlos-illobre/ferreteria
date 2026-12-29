@@ -4,14 +4,21 @@ import { createSelection } from "@modules/ui-kit/client/store/createSelection";
 import type { CatalogPrep } from "@domain/ProductFinder/catalogPrep";
 import type { Product } from "@shared/sell/types";
 import type { CatalogData } from "./catalogData";
-import { filterProducts, type StockFilter } from "./filterProducts";
+import { createShown, type Shown } from "./createShown";
+import type { StockFilter } from "./filterProducts";
 
-export interface Catalog {
-  data: CatalogData;
-  // The device's catalog (ADR-0029): an edit shows at once, and the next sync brings the server's row.
+// The device's catalog (ADR-0029).
+export interface DeviceProducts {
+  // An edit shows at once, and the next sync brings the server's row.
   products: Signal<Product[]>;
-  // RF-LP-19: while the device's catalog arrives for the first time.
+  // RF-LP-19: while it arrives for the first time.
   prep: ReadonlySignal<CatalogPrep | null>;
+  // RF-VE-14: the place of each one among the best sellers.
+  ranks: ReadonlySignal<ReadonlyMap<string, number>>;
+}
+
+export interface Catalog extends DeviceProducts, Shown {
+  data: CatalogData;
   query: Signal<string>;
   stock: Signal<StockFilter>;
   supplier: Signal<string | null>;
@@ -23,7 +30,6 @@ export interface Catalog {
   isScanning: Signal<boolean>;
   barcodeId: Signal<string | null>;
   photoId: Signal<string | null>;
-  shown: ReadonlySignal<Product[]>;
   // Changes with the stock and supplier filters: the list is drawn anew and its rows replay their entrance.
   // Not with the search: while typing, rows that stay stay and new ones play their own.
   filterKey: ReadonlySignal<string>;
@@ -41,31 +47,20 @@ const keptOrNew = (data: CatalogData): NonNullable<typeof kept> =>
     markups: signal({}),
   });
 
-export const createCatalog = (
-  data: CatalogData,
-  products: Signal<Product[]>,
-  prep: ReadonlySignal<CatalogPrep | null>,
-): Catalog => {
+export const createCatalog = (data: CatalogData, device: DeviceProducts): Catalog => {
   const state = keptOrNew(data);
-  const shown = computed(() =>
-    filterProducts(products.value, {
-      stock: state.stock.value,
-      supplier: state.supplier.value,
-      query: state.query.value,
-    }),
-  );
-  const { openId, pageId } = createSelection(shown, state.openId);
+  const list = createShown({ ...device, ...state });
+  const { openId, pageId } = createSelection(list.shown, state.openId);
   return {
     data,
-    products,
-    prep,
+    ...device,
     ...state,
+    ...list,
     openId,
     pageId,
     isScanning: signal(false),
     barcodeId: signal(null),
     photoId: signal(null),
-    shown,
     filterKey: computed(() => `${state.stock.value}|${state.supplier.value ?? ""}`),
   };
 };

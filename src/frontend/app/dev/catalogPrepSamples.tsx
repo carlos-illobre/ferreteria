@@ -21,7 +21,11 @@ const Catalog = ({ prep }: { prep: CatalogPrep }): JSX.Element => {
     supplier: null,
     openId: null,
   };
-  const catalog = createCatalog(data, signal<Product[]>([]), signal(prep));
+  const catalog = createCatalog(data, {
+    products: signal<Product[]>([]),
+    prep: signal(prep),
+    ranks: signal(new Map()),
+  });
   return (
     <CatalogContext.Provider value={{ ...catalog, ...catalogActions(catalog) }}>
       {isPhone ? <CatalogPhone /> : <CatalogDesktop />}
