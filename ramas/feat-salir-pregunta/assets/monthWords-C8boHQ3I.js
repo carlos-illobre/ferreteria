@@ -1,0 +1,1 @@
+import{Vr as e}from"./index-CW2Cqk2Z.js";var t=new Intl.DateTimeFormat(`es-AR`,{month:`long`,timeZone:`UTC`}),n=n=>`${t.format(e(`${n}-01`))} de ${n.slice(0,4)}`;export{n as t};
