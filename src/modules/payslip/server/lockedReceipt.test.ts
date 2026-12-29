@@ -3,8 +3,11 @@ import { expect, it, vi } from "vitest";
 import { dniOf, lockedReceipt } from "./lockedReceipt";
 import { refusal } from "./payrollFixtures";
 import { receiptBench } from "./receiptFixtures";
+import * as render from "./renderPayslip";
+import { renderPayslip as undrawn } from "./undrawnFixtures";
 
 vi.setConfig({ testTimeout: 30_000 });
+vi.mock("./renderPayslip", { spy: true });
 
 it.each([
   ["27-00000001-4", "1"],
@@ -16,6 +19,8 @@ it.each([
 
 it("RF-RS-39: it is encrypted, two are never alike, and nothing of the receipt changes", async () => {
   const bench = await receiptBench();
+  // Only the ones that leave by mail are drawn.
+  vi.mocked(render.renderPayslip).mockImplementationOnce(undrawn);
   const id = await bench.issue();
   const { version: seen } = await bench.read(id);
   const locked = () => bench.run((write) => lockedReceipt(write, { id, seen }));

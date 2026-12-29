@@ -4,8 +4,7 @@ import { expect, it, vi } from "vitest";
 import { entriesOf, phraseOf } from "@backend/app/auditLogFixtures";
 import { type Payroll, postTo, readFrom, settledApp } from "./payslipsFixtures";
 
-// Drawing a PDF takes seconds on a busy machine, with coverage.
-vi.setConfig({ testTimeout: 30_000 });
+vi.mock("@modules/payslip/server/renderPayslip", () => import("@modules/payslip/server/undrawnFixtures"));
 
 const month = "diciembre de 2026";
 const news = {

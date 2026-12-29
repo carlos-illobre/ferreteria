@@ -5,7 +5,7 @@ import type { ReceiptsData } from "@shared/payslips/types";
 import { readFrom } from "./payslipsFixtures";
 import { issuedToMail } from "./receiptMailFixtures";
 
-vi.setConfig({ testTimeout: 30_000 });
+vi.mock("@modules/payslip/server/renderPayslip", () => import("@modules/payslip/server/undrawnFixtures"));
 
 afterEach(() => {
   vi.unstubAllEnvs();

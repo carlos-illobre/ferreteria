@@ -6,8 +6,7 @@ import type { ReceiptData } from "@shared/payslips/types";
 import { dailyTask } from "@backend/daily/unissuedReceipts";
 import { type Payroll, postTo, readFrom, settledApp } from "./payslipsFixtures";
 
-// Drawing a PDF takes seconds on a busy machine, with coverage.
-vi.setConfig({ testTimeout: 30_000 });
+vi.mock("@modules/payslip/server/renderPayslip", () => import("@modules/payslip/server/undrawnFixtures"));
 
 const runOn = ({ app }: Payroll, instant: string): Promise<void> =>
   dailyTask({ db: app.db, filesDir: app.filesDir, clock: () => new Date(instant) });
