@@ -1,0 +1,1 @@
+function e(e){return new Worker(`/ferreteria/ramas/fix-recibos-importes-y-captura/assets/pdf.worker-BFuImb8i.js`,{name:e?.name})}export{e as default};
