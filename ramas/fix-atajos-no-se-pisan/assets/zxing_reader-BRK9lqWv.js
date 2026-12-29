@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-atajos-no-se-pisan/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};

@@ -1,0 +1,1 @@
+import{Di as e,_i as t,bi as n,qt as r}from"./index-D6mz8f4M.js";var i=({productId:i,isDisabled:a,hasIcon:o=!0,shortcut:s})=>{let c=r();return e(t,{variant:`primary`,size:`lg`,isBlock:!0,isDisabled:a??!1,"data-shortcut":s,onClick:()=>c(`/sell?add=${i}`),children:[o&&e(n,{name:`shopping-cart`}),e(`span`,{children:`Agregar a la venta`})]})};export{i as t};
