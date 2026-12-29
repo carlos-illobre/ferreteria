@@ -1,0 +1,1 @@
+import{Di as e,Gi as t,Hi as n,Vi as r,qi as i}from"./index-C48PcSWf.js";var a=({name:a,children:o})=>{let[s,c]=n(null);return r(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&i(e(t,{children:o}),s)};export{a as t};
