@@ -170,7 +170,8 @@ database (`offline-queue`) tests it with `fake-indexeddb` (ADR-0060 §9).
   retried from a notice: its load window says it failed and keeps it (ADR-0049 §3). «Salir», an account taken away and
   another account coming in drop every «Reintentar» (`dropFailures`): it would go in the name of whoever is in.
   What waits for its «Deshacer» (`waitingSends`) goes at once on «Salir», before the session ends (`sendWaiting`); what is
-  not saved is asked about one by one (`app/leaving.ts`: a failed save never goes again on its own), and
+  not saved is asked about one by one (`app/leaving.ts`: a failed save never goes again on its own). A save counts as on its way through
+  `saveOrRetry` or `sendWithUndo`; one that asks something first, through `countSaving`; and
   is dropped unsent when another account comes in or the account is taken away (`dropWaiting`; ADR-0027 §3).
   Each one keeps the screen it was done on (`toastSettings.placeOf`, `app/screenPlace.ts`): when the same account can
   no longer open that screen, what waits or failed there goes unsent and the person reads «No se hizo el cambio»

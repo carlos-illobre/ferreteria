@@ -3,11 +3,13 @@
 // to whoever writes the parser. Nothing is saved: the sheet stays pending and the anomaly as it was.
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
+import { sheetOfAccount } from "@backend/app/sheetOfAccount";
 import type { ParserSample } from "@shared/anomalies/types";
 import { pendingSheet } from "./pendingSheet";
 import { sheetIssue } from "./sheetIssue";
 
 export const parserSample = async (c: Context<AppEnv>, id: string): Promise<ParserSample> => {
   const sheet = await pendingSheet(c, id);
-  return { text: (await sheetIssue(c.var.filesDir, sheet)).body };
+  const issue = await sheetOfAccount(c.var.session.userId, () => sheetIssue(c.var.filesDir, sheet));
+  return { text: issue.body };
 };

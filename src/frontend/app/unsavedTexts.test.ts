@@ -1,7 +1,7 @@
 // S11 NEW-7 NEW-20: the words of the window at «Salir»: three cases never mixed, and that leaving loses it.
 import { expect, it } from "vitest";
 import type { Unsaved } from "@modules/ui-kit/client/ui/Toast/waitingSends";
-import { lostText, nameOf, stateText } from "./unsavedTexts";
+import { lostText, nameOf, stateText, unsureText } from "./unsavedTexts";
 
 const sale: Unsaved = {
   id: "1",
@@ -30,4 +30,12 @@ it("S11 NEW-7 RF-VE-05: leaving loses it; a sale can be loaded from paper, only 
   expect(lostText([sale, other], true)).toBe(
     `${lost} Una venta la podés cargar después en «Cargar ventas en papel».`,
   );
+});
+
+it("S11 NEW-20: the notice of one that may have been saved says it with the window's words", () => {
+  expect(unsureText(sale)).toBe(
+    "Guardar el cobro de $ 95.000. No sabemos si se guardó. Fijate en Ventas del día antes de cobrar de nuevo.",
+  );
+  // Not a save.
+  expect(unsureText({ text: "No se pudo empezar la copia" })).toBe("No se pudo empezar la copia");
 });

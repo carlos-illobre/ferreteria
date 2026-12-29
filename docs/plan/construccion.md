@@ -3440,14 +3440,14 @@ graph LR
 
 Van en fila: VP4 a VP7 tocan la misma pantalla. Cada una deja algo que ya sirve.
 
-**VP1 · Leer el archivo para verlo** (RF-VP-07, RF-VP-14, RF-VP-29, RNF-30; ADR-0059 §1, §2 y §6) — M · pendiente
+**VP1 · Leer el archivo para verlo** (RF-VP-07, RF-VP-14, RF-VP-29, RNF-30; ADR-0059 §1, §2 y §6) — M · hecha
 - **Depende de:** —
 - **Lee:** ADR-0059 §1, §2 y §6; [analisis/ver-planillas.md](../analisis/ver-planillas.md) §6; ADR-0025, ADR-0043 §5.
 - **Dueña de:** en `src/backend/app/`, la lectura para ver, que comparte con `readBook` el proceso aparte, la fila de espera
   y los topes; los topes nuevos en `securityLimits`.
 - **Pruebas:** una planilla inventada por cada forma de la lista de `analisis/ver-planillas.md` §9.
 
-**VP2 · El permiso «Ver las planillas»** (RF-VP-05, RF-VP-30, RF-VP-31, RF-US-16, RF-US-22; ADR-0059 §7) — S · pendiente
+**VP2 · El permiso «Ver las planillas»** (RF-VP-05, RF-VP-30, RF-VP-31, RF-US-16, RF-US-22; ADR-0059 §7) — S · hecha
 - **Depende de:** VP1 (solo para ir en fila).
 - **Dueña de:** `lists.view` en `src/shared/lists/permissions.ts` y en `permisos.md`, qué manda
   `GET /api/lists/lists` a quien solo mira, la entrada del menú y Planillas sin lo de importar.
@@ -3455,7 +3455,7 @@ Van en fila: VP4 a VP7 tocan la misma pantalla. Cada una deja algo que ya sirve.
   descargar y el historial contestan 403.
 - **Cambio visible:** capturas de Roles y de Planillas para ese empleado, antes del PR.
 
-**VP3 · El pedido de la planilla** (RF-VP-03 a RF-VP-06, RF-VP-08, RF-VP-09, RF-VP-25, RF-VP-28; ADR-0059 §3 y §4) — M · pendiente
+**VP3 · El pedido de la planilla** (RF-VP-03 a RF-VP-06, RF-VP-08, RF-VP-09, RF-VP-25, RF-VP-28; ADR-0059 §3 y §4) — M · hecha
 - **Depende de:** VP2.
 - **Dueña de:** `GET /api/lists/sheetView/:id`, su contrato en `src/shared/lists/`, el encabezado, la columna del nombre y la
   unión de cada fila con su producto.
@@ -3529,7 +3529,7 @@ graph LR
 - **Pruebas:** dos pestañas no repiten el orden; una entrada rota no frena a las demás; recargar conserva la llave y
   «Salir» la mata; reloj adelantado, atrasado y cambiado en el medio.
 
-**SC2 · El módulo en el servidor: llaves, abrir y contestar** (RF-SC-13, RF-SC-16, RF-SC-17, RF-SC-20, RF-SC-22; ADR-0060 §3 a §5) — M · pendiente
+**SC2 · El módulo en el servidor: llaves, abrir y contestar** (RF-SC-13, RF-SC-16, RF-SC-17, RF-SC-20, RF-SC-22; ADR-0060 §3 a §5) — M · hecha
 - **Depende de:** SC1 (el contrato).
 - **Dueña de:** `src/modules/offline-queue/{server,migrations}`: las tablas de llaves y de operaciones registradas, y los pasos
   de ADR-0060 §5 que no saben del negocio.
@@ -3540,12 +3540,28 @@ graph LR
 - **Depende de:** SC2.
 - **Dueña de:** `src/backend/offline/` (rutas de la llave y del envío), la operación `sale` en `src/backend/sell/`, sus
   anomalías, la marca en Actividad y las tablas del módulo en las copias de seguridad.
+- **Tiene que garantizar:**
+  - La llave se da solo con un `GET` sin guardar (`no-store`), a una sesión viva y desbloqueada; la cuenta y el ingreso
+    salen de la sesión, nunca del pedido. Una sesión vieja, sin nombre de ingreso, no recibe llave.
+  - El envío pasa por `sealedEntrySchema`, los 100 KB y el control de mismo sitio.
+  - Cada operación usa el permiso de hoy de quien la hizo, su propio esquema y sus comprobaciones dentro de la
+    transacción; los precios se vuelven a calcular.
+  - Un lugar inventado altísimo nunca se muestra como una cantidad de ventas que faltan.
+  - Hay un tope de envíos por cuenta. Las revisiones decididas y las llaves cerradas se borran por antigüedad, con el
+    mismo cuidado con el reloj que el borrado de Actividad; lo que llegó con una llave se guarda mientras esa llave se
+    pueda usar.
+  - Quitar una cuenta cierra sus llaves, también al restaurar una copia.
 - **Pruebas:** la venta queda en su día y su hora, al precio cobrado; precio cambiado, producto que no está, permiso
   perdido, caja cerrada, otro día, hueco en el orden; una copia restaurada no pierde ni repite.
 
 **SC4 · Revisar en Anomalías** (RF-SC-16; ADR-0060 §5 y §10) — S · pendiente
 - **Depende de:** SC3.
 - **Dueña de:** el tipo «Sin internet» en Anomalías, «Registrar igual» y «No registrar».
+- **Tiene que garantizar:**
+  - «Registrar igual» pide su propio permiso y deja en Actividad a las dos personas: quien la hizo y quien decidió.
+  - Se muestran todos los motivos, y el contenido siempre como texto.
+  - En preproducción, lo que vino para revisar con una copia de producción no se puede registrar allá como si fuera real:
+    decidir qué se hace con eso antes de construirla.
 - **Pruebas:** «Registrar igual» vuelve a comprobar todo; dos personas a la vez la registran una sola vez; visuales.
 
 **SC5 · Abrir y recargar sin red** (RF-SC-04, RF-SC-06, RF-SC-10, RF-SC-11, RF-SC-32; ADR-0060 §2 y §7) — M · pendiente
@@ -3573,7 +3589,9 @@ graph LR
 - **Dueña de:** la preferencia y su tarjeta en Configuración, las franjas, la lista de guardadas, «Salir», el ingreso,
   escanear, lo que se apaga en un corte y el texto de Privacidad, que aprueba el responsable.
 - **Tiene que garantizar:** lo que no se pudo leer y lo que se salteó se ve en la lista, en «Salir» y al cerrar la caja;
-  mientras quede algo, nunca «todo guardado». Un texto que no esté en las capturas aprobadas frena para el responsable.
+  mientras quede algo, nunca «todo guardado». «Se guardaron N ventas» se dice una sola vez, aunque varios lo hayan pedido.
+  Quien tenga permiso puede sacar una que no se puede leer: si no, «Salir» avisaría para siempre. Es nuevo en pantalla:
+  va con capturas al responsable antes de construirlo. Un texto que no esté en las capturas aprobadas frena para el responsable.
 - **Pruebas:** visuales de las capturas aprobadas; de punta a punta, un corte entero de CU-25, con el cierre y el otro día.
 
 **S13 · Auditoría de seguridad de sin internet** (Constitución 2.4.4) — S · pendiente

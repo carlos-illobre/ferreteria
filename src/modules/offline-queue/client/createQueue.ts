@@ -56,19 +56,22 @@ const keyNow = async ({ key }: QueueSetup): Promise<KeptKey> => {
 };
 
 // The same place, with an operation that does nothing.
-const undo = async (setup: QueueSetup, id: string): Promise<boolean> => {
+const undo = async (setup: QueueSetup, id: string, gone: ReadonlySet<number>): Promise<boolean> => {
   const { db, now } = setup;
   const key = await keyNow(setup);
   const { entries } = await keptEntries(db);
   const entry = entries.find(({ operationId, keyId }) => operationId === id && keyId === key.id);
-  if (!entry || !isHeld(entry, now())) return false;
+  if (!entry || gone.has(entry.order) || !isHeld(entry, now())) return false;
   const operation = (await unseal(key, entry)) as Operation;
   const sealed = await seal(key, entry.position, { ...operation, kind: undoneKind, data: null });
-  return replaceEntry(db, entry, { ...entry, ...sealed, heldUntil: 0 });
+  const next = { ...entry, ...sealed, heldUntil: 0 };
+  return replaceEntry(db, { was: entry, next, isGone: () => gone.has(entry.order) });
 };
 
 // What happened with each one, in memory: written on the disk, anybody could write it there.
 interface Troubles {
+  // Went to the server: whatever the disk or the clock says, it cannot be undone.
+  gone: Set<number>;
   failures: Map<number, number>;
   unreadable: Set<number>;
 }
@@ -90,15 +93,19 @@ const waiting = async ({ db, key }: QueueSetup, { failures, unreadable }: Troubl
 
 export const createQueue = (setup: QueueSetup): Queue => {
   const { db, now } = setup;
-  const troubles: Troubles = { failures: new Map(), unreadable: new Set() };
+  const troubles: Troubles = { gone: new Set(), failures: new Map(), unreadable: new Set() };
   return {
     add: async (operation, holdMs) =>
       addEntry(db, await keyNow(setup), { operation, heldUntil: now() + Math.min(holdMs, holdMaxMs) }),
-    undo: (id) => undo(setup, id),
+    undo: (id) => undo(setup, id, troubles.gone),
     waiting: () => waiting(setup, troubles),
     toSend: async () =>
       (await keptEntries(db)).entries.filter(({ order }) => !troubles.unreadable.has(order)),
-    take: ({ order }) => takeEntry(db, order, now()),
+    take: async ({ order }) => {
+      const taken = await takeEntry(db, order, now());
+      if (typeof taken !== "string") troubles.gone.add(order);
+      return taken;
+    },
     drop: ({ order }) =>
       written(db, ["entries"], async (transaction) => {
         transaction.objectStore("entries").delete(order);

@@ -26,6 +26,7 @@ import { confirmAgain } from "./confirmAgain";
 import { screenPlace } from "./screenPlace";
 import { signInAgain } from "./signInAgain";
 import { holdWhile } from "./turns";
+import { unsureText } from "./unsavedTexts";
 
 // ADR-0041 §3: every request says which contract the app was built with (426 once the server drops it).
 httpSettings.apiVersion = apiVersion;
@@ -39,6 +40,7 @@ httpSettings.confirmAgain = confirmAgain;
 toastSettings.isCancelled = isCancelledRequest;
 // S11 NEW-20: and whether one that failed may have been done all the same.
 toastSettings.reachOf = reachOf;
+toastSettings.unsureText = unsureText;
 // S5 UI-1: what waits or failed is of the screen it was done on (the list a screen opens from): it goes with it.
 toastSettings.placeOf = screenPlace;
 // S11 NEW-13: each action says whose it is, from when it is done; what failed is not sent again where nobody is in.
@@ -48,7 +50,7 @@ toastSettings.canRetry = () => !frameAlerts.isFrameless.value;
 // S11 NEW-7: the other tabs know what this one has not saved: nobody leaves without it, or without knowing it.
 holdFailures();
 toastSettings.holdWhile = (settled, key) => {
-  firstTries.whose(key);
+  if (key) firstTries.whose(key);
   holdWhile(settled);
 };
 // RF-AN-05: an uncaught error goes to Anomalías, from the first line on.

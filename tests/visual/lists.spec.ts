@@ -50,3 +50,17 @@ test.describe("layers", () => {
     await shot(page, "lists-last-import");
   });
 });
+
+// RF-VP-31: whoever only has «Ver las planillas»: the lists, and nothing to import, download nor compare.
+for (const mode of ["light", "dark"] as const) {
+  test(`only seeing, ${mode}`, async ({ page }) => {
+    await page.addInitScript(() =>
+      sessionStorage.setItem(
+        "/|mock-permissions",
+        JSON.stringify(["lists.view", "sell.charge", "products.view"]),
+      ),
+    );
+    await open(page, "/lists", { mode, ready: "3GE" });
+    await shot(page, "lists-only-seeing");
+  });
+}
