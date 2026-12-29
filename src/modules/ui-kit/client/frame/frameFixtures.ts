@@ -17,6 +17,24 @@ export const testMenu: MenuSection<Door>[] = [
       { id: "loans", name: "Préstamos", count: 2, door: "loans" },
     ],
   },
+  {
+    id: "people",
+    name: "Personas",
+    icon: "users",
+    key: "P",
+    isMore: true,
+    tabs: [
+      { id: "members", name: "Socios", door: "members" },
+      {
+        id: "staff",
+        name: "Empleados",
+        tabs: [
+          { id: "shifts", name: "Turnos", door: "staff" },
+          { id: "holidays", name: "Vacaciones", door: "holidays" },
+        ],
+      },
+    ],
+  },
   { id: "help", name: "Ayuda", icon: "settings", key: "A", isMore: true, door: "help" },
 ];
 
@@ -25,6 +43,10 @@ export const testScreens: FrameScreen[] = [
   { id: "books", path: "/books", title: "Libros" },
   { id: "book", path: "/book/:id", title: "Libro", parent: "books" },
   { id: "loans", path: "/loans", title: "Préstamos" },
+  { id: "members", path: "/members", title: "Socios" },
+  { id: "shifts", path: "/shifts", title: "Turnos" },
+  { id: "shift", path: "/shift/:id", title: "Turno", parent: "shifts" },
+  { id: "holidays", path: "/holidays", title: "Vacaciones" },
   { id: "help", path: "/help", title: "Ayuda" },
 ];
 

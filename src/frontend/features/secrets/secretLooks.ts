@@ -32,7 +32,7 @@ export const secretLooks: Record<SecretId, SecretLook> = {
         "Esta clave no puede anotar pedidos en el proyecto de GitHub de los pedidos: le falta ese permiso. No se guardó.",
       unreachable: "No pudimos hablar con GitHub para probarla. No se guardó: probá de nuevo en un rato.",
       needsRepo:
-        "Primero hay que cargar el proyecto de GitHub de los pedidos, en Administración. No se guardó.",
+        "Primero hay que cargar el proyecto de GitHub de los pedidos, en esta misma pantalla. No se guardó.",
     },
   },
 };

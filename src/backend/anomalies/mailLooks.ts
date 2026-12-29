@@ -15,7 +15,11 @@ const mailCut: Look = () =>
       alt: "Ver las claves",
       origin: "/secrets",
     },
-    { type: "facts", note: NOTE, facts: [["Qué hacer", "Conectarlo de nuevo en Claves de servicios"]] },
+    {
+      type: "facts",
+      note: NOTE,
+      facts: [["Qué hacer", "Conectarlo de nuevo en Administración, pestaña Claves de servicios"]],
+    },
   );
 
 export const mailLooks = { mailCut } satisfies Partial<Record<AnomalyType, Look>>;

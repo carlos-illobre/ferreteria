@@ -197,8 +197,8 @@
   Al tocarlo no aparece ningún aviso: alcanza con ver los asteriscos.
 - **[OK]** El menú lateral de la computadora muestra lo más importante para vender, en este orden: Vender (primero:
   es lo más importante), Listas de precios (Planillas y Productos, juntas), Mercadería y Ventas del
-  día y caja. El resto (Clientes, Costos fijos, Recibos de sueldo, Reportes, Anomalías,
-  Administración, Configuración, Sugerencias) va en «Más», que se abre ahí mismo y queda abierto en una
+  día y caja. El resto (Clientes, Costos, Reportes, Anomalías,
+  Administración, Configuración) va en «Más», que se abre ahí mismo y queda abierto en una
   pantalla secundaria. Con «Más» cerrado, el botón muestra la suma de los avisos de adentro (las anomalías
   abiertas), para que sigan a la vista.
 
@@ -480,9 +480,18 @@
   No aplica a las opciones que se eligen (chips, pestañas, segmentados como «Con IVA» o «Factura B»), que nombran
   la opción.
 
+## Qué va en el menú
+- **[SI]** A un toque, en el menú, va lo que se usa seguido. Lo que se usa de vez en cuando (claves, roles, ajustes del
+  sistema) va adentro de su sección, no en el menú: un menú con todo adentro crece y ahí no se encuentra nada.
+- **[SI]** Una sección nueva dice cada cuánto se usa antes de tener una opción en el menú.
+- **[SI]** «Administración» es la del sistema informático, no la de las personas. Sus pestañas: General · Roles ·
+  Actividad · Claves de servicios · Procesos · Sugerencias.
+- **[OK]** En el celular, cinco pestañas o más van en renglones de tres.
+
 ## Orden de «Más»
-- **[OK]** Los ítems de «Más» van por cuánto se usan: Clientes, Costos fijos, Recibos de sueldo, Reportes, Anomalías,
-  Administración, Configuración y Sugerencias. Costos fijos tiene ícono propio (calendario), distinto del de Ventas del día y caja.
+- **[SI]** Los ítems de «Más» son seis y van por cuánto se usan: Clientes, Costos (Costos fijos y Recibos de sueldo),
+  Reportes, Anomalías, Administración y Configuración.
+- **[OK]** Costos tiene ícono propio (calendario), distinto del de Ventas del día y caja.
 
 
 ## Nombres de las pestañas
@@ -529,7 +538,8 @@
 ## Recibos de sueldo
 Imágenes aprobadas: [referencias/recibos-de-sueldo](referencias/README.md). Los importes del ejemplo no son la referencia: los da el
 cálculo.
-- **[SI]** Cuatro pestañas: Recibos, Empleados, Comercio y Escala. La sección se abre **con los importes ocultos**; la hoja
+- **[SI]** Es una pestaña de «Costos», al lado de Costos fijos, con cuatro propias debajo: Recibos, Empleados, Comercio y
+  Escala. Recibos de sueldo se abre **con los importes ocultos**; la hoja
   del recibo se difumina entera.
 - **[SI]** Historial: buscador, filtros por estado con cuántos hay, y una pastilla por estado. «Falta la firma» va en
   ámbar.

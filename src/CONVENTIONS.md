@@ -365,7 +365,8 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 6. **The menu entry** (`app/menu.ts`): `permissions`, the ones its screen's `GET` asks for (`[]`: anyone). Without it the
    type check fails; an id that is not in the catalogue, or a screen of permisos.md that no entry opens:
    `app/menu.test.ts`. The menu, the first screen and «No tenés permiso para ver esta pantalla.» follow from it; a
-   screen opened from a list (`parent`) takes its list's.
+   screen opened from a list (`parent`) takes its list's. What is used now and then is a tab of its section, not an
+   entry of the menu (docs/ux/lineamientos.md «Qué va en el menú»): the system's, one line in `app/administrationSection.ts`.
 7. **One `canDo(id)` per action** (`@domain/Access/canDo`), where the action is drawn: without the permission it is
    not drawn, never disabled (a domain piece checks its own action once, for every screen). A link or a «Ver» to
    another screen asks for that screen's permission. A rule in a store's `.ts` gets its case in the store's test, with

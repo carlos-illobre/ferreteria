@@ -4,11 +4,18 @@ import type { ComponentChildren, ComponentType } from "preact";
 import type { IconName } from "../ui/Icon/Icon";
 import type { MenuItem } from "../ui/Menu/Menu";
 
-export type MenuTab<T extends object = object> = {
+interface TabLook {
   id: string;
   name: string;
   count?: number | undefined;
-} & T;
+}
+
+// What an entry opens: what its tabs open, or, without tabs, itself: a screen, with its own T.
+type Opens<T extends object, Tab> = ({ tabs: Tab[] } & { [K in keyof T]?: never }) | ({ tabs?: never } & T);
+
+// A tab is a screen, or holds screens of its own, shown as a second row of tabs.
+export type MenuLeaf<T extends object = object> = TabLook & T;
+export type MenuTab<T extends object = object> = TabLook & Opens<T, MenuLeaf<T>>;
 
 // How a section looks: its name, icon and key, its badge, and whether it goes in «Más».
 interface SectionLook {
@@ -23,9 +30,7 @@ interface SectionLook {
   isUnlisted?: boolean;
 }
 
-// A section with tabs opens what its tabs open; one without tabs is a screen, with its own T.
-export type MenuSection<T extends object = object> = SectionLook &
-  (({ tabs: MenuTab<T>[] } & { [K in keyof T]?: never }) | ({ tabs?: never } & T));
+export type MenuSection<T extends object = object> = SectionLook & Opens<T, MenuTab<T>>;
 
 export interface FrameScreen {
   id: string;

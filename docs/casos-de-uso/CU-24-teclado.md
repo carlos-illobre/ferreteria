@@ -21,7 +21,7 @@ RF-TE-01 a 19 y 29; la parte B (atajos), RF-TE-20 a 28; los módulos, RF-TE-30 a
 ### Flujo — cambiar de pantalla
 1. Alt + 0 lleva la marca al menú, con las letras a la vista. V abre Vender; también sirven ↑, ↓ y Enter.
 2. En la sección nueva, el cursor va a su buscador, si tiene.
-3. Alt + 1 a Alt + 4 abren las pestañas de la sección.
+3. Alt + 1 a Alt + 6 abren las pestañas de la sección.
 - **Sin Alt + 0:** ← desde el buscador vacío lleva a las pestañas y, desde la primera, al menú.
 - **Esc en el menú:** la marca se va y el cursor vuelve a su caja.
 
