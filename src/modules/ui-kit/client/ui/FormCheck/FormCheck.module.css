@@ -1,0 +1,25 @@
+@layer components {
+  .body {
+    min-width: 0;
+  }
+  /* In the room the foot leaves before the button; on the phone, a row of its own over the buttons. */
+  .line {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: right;
+    color: var(--error-text);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 650;
+  }
+  .line:empty {
+    display: none;
+  }
+  @media (max-width: 899px) {
+    .line {
+      flex: 1 0 100%;
+      order: -1;
+      text-align: center;
+    }
+  }
+}
