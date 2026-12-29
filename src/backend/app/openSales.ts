@@ -10,6 +10,8 @@ export interface OpenSaleLine {
   quantityMilli: number;
   unitPriceE4: number;
   unitCostE4: number;
+  // The supplier's discount that cost has, in hundredths of a percent; null: only the product's own.
+  costDiscountE2: number | null;
   markupE2: number | null;
   isManualPrice: boolean;
 }
@@ -43,7 +45,7 @@ const linesOf = (db: Db, saleIds: string[]) =>
   db
     .selectFrom("sale_line")
     .select(["sale_id", "product_id", "quantity_milli", "unit_price_e4", "unit_cost_e4", "markup_e2"])
-    .select("is_manual_price")
+    .select(["is_manual_price", "supplier_discount_e2", "cost_discount_e2"])
     .where("sale_id", "in", saleIds)
     .orderBy("sale_id")
     .orderBy("position")
@@ -74,6 +76,8 @@ export const openSales = async (db: Db, customerId: string | null): Promise<Open
         quantityMilli: line.quantity_milli,
         unitPriceE4: line.unit_price_e4,
         unitCostE4: line.unit_cost_e4,
+        // Recorded before the usual one was kept: the one that came.
+        costDiscountE2: line.cost_discount_e2 ?? line.supplier_discount_e2,
         markupE2: line.markup_e2,
         isManualPrice: line.is_manual_price === 1,
       })),

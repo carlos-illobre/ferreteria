@@ -37,6 +37,8 @@ export interface SellTables {
     is_manual_price: 0 | 1;
     // The supplier's last order discount applied with one tap (RF-PR-08).
     supplier_discount_e2: number | null;
+    // The one unit_cost_e4 has: the supplier's usual one (RF-PR-14); null: none came, or a line from before it was kept.
+    cost_discount_e2: number | null;
   };
   // RF-PR-05, RF-PR-10: shown as the reference price in the product's next sales, with who typed it.
   manual_price: {

@@ -5,7 +5,7 @@ import type { Transaction } from "kysely";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import type { Database } from "@backend/db/schema";
 import { manualPriceDeviation } from "@shared/sell/manualPriceDeviation";
-import { discountCheck } from "./discountCheck";
+import type { DiscountCheck } from "./discountCheck";
 import { isBelowCost } from "./isBelowCost";
 import type { PricedLine } from "./pricedLines";
 import type { SellParams } from "./sellParams";
@@ -13,6 +13,7 @@ import type { SellParams } from "./sellParams";
 export interface SaleLineFacts {
   lineId: string;
   priced: PricedLine;
+  check: DiscountCheck;
   // What the whole sale was charged.
   total: number;
 }
@@ -41,14 +42,13 @@ const costAnomalies = async (
   origin: SaleOrigin,
 ): Promise<void> => {
   const { priced, total } = facts;
-  const { manualPriceThreshold, belowCost } = origin.params;
+  const { cost, far } = facts.check;
   const common = commonOf(facts, origin);
   const productId = priced.product.id;
-  const { cost, far } = await discountCheck(trx, priced, manualPriceThreshold);
   if (far) await openAnomaly(trx, { ...common, type: "supplierDiscount", data: { productId, ...far } });
   // A sale of $ 0 is told whatever the threshold: nothing was charged for the line.
   const unitPrice = total === 0 ? 0 : priced.unitPrice;
-  if (total === 0 || isBelowCost(unitPrice, cost, belowCost))
+  if (total === 0 || isBelowCost(unitPrice, cost, origin.params.belowCost))
     await openAnomaly(trx, { ...common, type: "belowCost", data: { productId, unitPrice, cost } });
 };
 
