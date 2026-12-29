@@ -35,10 +35,14 @@ test("an answer asked for before the change and late does not undo it, and the n
   // The screen asks for the keys, and so does the keyboard, which is loaded here once the screen is open: its answer, asked
   // for before the change, comes after it.
   const screen = page.getByRole("button", { name: "Cambiar la tecla de «Cobrar»" });
-  await page.route("**/KeyboardLayer-*.js", async (route) => {
-    await screen.waitFor();
-    await route.continue();
-  });
+  await page.route(
+    "**/KeyboardLayer-*.js",
+    async (route) => {
+      await screen.waitFor();
+      await route.continue();
+    },
+    { times: 1 },
+  );
   const late: (() => Promise<void>)[] = [];
   let asked = 0;
   await page.route(`**${PATH}`, async (route) => {
