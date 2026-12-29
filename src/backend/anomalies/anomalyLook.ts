@@ -32,7 +32,10 @@ export interface LookFacts {
   now: Date;
 }
 
-export type AnomalyLook = Pick<Anomaly, "kind" | "title" | "what" | "detail" | "fix" | "alt" | "origin">;
+export type AnomalyLook = Pick<
+  Anomaly,
+  "kind" | "title" | "what" | "detail" | "fix" | "alt" | "origin" | "seen"
+>;
 export type Look = (facts: LookFacts) => AnomalyLook;
 
 // Without a one-tap way it is only marked reviewed, with a comment; the other button goes to the operation.

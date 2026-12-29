@@ -16,8 +16,9 @@ export const offlineAnomalies: Anomaly[] = [
       facts: [
         ["Hecha", "Hoy, 11:05"],
         ["Llegó", "Hoy, 11:19"],
-        ["Tarugo nylon 8 mm con tope x 100", "$ 4.500"],
-        ["Cinta aisladora 10 m", "$ 2.500"],
+        ["Cliente", "Constructora Los Álamos"],
+        ["Tarugo nylon 8 mm con tope x 100", "3 un. · $ 4.500"],
+        ["Cinta aisladora 10 m", "1 un. · $ 2.500"],
       ],
     },
     fix: "Registrar igual",

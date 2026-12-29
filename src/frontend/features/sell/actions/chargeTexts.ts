@@ -1,11 +1,6 @@
 // What the person hears of a charge: done, undone, or not saved.
 import type { SendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
-
-export interface FailedCharge {
-  money: string;
-  text: string;
-  kind: string;
-}
+import type { FailedCharge } from "./takenSale";
 
 type ChargeTexts = Omit<SendWithUndo, "send" | "undo"> & { toast: { undoneText: string } };
 

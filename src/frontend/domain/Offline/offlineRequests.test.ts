@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { http } from "@lib/http/http";
 import { HttpError } from "@lib/http/HttpError";
 import { offlineRequests } from "./offlineRequests";
+import { serverContact } from "./serverContact";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -50,4 +51,15 @@ it("one that never answers does not keep the others waiting", async () => {
   const sending = offlineRequests.send(entry);
   await vi.advanceTimersByTimeAsync(15_000);
   expect(await sending).toBeNull();
+  // V-2: it counts as a cut, so the next answer of the server sends it again.
+  expect(serverContact.isCut.value).toBe(true);
+});
+
+it("V-2: one that was answered in time is no cut later", async () => {
+  vi.useFakeTimers();
+  serverContact.onAnswer(null);
+  vi.spyOn(http, "post").mockResolvedValue({ result: "recorded" });
+  await offlineRequests.send(entry);
+  await vi.advanceTimersByTimeAsync(20_000);
+  expect(serverContact.isCut.value).toBe(false);
 });

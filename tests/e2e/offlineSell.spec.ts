@@ -129,3 +129,19 @@ test("RF-SC-03 RF-SC-13: apagar la función con una guardada: esa sale una vez, 
   expect(await kept(page, "entries")).toBe(0);
   expect(await newOnes(page)).toBe(2);
 });
+
+test("V-2 RF-SC-17: un envío que nunca contesta vuelve a salir con el próximo pedido de cualquier pantalla", async () => {
+  await opens();
+  let isHung = false;
+  await computer.context.route("**/api/offline/send", async (route) => {
+    if (isHung) return route.continue();
+    isHung = true;
+  });
+  await charges(page);
+  await expect.poll(() => isHung, { timeout: 15_000 }).toBe(true);
+  // Past the longest a send is waited for.
+  await page.waitForTimeout(16_000);
+  expect(await kept(page, "entries")).toBe(1);
+  await page.getByRole("button", { name: "Ventas del día y caja" }).click();
+  await allSent(page, 1);
+});

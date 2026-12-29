@@ -119,3 +119,35 @@ describe("the prices before keeping it", () => {
     serverContact.onAnswer(null);
   });
 });
+
+describe("a sale that changes while it is written", () => {
+  const changesWhile = async (): Promise<SellStore> => {
+    serverContact.onSilence();
+    vi.mocked(offlineSales.add).mockImplementationOnce(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      return true;
+    });
+    const store = await loadedSell();
+    const charging = store.charge();
+    await vi.advanceTimersByTimeAsync(1000);
+    store.lines.value = store.lines.value.map((line) => ({ ...line, quantity: line.quantity + 1 }));
+    await vi.advanceTimersByTimeAsync(1000);
+    await charging;
+    return store;
+  };
+
+  it("RF-SC-07: what was written is undone, and it stays on the screen", async () => {
+    const store = await changesWhile();
+    const [id] = vi.mocked(offlineSales.add).mock.calls[0] as [string, unknown];
+    expect(offlineSales.undo).toHaveBeenCalledWith(id);
+    expect(offlineSales.finish).not.toHaveBeenCalled();
+    expect(store.lines.value.length).toBeGreaterThan(0);
+    expect(texts()).toEqual(["La venta cambió mientras se cobraba: tocá «Cobrar» otra vez"]);
+  });
+
+  it("one that already went is charged: never twice", async () => {
+    vi.mocked(offlineSales.undo).mockResolvedValueOnce(false);
+    const store = await changesWhile();
+    expect([store.lines.value, texts()]).toEqual([[], ["Cobrado · $ 95.000"]]);
+  });
+});

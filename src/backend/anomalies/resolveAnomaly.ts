@@ -16,7 +16,7 @@ import type { AnomalyResolved, ResolveAnomaly } from "@shared/anomalies/types";
 import { anomalyFacts } from "./anomalyFacts";
 import { MARK_REVIEWED } from "./anomalyLook";
 import { anomalyLooks, type ShownKind } from "./anomalyLooks";
-import { anomalyWays, type Done, type Open } from "./anomalyWays";
+import { anomalyWay, type Done, type Open } from "./anomalyWays";
 import { reviewableAnomaly } from "./reviewableAnomaly";
 import { stillStopped } from "./stillStopped";
 
@@ -69,12 +69,12 @@ export const resolveAnomaly = async (c: Context<AppEnv>, body: ResolveAnomaly): 
   const anomaly = await openAnomaly(c, body.id);
   const label = await wayLabel(db, anomaly, { way: body.way, now });
   checkWay(anomaly, { way: body.way, comment: body.comment, label });
-  const way = anomalyWays[`${anomaly.type}:${label}`] ?? anomalyWays[label];
+  const way = anomalyWay(anomaly, label);
   const done = await db
     .transaction()
     .execute(async (trx): Promise<Done> => {
       await markReviewed(trx, anomalySetup, { id: anomaly.id, comment: body.comment || label, viewer, now });
-      return way?.(trx, { anomaly, userId, now, productId: body.productId }) ?? {};
+      return way?.(trx, { anomaly, userId, now, productId: body.productId, seen: body.seen }) ?? {};
     })
     .catch((error: unknown) => stillStopped(db, anomaly, error));
   if (done.doneAt) c.set("actedAt", done.doneAt);

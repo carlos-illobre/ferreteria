@@ -2,31 +2,31 @@
 // server once its «Deshacer» is over. false: nothing was kept, and the sale stays on the screen.
 import { soldHere } from "@domain/DeviceCatalog/soldHere";
 import { offlineHours } from "@domain/Offline/offlineHours";
-import { offlineSales, type OfflineSale } from "@domain/Offline/offlineSales";
+import { offlineSales } from "@domain/Offline/offlineSales";
 import { serverContact } from "@domain/Offline/serverContact";
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
-import type { ChargeSale } from "@shared/sell/types";
 import type { Sell } from "../createSell";
-import { chargeTexts, type FailedCharge } from "./chargeTexts";
+import { chargeTexts } from "./chargeTexts";
 import { freeScreen } from "./freeScreen";
+import { isStillIt, sayItChanged, type TakenSale } from "./takenSale";
 
 const refuse = (text: string): false => {
   showToast({ text, icon: "circle-alert" });
   return false;
 };
 
-const saleOf = (store: Sell, sale: ChargeSale): OfflineSale => ({
-  ...sale,
-  surcharge: store.payment.value.surcharge,
-  total: store.total.value,
-});
-
-export const keepCharge = async (store: Sell, sale: ChargeSale, failed: FailedCharge): Promise<boolean> => {
+export const keepCharge = async (store: Sell, taken: TakenSale): Promise<boolean> => {
+  const { sale, surcharge, total, failed } = taken;
   if (serverContact.isTooLong(offlineHours)) return refuse("Pasaron 12 horas sin internet: anotala en papel");
   const id = crypto.randomUUID();
-  if (!(await offlineSales.add(id, saleOf(store, sale))))
+  if (!(await offlineSales.add(id, { ...sale, surcharge, total })))
     return refuse("No se pudo guardar: anotala en papel");
+  // It changed while it was written. One that already went stays charged.
+  if (!isStillIt(store, taken) && (await offlineSales.undo(id))) {
+    sayItChanged();
+    return false;
+  }
   const putBack = freeScreen(store);
   soldHere(sale.lines, 1);
   const { toast, ...texts } = chargeTexts(failed);

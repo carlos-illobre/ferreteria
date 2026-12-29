@@ -3,6 +3,7 @@ import { http } from "@lib/http/http";
 import { HttpError } from "@lib/http/HttpError";
 import type { DeviceKey, QueueAnswer, SealedEntry } from "@modules/offline-queue/shared/types";
 import type { SellScreenData } from "@shared/sell/types";
+import { serverContact } from "./serverContact";
 
 // One that never answers would keep every tab waiting for its turn.
 const sendMs = 15_000;
@@ -12,7 +13,17 @@ const sendMs = 15_000;
 const isItsOwn = (error: unknown): boolean =>
   !(error instanceof HttpError) || [400, 413, 500].includes(error.status);
 
-const noAnswer = (): Promise<null> => new Promise((resolve) => setTimeout(() => resolve(null), sendMs));
+// It counts as a cut: the next answer of the server, whatever was asked, sends what waits.
+const orNoAnswer = <T>(asked: Promise<T>): Promise<T | null> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const silence = new Promise<null>((resolve) => {
+    timer = setTimeout(() => {
+      serverContact.onSilence();
+      resolve(null);
+    }, sendMs);
+  });
+  return Promise.race([asked, silence]).finally(() => clearTimeout(timer));
+};
 
 const post = async ({ keyId, position, iv, sealed }: SealedEntry): Promise<QueueAnswer | null> => {
   try {
@@ -27,7 +38,7 @@ export const offlineRequests = {
   key: (): Promise<DeviceKey> => http.get("/api/offline/key"),
   sell: (): Promise<SellScreenData> => http.get("/api/sell/sell"),
   // Each try with its own Idempotency-Key: what makes it one is its place, not a memory of 24 hours.
-  send: (entry: SealedEntry): Promise<QueueAnswer | null> => Promise.race([post(entry), noAnswer()]),
+  send: (entry: SealedEntry): Promise<QueueAnswer | null> => orNoAnswer(post(entry)),
   close: async (keyIds: string[]): Promise<void> => {
     await http.post("/api/offline/close", { keyIds });
   },
