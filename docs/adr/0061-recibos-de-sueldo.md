@@ -70,7 +70,8 @@ src/modules/payslip/
 - **Las propuestas no se guardan:** se calculan con el paquete del convenio y lo que ya se sabe. Confirmar guarda lo que la persona
   vio. Así una propuesta nunca queda vieja.
 - **«Lo que falta completar» se calcula** de esa tabla, de las propuestas y de lo que pide cada caso. No se guarda: no puede quedar
-  distinta. Con un solo dato sin confirmar, `requireSettled` rechaza aprobar y emitir.
+  distinta. Con un solo dato sin confirmar, `requireSettled` rechaza aprobar y emitir; también si falta
+  un importe del mes, si hay un dato imposible o si el neto es negativo.
 - Desde un mes con recibo emitido se rechaza el cambio.
 - **La escala** es del convenio, con todos sus meses, y se confirma entera (`payslip_scale`). Sin escala para el mes, falta (RF-RS-22).
 - **La hoja se escribe desde los renglones calculados** (`sheetOf`): nadie vuelve a tipear una base ni un importe.

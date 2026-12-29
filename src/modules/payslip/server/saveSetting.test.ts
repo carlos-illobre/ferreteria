@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { calculate } from "../shared/calculate";
 import type { MonthNews } from "../shared/monthTypes";
+import type { AskedMonth } from "../shared/settleMonth";
 import { factoryScale } from "../shared/scaleContent";
 import type { Contents, SettingId } from "../shared/settings";
 import { settledMonthOf } from "./settledMonthOf";
@@ -21,8 +22,7 @@ describe("what the accountant fills in", () => {
     const db = await payrollDb({ isSettled: true });
     const settled = await settledMonthOf(db, "ana", inDecember);
     expect(settled.pending).toEqual([]);
-    expect(requireSettled(settled)).toBe(settled);
-    expect(calculate(settled.facts).lines).not.toBeNull();
+    expect(requireSettled(settled)).toEqual(calculate(settled.facts).lines);
     expect(await listPending(db, "2026-12")).toEqual([]);
   });
 
@@ -33,6 +33,24 @@ describe("what the accountant fills in", () => {
     expect(calculate(settled.facts).lines).not.toBeNull();
     expect(await refusal(Promise.resolve().then(() => requireSettled(settled)))).toBe("409 payslip_pending");
   });
+
+  it.each<[string, string, { more?: Partial<AskedMonth>; changes?: [SettingId, unknown][] }]>([
+    ["an amount of the month nobody wrote", "payslip_pending", { changes: [["collectsMoney", true]] }],
+    ["the income tax nobody wrote", "payslip_pending", { changes: [["incomeTaxFrom", 1]] }],
+    ["more absences than days", "payslip_impossible", { more: { news: { ...news, absences: 31 } } }],
+    ["a net below zero", "payslip_net_below_zero", { changes: [["hours", { hours: 2, fullWeek: 48 }]] }],
+  ])(
+    "RF-RS-04 RF-RS-65: with everything confirmed, %s stops it too",
+    async (_, code, { more, changes = [] }) => {
+      const db = await payrollDb({ isSettled: true });
+      for (const [setting, content] of changes) {
+        await confirm(db, [setting, content as Contents[SettingId]], { seen: 1 });
+      }
+      const settled = await settledMonthOf(db, "ana", { ...inDecember, ...more });
+      expect(settled.pending).toEqual([]);
+      expect(await refusal(Promise.resolve().then(() => requireSettled(settled)))).toBe(`409 ${code}`);
+    },
+  );
 
   it("RF-RS-61: says what is missing, whose it is, and once for each owner", async () => {
     const db = await payrollDb();

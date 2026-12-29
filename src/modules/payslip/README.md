@@ -45,7 +45,9 @@ rounded lines and is never rounded again.
 - `employerProposals`: what comes proposed for a business; what has no proposal is missing until someone fills it in.
 
 - `settleMonth(record, asked)`: a month's facts from what is stored, the pay agreed, and what is `pending`. The draft is worked out
-  with what is only proposed. `requireSettled` (`server/`) refuses while anything is pending: approving and issuing go through it.
+  with what is only proposed. `requireSettled` (`server/`) gives the
+  lines, or refuses: with anything pending, an amount of the month missing, impossible facts or a net below zero. Approving and
+  issuing go through it.
 - `settings` and `proposeSetting`: every datum the accountant fills in, whose it is, what it takes and what comes proposed.
 - `saveBusiness`, `saveLogo`, `saveEmployee`, `saveSetting`, `saveScale` (`server/`): they take the host's open transaction, who acts
   and when, and the version on the screen (`seen`); with another one, 409. `readBusinesses`, `readEmployees`,

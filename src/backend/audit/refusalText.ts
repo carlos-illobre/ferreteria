@@ -105,6 +105,8 @@ const texts: Readonly<Record<string, string>> = {
   payslip_logo_refused: "El logo no se podía usar.",
   payslip_month_issued: "Ese mes ya tenía un recibo emitido.",
   payslip_pending: "Faltaba completar o confirmar algún dato.",
+  payslip_impossible: "Algún dato del mes no podía ser cierto.",
+  payslip_net_below_zero: "Los descuentos eran más que el sueldo.",
   // Procesos.
   diagram_changed: "Otra persona guardó el diagrama mientras tanto.",
   diagram_name_taken: "Ya había otro diagrama con ese nombre.",

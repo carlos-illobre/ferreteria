@@ -9,4 +9,14 @@ const invalid = (): PayslipError =>
 const taxIdTaken = (): PayslipError =>
   new PayslipError(409, "payslip_tax_id_taken", "Another one already has that tax id.");
 
-export const payslipRefusals = { notFound, changed, invalid, taxIdTaken };
+const pending = (): PayslipError =>
+  new PayslipError(409, "payslip_pending", "Something is still missing or not confirmed.");
+const impossible = (): PayslipError =>
+  new PayslipError(409, "payslip_impossible", "Something in the month cannot be true.");
+const belowZero = (): PayslipError =>
+  new PayslipError(409, "payslip_net_below_zero", "The deductions are more than the pay.");
+
+export const payslipRefusals = {
+  ...{ notFound, changed, invalid, taxIdTaken },
+  ...{ pending, impossible, belowZero },
+};
