@@ -20,6 +20,7 @@ const line = (date: string, quantity: number): AccountLine => ({
   takenPrice: 100,
   markup: 50,
   manualPrice: null,
+  discount: null,
   costRise: 0,
 });
 // Oldest last, as the account stores them.

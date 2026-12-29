@@ -18,6 +18,7 @@ const line = (date: string): AccountLine => ({
   takenPrice: 100,
   markup: 0,
   manualPrice: null,
+  discount: null,
   costRise: 0,
 });
 const earlier = {

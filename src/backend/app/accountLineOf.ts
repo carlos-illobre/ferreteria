@@ -22,6 +22,8 @@ export const accountLineOf = (sale: OpenSale, line: OpenSaleLine, product: Accou
     quantity: line.quantityMilli / 1000,
     takenPrice,
     markup: (line.markupE2 ?? 0) / 100,
+    // Offered and accepted: it stays whatever is ordered later. None: the product's own, as today (RF-PR-08).
+    discount: line.isDiscountAccepted ? fromE2(line.costDiscountE2) : null,
     manualPrice: line.isManualPrice ? takenPrice : null,
     costRise: costRiseOf(line, product),
   };

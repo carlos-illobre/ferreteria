@@ -38,6 +38,8 @@ export interface AccountLine {
   takenPrice: number;
   // The markup of that sale.
   markup: number;
+  // The supplier's discount of that sale, in %, accepted in Vender (RF-PR-08): it stays; null: the product's own.
+  discount: number | null;
   // A sale with a manual price: that price and how much the cost rose since (RF-CC-04 [OK]).
   manualPrice: number | null;
   costRise: number;

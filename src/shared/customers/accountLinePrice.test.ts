@@ -12,6 +12,7 @@ const line: AccountLine = {
   takenPrice: 900,
   markup: 50,
   manualPrice: null,
+  discount: null,
   costRise: 0,
 };
 
@@ -23,7 +24,18 @@ describe("accountLinePrice", () => {
       { ...line, manualPrice: 1000, costRise: 15 },
       1150,
     ],
+    [
+      "RF-CC-04, RF-PR-08: the discount accepted in the sale stays, whatever was ordered later",
+      { ...line, discount: 50 },
+      750,
+    ],
   ])("%s", (_, accountLine, expected) => {
     expect(accountLinePrice(accountLine, product)).toBeCloseTo(expected);
+  });
+
+  it("RF-CC-04: without an order of its own, the supplier's discount of the sale stays", () => {
+    const unordered = { ...product, lastOrderDiscount: null };
+    expect(accountLinePrice({ ...line, discount: 10 }, unordered)).toBeCloseTo(1350);
+    expect(accountLinePrice(line, unordered)).toBeCloseTo(1500);
   });
 });
