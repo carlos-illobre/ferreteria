@@ -12,7 +12,7 @@ const percentSchema = v.pipe(v.number(), v.minValue(0), v.maxValue(10_000));
 const chargeLineSchema = v.object({
   productId: idSchema,
   // RF-VE-07: decimals for fractional products, in thousandths at most (quantity_milli).
-  quantity: v.pipe(v.number(), v.gtValue(0), v.maxValue(1e6)),
+  quantity: v.pipe(v.number(), v.minValue(0.001), v.maxValue(1e6)),
   markup: v.nullable(percentSchema),
   manualPrice: v.nullable(v.pipe(amountSchema, v.gtValue(0))),
   supplierDiscount: v.nullable(v.pipe(v.number(), v.minValue(0), v.maxValue(100))),

@@ -152,6 +152,7 @@ describe("charging a sale", () => {
   it.each([
     ["no lines", { lines: [] }],
     ["a quantity of 0", { lines: [line(ids.wrench, { quantity: 0 })] }],
+    ["less than a thousandth of a unit (RF-VE-07)", { lines: [line(ids.wrench, { quantity: 0.0004 })] }],
     ["an unknown payment method", { paymentMethod: "cheque" }],
     ["an invoice C", { invoiceType: "C" }],
   ])("CU-09: a sale with %s is rejected with 400", async (_, change) => {
