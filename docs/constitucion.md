@@ -117,15 +117,15 @@ decisiones al usuario.
 ## Artículo 8 — Flujo de trabajo
 
 8.1. `main` es el único ambiente (pruebas) y la rama por defecto.
-8.2. Los agentes trabajan en su copia local y suben **directo a `main`**, sin branches ni pull
-requests, en commits chicos que dejan `main` funcionando.
-8.3. Antes de subir, el agente trae lo último de `main` y corre los chequeos locales y las pruebas de
-lo que cambió. El servidor se actualiza **solo si la revisión automática de GitHub pasa entera**. Si
-falla, corregirla va antes que cualquier otra tarea.
-8.4. Lo que toca **plata, permisos o datos privados** lo revisa otro agente **antes** de subirse. El
-agente le cuenta al responsable, en palabras, lo que cambió en pantalla, y le consulta antes lo que
-cambia el sistema.
-8.5. `proceso-sdd/` lo escribe solo el agente que habla con el responsable.
+8.2. Cada **tarea** tiene su **branch** con nombre descriptivo (`docs/...`, `feat/...`,
+`fix/...`). Mientras se trabaja se hacen **commits chicos** en ese branch; el branch
+puede crecer si sus commits están bien divididos.
+8.3. El **pull request** se crea **solo cuando la tarea del branch está terminada**: el responsable
+revisa el estado final del branch en el PR. El agente avisa cada PR creado.
+8.4. Tras aprobar un PR, el responsable lo mergea a `main` y **borra el branch**. Nunca se sigue
+trabajando en un branch con PR abierto o mergeado: el trabajo nuevo va en un branch nuevo desde `main`.
+8.5. Excepción: los cambios en `proceso-sdd/` no necesitan revisión; se suben **directo a `main`**,
+sin branch ni PR.
 8.6. Cuando una tarea agrega una **librería nueva**, el agente revisa su **licencia**. Si pone
 condiciones para usar o vender el producto, no se descarta por eso: se le informan al responsable
 las condiciones para cumplirla, incluida la opción de comprar una licencia, y el responsable decide.
