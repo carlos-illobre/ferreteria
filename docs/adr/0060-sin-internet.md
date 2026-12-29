@@ -52,7 +52,8 @@ Con la función desactivada (RF-SC-03), cobrar es lo de hoy.
 - **Copia para abrir sin red,** cifrada con la misma llave: quién está adentro, sus permisos, los medios de pago y los
   parámetros del precio. **Sin clientes** en la etapa 1. Si no abre, no hay nadie adentro: no se vende. Se rehace al entrar,
   cuando cambian los permisos y al abrir Vender; quien ya no puede vender la pierde. Cualquier respuesta del servidor,
-  también un rechazo, vale más que la copia.
+  también un rechazo, vale más que la copia: si dice que la sesión terminó, la llave y la copia se borran, y queda solo lo
+  que falta mandar. Pasadas las 12 horas del último contacto, o si no se sabe cuándo fue, tampoco abre.
 - **Lo que hay en el disco pudo cambiarlo cualquiera en ese navegador:** se comprueba al leer. Lo que no es una entrada, o
   no abre, se aparta, se cuenta y no frena a las demás; las fallas se cuentan en memoria. Lo que pasa del tamaño que
   acepta el servidor no se guarda, y lo dice.

@@ -1,6 +1,7 @@
 // RF-SC-04, RF-SC-10, RF-SC-21 (ADR-0060 §2, §3): what the device keeps to open without the server, and forgets.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { accountOf, newDevice, openPage, sellOf } from "./offlineTestDevice";
+import { openQueueDb, settled, written } from "@modules/offline-queue/client/queueDb";
+import { accountOf, newDevice, newTab, openPage, sellOf } from "./offlineTestDevice";
 
 const tabKey = `${import.meta.env.BASE_URL}|ferrebress-queue-key`;
 const keyInTab = (): string | null => sessionStorage.getItem(tabKey);
@@ -25,7 +26,8 @@ describe("the copy to open without the server", () => {
 
   it("RF-SC-21: another tab, without this sign-in's key, opens nothing", async () => {
     await (await openPage()).offlineDevice.keep(accountOf("s1"));
-    const other = await openPage({ isAnotherTab: true });
+    newTab();
+    const other = await openPage();
     expect(await other.offlineDevice.read()).toBeNull();
   });
 
@@ -47,6 +49,35 @@ describe("the copy to open without the server", () => {
     await offlineDevice.keepSell(sellOf(500));
     expect((await offlineDevice.read())?.sell).toEqual({ ...sellOf(500), customers: [] });
   });
+});
+
+it("O-2: 12 hours after the server's last answer it opens nothing, nor without knowing when it was", async () => {
+  const hour = 60 * 60 * 1000;
+  vi.useFakeTimers({ toFake: ["Date"] });
+  await (await openPage()).offlineDevice.keep(accountOf("s1"));
+  const opensAfter = async (hours: number): Promise<boolean> => {
+    vi.setSystemTime(Date.now() + hours * hour);
+    return (await (await openPage({ isHeard: false })).offlineDevice.read()) !== null;
+  };
+  expect(await opensAfter(11)).toBe(true);
+  expect(await opensAfter(1.1)).toBe(false);
+  sessionStorage.removeItem(`${import.meta.env.BASE_URL}|ferrebress-time`);
+  expect(await opensAfter(0)).toBe(false);
+  vi.useRealTimers();
+});
+
+it("O-1: what waits to be sent stays when the rest is forgotten", async () => {
+  const { offlineDevice } = await openPage();
+  await offlineDevice.keep(accountOf("s1"));
+  const db = await openQueueDb("ferrebress-queue");
+  await written(
+    db,
+    ["entries"],
+    async (transaction) => void transaction.objectStore("entries").add({ a: 1 }),
+  );
+  await offlineDevice.forget();
+  const count = (store: string) => settled(db.transaction(store).objectStore(store).count());
+  expect([await count("entries"), await count("halves"), await count("copies")]).toEqual([1, 0, 0]);
 });
 
 describe("what is not kept", () => {

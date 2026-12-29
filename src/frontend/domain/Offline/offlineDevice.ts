@@ -5,10 +5,12 @@ import type { SignedInAccount } from "@shared/login/types";
 import type { SellScreenData } from "@shared/sell/types";
 import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import { copyOf, offlineCopyVersion, type OfflineCopy } from "./offlineCopy";
+import { offlineHours } from "./offlineHours";
 import { offlineKeyValue } from "./offlineNames";
 import { offlineRequests } from "./offlineRequests";
 import { offlineSwitch } from "./offlineSwitch";
 import type { OfflineKit } from "./openKit";
+import { serverContact } from "./serverContact";
 
 let opened: Promise<OfflineKit> | null = null;
 
@@ -77,8 +79,10 @@ export const offlineDevice = {
   keepSell: async (sell: SellScreenData): Promise<void> => {
     if (offlineSwitch.isOn()) await keepSell(sell).catch(never);
   },
-  // null: nobody can be known without the server.
-  read: async (): Promise<OfflineCopy | null> => (offlineSwitch.isOn() ? read().catch(never) : null),
+  // The one way to it, for who is in and for Vender. null: nobody can be known without the server, nor for longer than the
+  // limit since its last answer (RF-SC-11): a tab put back days later, or that does not know since when, opens nothing.
+  read: async (): Promise<OfflineCopy | null> =>
+    offlineSwitch.isOn() && !serverContact.isTooLong(offlineHours) ? read().catch(never) : null,
   // Also with the function off: what it kept before goes.
   forget: async (): Promise<void> => {
     if (import.meta.env.VITE_OFFLINE === "1") await forget().catch(never);

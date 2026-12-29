@@ -1,7 +1,7 @@
 // RF-SC-04 RF-SC-06 RF-SC-10 RF-SC-21 CU-25 (ADR-0060 §2, §3, §7): with the function on in this device, Vender opens and prices
 // without the server, for whoever was in; nobody else, and nobody after «Salir». With the service worker, as published.
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { e2eOfflineSellerToken } from "./e2eSession";
+import { e2eNow, e2eOfflineSellerToken } from "./e2eSession";
 import { signedIn } from "./signedIn";
 import { versionsServer, type VersionsServer } from "./versionsServer";
 
@@ -103,4 +103,30 @@ test("RF-SC-21 RNF-29: después de «Salir» sin internet, en esa compu no se ve
   expect(await hasKept("copies")).toBe(false);
   await page.goto(`${site.origin}/sell`);
   await expect(search(page)).toHaveCount(0);
+});
+
+// Nobody is in: Ingreso, or the screen that could not load, but never Vender.
+const doesNotOpen = async (): Promise<void> => {
+  await page.goto(`${site.origin}/sell`);
+  const instead = page.getByText("Entrá con tu celular").or(page.getByRole("button", { name: "Reintentar" }));
+  await expect(instead.first()).toBeVisible({ timeout: 15_000 });
+  await expect(search(page)).toHaveCount(0);
+};
+
+test("O-1: una sesión que el servidor ya rechazó no vuelve a abrir cortando internet", async () => {
+  await readyToCut();
+  await context.clearCookies();
+  await doesNotOpen();
+  await expect.poll(() => hasKept("copies")).toBe(false);
+  await context.setOffline(true);
+  await doesNotOpen();
+});
+
+test("O-2: pasadas las 12 horas sin el servidor, la copia no abre", async () => {
+  await readyToCut();
+  await context.setOffline(true);
+  // The page closes and is put back three days later: while it is open, its stopwatch counts, not the clock.
+  await page.goto("about:blank");
+  await page.clock.setFixedTime(new Date(Date.parse(e2eNow) + 3 * 24 * 60 * 60 * 1000));
+  await doesNotOpen();
 });

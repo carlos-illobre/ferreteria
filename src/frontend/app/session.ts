@@ -19,6 +19,7 @@ import { accountNow, endSession } from "./accountNow";
 import { collectOwn } from "./collectOwn";
 import { findScreen } from "./findScreen";
 import { followAccount } from "./followAccount";
+import { forgetEnded } from "./forgetEnded";
 import { goHome } from "./goHome";
 import { isOut } from "./isOut";
 import type { UnsavedAct, UnsavedItem } from "./leaving";
@@ -146,6 +147,7 @@ const load = (): Promise<void> => {
     } catch (error) {
       if (before !== leavings) return;
       loading = null;
+      forgetEnded(error);
       if (isOut(error)) toIngreso();
       await openInCut(error, before);
     }

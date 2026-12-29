@@ -58,12 +58,16 @@ const newKey = async (): Promise<DeviceKey> => ({
   secret: base64url.encode(crypto.getRandomValues(new Uint8Array(32))),
 });
 
-// A page that opens on that device: the same tab reloaded, or another one, which starts with nothing of its own.
-export const openPage = async ({ isAnotherTab = false } = {}): Promise<TestPage> => {
+// Another tab, which starts with nothing of its own.
+export const newTab = (): void => void vi.stubGlobal("sessionStorage", storage());
+
+// A page that opens on that device, in the tab there is; the server answered it a moment ago, or not at all (isHeard: false).
+export const openPage = async ({ isHeard = true } = {}): Promise<TestPage> => {
   vi.resetModules();
-  if (isAnotherTab) vi.stubGlobal("sessionStorage", storage());
   const { offlineDevice } = await import("./offlineDevice");
   const { offlineRequests } = await import("./offlineRequests");
+  const { serverContact } = await import("./serverContact");
+  if (isHeard) serverContact.onAnswer(new Date().toUTCString());
   return {
     offlineDevice,
     key: vi.spyOn(offlineRequests, "key").mockImplementation(newKey),
