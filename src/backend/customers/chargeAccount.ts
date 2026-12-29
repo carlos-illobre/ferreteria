@@ -15,8 +15,8 @@ import { isMoreThanOwed } from "@shared/customers/isMoreThanOwed";
 import { isPurchasePaid } from "@shared/customers/isPurchasePaid";
 import type { ChargeAccount, CustomerAccount } from "@shared/customers/types";
 import { toCents } from "@shared/units/toCents";
-import { accountProducts } from "@backend/app/accountProducts";
 import { openSales } from "@backend/app/openSales";
+import { productsOfSales } from "@backend/app/productsOfSales";
 import { customerNotFound, readAccount } from "./readAccount";
 import { saleDebt } from "@backend/app/saleDebt";
 
@@ -36,9 +36,7 @@ const imputed = async (
   ).executeTakeFirst();
   if (!customer) throw customerNotFound();
   const sales = await openSales(trx, customerId);
-  const products = await accountProducts(trx, [
-    ...new Set(sales.flatMap(({ lines }) => lines.map((l) => l.productId))),
-  ]);
+  const products = await productsOfSales(trx, sales);
   const debts = sales.map((sale) => ({ saleId: sale.id, date: sale.day, debt: saleDebt(sale, products) }));
   const owed = sumBy(debts, ({ debt }) => debt);
   if (owed === 0) throw new ApiError(409, "nothing_owed", "The customer owes nothing.");

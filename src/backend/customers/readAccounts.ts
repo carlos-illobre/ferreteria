@@ -1,92 +1,67 @@
 // CU-14, RF-CC-02, RF-CC-04, RF-CC-05: the customers' accounts as Clientes and Cliente show them: what each took
-// on account and still owes, priced today, its payments and what its list row says. One customer's, or all.
+// on account and still owes, priced today, and what its list row says. One customer's, or all. Its payments, which only
+// its own screen shows, are apart (accountPayments): they grow with every one ever made (RNF-20).
 import type { Kysely, Selectable } from "kysely";
-import { accountLinesOf } from "@backend/app/accountLinesOf";
-import { accountProducts } from "@backend/app/accountProducts";
 import { businessDay } from "@backend/app/businessDay";
 import { fileUrl } from "@backend/app/fileUrl";
-import { openSales, type OpenSale } from "@backend/app/openSales";
+import { openAccounts, type OpenAccounts } from "@backend/app/openAccounts";
 import type { Database } from "@backend/db/schema";
-import { accountDebt } from "@shared/customers/accountDebt";
 import { initialsOf } from "@shared/customers/initialsOf";
 import type { AccountProduct, CustomerAccount } from "@shared/customers/types";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
-import { accountPayments, type PaymentOf } from "./accountPayments";
+import { lastDays, type LastDays } from "./lastDays";
 import { lastPurchaseText } from "./lastPurchaseText";
 import { owingDays } from "./owingDays";
 
-type Db = Kysely<Database>;
 type CustomerRow = Selectable<Database["customer"]>;
+export type AccountWithoutPayments = Omit<CustomerAccount, "payments">;
 
 export interface Accounts {
-  accounts: CustomerAccount[];
+  accounts: AccountWithoutPayments[];
   products: AccountProduct[];
 }
 
 interface Facts {
-  sales: OpenSale[];
-  payments: PaymentOf[];
-  products: AccountProduct[];
-  lastDays: Map<string, string>;
+  open: OpenAccounts["byCustomer"];
+  last: LastDays;
   today: string;
 }
 
-// RF-CC-02: the last day each customer bought, on account or not.
-const lastDaysOf = async (db: Db, customerId: string | null): Promise<Map<string, string>> => {
-  const rows = await db
-    .selectFrom("sale")
-    .select(["customer_id", "day"])
-    .where("voided_at", "is", null)
-    .where("customer_id", "is not", null)
-    .$if(customerId !== null, (query) => query.where("customer_id", "=", customerId))
-    .orderBy("day")
-    .$narrowType<{ customer_id: string }>()
-    .execute();
-  return new Map(rows.map(({ customer_id, day }) => [customer_id, day]));
-};
+const nothingOwed = { sales: [], lines: [], paidInPart: {}, debt: 0 };
 
-const accountOf = (row: CustomerRow, facts: Facts): CustomerAccount => {
-  const sales = facts.sales.filter(({ customerId }) => customerId === row.id);
-  const payments = facts.payments.filter(({ customerId }) => customerId === row.id);
-  const { lines, paidInPart } = accountLinesOf(sales, facts.products);
+const accountOf = (row: CustomerRow, { open, last, today }: Facts): AccountWithoutPayments => {
+  const { sales, lines, paidInPart, debt } = open.get(row.id) ?? nothingOwed;
   const fields = {
     ...{ name: row.name, description: row.description, logoUrl: fileUrl(row.logo_hash) },
     ...{ invoiceType: row.invoice_type, cuit: row.cuit, canUseAccount: row.can_use_account === 1 },
   };
-  const account: CustomerAccount = {
+  return {
     customer: {
-      ...{
-        ...fields,
-        id: row.id,
-        initials: initialsOf(row.name),
-        isBlocked: row.blocked_at !== null,
-        debt: 0,
-      },
-      lastPurchase: lastPurchaseText(facts.lastDays.get(row.id) ?? null, facts.today),
-      daysWithoutPaying: owingDays({ sales, payments, today: facts.today }),
+      ...{ ...fields, id: row.id, initials: initialsOf(row.name), isBlocked: row.blocked_at !== null, debt },
+      lastPurchase: lastPurchaseText(last.bought.get(row.id) ?? null, today),
+      daysWithoutPaying: owingDays({ oldest: sales[0]?.day, lastPaid: last.paid.get(row.id), today }),
     },
     lines,
-    payments: payments.map(({ date, amount, method, covered }) => ({ date, amount, method, covered })),
     paidInPart,
     blockedSince: row.blocked_at === null ? null : dayMonth(businessDay(new Date(row.blocked_at))),
   };
-  return { ...account, customer: { ...account.customer, debt: accountDebt(account, facts.products) } };
 };
 
-export const readAccounts = async (db: Db, now: Date, customerId: string | null): Promise<Accounts> => {
-  const [rows, sales, payments, lastDays] = await Promise.all([
+export const readAccounts = async (
+  db: Kysely<Database>,
+  now: Date,
+  customerId: string | null,
+): Promise<Accounts> => {
+  const [rows, { byCustomer, products }, last] = await Promise.all([
     db
       .selectFrom("customer")
       .selectAll()
       .$if(customerId !== null, (query) => query.where("id", "=", customerId))
       .orderBy("name")
       .execute(),
-    openSales(db, customerId),
-    accountPayments(db, customerId),
-    lastDaysOf(db, customerId),
+    openAccounts(db, customerId),
+    lastDays(db, customerId),
   ]);
-  const productIds = [...new Set(sales.flatMap(({ lines }) => lines.map(({ productId }) => productId)))];
-  const products = await accountProducts(db, productIds);
-  const facts = { sales, payments, products, lastDays, today: businessDay(now) };
+  const facts = { open: byCustomer, last, today: businessDay(now) };
   return { accounts: rows.map((row) => accountOf(row, facts)), products };
 };
