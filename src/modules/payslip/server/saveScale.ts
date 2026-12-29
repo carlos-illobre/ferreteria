@@ -4,12 +4,15 @@ import { scaleSchema } from "../shared/scaleContent";
 import { checked } from "./checked";
 import { payslipRefusals } from "./payslipRefusals";
 import type { PayslipWrite } from "./payslipWrite";
+import { type OpenMonths, requireOpen } from "./requireOpen";
 
 export const saveScale = async (
   { db, userId, now }: PayslipWrite,
   { seen, content }: { seen: number | null; content: unknown },
+  { openFrom }: OpenMonths,
 ): Promise<number> => {
   const scale = checked(scaleSchema, content);
+  requireOpen(scale.from, openFrom);
   const last = await db
     .selectFrom("payslip_scale")
     .select(({ fn }) => fn.max("version").as("version"))

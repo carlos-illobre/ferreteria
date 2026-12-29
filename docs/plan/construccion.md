@@ -3683,6 +3683,8 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 **RS7 · Los recibos y sus estados** (RF-RS-11 a RF-RS-13, RF-RS-25 a RF-RS-31, RF-RS-44, RF-RS-51; ADR-0061 §4) — L · pendiente
 - **Depende de:** RS6.
 - **Dueña de:** la tabla de recibos, los pasos de borrador a anulado, el número, la foto de lo emitido y la firma.
+- **Le pasa a RS6** el primer mes abierto (`openFrom`): el siguiente al **último** emitido, nunca el primer hueco; para un dato del
+  comercio o del convenio, el de todos los empleados.
 - **Pruebas:** cada paso que no corresponde se rechaza; dos emisiones a la vez dan un solo recibo vigente y números seguidos;
   la fecha la pone el servidor; un emitido no cambia al cambiar lo demás; el PDF que falla no emite.
 

@@ -56,13 +56,13 @@ describe("an employee", () => {
   ): Promise<number> => {
     const db = await payrollDb();
     const other = { ...employee, taxId: "20-00000002-8", ...changes };
-    return inWrite(db, (write) => saveEmployee(write, { id, seen, data: other }));
+    return inWrite(db, (write) => saveEmployee(write, { id, seen, data: other }, { openFrom: null }));
   };
 
   it("RF-RS-09 RF-RS-11: keeps their data and the day they left", async () => {
     const db = await payrollDb();
     const left = { ...employee, leftOn: "2027-01-15", email: null };
-    await inWrite(db, (write) => saveEmployee(write, { id: "ana", seen: 1, data: left }));
+    await inWrite(db, (write) => saveEmployee(write, { id: "ana", seen: 1, data: left }, { openFrom: null }));
     expect(await readEmployees(db)).toEqual([{ id: "ana", version: 2, ...left }]);
   });
 
@@ -85,6 +85,29 @@ describe("an employee", () => {
     expect(await refusal(save({}, { seen: 1 }))).toBe("404 payslip_not_found");
     expect(await refusal(save({}, { seen: 7, id: "ana" }))).toBe("409 payslip_changed");
     expect(await save({})).toBe(1);
+  });
+
+  it("RF-RS-12 RF-RS-63: what an issued receipt was worked out on does not change (auditor L5)", async () => {
+    const db = await payrollDb();
+    // Issued up to January.
+    const change = (changes: object, seen = 1): Promise<number> =>
+      inWrite(db, (write) =>
+        saveEmployee(write, { id: "ana", seen, data: { ...employee, ...changes } }, { openFrom: "2027-02" }),
+      );
+    for (const changes of [{ startedOn: "2021-11-01" }, { leftOn: "2027-01-30" }]) {
+      expect(await refusal(change(changes))).toBe("409 payslip_month_issued");
+    }
+    const other = { ...business, legalName: "Otro Comercio S.A.", taxId: "30-00000002-3" };
+    await inWrite(db, (write) => saveBusiness(write, { id: "other", seen: null, data: other }));
+    expect(await refusal(change({ businessId: "other" }))).toBe("409 payslip_month_issued");
+    expect(await change({ name: "Ejemplo, Ana María", leftOn: "2027-01-31" })).toBe(2);
+    expect(await change({ leftOn: null }, 2)).toBe(3);
+    // Somebody new has nothing issued.
+    const newcomer = { ...employee, taxId: "20-00000002-8", startedOn: "2027-01-10" };
+    const add = inWrite(db, (write) =>
+      saveEmployee(write, { id: "bruno", seen: null, data: newcomer }, { openFrom: "2027-02" }),
+    );
+    expect(await add).toBe(1);
   });
 
   it("RF-RS-09: with nobody loaded the lists are empty", async () => {

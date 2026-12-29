@@ -2,13 +2,12 @@
 // Its answer is the new version.
 import * as v from "valibot";
 import { monthSchema } from "../shared/amountSchemas";
-import type { Month } from "../shared/monthTypes";
 import { settings, type SettingId } from "../shared/settings";
 import { type Proposal, proposeSetting } from "../shared/settingProposals";
 import { readerFor } from "../shared/settingReader";
 import { checked } from "./checked";
-import { PayslipError } from "./payslipError";
 import { payslipRefusals } from "./payslipRefusals";
+import { type OpenMonths, requireOpen } from "./requireOpen";
 import type { PayslipWrite } from "./payslipWrite";
 import { rowsOf } from "./rowsOf";
 import { agreementId } from "./tables";
@@ -69,17 +68,10 @@ const requireSeen = async (
   if (row.version !== seen) throw payslipRefusals.changed();
 };
 
-const requireOpen = (from: Month, openFrom: Month | null): void => {
-  if (openFrom !== null && from < openFrom) {
-    throw new PayslipError(409, "payslip_month_issued", "That month already has an issued receipt.");
-  }
-};
-
 export const saveSetting = async (
   write: PayslipWrite,
   asked: unknown,
-  // The first month without an issued receipt of theirs; null when there is none issued.
-  { openFrom }: { openFrom: Month | null },
+  { openFrom }: OpenMonths,
 ): Promise<number> => {
   const change = checked(changeSchema, asked);
   const { ownerId, setting, from, seen } = change;

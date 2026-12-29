@@ -28,7 +28,12 @@ const askedFor: Record<string, Asked> = {
 };
 
 const factsOf = (name: string): MonthFacts => {
-  const facts = receiptOf({ ...askedFor[name], values: insured });
+  const worked = receiptOf({ ...askedFor[name], values: insured });
+  // Everybody in the approved ones has the same insurer.
+  const concepts = worked.concepts.map((one) =>
+    one.id === "health" ? { ...one, name: "Obra social (OSECAC)" } : one,
+  );
+  const facts = { ...worked, concepts };
   if (name !== "borrador") return facts;
   const { extra } = agreedExtra(facts, { cents: 190_000_000, as: "net", yearsAt: "2026-12" });
   return { ...facts, values: { ...facts.values, agreedExtra: inventedValue(Number(extra)) } };
@@ -58,7 +63,7 @@ describe("sheetOf", () => {
       return [...rows.taxable, ...rows.nonTaxable].find(({ name }) => name === lines[at]?.name)?.unit;
     };
     expect(["basic", "extra50", "aboveDay", "holiday", "holidayOff", "cashShortage"].map(unitOf)).toEqual([
-      ...["15 días", "1,5 h", "1 h", "2 días", "1 día", "Fijo"],
+      ...["15 días · 24/48 h", "1,5 h", "1 h", "2 días", "1 día", "Fijo"],
     ]);
   });
 

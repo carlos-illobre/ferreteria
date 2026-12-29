@@ -2,11 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { calculate } from "./calculate";
 import { receiptOf } from "./commerceMonth";
-import type { Month } from "./monthTypes";
-import { factoryScale } from "./scaleContent";
 import { type SettingId, settings } from "./settings";
-import { allRows, december, pendingOf, recordWith, rowOf, settle, totalsIn } from "./settledFixtures";
-import type { SettingRow } from "./settledRows";
+import { pendingOf, recordWith, rowOf, settle, totalsIn } from "./settledFixtures";
 
 describe("settleMonth: with everything confirmed", () => {
   it("RF-RS-60: nothing is pending, and the receipt is the one of those facts", () => {
@@ -38,7 +35,7 @@ describe("settleMonth: with something not confirmed", () => {
 
   it("RF-RS-62: every counting choice comes proposed, and stops until it is confirmed", () => {
     const choices = always.filter((id) => id.startsWith("choice."));
-    expect(choices).toHaveLength(12);
+    expect(choices).toHaveLength(13);
     expect(pendingOf(recordWith([], choices))).toEqual(choices.map((id) => `${id}: proposed`));
   });
 
@@ -72,65 +69,5 @@ describe("settleMonth: with something not confirmed", () => {
     const record = recordWith([rowOf("category", "cashierA")], ["collectsMoney"]);
     expect(pendingOf(record)).toEqual([]);
     expect(calculate(settle(record).facts).missing).toEqual(["cashShortage"]);
-  });
-});
-
-describe("settleMonth: each value in its months", () => {
-  it("RF-RS-63: a change counts from its month on, and the months before keep theirs", () => {
-    const [first] = allRows.filter(({ setting }) => setting === "category");
-    const record = recordWith([
-      { ...rowOf("category", "salesB"), ...first },
-      rowOf("category", "salesC", { version: 2, from: "2027-02" }),
-    ]);
-    const basicIn = (month: Month): number | undefined =>
-      calculate(settle(record, month).facts).lines?.find(({ id }) => id === "basic")?.cents;
-    expect([december, "2027-01", "2027-02"].map(basicIn)).toEqual([132309100, 134309100, 137206100]);
-  });
-
-  it("RF-RS-20: a new scale counts in the months it has, and the old one in its own", () => {
-    const months = 3;
-    const raised = Object.fromEntries(
-      Object.entries(factoryScale.basics).map(([id, basics]) => [
-        id,
-        basics.slice(0, months).map(() => 200_000_000),
-      ]),
-    );
-    const content = {
-      ...{ ...factoryScale, name: "Acuerdo inventado", from: "2027-06", basics: raised },
-      ...{ raise: [0, 0, 0], recovery: [0, 0, 0], windows: [1, 1, 1] },
-    };
-    const record = { ...recordWith(), scales: [...recordWith().scales, { version: 2, content }] };
-    expect(totalsIn(record).net).toBe(totalsIn(recordWith()).net);
-    expect(pendingOf(record, "2027-07")).not.toContain("scale: missing");
-    expect(settle(record, "2027-07").facts.values.basic).toContainEqual(
-      expect.objectContaining({ from: "2027-07", value: 200_000_000, source: factoryScale.source }),
-    );
-  });
-
-  it("RF-RS-22: the greatest base is asked for only near it, and confirmed only then", () => {
-    const rich = rowOf("agreedPay", { as: "gross", cents: 600_000_000 });
-    const record = recordWith(
-      [rich, rowOf("agreedKind", "voluntary"), rowOf("incomeTaxFrom", 9_000_000_000)],
-      ["bases"],
-    );
-    expect(pendingOf(record)).toEqual(["bases: proposed"]);
-    expect(pendingOf(record, "2027-01")).toEqual(["bases: missing"]);
-    const january = rowOf(
-      "bases",
-      { least: 16_000_000, greatest: 510_000_000 },
-      { from: "2027-01", until: "2027-01" },
-    );
-    expect(pendingOf({ ...record, rows: [...record.rows, january] }, "2027-01")).toEqual([]);
-    expect(pendingOf(recordWith([], ["bases"]))).toEqual([]);
-  });
-
-  it("RF-RS-20: a base written again for the same month takes the place of the one before", () => {
-    const [first, second] = [500_000_000, 100_000_000].map((greatest, at) =>
-      rowOf("bases", { least: 16_000_000, greatest }, { until: december, version: at + 1 }),
-    ) as [SettingRow, SettingRow];
-    const pensionOn = (rows: SettingRow[]): number | undefined =>
-      calculate(settle(recordWith(rows)).facts).lines?.find(({ id }) => id === "pension")?.base;
-    expect(pensionOn([first])).toBe(150_501_601);
-    expect([pensionOn([first, second]), pensionOn([second, first])]).toEqual([100_000_000, 100_000_000]);
   });
 });

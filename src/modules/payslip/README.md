@@ -51,7 +51,8 @@ rounded lines and is never rounded again.
 - `settings` and `proposeSetting`: every datum the accountant fills in, whose it is, what it takes and what comes proposed.
 - `saveBusiness`, `saveLogo`, `saveEmployee`, `saveSetting`, `saveScale` (`server/`): they take the host's open transaction, who acts
   and when, and the version on the screen (`seen`); with another one, 409. `readBusinesses`, `readEmployees`,
-  `settledMonthOf` and `listPending` read. The host tells `saveSetting` the first month without an issued receipt.
+  `settledMonthOf` and `listPending` read. The host tells the three that need it the first open month
+  (`openFrom`): the one after the last issued, of anyone the datum reaches.
 - `sheetOf(facts, lines, heading)` (`server/`): the sheet from the worked lines. Use it: a sheet typed by hand can say another base.
 - `renderPayslip(sheet, options)` (`server/`): the receipt as a PDF, one A4 sheet for each copy, or two when it has many lines.
   `PayslipSheet` brings the texts ready to read and the amounts in cents. It refuses figures that do not belong together (rows,

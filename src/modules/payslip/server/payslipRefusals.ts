@@ -9,14 +9,18 @@ const invalid = (): PayslipError =>
 const taxIdTaken = (): PayslipError =>
   new PayslipError(409, "payslip_tax_id_taken", "Another one already has that tax id.");
 
-const pending = (): PayslipError =>
-  new PayslipError(409, "payslip_pending", "Something is still missing or not confirmed.");
+// Its message names each datum, never its value.
+const pending = (data: readonly string[]): PayslipError =>
+  new PayslipError(409, "payslip_pending", `Still missing or not confirmed: ${data.join(", ")}.`);
 const impossible = (): PayslipError =>
   new PayslipError(409, "payslip_impossible", "Something in the month cannot be true.");
 const belowZero = (): PayslipError =>
   new PayslipError(409, "payslip_net_below_zero", "The deductions are more than the pay.");
 
+const monthIssued = (): PayslipError =>
+  new PayslipError(409, "payslip_month_issued", "That month already has an issued receipt.");
+
 export const payslipRefusals = {
-  ...{ notFound, changed, invalid, taxIdTaken },
+  ...{ notFound, changed, invalid, taxIdTaken, monthIssued },
   ...{ pending, impossible, belowZero },
 };

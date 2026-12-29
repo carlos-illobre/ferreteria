@@ -65,9 +65,11 @@ export const confirm = <S extends SettingId>(
 export const payrollDb = async ({ isSettled = false } = {}): Promise<Kysely<PayslipTables>> => {
   const db = await payslipTestDb();
   await inWrite(db, (write) => saveBusiness(write, { id: "shop", seen: null, data: business }));
-  await inWrite(db, (write) => saveEmployee(write, { id: "ana", seen: null, data: employee }));
+  await inWrite(db, (write) =>
+    saveEmployee(write, { id: "ana", seen: null, data: employee }, { openFrom: null }),
+  );
   if (!isSettled) return db;
   for (const { setting, content } of allRows) await confirm(db, [setting, content as Contents[SettingId]]);
-  await inWrite(db, (write) => saveScale(write, { seen: null, content: factoryScale }));
+  await inWrite(db, (write) => saveScale(write, { seen: null, content: factoryScale }, { openFrom: null }));
   return db;
 };

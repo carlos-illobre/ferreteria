@@ -8,7 +8,7 @@ import type { Concept, DatedValue, Month, Values } from "./monthTypes";
 import { factoryScale, hasMonth, type ScaleContent, scaleValues } from "./scaleContent";
 import type { Reading, SettingReader } from "./settingReader";
 import type { Contents, SettingId } from "./settings";
-import { newestOf, type PayrollRecord, type ScaleRow } from "./settledRows";
+import { type PayrollRecord, type ScaleRow, startedBy } from "./settledRows";
 
 const choiceIds = Object.keys(proposedChoices) as (keyof CountingChoices)[];
 
@@ -19,11 +19,11 @@ export type ScaleReading =
   { state: "confirmed" | "proposed"; scale: ScaleContent } | { state: "missing"; scale: null };
 
 export const scaleIn = (scales: readonly ScaleRow[], month: Month): ScaleReading => {
-  const row = newestOf(scales.filter(({ content }) => hasMonth(content, month)));
-  if (row) return { state: "confirmed", scale: row.content };
-  return hasMonth(factoryScale, month)
-    ? { state: "proposed", scale: factoryScale }
-    : { state: "missing", scale: null };
+  const row = startedBy(scales, ({ content }) => content.from, month);
+  // Once someone loaded one, the application's is old: it never takes its place (RF-RS-22).
+  const scale = row ? row.content : factoryScale;
+  if (!hasMonth(scale, month)) return { state: "missing", scale: null };
+  return { state: row ? "confirmed" : "proposed", scale };
 };
 
 // A content's numbers as values of the month. What nobody knows has none, and the sums say it is missing.
@@ -90,5 +90,9 @@ export const conceptsFrom = (read: SettingReader, agreedKind: AgreedKind | null)
     drivesFar: read("drivesFar").content,
   };
   const paid = paidConcepts({ category: categoryFrom(read), tasks, choices, agreedKind });
-  return [...paid, ...dueConcepts(paid, choices)];
+  const { content: insurer } = read("healthInsurer");
+  const dues = dueConcepts(paid, choices).map((due) =>
+    due.id === "health" && insurer ? { ...due, name: `${due.name} (${insurer})` } : due,
+  );
+  return [...paid, ...dues];
 };

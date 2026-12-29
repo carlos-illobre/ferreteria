@@ -1,12 +1,18 @@
 // RF-RS-22 RF-RS-61 RF-RS-62: what has to be filled in or confirmed before a month can be approved, in the order it is asked.
 import { calculate } from "./calculate";
-import type { MonthFacts } from "./monthTypes";
+import { daysWorked } from "./daysWorked";
+import type { BaseRules, MonthFacts } from "./monthTypes";
+import { type AgreedPart, lackedBy } from "./agreedPart";
 import { readerFor, type SettingReader, type SettingState } from "./settingReader";
 import { type SettingId, settingIds } from "./settings";
 import type { PayrollRecord } from "./settledRows";
 import { categoryFrom, scaleIn } from "./settledValues";
-import { totalsOf } from "./totalsOf";
 import { valueAt } from "./valueAt";
+
+interface Worked {
+  facts: MonthFacts;
+  agreed: AgreedPart;
+}
 
 export interface PendingDatum {
   setting: SettingId | "scale";
@@ -15,28 +21,46 @@ export interface PendingDatum {
   content: unknown;
 }
 
-// Close to a base that is only proposed, or whose month nobody loaded, that base matters and has to be confirmed.
-const isNearBases = (facts: MonthFacts): boolean => {
+type Rules = BaseRules & { days: number };
+
+// Whether a line's base is close to a limit it has: the greatest one, by the days worked if it goes so.
+const isNear = (base: number, { floor, cap, isCapByDays, days }: Rules, facts: MonthFacts): boolean => {
+  const limitOf = (id: string | undefined, none: number): number =>
+    valueAt(facts.values[id ?? ""], facts.month)?.value ?? none;
+  const greatest = (limitOf(cap, Number.POSITIVE_INFINITY) * (isCapByDays ? days : 30)) / 30;
+  return base * 10 <= limitOf(floor, 0) * 11 || base * 10 >= greatest * 9;
+};
+
+const baseIds = new Set(["leastBase", "greatestBase"]);
+
+// Close to a base that is only proposed, or whose month nobody loaded, that base matters and has to be confirmed; also when it was
+// needed to know what is added to the scale.
+const isNearBases = ({ facts, agreed }: Worked): boolean => {
   const { lines, missing } = calculate(facts);
-  if (!lines) return missing.some((id) => id === "leastBase" || id === "greatestBase");
-  const { taxable, gross } = totalsOf(lines);
-  const baseOf = (id: string): number => Number(valueAt(facts.values[id], facts.month)?.value);
-  return taxable * 10 <= baseOf("leastBase") * 11 || gross * 10 >= baseOf("greatestBase") * 9;
+  if ([...(missing ?? []), ...lackedBy(agreed)].some((id) => baseIds.has(id))) return true;
+  const days = daysWorked(facts.month, facts.employment, facts.partialMonth);
+  const bases = new Map(lines?.map(({ id, base }) => [id, base]));
+  return facts.concepts.some(({ id, form }) => {
+    const rules = form.type === "percent" ? form.rules : undefined;
+    const base = bases.get(id);
+    return rules !== undefined && base !== undefined && isNear(base, { ...rules, days }, facts);
+  });
 };
 
 // Some data are asked only when they are needed.
-const conditions: Partial<Record<SettingId, (read: SettingReader, facts: MonthFacts) => boolean>> = {
+const conditions: Partial<Record<SettingId, (read: SettingReader, worked: Worked) => boolean>> = {
   agreedKind: (read) => read("agreedPay").content?.as !== "none",
   collectsMoney: (read) => !categoryFrom(read).id.startsWith("cashier"),
-  bases: (_, facts) => isNearBases(facts),
+  bases: (_, worked) => isNearBases(worked),
 };
 
-export const pendingIn = (record: PayrollRecord, facts: MonthFacts): PendingDatum[] => {
-  const read = readerFor(record, facts.month);
-  const { state, scale } = scaleIn(record.scales, facts.month);
+export const pendingIn = (record: PayrollRecord, worked: Worked): PendingDatum[] => {
+  const { month } = worked.facts;
+  const read = readerFor(record, month);
+  const { state, scale } = scaleIn(record.scales, month);
   const data = settingIds.flatMap((setting): PendingDatum[] => {
     const reading = read(setting);
-    if (reading.state === "confirmed" || conditions[setting]?.(read, facts) === false) return [];
+    if (reading.state === "confirmed" || conditions[setting]?.(read, worked) === false) return [];
     return [{ setting, state: reading.state, content: reading.content }];
   });
   return state === "confirmed" ? data : [...data, { setting: "scale", state, content: scale }];

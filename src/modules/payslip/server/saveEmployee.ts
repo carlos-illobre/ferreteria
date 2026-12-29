@@ -1,11 +1,14 @@
 // RF-RS-09 RF-RS-11: writes an employee: a new one (seen: null), or their data over the version someone saw. The day they left
 // is one more datum. Its answer is the new version.
+import type { Month } from "../shared/monthTypes";
 import { type EmployeeData, employeeSchema } from "../shared/peopleSchemas";
 import { checked } from "./checked";
 import { payslipRefusals } from "./payslipRefusals";
 import type { PayslipWrite } from "./payslipWrite";
+import type { OpenMonths } from "./requireOpen";
 import { requireVersion } from "./requireVersion";
 import type { Saving } from "./saveBusiness";
+import type { PayslipTables } from "./tables";
 
 // Their business is there, and nobody else in it has their CUIL.
 const requireRoom = async ({ db }: PayslipWrite, id: string, data: EmployeeData): Promise<void> => {
@@ -17,10 +20,38 @@ const requireRoom = async ({ db }: PayslipWrite, id: string, data: EmployeeData)
   if (await same.executeTakeFirst()) throw payslipRefusals.taxIdTaken();
 };
 
-export const saveEmployee = async (write: PayslipWrite, { id, seen, data }: Saving): Promise<number> => {
+// The day before a month starts: whoever leaves then worked all the months issued.
+const dayBefore = (month: Month): string =>
+  new Date(Date.parse(`${month}-01T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+
+type Kept = Pick<PayslipTables["payslip_employee"], "business_id" | "started_on" | "left_on">;
+
+// With receipts issued, neither the first day nor the business change, and nobody leaves before the end of the last one.
+const isAllowed = (stored: Kept, data: EmployeeData, openFrom: Month): boolean => {
+  const { businessId, startedOn, leftOn } = data;
+  const isSame = stored.business_id === businessId && stored.started_on === startedOn;
+  return isSame && (leftOn === stored.left_on || (leftOn ?? openFrom) >= dayBefore(openFrom));
+};
+
+const requireSame = async (
+  { db }: PayslipWrite,
+  { id, data }: { id: string; data: EmployeeData },
+  openFrom: Month,
+): Promise<void> => {
+  const query = db.selectFrom("payslip_employee").select(["business_id", "started_on", "left_on"]);
+  const stored = await query.where("id", "=", id).executeTakeFirst();
+  if (stored && !isAllowed(stored, data, openFrom)) throw payslipRefusals.monthIssued();
+};
+
+export const saveEmployee = async (
+  write: PayslipWrite,
+  { id, seen, data }: Saving,
+  { openFrom }: OpenMonths,
+): Promise<number> => {
   const { db, userId, now } = write;
   const employee = checked(employeeSchema, data);
   await requireRoom(write, id, employee);
+  if (openFrom !== null) await requireSame(write, { id, data: employee }, openFrom);
   const { businessId, file, name, taxId, startedOn, leftOn, email } = employee;
   const row = {
     ...{ business_id: businessId, file, name, tax_id: taxId, email },

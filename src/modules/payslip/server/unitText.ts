@@ -11,7 +11,12 @@ type FormOf<T extends Form["type"]> = Extract<Form, { type: T }>;
 type Words = { [T in Form["type"]]: (form: FormOf<T>, facts: MonthFacts, line: WorkedLine) => string };
 
 const words: Words = {
-  monthly: (_, { month, employment, partialMonth }) => inDays(daysWorked(month, employment, partialMonth)),
+  // Part time, the base is a full week's: the hours say why the amount is less.
+  monthly: (_, { month, employment, partialMonth }) => {
+    const days = inDays(daysWorked(month, employment, partialMonth));
+    const { hours, fullWeek } = employment;
+    return hours < fullWeek ? `${days} · ${withComma(hours)}/${withComma(fullWeek)} h` : days;
+  },
   flat: () => "Fijo",
   percent: ({ plus = "" }, { month, values }, { part }) => {
     const more = valueAt(values[plus], month)?.value ?? 0;

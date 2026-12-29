@@ -70,7 +70,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   la diferencia como un concepto aparte, remunerativo. Las faltas y las horas extra del mes se calculan después, sobre ese sueldo.
   - `[OK]` **Si es menos que el mínimo,** lo dice y usa el mínimo: «Lo acordado es menos que el convenio».
   - `[OK]` **Qué es la diferencia lo elige el contador:** «A cuenta de futuros aumentos» (cuando sube el convenio, la
-    diferencia baja y lo acordado queda igual) o «Adicional voluntario» (no baja). Sin elegirlo no se aprueba.
+    diferencia baja y lo acordado queda igual) o «Adicional voluntario» (no baja: el importe se confirma una vez y queda). Sin
+    elegirlo no se aprueba. Si cambia lo acordado, se vuelve a preguntar.
 - **RF-RS-58** `[OK]` **De en mano a bruto, exacto:** encuentra el importe que da ese neto al centavo. Cuando el redondeo
   no lo permite, da el neto más cercano sin quedar por debajo, y la pantalla muestra los centavos de más.
 - **RF-RS-59** `[SI]` **El costo para el negocio va al lado del neto,** en el empleado y en el borrador: cuánto cobra en
@@ -84,7 +85,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   pegar desde una planilla. Los que vienen de fábrica, con su fuente, son una propuesta a confirmar.
 - **RF-RS-22** `[SI]` **Lo único que se vuelve a confirmar es la escala, cuando cambia.** `[OK]` Una escala confirmada vale
   para todos los meses que trae. **Nunca hace pasar por actual un valor viejo:** si ninguno cubre el mes, el borrador lo
-  dice y no se puede aprobar. Al revisar se ve siempre de qué acuerdo es la escala, de qué fecha y hasta qué mes llega.
+  dice y no se puede aprobar. Cuando termina una escala nueva, no vuelve la anterior: falta. Al revisar se ve siempre de qué acuerdo es la escala, de qué fecha y hasta qué mes llega.
   El tope de jubilación, que cambia todos los meses, se pide solo si el sueldo llega al 90 % del último cargado.
 - **RF-RS-23** `[OK]` **Qué cambia sin versión nueva:** básicos, porcentajes, topes, sumas fijas, qué conceptos suman a
   cada base, y un concepto nuevo que sea un importe fijo o un porcentaje. **Qué necesita una versión nueva:** una cuenta
@@ -100,6 +101,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   | Empleado | Categoría | Vendedor B, para quien atiende el mostrador |
   | | Fecha desde la que cuenta la antigüedad | La de ingreso |
   | | Horas por semana | 48, jornada completa |
+  | | Obra social: su nombre, o que diga solo «Obra social» | Sin propuesta |
   | | Sueldo acordado, en mano o en bruto, y qué es la diferencia | Sin acordar: el del convenio. Qué es la diferencia, sin propuesta |
   | | Aportes al sindicato y a FAECYS | 2 % y 0,5 % |
   | Comercio | Contribuciones patronales, MiPyME y descuentos de la base | 18 %; $ 7.003,68 y, con hasta 25 empleados, $ 10.000 a repartir |
@@ -109,6 +111,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   | | Horas extra y feriados sobre las sumas no remunerativas | En un renglón aparte, no remunerativo |
   | | Si la asistencia cuenta las extras, los feriados y la diferencia con el convenio | Sí |
   | | Si el faltante de caja suma a la asistencia | No |
+  | | Si el faltante de caja y los kilómetros se pagan aparte del sueldo acordado | Sí |
   | | Feriado no trabajado | Se descuenta un día ÷ 30 y se paga uno ÷ 25 |
   | | Media jornada: las horas de más, hasta la jornada completa | Sin recargo, en un renglón aparte |
   | | Si «a cuenta de futuros aumentos» absorbe también los años nuevos de antigüedad | No |
@@ -123,7 +126,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-64** `[OK]` **Tareas que el convenio paga aparte:** pregunta, por empleado, si cobra dinero a los clientes en
   forma habitual, si arma vidrieras y si hace viajes largos como chofer o ayudante. Todo cajero cobra dinero: no se pregunta. Sin
   la respuesta, falta un dato; con un sí, el recibo lleva su renglón (convenio, arts. 23, 30 y 36).
-- **RF-RS-63** `[SI]` **Un cambio dice desde qué mes vale.** `[OK]` Al principio propone el primer mes sin recibo emitido y no
+- **RF-RS-63** `[SI]` **Un cambio dice desde qué mes vale,** y uno cargado para más adelante no se pierde si después se carga otro
+  anterior. `[OK]` Al principio propone el primer mes sin recibo emitido y no
   deja elegir uno anterior. Los recibos emitidos quedan como estaban y se ve qué valía en cada mes.
 
 ## Revisar, aprobar y emitir

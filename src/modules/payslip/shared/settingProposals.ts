@@ -50,7 +50,8 @@ const contributions: Propose = (facts) => {
   if (typeof certificate !== "boolean" || typeof size !== "number") return null;
   const proposed = employerProposals({ hasSmallBusinessCertificate: certificate, payrollSize: size });
   const ids = ["socialSecurityRate", "employerPamiRate", "laborFundRate", "contributionCut"];
-  return asTheyAre({ ...dueValues, ...proposed }, ids)(facts);
+  const withSplit = (split: Amounts): unknown => ({ hasCertificate: certificate, ...split });
+  return fromValues({ ...dueValues, ...proposed }, ids, withSplit)(facts);
 };
 
 const choices = Object.fromEntries(

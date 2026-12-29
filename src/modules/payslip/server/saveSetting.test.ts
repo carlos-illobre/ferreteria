@@ -2,14 +2,12 @@
 import { describe, expect, it } from "vitest";
 import { calculate } from "../shared/calculate";
 import type { MonthNews } from "../shared/monthTypes";
-import type { AskedMonth } from "../shared/settleMonth";
-import { factoryScale } from "../shared/scaleContent";
+import type { AskedMonth, MonthAmounts } from "../shared/settleMonth";
 import type { Contents, SettingId } from "../shared/settings";
 import { settledMonthOf } from "./settledMonthOf";
 import { listPending } from "./listPending";
 import { confirm, inWrite, payrollDb, refusal } from "./payrollFixtures";
 import { requireSettled } from "./requireSettled";
-import { saveScale } from "./saveScale";
 import { saveSetting } from "./saveSetting";
 
 const news: MonthNews = {
@@ -145,21 +143,21 @@ describe("a change", () => {
   });
 });
 
-describe("a pay scale", () => {
-  const save = (db: Awaited<ReturnType<typeof payrollDb>>, content: unknown, seen: number | null = null) =>
-    inWrite(db, (write) => saveScale(write, { seen, content }));
-
-  it("RF-RS-22: a new one is added whole, from the one someone saw", async () => {
+describe("the amounts of the month", () => {
+  it("RF-RS-04: a refusal names what to fill in, not what is worked out from it (auditor G2)", async () => {
     const db = await payrollDb({ isSettled: true });
-    const next = { ...factoryScale, name: "Acuerdo inventado", from: "2027-06" };
-    expect(await refusal(save(db, next))).toBe("409 payslip_changed");
-    expect(await save(db, next, 1)).toBe(2);
-    const june = await settledMonthOf(db, "ana", { month: "2027-06", news });
-    expect(june.pending.map(({ setting }) => setting)).not.toContain("scale");
+    await confirm(db, ["agreedPay", { as: "net", cents: 180_000_000 }], { seen: 1 });
+    await confirm(db, ["agreedKind", { kind: "onAccount" }]);
+    await confirm(db, ["choice.isTaskPayOnTop", false], { seen: 1 });
+    await confirm(db, ["collectsMoney", true], { seen: 1 });
+    const settled = await settledMonthOf(db, "ana", inDecember);
+    expect(() => requireSettled(settled)).toThrow("Still missing or not confirmed: cashShortage.");
   });
 
-  it("RNF-30: refuses one that is not whole", async () => {
-    const db = await payrollDb();
-    expect(await refusal(save(db, { ...factoryScale, raise: [] }))).toBe("400 payslip_invalid_value");
+  it("RF-RS-04: only the three that are asked every month: nothing else gets in through them (auditor L1)", async () => {
+    const db = await payrollDb({ isSettled: true });
+    const amounts = { basic: 1, pensionRate: 0 } as unknown as MonthAmounts;
+    const settled = await settledMonthOf(db, "ana", { ...inDecember, amounts });
+    expect(requireSettled(settled)).toEqual(requireSettled(await settledMonthOf(db, "ana", inDecember)));
   });
 });

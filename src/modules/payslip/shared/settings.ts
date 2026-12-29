@@ -22,11 +22,19 @@ const agreedPay = v.variant("as", [
   v.strictObject({ as: v.literal("net"), cents: someCentsSchema }),
   v.strictObject({ as: v.literal("gross"), cents: someCentsSchema }),
 ]);
+// Voluntary, what is added to the scale is confirmed once, and it is of the pay agreed it was worked out for: neither another
+// scale nor another month moves it (RF-RS-57).
+const agreedKind = v.variant("kind", [
+  v.strictObject({ kind: v.literal("onAccount") }),
+  v.strictObject({ kind: v.literal("voluntary"), extra: centsSchema, pay: agreedPay }),
+]);
 const law = v.strictObject({
   ...{ pensionRate: rateSchema, pamiRate: rateSchema, healthRate: rateSchema },
   ...{ employerHealthRate: rateSchema, yearRate: rateSchema, daysForHoliday: countSchema(31) },
 });
+// Its split depends on the certificate: it is of the one it was confirmed with.
 const contributions = v.strictObject({
+  hasCertificate: v.boolean(),
   ...{ socialSecurityRate: rateSchema, employerPamiRate: rateSchema, laborFundRate: rateSchema },
   contributionCut: centsSchema,
 });
@@ -40,11 +48,13 @@ export const settings = {
   seniorityFrom: setting("employee", daySchema),
   hours: setting("employee", hours),
   agreedPay: setting("employee", agreedPay),
-  agreedKind: setting("employee", v.picklist(["onAccount", "voluntary"])),
+  agreedKind: setting("employee", agreedKind),
   dues: setting("employee", v.strictObject({ unionRate: rateSchema, federationRate: rateSchema })),
   collectsMoney: setting("employee", v.boolean()),
   dressesWindows: setting("employee", v.boolean()),
   drivesFar: setting("employee", v.boolean()),
+  // As the receipt names it; null, only «Obra social».
+  healthInsurer: setting("employee", v.nullable(v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(40)))),
   // Whether it has a MiPyME certificate in force, and how many people it employs.
   certificate: setting("business", v.boolean()),
   payroll: setting("business", countSchema(10_000)),
@@ -63,6 +73,7 @@ export const settings = {
   "choice.attendanceCountsExtras": setting("business", v.boolean()),
   "choice.attendanceCountsAgreed": setting("business", v.boolean()),
   "choice.attendanceCountsCash": setting("business", v.boolean()),
+  "choice.isTaskPayOnTop": setting("business", v.boolean()),
   "choice.holidayOff": setting("business", v.picklist(["difference", "nothing"])),
   "choice.hasSurchargeAboveDay": setting("business", v.boolean()),
   "choice.isSeniorityAbsorbed": setting("business", v.boolean()),

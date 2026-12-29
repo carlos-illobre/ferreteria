@@ -72,7 +72,12 @@ src/modules/payslip/
 - **«Lo que falta completar» se calcula** de esa tabla, de las propuestas y de lo que pide cada caso. No se guarda: no puede quedar
   distinta. Con un solo dato sin confirmar, `requireSettled` rechaza aprobar y emitir; también si falta
   un importe del mes, si hay un dato imposible o si el neto es negativo.
-- Desde un mes con recibo emitido se rechaza el cambio.
+- Un mes lee el dato que empieza más cerca de él, no el último escrito. Si ese terminó, falta: no vuelve uno más viejo. Vale también
+  para la escala.
+- **Lo confirmado para otra cosa se vuelve a preguntar:** el reparto de las contribuciones, si cambia el certificado MiPyME; el
+  adicional voluntario, si cambia el sueldo acordado. El importe del voluntario se guarda: ni otra escala ni otro mes lo mueven.
+- **Hasta el último mes emitido no cambia nada** de lo que leyó un recibo: ni un dato, ni la escala, ni el ingreso o el comercio del
+  empleado. Para un dato del comercio o del convenio cuentan los recibos de todos.
 - **La escala** es del convenio, con todos sus meses, y se confirma entera (`payslip_scale`). Sin escala para el mes, falta (RF-RS-22).
 - **La hoja se escribe desde los renglones calculados** (`sheetOf`): nadie vuelve a tipear una base ni un importe.
 
