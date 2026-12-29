@@ -1,0 +1,1 @@
+function e(e){return new Worker(`/ferreteria/ramas/feat-recibos-rs11-emitir/assets/pdf.worker-BFuImb8i.js`,{name:e?.name})}export{e as default};
