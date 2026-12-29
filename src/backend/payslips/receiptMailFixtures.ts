@@ -34,9 +34,11 @@ const connect = async ({ app }: Payroll): Promise<void> => {
 const issue = async (payroll: Payroll): Promise<string> => {
   const made = await postTo(payroll, "receipts/make", { month: "2026-12" });
   const [id] = ((await made.json()) as { ids: [string] }).ids;
-  await postTo(payroll, "receipt/review", { id, seen: 1 });
-  await postTo(payroll, "receipt/approve", { id, seen: 2 });
-  await postTo(payroll, "receipt/issue", { id, seen: 3, payment });
+  // December waits for its yearly bonus (RF-RS-15).
+  await postTo(payroll, "receipt/amounts", { id, seen: 1, amounts: { bonus: 0 } });
+  await postTo(payroll, "receipt/review", { id, seen: 2 });
+  await postTo(payroll, "receipt/approve", { id, seen: 3 });
+  await postTo(payroll, "receipt/issue", { id, seen: 4, payment });
   return id;
 };
 
@@ -53,6 +55,6 @@ export const issuedToMail = async (
   return {
     ...{ ...payroll, id, gmail },
     read: async () => (await readFrom(payroll, `receipt/${id}`)) as ReceiptData,
-    send: (changes = {}) => postTo(payroll, "receipt/mail", { id, seen: 4, to: mailTo, ...changes }),
+    send: (changes = {}) => postTo(payroll, "receipt/mail", { id, seen: 5, to: mailTo, ...changes }),
   };
 };

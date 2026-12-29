@@ -85,7 +85,7 @@ describe("sending a receipt", () => {
     const headers = { "Idempotency-Key": "la-misma" };
     const again = (): Promise<Response> =>
       mailing.app.request("/api/payslips/receipt/mail", {
-        ...{ method: "POST", body: JSON.stringify({ id: mailing.id, seen: 4, to }) },
+        ...{ method: "POST", body: JSON.stringify({ id: mailing.id, seen: 5, to }) },
         headers: { "Content-Type": "application/json", ...headers },
       });
     expect(await (await again()).json()).toMatchObject({ state: "unknown" });
@@ -119,9 +119,9 @@ describe("what is not sent", () => {
   it("RF-RS-31: a voided one no longer goes, and still says to whom it went; one not issued has no mail", async () => {
     const mailing = await issuedToMail();
     await mailing.send();
-    await postTo(mailing, "receipt/void", { id: mailing.id, seen: 4, reason: "Prueba" });
+    await postTo(mailing, "receipt/void", { id: mailing.id, seen: 5, reason: "Prueba" });
     expect(await codeOf(await mailing.send())).toBe("payslip_changed");
-    expect(await codeOf(await mailing.send({ seen: 5 }))).toBe("payslip_wrong_step");
+    expect(await codeOf(await mailing.send({ seen: 6 }))).toBe("payslip_wrong_step");
     expect((await mailing.read()).mail?.sent).toMatchObject([{ state: "sent", to }]);
     const { ids } = (await (await postTo(mailing, "receipts/make", { month: "2026-12" })).json()) as {
       ids: [string];
