@@ -1,10 +1,8 @@
 // What is on the disk, read as it is now. Anybody at this browser may have changed it: what is not an entry is only counted,
 // and never stops the others (ADR-0060 §5).
 import { isSealedEntry } from "../shared/isSealedEntry";
+import { holdMaxMs } from "./holdMaxMs";
 import { type KeptEntry, settled, written } from "./queueDb";
-
-// The longest an operation waits for its «Deshacer». A clock that jumps never holds one back for longer.
-export const holdMaxMs = 60_000;
 
 export const isHeld = ({ heldUntil }: KeptEntry, now: number): boolean =>
   heldUntil > now && heldUntil <= now + holdMaxMs;

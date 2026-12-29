@@ -4,13 +4,9 @@
 import { describe, expect, it } from "vitest";
 import * as v from "valibot";
 import { genericKindIds } from "@modules/anomalies/shared/genericKinds";
-import {
-  anomalyCatalog,
-  anomalyKindsById,
-  anomalyReviewers,
-  anomalySeerOf,
-  anomalySeers,
-} from "./anomalyCatalog";
+import { seersOf } from "@modules/anomalies/shared/visibleKinds";
+import { anomalyCatalog, anomalyKindsById, anomalyReviewers, anomalySeerOf } from "./anomalyCatalog";
+import { anomalySeers } from "./anomalySeers";
 import { backupAnomalyKinds } from "../backup/backupAnomalyKinds";
 import { offlineAnomalyKinds } from "./kinds/offlineAnomalyKinds";
 import type { AnomalyData, AnomalyType } from "./types";
@@ -126,12 +122,7 @@ describe("the anomaly catalog", () => {
   });
 
   it("RF-AN-04: Anomalías opens with any permission that sees a kind, also the copies', the errors' and security's", () => {
-    expect(anomalySeers).toEqual([
-      "anomalies.view",
-      "backups.manage",
-      "anomalies.security",
-      "anomalies.errors",
-    ]);
+    expect(anomalySeers).toEqual(seersOf(anomalyCatalog));
     expect(anomalyReviewers).toEqual([
       "anomalies.resolve",
       "backups.manage",

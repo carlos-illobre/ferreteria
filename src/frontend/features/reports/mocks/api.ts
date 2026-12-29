@@ -1,7 +1,7 @@
 // The mock backend (ADR-0046): what api.ts exports, in memory, for mocks mode (pnpm dev, previews, visual and store
 // tests).
 import { canDo } from "@domain/Access/canDo";
-import { anomalySeers } from "@shared/anomalies/anomalyCatalog";
+import { anomalySeers } from "@shared/anomalies/anomalySeers";
 import type { BusinessToday, ReportsData } from "@shared/reports/types";
 import { periodReports } from "./periodReports";
 
