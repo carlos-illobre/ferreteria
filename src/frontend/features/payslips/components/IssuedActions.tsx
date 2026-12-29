@@ -1,4 +1,4 @@
-// CU-26 RF-RS-31 RF-RS-41 RF-RS-44 RF-RS-49: what can be done with an issued receipt: print it, download it, mark its paper signed, void it
+// CU-26 RF-RS-31 RF-RS-41 RF-RS-44 RF-RS-49: what can be done with an issued receipt: send it, print it, download it, mark its paper signed, void it
 // and, voided, make another.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
@@ -13,9 +13,11 @@ import type { OpenReceipt } from "../createReceipt";
 import { receiptFileName } from "../receiptFileName";
 import { savePayroll } from "../savePayroll";
 import { DecisionButton } from "./DecisionButton";
+import { SendAction, SentMails } from "./MailActions";
 import { SignDialog } from "./SignDialog";
 import type { ReceiptPdf } from "./useReceiptPdf";
 import { VoidDialog } from "./VoidDialog";
+import { WarnMailed } from "./WarnMailed";
 import styles from "../Payslips.module.css";
 
 interface OpenProps {
@@ -125,8 +127,22 @@ const StateActions = ({ open }: OpenProps): JSX.Element => {
   );
 };
 
+// RF-RS-41: next to the paper; once voided, only whom to tell.
+const Mails = ({ open }: OpenProps): JSX.Element | null => {
+  const { mail, status } = open.receipt.value;
+  if (!mail) return null;
+  if (status === "voided") return <WarnMailed mail={mail} />;
+  return (
+    <>
+      <SentMails {...{ open, mail }} />
+      <SendAction {...{ open, mail }} />
+    </>
+  );
+};
+
 export const IssuedActions = (props: OpenProps & { pdf: ReceiptPdf | undefined }): JSX.Element => (
   <>
+    <Mails open={props.open} />
     <PaperActions {...props} />
     <StateActions open={props.open} />
   </>

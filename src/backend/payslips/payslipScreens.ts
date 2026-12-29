@@ -7,7 +7,7 @@ import { firstOpenOf } from "@modules/payslip/server/openMonths";
 import { ordinaryMonth } from "@modules/payslip/server/ordinaryMonth";
 import { payslipRefusals } from "@modules/payslip/server/payslipRefusals";
 import { readBusinesses, readEmployees } from "@modules/payslip/server/readPeople";
-import { readReceipts } from "@modules/payslip/server/readReceipts";
+import { readReceipt, readReceipts } from "@modules/payslip/server/readReceipts";
 import { readRecord } from "@modules/payslip/server/readRecord";
 import { readScale } from "@modules/payslip/server/readScale";
 import { readSettings } from "@modules/payslip/server/readSettings";
@@ -22,9 +22,11 @@ import type {
   EmployeeRow,
   PendingRow,
   PeopleData,
+  ReceiptData,
   ReceiptsData,
   ScaleData,
 } from "@shared/payslips/types";
+import { lastMails, receiptMailOf } from "./receiptMails";
 import { payslipDb } from "./payslipWrite";
 
 // While nobody says a business's first month, the one it is.
@@ -103,8 +105,19 @@ export const receiptsData = async (c: Context<AppEnv>): Promise<ReceiptsData> =>
   const db = payslipDb(c);
   const names = new Map((await readBusinesses(db)).map((one) => [one.id, one.tradeName ?? one.legalName]));
   const receipts = await readReceipts(db);
+  const mails = await lastMails(c);
   return {
     toMake: await monthsToMake(db, businessDay(c.var.clock())),
-    receipts: receipts.map((row) => ({ ...row, businessName: String(names.get(row.businessId)) })),
+    receipts: receipts.map((row) => ({
+      ...row,
+      businessName: String(names.get(row.businessId)),
+      mail: mails.get(row.id) ?? null,
+    })),
   };
 };
+
+export const receiptData = async (c: Context<AppEnv>, id: string): Promise<ReceiptData> => ({
+  ...(await readReceipt(payslipDb(c), id)),
+  today: businessDay(c.var.clock()),
+  mail: await receiptMailOf(c, id),
+});

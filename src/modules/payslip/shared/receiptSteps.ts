@@ -9,6 +9,8 @@ const steps = {
   approve: { review: "approved" },
   issue: { approved: "issued" },
   sign: { issued: "issued" },
+  // It leaves the business, as it is.
+  send: { issued: "issued" },
   void: { issued: "voided" },
   delete: { draft: "draft" },
 } as const satisfies Record<string, Partial<Record<ReceiptStatus, ReceiptStatus>>>;

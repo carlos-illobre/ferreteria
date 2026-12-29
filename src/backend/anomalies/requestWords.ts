@@ -64,7 +64,7 @@ const actions: Record<string, string> = {
   "payslips/receipt/approve": "aprobar un recibo",
   "payslips/receipt/issue": "emitir un recibo",
   "payslips/receipt/sign": "marcar firmado un recibo",
-  "payslips/receipt/void": "anular un recibo",
+  ...{ "payslips/receipt/void": "anular un recibo", "payslips/receipt/mail": "mandar un recibo por correo" },
   "payslips/receipt/delete": "borrar un borrador de recibo",
   "payslips/employee/delete": "borrar un empleado",
   "processes/create": "crear un diagrama",

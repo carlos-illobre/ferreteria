@@ -12,6 +12,8 @@ export interface Print {
   stamp: string | null;
   // The hour it says it was made.
   now: string;
+  // What opens it; without one, anybody.
+  password?: string;
 }
 // Two alike: one is signed and stays in the business, the other is the employee's (RF-RS-41).
 export const bothCopies = ["Original, para firmar", "Copia para el empleado"];
@@ -20,10 +22,10 @@ export const bothCopies = ["Original, para firmar", "Copia para el empleado"];
 export const pdfOf = async (
   sheet: PayslipSheet,
   logo: string | null,
-  { copies, stamp, now }: Print,
+  { now, ...print }: Print,
 ): Promise<Buffer> => {
   const png = logo === null ? null : new Uint8Array(Buffer.from(logo, "base64"));
-  return renderPayslip(sheet, { copies, stamp, logo: png, madeAt: new Date(now) });
+  return renderPayslip(sheet, { ...print, logo: png, madeAt: new Date(now) });
 };
 
 export const sheetFor = (

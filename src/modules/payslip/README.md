@@ -66,6 +66,8 @@ rounded lines and is never rounded again.
 - `readReceipts`, `readReceipt` and `readReceiptPdf` read them. `readReceipt` also says the number an approved one would take (`nextNumber`) and
   whether another can be made in the place of a voided one (`canMakeAnother`). `openFromOf` is the first month whose data may change; `firstOpenOf`,
   the one data are asked for. `listPending` asks for each employee's in their own.
+- `lockedReceipt` (`server/`): an issued one as it leaves by a way others may open, drawn from its picture and closed with the employee's DNI. That
+  version is not kept.
 - `sheetOf(facts, lines, heading)` (`server/`): the sheet from the worked lines. Use it: a sheet typed by hand can say another base.
 - `renderPayslip(sheet, options)` (`server/`): the receipt as a PDF, one A4 sheet for each copy, or two when it has many lines.
   `PayslipSheet` brings the texts ready to read and the amounts in cents. It refuses figures that do not belong together (rows,

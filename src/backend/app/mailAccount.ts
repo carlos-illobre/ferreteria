@@ -62,4 +62,7 @@ const read = async (place: MailPlace): Promise<ConnectedMail | null> => {
   return box && keys ? { ...box, client: keys } : null;
 };
 
-export const mailAccount = { canSend, isClosed, client, mailbox, keep, forget, read };
+// RF-CR-13: whether a use may offer to send: where nothing is sent for real, always (RF-CR-12).
+const isReady = async (place: MailPlace): Promise<boolean> => !canSend() || (await read(place)) !== null;
+
+export const mailAccount = { isReady, canSend, isClosed, client, mailbox, keep, forget, read };

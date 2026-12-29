@@ -47,5 +47,6 @@ export const auditTypes: readonly AuditTypeDeclaration[] = [
   onIssued("receiptIssued", "Emitió", { icon: "stamp" }),
   onIssued("receiptSigned", "Marcó firmado", { icon: "signature" }),
   onIssued("signatureRemoved", "Sacó la marca de firmado:", { icon: "file-clock" }),
+  onIssued("receiptMailed", "Mandó por correo", { icon: "paperclip" }),
   onIssued("receiptVoided", "Anuló", { icon: "file-x", tone: "destructive" }),
 ];
