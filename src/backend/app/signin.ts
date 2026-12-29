@@ -8,6 +8,7 @@ import type { SigninSetup } from "@modules/signin/server/signinSetup";
 import { securityLimits } from "@shared/security/securityLimits";
 import type { AppEnv } from "./appEnv";
 import { businessDay } from "./businessDay";
+import { dayEnd } from "./dayEnd";
 import { clientIp } from "./clientIp";
 import { events } from "./events";
 import { newId } from "./newId";
@@ -56,7 +57,7 @@ const signinSetup: SigninSetup<AppEnv> = {
     },
   },
   clientIpOf: clientIp,
-  dayEndOf: (now) => new Date(`${businessDay(now)}T23:59:59.999-03:00`),
+  dayEndOf: (now) => dayEnd(businessDay(now)),
   timeTextOf: shopClock,
   googleClientOf: () => {
     const id = process.env["GOOGLE_CLIENT_ID"];

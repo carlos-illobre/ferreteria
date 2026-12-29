@@ -54,6 +54,8 @@ export interface ListsTables {
     unread_count: number;
     // null on the supplier's first list.
     average_change_e2: number | null;
+    // RF-LP-06: whether its prices include VAT; null: a supplier with nothing in its list when this was added.
+    is_with_vat: 0 | 1 | null;
   };
   // Only what changed: the history of a product is its changes (RF-LP-07).
   list_price_change: {
