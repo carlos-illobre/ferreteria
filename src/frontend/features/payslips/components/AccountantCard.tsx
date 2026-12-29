@@ -37,7 +37,7 @@ const Row = ({ view, sayOf, onOpen }: RowProps): JSX.Element => (
     }
     detail={view.state === "missing" ? undefined : sayOf(view)}
     control={
-      <Button size="sm" onClick={onOpen}>
+      <Button size="sm" class={styles.same} onClick={onOpen}>
         {view.state === "missing" ? "Completar" : "Cambiar"}
       </Button>
     }
@@ -55,7 +55,7 @@ export const AccountantCard = (props: AccountantCardProps): JSX.Element => {
   );
   return (
     <Card title="Lo que completa el contador" help={isWhole && confirmed}>
-      <div>
+      <div class={styles.data}>
         {settings.map((view) => (
           <Row
             key={view.setting}

@@ -373,6 +373,10 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
    `myPermissions.value = new Set([...])` (`@domain/Access/myPermissions`); a screen, in an end-to-end test with a
    user that lacks it (`tests/e2e/permissions.spec.ts`).
 
+A screen with something typed and not saved declares it with `useUnsaved(() => …)` (`@lib/router/useUnsaved`): leaving it any
+way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). Its own ways out that lose it go through
+`leaveGuard.leave(go)`.
+
 ## Numbers (RF-CF-03, RF-CF-17, ADR-0049 §6)
 - A business number (a price, a threshold, a day count, a schedule) is a parameter of Administración, with its
   initial value, minimum and maximum (`src/shared/admin/paramCatalog.ts`).

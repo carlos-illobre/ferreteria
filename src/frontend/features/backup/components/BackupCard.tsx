@@ -97,6 +97,7 @@ export const BackupCard = (): JSX.Element => (
         <BackupHelp />
       </>
     }
+    isHeadTight
     isPop
     class={styles.card}
   >

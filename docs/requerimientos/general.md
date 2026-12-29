@@ -74,5 +74,8 @@ costos fijos (RF-RE-03).
 - **RF-GE-13** `[SI]` **Descartar pregunta antes:** «Descartar» en Administración (también en los ajustes de las copias)
   y en Roles, y «Cancelar» en un rol nuevo, con cambios sin guardar abren «¿Descartar los cambios?», con «Volver»,
   donde empieza el cursor, y «Descartar»; Esc la cierra y no se pierde nada. Sin cambios no hay pregunta. En
-  Roles pregunta lo mismo al elegir otro rol, al tocar «Nuevo rol» y, en el celular, al volver a la lista. En el
+  Roles pregunta lo mismo al elegir otro rol, al tocar «Nuevo rol» y, en el celular, al volver a la lista. **Irse de una
+  pantalla de Administración** con cambios sin guardar (por otra pestaña, el menú, un enlace, un atajo, las flechas, «Salir» o el
+  botón de atrás del navegador) pregunta lo mismo, una sola vez; «Volver» deja todo como estaba escrito. El dibujo de Procesos no
+  pregunta al cambiar de pantalla: queda guardado en el dispositivo y sigue ahí al volver. Una versión nueva o una sesión vencida no preguntan. En el
   celular, «Descartar» queda separado de «Guardar».

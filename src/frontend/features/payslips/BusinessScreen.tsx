@@ -102,7 +102,7 @@ const Head = ({ businesses, detail, onPick, onAdd }: HeadProps): JSX.Element => 
       />
     )}
     {canDo("payroll.manage") && (
-      <Button icon="plus" onClick={onAdd}>
+      <Button variant={detail ? "default" : "primary"} icon="plus" onClick={onAdd}>
         {detail ? "Agregar otro" : "Agregar el comercio"}
       </Button>
     )}

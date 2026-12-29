@@ -13,6 +13,7 @@ import { plainName } from "../plainName";
 import { typedHundredths } from "../typedHundredths";
 import { AmountField } from "./AmountField";
 import { SaveDialog } from "./SaveDialog";
+import styles from "../Payslips.module.css";
 
 interface AmountDialogProps {
   id: AmountId;
@@ -73,7 +74,7 @@ export const MonthAmountsCard = ({ open }: { open: OpenReceipt }): JSX.Element |
   if (askedAmounts.length === 0) return null;
   return (
     <Card title="Lo que pone el contador">
-      <div>
+      <div class={styles.data}>
         {askedAmounts.map((id) => (
           <Setting
             key={id}
@@ -81,7 +82,7 @@ export const MonthAmountsCard = ({ open }: { open: OpenReceipt }): JSX.Element |
             detail={sayAmount(amounts[id])}
             control={
               canDo("payroll.review") && (
-                <Button size="sm" onClick={() => setAsked(id)}>
+                <Button size="sm" class={styles.same} onClick={() => setAsked(id)}>
                   {amounts[id] === undefined ? "Completar" : "Cambiar"}
                 </Button>
               )
