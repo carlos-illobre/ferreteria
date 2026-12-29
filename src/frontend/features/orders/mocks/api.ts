@@ -11,7 +11,7 @@ import { orderTotals } from "@shared/orders/orderTotals";
 import type {
   Order,
   OrderScreenData,
-  OrderStatus,
+  SaveStatus,
   OrdersData,
   OrdersSettings,
   SupplierSuggestions,
@@ -63,7 +63,7 @@ const nextId = (): string => {
   return `P-${String(last + 1).padStart(4, "0")}`;
 };
 
-export const saveNewOrder = async (supplier: string): Promise<Order> => {
+export const saveNewOrder: (supplier: string, key: string) => Promise<Order> = async (supplier) => {
   const draft = all().find((each) => each.supplier === supplier && each.status === "draft");
   if (draft) return draft;
   const order: Order = {
@@ -87,7 +87,10 @@ export const saveNewOrder = async (supplier: string): Promise<Order> => {
 export const saveDraft = async (order: Order): Promise<Order> => change(order.id, () => order);
 
 // Marking it as sent waits for the backend a moment.
-export const saveSent = async (orderId: string, expectedOn: string | null): Promise<Order> => {
+export const saveSent: (orderId: string, expectedOn: string | null, key: string) => Promise<Order> = async (
+  orderId,
+  expectedOn,
+) => {
   await mockDelay(700);
   return change(orderId, (order) => {
     const { net, lines } = orderTotals(order);
@@ -95,7 +98,7 @@ export const saveSent = async (orderId: string, expectedOn: string | null): Prom
   });
 };
 
-export const saveStatus = async (orderId: string, _from: OrderStatus, to: OrderStatus): Promise<Order> =>
+export const saveStatus: (sent: SaveStatus, key: string) => Promise<Order> = async ({ orderId, to }) =>
   change(orderId, (order) => ({
     ...order,
     status: to,
@@ -103,5 +106,5 @@ export const saveStatus = async (orderId: string, _from: OrderStatus, to: OrderS
     ...(to === "draft" ? { sentOn: null, sentTotal: null } : {}),
   }));
 
-export const deleteOrder = async (orderId: string): Promise<void> =>
+export const deleteOrder: (orderId: string, key: string) => Promise<void> = async (orderId) =>
   stored.set(all().filter((each) => each.id !== orderId));

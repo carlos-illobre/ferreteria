@@ -64,6 +64,8 @@ export const listenPhonePhoto = (listener: (photo: Blob) => void): (() => void) 
 export const listenAskPhoto = (listener: (isOpen: boolean) => void): (() => void) =>
   listenServerEvent<ServerEvents["askPhoto"]>("askPhoto", ({ isOpen }) => listener(isOpen));
 
-export const sendPhonePhoto = async (photo: Blob): Promise<void> => {
-  await http.upload("/api/receive/phonePhoto", await shrinkImage(photo, imageSizes.document));
+export const shrinkPhonePhoto = (photo: Blob): Promise<Blob> => shrinkImage(photo, imageSizes.document);
+
+export const sendPhonePhoto = async (shrunk: Blob, key: string): Promise<void> => {
+  await http.upload("/api/receive/phonePhoto", shrunk, key);
 };

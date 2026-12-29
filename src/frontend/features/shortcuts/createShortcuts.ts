@@ -3,9 +3,8 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import type { KeyAction, KeyPlace } from "@domain/Shortcuts/keyPlace";
 import { type Keymap, resolveKeymap } from "@modules/shortcuts/shared/keymap";
-import { keepShortcuts, myShortcuts } from "@domain/Shortcuts/myShortcuts";
+import { myShortcuts } from "@domain/Shortcuts/myShortcuts";
 import type { Choice } from "@modules/shortcuts/shared/types";
-import type { Shortcuts } from "@shared/settings/types";
 import { isShortcutFound } from "./isShortcutFound";
 import type { KeyProblem } from "./keyProblem";
 
@@ -51,8 +50,7 @@ const shownPlace = (place: KeyPlace, keymap: Keymap, choices: readonly Choice[])
   return { ...place, actions, ownCount: actions.filter(({ isOwn }) => isOwn).length };
 };
 
-export const createShortcuts = (table: KeyPlace[], { choices: saved }: Shortcuts): ShortcutsData => {
-  keepShortcuts(saved);
+export const createShortcuts = (table: KeyPlace[]): ShortcutsData => {
   const query = signal("");
   // The first screen: the whole app's come before it.
   const openId = signal((table[1] ?? table[0])?.id ?? "");

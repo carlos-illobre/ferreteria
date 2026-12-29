@@ -4,6 +4,7 @@ import { countText } from "@modules/es-ar/shared/countText";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
+import { accountDebt } from "@shared/customers/accountDebt";
 import { sumBy } from "@shared/arrays/sumBy";
 import type {
   AccountLine,
@@ -35,6 +36,14 @@ export const invoiceText = ({ customer }: CustomerAccount): string =>
 // What the lines cost the day they were taken.
 export const takenTotal = (account: CustomerAccount): number =>
   sumBy(account.lines, (line) => line.takenPrice * line.quantity);
+
+// RF-CC-04: what those lines cost more or less today, whatever was paid of them (RF-CC-05); to the peso.
+export const riseText = (account: CustomerAccount, products: AccountProduct[]): string => {
+  if (!account.lines.length) return "—";
+  const rise = Math.round(accountDebt({ ...account, paidInPart: {} }, products) - takenTotal(account));
+  if (rise === 0) return "El precio no cambió";
+  return `${rise > 0 ? "Subió" : "Bajó"} ${formatMoney(Math.abs(rise))} por la lista nueva`;
+};
 
 // «28/11 · Transferencia» of the last payment, or that there was none.
 export const lastPaymentText = (account: CustomerAccount): string => {

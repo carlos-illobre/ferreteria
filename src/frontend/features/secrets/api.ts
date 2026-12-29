@@ -20,10 +20,10 @@ export const saveSecretReady = (): Promise<{ isReady: true }> => http.post("/api
 export const saveSecret = (sent: SaveSecret): Promise<SaveSecretAnswer> =>
   http.postUnkept("/api/secrets/save", sent);
 
-export const deleteSecret = (sent: DeleteSecret): Promise<SecretsData> =>
-  http.post("/api/secrets/delete", sent);
+export const deleteSecret = (sent: DeleteSecret, key: string): Promise<SecretsData> =>
+  http.post("/api/secrets/delete", sent, key);
 
 // S3 SRV-2: the requests' project is no secret, so it may wait for the confirmation as any action; the
 // server tests it with the key in use first.
-export const saveIssuesRepo = (sent: SaveIssuesRepo): Promise<SaveSecretAnswer> =>
-  http.post("/api/secrets/repo", sent);
+export const saveIssuesRepo = (sent: SaveIssuesRepo, key: string): Promise<SaveSecretAnswer> =>
+  http.post("/api/secrets/repo", sent, key);

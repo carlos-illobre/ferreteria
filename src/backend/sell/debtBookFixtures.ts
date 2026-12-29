@@ -7,6 +7,8 @@ export interface BookLine {
   price: number | null;
   listThen: number;
   markup: number;
+  // The supplier's discount Vender offered and the person took, in %: it stays.
+  accepted: number | null;
 }
 
 interface Purchase {
@@ -22,16 +24,18 @@ export class DebtBook {
   // List prices without VAT, and the discount of the last order of each product, in %.
   readonly list: Record<string, number>;
   readonly discount: Record<string, number> = {};
+  // The one of the supplier's last order, whatever product it had.
+  offered = 0;
   readonly purchases: Purchase[] = [];
 
   constructor(list: Record<string, number>) {
     this.list = { ...list };
   }
 
-  priceToday({ productId, price, listThen, markup }: Omit<BookLine, "left">): number {
+  priceToday({ productId, price, listThen, markup, accepted }: Omit<BookLine, "left">): number {
     const today = this.list[productId] as number;
     if (price !== null) return (price * today) / listThen;
-    return today * (1 - (this.discount[productId] ?? 0) / 100) * 1.21 * (1 + markup / 100);
+    return today * (1 - (accepted ?? this.discount[productId] ?? 0) / 100) * 1.21 * (1 + markup / 100);
   }
 
   owes({ lines, paid, isDone }: Purchase): number {

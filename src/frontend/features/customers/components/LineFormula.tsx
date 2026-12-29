@@ -14,12 +14,21 @@ export interface LineFormulaProps {
   class?: string | undefined;
 }
 
-// Sold at today's list: the list, the markup of the sale and the VAT (the same steps as in Vender).
+// «− 10 %»; an invoice's price over the list, kept as the cost, reads «+ 5 %» (RF-AN-02).
+const signed = (percent: number): string => `${percent < 0 ? "−" : "+"} ${formatPercent(Math.abs(percent))}`;
+
+// Sold at today's list: the list, the supplier's discount (the one of the sale, or the product's own), the markup of the sale and the VAT (the same steps as in Vender).
 const ListSteps = ({ line, product }: LineFormulaProps): JSX.Element => {
-  const price = priceFromCost(product, line.markup, null);
+  const price = priceFromCost(product, line.markup, line.discount);
   return (
     <>
       <StepRow label={`Lista ${product.supplier} de hoy`} amount={formatMoney(product.listPrice)} />
+      {price.discount !== 0 && (
+        <StepRow
+          label={`${signed(-price.discount)} ${line.discount === null ? "del último pedido" : "(el de la venta)"}`}
+          amount={formatMoney(price.base)}
+        />
+      )}
       <StepRow
         label={`+ ${formatPercent(line.markup)} (el de la venta)`}
         amount={formatMoney(price.withMarkup ?? 0)}

@@ -9,7 +9,7 @@ const ListHelp = (): JSX.Element => (
     <p>Cada renglón es una venta: la hora, lo que llevó, cómo pagó y el comprobante que se le dio.</p>
     <p>
       Tocá una venta para <b>anularla</b> o <b>devolver productos</b>: el producto vuelve al stock y queda
-      anotado en Anomalías, con el motivo.
+      anotado en Actividad, con el motivo.
     </p>
     <p>
       <Pill tone="outline">En papel</Pill> marca las ventas que se anotaron en papel (por ejemplo, sin

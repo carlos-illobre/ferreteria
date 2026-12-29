@@ -28,7 +28,7 @@ const data = (): ListsData => (canDo("lists.import") ? all() : seen());
 export const getListsData = async (): Promise<ListsData> => data();
 
 // Any file reads as 3GE's sample list (2.180 products, 1.204 prices changed); the screen keeps what it shows.
-export const importSheet: (file: File) => Promise<ImportAnswer> = async () => ({
+export const importSheet: (file: File, key: string) => Promise<ImportAnswer> = async () => ({
   kind: "imported",
   data: data(),
   list: firstList,
@@ -36,9 +36,11 @@ export const importSheet: (file: File) => Promise<ImportAnswer> = async () => ({
 });
 
 // The VAT question answered: the list it was about, imported.
-export const saveVatAnswer: (question: VatQuestion, isWithVat: boolean) => Promise<ImportAnswer> = async (
-  question,
-) => ({
+export const saveVatAnswer: (
+  question: VatQuestion,
+  isWithVat: boolean,
+  key: string,
+) => Promise<ImportAnswer> = async (question) => ({
   kind: "imported",
   data: data(),
   list: { ...firstList, supplier: question.supplier, file: question.file, productCount: question.readCount },

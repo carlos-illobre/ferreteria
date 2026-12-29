@@ -8,7 +8,7 @@ import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import { httpFailure } from "@lib/http/httpFailure";
 import * as api from "./api";
 import { OrdersContext } from "./OrdersContext";
-import { loadedOrders, muteSaves, navigate, orderOf, settled } from "./ordersTestStore";
+import { loadedOrders, muteSaves, navigate, orderOf, settled, statusSent } from "./ordersTestStore";
 import { suggestedOnOpen } from "./suggestedOnOpen";
 import { useOrders } from "./useOrders";
 
@@ -53,7 +53,7 @@ describe("acting on an order (CU-12)", () => {
     lastToast()?.onUndo?.();
     expect(orderOf(store, "P-0043").status).toBe("sent");
     await settled();
-    expect(vi.mocked(api.saveStatus).mock.calls).toEqual([
+    expect(statusSent()).toEqual([
       ["P-0043", "sent", "cancelled"],
       ["P-0043", "cancelled", "sent"],
     ]);
@@ -84,7 +84,7 @@ describe("acting on an order (CU-12)", () => {
     });
     store.openFor("3GE", false);
     await settled();
-    expect(api.saveNewOrder).toHaveBeenCalledWith("3GE");
+    expect(api.saveNewOrder).toHaveBeenCalledWith("3GE", expect.any(String));
     expect(navigate).toHaveBeenCalledWith("/order/P-0045");
     expect(suggestedOnOpen.take("P-0045")).toBe(false);
   });

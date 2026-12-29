@@ -11,7 +11,7 @@ import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import * as api from "./api";
 import { fakeKeyboard } from "./fakeKeyboard";
 import { ShortcutsContext } from "./ShortcutsContext";
-import { actionOf, keysOf, storeWith } from "./shortcutsTestStore";
+import { actionOf, keysOf, saved, storeWith } from "./shortcutsTestStore";
 import { useShortcuts } from "./useShortcuts";
 
 vi.mock("./mocks/api", { spy: true });
@@ -21,7 +21,10 @@ vi.mock("@modules/shortcuts/client/captureKey", async () => ({
 
 const lastSaved = (): Choice[] | undefined => vi.mocked(api.saveShortcuts).mock.lastCall?.[0].choices;
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(async () => {
+  await saved();
+  vi.clearAllMocks();
+});
 
 describe("the list", () => {
   it("every piece of the screen reads the same store", () => {
@@ -89,20 +92,22 @@ describe("back to how it comes", () => {
     expect(store.choices.value).toEqual(swapped);
   });
 
-  it("RF-TE-26: one that comes without a key", () => {
+  it("RF-TE-26: one that comes without a key", async () => {
     const store = storeWith([{ action: "sell.totalWhy", keys: "Alt+K" }]);
     store.reset(actionOf(store, "sell.totalWhy"));
     expect(lastToast()?.text).toBe("«Cómo sale el total» quedó sin tecla");
-    expect(lastSaved()).toEqual([]);
+    await vi.waitFor(() => expect(lastSaved()).toEqual([]));
   });
 
-  it("RF-US-31: «Deshacer» once the person left brings nothing back", () => {
+  it("RF-US-31: «Deshacer» once the person left brings nothing back", async () => {
     whoIsIn.value = "one";
     const store = storeWith([{ action: "sell.charge", keys: "Alt+K" }]);
     store.resetAll();
     whoIsIn.value = null;
+    await saved();
     vi.mocked(api.saveShortcuts).mockClear();
     lastToast()?.onUndo?.();
+    await saved();
     expect(store.choices.value).toEqual([]);
     expect(api.saveShortcuts).not.toHaveBeenCalled();
   });
@@ -124,5 +129,5 @@ it("RF-GE-02: a change that could not be saved stays on screen, with «Reintenta
   expect(keysOf(store, "sell.charge")).toEqual(["Alt+Y"]);
   store.askKey(actionOf(store, "sell.scan"));
   fakeKeyboard.press("Alt+J");
-  expect(lastSaved()).toHaveLength(2);
+  await vi.waitFor(() => expect(lastSaved()).toHaveLength(2));
 });

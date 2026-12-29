@@ -48,6 +48,10 @@ Supuestos (RNF-20): `time.screenOpen` < 1 s (wifi) / < 2 s (4G), `time.save` < 1
    respuesta 24 h; un reintento con la misma clave recibe la misma respuesta sin repetir la operación.
    La clave queda atada a su usuario, su método y su ruta: la misma clave en otra acción se rechaza con
    `422` (`idempotency_key_reused`) y esa acción no corre.
+   **«Reintentar» no repite nada:** todos los intentos de una acción llevan la misma clave mientras no se sepa si alguno llegó
+   (`src/modules/ui-kit/client/ui/Toast/sameKey.ts`). Si el servidor contestó que no la hizo, el siguiente es otro intento, con
+   otra clave: también guarda las negativas, y con la misma contestaría siempre que no. Las acciones que mandan un valor entero
+   no la necesitan; `src/frontend/app/everyActionKeyed.test.ts` las nombra y falla con una acción nueva sin clave.
 7. **Errores:** un solo formato `{ code, message }` con el estado HTTP. Cuatro estados en el cliente, con
    diseño propio que se muestra antes al responsable (RNF-02): no se pudo cargar (con «Reintentar»), no
    se pudo guardar (aviso que no pierde lo cargado), sesión vencida (ingreso encima de la pantalla) y sin

@@ -17,9 +17,9 @@ const asItIsNow = async (id: string | null, error: unknown): Promise<RoleSaved> 
   return { isChanged: true, role: roles.find((role) => role.id === id) ?? null };
 };
 
-export const saveRole = async (edit: RoleEdit): Promise<RoleSaved> => {
+export const saveRole = async (edit: RoleEdit, key: string): Promise<RoleSaved> => {
   try {
-    const { role } = await http.post<{ role: Role }>("/api/roles/save", edit);
+    const { role } = await http.post<{ role: Role }>("/api/roles/save", edit, key);
     return { isChanged: false, role };
   } catch (error) {
     return asItIsNow(edit.id, error);
@@ -27,9 +27,9 @@ export const saveRole = async (edit: RoleEdit): Promise<RoleSaved> => {
 };
 
 // RF-US-25: whoever had it loses it.
-export const deleteRole = async (role: Role): Promise<RoleSaved> => {
+export const deleteRole = async (role: Role, key: string): Promise<RoleSaved> => {
   try {
-    await http.post("/api/roles/delete", { id: role.id, version: role.version });
+    await http.post("/api/roles/delete", { id: role.id, version: role.version }, key);
     return { isChanged: false, role };
   } catch (error) {
     return asItIsNow(role.id, error);

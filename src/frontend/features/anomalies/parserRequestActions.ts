@@ -3,14 +3,16 @@
 // answering), the anomaly says so and offers «Bajar la muestra», and nothing is saved.
 // The toasts from their own modules: ui-kit/client/ui/index loads every component, which needs a page (the tests run in Node).
 import { HttpError } from "@lib/http/HttpError";
+import { sameKey } from "@modules/ui-kit/client/ui/Toast/sameKey";
 import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { Anomaly } from "@shared/anomalies/types";
 import { replaceById } from "@shared/arrays/replaceById";
+import type { ParserRequest } from "@shared/lists/types";
 import { askParser, getParserSample } from "./api";
 import type { Anomalies, NoAutoRequest } from "./createAnomalies";
 
-type ParserAnomaly = Anomaly & { detail: Extract<Anomaly["detail"], { type: "parser" }> };
+export type ParserAnomaly = Anomaly & { detail: Extract<Anomaly["detail"], { type: "parser" }> };
 
 // RF-LP-02: a sheet no parser reads is resolved by asking for one; one two parsers read is only marked reviewed.
 export const isAskingParser = (anomaly: Anomaly): anomaly is ParserAnomaly =>
@@ -32,8 +34,12 @@ const setNoAutoRequest = (store: Anomalies, id: string, why: NoAutoRequest | nul
 
 // RF-LP-02: true once asked; the anomaly stays open with «Lector pedido» and the day. Without the automatic request,
 // the anomaly says why.
-const ask = async (store: Anomalies, anomaly: ParserAnomaly): Promise<boolean> => {
-  const request = await askParser(anomaly.id).catch((error: unknown) => {
+const ask = async (
+  store: Anomalies,
+  anomaly: ParserAnomaly,
+  send: () => Promise<ParserRequest>,
+): Promise<boolean> => {
+  const request = await send().catch((error: unknown) => {
     setNoAutoRequest(store, anomaly.id, noAutoRequestOf(error));
     return null;
   });
@@ -64,7 +70,8 @@ export const downloadSample = async (id: string): Promise<void> => {
 // RF-GE-02: nothing on screen is lost (it stays as it was), so the notice can be closed. Without the automatic
 // request, retrying would not help: the notice offers the sample instead (the phone's page is already closed).
 export const askOrRetry = async (store: Anomalies, anomaly: ParserAnomaly): Promise<void> => {
-  if (await ask(store, anomaly)) return;
+  const send = sameKey((key) => askParser(anomaly.id, key));
+  if (await ask(store, anomaly, send)) return;
   if (store.noAutoRequest.value[anomaly.id]) {
     showToast({
       text: "No se pudo pedir el lector nuevo",
@@ -76,6 +83,6 @@ export const askOrRetry = async (store: Anomalies, anomaly: ParserAnomaly): Prom
     text: "No se pudo pedir el lector nuevo",
     retriedText: "Se pidió el lector nuevo",
     isClosable: true,
-    onRetry: () => ask(store, anomaly),
+    onRetry: () => ask(store, anomaly, send),
   });
 };

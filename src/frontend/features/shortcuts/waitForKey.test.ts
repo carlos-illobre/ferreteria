@@ -8,7 +8,7 @@ import * as api from "./api";
 import { fakeKeyboard } from "./fakeKeyboard";
 import { problemText } from "./problemText";
 import type { ShortcutsStore } from "./ShortcutsContext";
-import { actionOf, keysOf, storeWith } from "./shortcutsTestStore";
+import { actionOf, keysOf, saved, storeWith } from "./shortcutsTestStore";
 
 vi.mock("./mocks/api", { spy: true });
 vi.mock("@modules/shortcuts/client/captureKey", async () => ({
@@ -21,21 +21,24 @@ const problemOf = (store: ShortcutsStore): string | null => {
 };
 const lastSaved = (): Choice[] | undefined => vi.mocked(api.saveShortcuts).mock.lastCall?.[0].choices;
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(async () => {
+  await saved();
+  vi.clearAllMocks();
+});
 
 describe("a new key", () => {
-  it("RF-TE-26: it stays at once, without «Guardar», and «Deshacer» puts back the one before", () => {
+  it("RF-TE-26: it stays at once, without «Guardar», and «Deshacer» puts back the one before", async () => {
     const store = storeWith();
     store.askKey(actionOf(store, "sell.charge"));
     expect(store.waiting.value).toMatchObject({ action: { id: "sell.charge" }, problem: null });
     fakeKeyboard.press("Alt+Y");
     expect(store.waiting.value).toBeNull();
     expect(keysOf(store, "sell.charge")).toEqual(["Alt+Y"]);
-    expect(lastSaved()).toEqual([{ action: "sell.charge", keys: "Alt+Y" }]);
+    await vi.waitFor(() => expect(lastSaved()).toEqual([{ action: "sell.charge", keys: "Alt+Y" }]));
     expect(lastToast()?.text).toBe("«Cobrar» ahora es Alt + Y");
     lastToast()?.onUndo?.();
     expect(keysOf(store, "sell.charge")).toEqual(["Alt+P"]);
-    expect(lastSaved()).toEqual([]);
+    await vi.waitFor(() => expect(lastSaved()).toEqual([]));
   });
 
   it("RF-TE-26: «Deshacer» is only of the last change: undoing it does not take others with it", () => {
@@ -58,12 +61,13 @@ describe("a new key", () => {
     ["«Cancelar»", (store: ShortcutsStore) => store.cancel()],
     ["opening another screen", (store: ShortcutsStore) => store.open("lists")],
     ["searching", (store: ShortcutsStore) => store.search("c")],
-  ])("RF-TE-26: %s leaves it as it was", (_, leave) => {
+  ])("RF-TE-26: %s leaves it as it was", async (_, leave) => {
     const store = storeWith();
     store.askKey(actionOf(store, "sell.charge"));
     leave(store);
     expect(store.waiting.value).toBeNull();
     fakeKeyboard.press("Alt+Y");
+    await saved();
     expect(api.saveShortcuts).not.toHaveBeenCalled();
   });
 
@@ -71,13 +75,14 @@ describe("a new key", () => {
     ["Alt+D", "Alt + D la usa el navegador; elegí otra."],
     ["Tab", "Esa tecla es para moverse."],
     ["K", "Usá Alt y una letra."],
-  ])("RF-TE-26: %s cannot be used: it says why and goes on waiting", (keys, text) => {
+  ])("RF-TE-26: %s cannot be used: it says why and goes on waiting", async (keys, text) => {
     const store = storeWith();
     store.askKey(actionOf(store, "sell.charge"));
     fakeKeyboard.press(keys);
     expect(problemOf(store)).toBe(text);
     expect(fakeKeyboard.isForPage("Enter")).toBe(false);
     store.swap();
+    await saved();
     expect(api.saveShortcuts).not.toHaveBeenCalled();
     fakeKeyboard.press("Alt+Y");
     expect(keysOf(store, "sell.charge")).toEqual(["Alt+Y"]);
@@ -85,7 +90,7 @@ describe("a new key", () => {
 });
 
 describe("a key of another action", () => {
-  it("RF-TE-26: it says which and offers to change places, also with the keyboard", () => {
+  it("RF-TE-26: it says which and offers to change places, also with the keyboard", async () => {
     const store = storeWith();
     store.askKey(actionOf(store, "sell.quantity"));
     fakeKeyboard.press("Alt+G");
@@ -96,6 +101,7 @@ describe("a key of another action", () => {
     expect(lastToast()?.text).toBe("Las dos teclas cambiaron de lugar");
     expect(store.waiting.value).toBeNull();
     store.swap();
+    await saved();
     expect(api.saveShortcuts).toHaveBeenCalledTimes(1);
   });
 

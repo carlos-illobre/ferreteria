@@ -38,8 +38,8 @@ export const saveCustomer = async (fields: CustomerFields, key: string): Promise
   http.post("/api/customers/add", await sentOf(fields), key);
 
 // RNF-08: «Deshacer» of a new customer.
-export const deleteCustomer = (customerId: string): Promise<unknown> =>
-  http.post("/api/customers/remove", { customerId });
+export const deleteCustomer = (customerId: string, key: string): Promise<unknown> =>
+  http.post("/api/customers/remove", { customerId }, key);
 
 // RF-CC-01: its details, or the ones before («Deshacer»).
 export const saveCustomerDetails = async (
