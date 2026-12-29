@@ -1,7 +1,8 @@
 // RNF-30: each kind of field: how what is stored is written in it, and what is read from it; undefined when it cannot be used.
 import { dayMonthYear } from "@modules/es-ar/shared/dayMonthYear";
 import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
-import { isDay } from "@modules/payslip/shared/factProblems";
+import { typedDay } from "@modules/es-ar/shared/typedDay";
+import { typedMonth } from "@modules/es-ar/shared/typedMonth";
 import type { FieldKind } from "./datumText";
 import { formatCents } from "./formatCents";
 import { monthText } from "./monthText";
@@ -14,13 +15,11 @@ interface Kind {
 
 const written = (value: unknown): string => String(value);
 const hundredths = (typed: string): number | undefined => typedHundredths(typed) ?? undefined;
-// Typed as everybody writes them: «01/12/2021», «04/2027».
-const readDay = (typed: string): string | undefined => {
-  const day = typed.split("/").toReversed().join("-");
-  return typed.includes("/") && isDay(day) ? day : undefined;
+const readDay = (typed: string): string | undefined => typedDay(typed) ?? undefined;
+const readMonth = (typed: string): string | undefined => {
+  const month = typedMonth(typed);
+  return month?.startsWith("20") ? month : undefined;
 };
-const readMonth = (typed: string): string | undefined =>
-  /^(0[1-9]|1[0-2])\/20\d{2}$/.test(typed) ? `${typed.slice(3)}-${typed.slice(0, 2)}` : undefined;
 const notEmpty = (typed: string): string | undefined => (typed === "" ? undefined : typed);
 
 export const fieldKinds: Readonly<Record<FieldKind, Kind>> = {
