@@ -174,10 +174,11 @@ Diseño técnico: [ADR-0057](../adr/0057-preproduccion.md).
 - **RF-CF-27** `[SI]` **Aviso antes de que venza una clave** (ADR-0049 §3.7):
   - «Claves de servicios» muestra el día en que vence la clave de GitHub («Vence el `<fecha>`»), tal como lo dice
     GitHub. De una que no vence no dice nada.
-  - Quien tiene el permiso de las claves recibe un aviso de «Avisos por permiso» arriba de esa pantalla: uno desde 30
-    días antes, otro desde 7 días antes y otro cuando ya venció. Dicen qué deja de andar y qué hacer. Los días están en
-    `src/shared/security/securityLimits.ts` (RF-CF-17). Al reemplazar o borrar la clave, su aviso se va.
-  - Desde el aviso y desde la fila, «Cómo renovarla» muestra los pasos numerados, con el enlace a GitHub y el botón
+  - El servidor lo mira solo, al arrancar y una vez por día, y abre una **anomalía** para quien tiene el permiso de las
+    claves, con su cantidad en el menú: una desde 30 días antes, otra desde 7 y otra cuando ya venció, aunque la
+    anterior esté revisada. Dice qué deja de andar y qué hacer. Se cierra sola al reemplazar o borrar la clave. Los días
+    están en `src/shared/security/securityLimits.ts` (RF-CF-17).
+  - Desde la anomalía y desde la fila, «Cómo renovarla» muestra los pasos numerados, con el enlace a GitHub y el botón
     que abre «Reemplazar». Si ya venció, o no está más en GitHub, los pasos son los de una clave nueva, con el nombre
     del proyecto. Los mismos pasos están al cargar la primera.
 - **RF-CF-17** `[SI]` **Números de seguridad:** los que ponen en riesgo el acceso o los datos si se debilitan (la

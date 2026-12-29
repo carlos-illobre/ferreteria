@@ -5,6 +5,7 @@
 import type { Kysely } from "kysely";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
+import type { Clock } from "./clock";
 import { githubExpiry } from "./githubExpiry";
 import { publicSetting } from "./publicSetting";
 import { saveSecretExpiry } from "./secretExpiry";
@@ -14,8 +15,8 @@ export interface IssueTarget {
   token: string;
   repository: string;
   fetch: typeof fetch;
-  // RF-CF-27: told when the token expires, each time GitHub answers with it.
-  heard?: (expiresAt: string) => Promise<void>;
+  // RF-CF-27: told when the token expires (null, it does not), each time GitHub takes it.
+  heard?: (expiresAt: string | null) => Promise<void>;
 }
 
 export interface NewIssue {
@@ -27,11 +28,12 @@ export interface IssueSources {
   db: Kysely<Database>;
   filesDir: string;
   env: Record<string, string | undefined>;
+  clock: Clock;
 }
 
 // Checked before anything else: without them, asking fails at once and the anomaly stays as it was.
 export const issueTarget = async (
-  { db, filesDir, env }: IssueSources,
+  { db, filesDir, env, clock }: IssueSources,
   fetcher: typeof fetch,
 ): Promise<IssueTarget> => {
   const inUse = () => readSecret(secretsDirOf(filesDir), "github-issues-token", env);
@@ -40,8 +42,9 @@ export const issueTarget = async (
   if (!token || !repository)
     throw new ApiError(503, "parser_request_not_configured", "Asking for a parser is not configured.");
   // Replaced while GitHub answered, the day is of a token no longer in use.
-  const heard = async (expiresAt: string): Promise<void> => {
-    if ((await inUse()) === token) await saveSecretExpiry(db, "githubIssuesToken", expiresAt);
+  const heard = async (expiresAt: string | null): Promise<void> => {
+    if ((await inUse()) === token)
+      await saveSecretExpiry(db, { id: "githubIssuesToken", expiresAt, now: clock() });
   };
   return { token, repository, fetch: fetcher, heard };
 };
@@ -63,8 +66,7 @@ const headersOf = (token: string): Headers =>
 
 // RF-CF-27: the day is a help: what was asked never fails for not keeping it.
 const tellExpiry = async (target: IssueTarget, response: Response): Promise<void> => {
-  const expiresAt = response.ok ? githubExpiry(response) : null;
-  if (expiresAt) await target.heard?.(expiresAt).catch(() => undefined);
+  if (response.ok) await target.heard?.(githubExpiry(response)).catch(() => undefined);
 };
 
 // One request to the repository's API (path after /repos/<owner>/<name>). It rejects when GitHub gives no answer in

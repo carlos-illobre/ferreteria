@@ -7,7 +7,7 @@ export interface SecretDeclaration {
   env: string | null;
   // In a sentence, with its article: «la clave de … de …».
   name: string;
-  // What stops working once it expires (RF-CF-27), to go on a sentence.
+  // What stops working without it (RF-CF-27), to go on a sentence.
   stops: string;
   maxLength: number;
 }

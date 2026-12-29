@@ -27,6 +27,10 @@ const samples: { [T in Exclude<AnomalyType, TestedApart>]: [data: AnomalyData<T>
   ],
   auditChainBroken: [{ seq: 18240, at: null }, "Desde la entrada 18240 de Actividad"],
   mailCut: [{}, "No salen correos hasta conectar el Gmail del negocio de nuevo"],
+  keyExpiring: [
+    { secret: "githubIssuesToken", day: "2027-01-29", isPast: false },
+    "Vence la clave de GitHub de los pedidos de lectores: 29/01/2027",
+  ],
   sheetWithoutParser: [{ sheetId: "s1", sheets: [{ name: "Hoja1", rows: 2 }] }, "Hojas: 1"],
   sheetTwoParsers: [
     { sheetId: "s1", sheets: [], parserIds: ["erpa", "ixnova"] },
@@ -98,7 +102,8 @@ describe("the anomaly catalog", () => {
 
   it("RF-AN-04: every kind of the business is seen with anomalies.view and reviewed with anomalies.resolve, once per case", () => {
     for (const kind of Object.values(anomalyKindsById).filter(
-      ({ id, seeWith }) => id in samples && !seeWith.endsWith(".security") && !seeWith.startsWith("payroll."),
+      ({ id, seeWith }) =>
+        id in samples && !seeWith.endsWith(".security") && !/^(payroll|secrets)\./.test(seeWith),
     ))
       expect([kind.seeWith, kind.reviewWith, kind.repeat]).toEqual([
         "anomalies.view",
@@ -125,13 +130,14 @@ describe("the anomaly catalog", () => {
     ]);
   });
 
-  it("RF-AN-04: Anomalías opens with any permission that sees a kind, also the copies', the errors' and security's", () => {
+  it("RF-AN-04: Anomalías opens with any permission that sees a kind, also the copies', the errors', security's and the keys'", () => {
     expect(anomalySeers).toEqual(seersOf(anomalyCatalog));
     expect(anomalyReviewers).toEqual([
       "anomalies.resolve",
       "payroll.manage",
       "backups.manage",
       "anomalies.security",
+      "secrets.manage",
       "anomalies.errors",
     ]);
   });

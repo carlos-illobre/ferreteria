@@ -6,14 +6,14 @@ import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { secretNoticeKinds } from "./secretNoticeKinds";
 
 const kinds = Object.values(secretNoticeKinds);
-const { issuesRepoChanged, secretExpiring, secretExpired, ...ofSecrets } = secretNoticeKinds;
+const { issuesRepoChanged, ...ofSecrets } = secretNoticeKinds;
 const params = { who: "Usuario de prueba", secret: "githubIssuesToken" } as const;
 
 describe("secretNoticeKinds", () => {
-  it("ADR-0049 §3.4: every kind asks for secrets.manage, exclusive, and shows on the secrets screen", () => {
+  it("ADR-0049 §3.4: every kind asks for secrets.manage, exclusive, and shows at the place «secrets»", () => {
     expect(new Set(kinds.map(({ permission }) => permission))).toEqual(new Set(["secrets.manage"]));
     expect(permissionCatalog.exclusive.has("secrets.manage")).toBe(true);
-    expect(new Set(kinds.map(({ place }) => place))).toEqual(new Set(["secrets", "secretsExpiry"]));
+    expect(new Set(kinds.map(({ place }) => place))).toEqual(new Set(["secrets"]));
   });
 
   it.each([
@@ -41,18 +41,6 @@ describe("secretNoticeKinds", () => {
       expect(v.safeParse(kind.params, { ...params, secret: "token-inventado-1234" }).success).toBe(false);
       const parsed = v.parse(kind.params, { ...params, value: "token-inventado-1234" });
       expect(kind.text(parsed)).not.toContain("token-inventado-1234");
-    },
-  );
-
-  it.each([secretExpiring, secretExpired])(
-    "RF-CF-27 ADR-0049 §3.1: the notice of one that expires has its day and no field for a value",
-    (kind) => {
-      const told = { secret: "githubIssuesToken", day: "2027-12-29" };
-      expect(v.safeParse(kind.params, told).success).toBe(true);
-      expect(v.safeParse(kind.params, { ...told, day: "token-inventado-1234" }).success).toBe(false);
-      expect(kind.text(v.parse(kind.params, { ...told, value: "token-inventado-1234" }))).toMatch(
-        /^La clave de GitHub de los pedidos de lectores ven.+ 29\/12\/2027/,
-      );
     },
   );
 

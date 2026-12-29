@@ -12,17 +12,12 @@ const notices: SecretsData["notices"] = [
   },
 ];
 
-// RF-CF-27: the notices of one about to expire, and of one that did.
-const expiryNotice = (text: string): SecretsData["notices"] => [
-  { id: "secret-notice-2", place: "secretsExpiry", text, when: "Hoy, 09:12" },
-];
-
 const name = "la clave de GitHub de los pedidos de lectores";
 
-const withExpiry = (expiry: SecretExpiry, told: SecretsData["notices"]): SecretsData => ({
+const withExpiry = (expiry: SecretExpiry): SecretsData => ({
   secrets: [{ id: "githubIssuesToken", name, state: "loaded", loadedAt: "2026-12-10T15:00:00.000Z", expiry }],
   issuesRepo: "usuario-de-prueba/pedidos",
-  notices: told,
+  notices: [],
 });
 
 export const secretsMockData = {
@@ -50,21 +45,9 @@ export const secretsMockData = {
     notices: [],
   }),
   // RF-CF-27: it expires in a year; within the month; it did.
-  year: (): SecretsData => withExpiry({ at: "2027-12-29T15:00:00.000Z", stage: "far" }, []),
-  expiring: (): SecretsData =>
-    withExpiry(
-      { at: "2027-01-08T15:00:00.000Z", stage: "soon" },
-      expiryNotice(
-        "La clave de GitHub de los pedidos de lectores vence el 08/01/2027. Después no se pueden pedir lectores para planillas nuevas: renovala antes.",
-      ),
-    ),
-  expired: (): SecretsData =>
-    withExpiry(
-      { at: "2026-12-14T15:00:00.000Z", stage: "past" },
-      expiryNotice(
-        "La clave de GitHub de los pedidos de lectores venció el 14/12/2026: no se pueden pedir lectores para planillas nuevas. Hay que cargar una nueva.",
-      ),
-    ),
+  year: (): SecretsData => withExpiry({ at: "2027-12-29T15:00:00.000Z", stage: "far" }),
+  expiring: (): SecretsData => withExpiry({ at: "2027-01-08T15:00:00.000Z", stage: "soon" }),
+  expired: (): SecretsData => withExpiry({ at: "2026-12-14T15:00:00.000Z", stage: "past" }),
 } satisfies Record<string, () => SecretsData>;
 
 export type SecretsScenario = keyof typeof secretsMockData;

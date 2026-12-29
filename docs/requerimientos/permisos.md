@@ -79,7 +79,7 @@ Un dato que usan varias pantallas se pide con cualquiera de sus permisos:
 |---|---|
 | El catálogo del dispositivo y sus cambios (buscador), con los más vendidos en orden y sin cantidades (RF-VE-14) | `products.view`, `sell.charge`, `count.save`, `orders.manage` o `receive.save` |
 | Los clientes que ofrece Vender, con su deuda | `sell.charge` |
-| La cantidad de anomalías abiertas del menú y de Reportes (cuenta solo los tipos que la persona ve, RF-AN-04) | Cualquier permiso que ve un tipo: `anomalies.view`, `anomalies.errors`, `anomalies.security`, `backups.manage` o `payroll.manage` |
+| La cantidad de anomalías abiertas del menú y de Reportes (cuenta solo los tipos que la persona ve, RF-AN-04) | Cualquier permiso que ve un tipo: `anomalies.view`, `anomalies.errors`, `anomalies.security`, `backups.manage`, `secrets.manage` o `payroll.manage` |
 | La cantidad de pedidos que esperan mercadería del menú | `orders.manage` o `receive.save` |
 | Descartar una foto leída sin confirmarla | El permiso de la pantalla que la leyó |
 | La lista de correos de Administración, con los roles de cada uno | `users.manage`, `users.roles`, `users.rolesSelf` o un permiso exclusivo (el SuperAdministrador ve en Administración solo esta lista, sin los parámetros) |

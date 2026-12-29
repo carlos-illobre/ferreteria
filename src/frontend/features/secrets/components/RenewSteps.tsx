@@ -38,8 +38,8 @@ export const RenewSteps = (): JSX.Element => (
       estaban.
     </li>
     <li>
-      Copiá la clave nueva: empieza con «github_pat_» y GitHub la muestra una sola vez. La anterior deja de
-      andar, así que seguí hasta el final.
+      Copiá la clave nueva: empieza con «github_pat_» y GitHub la muestra una sola vez. Cargá la nueva
+      enseguida: la anterior puede dejar de andar en el momento.
     </li>
     <PasteStep isFieldHere={false} />
   </ol>

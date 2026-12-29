@@ -41,11 +41,16 @@ test("RF-US-29 ADR-0049 §3.1: en la compu, «Cargar» pide confirmar antes de e
   expect(errors).toEqual([]);
 });
 
-// The notice, the steps with GitHub in a tab of its own, and the window to replace it from them.
+// The anomaly, the steps it opens with GitHub in a tab of its own, and the window to replace the key from them.
 const renewed = async (page: Page): Promise<void> => {
   await loadKey(page, "Cargar", "github_pat_vence1");
-  await expect(page.getByText(/^La clave de GitHub .+ vence el 26\/12\/2026/)).toBeVisible();
-  await page.getByRole("button", { name: "Cómo renovarla" }).first().click();
+  await expect(page.getByText("Vence el 26/12/2026")).toBeVisible();
+  await page.goto("/anomalies");
+  await page
+    .getByText(/^La clave de GitHub .+ vence el 26\/12\/2026/)
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Cómo renovarla" }).click();
   const steps = page.getByRole("dialog", { name: "Renovar la clave de GitHub" });
   const link = steps.getByRole("link", { name: "tus claves de GitHub" });
   await expect(link).toHaveAttribute("href", "https://github.com/settings/personal-access-tokens");
@@ -57,10 +62,14 @@ const renewed = async (page: Page): Promise<void> => {
   await tryKey(page, KEY);
   await expect(page.getByText("Clave de GitHub cargada.").last()).toBeVisible();
   await expect(page.getByText(/vence el 26\/12\/2026/i)).toHaveCount(0);
+  await page.goto("/anomalies");
+  await expect(page.getByRole("heading", { name: "Anomalías" }).first()).toBeVisible();
+  await expect(page.getByText(/vence el 26\/12\/2026/)).toHaveCount(0);
+  await page.goto("/secrets");
   await deleteKey(page);
 };
 
-test("RF-CF-27: en la compu, el aviso de una clave por vencer lleva los pasos y abre «Reemplazar»", async ({
+test("RF-CF-27: en la compu, la anomalía de una clave por vencer lleva a los pasos y abre «Reemplazar»", async ({
   page,
 }) => {
   const errors = await opened(page, e2eConfirmedToken);
@@ -113,7 +122,9 @@ test("RF-CF-16 ADR-0049 §3.4 §3.5: en la compu, la prueba rechaza, guarda, ree
 test.describe("en el celular", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("RF-CF-27: el aviso de una clave por vencer lleva los pasos y abre «Reemplazar»", async ({ page }) => {
+  test("RF-CF-27: la anomalía de una clave por vencer lleva a los pasos y abre «Reemplazar»", async ({
+    page,
+  }) => {
     const errors = await opened(page, e2eConfirmedPhoneToken);
     await renewed(page);
     expect(errors).toEqual([]);

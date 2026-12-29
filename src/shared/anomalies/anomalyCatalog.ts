@@ -10,6 +10,7 @@ import { auditAnomalyKinds } from "../audit/auditAnomalyKinds";
 import { auditTroubleKinds } from "../audit/auditTroubleKinds";
 import { backupAnomalyKinds } from "../backup/backupAnomalyKinds";
 import { mailAnomalyKinds } from "../mail/mailAnomalyKinds";
+import { secretAnomalyKinds } from "../secrets/secretAnomalyKinds";
 import { listAnomalyKinds } from "./kinds/listAnomalyKinds";
 import { offlineAnomalyKinds } from "./kinds/offlineAnomalyKinds";
 import { payslipAnomalyKinds } from "./kinds/payslipAnomalyKinds";
@@ -28,6 +29,7 @@ export const anomalyKindsById = {
   ...payslipAnomalyKinds,
   ...backupAnomalyKinds,
   ...mailAnomalyKinds,
+  ...secretAnomalyKinds,
   ...auditAnomalyKinds,
   ...auditTroubleKinds,
 };

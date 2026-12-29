@@ -5,6 +5,7 @@
 // does with one that does not pass its test (ADR-0049 §3.5); the same words refuse a project (S3 SRV-2).
 import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
+import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import type { SecretId } from "@shared/secrets/secretCatalog";
 import type { MailData, SaveMailClient, SaveMailClientAnswer } from "@shared/mail/types";
 import type {
@@ -68,6 +69,9 @@ export const saveIssuesRepo: (sent: SaveIssuesRepo, key: string) => Promise<Save
   state.set({ ...state.get(), issuesRepo: repo });
   return { isSaved: true, data: state.get() };
 };
+
+// RF-CF-27: the mocks open none for a key.
+export const getOpenAnomalyCount = async (): Promise<number> => openAnomalyCount.value;
 
 // CU-28: the business Gmail, from /secrets?gmail=<scenario>.
 const mailScenario = (): MailScenario => {

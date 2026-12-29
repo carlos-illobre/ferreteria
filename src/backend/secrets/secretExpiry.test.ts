@@ -1,8 +1,9 @@
 // RF-CF-27, ADR-0049 §3.7: the GitHub token's expiry, as GitHub tells it in its answers: kept when it is loaded and
-// refreshed at start and whenever GitHub is asked. GitHub is an invented fetch. Its notices: app/secretExpiry.test.ts.
+// refreshed at start and whenever GitHub is asked. GitHub is an invented fetch. Its anomaly: app/secretExpiry.test.ts.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { issueTarget, githubIssues } from "@backend/app/githubIssues";
 import { secretsDirOf, writeSecret } from "@backend/app/secretFiles";
+import { dailyTask } from "@backend/daily/secretExpiry";
 import type { TestApp } from "@backend/app/testApp";
 import type { SecretsData } from "@shared/secrets/types";
 import { onStart } from "./onStart";
@@ -19,8 +20,9 @@ const screenAt = async (app: TestApp, now: string): Promise<SecretsData> => {
   return (await app.request("/api/secrets/secrets")).json() as Promise<SecretsData>;
 };
 const expiryIn = (data: SecretsData) => data.secrets[0]?.expiry;
+const clock = (): Date => new Date("2026-12-16T15:00:00.000Z");
 const started = async ({ db, filesDir }: TestApp): Promise<void> => {
-  const later = await onStart({ db, filesDir, clock: () => new Date("2026-12-16T15:00:00.000Z") });
+  const later = await onStart({ db, filesDir, clock });
   await later();
 };
 
@@ -34,7 +36,6 @@ describe("the day a key expires", () => {
     await saveToken(app);
     const data = await screenAt(app, "2026-12-16T16:00:00.000Z");
     expect(expiryIn(data)).toEqual({ at, stage: "far" });
-    expect(data.notices.filter(({ place }) => place === "secretsExpiry")).toEqual([]);
   });
 
   it.each([
@@ -83,6 +84,19 @@ describe("a key loaded before the app knew its day", () => {
     expect(expiryIn(await screenAt(app, "2026-12-16T16:00:00.000Z"))?.at).toBe("2027-12-29T15:00:00.000Z");
   });
 
+  it("RF-CF-27: the task of the day looks too: near its day, it opens the anomaly; taken out of the env by hand, it closes", async () => {
+    const app = await secretsApp();
+    vi.stubEnv("BACKUP_ENVIRONMENT", "produccion");
+    vi.stubEnv("GITHUB_ISSUES_TOKEN", madeUpToken);
+    expiring("2026-12-20 15:00:00 UTC");
+    const open = () => app.db.selectFrom("anomaly").select("type").where("closed_at", "is", null).execute();
+    await dailyTask({ ...app, clock });
+    expect(await open()).toEqual([{ type: "keyExpiring" }]);
+    vi.stubEnv("GITHUB_ISSUES_TOKEN", "");
+    await dailyTask({ ...app, clock });
+    expect(await open()).toEqual([]);
+  });
+
   it("RF-CF-26: preproduction, or an environment nobody knows, never asks at start", async () => {
     const app = await secretsApp();
     vi.stubEnv("BACKUP_ENVIRONMENT", "preproduccion");
@@ -113,8 +127,8 @@ describe("a key loaded before the app knew its day", () => {
         { state: "open" },
         { headers: { "github-authentication-token-expiration": `${day} 15:00:00 UTC` } },
       );
-    await githubIssues.isClosed(1, await issueTarget({ ...app, env: {} }, answers("2027-12-29")));
-    const old = await issueTarget({ ...app, env: {} }, answers("2027-01-01"));
+    await githubIssues.isClosed(1, await issueTarget({ ...app, env: {}, clock }, answers("2027-12-29")));
+    const old = await issueTarget({ ...app, env: {}, clock }, answers("2027-01-01"));
     await writeSecret(dir, "github-issues-token", "github_pat_otro5678");
     await githubIssues.isClosed(1, old);
     expect(expiryIn(await screenAt(app, "2026-12-16T16:00:00.000Z"))?.at).toBe("2027-12-29T15:00:00.000Z");

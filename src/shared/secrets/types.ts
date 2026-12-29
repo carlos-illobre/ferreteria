@@ -21,7 +21,7 @@ export type SecretShown = { id: SecretId; name: string; expiry?: SecretExpiry } 
 
 // The screen: each secret of the catalogue, in its order; the GitHub project of the requests as it is, or null when not
 // loaded (RF-LP-02, S3 SRV-2: the GitHub token is tested against it, so it goes first; not a secret, it shows); and
-// the notices of the places «secrets» and «secretsExpiry».
+// the notices of the place «secrets».
 export interface SecretsData {
   secrets: SecretShown[];
   issuesRepo: string | null;

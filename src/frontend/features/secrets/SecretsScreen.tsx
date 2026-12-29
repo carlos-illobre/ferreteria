@@ -1,11 +1,11 @@
 // P-23 RF-CF-16 RF-US-29 ADR-0049 §3: the keys of the services the app uses, never shown back: loaded on a day,
 // replaced or deleted, each tested first and confirmed; the GitHub project the requests' key works on, shown as it is
-// and changed the same way (S3 SRV-2); the notices of every change on top (ADR-0049 §3.4),
-// under the one of a key about to expire, with how to renew it (RF-CF-27).
+// and changed the same way (S3 SRV-2); the notices of every change on top (ADR-0049 §3.4).
+// RF-CF-27: from the anomaly of a key about to expire (/secrets?renew), the steps to renew it open by themselves.
 import type { JSX } from "preact";
 import { useEffect } from "preact/hooks";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
-import { Columns, LinkButton, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
+import { Columns, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { getSecrets } from "./api";
 import { closeOnLeave } from "./closeOnLeave";
@@ -17,6 +17,7 @@ import { RenewSecretDialog } from "./components/RenewSecretDialog";
 import { SecretsCard } from "./components/SecretsCard";
 import type { SecretShown } from "@shared/secrets/types";
 import { createSecrets } from "./createSecrets";
+import { renewAsked } from "./renewAsked";
 import { secretLooks } from "./secretLooks";
 import { secretsActions } from "./secretsActions";
 import { SecretsContext, type SecretsStore } from "./SecretsContext";
@@ -25,6 +26,7 @@ import styles from "./SecretsScreen.module.css";
 
 const loadSecrets = async (): Promise<SecretsStore> => {
   const secrets = createSecrets(await getSecrets());
+  secrets.asking.value = renewAsked(secrets.data.value.secrets);
   return { ...secrets, ...secretsActions(secrets) };
 };
 
@@ -96,23 +98,6 @@ const Open = (): JSX.Element | null => {
   return <KeyOpen secret={secret} refused={refused} />;
 };
 
-// ADR-0049 §3.4: every change; over them, the key about to expire, with how to renew it (RF-CF-27).
-const Notices = (): JSX.Element => {
-  const store = useSecrets();
-  const { notices } = store.data.value;
-  const renew = (
-    <LinkButton onClick={() => void store.ask({ kind: "renew", id: "githubIssuesToken" })}>
-      Cómo renovarla
-    </LinkButton>
-  );
-  return (
-    <>
-      <PermissionNotices notices={notices} place="secretsExpiry" action={renew} />
-      <PermissionNotices notices={notices} place="secrets" />
-    </>
-  );
-};
-
 const Body = (): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   const store = useSecrets();
@@ -127,7 +112,7 @@ const Body = (): JSX.Element => {
       onMail={() => void store.refresh()}
     />
   );
-  const notices = <Notices />;
+  const notices = <PermissionNotices notices={data.notices} place="secrets" />;
   if (isPhone)
     return (
       <Stack>

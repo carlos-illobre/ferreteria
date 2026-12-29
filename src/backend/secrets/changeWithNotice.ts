@@ -47,7 +47,7 @@ export const changeWithNotice = async (c: Context<AppEnv>, change: SecretChange)
     await c.var.db.transaction().execute(async (trx) => {
       const params = { who: change.who, secret: change.secret };
       await openNotice(trx, { kind: change.kind, params, now });
-      await saveSecretExpiry(trx, change.secret, change.expiresAt);
+      await saveSecretExpiry(trx, { id: change.secret, expiresAt: change.expiresAt, now });
       await put(dir, name, after);
     });
   } catch (error) {
