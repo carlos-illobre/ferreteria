@@ -11,7 +11,7 @@ import { Salaries } from "./Salaries";
 import styles from "./PrivacyText.module.css";
 
 // The day of the text's last change: no history, only this date.
-const updated = "28 de diciembre de 2026";
+const updated = "29 de diciembre de 2026";
 
 export interface PrivacyTextProps {
   // From the server's CONTACT_EMAIL; null: none; undefined: still asking.

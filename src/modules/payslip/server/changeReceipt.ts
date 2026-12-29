@@ -60,23 +60,33 @@ const isFromBefore = (stored: MonthAmounts, standing: MonthAmounts, written: Sen
   return others.length > 1 && others.some((id) => written[id] === stored[id]);
 };
 
-const amountsTo =
-  ({ db }: PayslipWrite, written: SentAmounts) =>
-  async (receipt: StoredReceipt): Promise<Partial<StoredReceipt>> => {
-    const { month } = receipt;
-    const record = await readRecord(db, receipt.employee_id);
-    const stored = { month, ...writtenMonth(receipt) };
-    if (isFromBefore(stored.amounts, standingAmounts(record, stored), written))
-      throw payslipRefusals.changed();
-    return { amounts: JSON.stringify(keptAmounts(record, stored, written)) };
-  };
+const amountsTo = async (
+  { db }: PayslipWrite,
+  written: SentAmounts,
+  receipt: StoredReceipt,
+): Promise<{ standing: MonthAmounts; changes: Partial<StoredReceipt> }> => {
+  const record = await readRecord(db, receipt.employee_id);
+  const stored = { month: receipt.month, ...writtenMonth(receipt) };
+  const standing = standingAmounts(record, stored);
+  if (isFromBefore(stored.amounts, standing, written)) throw payslipRefusals.changed();
+  return { standing, changes: { amounts: JSON.stringify(keptAmounts(record, stored, written)) } };
+};
 
 export const saveAmounts = async (
   write: PayslipWrite,
   { amounts, ...asked }: AskedReceipt & { amounts: unknown },
 ): Promise<number> => {
   const written = checked(monthAmountsSchema, amounts);
-  const { version, worked } = await change(write, asked, amountsTo(write, written));
+  let isTakingOff = false;
+  const { version, worked } = await change(write, asked, async (receipt) => {
+    const { standing, changes } = await amountsTo(write, written, receipt);
+    isTakingOff = Object.entries(written).every(
+      ([id, cents]) => standing[id as keyof MonthAmounts] === cents,
+    );
+    return changes;
+  });
+  // The others as they were: it is always possible, one at a time, as with a correction.
+  if (isTakingOff) return version;
   // Not even a zero, for a line this person does not have.
   const has = (id: string): boolean => worked.settled.facts.concepts.some((concept) => concept.id === id);
   const isAskedFor = writtenAmounts.every((id) => written[id] === undefined || has(id));

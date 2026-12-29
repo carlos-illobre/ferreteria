@@ -197,7 +197,7 @@
   Al tocarlo no aparece ningún aviso: alcanza con ver los asteriscos.
 - **[OK]** El menú lateral de la computadora muestra lo más importante para vender, en este orden: Vender (primero:
   es lo más importante), Listas de precios (Planillas y Productos, juntas), Mercadería y Ventas del
-  día y caja. El resto (Clientes, Costos fijos, Reportes, Anomalías,
+  día y caja. El resto (Clientes, Costos fijos, Recibos de sueldo, Reportes, Anomalías,
   Administración, Configuración, Sugerencias) va en «Más», que se abre ahí mismo y queda abierto en una
   pantalla secundaria. Con «Más» cerrado, el botón muestra la suma de los avisos de adentro (las anomalías
   abiertas), para que sigan a la vista.
@@ -485,8 +485,8 @@
   la opción.
 
 ## Orden de «Más»
-- **[OK]** Los ítems de «Más» van por cuánto se usan: Clientes, Costos fijos, Reportes, Anomalías, Administración,
-  Configuración y Sugerencias. Costos fijos tiene ícono propio (calendario), distinto del de Ventas del día y caja.
+- **[OK]** Los ítems de «Más» van por cuánto se usan: Clientes, Costos fijos, Recibos de sueldo, Reportes, Anomalías,
+  Administración, Configuración y Sugerencias. Costos fijos tiene ícono propio (calendario), distinto del de Ventas del día y caja.
 
 
 ## Nombres de las pestañas

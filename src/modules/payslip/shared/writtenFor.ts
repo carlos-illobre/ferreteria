@@ -66,6 +66,16 @@ export const standingAmounts = (record: PayrollRecord, written: WrittenMonth): M
   return Object.fromEntries(Object.entries(amounts).filter(([id]) => id !== "incomeTax"));
 };
 
+// The ones with a line in the month; the income tax has none until it is asked.
+export const placedAmounts = (
+  record: PayrollRecord,
+  { month, news, amounts }: WrittenMonth,
+): MonthAmounts => {
+  const { concepts } = settleMonth(record, { month, news }).facts;
+  const placed = new Set([...concepts.map(({ id }) => id), "incomeTax"]);
+  return Object.fromEntries(Object.entries(amounts).filter(([id]) => placed.has(id)));
+};
+
 type Kept = SentAmounts & Pick<WrittenMonth, "writtenFor" | "taxFor">;
 
 // What is stored once somebody writes: what each was written for, as it is now. The tax that was not touched keeps its own; one that
