@@ -73,6 +73,8 @@ export const securityLimits = {
   sheetColumns: 200,
   // RNF-30, ADR-0059 §6: letters shown of one cell; the rest is cut.
   sheetCellLetters: 1000,
+  // RNF-30, RF-VP-25: products of a row of a sheet that is opened to be seen, side by side.
+  sheetRowProducts: 10,
   // RNF-30: sheets one account may have waiting to be read, over all its devices: they are read one at a time, so nobody
   // keeps the rest waiting behind theirs.
   sheetsPerAccount: 3,

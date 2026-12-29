@@ -79,6 +79,12 @@ test("RF-US-13: el enlace «Privacidad» del ingreso lleva a la página", async 
   await page.getByRole("link", { name: "Privacidad" }).click();
   await expect(page).toHaveURL(/\/privacidad$/);
   await expect(page.getByText("Última actualización:")).toBeVisible();
+  // RNF-29: what stays in the browser, word for word.
+  await expect(
+    page.getByText(
+      "Cuando salís, en este navegador quedan tus preferencias, si el celular tiene tu huella registrada y unas marcas internas, para reconocer si después entra otra persona. No muestran tu nombre ni tu correo, y no alcanzan para entrar.",
+    ),
+  ).toBeVisible();
 });
 
 test("RF-US-13 CU-01: dice qué se borra al quitar una cuenta, con el texto aprobado", async ({ page }) => {

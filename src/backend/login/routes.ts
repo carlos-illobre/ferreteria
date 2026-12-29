@@ -9,7 +9,7 @@ import { audit, auditSummary } from "@backend/app/audit";
 import { signin } from "@backend/app/signin";
 import type { AppEnv } from "@backend/app/appEnv";
 import { validBody } from "@modules/request-guard/server/validBody";
-import { authenticationSchema, registrationSchema } from "@modules/signin/shared/schemas";
+import { authenticationSchema, registrationSchema, signOutSchema } from "@modules/signin/shared/schemas";
 import { accountOf } from "./accountOf";
 
 export const routes = new Hono<AppEnv>()
@@ -28,4 +28,6 @@ export const routes = new Hono<AppEnv>()
     auditSummary({ rejected: "confirm_cancelled" });
     return c.json({ isCancelled: true });
   })
-  .post("/signOut", allow.signedIn, audit("login.signedOut"), async (c) => c.json(await signin.signOut(c)));
+  .post("/signOut", allow.signedIn, audit("login.signedOut"), async (c) =>
+    c.json(await signin.signOut(c, (await validBody(c, signOutSchema)).ref)),
+  );

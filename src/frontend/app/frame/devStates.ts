@@ -4,6 +4,7 @@ import { mockDelay } from "@lib/dev/mockDelay";
 import { loadFailure } from "@modules/ui-kit/client/store/loadFailure";
 import { myPermissions } from "@domain/Access/myPermissions";
 import { mockPermissionsOf, mockUserRoles } from "@domain/mocks/roles";
+import { askToLeave, leaving, type UnsavedItem } from "../leaving";
 import { frameAlerts } from "./frameAlerts";
 
 // Development only (AppFrame imports it under import.meta.env.DEV): the mocks never fail, so
@@ -41,6 +42,31 @@ const roleStates: Record<string, () => void> = {
   },
 };
 
+// S11 NEW-7: «Salir» with something not saved, in its three cases; sent again, it still fails; none: it never answers.
+const unsavedSale: UnsavedItem = {
+  ...{ id: "1", tab: "", text: "No se pudo guardar el cobro de $ 12.500" },
+  ...{ kind: "sale", state: "failed" },
+};
+const severalUnsaved: UnsavedItem[] = [
+  { ...unsavedSale, state: "unsure" },
+  {
+    id: "2",
+    tab: "",
+    text: "No se pudo guardar el conteo de Cemento de contacto Fixnova 250 cc",
+    state: "failed",
+  },
+  { id: "3", tab: "", text: "No se pudo guardar la baja", state: "waiting" },
+];
+const askLeaving = (items: UnsavedItem[]): void => {
+  let left = items;
+  void askToLeave(async (act) => {
+    if (items.length === 0) return new Promise(() => undefined);
+    await mockDelay(leaving.value ? 1500 : 0);
+    if (act && !act.isRetry) left = left.filter(({ id }) => id !== act.id);
+    return left;
+  });
+};
+
 const states: Record<string, () => void> = {
   ...roleStates,
   "sin-conexion": () => (frameAlerts.isOffline.value = true),
@@ -63,6 +89,9 @@ const states: Record<string, () => void> = {
       retriedText: "Se guardó el cobro de $ 95.000",
       onRetry: flaky(),
     }),
+  "salir-guardando": () => askLeaving([]),
+  "salir-sin-guardar": () => askLeaving([unsavedSale]),
+  "salir-sin-guardar-varios": () => askLeaving(severalUnsaved),
   "sesion-vencida": () => (frameAlerts.isSessionExpired.value = true),
 };
 

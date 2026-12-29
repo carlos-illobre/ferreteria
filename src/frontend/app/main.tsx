@@ -1,7 +1,9 @@
 // The app's start: the HTTP client's settings, the session, the preferences, the frame's alerts and the first render.
 import { theme } from "@modules/ui-kit/client/theme/theme";
+import { firstTries } from "@lib/http/firstTries";
 import { httpSettings } from "@lib/http/httpSettings";
 import { isCancelledRequest } from "@lib/http/isCancelledRequest";
+import { reachOf } from "@lib/http/reachOf";
 import { toastSettings } from "@modules/ui-kit/client/ui/Toast/toastSettings";
 import { syncPreferences } from "@features/settings/syncPreferences";
 import { apiVersion } from "@shared/api-version";
@@ -10,7 +12,9 @@ import { App } from "./App";
 import { demoFrame } from "./demo/demoFrame";
 import { environment } from "./environment";
 import { watchInstallationLook } from "./installationLook";
-import { watchFrameAlerts } from "./frame/frameAlerts";
+import { frameAlerts, watchFrameAlerts } from "./frame/frameAlerts";
+import { holdFailures } from "./holdFailures";
+import { leaving } from "./leaving";
 import { watchKeptFiles } from "./keptFiles";
 import { menuCounts } from "./menuCounts";
 import { restoreDeepLink } from "./restoreDeepLink";
@@ -20,6 +24,7 @@ import { session } from "./session";
 import { confirmAgain } from "./confirmAgain";
 import { screenPlace } from "./screenPlace";
 import { signInAgain } from "./signInAgain";
+import { holdWhile } from "./turns";
 
 // ADR-0041 §3: every request says which contract the app was built with (426 once the server drops it).
 httpSettings.apiVersion = apiVersion;
@@ -31,8 +36,20 @@ httpSettings.onAccountRemoved = () => void session.leaveRemoved();
 httpSettings.confirmAgain = confirmAgain;
 // RF-US-29, ADR-0055 §2: a save not confirmed shows no notice; the kit's notices learn it from the HTTP client.
 toastSettings.isCancelled = isCancelledRequest;
+// S11 NEW-20: and whether one that failed may have been done all the same.
+toastSettings.reachOf = reachOf;
 // S5 UI-1: what waits or failed is of the screen it was done on (the list a screen opens from): it goes with it.
 toastSettings.placeOf = screenPlace;
+// S11 NEW-13: each action says whose it is, from when it is done; what failed is not sent again where nobody is in.
+httpSettings.whoActs = session.whoActs;
+toastSettings.showsFailures = () => leaving.value === null;
+toastSettings.canRetry = () => !frameAlerts.isFrameless.value;
+// S11 NEW-7: the other tabs know what this one has not saved: nobody leaves without it, or without knowing it.
+holdFailures();
+toastSettings.holdWhile = (settled, key) => {
+  firstTries.whose(key);
+  holdWhile(settled);
+};
 // RF-AN-05: an uncaught error goes to Anomalías, from the first line on.
 watchScreenErrors(window);
 restoreDeepLink();
