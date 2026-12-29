@@ -85,14 +85,18 @@ const extraBytes = new Map([
   ["gAMA", 4],
   ["pHYs", 9],
 ]);
-const isExpected = ({ type, data }: Chunk): boolean =>
-  type === "IDAT" || extraBytes.get(type) === data.length;
+// Each once: repeated, they would carry something.
+const areExpected = (chunks: readonly Chunk[]): boolean => {
+  const extras = chunks.filter(({ type }) => type !== "IDAT");
+  const isOnce = new Set(extras.map(({ type }) => type)).size === extras.length;
+  return isOnce && extras.every(({ type, data }) => extraBytes.get(type) === data.length);
+};
 
 // After its header, what is expected and an empty end, once.
 const isWhole = ([, ...rest]: readonly Chunk[], header: Header): boolean => {
   const last = rest.pop();
   const isEnd = last?.type === "IEND" && last.data.length === 0;
-  return isEnd && rest.every(isExpected) && hasItsPixels(rest, header);
+  return isEnd && areExpected(rest) && hasItsPixels(rest, header);
 };
 
 const checkInside = (chunks: readonly Chunk[]): LogoProblem | null => {

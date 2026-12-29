@@ -229,6 +229,22 @@ drill_file() {
 
 restore_file() { restore preparar-archivo "$1"; }
 
+# Whether there is somebody to answer.
+at_terminal() { [[ -t 0 ]]; }
+
+# RF-CF-23: the copy brought to preproduction still has everything inside, what the restored database no longer has included:
+# once restored, whoever runs it on a terminal is asked whether it goes.
+offer_to_delete() {
+  local file=$1 answer
+  [[ $CLONE_ENVIRONMENT == preproduccion ]] || return 0
+  echo "La copia $file sigue teniendo todo adentro, también los sueldos."
+  at_terminal || return 0
+  read -r -p "¿La borro? (s/n) " answer || return 0
+  [[ $answer == [sS]* ]] || return 0
+  rm -f -- "$file" "${file%.db.gz}.json"
+  echo "Borrada."
+}
+
 # --instalacion <nombre> first: it must be this installation's name.
 run_order() {
   [[ ${1:-} != --instalacion || $# -ge 2 ]] || usage
@@ -265,6 +281,7 @@ run_order() {
       named_installation
       take_lock
       brought restore_file "$2"
+      offer_to_delete "$2"
       ;;
     "" | -*) usage ;;
     *)

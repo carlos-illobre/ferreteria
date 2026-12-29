@@ -1,0 +1,71 @@
+// CU-26 RF-RS-60 RF-RS-62: «Lo que completa el contador» of an employee, a business or the agreement: each datum with what it says, whether
+// it is confirmed, and its button.
+import type { JSX } from "preact";
+import { useState } from "preact/hooks";
+import type { SettingView } from "@modules/payslip/shared/payrollViews";
+import { Button, Card, Pill, Setting } from "@modules/ui-kit/client/ui/index";
+import type { DatumAsk } from "../datumAsk";
+import { datumTexts } from "../datumTexts";
+import { DatumDialog } from "./DatumDialog";
+import { StatePill } from "./StatePill";
+import styles from "../Payslips.module.css";
+
+export interface AccountantCardProps {
+  owner: { id: string; name: string };
+  settings: readonly SettingView[];
+  month: string;
+  reload: () => void;
+  // What a datum says, if the owner adds something to it.
+  sayOf?: (view: SettingView) => string;
+}
+
+const plainly = (view: SettingView): string => datumTexts[view.setting].say(view);
+
+interface RowProps {
+  view: SettingView;
+  sayOf: (view: SettingView) => string;
+  onOpen: () => void;
+}
+
+const Row = ({ view, sayOf, onOpen }: RowProps): JSX.Element => (
+  <Setting
+    name={
+      <span class={styles.wrap}>
+        {datumTexts[view.setting].name}
+        {view.state !== "confirmed" && <StatePill state={view.state} />}
+      </span>
+    }
+    detail={view.state === "missing" ? undefined : sayOf(view)}
+    control={
+      <Button size="sm" onClick={onOpen}>
+        {view.state === "missing" ? "Completar" : "Cambiar"}
+      </Button>
+    }
+  />
+);
+
+export const AccountantCard = (props: AccountantCardProps): JSX.Element => {
+  const { owner, settings, month, reload, sayOf = plainly } = props;
+  const [ask, setAsk] = useState<DatumAsk | null>(null);
+  const isWhole = settings.every(({ state }) => state === "confirmed");
+  const confirmed = (
+    <Pill size="sm" tone="success" icon="circle-check">
+      Confirmado
+    </Pill>
+  );
+  return (
+    <Card title="Lo que completa el contador" help={isWhole && confirmed}>
+      <div>
+        {settings.map((view) => (
+          <Row
+            key={view.setting}
+            view={view}
+            sayOf={sayOf}
+            onOpen={() => setAsk({ ownerId: owner.id, ownerName: owner.name, ...view })}
+          />
+        ))}
+      </div>
+      {ask && <DatumDialog {...{ ask, month, reload }} onClose={() => setAsk(null)} />}
+    </Card>
+  );
+};

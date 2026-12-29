@@ -24,6 +24,6 @@ export const ordinaryMonth = async (
   const { lines: least } = calculate({ ...facts, values: { ...facts.values, agreedExtra: none } });
   if (!lines || !least) return null;
   const { net, gross, cost } = totalsOf(lines);
-  const isBelowScale = agreed !== null && agreed.extra !== null && agreed.isBelowScale;
-  return { net, gross, cost, leastNet: totalsOf(least).net, isBelowScale };
+  const { extra, isBelowScale } = { extra: 0, isBelowScale: false, ...agreed };
+  return { net, gross, cost, leastNet: totalsOf(least).net, isBelowScale, extra: Number(extra) };
 };

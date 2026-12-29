@@ -69,6 +69,15 @@ describe("checkLogo", () => {
     expect(checkLogo(png(pixels, chunk("IEND", Buffer.from("Zz"))))).toBe("broken");
   });
 
+  it("RNF-30: takes each extra piece once: repeated, they would carry something", () => {
+    const image = chunk("IDAT", deflateSync(Buffer.alloc(18)));
+    const size = chunk("pHYs", Buffer.alloc(9));
+    const png = (...pieces: Buffer[]): Buffer =>
+      Buffer.concat([signature, headerOf({}), ...pieces, image, end]);
+    expect(checkLogo(png(size))).toBeNull();
+    expect(checkLogo(png(size, size))).toBe("broken");
+  });
+
   it("RNF-30: refuses anything after the image's own data, in the same piece or in another", () => {
     const image = deflateSync(Buffer.alloc(18));
     const more = Buffer.from("Zz: algo escondido");

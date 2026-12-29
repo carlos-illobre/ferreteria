@@ -19,6 +19,8 @@ interface SectionLook {
   key: string;
   count?: number | undefined;
   isMore?: boolean;
+  // Its screens open by their address, with its tabs, but the menu does not show it yet.
+  isUnlisted?: boolean;
 }
 
 // A section with tabs opens what its tabs open; one without tabs is a screen, with its own T.

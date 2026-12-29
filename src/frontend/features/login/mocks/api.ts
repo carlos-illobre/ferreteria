@@ -14,6 +14,7 @@ import type {
   GoogleResult,
 } from "@modules/signin/shared/types";
 import type { Installation, InstallationAnswer, SignedInAccount } from "@shared/login/types";
+import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { securityLimits } from "@shared/security/securityLimits";
 import type { ComputerQr, ConfirmQr } from "../computerQr";
 import { qrPath } from "../qrPath";
@@ -32,7 +33,8 @@ const installation: Installation = installations[asked] ?? "usual";
 export const getAccount = async (): Promise<SignedInAccount> => ({
   account: { name: "Usuario de prueba", email: "usuario1@ejemplo.com", initials: "UP" },
   fingerprint: { registeredOn: "02/12" },
-  permissions: mockPermissionsOf("usuario1@ejemplo.com"),
+  // And the salaries, which no role of the sample has (RF-RS-45).
+  permissions: [...mockPermissionsOf("usuario1@ejemplo.com"), ...permissionCatalog.reserved],
   // Always a new session: «Salir» and coming back in work with sample data too.
   sessionRef: crypto.randomUUID(),
 });

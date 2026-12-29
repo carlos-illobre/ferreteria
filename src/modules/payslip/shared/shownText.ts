@@ -6,7 +6,7 @@ import { typedWrong } from "./typedWrong";
 
 // Latin letters with their accents, but the ones that are two drawn as one (ĳ, ŀ, ŉ) and the seven the font
 // does not have.
-const letters = "A-Za-zªºÀ-ÖØ-öø-ēĖ-īĮ-ıĴ-ķĹ-ľŁ-ňŊ-ōŐ-ž";
+const letters = "A-Za-zªºÀ-ÖØ-öø-ēĖ-īĮ-ıĴ-ķĹ-ľŁ-ňŊ-ōŐ-žƠơƯưȘ-țẠ-ỹ";
 const usual = new RegExp(`^[${letters}\\d .,;:'’"“”«»()/&°+\\-–_#%@!¡¿?$*=~]+$`, "u");
 const readable = new RegExp(`[${letters}\\d]`, "u");
 

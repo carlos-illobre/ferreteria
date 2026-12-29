@@ -23,6 +23,8 @@ export const e2eNoRolesEmail = "usuario6@ejemplo.com";
 // look at the diagrams («Ver procesos»), the other also change them, but not delete them.
 export const e2eProcessesViewToken = "e2e-made-up-processes-view-token";
 export const e2eProcessesEditToken = "e2e-made-up-processes-edit-token";
+// RF-RS-45: the computer of an invented account that loads people and fills in what the salaries need.
+export const e2ePayrollToken = "e2e-made-up-payroll-token";
 // RF-US-29 RF-US-32: the computer of an invented owner with only the two system roles (SuperAdministrador and
 // Administrador), never confirmed: as right after the install. Only its test uses it.
 export const e2eOwnerOnlyToken = "e2e-made-up-owner-only-token";

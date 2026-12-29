@@ -543,6 +543,9 @@ cálculo.
   abajo de todo.
 - **[SI]** Al lado de «Aprobar», y en ningún otro lado: «La aplicación ayuda a calcular; lo que se aprueba lo responde quien
   lo revisa.»
+- **[SI]** Con media jornada, la unidad del básico dice «30 días · 24/48 h».
+- **[OK]** Cada dato se completa o se cambia en su ventana: qué es, para qué se usa, sus campos y, si ya estaba, «Desde qué mes vale». Un CUIL,
+  un CUIT o un día mal escrito lo dice debajo del campo.
 - **[SI]** El Gmail del negocio es una fila más de «Claves de servicios».
 
 ## Requisitos en las pantallas (V)

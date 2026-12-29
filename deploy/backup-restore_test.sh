@@ -101,7 +101,7 @@ setup() {
 }
 
 # The script's orders as root runs them, in the fake home; prints its exit status, what it said goes to $FAKE/said.
-# The admin's folders are the tester's (ADMIN_UID), unless ADMIN says another owner.
+# The admin's folders are the tester's (ADMIN_UID), unless ADMIN says another owner. With ANSWER, somebody at a terminal says it.
 restore() {
   local status=0
   PATH=$FAKE/bin:$PATH DIR=$DIR ADMIN=${ADMIN:-$EUID} bash -euo pipefail -c '
@@ -109,7 +109,8 @@ restore() {
     APP_HOME=$FAKE_HOME
     RESTORE_LOCK=$FAKE/restore.lock
     ADMIN_UID=$ADMIN
-    run_order "$@"' _ "$@" >"$FAKE/said" 2>&1 || status=$?
+    [[ -z ${ANSWER:-} ]] || at_terminal() { true; }
+    run_order "$@"' _ "$@" <<<"${ANSWER:-}" >"$FAKE/said" 2>&1 || status=$?
   echo "$status"
 }
 
@@ -177,6 +178,27 @@ test_desde_archivo_brings_the_copy_in_as_the_apps_user() {
   check "without its .json beside it, it stops before anything" \
     "$(named desde-archivo "$FAKE/brought/$COPY") $(grep -c 'Falta' "$FAKE/said") $(wc -l <"$FAKE/calls")" "1 1 0"
   check "a file that is not there, the same" "$(named desde-archivo "$FAKE/brought/otra-$COPY") $(wc -l <"$FAKE/calls")" "1 0"
+}
+
+test_a_copy_brought_to_preproduction_is_offered_to_delete() {
+  local answer copy left
+  for answer in s n ""; do
+    setup
+    copy=$(deploy_copy)
+    echo preproduccion >"$copy/ambiente"
+    echo gz >"$FAKE/brought/$COPY"
+    echo json >"$FAKE/brought/${COPY%.db.gz}.json"
+    [[ $answer == s ]] && left=0 || left=2
+    check "RF-CF-23: preproduction, «$answer» to deleting the copy brought: $left files left, and it says what is inside" \
+      "$(ANSWER=$answer DIR=$copy restore --instalacion "$APP_NAME-preproduccion" desde-archivo "$FAKE/brought/$COPY") $(find "$FAKE/brought" -type f | wc -l) $(grep -c 'también los sueldos' "$FAKE/said")" \
+      "0 $left 1"
+    rm -rf "$copy" "$FAKE"
+  done
+  setup
+  echo gz >"$FAKE/brought/$COPY"
+  echo json >"$FAKE/brought/${COPY%.db.gz}.json"
+  check "ADR-0048 §12: elsewhere nothing is asked and the copy stays" \
+    "$(ANSWER=s named desde-archivo "$FAKE/brought/$COPY") $(find "$FAKE/brought" -type f | wc -l) $(grep -c 'sueldos' "$FAKE/said")" "0 2 0"
 }
 
 test_desde_archivo_takes_only_regular_files() {

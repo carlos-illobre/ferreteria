@@ -21,12 +21,17 @@ describe("menu", () => {
 
   it("RF-US-22: cada pantalla de permisos.md tiene en el menú una entrada que abre con uno de sus permisos", () => {
     const unopened = permissionCatalog.groups.filter(({ ids }) => !ids.some((id) => opening.has(id)));
-    expect(unopened.map(({ name }) => name)).toEqual([...comingGroups]);
+    expect(unopened.map(({ name }) => name)).toEqual([]);
+  });
+
+  it("RF-RS-45: Roles no ofrece todavía los permisos de las secciones que el menú no muestra, y de ninguna otra", () => {
+    const unlisted = menu.filter(({ isUnlisted }) => isUnlisted).map(({ name }) => name);
+    expect(unlisted).toEqual([...comingGroups]);
   });
 
   it("RF-TE-18: cada sección se abre con una letra sola, distinta de las demás", () => {
     const keys = menu.map(({ key }) => key);
-    expect(keys.join("")).toMatch(/^[A-Z]{15}$/);
+    expect(keys.join("")).toMatch(/^[A-Z]{16}$/);
     expect(new Set(keys).size).toBe(keys.length);
   });
 
