@@ -40,6 +40,8 @@ export default defineConfig({
         "src/frontend/domain/ProductFinder/{searchProducts,matchQuality,typedWord,searchTextOf,markedParts}.ts",
         // RNF-29 (S6 UI-2, UI-4): what the tab keeps for a person, only for that person.
         "src/frontend/domain/KeptForPerson/**/*.ts",
+        // ADR-0029 §1: the copy of the catalog on the device.
+        "src/frontend/domain/DeviceCatalog/{catalogStore,catalogPack,mergeRows}.ts",
         "src/frontend/app/{nextPage,menu,canOpen,menuScreens,menuEntryOf,shownMenu,homeScreen,lackingOf,grantAskOf,namedLacking,showsSalaries,environment,dropLost,screenPlace,signedOutElsewhere,accountNow,turns,holdFailures,leaving,removedAccount,unsavedTexts}.ts",
         // RF-TE-19: where «Otras cosas» goes.
         "src/frontend/app/keyboard/{placeMore,letterSpot,followShortcuts}.ts",
