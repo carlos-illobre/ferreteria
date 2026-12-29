@@ -16,6 +16,9 @@ const posts = (page: Page): string[] => {
   });
   return sent;
 };
+// The answer to the sign-out is made up and the session stays open: the page that loads again finds it and closes it once
+// more (S11 NEW-22).
+const inOrder = (sent: string[]): string[] => [...new Set(sent)];
 
 // One recurring cost confirmed (its «Deshacer» still on), then «Salir» at once. The session stays on the server: the
 // other tests sign in with it.
@@ -41,9 +44,7 @@ test("ADR-0027 §3: «Salir» manda antes lo que esperaba su «Deshacer» y desp
   await confirmAndLeave(page);
   await isOut(page);
   expect((await saved).status()).toBe(200);
-  await expect
-    .poll(() => sent.filter((path) => path !== "/api/login/qr/new"))
-    .toEqual(["/api/expenses/confirm", "/api/login/signOut"]);
+  await expect.poll(() => inOrder(sent)).toEqual(["/api/expenses/confirm", "/api/login/signOut"]);
   await expect(page.getByRole("button", { name: "Reintentar" })).toHaveCount(0);
 });
 
@@ -62,6 +63,6 @@ test("RF-GE-05 RF-US-10: si no se puede mandar al salir, lo pregunta; salir igua
   expect(sent).toEqual([CONFIRM]);
   await asked.getByRole("button", { name: "Salir igual" }).click();
   await isOut(page);
-  await expect.poll(() => sent).toEqual([CONFIRM, SIGN_OUT]);
+  await expect.poll(() => inOrder(sent)).toEqual([CONFIRM, SIGN_OUT]);
   await expect(page.getByText(/^No se pudo confirmar «/)).toHaveCount(0);
 });

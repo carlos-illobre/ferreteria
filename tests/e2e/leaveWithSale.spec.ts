@@ -154,7 +154,10 @@ test("S11 NEW-13: lo que quedó sin guardar de una cuenta no se guarda a nombre 
 }) => {
   await context.route(CHARGE, (route) => route.abort("internetdisconnected"));
   const other = await chargedIn(page, e2eToken);
-  await expect(page.getByText(NOT_SAVED)).toBeVisible({ timeout: 20_000 });
+  // Cut on its way: nobody knows (S11 NEW-20).
+  await expect(page.getByText(/^Guardar el cobro de \$ .*No sabemos si se guardó/)).toBeVisible({
+    timeout: 20_000,
+  });
   // Someone else comes in on another tab of the same browser.
   await signedIn(other, "/settings", e2eProcessesEditToken);
   await context.unroute(CHARGE);

@@ -2,6 +2,7 @@
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { httpFailure } from "@lib/http/httpFailure";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
+import { unsaved } from "@modules/ui-kit/client/ui/Toast/sendUnsaved";
 import { type ToastItem, toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import type { Order } from "@shared/orders/types";
 import * as api from "./api";
@@ -47,4 +48,18 @@ it("RF-GE-02: a change made while «Reintentar» saves the one before is not tak
   await retry(lastToast());
   expect(vi.mocked(api.saveDraft).mock.lastCall?.[0].discount).toBe(35);
   expect(api.saveDraft).toHaveBeenCalledTimes(4);
+});
+
+it("S11 S-2: a change counts as being saved while it waits its turn too", async () => {
+  const store = await loadedOrder();
+  const answer: { late?: (order: Order) => void } = {};
+  vi.mocked(api.saveDraft).mockReturnValueOnce(new Promise<Order>((done) => (answer.late = done)));
+  store.setDiscount(30);
+  store.setDiscount(35);
+  expect(unsaved().map(({ state }) => state)).toEqual(["waiting", "waiting"]);
+  await settled();
+  expect(api.saveDraft).toHaveBeenCalledTimes(1);
+  answer.late?.(store.order.value);
+  await settled();
+  expect(unsaved()).toEqual([]);
 });

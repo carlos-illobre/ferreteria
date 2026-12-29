@@ -12,6 +12,7 @@ import { accountMark } from "@domain/KeptForPerson/accountMark";
 import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
 import { listenAccountRemoved, listenPermissionsChanged } from "@features/login/api";
 import { leftSession } from "@features/login/leftSession";
+import { openFresh } from "@features/login/openFresh";
 import type { Account, SignedInAccount } from "@shared/login/types";
 import { offlineDevice } from "@domain/Offline/offlineDevice";
 import { accountInCut } from "./accountInCut";
@@ -42,7 +43,7 @@ const LOGIN = import.meta.env.BASE_URL;
 
 // A screen without a session (Ingreso, Privacidad: RF-US-13) stays where it is.
 const toIngreso = (): void => {
-  if (!findScreen(location.pathname)?.isFrameless) location.replace(LOGIN);
+  if (!findScreen(location.pathname)?.isFrameless) void openFresh(LOGIN);
 };
 
 // Nobody is in on this page any more: whoever comes in next is asked for again.
@@ -63,6 +64,8 @@ const forgetPerson = (): void => {
 // What it had not saved was sent before, or the person chose to lose it (leaving.ts).
 const leaveToo = (): void => {
   if (!isTopPage()) return;
+  // A screen that needs no session stays, loaded again if somebody was in.
+  if (hasLoaded && findScreen(location.pathname)?.isFrameless) void openFresh(location.pathname);
   forgetPerson();
   toIngreso();
 };
@@ -85,12 +88,15 @@ const leaveRemoved = async (): Promise<void> => {
 const onRemoved = (): void => void leaveRemoved();
 
 const signedIn = (signedInAccount: SignedInAccount): void => {
-  followAccount({ email: user.value.email, permissions: myPermissions.value }, signedInAccount);
+  const before = { email: user.value.email, permissions: myPermissions.value };
+  const isOver = followAccount(before, signedInAccount);
   user.value = signedInAccount.account;
   myPermissions.value = new Set(signedInAccount.permissions);
   // S6 UI-2: from now on, what this tab kept comes back only if it is this account's (personValue).
   whoIsIn.value = accountMark(signedInAccount.account.email);
   sessionRef = signedInAccount.sessionRef;
+  // S11 NEW-22: another account over the screen of the one before.
+  if (isOver) void openFresh(location.pathname + location.search, { isSigningIn: true });
 };
 
 // RF-US-24: the menu, the actions and the screen redraw with what the person may do now; the menu's numbers too.
@@ -159,7 +165,10 @@ const load = (): Promise<void> => {
 // RF-US-07: someone who signed in on this page (Ingreso: the phone's fingerprint, the computer's code) has no account
 // loaded yet when the first screen opens.
 const ensureLoaded = (): void => {
-  if (!loading) void load();
+  if (loading) return;
+  // Nor does anything show until the server says who (S11 NEW-19): the page may have opened with nobody in.
+  isSettled.value = false;
+  void load();
 };
 
 // «Salir»: the session ends on the server too; without connection, the screen leaves all the same and the session is

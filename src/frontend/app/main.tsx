@@ -5,6 +5,7 @@ import { httpSettings } from "@lib/http/httpSettings";
 import { isCancelledRequest } from "@lib/http/isCancelledRequest";
 import { reachOf } from "@lib/http/reachOf";
 import { toastSettings } from "@modules/ui-kit/client/ui/Toast/toastSettings";
+import { keptNotices } from "@features/login/keptNotices";
 import { syncPreferences } from "@features/settings/syncPreferences";
 import { apiVersion } from "@shared/api-version";
 import { render } from "preact";
@@ -25,6 +26,7 @@ import { confirmAgain } from "./confirmAgain";
 import { screenPlace } from "./screenPlace";
 import { signInAgain } from "./signInAgain";
 import { holdWhile } from "./turns";
+import { unsureText } from "./unsavedTexts";
 import { watchServer } from "./watchServer";
 
 // ADR-0041 §3: every request says which contract the app was built with (426 once the server drops it).
@@ -39,6 +41,7 @@ httpSettings.confirmAgain = confirmAgain;
 toastSettings.isCancelled = isCancelledRequest;
 // S11 NEW-20: and whether one that failed may have been done all the same.
 toastSettings.reachOf = reachOf;
+toastSettings.unsureText = unsureText;
 // S5 UI-1: what waits or failed is of the screen it was done on (the list a screen opens from): it goes with it.
 toastSettings.placeOf = screenPlace;
 // S11 NEW-13: each action says whose it is, from when it is done; what failed is not sent again where nobody is in.
@@ -48,7 +51,7 @@ toastSettings.canRetry = () => !frameAlerts.isFrameless.value;
 // S11 NEW-7: the other tabs know what this one has not saved: nobody leaves without it, or without knowing it.
 holdFailures();
 toastSettings.holdWhile = (settled, key) => {
-  firstTries.whose(key);
+  if (key) firstTries.whose(key);
   holdWhile(settled);
 };
 // RF-AN-05: an uncaught error goes to Anomalías, from the first line on.
@@ -69,6 +72,8 @@ const start = (): void => {
   watchFrameAlerts(window);
   const root = document.getElementById("app");
   if (root) render(<App />, root);
+  // S11 NEW-22: the notice of who left or came in, over the page loaded again.
+  keptNotices.show();
   // The screens loaded apart are fetched once the first one is up: moving to them is then immediate.
   requestIdleCallback(preloadScreens);
   // ADR-0036: the frame opens from the service worker's cache, also without network (production build only).

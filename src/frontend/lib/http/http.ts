@@ -175,6 +175,9 @@ export const http = {
   // once with confirm_needed, nothing asked; the caller has the person confirm with an empty action and sends it again.
   postUnkept: <T>(path: string, body: unknown): Promise<T> =>
     sentOnce<T>(path, jsonOf(body), crypto.randomUUID()),
+  // An action sent as the page goes: it outlives it (S11 NEW-22).
+  postLasting: <T>(path: string, body: unknown): Promise<T> =>
+    sentOnce<T>(path, { ...jsonOf(body), keepalive: true }, crypto.randomUUID()),
   // Several actions in turn, each once the one before is saved (onSaved says which).
   postEach: async <B>(steps: PostStep<B>[], onSaved: (body: B) => void): Promise<void> => {
     for (const { path, body } of steps) {
