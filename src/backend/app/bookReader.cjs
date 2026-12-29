@@ -38,18 +38,40 @@ const readingOf = (text) => {
   return { kind: own === other ? "whole" : "doubtful", value: own };
 };
 
-// The title of a column of codes («Cod Articulo», «Producto_id», «SKU»), and not of what a code costs or a box brings.
-const isCodeTitle = (text) => {
-  const words = text
+const wordsOf = (text) =>
+  text
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .replace(/[^a-z]+/gi, " ")
     .trim()
     .toLowerCase();
-  return (
-    /^(?:cod[a-z]*|sku|ref|referencia|art|articulo|ean|id)\b|\bid$/.test(words) &&
-    !/precio|caja|bulto|cant/.test(words)
-  );
+
+// The title of a column of codes: a parser's one, or a usual one («Cod Articulo», «Producto_id», «SKU»), and not of what a
+// code costs or a box brings.
+const codeTitle = (titles) => {
+  const known = new Set(titles.map(wordsOf));
+  return (text) => {
+    if (text.length > 40) return false;
+    const words = wordsOf(text);
+    const isUsual = /^(?:cod[a-z]*|sku|ref|referencia|art|articulo|ean|id)\b|\bid$/.test(words);
+    return known.has(words) || (isUsual && !/precio|caja|bulto|cant/.test(words));
+  };
+};
+
+// The columns of codes, by the header: of the rows without numbers that have such a title, the one with more cells; on a
+// tie the last one before the numbers start. So a note over it, or a text among the prices, says nothing.
+const codeColumnsOf = (rows, isCodeTitle) => {
+  let [header, hasNumbers] = [[], false];
+  rows.forEach((cells) => {
+    const fewest = header.length + (hasNumbers ? 1 : 0);
+    if (cells.length < fewest) return;
+    const texts = [];
+    cells.forEach((cell, at) => cell.t === "s" && cell.v.trim() && texts.push([cell.v, at]));
+    if (texts.length < fewest) return;
+    if (texts.some(([text]) => readingOf(text))) hasNumbers = true;
+    else if (texts.some(([text]) => isCodeTitle(text))) header = texts;
+  });
+  return new Set(header.flatMap(([text, at]) => (isCodeTitle(text) ? [at] : [])));
 };
 
 // How many of a column prove how it writes its decimals: a stray cell proves nothing.
@@ -60,7 +82,6 @@ const doubtfulPerClear = 10;
 // and none can only be English; otherwise it stays as text: a wrong price is worse than a row that is not read. A code
 // stays as written: «1.10» and «1.1» are two products.
 const columnNumbers = (cells) => {
-  if (cells.some(({ v }) => isCodeTitle(v))) return;
   const count = { here: 0, english: 0, whole: 0, doubtful: 0 };
   const read = cells.flatMap((cell) => {
     const reading = readingOf(cell.v);
@@ -74,7 +95,7 @@ const columnNumbers = (cells) => {
     if (kind !== "doubtful" || isProved) Object.assign(cell, { t: "n", v: value });
 };
 
-const ownNumbers = (rows) => {
+const ownNumbers = (rows, isCodeTitle) => {
   const columns = new Map();
   const add = (cell, at) => {
     if (cell.t !== "s") return;
@@ -85,7 +106,8 @@ const ownNumbers = (rows) => {
     columns.get(at).push(cell);
   };
   rows.forEach((cells) => cells.forEach(add));
-  for (const cells of columns.values()) columnNumbers(cells);
+  const codes = codeColumnsOf(rows, isCodeTitle);
+  for (const [at, cells] of columns) if (!codes.has(at)) columnNumbers(cells);
 };
 
 globalThis.readSheet = (library, { data, type, separator }, limits, add) => {
@@ -100,13 +122,14 @@ globalThis.readSheet = (library, { data, type, separator }, limits, add) => {
   if (book.bookType === "rtf") throw new Error("A text document, not a list.");
   // The other formats that are text (an Excel 2003 XML) say which cells are numbers.
   const isGuessed = isText && [undefined, "html"].includes(book.bookType);
+  const isCodeTitle = codeTitle(limits.codeTitles || []);
   const readRow = rowReader(library, add);
   return book.SheetNames.map((name) => {
     add("tabs", 1);
     add("letters", name.length);
     const sheet = book.Sheets[name];
     if (!sheet || !sheet["!ref"]) return { name, rows: [] };
-    if (isGuessed) ownNumbers(sheet["!data"]);
+    if (isGuessed) ownNumbers(sheet["!data"], isCodeTitle);
     const { s, e } = library.utils.decode_range(sheet["!ref"]);
     const length = e.r - s.r + 1;
     add("rows", length);

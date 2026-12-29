@@ -2,6 +2,7 @@
 import type { JSX } from "preact";
 import { privacy } from "@lib/privacy/privacy";
 import type { SheetRow, SheetTab } from "@shared/lists/sheetTypes";
+import { hidesDigits } from "../hidesDigits";
 import { isMarkable, markedParts } from "../markedParts";
 import { drawnCells, headCells, isRight, isTableRow, lookOf, type DrawnCell } from "../sheetCells";
 import styles from "./Sheet.module.css";
@@ -55,7 +56,7 @@ const classOf = ({ cell, isPinned, isRight: isNumber }: CellProps): string => {
 };
 
 const Cell = (props: CellProps): JSX.Element => {
-  const { at, span, isNumber } = props.cell;
+  const { at, span, text, isNumber } = props.cell;
   return (
     <span
       role={props.role}
@@ -63,7 +64,7 @@ const Cell = (props: CellProps): JSX.Element => {
       class={classOf(props)}
       style={{ gridColumn: `span ${span}` }}
       // A header's name is no price, though it goes to the right over them.
-      data-amount={(isNumber && props.role === "gridcell") || undefined}
+      data-amount={(props.role === "gridcell" && hidesDigits(text, isNumber)) || undefined}
     >
       <Text cell={props.cell} words={props.words} />
     </span>

@@ -1,6 +1,7 @@
 // RF-VP-16: a cell's text in pieces, the ones that match what is searched apart; a number found without its thousands is
 // marked whole.
 import { foldText } from "@modules/es-ar/shared/foldText";
+import { hidesDigits } from "./hidesDigits";
 import type { DrawnCell } from "./sheetCells";
 import { withoutThousands } from "./sheetMatches";
 
@@ -26,7 +27,7 @@ const marksOf = ({ text, isNumber }: DrawnCell, words: string[]): boolean[] => {
 
 // With the eye closed, a price is neither cut nor marked: its pieces would tell where the searched digits are (RF-VP-15).
 export const isMarkable = ({ text, isNumber }: DrawnCell, isPrivate: boolean): boolean =>
-  !isPrivate || (!isNumber && !/[$%]/.test(text));
+  !isPrivate || !hidesDigits(text, isNumber);
 
 export const markedParts = (cell: DrawnCell, words: string[]): MarkedPart[] => {
   const parts: MarkedPart[] = [];

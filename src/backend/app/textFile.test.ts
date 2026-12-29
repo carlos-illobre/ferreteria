@@ -67,4 +67,28 @@ describe("the columns of a .csv", { timeout: 20_000 }, () => {
     ]);
     expect(await imported("Uno\nDos")).toEqual([["Uno"], ["Dos"]]);
   });
+
+  it("RF-LP-10: the sign that cuts more rows, and more columns on a tie: one more in each description is not it", async () => {
+    const list = (sign: string): string =>
+      ["Cod", "Desc", "Precio"].join(sign) +
+      Array.from({ length: 9 }, (_, at) => `\nA${at}${sign}Caño; negro${sign}${at}.5`).join("");
+    for (const sign of ["\t", "|", ","])
+      expect(((await imported(list(sign))) as unknown[][])[3]).toEqual(["A2", "Caño; negro", 2.5]);
+    // Without a header, and with as many commas in the prices and the texts as «;».
+    expect(await imported("A1;Caño, negro, 6 m;1,5;2,5\nA2;Caño, zinc, 3 m;3,5;4,5")).toEqual([
+      ["A1", "Caño, negro, 6 m", 1.5, 2.5],
+      ["A2", "Caño, zinc, 3 m", 3.5, 4.5],
+    ]);
+  });
+
+  it("RF-LP-10: a file that ends inside quotes is unreadable: its last products would be lost without notice", async () => {
+    const text = 'Cod;Desc;Precio\nA1;"Caño negro;1,5\nA2;Caño zinc;2,5';
+    for (const read of [imported, seen])
+      await expect(read(text)).rejects.toMatchObject({ status: 422, code: "sheet_unreadable" });
+    // Quotes that are not of a cell close nothing nor open anything.
+    expect(await imported('A1;Caño 1/2";1,5\nA2;Caño,"negro;2,5')).toEqual([
+      ["A1", 'Caño 1/2"', 1.5],
+      ["A2", 'Caño,"negro', 2.5],
+    ]);
+  });
 });

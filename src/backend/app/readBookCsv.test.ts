@@ -3,6 +3,7 @@
 import { utils, write, type BookType } from "xlsx";
 import { describe, expect, it } from "vitest";
 import { readBook, type SheetCell } from "./readBook";
+import { sheetLimits } from "./sheetLimits";
 
 const rowsOf = async (text: string): Promise<SheetCell[][]> =>
   (await readBook(new TextEncoder().encode(text), "csv"))[0]?.rows ?? [];
@@ -81,6 +82,25 @@ describe("the numbers of a .csv", { timeout: 20_000 }, () => {
       [1.5, "c"],
       [2.5, "d"],
       [12.5, "e"],
+    ]);
+  });
+
+  it("RF-LP-11: only the header says which one is of codes: not a note over it nor a text among the prices", async () => {
+    const text = "Código de cliente;Ref. 5\nCódigo;Precio\n1.10;1,5\n1.1;Ref. a confirmar\n1.2;2,5";
+    expect((await rowsOf(text)).slice(1)).toEqual([
+      ["Código", "Precio"],
+      ["1.10", 1.5],
+      ["1.1", "Ref. a confirmar"],
+      ["1.2", 2.5],
+    ]);
+  });
+
+  it("RF-LP-11: a parser may name its column of codes, whatever its title", async () => {
+    const bytes = new TextEncoder().encode("N° interno;Precio\n1.10;1,5\n1.1;2,5");
+    const [sheet] = await readBook(bytes, "csv", { ...sheetLimits, codeTitles: ["n° INTERNO"] });
+    expect(sheet?.rows.slice(1)).toEqual([
+      ["1.10", 1.5],
+      ["1.1", 2.5],
     ]);
   });
 

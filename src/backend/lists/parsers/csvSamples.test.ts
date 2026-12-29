@@ -31,6 +31,12 @@ const samples: [ParserContract, string][] = [
 
 // Each file is read in a process of its own (sheetApart): slower than the default 5 s under a loaded machine.
 describe.each(samples)("the sample of $id", { timeout: 40_000 }, (parser, file) => {
+  it("RF-LP-11, ADR-0025 §1: the column of codes it names is in its header", async () => {
+    const book = await readBook(readFileSync(`docs/analisis/muestras/${file}`), "xlsx");
+    const [products] = book.filter((sheet) => parser.recognize([sheet], file));
+    expect(products?.rows.some((row) => row.includes(parser.codeTitle))).toBe(true);
+  });
+
   it.each(formats)("RF-LP-10: saved as %s gives the same products and prices", async (_, save) => {
     const book = await readBook(readFileSync(`docs/analisis/muestras/${file}`), "xlsx");
     // Only the sheet of the products: a .csv has one, and does not say its name.

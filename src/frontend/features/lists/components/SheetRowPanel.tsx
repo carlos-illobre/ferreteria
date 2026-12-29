@@ -13,6 +13,7 @@ import type { CatalogRow } from "@shared/catalog/types";
 import type { SheetProduct, SheetRow } from "@shared/lists/sheetTypes";
 import { priceFromCost } from "@shared/sell/priceFromCost";
 import type { OpenRow, Sheet } from "../createSheet";
+import { hidesDigits } from "../hidesDigits";
 import { productAt, sheetRowFacts } from "../sheetRowFacts";
 import { SheetProductHead } from "./SheetProductHead";
 import styles from "./SheetRowPanel.module.css";
@@ -72,7 +73,7 @@ const Row = ({ sheet, row, linked }: RowProps): JSX.Element => {
       <Facts
         rows={facts.map((fact) => [
           fact.name,
-          <span key={fact.name} data-amount={fact.isNumber || undefined}>
+          <span key={fact.name} data-amount={hidesDigits(fact.text, fact.isNumber) || undefined}>
             <ForeignText>{fact.text}</ForeignText>
           </span>,
         ])}
