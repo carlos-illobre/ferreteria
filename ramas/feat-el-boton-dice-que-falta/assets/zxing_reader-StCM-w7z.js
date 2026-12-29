@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-el-boton-dice-que-falta/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
