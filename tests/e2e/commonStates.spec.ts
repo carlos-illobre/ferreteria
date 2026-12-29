@@ -108,7 +108,9 @@ test("RF-GE-05: la acción con Deshacer que no se guardó deja un aviso que no s
   await page.getByRole("button", { name: "Descartar" }).click();
   await expect(page.getByText("Descartado", { exact: true })).toBeVisible();
   // Cut on its way: nobody knows (S11 NEW-20).
-  const notice = page.getByRole("alert").filter({ hasText: "Guardar el estado del reporte. No sabemos si se guardó. Fijate antes de hacerlo de nuevo." });
+  const notice = page.getByRole("alert").filter({
+    hasText: "Guardar el estado del reporte. No sabemos si se guardó. Fijate antes de hacerlo de nuevo.",
+  });
   await expect(notice).toBeVisible();
   await expect(notice.getByRole("button", { name: "Cerrar" })).toHaveCount(0);
 
