@@ -506,6 +506,8 @@
   lo que falta y es obligatorio; «Agregar», lo opcional que está vacío.
 
 ## Formularios
+- **[SI]** **No se abre una ventana para una pregunta que se contesta con un toque:** un sí o no, o una de pocas opciones, va en el mismo
+  renglón, con «Deshacer». La ventana queda para un importe, una fecha, varios datos o una explicación que hay que leer antes de elegir.
 - **[SI]** Un botón que no puede actuar dice qué falta (RF-GE-14): el principal de una ventana se puede tocar siempre, dice a su lado lo que
   falta o está mal y lleva a la primera caja; cada caja lo dice debajo. En el celular la línea va arriba de los botones. Los
   textos dicen qué hacer: «Ese CUIL no existe: revisá los números.»

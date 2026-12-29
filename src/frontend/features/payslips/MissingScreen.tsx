@@ -9,13 +9,17 @@ import { Card, Empty, Notice, Stack } from "@modules/ui-kit/client/ui/index";
 import type { PendingRow } from "@shared/payslips/types";
 import { getPending, getPeople } from "./api";
 import { DatumDialog } from "./components/DatumDialog";
-import { MissingLine } from "./components/MissingLine";
+import { MissingLine, type MissingLineProps } from "./components/MissingLine";
+import { QuickLine } from "./components/QuickLine";
 import { PayrollScreen } from "./components/PayrollScreen";
 import { confirmPending } from "./confirmPending";
+import type { QuickAnswers } from "./createQuickAnswers";
 import type { DatumAsk } from "./datumAsk";
 import { datumTexts } from "./datumTexts";
 import { groupsOf } from "./groupsOf";
 import { plainName } from "./plainName";
+import { quickDatum } from "./quickDatum";
+import { useQuickAnswers } from "./useQuickAnswers";
 import { savePayroll } from "./savePayroll";
 
 const load = async (month?: string): Promise<PendingRow[]> => {
@@ -30,9 +34,23 @@ const Nothing = (): JSX.Element => (
   </Empty>
 );
 
+const Line = ({ answers, ...line }: MissingLineProps & { answers: QuickAnswers }): JSX.Element => {
+  const { setting, ...row } = line.row;
+  const quick = quickDatum(setting);
+  if (!quick || setting === "scale") return <MissingLine {...line} />;
+  return (
+    <QuickLine
+      ask={{ ...row, setting, until: null, from: null }}
+      {...{ quick, answers }}
+      onOpen={line.onOpen}
+    />
+  );
+};
+
 const Missing = ({ rows, reload }: { rows: PendingRow[]; reload: () => void }): JSX.Element => {
   const navigate = useNavigate();
   const [ask, setAsk] = useState<(DatumAsk & { month: string }) | null>(null);
+  const answers = useQuickAnswers(reload);
   const confirm = (row: PendingRow): void => {
     const { name } = datumTexts[row.setting];
     void savePayroll((key) => confirmPending(row, key), {
@@ -50,9 +68,9 @@ const Missing = ({ rows, reload }: { rows: PendingRow[]; reload: () => void }): 
         <Card key={ownerId} title={own[0]?.ownerName ?? ""}>
           <div>
             {own.map((row) => (
-              <MissingLine
+              <Line
                 key={row.setting}
-                row={row}
+                {...{ row, answers }}
                 onConfirm={() => confirm(row)}
                 onOpen={() => open(row)}
               />

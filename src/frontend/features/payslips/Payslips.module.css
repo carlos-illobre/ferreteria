@@ -50,6 +50,16 @@
   .missing + .missing {
     border-top: 1px solid var(--rule);
   }
+  .isStacked {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .after {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--s3);
+  }
   .logo {
     width: 96px;
     height: 96px;

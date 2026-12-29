@@ -44,10 +44,10 @@ test("to review, a line corrected, and approved", async ({ page }) => {
 
 test("the accountant's amount, and data missing", async ({ page }) => {
   await openShown(page, "/employee/bruno", { ready: "Sus datos" });
-  await row(page, "Hace viajes largos, como chofer o ayudante");
-  await page.getByRole("radio", { name: "Sí" }).click();
-  await button(page, "Guardar");
-  await page.getByText("Se guardó «Hace viajes largos").waitFor({ state: "hidden" });
+  // RF-RS-67: in its row; it is saved once its «Deshacer» goes by.
+  const far = page.getByRole("radiogroup", { name: "Hace viajes largos, como chofer o ayudante" });
+  await far.getByRole("radio", { name: "Sí" }).click();
+  await page.getByText("«Hace viajes largos, como chofer o ayudante»: Sí").waitFor({ state: "hidden" });
   await page.evaluate(() => history.pushState(null, "", "/payslip/bruno-12"));
   await page.evaluate(() => dispatchEvent(new PopStateEvent("popstate")));
   await page.getByText("Lo que pone el contador").waitFor();

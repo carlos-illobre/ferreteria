@@ -56,20 +56,27 @@ const answers: Record<string, (page: Page) => Promise<void>> = {
 };
 const yes = new Set(["Certificado MiPyME"]);
 
+const unanswered = (page: Page): Locator =>
+  page.locator('[role="radiogroup"]:not(:has([aria-checked="true"]))');
+// RF-RS-67: a yes or no is answered in its row, and leaves the list once its «Deshacer» goes by.
+const answerRow = async (page: Page): Promise<void> => {
+  const row = unanswered(page).first();
+  const isYes = yes.has(String(await row.getAttribute("aria-label")));
+  await row.getByRole("radio", { name: isYes ? "Sí" : "No" }).click();
+};
+const fillBoxes = async (page: Page): Promise<void> => {
+  await button(page, "Completar").first().click();
+  await answers[String(await page.getByRole("dialog").getAttribute("aria-label"))]?.(page);
+  await button(page, "Guardar").click();
+};
+
 const fillOne = async (page: Page, left: number): Promise<void> => {
-  const isProposed = (await button(page, "Confirmar").count()) > 0;
-  if (isProposed) await button(page, "Confirmar").first().click();
-  else {
-    await button(page, "Completar").first().click();
-    const dialog = page.getByRole("dialog");
-    const title = String(await dialog.getAttribute("aria-label"));
-    const answer = answers[title];
-    if (answer) await answer(page);
-    else await dialog.getByRole("radio", { name: yes.has(title) ? "Sí" : "No" }).click();
-    await button(page, "Guardar").click();
-  }
+  const isThere = async (name: string): Promise<boolean> => (await button(page, name).count()) > 0;
+  if (await isThere("Confirmar")) await button(page, "Confirmar").first().click();
+  else if ((await unanswered(page).count()) > 0) await answerRow(page);
+  else await fillBoxes(page);
   const text = left === 1 ? "No falta nada" : new RegExp(`^${left - 1} datos? para completar`);
-  await expect(page.getByText(text)).toBeVisible();
+  await expect(page.getByText(text)).toBeVisible({ timeout: 15_000 });
 };
 
 const changePay = (page: Page): Promise<void> =>
