@@ -21,6 +21,11 @@ const openShown = async (
   await open(page, path, { mode, ready });
   await show(page);
 };
+// Written, and the cursor out: the window puts it in its own place a moment after it opens.
+const write = async (page: Page, label: string, text: string): Promise<void> => {
+  await page.getByLabel(label).fill(text);
+  await page.getByLabel(label).blur();
+};
 const button = (page: Page, name: string): Promise<void> =>
   page.getByRole("button", { name, exact: true }).first().click();
 const row = (page: Page, name: string): Promise<void> =>
@@ -42,6 +47,12 @@ test("the amounts, hidden when the section opens", async ({ page }) => {
   await shot(page, "payslips-employees-hidden");
 });
 
+test("an agreed pay, covered while the amounts are hidden", async ({ page }) => {
+  await open(page, "/employee/bruno", { ready: "Sus datos" });
+  await row(page, "Sueldo acordado");
+  await shot(page, "payslips-agreed-pay-hidden");
+});
+
 test("a new employee", async ({ page }) => {
   await openShown(page, "/employees", { ready: "Ana Ejemplo" });
   await button(page, isPhone() ? "Agregar" : "Agregar un empleado");
@@ -52,7 +63,7 @@ test("a CUIL that does not exist", async ({ page }) => {
   await openShown(page, "/employees", { ready: "Ana Ejemplo" });
   await button(page, isPhone() ? "Agregar" : "Agregar un empleado");
   await page.getByLabel("CUIL").fill("27-00000004-8");
-  await page.getByLabel("Ingresó el").fill("31/02/2026");
+  await write(page, "Ingresó el", "31/02/2026");
   await shot(page, "payslips-employee-mistyped");
 });
 
@@ -119,7 +130,7 @@ test.describe("the pay scale", () => {
 
   test("a new one", async ({ page }) => {
     await button(page, "Cargar una nueva");
-    await page.getByLabel("Aumento no remunerativo").fill("80.000 60.000");
+    await write(page, "Aumento no remunerativo", "80.000 60.000");
     await page.getByText("Cada fila tiene que traer").scrollIntoViewIfNeeded();
     await shot(page, "payslips-scale-new");
   });

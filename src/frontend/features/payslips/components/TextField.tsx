@@ -15,6 +15,7 @@ export interface TextFieldProps {
   // A CUIL or CUIT, or a day: said under it when it is whole and wrong.
   checked?: Checked;
   rows?: number;
+  isReadOnly?: boolean;
   affix?: ComponentChildren;
   suffix?: ComponentChildren;
   onInput: (value: string) => void;

@@ -1,6 +1,5 @@
-// RF-RS-47 RF-RS-60 to RF-RS-62 RF-GE-05: which data are asked, how a save ends, and the amounts hidden when the section opens.
+// RF-RS-60 to RF-RS-62 RF-GE-05: which data are asked and how a save ends.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { signal } from "@preact/signals";
 import { HttpError } from "@lib/http/HttpError";
 import { httpFailure } from "@lib/http/httpFailure";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
@@ -8,11 +7,6 @@ import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import * as api from "./api";
 import { askedSettings } from "./askedSettings";
 import { savePayroll } from "./savePayroll";
-import { sectionPrivacy } from "./sectionPrivacy";
-
-const privacy = vi.hoisted(() => ({ isPrivate: { value: false }, show: vi.fn() }));
-vi.mock("@lib/privacy/privacy", () => ({ privacy }));
-privacy.show.mockImplementation((isShown: boolean) => (privacy.isPrivate.value = !isShown));
 
 afterEach(() => (toastList.value = []));
 
@@ -65,23 +59,5 @@ describe("saving", () => {
     expect([lastToast()?.text, reload.mock.calls.length]).toEqual(["No se pudo guardar", 0]);
     await lastToast()?.failure?.onRetry();
     expect(reload).toHaveBeenCalledOnce();
-  });
-});
-
-describe("the amounts (RF-RS-47)", () => {
-  it("RF-RS-47: are hidden each time the section opens, and the eye goes back to how it was", () => {
-    const eye = signal(privacy.isPrivate);
-    sectionPrivacy.enter();
-    expect(eye.value.value).toBe(true);
-    // Shown by the person, they stay so from one of its screens to another.
-    privacy.show(true);
-    sectionPrivacy.leave("/pay-scale");
-    sectionPrivacy.enter();
-    expect(eye.value.value).toBe(false);
-    sectionPrivacy.leave("/sell");
-    sectionPrivacy.enter();
-    expect(eye.value.value).toBe(true);
-    sectionPrivacy.leave("/employee-of-the-month");
-    expect(eye.value.value).toBe(false);
   });
 });

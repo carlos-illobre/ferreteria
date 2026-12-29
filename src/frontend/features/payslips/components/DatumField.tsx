@@ -2,6 +2,7 @@
 import type { JSX } from "preact";
 import { Field, Segmented, Select } from "@modules/ui-kit/client/ui/index";
 import type { DatumField as Asked, FieldKind } from "../datumText";
+import { AmountField } from "./AmountField";
 import { TextField, type TextFieldProps } from "./TextField";
 
 const yesNo = [
@@ -38,11 +39,15 @@ const Pick = ({ field: { key, label, options = [] }, value, onInput }: DatumFiel
   );
 };
 
-export const DatumField = (props: DatumFieldProps): JSX.Element => {
-  const { field, value, onInput } = props;
+const Typed = ({ field, value, onInput }: DatumFieldProps): JSX.Element => {
   const { key, label, kind, isOptional = false } = field;
-  if (kind === "yesNo") return <YesNo {...props} />;
-  if (kind === "pick") return <Pick {...props} />;
   const look = looks[kind] ?? { isNumeric: true };
-  return <TextField {...{ id: `datum-${key}`, label, value, isOptional, onInput, ...look }} />;
+  const Piece = kind === "money" ? AmountField : TextField;
+  return <Piece {...{ id: `datum-${key}`, label, value, isOptional, onInput, ...look }} />;
+};
+
+export const DatumField = (props: DatumFieldProps): JSX.Element => {
+  const { kind } = props.field;
+  if (kind === "yesNo") return <YesNo {...props} />;
+  return kind === "pick" ? <Pick {...props} /> : <Typed {...props} />;
 };

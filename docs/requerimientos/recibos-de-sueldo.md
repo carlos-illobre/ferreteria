@@ -203,7 +203,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-46** `[OK]` **Lo que deja hacer «Emitir recibos de sueldo» pide confirmar con la huella** (RF-US-29). Ver, preparar,
   corregir y aprobar no.
 - **RF-RS-47** `[SI]` **Los importes empiezan ocultos** cada vez que se abre la sección; el ojo de la cabecera los
-  muestra.
+  muestra. Tapan también el importe que ya trae el campo de una ventana, que tiene su propio ojo. Mostrarlos acá no cambia
+  las demás pantallas.
 - **RF-RS-48** `[OK]` **Actividad** guarda quién preparó, completó, corrigió, aprobó, emitió, anuló, mandó, marcó firmado o confirmó la escala,
   y de qué período; descargar e imprimir no, como toda lectura (RF-AU-03). Sin importes, CUIL, correo ni motivo: de esos campos dice solo que cambiaron. El empleado
   va por su número interno, como un cliente (RF-AU-14).

@@ -1,5 +1,6 @@
 // CU-24: the ways of going over a screen with the keyboard, as a person would, to its ends.
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { missedByArrows, missedByTab } from "./keyboardReach";
 
 const tabUntil = async (page: Page, isThere: () => boolean): Promise<void> => {
   for (let presses = 0; presses < 400; presses += 1) {
@@ -59,7 +60,7 @@ const walkRows = async (page: Page): Promise<void> => {
 };
 
 // Every row; then the menu, with «Más», and the tabs of its section.
-export const walkWithArrows = async (page: Page): Promise<void> => {
+const walkWithArrows = async (page: Page): Promise<void> => {
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await walkRows(page);
   await page.keyboard.press("Escape");
@@ -72,4 +73,14 @@ export const walkWithArrows = async (page: Page): Promise<void> => {
   await press(page, "ArrowRight");
   while ((await page.locator("[data-tabs] [data-marked]").count()) > 0)
     await page.keyboard.press("ArrowLeft");
+};
+
+// Tab gets to everything that can be clicked, and the arrows to every row. Again if something arrived while it walked.
+export const walkAll = async (page: Page): Promise<void> => {
+  await expect(async () => {
+    await tabThrough(page);
+    expect(await missedByTab(page)).toEqual([]);
+    await walkWithArrows(page);
+    expect(await missedByArrows(page)).toEqual([]);
+  }).toPass({ timeout: 25_000 });
 };

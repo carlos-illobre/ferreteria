@@ -1,12 +1,14 @@
 // CU-26 RF-RS-07 RF-RS-09 RF-RS-45 RF-RS-47 RF-RS-57 RF-RS-59 to RF-RS-63: Recibos de sueldo against the server: load a business with its
 // logo and an employee, fill in what is missing, see what the salary is, agree on a pay, and who cannot open it. The section is not on
 // the menu yet: its screens open by their address.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { e2ePayrollToken, e2eToken } from "./e2eSession";
+import { watchReach } from "./keyboardReach";
+import { walkAll } from "./keyboardWalks";
 import { signedIn } from "./signedIn";
 
 const photo = "src/frontend/features/login/assets/local.jpg";
-const button = (page: Page, name: string | RegExp): ReturnType<Page["getByRole"]> =>
+const button = (page: Page | Locator, name: string | RegExp): Locator =>
   page.getByRole("button", { name, exact: typeof name === "string" });
 const show = (page: Page): Promise<void> => button(page, "Mostrar los importes").click();
 
@@ -66,6 +68,13 @@ const fillOne = async (page: Page, left: number): Promise<void> => {
   await expect(page.getByText(text)).toBeVisible();
 };
 
+const changePay = (page: Page): Promise<void> =>
+  page
+    .getByText("Sueldo acordado", { exact: true })
+    .locator("xpath=ancestor::div[.//button][1]")
+    .getByRole("button")
+    .click();
+
 test("RF-RS-07 RF-RS-59 RF-RS-61: un comercio, un empleado y lo que falta completar, hasta saber el sueldo", async ({
   page,
 }) => {
@@ -91,8 +100,7 @@ test("RF-RS-07 RF-RS-59 RF-RS-61: un comercio, un empleado y lo que falta comple
 
   // RF-RS-57 RF-RS-63: another pay, and what the difference is has to be said.
   await page.getByText("Ana Ejemplo").click();
-  const row = page.getByText("Sueldo acordado", { exact: true });
-  await row.locator("xpath=ancestor::div[.//button][1]").getByRole("button").click();
+  await changePay(page);
   await page.getByLabel("Qué se acordó").click();
   await page.getByText("Un importe en mano").click();
   await page.getByLabel("Importe por mes").fill("1.900.000");
@@ -104,6 +112,40 @@ test("RF-RS-07 RF-RS-59 RF-RS-61: un comercio, un empleado y lo que falta comple
   await button(page, "Guardar").click();
   await expect(page.getByText("Cobra más.")).toBeVisible();
   await expect(page.getByText("$ 1.900.000,00")).toBeVisible();
+
+  // RF-RS-47: with the eye closed, its window covers the amount too, until its own eye is opened.
+  await page.reload();
+  await expect(page.getByText("$ ****").first()).toBeVisible();
+  await changePay(page);
+  const amount = page.getByLabel("Importe por mes");
+  await expect(amount).toHaveValue("****");
+  await expect(amount).not.toBeEditable();
+  await button(page.getByRole("dialog"), "Mostrar los importes").click();
+  await expect(amount).toHaveValue("1.900.000");
+  await expect(amount).toBeEditable();
+
+  // RF-TE-02 RF-TE-04: the employee's screen with the keyboard, as keyboardEveryScreen.spec.ts does with the others.
+  await watchReach(page);
+  await page.reload();
+  await expect(page.getByText("Sueldo acordado", { exact: true })).toBeVisible();
+  await walkAll(page);
+});
+
+test("RF-RS-47: mostrar los importes en la sección no los muestra en las demás pantallas", async ({
+  page,
+}) => {
+  await signedIn(page, "/employees", e2ePayrollToken);
+  await show(page);
+  await button(page, "Ocultar los importes").click();
+  await show(page);
+  // Closed there and opened again elsewhere: as the person had it.
+  await page.goto("/settings");
+  await expect(button(page, "Ocultar los importes")).toBeVisible();
+  await button(page, "Ocultar los importes").click();
+  await page.goto("/employees");
+  await show(page);
+  await page.goto("/settings");
+  await expect(button(page, "Mostrar los importes")).toBeVisible();
 });
 
 test("RF-RS-45: con todos los permisos del negocio pero no los de sueldos, no se ve nada", async ({

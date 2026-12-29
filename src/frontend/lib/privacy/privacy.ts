@@ -36,15 +36,30 @@ const paint = (isOn: boolean): void => {
 };
 paint(isPrivate.value);
 
-const show = (isShown: boolean, { isKept = false } = {}): void => {
+const show = (isShown: boolean): void => {
   isPrivate.value = !isShown;
-  if (isKept) localValue.write(KEY, isShown ? "0" : "1");
   paint(!isShown);
 };
 
+// How the eye was when a section that starts hidden (RF-RS-47) opened; null while none is open.
+let outside: boolean | null = null;
+
 export const privacy = {
   isPrivate,
-  toggle: (): void => show(isPrivate.value, { isKept: true }),
-  // Remembered only if asked: a section that starts hidden (RF-RS-47) does not change how the others are.
-  show,
+  // Inside a section that starts hidden, what is shown is only for it: it is not remembered.
+  toggle: (): void => {
+    show(isPrivate.value);
+    if (outside === null) localValue.write(KEY, isPrivate.value ? "1" : "0");
+  },
+  startHidden: (): void => {
+    if (outside !== null) return;
+    outside = isPrivate.value;
+    show(false);
+  },
+  // The eye goes back to how it was for the other screens.
+  endHidden: (): void => {
+    if (outside === null) return;
+    show(!outside);
+    outside = null;
+  },
 };
