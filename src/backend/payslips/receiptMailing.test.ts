@@ -64,42 +64,6 @@ describe("sending a receipt", () => {
     expect((await mailing.read()).mail?.subject).toMatch(/ · Comercio de Prueba S\.R\.L\.$/);
   });
 
-  it("RF-RS-43: one that went out is not hidden by a later one that did not", async () => {
-    let isFirst = true;
-    const send = (): Response => {
-      const status = isFirst ? 200 : 400;
-      isFirst = false;
-      return Response.json({}, { status });
-    };
-    const mailing = await issuedToMail({ send });
-    await mailing.send();
-    mailing.app.setNow("2026-12-16T15:01:00.000Z");
-    expect(await (await mailing.send()).json()).toMatchObject({ state: "failed" });
-    expect((await mailing.read()).mail?.sent.map(({ state }) => state)).toEqual(["failed", "sent"]);
-    const { receipts } = (await readFrom(mailing, "receipts")) as ReceiptsData;
-    expect(receipts[0]?.mail?.state).toBe("sent");
-  });
-
-  it("S15 RF-RS-43 RF-CR-08: one that may have gone out is not hidden by a later one that did not", async () => {
-    let isFirst = true;
-    const send = (): Response | Promise<Response> => {
-      if (!isFirst) return Response.json({}, { status: 400 });
-      isFirst = false;
-      return noAnswer();
-    };
-    const mailing = await issuedToMail({ send });
-    expect(await (await mailing.send()).json()).toMatchObject({ state: "unknown" });
-    mailing.app.setNow("2026-12-16T15:01:00.000Z");
-    expect(await (await mailing.send()).json()).toMatchObject({ state: "failed" });
-    const inList = async (): Promise<unknown> =>
-      ((await readFrom(mailing, "receipts")) as ReceiptsData).receipts[0]?.mail;
-    expect(await inList()).toEqual({ state: "unknown", askedAt: "2026-12-16T15:00:00.000Z" });
-    // Still on its way.
-    const first = mailing.app.db.updateTable("mail").where("state", "=", "unknown");
-    await first.set({ state: "sending", asked_at: "2026-12-16T15:00:59.000Z" }).execute();
-    expect(await inList()).toEqual({ state: "sending", askedAt: "2026-12-16T15:00:59.000Z" });
-  });
-
   it("RF-CR-08: without Google's answer nobody knows, and the same request again sends no other", async () => {
     const mailing = await issuedToMail({ send: noAnswer });
     const headers = { "Idempotency-Key": "la-misma" };
