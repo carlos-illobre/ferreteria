@@ -11,7 +11,7 @@ export interface OpenSaleLine {
   quantityMilli: number;
   unitPriceE4: number;
   unitCostE4: number;
-  // The supplier's discount that cost has, in hundredths of a percent; null: only the product's own.
+  // The supplier's discount that cost has, in hundredths of a percent; null: recorded before it was kept, the product's own.
   costDiscountE2: number | null;
   markupE2: number | null;
   isManualPrice: boolean;

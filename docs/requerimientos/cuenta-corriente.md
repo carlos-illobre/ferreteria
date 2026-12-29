@@ -12,7 +12,8 @@
 - **RF-CC-04** `[SI]` La deuda se cobra a **precio actual**: se guarda como productos y cantidades
   y su monto se recalcula al precio de venta vigente.
   `[OK]` Si la venta fue con precio manual, al precio original se le aplica la variación del costo
-  desde la fecha de venta, con el mismo descuento del proveedor en los dos costos. El **cálculo se muestra explícito** a quien cobra.
+  desde la fecha de venta, con el mismo descuento del proveedor en los dos costos: el que tenía
+  la venta. Un pedido o un precio de factura posteriores no la cambian; una lista nueva, sí. El **cálculo se muestra explícito** a quien cobra.
 - **RF-CC-05** `[SI]` Pagos parciales, imputados de la deuda más vieja a la más nueva.
 - **RF-CC-06** `[SI]` Bloquear un cliente para nuevas ventas en cuenta corriente, conservando su historial.
 - **RF-CC-07** `[OK]` La lista de clientes se filtra por **los que deben** y **los bloqueados**.

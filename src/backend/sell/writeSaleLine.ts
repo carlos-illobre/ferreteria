@@ -58,7 +58,10 @@ export const writeSaleLine = async (
   { position, ...line }: Omit<SaleLineFacts, "check"> & { position: number },
   origin: SaleOrigin,
 ): Promise<void> => {
-  const check = await discountCheck(trx, line.priced, origin.params.manualPriceThreshold);
+  const check = await discountCheck(trx, line.priced, {
+    at: origin.now,
+    threshold: origin.params.manualPriceThreshold,
+  });
   const facts = { ...line, check };
   await trx
     .insertInto("sale_line")
