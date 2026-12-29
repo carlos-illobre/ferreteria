@@ -1,0 +1,1 @@
+import{Rr as e}from"./index-pFbyOl5y.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
