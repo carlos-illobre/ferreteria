@@ -176,7 +176,7 @@ test.describe("states", () => {
     await edit(page, "Cierre de caja");
     await change(page);
     await save(page);
-    await page.getByText("No se pudo guardar el diagrama.").waitFor();
+    await page.getByText(/^Guardar el diagrama\. No sabemos si se guardó/).waitFor();
     await shot(page, "processes-not-saved");
   });
 });

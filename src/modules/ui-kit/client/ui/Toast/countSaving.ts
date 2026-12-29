@@ -8,8 +8,8 @@ export const countSaving = async <T>(
   ended: Promise<T>,
 ): Promise<T> => {
   const { id = crypto.randomUUID(), text, kind } = what;
-  let free = (): void => undefined;
-  const settled = new Promise<void>((resolve) => (free = resolve));
+  const free = new AbortController();
+  const settled = new Promise<void>((resolve) => free.signal.addEventListener("abort", () => resolve()));
   const saving = { id, text, kind, settled };
   sendingNow.add(saving);
   toastSettings.holdWhile(settled);
@@ -17,6 +17,6 @@ export const countSaving = async <T>(
     return await ended;
   } finally {
     sendingNow.delete(saving);
-    free();
+    free.abort();
   }
 };
