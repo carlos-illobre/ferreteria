@@ -8,7 +8,7 @@ import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import { toastSettings } from "@modules/ui-kit/client/ui/Toast/toastSettings";
 import * as api from "./api";
-import { createReceipt, type OpenReceipt } from "./createReceipt";
+import { createReceipt, type OpenReceipt, type ReceiptAction } from "./createReceipt";
 import { receipts } from "./mocks/receipts";
 
 vi.mock("./mocks/api", { spy: true });
@@ -124,5 +124,21 @@ describe("the steps", () => {
     await open.decide(api.sendToReview, words);
     expect(lastToast()?.text).toBe("Otra persona lo cambió recién. Así quedó.");
     expect(open.receipt.value).toMatchObject({ version: 1, status: "draft" });
+  });
+
+  it("RF-RS-28 RF-RS-29 RF-RS-44: issued and signed over another version, nothing is done", async () => {
+    const open = await opened("bruno-12");
+    await open.decide(api.approveReceipt, words);
+    const payment = { paidOn: "2027-01-04", lastDeposit: { on: "2026-12-10", month: "2026-11" } };
+    const issue: ReceiptAction = (ref, key) => api.issueReceipt({ ...ref, payment }, key);
+    await api.recalculate({ id: "bruno-12", seen: 2 }, "other");
+    await open.decide(issue, words);
+    expect(open.receipt.value).toMatchObject({ status: "review", number: null });
+    await open.decide(api.approveReceipt, words);
+    await open.decide(issue, words);
+    expect(open.receipt.value).toMatchObject({ status: "issued", number: "00000013" });
+    await api.markSigned({ id: "bruno-12", seen: 5, signedOn: "2027-01-04" }, "other");
+    await open.decide((ref, key) => api.voidReceipt({ ...ref, reason: "Prueba" }, key), words);
+    expect(open.receipt.value).toMatchObject({ status: "issued", signedOn: "2027-01-04" });
   });
 });

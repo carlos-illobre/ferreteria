@@ -60,6 +60,11 @@
     display: grid;
     gap: var(--s2);
   }
+  .dates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s3);
+  }
   .pair {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -84,9 +89,27 @@
     background: var(--brand-soft);
     border-color: var(--brand);
   }
+  .sheetBox {
+    display: grid;
+    gap: var(--s4);
+    padding: var(--s5);
+    background: var(--sunken);
+    border-radius: var(--radius-card);
+  }
+  /* White also in the dark mode: it is the paper. */
+  .sheet {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+  }
+  :global([data-private]) .sheet {
+    filter: blur(10px);
+  }
   @media (max-width: 767px) {
     .missing,
-    .cards {
+    .cards,
+    .dates {
       grid-template-columns: minmax(0, 1fr);
     }
   }

@@ -549,6 +549,9 @@ cálculo.
 - **[OK]** Con más de un mes sin recibos, «Hacer recibos» pregunta de cuál. Con uno solo, «Hacer los de diciembre».
 - **[OK]** En el borrador, cada toque de «Qué pasó en el mes» se guarda y recalcula. Una licencia paga no se anota. Los importes que no
   calcula la aplicación van en «Lo que pone el contador», con «No corresponde».
+- **[OK]** Al emitir, el último depósito de aportes empieza vacío («Elegí el día»): la aplicación no lo sabe. Con el día, pregunta «De qué mes es ese
+  depósito» y propone el anterior.
+- **[OK]** El recibo firmado dice «Firmado el 04/01/2027», con «Sacar la marca». El anulado ofrece «Hacer otro» mientras no haya otro en su lugar.
 - **[SI]** El Gmail del negocio es una fila más de «Claves de servicios».
 
 ## Requisitos en las pantallas (V)

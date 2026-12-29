@@ -22,6 +22,8 @@ interface Sent {
   keepalive?: boolean;
   // RF-US-29: a JSON action the person may be asked to confirm; then it goes again as it was.
   mayConfirm?: boolean;
+  // Its answer is a file, not JSON.
+  isFile?: boolean;
 }
 
 // RNF-20: a screen's data (GET) and a save (POST), from asking to the answer.
@@ -77,6 +79,10 @@ const answered = ({ headers }: Response): void => {
   httpSettings.contact?.onAnswer(headers.get("Date"));
 };
 
+// Every answer but a file is JSON (CONVENTIONS «Backend»): an action never answers an empty 204.
+const contentOf = (response: Response, { isFile }: Sent): Promise<unknown> =>
+  isFile ? response.blob() : response.json();
+
 const request = async <T>(path: string, sent: Sent): Promise<T> => {
   const { method, headers, body = null, keepalive } = sent;
   const started = performance.now();
@@ -96,8 +102,7 @@ const request = async <T>(path: string, sent: Sent): Promise<T> => {
   else answered(response);
   if (!response.ok) return failed(path, sent, response);
   httpMetrics.add(timeNames[method], performance.now() - started);
-  // Every answer is JSON (CONVENTIONS «Backend»): an action never answers an empty 204.
-  return (await response.json()) as T;
+  return (await contentOf(response, sent)) as T;
 };
 
 // RF-US-29: whether the person confirmed who acts; null when there was nobody to ask (a file, a key, before the app
@@ -168,6 +173,8 @@ export interface PostStep<B> {
 export const http = {
   // What a screen shows: GET /api/<feature>/<screen>.
   get: <T>(path: string): Promise<T> => request<T>(path, { method: "GET" }),
+  // A file the server makes (a receipt's PDF), to show or to hand to the person.
+  getFile: (path: string): Promise<Blob> => request<Blob>(path, { method: "GET", isFile: true }),
   // What the user does: POST /api/<feature>/<action> with the intention, as JSON.
   post: <T>(path: string, body: unknown, key: string = crypto.randomUUID()): Promise<T> =>
     sentOnce<T>(path, { ...jsonOf(body), mayConfirm: true }, key),

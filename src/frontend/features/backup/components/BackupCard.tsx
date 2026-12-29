@@ -7,6 +7,7 @@ import { useBackup } from "../useBackup";
 import { Connection, ConnectionPill, DriveReturnNotice } from "./Connection";
 import { BackupNow } from "./BackupNow";
 import { FolderToMove, UncopiedNotice } from "./BackupAlerts";
+import { PayrollNotice } from "./PayrollNotice";
 import styles from "./BackupCard.module.css";
 
 // S7 UI-7 RF-CF-23: preproduction makes no copies; its help says what it is for.
@@ -104,6 +105,7 @@ export const BackupCard = (): JSX.Element => (
       <Connection />
       <FolderToMove />
       <UncopiedNotice />
+      <PayrollNotice />
       <Actions />
     </div>
   </Card>

@@ -1,0 +1,86 @@
+// CU-26 RF-RS-25 RF-RS-28 RF-RS-29 RF-RS-31 RF-RS-41 RF-RS-43 RF-RS-44 RF-RS-49: an issued receipt against the server: issued, printed,
+// downloaded, signed, voided and made again. With a business and somebody of its own.
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import { e2eIssuerToken } from "./e2eSession";
+import { watchReach } from "./keyboardReach";
+import { walkAll } from "./keyboardWalks";
+import { openApproved } from "./payslipReady";
+import { payslipSteps } from "./payslipSteps";
+import { signedIn } from "./signedIn";
+
+const { button, show } = payslipSteps;
+const sheetOf = (page: Page): Locator => page.getByRole("img", { name: /^Recibo N\.º/ });
+const countIn = (pdf: Buffer, what: RegExp): number => pdf.toString("latin1").match(what)?.length ?? 0;
+
+const issue = async (page: Page): Promise<void> => {
+  await button(page, "Emitir").click();
+  const dialog = page.getByRole("dialog", { name: "Emitir el recibo" });
+  await expect(button(dialog, "Emitir")).toBeDisabled();
+  await dialog.getByLabel("Último depósito de aportes").click();
+  await page.locator('[data-day="2026-12-10"]').click();
+  // RF-RS-33: it is of the month before, unless they say another.
+  await expect(button(dialog, "De qué mes es ese depósito")).toHaveText("noviembre de 2026");
+  await button(dialog, "Emitir").click();
+};
+
+test("CU-26 RF-RS-28 RF-RS-41 RF-RS-44: se emite, se imprime, se descarga y se marca firmado", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await openApproved(page);
+  await issue(page);
+  await expect(page.getByText("Falta la firma", { exact: true }).first()).toBeVisible();
+  await expect(sheetOf(page)).toBeVisible();
+
+  // Two alike go to the paper, and nothing of the screen.
+  await page.evaluate(() => (window.print = () => (document.body.dataset["printed"] = "")));
+  await button(page, "Imprimir").click();
+  await expect(page.locator("body[data-printed]")).toBeVisible();
+  const paper = await page.pdf({ preferCSSPageSize: true });
+  const found = [/\/Type\s*\/Page\b/g, /\/Subtype\s*\/Image\b/g, /\/Type\s*\/Font\b/g].map((what) =>
+    countIn(paper, what),
+  );
+  // Two sheets, their two pictures and not a letter of the screen.
+  expect(found).toEqual([2, 2, 0]);
+  // RF-RS-49: printed, they are gone.
+  await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+  await expect(page.locator("body > div[aria-hidden] > img")).toHaveCount(0);
+
+  const downloading = page.waitForEvent("download");
+  await button(page, "Descargar").click();
+  expect((await downloading).suggestedFilename()).toBe("Recibo 00000001 - Dora Prueba - 12-2026.pdf");
+  await expect(page.getByText("Quedó en Descargas de esta compu")).toBeVisible();
+
+  await button(page, "Marcar firmado").click();
+  await button(page, "Firmado").click();
+  await expect(page.getByText("Firmado el 16/12/2026")).toBeVisible();
+  await button(page, "Sacar la marca").click();
+  await expect(button(page, "Marcar firmado")).toBeVisible();
+
+  // RF-TE-02 RF-TE-04: with the keyboard, as keyboardEveryScreen.spec.ts does with the others.
+  await watchReach(page);
+  await page.reload();
+  await expect(sheetOf(page)).toBeVisible();
+  await walkAll(page);
+});
+
+// The receipt of the test above.
+test("CU-26 RF-RS-31 RF-RS-43: se busca, se anula con su motivo y se hace otro, que dice a cuál reemplaza", async ({
+  page,
+}) => {
+  await signedIn(page, "/payslips", e2eIssuerToken);
+  await show(page);
+  await page.getByPlaceholder("Buscá por empleado o por mes").fill("dora diciembre");
+  await page.getByRole("radio", { name: /^Falta la firma/ }).click();
+  await expect(page.getByText("1 recibo", { exact: true })).toBeVisible();
+  await page.getByText("Dora Prueba").click();
+  await button(page, "Anular").click();
+  const dialog = page.getByRole("dialog", { name: "Anular el recibo" });
+  await expect(button(dialog, "Anular")).toBeDisabled();
+  await dialog.getByLabel("Por qué").fill("La fecha de pago está mal");
+  await button(dialog, "Anular").click();
+  await expect(page.getByText("Se anuló: La fecha de pago está mal")).toBeVisible();
+  await button(page, "Hacer otro").click();
+  await expect(page.getByText("Reemplaza al N.º 1, que se anuló.")).toBeVisible();
+  await expect(page.getByText("Borrador", { exact: true })).toBeVisible();
+});

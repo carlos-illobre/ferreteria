@@ -53,6 +53,10 @@ export interface ReceiptDetail extends ReceiptRow {
   askedAmounts: (keyof MonthAmounts)[];
   // RF-RS-19: what the law does not order takes more than 20 %.
   hasHighDeductions: boolean;
+  // RF-RS-28: of an approved one, the number it would take now; somebody else may take it first.
+  nextNumber: string | null;
+  // RF-RS-31: a voided one in whose place another can still be made.
+  canMakeAnother: boolean;
 }
 
 export interface MonthToMake {

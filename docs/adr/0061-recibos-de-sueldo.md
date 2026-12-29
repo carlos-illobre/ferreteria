@@ -89,6 +89,8 @@ src/modules/payslip/
 - **Aprobar y emitir vuelven a calcular en el servidor** y rechazan si no da lo mismo que se vio. Para eso el recibo guarda sus
   renglones y su encabezado (comercio, empleado, categoría, horas, fechas, lugar de pago y banco) como se vieron la última vez; si
   algo cambió, lo dice y se calcula de nuevo.
+- **Lo que se decide mirando la pantalla** (pasar a revisar, aprobar, emitir, firmar, anular) va con la versión que se veía al tocar, aunque haya otra
+  acción en camino. Mientras se guarda un cambio propio, esos botones esperan: el aviso queda para el cambio de otra persona.
 - Las fechas de pago y del último depósito se escriben al emitir: no lo devuelven a revisar.
 - **Emitir**, en una transacción: controla que no haya otro vigente del mismo empleado, período y tipo; toma el número
   siguiente del comercio; pone la fecha del servidor; hace el PDF; guarda la foto. Si el PDF falla, no se emite.
@@ -115,6 +117,10 @@ src/modules/payslip/
   recibo sigue en una segunda hoja con el mismo encabezado, y las dos llevan el lugar para las dos firmas. Si ni así entran, se rechaza.
 - **Se revisa antes de dibujar:** los renglones suman los totales, los rubros y el neto dan el costo, el texto en letras es el del
   neto y el neto no es negativo. Si no, no hay PDF.
+- **En la pantalla y en la impresora sale ese mismo PDF,** hecho imagen a 300 puntos por pulgada con `pdfjs-dist` (Apache 2.0): el navegador de un
+  celular no muestra ni imprime un PDF dentro de una página, y volver a dibujar la hoja podría dar otra que la guardada. Se baja al
+  abrir un recibo emitido, no en la primera carga, y no se guarda en el dispositivo con lo demás de la aplicación. Si no puede dibujarla,
+  queda «Descargar».
 - Con la hora fija, dos corridas dan el mismo archivo: así se compara en las pruebas.
 - **Clave del PDF que va por correo:** se cifra al mandarlo, con AES-256 (`pdfVersion: "1.7ext3"`, revisión 5), y se abre con
   el DNI. No se guarda esa versión.
@@ -152,7 +158,7 @@ servidor mira la firma del archivo, su peso y las medidas declaradas antes de ab
 - **Correcto:** una sola función calcula para la pantalla, el servidor y el PDF; lo que falta no puede parecer cero.
 - **Mantenible:** un acuerdo nuevo es una carga del contador; una ley que cambia un porcentaje, también.
 - **Reutilizable:** otro proyecto toma la carpeta; otro convenio es otro paquete de datos.
-- **KISS:** sin lenguaje de fórmulas, sin otro servicio, una librería.
+- **KISS:** sin lenguaje de fórmulas, sin otro servicio, una librería para hacer el PDF y otra para mostrarlo.
 
 ## Lo que se pierde
 - Otro modelo oficial o una cuenta de otra forma piden una versión nueva.

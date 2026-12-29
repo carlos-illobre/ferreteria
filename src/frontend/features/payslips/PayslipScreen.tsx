@@ -1,13 +1,15 @@
-// CU-26 RF-RS-02 RF-RS-03 RF-RS-13 RF-RS-16 RF-RS-24 to RF-RS-27 RF-RS-59 to RF-RS-62: Recibo de sueldo: its lines, its totals, what happened in
-// the month and the next step.
+// CU-26 RF-RS-02 RF-RS-03 RF-RS-13 RF-RS-16 RF-RS-24 to RF-RS-27 RF-RS-28 RF-RS-59 to RF-RS-62: Recibo de sueldo: its lines, its totals, what happened
+// in the month and the next step; issued, its sheet.
 import type { JSX } from "preact";
 import { useMemo, useState } from "preact/hooks";
 import { useRoute } from "preact-iso";
 import { canDo } from "@domain/Access/canDo";
 import type { ReceiptDetail, ReceiptLine } from "@modules/payslip/shared/receiptViews";
 import { ActionBar, Columns, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
+import type { ReceiptData } from "@shared/payslips/types";
 import { correctLine, getReceipt } from "./api";
 import { CorrectDialog } from "./components/CorrectDialog";
+import { IssuedReceipt } from "./components/IssuedReceipt";
 import { MonthAmountsCard } from "./components/MonthAmountsCard";
 import { MonthNewsCard } from "./components/MonthNewsCard";
 import { PayrollScreen } from "./components/PayrollScreen";
@@ -44,9 +46,8 @@ const Lines = ({ open }: { open: OpenReceipt }): JSX.Element => {
 const News = ({ open }: { open: OpenReceipt }): JSX.Element | null =>
   open.receipt.value.status === "draft" && canDo("payroll.manage") ? <MonthNewsCard open={open} /> : null;
 
-const Opened = ({ first }: { first: ReceiptDetail }): JSX.Element => {
+const OpenLines = ({ open }: { open: OpenReceipt }): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
-  const open = useMemo(() => createReceipt(first), [first]);
   const receipt = open.receipt.value;
   if (isPhone)
     return (
@@ -82,6 +83,13 @@ const Opened = ({ first }: { first: ReceiptDetail }): JSX.Element => {
       <Lines open={open} />
     </Columns>
   );
+};
+
+// Once it has its number it is closed: its sheet takes the place of the lines (RF-RS-12).
+const Opened = ({ first }: { first: ReceiptData }): JSX.Element => {
+  const open = useMemo(() => createReceipt(first), [first]);
+  const Shown = open.receipt.value.number === null ? OpenLines : IssuedReceipt;
+  return <Shown open={open} />;
 };
 
 export const PayslipScreen = (): JSX.Element => {
