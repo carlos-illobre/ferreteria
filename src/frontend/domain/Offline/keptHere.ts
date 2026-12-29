@@ -1,4 +1,4 @@
-// RF-SC-12, RF-SC-24, RF-SC-36 (CU-25): what waits on this device, as the band, the list and «Salir» say it. Asked again each time
+// RF-SC-12, RF-SC-24, RF-SC-25, RF-SC-36 (CU-25): what waits on this device, as the band, the list and «Salir» say it. Asked again each time
 // something is kept, undone or sent.
 import { signal } from "@preact/signals";
 import type { Operation } from "@modules/offline-queue/shared/types";
@@ -21,11 +21,13 @@ export interface KeptHere {
   // Of other sign-ins: another day's, or another person's.
   others: number;
   unreadable: IDBValidKey[];
+  // Of an account that was taken away; only whoever may take them out hears it (RF-SC-25).
+  closedAccount: IDBValidKey[];
   // The server failed with them too many times.
   leftBehind: number;
 }
 
-const nothing: KeptHere = { sales: [], others: 0, unreadable: [], leftBehind: 0 };
+const nothing: KeptHere = { sales: [], others: 0, unreadable: [], closedAccount: [], leftBehind: 0 };
 
 const saleOf = ({ id, doneAt, data }: Operation): KeptSale => {
   const { lines, paymentMethod, total } = data as OfflineSale;

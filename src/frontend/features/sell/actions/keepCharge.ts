@@ -10,20 +10,23 @@ import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { Sell } from "../createSell";
 import { chargeTexts } from "./chargeTexts";
 import { freeScreen } from "./freeScreen";
+import { refuseCharge } from "./refuseCharge";
 import { isStillIt, sayItChanged, type TakenSale } from "./takenSale";
 
-const refuse = (text: string): false => {
-  showToast({ text, icon: "circle-alert" });
-  return false;
+// null: this device may go on.
+const pastLimit = (): string | null => {
+  if (serverContact.isUnknown()) return "No sabemos desde cuándo no hay internet";
+  const hours = offlineSwitch.hours();
+  return serverContact.isTooLong(hours) ? `${hoursGone(hours)} sin internet` : null;
 };
 
 export const keepCharge = async (store: Sell, taken: TakenSale): Promise<boolean> => {
   const { sale, surcharge, total, failed } = taken;
-  const hours = offlineSwitch.hours();
-  if (serverContact.isTooLong(hours)) return refuse(`${hoursGone(hours)} sin internet: anotala en papel`);
+  const why = pastLimit();
+  if (why !== null) return refuseCharge(`${why}: anotala en papel`);
   const id = crypto.randomUUID();
   if (!(await offlineSales.add(id, { ...sale, surcharge, total })))
-    return refuse("No se pudo guardar: anotala en papel");
+    return refuseCharge("No se pudo guardar: anotala en papel");
   // It changed while it was written. One that already went stays charged.
   if (!isStillIt(store, taken) && (await offlineSales.undo(id))) {
     sayItChanged();
@@ -36,7 +39,7 @@ export const keepCharge = async (store: Sell, taken: TakenSale): Promise<boolean
   // Whether it was undone is known only now, so the toast does not say it by itself.
   const undo = async (): Promise<void> => {
     if (!(await offlineSales.undo(id)))
-      return void refuse("Esa venta ya se mandó: anulala en Ventas del día");
+      return void refuseCharge("Esa venta ya se mandó: anulala en Ventas del día");
     soldHere(sale.lines, -1);
     putBack();
     showToast({ text: undoneText, icon: "undo-2" });

@@ -1,22 +1,8 @@
 // RF-SC-36 (CU-25): the sales nobody can read, as the list, the question before taking them out and «Salir» say it: of one, and of
 // several.
-export interface UnreadableTexts {
-  // On the list.
-  count: string;
-  name: string;
-  detail: string;
-  damaged: string;
-  ifKnown: string;
-  needs: string;
-  // Taking them out.
-  take: string;
-  leave: string;
-  ask: string;
-  gone: [string, string];
-  when: string;
-  audit: string;
-  failed: string;
-  done: string;
+import type { TakeOutTexts } from "./takeOutTexts";
+
+export interface UnreadableTexts extends TakeOutTexts {
   // «Salir».
   title: string;
   lost: [string, string];

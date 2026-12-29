@@ -3,6 +3,7 @@
 import type { InferOutput } from "valibot";
 import { holdMaxMs } from "@modules/offline-queue/client/holdMaxMs";
 import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
+import type { DiscardWhy } from "@shared/offline/types";
 import type { offlineSaleSchema } from "@shared/sell/offlineSaleSchema";
 import { hasOffline } from "./hasOffline";
 import type { KeptHere } from "./keptHere";
@@ -109,9 +110,9 @@ export const offlineSales = {
     if (!serverContact.isCut.peek()) await send().catch(nothing);
     return refresh();
   },
-  // RF-SC-36: the person takes out the ones they saw, which nobody can read: the server hears it first. It fails without it.
-  discard: async (places: IDBValidKey[]): Promise<void> => {
-    await offlineRequests.discard(places.length);
+  // RF-SC-25, RF-SC-36: the person takes out the ones they saw, which will never go in: the server hears it first. It fails without it.
+  discard: async (places: IDBValidKey[], why: DiscardWhy): Promise<void> => {
+    await offlineRequests.discard(places.length, why);
     await (await offlineKit()).queue.discard(places);
     await refresh();
   },

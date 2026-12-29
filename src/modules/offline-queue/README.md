@@ -39,7 +39,7 @@ client/   the browser, no framework
   queueDb.ts         openQueueDb(name) → the browser's database; settled(request), written(db, stores, run)
   keyKeeper.ts       createKeyKeeper(db, tab) → { keep(deviceKey), read(), forget() }; each tab has its own halves
   createQueue.ts     createQueue({ db, key, now }) → { add(operation, holdMs), undo(id), release(id?), waiting() → { mine, others, unreadable,
-                     leftBehind }, discard(places) } and what the sender uses; addEntry.ts, keptEntries.ts, its parts
+                     closedAccount, leftBehind }, discard(places) } and what the sender uses; addEntry.ts, keptEntries.ts, holdMaxMs.ts, its parts
   createSender.ts    createSender({ queue, post, turn }) → () => Promise<Sent>; asked during a round, it waits for its turn
   finishedKeys.ts    createFinishedKeys(db, key) → { list(), forget(ids) }: the keys to tell `closeKeys` of
   readTab.ts         what a tab's storage says, or nothing
@@ -49,10 +49,12 @@ client/   the browser, no framework
   seal.ts, unseal.ts
 server/   kysely (no sql) and valibot
   tables.ts          OfflineQueueTables (Kysely types), OfflineQueueMigration
-  offlineSetup.ts    what the host brings: { kinds, onReview, newId, limits }; Arrived, InReview, defaultOfflineLimits
+  offlineSetup.ts    what the host brings: { kinds, onReview, isAccountGone, newId, limits }; Arrived, InReview, defaultOfflineLimits
   deviceKeyOf.ts     deviceKeyOf(db, { userId, signIn }, { now, id }) → the key of a sign-in, and the last place that arrived
-  takeEntry.ts       takeEntry(db, setup, { entry, userId, now }) → QueueAnswer
-  closeKeys.ts       closeKeys(db, { userId, keyIds, signIn, now }) → how many operations never arrived
+  takeEntry.ts       takeEntry(db, setup, { entry, userId, now, mayTakeOut }) → QueueAnswer; ofAnother.ts, toldBefore.ts, printOf.ts, its
+                     parts. mayTakeOut: they are told which of another person's will never go in
+  closeKeys.ts       closeKeys(db, { userId, keyIds, signIn, now }) → [{ keyId, userId, missing }]: whose operations never arrived; closes only
+                     the person's own
   decideReview.ts    decideReview(trx, setup, { id, isRecorded, accepted, now }) → { answer, userId, doneAt }, in the host's transaction;
                      undefined if already decided; throws ForReview when it still cannot be recorded
   keepReviewOpen.ts  keepReviewOpen(db, id, reasons) → every reason, once that transaction was undone

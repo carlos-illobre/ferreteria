@@ -1,9 +1,10 @@
 // RF-VE-13, RF-VE-09: the cash register of a day as the screen shows it: when it was opened, by whom and with
-// how much change, and its close with the differences counted (none: everything matched).
+// how much change, and its close with the differences counted (none: everything matched) and what arrived after it.
 import type { Kysely } from "kysely";
 import { shopClock } from "@backend/app/shopClock";
 import type { Database } from "@backend/db/schema";
 import type { CashClose, CashOpening } from "@shared/sales/types";
+import { lateSales } from "./lateSales";
 
 type Db = Kysely<Database>;
 
@@ -47,6 +48,7 @@ export const cashOfDay = async (
     time: shopClock(new Date(register.closed_at)),
     by: await emailOf(db, register.closed_by),
     differences: await differencesOf(db, day),
+    late: await lateSales(db, day, register.closed_at),
   };
   return { opening, close };
 };

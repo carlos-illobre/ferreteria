@@ -4,6 +4,7 @@ import { sealRaw } from "@modules/offline-queue/server/sealRawFixtures";
 import { offlineDevice } from "@backend/app/offlineDeviceFixtures";
 import { postJson } from "@backend/app/postJson";
 import { seededApp } from "@backend/app/seededApp";
+import { signInOther } from "./otherPersonFixtures";
 import { auditTypeCatalog } from "@shared/audit/auditTypeCatalog";
 
 const undone = { kind: "undone", data: null };
@@ -68,7 +69,8 @@ describe("the keys of earlier sign-ins", () => {
   const setUp = async () => {
     const app = await seededApp();
     const device = await offlineDevice(app);
-    const close = () => app.request("/api/offline/close", postJson({ keyIds: [device.key.id] }));
+    const close = (headers = {}) =>
+      app.request("/api/offline/close", postJson({ keyIds: [device.key.id] }, headers));
     const missing = () => app.db.selectFrom("anomaly").select(["type", "data"]).execute();
     const signInAgain = () => app.db.updateTable("session").set({ ref: "later" }).execute();
     return { app, device, close, missing, signInAgain };
@@ -90,6 +92,21 @@ describe("the keys of earlier sign-ins", () => {
     await close();
     expect(await missing()).toEqual([]);
     expect((await device.send(device.seal({ data: {} }))).result).toBe("review");
+  });
+
+  it("RF-SC-24, ADR-0060 §3: another person at that computer: what is missing opens it all the same, in the name of whoever made them, once", async () => {
+    const { app, device, close, missing } = await setUp();
+    device.seal(undone);
+    await device.send(device.seal(undone));
+    const other = await signInOther(app);
+    expect(await (await close(other)).json()).toEqual({});
+    await close(other);
+    const found = await app.db.selectFrom("anomaly").select(["user_id", "data"]).execute();
+    expect(found).toEqual([{ user_id: app.userId, data: '{"missing":1}' }]);
+    // It is not theirs to close.
+    const later = device.seal({ ...undone, id: crypto.randomUUID() });
+    expect((await device.send(later)).result).toBe("recorded");
+    expect(await missing()).toHaveLength(1);
   });
 
   it("ADR-0060 §5: a place made up very high never shows as a number of missing ones", async () => {

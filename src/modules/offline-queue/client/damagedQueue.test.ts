@@ -13,7 +13,7 @@ const signedIn = async (): Promise<TestDevice> => {
   return device;
 };
 
-const others = { others: 0, unreadable: [], leftBehind: 0 };
+const others = { others: 0, unreadable: [], closedAccount: [], leftBehind: 0 };
 
 describe("what is damaged", () => {
   it("D4: one that does not open is counted, and does not hide the others", async () => {

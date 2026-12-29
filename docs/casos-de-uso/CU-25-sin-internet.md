@@ -29,6 +29,7 @@ La computadora tiene la función activada, la sesión abierta y el catálogo baj
 - **La cámara no lee el código:** «Buscar por nombre», ahí mismo.
 - **No queda lugar o el disco falla:** «No se pudo guardar: anotala en papel».
 - **Se llega al tope de horas:** avisa una hora antes; después no cobra hasta un contacto (los datos del celular un minuto) o papel.
+- **Se abre otra pestaña, o alguien entra en otra:** la que quedó sin su llave no cobra: «No se pudo guardar: anotala en papel».
 - **Código desconocido:** se busca por nombre; no se asocia.
 - **Toca algo que necesita internet:** está apagado y lo dice.
 
@@ -38,7 +39,8 @@ La computadora tiene la función activada, la sesión abierta y el catálogo baj
 3. Al otro día la entrada dice «Hay ventas de ayer sin mandar en esta compu». El vendedor entra.
 4. Las ventas de ayer salen primero, con su día y su hora. Aparece «Se guardaron 24 ventas de ayer».
 5. Cierra la caja de ayer, con todo adentro, y abre la de hoy.
-- **Entra otra persona:** las ventas siguen esperando a quien las hizo.
+- **Entra otra persona:** las ventas siguen esperando a quien las hizo. Las que no se van a registrar nunca (dañadas, o de una
+  cuenta quitada) las ve y las saca quien tiene «Resolver anomalías».
 - **La respuesta de una venta se había perdido ayer:** el servidor la reconoce aunque haya pasado un día y no la repite.
 - **A la mañana sigue sin haber internet:** se entra con los datos del celular; en ese minuto salen las de ayer.
 
@@ -50,7 +52,7 @@ La computadora tiene la función activada, la sesión abierta y el catálogo baj
   salen.
 - **Hay una versión nueva:** primero sale lo guardado; después ofrece «Actualizar».
 - **La caja de ese día ya estaba cerrada:** la venta entra en su día y el cierre muestra «Llegaron después 2 ventas por
-  $ 18.000».
+  $ 18.000: $ 8.000 en efectivo y $ 10.000 en Mercado Pago» (sin las anuladas ni las de cuenta corriente).
 
 ## Flujo — «Salir» con algo guardado
 1. Con internet: manda y después sale.

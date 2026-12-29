@@ -1,5 +1,7 @@
 // CU-09 RF-PR-11 RF-PR-13: the invoice, the customer, the payment method and «Cobrar».
 import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
+import { isCutHere } from "@domain/Offline/isCutHere";
+import { offlineDevice } from "@domain/Offline/offlineDevice";
 import { offlineSales } from "@domain/Offline/offlineSales";
 import { countSaving } from "@modules/ui-kit/client/ui/Toast/countSaving";
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
@@ -13,6 +15,7 @@ import { clearOldPrices } from "./clearOldPrices";
 import { freeScreen } from "./freeScreen";
 import { keepCharge } from "./keepCharge";
 import { priceCheckOf } from "./priceCheckOf";
+import { refuseCharge } from "./refuseCharge";
 import { setCustomer } from "./setCustomer";
 import { isStillIt, sayItChanged, takeSale, type FailedCharge, type TakenSale } from "./takenSale";
 
@@ -76,6 +79,13 @@ const isReadyToGo = (store: Sell, taken: TakenSale, check: PriceCheck | null): c
   return false;
 };
 
+// RF-SC-07: in a cut, without this sign-in's key (somebody came in in another tab), nothing can keep it: said now, and not
+// «Cobrado» first. The band follows the key that is there.
+const refuseWithoutKey = (): false => {
+  void offlineDevice.check();
+  return refuseCharge("No se pudo guardar: anotala en papel");
+};
+
 // CU-25: by one way or the other, decided once for the whole of this sale. false: it stays on the screen.
 const checkAndSend = async (store: Sell, taken: TakenSale): Promise<boolean> => {
   const who = whoIsIn.peek();
@@ -85,6 +95,7 @@ const checkAndSend = async (store: Sell, taken: TakenSale): Promise<boolean> => 
   if (whoIsIn.peek() !== who) return true;
   if (!isReadyToGo(store, taken, check)) return false;
   if (isKept) return keepCharge(store, taken);
+  if (isCutHere()) return refuseWithoutKey();
   sendCharge(store, taken, check.approval);
   return true;
 };

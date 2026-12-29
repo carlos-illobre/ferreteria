@@ -1,4 +1,5 @@
 // RF-PR-13: whether the prices on screen are still the server's, before charging.
+import { isCutHere } from "@domain/Offline/isCutHere";
 import { serverContact } from "@domain/Offline/serverContact";
 import { HttpError } from "@lib/http/HttpError";
 import type { ChargeSale, PriceCheck } from "@shared/sell/types";
@@ -24,6 +25,7 @@ const tooLong = (): Promise<PriceCheck> =>
 
 // isKept: the device keeps the sale, so without an answer it goes on with its own prices, at once in a cut.
 export const priceCheckOf = async (sale: ChargeSale, isKept: boolean): Promise<PriceCheck | null> => {
-  if (!isKept) return ask(sale);
+  // Without the key, in a cut it is about to be refused: nobody waits for long to hear it.
+  if (!isKept) return isCutHere() ? Promise.race([ask(sale), tooLong()]) : ask(sale);
   return serverContact.isCut.peek() ? unknown : Promise.race([ask(sale), tooLong()]);
 };

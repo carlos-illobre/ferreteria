@@ -95,8 +95,10 @@ const WhereAndHowLong = (): JSX.Element => (
         <li>
           Si en la compu se corta internet, las ventas que hacés quedan guardadas en ese navegador, cifradas,
           hasta que vuelve internet y entrás ahí con tu cuenta. Si salís antes de que se manden, siguen
-          guardadas. Mientras tu sesión está abierta, también queda cifrado lo necesario para seguir
-          vendiendo: tu nombre, tu correo, tus permisos y los medios de pago; eso se borra cuando salís.
+          guardadas. Si te quitan el permiso para entrar, ya no se mandan: quedan ahí, cifradas, hasta que las
+          saca alguien que puede resolver anomalías, sin ver qué ventas son ni de quién. Mientras tu sesión
+          está abierta, también queda cifrado lo necesario para seguir vendiendo: tu nombre, tu correo, tus
+          permisos y los medios de pago; eso se borra cuando salís.
         </li>
       )}
       <li>La sesión dura hasta 30 días en el celular y hasta 7 días en la compu.</li>

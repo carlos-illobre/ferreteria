@@ -69,6 +69,8 @@ Con la función desactivada (RF-SC-03), cobrar es lo de hoy.
   abierto, lo nuevo sigue después de ese lugar y no se confunde con lo ya registrado.
 - El servidor la guarda con su cuenta y cuándo se dio. **Se cierra** cuando un ingreso posterior termina de mandar lo
   suyo, o a los 30 días. Lo que llegue con una llave cerrada va a revisar.
+- **Los huecos los cuenta el servidor,** cuando el dispositivo dice que ya no tiene nada de una llave, y no importa quién esté
+  adentro: la anomalía queda a nombre de quien la usó. Cerrarla, solo la puede su dueño.
 - La tabla de llaves y la de operaciones registradas **van en las copias de seguridad** (excepción a las tablas técnicas
   vacías, RF-CF-06): sin ellas, restaurar dejaría lo guardado sin abrir o lo repetiría. La llave sola no abre nada: hace
   falta el disco de esa compu.
@@ -93,7 +95,7 @@ En orden, y con todo lo que escribe en una transacción:
 |---|---|
 | Tamaño: hasta 100 KB, como todo pedido. Por cuenta, hasta 1000 envíos por hora y 200 para revisar | «Ahora no» |
 | ¿Conoce la llave? | «Ahora no». **Nunca se descarta:** puede ser una copia restaurada |
-| ¿La llave es de la cuenta de la sesión? | «Ahora no»: espera a su dueño |
+| ¿La llave es de la cuenta de la sesión? | «Ahora no»: espera a su dueño. Nunca se registra. A quien tiene «Resolver anomalías» le dice además si no se puede leer o si es de una cuenta quitada, para que la saque |
 | ¿Abre? | «No se pudo leer»: el dispositivo la aparta, la muestra y no la borra |
 | ¿Ese lugar está libre? Si ya llegó lo mismo, contesta lo mismo | Otro contenido en ese lugar: «No se pudo leer» |
 | ¿El número de la operación es nuevo? | A revisar: ya es de otra |
@@ -112,7 +114,7 @@ En orden, y con todo lo que escribe en una transacción:
 - El contenido que no tiene la forma esperada se muestra solo como texto.
 - **Lo viejo se borra a los 180 días,** en la tarea del día (ADR-0037) y con su cuidado con el reloj: las llaves con lo que
   llegó con ellas, siempre juntas, y las revisiones decididas. Una sin decidir queda.
-- **«Sacarla»** (`POST /api/offline/discard`) solo anota en Actividad quién sacó cuántas, con el permiso «Resolver anomalías»; después
+- **«Sacarla»** (`POST /api/offline/discard`) solo anota en Actividad quién sacó cuántas y por qué (no se pueden leer, o son de una cuenta quitada), con el permiso «Resolver anomalías»; después
   las borra el dispositivo. Que faltan se sabe aparte, por el hueco en el orden.
 - **Quitar una cuenta cierra sus llaves,** también en una copia que se restaura.
 - **En preproducción no queda nada de esto** al restaurar una copia de producción: ni llaves, ni lo que llegó, ni lo que
@@ -164,6 +166,9 @@ Configuración que ya existen.
 | Al otro día | Franja en el ingreso; al entrar, «Se guardaron 3 ventas de ayer», con «Ver cuáles» |
 | Corte a la apertura | En el ingreso: «Para entrar, compartí los datos del celular con esta compu.»; adentro, «Listo: podés seguir sin internet.» |
 | Otra persona | «Hay cosas sin mandar de otra persona.» |
+| De una cuenta quitada, a quien puede sacarlas | «1 venta es de una cuenta quitada. No se va a registrar.», con «Ver qué pasó» |
+| Un corte sin saber desde cuándo | «Sin internet, y no sabemos desde cuándo.» |
+| El cierre de una caja a la que le llegaron ventas | «Llegaron después 2 ventas por $ …», con cuánto de cada medio |
 | Configuración | Tarjeta «Sin internet» con su interruptor; en el celular, «Por ahora, solo en la compu.», sin interruptor, hasta la etapa 5 |
 
 ### 11. De qué depende
@@ -191,9 +196,10 @@ hasta que eso, la reparación de la página guardada y la recarga al salir esté
   qué se vendió ni quién.
 - Los topes del dispositivo (12 horas, tamaño, «Deshacer») son una cortesía: el que decide es el servidor.
 - La copia del catálogo sigue sin cifrar (ADR-0029).
-- En un corte, una pestaña nueva no abre: la mitad de la llave es de la pestaña que ya estaba. Se sigue en esa.
+- En un corte, una pestaña nueva no abre: la mitad de la llave es de la pestaña que ya estaba. Se sigue en esa. Y si alguien
+  entra en otra pestaña, la que estaba pierde la suya y no cobra.
 - En un corte, dos personas no se pueden turnar en la misma compu. Está pensado para una sola persona en el mostrador.
-- Lo guardado por una cuenta quitada no sale: se carga como ventas en papel.
+- Lo guardado por una cuenta quitada no sale: se saca de la compu y se carga como ventas en papel.
 - «Sin internet» lo dice el dispositivo: alguien podría decirlo para cobrar un precio viejo. Queda la anomalía.
 - Un conteo de stock hecho con otro dispositivo durante el corte ya ve el faltante: cuando llega la venta, se descuenta de
   nuevo. Lo corrige el próximo conteo.

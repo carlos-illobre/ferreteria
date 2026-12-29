@@ -18,9 +18,9 @@ it("RF-SC-32: in a cut, how to come in", () => {
 
 it("RF-SC-34: something waits: from yesterday, only when it was", () => {
   expect(said({ waiting: 3, keptOn: "2026-12-15" })).toBe(
-    "Hay ventas de ayer sin mandar en esta compu. Salen cuando entre quien las hizo.",
+    "Hay ventas de ayer sin mandar en esta compu. Salen cuando entre quien las hizo. Si ya no tiene cuenta, las saca quien puede «Resolver anomalías».",
   );
   expect(said({ waiting: 1, keptOn: today })).toBe(
-    "Hay ventas sin mandar en esta compu. Salen cuando entre quien las hizo.",
+    "Hay ventas sin mandar en esta compu. Salen cuando entre quien las hizo. Si ya no tiene cuenta, las saca quien puede «Resolver anomalías».",
   );
 });

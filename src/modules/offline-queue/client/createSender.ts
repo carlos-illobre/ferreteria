@@ -1,5 +1,5 @@
 // ADR-0060 §4: takes what waits to the server, one at a time and in order, from one tab of the browser at a time.
-import type { QueueAnswer } from "../shared/types";
+import type { NotNowReason, QueueAnswer } from "../shared/types";
 import type { Queue } from "./createQueue";
 import type { KeptEntry } from "./queueDb";
 
@@ -29,14 +29,26 @@ type Next = "goOn" | "skipKey" | "stop";
 
 interface Round extends SenderSetup {
   sent: Sent;
+  // Another person's the server already looked at: they are not asked for again on this page.
+  looked: Set<number>;
 }
 
-const settle = async ({ queue, sent }: Round, entry: KeptEntry, told: QueueAnswer): Promise<Next> => {
-  if (told.result === "notNow") {
-    if (told.reason === "otherAccount") sent.hasOthers = true;
-    else sent.isRefused = true;
-    return "skipKey";
+const notNow = ({ queue, sent, looked }: Round, entry: KeptEntry, reason?: NotNowReason): Next => {
+  if (reason === "closedAccount") {
+    queue.closedAccount(entry);
+    return "goOn";
   }
+  const isOthers = reason === "otherAccount" || reason === "otherChecked";
+  if (isOthers) sent.hasOthers = true;
+  else sent.isRefused = true;
+  if (reason !== "otherChecked") return "skipKey";
+  looked.add(entry.order);
+  return "goOn";
+};
+
+const settle = async (round: Round, entry: KeptEntry, told: QueueAnswer): Promise<Next> => {
+  const { queue, sent } = round;
+  if (told.result === "notNow") return notNow(round, entry, told.reason);
   if (told.result === "unreadable") {
     sent.unreadable += 1;
     queue.unreadable(entry);
@@ -61,6 +73,10 @@ const answerOf = async (round: Round, entry: KeptEntry): Promise<Next> => {
 
 // As it is now, not as it was when the round began: it may have been undone meanwhile.
 const takeOne = async (round: Round, listed: KeptEntry): Promise<Next> => {
+  if (round.looked.has(listed.order)) {
+    round.sent.hasOthers = true;
+    return "goOn";
+  }
   const entry = await round.queue.take(listed);
   if (entry === "gone") return "goOn";
   // Its order counts: what comes after waits with it.
@@ -86,11 +102,12 @@ const nothingYet = (): Sent => ({
 // Asked many times while it waits, it is one round.
 export const createSender = (setup: SenderSetup): (() => Promise<Sent>) => {
   let next: Promise<Sent> | null = null;
+  const looked = new Set<number>();
   const ask = async (): Promise<Sent> => {
     try {
       return await navigator.locks.request(setup.turn, () => {
         next = null;
-        return run({ ...setup, sent: nothingYet() });
+        return run({ ...setup, looked, sent: nothingYet() });
       });
     } catch (error) {
       // Refused its turn, or failed in it: the next time asks again.

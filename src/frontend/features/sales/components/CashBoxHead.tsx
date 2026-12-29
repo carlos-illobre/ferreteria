@@ -5,6 +5,7 @@ import { Notice, Pill } from "@modules/ui-kit/client/ui/index";
 import { useSales } from "../useSales";
 import { CloseDifferences } from "./CloseDifferences";
 import { DayBar } from "./DayBar";
+import { LateNotice } from "./LateNotice";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./CashBox.module.css";
 
@@ -24,6 +25,7 @@ const Closed = (): JSX.Element | null => {
         {`Cerrada a las ${close.time}. `}
         {isFine ? "Todo coincidió." : <CloseDifferences differences={close.differences} />}
       </Notice>
+      <LateNotice />
     </>
   );
 };

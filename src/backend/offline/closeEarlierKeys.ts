@@ -1,5 +1,6 @@
 // POST /api/offline/close (ADR-0060 §3, §5): the device has nothing left of its earlier sign-ins. A place that never arrived
-// opens an anomaly: something was taken out of the device.
+// opens an anomaly, once for each sign-in and in the name of whoever it was, also when somebody else is in now: something was
+// taken out of the device.
 import type { Context } from "hono";
 import { closeKeys } from "@modules/offline-queue/server/closeKeys";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
@@ -19,12 +20,11 @@ export const closeEarlierKeys = async (
   const { db, session } = c.var;
   const now = c.var.clock();
   const { userId } = session;
-  const missing = await closeKeys(ownTables(db), { userId, keyIds, signIn: signInOf(session), now });
-  if (missing === 0) return {};
-  const shown = missing <= believable ? missing : null;
-  await openAnomaly(db, {
-    ...{ type: "offlineMissing", data: { missing: shown } },
-    ...{ key: keyIds.join(","), subject: `Del ${dayMonth(businessDay(now))}`, originId: null, userId, now },
-  });
+  const found = await closeKeys(ownTables(db), { userId, keyIds, signIn: signInOf(session), now });
+  for (const { keyId, userId: owner, missing } of found)
+    await openAnomaly(db, {
+      ...{ type: "offlineMissing", data: { missing: missing <= believable ? missing : null } },
+      ...{ key: keyId, subject: `Del ${dayMonth(businessDay(now))}`, originId: null, userId: owner, now },
+    });
   return {};
 };

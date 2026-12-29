@@ -100,11 +100,11 @@ describe("RF-SC-36: what nobody can read", () => {
     await plant(3);
     expect((await keptHere.refresh()).unreadable).toEqual([3]);
     const discard = vi.spyOn(offlineRequests, "discard").mockRejectedValueOnce(new Error("offline"));
-    await expect(offlineSales.discard([3])).rejects.toThrow();
+    await expect(offlineSales.discard([3], "unreadable")).rejects.toThrow();
     expect((await keptHere.refresh()).unreadable).toEqual([3]);
     discard.mockResolvedValue();
-    await offlineSales.discard([3]);
-    expect(discard).toHaveBeenLastCalledWith(1);
+    await offlineSales.discard([3], "unreadable");
+    expect(discard).toHaveBeenLastCalledWith(1, "unreadable");
     expect(keptHere.now.value.unreadable).toEqual([]);
   });
 });

@@ -3,9 +3,11 @@
 import * as v from "valibot";
 import { idSchema } from "../bounds/idSchema";
 
-// RF-SC-36: how many the person takes out of the device, which could not be read.
+// RF-SC-25, RF-SC-36: how many the person takes out of the device, and why they never go in: nobody can read them, or their
+// account was taken away.
 export const discardSchema = v.object({
   count: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(1000)),
+  why: v.picklist(["unreadable", "closedAccount"]),
 });
 
 export const closeKeysSchema = v.object({

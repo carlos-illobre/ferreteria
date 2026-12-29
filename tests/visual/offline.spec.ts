@@ -100,3 +100,13 @@ for (const mode of modes)
     await page.getByRole("button", { name: "Ver qué hacer" }).waitFor();
     await shot(page, "offline-leaving-unreadable");
   });
+
+test("RF-SC-25: one of an account taken away", async ({ page }) => {
+  const server = await withOneKept(page);
+  server.answers = [{ result: "notNow", reason: "closedAccount" }];
+  await server.cut(false);
+  await page.getByText("1 venta es de una cuenta quitada.").waitFor();
+  await page.getByRole("button", { name: "Ver qué pasó" }).click();
+  await page.getByRole("button", { name: "Sacarla" }).waitFor();
+  await shot(page, "offline-closed-account");
+});
