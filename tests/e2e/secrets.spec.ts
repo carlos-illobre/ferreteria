@@ -42,7 +42,7 @@ test("RF-US-29 ADR-0049 §3.1: en la compu, «Cargar» pide confirmar antes de e
 });
 
 // The anomaly, the steps it opens with GitHub in a tab of its own, and the window to replace the key from them.
-const renewed = async (page: Page): Promise<void> => {
+const renewed = async (page: Page, isPhone = false): Promise<void> => {
   await loadKey(page, "Cargar", "github_pat_vence1");
   await expect(page.getByText("Vence el 26/12/2026")).toBeVisible();
   await page.goto("/anomalies");
@@ -63,12 +63,13 @@ const renewed = async (page: Page): Promise<void> => {
   await expect(page.getByText("Clave de GitHub cargada.").last()).toBeVisible();
   await expect(page.getByText(/vence el 26\/12\/2026/i)).toHaveCount(0);
   await page.goto("/anomalies");
-  // Kept in the list with the reviewed ones, closed by itself.
+  // Closed by itself, it is among the reviewed ones: the computer lists them from the start, the phone on asking.
+  if (isPhone) await page.getByRole("button", { name: "Ver revisadas" }).click();
   await page
     .getByText(/^La clave de GitHub .+ vence el 26\/12\/2026/)
     .first()
     .click();
-  await expect(page.getByText("Se cerró sola").last()).toBeVisible();
+  await expect(page.getByText(/^Dejó de valer el 16\/12: cambió la clave/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Marcar revisada" })).toHaveCount(0);
   await page.goto("/secrets");
   await deleteKey(page);
@@ -131,7 +132,7 @@ test.describe("en el celular", () => {
     page,
   }) => {
     const errors = await opened(page, e2eConfirmedPhoneToken);
-    await renewed(page);
+    await renewed(page, true);
     expect(errors).toEqual([]);
   });
 
