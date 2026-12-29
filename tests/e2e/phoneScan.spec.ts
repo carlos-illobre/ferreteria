@@ -54,3 +54,44 @@ test("RF-US-06: si la compu cancela, la cámara del celular se cierra", async ({
   await expect(sheet).toBeHidden();
   await phone.context().close();
 });
+
+test("RF-US-06 RF-GE-02 (S11 S-3): si la respuesta se pierde, «Reintentar» en el celular no suma el producto otra vez en la compu", async ({
+  page,
+  browser,
+}) => {
+  test.slow();
+  const phone = await phoneOnSell(browser);
+  await signedIn(page, "/sell");
+  await page.getByPlaceholder("Buscá un producto para sumarlo").waitFor();
+  const askNext = async (): Promise<void> => {
+    await page
+      .getByRole("button", { name: /^Escanear/ })
+      .first()
+      .click();
+    const window = page.getByRole("dialog", { name: "Escanear" });
+    await window.getByRole("button", { name: /Escanear con el celular/ }).click();
+    await expect(phone.getByRole("dialog", { name: "Escanear" })).toBeVisible();
+  };
+  // The code reaches the computer, but its answer never reaches the phone.
+  await phone.route("**/api/catalog/scan", async (route) => {
+    await route.fetch();
+    await route.abort("connectionreset");
+  });
+  await askNext();
+  await phone.evaluate((code) => (globalThis.e2eCode = code), cement.code);
+  const lost = phone.getByRole("alert").filter({ hasText: "la computadora" });
+  await expect(lost).toBeVisible({ timeout: 15_000 });
+  const line = page.getByText(cement.name);
+  await expect(line.first()).toBeVisible({ timeout: 15_000 });
+  await phone.evaluate(() => (globalThis.e2eCode = ""));
+  await phone.unroute("**/api/catalog/scan");
+  // The computer already waits for the next product.
+  await askNext();
+  await phone.getByRole("dialog", { name: "Escanear" }).getByRole("button", { name: "Cancelar" }).click();
+  await lost.getByRole("button", { name: "Reintentar" }).click();
+  await expect(phone.getByText("Listo: el código llegó a la computadora")).toBeVisible();
+  await page.waitForTimeout(1500);
+  // Nothing arrived: the computer still waits for the next one.
+  await expect(page.getByRole("dialog", { name: "Escanear" })).toBeVisible();
+  await phone.context().close();
+});
