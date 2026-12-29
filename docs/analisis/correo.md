@@ -38,7 +38,7 @@ permiso `drive.file` (ADR-0048 §3).
 
 **Modo personal:** Google ofrece proyectos que solo usa la cuenta que los creó, sin verificación y **sin la pantalla de
 «aplicación sin verificar»** [6]. Es justo este caso: el proyecto lo crea el Gmail del negocio. Se elige una vez y no se
-cambia. La sonda lo comprueba antes de construir.
+cambia. Se comprueba al conectar la instalación de pruebas.
 
 ## 3. Límites
 
@@ -74,7 +74,8 @@ Los 500 son de toda la casilla: también cuentan los que alguien manda a mano de
 ## 5. Pruebas
 - **Casilla inventada:** un Gmail de mentira en las pruebas, como el Drive de mentira que ya existe. Contesta bien, rechaza,
   tarda, corta a la mitad y dice que el permiso no vale.
-- **Fuera de producción no hay ningún pedido a Google,** ni con la llave cargada, ni sin saber el ambiente.
+- **Solo producción y pruebas, instaladas en un servidor, le piden algo a Google para mandar:** las demás no, ni con la llave cargada, ni
+  sin saber el ambiente.
 - El mensaje armado se vuelve a leer: destinatario, asunto con acentos y adjunto idéntico.
 - Encabezados metidos en un nombre; dos toques; el tope del día; reinicio en el medio.
 - Cortar el correo no cambia nada de las copias.
@@ -83,7 +84,6 @@ Los 500 son de toda la casilla: también cuentan los que alguien manda a mano de
 
 | Tarjeta | Tamaño |
 |---|---|
-| Sonda con un Gmail inventado: modo personal, solo enviar, que el permiso no venza a los 7 días, qué pasa al cambiar la contraseña | S |
 | Módulo `mailer` | M |
 | Conectar, desconectar, correo de prueba, anomalía y Privacidad | M |
 

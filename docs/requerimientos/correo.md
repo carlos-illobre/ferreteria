@@ -26,8 +26,9 @@ recibos de sueldo ([RS](recibos-de-sueldo.md)); los demás se agregan sin cambia
   terminó. No se guarda otra copia del adjunto.
 - **RF-CR-11** `[OK]` **Tope propio de 100 correos por día,** por debajo del de Gmail: frena un error o una sesión robada.
   Es un número de seguridad (RF-CF-17). Al llegar, dice «Hoy ya no se pueden mandar más correos».
-- **RF-CR-12** `[SI]` **Solo producción manda de verdad.** `[OK]` En pruebas, preproducción y la demo el correo termina en
-  «De prueba: no se mandó» y se puede ver cómo habría salido. Si el servidor no sabe en qué ambiente está, no manda.
+- **RF-CR-12** `[SI]` **Producción y pruebas mandan de verdad.** En pruebas el asunto empieza con «[Prueba] » y la primera línea
+  dice que no tiene validez. `[OK]` En preproducción (tiene datos de personas verdaderas), la demo y el desarrollo el correo termina
+  en «De prueba: no se mandó» y se puede ver cómo habría salido. Si el servidor no sabe en qué ambiente está, no manda.
 - **RF-CR-13** `[OK]` **Si Google corta el permiso,** hay una anomalía, los usos dicen «El correo no está conectado» y
   siguen andando sin él. Todo uso tiene un camino sin correo.
 - **RF-CR-14** `[OK]` **Actividad** registra cada envío y cada conexión, sin la dirección ni el contenido. **Privacidad**

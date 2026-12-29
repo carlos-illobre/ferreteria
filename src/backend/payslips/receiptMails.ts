@@ -4,6 +4,7 @@ import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { auditSummary } from "@backend/app/audit";
 import { mailAccount } from "@backend/app/mailAccount";
+import { markedUse } from "@backend/app/markedUse";
 import { mailsOf, sendAppMail } from "@backend/app/sendAppMail";
 import { attachmentFileName } from "@modules/mailer/server/buildMessage";
 import type { ShownMail } from "@modules/mailer/shared/types";
@@ -38,11 +39,12 @@ export const receiptMailOf = async (c: Context<AppEnv>, id: string): Promise<Rec
     .where("id", "=", id)
     .executeTakeFirst();
   if (!receipt?.sheet) return null;
+  const marked = markedUse(use);
   const params = paramsOf(receipt.month, JSON.parse(receipt.sheet) as PayslipSheet);
   return {
     to: await addressOf(c, receipt.employee_id),
     isReady: await mailAccount.isReady(c.var),
-    ...{ subject: use.subject(params), text: use.text(params) },
+    ...{ subject: marked.subject(params), text: marked.text(params) },
     attachmentName: attachmentFileName(attachmentOf(receipt.month)),
     sent: await mailsOf(c, { useId: use.id, targetId: id }),
   };
