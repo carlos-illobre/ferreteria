@@ -10,6 +10,7 @@ import {
   e2eSaleLeaverToken,
   e2eUnknownLeaverToken,
   e2eUnsentLeaverToken,
+  e2eOfflineSellerToken,
   e2eLoserToken,
   e2eBackToken,
   e2eSlowLeaverToken,
@@ -64,6 +65,7 @@ const server = {
     E2E_LOSER_TOKEN: e2eLoserToken,
     E2E_BACK_TOKEN: e2eBackToken,
     E2E_UNSENT_LEAVER_TOKEN: e2eUnsentLeaverToken,
+    E2E_OFFLINE_SELLER_TOKEN: e2eOfflineSellerToken,
     E2E_OWNER_EMAIL: e2eOwnerEmail,
     E2E_OWNER_TOKEN: e2eOwnerToken,
     E2E_OWNER_PHONE_TOKEN: e2eOwnerPhoneToken,
@@ -82,6 +84,8 @@ const server = {
     OWNER_EMAIL: "usuario1@ejemplo.com",
     // RF-US-14: read by the build, like the image's in deploy.yml: «Probar la demo» on Ingreso.
     VITE_PUBLIC_DEMO_URL: e2eDemoUrl,
+    // ADR-0060: the build that can go on without internet; each device switches it on for itself (offlineOpen.spec.ts).
+    VITE_OFFLINE: "1",
   },
   reuseExistingServer: false,
   timeout: 180_000,

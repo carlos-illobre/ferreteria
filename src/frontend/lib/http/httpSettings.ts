@@ -13,6 +13,8 @@ export interface HttpSettings {
   // RF-US-29: asks the person to confirm who acts when the server keeps an action until then (403 confirm_needed);
   // resolves true once they did, so the action is repeated as it was, or false when they cancelled it.
   confirmAgain: (() => Promise<boolean>) | null;
+  // Every request says whether the server answered, with the time it gave (ADR-0060 §7); null: nobody listens.
+  contact: { onAnswer: (date: string | null) => void; onSilence: () => void } | null;
   // S11 NEW-13: who is in on this page (accountMark), undefined once they left; null until it is known.
   whoActs: () => string | null | undefined;
 }
@@ -24,4 +26,5 @@ export const httpSettings: HttpSettings = {
   onAccountRemoved: null,
   confirmAgain: null,
   whoActs: () => null,
+  contact: null,
 };
