@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useLocation } from "preact-iso";
 import { sentReports } from "@domain/ReportShot/sentReports";
-import { sendReport } from "@features/feedback/api";
+import { reportSend } from "@features/feedback/reportSend";
 import type { ReportDraft } from "@features/feedback/reportDraft";
 import {
   Button,
@@ -16,7 +16,7 @@ import {
   showToast,
   useViewport,
 } from "@modules/ui-kit/client/ui/index";
-import type { ReportKind } from "@shared/feedback/types";
+import type { Report, ReportKind } from "@shared/feedback/types";
 import { routePath } from "../routePath";
 import { ReportShots } from "./ReportShots";
 import { useReportShots } from "./useReportShots";
@@ -44,16 +44,18 @@ const sentText = {
 // go (RF-GE-02), the dialog stays as it was and the notice offers to send it again.
 const useSend = (draft: ReportDraft, onClose: () => void): [boolean, () => void] => {
   const [isSending, setIsSending] = useState(false);
-  const trySend = async (): Promise<boolean> => {
-    const sent = await sendReport(draft).catch(() => null);
+  const trySend = async (once: () => Promise<Report>): Promise<boolean> => {
+    const sent = await once().catch(() => null);
     if (!sent) return false;
+    reportSend.done();
     onClose();
     sentReports.value = [sent, ...sentReports.value];
     return true;
   };
   const send = async (): Promise<void> => {
     setIsSending(true);
-    const isSent = await trySend();
+    const once = reportSend.of(draft);
+    const isSent = await trySend(once);
     setIsSending(false);
     if (isSent) showToast({ text: sentText[draft.kind], isOk: true });
     else
@@ -61,7 +63,7 @@ const useSend = (draft: ReportDraft, onClose: () => void): [boolean, () => void]
         text: "No se pudo mandar el reporte",
         retriedText: sentText[draft.kind],
         isClosable: true,
-        onRetry: trySend,
+        onRetry: () => trySend(once),
       });
   };
   return [isSending, () => void send()];

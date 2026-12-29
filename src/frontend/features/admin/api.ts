@@ -18,18 +18,18 @@ export const saveShopHours = (days: ShopHours): Promise<ShopHours> =>
   http.post("/api/admin/shopHours", { days });
 
 // RF-US-01: anyone authorizes or removes an account (never their own, RF-US-11); it answers who may sign in.
-export const addUser = (email: string): Promise<AuthorizedUser[]> =>
-  http.post("/api/admin/addUser", { email });
+export const addUser = (email: string, key: string): Promise<AuthorizedUser[]> =>
+  http.post("/api/admin/addUser", { email }, key);
 
-export const removeUser = (email: string): Promise<AuthorizedUser[]> =>
-  http.post("/api/admin/removeUser", { email });
+export const removeUser = (email: string, key: string): Promise<AuthorizedUser[]> =>
+  http.post("/api/admin/removeUser", { email }, key);
 
 // RF-RE-03: a category of fixed costs added at its place, or taken out; it answers the categories.
-export const addCategory = (name: string, position: number): Promise<string[]> =>
-  http.post("/api/admin/addCategory", { name, position });
+export const addCategory = (name: string, position: number, key: string): Promise<string[]> =>
+  http.post("/api/admin/addCategory", { name, position }, key);
 
-export const removeCategory = (name: string): Promise<string[]> =>
-  http.post("/api/admin/removeCategory", { name });
+export const removeCategory = (name: string, key: string): Promise<string[]> =>
+  http.post("/api/admin/removeCategory", { name }, key);
 
 // CU-19 RF-US-18 RF-US-27: the roles of one person, one role at a time and in the order given, so two people changing
 // them never undo each other; onSaved says each role once saved. RF-US-29: one that waits for a confirmation goes

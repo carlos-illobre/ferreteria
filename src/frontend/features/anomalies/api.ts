@@ -24,8 +24,8 @@ export const resolveAnomaly = (resolution: ResolveAnomaly, key?: string): Promis
   http.post("/api/anomalies/resolve", resolution, key);
 
 // RF-LP-02: the server opens the issue with the anonymised sample (ADR-0025 §3); it takes a moment.
-export const askParser = async (id: string): Promise<ParserRequest> =>
-  (await http.post<ParserAsked>("/api/anomalies/askParser", { id })).request;
+export const askParser = async (id: string, key: string): Promise<ParserRequest> =>
+  (await http.post<ParserAsked>("/api/anomalies/askParser", { id }, key)).request;
 
 // RF-LP-02, RNF-31: without the automatic request, the request's text (anonymised sample and contract) as a file.
 export const getParserSample = async (id: string): Promise<void> => {

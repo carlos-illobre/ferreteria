@@ -7,14 +7,14 @@ export const listReports = (): Promise<Report[]> => http.get("/api/feedback/feed
 
 // RF-EM-01: each capture is uploaded first (ADR-0038 §2), then the report names them; it answers the report
 // as the list shows it.
-export const sendReport = async ({ shots, ...draft }: ReportDraft): Promise<Report> => {
+export const sendReport = async ({ shots, ...draft }: ReportDraft, key: string): Promise<Report> => {
   const files = await Promise.all(
     shots.map(async ({ name, image }) => {
       const { file } = await http.upload<{ file: string }>("/api/feedback/shot", image);
       return { name, file };
     }),
   );
-  return http.post("/api/feedback/send", { ...draft, shots: files });
+  return http.post("/api/feedback/send", { ...draft, shots: files }, key);
 };
 
 // RF-EM-03: Done, Discarded or back to Pending.

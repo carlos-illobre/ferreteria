@@ -70,7 +70,7 @@ export const saveCustomer: (fields: CustomerFields, key: string) => Promise<Cust
   return account.customer;
 };
 
-export const deleteCustomer = async (customerId: string): Promise<unknown> => {
+export const deleteCustomer: (customerId: string, key: string) => Promise<unknown> = async (customerId) => {
   store.set(accounts().filter(({ customer }) => customer.id !== customerId));
   return { customerId };
 };

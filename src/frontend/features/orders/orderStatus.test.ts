@@ -22,7 +22,7 @@ describe("marking it as sent (RF-CO-01)", () => {
     store.markSent();
     expect(store.isSending.value).toBe(true);
     await settled();
-    expect(api.saveSent).toHaveBeenCalledWith("P-0044", "2026-12-14");
+    expect(api.saveSent).toHaveBeenCalledWith("P-0044", "2026-12-14", expect.any(String));
     expect(store.isSending.value).toBe(false);
     expect(store.order.value).toMatchObject({
       status: "sent",
@@ -33,7 +33,10 @@ describe("marking it as sent (RF-CO-01)", () => {
     lastToast()?.onUndo?.();
     await settled();
     expect(store.order.value).toEqual(draft);
-    expect(api.saveStatus).toHaveBeenCalledWith("P-0044", "sent", "draft");
+    expect(api.saveStatus).toHaveBeenCalledWith(
+      { orderId: "P-0044", from: "sent", to: "draft" },
+      expect.any(String),
+    );
   });
 
   it("RF-CO-05: the discount changed right before arrives first", async () => {
@@ -114,9 +117,9 @@ describe("cancelling it (RF-CO-06)", () => {
     lastToast()?.onUndo?.();
     expect(store.order.value.status).toBe("sent");
     await settled();
-    expect(vi.mocked(api.saveStatus).mock.calls).toEqual([
-      ["P-0043", "sent", "cancelled"],
-      ["P-0043", "cancelled", "sent"],
+    expect(vi.mocked(api.saveStatus).mock.calls.map(([sent]) => sent)).toEqual([
+      { orderId: "P-0043", from: "sent", to: "cancelled" },
+      { orderId: "P-0043", from: "cancelled", to: "sent" },
     ]);
   });
 });

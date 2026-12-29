@@ -85,8 +85,11 @@ describe("moving a card (CU-12)", () => {
     expect(lastToast()?.text).toBe("Pedido P-0044 marcado como enviado");
     lastToast()?.onUndo?.();
     await settled();
-    expect(api.saveSent).toHaveBeenCalledWith("P-0044", "2026-12-15");
-    expect(api.saveStatus).toHaveBeenCalledWith("P-0044", "sent", "draft");
+    expect(api.saveSent).toHaveBeenCalledWith("P-0044", "2026-12-15", expect.any(String));
+    expect(api.saveStatus).toHaveBeenCalledWith(
+      { orderId: "P-0044", from: "sent", to: "draft" },
+      expect.any(String),
+    );
   });
 
   it("RF-CO-02: to «Recibido parcial» or «Recibido» it goes through the photo of the delivery note", async () => {
@@ -103,9 +106,9 @@ describe("moving a card (CU-12)", () => {
     lastToast()?.onUndo?.();
     expect(store.orders.value).toEqual(before);
     await settled();
-    expect(vi.mocked(api.saveStatus).mock.calls).toEqual([
-      ["P-0043", "sent", "cancelled"],
-      ["P-0043", "cancelled", "sent"],
+    expect(vi.mocked(api.saveStatus).mock.calls.map(([sent]) => sent)).toEqual([
+      { orderId: "P-0043", from: "sent", to: "cancelled" },
+      { orderId: "P-0043", from: "cancelled", to: "sent" },
     ]);
   });
 
@@ -143,7 +146,7 @@ describe("«Para pedir» → «Borrador» (CU-12, RF-IN-07)", () => {
     expect(api.saveDraft).toHaveBeenCalledWith(store.orders.value[0]);
     expect(lastToast()?.text).toBe("Se armó el borrador P-0045 de IXNOVA");
     lastToast()?.onUndo?.();
-    expect(api.deleteOrder).toHaveBeenCalledWith("P-0045");
+    expect(api.deleteOrder).toHaveBeenCalledWith("P-0045", expect.any(String));
     expect(store.orders.value.map(({ id }) => id)).not.toContain("P-0045");
     expect(store.suggestions.value).toHaveLength(3);
   });

@@ -13,16 +13,20 @@ export const getListsData = (): Promise<ListsData> => http.get("/api/lists/lists
 
 // The sheet goes up first (ADR-0026), with the type its name says (a browser may give a CSV none); the server
 // judges the content. Then it is imported: every parser is tried (RF-LP-02).
-export const importSheet = async (file: File): Promise<ImportAnswer> => {
+export const importSheet = async (file: File, key: string): Promise<ImportAnswer> => {
   const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
   const sent = new Blob([file], { type: types[extension] ?? "text/csv" });
-  const { file: stored } = await http.upload<{ file: string }>("/api/lists/sheet", sent);
-  return http.post("/api/lists/import", { file: stored, fileName: file.name, isWithVat: null });
+  const { file: stored } = await http.upload<{ file: string }>("/api/lists/sheet", sent, `${key}-file`);
+  return http.post("/api/lists/import", { file: stored, fileName: file.name, isWithVat: null }, key);
 };
 
 // RF-LP-06: the answer to «¿Incluye IVA?» imports the sheet the question is about.
-export const saveVatAnswer = (question: VatQuestion, isWithVat: boolean): Promise<ImportAnswer> =>
-  http.post("/api/lists/import", { file: question.upload, fileName: question.file, isWithVat });
+export const saveVatAnswer = (
+  question: VatQuestion,
+  isWithVat: boolean,
+  key: string,
+): Promise<ImportAnswer> =>
+  http.post("/api/lists/import", { file: question.upload, fileName: question.file, isWithVat }, key);
 
 // RF-LP-18: the file as it was uploaded, with its name.
 export const getSheetFile = async (list: SupplierList): Promise<void> => {
