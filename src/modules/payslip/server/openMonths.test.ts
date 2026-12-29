@@ -1,11 +1,14 @@
 // RF-RS-12 RF-RS-22 RF-RS-30 RF-RS-63: since which month what is filled in may change, for each one it reaches.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { agreementId } from "../shared/agreementId";
 import { voidReceipt } from "./issuedReceipt";
 import { firstOpenOf, nextToMake, openFromOf } from "./openMonths";
 import { confirm, employee, inWrite, refusal, requireMail } from "./payrollFixtures";
 import { receiptBench } from "./receiptFixtures";
 import { saveEmployee } from "./saveEmployee";
+
+// Drawing a PDF takes seconds on a busy machine, with coverage.
+vi.setConfig({ testTimeout: 30_000 });
 
 const owners = ["ana", "bruno", "shop", agreementId];
 

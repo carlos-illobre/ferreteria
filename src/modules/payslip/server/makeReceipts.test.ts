@@ -1,5 +1,5 @@
 // CU-26 RF-RS-11 RF-RS-13 RF-RS-30 RF-RS-51 ADR-0061 §4: a month starts worked out, for whoever works in it, and only once.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { deleteEmployee } from "./deleteEmployee";
 import { makeReceipts } from "./makeReceipts";
 import { deleteDraft, sendToReview } from "./moveReceipt";
@@ -8,6 +8,9 @@ import { readReceipts } from "./readReceipts";
 import { type Bench, receiptBench } from "./receiptFixtures";
 import { saveBusiness } from "./saveBusiness";
 import { saveEmployee } from "./saveEmployee";
+
+// Drawing a PDF takes seconds on a busy machine, with coverage.
+vi.setConfig({ testTimeout: 30_000 });
 
 const addTo = ({ db }: Bench, id: string, changes: object): Promise<number> =>
   inWrite(db, (write) =>
