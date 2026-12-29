@@ -19,14 +19,14 @@ import type { PaperSaleInput, PaperSales } from "@shared/sales/types";
 import { toCents } from "@shared/units/toCents";
 import { toE4 } from "@shared/units/toE4";
 import { pageAnswer } from "./pageAnswer";
-import { paperFacts } from "./paperFacts";
+import { paperFacts, type PaperCost } from "./paperFacts";
 
 interface Origin {
   saleId: string;
   day: string;
   userId: string;
   now: Date;
-  costs: Map<string, number>;
+  costs: Map<string, PaperCost>;
 }
 
 const writeLines = async (
@@ -36,12 +36,13 @@ const writeLines = async (
 ): Promise<void> => {
   for (const [position, line] of sale.lines.entries()) {
     const quantityMilli = Math.round(line.quantity * 1000);
+    const { cost, discount } = origin.costs.get(line.productId) as PaperCost;
     await trx
       .insertInto("sale_line")
       .values({
         ...{ id: newId(origin.now), sale_id: origin.saleId, position, product_id: line.productId },
         ...{ quantity_milli: quantityMilli, unit_price_e4: toE4(line.price) },
-        ...{ unit_cost_e4: toE4(origin.costs.get(line.productId) as number), markup_e2: null },
+        ...{ unit_cost_e4: toE4(cost), cost_discount_e2: Math.round(discount * 100), markup_e2: null },
         ...{ is_manual_price: 1 as const, supplier_discount_e2: null },
       })
       .execute();

@@ -58,7 +58,7 @@ const write = async (
   const productCount = new Set(list.products.map(({ code }) => code)).size;
   const supplier = { id: supplierId, name: list.supplier };
   const record = { supplier, fileName: importing.sheet.fileName, productCount, applied, params, userId, now };
-  await saveImport(trx, { ...record, unreadRows: list.unreadRows });
+  await saveImport(trx, { ...record, unreadRows: list.unreadRows, isWithVat: terms.isWithVat });
   if (importing.vat.source === "answered")
     await saveVatAnswer(trx, {
       parserId: importing.parserId,

@@ -1,0 +1,121 @@
+// RF-CC-04, RF-CC-05, RF-VE-08: the life of a customer's account, at random: purchases of every kind, lists, orders,
+// payments and returns. After each step the server owes what a book kept by hand says, to the peso. A seed that fails
+// fails again: the message has it, with its last steps.
+import { expect, it } from "vitest";
+import { DebtBook, type BookLine } from "./debtBookFixtures";
+import { debtShop, type DebtShop } from "./debtShopFixtures";
+import { ids, line } from "./sellFixtures";
+
+const lists = { [ids.wrench]: 9420.1, [ids.superglue]: 7399.9 };
+const products = Object.keys(lists);
+
+// Mulberry32: the same numbers for the same seed.
+const randomOf = (seed: number) => {
+  let state = seed;
+  return (): number => {
+    state = (state + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4_294_967_296;
+  };
+};
+
+interface Story {
+  shop: DebtShop;
+  book: DebtBook;
+  pick: <T>(from: readonly T[]) => T;
+  // The minute it is.
+  now: string;
+}
+
+const boughtLine = ({ book, pick }: Story, isByHand: boolean): BookLine => {
+  const productId = pick(products);
+  return {
+    ...{ productId, left: pick([1, 2, 3, 0.5, 2.35, 7.125]), listThen: book.list[productId] as number },
+    ...{ price: isByHand ? pick([12_000, 999.99, 87_654.32]) : null, markup: pick([0, 30, 50]) },
+  };
+};
+
+// The discount the device sends moves nothing of what is owed by hand.
+const chargeLineOf = ({ book, pick }: Story, bought: BookLine) => {
+  const supplierDiscount = bought.price === null || book.discount[bought.productId] ? null : pick([null, 33]);
+  const { productId, left: quantity, price: manualPrice, markup } = bought;
+  const priced = line(productId, { quantity, manualPrice, markup, supplierDiscount });
+  return { ...priced, unitPrice: book.priceToday(bought) };
+};
+
+const steps: ((story: Story) => Promise<string>)[] = [
+  async (story) => {
+    const bought = story
+      .pick([[true], [false], [true, false, true]])
+      .map((byHand) => boughtLine(story, byHand));
+    const id = await story.shop.buy(bought.map((each) => chargeLineOf(story, each)));
+    story.book.buy(id, bought);
+    return `buys ${JSON.stringify(bought)}`;
+  },
+  async (story) => {
+    const bought = boughtLine(story, true);
+    const { productId, left: quantity, price } = bought;
+    story.book.buy(await story.shop.buyOnPaper({ productId, quantity, price: price as number }), [bought]);
+    return `on paper ${JSON.stringify(bought)}`;
+  },
+  // Made without internet a moment before a list, it arrives after it.
+  async (story) => {
+    const bought = boughtLine(story, true);
+    const sent = chargeLineOf(story, bought);
+    const madeAt = new Date(Date.parse(story.now) - 30_000).toISOString();
+    const list = await (steps[3] as (typeof steps)[number])(story);
+    story.book.buy(await story.shop.buyOffline(sent, madeAt), [bought]);
+    return `offline ${JSON.stringify(bought)}, after ${list}`;
+  },
+  async ({ shop, book, pick, now }) => {
+    const productId = pick(products);
+    const price = (lists[productId] as number) * pick([1, 1.5, 0.8, 2.25, 1.1]);
+    await shop.importList({ productId, price, at: now });
+    book.list[productId] = Math.round(price * 10_000) / 10_000;
+    return `list ${productId.slice(-3)} ${price}`;
+  },
+  async ({ shop, book, pick }) => {
+    const [productId, discount] = [pick(products), pick([0, 10, 25, 40])];
+    await shop.order(productId, discount);
+    book.discount[productId] = discount;
+    return `order ${productId.slice(-3)} ${discount} %`;
+  },
+  async ({ shop, book, pick }) => {
+    const amount = Math.round(book.debt() * pick([0.2, 0.5, 0.9, 1]) * 100) / 100;
+    if (amount < 1) return "nothing to pay";
+    await shop.pay(amount);
+    book.pay(amount);
+    return `pays ${amount}`;
+  },
+  async ({ shop, book, pick }) => {
+    if (!book.purchases.length) return "nothing to bring back";
+    // One paid in part is where most can go wrong: half of the times.
+    const partly = book.purchases.filter(({ paid, isDone }) => paid > 0 && !isDone);
+    const purchase = pick(pick([book.purchases, partly.length ? partly : book.purchases]));
+    const position = pick([...purchase.lines.keys()]);
+    const line = purchase.lines[position] as BookLine;
+    // As much as is still owed of the purchase: the rest is paid already.
+    const unpaid = Math.ceil((book.owes(purchase) / book.priceToday(line)) * 1000) / 1000;
+    const quantity = pick([1, 0.5, line.left, line.left + 0.01, unpaid, unpaid]) || 0.001;
+    const response = await shop.bringBack(purchase.id, position, quantity);
+    expect(response.status).toBe(book.bringBack(purchase, position, quantity) ? 200 : 409);
+    return `brings back ${quantity} of ${purchase.id}, line ${position}: ${response.status}`;
+  },
+];
+
+const seeds = Array.from({ length: 12 }, (_, index) => index + 1);
+
+it.each(seeds)("RF-CC-04, RF-CC-05, RF-VE-08: story %i", { timeout: 60_000 }, async (seed) => {
+  const random = randomOf(seed);
+  const pick = <T>(from: readonly T[]): T => from[Math.floor(random() * from.length)] as T;
+  const story: Story = { shop: await debtShop(), book: new DebtBook(lists), pick, now: "" };
+  const told: string[] = [];
+  for (let minute = 1; minute <= 25; minute += 1) {
+    story.now = new Date(Date.parse("2026-12-16T15:00:00.000Z") + minute * 60_000).toISOString();
+    story.shop.app.setNow(story.now);
+    told.push(await pick(steps)(story));
+    const difference = Math.abs((await story.shop.debt()) - story.book.debt());
+    expect(difference, `seed ${seed}: ${told.slice(-6).join("\n")}`).toBeLessThanOrEqual(1);
+  }
+});

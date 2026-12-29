@@ -14,6 +14,7 @@ export interface ImportRecord {
   fileName: string;
   productCount: number;
   unreadRows: number;
+  isWithVat: boolean;
   applied: AppliedList;
   params: Record<ParamId, number>;
   userId: string | null;
@@ -82,6 +83,7 @@ export const saveImport = async (trx: Transaction<Database>, record: ImportRecor
       gone_count: counts.gone,
       unread_count: record.unreadRows,
       average_change_e2: averageE2,
+      is_with_vat: record.isWithVat ? 1 : 0,
     })
     .execute();
   const changes = record.applied.changes.map(({ productId, beforeE4, nowE4 }) => ({
