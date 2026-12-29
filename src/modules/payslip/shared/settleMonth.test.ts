@@ -35,7 +35,7 @@ describe("settleMonth: with something not confirmed", () => {
 
   it("RF-RS-62: every counting choice comes proposed, and stops until it is confirmed", () => {
     const choices = always.filter((id) => id.startsWith("choice."));
-    expect(choices).toHaveLength(13);
+    expect(choices).toHaveLength(14);
     expect(pendingOf(recordWith([], choices))).toEqual(choices.map((id) => `${id}: proposed`));
   });
 

@@ -50,12 +50,24 @@ describe("saving", () => {
     ["payslip_changed", "Otra persona lo cambió recién. Así quedó."],
     ["payslip_pending", "Primero hay que completar o confirmar lo que falta."],
     ["payslip_tax_id_taken", "Ya hay otro con ese número."],
-    ["payslip_month_issued", "Ese mes ya tiene un recibo emitido."],
+    ["payslip_first_month_fixed", "Ya tiene recibos emitidos: su primer mes no cambia."],
     ["payslip_logo_refused", "Ese logo no se puede usar. Probá con otra imagen."],
   ])("RF-RS-63: a refusal (%s) is said, not tried again", async (code, text) => {
     const reload = vi.fn();
     await savePayroll(() => Promise.reject(refused(code)), { ...words, reload });
     expect([lastToast()?.text, lastToast()?.failure, reload.mock.calls.length]).toEqual([text, undefined, 1]);
+  });
+
+  it.each([
+    ["The receipts are issued up to 2027-01.", "enero"],
+    ["", "ese mes"],
+  ])("UI-1 RF-RS-12 RF-RS-31: a closed month says what to do (%s)", async (message, month) => {
+    const code = "payslip_month_issued";
+    const closed = new HttpError({ kind: "saveFailed", status: 409, code, message });
+    await savePayroll(() => Promise.reject(closed), { ...words, reload: vi.fn() });
+    expect(lastToast()?.text).toBe(
+      `Ya está emitido el recibo de ${month}. Primero anulá el de ${month}, o corregí el renglón en el que sigue.`,
+    );
   });
 
   it("RF-GE-05: anything else stays with «Reintentar»", async () => {

@@ -59,7 +59,7 @@ export const auditTables: AuditTablesFile["auditTables"] = {
       },
     },
     targetsOf: (row) => [{ kind: "payslipOwner", id: String(row["owner_id"]), name: null }],
-    ignore: ["saved_at", "saved_by"],
+    ignore: ["saved_at", "saved_by", "basis"],
     personal: ["content", "source"],
     notPersonal: ["owner_id", "setting", "version", "from_month", "until_month"],
   },

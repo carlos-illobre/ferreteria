@@ -3780,6 +3780,10 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 **RS13 · Vacaciones y aguinaldo** (RF-RS-15) — L · pendiente
 - **Depende de:** S14.
 - **Dueña de:** los días por antigüedad, su pago, las dos cuotas y el ajuste de diciembre.
+- **Ya está** (S14): los renglones, cuándo se piden, sus descuentos y contribuciones, y los topes del aguinaldo por los días del semestre
+  (`commerceOnce.ts`, `semesterDays.ts`, `baseOf.ts`). El importe lo escribe el contador.
+- **Falta:** proponer ese importe en lugar de pedirlo; si el adelanto de vacaciones va con límites aparte (Decreto 433/94, reglamentación del
+  art. 9, punto 1); la obra social del aguinaldo con jornada parcial.
 - **Pruebas:** casos a mano por cada escalón y por medio semestre. Su auditoría de cuentas, como en S14.
 
 #### Etapa 4 — Firma (opcional)

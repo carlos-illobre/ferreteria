@@ -76,6 +76,10 @@ test("CU-26 RF-RS-24 RF-RS-25 RF-RS-26: uno prepara el recibo del mes; el contad
   await show(page);
   await button(page, "Hacer los de diciembre").click();
   await page.getByText("Ana Ejemplo").click();
+  // RF-RS-04 RF-RS-15: December waits for its yearly bonus.
+  await expect(page.getByText("Falta un importe que pone el contador.")).toBeVisible();
+  await button(page, "Completar").click();
+  await button(page.getByRole("dialog", { name: "Aguinaldo" }), "No corresponde").click();
   await expect(page.getByText("$ 1.900.000,00")).toBeVisible();
   // RF-RS-13: one absence, seen at once and worked out again.
   const absences = page.getByText("¿Faltó sin justificar?").locator("xpath=ancestor::div[.//button][1]");
@@ -114,6 +118,17 @@ test("CU-26 RF-RS-24 RF-RS-25 RF-RS-26: uno prepara el recibo del mes; el contad
   await page.getByText("Ana Ejemplo").click();
   await button(page, "Volver a borrador").click();
   await expect(page.getByText("Borrador", { exact: true })).toBeVisible();
+});
+
+test("S14 SRV-1 RF-EM-02: reportar desde una pantalla de sueldos no suma ninguna captura, y lo dice", async ({
+  page,
+}) => {
+  await signedIn(page, "/employees", e2ePayrollToken);
+  await show(page);
+  await button(page, "Reportar un error o una mejora").click();
+  const dialog = page.getByRole("dialog", { name: "Reportar un error o una mejora" });
+  await expect(dialog.getByText(/^Esta pantalla muestra sueldos/)).toBeVisible();
+  await expect(dialog.locator("figure img")).toHaveCount(0);
 });
 
 test("RF-RS-47: mostrar los importes en la sección no los muestra en las demás pantallas", async ({

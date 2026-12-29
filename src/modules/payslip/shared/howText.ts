@@ -1,5 +1,6 @@
 // RF-RS-16: where a line's amount comes from, in words: «1 % por año × 5 años», «Sueldo ÷ 200 × 1,5 por hora». Its base and its
 // «Unidad» go in their own columns.
+import { writtenAmounts } from "./factProblems";
 import { fullYears } from "./fullYears";
 import { monthName } from "./monthName";
 import type { Concept, Form, MonthFacts, WorkedLine } from "./monthTypes";
@@ -24,9 +25,7 @@ const own: Readonly<Record<string, (explained: Explained) => string>> = {
   attendance: () => "Lo remunerativo ÷ 12; hasta una falta",
   raiseAttendance: () => "Esa suma y su antigüedad ÷ 12; hasta una falta",
   recoveryAttendance: () => "Esa suma y su antigüedad ÷ 12; hasta una falta",
-  incomeTax: () => "Lo pone el contador",
-  driving: () => "Lo pone el contador",
-  cashShortage: () => "Lo pone el contador",
+  ...Object.fromEntries([...writtenAmounts, "incomeTax"].map((id) => [id, () => "Lo pone el contador"])),
 };
 const agreed: Readonly<Record<string, string>> = {
   "A cuenta de futuros aumentos": "Lo que falta para llegar al sueldo acordado",

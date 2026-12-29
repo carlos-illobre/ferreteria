@@ -61,14 +61,16 @@ it("RF-RS-31: the one that takes its place starts with the month's news and amou
   const [first = ""] = await bench.make();
   const news = { ...quietNews, absences: 1 };
   await bench.step(first, (write, asked) => saveNews(write, { ...asked, news }));
-  await bench.step(first, (write, asked) => saveAmounts(write, { ...asked, amounts: { incomeTax: 100 } }));
+  await bench.step(first, (write, asked) =>
+    saveAmounts(write, { ...asked, amounts: { bonus: 0, incomeTax: 100 } }),
+  );
   const correction = { line: "basic", written: { cents: 100_000_000, reason: "Prueba" } };
   await bench.step(first, (write, asked) => correctLine(write, { ...asked, correction }));
   await bench.finish(first);
   await bench.step(first, voidIt);
   const [next = ""] = await bench.make();
   expect(await bench.read(next)).toMatchObject({
-    ...{ status: "draft", replaces: "00000001", news, amounts: { incomeTax: 100 } },
+    ...{ status: "draft", replaces: "00000001", news, amounts: { bonus: 0, incomeTax: 100 } },
   });
   expect((await bench.read(next)).corrections).toEqual({});
 });

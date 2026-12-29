@@ -1,6 +1,7 @@
 // CU-19: invented roles and who has each, shared by the mocks of Roles and Administración, so a role made in one
 // shows in the other while the page is open. Invented data (ADR-0047 §6): the first account has the two fixed roles
 // and one with the whole business; the others, smaller ones.
+import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import { fixedRoleTexts } from "@shared/roles/fixedRoleTexts";
 import type { Role } from "@shared/roles/types";
@@ -126,6 +127,12 @@ const samplePermissions = (email: string): string[] | null => {
   return kept ? (JSON.parse(kept) as string[]) : null;
 };
 
-// ADR-0047 §2: what an account may do, the permissions of its roles (the sample session's, features/login/mocks).
+// The signed-in sample's: with the salaries, which no role of the sample has (RF-RS-45), unless a test says exactly which.
+export const signedInPermissions = (): string[] => {
+  const email = "usuario1@ejemplo.com";
+  return samplePermissions(email) ?? [...permissionsOfRoles(email), ...permissionCatalog.reserved];
+};
+
+// ADR-0047 §2: what an account may do, the permissions of its roles.
 export const mockPermissionsOf = (email: string): string[] =>
   samplePermissions(email) ?? permissionsOfRoles(email);

@@ -54,18 +54,29 @@ export const recordWith = (
   const changed = new Set([...rows.map(({ setting }) => setting), ...without]);
   return {
     employee: { startedOn: facts.startedOn, leftOn: null },
+    staff: { people: [{ startedOn: facts.startedOn, leftOn: null }], openFrom: null },
     rows: [...allRows.filter(({ setting }) => !changed.has(setting)), ...rows],
     scales: [{ version: 1, content: factoryScale }],
   };
 };
 
 export const noNews: MonthNews = {
-  ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
+  ...{
+    absences: 0,
+    extraMinutes50: 0,
+    extraMinutes100: 0,
+    minutesAboveDay: 0,
+    holidays: 0,
+    holidaysOff: 0,
+    vacationDays: 0,
+  },
 };
+// December's yearly bonus does not apply, unless a test writes it.
+export const noBonus = { bonus: 0 };
 export const settleWith = (record: PayrollRecord, asked: Partial<AskedMonth>): SettledMonth =>
-  settleMonth(record, { month: december, news: noNews, ...asked });
+  settleMonth(record, { month: december, news: noNews, ...asked, amounts: { ...noBonus, ...asked.amounts } });
 export const settle = (record: PayrollRecord, month: Month = december): SettledMonth =>
-  settleMonth(record, { month, news: noNews });
+  settleMonth(record, { month, news: noNews, amounts: noBonus });
 export const pendingOf = (record: PayrollRecord, month?: Month): string[] =>
   settle(record, month).pending.map(({ setting, state }) => `${setting}: ${state}`);
 export const totalsIn = (record: PayrollRecord, month?: Month): ReturnType<typeof totalsOf> =>

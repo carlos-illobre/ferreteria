@@ -33,7 +33,7 @@ describe("what stops it", () => {
       "Falta un importe que pone el contador.",
     ]);
     expect(await stopsWith({ problems: ["amounts", "month"] })).toEqual([
-      ...["Hay un importe de una tarea que ya no tiene: hay que sacarlo."],
+      ...["Hay un importe que ya no va en este mes: hay que sacarlo."],
       ...["Algún dato del mes no puede ser cierto."],
     ]);
   });

@@ -5,6 +5,7 @@ import type { PermissionId } from "@modules/access/shared/types";
 
 export const anomalySeers: PermissionId[] = [
   "anomalies.view",
+  "payroll.manage",
   "backups.manage",
   "anomalies.security",
   "anomalies.errors",

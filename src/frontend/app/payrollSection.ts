@@ -9,7 +9,7 @@ const tab = (id: string, name: string): MenuTab<MenuOpener> => ({
   permissions: ["payroll.review"],
 });
 
-export const payrollSection: MenuSection<MenuOpener> = {
+export const payrollSection: MenuSection<MenuOpener> & { tabs: MenuTab<MenuOpener>[] } = {
   ...{ id: "payroll", name: "Recibos de sueldo", short: "Sueldos", icon: "hand-coins", key: "N" },
   ...{ isMore: true, isUnlisted: true },
   tabs: [

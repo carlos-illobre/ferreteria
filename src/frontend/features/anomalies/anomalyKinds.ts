@@ -29,6 +29,7 @@ export const anomalyKinds: Record<AnomalyKind, KindLook> = {
     ...urgent,
     hint: "Por ejemplo: la hizo antes de cambiarle el rol",
   },
+  payroll: { label: "Sueldos", icon: "hand-coins", ...urgent, hint },
   // RF-AN-03 RF-AN-04: the kinds of other permissions: a suspicious request or a changed record, the backups, and the
   // app's unexpected errors.
   security: { label: "Seguridad", icon: "shield-x", tile: "danger", pill: "error", hint },

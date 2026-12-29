@@ -16,9 +16,9 @@ describe("the amounts of the month", () => {
     expect(() => requireSettled(settled)).toThrow("Still missing or not confirmed: cashShortage.");
   });
 
-  it("RF-RS-04: only the three that are asked every month: nothing else gets in through them (auditor L1)", async () => {
+  it("RF-RS-04: only the ones that are asked: nothing else gets in through them (auditor L1)", async () => {
     const db = await payrollDb({ isSettled: true });
-    const amounts = { basic: 1, pensionRate: 0 } as unknown as MonthAmounts;
+    const amounts = { bonus: 0, basic: 1, pensionRate: 0 } as unknown as MonthAmounts;
     const settled = await settledMonthOf(db, "ana", { ...inDecember, amounts });
     expect(requireSettled(settled)).toEqual(requireSettled(await settledMonthOf(db, "ana", inDecember)));
   });

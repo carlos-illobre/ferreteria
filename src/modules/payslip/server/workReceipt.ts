@@ -1,8 +1,8 @@
 // RF-RS-13 RF-RS-26 ADR-0061 §4: a receipt's month worked out now, from what is stored of the employee and what was written in the receipt.
 import type { Kysely } from "kysely";
-import type { MonthNews, NoLines } from "../shared/monthTypes";
-import type { Corrections, ReceiptLine } from "../shared/receiptViews";
-import type { MonthAmounts, SettledMonth } from "../shared/settleMonth";
+import type { NoLines } from "../shared/monthTypes";
+import type { ReceiptLine } from "../shared/receiptViews";
+import type { SettledMonth } from "../shared/settleMonth";
 import { withIncomeTax } from "../shared/withIncomeTax";
 import type { SeenHeading } from "./headingOf";
 import { howText } from "../shared/howText";
@@ -11,6 +11,7 @@ import { readHeading } from "./readHeading";
 import { settledMonthOf } from "./settledMonthOf";
 import type { PayslipTables } from "./tables";
 import { unitText } from "../shared/unitText";
+import { writtenMonth } from "./writtenMonth";
 
 export type Written = Pick<StoredReceipt, "employee_id" | "month" | "news" | "amounts" | "corrections">;
 
@@ -27,17 +28,9 @@ export type SeenReceipt = Pick<WorkedReceipt, "lines" | "heading">;
 export const seenOf = ({ lines, heading }: WorkedReceipt): string =>
   JSON.stringify({ lines, heading } satisfies SeenReceipt);
 
-const centsOf = (corrections: Corrections): Record<string, number> =>
-  Object.fromEntries(Object.entries(corrections).map(([line, { cents }]) => [line, cents]));
-
 export const workReceipt = async (db: Kysely<PayslipTables>, written: Written): Promise<WorkedReceipt> => {
   const { employee_id: employeeId, month } = written;
-  const settled = await settledMonthOf(db, employeeId, {
-    month,
-    news: JSON.parse(written.news) as MonthNews,
-    amounts: JSON.parse(written.amounts) as MonthAmounts,
-    corrections: centsOf(JSON.parse(written.corrections) as Corrections),
-  });
+  const settled = await settledMonthOf(db, employeeId, { month, ...writtenMonth(written) });
   const { facts } = settled;
   const { lines, missing, problems } = withIncomeTax(facts);
   const { heading, logo, category } = await readHeading(db, employeeId, facts);

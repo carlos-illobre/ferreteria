@@ -4,6 +4,7 @@ import type { OwnerKind } from "../shared/settings";
 import type { PayrollRecord } from "../shared/settledRows";
 import { payslipRefusals } from "./payslipRefusals";
 import { rowsOf } from "./rowsOf";
+import { staffOf } from "./staffOf";
 import { agreementId } from "../shared/agreementId";
 import type { PayslipTables } from "./tables";
 
@@ -25,6 +26,9 @@ export const ownerRecord = async (
   const startedOn = (await person.executeTakeFirst())?.started_on ?? "";
   return {
     kind,
-    record: { employee: { startedOn, leftOn: null }, rows: await rowsOf(db, [id]), scales: [] },
+    record: {
+      ...{ employee: { startedOn, leftOn: null }, staff: await staffOf(db, id) },
+      ...{ rows: await rowsOf(db, [id]), scales: [] },
+    },
   };
 };

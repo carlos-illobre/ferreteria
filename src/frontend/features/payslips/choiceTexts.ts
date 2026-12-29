@@ -5,8 +5,8 @@ import { sayers } from "./sayers";
 
 const why = "El convenio no lo aclara: lo decide el contador.";
 
-const yesNo = (name: string): DatumText => ({
-  ...{ name, why, fields: [{ key: "", label: name, kind: "yesNo" }], say: sayers.yesNo },
+const yesNo = (name: string, because = why): DatumText => ({
+  ...{ name, why: because, fields: [{ key: "", label: name, kind: "yesNo" }], say: sayers.yesNo },
 });
 const either = (name: string, answers: Readonly<Record<string, string>>): DatumText => {
   const options = Object.entries(answers).map(([value, label]) => ({ value, label }));
@@ -35,6 +35,10 @@ const texts: Record<keyof CountingChoices, DatumText> = {
     calendar: "Los días del calendario",
   }),
   isCapByDays: yesNo("En un mes incompleto, el tope va en proporción"),
+  isBonusApart: yesNo(
+    "El aguinaldo tiene sus propios topes: la mitad de los del mes",
+    "Decide sobre cuánto se calculan sus aportes y contribuciones.",
+  ),
   absenceLowersCut: yesNo("Una falta baja lo que se descuenta de la base"),
   agreementHealthGroup: either("Dónde va OSECAC en el gráfico", {
     health: "Obra social",

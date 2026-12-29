@@ -39,7 +39,10 @@ export const employeeTexts = {
     say: (said) => String(categories.find(({ id }) => id === said.content)?.name),
   },
   seniorityFrom: {
-    ...{ name: "Antigüedad desde", why: "Suma 1 % por año. Se propone la fecha de ingreso." },
+    ...{
+      name: "Antigüedad desde",
+      why: "Suma 1 % por año. Se propone la fecha de ingreso; si cambia, se confirma de nuevo.",
+    },
     fields: [{ key: "", label: "Antigüedad desde", kind: "day" }],
     say: (said) => dayMonthYear(as<string>(said)),
   },

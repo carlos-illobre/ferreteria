@@ -83,6 +83,7 @@ export const settings = {
   "choice.isSeniorityAbsorbed": setting("business", v.boolean()),
   "choice.partialMonth": setting("business", v.picklist(["thirty", "calendar"])),
   "choice.isCapByDays": setting("business", v.boolean()),
+  "choice.isBonusApart": setting("business", v.boolean()),
   "choice.absenceLowersCut": setting("business", v.boolean()),
   "choice.agreementHealthGroup": setting("business", v.picklist(["health", "union"])),
   law: setting("agreement", law),

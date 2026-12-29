@@ -27,7 +27,7 @@ describe("heldBase", () => {
   });
 
   it("RF-RS-14: without limits the base is left alone, and nothing is never lifted to the least", () => {
-    expect(heldBase(12000, "2026-12", {})).toEqual({ base: 12000, missing: null });
+    expect(heldBase(12000, "2026-12", {})).toEqual({ base: 12000, missing: null, isNear: false });
     expect(held(0)).toBe(0);
   });
 

@@ -23,6 +23,8 @@ export interface CountingChoices {
   partialMonth: "thirty" | "calendar";
   // In that month, the greatest base in proportion to the days.
   isCapByDays: boolean;
+  // The yearly bonus has limits of its own: half of the month's, by the days of the half-year.
+  isBonusApart: boolean;
   // An absence also lowers the $ 7.003,68 taken off the business's base.
   absenceLowersCut: boolean;
   // Where the receipt's summary puts OSECAC's fixed amount.
@@ -35,5 +37,11 @@ export const proposedChoices: CountingChoices = {
   isTaskPayOnTop: true,
   ...{ holidayOff: "difference" },
   ...{ hasSurchargeAboveDay: false, isSeniorityAbsorbed: false },
-  ...{ partialMonth: "thirty", isCapByDays: true, absenceLowersCut: true, agreementHealthGroup: "health" },
+  ...{
+    partialMonth: "thirty",
+    isCapByDays: true,
+    isBonusApart: true,
+    absenceLowersCut: true,
+    agreementHealthGroup: "health",
+  },
 };

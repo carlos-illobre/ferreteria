@@ -42,11 +42,17 @@ const moved = async ({ run, db }: Bench): Promise<void> => {
   await person({ businessId: "other" })({ run, db } as Bench);
 };
 
+// The years are asked again (S14 CTA-2), and once they are confirmed the sheet still says another day.
+const started = async (bench: Bench): Promise<void> => {
+  await person({ startedOn: "2021-12-02" })(bench);
+  await datum("seniorityFrom", "2021-12-02")(bench);
+};
+
 const changes: [string, (bench: Bench) => Promise<unknown>][] = [
   ["the name", person({ name: "Otro, Nombre" })],
   ["the CUIL", person({ taxId: "20-00000002-8" })],
   ["the file number", person({ file: "999" })],
-  ["the first day", person({ startedOn: "2021-12-02" })],
+  ["the first day", started],
   ["the business they are in", moved],
   ["the category", datum("category", "salesA")],
   ["the years", datum("seniorityFrom", "2020-12-01")],
