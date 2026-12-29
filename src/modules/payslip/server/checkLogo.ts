@@ -69,8 +69,21 @@ const hasItsPixels = (chunks: readonly Chunk[], { width, height, channels }: Hea
   }
 };
 
-const isWhole = (chunks: readonly Chunk[], header: Header): boolean =>
-  chunks.at(-1)?.type === "IEND" && hasItsPixels(chunks, header);
+// What a canvas writes besides the pixels, each with its only size: nothing else fits a text or a photo's data.
+const extraBytes = new Map([
+  ["sRGB", 1],
+  ["gAMA", 4],
+  ["pHYs", 9],
+]);
+const isExpected = ({ type, data }: Chunk): boolean =>
+  type === "IDAT" || extraBytes.get(type) === data.length;
+
+// After its header, what is expected and an empty end, once.
+const isWhole = ([, ...rest]: readonly Chunk[], header: Header): boolean => {
+  const last = rest.pop();
+  const isEnd = last?.type === "IEND" && last.data.length === 0;
+  return isEnd && rest.every(isExpected) && hasItsPixels(rest, header);
+};
 
 const checkInside = (chunks: readonly Chunk[]): LogoProblem | null => {
   const [header] = chunks.slice(0, 1).map(readHeader);

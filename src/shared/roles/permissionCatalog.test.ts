@@ -72,9 +72,17 @@ describe("permissionCatalog", () => {
     expect([...permissionCatalog.exclusive].sort()).toEqual(exclusive.sort());
   });
 
+  it("RF-RS-45: the ones only the SuperAdministrador gives are the ones permisos.md marks", () => {
+    const marked = documented()
+      .filter(({ fixed }) => fixed.includes("reservado"))
+      .map(({ id }) => id);
+    expect(marked).toEqual(["payroll.review", "payroll.manage", "payroll.issue"]);
+    expect([...permissionCatalog.reserved]).toEqual(marked);
+  });
+
   it("RF-US-29 RF-RS-46: every exclusive one and the ones permisos.md marks ask to confirm who acts, and no other does", () => {
     const marked = documented()
-      .filter(({ fixed }) => fixed === "confirma")
+      .filter(({ fixed }) => fixed.includes("confirma"))
       .map(({ id }) => id);
     expect(marked).toEqual(["payroll.issue"]);
     expect([...permissionCatalog.confirm].sort()).toEqual([...permissionCatalog.exclusive, ...marked].sort());

@@ -1,7 +1,7 @@
 // RF-RS-09 RF-RS-57 RF-RS-59 to RF-RS-62: what the screens show of an employee, a business and the scale, and changing a mail.
 import { describe, expect, it } from "vitest";
 import { approvedLogo } from "./payslipFixtures";
-import { confirm, employee, inWrite, payrollDb, refusal } from "./payrollFixtures";
+import { confirm, employee, inWrite, payrollDb, refusal, requireMail } from "./payrollFixtures";
 import { changeEmail } from "./changeEmail";
 import { ordinaryMonth } from "./ordinaryMonth";
 import { readBusinesses, readEmployees } from "./readPeople";
@@ -83,8 +83,10 @@ describe("an employee's mail", () => {
     const mail = (email: string | null, seen: number): Promise<number> =>
       inWrite(db, (write) => changeEmail(write, { id: "ana", seen, email }));
     expect(await mail("empleado9@ejemplo.com", 1)).toBe(2);
-    const data = { ...employee, name: "Ejemplo, Ana María", email: "otro@ejemplo.com" };
-    await inWrite(db, (write) => saveEmployee(write, { id: "ana", seen: 2, data }, { openFrom: null }));
+    const data = { ...employee, name: "Ejemplo, Ana María", email: "empleado9@ejemplo.com" };
+    await inWrite(db, (write) =>
+      saveEmployee(write, { id: "ana", seen: 2, data }, { openFrom: null, requireMail }),
+    );
     expect(await readEmployees(db)).toMatchObject([
       { name: "Ejemplo, Ana María", email: "empleado9@ejemplo.com", version: 3 },
     ]);

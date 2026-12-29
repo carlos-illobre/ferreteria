@@ -1,5 +1,5 @@
 // The invented roles of the common data (ADR-0047 §6): test data, not roles of the system. «Todo el negocio» has
-// every permission but those of Administración and Roles; «Mostrador», only selling and the products, to try what
+// every permission but those of Administración and Roles and the reserved ones (RF-RS-45); «Mostrador», only selling and the products, to try what
 // someone does not see. Running it again changes nothing (testApp and the common seed both call it).
 import type { Kysely } from "kysely";
 import { accessSetup } from "@backend/app/access";
@@ -13,7 +13,9 @@ import { commonIds } from "./commonIds";
 const ofAdmin = new Set(accessSetup.fixedRoles.flatMap(({ initialPermissions }) => initialPermissions));
 const business = permissionCatalog.permissions
   .map(({ id }) => id)
-  .filter((id) => !permissionCatalog.exclusive.has(id) && !ofAdmin.has(id));
+  .filter(
+    (id) => !permissionCatalog.exclusive.has(id) && !permissionCatalog.reserved.has(id) && !ofAdmin.has(id),
+  );
 
 const roles: { id: string; name: string; permissions: PermissionId[] }[] = [
   { id: commonIds.roles.business, name: "Todo el negocio", permissions: business },

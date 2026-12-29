@@ -8,9 +8,9 @@ const declare = (what: string, words: string, icon: string): AuditTypeDeclaratio
 
 export const auditTypes: readonly AuditTypeDeclaration[] = [
   declare("businessSaved", "Cambió los datos de un comercio", "store"),
-  declare("employeeSaved", "Cambió los datos de un empleado", "id-card"),
+  declare("employeeSaved", "Cambió los datos de un empleado", "users"),
   declare("emailChanged", "Cambió el correo de un empleado", "mail"),
-  declare("logoSaved", "Cambió el logo de un comercio", "image-up"),
-  declare("settingSaved", "Completó un dato de sueldos", "list-plus"),
-  declare("scaleSaved", "Confirmó la escala de sueldos", "scale"),
+  declare("logoSaved", "Cambió el logo de un comercio", "image-plus"),
+  declare("settingSaved", "Completó un dato de sueldos", "calculator"),
+  declare("scaleSaved", "Confirmó la escala de sueldos", "layers"),
 ];

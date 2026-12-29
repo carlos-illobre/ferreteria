@@ -16,6 +16,8 @@ export const anEmployee = {
   ...{ startedOn: "2021-12-01", leftOn: null, email: "empleado1@ejemplo.com" },
 };
 
+export const everyPayroll: PermissionId[] = ["payroll.review", "payroll.manage", "payroll.issue"];
+
 export interface Payroll {
   app: TestApp;
   businessId: string;
@@ -31,16 +33,17 @@ export const readFrom = async ({ app }: Payroll, path: string): Promise<unknown>
 
 export const payrollApp = async (): Promise<Payroll> => {
   const app = await testApp();
-  await confirmedNow(app);
-  const add = async (path: string, data: object): Promise<string> =>
-    ((await (await postTo({ app }, path, { id: null, seen: null, data })).json()) as SavedRef).id;
-  const businessId = await add("business", aBusiness);
-  const employeeId = await add("employee", { ...anEmployee, businessId });
   const become: Payroll["become"] = async (permissions, { isConfirmed } = { isConfirmed: true }) => {
     await holdOnly(app, [...permissions]);
     await app.db.updateTable("session").set({ confirmed_until: null }).execute();
     if (isConfirmed) await confirmedNow(app);
   };
+  // The common roles of the tests have no salary permission (RF-RS-45).
+  await become(everyPayroll);
+  const add = async (path: string, data: object): Promise<string> =>
+    ((await (await postTo({ app }, path, { id: null, seen: null, data })).json()) as SavedRef).id;
+  const businessId = await add("business", aBusiness);
+  const employeeId = await add("employee", { ...anEmployee, businessId });
   return { app, businessId, employeeId, become };
 };
 
@@ -49,7 +52,11 @@ export const statusOf = async (payroll: Payroll, what: string): Promise<number> 
   const { businessId, employeeId: id, app } = payroll;
   const bodies: Record<string, unknown> = {
     business: { id: null, seen: null, data: { ...aBusiness, taxId: "30-00000002-3" } },
-    employee: { id: null, seen: null, data: { ...anEmployee, businessId, taxId: "20-00000002-8" } },
+    employee: {
+      id: null,
+      seen: null,
+      data: { ...anEmployee, businessId, taxId: "20-00000002-8", email: null },
+    },
     email: { id, seen: 1, email: null },
     setting: { ownerId: id, setting: "category", from: "2026-12", seen: null, content: "salesB" },
     scale: { seen: null, content: factoryScale },

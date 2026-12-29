@@ -189,7 +189,9 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 ## Quién lo ve y cómo se cuida
 
 - **RF-RS-45** `[SI]` **Ve los sueldos solo quien el responsable elija.** `[OK]` Son tres permisos propios que ningún rol
-  trae de fábrica, tampoco Administrador; los da el SuperAdministrador.
+  trae de fábrica, tampoco Administrador; los da solo el SuperAdministrador: quien los tiene no los puede pasar. Se ven en
+  Roles cuando la sección está en el menú. Cargar a alguien con su correo, o cambiarle el CUIL a quien tiene uno, también pide
+  «Emitir recibos de sueldo» y confirmar: decide a dónde llega un recibo. En preproducción no hay datos de sueldos (RF-CF-23).
 
   | Id | Nombre | Qué deja hacer | Necesita |
   |---|---|---|---|

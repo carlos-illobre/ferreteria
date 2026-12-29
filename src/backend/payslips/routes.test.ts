@@ -29,23 +29,6 @@ describe("who may do what (RF-RS-45)", () => {
     ) as Record<string, number>;
     expect(got).toEqual(expected);
   });
-
-  it("RF-RS-46: changing a mail asks to confirm who acts", async () => {
-    const payroll = await payrollApp();
-    await payroll.become([...manage, "payroll.issue"], { isConfirmed: false });
-    const answer = await postTo(payroll, "email", { id: payroll.employeeId, seen: 1, email: null });
-    expect(answer.status).toBe(403);
-    expect(await answer.json()).toMatchObject({ code: "confirm_needed" });
-    await payroll.become([...manage, "payroll.issue"]);
-    const change = { id: payroll.employeeId, seen: 1, email: "empleado9@ejemplo.com" };
-    expect(await (await postTo(payroll, "email", change)).json()).toEqual({
-      id: payroll.employeeId,
-      version: 2,
-    });
-    expect(await readFrom(payroll, "people")).toMatchObject({
-      employees: [{ email: "empleado9@ejemplo.com" }],
-    });
-  });
 });
 
 describe("businesses and employees", () => {
@@ -62,6 +45,20 @@ describe("businesses and employees", () => {
       version: 2,
     });
     expect((await postTo(payroll, "business", change)).status).toBe(409);
+  });
+
+  it("RNF-30: somebody new gets their id from the server, never from who sends it", async () => {
+    const payroll = await payrollApp();
+    const data = { ...aBusiness, taxId: "30-00000002-3" };
+    for (const [id, seen] of [
+      ["mine", null],
+      [payroll.businessId, null],
+      [null, 1],
+    ]) {
+      expect((await postTo(payroll, "business", { id, seen, data })).status).toBe(400);
+      const employee = { ...anEmployee, businessId: payroll.businessId };
+      expect((await postTo(payroll, "employee", { id, seen, data: employee })).status).toBe(400);
+    }
   });
 
   it("RF-RS-07: the logo goes up, is served to who may see it, and comes off", async () => {

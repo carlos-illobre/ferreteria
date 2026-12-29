@@ -19,8 +19,11 @@ const names = (needing: PermissionDeclaration[]): string => {
   return quoted.length > 1 ? `${quoted.slice(0, -1).join(", ")} y ${quoted.at(-1) ?? ""}` : (quoted[0] ?? "");
 };
 
-const lockNoteOf = ({ neededBy, isOutOfReach }: PermissionCheckProps): string | null => {
-  if (isOutOfReach) return "No lo tenés, así que no podés darlo";
+const outOfReachNote = ({ isReserved }: PermissionDeclaration): string =>
+  isReserved ? "Solo lo puede dar el SuperAdministrador" : "No lo tenés, así que no podés darlo";
+
+const lockNoteOf = ({ permission, neededBy, isOutOfReach }: PermissionCheckProps): string | null => {
+  if (isOutOfReach) return outOfReachNote(permission);
   if (!neededBy.length) return null;
   return `${neededBy.length > 1 ? "Lo necesitan" : "Lo necesita"} ${names(neededBy)}`;
 };

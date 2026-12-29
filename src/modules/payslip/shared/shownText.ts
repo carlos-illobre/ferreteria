@@ -1,14 +1,20 @@
-// RNF-30: a text that is shown or printed: not empty, with a limit, and without control characters nor the ones that hide or turn
-// the text around: a receipt is signed.
+// RNF-30: a text that is shown or printed, as everybody writes it: letters of our alphabet, numbers and the usual signs, with a limit and
+// something to read in it. Nothing hidden, nothing that turns the text around and no letter that only looks like another: a receipt is
+// signed.
 import * as v from "valibot";
 
-const hidden = /[\p{Cc}\p{Cf}]/u;
+const usual = /^[\p{Script=Latin}\d .,;:'’"“”«»()/&°+\-–_#%@!¡¿?$*=~]+$/u;
 
 export const shownText = (most: number): v.GenericSchema<string> =>
   v.pipe(
     v.string(),
-    v.trim(),
-    v.nonEmpty(),
+    v.maxLength(most * 4),
+    v.transform((typed) =>
+      typed
+        .normalize("NFC")
+        .replace(/\p{Zs}+/gu, " ")
+        .trim(),
+    ),
     v.maxLength(most),
-    v.check((words) => !hidden.test(words)),
+    v.check((words) => usual.test(words) && /[\p{L}\d]/u.test(words)),
   );

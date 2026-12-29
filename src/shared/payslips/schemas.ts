@@ -10,10 +10,15 @@ import { idSchema } from "../bounds/idSchema";
 // The version on the screen; null for something new.
 const seenSchema = v.pipe(v.number(), v.safeInteger(), v.minValue(1), v.maxValue(1e9));
 const ref = { id: idSchema, seen: seenSchema };
-const refOrNew = { id: v.nullable(idSchema), seen: v.nullable(seenSchema) };
+// Somebody new has neither: the server gives the id.
+const saving = <T extends v.GenericSchema>(data: T) =>
+  v.pipe(
+    v.object({ id: v.nullable(idSchema), seen: v.nullable(seenSchema), data }),
+    v.check(({ id, seen }) => (id === null) === (seen === null)),
+  );
 
-export const saveBusinessSchema = v.object({ ...refOrNew, data: businessSchema });
-export const saveEmployeeSchema = v.object({ ...refOrNew, data: employeeSchema });
+export const saveBusinessSchema = saving(businessSchema);
+export const saveEmployeeSchema = saving(employeeSchema);
 export const changeEmailSchema = v.object({ ...ref, email: emailSchema });
 // RF-RS-07: a PNG in base64, drawn again by the device; null takes it away. It fits in a common body, so nothing changes in Caddy:
 // up to 70 KB, plenty for the 42 points it has on the sheet.

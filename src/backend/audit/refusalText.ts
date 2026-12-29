@@ -101,6 +101,7 @@ const texts: Readonly<Record<string, string>> = {
   payslip_changed: "Otra persona cambió ese dato mientras tanto.",
   payslip_not_found: "El dato ya no estaba.",
   payslip_invalid_value: "Un dato faltaba o no era válido.",
+  payslip_email_apart: "El correo se cambia aparte.",
   payslip_tax_id_taken: "Ya había otro con ese CUIL o CUIT.",
   payslip_logo_refused: "El logo no se podía usar.",
   payslip_month_issued: "Ese mes ya tenía un recibo emitido.",

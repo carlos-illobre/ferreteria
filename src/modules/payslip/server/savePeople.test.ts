@@ -1,7 +1,15 @@
 // RF-RS-07 RF-RS-09 to RF-RS-11 RNF-30: the business and the employee are written once, and nobody writes over someone else's change.
 import { describe, expect, it } from "vitest";
 import { approvedLogo } from "./payslipFixtures";
-import { business, employee, inWrite, payrollDb, payslipTestDb, refusal } from "./payrollFixtures";
+import {
+  business,
+  employee,
+  inWrite,
+  payrollDb,
+  payslipTestDb,
+  refusal,
+  requireMail,
+} from "./payrollFixtures";
 import { readBusinesses, readEmployees } from "./readPeople";
 import { saveBusiness } from "./saveBusiness";
 import { saveEmployee } from "./saveEmployee";
@@ -56,13 +64,17 @@ describe("an employee", () => {
   ): Promise<number> => {
     const db = await payrollDb();
     const other = { ...employee, taxId: "20-00000002-8", ...changes };
-    return inWrite(db, (write) => saveEmployee(write, { id, seen, data: other }, { openFrom: null }));
+    return inWrite(db, (write) =>
+      saveEmployee(write, { id, seen, data: other }, { openFrom: null, requireMail }),
+    );
   };
 
   it("RF-RS-09 RF-RS-11: keeps their data and the day they left", async () => {
     const db = await payrollDb();
     const left = { ...employee, leftOn: "2027-01-15" };
-    await inWrite(db, (write) => saveEmployee(write, { id: "ana", seen: 1, data: left }, { openFrom: null }));
+    await inWrite(db, (write) =>
+      saveEmployee(write, { id: "ana", seen: 1, data: left }, { openFrom: null, requireMail }),
+    );
     expect(await readEmployees(db)).toEqual([{ id: "ana", version: 2, ...left }]);
   });
 
@@ -74,9 +86,36 @@ describe("an employee", () => {
     ["no name", { name: "  " }],
     ["a name with a hidden character", { name: "Ejemplo\u202E, Ana" }],
     ["a mail that is not one", { email: "empleado" }],
+    ["a name of blanks no one sees", { name: "\u3164\u3164" }],
+    ["a name of empty Braille", { name: "\u2800" }],
+    ["a name of marks piled up", { name: "A\u0336\u0336\u0336na" }],
+    ["letters of another alphabet that look like ours", { name: "Ej\u0435mplo, Ana" }],
+    ["a drawing", { name: "Ana \u{1F600}" }],
+    ["only signs", { name: "-, -" }],
+    ["a day of the year one", { startedOn: "0001-01-01" }],
+    ["a day of the year 9999", { leftOn: "9999-12-31" }],
     ["something nobody asked for", { cbu: "1" }],
   ])("RF-RS-09 RF-RS-10 RNF-30: refuses %s", async (_, changes) => {
     expect(await refusal(save(changes))).toBe("400 payslip_invalid_value");
+  });
+
+  it("RNF-30: a name written with loose accents or odd spaces is kept as everybody writes it", async () => {
+    const db = await payrollDb();
+    const data = { ...employee, name: " N\u0303andu\u0301,\u00a0 Mari\u0301a  O’Higgins " };
+    await inWrite(db, (write) =>
+      saveEmployee(write, { id: "ana", seen: 1, data }, { openFrom: null, requireMail }),
+    );
+    expect(await readEmployees(db)).toMatchObject([{ name: "Ñandú, María O’Higgins" }]);
+  });
+
+  it("RF-RS-45: another mail with the other data is refused, never ignored", async () => {
+    const db = await payrollDb();
+    for (const email of ["otro@ejemplo.com", null]) {
+      const saving = { id: "ana", seen: 1, data: { ...employee, email } };
+      const moved = inWrite(db, (write) => saveEmployee(write, saving, { openFrom: null, requireMail }));
+      expect(await refusal(moved)).toBe("409 payslip_email_apart");
+    }
+    expect(await readEmployees(db)).toMatchObject([{ version: 1, email: employee.email }]);
   });
 
   it("RF-RS-09: a CUIL is once in each business, and the business has to be there", async () => {
@@ -92,7 +131,11 @@ describe("an employee", () => {
     // Issued up to January.
     const change = (changes: object, seen = 1): Promise<number> =>
       inWrite(db, (write) =>
-        saveEmployee(write, { id: "ana", seen, data: { ...employee, ...changes } }, { openFrom: "2027-02" }),
+        saveEmployee(
+          write,
+          { id: "ana", seen, data: { ...employee, ...changes } },
+          { openFrom: "2027-02", requireMail },
+        ),
       );
     for (const changes of [{ startedOn: "2021-11-01" }, { leftOn: "2027-01-30" }]) {
       expect(await refusal(change(changes))).toBe("409 payslip_month_issued");
@@ -111,7 +154,7 @@ describe("an employee", () => {
     // Somebody new has nothing issued.
     const newcomer = { ...employee, taxId: "20-00000002-8", startedOn: "2027-01-10" };
     const add = inWrite(db, (write) =>
-      saveEmployee(write, { id: "bruno", seen: null, data: newcomer }, { openFrom: "2027-02" }),
+      saveEmployee(write, { id: "bruno", seen: null, data: newcomer }, { openFrom: "2027-02", requireMail }),
     );
     expect(await add).toBe(1);
   });

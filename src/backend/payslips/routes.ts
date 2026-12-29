@@ -1,10 +1,11 @@
 // Recibos de sueldo (CU-26, RF-RS-07 to RF-RS-11, RF-RS-21, RF-RS-45, RF-RS-46, RF-RS-48, RF-RS-60 to RF-RS-63; ADR-0061 §1, §7): the businesses, the
 // employees and what the accountant fills in once. Each write runs the payslip module's operation in one transaction.
 import { type Context, Hono } from "hono";
-import { allow } from "@backend/app/access";
+import { accessSetup, allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
 import { audit } from "@backend/app/audit";
 import { newId } from "@backend/app/newId";
+import { requirePermission } from "@modules/access/server/requirePermission";
 import { changeEmail } from "@modules/payslip/server/changeEmail";
 import type { PayslipWrite } from "@modules/payslip/server/payslipWrite";
 import { readLogo } from "@modules/payslip/server/readLogo";
@@ -31,6 +32,14 @@ const business = { edits: ["payslip_business"] };
 const employee = { edits: ["payslip_employee"] };
 // Nobody can issue a receipt yet, so every month is open (RF-RS-63).
 const noneIssued = { openFrom: null };
+
+// RF-RS-45: where a receipt goes is of who may send it, also when it comes with other data.
+const requireMail = (c: Context<AppEnv>): void =>
+  requirePermission(
+    accessSetup,
+    { userId: c.var.session.userId, permissions: c.var.permissions },
+    "payroll.issue",
+  );
 
 // Something new gets its id here.
 const save = async (
@@ -62,7 +71,7 @@ export const routes = new Hono<AppEnv>()
   .post("/employee", allow("payroll.manage"), audit("payslips.employeeSaved", employee), async (c) =>
     c.json(
       await save(c, await validBody(c, saveEmployeeSchema), (write, saving) =>
-        saveEmployee(write, saving, noneIssued),
+        saveEmployee(write, saving, { ...noneIssued, requireMail: () => requireMail(c) }),
       ),
     ),
   )

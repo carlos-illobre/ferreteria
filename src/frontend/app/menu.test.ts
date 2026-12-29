@@ -3,6 +3,7 @@
 // fails here. CU-03 RF-AN-01, CU-12 RF-CO-06: the badges follow their counts, none at zero.
 import { describe, expect, it, vi } from "vitest";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
+import { comingGroups } from "@shared/roles/comingGroups";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { menu } from "./menu";
 import { menuScreens } from "./menuScreens";
@@ -20,8 +21,7 @@ describe("menu", () => {
 
   it("RF-US-22: cada pantalla de permisos.md tiene en el menú una entrada que abre con uno de sus permisos", () => {
     const unopened = permissionCatalog.groups.filter(({ ids }) => !ids.some((id) => opening.has(id)));
-    // Recibos de sueldo gets its entry with its last screen (docs/plan/construccion.md, RS11).
-    expect(unopened.map(({ name }) => name)).toEqual(["Recibos de sueldo"]);
+    expect(unopened.map(({ name }) => name)).toEqual([...comingGroups]);
   });
 
   it("RF-TE-18: cada sección se abre con una letra sola, distinta de las demás", () => {

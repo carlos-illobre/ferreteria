@@ -58,6 +58,17 @@ describe("checkLogo", () => {
     expect(checkLogo(pngOf({ pixels: Buffer.alloc(17) }))).toBe("broken");
   });
 
+  it("RNF-30: refuses pieces the device does not write: a text, a photo's data, or anything after the end", () => {
+    const [head, pixels] = [headerOf({}), chunk("IDAT", deflateSync(Buffer.alloc(18)))];
+    const png = (...pieces: Buffer[]): Buffer => Buffer.concat([signature, head, ...pieces]);
+    for (const type of ["tEXt", "zTXt", "iTXt", "eXIf", "iCCP", "acTL", "abCD"]) {
+      expect(checkLogo(png(chunk(type, Buffer.from("Zz")), pixels, end))).toBe("broken");
+    }
+    expect(checkLogo(png(pixels, end, pixels, end))).toBe("broken");
+    expect(checkLogo(png(head, pixels, end))).toBe("broken");
+    expect(checkLogo(png(pixels, chunk("IEND", Buffer.from("Zz"))))).toBe("broken");
+  });
+
   it("RNF-30: refuses one cut anywhere", () => {
     for (const length of [8, 15, 30, 60, approvedLogo.length - 12, approvedLogo.length - 1]) {
       expect(checkLogo(approvedLogo.subarray(0, length))).toBe("broken");

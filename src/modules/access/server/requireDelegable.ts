@@ -17,7 +17,7 @@ export const requireDelegable = (
   if (canDelegate(catalog, actor.held, ids)) return;
   throw new AccessError(403, {
     code: "not_own_permission",
-    message: "Nobody gives a permission they do not have.",
-    permission: ids.find((id) => !actor.held.has(id)) as PermissionId,
+    message: "Nobody gives a permission they do not have, nor a reserved one.",
+    permission: ids.find((id) => !canDelegate(catalog, actor.held, [id])) as PermissionId,
   });
 };

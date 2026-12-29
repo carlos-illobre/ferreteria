@@ -30,8 +30,9 @@ export const auditTables: AuditTablesFile["auditTables"] = {
     },
     targetsOf: (row) => [{ kind: "employee", id: String(row["id"]), name: null }],
     ignore: written,
-    personal: ["file", "name", "tax_id", "started_on", "left_on", "email"],
-    notPersonal: ["id", "business_id", "version"],
+    // The business as well: its id says nothing to anybody, that it changed does.
+    personal: ["business_id", "file", "name", "tax_id", "started_on", "left_on", "email"],
+    notPersonal: ["id", "version"],
   },
   payslip_setting: {
     key: ["owner_id", "setting", "version"],

@@ -120,6 +120,11 @@ servidor mira la firma del archivo, su peso y las medidas declaradas antes de ab
 ### 7. Permisos, huella y privacidad
 - `payroll.review`, `payroll.manage` y `payroll.issue` (este con `confirm: true`), como en RF-RS-45. La migración **no** se los
   da a ningún rol.
+- **Son `isReserved`** (módulo de accesos): los da solo quien tiene todos los exclusivos, aunque otro los tenga (`canDelegate`).
+- **Roles no los ofrece mientras la sección no está en el menú** (`shared/roles/comingGroups.ts`); una prueba compara las dos cosas.
+- **A dónde llega un recibo** lo decide quien puede emitir: cargar a alguien con correo, o cambiar el CUIL de quien tiene uno, también
+  pide `payroll.issue` y confirmar.
+- Una copia restaurada en preproducción llega sin las tablas de sueldos (`backup/dropPayroll.ts`), como con las llaves sin internet.
 - Un PDF se sirve con `no-store` y `payroll.review`.
 - **En Actividad**, las columnas de importes, CUIL, correo, nombre, motivo y PDF son `personal`: queda que cambiaron. El
   destino es el número del empleado.

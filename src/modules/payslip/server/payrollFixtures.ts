@@ -67,7 +67,7 @@ export const payrollDb = async ({ isSettled = false } = {}): Promise<Kysely<Pays
   const db = await payslipTestDb();
   await inWrite(db, (write) => saveBusiness(write, { id: "shop", seen: null, data: business }));
   await inWrite(db, (write) =>
-    saveEmployee(write, { id: "ana", seen: null, data: employee }, { openFrom: null }),
+    saveEmployee(write, { id: "ana", seen: null, data: employee }, { openFrom: null, requireMail }),
   );
   if (!isSettled) return db;
   for (const { setting, content } of allRows) await confirm(db, [setting, content as Contents[SettingId]]);
@@ -79,3 +79,6 @@ const news: MonthNews = {
   ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
 };
 export const inDecember = { month: "2026-12", news };
+
+// Whoever writes may say where receipts go.
+export const requireMail = (): void => undefined;

@@ -11,5 +11,7 @@ export const someCentsSchema = wholeUpTo(1, greatestCents);
 // Hundredths of a percent.
 export const rateSchema = wholeUpTo(0, 10_000);
 export const countSchema = (most: number): ReturnType<typeof wholeUpTo> => wholeUpTo(1, most);
-export const daySchema = v.pipe(v.string(), v.maxLength(10), v.check(isDay));
-export const monthSchema = v.pipe(v.string(), v.regex(/^\d{4}-(0[1-9]|1[0-2])$/));
+// Of someone who works or worked, or of a rule: no year one, no year 9999.
+const isInReach = (day: string): boolean => day >= "1940" && day < "2100";
+export const daySchema = v.pipe(v.string(), v.maxLength(10), v.check(isDay), v.check(isInReach));
+export const monthSchema = v.pipe(v.string(), v.regex(/^20\d{2}-(0[1-9]|1[0-2])$/));
