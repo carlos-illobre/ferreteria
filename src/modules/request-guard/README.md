@@ -47,7 +47,7 @@ is.
 
 ```
 shared/   plain TypeScript, no imports: the screens may import it
-  protocol.ts       apiVersionHeader, idempotencyKeyHeader, ErrorBody { code, message }, guardCodes
+  protocol.ts       apiVersionHeader, idempotencyKeyHeader, accountHeader (whose action it is; the host checks it), ErrorBody { code, message }, guardCodes
 server/   hono, kysely (no sql) and valibot; only the host's backend imports it
   apiError.ts       ApiError(status, code, message)
   answerError.ts    createAnswerError({ refusalOf?, onAnswered? }) → Hono's onError handler; answerNotFound

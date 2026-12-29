@@ -72,6 +72,25 @@ describe("sheetView, hostile and huge files", { timeout: 20_000 }, () => {
     await refused(sheetView(bytes, "xlsx", { ...sheetLimits, timeoutMs: 15_000 }));
   });
 
+  it("RNF-30: a sheet that says how wide its columns are over and over is refused before reading it", async () => {
+    const zip = CFB.read(Buffer.from(bytesOf(bookOf({ Lista: sheetOf([["a"]]) }))), { type: "buffer" });
+    const path = "/xl/worksheets/sheet1.xml";
+    const xml = Buffer.from((CFB.find(zip, path) as { content: Uint8Array }).content).toString();
+    const seen = async (cols: string): Promise<unknown> => {
+      CFB.utils.cfb_add(
+        zip,
+        path,
+        Buffer.from(xml.replace("<sheetData>", `<cols>${cols}</cols><sheetData>`)),
+      );
+      return sheetView(new Uint8Array(CFB.write(zip, { fileType: "zip", type: "buffer" }) as Buffer), "xlsx");
+    };
+    const whole = '<col min="1" max="16384" width="9"/>';
+    // Badly written, but harmless.
+    await expect(seen(whole.repeat(4) + '<col width="9"/>')).resolves.toHaveLength(1);
+    const sly = ['<col min="1" max="1" width="9" max="16384"/>', "<x:col MIN = '1' MAX=16384 />"];
+    for (const col of [whole, ...sly]) await refused(seen(col.repeat(5)));
+  });
+
   it("RNF-30: a sheet almost empty, with one row very far, takes as little as it has", async () => {
     const sheet = utils.sheet_add_aoa(sheetOf([["a"]]), [["b"]], { origin: `A${sheetLimits.rows}` });
     const { rows } = await seenTab(sheet);

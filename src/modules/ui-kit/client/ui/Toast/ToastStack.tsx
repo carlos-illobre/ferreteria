@@ -7,6 +7,7 @@ import { useExit } from "../useExit/useExit";
 import { FailureBody } from "./FailureBody";
 import { showToast } from "./showToast";
 import { toastList, type ToastAction, type ToastItem } from "./toastList";
+import { toastSettings } from "./toastSettings";
 import styles from "./Toast.module.css";
 
 export interface ToastStackProps {
@@ -130,10 +131,11 @@ export const ToastStack = ({
   closeLabel = "Cerrar",
   undoShortcut,
 }: ToastStackProps): JSX.Element => {
+  const shown = toastList.value.filter(({ failure }) => !failure || toastSettings.showsFailures());
   const lastUndo = toastList.value.findLast(({ onUndo }) => onUndo);
   return (
     <div class={styles.stack}>
-      {toastList.value.map((toast) => (
+      {shown.map((toast) => (
         <Toast
           key={toast.id}
           toast={toast}

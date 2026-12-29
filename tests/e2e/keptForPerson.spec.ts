@@ -39,7 +39,7 @@ test("S6 UI-2 RF-GE-04: con dos pestañas, otra cuenta no ve el dibujo sin guard
   expect(await keptKeys(old)).not.toContain("/|ferrebress-diagram");
 });
 
-test("S6 UI-4 RNF-29: lo que se toca justo después de «Salir» no vuelve a quedar guardado", async ({
+test("S6 UI-4 RNF-29: justo después de «Salir» no queda nada que tocar, ni nada guardado", async ({
   page,
 }) => {
   // The session stays on the server: the other tests sign in with it.
@@ -50,10 +50,8 @@ test("S6 UI-4 RNF-29: lo que se toca justo después de «Salir» no vuelve a que
     .first()
     .click();
   await page.getByRole("menuitem", { name: "Salir" }).click();
-  await page
-    .getByRole("navigation", { name: "Agregar" })
-    .getByRole("button", { name: /^Agregar carril/ })
-    .click();
+  // At once there is nothing left to touch (S11 NEW-19).
+  await expect(page.getByRole("navigation", { name: "Agregar" })).toHaveCount(0, { timeout: 700 });
   await expect(page.getByText("Entrá con tu celular")).toBeVisible();
   expect(await keptKeys(page)).not.toContain("/|ferrebress-diagram");
 });

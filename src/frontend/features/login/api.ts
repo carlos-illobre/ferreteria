@@ -18,6 +18,7 @@ import type {
   GoogleResult,
 } from "@modules/signin/shared/types";
 import type { InstallationAnswer, SignedInAccount } from "@shared/login/types";
+import { leftSession } from "./leftSession";
 import { computerLink } from "./computerLink";
 import type { ComputerQr, ConfirmQr } from "./computerQr";
 import { qrPath } from "./qrPath";
@@ -33,6 +34,7 @@ export const isSessionSimulated: boolean = false;
 
 // RF-US-01: the browser goes to Google and comes back to /?google=<result> (Ingreso): this never resolves.
 export const getGoogleSignIn = async (device: Device): Promise<GoogleResult> => {
+  leftSession.toGoogle();
   location.assign(`/api/login/google?device=${device}`);
   return new Promise(() => undefined);
 };
@@ -79,8 +81,8 @@ export const saveConfirmCancelled = async (): Promise<void> => {
 };
 
 // «Salir»: the session ends on the server too.
-export const deleteSession = async (): Promise<void> => {
-  await http.post("/api/login/signOut", {});
+export const deleteSession = async (ref: string | null): Promise<void> => {
+  await http.post("/api/login/signOut", { ref });
 };
 
 // RF-US-31: the event channel says this session's account was taken away (a request hears it as 401

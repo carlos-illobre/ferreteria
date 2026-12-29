@@ -37,7 +37,8 @@ const deviceAtOf = (c: Context<AppEnv>): string | null => {
 };
 
 // drive_not_started: a return from Google nobody of this session asked for.
-const skippedCodes = new Set(["confirm_needed", "drive_not_started", ...suspiciousCodes]);
+// other_session: a sign-out that arrived after someone else came in.
+const skippedCodes = new Set(["confirm_needed", "drive_not_started", "other_session", ...suspiciousCodes]);
 
 const routeOf = (c: Context<AppEnv>): string => `${c.req.method} ${routePath(c)}`;
 

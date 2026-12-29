@@ -18,6 +18,7 @@ import { commonRoutes } from "./commonRoutes";
 import type { FeatureModules } from "./featureModules";
 import type { ServerMetrics } from "./metrics";
 import { onceDatabaseIsBack } from "./onceDatabaseIsBack";
+import { sameAccount } from "./sameAccount";
 import { answerError, apiVersionCheck, bodyLimit, idempotency } from "./requestGuard";
 import { signin } from "./signin";
 import { staticFrontend } from "./staticFrontend";
@@ -58,7 +59,7 @@ export const createServer = (deps: ServerDeps): Hono<AppEnv> => {
   app.use("/api/*", noStore);
   for (const [path, module] of Object.entries(deps.modules.publicRoutes))
     app.route(prefixOf(path), module.publicRoutes);
-  app.use("/api/*", signin.sessionCheck, runDailyTasks(dailyTasks), tellOnceBack, idempotency);
+  app.use("/api/*", signin.sessionCheck, sameAccount, runDailyTasks(dailyTasks), tellOnceBack, idempotency);
   for (const [path, module] of Object.entries(deps.modules.routes)) app.route(prefixOf(path), module.routes);
   return app;
 };

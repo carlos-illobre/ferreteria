@@ -6,6 +6,8 @@ const texts: Readonly<Record<string, string>> = {
   confirm_cancelled: "Se canceló la confirmación de quién lo hacía.",
   confirm_refused: "En el celular se eligió que no.",
   account_not_authorized: "Esa cuenta ya no estaba autorizada.",
+  account_changed: "Era de otra cuenta, que ya no estaba adentro.",
+  other_session: "Esa sesión ya no estaba abierta.",
   code_of_other_account: "El código era de una compu con otra cuenta.",
   other_account: "Se eligió otra cuenta de Google.",
   fingerprint_rejected: "La huella no se aceptó.",

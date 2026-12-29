@@ -129,7 +129,11 @@ describe("«Salir» (RNF-29)", () => {
     expect(db.deleteCatalog).toHaveBeenCalledOnce();
     vi.mocked(db.readCatalog).mockResolvedValueOnce(null);
     vi.mocked(api.getFull).mockResolvedValueOnce({ databaseId, version: 6, rows: [second] });
-    await device.syncCatalog();
+    // S11 NEW-4: nothing is asked for until somebody is in again.
+    const next = device.syncCatalog();
+    expect(api.getFull).not.toHaveBeenCalled();
+    await device.catalogReader(true, false);
+    await next;
     expect(idsOf(device.deviceRows.value)).toEqual([second.id]);
   });
 

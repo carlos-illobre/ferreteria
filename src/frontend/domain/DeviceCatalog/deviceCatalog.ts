@@ -92,8 +92,10 @@ export const syncCatalog = (): Promise<void> => {
 };
 
 // RNF-29 «Salir»: the device forgets its copy of the catalog once any sync running has ended (it would write it
-// back). The rows on screen stay until Ingreso opens; the next session downloads it all again (ADR-0029 §4).
+// back), and asks for nothing more until it is known who is in. The rows on screen stay until Ingreso opens; the next
+// session downloads it all again (ADR-0029 §4).
 export const forgetCatalog = async (): Promise<void> => {
+  isReader = null;
   while (running) await running;
   version = null;
   await deleteCatalog().catch(() => undefined);
