@@ -15,16 +15,16 @@ const centsOf = (corrections: Corrections): Record<string, number> =>
   Object.fromEntries(Object.entries(corrections).map(([line, { cents }]) => [line, cents]));
 
 // Stored together: the amounts and what they were written for.
-type StoredAmounts = MonthAmounts & { writtenFor?: unknown };
+type StoredAmounts = MonthAmounts & { writtenFor?: unknown; taxFor?: unknown };
 
 export const writtenMonth = ({
   news,
   amounts,
   corrections,
 }: Pick<StoredReceipt, "news" | "amounts" | "corrections">): Omit<WrittenMonth, "month"> => {
-  const { writtenFor = null, ...written } = JSON.parse(amounts) as StoredAmounts;
+  const { writtenFor = null, taxFor, ...written } = JSON.parse(amounts) as StoredAmounts;
   return {
-    ...{ news: newsIn(news), amounts: written, writtenFor },
+    ...{ news: newsIn(news), amounts: written, writtenFor, taxFor },
     corrections: centsOf(JSON.parse(corrections) as Corrections),
   };
 };

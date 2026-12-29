@@ -15,7 +15,7 @@ const started = async (): Promise<Bench & { id: string; write: (amounts: object)
 };
 
 describe("an amount written by hand", () => {
-  it("RF-RS-18: the income tax is taken off also under the pay it is asked from, and when an absence lowers it", async () => {
+  it("RF-RS-18: the income tax is taken off also under the pay it is asked from; an absence asks for it again, also under that pay", async () => {
     const { db, read, step, write, id } = await started();
     const before = Number((await read(id)).net);
     await write({ incomeTax: 500_000 });
@@ -33,6 +33,11 @@ describe("an amount written by hand", () => {
     await confirm(db, ["incomeTaxFrom", Number(totals?.gross)], { seen: 1 });
     await write({ incomeTax: 500_000 });
     await step(id, (trx, asked) => saveNews(trx, { ...asked, news: { ...quietNews, absences: 1 } }));
+    expect(await read(id)).toMatchObject({
+      ...{ net: null, missing: ["incomeTax"], amounts: { bonus: 0 } },
+      askedAmounts: ["bonus", "incomeTax"],
+    });
+    await write({ incomeTax: 500_000 });
     expect((await read(id)).lines).toContainEqual(
       expect.objectContaining({ id: "incomeTax", cents: 500_000 }),
     );

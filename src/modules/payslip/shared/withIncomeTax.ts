@@ -13,10 +13,10 @@ const incomeTax: Concept = {
 };
 
 const withLine = (facts: MonthFacts): WorkedMonth => {
-  const { corrections, values, month } = facts;
+  const { corrections, values, month, isTaxAsked } = facts;
   // Written with no value under it: nothing had been worked out.
   const none: DatedValue[] = [{ from: month, until: month, value: 0, source: "" }];
-  const isAlone = corrections?.[id] !== undefined && valueAt(values[id], month) === null;
+  const isAlone = !isTaxAsked && corrections?.[id] !== undefined && valueAt(values[id], month) === null;
   return calculate({
     ...facts,
     concepts: [...facts.concepts, incomeTax],
@@ -37,4 +37,4 @@ const withoutLine = (facts: MonthFacts): WorkedMonth => {
 };
 
 export const withIncomeTax = (facts: MonthFacts): WorkedMonth =>
-  isWritten(facts) ? withLine(facts) : withoutLine(facts);
+  facts.isTaxAsked || isWritten(facts) ? withLine(facts) : withoutLine(facts);

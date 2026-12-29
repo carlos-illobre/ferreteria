@@ -68,7 +68,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-17** `[OK]` **Cuentas exactas:** en centavos enteros; cada renglón se redondea al centavo más cercano (el medio
   centavo, para arriba) y los totales suman los renglones ya redondeados.
 - **RF-RS-18** `[OK]` **Aviso de Ganancias:** si el sueldo llega al importe que carga el contador, agrega el renglón
-  «Impuesto a las Ganancias: lo pone el contador» (RF-RS-04).
+  «Impuesto a las Ganancias: lo pone el contador» (RF-RS-04). El importe se pide otra vez, aunque el sueldo quede por debajo, si cambia lo
+  que cobra en el mes: el sueldo, las novedades, otro importe o un renglón corregido; o si cambian el ingreso o la salida.
 - **RF-RS-19** `[OK]` **Aviso de descuentos altos:** si los descuentos que no son de ley pasan el 20 %, lo dice (LCT,
   art. 133).
 - **RF-RS-56** `[SI]` **La categoría se elige de la lista del convenio,** nunca se escribe. `[OK]` Están todos los grupos
