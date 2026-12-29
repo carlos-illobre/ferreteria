@@ -1,0 +1,1 @@
+import{Rr as e}from"./index-BGeNnsk1.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
