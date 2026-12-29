@@ -1,5 +1,7 @@
 // Tests only (ADR-0046, RF-CC-04, RF-CC-05, RF-VE-08): a customer's account kept by hand, with its own sums, to compare the
 // server with (debtStories.test.ts). It uses nothing of the application on purpose.
+import { CashBook, type Means } from "./cashBookFixtures";
+
 export interface BookLine {
   productId: string;
   left: number;
@@ -10,8 +12,6 @@ export interface BookLine {
   // The supplier's discount Vender offered and the person took, in %: it stays.
   accepted: number | null;
 }
-
-type Means = "cash" | "mp" | "transfer";
 
 interface Purchase {
   id: string;
@@ -33,6 +33,7 @@ export class DebtBook {
   // The one of the supplier's last order, whatever product it had.
   offered = 0;
   readonly purchases: Purchase[] = [];
+  readonly cash = new CashBook();
   // What each means keeps: paid less given back.
   readonly kept: Record<Means, number> = { cash: 0, mp: 0, transfer: 0 };
 
@@ -71,6 +72,7 @@ export class DebtBook {
   // The oldest first; less than half a peso left is paid.
   pay(amount: number, means: Means): void {
     this.kept[means] += amount;
+    this.cash.move(means, amount);
     let left = amount;
     for (const purchase of this.purchases) {
       const owed = this.owes(purchase);
@@ -120,6 +122,7 @@ export class DebtBook {
       left -= back;
       part.amount -= back;
       this.kept[part.means] -= back;
+      this.cash.move(part.means, -back);
     }
   }
 }

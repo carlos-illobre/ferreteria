@@ -84,8 +84,9 @@ test("RF-VE-08: anular una compra a cuenta ya pagada dice cuánto devolver y que
   await signedIn(page, "/customers");
   await page.getByRole("row").filter({ hasText: "Plomería Ruiz" }).click();
   await page.getByRole("radio", { name: "Pagos" }).click();
-  await expect(page.getByRole("row").filter({ hasText: "Transferencia" }).first()).toContainText(
-    /Se devolvieron \$\s[\d.]+ el 16\/12/,
+  // The clock is fixed: the payments of the same instant come in any order.
+  await expect(page.getByRole("row").filter({ hasText: /Se devolvieron \$\s[\d.]+ el 16\/12/ })).toHaveCount(
+    1,
   );
 });
 

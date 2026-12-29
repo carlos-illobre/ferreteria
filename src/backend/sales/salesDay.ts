@@ -7,11 +7,16 @@ import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { weekdayName } from "@modules/es-ar/shared/weekdayName";
 import type { SalesDay } from "@shared/sales/types";
 import { cashOfDay } from "./cashOfDay";
+import { cashMoves } from "./cashMoves";
 import { daySales } from "./daySales";
 import { hourSales } from "./hourSales";
 
 export const salesDay = async (db: Kysely<Database>, now: Date, date: string): Promise<SalesDay> => {
-  const [sales, cash] = await Promise.all([daySales(db, date), cashOfDay(db, date)]);
+  const [sales, moves, cash] = await Promise.all([
+    daySales(db, date),
+    cashMoves(db, date),
+    cashOfDay(db, date),
+  ]);
   const pastLabel = date === businessDay(now) ? null : `${weekdayName(date)} ${dayMonth(date)}`;
-  return { date, pastLabel, sales, ...cash, ...hourSales(sales) };
+  return { date, pastLabel, sales, moves, ...cash, ...hourSales(sales) };
 };

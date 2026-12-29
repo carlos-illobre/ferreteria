@@ -18,7 +18,8 @@
   anuladas; se pueden ver las ventas y la caja de otro día eligiendo la fecha.
 - **Apertura de caja:** se registra la hora y el fondo de cambio; el cierre lo tiene en cuenta.
 - **Cierre de caja:** al final del día el sistema muestra lo esperado por medio de pago; el vendedor
-  informa lo contado y el sistema registra las diferencias.
+  informa lo contado y el sistema registra las diferencias. Lo esperado cuenta también lo que se cobró y se devolvió ese día
+  de cuentas corrientes, y lo que se devolvió ese día de ventas de otro (RF-VE-09).
 
 ## Anomalías que genera
 Diferencia en el cierre de caja. La anulación, la devolución y la venta diferida quedan en la auditoría (RF-AN-03).

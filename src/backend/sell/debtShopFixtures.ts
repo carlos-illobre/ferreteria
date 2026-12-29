@@ -5,9 +5,12 @@ import { postJson } from "@backend/app/postJson";
 import type { TestApp } from "@backend/app/testApp";
 import type { AccountPaymentMethod, CustomerAccount, CustomersData } from "@shared/customers/types";
 import type { ReportsData } from "@shared/reports/types";
+import { expectedWith } from "@shared/sales/cashTotals";
+import type { SalesDay } from "@shared/sales/types";
 import type { ChargeLine } from "@shared/sell/types";
+import { returnAsSaid, voidAsSaid } from "./givenBackFixtures";
 import { doneAt, setUp, wrenchSale } from "./offlineSaleFixtures";
-import { addOrder, customerIds, sale, suppliers } from "./sellFixtures";
+import { addOrder, customerIds, ids, line, sale, suppliers } from "./sellFixtures";
 
 const customerId = customerIds.account;
 const account = { paymentMethod: "account", customerId } as const;
@@ -31,6 +34,10 @@ export interface DebtShop {
   pay: (amount: number, method?: AccountPaymentMethod) => Promise<void>;
   bringBack: (saleId: string, position: number, quantity: number) => Promise<Response>;
   voidSale: (saleId: string) => Promise<Response>;
+  // A sale paid at once.
+  sellAtCounter: (sold: { means: AccountPaymentMethod; price: number; quantity: number }) => Promise<string>;
+  // What the cash of a day should hold by each means.
+  holds: (day: string) => Promise<Record<AccountPaymentMethod, number>>;
   // What each means keeps of the payments: paid less given back; their sum, the same in Clientes and in Reportes.
   kept: () => Promise<Record<AccountPaymentMethod, number>>;
   // The same in Clientes, in Vender and in Reportes.
@@ -87,6 +94,12 @@ const debtOf = async (app: TestApp): Promise<number> => {
   return customer.debt;
 };
 
+const heldOn = async ({ request }: TestApp, day: string): Promise<Record<AccountPaymentMethod, number>> => {
+  const shown = (await (await request(`/api/sales/day?date=${day}`)).json()) as SalesDay;
+  const of = (method: AccountPaymentMethod): number => expectedWith(shown, method, 0);
+  return { cash: of("cash"), mp: of("mp"), transfer: of("transfer") };
+};
+
 const keptIn = async ({ db, request }: TestApp): Promise<Record<AccountPaymentMethod, number>> => {
   const paid = await db
     .selectFrom("account_payment")
@@ -132,13 +145,14 @@ export const debtShop = async (): Promise<DebtShop> => {
     importList: (list) => importInto(app, `import-${(made.lists += 1)}`, list),
     pay: async (amount, method = "cash") =>
       void (await post("/api/customers/charge", { customerId, amount, method })),
-    bringBack: async (saleId, position, quantity) => {
-      const lines = app.db.selectFrom("sale_line").select("id").where("sale_id", "=", saleId);
-      const { id } = await lines.where("position", "=", position).executeTakeFirstOrThrow();
-      const back = { saleId, reason: "Vino fallado", lines: [{ lineId: id, quantity }] };
-      return app.request("/api/sales/return", postJson(back));
+    bringBack: (saleId, position, quantity) => returnAsSaid(app, saleId, { position, quantity }),
+    voidSale: (saleId) => voidAsSaid(app, saleId),
+    sellAtCounter: async ({ means, price, quantity }) => {
+      const lines = [line(ids.wrench, { manualPrice: price, quantity })];
+      const sent = sale(lines, { paymentMethod: means });
+      return (await post<{ saleId: string }>("/api/sell/charge", sent)).saleId;
     },
-    voidSale: (saleId) => app.request("/api/sales/void", postJson({ saleId, reason: "Se arrepintió" })),
+    holds: (day) => heldOn(app, day),
     kept: () => keptIn(app),
     debt: () => debtOf(app),
   };

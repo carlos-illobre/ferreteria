@@ -16,7 +16,10 @@ import { giveMoneyBack } from "./giveMoneyBack";
 import { lockCustomerOf } from "./lockCustomerOf";
 import { listedSale, saleLines, saleNotFound } from "./saleLines";
 
-export const voidSale = async (c: Context<AppEnv>, { saleId, reason }: VoidSale): Promise<DaySale> => {
+export const voidSale = async (
+  c: Context<AppEnv>,
+  { saleId, reason, moneyBack }: VoidSale,
+): Promise<DaySale> => {
   const { db } = c.var;
   const now = c.var.clock();
   const { userId } = c.var.session;
@@ -40,7 +43,8 @@ export const voidSale = async (c: Context<AppEnv>, { saleId, reason }: VoidSale)
         ...{ kind: "return", productId: line.productId, quantityMilli: line.leftMilli },
         ...{ originId: saleId, userId, now },
       });
-    await giveMoneyBack(trx, givenBack(await accountPaid(trx, saleId), []), { saleId, now });
+    const money = givenBack(await accountPaid(trx, saleId), []);
+    await giveMoneyBack(trx, money, { saleId, told: moneyBack, now });
     return { day: voided.day, products: back.length };
   });
   // What the customer still had went back to the stock (RF-AU-05: what the system changed, as a count).

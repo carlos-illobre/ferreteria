@@ -36,7 +36,7 @@ describe("voiding a purchase on account already paid", () => {
     expect(await refunds(shop)).toEqual([{ amount_cents: 1_200_000, day: "2026-12-17" }]);
     expect([await shop.debt(), await shop.kept()]).toEqual([0, { cash: 0, mp: 0, transfer: 0 }]);
     expect(await noteOf(shop, saleId)).toBe(
-      "Anulada a las 12:00. Motivo: «Se arrepintió». Se devolvieron $ 12.000 en efectivo.",
+      "Anulada el 17/12 a las 12:00. Motivo: «Se arrepintió». Se devolvieron $ 12.000 en efectivo.",
     );
     expect((await paymentsOf(shop))[0]).toMatchObject({
       amount: 12_000,
@@ -94,7 +94,10 @@ describe("voiding a purchase on account already paid", () => {
     const send = () =>
       shop.app.request(
         "/api/sales/void",
-        postJson({ saleId, reason: "x" }, { "Idempotency-Key": "void-paid" }),
+        postJson(
+          { saleId, reason: "x", moneyBack: [{ method: "cash", amount: 12_000 }] },
+          { "Idempotency-Key": "void-paid" },
+        ),
       );
     expect([(await send()).status, (await send()).status, (await shop.voidSale(saleId)).status]).toEqual([
       200, 200, 409,
@@ -102,13 +105,32 @@ describe("voiding a purchase on account already paid", () => {
     expect(await refunds(shop)).toHaveLength(1);
   });
 
+  it("RF-VE-08: a payment since the window said it: nothing is voided nor given back", async () => {
+    const shop = await debtShop();
+    const saleId = await shop.buyOnPaper(wrench(1));
+    await shop.pay(5000);
+    const told = [{ method: "cash", amount: 5000 }];
+    await shop.pay(1000, "mp");
+    const refused = async (body: object) => {
+      const response = await shop.app.request("/api/sales/void", postJson({ saleId, reason: "x", ...body }));
+      return [response.status, ((await response.json()) as { code: string }).code];
+    };
+    expect(await refused({ moneyBack: told })).toEqual([409, "refund_changed"]);
+    // Not said at all, neither.
+    expect(await refused({})).toEqual([409, "refund_changed"]);
+    expect([await refunds(shop), await shop.debt(), await noteOf(shop, saleId)]).toEqual([[], 6000, null]);
+  });
+
   it("RF-US-15: without «Anular y devolver», nothing is voided, given back nor said", async () => {
     const shop = await debtShop();
     const saleId = await shop.buyOnPaper(wrench(1));
     await shop.pay(12_000);
     await holdOnly(shop.app, ["sales.view"]);
+    const send = async (action: string, body: object) =>
+      (await shop.app.request(`/api/sales/${action}`, postJson({ saleId, reason: "x", ...body }))).status;
     const asked = await shop.app.request(`/api/sales/accountPaid?saleId=${saleId}`);
-    const statuses = [(await shop.voidSale(saleId)).status, (await shop.bringBack(saleId, 0, 1)).status];
+    const lines = [{ lineId: "any", quantity: 1 }];
+    const statuses = [await send("void", {}), await send("return", { lines })];
     expect([...statuses, asked.status]).toEqual([403, 403, 403]);
     expect(await refunds(shop)).toEqual([]);
   });

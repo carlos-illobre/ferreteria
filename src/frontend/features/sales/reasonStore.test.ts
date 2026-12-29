@@ -1,7 +1,6 @@
 // The reason window of a void or a return in Ventas del día y caja (CU-10, RF-VE-08, RF-VE-07; ADR-0046 «Stores
 // del frontend»): the reason, how much of each product comes back and what is sent.
 import { describe, expect, it, vi } from "vitest";
-import { getAccountPaid } from "./mocks/api";
 import type { DaySale } from "@shared/sales/types";
 import type { ReasonKind } from "./createSales";
 import type { SalesStore } from "./SalesContext";
@@ -38,11 +37,19 @@ const drawn = async (): Promise<void> => {
 
 describe("the reason window (RF-VE-08)", () => {
   it("RF-VE-08: a void with a chip's reason goes in lowercase", async () => {
-    const { store, sale, reason } = await reasonOf("void", "v6");
+    const store = await loaded();
+    store.layer.value = { kind: "void", saleId: "v6" };
+    const sale = saleOf(store, "v6");
+    const reason = inScreen(store, () => useReason("void", sale));
     vi.spyOn(store, "voidSale");
     expect(reason.isReady).toBe(true);
     reason.confirm();
-    expect(store.voidSale).toHaveBeenCalledWith(sale, "se cobró mal", []);
+    // Tapped twice, once.
+    reason.confirm();
+    await drawn();
+    expect(store.voidSale).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ sale, reason: "se cobró mal", money: [] }),
+    );
     expect(store.layer.value).toBeNull();
   });
 
@@ -57,7 +64,10 @@ describe("the reason window (RF-VE-08)", () => {
     last().setOther("Lo pidió el dueño");
     await drawn();
     last().confirm();
-    expect(store.voidSale).toHaveBeenCalledWith(sale, "Lo pidió el dueño", []);
+    await drawn();
+    expect(store.voidSale).toHaveBeenCalledWith(
+      expect.objectContaining({ sale, reason: "Lo pidió el dueño" }),
+    );
   });
 
   it("RF-VE-08: a return offers one product whole; of several, one unit of the first", async () => {
@@ -79,11 +89,11 @@ describe("the reason window (RF-VE-08)", () => {
     const last = rendersOf(store, "return", saleOf(store, "v8"));
     await drawn();
     last().confirm();
-    expect(store.registerReturn).toHaveBeenCalledWith({
-      saleId: "v8",
-      reason: "se cobró mal",
-      lines: [{ lineId: "v8-0", quantity: 1 }],
-    });
+    await drawn();
+    expect(store.registerReturn).toHaveBeenCalledWith(
+      expect.objectContaining({ sale: saleOf(store, "v8"), reason: "se cobró mal" }),
+      [{ lineId: "v8-0", quantity: 1 }],
+    );
   });
 
   it("RF-VE-07: each product moves by its unit's step, up to what the customer has", async () => {
@@ -94,56 +104,5 @@ describe("the reason window (RF-VE-08)", () => {
     last().step(1, 1);
     await drawn();
     expect(last().back).toEqual([1.5, 1]);
-  });
-
-  // The sample purchase: $ 30.000 in cash, then $ 20.000 by Mercado Pago; the cable counts $ 3.200 a metre, the glue
-  // $ 7.000 each.
-  it("RF-VE-08: voiding a purchase on account says what to give back and by which means, once it is known", async () => {
-    const store = await loaded();
-    const last = rendersOf(store, "void", saleOf(store, "v8"));
-    expect([last().isReady, last().money.isLoading]).toEqual([false, true]);
-    await drawn();
-    expect(last().isReady).toBe(true);
-    expect(last().money.text).toBe(
-      "Hay que devolverle $ 30.000 en efectivo y $ 20.000 por Mercado Pago, de lo que ya pagó de esta compra.",
-    );
-    last().confirm();
-    expect(saleOf(store, "v8").voidNote).toBe(
-      "Anulada a las 19:05. Motivo: «se cobró mal». Se devolvieron $ 30.000 en efectivo y $ 20.000 por Mercado Pago.",
-    );
-  });
-
-  it("RF-VE-08: a return says what is given back as the products are picked; with none, nothing", async () => {
-    vi.mocked(getAccountPaid).mockResolvedValueOnce({
-      payments: [{ paymentId: "p1", method: "transfer", amount: 100_000 }],
-      worth: { "v8-0": 3200, "v8-1": 7000 },
-    });
-    const store = await loaded();
-    const last = rendersOf(store, "return", saleOf(store, "v8"));
-    await drawn();
-    expect(last().money.text).toBe(
-      "No hay que devolverle plata: lo que ya pagó cuenta para lo que se queda.",
-    );
-    last().step(1, 1);
-    await drawn();
-    // It keeps 24 m and 3: $ 97.800.
-    expect(last().money.text).toBe(
-      "Hay que devolverle $ 2.200 por transferencia, de lo que ya pagó de esta compra.",
-    );
-    last().step(1, -1);
-    await drawn();
-    last().step(0, -1);
-    await drawn();
-    last().step(0, -1);
-    await drawn();
-    expect([last().back, last().money.text]).toEqual([[0, 0], null]);
-  });
-
-  it("RF-VE-08: of a purchase on account nobody paid, there is nothing to give back", async () => {
-    vi.mocked(getAccountPaid).mockResolvedValueOnce({ payments: [], worth: {} });
-    const store = await loaded();
-    const last = rendersOf(store, "void", saleOf(store, "v8"));
-    await drawn();
-    expect(last()).toMatchObject({ isReady: true, money: { text: null, parts: [] } });
   });
 });

@@ -12,7 +12,11 @@ import { SaleDialog } from "./SaleDialog";
 const SaleLayer = ({ layer }: { layer: Extract<SalesLayer, { saleId: string }> }): JSX.Element | null => {
   const sale = useSales().day.value.sales.find(({ id }) => id === layer.saleId);
   if (!sale) return null;
-  return layer.kind === "sale" ? <SaleDialog sale={sale} /> : <ReasonDialog kind={layer.kind} sale={sale} />;
+  return layer.kind === "sale" ? (
+    <SaleDialog sale={sale} />
+  ) : (
+    <ReasonDialog kind={layer.kind} sale={sale} picked={layer.picked} />
+  );
 };
 
 const Layer = ({ layer }: { layer: SalesLayer }): JSX.Element => {

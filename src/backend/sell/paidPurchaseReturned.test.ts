@@ -1,6 +1,7 @@
 // RF-VE-08, RF-CC-04, RF-CC-05: part of a purchase on account the customer paid, in whole or in part, comes back: what was
 // paid above what the customer keeps is given back; and what the window says before confirming.
 import { describe, expect, it } from "vitest";
+import { postJson } from "@backend/app/postJson";
 import type { AccountPaid } from "@shared/sales/types";
 import { debtShop, type DebtShop } from "./debtShopFixtures";
 import { ids, line } from "./sellFixtures";
@@ -56,6 +57,22 @@ describe("returning part of a purchase on account already paid", () => {
     await shop.bringBack(saleId, 0, 1);
     expect((await shop.kept()).cash).toBeCloseTo(today, 1);
     expect(await shop.debt()).toBe(0);
+  });
+
+  it("RF-VE-08, RF-CC-04: a price that rose since the window said it: nothing comes back", async () => {
+    const shop = await debtShop();
+    const saleId = await shop.buyOnPaper(wrench(2));
+    await shop.pay(20_000);
+    const { id } = await shop.app.db
+      .selectFrom("sale_line")
+      .select("id")
+      .where("sale_id", "=", saleId)
+      .executeTakeFirstOrThrow();
+    await raise(shop, 1.5);
+    const back = { saleId, reason: "x", lines: [{ lineId: id, quantity: 1 }] };
+    const told = [{ method: "cash", amount: 8000 }];
+    const response = await shop.app.request("/api/sales/return", postJson({ ...back, moneyBack: told }));
+    expect([response.status, (await shop.kept()).cash, await shop.debt()]).toEqual([409, 20_000, 16_000]);
   });
 
   it("RF-VE-08: another purchase owed stays as it was", async () => {

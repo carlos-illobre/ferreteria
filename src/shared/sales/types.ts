@@ -32,6 +32,9 @@ export interface DaySale {
   total: number;
   // RF-VE-08: what was given back with its returns; the sale counts for its total minus this.
   returned: number;
+  // RF-VE-09: what the cash of its day keeps of it: less what was given back that same day; what is given back on a later
+  // day leaves the cash of that day. On account, nothing: it is owed.
+  inCash: number;
   paymentMethod: PaymentMethodId;
   invoiceType: InvoiceType;
   customer: string | null;
@@ -75,15 +78,27 @@ export interface CashClose {
   late: LateSales | null;
 }
 
+export interface MethodAmount {
+  paymentMethod: PaymentMethodId;
+  amount: number;
+}
+
 // amounts: how much with each payment method, of the ones that are counted.
 export interface LateSales {
   count: number;
-  amounts: { paymentMethod: PaymentMethodId; amount: number }[];
+  amounts: MethodAmount[];
 }
 
 export interface HourSales {
   hour: string;
   amount: number;
+}
+
+// RF-VE-09: the money of a day's cash besides its own sales, by payment method: what customers paid of their accounts, and
+// what was given back that day of the accounts and of the sales of other days.
+export interface CashMoves {
+  paid: MethodAmount[];
+  givenBack: MethodAmount[];
 }
 
 // The sales and the cash register of one day (RF-VE-12: today or another day).
@@ -92,6 +107,7 @@ export interface SalesDay {
   // «Jueves 10/12»; null for today.
   pastLabel: string | null;
   sales: DaySale[];
+  moves: CashMoves;
   opening: CashOpening | null;
   close: CashClose | null;
   hours: HourSales[];

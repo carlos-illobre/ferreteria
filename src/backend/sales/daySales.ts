@@ -1,10 +1,14 @@
 // RF-VE-12, RF-VE-05, RF-VE-08: the sales of one business day as the screen lists them, newest first and the
 // paper ones (without time) last: what was taken, what the customer still has after its returns, what the
-// returns gave back and, when voided, when, why and the money given back of what was paid on account.
+// returns gave back, what the cash of the day keeps of it and, when voided, when, why and the money given back of what was paid on account.
 import type { Kysely } from "kysely";
+import { businessDay } from "@backend/app/businessDay";
 import { shopClock } from "@backend/app/shopClock";
 import type { Database } from "@backend/db/schema";
+import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { givenBackText } from "@shared/sales/givenBackText";
+import { groupBy } from "@shared/arrays/groupBy";
+import { sumBy } from "@shared/arrays/sumBy";
 import type { DaySale, DaySaleItem, PaidPart } from "@shared/sales/types";
 import { saleSummary } from "./saleSummary";
 
@@ -41,9 +45,8 @@ const returnedRows = (db: Db, day: string) =>
     .selectFrom("sale_return as back")
     .innerJoin("sale", "sale.id", "back.sale_id")
     .select("back.sale_id")
-    .select((eb) => eb.fn.sum<number | string>("back.amount_cents").as("cents"))
+    .select(["back.amount_cents as cents", "back.day"])
     .where("sale.day", "=", day)
-    .groupBy("back.sale_id")
     .execute();
 
 // What a void gave back of what was paid on account: written at the same instant.
@@ -67,12 +70,29 @@ const itemOf = (line: LineRow, kept: boolean): DaySaleItem => ({
   unit: line.unit,
 });
 
+const isVoidedOn = ({ voided_at }: SaleRow, day: string): boolean =>
+  voided_at !== null && businessDay(new Date(voided_at)) === day;
+
+// RF-VE-09: nothing on account (it is owed) nor once it was voided that same day; else the total less what came back that day.
+const inCashOf = (sale: SaleRow, day: string, back: { cents: number; day: string }[]): number => {
+  if (sale.payment_method === "account" || isVoidedOn(sale, day)) return 0;
+  const sameDay = back.filter((each) => each.day === day);
+  return (sale.total_cents - sumBy(sameDay, ({ cents }) => cents)) / 100;
+};
+
+// «a las 12:00» the day it was sold; «el 17/12 a las 12:00» another day.
+const voidedWhen = (at: Date, day: string): string => {
+  const voidDay = businessDay(at);
+  return `${voidDay === day ? "" : `el ${dayMonth(voidDay)} `}a las ${shopClock(at)}`;
+};
+
 const voidNoteOf = (
   { voided_at, void_reason }: SaleRow,
+  day: string,
   money: Pick<PaidPart, "method" | "amount">[],
 ): string | null => {
   if (voided_at === null) return null;
-  const note = `Anulada a las ${shopClock(new Date(voided_at))}. Motivo: «${void_reason}».`;
+  const note = `Anulada ${voidedWhen(new Date(voided_at), day)}. Motivo: «${void_reason}».`;
   return money.length ? `${note} Se devolvieron ${givenBackText(money)}.` : note;
 };
 
@@ -83,10 +103,11 @@ export const daySales = async (db: Db, day: string): Promise<DaySale[]> => {
     returnedRows(db, day),
     voidRefundRows(db, day),
   ]);
-  const returned = new Map(returns.map(({ sale_id, cents }) => [sale_id, Number(cents) / 100]));
+  const returned = groupBy(returns, ({ sale_id }) => sale_id);
   // Paper sales have no time: the newest first, then them.
   const ordered = [...sales.filter((sale) => sale.sold_at), ...sales.filter((sale) => !sale.sold_at)];
   return ordered.map((sale) => {
+    const back = returned.get(sale.id) ?? [];
     const own = lines.filter((line) => line.sale_id === sale.id);
     const money = refunds
       .filter(({ sale_id }) => sale_id === sale.id)
@@ -95,8 +116,12 @@ export const daySales = async (db: Db, day: string): Promise<DaySale[]> => {
       ...{ id: sale.id, time: sale.sold_at && shopClock(new Date(sale.sold_at)) },
       ...{ summary: saleSummary(own.map((line) => itemOf(line, false))) },
       ...{ items: own.map((line) => itemOf(line, true)), total: sale.total_cents / 100 },
-      ...{ returned: returned.get(sale.id) ?? 0, paymentMethod: sale.payment_method },
-      ...{ invoiceType: sale.invoice_type, customer: sale.customer, voidNote: voidNoteOf(sale, money) },
+      ...{
+        returned: sumBy(back, ({ cents }) => cents) / 100,
+        inCash: inCashOf(sale, day, back),
+        paymentMethod: sale.payment_method,
+      },
+      ...{ invoiceType: sale.invoice_type, customer: sale.customer, voidNote: voidNoteOf(sale, day, money) },
     };
   });
 };

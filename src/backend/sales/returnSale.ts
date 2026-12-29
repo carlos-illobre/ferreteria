@@ -106,7 +106,7 @@ export const returnSale = async (c: Context<AppEnv>, wanted: ReturnSale): Promis
       })
       .execute();
     await giveBack(trx, returned, { returnId, userId, now });
-    await giveMoneyBack(trx, money, { saleId: wanted.saleId, now });
+    await giveMoneyBack(trx, money, { saleId: wanted.saleId, told: wanted.moneyBack, now });
     await settleReturned(trx, { id: wanted.saleId, customerId: sale.customer_id });
     return { sale, returned };
   });

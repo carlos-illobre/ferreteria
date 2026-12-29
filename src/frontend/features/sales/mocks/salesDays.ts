@@ -27,6 +27,7 @@ const closedFine: CashClose = { time: "19:05", by: "Usuario de prueba", differen
 // Today: the cash register open since 08:30, with sales.
 export const todayNormal: SalesDay = {
   ...{ date: today, pastLabel: null, sales: todaySales, opening, close: null },
+  moves: { paid: [], givenBack: [] },
   ...{ hours, busiest: "16 a 19 h" },
 };
 
@@ -44,6 +45,13 @@ export const pastDay = (date: string, pastLabel: string): SalesDay => ({
       ],
     },
   },
+  // RF-VE-09: a payment of an account, and a sale of the day before given back.
+  moves: {
+    paid: [{ paymentMethod: "cash", amount: 12_000 }],
+    givenBack: [{ paymentMethod: "mp", amount: 5000 }],
+  },
   ...{ date, pastLabel },
-  sales: todaySales.slice(2).map((sale) => ({ ...sale, voidNote: null })),
+  sales: todaySales
+    .slice(2)
+    .map((sale) => ({ ...sale, voidNote: null, inCash: sale.paymentMethod === "account" ? 0 : sale.total })),
 });

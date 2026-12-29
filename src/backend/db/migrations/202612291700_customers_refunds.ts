@@ -1,5 +1,5 @@
-// RF-VE-08: what is given back of a payment when an account sale it paid is voided or returned, by business day. It
-// adds a table (ADR-0021 §3).
+// RF-VE-08: what is given back of a payment when an account sale it paid is voided or returned, by business day; and
+// RF-VE-09, finding the sales voided on a day, whose money leaves its cash. It adds a table and an index (ADR-0021 §3).
 import type { Kysely } from "kysely";
 import { strictTable } from "../dialect";
 
@@ -18,4 +18,5 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
     .execute();
   for (const column of ["payment_id", "sale_id", "day"])
     await db.schema.createIndex(`account_refund_${column}`).on("account_refund").column(column).execute();
+  await db.schema.createIndex("sale_voided_at").on("sale").column("voided_at").execute();
 };
