@@ -43,12 +43,13 @@ describe("shownMenu", () => {
     expect(shown()).toEqual(["settings"]);
   });
 
-  it("RF-US-24: con todos los permisos, el menú entero, con las mismas secciones", async () => {
+  it("RF-US-24: con todos los permisos, el menú entero (sin lo que todavía no se muestra), con las mismas secciones", async () => {
     const { menu } = await import("./menu");
     const { menuScreens } = await import("./menuScreens");
+    const listed = menu.filter(({ isUnlisted }) => !isUnlisted);
     myPermissions.value = new Set(menu.flatMap(menuScreens).flatMap(({ permissions }) => permissions));
-    expect(shownMenu()).toEqual(menu);
+    expect(shownMenu()).toEqual(listed);
     myPermissions.value = null;
-    expect(shownMenu()).toEqual(menu);
+    expect(shownMenu()).toEqual(listed);
   });
 });

@@ -24,7 +24,7 @@ export const reportsApp = async (): Promise<ReportsApp> => {
     ...app,
     screen: async () => (await app.request("/api/reports/reports")).json() as Promise<ReportsData>,
     add: async (table, rows) => {
-      await app.db.insertInto(table).values(rows).execute();
+      if (rows.length) await app.db.insertInto(table).values(rows).execute();
     },
   };
 };

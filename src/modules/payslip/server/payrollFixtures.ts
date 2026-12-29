@@ -13,7 +13,8 @@ import { saveBusiness } from "./saveBusiness";
 import { saveEmployee } from "./saveEmployee";
 import { saveScale } from "./saveScale";
 import { saveSetting } from "./saveSetting";
-import { agreementId, type PayslipMigration, type PayslipTables } from "./tables";
+import { agreementId } from "../shared/agreementId";
+import type { PayslipMigration, PayslipTables } from "./tables";
 
 const migrations = import.meta.glob<PayslipMigration>(["../migrations/*.ts", "!**/*.test.ts"], {
   eager: true,
@@ -43,6 +44,8 @@ export const refusal = async (operation: Promise<unknown>): Promise<string> => {
 export const business = {
   ...{ legalName: "Comercio de Prueba S.R.L.", tradeName: "El Tornillo Contento" },
   ...{ taxId: "30-00000001-5", address: "Calle Inventada 123, Ciudad de Ejemplo" },
+  paymentPlace: "Acreditación en cuenta sueldo, Banco de Prueba",
+  firstMonth: "2026-12",
 };
 export const employee = {
   ...{ businessId: "shop", file: "001", name: "Ejemplo, Ana", taxId: "27-00000001-4" },
@@ -76,9 +79,18 @@ export const payrollDb = async ({ isSettled = false } = {}): Promise<Kysely<Pays
 };
 
 const news: MonthNews = {
-  ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
+  ...{
+    absences: 0,
+    extraMinutes50: 0,
+    extraMinutes100: 0,
+    minutesAboveDay: 0,
+    holidays: 0,
+    holidaysOff: 0,
+    vacationDays: 0,
+  },
 };
-export const inDecember = { month: "2026-12", news };
+// Its yearly bonus says «No corresponde».
+export const inDecember = { month: "2026-12", news, amounts: { bonus: 0 } };
 
 // Whoever writes may say where receipts go.
 export const requireMail = (): void => undefined;

@@ -11,5 +11,8 @@ export const preferencesSchema = v.object({
   colorMode: v.nullable(v.picklist(["light", "dark"])),
 });
 
+// RF-SC-02: «Seguir vendiendo sin internet», on the person's computers.
+export const offlineChoiceSchema = v.object({ isOn: v.boolean() });
+
 // RF-TE-26, RF-TE-35: every key the person changed, the whole list each time (ADR-0058 §5).
 export const shortcutsSchema = v.object({ choices: choicesSchema });

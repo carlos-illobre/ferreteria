@@ -26,6 +26,9 @@ const wallOf = (instant: number): number => {
 // The ISO day of an instant in Argentina.
 const dayOf = (instant: Date): string => new Date(wallOf(instant.getTime())).toISOString().slice(0, 10);
 
+// Its time there, «09:12».
+const clockOf = (instant: Date): string => new Date(wallOf(instant.getTime())).toISOString().slice(11, 16);
+
 // Monday = 0 … Sunday = 6, as the hours list them.
 const weekdayOf = (day: string): number => (dateOf(day).getUTCDay() + 6) % 7;
 
@@ -35,4 +38,4 @@ const instantOf = (day: string, minute: number): Date => {
   return new Date(guess - (wallOf(guess) - guess));
 };
 
-export const shopTime = { dayOf, weekdayOf, instantOf };
+export const shopTime = { dayOf, clockOf, weekdayOf, instantOf };

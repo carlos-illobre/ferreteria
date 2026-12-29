@@ -71,6 +71,14 @@ export interface CashClose {
   time: string;
   by: string;
   differences: CashDifference[];
+  // CU-25: what was sold before it was closed and arrived later, so what was counted could not have it; null: nothing.
+  late: LateSales | null;
+}
+
+// amounts: how much with each payment method, of the ones that are counted.
+export interface LateSales {
+  count: number;
+  amounts: { paymentMethod: PaymentMethodId; amount: number }[];
 }
 
 export interface HourSales {

@@ -10,10 +10,14 @@ import { SalesPhone } from "./components/SalesPhone";
 import { createSales } from "./createSales";
 import { SalesContext, type SalesStore } from "./SalesContext";
 import { salesActions } from "./salesActions";
+import { takeDayToShow } from "./takeDayToShow";
 
 const loadSales = async (): Promise<SalesStore> => {
   const sales = createSales(await getSalesData());
-  return { ...sales, ...salesActions(sales) };
+  const store = { ...sales, ...salesActions(sales) };
+  const day = takeDayToShow();
+  if (day) await store.showDay(day);
+  return store;
 };
 
 // Ventas del día y caja: what was sold today (or another day), voids and returns, paper sales, and

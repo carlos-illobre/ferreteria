@@ -61,6 +61,10 @@ const sales: ParamBlock[] = [
     ["step2", "Litro", "l"],
   ]),
   value("paperDays", "Ventas en papel hasta", { unit: "días", desc: "Cuántos días atrás se pueden cargar" }),
+  value("offlineHours", "Vender sin internet hasta", {
+    unit: "horas",
+    desc: "Desde la última vez que hubo internet. Entre 1 y 24",
+  }),
 ];
 
 const stock: ParamBlock[] = [

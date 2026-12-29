@@ -3,6 +3,7 @@
 // without network Ingreso opens, never the browser's error page.
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { e2eNoRolesToken, e2eToken } from "./e2eSession";
+import { ownNetwork } from "./ownNetwork";
 import { nextCode, phoneWithFingerprint } from "./phoneFingerprint";
 import { signedIn, signedInAtRest } from "./signedIn";
 
@@ -51,6 +52,7 @@ test("S11 NEW-22: «Salir» carga la página de nuevo en todas las pestañas, co
   page,
   context,
 }) => {
+  await ownNetwork(context);
   await keepSession(context);
   await signedIn(page, "/sell", e2eToken);
   const other = await context.newPage();
@@ -76,6 +78,7 @@ test("S11 NEW-22: lo que se dejó escrito en el ingreso tampoco sigue cuando alg
   page,
   browser,
 }) => {
+  await ownNetwork(page.context());
   const code = nextCode(page);
   await page.goto("/");
   await expect(page.getByRole("img", { name: "Código para entrar" })).toBeVisible();
@@ -90,6 +93,7 @@ test("S11 NEW-22: si entra otra cuenta sobre la sesión vencida, la página se c
   page,
   browser,
 }) => {
+  await ownNetwork(page.context());
   await signedInAtRest(page, "/settings", e2eNoRolesToken);
   await page.getByText("Cómo se ve").waitFor();
   await plant(page);

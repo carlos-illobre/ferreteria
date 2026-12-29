@@ -3505,8 +3505,8 @@ otras etapas ([análisis §11](../analisis/sin-internet.md#11-etapas)) se planif
 - Cada prueba cita el RF, CU o sección del ADR de su tarjeta y se escribe antes que el código. La cobertura queda en 100 %.
 - **Nada que deje una venta en el dispositivo llega a `main` antes** de que el *service worker* compruebe los archivos que
   sirve (ADR-0060 §11).
-- **La función queda apagada hasta SC7:** la enciende la preferencia, y la preferencia recién existe ahí. Hasta entonces,
-  cobrar es lo de hoy.
+- **La función queda apagada para todos hasta que se cierre S13:** solo la tiene el build con `VITE_OFFLINE=1`, y ningún
+  build publicado lo lleva. Hasta entonces, cobrar es lo de hoy.
 - **Una tarjeta puede ir en más de un PR chico,** en fila.
 - **El módulo no sabe nada de Ferrebress** (RF-SC-31).
 - **El aspecto está aprobado** (`docs/ux/lineamientos.md`, «Sin internet»). Lo que se vea distinto frena antes del PR.
@@ -3573,7 +3573,7 @@ graph LR
   después de «Salir» no abre nada.
 - **Tiene que garantizar:** el tope de horas en el dispositivo es una cortesía: el servidor vuelve a decidir todo.
 
-**SC6 · Cobrar por el camino nuevo y mandar** (RF-SC-07, RF-SC-08, RF-SC-13, RF-SC-14, RF-SC-34; ADR-0060 §1 y §4) — M · pendiente
+**SC6 · Cobrar por el camino nuevo y mandar** (RF-SC-07, RF-SC-08, RF-SC-11, RF-SC-13, RF-SC-34; ADR-0060 §1 y §4) — M · hecha
 - **Depende de:** SC5.
 - **Dueña de:** «Cobrar» en `features/sell/actions/`, cuándo se manda y el catálogo al día después de mandar.
 - **Pruebas, de punta a punta:** la respuesta que se pierde; el navegador matado después de «Cobrado»; dos pestañas;
@@ -3587,13 +3587,16 @@ graph LR
   - Lo guardado se cuenta por número de venta: la misma, contestada dos veces, es una.
   - No se enciende hasta que estén en `main` la reparación de la página guardada y la recarga al salir.
 
-**SC7 · Lo que se ve, y encenderla** (RF-SC-02, RF-SC-03, RF-SC-12, RF-SC-20, RF-SC-23, RF-SC-24, RF-SC-26, RF-SC-33 a RF-SC-35; ADR-0060 §10) — M · pendiente
+**SC7 · Lo que se ve, y la preferencia** (RF-SC-02, RF-SC-03, RF-SC-12, RF-SC-14, RF-SC-20, RF-SC-23, RF-SC-24, RF-SC-26, RF-SC-33 a RF-SC-35; ADR-0060 §10) — M · hecha
 - **Depende de:** SC4 y SC6.
 - **Dueña de:** la preferencia y su tarjeta en Configuración, las franjas, la lista de guardadas, «Salir», el ingreso,
   escanear, lo que se apaga en un corte y el texto de Privacidad, que aprueba el responsable.
 - **Tiene que garantizar:** lo que no se pudo leer y lo que se salteó se ve en la lista, en «Salir» y al cerrar la caja;
   mientras quede algo, nunca «todo guardado». «Se guardaron N ventas» se dice una sola vez, aunque varios lo hayan pedido.
   Una que no se puede leer se saca como dice RF-SC-36, con las capturas aprobadas. Un texto que no esté en las capturas aprobadas frena para el responsable.
+- **Dónde está cada cosa:** la preferencia y las horas llegan con la cuenta (`GET /api/login/account`, `offline`) y
+  `offlineSwitch` las recuerda en el dispositivo; `offlineBand` y `entryBand` dicen qué franja va en cada momento;
+  `keptHere`, lo que espera; `offlineNews`, lo que pasó con lo que se mandó.
 - **Pruebas:** visuales de las capturas aprobadas; de punta a punta, un corte entero de CU-25, con el cierre y el otro día.
 
 **S13 · Auditoría de seguridad de sin internet** (Constitución 2.4.4) — S · pendiente
@@ -3605,13 +3608,18 @@ graph LR
   - **pantallas:** quien se sienta en ese navegador antes, durante y después; la llave en pestañas duplicadas o restauradas;
     «Salir»; lo que queda en el dispositivo.
   Hallazgos `SRV-n` y `UI-n`, con gravedad y cómo reproducirlos.
+- **Nunca se apaga publicando un build sin `VITE_OFFLINE`:** ese build no manda ni muestra lo que las computadoras ya
+  guardaron, y esas ventas quedarían trabadas sin que nadie lo vea. Se apaga con su preferencia en Configuración, que deja de
+  guardar cosas nuevas y manda lo que hay (RF-SC-03).
+- **Para encenderla,** con la auditoría cerrada: `VITE_OFFLINE=1` en el build publicado, la fecha de Privacidad y el tope
+  propio en `pnpm size` (ADR-0060 §9).
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
   aceptó de forma explícita. **Además, a mano y en el local:** lo de [análisis §12](../analisis/sin-internet.md#12-qué-probar-en-el-local-antes-de-construir)
   y una hora con internet cortado.
 
 ### Ampliación: recibos de sueldo y correo del negocio
 
-Pedida por el responsable (CU-26, RF-RS-01 a RF-RS-63, [ADR-0061](../adr/0061-recibos-de-sueldo.md); CU-28, RF-CR-01 a
+Pedida por el responsable (CU-26, RF-RS-01 a RF-RS-66, [ADR-0061](../adr/0061-recibos-de-sueldo.md); CU-28, RF-CR-01 a
 RF-CR-14, [ADR-0062](../adr/0062-correo-del-negocio.md)). Sigue el proceso de una ampliación (Constitución 2.4): análisis,
 diseño y aspecto aprobados.
 
@@ -3621,7 +3629,7 @@ diseño y aspecto aprobados.
   convenio, solo lo publicado.
 - **Cada valor de una norma o de un acuerdo lleva desde cuándo rige y de dónde sale.** Uno sin fuente no entra.
 - **El aspecto está aprobado** (`docs/ux/lineamientos.md`, «Recibos de sueldo»). Lo que se vea distinto frena antes del PR.
-- La sección no aparece en el menú hasta RS11, y nadie recibe sus permisos hasta que S14 está cerrada.
+- La sección no aparece en el menú, y nadie recibe sus permisos, hasta que S14 está cerrada.
 
 ```mermaid
 graph LR
@@ -3683,7 +3691,7 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **Pruebas:** cada dato sin confirmar frena; un cambio con su mes no toca lo emitido; dos personas a la vez; un CUIL con el
   dígito mal.
 
-**RS7 · Los recibos y sus estados** (RF-RS-11 a RF-RS-13, RF-RS-25 a RF-RS-31, RF-RS-44, RF-RS-51; ADR-0061 §4) — L · pendiente
+**RS7 · Los recibos y sus estados** (RF-RS-11 a RF-RS-13, RF-RS-25 a RF-RS-31, RF-RS-44, RF-RS-51, RF-RS-66; ADR-0061 §4) — L · hecha
 - **Depende de:** RS6.
 - **Dueña de:** la tabla de recibos, los pasos de borrador a anulado, el número, la foto de lo emitido y la firma.
 - **Le pasa a RS6** el primer mes abierto (`openFrom`): el siguiente al **último** emitido, nunca el primer hueco; para un dato del
@@ -3691,9 +3699,8 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **Pruebas:** cada paso que no corresponde se rechaza; dos emisiones a la vez dan un solo recibo vigente y números seguidos;
   la fecha la pone el servidor; un emitido no cambia al cambiar lo demás; el PDF que falla no emite.
 
-**RS8 · Rutas, permisos y actividad** (RF-RS-41, RF-RS-45, RF-RS-46, RF-RS-48 a RF-RS-50, RF-RS-52; ADR-0061 §7) — L · en curso
-- **Está hecho** lo de los datos: comercios, empleados, escala y lo que completa el contador, con los tres permisos. **Falta** lo de
-  los recibos.
+**RS8 · Rutas, permisos y actividad** (RF-RS-41, RF-RS-45, RF-RS-46, RF-RS-48 a RF-RS-50, RF-RS-52; ADR-0061 §7) — L · hecha
+- **Están en RS11:** el aviso de «Copias de seguridad» (RF-RS-50) y lo de Privacidad (RF-RS-52).
 - **Depende de:** RS5 y RS7 (lo de los datos, solo de RS6).
 - **Dueña de:** `src/backend/payslips/`, los tres permisos (también en `permisos.md`), los tipos de Actividad con lo
   personal tapado, las copias (`backup/tableKinds`), el aviso de «Copias de seguridad» y Privacidad.
@@ -3701,19 +3708,24 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
   permisos solo; ni un importe ni un CUIL en Actividad, registros o anomalías; una copia restaurada trae recibos y PDF.
 - **Cambio visible:** Roles y «Copias de seguridad», como en lo aprobado.
 
-**RS9 · Empleados, Comercio y Escala** (RF-RS-01, RF-RS-07 a RF-RS-11, RF-RS-21, RF-RS-56, RF-RS-59) — L · pendiente
+**RS9 · Empleados, Comercio y Escala** (RF-RS-01, RF-RS-07 a RF-RS-11, RF-RS-21, RF-RS-56, RF-RS-59) — L · hecha
 - **Depende de:** RS8.
 - **Dueña de:** las tres pestañas y elegir la categoría, en computadora y celular.
 - **Pruebas:** visuales de lo aprobado; de punta a punta, cargar un comercio con su logo y un empleado.
 
-**RS10 · El recibo del mes y el contador** (RF-RS-02, RF-RS-03, RF-RS-13, RF-RS-16, RF-RS-24 a RF-RS-27, RF-RS-60 a RF-RS-62) — L · pendiente
+**RS10 · El recibo del mes y el contador** (RF-RS-02, RF-RS-03, RF-RS-13, RF-RS-16, RF-RS-24 a RF-RS-27, RF-RS-60 a RF-RS-62) — L · hecha
 - **Depende de:** RS9.
 - **Dueña de:** el borrador, «Qué pasó en el mes», lo que falta completar, corregir y aprobar.
 - **Pruebas:** visuales; de punta a punta, dos cuentas: una prepara y la otra completa, corrige y aprueba.
 
-**RS11 · Emitir, imprimir, firmar, anular y el historial** (RF-RS-28 a RF-RS-31, RF-RS-41, RF-RS-43, RF-RS-44, RF-RS-47, RF-RS-49) — L · pendiente
+**RS11 · Emitir, imprimir, firmar, anular y el historial** (RF-RS-28 a RF-RS-31, RF-RS-41, RF-RS-43, RF-RS-44, RF-RS-47, RF-RS-49) — L · hecha
 - **Depende de:** RS10.
-- **Dueña de:** el recibo emitido, sus ventanas, el historial, los importes ocultos al abrir, la entrada del menú y sus letras.
+- **Dueña de:** el recibo emitido, sus ventanas, el historial, los importes ocultos al abrir, el aviso de «Copias de seguridad» y
+  lo de Privacidad.
+- **El aviso y Privacidad se ven solos cuando la sección se abre** (`shared/roles/isPayrollOpen.ts`): antes contarían datos que nadie puede
+  cargar.
+- **Queda para RS12:** «Mandar por correo», la columna del correo del historial, a quién avisarle al anular uno ya mandado, y en Privacidad
+  que Google los transporta.
 - **Pruebas:** visuales; de punta a punta hasta «Firmado» y hasta «Anulado» con su reemplazo; imprimir en el celular, probado a
   mano.
 
@@ -3728,26 +3740,32 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
   - **cuentas:** otro agente calcula a mano, desde las normas, un caso por concepto y los compara.
   Hallazgos `SRV-n`, `UI-n` y `CTA-n`, con gravedad y cómo reproducirlos.
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
-  aceptó de forma explícita. Recién ahí se dan los permisos.
+  aceptó de forma explícita. Recién ahí se abre la sección y se dan los permisos.
+- **Abrir la sección:** sacar `isUnlisted` de `app/payrollSection.ts` y el nombre de `shared/roles/comingGroups.ts`; poner la fecha del día en
+  `features/privacy/components/PrivacyText.tsx` y renovar las capturas de Roles, «Copias de seguridad», Privacidad y Claves de servicios (la fila
+  «Gmail del negocio», con sus estados en `?gmail=`).
 
 #### Etapa 2 — El correo
 
-**CR1 · La sonda** (ADR-0062 §7) — S · pendiente
+**CR1 · La sonda** (ADR-0062 §7) — S · en curso
 - **Depende de:** — (del responsable: A17).
 - **Dueña de:** `tools/mail-probe/` y sus resultados en `docs/analisis/`.
+- **La sonda está hecha;** falta correrla con el Gmail del negocio (A17, [paso a paso](../../tools/mail-probe/README.md)) y escribir los resultados.
 - **Listo cuando:** se sabe si el modo personal sirve, si solo se puede enviar, si el permiso dura más de 7 días y qué pasa al
   cambiar la contraseña y al revocar; y que ni el ingreso ni las copias se enteran.
 
-**CR2 · El módulo de correo** (RF-CR-02, RF-CR-03, RF-CR-06 a RF-CR-12; ADR-0062 §1, §3 a §5) — M · pendiente
+**CR2 · El módulo de correo** (RF-CR-02, RF-CR-03, RF-CR-06 a RF-CR-12; ADR-0062 §1, §3 a §5) — M · hecha
 - **Depende de:** CR1.
 - **Dueña de:** `src/modules/mailer/` con su README, su tabla y su tope.
 - **Pruebas:** con un Gmail de mentira: contesta, rechaza, tarda, corta; encabezados metidos en un nombre; dos toques; reinicio
   en el medio; **fuera de producción, ningún pedido a Google**, tampoco sin saber el ambiente.
 
-**CR3 · Conectar el Gmail del negocio** (RF-CR-01, RF-CR-04, RF-CR-05, RF-CR-13, RF-CR-14; ADR-0062 §2 y §6) — M · pendiente
+**CR3 · Conectar el Gmail del negocio** (RF-CR-01, RF-CR-04, RF-CR-05, RF-CR-13, RF-CR-14; ADR-0062 §2 y §6) — M · hecha
 - **Depende de:** CR2.
 - **Dueña de:** la conexión, su fila en «Claves de servicios», el correo de prueba, la anomalía, Actividad y Privacidad.
 - **Pruebas:** la ida y la vuelta atadas a la sesión; desconectar y perder el permiso sin tocar las copias.
+- **La fila se ve sola cuando la sección se abre** (`shared/roles/isPayrollOpen.ts`): su primer uso son los recibos.
+- **Queda para RS12:** lo de Privacidad (RF-CR-14), porque hasta entonces ningún correo lleva datos de nadie.
 
 **RS12 · Mandar el recibo** (RF-RS-36 a RF-RS-40, RF-RS-42; ADR-0061 §5) — S · pendiente
 - **Depende de:** S14 y CR3.
@@ -3766,6 +3784,10 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 **RS13 · Vacaciones y aguinaldo** (RF-RS-15) — L · pendiente
 - **Depende de:** S14.
 - **Dueña de:** los días por antigüedad, su pago, las dos cuotas y el ajuste de diciembre.
+- **Ya está** (S14): los renglones, cuándo se piden, sus descuentos y contribuciones, y los topes del aguinaldo por los días del semestre
+  (`commerceOnce.ts`, `semesterDays.ts`, `baseOf.ts`). El importe lo escribe el contador.
+- **Falta:** proponer ese importe en lugar de pedirlo; si el adelanto de vacaciones va con límites aparte (Decreto 433/94, reglamentación del
+  art. 9, punto 1); la obra social del aguinaldo con jornada parcial.
 - **Pruebas:** casos a mano por cada escalón y por medio semestre. Su auditoría de cuentas, como en S14.
 
 #### Etapa 4 — Firma (opcional)
@@ -3793,7 +3815,7 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 | A14 | En Roles, dar «Ver procesos», «Cambiar procesos» y «Borrar procesos» a los roles que correspondan: ningún rol los tiene al empezar (RF-PN-12, RF-US-32) | W9 (en el servidor; no frena nada) |
 | A15 | Cuando exista el servidor de producción ([guía, «Preproducción»](../../deploy/oracle/README.md)): crear el subdominio de preproducción; un proyecto de Google Cloud propio con su cliente del ingreso publicado, la vuelta `https://<subdominio de preproducción>/api/login/google/callback` y **sin** «Google Drive API»; en la máquina de producción, un segundo clon y el instalador con `--ambiente preproduccion --commit <el commit de producción>`; cargar en su `env` el cliente, `OWNER_EMAIL` y `CONTACT_EMAIL`; traer la primera copia de producción con `bajar` y `desde-archivo` | Y2 (en el servidor; no frena nada) |
 | A16 | Al lanzar producción: cambiar `majorVersion` de `0` a `1` en `src/shared/app-version.ts`, así las páginas dicen `v1.<número>` (RF-GE-12, ADR-0041 §6) | El lanzamiento de producción |
-| A17 | Crear el Gmail del negocio, con la verificación en dos pasos, y con esa cuenta un proyecto de Google Cloud en modo personal con la vuelta que dice la sonda (CU-28) | CR1 |
+| A17 | Crear el Gmail del negocio, con la verificación en dos pasos, y con esa cuenta un proyecto de Google Cloud en modo personal ([paso a paso](../../tools/mail-probe/README.md)); correr la sonda; después, cargar sus dos claves en «Claves de servicios» y conectar (CU-28) | CR1 |
 | A18 | Repasar con el contador la lista del [análisis](../analisis/recibos-de-sueldo.md) (§2 y lo marcado «contador»); que el contador apruebe los casos de referencia | El primer recibo verdadero (no frena la construcción) |
 | A19 | En Roles, armar el rol «Contador» con «Revisar sueldos» y dar los otros dos permisos a quien elija; autorizar el correo del contador (RF-RS-45) | S14 cerrada |
 

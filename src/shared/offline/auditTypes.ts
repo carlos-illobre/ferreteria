@@ -20,4 +20,15 @@ export const auditTypes: readonly AuditTypeDeclaration[] = [
     icon: "circle-help",
     tone: "plain",
   },
+  // RF-SC-25, RF-SC-36: what never goes in, taken out of the device.
+  {
+    id: "offline.discarded",
+    text: ({ counts }) =>
+      counts["closedAccount"]
+        ? "Sacó de la compu ventas guardadas de una cuenta quitada"
+        : "Sacó de la compu ventas guardadas que no se podían leer",
+    group,
+    icon: "circle-alert",
+    tone: "plain",
+  },
 ];

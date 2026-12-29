@@ -22,7 +22,7 @@
       border-color 160ms var(--ease),
       background 160ms var(--ease);
   }
-  .pick:hover {
+  .pick:not(:disabled):hover {
     border-color: var(--brand);
     background: var(--brand-soft);
   }

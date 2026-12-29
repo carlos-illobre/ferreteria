@@ -14,7 +14,12 @@ const facts = { startedOn: "2021-12-01" };
 // What has no proposal, with invented amounts.
 export const answers = {
   ...{ collectsMoney: false, dressesWindows: false, drivesFar: false },
-  ...{ certificate: true, payroll: 1, workRisk: { rate: 300, cents: 176500 } },
+  ...{
+    certificate: true,
+    depositBank: "Banco de Prueba",
+    payroll: 1,
+    workRisk: { rate: 300, cents: 176500 },
+  },
   ...{ retirementRate: 160, agreementLife: 600000, incomeTaxFrom: 350_000_000, healthInsurer: "OSECAC" },
 } satisfies Partial<Contents>;
 
@@ -49,18 +54,29 @@ export const recordWith = (
   const changed = new Set([...rows.map(({ setting }) => setting), ...without]);
   return {
     employee: { startedOn: facts.startedOn, leftOn: null },
+    staff: { people: [{ startedOn: facts.startedOn, leftOn: null }], openFrom: null },
     rows: [...allRows.filter(({ setting }) => !changed.has(setting)), ...rows],
     scales: [{ version: 1, content: factoryScale }],
   };
 };
 
 export const noNews: MonthNews = {
-  ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
+  ...{
+    absences: 0,
+    extraMinutes50: 0,
+    extraMinutes100: 0,
+    minutesAboveDay: 0,
+    holidays: 0,
+    holidaysOff: 0,
+    vacationDays: 0,
+  },
 };
+// December's yearly bonus does not apply, unless a test writes it.
+export const noBonus = { bonus: 0 };
 export const settleWith = (record: PayrollRecord, asked: Partial<AskedMonth>): SettledMonth =>
-  settleMonth(record, { month: december, news: noNews, ...asked });
+  settleMonth(record, { month: december, news: noNews, ...asked, amounts: { ...noBonus, ...asked.amounts } });
 export const settle = (record: PayrollRecord, month: Month = december): SettledMonth =>
-  settleMonth(record, { month, news: noNews });
+  settleMonth(record, { month, news: noNews, amounts: noBonus });
 export const pendingOf = (record: PayrollRecord, month?: Month): string[] =>
   settle(record, month).pending.map(({ setting, state }) => `${setting}: ${state}`);
 export const totalsIn = (record: PayrollRecord, month?: Month): ReturnType<typeof totalsOf> =>

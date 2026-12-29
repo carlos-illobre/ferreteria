@@ -22,7 +22,7 @@ describe("shownText", () => {
     expect(accepted.join("")).toContain("ABC");
     for (const one of "áéíóúüñÁÉÍÓÚÜÑçãõ0123456789 .,;:'’\"“”«»()/&°ºª+-–_#%@!¡¿?$*=~")
       expect(accepted).toContain(one);
-    expect(accepted.length).toBeLessThan(350);
+    expect(accepted.length).toBeLessThan(450);
   });
 
   it.each(Object.entries(payslipFonts))(

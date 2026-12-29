@@ -6,7 +6,7 @@ import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { useNavigate } from "@lib/router/useNavigate";
 import { MiniStat } from "@modules/ui-kit/client/ui/index";
 import type { PermissionId } from "@modules/access/shared/types";
-import { anomalySeers } from "@shared/anomalies/anomalyCatalog";
+import { anomalySeers } from "@shared/anomalies/anomalySeers";
 import { grossMargin } from "@shared/reports/grossMargin";
 import { useReports } from "../useReports";
 import styles from "./BusinessPanel.module.css";

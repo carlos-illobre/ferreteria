@@ -15,7 +15,13 @@ const keepOne = async ({ db }: CopyBench): Promise<void> => {
     .insertInto("payslip_business")
     .values({
       ...{ id: "b", legal_name: "Comercio de Prueba S.R.L.", trade_name: null, tax_id: "30-00000001-5" },
-      ...{ address: "Calle Inventada 123", logo: null, ...written },
+      ...{
+        address: "Calle Inventada 123",
+        logo: null,
+        payment_place: null,
+        first_month: "2026-12",
+        ...written,
+      },
     })
     .execute();
   await db
@@ -23,6 +29,16 @@ const keepOne = async ({ db }: CopyBench): Promise<void> => {
     .values({
       ...{ id: "e", business_id: "b", file: "001", name: "Ejemplo, Ana", tax_id: "27-00000001-4" },
       ...{ started_on: "2021-12-01", left_on: null, email: null, ...written },
+    })
+    .execute();
+  await db
+    .insertInto("payslip_receipt")
+    .values({
+      ...{ id: "r", employee_id: "e", business_id: "b", month: "2026-12", kind: "monthly", status: "draft" },
+      ...{ replaces_id: null, news: "{}", amounts: "{}", corrections: "{}", worked: "{}" },
+      ...{ approved_at: null, approved_by: null, number: null, issued_on: null, issued_at: null },
+      ...{ issued_by: null, sheet: null, logo: null, pdf: null, signed_on: null },
+      ...{ voided_at: null, voided_by: null, void_reason: null, voided_pdf: null, ...written },
     })
     .execute();
   await db
@@ -38,7 +54,13 @@ const keepOne = async ({ db }: CopyBench): Promise<void> => {
     .execute();
 };
 
-const tables = ["payslip_business", "payslip_employee", "payslip_setting", "payslip_scale"] as const;
+const tables = [
+  "payslip_receipt",
+  "payslip_business",
+  "payslip_employee",
+  "payslip_setting",
+  "payslip_scale",
+] as const;
 
 const countsIn = async (bench: CopyBench): Promise<number[]> => {
   const ready = openReady(bench);
@@ -55,9 +77,9 @@ it("RF-CF-23 RF-RS-45: nothing of it in preproduction; everything in production"
   const file = await broughtFrom(live);
   const pre = await installedAs("preproduccion");
   expect((await prepare(pre, file)).status).toBe(0);
-  expect(await countsIn(pre)).toEqual([0, 0, 0, 0]);
+  expect(await countsIn(pre)).toEqual([0, 0, 0, 0, 0]);
   expect((await prepare(live, file)).status).toBe(0);
-  expect(await countsIn(live)).toEqual([1, 1, 1, 1]);
+  expect(await countsIn(live)).toEqual([1, 1, 1, 1, 1]);
 });
 
 // What the database's files say, deleted rows included.

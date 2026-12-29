@@ -5,7 +5,7 @@ import type { MonthFacts, WorkedLine } from "../shared/monthTypes";
 import { totalsOf } from "../shared/totalsOf";
 import type { LineKind } from "../shared/types";
 import type { PayslipSheet, SheetRow } from "./payslipSheet";
-import { unitText } from "./unitText";
+import { unitText } from "../shared/unitText";
 
 export type SheetHeading = Omit<PayslipSheet, "rows" | "totals" | "groups" | "netInWords">;
 

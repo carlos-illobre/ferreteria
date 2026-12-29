@@ -1,4 +1,5 @@
 // What the module's reads answer, for the host's screens (ADR-0061 §1). Amounts in cents.
+import type { Month } from "./monthTypes";
 import type { PendingDatum } from "./pendingData";
 import type { BusinessData, EmployeeData } from "./peopleSchemas";
 import type { ScaleContent } from "./scaleContent";
@@ -9,12 +10,15 @@ interface Stored {
   id: string;
   version: number;
 }
-export type StoredBusiness = Stored & BusinessData & { hasLogo: boolean };
+// firstMonth: null in one loaded before it was asked.
+export type StoredBusiness = Stored &
+  Omit<BusinessData, "firstMonth"> & { hasLogo: boolean; firstMonth: string | null };
 export type StoredEmployee = Stored & EmployeeData;
 
 // version: the last one written, to write over it; null when nobody wrote any.
 export type SettingView = Reading<unknown> & { setting: SettingId; version: number | null };
-export type OwnedDatum = PendingDatum & { ownerId: string; version: number | null };
+// month: the one it is lacked in, and counts from once it is filled in.
+export type OwnedDatum = PendingDatum & { ownerId: string; version: number | null; month: Month };
 
 export interface ScaleView {
   state: SettingState;
@@ -32,4 +36,13 @@ export interface OrdinaryMonth {
   // In hand, with only what the agreement pays.
   leastNet: number;
   isBelowScale: boolean;
+  // What the pay agreed adds to the scale.
+  extra: number;
+}
+
+// What a voluntary extra would be from a month on, for which pay agreed, and what is missing to know it.
+export interface WorkedExtra {
+  lacking: PendingDatum["setting"][];
+  extra: number | null;
+  pay: unknown;
 }

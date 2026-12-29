@@ -2,6 +2,7 @@
 // offlineKinds.ts, joined by glob like the routes; the limits; and what is told when one waits for a review.
 import type { InReview, OfflineSetup } from "@modules/offline-queue/server/offlineSetup";
 import type { AppOfflineKind } from "./appOfflineKind";
+import { isAccountGone } from "./isAccountGone";
 import { newId } from "./newId";
 import type { Database } from "@backend/db/schema";
 import { securityLimits } from "@shared/security/securityLimits";
@@ -19,6 +20,7 @@ const kinds: Record<string, AppOfflineKind> = Object.assign(
 export const offlineSetup: OfflineSetup<Database> = {
   kinds,
   onReview: (trx, review: InReview) => tellReview(trx, review, kinds),
+  isAccountGone,
   newId,
   limits: {
     keyDays: securityLimits.offlineKeyDays,

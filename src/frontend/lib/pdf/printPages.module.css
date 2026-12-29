@@ -1,0 +1,34 @@
+/* RF-RS-41: on the screen nothing is seen; on the paper, only the sheets. */
+.sheets {
+  display: none;
+}
+@page sheet {
+  size: A4;
+  margin: 0;
+}
+@media print {
+  :global(body):has(> .sheets) > :not(.sheets) {
+    display: none !important;
+  }
+  :global(html):has(.sheets),
+  :global(body):has(> .sheets) {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: none !important;
+  }
+  .sheets {
+    display: block;
+    page: sheet;
+  }
+  .sheets img {
+    display: block;
+    width: 100%;
+    height: 100vh;
+    object-fit: contain;
+    break-inside: avoid;
+  }
+  .sheets img + img {
+    break-before: page;
+  }
+}

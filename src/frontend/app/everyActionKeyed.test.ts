@@ -13,14 +13,17 @@ const repeatable = [
     "/api/admin/shopHours",
     "/api/backup/settings",
     "/api/secrets/save",
+    "/api/mail/client",
   ],
-  ...["/api/settings/preferences", "/api/settings/shortcuts", "/api/feedback/state"],
+  ...["/api/settings/preferences", "/api/settings/shortcuts", "/api/settings/offline"],
+  ...["/api/feedback/state"],
   ...["/api/customers/save", "/api/customers/block", "/api/orders/draft"],
   ...["/api/catalog/barcode", "/api/catalog/savePhoto", "/api/product/markup", "/api/product/place"],
   // A file, kept by its content: twice, it is the same one (ADR-0026).
   ...["/api/catalog/photo", "/api/customers/logo", "/api/feedback/shot"],
   // They ask or show something, and keep nothing.
   ...["/api/sell/checkPrices", "/api/secrets/prepare", "/api/backup/drive/connect", "/api/reading/discard"],
+  ...["/api/mail/connect"],
   ...["/api/catalog/phoneScan", "/api/receive/askPhoto"],
 ];
 // Without «Reintentar»: what fails is said where it was done, and the person starts it again.

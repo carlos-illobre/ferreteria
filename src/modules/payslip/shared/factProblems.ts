@@ -52,13 +52,16 @@ const areMinutes = (facts: MonthFacts): boolean => {
   );
 };
 
-// A day is worked, a holiday or missed, only one of them.
+// A day is worked, a holiday or missed, only one of them; a holiday at home may fall inside the vacation.
 const areHolidays = (facts: MonthFacts): boolean => {
-  const { holidays, holidaysOff, absences } = facts.news;
+  const { holidays, holidaysOff, absences, vacationDays } = facts.news;
   const { days } = calendarOf(facts);
-  const areCounts = [holidays, holidaysOff].every((one) => isCount(one, days));
-  const isAny = holidays + holidaysOff > 0;
-  return areCounts && (!isAny || holidays + holidaysOff + absences <= days);
+  const isRoom = (some: number): boolean => some === 0 || some + absences <= days;
+  return (
+    [holidays, holidaysOff, vacationDays].every((one) => isCount(one, days)) &&
+    isRoom(holidays + holidaysOff) &&
+    (vacationDays === 0 || isRoom(vacationDays + holidays))
+  );
 };
 
 // The first value a form needs is a rate, a divisor or an amount; the others are always amounts.
@@ -87,6 +90,16 @@ const areCorrections = ({ concepts, corrections = {} }: MonthFacts): boolean =>
     ),
   );
 
+// The amounts written each month: one of a line they do not have would go away without a word (RF-RS-04).
+export const writtenAmounts = [
+  ...(["cashShortage", "driving"] as const),
+  ...(["bonus", "vacation", "finalPay", "finalPayFree"] as const),
+];
+const areAmounts = ({ concepts, values, month }: MonthFacts): boolean =>
+  writtenAmounts.every(
+    (id) => concepts.some((concept) => concept.id === id) || (valueAt(values[id], month)?.value ?? 0) === 0,
+  );
+
 const dayChecks: readonly (readonly [FactProblem, (facts: MonthFacts) => boolean])[] = [
   ["month", ({ month }) => /^\d{4}-(0[1-9]|1[0-2])$/.test(month)],
   ["dates", areDays],
@@ -99,6 +112,7 @@ const checks: typeof dayChecks = [
   ["news", (facts) => areMinutes(facts) && areHolidays(facts)],
   ["values", (facts) => facts.concepts.every((concept) => isValueTrue(concept, facts))],
   ["corrections", areCorrections],
+  ["amounts", areAmounts],
 ];
 
 export const factProblems = (facts: MonthFacts): FactProblem[] => {

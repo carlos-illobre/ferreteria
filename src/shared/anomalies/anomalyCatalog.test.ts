@@ -4,13 +4,9 @@
 import { describe, expect, it } from "vitest";
 import * as v from "valibot";
 import { genericKindIds } from "@modules/anomalies/shared/genericKinds";
-import {
-  anomalyCatalog,
-  anomalyKindsById,
-  anomalyReviewers,
-  anomalySeerOf,
-  anomalySeers,
-} from "./anomalyCatalog";
+import { seersOf } from "@modules/anomalies/shared/visibleKinds";
+import { anomalyCatalog, anomalyKindsById, anomalyReviewers, anomalySeerOf } from "./anomalyCatalog";
+import { anomalySeers } from "./anomalySeers";
 import { backupAnomalyKinds } from "../backup/backupAnomalyKinds";
 import { offlineAnomalyKinds } from "./kinds/offlineAnomalyKinds";
 import type { AnomalyData, AnomalyType } from "./types";
@@ -30,6 +26,7 @@ const samples: { [T in Exclude<AnomalyType, TestedApart>]: [data: AnomalyData<T>
     "a (1), b (3)",
   ],
   auditChainBroken: [{ seq: 18240, at: null }, "Desde la entrada 18240 de Actividad"],
+  mailCut: [{}, "No salen correos hasta conectar el Gmail del negocio de nuevo"],
   sheetWithoutParser: [{ sheetId: "s1", sheets: [{ name: "Hoja1", rows: 2 }] }, "Hojas: 1"],
   sheetTwoParsers: [
     { sheetId: "s1", sheets: [], parserIds: ["erpa", "ixnova"] },
@@ -72,6 +69,7 @@ const samples: { [T in Exclude<AnomalyType, TestedApart>]: [data: AnomalyData<T>
     { day: "2026-12-15", expectedCents: 150000, countedCents: 140000 },
     "Esperado $ 1.500, contado $ 1.400",
   ],
+  receiptUnissued: [{ month: "2026-12" }, "El de diciembre de 2026 está aprobado"],
   negativeStock: [{ productId: "p1", stockMilli: -2000 }, "Quedan -2"],
   countDifference: [{ productId: "p1", stockMilli: 9000, countedMilli: 7500 }, "Había 9, se contaron 7.5"],
   provisionalProduct: [
@@ -100,7 +98,7 @@ describe("the anomaly catalog", () => {
 
   it("RF-AN-04: every kind of the business is seen with anomalies.view and reviewed with anomalies.resolve, once per case", () => {
     for (const kind of Object.values(anomalyKindsById).filter(
-      ({ id, seeWith }) => id in samples && !seeWith.endsWith(".security"),
+      ({ id, seeWith }) => id in samples && !seeWith.endsWith(".security") && !seeWith.startsWith("payroll."),
     ))
       expect([kind.seeWith, kind.reviewWith, kind.repeat]).toEqual([
         "anomalies.view",
@@ -108,6 +106,8 @@ describe("the anomaly catalog", () => {
         "once",
       ]);
     expect(anomalySeerOf("lateOrder")).toBe("anomalies.view");
+    // RF-RS-45: nothing of salaries with the permissions of the business.
+    expect(anomalySeerOf("receiptUnissued")).toBe("payroll.manage");
   });
 
   it("RF-AU-13 RF-AN-04: what is wrong with the record, only with «Anomalías de seguridad»: changed outside the app, once per entry", () => {
@@ -126,14 +126,10 @@ describe("the anomaly catalog", () => {
   });
 
   it("RF-AN-04: Anomalías opens with any permission that sees a kind, also the copies', the errors' and security's", () => {
-    expect(anomalySeers).toEqual([
-      "anomalies.view",
-      "backups.manage",
-      "anomalies.security",
-      "anomalies.errors",
-    ]);
+    expect(anomalySeers).toEqual(seersOf(anomalyCatalog));
     expect(anomalyReviewers).toEqual([
       "anomalies.resolve",
+      "payroll.manage",
       "backups.manage",
       "anomalies.security",
       "anomalies.errors",

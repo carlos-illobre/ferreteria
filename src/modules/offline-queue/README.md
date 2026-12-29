@@ -12,7 +12,7 @@ this folder: the module knows nothing of the application it lives in. Copy `src/
 - **Seals each one** (AES-GCM, Web Crypto) with a key the server gives per sign-in, bound to its place. On the device the
   key is in two halves, the tab's and the browser's database's: a reload keeps it, `forget()` kills every copy.
 - **In order, without holes.** Each key counts 1, 2, 3…; the place is taken in the same transaction that writes the entry,
-  so two tabs never repeat one. «Undo» puts an operation that does nothing in the same place.
+  so two tabs never repeat one, and a device that lost its data goes on after what the server has. «Undo» puts an operation that does nothing in the same place.
 - **«Done» means on the disk:** every write asks for `durability: "strict"`. `add` fails when it could not be written.
 - **Sends one at a time**, from one tab of the browser at a time (`navigator.locks`), and forgets an entry only once the
   server recorded it or kept it for review. One that fails too many times, or does not open, does not stop the others.
@@ -38,19 +38,23 @@ shared/   plain TypeScript and valibot: the contract
 client/   the browser, no framework
   queueDb.ts         openQueueDb(name) → the browser's database; settled(request), written(db, stores, run)
   keyKeeper.ts       createKeyKeeper(db, tab) → { keep(deviceKey), read(), forget() }; each tab has its own halves
-  createQueue.ts     createQueue({ db, key, now }) → { add(operation, holdMs), undo(id), waiting() → { mine, others, unreadable,
-                     leftBehind } } and what the sender uses; addEntry.ts, keptEntries.ts, its parts
+  createQueue.ts     createQueue({ db, key, now }) → { add(operation, holdMs), undo(id), release(id?), waiting() → { mine, others, unreadable,
+                     closedAccount, leftBehind }, discard(places) } and what the sender uses; addEntry.ts, keptEntries.ts, holdMaxMs.ts, its parts
   createSender.ts    createSender({ queue, post, turn }) → () => Promise<Sent>; asked during a round, it waits for its turn
+  finishedKeys.ts    createFinishedKeys(db, key) → { list(), forget(ids) }: the keys to tell `closeKeys` of
   readTab.ts         what a tab's storage says, or nothing
-  createCopy.ts      createCopy(db, key) → { keep(value), read() }: what the app needs to open without a network, sealed
-  createTrueTime.ts  createTrueTime({ clock, stopwatch, kept }) → { heard(serverTime), now(), sinceHeard(), mark() }
+  createCopy.ts      createCopy(db, key) → { keep(value), read(), forget() }: what the app needs to open without a network, sealed
+  createTrueTime.ts  createTrueTime({ clock, stopwatch, kept }) → { heard(serverTime), now(), sinceHeard(), heardAt(),
+                     mark() }
   seal.ts, unseal.ts
 server/   kysely (no sql) and valibot
   tables.ts          OfflineQueueTables (Kysely types), OfflineQueueMigration
-  offlineSetup.ts    what the host brings: { kinds, onReview, newId, limits }; Arrived, InReview, defaultOfflineLimits
-  deviceKeyOf.ts     deviceKeyOf(db, { userId, signIn }, { now, id }) → the key of a sign-in
-  takeEntry.ts       takeEntry(db, setup, { entry, userId, now }) → QueueAnswer
-  closeKeys.ts       closeKeys(db, { userId, keyIds, signIn, now }) → how many operations never arrived
+  offlineSetup.ts    what the host brings: { kinds, onReview, isAccountGone, newId, limits }; Arrived, InReview, defaultOfflineLimits
+  deviceKeyOf.ts     deviceKeyOf(db, { userId, signIn }, { now, id }) → the key of a sign-in, and the last place that arrived
+  takeEntry.ts       takeEntry(db, setup, { entry, userId, now, mayTakeOut }) → QueueAnswer; ofAnother.ts, toldBefore.ts, printOf.ts, its
+                     parts. mayTakeOut: they are told which of another person's will never go in
+  closeKeys.ts       closeKeys(db, { userId, keyIds, signIn, now }) → [{ keyId, userId, missing }]: whose operations never arrived; closes only
+                     the person's own
   decideReview.ts    decideReview(trx, setup, { id, isRecorded, accepted, now }) → { answer, userId, doneAt }, in the host's transaction;
                      undefined if already decided; throws ForReview when it still cannot be recorded
   keepReviewOpen.ts  keepReviewOpen(db, id, reasons) → every reason, once that transaction was undone

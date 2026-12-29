@@ -3,6 +3,7 @@
 // pierde»), so it never waits for a confirmation: the person confirms with «prepare», which carries nothing, when the
 // load window opens, and if the confirmation ran out meanwhile the key fails at once and stays only in its window.
 import { http } from "@lib/http/http";
+import type { MailData, SaveMailClient, SaveMailClientAnswer } from "@shared/mail/types";
 import type {
   DeleteSecret,
   SaveIssuesRepo,
@@ -27,3 +28,22 @@ export const deleteSecret = (sent: DeleteSecret, key: string): Promise<SecretsDa
 // server tests it with the key in use first.
 export const saveIssuesRepo = (sent: SaveIssuesRepo, key: string): Promise<SaveSecretAnswer> =>
   http.post("/api/secrets/repo", sent, key);
+
+// CU-28: the business Gmail.
+export const getMail = (): Promise<MailData> => http.get("/api/mail/mail");
+
+// ADR-0062 §2: the keys of its Google project, as any key: never kept on the device.
+export const saveMailClient = (sent: SaveMailClient): Promise<SaveMailClientAnswer> =>
+  http.postUnkept("/api/mail/client", sent);
+
+// The browser goes to Google and comes back to Claves de servicios (?mail=<result>).
+export const getMailConnect = async (): Promise<never> => {
+  const { url } = await http.post<{ url: string }>("/api/mail/connect", {});
+  location.assign(url);
+  return new Promise(() => undefined);
+};
+
+export const deleteMailbox = (key: string): Promise<MailData> => http.post("/api/mail/disconnect", {}, key);
+
+// RF-CR-09: the same key on a retry sends it once.
+export const saveMailTest = (key: string): Promise<MailData> => http.post("/api/mail/test", {}, key);

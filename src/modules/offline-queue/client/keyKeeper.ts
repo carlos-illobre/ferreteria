@@ -55,17 +55,25 @@ const isHalf = ({ id, tab, half }: Partial<TabHalf>): boolean =>
 
 const nameOf = ({ id, tab }: Pick<TabHalf, "id" | "tab">): string => `${id}|${tab}`;
 
+// The browser's data was deleted while the sign-in went on: its count goes on after what the server already has. A damaged
+// count stays as it is, so nothing is written with it.
+const goOnAfter = async (positions: IDBObjectStore, id: string, last: number): Promise<void> => {
+  const counted: unknown = (await settled(positions.get(id))) ?? 0;
+  if (Number.isSafeInteger(counted) && (counted as number) < last) positions.put(last, id);
+};
+
 // Only this sign-in's other tabs' stay: an older half opens nothing that is still needed (the server opens what waits).
 const keepHalf = (
   db: IDBDatabase,
   mine: TabHalf,
-  given: { other: DiskHalf; before: string },
+  given: { other: DiskHalf; before: string; last: number },
 ): Promise<void> =>
-  written(db, ["halves"], async (transaction) => {
+  written(db, ["halves", "positions"], async (transaction) => {
     const halves = transaction.objectStore("halves");
     for (const name of await settled(halves.getAllKeys()))
       if (name === given.before || !String(name).startsWith(`${mine.id}|`)) halves.delete(name);
     halves.put(given.other, nameOf(mine));
+    await goOnAfter(transaction.objectStore("positions"), mine.id, given.last);
   });
 
 const isDiskHalf = (value: unknown): value is DiskHalf => {
@@ -84,14 +92,14 @@ const readKey = async (db: IDBDatabase, tab: TabValue): Promise<KeptKey | null> 
 };
 
 export const createKeyKeeper = (db: IDBDatabase, tab: TabValue): KeyKeeper => ({
-  keep: async ({ id, secret }) => {
+  keep: async ({ id, secret, last }) => {
     const whole = base64url.decode(secret);
     if (whole.length !== keyBytes) throw new Error("This is not a key.");
     const before = readTab<TabHalf>(tab, isHalf);
     const half = crypto.getRandomValues(new Uint8Array(keyBytes));
     const mine = { id, tab: crypto.randomUUID(), half: base64url.encode(half) };
     const other = { half: xor(whole, half), print: await printOf(whole) };
-    await keepHalf(db, mine, { other, before: before ? nameOf(before) : "" });
+    await keepHalf(db, mine, { other, last, before: before ? nameOf(before) : "" });
     tab.write(JSON.stringify(mine));
   },
   read: () => readKey(db, tab),

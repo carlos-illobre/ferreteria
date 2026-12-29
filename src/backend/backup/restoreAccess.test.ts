@@ -33,8 +33,11 @@ const accessOf = async (bench: CopyBench) => {
   const shortcuts = (await ready.selectFrom("user_shortcut").select("user_id").execute()).map(
     ({ user_id }) => user_id,
   );
+  const offline = (await ready.selectFrom("user_offline").select("user_id").execute()).map(
+    ({ user_id }) => user_id,
+  );
   await ready.destroy();
-  return { people, roles, preferences, shortcuts, params: row?.reason_params };
+  return { people, roles, preferences, shortcuts, offline, params: row?.reason_params };
 };
 
 describe("restoring and the access after the copy", () => {
@@ -62,6 +65,7 @@ describe("restoring and the access after the copy", () => {
       roles: [],
       preferences: ["c"],
       shortcuts: ["c"],
+      offline: ["c"],
       params: JSON.stringify({ before, changes: 4 }),
     });
   });

@@ -4,7 +4,7 @@ import type { CodeApproved } from "../api";
 import { fingerprintMark } from "../fingerprintMark";
 import { mockDelay } from "@lib/dev/mockDelay";
 import { HttpError } from "@lib/http/HttpError";
-import { mockPermissionsOf } from "@domain/mocks/roles";
+import { signedInPermissions } from "@domain/mocks/roles";
 import type {
   CodePurpose,
   CodeRead,
@@ -32,9 +32,11 @@ const installation: Installation = installations[asked] ?? "usual";
 export const getAccount = async (): Promise<SignedInAccount> => ({
   account: { name: "Usuario de prueba", email: "usuario1@ejemplo.com", initials: "UP" },
   fingerprint: { registeredOn: "02/12" },
-  permissions: mockPermissionsOf("usuario1@ejemplo.com"),
+  permissions: signedInPermissions(),
   // Always a new session: «Salir» and coming back in work with sample data too.
   sessionRef: crypto.randomUUID(),
+  // On at first, on the computer (RF-SC-02).
+  offline: { isOn: globalThis.matchMedia?.("(min-width: 900px)").matches ?? true, hours: 12 },
 });
 
 export const getInstallation = async (): Promise<InstallationAnswer> => ({ installation });

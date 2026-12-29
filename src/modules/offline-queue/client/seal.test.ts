@@ -42,7 +42,7 @@ describe("the seal", () => {
   it("ADR-0060 §2: understands the server: the same example opens here", async () => {
     const { secret, entry, value } = sealedExample;
     const { keeper } = await testDevice();
-    await keeper.keep({ id: entry.keyId, secret });
+    await keeper.keep({ id: entry.keyId, secret, last: 0 });
     expect(await unseal((await keeper.read()) as KeptKey, entry)).toEqual(value);
   });
 });

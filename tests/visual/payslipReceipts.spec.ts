@@ -1,0 +1,128 @@
+// CU-26 Recibos de sueldo (/payslips, /payslip/:id): the approved look of the receipts, from the draft to the voided one.
+import { type Locator, type Page, test } from "@playwright/test";
+import { isPhone } from "./isPhone";
+import { open } from "./open";
+import { payslipSteps } from "./payslipSteps";
+import { shot } from "./shot";
+
+const { openShown, write, button, row } = payslipSteps;
+
+for (const mode of ["light", "dark"] as const)
+  test(`default, ${mode}`, async ({ page }) => {
+    await openShown(page, "/payslips", { ready: "Ana Ejemplo", mode });
+    await shot(page, "payslips-receipts");
+  });
+
+test("a draft", async ({ page }) => {
+  await openShown(page, "/payslip/carla-12", { ready: "Cobra en mano" });
+  await shot(page, "payslips-draft");
+  await button(page, "Borrar el borrador");
+  await shot(page, "payslips-draft-delete");
+});
+
+test("a draft, hidden", async ({ page }) => {
+  await open(page, "/payslip/carla-12", { ready: "Cobra en mano" });
+  await shot(page, "payslips-draft-hidden");
+});
+
+test("to review, a line corrected, and approved", async ({ page }) => {
+  await openShown(page, "/payslip/bruno-12", { ready: "Cobra en mano" });
+  await shot(page, "payslips-review");
+  await page.getByText("Horas extra al 50 %", { exact: true }).click();
+  await write(page, "Importe corregido", "87.093,17");
+  await write(page, "Por qué", "Dos de las horas fueron un domingo");
+  await shot(page, "payslips-correct");
+  await button(page, "Guardar");
+  await page.getByText("Corregido: Dos de las horas fueron un domingo").waitFor();
+  await page.getByText("Se calculó de nuevo").waitFor({ state: "hidden" });
+  await shot(page, "payslips-corrected");
+  await button(page, "Aprobar");
+  await page.getByText("Aprobado", { exact: true }).waitFor();
+  await page.getByText("Recibo aprobado").waitFor({ state: "hidden" });
+  await shot(page, "payslips-approved");
+});
+
+test("the accountant's amount, and data missing", async ({ page }) => {
+  await openShown(page, "/employee/bruno", { ready: "Sus datos" });
+  await row(page, "Hace viajes largos, como chofer o ayudante");
+  await page.getByRole("radio", { name: "Sí" }).click();
+  await button(page, "Guardar");
+  await page.getByText("Se guardó «Hace viajes largos").waitFor({ state: "hidden" });
+  await page.evaluate(() => history.pushState(null, "", "/payslip/bruno-12"));
+  await page.evaluate(() => dispatchEvent(new PopStateEvent("popstate")));
+  await page.getByText("Lo que pone el contador").waitFor();
+  await shot(page, "payslips-amount-missing");
+  await row(page, "Kilometraje");
+  await shot(page, "payslips-amount");
+});
+
+test("December's yearly bonus", async ({ page }) => {
+  await openShown(page, "/payslip/bruno-12", { ready: "Cobra en mano" });
+  await row(page, "Aguinaldo");
+  await write(page, "Importe del mes", "950.000");
+  await shot(page, "payslips-bonus");
+});
+
+test("a report from a screen with salaries", async ({ page }) => {
+  await openShown(page, "/payslips", { ready: "Ana Ejemplo" });
+  await button(page, "Reportar un error o una mejora");
+  await page.getByText(/^Esta pantalla muestra sueldos/).waitFor();
+  await shot(page, "payslips-report");
+});
+
+// Its sheet is drawn by the browser, once its library has loaded.
+const sheet = (page: Page): Locator => page.getByRole("img", { name: /^Recibo N\.º/ });
+const openSheet = async (page: Page, id: string): Promise<void> => {
+  await openShown(page, `/payslip/${id}`, { ready: "Cobra en mano" });
+  await sheet(page).waitFor();
+};
+
+test("the list by state, and nothing found", async ({ page }) => {
+  await openShown(page, "/payslips", { ready: "Ana Ejemplo" });
+  await page.getByRole("radio", { name: /^Falta la firma/ }).click();
+  await shot(page, "payslips-unsigned");
+  await write(page, isPhone() ? "Buscá" : "Buscá por empleado o por mes", "zzz");
+  await shot(page, "payslips-none-found");
+});
+
+test("issuing", async ({ page }) => {
+  await openShown(page, "/payslip/bruno-12", { ready: "Cobra en mano" });
+  await button(page, "Aprobar");
+  await page.getByText("Recibo aprobado").waitFor({ state: "hidden" });
+  await button(page, "Emitir");
+  await shot(page, "payslips-issue");
+  await page.getByLabel("Último depósito de aportes").click();
+  await page.getByRole("button", { name: "Mes anterior" }).click();
+  await page.locator('[data-day="2026-12-10"]').click();
+  await page.getByLabel("De qué mes es ese depósito").waitFor();
+  await shot(page, "payslips-issue-deposit");
+});
+
+for (const mode of ["light", "dark"] as const)
+  test(`issued, ${mode}`, async ({ page }) => {
+    await openShown(page, "/payslip/ana-12", { ready: "Cobra en mano", mode });
+    await sheet(page).waitFor();
+    await shot(page, "payslips-issued");
+  });
+
+test("issued, hidden", async ({ page }) => {
+  await open(page, "/payslip/ana-12", { ready: "Cobra en mano" });
+  await sheet(page).waitFor();
+  await shot(page, "payslips-issued-hidden");
+});
+
+test("signed, and voided", async ({ page }) => {
+  await openSheet(page, "ana-12");
+  await button(page, "Marcar firmado");
+  await shot(page, "payslips-sign");
+  await button(page, "Firmado");
+  await page.getByText("Quedó firmado").waitFor({ state: "hidden" });
+  await shot(page, "payslips-signed");
+  await button(page, "Anular");
+  await write(page, "Por qué", "La fecha de pago está mal");
+  await shot(page, "payslips-void");
+  await page.getByRole("dialog").getByRole("button", { name: "Anular", exact: true }).click();
+  await page.getByText("Recibo anulado").waitFor({ state: "hidden" });
+  await sheet(page).waitFor();
+  await shot(page, "payslips-voided");
+});

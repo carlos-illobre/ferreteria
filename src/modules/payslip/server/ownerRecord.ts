@@ -4,7 +4,9 @@ import type { OwnerKind } from "../shared/settings";
 import type { PayrollRecord } from "../shared/settledRows";
 import { payslipRefusals } from "./payslipRefusals";
 import { rowsOf } from "./rowsOf";
-import { agreementId, type PayslipTables } from "./tables";
+import { staffOf } from "./staffOf";
+import { agreementId } from "../shared/agreementId";
+import type { PayslipTables } from "./tables";
 
 const kindOf = async (db: Kysely<PayslipTables>, id: string): Promise<OwnerKind> => {
   if (id === agreementId) return "agreement";
@@ -24,6 +26,9 @@ export const ownerRecord = async (
   const startedOn = (await person.executeTakeFirst())?.started_on ?? "";
   return {
     kind,
-    record: { employee: { startedOn, leftOn: null }, rows: await rowsOf(db, [id]), scales: [] },
+    record: {
+      ...{ employee: { startedOn, leftOn: null }, staff: await staffOf(db, id) },
+      ...{ rows: await rowsOf(db, [id]), scales: [] },
+    },
   };
 };

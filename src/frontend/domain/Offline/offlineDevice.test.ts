@@ -80,6 +80,23 @@ it("O-1: what waits to be sent stays when the rest is forgotten", async () => {
   expect([await count("entries"), await count("halves"), await count("copies")]).toEqual([1, 0, 0]);
 });
 
+it("RF-SC-21: a page that leaves waits for what is being forgotten, and never for long", async () => {
+  const { offlineDevice } = await openPage();
+  await offlineDevice.keep(accountOf("s1"));
+  void offlineDevice.forget();
+  await offlineDevice.settled();
+  const db = await openQueueDb("ferrebress-queue");
+  expect(await settled(db.transaction("halves").objectStore("halves").count())).toBe(0);
+  vi.stubGlobal("indexedDB", { open: () => ({}) });
+  const stuck = await openPage();
+  void stuck.offlineDevice.forget();
+  vi.useFakeTimers();
+  const leaving = stuck.offlineDevice.settled();
+  await vi.advanceTimersByTimeAsync(3000);
+  await leaving;
+  vi.useRealTimers();
+});
+
 describe("what is not kept", () => {
   it("RF-SC-04: whoever may not sell any more loses what it had", async () => {
     const { offlineDevice } = await openPage();
@@ -90,7 +107,11 @@ describe("what is not kept", () => {
   });
 
   it.each([
-    ["RF-SC-03: with the function off", { kept: "off" }, accountOf("s1")],
+    [
+      "RF-SC-03: with the function off",
+      { kept: "off" },
+      { ...accountOf("s1"), offline: { isOn: false, hours: 12 } },
+    ],
     ["in a build that does not have it", { built: "" }, accountOf("s1")],
     ["RF-SC-04: for whoever may not sell", {}, accountOf("s1", ["sales.view"])],
   ])("%s", async (_, how, account) => {

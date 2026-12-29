@@ -1,5 +1,5 @@
 // Tables of Configuración (CU-02, RF-CF-01, ADR-0031 §7): each user's preferences and
-// shortcuts, the same on every device.
+// shortcuts, the same on every device, and whether they sell without internet.
 export interface SettingsTables {
   user_preference: {
     user_id: string;
@@ -19,4 +19,6 @@ export interface SettingsTables {
     keys: string | null;
     updated_at: string;
   };
+  // RF-SC-02: whether the user goes on selling without internet on their computers; without a row, they do.
+  user_offline: { user_id: string; is_on_computer: 0 | 1; updated_at: string };
 }

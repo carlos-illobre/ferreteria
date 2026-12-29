@@ -1,6 +1,6 @@
 // RF-RS-32: the receipt's tables: what the business pays, the pay and the deductions, and the net. The rows get a little
 // lower, letter included, when there are more than usual; with many, the pay goes on in a second sheet.
-import { formatMoney } from "./formatMoney";
+import { formatMoney } from "../shared/formatMoney";
 import type { PayslipSheet, SheetRow } from "./payslipSheet";
 import { inks, sheet, type Pen } from "./pen";
 

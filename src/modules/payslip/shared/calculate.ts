@@ -25,9 +25,12 @@ export const calculate = (facts: MonthFacts): WorkedMonth => {
   const found = valuesFor(facts);
   const absent = [...found].filter(([, value]) => value === null).map(([id]) => id);
   if (absent.length > 0) return without(absent);
-  const { work, missing } = createWorker(facts, found);
+  const { work, missing, near } = createWorker(facts, found);
   const worked = facts.concepts.map(lineFrom(found, work));
   if (missing.size > 0) return without([...missing]);
   const lines = worked.filter(({ cents, calculated }) => cents !== 0 || calculated !== 0);
-  return { lines, missing: null, problems: null, warnings: totalsOf(lines).net < 0 ? ["netBelowZero"] : [] };
+  return {
+    ...{ lines, missing: null, problems: null, isNearLimit: near.size > 0 },
+    warnings: totalsOf(lines).net < 0 ? ["netBelowZero"] : [],
+  };
 };

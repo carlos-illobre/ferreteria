@@ -2,14 +2,14 @@
 
 **Objetivo:** hacer el recibo de cada mes, que el contador lo revise, y dárselo al empleado.
 **Actores:** el responsable (o quien tenga «Recibos de sueldo» y «Emitir recibos de sueldo») y el contador («Revisar sueldos»).
-**Requisitos:** RF-RS-01 a RF-RS-63 ([recibos-de-sueldo.md](../requerimientos/recibos-de-sueldo.md)).
+**Requisitos:** RF-RS-01 a RF-RS-66 ([recibos-de-sueldo.md](../requerimientos/recibos-de-sueldo.md)).
 **Dependencias:**
 - **Dura:** CU-19 (permisos y huella), CU-21 (Actividad).
 - **Blandas:** CU-15 (el gasto se anota ahí), CU-18, CU-20 (copias), CU-28 (mandar por correo).
 
 ## Antes, una sola vez
 1. El responsable autoriza el correo del contador y le da el rol «Contador», armado en Roles con «Revisar sueldos».
-2. Carga lo que sabe: del comercio, razón social, CUIT, domicilio, nombre de fantasía, logo y primer mes; del empleado,
+2. Carga lo que sabe: del comercio, razón social, CUIT, domicilio, nombre de fantasía, logo, lugar de pago y primer mes; del empleado,
    nombre, CUIL, fecha de ingreso y correo.
 3. El contador abre «Lo que falta completar». Cada punto dice de quién es y para qué hace falta. Confirma lo propuesto
    («Vendedor B») o lo cambia, y completa el resto: horas, sueldo acordado, ART, seguros. Al escribir el sueldo acordado
@@ -19,8 +19,8 @@
 
 ## Flujo principal — el recibo del mes
 1. El responsable abre Recibos de sueldo y toca «Hacer los de diciembre». Aparece un borrador por empleado, calculado.
-2. Contesta qué pasó en el mes: «¿Faltó? ¿Hizo horas extra? ¿Trabajó un feriado? ¿Tuvo licencia?». Lo normal es «Nada
-   de esto».
+2. Contesta qué pasó en el mes: «¿Faltó? ¿Hizo horas extra? ¿Trabajó un feriado? ¿Tomó vacaciones? ¿Tuvo licencia?». Lo
+   normal es «Nada de esto».
 3. Toca «Pasar a revisar» y le avisa al contador.
 4. El contador entra con su cuenta y ve los recibos para revisar. No falta nada por completar y la escala cubre el mes.
 5. Abre el recibo. Cada renglón muestra su cuenta. Está bien: toca «Aprobar».
@@ -36,7 +36,8 @@
 ## Variantes
 - **El contador corrige:** cambia un importe, escribe el motivo («La categoría es otra desde este mes») y ve lo calculado
   al lado de lo corregido. Los descuentos se recalculan.
-- **Algo que la aplicación no calcula:** el renglón dice «Lo pone el contador». «Aprobar» queda apagado y dice qué falta.
+- **Algo que la aplicación no calcula:** el renglón dice «Lo pone el contador». «Aprobar» queda apagado y dice qué falta. En junio y en
+  diciembre es el aguinaldo; con días de vacaciones, su pago. Escribe el importe bruto o marca «No corresponde».
 - **Falta algo por completar:** «Aprobar» queda apagado y lleva a la lista.
 - **Cambia algo del empleado** (la categoría, las horas): el contador elige desde qué mes. Los emitidos no cambian.
 - **Se terminó la escala cargada, o hay un acuerdo nuevo:** el contador carga la nueva y la confirma una vez, para todos
@@ -54,7 +55,7 @@
 - **Sin correo configurado:** «Imprimir» o «Descargar».
 - **Marcó «Firmado» por error:** toca otra vez y vuelve a «Falta la firma».
 - **El empleado dejó de trabajar:** se anota la fecha. El último mes se calcula por los días trabajados y avisa: «La
-  liquidación final no la calcula la aplicación».
+  liquidación final no la calcula la aplicación». El contador pone sus dos importes: lo que paga aportes y lo que no.
 - **Un mes anterior al primero del comercio:** no se ofrece.
 
 ## Qué ve el contador
@@ -67,7 +68,7 @@ datos de un empleado», «Confirmó la escala». Con quién, cuándo y dónde; s
 
 ## Anomalías que genera
 - Un recibo aprobado que no se emitió y ya pasaron los días hábiles para pagar (no hay temporizador: se mira con las
-  tareas del día).
+  tareas del día). La ve y la revisa quien tiene «Recibos de sueldo».
 
 ## Parámetros
 Ninguno en Administración: los valores viven en la sección, con su fecha y su fuente. La conexión del correo es

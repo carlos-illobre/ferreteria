@@ -46,12 +46,20 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 ## Cálculo
 
 - **RF-RS-13** `[OK]` **El mes empieza calculado:** la aplicación propone el recibo con los datos del mes anterior y
-  pregunta solo lo que pasó en el mes: faltas, horas extra, feriados trabajados, licencias.
+  pregunta solo lo que pasó en el mes: faltas, horas extra, feriados trabajados, vacaciones, licencias.
 - **RF-RS-14** `[SI]` **Calcula en un mes común:** básico por categoría, antigüedad, asistencia y puntualidad, sumas no
   remunerativas, horas extra, feriado trabajado, faltas, licencias pagas, jornada parcial, ingreso o salida a mitad de
   mes, aportes del empleado, descuentos del convenio y contribuciones del comercio. Fórmulas en el
   [análisis](../analisis/recibos-de-sueldo.md#3-cómo-se-calcula-cada-concepto).
-- **RF-RS-15** `[OK]` **Después:** vacaciones y aguinaldo, en su propia etapa. Hasta entonces rige RF-RS-04.
+- **RF-RS-15** `[OK]` **Después:** vacaciones y aguinaldo, en su propia etapa. Hasta entonces rige RF-RS-04: «Aguinaldo» se pide en
+  junio y en diciembre; «Vacaciones», cuando el mes dice que hubo días, y otra vez si los días cambian; la liquidación final, en el mes
+  de la salida y en dos importes: lo que paga aportes y lo que no (Ley 24.241, arts. 6 y 7).
+  - `[SI]` **El contador escribe el importe bruto y la aplicación calcula lo demás:** lo que paga aportes entra en las mismas bases que el
+    sueldo, con sus descuentos y sus contribuciones, y cada renglón se corrige como cualquier otro.
+  - `[OK]` **El aguinaldo tiene topes propios,** también el que va dentro de la liquidación final: la mitad de los del mes, en proporción
+    a los días del semestre que trabajó (tope: [Decreto 433/94](https://www.argentina.gob.ar/normativa/nacional/decreto-433-1994-10844/actualizacion),
+    reglamentación del art. 9, punto 2; los $ 7.003,68: [Ley 27.541](https://www.argentina.gob.ar/normativa/nacional/ley-27541-333564/actualizacion),
+    art. 22). La base mínima va igual, por lo mismo; los $ 10.000 del art. 23 son del mes y no se repiten. Lo confirma el contador (RF-RS-60).
 - **RF-RS-65** `[OK]` **Datos imposibles:** más faltas que días, cero horas, salida antes del ingreso, una fecha que no existe
   o una corrección con el signo cambiado no dan un recibo: dice cuál es el problema. Si los descuentos superan lo que cobra, lo avisa y no hay recibo.
 - **RF-RS-16** `[OK]` **Cada renglón explica su cuenta** en palabras y muestra base, unidad y monto: «11 % de
@@ -105,6 +113,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   | | Sueldo acordado, en mano o en bruto, y qué es la diferencia | Sin acordar: el del convenio. Qué es la diferencia, sin propuesta |
   | | Aportes al sindicato y a FAECYS | 2 % y 0,5 % |
   | Comercio | Contribuciones patronales, MiPyME y descuentos de la base | 18 %; $ 7.003,68 y, con hasta 25 empleados, $ 10.000 a repartir |
+  | | Banco donde se depositan los aportes | Sin propuesta |
   | | ART, seguros, OSECAC, INACAP y La Estrella | Lo de fuente oficial o del acuerdo; ART, La Estrella y el seguro del convenio, sin propuesta |
   | | Hora extra y falta | Sueldo ÷ 200; sueldo ÷ 30 |
   | | Si la falta baja también lo no remunerativo y los $ 7.003,68 | Sí; sí |
@@ -115,8 +124,13 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   | | Feriado no trabajado | Se descuenta un día ÷ 30 y se paga uno ÷ 25 |
   | | Media jornada: las horas de más, hasta la jornada completa | Sin recargo, en un renglón aparte |
   | | Si «a cuenta de futuros aumentos» absorbe también los años nuevos de antigüedad | No |
+  | | Si el aguinaldo tiene sus propios topes, la mitad de los del mes (RF-RS-15) | Sí |
   | | Mes incompleto: cómo se cuentan los días, y si el tope va en proporción | Sobre 30 (el 28 de febrero son 3 días); sí |
   | | En qué rubro del gráfico va OSECAC | Obra social |
+
+  `[OK]` **Lo confirmado se vuelve a pedir si cambia aquello para lo que se confirmó:** la antigüedad, si se corrige la fecha de ingreso; el
+  adicional voluntario, si se corrige la categoría, la antigüedad, las horas, los aportes o las tareas con que se calculó; cuántas personas
+  emplea, desde el mes en que alguien entra o se va, con el número que quedaría.
 
 - **RF-RS-61** `[SI]` **«Lo que falta completar»** es una lista para el contador: qué falta, de quién y para qué se
   necesita («ART de Comercio de Prueba: sin eso no se sabe cuánto paga el comercio»). `[OK]` Va arriba de la sección, con
@@ -128,7 +142,12 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   la respuesta, falta un dato; con un sí, el recibo lleva su renglón (convenio, arts. 23, 30 y 36).
 - **RF-RS-63** `[SI]` **Un cambio dice desde qué mes vale,** y uno cargado para más adelante no se pierde si después se carga otro
   anterior. `[OK]` Al principio propone el primer mes sin recibo emitido y no
-  deja elegir uno anterior. Los recibos emitidos quedan como estaban y se ve qué valía en cada mes.
+  deja elegir uno anterior. Los recibos emitidos quedan como estaban y se ve qué valía en cada mes. Si se pide cambiar un mes cerrado, dice
+  qué hacer: anular el último recibo emitido o corregir el renglón en el que sigue.
+
+- **RF-RS-66** `[SI]` **El lugar de pago y el banco del último depósito son datos del comercio:** se completan una vez y quedan guardados. El lugar es
+  su domicilio mientras no se escriba otro. `[OK]` El banco lo completa el contador, y sin él falta un dato: el recibo tiene que
+  decirlo (RF-RS-33). Cada recibo emitido guarda los que usó.
 
 ## Revisar, aprobar y emitir
 
@@ -141,12 +160,16 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-28** `[OK]` **Emitir** le pone número, la fecha del día y lo cierra. El número es correlativo por comercio y
   no se reutiliza.
 - **RF-RS-29** `[SI]` **Nunca una fecha falsa:** la fecha de emisión la pone el servidor y no se edita; la fecha de pago
-  la escribe la persona y no puede ser futura al emitir.
+  la escribe la persona y no puede ser futura al emitir, ni anterior al mes del recibo. El último depósito de aportes puede ser de
+  algunos meses antes, no de un año o más.
 - **RF-RS-30** `[OK]` **Meses anteriores a empezar:** al cargar el comercio se elige su primer mes en Ferrebress y no se
   hacen recibos de meses anteriores. Un mes posterior que se emite tarde muestra su fecha de emisión verdadera.
 - **RF-RS-31** `[SI]` **Corregir uno emitido:** se anula y se hace otro, que dice a cuál reemplaza. **Anular pide el motivo**
   y la huella; si ya se había mandado, dice a quién, para avisarle. `[OK]` El anulado queda en el historial, su número no
   se vuelve a usar y su PDF dice «Anulado». Un solo recibo vigente por empleado, período y tipo.
+  - `[SI]` **El que lo reemplaza empieza con lo que pasó en el mes** en el anulado, para corregir solo lo que estaba mal. `[OK]` También con los
+    importes que puso el contador; lo corregido a mano no pasa.
+  - `[SI]` **Cuál reemplaza lo dice la pantalla,** no el PDF.
 
 ## El recibo
 
@@ -203,7 +226,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-46** `[OK]` **Lo que deja hacer «Emitir recibos de sueldo» pide confirmar con la huella** (RF-US-29). Ver, preparar,
   corregir y aprobar no.
 - **RF-RS-47** `[SI]` **Los importes empiezan ocultos** cada vez que se abre la sección; el ojo de la cabecera los
-  muestra.
+  muestra. Tapan también el importe que ya trae el campo de una ventana, que tiene su propio ojo. Mostrarlos acá no cambia
+  las demás pantallas.
 - **RF-RS-48** `[OK]` **Actividad** guarda quién preparó, completó, corrigió, aprobó, emitió, anuló, mandó, marcó firmado o confirmó la escala,
   y de qué período; descargar e imprimir no, como toda lectura (RF-AU-03). Sin importes, CUIL, correo ni motivo: de esos campos dice solo que cambiaron. El empleado
   va por su número interno, como un cliente (RF-AU-14).

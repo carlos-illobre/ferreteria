@@ -14,6 +14,8 @@ export interface ProductCameraScan {
   sample: CameraSample | null;
   onFound: (product: Product) => void;
   onClose: () => void;
+  // RF-SC-35: closes it and goes to the finder.
+  onSearch?: () => void;
 }
 
 // A window open on one product (its barcode or its photo).

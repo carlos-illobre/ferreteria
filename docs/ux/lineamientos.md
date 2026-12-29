@@ -545,6 +545,15 @@ cálculo.
   abajo de todo.
 - **[SI]** Al lado de «Aprobar», y en ningún otro lado: «La aplicación ayuda a calcular; lo que se aprueba lo responde quien
   lo revisa.»
+- **[SI]** Con media jornada, la unidad del básico dice «30 días · 24/48 h».
+- **[OK]** Cada dato se completa o se cambia en su ventana: qué es, para qué se usa, sus campos y, si ya estaba, «Desde qué mes vale». Un CUIL,
+  un CUIT o un día mal escrito lo dice debajo del campo.
+- **[OK]** Con más de un mes sin recibos, «Hacer recibos» pregunta de cuál. Con uno solo, «Hacer los de diciembre».
+- **[OK]** En el borrador, cada toque de «Qué pasó en el mes» se guarda y recalcula. Una licencia paga no se anota. Los importes que no
+  calcula la aplicación van en «Lo que pone el contador», con «No corresponde».
+- **[OK]** Al emitir, el último depósito de aportes empieza vacío («Elegí el día»): la aplicación no lo sabe. Con el día, pregunta «De qué mes es ese
+  depósito» y propone el anterior.
+- **[OK]** El recibo firmado dice «Firmado el 04/01/2027», con «Sacar la marca». El anulado ofrece «Hacer otro» mientras no haya otro en su lugar.
 - **[SI]** El Gmail del negocio es una fila más de «Claves de servicios».
 
 ## Requisitos en las pantallas (V)

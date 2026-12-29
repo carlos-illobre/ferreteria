@@ -97,7 +97,7 @@ export const saveClose: (body: CloseCash, key: string) => Promise<CashClose> = a
         expectedWith(sales, paymentMethod, opening?.change ?? 0),
     }))
     .filter(({ amount }) => amount !== 0);
-  return mockDelay(900, { time: NOW, by: USER, differences });
+  return mockDelay(900, { time: NOW, by: USER, differences, late: null });
 };
 
 // RNF-08: «Deshacer» of the close.

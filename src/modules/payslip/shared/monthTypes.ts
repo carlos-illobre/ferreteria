@@ -28,6 +28,8 @@ export interface MonthNews {
   // Holidays worked, and holidays at home.
   holidays: number;
   holidaysOff: number;
+  // Days of vacation, for whose pay the accountant writes the amount (RF-RS-15).
+  vacationDays: number;
 }
 
 // How a base is measured: by the person's hours a week or as if full time, by the days worked or the whole month, and
@@ -48,6 +50,8 @@ export interface BaseRules {
   floor?: ValueId;
   cap?: ValueId;
   isCapByDays?: boolean;
+  // The yearly bonus goes apart: under half of each limit and with half the cut, by the days of its half-year.
+  isBonusApart?: boolean;
 }
 
 // The ways a line is worked out (ADR-0061 §2).
@@ -96,6 +100,8 @@ export interface Concept {
   isAboveScale?: true;
   // Paid, but no deduction nor contribution counts it.
   isOutsideDues?: true;
+  // The yearly bonus, or its part in a final settlement (SAC).
+  isBonus?: true;
   // Lost with more absences than these.
   absencesAllowed?: number;
   // Of a deduction or of what the business pays; without one, it goes to «other».
@@ -150,6 +156,8 @@ export type FactProblem =
   | "news"
   | "values"
   | "corrections"
+  // One written for a line this person does not have.
+  | "amounts"
   | "agreed";
 
 // RF-RS-04: a month with something missing or impossible has no lines, so it can never look like a zero.
@@ -159,4 +167,12 @@ export interface NoLines {
   problems: FactProblem[];
 }
 export type WorkedMonth =
-  { lines: WorkedLine[]; missing: null; problems: null; warnings: "netBelowZero"[] } | NoLines;
+  | {
+      lines: WorkedLine[];
+      missing: null;
+      problems: null;
+      warnings: "netBelowZero"[];
+      // A base is close to its least or its greatest, so they matter and have to be confirmed (RF-RS-22).
+      isNearLimit: boolean;
+    }
+  | NoLines;

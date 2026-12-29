@@ -4,18 +4,11 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { is } from "valibot";
-import {
-  Button,
-  ErrorText,
-  Field,
-  Input,
-  Notice,
-  Overlay,
-  OverlayFoot,
-} from "@modules/ui-kit/client/ui/index";
+import { ErrorText, Field, Input, Notice, Overlay } from "@modules/ui-kit/client/ui/index";
 import { issuesRepoSchema } from "@shared/admin/schemas";
 import { textLimits } from "@shared/bounds/textLimits";
 import text from "@modules/ui-kit/client/theme/text.module.css";
+import { TestAndSaveFoot } from "./TestAndSaveFoot";
 import styles from "./SecretDialogs.module.css";
 
 export interface IssuesRepoDialogProps {
@@ -26,26 +19,6 @@ export interface IssuesRepoDialogProps {
   onSave: (repo: string) => void;
   onClose: () => void;
 }
-
-const Foot = (props: {
-  canSave: boolean;
-  isSaving: boolean;
-  onSave: () => void;
-  onClose: () => void;
-}): JSX.Element => (
-  <OverlayFoot back={{ label: "Cancelar", onClick: props.onClose }}>
-    <Button
-      data-shortcut="window.main"
-      variant="primary"
-      icon="shield-check"
-      isDisabled={!props.canSave}
-      isBusy={props.isSaving}
-      onClick={props.onSave}
-    >
-      {props.isSaving ? "Probando…" : "Probar y guardar"}
-    </Button>
-  </OverlayFoot>
-);
 
 interface RepoFieldProps {
   typed: string;
@@ -91,7 +64,9 @@ export const IssuesRepoDialog = (props: IssuesRepoDialogProps): JSX.Element => {
       title={`${props.repo ? "Cambiar" : "Cargar"} el proyecto de GitHub`}
       icon="external-link"
       isIconDesktopOnly
-      foot={<Foot canSave={canSave} isSaving={props.isSaving} onSave={save} onClose={props.onClose} />}
+      foot={
+        <TestAndSaveFoot canSave={canSave} isSaving={props.isSaving} onSave={save} onClose={props.onClose} />
+      }
       width={480}
       onClose={props.onClose}
     >

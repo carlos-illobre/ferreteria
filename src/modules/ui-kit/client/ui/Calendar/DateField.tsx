@@ -8,8 +8,8 @@ import type { QuickDate } from "./CalendarQuick";
 import styles from "./DateField.module.css";
 
 export interface DateFieldProps {
-  // The day shown (ISO).
-  value: string;
+  // The day shown (ISO); null while nobody chose it.
+  value: string | null;
   today: string;
   min?: string | undefined;
   max?: string | undefined;
@@ -40,6 +40,7 @@ const CalendarIcon = (): JSX.Element => (
   </svg>
 );
 
+const shownDay = (day: string | null): string => (day === null ? "" : dateText(day));
 const OPEN_KEYS = new Set(["Enter", " ", "ArrowDown"]);
 
 export const DateField = ({ label, id, ...props }: DateFieldProps): JSX.Element => {
@@ -64,7 +65,8 @@ export const DateField = ({ label, id, ...props }: DateFieldProps): JSX.Element 
         ref={ref}
         {...{ id, onKeyDown, onMouseDown }}
         class={`${styles.input} ${isOpen ? styles.isOpen : ""}`}
-        value={dateText(props.value)}
+        value={shownDay(props.value)}
+        placeholder="Elegí el día"
         aria-label={label}
         aria-haspopup="dialog"
         readOnly

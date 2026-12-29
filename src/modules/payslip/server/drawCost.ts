@@ -1,7 +1,7 @@
 // RF-RS-32: the detail of the cost by groups and its chart (Decreto 407/2026, Annex III).
 import type { CostShare } from "../shared/costGroups";
 import type { CostGroup } from "../shared/monthTypes";
-import { formatMoney } from "./formatMoney";
+import { formatMoney } from "../shared/formatMoney";
 import type { PayslipSheet } from "./payslipSheet";
 import { percentsOf } from "./percentsOf";
 import { inks, sheet, type Pen } from "./pen";

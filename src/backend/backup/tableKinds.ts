@@ -50,6 +50,8 @@ export const tableKinds: Record<TableName, TableKind> = {
   kysely_migration_lock: "business",
   list_import: "business",
   list_price_change: "business",
+  // RF-CR-10: which mails were sent, to whom and how each ended.
+  mail: "business",
   manual_price: "business",
   metric_hour: "technical",
   // ADR-0060 §3: without them, a database put back could neither open what waits on a device nor tell what it already did.
@@ -63,6 +65,7 @@ export const tableKinds: Record<TableName, TableKind> = {
   // RF-RS-50: who is paid, by whom and with which values: without them no receipt can be made again.
   payslip_business: "business",
   payslip_employee: "business",
+  payslip_receipt: "business",
   payslip_scale: "business",
   payslip_setting: "business",
   permission_notice: "technical",
@@ -89,6 +92,7 @@ export const tableKinds: Record<TableName, TableKind> = {
   supplier_sheet: "business",
   // Of this machine: a restored copy starts to know its clock again (RNF-33).
   sure_clock: "technical",
+  user_offline: "business",
   user_preference: "business",
   user_role: "business",
   user_shortcut: "business",

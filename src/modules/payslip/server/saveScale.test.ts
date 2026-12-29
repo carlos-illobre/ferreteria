@@ -7,7 +7,15 @@ import { saveScale } from "./saveScale";
 import { settledMonthOf } from "./settledMonthOf";
 
 const news: MonthNews = {
-  ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
+  ...{
+    absences: 0,
+    extraMinutes50: 0,
+    extraMinutes100: 0,
+    minutesAboveDay: 0,
+    holidays: 0,
+    holidaysOff: 0,
+    vacationDays: 0,
+  },
 };
 
 describe("a pay scale", () => {

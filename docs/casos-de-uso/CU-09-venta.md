@@ -24,6 +24,8 @@
   a tocar Cobrar. Los renglones con precio a mano no cambian. Si cambia en los segundos que el cobro espera
   para poder deshacerlo, se cobra al precio que se mostró.
 - **Cuenta corriente:** lo agrega CU-14.
+- **La venta cambia mientras se comprueban los precios** (se agrega un producto, cambia el pago): no se cobra, queda en
+  pantalla y lo dice; se vuelve a tocar Cobrar.
 
 ## Anomalías que genera
 Precio manual fuera del umbral · venta por debajo del costo o en $ 0 · descuento del

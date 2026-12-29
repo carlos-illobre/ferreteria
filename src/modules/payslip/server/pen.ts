@@ -1,5 +1,5 @@
 // ADR-0061 §5: what the receipt is drawn with, in points of an A4 sheet: text that never leaves its place, boxes and bars.
-import { formatMoney } from "./formatMoney";
+import { formatMoney } from "../shared/formatMoney";
 
 type Doc = PDFKit.PDFDocument;
 export type Weight = "regular" | "semibold" | "bold";

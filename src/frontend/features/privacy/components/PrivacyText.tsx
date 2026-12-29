@@ -6,6 +6,7 @@
 import type { JSX } from "preact";
 import { ActivityLog } from "./ActivityLog";
 import { PrivacyPart } from "./PrivacyPart";
+import { Salaries } from "./Salaries";
 import styles from "./PrivacyText.module.css";
 
 // The day of the text's last change: no history, only this date.
@@ -91,6 +92,16 @@ const WhereAndHowLong = (): JSX.Element => (
       <li>
         Las fotos de remitos, facturas y comprobantes se borran apenas se confirma o se descarta su lectura.
       </li>
+      {import.meta.env.VITE_OFFLINE === "1" && (
+        <li>
+          Si en la compu se corta internet, las ventas que hacés quedan guardadas en ese navegador, cifradas,
+          hasta que vuelve internet y entrás ahí con tu cuenta. Si salís antes de que se manden, siguen
+          guardadas. Si te quitan el permiso para entrar, ya no se mandan: quedan ahí, cifradas, hasta que las
+          saca alguien que puede resolver anomalías, sin ver qué ventas son ni de quién. Mientras tu sesión
+          está abierta, también queda cifrado lo necesario para seguir vendiendo: tu nombre, tu correo, tus
+          permisos y los medios de pago; eso se borra cuando salís.
+        </li>
+      )}
       <li>La sesión dura hasta 30 días en el celular y hasta 7 días en la compu.</li>
       <li>
         Si a alguien le quitan el permiso, ya no puede entrar: se cierran sus sesiones y se borran su llave de
@@ -113,6 +124,7 @@ export const PrivacyText = ({ email }: PrivacyTextProps): JSX.Element => (
     <WhoSeesIt />
     <WhereAndHowLong />
     <ActivityLog />
+    <Salaries />
     <PrivacyPart title="Cookies">
       <p>
         Solo las necesarias para entrar y mantener la sesión abierta. La compu o el celular también recuerdan
@@ -123,6 +135,8 @@ export const PrivacyText = ({ email }: PrivacyTextProps): JSX.Element => (
         Cuando salís, en este navegador quedan tus preferencias, si el celular tiene tu huella registrada y
         unas marcas internas, para reconocer si después entra otra persona. No muestran tu nombre ni tu
         correo, y no alcanzan para entrar.
+        {import.meta.env.VITE_OFFLINE === "1" &&
+          " Si quedaron ventas sin mandar, también quedan ahí, cifradas."}
       </p>
     </PrivacyPart>
     <PrivacyPart title="Tus datos">

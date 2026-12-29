@@ -33,8 +33,11 @@ llegó al servidor.
   dispositivo.
 - **RF-SC-07** `[SI]` **Se cobra normalmente.** No aparece ninguna ventana ni un paso de más: arriba dice «Sin internet:
   seguí vendiendo», con cuántas ventas hay guardadas. `[OK]` La pantalla dice «Cobrado» recién cuando la venta quedó
-  escrita en el disco. Si no se pudo escribir, dice «No se pudo guardar: anotala en papel» y la venta queda en pantalla.
-- **RF-SC-08** `[OK]` **«Deshacer» funciona igual** (RNF-08): dentro de esos segundos, la operación no sale.
+  escrita en el disco. Si no se pudo escribir, dice «No se pudo guardar: anotala en papel» y la venta queda en pantalla. Lo mismo, y
+  sin decir antes «Cobrado», en una pestaña que en un corte ya no tiene su llave (alguien entró en otra): la franja lo dice
+  también («Sin conexión»).
+- **RF-SC-08** `[OK]` **«Deshacer» funciona igual** (RNF-08): dentro de esos segundos, la operación no sale. Si ya salió,
+  lo dice y manda a anularla en Ventas del día.
 - **RF-SC-09** `[OK]` **Lo guardado aguanta** recargar la página, cambiar de pantalla, cerrar la pestaña, cerrar Chrome
   y que se apague la computadora, también de un día para el otro. No aguanta que se borren los datos del navegador, una
   ventana de incógnito ni que se rompa o se pierda la computadora.
@@ -47,8 +50,11 @@ llegó al servidor.
   el celular, papel.
 - **RF-SC-11** `[OK]` **Hay un tope de 12 horas** desde el último contacto con el servidor, que se cambia en
   Administración (RF-CF-03; de 1 a 24): alcanza para un día de trabajo entero. Desde una hora antes, el aviso lo dice.
-  Pasado el tope, la venta que se estaba armando queda en pantalla y no se cobran más hasta un contacto: un minuto con
-  los datos del celular, o papel. **El tope es para vender, no para mandar:** lo guardado sale igual al día siguiente.
+  Pasado el tope no se cobran más hasta un contacto: un minuto con los datos del celular, o papel. Vender se cierra solo
+  («No se pudo cargar») y, al volver el servidor, se abre con la venta que se estaba armando. Una computadora dormida o
+  con el reloj cambiado no estira el tope: vale el más largo entre el reloj y lo que midió la página, y un reloj anterior al
+  último contacto no abre. Si no se sabe cuándo fue el último contacto (una pestaña abierta en el corte), tampoco se cobra,
+  y dice eso: «Sin internet, y no sabemos desde cuándo». **El tope es para vender, no para mandar:** lo guardado sale igual al día siguiente.
 - **RF-SC-12** `[OK]` **Lo guardado se ve:** tocar el aviso abre la lista, con la hora, qué es y el importe, para no
   volver a cargar a mano una venta que ya está.
 - **RF-SC-33** `[OK]` **Apagar la computadora con algo sin mandar:** la lista dice «Si apagás la compu no se pierden:
@@ -57,7 +63,7 @@ llegó al servidor.
   texto propio al apagar, así que el aviso está a la vista todo el corte. **Hasta que salgan, esas ventas están solo en
   esa computadora:** no van en la copia de seguridad de ese día.
 - **RF-SC-34** `[OK]` **Al otro día,** la entrada dice «Hay ventas de ayer sin mandar en esta compu. Salen cuando entre
-  quien las hizo». Al entrar esa persona salen primero, antes de vender, con su día y su hora. La caja de ayer se cierra
+  quien las hizo. Si ya no tiene cuenta, las saca quien puede «Resolver anomalías»». Al entrar esa persona salen primero, antes de vender, con su día y su hora. La caja de ayer se cierra
   después. Al terminar dice cuántas fueron y por cuánto, con la lista a un toque, y queda **una** anomalía con todas
   juntas: son ventas que entran en otro día.
 
@@ -92,7 +98,8 @@ llegó al servidor.
   ese permiso, la lista dice cuál hace falta. Si alguien sabe qué venta era, se carga en papel (RF-VE-05).
 - **RF-SC-18** `[OK]` **Cada operación queda con la hora en que se hizo,** en la venta, en el stock y en la caja de ese
   día. Un reloj mal puesto no la cambia: la hora se calcula desde el último contacto con el servidor. Si no se puede
-  saber, lleva la del dispositivo, marcada, nunca antes del último contacto ni después de la llegada.
+  saber, lleva la del dispositivo, marcada, nunca antes del último contacto ni después de la llegada. Si la caja de ese día ya
+  estaba cerrada, su cierre dice qué llegó después, cuánto y con qué medio de pago.
 - **RF-SC-19** `[OK]` **En Actividad** cada una dice quién la hizo, a qué hora, a qué hora llegó y «Hecho sin internet»
   (RF-AU-06).
 
@@ -109,9 +116,13 @@ llegó al servidor.
     acá», con «Quedarme» y «Salir», y que sin internet nadie va a poder vender en esa compu. Se pierden si esa persona
   no vuelve a entrar ahí o si se borran los datos de Chrome.
 - **RF-SC-24** `[SI]` **Si entra otra persona,** ve solo «Hay cosas sin mandar de otra persona», sin nombre, cantidades ni
-  importes. No las puede ver, mandar ni borrar.
+  importes. No las puede ver, mandar ni borrar. `[OK]` La excepción es quien tiene «Resolver anomalías»: si alguna no se va a
+  registrar nunca, porque está dañada (RF-SC-36) o porque le quitaron la cuenta a quien la hizo (RF-SC-25), sabe cuántas son
+  y las puede sacar; no de quién ni de cuánto.
 - **RF-SC-25** `[OK]` **Cuenta quitada** (RF-US-31): el dispositivo borra la copia del catálogo y lo demás, como hoy. Lo
-  guardado queda cerrado y no sale: esas ventas se cargan como ventas en papel (RF-VE-05).
+  guardado queda cerrado y no sale: esas ventas se cargan como ventas en papel (RF-VE-05). A quien entra en esa compu con
+  «Resolver anomalías», la franja le dice «1 venta es de una cuenta quitada. No se va a registrar.», y la puede sacar como
+  dice RF-SC-36.
 - **RF-SC-26** `[OK]` **Privacidad** (RF-US-13) dice qué queda en el dispositivo, cifrado, y hasta cuándo.
 
 ## Con el celular también activado

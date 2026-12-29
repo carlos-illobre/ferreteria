@@ -882,7 +882,8 @@ computadora (ADR-0057 §5, RF-CF-24). Preproducción no tiene Drive: en su clon,
    conozca. Antes de tocar nada comprueba que, con la copia descomprimida, al disco le quede el espacio libre mínimo
    de las copias (el ajuste de la base, nunca menos que su mínimo de seguridad): si no, no toca nada y dice cuánto
    falta. Preproducción guarda **una sola base de antes**: al restaurar bien, borra las anteriores.
-5. **Borrar los dos archivos** (tienen datos de clientes) y comprobar que la carpeta quedó vacía (no muestra nada):
+5. **Borrar los dos archivos** (tienen todo adentro, también los sueldos, aunque la base restaurada ya no los tenga). El
+   script lo ofrece al terminar; a mano, y para comprobar que la carpeta quedó vacía (no muestra nada):
    `sudo rm <carpeta>/<copia> <carpeta>/<copia sin .db.gz>.json` y `sudo ls -A <carpeta>`. Una orden que se corta
    (Ctrl-C, la conexión SSH que se pierde) borra al terminar lo que dejó a medias, en la carpeta y en `data/`.
 6. **A mano, después**, como en producción: revisar en Administración de preproducción los cambios de roles y

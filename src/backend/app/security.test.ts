@@ -14,7 +14,20 @@ import { isRead } from "@modules/request-guard/server/isRead";
 import { holdOnly } from "./permissionFixtures";
 import { testApp } from "./testApp";
 
-const routes = featureRoutes(featureModules.routes);
+// A parameter that asks for a shape gets one that has it: written as the route declares it, no route answers. A new shape needs its
+// example here, or the test fails (404).
+const examples: Readonly<Record<string, string>> = {
+  ":month{\\d{4}-(?:0[1-9]|1[0-2])}": "2026-11",
+};
+const addressOf = (path: string): string =>
+  path
+    .split("/")
+    .map((part) => examples[part] ?? part)
+    .join("/");
+const routes = featureRoutes(featureModules.routes).map((route) => ({
+  ...route,
+  path: addressOf(route.path),
+}));
 const actions = routes.filter((route) => !isRead(route.method));
 const guarded = routes.filter((route) => route.first !== allow.signedIn);
 // The actions whose guard lets in a permission that asks to confirm (ADR-0047 §8).
@@ -40,6 +53,7 @@ const forAnyone = [
   "GET /api/settings/preferences",
   "GET /api/settings/shortcuts",
   "POST /api/settings/preferences",
+  "POST /api/settings/offline",
   "POST /api/settings/shortcuts",
   "POST /api/feedback/shot",
   "POST /api/feedback/send",

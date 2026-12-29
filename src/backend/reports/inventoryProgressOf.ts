@@ -2,7 +2,7 @@
 // sales of the last days (parameter), the share whose product is counted; how many products are counted and their
 // stock at the base of the price.
 import type { Kysely } from "kysely";
-import { catalogRows } from "@backend/app/catalogRows";
+import { countedProducts } from "@backend/app/countedProducts";
 import { countProgress } from "@backend/app/countProgress";
 import { countSales } from "@backend/app/countSales";
 import { readParams } from "@backend/app/readParams";
@@ -14,7 +14,10 @@ type Progress = Pick<BusinessToday, "countedShare" | "countedProducts" | "counte
 
 export const inventoryProgressOf = async (db: Kysely<Database>, today: string): Promise<Progress> => {
   const days = (await readParams(db)).days / 10_000;
-  const [sales, { rows }] = await Promise.all([countSales(db, addDays(today, 1 - days)), catalogRows(db, 0)]);
-  const { percent, counted, value } = countProgress(days, rows, sales);
+  const [sales, products] = await Promise.all([
+    countSales(db, addDays(today, 1 - days)),
+    countedProducts(db),
+  ]);
+  const { percent, counted, value } = countProgress(days, products, sales);
   return { countedShare: percent, countedProducts: counted, countedValue: value };
 };

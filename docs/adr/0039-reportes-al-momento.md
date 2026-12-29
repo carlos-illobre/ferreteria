@@ -20,10 +20,14 @@ producto **cuando se vendió**. Supuestos (RNF-20): `sales.perDay` = 50, `sales.
 | Base aparte para análisis | Escala mucho | Sobra para este volumen |
 
 ## Decisión
-1. Un `GET /api/reports/reports` (ADR-0028) arma `ReportsData` (`src/shared/reports/types.ts`): el
-   `PeriodReport` de los cuatro períodos en curso (cambiar de período en pantalla no pide nada) y
-   `BusinessToday`, con consultas Kysely en `src/backend/reports/db/`, una por indicador. La comparación con
-   el período anterior es la misma consulta con otras fechas, hasta el mismo punto del período.
+1. La pantalla arma `ReportsData` (`src/shared/reports/types.ts`) con dos pedidos a la vez (ADR-0028) y se muestra
+   cuando llegaron los dos: `GET /api/reports/now` (el `PeriodReport` del día, la semana y el mes en curso, y
+   `BusinessToday`) y `GET /api/reports/year` (el del año, que pesa más que todo lo demás junto). Así el servidor
+   atiende a los otros entre uno y otro, y cambiar de período en pantalla no pide nada. `GET /api/reports/reports`
+   contesta todo junto para las pantallas abiertas con una versión anterior (ADR-0041 §3). Las consultas Kysely están en
+   `src/backend/reports/db/`, una por indicador, y suma la base: una venta por fila detiene al servidor. La comparación
+   con el período anterior es la misma consulta con otras fechas, hasta el mismo punto del período. Una prueba
+   (`src/backend/app/yearSpeed.test.ts`) cuida cuánto trabajan con dos años de ventas cargados.
 2. **Costo al vender:** cada línea de venta guarda el costo unitario del producto en ese momento (entero,
    ADR-0023), con el descuento habitual del proveedor (RF-PR-14); el margen bruto suma esas líneas, nunca el costo actual.
 3. Índices por fecha en ventas, pagos, cobros, compras y costos fijos. Los días se cortan en hora de
@@ -31,7 +35,7 @@ producto **cuando se vendió**. Supuestos (RNF-20): `sales.perDay` = 50, `sales.
 4. Los gráficos los dibuja el cliente en SVG, como la pantalla aprobada; sin librería.
 
 ## Justificación
-- **Datos y velocidad:** una sola respuesta por pantalla, comprimida; el servidor hace la suma.
+- **Datos y velocidad:** respuestas chicas, comprimidas; el servidor hace la suma.
 - **Agentes y KISS:** cada número sale de una consulta legible; no hay datos duplicados que se
   desincronicen.
 - **CPU:** calcular al abrir es despreciable con este volumen.

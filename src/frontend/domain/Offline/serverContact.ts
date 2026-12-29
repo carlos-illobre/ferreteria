@@ -20,13 +20,17 @@ export const serverContact = {
   isCut,
   // An answer, with its time when it says it; null: there was none.
   onAnswer: (date: string | null): void => {
-    isCut.value = false;
     const at = new Date(date ?? NaN);
     if (!Number.isNaN(at.getTime())) time.heard(at);
+    isCut.value = false;
   },
   onSilence: (): void => void (isCut.value = true),
   now: time.now,
+  // The server's time in its last answer; null: there was none.
+  heardAt: time.heardAt,
   mark: time.mark,
+  // It cannot be known when the last answer was.
+  isUnknown: (): boolean => time.sinceHeard() === Infinity,
   // How long since the last answer reaches the limit, in hours.
   isTooLong: (hours: number): boolean => time.sinceHeard() >= hours * hourMs,
 };

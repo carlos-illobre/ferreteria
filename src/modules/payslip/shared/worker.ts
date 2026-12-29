@@ -19,6 +19,8 @@ export interface Worker {
   work: (id: string, measure: Measure) => Worked;
   // The limits that turned out to matter and are not known for the month (RF-RS-22).
   missing: Set<ValueId>;
+  // The concepts whose base is close to a limit.
+  near: Set<string>;
 }
 
 const nothing: Worked = { base: 0, part: 0, whole: 1, calculated: 0, cents: 0 };
@@ -37,11 +39,12 @@ const shareIn = (concept: Concept, facts: MonthFacts, asked: { base: number; sha
 };
 
 const createWorkOut =
-  (tools: BaseTools, missing: Set<ValueId>) =>
+  (tools: BaseTools, { missing, near }: Pick<Worker, "missing" | "near">) =>
   (concept: Concept, measure: Measure): Worked => {
     const { form } = concept;
-    const { base, missing: limit } = baseOf(concept, measure, tools);
+    const { base, missing: limit, isNear } = baseOf(concept, measure, tools);
     if (limit) missing.add(limit);
+    if (isNear) near.add(concept.id);
     const value = tools.valueOf(valuesNeeded(form)[0]);
     const share = shareFor(form, tools.facts, { value, measure });
     const calculated = shareIn(concept, tools.facts, { base, share }) + tools.valueOf(plusOf(concept, base));
@@ -51,7 +54,7 @@ const createWorkOut =
 export const createWorker = (facts: MonthFacts, found: FoundValues): Worker => {
   const byId = new Map(facts.concepts.map((concept) => [concept.id, concept]));
   const done = new Map<string, Worked>();
-  const missing = new Set<ValueId>();
+  const limits = { missing: new Set<ValueId>(), near: new Set<string>() };
   const conceptOf = (id: string): Concept => {
     const concept = byId.get(id);
     if (!concept) throw new Error(`No concept «${id}» to work on`);
@@ -63,7 +66,7 @@ export const createWorker = (facts: MonthFacts, found: FoundValues): Worker => {
       valueOf: (id) => found.get(id ?? "")?.value ?? 0,
       centsOf: (id, measure) => work(id, measure).cents,
     },
-    missing,
+    limits,
   );
   // What depends on a corrected line goes on from what was written (RF-RS-26).
   const correct = (id: string, measure: Measure, worked: Worked): Worked => {
@@ -83,5 +86,5 @@ export const createWorker = (facts: MonthFacts, found: FoundValues): Worker => {
     done.set(key, worked);
     return worked;
   };
-  return { work, missing };
+  return { work, ...limits };
 };

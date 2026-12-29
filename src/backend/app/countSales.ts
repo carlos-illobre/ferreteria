@@ -12,14 +12,16 @@ export const countSales = async (
   db: Kysely<Database>,
   fromDay: string,
 ): Promise<Map<string, ProductSales>> => {
+  // The sales of those days first, and only their lines after: crossJoin keeps SQLite in that order.
   const rows = await db
-    .selectFrom("sale_line as line")
-    .innerJoin("sale", "sale.id", "line.sale_id")
+    .selectFrom("sale")
+    .crossJoin("sale_line as line")
     .select((eb) => [
       "line.product_id",
       eb.fn.count<number | string>("sale.id").distinct().as("sales"),
       eb.fn.sum<number | string>("line.quantity_milli").as("sold_milli"),
     ])
+    .whereRef("line.sale_id", "=", "sale.id")
     .where("sale.day", ">=", fromDay)
     .where("sale.voided_at", "is", null)
     .groupBy("line.product_id")
