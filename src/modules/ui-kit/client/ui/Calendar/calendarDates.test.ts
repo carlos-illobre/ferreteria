@@ -8,6 +8,7 @@ describe("calendarDates", () => {
     expect(monthOf("2026-12-14")).toEqual({ year: 2026, month: 11 });
     expect(MONTHS[monthOf("2026-01-01").month]).toBe("Enero");
     expect(MONTHS).toHaveLength(12);
+    expect(monthOf("2026-12")).toEqual({ year: 2026, month: 11 });
   });
 
   it("CU-12: moving by months crosses the year both ways", () => {
@@ -37,5 +38,11 @@ describe("calendarDates", () => {
     expect(isInRange("2020-01-01", { max: "2026-12-20" })).toBe(true);
     expect(isInRange("2030-01-01", { min: "2026-12-10" })).toBe(true);
     expect(isInRange("2030-01-01", {})).toBe(true);
+    // A month or a year, when some of its days are.
+    expect(["2026-11", "2026-12", "2027"].map((cell) => isInRange(cell, range))).toEqual([
+      false,
+      true,
+      false,
+    ]);
   });
 });

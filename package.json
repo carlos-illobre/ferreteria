@@ -19,7 +19,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "size": "node tools/bundle-size/check.mjs",
-    "checks": "node tools/checks/headers.mjs && node tools/checks/links.mjs && node tools/checks/migrations.mjs && node tools/checks/coverageIgnores.mjs && node tools/checks/deploy.mjs && node tools/checks/conflictMarkers.mjs && node tools/checks/tempFolders.mjs && node --test --test-reporter=dot tools/checks/conflictMarkers.test.mjs tools/checks/tempFolders.test.mjs tools/vite/licenseNotices.test.ts tools/vite/serviceWorker.test.ts tools/vite/firstPaint.test.ts",
+    "checks": "node tools/checks/headers.mjs && node tools/checks/links.mjs && node tools/checks/migrations.mjs && node tools/checks/coverageIgnores.mjs && node tools/checks/deploy.mjs && node tools/checks/conflictMarkers.mjs && node tools/checks/tempFolders.mjs && node tools/checks/dateBoxes.mjs && node --test --test-reporter=dot tools/checks/conflictMarkers.test.mjs tools/checks/tempFolders.test.mjs tools/checks/dateBoxes.test.mjs tools/vite/licenseNotices.test.ts tools/vite/serviceWorker.test.ts tools/vite/firstPaint.test.ts",
     "secrets": "secretlint \"**/*\"",
     "audit:prod": "pnpm audit --prod && node tools/ci/url-dependencies.mjs",
     "test": "vitest run --coverage && vitest run -c vitest.speed.config.ts",
