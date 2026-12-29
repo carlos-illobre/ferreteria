@@ -1,0 +1,1 @@
+import{Wi as e,ea as t,qi as n,xt as r}from"./index-Bzt-7T2x.js";var i=({productId:i,isDisabled:a,hasIcon:o=!0,shortcut:s})=>{let c=r();return t(e,{variant:`primary`,size:`lg`,isBlock:!0,isDisabled:a??!1,"data-shortcut":s,onClick:()=>c(`/sell?add=${i}`),children:[o&&t(n,{name:`shopping-cart`}),t(`span`,{children:`Agregar a la venta`})]})};export{i as t};

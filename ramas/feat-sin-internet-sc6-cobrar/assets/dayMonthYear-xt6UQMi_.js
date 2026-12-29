@@ -1,0 +1,1 @@
+import{Ni as e}from"./index-Bzt-7T2x.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
