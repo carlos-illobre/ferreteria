@@ -37,6 +37,8 @@ export interface InputProps {
   inputRef?: RefObject<HTMLInputElement | null>;
   onInput: (value: string) => void;
   onEnter?: () => void;
+  // The cursor leaves it.
+  onLeave?: () => void;
 }
 
 const typed =
@@ -82,6 +84,7 @@ const Line = (props: InputProps): JSX.Element => {
       aria-label={props.label}
       onInput={typed(props.onInput)}
       onKeyDown={entered(props.onEnter)}
+      onBlur={props.onLeave}
     />
   );
 };

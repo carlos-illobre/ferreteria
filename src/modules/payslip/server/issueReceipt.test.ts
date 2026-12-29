@@ -10,6 +10,7 @@ import { type Bench, january, payment, quietNews, receiptBench, today } from "./
 import * as render from "./renderPayslip";
 import { saveBusiness } from "./saveBusiness";
 import { saveEmployee } from "./saveEmployee";
+import { renderPayslip as undrawn } from "./undrawnFixtures";
 
 // Drawing a PDF takes seconds on a busy machine, with coverage.
 vi.setConfig({ testTimeout: 30_000 });
@@ -56,6 +57,7 @@ describe("issuing", () => {
 
   it("RF-RS-28: numbers go one after another in each business", async () => {
     const bench = await receiptBench();
+    vi.mocked(render.renderPayslip).mockImplementationOnce(undrawn).mockImplementationOnce(undrawn);
     await bench.issue();
     const second = await bench.issue("2027-01");
     expect((await bench.read(second)).number).toBe("00000002");
