@@ -1,0 +1,1 @@
+import{$i as e,Fi as t,aa as n,ea as r,ra as i}from"./index-CKAm_DXM.js";var a=({name:a,children:o})=>{let[s,c]=r(null);return e(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&n(t(i,{children:o}),s)};export{a as t};
