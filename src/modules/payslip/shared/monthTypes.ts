@@ -1,6 +1,8 @@
 // ADR-0061 §2 §3: what a month is worked out from. Amounts in cents, rates in hundredths of a percent (1 % = 100).
 import type { LineKind, PayslipLine } from "./types";
 
+export type LineKindPaid = Extract<LineKind, "taxable" | "nonTaxable">;
+
 // «2026-12»: it compares as text.
 export type Month = string;
 
@@ -21,22 +23,31 @@ export interface MonthNews {
   absences: number;
   extraMinutes50: number;
   extraMinutes100: number;
+  // Of someone part time, up to the full week: not overtime (LCT art. 92 ter).
+  minutesAboveDay: number;
+  // Holidays worked, and holidays at home.
   holidays: number;
+  holidaysOff: number;
 }
 
-// How a base is measured: by the person's hours a week or as if full time, and by the days worked or the whole month.
+// How a base is measured: by the person's hours a week or as if full time, by the days worked or the whole month, and
+// with everything or only what the scale pays.
 export interface Measure {
   isFullTime: boolean;
   isWholeMonth: boolean;
+  isScale: boolean;
 }
 
 // What a percentage does to its base before taking its part.
 export interface BaseRules {
   // Taken off first: one by the hours and days worked, the other as it is.
-  cut?: { byTime: ValueId; asIs: ValueId };
-  // Never worked out on less, nor on more.
+  cut?: { byTime: ValueId; asIs: ValueId; isLessAbsences: boolean };
+  // Part time, never less than the scale's pay of a full week (LCT art. 92 ter 4).
+  isLeastFullTime?: true;
+  // Never worked out on less, nor on more; the most, by the days of a month worked in part.
   floor?: ValueId;
   cap?: ValueId;
+  isCapByDays?: boolean;
 }
 
 // The ways a line is worked out (ADR-0061 §2).
@@ -46,7 +57,7 @@ export type Form =
   // An amount for each employee, the same whatever the hours and the days.
   | { type: "flat"; value: ValueId }
   // A rate of the base; plus is an amount on top.
-  | { type: "percent"; rate: ValueId; rules?: BaseRules; plus?: ValueId; isFullTime?: true }
+  | { type: "percent"; rate: ValueId; rules?: BaseRules; plus?: ValueId }
   // A rate for each full year.
   | { type: "years"; rate: ValueId }
   // Base × units × part ÷ (whole × divisor), on a whole month's base.
@@ -81,6 +92,10 @@ export interface Concept {
   base: readonly string[];
   // It lowers what is paid.
   isLess?: true;
+  // Not part of the scale's pay: agreed on top, or by what happened in the month.
+  isAboveScale?: true;
+  // Paid, but no deduction nor contribution counts it.
+  isOutsideDues?: true;
   // Lost with more absences than these.
   absencesAllowed?: number;
   // Of a deduction or of what the business pays; without one, it goes to «other».
@@ -103,6 +118,8 @@ export interface MonthFacts {
   month: Month;
   employment: Employment;
   news: MonthNews;
+  // How the days of a month worked in part are counted: out of 30, or the calendar's own.
+  partialMonth: "thirty" | "calendar";
   concepts: readonly Concept[];
   values: Values;
   // Amounts someone wrote over the ones worked out, by concept, signed as the line is (RF-RS-26).
@@ -122,5 +139,24 @@ export interface WorkedLine extends PayslipLine {
   group: CostGroup | null;
 }
 
-// RF-RS-04: a month with something missing has no lines, so it can never look like a zero.
-export type WorkedMonth = { lines: WorkedLine[]; missing: null } | { lines: null; missing: ValueId[] };
+// Why the facts of a month cannot be true, or a value cannot be used.
+export type FactProblem =
+  | "month"
+  | "dates"
+  | "leftBeforeStarting"
+  | "notEmployed"
+  | "hours"
+  | "absences"
+  | "news"
+  | "values"
+  | "corrections"
+  | "agreed";
+
+// RF-RS-04: a month with something missing or impossible has no lines, so it can never look like a zero.
+export interface NoLines {
+  lines: null;
+  missing: ValueId[];
+  problems: FactProblem[];
+}
+export type WorkedMonth =
+  { lines: WorkedLine[]; missing: null; problems: null; warnings: "netBelowZero"[] } | NoLines;

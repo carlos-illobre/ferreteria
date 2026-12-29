@@ -75,10 +75,32 @@ describe("agreedExtra", () => {
 
   it("RF-RS-04: says what is missing, for the scale or only for the pay agreed", () => {
     expect(answerTo({ cents: 200_000_000, as: "net" }, { month: "2027-06" }).missing).toEqual(
-      expect.arrayContaining(["basic", "fixedSum"]),
+      expect.arrayContaining(["basic", "raise", "recovery"]),
     );
     const near = answerTo({ cents: 480_000_000, as: "gross" }, { month: "2027-01" });
-    expect(near).toEqual({ extra: null, missing: ["greatestBase"] });
+    expect(near).toEqual({ extra: null, missing: ["greatestBase"], problems: [] });
+  });
+
+  it("RF-RS-60: on account, new years of seniority are paid on top, unless the accountant says they are taken in", () => {
+    const agreed: AgreedPay = { cents: 180_000_000, as: "gross" };
+    // From the fifth year to the sixth, with the same scale.
+    const sixth: Asked = { employment: { seniorityFrom: "2020-12-01" } };
+    const fifth = extraFor(agreed).extra;
+    expect(extraFor(agreed, sixth).extra).toBeLessThan(fifth);
+    const kept = extraFor({ ...agreed, yearsAt: "2025-12" }, sixth).extra;
+    expect(kept).toBe(fifth);
+    const { gross } = totalsOf(linesWith(kept, sixth));
+    // One more year: 1 % of 1.323.091 and of 100.000, and its twelfth.
+    expect(gross).toBe(180_000_000 + 1_323_091 + 110_258 + 108_333);
+  });
+
+  it.each([0, -1, 0.5, Number.NaN, 1e14])("RF-RS-04: %d is not a pay to agree", (cents) => {
+    expect(answerTo({ cents, as: "net" })).toEqual({ extra: null, missing: [], problems: ["agreed"] });
+  });
+
+  it("RF-RS-04: with facts that cannot be true it says so", () => {
+    const asked = { employment: { hours: 0 } };
+    expect(answerTo({ cents: 90_000_000, as: "net" }, asked)).toMatchObject({ problems: ["hours"] });
   });
 });
 
@@ -97,10 +119,10 @@ describe("the agreed pay in the month", () => {
   });
 
   it("RF-RS-57: absences, extra hours and attendance count it", () => {
-    // Usual pay 1.494.245,55 + 100.000; ÷ 200 × 1,5.
-    expect(lineOf("extra50", { news: { extraMinutes50: 60 } })?.cents).toBe(1_195_684);
-    // (1.389.245,55 + 100.000) ÷ 30.
-    expect(lineOf("absence", { news: { absences: 1 } })?.cents).toBe(-4_964_152);
+    // 1.389.245,55 + 100.000 and their twelfth: 1.613.349,35; ÷ 200 × 1,5.
+    expect(lineOf("extra50", { news: { extraMinutes50: 60 } })?.cents).toBe(1_210_012);
+    // The same ÷ 30.
+    expect(lineOf("absence", { news: { absences: 1 } })?.cents).toBe(-5_377_831);
     expect(lineOf("attendance")?.base).toBe(138_924_555 + extra);
   });
 

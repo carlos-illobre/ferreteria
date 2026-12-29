@@ -1,6 +1,6 @@
 // RF-RS-26: what a corrected line counts for in what depends on it. The amount written is this month's; a line that needs a whole
 // month or a full week takes it in the same proportion.
-import { timeShare } from "./formShares";
+import { asPaid, timeShare } from "./formShares";
 import type { Measure, MonthFacts } from "./monthTypes";
 import { shareOf } from "./shareOf";
 
@@ -15,5 +15,5 @@ export const correctedCents = (facts: MonthFacts, measure: Measure, amounts: Amo
   const { calculated, paid, written } = amounts;
   if (calculated === paid) return written;
   const asMeasured = timeShare(facts, measure).part;
-  return shareOf(written, asMeasured, timeShare(facts, { isFullTime: false, isWholeMonth: false }).part);
+  return shareOf(written, asMeasured, timeShare(facts, asPaid).part);
 };

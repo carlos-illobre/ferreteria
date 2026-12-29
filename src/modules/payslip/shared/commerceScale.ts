@@ -25,9 +25,13 @@ const monthly = (cents: (step: number) => number): DatedValue[] =>
     ...{ from: month, until: month, value: cents(step), source: scaleSource },
   }));
 
-// Each month from January $ 20.000 pass from the fixed sum to every basic pay, until none is left in May.
+// Each month from December $ 20.000 pass from these sums to every basic pay, until none is left in May. The agreement of
+// 22/07/2026 does not say which of the two goes first: Ignacio Online's receipt of December takes it from the raise.
 const passing = 2_000_000;
-export const fixedSum: DatedValue[] = monthly((step) => 10_000_000 - step * passing);
+export const fixedSums: Readonly<Record<"raise" | "recovery", DatedValue[]>> = {
+  raise: monthly((step) => Math.max(0, 8_000_000 - step * passing)),
+  recovery: monthly((step) => (step < 5 ? passing : 0)),
+};
 
 type Row = readonly [letter: string, pesosInDecember: number, tasks: string];
 

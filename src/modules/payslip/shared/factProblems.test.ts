@@ -1,0 +1,66 @@
+// RF-RS-65 RNF-30: impossible facts say why, instead of a receipt or a failure.
+import { describe, expect, it } from "vitest";
+import { calculate } from "./calculate";
+import { type Asked, inventedValue, receiptOf } from "./commerceMonth";
+
+const problemsOf = (asked: Asked): readonly string[] | null => calculate(receiptOf(asked)).problems;
+
+describe("facts that cannot be true", () => {
+  it.each<[string, Asked]>([
+    ["month", { month: "2026-13" }],
+    ["month", { month: "enero" }],
+    ["dates", { employment: { startedOn: "2026-02-30" } }],
+    ["dates", { employment: { seniorityFrom: "" } }],
+    ["dates", { employment: { leftOn: "31/12/2026" } }],
+    ["leftBeforeStarting", { employment: { startedOn: "2026-12-10", leftOn: "2026-12-09" } }],
+    ["notEmployed", { employment: { startedOn: "2027-01-01" } }],
+    ["notEmployed", { employment: { leftOn: "2026-11-30" } }],
+    ["hours", { employment: { hours: 0 } }],
+    ["hours", { employment: { hours: -4 } }],
+    ["hours", { employment: { hours: 60 } }],
+    ["hours", { employment: { hours: 20.3 } }],
+    ["hours", { employment: { hours: 48, fullWeek: Number.NaN } }],
+    ["absences", { news: { absences: 31 } }],
+    ["absences", { news: { absences: 0.5 } }],
+    ["absences", { news: { absences: -1 } }],
+    ["absences", { employment: { startedOn: "2026-12-16" }, news: { absences: 20 } }],
+    ["news", { news: { extraMinutes50: -60 } }],
+    ["news", { news: { extraMinutes100: 50_000 } }],
+    ["news", { news: { holidays: 32 } }],
+    ["news", { news: { minutesAboveDay: 60 } }],
+    ["values", { values: { basic: inventedValue(-100) } }],
+    ["values", { values: { basic: inventedValue(10_000_000_001) } }],
+    ["values", { values: { hoursInMonth: inventedValue(0) } }],
+    ["values", { values: { pensionRate: inventedValue(10_001) } }],
+    ["values", { values: { workRiskSum: inventedValue(0.5) } }],
+    ["corrections", { corrections: { nowhere: 1 } }],
+    ["corrections", { corrections: { constructor: 1 } }],
+    ["corrections", { corrections: { pension: -1 } }],
+    ["corrections", { corrections: { absence: 1 } }],
+    ["corrections", { corrections: { union: Number.NaN } }],
+    ["corrections", { corrections: { union: 0.5 } }],
+    ["corrections", { corrections: { union: 1e17 } }],
+  ])("RF-RS-65: «%s» is what is wrong with %j", (problem, asked) => {
+    expect(calculate(receiptOf(asked))).toEqual({ lines: null, missing: [], problems: [problem] });
+  });
+
+  it("RF-RS-65: says all that is wrong at once", () => {
+    expect(problemsOf({ employment: { hours: 0 }, news: { absences: 40 } })).toEqual(["hours", "absences"]);
+  });
+
+  it("RF-RS-65: what is true at the edge has a receipt", () => {
+    const edges: Asked[] = [
+      { employment: { hours: 37.5 } },
+      { news: { absences: 30 } },
+      { employment: { startedOn: "2026-12-31" }, news: { absences: 1 } },
+      { corrections: { union: 0 } },
+    ];
+    expect(edges.map(problemsOf)).toEqual([null, null, null, null]);
+  });
+
+  it("RF-RS-65: a net under zero is said", () => {
+    const few = calculate(receiptOf({ employment: { hours: 2 } }));
+    expect(few).toMatchObject({ warnings: ["netBelowZero"] });
+    expect(calculate(receiptOf())).toMatchObject({ warnings: [] });
+  });
+});

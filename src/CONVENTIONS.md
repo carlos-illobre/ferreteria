@@ -505,8 +505,9 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | CUIL, CUIT | taxId |
 | Concepto (del recibo) / Forma de la cuenta / Valor con fecha | `Concept` / `Form` / `DatedValue` |
 | Novedades del mes / Falta / Feriado trabajado | `MonthNews` / absence / holiday |
-| Básico / Antigüedad / Asistencia y puntualidad / Suma no remunerativa del acuerdo | basic / seniority / attendance / `fixedSum` |
+| Básico / Antigüedad / Asistencia y puntualidad / Incremento y Recomposición no remunerativos | basic / seniority / attendance / `raise`, `recovery` |
 | Aportes y contribuciones / Rubro (del costo) / Mínimo y tope de la base | dues (`commerceDues`) / `CostGroup` / `floor`, `cap` (`heldBase`) |
 | Sueldo acordado / Diferencia con el convenio / A cuenta de futuros aumentos / Adicional voluntario | `AgreedPay` / `agreedExtra` / `onAccount` / `voluntary` |
+| Tareas que el convenio paga aparte / Datos imposibles | `SpecialTasks` / `FactProblem` |
 | Corrección / Lo calculado | `corrections` / `calculated` |
 | Escala / Categoría / Cómo se cuenta (lo que elige el contador) | `commerceScale` / `Category` / `CountingChoices` |

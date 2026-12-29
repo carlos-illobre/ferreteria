@@ -1,13 +1,18 @@
 // RF-RS-57 RF-RS-58: what has to be added to the agreement's pay to reach the pay agreed, in hand or gross, for a month without
 // news. There is no formula apart: it asks calculate, so it can never say something else than the receipt.
 import { calculate } from "./calculate";
-import type { MonthFacts, MonthNews, ValueId, WorkedMonth } from "./monthTypes";
+import { greatestCents } from "./factProblems";
+import { fullYears } from "./fullYears";
+import type { FactProblem, Month, MonthFacts, MonthNews, ValueId, WorkedMonth } from "./monthTypes";
 import { totalsOf } from "./totalsOf";
 
 export interface AgreedPay {
   cents: number;
   // In hand, or before the deductions.
   as: "net" | "gross";
+  // The month whose years of seniority count: the one it was agreed, so new years are paid on top; none, this one, so
+  // the pay on account takes them in (RF-RS-60).
+  yearsAt?: Month;
 }
 
 export type AgreedExtra =
@@ -20,21 +25,35 @@ export type AgreedExtra =
       isBelowScale: boolean;
       missing: null;
     }
-  | { extra: null; missing: ValueId[] };
+  | { extra: null; missing: ValueId[]; problems: FactProblem[] };
 
-const noNews: MonthNews = { absences: 0, extraMinutes50: 0, extraMinutes100: 0, holidays: 0 };
+const noNews: MonthNews = {
+  ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
+};
 // Rounding each line can make the total go back some cents when the extra goes up one: it looks this far on each side.
 const neighbours = 12;
 
-// The month as if nothing had happened in it, with an extra to try.
-const usualMonth = (facts: MonthFacts, extra: number): MonthFacts => {
-  const { month, employment, concepts, values } = facts;
+// A first day that gives, in the month, the years there were in another.
+const sinceFor = (since: string, month: Month, yearsAt: Month): string =>
+  `${Number(month.slice(0, 4)) - fullYears(since, yearsAt)}-${month.slice(5, 7)}-01`;
+
+// The month as if nothing had happened in it: no news, no corrections and all its days.
+const usualMonth = ({ month, employment, concepts, values }: MonthFacts, yearsAt: Month): MonthFacts => ({
+  ...{ month, concepts, news: noNews, values, partialMonth: "thirty" },
+  employment: {
+    ...{ ...employment, startedOn: `${month}-01`, leftOn: null },
+    seniorityFrom: sinceFor(employment.seniorityFrom, month, yearsAt),
+  },
+});
+
+const withExtra = (usual: MonthFacts, extra: number): MonthFacts => {
+  const { month, values } = usual;
   const tried = [{ from: month, until: month, value: extra, source: "" }];
-  return {
-    ...{ month, concepts, news: noNews, values: { ...values, agreedExtra: tried } },
-    employment: { ...employment, startedOn: `${month}-01`, leftOn: null },
-  };
+  return { ...usual, values: { ...values, agreedExtra: tried } };
 };
+
+const isAmount = (cents: number): boolean =>
+  Number.isSafeInteger(cents) && cents > 0 && cents <= greatestCents;
 
 type PayFor = (extra: number) => number;
 
@@ -59,16 +78,18 @@ const closest = (payFor: PayFor, cents: number): number => {
     .reduce((best, one) => (one.pay < best.pay ? one : best)).extra;
 };
 
-export const agreedExtra = (facts: MonthFacts, { cents, as }: AgreedPay): AgreedExtra => {
-  const monthWith = (extra: number): WorkedMonth => calculate(usualMonth(facts, extra));
-  // A pay that cannot be known is taken as enough: if the search ends there, it says what is missing.
+export const agreedExtra = (facts: MonthFacts, { cents, as, yearsAt }: AgreedPay): AgreedExtra => {
+  if (!isAmount(cents)) return { extra: null, missing: [], problems: ["agreed"] };
+  const usual = usualMonth(facts, yearsAt ?? facts.month);
+  const monthWith = (extra: number): WorkedMonth => calculate(withExtra(usual, extra));
+  // A pay that cannot be known is taken as enough: if the search ends there, it says why.
   const payFor: PayFor = (extra) => {
     const { lines } = monthWith(extra);
     return lines ? totalsOf(lines)[as] : cents;
   };
   const least = payFor(0);
   const extra = least >= cents ? 0 : closest(payFor, cents);
-  const { missing } = monthWith(extra);
-  if (missing) return { extra: null, missing };
+  const { lines, missing, problems } = monthWith(extra);
+  if (!lines) return { extra: null, missing, problems };
   return { extra, least, over: payFor(extra) - cents, isBelowScale: least > cents, missing: null };
 };

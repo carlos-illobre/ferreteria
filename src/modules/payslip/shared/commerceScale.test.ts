@@ -1,7 +1,7 @@
 // RF-RS-20 RF-RS-56: the scale is the circular's: its December column, its May column and what passes in between.
 import { describe, expect, it } from "vitest";
 import { valueAt } from "./valueAt";
-import { categories, fixedSum, scaleMonths } from "./commerceScale";
+import { categories, fixedSums, scaleMonths } from "./commerceScale";
 
 // The last column of the circular's 21 adult tables: basic pay of May 2027, in pesos.
 const may: Record<string, number> = {
@@ -28,13 +28,15 @@ describe("the shop workers' scale", () => {
 
   it("RF-RS-20: basic and fixed sum add the same every month, as the circular's total", () => {
     for (const month of scaleMonths) {
-      const sum = (valueAt(fixedSum, month)?.value ?? Number.NaN) / 100;
-      expect(pesosAt("salesB", month) + sum).toBe(1423091);
+      const sums = [fixedSums.raise, fixedSums.recovery].map(
+        (sum) => Number(valueAt(sum, month)?.value) / 100,
+      );
+      expect(sums.reduce((all, sum) => all + sum, pesosAt("salesB", month))).toBe(1423091);
     }
   });
 
   it("RF-RS-22: it says nothing of a month the circular does not write", () => {
-    expect(valueAt(fixedSum, "2026-11")).toBeNull();
+    expect(valueAt(fixedSums.raise, "2026-11")).toBeNull();
     expect(pesosAt("salesB", "2027-06")).toBeNaN();
   });
 });

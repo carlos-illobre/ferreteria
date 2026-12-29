@@ -28,17 +28,17 @@
         {
           "name": "Contribución Jubilación y seguridad social",
           "unit": "14,13 %",
-          "base": 149801233,
-          "cents": 21166914
+          "base": 148801233,
+          "cents": 21025614
         },
-        { "name": "Contribución PAMI", "unit": "1,37 %", "base": 149801233, "cents": 2052277 },
-        { "name": "Fondo de Asistencia Laboral", "unit": "2,50 %", "base": 149801233, "cents": 3745031 },
+        { "name": "Contribución PAMI", "unit": "1,37 %", "base": 148801233, "cents": 2038577 },
+        { "name": "Fondo de Asistencia Laboral", "unit": "2,50 %", "base": 148801233, "cents": 3720031 },
         { "name": "Contribución Obra Social", "unit": "6,00 %", "base": 161876601, "cents": 9712596 },
         { "name": "Seguro de vida obligatorio", "unit": "Fijo", "base": 42462, "cents": 42462 }
       ],
       "agreement": [
         { "name": "Contribución OSECAC", "unit": "Fijo", "base": 2800000, "cents": 2800000 },
-        { "name": "Contribución INACAP", "unit": "Fijo", "base": 556794, "cents": 556794 },
+        { "name": "Contribución INACAP", "unit": "Fijo", "base": 639111, "cents": 639111 },
         { "name": "Seguro de retiro La Estrella", "unit": "1,60 %", "base": 150501601, "cents": 2408026 },
         { "name": "Seguro de vida del convenio", "unit": "Fijo", "base": 638100, "cents": 638100 }
       ],
@@ -48,9 +48,42 @@
         { "name": "Asistencia y puntualidad", "unit": "1/12", "base": 138924555, "cents": 11577046 }
       ],
       "nonTaxable": [
-        { "name": "No remunerativo, acuerdo 2026", "unit": "1", "base": 10000000, "cents": 10000000 },
-        { "name": "Antigüedad, no remunerativo", "unit": "5 %", "base": 10000000, "cents": 500000 },
-        { "name": "Asistencia, no remunerativo", "unit": "1/12", "base": 10500000, "cents": 875000 }
+        {
+          "name": "Incremento No Remunerativo - Acuerdo Abril 2026",
+          "unit": "30 días",
+          "base": 8000000,
+          "cents": 8000000
+        },
+        {
+          "name": "Antigüedad - Incremento No Remunerativo - Acuerdo Abril 2026",
+          "unit": "5 %",
+          "base": 8000000,
+          "cents": 400000
+        },
+        {
+          "name": "Presentismo - Incremento No Remunerativo - Acuerdo Abril 2026",
+          "unit": "1/12",
+          "base": 8400000,
+          "cents": 700000
+        },
+        {
+          "name": "Recomposición No Remunerativo - Acuerdo Abril 2026",
+          "unit": "30 días",
+          "base": 2000000,
+          "cents": 2000000
+        },
+        {
+          "name": "Antigüedad - Recomposición No Remunerativo - Acuerdo Abril 2026",
+          "unit": "5 %",
+          "base": 2000000,
+          "cents": 100000
+        },
+        {
+          "name": "Presentismo - Recomposición No Remunerativo - Acuerdo Abril 2026",
+          "unit": "1/12",
+          "base": 2100000,
+          "cents": 175000
+        }
       ],
       "deductions": [
         { "name": "Jubilación", "unit": "11,00 %", "base": 150501601, "cents": 16555176 },
@@ -66,17 +99,17 @@
       "gross": 161876601,
       "deductions": 29973437,
       "net": 131903164,
-      "employer": 48154998,
-      "cost": 210031599
+      "employer": 48057315,
+      "cost": 209933916
     },
     "groups": [
-      { "group": "socialSecurity", "fromEmployee": 16555176, "fromEmployer": 21166914 },
+      { "group": "socialSecurity", "fromEmployee": 16555176, "fromEmployer": 21025614 },
       { "group": "health", "fromEmployee": 4856298, "fromEmployer": 12512596 },
       { "group": "union", "fromEmployee": 4046915, "fromEmployer": 3046126 },
-      { "group": "pami", "fromEmployee": 4515048, "fromEmployer": 2052277 },
+      { "group": "pami", "fromEmployee": 4515048, "fromEmployer": 2038577 },
       { "group": "workRisk", "fromEmployee": 0, "fromEmployer": 5032798 },
-      { "group": "chambers", "fromEmployee": 0, "fromEmployer": 556794 },
-      { "group": "laborFund", "fromEmployee": 0, "fromEmployer": 3745031 },
+      { "group": "chambers", "fromEmployee": 0, "fromEmployer": 639111 },
+      { "group": "laborFund", "fromEmployee": 0, "fromEmployer": 3720031 },
       { "group": "lifeInsurance", "fromEmployee": 0, "fromEmployer": 42462 }
     ],
     "netInWords": "Un millón trescientos diecinueve mil treinta y un pesos con 64/100"
@@ -106,64 +139,98 @@
     "lastDeposit": "10/12/2026 · período 11/2026 · Banco de Prueba",
     "rows": {
       "employer": [
-        { "name": "ART", "unit": "3,00 % + $ 1.765", "base": 241179427, "cents": 7411883 },
+        { "name": "ART", "unit": "3,00 % + $ 1.765", "base": 244637746, "cents": 7515632 },
         {
           "name": "Contribución Jubilación y seguridad social",
           "unit": "14,13 %",
-          "base": 229429059,
-          "cents": 32418326
+          "base": 231390128,
+          "cents": 32695425
         },
-        { "name": "Contribución PAMI", "unit": "1,37 %", "base": 229429059, "cents": 3143178 },
-        { "name": "Fondo de Asistencia Laboral", "unit": "2,50 %", "base": 229429059, "cents": 5735726 },
-        { "name": "Contribución Obra Social", "unit": "6,00 %", "base": 241179427, "cents": 14470766 },
+        { "name": "Contribución PAMI", "unit": "1,37 %", "base": 231390128, "cents": 3170045 },
+        { "name": "Fondo de Asistencia Laboral", "unit": "2,50 %", "base": 231390128, "cents": 5784753 },
+        { "name": "Contribución Obra Social", "unit": "6,00 %", "base": 244637746, "cents": 14678265 },
         { "name": "Seguro de vida obligatorio", "unit": "Fijo", "base": 42462, "cents": 42462 }
       ],
       "agreement": [
         { "name": "Contribución OSECAC", "unit": "Fijo", "base": 2800000, "cents": 2800000 },
-        { "name": "Contribución INACAP", "unit": "Fijo", "base": 556794, "cents": 556794 },
-        { "name": "Seguro de retiro La Estrella", "unit": "1,60 %", "base": 230129427, "cents": 3682071 },
+        { "name": "Contribución INACAP", "unit": "Fijo", "base": 639111, "cents": 639111 },
+        { "name": "Seguro de retiro La Estrella", "unit": "1,60 %", "base": 233090496, "cents": 3729448 },
         { "name": "Seguro de vida del convenio", "unit": "Fijo", "base": 638100, "cents": 638100 }
       ],
       "taxable": [
         { "name": "Sueldo básico", "unit": "30 días", "base": 132309100, "cents": 132309100 },
         { "name": "Antigüedad", "unit": "2 %", "base": 132309100, "cents": 2646182 },
-        { "name": "Horas extra al 50 %", "unit": "6 h", "base": 725776, "cents": 6531988 },
-        { "name": "A cuenta de futuros aumentos", "unit": "1", "base": 70939893, "cents": 70939893 },
-        { "name": "Asistencia y puntualidad", "unit": "1/12", "base": 212427163, "cents": 17702264 }
+        { "name": "A cuenta de futuros aumentos", "unit": "30 días", "base": 70939893, "cents": 70939893 },
+        { "name": "Asistencia y puntualidad", "unit": "1/12", "base": 205895175, "cents": 17157931 },
+        { "name": "Horas extra al 50 %", "unit": "6 h", "base": 223053106, "cents": 10037390 }
       ],
       "nonTaxable": [
-        { "name": "No remunerativo, acuerdo 2026", "unit": "1", "base": 10000000, "cents": 10000000 },
-        { "name": "Antigüedad, no remunerativo", "unit": "2 %", "base": 10000000, "cents": 200000 },
-        { "name": "Asistencia, no remunerativo", "unit": "1/12", "base": 10200000, "cents": 850000 }
+        {
+          "name": "Incremento No Remunerativo - Acuerdo Abril 2026",
+          "unit": "30 días",
+          "base": 8000000,
+          "cents": 8000000
+        },
+        {
+          "name": "Antigüedad - Incremento No Remunerativo - Acuerdo Abril 2026",
+          "unit": "2 %",
+          "base": 8000000,
+          "cents": 160000
+        },
+        {
+          "name": "Presentismo - Incremento No Remunerativo - Acuerdo Abril 2026",
+          "unit": "1/12",
+          "base": 8160000,
+          "cents": 680000
+        },
+        {
+          "name": "Recomposición No Remunerativo - Acuerdo Abril 2026",
+          "unit": "30 días",
+          "base": 2000000,
+          "cents": 2000000
+        },
+        {
+          "name": "Antigüedad - Recomposición No Remunerativo - Acuerdo Abril 2026",
+          "unit": "2 %",
+          "base": 2000000,
+          "cents": 40000
+        },
+        {
+          "name": "Presentismo - Recomposición No Remunerativo - Acuerdo Abril 2026",
+          "unit": "1/12",
+          "base": 2040000,
+          "cents": 170000
+        },
+        { "name": "Horas extra al 50 %, no remunerativo", "unit": "6 h", "base": 11050000, "cents": 497250 }
       ],
       "deductions": [
-        { "name": "Jubilación", "unit": "11,00 %", "base": 230129427, "cents": 25314237 },
-        { "name": "Ley 19.032 (PAMI)", "unit": "3,00 %", "base": 230129427, "cents": 6903883 },
-        { "name": "Obra social (OSECAC)", "unit": "3,00 %", "base": 241179427, "cents": 7235383 },
-        { "name": "Sindicato, art. 100 del convenio", "unit": "2,00 %", "base": 241179427, "cents": 4823589 },
-        { "name": "FAECYS, art. 100 del convenio", "unit": "0,50 %", "base": 241179427, "cents": 1205897 }
+        { "name": "Jubilación", "unit": "11,00 %", "base": 233090496, "cents": 25639955 },
+        { "name": "Ley 19.032 (PAMI)", "unit": "3,00 %", "base": 233090496, "cents": 6992715 },
+        { "name": "Obra social (OSECAC)", "unit": "3,00 %", "base": 244637746, "cents": 7339132 },
+        { "name": "Sindicato, art. 100 del convenio", "unit": "2,00 %", "base": 244637746, "cents": 4892755 },
+        { "name": "FAECYS, art. 100 del convenio", "unit": "0,50 %", "base": 244637746, "cents": 1223189 }
       ]
     },
     "totals": {
-      "taxable": 230129427,
-      "nonTaxable": 11050000,
-      "gross": 241179427,
-      "deductions": 45482989,
-      "net": 195696438,
-      "employer": 70899306,
-      "cost": 312078733
+      "taxable": 233090496,
+      "nonTaxable": 11547250,
+      "gross": 244637746,
+      "deductions": 46087746,
+      "net": 198550000,
+      "employer": 71693241,
+      "cost": 316330987
     },
     "groups": [
-      { "group": "socialSecurity", "fromEmployee": 25314237, "fromEmployer": 32418326 },
-      { "group": "health", "fromEmployee": 7235383, "fromEmployer": 17270766 },
-      { "group": "union", "fromEmployee": 6029486, "fromEmployer": 4320171 },
-      { "group": "pami", "fromEmployee": 6903883, "fromEmployer": 3143178 },
-      { "group": "workRisk", "fromEmployee": 0, "fromEmployer": 7411883 },
-      { "group": "chambers", "fromEmployee": 0, "fromEmployer": 556794 },
-      { "group": "laborFund", "fromEmployee": 0, "fromEmployer": 5735726 },
+      { "group": "socialSecurity", "fromEmployee": 25639955, "fromEmployer": 32695425 },
+      { "group": "health", "fromEmployee": 7339132, "fromEmployer": 17478265 },
+      { "group": "union", "fromEmployee": 6115944, "fromEmployer": 4367548 },
+      { "group": "pami", "fromEmployee": 6992715, "fromEmployer": 3170045 },
+      { "group": "workRisk", "fromEmployee": 0, "fromEmployer": 7515632 },
+      { "group": "chambers", "fromEmployee": 0, "fromEmployer": 639111 },
+      { "group": "laborFund", "fromEmployee": 0, "fromEmployer": 5784753 },
       { "group": "lifeInsurance", "fromEmployee": 0, "fromEmployer": 42462 }
     ],
-    "netInWords": "Un millón novecientos cincuenta y seis mil novecientos sesenta y cuatro pesos con 38/100"
+    "netInWords": "Un millón novecientos ochenta y cinco mil quinientos pesos con 00/100"
   },
   "voided": {
     "number": "00000011",
@@ -190,62 +257,101 @@
     "lastDeposit": "10/12/2026 · período 11/2026 · Banco de Prueba",
     "rows": {
       "employer": [
-        { "name": "ART", "unit": "3,00 % + $ 1.765", "base": 80355513, "cents": 2587165 },
+        { "name": "ART", "unit": "3,00 % + $ 1.765", "base": 80156903, "cents": 2581207 },
         {
           "name": "Contribución Jubilación y seguridad social",
           "unit": "14,13 %",
-          "base": 73696812,
-          "cents": 10413360
+          "base": 73058669,
+          "cents": 10323190
         },
-        { "name": "Contribución PAMI", "unit": "1,37 %", "base": 73696812, "cents": 1009646 },
-        { "name": "Fondo de Asistencia Laboral", "unit": "2,50 %", "base": 73696812, "cents": 1842420 },
-        { "name": "Contribución Obra Social", "unit": "6,00 %", "base": 160711026, "cents": 9642662 },
+        { "name": "Contribución PAMI", "unit": "1,37 %", "base": 73058669, "cents": 1000904 },
+        { "name": "Fondo de Asistencia Laboral", "unit": "2,50 %", "base": 73058669, "cents": 1826467 },
+        { "name": "Contribución Obra Social", "unit": "6,00 %", "base": 160313804, "cents": 9618828 },
         { "name": "Seguro de vida obligatorio", "unit": "Fijo", "base": 42462, "cents": 42462 }
       ],
       "agreement": [
         { "name": "Contribución OSECAC", "unit": "Fijo", "base": 2800000, "cents": 2800000 },
-        { "name": "Contribución INACAP", "unit": "Fijo", "base": 556794, "cents": 556794 },
+        { "name": "Contribución INACAP", "unit": "Fijo", "base": 639111, "cents": 639111 },
         { "name": "Seguro de retiro La Estrella", "unit": "1,60 %", "base": 74397180, "cents": 1190355 },
         { "name": "Seguro de vida del convenio", "unit": "Fijo", "base": 638100, "cents": 638100 }
       ],
       "taxable": [
         { "name": "Sueldo básico", "unit": "30 días", "base": 129168000, "cents": 64584000 },
-        { "name": "Falta sin justificar", "unit": "1 día", "base": 64584000, "cents": -2152800 },
-        { "name": "Antigüedad", "unit": "10 %", "base": 62431200, "cents": 6243120 },
-        { "name": "Asistencia y puntualidad", "unit": "1/12", "base": 68674320, "cents": 5722860 }
+        { "name": "Antigüedad", "unit": "10 %", "base": 64584000, "cents": 6458400 },
+        { "name": "Asistencia y puntualidad", "unit": "1/12", "base": 71042400, "cents": 5920200 },
+        { "name": "Falta sin justificar", "unit": "1 día", "base": 76962600, "cents": -2565420 }
       ],
       "nonTaxable": [
-        { "name": "No remunerativo, acuerdo 2026", "unit": "1", "base": 10000000, "cents": 5000000 },
-        { "name": "Antigüedad, no remunerativo", "unit": "10 %", "base": 5000000, "cents": 500000 },
-        { "name": "Asistencia, no remunerativo", "unit": "1/12", "base": 5500000, "cents": 458333 }
+        {
+          "name": "Incremento No Remunerativo - Acuerdo Abril 2026",
+          "unit": "30 días",
+          "base": 8000000,
+          "cents": 4000000
+        },
+        {
+          "name": "Antigüedad - Incremento No Remunerativo - Acuerdo Abril 2026",
+          "unit": "10 %",
+          "base": 4000000,
+          "cents": 400000
+        },
+        {
+          "name": "Presentismo - Incremento No Remunerativo - Acuerdo Abril 2026",
+          "unit": "1/12",
+          "base": 4400000,
+          "cents": 366667
+        },
+        {
+          "name": "Recomposición No Remunerativo - Acuerdo Abril 2026",
+          "unit": "30 días",
+          "base": 2000000,
+          "cents": 1000000
+        },
+        {
+          "name": "Antigüedad - Recomposición No Remunerativo - Acuerdo Abril 2026",
+          "unit": "10 %",
+          "base": 1000000,
+          "cents": 100000
+        },
+        {
+          "name": "Presentismo - Recomposición No Remunerativo - Acuerdo Abril 2026",
+          "unit": "1/12",
+          "base": 1100000,
+          "cents": 91667
+        },
+        {
+          "name": "Falta sin justificar, no remunerativo",
+          "unit": "1 día",
+          "base": 5958334,
+          "cents": -198611
+        }
       ],
       "deductions": [
         { "name": "Jubilación", "unit": "11,00 %", "base": 74397180, "cents": 8183690 },
         { "name": "Ley 19.032 (PAMI)", "unit": "3,00 %", "base": 74397180, "cents": 2231915 },
-        { "name": "Obra social (OSECAC)", "unit": "3,00 %", "base": 160711026, "cents": 4821331 },
-        { "name": "Sindicato, art. 100 del convenio", "unit": "2,00 %", "base": 80355513, "cents": 1607110 },
-        { "name": "FAECYS, art. 100 del convenio", "unit": "0,50 %", "base": 80355513, "cents": 401778 }
+        { "name": "Obra social (OSECAC)", "unit": "3,00 %", "base": 160313804, "cents": 4809414 },
+        { "name": "Sindicato, art. 100 del convenio", "unit": "2,00 %", "base": 80156903, "cents": 1603138 },
+        { "name": "FAECYS, art. 100 del convenio", "unit": "0,50 %", "base": 80156903, "cents": 400785 }
       ]
     },
     "totals": {
       "taxable": 74397180,
-      "nonTaxable": 5958333,
-      "gross": 80355513,
-      "deductions": 17245824,
-      "net": 63109689,
-      "employer": 30722964,
-      "cost": 111078477
+      "nonTaxable": 5759723,
+      "gross": 80156903,
+      "deductions": 17228942,
+      "net": 62927961,
+      "employer": 30660624,
+      "cost": 110817527
     },
     "groups": [
-      { "group": "socialSecurity", "fromEmployee": 8183690, "fromEmployer": 10413360 },
-      { "group": "health", "fromEmployee": 4821331, "fromEmployer": 12442662 },
-      { "group": "union", "fromEmployee": 2008888, "fromEmployer": 1828455 },
-      { "group": "pami", "fromEmployee": 2231915, "fromEmployer": 1009646 },
-      { "group": "workRisk", "fromEmployee": 0, "fromEmployer": 2587165 },
-      { "group": "chambers", "fromEmployee": 0, "fromEmployer": 556794 },
-      { "group": "laborFund", "fromEmployee": 0, "fromEmployer": 1842420 },
+      { "group": "socialSecurity", "fromEmployee": 8183690, "fromEmployer": 10323190 },
+      { "group": "health", "fromEmployee": 4809414, "fromEmployer": 12418828 },
+      { "group": "union", "fromEmployee": 2003923, "fromEmployer": 1828455 },
+      { "group": "pami", "fromEmployee": 2231915, "fromEmployer": 1000904 },
+      { "group": "workRisk", "fromEmployee": 0, "fromEmployer": 2581207 },
+      { "group": "chambers", "fromEmployee": 0, "fromEmployer": 639111 },
+      { "group": "laborFund", "fromEmployee": 0, "fromEmployer": 1826467 },
       { "group": "lifeInsurance", "fromEmployee": 0, "fromEmployer": 42462 }
     ],
-    "netInWords": "Seiscientos treinta y un mil noventa y seis pesos con 89/100"
+    "netInWords": "Seiscientos veintinueve mil doscientos setenta y nueve pesos con 61/100"
   }
 }

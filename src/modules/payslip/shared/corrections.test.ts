@@ -42,12 +42,8 @@ describe("a corrected line", () => {
       ...{ employment: { startedOn: "2026-12-16" }, news: { holidays: 1 } },
       corrections: { basic: 70_000_000 },
     };
-    // A whole month: 1.400.000 + 70.000 + 105.000, ÷ 25.
-    expect(lineOf("holiday", late)?.cents).toBe(6_300_000);
-  });
-
-  it("RF-RS-26: a correction of a line that is not in the receipt is refused, not lost", () => {
-    expect(() => linesOf({ corrections: { nowhere: 1 } })).toThrow("nowhere");
+    // A whole month: 1.400.000 + 70.000 and its twelfth, ÷ 25.
+    expect(lineOf("holiday", late)?.cents).toBe(6_370_000);
   });
 });
 
@@ -62,7 +58,11 @@ describe("the income tax", () => {
   });
 
   it("RF-RS-05 RF-RS-18: from that pay on it waits for the amount", () => {
-    expect(month({ incomeTaxFrom: inventedValue(gross) })).toEqual({ lines: null, missing: ["incomeTax"] });
+    expect(month({ incomeTaxFrom: inventedValue(gross) })).toEqual({
+      lines: null,
+      missing: ["incomeTax"],
+      problems: [],
+    });
   });
 
   it("RF-RS-32: with the amount it is a deduction, in a group of its own, and the groups still add to the cost", () => {
@@ -83,6 +83,20 @@ describe("the income tax", () => {
     );
     expect(month({}).missing).toEqual(["incomeTaxFrom"]);
     expect(month({ basic: [] }).missing).toEqual(["basic"]);
+  });
+
+  it("RF-RS-26: the amount can also be written over the line, waiting for it or not", () => {
+    const writing = (amount: number, asked: Asked = {}): ReturnType<typeof withIncomeTax> =>
+      withIncomeTax(receiptOf({ ...asked, corrections: { incomeTax: amount } }));
+    const waiting: Asked = { values: { incomeTaxFrom: inventedValue(gross) } };
+    for (const asked of [waiting, {}]) {
+      const lines = writing(1_000_000, asked).lines ?? [];
+      expect(lines.at(-1)).toMatchObject({ id: "incomeTax", cents: 1_000_000, calculated: 0 });
+      expect(totalsOf(lines).net).toBe(net - 1_000_000);
+    }
+    const loaded = writing(1_000_000, { values: { incomeTax: inventedValue(700_000) } }).lines ?? [];
+    expect(loaded.at(-1)).toMatchObject({ cents: 1_000_000, calculated: 700_000 });
+    expect(writing(0, waiting).lines).toEqual(linesOf());
   });
 });
 

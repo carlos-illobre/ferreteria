@@ -2,13 +2,22 @@
 import { describe, expect, it } from "vitest";
 import { calculate } from "./calculate";
 import { paidValues } from "./commerceConcepts";
-import { categoryOf, centsOf, factsOf, linesOf } from "./commerceMonth";
+import { categoryOf, centsOf, factsOf } from "./commerceMonth";
 import type { Concept, Values } from "./monthTypes";
 
 describe("calculate: part of a week or of a month", () => {
   it("RF-RS-14: half the hours, half the pay (LCT art. 92 ter); the extra hour costs the same", () => {
     const cents = centsOf({ employment: { hours: 24 }, news: { extraMinutes50: 360, holidays: 1 } });
-    expect(cents).toMatchObject({ basic: 66154550, fixedSum: 5000000, extra50: 6724105, holiday: 2988491 });
+    expect(cents).toMatchObject({ basic: 66154550, raise: 4000000, extra50: 6772572, holiday: 3010032 });
+  });
+
+  it("RF-RS-60: the hours up to the full week are paid plain, or with half on top if the accountant says so", () => {
+    const asked = { employment: { hours: 24 }, news: { minutesAboveDay: 600 } };
+    // 1.505.016,01 ÷ 200 × 10, and the sums' 113.750,00.
+    expect(centsOf(asked)).toMatchObject({ aboveDay: 7525080, aboveDayFixed: 568750 });
+    expect(centsOf({ ...asked, choices: { hasSurchargeAboveDay: true } })).toMatchObject({
+      aboveDay: 11287620,
+    });
   });
 
   it("RF-RS-14: starting on the 16th pays fifteen days, and its extra hours are still a whole month's", () => {
@@ -18,18 +27,22 @@ describe("calculate: part of a week or of a month", () => {
         news: { extraMinutes50: 60 },
       },
     });
-    // 1.323.091 ÷ 2 and 100.000 ÷ 2; (1.323.091 + 100.000) ÷ 200 × 1,5.
-    expect(cents).toMatchObject({ basic: 66154550, fixedSum: 5000000, extra50: 1067318 });
+    // 1.323.091 ÷ 2 and 80.000 ÷ 2; (1.323.091 + 110.257,58) ÷ 200 × 1,5.
+    expect(cents).toMatchObject({ basic: 66154550, raise: 4000000, extra50: 1075011 });
   });
 
-  it("RF-RS-14: a month nobody worked in has no lines", () => {
-    expect(linesOf({ employment: { startedOn: "2027-01-01" } })).toEqual([]);
+  it("RF-RS-60: one day of February is three of thirty, or one if the calendar counts", () => {
+    const asked = { month: "2027-02", employment: { startedOn: "2027-02-28" } };
+    expect(centsOf(asked).basic).toBe(13630910);
+    expect(centsOf({ ...asked, choices: { partialMonth: "calendar" } }).basic).toBe(4543637);
   });
 });
 
 describe("calculate: what is missing", () => {
   it("RF-RS-04 RF-RS-22: a month out of the scale says what is missing, and gives no amount", () => {
-    expect(calculate(factsOf({ month: "2027-06" }))).toEqual({ lines: null, missing: ["basic", "fixedSum"] });
+    expect(calculate(factsOf({ month: "2027-06" }))).toEqual({
+      ...{ lines: null, missing: ["basic", "raise", "recovery"], problems: [] },
+    });
   });
 
   it("RF-RS-04: a value nobody loaded is named once, though many lines need it", () => {

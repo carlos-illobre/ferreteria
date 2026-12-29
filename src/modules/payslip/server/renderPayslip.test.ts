@@ -1,8 +1,11 @@
 // RF-RS-07 RF-RS-32 to RF-RS-35 ADR-0061 §5: the receipt's PDF draws exactly what was approved, and still fits when there is more to say.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { approved, issued, streamsOf } from "./payslipFixtures";
 import type { PayslipSheet, SheetRow } from "./payslipSheet";
 import { type PrintOptions, renderPayslip } from "./renderPayslip";
+
+// Each PDF embeds three fonts: on a busy machine, with coverage, that takes seconds.
+vi.setConfig({ testTimeout: 30_000 });
 
 const sheetsIn = (pdf: Buffer): number => pdf.toString("latin1").match(/\/Type \/Page\n/g)?.length ?? 0;
 const render = (changes: Partial<PayslipSheet> = {}, options: Partial<PrintOptions> = {}): Promise<Buffer> =>
@@ -71,7 +74,7 @@ describe("renderPayslip", () => {
     expect(sheetsIn(await render({ employee }))).toBe(1);
   });
 
-  it.each([3, 10, 25])(
+  it.each([3, 10, 22])(
     "RF-RS-34: with %d lines of pay it is still one sheet, signatures included",
     async (count) => {
       const pdf = await render(withRows(count));

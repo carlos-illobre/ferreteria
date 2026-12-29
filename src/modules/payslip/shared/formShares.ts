@@ -19,13 +19,16 @@ interface Way<T extends Form["type"]> {
   share: (form: FormOf<T>, facts: MonthFacts, asked: Asked) => Share;
 }
 
+// What is paid this month, with everything in it.
+export const asPaid: Measure = { isFullTime: false, isWholeMonth: false, isScale: false };
+
 const wholeMonth = 30;
 const hundredPercent = 10_000;
 
 // The part of a full week and of a month that is paid.
-export const timeShare = ({ month, employment }: MonthFacts, measure: Measure): Share => {
+export const timeShare = ({ month, employment, partialMonth }: MonthFacts, measure: Measure): Share => {
   const { hours, fullWeek } = employment;
-  const days = measure.isWholeMonth ? wholeMonth : daysWorked(month, employment);
+  const days = measure.isWholeMonth ? wholeMonth : daysWorked(month, employment, partialMonth);
   return { part: (measure.isFullTime ? fullWeek : hours) * days, whole: fullWeek * wholeMonth };
 };
 

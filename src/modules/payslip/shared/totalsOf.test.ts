@@ -22,7 +22,7 @@ const inventedReceipts = (count: number): PayslipLine[][] => {
 };
 
 describe("totalsOf", () => {
-  it.each(publishedCases)("RF-RS-17: adds up to the cent as $name", ({ lines, totals }) => {
+  it.each(Object.values(publishedCases))("RF-RS-17: adds up to the cent as $name", ({ lines, totals }) => {
     expect(totalsOf(lines)).toEqual(totals);
   });
 

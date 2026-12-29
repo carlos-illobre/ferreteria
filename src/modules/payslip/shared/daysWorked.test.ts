@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { daysWorked } from "./daysWorked";
 
 const days = (month: string, startedOn: string, leftOn: string | null = null): number =>
-  daysWorked(month, { startedOn, leftOn });
+  daysWorked(month, { startedOn, leftOn }, "thirty");
 
 describe("daysWorked", () => {
   it("RF-RS-14: a whole month is 30 days, long or short", () => {
@@ -34,5 +34,15 @@ describe("daysWorked", () => {
   it("RF-RS-14: the last day of a short month closes it, and both ends in one month count what is between", () => {
     expect(days("2027-02", "2020-01-01", "2027-02-28")).toBe(30);
     expect(days("2026-12", "2026-12-10", "2026-12-20")).toBe(11);
+  });
+
+  it("RF-RS-60: by the calendar, only the days there were; a whole month is still 30", () => {
+    const count = (month: string, startedOn: string, leftOn: string | null = null): number =>
+      daysWorked(month, { startedOn, leftOn }, "calendar");
+    expect(count("2027-02", "2027-02-28")).toBe(1);
+    expect(count("2026-12", "2026-12-02")).toBe(30);
+    expect(count("2026-12", "2026-12-16", "2026-12-20")).toBe(5);
+    expect(["2026-12", "2027-02"].map((month) => count(month, "2020-01-01"))).toEqual([30, 30]);
+    expect(count("2026-12", "2020-01-01", "2026-12-15")).toBe(15);
   });
 });

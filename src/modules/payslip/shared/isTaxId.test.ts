@@ -17,6 +17,8 @@ describe("isTaxId", () => {
     ["letters", "27-0000000A-4"],
     ["nothing", ""],
     ["a dash out of place", "270-0000001-4"],
+    ["zeros", "00-00000000-0"],
+    ["a prefix ARCA does not give, though its digit closes", "21-00000001-6"],
     ["a number no digit closes: ARCA gives another prefix", "20-00000001-0"],
   ])("RF-RS-09: refuses %s", (_, text) => {
     expect(isTaxId(text)).toBe(false);
