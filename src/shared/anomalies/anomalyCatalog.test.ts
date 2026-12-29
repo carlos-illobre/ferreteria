@@ -63,6 +63,7 @@ const samples: { [T in Exclude<AnomalyType, TestedApart>]: [data: AnomalyData<T>
     "Cobrado $ 800, sugerido $ 1.000",
   ],
   belowCost: [{ productId: "p1", unitPrice: 800, cost: 900 }, "Cobrado $ 800, costo $ 900"],
+  supplierDiscount: [{ productId: "p1", discount: 60, usual: 10 }, "Se usó 60 %, el habitual es 10 %"],
   priceChangedAtCharge: [
     { productId: "p1", chargedPrice: 1000, newPrice: 1100 },
     "Se cobró $ 1.000, el precio nuevo es $ 1.100",
