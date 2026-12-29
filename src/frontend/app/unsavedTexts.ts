@@ -19,6 +19,16 @@ export const stateText = (item: Unsaved, isRetried: boolean): string => {
   return isRetried ? "Sigue sin guardarse." : "No se guardó.";
 };
 
+// The notice of one that may have been done says the same, wherever the person is; of what is not saving (voiding a sale,
+// starting a copy), whether it was done.
+export const unsureText = (failed: Pick<Unsaved, "text" | "kind">): string => {
+  const isSaving = /^No se pud(o|ieron) guardar /.test(failed.text);
+  const state = isSaving
+    ? stateText({ ...failed, id: "", state: "unsure" }, false)
+    : "No sabemos si se hizo. Fijate antes de hacerlo de nuevo.";
+  return `${nameOf(failed)}. ${state}`;
+};
+
 export const lostText = (items: Unsaved[], canLoadPaper: boolean): string => {
   const isSale = items.some(({ kind }) => kind === "sale");
   const paper = " Una venta la podés cargar después en «Cargar ventas en papel».";

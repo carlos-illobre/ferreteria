@@ -42,5 +42,9 @@ export const writeSale = async (
 ): Promise<void> => {
   await trx.insertInto("sale").values(saleRow(charged, origin)).execute();
   for (const [position, line] of charged.priced.entries())
-    await writeSaleLine(trx, { lineId: newId(charged.writtenAt), priced: line, position }, origin);
+    await writeSaleLine(
+      trx,
+      { lineId: newId(charged.writtenAt), priced: line, total: charged.total, position },
+      origin,
+    );
 };

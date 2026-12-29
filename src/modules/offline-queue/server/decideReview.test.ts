@@ -1,8 +1,10 @@
 // RF-SC-16 (ADR-0060 §5): «Registrar igual» and «No registrar».
 import { describe, expect, it } from "vitest";
-import { decideReview } from "./decideReview";
+import { decideReview, type Decision } from "./decideReview";
+import { ForReview } from "./forReview";
+import { keepReviewOpen } from "./keepReviewOpen";
 import { later, note, testHost, type HostTables, type TestHost } from "./offlineFixtures";
-import type { OfflineKind } from "./offlineSetup";
+import type { OfflineKind, OfflineSetup } from "./offlineSetup";
 
 const waiting = async (operation: unknown = note("stop", 30)): Promise<TestHost & { id: string }> => {
   const host = await testHost();
@@ -11,12 +13,26 @@ const waiting = async (operation: unknown = note("stop", 30)): Promise<TestHost 
   return { ...host, id: host.reviews[0]?.id as string };
 };
 
+// As a host does it: in one transaction, and what stops it, kept apart.
+const decide = async (
+  { db, setup }: Pick<TestHost, "db" | "setup">,
+  decision: Decision,
+): Promise<unknown> => {
+  const as: OfflineSetup<HostTables> = setup;
+  try {
+    return await db.transaction().execute((trx) => decideReview(trx, as, decision));
+  } catch (error) {
+    if (!(error instanceof ForReview)) throw error;
+    return keepReviewOpen(db, decision.id, error.reasons);
+  }
+};
+
 describe("deciding", () => {
   it("records it with its person and its time, once, even if two people decide", async () => {
     const { db, setup, id, notes } = await waiting();
     const decision = { id, isRecorded: true, now: later(90) };
-    expect(await decideReview(db, setup, decision)).toEqual({ answer: { noted: "stop" } });
-    expect(await decideReview(db, setup, decision)).toBeUndefined();
+    expect(await decide({ db: db, setup: setup }, decision)).toMatchObject({ answer: { noted: "stop" } });
+    expect(await decide({ db: db, setup: setup }, decision)).toBeUndefined();
     expect(await notes()).toEqual([{ text: "stop", done_at: later(30).toISOString() }]);
     const review = await db.selectFrom("offline_review").selectAll().executeTakeFirstOrThrow();
     expect(review).toMatchObject({ decision: "recorded", decided_at: later(90).toISOString() });
@@ -24,7 +40,7 @@ describe("deciding", () => {
 
   it("leaves it out", async () => {
     const { db, setup, id, notes } = await waiting();
-    expect(await decideReview(db, setup, { id, isRecorded: false, now: later(90) })).toEqual({
+    expect(await decide({ db: db, setup: setup }, { id, isRecorded: false, now: later(90) })).toMatchObject({
       answer: null,
     });
     expect(await notes()).toEqual([]);
@@ -40,24 +56,29 @@ describe("deciding", () => {
     await laptop.send(laptop.close(1, note("stop", 30)), later(40));
     const { id, reasons } = host.reviews[0] as { id: string; reasons: string[] };
     expect(reasons).toEqual(["closedKey", "stopped"]);
-    const decided = await decideReview(host.db, host.setup, { id, isRecorded: true, now: later(90) });
-    expect(decided).toEqual({ answer: { noted: "stop" } });
+    const decided = await decide(
+      { db: host.db, setup: host.setup },
+      { id, isRecorded: true, now: later(90) },
+    );
+    expect(decided).toMatchObject({ answer: { noted: "stop" } });
   });
 
   it("what is no operation can only be left out", async () => {
     const { db, setup, id } = await waiting("a text");
     const decision = { id, isRecorded: true, now: later(90) };
-    expect(await decideReview(db, setup, decision)).toEqual({ reasons: ["malformed"] });
-    expect(await decideReview(db, setup, { ...decision, isRecorded: false })).toEqual({ answer: null });
+    expect(await decide({ db: db, setup: setup }, decision)).toEqual(["malformed"]);
+    expect(await decide({ db: db, setup: setup }, { ...decision, isRecorded: false })).toMatchObject({
+      answer: null,
+    });
   });
 
   it("two people at once, when it cannot be recorded: the second one finds it decided", async () => {
     const { db, setup, id } = await waiting("a text");
     const decided = await Promise.all([
-      decideReview(db, setup, { id, isRecorded: true, now: later(90) }),
-      decideReview(db, setup, { id, isRecorded: false, now: later(90) }),
+      decide({ db: db, setup: setup }, { id, isRecorded: true, now: later(90) }),
+      decide({ db: db, setup: setup }, { id, isRecorded: false, now: later(90) }),
     ]);
-    expect(decided).toEqual([undefined, { answer: null }]);
+    expect(decided).toEqual([undefined, expect.objectContaining({ answer: null })]);
   });
 });
 
@@ -68,34 +89,34 @@ describe("the kind, when someone decides", () => {
   const waitingWith = async (change: Partial<Kind>) => {
     const { setup, ...host } = await waiting();
     const changed = { ...setup, kinds: { note: { ...(setup.kinds["note"] as Kind), ...change } } };
-    const decide = (as = setup) =>
-      decideReview(host.db, as, { id: host.id, isRecorded: true, now: later(90) });
-    return { ...host, setup, changed, decide };
+    const decideAs = (as = setup): Promise<unknown> =>
+      decide({ db: host.db, setup: as }, { id: host.id, isRecorded: true, now: later(90) });
+    return { ...host, setup, changed, decideAs };
   };
 
   it("what stops it later is told with the rest, and accepted the next time", async () => {
-    const { changed, decide, notes } = await waitingWith({ reasons: async () => ["stopped", "gone"] });
-    expect(await decide(changed)).toEqual({ reasons: ["stopped", "gone"] });
+    const { changed, decideAs, notes } = await waitingWith({ reasons: async () => ["stopped", "gone"] });
+    expect(await decideAs(changed)).toEqual(["stopped", "gone"]);
     expect(await notes()).toEqual([]);
-    expect(await decide(changed)).toEqual({ answer: { noted: "stop" } });
+    expect(await decideAs(changed)).toMatchObject({ answer: { noted: "stop" } });
   });
 
   it("OQ-3: never recorded when the host has no such kind or version; once it has it, it is", async () => {
-    const { setup, changed, decide, notes } = await waitingWith({ versions: [2] });
+    const { setup, changed, decideAs, notes } = await waitingWith({ versions: [2] });
     for (const as of [{ ...setup, kinds: {} }, changed])
-      expect(await decide(as)).toEqual({ reasons: ["stopped", "unknownKind"] });
+      expect(await decideAs(as)).toEqual(["stopped", "unknownKind"]);
     expect(await notes()).toEqual([]);
-    expect(await decide()).toEqual({ answer: { noted: "stop" } });
+    expect(await decideAs()).toMatchObject({ answer: { noted: "stop" } });
   });
 
   it("a failure of the server decides nothing", async () => {
-    const { changed, decide } = await waitingWith({ record: () => Promise.reject(new Error("broke")) });
-    await expect(decide(changed)).rejects.toThrow("broke");
-    expect(await decide()).toEqual({ answer: { noted: "stop" } });
+    const { changed, decideAs } = await waitingWith({ record: () => Promise.reject(new Error("broke")) });
+    await expect(decideAs(changed)).rejects.toThrow("broke");
+    expect(await decideAs()).toMatchObject({ answer: { noted: "stop" } });
   });
 
   it("without reasons of its own, it records what the module accepts", async () => {
-    const { changed, decide } = await waitingWith({ reasons: undefined as never });
-    expect(await decide(changed)).toEqual({ answer: { noted: "stop" } });
+    const { changed, decideAs } = await waitingWith({ reasons: undefined as never });
+    expect(await decideAs(changed)).toMatchObject({ answer: { noted: "stop" } });
   });
 });

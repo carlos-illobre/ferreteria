@@ -32,6 +32,7 @@ const texts: Readonly<Record<string, string>> = {
   // Selling, cash and customers.
   sale_changed: "Otra persona cambió la venta mientras tanto.",
   sale_voided: "La venta ya estaba anulada.",
+  sale_still_stopped: "Había otro motivo por el que no se podía registrar.",
   sale_not_found: "La venta ya no estaba.",
   return_exceeds: "Se quería devolver más de lo que se vendió.",
   price_changed: "El precio cambió mientras tanto.",

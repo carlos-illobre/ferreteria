@@ -28,6 +28,8 @@ export default defineConfig({
         "src/frontend/lib/http/**/*.ts",
         // ADR-0030 §1 §3: the event channel and the states it keeps.
         "src/frontend/lib/events/**/*.ts",
+        // RF-PR-12 RF-VP-15: what the eye hides.
+        "src/frontend/lib/privacy/hiddenText.ts",
         "src/frontend/app/frame/frameAlerts.ts",
         // RF-US-29: confirming who acts, on the phone and on the computer.
         "src/frontend/app/confirmAgain.ts",
@@ -38,7 +40,7 @@ export default defineConfig({
         "src/frontend/domain/ProductFinder/{searchProducts,matchQuality,typedWord,hasProductWords}.ts",
         // RNF-29 (S6 UI-2, UI-4): what the tab keeps for a person, only for that person.
         "src/frontend/domain/KeptForPerson/**/*.ts",
-        "src/frontend/app/{menu,canOpen,menuScreens,menuEntryOf,shownMenu,homeScreen,lackingOf,grantAskOf,namedLacking,environment,dropLost,screenPlace,signedOutElsewhere,accountNow,turns,holdFailures,leaving,unsavedTexts}.ts",
+        "src/frontend/app/{menu,canOpen,menuScreens,menuEntryOf,shownMenu,homeScreen,lackingOf,grantAskOf,namedLacking,environment,dropLost,screenPlace,signedOutElsewhere,accountNow,turns,holdFailures,leaving,removedAccount,unsavedTexts}.ts",
         // RF-TE-19: where «Otras cosas» goes.
         "src/frontend/app/keyboard/{placeMore,letterSpot,followShortcuts}.ts",
         // RF-TE-21, ADR-0058 §3: the factory keys of the shortcuts, and what each person sees of them.

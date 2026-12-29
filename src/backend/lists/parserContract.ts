@@ -7,6 +7,10 @@ import type { ParsedList } from "./parsedList";
 export interface ParserContract {
   // Stable: it names the format in parser_vat and supplier_sheet (RF-LP-06).
   id: string;
+  // The title of its column of codes, as the supplier writes it in the header («Producto_id»). In a .csv or a web page
+  // everything is text, and any other column that looks like numbers is read as numbers: without this, «1.10» and «1.1»
+  // would be one product.
+  codeTitle: string;
   recognize: (book: SheetBook, fileName: string) => boolean;
   parse: (book: SheetBook, fileName: string) => ParsedList;
 }

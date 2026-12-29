@@ -1,5 +1,6 @@
 // CU-14, RF-CC-04, RF-CC-05: the account sales a customer still owes (not voided, not settled by a payment), oldest
-// first, with their lines as they were sold and what payments already paid of each.
+// first, with their lines as they were sold, without what came back (RF-VE-08), and what payments already paid of each.
+// One that came back whole is not owed.
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 
@@ -10,6 +11,8 @@ export interface OpenSaleLine {
   quantityMilli: number;
   unitPriceE4: number;
   unitCostE4: number;
+  // The supplier's discount that cost has, in hundredths of a percent; null: recorded before it was kept, the product's own.
+  costDiscountE2: number | null;
   markupE2: number | null;
   isManualPrice: boolean;
 }
@@ -42,8 +45,15 @@ const salesOf = (db: Db, customerId: string | null) =>
 const linesOf = (db: Db, saleIds: string[]) =>
   db
     .selectFrom("sale_line")
+    .select((eb) =>
+      eb
+        .selectFrom("sale_return_line as back")
+        .select((sum) => sum.fn.sum<number | string | null>("back.quantity_milli").as("milli"))
+        .whereRef("back.sale_line_id", "=", "sale_line.id")
+        .as("returned_milli"),
+    )
     .select(["sale_id", "product_id", "quantity_milli", "unit_price_e4", "unit_cost_e4", "markup_e2"])
-    .select("is_manual_price")
+    .select(["is_manual_price", "supplier_discount_e2", "cost_discount_e2"])
     .where("sale_id", "in", saleIds)
     .orderBy("sale_id")
     .orderBy("position")
@@ -61,7 +71,7 @@ export const openSales = async (db: Db, customerId: string | null): Promise<Open
   const ids = sales.map(({ id }) => id);
   if (!ids.length) return [];
   const [lines, paid] = await Promise.all([linesOf(db, ids), paidOf(db, ids)]);
-  return sales.map((sale) => ({
+  const open = sales.map((sale) => ({
     id: sale.id,
     customerId: sale.customer_id,
     day: sale.day,
@@ -71,11 +81,15 @@ export const openSales = async (db: Db, customerId: string | null): Promise<Open
       .filter((line) => line.sale_id === sale.id)
       .map((line) => ({
         productId: line.product_id,
-        quantityMilli: line.quantity_milli,
+        quantityMilli: line.quantity_milli - Number(line.returned_milli ?? 0),
         unitPriceE4: line.unit_price_e4,
         unitCostE4: line.unit_cost_e4,
+        // Recorded before the usual one was kept: the one that came.
+        costDiscountE2: line.cost_discount_e2 ?? line.supplier_discount_e2,
         markupE2: line.markup_e2,
         isManualPrice: line.is_manual_price === 1,
-      })),
+      }))
+      .filter(({ quantityMilli }) => quantityMilli > 0),
   }));
+  return open.filter((sale) => sale.lines.length > 0);
 };

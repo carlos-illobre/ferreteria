@@ -15,7 +15,8 @@ it("OQ-5: old keys go with what arrived with them, old reviews once decided; the
   await old.send(old.close(1, note("stop", 1)), later(2));
   await old.send(old.close(2, note("stop", 1)), later(2));
   await recent.send(recent.close(1, note("one", 101)), later(102));
-  await decideReview(db, setup, { id: reviews[0]?.id as string, isRecorded: false, now: later(3) });
+  const id = reviews[0]?.id as string;
+  await db.transaction().execute((trx) => decideReview(trx, setup, { id, isRecorded: false, now: later(3) }));
   const run = (max: number) => pruneOffline(own(db), { before: later(50).toISOString(), max });
   expect(await run(1)).toBe(2);
   expect(await run(1)).toBe(2);
