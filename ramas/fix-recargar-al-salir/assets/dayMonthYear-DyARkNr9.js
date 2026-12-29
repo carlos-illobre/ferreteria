@@ -1,0 +1,1 @@
+import{ni as e}from"./index-CiBL0B8r.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
