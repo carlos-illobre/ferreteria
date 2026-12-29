@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-devolver-lo-pagado/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
