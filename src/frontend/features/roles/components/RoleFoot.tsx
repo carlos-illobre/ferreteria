@@ -1,7 +1,8 @@
-// CU-19 RF-US-16 RF-US-22 RF-US-25
+// CU-19 RF-US-16 RF-US-22 RF-US-25 RF-GE-13
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import { Button, useViewport } from "@modules/ui-kit/client/ui/index";
+import { DiscardButton } from "@domain/DiscardButton/DiscardButton";
 import type { Role } from "@shared/roles/types";
 import { canEditRole } from "../canEditRole";
 import { firstOpen } from "../createRoles";
@@ -30,9 +31,9 @@ const NewFoot = (): JSX.Element => {
   return (
     <div class={styles.foot}>
       <span class={text.grow} />
-      <Button variant="plain" onClick={leave}>
+      <DiscardButton variant="plain" hasChanges={store.isDirty.value} onDiscard={leave}>
         Cancelar
-      </Button>
+      </DiscardButton>
       <Button
         variant="primary"
         icon="plus"
@@ -55,13 +56,15 @@ const PhoneFoot = ({ role }: { role: Role }): JSX.Element => {
       {!role.fixed && (
         <Button variant="danger" icon="trash-2" isIcon label="Borrar el rol" onClick={store.askDelete} />
       )}
-      <Button
+      <DiscardButton
         variant="plain"
         isIcon
         icon="rotate-ccw"
         label="Descartar los cambios"
+        class={styles.apart}
         isDisabled={!isDirty}
-        onClick={store.discard}
+        hasChanges={isDirty}
+        onDiscard={store.discard}
       />
       <Button
         variant="primary"
@@ -87,9 +90,15 @@ const DesktopFoot = ({ role }: { role: Role }): JSX.Element => {
         </Button>
       )}
       <Note />
-      <Button variant="plain" isDisabled={!isDirty} data-shortcut="roles.discard" onClick={store.discard}>
+      <DiscardButton
+        variant="plain"
+        isDisabled={!isDirty}
+        data-shortcut="roles.discard"
+        hasChanges={isDirty}
+        onDiscard={store.discard}
+      >
         Descartar
-      </Button>
+      </DiscardButton>
       <Button
         variant="primary"
         isDisabled={!isDirty}
