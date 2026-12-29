@@ -30,7 +30,10 @@ interface Story {
 
 const boughtLine = ({ book, pick }: Story, isByHand: boolean): BookLine => {
   const productId = pick(products);
+  // Vender offers it for a product with no discount of its own.
+  const offer = book.discount[productId] ? 0 : book.offered;
   return {
+    accepted: !isByHand && offer ? pick([null, offer, offer]) : null,
     ...{ productId, left: pick([1, 2, 3, 0.5, 2.35, 7.125]), listThen: book.list[productId] as number },
     ...{ price: isByHand ? pick([12_000, 999.99, 87_654.32]) : null, markup: pick([0, 30, 50]) },
   };
@@ -38,7 +41,8 @@ const boughtLine = ({ book, pick }: Story, isByHand: boolean): BookLine => {
 
 // The discount the device sends moves nothing of what is owed by hand.
 const chargeLineOf = ({ book, pick }: Story, bought: BookLine) => {
-  const supplierDiscount = bought.price === null || book.discount[bought.productId] ? null : pick([null, 33]);
+  const isMadeUp = bought.price !== null && !book.discount[bought.productId];
+  const supplierDiscount = isMadeUp ? pick([null, 33]) : bought.accepted;
   const { productId, left: quantity, price: manualPrice, markup } = bought;
   const priced = line(productId, { quantity, manualPrice, markup, supplierDiscount });
   return { ...priced, unitPrice: book.priceToday(bought) };
@@ -79,6 +83,7 @@ const steps: ((story: Story) => Promise<string>)[] = [
     const [productId, discount] = [pick(products), pick([0, 10, 25, 40])];
     await shop.order(productId, discount);
     book.discount[productId] = discount;
+    book.offered = discount;
     return `order ${productId.slice(-3)} ${discount} %`;
   },
   async ({ shop, book, pick }) => {

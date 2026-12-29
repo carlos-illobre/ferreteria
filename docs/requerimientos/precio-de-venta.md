@@ -22,7 +22,8 @@
   - producto con pedido registrado: **precio de lista vigente × (1 − descuento del último pedido**
     de ese producto) (RF-CO-05), para seguir la inflación sin perder el descuento negociado;
   - producto sin pedido (todo, al principio): el **precio de lista vigente**; en la venta se ofrece
-    el descuento del último pedido a ese proveedor como **sugerencia de un toque**, editable;
+    el descuento del último pedido a ese proveedor como **sugerencia de un toque**: se acepta o se quita, no se
+    escribe otro;
   - producto provisorio (RF-CO-08): el precio leído del remito o la factura; si no lo hay, precio manual.
 - **RF-PR-09** `[SI]` Si la lista trae un **precio sugerido** por el proveedor, se muestra como
   referencia en la venta, sin usarlo en el cálculo.
