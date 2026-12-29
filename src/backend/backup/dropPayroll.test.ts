@@ -49,12 +49,21 @@ const keepOne = async ({ db }: CopyBench): Promise<void> => {
     })
     .execute();
   await db
+    .insertInto("mail")
+    .values({
+      ...{ id: "m", use_id: "payslip", target_id: "r", to_address: "empleado1@ejemplo.com", subject: "x" },
+      ...{ attachment_name: "x.pdf", asked_by: "x", asked_at: created_at, state: "sent" },
+      ...{ failure: null, ended_at: created_at },
+    })
+    .execute();
+  await db
     .insertInto("payslip_scale")
     .values({ content: "{}", ...saved })
     .execute();
 };
 
 const tables = [
+  "mail",
   "payslip_receipt",
   "payslip_business",
   "payslip_employee",
@@ -77,9 +86,9 @@ it("RF-CF-23 RF-RS-45: nothing of it in preproduction; everything in production"
   const file = await broughtFrom(live);
   const pre = await installedAs("preproduccion");
   expect((await prepare(pre, file)).status).toBe(0);
-  expect(await countsIn(pre)).toEqual([0, 0, 0, 0, 0]);
+  expect(await countsIn(pre)).toEqual([0, 0, 0, 0, 0, 0]);
   expect((await prepare(live, file)).status).toBe(0);
-  expect(await countsIn(live)).toEqual([1, 1, 1, 1, 1]);
+  expect(await countsIn(live)).toEqual([1, 1, 1, 1, 1, 1]);
 });
 
 // What the database's files say, deleted rows included.

@@ -1,4 +1,4 @@
-// The mails of a use and what it sent, the last one first (RF-CR-08). One on its way for longer than any send lasts shows as unknown.
+// The mails of a use, the last one first (RF-CR-08): of one thing it sent, or of all. One on its way for longer than any send lasts shows as unknown.
 import type { MailState, ShownMail } from "../shared/types";
 import type { MailHost } from "./mailHost";
 import type { MailerTables } from "./tables";
@@ -9,8 +9,9 @@ type Row = MailerTables["mail"];
 export const staleBefore = ({ clock, limits }: Pick<MailHost, "clock" | "limits">): Date =>
   new Date(clock().getTime() - limits.seconds * 2000);
 
-const shownOf = (row: Row, state: MailState): ShownMail => ({
+export const shownMail = (row: Row, state: MailState = row.state): ShownMail => ({
   id: row.id,
+  targetId: row.target_id,
   state,
   failure: row.failure,
   to: row.to_address,
@@ -20,20 +21,22 @@ const shownOf = (row: Row, state: MailState): ShownMail => ({
   endedAt: row.ended_at,
 });
 
+export interface MailsAsked {
+  useId: string;
+  // null: about nothing. Without it, those of every one.
+  targetId?: string | null;
+}
+
 export const readMails = async (
   host: Pick<MailHost, "db" | "clock" | "limits">,
-  { useId, targetId }: { useId: string; targetId: string | null },
+  { useId, targetId }: MailsAsked,
 ): Promise<ShownMail[]> => {
-  const rows = await host.db
-    .selectFrom("mail")
-    .selectAll()
-    .where("use_id", "=", useId)
-    .where("target_id", targetId === null ? "is" : "=", targetId)
-    .orderBy("asked_at", "desc")
-    .orderBy("id", "desc")
-    .execute();
+  const ofUse = host.db.selectFrom("mail").selectAll().where("use_id", "=", useId);
+  const asked =
+    targetId === undefined ? ofUse : ofUse.where("target_id", targetId === null ? "is" : "=", targetId);
+  const rows = await asked.orderBy("asked_at", "desc").orderBy("id", "desc").execute();
   const stale = staleBefore(host).toISOString();
   return rows.map((row) =>
-    shownOf(row, row.state === "sending" && row.asked_at < stale ? "unknown" : row.state),
+    shownMail(row, row.state === "sending" && row.asked_at < stale ? "unknown" : row.state),
   );
 };

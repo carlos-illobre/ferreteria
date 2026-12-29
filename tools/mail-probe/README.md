@@ -17,8 +17,11 @@ sirve con `gmail.send`, que con ese permiso solo se puede enviar, que dura más 
 3. Menú ☰ → *Google Auth Platform* → *Get started*. En *Audience*, elegí el **uso personal** si aparece («Personal use»). Si no aparece, elegí *External*, terminá y
    después *Audience* → *Publish app*, y contáselo al agente. **No lo dejes en «Testing»:** el permiso vencería a los 7 días.
 4. *Data Access* → *Add or remove scopes* → `gmail.send` → *Update* → *Save*.
-5. *Clients* → *Create client* → *Web application* → *Authorized redirect URIs*: `http://localhost:<puerto>/` (solo para la sonda) y
-   `https://<subdominio>/api/mail/callback` (la de Ferrebress) → *Create*. Dejá abierta la pestaña con el *Client ID* y el *Client secret*.
+5. *Clients* → *Create client* → *Web application* → *Authorized redirect URIs*: `http://localhost:<puerto>/`, solo para la sonda → *Create*. Dejá abierta la
+   pestaña con el *Client ID* y el *Client secret*.
+
+**Un proyecto por instalación:** cuando Google corta un permiso, corta todos los de esa cuenta en ese proyecto. Producción lleva el suyo, y si vas a conectar también la de
+pruebas, otro. No corras la sonda con el proyecto de una instalación que ya está conectada: `terminar` y los pasos 3 y 4 le cortarían el correo.
 
 ## Durante
 
@@ -28,7 +31,12 @@ sirve con `gmail.send`, que con ese permiso solo se puede enviar, que dura más 
 3. **Cambiá la contraseña del Gmail** y corré `revisar` otra vez. Se espera «Cortado: HTTP 400 (invalid_grant)». Mientras tanto, entrá a Ferrebress y mirá «Copias de seguridad»:
    tienen que seguir igual.
 4. Volvé a `empezar`. Después, en la cuenta del Gmail, *Seguridad* → *Conexiones con apps de terceros*, sacá el acceso y corré `revisar`: se espera lo mismo.
-5. `sudo <clon>/tools/mail-probe/run.sh terminar`. En el cliente de Google, borrá `http://localhost:<puerto>/`.
+5. `sudo <clon>/tools/mail-probe/run.sh terminar`.
+
+## Después: conectar Ferrebress
+
+Recién con la sonda **terminada**. En el cliente de Google del proyecto de esa instalación, borrá `http://localhost:<puerto>/` y sumá `https://<subdominio>/api/mail/callback`. En
+«Claves de servicios», cargá sus dos claves y tocá «Conectar».
 
 Pegale las tablas al agente: no tienen secretos.
 
