@@ -48,7 +48,7 @@ export interface PayslipTables {
   };
   payslip_scale: { version: number; content: string; saved_at: string; saved_by: string };
   // One receipt of a month. Once issued only its signature and its voiding are written. news, amounts, corrections, worked (its
-  // lines) and sheet: JSON; logo and the PDFs: base64. sheet, logo and pdf are the picture of what was issued: nothing else is read
+  // lines and heading, as they were seen) and sheet: JSON; logo and the PDFs: base64. sheet, logo and pdf are the picture of what was issued: nothing else is read
   // for it again. voided_pdf: the same, with «Anulado» across.
   payslip_receipt: {
     id: string;
@@ -61,7 +61,7 @@ export interface PayslipTables {
     news: string;
     amounts: string;
     corrections: string;
-    worked: string | null;
+    worked: string;
     approved_at: string | null;
     approved_by: string | null;
     number: number | null;

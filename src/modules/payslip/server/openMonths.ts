@@ -50,16 +50,3 @@ export const firstOpenOf = async (db: Kysely<PayslipTables>, ownerId: string): P
   const start = own === undefined ? await firstOfBusinesses(db, ownerId) : own;
   return start && later(start, await openFromOf(db, ownerId));
 };
-
-const stillIn = (leftOn: string | null, month: Month): boolean => leftOn === null || leftOn >= `${month}-01`;
-
-// The one whose receipts come next: the first open of anyone who works in it.
-export const nextToMake = async (db: Kysely<PayslipTables>): Promise<Month | null> => {
-  const people = await db.selectFrom("payslip_employee").select(["id", "left_on"]).execute();
-  const months: Month[] = [];
-  for (const { id, left_on: leftOn } of people) {
-    const month = await firstOpenOf(db, id);
-    if (month && stillIn(leftOn, month)) months.push(month);
-  }
-  return months.sort()[0] ?? null;
-};

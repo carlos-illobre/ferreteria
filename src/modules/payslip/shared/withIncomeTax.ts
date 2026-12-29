@@ -16,13 +16,17 @@ const withLine = (facts: MonthFacts): WorkedMonth => {
   const { corrections, values, month } = facts;
   // Written with no value under it: nothing had been worked out.
   const none: DatedValue[] = [{ from: month, until: month, value: 0, source: "" }];
-  const isWritten = corrections?.[id] !== undefined && valueAt(values[id], month) === null;
+  const isAlone = corrections?.[id] !== undefined && valueAt(values[id], month) === null;
   return calculate({
     ...facts,
     concepts: [...facts.concepts, incomeTax],
-    values: isWritten ? { ...values, [id]: none } : values,
+    values: isAlone ? { ...values, [id]: none } : values,
   });
 };
+
+// Written over the line, or as its amount: what is written is on the receipt, whatever the pay.
+const isWritten = ({ corrections, values, month }: MonthFacts): boolean =>
+  corrections?.[id] !== undefined || (valueAt(values[id], month)?.value ?? 0) > 0;
 
 const withoutLine = (facts: MonthFacts): WorkedMonth => {
   const worked = calculate(facts);
@@ -33,4 +37,4 @@ const withoutLine = (facts: MonthFacts): WorkedMonth => {
 };
 
 export const withIncomeTax = (facts: MonthFacts): WorkedMonth =>
-  facts.corrections?.[id] === undefined ? withoutLine(facts) : withLine(facts);
+  isWritten(facts) ? withLine(facts) : withoutLine(facts);

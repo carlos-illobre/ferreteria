@@ -87,6 +87,13 @@ const areCorrections = ({ concepts, corrections = {} }: MonthFacts): boolean =>
     ),
   );
 
+// The amounts of a task are written each month: one of a task they do not have would go away without a word (RF-RS-04).
+const taskAmounts = ["cashShortage", "driving"];
+const areAmounts = ({ concepts, values, month }: MonthFacts): boolean =>
+  taskAmounts.every(
+    (id) => concepts.some((concept) => concept.id === id) || (valueAt(values[id], month)?.value ?? 0) === 0,
+  );
+
 const dayChecks: readonly (readonly [FactProblem, (facts: MonthFacts) => boolean])[] = [
   ["month", ({ month }) => /^\d{4}-(0[1-9]|1[0-2])$/.test(month)],
   ["dates", areDays],
@@ -99,6 +106,7 @@ const checks: typeof dayChecks = [
   ["news", (facts) => areMinutes(facts) && areHolidays(facts)],
   ["values", (facts) => facts.concepts.every((concept) => isValueTrue(concept, facts))],
   ["corrections", areCorrections],
+  ["amounts", areAmounts],
 ];
 
 export const factProblems = (facts: MonthFacts): FactProblem[] => {

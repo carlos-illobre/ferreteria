@@ -12,8 +12,11 @@ const draftPdf = async (db: Kysely<PayslipTables>, receipt: StoredReceipt, now: 
   const { lines, ...worked } = await workReceipt(db, receipt);
   if (!lines) throw payslipRefusals.pending(worked.missing);
   if (totalsOf(lines).net < 0) throw payslipRefusals.belowZero();
-  const { sheet, logo } = await sheetFor(db, receipt, { ...worked, lines, issued: null });
-  return pdfOf(sheet, logo, { copies: ["Sin valor"], stamp: "Borrador, sin valor", now });
+  return pdfOf(sheetFor({ ...worked, lines }, null), worked.logo, {
+    copies: ["Sin valor"],
+    stamp: "Borrador, sin valor",
+    now,
+  });
 };
 
 export const readReceiptPdf = async (

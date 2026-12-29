@@ -9,7 +9,7 @@ import type { StoredReceipt } from "./openReceipt";
 import { payslipRefusals } from "./payslipRefusals";
 import type { PayslipWrite } from "./payslipWrite";
 import { isMonthOf } from "./requireFirstMonth";
-import { workReceipt } from "./workReceipt";
+import { seenOf, workReceipt } from "./workReceipt";
 
 const askedSchema = v.strictObject({
   month: monthSchema,
@@ -81,12 +81,12 @@ const makeOne = async (
   const { db, now, userId } = write;
   const start = await voidedOf(write, person.id, month);
   const written = { ...start, employee_id: person.id, month, corrections: "{}" };
-  const { lines } = await workReceipt(db, written);
+  const worked = await workReceipt(db, written);
   await db
     .insertInto("payslip_receipt")
     .values({
       ...{ ...blank, ...written, id, business_id: person.business_id, kind: "monthly", status: "draft" },
-      ...{ worked: lines && JSON.stringify(lines), version: 1, updated_at: now, updated_by: userId },
+      ...{ worked: seenOf(worked), version: 1, updated_at: now, updated_by: userId },
     })
     .execute();
   return id;

@@ -15,7 +15,7 @@ const receipts = async (db: Kysely<unknown>, tableEnd: Expression<unknown>): Pro
     .addColumn("news", "text", (column) => column.notNull())
     .addColumn("amounts", "text", (column) => column.notNull())
     .addColumn("corrections", "text", (column) => column.notNull())
-    .addColumn("worked", "text")
+    .addColumn("worked", "text", (column) => column.notNull())
     .addColumn("approved_at", "text")
     .addColumn("approved_by", "text")
     .addColumn("number", "integer")

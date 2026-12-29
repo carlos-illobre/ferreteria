@@ -3,7 +3,7 @@ import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
 import { listPending } from "@modules/payslip/server/listPending";
-import { firstOpenOf, nextToMake } from "@modules/payslip/server/openMonths";
+import { firstOpenOf } from "@modules/payslip/server/openMonths";
 import { ordinaryMonth } from "@modules/payslip/server/ordinaryMonth";
 import { payslipRefusals } from "@modules/payslip/server/payslipRefusals";
 import { readBusinesses, readEmployees } from "@modules/payslip/server/readPeople";
@@ -18,7 +18,7 @@ import type {
   BusinessDetail,
   EmployeeData,
   EmployeeRow,
-  PendingData,
+  PendingRow,
   PeopleData,
   ScaleData,
 } from "@shared/payslips/types";
@@ -30,7 +30,6 @@ const orThis = (c: Context<AppEnv>, month: string | null): string =>
 // RF-RS-63: what is filled in of somebody, or of a business, is read and written from their first month without a receipt.
 const monthOf = async (c: Context<AppEnv>, ownerId: string): Promise<string> =>
   orThis(c, await firstOpenOf(payslipDb(c), ownerId));
-const nextMonth = async (c: Context<AppEnv>): Promise<string> => orThis(c, await nextToMake(payslipDb(c)));
 
 const byId = <T extends { id: string }>(rows: readonly T[], id: string): T => {
   const row = rows.find((one) => one.id === id);
@@ -45,8 +44,8 @@ const storedPeople = async (
   employees: await readEmployees(payslipDb(c)),
 });
 
-const rowOf = async (c: Context<AppEnv>, employee: StoredEmployee, month: string): Promise<EmployeeRow> => {
-  const db = payslipDb(c);
+const rowOf = async (c: Context<AppEnv>, employee: StoredEmployee): Promise<EmployeeRow> => {
+  const [db, month] = [payslipDb(c), await monthOf(c, employee.id)];
   const read = readerFor(await readRecord(db, employee.id), month);
   const week = read("hours").content as Contents["hours"];
   return {
@@ -57,9 +56,8 @@ const rowOf = async (c: Context<AppEnv>, employee: StoredEmployee, month: string
 
 export const peopleData = async (c: Context<AppEnv>): Promise<PeopleData> => {
   const { employees, businesses } = await storedPeople(c);
-  const month = await nextMonth(c);
-  const rows = await Promise.all(employees.map((employee) => rowOf(c, employee, month)));
-  return { month, businesses, employees: rows };
+  const rows = await Promise.all(employees.map((employee) => rowOf(c, employee)));
+  return { businesses, employees: rows };
 };
 
 export const scaleData = async (c: Context<AppEnv>): Promise<ScaleData> => {
@@ -85,17 +83,15 @@ export const businessDetail = async (c: Context<AppEnv>, id: string): Promise<Bu
   return { month, business, settings: await readSettings(payslipDb(c), id, month) };
 };
 
-// asked: the month of a receipt; without one, that of the next ones to make.
-export const pendingData = async (c: Context<AppEnv>, asked?: string): Promise<PendingData> => {
+// asked: the month of a receipt; without one, each employee in the first they have none of.
+export const pendingRows = async (c: Context<AppEnv>, asked?: string): Promise<PendingRow[]> => {
   const { businesses, employees } = await storedPeople(c);
   const names = new Map([
     ...businesses.map(({ id, tradeName, legalName }) => [id, tradeName ?? legalName] as const),
     ...employees.map(({ id, name }) => [id, name] as const),
   ]);
-  const month = asked ?? (await nextMonth(c));
-  const pending = await listPending(payslipDb(c), month);
-  const rows = pending.map((datum) => ({
+  const pending = await listPending(payslipDb(c), { month: asked, today: orThis(c, null) });
+  return pending.map((datum) => ({
     ...{ ...datum, ownerName: names.get(datum.ownerId) ?? "Convenio de Empleados de Comercio" },
   }));
-  return { month, rows };
 };

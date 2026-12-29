@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Transaction } from "kysely";
 import type { PayslipTables } from "@modules/payslip/server/tables";
 import { makeReceipts } from "@modules/payslip/server/makeReceipts";
+import type { PendingRow } from "@shared/payslips/types";
 import { factoryScale } from "@modules/payslip/shared/scaleContent";
 import { aBusiness, anEmployee, type Payroll, payrollApp, postTo, readFrom } from "./payslipsFixtures";
 
@@ -14,6 +15,9 @@ const issueDecember = async ({ app }: Payroll): Promise<void> => {
   await makeReceipts(write, { month: "2026-12" }, { today: "2027-01-04", newId: () => "r1" });
   await db.updateTable("payslip_receipt").set({ status: "issued", number: 1 }).execute();
 };
+const monthsMissing = async (payroll: Payroll, path: string): Promise<string[]> => [
+  ...new Set(((await readFrom(payroll, path)) as PendingRow[]).map(({ month }) => month)),
+];
 const codeOf = async (answer: Response): Promise<string> =>
   `${answer.status} ${String(((await answer.json()) as { code?: string }).code)}`;
 
@@ -23,16 +27,17 @@ describe("the months open", () => {
     const { businessId, employeeId } = payroll;
     const start = { id: businessId, seen: 1, data: { ...aBusiness, firstMonth: "2026-11" } };
     expect((await postTo(payroll, "business", start)).status).toBe(200);
-    for (const path of ["people", "pending", "scale", `employee/${employeeId}`, `business/${businessId}`])
+    for (const path of ["scale", `employee/${employeeId}`, `business/${businessId}`])
       expect(await readFrom(payroll, path)).toMatchObject({ month: "2026-11" });
+    expect(await monthsMissing(payroll, "pending")).toEqual(["2026-11"]);
     // The list of a receipt's own month.
-    expect(await readFrom(payroll, "pending/2027-01")).toMatchObject({ month: "2027-01" });
+    expect(await monthsMissing(payroll, "pending/2027-01")).toEqual(["2027-01"]);
   });
 
   it("RF-RS-30: a business that never said its first month reads the month it is", async () => {
     const payroll = await payrollApp();
     await payroll.app.db.updateTable("payslip_business").set({ first_month: null }).execute();
-    expect(await readFrom(payroll, "pending")).toMatchObject({ month: "2026-12" });
+    expect(await monthsMissing(payroll, "pending")).toEqual(["2026-12"]);
     expect(await readFrom(payroll, "scale")).toMatchObject({ month: "2026-12" });
   });
 
@@ -40,7 +45,7 @@ describe("the months open", () => {
     const payroll = await payrollApp();
     const { businessId, employeeId } = payroll;
     await issueDecember(payroll);
-    expect(await readFrom(payroll, "people")).toMatchObject({ month: "2027-01" });
+    expect(await monthsMissing(payroll, "pending")).toEqual(["2027-01"]);
     const fill = (ownerId: string, datum: object): Promise<Response> =>
       postTo(payroll, "setting", { ownerId, seen: null, ...datum });
     const issued = "409 payslip_month_issued";

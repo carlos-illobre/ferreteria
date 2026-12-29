@@ -87,7 +87,8 @@ src/modules/payslip/
   `review`; el que prepara lo devuelve a borrador.
 - Cada operación compara la versión con la que se abrió: 409 si otra persona lo cambió.
 - **Aprobar y emitir vuelven a calcular en el servidor** y rechazan si no da lo mismo que se vio. Para eso el recibo guarda sus
-  renglones como se calcularon la última vez; si los datos cambiaron, lo dice y se calcula de nuevo.
+  renglones y su encabezado (comercio, empleado, categoría, horas, fechas, lugar de pago y banco) como se vieron la última vez; si
+  algo cambió, lo dice y se calcula de nuevo.
 - Las fechas de pago y del último depósito se escriben al emitir: no lo devuelven a revisar.
 - **Emitir**, en una transacción: controla que no haya otro vigente del mismo empleado, período y tipo; toma el número
   siguiente del comercio; pone la fecha del servidor; hace el PDF; guarda la foto. Si el PDF falla, no se emite.
@@ -96,7 +97,9 @@ src/modules/payslip/
   puede necesitar otros datos. La base mínima y el tope de un mes que nadie había confirmado se pueden cargar aunque otros ya
   tengan su recibo: ninguno los leyó.
 - **Lo que se completa se lee y se escribe para el primer mes sin recibo,** no para el mes en curso: el de diciembre se hace en enero. Antes
-  del primero, desde el primer mes del comercio, que con un recibo emitido ya no cambia.
+  del primero, desde el primer mes del comercio, que con un recibo emitido ya no cambia. «Lo que falta completar» mira a cada
+  empleado en su primer mes sin recibo: quien se fue o se cargó tarde no frena a los demás.
+- **Un importe escrito a mano está en el recibo o se dice que no puede estar:** nunca desaparece solo.
 - El anulado guarda también su PDF con «Anulado», hecho de su foto. El que lo reemplaza guarda cuál reemplaza.
 
 ### 5. PDF

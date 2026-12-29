@@ -15,7 +15,7 @@ describe("what the accountant fills in", () => {
     const settled = await settledMonthOf(db, "ana", inDecember);
     expect(settled.pending).toEqual([]);
     expect(requireSettled(settled)).toEqual(calculate(settled.facts).lines);
-    expect(await listPending(db, "2026-12")).toEqual([]);
+    expect(await listPending(db, { today: "2026-12" })).toEqual([]);
   });
 
   it("RF-RS-62: with a single choice not confirmed nothing can be approved", async () => {
@@ -50,30 +50,26 @@ describe("what the accountant fills in", () => {
 
   it("RF-RS-61: says what is missing, whose it is, and once for each owner", async () => {
     const db = await payrollDb();
-    const pending = await listPending(db, "2026-12");
+    const pending = await listPending(db, { today: "2026-12" });
     expect(pending).toContainEqual({
-      ownerId: "ana",
-      setting: "category",
-      version: null,
-      state: "proposed",
-      content: "salesB",
+      ...{ ownerId: "ana", setting: "category", version: null, month: "2026-12" },
+      ...{ state: "proposed", content: "salesB" },
     });
     expect(pending).toContainEqual({
-      ownerId: "shop",
-      setting: "workRisk",
-      version: null,
-      state: "missing",
-      content: null,
+      ...{ ownerId: "shop", setting: "workRisk", version: null, month: "2026-12" },
+      ...{ state: "missing", content: null },
     });
     expect(pending.filter(({ setting }) => setting === "scale")).toHaveLength(1);
     await confirm(db, ["category", "salesC"]);
-    expect((await listPending(db, "2026-12")).map(({ setting }) => setting)).not.toContain("category");
+    expect((await listPending(db, { today: "2026-12" })).map(({ setting }) => setting)).not.toContain(
+      "category",
+    );
   });
 
   it("RF-RS-11 RF-RS-61: asks for nothing of whoever had left", async () => {
     const db = await payrollDb();
     await db.updateTable("payslip_employee").set({ left_on: "2026-11-30" }).execute();
-    expect(await listPending(db, "2026-12")).toEqual([]);
+    expect(await listPending(db, { today: "2026-12" })).toEqual([]);
   });
 
   it("RF-RS-20: what is confirmed as proposed keeps its source and its end; what is changed, what was said", async () => {

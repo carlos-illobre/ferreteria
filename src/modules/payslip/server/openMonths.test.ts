@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { agreementId } from "../shared/agreementId";
 import { voidReceipt } from "./issuedReceipt";
-import { firstOpenOf, nextToMake, openFromOf } from "./openMonths";
+import { firstOpenOf, openFromOf } from "./openMonths";
 import { confirm, employee, inWrite, refusal, requireMail } from "./payrollFixtures";
 import { receiptBench } from "./receiptFixtures";
 import { saveEmployee } from "./saveEmployee";
@@ -34,18 +34,11 @@ describe("the months open", () => {
     expect(await first()).toEqual([null, null, null, null]);
   });
 
-  it("RF-RS-11 RF-RS-61: the next receipts to make are of the first month that somebody who works in it lacks", async () => {
-    const { db, issue, run } = await receiptBench();
-    expect(await nextToMake(db)).toBe("2026-12");
+  it("RF-RS-63: month after month", async () => {
+    const { db, issue } = await receiptBench();
     await issue();
-    expect(await nextToMake(db)).toBe("2027-01");
     await issue("2027-01");
-    expect(await nextToMake(db)).toBe("2027-02");
-    const left = { ...employee, leftOn: "2027-01-31" };
-    await run((write) =>
-      saveEmployee(write, { id: "ana", seen: 1, data: left }, { openFrom: "2027-02", requireMail }),
-    );
-    expect(await nextToMake(db)).toBeNull();
+    expect(await openFromOf(db, "ana")).toBe("2027-02");
   });
 
   it("RF-RS-22: the first bases of a month can be written with others already issued: nobody read any", async () => {

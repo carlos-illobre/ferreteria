@@ -15,7 +15,7 @@ import styles from "./Payslips.module.css";
 
 const load = async (): Promise<PeopleData & { pending: number }> => {
   const [people, pending] = await Promise.all([getPeople(), getPending()]);
-  return { ...people, pending: pending.rows.length };
+  return { ...people, pending: pending.length };
 };
 
 interface NobodyProps {

@@ -20,35 +20,30 @@ const none = "—";
 // As the sheet says it, with its eight figures.
 export const numberText = (number: number): string => String(number).padStart(8, "0");
 
-export interface Printed {
+export interface HeadingFacts {
   business: Selectable<PayslipTables["payslip_business"]>;
   employee: Selectable<PayslipTables["payslip_employee"]>;
   // The category's name, as the agreement says it.
   category: string;
-  facts: MonthFacts;
-  // Null on a draft.
-  issued: { number: number; on: string; payment: Payment } | null;
   // Of the last deposit.
   bank: string | null;
+  facts: MonthFacts;
 }
 
-const issuedTexts = ({
-  issued,
-  bank,
-}: Printed): Pick<SheetHeading, "number" | "issuedOn" | "paidOn" | "lastDeposit"> => {
-  if (!issued) return { number: null, issuedOn: null, paidOn: none, lastDeposit: none };
-  const { paidOn, lastDeposit } = issued.payment;
-  return {
-    ...{ number: numberText(issued.number), issuedOn: dayText(issued.on), paidOn: dayText(paidOn) },
-    lastDeposit: `${dayText(lastDeposit.on)} · período ${monthText(lastDeposit.month)} · ${bank}`,
-  };
+// What is known of the heading before issuing: it is seen and approved with the lines.
+export type SeenHeading = Omit<SheetHeading, "number" | "issuedOn" | "paidOn" | "lastDeposit"> & {
+  bank: string | null;
 };
+export interface Issuing {
+  number: number;
+  on: string;
+  payment: Payment;
+}
 
-export const headingOf = (printed: Printed): SheetHeading => {
-  const { business, employee, category, facts } = printed;
+export const headingOf = ({ business, employee, category, bank, facts }: HeadingFacts): SeenHeading => {
   const { month, employment } = facts;
   return {
-    ...{ ...issuedTexts(printed), paidAt: business.payment_place ?? business.address },
+    ...{ paidAt: business.payment_place ?? business.address, bank },
     business: {
       ...{ tradeName: business.trade_name, legalName: business.legal_name },
       ...{ taxId: business.tax_id, address: business.address },
@@ -61,5 +56,16 @@ export const headingOf = (printed: Printed): SheetHeading => {
       hours: hoursText(employment.hours),
     },
     ...{ month: String(monthNames[Number(month.slice(5)) - 1]), year: month.slice(0, 4) },
+  };
+};
+
+// The whole one: with what issuing adds, or as a draft.
+export const wholeHeading = ({ bank, ...heading }: SeenHeading, issuing: Issuing | null): SheetHeading => {
+  if (!issuing) return { ...heading, number: null, issuedOn: null, paidOn: none, lastDeposit: none };
+  const { paidOn, lastDeposit } = issuing.payment;
+  return {
+    ...heading,
+    ...{ number: numberText(issuing.number), issuedOn: dayText(issuing.on), paidOn: dayText(paidOn) },
+    lastDeposit: `${dayText(lastDeposit.on)} · período ${monthText(lastDeposit.month)} · ${bank}`,
   };
 };

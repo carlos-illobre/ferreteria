@@ -32,7 +32,7 @@ const expected: ColumnKinds<PayslipTables> = {
   payslip_receipt: {
     ...{ id: "text", employee_id: "text", business_id: "text", month: "text", kind: "text" },
     ...{ status: "text", replaces_id: "text null" },
-    ...{ news: "text", amounts: "text", corrections: "text", worked: "text null" },
+    ...{ news: "text", amounts: "text", corrections: "text", worked: "text" },
     ...{ approved_at: "text null", approved_by: "text null", number: "integer null" },
     ...{ issued_on: "text null", issued_at: "text null", issued_by: "text null" },
     ...{ sheet: "text null", logo: "text null", pdf: "text null", signed_on: "text null" },

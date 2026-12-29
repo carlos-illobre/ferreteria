@@ -12,7 +12,7 @@ import type { StoredReceipt } from "./openReceipt";
 import { payslipRefusals } from "./payslipRefusals";
 import type { PayslipSheet } from "./payslipSheet";
 import type { PayslipTables } from "./tables";
-import { workReceipt } from "./workReceipt";
+import { type SeenReceipt, workReceipt } from "./workReceipt";
 
 const query = (db: Kysely<PayslipTables>) =>
   db
@@ -30,7 +30,7 @@ const query = (db: Kysely<PayslipTables>) =>
 type Found = Awaited<ReturnType<ReturnType<typeof query>["execute"]>>[number];
 
 const linesOf = ({ worked }: Pick<StoredReceipt, "worked">): ReceiptLine[] | null =>
-  worked === null ? null : (JSON.parse(worked) as ReceiptLine[]);
+  (JSON.parse(worked) as SeenReceipt).lines;
 
 const inWords = (number: number | null): string | null => (number === null ? null : numberText(number));
 

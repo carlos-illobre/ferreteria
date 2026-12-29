@@ -21,9 +21,14 @@ export const nextNumber = async ({ db }: Pick<PayslipWrite, "db">, businessId: s
   return Number(last) + 1;
 };
 
-// Never a false date (RF-RS-29): what is written as paid or deposited already happened.
-const requirePast = ({ paidOn, lastDeposit }: Payment, today: string): void => {
-  if (paidOn > today || lastDeposit.on > today) throw payslipRefusals.dayOut();
+const monthsOf = (day: string): number => Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7));
+
+// Never a false date (RF-RS-29): what is written as paid or deposited already happened, and not the year before by mistake: nobody is
+// paid before the month starts, and the deposits may be some months late, not a year.
+const requireDates = ({ paidOn, lastDeposit }: Payment, month: string, today: string): void => {
+  const isAhead = paidOn > today || lastDeposit.on > today;
+  const oldest = Math.min(monthsOf(lastDeposit.on), monthsOf(lastDeposit.month));
+  if (isAhead || paidOn < `${month}-01` || monthsOf(month) - oldest >= 12) throw payslipRefusals.dayOut();
 };
 
 export const issueReceipt = async (
@@ -32,9 +37,9 @@ export const issueReceipt = async (
   { today }: { today: string },
 ): Promise<number> => {
   const payment = checked(paymentSchema, given);
-  requirePast(payment, today);
   const opened = await openReceipt(write, asked, "issue");
   const { receipt } = opened;
+  requireDates(payment, receipt.month, today);
   const worked = await requireSame(write, receipt);
   // Of the business they are in now: until the first one is issued they may change it.
   const { business_id: businessId } = await write.db
@@ -44,9 +49,8 @@ export const issueReceipt = async (
     .executeTakeFirstOrThrow();
   await requireFirstMonth(write.db, businessId, receipt.month);
   const number = await nextNumber(write, businessId);
-  const { sheet, logo } = await sheetFor(write.db, receipt, {
-    ...{ ...worked, issued: { number, on: today, payment } },
-  });
+  const { logo } = worked;
+  const sheet = sheetFor(worked, { number, on: today, payment });
   const pdf = await pdfOf(sheet, logo, { copies: bothCopies, stamp: null, now: write.now });
   return writeReceipt(write, opened, {
     ...{ business_id: businessId, number, issued_on: today, issued_at: write.now, issued_by: write.userId },

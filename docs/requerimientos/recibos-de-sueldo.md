@@ -146,7 +146,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-28** `[OK]` **Emitir** le pone número, la fecha del día y lo cierra. El número es correlativo por comercio y
   no se reutiliza.
 - **RF-RS-29** `[SI]` **Nunca una fecha falsa:** la fecha de emisión la pone el servidor y no se edita; la fecha de pago
-  la escribe la persona y no puede ser futura al emitir.
+  la escribe la persona y no puede ser futura al emitir, ni anterior al mes del recibo. El último depósito de aportes puede ser de
+  algunos meses antes, no de un año o más.
 - **RF-RS-30** `[OK]` **Meses anteriores a empezar:** al cargar el comercio se elige su primer mes en Ferrebress y no se
   hacen recibos de meses anteriores. Un mes posterior que se emite tarde muestra su fecha de emisión verdadera.
 - **RF-RS-31** `[SI]` **Corregir uno emitido:** se anula y se hace otro, que dice a cuál reemplaza. **Anular pide el motivo**

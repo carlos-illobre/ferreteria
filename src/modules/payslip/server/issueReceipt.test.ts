@@ -96,6 +96,19 @@ describe("issuing", () => {
     expect(await read(id)).toMatchObject({ status: "approved", number: null });
   });
 
+  it("RF-RS-29: nor another year's by mistake: paid before the month, or a deposit a year or more behind; a few months late, yes", async () => {
+    const { step, id } = await approved();
+    const { lastDeposit } = payment;
+    for (const changes of [
+      { paidOn: "2026-01-04" },
+      { paidOn: "2026-11-30" },
+      { lastDeposit: { ...lastDeposit, month: "2025-12" } },
+      { lastDeposit: { on: "2025-12-31", month: "2025-11" } },
+    ])
+      expect(await refusal(step(id, issueWith(changes)))).toBe("409 payslip_day_out");
+    await step(id, issueWith({ paidOn: "2026-12-01", lastDeposit: { on: "2026-05-10", month: "2026-01" } }));
+  });
+
   it("RF-RS-30: nor one before the first month of the business they are in now", async () => {
     const { step, db, id } = await approved();
     await db.updateTable("payslip_business").set({ first_month: "2027-01" }).execute();

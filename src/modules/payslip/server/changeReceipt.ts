@@ -7,7 +7,7 @@ import { checked } from "./checked";
 import { type AskedReceipt, openReceipt, type StoredReceipt } from "./openReceipt";
 import { payslipRefusals } from "./payslipRefusals";
 import type { PayslipWrite } from "./payslipWrite";
-import { type WorkedReceipt, workReceipt } from "./workReceipt";
+import { seenOf, type WorkedReceipt, workReceipt } from "./workReceipt";
 import { writeReceipt } from "./writeReceipt";
 
 const change = async (
@@ -19,7 +19,7 @@ const change = async (
   const changes = changesTo(opened.receipt);
   const worked = await workReceipt(write.db, { ...opened.receipt, ...changes });
   const version = await writeReceipt(write, opened, {
-    ...{ ...changes, worked: worked.lines && JSON.stringify(worked.lines) },
+    ...{ ...changes, worked: seenOf(worked) },
     ...{ approved_at: null, approved_by: null },
   });
   return { version, worked };
@@ -43,8 +43,15 @@ export const saveAmounts = async (
   write: PayslipWrite,
   { amounts, ...asked }: AskedReceipt & { amounts: unknown },
 ): Promise<number> => {
-  const written = JSON.stringify(checked(monthAmountsSchema, amounts));
-  return changeTrue(write, asked, () => ({ amounts: written }));
+  const written = checked(monthAmountsSchema, amounts);
+  const { version, worked } = await change(write, asked, () => ({ amounts: JSON.stringify(written) }));
+  // Not even a zero, for a line this person does not have.
+  const has = (id: string): boolean => worked.settled.facts.concepts.some((concept) => concept.id === id);
+  const isAskedFor = (["cashShortage", "driving"] as const).every(
+    (id) => written[id] === undefined || has(id),
+  );
+  if (!isAskedFor || worked.problems.length > 0) throw payslipRefusals.impossible();
+  return version;
 };
 
 export const correctLine = async (

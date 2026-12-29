@@ -60,8 +60,8 @@ rounded lines and is never rounded again.
   (`payslip_outdated`).
 - **Issuing** takes the next number of the business and the host's `today`, and keeps the sheet, the logo and the PDF. From then on
   only the signature and the voiding are written. It draws the PDF inside the host's transaction: if it fails, nothing is issued.
-- `readReceipts`, `readReceipt` and `readReceiptPdf` read them. `openFromOf` is the first month whose data may change; `firstOpenOf` and
-  `nextToMake`, the ones data are asked for.
+- `readReceipts`, `readReceipt` and `readReceiptPdf` read them. `openFromOf` is the first month whose data may change; `firstOpenOf`,
+  the one data are asked for. `listPending` asks for each employee's in their own.
 - `sheetOf(facts, lines, heading)` (`server/`): the sheet from the worked lines. Use it: a sheet typed by hand can say another base.
 - `renderPayslip(sheet, options)` (`server/`): the receipt as a PDF, one A4 sheet for each copy, or two when it has many lines.
   `PayslipSheet` brings the texts ready to read and the amounts in cents. It refuses figures that do not belong together (rows,

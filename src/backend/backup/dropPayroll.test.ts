@@ -35,7 +35,7 @@ const keepOne = async ({ db }: CopyBench): Promise<void> => {
     .insertInto("payslip_receipt")
     .values({
       ...{ id: "r", employee_id: "e", business_id: "b", month: "2026-12", kind: "monthly", status: "draft" },
-      ...{ replaces_id: null, news: "{}", amounts: "{}", corrections: "{}", worked: null },
+      ...{ replaces_id: null, news: "{}", amounts: "{}", corrections: "{}", worked: "{}" },
       ...{ approved_at: null, approved_by: null, number: null, issued_on: null, issued_at: null },
       ...{ issued_by: null, sheet: null, logo: null, pdf: null, signed_on: null },
       ...{ voided_at: null, voided_by: null, void_reason: null, voided_pdf: null, ...written },

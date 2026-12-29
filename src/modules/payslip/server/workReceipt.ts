@@ -4,7 +4,9 @@ import type { MonthNews, NoLines } from "../shared/monthTypes";
 import type { Corrections, ReceiptLine } from "../shared/receiptViews";
 import type { MonthAmounts, SettledMonth } from "../shared/settleMonth";
 import { withIncomeTax } from "../shared/withIncomeTax";
+import type { SeenHeading } from "./headingOf";
 import type { StoredReceipt } from "./openReceipt";
+import { readHeading } from "./readHeading";
 import { settledMonthOf } from "./settledMonthOf";
 import type { PayslipTables } from "./tables";
 import { unitText } from "./unitText";
@@ -14,7 +16,15 @@ export type Written = Pick<StoredReceipt, "employee_id" | "month" | "news" | "am
 export interface WorkedReceipt extends Pick<NoLines, "missing" | "problems"> {
   settled: SettledMonth;
   lines: ReceiptLine[] | null;
+  heading: SeenHeading;
+  // In base64.
+  logo: string | null;
 }
+
+// What was seen of a receipt, as it is stored: its lines and who it is of.
+export type SeenReceipt = Pick<WorkedReceipt, "lines" | "heading">;
+export const seenOf = ({ lines, heading }: WorkedReceipt): string =>
+  JSON.stringify({ lines, heading } satisfies SeenReceipt);
 
 const centsOf = (corrections: Corrections): Record<string, number> =>
   Object.fromEntries(Object.entries(corrections).map(([line, { cents }]) => [line, cents]));
@@ -29,6 +39,7 @@ export const workReceipt = async (db: Kysely<PayslipTables>, written: Written): 
   const { lines, missing, problems } = withIncomeTax(settled.facts);
   return {
     ...{ settled, missing: missing ?? [], problems: problems ?? [] },
+    ...(await readHeading(db, written.employee_id, settled.facts)),
     lines: lines && lines.map((line) => ({ ...line, unit: unitText(settled.facts, line) })),
   };
 };

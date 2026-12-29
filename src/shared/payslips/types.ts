@@ -19,12 +19,11 @@ import type {
 } from "./schemas";
 
 export interface PeopleData {
-  month: string;
   businesses: StoredBusiness[];
   employees: EmployeeRow[];
 }
 
-// With what that month reads of them, confirmed or only proposed.
+// With what their first month without a receipt reads of them, confirmed or only proposed.
 export interface EmployeeRow extends StoredEmployee {
   category: string;
   hours: number;
@@ -36,11 +35,6 @@ export type ScaleData = ScaleView & { month: string; settings: SettingView[] };
 
 // ownerName: the employee's or the business's; of the agreement, its name.
 export type PendingRow = OwnedDatum & { ownerName: string };
-// What is missing for a month's receipts.
-export interface PendingData {
-  month: string;
-  rows: PendingRow[];
-}
 
 export interface EmployeeData {
   month: string;

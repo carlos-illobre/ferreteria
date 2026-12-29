@@ -28,7 +28,7 @@ import {
   saveSettingSchema,
 } from "@shared/payslips/schemas";
 import type { SavedRef } from "@shared/payslips/types";
-import { businessDetail, employeeData, pendingData, peopleData, scaleData } from "./payslipScreens";
+import { businessDetail, employeeData, pendingRows, peopleData, scaleData } from "./payslipScreens";
 import { payslipDb, payslipWrite } from "./payslipWrite";
 
 const business = { edits: ["payslip_business"] };
@@ -66,9 +66,9 @@ export const routes = new Hono<AppEnv>()
   .get("/business/:id", allow("payroll.review"), async (c) =>
     c.json(await businessDetail(c, c.req.param("id"))),
   )
-  .get("/pending", allow("payroll.review"), async (c) => c.json(await pendingData(c)))
+  .get("/pending", allow("payroll.review"), async (c) => c.json(await pendingRows(c)))
   .get(`/pending/:${monthPattern}`, allow("payroll.review"), async (c) =>
-    c.json(await pendingData(c, c.req.param("month"))),
+    c.json(await pendingRows(c, c.req.param("month"))),
   )
   .get("/scale", allow("payroll.review"), async (c) => c.json(await scaleData(c)))
   .get(`/extra/:id/:${monthPattern}`, allow("payroll.review"), async (c) => {

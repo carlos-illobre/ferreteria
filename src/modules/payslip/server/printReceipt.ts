@@ -1,15 +1,9 @@
-// RF-RS-32 to RF-RS-35 ADR-0061 §5: a receipt's sheet and its PDF, from what is stored now.
-import type { Kysely } from "kysely";
-import { categoryFrom } from "../shared/settledValues";
-import { readerFor } from "../shared/settingReader";
+// RF-RS-32 to RF-RS-35 ADR-0061 §5: a receipt's sheet and its PDF, from what was worked out.
 import type { ReceiptLine } from "../shared/receiptViews";
-import { headingOf, type Printed } from "./headingOf";
-import type { StoredReceipt } from "./openReceipt";
+import { type Issuing, wholeHeading } from "./headingOf";
 import type { PayslipSheet } from "./payslipSheet";
-import { readRecord } from "./readRecord";
 import { renderPayslip } from "./renderPayslip";
 import { sheetOf } from "./sheetOf";
-import type { PayslipTables } from "./tables";
 import type { WorkedReceipt } from "./workReceipt";
 
 export interface Print {
@@ -32,17 +26,7 @@ export const pdfOf = async (
   return renderPayslip(sheet, { copies, stamp, logo: png, madeAt: new Date(now) });
 };
 
-export const sheetFor = async (
-  db: Kysely<PayslipTables>,
-  { employee_id: id, month }: Pick<StoredReceipt, "employee_id" | "month">,
-  { settled: { facts }, lines, issued }: WorkedReceipt & { lines: ReceiptLine[] } & Pick<Printed, "issued">,
-): Promise<{ sheet: PayslipSheet; logo: string | null }> => {
-  const people = db.selectFrom("payslip_employee").selectAll().where("id", "=", id);
-  const employee = await people.executeTakeFirstOrThrow();
-  const businesses = db.selectFrom("payslip_business").selectAll();
-  const business = await businesses.where("id", "=", employee.business_id).executeTakeFirstOrThrow();
-  const read = readerFor(await readRecord(db, id), month);
-  const known = { category: categoryFrom(read).name, bank: read("depositBank").content };
-  const sheet = sheetOf(facts, lines, headingOf({ business, employee, ...known, facts, issued }));
-  return { sheet, logo: business.logo };
-};
+export const sheetFor = (
+  { settled, lines, heading }: WorkedReceipt & { lines: ReceiptLine[] },
+  issuing: Issuing | null,
+): PayslipSheet => sheetOf(settled.facts, lines, wholeHeading(heading, issuing));
