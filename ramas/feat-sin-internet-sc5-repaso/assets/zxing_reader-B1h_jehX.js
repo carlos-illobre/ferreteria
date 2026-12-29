@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-sin-internet-sc5-repaso/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
