@@ -20,7 +20,7 @@ import { accountNow, endSession } from "./accountNow";
 import { collectOwn } from "./collectOwn";
 import { findScreen } from "./findScreen";
 import { followAccount } from "./followAccount";
-import { homeScreen } from "./homeScreen";
+import { goHome } from "./goHome";
 import { isOut } from "./isOut";
 import type { UnsavedAct, UnsavedItem } from "./leaving";
 import { menuCounts } from "./menuCounts";
@@ -78,28 +78,6 @@ const collect = async (act?: UnsavedAct): Promise<UnsavedItem[]> => {
   return [...(await collectOwn(act)), ...(await others)];
 };
 
-// RF-US-07: the computer's Ingreso with a session goes on to the first screen, replacing the address. Not back from
-// Google (?google=), which goes in by itself; not on the phone, whose Ingreso is where a signed-in phone reads the
-// computer's code (RF-US-02); not with sample data, always signed in, or Ingreso could not be seen.
-const goesOn = (): boolean =>
-  findScreen(location.pathname)?.id === "login" &&
-  !new URLSearchParams(location.search).has("google") &&
-  !useViewport().isPhone.value &&
-  !isSessionSimulated;
-
-// RF-US-07 RF-US-23: entering at Vender without «Vender» goes on to the first screen the person may open; without
-// any, Vender's place shows «Todavía no tenés permisos.» (app/lackingOf.ts).
-const entersElsewhere = (): boolean => findScreen(location.pathname)?.id === "sell" && !canDo("sell.charge");
-
-const goHome = (): void => {
-  if (!goesOn() && !entersElsewhere()) return;
-  const home = screens.find(({ id }) => id === (homeScreen() ?? "sell"));
-  if (!home || findScreen(location.pathname) === home) return;
-  history.replaceState(null, "", routePath(home.path));
-  // The router follows the address on popstate (preact-iso): the screen opens without loading the page again.
-  dispatchEvent(new PopStateEvent("popstate"));
-};
-
 // RF-US-31: the account was taken away (Administración): the device forgets what «Salir» would take (RNF-29), all
 // of it before leaving, and opens Ingreso. It may hear it from a request and from the event channel at once.
 const leaveRemoved = async (): Promise<void> => {
@@ -110,16 +88,26 @@ const leaveRemoved = async (): Promise<void> => {
 // One listener, however many times the session loads.
 const onRemoved = (): void => void leaveRemoved();
 
-const signedIn = (signedInAccount: SignedInAccount): void => {
+// S11 NEW-22 R-2: another account over the screen of the one before gets a page of its own. Until it comes this one shows
+// nobody's things, and never takes the new account in; only if none can come does it go on with it.
+let isReplaced = false;
+const giveWay = async (): Promise<boolean> => {
+  user.value = { name: "", email: "", initials: "" };
+  isSettled.value = false;
+  isReplaced = await openFresh(location.pathname + location.search, { isSigningIn: true });
+  return isReplaced;
+};
+
+// Whether they are in on this page.
+const signedIn = async (signedInAccount: SignedInAccount): Promise<boolean> => {
   const before = { email: user.value.email, permissions: myPermissions.value };
-  const isOver = followAccount(before, signedInAccount);
+  if (followAccount(before, signedInAccount) && (await giveWay())) return false;
   user.value = signedInAccount.account;
   myPermissions.value = new Set(signedInAccount.permissions);
   // S6 UI-2: from now on, what this tab kept comes back only if it is this account's (personValue).
   whoIsIn.value = accountMark(signedInAccount.account.email);
   sessionRef = signedInAccount.sessionRef;
-  // S11 NEW-22: another account over the screen of the one before.
-  if (isOver) void openFresh(location.pathname + location.search, { isSigningIn: true });
+  return true;
 };
 
 // RF-US-24: the menu, the actions and the screen redraw with what the person may do now; the menu's numbers too.
@@ -130,7 +118,8 @@ const reload = async (): Promise<void> => {
   try {
     const account = await accountNow();
     if (before !== leavings) return;
-    signedIn(account);
+    if (!(await signedIn(account))) return;
+    isSettled.value = true;
     await menuCounts.load();
   } catch {
     // Without an answer the screen keeps what it had; the server refuses what it must anyway.
@@ -158,7 +147,7 @@ const load = (): Promise<void> => {
     try {
       const account = await accountNow();
       if (before !== leavings) return;
-      signedIn(account);
+      if (!(await signedIn(account))) return;
       hasLoaded = true;
       listenAccountRemoved(onRemoved);
       listenPermissionsChanged(onPermissionsChanged);
@@ -202,6 +191,10 @@ export const session = {
   // Read in a render, it redraws once the first answer about the account came.
   get isSettled(): boolean {
     return isSettled.value;
+  },
+  // Another page is on its way: this one only waits for it.
+  get isReplaced(): boolean {
+    return isReplaced;
   },
   load,
   ensureLoaded,

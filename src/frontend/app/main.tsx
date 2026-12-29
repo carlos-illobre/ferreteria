@@ -45,7 +45,7 @@ toastSettings.unsureText = unsureText;
 toastSettings.placeOf = screenPlace;
 // S11 NEW-13: each action says whose it is, from when it is done; what failed is not sent again where nobody is in.
 httpSettings.whoActs = session.whoActs;
-toastSettings.showsFailures = () => leaving.value === null;
+toastSettings.showsFailures = () => leaving.value === null && !session.isReplaced;
 toastSettings.canRetry = () => !frameAlerts.isFrameless.value;
 // S11 NEW-7: the other tabs know what this one has not saved: nobody leaves without it, or without knowing it.
 holdFailures();

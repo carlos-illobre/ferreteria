@@ -6,7 +6,7 @@ import { restartEvents } from "@lib/events/listenServerEvent";
 import { getGoogleSignIn } from "@features/login/api";
 import { useSignInCode } from "@features/login/components/useSignInCode";
 import { fingerprintSignIn } from "@features/login/fingerprintSignIn";
-import { entryNotices } from "@features/login/keptNotices";
+import { entryNotices, keptNotices } from "@features/login/keptNotices";
 import { environment } from "../environment";
 import { session } from "../session";
 import { CodeScan } from "./CodeScan";
@@ -25,12 +25,14 @@ const placeText = (): string => places[environment.band.value ?? "usual"];
 
 // The gate goes once the account is known, and the requests that were waiting go again (app/signInAgain.ts). Whoever
 // came in may be someone else (another phone approved the code): the frame shows who, and what waited is dropped. The
-// event channel closed with the session: it opens again (ADR-0030 §1).
+// event channel closed with the session: it opens again (ADR-0030 §1). For someone else another page is on its way, which
+// may take seconds: the gate stays over this one until it comes (S11 R-2).
 const signedIn = async (): Promise<void> => {
   await session.load();
+  showToast(entryNotices.again);
+  if (session.isReplaced) return keptNotices.keep();
   restartEvents();
   frameAlerts.isSessionExpired.value = false;
-  showToast(entryNotices.again);
 };
 
 const steps = ["Apuntá la cámara del celular a este código.", "Poné la huella. Esta pantalla sigue sola."];
