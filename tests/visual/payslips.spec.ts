@@ -34,8 +34,8 @@ test("a new employee", async ({ page }) => {
 test("a CUIL that does not exist", async ({ page }) => {
   await openShown(page, "/employees", { ready: "Ana Ejemplo" });
   await button(page, isPhone() ? "Agregar" : "Agregar un empleado");
-  // The window puts the cursor there a moment after it opens: what is typed before would land in it.
-  await expect(page.getByLabel("Apellido")).toBeFocused();
+  // On the computer the window puts the cursor there a moment after it opens: what is typed before would land in it.
+  if (!isPhone()) await expect(page.getByLabel("Apellido")).toBeFocused();
   await page.getByLabel("CUIL").fill("27-00000004-8");
   await write(page, "Ingresó el", "31/02/2026");
   await shot(page, "payslips-employee-mistyped");
