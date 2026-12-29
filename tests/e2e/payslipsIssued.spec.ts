@@ -42,6 +42,9 @@ test("CU-26 RF-RS-28 RF-RS-41 RF-RS-44: se emite, se imprime, se descarga y se m
   );
   // Two sheets, their two pictures and not a letter of the screen.
   expect(found).toEqual([2, 2, 0]);
+  // RF-RS-49: printed, they are gone.
+  await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+  await expect(page.locator("body > div[aria-hidden] > img")).toHaveCount(0);
 
   const downloading = page.waitForEvent("download");
   await button(page, "Descargar").click();

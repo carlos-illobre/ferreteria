@@ -7,9 +7,11 @@ const clear = (): void => {
   printed?.remove();
   printed = null;
 };
-// Gone with the first thing the person does afterwards: a phone says it finished before the paper is made.
-const clearOnTouch = (): void => {
-  for (const event of ["pointerdown", "keydown"])
+// Gone when it has printed. Android says so at each preview and draws the page again if the paper changes: there, with the first thing the
+// person does afterwards.
+const clearAfter = (): void => {
+  const isAndroid = navigator.userAgent.includes("Android");
+  for (const event of ["pointerdown", "keydown", "popstate", ...(isAndroid ? [] : ["afterprint"])])
     addEventListener(event, clear, { once: true, capture: true });
 };
 
@@ -24,6 +26,6 @@ export const printPages = async (pages: readonly string[]): Promise<void> => {
   sheets.append(...pictures);
   document.body.append(sheets);
   printed = sheets;
-  clearOnTouch();
+  clearAfter();
   window.print();
 };
