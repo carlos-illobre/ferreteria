@@ -38,7 +38,7 @@ describe("each datum", () => {
     ["agreedKind", { kind: "voluntary", extra: 100, pay: { as: "none" } }, "$ 1 · Adicional voluntario"],
     ["dues", { unionRate: 200, federationRate: 50 }, "2 % y 0,5 %"],
     ["collectsMoney", true, "Sí"],
-    ["healthInsurer", null, "Sin el nombre"],
+    ["healthInsurer", null, "Sin el nombre: el recibo dice solo «Obra social»."],
     ["healthInsurer", "Obra Inventada", "Obra Inventada"],
     ["certificate", false, "No tiene"],
     ["payroll", 1, "1 persona"],

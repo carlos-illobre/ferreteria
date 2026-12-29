@@ -2,10 +2,10 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import type { ScaleContent } from "@modules/payslip/shared/scaleContent";
-import { Notice } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { type ScaleDraft, scaleDraftOf } from "../scaleDraftOf";
 import { scaleOf } from "../scaleOf";
+import { scaleProblems } from "../scaleProblems";
 import { AmountField } from "./AmountField";
 import { SaveDialog } from "./SaveDialog";
 import { TextField } from "./TextField";
@@ -39,7 +39,10 @@ const amountFields = [
 
 export const ScaleForm = ({ scale: now, onSave, onClose }: ScaleFormProps): JSX.Element => {
   const [draft, setDraft] = useState(now ? scaleDraftOf(now) : blank);
-  const { scale, problem } = scaleOf(draft);
+  const save = (): void => {
+    const scale = scaleOf(draft);
+    if (scale) onSave(scale);
+  };
   const at = (key: keyof ScaleDraft) => ({
     ...{ id: `scale-${key}`, value: draft[key] },
     onInput: (value: string) => setDraft({ ...draft, [key]: value }),
@@ -48,7 +51,8 @@ export const ScaleForm = ({ scale: now, onSave, onClose }: ScaleFormProps): JSX.
     <SaveDialog
       {...{ title: "Escala nueva", subtitle: "Vale para todos los meses que trae", icon: "upload", onClose }}
       width={720}
-      onSave={scale && (() => onSave(scale))}
+      problems={scaleProblems(draft)}
+      onSave={save}
     >
       <span class={text.quiet}>
         Los básicos se pegan desde la planilla: una fila por categoría y una columna por mes. Abajo, un
@@ -60,11 +64,6 @@ export const ScaleForm = ({ scale: now, onSave, onClose }: ScaleFormProps): JSX.
       {amountFields.map(({ key, ...field }) => (
         <AmountField key={key} {...field} {...at(key)} />
       ))}
-      {problem && (
-        <Notice isInline tone="urgent" icon="triangle-alert">
-          {problem}
-        </Notice>
-      )}
     </SaveDialog>
   );
 };

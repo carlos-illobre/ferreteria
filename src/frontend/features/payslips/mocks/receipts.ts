@@ -1,5 +1,5 @@
 // The invented receipts of the mocks (CU-26), kept while the page is open; the ones not issued are worked out by the module's own sums.
-import { askedAmounts, askedNews } from "@modules/payslip/shared/askedMonth";
+import { askedAmounts, askedNews, strayAmounts } from "@modules/payslip/shared/askedMonth";
 import { hasHighDeductions } from "@modules/payslip/shared/hasHighDeductions";
 import { howText } from "@modules/payslip/shared/howText";
 import type { MonthNews } from "@modules/payslip/shared/monthTypes";
@@ -122,6 +122,7 @@ export const detailOf = (receipt: MockReceipt): ReceiptData => {
     ...{ missing: missing ?? [], problems: problems ?? [] },
     askedNews: isOpen ? askedNews(facts) : [],
     askedAmounts: isOpen ? askedAmounts(facts, { amounts, missing: missing ?? [] }) : [],
+    strayAmounts: isOpen ? strayAmounts(facts, amounts) : [],
     hasHighDeductions: said !== null && hasHighDeductions(said, facts.concepts),
   };
 };

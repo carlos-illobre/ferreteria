@@ -53,7 +53,6 @@ const answers: Record<string, (page: Page) => Promise<void>> = {
   "Desde qué sueldo se mira Ganancias": (page) =>
     page.getByRole("textbox", { name: "Sueldo bruto" }).fill("3.500.000"),
   "Cuántas personas emplea": (page) => page.getByRole("textbox", { name: "Personas" }).fill("1"),
-  "Obra social": (page) => page.getByRole("textbox", { name: "Nombre" }).fill("OSECAC"),
 };
 const yes = new Set(["Certificado MiPyME"]);
 

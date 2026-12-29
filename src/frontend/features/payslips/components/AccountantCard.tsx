@@ -5,6 +5,7 @@ import { useState } from "preact/hooks";
 import type { SettingView } from "@modules/payslip/shared/payrollViews";
 import { Button, Card, Pill, Setting } from "@modules/ui-kit/client/ui/index";
 import type { DatumAsk } from "../datumAsk";
+import { datumState } from "../datumState";
 import { datumTexts } from "../datumTexts";
 import { DatumDialog } from "./DatumDialog";
 import { StatePill } from "./StatePill";
@@ -27,27 +28,31 @@ interface RowProps {
   onOpen: () => void;
 }
 
-const Row = ({ view, sayOf, onOpen }: RowProps): JSX.Element => (
-  <Setting
-    name={
-      <span class={styles.wrap}>
-        {datumTexts[view.setting].name}
-        {view.state !== "confirmed" && <StatePill state={view.state} />}
-      </span>
-    }
-    detail={view.state === "missing" ? undefined : sayOf(view)}
-    control={
-      <Button size="sm" class={styles.same} onClick={onOpen}>
-        {view.state === "missing" ? "Completar" : "Cambiar"}
-      </Button>
-    }
-  />
-);
+const Row = ({ view, sayOf, onOpen }: RowProps): JSX.Element => {
+  const { isOpen, isEmpty, button } = datumState(view);
+  const { name, empty } = datumTexts[view.setting];
+  return (
+    <Setting
+      name={
+        <span class={styles.wrap}>
+          {name}
+          {isOpen && <StatePill state={view.state} />}
+        </span>
+      }
+      detail={isEmpty ? empty : sayOf(view)}
+      control={
+        <Button size="sm" class={styles.same} onClick={onOpen}>
+          {button}
+        </Button>
+      }
+    />
+  );
+};
 
 export const AccountantCard = (props: AccountantCardProps): JSX.Element => {
   const { owner, settings, month, reload, sayOf = plainly } = props;
   const [ask, setAsk] = useState<DatumAsk | null>(null);
-  const isWhole = settings.every(({ state }) => state === "confirmed");
+  const isWhole = settings.every((view) => !datumState(view).isOpen);
   const confirmed = (
     <Pill size="sm" tone="success" icon="circle-check">
       Confirmado
