@@ -16,7 +16,7 @@ const signedIn = async (id = "k1"): Promise<TestDevice> => {
 const placesOf = async (device: TestDevice): Promise<[string, number][]> =>
   (await rowsOf(device)).map(({ keyId, position }) => [keyId, position]);
 
-const rest = { others: 0, unreadable: 0, leftBehind: 0 };
+const rest = { others: 0, unreadable: [], leftBehind: 0 };
 
 describe("keeping what was done", () => {
   it("RF-SC-13: in order, with no hole", async () => {

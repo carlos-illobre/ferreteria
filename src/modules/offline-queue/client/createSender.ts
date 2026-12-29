@@ -19,6 +19,8 @@ export interface Sent {
   unreadable: number;
   // Some wait for another person to sign in here.
   hasOthers: boolean;
+  // The server took others but not these, now: too many, or a key it does not know.
+  isRefused: boolean;
   // There was no answer: the server is out of reach.
   isCut: boolean;
 }
@@ -31,7 +33,8 @@ interface Round extends SenderSetup {
 
 const settle = async ({ queue, sent }: Round, entry: KeptEntry, told: QueueAnswer): Promise<Next> => {
   if (told.result === "notNow") {
-    sent.hasOthers ||= told.reason === "otherAccount";
+    if (told.reason === "otherAccount") sent.hasOthers = true;
+    else sent.isRefused = true;
     return "skipKey";
   }
   if (told.result === "unreadable") {
@@ -74,7 +77,10 @@ const run = async (round: Round): Promise<Sent> => {
   return round.sent;
 };
 
-const nothingYet = (): Sent => ({ recorded: [], review: [], unreadable: 0, hasOthers: false, isCut: false });
+const nothingYet = (): Sent => ({
+  ...{ recorded: [], review: [], unreadable: 0 },
+  ...{ hasOthers: false, isRefused: false, isCut: false },
+});
 
 // Asked while a round goes on, here or in another tab, it waits for its turn: what was added meanwhile goes too.
 // Asked many times while it waits, it is one round.

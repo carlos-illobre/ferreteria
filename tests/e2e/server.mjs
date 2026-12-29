@@ -20,7 +20,7 @@ const {
   E2E_LOSER_TOKEN,
   E2E_BACK_TOKEN,
 } = process.env;
-const { E2E_OFFLINE_SELLER_TOKEN } = process.env;
+const { E2E_OFFLINE_SELLER_TOKEN, E2E_CUT_LEAVER_TOKEN } = process.env;
 const { E2E_LEAVING_EMAIL, E2E_LEAVING_PHONE_TOKEN } = process.env;
 const { E2E_OWNER_ONLY_TOKEN, E2E_OWNER_ONLY_EMAIL } = process.env;
 const now = new Date(E2E_NOW);
@@ -218,9 +218,15 @@ await db
     session(E2E_LOSER_TOKEN, 0, "computer", weekLater),
     session(E2E_BACK_TOKEN, 0, "computer", weekLater),
     session(E2E_UNSENT_LEAVER_TOKEN, 0, "computer", weekLater),
-    // CU-25: offlineOpen.spec.ts only.
+    // CU-25: offlineDay.spec.ts and offlineOpen.spec.ts only.
+    session(E2E_CUT_LEAVER_TOKEN, 0, "computer", weekLater),
     session(E2E_OFFLINE_SELLER_TOKEN, 0, "computer", weekLater),
   ])
+  .execute();
+// RF-SC-02: the common users sell as published, without the function; the offline tests switch it on (offlineChoice.ts).
+await db
+  .insertInto("user_offline")
+  .values(commonIds.users.map((user_id) => ({ user_id, is_on_computer: 0, updated_at: now.toISOString() })))
   .execute();
 // ADR-0047 §9 RF-US-21: the notice a start leaves when it gives the owner's account SuperAdministrador back.
 const { openNotice } = await load("/src/backend/app/openNotice.ts");

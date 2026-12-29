@@ -88,6 +88,7 @@ export const tableKinds: Record<TableName, TableKind> = {
   supplier_sheet: "business",
   // Of this machine: a restored copy starts to know its clock again (RNF-33).
   sure_clock: "technical",
+  user_offline: "business",
   user_preference: "business",
   user_role: "business",
   user_shortcut: "business",

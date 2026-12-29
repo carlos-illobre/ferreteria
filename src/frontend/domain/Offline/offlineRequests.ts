@@ -39,6 +39,10 @@ export const offlineRequests = {
   sell: (): Promise<SellScreenData> => http.get("/api/sell/sell"),
   // Each try with its own Idempotency-Key: what makes it one is its place, not a memory of 24 hours.
   send: (entry: SealedEntry): Promise<QueueAnswer | null> => orNoAnswer(post(entry)),
+  // RF-SC-36: it stays in Actividad who took them out, before they go.
+  discard: async (count: number): Promise<void> => {
+    await http.post("/api/offline/discard", { count });
+  },
   close: async (keyIds: string[]): Promise<void> => {
     await http.post("/api/offline/close", { keyIds });
   },

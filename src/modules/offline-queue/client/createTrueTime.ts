@@ -12,6 +12,8 @@ export interface TrueTime {
   now: () => DoneAt;
   // Since the last answer; Infinity when there was none, or it cannot be known.
   sinceHeard: () => number;
+  // The server's time in its last answer; null: there was none.
+  heardAt: () => Date | null;
   // Leaves what the next page starts from: with every operation, and as the page goes away.
   mark: () => void;
 }
@@ -78,6 +80,7 @@ export const createTrueTime = ({ clock, stopwatch, kept }: TrueTimeSetup): TrueT
       const isKnown = mark !== null && clock() >= mark.heardClock - toleranceMs;
       return isKnown ? mark.server - mark.heard : Infinity;
     },
+    heardAt: () => (from ? new Date(from.heard) : null),
     mark: () => {
       const mark = current();
       if (mark) kept.write(JSON.stringify(mark));

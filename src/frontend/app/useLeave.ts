@@ -4,15 +4,24 @@
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { entryNotices } from "@features/login/keptNotices";
 import { openFresh } from "@features/login/openFresh";
-import { askToLeave } from "./leaving";
+import { offlineSales } from "@domain/Offline/offlineSales";
+import { askToLeave, type Collect } from "./leaving";
+import { askOfflineLeave } from "./leavingOffline";
 import { session } from "./session";
 
 // The notice is seen before the screen goes.
 const NOTICE_MS = 900;
 
+// RF-SC-23: what waits on this device goes too, while «Guardando antes de salir» shows if it takes a while.
+const collectAll: Collect = async (act) => {
+  const items = await session.collect(act);
+  await offlineSales.settle();
+  return items;
+};
+
 export const useLeave = (): (() => void) => {
   const leave = async (): Promise<void> => {
-    if (!(await askToLeave(session.collect))) return;
+    if (!(await askToLeave(collectAll)) || !(await askOfflineLeave())) return;
     session.signOut();
     showToast(entryNotices.left);
     setTimeout(() => void openFresh(import.meta.env.BASE_URL), NOTICE_MS);

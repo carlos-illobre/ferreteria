@@ -2,9 +2,11 @@
 // stock on its screens.
 import { syncCatalog } from "@domain/DeviceCatalog/deviceCatalog";
 import { soldHere } from "@domain/DeviceCatalog/soldHere";
+import { enteredInCut } from "@domain/Offline/enteredInCut";
 import { offlineSales } from "@domain/Offline/offlineSales";
 
 export const startOffline = async (): Promise<void> => {
+  enteredInCut.start();
   await offlineSales.start();
   const sales = await offlineSales.waiting();
   if (sales.length === 0) return;

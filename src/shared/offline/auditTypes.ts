@@ -20,4 +20,12 @@ export const auditTypes: readonly AuditTypeDeclaration[] = [
     icon: "circle-help",
     tone: "plain",
   },
+  // RF-SC-36: what the device could not read, taken out of it.
+  {
+    id: "offline.discarded",
+    text: () => "Sacó de la compu ventas guardadas que no se podían leer",
+    group,
+    icon: "circle-alert",
+    tone: "plain",
+  },
 ];

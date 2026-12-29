@@ -1,7 +1,6 @@
 // CU-02 RF-CF-02..04, RF-US-01, RF-CF-16: the store of Administración: the values in use, what is typed, «Datos públicos», the categories and
 // who may sign in.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
-import { paramGroups } from "@shared/admin/paramGroups";
 import { isParamValueValid } from "@shared/admin/paramValue";
 import { paramCatalog } from "@shared/admin/paramCatalog";
 import type { AdminParts, AuthorizedUser, ParamCell, ParamId, ParamValues } from "@shared/admin/types";
@@ -9,6 +8,7 @@ import type { ExampleGroup } from "@shared/reading/types";
 import type { PermissionNotice } from "@shared/notices/types";
 import type { RoleChoice } from "@shared/roles/types";
 import { initialShopHours, type ShopHours } from "@shared/shopHours/shopHours";
+import { paramGroupsHere } from "./shownParamGroups";
 import { paramText } from "./paramText";
 import { publicDataSignals, type PublicDataSignals } from "./publicDataSignals";
 
@@ -48,7 +48,7 @@ export interface Admin extends PublicDataSignals {
   hasInvalid: ReadonlySignal<boolean>;
 }
 
-const cells: ParamCell[] = paramGroups
+const cells: ParamCell[] = paramGroupsHere
   .flatMap(({ blocks }) => blocks)
   .flatMap((block) => (block.type === "value" ? [block.cell] : block.type === "rows" ? block.cells : []));
 

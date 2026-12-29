@@ -55,6 +55,8 @@ export const e2eUnsentLeaverToken = "e2e-made-up-unsent-leaver-token";
 export const e2eLoserToken = "e2e-made-up-loser-token";
 // CU-25: a computer that goes on without internet and signs out, for offlineOpen.spec.ts only.
 export const e2eOfflineSellerToken = "e2e-made-up-offline-seller-token";
+// CU-25 RF-SC-23: another one, for offlineDay.spec.ts only.
+export const e2eCutLeaverToken = "e2e-made-up-cut-leaver-token";
 // RF-US-14: the public demo's address, as deploy.yml sets it for the image's build (invented).
 export const e2eDemoUrl = "https://demo.ejemplo.com/";
 export const e2ePort = Number(process.env["E2E_PORT"] ?? 4330);

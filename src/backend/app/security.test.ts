@@ -53,6 +53,7 @@ const forAnyone = [
   "GET /api/settings/preferences",
   "GET /api/settings/shortcuts",
   "POST /api/settings/preferences",
+  "POST /api/settings/offline",
   "POST /api/settings/shortcuts",
   "POST /api/feedback/shot",
   "POST /api/feedback/send",

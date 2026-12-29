@@ -1,9 +1,9 @@
 // Visual regression tests: screenshots of the approved app (ADR-0015), against the production build in mocks
 // mode (ADR-0046).
 import { defineConfig } from "@playwright/test";
-import { publicDemoPort, visualPort as PORT } from "./publicDemoPort";
+import { offlinePort, publicDemoPort, visualPort as PORT } from "./publicDemoPort";
 
-// VISUAL_PORT: to run several suites at once on one machine (the public demo takes the next port).
+// VISUAL_PORT: to run several suites at once on one machine (the public demo and the offline build take the next two).
 
 export default defineConfig({
   testDir: ".",
@@ -58,6 +58,17 @@ export default defineConfig({
       cwd: "../..",
       env: { VITE_PUBLIC_DEMO: "1" },
       url: `http://localhost:${publicDemoPort}`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+    // CU-25: the build that can go on without internet (offline.spec.ts).
+    {
+      command:
+        `pnpm build:mocks --outDir ../../dist/offline --emptyOutDir && ` +
+        `pnpm exec vite preview --bypass-lock --outDir ../../dist/offline --port ${offlinePort} --strictPort`,
+      cwd: "../..",
+      env: { VITE_OFFLINE: "1" },
+      url: `http://localhost:${offlinePort}`,
       reuseExistingServer: false,
       timeout: 120_000,
     },

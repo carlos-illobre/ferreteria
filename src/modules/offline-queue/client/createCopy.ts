@@ -11,6 +11,7 @@ export interface Copy {
   keep: (value: unknown) => Promise<void>;
   // undefined: there is none, or it is not this sign-in's.
   read: () => Promise<unknown>;
+  forget: () => Promise<void>;
 }
 
 const only = "copy";
@@ -33,4 +34,8 @@ export const createCopy = (db: IDBDatabase, key: () => Promise<KeptKey | null>):
     );
     return kept && sealed ? unseal(kept, sealed) : undefined;
   },
+  forget: () =>
+    written(db, ["copies"], async (transaction) => {
+      transaction.objectStore("copies").clear();
+    }),
 });

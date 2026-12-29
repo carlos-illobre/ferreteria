@@ -14,7 +14,7 @@ afterEach(() => {
 
 it.each([
   ["", null, 0],
-  ["1", serverContact, 1],
+  ["1", serverContact, 2],
 ])("with VITE_OFFLINE %j", (value, contact, listeners) => {
   vi.stubEnv("VITE_OFFLINE", value);
   const page = { addEventListener: vi.fn() };

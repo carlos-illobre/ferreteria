@@ -4,6 +4,7 @@ import { useEffect, useRef } from "preact/hooks";
 import { Notice } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import { canDo } from "../Access/canDo";
+import { isCutHere } from "../Offline/isCutHere";
 import { barcodeGroups } from "../BarcodeText/barcodeGroups";
 import { ProductFinder } from "../ProductFinder/ProductFinder";
 import styles from "./BarcodeScanner.module.css";
@@ -15,11 +16,11 @@ export interface ScanUnknownProps {
 }
 
 // RF-VE-10: a code nobody has is associated, once and for all, with the product found by name; associating it asks
-// for «Cambiar productos» (RF-US-22): without it, the notice only says the code is unknown.
+// for «Cambiar productos» (RF-US-22): without it, or in a cut (RF-SC-01), the notice only says the code is unknown.
 export const ScanUnknown = ({ code, products, onPick }: ScanUnknownProps): JSX.Element => {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => box.current?.querySelector("input")?.focus(), []);
-  const canAssociate = canDo("products.edit");
+  const canAssociate = canDo("products.edit") && !isCutHere();
   return (
     <div ref={box} class={styles.stack}>
       <Notice tone="info" icon="barcode" isInline>

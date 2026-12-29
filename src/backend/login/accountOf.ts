@@ -8,6 +8,7 @@ import { businessDay } from "@backend/app/businessDay";
 import { signin } from "@backend/app/signin";
 import type { SignedInAccount } from "@shared/login/types";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
+import { offlineOf } from "./offlineOf";
 
 // «ana.perez@…» → «Ana Perez», «AP»; «ana@…» → «Ana», «AN».
 const personOf = (email: string): { name: string; initials: string } => {
@@ -30,5 +31,6 @@ export const accountOf = async (c: Context<AppEnv>): Promise<SignedInAccount> =>
     fingerprint: registeredOn ? { registeredOn } : null,
     permissions: permissionCatalog.permissions.map(({ id }) => id).filter((id) => permissions.has(id)),
     sessionRef: session.ref,
+    offline: await offlineOf(c),
   };
 };

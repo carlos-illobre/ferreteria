@@ -1,6 +1,7 @@
 // CU-09
 // RF-VE-04: the six payment methods, each with how much is charged with it.
 import type { JSX } from "preact";
+import { isCutHere } from "@domain/Offline/isCutHere";
 import type { PaymentMethodId } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import { PaymentName } from "./PaymentName";
@@ -12,6 +13,7 @@ export interface PaymentListProps {
 
 export const PaymentList = ({ onChoose }: PaymentListProps): JSX.Element => {
   const sell = useSell();
+  const isCut = isCutHere();
   return (
     <div class={styles.pays} role="radiogroup" aria-label="Medio de pago">
       {sell.data.paymentMethods.map((method) => (
@@ -22,12 +24,13 @@ export const PaymentList = ({ onChoose }: PaymentListProps): JSX.Element => {
           data-mark
           aria-checked={sell.paymentId.value === method.id}
           class={styles.pm}
+          disabled={isCut && method.id === "account"}
           onClick={() => {
             onChoose?.(method.id);
             sell.choosePayment(method.id);
           }}
         >
-          <PaymentName method={method} />
+          <PaymentName method={method} isOff={isCut && method.id === "account"} />
           <span class={styles.radio} />
         </button>
       ))}

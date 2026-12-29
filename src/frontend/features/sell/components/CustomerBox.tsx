@@ -4,6 +4,7 @@ import type { JSX } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Button, Icon } from "@modules/ui-kit/client/ui/index";
+import { isCutHere } from "@domain/Offline/isCutHere";
 import { initialsOf } from "@shared/customers/initialsOf";
 import type { Customer } from "@shared/sell/types";
 import { useSell } from "../useSell";
@@ -15,35 +16,39 @@ const accountOf = (customer: Customer): string =>
     ? ` · debe ${formatMoney(customer.debt ?? 0).replace(" ", "\u00a0")}`
     : " · sin cuenta";
 
-const Chosen = ({ customer }: { customer: Customer }): JSX.Element => (
+const Chosen = ({ customer, isCut }: { customer: Customer; isCut: boolean }): JSX.Element => (
   <>
     <span class={styles.av}>{initialsOf(customer.name)}</span>
     <span class={styles.grow}>
       <b>{customer.name}</b>
       <small>{`Factura ${customer.invoiceType}${accountOf(customer)}`}</small>
     </span>
-    <span class={`${styles.chip} ${styles.chipIcon}`} data-tip="Cambiar el cliente">
-      <Icon name="pencil" size="s" />
-    </span>
+    {!isCut && (
+      <span class={`${styles.chip} ${styles.chipIcon}`} data-tip="Cambiar el cliente">
+        <Icon name="pencil" size="s" />
+      </span>
+    )}
   </>
 );
 
-const Counter = (): JSX.Element => (
+// RF-SC-01: the customers are not on the device.
+const Counter = ({ isCut }: { isCut: boolean }): JSX.Element => (
   <>
     <span class={styles.av}>
       <Icon name="user-plus" />
     </span>
     <span class={styles.grow}>
       <b>Cliente de mostrador</b>
-      <small>Para factura A o cuenta corriente</small>
+      <small>{isCut ? "Para elegir uno hace falta internet" : "Para factura A o cuenta corriente"}</small>
     </span>
-    <span class={styles.chip}>Elegir</span>
+    {!isCut && <span class={styles.chip}>Elegir</span>}
   </>
 );
 
 export const CustomerBox = (): JSX.Element => {
   const sell = useSell();
   const customer = sell.customer.value;
+  const isCut = isCutHere();
   const ref = useRef<HTMLDivElement>(null);
   // The chosen customer comes into view, as when the focus goes back to its box.
   useEffect(() => {
@@ -55,9 +60,10 @@ export const CustomerBox = (): JSX.Element => {
         type="button"
         class={`${styles.pick} ${customer ? styles.has : ""}`}
         data-shortcut="sell.customer"
+        disabled={isCut}
         onClick={() => (sell.customerPick.value = "sale")}
       >
-        {customer ? <Chosen customer={customer} /> : <Counter />}
+        {customer ? <Chosen customer={customer} isCut={isCut} /> : <Counter isCut={isCut} />}
       </button>
       {customer && (
         <Button

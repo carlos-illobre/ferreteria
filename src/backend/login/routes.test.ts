@@ -23,6 +23,7 @@ describe("the signed-in account", () => {
         .map(({ id }) => id)
         .filter((id) => !permissionCatalog.reserved.has(id)),
       sessionRef: ref,
+      offline: { isOn: true, hours: 12 },
     });
   });
 

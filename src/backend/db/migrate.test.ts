@@ -78,6 +78,7 @@ const tables: Record<keyof Database, true> = {
   sure_clock: true,
   supplier_invoice: true,
   supplier_sheet: true,
+  user_offline: true,
   user_preference: true,
   user_role: true,
   user_shortcut: true,
