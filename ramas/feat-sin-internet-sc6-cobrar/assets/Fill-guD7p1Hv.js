@@ -1,0 +1,1 @@
+import{Ki as e,_a as t,da as n,fa as r,ha as i}from"./index-mj68ssfj.js";var a=({name:a,children:o})=>{let[s,c]=r(null);return n(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&t(e(i,{children:o}),s)};export{a as t};
