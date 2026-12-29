@@ -8,7 +8,8 @@ import type { OpenSale } from "./openSales";
 import { saleOwed } from "./saleOwed";
 
 export const accountLinesOf = (sales: OpenSale[], products: AccountProduct[]): AccountOwed => {
-  const productOf = (id: string): AccountProduct => products.find((each) => each.id === id) as AccountProduct;
+  const byId = new Map(products.map((product) => [product.id, product]));
+  const productOf = (id: string): AccountProduct => byId.get(id) as AccountProduct;
   const paidInPart: Record<string, number> = {};
   for (const sale of sales.filter(({ paid }) => paid > 0)) {
     const date = dayMonth(sale.day);

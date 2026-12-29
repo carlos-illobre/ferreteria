@@ -56,7 +56,13 @@ export interface BusinessToday {
   countedValue: number;
 }
 
-// GET /api/reports/reports: the four periods at once, so changing the period asks nothing (ADR-0039).
+// GET /api/reports/now: all but the year, which GET /api/reports/year answers as a PeriodReport (ADR-0039).
+export interface ReportsNow {
+  periods: Record<Exclude<ReportPeriod, "year">, PeriodReport>;
+  today: BusinessToday;
+}
+
+// The four periods at once, so changing the period asks nothing.
 export interface ReportsData {
   periods: Record<ReportPeriod, PeriodReport>;
   today: BusinessToday;
