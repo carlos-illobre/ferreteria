@@ -109,6 +109,11 @@ const texts: Readonly<Record<string, string>> = {
   payslip_pending: "Faltaba completar o confirmar algún dato.",
   payslip_impossible: "Algún dato del mes no podía ser cierto.",
   payslip_net_below_zero: "Los descuentos eran más que el sueldo.",
+  payslip_wrong_step: "El recibo estaba en otro estado.",
+  payslip_outdated: "Los datos cambiaron después de calcular el recibo.",
+  payslip_day_out: "La fecha todavía no había llegado, o era anterior al recibo.",
+  payslip_month_out: "De ese mes no se hacen recibos acá.",
+  payslip_has_receipts: "Ya tenía recibos emitidos.",
   // Procesos.
   diagram_changed: "Otra persona guardó el diagrama mientras tanto.",
   diagram_name_taken: "Ya había otro diagrama con ese nombre.",
