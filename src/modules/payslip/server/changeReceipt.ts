@@ -5,7 +5,7 @@ import { writtenAmounts } from "../shared/factProblems";
 import { correctionSchema, monthAmountsSchema, newsSchema } from "../shared/receiptSchemas";
 import type { Corrections } from "../shared/receiptViews";
 import type { MonthAmounts } from "../shared/settleMonth";
-import { standingAmounts, writtenForNow } from "../shared/writtenFor";
+import { keptAmounts, type SentAmounts, standingAmounts } from "../shared/writtenFor";
 import { checked } from "./checked";
 import { type AskedReceipt, openReceipt, type StoredReceipt } from "./openReceipt";
 import { payslipRefusals } from "./payslipRefusals";
@@ -51,8 +51,6 @@ export const saveNews = async (
   return changeTrue(write, asked, (receipt) => ({ news: JSON.stringify(written), ...amountsFor(receipt) }));
 };
 
-type SentAmounts = Partial<Record<keyof MonthAmounts, number | undefined>>;
-
 // The page writes one at a time and sends the others as it has them. One that has to be asked again, sent as it was along with another, is
 // from a page opened before the change: whoever wrote has not seen it.
 const isFromBefore = (stored: MonthAmounts, standing: MonthAmounts, written: SentAmounts): boolean => {
@@ -70,7 +68,7 @@ const amountsTo =
     const stored = { month, ...writtenMonth(receipt) };
     if (isFromBefore(stored.amounts, standingAmounts(record, stored), written))
       throw payslipRefusals.changed();
-    return { amounts: JSON.stringify({ ...written, writtenFor: writtenForNow(record, month) }) };
+    return { amounts: JSON.stringify(keptAmounts(record, stored, written)) };
   };
 
 export const saveAmounts = async (

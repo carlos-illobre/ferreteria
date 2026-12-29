@@ -105,7 +105,8 @@ describe("S14 CTA-4: an amount written for something that changed", () => {
     await dates(1, {});
     await confirm(db, ["depositBank", "Otro Banco de Prueba"], { seen: 1 });
     await step(id, (trx, asked) => saveNews(trx, { ...asked, news: { ...quietNews, absences: 1 } }));
-    expect((await read(id)).amounts).toEqual({ bonus: 75_000_000, incomeTax: 500 });
+    // Their absence changes what the tax was written for.
+    expect(await read(id)).toMatchObject({ missing: ["incomeTax"], amounts: { bonus: 75_000_000 } });
   });
 
   it("RF-RS-61: the list of what is missing does not count the old amount", async () => {
@@ -126,8 +127,10 @@ describe("S14 CTA-4: an amount written for something that changed", () => {
     expect(await refusal(write({ bonus: 75_000_000, incomeTax: 500 }))).toBe("409 payslip_changed");
     await write({ incomeTax: 500 });
     expect((await read(id)).amounts).toEqual({ incomeTax: 500 });
-    // On its own, it is written again: it was still right.
+    // On its own, it is written again: it was still right. The tax was written without knowing it.
     await write({ bonus: 75_000_000, incomeTax: 500 });
-    expect(await read(id)).toMatchObject({ missing: [], amounts: { bonus: 75_000_000, incomeTax: 500 } });
+    expect(await read(id)).toMatchObject({ missing: ["incomeTax"], amounts: { bonus: 75_000_000 } });
+    await write({ bonus: 75_000_000, incomeTax: 600 });
+    expect(await read(id)).toMatchObject({ missing: [], amounts: { bonus: 75_000_000, incomeTax: 600 } });
   });
 });

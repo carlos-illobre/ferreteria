@@ -83,7 +83,8 @@ src/modules/payslip/
   La cantidad de personas no se compara en un mes que ya tiene un recibo emitido de alguien: nadie podría contestarla. El importe del voluntario se guarda: ni otra escala ni otro mes lo mueven. Al
   guardarlo, el servidor lo vuelve a calcular, con todo lo que lo mueve ya confirmado, y rechaza otro número.
 - **El aguinaldo, las vacaciones y la liquidación final** se guardan con para qué se escribieron: el ingreso, la salida y lo que se cobra en un
-  mes común, antes de los descuentos (`writtenFor.ts`). Si algo de eso cambia, el servidor no toma el importe y lo vuelve a pedir; una
+  mes común, antes de los descuentos (`writtenFor.ts`). El impuesto a las Ganancias,
+  además, con lo que se cobra en ese mes. Si algo de eso cambia, el servidor no toma el importe y lo vuelve a pedir; una
   pantalla abierta de antes no lo puede mandar junto con otro (409).
 - **Hasta el último mes emitido no cambia nada** de lo que leyó un recibo: ni un dato, ni la escala, ni el ingreso o el comercio del
   empleado. Para un dato del comercio o del convenio cuentan los recibos de todos.

@@ -38,7 +38,7 @@
   al lado de lo corregido. Los descuentos se recalculan.
 - **Algo que la aplicación no calcula:** el renglón dice «Lo pone el contador». «Aprobar» queda apagado y dice qué falta. En junio y en
   diciembre es el aguinaldo; con días de vacaciones, su pago. Escribe el importe bruto o marca «No corresponde».
-  Si después cambia el sueldo, el ingreso o la salida, se lo vuelve a pedir.
+  Si después cambia el sueldo, el ingreso o la salida, se lo vuelve a pedir; el impuesto a las Ganancias, también si cambia lo que pasó en el mes.
 - **Falta algo por completar:** «Aprobar» queda apagado y lleva a la lista.
 - **Cambia algo del empleado** (la categoría, las horas): el contador elige desde qué mes. Los emitidos no cambian.
 - **Se terminó la escala cargada, o hay un acuerdo nuevo:** el contador carga la nueva y la confirma una vez, para todos
