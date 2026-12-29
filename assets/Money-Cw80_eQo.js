@@ -1,1 +1,0 @@
-import{Pi as e,ii as t,mr as n,ti as r}from"./index-D_sbc3KH.js";var i={isNegative:`_isNegative_p4q08_2`},a=({value:a})=>r(a)?t(`span`,{class:i.isNegative,children:n(a)}):t(e,{children:n(a)});export{a as t};
