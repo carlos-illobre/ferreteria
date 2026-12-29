@@ -5,7 +5,7 @@ import { httpFailure } from "@lib/http/httpFailure";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import * as api from "./api";
-import { failures, loadedOrder, muteSaves, settled } from "./ordersTestStore";
+import { failures, loadedOrder, muteSaves, settled, statusSent } from "./ordersTestStore";
 
 vi.mock("./mocks/api", { spy: true });
 
@@ -117,9 +117,9 @@ describe("cancelling it (RF-CO-06)", () => {
     lastToast()?.onUndo?.();
     expect(store.order.value.status).toBe("sent");
     await settled();
-    expect(vi.mocked(api.saveStatus).mock.calls.map(([sent]) => sent)).toEqual([
-      { orderId: "P-0043", from: "sent", to: "cancelled" },
-      { orderId: "P-0043", from: "cancelled", to: "sent" },
+    expect(statusSent()).toEqual([
+      ["P-0043", "sent", "cancelled"],
+      ["P-0043", "cancelled", "sent"],
     ]);
   });
 });

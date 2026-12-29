@@ -25,6 +25,10 @@ export const muteSaves = (): void => {
   vi.mocked(api.deleteOrder).mockResolvedValue();
 };
 
+// The changes of state sent, in order: which order, from what and to what.
+export const statusSent = (): string[][] =>
+  vi.mocked(api.saveStatus).mock.calls.map(([{ orderId, from, to }]) => [orderId, from, to]);
+
 export const loadedOrders = async (): Promise<OrdersStore> => {
   const { settings, orders, suggestions } = structuredClone(await api.getOrdersData());
   const store = createOrders(settings, orders, suggestions);
