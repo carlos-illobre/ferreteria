@@ -9,11 +9,13 @@ import type {
   StoredBusiness,
   StoredEmployee,
 } from "@modules/payslip/shared/payrollViews";
+import type { ShownMail } from "@modules/mailer/shared/types";
 import type { MonthToMake, ReceiptDetail, ReceiptRow } from "@modules/payslip/shared/receiptViews";
 import type {
   changeEmailSchema,
   correctLineSchema,
   issueReceiptSchema,
+  mailReceiptSchema,
   makeReceiptsSchema,
   markSignedSchema,
   refSchema,
@@ -60,14 +62,28 @@ export interface BusinessDetail {
   settings: SettingView[];
 }
 
+// RF-RS-36 to RF-RS-40: an issued receipt and the mail. sent: every time, the last one first.
+export interface ReceiptMail {
+  // The employee's address as it is now; null: none.
+  to: string | null;
+  // Whether there is a mailbox to send from (RF-CR-13).
+  isReady: boolean;
+  subject: string;
+  text: string;
+  attachmentName: string;
+  sent: ShownMail[];
+}
+
 // today: the server's, for the dates that are written when issuing and signing (RF-RS-29, RF-RS-44).
-export type ReceiptData = ReceiptDetail & { today: string };
+// mail: null until it is issued.
+export type ReceiptData = ReceiptDetail & { today: string; mail: ReceiptMail | null };
 
 // RF-RS-43: every receipt, last month first.
 export interface ReceiptsData {
   // «Hacer los de diciembre»: the months that lack some.
   toMake: MonthToMake[];
-  receipts: (ReceiptRow & { businessName: string })[];
+  // mail: the last one that went out or, with none, how the last one ended (RF-RS-43).
+  receipts: (ReceiptRow & { businessName: string; mail: Pick<ShownMail, "state" | "askedAt"> | null })[];
 }
 
 export interface SavedRef {
@@ -88,4 +104,5 @@ export type SaveAmounts = InferOutput<typeof saveAmountsSchema>;
 export type CorrectLine = InferOutput<typeof correctLineSchema>;
 export type IssueReceipt = InferOutput<typeof issueReceiptSchema>;
 export type MarkSigned = InferOutput<typeof markSignedSchema>;
+export type MailReceipt = InferOutput<typeof mailReceiptSchema>;
 export type VoidReceipt = InferOutput<typeof voidReceiptSchema>;

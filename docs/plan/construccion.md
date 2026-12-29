@@ -3767,9 +3767,10 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **La fila se ve sola cuando la sección se abre** (`shared/roles/isPayrollOpen.ts`): su primer uso son los recibos.
 - **Queda para RS12:** lo de Privacidad (RF-CR-14), porque hasta entonces ningún correo lleva datos de nadie.
 
-**RS12 · Mandar el recibo** (RF-RS-36 a RF-RS-40, RF-RS-42; ADR-0061 §5) — S · pendiente
+**RS12 · Mandar el recibo** (RF-RS-36 a RF-RS-40, RF-RS-42; ADR-0061 §5) — S · hecha
 - **Depende de:** S14 y CR3.
-- **Dueña de:** «Mandar por correo», sus estados en el recibo y el PDF con clave.
+- **Dueña de:** «Mandar por correo», sus estados en el recibo, la columna del historial, a quién avisarle al anular, el PDF con clave y Privacidad.
+- **Al abrir la sección,** la fila «Gmail del negocio» y lo de Privacidad se ven solos.
 - **Pruebas:** el PDF mandado abre con el DNI y no sin él; dos recibos no comparten la clave de dueño; ningún texto promete más de
   lo que la clave frena.
 
@@ -3815,7 +3816,7 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 | A14 | En Roles, dar «Ver procesos», «Cambiar procesos» y «Borrar procesos» a los roles que correspondan: ningún rol los tiene al empezar (RF-PN-12, RF-US-32) | W9 (en el servidor; no frena nada) |
 | A15 | Cuando exista el servidor de producción ([guía, «Preproducción»](../../deploy/oracle/README.md)): crear el subdominio de preproducción; un proyecto de Google Cloud propio con su cliente del ingreso publicado, la vuelta `https://<subdominio de preproducción>/api/login/google/callback` y **sin** «Google Drive API»; en la máquina de producción, un segundo clon y el instalador con `--ambiente preproduccion --commit <el commit de producción>`; cargar en su `env` el cliente, `OWNER_EMAIL` y `CONTACT_EMAIL`; traer la primera copia de producción con `bajar` y `desde-archivo` | Y2 (en el servidor; no frena nada) |
 | A16 | Al lanzar producción: cambiar `majorVersion` de `0` a `1` en `src/shared/app-version.ts`, así las páginas dicen `v1.<número>` (RF-GE-12, ADR-0041 §6) | El lanzamiento de producción |
-| A17 | Crear el Gmail del negocio, con la verificación en dos pasos, y con esa cuenta un proyecto de Google Cloud en modo personal ([paso a paso](../../tools/mail-probe/README.md)); correr la sonda; después, cargar sus dos claves en «Claves de servicios» y conectar (CU-28) | CR1 |
+| A17 | Crear el Gmail del negocio, con la verificación en dos pasos, y con esa cuenta un proyecto de Google Cloud en modo personal **por instalación** ([paso a paso](../../tools/mail-probe/README.md)); correr la sonda hasta `terminar`; recién después, cargar sus dos claves en «Claves de servicios» y conectar (CU-28) | CR1 |
 | A18 | Repasar con el contador la lista del [análisis](../analisis/recibos-de-sueldo.md) (§2 y lo marcado «contador»); que el contador apruebe los casos de referencia | El primer recibo verdadero (no frena la construcción) |
 | A19 | En Roles, armar el rol «Contador» con «Revisar sueldos» y dar los otros dos permisos a quien elija; autorizar el correo del contador (RF-RS-45) | S14 cerrada |
 

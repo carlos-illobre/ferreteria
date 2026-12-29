@@ -4,6 +4,7 @@
 // goes with an account taken away and what stays in the browser after «Salir», RF-US-13's, word for word.
 // A change to what the app keeps or shares changes this text and its date.
 import type { JSX } from "preact";
+import { isPayrollOpen } from "@shared/roles/isPayrollOpen";
 import { ActivityLog } from "./ActivityLog";
 import { PrivacyPart } from "./PrivacyPart";
 import { Salaries } from "./Salaries";
@@ -61,7 +62,11 @@ const WhatIsKept = (): JSX.Element => (
 const WhoSeesIt = (): JSX.Element => (
   <PrivacyPart title="Con quién se comparte">
     <ul>
-      <li>Con Google, solo para entrar.</li>
+      <li>
+        {isPayrollOpen()
+          ? "Con Google, para entrar y para llevar los correos con los recibos de sueldo."
+          : "Con Google, solo para entrar."}
+      </li>
       <li>
         Con un servicio de inteligencia artificial, las fotos de remitos, facturas, hojas del cuaderno y
         comprobantes, para leerlas. Solo se usan servicios que no usan esas fotos para entrenar.

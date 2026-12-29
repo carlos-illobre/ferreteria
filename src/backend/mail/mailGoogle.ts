@@ -1,6 +1,7 @@
 // Google's side of «Conectar el Gmail del negocio» (ADR-0062 §2, RF-CR-01, RF-CR-03; developers.google.com/identity/protocols/oauth2/web-server): the sign-in module's
 // code flow (PKCE, state and nonce) with the client of the Gmail's own project, asking for openid, email and gmail.send, the least that sends, and never for the scopes
 // given before (include_granted_scopes). select_account: whoever connects has other accounts open. Tokens never reach a log, an error nor an answer.
+import { mailAccount } from "@backend/app/mailAccount";
 import { google, type GoogleChecks, type GoogleClient } from "@modules/signin/server/google";
 import { secretSettings } from "@shared/secrets/secretSettings";
 import type { MailClientRefusal } from "@shared/mail/types";
@@ -51,9 +52,10 @@ const exchange = async (
   };
 };
 
-// Ends the whole grant of that account to this project, as far as it can: whoever asks forgets the token either way.
+// Ends the whole grant, for every installation that shares the project (ADR-0062 §2): only production does it, so tests never cut production's mail; the others just forget theirs.
+// As far as it can: whoever asks forgets the token either way.
 const revoke = async (token: string): Promise<void> => {
-  await post(revokeUrl, { token });
+  if (mailAccount.canSend()) await post(revokeUrl, { token });
 };
 
 const badClient = new Set<unknown>(["invalid_client", "unauthorized_client", "deleted_client"]);
