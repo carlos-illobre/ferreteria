@@ -46,7 +46,10 @@ test("RF-VP-01: la planilla importada, con su encabezado fijo, y con el teclado"
 
 test("RF-VP-04: una que ningún lector reconoce, con las letras de las columnas", async ({ page }) => {
   await signedIn(page, "/lists");
-  const text = "Bulonera de ejemplo;;\nMedida;Precio;<b>Nota</b>\n1/4;1.234,50;sin IVA";
+  // As wide as few lists are: only the columns in sight are drawn (RNF-20).
+  const wide = (word: string): string =>
+    Array.from({ length: 147 }, (_, at) => `${word} ${at + 4}`).join(";");
+  const text = `Bulonera de ejemplo;;\nMedida;Precio;<b>Nota</b>;${wide("Título")}\n1/4;1.234,50;sin IVA;${wide("Dato")};Remate`;
   await upload(page, { name: "bulones.csv", mimeType: "text/csv", buffer: Buffer.from(text) });
   await page.getByRole("button", { name: "Ver bulones.csv" }).first().click();
   const sheet = page.getByRole("grid");
@@ -54,6 +57,20 @@ test("RF-VP-04: una que ningún lector reconoce, con las letras de las columnas"
   await expect(sheet.getByText("1.234,50")).toBeVisible();
   // ADR-0059 §5: what a cell says is never HTML.
   await expect(sheet.getByText("<b>Nota</b>")).toBeVisible();
+
+  // RF-VP-16, RF-VP-21: a match in the last column comes into sight, under its letter, and its row opens.
+  await expect(sheet.getByText("Remate")).toHaveCount(0);
+  await page.getByPlaceholder("Buscá en la planilla").fill("remate");
+  await expect(sheet.locator("mark")).toBeInViewport();
+  await expect(sheet.getByRole("columnheader", { name: "EU", exact: true })).toBeInViewport();
+  await sheet.getByText("Remate").click();
+  const panel = page.getByRole("dialog");
+  await expect(panel.getByText("Columna EU")).toBeAttached();
+  await expect(panel.getByText("Dato 77")).toBeAttached();
+  await page.keyboard.press("Escape");
+  await sheet.evaluate((box) => box.scrollTo({ left: 0 }));
+  await expect(sheet.getByText("1.234,50")).toBeInViewport();
+  await expect(sheet.getByText("Remate")).toHaveCount(0);
 });
 
 // RF-VP-16 to RF-VP-19, RF-VP-26: without the mouse.

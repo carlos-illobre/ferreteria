@@ -1,8 +1,9 @@
 // CU-27 RF-VP-12 RF-VP-26, ADR-0059 §5: the box a sheet scrolls in, the only thing that goes sideways, and which of its
 // lines are in sight.
-import type { ComponentChildren, JSX, RefObject, TargetedFocusEvent } from "preact";
+import type { JSX, RefObject, TargetedFocusEvent } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { Sheet } from "../createSheet";
+import { columnsInSight, type ColumnRange } from "../sheetColumns";
 import type { SheetSizes } from "../sheetSizes";
 import { matchColumn } from "../matchColumn";
 import {
@@ -22,8 +23,8 @@ export interface SheetBoxProps {
   sheet: Sheet;
   sizes: SheetSizes;
   // What is over the lines: the letterhead and the header.
-  top: ComponentChildren;
-  drawLine: (line: number) => JSX.Element;
+  drawTop: (columns: ColumnRange) => JSX.Element;
+  drawLine: (line: number, columns: ColumnRange) => JSX.Element;
 }
 
 interface Boxes {
@@ -48,12 +49,22 @@ const sightOf = ({ box, lines }: Boxes, { sheet, sizes }: SheetBoxProps): BoxSig
   };
 };
 
-// The lines in sight, again whenever the box scrolls or changes its size.
-const useSight = (boxes: Boxes, props: SheetBoxProps): { from: number; to: number; look: () => void } => {
-  const [lines, setLines] = useState({ from: 0, to: 0 });
+interface Seen {
+  lines: { from: number; to: number };
+  columns: ColumnRange;
+}
+
+const none: Seen = { lines: { from: 0, to: 0 }, columns: { from: 0, to: 0 } };
+
+// The lines and the columns in sight, again whenever the box scrolls or changes its size.
+const useSight = (boxes: Boxes, props: SheetBoxProps): Seen & { look: () => void } => {
+  const [seen, setSeen] = useState(none);
   const look = (): void => {
     const sight = sightOf(boxes, props);
-    if (sight) setLines(linesInSight(sight));
+    const box = boxes.box.current;
+    if (!sight || !box) return;
+    const columns = columnsInSight(props.sizes.widths, { left: box.scrollLeft, width: box.clientWidth });
+    setSeen({ lines: linesInSight(sight), columns });
   };
   useLayoutEffect(() => {
     // Where it opens (RF-VP-12), before its first lines.
@@ -65,7 +76,7 @@ const useSight = (boxes: Boxes, props: SheetBoxProps): { from: number; to: numbe
     if (boxes.box.current) watcher.observe(boxes.box.current);
     return () => watcher.disconnect();
   }, [props.sheet.lines.value]);
-  return { ...lines, look };
+  return { ...seen, look };
 };
 
 const scrollTo = (box: HTMLElement, top: number | null, left: number | null): void =>
@@ -115,7 +126,7 @@ export const SheetBox = (props: SheetBoxProps): JSX.Element => {
   const boxes: Boxes = { box: useRef<HTMLDivElement>(null), lines: useRef<HTMLDivElement>(null) };
   const { name, rows, columns } = sheet.tab.value;
   const lines = sheet.lines.value;
-  const { from, to, look } = useSight(boxes, props);
+  const { lines: drawn, columns: range, look } = useSight(boxes, props);
   useMatch(boxes, props);
   const onKeyDown = useKeys(boxes, props);
   return (
@@ -135,9 +146,9 @@ export const SheetBox = (props: SheetBoxProps): JSX.Element => {
       onFocus={(event) => comeIn(event, sheet)}
     >
       <div class={styles.inner}>
-        {props.top}
+        {props.drawTop(range)}
         <div ref={boxes.lines} class={styles.lines} style={{ height: `${lines.length * sizes.rowHeight}px` }}>
-          {lines.slice(from, to).map((_, index) => props.drawLine(from + index))}
+          {lines.slice(drawn.from, drawn.to).map((_, index) => props.drawLine(drawn.from + index, range))}
         </div>
       </div>
     </div>

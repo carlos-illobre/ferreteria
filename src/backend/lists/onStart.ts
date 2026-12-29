@@ -24,6 +24,7 @@ import { recognizeSheet } from "./recognizeSheet";
 import { dropUnreadable } from "./dropUnreadable";
 import type { SheetFacts } from "./replaceSheet";
 import { sheetSizes } from "./sheetSizes";
+import { parseList } from "./parseList";
 import { readList } from "./readList";
 
 type Pending = Selectable<Database["supplier_sheet"]> & SheetWithFile;
@@ -51,7 +52,7 @@ const importPending = async (
   start: StartContext,
   { pending, book, parser }: { pending: Pending; book: SheetBook; parser: ParserContract },
 ): Promise<void> => {
-  const list = parser.parse(book, pending.file_name);
+  const list = parseList(parser, book, pending.file_name);
   const vat = await vatOf(start.db, list, parser.id);
   if (!vat) {
     await start.db
