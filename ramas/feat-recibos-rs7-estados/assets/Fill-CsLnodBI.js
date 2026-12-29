@@ -1,0 +1,1 @@
+import{Ca as e,Ta as t,ba as n,ea as r,ya as i}from"./index-C0DOOgIr.js";var a=({name:a,children:o})=>{let[s,c]=n(null);return i(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&t(r(e,{children:o}),s)};export{a as t};
