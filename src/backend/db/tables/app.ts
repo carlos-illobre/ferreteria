@@ -36,6 +36,8 @@ export interface AppTables {
   secret_expiry: {
     id: string;
     expires_at: string;
+    // Its case in Anomalías: the same key loaded again is another one.
+    case_id: string;
   };
   // One row («chain»): the last check of the activity's whole chain, and how many entries matched (RF-AU-13); the head
   // that check saw and the cut the app's own deletion left (S4 SRV-5), null until known.

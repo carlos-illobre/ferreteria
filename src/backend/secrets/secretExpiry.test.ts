@@ -92,6 +92,12 @@ describe("a key loaded before the app knew its day", () => {
     const open = () => app.db.selectFrom("anomaly").select("type").where("closed_at", "is", null).execute();
     await dailyTask({ ...app, clock });
     expect(await open()).toEqual([{ type: "keyExpiring" }]);
+    // Changed by hand for one that does not expire, then taken out.
+    fakeGithub();
+    await dailyTask({ ...app, clock });
+    expect(await open()).toEqual([]);
+    expiring("2026-12-20 15:00:00 UTC");
+    await dailyTask({ ...app, clock });
     vi.stubEnv("GITHUB_ISSUES_TOKEN", "");
     await dailyTask({ ...app, clock });
     expect(await open()).toEqual([]);

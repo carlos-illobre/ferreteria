@@ -3,6 +3,7 @@
 // anomaly of its stage. Not answering, the day already known counts. In preproduction GitHub is not asked (RF-CF-26).
 import { backupEnvironmentOf } from "@shared/backup/backupEnvironment";
 import type { StartContext } from "./featureModules";
+import { githubExpiry } from "./githubExpiry";
 import { githubRequest, issueTarget } from "./githubIssues";
 import { readSecret, secretsDirOf } from "./secretFiles";
 import { openSecretExpiring, saveSecretExpiry } from "./secretExpiry";
@@ -12,7 +13,11 @@ const id = "githubIssuesToken";
 
 const askGithub = async (run: StartContext): Promise<void> => {
   const target = await issueTarget({ ...run, env: process.env }, fetch);
-  await githubRequest(target, "", { method: "GET", signal: AbortSignal.timeout(answerSeconds * 1000) });
+  const signal = AbortSignal.timeout(answerSeconds * 1000);
+  const response = await githubRequest(target, "", { method: "GET", signal });
+  // Taken and without a day (with one, heard keeps it): the key in use does not expire, whatever the one before did.
+  if (response.ok && !githubExpiry(response))
+    await saveSecretExpiry(run.db, { id, expiresAt: null, now: run.clock() });
 };
 
 export const checkSecretExpiry = async (run: StartContext): Promise<void> => {

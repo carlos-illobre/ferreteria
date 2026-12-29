@@ -63,6 +63,17 @@ describe("the anomaly of a key that expires", () => {
     expect(await openOn(app, "2027-01-23T16:00:00.000Z")).toEqual([]);
   });
 
+  it("RF-CF-27: the same key deleted and loaded again opens its anomaly again; told its day again, it does not", async () => {
+    const app = await expiringApp();
+    const now = new Date("2027-01-23T15:00:00.000Z");
+    await openSecretExpiring(app.db, id, now);
+    await saveSecretExpiry(app.db, { id, expiresAt: at, now });
+    expect(await opened(app)).toHaveLength(1);
+    await saveSecretExpiry(app.db, { id, expiresAt: null, now });
+    await saveSecretExpiry(app.db, { id, expiresAt: at, now });
+    expect((await opened(app)).map(({ closedAt }) => closedAt === null)).toEqual([false, true]);
+  });
+
   it("RF-AN-01 RF-AN-04: as Anomalías shows it, for whoever holds secrets.manage", async () => {
     const app = await expiringApp();
     await openOn(app, "2026-12-31T15:00:00.000Z");

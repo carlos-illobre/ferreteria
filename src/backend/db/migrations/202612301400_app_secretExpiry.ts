@@ -8,6 +8,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
     .createTable("secret_expiry")
     .addColumn("id", "text", (column) => column.primaryKey())
     .addColumn("expires_at", "text", (column) => column.notNull())
+    .addColumn("case_id", "text", (column) => column.notNull())
     .modifyEnd(strictTable())
     .execute();
 };

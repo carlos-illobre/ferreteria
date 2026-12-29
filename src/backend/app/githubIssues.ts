@@ -15,8 +15,8 @@ export interface IssueTarget {
   token: string;
   repository: string;
   fetch: typeof fetch;
-  // RF-CF-27: told when the token expires (null, it does not), each time GitHub takes it.
-  heard?: (expiresAt: string | null) => Promise<void>;
+  // RF-CF-27: told when the token expires, each time GitHub answers with it.
+  heard?: (expiresAt: string) => Promise<void>;
 }
 
 export interface NewIssue {
@@ -42,7 +42,7 @@ export const issueTarget = async (
   if (!token || !repository)
     throw new ApiError(503, "parser_request_not_configured", "Asking for a parser is not configured.");
   // Replaced while GitHub answered, the day is of a token no longer in use.
-  const heard = async (expiresAt: string | null): Promise<void> => {
+  const heard = async (expiresAt: string): Promise<void> => {
     if ((await inUse()) === token)
       await saveSecretExpiry(db, { id: "githubIssuesToken", expiresAt, now: clock() });
   };
@@ -66,7 +66,8 @@ const headersOf = (token: string): Headers =>
 
 // RF-CF-27: the day is a help: what was asked never fails for not keeping it.
 const tellExpiry = async (target: IssueTarget, response: Response): Promise<void> => {
-  if (response.ok) await target.heard?.(githubExpiry(response)).catch(() => undefined);
+  const expiresAt = response.ok ? githubExpiry(response) : null;
+  if (expiresAt) await target.heard?.(expiresAt).catch(() => undefined);
 };
 
 // One request to the repository's API (path after /repos/<owner>/<name>). It rejects when GitHub gives no answer in

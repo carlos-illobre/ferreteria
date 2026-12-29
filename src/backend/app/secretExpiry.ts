@@ -8,6 +8,7 @@ import { securityLimits } from "@shared/security/securityLimits";
 import { shopTime } from "@shared/shopHours/shopTime";
 import type { Database } from "@backend/db/schema";
 import { closeAnomaly } from "./closeAnomaly";
+import { newId } from "./newId";
 import { openAnomaly } from "./openAnomaly";
 
 const DAY_MS = 86_400_000;
@@ -21,17 +22,16 @@ const stageOf = (expiresAt: string, now: Date): SecretExpiry["stage"] => {
   return days <= first ? "soon" : "far";
 };
 
+const rowOf = (db: Kysely<Database>, id: SecretId) =>
+  db.selectFrom("secret_expiry").selectAll().where("id", "=", id).executeTakeFirst();
+
 // The day as the screen shows it, and how near it is.
 export const secretExpiryOf = async (
   db: Kysely<Database>,
   id: SecretId,
   now: Date,
 ): Promise<SecretExpiry | undefined> => {
-  const row = await db
-    .selectFrom("secret_expiry")
-    .select("expires_at")
-    .where("id", "=", id)
-    .executeTakeFirst();
+  const row = await rowOf(db, id);
   return row && { at: row.expires_at, stage: stageOf(row.expires_at, now) };
 };
 
@@ -53,16 +53,17 @@ const closeOthers = async (
 
 // The anomaly of the day's stage, once; far from it, none.
 export const openSecretExpiring = async (db: Kysely<Database>, id: SecretId, now: Date): Promise<void> => {
-  const expiry = await secretExpiryOf(db, id, now);
-  const kept = expiry ? `${id}:${expiry.at}:${expiry.stage}` : "";
+  const row = await rowOf(db, id);
+  const stage = row ? stageOf(row.expires_at, now) : "far";
+  const kept = row ? `${id}:${row.case_id}:${row.expires_at}:${stage}` : "";
   await closeOthers(db, { id, kept, now });
-  if (!expiry || expiry.stage === "far") return;
-  const day = shopTime.dayOf(new Date(expiry.at));
+  if (!row || stage === "far") return;
+  const day = shopTime.dayOf(new Date(row.expires_at));
   await openAnomaly(db, {
     type,
     key: kept,
     subject: secretCatalog[id].name,
-    data: { secret: id, day, isPast: expiry.stage === "past" },
+    data: { secret: id, day, isPast: stage === "past" },
     originId: id,
     userId: null,
     now,
@@ -74,12 +75,13 @@ export const saveSecretExpiry = async (
   db: Kysely<Database>,
   { id, expiresAt, now }: { id: SecretId; expiresAt: string | null; now: Date },
 ): Promise<void> => {
-  await db.deleteFrom("secret_expiry").where("id", "=", id).execute();
-  if (expiresAt)
-    await db
-      .insertInto("secret_expiry")
-      .values({ id, expires_at: expiresAt })
-      .onConflict((conflict) => conflict.column("id").doUpdateSet({ expires_at: expiresAt }))
-      .execute();
+  if ((await rowOf(db, id))?.expires_at !== expiresAt) {
+    await db.deleteFrom("secret_expiry").where("id", "=", id).execute();
+    if (expiresAt)
+      await db
+        .insertInto("secret_expiry")
+        .values({ id, expires_at: expiresAt, case_id: newId(now) })
+        .execute();
+  }
   await openSecretExpiring(db, id, now);
 };
