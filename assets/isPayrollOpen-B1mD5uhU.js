@@ -1,1 +1,0 @@
-import{t as e}from"./comingGroups-BpHuwHi5.js";var t=()=>!e.has(`Recibos de sueldo`);export{t};
