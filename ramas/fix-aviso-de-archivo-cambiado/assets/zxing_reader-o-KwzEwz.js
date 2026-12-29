@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-aviso-de-archivo-cambiado/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
