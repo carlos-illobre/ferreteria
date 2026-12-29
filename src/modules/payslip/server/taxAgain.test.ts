@@ -45,7 +45,13 @@ describe("S14 CTA-4: the income tax written for another pay", () => {
     });
     expect((await read(id)).amounts).toEqual({});
     expect(await refusal(step(id, approveReceipt))).toBe("409 payslip_pending");
-    // Answering the bonus alone does not make the tax go away without a word.
+  });
+
+  it("RF-RS-18: answering the bonus alone does not make the tax go away without a word; both answered, it is approved", async () => {
+    const { db, id, step, read, write } = await started();
+    await write({ bonus: 0, incomeTax: 500_000 });
+    await step(id, sendToReview);
+    await confirm(db, pay(250_000_000), { seen: 2 });
     await write({ bonus: 0 });
     expect(await read(id)).toMatchObject({ ...gone, amounts: { bonus: 0 } });
     await write({ bonus: 0, incomeTax: 700_000 });
