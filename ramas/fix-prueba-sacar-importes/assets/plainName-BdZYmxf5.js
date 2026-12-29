@@ -1,0 +1,1 @@
+var e=e=>e.split(`, `).toReversed().join(` `);export{e as t};

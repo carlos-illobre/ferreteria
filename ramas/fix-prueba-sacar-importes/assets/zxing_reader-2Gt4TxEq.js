@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-prueba-sacar-importes/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
