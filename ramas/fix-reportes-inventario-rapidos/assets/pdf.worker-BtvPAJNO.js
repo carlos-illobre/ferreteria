@@ -1,0 +1,1 @@
+function e(e){return new Worker(`/ferreteria/ramas/fix-reportes-inventario-rapidos/assets/pdf.worker-BFuImb8i.js`,{name:e?.name})}export{e as default};

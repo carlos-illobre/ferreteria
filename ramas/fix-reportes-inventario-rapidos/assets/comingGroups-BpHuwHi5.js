@@ -1,0 +1,1 @@
+var e=new Set([`Recibos de sueldo`]);export{e as t};
