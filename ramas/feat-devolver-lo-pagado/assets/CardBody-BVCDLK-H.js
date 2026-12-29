@@ -1,0 +1,1 @@
+import{ai as e}from"./index-CaWlISIF.js";var t={body:`_body_evwoe_2`,s2:`_s2_evwoe_8`,s4:`_s4_evwoe_11`,none:`_none_evwoe_15`,isScroll:`_isScroll_evwoe_19`,isScrollFit:`_isScrollFit_evwoe_25`},n=({children:n,gap:r=`s3`,isScroll:i,isScrollFit:a,class:o=``})=>e(`div`,{class:[t.body,t[r],i&&t.isScroll,a&&t.isScrollFit,o].filter(Boolean).join(` `),children:n});export{n as t};
