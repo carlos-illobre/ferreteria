@@ -76,3 +76,10 @@ costos fijos (RF-RE-03).
   donde empieza el cursor, y «Descartar»; Esc la cierra y no se pierde nada. Sin cambios no hay pregunta. En
   Roles pregunta lo mismo al elegir otro rol, al tocar «Nuevo rol» y, en el celular, al volver a la lista. En el
   celular, «Descartar» queda separado de «Guardar».
+- **RF-GE-14** `[SI]` **Un botón que no puede actuar dice qué falta.** El botón principal de una ventana con un formulario se
+  puede tocar siempre. Si falta algo o algo está mal, no manda nada: lo dice en una línea a su lado («Falta el CUIL y revisá la
+  fecha.»; con más de tres datos, cuántos son) y pone el cursor en el primero. Cada caja dice debajo qué hacer: lo que está mal, al salir de
+  ella; lo que falta, al tocar el botón. Está apagado solo mientras guarda; sin permiso, no se muestra. Un botón apagado por otra
+  razón la tiene a la vista.
+- **RF-GE-15** `[SI]` **O es obligatorio o no falta:** lo opcional nunca cuenta como «Sin completar», no pide confirmarse ni frena
+  nada, y dice qué pasa si queda vacío.

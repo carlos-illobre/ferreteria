@@ -5,8 +5,7 @@ import type { PermissionId } from "@modules/access/shared/types";
 import type { ReceiptData, ReceiptsData } from "@shared/payslips/types";
 import { aBusiness, everyPayroll, type Payroll, postTo, readFrom, settledApp } from "./payslipsFixtures";
 
-// Drawing a PDF takes seconds on a busy machine, with coverage.
-vi.setConfig({ testTimeout: 30_000 });
+vi.mock("@modules/payslip/server/renderPayslip", () => import("@modules/payslip/server/undrawnFixtures"));
 
 const review: PermissionId[] = ["payroll.review"];
 const manage: PermissionId[] = [...review, "payroll.manage"];

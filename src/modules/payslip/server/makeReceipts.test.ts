@@ -9,8 +9,7 @@ import { type Bench, receiptBench } from "./receiptFixtures";
 import { saveBusiness } from "./saveBusiness";
 import { saveEmployee } from "./saveEmployee";
 
-// Drawing a PDF takes seconds on a busy machine, with coverage.
-vi.setConfig({ testTimeout: 30_000 });
+vi.mock("./renderPayslip", () => import("./undrawnFixtures"));
 
 const addTo = ({ db }: Bench, id: string, changes: object): Promise<number> =>
   inWrite(db, (write) =>

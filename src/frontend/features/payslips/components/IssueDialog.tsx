@@ -94,7 +94,8 @@ export const IssueDialog = ({ open, onClose }: ReceiptDialogProps): JSX.Element 
     <SaveDialog
       {...{ title: "Emitir el recibo", subtitle: subtitleOf(receipt), icon: "receipt-text", onClose }}
       {...{ saveText: "Emitir", saveLook: { variant: "primary", icon: "fingerprint" } }}
-      onSave={deposit && (() => issue(deposit))}
+      problems={deposit ? [] : [{ id: "deposited-on", name: "el último depósito de aportes" }]}
+      onSave={() => deposit && issue(deposit)}
     >
       <Dates {...{ receipt, paidOn, deposit, onPaid: setPaidOn, onDeposit: setDeposit }} />
       <Facts

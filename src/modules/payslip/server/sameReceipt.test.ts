@@ -10,7 +10,7 @@ import { type Bench, payment, receiptBench, today } from "./receiptFixtures";
 import { saveBusiness } from "./saveBusiness";
 import { saveEmployee } from "./saveEmployee";
 
-vi.setConfig({ testTimeout: 30_000 });
+vi.mock("./renderPayslip", () => import("./undrawnFixtures"));
 
 const person =
   (changes: object) =>

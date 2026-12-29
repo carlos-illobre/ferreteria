@@ -18,6 +18,12 @@ export const askedNews = ({ concepts, employment }: MonthFacts): (keyof MonthNew
   return [...paid, "vacationDays"];
 };
 
+// The amounts written for a line that is no longer in the month: they only can be taken off.
+export const strayAmounts = ({ concepts }: MonthFacts, amounts: MonthAmounts): (keyof MonthAmounts)[] => {
+  const placed = new Set(concepts.map(({ id }) => id));
+  return writtenAmounts.filter((id) => (amounts[id] ?? 0) > 0 && !placed.has(id));
+};
+
 export const askedAmounts = (
   { concepts }: MonthFacts,
   { amounts, missing }: { amounts: MonthAmounts; missing: readonly string[] },

@@ -31,9 +31,11 @@ const addEmployee = async (page: Page): Promise<void> => {
   await page.getByLabel("Nombre", { exact: true }).fill("Ana");
   await page.getByLabel("CUIL").fill("27-00000001-4");
   await page.getByLabel("Legajo").fill("001");
-  await page.getByLabel("Ingresó el").fill("01/12/2021");
+  await page.getByLabel("Ingresó el").fill("01122021");
   // Without «Emitir» there is no mail to load (RF-RS-45).
   await expect(page.getByLabel("Correo")).toHaveCount(0);
+  await page.getByLabel("Legajo").focus();
+  await expect(page.getByLabel("Ingresó el")).toHaveValue("01/12/2021");
   await button(page, "Guardar").click();
   await expect(page.getByText("Faltan datos")).toBeVisible();
 };
@@ -51,7 +53,6 @@ const answers: Record<string, (page: Page) => Promise<void>> = {
   "Desde qué sueldo se mira Ganancias": (page) =>
     page.getByRole("textbox", { name: "Sueldo bruto" }).fill("3.500.000"),
   "Cuántas personas emplea": (page) => page.getByRole("textbox", { name: "Personas" }).fill("1"),
-  "Obra social": (page) => page.getByRole("textbox", { name: "Nombre" }).fill("OSECAC"),
 };
 const yes = new Set(["Certificado MiPyME"]);
 

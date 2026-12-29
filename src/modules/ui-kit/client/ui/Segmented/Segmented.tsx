@@ -19,6 +19,8 @@ export interface SegmentedProps<T extends string> {
   options: SegmentedOption<T>[];
   value: T;
   label: string;
+  // So a Field and its form find it.
+  id?: string | undefined;
   // As wide as its place: on the computer, an answer of a form. Otherwise it changes what is seen, and the arrows walk it
   // as tabs (data-tabs, RF-TE-04).
   isBlock?: boolean;
@@ -39,6 +41,7 @@ export const Segmented = <T extends string>(props: SegmentedProps<T>): JSX.Eleme
   return (
     <div
       ref={box}
+      id={props.id}
       class={`${styles.segmented} ${props.isBlock ? styles.block : ""} ${props.class ?? ""}`}
       role="radiogroup"
       aria-label={props.label}
