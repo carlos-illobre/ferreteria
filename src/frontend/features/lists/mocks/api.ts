@@ -1,11 +1,26 @@
 // The mock backend (ADR-0046): what api.ts exports, answered in memory for pnpm dev, the previews, the visual tests
 // and the stores' tests.
+import { canDo } from "@domain/Access/canDo";
 import type { ImportAnswer, ListsData, SupplierList, VatQuestion } from "@shared/lists/types";
 import { lastImport } from "./lastImport";
 import { pastImports } from "./pastImports";
 import { firstList, supplierLists } from "./supplierLists";
 
-const data = (): ListsData => ({ lists: supplierLists, pastImports, lastImport, vatQuestion: null });
+const all = (): ListsData => ({ lists: supplierLists, pastImports, lastImport, vatQuestion: null });
+
+// RF-VP-31: what the server sends whoever only sees the sheets.
+const seen = (): ListsData => ({
+  lists: supplierLists.map((list) => {
+    const one = { ...list };
+    delete one.fileUrl;
+    return one;
+  }),
+  pastImports: [],
+  lastImport: null,
+  vatQuestion: null,
+});
+
+const data = (): ListsData => (canDo("lists.import") ? all() : seen());
 
 export const getListsData = async (): Promise<ListsData> => data();
 

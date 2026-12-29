@@ -98,3 +98,46 @@ it("RF-SC-13: with two tabs, one at a time: nothing goes twice", async () => {
   expect((await Promise.all(tabs)).map((sent) => sent.recorded.length)).toEqual([2, 0]);
   expect(post).toHaveBeenCalledTimes(2);
 });
+
+// Nothing fits on the disk while something is being marked.
+const withoutRoom = ({ db }: TestDevice): void => {
+  const { transaction } = db;
+  vi.spyOn(db, "transaction").mockImplementationOnce((...how) => {
+    const full = transaction.apply(db, how);
+    full.abort();
+    return full;
+  });
+};
+
+it("D2: it went without room to mark it, and the clock went back: it still cannot be undone", async () => {
+  const device = await deviceWith(1000);
+  device.clock.now += 1500;
+  const [entry] = await rowsOf(device);
+  withoutRoom(device);
+  expect(await device.queue.take(entry as KeptEntry)).toMatchObject({ isGoing: false });
+  device.clock.now -= 1000;
+  expect(await device.queue.undo(device.ids[0] as string)).toBe(false);
+  expect((await device.queue.waiting()).mine).toHaveLength(1);
+});
+
+it("D2: undo began in time and it went while it was being sealed: undo says no", async () => {
+  const device = await deviceWith(1000);
+  const [entry] = await rowsOf(device);
+  const { encrypt } = crypto.subtle;
+  vi.spyOn(crypto.subtle, "encrypt").mockImplementationOnce(async (...how) => {
+    device.clock.now += 1500;
+    withoutRoom(device);
+    await device.queue.take(entry as KeptEntry);
+    return encrypt.apply(crypto.subtle, how);
+  });
+  expect(await device.queue.undo(device.ids[0] as string)).toBe(false);
+  expect((await rowsOf(device))[0]?.sealed).toBe(entry?.sealed);
+});
+
+it("the browser refuses the turn once: the next time it asks again", async () => {
+  const device = await deviceWith(0);
+  const send = createSender({ queue: device.queue, turn: "send", post: async () => recorded });
+  vi.spyOn(navigator.locks, "request").mockRejectedValueOnce(new Error("InvalidState"));
+  await expect(send()).rejects.toThrow("InvalidState");
+  expect((await send()).recorded).toHaveLength(1);
+});
