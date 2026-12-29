@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-roles-quienes-lo-tienen/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
