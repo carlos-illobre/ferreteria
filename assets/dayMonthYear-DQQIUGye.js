@@ -1,0 +1,1 @@
+import{ri as e}from"./index-Bxt4SSHj.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
