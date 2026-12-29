@@ -23,9 +23,9 @@ export const signedIn = async (page: Page, path: string, token = e2eToken): Prom
 // On the computer, once the page has asked for the last thing of its start, the person's shortcuts: a session closed before
 // that would be found closed by that request, not by what the test does. Once it is answered it cannot be refused; its
 // finished() is not awaited: it never answers if the browser calls cancelled a request already read.
-export const signedInAtRest = async (page: Page, path: string): Promise<void> => {
+export const signedInAtRest = async (page: Page, path: string, token = e2eToken): Promise<void> => {
   const last = page.waitForResponse((response) => response.url().endsWith("/api/settings/shortcuts"));
-  await signedIn(page, path);
+  await signedIn(page, path, token);
   await last;
 };
 
