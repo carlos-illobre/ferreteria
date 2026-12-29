@@ -31,48 +31,69 @@ export const tabAround = async (page: Page): Promise<void> => {
 
 const markedAt = (page: Page): Promise<number> =>
   page.evaluate(() => {
-    const all = [...document.querySelectorAll("[data-mark], [role=tab]")];
+    const all = [...document.querySelectorAll("[data-mark], [data-tabs] [role]")];
     return all.findIndex((one) => one.hasAttribute("data-marked"));
   });
 
-// The same arrow until the mark stays where it is; tells whether it moved.
-const press = async (page: Page, key: string): Promise<boolean> => {
-  const first = await markedAt(page);
-  let before = first;
-  for (;;) {
-    await page.keyboard.press(key);
-    const now = await markedAt(page);
-    if (now === before) return now !== first;
-    before = now;
-  }
+// Once; tells whether the mark moved.
+const moves = async (page: Page, key: string): Promise<boolean> => {
+  const before = await markedAt(page);
+  await page.keyboard.press(key);
+  return (await markedAt(page)) !== before;
 };
 
-// The rows, top to bottom; of a board, each column up and down, and then the next one.
-const walkRows = async (page: Page): Promise<void> => {
-  await press(page, "ArrowDown");
-  while ((await page.locator('[data-marked][data-mark="columns"]').count()) > 0) {
-    await press(page, "ArrowUp");
+// The same arrow until the mark stays where it is.
+const press = async (page: Page, key: string): Promise<void> => {
+  while (await moves(page, key));
+};
+
+const isOn = async (page: Page, selector: string): Promise<boolean> =>
+  (await page.locator(`${selector}[data-marked]`).count()) > 0;
+
+// A group of tabs, from the one the mark is on to its last and back to its first.
+const walkTabs = async (page: Page): Promise<void> => {
+  await press(page, "ArrowRight");
+  const at = await page.evaluate(() => {
+    const tab = document.querySelector("[data-tabs] [data-marked]");
+    const all = tab?.closest("[data-tabs]")?.querySelectorAll("[role=tab], [role=radio]") ?? [];
+    return [...all].filter((one) => !one.matches(":disabled")).findIndex((one) => one === tab);
+  });
+  for (let left = 0; left < at; left += 1) await page.keyboard.press("ArrowLeft");
+};
+
+// A board: each column to its bottom and up to its top, not past it, where the tabs above are; and then the next one.
+const walkBoard = async (page: Page): Promise<void> => {
+  do {
     await press(page, "ArrowDown");
-    const at = await markedAt(page);
-    await page.keyboard.press("ArrowRight");
-    if ((await markedAt(page)) === at) return;
-  }
+    const above = await page.evaluate(() => {
+      const card = document.querySelector("[data-marked]");
+      return [...(card?.parentElement?.querySelectorAll("[data-mark]") ?? [])].findIndex(
+        (one) => one === card,
+      );
+    });
+    for (let left = 0; left < above; left += 1) await page.keyboard.press("ArrowUp");
+  } while (await moves(page, "ArrowRight"));
 };
 
-// Every row; then the menu, with «Más», and the tabs of its section.
+// What the screen has from top to bottom: its tabs, each group a stop, and its rows; a board is the last of it.
+const walkScreen = async (page: Page): Promise<void> => {
+  await page.keyboard.press("ArrowDown");
+  await press(page, "ArrowUp");
+  do {
+    if (await isOn(page, "[data-tabs] ")) await walkTabs(page);
+    if (await isOn(page, '[data-mark="columns"]')) return walkBoard(page);
+  } while (await moves(page, "ArrowDown"));
+};
+
+// All of the screen; then the menu, with «Más».
 const walkWithArrows = async (page: Page): Promise<void> => {
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-  await walkRows(page);
+  await walkScreen(page);
   await page.keyboard.press("Escape");
   await page.keyboard.press("Alt+0");
   await press(page, "ArrowUp");
   await press(page, "ArrowDown");
   await page.keyboard.press("Escape");
-  if ((await page.locator("[data-tabs]").count()) === 0) return;
-  await page.keyboard.press("ArrowRight");
-  await press(page, "ArrowRight");
-  while ((await page.locator("[data-tabs] [data-marked]").count()) > 0)
-    await page.keyboard.press("ArrowLeft");
 };
 
 // Tab gets to everything that can be clicked, and the arrows to every row. Again if something arrived while it walked.
