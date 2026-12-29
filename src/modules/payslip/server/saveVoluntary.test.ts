@@ -62,6 +62,27 @@ describe("a voluntary extra", () => {
     );
   });
 
+  it.each([
+    ["collectsMoney", "cashShortage"],
+    ["drivesFar", "driving"],
+  ] as const)(
+    "RF-RS-57 RF-RS-62: with «%s» it is named if not answered, and the amount of the month is not in the way (auditor N5)",
+    async (task, amount) => {
+      const db = await agreedDb();
+      await confirm(db, [task, true], { seen: 1 });
+      await confirm(db, ["choice.isTaskPayOnTop", false], { seen: 1 });
+      const asked = { month: "2026-12", news: noNews, amounts: { [amount]: 0 } };
+      const extra = Number((await settledMonthOf(db, "ana", asked)).agreed?.extra);
+      expect(extra).toBeGreaterThan(0);
+      expect(await refusal(confirm(db, ["agreedKind", voluntary(extra + 1)]))).toBe("409 payslip_changed");
+      expect(await confirm(db, ["agreedKind", voluntary(extra)])).toBe(1);
+      await db.deleteFrom("payslip_setting").where("setting", "=", task).execute();
+      expect(await refusal(confirm(db, ["agreedKind", voluntary(extra)], { seen: 1 }))).toBe(
+        "409 payslip_pending",
+      );
+    },
+  );
+
   it("RF-RS-57: on account there is nothing to check; less than the scale is an extra of zero; without a pay, none", async () => {
     const db = await agreedDb();
     expect(await confirm(db, ["agreedKind", { kind: "onAccount" }])).toBe(1);

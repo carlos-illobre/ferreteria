@@ -11,9 +11,12 @@ import { readRecord } from "./readRecord";
 const news: MonthNews = {
   ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
 };
+// Stored once, it cannot follow the cash shortage nor the kilometres of each month.
+const amounts = { cashShortage: 0, driving: 0 };
 // What moves a pay in hand or gross; the business's own costs do not.
 const dependsOn = new Set<SettingId | "scale">([
-  ...(["category", "seniorityFrom", "hours", "agreedPay", "dues", "dressesWindows"] as const),
+  ...(["category", "seniorityFrom", "hours", "agreedPay", "dues"] as const),
+  ...(["dressesWindows", "drivesFar", "collectsMoney"] as const),
   ...(["law", "bases", "scale"] as const),
 ]);
 const isNeeded = (setting: SettingId | "scale"): boolean =>
@@ -32,7 +35,7 @@ export const requireExtra = async (
   const record = await readRecord(db, employeeId);
   // As if it were on account: that is how it is worked out.
   const rows = record.rows.filter(({ setting }) => setting !== "agreedKind");
-  const { agreed, pending } = settleMonth({ ...record, rows }, { month: from, news });
+  const { agreed, pending } = settleMonth({ ...record, rows }, { month: from, news, amounts });
   const lacking = pending.map(({ setting }) => setting).filter(isNeeded);
   if (lacking.length > 0) throw payslipRefusals.pending(lacking);
   if (!isOfPay(pay, rowIn(rows, "agreedPay", from)) || agreed?.extra !== extra)
