@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-planilla-vp7-producto/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};

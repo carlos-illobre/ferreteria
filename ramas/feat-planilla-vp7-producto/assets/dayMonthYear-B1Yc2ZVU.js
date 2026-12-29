@@ -1,0 +1,1 @@
+import{ai as e}from"./index-8PEW5GHr.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
