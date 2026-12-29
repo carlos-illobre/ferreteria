@@ -10,7 +10,7 @@ let nextId = 1;
 export const listReports = async (): Promise<Report[]> => reports.map((report) => ({ ...report }));
 
 // The spinner for a moment, as the backend takes; the captures are shown from the device.
-export const sendReport = async ({ shots, ...draft }: ReportDraft): Promise<Report> =>
+export const sendReport: (sent: ReportDraft, key: string) => Promise<Report> = async ({ shots, ...draft }) =>
   mockDelay(600, {
     ...draft,
     id: `sent-${nextId++}`,

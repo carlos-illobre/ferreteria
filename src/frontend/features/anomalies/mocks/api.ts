@@ -64,7 +64,7 @@ const todayText = (now = new Date()): string =>
 
 // RF-LP-02: asked today; opening the issue takes a moment. Asking again for the one the new parser did not
 // recognise finds the request not configured, as a server without the token answers (RNF-31).
-export const askParser: (id: string) => Promise<ParserRequest> = async (id) => {
+export const askParser: (id: string, key: string) => Promise<ParserRequest> = async (id) => {
   const request = await mockDelay<ParserRequest>(700, { on: todayText(), state: "waiting" });
   if (id !== "a8") return request;
   throw new HttpError({

@@ -62,4 +62,6 @@ export const listenPhonePhoto = (listener: (photo: Blob) => void): (() => void) 
 // The computer never asks the mock phone.
 export const listenAskPhoto: (listener: (isOpen: boolean) => void) => () => void = () => () => undefined;
 
-export const sendPhonePhoto: (photo: Blob) => Promise<void> = async () => undefined;
+export const shrinkPhonePhoto = async (photo: Blob): Promise<Blob> => photo;
+
+export const sendPhonePhoto: (shrunk: Blob, key: string) => Promise<void> = async () => undefined;

@@ -38,11 +38,11 @@ describe("who may sign in", () => {
     const store = await loaded();
     expect(store.addUser(" Nuevo@Example.com")).toBe(true);
     expect(emails(store).at(-1)).toBe("nuevo@example.com");
-    expect(api.addUser).toHaveBeenCalledWith("nuevo@example.com");
+    expect(api.addUser).toHaveBeenCalledWith("nuevo@example.com", expect.any(String));
     expect(lastToast()).toMatchObject({ text: "Se autorizó a nuevo@example.com", isOk: true });
     lastToast()?.onUndo?.();
     expect(emails(store)).not.toContain("nuevo@example.com");
-    expect(api.removeUser).toHaveBeenCalledWith("nuevo@example.com");
+    expect(api.removeUser).toHaveBeenCalledWith("nuevo@example.com", expect.any(String));
   });
 
   it("RF-US-01: what is not an address is said and nothing is saved", async () => {
@@ -63,11 +63,11 @@ describe("who may sign in", () => {
     const store = await loaded();
     store.removeUser("usuario2@ejemplo.com");
     expect(emails(store)).not.toContain("usuario2@ejemplo.com");
-    expect(api.removeUser).toHaveBeenCalledWith("usuario2@ejemplo.com");
+    expect(api.removeUser).toHaveBeenCalledWith("usuario2@ejemplo.com", expect.any(String));
     expect(lastToast()?.text).toBe("Se quitó a usuario2@ejemplo.com");
     lastToast()?.onUndo?.();
     expect(emails(store)[1]).toBe("usuario2@ejemplo.com");
-    expect(api.addUser).toHaveBeenCalledWith("usuario2@ejemplo.com");
+    expect(api.addUser).toHaveBeenCalledWith("usuario2@ejemplo.com", expect.any(String));
   });
 
   it.each(["usuario1@ejemplo.com", "nadie@ejemplo.com"])(
@@ -107,18 +107,18 @@ describe("categories of fixed costs (RF-RE-03)", () => {
       "Otros",
       "Seguros",
     ]);
-    expect(vi.mocked(api.addCategory).mock.calls).toEqual([["Seguros", 5]]);
+    expect(vi.mocked(api.addCategory).mock.calls).toEqual([["Seguros", 5, expect.any(String)]]);
   });
 
   it("RF-RE-03: one taken out is saved; «Deshacer» puts it back at its place", async () => {
     const store = await loaded();
     store.removeCategory("Sueldos");
     expect(store.categories.value).not.toContain("Sueldos");
-    expect(api.removeCategory).toHaveBeenCalledWith("Sueldos");
+    expect(api.removeCategory).toHaveBeenCalledWith("Sueldos", expect.any(String));
     expect(lastToast()?.text).toBe("Se sacó «Sueldos»");
     lastToast()?.onUndo?.();
     expect(store.categories.value[1]).toBe("Sueldos");
-    expect(api.addCategory).toHaveBeenCalledWith("Sueldos", 1);
+    expect(api.addCategory).toHaveBeenCalledWith("Sueldos", 1, expect.any(String));
   });
 
   it.each(failures)(

@@ -42,7 +42,7 @@ test("ADR-0036 §4 RF-US-02: con la versión vieja guardada y abierta en el celu
   await phone.goto(`${site.origin}/sell`);
   await expect(phone).toHaveURL(/\/sell$/);
   site.publish();
-  site.slowPages(2500);
+  site.slowPages(1500);
   await computer.clock.setFixedTime(new Date(e2eNow));
   const next = nextCode(computer);
   await computer.goto(`${site.origin}/`);

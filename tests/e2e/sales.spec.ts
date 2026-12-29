@@ -15,6 +15,7 @@ test("RF-VE-08: anular una venta del día con su motivo", async ({ page }) => {
   await page.getByRole("row").filter({ hasText: "11:30" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Anular" }).click();
   const dialog = page.getByRole("dialog", { name: "Anular la venta" });
+  await expect(dialog.getByText("queda anotado en Actividad")).toBeVisible();
   await dialog.getByRole("radio", { name: "Se cobró mal" }).click();
   const voided = saved(page, "void");
   await dialog.getByRole("button", { name: "Anular la venta" }).click();

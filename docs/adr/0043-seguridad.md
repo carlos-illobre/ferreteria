@@ -105,8 +105,10 @@ anonimizadas en los *issues* (ADR-0025).
    **La página se carga de nuevo** cuando alguien sale, por cualquier camino, cuando alguien entra desde el ingreso y
    cuando otra cuenta entra sobre la sesión vencida (`src/frontend/features/login/openFresh.ts`): lo que alguien haya
    escrito en la consola del navegador no sigue con la sesión de quien entra después. Sin conexión la abre el
-   *service worker* (ADR-0036); al entrar espera la versión publicada, como el enlace del QR; si tampoco hay copia de la aplicación, el ingreso se abre sin cargar y la carga llega
-   cuando alguien entra.
+   *service worker* (ADR-0036); al entrar espera la versión publicada, como el enlace del QR; si todavía la está guardando, se la espera. Si no hay copia de la aplicación, el ingreso
+   se abre sin cargar y la carga llega cuando alguien entra. **Mientras llega la página nueva** (segundos, con mala señal), la
+   anterior no muestra nada de nadie: si entra otra cuenta sobre la sesión vencida, la ventana sigue puesta, y a quien le
+   quitan el acceso se le vacía la pantalla en el momento.
 
 ## Justificación
 - **Seguridad** (criterio 1): el temporizador de `unattended-upgrades` se justifica (RNF-28) porque las

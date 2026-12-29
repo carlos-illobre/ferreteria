@@ -142,7 +142,7 @@ describe("importing a file (CU-04 steps 2–5)", () => {
       expect(lastToast()).toMatchObject({ text: "No se pudo importar la planilla" });
       expect(await lastToast()?.failure?.onRetry()).toBe(false);
       expect(await lastToast()?.failure?.onRetry()).toBe(true);
-      expect(api.importSheet).toHaveBeenLastCalledWith(file);
+      expect(api.importSheet).toHaveBeenLastCalledWith(file, expect.any(String));
     },
   );
 });

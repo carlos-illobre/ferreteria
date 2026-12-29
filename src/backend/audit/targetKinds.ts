@@ -21,6 +21,8 @@ export const targetKinds: Readonly<Record<string, TargetKind>> = {
   feedback: { name: "Sugerencia" },
   fixedCost: { name: "Costo fijo", today: named("fixed_cost") },
   invoice: { name: "Factura" },
+  // CU-25: one that waited for a review, also if it was never recorded.
+  offlineSale: { name: "Venta sin internet" },
   order: { name: "Pedido" },
   param: { name: "Parámetro" },
   person: { name: "Persona", today: { table: "authorized_user", column: "name", orElse: "email" } },

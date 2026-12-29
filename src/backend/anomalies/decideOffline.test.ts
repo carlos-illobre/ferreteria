@@ -32,8 +32,11 @@ const waiting = async (data: object = sale) => {
   const shown = async () =>
     ((await (await app.request("/api/anomalies/anomalies?kind=offline")).json()) as AnomaliesData).anomalies;
   const id = (await shown())[0]?.id as string;
-  const decide = (way: "main" | "other", comment = "") =>
-    app.request("/api/anomalies/resolve", postJson({ id, way, comment }));
+  // With the reasons in sight now, unless the test says others.
+  const decide = async (way: "main" | "other", comment = "", seen?: string[]) => {
+    const body = { id, way, comment, seen: seen ?? (await shown())[0]?.seen };
+    return app.request("/api/anomalies/resolve", postJson(body));
+  };
   const sold = () => app.db.selectFrom("sale").select(["id", "sold_at", "total_cents"]).execute();
   return { app, shown, decide, sold };
 };
@@ -48,7 +51,7 @@ describe("a sale that waits for a review", () => {
           facts: [
             ["Hecha", "Hoy, 12:00"],
             ["Llegó", "Hoy, 14:00"],
-            [expect.any(String), "$ 2.000"],
+            [expect.any(String), "2 un. · $ 2.000"],
           ],
         },
       },
@@ -105,6 +108,20 @@ describe("a sale that waits for a review", () => {
     expect((await decide("main", "Listo")).status).toBe(200);
   });
 
+  it("RV-5: deciding on reasons that are not the ones there are now does nothing", async () => {
+    const { decide, sold, shown } = await waiting();
+    for (const seen of [[], ["no_permission"]]) expect((await decide("main", "", seen)).status).toBe(409);
+    expect(await sold()).toEqual([]);
+    expect((await shown())[0]).toMatchObject({ review: null, seen: ["not_for_sale"] });
+  });
+
+  it("RV-6: one that can only be marked is left out whichever way is asked", async () => {
+    const { app, decide } = await waiting({ lines: [] });
+    expect((await decide("other")).status).toBe(200);
+    const reviews = await app.db.selectFrom("offline_review").select("decision").execute();
+    expect(reviews).toEqual([{ decision: "discarded" }]);
+  });
+
   it("already decided, its anomaly still open: nothing is done twice", async () => {
     const { app, decide, sold } = await waiting();
     await app.db.updateTable("offline_review").set({ decided_at: doneAt, decision: "discarded" }).execute();
@@ -131,6 +148,8 @@ describe("who decides", () => {
       const entry = (await entriesOf(app.db)).at(-1) as AuditEntrySummary;
       expect(entry).toMatchObject({ type, where: { deviceAt: at } });
       expect(entry.targets).toContainEqual(person);
+      const what = { kind: "offlineSale", name: "1 producto · $ 2.000 · Mercado Pago" };
+      expect(entry.targets).toContainEqual(expect.objectContaining(what));
       expect(phraseOf(entry)).toMatch(phrase);
     },
   );

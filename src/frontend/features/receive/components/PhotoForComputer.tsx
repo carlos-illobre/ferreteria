@@ -6,24 +6,26 @@ import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { CameraBlocked } from "@domain/CameraBlocked/CameraBlocked";
 import { useCamera } from "@domain/CameraSample/useCamera";
-import { listenAskPhoto, sendPhonePhoto } from "../api";
+import { listenAskPhoto } from "../api";
+import { photoSend } from "../photoSend";
 
 const done = "Listo: la foto llegó a la computadora";
 
-const isSent = (photo: Blob): Promise<boolean> =>
-  sendPhonePhoto(photo).then(
+const isSent = (once: () => Promise<void>): Promise<boolean> =>
+  once().then(
     () => true,
     () => false,
   );
 
 // RF-GE-02: if it does not go, the notice offers «Reintentar»; closing it only means taking it again.
 const send = async (photo: Blob): Promise<void> => {
-  if (await isSent(photo)) showToast({ text: done, isOk: true });
+  const once = photoSend(photo);
+  if (await isSent(once)) showToast({ text: done, isOk: true });
   else
     showFailure({
       text: "No se pudo mandar la foto a la computadora",
       retriedText: done,
-      onRetry: () => isSent(photo),
+      onRetry: () => isSent(once),
       isClosable: true,
     });
 };

@@ -56,7 +56,7 @@ const finishCopy = async (copy: BackupRunShown): Promise<void> => {
 };
 
 // CU-20 «hacer una copia ahora»: it answers at once; with another copy running (?backup=busy), it says so.
-export const saveCopyNow = async (): Promise<CopyNowAnswer> => {
+export const saveCopyNow: (key: string) => Promise<CopyNowAnswer> = async () => {
   await mockDelay(500);
   const isAlreadyRunning = scenario() === "busy";
   const copy = isAlreadyRunning
@@ -75,7 +75,7 @@ export const getDriveConnect = async (): Promise<never> => {
 };
 
 // ADR-0048 §3: no more copies; those in Drive stay.
-export const deleteDrive = async (): Promise<BackupData> => {
+export const deleteDrive: (key: string) => Promise<BackupData> = async () => {
   await mockDelay(700);
   return change(backupMockData.disconnected());
 };

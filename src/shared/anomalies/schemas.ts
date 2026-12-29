@@ -14,6 +14,8 @@ export const resolveAnomalySchema = v.object({
   way: v.picklist(["main", "other"]),
   comment: v.pipe(v.string(), v.trim(), v.maxLength(textLimits.anomalyComment)),
   productId: v.optional(v.pipe(idSchema, v.nonEmpty())),
+  // RF-SC-16: the reasons the person had in sight (Anomaly.seen): if there are others, nothing is done.
+  seen: v.optional(v.pipe(v.array(v.pipe(v.string(), v.maxLength(40))), v.maxLength(20))),
 });
 
 // RF-LP-02: «Pedir el lector nuevo» of a sheet no parser reads.

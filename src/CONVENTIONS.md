@@ -1,11 +1,11 @@
 # Code conventions
 
 Read before touching `src/`. Decisions: `docs/adr/` (index in its README); build order: `docs/plan/`. ESLint enforces the limits;
-`pnpm check` must pass (the same checks every push to `main` runs, workflow «Revisión»: ADR-0011): lint, types,
+`pnpm check` must pass (the same checks every PR runs, workflow «Revisión»: ADR-0011): lint, types,
 format, own checks (headers, links, migrations, deploy and CI scripts, git conflict markers), secrets, `pnpm audit --prod`, tests with
 coverage, build and first-load size. The full suites (all unit tests with coverage, end-to-end, visual) run on
-GitHub, on `main`; locally run lint, types, format, `pnpm checks`, `pnpm secrets` before every push, and only the
-tests of what changed. Work goes straight to `main` (constitution, art. 8); a red `main` is fixed before anything else. A change that is only documentation (`proceso-sdd/`, and `.md` outside `src/`,
+GitHub, on the PR; locally run lint, types, format, `pnpm checks`, `pnpm secrets` before every push, and only the
+tests of what changed. A PR is ready when every check is green. A change that is only documentation (`proceso-sdd/`, and `.md` outside `src/`,
 `tests/`, `tools/`, `deploy/` and `.github/`: `tools/ci/changes.mjs`) runs in CI only format, own checks and
 secrets, skips the end-to-end tests and deploys nothing; a change to `.md` inside those folders, or to anything
 else, runs everything. Only a change to a file of the image (per `.dockerignore`) builds and deploys
@@ -172,7 +172,7 @@ database (`offline-queue`) tests it with `fake-indexeddb` (ADR-0060 §9).
   another account coming in drop every «Reintentar» (`dropFailures`): it would go in the name of whoever is in.
   What waits for its «Deshacer» (`waitingSends`) goes at once on «Salir», before the session ends (`sendWaiting`); what is
   not saved is asked about one by one (`app/leaving.ts`: a failed save never goes again on its own). A save counts as on its way through
-  `saveOrRetry` or `sendWithUndo`; one that asks something first, through `countSaving`; and
+  `saveOrRetry` or `sendWithUndo`; one that asks something first, through `countSaving`. Its api function takes the `key` they give (`sameKey` for a `showFailure` of its own), never one made at each try; and
   is dropped unsent when another account comes in or the account is taken away (`dropWaiting`; ADR-0027 §3).
   Each one keeps the screen it was done on (`toastSettings.placeOf`, `app/screenPlace.ts`): when the same account can
   no longer open that screen, what waits or failed there goes unsent and the person reads «No se hizo el cambio»

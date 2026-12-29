@@ -50,12 +50,14 @@ export const saveSecret = async ({ secret, value }: SaveSecret): Promise<SaveSec
   return { isSaved: true, data: withSecret(secret, { state: "loaded", loadedAt: new Date().toISOString() }) };
 };
 
-export const deleteSecret = async ({ secret }: DeleteSecret): Promise<SecretsData> => {
+export const deleteSecret: (sent: DeleteSecret, key: string) => Promise<SecretsData> = async ({ secret }) => {
   await mockDelay(500);
   return withSecret(secret, { state: "missing" });
 };
 
-export const saveIssuesRepo = async ({ repo }: SaveIssuesRepo): Promise<SaveSecretAnswer> => {
+export const saveIssuesRepo: (sent: SaveIssuesRepo, key: string) => Promise<SaveSecretAnswer> = async ({
+  repo,
+}) => {
   await mockDelay(900);
   const refusal = refusals.find(([word]) => repo.includes(word))?.[1];
   if (refusal) return { isSaved: false, refusal };

@@ -9,7 +9,7 @@ import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
 import { anomalyKindsById as kinds } from "@shared/anomalies/anomalyCatalog";
 import { askRecount } from "./askRecount";
-import { MARK_REVIEWED, parsed } from "./anomalyLook";
+import { parsed } from "./anomalyLook";
 import type { ShownKind } from "./anomalyLooks";
 import { discardSheet } from "./discardSheet";
 import { decideOffline } from "./decideOffline";
@@ -17,7 +17,7 @@ import { keepInvoicePrice } from "./keepInvoicePrice";
 import { DISCARD } from "./listLooks";
 import { linkProvisional } from "./linkProvisional";
 import { USE_INVOICE } from "./purchaseLooks";
-import { LEAVE_OUT, RECORD } from "./offlineReviewLook";
+import { RECORD } from "./offlineReviewLook";
 import { CHOOSE, LINK, RECOUNT } from "./stockLooks";
 
 export type Open = {
@@ -42,6 +42,8 @@ export interface Way {
   now: Date;
   // «Elegir otro»: the product picked in the product finder.
   productId?: string | undefined;
+  // The reasons they had in sight.
+  seen?: string[] | undefined;
 }
 
 type Apply = (trx: Transaction<Database>, way: Way) => Promise<Done>;
@@ -87,7 +89,7 @@ const recount: Apply = async (trx, { anomaly, now }) => {
   return {};
 };
 
-export const anomalyWays: Record<string, Apply> = {
+const ways: Record<string, Apply> = {
   [LINK]: link(suggested),
   [CHOOSE]: link(picked),
   [DISCARD]: discard,
@@ -95,7 +97,10 @@ export const anomalyWays: Record<string, Apply> = {
   [RECOUNT]: recount,
   // CU-25, RF-SC-16.
   [RECORD]: decideOffline(true),
-  [LEAVE_OUT]: decideOffline(false),
-  // One that can never be recorded.
-  [`offlineForReview:${MARK_REVIEWED}`]: decideOffline(false),
 };
+
+// Whatever is chosen on a sale without internet that is not «Registrar igual», also when it can only be marked, leaves it out:
+// none stays undecided behind an anomaly already reviewed.
+const others: Partial<Record<ShownKind, Apply>> = { offlineForReview: decideOffline(false) };
+
+export const anomalyWay = ({ type }: Open, label: string): Apply | undefined => ways[label] ?? others[type];

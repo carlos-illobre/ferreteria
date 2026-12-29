@@ -5,6 +5,7 @@ import { postJson } from "@backend/app/postJson";
 import type { TestApp } from "@backend/app/testApp";
 import type { ReportsData } from "@shared/reports/types";
 import type { ChargeLine } from "@shared/sell/types";
+import { debtShop } from "./debtShopFixtures";
 import { sendSale, setUp } from "./offlineSaleFixtures";
 import { addOrder, customerIds, ids, line, sale } from "./sellFixtures";
 
@@ -33,6 +34,38 @@ describe("what a customer owes of a product sold by hand", () => {
     await ordered(app, 1000);
     await buy(app, line(ids.superglue, { manualPrice: 12_000, supplierDiscount: 10 }));
     expect([await costOf(app), await debtOf(app)]).toEqual([glueCost, 12_000]);
+  });
+
+  it("RF-CC-04: sold with a markup and that discount, it owes what it was sold at", async () => {
+    const { app } = await setUp();
+    await ordered(app, 1000);
+    const bought = line(ids.superglue, { supplierDiscount: 10 });
+    await buy(app, bought);
+    expect(await debtOf(app)).toBe(Math.round(bought.unitPrice));
+  });
+
+  // The supplier's discount then, and an order of the product itself after the sale.
+  it.each([
+    [10, 0],
+    [20, 40],
+    [40, 10],
+  ])("RF-CC-04, RF-PR-08: it keeps the %i % it was sold with after an order at %i %", async (sent, later) => {
+    const shop = await debtShop();
+    await shop.order(ids.wrench, sent);
+    const bought = line(ids.superglue, { supplierDiscount: sent });
+    await shop.buy([bought]);
+    await shop.order(ids.superglue, later);
+    expect(await shop.debt()).toBe(Math.round(bought.unitPrice));
+    await shop.importList({ productId: ids.superglue, price: 7399.9 * 1.5, at: "2026-12-16T15:00:00.000Z" });
+    expect(await shop.debt()).toBe(Math.round(bought.unitPrice * 1.5));
+  });
+
+  it("RF-CC-04, RF-PR-08: without one accepted, it follows the product's last order", async () => {
+    const shop = await debtShop();
+    await shop.order(ids.wrench, 10);
+    await shop.buy([line(ids.wrench, { lastOrderDiscount: 10 })]);
+    await shop.order(ids.wrench, 40);
+    expect(await shop.debt()).toBe(Math.round(wrenchCost * 0.6 * 1.5));
   });
 
   it("RF-CC-04: when the list rises, the debt rises the same, with that discount", async () => {

@@ -35,7 +35,10 @@ describe("deleting a role", () => {
     expect(store.deleting.value?.name).toBe("Depósito");
     vi.mocked(api.deleteRole).mockResolvedValueOnce({ isChanged: false, role: roleOf(store, "deposito") });
     await store.confirmDelete();
-    expect(api.deleteRole).toHaveBeenCalledWith(expect.objectContaining({ id: "deposito", version: 1 }));
+    expect(api.deleteRole).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "deposito", version: 1 }),
+      expect.any(String),
+    );
     expect(store.deleting.value).toBeNull();
     expect(names(store)).not.toContain("Depósito");
     expect(store.opened.value?.name).toBe("Encargado");

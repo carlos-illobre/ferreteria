@@ -2,13 +2,12 @@
 // times it hears it.
 import { beforeEach, expect, it, vi } from "vitest";
 import { isTopPage } from "@lib/frame/isTopPage";
-import { forgetWork } from "./personsWork";
 import { createRemovedAccount } from "./removedAccount";
 
 vi.mock("@lib/frame/isTopPage");
-vi.mock("./personsWork", () => ({ forgetWork: vi.fn() }));
 
 const toIngreso = vi.fn();
+const forget = vi.fn<() => Promise<void>>();
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(isTopPage).mockReturnValue(true);
@@ -16,8 +15,8 @@ beforeEach(() => {
 
 it("heard from the channel and from the requests, it opens Ingreso once, with everything forgotten", async () => {
   const forgotten = { done: (): void => undefined };
-  vi.mocked(forgetWork).mockReturnValue(new Promise<void>((done) => (forgotten.done = () => done())));
-  const removed = createRemovedAccount(toIngreso);
+  forget.mockReturnValue(new Promise<void>((done) => (forgotten.done = () => done())));
+  const removed = createRemovedAccount({ forget, toIngreso });
   const heard = [removed.leave(), removed.leave()];
   expect(toIngreso).not.toHaveBeenCalled();
   forgotten.done();
@@ -26,7 +25,7 @@ it("heard from the channel and from the requests, it opens Ingreso once, with ev
 });
 
 it("somebody else in on the same page may be taken away too", async () => {
-  const removed = createRemovedAccount(toIngreso);
+  const removed = createRemovedAccount({ forget, toIngreso });
   await removed.leave();
   removed.signedIn();
   await removed.leave();
@@ -35,7 +34,7 @@ it("somebody else in on the same page may be taken away too", async () => {
 
 it("the sample phone inside Ingreso stays where it is", async () => {
   vi.mocked(isTopPage).mockReturnValue(false);
-  await createRemovedAccount(toIngreso).leave();
-  expect(forgetWork).toHaveBeenCalledOnce();
+  await createRemovedAccount({ forget, toIngreso }).leave();
+  expect(forget).toHaveBeenCalledOnce();
   expect(toIngreso).not.toHaveBeenCalled();
 });

@@ -65,6 +65,10 @@ describe("a sale that arrives later", () => {
       { charged: 1000, expected: 19_000, isExplained: false },
     ],
     [
+      { surcharge: -100, total: 0 },
+      { charged: 0, expected: 19_000, isExplained: false },
+    ],
+    [
       { surcharge: 5, total: 25_000 },
       { charged: 25_000, expected: 19_000, isExplained: false },
     ],
@@ -73,7 +77,9 @@ describe("a sale that arrives later", () => {
     await sendSale(device, { paymentMethod: "credit", ...change });
     expect(await sold(app)).toMatchObject([{ total_cents: data.charged * 100 }]);
     const surcharges = { surcharge: change.surcharge, surchargeToday: 10 };
-    expect(await anomalies(app)).toMatchObject([{ type: "offlineTotal", data: { ...data, ...surcharges } }]);
+    // One of $ 0 also has its own of always (RF-AN-03).
+    const totals = (await anomalies(app)).filter(({ type }) => type !== "belowCost");
+    expect(totals).toMatchObject([{ type: "offlineTotal", data: { ...data, ...surcharges } }]);
   });
 
   it("SC3-4: only what is recorded tells every screen that the products changed", async () => {

@@ -40,7 +40,7 @@ const intoDraft = (orders: Orders, group: SupplierSuggestions, draft: Order): Bo
 };
 
 const newDraft = async (orders: Orders, group: SupplierSuggestions): Promise<BoardMoveResult> => {
-  const started = await saveNewOrder(group.supplier);
+  const started = await saveNewOrder(group.supplier, crypto.randomUUID());
   const made = withSuggested(started, group);
   void saveChange(started, made);
   const putBack = takeGroup(orders, group);
@@ -50,7 +50,7 @@ const newDraft = async (orders: Orders, group: SupplierSuggestions): Promise<Boa
     isOk: true,
     onUndo: () => {
       // S5 UI-6 RF-GE-02: a draft that could not be taken away says so, with «Reintentar».
-      void saveOrRetry(() => deleteOrder(made.id), orderSaveTexts);
+      void saveOrRetry((key) => deleteOrder(made.id, key), orderSaveTexts);
       orders.orders.value = orders.orders.value.filter((each) => each.id !== made.id);
       putBack();
     },
