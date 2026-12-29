@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-salir-espera-todo/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
