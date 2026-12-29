@@ -1,0 +1,1 @@
+import{Lr as e}from"./index-D_sbc3KH.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};

@@ -1,1 +1,0 @@
-import{$i as e,Ui as t,ai as n,sr as r,vt as i}from"./index-D0AJmCE_.js";var a=({count:a})=>{let o=i();return a===0?null:e(n,{tone:`urgent`,icon:`list-checks`,action:e(t,{size:`sm`,onClick:()=>o(`/pay-missing`),children:`Ver qué falta`}),children:`${a===1?`Falta`:`Faltan`} completar ${r(a,`dato`)}. Hasta entonces no se aprueba ningún recibo.`})};export{a as t};

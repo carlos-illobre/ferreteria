@@ -1,1 +1,0 @@
-import{$i as e,Ki as t,Ui as n,vt as r}from"./index-D0AJmCE_.js";var i=({productId:i,isDisabled:a,hasIcon:o=!0,shortcut:s})=>{let c=r();return e(n,{variant:`primary`,size:`lg`,isBlock:!0,isDisabled:a??!1,"data-shortcut":s,onClick:()=>c(`/sell?add=${i}`),children:[o&&e(t,{name:`shopping-cart`}),e(`span`,{children:`Agregar a la venta`})]})};export{i as t};
