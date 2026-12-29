@@ -3,13 +3,14 @@ import * as v from "valibot";
 import { daySchema } from "./amountSchemas";
 import { isTaxId } from "./isTaxId";
 import { shownText as text } from "./shownText";
+import { typedWrong } from "./typedWrong";
 
 const dashed = (taxId: string): string => taxId.replace(/^(\d{2})(\d{8})(\d)$/, "$1-$2-$3");
-const taxId = v.pipe(v.string(), v.maxLength(13), v.check(isTaxId), v.transform(dashed));
+const taxId = v.pipe(v.string(), v.maxLength(13), v.check(isTaxId, typedWrong), v.transform(dashed));
 // A person's, not a company's.
 const personTaxId = v.pipe(
   taxId,
-  v.check((id) => id.startsWith("2")),
+  v.check((id) => id.startsWith("2"), typedWrong),
 );
 
 export const businessSchema = v.strictObject({
@@ -33,6 +34,6 @@ export const employeeSchema = v.pipe(
     leftOn: v.nullable(daySchema),
     email: emailSchema,
   }),
-  v.check(({ startedOn, leftOn }) => leftOn === null || leftOn >= startedOn),
+  v.check(({ startedOn, leftOn }) => leftOn === null || leftOn >= startedOn, typedWrong),
 );
 export type EmployeeData = v.InferOutput<typeof employeeSchema>;

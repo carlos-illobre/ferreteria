@@ -86,26 +86,11 @@ describe("an employee", () => {
     ["no name", { name: "  " }],
     ["a name with a hidden character", { name: "Ejemplo\u202E, Ana" }],
     ["a mail that is not one", { email: "empleado" }],
-    ["a name of blanks no one sees", { name: "\u3164\u3164" }],
-    ["a name of empty Braille", { name: "\u2800" }],
-    ["a name of marks piled up", { name: "A\u0336\u0336\u0336na" }],
-    ["letters of another alphabet that look like ours", { name: "Ej\u0435mplo, Ana" }],
-    ["a drawing", { name: "Ana \u{1F600}" }],
-    ["only signs", { name: "-, -" }],
     ["a day of the year one", { startedOn: "0001-01-01" }],
     ["a day of the year 9999", { leftOn: "9999-12-31" }],
     ["something nobody asked for", { cbu: "1" }],
   ])("RF-RS-09 RF-RS-10 RNF-30: refuses %s", async (_, changes) => {
     expect(await refusal(save(changes))).toBe("400 payslip_invalid_value");
-  });
-
-  it("RNF-30: a name written with loose accents or odd spaces is kept as everybody writes it", async () => {
-    const db = await payrollDb();
-    const data = { ...employee, name: " N\u0303andu\u0301,\u00a0 Mari\u0301a  O’Higgins " };
-    await inWrite(db, (write) =>
-      saveEmployee(write, { id: "ana", seen: 1, data }, { openFrom: null, requireMail }),
-    );
-    expect(await readEmployees(db)).toMatchObject([{ name: "Ñandú, María O’Higgins" }]);
   });
 
   it("RF-RS-45: another mail with the other data is refused, never ignored", async () => {

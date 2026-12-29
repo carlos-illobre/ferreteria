@@ -11,7 +11,7 @@ import { mkdir, rm } from "node:fs/promises";
 import { dirname } from "node:path";
 import type { Kysely } from "kysely";
 import { newId } from "@backend/app/newId";
-import { openDatabase } from "@backend/db/dialect";
+import { compactDatabase, openDatabase } from "@backend/db/dialect";
 import type { Database } from "@backend/db/schema";
 import { dayMonthYear } from "@modules/es-ar/shared/dayMonthYear";
 import { businessDay } from "@backend/app/businessDay";
@@ -104,6 +104,8 @@ const finish = async (run: RestoreRun, copy: FetchedCopy, { destination, before 
       await dropCopyAnomalies(restored);
       await dropOffline(restored);
       await dropPayroll(restored);
+      // Deleted rows stay in the file until it is written again. The room it takes meanwhile is the disk's free share.
+      await compactDatabase(restored);
     }
     await writeRow(run, restored, { copy, before, changes: changes.length });
     printAccess(run, { now, removed, changes });

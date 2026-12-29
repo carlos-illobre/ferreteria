@@ -57,13 +57,23 @@ const readHeader = ({ type, data }: Chunk): Header | null => {
   return channels ? { width: data.readUInt32BE(0), height: data.readUInt32BE(4), channels } : null;
 };
 
+interface Inflated {
+  buffer: Buffer;
+  engine: { bytesWritten: number };
+}
+
 const isSideAllowed = (side: number): boolean => side > 0 && side <= maxSide;
 
 const hasItsPixels = (chunks: readonly Chunk[], { width, height, channels }: Header): boolean => {
   const packed = Buffer.concat(chunks.filter(({ type }) => type === "IDAT").map(({ data }) => data));
   const size = height * (1 + width * channels);
   try {
-    return inflateSync(packed, { maxOutputLength: size }).length === size;
+    // With what it read: nothing may be left after the image.
+    const { buffer, engine } = inflateSync(packed, {
+      maxOutputLength: size,
+      info: true,
+    }) as unknown as Inflated;
+    return buffer.length === size && engine.bytesWritten === packed.length;
   } catch {
     return false;
   }

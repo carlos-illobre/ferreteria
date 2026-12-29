@@ -3,6 +3,7 @@ import * as v from "valibot";
 import { centsSchema, countSchema, daySchema, rateSchema, someCentsSchema } from "./amountSchemas";
 import { categories } from "./commerceScale";
 import { shownText } from "./shownText";
+import { typedWrong } from "./typedWrong";
 
 export type OwnerKind = "agreement" | "business" | "employee";
 
@@ -13,10 +14,10 @@ const setting = <T extends v.GenericSchema>(
   ...{ owner, schema },
 });
 
-const halfHours = v.pipe(v.number(), v.multipleOf(0.5), v.gtValue(0), v.maxValue(48));
+const halfHours = v.pipe(v.number(), v.multipleOf(0.5, typedWrong), v.gtValue(0), v.maxValue(48));
 const hours = v.pipe(
   v.strictObject({ hours: halfHours, fullWeek: halfHours }),
-  v.check((week) => week.hours <= week.fullWeek),
+  v.check((week) => week.hours <= week.fullWeek, typedWrong),
 );
 const agreedPay = v.variant("as", [
   v.strictObject({ as: v.literal("none") }),
@@ -41,7 +42,7 @@ const contributions = v.strictObject({
 });
 const bases = v.pipe(
   v.strictObject({ least: someCentsSchema, greatest: someCentsSchema }),
-  v.check(({ least, greatest }) => least < greatest),
+  v.check(({ least, greatest }) => least < greatest, typedWrong),
 );
 
 export const settings = {
