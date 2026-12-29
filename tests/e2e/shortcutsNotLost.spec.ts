@@ -70,7 +70,9 @@ test("RF-GE-02: a change that could not be saved is still there on coming back, 
   await signedIn(page, "/settings");
   await page.getByRole("button", { name: "Atajos de teclado" }).click();
   await page.route(`**${PATH}`, (route) =>
-    route.request().method() === "POST" ? route.abort("internetdisconnected") : route.continue(),
+    route.request().method() === "POST"
+      ? route.fulfill({ status: 429, json: { code: "too_many", message: "x" } })
+      : route.continue(),
   );
   await changeKey(page, "Cobrar", "K");
   await expect(page.getByText("No se pudieron guardar tus atajos")).toBeVisible();
