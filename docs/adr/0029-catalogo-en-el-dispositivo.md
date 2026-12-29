@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-VE-01, RF-LP-08, RF-LP-19, RF-PR-13, RF-US-31, CU-06; RNF-10, RNF-11, RNF-13, RNF-14, RNF-26, RNF-29
+- **Requerimientos relacionados:** RF-VE-01, RF-VE-14, RF-LP-08, RF-LP-19, RF-PR-13, RF-US-31, CU-06; RNF-10, RNF-11, RNF-13, RNF-14, RNF-26, RNF-29
 
 ## Contexto
 El buscador aprobado (`domain/ProductFinder`) busca en el cliente mientras se escribe, y Vender calcula el
@@ -45,6 +45,11 @@ precio al instante con los datos del producto. Lo usan Vender, Productos, Invent
    responde «el precio cambió» con el nuevo, no cobra, y la pantalla lo muestra para volver a confirmar
    (RF-PR-13).
 7. El servidor mide `catalog.bytes` en cada importación.
+8. **Los más vendidos** (RF-VE-14) viajan con el catálogo como **una lista de ids ordenada**, sin cantidades, con una
+   marca de su contenido. El dispositivo manda la marca de la que tiene (`&sellers=`) y la recibe de nuevo solo si
+   cambió. Un puesto en cada fila obligaría a mandar de nuevo muchas filas por cada venta, que corre a las demás. Como
+   se cuentan días enteros hasta ayer, casi siempre cambia una vez por día. El orden se arma en el dispositivo, en una
+   sola pasada que guarda los cinco mejores: ordenar todas las coincidencias pasa `time.search` con una letra.
 
 ## Justificación
 - **Batería y datos:** la radio no se enciende por cada letra; después de la primera vez, unos KB por día.

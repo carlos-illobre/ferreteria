@@ -74,7 +74,7 @@ Un dato que usan varias pantallas se pide con cualquiera de sus permisos:
 
 | Qué | Lo pide quien tiene |
 |---|---|
-| El catálogo del dispositivo y sus cambios (buscador) | `products.view`, `sell.charge`, `count.save`, `orders.manage` o `receive.save` |
+| El catálogo del dispositivo y sus cambios (buscador), con los más vendidos en orden y sin cantidades (RF-VE-14) | `products.view`, `sell.charge`, `count.save`, `orders.manage` o `receive.save` |
 | Los clientes que ofrece Vender, con su deuda | `sell.charge` |
 | La cantidad de anomalías abiertas del menú y de Reportes (cuenta solo los tipos que la persona ve, RF-AN-04) | Cualquier permiso que ve un tipo: `anomalies.view`, `anomalies.errors`, `anomalies.security` o `backups.manage` |
 | La cantidad de pedidos que esperan mercadería del menú | `orders.manage` o `receive.save` |

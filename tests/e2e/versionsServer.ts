@@ -2,13 +2,13 @@
 // the app, then the one under test, both on the tests' real server (its /api). The older one is the same build changed
 // so that it does not know the link of a computer's QR, as the versions before it; its service worker may be one of
 // before (legacyWorker), which kept showing the app it had until every page closed and served it unchecked.
-import { cp, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer, request, type IncomingMessage, type ServerResponse } from "node:http";
-import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { frameHeaders } from "../../tools/vite/frameHeaders.ts";
 import { buildList } from "../../tools/vite/serviceWorker.ts";
 import { e2ePort } from "./e2eSession";
+import { tempFolder } from "../../tools/tempFolder.ts";
 
 const BUILD = "dist/frontend";
 export const versionsPort = e2ePort + 2;
@@ -58,7 +58,7 @@ const olderWorker = async (dir: string, legacy?: LegacyKind): Promise<string> =>
 };
 
 const olderBuild = async (legacy?: LegacyKind): Promise<string> => {
-  const dir = await mkdtemp(join(tmpdir(), "ferrebress-older-"));
+  const dir = tempFolder();
   await cp(BUILD, dir, { recursive: true, filter: (from) => !from.endsWith(".br") });
   for (const file of (await textFiles(dir)).filter((name) => name !== "sw.js")) {
     const older = renamed(await readFile(join(dir, file), "utf8"));
@@ -82,6 +82,10 @@ export interface VersionsServer {
   publish: () => void;
   // How long its pages take to answer, as with a bad signal.
   slowPages: (ms: number) => void;
+  // From now on its hashed files are another text, which the browser is told to keep for a year, or the right ones again.
+  breakFiles: (isBroken: boolean) => void;
+  // The files it was asked for since the last time it said.
+  takeAsked: () => string[];
   close: () => Promise<void>;
 }
 
@@ -100,33 +104,40 @@ const toApi = (from: IncomingMessage, to: ServerResponse): void => {
   from.pipe(call);
 };
 
+const headersOf = (file: string): Record<string, string> => ({
+  "Content-Type": types[extname(file)] ?? "application/octet-stream",
+});
+
+const sendFile = async (to: ServerResponse, file: string): Promise<void> => {
+  const body = await readFile(file).catch(() => null);
+  if (!body) return void to.writeHead(404).end();
+  to.writeHead(200, { ...frameHeaders, ...headersOf(file) }).end(body);
+};
+
+const sendBroken = (to: ServerResponse, file: string): void => {
+  const forAYear = { "Cache-Control": "public, max-age=31536000, immutable" };
+  to.writeHead(200, { ...headersOf(file), ...forAYear }).end("/* broken */");
+};
+
 export const versionsServer = async ({ legacy }: { legacy?: LegacyKind } = {}): Promise<VersionsServer> => {
   const older = await olderBuild(legacy);
-  let root = older;
-  let pageMs = 0;
+  const now = { root: older, pageMs: 0, isBroken: false, asked: [] as string[] };
   const server = createServer((from, to) => {
-    const path = new URL(from.url ?? "/", "http://localhost").pathname;
+    const path = new URL(String(from.url), "http://localhost").pathname;
     if (path.startsWith("/api/")) return toApi(from, to);
-    const isFile = extname(path) !== "";
-    const file = join(root, isFile ? path : "index.html");
-    const answer = (): void =>
-      void readFile(file).then(
-        (body) => {
-          to.writeHead(200, {
-            ...frameHeaders,
-            "Content-Type": types[extname(file)] ?? "application/octet-stream",
-          });
-          to.end(body);
-        },
-        () => to.writeHead(404).end(),
-      );
-    setTimeout(answer, isFile ? 0 : pageMs);
+    now.asked.push(path);
+    if (now.isBroken && path.startsWith("/assets/")) return sendBroken(to, path);
+    if (extname(path) !== "") return void sendFile(to, join(now.root, path));
+    const page = join(now.root, "index.html");
+    setTimeout(() => void sendFile(to, page), now.pageMs);
   });
   await new Promise<void>((done) => server.listen(versionsPort, done));
   return {
     origin: `http://localhost:${versionsPort}`,
-    publish: () => void (root = BUILD),
-    slowPages: (ms) => void (pageMs = ms),
+    publish: () => void (now.root = BUILD),
+    slowPages: (ms) => void (now.pageMs = ms),
+    breakFiles: (isBroken) => void (now.isBroken = isBroken),
+    takeAsked: () => now.asked.splice(0),
     close: async () => {
       server.closeAllConnections();
       await new Promise((done) => server.close(done));

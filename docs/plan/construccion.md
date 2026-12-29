@@ -3635,7 +3635,7 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 
 #### Etapa 1 — El recibo
 
-**RS1 · Las cuentas** (RF-RS-09, RF-RS-17, RF-RS-33, RF-RS-54; ADR-0061 §1 y §2) — M · pendiente
+**RS1 · Las cuentas** (RF-RS-09, RF-RS-17, RF-RS-33, RF-RS-54; ADR-0061 §1 y §2) — M · hecha
 - **Depende de:** —
 - **Lee:** ADR-0061 §1 y §2, ADR-0023, ADR-0055 §1 y §3; [analisis/recibos-de-sueldo.md](../analisis/recibos-de-sueldo.md) §4.
 - **Dueña de:** `src/modules/payslip/` con su README, su lugar en ESLint y en la cobertura; en `shared/`, multiplicar y
@@ -3643,35 +3643,35 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **Pruebas:** los totales del caso a mano y del ejemplo publicado, escritos renglón por renglón; bruto − descuentos = neto y
   bruto + contribuciones = costo con miles de recibos al azar; letras de 0, 1, 21, 1.000, 1.000.000 y centavos.
 
-**RS2 · Lo que cobra** (RF-RS-04, RF-RS-14, RF-RS-16, RF-RS-20, RF-RS-23; ADR-0061 §2) — L · pendiente
+**RS2 · Lo que cobra** (RF-RS-04, RF-RS-14, RF-RS-16, RF-RS-20, RF-RS-23; ADR-0061 §2) — L · hecha
 - **Depende de:** RS1.
 - **Lee:** el análisis §3 y §6; el acuerdo y la escala que cita.
-- **Dueña de:** las cinco formas de cuenta, los valores con fecha, el paquete `commerce-130-75` (escala, categorías con sus
+- **Dueña de:** las cinco formas de cuenta, los valores con fecha, el paquete del convenio (`commerce*.ts`: escala, categorías con sus
   tareas y conceptos) y básico, no remunerativo, antigüedad, asistencia, horas extra, feriado, falta, licencia paga,
   jornada parcial e ingreso o salida a mitad de mes. **La falta baja también lo no remunerativo**, salvo que el contador diga
   otra cosa.
 - **Pruebas:** un caso a mano por concepto y sus bordes: 9 y 10 años, una y dos faltas, medio día, ingreso el 31, febrero, el
   mes en que cumple años de antigüedad. Un valor que no cubre el mes da «falta», nunca cero.
 
-**RS3 · Descuentos y contribuciones** (RF-RS-04, RF-RS-14, RF-RS-18, RF-RS-19; ADR-0061 §2) — L · pendiente
+**RS3 · Descuentos y contribuciones** (RF-RS-04, RF-RS-14, RF-RS-22, RF-RS-32; ADR-0061 §2) — L · hecha
 - **Depende de:** RS2.
 - **Dueña de:** los aportes del empleado, los del convenio, las contribuciones y los seguros, con mínimo y tope; los grupos
-  del gráfico; el aviso de Ganancias y el de descuentos altos.
+  del gráfico.
 - **Pruebas:** el caso a mano de punta a punta; **el ejemplo publicado, al centavo**; bajo el mínimo, sobre el tope, jornada
   parcial con la obra social de jornada completa.
 
-**RS4 · El sueldo acordado y las correcciones** (RF-RS-26, RF-RS-57 a RF-RS-59; ADR-0061 §2) — M · pendiente
+**RS4 · El sueldo acordado y las correcciones** (RF-RS-18, RF-RS-19, RF-RS-26, RF-RS-57 a RF-RS-59; ADR-0061 §2) — M · hecha
 - **Depende de:** RS3.
 - **Dueña de:** de en mano a bruto, la diferencia con el convenio y qué pasa cuando sube la escala; corregir un renglón y
-  arrastrar lo que depende de él.
+  arrastrar lo que depende de él; el renglón que pone el contador, el aviso de Ganancias y el de descuentos altos.
 - **Pruebas:** ida y vuelta con miles de importes inventados: exacto, o un centavo de más; igual, menor y apenas mayor que el
   mínimo; la escala que absorbe una parte o todo.
 
-**RS5 · El PDF y el logo** (RF-RS-07, RF-RS-32 a RF-RS-35; RNF-30; ADR-0061 §5 y §6; Constitución 8.6) — L · pendiente
+**RS5 · El PDF y el logo** (RF-RS-07, RF-RS-32 a RF-RS-35; RNF-30; ADR-0061 §5 y §6; Constitución 8.6) — L · hecha
 - **Depende de:** RS1.
 - **Dueña de:** `renderPayslip` en `server/`, la letra en TTF, `pdfkit` y sus licencias en `TERCEROS.md`, y las revisiones
   del logo. La librería nueva se nombra en el PR.
-- **Pruebas:** comparación de imagen con los tres aprobados; acentos y letras incluidas; un nombre muy largo; más renglones de
+- **Pruebas:** comparación trazo por trazo con los tres aprobados; acentos y letras incluidas; un nombre muy largo; más renglones de
   los que entran; dos corridas iguales; un PNG que miente sus medidas, cortado o enorme. Tiempo medido en la VPS.
 
 **RS6 · Lo que completa el contador** (RF-RS-20 a RF-RS-22, RF-RS-60 a RF-RS-63; ADR-0061 §3) — L · pendiente

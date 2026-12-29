@@ -1,5 +1,4 @@
 // A start task that fails goes to Anomalías (RF-AN-05, ADR-0041 §2, ADR-0052 §4), before and after listening.
-import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -7,12 +6,13 @@ import { openDatabase } from "@backend/db/dialect";
 import { storedFailures } from "./failuresFixtures";
 import type { FeatureModules } from "./featureModules";
 import { startServer } from "./startServer";
+import { tempFolder } from "./tempFolder";
 
 const configOf = (dbFile: string) => ({
   ...{ host: "127.0.0.1", port: 0, socket: undefined, dbFile },
   ...{ staticDir: tmpdir(), version: "abc123" },
 });
-const dataFile = (): string => join(mkdtempSync(join(tmpdir(), "ferrebress-")), "data", "ferrebress.db");
+const dataFile = (): string => join(tempFolder(), "data", "ferrebress.db");
 
 const modulesWith = (onStart: FeatureModules["onStart"]): FeatureModules => ({
   ...{ routes: {}, publicRoutes: {} },

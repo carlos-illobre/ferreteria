@@ -19,6 +19,7 @@ export const writeCatalog = async (changes: CatalogChanges, isFull: boolean): Pr
     databaseId: changes.databaseId,
     version: changes.version,
     rows: isFull ? changes.rows : mergeRows(stored.rows, changes),
+    bestSellers: changes.bestSellers ?? stored.bestSellers,
   };
 };
 

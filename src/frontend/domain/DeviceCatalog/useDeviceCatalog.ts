@@ -4,11 +4,13 @@ import { useEffect } from "preact/hooks";
 import type { CatalogRow } from "@shared/catalog/types";
 import type { CatalogPrep } from "../ProductFinder/catalogPrep";
 import { onCatalogChanged } from "./catalogApi";
-import { catalogPrep, deviceRows, syncCatalog } from "./deviceCatalog";
+import { catalogPrep, deviceRows, salesRanks, syncCatalog } from "./deviceCatalog";
 
 export interface DeviceCatalog {
   products: CatalogRow[];
   prep: CatalogPrep | null;
+  // RF-VE-14: the place of each product among the best sellers.
+  ranks: ReadonlyMap<string, number>;
 }
 
 const syncIfSeen = (): void => {
@@ -25,5 +27,5 @@ export const useDeviceCatalog = (): DeviceCatalog => {
       document.removeEventListener("visibilitychange", syncIfSeen);
     };
   }, []);
-  return { products: deviceRows.value, prep: catalogPrep.value };
+  return { products: deviceRows.value, prep: catalogPrep.value, ranks: salesRanks.value };
 };

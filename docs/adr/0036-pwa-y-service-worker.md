@@ -59,8 +59,9 @@ desarrollo aparte después del MVP (`vision.md`) y puede reemplazar este *servic
      CSP entre ellos: `tools/vite/frameHeaders.ts`; una prueba exige que sean los de `deploy/site.caddy`). La excepción son
      los scripts que el navegador bajó de su propia dirección y con su tipo, que se responden como se guardaron: rehechos, el
      navegador los compila de nuevo en cada apertura. Con los bytes revisados, ningún otro encabezado cambia lo que hacen.
-   - **Si no coincide o falta**, se pide a la red. Sin red no se sirve nunca: la aplicación no abre. Al instalarse, el
-     navegador rechaza lo que no coincida (`integrity`).
+   - **Si no coincide o falta**, se pide a la red. Sin red no se sirve nunca: la aplicación no abre. Lo que llega de la red
+     también tiene que coincidir (`integrity`), al instalarse y después; si no coincide, se pide una sola vez más sin pasar
+     por la caché del navegador, que puede tener guardado por un año un archivo equivocado.
    - **Se repone solo al abrir con conexión:** la página que se abre viene de la red, así que la guardada se revisa aparte en
      cada apertura, cuando la respuesta ya salió: la apertura no la espera. Si esa página o cualquier otro archivo está mal,
      se revisan todos y se vuelven a guardar los que hagan falta, también los que ninguna pantalla pidió: así la próxima
