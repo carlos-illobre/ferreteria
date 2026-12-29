@@ -1,9 +1,10 @@
-// CU-19 RF-US-15 RF-US-16 RF-US-17 RF-US-25 RF-US-26 RF-US-27
+// CU-19 RF-US-15 RF-US-16 RF-US-17 RF-US-25 RF-US-26 RF-US-27 RF-GE-13
 import type { JSX } from "preact";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { useViewport } from "@modules/ui-kit/client/ui/index";
 import { getRolesData } from "./api";
 import { DeleteRoleDialog } from "./components/DeleteRoleDialog";
+import { LeaveRoleDialog } from "./components/LeaveRoleDialog";
 import { RolesDesktop } from "./components/RolesDesktop";
 import { RolesPhone } from "./components/RolesPhone";
 import { createRoles } from "./createRoles";
@@ -24,6 +25,7 @@ export const RolesScreen = (): JSX.Element | null => {
     <RolesContext.Provider value={store}>
       {isPhone ? <RolesPhone /> : <RolesDesktop />}
       <DeleteRoleDialog />
+      <LeaveRoleDialog />
     </RolesContext.Provider>
   );
 };

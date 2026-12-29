@@ -16,7 +16,7 @@ const FirstRole = (): JSX.Element => {
     <Empty icon="key-round" title="Todavía no hay roles del negocio" class={styles.first}>
       <p class={text.quiet}>
         Armá uno por cada tarea, por ejemplo «Mostrador» para vender y cobrar, y dáselo a cada persona en
-        Administración.
+        Administración, pestaña General.
       </p>
       {!isPhone && (
         <Button variant="soft" icon="plus" data-shortcut="roles.new" onClick={store.startNew}>
@@ -43,7 +43,7 @@ export const RoleList = ({ class: className }: { class?: string | undefined }): 
   const listed = store.listed.value;
   const isOnlyFixed = listed.every((role) => role.fixed);
   const open = (id: string): void => {
-    store.open(id);
+    store.choose(id);
     if (isPhone) store.isPageOpen.value = true;
   };
   return (

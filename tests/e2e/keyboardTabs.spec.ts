@@ -1,10 +1,11 @@
 // RF-TE-04, RF-TE-05, CU-24: the tabs inside a screen or a card, walked with the arrows as the section's are.
 import { expect, type Page, test } from "@playwright/test";
 import { goTo, marked, press, write } from "./keyboardSteps";
+import { e2eIssuerToken } from "./e2eSession";
 import { signedIn } from "./signedIn";
 
-const open = async (page: Page, path: string): Promise<void> => {
-  await signedIn(page, path);
+const open = async (page: Page, path: string, token?: string): Promise<void> => {
+  await signedIn(page, path, token);
   await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
   await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
 };
@@ -56,6 +57,30 @@ test("Productos, a tab of its section with filters: the two levels, the rows and
   await expect(marked(page)).toHaveText(filter);
   await press(page, "ArrowLeft");
   await expect(marked(page)).toHaveText(tab);
+});
+
+test("Costos: the section's tabs and, under them, the ones of Recibos de sueldo", async ({ page }) => {
+  await open(page, "/expenses", e2eIssuerToken);
+  await press(page, "Alt+0");
+  await walk(page, [
+    ["ArrowRight", "Costos fijos"],
+    ["ArrowRight", "Recibos de sueldo"],
+  ]);
+  await press(page, "Enter");
+  await expect(page).toHaveURL(/\/payslips$/);
+  // The amounts start hidden, however it was opened (RF-RS-47).
+  await expect(page.getByRole("button", { name: "Mostrar los importes" })).toBeVisible();
+  await press(page, "Escape", "Alt+0");
+  await walk(page, [
+    ["ArrowRight", "Recibos de sueldo"],
+    ["ArrowDown", "Recibos"],
+    ["ArrowRight", "Empleados"],
+    ["ArrowUp", "Recibos de sueldo"],
+    ["ArrowDown", "Recibos"],
+    ["ArrowRight", "Empleados"],
+  ]);
+  await press(page, "Enter");
+  await expect(page).toHaveURL(/\/employees$/);
 });
 
 test("Cliente: «Lo que debe» and «Pagos», with nothing marked before", async ({ page }) => {

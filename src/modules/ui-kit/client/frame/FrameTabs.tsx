@@ -29,7 +29,7 @@ const Row = ({ parts, screenId, tabId, tabs, before }: RowProps): JSX.Element =>
     if (first !== screenId) go(first);
   };
   return (
-    <div ref={strip} class={styles.strip} role="tablist">
+    <div ref={strip} class={styles.strip} role="tablist" data-tabs>
       {tabs.map((tab, index) => (
         <button
           key={tab.id}
@@ -57,7 +57,7 @@ export const FrameTabs = (props: FrameTabsProps): JSX.Element | null => {
   const look = useViewport().isPhone.value ? styles.phone : styles.desktop;
   if (!outer) return null;
   return (
-    <nav class={`${styles.tabs} ${look}`} data-frame-tabs data-tabs>
+    <nav class={`${styles.tabs} ${look}`} data-frame-tabs>
       <Row {...props} tabs={outer} before={0} />
       {inner && <Row {...props} tabs={inner} before={outer.length} />}
     </nav>

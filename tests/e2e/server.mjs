@@ -157,7 +157,8 @@ const ownRoles = [
   { n: 21, name: "Contador", permissions: ["payroll.review"], token: E2E_ACCOUNTANT_TOKEN },
   {
     ...{ n: 22, name: "Emite sueldos", token: E2E_ISSUER_TOKEN, isConfirmed: true },
-    permissions: ["payroll.review", "payroll.manage", "payroll.issue"],
+    // With the fixed costs too: Costos shows both tabs and, under them, the ones of Recibos de sueldo (keyboardTabs).
+    permissions: ["payroll.review", "payroll.manage", "payroll.issue", "expenses.manage"],
   },
 ];
 for (const { n, name, permissions, token, isConfirmed } of ownRoles) {
