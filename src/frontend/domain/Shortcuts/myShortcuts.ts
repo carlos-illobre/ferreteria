@@ -20,7 +20,45 @@ export const keepShortcuts = (choices: Choice[]): void => {
   localValue.write(KEY, JSON.stringify(choices));
 };
 
+// The changes made on this page, and the last of them the server has: until it has them all, what the person sees is newer
+// than anything it may answer.
+let changes = 0;
+let saved = 0;
+
+export const changeShortcuts = (choices: Choice[]): void => {
+  changes += 1;
+  keepShortcuts(choices);
+};
+
+// One save after the other, each of the whole list as it is when its turn comes: none arrives over a later one.
+let turn: Promise<unknown> = Promise.resolve();
+export const saveChanges = (save: (choices: Choice[]) => Promise<unknown>): Promise<void> => {
+  const send = async (): Promise<void> => {
+    const sent = changes;
+    await save(myShortcuts.peek());
+    saved = Math.max(saved, sent);
+  };
+  const own = turn.then(send);
+  turn = own.catch(() => undefined);
+  return own;
+};
+
+// What the server has, unless the person changed something since it was asked or before without saving it. isTheirs: whether
+// it is still the same person's.
+export const takeShortcuts = async (
+  ask: () => Promise<{ choices: Choice[] }>,
+  isTheirs = (): boolean => true,
+): Promise<void> => {
+  const before = changes;
+  const isSaved = saved === changes;
+  const { choices } = await ask();
+  if (isSaved && before === changes && isTheirs()) keepShortcuts(choices);
+};
+
 export const forgetShortcuts = (): void => {
+  // What was on its way is nobody's.
+  changes += 1;
+  saved = changes;
   use([]);
   localValue.write(KEY, null);
 };
