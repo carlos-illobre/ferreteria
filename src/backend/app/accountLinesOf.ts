@@ -7,9 +7,10 @@ import { accountLineOf } from "./accountLineOf";
 import type { OpenSale } from "./openSales";
 import { saleOwed } from "./saleOwed";
 
-export const accountLinesOf = (sales: OpenSale[], products: AccountProduct[]): AccountOwed => {
-  const byId = new Map(products.map((product) => [product.id, product]));
-  const productOf = (id: string): AccountProduct => byId.get(id) as AccountProduct;
+export const accountLinesOf = (
+  sales: OpenSale[],
+  products: ReadonlyMap<string, AccountProduct>,
+): AccountOwed => {
   const paidInPart: Record<string, number> = {};
   for (const sale of sales.filter(({ paid }) => paid > 0)) {
     const date = dayMonth(sale.day);
@@ -17,6 +18,8 @@ export const accountLinesOf = (sales: OpenSale[], products: AccountProduct[]): A
   }
   const lines = [...sales]
     .reverse()
-    .flatMap((sale) => sale.lines.map((line) => accountLineOf(sale, line, productOf(line.productId))));
+    .flatMap((sale) =>
+      sale.lines.map((line) => accountLineOf(sale, line, products.get(line.productId) as AccountProduct)),
+    );
   return { lines, paidInPart };
 };
