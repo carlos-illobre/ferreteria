@@ -75,6 +75,9 @@ export const securityLimits = {
   sheetCellLetters: 1000,
   // RNF-30, RF-VP-25: products of a row of a sheet that is opened to be seen, side by side.
   sheetRowProducts: 10,
+  // RNF-20, RF-VP-09: rows over the header of a sheet that is opened to be seen: they are all drawn, over the ones that
+  // scroll. A header further down is not known.
+  sheetRowsOverHead: 50,
   // RNF-30: sheets one account may have waiting to be read, over all its devices: they are read one at a time, so nobody
   // keeps the rest waiting behind theirs.
   sheetsPerAccount: 3,

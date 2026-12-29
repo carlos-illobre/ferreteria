@@ -1,0 +1,47 @@
+/* CU-27: the search over a sheet; on the phone, what it found goes under the field. */
+@layer components {
+  .find {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+  }
+  .field {
+    flex: 1;
+    min-width: 0;
+  }
+  .steps {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .count {
+    min-width: 76px;
+    text-align: right;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .isNone {
+    color: var(--text-2);
+  }
+  .only {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    font-size: 14px;
+    font-weight: 650;
+  }
+  @media (max-width: 899px) {
+    .find {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .count {
+      flex: 1;
+      text-align: left;
+    }
+  }
+}

@@ -391,6 +391,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Revisar precios (antes de cobrar) / Precio que cambió | `checkPrices` / `newPrices` (`price_changed`) |
 | Lo que forma el precio | `PriceFacts` |
 | Debajo del costo | `isBelowCost` / anomaly `belowCost` |
+| Descuento del proveedor lejos del habitual | `usualDiscount` / anomaly `supplierDiscount` |
 | El precio cambió mientras se cobraba | anomaly `priceChangedAtCharge` |
 | Venta diferida (en papel) | paper sale (`sale.is_paper`) |
 | Renglón (de venta/pedido) | line |

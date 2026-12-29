@@ -5,6 +5,7 @@ import * as v from "valibot";
 import { declareKind } from "@modules/anomalies/shared/declareKind";
 import { businessKind } from "./businessKind";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
+import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 
 export const saleAnomalyKinds = {
   // RF-PR-10: a manual price far from the suggested one; the deviation in %, negative below it.
@@ -20,13 +21,22 @@ export const saleAnomalyKinds = {
     title: "Precio manual lejos del sugerido",
     text: (data) => `Cobrado ${formatMoney(data.manualPrice)}, sugerido ${formatMoney(data.suggested)}`,
   }),
-  // Sold below cost; the cost with VAT (ADR-0039 §2).
+  // Sold below cost, or for nothing; the cost, with the usual discount at most, with VAT (ADR-0039 §2).
   belowCost: declareKind({
     ...businessKind,
     id: "belowCost",
     data: v.object({ productId: v.string(), unitPrice: v.number(), cost: v.number() }),
     title: "Venta por debajo del costo",
     text: ({ unitPrice, cost }) => `Cobrado ${formatMoney(unitPrice)}, costo ${formatMoney(cost)}`,
+  }),
+  // RF-PR-14: the supplier's discount used in a line, far from the usual one; both in %.
+  supplierDiscount: declareKind({
+    ...businessKind,
+    id: "supplierDiscount",
+    data: v.object({ productId: v.string(), discount: v.number(), usual: v.number() }),
+    title: "Descuento del proveedor lejos del habitual",
+    text: ({ discount, usual }) =>
+      `Se usó ${formatPercent(discount)}, el habitual es ${formatPercent(usual)}`,
   }),
   // RF-PR-13: a list changed a price in the seconds the charge waits for «Deshacer»; charged at the price shown.
   priceChangedAtCharge: declareKind({
