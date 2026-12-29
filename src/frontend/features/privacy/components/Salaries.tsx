@@ -25,9 +25,9 @@ export const Salaries = (): JSX.Element | null =>
         </li>
       </ul>
       <p>
-        Sirven para hacer tus recibos, dártelos y guardarlos. Los ven solo las personas que elige el
-        responsable del negocio, por ejemplo el contador. También van en las copias de seguridad. Si alguien
-        descarga un recibo, ese archivo queda en su dispositivo.
+        Sirven para hacer tus recibos, dártelos y guardarlos. Los ven solo las personas a las que el
+        SuperAdministrador les dio permiso, por ejemplo el contador. También van en las copias de seguridad.
+        Si alguien descarga un recibo, ese archivo queda en su dispositivo.
       </p>
       <p>
         Si te lo mandamos por correo, sale desde el Gmail del negocio y lo transporta Google. El archivo se
