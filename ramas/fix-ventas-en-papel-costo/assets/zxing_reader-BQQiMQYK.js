@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-ventas-en-papel-costo/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
