@@ -2,6 +2,7 @@
 import * as v from "valibot";
 import { centsSchema, countSchema, daySchema, rateSchema, someCentsSchema } from "./amountSchemas";
 import { categories } from "./commerceScale";
+import { shownText } from "./shownText";
 
 export type OwnerKind = "agreement" | "business" | "employee";
 
@@ -54,7 +55,7 @@ export const settings = {
   dressesWindows: setting("employee", v.boolean()),
   drivesFar: setting("employee", v.boolean()),
   // As the receipt names it; null, only «Obra social».
-  healthInsurer: setting("employee", v.nullable(v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(40)))),
+  healthInsurer: setting("employee", v.nullable(shownText(40))),
   // Whether it has a MiPyME certificate in force, and how many people it employs.
   certificate: setting("business", v.boolean()),
   payroll: setting("business", countSchema(10_000)),

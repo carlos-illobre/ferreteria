@@ -5,15 +5,15 @@ import { centsSchema, monthSchema, someCentsSchema } from "./amountSchemas";
 import { categories, fixedSums, scaleMonths, scaleSource } from "./commerceScale";
 import { taskValues } from "./commerceTasks";
 import type { DatedValue, Month, Values } from "./monthTypes";
+import { shownText } from "./shownText";
 
 const mostMonths = 24;
-const text = (most: number) => v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(most));
 const months = (cents: typeof centsSchema) => v.pipe(v.array(cents), v.minLength(1), v.maxLength(mostMonths));
 
 const shape = v.strictObject({
   // «Acuerdo del 27/10/2026».
-  name: text(80),
-  source: text(300),
+  name: shownText(80),
+  source: shownText(300),
   // The first month; the amounts are one for each month from it on.
   from: monthSchema,
   basics: v.strictObject(Object.fromEntries(categories.map(({ id }) => [id, months(someCentsSchema)]))),

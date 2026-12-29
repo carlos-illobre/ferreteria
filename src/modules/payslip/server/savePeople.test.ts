@@ -102,6 +102,12 @@ describe("an employee", () => {
     expect(await refusal(change({ businessId: "other" }))).toBe("409 payslip_month_issued");
     expect(await change({ name: "Ejemplo, Ana María", leftOn: "2027-01-31" })).toBe(2);
     expect(await change({ leftOn: null }, 2)).toBe(3);
+    // One stored inside an issued month neither moves nor goes away (auditor N3).
+    await db.updateTable("payslip_employee").set({ left_on: "2027-01-15" }).execute();
+    for (const leftOn of [null, "2027-01-31", "2027-03-01"]) {
+      expect(await refusal(change({ leftOn }, 3))).toBe("409 payslip_month_issued");
+    }
+    expect(await change({ leftOn: "2027-01-15", file: "9" }, 3)).toBe(4);
     // Somebody new has nothing issued.
     const newcomer = { ...employee, taxId: "20-00000002-8", startedOn: "2027-01-10" };
     const add = inWrite(db, (write) =>

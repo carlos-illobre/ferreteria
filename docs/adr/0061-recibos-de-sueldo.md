@@ -75,7 +75,8 @@ src/modules/payslip/
 - Un mes lee el dato que empieza más cerca de él, no el último escrito. Si ese terminó, falta: no vuelve uno más viejo. Vale también
   para la escala.
 - **Lo confirmado para otra cosa se vuelve a preguntar:** el reparto de las contribuciones, si cambia el certificado MiPyME; el
-  adicional voluntario, si cambia el sueldo acordado. El importe del voluntario se guarda: ni otra escala ni otro mes lo mueven.
+  adicional voluntario, si cambia el sueldo acordado. El importe del voluntario se guarda: ni otra escala ni otro mes lo mueven. Al
+  guardarlo, el servidor lo vuelve a calcular, con todo lo que lo mueve ya confirmado, y rechaza otro número.
 - **Hasta el último mes emitido no cambia nada** de lo que leyó un recibo: ni un dato, ni la escala, ni el ingreso o el comercio del
   empleado. Para un dato del comercio o del convenio cuentan los recibos de todos.
 - **La escala** es del convenio, con todos sus meses, y se confirma entera (`payslip_scale`). Sin escala para el mes, falta (RF-RS-22).

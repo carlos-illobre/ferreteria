@@ -2,13 +2,14 @@
 // Its answer is the new version.
 import * as v from "valibot";
 import { monthSchema } from "../shared/amountSchemas";
-import { settings, type SettingId } from "../shared/settings";
+import { type Contents, settings, type SettingId } from "../shared/settings";
 import { type Proposal, proposeSetting } from "../shared/settingProposals";
 import { readerFor } from "../shared/settingReader";
 import { checked } from "./checked";
 import { payslipRefusals } from "./payslipRefusals";
 import { type OpenMonths, requireOpen } from "./requireOpen";
 import type { PayslipWrite } from "./payslipWrite";
+import { requireExtra } from "./requireExtra";
 import { rowsOf } from "./rowsOf";
 import { agreementId } from "./tables";
 
@@ -68,6 +69,14 @@ const requireSeen = async (
   if (row.version !== seen) throw payslipRefusals.changed();
 };
 
+const checkKind = async (
+  write: PayslipWrite,
+  { ownerId: employeeId, from }: SettingChange,
+  kind: Contents["agreedKind"],
+): Promise<void> => {
+  if (kind.kind === "voluntary") await requireExtra(write, { employeeId, from }, kind);
+};
+
 export const saveSetting = async (
   write: PayslipWrite,
   asked: unknown,
@@ -78,7 +87,9 @@ export const saveSetting = async (
   await requireOwner(write, change);
   requireOpen(from, openFrom);
   await requireSeen(write, change);
-  const content = JSON.stringify(checked(settings[setting].schema, change.content));
+  const given = checked(settings[setting].schema, change.content);
+  if (setting === "agreedKind") await checkKind(write, change, given as Contents["agreedKind"]);
+  const content = JSON.stringify(given);
   const { until, source } = await confirmedProposal(write, change, content);
   // The bases are of one month (RF-RS-22).
   const end = setting === "bases" ? from : (change.until ?? until);

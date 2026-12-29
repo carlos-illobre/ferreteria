@@ -2,7 +2,7 @@
 import { calculate } from "./calculate";
 import { daysWorked } from "./daysWorked";
 import type { BaseRules, MonthFacts } from "./monthTypes";
-import { type AgreedPart, lackedBy } from "./agreedPart";
+import { type AgreedPart, lackedBy, usualOf } from "./agreedPart";
 import { readerFor, type SettingReader, type SettingState } from "./settingReader";
 import { type SettingId, settingIds } from "./settings";
 import type { PayrollRecord } from "./settledRows";
@@ -35,9 +35,9 @@ const baseIds = new Set(["leastBase", "greatestBase"]);
 
 // Close to a base that is only proposed, or whose month nobody loaded, that base matters and has to be confirmed; also when it was
 // needed to know what is added to the scale.
-const isNearBases = ({ facts, agreed }: Worked): boolean => {
+const isNearIn = (facts: MonthFacts): boolean => {
   const { lines, missing } = calculate(facts);
-  if ([...(missing ?? []), ...lackedBy(agreed)].some((id) => baseIds.has(id))) return true;
+  if (missing?.some((id) => baseIds.has(id))) return true;
   const days = daysWorked(facts.month, facts.employment, facts.partialMonth);
   const bases = new Map(lines?.map(({ id, base }) => [id, base]));
   return facts.concepts.some(({ id, form }) => {
@@ -46,6 +46,9 @@ const isNearBases = ({ facts, agreed }: Worked): boolean => {
     return rules !== undefined && base !== undefined && isNear(base, { ...rules, days }, facts);
   });
 };
+
+const isNearBases = ({ facts, agreed }: Worked): boolean =>
+  lackedBy(agreed).some((id) => baseIds.has(id)) || [facts, ...usualOf(agreed)].some(isNearIn);
 
 // Some data are asked only when they are needed.
 const conditions: Partial<Record<SettingId, (read: SettingReader, worked: Worked) => boolean>> = {

@@ -54,13 +54,13 @@ export const recordWith = (
   };
 };
 
-const news: MonthNews = {
+export const noNews: MonthNews = {
   ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
 };
 export const settleWith = (record: PayrollRecord, asked: Partial<AskedMonth>): SettledMonth =>
-  settleMonth(record, { month: december, news, ...asked });
+  settleMonth(record, { month: december, news: noNews, ...asked });
 export const settle = (record: PayrollRecord, month: Month = december): SettledMonth =>
-  settleMonth(record, { month, news });
+  settleMonth(record, { month, news: noNews });
 export const pendingOf = (record: PayrollRecord, month?: Month): string[] =>
   settle(record, month).pending.map(({ setting, state }) => `${setting}: ${state}`);
 export const totalsIn = (record: PayrollRecord, month?: Month): ReturnType<typeof totalsOf> =>

@@ -1,7 +1,7 @@
 // RF-RS-20 RF-RS-22: the least and the greatest base are asked for only when they matter.
 import { describe, expect, it } from "vitest";
 import { calculate } from "./calculate";
-import { december, pendingOf, recordWith, rowOf, settle } from "./settledFixtures";
+import { december, pendingOf, recordWith, rowOf, settle, noNews, settleWith } from "./settledFixtures";
 import type { PayrollRecord, SettingRow } from "./settledRows";
 
 describe("settleMonth: the bases", () => {
@@ -23,13 +23,11 @@ describe("settleMonth: the bases", () => {
   });
 
   it("RF-RS-22: worked in part, near the greatest base in proportion to its days (auditor G1)", () => {
+    const pay = { as: "gross", cents: 650_000_000 } as const;
     const half = (choice: boolean): PayrollRecord => ({
       ...recordWith(
         [
-          ...[
-            rowOf("agreedPay", { as: "gross", cents: 650_000_000 }),
-            rowOf("agreedKind", { kind: "onAccount" }),
-          ],
+          ...[rowOf("agreedPay", pay), rowOf("agreedKind", { kind: "voluntary", extra: 450_000_000, pay })],
           ...[rowOf("incomeTaxFrom", 9_000_000_000), rowOf("choice.isCapByDays", choice)],
         ],
         ["bases"],
@@ -38,6 +36,25 @@ describe("settleMonth: the bases", () => {
     });
     expect(pendingOf(half(true))).toEqual(["bases: proposed"]);
     expect(pendingOf(half(false))).toEqual([]);
+    // The month after, with nobody's base loaded for it.
+    expect(pendingOf(half(false), "2027-01")).toEqual(["bases: missing"]);
+  });
+
+  it("RF-RS-22: on account, a base near in the usual month counts in one with absences or started late (auditor N1)", () => {
+    const rich = recordWith(
+      [
+        ...[
+          rowOf("agreedPay", { as: "net", cents: 460_000_000 }),
+          rowOf("agreedKind", { kind: "onAccount" }),
+        ],
+        rowOf("incomeTaxFrom", 9_000_000_000),
+      ],
+      ["bases"],
+    );
+    const { pending } = settleWith(rich, { news: { ...noNews, absences: 8 } });
+    expect(pending).toMatchObject([{ setting: "bases", state: "proposed" }]);
+    const late = { ...rich, employee: { startedOn: "2026-12-27", leftOn: null } };
+    expect(pendingOf(late)).toEqual(["bases: proposed"]);
   });
 
   it("RF-RS-22: part time, near the least base, also what the business pays", () => {

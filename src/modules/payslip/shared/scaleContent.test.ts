@@ -20,5 +20,7 @@ describe("scaleSchema", () => {
     expect(takes({ raise: [1] })).toBe(false);
     expect(takes({ from: "2026-13" })).toBe(false);
     expect(takes({ name: "" })).toBe(false);
+    expect(takes({ name: "Acuerdo\u202E 2026" })).toBe(false);
+    expect(takes({ source: "https://ejemplo.com/\u0007" })).toBe(false);
   });
 });

@@ -2,17 +2,8 @@
 import * as v from "valibot";
 import { daySchema } from "./amountSchemas";
 import { isTaxId } from "./isTaxId";
+import { shownText as text } from "./shownText";
 
-// Neither control characters nor the ones that hide or turn the text around: a receipt is printed and signed.
-const hidden = /[\p{Cc}\p{Cf}]/u;
-const text = (most: number): v.GenericSchema<string> =>
-  v.pipe(
-    v.string(),
-    v.trim(),
-    v.nonEmpty(),
-    v.maxLength(most),
-    v.check((words) => !hidden.test(words)),
-  );
 const dashed = (taxId: string): string => taxId.replace(/^(\d{2})(\d{8})(\d)$/, "$1-$2-$3");
 const taxId = v.pipe(v.string(), v.check(isTaxId), v.transform(dashed));
 // A person's, not a company's.

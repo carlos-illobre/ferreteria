@@ -26,11 +26,13 @@ const dayBefore = (month: Month): string =>
 
 type Kept = Pick<PayslipTables["payslip_employee"], "business_id" | "started_on" | "left_on">;
 
-// With receipts issued, neither the first day nor the business change, and nobody leaves before the end of the last one.
+// With receipts issued, neither the first day nor the business change, nor a leaving day inside the months issued: neither to one
+// nor from one.
 const isAllowed = (stored: Kept, data: EmployeeData, openFrom: Month): boolean => {
   const { businessId, startedOn, leftOn } = data;
   const isSame = stored.business_id === businessId && stored.started_on === startedOn;
-  return isSame && (leftOn === stored.left_on || (leftOn ?? openFrom) >= dayBefore(openFrom));
+  const isOpen = (day: string | null): boolean => day === null || day >= dayBefore(openFrom);
+  return isSame && (leftOn === stored.left_on || [leftOn, stored.left_on].every(isOpen));
 };
 
 const requireSame = async (
