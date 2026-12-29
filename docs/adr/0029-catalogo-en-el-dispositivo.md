@@ -22,6 +22,11 @@ precio al instante con los datos del producto. Lo usan Vender, Productos, Invent
    texto de búsqueda normalizado, nombre, marca, presentación, proveedor, código, códigos de barras,
    precio de lista, IVA, unidad y paso, stock e «inventariado», estado, último %, descuento del último
    pedido y hash de la foto. La ficha completa (historial, etc.) se pide al abrirla.
+   Las mismas filas se guardan también **juntas en una sola pieza comprimida**, que es la que se lee al abrir: el
+   navegador tarda diez veces más en entregar miles de filas de a una. Las filas por id son la verdad: la pieza dice de
+   qué versión es y qué ids cambiaron desde que se armó, y esos se leen aparte. Si no coincide con la versión guardada (la
+   copia de una versión anterior de la aplicación, o una pestaña que sigue abierta con ella), se leen las filas de a una
+   y la pieza se arma de nuevo en la próxima escritura. Está en la misma base, así que se borra con ella (§4).
 2. Cada fila tiene una **versión**: un contador global que sube con cada cambio (importación, venta,
    conteo, recepción, código asociado). El dispositivo guarda la última que tiene y pide
    `GET /api/catalog/changes?since=<versión>`: filas cambiadas e ids borrados.
