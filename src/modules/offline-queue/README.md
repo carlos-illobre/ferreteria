@@ -39,12 +39,13 @@ client/   the browser, no framework
   queueDb.ts         openQueueDb(name) → the browser's database; settled(request), written(db, stores, run)
   keyKeeper.ts       createKeyKeeper(db, tab) → { keep(deviceKey), read(), forget() }; each tab has its own halves
   createQueue.ts     createQueue({ db, key, now }) → { add(operation, holdMs), undo(id), release(id?), waiting() → { mine, others, unreadable,
-                     leftBehind } } and what the sender uses; addEntry.ts, keptEntries.ts, its parts
+                     leftBehind }, discard(places) } and what the sender uses; addEntry.ts, keptEntries.ts, its parts
   createSender.ts    createSender({ queue, post, turn }) → () => Promise<Sent>; asked during a round, it waits for its turn
   finishedKeys.ts    createFinishedKeys(db, key) → { list(), forget(ids) }: the keys to tell `closeKeys` of
   readTab.ts         what a tab's storage says, or nothing
-  createCopy.ts      createCopy(db, key) → { keep(value), read() }: what the app needs to open without a network, sealed
-  createTrueTime.ts  createTrueTime({ clock, stopwatch, kept }) → { heard(serverTime), now(), sinceHeard(), mark() }
+  createCopy.ts      createCopy(db, key) → { keep(value), read(), forget() }: what the app needs to open without a network, sealed
+  createTrueTime.ts  createTrueTime({ clock, stopwatch, kept }) → { heard(serverTime), now(), sinceHeard(), heardAt(),
+                     mark() }
   seal.ts, unseal.ts
 server/   kysely (no sql) and valibot
   tables.ts          OfflineQueueTables (Kysely types), OfflineQueueMigration

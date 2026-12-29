@@ -6,9 +6,10 @@ import type { AppEnv } from "@backend/app/appEnv";
 import { audit } from "@backend/app/audit";
 import { accountCap } from "@backend/app/accountCap";
 import { validBody } from "@modules/request-guard/server/validBody";
-import { preferencesSchema, shortcutsSchema } from "@shared/settings/schemas";
+import { offlineChoiceSchema, preferencesSchema, shortcutsSchema } from "@shared/settings/schemas";
 import { securityLimits } from "@shared/security/securityLimits";
 import type { Preferences, Shortcuts } from "@shared/settings/types";
+import { saveOffline } from "./saveOffline";
 import { savePreferences } from "./savePreferences";
 import { saveShortcuts } from "./saveShortcuts";
 import { shortcutsOf } from "./shortcutsOf";
@@ -31,6 +32,14 @@ export const routes = new Hono<AppEnv>()
     audit("settings.preferencesChanged", { edits: ["user_preference"] }),
     accountCap({ perHour: securityLimits.savesPerAccountHour }),
     async (c) => c.json(await savePreferences(c, await validBody(c, preferencesSchema))),
+  )
+  // RF-SC-02: what was chosen comes with the account (login/offlineOf.ts).
+  .post(
+    "/offline",
+    allow.signedIn,
+    audit("settings.offlineChanged", { edits: ["user_offline"] }),
+    accountCap({ perHour: securityLimits.savesPerAccountHour }),
+    async (c) => c.json(await saveOffline(c, await validBody(c, offlineChoiceSchema))),
   )
   // CU-24 part B, RF-TE-26, ADR-0058 §5: the keys the person changed, for any computer they use.
   .get("/shortcuts", allow.signedIn, async (c) =>

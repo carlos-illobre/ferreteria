@@ -4,6 +4,7 @@ import { countText } from "@modules/es-ar/shared/countText";
 
 const words: Readonly<Record<string, [string, string]>> = {
   sales: ["venta", "ventas"],
+  unreadable: ["venta que no se podía leer", "ventas que no se podían leer"],
   products: ["producto", "productos"],
   lines: ["renglón", "renglones"],
   corrected: ["renglón corregido", "renglones corregidos"],

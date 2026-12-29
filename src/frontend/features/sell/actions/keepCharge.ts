@@ -1,9 +1,10 @@
 // CU-25 RF-SC-07 RF-SC-08 RF-SC-11 (ADR-0060 §1): the sale is written on this device before it says «Cobrado», and goes to the
 // server once its «Deshacer» is over. false: nothing was kept, and the sale stays on the screen.
 import { soldHere } from "@domain/DeviceCatalog/soldHere";
-import { offlineHours } from "@domain/Offline/offlineHours";
 import { offlineSales } from "@domain/Offline/offlineSales";
+import { offlineSwitch } from "@domain/Offline/offlineSwitch";
 import { serverContact } from "@domain/Offline/serverContact";
+import { hoursGone } from "@domain/Offline/hoursGone";
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { Sell } from "../createSell";
@@ -18,7 +19,8 @@ const refuse = (text: string): false => {
 
 export const keepCharge = async (store: Sell, taken: TakenSale): Promise<boolean> => {
   const { sale, surcharge, total, failed } = taken;
-  if (serverContact.isTooLong(offlineHours)) return refuse("Pasaron 12 horas sin internet: anotala en papel");
+  const hours = offlineSwitch.hours();
+  if (serverContact.isTooLong(hours)) return refuse(`${hoursGone(hours)} sin internet: anotala en papel`);
   const id = crypto.randomUUID();
   if (!(await offlineSales.add(id, { ...sale, surcharge, total })))
     return refuse("No se pudo guardar: anotala en papel");

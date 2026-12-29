@@ -37,6 +37,8 @@ export const getAccount = async (): Promise<SignedInAccount> => ({
   permissions: [...mockPermissionsOf("usuario1@ejemplo.com"), ...permissionCatalog.reserved],
   // Always a new session: «Salir» and coming back in work with sample data too.
   sessionRef: crypto.randomUUID(),
+  // On at first, on the computer (RF-SC-02).
+  offline: { isOn: globalThis.matchMedia?.("(min-width: 900px)").matches ?? true, hours: 12 },
 });
 
 export const getInstallation = async (): Promise<InstallationAnswer> => ({ installation });

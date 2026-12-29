@@ -13,7 +13,7 @@ const signedIn = async (): Promise<TestDevice> => {
   return device;
 };
 
-const others = { others: 0, unreadable: 0, leftBehind: 0 };
+const others = { others: 0, unreadable: [], leftBehind: 0 };
 
 describe("what is damaged", () => {
   it("D4: one that does not open is counted, and does not hide the others", async () => {
@@ -23,7 +23,7 @@ describe("what is damaged", () => {
     await device.queue.add(two, 0);
     const [damaged] = await rowsOf(device);
     await plant(device, ["entries"], { ...damaged, sealed: "AAAA" });
-    expect(await device.queue.waiting()).toEqual({ ...others, mine: [two], unreadable: 1 });
+    expect(await device.queue.waiting()).toEqual({ ...others, mine: [two], unreadable: [1] });
   });
 
   it.each([
@@ -49,13 +49,24 @@ describe("what is damaged", () => {
     expect(seen).toContain("k1");
     expect(await rowsOf(device)).toHaveLength(1);
     const { mine: left, others: ofOthers, unreadable } = await device.queue.waiting();
-    expect([left, ofOthers + unreadable]).toEqual([[], 1]);
+    expect([left, ofOthers + unreadable.length]).toEqual([[], 1]);
   });
 
   it("D3: something that is not even an entry is counted", async () => {
     const device = await signedIn();
     await plant(device, ["entries"], { order: 3 });
-    expect(await device.queue.waiting()).toEqual({ ...others, mine: [], unreadable: 1 });
+    expect(await device.queue.waiting()).toEqual({ ...others, mine: [], unreadable: [3] });
+  });
+
+  it("RF-SC-36: the person takes out the ones they saw, and nothing else", async () => {
+    const device = await signedIn();
+    const one = operation();
+    await device.queue.add(one, 0);
+    await plant(device, ["entries"], { order: 3 });
+    const { unreadable } = await device.queue.waiting();
+    await plant(device, ["entries"], { order: 4 });
+    await device.queue.discard(unreadable);
+    expect(await device.queue.waiting()).toEqual({ ...others, mine: [one], unreadable: [4] });
   });
 
   it.each(["x", 1.5, 2e9])(

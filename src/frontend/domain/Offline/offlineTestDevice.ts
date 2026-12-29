@@ -18,6 +18,7 @@ export const accountOf = (sessionRef: string, permissions = ["sell.charge"]): Si
   fingerprint: null,
   permissions,
   sessionRef,
+  offline: { isOn: true, hours: 12 },
 });
 
 export const sellOf = (roundMultiple: number): SellScreenData => ({
@@ -49,7 +50,7 @@ export const newDevice = ({ kept = "on", built = "1" } = {}): void => {
   vi.stubGlobal("navigator", { locks: { request } });
   vi.stubGlobal("localStorage", storage());
   vi.stubGlobal("sessionStorage", storage());
-  localValue.write("ferrebress-offline", kept);
+  localValue.write("ferrebress-offline", JSON.stringify({ isOn: kept === "on", hours: 12 }));
 };
 
 type Device = typeof offlineDeviceNow;

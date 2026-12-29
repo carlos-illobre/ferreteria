@@ -61,7 +61,7 @@ describe("keeping a sale", () => {
     await page.offlineSales.send();
     expect(page.send).not.toHaveBeenCalled();
     await page.offlineSales.finish(one);
-    expect(page.send).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(page.send).toHaveBeenCalledOnce());
   });
 
   it("RF-SC-07: one that takes too long is told as not kept, and undone when it gets written", async () => {

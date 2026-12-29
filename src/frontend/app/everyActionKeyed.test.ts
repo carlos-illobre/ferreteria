@@ -14,7 +14,8 @@ const repeatable = [
     "/api/backup/settings",
     "/api/secrets/save",
   ],
-  ...["/api/settings/preferences", "/api/settings/shortcuts", "/api/feedback/state"],
+  ...["/api/settings/preferences", "/api/settings/shortcuts", "/api/settings/offline"],
+  ...["/api/feedback/state"],
   ...["/api/customers/save", "/api/customers/block", "/api/orders/draft"],
   ...["/api/catalog/barcode", "/api/catalog/savePhoto", "/api/product/markup", "/api/product/place"],
   // A file, kept by its content: twice, it is the same one (ADR-0026).

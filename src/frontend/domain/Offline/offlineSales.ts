@@ -4,6 +4,8 @@ import type { InferOutput } from "valibot";
 import { holdMaxMs } from "@modules/offline-queue/client/keptEntries";
 import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
 import type { offlineSaleSchema } from "@shared/sell/offlineSaleSchema";
+import { hasOffline } from "./hasOffline";
+import type { KeptHere } from "./keptHere";
 import { offlineKit } from "./offlineKit";
 import { offlineRequests } from "./offlineRequests";
 import { offlineSwitch } from "./offlineSwitch";
@@ -16,7 +18,6 @@ const writeMs = 4000;
 
 const no = (): false => false;
 const nothing = (): void => undefined;
-const isBuilt = (): boolean => import.meta.env.VITE_OFFLINE === "1";
 
 const undo = async (id: string): Promise<boolean> => (await offlineKit()).queue.undo(id);
 
@@ -46,10 +47,16 @@ const closeFinished = async (): Promise<void> => {
 // Everything that waits, in its order; nothing while nobody is in or the server does not answer. It never fails: what did not
 // go waits for the next time.
 const send = async (): Promise<void> => {
-  if (!isBuilt() || whoIsIn.peek() === null) return;
+  if (!hasOffline() || whoIsIn.peek() === null) return;
   const { isCut } = await (await offlineKit()).send();
   if (!isCut) await closeFinished();
 };
+
+// What waits, asked again for the screens; null: without the device's database nothing was kept.
+const refresh = (): Promise<KeptHere | null> =>
+  offlineKit()
+    .then(({ seen }) => seen.refresh())
+    .catch(() => null);
 
 export const offlineSales = {
   // Whether a sale can be kept here: decided once for each sale, before anything, so it never goes two ways. Without this
@@ -62,32 +69,55 @@ export const offlineSales = {
   // Whether it is on the disk; false: nothing was kept.
   add: async (id: string, sale: OfflineSale): Promise<boolean> => {
     const operation = operationOf(id, sale);
-    return written(
+    const isIn = await written(
       id,
       offlineKit().then(({ queue }) => queue.add(operation, holdMaxMs)),
     );
+    if (isIn) (await offlineKit()).noteDay(operation.doneAt.time);
+    void refresh();
+    return isIn;
   },
   // false: it may have gone.
-  undo: (id: string): Promise<boolean> => undo(id).catch(no),
-  // Its «Deshacer» is over.
+  undo: async (id: string): Promise<boolean> => {
+    const isUndone = await undo(id).catch(no);
+    void refresh();
+    return isUndone;
+  },
+  // Its «Deshacer» is over. Kept as it is, nobody waits for it to arrive.
   finish: async (id: string): Promise<void> => {
     await offlineKit()
       .then(({ queue }) => queue.release(id))
-      .then(send)
       .catch(nothing);
+    void send().catch(nothing);
   },
   send: (): Promise<void> => send().catch(nothing),
   // A page that opens for whoever is in: nothing of before can be undone on it, and everything goes.
   start: async (): Promise<void> => {
-    if (!isBuilt()) return;
+    if (!hasOffline()) return;
     await offlineKit()
-      .then(({ queue }) => queue.release())
+      .then(async ({ queue, seen }) => {
+        await queue.release();
+        const { sales, others } = await seen.refresh();
+        if (sales.length + others > 0) seen.owe();
+      })
       .catch(nothing);
     await send().catch(nothing);
   },
+  // RF-SC-23: «Salir»: what waits goes first, unless there is no internet. What is left; null: nothing.
+  settle: async (): Promise<KeptHere | null> => {
+    if (!hasOffline()) return null;
+    if (!serverContact.isCut.peek()) await send().catch(nothing);
+    return refresh();
+  },
+  // RF-SC-36: the person takes out the ones they saw, which nobody can read: the server hears it first. It fails without it.
+  discard: async (places: IDBValidKey[]): Promise<void> => {
+    await offlineRequests.discard(places.length);
+    await (await offlineKit()).queue.discard(places);
+    await refresh();
+  },
   // The sales of this sign-in that wait.
   waiting: async (): Promise<OfflineSale[]> => {
-    if (!isBuilt()) return [];
+    if (!hasOffline()) return [];
     const mine = await offlineKit().then(
       ({ queue }) => queue.waiting(),
       () => ({ mine: [] }),

@@ -1,6 +1,7 @@
 // CU-06 RF-VE-01 RF-VE-10 RF-US-06 ADR-0035
 import type { ComponentChildren, JSX } from "preact";
 import { useState } from "preact/hooks";
+import { isCutHere } from "../Offline/isCutHere";
 import { Button, Overlay, OverlayFoot, useViewport } from "@modules/ui-kit/client/ui/index";
 import type { CameraSample } from "../CameraSample/CameraSample";
 import { useLinkedPhone } from "../LinkedPhone/useLinkedPhone";
@@ -18,6 +19,8 @@ export interface ScanDialogProps {
   onClose: () => void;
   // What replaces the camera once the code is read (an unknown code asks for its product).
   after?: ComponentChildren;
+  // RF-SC-35: in a cut, where the phone is no help: closes it and goes to the finder.
+  onSearch?: (() => void) | undefined;
 }
 
 interface ScanFootProps {
@@ -25,6 +28,8 @@ interface ScanFootProps {
   // Null when the camera cannot be switched (on the phone, without a linked phone, or once read).
   phoneOwner: string | null;
   onSwitch: () => void;
+  // Null when there is internet.
+  onSearch: (() => void) | undefined;
   onClose: () => void;
 }
 
@@ -32,10 +37,15 @@ interface ScanFootProps {
 const switchOwner = (owner: string | null, isPhone: boolean, isRead: boolean): string | null =>
   isPhone || isRead ? null : owner;
 
-const ScanFoot = ({ via, phoneOwner, onSwitch, onClose }: ScanFootProps): JSX.Element => {
+const ScanFoot = ({ via, phoneOwner, onSwitch, onSearch, onClose }: ScanFootProps): JSX.Element => {
   const start = (
     <span>
       {phoneOwner !== null && <ScanViaButton via={via} phoneOwner={phoneOwner} onSwitch={onSwitch} />}
+      {onSearch && (
+        <Button variant="plain" icon="search" onClick={onSearch}>
+          Buscar por nombre
+        </Button>
+      )}
     </span>
   );
   return (
@@ -47,14 +57,24 @@ const ScanFoot = ({ via, phoneOwner, onSwitch, onClose }: ScanFootProps): JSX.El
   );
 };
 
+// RF-SC-35: what the phone reads comes through the server: in a cut only this device's camera is left.
+const useScanVia = (
+  isPhone: boolean,
+): { via: ScanVia; setVia: (via: ScanVia) => void; phoneOwner: string | null; isCut: boolean } => {
+  const linked = useLinkedPhone();
+  const isCut = isCutHere();
+  const [chosen, setVia] = useState<ScanVia>(isPhone ? "own" : "computer");
+  const isLost = isCut && chosen === "phone";
+  return { via: isLost ? "computer" : chosen, setVia, phoneOwner: isCut ? null : linked, isCut };
+};
+
 // Escanear (RF-VE-01): the computer opens its own camera, and the same window switches to the linked
 // phone (useLinkedPhone) until the code is read; the phone uses only its own. The code is read and the window moves on by itself. The camera is on only
 // while it is in sight (ADR-0035 §2).
 export const ScanDialog = (props: ScanDialogProps): JSX.Element => {
-  const { sample, onRead, onClose, after } = props;
+  const { sample, onRead, onClose, after, onSearch } = props;
   const isPhone = useViewport().isPhone.value;
-  const phoneOwner = useLinkedPhone();
-  const [via, setVia] = useState<ScanVia>(isPhone ? "own" : "computer");
+  const { via, setVia, phoneOwner, isCut } = useScanVia(isPhone);
   const camera = useCamera(sample, via !== "phone" && !after);
   const isRead = useScanRead({
     via,
@@ -67,6 +87,7 @@ export const ScanDialog = (props: ScanDialogProps): JSX.Element => {
     <ScanFoot
       via={via}
       phoneOwner={switchOwner(phoneOwner, isPhone, isRead)}
+      onSearch={isCut ? onSearch : undefined}
       onSwitch={() => setVia(via === "phone" ? "computer" : "phone")}
       onClose={onClose}
     />

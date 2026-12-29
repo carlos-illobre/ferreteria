@@ -16,6 +16,7 @@ const account = (email: string, permissions: PermissionId[]): SignedInAccount =>
   fingerprint: null,
   permissions,
   sessionRef: null,
+  offline: { isOn: false, hours: 12 },
 });
 const nobody = { email: "", permissions: null };
 const first = "usuario1@ejemplo.com";

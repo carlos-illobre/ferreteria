@@ -1,0 +1,29 @@
+// Taking out of the device what it could not read (CU-25, RF-SC-36): only whoever may resolve anomalies, and it stays in Actividad.
+import { expect, it } from "vitest";
+import { entriesOf, phraseOf } from "@backend/app/auditLogFixtures";
+import { postJson } from "@backend/app/postJson";
+import { holdOnlySuperAdmin } from "@backend/app/roleFixtures";
+import { testApp } from "@backend/app/testApp";
+import type { AuditEntrySummary } from "@modules/audit/shared/types";
+
+it("RF-SC-36: Actividad says who took them out, and how many", async () => {
+  const app = await testApp();
+  const answer = await app.request("/api/offline/discard", postJson({ count: 2 }));
+  expect([answer.status, await answer.json()]).toEqual([200, { count: 2 }]);
+  const [entry] = await entriesOf(app.db);
+  expect(entry).toMatchObject({ type: "offline.discarded", counts: { unreadable: 2 } });
+  expect(phraseOf(entry as AuditEntrySummary)).toBe(
+    "Sacó de la compu ventas guardadas que no se podían leer",
+  );
+});
+
+it("RF-SC-36: without «Resolver anomalías», nobody", async () => {
+  const app = await testApp();
+  await holdOnlySuperAdmin(app);
+  expect((await app.request("/api/offline/discard", postJson({ count: 1 }))).status).toBe(403);
+});
+
+it.each([0, 1.5, -1, 1001])("RNF-30: %d is no number of sales", async (count) => {
+  const app = await testApp();
+  expect((await app.request("/api/offline/discard", postJson({ count }))).status).toBe(400);
+});

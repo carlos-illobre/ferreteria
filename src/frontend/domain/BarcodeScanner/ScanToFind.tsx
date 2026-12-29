@@ -18,6 +18,8 @@ export interface ScanToFindProps {
   onFound: (product: Product) => void;
   onSaveBarcode: (product: Product, code: string | null) => void;
   onClose: () => void;
+  // To the finder, from the window (ScanDialog).
+  onSearch?: (() => void) | undefined;
 }
 
 // Before the first download has started (the kept copy is still being read).

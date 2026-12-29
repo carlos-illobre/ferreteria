@@ -2,6 +2,7 @@
 // function on: what was charged reaches the server once, whatever happens in between.
 import { expect, test, type Page } from "@playwright/test";
 import { e2eConfirmedToken, e2eToken } from "./e2eSession";
+import { chooseOffline } from "./offlineChoice";
 import { offlineComputer, type OfflineComputer } from "./offlineComputer";
 
 test.slow();
@@ -121,7 +122,8 @@ test("RF-SC-03 RF-SC-13: apagar la función con una guardada: esa sale una vez, 
   });
   await computer.context.setOffline(true);
   await charges(page);
-  await page.evaluate(() => localStorage.setItem("/|ferrebress-offline", "off"));
+  // From another of their computers.
+  await chooseOffline(false);
   await isBack(page);
   await allSent(page, 1);
   await charges(page);

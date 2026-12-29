@@ -25,6 +25,8 @@ export const paramCatalog = {
   step2: { initial: 0.5, min: 0 },
   // RF-VE-05: days back a paper sale can be loaded.
   paperDays: { initial: 7, min: 0 },
+  // RF-SC-11: hours a device goes on selling without an answer of the server.
+  offlineHours: { initial: 12, min: 1, max: 24 },
   // RF-IN-10: days of sales the count's progress looks at.
   days: { initial: 30, min: 0 },
   // RF-AN-03 thresholds: count difference (units), invoice price (%), late order (days), cost rise (%), sale

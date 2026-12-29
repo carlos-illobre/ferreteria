@@ -32,6 +32,8 @@ describe("within a page", () => {
       clock: "2026-12-28T11:55:00.000Z",
     });
     expect(time.sinceHeard()).toBe(75 * minute);
+    expect(time.heardAt()).toEqual(server);
+    expect(page(tabValue()).heardAt()).toBeNull();
   });
 
   it("O-3: asleep, the stopwatch stops and the clock does not: the longest of both counts, and it is no longer sure", () => {

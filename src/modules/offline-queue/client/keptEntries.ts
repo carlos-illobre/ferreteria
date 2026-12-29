@@ -19,10 +19,16 @@ export const isKept = (row: unknown): row is KeptEntry => {
   ].every(Boolean);
 };
 
-export const keptEntries = async (db: IDBDatabase): Promise<{ entries: KeptEntry[]; broken: number }> => {
-  const rows: unknown[] = await settled(db.transaction("entries").objectStore("entries").getAll());
-  const entries = rows.filter(isKept);
-  return { entries, broken: rows.length - entries.length };
+// broken: where each one that is not an entry is.
+export const keptEntries = async (
+  db: IDBDatabase,
+): Promise<{ entries: KeptEntry[]; broken: IDBValidKey[] }> => {
+  const store = db.transaction("entries").objectStore("entries");
+  const [rows, places]: [unknown[], IDBValidKey[]] = await Promise.all([
+    settled(store.getAll()),
+    settled(store.getAllKeys()),
+  ]);
+  return { entries: rows.filter(isKept), broken: places.filter((_, at) => !isKept(rows[at])) };
 };
 
 // gone: it was sent. held: it can still be undone.

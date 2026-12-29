@@ -11,6 +11,13 @@ export const auditTypes: AuditTypeDeclaration[] = [
     tone: "plain",
   },
   {
+    id: "settings.offlineChanged",
+    text: () => "Cambió si vende sin internet",
+    group: "Configuración",
+    icon: "wifi",
+    tone: "plain",
+  },
+  {
     id: "settings.shortcutsChanged",
     text: () => "Cambió sus atajos de teclado",
     group: "Configuración",

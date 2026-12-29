@@ -78,6 +78,7 @@ const actions: Record<string, string> = {
   "reading/discard": "descartar una foto leída",
   "offline/send": "mandar lo que se hizo sin internet",
   "offline/close": "terminar de mandar lo que se hizo sin internet",
+  "offline/discard": "sacar una venta guardada que no se puede leer",
   "receive/read": "leer la foto de un remito",
   "receive/save": "recibir mercadería",
   "receive/askPhoto": "pedir la foto de un remito al celular",
@@ -98,6 +99,7 @@ const actions: Record<string, string> = {
   "sell/checkPrices": "revisar los precios antes de cobrar",
   "sell/charge": "cobrar una venta",
   "settings/preferences": "guardar la configuración",
+  "settings/offline": "elegir si se vende sin internet",
   "settings/shortcuts": "guardar los atajos de teclado",
 };
 
