@@ -93,3 +93,20 @@ it("RF-US-31: an answer that arrives once the person left is nobody's", async ()
   await taken;
   expect(myShortcuts.value).toEqual([]);
 });
+
+it("RF-US-31: a save still waiting its turn when the person left is not sent: it would go in the next one's name", async () => {
+  const slow = pending<undefined>();
+  changeShortcuts(mine);
+  const first = saveChanges(() => slow.promise);
+  changeShortcuts(more);
+  const send = vi.fn(async () => undefined);
+  const second = saveChanges(send);
+  forgetShortcuts();
+  slow.answer?.(undefined);
+  await Promise.all([first, second]);
+  expect(send).not.toHaveBeenCalled();
+  // Whoever comes in next saves theirs.
+  changeShortcuts(old);
+  await saveChanges(send);
+  expect(send).toHaveBeenCalledExactlyOnceWith(old);
+});

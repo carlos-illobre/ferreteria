@@ -24,16 +24,21 @@ export const keepShortcuts = (choices: Choice[]): void => {
 // than anything it may answer.
 let changes = 0;
 let saved = 0;
+// Whose they are: another one from each time somebody leaves.
+let person = 0;
 
 export const changeShortcuts = (choices: Choice[]): void => {
   changes += 1;
   keepShortcuts(choices);
 };
 
-// One save after the other, each of the whole list as it is when its turn comes: none arrives over a later one.
+// One save after the other, each of the whole list as it is when its turn comes: none arrives over a later one. One whose
+// person left meanwhile is not sent: it would go in the name of whoever came in next.
 let turn: Promise<unknown> = Promise.resolve();
 export const saveChanges = (save: (choices: Choice[]) => Promise<unknown>): Promise<void> => {
+  const whose = person;
   const send = async (): Promise<void> => {
+    if (whose !== person) return;
     const sent = changes;
     await save(myShortcuts.peek());
     saved = Math.max(saved, sent);
@@ -57,6 +62,7 @@ export const takeShortcuts = async (
 
 export const forgetShortcuts = (): void => {
   // What was on its way is nobody's.
+  person += 1;
   changes += 1;
   saved = changes;
   use([]);
