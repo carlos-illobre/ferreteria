@@ -1,6 +1,6 @@
 // RF-RS-07 RF-RS-09 RF-RS-10 RNF-30: what may be written of a business and of an employee, and nothing else.
 import * as v from "valibot";
-import { daySchema } from "./amountSchemas";
+import { daySchema, monthSchema } from "./amountSchemas";
 import { isTaxId } from "./isTaxId";
 import { shownText as text } from "./shownText";
 import { typedWrong } from "./typedWrong";
@@ -18,6 +18,10 @@ export const businessSchema = v.strictObject({
   tradeName: v.nullable(text(50)),
   taxId,
   address: text(120),
+  // Where the receipt says it was paid; null, at its address (RF-RS-66).
+  paymentPlace: v.nullable(text(80)),
+  // The first month whose receipts are made here (RF-RS-30).
+  firstMonth: monthSchema,
 });
 export type BusinessData = v.InferOutput<typeof businessSchema>;
 

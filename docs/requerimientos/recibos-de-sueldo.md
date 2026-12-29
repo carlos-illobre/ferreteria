@@ -105,6 +105,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   | | Sueldo acordado, en mano o en bruto, y qué es la diferencia | Sin acordar: el del convenio. Qué es la diferencia, sin propuesta |
   | | Aportes al sindicato y a FAECYS | 2 % y 0,5 % |
   | Comercio | Contribuciones patronales, MiPyME y descuentos de la base | 18 %; $ 7.003,68 y, con hasta 25 empleados, $ 10.000 a repartir |
+  | | Banco donde se depositan los aportes | Sin propuesta |
   | | ART, seguros, OSECAC, INACAP y La Estrella | Lo de fuente oficial o del acuerdo; ART, La Estrella y el seguro del convenio, sin propuesta |
   | | Hora extra y falta | Sueldo ÷ 200; sueldo ÷ 30 |
   | | Si la falta baja también lo no remunerativo y los $ 7.003,68 | Sí; sí |
@@ -130,6 +131,10 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   anterior. `[OK]` Al principio propone el primer mes sin recibo emitido y no
   deja elegir uno anterior. Los recibos emitidos quedan como estaban y se ve qué valía en cada mes.
 
+- **RF-RS-66** `[SI]` **El lugar de pago y el banco del último depósito son datos del comercio:** se completan una vez y quedan guardados. El lugar es
+  su domicilio mientras no se escriba otro. `[OK]` El banco lo completa el contador, y sin él falta un dato: el recibo tiene que
+  decirlo (RF-RS-33). Cada recibo emitido guarda los que usó.
+
 ## Revisar, aprobar y emitir
 
 - **RF-RS-24** `[SI]` **El contador entra con su cuenta de Google y su rol,** y ve solo las pantallas de sueldos.
@@ -141,12 +146,16 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-28** `[OK]` **Emitir** le pone número, la fecha del día y lo cierra. El número es correlativo por comercio y
   no se reutiliza.
 - **RF-RS-29** `[SI]` **Nunca una fecha falsa:** la fecha de emisión la pone el servidor y no se edita; la fecha de pago
-  la escribe la persona y no puede ser futura al emitir.
+  la escribe la persona y no puede ser futura al emitir, ni anterior al mes del recibo. El último depósito de aportes puede ser de
+  algunos meses antes, no de un año o más.
 - **RF-RS-30** `[OK]` **Meses anteriores a empezar:** al cargar el comercio se elige su primer mes en Ferrebress y no se
   hacen recibos de meses anteriores. Un mes posterior que se emite tarde muestra su fecha de emisión verdadera.
 - **RF-RS-31** `[SI]` **Corregir uno emitido:** se anula y se hace otro, que dice a cuál reemplaza. **Anular pide el motivo**
   y la huella; si ya se había mandado, dice a quién, para avisarle. `[OK]` El anulado queda en el historial, su número no
   se vuelve a usar y su PDF dice «Anulado». Un solo recibo vigente por empleado, período y tipo.
+  - `[SI]` **El que lo reemplaza empieza con lo que pasó en el mes** en el anulado, para corregir solo lo que estaba mal. `[OK]` También con los
+    importes que puso el contador; lo corregido a mano no pasa.
+  - `[SI]` **Cuál reemplaza lo dice la pantalla,** no el PDF.
 
 ## El recibo
 

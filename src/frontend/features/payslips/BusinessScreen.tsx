@@ -19,6 +19,7 @@ import { AccountantCard } from "./components/AccountantCard";
 import { BusinessForm } from "./components/BusinessForm";
 import { BusinessLogo } from "./components/BusinessLogo";
 import { PayrollScreen } from "./components/PayrollScreen";
+import { monthText } from "./monthText";
 import styles from "./Payslips.module.css";
 
 interface Shown {
@@ -51,6 +52,8 @@ const Data = ({
           ["Razón social", business.legalName],
           ["CUIT", business.taxId],
           ["Domicilio", business.address],
+          ["Lugar de pago", business.paymentPlace ?? business.address],
+          ["Primer mes acá", business.firstMonth === null ? "Sin completar" : monthText(business.firstMonth)],
           ["Convenio", "Empleados de Comercio, CCT 130/75"],
         ]}
       />

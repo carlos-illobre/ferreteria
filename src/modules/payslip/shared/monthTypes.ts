@@ -150,6 +150,8 @@ export type FactProblem =
   | "news"
   | "values"
   | "corrections"
+  // One written for a line this person does not have.
+  | "amounts"
   | "agreed";
 
 // RF-RS-04: a month with something missing or impossible has no lines, so it can never look like a zero.

@@ -3616,7 +3616,7 @@ graph LR
 
 ### Ampliación: recibos de sueldo y correo del negocio
 
-Pedida por el responsable (CU-26, RF-RS-01 a RF-RS-63, [ADR-0061](../adr/0061-recibos-de-sueldo.md); CU-28, RF-CR-01 a
+Pedida por el responsable (CU-26, RF-RS-01 a RF-RS-66, [ADR-0061](../adr/0061-recibos-de-sueldo.md); CU-28, RF-CR-01 a
 RF-CR-14, [ADR-0062](../adr/0062-correo-del-negocio.md)). Sigue el proceso de una ampliación (Constitución 2.4): análisis,
 diseño y aspecto aprobados.
 
@@ -3688,7 +3688,7 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **Pruebas:** cada dato sin confirmar frena; un cambio con su mes no toca lo emitido; dos personas a la vez; un CUIL con el
   dígito mal.
 
-**RS7 · Los recibos y sus estados** (RF-RS-11 a RF-RS-13, RF-RS-25 a RF-RS-31, RF-RS-44, RF-RS-51; ADR-0061 §4) — L · pendiente
+**RS7 · Los recibos y sus estados** (RF-RS-11 a RF-RS-13, RF-RS-25 a RF-RS-31, RF-RS-44, RF-RS-51, RF-RS-66; ADR-0061 §4) — L · hecha
 - **Depende de:** RS6.
 - **Dueña de:** la tabla de recibos, los pasos de borrador a anulado, el número, la foto de lo emitido y la firma.
 - **Le pasa a RS6** el primer mes abierto (`openFrom`): el siguiente al **último** emitido, nunca el primer hueco; para un dato del
@@ -3707,10 +3707,10 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **Cambio visible:** Roles y «Copias de seguridad», como en lo aprobado.
 
 **RS9 · Empleados, Comercio y Escala** (RF-RS-01, RF-RS-07 a RF-RS-11, RF-RS-21, RF-RS-56, RF-RS-59) — L · hecha
-- **Quedan para después:** el primer mes del comercio (RF-RS-30) va con RS7. «Lo que falta completar» se abre desde Empleados hasta que esté
+- **Queda para después:** «Lo que falta completar» se abre desde Empleados hasta que esté
   la pestaña Recibos, que va primera (RS10).
-- **Para RS7 y RS10:** los datos se leen y se completan para el mes en curso. El recibo de un mes se hace al empezar el siguiente: la lista
-  de lo que falta tiene que aceptar el mes del recibo. Las rutas pasan `openFrom: null` hasta que RS7 lo calcule.
+- **Para RS10:** los datos se leen y se completan para el primer mes sin recibo. Desde un recibo, la lista de lo que falta se pide con su
+  mes (`/pending/:month`).
 - **Al mostrar la sección en el menú (RS11):** sacar `isUnlisted` de `app/payrollSection.ts` y el nombre de `shared/roles/comingGroups.ts`.
 - **Depende de:** RS8.
 - **Dueña de:** las tres pestañas y elegir la categoría, en computadora y celular.

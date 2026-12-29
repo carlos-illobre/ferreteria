@@ -12,12 +12,14 @@ export const auditTables: AuditTablesFile["auditTables"] = {
       fields: {
         ...{ id: "Comercio", legal_name: "Razón social", trade_name: "Nombre de fantasía", tax_id: "CUIT" },
         ...{ address: "Domicilio", logo: "Logo", version: "Versión" },
+        payment_place: "Lugar de pago",
+        first_month: "Primer mes acá",
       },
     },
     targetsOf: (row) => [{ kind: "payslipBusiness", id: String(row["id"]), name: null }],
     ignore: written,
-    personal: ["legal_name", "trade_name", "tax_id", "address", "logo"],
-    notPersonal: ["id", "version"],
+    personal: ["legal_name", "trade_name", "tax_id", "address", "logo", "payment_place"],
+    notPersonal: ["id", "version", "first_month"],
   },
   payslip_employee: {
     key: ["id"],

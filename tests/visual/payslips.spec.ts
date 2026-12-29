@@ -5,12 +5,10 @@ import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
 import { shot } from "./shot";
 
-// With the keyboard gone from the eye, so its tip does not get in the shot.
+// With the keyboard: the mouse would leave the eye's tip in some shots.
 const show = async (page: Page): Promise<void> => {
-  await page.getByRole("button", { name: "Mostrar los importes" }).click();
-  await page.mouse.move(0, 0);
+  await page.getByRole("button", { name: "Mostrar los importes" }).press("Enter");
   await page.getByRole("button", { name: "Ocultar los importes" }).blur();
-  await page.getByRole("tooltip").waitFor({ state: "detached" });
 };
 
 const openShown = async (

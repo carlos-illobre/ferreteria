@@ -62,6 +62,7 @@ export const tableKinds: Record<TableName, TableKind> = {
   // RF-RS-50: who is paid, by whom and with which values: without them no receipt can be made again.
   payslip_business: "business",
   payslip_employee: "business",
+  payslip_receipt: "business",
   payslip_scale: "business",
   payslip_setting: "business",
   permission_notice: "technical",

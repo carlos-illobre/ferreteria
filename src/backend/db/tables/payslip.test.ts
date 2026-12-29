@@ -15,6 +15,8 @@ const expected: ColumnKinds<PayslipTables> = {
       tax_id: "text",
       address: "text",
       logo: "text null",
+      first_month: "text null",
+      payment_place: "text null",
     },
     ...written,
   },
@@ -27,6 +29,16 @@ const expected: ColumnKinds<PayslipTables> = {
     ...saved,
   },
   payslip_scale: saved,
+  payslip_receipt: {
+    ...{ id: "text", employee_id: "text", business_id: "text", month: "text", kind: "text" },
+    ...{ status: "text", replaces_id: "text null" },
+    ...{ news: "text", amounts: "text", corrections: "text", worked: "text" },
+    ...{ approved_at: "text null", approved_by: "text null", number: "integer null" },
+    ...{ issued_on: "text null", issued_at: "text null", issued_by: "text null" },
+    ...{ sheet: "text null", logo: "text null", pdf: "text null", signed_on: "text null" },
+    ...{ voided_at: "text null", voided_by: "text null", void_reason: "text null", voided_pdf: "text null" },
+    ...written,
+  },
 };
 
 it("ADR-0022 §6: the tables of the receipts match the database the migrations leave", async () => {

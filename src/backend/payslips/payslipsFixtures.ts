@@ -10,6 +10,8 @@ import type { SavedRef } from "@shared/payslips/types";
 export const aBusiness = {
   ...{ legalName: "Comercio de Prueba S.R.L.", tradeName: "El Tornillo Contento" },
   ...{ taxId: "30-00000001-5", address: "Calle Inventada 123, Ciudad de Ejemplo" },
+  paymentPlace: null,
+  firstMonth: "2026-12",
 };
 export const anEmployee = {
   ...{ file: "001", name: "Ejemplo, Ana", taxId: "27-00000001-4" },

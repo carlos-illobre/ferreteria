@@ -69,6 +69,18 @@ const requireSeen = async (
   if (row.version !== seen) throw payslipRefusals.changed();
 };
 
+// The bases are asked only of who is near them (RF-RS-22): nobody was issued a receipt with ones that nobody confirmed, so the first ones
+// of a month change nothing issued, and whoever is near them can still have theirs.
+const areUnreadBases = async (
+  { db }: PayslipWrite,
+  { ownerId, setting, from }: SettingChange,
+): Promise<boolean> => {
+  if (setting !== "bases") return false;
+  const confirmed = db.selectFrom("payslip_setting").select("version").where("owner_id", "=", ownerId);
+  const ofMonth = confirmed.where("setting", "=", setting).where("from_month", "=", from);
+  return !(await ofMonth.executeTakeFirst());
+};
+
 const checkKind = async (
   write: PayslipWrite,
   { ownerId: employeeId, from }: SettingChange,
@@ -85,7 +97,7 @@ export const saveSetting = async (
   const change = checked(changeSchema, asked);
   const { ownerId, setting, from, seen } = change;
   await requireOwner(write, change);
-  requireOpen(from, openFrom);
+  if (!(await areUnreadBases(write, change))) requireOpen(from, openFrom);
   await requireSeen(write, change);
   const given = checked(settings[setting].schema, change.content);
   if (setting === "agreedKind") await checkKind(write, change, given as Contents["agreedKind"]);

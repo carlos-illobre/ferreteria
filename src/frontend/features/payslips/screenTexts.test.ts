@@ -59,12 +59,18 @@ it("RF-RS-57: what an employee's data say, with how much the pay on top is and h
 });
 
 it("RF-RS-62: what comes proposed is confirmed as it is, from this month on", async () => {
-  const row = { ownerId: "ana", ownerName: "Ana Ejemplo", state: "proposed", version: 3 } as const;
-  await confirmPending({ ...row, setting: "category", content: "salesB" }, "2026-12", "a-key");
+  const row = {
+    ownerId: "ana",
+    ownerName: "Ana Ejemplo",
+    state: "proposed",
+    version: 3,
+    month: "2026-12",
+  } as const;
+  await confirmPending({ ...row, setting: "category", content: "salesB" }, "a-key");
   expect(api.saveSetting).toHaveBeenCalledWith(
     { ownerId: "ana", setting: "category", seen: 3, from: "2026-12", content: "salesB" },
     "a-key",
   );
-  await confirmPending({ ...row, setting: "scale", content: factoryScale }, "2026-12", "a-key");
+  await confirmPending({ ...row, setting: "scale", content: factoryScale }, "a-key");
   expect(api.saveScale).toHaveBeenCalledWith({ seen: 3, content: factoryScale }, "a-key");
 });
