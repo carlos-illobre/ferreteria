@@ -1,6 +1,6 @@
 // RNF-08 ADR-0027 §3 RF-GE-05 RF-US-10: «Salir» while a change still waits for its «Deshacer» (a recurring cost
 // confirmed in Costos fijos). It was already done for the person, so it goes first, while the session is theirs, and
-// only then the session ends; if it cannot go, its notice with «Reintentar» stays: nothing is lost silently.
+// only then the session ends; if it cannot go, the person is asked: nothing is lost silently.
 import { expect, test, type Page } from "@playwright/test";
 import { signedIn } from "./signedIn";
 
@@ -30,8 +30,8 @@ const confirmAndLeave = async (page: Page): Promise<void> => {
     .first()
     .click();
   await page.getByRole("menuitem", { name: "Salir" }).click();
-  await expect(page.getByText("Entrá con tu celular")).toBeVisible();
 };
+const isOut = (page: Page): Promise<void> => expect(page.getByText("Entrá con tu celular")).toBeVisible();
 
 test("ADR-0027 §3: «Salir» manda antes lo que esperaba su «Deshacer» y después cierra la sesión", async ({
   page,
@@ -39,6 +39,7 @@ test("ADR-0027 §3: «Salir» manda antes lo que esperaba su «Deshacer» y desp
   const sent = posts(page);
   const saved = page.waitForResponse((response) => response.url().endsWith("/api/expenses/confirm"));
   await confirmAndLeave(page);
+  await isOut(page);
   expect((await saved).status()).toBe(200);
   await expect
     .poll(() => sent.filter((path) => path !== "/api/login/qr/new"))
@@ -46,13 +47,21 @@ test("ADR-0027 §3: «Salir» manda antes lo que esperaba su «Deshacer» y desp
   await expect(page.getByRole("button", { name: "Reintentar" })).toHaveCount(0);
 });
 
-test("RF-GE-05 RF-US-10: si no se puede mandar al salir, el aviso queda con «Reintentar»: no se pierde sin avisar", async ({
+test("RF-GE-05 RF-US-10: si no se puede mandar al salir, lo pregunta; salir igual lo pierde, sabiéndolo", async ({
   page,
 }) => {
   const sent = posts(page);
   await page.route("**/api/expenses/confirm", (route) => route.abort("internetdisconnected"));
   await confirmAndLeave(page);
-  await expect(page.getByText(/^No se pudo confirmar «/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
+  const asked = page.getByRole("dialog", { name: "Falta guardar algo antes de salir" });
+  await expect(asked.getByText(/^Confirmar «/)).toBeVisible();
+  // It is no sale: nothing about loading it from paper.
+  await expect(
+    asked.getByText("Si salís igual, lo que no se guardó se pierde.", { exact: true }),
+  ).toBeVisible();
+  expect(sent).toEqual([CONFIRM]);
+  await asked.getByRole("button", { name: "Salir igual" }).click();
+  await isOut(page);
   await expect.poll(() => sent).toEqual([CONFIRM, SIGN_OUT]);
+  await expect(page.getByText(/^No se pudo confirmar «/)).toHaveCount(0);
 });

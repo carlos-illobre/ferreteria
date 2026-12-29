@@ -95,7 +95,8 @@ anonimizadas en los *issues* (ADR-0025).
 8. **Secretos en el código:** `secretlint` (MIT, se verifica al sumarlo) dentro de `pnpm check`, además
    del *push protection* de GitHub.
 
-9. **Lo que queda en el navegador** (RNF-29): al «Salir», la venta en curso y la copia del catálogo se borran
+9. **Lo que queda en el navegador** (RNF-29, `src/frontend/app/accountNow.ts`; el navegador recuerda qué sesión se dejó, por su `ref`, que no abre nada,
+   y no vuelve a entrar con ella aunque el servidor todavía la tenga; `src/frontend/app/accountNow.ts`): al «Salir», la venta en curso y la copia del catálogo se borran
    (`src/frontend/app/session.ts`); la API responde `Cache-Control: private, no-store`
    (`noStore` del módulo `src/modules/request-guard/`, en la cadena de `src/backend/app/server.ts`), salvo el canal
    de eventos y los archivos, que tienen sus propias cabeceras;

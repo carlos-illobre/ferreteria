@@ -13,6 +13,14 @@ const { E2E_NO_ROLES_TOKEN, E2E_NO_ROLES_EMAIL, E2E_CONFIRMED_TOKEN, E2E_CONFIRM
   process.env;
 const { E2E_OWNER_EMAIL, E2E_OWNER_TOKEN, E2E_OWNER_PHONE_TOKEN, E2E_OWNER_OLD_PHONE_TOKEN } = process.env;
 const { E2E_PROCESSES_VIEW_TOKEN, E2E_PROCESSES_EDIT_TOKEN } = process.env;
+const { E2E_SLOW_LEAVER_TOKEN, E2E_OFFLINE_LEAVER_TOKEN } = process.env;
+const {
+  E2E_SALE_LEAVER_TOKEN,
+  E2E_UNSENT_LEAVER_TOKEN,
+  E2E_UNKNOWN_LEAVER_TOKEN,
+  E2E_LOSER_TOKEN,
+  E2E_BACK_TOKEN,
+} = process.env;
 const { E2E_LEAVING_EMAIL, E2E_LEAVING_PHONE_TOKEN } = process.env;
 const { E2E_OWNER_ONLY_TOKEN, E2E_OWNER_ONLY_EMAIL } = process.env;
 const now = new Date(E2E_NOW);
@@ -58,6 +66,8 @@ const session = (token, user, device, expiresAt, unlockedUntil = expiresAt) => (
   unlocked_until: unlockedUntil,
   created_at: now.toISOString(),
   confirmed_until: null,
+  // Its name, as any session's (ADR-0050 §4): each one its own.
+  ref: `e2e-${hashToken(token).slice(0, 12)}`,
 });
 // RF-US-29: a session that confirmed who acts a moment ago (the clock is fixed: it stays so for the whole run).
 const confirmed = (method) => ({
@@ -192,6 +202,19 @@ await db
 await db
   .insertInto("session")
   .values({ ...session(E2E_LEAVING_PHONE_TOKEN, 0, "phone", monthLater, dayEnd), user_id: leavingId })
+  .execute();
+// S11 NEW-4: the computers that sign out for real (leaveSlowly.spec.ts and leaveWithSale.spec.ts only).
+await db
+  .insertInto("session")
+  .values([
+    session(E2E_SLOW_LEAVER_TOKEN, 0, "computer", weekLater),
+    session(E2E_OFFLINE_LEAVER_TOKEN, 0, "computer", weekLater),
+    session(E2E_UNKNOWN_LEAVER_TOKEN, 0, "computer", weekLater),
+    session(E2E_SALE_LEAVER_TOKEN, 0, "computer", weekLater),
+    session(E2E_LOSER_TOKEN, 0, "computer", weekLater),
+    session(E2E_BACK_TOKEN, 0, "computer", weekLater),
+    session(E2E_UNSENT_LEAVER_TOKEN, 0, "computer", weekLater),
+  ])
   .execute();
 // ADR-0047 §9 RF-US-21: the notice a start leaves when it gives the owner's account SuperAdministrador back.
 const { openNotice } = await load("/src/backend/app/openNotice.ts");

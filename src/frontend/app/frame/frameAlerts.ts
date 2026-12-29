@@ -24,6 +24,8 @@ export const frameAlerts = {
   isSessionExpired: signal(false),
   lacking: signal<Lacking | null>(null),
   isConfirmAsked: signal(false),
+  // A page without the frame (Ingreso, Privacidad): nobody is in there (S11 NEW-13).
+  isFrameless: signal(false),
   // RF-US-02 RF-US-29: the phone reads a computer's code from «Más».
   isScanningComputer: signal(false),
   // How to load the screen again (resolves true once it loaded); null while nothing failed, and for a load

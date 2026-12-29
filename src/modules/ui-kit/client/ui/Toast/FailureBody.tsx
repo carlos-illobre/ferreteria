@@ -1,9 +1,11 @@
-// The inside of a failure toast: the red badge, what was not saved, «Reintentar» and, if it may, «✕».
+// The inside of a failure toast: the red badge, what was not saved, «Reintentar» (not where nobody
+// is in) and, if it may, «✕».
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button } from "../Button/Button";
 import { Icon } from "../Icon/Icon";
 import type { ToastFailure } from "./toastList";
+import { toastSettings } from "./toastSettings";
 import styles from "./Toast.module.css";
 
 export interface FailureBodyProps {
@@ -33,6 +35,43 @@ const useRetry = ({
   return { step, tries, retry: () => void retry() };
 };
 
+// «Reintentar» and, if it may be closed, «✕». Where nobody is in, only «✕».
+const Buttons = ({
+  props,
+  isRetrying,
+  retry,
+}: {
+  props: FailureBodyProps;
+  isRetrying: boolean;
+  retry: () => void;
+}): JSX.Element => {
+  const canRetry = toastSettings.canRetry();
+  return (
+    <>
+      {canRetry && (
+        <Button
+          size="sm"
+          class={`${styles.undo} ${isRetrying ? styles.isRetrying : ""}`}
+          icon="refresh-cw"
+          onClick={retry}
+        >
+          {props.retryLabel}
+        </Button>
+      )}
+      {(props.failure.isClosable || !canRetry) && (
+        <Button
+          size="sm"
+          isIcon
+          class={styles.undo}
+          icon="x"
+          label={props.closeLabel}
+          onClick={props.onDone}
+        />
+      )}
+    </>
+  );
+};
+
 export const FailureBody = (props: FailureBodyProps): JSX.Element => {
   const { step, tries, retry } = useRetry(props);
   if (step === "saved")
@@ -50,24 +89,7 @@ export const FailureBody = (props: FailureBodyProps): JSX.Element => {
         <Icon name="cloud-off" size="s" />
       </span>
       <span class={styles.text}>{props.text}</span>
-      <Button
-        size="sm"
-        class={`${styles.undo} ${step === "retrying" ? styles.isRetrying : ""}`}
-        icon="refresh-cw"
-        onClick={retry}
-      >
-        {props.retryLabel}
-      </Button>
-      {props.failure.isClosable && (
-        <Button
-          size="sm"
-          isIcon
-          class={styles.undo}
-          icon="x"
-          label={props.closeLabel}
-          onClick={props.onDone}
-        />
-      )}
+      <Buttons props={props} isRetrying={step === "retrying"} retry={retry} />
     </>
   );
 };

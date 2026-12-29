@@ -19,4 +19,7 @@ export interface InstallationAnswer {
 // ask again on «permissionsChanged».
 export interface SignedInAccount extends Account {
   permissions: PermissionId[];
+  // Which session answers: its ref opens nothing (ADR-0050 §4); null on one from before refs. The device knows by it the
+  // one the person left (S11 NEW-4).
+  sessionRef: string | null;
 }

@@ -4,11 +4,13 @@
 import { saveFingerprintSignIn } from "./api";
 import { fingerprintFailure } from "./fingerprintFailure";
 import { fingerprintMark } from "./fingerprintMark";
+import { leftSession } from "./leftSession";
 import { signInNotice } from "./signInNotice";
 
 export const fingerprintSignIn = async (): Promise<"in" | "google" | null> => {
   try {
     fingerprintMark.set(await saveFingerprintSignIn());
+    leftSession.comeBack();
     return "in";
   } catch (error) {
     const failure = fingerprintFailure(error);

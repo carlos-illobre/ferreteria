@@ -7,7 +7,8 @@ import { entriesOf } from "@backend/app/auditLogFixtures";
 import { testApp } from "@backend/app/testApp";
 import { softAuthenticator } from "@modules/signin/server/softAuthenticator";
 import type { ComputerCode } from "@modules/signin/shared/types";
-import { anyone, challengeOf, newIp, phone, phoneWithFingerprint, post, request } from "./loginAuditFixtures";
+import { postJson } from "@backend/app/postJson";
+import { anyone, challengeOf, newIp, phone, phoneWithFingerprint, request } from "./loginAuditFixtures";
 import { asPhone } from "./testPhone";
 import { signInWithGoogle } from "./testGoogle";
 
@@ -103,7 +104,7 @@ describe("the sign-in in the audit", () => {
   it("RF-AU-09: «Salir» is an entry of the session that went", async () => {
     const app = await testApp();
     const { ref } = await app.db.selectFrom("session").select("ref").executeTakeFirstOrThrow();
-    expect((await app.request("/api/login/signOut", post)).status).toBe(200);
+    expect((await app.request("/api/login/signOut", postJson({}))).status).toBe(200);
     expect(await entriesOf(app.db)).toMatchObject([
       {
         type: "login.signedOut",

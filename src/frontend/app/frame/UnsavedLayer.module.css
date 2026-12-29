@@ -1,0 +1,17 @@
+/* One thing not saved: what it was, what is known of it and, under it, its two buttons. */
+@layer components {
+  .list {
+    max-height: 46vh;
+    overflow: auto;
+  }
+  .name {
+    display: block;
+    font-weight: 700;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    margin-top: var(--s2);
+  }
+}

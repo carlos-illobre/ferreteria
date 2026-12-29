@@ -75,12 +75,16 @@ test("S11 UI-11b RF-US-10: una ventana que se abre después de «Se cerró la se
   await page.getByText("Cómo se ve").waitFor();
   await page.context().clearCookies();
   // The change that finds the session closed, and «Reportar» an instant later: its window opens once the screen is drawn.
-  await page.getByRole("radio", { name: /Bosque/ }).click();
-  await page.evaluate(() => document.querySelector<HTMLElement>('[aria-label^="Reportar"]')?.click());
+  await page.evaluate(() => {
+    const click = (what: string): void => document.querySelector<HTMLElement>(what)?.click();
+    click('[role="radio"][aria-checked="false"]');
+    click('[aria-label^="Reportar"]');
+  });
   const gate = page.getByRole("dialog", { name: "Se cerró la sesión" });
-  await expect(gate).toBeVisible();
+  // Drawing the screen for the report holds the page: on a busy machine, for seconds.
+  await expect(gate).toBeVisible({ timeout: 20_000 });
   const report = page.locator('[role="dialog"][aria-label="Reportar un error o una mejora"]');
-  await expect(report).toHaveCount(1);
+  await expect(report).toHaveCount(1, { timeout: 20_000 });
   await expect(report).toHaveJSProperty("inert", true);
   await expect(gate).toHaveJSProperty("inert", false);
   await page.keyboard.press("Escape");

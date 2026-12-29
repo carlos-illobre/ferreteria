@@ -26,6 +26,7 @@ const account = (email: string, permissions: PermissionId[]): SignedInAccount =>
   account: { name: "Usuario de prueba", email, initials: "UP" },
   fingerprint: null,
   permissions,
+  sessionRef: null,
 });
 
 const storage = (): Storage => {
