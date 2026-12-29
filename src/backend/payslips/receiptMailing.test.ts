@@ -1,11 +1,12 @@
 // Sending an issued receipt (CU-26, RF-RS-31, RF-RS-36 to RF-RS-43, RF-RS-45, RF-RS-46, RF-RS-48; ADR-0061 §5, ADR-0062), against the real server and an invented Google: to whom, closed with what, how it
 // ended, and what is not sent.
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PermissionId } from "@modules/access/shared/types";
 import { entriesOf, phraseOf } from "@backend/app/auditLogFixtures";
 import { mailAccount } from "@backend/app/mailAccount";
 import { madeUpAccount, noAnswer, readMessage } from "@modules/mailer/server/mailerFixtures";
 import * as render from "@modules/payslip/server/renderPayslip";
+import { renderPayslip as undrawn } from "@modules/payslip/server/undrawnFixtures";
 import type { ReceiptMail, ReceiptsData } from "@shared/payslips/types";
 import { everyPayroll, postTo, readFrom } from "./payslipsFixtures";
 import { issuedToMail, mailTo } from "./receiptMailFixtures";
@@ -13,6 +14,8 @@ import { issuedToMail, mailTo } from "./receiptMailFixtures";
 vi.setConfig({ testTimeout: 30_000 });
 vi.mock("@modules/payslip/server/renderPayslip", { spy: true });
 
+// Only the test that looks into the PDF draws it.
+beforeEach(() => void vi.mocked(render.renderPayslip).mockImplementation(undrawn));
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -30,6 +33,7 @@ describe("sending a receipt", () => {
       subject: "Tu recibo de sueldo de diciembre de 2026 · El Tornillo Contento",
       text: "Te mandamos tu recibo de sueldo de diciembre. Se abre con tu número de DNI. Por favor, imprimilo, firmalo y devolvelo en el local.",
     });
+    vi.mocked(render.renderPayslip).mockReset();
     expect(await (await mailing.send()).json()).toEqual({ id: mailing.id, state: "sent" });
     const { headers, parts } = readMessage(String(mailing.gmail.messages[0]));
     const { subject, text } = (await mailing.read()).mail as ReceiptMail;

@@ -7,8 +7,7 @@ import { confirm, employee, inWrite, refusal, requireMail } from "./payrollFixtu
 import { receiptBench } from "./receiptFixtures";
 import { saveEmployee } from "./saveEmployee";
 
-// Drawing a PDF takes seconds on a busy machine, with coverage.
-vi.setConfig({ testTimeout: 30_000 });
+vi.mock("./renderPayslip", () => import("./undrawnFixtures"));
 
 const owners = ["ana", "bruno", "shop", agreementId];
 
