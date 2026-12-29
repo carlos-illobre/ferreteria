@@ -53,7 +53,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   [análisis](../analisis/recibos-de-sueldo.md#3-cómo-se-calcula-cada-concepto).
 - **RF-RS-15** `[OK]` **Después:** vacaciones y aguinaldo, en su propia etapa. Hasta entonces rige RF-RS-04: «Aguinaldo» se pide en
   junio y en diciembre; «Vacaciones», cuando el mes dice que hubo días, y otra vez si los días cambian; la liquidación final, en el mes
-  de la salida y en dos importes: lo que paga aportes y lo que no (Ley 24.241, arts. 6 y 7).
+  de la salida y en dos importes: lo que paga aportes y lo que no (Ley 24.241, arts. 6 y 7). Los tres se piden otra vez, también un
+  «No corresponde», si cambia el ingreso, la salida o el sueldo de un mes común.
   - `[SI]` **El contador escribe el importe bruto y la aplicación calcula lo demás:** lo que paga aportes entra en las mismas bases que el
     sueldo, con sus descuentos y sus contribuciones, y cada renglón se corrige como cualquier otro.
   - `[OK]` **El aguinaldo tiene topes propios,** también el que va dentro de la liquidación final: la mitad de los del mes, en proporción
