@@ -11,6 +11,7 @@ const texts: Readonly<Record<string, string>> = {
   fingerprint_rejected: "La huella no se aceptó.",
   no_fingerprint: "Ese celular no tenía la huella registrada.",
   fresh_sign_in_needed: "Hacía falta volver a entrar.",
+  signin_too_old: "Hacía falta volver a entrar: la sesión era muy vieja.",
   google_not_configured: "El ingreso con Google no estaba configurado.",
   invalid_device: "El dispositivo no era el que correspondía.",
   phone_only: "Solo se puede hacer desde el celular.",

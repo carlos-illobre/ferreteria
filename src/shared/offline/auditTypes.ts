@@ -9,7 +9,7 @@ export const auditTypes: readonly AuditTypeDeclaration[] = [
     id: "offline.sent",
     text: () => "Mandó lo que guardó el dispositivo",
     group,
-    icon: "cloud-upload",
+    icon: "laptop",
     tone: "plain",
     isNeverRecorded: true,
   },
@@ -17,7 +17,7 @@ export const auditTypes: readonly AuditTypeDeclaration[] = [
     id: "offline.kept",
     text: () => "Dejó para revisar una venta hecha sin internet",
     group,
-    icon: "cloud-alert",
+    icon: "circle-help",
     tone: "plain",
   },
 ];
