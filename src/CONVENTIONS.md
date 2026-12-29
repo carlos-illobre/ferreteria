@@ -171,7 +171,8 @@ database (`offline-queue`) tests it with `fake-indexeddb` (ADR-0060 §9).
   retried from a notice: its load window says it failed and keeps it (ADR-0049 §3). «Salir», an account taken away and
   another account coming in drop every «Reintentar» (`dropFailures`): it would go in the name of whoever is in.
   What waits for its «Deshacer» (`waitingSends`) goes at once on «Salir», before the session ends (`sendWaiting`); what is
-  not saved is asked about one by one (`app/leaving.ts`: a failed save never goes again on its own), and
+  not saved is asked about one by one (`app/leaving.ts`: a failed save never goes again on its own). A save counts as on its way through
+  `saveOrRetry` or `sendWithUndo`; one that asks something first, through `countSaving`; and
   is dropped unsent when another account comes in or the account is taken away (`dropWaiting`; ADR-0027 §3).
   Each one keeps the screen it was done on (`toastSettings.placeOf`, `app/screenPlace.ts`): when the same account can
   no longer open that screen, what waits or failed there goes unsent and the person reads «No se hizo el cambio»
@@ -186,7 +187,8 @@ database (`offline-queue`) tests it with `fake-indexeddb` (ADR-0060 §9).
   itself): no screen data carries it.
 - What the device keeps for a person (the sale in progress, the unsaved drawing) goes through `personValue` (`domain/KeptForPerson`), never `sessionValue`: it
   carries whose it is (`accountMark`), comes back only to that account once the server said who is in (`whoIsIn`, set
-  by `app/session.ts`), and nothing is written after «Salir» (RNF-29; S6 UI-2, UI-4). Preferences of the device
+  by `app/session.ts`), and nothing is written after «Salir» (RNF-29; S6 UI-2, UI-4). Leaving and signing in open the next screen with
+  `openFresh` (`features/login`), never the router alone: the page loads again (ADR-0043 §9). Preferences of the device
   (mode, palette, views, the frame) stay in `localValue`/`sessionValue`.
 - `app/main.tsx` sets `httpSettings.apiVersion` from `src/shared/api-version.ts` before anything asks the server.
 
@@ -389,6 +391,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Revisar precios (antes de cobrar) / Precio que cambió | `checkPrices` / `newPrices` (`price_changed`) |
 | Lo que forma el precio | `PriceFacts` |
 | Debajo del costo | `isBelowCost` / anomaly `belowCost` |
+| Descuento del proveedor lejos del habitual | `usualDiscount` / anomaly `supplierDiscount` |
 | El precio cambió mientras se cobraba | anomaly `priceChangedAtCharge` |
 | Venta diferida (en papel) | paper sale (`sale.is_paper`) |
 | Renglón (de venta/pedido) | line |

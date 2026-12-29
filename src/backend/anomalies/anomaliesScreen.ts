@@ -71,6 +71,7 @@ const anomalyOf = (row: AnomalyRow, { now, lookup, emails, viewer }: Shown): Ano
     who,
     times: row.occurrences,
     on: onDay(row.day, today),
+    at: new Date(row.createdAt),
   };
   return {
     id: row.id,

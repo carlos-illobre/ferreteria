@@ -66,14 +66,17 @@ const forgetLacking = (now: ReadonlySet<PermissionId>): void => {
   dropLost(now);
 };
 
-export const followAccount = (before: WhoWasIn, { account, permissions }: SignedInAccount): void => {
-  const isOther = wasOnDevice(account.email) || wasOnScreen(before, account.email);
+// Answers whether another account came in over the screen of the one before.
+export const followAccount = (before: WhoWasIn, { account, permissions }: SignedInAccount): boolean => {
+  const isOver = wasOnScreen(before, account.email);
+  const isOther = wasOnDevice(account.email) || isOver;
   const now = new Set(permissions);
   if (isOther) forgetOther();
   else forgetLacking(now);
   void catalogReader(canAny(now, catalogReaders), isOther);
-  if (!changedOnScreen(before, isOther, now)) return;
+  if (!changedOnScreen(before, isOther, now)) return isOver;
   // S5 UI-5: the menu's numbers start again, before asking: none of what the person may no longer see.
   menuCounts.forget();
   screenReload.value += 1;
+  return isOver;
 };

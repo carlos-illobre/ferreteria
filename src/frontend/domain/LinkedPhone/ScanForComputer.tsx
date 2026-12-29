@@ -8,20 +8,22 @@ import { listenPhoneScan, sendScan } from "./linkedPhoneApi";
 
 const done = "Listo: el código llegó a la computadora";
 
-const isSent = (code: string): Promise<boolean> =>
-  sendScan(code).then(
+const isSent = (code: string, key: string): Promise<boolean> =>
+  sendScan(code, key).then(
     () => true,
     () => false,
   );
 
-// RF-GE-02: if it does not go, the notice offers «Reintentar»; closing it only means scanning again.
+// RF-GE-02: if it does not go, the notice offers «Reintentar»; closing it only means scanning again. Every try has the same
+// key (ADR-0028 §6): one whose answer was lost had arrived, and again it would add the product to the sale once more.
 const send = async (code: string): Promise<void> => {
-  if (await isSent(code)) showToast({ text: done, isOk: true });
+  const key = crypto.randomUUID();
+  if (await isSent(code, key)) showToast({ text: done, isOk: true });
   else
     showFailure({
       text: "No se pudo mandar el código a la computadora",
       retriedText: done,
-      onRetry: () => isSent(code),
+      onRetry: () => isSent(code, key),
       isClosable: true,
     });
 };

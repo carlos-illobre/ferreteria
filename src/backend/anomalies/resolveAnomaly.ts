@@ -18,6 +18,7 @@ import { MARK_REVIEWED } from "./anomalyLook";
 import { anomalyLooks, type ShownKind } from "./anomalyLooks";
 import { anomalyWays, type Done, type Open } from "./anomalyWays";
 import { reviewableAnomaly } from "./reviewableAnomaly";
+import { stillStopped } from "./stillStopped";
 
 const openAnomaly = async (c: Context<AppEnv>, id: string): Promise<Open> => {
   const row = await reviewableAnomaly(c, id);
@@ -44,7 +45,7 @@ const wayLabel = async (
     closedOn: null,
     now,
     // Only the labels of its ways are read here.
-    ...{ who: "", times: 1, on: "" },
+    ...{ who: "", times: 1, on: "", at: now },
     ...lookup,
   });
   return way === "main" ? look.fix : look.alt;
@@ -68,10 +69,15 @@ export const resolveAnomaly = async (c: Context<AppEnv>, body: ResolveAnomaly): 
   const anomaly = await openAnomaly(c, body.id);
   const label = await wayLabel(db, anomaly, { way: body.way, now });
   checkWay(anomaly, { way: body.way, comment: body.comment, label });
-  const done = await db.transaction().execute(async (trx): Promise<Done> => {
-    await markReviewed(trx, anomalySetup, { id: anomaly.id, comment: body.comment || label, viewer, now });
-    return anomalyWays[label]?.(trx, { anomaly, userId, now, productId: body.productId }) ?? {};
-  });
+  const way = anomalyWays[`${anomaly.type}:${label}`] ?? anomalyWays[label];
+  const done = await db
+    .transaction()
+    .execute(async (trx): Promise<Done> => {
+      await markReviewed(trx, anomalySetup, { id: anomaly.id, comment: body.comment || label, viewer, now });
+      return way?.(trx, { anomaly, userId, now, productId: body.productId }) ?? {};
+    })
+    .catch((error: unknown) => stillStopped(db, anomaly, error));
+  if (done.doneAt) c.set("actedAt", done.doneAt);
   if (done.version !== undefined) events.sendAll("catalogChanged", { version: done.version });
   if (done.file) await deleteFile(filesDir, done.file);
   return { id: anomaly.id };

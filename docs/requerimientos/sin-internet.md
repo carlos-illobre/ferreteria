@@ -82,6 +82,10 @@ llegó al servidor.
   siguen.**
 - **RF-SC-17** `[OK]` **Lo guardado se borra del dispositivo solo cuando el servidor contestó** que lo registró o que lo
   dejó para revisar.
+- **RF-SC-36** `[SI]` **Una venta guardada que no se puede leer** (se dañó en esa compu) no se registra, y se dice: la franja
+  «1 venta no se puede leer. No se va a registrar.», la lista y «Salir». Quien tiene «Resolver anomalías» la puede sacar
+  con «Sacarla», que pide confirmar porque no se puede recuperar; queda en Actividad quién la sacó. Necesita internet. Sin
+  ese permiso, la lista dice cuál hace falta. Si alguien sabe qué venta era, se carga en papel (RF-VE-05).
 - **RF-SC-18** `[OK]` **Cada operación queda con la hora en que se hizo,** en la venta, en el stock y en la caja de ese
   día. Un reloj mal puesto no la cambia: la hora se calcula desde el último contacto con el servidor. Si no se puede
   saber, lleva la del dispositivo, marcada, nunca antes del último contacto ni después de la llegada.

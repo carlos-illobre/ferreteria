@@ -102,6 +102,12 @@ describe("http.post (ADR-0028 §2 and §6: one request per action, idempotent)",
     expect(fakeFetch.mock.calls.map(([, init]) => init?.keepalive)).toEqual([false, true]);
   });
 
+  it("S11 NEW-22: the end of the session outlives the page that asks for it", async () => {
+    json({});
+    await http.postLasting("/api/login/signOut", { ref: "one" });
+    expect(fakeFetch.mock.calls.map(([, init]) => init?.keepalive)).toEqual([true]);
+  });
+
   it("RF-GE-02: a rejected action is «no se pudo guardar», with the server's code", async () => {
     json({ code: "invalid", message: "Falta el medio de pago" }, 400);
     const error = await failureOf(http.post("/api/sell/charge", {}));

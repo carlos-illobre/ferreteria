@@ -9,13 +9,15 @@ import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
 import { anomalyKindsById as kinds } from "@shared/anomalies/anomalyCatalog";
 import { askRecount } from "./askRecount";
-import { parsed } from "./anomalyLook";
+import { MARK_REVIEWED, parsed } from "./anomalyLook";
 import type { ShownKind } from "./anomalyLooks";
 import { discardSheet } from "./discardSheet";
+import { decideOffline } from "./decideOffline";
 import { keepInvoicePrice } from "./keepInvoicePrice";
 import { DISCARD } from "./listLooks";
 import { linkProvisional } from "./linkProvisional";
 import { USE_INVOICE } from "./purchaseLooks";
+import { LEAVE_OUT, RECORD } from "./offlineReviewLook";
 import { CHOOSE, LINK, RECOUNT } from "./stockLooks";
 
 export type Open = {
@@ -30,6 +32,8 @@ export type Open = {
 export interface Done {
   version?: number;
   file?: string | null;
+  // When what it recorded was done (RF-SC-19).
+  doneAt?: string;
 }
 
 export interface Way {
@@ -89,4 +93,9 @@ export const anomalyWays: Record<string, Apply> = {
   [DISCARD]: discard,
   [USE_INVOICE]: useInvoice,
   [RECOUNT]: recount,
+  // CU-25, RF-SC-16.
+  [RECORD]: decideOffline(true),
+  [LEAVE_OUT]: decideOffline(false),
+  // One that can never be recorded.
+  [`offlineForReview:${MARK_REVIEWED}`]: decideOffline(false),
 };

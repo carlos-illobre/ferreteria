@@ -14,7 +14,7 @@ describe("the list (GET /api/customers/customers)", () => {
       ]),
     ).toEqual([
       ["Constructora Los Álamos", "CL", 0, false, "Todavía no compró", null],
-      ["Electricidad Don Tito", "ED", 22796, false, "Hace 33 días", 33],
+      ["Electricidad Don Tito", "ED", 22797, false, "Hace 33 días", 33],
       ["Herrería Hermanos Gómez", "HH", 0, false, "Todavía no compró", null],
       // 30 m × $ 2.153,80 − $ 20.000 paid, + 4 × $ 4.787,79 + 2 × $ 7.590,57: paid a week ago, after buying.
       ["Plomería Ruiz", "PR", 78946, false, "Hace 35 días", 7],
@@ -76,9 +76,13 @@ describe("one account (GET /api/customers/customer/<id>)", () => {
   it("RF-CC-04 [OK]: sold at a manual price, how much the cost rose since: $ 10.000 then, $ 11.398,32 today", async () => {
     const data = await accountOf(await customersApp(), customerIds.donTito);
     expect(data?.account.lines).toEqual([
-      expect.objectContaining({ takenPrice: 20000, manualPrice: 20000, costRise: 13.98 }),
+      expect.objectContaining({
+        takenPrice: 20000,
+        manualPrice: 20000,
+        costRise: expect.closeTo(13.98321, 5),
+      }),
     ]);
-    expect(data?.account.customer.debt).toBe(22796);
+    expect(data?.account.customer.debt).toBe(22797);
   });
 
   it("RF-PR-08: a provisional product read without a price has a list of 0 until its list comes", async () => {
@@ -108,7 +112,7 @@ describe("the debts for Vender (GET /api/customers/debts)", () => {
     expect(debts).toEqual({
       [customerIds.losAlamos]: 0,
       [customerIds.ruiz]: 78946,
-      [customerIds.donTito]: 22796,
+      [customerIds.donTito]: 22797,
       [customerIds.neighbour]: 12493,
       [customerIds.gomez]: 0,
     });

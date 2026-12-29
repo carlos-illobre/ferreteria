@@ -3554,7 +3554,7 @@ graph LR
 - **Pruebas:** la venta queda en su día y su hora, al precio cobrado; precio cambiado, producto que no está, permiso
   perdido, caja cerrada, otro día, hueco en el orden; una copia restaurada no pierde ni repite.
 
-**SC4 · Revisar en Anomalías** (RF-SC-16; ADR-0060 §5 y §10) — S · pendiente
+**SC4 · Revisar en Anomalías** (RF-SC-16; ADR-0060 §5 y §10) — S · hecha
 - **Depende de:** SC3.
 - **Dueña de:** el tipo «Sin internet» en Anomalías, «Registrar igual» y «No registrar».
 - **Tiene que garantizar:**
@@ -3580,6 +3580,8 @@ graph LR
   - «Cobrado» sale recién cuando `add` contesta. Si falla o tarda segundos: «No se pudo guardar: anotala en papel».
   - Si «Deshacer» llega tarde (`undo` dice que no), se ofrece anular la venta.
   - Todo envío tiene un límite de tiempo: uno que no termina deja esperando a todas las pestañas.
+  - **Una venta sale por un solo camino:** con la función activada, siempre por lo guardado; nunca además por el cobro de
+    siempre. Con su prueba: ni «Reintentar», ni un corte en el medio, ni apagar la función en el medio la mandan dos veces.
   - Lo guardado se cuenta por número de venta: la misma, contestada dos veces, es una.
   - No se enciende hasta que estén en `main` la reparación de la página guardada y la recarga al salir.
 
@@ -3589,8 +3591,7 @@ graph LR
   escanear, lo que se apaga en un corte y el texto de Privacidad, que aprueba el responsable.
 - **Tiene que garantizar:** lo que no se pudo leer y lo que se salteó se ve en la lista, en «Salir» y al cerrar la caja;
   mientras quede algo, nunca «todo guardado». «Se guardaron N ventas» se dice una sola vez, aunque varios lo hayan pedido.
-  Quien tenga permiso puede sacar una que no se puede leer: si no, «Salir» avisaría para siempre. Es nuevo en pantalla:
-  va con capturas al responsable antes de construirlo. Un texto que no esté en las capturas aprobadas frena para el responsable.
+  Una que no se puede leer se saca como dice RF-SC-36, con las capturas aprobadas. Un texto que no esté en las capturas aprobadas frena para el responsable.
 - **Pruebas:** visuales de las capturas aprobadas; de punta a punta, un corte entero de CU-25, con el cierre y el otro día.
 
 **S13 · Auditoría de seguridad de sin internet** (Constitución 2.4.4) — S · pendiente

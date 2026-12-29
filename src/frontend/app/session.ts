@@ -14,6 +14,7 @@ import { accountMark } from "@domain/KeptForPerson/accountMark";
 import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
 import { isSessionSimulated, listenAccountRemoved, listenPermissionsChanged } from "@features/login/api";
 import { leftSession } from "@features/login/leftSession";
+import { openFresh } from "@features/login/openFresh";
 import type { Account, SignedInAccount } from "@shared/login/types";
 import { accountNow, endSession } from "./accountNow";
 import { collectOwn } from "./collectOwn";
@@ -24,6 +25,7 @@ import { isOut } from "./isOut";
 import type { UnsavedAct, UnsavedItem } from "./leaving";
 import { menuCounts } from "./menuCounts";
 import { routePath } from "./routePath";
+import { createRemovedAccount } from "./removedAccount";
 import { screens } from "./screens";
 import { forgetWork } from "./personsWork";
 import { signedOutElsewhere } from "./signedOutElsewhere";
@@ -43,7 +45,7 @@ const LOGIN = import.meta.env.BASE_URL;
 
 // A screen without a session (Ingreso, Privacidad: RF-US-13) stays where it is.
 const toIngreso = (): void => {
-  if (!findScreen(location.pathname)?.isFrameless) location.replace(LOGIN);
+  if (!findScreen(location.pathname)?.isFrameless) void openFresh(LOGIN);
 };
 
 // Nobody is in on this page any more: whoever comes in next is asked for again.
@@ -64,6 +66,8 @@ const forgetPerson = (): void => {
 // What it had not saved was sent before, or the person chose to lose it (leaving.ts).
 const leaveToo = (): void => {
   if (!isTopPage()) return;
+  // A screen that needs no session stays, loaded again if somebody was in.
+  if (hasLoaded && findScreen(location.pathname)?.isFrameless) void openFresh(location.pathname);
   forgetPerson();
   toIngreso();
 };
@@ -97,23 +101,20 @@ const goHome = (): void => {
   dispatchEvent(new PopStateEvent("popstate"));
 };
 
-// RF-US-31: the account was taken away (Administración): the device forgets what «Salir» would take (RNF-29), all
-// of it before leaving, and opens Ingreso. It may hear it from a request and from the event channel at once.
-const leaveRemoved = async (): Promise<void> => {
-  dropUnsaved();
-  await forgetWork();
-  if (isTopPage()) toIngreso();
-};
+const removed = createRemovedAccount(toIngreso);
 // One listener, however many times the session loads.
-const onRemoved = (): void => void leaveRemoved();
+const onRemoved = (): void => void removed.leave();
 
 const signedIn = (signedInAccount: SignedInAccount): void => {
-  followAccount({ email: user.value.email, permissions: myPermissions.value }, signedInAccount);
+  const before = { email: user.value.email, permissions: myPermissions.value };
+  const isOver = followAccount(before, signedInAccount);
   user.value = signedInAccount.account;
   myPermissions.value = new Set(signedInAccount.permissions);
   // S6 UI-2: from now on, what this tab kept comes back only if it is this account's (personValue).
   whoIsIn.value = accountMark(signedInAccount.account.email);
   sessionRef = signedInAccount.sessionRef;
+  // S11 NEW-22: another account over the screen of the one before.
+  if (isOver) void openFresh(location.pathname + location.search, { isSigningIn: true });
 };
 
 // RF-US-24: the menu, the actions and the screen redraw with what the person may do now; the menu's numbers too.
@@ -154,6 +155,7 @@ const load = (): Promise<void> => {
       if (before !== leavings) return;
       signedIn(account);
       hasLoaded = true;
+      removed.signedIn();
       listenAccountRemoved(onRemoved);
       listenPermissionsChanged(onPermissionsChanged);
       goHome();
@@ -170,7 +172,10 @@ const load = (): Promise<void> => {
 // RF-US-07: someone who signed in on this page (Ingreso: the phone's fingerprint, the computer's code) has no account
 // loaded yet when the first screen opens.
 const ensureLoaded = (): void => {
-  if (!loading) void load();
+  if (loading) return;
+  // Nor does anything show until the server says who (S11 NEW-19): the page may have opened with nobody in.
+  isSettled.value = false;
+  void load();
 };
 
 // «Salir»: the session ends on the server too; without connection, the screen leaves all the same and the session is
@@ -198,7 +203,7 @@ export const session = {
   ensureLoaded,
   collect,
   signOut,
-  leaveRemoved,
+  leaveRemoved: removed.leave,
   // S11 NEW-13: whose is what is done on this page; undefined once they left, null until it is known.
   whoActs: (): string | null | undefined => whoIsIn.peek() ?? (leavings > 0 ? undefined : null),
 };
