@@ -81,6 +81,11 @@ test("RF-GE-05 S3 PAN-1: «Salir» se lleva los avisos con «Reintentar»: quien
     .first()
     .click();
   await page.getByRole("menuitem", { name: "Salir" }).click();
+  // It asks first (S11 NEW-7).
+  await page
+    .getByRole("dialog", { name: "Falta guardar algo antes de salir" })
+    .getByRole("button", { name: "Salir igual" })
+    .click();
   await expect(page.getByText("Entrá con tu celular")).toBeVisible();
   await expect(page.getByRole("button", { name: "Reintentar" })).toHaveCount(0);
 });

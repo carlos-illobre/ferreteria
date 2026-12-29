@@ -12,18 +12,22 @@ export interface HttpErrorProps {
   // The server's `{ code, message }`, when it sent one.
   code: string | null;
   message: string;
+  // It never left this device: there was no network when it was sent.
+  isUnsent?: boolean;
 }
 
 export class HttpError extends Error {
   readonly kind: HttpErrorKind;
   readonly status: number;
   readonly code: string | null;
+  readonly isUnsent: boolean;
 
-  constructor({ kind, status, code, message }: HttpErrorProps) {
+  constructor({ kind, status, code, message, isUnsent = false }: HttpErrorProps) {
     super(message);
     this.name = "HttpError";
     this.kind = kind;
     this.status = status;
     this.code = code;
+    this.isUnsent = isUnsent;
   }
 }

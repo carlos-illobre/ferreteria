@@ -14,6 +14,7 @@ import { saveCodeApproval, saveCodeRead, saveCodeRefusal } from "../api";
 import { computerLink } from "../computerLink";
 import { fingerprintMark } from "../fingerprintMark";
 import { googleTrip } from "../googleTrip";
+import { leftSession } from "../leftSession";
 import { registerFingerprint } from "../registerFingerprint";
 import { scanNotice } from "../scanFailure";
 
@@ -81,6 +82,12 @@ const nextStepOf = (error: unknown, scan: Scan): ScanStep | null => {
   return mayPutAgain(scan) ? "check" : missingStep(scan);
 };
 
+// Unlocked with the same session it may have left without network.
+const comeIn = ({ onIn }: Scan): void => {
+  leftSession.comeBack();
+  onIn();
+};
+
 const approve = async (scan: Scan, purpose: CodePurpose): Promise<void> => {
   scan.setStep("fingerprint");
   scan.asked.current += 1;
@@ -89,7 +96,7 @@ const approve = async (scan: Scan, purpose: CodePurpose): Promise<void> => {
     fingerprintMark.set(passkeyId);
     showToast({ text: done[purpose], isOk: true, icon: "monitor-smartphone" });
     scan.onClose();
-    if (isPhoneIn) scan.onIn();
+    if (isPhoneIn) comeIn(scan);
   } catch (error) {
     const next = nextStepOf(error, scan);
     if (next) return scan.setStep(next);

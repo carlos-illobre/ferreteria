@@ -24,6 +24,12 @@ export interface ToastFailure {
   isClosable?: boolean;
   // Where it was done (toastSettings.placeOf, S5 UI-1).
   place?: string;
+  // Something that could not be loaded: nothing of the person's is lost.
+  isLoad?: boolean;
+  // Whether it may have been saved all the same (S11 NEW-20).
+  isUnsure?: () => boolean;
+  // The host's word for what it is (S11 NEW-7: a sale).
+  kind?: string | undefined;
 }
 
 export interface ToastAction {

@@ -46,7 +46,10 @@
   simples qué datos guarda el sistema, con quién los comparte, dónde y por cuánto tiempo, qué cookies usa y a quién
   pedir ver o borrar los datos; describe solo lo que el sistema hace y muestra la fecha de su último cambio. De una
   cuenta quitada dice, con el texto aprobado: «se cierran sus sesiones y se borran su llave de acceso, sus roles, sus
-  colores y animaciones, y sus atajos». Se llega desde un enlace discreto «Privacidad» en el ingreso (compu y
+  colores y animaciones, y sus atajos». De lo que queda en el navegador (RNF-29) dice, también con el texto aprobado:
+  «Cuando salís, en este navegador quedan tus preferencias, si el celular tiene tu huella registrada y unas marcas
+  internas, para reconocer si después entra otra persona. No muestran tu nombre ni tu correo, y no alcanzan para
+  entrar.» Se llega desde un enlace discreto «Privacidad» en el ingreso (compu y
   celular). El correo de contacto no está en el código: es un ajuste público de Administración, «Correo de Privacidad»
   en «Datos públicos» (RF-CF-16; al instalar, sale de `CONTACT_EMAIL`), que no da ningún rol (el ancla del
   SuperAdministrador es otro correo, RF-US-30); sin él, la página dice que se consulte en persona en el local. Google

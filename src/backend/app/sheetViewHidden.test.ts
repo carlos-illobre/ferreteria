@@ -69,3 +69,42 @@ describe("what a sheet hides", { timeout: 20_000 }, () => {
     expect(await sheetView(bytes, "xlsx")).toEqual([]);
   });
 });
+
+// Suppliers' programs export lists as web pages with the name of a sheet (.xls, .csv).
+describe("a list that is a web page", { timeout: 20_000 }, () => {
+  const seen = (text: string) => sheetView(new TextEncoder().encode(text), "csv");
+  const pageOf = (rows: string, head = ""): string =>
+    `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head>${head}</head><body><table>${rows}</table></body></html>`;
+  const row = "<tr><td>B-1</td><td>1.234,50</td></tr>";
+  const shown = [{ rows: [{ n: 1, cells: ["B-1", "1.234,50"] }] }];
+
+  it("RF-VP-29: one that hides nothing is seen, also with the empty row Excel leaves hidden at its end", async () => {
+    const last = "<tr height=0 style='display:none'><td width=64></td>\n<td width=80></td></tr>";
+    for (const page of [pageOf(row), `\n ${pageOf(row)}`, pageOf(row + last), `<table>${row}</table>`])
+      expect(await seen(page)).toMatchObject(shown);
+  });
+
+  it("RF-VP-14 RF-VP-29: one that hides something is refused: SheetJS would not say what", async () => {
+    const hidden = [
+      "<tr style='display:none'><td>costo</td></tr>",
+      '<tr style="visibility : hidden"><td>costo</td></tr>',
+      "<tr hidden><td>costo</td></tr>",
+      '<tr><td HIDDEN="">costo</td></tr>',
+    ].map((other) => pageOf(row + other));
+    const byClass = pageOf(row, "<style>.oculta { display: none }</style>");
+    for (const page of [...hidden, byClass])
+      await expect(seen(page)).rejects.toMatchObject({ status: 422, code: "sheet_unreadable" });
+  });
+
+  it("RF-VP-14 RF-VP-29: an Excel 2003 XML says what it hides: it is seen without it", async () => {
+    const cell = (text: string): string => `<Cell><Data ss:Type="String">${text}</Data></Cell>`;
+    const book = `<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Lista"><Table><Row>${cell("B-1")}</Row><Row ss:Hidden="1">${cell("costo")}</Row></Table></Worksheet></Workbook>`;
+    expect(await seen(book)).toMatchObject([{ rows: [{ n: 1, cells: ["B-1"] }], hiddenRows: 1 }]);
+  });
+
+  it("RF-LP-10: a .csv that only starts with «<» is a list like any other", async () => {
+    expect(await seen("<3 mm;precio\n1;2")).toMatchObject([
+      { rows: [{ cells: ["<3 mm", "precio"] }, { n: 2 }] },
+    ]);
+  });
+});

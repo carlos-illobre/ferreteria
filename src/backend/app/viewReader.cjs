@@ -147,7 +147,47 @@ const tabReader = (write, limits, add) => (name, sheet) => {
 const noFills = new Proxy({}, { get: () => ({}) });
 Object.defineProperty(Object.prototype, "Fills", { value: noFills, writable: true, configurable: true });
 
-globalThis.readSheet = ({ read, SSF }, { data, type }, limits, add) => {
+// How many columns Excel has; a file badly written, but harmless, may say some widths again.
+const widthsAllowed = 4 * 16384;
+
+// SheetJS notes how wide each column is as many times as the file says it; an honest one says it once. A side said twice, or
+// in capitals, counts by its worst.
+const checkWidths = (xml) => {
+  let count = 0;
+  for (const [tag] of xml.matchAll(/<(?:\w*:)?col\b[^<>]*>/gi)) {
+    const sides = { min: [], max: [] };
+    for (const [, side, place] of tag.matchAll(/[\s:](min|max)\s*=\s*["']?\s*([+-]?\d+)/gi))
+      sides[side.toLowerCase()].push(Number(place));
+    if (sides.min.length && sides.max.length)
+      count += Math.max(0, Math.max(...sides.max) - Math.min(...sides.min) + 1);
+    if (count > widthsAllowed) throw new Error("Too many widths.");
+  }
+};
+
+// Its zip is opened here, so its files are looked at before SheetJS reads them, and it is not opened twice. sheetStubs: what
+// SheetJS sets by itself with cellStyles, when it opens the zip.
+const readZip = ({ CFB, parse_zip }, data, options) => {
+  const zip = CFB.read(data, { type: "buffer" });
+  for (const { content } of zip.FileIndex) if (content) checkWidths(content.toString("latin1"));
+  return parse_zip(zip, { ...options, sheetStubs: true });
+};
+
+// Suppliers' programs export lists as web pages too. SheetJS reads their table without saying what is hidden in it, so one
+// that hides something is not seen; an Excel 2003 XML does say it. The empty rows, as the hidden one Excel leaves at the
+// end of its pages, hide nothing.
+const hidesSomething = (text) => {
+  if (!/^\s*<(?!\?xml)/.test(text) || !/<(?:html|table|head|meta|style|div)/i.test(text)) return false;
+  const written = text.replace(/<tr\b[^<>]*>(?:\s|&nbsp;|<\/?t[dh]\b[^<>]*>)*<\/tr>/gi, "");
+  return /display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)|<[^<>]*\shidden(?=[\s=>/])/i.test(written);
+};
+
+const bookOf = (library, { data, type }, options) => {
+  if (type === "string" && hidesSomething(data)) throw new Error("A web page with something hidden.");
+  const isZip = type === "buffer" && data[0] === 0x50;
+  return isZip ? readZip(library, data, options) : library.read(data, { ...options, type });
+};
+
+globalThis.readSheet = (library, file, limits, add) => {
   const options = {
     dense: true,
     raw: true,
@@ -156,11 +196,11 @@ globalThis.readSheet = ({ read, SSF }, { data, type }, limits, add) => {
     cellFormula: false,
     cellHTML: false,
   };
-  const book = read(data, { ...options, type, sheetRows: limits.rows + 1 });
+  const book = bookOf(library, file, { ...options, sheetRows: limits.rows + 1 });
   const facts = (book.Workbook && book.Workbook.Sheets) || [];
   // Two tabs may not have the same name; if they do, only one is read, and either being hidden hides it.
   const hidden = new Set(book.SheetNames.filter((_, at) => facts[at] && facts[at].Hidden));
-  const readTab = tabReader(cellWriter(SSF, limits, type === "string"), limits, add);
+  const readTab = tabReader(cellWriter(library.SSF, limits, file.type === "string"), limits, add);
   return [...new Set(book.SheetNames)]
     .filter((name) => !hidden.has(name))
     .map((name) => {

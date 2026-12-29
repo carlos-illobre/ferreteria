@@ -52,4 +52,9 @@ export const codeWaitSchema = v.object({
 
 // RF-US-02, RF-US-29 (ADR-0031 §4): the fingerprint that approves the computer's code, answering the challenge kept
 // with it.
+// CU-01: «Salir» names the session it closes, when the device knows it (S11 NEW-8).
+export const signOutSchema = v.object({
+  ref: v.optional(v.nullable(v.pipe(v.string(), v.maxLength(64))), null),
+});
+
 export const approvalSchema = v.object({ ...computerCodeSchema.entries, assertion: authenticationSchema });
