@@ -105,7 +105,7 @@ anonimizadas en los *issues* (ADR-0025).
    **La página se carga de nuevo** cuando alguien sale, por cualquier camino, cuando alguien entra desde el ingreso y
    cuando otra cuenta entra sobre la sesión vencida (`src/frontend/features/login/openFresh.ts`): lo que alguien haya
    escrito en la consola del navegador no sigue con la sesión de quien entra después. Sin conexión la abre el
-   *service worker* (ADR-0036); si tampoco hay copia de la aplicación, el ingreso se abre sin cargar y la carga llega
+   *service worker* (ADR-0036); al entrar espera la versión publicada, como el enlace del QR; si tampoco hay copia de la aplicación, el ingreso se abre sin cargar y la carga llega
    cuando alguien entra.
 
 ## Justificación

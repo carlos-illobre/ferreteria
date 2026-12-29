@@ -65,9 +65,9 @@ const forgetPerson = (): void => {
 // What it had not saved was sent before, or the person chose to lose it (leaving.ts).
 const leaveToo = (): void => {
   if (!isTopPage()) return;
-  const hadSomeone = hasLoaded;
+  // A screen that needs no session stays, loaded again if somebody was in.
+  if (hasLoaded && findScreen(location.pathname)?.isFrameless) void openFresh(location.pathname);
   forgetPerson();
-  if (hadSomeone && findScreen(location.pathname)?.isFrameless) void openFresh(location.pathname);
   toIngreso();
 };
 const otherTabs = signedOutElsewhere(LOGIN, { leave: leaveToo, collect: collectOwn });
@@ -111,16 +111,15 @@ const leaveRemoved = async (): Promise<void> => {
 const onRemoved = (): void => void leaveRemoved();
 
 const signedIn = (signedInAccount: SignedInAccount): void => {
-  const { email } = user.value;
-  followAccount({ email: user.value.email, permissions: myPermissions.value }, signedInAccount);
+  const before = { email: user.value.email, permissions: myPermissions.value };
+  const isOver = followAccount(before, signedInAccount);
   user.value = signedInAccount.account;
   myPermissions.value = new Set(signedInAccount.permissions);
   // S6 UI-2: from now on, what this tab kept comes back only if it is this account's (personValue).
   whoIsIn.value = accountMark(signedInAccount.account.email);
   sessionRef = signedInAccount.sessionRef;
   // S11 NEW-22: another account over the screen of the one before.
-  if (![signedInAccount.account.email, ""].includes(email))
-    void openFresh(location.pathname + location.search);
+  if (isOver) void openFresh(location.pathname + location.search, { isSigningIn: true });
 };
 
 // RF-US-24: the menu, the actions and the screen redraw with what the person may do now; the menu's numbers too.
@@ -177,7 +176,10 @@ const load = (): Promise<void> => {
 // RF-US-07: someone who signed in on this page (Ingreso: the phone's fingerprint, the computer's code) has no account
 // loaded yet when the first screen opens.
 const ensureLoaded = (): void => {
-  if (!loading) void load();
+  if (loading) return;
+  // Nor does anything show until the server says who (S11 NEW-19): the page may have opened with nobody in.
+  isSettled.value = false;
+  void load();
 };
 
 // «Salir»: the session ends on the server too; without connection, the screen leaves all the same and the session is

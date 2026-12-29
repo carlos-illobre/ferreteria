@@ -47,9 +47,11 @@ test("ADR-0036 §4 RF-US-02: con la versión vieja guardada y abierta en el celu
   // The link opens in the app already open there, on another of its screens.
   await phone.goto(await next);
   await expect(phone.getByText("Listo: la compu ya entró")).toBeVisible();
+  // Each loads one page more once in, as slow as the others.
+  for (const device of [computer, phone]) await expect(device).toHaveURL(/\/sell$/, { timeout: 15_000 });
+  // The older one does not know the link; loaded again once in (S11 NEW-22), it is still the published one.
+  await phone.getByRole("heading", { name: "Vender", level: 1 }).waitFor({ timeout: 15_000 });
   expect(await entryOf(phone)).not.toContain("-older.js");
-  await expect(computer).toHaveURL(/\/sell$/);
-  await expect(phone).toHaveURL(/\/sell$/);
   await phone.context().close();
 });
 

@@ -32,15 +32,33 @@ const openHere = (path: string): void => {
   dispatchEvent(new PopStateEvent("popstate"));
 };
 
-// With sample data nobody signs in (the public demo, the computer's sample phone): it opens without loading.
-export const openFresh = async (path: string, open: (path: string) => void = openHere): Promise<void> => {
-  if (isSessionSimulated || !isTopPage()) return open(path);
-  // Before the wait, which a notice may not outlive, and after it, with the ones shown meanwhile.
+// A reload waits for the published version as long as it takes (sw.ts); any other opening shows the one kept past a second,
+// which with a bad signal may be older than the one the person signed in with (ADR-0036 §4).
+const loadPublished = (path: string): void => {
+  history.replaceState(null, "", path);
+  location.reload();
+};
+
+export interface OpenFresh {
+  // How it opens without loading.
+  open?: (path: string) => void;
+  // Somebody has just signed in: the network is there.
+  isSigningIn?: boolean;
+}
+
+// With sample data nobody signs in (the public demo, the computer's sample phone): it opens without loading. The notices are
+// kept before the wait, which one may not outlive, and after it, with the ones shown meanwhile.
+const mayLoad = async (): Promise<boolean> => {
+  if (isSessionSimulated || !isTopPage()) return false;
   keptNotices.keep();
-  if (!(await canLoad())) {
-    keptNotices.forget();
-    return open(path);
-  }
-  keptNotices.keep();
-  location.replace(path);
+  const isThere = await canLoad();
+  if (isThere) keptNotices.keep();
+  else keptNotices.forget();
+  return isThere;
+};
+
+export const openFresh = async (path: string, how: OpenFresh = {}): Promise<void> => {
+  if (!(await mayLoad())) return (how.open ?? openHere)(path);
+  if (how.isSigningIn) loadPublished(path);
+  else location.replace(path);
 };

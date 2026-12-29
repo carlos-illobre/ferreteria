@@ -16,6 +16,8 @@ vi.mock("./api", () => ({
 }));
 
 const replace = vi.fn();
+const reload = vi.fn();
+const replaceState = vi.fn();
 const open = vi.fn();
 const ask = vi.fn<() => Promise<{ ok: boolean }>>();
 const texts = (): string[] => toastList.value.map(({ text }) => text);
@@ -30,7 +32,8 @@ beforeEach(() => {
   toastList.value = [];
   vi.stubGlobal("sessionStorage", memoryStorage({ length: 0 } as Storage));
   vi.stubGlobal("localStorage", memoryStorage({ length: 0 } as Storage));
-  vi.stubGlobal("location", { replace });
+  vi.stubGlobal("location", { replace, reload });
+  vi.stubGlobal("history", { replaceState });
   vi.stubGlobal("fetch", ask);
   ask.mockResolvedValue({ ok: true });
   workerIs(null);
@@ -42,31 +45,29 @@ afterEach(() => {
 
 it("S11 NEW-22: with the app kept by its worker, it loads without asking the server", async () => {
   workerIs({});
-  await openFresh("/", open);
+  await openFresh("/", { open });
   expect([replace.mock.calls, open.mock.calls, ask.mock.calls]).toEqual([[["/"]], [], []]);
 });
 
 it("S11 NEW-22: without the worker, it loads if the server answers", async () => {
   vi.stubGlobal("navigator", {});
-  await openFresh("/sell", open);
+  await openFresh("/sell", { open });
   expect([replace.mock.calls, open.mock.calls]).toEqual([[["/sell"]], []]);
 });
 
 it("S11 NEW-22: without network or with the server down, it opens without loading, and no notice is left for later", async () => {
   showToast(entryNotices.left);
   ask.mockRejectedValueOnce(new TypeError("Failed to fetch"));
-  await openFresh("/", open);
+  await openFresh("/", { open });
   ask.mockResolvedValueOnce({ ok: false });
-  await openFresh("/", open);
+  await openFresh("/", { open });
   expect([replace.mock.calls, open.mock.calls]).toEqual([[], [["/"], ["/"]]]);
   keptNotices.show();
   expect(texts()).toEqual([entryNotices.left.text]);
 });
 
 it("S11 NEW-22: by itself it opens the address for the router", async () => {
-  const replaceState = vi.fn();
   const dispatchEvent = vi.fn();
-  vi.stubGlobal("history", { replaceState });
   vi.stubGlobal("dispatchEvent", dispatchEvent);
   vi.stubGlobal("PopStateEvent", class extends Event {});
   ask.mockResolvedValue({ ok: false });
@@ -75,9 +76,18 @@ it("S11 NEW-22: by itself it opens the address for the router", async () => {
   expect(dispatchEvent).toHaveBeenCalledTimes(1);
 });
 
+it("S11 NEW-22 ADR-0036 §4: signing in it reloads, which waits for the published version", async () => {
+  await openFresh("/sell", { open, isSigningIn: true });
+  expect([replaceState.mock.calls, reload.mock.calls.length, replace.mock.calls]).toEqual([
+    [[null, "", "/sell"]],
+    1,
+    [],
+  ]);
+});
+
 it("RF-US-14: with sample data nobody signs in: it never loads", async () => {
   state.isSimulated = true;
-  await openFresh("/", open);
+  await openFresh("/", { open });
   expect([replace.mock.calls, open.mock.calls]).toEqual([[], [["/"]]]);
 });
 
@@ -89,7 +99,7 @@ it("S11 NEW-22: the notice is seen on the new page, once, though it went while t
     showToast(entryNotices.again);
     return { ok: true };
   });
-  await openFresh("/", open);
+  await openFresh("/", { open });
   toastList.value = [];
   keptNotices.show();
   expect(texts()).toEqual([entryNotices.left.text, entryNotices.again.text]);

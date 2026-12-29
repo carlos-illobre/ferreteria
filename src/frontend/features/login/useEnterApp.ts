@@ -11,7 +11,8 @@ export const useEnterApp = (): ((delay?: number, path?: string) => void) => {
   const { route } = useLocation();
   return (delay = 0, path = SELL) => {
     // S11 NEW-22: a page open since before the person signed in loads again.
-    const open = (): void => (leftSession.hasComeBackHere() ? void openFresh(path, route) : route(path));
+    const open = (): void =>
+      leftSession.hasComeBackHere() ? void openFresh(path, { open: route, isSigningIn: true }) : route(path);
     setTimeout(open, delay);
   };
 };
