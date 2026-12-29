@@ -1,0 +1,1 @@
+import{Ei as e,Lr as t,Zi as n,ki as r}from"./index-B_JKyKz9.js";var i={isNegative:`_isNegative_p4q08_2`},a=({value:a})=>e(a)?r(`span`,{class:i.isNegative,children:t(a)}):r(n,{children:t(a)});export{a as t};

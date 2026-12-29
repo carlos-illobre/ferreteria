@@ -1,0 +1,1 @@
+import{Kt as e,Si as t,ki as n,yi as r}from"./index-B_JKyKz9.js";var i=({productId:i,isDisabled:a,hasIcon:o=!0,shortcut:s})=>{let c=e();return n(r,{variant:`primary`,size:`lg`,isBlock:!0,isDisabled:a??!1,"data-shortcut":s,onClick:()=>c(`/sell?add=${i}`),children:[o&&n(t,{name:`shopping-cart`}),n(`span`,{children:`Agregar a la venta`})]})};export{i as t};
