@@ -1,0 +1,1 @@
+import{Ai as e,Ii as t,Pi as n,ii as r,ji as i}from"./index-P4RSy_lq.js";var a=({name:a,children:o})=>{let[s,c]=i(null);return e(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&t(r(n,{children:o}),s)};export{a as t};
