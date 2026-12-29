@@ -1,5 +1,6 @@
 // CU-02 RF-CF-02 RF-CF-03 RF-CF-04
 import type { JSX } from "preact";
+import { DiscardButton } from "@domain/DiscardButton/DiscardButton";
 import { countText } from "@modules/es-ar/shared/countText";
 import { Button, Card, Help, Segmented } from "@modules/ui-kit/client/ui/index";
 import { paramGroupsHere } from "../shownParamGroups";
@@ -36,9 +37,15 @@ export const ParamsFoot = (): JSX.Element => {
           ? countText(count, "cambio sin guardar", { many: "cambios sin guardar" })
           : admin.idleNote.value}
       </span>
-      <Button variant="plain" isDisabled={!count} data-shortcut="admin.discard" onClick={admin.discard}>
+      <DiscardButton
+        variant="plain"
+        isDisabled={!count}
+        data-shortcut="admin.discard"
+        hasChanges={count > 0}
+        onDiscard={admin.discard}
+      >
         Descartar
-      </Button>
+      </DiscardButton>
       <Button
         variant="primary"
         isDisabled={!canSave}

@@ -1,13 +1,13 @@
-// CU-01 RF-US-01 RF-US-11 RF-US-22
+// CU-01 RF-US-01 RF-US-11 RF-US-22 RF-US-34
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useNavigate } from "@lib/router/useNavigate";
-import { Button, Card, Help, Icon, Input, LinkButton } from "@modules/ui-kit/client/ui/index";
+import { Button, Card, Help, Icon, LinkButton } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { permissions as rolesPermissions } from "@shared/roles/permissions";
 import { useAdmin } from "../useAdmin";
+import { AddressField } from "./AddressField";
 import { UserList } from "./UserList";
-import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./UsersCard.module.css";
 
 // CU-19: each person does what their roles let; whoever may change them has the key of their row.
@@ -31,21 +31,13 @@ const AddRow = (): JSX.Element => {
   const [email, setEmail] = useState("");
   const [isInvalid, setIsInvalid] = useState(false);
   const add = (): void => {
-    const isAdded = admin.addUser(email.trim());
+    const isAdded = admin.addUser(email);
     setIsInvalid(!isAdded);
     if (isAdded) setEmail("");
   };
   return (
     <div class={styles.add}>
-      <Input
-        value={email}
-        placeholder="correo@gmail.com"
-        label="Correo"
-        maxLength={textLimits.email}
-        isInvalid={isInvalid}
-        onInput={setEmail}
-        onEnter={add}
-      />
+      <AddressField value={email} label="Correo" isInvalid={isInvalid} onInput={setEmail} onEnter={add} />
       <Button variant="soft" icon="user-plus" onClick={add}>
         Agregar
       </Button>

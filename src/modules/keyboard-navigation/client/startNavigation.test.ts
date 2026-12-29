@@ -123,12 +123,12 @@ describe("RF-TE-09, RF-TE-11: what takes the mark away", () => {
     const tell = (event: Event): void =>
       void told.push((event as CustomEvent<HTMLElement | null>).detail?.id);
     document.addEventListener("keyboard:mark", tell);
-    press("ArrowDown");
     press("ArrowUp");
+    press("ArrowDown");
     press("Escape");
     press("Escape");
     document.removeEventListener("keyboard:mark", tell);
-    expect(told).toEqual(["one", undefined]);
+    expect(told).toEqual(["two", undefined]);
   });
 });
 

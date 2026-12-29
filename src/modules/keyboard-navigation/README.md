@@ -42,14 +42,14 @@ It does not listen to shortcuts: the host calls `toMenu` and `openMore` from its
 | `data-mark-main` | Inside something marked, what Enter clicks instead |
 | `data-letters` | The menu |
 | `data-key` | In the menu, or in a menu that opens over the page, the letter that chooses it alone |
-| `data-tabs` | The tabs: its `[role=tab]` |
+| `data-tabs` | A group of tabs: the section's, with `[role=tab]`, or one inside the screen that changes what it shows (views, filters), with `[role=radio]`. ← and → walk the group; ↑ and ↓ take it as one stop, in the order of the page |
 | `data-cancel` | In a window that asks something, the button that does not do it |
 | `data-more` | A button or a box of the row, or of the page, that goes in «more»; its value, if it has one, is its name there |
 | `data-own-keys` | It uses the keys itself (a drawing): with the cursor in it they are all its own. Esc, if it does not use it, takes the cursor out |
 | `data-more-rows` | A button that brings more rows: pressed with the keyboard, the mark goes to the first new one |
 | `data-danger` | With `data-more`: it deletes or takes something away |
 
-Also `aria-current` and `aria-selected` (the open section and tab), `aria-checked`, `disabled` and `inert`. What is off,
+Also `aria-current`, `aria-selected` and `aria-checked` (the open section and tab), `disabled` and `inert`. What is off,
 hidden or inert is passed over. The module writes `data-marked`, `data-mark-box`, `data-keyboard-said`,
 `aria-activedescendant` and, when it needs one, an `id`.
 
@@ -130,7 +130,7 @@ A whole page, without a build step beyond turning the TypeScript into JavaScript
 client/   browser TypeScript, no framework
   startNavigation.ts   startNavigation({ isOn, say, onMenu, drawMore }) → { toMenu, openMore, marked, stop }: the only
                        entry; NavigationSetup, Navigation
-  zones.ts             nextMark(key): menu, tabs and rows; itemsAround, menuHome
+  zones.ts             nextMark(key): the menu, and the tabs and rows of the page; itemsAround, menuHome
   columns.ts           nextInColumns: a board or a calendar, by where each thing is drawn
   marks.ts             mark, marked, unmark, marksIn; «keyboard:mark» on the document when it changes
   boxes.ts             isKeyOfField: when an arrow is the text's or the field's

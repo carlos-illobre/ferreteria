@@ -29,6 +29,10 @@ const rowOf = (page: Page, email: string, button: string): Locator =>
 
 const removeAccount = async (page: Page): Promise<void> => {
   await rowOf(page, REMOVED, "Quitar el acceso").getByRole("button", { name: "Quitar el acceso" }).click();
+  await page
+    .getByRole("dialog", { name: "¿Quitar el acceso?" })
+    .getByRole("button", { name: "Quitar el acceso" })
+    .click();
 };
 
 const giveAdmin = async (page: Page): Promise<void> => {

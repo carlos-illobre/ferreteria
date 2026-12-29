@@ -64,7 +64,7 @@ test("RF-US-22: con «Autorizar correos» y «Dar roles», Administración muest
   await expect(other.getByText("Parámetros", { exact: true })).toHaveCount(0);
   // ADR-0047 §9: the notice by permission for the SuperAdministradores does not reach it.
   await expect(other.getByText("Al arrancar, el sistema")).toHaveCount(0);
-  await expect(other.getByPlaceholder("correo@gmail.com")).toBeVisible();
+  await expect(other.getByPlaceholder("correo")).toBeVisible();
   // RF-US-20: the first invented user has the fixed roles: neither their roles nor their access are for this account.
   const first = rowOf(other, "usuario1@ejemplo.com");
   await expect(first).toContainText("SuperAdministrador");
@@ -86,12 +86,16 @@ test("RF-US-22: con «Autorizar correos» y «Dar roles», Administración muest
   await sheet.getByRole("button", { name: "Cancelar" }).click();
 
   // RF-US-01: and it may add an account and take it away again.
-  await other.getByPlaceholder("correo@gmail.com").fill("usuario7@ejemplo.com");
+  await other.getByPlaceholder("correo").fill("usuario7@ejemplo.com");
   const isAdded = answered(other, "/api/admin/addUser");
   await other.getByRole("button", { name: "Agregar", exact: true }).click();
   await isAdded;
   const isRemoved = answered(other, "/api/admin/removeUser");
   await rowOf(other, "usuario7@ejemplo.com").getByRole("button", { name: "Quitar el acceso" }).click();
+  await other
+    .getByRole("dialog", { name: "¿Quitar el acceso?" })
+    .getByRole("button", { name: "Quitar el acceso" })
+    .click();
   await isRemoved;
 
   await deleteRole(page);

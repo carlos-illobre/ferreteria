@@ -15,4 +15,8 @@
   .grow {
     flex: 1;
   }
+  /* «Descartar» stands away from «Guardar»: they are not pressed one for the other. */
+  .apart {
+    margin-right: var(--s5);
+  }
 }

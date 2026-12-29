@@ -1,7 +1,7 @@
 // RF-TE-15 (ADR-0058 §2)
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { byId, draw, menuHtml, press, rowsHtml, host, seen, tabsHtml } from "./pageFixtures";
+import { byId, draw, menuHtml, press, rowsHtml, host, seen, tabsHtml, viewsHtml } from "./pageFixtures";
 import { type Navigation, startNavigation } from "./startNavigation";
 
 let navigation: Navigation;
@@ -24,6 +24,13 @@ describe("RF-TE-15: a screen reader hears what is marked", () => {
     expect(said()).toBe("Later, 2 of 2");
     press("Escape");
     expect(said()).toBe("");
+  });
+
+  it("in tabs inside the screen, its place among its own", () => {
+    byId("find").insertAdjacentHTML("beforebegin", viewsHtml);
+    press("ArrowLeft");
+    press("ArrowDown");
+    expect(said()).toBe("Paid, 2 of 2");
   });
 
   it("by its label when it has one, else its text, not too long", () => {

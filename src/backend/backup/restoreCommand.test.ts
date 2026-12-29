@@ -16,10 +16,7 @@ describe("restoreCommand", () => {
     const { status, lines } = await restoreWith(bench, ["lista"]);
     expect(status).toBe(0);
     expect(lines[0]).toBe("Copias de ferrebress en pruebas en Google Drive, de la más nueva a la más vieja:");
-    expect(lines.slice(1).map((line) => line.replace(/ {2}\(\d+,\d MB\)$/, ""))).toEqual([
-      dailyName,
-      olderName,
-    ]);
+    expect(lines.slice(1).map((line) => line.replace(/ {2}\(\d+ KB\)$/, ""))).toEqual([dailyName, olderName]);
   });
 
   it("RF-CF-14: `lista` with no copy yet says so", async () => {

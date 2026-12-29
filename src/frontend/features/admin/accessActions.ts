@@ -1,10 +1,11 @@
-// CU-01 RF-US-01 RF-US-11, CU-02 RF-RE-03: who may sign in and the categories of fixed costs; each change shows at
+// CU-01 RF-US-01 RF-US-11 RF-US-34, CU-02 RF-RE-03: who may sign in and the categories of fixed costs; each change shows at
 // once, is saved and offers «Deshacer», which saves the way back too.
 import { safeParse } from "valibot";
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { userEmailSchema } from "@shared/admin/schemas";
 import { insertAt } from "@shared/arrays/insertAt";
+import { wholeAddress } from "@shared/mail/wholeAddress";
 import { addCategory, addUser, removeCategory, removeUser } from "./api";
 import type { Admin } from "./createAdmin";
 
@@ -12,7 +13,8 @@ export interface AccessActions {
   removeCategory: (name: string) => void;
   addCategory: (name: string) => void;
   removeUser: (email: string) => void;
-  // RF-US-01: a Google account may sign in; false when what was typed is not an address.
+  // RF-US-01 RF-US-34: a Google account may sign in, typed whole or without its «@gmail.com»; false when it is not
+  // an address.
   addUser: (email: string) => boolean;
 }
 
@@ -63,7 +65,7 @@ const takeUser = (store: Admin, email: string): void => {
 };
 
 const putUser = (store: Admin, typed: string): boolean => {
-  const parsed = safeParse(userEmailSchema, { email: typed });
+  const parsed = safeParse(userEmailSchema, { email: wholeAddress(typed) });
   if (!parsed.success) {
     showToast({ text: "Escribí un correo completo", icon: "circle-alert" });
     return false;

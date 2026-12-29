@@ -47,7 +47,7 @@ const Drive = (): JSX.Element | null => {
       <Icon name="shield-check" class={styles.icon} />
       <span class={styles.text}>
         <span class={styles.name}>Google Drive</span>
-        <b>Conectado a la cuenta de Google del responsable</b>
+        <b>Conectado</b>
       </span>
       <Button size="sm" variant="danger" icon="cloud-off" onClick={() => (store.isAsking.value = true)}>
         Desconectar

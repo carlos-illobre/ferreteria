@@ -1,0 +1,6 @@
+/* A long name goes on below instead of being cut off. */
+@layer components {
+  .said {
+    overflow-wrap: anywhere;
+  }
+}

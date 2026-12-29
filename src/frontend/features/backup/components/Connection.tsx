@@ -73,10 +73,7 @@ export const Connection = (): JSX.Element => {
     );
   if (connection === "disconnected")
     return (
-      <Line
-        title="Las copias no están conectadas."
-        detail="Conectá el Google Drive del responsable para que se hagan copias."
-      />
+      <Line title="Las copias no están conectadas." detail="Conectá Google Drive para que se hagan copias." />
     );
   return (
     <Line

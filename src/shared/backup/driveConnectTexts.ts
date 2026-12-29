@@ -4,6 +4,7 @@ import type { DriveConnectResult } from "./types";
 
 export const driveConnectTexts: Record<DriveConnectResult, string> = {
   connected: "Listo: Google Drive conectado.",
-  otherAccount: "Esa cuenta de Google no es la del responsable. Entrá con la cuenta del responsable.",
+  otherAccount:
+    "Esa cuenta de Google no es la de las copias. Entrá con la del SuperAdministrador que se eligió al instalar Ferrebress.",
   notConnected: "No se conectó Google Drive.",
 };
