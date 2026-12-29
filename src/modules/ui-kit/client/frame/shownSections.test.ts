@@ -18,6 +18,15 @@ describe("shownSections", () => {
     expect(shownWith()).toEqual([]);
   });
 
+  it("RF-US-22: one that is not listed yet is not shown, though its screens open", () => {
+    const [home, ...others] = testMenu.map((section) => ({ ...section }));
+    const sections = shownSections(
+      [{ ...home, isUnlisted: true } as (typeof testMenu)[number], ...others],
+      () => true,
+    );
+    expect(sections.map(({ id }) => id)).toEqual(others.map(({ id }) => id));
+  });
+
   it("RF-US-24: with everything open, the same sections, their counts still read on each render", () => {
     const sections = shownSections(testMenu, () => true);
     expect(sections.every((section, index) => section === testMenu[index])).toBe(true);

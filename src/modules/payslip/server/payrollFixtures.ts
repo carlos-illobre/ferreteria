@@ -13,7 +13,8 @@ import { saveBusiness } from "./saveBusiness";
 import { saveEmployee } from "./saveEmployee";
 import { saveScale } from "./saveScale";
 import { saveSetting } from "./saveSetting";
-import { agreementId, type PayslipMigration, type PayslipTables } from "./tables";
+import { agreementId } from "../shared/agreementId";
+import type { PayslipMigration, PayslipTables } from "./tables";
 
 const migrations = import.meta.glob<PayslipMigration>(["../migrations/*.ts", "!**/*.test.ts"], {
   eager: true,

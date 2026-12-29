@@ -44,8 +44,6 @@ export interface PayslipTables {
   payslip_scale: { version: number; content: string; saved_at: string; saved_by: string };
 }
 
-export const agreementId = "commerce-130-75";
-
 // A migration of the module: the host's migrator passes how its engine ends a CREATE TABLE (SQLite: STRICT;
 // PostgreSQL: nothing), so the module writes no engine-specific SQL.
 export interface PayslipMigration {

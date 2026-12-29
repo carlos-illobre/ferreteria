@@ -9,12 +9,12 @@ import { requirePermission } from "@modules/access/server/requirePermission";
 import { changeEmail } from "@modules/payslip/server/changeEmail";
 import type { PayslipWrite } from "@modules/payslip/server/payslipWrite";
 import { readLogo } from "@modules/payslip/server/readLogo";
-import { readScale } from "@modules/payslip/server/readScale";
 import { saveBusiness, type Saving } from "@modules/payslip/server/saveBusiness";
 import { saveEmployee } from "@modules/payslip/server/saveEmployee";
 import { saveLogo } from "@modules/payslip/server/saveLogo";
 import { saveScale } from "@modules/payslip/server/saveScale";
 import { saveSetting } from "@modules/payslip/server/saveSetting";
+import { workedExtra } from "@modules/payslip/server/workedExtra";
 import { validBody } from "@modules/request-guard/server/validBody";
 import {
   changeEmailSchema,
@@ -25,7 +25,7 @@ import {
   saveSettingSchema,
 } from "@shared/payslips/schemas";
 import type { SavedRef } from "@shared/payslips/types";
-import { businessDetail, employeeData, monthOf, pendingRows, peopleData } from "./payslipScreens";
+import { businessDetail, employeeData, pendingRows, peopleData, scaleData } from "./payslipScreens";
 import { payslipDb, payslipWrite } from "./payslipWrite";
 
 const business = { edits: ["payslip_business"] };
@@ -60,7 +60,11 @@ export const routes = new Hono<AppEnv>()
     c.json(await businessDetail(c, c.req.param("id"))),
   )
   .get("/pending", allow("payroll.review"), async (c) => c.json(await pendingRows(c)))
-  .get("/scale", allow("payroll.review"), async (c) => c.json(await readScale(payslipDb(c), monthOf(c))))
+  .get("/scale", allow("payroll.review"), async (c) => c.json(await scaleData(c)))
+  .get("/extra/:id/:month{\\d{4}-(?:0[1-9]|1[0-2])}", allow("payroll.review"), async (c) => {
+    const { id: employeeId, month: from } = c.req.param();
+    return c.json(await workedExtra(payslipDb(c), { employeeId, from }));
+  })
   .get("/logo/:id", allow("payroll.review"), async (c) => {
     const logo = await readLogo(payslipDb(c), c.req.param("id"));
     return logo ? c.body(logo, 200, { "Content-Type": "image/png" }) : c.notFound();

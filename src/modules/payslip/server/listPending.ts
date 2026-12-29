@@ -6,7 +6,8 @@ import { type OwnerKind, settings } from "../shared/settings";
 import { lastVersion } from "../shared/lastVersion";
 import { settleMonth } from "../shared/settleMonth";
 import { readRecord } from "./readRecord";
-import { agreementId, type PayslipTables } from "./tables";
+import { agreementId } from "../shared/agreementId";
+import type { PayslipTables } from "./tables";
 
 const noNews: MonthNews = {
   ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },

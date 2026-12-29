@@ -4,7 +4,8 @@ import type { OwnerKind } from "../shared/settings";
 import type { PayrollRecord } from "../shared/settledRows";
 import { payslipRefusals } from "./payslipRefusals";
 import { rowsOf } from "./rowsOf";
-import { agreementId, type PayslipTables } from "./tables";
+import { agreementId } from "../shared/agreementId";
+import type { PayslipTables } from "./tables";
 
 const kindOf = async (db: Kysely<PayslipTables>, id: string): Promise<OwnerKind> => {
   if (id === agreementId) return "agreement";

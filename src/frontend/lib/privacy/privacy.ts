@@ -36,11 +36,15 @@ const paint = (isOn: boolean): void => {
 };
 paint(isPrivate.value);
 
+const show = (isShown: boolean, { isKept = false } = {}): void => {
+  isPrivate.value = !isShown;
+  if (isKept) localValue.write(KEY, isShown ? "0" : "1");
+  paint(!isShown);
+};
+
 export const privacy = {
   isPrivate,
-  toggle: (): void => {
-    isPrivate.value = !isPrivate.value;
-    localValue.write(KEY, isPrivate.value ? "1" : "0");
-    paint(isPrivate.value);
-  },
+  toggle: (): void => show(isPrivate.value, { isKept: true }),
+  // Remembered only if asked: a section that starts hidden (RF-RS-47) does not change how the others are.
+  show,
 };
