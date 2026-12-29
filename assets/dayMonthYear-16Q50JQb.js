@@ -1,1 +1,0 @@
-import{Lr as e}from"./index-F4Z-00_R.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
