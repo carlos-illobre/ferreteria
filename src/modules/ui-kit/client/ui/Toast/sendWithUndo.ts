@@ -3,7 +3,7 @@ import { saveOrRetry } from "./saveOrRetry";
 import { showToast } from "./showToast";
 import { toastSettings } from "./toastSettings";
 import type { ToastItem } from "./toastList";
-import { sendingNow, waitingSends } from "./waitingSends";
+import { waitingSends } from "./waitingSends";
 
 // As long as the toast offers «Deshacer» (showToast).
 const UNDO_MS = 5000;
@@ -30,7 +30,14 @@ const sendNow = (
   key: string,
   place: string,
 ): Promise<void> =>
-  saveOrRetry(() => send(key), { text: failedText, retriedText: savedText, revert: undo, place, kind });
+  saveOrRetry(() => send(key), {
+    text: failedText,
+    retriedText: savedText,
+    revert: undo,
+    place,
+    kind,
+    id: key,
+  });
 
 // settle is told once it is undone, dropped, saved or failed.
 const waitToSend = (operation: SendWithUndo, key: string, settle: () => void): void => {
@@ -42,11 +49,7 @@ const waitToSend = (operation: SendWithUndo, key: string, settle: () => void): v
   const send = async (): Promise<void> => {
     forget();
     hide();
-    const settled = sendNow(operation, key, place);
-    const onItsWay = { id: key, text: operation.failedText, kind: operation.kind, settled };
-    sendingNow.add(onItsWay);
-    await settled;
-    sendingNow.delete(onItsWay);
+    await sendNow(operation, key, place);
     settle();
   };
   const drop = (): void => {
@@ -54,7 +57,7 @@ const waitToSend = (operation: SendWithUndo, key: string, settle: () => void): v
     hide();
     settle();
   };
-  const waiting = { send, drop, place };
+  const waiting = { send, drop, place, id: key, text: operation.failedText, kind: operation.kind };
   const hide = showToast({
     ...operation.toast,
     onUndo: () => {

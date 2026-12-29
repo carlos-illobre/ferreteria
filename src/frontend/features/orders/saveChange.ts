@@ -37,8 +37,11 @@ let queue: Promise<void> = Promise.resolve();
 // The changes made so far were sent.
 export const changesSent = (): Promise<void> => queue;
 
-export const saveChange = (before: Order, after: Order): Promise<void> =>
-  (queue = queue.then(() => {
+// It counts as being saved while it waits its turn too (S11 S-2).
+export const saveChange = (before: Order, after: Order): Promise<void> => {
+  const turn = queue.then(() => {
     if (before.status === after.status) unsaved.set(after.id, after);
-    return saveOrRetry(() => sendChange(before, after), orderSaveTexts);
-  }));
+  });
+  queue = saveOrRetry(() => turn.then(() => sendChange(before, after)), orderSaveTexts);
+  return queue;
+};

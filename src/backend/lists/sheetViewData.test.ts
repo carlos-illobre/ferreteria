@@ -95,11 +95,14 @@ describe("a sheet to be seen", { timeout: 20_000 }, () => {
     expect(await answer.json()).toMatchObject({ code: "sheet_unreadable" });
   });
 
-  it("RF-VP-05: with «Ver las planillas» yes; without it, no", async () => {
+  it("RF-VP-05: with «Ver las planillas» yes, but not where its file is; without it, no", async () => {
     const app = await imported();
     const id = await sheetIdOf(app);
+    expect((await seen(app, id)).fileUrl).toMatch(/^\/api\/files\/[0-9a-f]{64}\.csv$/);
     await holdOnly(app, ["lists.view"]);
-    expect((await view(app, id)).status).toBe(200);
+    const data = await seen(app, id);
+    expect(data.supplier).toBe("ERPA");
+    expect(data).not.toHaveProperty("fileUrl");
     await holdOnly(app, ["products.view"]);
     expect((await view(app, id)).status).toBe(403);
   });

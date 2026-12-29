@@ -65,6 +65,16 @@ describe("knownSheet", () => {
     expect(first?.at(-1)?.id).toBe("p1");
   });
 
+  it("RNF-20, RF-VP-09: a header under more rows than a phone draws at once is not known; the products are", () => {
+    const { sheetRowsOverHead } = securityLimits;
+    const under = (count: number) =>
+      knownSheet(tabOf([...Array.from({ length: count }, () => ["Nota"]), ...list.slice(2)]), ids);
+    expect(under(sheetRowsOverHead).head).toBe(sheetRowsOverHead);
+    const far = under(sheetRowsOverHead + 1);
+    expect(far.head).toBeNull();
+    expect(far.rows.filter(({ products }) => products)).toHaveLength(2);
+  });
+
   it("RF-VP-09: a sheet without a header has none", () => {
     expect(knownSheet(tabOf([["Solo una nota"], ["B-1", "Bisagra", "10,00"]]), ids).head).toBeNull();
   });

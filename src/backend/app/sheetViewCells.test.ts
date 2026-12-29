@@ -52,7 +52,8 @@ describe("the cells of a sheet", { timeout: 20_000 }, () => {
 
   it("RF-VP-15: a text that is an amount counts as a number; a code, a size or a barcode, not", async () => {
     const amounts = ["$ 1.234,50", "21%", "1.234", "- 12,5 %", "U$S 30"];
-    const texts = ["0012", "SBD 100", "1/2", "10 x 6 u.", "7798234563857"];
+    amounts.push("€ 45,00", "45 €", "USD 5", "ARS 5", "(1.234,50)", "$ (12,5)", "us$ 3");
+    const texts = ["0012", "SBD 100", "1/2", "10 x 6 u.", "7798234563857", "(12)", "USB 3", "(1/2)"];
     const seen = await seenCells([...amounts, ...texts].map((text) => [text]));
     expect(seen.map(([, isNumber]) => isNumber)).toEqual([
       ...amounts.map(() => true),

@@ -12,6 +12,7 @@ import { ListTile } from "./ListTile";
 import { DownloadButton, canDownload } from "./DownloadButton";
 import { ListStatePill } from "./ListStatePill";
 import { StateHelp } from "./StateHelp";
+import { ViewButton } from "./ViewButton";
 import local from "./listsText.module.css";
 import styles from "./ListsTable.module.css";
 
@@ -58,7 +59,7 @@ const Vat = ({ vat }: Pick<SupplierList, "vat">): JSX.Element => (
   </TableCell>
 );
 
-// The state and «Descargar» at the row's end (RF-LP-18); a list the requested parser imported says so
+// The state, «Ver» (RF-VP-01) and «Descargar» (RF-LP-18) at the row's end; a list the requested parser imported says so
 // under the state, and so does a file whose parser was asked (RF-LP-02, RF-LP-04).
 const State = ({ list }: { list: SupplierList }): JSX.Element => (
   <TableCell>
@@ -67,7 +68,10 @@ const State = ({ list }: { list: SupplierList }): JSX.Element => (
         <ListStatePill list={list} />
         <StateHelp list={list} />
       </span>
-      {canDownload(list) && <DownloadButton list={list} />}
+      <span class={styles.buttons}>
+        <ViewButton list={list} />
+        {canDownload(list) && <DownloadButton list={list} />}
+      </span>
     </span>
     {listStageNote(list) && <span class={`${text.quieter} ${styles.note}`}>{listStageNote(list)}</span>}
   </TableCell>

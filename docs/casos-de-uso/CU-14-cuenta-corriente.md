@@ -14,4 +14,5 @@
 - **Consultar deuda:** el sistema muestra fechas, productos y el monto **a precio actual**, con el
   cálculo explícito (incluido el ajuste de las ventas con precio manual).
 - **Cobrar:** pago total o parcial, imputado de la deuda más vieja a la más nueva.
+- **Devolver:** lo que vuelve de una venta en cuenta corriente deja de deberse (RF-VE-08, CU-10).
 - **Bloquear:** el cliente no puede comprar más en cuenta corriente y se conserva su historial.

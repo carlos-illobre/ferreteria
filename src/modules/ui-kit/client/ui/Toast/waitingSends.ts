@@ -8,6 +8,10 @@ export interface WaitingSend {
   drop: () => void;
   // Where it was done (toastSettings.placeOf, S5 UI-1).
   place: string;
+  // As in Unsaved.
+  id: string;
+  text: string;
+  kind?: string | undefined;
 }
 
 // Something not saved, as its notice says it; kind, the host's word for what it is (a sale).

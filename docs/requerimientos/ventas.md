@@ -29,6 +29,8 @@
   (ej. 100 g, 0,5 m); el paso por defecto de cada unidad se configura en Administración.
 - **RF-VE-08** `[SI]` Anular una venta o registrar una devolución, con motivo; el producto vuelve
   al stock; queda en la auditoría.
+  `[OK]` Lo devuelto de una venta en cuenta corriente deja de deberse, a lo que vale ese día (RF-CC-04); lo ya pagado
+  de esa venta cuenta para lo que el cliente se queda (RF-CC-05).
 - **RF-VE-09** `[OK]` Cierre de caja diario por medio de pago; las diferencias generan una anomalía.
 - **RF-VE-10** `[SI]` Si se escanea un código de barras desconocido, el vendedor busca el producto por
   texto y el sistema **asocia ese código** al producto para siempre. Así se van cargando los códigos

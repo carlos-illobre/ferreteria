@@ -2,6 +2,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Empty, Overlay, showToast, useAfterDelay } from "@modules/ui-kit/client/ui/index";
+import { entryNotices } from "../keptNotices";
 import { registerFingerprint } from "../registerFingerprint";
 import { signInNotice } from "../signInNotice";
 import text from "@modules/ui-kit/client/theme/text.module.css";
@@ -38,7 +39,7 @@ export const FingerprintSheet = ({ onDone, onClose }: FingerprintSheetProps): JS
     if (outcome === "google") signInNotice("googleAgain");
     if (outcome !== "saved") return;
     onClose();
-    showToast({ text: "Huella registrada", isOk: true, icon: "fingerprint" });
+    showToast(entryNotices.registered);
     onDone(700);
   };
   const later = (): void => {

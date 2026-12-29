@@ -11,6 +11,7 @@ describe("the kinds of anomaly (RF-AN-01)", () => {
       "Provisorio",
       "Caja",
       "Pedido",
+      "Sin internet",
       "Seguridad",
       "Copias",
       "Errores",

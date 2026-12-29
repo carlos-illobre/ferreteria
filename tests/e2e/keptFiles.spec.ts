@@ -25,6 +25,8 @@ test("NEW-21 RF-AN-05: un archivo cambiado desde la consola no corre en la pági
   const page = await context.newPage();
   await inCharge(page, site.origin);
   await signedIn(page, `${site.origin}/processes`, e2eProcessesViewToken);
+  // From a page without the app: the app's own would go on asking for its files, find the first ones changed and tell it.
+  await page.goto(`${site.origin}/LICENSES.txt`);
   expect(await plant(page, { pattern: String.raw`\.(js|css)$` })).toBeGreaterThan(100);
   await page.close();
 
