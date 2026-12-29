@@ -1,5 +1,5 @@
 // CU-26 RF-RS-13 RF-RS-25 RF-RS-26 ADR-0028 §6: an open receipt and what is done to it, one thing after the other: each goes from the version the
-// one before left. If one is not saved, what was asked after it is not done: it counted on it.
+// one before left, but a step decided over what is on screen. If one is not saved, what was asked after it is not done: it counted on it.
 import { signal, type Signal } from "@preact/signals";
 import type { MonthNews } from "@modules/payslip/shared/monthTypes";
 import type { ReceiptDetail } from "@modules/payslip/shared/receiptViews";
@@ -15,6 +15,9 @@ export interface OpenReceipt {
   // What happened in the month, as it is being written: it is ahead of the receipt while it is saved.
   news: Signal<MonthNews>;
   act: (action: ReceiptAction, words: ActionWords) => Promise<void>;
+  // A step over what is on screen: it goes with the version seen now, not with the one there is when its turn comes. Changed meanwhile, it is
+  // refused and the receipt shows as it is.
+  decide: (action: ReceiptAction, words: ActionWords) => Promise<void>;
   addTo: (id: keyof MonthNews, amount: number) => Promise<void>;
 }
 
@@ -61,6 +64,10 @@ export const createReceipt = (first: ReceiptDetail): OpenReceipt => {
     });
     return last;
   };
+  const decide: OpenReceipt["decide"] = (action, words) => {
+    const { version: seen } = receipt.value;
+    return act(({ id }, key) => action({ id, seen }, key), words);
+  };
   // Several taps in a row are saved together: the save takes what is written by the time it goes, and tried again, the same.
   const createSave = (): ReceiptAction => {
     let written: MonthNews | null = null;
@@ -76,5 +83,5 @@ export const createReceipt = (first: ReceiptDetail): OpenReceipt => {
     isWaiting = true;
     return act(createSave(), { failed: "No se pudo guardar qué pasó en el mes", saved: null });
   };
-  return { receipt, news, act, addTo };
+  return { receipt, news, act, decide, addTo };
 };

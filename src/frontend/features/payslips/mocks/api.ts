@@ -1,4 +1,5 @@
 // The mock backend of Recibos de sueldo (ADR-0046): what api.ts exports, over mocks/payroll.ts, with the module's own sums.
+import { HttpError } from "@lib/http/HttpError";
 import { agreementId } from "@modules/payslip/shared/agreementId";
 import { calculate } from "@modules/payslip/shared/calculate";
 import { lastVersion } from "@modules/payslip/shared/lastVersion";
@@ -194,6 +195,10 @@ export const makeReceipts: typeof real.makeReceipts = async ({ month: asked }) =
 
 const change = ({ id, seen }: { id: string; seen: number }, changes: Partial<MockReceipt>): SavedRef => {
   const version = seen + 1;
+  // As the server does with what somebody else changed in between.
+  const code = "payslip_changed";
+  if (receiptAt(id).version !== seen)
+    throw new HttpError({ kind: "saveFailed", status: 409, code, message: code });
   receipts.all = receipts.all.map((one) => (one.id === id ? { ...one, ...changes, version } : one));
   return { id, version };
 };

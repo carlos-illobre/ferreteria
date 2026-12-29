@@ -58,7 +58,7 @@ describe("what happened in the month", () => {
     const open = await opened();
     vi.mocked(api.saveNews).mockRejectedValueOnce(httpFailure("offline"));
     void open.addTo("holidays", 1);
-    await open.act(api.sendToReview, words);
+    await open.decide(api.sendToReview, words);
     expect(api.sendToReview).not.toHaveBeenCalled();
     expect([open.news.value.holidays, open.receipt.value.status]).toEqual([0, "draft"]);
     await lastToast()?.failure?.onRetry();
@@ -66,19 +66,53 @@ describe("what happened in the month", () => {
     const [first, second] = vi.mocked(api.saveNews).mock.calls;
     expect(second).toEqual(first);
     // What is asked from there on is done.
-    await open.act(api.sendToReview, words);
+    await open.decide(api.sendToReview, words);
     expect(open.receipt.value.status).toBe("review");
   });
 });
 
 describe("the steps", () => {
-  it("RF-RS-25: each from the version the one before left", async () => {
+  it("RF-RS-25: each says it was done and leaves the receipt as it is now", async () => {
     const open = await opened();
-    void open.act(api.sendToReview, words);
-    await open.act(api.approveReceipt, words);
+    await open.decide(api.sendToReview, words);
+    await open.decide(api.approveReceipt, words);
     expect(vi.mocked(api.approveReceipt).mock.calls[0]?.[0]).toEqual({ id: "carla-12", seen: 2 });
     expect(open.receipt.value.status).toBe("approved");
     expect(lastToast()?.text).toBe("Listo");
+  });
+
+  it("RF-RS-25: approved before the totals of a correction show, nothing is approved and the new amounts show", async () => {
+    const open = await opened("bruno-12");
+    const before = Number(open.receipt.value.net);
+    const written = { cents: 100_000_000, reason: "La categoría es otra" };
+    void open.act(
+      (ref, key) => api.correctLine({ ...ref, correction: { line: "basic", written } }, key),
+      words,
+    );
+    await open.decide(api.approveReceipt, words);
+    expect(vi.mocked(api.approveReceipt).mock.calls.map(([ref]) => ref)).toEqual([
+      { id: "bruno-12", seen: 1 },
+    ]);
+    expect(open.receipt.value).toMatchObject({ version: 2, status: "review" });
+    expect(open.receipt.value.net).not.toBe(before);
+    expect(lastToast()?.text).toBe("Otra persona lo cambió recién. Así quedó.");
+  });
+
+  it("RF-RS-25: changed by somebody else before «Aprobar», nothing is approved and the new amounts show", async () => {
+    const open = await opened("bruno-12");
+    const before = Number(open.receipt.value.net);
+    // It comes in with what this person had just asked for.
+    vi.mocked(api.recalculate).mockImplementationOnce(({ id, seen }) =>
+      api.saveNews({ id, seen, news: { ...open.news.value, absences: 2 } }, "other"),
+    );
+    void open.act(api.recalculate, words);
+    await open.decide(api.approveReceipt, words);
+    expect(open.receipt.value).toMatchObject({ version: 2, status: "review", news: { absences: 2 } });
+    expect(open.receipt.value.net).toBeLessThan(before);
+    expect(lastToast()?.text).toBe("Otra persona lo cambió recién. Así quedó.");
+    // Seen as it is now, it is approved.
+    await open.decide(api.approveReceipt, words);
+    expect(open.receipt.value.status).toBe("approved");
   });
 
   it("CU-26: refused, it says why and shows how it is now; if it cannot be read again, it stays as it was", async () => {
@@ -87,7 +121,7 @@ describe("the steps", () => {
     const refused = new HttpError({ kind: "saveFailed", status: 409, code, message: code });
     vi.mocked(api.sendToReview).mockRejectedValueOnce(refused);
     vi.mocked(api.getReceipt).mockRejectedValueOnce(httpFailure("offline"));
-    await open.act(api.sendToReview, words);
+    await open.decide(api.sendToReview, words);
     expect(lastToast()?.text).toBe("Otra persona lo cambió recién. Así quedó.");
     expect(open.receipt.value).toMatchObject({ version: 1, status: "draft" });
   });

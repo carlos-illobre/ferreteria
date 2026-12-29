@@ -22,7 +22,7 @@ export const MainAction = ({ open }: ActionsProps): JSX.Element | null => {
     return (
       <Button
         {...{ variant: "primary", size: "lg", icon: "send", isBlock: true }}
-        onClick={() => void open.act(sendToReview, words)}
+        onClick={() => void open.decide(sendToReview, words)}
       >
         Pasar a revisar
       </Button>
@@ -35,7 +35,7 @@ export const MainAction = ({ open }: ActionsProps): JSX.Element | null => {
       <Button
         {...{ variant: "primary", size: "lg", icon: "badge-check", isBlock: true }}
         isDisabled={receiptStops(receipt).length > 0}
-        onClick={() => void open.act(approveReceipt, words)}
+        onClick={() => void open.decide(approveReceipt, words)}
       >
         Aprobar
       </Button>
@@ -90,7 +90,7 @@ export const BackActions = ({ open }: ActionsProps): JSX.Element | null => {
   if (status !== "review" && status !== "approved") return null;
   const words = { failed: "No se pudo volver a borrador", saved: "Volvió a borrador" };
   return (
-    <Button icon="undo-2" onClick={() => void open.act(backToDraft, words)}>
+    <Button icon="undo-2" onClick={() => void open.decide(backToDraft, words)}>
       Volver a borrador
     </Button>
   );
