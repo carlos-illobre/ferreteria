@@ -5,7 +5,7 @@ import type { Context } from "hono";
 import type { Kysely } from "kysely";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import type { MailHost } from "@modules/mailer/server/mailHost";
-import { readMails } from "@modules/mailer/server/readMails";
+import { readMails, type MailsAsked } from "@modules/mailer/server/readMails";
 import { sendMail, type MailOrder } from "@modules/mailer/server/sendMail";
 import type { MailerTables } from "@modules/mailer/server/tables";
 import type { ShownMail } from "@modules/mailer/shared/types";
@@ -35,10 +35,8 @@ const hostOf = (c: Context<AppEnv>): MailHost => ({
   },
 });
 
-export const mailsOf = (
-  c: Context<AppEnv>,
-  asked: { useId: string; targetId: string | null },
-): Promise<ShownMail[]> => readMails(hostOf(c), asked);
+export const mailsOf = (c: Context<AppEnv>, asked: MailsAsked): Promise<ShownMail[]> =>
+  readMails(hostOf(c), asked);
 
 // Once per connection, by when it was made: two mails that find it cut open one anomaly.
 const onCut = async (c: Context<AppEnv>, { refreshToken, since }: ConnectedMail): Promise<void> => {

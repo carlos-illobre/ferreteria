@@ -39,6 +39,19 @@ describe("outside production", () => {
   );
 });
 
+describe("the permission Google gives", () => {
+  it("ADR-0062 §2: only production gives it back: Google would end it for every installation of the same project", async () => {
+    const test = await connectedMail({}, "pruebas");
+    test.google.consent = { scope: "openid", email: "otro@ejemplo.com" };
+    expect(await test.connect()).toBe("/secrets?mail=noSending");
+    test.google.consent = { email: "otro@ejemplo.com", refreshToken: "otro-refresco" };
+    expect(await test.connect()).toBe("/secrets?mail=connected");
+    expect((await test.post("disconnect")).status).toBe(200);
+    expect(await secretOf(test, "mail-token")).toBeUndefined();
+    expect(test.google.revoked).toEqual([]);
+  });
+});
+
 describe("who may, and what never shows", () => {
   it("RF-CR-04 RF-US-29: without secrets.manage nothing; without confirming who acts, nothing changes", async () => {
     const test = await mailTest();

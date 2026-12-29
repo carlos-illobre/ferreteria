@@ -111,6 +111,18 @@ test("issued, hidden", async ({ page }) => {
   await shot(page, "payslips-issued-hidden");
 });
 
+// RF-RS-31 RF-RS-38 RF-RS-40: to whom, sent, and whom to tell when it is voided.
+test("sent by mail", async ({ page }) => {
+  await openSheet(page, "ana-12");
+  await button(page, "Mandar por correo");
+  await shot(page, "payslips-mail");
+  await button(page, "Mandar");
+  await page.getByText("Mandado el 04/01/2027").waitFor();
+  await shot(page, "payslips-mailed");
+  await button(page, "Anular");
+  await shot(page, "payslips-void-mailed");
+});
+
 test("signed, and voided", async ({ page }) => {
   await openSheet(page, "ana-12");
   await button(page, "Marcar firmado");

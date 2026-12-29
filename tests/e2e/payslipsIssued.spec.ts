@@ -4,7 +4,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { e2eIssuerToken } from "./e2eSession";
 import { watchReach } from "./keyboardReach";
 import { walkAll } from "./keyboardWalks";
-import { openApproved } from "./payslipReady";
+import { openApproved, setMail } from "./payslipReady";
 import { payslipSteps } from "./payslipSteps";
 import { signedIn } from "./signedIn";
 
@@ -46,6 +46,9 @@ test("CU-26 RF-RS-28 RF-RS-41 RF-RS-44: se emite, se imprime, se descarga y se m
   await page.evaluate(() => dispatchEvent(new Event("afterprint")));
   await expect(page.locator("body > div[aria-hidden] > img")).toHaveCount(0);
 
+  // RF-RS-41: without an address it says so, and the paper goes on.
+  await expect(page.getByText("No tiene un correo cargado. Imprimilo o descargalo.")).toBeVisible();
+
   const downloading = page.waitForEvent("download");
   await button(page, "Descargar").click();
   expect((await downloading).suggestedFilename()).toBe("Recibo 00000001 - Dora Prueba - 12-2026.pdf");
@@ -64,7 +67,26 @@ test("CU-26 RF-RS-28 RF-RS-41 RF-RS-44: se emite, se imprime, se descarga y se m
   await walkAll(page);
 });
 
-// The receipt of the test above.
+// The receipt of the test above. The server says it is an installation of tests, so nothing goes out.
+test("CU-26 RF-RS-36 RF-RS-38 RF-RS-42: se manda por correo: dice a quién y qué, y en una instalación de prueba no sale", async ({
+  page,
+}) => {
+  await signedIn(page, "/payslips", e2eIssuerToken);
+  await setMail(page, "empleado2@ejemplo.com");
+  await page.goto("/payslips");
+  await page.getByText("Dora Prueba").first().click();
+  await button(page, "Mandar por correo").click();
+  const dialog = page.getByRole("dialog", { name: "Mandar por correo" });
+  await expect(dialog.getByText("empleado2@ejemplo.com")).toBeVisible();
+  await expect(dialog.getByText("Recibo de sueldo 12-2026.pdf")).toBeVisible();
+  await expect(dialog.getByText(/^Te mandamos tu recibo de sueldo de diciembre\. Se abre con/)).toBeVisible();
+  await button(dialog, "Mandar").click();
+  await expect(page.getByText("De prueba: no se mandó")).toBeVisible();
+  await button(page, "Ver cómo salía").click();
+  await expect(page.getByRole("dialog", { name: "Cómo salía" })).toContainText("empleado2@ejemplo.com");
+});
+
+// The receipt of the tests above.
 test("CU-26 RF-RS-31 RF-RS-43: se busca, se anula con su motivo y se hace otro, que dice a cuál reemplaza", async ({
   page,
 }) => {

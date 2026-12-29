@@ -1,5 +1,5 @@
 // What a send refuses, the cap of the day, and what goes only once (ADR-0062 §3 to §5, RF-CR-07, RF-CR-09, RF-CR-11 to RF-CR-13), against an invented Gmail.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { aPdf, fakeGmail, mailBench, noteOrder, noteUse } from "./mailerFixtures";
 import { readMails } from "./readMails";
 import { sendMail, type MailOrder, type MailSender } from "./sendMail";
@@ -84,6 +84,19 @@ describe("twice, and a stop in the middle", () => {
     await Promise.all([sendMail(sender, noteOrder()), sendMail(sender, noteOrder({ targetId: null }))]);
     expect(gmail.messages).toHaveLength(2);
     expect(await readMails(sender, { useId: "note", targetId: null })).toHaveLength(1);
+  });
+
+  it("RF-CR-09: when its end cannot be written after Google took it, nobody knows: it answers so, and asking again sends no other", async () => {
+    const gmail = fakeGmail();
+    const { sender } = await mailBench(gmail);
+    const broken = vi.spyOn(sender.db, "updateTable").mockImplementationOnce(() => {
+      throw new Error("database is locked");
+    });
+    const answer = await sendMail(sender, noteOrder());
+    expect(broken).toHaveBeenCalledTimes(1);
+    expect(answer).toMatchObject({ mail: { id: "m001", state: "unknown", failure: null } });
+    expect(await sendMail(sender, noteOrder())).toMatchObject({ mail: { id: "m001", state: "sending" } });
+    expect(gmail.messages).toHaveLength(1);
   });
 
   it("ADR-0062 §3: what a stop left on its way is unknown at start", async () => {

@@ -1,5 +1,5 @@
-// RF-RS-52 RF-US-13: what Recibos de sueldo keeps of whoever works in the shop, what for, who sees it and for how long. Only what is built: the
-// mail is not here yet.
+// RF-RS-52 RF-US-13: what Recibos de sueldo keeps of whoever works in the shop, what for, who sees it and for how long. And how one
+// travels when it is sent by mail (RF-CR-14).
 import type { JSX } from "preact";
 import { isPayrollOpen } from "@shared/roles/isPayrollOpen";
 import { PrivacyPart } from "./PrivacyPart";
@@ -28,6 +28,11 @@ export const Salaries = (): JSX.Element | null =>
         Sirven para hacer tus recibos, dártelos y guardarlos. Los ven solo las personas que elige el
         responsable del negocio, por ejemplo el contador. También van en las copias de seguridad. Si alguien
         descarga un recibo, ese archivo queda en su dispositivo.
+      </p>
+      <p>
+        Si te lo mandamos por correo, sale desde el Gmail del negocio y lo transporta Google. El archivo se
+        abre con tu número de DNI: frena a quien lo recibe por error, no a alguien decidido a abrirlo.
+        Guardamos a qué correo se mandó, cuándo y si salió.
       </p>
       <p>
         Los recibos emitidos se guardan por lo menos 10 años, por las obligaciones de conservación de

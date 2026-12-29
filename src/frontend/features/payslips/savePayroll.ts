@@ -10,6 +10,8 @@ export interface PayrollSaving {
   // What the notice says if it could not be saved, and once it was; null, it is seen on the screen.
   failed: string;
   saved: string | null;
+  // What «Reintentar» says when it is done, if nothing is said the first time.
+  retried?: string;
   reload: () => void;
 }
 
@@ -32,6 +34,9 @@ const refusals = new Map([
   ["payslip_month_out", "De ese mes no se hacen recibos acá."],
   ["payslip_day_out", "Esa fecha no puede ser."],
   ["payslip_not_found", "Ya no está."],
+  ["mail_not_connected", "El correo no está conectado. Imprimilo o descargalo."],
+  ["mail_day_limit", "Hoy ya no se pueden mandar más correos. Imprimilo o descargalo."],
+  ["mail_bad_address", "A ese correo no se puede mandar. Corregilo en los datos del empleado."],
   ["payslip_logo_refused", "Ese logo no se puede usar. Probá con otra imagen."],
 ]);
 const refusalOf = (error: unknown): string | undefined => {
@@ -41,7 +46,7 @@ const refusalOf = (error: unknown): string | undefined => {
 
 export const savePayroll = (
   save: (key: string) => Promise<unknown>,
-  { failed, saved, reload }: PayrollSaving,
+  { failed, saved, retried = "Se guardó", reload }: PayrollSaving,
 ): Promise<void> => {
   const attempt = async (key: string): Promise<void> => {
     const refusal = await save(key).then(
@@ -56,5 +61,5 @@ export const savePayroll = (
     if (text !== null) showToast({ text, isOk: refusal === null });
     reload();
   };
-  return saveOrRetry(attempt, { text: failed, retriedText: saved ?? "Se guardó" });
+  return saveOrRetry(attempt, { text: failed, retriedText: saved ?? retried });
 };

@@ -1,6 +1,7 @@
 // CU-26 RF-RS-07 to RF-RS-11 RF-RS-21 RF-RS-57 RF-RS-59 to RF-RS-63: the data of Recibos de sueldo against the backend (ADR-0028);
 // mocks/api.ts has the same exports.
 import { http } from "@lib/http/http";
+import type { MailState } from "@modules/mailer/shared/types";
 import type { WorkedExtra } from "@modules/payslip/shared/payrollViews";
 import type {
   BusinessDetail,
@@ -8,6 +9,7 @@ import type {
   CorrectLine,
   EmployeeData,
   IssueReceipt,
+  MailReceipt,
   MarkSigned,
   PendingRow,
   PeopleData,
@@ -83,6 +85,9 @@ export const issueReceipt = (asked: IssueReceipt, key: string): Promise<SavedRef
   http.post("/api/payslips/receipt/issue", asked, key);
 export const markSigned = (asked: MarkSigned, key: string): Promise<SavedRef> =>
   http.post("/api/payslips/receipt/sign", asked, key);
+// RF-RS-36: to the address on the screen. The answer comes once Google said something, or did not.
+export const mailReceipt = (asked: MailReceipt, key: string): Promise<{ id: string; state: MailState }> =>
+  http.post("/api/payslips/receipt/mail", asked, key);
 export const voidReceipt = (asked: VoidReceipt, key: string): Promise<SavedRef> =>
   http.post("/api/payslips/receipt/void", asked, key);
 export const deleteDraft = (ref: ReceiptRef, key: string): Promise<{ id: string }> =>
