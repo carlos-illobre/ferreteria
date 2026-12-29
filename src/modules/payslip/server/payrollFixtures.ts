@@ -3,6 +3,7 @@
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect, sql } from "kysely";
 import { expect } from "vitest";
+import type { MonthNews } from "../shared/monthTypes";
 import { type Contents, type SettingId, settings } from "../shared/settings";
 import { allRows } from "../shared/settledFixtures";
 import { factoryScale } from "../shared/scaleContent";
@@ -73,3 +74,8 @@ export const payrollDb = async ({ isSettled = false } = {}): Promise<Kysely<Pays
   await inWrite(db, (write) => saveScale(write, { seen: null, content: factoryScale }, { openFrom: null }));
   return db;
 };
+
+const news: MonthNews = {
+  ...{ absences: 0, extraMinutes50: 0, extraMinutes100: 0, minutesAboveDay: 0, holidays: 0, holidaysOff: 0 },
+};
+export const inDecember = { month: "2026-12", news };

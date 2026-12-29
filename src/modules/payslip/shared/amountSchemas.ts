@@ -11,5 +11,5 @@ export const someCentsSchema = wholeUpTo(1, greatestCents);
 // Hundredths of a percent.
 export const rateSchema = wholeUpTo(0, 10_000);
 export const countSchema = (most: number): ReturnType<typeof wholeUpTo> => wholeUpTo(1, most);
-export const daySchema = v.pipe(v.string(), v.check(isDay));
+export const daySchema = v.pipe(v.string(), v.maxLength(10), v.check(isDay));
 export const monthSchema = v.pipe(v.string(), v.regex(/^\d{4}-(0[1-9]|1[0-2])$/));

@@ -1,0 +1,33 @@
+// The contract of Recibos de sueldo (CU-26, ADR-0028 §3): what the client sends, checked by the server. What each datum takes is
+// the payslip module's.
+import * as v from "valibot";
+import { monthSchema } from "@modules/payslip/shared/amountSchemas";
+import { businessSchema, emailSchema, employeeSchema } from "@modules/payslip/shared/peopleSchemas";
+import { scaleSchema } from "@modules/payslip/shared/scaleContent";
+import { type SettingId, settings } from "@modules/payslip/shared/settings";
+import { idSchema } from "../bounds/idSchema";
+
+// The version on the screen; null for something new.
+const seenSchema = v.pipe(v.number(), v.safeInteger(), v.minValue(1), v.maxValue(1e9));
+const ref = { id: idSchema, seen: seenSchema };
+const refOrNew = { id: v.nullable(idSchema), seen: v.nullable(seenSchema) };
+
+export const saveBusinessSchema = v.object({ ...refOrNew, data: businessSchema });
+export const saveEmployeeSchema = v.object({ ...refOrNew, data: employeeSchema });
+export const changeEmailSchema = v.object({ ...ref, email: emailSchema });
+// RF-RS-07: a PNG in base64, drawn again by the device; null takes it away. It fits in a common body, so nothing changes in Caddy:
+// up to 70 KB, plenty for the 42 points it has on the sheet.
+const logoText = v.pipe(v.string(), v.nonEmpty(), v.maxLength(95_000), v.regex(/^[A-Za-z0-9+/]+={0,2}$/));
+export const saveLogoSchema = v.object({ ...ref, logo: v.nullable(logoText) });
+export const saveScaleSchema = v.object({ seen: v.nullable(seenSchema), content: scaleSchema });
+
+const contentSchemas = Object.values(settings).map(({ schema }) => schema);
+export const saveSettingSchema = v.object({
+  ownerId: idSchema,
+  setting: v.picklist(Object.keys(settings) as SettingId[]),
+  from: monthSchema,
+  until: v.optional(monthSchema),
+  seen: v.nullable(seenSchema),
+  // Bounded here as any of them; the module checks it as its own datum's.
+  content: v.union(contentSchemas),
+});

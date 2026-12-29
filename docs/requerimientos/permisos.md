@@ -4,7 +4,7 @@ Los permisos fijos de RF-US-15, agrupados por pantalla. El **id** es el nombre e
 y lo que declara cada pedido al servidor, [ADR-0047](../adr/0047-roles-y-permisos.md)); el **nombre** y **qué deja
 hacer** son los textos que muestra la pantalla Roles, tal cual; la **pantalla** es el grupo en el que los muestra.
 Los marcados **exclusivo** son solo del rol SuperAdministrador, que tiene esos y ningún otro; ningún otro rol puede
-tenerlos (RF-US-17). El rol Administrador empieza con los marcados **Administrador**. Todo lo exclusivo pide confirmar en el dispositivo
+tenerlos (RF-US-17). El rol Administrador empieza con los marcados **Administrador**. Todo lo exclusivo, y lo marcado **confirma**, pide confirmar en el dispositivo
 justo antes (RF-US-29). Nadie suma a un rol un permiso que no tiene ni da un rol con un permiso que no tiene,
 salvo el SuperAdministrador (RF-US-32), que tampoco tiene que confirmar para armar, cambiar o dar un rol común. En el código, cada funcionalidad declara los suyos en un archivo de
 su carpeta; esta tabla es la suma de esos archivos y tiene que coincidir con ellos.
@@ -34,6 +34,9 @@ muestran: quien tiene esos permisos los ve ahí.
 | | `customers.edit` | Cambiar clientes | Agregar, editar, bloquear, desbloquear y borrar clientes. | `customers.view` | — | CU-14 |
 | | `customers.charge` | Cobrar cuentas | Cobrarle a un cliente lo que debe, todo o una parte. | `customers.view` | — | CU-14 |
 | Costos fijos (P-13) | `expenses.manage` | Costos fijos | Ver, anotar y confirmar los costos fijos e impuestos. | — | — | CU-15 |
+| Recibos de sueldo (P-27) | `payroll.review` | Revisar sueldos | Ver los recibos, los comercios y los empleados, completar lo que falta, cargar la escala, corregir y aprobar. | — | — | CU-26 |
+| | `payroll.manage` | Recibos de sueldo | Cargar comercios y empleados, preparar los recibos y marcarlos firmados. | `payroll.review` | — | CU-26 |
+| | `payroll.issue` | Emitir recibos de sueldo | Emitir, mandar y anular recibos, y cambiar el correo de un empleado. | `payroll.manage` | confirma | CU-26 |
 | Reportes (P-14) | `reports.view` | Reportes | Ver cuánto se vendió, la ganancia, los costos y el resultado. | — | — | CU-16 |
 | Anomalías (P-15) | `anomalies.view` | Ver anomalías | Ver las anomalías del negocio y su detalle. | — | — | CU-03 |
 | | `anomalies.resolve` | Resolver anomalías | Marcar revisadas las del negocio y usar sus arreglos de un toque (precio, recuento, vincular, pedir el lector). | `anomalies.view` | — | CU-03 |

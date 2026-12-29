@@ -1,14 +1,7 @@
 // RF-RS-07 RF-RS-09: the businesses and the employees by name, without the logos.
 import type { Kysely } from "kysely";
-import type { BusinessData, EmployeeData } from "../shared/peopleSchemas";
+import type { StoredBusiness, StoredEmployee } from "../shared/payrollViews";
 import type { PayslipTables } from "./tables";
-
-interface Stored {
-  id: string;
-  version: number;
-}
-export type StoredBusiness = Stored & BusinessData & { hasLogo: boolean };
-export type StoredEmployee = Stored & EmployeeData;
 
 export const readBusinesses = async (db: Kysely<PayslipTables>): Promise<StoredBusiness[]> => {
   const rows = await db

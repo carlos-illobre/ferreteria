@@ -56,7 +56,7 @@ describe("permissionCatalog", () => {
       explanation,
       needs,
     }));
-    expect(rows).toHaveLength(39);
+    expect(rows).toHaveLength(42);
     const byId = (a: { id: string }, b: { id: string }): number => a.id.localeCompare(b.id);
     expect(declared.sort(byId)).toEqual(rows.sort(byId));
   });
@@ -72,7 +72,11 @@ describe("permissionCatalog", () => {
     expect([...permissionCatalog.exclusive].sort()).toEqual(exclusive.sort());
   });
 
-  it("RF-US-29: every exclusive one asks to confirm who acts, and no other does", () => {
-    expect([...permissionCatalog.confirm].sort()).toEqual([...permissionCatalog.exclusive].sort());
+  it("RF-US-29 RF-RS-46: every exclusive one and the ones permisos.md marks ask to confirm who acts, and no other does", () => {
+    const marked = documented()
+      .filter(({ fixed }) => fixed === "confirma")
+      .map(({ id }) => id);
+    expect(marked).toEqual(["payroll.issue"]);
+    expect([...permissionCatalog.confirm].sort()).toEqual([...permissionCatalog.exclusive, ...marked].sort());
   });
 });

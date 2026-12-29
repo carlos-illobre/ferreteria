@@ -20,7 +20,8 @@ describe("menu", () => {
 
   it("RF-US-22: cada pantalla de permisos.md tiene en el menú una entrada que abre con uno de sus permisos", () => {
     const unopened = permissionCatalog.groups.filter(({ ids }) => !ids.some((id) => opening.has(id)));
-    expect(unopened.map(({ name }) => name)).toEqual([]);
+    // Recibos de sueldo gets its entry with its last screen (docs/plan/construccion.md, RS11).
+    expect(unopened.map(({ name }) => name)).toEqual(["Recibos de sueldo"]);
   });
 
   it("RF-TE-18: cada sección se abre con una letra sola, distinta de las demás", () => {

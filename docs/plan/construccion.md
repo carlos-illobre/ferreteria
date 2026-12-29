@@ -3688,8 +3688,10 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **Pruebas:** cada paso que no corresponde se rechaza; dos emisiones a la vez dan un solo recibo vigente y números seguidos;
   la fecha la pone el servidor; un emitido no cambia al cambiar lo demás; el PDF que falla no emite.
 
-**RS8 · Rutas, permisos y actividad** (RF-RS-41, RF-RS-45, RF-RS-46, RF-RS-48 a RF-RS-50, RF-RS-52; ADR-0061 §7) — L · pendiente
-- **Depende de:** RS5 y RS7.
+**RS8 · Rutas, permisos y actividad** (RF-RS-41, RF-RS-45, RF-RS-46, RF-RS-48 a RF-RS-50, RF-RS-52; ADR-0061 §7) — L · en curso
+- **Está hecho** lo de los datos: comercios, empleados, escala y lo que completa el contador, con los tres permisos. **Falta** lo de
+  los recibos.
+- **Depende de:** RS5 y RS7 (lo de los datos, solo de RS6).
 - **Dueña de:** `src/backend/payslips/`, los tres permisos (también en `permisos.md`), los tipos de Actividad con lo
   personal tapado, las copias (`backup/tableKinds`), el aviso de «Copias de seguridad» y Privacidad.
 - **Pruebas:** cada ruta con y sin permiso; quien solo revisa no prepara, no emite y no anula; ningún rol recibe los

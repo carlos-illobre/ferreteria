@@ -61,7 +61,7 @@ describe("an employee", () => {
 
   it("RF-RS-09 RF-RS-11: keeps their data and the day they left", async () => {
     const db = await payrollDb();
-    const left = { ...employee, leftOn: "2027-01-15", email: null };
+    const left = { ...employee, leftOn: "2027-01-15" };
     await inWrite(db, (write) => saveEmployee(write, { id: "ana", seen: 1, data: left }, { openFrom: null }));
     expect(await readEmployees(db)).toEqual([{ id: "ana", version: 2, ...left }]);
   });

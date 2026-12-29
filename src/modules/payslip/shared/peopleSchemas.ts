@@ -5,7 +5,7 @@ import { isTaxId } from "./isTaxId";
 import { shownText as text } from "./shownText";
 
 const dashed = (taxId: string): string => taxId.replace(/^(\d{2})(\d{8})(\d)$/, "$1-$2-$3");
-const taxId = v.pipe(v.string(), v.check(isTaxId), v.transform(dashed));
+const taxId = v.pipe(v.string(), v.maxLength(13), v.check(isTaxId), v.transform(dashed));
 // A person's, not a company's.
 const personTaxId = v.pipe(
   taxId,
@@ -20,6 +20,8 @@ export const businessSchema = v.strictObject({
 });
 export type BusinessData = v.InferOutput<typeof businessSchema>;
 
+export const emailSchema = v.nullable(v.pipe(v.string(), v.trim(), v.email(), v.maxLength(120)));
+
 export const employeeSchema = v.pipe(
   v.strictObject({
     businessId: text(60),
@@ -29,7 +31,7 @@ export const employeeSchema = v.pipe(
     taxId: personTaxId,
     startedOn: daySchema,
     leftOn: v.nullable(daySchema),
-    email: v.nullable(v.pipe(v.string(), v.trim(), v.email(), v.maxLength(120))),
+    email: emailSchema,
   }),
   v.check(({ startedOn, leftOn }) => leftOn === null || leftOn >= startedOn),
 );

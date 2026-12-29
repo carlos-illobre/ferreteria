@@ -56,17 +56,18 @@ export const saveEmployee = async (
   if (openFrom !== null) await requireSame(write, { id, data: employee }, openFrom);
   const { businessId, file, name, taxId, startedOn, leftOn, email } = employee;
   const row = {
-    ...{ business_id: businessId, file, name, tax_id: taxId, email },
+    ...{ business_id: businessId, file, name, tax_id: taxId },
     ...{ started_on: startedOn, left_on: leftOn },
     ...{ version: (seen ?? 0) + 1, updated_at: now, updated_by: userId },
   };
   if (seen === null) {
     await db
       .insertInto("payslip_employee")
-      .values({ ...row, id })
+      .values({ ...row, id, email })
       .execute();
     return row.version;
   }
+  // Their mail has its own operation and permission (changeEmail.ts).
   const updating = db.updateTable("payslip_employee").set(row).where("id", "=", id);
   const result = await updating.where("version", "=", seen).executeTakeFirstOrThrow();
   await requireVersion(write, "payslip_employee", { id, result });
