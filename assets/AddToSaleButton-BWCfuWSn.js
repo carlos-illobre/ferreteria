@@ -1,1 +1,0 @@
-import{Qr as e,Yr as t,ai as n,u as r}from"./index-pFbyOl5y.js";var i=({productId:i,isDisabled:a,hasIcon:o=!0,shortcut:s})=>{let c=r();return n(t,{variant:`primary`,size:`lg`,isBlock:!0,isDisabled:a??!1,"data-shortcut":s,onClick:()=>c(`/sell?add=${i}`),children:[o&&n(e,{name:`shopping-cart`}),n(`span`,{children:`Agregar a la venta`})]})};export{i as t};
