@@ -6,8 +6,9 @@ import { saveScale, saveSetting } from "./api";
 export const confirmPending = (
   { setting, ownerId, version: seen, content }: PendingRow,
   month: string,
+  key: string,
 ): Promise<unknown> =>
   setting === "scale"
-    ? saveScale({ seen, content: content as ScaleContent })
+    ? saveScale({ seen, content: content as ScaleContent }, key)
     : // The server checks it as the datum's own.
-      saveSetting({ ownerId, setting, seen, from: month, content } as SaveSetting);
+      saveSetting({ ownerId, setting, seen, from: month, content } as SaveSetting, key);

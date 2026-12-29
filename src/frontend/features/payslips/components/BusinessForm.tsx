@@ -34,8 +34,8 @@ const saveIt = ({ business, data, onSaved }: Saving): void => {
   const { id = null, version: seen = null } = business ?? {};
   // A new one gets its id when it is saved.
   let saved = id ?? "";
-  const send = async (): Promise<void> => {
-    saved = (await saveBusiness({ id, seen, data })).id;
+  const send = async (key: string): Promise<void> => {
+    saved = (await saveBusiness({ id, seen, data }, key)).id;
   };
   void savePayroll(send, {
     ...{ failed: "No se pudo guardar el comercio", saved: "Se guardó el comercio" },

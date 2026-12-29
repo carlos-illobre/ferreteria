@@ -21,7 +21,7 @@ export const EmailDialog = ({ employee, reload, onClose }: EmployeeDialogProps):
   const [typed, setTyped] = useState(employee.email ?? "");
   const email = typed.trim() || null;
   const save = (): void =>
-    void savePayroll(() => changeEmail({ id, seen, email }), {
+    void savePayroll((key) => changeEmail({ id, seen, email }, key), {
       ...{ failed: "No se pudo guardar el correo", saved: "Se guardó el correo", reload },
     });
   return (

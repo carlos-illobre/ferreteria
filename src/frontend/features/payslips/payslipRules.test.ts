@@ -1,14 +1,20 @@
 // RF-RS-60 to RF-RS-62 RF-GE-05: which data are asked and how a save ends.
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HttpError } from "@lib/http/HttpError";
 import { httpFailure } from "@lib/http/httpFailure";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
+import { reachOf } from "@lib/http/reachOf";
+import { toastSettings } from "@modules/ui-kit/client/ui/Toast/toastSettings";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import * as api from "./api";
 import { askedSettings } from "./askedSettings";
 import { savePayroll } from "./savePayroll";
 
-afterEach(() => (toastList.value = []));
+beforeEach(() => (toastSettings.reachOf = reachOf));
+afterEach(() => {
+  toastSettings.reachOf = () => "refused";
+  toastList.value = [];
+});
 
 describe("which data are asked of an employee", () => {
   const idsOf = async (id: string): Promise<string[]> =>
@@ -59,5 +65,8 @@ describe("saving", () => {
     expect([lastToast()?.text, reload.mock.calls.length]).toEqual(["No se pudo guardar", 0]);
     await lastToast()?.failure?.onRetry();
     expect(reload).toHaveBeenCalledOnce();
+    // ADR-0028 §6: for the server it is the same action, so somebody new is not loaded twice.
+    const [[first], [second]] = save.mock.calls as [[string], [string]];
+    expect(first).toBe(second);
   });
 });

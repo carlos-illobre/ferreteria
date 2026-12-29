@@ -21,7 +21,7 @@ export const LeaveDialog = ({ employee, reload, onClose }: EmployeeDialogProps):
   const save = (left: string | null): void => {
     const data = dataWith(left);
     if (!data) return;
-    void savePayroll(() => saveEmployee({ id, seen, data }), {
+    void savePayroll((key) => saveEmployee({ id, seen, data }, key), {
       ...{ failed: "No se pudo guardar la salida", saved: "Se guardó", reload },
     });
   };

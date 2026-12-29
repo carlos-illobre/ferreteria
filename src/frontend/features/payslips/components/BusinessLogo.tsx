@@ -35,7 +35,7 @@ export interface BusinessLogoProps {
 export const BusinessLogo = ({ business, reload }: BusinessLogoProps): JSX.Element => {
   const { id, version: seen, hasLogo } = business;
   const save = (logo: string | null): Promise<void> =>
-    savePayroll(() => saveLogo({ id, seen, logo }), {
+    savePayroll((key) => saveLogo({ id, seen, logo }, key), {
       ...{
         failed: "No se pudo guardar el logo",
         saved: logo ? "Se guardó el logo" : "Se sacó el logo",

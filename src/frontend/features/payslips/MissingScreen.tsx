@@ -41,7 +41,7 @@ const Missing = ({ month, rows, reload }: Shown & { reload: () => void }): JSX.E
   const [ask, setAsk] = useState<DatumAsk | null>(null);
   const confirm = (row: PendingRow): void => {
     const { name } = datumTexts[row.setting];
-    void savePayroll(() => confirmPending(row, month), {
+    void savePayroll((key) => confirmPending(row, month, key), {
       ...{ failed: `No se pudo confirmar «${name}»`, saved: `Se confirmó «${name}»`, reload },
     });
   };

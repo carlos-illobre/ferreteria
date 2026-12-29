@@ -35,7 +35,7 @@ export const DatumDialog = ({ ask, month, reload, onClose }: DatumDialogProps): 
   const save = (answer: DatumAnswer): void => {
     // The server checks it as the datum's own.
     const change = { ownerId, setting, seen: version, ...answer } as SaveSetting;
-    void savePayroll(() => saveSetting(change), {
+    void savePayroll((key) => saveSetting(change, key), {
       ...{ failed: `No se pudo guardar «${name}»`, saved: `Se guardó «${name}»`, reload },
     });
   };

@@ -1,5 +1,6 @@
 // RF-RS-60 RF-RS-63 RF-GE-05: saves something of the section and shows how it is now. What the server refuses is said, since trying
-// again would not change it; any other failure stays with «Reintentar».
+// again would not change it; any other failure stays with «Reintentar», the same
+// action for the server (save is given its key).
 import type { HttpError } from "@lib/http/HttpError";
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
@@ -22,11 +23,11 @@ const refusalOf = (error: unknown): string | undefined =>
   refusals.get(String((error as Partial<HttpError>).code));
 
 export const savePayroll = (
-  save: () => Promise<unknown>,
+  save: (key: string) => Promise<unknown>,
   { failed, saved, reload }: PayrollSaving,
 ): Promise<void> => {
-  const attempt = async (): Promise<void> => {
-    const refusal = await save().then(
+  const attempt = async (key: string): Promise<void> => {
+    const refusal = await save(key).then(
       () => null,
       (error: unknown) => {
         const said = refusalOf(error);

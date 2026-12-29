@@ -97,7 +97,7 @@ const Mail = ({
 
 const saveIt = (employee: StoredEmployee | null, data: EmployeeData, reload: () => void): void => {
   const { id = null, version: seen = null } = employee ?? {};
-  void savePayroll(() => saveEmployee({ id, seen, data }), {
+  void savePayroll((key) => saveEmployee({ id, seen, data }, key), {
     ...{ failed: "No se pudo guardar el empleado", saved: "Se guardó el empleado", reload },
   });
 };

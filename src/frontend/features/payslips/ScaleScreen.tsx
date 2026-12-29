@@ -50,7 +50,7 @@ const Scale = ({ data, reload }: { data: ScaleData; reload: () => void }): JSX.E
   const [isLoading, setLoading] = useState(false);
   const { scale, version: seen, month, settings, state } = data;
   const save = (content: ScaleContent): void =>
-    void savePayroll(() => saveScale({ seen, content }), {
+    void savePayroll((key) => saveScale({ seen, content }, key), {
       ...{ failed: "No se pudo guardar la escala", saved: "Se guardó la escala", reload },
     });
   const actions = (

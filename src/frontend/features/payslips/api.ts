@@ -31,14 +31,15 @@ export const getExtra = (id: string, month: string): Promise<WorkedExtra> =>
 export const logoUrlOf = (id: string, version: number): string =>
   `/api/payslips/logo/${encodeURIComponent(id)}?v=${version}`;
 
-export const saveBusiness = (saving: SaveBusiness): Promise<SavedRef> =>
-  http.post("/api/payslips/business", saving);
-export const saveEmployee = (saving: SaveEmployee): Promise<SavedRef> =>
-  http.post("/api/payslips/employee", saving);
-export const changeEmail = (change: ChangeEmail): Promise<SavedRef> =>
-  http.post("/api/payslips/email", change);
-export const saveLogo = (saving: SaveLogo): Promise<SavedRef> => http.post("/api/payslips/logo", saving);
-export const saveSetting = (change: SaveSetting): Promise<{ version: number }> =>
-  http.post("/api/payslips/setting", change);
-export const saveScale = (saving: SaveScale): Promise<{ version: number }> =>
-  http.post("/api/payslips/scale", saving);
+export const saveBusiness = (saving: SaveBusiness, key: string): Promise<SavedRef> =>
+  http.post("/api/payslips/business", saving, key);
+export const saveEmployee = (saving: SaveEmployee, key: string): Promise<SavedRef> =>
+  http.post("/api/payslips/employee", saving, key);
+export const changeEmail = (change: ChangeEmail, key: string): Promise<SavedRef> =>
+  http.post("/api/payslips/email", change, key);
+export const saveLogo = (saving: SaveLogo, key: string): Promise<SavedRef> =>
+  http.post("/api/payslips/logo", saving, key);
+export const saveSetting = (change: SaveSetting, key: string): Promise<{ version: number }> =>
+  http.post("/api/payslips/setting", change, key);
+export const saveScale = (saving: SaveScale, key: string): Promise<{ version: number }> =>
+  http.post("/api/payslips/scale", saving, key);
