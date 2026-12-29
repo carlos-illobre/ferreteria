@@ -28,7 +28,7 @@ describe("noticesOf", () => {
       {
         id: expect.any(String),
         place: "users",
-        text: "Al arrancar, el sistema le dio SuperAdministrador a la cuenta del dueño. Si no lo esperabas, revisá esta lista.",
+        text: "Al arrancar, el sistema le dio SuperAdministrador a la cuenta que se eligió al instalar Ferrebress. Si no lo esperabas, revisá esta lista.",
         when: "Hoy, 09:12",
       },
     ]);

@@ -12,7 +12,7 @@ test("RF-US-21 ADR-0047 §9: el SuperAdministrador ve el aviso del arranque arri
   await signedIn(page, "/admin");
   await expect(
     page.getByText(
-      "Al arrancar, el sistema le dio SuperAdministrador a la cuenta del dueño. Si no lo esperabas, revisá esta lista.",
+      "Al arrancar, el sistema le dio SuperAdministrador a la cuenta que se eligió al instalar Ferrebress. Si no lo esperabas, revisá esta lista.",
     ),
   ).toBeVisible();
 });
