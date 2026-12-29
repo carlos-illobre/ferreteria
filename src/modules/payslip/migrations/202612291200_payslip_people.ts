@@ -52,7 +52,7 @@ const filledIn = async (db: Kysely<unknown>, tableEnd: Expression<unknown>): Pro
     .execute();
   await db.schema
     .createTable("payslip_scale")
-    .addColumn("version", "integer", (column) => column.primaryKey())
+    .addColumn("version", "integer", (column) => column.notNull().primaryKey())
     .addColumn("content", "text", (column) => column.notNull())
     .addColumn("saved_at", "text", (column) => column.notNull())
     .addColumn("saved_by", "text", (column) => column.notNull())
