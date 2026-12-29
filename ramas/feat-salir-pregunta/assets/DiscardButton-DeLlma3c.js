@@ -1,0 +1,1 @@
+import{Hi as e,Li as t,Ri as n,di as r,fi as i,p as a,ti as o,zi as s}from"./index-CXKaCav4.js";var c=e=>{let r=t(e);r.current=e,n(()=>i.declare(()=>r.current()),[])},l=({hasChanges:t,onDiscard:n,...i})=>{let[c,l]=s(!1),u=()=>{l(!1),n()};return r(e,{children:[r(o,{...i,onClick:t?()=>l(!0):n}),c&&r(a,{onClose:()=>l(!1),onDiscard:u})]})};export{c as n,l as t};
