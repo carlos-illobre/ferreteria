@@ -17,7 +17,7 @@ is at 100 % coverage.
   `withoutDirectionMarks` (a text from outside, without the marks that turn its direction around).
 - **Days** are ISO strings («2026-12-14»): they compare as text and travel as they are. `addDays`, `daysBetween`,
   `dateOf` (noon UTC, so no time zone moves the day), `isoOf`, `dateText`, `dayMonth`, `dayMonthYear`, `weekdayName`,
-  `isoDaySchema` (valibot).
+  `isoDaySchema` (valibot). `typedDay` and `typedMonth` read them however they are typed («12122026», «1/3/20», «4-27»).
 
 ## Files
 

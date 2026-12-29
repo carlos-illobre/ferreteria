@@ -12,7 +12,7 @@ const yesNo = [
 // How each kind that is typed looks.
 const looks: Partial<Record<FieldKind, Partial<TextFieldProps>>> = {
   day: { checked: "day" },
-  month: { placeholder: "mm/aaaa" },
+  month: { checked: "month" },
   money: { isNumeric: true, affix: "$" },
   percent: { isNumeric: true, suffix: "%" },
   text: { maxLength: 40 },
