@@ -89,13 +89,14 @@ describe("readBook", { timeout: 20_000 }, () => {
   });
 
   it("RF-LP-10, RNF-30: the empty cells at the end of a row are no cells, however wide the sheet says it is", async () => {
-    const list = Array.from({ length: 20_000 }, (_, at) => [`A${at}`, at]);
+    const list = Array.from({ length: 200 }, (_, at) => [`A${at}`, at]);
     const colored = utils.aoa_to_sheet(list);
     // One cell in column IV with a color and nothing written, and another with a note.
     utils.sheet_add_aoa(colored, [["nota"]], { origin: "IV7" });
     colored["IV9"] = { t: "z" };
-    const [sheet] = await readBook(xlsxOf(colored), "xlsx");
-    expect(sheet?.rows).toHaveLength(20_000);
+    // Up to IV they would be 51,200.
+    const [sheet] = await readBook(xlsxOf(colored), "xlsx", { ...sheetLimits, cells: 1000 });
+    expect(sheet?.rows).toHaveLength(200);
     expect(sheet?.rows[0]).toEqual(["A0", 0]);
     expect(sheet?.rows[6]).toEqual(["A6", 6, ...Array.from({ length: 253 }, () => null), "nota"]);
     expect(sheet?.rows[8]).toEqual(["A8", 8]);

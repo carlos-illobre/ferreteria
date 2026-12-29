@@ -1,6 +1,7 @@
 // RF-VP-08 RF-VP-09 RF-VP-24 RF-VP-25, ADR-0059 §4: what Ferrebress adds to a sheet of any shape.
 import { describe, expect, it } from "vitest";
 import type { SheetViewTab } from "@backend/app/sheetView";
+import { securityLimits } from "@shared/security/securityLimits";
 import { knownSheet } from "./knownSheet";
 
 // Every number of a row is marked, as sheetView does.
@@ -53,6 +54,15 @@ describe("knownSheet", () => {
 
   it("RF-VP-09: the header is the widest row of only texts over the first product; the names, the longest texts", () => {
     expect(knownSheet(tabOf(list), ids)).toMatchObject({ head: 2, nameColumn: 2 });
+  });
+
+  it("RNF-30, RF-VP-25: a row has at most sheetRowProducts, in the columns with more codes", () => {
+    const { sheetRowProducts } = securityLimits;
+    // One code all along the row, and the two of a real list at its end.
+    const wide = ["B-1", "B-2"].map((code) => [...Array.from({ length: 30 }, () => "M-1"), code]);
+    const [first] = productsOf(wide);
+    expect(first).toHaveLength(sheetRowProducts);
+    expect(first?.at(-1)?.id).toBe("p1");
   });
 
   it("RF-VP-09: a sheet without a header has none", () => {
