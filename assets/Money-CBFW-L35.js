@@ -1,0 +1,1 @@
+import{Fi as e,Mi as t,Ur as n,ra as r}from"./index-DSTvbMSF.js";var i={isNegative:`_isNegative_p4q08_2`},a=({value:a})=>t(a)?e(`span`,{class:i.isNegative,children:n(a)}):e(r,{children:n(a)});export{a as t};
