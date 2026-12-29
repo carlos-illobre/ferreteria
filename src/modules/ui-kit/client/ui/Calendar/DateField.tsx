@@ -1,19 +1,15 @@
-// A field that says the day («Jue 10/12/2026») and opens the calendar to change it.
+// A date that is always one that can be chosen: out of it the box says «Jue 10/12/2026», and what is typed counts on leaving it,
+// or it goes back to the one it had.
 import type { JSX } from "preact";
-import { useRef, useState } from "preact/hooks";
-import { useViewport } from "../useViewport/useViewport";
-import { CalendarPopover } from "./CalendarPopover";
+import { useState } from "preact/hooks";
 import { dateText } from "@modules/es-ar/shared/dateText";
-import type { QuickDate } from "./CalendarQuick";
-import styles from "./DateField.module.css";
+import type { CalendarProps } from "./Calendar";
+import { DateBox } from "./DateBox";
+import { chosenDate, dateKinds, dateProblem } from "./dateKinds";
 
-export interface DateFieldProps {
+export interface DateFieldProps extends Pick<CalendarProps, "today" | "min" | "max" | "quick"> {
   // The day shown (ISO); null while nobody chose it.
   value: string | null;
-  today: string;
-  min?: string | undefined;
-  max?: string | undefined;
-  quick?: QuickDate[] | undefined;
   // What the day is («Vence», «Día de las ventas»): read aloud, and the sheet's title on the phone.
   label: string;
   // So a Field label focuses it.
@@ -21,60 +17,29 @@ export interface DateFieldProps {
   onPick: (date: string) => void;
 }
 
-// The "calendar" icon (Lucide 0.460, ISC), missing from ui-kit/client/ui Icon.
-const CalendarIcon = (): JSX.Element => (
-  <svg
-    class={styles.icon}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M8 2v4" />
-    <path d="M16 2v4" />
-    <rect width="18" height="18" x="3" y="4" rx="2" />
-    <path d="M3 10h18" />
-  </svg>
-);
-
-const shownDay = (day: string | null): string => (day === null ? "" : dateText(day));
-const OPEN_KEYS = new Set(["Enter", " ", "ArrowDown"]);
-
-export const DateField = ({ label, id, ...props }: DateFieldProps): JSX.Element => {
-  const ref = useRef<HTMLInputElement>(null);
-  const [isOpen, setOpen] = useState(false);
-  const onKeyDown = (event: KeyboardEvent): void => {
-    if (!OPEN_KEYS.has(event.key)) return;
-    event.preventDefault();
-    setOpen(true);
+export const DateField = ({ value, onPick, ...props }: DateFieldProps): JSX.Element => {
+  const [draft, setDraft] = useState<string | null>(null);
+  const pick = (day: string): void => {
+    setDraft(null);
+    if (day !== value) onPick(day);
   };
-  // No caret and no phone keyboard: the field only opens the calendar.
-  const onMouseDown = (event: MouseEvent): void => {
-    event.preventDefault();
-    ref.current?.focus({ preventScroll: true });
-    setOpen(true);
+  const leave = (): void => {
+    const day = draft === null ? null : chosenDate("day", draft, props);
+    if (day) pick(day);
+    else setDraft(null);
   };
-  // The sheet on the phone says what the day is; on the computer the field next to it does.
-  const title = useViewport().isPhone.value ? label : undefined;
+  const shown = value ? { text: dateKinds.day.write(value), idleText: dateText(value) } : { text: "" };
+  // Wrong only once it is typed whole.
+  const isWrong = (typed: string): boolean => typed.length >= 10 && dateProblem("day", typed, props) !== null;
   return (
-    <span class={styles.wrap}>
-      <input
-        ref={ref}
-        {...{ id, onKeyDown, onMouseDown }}
-        class={`${styles.input} ${isOpen ? styles.isOpen : ""}`}
-        value={shownDay(props.value)}
-        placeholder="Elegí el día"
-        aria-label={label}
-        aria-haspopup="dialog"
-        readOnly
-      />
-      <CalendarIcon />
-      {isOpen && ref.current && (
-        <CalendarPopover {...props} anchor={ref.current} title={title} onClose={() => setOpen(false)} />
-      )}
-    </span>
+    <DateBox
+      {...{ ...props, ...shown, ...(draft !== null && { text: draft }) }}
+      kind="day"
+      isQuiet
+      isInvalid={isWrong(draft ?? "")}
+      onInput={setDraft}
+      onLeave={leave}
+      onPick={pick}
+    />
   );
 };

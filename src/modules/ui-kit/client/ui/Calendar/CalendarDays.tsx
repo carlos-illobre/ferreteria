@@ -22,6 +22,7 @@ const Day = ({ day, props }: { day: string; props: CalendarDaysProps }): JSX.Ele
     type="button"
     data-day={day}
     data-mark="grid"
+    data-today={day === props.today ? "" : undefined}
     class={`${styles.day} ${day === props.today ? styles.isToday : ""} ${day === props.picked ? styles.isPicked : ""}`}
     aria-pressed={day === props.value}
     aria-label={dateText(day)}

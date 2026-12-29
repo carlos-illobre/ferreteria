@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { Field, Segmented, Select } from "@modules/ui-kit/client/ui/index";
 import type { DatumField as Asked, FieldKind } from "../datumText";
 import { AmountField } from "./AmountField";
+import { DateTextField, type DateTextFieldProps } from "./DateTextField";
 import { TextField, type TextFieldProps } from "./TextField";
 
 const yesNo = [
@@ -11,8 +12,6 @@ const yesNo = [
 ];
 // How each kind that is typed looks.
 const looks: Partial<Record<FieldKind, Partial<TextFieldProps>>> = {
-  day: { checked: "day" },
-  month: { checked: "month" },
   money: { isNumeric: true, affix: "$" },
   percent: { isNumeric: true, suffix: "%" },
   text: { maxLength: 40 },
@@ -46,8 +45,19 @@ const Typed = ({ field, value, onInput }: DatumFieldProps): JSX.Element => {
   return <Piece {...{ id: `datum-${key}`, label, value, isOptional, onInput, ...look }} />;
 };
 
+const Dated = ({
+  field,
+  kind,
+  value,
+  onInput,
+}: DatumFieldProps & Required<Pick<DateTextFieldProps, "kind">>): JSX.Element => {
+  const { key, label, isOptional = false } = field;
+  return <DateTextField {...{ kind, id: `datum-${key}`, label, isOptional, value, onInput }} />;
+};
+
 export const DatumField = (props: DatumFieldProps): JSX.Element => {
   const { kind } = props.field;
+  if (kind === "day" || kind === "month") return <Dated {...props} kind={kind} />;
   if (kind === "yesNo") return <YesNo {...props} />;
   return kind === "pick" ? <Pick {...props} /> : <Typed {...props} />;
 };

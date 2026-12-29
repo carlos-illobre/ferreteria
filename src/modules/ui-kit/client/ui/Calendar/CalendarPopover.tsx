@@ -10,26 +10,37 @@ import { Calendar, type CalendarProps } from "./Calendar";
 export interface CalendarPopoverProps extends CalendarProps {
   // What opened it (the calendar opens next to it on the computer).
   anchor: HTMLElement;
+  // It belongs to a box: the mouse leaves the cursor there, and Tab goes on from it, out of the calendar.
+  onTab?: ((event: KeyboardEvent) => void) | undefined;
   onClose: () => void;
 }
 
 // The chosen day is seen marked for a moment before it closes.
 const SEEN_MS = 140;
 
-export const CalendarPopover = ({ anchor, onClose, ...props }: CalendarPopoverProps): JSX.Element => {
-  const [value, setValue] = useState(props.value);
+const ofBox = (onTab: CalendarPopoverProps["onTab"]) =>
+  onTab && {
+    onMouseDown: (event: MouseEvent) => event.preventDefault(),
+    onKeyDown: (event: KeyboardEvent) => {
+      if (event.key === "Tab") onTab(event);
+    },
+  };
+
+export const CalendarPopover = ({ anchor, onTab, onClose, ...props }: CalendarPopoverProps): JSX.Element => {
+  const [picked, setPicked] = useState<string | null>(null);
   const pick = (date: string): void => {
-    setValue(date);
+    setPicked(date);
     setTimeout(() => {
       onClose();
       props.onPick(date);
     }, SEEN_MS);
   };
-  const calendar = <Calendar {...props} value={value} onPick={pick} />;
+  const calendar = <Calendar {...props} value={picked ?? props.value} onPick={pick} />;
   if (useViewport().isPhone.value) return <Overlay onClose={onClose}>{calendar}</Overlay>;
+  // While the cursor is in the box this is no window: Tab and the arrows are still the page's.
   return (
-    <Popover anchor={anchor} width={304} onClose={onClose}>
-      {calendar}
+    <Popover {...{ anchor, onClose, width: 304, role: props.hasFocus === false ? "group" : "dialog" }}>
+      <div {...ofBox(onTab)}>{calendar}</div>
     </Popover>
   );
 };

@@ -31,6 +31,19 @@ test("a new employee", async ({ page }) => {
   await shot(page, "payslips-employee-new");
 });
 
+// RF-GE-16: the calendar of a date's box, and the years to go far.
+test("the day a new employee started, on the calendar", async ({ page }) => {
+  await openShown(page, "/employees", { ready: "Ana Ejemplo" });
+  await button(page, isPhone() ? "Agregar" : "Agregar un empleado");
+  await page.getByLabel("Ingresó el").click();
+  await page.getByRole("button", { name: "Diciembre 2026" }).waitFor();
+  await shot(page, "payslips-date-days");
+  await page.getByRole("button", { name: "Diciembre 2026" }).click();
+  await shot(page, "payslips-date-years");
+  await page.getByRole("button", { name: "2009", exact: true }).click();
+  await shot(page, "payslips-date-months");
+});
+
 test("a CUIL that does not exist", async ({ page }) => {
   await openShown(page, "/employees", { ready: "Ana Ejemplo" });
   await button(page, isPhone() ? "Agregar" : "Agregar un empleado");
@@ -38,6 +51,8 @@ test("a CUIL that does not exist", async ({ page }) => {
   if (!isPhone()) await expect(page.getByLabel("Apellido")).toBeFocused();
   await page.getByLabel("CUIL").fill("27-00000004-8");
   await write(page, "Ingresó el", "31/02/2026");
+  // It is said on leaving the box.
+  await page.getByLabel("Legajo").focus();
   await shot(page, "payslips-employee-mistyped");
 });
 

@@ -416,8 +416,16 @@
 - **[OK]** Sigue siendo una ventana sobre Ventas del día: es una tarea de un rato, y al guardar se vuelve a la
   lista con las ventas nuevas.
 - **[OK]** Ventas del día y caja conserva «Cerrar la caja» (RF-VE-09).
-- **[OK]** Toda fecha que se elige (el día de una venta en papel, «Ver otro día», la fecha de un gasto, el
-  vencimiento de una factura) abre un calendario. En la venta en papel solo deja elegir hasta 7 días atrás.
+- **[SI]** **Fechas: toda caja de texto para una fecha abre un calendario** (RF-GE-16), también las que se hagan
+  después, y las de un mes, uno de meses. En la venta en papel solo deja elegir hasta 7 días atrás.
+  - Se abre al hacer clic o tocar la caja. También se escribe: «15/3/20», «15-3-2020» o «15032020»; el calendario
+    va a lo que se escribe, y al salir de la caja queda 15/03/2020 o dice qué está mal.
+  - El nombre del mes abre los años (24 juntos), el año sus meses y el mes sus días: una fecha de 2009 se alcanza en
+    cuatro toques.
+  - La semana empieza el lunes, hoy está marcado, y lo que está fuera de los límites de la caja está apagado.
+  - Con el teclado: ↓ entra al calendario, las flechas mueven, Re Pág y Av Pág cambian de mes (con Mayús, de año),
+    Enter elige, Esc cierra y Tab sigue a la caja siguiente.
+  - En el celular se abre en una hoja desde abajo, con su propia caja para escribir: el teclado del celular no lo tapa.
 - **[OK]** «Historial de precios» tiene pantalla propia, dentro de Listas: muestra cada importación comparada
   con la anterior del mismo proveedor (RF-LP-07). Está en la aplicación; falta decidir si entra en el MVP.
 - **[OK]** El brillo del botón de escanear es suave: una franja ancha y difusa en el tono de la marca.
@@ -437,7 +445,7 @@
 - **[OK]** «Ver otro día» abre directamente el calendario: se toca un día y se ven sus ventas y su caja.
 - **[OK]** Las fechas se eligen con un calendario propio, con el estilo de la aplicación: mes con flechas, hoy
   marcado con un anillo, el día elegido lleno, los días que no se pueden elegir apagados, y atajos «Hoy» y
-  «Ayer». El campo muestra la fecha como «Jue 10/12/2026».
+  «Ayer». El campo que siempre tiene una fecha la muestra como «Jue 10/12/2026», y al entrar en él, 10/12/2026.
 - **[OK]** **Vender** es la primera opción del menú, en la computadora y en el celular.
 - **[OK]** En Vender, tocar el nombre de un producto abre sus datos completos, iguales a los de Productos:
   precio de venta, stock, ganancia, «Cómo sale el precio» y «Más datos», con «Ver la ficha completa». Si se

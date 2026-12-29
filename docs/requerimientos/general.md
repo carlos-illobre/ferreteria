@@ -76,3 +76,7 @@ costos fijos (RF-RE-03).
   donde empieza el cursor, y «Descartar»; Esc la cierra y no se pierde nada. Sin cambios no hay pregunta. En
   Roles pregunta lo mismo al elegir otro rol, al tocar «Nuevo rol» y, en el celular, al volver a la lista. En el
   celular, «Descartar» queda separado de «Guardar».
+- **RF-GE-16** `[SI]` **Toda caja para una fecha abre un calendario,** en todas las pantallas de hoy y en las que se
+  hagan; la de un mes, uno de meses. También se escribe, con barras o sin nada, y al salir queda con sus barras. Lo que
+  la caja no acepta está apagado en el calendario, y si se escribe, lo dice. Cómo se ve y se maneja:
+  [lineamientos](../ux/lineamientos.md), «Fechas». Una prueba falla si se hace una caja de fecha sin su calendario.

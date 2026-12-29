@@ -10,6 +10,7 @@ import { saveEmployee } from "../api";
 import { type EmployeeDraft, employeeDraftOf } from "../employeeDraftOf";
 import { employeeOf } from "../employeeOf";
 import { savePayroll } from "../savePayroll";
+import { DateTextField } from "./DateTextField";
 import { SaveDialog } from "./SaveDialog";
 import { TextField } from "./TextField";
 
@@ -50,8 +51,8 @@ const Work = ({
       {...{ id: "employee-file", label: "Legajo", value: draft.file, maxLength: 12 }}
       onInput={(file) => set({ file })}
     />
-    <TextField
-      {...{ id: "employee-start", label: "Ingresó el", value: draft.startedOn, checked: "day" }}
+    <DateTextField
+      {...{ id: "employee-start", label: "Ingresó el", value: draft.startedOn }}
       onInput={(startedOn) => set({ startedOn })}
     />
     <Field label="Comercio" for="employee-business">

@@ -21,6 +21,7 @@ export { Columns } from "./Columns/Columns";
 export { Count } from "./Count/Count";
 export { CountUp } from "./CountUp/CountUp";
 export { DateField } from "./Calendar/DateField";
+export { DateInput, type DateInputProps } from "./Calendar/DateInput";
 export { DecisionButtons } from "./DecisionButtons/DecisionButtons";
 export { Disclosure } from "./Disclosure/Disclosure";
 export { Drawer } from "./Drawer/Drawer";

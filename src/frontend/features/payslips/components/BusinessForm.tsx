@@ -7,6 +7,7 @@ import { saveBusiness } from "../api";
 import { type BusinessDraft, businessDraftOf } from "../businessDraftOf";
 import { businessOf } from "../businessOf";
 import { savePayroll } from "../savePayroll";
+import { DateTextField } from "./DateTextField";
 import { SaveDialog } from "./SaveDialog";
 import { TextField } from "./TextField";
 
@@ -31,8 +32,6 @@ const fields = [
     maxLength: 80,
     isOptional: true,
   },
-  // RF-RS-30: no receipts of the months before it.
-  { key: "firstMonth", label: "Primer mes acá", checked: "month" },
 ] as const;
 const blank: BusinessDraft = {
   legalName: "",
@@ -77,6 +76,11 @@ export const BusinessForm = ({ business, onSaved, onClose }: BusinessFormProps):
           onInput={(value) => setDraft({ ...draft, [key]: value })}
         />
       ))}
+      {/* RF-RS-30: no receipts of the months before it. */}
+      <DateTextField
+        {...{ kind: "month", id: "business-firstMonth", label: "Primer mes acá", value: draft.firstMonth }}
+        onInput={(firstMonth) => setDraft({ ...draft, firstMonth })}
+      />
     </SaveDialog>
   );
 };

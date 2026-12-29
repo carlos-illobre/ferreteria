@@ -10,8 +10,8 @@ import { fieldKinds } from "../fieldKinds";
 import { plainName } from "../plainName";
 import { savePayroll } from "../savePayroll";
 import type { EmployeeDialogProps } from "./EmailDialog";
+import { DateTextField } from "./DateTextField";
 import { SaveDialog } from "./SaveDialog";
-import { TextField } from "./TextField";
 
 const whatFollows = (
   <>
@@ -52,8 +52,8 @@ export const LeaveDialog = ({ employee, reload, onClose }: EmployeeDialogProps):
       }
       onSave={day !== undefined && dataWith(day) ? () => save(day) : null}
     >
-      <TextField
-        {...{ id: "employee-left", label: "Último día que trabajó", value: typed, checked: "day" }}
+      <DateTextField
+        {...{ id: "employee-left", label: "Último día que trabajó", value: typed, min: employee.startedOn }}
         onInput={setTyped}
       />
       {whatFollows}
