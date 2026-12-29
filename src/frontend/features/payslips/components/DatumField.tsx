@@ -1,6 +1,7 @@
 // RF-RS-60: one field of a datum, as its kind is typed or picked.
 import type { JSX } from "preact";
 import { Field, Segmented, Select } from "@modules/ui-kit/client/ui/index";
+import { datumBoxId } from "../datumProblems";
 import type { DatumField as Asked, FieldKind } from "../datumText";
 import { AmountField } from "./AmountField";
 import { TextField, type TextFieldProps } from "./TextField";
@@ -24,14 +25,14 @@ export interface DatumFieldProps {
   onInput: (value: string) => void;
 }
 
-const YesNo = ({ field: { label }, value, onInput }: DatumFieldProps): JSX.Element => (
-  <Field label={label}>
-    <Segmented label={label} isBlock options={yesNo} value={value} onChange={onInput} />
+const YesNo = ({ field: { key, label }, value, onInput }: DatumFieldProps): JSX.Element => (
+  <Field label={label} for={datumBoxId(key)}>
+    <Segmented id={datumBoxId(key)} label={label} isBlock options={yesNo} value={value} onChange={onInput} />
   </Field>
 );
 
 const Pick = ({ field: { key, label, options = [] }, value, onInput }: DatumFieldProps): JSX.Element => {
-  const id = `datum-${key}`;
+  const id = datumBoxId(key);
   return (
     <Field label={label} for={id}>
       <Select id={id} label={label} options={options} value={value} onChange={onInput} />
@@ -43,7 +44,7 @@ const Typed = ({ field, value, onInput }: DatumFieldProps): JSX.Element => {
   const { key, label, kind, isOptional = false } = field;
   const look = looks[kind] ?? { isNumeric: true };
   const Piece = kind === "money" ? AmountField : TextField;
-  return <Piece {...{ id: `datum-${key}`, label, value, isOptional, onInput, ...look }} />;
+  return <Piece {...{ id: datumBoxId(key), label, value, isOptional, onInput, ...look }} />;
 };
 
 export const DatumField = (props: DatumFieldProps): JSX.Element => {

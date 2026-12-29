@@ -9,6 +9,7 @@ import type { EmployeeData } from "@modules/payslip/shared/peopleSchemas";
 import { saveEmployee } from "../api";
 import { type EmployeeDraft, employeeDraftOf } from "../employeeDraftOf";
 import { employeeOf } from "../employeeOf";
+import { employeeProblems } from "../employeeProblems";
 import { savePayroll } from "../savePayroll";
 import { SaveDialog } from "./SaveDialog";
 import { TextField } from "./TextField";
@@ -112,12 +113,16 @@ export const EmployeeForm = (props: EmployeeFormProps): JSX.Element => {
   const { employee, businesses, reload, onClose } = props;
   const [draft, setDraft] = useState(draftFor(props));
   const set: Set = (change) => setDraft({ ...draft, ...change });
-  const data = employeeOf(draft, employee && employee.leftOn);
+  const leftOn = employee && employee.leftOn;
+  const save = (): void => {
+    const data = employeeOf(draft, leftOn);
+    if (data) saveIt(employee, data, reload);
+  };
   const look = employee
     ? ({ title: "Datos del empleado", icon: "pencil" } as const)
     : ({ title: "Nuevo empleado", icon: "user-plus" } as const);
   return (
-    <SaveDialog {...look} onClose={onClose} onSave={data && (() => saveIt(employee, data, reload))}>
+    <SaveDialog {...look} problems={employeeProblems(draft, leftOn)} onClose={onClose} onSave={save}>
       <Names draft={draft} set={set} />
       <TaxId {...{ draft, set, employee }} />
       <Work draft={draft} set={set} businesses={businesses} />

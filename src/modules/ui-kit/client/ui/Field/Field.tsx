@@ -1,5 +1,7 @@
 // A form field: its label (with a «?» when it helps), the control and its note.
 import type { ComponentChildren, JSX } from "preact";
+import { ErrorText } from "../ErrorText/ErrorText";
+import { useBoxProblem } from "../FormCheck/useBoxProblem";
 import styles from "./Field.module.css";
 
 export interface FieldProps {
@@ -34,9 +36,17 @@ const Label = (props: FieldProps): JSX.Element => {
   );
 };
 
-export const Field = (props: FieldProps): JSX.Element => (
-  <div class={styles.field}>
-    <Label {...props} />
-    {props.children}
-  </div>
-);
+export const Field = (props: FieldProps): JSX.Element => {
+  const problem = useBoxProblem(props.for);
+  return (
+    <div class={styles.field}>
+      <Label {...props} />
+      {props.children}
+      {problem && (
+        <ErrorText id={problem.id} isQuiet={!problem.isAlone}>
+          {problem.text}
+        </ErrorText>
+      )}
+    </div>
+  );
+};

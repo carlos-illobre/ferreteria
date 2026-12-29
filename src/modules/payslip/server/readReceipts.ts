@@ -5,7 +5,7 @@ import { hasHighDeductions } from "../shared/hasHighDeductions";
 import type { Month } from "../shared/monthTypes";
 import type { Corrections, ReceiptDetail, ReceiptLine, ReceiptRow } from "../shared/receiptViews";
 import { totalsOf } from "../shared/totalsOf";
-import { askedAmounts, askedNews } from "../shared/askedMonth";
+import { askedAmounts, askedNews, strayAmounts } from "../shared/askedMonth";
 import { numberText } from "./headingOf";
 import { isOutdated } from "./isOutdated";
 import { nextReceiptNumber } from "./nextReceiptNumber";
@@ -71,6 +71,7 @@ type Live = Omit<
 >;
 const closed: Omit<Live, "amounts"> = {
   ...{ pending: [], missing: [], problems: [], askedNews: [], askedAmounts: [] },
+  strayAmounts: [],
   ...{ isOutdated: false, hasHighDeductions: false, nextNumber: null, canMakeAnother: false },
 };
 
@@ -99,6 +100,7 @@ const liveOf = async (
     amounts,
     askedNews: askedNews(settled.facts),
     askedAmounts: askedAmounts(settled.facts, { amounts, missing }),
+    strayAmounts: strayAmounts(settled.facts, amounts),
   };
 };
 

@@ -25,7 +25,7 @@ const Actions = ({ onOpen }: { onOpen: (what: Open) => void }): JSX.Element => (
     {canDo("payroll.manage") && (
       <>
         <Button icon="pencil" onClick={() => onOpen("data")}>
-          Cambiar
+          Actualizar
         </Button>
         <Button icon="user-minus" onClick={() => onOpen("leaving")}>
           Dejó de trabajar

@@ -87,7 +87,9 @@ export const employeeTexts = {
   drivesFar: task("Hace viajes largos, como chofer o ayudante", "El convenio le paga los kilómetros."),
   healthInsurer: {
     ...{ name: "Obra social", why: "Es el nombre que sale en el recibo. Vacío, dice solo «Obra social»." },
+    empty: "Sin el nombre: el recibo dice solo «Obra social».",
     fields: [{ key: "", label: "Nombre", kind: "text", isOptional: true }],
-    say: ({ content }) => (content === null ? "Sin el nombre" : String(content)),
+    say: ({ content }) =>
+      content === null ? "Sin el nombre: el recibo dice solo «Obra social»." : String(content),
   },
 } satisfies Record<string, DatumText>;

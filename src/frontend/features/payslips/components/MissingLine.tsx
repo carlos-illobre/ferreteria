@@ -19,7 +19,7 @@ const Proposed = ({ onConfirm, onOpen }: Omit<MissingLineProps, "row">): JSX.Ele
       Confirmar
     </Button>
     <Button variant="plain" onClick={onOpen}>
-      Cambiar
+      Actualizar
     </Button>
   </>
 );
