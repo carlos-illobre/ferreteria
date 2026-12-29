@@ -1,0 +1,1 @@
+import{ca as e,na as t,oa as n,ra as r,zi as i}from"./index--MVwwaaL.js";var a=({name:a,children:o})=>{let[s,c]=r(null);return t(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&e(i(n,{children:o}),s)};export{a as t};
