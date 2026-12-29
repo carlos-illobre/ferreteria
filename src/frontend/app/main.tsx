@@ -58,7 +58,7 @@ toastSettings.holdWhile = (settled, key) => {
 // RF-AN-05: an uncaught error goes to Anomalías, from the first line on.
 watchScreenErrors(window);
 // ADR-0060 §7: before the first request.
-watchServer(window);
+void watchServer(window);
 restoreDeepLink();
 
 const start = (): void => {

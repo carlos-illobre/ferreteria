@@ -65,6 +65,8 @@ Con la función desactivada (RF-SC-03), cobrar es lo de hoy.
 - En el dispositivo, partida en dos: una mitad en `sessionStorage` y otra en IndexedDB. «Salir» borra la segunda, y con
   eso muere cualquier copia que Chrome conserve de la pestaña. Cada pestaña tiene su par, y antes de cifrar se comprueba
   que las dos mitades son de la misma llave.
+- Con la llave viene el último lugar que el servidor recibió: si se borraron los datos del navegador con el ingreso
+  abierto, lo nuevo sigue después de ese lugar y no se confunde con lo ya registrado.
 - El servidor la guarda con su cuenta y cuándo se dio. **Se cierra** cuando un ingreso posterior termina de mandar lo
   suyo, o a los 30 días. Lo que llegue con una llave cerrada va a revisar.
 - La tabla de llaves y la de operaciones registradas **van en las copias de seguridad** (excepción a las tablas técnicas
@@ -77,9 +79,9 @@ Con la función desactivada (RF-SC-03), cobrar es lo de hoy.
   propia `Idempotency-Key`: lo que evita repetir es el número de la operación, no la memoria de 24 horas. Primero lo de
   ingresos anteriores, después lo de hoy.
 - **Cuándo:** al terminar «Deshacer», al entrar, al volver a la pantalla, con el aviso `online` y al reconectarse el canal
-  de eventos. **Un temporizador, el único** (RNF-28): si el servidor contesta errores, el navegador abandona el canal y
-  no hay evento que avise que volvió. Con algo guardado y la pantalla a la vista, se prueba a los 30 s, y cada vez más
-  espaciado hasta 5 minutos.
+  de eventos, que se vuelve a abrir solo también después de un error del servidor (ADR-0030 §1). **Sin temporizador
+  propio:** cualquier respuesta del servidor, a cualquier pedido, hace salir lo que espera. Al abrir una página sale todo:
+  nada de antes se puede deshacer ya.
 - Una entrada que falla 3 veces mientras otras pasan se saltea, queda guardada y se muestra. La que el servidor no pudo
   leer vuelve a probarse al abrir la aplicación.
 - Este pedido acepta cualquier versión de la aplicación (no contesta 426): lo guardado sale antes de «Actualizar».
@@ -116,12 +118,15 @@ En orden, y con todo lo que escribe en una transacción:
 
 ### 6. La hora
 La del servidor en el último contacto más lo que midió `performance.now()`. Al recargar, el tramo entre las dos páginas
-lo completa el reloj. En Windows el cronómetro sigue con la máquina dormida. Si reloj y cronómetro no coinciden, la hora
-queda marcada «según el dispositivo».
+lo completa el reloj. Si reloj y cronómetro no coinciden, la hora queda marcada «según el dispositivo» y vale
+el que diga que pasó más: con la máquina dormida el cronómetro puede pararse. Un reloj anterior al último contacto no
+dice cuánto pasó, y la copia no abre.
 
 ### 7. Detectar el corte
 Por lo que pasa con los pedidos (sin respuesta, 502 a 504, o la espera agotada), no por `navigator.onLine`. No distingue
-internet caído de servidor caído: se hace lo mismo. **Tope:** 12 horas desde el último contacto.
+internet caído de servidor caído: se hace lo mismo. **Tope:** 12 horas desde el último contacto. Con Vender abierto lo mira
+**un temporizador de un minuto** (RNF-28), que solo compara dos horas: ningún evento avisa que pasó el tiempo, que la
+computadora durmió ni que el servidor falta mientras nadie le pide nada.
 
 ### 8. Al otro día
 El ingreso avisa que hay ventas de ayer (el orden y la llave no van cifrados: alcanza para saber que hay algo, no qué).

@@ -1,8 +1,11 @@
 // ADR-0060 §7: a build that can go on without the server follows whether it answers; any other listens to nothing.
 import { afterEach, expect, it, vi } from "vitest";
 import { httpSettings } from "@lib/http/httpSettings";
+import { offlineSales } from "@domain/Offline/offlineSales";
 import { serverContact } from "@domain/Offline/serverContact";
 import { watchServer } from "./watchServer";
+
+vi.mock("./watchLimit", () => ({ watchLimit: () => () => undefined }));
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -15,7 +18,22 @@ it.each([
 ])("with VITE_OFFLINE %j", (value, contact, listeners) => {
   vi.stubEnv("VITE_OFFLINE", value);
   const page = { addEventListener: vi.fn() };
-  watchServer(page as unknown as Window);
+  const stop = watchServer(page as unknown as Window);
   expect(httpSettings.contact).toBe(contact);
   expect(page.addEventListener).toHaveBeenCalledTimes(listeners);
+  stop();
+});
+
+it("RF-SC-13: what waits goes as soon as the server answers again, once", () => {
+  vi.stubEnv("VITE_OFFLINE", "1");
+  const send = vi.spyOn(offlineSales, "send").mockResolvedValue();
+  const stop = watchServer({ addEventListener: vi.fn() } as unknown as Window);
+  send.mockClear();
+  serverContact.onSilence();
+  serverContact.onSilence();
+  expect(send).not.toHaveBeenCalled();
+  serverContact.onAnswer(null);
+  serverContact.onAnswer(null);
+  expect(send).toHaveBeenCalledOnce();
+  stop();
 });

@@ -2,6 +2,7 @@
 // whenever a person leaves and whenever one signs in: none of it is there with the next one's session. In the
 // history the page takes the place of the one before, which is not there to go back to. When nothing could give the page
 // (no network, and no copy of the app), it opens without loading: never the browser's error page.
+import { offlineDevice } from "@domain/Offline/offlineDevice";
 import { isTopPage } from "@lib/frame/isTopPage";
 import { isSessionSimulated } from "./api";
 import { keptNotices } from "./keptNotices";
@@ -73,6 +74,8 @@ export const openFresh = async (path: string, how: OpenFresh = {}): Promise<bool
     (how.open ?? openHere)(path);
     return false;
   }
+  // RF-SC-21: the half of the key on the disk goes before the page does, or a tab the browser puts back would open with it.
+  await offlineDevice.settled();
   if (how.isSigningIn) loadPublished(path);
   else location.replace(path);
   return true;

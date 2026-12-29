@@ -4,9 +4,12 @@ import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
 import { vi, type MockInstance } from "vitest";
 import { base64url } from "@modules/offline-queue/shared/base64url";
-import type { DeviceKey } from "@modules/offline-queue/shared/types";
+import type { DeviceKey, QueueAnswer, SealedEntry } from "@modules/offline-queue/shared/types";
 import { localValue } from "@modules/ui-kit/client/storage/localValue";
+import type { whoIsIn as whoIsInNow } from "@domain/KeptForPerson/whoIsIn";
 import type { offlineDevice as offlineDeviceNow } from "./offlineDevice";
+import type { offlineSales as offlineSalesNow } from "./offlineSales";
+import type { serverContact as serverContactNow } from "./serverContact";
 import type { SignedInAccount } from "@shared/login/types";
 import type { SellScreenData } from "@shared/sell/types";
 
@@ -40,6 +43,10 @@ const storage = (): Storage => {
 export const newDevice = ({ kept = "on", built = "1" } = {}): void => {
   vi.stubEnv("VITE_OFFLINE", built);
   vi.stubGlobal("indexedDB", new IDBFactory());
+  // As the browser: the turn comes later, never at once.
+  const request = async (_: string, run: () => Promise<unknown>): Promise<unknown> =>
+    Promise.resolve().then(run);
+  vi.stubGlobal("navigator", { locks: { request } });
   vi.stubGlobal("localStorage", storage());
   vi.stubGlobal("sessionStorage", storage());
   localValue.write("ferrebress-offline", kept);
@@ -49,6 +56,11 @@ type Device = typeof offlineDeviceNow;
 
 export interface TestPage {
   offlineDevice: Device;
+  offlineSales: typeof offlineSalesNow;
+  serverContact: typeof serverContactNow;
+  whoIsIn: typeof whoIsInNow;
+  send: MockInstance<(entry: SealedEntry) => Promise<QueueAnswer | null>>;
+  close: MockInstance<(keyIds: string[]) => Promise<void>>;
   key: MockInstance<() => Promise<DeviceKey>>;
   sell: MockInstance<() => Promise<SellScreenData>>;
 }
@@ -56,6 +68,7 @@ export interface TestPage {
 const newKey = async (): Promise<DeviceKey> => ({
   id: crypto.randomUUID(),
   secret: base64url.encode(crypto.getRandomValues(new Uint8Array(32))),
+  last: 0,
 });
 
 // Another tab, which starts with nothing of its own.
@@ -66,10 +79,15 @@ export const openPage = async ({ isHeard = true } = {}): Promise<TestPage> => {
   vi.resetModules();
   const { offlineDevice } = await import("./offlineDevice");
   const { offlineRequests } = await import("./offlineRequests");
+  const { offlineSales } = await import("./offlineSales");
+  const { whoIsIn } = await import("@domain/KeptForPerson/whoIsIn");
+  whoIsIn.value = "someone";
   const { serverContact } = await import("./serverContact");
   if (isHeard) serverContact.onAnswer(new Date().toUTCString());
   return {
-    offlineDevice,
+    ...{ offlineDevice, offlineSales, serverContact, whoIsIn },
+    send: vi.spyOn(offlineRequests, "send").mockResolvedValue({ result: "recorded", answer: null }),
+    close: vi.spyOn(offlineRequests, "close").mockResolvedValue(),
     key: vi.spyOn(offlineRequests, "key").mockImplementation(newKey),
     sell: vi.spyOn(offlineRequests, "sell").mockResolvedValue(sellOf(1000)),
   };
