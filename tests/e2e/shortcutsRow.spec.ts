@@ -5,8 +5,8 @@ import { addToSale, lines, openKeyboard, pressAfter, refuseSaves } from "./short
 
 const openSale = async (page: Page): Promise<void> => {
   await openKeyboard(page, "/sell");
-  await addToSale(page, "silicona", /Silicona acética/);
-  await addToSale(page, "llave", /Llave ajustable/i);
+  await addToSale(page, "silicona acetica", /Silicona acética/);
+  await addToSale(page, "llave ajustable", /Llave ajustable/i);
   await expect(lines(page)).toHaveCount(2);
 };
 
@@ -43,7 +43,7 @@ test("the open line, with nothing marked", async ({ page }) => {
 test("from the search box, the last one added goes before the open one", async ({ page }) => {
   await openSale(page);
   await silicona(page).click({ position: { x: 500, y: 8 } });
-  await addToSale(page, "llave", /Llave ajustable/i);
+  await addToSale(page, "llave ajustable", /Llave ajustable/i);
   await page.keyboard.press("Alt+x");
   await expect(llave(page)).toHaveCount(0);
   await expect(silicona(page)).toHaveCount(1);
@@ -51,7 +51,7 @@ test("from the search box, the last one added goes before the open one", async (
 
 test("one more of a product that was there is the last one added", async ({ page }) => {
   await openSale(page);
-  await page.getByPlaceholder("Buscá un producto para sumarlo").fill("silicona");
+  await page.getByPlaceholder("Buscá un producto para sumarlo").fill("silicona acetica");
   await page
     .getByRole("option", { name: /Silicona acética/ })
     .first()

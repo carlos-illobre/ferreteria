@@ -190,6 +190,10 @@ database (`offline-queue`) tests it with `fake-indexeddb` (ADR-0060 §9).
   (mode, palette, views, the frame) stay in `localValue`/`sessionValue`.
 - `app/main.tsx` sets `httpSettings.apiVersion` from `src/shared/api-version.ts` before anything asks the server.
 
+### Temporary folders in tests
+`tempFolder()`: `@backend/app/tempFolder` in Vitest (deleted when the file's tests end), `tools/tempFolder.ts` for what Node
+or Playwright runs (deleted when the process ends). Never `mkdtemp`: `pnpm checks` fails (`tools/checks/tempFolders.mjs`).
+
 ### End-to-end tests (`tests/e2e/`)
 `pnpm exec playwright test -c tests/e2e`: builds the app and starts `tests/e2e/server.mjs` (the real backend on a
 new database filled by `db/seed`, the fixed clock of `e2eSession.ts` and a session of the first invented user; no

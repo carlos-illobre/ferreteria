@@ -1,10 +1,10 @@
 // RF-CF-21 (S7 SRV-1): the server starts with an environment that is missing or misspelt (an installation from before
 // it was asked for keeps working), and its log says so.
-import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { startServer } from "./startServer";
+import { tempFolder } from "./tempFolder";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -15,7 +15,7 @@ afterEach(() => {
 const loggedWith = async (environment: string | undefined): Promise<unknown[][]> => {
   vi.stubEnv("BACKUP_ENVIRONMENT", environment);
   const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
-  const dbFile = join(mkdtempSync(join(tmpdir(), "ferrebress-")), "ferrebress.db");
+  const dbFile = join(tempFolder(), "ferrebress.db");
   const config = { host: "127.0.0.1", port: 0, socket: undefined, dbFile, staticDir: tmpdir(), version: "v" };
   const server = await startServer(config, { routes: {}, publicRoutes: {}, onStart: {} }, () => new Date());
   await server.close();

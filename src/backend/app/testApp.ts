@@ -1,7 +1,7 @@
 // The backend test harness (ADR-0046): the real server on an in-memory SQLite with every migration, a fixed
 // clock and request() signed in as a made-up user who may do everything (both fixed roles and every permission of the
 // business, ADR-0047 §6), with the headers the client always sends, arriving as through Caddy's socket.
-import { mkdirSync, mkdtempSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Hono } from "hono";
@@ -21,6 +21,7 @@ import { startMetrics } from "./metrics";
 import { newId } from "./newId";
 import { createServer } from "./server";
 import { sessionCookie } from "@modules/signin/server/cookies";
+import { tempFolder } from "./tempFolder";
 
 export interface TestApp {
   app: Hono<AppEnv>;
@@ -108,7 +109,7 @@ export const testApp = async (options: TestAppOptions = {}): Promise<TestApp> =>
     onStart: featureModules.onStart,
   };
   const staticDir = options.staticDir ?? tmpdir();
-  const filesDir = join(mkdtempSync(join(tmpdir(), "ferrebress-data-")), "files");
+  const filesDir = join(tempFolder(), "files");
   mkdirSync(filesDir);
   const clock = (): Date => new Date(now);
   // As startServer does; in memory there is no file.

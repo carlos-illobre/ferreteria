@@ -34,7 +34,7 @@
 ## Componentes comunes
 | Componente | Dónde se usa | Qué hace |
 |---|---|---|
-| **Buscador** | Productos, Vender, Inventario, Pedido | Texto + botón de escanear (cámara). En la laptop recibe también lo escaneado desde el celular. Contextos venta/compra (CU-06). |
+| **Buscador** | Productos, Vender, Inventario, Pedido | Texto + botón de escanear (cámara). En la laptop recibe también lo escaneado desde el celular. Contextos venta/compra (CU-06). Orden de lo que muestra: RF-VE-14. |
 | **Tarjeta de producto** | Resultados de búsqueda | Nombre, marca, presentación, proveedor, precio sugerido, stock o "sin contar", discontinuado (RF-VE-01). |
 | **Asociar código** | Al escanear un código desconocido | "No conozco este código: buscá el producto" → elegir → queda asociado (RF-VE-10). |
 | **Fórmula explicada** | Vender, Detalle de producto, Cliente | Base (y su origen) → IVA → % ganancia, con valores (CU-07); el recargo y el redondeo van sobre el total de la venta. |

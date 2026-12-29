@@ -1,8 +1,7 @@
 // RF-CF-06, ADR-0048 §4 and §6: the snapshot keeps every table, empties the technical ones and, for the same business
 // data, is the same file byte for byte though metrics and sessions changed; a real change gives another file.
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { sql } from "kysely";
 import { describe, expect, it } from "vitest";
@@ -10,6 +9,7 @@ import { snapshotFacts, takeSnapshot } from "./backupSnapshot";
 import { openDatabase } from "./dialect";
 import { migrate } from "./migrate";
 import { migrationFiles } from "./migrationFiles";
+import { tempFolder } from "@backend/app/tempFolder";
 
 const now = "2026-12-16T15:00:00.000Z";
 const technicalTables = ["daily_run", "metric_hour"];
@@ -21,7 +21,7 @@ const migrated = async () => {
   return db;
 };
 
-const folder = (): string => mkdtempSync(join(tmpdir(), "ferrebress-snapshot-"));
+const folder = (): string => tempFolder();
 
 const shaOf = (file: string): string => createHash("sha256").update(readFileSync(file)).digest("hex");
 

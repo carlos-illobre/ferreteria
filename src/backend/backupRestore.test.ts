@@ -1,9 +1,8 @@
 // RF-CF-14, ADR-0048 §12 (plan C14): the built entry of the restore command runs with the server's env and database
 // and answers with its exit status; without the copies configured it says so and touches nothing.
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { tempFolder } from "@backend/app/tempFolder";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -14,7 +13,7 @@ afterEach(() => {
 describe("backupRestore", () => {
   // It loads every migration the first time: slower than the default 5 s under a loaded machine.
   it("RF-CF-14: the entry answers through its exit status what the command said", async () => {
-    vi.stubEnv("DB_FILE", join(mkdtempSync(join(tmpdir(), "ferrebress-restore-")), "ferrebress.db"));
+    vi.stubEnv("DB_FILE", join(tempFolder(), "ferrebress.db"));
     vi.stubEnv("BACKUP_APP", "");
     const said = vi.spyOn(console, "log").mockImplementation(() => undefined);
     const argv = process.argv;

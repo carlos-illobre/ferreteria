@@ -22,6 +22,8 @@ export interface AppEnv {
     filesDir: string;
     // A sample of an RNF-20 indicator for the hour in course (catalog.bytes on each import, time.photoRead).
     recordMetric: (name: string, value: number) => void;
+    // When the action was done, as the server knows it, for the audit (RF-SC-19); without it, the device's Acted-At.
+    actedAt?: string;
     // The sign-in module's (ADR-0053 §2); isConfirmed: the session proved who acts a moment ago, so it may make
     // changes of power (RF-US-29).
     session: SignedInSession;

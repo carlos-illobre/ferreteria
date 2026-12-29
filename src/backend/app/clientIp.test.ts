@@ -1,14 +1,13 @@
 // The client's address for the limits of Ingreso (ADR-0043 §3, §5): X-Forwarded-For counts only on the proxy's
 // socket, which only the shared Caddy can open; over TCP, where any local process can write that header, the peer.
-import { mkdtempSync } from "node:fs";
 import { request } from "node:http";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Hono, type Context } from "hono";
 import { expect, it } from "vitest";
 import type { AppEnv, Peer } from "./appEnv";
 import { startServer } from "./startServer";
 import { clientIp } from "./clientIp";
+import { tempFolder } from "./tempFolder";
 
 const from = (peer: Peer | undefined, forwarded?: string): Context<AppEnv> =>
   ({ env: peer && { peer }, req: { header: () => forwarded } }) as unknown as Context<AppEnv>;
@@ -33,7 +32,7 @@ it.each([
 
 // The real server with one public route that answers the address it sees.
 const serve = (socket?: string) => {
-  const dir = mkdtempSync(join(tmpdir(), "ferrebress-ip-"));
+  const dir = tempFolder();
   const probe = new Hono<AppEnv>().get("/", (c) => c.text(clientIp(c)));
   const config = {
     host: "127.0.0.1",
@@ -66,7 +65,7 @@ it("ADR-0043 §3: a local process that writes X-Forwarded-For over TCP is still 
 });
 
 it("ADR-0043 §3: on the socket, the address Caddy writes", async () => {
-  const socketPath = join(mkdtempSync(join(tmpdir(), "ferrebress-ip-")), "http.sock");
+  const socketPath = join(tempFolder(), "http.sock");
   const server = await serve(socketPath);
   expect(await seen({ socketPath })).toBe("192.0.2.7");
   await server.close();

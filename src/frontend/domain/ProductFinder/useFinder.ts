@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Product } from "@shared/sell/types";
 import { foldText } from "@modules/es-ar/shared/foldText";
-import { searchProducts } from "./searchProducts";
 
 export interface Finder {
   query: string;
@@ -17,21 +16,30 @@ export interface Finder {
   onKey: (event: KeyboardEvent) => void;
 }
 
-export const useFinder = (products: Product[], onPick: (product: Product) => void): Finder => {
-  const [query, setQuery] = useState("");
-  const [isOpen, setIsOpen] = useState(false);
-  const [active, setActive] = useState(0);
+const useClickOutside = (onOutside: () => void): Finder["wrap"] => {
   const wrap = useRef<HTMLDivElement>(null);
-  const words = foldText(query).split(/\s+/).filter(Boolean);
-  const hits = searchProducts(products, words);
-  const isShown = isOpen && words.length > 0;
   useEffect(() => {
     const onClick = (event: MouseEvent): void => {
-      if (!wrap.current?.contains(event.target as Node)) setIsOpen(false);
+      if (!wrap.current?.contains(event.target as Node)) onOutside();
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
   }, []);
+  return wrap;
+};
+
+// search: the products with some words (searchProducts).
+export const useFinder = (
+  search: (words: string[]) => Product[],
+  onPick: (product: Product) => void,
+): Finder => {
+  const [query, setQuery] = useState("");
+  const [isOpen, setIsOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const wrap = useClickOutside(() => setIsOpen(false));
+  const words = foldText(query).split(/\s+/).filter(Boolean);
+  const hits = search(words);
+  const isShown = isOpen && words.length > 0;
   const pick = (product: Product): void => {
     setQuery("");
     setIsOpen(false);

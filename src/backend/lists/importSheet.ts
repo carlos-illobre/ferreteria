@@ -72,7 +72,7 @@ const read = async ({ c, request, sheet, book }: Read, parser: ParserContract): 
     vat,
   });
   // RNF-20, ADR-0029 §7: what a device would download now.
-  c.var.recordMetric("catalog.bytes", (await fullCatalogGzip(db)).byteLength);
+  c.var.recordMetric("catalog.bytes", (await fullCatalogGzip(db, clock())).byteLength);
   const data = await listsData(db, filesDir, clock());
   const { changedCount, newCount } = data.lastImport as ImportSummary;
   auditSummary({
