@@ -53,7 +53,7 @@ server/   hono, kysely (no sql) and valibot; only the host's backend imports it
   answerError.ts    createAnswerError({ refusalOf?, onAnswered? }) → Hono's onError handler; answerNotFound
   isRead.ts         isRead(method)
   originCheck.ts    originCheck
-  apiVersionCheck.ts  createApiVersionCheck({ current })
+  apiVersionCheck.ts  createApiVersionCheck({ current, isExempt })
   bodyLimit.ts      createBodyLimit({ standardBytes, fileTypes, mayUpload(c) → Promise<boolean> }),
                     raiseBodyLimit(c, bytes), RequestGuardEnv (Variables.maxBodyBytes)
   noStore.ts        noStore
@@ -94,7 +94,7 @@ The codes and their statuses:
 4. **Glue:** one file of the host builds the four configurable pieces:
    ```ts
    export const answerError = createAnswerError({ refusalOf, onAnswered });
-   export const apiVersionCheck = createApiVersionCheck({ current: apiVersion });
+   export const apiVersionCheck = createApiVersionCheck({ current: apiVersion, isExempt: () => false });
    export const bodyLimit = createBodyLimit({ standardBytes: 100 * 1024, fileTypes, mayUpload: hasSession });
    export const idempotency = createIdempotency({
      dbOf: (c) => c.var.db,

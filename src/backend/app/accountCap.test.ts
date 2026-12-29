@@ -59,6 +59,8 @@ const others: Record<string, string> = {
   "POST /api/login/fingerprint/new": "in memory, one per account",
   "POST /api/login/fingerprint/save": "fingerprintsPerAccount",
   "POST /api/login/signOut": "ends the session: once",
+  "POST /api/offline/close": "saves nothing; closes each of its own keys once",
+  "POST /api/offline/send": "the module's own: offlineEntriesPerHour and offlineOpenReviews",
 };
 
 // Every app of this file shares the server's one count, so each case goes on to an hour of its own. Each sends hundreds

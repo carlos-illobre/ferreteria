@@ -27,7 +27,7 @@ const each = (list: FeatureRoute[]): (readonly [string, FeatureRoute])[] =>
 
 // RF-US-22, permisos.md «Sin permiso»: signing out, the fingerprint, «Cancelar» on the request to confirm, the phone
 // as the computer's reader or camera, Configuración, the header's report button, a screen's own error (RF-AN-07) and who can give a missing permission
-// (RF-US-28).
+// (RF-US-28); what a device kept without internet: each operation asks for its own when it is recorded (RF-SC-04).
 const forAnyone = [
   "GET /api/login/account",
   "POST /api/login/fingerprint/new",
@@ -47,6 +47,9 @@ const forAnyone = [
   "POST /api/catalog/phoneScan",
   "GET /api/roles/grant",
   "POST /api/anomalies/screenError",
+  "GET /api/offline/key",
+  "POST /api/offline/send",
+  "POST /api/offline/close",
 ];
 
 describe("security of every route", () => {

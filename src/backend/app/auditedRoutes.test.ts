@@ -30,6 +30,7 @@ const steps: Record<string, string> = {
   "POST /api/login/qr/options": "a challenge; login/qr/approve answers it",
   "POST /api/login/qr/read": "the phone looks at the code; login/qr/approve or qr/confirm decides",
   "POST /api/login/qr/wait": "the computer waits; login/qr/enter goes in",
+  "POST /api/offline/close": "the device says it has nothing left to send; what is missing goes to Anomalías",
   "POST /api/receive/askPhoto": "opens the camera of the person's own phone",
   "POST /api/receive/phonePhoto": "the phone's photo for the computer; receive/read reads it",
   "POST /api/receive/read": "a photo read; receive/save or reading/discard ends it",
