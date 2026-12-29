@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-quien-puede-darlo/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
