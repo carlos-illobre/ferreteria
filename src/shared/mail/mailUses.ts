@@ -2,12 +2,18 @@
 import type { MailUse } from "@modules/mailer/shared/types";
 import { monthName } from "@modules/payslip/shared/monthName";
 
-const test: MailUse<null> = {
+export interface AppMailUse<P> extends MailUse<P> {
+  // How the mail starts anywhere but in production (RF-CR-12): whoever gets it knows it is worth nothing.
+  testLine: string;
+}
+
+const test: AppMailUse<null> = {
   id: "test",
   name: "Correo de prueba",
   permission: "secrets.manage",
   subject: () => "Prueba del correo de Ferrebress",
   text: () => "Si leés esto, Ferrebress puede mandar correos desde este Gmail.\n\nNo hace falta contestar.",
+  testLine: "Este es un correo de la instalación de pruebas.",
   attachment: null,
 };
 
@@ -18,7 +24,7 @@ export interface PayslipMail {
 }
 
 // RF-RS-36 RF-RS-38: the month and the business, never an amount.
-const payslip: MailUse<PayslipMail> = {
+const payslip: AppMailUse<PayslipMail> = {
   id: "payslip",
   name: "Recibo de sueldo",
   permission: "payroll.issue",
@@ -26,6 +32,7 @@ const payslip: MailUse<PayslipMail> = {
     `Tu recibo de sueldo de ${monthName(month)} de ${month.slice(0, 4)} · ${business}`,
   text: ({ month }) =>
     `Te mandamos tu recibo de sueldo de ${monthName(month)}. Se abre con tu número de DNI. Por favor, imprimilo, firmalo y devolvelo en el local.`,
+  testLine: "Este es un recibo de prueba: no tiene validez.",
   attachment: "pdf",
 };
 

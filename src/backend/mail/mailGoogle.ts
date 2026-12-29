@@ -52,10 +52,10 @@ const exchange = async (
   };
 };
 
-// Ends the whole grant, for every installation that shares the project (ADR-0062 §2): only production does it, so tests never cut production's mail; the others just forget theirs.
+// Ends the whole grant, for every installation that shares the project (ADR-0062 §2): only production does it, so another connected with its project by mistake never cuts its mail; the others just forget theirs.
 // As far as it can: whoever asks forgets the token either way.
 const revoke = async (token: string): Promise<void> => {
-  if (mailAccount.canSend()) await post(revokeUrl, { token });
+  if (mailAccount.givesBack()) await post(revokeUrl, { token });
 };
 
 const badClient = new Set<unknown>(["invalid_client", "unauthorized_client", "deleted_client"]);
