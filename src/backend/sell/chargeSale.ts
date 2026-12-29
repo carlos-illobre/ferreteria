@@ -11,13 +11,14 @@ import { catalogVersion } from "@backend/app/catalogVersion";
 import { events } from "@backend/app/events";
 import { newId } from "@backend/app/newId";
 import type { Database } from "@backend/db/schema";
+import { chargeTotal } from "@shared/sell/chargeTotal";
 import type { ChargeDone, ChargeSale } from "@shared/sell/types";
 import { customerMayBuy } from "./customerMayBuy";
 import { atApprovedPrice, isPriceChanged, pricedLines, type PricedLine } from "./pricedLines";
 import { isApproved } from "./priceApproval";
 import type { SaleOrigin } from "./saleAnomalies";
-import { saleTotal } from "./saleTotal";
 import { sellParams } from "./sellParams";
+import { subtotalOf } from "./subtotalOf";
 import { writeSale } from "./writeSale";
 
 // RF-PR-13: a price that changed since the device showed it charges nothing, unless the server approved the
@@ -38,7 +39,7 @@ export const chargeSale = async (c: Context<AppEnv>, sale: ChargeSale): Promise<
     await customerMayBuy(trx, sale);
     const priced = await chargedLines(trx, sale, now);
     const surcharge = params.surcharges[sale.paymentMethod];
-    const charged = saleTotal(priced, surcharge, params.roundMultiple);
+    const charged = chargeTotal(subtotalOf(priced), surcharge, params.roundMultiple).total;
     await writeSale(trx, { sale, priced, surcharge, total: charged, writtenAt: now }, origin);
     return { total: charged, products: priced.length };
   });

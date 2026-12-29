@@ -26,6 +26,6 @@ export const listenScan = (listener: (code: string) => void): (() => void) =>
 export const listenPhoneScan = (listener: (isOpen: boolean) => void): (() => void) =>
   listenServerEvent<ServerEvents["phoneScan"]>("phoneScan", ({ isOpen }) => listener(isOpen));
 
-export const sendScan = async (code: string): Promise<void> => {
-  await http.post("/api/catalog/scan", { code });
+export const sendScan = async (code: string, key: string): Promise<void> => {
+  await http.post("/api/catalog/scan", { code }, key);
 };

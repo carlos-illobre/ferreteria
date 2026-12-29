@@ -34,7 +34,8 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   | Aumento de costo de un proveedor mayor al umbral (aumento fuera de lo previsto o lista mal leída) | RF-AN-03 | Importar la planilla |
   | Lista con muchas filas que no se pudieron leer | RF-AN-03 | Importar la planilla |
   | Precio manual que difiere del sugerido más que el umbral | RF-PR-10 | El cobro |
-  | Venta por debajo del costo | RF-AN-03 | El cobro |
+  | Venta por debajo del costo (con el descuento habitual del proveedor), y siempre que el total sea $ 0 | RF-AN-03 | El cobro |
+  | Descuento del proveedor lejos del habitual | RF-PR-14 | El cobro |
   | Precio que cambió mientras se cobraba (se cobró el que se mostró) | RF-PR-13 | El cobro |
   | Venta sin internet que no se pudo registrar sola | RF-SC-16 | Que quedó para revisar |
   | Ventas sin internet que entraron en otro día o con la caja cerrada (una por persona y día) | RF-SC-15, RF-SC-34 | El cobro |

@@ -149,6 +149,7 @@ Configuración que ya existen.
 | Lo que no anda | «Cuenta corriente» apagada, «Necesita internet»; elegir un cliente, igual; al escanear, «Buscar por nombre» en lugar de «Usar el celular» |
 | Volvió | «Mandando 2 de 3 ventas…» y «Se guardaron 3 ventas por $ 89.000.» |
 | Una para revisar | La franja lo dice, con «Ver cuál»; en Anomalías, «Sin internet», con «Registrar igual» y «No registrar» |
+| Una que no se puede leer | Franja «1 venta no se puede leer. No se va a registrar.», con «Ver qué pasó»; en la lista, «Sacarla», que pide confirmar (RF-SC-36) |
 | «Salir» | «Hay 3 ventas sin mandar», con «Quedarme» como acción principal |
 | Al otro día | Franja en el ingreso; al entrar, «Se guardaron 3 ventas de ayer», con «Ver cuáles» |
 | Corte a la apertura | En el ingreso: «Para entrar, compartí los datos del celular con esta compu.»; adentro, «Listo: podés seguir sin internet.» |

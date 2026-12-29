@@ -58,6 +58,19 @@ const cases: LookCase[] = [
     },
   },
   {
+    id: "RF-PR-14",
+    type: "supplierDiscount",
+    subject: DISC,
+    data: { productId: disc, discount: 62.5, usual: 10 },
+    look: {
+      kind: "price",
+      title: "Descuento del proveedor lejos del habitual",
+      what: DISC,
+      detail: { type: "compare", expected: ["Habitual", "10 %"], found: ["En la venta", "62,5 %"] },
+      ...sale,
+    },
+  },
+  {
     id: "RF-VE-09",
     type: "cashDifference",
     subject: "Efectivo · faltan $ 2.000",
@@ -86,6 +99,7 @@ const plain = [
   ["manualPrice", "Precio manual lejos del sugerido"],
   ["priceChangedAtCharge", "El precio cambió mientras se cobraba"],
   ["belowCost", "Venta por debajo del costo"],
+  ["supplierDiscount", "Descuento del proveedor lejos del habitual"],
   ["cashDifference", "Diferencia en el cierre de caja"],
 ] as const;
 

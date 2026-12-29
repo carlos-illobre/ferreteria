@@ -2,6 +2,7 @@
 // saves it, and what is on screen is not lost. RF-US-29: if the person chose not to confirm who acts, nothing
 // failed: no notice, and the screen goes back to how it was (`revert`). The host says which failure that is
 // (toastSettings.isCancelled, ADR-0055 §2).
+import { countSaving } from "./countSaving";
 import { showFailure } from "./showFailure";
 import { toastSettings } from "./toastSettings";
 
@@ -15,8 +16,9 @@ export interface SaveOrRetryTexts {
   revert?: () => void;
   // Where it was done, when it fails later than that (sendWithUndo; S5 UI-1).
   place?: string;
-  // The host's word for what it is, likewise.
+  // The host's word for what it is, and its name while it is saved, likewise.
   kind?: string | undefined;
+  id?: string;
 }
 
 type Outcome = "saved" | "failed" | "cancelled";
@@ -33,7 +35,7 @@ const triesOf = (save: () => Promise<unknown>): { go: () => Promise<Outcome>; is
   return { go: () => save().then(() => "saved" as const, fail), isUnsure: () => isUnsure };
 };
 
-export const saveOrRetry = async (save: () => Promise<unknown>, options: SaveOrRetryTexts): Promise<void> => {
+const saveOnce = async (save: () => Promise<unknown>, options: SaveOrRetryTexts): Promise<void> => {
   const { revert, ...texts } = options;
   const { go, isUnsure } = triesOf(save);
   const outcome = await go();
@@ -42,3 +44,9 @@ export const saveOrRetry = async (save: () => Promise<unknown>, options: SaveOrR
   // «Reintentar» cancelled leaves the notice as it is.
   showFailure({ ...texts, isUnsure, onRetry: async () => (await go()) === "saved" });
 };
+
+// Nobody leaves while it is on its way (S11 S-2).
+export const saveOrRetry = (
+  save: () => Promise<unknown>,
+  { id, ...options }: SaveOrRetryTexts,
+): Promise<void> => countSaving({ id, text: options.text, kind: options.kind }, saveOnce(save, options));

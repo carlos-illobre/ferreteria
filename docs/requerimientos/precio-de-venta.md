@@ -40,3 +40,8 @@
   el total nuevo, y el vendedor vuelve a tocar Cobrar. Los renglones con precio a mano no cambian.
   Si el precio cambia en los segundos que el cobro espera para poder deshacerlo (RNF-08), se cobra al precio
   que se mostró y se genera una anomalía.
+- **RF-PR-14** `[OK]` **El descuento del proveedor de un renglón se compara con el habitual:** el del último pedido
+  de ese producto o, si no tiene, el del último pedido a su proveedor (RF-PR-08). Si el costo que resulta difiere del
+  que da el habitual más que el % de RF-PR-10, se genera una anomalía; la venta se registra igual. Vale para el cobro
+  y para la venta que llega después (RF-SC-15). El costo que se guarda con la venta es siempre el del descuento habitual:
+  de él salen la ganancia estimada (RF-RE-02) y lo que debe un cliente (RF-CC-04).

@@ -2,6 +2,7 @@
 // each saying how it reviews them.
 import { mockPermissionsOf } from "@domain/mocks/roles";
 import type { Anomaly } from "@shared/anomalies/types";
+import { offlineAnomalies } from "./offlineAnomalies";
 import { backupAnomalies, errorAnomalies, securityAnomalies } from "./permissionAnomalies";
 
 // Five open, four reviewed (one closed by itself when its parser arrived, RF-LP-04). People are invented.
@@ -188,8 +189,17 @@ interface Group {
   list: Anomaly[];
 }
 
+// «/anomalies?anomalies=none»: nothing out of the ordinary yet, whatever the person sees; «=offline»: also the ones of
+// what was sold without internet (CU-25).
+const asked = new URLSearchParams(globalThis.location?.search).get("anomalies");
+const isEmpty = asked === "none";
+
 const groups: Group[] = [
-  { seeWith: "anomalies.view", reviewWith: "anomalies.resolve", list: business },
+  {
+    seeWith: "anomalies.view",
+    reviewWith: "anomalies.resolve",
+    list: asked === "offline" ? [...offlineAnomalies, ...business] : business,
+  },
   { seeWith: "anomalies.errors", reviewWith: "anomalies.errors", list: errorAnomalies },
   {
     seeWith: "anomalies.security",
@@ -204,9 +214,6 @@ const modeOf = ({ reviewWith, isExclusive }: Group): Pick<Anomaly, "reviewMode">
   if (!permissions.includes(reviewWith)) return { reviewMode: "none" };
   return isExclusive ? { reviewMode: "confirm" } : {};
 };
-
-// «/anomalies?anomalies=none»: nothing out of the ordinary yet, whatever the person sees.
-const isEmpty = new URLSearchParams(globalThis.location?.search).get("anomalies") === "none";
 
 const seen = groups
   .filter(({ seeWith }) => !isEmpty && permissions.includes(seeWith))

@@ -14,6 +14,7 @@ const UNNAMED = "unnamed";
 const TO_GOOGLE = "ferrebress-to-google";
 
 const comeBack = (): void => localValue.write(KEY, null);
+let isInHere = false;
 
 export const leftSession = {
   // undefined: nobody was known to be in.
@@ -31,7 +32,12 @@ export const leftSession = {
     if (localValue.read(KEY) === ANY) comeBack();
   },
   // Somebody signed in, maybe with that same session (the phone's fingerprint of the day).
-  comeBack,
+  comeBack: (): void => {
+    isInHere = true;
+    comeBack();
+  },
+  // On this page, open since before they did: not one that opened back from Google.
+  hasComeBackHere: (): boolean => isInHere,
   toGoogle: (): void => sessionValue.write(TO_GOOGLE, "1"),
   // A page that opens: back from the Google this tab went to, the session is a new one. The address alone says nothing:
   // anyone can type it (S11 NEW-17).

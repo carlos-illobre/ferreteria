@@ -74,7 +74,7 @@ test("RF-GE-05 S3 PAN-1: «Salir» se lleva los avisos con «Reintentar»: quien
   await opened(page, e2eConfirmedToken);
   await page.route("**/api/secrets/prepare", (route) => route.abort("internetdisconnected"));
   await page.getByRole("button", { name: "Cargar", exact: true }).click();
-  await expect(page.getByText("No se pudo abrir la carga de la clave")).toBeVisible();
+  await expect(page.getByText(/^Abrir la carga de la clave\. No sabemos si se hizo/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
   await page
     .getByRole("button", { name: /usuario1/i })
