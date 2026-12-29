@@ -21,7 +21,7 @@ server/
   mailHost.ts            MailHost (db, fetch, clock, newId, dayStart, limits), MailAccount
   sendMail.ts            sendMail({ ...host, canSend, account }, { use, params, to, targetId, attachment?, askedBy })
                          → { mail } | { refused: notConnected | badAddress | badAttachment | dayLimit }
-  readMails.ts           readMails(host, { useId, targetId }) → ShownMail[], the last one first
+  readMails.ts           readMails(host, { useId, targetId? }) → ShownMail[], the last one first
   settleMails.ts         settleMails(db, { now, before? }): what was left on its way becomes unknown
   sendThroughGmail.ts    Google's two requests: the access token and the message
   buildMessage.ts        the message, as text

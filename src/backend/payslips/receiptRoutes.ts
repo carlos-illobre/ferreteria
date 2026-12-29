@@ -16,20 +16,22 @@ import { makeReceipts } from "@modules/payslip/server/makeReceipts";
 import { backToDraft, deleteDraft, sendToReview } from "@modules/payslip/server/moveReceipt";
 import type { PayslipWrite } from "@modules/payslip/server/payslipWrite";
 import { readReceiptPdf } from "@modules/payslip/server/readReceiptPdf";
-import { readReceipt } from "@modules/payslip/server/readReceipts";
 import { validBody } from "@modules/request-guard/server/validBody";
 import {
   correctLineSchema,
   issueReceiptSchema,
   makeReceiptsSchema,
+  mailReceiptSchema,
   markSignedSchema,
   refSchema,
   saveAmountsSchema,
   saveNewsSchema,
   voidReceiptSchema,
 } from "@shared/payslips/schemas";
-import type { ReceiptData, ReceiptRef } from "@shared/payslips/types";
-import { receiptsData } from "./payslipScreens";
+import type { ReceiptRef } from "@shared/payslips/types";
+import { mailUses } from "@shared/mail/mailUses";
+import { mailReceipt } from "./receiptMails";
+import { receiptData, receiptsData } from "./payslipScreens";
 import { payslipDb, payslipWrite } from "./payslipWrite";
 
 const receipt = { edits: ["payslip_receipt"] };
@@ -57,9 +59,7 @@ const removal =
 
 export const receiptRoutes = new Hono<AppEnv>()
   .get("/receipts", allow("payroll.review"), async (c) => c.json(await receiptsData(c)))
-  .get("/receipt/:id", allow("payroll.review"), async (c) =>
-    c.json({ ...(await readReceipt(payslipDb(c), c.req.param("id"))), ...dayOf(c) } satisfies ReceiptData),
-  )
+  .get("/receipt/:id", allow("payroll.review"), async (c) => c.json(await receiptData(c, c.req.param("id"))))
   .get("/receipt/:id/pdf", allow("payroll.review"), async (c) => {
     const pdf = await readReceiptPdf(payslipDb(c), c.req.param("id"), { now: c.var.clock().toISOString() });
     return c.body(new Uint8Array(pdf), 200, { "Content-Type": "application/pdf" });
@@ -125,6 +125,12 @@ export const receiptRoutes = new Hono<AppEnv>()
       if (asked.signedOn === null) auditSummary({ type: "payslips.signatureRemoved" });
       return markSigned(write, asked, day);
     }),
+  )
+  .post(
+    "/receipt/mail",
+    allow(mailUses.payslip.permission),
+    audit("payslips.receiptMailed", { edits: ["mail"] }),
+    async (c) => c.json(await mailReceipt(c, await validBody(c, mailReceiptSchema))),
   )
   .post(
     "/receipt/void",

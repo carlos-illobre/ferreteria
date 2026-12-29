@@ -178,9 +178,10 @@ export const getReceipts: typeof real.getReceipts = async () => {
   const { length: count } = payroll.employees.filter(({ id }) => !isMade(id, january));
   return {
     toMake: count > 0 ? [{ month: january, count }] : [],
-    receipts: receipts.all
-      .map(detailOf)
-      .map((row) => ({ ...row, businessName: businessNameOf(row.businessId) })),
+    receipts: receipts.all.map(detailOf).map((row) => ({
+      ...{ ...row, businessName: businessNameOf(row.businessId) },
+      mail: row.mail?.sent[0] ?? null,
+    })),
   };
 };
 export const getReceipt: typeof real.getReceipt = async (id) => detailOf(receiptAt(id));
@@ -232,6 +233,13 @@ export const approveReceipt: typeof real.approveReceipt = async (ref) => change(
 export const issueReceipt: typeof real.issueReceipt = async ({ id, seen }) =>
   change({ id, seen }, { status: "issued", number: nextNumber(), issuedOn: today });
 export const markSigned: typeof real.markSigned = async ({ signedOn, ...ref }) => change(ref, { signedOn });
+// The first minutes of the shop's day in the mocks.
+export const mailReceipt: typeof real.mailReceipt = async ({ id, seen }) => {
+  if (receiptAt(id).version !== seen) change({ id, seen }, {});
+  const mailedAt = [`${today}T13:32:00.000Z`, ...(receiptAt(id).mailedAt ?? [])];
+  receipts.all = receipts.all.map((one) => (one.id === id ? { ...one, mailedAt } : one));
+  return { id, state: "sent" };
+};
 export const voidReceipt: typeof real.voidReceipt = async ({ reason, ...ref }) =>
   change(ref, { status: "voided", voidReason: reason });
 export const deleteDraft: typeof real.deleteDraft = async ({ id }) => {

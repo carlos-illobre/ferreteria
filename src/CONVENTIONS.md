@@ -489,6 +489,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Horario del local / Abre, cierra / Cierre de un día | `shopHours` (`ShopHours`, `readShopHours`, `saveShopHours`) / `opens`, `closes` / `shopClosingOf`, `nextShopMoment`, `isShopOpen` |
 | Cliente de Google Drive (la frontera angosta) / Drive inventado de las pruebas | `openDrive` (`driveClient`, `DriveError`, `driveMark`) / `fakeDrive` (`backup/drive/driveFixtures`) |
 | Correo del negocio / Uso (para qué se manda) / Cómo terminó un correo | mailer (`sendAppMail`, `mailAccount`) / `mailUses` (`MailUse`) / `MailState` (`mailStateText`) |
+| Mandar el recibo / Adjunto que se abre con el DNI / A quién avisarle al anular | `mailReceipt` (`receiptMails`, `ReceiptMail`) / `lockedReceipt` / `warnTexts` |
 | Claves del proyecto de Google del Gmail / Conectar y desconectar el Gmail del negocio / Permiso cortado por Google | `saveMailClient` (`gmailClientId`) / `mailConnect` (`finishMailConnect`, `disconnectMail`; vuelta `MailConnectResult`) / anomaly `mailCut` |
 | Copias configuradas en el servidor / Conectar y desconectar Google Drive / Estado de conectar | `backupConfigOf` / `driveConnect` (`finishDriveConnect`, `disconnectDrive`; vuelta `DriveConnectResult`) / `driveConnectStates` (`googleReturnStates`) |
 | Drive cortado por Google (`invalid_grant`) / Google inventado de conectar | `copyFailed` (motivo `accessCut`, borra el token) / `fakeGoogle` (`backup/driveConnectFixtures`) |

@@ -33,18 +33,22 @@ conectado para las copias, con otra cuenta (RF-CF-08). Opciones y límites, con 
    `include_granted_scopes`.
    - Usa **su propio cliente** de Google, del proyecto en modo personal que creó el Gmail del negocio. El id va en los
      ajustes, y el secreto, en «Claves de servicios».
+   - **Un proyecto de Google por instalación:** al devolver un permiso, Google corta todos los de esa cuenta en ese proyecto. Con uno compartido,
+     desconectar en pruebas cortaría el correo de producción.
+   - **Solo producción devuelve permisos a Google** (al desconectar, o si no se queda con el que recibió). Las demás solo olvidan su llave: si alguien las conectó con el
+     proyecto de producción, no la cortan.
    - Las dos claves se cargan juntas y se prueban antes de guardar (ADR-0049 §3.5). Con la casilla conectada no se cambian: el
      permiso solo sirve con las claves con las que se dio.
    - El correo conectado se muestra: hay que saber desde dónde sale. No da ningún rol, y **una cuenta que entra a Ferrebress no se acepta**
      (RF-CR-01). Va en el mismo archivo que la llave, fuera de las copias.
-   - Se conecta en producción y en pruebas. En preproducción, o sin saber el ambiente, no se conecta, y «Desconectar» solo olvida la llave que haya quedado:
-     devolverla a Google cortaría la de la instalación de donde vino.
-   - Desconectar revoca y borra la llave. `invalid_grant` hace lo mismo y abre la anomalía `mailCut`, con
+   - Se conecta en producción y en pruebas. En preproducción, o sin saber el ambiente, no se conecta, y «Desconectar» olvida la llave que haya quedado.
+   - Desconectar devuelve el permiso (en producción) y borra la llave. `invalid_grant` hace lo mismo y abre la anomalía `mailCut`, con
      `anomalies.security`.
 3. **Un envío:**
    1. en una transacción, controla el tope (`securityLimits.mailsPerDay`, 100) y guarda la fila en `sending`;
    2. llama a Google, con un tope de 20 s;
-   3. guarda `sent`, `failed` con un código fijo, o `unknown` si no contestó o falló ella después de recibirlo.
+   3. guarda `sent`, `failed` con un código fijo, o `unknown` si no contestó o falló ella después de recibirlo, y también
+      si el resultado no se pudo guardar: un error haría que la persona reintente y saldría dos veces.
 
    Al arrancar, lo que quedó en `sending` pasa a `unknown`; también lo que lleva así más de lo que puede durar un envío. `Idempotency-Key` hace que dos
    toques manden uno, y mientras uno del mismo uso y la misma cosa está saliendo no sale otro.

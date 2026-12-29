@@ -8,6 +8,7 @@ import { voidReceipt } from "../api";
 import { subtitleOf } from "../subtitleOf";
 import type { ReceiptDialogProps } from "./IssueDialog";
 import { SaveDialog } from "./SaveDialog";
+import { WarnMailed } from "./WarnMailed";
 import { TextField } from "./TextField";
 
 export const VoidDialog = ({ open, onClose }: ReceiptDialogProps): JSX.Element => {
@@ -29,6 +30,7 @@ export const VoidDialog = ({ open, onClose }: ReceiptDialogProps): JSX.Element =
       <Notice isInline icon="archive">
         Queda en el historial como anulado y su número no se vuelve a usar. Después podés hacer otro.
       </Notice>
+      <WarnMailed mail={open.receipt.value.mail} />
       <Notice isInline icon="fingerprint">
         Se confirma con la huella.
       </Notice>

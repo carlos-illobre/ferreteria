@@ -2,7 +2,7 @@
 // written as it ended. It is written before Google is asked, so a stop in the middle leaves a trace. While one of the same use and target is on its way, asking again sends no
 // other. Where canSend is false it is written as not sent and Google is never asked: the check is here, not in who calls.
 import type { Transaction } from "kysely";
-import type { MailState, MailUse, ShownMail } from "../shared/types";
+import type { MailUse, ShownMail } from "../shared/types";
 import {
   attachmentFileName,
   attachmentTypes,
@@ -12,10 +12,12 @@ import {
 } from "./buildMessage";
 import { isMailAddress } from "./isMailAddress";
 import type { MailAccount, MailHost } from "./mailHost";
-import { readMails, staleBefore } from "./readMails";
+import { readMails, shownMail, staleBefore } from "./readMails";
 import { sendThroughGmail, type Handed } from "./sendThroughGmail";
 import { settleMails } from "./settleMails";
 import type { MailerTables } from "./tables";
+
+type Row = MailerTables["mail"];
 
 export interface MailOrder<P> {
   use: MailUse<P>;
@@ -59,7 +61,7 @@ const isDayFull = async (sender: MailSender, trx: Transaction<MailerTables>, now
   return Number(count) >= sender.limits.mailsPerDay;
 };
 
-const rowOf = <P>(sender: MailSender, order: MailOrder<P>, now: Date): MailerTables["mail"] => ({
+const rowOf = <P>(sender: MailSender, order: MailOrder<P>, now: Date): Row => ({
   id: sender.newId(now),
   use_id: order.use.id,
   target_id: order.targetId,
@@ -73,18 +75,18 @@ const rowOf = <P>(sender: MailSender, order: MailOrder<P>, now: Date): MailerTab
   ended_at: sender.canSend ? null : now.toISOString(),
 });
 
-type Written = { refused: MailRefusal } | { isNew: boolean; row: Pick<MailerTables["mail"], "id"> };
+type Written = { refused: MailRefusal } | { onItsWay: ShownMail } | { row: Row };
 
 const write = <P>(sender: MailSender, order: MailOrder<P>): Promise<Written> =>
   sender.db.transaction().execute(async (trx) => {
     const now = sender.clock();
     await settleMails(trx, { now, before: staleBefore(sender) });
     const [last] = await readMails({ ...sender, db: trx }, { useId: order.use.id, targetId: order.targetId });
-    if (last?.state === "sending") return { isNew: false, row: last };
+    if (last?.state === "sending") return { onItsWay: last };
     if (await isDayFull(sender, trx, now)) return { refused: "dayLimit" };
     const row = rowOf(sender, order, now);
     await trx.insertInto("mail").values(row).execute();
-    return { isNew: true, row };
+    return { row };
   });
 
 const messageOf = <P>(account: MailAccount, { use, params, to, attachment }: MailOrder<P>): MailMessage => ({
@@ -95,30 +97,25 @@ const messageOf = <P>(account: MailAccount, { use, params, to, attachment }: Mai
   attachment,
 });
 
-const end = async (sender: MailSender, id: string, handed: Handed): Promise<void> => {
-  const state: MailState = handed.state;
-  await sender.db
-    .updateTable("mail")
-    .set({
-      state,
-      failure: "failure" in handed ? handed.failure : null,
-      ended_at: sender.clock().toISOString(),
-    })
-    .where("id", "=", id)
-    .execute();
+// Once Google was asked, nothing here may fail: who asked would be told to try again, and it would go out twice. What cannot be written is unknown, and so the row
+// becomes by itself (settleMails).
+const end = async (sender: MailSender, row: Row, handed: Handed): Promise<Row> => {
+  const failure = "failure" in handed ? handed.failure : null;
+  const ended = { state: handed.state, failure, ended_at: sender.clock().toISOString() };
+  try {
+    await sender.db.updateTable("mail").set(ended).where("id", "=", row.id).execute();
+    return { ...row, ...ended };
+  } catch {
+    return { ...row, ...ended, state: "unknown", failure: null };
+  }
 };
 
-const shown = async <P>(sender: MailSender, order: MailOrder<P>, id: string): Promise<MailAnswer> => {
-  const mails = await readMails(sender, { useId: order.use.id, targetId: order.targetId });
-  return { mail: mails.find((mail) => mail.id === id) as ShownMail };
-};
-
-const handToGoogle = async <P>(sender: MailSender, order: MailOrder<P>, id: string): Promise<void> => {
+const handToGoogle = async <P>(sender: MailSender, order: MailOrder<P>, row: Row): Promise<Row> => {
   // Without canSend nothing goes to Google, whatever account there is (RF-CR-12).
-  if (!sender.canSend || !sender.account) return;
+  if (!sender.canSend || !sender.account) return row;
   const deps = { fetch: sender.fetch, signal: AbortSignal.timeout(sender.limits.seconds * 1000) };
   const message = buildMessage(messageOf(sender.account, order));
-  await end(sender, id, await sendThroughGmail(deps, sender.account, message));
+  return end(sender, row, await sendThroughGmail(deps, sender.account, message));
 };
 
 export const sendMail = async <P>(sender: MailSender, order: MailOrder<P>): Promise<MailAnswer> => {
@@ -126,6 +123,6 @@ export const sendMail = async <P>(sender: MailSender, order: MailOrder<P>): Prom
   if (refused) return { refused };
   const written = await write(sender, order);
   if ("refused" in written) return written;
-  if (written.isNew) await handToGoogle(sender, order, written.row.id);
-  return shown(sender, order, written.row.id);
+  if ("onItsWay" in written) return { mail: written.onItsWay };
+  return { mail: shownMail(await handToGoogle(sender, order, written.row)) };
 };

@@ -23,6 +23,8 @@ export interface MailUse<P> {
 
 export interface ShownMail {
   id: string;
+  // What it was about: the host's id.
+  targetId: string | null;
   state: MailState;
   failure: MailFailure | null;
   to: string;

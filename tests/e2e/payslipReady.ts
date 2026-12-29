@@ -66,3 +66,14 @@ export const openApproved = async (page: Page): Promise<void> => {
   await ask(page, "receipt/approve", { id, seen: 2 });
   await page.goto(`/payslip/${id}`);
 };
+
+// Dora's address, from the page.
+export const setMail = async (page: Page, email: string): Promise<void> => {
+  const { employees } = await ask<{ employees: { id: string; version: number; file: string }[] }>(
+    page,
+    "people",
+  );
+  const dora = employees.find(({ file }) => file === employee.file);
+  if (!dora) throw new Error("Dora is not there.");
+  await ask(page, "email", { id: dora.id, seen: dora.version, email });
+};

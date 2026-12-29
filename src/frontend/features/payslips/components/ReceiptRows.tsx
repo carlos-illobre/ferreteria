@@ -16,6 +16,7 @@ import {
 import { initialsOf } from "@shared/customers/initialsOf";
 import type { ReceiptsData } from "@shared/payslips/types";
 import { formatCents } from "../formatCents";
+import { lastMailText } from "../mailTexts";
 import { monthText } from "../monthText";
 import { plainName } from "../plainName";
 import { ReceiptPill } from "./ReceiptPill";
@@ -31,6 +32,7 @@ const columns = [
   { label: "Empleado" },
   { label: "Período" },
   { label: "Número" },
+  { label: "Correo" },
   { label: "En mano", isRight: true },
   { label: "Estado" },
   { label: "" },
@@ -50,6 +52,7 @@ const Row = ({ receipt, onOpen }: RowProps): JSX.Element => {
       </TableCell>
       <TableCell class={text.num}>{monthText(receipt.month)}</TableCell>
       <TableCell class={`${text.quiet} ${text.num}`}>{receipt.number ?? "—"}</TableCell>
+      <TableCell class={`${text.quiet} ${text.num}`}>{lastMailText(receipt.mail)}</TableCell>
       <TableCell isRight class={`${text.row} ${text.num}`}>
         {netOf(receipt)}
       </TableCell>

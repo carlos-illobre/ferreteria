@@ -10,7 +10,8 @@ import { readerFor } from "@modules/payslip/shared/settingReader";
 import { totalsOf } from "@modules/payslip/shared/totalsOf";
 import { unitText } from "@modules/payslip/shared/unitText";
 import { withIncomeTax } from "@modules/payslip/shared/withIncomeTax";
-import type { ReceiptData } from "@shared/payslips/types";
+import { mailUses } from "@shared/mail/mailUses";
+import type { ReceiptData, ReceiptMail } from "@shared/payslips/types";
 import type { StoredEmployee } from "@modules/payslip/shared/payrollViews";
 import { payroll, recordOf } from "./payroll";
 
@@ -27,6 +28,8 @@ export interface MockReceipt {
   issuedOn: string | null;
   signedOn: string | null;
   voidReason?: string;
+  // When each mail went out, the last one first.
+  mailedAt?: string[];
   // The number of the one it takes the place of.
   replaces?: string;
   // Of a month before the invented data: only what the list says.
@@ -45,14 +48,16 @@ const past = (employeeId: string, number: string, more: Partial<MockReceipt>): M
     ...{ month: "2026-11", status: "issued", number: `000000${number}`, issuedOn: "2026-12-02", ...more },
   });
 
+const mailedAt = ["2026-12-02T13:40:00.000Z"];
+
 export const receipts: { all: MockReceipt[] } = {
   all: [
     newReceipt("ana-12", "ana", { status: "issued", number: "00000012", issuedOn: "2027-01-04" }),
     newReceipt("bruno-12", "bruno", { status: "review", news: { ...quiet, extraMinutes50: 360 } }),
     newReceipt("carla-12", "carla", { news: { ...quiet, absences: 1 } }),
-    past("ana", "11", { signedOn: "2026-12-03", net: 128_004_517 }),
-    past("bruno", "10", { net: 190_000_000 }),
-    past("carla", "09", { signedOn: "2026-12-03", replaces: "00000008", net: 61_244_530 }),
+    past("ana", "11", { mailedAt, signedOn: "2026-12-03", net: 128_004_517 }),
+    past("bruno", "10", { mailedAt, net: 190_000_000 }),
+    past("carla", "09", { mailedAt, signedOn: "2026-12-03", replaces: "00000008", net: 61_244_530 }),
     past("carla", "08", { status: "voided", voidReason: "La fecha de pago estaba mal", net: 66_120_015 }),
   ],
 };
@@ -67,8 +72,23 @@ export const nextNumber = (): string => String(Math.max(...numbers()) + 1).padSt
 export const isMade = (employeeId: string, month: string): boolean =>
   receipts.all.some((one) => one.employeeId === employeeId && one.month === month && one.status !== "voided");
 
+const mailOf = (
+  { id, month }: MockReceipt,
+  { to, mailedAt }: { to: string | null; mailedAt: string[] },
+): ReceiptMail => {
+  const params = { month, business: "El Tornillo Contento" };
+  const { payslip: use } = mailUses;
+  const attachmentName = `Recibo de sueldo ${month.slice(5)}-${month.slice(0, 4)}.pdf`;
+  const mail = { subject: use.subject(params), attachmentName };
+  const sent = mailedAt.map((at) => ({
+    ...{ ...mail, id: at, targetId: id, state: "sent" as const, failure: null },
+    ...{ to: to ?? "", askedAt: at, endedAt: at },
+  }));
+  return { ...mail, to, isReady: true, text: use.text(params), sent };
+};
+
 export const detailOf = (receipt: MockReceipt): ReceiptData => {
-  const { net: fixedNet, employeeId, month, news, amounts, corrections, ...row } = receipt;
+  const { net: fixedNet, employeeId, month, news, amounts, corrections, mailedAt = [], ...row } = receipt;
   const employee = payroll.employees.find(({ id }) => id === employeeId) as StoredEmployee;
   const record = recordOf(employee);
   const settled = settleMonth(record, { month, news, amounts, corrections: centsOf(corrections) });
@@ -87,6 +107,7 @@ export const detailOf = (receipt: MockReceipt): ReceiptData => {
     ...{ employeeName: employee.name, businessId: employee.businessId, replaces: receipt.replaces ?? null },
     ...{ net: fixedNet ?? totals?.net ?? null, isOutdated: false },
     ...{ voidReason: receipt.voidReason ?? null, today },
+    mail: row.number === null ? null : mailOf(receipt, { to: employee.email, mailedAt }),
     nextNumber: row.status === "approved" ? nextNumber() : null,
     canMakeAnother: row.status === "voided" && !isMade(employeeId, month),
     pending: isOpen ? settled.pending.map(({ setting }) => setting) : [],
