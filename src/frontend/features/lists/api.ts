@@ -1,6 +1,7 @@
 // CU-04 RF-LP-01 RF-LP-06 RF-LP-10 RF-LP-18: Planillas against the backend (ADR-0028); mocks/api.ts has the same
 // exports.
 import { http } from "@lib/http/http";
+import type { SheetViewData } from "@shared/lists/sheetTypes";
 import type { ImportAnswer, ListsData, SupplierList, VatQuestion } from "@shared/lists/types";
 
 const types: Record<string, string> = {
@@ -24,8 +25,12 @@ export const importSheet = async (file: File): Promise<ImportAnswer> => {
 export const saveVatAnswer = (question: VatQuestion, isWithVat: boolean): Promise<ImportAnswer> =>
   http.post("/api/lists/import", { file: question.upload, fileName: question.file, isWithVat });
 
+// CU-27, ADR-0059: a supplier's sheet to be seen.
+export const getSheetView = (id: string): Promise<SheetViewData> =>
+  http.get(`/api/lists/sheetView/${encodeURIComponent(id)}`);
+
 // RF-LP-18: the file as it was uploaded, with its name.
-export const getSheetFile = async (list: SupplierList): Promise<void> => {
+export const getSheetFile = async (list: Pick<SupplierList, "file" | "fileUrl">): Promise<void> => {
   const link = document.createElement("a");
   link.href = list.fileUrl ?? "";
   link.download = list.file;
