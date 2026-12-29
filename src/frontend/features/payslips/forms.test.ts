@@ -58,6 +58,12 @@ describe("what is typed wrong (RF-RS-09)", () => {
     ["day", "01/12/2021", null],
     ["day", "01/12", null],
     ["day", "31/02/2026", "Ese día no existe: se escribe dd/mm/aaaa."],
+    ["day", "12122026", null],
+    ["day", "31022026", "Ese día no existe: se escribe dd/mm/aaaa."],
+    ["month", "122026", null],
+    ["month", "12/20", null],
+    ["month", "13/2026", "Ese mes no existe: se escribe mm/aaaa."],
+    ["month", "12/1995", "Ese mes no existe: se escribe mm/aaaa."],
   ] as const)("RF-RS-09: a %s, «%s»: %s", (kind, typed, problem) => {
     expect(typedProblem(kind, typed)).toBe(problem);
   });

@@ -32,7 +32,7 @@ const fields = [
     isOptional: true,
   },
   // RF-RS-30: no receipts of the months before it.
-  { key: "firstMonth", label: "Primer mes acá", placeholder: "mm/aaaa", maxLength: 7 },
+  { key: "firstMonth", label: "Primer mes acá", checked: "month" },
 ] as const;
 const blank: BusinessDraft = {
   legalName: "",

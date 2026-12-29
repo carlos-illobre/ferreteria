@@ -28,7 +28,7 @@ const blank: ScaleDraft = {
 const headFields = [
   { key: "name", label: "Acuerdo", placeholder: "Acuerdo del 27/10/2026", maxLength: 80 },
   { key: "source", label: "De dónde sale", placeholder: "El enlace de la circular", maxLength: 300 },
-  { key: "from", label: "Primer mes", placeholder: "mm/aaaa", maxLength: 7 },
+  { key: "from", label: "Primer mes", checked: "month" },
 ] as const;
 const amountFields = [
   { key: "basics", label: "Básicos", rows: 8, maxLength: 20_000 },

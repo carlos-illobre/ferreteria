@@ -7,10 +7,12 @@ import { readReceiptPdf } from "./readReceiptPdf";
 import { readReceipts } from "./readReceipts";
 import { type Bench, january, quietNews, receiptBench } from "./receiptFixtures";
 import * as render from "./renderPayslip";
+import { renderPayslip as undrawn } from "./undrawnFixtures";
 
 // Drawing a PDF takes seconds on a busy machine, with coverage.
 vi.setConfig({ testTimeout: 30_000 });
 vi.mock("./renderPayslip", { spy: true });
+const drawNothing = (): void => void vi.mocked(render.renderPayslip).mockImplementationOnce(undrawn);
 
 const voidIt: Parameters<Bench["step"]>[1] = (write, asked) =>
   voidReceipt(write, { ...asked, reason: "Faltaban horas extra" });
@@ -19,6 +21,7 @@ const pagesOf = (pdf: Buffer): number => pdf.toString("latin1").match(/\/Type \/
 describe("the signed paper (RF-RS-44)", () => {
   it("RF-RS-44: from the day it was issued to today, and the mark comes off", async () => {
     const bench = await receiptBench();
+    drawNothing();
     const id = await bench.issue();
     const sign = (signedOn: unknown): Promise<number> =>
       bench.step(id, (write, asked) => markSigned(write, { ...asked, signedOn }, { today: "2027-01-08" }));
@@ -48,6 +51,7 @@ describe("voiding (RF-RS-31)", () => {
     expect(await refusal(bench.step(id, voidIt))).toBe("409 payslip_wrong_step");
     // Another can be made in its place, until there is one.
     expect((await bench.read(id)).canMakeAnother).toBe(true);
+    drawNothing();
     const next = await bench.issue();
     const [voided, issued] = [await bench.read(id), await bench.read(next)];
     expect([voided.canMakeAnother, issued.canMakeAnother]).toEqual([false, false]);
@@ -66,6 +70,9 @@ it("RF-RS-31: the one that takes its place starts with the month's news and amou
   await bench.step(first, (write, asked) =>
     saveAmounts(write, { ...asked, amounts: { bonus: 0, incomeTax: 100 } }),
   );
+  // Issued and voided.
+  drawNothing();
+  drawNothing();
   await bench.finish(first);
   await bench.step(first, voidIt);
   const [next = ""] = await bench.make();

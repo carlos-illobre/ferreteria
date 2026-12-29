@@ -96,7 +96,7 @@ describe("what is typed", () => {
     expect(read?.content ?? null).toBe(expected);
   });
 
-  it.each(["", "31/02/2026", "2026-02-28", "1/2/2026"])("RNF-30: «%s» is not a day", (typed) => {
+  it.each(["", "31/02/2026", "2026-02-28", "1/2"])("RNF-30: «%s» is not a day", (typed) => {
     expect(contentOf(datumTexts.seniorityFrom.fields, { "": typed })).toBeNull();
   });
 
