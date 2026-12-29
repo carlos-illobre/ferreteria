@@ -5,7 +5,8 @@ import { Button, GroupHead, Notice, Overlay, OverlayFoot } from "@modules/ui-kit
 import type { AuthorizedUser } from "@shared/admin/types";
 import { roleLimits } from "@shared/roles/roleLimits";
 import type { RoleChoice } from "@shared/roles/types";
-import { confirmNoteOf } from "../confirmNoteOf";
+import { confirmNoteOf } from "@domain/RoleGiving/confirmNoteOf";
+import { keptRoleNote } from "@domain/RoleGiving/keptRoleNote";
 import { RoleCheck } from "./RoleCheck";
 import styles from "./UserRoles.module.css";
 
@@ -22,12 +23,6 @@ const differ = (one: string[], other: string[]): string[] => [
   ...one.filter((id) => !other.includes(id)),
   ...other.filter((id) => !one.includes(id)),
 ];
-
-// RF-US-20: nobody takes their own SuperAdministrador away.
-const keptNoteOf = (user: AuthorizedUser, role: RoleChoice): string | undefined =>
-  user.isYou && role.fixed === "superAdmin" && user.roles?.includes(role.id)
-    ? "No podés quitarte este rol: así siempre queda alguien que lo tiene."
-    : undefined;
 
 interface GroupProps {
   title: string;
@@ -49,7 +44,7 @@ const Group = ({ title, roles, sheet, picked, onPick }: GroupProps): JSX.Element
           key={role.id}
           role={role}
           isChecked={picked.includes(role.id)}
-          keptNote={keptNoteOf(sheet.user, role)}
+          keptNote={keptRoleNote(sheet.user, role)}
           onChange={(isOn) => onPick(isOn ? [...picked, role.id] : picked.filter((id) => id !== role.id))}
         />
       ))}

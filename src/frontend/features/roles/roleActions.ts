@@ -6,10 +6,11 @@ import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { Role, RoleSaved } from "@shared/roles/types";
 import { deleteRole, saveRole } from "./api";
 import { firstOpen, type Roles } from "./createRoles";
+import { holderActions, type HolderActions } from "./holderActions";
 import { leaveActions, openRole, type LeaveActions } from "./leaveActions";
 import { roleNameProblem } from "./roleNameProblem";
 
-export interface RoleActions extends LeaveActions {
+export interface RoleActions extends LeaveActions, HolderActions {
   open: (id: string) => void;
   setName: (name: string) => void;
   setDescription: (description: string) => void;
@@ -114,6 +115,7 @@ const edit = (store: Roles, change: Partial<Roles["draft"]["value"]>): void => {
 export const roleActions = (store: Roles): RoleActions => ({
   open: (id) => openRole(store, id),
   ...leaveActions(store),
+  ...holderActions(store),
   setName: (name) => {
     store.nameProblem.value = null;
     edit(store, { name });

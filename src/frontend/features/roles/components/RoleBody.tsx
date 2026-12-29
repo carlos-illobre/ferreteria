@@ -7,6 +7,7 @@ import { useRoles } from "../useRoles";
 import { FixedRoleNote } from "./FixedRoleNote";
 import { PermissionChecks } from "./PermissionChecks";
 import { RoleFields } from "./RoleFields";
+import { RoleHolders } from "./RoleHolders";
 import { RoleView } from "./RoleView";
 import styles from "./RoleEditor.module.css";
 
@@ -28,7 +29,7 @@ const Head = ({ role }: { role: Role | null }): JSX.Element =>
     <RoleFields />
   );
 
-// The open role: its name and description (fixed ones keep theirs) and its permissions; one the person may not
+// The open role: its name and description (fixed ones keep theirs) and who has it and its permissions; one the person may not
 // change (the SuperAdministrador, for everyone), only to read.
 export const RoleBody = (): JSX.Element => {
   const store = useRoles();
@@ -38,6 +39,7 @@ export const RoleBody = (): JSX.Element => {
     <>
       {store.wasChanged.value && <ChangedNotice />}
       <Head role={role} />
+      {role && <RoleHolders role={role} />}
       <PermissionChecks />
     </>
   );

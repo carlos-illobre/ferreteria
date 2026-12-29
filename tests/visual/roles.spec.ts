@@ -80,6 +80,31 @@ test.describe("states", () => {
     await shot(page, "roles-changed");
   });
 
+  // RF-US-36: who can be given the role, and taking it away, which asks first with what is lost.
+  test("give", async ({ page }) => {
+    await openRole(page, "Depósito");
+    await page.getByRole("button", { name: "Dárselo a alguien" }).click();
+    await page.getByRole("dialog", { name: "Dar el rol «Depósito»" }).waitFor();
+    await shot(page, "roles-give");
+  });
+
+  test("take", async ({ page }) => {
+    await openRole(page, "Mostrador");
+    await page.getByRole("button", { name: /^US.*usuario2@ejemplo\.com/s }).click();
+    await page.getByRole("dialog", { name: "¿Quitarle el rol?" }).waitFor();
+    await shot(page, "roles-take");
+  });
+
+  // RF-US-36: a role nobody has.
+  test("nobody", async ({ page }) => {
+    await startNew(page);
+    await page.getByLabel("Nombre", { exact: true }).fill("Turno noche");
+    await page.getByRole("button", { name: "Crear el rol" }).click();
+    await page.getByText("Nadie tiene este rol todavía.").waitFor();
+    await page.getByText("Se guardó el rol «Turno noche»").waitFor({ state: "hidden" });
+    await shot(page, "roles-nobody");
+  });
+
   // RF-US-25: deleting a role says how many people lose it.
   test("delete", async ({ page }) => {
     await openRole(page, "Mostrador");

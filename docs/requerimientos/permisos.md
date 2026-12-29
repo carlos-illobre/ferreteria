@@ -83,7 +83,7 @@ Un dato que usan varias pantallas se pide con cualquiera de sus permisos:
 | La cantidad de anomalías abiertas del menú y de Reportes (cuenta solo los tipos que la persona ve, RF-AN-04) | Cualquier permiso que ve un tipo: `anomalies.view`, `anomalies.errors`, `anomalies.security`, `backups.manage` o `payroll.manage` |
 | La cantidad de pedidos que esperan mercadería del menú | `orders.manage` o `receive.save` |
 | Descartar una foto leída sin confirmarla | El permiso de la pantalla que la leyó |
-| La lista de correos de Administración, con los roles de cada uno | `users.manage`, `users.roles`, `users.rolesSelf` o un permiso exclusivo (el SuperAdministrador ve en Administración solo esta lista, sin los parámetros) |
+| La lista de correos de Administración, con los roles de cada uno, y «Quiénes lo tienen» de cada rol en Roles (RF-US-36) | `users.manage`, `users.roles`, `users.rolesSelf` o un permiso exclusivo (el SuperAdministrador ve en Administración solo esta lista, sin los parámetros) |
 | El estado de las copias de seguridad en Administración (cuenta conectada sin el correo, última copia, cuántas se guardan) | `backups.manage` |
 | La lista de roles en Administración | `users.roles`, `users.rolesSelf`, `roles.manage` o un permiso exclusivo |
 | Un archivo guardado (foto leída, captura de Sugerencias, planilla, foto de producto, logo de cliente) | El permiso de la pantalla que lo muestra |

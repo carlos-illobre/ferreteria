@@ -100,7 +100,7 @@
     Administrador», y nunca puede tener un permiso exclusivo.
 - **RF-US-18** `[SI]` **Varios roles por persona.** Una persona puede tener ninguno, uno o varios roles, y puede
   hacer todo lo que permita cualquiera de ellos. Los roles de cada persona se dan y se quitan en la lista de
-  correos de Administración, cada caso con su permiso:
+  correos de Administración o desde el rol, en Roles (RF-US-36), cada caso con su permiso:
   - los roles comunes (no fijos) de otra persona que no tiene Administrador: «Dar roles»;
   - los roles comunes propios: «Darse roles», un permiso común que puede tener cualquier rol;
   - los roles comunes de otra persona que tiene Administrador: «Roles de un Administrador», exclusivo; así un
@@ -204,6 +204,20 @@
   persona ya no puede entrar y se le cierra lo que tenga abierto; lo que hizo queda guardado. Ofrece «Volver», donde
   empieza el cursor, y «Quitar el acceso»; Esc la cierra sin cambiar nada. Si el cambio pide confirmar quién lo hace
   (RF-US-29), eso viene después, como siempre, sin otra pregunta.
+- **RF-US-36** `[SI]` **Quiénes tienen un rol, y dárselo o quitárselo ahí mismo.** En Roles, el rol abierto muestra
+  **«Quiénes lo tienen»**: la dirección de cada persona, la última vez que entró y cuántas son; sin nadie, «Nadie tiene
+  este rol todavía.». La lista de roles dice cuántas personas tiene cada uno.
+  - **«Dárselo a alguien»** ofrece a quienes pueden entrar, no lo tienen y a quienes uno se lo puede dar; se toca a la
+    persona y queda dado. Si ya lo tienen todos, lo dice.
+  - **«Quitar»** pregunta antes, en una ventana que nombra a la persona y el rol y dice qué permisos pierde: los que
+    ningún otro rol suyo le da. Si pide confirmar quién lo hace (RF-US-29), eso viene después, sin otra pregunta.
+  - **Valen las mismas reglas que en Administración** (RF-US-18, RF-US-20, RF-US-24, RF-US-26, RF-US-27, RF-US-29 y
+    RF-US-32), y queda igual en Actividad. Si otra persona cambió algo mientras tanto y ya no se puede, no se hace, se
+    avisa y se ve cómo quedó.
+  - **Con cambios del rol sin guardar** se ve quiénes lo tienen, pero no se da ni se quita hasta guardarlos o
+    descartarlos.
+  - **Los nombres los ve solo quien ya los ve en Administración** ([permisos.md](permisos.md)); con «Roles» solo se ve
+    cuántas personas tiene cada rol.
 
 **Recomendación (el sistema no la exige):** tener al menos **dos cuentas con SuperAdministrador**. Con el ancla
 (RF-US-30) es menos grave perder una, pero recuperarla pide entrar al servidor y reiniciarlo; con dos, la otra

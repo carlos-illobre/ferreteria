@@ -18,7 +18,7 @@ import { closeAccountKeys } from "@modules/offline-queue/server/closeAccountKeys
 import { ownTables } from "@modules/offline-queue/server/ownTables";
 import { removeUserRoles } from "@modules/access/server/removeUserRoles";
 import type { AuthorizedUser, UserEmail } from "@shared/admin/types";
-import { usersOf } from "./usersOf";
+import { usersOf } from "@backend/app/usersOf";
 
 const endAccess = async (trx: Transaction<Database>, userId: string, now: Date): Promise<void> => {
   const removedAt = now.toISOString();

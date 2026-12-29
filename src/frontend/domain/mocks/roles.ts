@@ -105,7 +105,7 @@ const sampleRoles = (): string[] => {
   return kept ? (JSON.parse(kept) as string[]) : ["superAdmin", "admin", "encargado"];
 };
 
-// The roles of each authorized account (features/admin/mocks/authorizedUsers.ts), by email.
+// The roles of each authorized account (authorizedUsers.ts), by email.
 export const mockUserRoles: Record<string, string[]> = {
   "usuario1@ejemplo.com": sampleRoles(),
   "usuario2@ejemplo.com": ["mostrador"],

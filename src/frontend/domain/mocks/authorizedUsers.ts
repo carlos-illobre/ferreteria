@@ -1,4 +1,4 @@
-// CU-02
+// CU-02 CU-19: who may sign in, for the mocks of Administración and Roles.
 // Invented accounts; the first one is the session's (app/session.ts).
 import type { AuthorizedUser } from "@shared/admin/types";
 

@@ -13,7 +13,7 @@ import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import type { RoleChoice } from "@shared/roles/types";
 import { initialShopHours, type ShopHours } from "@shared/shopHours/shopHours";
 import { auditKeepingNotices } from "./auditKeepingMocks";
-import { authorizedUsers } from "./authorizedUsers";
+import { authorizedUsers } from "@domain/mocks/authorizedUsers";
 
 const expenseCategories = ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"];
 

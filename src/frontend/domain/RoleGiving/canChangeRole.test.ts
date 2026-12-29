@@ -1,5 +1,5 @@
 // RF-US-18 RF-US-22 (ADR-0047 §2, §5): which roles of a person the one signed in may give or take; the others are not
-// drawn in Administración.
+// drawn in Administración nor in Roles.
 import { afterEach, describe, expect, it } from "vitest";
 import { myPermissions } from "@domain/Access/myPermissions";
 import type { AuthorizedUser } from "@shared/admin/types";

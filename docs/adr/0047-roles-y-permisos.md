@@ -191,7 +191,7 @@
      si una no empieza con un `allow` (`isAllowGuard`); para cada ruta con permiso, un usuario sin roles recibe
      403. Una ruta nueva queda cubierta sin escribir nada.
    - **Lo protegido no se manda:** un pedido de pantalla que junta partes con permisos distintos arma solo las
-     partes que la persona puede ver (Administración: parámetros con `params.edit`, correos con `users.manage`,
+     partes que la persona puede ver (Administración: parámetros con `params.edit`, correos con `users.manage` (también en Roles),
      roles con `users.roles` o un permiso exclusivo), no las manda para que la pantalla las esconda. Cada caso tiene su prueba.
    - `removeUser` sigue rechazando el correo propio (RF-US-11). Quitar un correo llama a `removeUserRoles` en la
      misma transacción.
