@@ -32,7 +32,9 @@ const isToldByNext = async (path: string): Promise<void> => {
   const next = await context.newPage();
   const report = next.waitForRequest((request) => request.url().endsWith("/api/anomalies/screenError"));
   await signedIn(next, `${site.origin}${path}`);
-  expect((await report).postDataJSON()).toMatchObject({ name: "ChangedFile" });
+  const told = await report;
+  expect(told.postDataJSON()).toMatchObject({ name: "ChangedFile" });
+  expect(await (await told.response())?.json()).toEqual({ kept: true });
 };
 
 test("NEW-21 RF-AN-05: mientras se repone lo que encontró una página que ya se cerró, la siguiente también lo avisa", async () => {
@@ -58,5 +60,13 @@ test("NEW-21 RF-AN-05: lo que encontró Ingreso, cerrado sin que nadie entrara, 
     });
   await expect.poll(changed, { timeout: 20_000 }).toBe(0);
   await signIn.close();
+  await isToldByNext("/orders");
+});
+
+test("RF-AN-05 (S11 C-1): una lista inventada en el navegador no calla el aviso", async () => {
+  await page.evaluate(() => {
+    const junk = Array.from({ length: 100 }, (_, at) => `${at}${"\u0001".repeat(78)}`);
+    localStorage.setItem("/|ferrebress-changed-files", junk.join("\n"));
+  });
   await isToldByNext("/orders");
 });
