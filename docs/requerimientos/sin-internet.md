@@ -80,6 +80,10 @@ llegó al servidor.
   «Registrar igual» o «No registrar», con un comentario si quiere. «No registrar» avisa lo que deja: el
   producto salió y la plata entró, así que el stock y la caja no van a coincidir. **Una operación nunca frena a las que
   siguen.**
+  `[OK]` Se ven todos los motivos, el cliente y la cantidad de cada producto. **Vale lo que la persona vio:** si al decidir
+  hay otro motivo, no se registra, y la lista se actualiza y lo dice. **Se puede decidir una venta propia** (en un comercio
+  chico el permiso lo puede tener una sola persona), siempre con la huella en Actividad: quién decidió, quién la hizo y qué
+  venta era, también si no se registró.
 - **RF-SC-17** `[OK]` **Lo guardado se borra del dispositivo solo cuando el servidor contestó** que lo registró o que lo
   dejó para revisar.
 - **RF-SC-36** `[SI]` **Una venta guardada que no se puede leer** (se dañó en esa compu) no se registra, y se dice: la franja

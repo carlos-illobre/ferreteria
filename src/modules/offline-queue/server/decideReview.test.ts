@@ -16,8 +16,15 @@ const waiting = async (operation: unknown = note("stop", 30)): Promise<TestHost 
 // As a host does it: in one transaction, and what stops it, kept apart.
 const decide = async (
   { db, setup }: Pick<TestHost, "db" | "setup">,
-  decision: Decision,
+  given: Omit<Decision, "accepted"> & { accepted?: string[] },
 ): Promise<unknown> => {
+  const row = await db
+    .selectFrom("offline_review")
+    .select("reasons")
+    .where("id", "=", given.id)
+    .executeTakeFirst();
+  // As whoever saw them all, unless the test says which.
+  const decision = { accepted: JSON.parse(String(row?.reasons)) as string[], ...given };
   const as: OfflineSetup<HostTables> = setup;
   try {
     return await db.transaction().execute((trx) => decideReview(trx, as, decision));
@@ -80,6 +87,13 @@ describe("deciding", () => {
     ]);
     expect(decided).toEqual([undefined, expect.objectContaining({ answer: null })]);
   });
+});
+
+it("RV-5: a reason the person did not see is not accepted: it stays, with all of them", async () => {
+  const { db, setup, id, notes } = await waiting();
+  const decision = { id, isRecorded: true, now: later(90), accepted: ["other"] };
+  expect(await decide({ db, setup }, decision)).toEqual(["stopped"]);
+  expect(await notes()).toEqual([]);
 });
 
 describe("the kind, when someone decides", () => {

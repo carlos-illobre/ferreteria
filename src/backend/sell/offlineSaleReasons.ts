@@ -5,9 +5,11 @@ import { permissionsOf } from "@modules/access/server/permissionsOf";
 import type { Arrived } from "@modules/offline-queue/server/offlineSetup";
 import { ownReasons } from "@modules/offline-queue/server/ownReasons";
 import { accessSetup } from "@backend/app/access";
+import { sellProducts, type SellProduct } from "@backend/app/sellProducts";
 import type { Database } from "@backend/db/schema";
+import { lineUnitPrice } from "@shared/sell/lineUnitPrice";
+import type { ChargeLine } from "@shared/sell/types";
 import { customerMayBuy } from "./customerMayBuy";
-import { pricedLines } from "./pricedLines";
 import { readOfflineSale } from "./readOfflineSale";
 import { refusalOf } from "./refusalOf";
 
@@ -16,13 +18,33 @@ type Trx = Transaction<Database>;
 const permissionReason = async (db: Kysely<Database>, userId: string): Promise<string | undefined> =>
   (await permissionsOf(db, userId, accessSetup)).has("sell.charge") ? undefined : "no_permission";
 
+const knownIds = async (trx: Trx, ids: string[]): Promise<string[]> => {
+  const rows = await trx.selectFrom("product").select("id").where("id", "in", ids).execute();
+  return rows.map(({ id }) => id);
+};
+
+const lineReasons = (line: ChargeLine, product: SellProduct | undefined): string[] => {
+  if (!product) return ["product_not_found"];
+  return [
+    ...(product.status === "notForSale" ? ["not_for_sale"] : []),
+    ...(lineUnitPrice(line, product) === null ? ["line_without_price"] : []),
+  ];
+};
+
+// Of every product, not only the first one that fails.
+const productReasons = async (trx: Trx, lines: ChargeLine[]): Promise<string[]> => {
+  const known = await knownIds(trx, [...new Set(lines.map(({ productId }) => productId))]);
+  const products = known.length ? await sellProducts(trx, known, { isAnyStatus: true }) : new Map();
+  return lines.flatMap((line) => lineReasons(line, products.get(line.productId)));
+};
+
 export const offlineSaleReasons = async (trx: Trx, { data, userId }: Arrived): Promise<string[]> => {
   const sale = readOfflineSale(data);
   if (!sale) return [ownReasons.malformed];
   const found = [
     await permissionReason(trx, userId),
-    await refusalOf(pricedLines(trx, sale.lines)),
+    ...(await productReasons(trx, sale.lines)),
     await refusalOf(customerMayBuy(trx, sale)),
   ];
-  return found.filter((reason) => reason !== undefined);
+  return [...new Set(found.filter((reason) => reason !== undefined))];
 };

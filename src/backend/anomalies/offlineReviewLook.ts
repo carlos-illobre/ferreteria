@@ -13,13 +13,13 @@ const { offlineForReview: kind } = offlineAnomalyKinds;
 // By the code of each reason (the module's and offlineSaleReasons').
 const reasonTexts: Record<string, string> = {
   no_permission: "Cuando llegó, quien la hizo ya no tenía el permiso «Vender».",
-  not_for_sale: "Un producto ya no está a la venta.",
+  not_for_sale: "Hay productos que ya no están a la venta.",
   account_not_allowed: "El cliente no puede comprar a cuenta.",
   closedKey: "Llegó mucho después de hacerse, o su cuenta ya no estaba.",
   unknownKind: "Esta versión de la aplicación no sabe registrarla.",
-  product_not_found: "Un producto ya no existe: cargala en papel.",
+  product_not_found: "Hay productos que ya no existen: cargala en papel.",
   customer_not_found: "El cliente ya no existe: cargala en papel.",
-  line_without_price: "Un producto no tiene precio: cargala en papel.",
+  line_without_price: "Hay productos sin precio: cargala en papel.",
   malformed: "Lo que llegó no se puede leer como una venta.",
   repeated: "Ya hay otra venta con ese mismo número.",
 };
@@ -48,6 +48,6 @@ export const offlineReviewLook = ({ subject, data, at, now }: LookFacts): Anomal
     ],
   };
   return canRecord(facts.reasons)
-    ? { ...base, detail, fix: RECORD, alt: LEAVE_OUT, origin: "" }
+    ? { ...base, detail, fix: RECORD, alt: LEAVE_OUT, origin: "", seen: facts.reasons }
     : reviewOnly({ ...base, alt: "Ver las ventas", origin: "/sales" }, detail);
 };
