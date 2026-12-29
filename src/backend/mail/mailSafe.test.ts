@@ -1,7 +1,8 @@
-// CU-28 (RF-CR-04, RF-CR-12, RF-CR-14, RF-US-29, ADR-0062 §4 and §6): outside production Google is never asked to send; who may touch the mailbox; and what never shows. Google is invented.
+// CU-28 (RF-CR-04, RF-CR-12, RF-CR-14, RF-US-29, ADR-0062 §4 and §6): only production and the test installation, on a server, ask Google to send; who may touch the mailbox; and what never shows. Google is invented.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { entriesOf } from "@backend/app/auditLogFixtures";
 import { holdOnly } from "@backend/app/permissionFixtures";
+import { readMessage } from "@modules/mailer/server/mailerFixtures";
 import { connectedMail, madeUpClient, madeUpRefresh, mailbox, mailTest, secretOf } from "./mailFixtures";
 
 afterEach(() => {
@@ -10,21 +11,44 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("outside production", () => {
-  it("RF-CR-12: in the test installation it connects, sends nothing and shows how it would have gone", async () => {
+describe("which installation sends", () => {
+  it("RF-CR-12: the test installation sends, and the mail says it is a test", async () => {
     const test = await connectedMail({}, "pruebas");
     const answer = await (await test.post("test")).json();
-    expect(answer).toMatchObject({
-      lastTest: {
-        state: "notSent",
-        text: "De prueba: no se mandó",
-        preview: { to: mailbox, subject: "Prueba del correo de Ferrebress", attachmentName: null },
-      },
-    });
-    expect([test.google.asked, test.google.messages]).toEqual([[], []]);
+    expect(answer).toMatchObject({ lastTest: { state: "sent", preview: null } });
+    const { headers, parts } = readMessage(String(test.google.messages[0]));
+    expect(headers["Subject"]).toBe("[Prueba] Prueba del correo de Ferrebress");
+    expect(parts[0]?.body.toString()).toMatch(
+      /^Este es un correo de la instalación de pruebas\.\r\n\r\nSi leés esto/,
+    );
   });
 
-  it.each(["preproduccion", "", "Produccion"])(
+  it.each(["pruebas", "produccion"])(
+    "RF-CR-12: as %j but not installed on a server (development, automatic tests) it sends nothing and shows how it would have gone",
+    async (environment) => {
+      const test = await connectedMail({}, environment);
+      for (const socket of [undefined, ""]) {
+        vi.stubEnv("LISTEN_SOCKET", socket);
+        expect(await (await test.post("test")).json()).toMatchObject({
+          lastTest: { state: "notSent", text: "De prueba: no se mandó", preview: { to: mailbox } },
+        });
+      }
+      expect((await test.post("disconnect")).status).toBe(200);
+      expect([test.google.asked, test.google.revoked]).toEqual([[], []]);
+    },
+  );
+
+  it("RF-CR-12: what is shown of a mail not sent is what it would have said", async () => {
+    const test = await connectedMail({}, "pruebas");
+    vi.stubEnv("LISTEN_SOCKET", undefined);
+    await test.post("test");
+    expect((await test.shown()).lastTest?.preview).toMatchObject({
+      subject: "[Prueba] Prueba del correo de Ferrebress",
+      text: expect.stringMatching(/^Este es un correo de la instalación de pruebas\.\n\nSi leés/) as string,
+    });
+  });
+
+  it.each(["preproduccion", "", "Produccion", "Pruebas", "pruebas ", undefined])(
     "RF-CR-12: with the environment %j nothing connects nor sends; a permission left there is forgotten, not given back",
     async (environment) => {
       const test = await connectedMail();
@@ -40,7 +64,7 @@ describe("outside production", () => {
 });
 
 describe("the permission Google gives", () => {
-  it("ADR-0062 §2: only production gives it back: Google would end it for every installation of the same project", async () => {
+  it("ADR-0062 §2: only production gives it back: with the same project by mistake, Google would end production's too", async () => {
     const test = await connectedMail({}, "pruebas");
     test.google.consent = { scope: "openid", email: "otro@ejemplo.com" };
     expect(await test.connect()).toBe("/secrets?mail=noSending");
