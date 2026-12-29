@@ -65,6 +65,10 @@ describe("a sale that arrives later", () => {
       { charged: 1000, expected: 19_000, isExplained: false },
     ],
     [
+      { surcharge: -100, total: 0 },
+      { charged: 0, expected: 19_000, isExplained: false },
+    ],
+    [
       { surcharge: 5, total: 25_000 },
       { charged: 25_000, expected: 19_000, isExplained: false },
     ],

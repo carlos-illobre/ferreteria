@@ -13,7 +13,7 @@ describe("Venta sin internet para revisar", () => {
   it("RF-SC-16: why, when it was made and arrived, and what it was; it is recorded or left out", async () => {
     expect(await lookOf("offlineForReview", "1 producto · $ 3.000", data("no_permission"))).toMatchObject({
       ...{ kind: "offline", title: "Venta sin internet para revisar", what: "1 producto · $ 3.000" },
-      ...{ fix: "Registrar igual", alt: "No registrar" },
+      ...{ fix: "Registrar igual", alt: "No registrar", seen: ["no_permission"] },
       detail: {
         type: "facts",
         note: `Cuando llegó, quien la hizo ya no tenía el permiso «Vender». ${pending}`,
@@ -28,7 +28,7 @@ describe("Venta sin internet para revisar", () => {
 
   it("RF-SC-16: every reason, one this version does not know too, once each", async () => {
     const look = await lookOf("offlineForReview", "Algo", data("not_for_sale", "new", "newer"));
-    const note = `Un producto ya no está a la venta. No se pudo registrar sola. ${pending}`;
+    const note = `Hay productos que ya no están a la venta. No se pudo registrar sola. ${pending}`;
     expect(look).toMatchObject({ detail: { note }, fix: "Registrar igual" });
   });
 

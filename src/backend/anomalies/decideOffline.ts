@@ -21,20 +21,30 @@ const nameOf = async (trx: Transaction<Database>, userId: string): Promise<strin
   return user.name ?? user.email;
 };
 
-const noteWho = async (trx: Transaction<Database>, isRecorded: boolean, userId: string): Promise<void> => {
-  const targets = [{ kind: "person", id: userId, name: await nameOf(trx, userId) }];
+// Who made it, and what it was as the anomaly says it: also of one's own, and also when nothing was recorded.
+const noteWhat = async (
+  trx: Transaction<Database>,
+  isRecorded: boolean,
+  { userId, reviewId, subject }: { userId: string; reviewId: string; subject: string },
+): Promise<void> => {
+  const targets = [
+    { kind: "person", id: userId, name: await nameOf(trx, userId) },
+    { kind: "offlineSale", id: reviewId, name: subject },
+  ];
   if (isRecorded) auditSummary({ type: "anomalies.saleRecorded", targets });
   else auditSummary({ type: "anomalies.saleLeftOut", targets });
 };
 
 export const decideOffline =
   (isRecorded: boolean) =>
-  async (trx: Transaction<Database>, { anomaly, now }: Way): Promise<Done> => {
+  async (trx: Transaction<Database>, { anomaly, now, seen = [] }: Way): Promise<Done> => {
     const facts = parsed(offlineAnomalyKinds.offlineForReview.data, anomaly.data);
     // Nothing to decide on: it is only marked.
     if (!facts) return {};
-    const decided = await decideReview(trx, offlineSetup, { id: facts.reviewId, isRecorded, now });
+    const { reviewId } = facts;
+    const decision = { id: reviewId, isRecorded, accepted: seen, now };
+    const decided = await decideReview(trx, offlineSetup, decision);
     if (!decided) throw new ApiError(409, "anomaly_not_open", "Somebody decided it before.");
-    await noteWho(trx, isRecorded, decided.userId);
+    await noteWhat(trx, isRecorded, { userId: decided.userId, reviewId, subject: anomaly.subject });
     return isRecorded ? { version: await catalogVersion(trx), doneAt: decided.doneAt } : {};
   };

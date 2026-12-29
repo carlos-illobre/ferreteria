@@ -1,6 +1,7 @@
-// RF-SC-16: how a sale that waits for a review reads: how many products, for how much and how it was paid; and each one, with
-// its name of today.
-import type { Transaction } from "kysely";
+// RF-SC-16: how a sale that waits for a review reads: how many products, for how much and how it was paid; who bought it,
+// and each one, with its name of today, how many and for how much.
+import type { Selectable, Transaction } from "kysely";
+import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import type { OfflineSummary } from "@backend/app/appOfflineKind";
 import type { Database } from "@backend/db/schema";
@@ -10,9 +11,27 @@ import { readOfflineSale, type OfflineSale } from "./readOfflineSale";
 // The rest is told as how many.
 const shown = 20;
 
-const namesOf = async (trx: Transaction<Database>, ids: string[]): Promise<Map<string, string>> => {
-  const rows = await trx.selectFrom("product").select(["id", "name"]).where("id", "in", ids).execute();
-  return new Map(rows.map(({ id, name }) => [id, name]));
+type Named = Pick<Selectable<Database["product"]>, "name" | "unit">;
+
+const productsOf = async (trx: Transaction<Database>, ids: string[]): Promise<Map<string, Named>> => {
+  const rows = await trx
+    .selectFrom("product")
+    .select(["id", "name", "unit"])
+    .where("id", "in", ids)
+    .execute();
+  return new Map(rows.map(({ id, ...product }) => [id, product]));
+};
+
+const gone: Named = { name: "Un producto que ya no está", unit: null };
+
+// «2 un. · $ 5.000».
+const amountText = ({ quantity, unitPrice }: OfflineSale["lines"][number], unit: Named["unit"]): string =>
+  `${formatDecimal(quantity)} ${unit ?? "un."} · ${formatMoney(quantity * unitPrice)}`;
+
+const customerFact = async (trx: Transaction<Database>, id: string | null): Promise<[string, string][]> => {
+  if (id === null) return [];
+  const customer = await trx.selectFrom("customer").select("name").where("id", "=", id).executeTakeFirst();
+  return [["Cliente", customer?.name ?? "Uno que ya no está"]];
 };
 
 const productsText = (count: number): string => (count === 1 ? "1 producto" : `${count} productos`);
@@ -22,14 +41,14 @@ const factsOf = async (
   all: OfflineSale["lines"],
 ): Promise<[string, string][]> => {
   const lines = all.slice(0, shown);
-  const names = await namesOf(
+  const products = await productsOf(
     trx,
     lines.map(({ productId }) => productId),
   );
-  const facts = lines.map(({ productId, quantity, unitPrice }): [string, string] => [
-    names.get(productId) ?? "Un producto que ya no está",
-    formatMoney(quantity * unitPrice),
-  ]);
+  const facts = lines.map((line): [string, string] => {
+    const { name, unit } = products.get(line.productId) ?? gone;
+    return [name, amountText(line, unit)];
+  });
   const rest = all.length - lines.length;
   return rest > 0 ? [...facts, ["Y además", productsText(rest)]] : facts;
 };
@@ -40,9 +59,9 @@ export const offlineSaleSummary = async (
 ): Promise<OfflineSummary | null> => {
   const sale = readOfflineSale(data);
   if (!sale) return null;
-  const { lines, total, paymentMethod } = sale;
+  const { lines, total, paymentMethod, customerId } = sale;
   return {
     subject: [productsText(lines.length), formatMoney(total), paymentMethodNames[paymentMethod]].join(" · "),
-    facts: await factsOf(trx, lines),
+    facts: [...(await customerFact(trx, customerId)), ...(await factsOf(trx, lines))],
   };
 };

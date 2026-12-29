@@ -58,6 +58,8 @@ export interface Anomaly {
   // RF-AN-04 RF-US-29: how this person reviews it, when not as always: after confirming who acts («confirm»: its
   // kind's permission to review is exclusive), or not at all («none»: they see it without the permission to review).
   reviewMode?: "confirm" | "none";
+  // RF-SC-16: what it asks to accept, by its codes: it goes back with the decision.
+  seen?: string[];
 }
 
 export interface AnomalyRepeats {
