@@ -139,7 +139,8 @@
        tiene `superAdmin` no tiene este límite, también antes de confirmar quién actúa: cuenta lo que tiene
        (`actor.held`), con lo que espera confirmación. Así, armar, cambiar o dar un rol común no le pide confirmar;
        solo lo exclusivo lo pide (RF-US-29). Se acepta porque, apenas el dueño se da el rol del negocio, tiene esos
-       permisos y los da sin confirmar igual: la prueba solo trababa el primer rol. Sacar permisos de un rol y quitar
+       permisos y los da sin confirmar igual: la prueba solo trababa el primer rol. Un permiso `isReserved` lo da solo
+  él, aunque otro lo tenga. Sacar permisos de un rol y quitar
        roles tampoco tienen el límite. Sin esta
        regla, «Roles» solo o «Darse roles» solo alcanzarían para tener todos los permisos que no son exclusivos.
      - **Los roles comunes de un Administrador (RF-US-32):** `saveRole` y `deleteRole` de un rol común que tiene

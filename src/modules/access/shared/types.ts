@@ -13,6 +13,8 @@ export interface PermissionDeclaration {
   needs: readonly PermissionId[];
   exclusive?: true;
   confirm?: true;
+  // Given only by whoever holds every exclusive permission: having it is not enough to pass it on.
+  isReserved?: true;
 }
 
 export interface PermissionGroup {
@@ -27,6 +29,7 @@ export interface PermissionCatalog {
   closure: ReadonlyMap<PermissionId, readonly PermissionId[]>;
   exclusive: ReadonlySet<PermissionId>;
   confirm: ReadonlySet<PermissionId>;
+  reserved: ReadonlySet<PermissionId>;
 }
 
 // A role as the screens show it: its permissions with what they need, in the catalogue's order. version goes up

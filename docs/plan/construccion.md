@@ -3676,7 +3676,7 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **Pruebas:** comparación trazo por trazo con los tres aprobados; acentos y letras incluidas; un nombre muy largo; más renglones de
   los que entran; dos corridas iguales; un PNG que miente sus medidas, cortado o enorme. Tiempo medido en la VPS.
 
-**RS6 · Lo que completa el contador** (RF-RS-20 a RF-RS-22, RF-RS-60 a RF-RS-63; ADR-0061 §3) — L · pendiente
+**RS6 · Lo que completa el contador** (RF-RS-20 a RF-RS-22, RF-RS-60 a RF-RS-63; ADR-0061 §3) — L · hecha
 - **Depende de:** RS4.
 - **Dueña de:** en el módulo, las tablas y migraciones de comercios, empleados y valores; propuestas y confirmaciones; la
   lista de lo que falta; la escala nueva.
@@ -3686,11 +3686,15 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 **RS7 · Los recibos y sus estados** (RF-RS-11 a RF-RS-13, RF-RS-25 a RF-RS-31, RF-RS-44, RF-RS-51; ADR-0061 §4) — L · pendiente
 - **Depende de:** RS6.
 - **Dueña de:** la tabla de recibos, los pasos de borrador a anulado, el número, la foto de lo emitido y la firma.
+- **Le pasa a RS6** el primer mes abierto (`openFrom`): el siguiente al **último** emitido, nunca el primer hueco; para un dato del
+  comercio o del convenio, el de todos los empleados.
 - **Pruebas:** cada paso que no corresponde se rechaza; dos emisiones a la vez dan un solo recibo vigente y números seguidos;
   la fecha la pone el servidor; un emitido no cambia al cambiar lo demás; el PDF que falla no emite.
 
-**RS8 · Rutas, permisos y actividad** (RF-RS-41, RF-RS-45, RF-RS-46, RF-RS-48 a RF-RS-50, RF-RS-52; ADR-0061 §7) — L · pendiente
-- **Depende de:** RS5 y RS7.
+**RS8 · Rutas, permisos y actividad** (RF-RS-41, RF-RS-45, RF-RS-46, RF-RS-48 a RF-RS-50, RF-RS-52; ADR-0061 §7) — L · en curso
+- **Está hecho** lo de los datos: comercios, empleados, escala y lo que completa el contador, con los tres permisos. **Falta** lo de
+  los recibos.
+- **Depende de:** RS5 y RS7 (lo de los datos, solo de RS6).
 - **Dueña de:** `src/backend/payslips/`, los tres permisos (también en `permisos.md`), los tipos de Actividad con lo
   personal tapado, las copias (`backup/tableKinds`), el aviso de «Copias de seguridad» y Privacidad.
 - **Pruebas:** cada ruta con y sin permiso; quien solo revisa no prepara, no emite y no anula; ningún rol recibe los

@@ -517,5 +517,6 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Aportes y contribuciones / Rubro (del costo) / Mínimo y tope de la base | dues (`commerceDues`) / `CostGroup` / `floor`, `cap` (`heldBase`) |
 | Sueldo acordado / Diferencia con el convenio / A cuenta de futuros aumentos / Adicional voluntario | `AgreedPay` / `agreedExtra` / `onAccount` / `voluntary` |
 | Tareas que el convenio paga aparte / Datos imposibles | `SpecialTasks` / `FactProblem` |
+| Dato del contador / Propuesto, sin confirmar / Lo que falta completar | `SettingId` / `proposed` / `PendingDatum` |
 | Corrección / Lo calculado | `corrections` / `calculated` |
 | Escala / Categoría / Cómo se cuenta (lo que elige el contador) | `commerceScale` / `Category` / `CountingChoices` |

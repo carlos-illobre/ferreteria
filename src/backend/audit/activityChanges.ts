@@ -10,8 +10,10 @@ import { paramChange } from "./paramChanges";
 import { shortcutChanges } from "./shortcutChanges";
 
 // S4 UI-18: who opened or closed is who acted («Quién»): its id says nothing more.
-const isNoise = (column: string): boolean =>
-  /^id$|_id$|_by$|_hash$|^search_text$|^catalog_version$/.test(column);
+// A personal one comes without its value: that it changed is what there is to say (a CUIL, whose employee someone is).
+const isNoise = (column: string, change: AuditFieldChange): boolean =>
+  /^id$|_by$|_hash$|^search_text$|^catalog_version$/.test(column) ||
+  (column.endsWith("_id") && Array.isArray(change));
 
 type Words = Readonly<Record<string, string>> | undefined;
 
@@ -53,7 +55,7 @@ const tableChange = (change: AuditEntryChange, shown: readonly ActivityTarget[])
   const declared = auditTables[change.table];
   const names = declared?.names ?? { table: change.table, fields: {} };
   const fields = Object.entries(change.fields)
-    .filter(([column]) => !isNoise(column))
+    .filter(([column, value]) => !isNoise(column, value))
     .map(([column, value]) =>
       fieldOf({ column, name: names.fields[column] ?? column, words: declared?.values?.[column] }, value),
     );
