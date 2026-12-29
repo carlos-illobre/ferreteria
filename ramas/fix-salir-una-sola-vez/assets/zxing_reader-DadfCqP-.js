@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-salir-una-sola-vez/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
