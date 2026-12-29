@@ -4,24 +4,23 @@ import {
   chmodSync,
   lstatSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   readFileSync,
   statSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { deleteSecret, forgetCutWrites, readSecret, secretFile, writeSecret } from "./secretFiles";
+import { tempFolder } from "./tempFolder";
 
 const token = "token-inventado-1234";
 const other = "token-inventado-5678";
 let dir: string;
 
 beforeEach(() => {
-  dir = join(mkdtempSync(join(tmpdir(), "secrets-test-")), "data", "secrets");
+  dir = join(tempFolder(), "data", "secrets");
 });
 
 describe("what is not a plain secret (ADR-0049 §3.2, RF-CF-16)", () => {

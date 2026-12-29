@@ -10,7 +10,7 @@ const add = async (page: Page, search: string, product: RegExp): Promise<void> =
 
 test("CU-09: vender y cobrar; el % elegido queda para la próxima venta", async ({ page }) => {
   await signedIn(page, "/sell");
-  await add(page, "silicona", /Silicona acética/);
+  await add(page, "silicona acetica", /Silicona acética/);
   // Never sold: no markup yet (RF-PR-03).
   await expect(page.getByRole("button", { name: /^Falta el precio/ })).toBeDisabled();
   await page.getByRole("radio", { name: /^100/ }).click();
@@ -21,7 +21,7 @@ test("CU-09: vender y cobrar; el % elegido queda para la próxima venta", async 
   expect((await charged).ok()).toBe(true);
 
   await page.reload();
-  await add(page, "silicona", /Silicona acética/);
+  await add(page, "silicona acetica", /Silicona acética/);
   await expect(page.getByRole("radio", { name: /^100/ })).toBeChecked();
 });
 

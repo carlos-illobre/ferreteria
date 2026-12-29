@@ -1,0 +1,46 @@
+// CU-09 step 5: a charged sale with its lines, the stock, the manual prices, the markups kept and the anomalies, in the
+// transaction it is given: the charge's, or the one of a sale that arrives later (ADR-0060 §5).
+import type { Transaction } from "kysely";
+import { businessDay } from "@backend/app/businessDay";
+import { newId } from "@backend/app/newId";
+import type { Database } from "@backend/db/schema";
+import type { ChargeSale } from "@shared/sell/types";
+import { toCents } from "@shared/units/toCents";
+import type { PricedLine } from "./pricedLines";
+import type { SaleOrigin } from "./saleAnomalies";
+import { writeSaleLine } from "./writeSaleLine";
+
+export interface ChargedSale {
+  sale: Omit<ChargeSale, "approval">;
+  priced: PricedLine[];
+  // In %, and what was charged, rounded.
+  surcharge: number;
+  total: number;
+  // When it was written: later than origin.now when it was done without internet.
+  writtenAt: Date;
+}
+
+const saleRow = ({ sale, surcharge, total, writtenAt }: ChargedSale, { saleId, now }: SaleOrigin) => ({
+  id: saleId,
+  sold_at: now.toISOString(),
+  day: businessDay(now),
+  is_paper: 0 as const,
+  payment_method: sale.paymentMethod,
+  invoice_type: sale.invoiceType,
+  customer_id: sale.customerId,
+  surcharge_e2: Math.round(surcharge * 100),
+  total_cents: toCents(total),
+  voided_at: null,
+  void_reason: null,
+  created_at: writtenAt.toISOString(),
+});
+
+export const writeSale = async (
+  trx: Transaction<Database>,
+  charged: ChargedSale,
+  origin: SaleOrigin,
+): Promise<void> => {
+  await trx.insertInto("sale").values(saleRow(charged, origin)).execute();
+  for (const [position, line] of charged.priced.entries())
+    await writeSaleLine(trx, { lineId: newId(charged.writtenAt), priced: line, position }, origin);
+};

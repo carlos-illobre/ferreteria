@@ -58,6 +58,7 @@ src/modules/<module>/{shared,server,client,migrations}/  reusable modules that k
                                                        keyboard-navigation: the arrows, and shortcuts: Alt and a
                                                        letter, ADR-0058;
                                                        notices: notices by permission, ADR-0056;
+                                                       payslip: a month's salary receipt, to the cent, ADR-0061;
                                                        offline-queue: what was done without a network, ADR-0060;
                                                        request-guard: the common checks of every request, ADR-0054;
                                                        signin: Google, passkeys, the computer's code and the
@@ -189,6 +190,10 @@ database (`offline-queue`) tests it with `fake-indexeddb` (ADR-0060 §9).
   by `app/session.ts`), and nothing is written after «Salir» (RNF-29; S6 UI-2, UI-4). Preferences of the device
   (mode, palette, views, the frame) stay in `localValue`/`sessionValue`.
 - `app/main.tsx` sets `httpSettings.apiVersion` from `src/shared/api-version.ts` before anything asks the server.
+
+### Temporary folders in tests
+`tempFolder()`: `@backend/app/tempFolder` in Vitest (deleted when the file's tests end), `tools/tempFolder.ts` for what Node
+or Playwright runs (deleted when the process ends). Never `mkdtemp`: `pnpm checks` fails (`tools/checks/tempFolders.mjs`).
 
 ### End-to-end tests (`tests/e2e/`)
 `pnpm exec playwright test -c tests/e2e`: builds the app and starts `tests/e2e/server.mjs` (the real backend on a
@@ -500,3 +505,15 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Los atajos de una persona / Uno que cambió / Los que puede usar | `Shortcuts` (`user_shortcut`) / `Choice` / `myKeyTable` |
 | Cambiarlas de lugar / Volver a como viene / Esperando la tecla nueva | `swapKeys` / `reset`, `resetAll` / `waiting` (`captureKey`) |
 | El botón principal de una ventana / Solo lleva el cursor al botón | `data-shortcut="window.main"` / `isToButton`, `data-shortcut-ask` |
+| Recibo de sueldo | payslip (`src/modules/payslip`) |
+| Remunerativo / No remunerativo / Descuento / Contribución (del comercio) | `taxable` / `nonTaxable` / `deduction` / `employer` (`LineKind`) |
+| Bruto / Neto, en mano / Lo que le cuesta al comercio | gross / net / cost |
+| CUIL, CUIT | taxId |
+| Concepto (del recibo) / Forma de la cuenta / Valor con fecha | `Concept` / `Form` / `DatedValue` |
+| Novedades del mes / Falta / Feriado trabajado | `MonthNews` / absence / holiday |
+| Básico / Antigüedad / Asistencia y puntualidad / Incremento y Recomposición no remunerativos | basic / seniority / attendance / `raise`, `recovery` |
+| Aportes y contribuciones / Rubro (del costo) / Mínimo y tope de la base | dues (`commerceDues`) / `CostGroup` / `floor`, `cap` (`heldBase`) |
+| Sueldo acordado / Diferencia con el convenio / A cuenta de futuros aumentos / Adicional voluntario | `AgreedPay` / `agreedExtra` / `onAccount` / `voluntary` |
+| Tareas que el convenio paga aparte / Datos imposibles | `SpecialTasks` / `FactProblem` |
+| Corrección / Lo calculado | `corrections` / `calculated` |
+| Escala / Categoría / Cómo se cuenta (lo que elige el contador) | `commerceScale` / `Category` / `CountingChoices` |

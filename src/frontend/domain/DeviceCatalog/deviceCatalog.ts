@@ -2,14 +2,18 @@
 // all, showing how much came (CatalogPrep); after that, only what changed since its version. A sync asked for
 // while one runs runs once more after it. Never in the background (RNF-14): only screens with a finder ask. Only
 // for an account that may read it (catalogReaders), and never another account's copy (ADR-0047 §3, RNF-29).
-import { signal } from "@preact/signals";
-import type { CatalogChanges, CatalogRow } from "@shared/catalog/types";
+import { computed, signal } from "@preact/signals";
+import type { BestSellers, CatalogChanges, CatalogRow } from "@shared/catalog/types";
 import type { CatalogPrep } from "../ProductFinder/catalogPrep";
 import { getChanges, getFull, whenOnline } from "./catalogApi";
 import { deleteCatalog, firstRows, readCatalog, writeCatalog } from "./catalogDb";
 import { mergeRows } from "./mergeRows";
 
 export const deviceRows = signal<CatalogRow[]>(firstRows);
+// RF-VE-14, ADR-0029 §8: the best sellers kept with it, and the place of each one, for the finders.
+const noSellers: BestSellers = { mark: "", ids: [] };
+const bestSellers = signal(noSellers);
+export const salesRanks = computed(() => new Map(bestSellers.value.ids.map((id, place) => [id, place])));
 // While the first download lasts; null once the rows are in.
 export const catalogPrep = signal<CatalogPrep | null>(null);
 // Whether the rows are this account's catalog (a kept copy read, or a download ended): until then a code found in
@@ -29,19 +33,25 @@ let isReader: boolean | null = null;
 let waiting: (() => void) | null = null;
 let waited: Promise<void> | null = null;
 
+// Missing: they are still the ones it has.
+const keepSellers = (sellers: BestSellers | undefined): void => {
+  if (sellers) bestSellers.value = sellers;
+};
+
 const readKept = async (): Promise<number> => {
   const kept = await readCatalog().catch(() => null);
-  if (kept) {
-    [deviceRows.value, isCatalogReady.value] = [kept.rows, true];
-    databaseId = kept.databaseId;
-  }
-  return kept?.version ?? 0;
+  if (!kept) return 0;
+  [deviceRows.value, isCatalogReady.value] = [kept.rows, true];
+  databaseId = kept.databaseId;
+  keepSellers(kept.bestSellers);
+  return kept.version;
 };
 
 // Without storage (private mode, full disk) the rows last only while the app is open.
 const keep = (changes: CatalogChanges, isFull: boolean): void => {
   deviceRows.value = isFull ? changes.rows : mergeRows(deviceRows.value, changes);
   isCatalogReady.value = true;
+  keepSellers(changes.bestSellers);
   ({ version, databaseId } = changes);
   void writeCatalog(changes, isFull).catch(() => undefined);
 };
@@ -65,7 +75,7 @@ const isOtherDatabase = (changes: CatalogChanges, since: number): boolean =>
 
 // A failed update waits for the next one (another screen, «el catálogo cambió», reopening).
 const update = async (since: number): Promise<void> => {
-  const changes = await getChanges(since).catch(() => null);
+  const changes = await getChanges(since, bestSellers.value.mark).catch(() => null);
   if (changes && isOtherDatabase(changes, since)) await download();
   else if (changes) keep(changes, false);
 };
@@ -108,7 +118,7 @@ export const catalogReader = async (isAllowed: boolean, isOther: boolean): Promi
   isReader = false;
   if (!isAllowed || isOther) {
     await forgetCatalog();
-    [deviceRows.value, isCatalogReady.value] = [firstRows, isFirstReady];
+    [deviceRows.value, isCatalogReady.value, bestSellers.value] = [firstRows, isFirstReady, noSellers];
   }
   isReader = isAllowed;
   const resolve = waiting;

@@ -138,6 +138,16 @@ export const securityLimits = {
   // RF-AU-06, RNF-15: minutes after the server's clock an action's Acted-At may be (a device clock a bit ahead).
   deviceTimeMinutesAfter: 5,
 
+  // ADR-0060 §3, RF-SC-16: days the key of a sign-in opens what a device kept without internet; later, a person decides.
+  offlineKeyDays: 30,
+  // ADR-0060 §5: undecided operations one account may have waiting for a review; past them the device keeps the next ones.
+  offlineOpenReviews: 200,
+  // ADR-0060 §5, RNF-30: entries one account may send in an hour (a whole day of sales, many times over).
+  offlineEntriesPerHour: 1000,
+  // ADR-0060 §5: days the keys, what arrived with them and the decided reviews are kept; shorter than offlineKeyDays, a key
+  // would go while it can still be used.
+  offlineKeptDays: 180,
+
   // ADR-0048 §8: the backup settings of Administración may only move within these bounds, so a stolen session
   // with backups.manage cannot leave the system without copies. One entry per setting, each { min, max }.
   backupSettings: {

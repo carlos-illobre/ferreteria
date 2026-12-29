@@ -38,3 +38,21 @@
   se ven las anuladas. También se pueden ver las ventas y la caja de **otro día**, eligiendo la fecha.
 - **RF-VE-13** `[OK]` **Apertura de caja:** se registra la hora y el fondo de cambio con el que
   empieza el día; el cierre (RF-VE-09) lo tiene en cuenta.
+- **RF-VE-14** `[SI]` **Orden del buscador de productos.** De los productos que tienen todo lo escrito (RF-VE-01), los
+  cinco que se muestran salen en este orden; cada punto desempata al anterior:
+  1. **Los que mejor coinciden:** primero lo escrito como palabra entera, después al principio de una palabra, después
+     adentro. «8mm» y «8"» son un 8 entero; «18mm», «800» y «3/8"», no. El plural en «s» o «es» es la misma palabra:
+     «tornillo» encuentra entero a «Tornillos» (desde cuatro letras), y «tornillos» encuentra también a «Tornillo».
+  2. **Los que hay.** Uno sin contar cuenta como que hay; solo va después el que se sabe que no tiene stock. **Al armar
+     un pedido a un proveedor esto no se mira:** lo que falta es justo lo que se busca.
+  3. **Los más vendidos:** en cuántas ventas estuvo cada uno en los 90 días anteriores a hoy, sin las anuladas.
+     Uno sin ventas, por ejemplo uno nuevo, va después de los vendidos.
+  4. **Los que tienen antes en el nombre** la primera palabra escrita: con «silicona», «Silicona neutra» antes que
+     «Cinta de silicona».
+  5. **Un desempate fijo:** nombre, marca, código, presentación y proveedor, por orden alfabético. No cambia al importar
+     una lista de nuevo.
+
+  `[OK]` Es el mismo orden en la computadora y en el celular, y también sin internet, con lo último que recibió el
+  dispositivo. Los dispositivos reciben los más vendidos como una lista de productos ordenada, **sin cantidades ni
+  importes**. El orden solo ya deja ver cuáles se venden más: lo ve cualquiera que use el buscador, aunque no pueda ver
+  Reportes. Se acepta.

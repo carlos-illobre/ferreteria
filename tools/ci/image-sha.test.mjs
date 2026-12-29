@@ -3,11 +3,11 @@
 // refuse. Run: node --test tools/ci/image-sha.test.mjs (pnpm checks).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { after, describe, test } from "node:test";
+import { describe, test } from "node:test";
 import { fileSha, loggedSha } from "./image-sha.mjs";
+import { tempFolder } from "../tempFolder.ts";
 
 const a = "a".repeat(64);
 const b = "b".repeat(64);
@@ -42,8 +42,7 @@ describe("loggedSha", () => {
 });
 
 describe("the command", () => {
-  const dir = mkdtempSync(join(tmpdir(), "image-sha-"));
-  after(() => rmSync(dir, { recursive: true, force: true }));
+  const dir = tempFolder();
   const file = join(dir, "imagen.tar");
   writeFileSync(file, "the image");
   const run = (log) =>

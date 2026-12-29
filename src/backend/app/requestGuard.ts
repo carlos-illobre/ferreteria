@@ -44,7 +44,11 @@ export const answerError = createAnswerError<AppEnv>({
       : recordSuspicious(c, { where: route, code, error }),
 });
 
-export const apiVersionCheck = createApiVersionCheck({ current: apiVersion });
+export const apiVersionCheck = createApiVersionCheck({
+  current: apiVersion,
+  // ADR-0060 §4: what a device kept goes out before it takes the new version.
+  isExempt: (path) => path === "/api/offline/send",
+});
 
 export const bodyLimit = createBodyLimit<AppEnv>({
   standardBytes: securityLimits.requestBytes,

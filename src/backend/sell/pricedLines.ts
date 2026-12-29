@@ -8,7 +8,7 @@ import { lineUnitPrice } from "@shared/sell/lineUnitPrice";
 import { priceFromCost } from "@shared/sell/priceFromCost";
 import type { ChargeLine } from "@shared/sell/types";
 import { toE4 } from "@shared/units/toE4";
-import { sellProducts, type SellProduct } from "@backend/app/sellProducts";
+import { sellProducts, type SellableOptions, type SellProduct } from "@backend/app/sellProducts";
 
 export interface PricedLine {
   line: ChargeLine;
@@ -40,7 +40,11 @@ export const atApprovedPrice = (priced: PricedLine): PricedLine =>
     ? { ...priced, unitPrice: priced.line.unitPrice, newPrice: priced.unitPrice }
     : priced;
 
-export const pricedLines = async (db: Kysely<Database>, lines: ChargeLine[]): Promise<PricedLine[]> => {
-  const products = await sellProducts(db, [...new Set(lines.map(({ productId }) => productId))]);
+export const pricedLines = async (
+  db: Kysely<Database>,
+  lines: ChargeLine[],
+  options: SellableOptions = {},
+): Promise<PricedLine[]> => {
+  const products = await sellProducts(db, [...new Set(lines.map(({ productId }) => productId))], options);
   return lines.map((line) => priced(line, products.get(line.productId) as SellProduct));
 };

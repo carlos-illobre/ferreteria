@@ -8,6 +8,7 @@ import { backupTestLooks } from "./backupTestLooks";
 import { genericLooks } from "./genericLooks";
 import { screenErrorLooks } from "./screenErrorLooks";
 import { listLooks } from "./listLooks";
+import { offlineLooks } from "./offlineLooks";
 import { purchaseLooks } from "./purchaseLooks";
 import { saleLooks } from "./saleLooks";
 import { stockLooks } from "./stockLooks";
@@ -22,6 +23,7 @@ export const anomalyLooks: Record<ShownKind, Look> = {
   ...listLooks,
   ...purchaseLooks,
   ...saleLooks,
+  ...offlineLooks,
   ...stockLooks,
   ...backupLooks,
   ...backupTestLooks,

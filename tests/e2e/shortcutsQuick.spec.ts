@@ -13,9 +13,9 @@ test("Alt + X and Alt + Z right after: the line is back", async ({ page }) => {
 
 test("Alt + X three times at a normal pace takes three lines out", async ({ page }) => {
   await openKeyboard(page, "/sell");
-  await addToSale(page, "silicona", /Silicona acética/);
-  await addToSale(page, "cinta", /Cinta aisladora/i);
-  await addToSale(page, "llave", /Llave ajustable/i);
+  await addToSale(page, "silicona acetica", /Silicona acética/);
+  await addToSale(page, "cinta aisladora", /Cinta aisladora/i);
+  await addToSale(page, "llave ajustable", /Llave ajustable/i);
   await expect(lines(page)).toHaveCount(3);
   await page.keyboard.press("Alt+x");
   await pressAfter(page, 300, "Alt+x");
