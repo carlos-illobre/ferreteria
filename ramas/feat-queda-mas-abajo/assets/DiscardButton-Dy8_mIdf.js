@@ -1,0 +1,1 @@
+import{Fi as e,Ii as t,Pi as n,Qr as r,ci as i,li as a,p as o,zi as s}from"./index-CLtPe7At.js";var c=t=>{let r=n(t);r.current=t,e(()=>a.declare(()=>r.current()),[])},l=({hasChanges:e,onDiscard:n,...a})=>{let[c,l]=t(!1),u=()=>{l(!1),n()};return i(s,{children:[i(r,{...a,onClick:e?()=>l(!0):n}),c&&i(o,{onClose:()=>l(!1),onDiscard:u})]})};export{c as n,l as t};
