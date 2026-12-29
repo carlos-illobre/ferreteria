@@ -47,7 +47,8 @@ const factsFrom = (record: PayrollRecord, asked: AskedMonth): MonthFacts => {
 // The month everything counts from in the pay agreed, and the one whose years of seniority count. Voluntary, it is worked out
 // once, with everything as it was when it was agreed; on account, every month (RF-RS-57).
 const monthsFor = (read: SettingReader, month: Month): { counted: Month; yearsAt: Month } => {
-  const since = read("agreedPay").from ?? month;
+  // Nobody proposes a pay agreed: if there is one, someone confirmed it from a month on.
+  const since = read("agreedPay").from as Month;
   if (agreedKindFrom(read) === "voluntary") return { counted: since, yearsAt: since };
   return { counted: month, yearsAt: choicesFrom(read).isSeniorityAbsorbed ? month : since };
 };

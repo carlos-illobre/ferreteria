@@ -6,6 +6,7 @@ import type { Month } from "./monthTypes";
 import { factoryScale } from "./scaleContent";
 import { type SettingId, settings } from "./settings";
 import { allRows, december, pendingOf, recordWith, rowOf, settle, totalsIn } from "./settledFixtures";
+import type { SettingRow } from "./settledRows";
 
 describe("settleMonth: with everything confirmed", () => {
   it("RF-RS-60: nothing is pending, and the receipt is the one of those facts", () => {
@@ -121,5 +122,15 @@ describe("settleMonth: each value in its months", () => {
     );
     expect(pendingOf({ ...record, rows: [...record.rows, january] }, "2027-01")).toEqual([]);
     expect(pendingOf(recordWith([], ["bases"]))).toEqual([]);
+  });
+
+  it("RF-RS-20: a base written again for the same month takes the place of the one before", () => {
+    const [first, second] = [500_000_000, 100_000_000].map((greatest, at) =>
+      rowOf("bases", { least: 16_000_000, greatest }, { until: december, version: at + 1 }),
+    ) as [SettingRow, SettingRow];
+    const pensionOn = (rows: SettingRow[]): number | undefined =>
+      calculate(settle(recordWith(rows)).facts).lines?.find(({ id }) => id === "pension")?.base;
+    expect(pensionOn([first])).toBe(150_501_601);
+    expect([pensionOn([first, second]), pensionOn([second, first])]).toEqual([100_000_000, 100_000_000]);
   });
 });

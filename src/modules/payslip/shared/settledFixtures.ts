@@ -1,6 +1,6 @@
 // Only for tests: an invented employee and business with everything the accountant has to fill in, confirmed in December 2026.
 import { calculate } from "./calculate";
-import type { Month, MonthNews } from "./monthTypes";
+import type { Month, MonthNews, WorkedLine } from "./monthTypes";
 import { factoryScale } from "./scaleContent";
 import { proposeSetting } from "./settingProposals";
 import { type Contents, type SettingId, settings } from "./settings";
@@ -27,7 +27,7 @@ export const rowOf = <S extends SettingId>(
 const answerTo = (setting: SettingId): SettingRow[] => {
   const given = (answers as Partial<Contents>)[setting];
   if (given !== undefined) return [rowOf(setting, given)];
-  const read = (asked: SettingId): unknown => (answers as Partial<Contents>)[asked] ?? null;
+  const read = (asked: SettingId): unknown => (answers as Partial<Contents>)[asked];
   const proposal = proposeSetting(setting, { month: december, startedOn: facts.startedOn, read });
   return proposal
     ? [
@@ -62,4 +62,4 @@ export const settle = (record: PayrollRecord, month: Month = december): SettledM
 export const pendingOf = (record: PayrollRecord, month?: Month): string[] =>
   settle(record, month).pending.map(({ setting, state }) => `${setting}: ${state}`);
 export const totalsIn = (record: PayrollRecord, month?: Month): ReturnType<typeof totalsOf> =>
-  totalsOf(calculate(settle(record, month).facts).lines ?? []);
+  totalsOf(calculate(settle(record, month).facts).lines as WorkedLine[]);
