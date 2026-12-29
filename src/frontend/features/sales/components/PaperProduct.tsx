@@ -34,11 +34,11 @@ interface Finder {
 
 // What was typed searched in the device's catalog, which suggestion Enter picks and whether the list shows.
 const useFinder = ({ product, isPicked, onType, onPick }: PaperProductProps): Finder => {
-  const { products, prep } = useDeviceCatalog();
+  const { products, prep, ranks } = useDeviceCatalog();
   const [isOpen, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const words = foldText(product).split(/\s+/).filter(Boolean);
-  const hits = isPicked || prep ? [] : searchProducts(products, words);
+  const hits = isPicked || prep ? [] : searchProducts(products, words, { ranks });
   const isShown = isOpen && hits.length > 0;
   const pick = (hit: Product): void => {
     setOpen(false);

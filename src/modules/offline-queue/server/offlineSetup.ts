@@ -53,6 +53,12 @@ export interface OfflineLimits {
   keyDays: number;
   // Undecided reviews an account may have: past them, «not now».
   openReviews: number;
+  // Entries an account may send in an hour: past them, «not now».
+  hourlyEntries: number;
 }
 
-export const defaultOfflineLimits: OfflineLimits = { keyDays: 30, openReviews: 200 };
+export const defaultOfflineLimits: OfflineLimits = {
+  keyDays: 30,
+  openReviews: 200,
+  hourlyEntries: 1000,
+};

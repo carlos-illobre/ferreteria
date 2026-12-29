@@ -41,7 +41,10 @@ describe("catching up (ADR-0029 §2–3)", () => {
     expect(device.deviceRows.value.find(({ id }) => id === first.id)?.name).toBe("Cemento de contacto nuevo");
     expect(idsOf(device.deviceRows.value)).not.toContain(second.id);
     await device.syncCatalog();
-    expect(vi.mocked(api.getChanges).mock.calls).toEqual([[1], [3]]);
+    expect(vi.mocked(api.getChanges).mock.calls).toEqual([
+      [1, ""],
+      [3, ""],
+    ]);
     expect(device.catalogPrep.value).toBeNull();
   });
 
@@ -59,7 +62,10 @@ describe("catching up (ADR-0029 §2–3)", () => {
     await device.syncCatalog();
     expect(idsOf(device.deviceRows.value)).toEqual([second.id]);
     await device.syncCatalog();
-    expect(vi.mocked(api.getChanges).mock.calls).toEqual([[4], [2]]);
+    expect(vi.mocked(api.getChanges).mock.calls).toEqual([
+      [4, ""],
+      [2, ""],
+    ]);
   });
 
   it("ADR-0029 §3: an update that fails keeps the rows, for the next one", async () => {

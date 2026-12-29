@@ -1,18 +1,17 @@
 // The SQLite settings and write patterns the rest of the backend relies on (ADR-0021 §1, ADR-0022 §5).
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sql } from "kysely";
 import { describe, expect, it } from "vitest";
 import { databaseBytes, forgetSequences, forUpdate, openDatabase } from "./dialect";
 import { migrate } from "./migrate";
 import { migrationFiles } from "./migrationFiles";
+import { tempFolder } from "@backend/app/tempFolder";
 
 const now = "2026-12-16T15:00:00.000Z";
 
 describe("dialect", () => {
   it("RNF-01, ADR-0021 §1: a file database runs in WAL with every commit on disk and foreign keys on", async () => {
-    const db = openDatabase(join(mkdtempSync(join(tmpdir(), "ferrebress-")), "test.db"));
+    const db = openDatabase(join(tempFolder(), "test.db"));
     const pragma = async (name: string): Promise<unknown> =>
       Object.values((await sql.raw(`pragma ${name}`).execute(db)).rows[0] as object)[0];
     expect(await pragma("journal_mode")).toBe("wal");

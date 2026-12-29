@@ -1,6 +1,6 @@
 // RF-VE-01, RF-CF-14, RF-CF-21, ADR-0029 §4 (S7 UI-3): the database's identifier, which the catalog's answers carry:
 // the same while the database is, and another one once a copy takes its place, in production too.
-import { copyFileSync, mkdtempSync, renameSync } from "node:fs";
+import { copyFileSync, renameSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
@@ -11,10 +11,11 @@ import { databaseId } from "./databaseId";
 import type { FeatureModules } from "./featureModules";
 import { startServer } from "./startServer";
 import { testApp } from "./testApp";
+import { tempFolder } from "./tempFolder";
 
 const noModules: FeatureModules = { routes: {}, publicRoutes: {}, onStart: {} };
 
-const newFile = (): string => join(mkdtempSync(join(tmpdir(), "ferrebress-")), "ferrebress.db");
+const newFile = (): string => join(tempFolder(), "ferrebress.db");
 
 // Its identifier once the server started on it and stopped.
 const startedOn = async (dbFile: string): Promise<string> => {

@@ -1,14 +1,14 @@
 // RF-CF-24, ADR-0057 §3 «Disco»: before restoring or drilling a copy, preproduction checks that the disk keeps the
 // copies' free space (ADR-0048 §8: its setting, never under its security minimum) with the copy decompressed; without
 // it, it says how much is missing and touches nothing. Production and tests ask only the free space.
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { leftovers, type CopyBench } from "./copyFixtures";
 import type { FakeDriveFile } from "./drive/fakeDriveFiles";
 import { before, filesOf, readyFile, restoreWith } from "./restoreFixtures";
 import { benchWithCopies, broughtManifest, fileNamed } from "./restoreTestFixtures";
+import { tempFolder } from "@backend/app/tempFolder";
 
 const name = "ferrebress-produccion-2026-12-20T0600Z-manual.db.gz";
 
@@ -16,7 +16,7 @@ const name = "ferrebress-produccion-2026-12-20T0600Z-manual.db.gz";
 const preproduction = async (): Promise<{ bench: CopyBench; file: string; rawBytes: number }> => {
   const bench = await benchWithCopies();
   bench.context = { ...bench.context, env: { ...bench.context.env, BACKUP_ENVIRONMENT: "preproduccion" } };
-  const folder = mkdtempSync(join(tmpdir(), "ferrebress-brought-"));
+  const folder = tempFolder();
   const [gz] = fileNamed(bench, ".db.gz") as [FakeDriveFile];
   const manifest = await broughtManifest(bench, { environment: "produccion" });
   writeFileSync(join(folder, name), gz.bytes);

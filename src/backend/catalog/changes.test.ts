@@ -77,6 +77,7 @@ describe("the whole catalog (ADR-0029 §4, RF-LP-19)", () => {
       databaseId: await databaseId(app.db),
       version: 2,
       rows: (await changes(app, 0)).rows,
+      bestSellers: { mark: expect.any(String), ids: [] },
     });
     expect(full.rows).toHaveLength(9);
   });
