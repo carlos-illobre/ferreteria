@@ -3707,7 +3707,12 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
   permisos solo; ni un importe ni un CUIL en Actividad, registros o anomalías; una copia restaurada trae recibos y PDF.
 - **Cambio visible:** Roles y «Copias de seguridad», como en lo aprobado.
 
-**RS9 · Empleados, Comercio y Escala** (RF-RS-01, RF-RS-07 a RF-RS-11, RF-RS-21, RF-RS-56, RF-RS-59) — L · pendiente
+**RS9 · Empleados, Comercio y Escala** (RF-RS-01, RF-RS-07 a RF-RS-11, RF-RS-21, RF-RS-56, RF-RS-59) — L · hecha
+- **Quedan para después:** el primer mes del comercio (RF-RS-30) va con RS7. «Lo que falta completar» se abre desde Empleados hasta que esté
+  la pestaña Recibos, que va primera (RS10).
+- **Para RS7 y RS10:** los datos se leen y se completan para el mes en curso. El recibo de un mes se hace al empezar el siguiente: la lista
+  de lo que falta tiene que aceptar el mes del recibo. Las rutas pasan `openFrom: null` hasta que RS7 lo calcule.
+- **Al mostrar la sección en el menú (RS11):** sacar `isUnlisted` de `app/payrollSection.ts` y el nombre de `shared/roles/comingGroups.ts`.
 - **Depende de:** RS8.
 - **Dueña de:** las tres pestañas y elegir la categoría, en computadora y celular.
 - **Pruebas:** visuales de lo aprobado; de punta a punta, cargar un comercio con su logo y un empleado.

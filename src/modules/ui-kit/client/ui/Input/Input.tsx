@@ -27,6 +27,8 @@ export interface InputProps {
   // A secret being typed (a service's key): hidden as dots, not spell-checked, and nothing that asks the browser or a
   // password manager to save or fill it (S3 PAN-3).
   isSecret?: boolean;
+  // It is read, not typed in.
+  isReadOnly?: boolean;
   // A class on the border that holds the affix or suffix.
   groupClass?: string | undefined;
   // The cursor goes in when it shows up (after focusDelay ms): useAutoFocus.
@@ -75,6 +77,7 @@ const Line = (props: InputProps): JSX.Element => {
       {...{ id: props.id, placeholder: props.placeholder, value: props.value }}
       inputMode={props.inputMode}
       maxLength={props.maxLength}
+      readOnly={props.isReadOnly}
       {...(props.isSecret ? secretField : {})}
       aria-label={props.label}
       onInput={typed(props.onInput)}

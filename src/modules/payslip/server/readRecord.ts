@@ -4,7 +4,8 @@ import type { ScaleContent } from "../shared/scaleContent";
 import type { PayrollRecord, ScaleRow } from "../shared/settledRows";
 import { payslipRefusals } from "./payslipRefusals";
 import { rowsOf } from "./rowsOf";
-import { agreementId, type PayslipTables } from "./tables";
+import { agreementId } from "../shared/agreementId";
+import type { PayslipTables } from "./tables";
 
 const scalesOf = async (db: Kysely<PayslipTables>): Promise<ScaleRow[]> => {
   const rows = await db.selectFrom("payslip_scale").select(["version", "content"]).execute();

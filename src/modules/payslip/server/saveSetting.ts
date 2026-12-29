@@ -11,7 +11,7 @@ import { type OpenMonths, requireOpen } from "./requireOpen";
 import type { PayslipWrite } from "./payslipWrite";
 import { requireExtra } from "./requireExtra";
 import { rowsOf } from "./rowsOf";
-import { agreementId } from "./tables";
+import { agreementId } from "../shared/agreementId";
 
 const changeSchema = v.pipe(
   v.strictObject({

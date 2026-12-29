@@ -3,6 +3,7 @@ import type { InferOutput } from "valibot";
 import type {
   OrdinaryMonth,
   OwnedDatum,
+  ScaleView,
   SettingView,
   StoredBusiness,
   StoredEmployee,
@@ -19,8 +20,18 @@ import type {
 export interface PeopleData {
   month: string;
   businesses: StoredBusiness[];
-  employees: StoredEmployee[];
+  employees: EmployeeRow[];
 }
+
+// With what the current month reads of them, confirmed or only proposed.
+export interface EmployeeRow extends StoredEmployee {
+  category: string;
+  hours: number;
+  ordinary: OrdinaryMonth | null;
+}
+
+// With the agreement's own data.
+export type ScaleData = ScaleView & { month: string; settings: SettingView[] };
 
 // ownerName: the employee's or the business's; of the agreement, its name.
 export type PendingRow = OwnedDatum & { ownerName: string };

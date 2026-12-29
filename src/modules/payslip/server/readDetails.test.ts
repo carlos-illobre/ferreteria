@@ -10,7 +10,8 @@ import { readScale } from "./readScale";
 import { readSettings } from "./readSettings";
 import { saveEmployee } from "./saveEmployee";
 import { saveLogo } from "./saveLogo";
-import { agreementId } from "./tables";
+import { agreementId } from "../shared/agreementId";
+import { workedExtra } from "./workedExtra";
 
 describe("what the accountant reads", () => {
   it("RF-RS-60 RF-RS-62: each datum of an owner, with its state, since when, its source and its version", async () => {
@@ -57,6 +58,7 @@ describe("what the accountant reads", () => {
     await confirm(db, ["agreedKind", { kind: "onAccount" }]);
     const month = await ordinaryMonth(db, "ana", "2026-12");
     expect(month).toMatchObject({ net: 190_000_000, leastNet: 131_903_164, isBelowScale: false });
+    expect(Number(month?.extra)).toBeGreaterThan(0);
     expect(Number(month?.cost)).toBeGreaterThan(Number(month?.gross));
   });
 
@@ -64,7 +66,18 @@ describe("what the accountant reads", () => {
     expect(await ordinaryMonth(await payrollDb(), "ana", "2026-12")).toBeNull();
     const settled = await payrollDb({ isSettled: true });
     const plain = await ordinaryMonth(settled, "ana", "2026-12");
-    expect(plain).toMatchObject({ net: 131_903_164, leastNet: 131_903_164 });
+    expect(plain).toMatchObject({ net: 131_903_164, leastNet: 131_903_164, extra: 0 });
+  });
+
+  it("RF-RS-57: what a voluntary extra would be from a month on, or what is missing to know it", async () => {
+    const db = await payrollDb({ isSettled: true });
+    await confirm(db, ["agreedPay", { as: "gross", cents: 300_000_000 }], { seen: 1 });
+    const { extra, lacking } = await workedExtra(db, { employeeId: "ana", from: "2026-12" });
+    expect([Number(extra) > 0, lacking]).toEqual([true, []]);
+    await db.deleteFrom("payslip_setting").where("setting", "=", "category").execute();
+    expect(await workedExtra(db, { employeeId: "ana", from: "2026-12" })).toMatchObject({
+      lacking: ["category"],
+    });
   });
 
   it("RF-RS-07: gives back the logo, or none", async () => {

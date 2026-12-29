@@ -32,4 +32,13 @@ export interface OrdinaryMonth {
   // In hand, with only what the agreement pays.
   leastNet: number;
   isBelowScale: boolean;
+  // What the pay agreed adds to the scale.
+  extra: number;
+}
+
+// What a voluntary extra would be from a month on, for which pay agreed, and what is missing to know it.
+export interface WorkedExtra {
+  lacking: PendingDatum["setting"][];
+  extra: number | null;
+  pay: unknown;
 }

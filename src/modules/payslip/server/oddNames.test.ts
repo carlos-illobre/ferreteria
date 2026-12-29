@@ -33,6 +33,16 @@ describe("the name of an employee", () => {
     expect(await readEmployees(db)).toMatchObject([{ name: "Ñandú, María O’Higgins" }]);
   });
 
+  it.each(["Nguy\u1ec5n, Ana", "Ionu\u021b, Ana", "Tomi\u0219, Ana"])(
+    "RF-RS-09: «%s» is a real surname",
+    async (name) => {
+      const db = await payrollDb();
+      const saving = { id: "ana", seen: 1, data: { ...employee, name } };
+      await inWrite(db, (write) => saveEmployee(write, saving, { openFrom: null, requireMail }));
+      expect(await readEmployees(db)).toMatchObject([{ name }]);
+    },
+  );
+
   it("RNF-30: the accent keys, typed for an apostrophe, are one", async () => {
     const db = await payrollDb();
     const data = { ...employee, name: "D\u00b4Angelo, Ana O`Higgins" };
