@@ -1,0 +1,1 @@
+import{Mi as e,Qt as t,ki as n,zi as r}from"./index-DmakilHN.js";var i=({productId:i,isDisabled:a,hasIcon:o=!0,shortcut:s})=>{let c=t();return r(n,{variant:`primary`,size:`lg`,isBlock:!0,isDisabled:a??!1,"data-shortcut":s,onClick:()=>c(`/sell?add=${i}`),children:[o&&r(e,{name:`shopping-cart`}),r(`span`,{children:`Agregar a la venta`})]})};export{i as t};

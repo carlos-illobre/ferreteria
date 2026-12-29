@@ -1,0 +1,1 @@
+import{Ii as e,oa as t,qr as n,zi as r}from"./index-DmakilHN.js";var i={isNegative:`_isNegative_p4q08_2`},a=({value:a})=>e(a)?r(`span`,{class:i.isNegative,children:n(a)}):r(t,{children:n(a)});export{a as t};
