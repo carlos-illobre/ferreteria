@@ -8,10 +8,15 @@
     gap: var(--s2);
     margin-top: var(--s3);
   }
-  /* The state and «Descargar», side by side at the item's end. */
+  /* The state and, under it, «Ver» and «Descargar», at the item's end. */
   .end {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-end;
     gap: var(--s1);
+  }
+  .buttons {
+    display: flex;
+    align-items: center;
   }
 }

@@ -80,9 +80,9 @@ export const saveConfirmCancelled = async (): Promise<void> => {
   await http.post("/api/login/confirm/cancelled", {});
 };
 
-// «Salir»: the session ends on the server too.
+// «Salir»: the session ends on the server too, though the page loads again meanwhile (openFresh).
 export const deleteSession = async (ref: string | null): Promise<void> => {
-  await http.post("/api/login/signOut", { ref });
+  await http.postLasting("/api/login/signOut", { ref });
 };
 
 // RF-US-31: the event channel says this session's account was taken away (a request hears it as 401

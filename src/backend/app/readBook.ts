@@ -3,10 +3,18 @@
 // el lector nuevo» (CU-03). Read apart and within sheetLimits (sheetApart, RNF-30).
 import code from "./bookReader.cjs?raw";
 import { sheetApart, type SheetFileKind } from "./sheetApart";
-import { sheetLimits } from "./sheetLimits";
+import { sheetLimits, type SheetLimits } from "./sheetLimits";
 
 export type SheetCell = string | number | null;
 export type SheetBook = { name: string; rows: SheetCell[][] }[];
 
-export const readBook = (bytes: Uint8Array, kind: SheetFileKind, limits = sheetLimits): Promise<SheetBook> =>
-  sheetApart<SheetBook>({ code, bytes, kind, limits });
+export interface BookLimits extends SheetLimits {
+  // The titles of the columns of codes, besides the usual ones («Código», «SKU»): in a text they stay as written.
+  codeTitles?: string[];
+}
+
+export const readBook = (
+  bytes: Uint8Array,
+  kind: SheetFileKind,
+  limits: BookLimits = sheetLimits,
+): Promise<SheetBook> => sheetApart<SheetBook>({ code, bytes, kind, limits });

@@ -27,7 +27,7 @@ const keepOne = async ({ db }: CopyBench): Promise<void> => {
       ...{ arrived_at: created_at, decided_at: null, decision: null },
     })
     .execute();
-  const data = { reviewId: "r", reasons: [] };
+  const data = { reviewId: "r", reasons: [], doneAt: created_at, facts: [] };
   const about = { subject: "x", originId: null, userId: null, now: new Date(created_at) };
   await openAnomaly(db, { ...about, type: "offlineForReview", key: "r", data });
 };

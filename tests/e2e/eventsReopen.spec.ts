@@ -55,11 +55,9 @@ const scan = async (phone: Page, code: string): Promise<void> => {
   await expect(phone.getByText("Listo: la compu ya entró")).toBeVisible();
 };
 
+// Within the test's own time: it is asked for before the phone signs in.
 const channel = (page: Page, status: number): Promise<unknown> =>
-  page.waitForResponse(
-    (answer) => answer.url().endsWith("/api/events") && answer.status() === status,
-    reopened,
-  );
+  page.waitForResponse((answer) => answer.url().endsWith("/api/events") && answer.status() === status);
 
 test("RF-US-10: the session ended; signing in again over the screen, the channel is back", async ({
   page,
@@ -84,6 +82,8 @@ test("RF-US-10: the session ended; signing in again over the screen, the channel
   await expect(page.getByPlaceholder("Buscá un producto para sumarlo")).toBeVisible();
 
   const ended = channel(page, 401);
+  // Asked for from here on: on a slow page, a late request may find the session ended and open the sign-in first.
+  const code = nextCode(page);
   await page.request.post("/api/login/signOut", {
     data: {},
     headers: {
@@ -95,11 +95,12 @@ test("RF-US-10: the session ended; signing in again over the screen, the channel
   await ended;
   // The last try, after asking for the account: from here on it is not tried again.
   await channel(page, 401);
-  await expect(page.getByRole("dialog")).toHaveCount(0);
 
-  const code = nextCode(page);
   const back = channel(page, 200);
-  await page.getByRole("button", { name: "Ventas del día y caja" }).click();
+  // Also with the sign-in already over the screen, where the mouse cannot reach it.
+  await page
+    .getByRole("button", { name: "Ventas del día y caja", includeHidden: true })
+    .dispatchEvent("click");
   await expect(page.getByRole("dialog", { name: "Se cerró la sesión" })).toBeVisible();
   await scan(phone, await code);
   await expect(page.getByText("Listo: entraste de nuevo")).toBeVisible();

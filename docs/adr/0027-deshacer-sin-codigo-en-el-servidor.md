@@ -33,6 +33,9 @@ obligatorio en el MVP: se puede quitar si es caro. Hay dos tipos de acción con 
    espera a la red. Lo que quedó sin guardar lo resuelve la persona en una ventana (`src/frontend/app/leaving.ts`), uno por
    uno: lo que había fallado no se reintenta solo. **No se guarda en el dispositivo:** quien se siente después en esa compu
    podría cambiarlo, y saldría a nombre de otra persona.
+   Todo lo que se guarda pasa por un solo lugar que lo cuenta mientras dura
+   (`src/modules/ui-kit/client/ui/Toast/countSaving.ts`): lo que espera su «Deshacer», lo que se manda en el momento y la
+   comprobación de precios de una venta.
    Cada acción lleva de quién es desde que se hace (`X-Account`, una marca del correo); el servidor rechaza con 409
    `account_changed` la que llega con la sesión de otra cuenta (`src/backend/app/sameAccount.ts`), así que un reintento o un
    envío tardío nunca sale a nombre de quien entró después. Si entra otra cuenta en la misma página, o la cuenta se da de

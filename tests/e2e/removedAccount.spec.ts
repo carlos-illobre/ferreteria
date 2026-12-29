@@ -48,8 +48,28 @@ const removeThirdUser = async (browser: Browser): Promise<void> => {
   await admin.context().close();
 };
 
+// How many times Ingreso is opened from here on; it takes a moment, as with a bad signal.
+const entrances = async (page: Page): Promise<() => number> => {
+  let count = 0;
+  await page.route(
+    (url) => url.pathname === "/",
+    async (route) => {
+      await new Promise((done) => setTimeout(done, 400));
+      // One that another navigation cut has nobody to answer.
+      await route.continue().catch(() => undefined);
+    },
+  );
+  page.on("request", (request) => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) count += 1;
+  });
+  return () => count;
+};
+
+// The browser takes 3 s to open again the channel the server closed, and hears it there.
+const heard = { timeout: 10_000 };
+
 const isOut = async (page: Page): Promise<void> => {
-  await expect(page).toHaveURL((url) => url.pathname === "/");
+  await expect(page).toHaveURL((url) => url.pathname === "/", heard);
   await expect.poll(() => catalogDbs(page)).not.toContain(CATALOG);
   expect(await keptKeys(page)).not.toContain(SALE);
 };
@@ -60,10 +80,13 @@ test("RF-US-31: al quitar el correo de una cuenta, su compu y su celular abierto
 }) => {
   await selling(page, e2eRemovedToken);
   const phone = await phoneSelling(browser);
+  const opened = await Promise.all([page, phone].map(entrances));
   await removeThirdUser(browser);
   await isOut(page);
   await expect(page.getByText("Entrá con tu celular")).toBeVisible();
   await isOut(phone);
+  // The channel and every refused request say it: it leaves once, or a navigation would cut the one before.
+  expect(opened.map((count) => count())).toEqual([1, 1]);
   await phone.context().close();
 });
 

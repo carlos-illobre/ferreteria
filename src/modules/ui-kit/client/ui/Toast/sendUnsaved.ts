@@ -4,36 +4,39 @@
 import { dropFailures } from "./dropFailures";
 import { dropWaiting } from "./dropWaiting";
 import { toastList, type ToastFailure, type ToastItem } from "./toastList";
-import { sendingNow, type Unsaved } from "./waitingSends";
+import { retrying, savedNotices } from "./showFailure";
+import { stoppedNow, stoppedSaves } from "./stoppedSaves";
+import { sendingNow, waitingSends, type Unsaved } from "./waitingSends";
 
-// The notices being tried again from here, and when each ends.
-const retrying = new Map<string, Promise<void>>();
-
-const stateOf = (id: string, failure: ToastFailure): Unsaved["state"] => {
+const stateOf = (id: number, failure: ToastFailure): Unsaved["state"] => {
   if (retrying.has(id)) return "waiting";
   return failure.isUnsure?.() ? "unsure" : "failed";
 };
 const failedOf = ({ id, text, failure }: ToastItem): Unsaved[] =>
-  failure && !failure.isLoad
-    ? [{ id: String(id), text, kind: failure.kind, state: stateOf(String(id), failure) }]
+  failure && !failure.isLoad && !savedNotices.has(id)
+    ? [{ id: String(id), text, kind: failure.kind, state: stateOf(id, failure) }]
     : [];
 
 export const unsaved = (): Unsaved[] => [
-  ...[...sendingNow].map(({ id, text, kind }) => ({ id, text, kind, state: "waiting" as const })),
+  ...[...sendingNow, ...waitingSends].map(({ id, text, kind }) => ({
+    id,
+    text,
+    kind,
+    state: "waiting" as const,
+  })),
+  ...stoppedNow(),
   ...toastList.value.flatMap(failedOf),
 ];
 
 export const dropOne = (id: string): void => {
+  stoppedSaves.delete(id);
   toastList.value = toastList.value.filter((toast) => String(toast.id) !== id);
 };
 
-// Sends that one again, with its same key; its notice goes once saved.
-export const retryOne = (id: string): Promise<void> => {
+// Sends that one again, with its same key; its notice goes once saved. One stopped on its screen goes on only there.
+export const retryOne = async (id: string): Promise<void> => {
   const failure = toastList.value.find((toast) => String(toast.id) === id)?.failure;
-  if (!failure) return Promise.resolve();
-  const ended = retrying.get(id) ?? failure.onRetry().then((isSaved) => (isSaved ? dropOne(id) : undefined));
-  retrying.set(id, ended);
-  return ended.finally(() => retrying.delete(id));
+  if (await failure?.onRetry()) dropOne(id);
 };
 
 // Settles once nothing is on its way.
@@ -42,4 +45,5 @@ export const retriesEnded = async (): Promise<void> => void (await Promise.all(r
 export const dropUnsaved = (): void => {
   dropWaiting();
   dropFailures();
+  stoppedSaves.clear();
 };

@@ -65,3 +65,13 @@ test("saving before leaving", async ({ page }) => {
   await page.getByText("Guardando antes de salir").waitFor();
   await shot(page, "leaving-saving");
 });
+
+// S11 NEW-20: the usual notice, while nobody leaves.
+for (const mode of ["light", "dark"] as const)
+  test(`the notice of a sale that may have been saved, ${mode}`, async ({ page }) => {
+    await openSell(page, "lost", mode);
+    await charge(page);
+    await page.clock.runFor(6000).catch(() => undefined);
+    await page.getByText(/No sabemos si se guardó/).waitFor();
+    await shot(page, "leaving-unsure-notice");
+  });

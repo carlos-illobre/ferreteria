@@ -66,12 +66,13 @@ test("S11 NEW-4: con el servidor lento, la otra pestaña no vuelve a entrar ni b
     await route.continue();
   });
   const asked = downloads(context);
-  const closed = page.waitForResponse(SIGN_OUT);
   await leave(page);
   // A third one, opened meanwhile, does not go in either.
   const third = await context.newPage();
   await third.goto("/sell");
-  await closed;
+  await expect
+    .poll(async () => (await context.request.get("/api/login/account")).status(), { timeout: 15_000 })
+    .toBe(401);
   for (const tab of [page, other, third]) await isOut(tab);
   await other.waitForTimeout(1000);
   for (const tab of [page, other, third]) await isOut(tab);

@@ -21,7 +21,7 @@ it("RF-AN-07: it goes once, with the version and a key of its own", async () => 
     Promise.resolve(new Response(JSON.stringify(sent.length))),
   );
   vi.stubGlobal("fetch", fetching);
-  await tell("/api/anomalies/screenError", { name: "TypeError" });
+  expect(await tell("/api/anomalies/screenError", { name: "TypeError" })).toBe(true);
   expect(fetching).toHaveBeenCalledOnce();
   const [path, init] = fetching.mock.calls[0] ?? [];
   expect([path, init?.method, init?.body]).toEqual([
@@ -42,7 +42,7 @@ it.each([
   const answer = new Response(JSON.stringify({ code }), { status });
   const fetching = vi.fn(async () => answer);
   vi.stubGlobal("fetch", fetching);
-  await expect(tell("/api/x", {})).resolves.toBeUndefined();
+  await expect(tell("/api/x", {})).resolves.toBe(false);
   expect(fetching).toHaveBeenCalledOnce();
   // Read, so the browser lets the request go.
   expect(answer.bodyUsed).toBe(true);
@@ -51,5 +51,5 @@ it.each([
 
 it("S5 UI-7: without connection it is lost in silence", async () => {
   vi.stubGlobal("fetch", () => Promise.reject(new TypeError("Failed to fetch")));
-  await expect(tell("/api/x", {})).resolves.toBeUndefined();
+  await expect(tell("/api/x", {})).resolves.toBe(false);
 });
