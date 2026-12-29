@@ -1,7 +1,7 @@
 // RF-TE-05, RF-TE-10 (ADR-0058 §2): a board and a calendar are walked in two directions.
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { byId, draw, host, markedId, menuHtml, press, seen } from "./pageFixtures";
+import { byId, draw, host, markedId, menuHtml, press, seen, viewsHtml } from "./pageFixtures";
 import { type Navigation, startNavigation } from "./startNavigation";
 
 let navigation: Navigation;
@@ -34,6 +34,12 @@ describe("RF-TE-05: a board", () => {
   it("↑ and ↓ stay in the column", () => {
     expect(walk("ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown")).toEqual(["a1", "a2", "a3", "a3"]);
     expect(walk("ArrowUp", "ArrowUp", "ArrowUp")).toEqual(["a2", "a1", "a1"]);
+  });
+
+  it("↑ from the top of any column goes to the tabs above the board, and ↓ comes back to it", () => {
+    document.querySelector("nav")?.insertAdjacentHTML("afterend", viewsHtml);
+    walk("ArrowDown", "ArrowRight");
+    expect(walk("ArrowUp", "ArrowDown")).toEqual(["paid", "a1"]);
   });
 
   it("← and → go to the card nearest in the next column; from the first, ← goes to the menu", () => {

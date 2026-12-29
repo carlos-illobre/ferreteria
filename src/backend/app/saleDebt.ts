@@ -4,5 +4,5 @@ import type { AccountProduct } from "@shared/customers/types";
 import type { OpenSale } from "./openSales";
 import { saleOwed } from "./saleOwed";
 
-export const saleDebt = (sale: OpenSale, products: AccountProduct[]): number =>
+export const saleDebt = (sale: OpenSale, products: ReadonlyMap<string, AccountProduct>): number =>
   Math.max(0, saleOwed(sale, products) - sale.paid);

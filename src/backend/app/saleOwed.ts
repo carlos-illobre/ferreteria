@@ -5,9 +5,9 @@ import type { AccountProduct } from "@shared/customers/types";
 import { accountLineOf } from "./accountLineOf";
 import type { OpenSale } from "./openSales";
 
-export const saleOwed = (sale: OpenSale, products: AccountProduct[]): number =>
+export const saleOwed = (sale: OpenSale, products: ReadonlyMap<string, AccountProduct>): number =>
   sale.lines.reduce((sum, line) => {
-    const product = products.find(({ id }) => id === line.productId) as AccountProduct;
+    const product = products.get(line.productId) as AccountProduct;
     const accountLine = accountLineOf(sale, line, product);
     return sum + accountLinePrice(accountLine, product) * accountLine.quantity;
   }, 0);

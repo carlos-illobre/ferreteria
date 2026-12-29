@@ -54,6 +54,7 @@ export { Money } from "./Money/Money";
 export { MoneyInput } from "./MoneyInput/MoneyInput";
 export { Notice } from "./Notice/Notice";
 export { Overlay } from "./Overlay/Overlay";
+export { ConfirmDialog } from "./ConfirmDialog/ConfirmDialog";
 export { OverlayFoot } from "./Overlay/OverlayFoot";
 export { Page } from "./Page/Page";
 export { PalettePicker } from "./PalettePicker/PalettePicker";

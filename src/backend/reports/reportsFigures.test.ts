@@ -2,11 +2,11 @@
 // the plain way (referenceFixtures), what the customers owe among them (RF-CC-04, RF-CC-05), over an invented year seen from many moments: sales voided, returned, on account, on
 // paper and of goods whose cost changed (yearFixtures).
 import { beforeAll, expect, it } from "vitest";
-import { type Books, moments, progressFigures, yearBooks } from "@backend/app/booksFixtures";
+import { type Books, moments, progressFigures, total, yearBooks } from "@backend/app/booksFixtures";
 import { businessDay } from "@backend/app/businessDay";
+import { owedBy } from "@backend/app/owedFixtures";
 import { commonIds } from "@backend/db/seed/commonIds";
 import { addDays } from "@modules/es-ar/shared/addDays";
-import { owedFigure } from "./owedFixtures";
 import { periodFigures } from "./referenceFixtures";
 import { reportsNow, reportsYear } from "./reportsScreen";
 
@@ -27,7 +27,7 @@ it.each(moments)("Reportes at %s: every figure of the four periods", async (mome
     expect(periods[period].payments).toMatchObject(payments);
     expect(periods[period].topSold).toEqual(figures.topSold);
   }
-  expect(today.customersOwe).toBe(await owedFigure(books));
+  expect(today.customersOwe).toBe(total([...(await owedBy(books)).values()]));
   const { percent, counted, value } = await progressFigures(books, addDays(at.today, -29));
   expect(today).toMatchObject({ countedShare: percent, countedProducts: counted, countedValue: value });
 });

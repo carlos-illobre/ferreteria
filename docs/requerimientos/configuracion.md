@@ -78,7 +78,7 @@ Diseño técnico:
   preproducción, que restaura solo las de producción (RF-CF-24). Antes de subir, el sistema comprueba que la carpeta
   es la suya; si no, no sube y abre una anomalía. El nombre de cada copia dice aplicación, ambiente, fecha y tipo.
 - **RF-CF-12** `[OK]` **Estado en Administración:** la cuenta conectada (sin el correo), la última copia (cuándo,
-  tamaño, si salió bien y, si no, por qué en palabras simples), la última prueba de restauración, cuántas se guardan
+  tamaño, en KB si no llega a 1 MB, si salió bien y, si no, por qué en palabras simples), la última prueba de restauración, cuántas se guardan
   de cada tipo, cuánto ocupan en Drive, la próxima copia, el registro de las operaciones, «Hacer una copia ahora» y
   «Desconectar».
 - **RF-CF-13** `[SI]` **Anomalías y avisos dentro de la aplicación** para **todas** las personas con el permiso de

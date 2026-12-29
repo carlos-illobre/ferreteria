@@ -17,11 +17,11 @@ describe("noticeKinds", () => {
   it.each([
     [
       { roles: "SuperAdministrador y Administrador", hasSignedIn: false },
-      "Al arrancar, el sistema le dio SuperAdministrador y Administrador a la cuenta del dueño, que todavía no entró nunca. Si no lo esperabas, revisá esta lista.",
+      "Al arrancar, el sistema le dio SuperAdministrador y Administrador a la cuenta que se eligió al instalar Ferrebress, que todavía no entró nunca. Si no lo esperabas, revisá esta lista.",
     ],
     [
       { roles: "SuperAdministrador", hasSignedIn: true },
-      "Al arrancar, el sistema le dio SuperAdministrador a la cuenta del dueño. Si no lo esperabas, revisá esta lista.",
+      "Al arrancar, el sistema le dio SuperAdministrador a la cuenta que se eligió al instalar Ferrebress. Si no lo esperabas, revisá esta lista.",
     ],
   ])("RF-US-21: %j says «%s»", (params, text) => {
     expect(noticeKinds.ownerRoles.text(params)).toBe(text);

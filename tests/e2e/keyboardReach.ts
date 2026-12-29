@@ -62,7 +62,11 @@ export const missedByTab = (page: Page, inside = "body"): Promise<string[]> =>
 export const missedByArrows = (page: Page): Promise<string[]> =>
   page.evaluate(() => {
     const { marked } = window as unknown as Reach;
-    return [...document.querySelectorAll("[data-mark]:not(:disabled), [data-tabs] [role=tab]")]
+    return [
+      ...document.querySelectorAll(
+        "[data-mark]:not(:disabled), [data-tabs] :is([role=tab], [role=radio]):not(:disabled)",
+      ),
+    ]
       .filter((one) => one.checkVisibility() && !one.closest("[inert]") && !marked.has(one))
       .map((one) => (one.getAttribute("aria-label") ?? one.textContent).slice(0, 90));
   });

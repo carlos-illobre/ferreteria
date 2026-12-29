@@ -397,6 +397,8 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-30 | Sin pantalla | El ancla `OWNER_EMAIL` vuelve a ser SuperAdministrador al arrancar; no se muestra en ninguna pantalla |
 | RF-US-32 | P-20, P-16 | Roles y la hoja de roles ofrecen solo los permisos y los roles que la persona tiene |
 | RF-US-33 | P-01 | «Registrar la huella» justo después de entrar con Google |
+| RF-US-34 | P-16 | «@gmail.com» ya puesto en el campo; «Se va a autorizar a…» y «¿Quisiste decir…?» debajo |
+| RF-US-35 | P-16 | «¿Quitar el acceso?», con la dirección entera, «Volver» y «Quitar el acceso» |
 | RF-AU-01 a RF-AU-17, RF-AU-20 a RF-AU-22 | Sin pantalla | Cada acción de una persona queda registrada en el servidor |
 | RF-AU-18, RF-AU-19 | P-21, P-16 | Lista con filtros, detalle con Quién, Qué, Cuándo, Dónde y Por qué, «Revisar el registro»; en P-16, cuánto se guarda |
 | RF-RS-01 a RF-RS-66 | P-27, P-28, P-29, P-20, P-16 | Historial, recibo, datos y escala; los tres permisos; el aviso de las copias |

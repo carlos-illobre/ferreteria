@@ -71,3 +71,7 @@ costos fijos (RF-RE-03).
   en el celular, que no tiene pestaña. Es la versión de la página que está abierta, no la del servidor. El número
   crece solo con cada merge a `main`; el 0 dice que todavía no hay producción y pasa a 1 al lanzarla (ADR-0041 §6).
   El nombre de la aplicación instalada no cambia.
+- **RF-GE-13** `[SI]` **Descartar pregunta antes:** «Descartar» en Administración (también en los ajustes de las copias)
+  y en Roles, y «Cancelar» en un rol nuevo, con cambios sin guardar abren «¿Descartar los cambios?», con «Volver»,
+  donde empieza el cursor, y «Descartar»; Esc la cierra y no se pierde nada. Sin cambios no hay pregunta. En el
+  celular, «Descartar» queda separado de «Guardar».

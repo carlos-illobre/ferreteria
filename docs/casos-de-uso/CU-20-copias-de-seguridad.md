@@ -34,8 +34,8 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
 5. La primera vez, el sistema crea en su Drive la carpeta del ambiente (`produccion` o `pruebas`) y muestra «Mové
    la carpeta `<ambiente>` a copias-de-seguridad/ferrebress/ en tu Drive», con un enlace que la abre. El aviso queda
    hasta que la primera copia sale bien.
-- **Otra cuenta de Google:** «Esa cuenta de Google no es la del responsable. Entrá con la cuenta del responsable.»
-  No se conecta nada y no se dice cuál es la cuenta correcta (RF-CF-08).
+- **Otra cuenta de Google:** «Esa cuenta de Google no es la de las copias. Entrá con la del
+  SuperAdministrador que se eligió al instalar Ferrebress.» No se conecta nada y no se dice cuál es la cuenta correcta (RF-CF-08).
 - **Cancela en Google o no acepta:** «No se conectó Google Drive.» Todo queda como estaba.
 - **El servidor no tiene configuradas las copias** (falta el ambiente o el ancla): «Las copias no están
   configuradas en el servidor. Hay que hacerlo por la terminal.», sin el botón.
@@ -43,7 +43,7 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
 ## Flujo — ver el estado
 1. En Administración, la tarjeta muestra la conexión y la última y la próxima copia; «Ver todo» muestra la parte
    entera:
-   - «Conectado a la cuenta de Google del responsable» (sin el correo, RF-CF-08);
+   - «Google Drive: Conectado» (sin el correo, RF-CF-08);
    - la última copia: cuándo, cuánto pesa y si salió bien; si falló, por qué en palabras simples («No se pudo
      llegar a Google Drive», «La carpeta de Drive no es la de este sistema», «No hay lugar en el servidor para
      armar la copia», «La base no pasó la revisión»);
@@ -151,7 +151,7 @@ acceso no viajan en la copia). El simulacro
 Aprobado por el responsable. Para sumar a la página `/privacidad` en la construcción (el texto vive en el código):
 
 > «El sistema guarda copias de seguridad de su base de datos (clientes, ventas, precios y demás datos del negocio;
-> sin fotos ni planillas) en el Google Drive del responsable del negocio. Las copias se guardan un tiempo y después
+> sin fotos ni planillas) en el Google Drive del negocio. Las copias se guardan un tiempo y después
 > se borran solas; una por año se guarda 10 años, por las obligaciones de conservación de registros. Si pedís que se
 > borren tus datos, se borran del sistema; en las copias de seguridad pueden quedar hasta que esas copias venzan.»
 
