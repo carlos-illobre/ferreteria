@@ -41,6 +41,33 @@ test("RF-US-29 ADR-0049 §3.1: en la compu, «Cargar» pide confirmar antes de e
   expect(errors).toEqual([]);
 });
 
+// The notice, the steps with GitHub in a tab of its own, and the window to replace it from them.
+const renewed = async (page: Page): Promise<void> => {
+  await loadKey(page, "Cargar", "github_pat_vence1");
+  await expect(page.getByText(/^La clave de GitHub .+ vence el 26\/12\/2026/)).toBeVisible();
+  await page.getByRole("button", { name: "Cómo renovarla" }).first().click();
+  const steps = page.getByRole("dialog", { name: "Renovar la clave de GitHub" });
+  const link = steps.getByRole("link", { name: "tus claves de GitHub" });
+  await expect(link).toHaveAttribute("href", "https://github.com/settings/personal-access-tokens");
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  expect(await isFlat(page)).toBe(true);
+  await steps.getByRole("button", { name: "Reemplazar" }).click();
+  await expect(page.getByLabel("La clave", { exact: true })).toBeVisible();
+  await tryKey(page, KEY);
+  await expect(page.getByText("Clave de GitHub cargada.").last()).toBeVisible();
+  await expect(page.getByText(/vence el 26\/12\/2026/i)).toHaveCount(0);
+  await deleteKey(page);
+};
+
+test("RF-CF-27: en la compu, el aviso de una clave por vencer lleva los pasos y abre «Reemplazar»", async ({
+  page,
+}) => {
+  const errors = await opened(page, e2eConfirmedToken);
+  await renewed(page);
+  expect(errors).toEqual([]);
+});
+
 test("RF-CF-16 ADR-0049 §3.4 §3.5: en la compu, la prueba rechaza, guarda, reemplaza y borra, y todos se enteran", async ({
   page,
 }) => {
@@ -85,6 +112,12 @@ test("RF-CF-16 ADR-0049 §3.4 §3.5: en la compu, la prueba rechaza, guarda, ree
 
 test.describe("en el celular", () => {
   test.use({ viewport: { width: 390, height: 844 } });
+
+  test("RF-CF-27: el aviso de una clave por vencer lleva los pasos y abre «Reemplazar»", async ({ page }) => {
+    const errors = await opened(page, e2eConfirmedPhoneToken);
+    await renewed(page);
+    expect(errors).toEqual([]);
+  });
 
   test("RF-CF-16 ADR-0049 §3: la clave se carga y se borra igual que en la compu", async ({ page }) => {
     const errors = await opened(page, e2eConfirmedPhoneToken);

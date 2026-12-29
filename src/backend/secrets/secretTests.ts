@@ -6,13 +6,19 @@ import type { AppEnv } from "@backend/app/appEnv";
 import { publicSetting } from "@backend/app/publicSetting";
 import type { SecretId } from "@shared/secrets/secretCatalog";
 import type { SecretRefusal } from "@shared/secrets/types";
+import type { IssueTarget } from "@backend/app/githubIssues";
 import { testGithubToken } from "./testGithubToken";
 
-export type SecretTest = (c: Context<AppEnv>, value: string) => Promise<SecretRefusal | null>;
+// RF-CF-27: heard is told when the value expires, if its service says so.
+export type SecretTest = (
+  c: Context<AppEnv>,
+  value: string,
+  heard: NonNullable<IssueTarget["heard"]>,
+) => Promise<SecretRefusal | null>;
 
 export const secretTests: Record<SecretId, SecretTest> = {
-  githubIssuesToken: async (c, token) => {
+  githubIssuesToken: async (c, token, heard) => {
     const repository = await publicSetting(c.var.db, "issuesRepo");
-    return repository ? testGithubToken({ token, repository, fetch }) : "needsRepo";
+    return repository ? testGithubToken({ token, repository, fetch, heard }) : "needsRepo";
   },
 };

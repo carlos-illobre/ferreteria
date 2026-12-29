@@ -77,6 +77,7 @@ const tables: Record<keyof Database, true> = {
   session: true,
   stock_movement: true,
   supplier: true,
+  secret_expiry: true,
   sure_clock: true,
   supplier_invoice: true,
   supplier_sheet: true,

@@ -21,6 +21,7 @@ const expected: ColumnKinds<AppTables> = {
     uptime_s: "integer",
     steady_s: "integer",
   },
+  secret_expiry: { id: "text", expires_at: "text", told_stage: "text" },
   audit_chain_check: {
     id: "text",
     checked_at: "text",

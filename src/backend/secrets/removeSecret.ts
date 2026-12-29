@@ -20,7 +20,7 @@ const remove = async (c: Context<AppEnv>, { secret }: DeleteSecret): Promise<voi
   }
   auditSummary({ targets });
   const who = await personName(c.var.db, c.var.session.userId);
-  await changeWithNotice(c, { secret, value: null, kind: "secretDeleted", who });
+  await changeWithNotice(c, { secret, value: null, expiresAt: null, kind: "secretDeleted", who });
 };
 
 export const removeSecret = async (c: Context<AppEnv>, sent: DeleteSecret): Promise<SecretsData> => {

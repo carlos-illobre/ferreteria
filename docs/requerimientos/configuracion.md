@@ -171,6 +171,15 @@ Diseño técnico: [ADR-0057](../adr/0057-preproduccion.md).
     todos los que tienen el permiso), aunque se muestra tal cual.
   - Lo que la aplicación nunca usa (el aviso del despliegue, los secretos de GitHub Actions, la configuración de
     HTTPS) queda fuera de la aplicación.
+- **RF-CF-27** `[SI]` **Aviso antes de que venza una clave** (ADR-0049 §3.7):
+  - «Claves de servicios» muestra el día en que vence la clave de GitHub («Vence el `<fecha>`»), tal como lo dice
+    GitHub. De una que no vence no dice nada.
+  - Quien tiene el permiso de las claves recibe un aviso de «Avisos por permiso» arriba de esa pantalla: uno desde 30
+    días antes, otro desde 7 días antes y otro cuando ya venció. Dicen qué deja de andar y qué hacer. Los días están en
+    `src/shared/security/securityLimits.ts` (RF-CF-17). Al reemplazar o borrar la clave, su aviso se va.
+  - Desde el aviso y desde la fila, «Cómo renovarla» muestra los pasos numerados, con el enlace a GitHub y el botón
+    que abre «Reemplazar». Si ya venció, o no está más en GitHub, los pasos son los de una clave nueva, con el nombre
+    del proyecto. Los mismos pasos están al cargar la primera.
 - **RF-CF-17** `[SI]` **Números de seguridad:** los que ponen en riesgo el acceso o los datos si se debilitan (la
   ventana de la confirmación, la de la prueba reciente para registrar una huella, los límites de los códigos de
   ingreso, los intentos de ingreso, la duración de las sesiones, los tamaños máximos de lo que se recibe, los topes

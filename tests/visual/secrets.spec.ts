@@ -25,6 +25,26 @@ for (const [query, name] of [
   });
 }
 
+// RF-CF-27: the day it expires; near it or past it, its notice and the steps to renew it.
+for (const state of ["year", "expiring", "expired"]) {
+  test(`a key that expires, ${state}`, async ({ page }) => {
+    await openSecrets(page, `?secrets=${state}`);
+    await shot(page, `secrets-${state}`);
+  });
+}
+
+for (const [state, name] of [
+  ["expiring", "secrets-renew"],
+  ["expired", "secrets-renew-new"],
+]) {
+  test(`how to get another, ${state}`, async ({ page }) => {
+    await openSecrets(page, `?secrets=${state}`);
+    await page.getByRole("button", { name: "Cómo renovarla" }).first().click();
+    await page.getByRole("dialog").waitFor();
+    await shot(page, String(name));
+  });
+}
+
 test("load a key", async ({ page }) => {
   await openSecrets(page, "?secrets=missing");
   await page.getByRole("button", { name: "Cargar", exact: true }).click();

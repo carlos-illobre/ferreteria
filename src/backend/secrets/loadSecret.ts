@@ -18,20 +18,32 @@ import { secretShown, secretsOf } from "./secretsOf";
 const targetsOf = (id: SecretId) => [{ kind: "secret", id, name: secretCatalog[id].name }];
 
 // A secret the server already had, also only in its env, is replaced.
-const keep = async (c: Context<AppEnv>, { secret, value }: SaveSecret): Promise<void> => {
+const keep = async (
+  c: Context<AppEnv>,
+  { secret, value }: SaveSecret,
+  expiresAt: string | null,
+): Promise<void> => {
   const wasThere = (await secretShown(c.var.filesDir, secret)).state !== "missing";
   const who = await personName(c.var.db, c.var.session.userId);
-  await changeWithNotice(c, { secret, value, kind: wasThere ? "secretReplaced" : "secretLoaded", who });
+  await changeWithNotice(c, {
+    secret,
+    value,
+    expiresAt,
+    kind: wasThere ? "secretReplaced" : "secretLoaded",
+    who,
+  });
 };
 
 export const loadSecret = async (c: Context<AppEnv>, sent: SaveSecret): Promise<SaveSecretAnswer> => {
   const targets = targetsOf(sent.secret);
-  const refusal = await secretTests[sent.secret](c, sent.value);
+  // RF-CF-27: when it expires, told while it is tested and kept only with it.
+  const told: { expiresAt: string | null } = { expiresAt: null };
+  const refusal = await secretTests[sent.secret](c, sent.value, async (at) => void (told.expiresAt = at));
   if (refusal) {
     auditSummary({ targets, rejected: secretRefusalCodes[refusal] });
     return { isSaved: false, refusal };
   }
   auditSummary({ targets });
-  await secretLock(sent.secret, () => keep(c, sent));
+  await secretLock(sent.secret, () => keep(c, sent, told.expiresAt));
   return { isSaved: true, data: await secretsOf(c) };
 };

@@ -87,6 +87,19 @@
         *Issues*.
    6. **El archivo manda sobre `env`** cuando están los dos: un secreto que se cargó en `env` en una instalación vieja
       sigue andando hasta que se carga desde Administración.
+   7. **Se avisa antes de que venza** (RF-CF-27). GitHub dice el vencimiento de un token en cada respuesta, en el
+      encabezado `GitHub-Authentication-Token-Expiration`
+      ([anuncio de GitHub](https://github.blog/changelog/2021-07-26-expiration-options-for-personal-access-tokens/)).
+      - El servidor guarda esa fecha en la base (`secret_expiry`), nunca el token: al cargarlo, cada vez que le
+        pregunta algo a GitHub y al arrancar (en preproducción no, RF-CF-26). Sin el encabezado no dice nada: el
+        anuncio habla de todos los *personal access tokens*, sin nombrar los *fine-grained*.
+      - La tabla no va en las copias: el token tampoco va, y GitHub vuelve a decir la fecha.
+      - Los avisos son de «Avisos por permiso», en su propio lugar (`secretsExpiry`). Como solo se ven en esa pantalla,
+        cada uno se deja cuando alguien la abre en su etapa, y desde ahí dura `noticeDays`: así no pasa sin que nadie
+        lo vea. La fila muestra siempre el día.
+      - Los pasos para renovar usan «Regenerate token», que da otro token con las mismas propiedades (mismo anuncio).
+        Los de uno nuevo abren GitHub con el nombre, un año y el permiso ya puestos
+        ([parámetros de la dirección](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#pre-filling-fine-grained-personal-access-token-details-using-url-parameters)).
 4. **Grupo 3: ajustes públicos en la base**, sin resguardos de secreto (no lo son): se muestran tal cual.
    `CONTACT_EMAIL` va con el permiso común de su pantalla. `GITHUB_ISSUES_REPO` decide adónde va el poder del token de
    GitHub, así que va en «Claves de servicios», en la fila del token, con el permiso de los secretos y su confirmación.

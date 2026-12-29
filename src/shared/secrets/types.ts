@@ -9,11 +9,19 @@ import type { deleteSecretSchema, saveIssuesRepoSchema, saveSecretSchema } from 
 // (§3.6, «Está en la configuración del servidor»); missing: neither.
 export type SecretState = { state: "loaded"; loadedAt: string } | { state: "server" } | { state: "missing" };
 
-export type SecretShown = { id: SecretId; name: string } & SecretState;
+// RF-CF-27: the instant it expires, as its service told it, and how near it is: soon and last, within the days of
+// securityLimits.secretExpiryNoticeDays; past, it no longer works.
+export interface SecretExpiry {
+  at: string;
+  stage: "far" | "soon" | "last" | "past";
+}
+
+// Without expiry: not known, or it does not expire.
+export type SecretShown = { id: SecretId; name: string; expiry?: SecretExpiry } & SecretState;
 
 // The screen: each secret of the catalogue, in its order; the GitHub project of the requests as it is, or null when not
 // loaded (RF-LP-02, S3 SRV-2: the GitHub token is tested against it, so it goes first; not a secret, it shows); and
-// the notices of the place «secrets».
+// the notices of the places «secrets» and «secretsExpiry».
 export interface SecretsData {
   secrets: SecretShown[];
   issuesRepo: string | null;
