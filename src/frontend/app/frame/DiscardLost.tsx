@@ -1,35 +1,37 @@
-// RF-SC-36: taking out of the device what nobody can read, asked before: it cannot be brought back. Leaving it is the main action.
+// RF-SC-25 RF-SC-36: taking out of the device what will never go in, asked before: it cannot be brought back. Leaving it is the main action.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { offlineSales } from "@domain/Offline/offlineSales";
-import { unreadableTexts } from "@domain/Offline/unreadableTexts";
+import { lostTexts } from "@domain/Offline/lostTexts";
 import { Button, Overlay, OverlayFoot, showFailure } from "@modules/ui-kit/client/ui/index";
+import type { DiscardWhy } from "@shared/offline/types";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 
-export interface DiscardUnreadableProps {
+export interface DiscardLostProps {
   // The ones on the list when it was opened.
   places: IDBValidKey[];
+  why: DiscardWhy;
   onClose: () => void;
 }
 
-const isGone = (places: IDBValidKey[]): Promise<boolean> =>
-  offlineSales.discard(places).then(
+const isGone = (places: IDBValidKey[], why: DiscardWhy): Promise<boolean> =>
+  offlineSales.discard(places, why).then(
     () => true,
     () => false,
   );
 
-const discard = async (places: IDBValidKey[]): Promise<void> => {
-  if (await isGone(places)) return;
-  const { failed, done } = unreadableTexts(places.length);
-  showFailure({ text: failed, retriedText: done, isClosable: true, onRetry: () => isGone(places) });
+const discard = async (places: IDBValidKey[], why: DiscardWhy): Promise<void> => {
+  if (await isGone(places, why)) return;
+  const { failed, done } = lostTexts[why](places.length);
+  showFailure({ text: failed, retriedText: done, isClosable: true, onRetry: () => isGone(places, why) });
 };
 
-export const DiscardUnreadable = ({ places, onClose }: DiscardUnreadableProps): JSX.Element => {
+export const DiscardLost = ({ places, why, onClose }: DiscardLostProps): JSX.Element => {
   const [isBusy, setIsBusy] = useState(false);
-  const texts = unreadableTexts(places.length);
+  const texts = lostTexts[why](places.length);
   const take = (): void => {
     setIsBusy(true);
-    void discard(places).then(onClose);
+    void discard(places, why).then(onClose);
   };
   return (
     <Overlay

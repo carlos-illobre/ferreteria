@@ -8,6 +8,7 @@ beforeEach(() => vi.useFakeTimers({ now: new Date("2026-12-16T12:00:00.000Z") })
 afterEach(() => vi.useRealTimers());
 
 it("RF-SC-11: a cut from the first silence to the next answer; before any answer, too long", () => {
+  expect(serverContact.isUnknown()).toBe(true);
   expect(serverContact.isTooLong(12)).toBe(true);
   serverContact.onSilence();
   expect(serverContact.isCut.value).toBe(true);
@@ -16,6 +17,7 @@ it("RF-SC-11: a cut from the first silence to the next answer; before any answer
   vi.advanceTimersByTime(90 * minute);
   serverContact.onSilence();
   expect(serverContact.now()).toMatchObject({ time: "2026-12-16T16:30:00.000Z", isSure: true });
+  expect(serverContact.isUnknown()).toBe(false);
   expect([serverContact.isTooLong(1), serverContact.isTooLong(2)]).toEqual([true, false]);
 });
 

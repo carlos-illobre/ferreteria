@@ -86,6 +86,7 @@ export const testHost = async (limits = defaultOfflineLimits): Promise<TestHost>
       reviews.push(review);
       return { waits: review.reasons };
     },
+    isAccountGone: async () => false,
     newId: () => crypto.randomUUID(),
     limits,
   };

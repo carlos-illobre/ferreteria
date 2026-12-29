@@ -111,6 +111,10 @@ export const offlineDevice = {
   // limit since its last answer (RF-SC-11): a tab put back days later, or that does not know since when, opens nothing.
   read: async (): Promise<OfflineCopy | null> =>
     offlineSwitch.isOn() && !serverContact.isTooLong(offlineSwitch.hours()) ? opened().catch(never) : null,
+  // Whether this tab still has its key: another sign-in in this browser leaves the others without theirs.
+  check: async (): Promise<void> => {
+    if (offlineSwitch.isOn()) await inTurn(async () => void (await opened())).catch(never);
+  },
   // Also with the function off: what it kept before goes.
   forget: async (): Promise<void> => {
     if (hasOffline()) await forget().catch(never);

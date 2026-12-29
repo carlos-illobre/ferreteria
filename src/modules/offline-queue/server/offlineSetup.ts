@@ -1,5 +1,5 @@
 // What the host brings (ADR-0060 §9): its database, the operations there are and what happens to what waits for a review.
-import type { Transaction } from "kysely";
+import type { Kysely, Transaction } from "kysely";
 import type { OfflineQueueTables } from "./tables";
 
 // The host's database holds the module's tables among its own.
@@ -44,6 +44,8 @@ export interface OfflineSetup<DB extends OfflineQueueTables> {
   kinds: Record<string, OfflineKind<DB>>;
   // In the same transaction that keeps it: the host tells whoever reviews. Its answer goes to the device.
   onReview: (trx: OfflineTrx<DB>, review: InReview) => Promise<unknown>;
+  // Its account was taken away: what waits of it never goes in.
+  isAccountGone: (db: Kysely<DB>, userId: string) => Promise<boolean>;
   newId: (now: Date) => string;
   limits: OfflineLimits;
 }

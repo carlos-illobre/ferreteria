@@ -63,3 +63,9 @@ it("V-2: one that was answered in time is no cut later", async () => {
   await vi.advanceTimersByTimeAsync(20_000);
   expect(serverContact.isCut.value).toBe(false);
 });
+
+it("RF-SC-25 RF-SC-36: how many the person takes out, and why", async () => {
+  const post = vi.spyOn(http, "post").mockResolvedValue({});
+  await offlineRequests.discard(2, "closedAccount");
+  expect(post).toHaveBeenCalledWith("/api/offline/discard", { count: 2, why: "closedAccount" });
+});

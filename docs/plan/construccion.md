@@ -3608,6 +3608,9 @@ graph LR
   - **pantallas:** quien se sienta en ese navegador antes, durante y después; la llave en pestañas duplicadas o restauradas;
     «Salir»; lo que queda en el dispositivo.
   Hallazgos `SRV-n` y `UI-n`, con gravedad y cómo reproducirlos.
+- **Nunca se apaga publicando un build sin `VITE_OFFLINE`:** ese build no manda ni muestra lo que las computadoras ya
+  guardaron, y esas ventas quedarían trabadas sin que nadie lo vea. Se apaga con su preferencia en Configuración, que deja de
+  guardar cosas nuevas y manda lo que hay (RF-SC-03).
 - **Para encenderla,** con la auditoría cerrada: `VITE_OFFLINE=1` en el build publicado, la fecha de Privacidad y el tope
   propio en `pnpm size` (ADR-0060 §9).
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo

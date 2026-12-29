@@ -14,7 +14,7 @@ import { frameAlerts } from "./frameAlerts";
 const hourMs = 60 * 60 * 1000;
 
 // Past the limit the copy opens nothing, and it is the limit that says why.
-const isReadyAt = (limit: LimitPlace): boolean => offlineDevice.isReady.value || limit === "over";
+const isReadyAt = (limit: LimitPlace): boolean => offlineDevice.isReady.value || offlineLimit.isPast(limit);
 
 export const useOfflineNow = (): OfflineNow => {
   const isOn = offlineSwitch.isOn();

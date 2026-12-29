@@ -52,6 +52,11 @@ const listOf = ({ sales }: KeptHere): Pick<OfflineBand, "action"> =>
 
 const cutTexts = ({ isReady, limit, hours, heardAt, until }: OfflineNow): [string, string] => {
   if (!isReady) return ["Sin conexión.", "Lo que estás cargando queda en pantalla."];
+  if (limit === "unknown")
+    return [
+      "Sin internet, y no sabemos desde cuándo.",
+      "Para seguir, compartí un minuto los datos del celular.",
+    ];
   if (limit === "over")
     return [`${hoursGone(hours)} sin internet.`, "Para seguir, compartí un minuto los datos del celular."];
   if (limit === "near")
@@ -106,13 +111,26 @@ const ofEntry = ({ isEntryReady }: OfflineNow): OfflineBand | null =>
       }
     : null;
 
+const neverIn = (count: number): string =>
+  isOne(count) ? "No se va a registrar." : "No se van a registrar.";
+
 const ofUnreadable = ({ kept: { unreadable } }: OfflineNow): OfflineBand | null =>
   unreadable.length === 0
     ? null
     : {
         ...{ tone: "urgent", icon: "circle-alert" },
         head: `${salesText(unreadable.length)} no se ${isOne(unreadable.length) ? "puede" : "pueden"} leer.`,
-        rest: isOne(unreadable.length) ? "No se va a registrar." : "No se van a registrar.",
+        rest: neverIn(unreadable.length),
+        action: { label: "Ver qué pasó", opens: "list" },
+      };
+
+const ofClosedAccount = ({ kept: { closedAccount } }: OfflineNow): OfflineBand | null =>
+  closedAccount.length === 0
+    ? null
+    : {
+        ...{ tone: "urgent", icon: "circle-alert" },
+        head: `${salesText(closedAccount.length)} ${isOne(closedAccount.length) ? "es de una cuenta quitada" : "son de cuentas quitadas"}.`,
+        rest: neverIn(closedAccount.length),
         action: { label: "Ver qué pasó", opens: "list" },
       };
 
@@ -133,12 +151,13 @@ const ofOthers = ({ hasOthers, kept }: OfflineNow): OfflineBand | null =>
   hasOthers && kept.others > 0
     ? {
         ...{ tone: "info", icon: "info" },
-        ...{ head: "Hay cosas sin mandar de otra persona.", rest: "Salen cuando entre en esta compu." },
+        head: "Hay cosas sin mandar de otra persona.",
+        rest: "Salen cuando entre en esta compu. Si ya no tiene cuenta, las saca quien puede «Resolver anomalías».",
       }
     : null;
 
 // The first that has something to say.
-const says = [ofCut, ofSending, ofTold, ofEntry, ofUnreadable, ofStuck, ofOthers];
+const says = [ofCut, ofSending, ofTold, ofEntry, ofUnreadable, ofClosedAccount, ofStuck, ofOthers];
 
 export const offlineBand = (now: OfflineNow): OfflineBand | null => {
   for (const say of says) {

@@ -23,7 +23,7 @@ export const watchLimit = (): (() => void) => {
   let isOver = false;
   const check = (): void => {
     const wasOver = isOver;
-    isOver = offlineLimit.check() === "over" && offlineSwitch.isOn();
+    isOver = offlineLimit.isPast(offlineLimit.check()) && offlineSwitch.isOn();
     if (isOver && !wasOver) openAgain();
   };
   const timer = setInterval(check, everyMs);

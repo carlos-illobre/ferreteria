@@ -82,6 +82,26 @@ describe("a round", () => {
     expect(await rowsOf(device)).toHaveLength(2);
   });
 
+  it("RF-SC-25 RF-SC-36: to whoever may take them out, each one of another person's is asked for, once", async () => {
+    const device = await deviceWith(3);
+    const post = vi.fn(
+      async ({ position }: KeptEntry): Promise<QueueAnswer> =>
+        ({
+          1: { result: "notNow", reason: "otherChecked" },
+          2: { result: "unreadable" },
+          3: { result: "notNow", reason: "closedAccount" },
+        })[position] as QueueAnswer,
+    );
+    const send = senderOf(device, post);
+    expect(await send()).toMatchObject({ hasOthers: true, isRefused: false });
+    expect(await send()).toMatchObject({ hasOthers: true, isRefused: false });
+    expect(post).toHaveBeenCalledTimes(3);
+    await device.keeper.keep(deviceKey("k2"));
+    expect(await device.queue.waiting()).toMatchObject({ others: 1, unreadable: [2], closedAccount: [3] });
+    await device.queue.discard([2, 3]);
+    expect(await device.queue.waiting()).toMatchObject({ others: 1, unreadable: [], closedAccount: [] });
+  });
+
   it("ADR-0060 §5: one that does not open is set aside, kept, and does not go again", async () => {
     const device = await deviceWith(2);
     const post = vi.fn(async ({ position }: KeptEntry): Promise<QueueAnswer> =>

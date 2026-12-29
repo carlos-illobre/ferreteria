@@ -6,12 +6,19 @@ import { answerOfflineLeave, askOfflineLeave, leavingOffline } from "./leavingOf
 const settle = vi.hoisted(() => vi.fn());
 vi.mock("@domain/Offline/offlineSales", () => ({ offlineSales: { settle } }));
 const left = (rest: Partial<Record<keyof KeptHere, unknown>>): void =>
-  void settle.mockResolvedValue({ sales: [], others: 0, unreadable: [], leftBehind: 0, ...rest });
+  void settle.mockResolvedValue({
+    sales: [],
+    others: 0,
+    unreadable: [],
+    closedAccount: [],
+    leftBehind: 0,
+    ...rest,
+  });
 
 afterEach(() => vi.clearAllMocks());
 
 it("with nothing of theirs left, they leave; another person's says nothing", async () => {
-  left({ others: 2 });
+  left({ others: 2, closedAccount: [1] });
   expect(await askOfflineLeave()).toBe(true);
   settle.mockResolvedValue(null);
   expect(await askOfflineLeave()).toBe(true);

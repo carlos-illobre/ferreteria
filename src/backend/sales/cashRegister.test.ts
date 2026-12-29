@@ -73,7 +73,7 @@ describe("closing the cash register (POST /api/sales/close)", () => {
   it("RF-VE-09: everything matched: closed, the counts kept and nothing in Anomalías", async () => {
     const app = await withDay();
     const response = await app.post("close", counted(33_000));
-    expect(await response.json()).toEqual({ time: "12:00", by: "user@example.com", differences: [] });
+    expect(await response.json()).toMatchObject({ time: "12:00", by: "user@example.com", differences: [] });
     const counts = await app.db.selectFrom("cash_count").selectAll().orderBy("payment_method").execute();
     expect(counts.map((row) => [row.payment_method, row.expected_cents, row.counted_cents])).toEqual([
       ["cash", 3_300_000, 3_300_000],

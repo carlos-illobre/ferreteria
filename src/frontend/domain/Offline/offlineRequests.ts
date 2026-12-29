@@ -2,6 +2,7 @@
 import { http } from "@lib/http/http";
 import { HttpError } from "@lib/http/HttpError";
 import type { DeviceKey, QueueAnswer, SealedEntry } from "@modules/offline-queue/shared/types";
+import type { DiscardWhy } from "@shared/offline/types";
 import type { SellScreenData } from "@shared/sell/types";
 import { serverContact } from "./serverContact";
 
@@ -39,9 +40,9 @@ export const offlineRequests = {
   sell: (): Promise<SellScreenData> => http.get("/api/sell/sell"),
   // Each try with its own Idempotency-Key: what makes it one is its place, not a memory of 24 hours.
   send: (entry: SealedEntry): Promise<QueueAnswer | null> => orNoAnswer(post(entry)),
-  // RF-SC-36: it stays in Actividad who took them out, before they go.
-  discard: async (count: number): Promise<void> => {
-    await http.post("/api/offline/discard", { count });
+  // RF-SC-25, RF-SC-36: it stays in Actividad who took them out, before they go.
+  discard: async (count: number, why: DiscardWhy): Promise<void> => {
+    await http.post("/api/offline/discard", { count, why });
   },
   close: async (keyIds: string[]): Promise<void> => {
     await http.post("/api/offline/close", { keyIds });

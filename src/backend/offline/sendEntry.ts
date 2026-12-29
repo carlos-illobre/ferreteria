@@ -15,7 +15,11 @@ const doneSchema = v.object({ doneAt: v.string() });
 export const sendEntry = async (c: Context<AppEnv>, entry: SealedEntry): Promise<QueueAnswer> => {
   const { db, session } = c.var;
   const before = await catalogVersion(db);
-  const answer = await takeEntry(db, offlineSetup, { entry, userId: session.userId, now: c.var.clock() });
+  const answer = await takeEntry(db, offlineSetup, {
+    ...{ entry, userId: session.userId, now: c.var.clock() },
+    // RF-SC-25, RF-SC-36: they may take out another person's that will never go in.
+    mayTakeOut: c.var.permissions.has("anomalies.resolve"),
+  });
   const done = v.safeParse(doneSchema, answer.answer);
   if (!done.success) return answer;
   c.set("actedAt", done.output.doneAt);

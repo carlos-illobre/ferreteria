@@ -36,7 +36,7 @@ export const routes = new Hono<AppEnv>()
   // RF-SC-36: the device asks before it deletes them: only who may, and it stays in Actividad. That something never arrived is
   // known apart, when its key closes.
   .post("/discard", allow("anomalies.resolve"), audit("offline.discarded"), async (c) => {
-    const { count } = await validBody(c, discardSchema);
-    auditSummary({ counts: { unreadable: count } });
+    const { count, why } = await validBody(c, discardSchema);
+    auditSummary({ counts: { [why]: count } });
     return c.json({ count });
   });

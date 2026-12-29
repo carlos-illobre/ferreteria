@@ -7,6 +7,8 @@ export interface Arrival {
   entry: SealedEntry;
   userId: string;
   now: Date;
+  // Whoever sends it may take out of the device what will never go in: they are told of another person's.
+  mayTakeOut?: boolean;
 }
 
 export interface OfflineStep<DB extends OfflineQueueTables> extends Arrival {

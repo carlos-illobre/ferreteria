@@ -1,28 +1,8 @@
 // CU-25 (ADR-0060 §10): what the band says at each moment, word for word as it was approved.
 import { describe, expect, it } from "vitest";
-import type { KeptHere } from "./keptHere";
-import { offlineBand, type OfflineNow } from "./offlineBand";
+import { bandTest } from "./offlineBandFixtures";
 
-const nothing: KeptHere = { sales: [], others: 0, unreadable: [], leftBehind: 0 };
-const kept = (count: number, rest: Partial<KeptHere> = {}): KeptHere => ({
-  ...nothing,
-  sales: Array.from({ length: count }, (_, at) => ({
-    ...{ id: String(at), at: "2026-12-16T13:52:00.000Z", products: 1 },
-    ...{ paymentMethod: "cash" as const, total: 1000 },
-  })),
-  ...rest,
-});
-const quiet: OfflineNow = {
-  ...{ isCut: false, isReady: true, limit: "far", hours: 12, heardAt: "10:40", until: "22:40" },
-  ...{ kept: nothing, sending: null, told: null, isEntryReady: false },
-  ...{ hasOthers: false, isRefused: false, yesterday: "2026-12-15" },
-};
-const says = (now: Partial<OfflineNow>): [string, string, string, string?] | null => {
-  const band = offlineBand({ ...quiet, ...now });
-  if (!band) return null;
-  const said: [string, string, string] = [band.tone, band.head, band.rest];
-  return band.action ? [...said, `${band.action.label} → ${band.action.opens}`] : said;
-};
+const { kept, says } = bandTest;
 const told = { sales: 3, total: 89_000, review: 0, isBack: true, day: "2026-12-16" };
 
 it("with internet and nothing waiting, nothing", () => expect(says({})).toBeNull());
@@ -55,6 +35,14 @@ describe("in a cut", () => {
       { limit: "over" as const },
       [
         ...["urgent", "Pasaron 12 horas sin internet."],
+        "Para seguir, compartí un minuto los datos del celular.",
+      ],
+    ],
+    [
+      "RF-SC-11: without knowing since when, that",
+      { limit: "unknown" as const },
+      [
+        ...["urgent", "Sin internet, y no sabemos desde cuándo."],
         "Para seguir, compartí un minuto los datos del celular.",
       ],
     ],
@@ -114,38 +102,5 @@ describe("back", () => {
   ])("%s", (_, now, said) => {
     // What still waits comes after.
     expect(says({ kept: kept(0, { unreadable: [1] }), ...now })).toEqual(said);
-  });
-});
-
-describe("what still waits", () => {
-  it.each([
-    [
-      "RF-SC-36: one nobody can read",
-      { kept: kept(0, { unreadable: [1] }) },
-      ["urgent", "1 venta no se puede leer.", "No se va a registrar.", "Ver qué pasó → list"],
-    ],
-    [
-      "RF-SC-36: several",
-      { kept: kept(0, { unreadable: [1, 2] }) },
-      ["urgent", "2 ventas no se pueden leer.", "No se van a registrar.", "Ver qué pasó → list"],
-    ],
-    [
-      "RF-SC-17: one the server fails with",
-      { kept: kept(1, { leftBehind: 1 }) },
-      ["urgent", "1 venta no se pudo mandar.", "Sigue guardada en esta compu.", "1 venta guardada → list"],
-    ],
-    [
-      "ADR-0060 §5: the ones it does not take for now",
-      { kept: kept(0, { others: 2 }), isRefused: true },
-      ["urgent", "2 ventas no se pudieron mandar.", "Siguen guardadas en esta compu."],
-    ],
-    [
-      "RF-SC-24: another person's, without how many",
-      { kept: kept(0, { others: 2 }), hasOthers: true, isRefused: true },
-      ["info", "Hay cosas sin mandar de otra persona.", "Salen cuando entre en esta compu."],
-    ],
-    ["with internet, one on its way is not said", { kept: kept(1) }, null],
-  ])("%s", (_, now, said) => {
-    expect(says(now)).toEqual(said);
   });
 });

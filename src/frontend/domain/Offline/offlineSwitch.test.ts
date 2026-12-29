@@ -57,3 +57,9 @@ it("RF-SC-11: far, in its last hour and past it, by the hours of Administración
     ...["Pasaron 5 horas", "Pasó 1 hora", "Pasaron 1,5 horas"],
   ]);
 });
+
+it("RF-SC-11: a tab that never heard the server does not know since when: neither far nor 12 hours", async () => {
+  vi.resetModules();
+  const fresh = await import("./offlineLimit");
+  expect(fresh.offlineLimit.check()).toBe("unknown");
+});
