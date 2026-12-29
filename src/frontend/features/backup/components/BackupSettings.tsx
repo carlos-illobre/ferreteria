@@ -2,6 +2,7 @@
 // discards or saves them, confirming who acts first.
 import type { JSX } from "preact";
 import { Button } from "@modules/ui-kit/client/ui/index";
+import { DiscardButton } from "@domain/DiscardButton/DiscardButton";
 import { countText } from "@modules/es-ar/shared/countText";
 import { backupSettingGroups } from "../backupSettingLooks";
 import { useBackup } from "../useBackup";
@@ -38,9 +39,15 @@ export const SettingsFoot = (): JSX.Element => {
       <span class={`${text.quiet} ${text.grow}`}>
         {count ? countText(count, "cambio sin guardar", { many: "cambios sin guardar" }) : "Sin cambios"}
       </span>
-      <Button variant="plain" isDisabled={!count} data-shortcut="admin.discardBackup" onClick={store.discard}>
+      <DiscardButton
+        variant="plain"
+        isDisabled={!count}
+        data-shortcut="admin.discardBackup"
+        hasChanges={count > 0}
+        onDiscard={store.discard}
+      >
         Descartar
-      </Button>
+      </DiscardButton>
       <Button
         variant="primary"
         isDisabled={!canSave}

@@ -32,8 +32,8 @@ const BackupHelp = (): JSX.Element =>
 const UsualHelp = (): JSX.Element => (
   <Help title="Las copias de seguridad" width={360}>
     <p>
-      El sistema guarda solo una <b>copia de los datos del negocio</b> en el Google Drive del responsable:
-      varias veces por día en el horario del local y una todos los días después de cerrar.
+      El sistema guarda solo una <b>copia de los datos del negocio</b> en Google Drive: varias veces por día
+      en el horario del local y una todos los días después de cerrar.
     </p>
     <p>
       Cada tanto <b>prueba que se puedan restaurar</b>. Restaurar una copia se hace solo por la terminal del

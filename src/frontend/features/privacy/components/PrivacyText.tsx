@@ -88,10 +88,10 @@ const WhereAndHowLong = (): JSX.Element => (
       <li>Antes de cada actualización se guarda una copia en el mismo servidor.</li>
       <li>
         El sistema guarda copias de seguridad de su base de datos (clientes, ventas, precios y demás datos del
-        negocio; sin fotos ni planillas) en el Google Drive del responsable del negocio. Las copias se guardan
-        un tiempo y después se borran solas; una por año se guarda 10 años, por las obligaciones de
-        conservación de registros. Si pedís que se borren tus datos, se borran del sistema; en las copias de
-        seguridad pueden quedar hasta que esas copias venzan.
+        negocio; sin fotos ni planillas) en el Google Drive del negocio. Las copias se guardan un tiempo y
+        después se borran solas; una por año se guarda 10 años, por las obligaciones de conservación de
+        registros. Si pedís que se borren tus datos, se borran del sistema; en las copias de seguridad pueden
+        quedar hasta que esas copias venzan.
       </li>
       <li>Las ventas, los movimientos de stock y los precios se guardan siempre.</li>
       <li>

@@ -1,0 +1,48 @@
+/* The address to authorize: the field and, under it, the whole address and the advice; a long one goes on below. */
+@layer components {
+  .address {
+    min-width: 0;
+  }
+  .said {
+    display: grid;
+    gap: var(--s1);
+    justify-items: start;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--text-2);
+    overflow-wrap: anywhere;
+  }
+  .said:not(:empty) {
+    padding-top: var(--s2);
+  }
+  .said > * {
+    min-width: 0;
+    text-align: left;
+  }
+  .said b {
+    color: var(--ink);
+  }
+  /* On the computer the field shares its row with «Agregar»: what it says goes under both. */
+  @media (min-width: 900px) {
+    .address {
+      display: contents;
+    }
+    .group {
+      flex: 1;
+      min-width: 0;
+    }
+    .said {
+      order: 1;
+      flex-basis: 100%;
+    }
+  }
+  @media (max-width: 899px) {
+    .group {
+      height: 48px;
+    }
+    .advice {
+      min-height: 44px;
+    }
+  }
+}

@@ -89,7 +89,7 @@ describe("onStart: the owner's account keeps the fixed roles", () => {
     ]);
     expect(errors).toEqual([]);
     expect(await notices(db)).toEqual([
-      "Al arrancar, el sistema le dio SuperAdministrador y Administrador a la cuenta del dueño, que todavía no " +
+      "Al arrancar, el sistema le dio SuperAdministrador y Administrador a la cuenta que se eligió al instalar Ferrebress, que todavía no " +
         "entró nunca. Si no lo esperabas, revisá esta lista.",
     ]);
   });
@@ -106,7 +106,7 @@ describe("onStart: the owner's account keeps the fixed roles", () => {
     });
     expect(logged).toEqual(["Ancla: cuenta user-1 (vuelta a autorizar, ya entró): SuperAdministrador dado."]);
     expect(await notices(db)).toEqual([
-      "Al arrancar, el sistema le dio SuperAdministrador a la cuenta del dueño. Si no lo esperabas, revisá esta lista.",
+      "Al arrancar, el sistema le dio SuperAdministrador a la cuenta que se eligió al instalar Ferrebress. Si no lo esperabas, revisá esta lista.",
     ]);
   });
 

@@ -45,12 +45,22 @@ describe("who may sign in", () => {
     expect(api.removeUser).toHaveBeenCalledWith("nuevo@example.com", expect.any(String));
   });
 
-  it("RF-US-01: what is not an address is said and nothing is saved", async () => {
+  it("RF-US-34: without an «@» it is a Gmail account; with one, what was written, even when it looks mistyped", async () => {
     const store = await loaded();
-    expect(store.addUser("juan")).toBe(false);
-    expect(lastToast()?.text).toBe("Escribí un correo completo");
-    expect(api.addUser).not.toHaveBeenCalled();
+    expect(store.addUser(" usuario8 ")).toBe(true);
+    expect(store.addUser("usuario9@gmial.com")).toBe(true);
+    expect(emails(store).slice(-2)).toEqual(["usuario8@gmail.com", "usuario9@gmial.com"]);
   });
+
+  it.each(["", "usuario8@", "usuario 8"])(
+    "RF-US-01: «%s», no address, is said and nothing is saved",
+    async (typed) => {
+      const store = await loaded();
+      expect(store.addUser(typed)).toBe(false);
+      expect(lastToast()?.text).toBe("Escribí un correo completo");
+      expect(api.addUser).not.toHaveBeenCalled();
+    },
+  );
 
   it("RF-US-01: an account already listed is not added twice", async () => {
     const store = await loaded();

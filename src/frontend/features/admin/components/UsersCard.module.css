@@ -6,10 +6,8 @@
   .add {
     padding: var(--s4) var(--s5);
     display: flex;
-    gap: var(--s2);
-  }
-  .add > :first-child {
-    flex: 1;
+    flex-wrap: wrap;
+    column-gap: var(--s2);
   }
   .list {
     border: 0;

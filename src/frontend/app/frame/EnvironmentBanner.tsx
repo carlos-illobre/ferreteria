@@ -44,8 +44,8 @@ export const EnvironmentBanner = (): JSX.Element | null => {
         }
         computer={
           <>
-            <b>Atención:</b> no se sabe si esta es la del negocio o una copia para probar. Avisale al
-            responsable.
+            <b>Atención:</b> no se sabe si esta es la del negocio o una copia para probar. Avisale a un
+            SuperAdministrador.
           </>
         }
       />

@@ -123,8 +123,8 @@
   da un rol fijo a otra cuenta: sin el ajuste, si nadie tiene SuperAdministrador, el servidor lo registra como error.
   Cuando le da un rol fijo a una cuenta que no lo tenía, el registro del servidor dice qué cuenta (sin el correo) y
   cada SuperAdministrador ve en Administración, arriba de «Quién puede entrar», un aviso por permiso sin el correo
-  («Al arrancar, el sistema le dio SuperAdministrador a la cuenta del dueño. Si no lo esperabas, revisá esta
-  lista.»), con la fecha, durante unos días (7 al empezar; ADR-0047 §9). Al actualizar un sistema que ya tenía
+  («Al arrancar, el sistema le dio SuperAdministrador a la cuenta que se eligió al instalar Ferrebress. Si no
+  lo esperabas, revisá esta lista.»), con la fecha, durante unos días (7 al empezar; ADR-0047 §9). Al actualizar un sistema que ya tenía
   correos, los demás quedan sin roles. Un correo nuevo se autoriza sin roles.
 - **RF-US-22** `[OK]` **Lo que no se puede, no se ve.** El menú muestra solo las pantallas que la persona puede
   abrir, y en cada pantalla no aparecen las acciones que no puede hacer. Si llega a una pantalla que no puede abrir
@@ -189,6 +189,21 @@
   de nuevo con Google y vuelve a lo que estaba haciendo (la pantalla del cambio, o leer el código de la compu).
 
   Paso a paso: [`deploy/oracle/README.md`](../../deploy/oracle/README.md#recuperar-el-superadministrador).
+
+- **RF-US-34** `[SI]` **«@gmail.com» no se escribe a mano.** Al autorizar un correo, el campo ya termina en
+  «@gmail.com» y la persona escribe solo lo que va antes: «usuario1» autoriza a usuario1@gmail.com.
+  - **Otra dirección:** al escribir o pegar una «@», el final fijo se va y la dirección es la escrita (también entran
+    cuentas de Google con dominio propio); al borrar la «@», vuelve. Pegar una dirección entera no duplica el final.
+  - **Antes de agregar se lee la dirección entera:** «Se va a autorizar a usuario1@gmail.com», completa aunque sea
+    larga, también con un lector de pantalla.
+  - **Consejo:** si lo escrito después de la «@» parece un dominio común mal tipeado (gmial.com, gmail.con,
+    hotmial.com), aparece «¿Quisiste decir usuario1@gmail.com?», que al tocarlo corrige la dirección. Es solo un
+    consejo: no frena ni agrega pasos, y «Agregar» agrega lo escrito. De un dominio poco común que puede existir (el de
+    un negocio, gmx.com, ymail.com, mail.com) no dice nada. No consulta a ningún servicio.
+- **RF-US-35** `[SI]` **Quitar el acceso pregunta antes.** Una ventana nombra la dirección entera y dice qué pasa: esa
+  persona ya no puede entrar y se le cierra lo que tenga abierto; lo que hizo queda guardado. Ofrece «Volver», donde
+  empieza el cursor, y «Quitar el acceso»; Esc la cierra sin cambiar nada. Si el cambio pide confirmar quién lo hace
+  (RF-US-29), eso viene después, como siempre, sin otra pregunta.
 
 **Recomendación (el sistema no la exige):** tener al menos **dos cuentas con SuperAdministrador**. Con el ancla
 (RF-US-30) es menos grave perder una, pero recuperarla pide entrar al servidor y reiniciarlo; con dos, la otra

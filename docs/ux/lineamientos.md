@@ -118,8 +118,8 @@
   con «Este dispositivo necesita conexión una vez para empezar.» y «Reintentar»; vuelve a preguntar solo al volver la
   conexión y al volver a la pestaña.
 - **[OK]** Un servidor que no sabe su ambiente (falta o está mal escrito) tiene su propia franja, en tono urgente: en
-  la compu «Atención: no se sabe si esta es la del negocio o una copia para probar. Avisale al responsable.»; en el
-  celular, «Atención: no se sabe si es la del negocio».
+  la compu «Atención: no se sabe si esta es la del negocio o una copia para probar. Avisale a un SuperAdministrador.»;
+  en el celular, «Atención: no se sabe si es la del negocio».
 - **[OK]** Las franjas quedan siempre a la vista: las fichas a pantalla completa del celular, el panel lateral de la
   compu y el aviso «Se cerró la sesión» empiezan debajo de ellas. Ese aviso dice además «Es la preproducción: una
   copia para probar.».
