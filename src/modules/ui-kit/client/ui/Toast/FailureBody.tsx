@@ -72,6 +72,10 @@ const Buttons = ({
   );
 };
 
+// S11 NEW-20: one that may have been saved does not say it was not.
+const textOf = ({ text, failure }: FailureBodyProps): string =>
+  failure.isUnsure?.() ? toastSettings.unsureText({ text, kind: failure.kind }) : text;
+
 export const FailureBody = (props: FailureBodyProps): JSX.Element => {
   const { step, tries, retry } = useRetry(props);
   if (step === "saved")
@@ -88,7 +92,7 @@ export const FailureBody = (props: FailureBodyProps): JSX.Element => {
       <span key={tries} class={styles.failBadge}>
         <Icon name="cloud-off" size="s" />
       </span>
-      <span class={styles.text}>{props.text}</span>
+      <span class={styles.text}>{textOf(props)}</span>
       <Buttons props={props} isRetrying={step === "retrying"} retry={retry} />
     </>
   );
