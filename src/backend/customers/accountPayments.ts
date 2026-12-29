@@ -1,7 +1,8 @@
-// CU-14, RF-CC-03, RF-CC-05: the payments to the accounts, newest first, each with what it paid off: the purchases
-// it touched, oldest first, whether one of them is still owed in part, and what was given back of it (RF-VE-08).
+// CU-14, RF-CC-03, RF-CC-05: the payments to a customer's account, newest first, each with what it paid off: the
+// purchases it touched, oldest first, whether one of them is still owed in part, and what was given back of it (RF-VE-08).
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
+import { groupBy } from "@shared/arrays/groupBy";
 import { sumBy } from "@shared/arrays/sumBy";
 import { coveredText } from "@shared/customers/coveredText";
 import type { AccountPayment } from "@shared/customers/types";
@@ -10,37 +11,33 @@ import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 
 type Db = Kysely<Database>;
 
-export interface PaymentOf extends AccountPayment {
-  customerId: string;
-  // The business day it was paid.
-  day: string;
-}
-
-const paymentsOf = (db: Db, customerId: string | null) =>
+const paymentsOf = (db: Db, customerId: string) =>
   db
     .selectFrom("account_payment")
-    .selectAll()
-    .$if(customerId !== null, (query) => query.where("customer_id", "=", customerId))
+    .select(["id", "day", "amount_cents", "payment_method"])
+    .where("customer_id", "=", customerId)
     .orderBy("created_at", "desc")
     .orderBy("id", "desc")
     .execute();
 
-const imputationsOf = (db: Db, paymentIds: string[]) =>
+const imputationsOf = (db: Db, customerId: string) =>
   db
-    .selectFrom("account_imputation")
-    .innerJoin("sale", "sale.id", "account_imputation.sale_id")
-    .select(["account_imputation.payment_id", "account_imputation.is_settled", "sale.day"])
-    .where("account_imputation.payment_id", "in", paymentIds)
+    .selectFrom("account_payment as payment")
+    .innerJoin("account_imputation as part", "part.payment_id", "payment.id")
+    .innerJoin("sale", "sale.id", "part.sale_id")
+    .select(["part.payment_id", "part.is_settled", "sale.day"])
+    .where("payment.customer_id", "=", customerId)
     .orderBy("sale.day")
     .orderBy("sale.created_at")
     .execute();
 
-const refundsOf = (db: Db, paymentIds: string[]) =>
+const refundsOf = (db: Db, customerId: string) =>
   db
-    .selectFrom("account_refund")
-    .select(["payment_id", "day", "amount_cents"])
-    .where("payment_id", "in", paymentIds)
-    .orderBy("created_at")
+    .selectFrom("account_payment as payment")
+    .innerJoin("account_refund as back", "back.payment_id", "payment.id")
+    .select(["back.payment_id", "back.day", "back.amount_cents"])
+    .where("payment.customer_id", "=", customerId)
+    .orderBy("back.created_at")
     .execute();
 
 type RefundRow = Awaited<ReturnType<typeof refundsOf>>[number];
@@ -65,19 +62,24 @@ const coveredOf = (imputations: ImputationRow[]): string =>
     imputations.some(({ is_settled }) => is_settled === 0),
   );
 
-export const accountPayments = async (db: Db, customerId: string | null): Promise<PaymentOf[]> => {
-  const payments = await paymentsOf(db, customerId);
-  if (!payments.length) return [];
-  const ids = payments.map(({ id }) => id);
-  const [imputations, refunds] = await Promise.all([imputationsOf(db, ids), refundsOf(db, ids)]);
+// Put together once: going over them all for each payment holds the server for seconds (RNF-20).
+const byPayment = <Row extends { payment_id: string }>(rows: Row[]): ((paymentId: string) => Row[]) => {
+  const groups = groupBy(rows, ({ payment_id }) => payment_id);
+  return (paymentId) => groups.get(paymentId) ?? [];
+};
+
+export const accountPayments = async (db: Db, customerId: string): Promise<AccountPayment[]> => {
+  const [payments, imputations, refunds] = await Promise.all([
+    paymentsOf(db, customerId),
+    imputationsOf(db, customerId),
+    refundsOf(db, customerId),
+  ]);
+  const imputationsOfPayment = byPayment(imputations);
+  const refundsOfPayment = byPayment(refunds);
   return payments.map((payment) => ({
-    customerId: payment.customer_id,
-    day: payment.day,
     date: dayMonth(payment.day),
     amount: payment.amount_cents / 100,
     method: payment.payment_method,
-    covered:
-      coveredOf(imputations.filter(({ payment_id }) => payment_id === payment.id)) +
-      refundText(refunds.filter(({ payment_id }) => payment_id === payment.id)),
+    covered: coveredOf(imputationsOfPayment(payment.id)) + refundText(refundsOfPayment(payment.id)),
   }));
 };
