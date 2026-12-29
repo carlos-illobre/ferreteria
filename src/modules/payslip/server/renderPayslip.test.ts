@@ -1,7 +1,7 @@
 // RF-RS-07 RF-RS-32 to RF-RS-35 ADR-0061 §5: the receipt's PDF draws exactly what was approved, and still fits when there is more to say.
 import { describe, expect, it, vi } from "vitest";
 import { amountInWords } from "../shared/amountInWords";
-import { approved, issued, streamsOf, withRows } from "./payslipFixtures";
+import { approved, inTwoSheets, issued, streamsOf, withRows } from "./payslipFixtures";
 import type { PayslipSheet } from "./payslipSheet";
 import { type PrintOptions, renderPayslip } from "./renderPayslip";
 
@@ -29,12 +29,12 @@ const overlapsIn = (pdf: Buffer): number =>
     .flatMap((all) => all.filter(({ y, size }, at) => at > 0 && Number(all[at - 1]?.y) - y < size)).length;
 
 describe("renderPayslip", () => {
-  it.each(approved)(
+  it.each([...approved, inTwoSheets])(
     "RF-RS-32 RF-RS-35: «$name» draws, stroke by stroke, the approved file",
     async (one) => {
       const pdf = await renderPayslip(one.sheet, one.options);
       expect(streamsOf(pdf)).toEqual(streamsOf(one.file));
-      expect(sheetsIn(pdf)).toBe(one.options.copies.length);
+      expect(sheetsIn(pdf)).toBe(sheetsIn(one.file));
     },
     30_000,
   );

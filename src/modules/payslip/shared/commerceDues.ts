@@ -34,7 +34,7 @@ const takenOf = (choices: CountingChoices): Due[] => [
   // LCT art. 92 ter 4: part time pays health as a full-time worker of the same category. What the employee pays has a
   // greatest base too (ARCA, guide 18 of the Libro de Sueldos Digital, base 4); what the business pays, not.
   {
-    ...{ id: "health", name: "Obra social", group: "health", isOnGross: true, isByLaw: true },
+    ...{ id: "health", name: "Obra social (OSECAC)", group: "health", isOnGross: true, isByLaw: true },
     form: { type: "percent", rate: "healthRate", rules: { ...capOf(choices), isLeastFullTime: true } },
   },
   {

@@ -65,13 +65,15 @@ src/modules/payslip/
 - **De en mano a bruto:** búsqueda por mitades sobre `calculate`, y después los centavos vecinos.
 
 ### 3. Lo que completa el contador
-- Una tabla de valores: de quién es (convenio, comercio o empleado), qué es, desde qué mes, el valor, `proposed` o
-  `confirmed`, quién y cuándo, y la fuente.
-- **Las propuestas salen del paquete del convenio** y se escriben al cargar el empleado o el comercio.
-- **«Lo que falta completar» se calcula** de esa tabla y de lo que piden los conceptos. No se guarda: no puede quedar
-  distinta.
-- Un cambio agrega una fila. Desde un mes con recibo emitido se rechaza.
-- **La escala** es del convenio, con todos sus meses, y se confirma entera. Sin escala para el mes, falta (RF-RS-22).
+- Una tabla de datos (`payslip_setting`): de quién es (convenio, comercio o empleado), qué es, desde y hasta qué mes, el valor, la
+  fuente, quién y cuándo. **Solo guarda lo confirmado, y solo se agregan filas:** un cambio no toca lo que leyó un mes anterior.
+- **Las propuestas no se guardan:** se calculan con el paquete del convenio y lo que ya se sabe. Confirmar guarda lo que la persona
+  vio. Así una propuesta nunca queda vieja.
+- **«Lo que falta completar» se calcula** de esa tabla, de las propuestas y de lo que pide cada caso. No se guarda: no puede quedar
+  distinta. Con un solo dato sin confirmar, `requireSettled` rechaza aprobar y emitir.
+- Desde un mes con recibo emitido se rechaza el cambio.
+- **La escala** es del convenio, con todos sus meses, y se confirma entera (`payslip_scale`). Sin escala para el mes, falta (RF-RS-22).
+- **La hoja se escribe desde los renglones calculados** (`sheetOf`): nadie vuelve a tipear una base ni un importe.
 
 ### 4. Estados
 - `draft` → `review` → `approved` → `issued` → `voided`. Cambiar algo desde `review` en adelante, antes de emitir, vuelve a
@@ -85,7 +87,8 @@ src/modules/payslip/
 ### 5. PDF
 - Una hoja A4 según el Anexo III del Decreto 407/2026, más el neto en letras y las dos firmas. **Imprimir** saca dos hojas con
   el mismo contenido: «Original, para firmar» y «Copia para el empleado».
-- **El aspecto está aprobado:** emitido (sus dos hojas), borrador y anulado, en
+- **El aspecto está aprobado por el responsable:** emitido (sus dos copias), borrador, anulado y con muchos renglones, en dos
+  hojas. Las dos sumas no remunerativas van con sus nombres oficiales, en seis renglones, y el gráfico, con dos decimales. Está en
   [referencias/recibo-de-sueldo](../ux/referencias/recibo-de-sueldo/recibo-emitido.pdf), con datos inventados. La prueba
   compara con ellos trazo por trazo; un cambio se muestra antes.
 - El modelo lleva versión. Un recibo viejo muestra **su** PDF guardado, no uno nuevo.

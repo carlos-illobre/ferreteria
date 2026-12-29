@@ -1,0 +1,34 @@
+// The tables of the payslip module (ADR-0061 §3, ADR-0022 §6) against the database the app's migrator leaves.
+import { expect, it } from "vitest";
+import type { PayslipTables } from "@modules/payslip/server/tables";
+import { columnKinds, type ColumnKinds } from "../columnKinds";
+
+const written = { version: "integer", updated_at: "text", updated_by: "text" } as const;
+const saved = { content: "text", saved_at: "text", saved_by: "text", version: "integer" } as const;
+
+const expected: ColumnKinds<PayslipTables> = {
+  payslip_business: {
+    ...{
+      id: "text",
+      legal_name: "text",
+      trade_name: "text null",
+      tax_id: "text",
+      address: "text",
+      logo: "text null",
+    },
+    ...written,
+  },
+  payslip_employee: {
+    ...{ id: "text", business_id: "text", file: "text", name: "text", tax_id: "text" },
+    ...{ started_on: "text", left_on: "text null", email: "text null", ...written },
+  },
+  payslip_setting: {
+    ...{ owner_id: "text", setting: "text", from_month: "text", until_month: "text null", source: "text" },
+    ...saved,
+  },
+  payslip_scale: saved,
+};
+
+it("ADR-0022 §6: the tables of the receipts match the database the migrations leave", async () => {
+  expect(await columnKinds(Object.keys(expected))).toEqual(expected);
+});
