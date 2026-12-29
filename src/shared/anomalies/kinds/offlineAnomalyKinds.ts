@@ -13,7 +13,13 @@ export const offlineAnomalyKinds = {
   offlineForReview: declareKind({
     ...businessKind,
     id: "offlineForReview",
-    data: v.object({ reviewId: v.string(), reasons: v.array(v.string()) }),
+    data: v.object({
+      reviewId: v.string(),
+      reasons: v.array(v.string()),
+      doneAt: v.string(),
+      // What was sold, one line each, as text.
+      facts: v.array(v.tuple([v.string(), v.string()])),
+    }),
     title: "Venta sin internet para revisar",
     text: () => "No se pudo registrar sola",
   }),
@@ -33,11 +39,19 @@ export const offlineAnomalyKinds = {
     title: "Ventas sin internet con la hora sin confirmar",
     text: () => "La hora es la que dijo el dispositivo",
   }),
-  // The surcharge or the rounding changed before it arrived: recorded with what was charged.
+  // The total or the surcharge are not today's: recorded with what was charged.
   offlineTotal: declareKind({
     ...businessKind,
     id: "offlineTotal",
-    data: v.object({ charged: v.number(), expected: v.number() }),
+    data: v.object({
+      charged: v.number(),
+      expected: v.number(),
+      // In %, the one it was charged with and today's.
+      surcharge: v.number(),
+      surchargeToday: v.number(),
+      // Whether a change of the surcharge or the rounding explains it.
+      isExplained: v.boolean(),
+    }),
     title: "Venta sin internet con otro total",
     text: ({ charged, expected }) => `Se cobró ${formatMoney(charged)}, hoy sería ${formatMoney(expected)}`,
   }),

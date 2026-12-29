@@ -1,6 +1,7 @@
 // ADR-0060 §5 (RF-SC-16): someone decides about an operation kept for review: record it anyway, which checks everything again
-// but what they accept, every reason it was kept for; or leave it out. Once.
-import type { Kysely } from "kysely";
+// but what they accept, every reason it was kept for; or leave it out. Once. Inside the host's transaction, so it goes
+// with what the host writes; what still stops it is thrown (ForReview): the host undoes everything and keepReviewOpen
+// tells the rest.
 import type { Operation } from "../shared/types";
 import { ForReview } from "./forReview";
 import { isRecordable } from "./isRecordable";
@@ -14,10 +15,6 @@ export interface Decision {
   isRecorded: boolean;
   now: Date;
 }
-
-// answer: decided, with what its kind answered (null: left out). reasons: it cannot be recorded, for all of these, and it
-// is still open.
-export type Decided = { answer: unknown } | { reasons: string[] };
 
 type ReviewRow = OfflineQueueTables["offline_review"];
 
@@ -39,58 +36,28 @@ const recordIt = async <DB extends OfflineQueueTables>(
   });
 };
 
-const decide = <DB extends OfflineQueueTables>(
-  db: Kysely<DB>,
-  setup: OfflineSetup<DB>,
-  { id, isRecorded, now }: Decision,
-): Promise<Decided | undefined> =>
-  db.transaction().execute(async (trx) => {
-    const row = await ownTables(trx)
-      .updateTable("offline_review")
-      .set({ decided_at: now.toISOString(), decision: isRecorded ? "recorded" : "discarded" })
-      .where("id", "=", id)
-      .where("decided_at", "is", null)
-      .returningAll()
-      .executeTakeFirst();
-    if (!row) return undefined;
-    return { answer: isRecorded ? await recordIt(trx, setup, { row, now }) : null };
-  });
-
-// What stops it now that did not before is accepted with the rest the next time.
-const keepOpen = async <DB extends OfflineQueueTables>(
-  db: Kysely<DB>,
-  id: string,
-  found: string[],
-): Promise<Decided | undefined> =>
-  ownTables(db)
-    .transaction()
-    .execute(async (trx) => {
-      const row = await trx
-        .selectFrom("offline_review")
-        .selectAll()
-        .where("id", "=", id)
-        .where("decided_at", "is", null)
-        .executeTakeFirst();
-      if (!row) return undefined;
-      const reasons = [...new Set([...reasonsOf(row), ...found])];
-      await trx
-        .updateTable("offline_review")
-        .set({ reasons: JSON.stringify(reasons) })
-        .where("id", "=", id)
-        .execute();
-      return { reasons };
-    });
+export interface Decided {
+  // What its kind answered; null: left out.
+  answer: unknown;
+  // Who made it, and when.
+  userId: string;
+  doneAt: string;
+}
 
 // undefined when somebody decided before (or there is no such review).
 export const decideReview = async <DB extends OfflineQueueTables>(
-  db: Kysely<DB>,
+  trx: OfflineTrx<DB>,
   setup: OfflineSetup<DB>,
-  decision: Decision,
+  { id, isRecorded, now }: Decision,
 ): Promise<Decided | undefined> => {
-  try {
-    return await decide(db, setup, decision);
-  } catch (error) {
-    if (!(error instanceof ForReview)) throw error;
-    return keepOpen(db, decision.id, error.reasons);
-  }
+  const row = await ownTables(trx)
+    .updateTable("offline_review")
+    .set({ decided_at: now.toISOString(), decision: isRecorded ? "recorded" : "discarded" })
+    .where("id", "=", id)
+    .where("decided_at", "is", null)
+    .returningAll()
+    .executeTakeFirst();
+  if (!row) return undefined;
+  const answer = isRecorded ? await recordIt(trx, setup, { row, now }) : null;
+  return { answer, userId: row.user_id, doneAt: row.done_at };
 };
