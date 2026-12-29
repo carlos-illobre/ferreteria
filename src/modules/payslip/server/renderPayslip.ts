@@ -45,7 +45,7 @@ const createDocument = (
   return doc;
 };
 
-// One copy: its only sheet, or two with the same heading, the second one with the pay, the net and the signatures.
+// One copy: its only sheet, or two with the same heading and signatures: what the business pays, and the pay with the net.
 const drawCopy = (
   doc: PDFKit.PDFDocument,
   payslip: PayslipSheet,
@@ -66,7 +66,9 @@ const drawCopy = (
     });
     return;
   }
-  drawSheet(`${asked.copy} · Hoja 1 de 2`, (pen, top) => drawCostRows(pen, payslip, top));
+  drawSheet(`${asked.copy} · Hoja 1 de 2`, (pen, top) => {
+    drawFoot(pen, drawCostRows(pen, payslip, top), payslip);
+  });
   drawSheet(`${asked.copy} · Hoja 2 de 2`, (pen, top) => {
     drawEnd(pen, drawPayRows(pen, payslip, top));
   });

@@ -37,7 +37,10 @@ describe("facts that cannot be true", () => {
     ],
     ["news", { month: "2027-02", news: { extraMinutes50: 40_321 } }],
     ["news", { employment: { leftOn: "2026-12-02" }, news: { holidays: 3 } }],
-    // Five weeks at most, of 24 hours up to the 48.
+    // December 2026 touches five weeks, of 24 hours up to the 48; May 2027, six, of 4 hours up to the 48.
+    ["news", { month: "2027-05", employment: { hours: 44 }, news: { minutesAboveDay: 1_441 } }],
+    // Two days of the same week.
+    ["news", { employment: { hours: 44, startedOn: "2026-12-30" }, news: { minutesAboveDay: 241 } }],
     ["news", { employment: { hours: 24 }, news: { minutesAboveDay: 7_201 } }],
     ["values", { values: { basic: inventedValue(-100) } }],
     ["values", { values: { basic: inventedValue(10_000_000_001) } }],
@@ -67,8 +70,16 @@ describe("facts that cannot be true", () => {
       { corrections: { union: 0 } },
       { employment: { startedOn: "2026-12-31" }, news: { holidays: 1 } },
       { news: { holidays: 1, absences: 30 } },
+      { month: "2027-05", employment: { hours: 44 }, news: { minutesAboveDay: 1_440 } },
+      { employment: { hours: 44, startedOn: "2026-12-30" }, news: { minutesAboveDay: 240 } },
+      // From a Sunday to a Monday: two weeks.
+      {
+        employment: { hours: 44, startedOn: "2026-12-27", leftOn: "2026-12-28" },
+        news: { minutesAboveDay: 480 },
+      },
     ];
-    expect(edges.map(problemsOf)).toEqual(edges.map(() => null));
+    // A month with a value missing has no lines either, but nothing in it is impossible.
+    expect(edges.flatMap((asked) => problemsOf(asked) ?? [])).toEqual([]);
   });
 
   it("RF-RS-65: a net under zero is said", () => {

@@ -26,21 +26,24 @@ const daysOf = ({ month, employment, partialMonth }: MonthFacts): number =>
 const areHours = ({ employment: { hours, fullWeek } }: MonthFacts): boolean =>
   isCount(fullWeek * 2, 96) && isCount(hours * 2, fullWeek * 2) && hours > 0;
 
-// The calendar's days between the first and the last one worked.
-const calendarDays = ({ month, employment }: MonthFacts): number => {
+// The calendar's days between the first and the last one worked, and the weeks, from Monday to Sunday, they touch.
+const calendarOf = ({ month, employment }: MonthFacts): { days: number; weeks: number } => {
   const [first, last] = [`${month}-01`, lastDayOf(month)];
   const { startedOn, leftOn } = employment;
-  const until = leftOn !== null && leftOn < last ? leftOn : last;
-  return dayOf(until) - dayOf(startedOn > first ? startedOn : first) + 1;
+  const from = startedOn > first ? startedOn : first;
+  const days = dayOf(leftOn !== null && leftOn < last ? leftOn : last) - dayOf(from) + 1;
+  const sinceMonday = (new Date(`${from}T00:00:00Z`).getUTCDay() + 6) % 7;
+  return { days, weeks: Math.ceil((sinceMonday + days) / 7) };
 };
 
 const areMinutes = (facts: MonthFacts): boolean => {
   const { extraMinutes50, extraMinutes100, minutesAboveDay } = facts.news;
   const { hours, fullWeek } = facts.employment;
-  const [days, minutes] = [calendarDays(facts), [extraMinutes50, extraMinutes100, minutesAboveDay]];
+  const { days, weeks } = calendarOf(facts);
+  const minutes = [extraMinutes50, extraMinutes100, minutesAboveDay];
   const most = days * 24 * 60;
-  // Up to the full week, in as many weeks as those days touch: someone full time has none.
-  const mostAboveDay = (fullWeek - hours) * 60 * Math.ceil(days / 7);
+  // Up to the full week, in each of its weeks: someone full time has none.
+  const mostAboveDay = (fullWeek - hours) * 60 * weeks;
   const sum = minutes.reduce((all, one) => all + one, 0);
   return (
     minutes.every((one) => isCount(one, most)) &&
@@ -52,7 +55,7 @@ const areMinutes = (facts: MonthFacts): boolean => {
 // A day is worked, a holiday or missed, only one of them.
 const areHolidays = (facts: MonthFacts): boolean => {
   const { holidays, holidaysOff, absences } = facts.news;
-  const days = calendarDays(facts);
+  const { days } = calendarOf(facts);
   const areCounts = [holidays, holidaysOff].every((one) => isCount(one, days));
   const isAny = holidays + holidaysOff > 0;
   return areCounts && (!isAny || holidays + holidaysOff + absences <= days);

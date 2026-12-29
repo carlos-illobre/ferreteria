@@ -91,7 +91,7 @@ src/modules/payslip/
 - El modelo lleva versión. Un recibo viejo muestra **su** PDF guardado, no uno nuevo.
 - **Letra Manrope en TTF** dentro del módulo (OFL). En WOFF2 el texto sale invisible en algunos lectores.
 - **Nada se corta:** un texto largo se achica o sigue en otra línea. Con muchos renglones baja un poco su alto; con más, el
-  recibo sigue en una segunda hoja con el mismo encabezado. Si ni así entran, se rechaza.
+  recibo sigue en una segunda hoja con el mismo encabezado, y las dos llevan el lugar para las dos firmas. Si ni así entran, se rechaza.
 - **Se revisa antes de dibujar:** los renglones suman los totales, los rubros y el neto dan el costo, el texto en letras es el del
   neto y el neto no es negativo. Si no, no hay PDF.
 - Con la hora fija, dos corridas dan el mismo archivo: así se compara en las pruebas.

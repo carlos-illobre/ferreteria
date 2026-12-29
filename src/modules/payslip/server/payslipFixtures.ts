@@ -2,8 +2,9 @@
 // invented business, and what is inside a PDF.
 import { readFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
+import { amountInWords } from "../shared/amountInWords";
 import sheets from "./approvedSheets.json";
-import type { PayslipSheet } from "./payslipSheet";
+import type { PayslipSheet, SheetRow } from "./payslipSheet";
 import type { PrintOptions } from "./renderPayslip";
 
 const fileAt = (path: string): Buffer => readFileSync(new URL(path, import.meta.url));
@@ -48,4 +49,24 @@ export const streamsOf = (pdf: Buffer): string[] => {
     const isPacked = found[0].includes("FlateDecode") && !found[0].includes("/Predictor");
     return (isPacked ? inflateSync(bytes) : bytes).toString("latin1");
   });
+};
+
+const rows = (count: number, name: string): SheetRow[] =>
+  Array.from({ length: count }, (_, at) => ({
+    name: `${name} ${at}`,
+    unit: "1",
+    base: 100,
+    cents: 10_000_000,
+  }));
+// The approved receipt with other lines of pay, and its sums as they should be.
+export const withRows = (count: number, name = "Concepto"): Partial<PayslipSheet> => {
+  const { totals, rows: usual } = issued.sheet;
+  const taxable = count * 10_000_000;
+  const gross = taxable + totals.nonTaxable;
+  const net = gross - totals.deductions;
+  return {
+    rows: { ...usual, taxable: rows(count, name) },
+    totals: { ...totals, taxable, gross, net, cost: gross + totals.employer },
+    netInWords: net < 0 ? "" : amountInWords(net),
+  };
 };

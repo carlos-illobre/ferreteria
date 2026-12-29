@@ -152,7 +152,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   empleado («Recibí copia fiel de este recibo»). Más la fecha de pago y la del último depósito de aportes, con su
   período y banco.
 - **RF-RS-34** `[SI]` **PDF en A4, igual siempre y en todos los dispositivos,** con logo, letra incluida y acentos. Una
-  hoja por recibo, o dos con el mismo encabezado si tiene muchos renglones; al imprimir salen dos copias (RF-RS-41). Los
+  hoja por recibo, o dos si tiene muchos renglones, cada una con el encabezado y el lugar para las firmas; al imprimir salen dos copias (RF-RS-41). Los
   porcentajes del gráfico suman 100 exacto.
 - **RF-RS-35** `[OK]` Un borrador en PDF dice «Borrador, sin valor» cruzado en la hoja.
 

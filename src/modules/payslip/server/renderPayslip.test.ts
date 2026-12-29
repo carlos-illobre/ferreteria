@@ -1,8 +1,8 @@
 // RF-RS-07 RF-RS-32 to RF-RS-35 ADR-0061 §5: the receipt's PDF draws exactly what was approved, and still fits when there is more to say.
 import { describe, expect, it, vi } from "vitest";
 import { amountInWords } from "../shared/amountInWords";
-import { approved, issued, streamsOf } from "./payslipFixtures";
-import type { PayslipSheet, SheetRow } from "./payslipSheet";
+import { approved, issued, streamsOf, withRows } from "./payslipFixtures";
+import type { PayslipSheet } from "./payslipSheet";
 import { type PrintOptions, renderPayslip } from "./renderPayslip";
 
 // Each PDF embeds three fonts: on a busy machine, with coverage, that takes seconds.
@@ -27,26 +27,6 @@ const overlapsIn = (pdf: Buffer): number =>
   streamsOf(pdf)
     .map(rowsOf)
     .flatMap((all) => all.filter(({ y, size }, at) => at > 0 && Number(all[at - 1]?.y) - y < size)).length;
-
-const rows = (count: number, name: string): SheetRow[] =>
-  Array.from({ length: count }, (_, at) => ({
-    name: `${name} ${at}`,
-    unit: "1",
-    base: 100,
-    cents: 10_000_000,
-  }));
-// The approved receipt with other lines of pay, and its sums as they should be.
-const withRows = (count: number, name = "Concepto"): Partial<PayslipSheet> => {
-  const { totals, rows: usual } = issued.sheet;
-  const taxable = count * 10_000_000;
-  const gross = taxable + totals.nonTaxable;
-  const net = gross - totals.deductions;
-  return {
-    rows: { ...usual, taxable: rows(count, name) },
-    totals: { ...totals, taxable, gross, net, cost: gross + totals.employer },
-    netInWords: net < 0 ? "" : amountInWords(net),
-  };
-};
 
 describe("renderPayslip", () => {
   it.each(approved)(
@@ -111,6 +91,20 @@ describe("renderPayslip", () => {
     expect(sheetsIn(pdf)).toBe(sheets);
     expect(lowestText(pdf)).toBeGreaterThan(8);
     expect(overlapsIn(pdf)).toBe(0);
+  });
+
+  it("RF-RS-33: both sheets have the place for the two signatures", async () => {
+    // Its two lines: 0,6 thick and as long as half the sheet less its margins.
+    const placesIn = (stream: string): number =>
+      stream.match(
+        /^0\.6 w\n(?:.*\n){1,3}([\d.]+) ([\d.]+) m\n[\d.]+ \2 l\nS\n(?:.*\n){0,3}[\d.]+ \2 m\n[\d.]+ \2 l\nS$/gm,
+      )?.length ?? 0;
+    const sheetsOf = async (count: number): Promise<number[]> =>
+      streamsOf(await render(withRows(count)))
+        .map(placesIn)
+        .filter((places) => places > 0);
+    expect(await sheetsOf(3)).toEqual([1]);
+    expect(await sheetsOf(22)).toEqual([1, 1]);
   });
 
   it("RF-RS-34: with more lines than two sheets hold, it says so", async () => {
