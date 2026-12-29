@@ -1,7 +1,8 @@
 // POST /api/sales/return (CU-10, RF-VE-08; ADR-0022 §5): some products of a sale come back, with a reason. What
 // is given back is the sale's total in proportion to the lines returned (all of it returns the total); the
 // stock comes back (CU-08), in one transaction; the return stays in the audit and in Ventas del día, not in Anomalías
-// (ADR-0052 §2). What comes back of a sale on account is not owed any more (RF-CC-04). The sale is read locked: two returns at once never give back more than was sold.
+// (ADR-0052 §2). What comes back of a sale on account is not owed any more (RF-CC-04), and what was
+// paid above what the customer keeps is given back. The sale is read locked: two returns at once never give back more than was sold.
 import type { Context } from "hono";
 import type { Transaction } from "kysely";
 import { ApiError } from "@modules/request-guard/server/apiError";
@@ -15,8 +16,12 @@ import { newId } from "@backend/app/newId";
 import { forUpdate } from "@backend/db/dialect";
 import type { Database } from "@backend/db/schema";
 import { sumBy } from "@shared/arrays/sumBy";
+import { givenBack } from "@shared/sales/givenBack";
 import type { DaySale, ReturnSale } from "@shared/sales/types";
 import { saleTarget } from "@shared/sell/saleTarget";
+import { accountPaid } from "./accountPaid";
+import { giveMoneyBack } from "./giveMoneyBack";
+import { lockCustomerOf } from "./lockCustomerOf";
 import { settleReturned } from "./settleReturned";
 import { listedSale, saleLines, saleNotFound, type SaleLineLeft } from "./saleLines";
 
@@ -55,6 +60,13 @@ const amountOf = (returned: Returned[], lines: SaleLineLeft[], totalCents: numbe
   return Math.round((totalCents * value) / sold);
 };
 
+// What the customer keeps of each line.
+const keptOf = (lines: SaleLineLeft[], returned: Returned[]) =>
+  lines.map((line) => {
+    const back = returned.find((each) => each.line.id === line.id)?.quantityMilli ?? 0;
+    return { lineId: line.id, quantity: (line.leftMilli - back) / 1000 };
+  });
+
 // Each line that comes back, and its stock with it.
 const giveBack = async (
   trx: Transaction<Database>,
@@ -79,10 +91,13 @@ export const returnSale = async (c: Context<AppEnv>, wanted: ReturnSale): Promis
   const { userId } = c.var.session;
   const returnId = newId(now);
   const { sale, returned } = await db.transaction().execute(async (trx) => {
+    await lockCustomerOf(trx, wanted.saleId);
     const sale = await lockedSale(trx, wanted.saleId);
     const lines = await saleLines(trx, wanted.saleId);
     const returned = returnedLines(lines, wanted.lines);
     const amountCents = amountOf(returned, lines, sale.total_cents);
+    // Read before it is written: what the customer had until now.
+    const money = givenBack(await accountPaid(trx, wanted.saleId), keptOf(lines, returned));
     await trx
       .insertInto("sale_return")
       .values({
@@ -91,6 +106,7 @@ export const returnSale = async (c: Context<AppEnv>, wanted: ReturnSale): Promis
       })
       .execute();
     await giveBack(trx, returned, { returnId, userId, now });
+    await giveMoneyBack(trx, money, { saleId: wanted.saleId, told: wanted.moneyBack, now });
     await settleReturned(trx, { id: wanted.saleId, customerId: sale.customer_id });
     return { sale, returned };
   });

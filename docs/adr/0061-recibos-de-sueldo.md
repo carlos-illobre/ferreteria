@@ -82,6 +82,10 @@ src/modules/payslip/
   personas emplea, si alguien entra o se va. El servidor guarda junto a la fila para qué se confirmó (`payslip_setting.basis`) y lo compara al leer.
   La cantidad de personas no se compara en un mes que ya tiene un recibo emitido de alguien: nadie podría contestarla. El importe del voluntario se guarda: ni otra escala ni otro mes lo mueven. Al
   guardarlo, el servidor lo vuelve a calcular, con todo lo que lo mueve ya confirmado, y rechaza otro número.
+- **El aguinaldo, las vacaciones y la liquidación final** se guardan con para qué se escribieron: el ingreso, la salida y lo que se cobra en un
+  mes común, antes de los descuentos (`writtenFor.ts`). El impuesto a las Ganancias,
+  además, con lo que se cobra en ese mes. Si algo de eso cambia, el servidor no toma el importe y lo vuelve a pedir; una
+  pantalla abierta de antes no lo puede mandar junto con otro (409).
 - **Hasta el último mes emitido no cambia nada** de lo que leyó un recibo: ni un dato, ni la escala, ni el ingreso o el comercio del
   empleado. Para un dato del comercio o del convenio cuentan los recibos de todos.
 - **La escala** es del convenio, con todos sus meses, y se confirma entera (`payslip_scale`). Sin escala para el mes, falta (RF-RS-22).
@@ -106,7 +110,8 @@ src/modules/payslip/
 - **Lo que se completa se lee y se escribe para el primer mes sin recibo,** no para el mes en curso: el de diciembre se hace en enero. Antes
   del primero, desde el primer mes del comercio, que con un recibo emitido ya no cambia. «Lo que falta completar» mira a cada
   empleado en su primer mes sin recibo: quien se fue o se cargó tarde no frena a los demás.
-- **Un importe escrito a mano está en el recibo o se dice que no puede estar:** nunca desaparece solo.
+- **Un importe escrito a mano está en el recibo o se dice que no puede estar:** nunca desaparece solo. Los que se quedaron
+  sin renglón se sacan de a uno; el recibo que reemplaza a un anulado no los trae.
 - El anulado guarda también su PDF con «Anulado», hecho de su foto. El que lo reemplaza guarda cuál reemplaza.
 
 ### 5. PDF

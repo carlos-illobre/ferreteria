@@ -1,5 +1,5 @@
 // POST /api/customers/charge (CU-14, RF-CC-03, RF-CC-05; ADR-0027 §3): a payment to a customer's account, all or
-// part of what it owes today. It pays the oldest purchases first: one paid in full leaves the account (settled: its
+// part of what it owes today, never more (what it owes may have gone down since the screen asked). It pays the oldest purchases first: one paid in full leaves the account (settled: its
 // price no longer moves), one paid in part keeps what was paid. Sent 5 s after «Cobrar», with its Idempotency-Key.
 import type { Context } from "hono";
 import type { Transaction } from "kysely";
@@ -9,7 +9,9 @@ import { businessDay } from "@backend/app/businessDay";
 import { newId } from "@backend/app/newId";
 import { forUpdate } from "@backend/db/dialect";
 import type { Database } from "@backend/db/schema";
+import { sumBy } from "@shared/arrays/sumBy";
 import { imputePayment } from "@shared/customers/imputePayment";
+import { isMoreThanOwed } from "@shared/customers/isMoreThanOwed";
 import { isPurchasePaid } from "@shared/customers/isPurchasePaid";
 import type { ChargeAccount, CustomerAccount } from "@shared/customers/types";
 import { toCents } from "@shared/units/toCents";
@@ -38,10 +40,13 @@ const imputed = async (
     ...new Set(sales.flatMap(({ lines }) => lines.map((l) => l.productId))),
   ]);
   const debts = sales.map((sale) => ({ saleId: sale.id, date: sale.day, debt: saleDebt(sale, products) }));
+  const owed = sumBy(debts, ({ debt }) => debt);
+  if (owed === 0) throw new ApiError(409, "nothing_owed", "The customer owes nothing.");
+  if (isMoreThanOwed(amount, owed))
+    throw new ApiError(409, "debt_changed", "The customer owes less than what was paid.");
   const touched = imputePayment(debts, amount)
     .filter(({ paid }) => paid > 0)
     .map((each) => ({ saleId: each.saleId, paid: each.paid, isSettled: isPurchasePaid(each) }));
-  if (!touched.length) throw new ApiError(409, "nothing_owed", "The customer owes nothing.");
   return touched;
 };
 

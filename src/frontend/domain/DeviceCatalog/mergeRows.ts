@@ -3,7 +3,7 @@ import type { CatalogChanges, CatalogRow } from "@shared/catalog/types";
 
 export const mergeRows = (
   rows: CatalogRow[],
-  { rows: changed, deletedIds }: CatalogChanges,
+  { rows: changed, deletedIds }: Pick<CatalogChanges, "rows" | "deletedIds">,
 ): CatalogRow[] => {
   if (!changed.length && !deletedIds.length) return rows;
   const byId = new Map(rows.map((row) => [row.id, row]));

@@ -24,7 +24,7 @@ const EditForm = (): JSX.Element => {
 const FormulaSheet = ({ index }: { index: number }): JSX.Element | null => {
   const store = useAccount();
   const line = store.account.value.lines[index];
-  const product = store.products.find(({ id }) => id === line?.productId);
+  const product = store.products.value.find(({ id }) => id === line?.productId);
   if (!line || !product) return null;
   const close = (): void => void (store.openLine.value = null);
   return (

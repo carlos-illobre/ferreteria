@@ -4,10 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { httpFailure } from "@lib/http/httpFailure";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
-import type { DaySale } from "@shared/sales/types";
+import type { DaySale, PaidPart } from "@shared/sales/types";
 import * as api from "./api";
 import { createSales } from "./createSales";
 import { methodPlace } from "./methodPlace";
+import type { BackWanted } from "./saleBackActions";
 import { saleFilters } from "./saleFilters";
 import { saleReasons } from "./saleReasons";
 import { failures, inScreen, loaded, resetEachTest, sent } from "./salesTestStore";
@@ -17,6 +18,11 @@ vi.mock("./mocks/api", { spy: true });
 resetEachTest();
 
 const saleOf = (sales: DaySale[], id: string): DaySale => sales.find((sale) => sale.id === id) as DaySale;
+
+const wantedOf = (sale: DaySale, reason = "x", money: PaidPart[] = []): BackWanted => ({
+  ...{ sale, reason, money },
+  picked: { reason: "Se cobró mal", other: "", back: sale.items.map(() => 1) },
+});
 
 describe("the day", () => {
   it.each([
@@ -76,21 +82,31 @@ describe("voiding a sale (RF-VE-08)", () => {
   it("RF-VE-08: shown voided at once; sent 5 s later and the server's answer kept", async () => {
     const store = await loaded();
     const sale = saleOf(store.day.value.sales, "v6");
-    store.voidSale(sale, "se cobró mal");
+    store.voidSale(wantedOf(sale, "se cobró mal"));
     expect(saleOf(store.day.value.sales, "v6").voidNote).toBe("Anulada a las 19:05. Motivo: «se cobró mal».");
     expect(lastToast()?.text).toBe("Se anuló la venta de las 16:58");
     vi.mocked(api.saveVoid).mockResolvedValueOnce({ ...sale, voidNote: "Anulada a las 19:06. Motivo: «x»." });
     await sent();
     expect(api.saveVoid).toHaveBeenCalledExactlyOnceWith(
-      { saleId: "v6", reason: "se cobró mal" },
+      { saleId: "v6", reason: "se cobró mal", moneyBack: [] },
       expect.any(String),
     );
     expect(saleOf(store.day.value.sales, "v6").voidNote).toBe("Anulada a las 19:06. Motivo: «x».");
   });
 
+  it("RF-VE-09: one of another day keeps its money in that day's cash, and says when it was voided", async () => {
+    const store = await loaded();
+    await store.showDay("2026-12-09");
+    store.voidSale(wantedOf(saleOf(store.day.value.sales, "v6")));
+    expect(saleOf(store.day.value.sales, "v6")).toMatchObject({
+      voidNote: "Anulada el 11/12 a las 19:05. Motivo: «x».",
+      inCash: 70_000,
+    });
+  });
+
   it("RNF-08: «Deshacer» puts it back and nothing is sent", async () => {
     const store = await loaded();
-    store.voidSale(saleOf(store.day.value.sales, "v1"), "x");
+    store.voidSale(wantedOf(saleOf(store.day.value.sales, "v1")));
     expect(lastToast()?.text).toBe("Se anuló la venta en papel");
     lastToast()?.onUndo?.();
     await sent();
@@ -103,7 +119,7 @@ describe("voiding a sale (RF-VE-08)", () => {
   it.each(failures)("RF-GE-05: not sent (%s), it stays voided and «Reintentar» sends it", async (kind) => {
     const store = await loaded();
     vi.mocked(api.saveVoid).mockRejectedValueOnce(httpFailure(kind));
-    store.voidSale(saleOf(store.day.value.sales, "v6"), "x");
+    store.voidSale(wantedOf(saleOf(store.day.value.sales, "v6")));
     await sent();
     expect(lastToast()?.text).toBe("No se pudo anular la venta de las 16:58");
     expect(saleOf(store.day.value.sales, "v6").voidNote).not.toBeNull();
@@ -113,11 +129,11 @@ describe("voiding a sale (RF-VE-08)", () => {
 });
 
 describe("returning products (RF-VE-08)", () => {
-  const wanted = { saleId: "v8", reason: "vino fallado", lines: [{ lineId: "v8-0", quantity: 5 }] };
+  const lines = [{ lineId: "v8-0", quantity: 5 }];
 
   it("RF-VE-08: sent 5 s later; the sale then says what the customer kept", async () => {
     const store = await loaded();
-    store.registerReturn(wanted);
+    store.registerReturn(wantedOf(saleOf(store.day.value.sales, "v8")), lines);
     expect(lastToast()?.text).toBe("Se registró la devolución");
     await sent();
     expect(saleOf(store.day.value.sales, "v8").items[0]?.quantity).toBe(20);
@@ -125,7 +141,7 @@ describe("returning products (RF-VE-08)", () => {
 
   it("RNF-08: «Deshacer» sends nothing", async () => {
     const store = await loaded();
-    store.registerReturn(wanted);
+    store.registerReturn(wantedOf(saleOf(store.day.value.sales, "v8")), lines);
     lastToast()?.onUndo?.();
     await sent();
     expect(api.saveReturn).not.toHaveBeenCalled();
@@ -134,7 +150,7 @@ describe("returning products (RF-VE-08)", () => {
   it.each(failures)("RF-GE-05: not sent (%s), «Reintentar» sends it", async (kind) => {
     const store = await loaded();
     vi.mocked(api.saveReturn).mockRejectedValueOnce(httpFailure(kind));
-    store.registerReturn(wanted);
+    store.registerReturn(wantedOf(saleOf(store.day.value.sales, "v8")), lines);
     await sent();
     expect(lastToast()?.text).toBe("No se pudo registrar la devolución");
     await lastToast()?.failure?.onRetry();

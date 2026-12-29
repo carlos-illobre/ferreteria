@@ -1,6 +1,7 @@
 // Always in the header: the eye, the report button and the sun and moon (docs/ux/lineamientos.md).
 import type { JSX } from "preact";
-import { useMemo } from "preact/hooks";
+import { useLayoutEffect, useMemo } from "preact/hooks";
+import { useLocation } from "preact-iso";
 import { captureScreen } from "@lib/image/captureScreen";
 import { imageSizes } from "@lib/image/imageSizes";
 import { CircleButton, ThemeToggle } from "@modules/ui-kit/client/ui/index";
@@ -23,6 +24,7 @@ const drawScreen = async (): Promise<Blob> => {
 export const HeaderButtons = ({ title }: HeaderButtonsProps): JSX.Element => {
   // RF-EM-01, RF-EM-02, ADR-0038: the screen is drawn before the dialog opens over it.
   const opening = useMemo(() => createReportOpening(drawScreen, showsSalaries), []);
+  useLayoutEffect(opening.onScreen, [useLocation().path]);
   const isPreparing = opening.isPreparing.value;
   const reporting = opening.reporting.value;
   const isPrivate = privacy.isPrivate.value;

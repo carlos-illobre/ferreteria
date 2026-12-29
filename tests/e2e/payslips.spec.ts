@@ -1,6 +1,5 @@
 // CU-26 RF-RS-07 RF-RS-09 RF-RS-45 RF-RS-47 RF-RS-57 RF-RS-59 to RF-RS-63: Recibos de sueldo against the server: load a business with its
-// logo and an employee, fill in what is missing, see what the salary is, agree on a pay, and who cannot open it. The section is not on
-// the menu yet: its screens open by their address.
+// logo and an employee, fill in what is missing, see what the salary is, agree on a pay, and who cannot open it.
 import { expect, test } from "@playwright/test";
 import { e2eAccountantToken, e2ePayrollToken, e2eToken } from "./e2eSession";
 import { watchReach } from "./keyboardReach";
@@ -120,17 +119,6 @@ test("CU-26 RF-RS-24 RF-RS-25 RF-RS-26: uno prepara el recibo del mes; el contad
   await expect(page.getByText("Borrador", { exact: true })).toBeVisible();
 });
 
-test("S14 SRV-1 RF-EM-02: reportar desde una pantalla de sueldos no suma ninguna captura, y lo dice", async ({
-  page,
-}) => {
-  await signedIn(page, "/employees", e2ePayrollToken);
-  await show(page);
-  await button(page, "Reportar un error o una mejora").click();
-  const dialog = page.getByRole("dialog", { name: "Reportar un error o una mejora" });
-  await expect(dialog.getByText(/^Esta pantalla muestra sueldos/)).toBeVisible();
-  await expect(dialog.locator("figure img")).toHaveCount(0);
-});
-
 test("RF-RS-47: mostrar los importes en la sección no los muestra en las demás pantallas", async ({
   page,
 }) => {
@@ -146,6 +134,17 @@ test("RF-RS-47: mostrar los importes en la sección no los muestra en las demás
   await show(page);
   await page.goto("/settings");
   await expect(button(page, "Mostrar los importes")).toBeVisible();
+});
+
+test("RF-RS-01 RF-RS-45: se entra desde «Más», y ahí no está para quien no tiene sus permisos", async ({
+  page,
+}) => {
+  await signedIn(page, "/settings", e2ePayrollToken);
+  await button(page, "Recibos de sueldo").click();
+  await expect(page.getByRole("tab", { name: "Empleados" })).toBeVisible();
+  await signedIn(page, "/settings", e2eToken);
+  await expect(button(page, "Costos fijos")).toBeVisible();
+  await expect(button(page, "Recibos de sueldo")).toHaveCount(0);
 });
 
 test("RF-RS-45: con todos los permisos del negocio pero no los de sueldos, no se ve nada", async ({

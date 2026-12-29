@@ -1,6 +1,7 @@
 // CU-14 RF-CC-01 RF-CC-02 RF-CC-03 RF-CC-05 RF-VE-04: Clientes against the real backend. Cobrar a un cliente: Vender
 // shows what the customer owes, Clientes shows the same, a part is charged from the oldest purchase and then the
-// rest, each payment sent once its «Deshacer» goes by. And a new customer with its logo (ADR-0026).
+// rest, each payment sent once its «Deshacer» goes by. A purchase already paid and voided gives the money back (RF-VE-08).
+// And a new customer with its logo (ADR-0026).
 import { expect, test, type Page } from "@playwright/test";
 import { signedIn } from "./signedIn";
 
@@ -48,6 +49,45 @@ test("CU-14: cobrar a un cliente una parte de lo que debe y después el resto", 
   await charge(page, null, "Se cobró · está al día");
   await page.reload();
   await expect(page.getByText("No hay nada para cobrar")).toBeVisible();
+});
+
+test("RF-VE-08: anular una compra a cuenta ya pagada dice cuánto devolver y queda en sus pagos", async ({
+  page,
+}) => {
+  // Three «Deshacer» go by.
+  test.slow();
+  await signedIn(page, "/sell");
+  await page.getByPlaceholder("Buscá un producto para sumarlo").fill("cable");
+  await page.getByRole("option", { name: /Cable unipolar/ }).click();
+  await page.getByRole("radio", { name: /^100/ }).click();
+  await page.getByRole("button", { name: /Cliente de mostrador/ }).click();
+  await page.getByRole("dialog", { name: "Cliente de la venta" }).getByText("Plomería Ruiz").click();
+  await page.getByRole("button", { name: /^Efectivo/ }).click();
+  await page.getByRole("radio", { name: /^Cuenta corriente/ }).click();
+  const sold = page.waitForResponse((response) => response.url().endsWith("/api/sell/charge"));
+  await page.getByRole("button", { name: /^Cobrar \$.*Cuenta corriente/ }).click();
+  expect((await sold).ok()).toBe(true);
+
+  await signedIn(page, "/customers");
+  await page.getByRole("row").filter({ hasText: "Plomería Ruiz" }).click();
+  await charge(page, null, "Se cobró · está al día");
+
+  await signedIn(page, "/sales");
+  await page.getByRole("row").filter({ hasText: "Plomería Ruiz" }).first().click();
+  await page.getByRole("dialog").getByRole("button", { name: "Anular" }).click();
+  const dialog = page.getByRole("dialog", { name: "Anular la venta" });
+  await expect(dialog.getByText(/^Hay que devolverle \$\s[\d.]+ por transferencia/)).toBeVisible();
+  const voided = page.waitForResponse((response) => response.url().endsWith("/api/sales/void"));
+  await dialog.getByRole("button", { name: "Anular la venta" }).click();
+  expect((await voided).ok()).toBe(true);
+
+  await signedIn(page, "/customers");
+  await page.getByRole("row").filter({ hasText: "Plomería Ruiz" }).click();
+  await page.getByRole("radio", { name: "Pagos" }).click();
+  // The clock is fixed: the payments of the same instant come in any order.
+  await expect(page.getByRole("row").filter({ hasText: /Se devolvieron \$\s[\d.]+ el 16\/12/ })).toHaveCount(
+    1,
+  );
 });
 
 // Any image will do: it is shrunk to WebP before it goes up.

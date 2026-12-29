@@ -4,6 +4,7 @@ import * as v from "valibot";
 import { typedText } from "@modules/request-guard/shared/typedText";
 import { idSchema } from "../bounds/idSchema";
 import { isoDaySchema } from "@modules/es-ar/shared/isoDaySchema";
+import { accountPaymentMethods } from "../customers/schemas";
 import { readingUsedSchema } from "../reading/readingUsedSchema";
 import { paymentMethodIds } from "../sell/schemas";
 
@@ -13,13 +14,27 @@ const amountSchema = v.pipe(v.number(), v.minValue(0), v.maxValue(1e9));
 // RF-VE-07: decimals for fractional products, in thousandths at most (quantity_milli).
 const quantitySchema = v.pipe(v.number(), v.minValue(0.001), v.maxValue(1e6));
 
+// RF-VE-08: what the window said is given back of a purchase on account, by means; if it is no longer that, nothing is done.
+const moneyBackSchema = v.optional(
+  v.pipe(
+    v.array(v.object({ method: v.picklist(accountPaymentMethods), amount: amountSchema })),
+    v.maxLength(100),
+  ),
+  [],
+);
+
 // RF-VE-08: the whole sale is voided, with its reason.
-export const voidSaleSchema = v.object({ saleId: nonEmptyId, reason: reasonSchema });
+export const voidSaleSchema = v.object({
+  saleId: nonEmptyId,
+  reason: reasonSchema,
+  moneyBack: moneyBackSchema,
+});
 
 // RF-VE-08: some products come back, each line with how much of it.
 export const returnSaleSchema = v.object({
   saleId: nonEmptyId,
   reason: reasonSchema,
+  moneyBack: moneyBackSchema,
   lines: v.pipe(
     v.array(v.object({ lineId: nonEmptyId, quantity: quantitySchema })),
     v.minLength(1),

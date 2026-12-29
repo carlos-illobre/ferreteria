@@ -41,7 +41,9 @@ it.each([
   ["/api/reports/now", 5],
   ["/api/reports/year", 10],
   ["/api/count/count", 4],
-])("RNF-20: %s goes over no more than %i times every line sold", { timeout: 60_000 }, async (path, most) => {
+  // Every device asks for it after every sale: the best sellers are worked out once (RF-VE-14, ADR-0029 §8).
+  ["/api/catalog/changes?since=1000000&sellers=", 0.4],
+])("RNF-20: %s goes over no more than %f times every line sold", { timeout: 60_000 }, async (path, most) => {
   expect((await app.request(path)).status).toBe(200);
   const times = (await fastest(() => app.request(path))) / onceOver;
   expect(times).toBeLessThan(most);

@@ -5,6 +5,9 @@ import { monthSchema } from "../shared/amountSchemas";
 import type { Month, MonthNews } from "../shared/monthTypes";
 import { checked } from "./checked";
 import type { StoredReceipt } from "./openReceipt";
+import { placedAmounts } from "../shared/writtenFor";
+import { readRecord } from "./readRecord";
+import { writtenMonth } from "./writtenMonth";
 import { payslipRefusals } from "./payslipRefusals";
 import type { PayslipWrite } from "./payslipWrite";
 import { type Waiting, waitingIn } from "./waitingIn";
@@ -47,7 +50,7 @@ const blank = {
 };
 
 // What happened in the month is still what it was: only what was wrong has to be put right. What was corrected by hand is not carried
-// over: the accountant looks at it again (RF-RS-31).
+// over: the accountant looks at it again (RF-RS-31). Nor an amount whose line the month no longer has.
 const voidedOf = async (
   { db }: PayslipWrite,
   employeeId: string,
@@ -55,16 +58,21 @@ const voidedOf = async (
 ): Promise<Pick<StoredReceipt, "replaces_id" | "news" | "amounts">> => {
   const voided = await db
     .selectFrom("payslip_receipt")
-    .select(["id", "news", "amounts"])
+    .select(["id", "news", "amounts", "corrections"])
     .where("employee_id", "=", employeeId)
     .where("month", "=", month)
     .where("status", "=", "voided")
     .orderBy("voided_at", "desc")
     .orderBy("number", "desc")
     .executeTakeFirst();
-  return voided
-    ? { replaces_id: voided.id, news: voided.news, amounts: voided.amounts }
-    : { replaces_id: null, news: JSON.stringify(noNews), amounts: "{}" };
+  if (!voided) return { replaces_id: null, news: JSON.stringify(noNews), amounts: "{}" };
+  const written = { month, ...writtenMonth(voided) };
+  const { writtenFor, taxFor } = written;
+  const amounts = placedAmounts(await readRecord(db, employeeId), written);
+  return {
+    ...{ replaces_id: voided.id, news: voided.news },
+    amounts: JSON.stringify({ ...amounts, writtenFor, taxFor }),
+  };
 };
 
 const makeOne = async (

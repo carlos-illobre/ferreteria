@@ -5,21 +5,23 @@ import { writtenAmounts } from "../shared/factProblems";
 import { correctionSchema, monthAmountsSchema, newsSchema } from "../shared/receiptSchemas";
 import type { Corrections } from "../shared/receiptViews";
 import type { MonthAmounts } from "../shared/settleMonth";
+import { keptAmounts, type SentAmounts, standingAmounts } from "../shared/writtenFor";
 import { checked } from "./checked";
 import { type AskedReceipt, openReceipt, type StoredReceipt } from "./openReceipt";
 import { payslipRefusals } from "./payslipRefusals";
 import type { PayslipWrite } from "./payslipWrite";
+import { readRecord } from "./readRecord";
 import { seenOf, type WorkedReceipt, workReceipt } from "./workReceipt";
 import { writeReceipt } from "./writeReceipt";
-import { newsIn } from "./writtenMonth";
+import { newsIn, writtenMonth } from "./writtenMonth";
 
 const change = async (
   write: PayslipWrite,
   asked: AskedReceipt,
-  changesTo: (receipt: StoredReceipt) => Partial<StoredReceipt>,
+  changesTo: (receipt: StoredReceipt) => Partial<StoredReceipt> | Promise<Partial<StoredReceipt>>,
 ): Promise<{ version: number; worked: WorkedReceipt }> => {
   const opened = await openReceipt(write, asked, "change");
-  const changes = changesTo(opened.receipt);
+  const changes = await changesTo(opened.receipt);
   const worked = await workReceipt(write.db, { ...opened.receipt, ...changes });
   const version = await writeReceipt(write, opened, {
     ...{ ...changes, worked: seenOf(worked) },
@@ -49,12 +51,42 @@ export const saveNews = async (
   return changeTrue(write, asked, (receipt) => ({ news: JSON.stringify(written), ...amountsFor(receipt) }));
 };
 
+// The page writes one at a time and sends the others as it has them. One that has to be asked again, sent as it was along with another, is
+// from a page opened before the change: whoever wrote has not seen it.
+const isFromBefore = (stored: MonthAmounts, standing: MonthAmounts, written: SentAmounts): boolean => {
+  const others = (Object.keys(written) as (keyof MonthAmounts)[]).filter(
+    (id) => written[id] !== standing[id],
+  );
+  return others.length > 1 && others.some((id) => written[id] === stored[id]);
+};
+
+const amountsTo = async (
+  { db }: PayslipWrite,
+  written: SentAmounts,
+  receipt: StoredReceipt,
+): Promise<{ standing: MonthAmounts; changes: Partial<StoredReceipt> }> => {
+  const record = await readRecord(db, receipt.employee_id);
+  const stored = { month: receipt.month, ...writtenMonth(receipt) };
+  const standing = standingAmounts(record, stored);
+  if (isFromBefore(stored.amounts, standing, written)) throw payslipRefusals.changed();
+  return { standing, changes: { amounts: JSON.stringify(keptAmounts(record, stored, written)) } };
+};
+
 export const saveAmounts = async (
   write: PayslipWrite,
   { amounts, ...asked }: AskedReceipt & { amounts: unknown },
 ): Promise<number> => {
   const written = checked(monthAmountsSchema, amounts);
-  const { version, worked } = await change(write, asked, () => ({ amounts: JSON.stringify(written) }));
+  let isTakingOff = false;
+  const { version, worked } = await change(write, asked, async (receipt) => {
+    const { standing, changes } = await amountsTo(write, written, receipt);
+    isTakingOff = Object.entries(written).every(
+      ([id, cents]) => standing[id as keyof MonthAmounts] === cents,
+    );
+    return changes;
+  });
+  // The others as they were: it is always possible, one at a time, as with a correction.
+  if (isTakingOff) return version;
   // Not even a zero, for a line this person does not have.
   const has = (id: string): boolean => worked.settled.facts.concepts.some((concept) => concept.id === id);
   const isAskedFor = writtenAmounts.every((id) => written[id] === undefined || has(id));
