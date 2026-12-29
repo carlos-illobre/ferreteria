@@ -4,16 +4,16 @@ import type { OverlayProps } from "./overlayProps";
 import { OverlayHead } from "./OverlayHead";
 import { useEnter } from "./useEnter";
 import { useOverlayLayer } from "./useOverlayLayer";
+import { MoreBelow } from "../MoreBelow/MoreBelow";
 import styles from "./Sheet.module.css";
 
 export const Sheet = ({
   title,
-  subtitle,
-  icon,
   children,
   foot,
   closeLabel = "Cerrar",
   onClose,
+  ...head
 }: OverlayProps): JSX.Element => {
   const { isIn, ref } = useEnter<HTMLElement>(false);
   const backdrop = useOverlayLayer(ref, { look: styles, ms: 280, onClose });
@@ -32,14 +32,15 @@ export const Sheet = ({
         {title !== undefined && (
           <OverlayHead
             title={title}
-            subtitle={subtitle}
-            icon={icon}
+            subtitle={head.subtitle}
+            icon={head.icon}
             closeLabel={closeLabel}
             isSheet
             onClose={onClose}
           />
         )}
         <div class={styles.body}>{children}</div>
+        <MoreBelow />
         {foot && <div class={styles.foot}>{foot}</div>}
       </section>
     </>,

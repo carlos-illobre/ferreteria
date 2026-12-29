@@ -236,6 +236,9 @@
   **Única excepción:** la planilla de un proveedor (P-26, RF-VP-12) se corre de costado **solo dentro de su recuadro**; la
   pantalla que la rodea, nunca. Una planilla de trece columnas no entra en ningún ancho, y achicarla la haría ilegible.
 - **[SI]** El scroll vertical está permitido, con barra fina y redondeada.
+- **[SI]** Se ve si queda algo más abajo: mientras queda, el borde de abajo se desvanece y lleva una flechita que baja al tocarla,
+  en la pantalla, las tarjetas, las listas y las ventanas, en la computadora y en el celular. Al llegar al final se va, y el margen
+  debajo de lo último muestra que terminó. No la recorren el teclado ni el lector de pantalla.
 
 ## Cobrar
 - **[SI]** La factura se elige con nombres que se entienden: «Factura B · Consumidor final» (por defecto)

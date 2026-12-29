@@ -7,6 +7,7 @@ import { Page } from "../Page/Page";
 import { useExit } from "../useExit/useExit";
 import { useLayer } from "../useLayer/useLayer";
 import { useViewport } from "../useViewport/useViewport";
+import { MoreBelow } from "../MoreBelow/MoreBelow";
 import styles from "./Drawer.module.css";
 
 export interface DrawerProps {
@@ -41,6 +42,7 @@ const Side = ({
         onClose={onClose}
       />
       <div class={styles.body}>{children}</div>
+      <MoreBelow />
       {foot && <div class={styles.foot}>{foot}</div>}
     </div>,
     document.body,

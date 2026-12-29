@@ -1,6 +1,6 @@
 // CU-02 RF-CF-02 RF-US-01 CU-19 RF-US-22
 import type { ComponentChildren, JSX } from "preact";
-import { Columns } from "@modules/ui-kit/client/ui/index";
+import { Columns, MoreBelow } from "@modules/ui-kit/client/ui/index";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { useAdmin } from "../useAdmin";
 import { AiExamplesPart } from "./AiExamplesPart";
@@ -14,13 +14,17 @@ import styles from "./AdminDesktop.module.css";
 // sign in (ADR-0047 §9); the copies (CU-20), handed in by the app, between them: their permission is exclusive, so
 // whoever has it also gets the list (backend/admin/adminParts.ts).
 const Users = ({ backups }: { backups: ComponentChildren }): JSX.Element => (
-  <div class={styles.users}>
-    <PermissionNotices notices={useAdmin().notices} place="users" />
-    <AiExamplesPart />
-    {backups}
-    <AuditKeepingCard />
-    <UsersCard />
-  </div>
+  <>
+    <div class={styles.users}>
+      <PermissionNotices notices={useAdmin().notices} place="users" />
+      <AiExamplesPart />
+      {backups}
+      <AuditKeepingCard />
+      <UsersCard />
+    </div>
+
+    <MoreBelow over="page" />
+  </>
 );
 
 export const AdminDesktop = ({ backups }: { backups: ComponentChildren }): JSX.Element => {

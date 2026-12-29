@@ -39,7 +39,8 @@ export const missedByTab = (page: Page, inside = "body"): Promise<string[]> =>
       element.closest(root) !== null &&
       element.checkVisibility() &&
       !element.matches(":disabled") &&
-      !element.closest("[inert], [data-own-keys]");
+      // The arrow over what has more below is only for the pointer: the keyboard scrolls by itself (lineamientos «Scroll»).
+      !element.closest("[inert], [data-own-keys], [data-more-below]");
     const isAny = (some: Iterable<Element>): boolean => [...some].some((one) => focused.has(one));
     // A row is opened by its name; a label, by its box.
     const isInside = (element: Element): boolean =>

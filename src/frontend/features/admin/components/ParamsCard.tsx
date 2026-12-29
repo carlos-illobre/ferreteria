@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { DiscardButton } from "@domain/DiscardButton/DiscardButton";
 import { countText } from "@modules/es-ar/shared/countText";
-import { Button, Card, Help, Segmented } from "@modules/ui-kit/client/ui/index";
+import { Button, Card, Help, MoreBelow, Segmented } from "@modules/ui-kit/client/ui/index";
 import { paramGroupsHere } from "../shownParamGroups";
 import { useAdmin } from "../useAdmin";
 import { ParamGroupBody } from "./ParamGroupBody";
@@ -85,6 +85,7 @@ export const ParamsCard = (): JSX.Element => {
       <div class={styles.body}>
         <GroupBody id={admin.group.value} hasPublic={admin.hasPublic} />
       </div>
+      <MoreBelow />
       <ParamsFoot />
     </Card>
   );

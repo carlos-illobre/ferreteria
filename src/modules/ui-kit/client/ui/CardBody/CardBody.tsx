@@ -1,5 +1,6 @@
 // The padded content of a Card; its children stack with a 12 px gap.
 import type { ComponentChildren, JSX } from "preact";
+import { MoreBelow } from "../MoreBelow/MoreBelow";
 import styles from "./CardBody.module.css";
 
 export interface CardBodyProps {
@@ -13,24 +14,14 @@ export interface CardBodyProps {
   class?: string | undefined;
 }
 
-export const CardBody = ({
-  children,
-  gap = "s3",
-  isScroll,
-  isScrollFit,
-  class: className = "",
-}: CardBodyProps): JSX.Element => (
-  <div
-    class={[
-      styles.body,
-      styles[gap],
-      isScroll && styles.isScroll,
-      isScrollFit && styles.isScrollFit,
-      className,
-    ]
-      .filter(Boolean)
-      .join(" ")}
-  >
-    {children}
-  </div>
+const classOf = ({ gap = "s3", isScroll, isScrollFit, class: className = "" }: CardBodyProps): string =>
+  [styles.body, styles[gap], isScroll && styles.isScroll, isScrollFit && styles.isScrollFit, className]
+    .filter(Boolean)
+    .join(" ");
+
+export const CardBody = (props: CardBodyProps): JSX.Element => (
+  <>
+    <div class={classOf(props)}>{props.children}</div>
+    {(props.isScroll || props.isScrollFit) && <MoreBelow />}
+  </>
 );
