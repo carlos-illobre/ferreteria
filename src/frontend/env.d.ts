@@ -5,6 +5,8 @@ interface ImportMetaEnv {
   readonly VITE_PUBLIC_DEMO?: string;
   // The public demo's address, for «Probar la demo» on the real Ingreso (deploy.yml, from the repository).
   readonly VITE_PUBLIC_DEMO_URL?: string;
+  // "1": this build can go on selling without internet (ADR-0060). Only the tests' until the preference exists.
+  readonly VITE_OFFLINE?: string;
   // RF-GE-12: the count of merges to main up to the image's commit (imagen.yml); none outside the image.
   readonly VITE_BUILD_NUMBER?: string;
 }

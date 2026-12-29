@@ -20,6 +20,7 @@ import { watchKeptFiles } from "./keptFiles";
 import { menuCounts } from "./menuCounts";
 import { restoreDeepLink } from "./restoreDeepLink";
 import { watchScreenErrors } from "./screenErrors";
+import { nextPage } from "./nextPage";
 import { preloadScreens } from "./screens";
 import { session } from "./session";
 import { confirmAgain } from "./confirmAgain";
@@ -27,6 +28,7 @@ import { screenPlace } from "./screenPlace";
 import { signInAgain } from "./signInAgain";
 import { holdWhile } from "./turns";
 import { unsureText } from "./unsavedTexts";
+import { watchServer } from "./watchServer";
 
 // ADR-0041 §3: every request says which contract the app was built with (426 once the server drops it).
 httpSettings.apiVersion = apiVersion;
@@ -45,7 +47,7 @@ toastSettings.unsureText = unsureText;
 toastSettings.placeOf = screenPlace;
 // S11 NEW-13: each action says whose it is, from when it is done; what failed is not sent again where nobody is in.
 httpSettings.whoActs = session.whoActs;
-toastSettings.showsFailures = () => leaving.value === null && !session.isReplaced;
+toastSettings.showsFailures = () => leaving.value === null && !nextPage.isComing();
 toastSettings.canRetry = () => !frameAlerts.isFrameless.value;
 // S11 NEW-7: the other tabs know what this one has not saved: nobody leaves without it, or without knowing it.
 holdFailures();
@@ -55,6 +57,8 @@ toastSettings.holdWhile = (settled, key) => {
 };
 // RF-AN-05: an uncaught error goes to Anomalías, from the first line on.
 watchScreenErrors(window);
+// ADR-0060 §7: before the first request.
+watchServer(window);
 restoreDeepLink();
 
 const start = (): void => {

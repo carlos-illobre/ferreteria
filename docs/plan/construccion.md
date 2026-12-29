@@ -3563,12 +3563,14 @@ graph LR
   - En preproducción no llega nada para revisar de producción: se borra al restaurar (RF-CF-23).
 - **Pruebas:** «Registrar igual» vuelve a comprobar todo; dos personas a la vez la registran una sola vez; visuales.
 
-**SC5 · Abrir y recargar sin red** (RF-SC-04, RF-SC-06, RF-SC-10, RF-SC-11, RF-SC-32; ADR-0060 §2 y §7) — M · pendiente
+**SC5 · Abrir y recargar sin red** (RF-SC-04, RF-SC-06, RF-SC-10, RF-SC-11, RF-SC-32; ADR-0060 §2 y §7) — M · hecha
 - **Depende de:** SC1 y SC3.
-- **Dueña de:** la copia para abrir, quién está adentro sin servidor (`app/session.ts`), la detección del corte y el tope de
-  horas, con su parámetro en Administración.
+- **Dueña de:** la copia para abrir, quién está adentro sin servidor (`app/session.ts`) y la detección del corte. El tope de
+  horas ya se mide; no cobrar pasado el tope es de SC6, y su parámetro en Administración, de SC7, cuando la función se vea.
+- **Apagada:** solo la tiene el build con `VITE_OFFLINE=1`, que es el de las pruebas, y ahí cada dispositivo la enciende para
+  sí. SC7 la reemplaza por la preferencia.
 - **Pruebas, de punta a punta con el *service worker* puesto:** recargar sin red deja vender; otra cuenta no abre la copia;
-  pasado el tope no se cobra.
+  después de «Salir» no abre nada.
 - **Tiene que garantizar:** el tope de horas en el dispositivo es una cortesía: el servidor vuelve a decidir todo.
 
 **SC6 · Cobrar por el camino nuevo y mandar** (RF-SC-07, RF-SC-08, RF-SC-13, RF-SC-14, RF-SC-34; ADR-0060 §1 y §4) — M · pendiente

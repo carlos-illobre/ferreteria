@@ -1,4 +1,4 @@
-// RF-US-07 RF-US-23: the first screen of whoever is in, when the address they came by is not one of theirs.
+// RF-US-07 RF-US-23: where the app opens once it is known who is in.
 import { useViewport } from "@modules/ui-kit/client/ui/useViewport/useViewport";
 import { canDo } from "@domain/Access/canDo";
 import { isSessionSimulated } from "@features/login/api";

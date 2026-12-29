@@ -8,6 +8,7 @@ import { useSignInCode } from "@features/login/components/useSignInCode";
 import { fingerprintSignIn } from "@features/login/fingerprintSignIn";
 import { entryNotices, keptNotices } from "@features/login/keptNotices";
 import { environment } from "../environment";
+import { nextPage } from "../nextPage";
 import { session } from "../session";
 import { CodeScan } from "./CodeScan";
 import { frameAlerts } from "./frameAlerts";
@@ -30,7 +31,7 @@ const placeText = (): string => places[environment.band.value ?? "usual"];
 const signedIn = async (): Promise<void> => {
   await session.load();
   showToast(entryNotices.again);
-  if (session.isReplaced) return keptNotices.keep();
+  if (nextPage.isComing()) return keptNotices.keep();
   restartEvents();
   frameAlerts.isSessionExpired.value = false;
 };
