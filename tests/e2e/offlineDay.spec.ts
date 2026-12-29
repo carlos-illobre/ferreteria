@@ -1,7 +1,7 @@
 // CU-25 RF-SC-12 RF-SC-14 RF-SC-20 RF-SC-23 RF-SC-24 RF-SC-34 RF-SC-36: a whole cut as the person sees it, with the closing and the
 // day after, on a computer with the function on.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { e2eCutLeaverToken, e2eOwnerOnlyToken, e2eToken } from "./e2eSession";
+import { e2eCutLeaverToken, e2eProcessesViewToken, e2eToken } from "./e2eSession";
 import { chooseOffline } from "./offlineChoice";
 import { offlineComputer, type OfflineComputer } from "./offlineComputer";
 import { signedIn } from "./signedIn";
@@ -71,7 +71,7 @@ test("RF-SC-23 RF-SC-24 RF-SC-34: «Salir» en el corte avisa y se pueden quedar
   await computer.context.clearCookies();
   await page.reload();
   await expect(page.getByText("Hay ventas sin mandar en esta compu.")).toBeVisible({ timeout: 15_000 });
-  await signedIn(page, `${computer.site.origin}/roles`, e2eOwnerOnlyToken);
+  await signedIn(page, `${computer.site.origin}/processes`, e2eProcessesViewToken);
   await expect(page.getByText("Hay cosas sin mandar de otra persona.")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("button", { name: /guardada/ })).toHaveCount(0);
   expect(await kept(page, "entries")).toBe(1);

@@ -223,10 +223,11 @@ await db
     session(E2E_OFFLINE_SELLER_TOKEN, 0, "computer", weekLater),
   ])
   .execute();
-// RF-SC-02: the common users sell as published, without the function; the offline tests switch it on (offlineChoice.ts).
+// RF-SC-02: everybody sells as published, without the function; the offline tests switch it on (offlineChoice.ts).
+const everybody = await db.selectFrom("authorized_user").select("id").execute();
 await db
   .insertInto("user_offline")
-  .values(commonIds.users.map((user_id) => ({ user_id, is_on_computer: 0, updated_at: now.toISOString() })))
+  .values(everybody.map(({ id }) => ({ user_id: id, is_on_computer: 0, updated_at: now.toISOString() })))
   .execute();
 // ADR-0047 §9 RF-US-21: the notice a start leaves when it gives the owner's account SuperAdministrador back.
 const { openNotice } = await load("/src/backend/app/openNotice.ts");
