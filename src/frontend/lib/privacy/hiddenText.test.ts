@@ -57,6 +57,15 @@ describe("the eye closed, anywhere else", () => {
     expect(seen("<b><span data-currency>$</span>1.250</b>")).toBe("$****");
   });
 
+  it("RF-PR-12: what the page writes over a hidden amount is not undone when the eye opens", () => {
+    expect(seen("<b>$ 100</b>")).toBe("$ ****");
+    const [text] = textNodes(document.body) as [Text];
+    text.data = "$ 250";
+    hiddenText.forget(text);
+    hiddenText.restore(text);
+    expect(text.data).toBe("$ 250");
+  });
+
   it("RF-PR-12: a percentage with thousands, or with a point, leaves none of its digits", () => {
     expect(seen("1.250 % y 10.5%")).toBe("** % y ** %");
   });
