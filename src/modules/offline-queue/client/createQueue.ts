@@ -2,7 +2,15 @@
 import { undoneKind } from "../shared/undoneKind";
 import type { Operation } from "../shared/types";
 import { addEntry } from "./addEntry";
-import { holdMaxMs, isHeld, keptEntries, replaceEntry, takeEntry, type Taken } from "./keptEntries";
+import {
+  holdMaxMs,
+  isHeld,
+  keptEntries,
+  releaseEntries,
+  replaceEntry,
+  takeEntry,
+  type Taken,
+} from "./keptEntries";
 import type { KeptKey } from "./keyKeeper";
 import { type KeptEntry, written } from "./queueDb";
 import { seal } from "./seal";
@@ -29,6 +37,9 @@ export interface Queue {
   add: (operation: Operation, holdMs: number) => Promise<void>;
   // false: it is late, it may have gone already.
   undo: (id: string) => Promise<boolean>;
+  // Its «Deshacer» is over: it may go. Without an id, every one here: a page that has just opened offers none, and nobody can
+  // undo another sign-in's.
+  release: (id?: string) => Promise<void>;
   waiting: () => Promise<Waiting>;
   // What can go, in order: not what the server could not open.
   toSend: () => Promise<KeptEntry[]>;
@@ -98,6 +109,7 @@ export const createQueue = (setup: QueueSetup): Queue => {
     add: async (operation, holdMs) =>
       addEntry(db, await keyNow(setup), { operation, heldUntil: now() + Math.min(holdMs, holdMaxMs) }),
     undo: (id) => undo(setup, id, troubles.gone),
+    release: (id) => releaseEntries(db, ({ operationId }) => (id ?? operationId) === operationId),
     waiting: () => waiting(setup, troubles),
     toSend: async () =>
       (await keptEntries(db)).entries.filter(({ order }) => !troubles.unreadable.has(order)),

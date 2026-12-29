@@ -15,7 +15,7 @@ import { leftSession } from "@features/login/leftSession";
 import { openFresh } from "@features/login/openFresh";
 import type { Account, SignedInAccount } from "@shared/login/types";
 import { offlineDevice } from "@domain/Offline/offlineDevice";
-import { accountInCut } from "./accountInCut";
+import { accountInCut, type Asked } from "./accountInCut";
 import { accountNow, endSession } from "./accountNow";
 import { collectOwn } from "./collectOwn";
 import { findScreen } from "./findScreen";
@@ -29,6 +29,7 @@ import { createRemovedAccount } from "./removedAccount";
 import { nextPage } from "./nextPage";
 import { forgetWork } from "./personsWork";
 import { signedOutElsewhere } from "./signedOutElsewhere";
+import { startOffline } from "./startOffline";
 import { tabsPending, within } from "./turns";
 
 const user = signal<Account["account"]>({ name: "", email: "", initials: "" });
@@ -102,18 +103,17 @@ const signedIn = async (signedInAccount: SignedInAccount): Promise<boolean> => {
 };
 
 // Whoever is in now, unless the person left since (S11 NEW-6).
-const enter = async (before: number): Promise<SignedInAccount | null> => {
-  const account = await accountNow();
-  return before === leavings && (await signedIn(account)) ? account : null;
+const enter = async (asked: Asked, before: number): Asked => {
+  const account = await asked;
+  return account && before === leavings && (await signedIn(account)) ? account : null;
 };
 
 // RF-US-24: the menu, the actions and the screen redraw with what the person may do now; the menu's numbers too.
 // What they may no longer see goes, from the device and from the screen (followAccount).
 // Hidden, the page has no event channel (ADR-0030 §1): back in sight, it asks once for what it may have missed.
 const reload = async (): Promise<void> => {
-  const before = leavings;
   try {
-    const account = await enter(before);
+    const account = await enter(accountNow(), leavings);
     if (!account) return;
     isSettled.value = true;
     void offlineDevice.keep(account);
@@ -136,9 +136,9 @@ const onVisible = (): void => {
 
 // RF-SC-10: without the server, whoever its copy says goes on; it is asked again as after any load that failed.
 const openInCut = async (error: unknown, before: number): Promise<void> => {
-  const account = await accountInCut(error);
-  if (!account || before !== leavings) return;
-  if (await signedIn(account)) goHome();
+  if (!(await enter(accountInCut(error), before))) return;
+  void startOffline();
+  goHome();
 };
 
 const load = (): Promise<void> => {
@@ -149,10 +149,10 @@ const load = (): Promise<void> => {
   const before = leavings;
   loading = (async () => {
     try {
-      const account = await enter(before);
+      const account = await enter(accountNow(), before);
       if (!account) return;
       hasLoaded = true;
-      void offlineDevice.keep(account);
+      void offlineDevice.keep(account).then(startOffline);
       removed.signedIn();
       listenAccountRemoved(onRemoved);
       listenPermissionsChanged(onPermissionsChanged);

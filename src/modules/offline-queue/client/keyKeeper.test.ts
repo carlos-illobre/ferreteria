@@ -105,7 +105,7 @@ describe("the key on the device", () => {
   it("what is not a key of 32 bytes is refused, and the one before stays", async () => {
     const { keeper } = await testDevice();
     await keeper.keep(deviceKey("k1"));
-    await expect(keeper.keep({ id: "k2", secret: "AAAA" })).rejects.toThrow("not a key");
+    await expect(keeper.keep({ id: "k2", secret: "AAAA", last: 0 })).rejects.toThrow("not a key");
     expect((await keeper.read())?.id).toBe("k1");
   });
 });

@@ -3573,7 +3573,7 @@ graph LR
   después de «Salir» no abre nada.
 - **Tiene que garantizar:** el tope de horas en el dispositivo es una cortesía: el servidor vuelve a decidir todo.
 
-**SC6 · Cobrar por el camino nuevo y mandar** (RF-SC-07, RF-SC-08, RF-SC-13, RF-SC-14, RF-SC-34; ADR-0060 §1 y §4) — M · pendiente
+**SC6 · Cobrar por el camino nuevo y mandar** (RF-SC-07, RF-SC-08, RF-SC-11, RF-SC-13, RF-SC-34; ADR-0060 §1 y §4) — M · hecha
 - **Depende de:** SC5.
 - **Dueña de:** «Cobrar» en `features/sell/actions/`, cuándo se manda y el catálogo al día después de mandar.
 - **Pruebas, de punta a punta:** la respuesta que se pierde; el navegador matado después de «Cobrado»; dos pestañas;
@@ -3587,13 +3587,19 @@ graph LR
   - Lo guardado se cuenta por número de venta: la misma, contestada dos veces, es una.
   - No se enciende hasta que estén en `main` la reparación de la página guardada y la recarga al salir.
 
-**SC7 · Lo que se ve, y encenderla** (RF-SC-02, RF-SC-03, RF-SC-12, RF-SC-20, RF-SC-23, RF-SC-24, RF-SC-26, RF-SC-33 a RF-SC-35; ADR-0060 §10) — M · pendiente
+**SC7 · Lo que se ve, y encenderla** (RF-SC-02, RF-SC-03, RF-SC-12, RF-SC-14, RF-SC-20, RF-SC-23, RF-SC-24, RF-SC-26, RF-SC-33 a RF-SC-35; ADR-0060 §10) — M · pendiente
 - **Depende de:** SC4 y SC6.
 - **Dueña de:** la preferencia y su tarjeta en Configuración, las franjas, la lista de guardadas, «Salir», el ingreso,
   escanear, lo que se apaga en un corte y el texto de Privacidad, que aprueba el responsable.
 - **Tiene que garantizar:** lo que no se pudo leer y lo que se salteó se ve en la lista, en «Salir» y al cerrar la caja;
   mientras quede algo, nunca «todo guardado». «Se guardaron N ventas» se dice una sola vez, aunque varios lo hayan pedido.
   Una que no se puede leer se saca como dice RF-SC-36, con las capturas aprobadas. Un texto que no esté en las capturas aprobadas frena para el responsable.
+- **De dónde sale cada cosa:** `domain/Offline/` tiene si hay corte (`serverContact.isCut`), el tope (`offlineHours`, que
+  pasa a ser el parámetro), lo que espera (`offlineSales.waiting`; `queue.waiting` cuenta también lo ilegible y lo salteado)
+  y si el dispositivo la tiene encendida (`offlineSwitch`, que pasa a leer la preferencia). Lo que se registró, quedó para
+  revisar o no se pudo leer en cada envío lo devuelve `createSender`, y hoy nadie lo muestra.
+- **Lo que hoy contradice a la función:** la franja «Sin conexión. Lo que estás cargando queda en pantalla», y «No se pudo
+  cargar» al pasar el tope, que no explica por qué.
 - **Pruebas:** visuales de las capturas aprobadas; de punta a punta, un corte entero de CU-25, con el cierre y el otro día.
 
 **S13 · Auditoría de seguridad de sin internet** (Constitución 2.4.4) — S · pendiente

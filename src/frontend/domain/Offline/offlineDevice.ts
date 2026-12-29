@@ -7,36 +7,30 @@ import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import { copyOf, offlineCopyVersion, type OfflineCopy } from "./offlineCopy";
 import { offlineHours } from "./offlineHours";
 import { offlineKeyValue } from "./offlineNames";
+import { offlineKit } from "./offlineKit";
 import { offlineRequests } from "./offlineRequests";
 import { offlineSwitch } from "./offlineSwitch";
 import type { OfflineKit } from "./openKit";
 import { serverContact } from "./serverContact";
 
-let opened: Promise<OfflineKit> | null = null;
-
-const kit = (): Promise<OfflineKit> => {
-  opened ??= import("./openKit").then(({ openKit }) => openKit());
-  // A failure is not kept: the next time tries again.
-  opened.catch(() => (opened = null));
-  return opened;
-};
-
 const isCopy = (value: unknown): value is OfflineCopy =>
   (value as Partial<OfflineCopy> | undefined)?.version === offlineCopyVersion;
 
 const read = async (): Promise<OfflineCopy | null> => {
-  const value = await (await kit()).copy.read();
+  const value = await (await offlineKit()).copy.read();
   return isCopy(value) ? value : null;
 };
 
 const never = (): null => null;
+// What a page that leaves waits for this at most.
+const longestMs = 3000;
 
 // How many times the person left: what was being kept for them then is not kept.
 let leavings = 0;
 let last: Promise<unknown> = Promise.resolve();
 // What writes goes one at a time, so what is forgotten stays forgotten.
 const inTurn = (write: (kit: OfflineKit) => Promise<void>): Promise<void> => {
-  const now = last.then(async () => write(await kit()));
+  const now = last.then(async () => write(await offlineKit()));
   last = now.catch(never);
   return now;
 };
@@ -87,4 +81,7 @@ export const offlineDevice = {
   forget: async (): Promise<void> => {
     if (import.meta.env.VITE_OFFLINE === "1") await forget().catch(never);
   },
+  // Once what was being written, or forgotten, ended: a page that goes away would cut it. It never takes long, nor fails.
+  settled: (): Promise<unknown> =>
+    Promise.race([last, new Promise((resolve) => setTimeout(resolve, longestMs))]),
 };

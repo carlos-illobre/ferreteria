@@ -20,9 +20,9 @@ export const serverContact = {
   isCut,
   // An answer, with its time when it says it; null: there was none.
   onAnswer: (date: string | null): void => {
-    isCut.value = false;
     const at = new Date(date ?? NaN);
     if (!Number.isNaN(at.getTime())) time.heard(at);
+    isCut.value = false;
   },
   onSilence: (): void => void (isCut.value = true),
   now: time.now,
