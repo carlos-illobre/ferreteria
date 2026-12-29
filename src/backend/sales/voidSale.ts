@@ -1,7 +1,7 @@
 // POST /api/sales/void (CU-10, RF-VE-08; ADR-0022 §5): the whole sale is voided with its reason. What the
 // customer still had goes back to the stock (CU-08), in one transaction; the void stays in the audit and in Ventas del
 // día, not in Anomalías (ADR-0052 §2). Every device hears that the products changed (ADR-0029 §3). Voiding one
-// already voided answers 409.
+// already voided answers 409. What was paid of a purchase on account is given back.
 import type { Context } from "hono";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import type { AppEnv } from "@backend/app/appEnv";
@@ -9,7 +9,11 @@ import { auditSummary } from "@backend/app/audit";
 import { catalogVersion } from "@backend/app/catalogVersion";
 import { events } from "@backend/app/events";
 import { moveStock } from "@backend/app/moveStock";
+import { givenBack } from "@shared/sales/givenBack";
 import type { DaySale, VoidSale } from "@shared/sales/types";
+import { accountPaid } from "./accountPaid";
+import { giveMoneyBack } from "./giveMoneyBack";
+import { lockCustomerOf } from "./lockCustomerOf";
 import { listedSale, saleLines, saleNotFound } from "./saleLines";
 
 export const voidSale = async (c: Context<AppEnv>, { saleId, reason }: VoidSale): Promise<DaySale> => {
@@ -17,6 +21,7 @@ export const voidSale = async (c: Context<AppEnv>, { saleId, reason }: VoidSale)
   const now = c.var.clock();
   const { userId } = c.var.session;
   const { day, products } = await db.transaction().execute(async (trx) => {
+    await lockCustomerOf(trx, saleId);
     // A change of state, conditioned on the state it comes from (ADR-0022 §5).
     const voided = await trx
       .updateTable("sale")
@@ -35,6 +40,7 @@ export const voidSale = async (c: Context<AppEnv>, { saleId, reason }: VoidSale)
         ...{ kind: "return", productId: line.productId, quantityMilli: line.leftMilli },
         ...{ originId: saleId, userId, now },
       });
+    await giveMoneyBack(trx, givenBack(await accountPaid(trx, saleId), []), { saleId, now });
     return { day: voided.day, products: back.length };
   });
   // What the customer still had went back to the stock (RF-AU-05: what the system changed, as a count).

@@ -1,6 +1,7 @@
 // What Ventas del día y caja exchanges with the backend (CU-10, RF-VE-05, RF-VE-08, RF-VE-09,
 // RF-VE-12, RF-VE-13). Amounts in pesos.
 import type { InferOutput } from "valibot";
+import type { AccountPaymentMethod } from "../customers/types";
 import type { AiSpend } from "../reading/types";
 import type { Customer, InvoiceType, PaymentMethodId, SaleUnit } from "../sell/types";
 import type {
@@ -36,6 +37,20 @@ export interface DaySale {
   customer: string | null;
   // RF-VE-08: voided, with when and why («Anulada a las 16:20. Motivo: …»).
   voidNote: string | null;
+}
+
+// RF-VE-08: what one payment paid of a purchase on account, less what was given back.
+export interface PaidPart {
+  paymentId: string;
+  method: AccountPaymentMethod;
+  amount: number;
+}
+
+// GET /api/sales/accountPaid: what was paid of a purchase, the newest payment first, and what a unit of each line
+// counts for when the customer keeps it.
+export interface AccountPaid {
+  payments: PaidPart[];
+  worth: Record<string, number>;
 }
 
 // RF-VE-13: when the cash register was opened, by whom and with how much change in the drawer.

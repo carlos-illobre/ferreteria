@@ -5,16 +5,23 @@ import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
 import { replaceById } from "@shared/arrays/replaceById";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
-import type { DaySale, PaperSales, ReturnSale } from "@shared/sales/types";
+import { givenBackText } from "@shared/sales/givenBackText";
+import type { DaySale, PaidPart, PaperSales, ReturnSale } from "@shared/sales/types";
 import { getSalesDay, savePaperSales, saveReturn, saveVoid } from "./api";
 import { cashActions, type CashActions } from "./cashActions";
 import type { Sales } from "./createSales";
 
 export interface SalesActions extends CashActions {
-  voidSale: (sale: DaySale, reason: string) => void;
+  voidSale: (sale: DaySale, reason: string, money: PaidPart[]) => void;
   registerReturn: (wanted: ReturnSale) => void;
   showDay: (date?: string) => Promise<void>;
   savePaper: (paper: PaperSales) => void;
+}
+
+interface VoidWanted {
+  sale: DaySale;
+  reason: string;
+  money: PaidPart[];
 }
 
 // The sale as the server answered it, if the day it belongs to is still shown.
@@ -26,10 +33,11 @@ const whichSale = (sale: DaySale): string =>
   sale.time ? `la venta de las ${sale.time}` : "la venta en papel";
 
 // RF-VE-08: shown voided at once; sent once «Deshacer» goes by. Everything sold goes back to the stock and the
-// void is listed in Anomalías.
-const voidSale = (sales: Sales, sale: DaySale, reason: string): void => {
+// void stays in Actividad; `money` is what is given back of what was paid on account.
+const voidSale = (sales: Sales, { sale, reason, money }: VoidWanted): void => {
   const note = (voidNote: string | null): void => putSale(sales, { ...sale, voidNote });
-  note(`Anulada a las ${sales.data.now}. Motivo: «${reason}».`);
+  const back = money.length ? ` Se devolvieron ${givenBackText(money)}.` : "";
+  note(`Anulada a las ${sales.data.now}. Motivo: «${reason}».${back}`);
   sendWithUndo({
     toast: { text: `Se anuló ${whichSale(sale)}`, isOk: true },
     send: async (key) => putSale(sales, await saveVoid({ saleId: sale.id, reason }, key)),
@@ -96,7 +104,7 @@ const savePaper = (sales: Sales, paper: PaperSales): void => {
 // paper sales (CU-10).
 export const salesActions = (sales: Sales): SalesActions => ({
   ...cashActions(sales),
-  voidSale: (sale, reason) => voidSale(sales, sale, reason),
+  voidSale: (sale, reason, money) => voidSale(sales, { sale, reason, money }),
   registerReturn: (wanted) => registerReturn(sales, wanted),
   showDay: (date) => showDay(sales, date),
   savePaper: (paper) => savePaper(sales, paper),

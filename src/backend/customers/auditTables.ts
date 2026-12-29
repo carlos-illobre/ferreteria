@@ -1,6 +1,6 @@
 // The tables Clientes' person changes by hand, for the audit (RF-AU-05, RF-AU-14, ADR-0050 §1.2, §2 and §8): the
 // customer, whose name, description, CUIT and logo are personal (only that they changed, and no name as a target),
-// and a payment to its account.
+// a payment to its account, and what was given back of one (RF-VE-08).
 import { invoiceTypeNames } from "@shared/sell/invoiceTypeNames";
 import { paymentMethodNames } from "@shared/sell/paymentMethodNames";
 import type { AuditTable } from "@backend/app/auditTables";
@@ -47,5 +47,22 @@ export const auditTables: Record<string, AuditTable> = {
     values: { payment_method: paymentMethodNames },
     targetsOf: (row) => customer(row["customer_id"]),
     notPersonal: ["id", "customer_id", "amount_cents", "payment_method", "created_at", "day"],
+  },
+  account_refund: {
+    key: ["id"],
+    names: {
+      table: "Plata devuelta",
+      fields: {
+        id: "Devolución",
+        payment_id: "Pago",
+        sale_id: "Venta",
+        amount_cents: "Devuelto",
+        created_at: "Cargada",
+        day: "Día",
+      },
+    },
+    // Its sale is the target.
+    targetsOf: () => [],
+    notPersonal: ["id", "payment_id", "sale_id", "amount_cents", "created_at", "day"],
   },
 };

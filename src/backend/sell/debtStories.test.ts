@@ -1,5 +1,6 @@
 // RF-CC-04, RF-CC-05, RF-VE-08: the life of a customer's account, at random: purchases of every kind, lists, orders,
-// payments and returns. After each step the server owes what a book kept by hand says, to the peso. A seed that fails
+// payments, returns and voids. After each step the server owes, and keeps of what was paid by each means, what a book
+// kept by hand says, to the peso. A seed that fails
 // fails again: the message has it, with its last steps.
 import { expect, it } from "vitest";
 import { DebtBook, type BookLine } from "./debtBookFixtures";
@@ -89,14 +90,15 @@ const steps: ((story: Story) => Promise<string>)[] = [
   async ({ shop, book, pick }) => {
     const amount = Math.round(book.debt() * pick([0.2, 0.5, 0.9, 1]) * 100) / 100;
     if (amount < 1) return "nothing to pay";
-    await shop.pay(amount);
-    book.pay(amount);
-    return `pays ${amount}`;
+    const means = pick(["cash", "mp", "transfer"] as const);
+    await shop.pay(amount, means);
+    book.pay(amount, means);
+    return `pays ${amount} by ${means}`;
   },
   async ({ shop, book, pick }) => {
     if (!book.purchases.length) return "nothing to bring back";
     // One paid in part is where most can go wrong: half of the times.
-    const partly = book.purchases.filter(({ paid, isDone }) => paid > 0 && !isDone);
+    const partly = book.purchases.filter((each) => book.paid(each) > 0 && !each.isDone);
     const purchase = pick(pick([book.purchases, partly.length ? partly : book.purchases]));
     const position = pick([...purchase.lines.keys()]);
     const line = purchase.lines[position] as BookLine;
@@ -106,6 +108,14 @@ const steps: ((story: Story) => Promise<string>)[] = [
     const response = await shop.bringBack(purchase.id, position, quantity);
     expect(response.status).toBe(book.bringBack(purchase, position, quantity) ? 200 : 409);
     return `brings back ${quantity} of ${purchase.id}, line ${position}: ${response.status}`;
+  },
+  // One of three times, so the account is not left empty.
+  async ({ shop, book, pick }) => {
+    if (!book.purchases.length || pick([true, true, false])) return "nothing to void";
+    const purchase = pick(book.purchases);
+    const response = await shop.voidSale(purchase.id);
+    expect(response.status).toBe(book.void(purchase) ? 200 : 409);
+    return `voids ${purchase.id}: ${response.status}`;
   },
 ];
 
@@ -122,5 +132,11 @@ it.each(seeds)("RF-CC-04, RF-CC-05, RF-VE-08: story %i", { timeout: 60_000 }, as
     told.push(await pick(steps)(story));
     const difference = Math.abs((await story.shop.debt()) - story.book.debt());
     expect(difference, `seed ${seed}: ${told.slice(-6).join("\n")}`).toBeLessThanOrEqual(1);
+    const kept = await story.shop.kept();
+    for (const means of ["cash", "mp", "transfer"] as const)
+      expect(
+        Math.abs(kept[means] - story.book.kept[means]),
+        `${means}, seed ${seed}: ${told.slice(-6).join("\n")}`,
+      ).toBeLessThanOrEqual(1);
   }
 });

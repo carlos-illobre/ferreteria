@@ -11,6 +11,7 @@ import type { Database } from "./schema";
 // tables/<owner>.test.ts, the views in tables/kpi.test.ts.
 const tables: Record<keyof Database, true> = {
   account_imputation: true,
+  account_refund: true,
   account_payment: true,
   ai_example: true,
   ai_reading: true,

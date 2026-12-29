@@ -31,6 +31,14 @@
   al stock; queda en la auditoría.
   `[OK]` Lo devuelto de una venta en cuenta corriente deja de deberse, a lo que vale ese día (RF-CC-04); lo ya pagado
   de esa venta cuenta para lo que el cliente se queda (RF-CC-05).
+  `[SI]` Al **anular** una venta en cuenta corriente que el cliente ya pagó, entera o en parte, **se le devuelve lo que
+  había pagado de ella**, por el mismo medio de cada pago, el día que se anula. Al **devolver** algunos productos se le
+  devuelve lo que pagó de más por lo que se queda. Esa plata no paga otras compras que deba: quedan como estaban, y nadie
+  tiene plata a favor.
+  `[OK]` Lo que se queda vale a precio de hoy mientras la venta se deba en parte (RF-CC-04). De una venta pagada entera se
+  devuelve, de lo pagado, la parte que los productos que vuelven tenían en la venta, aunque el precio haya cambiado. Con
+  dos medios, sale primero del último pago, y nunca más de lo que se pagó con cada uno. Menos de medio peso no se devuelve.
+  `[OK]` La ventana dice cuánto hay que devolver y por qué medio **antes de confirmar**.
 - **RF-VE-09** `[OK]` Cierre de caja diario por medio de pago; las diferencias generan una anomalía.
 - **RF-VE-10** `[SI]` Si se escanea un código de barras desconocido, el vendedor busca el producto por
   texto y el sistema **asocia ese código** al producto para siempre. Así se van cargando los códigos

@@ -7,6 +7,7 @@ import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { weekdayName } from "@modules/es-ar/shared/weekdayName";
 import { expectedWith } from "@shared/sales/cashTotals";
 import type {
+  AccountPaid,
   CashClose,
   CashOpening,
   CloseCash,
@@ -49,6 +50,15 @@ export const getSalesData = async (): Promise<SalesData> => ({
 });
 
 const saleOf = (saleId: string): DaySale => days.todayNormal.sales.find(({ id }) => id === saleId) as DaySale;
+
+// RF-VE-08: the purchase on account, paid in part in two times.
+export const getAccountPaid: (saleId: string) => Promise<AccountPaid> = async () => ({
+  payments: [
+    { paymentId: "p2", method: "mp", amount: 20000 },
+    { paymentId: "p1", method: "cash", amount: 30000 },
+  ],
+  worth: { "v8-0": 3200, "v8-1": 7000 },
+});
 
 // RF-VE-08: the sale voided at the mock's time.
 export const saveVoid: (body: VoidSale, key: string) => Promise<DaySale> = async ({ saleId, reason }) => ({

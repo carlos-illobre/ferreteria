@@ -7,6 +7,7 @@ import type { ReasonKind } from "../createSales";
 import { useReason } from "../useReason";
 import { useSales } from "../useSales";
 import { saleReasons } from "../saleReasons";
+import { MoneyBackNotice } from "./MoneyBackNotice";
 import { ReturnItems } from "./ReturnItems";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./SalesDialog.module.css";
@@ -52,6 +53,7 @@ export const ReasonDialog = ({ kind, sale }: ReasonDialogProps): JSX.Element => 
           onPick={state.setReason}
           onOther={state.setOther}
         />
+        <MoneyBackNotice money={state.money} />
         <p class={`${styles.note} ${text.quiet}`}>{`${words[kind].note} y queda anotado en Actividad.`}</p>
       </Stack>
     </Overlay>

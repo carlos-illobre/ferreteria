@@ -14,6 +14,7 @@ type TableName = Exclude<keyof Database, keyof KpiViews> | "kysely_migration" | 
 export const tableKinds: Record<TableName, TableKind> = {
   account_imputation: "business",
   account_payment: "business",
+  account_refund: "business",
   ai_example: "business",
   ai_reading: "business",
   anomaly: "business",

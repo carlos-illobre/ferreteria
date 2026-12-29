@@ -76,7 +76,7 @@ describe("voiding a sale (RF-VE-08)", () => {
   it("RF-VE-08: shown voided at once; sent 5 s later and the server's answer kept", async () => {
     const store = await loaded();
     const sale = saleOf(store.day.value.sales, "v6");
-    store.voidSale(sale, "se cobró mal");
+    store.voidSale(sale, "se cobró mal", []);
     expect(saleOf(store.day.value.sales, "v6").voidNote).toBe("Anulada a las 19:05. Motivo: «se cobró mal».");
     expect(lastToast()?.text).toBe("Se anuló la venta de las 16:58");
     vi.mocked(api.saveVoid).mockResolvedValueOnce({ ...sale, voidNote: "Anulada a las 19:06. Motivo: «x»." });
@@ -90,7 +90,7 @@ describe("voiding a sale (RF-VE-08)", () => {
 
   it("RNF-08: «Deshacer» puts it back and nothing is sent", async () => {
     const store = await loaded();
-    store.voidSale(saleOf(store.day.value.sales, "v1"), "x");
+    store.voidSale(saleOf(store.day.value.sales, "v1"), "x", []);
     expect(lastToast()?.text).toBe("Se anuló la venta en papel");
     lastToast()?.onUndo?.();
     await sent();
@@ -103,7 +103,7 @@ describe("voiding a sale (RF-VE-08)", () => {
   it.each(failures)("RF-GE-05: not sent (%s), it stays voided and «Reintentar» sends it", async (kind) => {
     const store = await loaded();
     vi.mocked(api.saveVoid).mockRejectedValueOnce(httpFailure(kind));
-    store.voidSale(saleOf(store.day.value.sales, "v6"), "x");
+    store.voidSale(saleOf(store.day.value.sales, "v6"), "x", []);
     await sent();
     expect(lastToast()?.text).toBe("No se pudo anular la venta de las 16:58");
     expect(saleOf(store.day.value.sales, "v6").voidNote).not.toBeNull();
