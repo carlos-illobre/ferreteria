@@ -3742,26 +3742,30 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
   aceptó de forma explícita. Recién ahí se abre la sección y se dan los permisos.
 - **Abrir la sección:** sacar `isUnlisted` de `app/payrollSection.ts` y el nombre de `shared/roles/comingGroups.ts`; poner la fecha del día en
-  `features/privacy/components/PrivacyText.tsx` y renovar las capturas de Roles, «Copias de seguridad» y Privacidad.
+  `features/privacy/components/PrivacyText.tsx` y renovar las capturas de Roles, «Copias de seguridad», Privacidad y Claves de servicios (la fila
+  «Gmail del negocio», con sus estados en `?gmail=`).
 
 #### Etapa 2 — El correo
 
-**CR1 · La sonda** (ADR-0062 §7) — S · pendiente
+**CR1 · La sonda** (ADR-0062 §7) — S · en curso
 - **Depende de:** — (del responsable: A17).
 - **Dueña de:** `tools/mail-probe/` y sus resultados en `docs/analisis/`.
+- **La sonda está hecha;** falta correrla con el Gmail del negocio (A17, [paso a paso](../../tools/mail-probe/README.md)) y escribir los resultados.
 - **Listo cuando:** se sabe si el modo personal sirve, si solo se puede enviar, si el permiso dura más de 7 días y qué pasa al
   cambiar la contraseña y al revocar; y que ni el ingreso ni las copias se enteran.
 
-**CR2 · El módulo de correo** (RF-CR-02, RF-CR-03, RF-CR-06 a RF-CR-12; ADR-0062 §1, §3 a §5) — M · pendiente
+**CR2 · El módulo de correo** (RF-CR-02, RF-CR-03, RF-CR-06 a RF-CR-12; ADR-0062 §1, §3 a §5) — M · hecha
 - **Depende de:** CR1.
 - **Dueña de:** `src/modules/mailer/` con su README, su tabla y su tope.
 - **Pruebas:** con un Gmail de mentira: contesta, rechaza, tarda, corta; encabezados metidos en un nombre; dos toques; reinicio
   en el medio; **fuera de producción, ningún pedido a Google**, tampoco sin saber el ambiente.
 
-**CR3 · Conectar el Gmail del negocio** (RF-CR-01, RF-CR-04, RF-CR-05, RF-CR-13, RF-CR-14; ADR-0062 §2 y §6) — M · pendiente
+**CR3 · Conectar el Gmail del negocio** (RF-CR-01, RF-CR-04, RF-CR-05, RF-CR-13, RF-CR-14; ADR-0062 §2 y §6) — M · hecha
 - **Depende de:** CR2.
 - **Dueña de:** la conexión, su fila en «Claves de servicios», el correo de prueba, la anomalía, Actividad y Privacidad.
 - **Pruebas:** la ida y la vuelta atadas a la sesión; desconectar y perder el permiso sin tocar las copias.
+- **La fila se ve sola cuando la sección se abre** (`shared/roles/isPayrollOpen.ts`): su primer uso son los recibos.
+- **Queda para RS12:** lo de Privacidad (RF-CR-14), porque hasta entonces ningún correo lleva datos de nadie.
 
 **RS12 · Mandar el recibo** (RF-RS-36 a RF-RS-40, RF-RS-42; ADR-0061 §5) — S · pendiente
 - **Depende de:** S14 y CR3.
@@ -3807,7 +3811,7 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 | A14 | En Roles, dar «Ver procesos», «Cambiar procesos» y «Borrar procesos» a los roles que correspondan: ningún rol los tiene al empezar (RF-PN-12, RF-US-32) | W9 (en el servidor; no frena nada) |
 | A15 | Cuando exista el servidor de producción ([guía, «Preproducción»](../../deploy/oracle/README.md)): crear el subdominio de preproducción; un proyecto de Google Cloud propio con su cliente del ingreso publicado, la vuelta `https://<subdominio de preproducción>/api/login/google/callback` y **sin** «Google Drive API»; en la máquina de producción, un segundo clon y el instalador con `--ambiente preproduccion --commit <el commit de producción>`; cargar en su `env` el cliente, `OWNER_EMAIL` y `CONTACT_EMAIL`; traer la primera copia de producción con `bajar` y `desde-archivo` | Y2 (en el servidor; no frena nada) |
 | A16 | Al lanzar producción: cambiar `majorVersion` de `0` a `1` en `src/shared/app-version.ts`, así las páginas dicen `v1.<número>` (RF-GE-12, ADR-0041 §6) | El lanzamiento de producción |
-| A17 | Crear el Gmail del negocio, con la verificación en dos pasos, y con esa cuenta un proyecto de Google Cloud en modo personal con la vuelta que dice la sonda (CU-28) | CR1 |
+| A17 | Crear el Gmail del negocio, con la verificación en dos pasos, y con esa cuenta un proyecto de Google Cloud en modo personal ([paso a paso](../../tools/mail-probe/README.md)); correr la sonda; después, cargar sus dos claves en «Claves de servicios» y conectar (CU-28) | CR1 |
 | A18 | Repasar con el contador la lista del [análisis](../analisis/recibos-de-sueldo.md) (§2 y lo marcado «contador»); que el contador apruebe los casos de referencia | El primer recibo verdadero (no frena la construcción) |
 | A19 | En Roles, armar el rol «Contador» con «Revisar sueldos» y dar los otros dos permisos a quien elija; autorizar el correo del contador (RF-RS-45) | S14 cerrada |
 

@@ -58,6 +58,7 @@ src/modules/<module>/{shared,server,client,migrations}/  reusable modules that k
                                                        every screen and every server text writes them, ADR-0055;
                                                        keyboard-navigation: the arrows, and shortcuts: Alt and a
                                                        letter, ADR-0058;
+                                                       mailer: mails from one Gmail that only sends, ADR-0062;
                                                        notices: notices by permission, ADR-0056;
                                                        payslip: a month's salary receipt, to the cent, ADR-0061;
                                                        offline-queue: what was done without a network, ADR-0060;
@@ -487,7 +488,9 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Conexión con Drive / Marca de la carpeta | `backup_drive` / `install_id` |
 | Horario del local / Abre, cierra / Cierre de un día | `shopHours` (`ShopHours`, `readShopHours`, `saveShopHours`) / `opens`, `closes` / `shopClosingOf`, `nextShopMoment`, `isShopOpen` |
 | Cliente de Google Drive (la frontera angosta) / Drive inventado de las pruebas | `openDrive` (`driveClient`, `DriveError`, `driveMark`) / `fakeDrive` (`backup/drive/driveFixtures`) |
-| Copias configuradas en el servidor / Conectar y desconectar Google Drive / Estado de conectar | `backupConfigOf` / `driveConnect` (`finishDriveConnect`, `disconnectDrive`; vuelta `DriveConnectResult`) / `driveConnectStates` |
+| Correo del negocio / Uso (para qué se manda) / Cómo terminó un correo | mailer (`sendAppMail`, `mailAccount`) / `mailUses` (`MailUse`) / `MailState` (`mailStateText`) |
+| Claves del proyecto de Google del Gmail / Conectar y desconectar el Gmail del negocio / Permiso cortado por Google | `saveMailClient` (`gmailClientId`) / `mailConnect` (`finishMailConnect`, `disconnectMail`; vuelta `MailConnectResult`) / anomaly `mailCut` |
+| Copias configuradas en el servidor / Conectar y desconectar Google Drive / Estado de conectar | `backupConfigOf` / `driveConnect` (`finishDriveConnect`, `disconnectDrive`; vuelta `DriveConnectResult`) / `driveConnectStates` (`googleReturnStates`) |
 | Drive cortado por Google (`invalid_grant`) / Google inventado de conectar | `copyFailed` (motivo `accessCut`, borra el token) / `fakeGoogle` (`backup/driveConnectFixtures`) |
 | Hacer una copia / La toma (solo los datos del negocio) / Una copia a medias al arrancar | `runCopy` (`CopyOutcome`, `prepareCopy`, `sendCopy`) / `takeSnapshot`, `snapshotFacts` (`db/backupSnapshot`) / `freeInterrupted` (motivo `interrupted`) |
 | Prueba de restauración / Las dos copias que prueba / Comprobar una copia bajada | `runRestoreTest` (`TestOutcome`) / `testedCopies` (`copyWords`: «La copia anual de 2027») / `checkCopy` (`data/restore-test/`) |

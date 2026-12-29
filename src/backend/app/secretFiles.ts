@@ -12,6 +12,9 @@ import { dirname, join } from "node:path";
 const fallbackEnv = {
   "drive-token": null,
   "github-issues-token": "GITHUB_ISSUES_TOKEN",
+  // ADR-0062 §2: the business Gmail, its project's secret and its permission to send.
+  "mail-client-secret": null,
+  "mail-token": null,
 } as const;
 
 export type SecretName = keyof typeof fallbackEnv;

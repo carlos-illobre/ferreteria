@@ -33,15 +33,21 @@ conectado para las copias, con otra cuenta (RF-CF-08). Opciones y límites, con 
    `include_granted_scopes`.
    - Usa **su propio cliente** de Google, del proyecto en modo personal que creó el Gmail del negocio. El id va en los
      ajustes, y el secreto, en «Claves de servicios».
-   - El correo conectado se muestra: hay que saber desde dónde sale. No da ningún rol.
+   - Las dos claves se cargan juntas y se prueban antes de guardar (ADR-0049 §3.5). Con la casilla conectada no se cambian: el
+     permiso solo sirve con las claves con las que se dio.
+   - El correo conectado se muestra: hay que saber desde dónde sale. No da ningún rol, y **una cuenta que entra a Ferrebress no se acepta**
+     (RF-CR-01). Va en el mismo archivo que la llave, fuera de las copias.
+   - Se conecta en producción y en pruebas. En preproducción, o sin saber el ambiente, no se conecta, y «Desconectar» solo olvida la llave que haya quedado:
+     devolverla a Google cortaría la de la instalación de donde vino.
    - Desconectar revoca y borra la llave. `invalid_grant` hace lo mismo y abre la anomalía `mailCut`, con
      `anomalies.security`.
 3. **Un envío:**
    1. en una transacción, controla el tope (`securityLimits.mailsPerDay`, 100) y guarda la fila en `sending`;
    2. llama a Google, con un tope de 20 s;
-   3. guarda `sent`, `failed` con un código fijo, o `unknown` si no contestó.
+   3. guarda `sent`, `failed` con un código fijo, o `unknown` si no contestó o falló ella después de recibirlo.
 
-   Al arrancar, lo que quedó en `sending` pasa a `unknown`. `Idempotency-Key` hace que dos toques manden uno.
+   Al arrancar, lo que quedó en `sending` pasa a `unknown`; también lo que lleva así más de lo que puede durar un envío. `Idempotency-Key` hace que dos
+   toques manden uno, y mientras uno del mismo uso y la misma cosa está saliendo no sale otro.
 4. **Solo producción manda.** El ambiente viene del Quadlet, no de `env` (ADR-0048 §2). Cualquier otro valor, o ninguno,
    guarda `notSent` y **no arma ningún pedido a Google**. El control está dentro de `sendMail`, no en quien lo llama.
 5. **Texto hostil:** nombres y direcciones pasan por el esquema (una dirección, sin saltos de línea) y los encabezados se

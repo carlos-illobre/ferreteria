@@ -5,6 +5,7 @@
 import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
 import type { SecretId } from "@shared/secrets/secretCatalog";
+import type { MailData, SaveMailClient, SaveMailClientAnswer } from "@shared/mail/types";
 import type {
   DeleteSecret,
   SaveIssuesRepo,
@@ -14,6 +15,7 @@ import type {
   SecretsData,
   SecretState,
 } from "@shared/secrets/types";
+import { mailMockData, type MailScenario } from "./mailMockData";
 import { secretsMockData, type SecretsScenario } from "./secretsMockData";
 
 const scenario = (): SecretsScenario => {
@@ -63,4 +65,44 @@ export const saveIssuesRepo: (sent: SaveIssuesRepo, key: string) => Promise<Save
   if (refusal) return { isSaved: false, refusal };
   state.set({ ...state.get(), issuesRepo: repo });
   return { isSaved: true, data: state.get() };
+};
+
+// CU-28: the business Gmail, from /secrets?gmail=<scenario>.
+const mailScenario = (): MailScenario => {
+  const asked = new URLSearchParams(globalThis.location?.search).get("gmail");
+  return asked && asked in mailMockData ? (asked as MailScenario) : "disconnected";
+};
+
+const mail = keptMock(() => mailMockData[mailScenario()]());
+
+const withMail = (data: MailData): MailData => {
+  mail.set(data);
+  return data;
+};
+
+export const getMail = async (): Promise<MailData> => mail.get();
+
+export const saveMailClient = async ({ id, secret }: SaveMailClient): Promise<SaveMailClientAnswer> => {
+  await mockDelay(900);
+  if (secret.includes("vencida")) return { isSaved: false, refusal: "rejected" };
+  if (secret.includes("sin-respuesta")) return { isSaved: false, refusal: "unreachable" };
+  return { isSaved: true, data: withMail({ ...mailMockData.disconnected(), clientId: id }) };
+};
+
+// There is no Google to go to: it comes back connected.
+export const getMailConnect = async (): Promise<never> => {
+  await mockDelay(500);
+  withMail(mailMockData.connected());
+  location.assign("/secrets?gmail=connected&mail=connected");
+  return new Promise(() => undefined);
+};
+
+export const deleteMailbox: (key: string) => Promise<MailData> = async () => {
+  await mockDelay(500);
+  return withMail(mailMockData.disconnected());
+};
+
+export const saveMailTest: (key: string) => Promise<MailData> = async () => {
+  await mockDelay(900);
+  return withMail(mailMockData.tested());
 };

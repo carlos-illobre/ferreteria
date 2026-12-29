@@ -44,6 +44,7 @@ const tables: Record<keyof Database, true> = {
   kpi_sales_hour: true,
   list_import: true,
   list_price_change: true,
+  mail: true,
   manual_price: true,
   metric_hour: true,
   offline_entry: true,

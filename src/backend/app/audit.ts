@@ -36,9 +36,15 @@ const deviceAtOf = (c: Context<AppEnv>): string | null => {
   return isWithin ? new Date(at).toISOString() : null;
 };
 
-// drive_not_started: a return from Google nobody of this session asked for.
+// drive_not_started, mail_not_started: a return from Google nobody of this session asked for.
 // other_session: a sign-out that arrived after someone else came in.
-const skippedCodes = new Set(["confirm_needed", "drive_not_started", "other_session", ...suspiciousCodes]);
+const skippedCodes = new Set([
+  "confirm_needed",
+  "drive_not_started",
+  "mail_not_started",
+  "other_session",
+  ...suspiciousCodes,
+]);
 
 const routeOf = (c: Context<AppEnv>): string => `${c.req.method} ${routePath(c)}`;
 

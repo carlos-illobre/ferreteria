@@ -6,8 +6,17 @@ import * as v from "valibot";
 import type { StartContext } from "@backend/app/featureModules";
 import { publicSettings, type PublicSettingId } from "@shared/admin/publicSettings";
 
+type StartedId = {
+  [K in PublicSettingId]: (typeof publicSettings)[K]["env"] extends string ? K : never;
+}[PublicSettingId];
+
+// Those that start from the env.
+const startedIds = (Object.keys(publicSettings) as PublicSettingId[]).filter(
+  (id): id is StartedId => publicSettings[id].env !== null,
+);
+
 // The env value to copy, or null.
-const envValue = (id: PublicSettingId): string | null => {
+const envValue = (id: StartedId): string | null => {
   const { env, schema } = publicSettings[id];
   const parsed = v.safeParse(schema, process.env[env] ?? "");
   if (!parsed.success) console.error(`Datos públicos: ${env} no es válido; no se copió.`);
@@ -15,7 +24,7 @@ const envValue = (id: PublicSettingId): string | null => {
 };
 
 export const onStart = async ({ db, clock }: StartContext): Promise<void> => {
-  for (const id of Object.keys(publicSettings) as PublicSettingId[]) {
+  for (const id of startedIds) {
     const value = envValue(id);
     if (value === null) continue;
     await db

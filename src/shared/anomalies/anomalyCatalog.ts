@@ -9,6 +9,7 @@ import type { AnomalyKinds } from "@modules/anomalies/shared/types";
 import { auditAnomalyKinds } from "../audit/auditAnomalyKinds";
 import { auditTroubleKinds } from "../audit/auditTroubleKinds";
 import { backupAnomalyKinds } from "../backup/backupAnomalyKinds";
+import { mailAnomalyKinds } from "../mail/mailAnomalyKinds";
 import { listAnomalyKinds } from "./kinds/listAnomalyKinds";
 import { offlineAnomalyKinds } from "./kinds/offlineAnomalyKinds";
 import { purchaseAnomalyKinds } from "./kinds/purchaseAnomalyKinds";
@@ -24,6 +25,7 @@ export const anomalyKindsById = {
   ...offlineAnomalyKinds,
   ...stockAnomalyKinds,
   ...backupAnomalyKinds,
+  ...mailAnomalyKinds,
   ...auditAnomalyKinds,
   ...auditTroubleKinds,
 };

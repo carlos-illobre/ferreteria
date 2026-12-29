@@ -190,6 +190,14 @@ export const securityLimits = {
   restoreDatabaseBytes: 4096 * mib,
   // ADR-0048 §3.1: minutes the state of «Conectar Google Drive» lasts; one alive longer is easier to reuse.
   driveConnectStateMinutes: 10,
+  // ADR-0062 §2: the same for «Conectar el Gmail del negocio».
+  mailConnectStateMinutes: 10,
+  // RF-CR-11: mails a day, under Gmail's own limit (500): it stops a mistake or a stolen session.
+  mailsPerDay: 100,
+  // ADR-0062 §3: seconds Google may take with a mail; past them nobody knows whether it went out.
+  mailSeconds: 20,
+  // RF-CR-07: bytes of a mail's attachment (it grows a third on its way, and Gmail takes 25 MB).
+  mailAttachmentBytes: 10 * mib,
   // ADR-0048 §6, §8: the closing copy runs every day; with no day open in the shop's hours there is no closing time,
   // and it runs (and the restore test counts from) this time of Argentina.
   backupClosingFallbackTime: { hour: 23, minute: 0 },

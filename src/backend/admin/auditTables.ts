@@ -9,6 +9,7 @@ import type { AuditTablesFile } from "@backend/app/auditTables";
 const publicSettingNames: Readonly<Record<string, string>> = {
   contactEmail: "Correo de Privacidad",
   issuesRepo: "Proyecto de GitHub",
+  gmailClientId: "Proyecto de Google del correo",
 } satisfies Record<PublicSettingId, string>;
 
 export const auditTables: AuditTablesFile["auditTables"] = {
