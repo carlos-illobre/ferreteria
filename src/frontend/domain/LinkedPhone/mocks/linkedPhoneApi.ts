@@ -18,4 +18,4 @@ export const listenScan: (listener: (code: string) => void) => () => void = () =
 
 export const listenPhoneScan: (listener: (isOpen: boolean) => void) => () => void = () => stop;
 
-export const sendScan: (code: string) => Promise<void> = async () => undefined;
+export const sendScan: (code: string, key: string) => Promise<void> = async () => undefined;
