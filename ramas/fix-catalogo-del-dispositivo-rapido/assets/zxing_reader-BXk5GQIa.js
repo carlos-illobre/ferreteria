@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-catalogo-del-dispositivo-rapido/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
