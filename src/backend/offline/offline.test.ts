@@ -49,6 +49,14 @@ describe("the sending", () => {
     expect((await app.request("/api/offline/send", postJson({ sql: "drop" }))).status).toBe(400);
   });
 
+  it("RF-SC-22: an operation of no known kind waits for a person, and says it cannot be read", async () => {
+    const app = await seededApp();
+    const device = await offlineDevice(app);
+    expect((await device.send(device.seal({ kind: "roles" }))).result).toBe("review");
+    const { subject } = await app.db.selectFrom("anomaly").select("subject").executeTakeFirstOrThrow();
+    expect(subject).toBe("No se puede leer qué se vendió");
+  });
+
   it("RF-AU-02: a sending alone is nobody's action", () => {
     const type = auditTypeCatalog.get("offline.sent");
     expect(type).toMatchObject({ isNeverRecorded: true });

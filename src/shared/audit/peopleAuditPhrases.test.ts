@@ -68,6 +68,8 @@ describe("the phrases", () => {
       "Usó el precio de la factura",
       "Pidió volver a contar un producto",
       "Vinculó un producto provisorio",
+      "Registró una venta hecha sin internet que estaba para revisar",
+      "Dejó sin registrar una venta hecha sin internet",
       "Descartó una planilla",
       "La pantalla mandó un error",
       "Pidió el lector nuevo de una planilla",

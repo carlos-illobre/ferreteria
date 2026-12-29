@@ -1,5 +1,5 @@
 // RF-SC-15, RF-SC-18 (ADR-0060 §5): what does not match in a sale that arrived later: it fell on a day that was over or in a
-// cash already closed, its time is not sure, or the surcharge or the rounding changed since. The first two, one for all
+// cash already closed, its time is not sure, or its total or its surcharge are not today's. The first two, one for all
 // the sales of that day. They never stop it.
 import type { Transaction } from "kysely";
 import type { Arrived } from "@modules/offline-queue/server/offlineSetup";
@@ -8,15 +8,9 @@ import { businessDay } from "@backend/app/businessDay";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import type { Database } from "@backend/db/schema";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
-import { toCents } from "@shared/units/toCents";
+import { totalMismatch, type OfflineCharge } from "./totalMismatch";
 
 type Trx = Transaction<Database>;
-
-export interface OfflineTotals {
-  charged: number;
-  // With today's surcharge and rounding.
-  expected: number;
-}
 
 // Closed after the sale: what the close expected did not count it.
 const isCashClosed = async (trx: Trx, { doneAt }: Arrived): Promise<boolean> =>
@@ -32,7 +26,7 @@ const isCashClosed = async (trx: Trx, { doneAt }: Arrived): Promise<boolean> =>
 export const offlineSaleAnomalies = async (
   trx: Trx,
   arrived: Arrived,
-  { charged, expected }: OfflineTotals,
+  charged: OfflineCharge,
 ): Promise<void> => {
   const { id, userId, now, doneAt } = arrived;
   const day = businessDay(doneAt);
@@ -41,9 +35,10 @@ export const offlineSaleAnomalies = async (
   if (isClosed || day !== businessDay(now))
     await openAnomaly(trx, { ...ofDay, type: "offlineLate", data: { day, isCashClosed: isClosed } });
   if (!arrived.isExact) await openAnomaly(trx, { ...ofDay, type: "offlineTime", data: { day } });
-  if (toCents(charged) !== toCents(expected))
+  const data = totalMismatch(charged);
+  if (data)
     await openAnomaly(trx, {
-      ...{ type: "offlineTotal", data: { charged, expected } },
-      ...{ key: id, subject: `Venta de ${formatMoney(charged)}`, originId: id, userId, now },
+      ...{ type: "offlineTotal", data, key: id, originId: id, userId, now },
+      subject: `Venta de ${formatMoney(charged.total)}`,
     });
 };

@@ -14,7 +14,7 @@ import { offlineSaleAnomalies } from "./offlineSaleAnomalies";
 import { atApprovedPrice, pricedLines, type PricedLine } from "./pricedLines";
 import { readOfflineSale, type OfflineSale } from "./readOfflineSale";
 import { refusalOf } from "./refusalOf";
-import { saleTotal } from "./saleTotal";
+import { subtotalOf } from "./subtotalOf";
 import { sellParams } from "./sellParams";
 import { writeSale } from "./writeSale";
 
@@ -50,8 +50,8 @@ export const recordOfflineSale = async (trx: Trx, arrived: Arrived): Promise<Off
   const { surcharge, total, isOffline } = sale;
   const origin = { saleId: arrived.id, userId: arrived.userId, now: arrived.doneAt, params };
   await writeSale(trx, { sale, priced, surcharge, total, writtenAt: arrived.now }, origin);
-  const expected = saleTotal(priced, params.surcharges[sale.paymentMethod], params.roundMultiple);
-  await offlineSaleAnomalies(trx, arrived, { charged: total, expected });
+  const today = { surcharge: params.surcharges[sale.paymentMethod], roundMultiple: params.roundMultiple };
+  await offlineSaleAnomalies(trx, arrived, { subtotal: subtotalOf(priced), total, surcharge, today });
   auditSummary({ type: "sell.charged", counts: { products: priced.length } });
   if (isOffline) auditSummary({ type: "sell.chargedOffline" });
   return { saleId: arrived.id, total, doneAt: arrived.doneAt.toISOString() };

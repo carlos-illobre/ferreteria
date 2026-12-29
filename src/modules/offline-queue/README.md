@@ -51,8 +51,9 @@ server/   kysely (no sql) and valibot
   deviceKeyOf.ts     deviceKeyOf(db, { userId, signIn }, { now, id }) → the key of a sign-in
   takeEntry.ts       takeEntry(db, setup, { entry, userId, now }) → QueueAnswer
   closeKeys.ts       closeKeys(db, { userId, keyIds, signIn, now }) → how many operations never arrived
-  decideReview.ts    decideReview(db, setup, { id, isRecorded, now }) → { answer }, { reasons } if it cannot be, undefined if
-                     already decided
+  decideReview.ts    decideReview(trx, setup, { id, isRecorded, now }) → { answer, userId, doneAt }, in the host's transaction;
+                     undefined if already decided; throws ForReview when it still cannot be recorded
+  keepReviewOpen.ts  keepReviewOpen(db, id, reasons) → every reason, once that transaction was undone
   closeAccountKeys.ts  closeAccountKeys(db, { userId, now }): when its account is taken away
   pruneOffline.ts    pruneOffline(db, { before, max }) → how many rows went; call it once a day until it is 0
   isRecordable.ts    whether a review can still be recorded; forReview.ts: ForReview(reasons), ownReasons.ts
