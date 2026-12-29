@@ -106,7 +106,8 @@ const removeOf = (store: Secrets) => async (): Promise<void> => {
   const id = store.asking.value?.id;
   if (!id) return;
   const said = `${capital(secretLooks[id].what)} borrada.`;
-  const send = async (): Promise<void> => doneOf(store)(await deleteSecret({ secret: id }), said);
+  const send = async (key: string): Promise<void> =>
+    doneOf(store)(await deleteSecret({ secret: id }, key), said);
   await busy(store, () => saveOrRetry(send, { text: "No se pudo borrar la clave", retriedText: said }));
 };
 
@@ -114,8 +115,8 @@ const saveRepoOf =
   (store: Secrets) =>
   async (repo: string): Promise<void> => {
     const said = "Proyecto de GitHub guardado.";
-    const send = async (): Promise<void> => {
-      const answer = await saveIssuesRepo({ repo });
+    const send = async (key: string): Promise<void> => {
+      const answer = await saveIssuesRepo({ repo }, key);
       if (answer.isSaved) doneOf(store)(answer.data, said);
       else store.refusal.value = answer.refusal;
     };

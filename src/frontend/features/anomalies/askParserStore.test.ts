@@ -28,7 +28,7 @@ describe("asking for a new parser (RF-LP-02)", () => {
     vi.mocked(api.askParser).mockResolvedValueOnce({ on: "16/12", state: "waiting" });
     const store = await loaded();
     await store.fix(byId(store, "a2"), "");
-    expect(api.askParser).toHaveBeenCalledExactlyOnceWith("a2");
+    expect(api.askParser).toHaveBeenCalledExactlyOnceWith("a2", expect.any(String));
     expect(byId(store, "a2")).toMatchObject({
       review: null,
       detail: { request: { on: "16/12", state: "waiting" } },

@@ -17,7 +17,7 @@ export interface CustomersActions {
 
 const remove = (customers: Customers, id: string): void => {
   customers.customers.value = customers.customers.value.filter((each) => each.id !== id);
-  void saveOrRetry(() => deleteCustomer(id), {
+  void saveOrRetry((key) => deleteCustomer(id, key), {
     text: "No se pudo sacar el cliente nuevo",
     retriedText: "Se sacó el cliente nuevo",
   });

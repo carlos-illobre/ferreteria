@@ -2,6 +2,7 @@
 // answer is in (it can go on in the background), then the lists change; or the VAT question comes; or the file is
 // kept waiting for a parser and a toast says why.
 import { batch } from "@preact/signals";
+import { sameKey } from "@modules/ui-kit/client/ui/Toast/sameKey";
 import { countText } from "@modules/es-ar/shared/countText";
 // The toasts from their own modules: ui-kit/client/ui/index loads every component, which needs a page (the tests run in Node).
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
@@ -77,14 +78,29 @@ const reveal = (lists: Lists, answer: ImportAnswer, openAnomalies: () => void): 
   });
 };
 
+export interface SheetImport {
+  file: File;
+  // The same import, however many times it is tried (sheetImport).
+  send: () => Promise<ImportAnswer>;
+  openAnomalies: () => void;
+}
+export const sheetImport = (file: File, openAnomalies: () => void): SheetImport => ({
+  file,
+  send: sameKey((key) => importSheet(file, key)),
+  openAnomalies,
+});
+
 // Resolves whether the file got an answer; if not, the window closes and nothing on screen changes.
-export const runImport = async (lists: Lists, file: File, openAnomalies: () => void): Promise<boolean> => {
+export const runImport = async (
+  lists: Lists,
+  { file, send, openAnomalies }: SheetImport,
+): Promise<boolean> => {
   batch(() => {
     lists.importStep.value = 0;
     lists.isImportShown.value = true;
     lists.importing.value = { file: file.name, productCount: 0 };
   });
-  const answer = await importSheet(file).catch(() => null);
+  const answer = await send().catch(() => null);
   if (answer) reveal(lists, answer, openAnomalies);
   else close(lists);
   return answer !== null;

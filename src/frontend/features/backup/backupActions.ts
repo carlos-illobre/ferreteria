@@ -42,8 +42,8 @@ const saveActions = (store: Backup): Pick<BackupActions, "type" | "backToInitial
 // CU-20 «hacer una copia ahora»: the state shows it running; another one already running is said.
 const copyNowOf = (store: Backup) => async (): Promise<void> => {
   store.isStarting.value = true;
-  const start = async (): Promise<void> => {
-    const { isAlreadyRunning } = await saveCopyNow();
+  const start = async (key: string): Promise<void> => {
+    const { isAlreadyRunning } = await saveCopyNow(key);
     if (isAlreadyRunning) showToast({ text: "Ya se está haciendo una copia.", icon: "hourglass" });
     store.data.value = await getBackupData();
   };
@@ -54,8 +54,8 @@ const copyNowOf = (store: Backup) => async (): Promise<void> => {
 const disconnectOf = (store: Backup) => async (): Promise<void> => {
   store.isDisconnecting.value = true;
   await saveOrRetry(
-    async () => {
-      store.data.value = await deleteDrive();
+    async (key) => {
+      store.data.value = await deleteDrive(key);
       store.isAsking.value = false;
       showToast({ text: "Google Drive desconectado.", isOk: true, icon: "circle-check" });
     },

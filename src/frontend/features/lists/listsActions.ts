@@ -1,12 +1,13 @@
 // CU-04 RF-LP-01 RF-LP-06 RF-LP-18: what the user does in Planillas. What fails to import or to save the VAT
 // answer says so with «Reintentar» and leaves the screen as it was (RF-GE-02).
 // The toasts from their own modules: ui-kit/client/ui/index loads every component, which needs a page (the tests run in Node).
+import { sameKey } from "@modules/ui-kit/client/ui/Toast/sameKey";
 import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
-import type { SupplierList, VatQuestion } from "@shared/lists/types";
+import type { ImportAnswer, SupplierList, VatQuestion } from "@shared/lists/types";
 import { getSheetFile, saveVatAnswer } from "./api";
 import type { Lists } from "./createLists";
-import { applyListsData, runImport } from "./runImport";
+import { applyListsData, runImport, sheetImport } from "./runImport";
 import { tellState } from "./tellState";
 
 export interface ListsActions {
@@ -26,9 +27,9 @@ const failed = {
 // The file is read in the background: closing the window does not stop it (CU-04).
 const startImport = (lists: Lists, file: File, openAnomalies: () => void): void => {
   if (lists.importStep.value !== null) return void (lists.isImportShown.value = true);
-  void runImport(lists, file, openAnomalies).then(
-    (isAnswered) =>
-      isAnswered || showFailure({ ...failed, onRetry: () => runImport(lists, file, openAnomalies) }),
+  const sheet = sheetImport(file, openAnomalies);
+  void runImport(lists, sheet).then(
+    (isAnswered) => isAnswered || showFailure({ ...failed, onRetry: () => runImport(lists, sheet) }),
   );
 };
 
@@ -41,11 +42,19 @@ const saidVat = (question: VatQuestion, hasVat: boolean): string => {
     : `Se importó ${vat}: quedó anotado en Anomalías`;
 };
 
+// The same answer to the same question is saved once, from «Reintentar» or from «Confirmar» again.
+let last: { question: VatQuestion; hasVat: boolean; send: () => Promise<ImportAnswer> } | null = null;
+const vatAnswerOf = (question: VatQuestion, hasVat: boolean): Promise<ImportAnswer> => {
+  if (last?.question !== question || last.hasVat !== hasVat)
+    last = { question, hasVat, send: sameKey((key) => saveVatAnswer(question, hasVat, key)) };
+  return last.send();
+};
+
 // Resolves whether it was saved; the question stays on screen until it is.
 const answerVat = async (lists: Lists): Promise<boolean> => {
   const question = lists.vatQuestion.value as VatQuestion;
   const hasVat = lists.hasVat.value;
-  const answer = await saveVatAnswer(question, hasVat).catch(() => null);
+  const answer = await vatAnswerOf(question, hasVat).catch(() => null);
   if (answer?.kind !== "imported") return false;
   applyListsData(lists, answer.data);
   showToast({ isOk: true, text: saidVat(question, hasVat) });

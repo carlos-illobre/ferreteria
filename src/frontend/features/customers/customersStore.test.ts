@@ -113,7 +113,7 @@ describe("adding a customer (RF-CC-01)", () => {
     const { id } = store.customers.value[0] ?? { id: "" };
     lastToast()?.onUndo?.();
     expect(store.customers.value.map((each) => each.id)).not.toContain(id);
-    expect(api.deleteCustomer).toHaveBeenCalledExactlyOnceWith(id);
+    expect(api.deleteCustomer).toHaveBeenCalledExactlyOnceWith(id, expect.any(String));
   });
 
   it.each(failures)(

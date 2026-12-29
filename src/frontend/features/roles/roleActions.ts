@@ -70,10 +70,10 @@ const attempt = async (
 // the Administrador, RF-US-29) only leaves it there.
 const withRetry = (
   store: Roles,
-  call: () => Promise<RoleSaved>,
+  call: (key: string) => Promise<RoleSaved>,
   done: (answer: RoleSaved) => void,
 ): Promise<void> =>
-  saveOrRetry(() => attempt(store, call, done), {
+  saveOrRetry((key) => attempt(store, () => call(key), done), {
     text: "No se pudo guardar el rol",
     retriedText: "Se guardó el rol",
     isClosable: true,
@@ -90,7 +90,7 @@ const save = async (store: Roles): Promise<void> => {
   if (store.nameProblem.value) return;
   await withRetry(
     store,
-    () => saveRole(draft),
+    (key) => saveRole(draft, key),
     (answer) => afterSave(store, answer),
   );
 };
@@ -109,7 +109,7 @@ const confirmDelete = async (store: Roles): Promise<void> => {
   if (!role) return;
   await withRetry(
     store,
-    () => deleteRole(role),
+    (key) => deleteRole(role, key),
     (answer) => afterDelete(store, role, answer),
   );
 };

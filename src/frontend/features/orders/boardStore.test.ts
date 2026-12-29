@@ -8,7 +8,7 @@ import { httpFailure } from "@lib/http/httpFailure";
 import * as api from "./api";
 import { columnOf, moveSub, moveTip, suggestionId, targetsOf, totalOf, type BoardItem } from "./boardItems";
 import { boardMove, markSent } from "./boardMoves";
-import { loadedOrders, muteSaves, orderOf, settled } from "./ordersTestStore";
+import { loadedOrders, muteSaves, orderOf, settled, statusSent } from "./ordersTestStore";
 
 vi.mock("./mocks/api", { spy: true });
 
@@ -85,8 +85,8 @@ describe("moving a card (CU-12)", () => {
     expect(lastToast()?.text).toBe("Pedido P-0044 marcado como enviado");
     lastToast()?.onUndo?.();
     await settled();
-    expect(api.saveSent).toHaveBeenCalledWith("P-0044", "2026-12-15");
-    expect(api.saveStatus).toHaveBeenCalledWith("P-0044", "sent", "draft");
+    expect(api.saveSent).toHaveBeenCalledWith("P-0044", "2026-12-15", expect.any(String));
+    expect(statusSent()).toEqual([["P-0044", "sent", "draft"]]);
   });
 
   it("RF-CO-02: to «Recibido parcial» or «Recibido» it goes through the photo of the delivery note", async () => {
@@ -103,7 +103,7 @@ describe("moving a card (CU-12)", () => {
     lastToast()?.onUndo?.();
     expect(store.orders.value).toEqual(before);
     await settled();
-    expect(vi.mocked(api.saveStatus).mock.calls).toEqual([
+    expect(statusSent()).toEqual([
       ["P-0043", "sent", "cancelled"],
       ["P-0043", "cancelled", "sent"],
     ]);
@@ -143,7 +143,7 @@ describe("«Para pedir» → «Borrador» (CU-12, RF-IN-07)", () => {
     expect(api.saveDraft).toHaveBeenCalledWith(store.orders.value[0]);
     expect(lastToast()?.text).toBe("Se armó el borrador P-0045 de IXNOVA");
     lastToast()?.onUndo?.();
-    expect(api.deleteOrder).toHaveBeenCalledWith("P-0045");
+    expect(api.deleteOrder).toHaveBeenCalledWith("P-0045", expect.any(String));
     expect(store.orders.value.map(({ id }) => id)).not.toContain("P-0045");
     expect(store.suggestions.value).toHaveLength(3);
   });

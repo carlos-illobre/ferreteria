@@ -1,6 +1,7 @@
 // CU-12
 // Each change of state offers «Deshacer», which puts the order back as it was.
 import { saveWithUndo } from "@modules/ui-kit/client/ui/Toast/saveWithUndo";
+import { sameKey } from "@modules/ui-kit/client/ui/Toast/sameKey";
 import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { orderTotals } from "@shared/orders/orderTotals";
@@ -24,9 +25,9 @@ const sentOf = (draft: Order, today: string): Order => {
 const sentText = "Pedido marcado como enviado";
 
 // The screen says it was sent once the server has it; what was changed right before (a discount) arrives first.
-const send = async (store: ShownOrder, draft: Order): Promise<boolean> => {
+const send = async (store: ShownOrder, draft: Order, sent: () => Promise<void>): Promise<boolean> => {
   await changesSent();
-  const isSent = await sendDraft(draft).then(
+  const isSent = await sent().then(
     () => true,
     () => false,
   );
@@ -39,7 +40,8 @@ const markSent = async (store: ShownOrder): Promise<void> => {
   if (store.isSending.value) return;
   const draft = store.order.value;
   store.isSending.value = true;
-  const isSent = await send(store, draft);
+  const sent = sameKey((key) => sendDraft(draft, key));
+  const isSent = await send(store, draft, sent);
   store.isSending.value = false;
   if (isSent) showToast({ text: sentText, isOk: true, onUndo: () => keepOrder(store, draft) });
   else
@@ -47,7 +49,7 @@ const markSent = async (store: ShownOrder): Promise<void> => {
       text: "No se pudo marcar como enviado",
       retriedText: sentText,
       isClosable: true,
-      onRetry: () => send(store, draft),
+      onRetry: () => send(store, draft, sent),
     });
 };
 

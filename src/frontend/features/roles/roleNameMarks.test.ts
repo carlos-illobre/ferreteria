@@ -20,6 +20,9 @@ describe("the name of a role", () => {
     store.startNew();
     store.setName("Mos\u200Btrador 2\u202E");
     await store.save();
-    expect(api.saveRole).toHaveBeenCalledWith(expect.objectContaining({ name: "Mostrador 2" }));
+    expect(api.saveRole).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "Mostrador 2" }),
+      expect.any(String),
+    );
   });
 });

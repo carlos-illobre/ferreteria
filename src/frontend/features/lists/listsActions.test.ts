@@ -49,6 +49,7 @@ describe("the VAT question (RF-LP-06)", () => {
     expect(api.saveVatAnswer).toHaveBeenCalledWith(
       expect.objectContaining({ file: "IXNOVA lista 49.xlsx" }),
       hasVat,
+      expect.any(String),
     );
     expect([store.side.value, lastToast()?.text]).toEqual(["summary", text]);
   });
@@ -135,6 +136,6 @@ describe("a list's state and its file", () => {
     const picker = runHook(useListFile, (inner) => h(ListsContext.Provider, { value: store }, inner));
     const field = { files: [file], value: "C:\\lista.xlsx" };
     (picker.input.props as { onChange: (event: unknown) => void }).onChange({ currentTarget: field });
-    expect(api.importSheet).toHaveBeenCalledWith(file);
+    expect(api.importSheet).toHaveBeenCalledWith(file, expect.any(String));
   });
 });

@@ -11,7 +11,7 @@ export const saveBackupSettings = (body: SaveBackupSettings): Promise<BackupData
   http.post("/api/backup/settings", body);
 
 // CU-20 «hacer una copia ahora»: it answers once the copy started, or that another one is running.
-export const saveCopyNow = (): Promise<CopyNowAnswer> => http.post("/api/backup/copyNow", {});
+export const saveCopyNow = (key: string): Promise<CopyNowAnswer> => http.post("/api/backup/copyNow", {}, key);
 
 // ADR-0048 §3: the browser goes to Google and comes back to Administración (?drive=<result>).
 export const getDriveConnect = async (): Promise<never> => {
@@ -21,8 +21,8 @@ export const getDriveConnect = async (): Promise<never> => {
 };
 
 // ADR-0048 §3: no more copies; those in Drive stay. It answers the screen as it is now.
-export const deleteDrive = async (): Promise<BackupData> => {
-  await http.post("/api/backup/drive/disconnect", {});
+export const deleteDrive = async (key: string): Promise<BackupData> => {
+  await http.post("/api/backup/drive/disconnect", {}, key);
   return getBackupData();
 };
 
