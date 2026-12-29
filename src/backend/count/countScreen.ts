@@ -2,7 +2,7 @@
 // device keeps: places and facts of the products, what was counted today, what to count next and the progress.
 import type { Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
-import { catalogRows } from "@backend/app/catalogRows";
+import { countedProducts } from "@backend/app/countedProducts";
 import { readParams } from "@backend/app/readParams";
 import { shopClock } from "@backend/app/shopClock";
 import type { Database } from "@backend/db/schema";
@@ -80,17 +80,26 @@ const recounts = async (db: Db): Promise<string[]> => {
   return rows.map((row) => row.product_id);
 };
 
+const notCounted = async (db: Db): Promise<string[]> => {
+  const rows = await db
+    .selectFrom("product")
+    .select("id")
+    .where("is_counted", "=", 0)
+    .where("status", "!=", "discontinued")
+    .where("linked_product_id", "is", null)
+    .orderBy("id")
+    .execute();
+  return rows.map(({ id }) => id);
+};
+
 export const countScreen = async (db: Db, now: Date): Promise<CountScreenData> => {
   const params = await readParams(db);
   const days = params.days / 10_000;
   const today = businessDay(now);
   const sales = await countSales(db, addDays(today, 1 - days));
-  const { rows } = await catalogRows(db, 0);
   const places = await countPlaces(db);
   const asked = await recounts(db);
-  const uncounted = rows
-    .filter((row) => !row.isCounted && row.status !== "discontinued" && !asked.includes(row.id))
-    .map(({ id }) => id);
+  const uncounted = (await notCounted(db)).filter((id) => !asked.includes(id));
   return {
     places,
     facts: await countFacts(db, sales, now),
@@ -99,7 +108,7 @@ export const countScreen = async (db: Db, now: Date): Promise<CountScreenData> =
       ...asked.map((productId) => suggestionOf(productId, sales, places)),
       ...suggestionsOf(uncounted, sales, places),
     ].slice(0, SUGGESTED),
-    progress: countProgress(days, rows, sales),
+    progress: countProgress(days, await countedProducts(db), sales),
     unitSteps: { m: params.step0 / 10_000, kg: params.step1 / 10_000, l: params.step2 / 10_000 },
     countDiff: params.countDiff / 10_000,
   };

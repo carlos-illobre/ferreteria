@@ -38,34 +38,32 @@ const returnedMilli = (db: Db) =>
     .select("sale_line_id")
     .select((eb) => eb.fn.sum<number>("quantity_milli").as("milli"))
     .groupBy("sale_line_id")
-    .as("back");
+    .as("less");
 
-// Ten-thousandths of a peso per line, so a year's sum stays a safe integer.
-const costsOf = (db: Db) =>
-  db
-    .selectFrom("sale_line as line")
-    .leftJoin(returnedMilli(db), "back.sale_line_id", "line.id")
-    .select("line.sale_id")
-    .select((eb) => {
-      const kept = eb.parens("line.quantity_milli", "-", eb.fn.coalesce("back.milli", eb.lit(0)));
-      return eb.fn
-        .sum<number | string>(eb(eb.parens("line.unit_cost_e4", "*", kept), "/", eb.lit(1000)))
-        .as("e4");
-    })
-    .groupBy("line.sale_id")
-    .as("cost");
-
+// The sales of those days are read first, and only their lines after (crossJoin: SQLite keeps that order; without the
+// data's statistics it would go through every line ever sold, RNF-20 `time.server`).
 export const salesOfRange = async (db: Db, range: SalesRange): Promise<RangeSale[]> => {
   const rows = await db
     .selectFrom("sale")
+    .crossJoin("sale_line as line")
     .leftJoin(returnedCents(db), "back.sale_id", "sale.id")
-    .innerJoin(costsOf(db), "cost.sale_id", "sale.id")
+    .leftJoin(returnedMilli(db), "less.sale_line_id", "line.id")
     .select(["sale.day", "sale.sold_at", "sale.payment_method", "sale.invoice_type", "sale.total_cents"])
-    .select(["back.cents", "cost.e4"])
+    .select((eb) => {
+      const kept = eb.parens("line.quantity_milli", "-", eb.fn.coalesce("less.milli", eb.lit(0)));
+      return [
+        // The same in each of its lines.
+        eb.fn.max("back.cents").as("cents"),
+        // Ten-thousandths of a peso per line, so a year's sum stays a safe integer.
+        eb.fn.sum<number | string>(eb(eb.parens("line.unit_cost_e4", "*", kept), "/", eb.lit(1000))).as("e4"),
+      ];
+    })
+    .whereRef("line.sale_id", "=", "sale.id")
     .where("sale.day", ">=", range.from)
     .where("sale.day", "<=", range.to)
     .where("sale.voided_at", "is", null)
     .where((eb) => eb.or([eb("sale.sold_at", "is", null), eb("sale.sold_at", "<=", range.until)]))
+    .groupBy("sale.id")
     .execute();
   // PostgreSQL answers sums as text.
   return rows.map((row) => ({

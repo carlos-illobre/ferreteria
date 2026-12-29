@@ -9,6 +9,7 @@ import { weekdayName } from "@modules/es-ar/shared/weekdayName";
 import type { PeriodReport, ReportPeriod } from "@shared/reports/types";
 import type { RangeSale } from "./db/salesOfRange";
 import { mondayOf } from "./reportRange";
+import { wholePesos } from "./wholePesos";
 
 interface Shape {
   labels: string[];
@@ -77,7 +78,7 @@ export const salesStretches = (
   return {
     stretches: labels.map((label, index) => ({
       label,
-      amount: Math.round(sumBy(within(index), ({ amount }) => amount)),
+      amount: wholePesos(sumBy(within(index), ({ amount }) => amount)),
     })),
     current,
   };

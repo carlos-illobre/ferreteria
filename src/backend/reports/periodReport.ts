@@ -18,10 +18,11 @@ import { topSoldOf } from "./db/topSoldOf";
 import { periodWords } from "./periodWords";
 import { reportRange } from "./reportRange";
 import { salesStretches } from "./salesStretches";
+import { wholePesos } from "./wholePesos";
 
 type Db = Kysely<Database>;
 
-const amountOf = (sales: RangeSale[]): number => Math.round(sumBy(sales, ({ amount }) => amount));
+const amountOf = (sales: RangeSale[]): number => wholePesos(sumBy(sales, ({ amount }) => amount));
 
 const paymentsOf = (sales: RangeSale[]): PeriodReport["payments"] =>
   paymentMethodIds.map((method) => {
@@ -31,7 +32,7 @@ const paymentsOf = (sales: RangeSale[]): PeriodReport["payments"] =>
 
 const figuresOf = async (db: Db, range: SalesRange) => {
   const [sales, byCategory] = await Promise.all([salesOfRange(db, range), fixedCostsOf(db, range)]);
-  const profit = Math.round(sumBy(sales, ({ amount, cost }) => amount - cost));
+  const profit = wholePesos(sumBy(sales, ({ amount, cost }) => amount - cost));
   const fixedCosts = sumBy(byCategory, ({ amount }) => amount);
   const figures: Figures = { sales: amountOf(sales), profit, fixedCosts, result: profit - fixedCosts };
   return { sales, byCategory, figures };

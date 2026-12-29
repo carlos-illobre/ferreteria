@@ -86,6 +86,10 @@ export const databaseBytes = async (db: Kysely<Database>): Promise<Buffer> => {
 // SQLite table rejects a value of the wrong type, as PostgreSQL does (ADR-0022 §3).
 export const strictTable = (): RawBuilder<unknown> => sql`strict`;
 
+// non-portable: PostgreSQL plans with the values sent apart. SQLite chooses a partial index (one with a `where`) only when
+// the value is written in the query itself. For fixed words of the code, never for what comes from outside.
+export const written = <Word extends string>(word: Word): RawBuilder<Word> => sql.lit(word);
+
 // non-portable: PostgreSQL returns query.forUpdate(). In SQLite the BEGIN IMMEDIATE of every transaction
 // already holds the write lock, so the read stays as it is (ADR-0022 §5).
 export const forUpdate = <Query>(query: Query): Query => query;

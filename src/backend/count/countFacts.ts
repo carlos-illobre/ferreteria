@@ -2,6 +2,7 @@
 // minimum, how much it sold in the progress' days and when it was last counted («Hoy, 10:42», «14/11»).
 import type { Kysely } from "kysely";
 import { importedWhen } from "@backend/app/importedWhen";
+import { written } from "@backend/db/dialect";
 import type { Database } from "@backend/db/schema";
 import type { StockPlace } from "@shared/catalog/types";
 import type { CountFacts } from "@shared/count/types";
@@ -27,7 +28,7 @@ const lastCounts = (db: Db) =>
   db
     .selectFrom("stock_movement")
     .select((eb) => ["product_id", eb.fn.max("created_at").as("at")])
-    .where("kind", "=", "count")
+    .where("kind", "=", written("count"))
     .groupBy("product_id")
     .execute();
 

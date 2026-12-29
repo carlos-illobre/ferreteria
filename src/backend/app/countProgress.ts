@@ -1,13 +1,13 @@
 // RF-IN-10, RF-IN-03: the progress of the inventory, as Inventario shows it and Reportes too (CU-16, RF-RE-02): the share of the sales of the last days whose product is
 // counted (the best sellers weigh more, RF-IN-13), how many products are counted and their stock at the current
 // replacement cost (the base of the price: list minus the last order's discount, RF-PR-08).
-import type { CatalogRow } from "@shared/catalog/types";
 import type { CountProgress } from "@shared/count/types";
 import { priceFromCost } from "@shared/sell/priceFromCost";
+import type { CountedProduct } from "./countedProducts";
 import type { ProductSales } from "./countSales";
 
 // A counted row always has its stock; one below zero is worth nothing.
-const valueOf = (rows: CatalogRow[]): number =>
+const valueOf = (rows: CountedProduct[]): number =>
   rows.reduce(
     (value, row) => value + Math.max(Number(row.stock), 0) * priceFromCost(row, null, null).base,
     0,
@@ -25,10 +25,9 @@ const percentOf = (sales: Map<string, ProductSales>, counted: Set<string>): numb
 
 export const countProgress = (
   days: number,
-  rows: CatalogRow[],
+  counted: CountedProduct[],
   sales: Map<string, ProductSales>,
 ): CountProgress => {
-  const counted = rows.filter((row) => row.isCounted);
   return {
     days,
     percent: percentOf(sales, new Set(counted.map(({ id }) => id))),
