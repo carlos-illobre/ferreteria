@@ -34,7 +34,8 @@ llegó al servidor.
 - **RF-SC-07** `[SI]` **Se cobra normalmente.** No aparece ninguna ventana ni un paso de más: arriba dice «Sin internet:
   seguí vendiendo», con cuántas ventas hay guardadas. `[OK]` La pantalla dice «Cobrado» recién cuando la venta quedó
   escrita en el disco. Si no se pudo escribir, dice «No se pudo guardar: anotala en papel» y la venta queda en pantalla.
-- **RF-SC-08** `[OK]` **«Deshacer» funciona igual** (RNF-08): dentro de esos segundos, la operación no sale.
+- **RF-SC-08** `[OK]` **«Deshacer» funciona igual** (RNF-08): dentro de esos segundos, la operación no sale. Si ya salió,
+  lo dice y manda a anularla en Ventas del día.
 - **RF-SC-09** `[OK]` **Lo guardado aguanta** recargar la página, cambiar de pantalla, cerrar la pestaña, cerrar Chrome
   y que se apague la computadora, también de un día para el otro. No aguanta que se borren los datos del navegador, una
   ventana de incógnito ni que se rompa o se pierda la computadora.
@@ -47,8 +48,10 @@ llegó al servidor.
   el celular, papel.
 - **RF-SC-11** `[OK]` **Hay un tope de 12 horas** desde el último contacto con el servidor, que se cambia en
   Administración (RF-CF-03; de 1 a 24): alcanza para un día de trabajo entero. Desde una hora antes, el aviso lo dice.
-  Pasado el tope, la venta que se estaba armando queda en pantalla y no se cobran más hasta un contacto: un minuto con
-  los datos del celular, o papel. **El tope es para vender, no para mandar:** lo guardado sale igual al día siguiente.
+  Pasado el tope no se cobran más hasta un contacto: un minuto con los datos del celular, o papel. Vender se cierra solo
+  («No se pudo cargar») y, al volver el servidor, se abre con la venta que se estaba armando. Una computadora dormida o
+  con el reloj cambiado no estira el tope: vale el más largo entre el reloj y lo que midió la página, y un reloj anterior al
+  último contacto no abre. **El tope es para vender, no para mandar:** lo guardado sale igual al día siguiente.
 - **RF-SC-12** `[OK]` **Lo guardado se ve:** tocar el aviso abre la lista, con la hora, qué es y el importe, para no
   volver a cargar a mano una venta que ya está.
 - **RF-SC-33** `[OK]` **Apagar la computadora con algo sin mandar:** la lista dice «Si apagás la compu no se pierden:

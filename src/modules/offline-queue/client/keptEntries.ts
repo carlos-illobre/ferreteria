@@ -71,3 +71,11 @@ export const replaceEntry = (db: IDBDatabase, { was, next, isGone }: Replacing):
     entries.put(next);
     return true;
   });
+
+// Their «Deshacer» is over before its time: they may go now.
+export const releaseEntries = (db: IDBDatabase, isIt: (entry: KeptEntry) => boolean): Promise<void> =>
+  written(db, ["entries"], async (transaction) => {
+    const entries = transaction.objectStore("entries");
+    const rows: unknown[] = await settled(entries.getAll());
+    for (const entry of rows.filter(isKept)) if (isIt(entry)) entries.put({ ...entry, heldUntil: 0 });
+  });

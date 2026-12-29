@@ -24,10 +24,17 @@ export const deviceKeyOf = async (
     })
     .onConflict((conflict) => conflict.column("sign_in").doNothing())
     .execute();
-  return db
+  const key = await db
     .selectFrom("offline_key")
     .select(["id", "secret"])
     .where("sign_in", "=", signIn)
     .where("user_id", "=", userId)
     .executeTakeFirstOrThrow();
+  const arrived = await db
+    .selectFrom("offline_entry")
+    .select("position")
+    .where("key_id", "=", key.id)
+    .orderBy("position", "desc")
+    .executeTakeFirst();
+  return { ...key, last: arrived?.position ?? 0 };
 };

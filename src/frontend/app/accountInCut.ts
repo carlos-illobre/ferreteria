@@ -6,10 +6,13 @@ import { offlineDevice } from "@domain/Offline/offlineDevice";
 import { leftSession } from "@features/login/leftSession";
 import type { SignedInAccount } from "@shared/login/types";
 
+// Who is in, asked; null: nobody.
+export type Asked = Promise<SignedInAccount | null>;
+
 const isSilent = (error: unknown): boolean =>
   error instanceof HttpError && (error.status === 0 || (error.status >= 502 && error.status <= 504));
 
-export const accountInCut = async (error: unknown): Promise<SignedInAccount | null> => {
+export const accountInCut = async (error: unknown): Asked => {
   if (!isSilent(error)) return null;
   const copy = await offlineDevice.read();
   return copy && !leftSession.isIt(copy.account.sessionRef) ? copy.account : null;

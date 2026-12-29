@@ -45,4 +45,6 @@ export interface QueueAnswer {
 export interface DeviceKey {
   id: string;
   secret: string;
+  // The last place something arrived in, 0 with none: a device that lost its database goes on after it.
+  last: number;
 }
