@@ -1,5 +1,6 @@
 // CU-26: a window with a form: «Cancelar» and «Guardar», which closes it and saves.
 import type { ComponentChildren, JSX } from "preact";
+import type { ButtonProps } from "@modules/ui-kit/client/ui/Button/Button";
 import { Button, type IconName, Overlay, OverlayFoot, Stack } from "@modules/ui-kit/client/ui/index";
 
 export interface SaveDialogProps {
@@ -8,6 +9,8 @@ export interface SaveDialogProps {
   icon: IconName;
   width?: number;
   saveText?: string;
+  // How the button that saves looks, when it is not the usual one.
+  saveLook?: Partial<Pick<ButtonProps, "variant" | "icon">>;
   // What goes after «Cancelar».
   start?: ComponentChildren;
   // Null while what is typed cannot be saved.
@@ -17,7 +20,18 @@ export interface SaveDialogProps {
 }
 
 export const SaveDialog = (props: SaveDialogProps): JSX.Element => {
-  const { title, subtitle, icon, width, saveText = "Guardar", start, onSave, onClose, children } = props;
+  const {
+    title,
+    subtitle,
+    icon,
+    width,
+    saveText = "Guardar",
+    saveLook,
+    start,
+    onSave,
+    onClose,
+    children,
+  } = props;
   const save = (): void => {
     onClose();
     onSave?.();
@@ -27,7 +41,13 @@ export const SaveDialog = (props: SaveDialogProps): JSX.Element => {
       {...{ title, icon, onClose, ...(subtitle ? { subtitle } : {}), ...(width ? { width } : {}) }}
       foot={
         <OverlayFoot back={{ onClick: onClose }} start={start}>
-          <Button data-shortcut="window.main" variant="soft" isDisabled={!onSave} onClick={save}>
+          <Button
+            data-shortcut="window.main"
+            variant="soft"
+            {...saveLook}
+            isDisabled={!onSave}
+            onClick={save}
+          >
             {saveText}
           </Button>
         </OverlayFoot>

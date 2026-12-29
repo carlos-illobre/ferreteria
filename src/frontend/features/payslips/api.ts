@@ -2,15 +2,17 @@
 // mocks/api.ts has the same exports.
 import { http } from "@lib/http/http";
 import type { WorkedExtra } from "@modules/payslip/shared/payrollViews";
-import type { ReceiptDetail } from "@modules/payslip/shared/receiptViews";
 import type {
   BusinessDetail,
   ChangeEmail,
   CorrectLine,
   EmployeeData,
+  IssueReceipt,
+  MarkSigned,
   PendingRow,
   PeopleData,
   MakeReceipts,
+  ReceiptData,
   ReceiptRef,
   ReceiptsData,
   SaveAmounts,
@@ -22,6 +24,7 @@ import type {
   SaveScale,
   SaveSetting,
   ScaleData,
+  VoidReceipt,
 } from "@shared/payslips/types";
 
 export const getPeople = (): Promise<PeopleData> => http.get("/api/payslips/people");
@@ -33,8 +36,11 @@ export const getBusiness = (id: string): Promise<BusinessDetail> =>
 export const getPending = (month?: string): Promise<PendingRow[]> =>
   http.get(`/api/payslips/pending${month ? `/${month}` : ""}`);
 export const getReceipts = (): Promise<ReceiptsData> => http.get("/api/payslips/receipts");
-export const getReceipt = (id: string): Promise<ReceiptDetail> =>
+export const getReceipt = (id: string): Promise<ReceiptData> =>
   http.get(`/api/payslips/receipt/${encodeURIComponent(id)}`);
+// RF-RS-34: as it was kept when it was issued or voided.
+export const getReceiptPdf = (id: string): Promise<Blob> =>
+  http.getFile(`/api/payslips/receipt/${encodeURIComponent(id)}/pdf`);
 export const getScale = (): Promise<ScaleData> => http.get("/api/payslips/scale");
 // RF-RS-57: what a voluntary extra would be from a month on.
 export const getExtra = (id: string, month: string): Promise<WorkedExtra> =>
@@ -73,5 +79,11 @@ export const backToDraft = (ref: ReceiptRef, key: string): Promise<SavedRef> =>
   http.post("/api/payslips/receipt/draft", ref, key);
 export const approveReceipt = (ref: ReceiptRef, key: string): Promise<SavedRef> =>
   http.post("/api/payslips/receipt/approve", ref, key);
+export const issueReceipt = (asked: IssueReceipt, key: string): Promise<SavedRef> =>
+  http.post("/api/payslips/receipt/issue", asked, key);
+export const markSigned = (asked: MarkSigned, key: string): Promise<SavedRef> =>
+  http.post("/api/payslips/receipt/sign", asked, key);
+export const voidReceipt = (asked: VoidReceipt, key: string): Promise<SavedRef> =>
+  http.post("/api/payslips/receipt/void", asked, key);
 export const deleteDraft = (ref: ReceiptRef, key: string): Promise<{ id: string }> =>
   http.post("/api/payslips/receipt/delete", ref, key);

@@ -9,7 +9,10 @@ interface ReturnedLine {
 }
 
 // From the sales of those days to their returns (crossJoin keeps SQLite in that order): a day never reads them all.
-export const returnedMilli = (db: Kysely<Database>, range: Pick<SalesRange, "from" | "to">): AliasedExpression<ReturnedLine, "back"> =>
+export const returnedMilli = (
+  db: Kysely<Database>,
+  range: Pick<SalesRange, "from" | "to">,
+): AliasedExpression<ReturnedLine, "back"> =>
   db
     .selectFrom("sale")
     .crossJoin("sale_return")

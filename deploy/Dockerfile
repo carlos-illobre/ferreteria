@@ -21,7 +21,8 @@ ARG BUILD_NUMBER=""
 RUN VITE_PUBLIC_DEMO_URL="$PUBLIC_DEMO_URL" VITE_BUILD_NUMBER="$BUILD_NUMBER" pnpm build
 
 # Only what runs: production dependencies, without what nothing loads at run time: better-sqlite3's
-# sources and its non-musl binaries, and TypeScript (an optional peer of Valibot, only for types).
+# sources and its non-musl binaries, TypeScript (an optional peer of Valibot, only for types) and pdf.js, already
+# inside the browser's build.
 FROM ${NODE_IMAGE} AS deps
 WORKDIR /app
 RUN corepack enable
@@ -29,7 +30,7 @@ COPY package.json pnpm-lock.yaml .npmrc ./
 RUN pnpm install --prod --frozen-lockfile \
   && cd node_modules/.pnpm \
   && rm -rf better-sqlite3@*/node_modules/better-sqlite3/deps better-sqlite3@*/node_modules/better-sqlite3/src \
-    typescript@* \
+    typescript@* pdfjs-dist@* \
   && find . -path "*/better-sqlite3/prebuilds/*" ! -name "linuxmusl-*" -delete
 
 FROM ${NODE_IMAGE}

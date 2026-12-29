@@ -1,6 +1,6 @@
 // Tests only: every figure of a period of Reportes worked out the plain way (app/booksFixtures), to compare with what the
 // screen answers (RF-RE-01, RF-RE-02).
-import { added, type All, type Books, keptOf, soldBetween, total } from "@backend/app/booksFixtures";
+import { added, type All, type Books, keptOf, linesIn, soldBetween, total } from "@backend/app/booksFixtures";
 import type { PeriodReport, ReportPeriod } from "@shared/reports/types";
 import { paymentMethodIds } from "@shared/sell/schemas";
 import { reportRange } from "./reportRange";
@@ -8,21 +8,19 @@ import { reportRange } from "./reportRange";
 const moneyOf = (books: Books, sales: All<"sale">) => {
   const amount = (some: All<"sale">): number =>
     Math.round(total(some.map((sale) => sale.total_cents - (books.givenBack.get(sale.id) ?? 0))) / 100);
-  const cost = total(
-    sales.flatMap(({ id }) =>
-      (books.linesOf.get(id) ?? []).map((line) => keptOf(books, line, line.unit_cost_e4)),
-    ),
-  );
+  const cost = total(linesIn(books, sales).map((line) => keptOf(books, line, line.unit_cost_e4)));
   const cents = total(sales.map((sale) => sale.total_cents - (books.givenBack.get(sale.id) ?? 0)));
   return { amount, profit: Math.round(cents / 100 - cost / 10_000) };
 };
 
+// With amounts like these, no two products bring in the same.
 const topSold = (books: Books, sales: All<"sale">): { name: string; amount: number }[] => {
-  const lines = sales.flatMap(({ id }) => books.linesOf.get(id) ?? []);
-  const sums = added(lines.map((line) => [line.product_id, keptOf(books, line, line.unit_price_e4)]));
+  const sums = added(
+    linesIn(books, sales).map((line) => [line.product_id, keptOf(books, line, line.unit_price_e4)]),
+  );
   return [...sums]
-    .map(([id, e4]) => ({ name: books.names.get(id) ?? "", e4 }))
-    .sort((a, b) => b.e4 - a.e4 || (a.name < b.name ? -1 : 1))
+    .map(([id, e4]) => ({ name: books.names.get(id) as string, e4 }))
+    .sort((a, b) => b.e4 - a.e4)
     .map(({ name, e4 }) => ({ name, amount: Math.round(e4 / 10_000) }))
     .filter(({ amount }) => amount > 0)
     .slice(0, 6);

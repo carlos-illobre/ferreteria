@@ -1,6 +1,6 @@
 // Tests only: what the customers owe worked out the plain way (app/booksFixtures), to compare with what Reportes answers
 // (RF-CC-04, RF-CC-05, RF-VE-08).
-import { added, type All, type Books, total } from "@backend/app/booksFixtures";
+import { added, type All, type Books, linesIn, total } from "@backend/app/booksFixtures";
 import { lastOrderDiscounts } from "@backend/app/lastOrderDiscounts";
 
 type Line = All<"sale_line">[number];
@@ -41,9 +41,9 @@ export const owedFigure = async (books: Books): Promise<number> => {
       payment_method === "account" && voided_at === null && !settled.has(id),
   );
   const owed = added(
-    open.map(({ id, customer_id }) => {
-      const worth = total((books.linesOf.get(id) ?? []).map((line) => priceOf(line) * keptOf(line)));
-      return [customer_id ?? "", Math.max(0, worth - (paidOf.get(id) ?? 0))];
+    open.map((sale) => {
+      const worth = total(linesIn(books, [sale]).map((line) => priceOf(line) * keptOf(line)));
+      return [String(sale.customer_id), Math.max(0, worth - (paidOf.get(sale.id) ?? 0))];
     }),
   );
   return total([...owed.values()].map(Math.round));

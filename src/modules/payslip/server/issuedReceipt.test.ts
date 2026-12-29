@@ -46,7 +46,11 @@ describe("voiding (RF-RS-31)", () => {
     const after = await readReceiptPdf(bench.db, id, january);
     expect([pagesOf(after), after.equals(before)]).toEqual([2, false]);
     expect(await refusal(bench.step(id, voidIt))).toBe("409 payslip_wrong_step");
+    // Another can be made in its place, until there is one.
+    expect((await bench.read(id)).canMakeAnother).toBe(true);
     const next = await bench.issue();
+    const [voided, issued] = [await bench.read(id), await bench.read(next)];
+    expect([voided.canMakeAnother, issued.canMakeAnother]).toEqual([false, false]);
     expect(await bench.read(next)).toMatchObject({ number: "00000002", replaces: "00000001" });
     expect((await readReceipts(bench.db)).map(({ number }) => number)).toEqual(["00000002", "00000001"]);
   });

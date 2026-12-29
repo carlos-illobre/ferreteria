@@ -31,7 +31,10 @@ const pagesOf = (pdf: Buffer): number => pdf.toString("latin1").match(/\/Type \/
 describe("issuing", () => {
   it("RF-RS-28 RF-RS-29: takes the next number, the server's day, and keeps the sheet with its PDF", async () => {
     const { step, read, db, id } = await approved();
+    // It says which it would be; once it has it, it does not.
+    expect(await read(id)).toMatchObject({ number: null, nextNumber: "00000001" });
     await step(id, issueWith());
+    expect((await read(id)).nextNumber).toBeNull();
     expect(await read(id)).toMatchObject({
       ...{ status: "issued", number: "00000001", issuedOn: today, signedOn: null, pending: [] },
     });

@@ -28,7 +28,7 @@ import {
   saveNewsSchema,
   voidReceiptSchema,
 } from "@shared/payslips/schemas";
-import type { ReceiptRef } from "@shared/payslips/types";
+import type { ReceiptData, ReceiptRef } from "@shared/payslips/types";
 import { receiptsData } from "./payslipScreens";
 import { payslipDb, payslipWrite } from "./payslipWrite";
 
@@ -58,7 +58,7 @@ const removal =
 export const receiptRoutes = new Hono<AppEnv>()
   .get("/receipts", allow("payroll.review"), async (c) => c.json(await receiptsData(c)))
   .get("/receipt/:id", allow("payroll.review"), async (c) =>
-    c.json(await readReceipt(payslipDb(c), c.req.param("id"))),
+    c.json({ ...(await readReceipt(payslipDb(c), c.req.param("id"))), ...dayOf(c) } satisfies ReceiptData),
   )
   .get("/receipt/:id/pdf", allow("payroll.review"), async (c) => {
     const pdf = await readReceiptPdf(payslipDb(c), c.req.param("id"), { now: c.var.clock().toISOString() });

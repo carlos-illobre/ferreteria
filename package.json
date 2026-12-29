@@ -38,6 +38,7 @@
     "kysely": "0.29.9",
     "modern-screenshot": "4.7.0",
     "openid-client": "6.9.1",
+    "pdfjs-dist": "6.5.438",
     "pdfkit": "0.21.0",
     "preact": "11.3.0",
     "preact-iso": "2.12.2",
@@ -70,7 +71,11 @@
     "./src/modules/ui-kit/client/theme/theme.ts"
   ],
   "//pnpm.overrides": "Patched css-what and domutils (build only): vite-prerender-plugin still asks for node-html-parser 6, which pins css-select 5. Remove both once `pnpm why css-select` shows 7 or later.",
+  "//pnpm.ignoredOptionalDependencies": "pdfjs-dist draws on a canvas of its own only in Node; here only the browser uses it.",
   "pnpm": {
+    "ignoredOptionalDependencies": [
+      "@napi-rs/canvas"
+    ],
     "ignoredBuiltDependencies": [
       "better-sqlite3"
     ],

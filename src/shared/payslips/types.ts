@@ -9,7 +9,7 @@ import type {
   StoredBusiness,
   StoredEmployee,
 } from "@modules/payslip/shared/payrollViews";
-import type { MonthToMake, ReceiptRow } from "@modules/payslip/shared/receiptViews";
+import type { MonthToMake, ReceiptDetail, ReceiptRow } from "@modules/payslip/shared/receiptViews";
 import type {
   changeEmailSchema,
   correctLineSchema,
@@ -59,6 +59,9 @@ export interface BusinessDetail {
   business: StoredBusiness;
   settings: SettingView[];
 }
+
+// today: the server's, for the dates that are written when issuing and signing (RF-RS-29, RF-RS-44).
+export type ReceiptData = ReceiptDetail & { today: string };
 
 // RF-RS-43: every receipt, last month first.
 export interface ReceiptsData {

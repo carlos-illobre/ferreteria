@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { testApp } from "@backend/app/testApp";
 import type { ReportsData } from "@shared/reports/types";
+import { addSale } from "./reportsFixtures";
 import { withToday } from "./todayFixtures";
 
 describe("today's numbers", () => {
@@ -13,6 +14,13 @@ describe("today's numbers", () => {
     expect((await app.screen()).today).toMatchObject({ customersOwe: 13_346 });
     const debts = (await (await app.request("/api/customers/debts")).json()) as Record<string, number>;
     expect(debts).toEqual({ c1: 11_731, c2: 1615 });
+  });
+
+  it("RF-CC-04: a sale on account without lines owes nothing and stops nobody", async () => {
+    const app = await withToday();
+    const empty = { id: "empty", day: "2026-12-16", time: "10:00", total: 1, method: "account" as const };
+    await addSale(app, { ...empty, customerId: "c1", lines: [] });
+    expect((await app.screen()).today).toMatchObject({ customersOwe: 13_346 });
   });
 
   it("RF-RE-02: unpaid supplier invoices and the anomalies neither closed nor reviewed", async () => {

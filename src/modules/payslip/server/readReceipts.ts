@@ -2,17 +2,19 @@
 // was last worked out, and it says so when the data changed since.
 import type { Kysely } from "kysely";
 import { hasHighDeductions } from "../shared/hasHighDeductions";
-import type { MonthNews } from "../shared/monthTypes";
+import type { Month, MonthNews } from "../shared/monthTypes";
 import type { Corrections, ReceiptDetail, ReceiptLine, ReceiptRow } from "../shared/receiptViews";
 import type { MonthAmounts } from "../shared/settleMonth";
 import { totalsOf } from "../shared/totalsOf";
 import { askedAmounts, askedNews } from "../shared/askedMonth";
 import { numberText } from "./headingOf";
 import { isOutdated } from "./isOutdated";
+import { nextReceiptNumber } from "./nextReceiptNumber";
 import type { StoredReceipt } from "./openReceipt";
 import { payslipRefusals } from "./payslipRefusals";
 import type { PayslipSheet } from "./payslipSheet";
 import type { PayslipTables } from "./tables";
+import { waitingIn } from "./waitingIn";
 import { type SeenReceipt, workReceipt } from "./workReceipt";
 
 const query = (db: Kysely<PayslipTables>) =>
@@ -69,11 +71,19 @@ type Live = Omit<
 >;
 const closed: Live = {
   ...{ pending: [], missing: [], problems: [], askedNews: [], askedAmounts: [] },
-  ...{ isOutdated: false, hasHighDeductions: false },
+  ...{ isOutdated: false, hasHighDeductions: false, nextNumber: null, canMakeAnother: false },
 };
 
-const liveOf = async (db: Kysely<PayslipTables>, receipt: StoredReceipt): Promise<Live> => {
-  if (receipt.number !== null) return closed;
+const canMakeAnother = async (db: Kysely<PayslipTables>, receipt: StoredReceipt): Promise<boolean> =>
+  receipt.status === "voided" &&
+  (await waitingIn(db, receipt.month as Month)).some(({ id }) => id === receipt.employee_id);
+
+const liveOf = async (
+  db: Kysely<PayslipTables>,
+  receipt: StoredReceipt,
+  businessId: string,
+): Promise<Live> => {
+  if (receipt.number !== null) return { ...closed, canMakeAnother: await canMakeAnother(db, receipt) };
   const worked = await workReceipt(db, receipt);
   const { settled, lines, missing, problems } = worked;
   const amounts = JSON.parse(receipt.amounts) as MonthAmounts;
@@ -81,6 +91,8 @@ const liveOf = async (db: Kysely<PayslipTables>, receipt: StoredReceipt): Promis
     ...{ pending: settled.pending.map(({ setting }) => setting), missing, problems },
     isOutdated: isOutdated(receipt.worked, worked),
     hasHighDeductions: lines !== null && hasHighDeductions(lines, settled.facts.concepts),
+    nextNumber: receipt.status === "approved" ? numberText(await nextReceiptNumber(db, businessId)) : null,
+    canMakeAnother: false,
     askedNews: askedNews(settled.facts),
     askedAmounts: askedAmounts(settled.facts, { amounts, missing }),
   };
@@ -97,6 +109,6 @@ export const readReceipt = async (db: Kysely<PayslipTables>, id: string): Promis
     news: JSON.parse(receipt.news) as MonthNews,
     amounts: JSON.parse(receipt.amounts) as MonthAmounts,
     corrections: JSON.parse(receipt.corrections) as Corrections,
-    ...(await liveOf(db, receipt)),
+    ...(await liveOf(db, receipt, found.business_now)),
   };
 };

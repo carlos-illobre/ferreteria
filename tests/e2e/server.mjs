@@ -12,7 +12,7 @@ const { E2E_NO_ROLES_TOKEN, E2E_NO_ROLES_EMAIL, E2E_CONFIRMED_TOKEN, E2E_CONFIRM
   process.env;
 const { E2E_OWNER_EMAIL, E2E_OWNER_TOKEN, E2E_OWNER_PHONE_TOKEN, E2E_OWNER_OLD_PHONE_TOKEN } = process.env;
 const { E2E_PROCESSES_VIEW_TOKEN, E2E_PROCESSES_EDIT_TOKEN } = process.env;
-const { E2E_PAYROLL_TOKEN, E2E_ACCOUNTANT_TOKEN } = process.env;
+const { E2E_PAYROLL_TOKEN, E2E_ACCOUNTANT_TOKEN, E2E_ISSUER_TOKEN } = process.env;
 const { E2E_SLOW_LEAVER_TOKEN, E2E_OFFLINE_LEAVER_TOKEN } = process.env;
 const {
   E2E_SALE_LEAVER_TOKEN,
@@ -155,8 +155,12 @@ const ownRoles = [
   // RF-RS-45: and one that loads people and fills in what the salaries need (payslips.spec.ts only).
   { n: 20, name: "Sueldos", permissions: ["payroll.review", "payroll.manage"], token: E2E_PAYROLL_TOKEN },
   { n: 21, name: "Contador", permissions: ["payroll.review"], token: E2E_ACCOUNTANT_TOKEN },
+  {
+    ...{ n: 22, name: "Emite sueldos", token: E2E_ISSUER_TOKEN, isConfirmed: true },
+    permissions: ["payroll.review", "payroll.manage", "payroll.issue"],
+  },
 ];
-for (const { n, name, permissions, token } of ownRoles) {
+for (const { n, name, permissions, token, isConfirmed } of ownRoles) {
   const userId = `00000000-0000-7000-8000-000000000${900 + n}`;
   const roleId = `00000000-0000-7000-8000-000000000${950 + n}`;
   await db
@@ -181,7 +185,10 @@ for (const { n, name, permissions, token } of ownRoles) {
   await db.insertInto("user_role").values({ user_id: userId, role_id: roleId }).execute();
   await db
     .insertInto("session")
-    .values({ ...session(token, 0, "computer", weekLater), user_id: userId })
+    .values({
+      ...{ ...session(token, 0, "computer", weekLater), user_id: userId },
+      ...(isConfirmed && confirmed("phone")),
+    })
     .execute();
 }
 // RF-US-29 RF-US-32: an invented owner with only the two system roles, as right after the install (only its test

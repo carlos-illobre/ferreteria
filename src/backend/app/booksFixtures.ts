@@ -67,9 +67,13 @@ export const keptOf = (books: Books, line: Selectable<Database["sale_line"]>, pr
 export const soldBetween = (books: Books, from: string, to: string): All<"sale"> =>
   books.sale.filter(({ day, voided_at }) => voided_at === null && day >= from && day <= to);
 
+// Every sale of the year has its lines.
+export const linesIn = (books: Books, sales: { id: string }[]): All<"sale_line"> =>
+  sales.flatMap(({ id }) => books.linesOf.get(id) as All<"sale_line">);
+
 // What each product sold since a day: in how many sales and how much.
 export const soldSince = (books: Books, from: string): Map<string, ProductSales> => {
-  const lines = soldBetween(books, from, "9999").flatMap(({ id }) => books.linesOf.get(id) ?? []);
+  const lines = linesIn(books, soldBetween(books, from, "9999"));
   return new Map(
     [...groupBy(lines, ({ product_id }) => product_id)].map(([id, own]) => [
       id,

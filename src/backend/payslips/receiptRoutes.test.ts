@@ -2,8 +2,7 @@
 // paper, and who may take each step.
 import { describe, expect, it, vi } from "vitest";
 import type { PermissionId } from "@modules/access/shared/types";
-import type { ReceiptDetail } from "@modules/payslip/shared/receiptViews";
-import type { ReceiptsData } from "@shared/payslips/types";
+import type { ReceiptData, ReceiptsData } from "@shared/payslips/types";
 import { aBusiness, everyPayroll, type Payroll, postTo, readFrom, settledApp } from "./payslipsFixtures";
 
 // Drawing a PDF takes seconds on a busy machine, with coverage.
@@ -23,13 +22,13 @@ const news = {
 };
 const payment = { paidOn: "2026-12-11", lastDeposit: { on: "2026-12-10", month: "2026-11" } };
 
-const made = async (): Promise<Payroll & { id: string; read: () => Promise<ReceiptDetail> }> => {
+const made = async (): Promise<Payroll & { id: string; read: () => Promise<ReceiptData> }> => {
   const payroll = await settledApp();
   const { ids } = (await (await postTo(payroll, "receipts/make", { month: "2026-12" })).json()) as {
     ids: [string];
   };
   const [id] = ids;
-  return { ...payroll, id, read: async () => (await readFrom(payroll, `receipt/${id}`)) as ReceiptDetail };
+  return { ...payroll, id, read: async () => (await readFrom(payroll, `receipt/${id}`)) as ReceiptData };
 };
 const bodies: Record<string, object> = {
   "receipt/news": { news },
@@ -83,7 +82,12 @@ describe("the receipts", () => {
       "issue",
     ])
       expect([what, await step(what)]).toEqual([what, 200]);
-    expect(await read()).toMatchObject({ status: "issued", number: "00000001", issuedOn: "2026-12-16" });
+    expect(await read()).toMatchObject({
+      status: "issued",
+      number: "00000001",
+      issuedOn: "2026-12-16",
+      today: "2026-12-16",
+    });
     expect(await step("sign", { signedOn: "2026-12-16" })).toBe(200);
     expect(await step("sign")).toBe(200);
     expect(await step("delete")).toBe(409);
