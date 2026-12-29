@@ -11,4 +11,8 @@ describe("toastSettings", () => {
     expect(toastSettings.reachOf(new Error("x"))).toBe("refused");
     expect([toastSettings.canRetry(), toastSettings.showsFailures()]).toEqual([true, true]);
   });
+
+  it("S11 NEW-20: without the host's words, a notice says what it was given", () => {
+    expect(toastSettings.unsureText({ text: "No se pudo guardar" })).toBe("No se pudo guardar");
+  });
 });

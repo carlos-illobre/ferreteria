@@ -14,6 +14,7 @@ import { saveCodeApproval, saveCodeRead, saveCodeRefusal } from "../api";
 import { computerLink } from "../computerLink";
 import { fingerprintMark } from "../fingerprintMark";
 import { googleTrip } from "../googleTrip";
+import { entryNotices } from "../keptNotices";
 import { leftSession } from "../leftSession";
 import { registerFingerprint } from "../registerFingerprint";
 import { scanNotice } from "../scanFailure";
@@ -36,7 +37,7 @@ export interface ComputerScan {
 }
 
 const done: Record<CodePurpose, string> = {
-  enter: "Listo: la compu ya entró",
+  enter: entryNotices.computerIn.text,
   confirm: "Listo: confirmaste. El cambio sigue en la compu.",
 };
 

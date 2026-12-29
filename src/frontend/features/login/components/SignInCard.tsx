@@ -7,6 +7,7 @@ import { GoogleButton } from "./GoogleButton";
 import { QrCode } from "./QrCode";
 import { SignInNotice } from "./SignInNotice";
 import { showToast } from "@modules/ui-kit/client/ui/index";
+import { entryNotices } from "../keptNotices";
 import { useEnterApp } from "../useEnterApp";
 import { useSignInCode } from "./useSignInCode";
 import { useDesktopSignIn } from "./useDesktopSignIn";
@@ -63,7 +64,7 @@ export const SignInCard = (): JSX.Element => {
   const enter = useEnterApp();
   // RF-US-02: the phone read the code and its owner put the fingerprint.
   const qr = useSignInCode(() => {
-    showToast({ text: "Listo: entraste con la huella del celular", isOk: true, icon: "fingerprint" });
+    showToast(entryNotices.byPhone);
     enter(700);
   });
   return (
