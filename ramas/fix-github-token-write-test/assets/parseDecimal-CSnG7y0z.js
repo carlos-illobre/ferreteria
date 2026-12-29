@@ -1,0 +1,1 @@
+var e=e=>{let t=Number.parseFloat(e.replace(`,`,`.`));return Number.isNaN(t)?null:t};export{e as t};

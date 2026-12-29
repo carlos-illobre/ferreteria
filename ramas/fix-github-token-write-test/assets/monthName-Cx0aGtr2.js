@@ -1,0 +1,1 @@
+var e=[`enero`,`febrero`,`marzo`,`abril`,`mayo`,`junio`,`julio`,`agosto`,`septiembre`,`octubre`,`noviembre`,`diciembre`],t=t=>String(e[Number(t.slice(5,7))-1]);export{t};

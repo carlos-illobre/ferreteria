@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-github-token-write-test/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
