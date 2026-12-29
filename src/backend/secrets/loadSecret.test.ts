@@ -82,7 +82,6 @@ describe("loading and replacing the GitHub token", () => {
     const [url, init] = fetcher.mock.calls[0] ?? [];
     expect(url).toBe("https://api.github.com/repos/someone/somewhere");
     expect(new Headers(init?.headers).get("Authorization")).toBe(`Bearer ${madeUpToken}`);
-    expect(fetcher.mock.calls[1]?.[0]).toBe("https://api.github.com/repos/someone/somewhere/issues");
   });
 
   it("ADR-0049 §3.4: replacing one, also the server's env one, tells everyone who replaced it", async () => {
@@ -118,7 +117,7 @@ describe("loading and replacing the GitHub token", () => {
     await saveToken(app, madeUpToken, { "Idempotency-Key": "load-once" });
     const again = await saveToken(app, madeUpToken, { "Idempotency-Key": "load-once" });
     expect([again.status, fetcher.mock.calls.length, (await secretNotices(app.db)).length]).toEqual([
-      200, 2, 1,
+      200, 3, 1,
     ]);
   });
 });

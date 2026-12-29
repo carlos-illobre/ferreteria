@@ -25,31 +25,45 @@ export interface GithubAnswers {
   // GET of the repository, and whether its issues are on.
   repository?: number;
   hasIssues?: boolean;
-  // POST of an issue without a title: 422 naming the missing title once the token may write.
+  // GET of its labels, and their names.
+  labels?: number;
+  labelNames?: string[];
+  // PATCH of a label with nothing to change: 200 once the token may write.
   write?: number;
-  writeBody?: string;
   // The headers of every answer (GitHub's rate limit).
   headers?: Record<string, string>;
 }
 
-const missingTitle = JSON.stringify({
+// As the real one answered (ADR-0049 §3.5): it checks the body before the permission, so an issue without a title
+// is a 422 naming the title for every token, also a read-only one.
+const missingTitle = {
   message: "Validation Failed",
   errors: [{ resource: "Issue", code: "missing_field", field: "title" }],
-});
+};
 
 export const fakeGithub = (answers: GithubAnswers = {}): Mock<typeof fetch> => {
-  const { repository, hasIssues, write, writeBody, headers } = {
+  const { repository, hasIssues, labels, labelNames, write, headers } = {
     repository: 200,
     hasIssues: true,
-    write: 422,
-    writeBody: missingTitle,
+    labels: 200,
+    labelNames: ["good first issue"],
+    write: 200,
     headers: {},
     ...answers,
   };
-  const fetcher = vi.fn<typeof fetch>(async (_, init) =>
-    init?.method === "POST"
-      ? new Response(writeBody, { status: write, headers })
-      : new Response(JSON.stringify({ has_issues: hasIssues }), { status: repository, headers }),
+  const written: Record<string, () => Response> = {
+    POST: () => Response.json(missingTitle, { status: 422, headers }),
+    PATCH: () => Response.json({}, { status: write, headers }),
+  };
+  const read = (url: string): Response =>
+    url.includes("/labels")
+      ? Response.json(
+          labelNames.map((name) => ({ name })),
+          { status: labels, headers },
+        )
+      : Response.json({ has_issues: hasIssues }, { status: repository, headers });
+  const fetcher = vi.fn<typeof fetch>(
+    async (url, init) => written[String(init?.method)]?.() ?? read(String(url)),
   );
   vi.stubGlobal("fetch", fetcher);
   return fetcher;
