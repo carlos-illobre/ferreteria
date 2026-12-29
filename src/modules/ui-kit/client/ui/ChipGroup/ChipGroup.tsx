@@ -1,5 +1,5 @@
 // Choose one of a few options shown at once, each with how many it has. A radio group: the chosen one is checked, not
-// pressed.
+// pressed. The arrows walk it as tabs (data-tabs, RF-TE-04).
 import type { JSX } from "preact";
 import { Chip } from "../Chip/Chip";
 import { StatPill } from "../StatPill/StatPill";
@@ -66,6 +66,7 @@ export const ChipGroup = <T extends string | null>(props: ChipGroupProps<T>): JS
     class={`${styles.chips} ${props.isNowrap ? styles.nowrap : ""} ${props.class ?? ""}`}
     role="radiogroup"
     aria-label={props.label}
+    data-tabs
   >
     {props.options
       .filter((option) => isShown(option, props))

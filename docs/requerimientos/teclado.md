@@ -25,13 +25,22 @@ calendario.
   puede seguir escribiendo en el buscador con un renglón marcado.
 - **RF-TE-04** `[SI]` **La marca recorre el menú, las pestañas y los renglones,** también las tarjetas de un tablero y
   las opciones de una lista abierta. Nunca se para en un botón como «Cobrar». No se para en lo apagado ni en lo
-  escondido.
+  escondido. `[SI]` Son pestañas las de la sección y también las de adentro de una pantalla o de una tarjeta: los
+  grupos de Parámetros, «Lo que debe / Pagos», «Lista / Tablero» y los filtros a la vista de los que se elige uno. Lo
+  que se elige para completar un dato («Factura A / B») no es una pestaña: se alcanza con Tab.
 - **RF-TE-05** `[OK]` **Cómo se mueve:**
-  - ↑ y ↓ recorren los renglones de la pantalla; ← lleva a las pestañas y, desde la primera, al menú. Desde un
-    renglón, ← y → llevan al menú.
-  - En las pestañas, ← y → pasan de una a otra y ↓ baja a los renglones. En el menú, ↑ y ↓ lo recorren y → entra a las
-    pestañas.
-  - En un tablero, ← y → cambian de columna; desde la primera, ← va al menú.
+  - ↑ y ↓ recorren los renglones de la pantalla; ← lleva a las pestañas de la sección y, desde la primera, al menú.
+    Desde un renglón, ← y → llevan al menú.
+  - En las pestañas, ← y → pasan de una a otra, y ↓ y ↑ van a lo que está abajo y arriba en la pantalla: otras
+    pestañas o los renglones. Un grupo de pestañas es una sola parada, en la que está abierta. Desde el primer
+    renglón, ↑ vuelve a las pestañas.
+  - Desde la primera pestaña de adentro de una pantalla, ← va a las de la sección o, si no hay, al menú.
+  - En el menú, ↑ y ↓ lo recorren y → entra a las pestañas de la sección; si no hay, a las de la pantalla, y si
+    tampoco hay, a los renglones.
+  - Sin nada marcado, ↓ va directo al primer renglón, también desde el buscador; si no hay renglones, a las pestañas.
+    → entra a las pestañas, como desde el menú; si no hay ninguna, va al menú.
+  - En un tablero, ← y → cambian de columna; desde la primera, ← va al menú. Desde la primera tarjeta de una columna,
+    ↑ va a las pestañas de arriba.
   - En las puntas se queda: no da la vuelta. La pantalla se corre sola para que la marca se vea.
 - **RF-TE-06** `[SI]` **Enter abre lo marcado,** lo mismo que un clic. Pasar por encima nunca elige. Sin nada marcado,
   Enter es de donde está el cursor, como hoy: en una caja confirma, en un botón lo aprieta. Con el buscador vacío no

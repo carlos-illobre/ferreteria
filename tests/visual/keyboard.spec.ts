@@ -35,6 +35,13 @@ for (const mode of ["light", "dark"] as const) {
     await shot(page, "keyboard-tabs");
   });
 
+  test(`a tab inside a screen, ${mode}`, async ({ page }) => {
+    await openWithKeyboard(page, "/customer/la", { mode, ready: "Pagos" });
+    await press(page, "ArrowRight", "ArrowRight");
+    await expect(page.locator("[data-marked]")).toHaveText("Pagos");
+    await shot(page, "keyboard-tabs-inside");
+  });
+
   test(`the menu with its letters, ${mode}`, async ({ page }) => {
     await openWithKeyboard(page, "/sell", { mode, ready: "Lo que lleva" });
     await press(page, "Alt+0", "ArrowDown");
