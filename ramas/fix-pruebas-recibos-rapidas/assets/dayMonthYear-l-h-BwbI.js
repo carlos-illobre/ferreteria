@@ -1,0 +1,1 @@
+import{Rr as e}from"./index-aby_h-mo.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
