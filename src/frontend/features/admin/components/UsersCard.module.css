@@ -6,10 +6,8 @@
   .add {
     padding: var(--s4) var(--s5);
     display: flex;
-    gap: var(--s2);
-  }
-  .add > :first-child {
-    flex: 1;
+    flex-wrap: wrap;
+    column-gap: var(--s2);
   }
   .list {
     border: 0;
@@ -20,6 +18,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .whole {
+    overflow-wrap: anywhere;
   }
   /* Holds the tip of the own account's button, which is disabled (RF-US-11). */
   .self {

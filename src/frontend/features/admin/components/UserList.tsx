@@ -1,4 +1,4 @@
-// CU-01 RF-US-01 RF-US-11, CU-19 RF-US-18 RF-US-20 RF-US-22
+// CU-01 RF-US-01 RF-US-11, CU-19 RF-US-18 RF-US-20 RF-US-22 RF-US-35
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Avatar, Button, List, ListItem } from "@modules/ui-kit/client/ui/index";
@@ -7,6 +7,7 @@ import type { RoleChoice } from "@shared/roles/types";
 import { canChangeRole } from "../canChangeRole";
 import { canRemoveUser } from "../canRemoveUser";
 import { useAdmin } from "../useAdmin";
+import { RemoveUserDialog } from "./RemoveUserDialog";
 import { UserRoles } from "./UserRoles";
 import { UserRolesSheet } from "./UserRolesSheet";
 import text from "@modules/ui-kit/client/theme/text.module.css";
@@ -16,6 +17,11 @@ import styles from "./UsersCard.module.css";
 // button gets no mouse).
 const RemoveButton = ({ user }: { user: AuthorizedUser }): JSX.Element => {
   const admin = useAdmin();
+  const [isAsking, setIsAsking] = useState(false);
+  const remove = (): void => {
+    setIsAsking(false);
+    admin.removeUser(user.email);
+  };
   const button = (
     <Button
       variant="plain"
@@ -27,10 +33,18 @@ const RemoveButton = ({ user }: { user: AuthorizedUser }): JSX.Element => {
       data-more
       data-danger
       isDisabled={Boolean(user.isYou)}
-      onClick={() => admin.removeUser(user.email)}
+      onClick={() => setIsAsking(true)}
     />
   );
-  if (!user.isYou) return button;
+  if (!user.isYou)
+    return (
+      <>
+        {button}
+        {isAsking && (
+          <RemoveUserDialog email={user.email} onClose={() => setIsAsking(false)} onRemove={remove} />
+        )}
+      </>
+    );
   return (
     <span class={styles.self} data-tip="No podés quitar tu propio acceso">
       {button}
