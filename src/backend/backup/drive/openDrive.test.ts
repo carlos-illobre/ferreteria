@@ -1,6 +1,5 @@
 // ADR-0048 §3.3 and §9.3 (plan C7): Drive is opened with the refresh token of data/secrets/ and the sign-in's
 // Google client; the access token lives only in memory, and no token ever reaches a log, an error nor an address.
-import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,9 +7,10 @@ import { writeSecret } from "@backend/app/secretFiles";
 import { fakeAccessToken, fakeDrive, fakeDriveDeps, fakeGoogleEnv, fakeRefreshToken } from "./driveFixtures";
 import type { DriveError } from "./driveError";
 import { openDrive } from "./openDrive";
+import { tempFolder } from "@backend/app/tempFolder";
 
 const connected = async (token = fakeRefreshToken): Promise<string> => {
-  const dir = join(mkdtempSync(join(tmpdir(), "drive-")), "secrets");
+  const dir = join(tempFolder(), "secrets");
   await writeSecret(dir, "drive-token", token);
   return dir;
 };

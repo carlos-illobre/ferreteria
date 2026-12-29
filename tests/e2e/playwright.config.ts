@@ -71,6 +71,8 @@ const server = {
   },
   reuseExistingServer: false,
   timeout: 180_000,
+  // Asked to stop, not killed: server.mjs deletes its database.
+  gracefulShutdown: { signal: "SIGTERM" as const, timeout: 5000 },
 };
 
 export default defineConfig({

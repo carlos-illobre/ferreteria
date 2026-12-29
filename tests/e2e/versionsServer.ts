@@ -2,13 +2,13 @@
 // the app, then the one under test, both on the tests' real server (its /api). The older one is the same build changed
 // so that it does not know the link of a computer's QR, as the versions before it; its service worker may be one of
 // before (legacyWorker), which kept showing the app it had until every page closed and served it unchecked.
-import { cp, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer, request, type IncomingMessage, type ServerResponse } from "node:http";
-import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { frameHeaders } from "../../tools/vite/frameHeaders.ts";
 import { buildList } from "../../tools/vite/serviceWorker.ts";
 import { e2ePort } from "./e2eSession";
+import { tempFolder } from "../../tools/tempFolder.ts";
 
 const BUILD = "dist/frontend";
 export const versionsPort = e2ePort + 2;
@@ -58,7 +58,7 @@ const olderWorker = async (dir: string, legacy?: LegacyKind): Promise<string> =>
 };
 
 const olderBuild = async (legacy?: LegacyKind): Promise<string> => {
-  const dir = await mkdtemp(join(tmpdir(), "ferrebress-older-"));
+  const dir = tempFolder();
   await cp(BUILD, dir, { recursive: true, filter: (from) => !from.endsWith(".br") });
   for (const file of (await textFiles(dir)).filter((name) => name !== "sw.js")) {
     const older = renamed(await readFile(join(dir, file), "utf8"));
