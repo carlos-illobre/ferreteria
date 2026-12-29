@@ -32,7 +32,8 @@ export const Salaries = (): JSX.Element | null =>
       <p>
         Si te lo mandamos por correo, sale desde el Gmail del negocio y lo transporta Google. El archivo se
         abre con tu número de DNI: frena a quien lo recibe por error, no a alguien decidido a abrirlo.
-        Guardamos a qué correo se mandó, cuándo y si salió.
+        Guardamos a qué correo se mandó, cuándo y si salió. El correo queda también en «Enviados» de ese
+        Gmail: quien entra a esa casilla puede abrir tu recibo.
       </p>
       <p>
         Los recibos emitidos se guardan por lo menos 10 años, por las obligaciones de conservación de
