@@ -6,14 +6,14 @@ import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { saveWithUndo } from "@modules/ui-kit/client/ui/Toast/saveWithUndo";
 import type { KeyAction } from "@domain/Shortcuts/keyPlace";
 import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
-import { keepShortcuts } from "@domain/Shortcuts/myShortcuts";
+import { changeShortcuts, saveChanges } from "@domain/Shortcuts/myShortcuts";
 import { saveShortcuts } from "./api";
 import type { ShortcutsData } from "./createShortcuts";
 
-const keep = (store: ShortcutsData, choices: Choice[]): void => {
-  keepShortcuts(choices);
+const keep = (choices: Choice[]): void => {
+  changeShortcuts(choices);
   // What is on screen when it goes, also from «Reintentar».
-  void saveOrRetry(() => saveShortcuts({ choices: store.choices.value }), {
+  void saveOrRetry(() => saveChanges((all) => saveShortcuts({ choices: all })), {
     text: "No se pudieron guardar tus atajos",
     retriedText: "Se guardaron tus atajos",
   });
@@ -28,7 +28,7 @@ export const changeAll = (store: ShortcutsData, choices: Choice[], text: string)
   hideLast = saveWithUndo({
     // RF-US-31: «Deshacer» once the person left writes nothing on the device.
     save: (each: Choice[]) => {
-      if (whoIsIn.peek() === who) keep(store, each);
+      if (whoIsIn.peek() === who) keep(each);
     },
     before: store.choices.value,
     after: choices,

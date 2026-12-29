@@ -4,6 +4,7 @@ import { useEffect } from "preact/hooks";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { Columns, Empty, HeadActions, useViewport } from "@modules/ui-kit/client/ui/index";
 import { myKeyTable } from "@domain/Shortcuts/myKeyTable";
+import { takeShortcuts } from "@domain/Shortcuts/myShortcuts";
 import { getShortcuts } from "./api";
 import { PlaceCard } from "./components/PlaceCard";
 import { ShortcutsSide } from "./components/ShortcutsSide";
@@ -45,7 +46,8 @@ const OnlyComputer = (): JSX.Element => (
 // «Atajos de teclado»: the keys of each screen, and changing them.
 export const ShortcutsScreen = ({ canOpenPlace }: ShortcutsScreenProps): JSX.Element | null => {
   const store = useLoaded(async () => {
-    const shortcuts = createShortcuts(myKeyTable(canOpenPlace), await getShortcuts());
+    await takeShortcuts(getShortcuts);
+    const shortcuts = createShortcuts(myKeyTable(canOpenPlace));
     return { ...shortcuts, ...shortcutsActions(shortcuts) };
   });
   useLeaving(store);
