@@ -4,7 +4,7 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { e2eNoRolesToken, e2eToken } from "./e2eSession";
 import { nextCode, phoneWithFingerprint } from "./phoneFingerprint";
-import { signedIn } from "./signedIn";
+import { signedIn, signedInAtRest } from "./signedIn";
 
 test.slow();
 
@@ -90,7 +90,7 @@ test("S11 NEW-22: si entra otra cuenta sobre la sesión vencida, la página se c
   page,
   browser,
 }) => {
-  await signedIn(page, "/settings", e2eNoRolesToken);
+  await signedInAtRest(page, "/settings", e2eNoRolesToken);
   await page.getByText("Cómo se ve").waitFor();
   await plant(page);
   const code = nextCode(page);

@@ -82,10 +82,13 @@ describe("security of every route", () => {
   });
 
   it.each(each(confirming))(
-    "RF-US-29: %s with only the SuperAdministrador answers 403 confirm_needed until confirmed",
-    async (_, { method, path }) => {
+    "RF-US-29: %s with only the SuperAdministrador, or the permission it asks for, answers 403 confirm_needed until confirmed",
+    async (_, { method, path, first }) => {
       const test = await testApp();
-      await holdOnly(test, []);
+      // One that is not exclusive comes from a common role (RF-RS-46).
+      const { confirm, exclusive } = permissionCatalog;
+      const asked = (guardIds(first) ?? []).filter((id) => confirm.has(id) && !exclusive.has(id));
+      await holdOnly(test, asked);
       await test.db.insertInto("user_role").values({ user_id: test.userId, role_id: "superAdmin" }).execute();
       const response = await test.request(path, { method });
       expect(response.status).toBe(403);

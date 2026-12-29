@@ -18,7 +18,11 @@ vi.mock("./mocks/api", { spy: true });
 vi.mock("@domain/ProductEdits/mocks/productEditsApi", { spy: true });
 
 const loaded = async (): Promise<CatalogStore> => {
-  const catalog = createCatalog(await api.getCatalogData(), signal<Product[]>(mockRows), signal(null));
+  const catalog = createCatalog(await api.getCatalogData(), {
+    products: signal<Product[]>(mockRows),
+    prep: signal(null),
+    ranks: signal(new Map()),
+  });
   return { ...catalog, ...catalogActions(catalog) };
 };
 

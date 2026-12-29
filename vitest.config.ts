@@ -37,7 +37,7 @@ export default defineConfig({
         // RF-US-22: what the person may open and do, from the session's permissions.
         "src/frontend/domain/Access/**/*.ts",
         // RF-VE-14: what the finder shows first.
-        "src/frontend/domain/ProductFinder/{searchProducts,matchQuality,typedWord,hasProductWords}.ts",
+        "src/frontend/domain/ProductFinder/{searchProducts,matchQuality,typedWord,searchTextOf,markedParts}.ts",
         // RNF-29 (S6 UI-2, UI-4): what the tab keeps for a person, only for that person.
         "src/frontend/domain/KeptForPerson/**/*.ts",
         "src/frontend/app/{nextPage,menu,canOpen,menuScreens,menuEntryOf,shownMenu,homeScreen,lackingOf,grantAskOf,namedLacking,environment,dropLost,screenPlace,signedOutElsewhere,accountNow,turns,holdFailures,leaving,removedAccount,unsavedTexts}.ts",

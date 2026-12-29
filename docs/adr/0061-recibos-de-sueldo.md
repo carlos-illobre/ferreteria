@@ -65,13 +65,22 @@ src/modules/payslip/
 - **De en mano a bruto:** búsqueda por mitades sobre `calculate`, y después los centavos vecinos.
 
 ### 3. Lo que completa el contador
-- Una tabla de valores: de quién es (convenio, comercio o empleado), qué es, desde qué mes, el valor, `proposed` o
-  `confirmed`, quién y cuándo, y la fuente.
-- **Las propuestas salen del paquete del convenio** y se escriben al cargar el empleado o el comercio.
-- **«Lo que falta completar» se calcula** de esa tabla y de lo que piden los conceptos. No se guarda: no puede quedar
-  distinta.
-- Un cambio agrega una fila. Desde un mes con recibo emitido se rechaza.
-- **La escala** es del convenio, con todos sus meses, y se confirma entera. Sin escala para el mes, falta (RF-RS-22).
+- Una tabla de datos (`payslip_setting`): de quién es (convenio, comercio o empleado), qué es, desde y hasta qué mes, el valor, la
+  fuente, quién y cuándo. **Solo guarda lo confirmado, y solo se agregan filas:** un cambio no toca lo que leyó un mes anterior.
+- **Las propuestas no se guardan:** se calculan con el paquete del convenio y lo que ya se sabe. Confirmar guarda lo que la persona
+  vio. Así una propuesta nunca queda vieja.
+- **«Lo que falta completar» se calcula** de esa tabla, de las propuestas y de lo que pide cada caso. No se guarda: no puede quedar
+  distinta. Con un solo dato sin confirmar, `requireSettled` rechaza aprobar y emitir; también si falta
+  un importe del mes, si hay un dato imposible o si el neto es negativo.
+- Un mes lee el dato que empieza más cerca de él, no el último escrito. Si ese terminó, falta: no vuelve uno más viejo. Vale también
+  para la escala.
+- **Lo confirmado para otra cosa se vuelve a preguntar:** el reparto de las contribuciones, si cambia el certificado MiPyME; el
+  adicional voluntario, si cambia el sueldo acordado. El importe del voluntario se guarda: ni otra escala ni otro mes lo mueven. Al
+  guardarlo, el servidor lo vuelve a calcular, con todo lo que lo mueve ya confirmado, y rechaza otro número.
+- **Hasta el último mes emitido no cambia nada** de lo que leyó un recibo: ni un dato, ni la escala, ni el ingreso o el comercio del
+  empleado. Para un dato del comercio o del convenio cuentan los recibos de todos.
+- **La escala** es del convenio, con todos sus meses, y se confirma entera (`payslip_scale`). Sin escala para el mes, falta (RF-RS-22).
+- **La hoja se escribe desde los renglones calculados** (`sheetOf`): nadie vuelve a tipear una base ni un importe.
 
 ### 4. Estados
 - `draft` → `review` → `approved` → `issued` → `voided`. Cambiar algo desde `review` en adelante, antes de emitir, vuelve a
@@ -85,7 +94,8 @@ src/modules/payslip/
 ### 5. PDF
 - Una hoja A4 según el Anexo III del Decreto 407/2026, más el neto en letras y las dos firmas. **Imprimir** saca dos hojas con
   el mismo contenido: «Original, para firmar» y «Copia para el empleado».
-- **El aspecto está aprobado:** emitido (sus dos hojas), borrador y anulado, en
+- **El aspecto está aprobado por el responsable:** emitido (sus dos copias), borrador, anulado y con muchos renglones, en dos
+  hojas. Las dos sumas no remunerativas van con sus nombres oficiales, en seis renglones, y el gráfico, con dos decimales. Está en
   [referencias/recibo-de-sueldo](../ux/referencias/recibo-de-sueldo/recibo-emitido.pdf), con datos inventados. La prueba
   compara con ellos trazo por trazo; un cambio se muestra antes.
 - El modelo lleva versión. Un recibo viejo muestra **su** PDF guardado, no uno nuevo.
@@ -104,12 +114,17 @@ src/modules/payslip/
   si pasa de 0,5 s, va a un proceso aparte.
 
 ### 6. Logo
-El dispositivo lo redibuja a un PNG de hasta 600 px. El servidor mira la firma del archivo, su peso (hasta 300 KB) y las
-medidas declaradas antes de abrirlo. Se guarda en la base.
+El dispositivo lo redibuja a un PNG de hasta 600 px y 70 KB, y viaja dentro de un pedido común: así no cambia nada en Caddy. El
+servidor mira la firma del archivo, su peso y las medidas declaradas antes de abrirlo. Se guarda en la base.
 
 ### 7. Permisos, huella y privacidad
 - `payroll.review`, `payroll.manage` y `payroll.issue` (este con `confirm: true`), como en RF-RS-45. La migración **no** se los
   da a ningún rol.
+- **Son `isReserved`** (módulo de accesos): los da solo quien tiene todos los exclusivos, aunque otro los tenga (`canDelegate`).
+- **Roles no los ofrece mientras la sección no está en el menú** (`shared/roles/comingGroups.ts`); una prueba compara las dos cosas.
+- **A dónde llega un recibo** lo decide quien puede emitir: cargar a alguien con correo, o cambiar el CUIL de quien tiene uno, también
+  pide `payroll.issue` y confirmar.
+- Una copia restaurada en preproducción llega sin las tablas de sueldos (`backup/dropPayroll.ts`), como con las llaves sin internet.
 - Un PDF se sirve con `no-store` y `payroll.review`.
 - **En Actividad**, las columnas de importes, CUIL, correo, nombre, motivo y PDF son `personal`: queda que cambiaron. El
   destino es el número del empleado.

@@ -6,7 +6,12 @@ import { sheetApart, type SheetFileKind } from "./sheetApart";
 import { sheetLimits, type SheetLimits } from "./sheetLimits";
 
 export type SheetCell = string | number | null;
-export type SheetBook = { name: string; rows: SheetCell[][] }[];
+export type SheetBook = {
+  name: string;
+  rows: SheetCell[][];
+  // Rows of a .csv that a quote out of place swallowed, if any: the parsers do not see them (parseList).
+  lostRows?: number;
+}[];
 
 export interface BookLimits extends SheetLimits {
   // The titles of the columns of codes, besides the usual ones («Código», «SKU»): in a text they stay as written.

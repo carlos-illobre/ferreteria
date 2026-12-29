@@ -40,8 +40,8 @@ Las reglas que gobiernan el proyecto y prevalecen sobre todo lo demás están en
 ## Ambientes
 
 - `main`: ambiente de pruebas, el único (RNF-18).
-- Cada tarea se trabaja en un branch descriptivo con commits chicos y llega a `main` por un PR
-  que se abre al terminar la tarea (Constitución, art. 8).
+- Los cambios se suben directo a `main` en commits chicos, sin branches ni PR; el servidor se actualiza
+  solo si la revisión automática pasa entera (Constitución, art. 8).
 
 ## Frontend
 

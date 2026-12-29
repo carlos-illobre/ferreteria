@@ -57,20 +57,43 @@ const readHeader = ({ type, data }: Chunk): Header | null => {
   return channels ? { width: data.readUInt32BE(0), height: data.readUInt32BE(4), channels } : null;
 };
 
+interface Inflated {
+  buffer: Buffer;
+  engine: { bytesWritten: number };
+}
+
 const isSideAllowed = (side: number): boolean => side > 0 && side <= maxSide;
 
 const hasItsPixels = (chunks: readonly Chunk[], { width, height, channels }: Header): boolean => {
   const packed = Buffer.concat(chunks.filter(({ type }) => type === "IDAT").map(({ data }) => data));
   const size = height * (1 + width * channels);
   try {
-    return inflateSync(packed, { maxOutputLength: size }).length === size;
+    // With what it read: nothing may be left after the image.
+    const { buffer, engine } = inflateSync(packed, {
+      maxOutputLength: size,
+      info: true,
+    }) as unknown as Inflated;
+    return buffer.length === size && engine.bytesWritten === packed.length;
   } catch {
     return false;
   }
 };
 
-const isWhole = (chunks: readonly Chunk[], header: Header): boolean =>
-  chunks.at(-1)?.type === "IEND" && hasItsPixels(chunks, header);
+// What a canvas writes besides the pixels, each with its only size: nothing else fits a text or a photo's data.
+const extraBytes = new Map([
+  ["sRGB", 1],
+  ["gAMA", 4],
+  ["pHYs", 9],
+]);
+const isExpected = ({ type, data }: Chunk): boolean =>
+  type === "IDAT" || extraBytes.get(type) === data.length;
+
+// After its header, what is expected and an empty end, once.
+const isWhole = ([, ...rest]: readonly Chunk[], header: Header): boolean => {
+  const last = rest.pop();
+  const isEnd = last?.type === "IEND" && last.data.length === 0;
+  return isEnd && rest.every(isExpected) && hasItsPixels(rest, header);
+};
 
 const checkInside = (chunks: readonly Chunk[]): LogoProblem | null => {
   const [header] = chunks.slice(0, 1).map(readHeader);

@@ -93,6 +93,7 @@ export { Tooltips } from "./Tooltips/Tooltips";
 export { useAfterDelay } from "./useAfterDelay/useAfterDelay";
 export { useAutoFocus } from "./useAutoFocus/useAutoFocus";
 export { useCameraStream, type CameraProblem, type CameraStream } from "./CameraView/useCameraStream";
+export { useMoreRows } from "./useMoreRows/useMoreRows";
 export { useFlash } from "./useFlash/useFlash";
 export { useFilePick } from "./FilePick/useFilePick";
 export { useScreenTitle } from "./useScreenTitle/useScreenTitle";

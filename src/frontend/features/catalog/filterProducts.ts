@@ -1,6 +1,4 @@
-// CU-06 RF-VE-01 RF-IN-14
-import { hasProductWords } from "@domain/ProductFinder/hasProductWords";
-import { foldSearchText } from "@shared/catalog/foldSearchText";
+// CU-06 RF-IN-14
 import type { Product } from "@shared/sell/types";
 
 // «Sin contar»: nobody counted it yet; «Sin stock»: counted, and none left (RF-IN-14).
@@ -10,7 +8,6 @@ export interface ProductFilter {
   stock: StockFilter;
   // null: every supplier.
   supplier: string | null;
-  query: string;
 }
 
 const isUncounted = (product: Product): boolean => !product.isCounted || product.stock === null;
@@ -22,13 +19,7 @@ const stockTests: Record<StockFilter, (product: Product) => boolean> = {
 };
 
 // The stock filter goes with the supplier one.
-export const filterProducts = (products: Product[], { stock, supplier, query }: ProductFilter): Product[] => {
-  const words = foldSearchText(query).split(/\s+/).filter(Boolean);
-  return products.filter(
-    (product) =>
-      (supplier === null || product.supplier === supplier) &&
-      stockTests[stock](product) &&
-      // Every word typed is in the product's search text (RF-VE-01).
-      hasProductWords(product, words),
+export const filterProducts = (products: Product[], { stock, supplier }: ProductFilter): Product[] =>
+  products.filter(
+    (product) => (supplier === null || product.supplier === supplier) && stockTests[stock](product),
   );
-};

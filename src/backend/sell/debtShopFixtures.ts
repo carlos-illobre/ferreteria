@@ -1,0 +1,119 @@
+// Tests only (ADR-0046): a customer's account worked through the real server, as the shop does it: purchases in Vender, from
+// the notebook and without internet, lists, orders, payments and returns; and what each screen says is owed.
+import { expect } from "vitest";
+import { postJson } from "@backend/app/postJson";
+import type { TestApp } from "@backend/app/testApp";
+import type { CustomerAccount } from "@shared/customers/types";
+import type { ReportsData } from "@shared/reports/types";
+import type { ChargeLine } from "@shared/sell/types";
+import { doneAt, setUp, wrenchSale } from "./offlineSaleFixtures";
+import { addOrder, customerIds, sale, suppliers } from "./sellFixtures";
+
+const customerId = customerIds.account;
+const account = { paymentMethod: "account", customerId } as const;
+
+export interface NewList {
+  productId: string;
+  // In pesos.
+  price: number;
+  at: string;
+  isWithVat?: boolean;
+}
+
+export interface DebtShop {
+  app: TestApp;
+  // Each one answers the sale's id.
+  buy: (lines: ChargeLine[]) => Promise<string>;
+  buyOnPaper: (line: { productId: string; quantity: number; price: number }, day?: string) => Promise<string>;
+  buyOffline: (line: ChargeLine, at: string) => Promise<string>;
+  order: (productId: string, discount: number) => Promise<void>;
+  importList: (list: NewList) => Promise<void>;
+  pay: (amount: number) => Promise<void>;
+  bringBack: (saleId: string, position: number, quantity: number) => Promise<Response>;
+  // The same in Clientes, in Vender and in Reportes.
+  debt: () => Promise<number>;
+}
+
+const importInto = async ({ db }: TestApp, id: string, list: NewList): Promise<void> => {
+  const { productId, price, at, isWithVat = false } = list;
+  const now_e4 = Math.round(price * 10_000);
+  const { list_price_e4: before_e4 } = await db
+    .selectFrom("product")
+    .select("list_price_e4")
+    .where("id", "=", productId)
+    .executeTakeFirstOrThrow();
+  await db
+    .insertInto("list_import")
+    .values({
+      ...{ id, supplier_id: suppliers.erpa, file_name: "Lista.xlsx", imported_at: at, day: at.slice(0, 10) },
+      ...{ product_count: 1, new_count: 0, up_count: 1, down_count: 0, gone_count: 0, unread_count: 0 },
+      ...{ average_change_e2: 0, is_with_vat: isWithVat ? 1 : 0 },
+    })
+    .execute();
+  // Only a price that moved goes to the history (RF-LP-07).
+  if (before_e4 !== now_e4)
+    await db
+      .insertInto("list_price_change")
+      .values({ import_id: id, product_id: productId, before_e4, now_e4 })
+      .execute();
+  await db
+    .updateTable("product")
+    .set({ list_price_e4: now_e4, is_list_with_vat: isWithVat ? 1 : 0 })
+    .where("id", "=", productId)
+    .execute();
+};
+
+const orderOf = async (app: TestApp, number: number, given: [string, number]): Promise<void> => {
+  const [product_id, discount] = given;
+  const sentDay = `2026-12-${String(number).padStart(2, "0")}`;
+  await addOrder(app, { number, status: "sent", discountE2: discount * 100, sentDay });
+  await app.db
+    .updateTable("purchase_order_line")
+    .set({ product_id })
+    .where("order_id", "=", `order-${number}`)
+    .execute();
+};
+
+const debtOf = async (app: TestApp): Promise<number> => {
+  const read = async <T>(path: string): Promise<T> => (await app.request(path)).json() as Promise<T>;
+  const debts = await read<Record<string, number>>("/api/customers/debts");
+  const { today } = await read<ReportsData>("/api/reports/reports?month=2026-12");
+  const { customer } = (await read<{ account: CustomerAccount }>(`/api/customers/customer/${customerId}`))
+    .account;
+  expect([debts[customerId], today.customersOwe]).toEqual([customer.debt, customer.debt]);
+  return customer.debt;
+};
+
+export const debtShop = async (): Promise<DebtShop> => {
+  const { app, device } = await setUp();
+  const made = { orders: 0, lists: 0, offline: 0 };
+  const post = async <T>(path: string, body: unknown): Promise<T> => {
+    const response = await app.request(path, postJson(body));
+    expect(response.status).toBe(200);
+    return response.json() as Promise<T>;
+  };
+  return {
+    app,
+    buy: async (lines) => (await post<{ saleId: string }>("/api/sell/charge", sale(lines, account))).saleId,
+    buyOnPaper: async (line, day = "2026-12-16") => {
+      const paper = { day, sales: [{ lines: [line], invoiceType: "B", ...account }], reading: null };
+      return (await post<{ saleIds: [string] }>("/api/sales/paper", paper)).saleIds[0];
+    },
+    buyOffline: async (line, at) => {
+      const id = `019413f0-0000-7000-8000-${String((made.offline += 1)).padStart(12, "0")}`;
+      const data = { ...wrenchSale, ...account, lines: [line], total: line.unitPrice };
+      expect((await device.send(device.seal({ id, data, doneAt: doneAt(at) }))).result).toBe("recorded");
+      return id;
+    },
+    order: (productId, discount) => orderOf(app, (made.orders += 1), [productId, discount]),
+    importList: (list) => importInto(app, `import-${(made.lists += 1)}`, list),
+    pay: async (amount) => void (await post("/api/customers/charge", { customerId, amount, method: "cash" })),
+    bringBack: async (saleId, position, quantity) => {
+      const lines = app.db.selectFrom("sale_line").select("id").where("sale_id", "=", saleId);
+      const { id } = await lines.where("position", "=", position).executeTakeFirstOrThrow();
+      const back = { saleId, reason: "Vino fallado", lines: [{ lineId: id, quantity }] };
+      return app.request("/api/sales/return", postJson(back));
+    },
+    debt: () => debtOf(app),
+  };
+};

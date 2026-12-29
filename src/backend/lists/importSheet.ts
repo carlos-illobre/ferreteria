@@ -22,6 +22,7 @@ import { sheetOfAccount } from "@backend/app/sheetOfAccount";
 import { recognizeSheet } from "./recognizeSheet";
 import type { ImportedSheet } from "./replaceSheet";
 import { vatQuestion } from "./vatQuestion";
+import { parseList } from "./parseList";
 import { readList } from "./readList";
 
 interface Read {
@@ -50,7 +51,7 @@ const keep = async ({ c, sheet, book }: Read, parserIds: string[]): Promise<Impo
 
 const read = async ({ c, request, sheet, book }: Read, parser: ParserContract): Promise<ImportAnswer> => {
   const { db, filesDir, clock, session } = c.var;
-  const list = parser.parse(book, request.fileName);
+  const list = parseList(parser, book, request.fileName);
   const isWithVat = list.isWithVat ?? request.isWithVat;
   const parserId = parser.id;
   if (isWithVat === null) {

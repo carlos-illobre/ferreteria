@@ -29,6 +29,7 @@ export const testDeclarations: PermissionDeclaration[] = [
   declare("notes.view"),
   declare("notes.edit", ["notes.view"]),
   declare("notes.publish", ["notes.edit"]),
+  { ...declare("pay.view"), isReserved: true },
   declare("people.manage"),
   declare("people.roles"),
   declare("people.rolesSelf"),

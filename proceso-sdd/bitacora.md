@@ -997,3 +997,12 @@ Las entradas no hablan del producto, solo del proceso.
   se frenaron copias que se repetían sin fin, una venta a nombre de otro y un atajo que cobraba al apretar dos veces.
 - **Arrepentimiento del agente:** pasó como listo un PR con atajos antes de su revisión de seguridad, y recomendó guardar
   ventas en la compu antes de que alguien intentara abusarlo. Tuvo que desdecirse las dos veces.
+
+## Entrada 76 — Revisar antes de mergear, y gastar menos
+
+- **Las revisiones antes de mergear encontraron fallas de plata:** deudas de clientes mal calculadas, un producto escaneado con el celular que podía sumarse dos veces y precios de listas `.csv` leídos mal. Las encontraron agentes que no habían escrito ese código.
+- **Un error del agente:** subió al repositorio público datos del negocio que el responsable había contado en la charla. Se reescribió la rama, se pidió a GitHub que borrara lo viejo y quedó una regla: al repositorio van solo reglas generales.
+- **Otro error del agente:** dio como medido que una pantalla tardaba dos minutos, con la máquina saturada. Eran unos diez segundos. Una medición hecha con la máquina cargada no se cuenta como dato.
+- **Al responsable le sirvió** contestar con un toque, una decisión por vez, con la recomendación y sus desventajas, y recibir la menor cantidad posible de merges, ya probados juntos.
+- **El responsable notó que se gastaban muchos tokens** y preguntó cómo ahorrar. Hubo hasta siete agentes a la vez, con conversaciones muy largas y revisiones repetidas. Aceptó: dos o tres agentes, cambiarlos por nuevos al terminar cada tarea, segunda revisión solo para plata, permisos y datos privados, avisos por tandas, un modelo más económico para lo sencillo, y anotar las fallas rarísimas para decidirlas antes de producción.
+- **Pidió no recibir más capturas de pantalla.** Los cambios visibles se le cuentan en palabras.

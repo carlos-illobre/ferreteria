@@ -1,7 +1,7 @@
 // The finder's state: what was typed, the results and which one Enter picks.
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Product } from "@shared/sell/types";
-import { foldText } from "@modules/es-ar/shared/foldText";
+import { wordsOf } from "./typedWord";
 
 export interface Finder {
   query: string;
@@ -37,7 +37,7 @@ export const useFinder = (
   const [isOpen, setIsOpen] = useState(false);
   const [active, setActive] = useState(0);
   const wrap = useClickOutside(() => setIsOpen(false));
-  const words = foldText(query).split(/\s+/).filter(Boolean);
+  const words = wordsOf(query);
   const hits = search(words);
   const isShown = isOpen && words.length > 0;
   const pick = (product: Product): void => {

@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
+import { commonIds } from "@backend/db/seed/commonIds";
 import { addPerson } from "@backend/app/roleFixtures";
 
 const ask = async (app: TestApp, query = ""): Promise<unknown> =>
@@ -12,7 +13,10 @@ const ask = async (app: TestApp, query = ""): Promise<unknown> =>
 // The test's user, without roles, asks; two people with Administrador (one named) and one with the SuperAdministrador.
 const asking = async (): Promise<TestApp> => {
   const app = await testApp();
-  await addPerson(app, { id: "ana", roles: ["admin"], name: "Usuario de prueba 2" });
+  const { business } = commonIds.roles;
+  await addPerson(app, { id: "ana", roles: ["admin", business], name: "Usuario de prueba 2" });
+  // Gives roles, but has nothing of the business: they could not give that one.
+  await addPerson(app, { id: "sin-negocio", roles: ["admin"], name: "Usuario de prueba 3" });
   await addPerson(app, { id: "sin-nombre", roles: ["admin"] });
   await addPerson(app, { id: "jefa", roles: ["superAdmin"], name: "Usuario de prueba 1" });
   await holdOnly(app, []);
@@ -43,7 +47,7 @@ describe("GET /api/roles/grant", () => {
   it("RF-US-23: without a permission, who can give a role at all, never the one asking", async () => {
     const app = await asking();
     await holdOnly(app, ["users.roles"]);
-    expect(await ask(app)).toEqual({ roles: [], people: ["Usuario de prueba 2"] });
+    expect(await ask(app)).toEqual({ roles: [], people: ["Usuario de prueba 2", "Usuario de prueba 3"] });
   });
 
   it("RF-US-28: a removed account is not named", async () => {
@@ -53,7 +57,7 @@ describe("GET /api/roles/grant", () => {
       .set({ removed_at: "2026-12-16T15:00:00.000Z" })
       .where("id", "=", "ana")
       .execute();
-    expect(await ask(app)).toEqual({ roles: [], people: [] });
+    expect(await ask(app)).toEqual({ roles: [], people: ["Usuario de prueba 3"] });
   });
 
   it("RNF-30: a permission too long is refused: 400", async () => {

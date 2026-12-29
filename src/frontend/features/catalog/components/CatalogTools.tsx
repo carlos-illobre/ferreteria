@@ -48,10 +48,10 @@ export const CatalogSupplier = ({ class: className }: { class: string | undefine
 // apart). At the end, how many of all the products are in sight.
 export const CatalogTools = (): JSX.Element => {
   const catalog = useCatalog();
-  const shown = catalog.shown.value.length;
+  const shown = catalog.total.value;
   const total = formatThousands(catalog.data.total ?? catalog.products.value.length);
   const countOf = (stock: (typeof stockFilters)[number]["value"]): number =>
-    filterProducts(catalog.products.value, { stock, supplier: catalog.supplier.value, query: "" }).length;
+    filterProducts(catalog.products.value, { stock, supplier: catalog.supplier.value }).length;
   return (
     <Toolbar
       count={shown ? `${shown} de ${total}` : ""}

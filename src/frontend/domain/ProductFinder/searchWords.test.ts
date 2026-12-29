@@ -1,5 +1,6 @@
 // RF-VE-14: the plural is the same word, and what is typed goes first where the name has it earlier.
 import { describe, expect, it } from "vitest";
+import { markedParts } from "./markedParts";
 import { counted, product, search, soldInOrder } from "./searchFixtures";
 
 describe("RF-VE-14, 1: the plural is the same word", () => {
@@ -49,5 +50,24 @@ describe("RF-VE-14, 4: what is typed, earlier in the name", () => {
     );
     expect(search("silicona", [counted("Silicona agotada", 0), ...list]).at(-1)).toBe("Silicona agotada");
     expect(search("silicona", [product("Siliconado"), ...list]).at(-1)).toBe("Siliconado");
+  });
+});
+
+describe("RF-VE-14: which letters go in bold", () => {
+  const bold = (typed: string, name: string): string =>
+    markedParts(name, typed.split(" "))
+      .map(({ text, isMarked }) => (isMarked ? `[${text}]` : text))
+      .join("");
+
+  it.each([
+    ["tornillos", "Tornillo largo", "[Tornillo] largo"],
+    ["pinceles", "Set Pincel 3", "Set [Pincel] 3"],
+    ["tornillo", "Set Tornillos", "Set [Tornillo]s"],
+    ["llave 8", "Llave serie 800 18x8mm", "[Llave] serie 800 18x[8]mm"],
+    ["union", "Unión doble", "[Unión] doble"],
+    ["gris", "Grifo", "Grifo"],
+    ["bulit", "Llave", "Llave"],
+  ])("«%s» in «%s»", (typed, name, marked) => {
+    expect(bold(typed, name)).toBe(marked);
   });
 });

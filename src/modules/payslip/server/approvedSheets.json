@@ -276,7 +276,7 @@
         { "name": "Seguro de vida del convenio", "unit": "Fijo", "base": 638100, "cents": 638100 }
       ],
       "taxable": [
-        { "name": "Sueldo básico", "unit": "30 días", "base": 129168000, "cents": 64584000 },
+        { "name": "Sueldo básico", "unit": "30 días · 24/48 h", "base": 129168000, "cents": 64584000 },
         { "name": "Antigüedad", "unit": "10 %", "base": 64584000, "cents": 6458400 },
         { "name": "Asistencia y puntualidad", "unit": "1/12", "base": 71042400, "cents": 5920200 },
         { "name": "Falta sin justificar", "unit": "1 día", "base": 76962600, "cents": -2565420 }
@@ -284,7 +284,7 @@
       "nonTaxable": [
         {
           "name": "Incremento No Remunerativo - Acuerdo Abril 2026",
-          "unit": "30 días",
+          "unit": "30 días · 24/48 h",
           "base": 8000000,
           "cents": 4000000
         },
@@ -302,7 +302,7 @@
         },
         {
           "name": "Recomposición No Remunerativo - Acuerdo Abril 2026",
-          "unit": "30 días",
+          "unit": "30 días · 24/48 h",
           "base": 2000000,
           "cents": 1000000
         },
