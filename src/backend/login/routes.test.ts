@@ -13,10 +13,13 @@ describe("the signed-in account", () => {
   ])("CU-02: %s is shown as «%s» (%s)", async (email, name, initials) => {
     const app = await testApp();
     await app.db.updateTable("authorized_user").set({ email }).execute();
+    // The session by its name, never its token (S11 NEW-4).
+    const { ref } = await app.db.selectFrom("session").select("ref").executeTakeFirstOrThrow();
     expect(await (await app.request("/api/login/account")).json()).toEqual({
       account: { name, email, initials },
       fingerprint: null,
       permissions: permissionCatalog.permissions.map(({ id }) => id),
+      sessionRef: ref,
     });
   });
 
@@ -61,13 +64,16 @@ describe("the installation's environment", () => {
 });
 
 describe("«Salir»", () => {
-  it("ADR-0031 §2: ends the session on the server and clears the cookie", async () => {
+  it("ADR-0031 §2: ends the session on the server; the cookie left opens nothing", async () => {
     const app = await testApp();
-    const response = await app.request("/api/login/signOut", { method: "POST", body: "{}" });
+    const response = await app.request("/api/login/signOut", {
+      method: "POST",
+      body: "{}",
+      headers: { "Content-Type": "application/json" },
+    });
     expect(await response.json()).toEqual({ isSignedOut: true });
-    expect(response.headers.getSetCookie()[0]).toMatch(
-      /^__Host-session=; Max-Age=0; Path=\/; HttpOnly; Secure; SameSite=Lax/,
-    );
+    // S11 NEW-8: a late answer never takes the cookie of whoever came in meanwhile.
+    expect(response.headers.getSetCookie()).toEqual([]);
     expect((await app.request("/api/login/account")).status).toBe(401);
   });
 });

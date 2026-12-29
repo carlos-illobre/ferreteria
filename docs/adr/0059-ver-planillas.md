@@ -73,7 +73,8 @@ lee .xlsx, .xls y .csv en un proceso aparte con topes (ADR-0025, ADR-0043 §5). 
 ### 6. Topes
 - Los mismos de importar (ADR-0043 §5), en `securityLimits`: hojas, filas, celdas y letras, **sumadas todas las hojas**, y
   contadas antes de contestarle al servidor. Pasar uno es una planilla que no se puede ver.
-- Dos propios: columnas por hoja, que también es una planilla que no se puede ver, y letras por celda, que se corta.
+- Dos propios: columnas por hoja, que también es una planilla que no se puede ver, y letras por celda, que se corta. De
+  una fila se reconocen como mucho diez productos.
 - **Una cuenta espera como mucho tres planillas a la vez,** entre ver, importar y pedir un lector: se leen de a una. La
   siguiente contesta 429.
 

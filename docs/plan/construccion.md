@@ -3529,7 +3529,7 @@ graph LR
 - **Pruebas:** dos pestañas no repiten el orden; una entrada rota no frena a las demás; recargar conserva la llave y
   «Salir» la mata; reloj adelantado, atrasado y cambiado en el medio.
 
-**SC2 · El módulo en el servidor: llaves, abrir y contestar** (RF-SC-13, RF-SC-16, RF-SC-17, RF-SC-20, RF-SC-22; ADR-0060 §3 a §5) — M · pendiente
+**SC2 · El módulo en el servidor: llaves, abrir y contestar** (RF-SC-13, RF-SC-16, RF-SC-17, RF-SC-20, RF-SC-22; ADR-0060 §3 a §5) — M · hecha
 - **Depende de:** SC1 (el contrato).
 - **Dueña de:** `src/modules/offline-queue/{server,migrations}`: las tablas de llaves y de operaciones registradas, y los pasos
   de ADR-0060 §5 que no saben del negocio.
@@ -3540,12 +3540,28 @@ graph LR
 - **Depende de:** SC2.
 - **Dueña de:** `src/backend/offline/` (rutas de la llave y del envío), la operación `sale` en `src/backend/sell/`, sus
   anomalías, la marca en Actividad y las tablas del módulo en las copias de seguridad.
+- **Tiene que garantizar:**
+  - La llave se da solo con un `GET` sin guardar (`no-store`), a una sesión viva y desbloqueada; la cuenta y el ingreso
+    salen de la sesión, nunca del pedido. Una sesión vieja, sin nombre de ingreso, no recibe llave.
+  - El envío pasa por `sealedEntrySchema`, los 100 KB y el control de mismo sitio.
+  - Cada operación usa el permiso de hoy de quien la hizo, su propio esquema y sus comprobaciones dentro de la
+    transacción; los precios se vuelven a calcular.
+  - Un lugar inventado altísimo nunca se muestra como una cantidad de ventas que faltan.
+  - Hay un tope de envíos por cuenta. Las revisiones decididas y las llaves cerradas se borran por antigüedad, con el
+    mismo cuidado con el reloj que el borrado de Actividad; lo que llegó con una llave se guarda mientras esa llave se
+    pueda usar.
+  - Quitar una cuenta cierra sus llaves, también al restaurar una copia.
 - **Pruebas:** la venta queda en su día y su hora, al precio cobrado; precio cambiado, producto que no está, permiso
   perdido, caja cerrada, otro día, hueco en el orden; una copia restaurada no pierde ni repite.
 
 **SC4 · Revisar en Anomalías** (RF-SC-16; ADR-0060 §5 y §10) — S · pendiente
 - **Depende de:** SC3.
 - **Dueña de:** el tipo «Sin internet» en Anomalías, «Registrar igual» y «No registrar».
+- **Tiene que garantizar:**
+  - «Registrar igual» pide su propio permiso y deja en Actividad a las dos personas: quien la hizo y quien decidió.
+  - Se muestran todos los motivos, y el contenido siempre como texto.
+  - En preproducción, lo que vino para revisar con una copia de producción no se puede registrar allá como si fuera real:
+    decidir qué se hace con eso antes de construirla.
 - **Pruebas:** «Registrar igual» vuelve a comprobar todo; dos personas a la vez la registran una sola vez; visuales.
 
 **SC5 · Abrir y recargar sin red** (RF-SC-04, RF-SC-06, RF-SC-10, RF-SC-11, RF-SC-32; ADR-0060 §2 y §7) — M · pendiente

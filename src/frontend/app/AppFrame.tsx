@@ -9,10 +9,12 @@ import { ToastStack, Tooltips, useViewport } from "@modules/ui-kit/client/ui/ind
 import { LinkedPhoneLayer } from "@domain/LinkedPhone/LinkedPhoneLayer";
 import { PhotoForComputer } from "@features/receive/components/PhotoForComputer";
 import { findScreen } from "./findScreen";
+import { frameAlerts } from "./frame/frameAlerts";
 import { LazyConfirmLayer } from "./frame/LazyConfirmLayer";
 import { BandStage } from "./frame/BandStage";
 import { LazyComputerScan } from "./frame/LazyComputerScan";
 import { LazySessionLayer } from "./frame/LazySessionLayer";
+import { UnsavedLayer } from "./frame/UnsavedLayer";
 import { LazyKeyboard } from "./keyboard/LazyKeyboard";
 import { frameSetup } from "./frameSetup";
 import { session } from "./session";
@@ -41,6 +43,7 @@ export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
   const isFrameless = Boolean(findScreen(path)?.isFrameless);
   // RF-US-07: a framed screen needs who is in and what they may do, also right after signing in on this page.
   useEffect(() => {
+    frameAlerts.isFrameless.value = isFrameless;
     if (!isFrameless) session.ensureLoaded();
   }, [isFrameless]);
   const framed = (
@@ -48,6 +51,7 @@ export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
       <Frame path={path}>{children}</Frame>
       <LazySessionLayer />
       <LazyConfirmLayer />
+      <UnsavedLayer />
       <LinkedPhoneLayer />
       {isPhone ? <PhoneLayers /> : <LazyKeyboard />}
     </>

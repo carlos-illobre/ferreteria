@@ -1,7 +1,7 @@
 // RF-US-13 RF-CF-15 RF-AU-14
 // The text of Privacidad: only what the app really does (ADR-0031, ADR-0034 §7, ADR-0048 §15, RNF-01, RNF-22), in
 // plain words. The backups' paragraph is CU-20's approved text, the activity log's CU-21's (ActivityLog), and what
-// goes with an account taken away RF-US-13's, word for word.
+// goes with an account taken away and what stays in the browser after «Salir», RF-US-13's, word for word.
 // A change to what the app keeps or shares changes this text and its date.
 import type { JSX } from "preact";
 import { ActivityLog } from "./ActivityLog";
@@ -118,6 +118,11 @@ export const PrivacyText = ({ email }: PrivacyTextProps): JSX.Element => (
         Solo las necesarias para entrar y mantener la sesión abierta. La compu o el celular también recuerdan
         tus preferencias (modo claro u oscuro, colores y animaciones). No hay publicidad ni herramientas de
         seguimiento.
+      </p>
+      <p>
+        Cuando salís, en este navegador quedan tus preferencias, si el celular tiene tu huella registrada y
+        unas marcas internas, para reconocer si después entra otra persona. No muestran tu nombre ni tu
+        correo, y no alcanzan para entrar.
       </p>
     </PrivacyPart>
     <PrivacyPart title="Tus datos">

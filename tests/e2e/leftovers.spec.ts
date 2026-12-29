@@ -2,6 +2,7 @@
 // it, and the next sign-in downloads the catalog again; the API's answers never go to the browser's cache; a link
 // with a «?p=» that is not one of the app's own paths opens Ingreso, never a blank page.
 import { expect, test, type Page } from "@playwright/test";
+import { e2eConfirmedToken } from "./e2eSession";
 import { signedIn } from "./signedIn";
 
 const finder = (page: Page) => page.getByPlaceholder("Buscá un producto para sumarlo");
@@ -31,8 +32,9 @@ test("RNF-29: «Salir» borra la venta en curso y el catálogo del navegador; al
   expect(await keptKeys(page)).not.toContain("/|ferrebress-sale");
   await expect.poll(() => catalogDbs(page)).not.toContain("ferrebress-catalog");
 
+  // Back in with another session, as signing in again gives: the one that was left lets nobody in (S11 NEW-4).
   const full = page.waitForResponse("**/api/catalog/full");
-  await signedIn(page, "/sell");
+  await signedIn(page, "/sell", e2eConfirmedToken);
   expect((await full).ok()).toBe(true);
   await expect(page.getByRole("button", { name: "Cable unipolar 2,5 mm² celeste", exact: true })).toHaveCount(
     0,

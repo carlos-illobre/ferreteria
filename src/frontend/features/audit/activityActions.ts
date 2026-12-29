@@ -17,6 +17,7 @@ export interface ActivityActions {
 
 const failed = {
   text: "No se pudo cargar la actividad",
+  isLoad: true,
   retriedText: "Se cargó la actividad",
   isClosable: true,
 };

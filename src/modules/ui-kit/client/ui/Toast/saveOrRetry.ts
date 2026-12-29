@@ -15,23 +15,30 @@ export interface SaveOrRetryTexts {
   revert?: () => void;
   // Where it was done, when it fails later than that (sendWithUndo; S5 UI-1).
   place?: string;
+  // The host's word for what it is, likewise.
+  kind?: string | undefined;
 }
 
 type Outcome = "saved" | "failed" | "cancelled";
 
-const outcomeOf = (save: () => Promise<unknown>): Promise<Outcome> =>
-  save().then(
-    () => "saved",
-    (error: unknown) => (toastSettings.isCancelled(error) ? "cancelled" : "failed"),
-  );
-
-// «Reintentar» cancelled leaves the notice as it is.
-const isSaved = async (save: () => Promise<unknown>): Promise<boolean> => (await outcomeOf(save)) === "saved";
+// One action, tried as many times as it takes. isUnsure: whether it may have been saved, as far as the last answer goes: a
+// try that never left says nothing of the one before (toastSettings.reachOf).
+const triesOf = (save: () => Promise<unknown>): { go: () => Promise<Outcome>; isUnsure: () => boolean } => {
+  let isUnsure = false;
+  const fail = (error: unknown): Outcome => {
+    const reach = toastSettings.reachOf(error);
+    if (reach !== "unsent") isUnsure = reach === "unknown";
+    return toastSettings.isCancelled(error) ? "cancelled" : "failed";
+  };
+  return { go: () => save().then(() => "saved" as const, fail), isUnsure: () => isUnsure };
+};
 
 export const saveOrRetry = async (save: () => Promise<unknown>, options: SaveOrRetryTexts): Promise<void> => {
   const { revert, ...texts } = options;
-  const outcome = await outcomeOf(save);
+  const { go, isUnsure } = triesOf(save);
+  const outcome = await go();
   if (outcome === "cancelled") revert?.();
   if (outcome !== "failed") return;
-  showFailure({ ...texts, onRetry: () => isSaved(save) });
+  // «Reintentar» cancelled leaves the notice as it is.
+  showFailure({ ...texts, isUnsure, onRetry: async () => (await go()) === "saved" });
 };
