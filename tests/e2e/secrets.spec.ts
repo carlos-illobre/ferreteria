@@ -63,8 +63,13 @@ const renewed = async (page: Page): Promise<void> => {
   await expect(page.getByText("Clave de GitHub cargada.").last()).toBeVisible();
   await expect(page.getByText(/vence el 26\/12\/2026/i)).toHaveCount(0);
   await page.goto("/anomalies");
-  await expect(page.getByRole("heading", { name: "Anomalías" }).first()).toBeVisible();
-  await expect(page.getByText(/vence el 26\/12\/2026/)).toHaveCount(0);
+  // Kept in the list with the reviewed ones, closed by itself.
+  await page
+    .getByText(/^La clave de GitHub .+ vence el 26\/12\/2026/)
+    .first()
+    .click();
+  await expect(page.getByText("Se cerró sola").last()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Marcar revisada" })).toHaveCount(0);
   await page.goto("/secrets");
   await deleteKey(page);
 };
