@@ -241,7 +241,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-51** `[OK]` **Se guardan al menos 10 años.** Ninguna pantalla borra un emitido. Un borrador y un empleado sin
   recibos emitidos se borran.
 - **RF-RS-52** `[OK]` **Privacidad** (RF-US-13) lo cuenta: qué datos del empleado se guardan, para qué, quién los ve, que
-  Google los transporta si se mandan por correo, y que no se borran antes de los 10 años.
+  Google los transporta si se mandan por correo y que quedan en «Enviados» de ese Gmail, donde los puede abrir quien entra
+  a esa casilla, y que no se borran antes de los 10 años.
 - **RF-RS-53** `[OK]` **Lo único que sale por Reportes o Costos fijos es lo que se anota ahí a mano:** Recibos no escribe
   en Costos fijos ni en Caja. Pagar el sueldo se anota en Costos fijos, categoría «Sueldos», como hoy.
 

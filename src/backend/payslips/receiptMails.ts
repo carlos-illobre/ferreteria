@@ -50,13 +50,18 @@ export const receiptMailOf = async (c: Context<AppEnv>, id: string): Promise<Rec
 
 type LastMail = NonNullable<ReceiptsData["receipts"][number]["mail"]>;
 
-// Of each receipt, the last that went out or, with none, the last one.
+// What the list says of a receipt sent more than once: that it went out; if not, that it may have; only then, that it did not.
+const isGone = ({ state }: ShownMail): boolean => state === "sent";
+const mayBeGone = ({ state }: ShownMail): boolean => state === "unknown" || state === "sending";
+
+// Of each receipt, the last of the ones that say the most.
 export const lastMails = async (c: Context<AppEnv>): Promise<Map<string, LastMail>> => {
   const mails = await mailsOf(c, { useId: use.id });
   const oldestFirst = mails.toReversed();
   const inOrder = [
-    ...oldestFirst.filter(({ state }) => state !== "sent"),
-    ...oldestFirst.filter(({ state }) => state === "sent"),
+    ...oldestFirst.filter((mail) => !isGone(mail) && !mayBeGone(mail)),
+    ...oldestFirst.filter(mayBeGone),
+    ...oldestFirst.filter(isGone),
   ];
   return new Map(inOrder.map(({ targetId, state, askedAt }) => [String(targetId), { state, askedAt }]));
 };
