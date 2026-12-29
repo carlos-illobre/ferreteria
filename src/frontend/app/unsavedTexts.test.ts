@@ -36,6 +36,10 @@ it("S11 NEW-20: the notice of one that may have been saved says it with the wind
   expect(unsureText(sale)).toBe(
     "Guardar el cobro de $ 95.000. No sabemos si se guardó. Fijate en Ventas del día antes de cobrar de nuevo.",
   );
-  // Not a save.
-  expect(unsureText({ text: "No se pudo empezar la copia" })).toBe("No se pudo empezar la copia");
+  expect(unsureText({ text: "No se pudo guardar el pedido" })).toBe(
+    "Guardar el pedido. No sabemos si se guardó. Fijate antes de hacerlo de nuevo.",
+  );
+  expect(unsureText({ text: "No se pudo empezar la copia" })).toBe(
+    "Empezar la copia. No sabemos si se hizo. Fijate antes de hacerlo de nuevo.",
+  );
 });
