@@ -3,6 +3,8 @@ import type { JSX } from "preact";
 import { Card, Help } from "@modules/ui-kit/client/ui/index";
 import type { SecretId } from "@shared/secrets/secretCatalog";
 import type { SecretsData } from "@shared/secrets/types";
+import { isPayrollOpen } from "@shared/roles/isPayrollOpen";
+import { GmailPart } from "./GmailPart";
 import { SecretRow } from "./SecretRow";
 
 const SecretsHelp = (): JSX.Element => (
@@ -24,9 +26,11 @@ export interface SecretsCardProps {
   onDelete: (id: SecretId) => void;
   // S3 SRV-2: the GitHub project of the requests, next to its key.
   onRepo: () => void;
+  // CU-28: the business Gmail changed, so there is a new notice.
+  onMail: () => void;
 }
 
-export const SecretsCard = ({ data, onLoad, onDelete, onRepo }: SecretsCardProps): JSX.Element => (
+export const SecretsCard = ({ data, onLoad, onDelete, onRepo, onMail }: SecretsCardProps): JSX.Element => (
   <Card title="Las claves" help={<SecretsHelp />} isPop>
     {data.secrets.map((secret) => (
       <SecretRow
@@ -37,5 +41,7 @@ export const SecretsCard = ({ data, onLoad, onDelete, onRepo }: SecretsCardProps
         onDelete={() => onDelete(secret.id)}
       />
     ))}
+    {/* Its first use are the salary receipts: it shows with them (RF-RS-37). */}
+    {isPayrollOpen() && <GmailPart onChanged={onMail} />}
   </Card>
 );

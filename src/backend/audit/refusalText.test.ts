@@ -21,7 +21,7 @@ const mapEntry = /\b\w+:\s*"([a-z]+_[a-z_]+)"/g;
 // The BPMN module's refusals, by their keys (the processes' routes answer them as their code).
 const bpmnKey = /^\s+([a-z]+_[a-z_]+):\s*"/gm;
 
-const isMapFile = (file: string): boolean => /([Rr]efusal|[Cc]odes|driveConnect)/.test(file);
+const isMapFile = (file: string): boolean => /([Rr]efusal|[Cc]odes|driveConnect|mailConnect)/.test(file);
 
 const matches = (source: string, pattern: RegExp): string[] =>
   [...source.matchAll(pattern)].map(([, code]) => code ?? "");
@@ -49,6 +49,7 @@ const unrecorded = new Set<string>([
   "confirm_needed",
   // A return from Google with no connection started (app/audit.ts skips it: nothing was asked).
   "drive_not_started",
+  "mail_not_started",
   "session_expired",
   "account_removed",
   "signed_out",

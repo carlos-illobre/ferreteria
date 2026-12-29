@@ -4,6 +4,7 @@
 import { buildNoticeKinds } from "@modules/notices/shared/buildNoticeKinds";
 import { auditNoticeKinds } from "@shared/audit/auditNoticeKinds";
 import { backupNoticeKinds } from "@shared/backup/backupNoticeKinds";
+import { mailNoticeKinds } from "@shared/mail/mailNoticeKinds";
 import { readingNoticeKinds } from "@shared/reading/readingNoticeKinds";
 import { roleNoticeKinds } from "@shared/roles/roleNoticeKinds";
 import { secretNoticeKinds } from "@shared/secrets/secretNoticeKinds";
@@ -12,6 +13,7 @@ export const noticeKinds = buildNoticeKinds(
   roleNoticeKinds,
   backupNoticeKinds,
   secretNoticeKinds,
+  mailNoticeKinds,
   readingNoticeKinds,
   auditNoticeKinds,
 );

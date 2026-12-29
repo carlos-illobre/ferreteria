@@ -11,7 +11,7 @@ import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { SecretId } from "@shared/secrets/secretCatalog";
 import type { SaveSecretAnswer, SecretsData } from "@shared/secrets/types";
-import { deleteSecret, saveIssuesRepo, saveSecret, saveSecretReady } from "./api";
+import { deleteSecret, getSecrets, saveIssuesRepo, saveSecret, saveSecretReady } from "./api";
 import type { SecretAsking, Secrets } from "./createSecrets";
 import { secretLooks } from "./secretLooks";
 
@@ -22,6 +22,8 @@ export interface SecretsActions {
   remove: () => Promise<void>;
   // S3 SRV-2: the GitHub project of the requests, tested with the key in use.
   saveRepo: (repo: string) => Promise<void>;
+  // CU-28: the notices as they are now; without an answer the screen keeps what it had.
+  refresh: () => Promise<void>;
 }
 
 const capital = (words: string): string => words.charAt(0).toUpperCase() + words.slice(1);
@@ -129,4 +131,9 @@ export const secretsActions = (store: Secrets): SecretsActions => ({
   save: saveOf(store),
   remove: removeOf(store),
   saveRepo: saveRepoOf(store),
+  refresh: () =>
+    getSecrets().then(
+      (data) => void (store.data.value = data),
+      () => undefined,
+    ),
 });

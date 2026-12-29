@@ -98,6 +98,17 @@ const texts: Readonly<Record<string, string>> = {
   secret_unreachable: "El servicio no respondió a la prueba.",
   secret_needs_repo: "Faltaba el proyecto de los pedidos.",
   secret_not_loaded: "Esa clave no estaba cargada.",
+  // The business's mail.
+  mail_closed: "Esta instalación no conecta ningún Gmail.",
+  mail_no_client: "Faltaban las claves del proyecto de Google.",
+  mail_connected: "Con el Gmail conectado, esas claves no se cambian.",
+  mail_not_connected: "El Gmail del negocio no estaba conectado.",
+  mail_shared_account: "La cuenta elegida también entra a Ferrebress.",
+  mail_no_sending: "En Google no se aceptó el permiso para enviar.",
+  mail_day_limit: "Ya se habían mandado todos los correos de ese día.",
+  mail_bad_address: "La dirección no era válida.",
+  mail_bad_attachment: "El adjunto no se podía mandar.",
+  mail_failed: "El correo no salió.",
   // Recibos de sueldo.
   payslip_changed: "Otra persona cambió ese dato mientras tanto.",
   payslip_not_found: "El dato ya no estaba.",

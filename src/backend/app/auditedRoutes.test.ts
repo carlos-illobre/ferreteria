@@ -30,6 +30,7 @@ const steps: Record<string, string> = {
   "POST /api/login/qr/options": "a challenge; login/qr/approve answers it",
   "POST /api/login/qr/read": "the phone looks at the code; login/qr/approve or qr/confirm decides",
   "POST /api/login/qr/wait": "the computer waits; login/qr/enter goes in",
+  "POST /api/mail/connect": "Google's address; connected on its return",
   "POST /api/offline/close": "the device says it has nothing left to send; what is missing goes to Anomalías",
   "POST /api/receive/askPhoto": "opens the camera of the person's own phone",
   "POST /api/receive/phonePhoto": "the phone's photo for the computer; receive/read reads it",
@@ -39,8 +40,12 @@ const steps: Record<string, string> = {
   "POST /api/sell/checkPrices": "only compares the prices; sell/charge charges",
 };
 
-// The returns from Google: a GET that signs in or connects Drive.
-const actingReads = ["GET /api/backup/drive/callback", "GET /api/login/google/callback"];
+// The returns from Google: a GET that signs in or connects Drive or the business Gmail.
+const actingReads = [
+  "GET /api/backup/drive/callback",
+  "GET /api/login/google/callback",
+  "GET /api/mail/callback",
+];
 
 const publicModules = Object.fromEntries(
   Object.entries(featureModules.publicRoutes).map(([path, { publicRoutes }]) => [

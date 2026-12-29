@@ -4,6 +4,7 @@ import type { AccessTables } from "@modules/access/server/tables";
 import type { AnomalyTables } from "@modules/anomalies/server/tables";
 import type { AuditTables } from "@modules/audit/server/tables";
 import type { BpmnTables } from "@modules/bpmn/server/tables";
+import type { MailerTables } from "@modules/mailer/server/tables";
 import type { PayslipTables } from "@modules/payslip/server/tables";
 import type { NoticesTables } from "@modules/notices/server/tables";
 import type { OfflineQueueTables } from "@modules/offline-queue/server/tables";
@@ -43,6 +44,7 @@ export type Database = AccessTables &
   InvoicesTables &
   KpiViews &
   ListsTables &
+  MailerTables &
   NoticesTables &
   OfflineQueueTables &
   OrdersTables &

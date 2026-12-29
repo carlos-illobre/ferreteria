@@ -86,6 +86,7 @@ const Body = (): JSX.Element => {
       onLoad={(id) => void store.ask({ kind: "load", id })}
       onDelete={(id) => void store.ask({ kind: "delete", id })}
       onRepo={() => void store.ask({ kind: "repo", id: "githubIssuesToken" })}
+      onMail={() => void store.refresh()}
     />
   );
   const notices = <PermissionNotices notices={data.notices} place="secrets" />;

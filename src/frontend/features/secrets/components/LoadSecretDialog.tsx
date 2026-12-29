@@ -2,19 +2,12 @@
 // the server tests it before keeping it and asks to confirm who acts; if the test fails, it says why and keeps none.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import {
-  Button,
-  ErrorText,
-  Field,
-  Input,
-  Notice,
-  Overlay,
-  OverlayFoot,
-} from "@modules/ui-kit/client/ui/index";
+import { ErrorText, Field, Input, Notice, Overlay } from "@modules/ui-kit/client/ui/index";
 import { secretLooks } from "../secretLooks";
 import { secretCatalog } from "@shared/secrets/secretCatalog";
 import type { SecretShown } from "@shared/secrets/types";
 import text from "@modules/ui-kit/client/theme/text.module.css";
+import { TestAndSaveFoot } from "./TestAndSaveFoot";
 import styles from "./SecretDialogs.module.css";
 
 export interface LoadSecretDialogProps {
@@ -69,42 +62,21 @@ const Notes = ({
   </>
 );
 
-const Foot = (props: {
-  canSave: boolean;
-  isSaving: boolean;
-  onSave: () => void;
-  onClose: () => void;
-}): JSX.Element => (
-  <OverlayFoot back={{ label: "Cancelar", onClick: props.onClose }}>
-    <Button
-      data-shortcut="window.main"
-      variant="primary"
-      icon="shield-check"
-      isDisabled={!props.canSave}
-      isBusy={props.isSaving}
-      onClick={props.onSave}
-    >
-      {props.isSaving ? "Probando…" : "Probar y guardar"}
-    </Button>
-  </OverlayFoot>
-);
-
 export const LoadSecretDialog = (props: LoadSecretDialogProps): JSX.Element => {
   const { secret, isSaving, refused } = props;
   const [value, setValue] = useState("");
   const look = secretLooks[secret.id];
   const isReplacing = secret.state !== "missing";
+  const canSave = value.trim() !== "";
   const save = (): void => {
-    if (value.trim() && !isSaving) props.onSave(value.trim());
+    if (canSave && !isSaving) props.onSave(value.trim());
   };
   return (
     <Overlay
       title={`${isReplacing ? "Reemplazar" : "Cargar"} la ${look.what}`}
       icon="key-round"
       isIconDesktopOnly
-      foot={
-        <Foot canSave={Boolean(value.trim())} isSaving={isSaving} onSave={save} onClose={props.onClose} />
-      }
+      foot={<TestAndSaveFoot {...{ isSaving, canSave }} onSave={save} onClose={props.onClose} />}
       width={480}
       onClose={props.onClose}
     >

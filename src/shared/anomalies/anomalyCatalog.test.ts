@@ -26,6 +26,7 @@ const samples: { [T in Exclude<AnomalyType, TestedApart>]: [data: AnomalyData<T>
     "a (1), b (3)",
   ],
   auditChainBroken: [{ seq: 18240, at: null }, "Desde la entrada 18240 de Actividad"],
+  mailCut: [{}, "No salen correos hasta conectar el Gmail del negocio de nuevo"],
   sheetWithoutParser: [{ sheetId: "s1", sheets: [{ name: "Hoja1", rows: 2 }] }, "Hojas: 1"],
   sheetTwoParsers: [
     { sheetId: "s1", sheets: [], parserIds: ["erpa", "ixnova"] },
