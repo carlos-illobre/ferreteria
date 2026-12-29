@@ -1,1 +1,0 @@
-import{mi as e}from"./index-DSTvbMSF.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
