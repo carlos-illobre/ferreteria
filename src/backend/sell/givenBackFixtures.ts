@@ -3,7 +3,7 @@
 import { postJson } from "@backend/app/postJson";
 import type { TestApp } from "@backend/app/testApp";
 import { givenBack } from "@shared/sales/givenBack";
-import type { AccountPaid, DaySaleItem, PaidPart, SalesDay } from "@shared/sales/types";
+import type { AccountPaid, DaySale, DaySaleItem, PaidPart, SalesDay } from "@shared/sales/types";
 
 const read = async <T>(app: TestApp, path: string): Promise<T> =>
   (await (await app.request(path)).json()) as T;
@@ -15,7 +15,7 @@ const itemsOf = async (app: TestApp, saleId: string): Promise<DaySaleItem[]> => 
     .where("id", "=", saleId)
     .executeTakeFirstOrThrow();
   const { sales } = await read<SalesDay>(app, `/api/sales/day?date=${day}`);
-  return sales.find(({ id }) => id === saleId)?.items ?? [];
+  return (sales.find(({ id }) => id === saleId) as DaySale).items;
 };
 
 const toldOf = async (
