@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/docs-volver-a-los-branches/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};

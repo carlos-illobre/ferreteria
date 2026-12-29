@@ -1,0 +1,1 @@
+@layer components{._row_1pme5_2{gap:var(--s5);grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;display:grid}@media (width<=899px){._row_1pme5_2{gap:var(--s3);grid-template-columns:minmax(0,1fr)}}}
