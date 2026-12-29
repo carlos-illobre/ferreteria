@@ -93,9 +93,12 @@ test("S11 NEW-22: si entra otra cuenta sobre la sesión vencida, la página se c
   await signedIn(page, "/settings", e2eNoRolesToken);
   await page.getByText("Cómo se ve").waitFor();
   await plant(page);
-  await page.context().clearCookies();
   const code = nextCode(page);
-  await page.getByRole("radio", { name: /Bosque/ }).click();
+  await page.context().clearCookies();
+  // Whatever asks first meets the closed session: this, or something the page asked by itself.
+  await page.evaluate(() =>
+    document.querySelector<HTMLElement>('[role="radio"][aria-checked="false"]')?.click(),
+  );
   await expect(page.getByRole("dialog", { name: "Se cerró la sesión" })).toBeVisible();
   await scan(browser, code);
   await expect(page.getByRole("button", { name: "Usuario1" })).toBeVisible();
