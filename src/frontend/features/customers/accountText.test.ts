@@ -1,6 +1,6 @@
 // Cases of what Cliente writes of an account (CU-14, RF-CC-01, RF-CC-02, RF-CC-03, RF-VE-03).
 import { describe, expect, it } from "vitest";
-import type { CustomerAccount } from "@shared/customers/types";
+import type { AccountLine, AccountProduct, CustomerAccount } from "@shared/customers/types";
 import { customerAccounts } from "./mocks/customerAccounts";
 import {
   debtNote,
@@ -9,6 +9,7 @@ import {
   lastPaymentAmount,
   lastPaymentText,
   quantityText,
+  riseText,
   takenTotal,
 } from "./accountText";
 
@@ -44,6 +45,22 @@ describe("accountText", () => {
 
   it("RF-CC-04: what the lines cost the day they were taken", () => {
     expect(takenTotal(ruiz)).toBe(8 * 3090 + 32.5 * 2910);
+  });
+
+  it.each([
+    ["the list rose", 10, "Subió $ 1.200 por la lista nueva"],
+    ["the list fell", -10, "Bajó $ 1.200 por la lista nueva"],
+    ["the same list", 0, "El precio no cambió"],
+    ["less than a peso", 0.001, "El precio no cambió"],
+  ])("RF-CC-04, RF-CC-05: %s since it was taken, whatever was paid", (_, costRise, text) => {
+    const line = { ...(ruiz.lines[0] as AccountLine), quantity: 1, takenPrice: 12_000, manualPrice: 12_000 };
+    const product = { id: line.productId, listPrice: 1000 } as AccountProduct;
+    const account = { ...ruiz, lines: [{ ...line, costRise }], paidInPart: { [line.date]: 5000 } };
+    expect(riseText(account, [product]).replaceAll("\u00a0", " ")).toBe(text);
+  });
+
+  it("RF-CC-04: with nothing owed there is no change to say", () => {
+    expect(riseText({ ...ruiz, lines: [] }, [])).toBe("—");
   });
 
   it("RF-CC-03: the last payment, or that there was none", () => {
