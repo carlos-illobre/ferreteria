@@ -5,7 +5,7 @@ import { fastestMs } from "@modules/bpmn/shared/cpuFixtures";
 import { productSearchText } from "@shared/catalog/productSearchText";
 import type { CatalogRow } from "@shared/catalog/types";
 import { mockRows } from "../DeviceCatalog/mocks/mockRows";
-import { searchProducts } from "./searchProducts";
+import { rankProducts, searchProducts } from "./searchProducts";
 
 const kinds = [
   "Llave",
@@ -56,3 +56,9 @@ it.each(["m", "llave", "llave 8", "serie de mm 8", "tornillos", "zzz"])(
     expect(fastest(typed)).toBeLessThan(25);
   },
 );
+
+// Productos draws 60 at a time; a list gone down a lot asks for hundreds.
+it.each([60, 600])("RF-VE-14 RNF-20: the first %i of Productos, with one letter", (limit) => {
+  const run = (): void => void rankProducts(rows, ["m"], { ranks, limit });
+  expect(Math.min(...Array.from({ length: 6 }, () => fastestMs(run)))).toBeLessThan(25);
+});

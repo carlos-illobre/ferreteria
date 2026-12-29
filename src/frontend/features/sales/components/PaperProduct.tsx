@@ -1,11 +1,11 @@
 // CU-10 RF-VE-05 RF-VE-06 RF-VE-01
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
-import { foldText } from "@modules/es-ar/shared/foldText";
 import { SearchField } from "@modules/ui-kit/client/ui/index";
 import { useDeviceCatalog } from "@domain/DeviceCatalog/useDeviceCatalog";
 import { searchProducts } from "@domain/ProductFinder/searchProducts";
 import { Suggestion } from "@domain/ProductFinder/Suggestion";
+import { wordsOf } from "@domain/ProductFinder/typedWord";
 import type { Product } from "@shared/sell/types";
 import find from "@domain/ProductFinder/ProductFinder.module.css";
 import styles from "./PaperDialog.module.css";
@@ -37,7 +37,7 @@ const useFinder = ({ product, isPicked, onType, onPick }: PaperProductProps): Fi
   const { products, prep, ranks } = useDeviceCatalog();
   const [isOpen, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const words = foldText(product).split(/\s+/).filter(Boolean);
+  const words = wordsOf(product);
   const hits = isPicked || prep ? [] : searchProducts(products, words, { ranks });
   const isShown = isOpen && hits.length > 0;
   const pick = (hit: Product): void => {

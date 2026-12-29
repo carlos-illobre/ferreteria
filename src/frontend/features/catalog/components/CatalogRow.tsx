@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Button, Pill, RowName, TableCell, TableRow, Thumb } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
+import { MarkedName } from "@domain/ProductFinder/MarkedName";
 import { photoTap } from "@domain/ProductPhoto/photoTap";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { Product } from "@shared/sell/types";
@@ -47,7 +48,9 @@ const PhotoCol = ({ product }: { product: Product }): JSX.Element => {
 // The name with brand, presentation and code.
 const Name = ({ product }: { product: Product }): JSX.Element => (
   <span class={styles.nm}>
-    <RowName>{product.name}</RowName>
+    <RowName>
+      <MarkedName name={product.name} words={useCatalog().words.value} />
+    </RowName>
     <span class={text.quieter}>
       {`${product.brand} · ${product.presentation} · ${product.code}`}
       {product.isDiscontinued && (

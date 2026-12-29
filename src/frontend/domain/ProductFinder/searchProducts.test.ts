@@ -14,6 +14,16 @@ describe("RF-VE-01: which ones", () => {
   });
 });
 
+it("RF-VE-14: with five better ones, a worse one is not shown, whenever it comes", () => {
+  const good = ["1", "2", "3", "4", "5"].map((name) => product(`Llave ${name}`));
+  const worse = product("Portallave");
+  for (const list of [
+    [...good, worse],
+    [worse, ...good],
+  ])
+    expect(search("llave", list)).toEqual(good.map(({ id }) => id));
+});
+
 describe("RF-VE-14, 1: the ones that match best", () => {
   it("a whole word, then the start of one, then inside, whatever the order they come in", () => {
     const list = ["Portallave", "Llavero surtido", "Set (llave) corto"].map((name) => product(name));

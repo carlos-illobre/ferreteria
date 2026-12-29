@@ -55,6 +55,10 @@
      una lista de nuevo.
 
   `[OK]` Es el mismo orden en la computadora y en el celular, y también sin internet, con lo último que recibió el
-  dispositivo. Los dispositivos reciben los más vendidos como una lista de productos ordenada, **sin cantidades ni
+  dispositivo. `[SI]` **La lista de Productos busca igual:** con algo escrito, las mismas palabras encuentran los mismos
+  productos y en el mismo orden; ahí se ven todos y no cinco, con sus filtros. Sin nada escrito, queda como estaba.
+  `[OK]` Lo escrito se marca en negrita en los dos lugares, también cuando un plural encuentra un singular. Mientras lo
+  escrito y los filtros no cambian, la lista no se reordena: si algo cambia (una venta, un conteo, una importación), cada
+  producto se actualiza en su lugar y los que aparecen van al final. `[OK]` Los dispositivos reciben los más vendidos como una lista de productos ordenada, **sin cantidades ni
   importes**. El orden solo ya deja ver cuáles se venden más: lo ve cualquiera que use el buscador, aunque no pueda ver
   Reportes. Se acepta.

@@ -1,0 +1,8 @@
+/* The words typed, in a product's name. */
+@layer components {
+  .mark {
+    background: none;
+    color: var(--brand-text);
+    font-weight: 700;
+  }
+}

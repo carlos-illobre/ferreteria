@@ -31,6 +31,12 @@ const isListOf = (box: Element, element: Element): boolean =>
 let ids = 0;
 const idOf = (element: Element): string => (element.id ||= `keyboard-mark-${(ids += 1)}`);
 
+// A long table draws a few rows and says how many there are, its heading with them.
+const countOf = (element: HTMLElement, drawn: number): number => {
+  const said = element.closest("[aria-rowcount]")?.getAttribute("aria-rowcount") ?? 0;
+  return Math.max(drawn, Number(said) - 1);
+};
+
 // Returns how to stop.
 export const announceMarks = (say: Say): (() => void) => {
   const region = newRegion();
@@ -41,7 +47,7 @@ export const announceMarks = (say: Say): (() => void) => {
     const box = document.activeElement as Element;
     if (isListOf(box, element)) return box.setAttribute(pointer, idOf(element));
     const items = itemsAround(element);
-    region.textContent = say(nameOf(element), items.indexOf(element) + 1, items.length);
+    region.textContent = say(nameOf(element), items.indexOf(element) + 1, countOf(element, items.length));
   });
   return () => {
     stop();

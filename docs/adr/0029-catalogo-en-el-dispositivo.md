@@ -50,6 +50,8 @@ precio al instante con los datos del producto. Lo usan Vender, Productos, Invent
    cambió. Un puesto en cada fila obligaría a mandar de nuevo muchas filas por cada venta, que corre a las demás. Como
    se cuentan días enteros hasta ayer, casi siempre cambia una vez por día. El orden se arma en el dispositivo, en una
    sola pasada que guarda los cinco mejores: ordenar todas las coincidencias pasa `time.search` con una letra.
+   La lista de Productos usa la misma regla y pide de a 60: dibuja los que están cerca de lo que se ve y suma más al
+   bajar. Dibujar todas las filas (50.000) tarda minutos.
 
 ## Justificación
 - **Batería y datos:** la radio no se enciende por cada letra; después de la primera vez, unos KB por día.

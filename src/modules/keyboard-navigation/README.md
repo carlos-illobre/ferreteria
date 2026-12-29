@@ -29,7 +29,8 @@ box and walks its results at the same time.
   the new screen's search box (`type="search"` or `role="combobox"`), if it has one.
 - **`openMore()`** gives the host the actions of the marked row that it says are «more», each with a letter.
 - **Screen readers** hear what is marked: a box that handles a list (`aria-controls`) points to its row with
-  `aria-activedescendant`; the rest is said in a live region.
+  `aria-activedescendant`; the rest is said in a live region, with its place and how many there are. A table that draws only
+  some of its rows says how many with `aria-rowcount` (its heading counts as one).
 
 It does not listen to shortcuts: the host calls `toMenu` and `openMore` from its own (for example, the `shortcuts` module).
 
