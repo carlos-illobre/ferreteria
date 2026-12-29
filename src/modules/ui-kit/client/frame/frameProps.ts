@@ -9,9 +9,10 @@ export interface FrameParts extends Pick<
 > {
   // The menu, only what the person may open.
   sections: () => MenuSection[];
-  // The section of a screen, and its tabs the person may open.
+  // The section of a screen, and its rows of tabs the person may open: the section's and, inside a tab that has its
+  // own, that tab's.
   sectionOf: (screenId: string) => MenuSection | undefined;
-  openTabs: (screenId: string) => MenuTab[];
+  openTabs: (screenId: string) => MenuTab[][];
   useGo: () => (screenId: string) => void;
 }
 

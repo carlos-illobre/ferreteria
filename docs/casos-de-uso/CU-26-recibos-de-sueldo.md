@@ -61,7 +61,7 @@
 
 ## Qué ve el contador
 Recibos de sueldo entera (recibos, comercios, empleados y valores), sin «Emitir», «Mandar» ni «Anular». Nada más del
-negocio: ni ventas, ni clientes, ni reportes. Además, lo de cualquiera que entra: Configuración y Sugerencias.
+negocio: ni ventas, ni clientes, ni reportes. Además, lo de cualquiera que entra: Configuración y el botón de reportar.
 
 ## Actividad
 «Preparó un recibo de diciembre», «Corrigió 2 renglones», «Aprobó», «Emitió el N.º 12», «Lo mandó por correo», «Lo marcó firmado», «Completó

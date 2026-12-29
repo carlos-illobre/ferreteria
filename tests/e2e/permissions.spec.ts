@@ -23,7 +23,7 @@ test("RF-US-23: una cuenta sin roles entra y ve que todavía no tiene permisos, 
   await expect(page.getByText("Te puede dar un rol: Usuario de prueba 1.")).toBeVisible();
   await expect(menu(page).getByRole("button", { name: "Vender" })).toHaveCount(0);
   await menu(page).getByRole("button", { name: "Más" }).click();
-  for (const name of ["Clientes", "Costos fijos", "Reportes", "Anomalías", "Administración", "Roles"]) {
+  for (const name of ["Clientes", "Costos", "Reportes", "Anomalías", "Administración"]) {
     await expect(menu(page).getByRole("button", { name })).toHaveCount(0);
   }
   await menu(page).getByRole("button", { name: "Configuración" }).click();

@@ -2,6 +2,7 @@
 // screen by its id.
 import type { FrameParts } from "./frameProps";
 import { goToScreen } from "./goToScreen";
+import { openTabs } from "./openTabs";
 import { sectionOf } from "./sectionOf";
 import { shownSections } from "./shownSections";
 import type { FrameSetup } from "./types";
@@ -11,6 +12,6 @@ export const framePartsOf = <T extends object>(setup: FrameSetup<T>): FrameParts
   sections: () => shownSections(setup.menu, setup.canOpen),
   sectionOf: (screenId) => sectionOf(setup, screenId),
   // Of the whole section, also when the screen that is open may not be opened.
-  openTabs: (screenId) => (sectionOf(setup, screenId)?.tabs ?? []).filter((tab) => setup.canOpen(tab)),
+  openTabs: (screenId) => openTabs(setup, screenId),
   useGo: () => goToScreen(setup.screens, setup.useNavigate()),
 });

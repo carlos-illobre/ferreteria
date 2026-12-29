@@ -34,6 +34,7 @@ calendario.
   - En las pestañas, ← y → pasan de una a otra, y ↓ y ↑ van a lo que está abajo y arriba en la pantalla: otras
     pestañas o los renglones. Un grupo de pestañas es una sola parada, en la que está abierta. Desde el primer
     renglón, ↑ vuelve a las pestañas.
+  - Un segundo renglón de pestañas de la sección es otra parada: ↓ baja a él desde el primero y ↑ vuelve.
   - Desde la primera pestaña de adentro de una pantalla, ← va a las de la sección o, si no hay, al menú.
   - En el menú, ↑ y ↓ lo recorren y → entra a las pestañas de la sección; si no hay, a las de la pantalla, y si
     tampoco hay, a los renglones.

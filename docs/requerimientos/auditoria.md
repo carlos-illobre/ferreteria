@@ -109,7 +109,7 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
 - **RF-AU-18** `[SI]` **Permiso exclusivo «Actividad»** (`audit.manage`, del SuperAdministrador): ver el registro,
   revisarlo y cambiar sus números. Ver no pide confirmar; cambiar un número sí (RF-US-29). Queda en
   [permisos.md](permisos.md) cuando se construye.
-- **RF-AU-19** `[SI]` **Pantalla «Actividad»** (P-21, en «Más»), igual en el celular y en la compu:
+- **RF-AU-19** `[SI]` **Pantalla «Actividad»** (P-21, una pestaña de Administración), igual en el celular y en la compu:
   - la lista, la más nueva primero, con el ícono y el tono de cada tipo: quién, qué, a quién, cuándo y si se hizo;
   - filtros: **«Hecho por»** (la persona), **«Hecho a»** (a quién o a qué), tipo, grupo, fechas y resultado («Hecho»,
     «No se hizo»);
@@ -118,7 +118,7 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
     entonces y, si cambió, «(hoy: …)»), **Cuándo, Dónde, Por qué**;
   - «Revisar el registro» (RF-AU-13): «El registro está completo: se revisaron 12.345 entradas desde el 3 de enero.» o
     «Alguien cambió el registro por fuera de la aplicación: la entrada del 5 de marzo a las 10:02 no coincide.»;
-  - cuánto se guarda se cambia en Administración (P-16).
+  - cuánto se guarda se cambia en la pestaña «General» (P-16).
 
 ## Para quien construye
 

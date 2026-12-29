@@ -2,7 +2,8 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import type { ButtonProps } from "@modules/ui-kit/client/ui/Button/Button";
-import { Button, ConfirmDialog } from "@modules/ui-kit/client/ui/index";
+import { Button } from "@modules/ui-kit/client/ui/index";
+import { DiscardDialog } from "./DiscardDialog";
 
 export interface DiscardButtonProps extends ButtonProps {
   hasChanges: boolean;
@@ -18,17 +19,7 @@ export const DiscardButton = ({ hasChanges, onDiscard, ...button }: DiscardButto
   return (
     <>
       <Button {...button} onClick={hasChanges ? () => setIsAsking(true) : onDiscard} />
-      {isAsking && (
-        <ConfirmDialog
-          title="¿Descartar los cambios?"
-          icon="rotate-ccw"
-          confirmLabel="Descartar"
-          onClose={() => setIsAsking(false)}
-          onConfirm={discard}
-        >
-          Se pierde lo que no guardaste.
-        </ConfirmDialog>
-      )}
+      {isAsking && <DiscardDialog onClose={() => setIsAsking(false)} onDiscard={discard} />}
     </>
   );
 };

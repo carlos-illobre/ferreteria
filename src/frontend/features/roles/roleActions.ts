@@ -5,12 +5,12 @@ import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { Role, RoleSaved } from "@shared/roles/types";
 import { deleteRole, saveRole } from "./api";
-import { draftOf, firstOpen, NEW_ROLE, newDraft, type Roles } from "./createRoles";
+import { firstOpen, type Roles } from "./createRoles";
+import { leaveActions, openRole, type LeaveActions } from "./leaveActions";
 import { roleNameProblem } from "./roleNameProblem";
 
-export interface RoleActions {
+export interface RoleActions extends LeaveActions {
   open: (id: string) => void;
-  startNew: () => void;
   setName: (name: string) => void;
   setDescription: (description: string) => void;
   toggle: (id: string, isOn: boolean) => void;
@@ -19,13 +19,6 @@ export interface RoleActions {
   askDelete: () => void;
   confirmDelete: () => Promise<void>;
 }
-
-const open = (store: Roles, id: string): void => {
-  store.openId.value = id;
-  store.draft.value = id === NEW_ROLE ? newDraft() : draftOf(store.opened.value);
-  store.wasChanged.value = false;
-  store.nameProblem.value = null;
-};
 
 const putRole = (store: Roles, role: Role): void => {
   const others = store.roles.value.filter((one) => one.id !== role.id);
@@ -36,20 +29,20 @@ const putRole = (store: Roles, role: Role): void => {
 const showChanged = (store: Roles, role: Role | null): void => {
   if (!role) {
     store.roles.value = store.roles.value.filter((one) => one.id !== store.openId.value);
-    open(store, firstOpen(store.roles.value));
+    openRole(store, firstOpen(store.roles.value));
     store.isPageOpen.value = false;
     showToast({ text: "Alguien borró este rol mientras lo editabas", icon: "circle-alert" });
     return;
   }
   putRole(store, role);
-  open(store, role.id);
+  openRole(store, role.id);
   store.wasChanged.value = true;
 };
 
 const afterSave = (store: Roles, answer: RoleSaved): void => {
   if (answer.isChanged) return showChanged(store, answer.role);
   putRole(store, answer.role);
-  open(store, answer.role.id);
+  openRole(store, answer.role.id);
   showToast({ text: `Se guardó el rol «${answer.role.name}»`, isOk: true });
 };
 
@@ -99,7 +92,7 @@ const afterDelete = (store: Roles, role: Role, answer: RoleSaved): void => {
   store.deleting.value = null;
   if (answer.isChanged) return showChanged(store, answer.role);
   store.roles.value = store.roles.value.filter((one) => one.id !== role.id);
-  open(store, firstOpen(store.roles.value));
+  openRole(store, firstOpen(store.roles.value));
   store.isPageOpen.value = false;
   showToast({ text: `Se borró el rol «${role.name}»` });
 };
@@ -119,8 +112,8 @@ const edit = (store: Roles, change: Partial<Roles["draft"]["value"]>): void => {
 };
 
 export const roleActions = (store: Roles): RoleActions => ({
-  open: (id) => open(store, id),
-  startNew: () => open(store, NEW_ROLE),
+  open: (id) => openRole(store, id),
+  ...leaveActions(store),
   setName: (name) => {
     store.nameProblem.value = null;
     edit(store, { name });
@@ -131,7 +124,7 @@ export const roleActions = (store: Roles): RoleActions => ({
     const marked = store.draft.value.permissions;
     edit(store, { permissions: isOn ? mark(marked, id) : unmark(marked, id) });
   },
-  discard: () => open(store, store.openId.value),
+  discard: () => openRole(store, store.openId.value),
   save: () => save(store),
   askDelete: () => (store.deleting.value = store.opened.value),
   confirmDelete: () => confirmDelete(store),

@@ -18,8 +18,12 @@
 
 - **Listas de precios:** Planillas · Productos · Historial. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
 - **Mercadería:** Inventario · Recepción · Pedidos · Facturas. [SI: nombres y contenido de Mercadería y Más; el nombre «Mercadería» de la sección, OK]
-- **Más** (por cuánto se usa): Clientes · Costos fijos · Reportes ·
-  Anomalías · Administración · Roles · Actividad · Procesos · Claves de servicios · Configuración · Sugerencias.
+- **Más** (por cuánto se usa): Clientes · Costos · Reportes · Anomalías ·
+  Administración · Configuración.
+- **Costos:** Costos fijos · Recibos de sueldo, cada pestaña con su permiso. Recibos de sueldo tiene las suyas, en un
+  segundo renglón: Recibos · Empleados · Comercio · Escala; quien solo ve los sueldos ve nada más que esas.
+- **Administración:** General · Roles · Actividad · Claves de servicios · Procesos · Sugerencias, cada pestaña con sus
+  permisos. Se abre en la primera que la persona puede ver; con una sola, sin pestañas.
 - Siempre visibles: indicador de **anomalías abiertas** (con cantidad) y, en la laptop, indicador de
   **celular conectado como lector** (RF-US-06).
 
@@ -59,23 +63,23 @@
 | P-11 | Cliente | Más | CU-14 |
 | P-12 | Planillas | Listas de precios | CU-04 |
 | P-12b | Historial de precios | Listas de precios | CU-04 (RF-LP-07) |
-| P-13 | Costos fijos | Más | CU-15 |
+| P-13 | Costos fijos | Costos | CU-15 |
 | P-13b | Facturas de proveedores | Mercadería | CU-15 |
 | P-14 | Reportes | Más | CU-16 |
 | P-15 | Anomalías | Más | CU-03 |
-| P-16 | Administración | Más | CU-02, CU-01, CU-19, CU-20 |
+| P-16 | Administración (pestaña «General») | Administración | CU-02, CU-01, CU-19, CU-20 |
 | P-17 | Configuración | Más | CU-02 |
-| P-18 | Sugerencias | Más | CU-17 |
+| P-18 | Sugerencias | Administración | CU-17 |
 | P-19 | Privacidad | — (pública, desde P-01) | CU-01 |
-| P-20 | Roles | Más | CU-19 |
-| P-21 | Actividad | Más | CU-21 |
-| P-23 | Claves de servicios | Más | — (RF-CF-16) |
-| P-24 | Procesos | Más | CU-22 |
+| P-20 | Roles | Administración | CU-19 |
+| P-21 | Actividad | Administración | CU-21 |
+| P-23 | Claves de servicios | Administración | — (RF-CF-16) |
+| P-24 | Procesos | Administración | CU-22 |
 | P-25 | Atajos de teclado (solo computadora) | Configuración | CU-24 |
 | P-26 | Planilla de un proveedor | Listas de precios | CU-27 |
-| P-27 | Recibos de sueldo (historial) y lo que falta completar | Más | CU-26 |
-| P-28 | Recibo de sueldo | Más | CU-26, CU-28 |
-| P-29 | Empleados, Comercio y Escala | Más | CU-26 |
+| P-27 | Recibos de sueldo (historial) y lo que falta completar | Costos | CU-26 |
+| P-28 | Recibo de sueldo | Costos | CU-26, CU-28 |
+| P-29 | Empleados, Comercio y Escala | Costos | CU-26 |
 
 ### P-01 Ingreso
 - **Dirección:** `/`, la del sitio. En la compu, con sesión, pasa a Vender (RF-US-07); en el celular se queda.

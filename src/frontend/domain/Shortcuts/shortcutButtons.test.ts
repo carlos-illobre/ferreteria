@@ -19,7 +19,16 @@ const carried = new Set(
 );
 const ids = keyTable.flatMap(({ actions }) => actions.map(({ id }) => id));
 // They have no button of their own (joinShortcuts), or their id is made of a number (frameSetup).
-const without = ["app.menu", "app.more", "app.tab1", "app.tab2", "app.tab3", "app.tab4"];
+const without = [
+  "app.menu",
+  "app.more",
+  "app.tab1",
+  "app.tab2",
+  "app.tab3",
+  "app.tab4",
+  "app.tab5",
+  "app.tab6",
+];
 
 it("RF-TE-38: every action of the table has its button", () => {
   expect(ids.filter((id) => !carried.has(id) && !without.includes(id))).toEqual([]);

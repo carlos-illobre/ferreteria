@@ -64,7 +64,7 @@ test("Administración: a person's roles", async ({ page }) => {
 });
 
 test("Roles: one opens beside the list", async ({ page }) => {
-  await goTo(page, { letter: "o", path: "/roles" });
+  await goTo(page, { letter: "d", path: "/roles", tabs: 1 });
   await markRow(page, "Mostrador");
   await press(page, "Enter");
   await expect(page.getByRole("textbox", { name: "Nombre" })).toHaveValue("Mostrador");
@@ -73,7 +73,7 @@ test("Roles: one opens beside the list", async ({ page }) => {
 test("Procesos: a diagram opens; the cursor goes into its drawing with Tab and out with Esc", async ({
   page,
 }) => {
-  await goTo(page, { letter: "p", path: "/processes" });
+  await goTo(page, { letter: "d", path: "/processes", tabs: 4 });
   await markRow(page, "Recepción de mercadería");
   await press(page, "Enter");
   const drawing = page.getByRole("group", { name: "Dibujo del diagrama" });
@@ -82,9 +82,11 @@ test("Procesos: a diagram opens; the cursor goes into its drawing with Tab and o
   await expect(drawing).not.toBeFocused();
 });
 
-test("Claves de servicios, Configuración and Sugerencias: opened from the menu", async ({ page }) => {
-  await goTo(page, { letter: "e", path: "/secrets" });
-  await goTo(page, { letter: "s", path: "/feedback" });
+test("Claves de servicios and Sugerencias, tabs of Administración, and Configuración: opened from the menu", async ({
+  page,
+}) => {
+  await goTo(page, { letter: "d", path: "/secrets", tabs: 3 });
+  await goTo(page, { letter: "d", path: "/feedback", tabs: 5 });
   await goTo(page, { letter: "g", path: "/settings" });
   await pressButton(page, /Atajos de teclado/);
   await expect(page).toHaveURL(/\/shortcuts$/);
@@ -99,7 +101,7 @@ test("Actividad: «Ver más antiguas» takes the mark to the first of the older 
       data: { id: null, version: 0, name: "Mostrador", description: "", permissions: ["sales.view"] },
       headers: { "Idempotency-Key": crypto.randomUUID(), "X-Api-Version": "1", Origin: String(baseURL) },
     });
-  await goTo(page, { letter: "t", path: "/audit" });
+  await goTo(page, { letter: "d", path: "/audit", tabs: 2 });
   const rows = page.locator("section [data-mark]");
   await button(page, "Ver más antiguas").waitFor();
   const before = await rows.count();

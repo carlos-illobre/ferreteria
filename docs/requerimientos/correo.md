@@ -13,7 +13,7 @@ recibos de sueldo ([RS](recibos-de-sueldo.md)); los demás se agregan sin cambia
   declara su nombre, su texto, a quién le escribe y el permiso que hace falta.
 - **RF-CR-03** `[OK]` **Solo enviar.** No puede leer, buscar ni borrar nada de la casilla. Las respuestas y los avisos de
   «dirección inexistente» se leen en Gmail.
-- **RF-CR-04** `[OK]` **Se conecta en «Claves de servicios»,** con «Conectar el Gmail del negocio», su permiso y su
+- **RF-CR-04** `[OK]` **Se conecta en «Claves de servicios» (una pestaña de Administración),** con «Conectar el Gmail del negocio», su permiso y su
   confirmación con la huella. Muestra qué casilla está conectada, desde cuándo y «Desconectar».
 - **RF-CR-05** `[OK]` **Conexión separada de la de Google Drive:** desconectar o perder una no toca la otra.
 - **RF-CR-06** `[OK]` **Cada correo sale porque una persona lo pidió,** a una dirección ya guardada, con un texto fijo del

@@ -10,7 +10,8 @@ salvo el SuperAdministrador (RF-US-32); los marcados **reservado** los da solo �
 su carpeta; esta tabla es la suma de esos archivos y tiene que coincidir con ellos.
 
 **Necesita:** los permisos que se marcan solos al marcar este, y que no se pueden desmarcar mientras este siga
-marcado (RF-US-16). Una pantalla aparece en el menú si la persona tiene al menos uno de sus permisos. Los costos (precio de lista,
+marcado (RF-US-16). Una pantalla aparece en el menú si la persona tiene al menos uno de sus permisos; una sección con pestañas, con las
+que la persona puede abrir. Los costos (precio de lista,
 base del precio) no tienen permiso propio: Vender calcula el precio en el dispositivo a partir del costo y el % que
 se elige, así que quien vende puede deducirlo. Pedidos, Recepción, Facturas, Planillas y el Historial también los
 muestran: quien tiene esos permisos los ve ahí.

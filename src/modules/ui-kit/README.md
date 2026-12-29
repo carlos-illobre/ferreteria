@@ -58,7 +58,7 @@ client/   Preact and the browser; only the host's screens import it, never its s
   storage/           localValue, sessionValue, storedValue, memoryStorage, keepStorageApart
   store/             useLoaded, loadFailure, createSelection, useStore, runHook
   frame/createFrame.tsx   createFrame(setup) → Frame, a component: <Frame path={path}>{screen}</Frame>
-  frame/types.ts     MenuSection<T>, MenuTab<T>, FrameScreen, FrameSetup<T>
+  frame/types.ts     MenuSection<T>, MenuTab<T>, MenuLeaf<T>, FrameScreen, FrameSetup<T>
   frame/             also for the host, without loading the frame: shownSections(menu, canOpen),
                      findFrameScreen(screens, path), goToScreen(screens, navigate)
 THIRD-PARTY.md       Lucide 0.460 icons (ISC) and the fonts (SIL OFL 1.1), with their notices

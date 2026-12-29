@@ -39,7 +39,7 @@ permiso exclusivo «Actividad» (`audit.manage`, del SuperAdministrador), para v
   al arrancar), y lo hecho por la terminal del servidor (RF-AU-02, RF-AU-03).
 
 ## Flujo — buscar en el registro (pantalla Actividad, permiso «Actividad»)
-1. El usuario abre **Actividad** (en «Más»). Ve lo último que se hizo, cada entrada con el ícono de su tipo: quién,
+1. El usuario abre **Actividad** (una pestaña de Administración). Ve lo último que se hizo, cada entrada con el ícono de su tipo: quién,
    qué, a quién, cuándo y si se hizo. Lo que borra, anula o quita se ve en rojo; lo que no se hizo, en ámbar.
 2. Filtra por «Hecho por» (la persona), «Hecho a» (un producto, un cliente, una persona, un rol), tipo, grupo, fechas o
    resultado («Hecho», «No se hizo»).
