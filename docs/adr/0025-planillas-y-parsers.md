@@ -31,7 +31,12 @@ Supuesto (RNF-20): `suppliers.withList` = 20.
    `src/backend/lists/parserContract.ts`: `recognize(sheet, fileName)` sin efectos y
    `parse(sheet, fileName)` al modelo común. Cada uno con su muestra y su prueba (tabla de control).
 2. **SheetJS** lee los tres formatos, **en el servidor**. Su instalación desde el sitio de SheetJS se
-   anota en `TERCEROS.md` (Constitución 8.6).
+   anota en `TERCEROS.md` (Constitución 8.6). **Los números de un .csv no los adivina la librería:** leía
+   «1.234,50» como 1,2345. Se leen con una regla propia, igual que los de una lista exportada como página web:
+   - «1.234,50» y «1234,50» son 1234,5; «12.5» y «1,234.50» también se entienden;
+   - lo que puede ser dos números («1.234») se lee como acá solo si otra celda de su columna no deja dudas; si no,
+     queda como texto, y el parser decide o cuenta la fila como no leída: un precio equivocado es peor;
+   - los códigos con ceros adelante, las fechas, los porcentajes y los importes con «$» quedan como texto.
 3. **Planilla sin parser:** queda **pendiente** + anomalía (RF-LP-02). Al tocar «Pedir el parser nuevo»
    en la anomalía (RF-AN-02), el servidor abre un *issue* con:
    - una **muestra anonimizada**, como mucho 50 filas por hoja, con las mismas hojas, filas y celdas vacías.
