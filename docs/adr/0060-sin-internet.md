@@ -50,7 +50,9 @@ Con la función desactivada (RF-SC-03), cobrar es lo de hoy.
 - **Adentro:** tipo y versión (`sale`, 1), número de la operación (es el de la venta), hora calculada, hora del
   reloj, si había conexión, y la venta: renglones, precios, ganancia, medio, recargo, factura y total.
 - **Copia para abrir sin red,** cifrada con la misma llave: quién está adentro, sus permisos, los medios de pago y los
-  parámetros del precio. **Sin clientes** en la etapa 1. Si no abre, no hay nadie adentro: no se vende.
+  parámetros del precio. **Sin clientes** en la etapa 1. Si no abre, no hay nadie adentro: no se vende. Se rehace al entrar,
+  cuando cambian los permisos y al abrir Vender; quien ya no puede vender la pierde. Cualquier respuesta del servidor,
+  también un rechazo, vale más que la copia.
 - **Lo que hay en el disco pudo cambiarlo cualquiera en ese navegador:** se comprueba al leer. Lo que no es una entrada, o
   no abre, se aparta, se cuenta y no frena a las demás; las fallas se cuentan en memoria. Lo que pasa del tamaño que
   acepta el servidor no se guarda, y lo dice.
@@ -181,6 +183,7 @@ hasta que eso, la reparación de la página guardada y la recarga al salir esté
   qué se vendió ni quién.
 - Los topes del dispositivo (12 horas, tamaño, «Deshacer») son una cortesía: el que decide es el servidor.
 - La copia del catálogo sigue sin cifrar (ADR-0029).
+- En un corte, una pestaña nueva no abre: la mitad de la llave es de la pestaña que ya estaba. Se sigue en esa.
 - En un corte, dos personas no se pueden turnar en la misma compu. Está pensado para una sola persona en el mostrador.
 - Lo guardado por una cuenta quitada no sale: se carga como ventas en papel.
 - «Sin internet» lo dice el dispositivo: alguien podría decirlo para cobrar un precio viejo. Queda la anomalía.

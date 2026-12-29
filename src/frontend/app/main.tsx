@@ -25,6 +25,7 @@ import { confirmAgain } from "./confirmAgain";
 import { screenPlace } from "./screenPlace";
 import { signInAgain } from "./signInAgain";
 import { holdWhile } from "./turns";
+import { watchServer } from "./watchServer";
 
 // ADR-0041 §3: every request says which contract the app was built with (426 once the server drops it).
 httpSettings.apiVersion = apiVersion;
@@ -52,6 +53,8 @@ toastSettings.holdWhile = (settled, key) => {
 };
 // RF-AN-05: an uncaught error goes to Anomalías, from the first line on.
 watchScreenErrors(window);
+// ADR-0060 §7: before the first request.
+watchServer(window);
 restoreDeepLink();
 
 const start = (): void => {

@@ -7,24 +7,22 @@
 import { signal } from "@preact/signals";
 import { isTopPage } from "@lib/frame/isTopPage";
 import { dropUnsaved } from "@modules/ui-kit/client/ui/Toast/sendUnsaved";
-import { useViewport } from "@modules/ui-kit/client/ui/useViewport/useViewport";
 import { myPermissions } from "@domain/Access/myPermissions";
-import { canDo } from "@domain/Access/canDo";
 import { accountMark } from "@domain/KeptForPerson/accountMark";
 import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
-import { isSessionSimulated, listenAccountRemoved, listenPermissionsChanged } from "@features/login/api";
+import { listenAccountRemoved, listenPermissionsChanged } from "@features/login/api";
 import { leftSession } from "@features/login/leftSession";
 import type { Account, SignedInAccount } from "@shared/login/types";
+import { offlineDevice } from "@domain/Offline/offlineDevice";
+import { accountInCut } from "./accountInCut";
 import { accountNow, endSession } from "./accountNow";
 import { collectOwn } from "./collectOwn";
 import { findScreen } from "./findScreen";
 import { followAccount } from "./followAccount";
-import { homeScreen } from "./homeScreen";
+import { goHome } from "./goHome";
 import { isOut } from "./isOut";
 import type { UnsavedAct, UnsavedItem } from "./leaving";
 import { menuCounts } from "./menuCounts";
-import { routePath } from "./routePath";
-import { screens } from "./screens";
 import { forgetWork } from "./personsWork";
 import { signedOutElsewhere } from "./signedOutElsewhere";
 import { tabsPending } from "./turns";
@@ -75,28 +73,6 @@ const collect = async (act?: UnsavedAct): Promise<UnsavedItem[]> => {
   return [...(await collectOwn(act)), ...(await others)];
 };
 
-// RF-US-07: the computer's Ingreso with a session goes on to the first screen, replacing the address. Not back from
-// Google (?google=), which goes in by itself; not on the phone, whose Ingreso is where a signed-in phone reads the
-// computer's code (RF-US-02); not with sample data, always signed in, or Ingreso could not be seen.
-const goesOn = (): boolean =>
-  findScreen(location.pathname)?.id === "login" &&
-  !new URLSearchParams(location.search).has("google") &&
-  !useViewport().isPhone.value &&
-  !isSessionSimulated;
-
-// RF-US-07 RF-US-23: entering at Vender without «Vender» goes on to the first screen the person may open; without
-// any, Vender's place shows «Todavía no tenés permisos.» (app/lackingOf.ts).
-const entersElsewhere = (): boolean => findScreen(location.pathname)?.id === "sell" && !canDo("sell.charge");
-
-const goHome = (): void => {
-  if (!goesOn() && !entersElsewhere()) return;
-  const home = screens.find(({ id }) => id === (homeScreen() ?? "sell"));
-  if (!home || findScreen(location.pathname) === home) return;
-  history.replaceState(null, "", routePath(home.path));
-  // The router follows the address on popstate (preact-iso): the screen opens without loading the page again.
-  dispatchEvent(new PopStateEvent("popstate"));
-};
-
 // RF-US-31: the account was taken away (Administración): the device forgets what «Salir» would take (RNF-29), all
 // of it before leaving, and opens Ingreso. It may hear it from a request and from the event channel at once.
 const leaveRemoved = async (): Promise<void> => {
@@ -125,6 +101,7 @@ const reload = async (): Promise<void> => {
     const account = await accountNow();
     if (before !== leavings) return;
     signedIn(account);
+    void offlineDevice.keep(account);
     await menuCounts.load();
   } catch {
     // Without an answer the screen keeps what it had; the server refuses what it must anyway.
@@ -142,6 +119,14 @@ const onVisible = (): void => {
   if (document.visibilityState === "visible") again();
 };
 
+// RF-SC-10: without the server, whoever its copy says goes on; it is asked again as after any load that failed.
+const openInCut = async (error: unknown, before: number): Promise<void> => {
+  const account = await accountInCut(error);
+  if (!account || before !== leavings) return;
+  signedIn(account);
+  goHome();
+};
+
 const load = (): Promise<void> => {
   // The same listener is added only once, however many times the session loads.
   document.addEventListener("visibilitychange", onVisible);
@@ -154,6 +139,7 @@ const load = (): Promise<void> => {
       if (before !== leavings) return;
       signedIn(account);
       hasLoaded = true;
+      void offlineDevice.keep(account);
       listenAccountRemoved(onRemoved);
       listenPermissionsChanged(onPermissionsChanged);
       goHome();
@@ -161,6 +147,7 @@ const load = (): Promise<void> => {
       if (before !== leavings) return;
       loading = null;
       if (isOut(error)) toIngreso();
+      await openInCut(error, before);
     }
     isSettled.value = true;
   })();
