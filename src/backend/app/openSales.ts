@@ -41,7 +41,17 @@ const salesOf = (db: Db, customerId: string | null) =>
     .where("voided_at", "is", null)
     .where("customer_id", "is not", null)
     .$if(customerId !== null, (query) => query.where("customer_id", "=", customerId))
-    .where("id", "not in", db.selectFrom("account_imputation").select("sale_id").where("is_settled", "=", 1))
+    // Asked sale by sale: a list of the settled ones would go over every payment of the shop for one customer (RNF-20).
+    .where(({ exists, not, selectFrom }) =>
+      not(
+        exists(
+          selectFrom("account_imputation as part")
+            .select("part.sale_id")
+            .whereRef("part.sale_id", "=", "sale.id")
+            .where("part.is_settled", "=", 1),
+        ),
+      ),
+    )
     .orderBy("day")
     .orderBy("created_at")
     .orderBy("id")
