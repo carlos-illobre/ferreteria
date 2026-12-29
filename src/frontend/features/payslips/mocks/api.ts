@@ -47,7 +47,7 @@ const found = <T extends { id: string }>(rows: readonly T[], id: string): T =>
   rows.find((one) => one.id === id) ?? (rows[0] as T);
 
 export const getPeople: typeof real.getPeople = async () => ({
-  ...{ month, businesses: payroll.businesses },
+  businesses: payroll.businesses,
   employees: payroll.employees.map((employee) => {
     const read = readerFor(recordOf(employee), month);
     return {
@@ -81,7 +81,7 @@ export const getPending: typeof real.getPending = async () => {
       const ownerId = owners[datum.setting === "scale" ? "agreement" : settings[datum.setting].owner];
       const written = (payroll.rows.get(ownerId) ?? []).filter(({ setting }) => setting === datum.setting);
       const ownerName = names.get(ownerId) ?? "Convenio de Empleados de Comercio";
-      return { ...datum, ownerId, ownerName, version: lastVersion(written) };
+      return { ...datum, month, ownerId, ownerName, version: lastVersion(written) };
     });
   });
   return [...new Map(rows.map((row) => [`${row.ownerId} ${row.setting}`, row])).values()];

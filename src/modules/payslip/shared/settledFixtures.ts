@@ -14,7 +14,12 @@ const facts = { startedOn: "2021-12-01" };
 // What has no proposal, with invented amounts.
 export const answers = {
   ...{ collectsMoney: false, dressesWindows: false, drivesFar: false },
-  ...{ certificate: true, payroll: 1, workRisk: { rate: 300, cents: 176500 } },
+  ...{
+    certificate: true,
+    depositBank: "Banco de Prueba",
+    payroll: 1,
+    workRisk: { rate: 300, cents: 176500 },
+  },
   ...{ retirementRate: 160, agreementLife: 600000, incomeTaxFrom: 350_000_000, healthInsurer: "OSECAC" },
 } satisfies Partial<Contents>;
 

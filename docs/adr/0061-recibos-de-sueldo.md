@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (diseño)
 - **Fecha:** 2026-12-28
-- **Requerimientos relacionados:** RF-RS-01 a RF-RS-63, CU-26; RF-CF-05, RF-CF-07, RF-US-29, RF-US-32, RF-AU-03, RF-AU-14;
+- **Requerimientos relacionados:** RF-RS-01 a RF-RS-66, CU-26; RF-CF-05, RF-CF-07, RF-US-29, RF-US-32, RF-AU-03, RF-AU-14;
   RNF-06, RNF-07, RNF-12, RNF-26, RNF-30; ADR-0022, ADR-0023, ADR-0028, ADR-0046, ADR-0047, ADR-0050, ADR-0055, ADR-0062
 
 ## Contexto
@@ -86,10 +86,21 @@ src/modules/payslip/
 - `draft` → `review` → `approved` → `issued` → `voided`. Cambiar algo desde `review` en adelante, antes de emitir, vuelve a
   `review`; el que prepara lo devuelve a borrador.
 - Cada operación compara la versión con la que se abrió: 409 si otra persona lo cambió.
-- **Aprobar y emitir vuelven a calcular en el servidor** y rechazan si no da lo mismo que se vio.
+- **Aprobar y emitir vuelven a calcular en el servidor** y rechazan si no da lo mismo que se vio. Para eso el recibo guarda sus
+  renglones y su encabezado (comercio, empleado, categoría, horas, fechas, lugar de pago y banco) como se vieron la última vez; si
+  algo cambió, lo dice y se calcula de nuevo.
+- Las fechas de pago y del último depósito se escriben al emitir: no lo devuelven a revisar.
 - **Emitir**, en una transacción: controla que no haya otro vigente del mismo empleado, período y tipo; toma el número
   siguiente del comercio; pone la fecha del servidor; hace el PDF; guarda la foto. Si el PDF falla, no se emite.
 - Un índice único impide dos vigentes. Ninguna operación actualiza una fila emitida, salvo anular y marcar la firma.
+- **Los meses abiertos** empiezan en el siguiente al último emitido. Un anulado no cierra su mes: guarda su foto, y el que lo reemplaza
+  puede necesitar otros datos. La base mínima y el tope de un mes que nadie había confirmado se pueden cargar aunque otros ya
+  tengan su recibo: ninguno los leyó.
+- **Lo que se completa se lee y se escribe para el primer mes sin recibo,** no para el mes en curso: el de diciembre se hace en enero. Antes
+  del primero, desde el primer mes del comercio, que con un recibo emitido ya no cambia. «Lo que falta completar» mira a cada
+  empleado en su primer mes sin recibo: quien se fue o se cargó tarde no frena a los demás.
+- **Un importe escrito a mano está en el recibo o se dice que no puede estar:** nunca desaparece solo.
+- El anulado guarda también su PDF con «Anulado», hecho de su foto. El que lo reemplaza guarda cuál reemplaza.
 
 ### 5. PDF
 - Una hoja A4 según el Anexo III del Decreto 407/2026, más el neto en letras y las dos firmas. **Imprimir** saca dos hojas con

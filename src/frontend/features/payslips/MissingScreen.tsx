@@ -17,17 +17,10 @@ import { groupsOf } from "./groupsOf";
 import { plainName } from "./plainName";
 import { savePayroll } from "./savePayroll";
 
-interface Shown {
-  month: string;
-  rows: PendingRow[];
-}
-
-const load = async (): Promise<Shown> => {
-  const [{ month, employees }, rows] = await Promise.all([getPeople(), getPending()]);
+const load = async (): Promise<PendingRow[]> => {
+  const [{ employees }, rows] = await Promise.all([getPeople(), getPending()]);
   const people = new Set(employees.map(({ id }) => id));
-  const named = (row: PendingRow): PendingRow =>
-    people.has(row.ownerId) ? { ...row, ownerName: plainName(row.ownerName) } : row;
-  return { month, rows: rows.map(named) };
+  return rows.map((row) => (people.has(row.ownerId) ? { ...row, ownerName: plainName(row.ownerName) } : row));
 };
 
 const Nothing = (): JSX.Element => (
@@ -36,12 +29,12 @@ const Nothing = (): JSX.Element => (
   </Empty>
 );
 
-const Missing = ({ month, rows, reload }: Shown & { reload: () => void }): JSX.Element => {
+const Missing = ({ rows, reload }: { rows: PendingRow[]; reload: () => void }): JSX.Element => {
   const navigate = useNavigate();
-  const [ask, setAsk] = useState<DatumAsk | null>(null);
+  const [ask, setAsk] = useState<(DatumAsk & { month: string }) | null>(null);
   const confirm = (row: PendingRow): void => {
     const { name } = datumTexts[row.setting];
-    void savePayroll((key) => confirmPending(row, month, key), {
+    void savePayroll((key) => confirmPending(row, key), {
       ...{ failed: `No se pudo confirmar «${name}»`, saved: `Se confirmó «${name}»`, reload },
     });
   };
@@ -66,13 +59,13 @@ const Missing = ({ month, rows, reload }: Shown & { reload: () => void }): JSX.E
           </div>
         </Card>
       ))}
-      {ask && <DatumDialog {...{ ask, month, reload }} onClose={() => setAsk(null)} />}
+      {ask && <DatumDialog {...{ ask, month: ask.month, reload }} onClose={() => setAsk(null)} />}
     </Stack>
   );
 };
 
 export const MissingScreen = (): JSX.Element => (
   <PayrollScreen load={load}>
-    {({ month, rows }, reload) => (rows.length ? <Missing {...{ month, rows, reload }} /> : <Nothing />)}
+    {(rows, reload) => (rows.length ? <Missing {...{ rows, reload }} /> : <Nothing />)}
   </PayrollScreen>
 );

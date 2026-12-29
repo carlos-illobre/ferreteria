@@ -5,7 +5,7 @@ import { monthsFrom } from "../monthsFrom";
 import { monthWords } from "../monthWords";
 
 export interface FromMonthProps {
-  // The month it is.
+  // The first one without an issued receipt (RF-RS-63).
   month: string;
   from: string;
   isFirst: boolean;
@@ -23,7 +23,7 @@ export const FromMonth = ({ month, from, isFirst, onPick }: FromMonthProps): JSX
         id="from-month"
         label="Desde qué mes vale"
         value={from}
-        options={monthsFrom(month, 13).map((value) => ({ value, label: monthWords(value) }))}
+        options={monthsFrom(month, 12).map((value) => ({ value, label: monthWords(value) }))}
         onChange={onPick}
       />
     </Field>

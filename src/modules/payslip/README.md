@@ -5,8 +5,7 @@ For the AI agent of **another project**. Read only this folder. The design is in
 [the analysis](../../../docs/analisis/recibos-de-sueldo.md). It knows nothing of the application, of its permissions,
 of its activity log nor of email.
 
-**Not usable on its own yet:** it keeps businesses, employees and what the accountant fills in, works a month out and draws its
-PDF. The receipts with their states and the pages come with the next cards of the plan.
+It has no pages nor routes: the host makes them over its operations.
 
 ## What it does
 
@@ -52,7 +51,17 @@ rounded lines and is never rounded again.
 - `saveBusiness`, `saveLogo`, `saveEmployee`, `saveSetting`, `saveScale` (`server/`): they take the host's open transaction, who acts
   and when, and the version on the screen (`seen`); with another one, 409. `readBusinesses`, `readEmployees`,
   `settledMonthOf` and `listPending` read. The host tells the three that need it the first open month
-  (`openFrom`): the one after the last issued, of anyone the datum reaches.
+  (`openFrom`, from `openFromOf` in the same transaction): the one after the last issued, of anyone the datum reaches.
+- **The receipts** (`server/`): `makeReceipts` leaves a worked out draft for everyone who works in a month and has none; `saveNews`,
+  `saveAmounts`, `correctLine` and `recalculate` change it; `sendToReview`, `backToDraft`, `approveReceipt`, `issueReceipt`,
+  `markSigned` and `voidReceipt` move it (`shared/receiptSteps.ts` has every step there is); `deleteDraft` and `deleteEmployee`
+  take away what was never issued. Each takes the version on the screen (`seen`), and the ones that change it answer the new one. The
+  lines are kept as they were seen (`worked`): approving and issuing work them out again and refuse if they are not the same
+  (`payslip_outdated`).
+- **Issuing** takes the next number of the business and the host's `today`, and keeps the sheet, the logo and the PDF. From then on
+  only the signature and the voiding are written. It draws the PDF inside the host's transaction: if it fails, nothing is issued.
+- `readReceipts`, `readReceipt` and `readReceiptPdf` read them. `openFromOf` is the first month whose data may change; `firstOpenOf`,
+  the one data are asked for. `listPending` asks for each employee's in their own.
 - `sheetOf(facts, lines, heading)` (`server/`): the sheet from the worked lines. Use it: a sheet typed by hand can say another base.
 - `renderPayslip(sheet, options)` (`server/`): the receipt as a PDF, one A4 sheet for each copy, or two when it has many lines.
   `PayslipSheet` brings the texts ready to read and the amounts in cents. It refuses figures that do not belong together (rows,
@@ -68,7 +77,7 @@ kilometres of drivers have a line, but their amount is asked. A leave with pay n
 
 ## Tables
 
-`payslip_business`, `payslip_employee`, `payslip_setting` (rows only added) and `payslip_scale`. They hold personal data: tax ids,
+`payslip_business`, `payslip_employee`, `payslip_setting` (rows only added), `payslip_scale` and `payslip_receipt`. They hold personal data: tax ids,
 names, salaries. The host decides who reads them, and keeps their values out of its logs.
 
 ## Libraries
@@ -82,5 +91,5 @@ The tests run with `vitest`. The approved receipts they compare with are in `doc
 ```
 shared/   one function per file, named like it; tests next to them. publishedCases.ts, commerceMonth.ts and settledFixtures.ts: only for tests
 server/   the operations, the PDF, one piece of the sheet per draw*.ts, and the logo's check. fonts/: Manrope (SIL OFL 1.1, OFL.txt).
-          payslipFixtures.ts, payrollFixtures.ts, approvedSheets.json and approvedLogo.png: only for tests, with invented data
+          payslipFixtures.ts, payrollFixtures.ts, receiptFixtures.ts, approvedSheets.json and approvedLogo.png: only for tests, with invented data
 ```

@@ -63,21 +63,37 @@ describe("what is typed wrong (RF-RS-09)", () => {
   });
 });
 
-it("RF-RS-07: a business may go without its trade name", () => {
+it("RF-RS-07 RF-RS-30: a business may go without its trade name, never without its first month", () => {
   const typed = {
     legalName: "Comercio de Prueba S.R.L.",
     tradeName: " ",
     taxId: "30000000015",
     address: "Calle 1",
+    paymentPlace: "",
+    firstMonth: "10/2026",
   };
-  const stored = { ...typed, tradeName: null, taxId: "30-00000001-5" };
+  const stored = {
+    ...typed,
+    tradeName: null,
+    paymentPlace: null,
+    taxId: "30-00000001-5",
+    firstMonth: "2026-10",
+  };
   expect(businessOf(typed)).toEqual(stored);
-  expect(businessDraftOf(stored)).toEqual({ ...stored, tradeName: "" });
+  expect(businessDraftOf(stored)).toEqual({
+    ...stored,
+    tradeName: "",
+    paymentPlace: "",
+    firstMonth: "10/2026",
+  });
+  // One loaded before it was asked.
+  expect(businessDraftOf({ ...stored, firstMonth: null }).firstMonth).toBe("");
+  expect(businessOf({ ...typed, firstMonth: "" })).toBeNull();
   expect(businessOf({ ...typed, taxId: "1" })).toBeNull();
 });
 
-it("RF-RS-63: a change may count from a month on: this one, the one before or one to come", () => {
-  expect(monthsFrom("2026-12", 3)).toEqual(["2026-11", "2026-12", "2027-01"]);
+it("RF-RS-63: a change may count from the first open month on, never before", () => {
+  expect(monthsFrom("2026-12", 3)).toEqual(["2026-12", "2027-01", "2027-02"]);
   expect(monthWords("2027-01")).toBe("enero de 2027");
 });
 

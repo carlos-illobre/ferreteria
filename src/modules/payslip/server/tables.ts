@@ -1,6 +1,7 @@
 // The module's tables, as Kysely types (ADR-0061 §3), and the shape of its migrations. updated_by and saved_by are the host's
 // user ids, without a foreign key: the users table belongs to each application.
 import type { Expression, Kysely } from "kysely";
+import type { ReceiptStatus } from "../shared/receiptSteps";
 
 export interface PayslipTables {
   // version: 1 when created, +1 on every change. logo: a PNG that checkLogo let through, in base64.
@@ -11,6 +12,10 @@ export interface PayslipTables {
     tax_id: string;
     address: string;
     logo: string | null;
+    // The first one with receipts here (RF-RS-30); null in one loaded before it was asked: it has no receipts until someone says it.
+    first_month: string | null;
+    // Where the receipt says it was paid; null, at its address (RF-RS-66).
+    payment_place: string | null;
     version: number;
     updated_at: string;
     updated_by: string;
@@ -42,6 +47,39 @@ export interface PayslipTables {
     saved_by: string;
   };
   payslip_scale: { version: number; content: string; saved_at: string; saved_by: string };
+  // One receipt of a month. Once issued only its signature and its voiding are written. news, amounts, corrections, worked (its
+  // lines and heading, as they were seen) and sheet: JSON; logo and the PDFs: base64. sheet, logo and pdf are the picture of what was issued: nothing else is read
+  // for it again. voided_pdf: the same, with «Anulado» across.
+  payslip_receipt: {
+    id: string;
+    employee_id: string;
+    business_id: string;
+    month: string;
+    kind: "monthly";
+    status: ReceiptStatus;
+    replaces_id: string | null;
+    news: string;
+    amounts: string;
+    corrections: string;
+    worked: string;
+    approved_at: string | null;
+    approved_by: string | null;
+    number: number | null;
+    issued_on: string | null;
+    issued_at: string | null;
+    issued_by: string | null;
+    sheet: string | null;
+    logo: string | null;
+    pdf: string | null;
+    signed_on: string | null;
+    voided_at: string | null;
+    voided_by: string | null;
+    void_reason: string | null;
+    voided_pdf: string | null;
+    version: number;
+    updated_at: string;
+    updated_by: string;
+  };
 }
 
 // A migration of the module: the host's migrator passes how its engine ends a CREATE TABLE (SQLite: STRICT;

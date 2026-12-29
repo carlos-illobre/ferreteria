@@ -23,7 +23,19 @@ const belowZero = (): PayslipError =>
 const monthIssued = (): PayslipError =>
   new PayslipError(409, "payslip_month_issued", "That month already has an issued receipt.");
 
+const wrongStep = (): PayslipError =>
+  new PayslipError(409, "payslip_wrong_step", "That cannot be done in the state it is in.");
+const outdated = (): PayslipError =>
+  new PayslipError(409, "payslip_outdated", "The data changed since it was worked out.");
+const dayOut = (): PayslipError =>
+  new PayslipError(409, "payslip_day_out", "That day has not come yet, or is before the receipt.");
+const monthOut = (): PayslipError =>
+  new PayslipError(409, "payslip_month_out", "That month has no receipts here.");
+const hasReceipts = (): PayslipError =>
+  new PayslipError(409, "payslip_has_receipts", "There are issued receipts of it.");
+
 export const payslipRefusals = {
   ...{ notFound, changed, invalid, taxIdTaken, monthIssued, emailApart },
   ...{ pending, impossible, belowZero },
+  ...{ wrongStep, outdated, dayOut, monthOut, hasReceipts },
 };

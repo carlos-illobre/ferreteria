@@ -59,6 +59,8 @@ export const settings = {
   healthInsurer: setting("employee", v.nullable(shownText(40))),
   // Whether it has a MiPyME certificate in force, and how many people it employs.
   certificate: setting("business", v.boolean()),
+  // Where the contributions are deposited: the receipt has to say it (RF-RS-33).
+  depositBank: setting("business", shownText(40)),
   payroll: setting("business", countSchema(10_000)),
   contributions: setting("business", contributions),
   workRisk: setting("business", v.strictObject({ rate: rateSchema, cents: centsSchema })),

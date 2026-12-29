@@ -20,6 +20,8 @@ const rowsOf = (owner: OwnerKind, changes: Partial<Contents> = {}): SettingRow[]
 const business = {
   ...{ legalName: "Comercio de Prueba S.R.L.", tradeName: "El Tornillo Contento", taxId: "30-00000001-5" },
   address: "Calle Inventada 123, Ciudad de Ejemplo, Buenos Aires",
+  paymentPlace: "Acreditación en cuenta sueldo, Banco de Prueba",
+  firstMonth: "2026-10",
 };
 const person = (id: string, name: string, more: Partial<StoredEmployee>): StoredEmployee => ({
   ...{
