@@ -1,7 +1,7 @@
 // CU-25 RF-SC-07 RF-SC-08 RF-SC-13 RF-SC-17 (ADR-0060 §1, §4): the sales this device keeps before saying «Cobrado», and how they go
 // to the server: one way for all of them, with internet and without it.
 import type { InferOutput } from "valibot";
-import { holdMaxMs } from "@modules/offline-queue/client/keptEntries";
+import { holdMaxMs } from "@modules/offline-queue/client/holdMaxMs";
 import { whoIsIn } from "@domain/KeptForPerson/whoIsIn";
 import type { offlineSaleSchema } from "@shared/sell/offlineSaleSchema";
 import { hasOffline } from "./hasOffline";

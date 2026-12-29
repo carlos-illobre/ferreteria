@@ -1,10 +1,10 @@
 // Every kind of anomaly of Ferrebress (RF-AN-03, ADR-0052 §1, §2 and §8): each area's, imported one by one so each
 // keeps the type of its data, joined with the anomalies module's buildKinds, which throws on a repeated id or a kind
-// without a permission; with the module's generic kinds: the unexpected errors and security. anomalySeers and anomalyReviewers: every permission that sees or reviews some kind (the
-// menu, the routes' guards); anomalySeerOf: the one that sees a kind (the «Ver» buttons of other screens).
+// without a permission; with the module's generic kinds: the unexpected errors and security. anomalyReviewers: every permission
+// that reviews some kind (the routes' guards; the ones that see: anomalySeers.ts); anomalySeerOf: the one that sees a kind (the «Ver» buttons of other screens).
 import { buildKinds } from "@modules/anomalies/shared/buildKinds";
 import { genericKinds } from "@modules/anomalies/shared/genericKinds";
-import { reviewersOf, seersOf } from "@modules/anomalies/shared/visibleKinds";
+import { reviewersOf } from "@modules/anomalies/shared/visibleKinds";
 import type { AnomalyKinds } from "@modules/anomalies/shared/types";
 import { auditAnomalyKinds } from "../audit/auditAnomalyKinds";
 import { auditTroubleKinds } from "../audit/auditTroubleKinds";
@@ -32,8 +32,6 @@ export const anomalyCatalog: AnomalyKinds = buildKinds(
   Object.values(anomalyKindsById),
   genericKinds({ errors: "anomalies.errors", security: "anomalies.security" }),
 );
-
-export const anomalySeers: string[] = seersOf(anomalyCatalog);
 
 export const anomalyReviewers: string[] = reviewersOf(anomalyCatalog);
 
