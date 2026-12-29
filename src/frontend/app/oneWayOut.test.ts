@@ -20,7 +20,7 @@ describe("the only way out", () => {
   it("S11 UI-2 RNF-29: one request ends the session, one place sends it, and one «Salir» asks for it", () => {
     expect(naming(/["'`]\/api\/login\/signOut/)).toEqual(["features/login/api.ts"]);
     expect(naming(/\bdeleteSession\b/)).toEqual([
-      "app/session.ts",
+      "app/accountNow.ts",
       "features/login/api.ts",
       "features/login/mocks/api.ts",
     ]);

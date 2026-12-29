@@ -7,8 +7,10 @@ import { HttpError, type HttpErrorKind } from "./HttpError";
 import { httpMetrics } from "./httpMetrics";
 import { httpSettings } from "./httpSettings";
 import {
+  accountHeader,
   apiVersionHeader,
   idempotencyKeyHeader,
+  nobodysAccount,
   type ErrorBody,
 } from "@modules/request-guard/shared/protocol";
 import { actedAtHeader } from "@modules/audit/shared/actedAtHeader";
@@ -69,6 +71,7 @@ const isHidden = (): boolean => typeof document !== "undefined" && document.visi
 const request = async <T>(path: string, sent: Sent): Promise<T> => {
   const { method, headers, body = null, keepalive } = sent;
   const started = performance.now();
+  const isUnsent = globalThis.navigator?.onLine === false;
   const response = await fetch(path, {
     method,
     body,
@@ -78,7 +81,7 @@ const request = async <T>(path: string, sent: Sent): Promise<T> => {
     headers: { ...commonHeaders(), ...headers },
   }).catch((error: unknown) => {
     httpMetrics.failed(Date.now());
-    throw new HttpError({ kind: "offline", status: 0, code: null, message: String(error) });
+    throw new HttpError({ kind: "offline", status: 0, code: null, message: String(error), isUnsent });
   });
   if (isDown(response.status)) httpMetrics.failed(Date.now());
   else httpMetrics.answered();
@@ -118,6 +121,12 @@ const failed = async <T>(path: string, sent: Sent, response: Response): Promise<
   throw error;
 };
 
+// S11 NEW-13: whose it is, except the sign-in's own, which decide who is in.
+const whoseHeader = (path: string, key: string): Record<string, string> => {
+  const who = path.startsWith("/api/login/") ? null : firstTries.whose(key);
+  return who === null ? {} : { [accountHeader]: who ?? nobodysAccount };
+};
+
 // An action's own headers: its key and the instant it was first tried (RF-AU-06). Once saved, that instant is
 // forgotten: the server has it.
 const sentOnce = async <T>(path: string, sent: Sent, key: string): Promise<T> => {
@@ -125,6 +134,7 @@ const sentOnce = async <T>(path: string, sent: Sent, key: string): Promise<T> =>
     ...sent.headers,
     [idempotencyKeyHeader]: key,
     [actedAtHeader]: firstTries.of(key),
+    ...whoseHeader(path, key),
   };
   const answer = await request<T>(path, { ...sent, headers });
   firstTries.forget(key);

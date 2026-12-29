@@ -108,6 +108,7 @@ const sendCharge = (store: Sell, sale: ChargeSale): void => {
     },
     failedText: `No se pudo guardar el cobro de ${money}`,
     savedText: `Se guardó el cobro de ${money}`,
+    kind: "sale",
   });
 };
 

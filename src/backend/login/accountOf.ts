@@ -29,5 +29,6 @@ export const accountOf = async (c: Context<AppEnv>): Promise<SignedInAccount> =>
     account: { email: session.email, ...personOf(session.email) },
     fingerprint: registeredOn ? { registeredOn } : null,
     permissions: permissionCatalog.permissions.map(({ id }) => id).filter((id) => permissions.has(id)),
+    sessionRef: session.ref,
   };
 };
