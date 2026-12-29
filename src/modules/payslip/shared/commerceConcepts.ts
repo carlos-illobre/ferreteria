@@ -1,6 +1,6 @@
 // RF-RS-14: what a shop worker is paid in an ordinary month (CCT 130/75; docs/analisis/recibos-de-sueldo.md §3), in the
 // order the receipt writes it.
-import { type CountingChoices, proposedChoices } from "./commerceChoices";
+import type { CountingChoices } from "./commerceChoices";
 import { type Category, fixedSums, scaleSource } from "./commerceScale";
 import { type SpecialTasks, taskConcepts, taskValues } from "./commerceTasks";
 import type { Concept, DatedValue, LineKindPaid, MonthNews, Values } from "./monthTypes";
@@ -11,16 +11,17 @@ export type AgreedKind = "onAccount" | "voluntary";
 export interface PaidOptions {
   category: Category;
   tasks: SpecialTasks;
-  choices?: CountingChoices;
+  // Nothing is taken for granted: without them it does not compile.
+  choices: CountingChoices;
   // With one, it also pays what was agreed above the scale (the value «agreedExtra»).
-  agreedKind?: AgreedKind | null;
+  agreedKind: AgreedKind | null;
 }
 
 const agreedNames: Record<AgreedKind, string> = {
   onAccount: "A cuenta de futuros aumentos",
   voluntary: "Adicional voluntario",
 };
-const agreedConcepts = (kind: AgreedKind | null | undefined): Concept[] =>
+const agreedConcepts = (kind: AgreedKind | null): Concept[] =>
   kind
     ? [
         {
@@ -130,8 +131,8 @@ const newsConcepts = (
 };
 
 export const paidConcepts = (options: PaidOptions): Concept[] => {
-  const { category, tasks, agreedKind, choices = proposedChoices } = options;
-  const special = taskConcepts(category, tasks);
+  const { category, tasks, agreedKind, choices } = options;
+  const special = taskConcepts(category, tasks, choices);
   const agreed = agreedConcepts(agreedKind);
   // Only what is paid the same every month is in the pay of an hour or a day: the kilometres already make up for the extra
   // hours (art. 36).

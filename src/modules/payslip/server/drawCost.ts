@@ -3,6 +3,7 @@ import type { CostShare } from "../shared/costGroups";
 import type { CostGroup } from "../shared/monthTypes";
 import { formatMoney } from "./formatMoney";
 import type { PayslipSheet } from "./payslipSheet";
+import { percentsOf } from "./percentsOf";
 import { inks, sheet, type Pen } from "./pen";
 
 const { left, width } = sheet;
@@ -83,38 +84,24 @@ const drawPie = ({ doc }: Pen, top: number, { slices, cost }: { slices: Slice[];
   }
 };
 
-const percentOf = (cents: number, cost: number): string => {
-  const percent = (cents / cost) * 100;
-  return `${percent.toFixed(percent < 0.1 ? 2 : 1).replace(".", ",")} %`;
-};
-
-const drawLegend = (
-  { doc, text }: Pen,
-  top: number,
-  { slices, cost }: { slices: Slice[]; cost: number },
-): void => {
-  slices.forEach(({ name, color, cents }, at) => {
+const drawLegend = ({ doc, text }: Pen, top: number, slices: readonly Slice[]): void => {
+  const percents = percentsOf(slices.map(({ cents }) => cents));
+  slices.forEach(({ name, color }, at) => {
     const y = top + 20 + at * step;
     doc.rect(left + 436, y + 1.5, 5.5, 5.5).fill(color);
-    text(name, [left + 445, y, 60], { size: 6.1 });
-    text(percentOf(cents, cost), [left + width - 34, y, 28], {
-      size: 6.1,
-      weight: "semibold",
-      align: "right",
-    });
+    text(name, [left + 445, y, 47], { size: 6.1 });
+    const spot = [left + width - 34, y, 28] as const;
+    text(String(percents[at]), spot, { size: 6.1, weight: "semibold", align: "right" });
   });
 };
 
 export const drawCost = (pen: Pen, { groups, totals }: PayslipSheet, top: number): number => {
   const shares = sharesOf(groups);
   const slices: Slice[] = [{ name: "Sueldo neto", color: "#8a8a96", cents: totals.net }, ...shares];
-  if (slices.reduce((sum, { cents }) => sum + cents, 0) !== totals.cost) {
-    throw new Error("The groups and the net do not add to the cost");
-  }
   pen.box([left, top, width], height);
   drawDetail(pen, top, shares);
   pen.text("Costo total empleador", [left + 334, top + 5, width - 340], { weight: "bold", size: 7.8 });
   drawPie(pen, top, { slices, cost: totals.cost });
-  drawLegend(pen, top, { slices, cost: totals.cost });
+  drawLegend(pen, top, slices);
   return top + height;
 };

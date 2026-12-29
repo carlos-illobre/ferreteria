@@ -56,11 +56,14 @@ const smallPayrollCut = (size: number): DatedValue[] =>
     ? inForce(size > 25 ? 0 : Math.floor(1_000_000 / size), contributionLaw)
     : [];
 
-// INACAP: half a percent of the lowest basic pay, so another amount every month. Worked out, not read in a table: it gives what
-// Ignacio Online's receipt of November 2026 pays.
+// INACAP's circular for October to December 2026: 0,50 % of the lowest basic pay (Maestranza A), so another amount every
+// month. From January on, the same share of the scale already agreed, until there is a new circular.
+const inacap = "https://jorgevega.com.ar/pdfs/comercio/inacap/2026-10a12.pdf";
 const training = categories
   .filter(({ id }) => id === "servicesA")
-  .flatMap(({ basic }) => basic.map((dated) => ({ ...dated, value: Math.round(dated.value / 200) })));
+  .flatMap(({ basic }) =>
+    basic.map((dated) => ({ ...dated, value: Math.round(dated.value / 200), source: inacap })),
+  );
 
 // What comes proposed for the business, to be confirmed (RF-RS-62). The labour fund comes out of the 18 %, whose total
 // does not change (Ley 27.802 arts. 60 and 76; Decreto 1228/2026: from December 2026). The work risk insurance,

@@ -96,7 +96,7 @@ Desde enero, $ 20.000 por mes pasan de «no remunerativo» a «básico», hasta 
 | Feriado trabajado | Un día más: sueldo con asistencia ÷ 25 | Sobre las sumas no remunerativas, en otro renglón | LCT 166, 169, 155 [1]; [27] | — |
 | Feriado no trabajado | − sueldo ÷ 30, + sueldo ÷ 25 | Dos recibos publicados lo hacen así; otros no cambian nada | [27] [28] | Cuál de las dos |
 | Armado de vidriera | $ 50.674,40 en diciembre, por mes | Para quien además arma vidrieras (art. 23); suma a la asistencia | [10] [12] | Si corresponde |
-| Faltante de caja | Cajeros A y C, $ 158.780,24 por año; B, $ 625.175,70, en cuotas por trimestre vencido, y $ 1.635,18 por mes | También para quien tiene la obligación de cobrarles a los clientes, no para quien lo hace cada tanto (art. 30). No lleva aportes. La aplicación pide el importe del mes | [10] [12] | Si corresponde y cuánto |
+| Faltante de caja | Cajeros A y C, $ 158.780,24 por año; B, $ 625.175,70, en cuotas por trimestre vencido | Los $ 1.635,18 por mes que agrega la tabla de la B son solo para cajeros de grandes cadenas (acuerdo de 2011, art. 18 [31]). También para quien tiene la obligación de cobrarles a los clientes, no para quien lo hace cada tanto (art. 30). No lleva aportes. La aplicación pide el importe del mes | [10] [12] [31] | Si corresponde, cuánto, y si suma a la asistencia: la circular lo dice de los arts. 23 y 36, no de este |
 | Kilometraje de larga distancia | Por kilómetro, según la tabla | Choferes y ayudantes (art. 36); suma a la asistencia. La aplicación pide el importe | [10] [12] | Si corresponde y cuánto |
 | Falta sin justificar | − sueldo ÷ 30 por día | Uso habitual, no lo fija la ley. Baja también lo no remunerativo: el acuerdo de octubre lo dice de su suma única, y el resumen del de marzo, de las suyas | [11] [13] | Las dos cosas |
 | Licencias pagas | Como trabajado | Casamiento 12 días, fallecimiento, nacimiento, examen y otras del convenio (arts. 77 a 87) | [12]; LCT 158 [1] | — |
@@ -127,7 +127,7 @@ Si se retiene 2 % o 2,5 % en cada comercio: **contador**.
 | ART | La de su contrato: un porcentaje y una suma fija | El contrato | Sí |
 | Seguro de vida obligatorio | $ 424,62 hasta febrero de 2027 | [22] | Sí |
 | OSECAC | $ 28.000 por empleado y por mes, hasta marzo de 2031 | [13] | Sí |
-| INACAP | 0,5 % del básico de Maestranza A: $ 6.391,11 en diciembre, y cambia todos los meses | Deducido del recibo publicado de noviembre [27] | Sí |
+| INACAP | 0,50 % del básico inicial de Maestranza A: $ 6.391,11 en diciembre, y cambia todos los meses. Desde enero, la misma cuenta sobre la escala ya acordada, hasta que haya otra circular | Circular de INACAP, octubre a diciembre de 2026 [30] | Sí |
 | La Estrella, seguro del convenio | Importe vigente | Solo fuentes no oficiales [23] [27] | Sí |
 
 El comienzo del Fondo muestra lo rápido que cambia todo: la resolución de ARCA dice noviembre y el Decreto 1228/2026 lo
@@ -376,5 +376,7 @@ Normas en su texto oficial, salvo donde se aclara.
     y [diciembre de 2026](https://www.ignacioonline.com.ar/empleados-de-comercio-liquidacion-diciembre-2026/) (no oficial).
 28. [iProfesional, cómo se paga el Día del Empleado de Comercio](https://www.iprofesional.com/impuestos/438203-como-se-liquida-el-dia-del-empleado-de-comercio-caso-practico) (prensa; nombra los tres criterios del feriado no trabajado).
 29. [ARCA, Libro de Sueldos Digital, guía 18](https://www.afip.gob.ar/LibrodeSueldosDigital/documentos/nuevos/G18-Armado-bases-imponibles-LSD.pdf): bases de cálculo 4 y 8.
+30. [INACAP, circular de octubre a diciembre de 2026](https://jorgevega.com.ar/pdfs/comercio/inacap/2026-10a12.pdf), copia.
+31. [Ignacio Online, adicional de cajeros](https://www.ignacioonline.com.ar/empleados-de-comercio-adicional-cajeros-montos-y-clases/) (no oficial).
 
 El piso de Ganancias es una estimación de prensa de junio de 2026: el contador carga el importe del aviso.

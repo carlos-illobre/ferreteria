@@ -10,6 +10,8 @@ export interface TextStyle {
   size?: number;
   color?: string;
   align?: "left" | "center" | "right";
+  // There is another text right under it: it only gets smaller.
+  isOneLine?: boolean;
 }
 export interface Pen {
   doc: Doc;
@@ -29,7 +31,13 @@ export const inks = {
   ...{ heading: "#ececf1", total: "#dcdce4", stamp: "#b3261e" },
 } as const;
 
-const usualStyle = { weight: "regular", size: 7.2, color: inks.text, align: "left" } as const;
+const usualStyle = {
+  weight: "regular",
+  size: 7.2,
+  color: inks.text,
+  align: "left",
+  isOneLine: false,
+} as const;
 const plain = { lineBreak: false, features: ["tnum"] } satisfies PDFKit.Mixins.TextOptions;
 // Under this it is hard to read: a longer text goes in two lines.
 const smallest = 5;
@@ -45,10 +53,10 @@ export const createPen = (doc: Doc): Pen => {
   const fit = (words: string, width: number, size: number): number =>
     Math.min(size, (size * width) / Math.max(1, doc.fontSize(size).widthOfString(words, plain)));
   const text: Pen["text"] = (words, [x, y, width], given = {}) => {
-    const { weight, size, color, align } = { ...usualStyle, ...given };
+    const { weight, size, color, align, isOneLine } = { ...usualStyle, ...given };
     doc.font(weight).fillColor(color);
     const fitted = fit(words, width, size);
-    if (fitted >= smallest) {
+    if (isOneLine || fitted >= smallest) {
       doc.fontSize(fitted).text(words, x, y, { ...plain, width, align });
       return;
     }

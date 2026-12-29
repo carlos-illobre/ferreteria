@@ -7,10 +7,12 @@ import type { WorkedLine } from "./monthTypes";
 import { totalsOf } from "./totalsOf";
 
 const onAccount: Asked = { agreedKind: "onAccount" };
-const answerTo = (agreed: AgreedPay, asked: Asked = {}): AgreedExtra =>
-  agreedExtra(receiptOf({ ...onAccount, ...asked }), agreed);
+type Agreed = Omit<AgreedPay, "yearsAt"> & Partial<AgreedPay>;
+// Agreed this month, if nothing else is said.
+const answerTo = (agreed: Agreed, asked: Asked = {}): AgreedExtra =>
+  agreedExtra(receiptOf({ ...onAccount, ...asked }), { yearsAt: asked.month ?? "2026-12", ...agreed });
 type Found = Extract<AgreedExtra, { missing: null }>;
-const extraFor = (agreed: AgreedPay, asked: Asked = {}): Found => answerTo(agreed, asked) as Found;
+const extraFor = (agreed: Agreed, asked: Asked = {}): Found => answerTo(agreed, asked) as Found;
 const linesWith = (extra: number, asked: Asked = {}): WorkedLine[] =>
   calculate(
     receiptOf({ ...onAccount, ...asked, values: { ...asked.values, agreedExtra: inventedValue(extra) } }),
@@ -53,7 +55,7 @@ describe("agreedExtra", () => {
   });
 
   it("RF-RS-57: is worked out for a month without news, whatever this one had", () => {
-    const agreed: AgreedPay = { cents: leastNet + 5_000_000, as: "net" };
+    const agreed: Agreed = { cents: leastNet + 5_000_000, as: "net" };
     const news = { news: { absences: 2, extraMinutes50: 90 }, employment: { startedOn: "2026-12-16" } };
     expect(extraFor(agreed, news)).toEqual(extraFor(agreed));
   });
@@ -65,7 +67,7 @@ describe("agreedExtra", () => {
   });
 
   it("RF-RS-57: on account, a higher scale takes part of the extra, or all of it", () => {
-    const agreed: AgreedPay = { cents: 180_000_000, as: "gross" };
+    const agreed: Agreed = { cents: 180_000_000, as: "gross" };
     const extraAt = (basic: number): number =>
       extraFor(agreed, { values: { basic: inventedValue(basic) } }).extra;
     expect(extraAt(140_000_000)).toBeLessThan(extraAt(132_309_100));
@@ -82,7 +84,7 @@ describe("agreedExtra", () => {
   });
 
   it("RF-RS-60: on account, new years of seniority are paid on top, unless the accountant says they are taken in", () => {
-    const agreed: AgreedPay = { cents: 180_000_000, as: "gross" };
+    const agreed: Agreed = { cents: 180_000_000, as: "gross" };
     // From the fifth year to the sixth, with the same scale.
     const sixth: Asked = { employment: { seniorityFrom: "2020-12-01" } };
     const fifth = extraFor(agreed).extra;

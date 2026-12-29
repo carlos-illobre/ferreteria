@@ -10,9 +10,9 @@ export interface AgreedPay {
   cents: number;
   // In hand, or before the deductions.
   as: "net" | "gross";
-  // The month whose years of seniority count: the one it was agreed, so new years are paid on top; none, this one, so
-  // the pay on account takes them in (RF-RS-60).
-  yearsAt?: Month;
+  // The month whose years of seniority count (RF-RS-60): the one it was agreed, so new years are paid on top, as it comes
+  // proposed; or this one, so the pay on account takes them in.
+  yearsAt: Month;
 }
 
 export type AgreedExtra =
@@ -80,7 +80,7 @@ const closest = (payFor: PayFor, cents: number): number => {
 
 export const agreedExtra = (facts: MonthFacts, { cents, as, yearsAt }: AgreedPay): AgreedExtra => {
   if (!isAmount(cents)) return { extra: null, missing: [], problems: ["agreed"] };
-  const usual = usualMonth(facts, yearsAt ?? facts.month);
+  const usual = usualMonth(facts, yearsAt);
   const monthWith = (extra: number): WorkedMonth => calculate(withExtra(usual, extra));
   // A pay that cannot be known is taken as enough: if the search ends there, it says why.
   const payFor: PayFor = (extra) => {

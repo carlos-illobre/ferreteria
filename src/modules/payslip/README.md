@@ -29,8 +29,9 @@ rounded lines and is never rounded again.
   them: an earlier month's will do while the base is far; close to one, that one is missing.
 - `facts.corrections`: amounts written over a line, by concept. The line keeps what was worked out (`calculated`) and what depends
   on it follows what was written. The reason and who wrote it are kept by the caller.
-- `agreedExtra(facts, agreed)`: what to add to the scale to reach the pay agreed, in hand or gross. **On account**, ask it again each
-  month: it goes down when the scale goes up; with `yearsAt`, the month it was agreed, new years of seniority are paid on top. **Voluntary**, ask it once, with the month it was agreed.
+- `agreedExtra(facts, agreed)`: what to add to the scale to reach the pay agreed, in hand or gross. `yearsAt` is the
+  month whose years of seniority count: the one it was agreed, or this one to take new years in. **On account**, ask it again each month:
+  it goes down when the scale goes up. **Voluntary**, ask it once, with the month it was agreed.
 - `withIncomeTax(facts)`: `calculate`, plus the income tax line that waits for its amount from the pay the accountant says.
 - `hasHighDeductions(lines, concepts)`: more than 20 % besides what the law orders (LCT art. 133).
 - `costGroups(lines)`: the receipt's summary. With the net, it is the whole cost.
@@ -38,14 +39,15 @@ rounded lines and is never rounded again.
   is paid), `commerceTasks` (what it pays for some tasks), `commerceDues` and `commerceDueValues` (deductions and contributions).
   A new pay scale is more `DatedValue`s. Another agreement is another set of files.
 - `CountingChoices` (`commerceChoices`): where law and agreement leave room. `proposedChoices` is a proposal **nobody confirmed**:
-  the caller has to have it confirmed, and give the same one to `paidConcepts`, `dueConcepts` and `facts.partialMonth`.
+  the caller has to have it confirmed, and give the same one to `paidConcepts`, `dueConcepts` and `facts.partialMonth`. None has a
+  default: what is forgotten does not compile.
 - `SpecialTasks`: a null is a question nobody answered, and the month has no lines until someone does.
 - `employerProposals`: what comes proposed for a business; what has no proposal is missing until someone fills it in.
 
-- `renderPayslip(sheet, options)` (`server/`): the receipt as a PDF, one A4 sheet for each copy. `PayslipSheet` brings the texts ready
-  to read and the amounts in cents. The same data and hour give the same file. Nothing is cut: long texts get smaller or go
-  in two lines, and many rows get lower; past what fits it throws a `RangeError`. With a `password` it is encrypted, which only
-  stops a casual reader.
+- `renderPayslip(sheet, options)` (`server/`): the receipt as a PDF, one A4 sheet for each copy, or two when it has many lines.
+  `PayslipSheet` brings the texts ready to read and the amounts in cents. It refuses figures that do not belong together (rows,
+  totals, groups, the net in words) and a net below zero. The same data and hour give the same file. Nothing is cut; past what two
+  sheets hold it throws a `RangeError`. With a `password` it is encrypted, which only stops a casual reader.
 - `checkLogo(bytes)` (`server/`): null when it is a PNG of up to 600 px and 300 KB, whole and with the pixels it declares; if
   not, what is wrong. Call it before keeping a logo: `renderPayslip` does not look.
 

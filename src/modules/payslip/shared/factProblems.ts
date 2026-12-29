@@ -1,13 +1,12 @@
 // RF-RS-65 RNF-30: the facts that cannot be true, before working anything out: each says why, instead of a receipt nobody should
 // see or a failure.
-import { daysWorked } from "./daysWorked";
+import { dayOf, daysWorked, lastDayOf } from "./daysWorked";
 import { valuesNeeded } from "./formShares";
 import type { Concept, FactProblem, MonthFacts } from "./monthTypes";
 import { valueAt } from "./valueAt";
 
 // A hundred million pesos: far over any salary, and far under what stops being exact.
 export const greatestCents = 10_000_000_000;
-const minutesInMonth = 31 * 24 * 60;
 
 const isCount = (value: number, most: number): boolean =>
   Number.isSafeInteger(value) && value >= 0 && value <= most;
@@ -27,14 +26,37 @@ const daysOf = ({ month, employment, partialMonth }: MonthFacts): number =>
 const areHours = ({ employment: { hours, fullWeek } }: MonthFacts): boolean =>
   isCount(fullWeek * 2, 96) && isCount(hours * 2, fullWeek * 2) && hours > 0;
 
-const areNews = ({ news }: MonthFacts): boolean =>
-  [news.extraMinutes50, news.extraMinutes100, news.minutesAboveDay].every((minutes) =>
-    isCount(minutes, minutesInMonth),
-  ) && [news.holidays, news.holidaysOff].every((days) => isCount(days, 31));
+// The calendar's days between the first and the last one worked.
+const calendarDays = ({ month, employment }: MonthFacts): number => {
+  const [first, last] = [`${month}-01`, lastDayOf(month)];
+  const { startedOn, leftOn } = employment;
+  const until = leftOn !== null && leftOn < last ? leftOn : last;
+  return dayOf(until) - dayOf(startedOn > first ? startedOn : first) + 1;
+};
 
-// Someone full time has no hours above their day that are not overtime.
-const isAboveDayTrue = ({ news, employment }: MonthFacts): boolean =>
-  news.minutesAboveDay === 0 || employment.hours < employment.fullWeek;
+const areMinutes = (facts: MonthFacts): boolean => {
+  const { extraMinutes50, extraMinutes100, minutesAboveDay } = facts.news;
+  const { hours, fullWeek } = facts.employment;
+  const [days, minutes] = [calendarDays(facts), [extraMinutes50, extraMinutes100, minutesAboveDay]];
+  const most = days * 24 * 60;
+  // Up to the full week, in as many weeks as those days touch: someone full time has none.
+  const mostAboveDay = (fullWeek - hours) * 60 * Math.ceil(days / 7);
+  const sum = minutes.reduce((all, one) => all + one, 0);
+  return (
+    minutes.every((one) => isCount(one, most)) &&
+    sum <= most &&
+    (minutesAboveDay === 0 || minutesAboveDay <= mostAboveDay)
+  );
+};
+
+// A day is worked, a holiday or missed, only one of them.
+const areHolidays = (facts: MonthFacts): boolean => {
+  const { holidays, holidaysOff, absences } = facts.news;
+  const days = calendarDays(facts);
+  const areCounts = [holidays, holidaysOff].every((one) => isCount(one, days));
+  const isAny = holidays + holidaysOff > 0;
+  return areCounts && (!isAny || holidays + holidaysOff + absences <= days);
+};
 
 // The first value a form needs is a rate, a divisor or an amount; the others are always amounts.
 const isFirstTrue = ({ form }: Concept, value: number): boolean => {
@@ -71,7 +93,7 @@ const dayChecks: readonly (readonly [FactProblem, (facts: MonthFacts) => boolean
 const checks: typeof dayChecks = [
   ["hours", areHours],
   ["absences", (facts) => isCount(facts.news.absences, daysOf(facts))],
-  ["news", (facts) => areNews(facts) && isAboveDayTrue(facts)],
+  ["news", (facts) => areMinutes(facts) && areHolidays(facts)],
   ["values", (facts) => facts.concepts.every((concept) => isValueTrue(concept, facts))],
   ["corrections", areCorrections],
 ];

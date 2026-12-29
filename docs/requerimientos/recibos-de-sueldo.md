@@ -53,7 +53,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   [análisis](../analisis/recibos-de-sueldo.md#3-cómo-se-calcula-cada-concepto).
 - **RF-RS-15** `[OK]` **Después:** vacaciones y aguinaldo, en su propia etapa. Hasta entonces rige RF-RS-04.
 - **RF-RS-65** `[OK]` **Datos imposibles:** más faltas que días, cero horas, salida antes del ingreso, una fecha que no existe
-  o una corrección con el signo cambiado no dan un recibo: dice cuál es el problema. Si los descuentos superan lo que cobra, lo avisa.
+  o una corrección con el signo cambiado no dan un recibo: dice cuál es el problema. Si los descuentos superan lo que cobra, lo avisa y no hay recibo.
 - **RF-RS-16** `[OK]` **Cada renglón explica su cuenta** en palabras y muestra base, unidad y monto: «11 % de
   $ 1.505.016,01».
 - **RF-RS-17** `[OK]` **Cuentas exactas:** en centavos enteros; cada renglón se redondea al centavo más cercano (el medio
@@ -108,6 +108,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   | | Si la falta baja también lo no remunerativo y los $ 7.003,68 | Sí; sí |
   | | Horas extra y feriados sobre las sumas no remunerativas | En un renglón aparte, no remunerativo |
   | | Si la asistencia cuenta las extras, los feriados y la diferencia con el convenio | Sí |
+  | | Si el faltante de caja suma a la asistencia | No |
   | | Feriado no trabajado | Se descuenta un día ÷ 30 y se paga uno ÷ 25 |
   | | Media jornada: las horas de más, hasta la jornada completa | Sin recargo, en un renglón aparte |
   | | Si «a cuenta de futuros aumentos» absorbe también los años nuevos de antigüedad | No |
@@ -151,7 +152,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   empleado («Recibí copia fiel de este recibo»). Más la fecha de pago y la del último depósito de aportes, con su
   período y banco.
 - **RF-RS-34** `[SI]` **PDF en A4, igual siempre y en todos los dispositivos,** con logo, letra incluida y acentos. Una
-  hoja por recibo; al imprimir salen dos (RF-RS-41).
+  hoja por recibo, o dos con el mismo encabezado si tiene muchos renglones; al imprimir salen dos copias (RF-RS-41). Los
+  porcentajes del gráfico suman 100 exacto.
 - **RF-RS-35** `[OK]` Un borrador en PDF dice «Borrador, sin valor» cruzado en la hoja.
 
 ## Mandarlo por correo

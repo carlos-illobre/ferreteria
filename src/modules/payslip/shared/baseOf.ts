@@ -27,7 +27,7 @@ const cutOf = ({ cut }: BaseRules, { facts, valueOf }: BaseTools): number => {
   if (!cut) return 0;
   const { whole } = timeShare(facts, asPaid);
   const days = daysOf(facts) - (cut.isLessAbsences ? facts.news.absences : 0);
-  return shareOf(valueOf(cut.byTime), facts.employment.hours * days, whole) + valueOf(cut.asIs);
+  return shareOf(valueOf(cut.byTime), 2 * facts.employment.hours * days, whole) + valueOf(cut.asIs);
 };
 
 const capOf = ({ cap, isCapByDays }: BaseRules, { facts }: BaseTools): Limit | undefined => {

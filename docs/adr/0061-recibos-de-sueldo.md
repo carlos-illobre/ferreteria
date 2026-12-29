@@ -90,8 +90,10 @@ src/modules/payslip/
   compara con ellos trazo por trazo; un cambio se muestra antes.
 - El modelo lleva versión. Un recibo viejo muestra **su** PDF guardado, no uno nuevo.
 - **Letra Manrope en TTF** dentro del módulo (OFL). En WOFF2 el texto sale invisible en algunos lectores.
-- **Nada se corta:** un texto largo se achica o sigue en otra línea, y con muchos renglones baja su alto. Si ni así entran,
-  se rechaza.
+- **Nada se corta:** un texto largo se achica o sigue en otra línea. Con muchos renglones baja un poco su alto; con más, el
+  recibo sigue en una segunda hoja con el mismo encabezado. Si ni así entran, se rechaza.
+- **Se revisa antes de dibujar:** los renglones suman los totales, los rubros y el neto dan el costo, el texto en letras es el del
+  neto y el neto no es negativo. Si no, no hay PDF.
 - Con la hora fija, dos corridas dan el mismo archivo: así se compara en las pruebas.
 - **Clave del PDF que va por correo:** se cifra al mandarlo, con AES-256 (`pdfVersion: "1.7ext3"`, revisión 5), y se abre con
   el DNI. No se guarda esa versión.

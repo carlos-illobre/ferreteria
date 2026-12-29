@@ -2,13 +2,26 @@
 import { describe, expect, it } from "vitest";
 import { calculate } from "./calculate";
 import { paidValues } from "./commerceConcepts";
-import { categoryOf, centsOf, factsOf } from "./commerceMonth";
+import { categoryOf, centsOf, factsOf, receiptOf } from "./commerceMonth";
 import type { Concept, Values } from "./monthTypes";
 
 describe("calculate: part of a week or of a month", () => {
   it("RF-RS-14: half the hours, half the pay (LCT art. 92 ter); the extra hour costs the same", () => {
     const cents = centsOf({ employment: { hours: 24 }, news: { extraMinutes50: 360, holidays: 1 } });
     expect(cents).toMatchObject({ basic: 66154550, raise: 4000000, extra50: 6772572, holiday: 3010032 });
+  });
+
+  it("RF-RS-14: a week with half an hour more works with any number of days", () => {
+    const week = { hours: 37.5 };
+    // 1.323.091 × 37,5 ÷ 48 × 15 ÷ 30.
+    expect(centsOf({ employment: { ...week, startedOn: "2026-12-16" } }).basic).toBe(51683242);
+    const starts = Array.from({ length: 31 }, (_, at) => `2026-12-${String(at + 1).padStart(2, "0")}`);
+    const askeds = starts.flatMap((startedOn) =>
+      [37.5, 48].flatMap((fullWeek) =>
+        [0, 1].map((absences) => ({ employment: { ...week, fullWeek, startedOn }, news: { absences } })),
+      ),
+    );
+    expect(askeds.filter((asked) => calculate(receiptOf(asked)).lines === null)).toEqual([]);
   });
 
   it("RF-RS-60: the hours up to the full week are paid plain, or with half on top if the accountant says so", () => {

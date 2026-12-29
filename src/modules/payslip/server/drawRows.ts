@@ -1,5 +1,5 @@
-// RF-RS-32: the receipt's tables: what the business pays, the pay and the deductions, and the net. The rows get lower, letter
-// included, when there are more than usual, so it is always one sheet.
+// RF-RS-32: the receipt's tables: what the business pays, the pay and the deductions, and the net. The rows get a little
+// lower, letter included, when there are more than usual; with many, the pay goes on in a second sheet.
 import { formatMoney } from "./formatMoney";
 import type { PayslipSheet, SheetRow } from "./payslipSheet";
 import { inks, sheet, type Pen } from "./pen";
@@ -11,9 +11,11 @@ const edges = [left, left + columns[0], left + columns[0] + columns[1], left + w
 type Row = SheetRow | { title: string };
 
 const usualRow = 11.2;
-const lowestRow = 7;
-// Everything on the sheet but the rows.
+// Under this the letter is too small to read.
+const lowestRow = 9;
+// Everything on the sheet but the rows; on the second sheet, without the first table's own.
 const restOfSheet = 484;
+const restOfSecond = 440;
 
 const firstRows = ({ rows }: PayslipSheet): Row[] => [
   ...rows.employer,
@@ -27,10 +29,15 @@ const secondRows = ({ rows }: PayslipSheet): Row[] => [
   ...rows.deductions.map((row) => ({ ...row, cents: -row.cents })),
 ];
 
-const rowHeightFor = (count: number): number => {
-  const height = Math.min(usualRow, (sheet.bottom - restOfSheet) / count);
-  if (height < lowestRow) throw new RangeError(`${count} lines do not fit in one sheet`);
-  return height;
+const rowHeightFor = (count: number, rest: number): number =>
+  Math.min(usualRow, (sheet.bottom - rest) / count);
+
+// Whether a receipt needs two sheets. Past what two hold there is no receipt.
+export const isTwoSheets = (payslip: PayslipSheet): boolean => {
+  const [first, second] = [firstRows(payslip).length, secondRows(payslip).length];
+  if (rowHeightFor(first + second, restOfSheet) >= lowestRow) return false;
+  if (rowHeightFor(second, restOfSecond) >= lowestRow) return true;
+  throw new RangeError(`${second} lines do not fit in the second sheet`);
 };
 
 const drawTitles = ({ text, box }: Pen, y: number): number => {
@@ -50,7 +57,7 @@ const drawRow = ({ text }: Pen, row: Row, { y, scale }: { y: number; scale: numb
   }
   [row.name, row.unit, formatMoney(row.base), formatMoney(row.cents)].forEach((words, column) => {
     text(words, [Number(edges[column]) + 6, at, Number(columns[column]) - 12], {
-      ...{ size: 7.2 * scale, align: column ? "right" : "left" },
+      ...{ size: 7.2 * scale, align: column ? "right" : "left", isOneLine: true },
       weight: column === 3 ? "semibold" : "regular",
     });
   });
@@ -89,14 +96,29 @@ const drawNet = ({ text, box, bar }: Pen, y: number, { totals, netInWords }: Pay
   return y + 50;
 };
 
-export const drawRows = (pen: Pen, payslip: PayslipSheet, top: number): number => {
+// The three ways a sheet is filled: with everything, or half in each of two. Each answers where it ends.
+const drawFirst = (pen: Pen, payslip: PayslipSheet, { y, height }: { y: number; height: number }): number => {
   const { totals } = payslip;
-  const [first, second] = [firstRows(payslip), secondRows(payslip)];
-  const height = rowHeightFor(first.length + second.length);
-  let y = drawTotal(pen, top, ["COSTO TOTAL EMPLEADOR", totals.cost]);
-  y = drawTable(pen, first, { y, height });
-  y = drawTotal(pen, y, ["SUBTOTAL CONTRIBUCIONES EMPLEADOR", totals.employer]);
-  y = drawTotal(pen, y, ["SUELDO BRUTO", totals.gross]);
-  y = drawTable(pen, second, { y, height });
-  return drawNet(pen, y, payslip);
+  const end = drawTable(pen, firstRows(payslip), {
+    ...{ y: drawTotal(pen, y, ["COSTO TOTAL EMPLEADOR", totals.cost]), height },
+  });
+  return drawTotal(pen, end, ["SUBTOTAL CONTRIBUCIONES EMPLEADOR", totals.employer]);
+};
+const drawSecond = (
+  pen: Pen,
+  payslip: PayslipSheet,
+  { y, height }: { y: number; height: number },
+): number => {
+  const start = drawTotal(pen, y, ["SUELDO BRUTO", payslip.totals.gross]);
+  return drawNet(pen, drawTable(pen, secondRows(payslip), { y: start, height }), payslip);
+};
+
+export const drawCostRows = (pen: Pen, payslip: PayslipSheet, y: number): number =>
+  drawFirst(pen, payslip, { y, height: usualRow });
+export const drawPayRows = (pen: Pen, payslip: PayslipSheet, y: number): number =>
+  drawSecond(pen, payslip, { y, height: rowHeightFor(secondRows(payslip).length, restOfSecond) });
+export const drawAllRows = (pen: Pen, payslip: PayslipSheet, y: number): number => {
+  const count = firstRows(payslip).length + secondRows(payslip).length;
+  const height = rowHeightFor(count, restOfSheet);
+  return drawSecond(pen, payslip, { y: drawFirst(pen, payslip, { y, height }), height });
 };

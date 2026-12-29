@@ -2,10 +2,10 @@
 // leaves is paid up to that day, and the last day of any month closes its 30.
 import type { Employment, Month, MonthFacts } from "./monthTypes";
 
-const lastDayOf = (month: Month): string =>
+export const lastDayOf = (month: Month): string =>
   `${month}-${new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate()}`;
 
-const dayOf = (day: string): number => Number(day.slice(8, 10));
+export const dayOf = (day: string): number => Number(day.slice(8, 10));
 
 type Stay = Pick<Employment, "startedOn" | "leftOn">;
 

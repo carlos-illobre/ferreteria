@@ -1,5 +1,6 @@
 // RF-RS-04 RF-RS-64: what the agreement pays for some tasks (CCT 130/75 arts. 23, 30 and 36). Nobody can tell from the category, so
 // it is asked: without an answer the month has no lines, and with a yes there is a line for it.
+import type { CountingChoices } from "./commerceChoices";
 import { scaleMonths, scaleSource, type Category } from "./commerceScale";
 import type { Concept, Values } from "./monthTypes";
 
@@ -52,14 +53,26 @@ const lines: Record<keyof SpecialTasks, Concept[]> = {
   ],
 };
 
+const cashAttendance: Concept = {
+  ...{ id: "cashAttendance", kind: "nonTaxable", name: "Presentismo - Faltante de caja" },
+  ...{ base: ["cashShortage"], form: { type: "part", whole: 12 }, absencesAllowed: 1 },
+  ...{ isOutsideDues: true, isAboveScale: true },
+};
+
 const isCashier = ({ id }: Category): boolean => id.startsWith("cashier");
 
-export const taskConcepts = (category: Category, tasks: SpecialTasks): Concept[] => {
+export const taskConcepts = (
+  category: Category,
+  tasks: SpecialTasks,
+  choices: CountingChoices,
+): Concept[] => {
   const answered: SpecialTasks = { ...tasks, collectsMoney: isCashier(category) || tasks.collectsMoney };
-  return (["dressesWindows", "drivesFar", "collectsMoney"] as const).flatMap((id) => {
+  const cash = answered.collectsMoney && choices.attendanceCountsCash ? [cashAttendance] : [];
+  const asked = (["dressesWindows", "drivesFar", "collectsMoney"] as const).flatMap((id) => {
     if (answered[id] === null) return [questionLine(id)];
     return answered[id] ? lines[id] : [];
   });
+  return [...asked, ...cash];
 };
 
 // The circular's table of art. 23, December 2026 to May 2027.

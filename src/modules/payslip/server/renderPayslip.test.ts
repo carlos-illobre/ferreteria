@@ -1,5 +1,6 @@
 // RF-RS-07 RF-RS-32 to RF-RS-35 ADR-0061 §5: the receipt's PDF draws exactly what was approved, and still fits when there is more to say.
 import { describe, expect, it, vi } from "vitest";
+import { amountInWords } from "../shared/amountInWords";
 import { approved, issued, streamsOf } from "./payslipFixtures";
 import type { PayslipSheet, SheetRow } from "./payslipSheet";
 import { type PrintOptions, renderPayslip } from "./renderPayslip";
@@ -17,11 +18,35 @@ const lowestText = (pdf: Buffer): number =>
       [...stream.matchAll(/^1 0 0 1 [\d.]+ ([\d.-]+) Tm$/gm)].map((found) => Number(found[1])),
     ),
   );
-const rows = (count: number): SheetRow[] =>
-  Array.from({ length: count }, (_, at) => ({ name: `Concepto ${at}`, unit: "1", base: 100, cents: 100 }));
-const withRows = (count: number): Partial<PayslipSheet> => ({
-  rows: { ...issued.sheet.rows, taxable: rows(count) },
-});
+// Each text that starts a row: how far it is from the next one down, and its size.
+const rowsOf = (stream: string): { y: number; size: number }[] =>
+  [...stream.matchAll(/^1 0 0 1 42 ([\d.]+) Tm\n\/F\d+ ([\d.]+) Tf$/gm)]
+    .map(([, y, size]) => ({ y: Number(y), size: Number(size) }))
+    .toSorted((one, other) => other.y - one.y);
+const overlapsIn = (pdf: Buffer): number =>
+  streamsOf(pdf)
+    .map(rowsOf)
+    .flatMap((all) => all.filter(({ y, size }, at) => at > 0 && Number(all[at - 1]?.y) - y < size)).length;
+
+const rows = (count: number, name: string): SheetRow[] =>
+  Array.from({ length: count }, (_, at) => ({
+    name: `${name} ${at}`,
+    unit: "1",
+    base: 100,
+    cents: 10_000_000,
+  }));
+// The approved receipt with other lines of pay, and its sums as they should be.
+const withRows = (count: number, name = "Concepto"): Partial<PayslipSheet> => {
+  const { totals, rows: usual } = issued.sheet;
+  const taxable = count * 10_000_000;
+  const gross = taxable + totals.nonTaxable;
+  const net = gross - totals.deductions;
+  return {
+    rows: { ...usual, taxable: rows(count, name) },
+    totals: { ...totals, taxable, gross, net, cost: gross + totals.employer },
+    netInWords: net < 0 ? "" : amountInWords(net),
+  };
+};
 
 describe("renderPayslip", () => {
   it.each(approved)(
@@ -74,24 +99,50 @@ describe("renderPayslip", () => {
     expect(sheetsIn(await render({ employee }))).toBe(1);
   });
 
-  it.each([3, 10, 22])(
-    "RF-RS-34: with %d lines of pay it is still one sheet, signatures included",
-    async (count) => {
-      const pdf = await render(withRows(count));
-      expect(sheetsIn(pdf)).toBe(1);
-      expect(lowestText(pdf)).toBeGreaterThan(8);
-    },
-  );
+  it.each([
+    [3, 1],
+    [10, 1],
+    [14, 2],
+    [22, 2],
+    [29, 2],
+  ])("RF-RS-34: %d lines of pay go in %d sheets, no name over another", async (count, sheets) => {
+    const longest = "Presentismo - Recomposición No Remunerativo - Acuerdo Abril 2026";
+    const pdf = await render(withRows(count, longest));
+    expect(sheetsIn(pdf)).toBe(sheets);
+    expect(lowestText(pdf)).toBeGreaterThan(8);
+    expect(overlapsIn(pdf)).toBe(0);
+  });
 
-  it("RF-RS-34: with more lines than anyone could read, it says so", async () => {
+  it("RF-RS-34: with more lines than two sheets hold, it says so", async () => {
     await expect(render(withRows(60))).rejects.toThrow(RangeError);
   });
 
-  it("RF-RS-32: what is held back for someone else goes with the others; groups that miss the cost are refused", async () => {
-    const { totals, groups } = issued.sheet;
+  it("RF-RS-32: what is held back for someone else goes with the others", async () => {
+    const { totals, groups, rows: usual } = issued.sheet;
     const other = { group: "other", fromEmployee: 100_000, fromEmployer: 0 } as const;
-    await render({ groups: [...groups, other], totals: { ...totals, net: totals.net - 100_000 } });
-    await expect(render({ groups: [...groups, other] })).rejects.toThrow("do not add");
+    const net = totals.net - 100_000;
+    const tax = { name: "Impuesto a las Ganancias", unit: "Fijo", base: 100_000, cents: 100_000 };
+    const held = {
+      ...{ groups: [...groups, other], rows: { ...usual, deductions: [...usual.deductions, tax] } },
+      ...{
+        totals: { ...totals, net, deductions: totals.deductions + 100_000 },
+        netInWords: amountInWords(net),
+      },
+    };
+    expect(sheetsIn(await render(held))).toBe(1);
+  });
+
+  it("RF-RS-33: figures that do not belong together, or a net below zero, make no receipt", async () => {
+    const { totals, groups, rows: usual } = issued.sheet;
+    const wrong: [string, Partial<PayslipSheet>][] = [
+      ["totals", { rows: { ...usual, taxable: usual.taxable.slice(1) } }],
+      ["totals", { rows: { ...usual, agreement: [] } }],
+      ["totals", { totals: { ...totals, gross: 1, deductions: 7 } }],
+      ["words", { netInWords: "Un peso con 00/100" }],
+      ["groups", { groups: groups.slice(1) }],
+    ];
+    for (const [reason, changes] of wrong) await expect(render(changes)).rejects.toThrow(reason);
+    await expect(render(withRows(1))).rejects.toThrow("below zero");
   });
 
   it("ADR-0061 §5: with a password nothing can be read without it, and no two files are alike", async () => {

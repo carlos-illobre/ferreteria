@@ -25,11 +25,11 @@ export const asPaid: Measure = { isFullTime: false, isWholeMonth: false, isScale
 const wholeMonth = 30;
 const hundredPercent = 10_000;
 
-// The part of a full week and of a month that is paid.
+// The part of a full week and of a month that is paid. Counted in half-hours, so 37,5 hours are a whole number.
 export const timeShare = ({ month, employment, partialMonth }: MonthFacts, measure: Measure): Share => {
   const { hours, fullWeek } = employment;
   const days = measure.isWholeMonth ? wholeMonth : daysWorked(month, employment, partialMonth);
-  return { part: (measure.isFullTime ? fullWeek : hours) * days, whole: fullWeek * wholeMonth };
+  return { part: 2 * (measure.isFullTime ? fullWeek : hours) * days, whole: 2 * fullWeek * wholeMonth };
 };
 
 const given = (...ids: (ValueId | undefined)[]): ValueId[] => ids.filter((id) => id !== undefined);

@@ -1,11 +1,13 @@
-// RF-RS-32 to RF-RS-35 ADR-0061 §5: a receipt as a PDF, one A4 sheet for each copy. With the same data and hour, the same file;
+// RF-RS-32 to RF-RS-35 ADR-0061 §5: a receipt as a PDF, one A4 sheet for each copy, two when it has many lines. With the same data and hour, the same file;
 // with a password it changes every time, and only stops a casual reader.
 import { randomBytes } from "node:crypto";
 import PDFDocument from "pdfkit";
+import { checkSheet } from "./checkSheet";
 import { drawCost } from "./drawCost";
 import { drawFoot } from "./drawFoot";
 import { drawHeading } from "./drawHeading";
-import { drawRows } from "./drawRows";
+import { drawAllRows, drawCostRows, drawPayRows, isTwoSheets } from "./drawRows";
+import { drawStamp } from "./drawStamp";
 import { payslipFonts } from "./payslipFonts";
 import type { PayslipSheet } from "./payslipSheet";
 import { createPen, type Pen } from "./pen";
@@ -43,18 +45,36 @@ const createDocument = (
   return doc;
 };
 
-const drawSheet = (
-  pen: Pen,
+// One copy: its only sheet, or two with the same heading, the second one with the pay, the net and the signatures.
+const drawCopy = (
+  doc: PDFKit.PDFDocument,
   payslip: PayslipSheet,
-  { copy, logo, stamp }: PrintOptions & { copy: string },
+  asked: PrintOptions & { copy: string },
 ): void => {
-  const rowsFrom = drawHeading(pen, payslip, { logo, copy });
-  const costFrom = drawRows(pen, payslip, rowsFrom);
-  drawFoot(pen, drawCost(pen, payslip, costFrom), { business: payslip.business, stamp });
+  const { logo, stamp } = asked;
+  const drawSheet = (copy: string, drawBody: (pen: Pen, top: number) => void): void => {
+    const pen = createPen(doc.addPage());
+    drawBody(pen, drawHeading(pen, payslip, { logo, copy }));
+    drawStamp(pen, stamp);
+  };
+  const drawEnd = (pen: Pen, top: number): void => {
+    drawFoot(pen, drawCost(pen, payslip, top), payslip);
+  };
+  if (!isTwoSheets(payslip)) {
+    drawSheet(asked.copy, (pen, top) => {
+      drawEnd(pen, drawAllRows(pen, payslip, top));
+    });
+    return;
+  }
+  drawSheet(`${asked.copy} · Hoja 1 de 2`, (pen, top) => drawCostRows(pen, payslip, top));
+  drawSheet(`${asked.copy} · Hoja 2 de 2`, (pen, top) => {
+    drawEnd(pen, drawPayRows(pen, payslip, top));
+  });
 };
 
 export const renderPayslip = (payslip: PayslipSheet, options: PrintOptions): Promise<Buffer> =>
   new Promise((resolve, reject) => {
+    checkSheet(payslip);
     const doc = createDocument(payslip, options);
     const chunks: Buffer[] = [];
     doc.on("data", (chunk: Buffer) => chunks.push(chunk));
@@ -62,6 +82,6 @@ export const renderPayslip = (payslip: PayslipSheet, options: PrintOptions): Pro
       resolve(Buffer.concat(chunks));
     });
     doc.on("error", reject);
-    for (const copy of options.copies) drawSheet(createPen(doc.addPage()), payslip, { ...options, copy });
+    for (const copy of options.copies) drawCopy(doc, payslip, { ...options, copy });
     doc.end();
   });

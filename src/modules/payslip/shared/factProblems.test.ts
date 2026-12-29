@@ -28,6 +28,17 @@ describe("facts that cannot be true", () => {
     ["news", { news: { extraMinutes100: 50_000 } }],
     ["news", { news: { holidays: 32 } }],
     ["news", { news: { minutesAboveDay: 60 } }],
+    ["news", { news: { holidays: 16, holidaysOff: 16 } }],
+    ["news", { news: { holidays: 2, holidaysOff: 1, absences: 29 } }],
+    ["news", { employment: { startedOn: "2026-12-31" }, news: { holidaysOff: 2 } }],
+    [
+      "news",
+      { employment: { startedOn: "2026-12-31" }, news: { extraMinutes50: 1000, extraMinutes100: 500 } },
+    ],
+    ["news", { month: "2027-02", news: { extraMinutes50: 40_321 } }],
+    ["news", { employment: { leftOn: "2026-12-02" }, news: { holidays: 3 } }],
+    // Five weeks at most, of 24 hours up to the 48.
+    ["news", { employment: { hours: 24 }, news: { minutesAboveDay: 7_201 } }],
     ["values", { values: { basic: inventedValue(-100) } }],
     ["values", { values: { basic: inventedValue(10_000_000_001) } }],
     ["values", { values: { hoursInMonth: inventedValue(0) } }],
@@ -54,8 +65,10 @@ describe("facts that cannot be true", () => {
       { news: { absences: 30 } },
       { employment: { startedOn: "2026-12-31" }, news: { absences: 1 } },
       { corrections: { union: 0 } },
+      { employment: { startedOn: "2026-12-31" }, news: { holidays: 1 } },
+      { news: { holidays: 1, absences: 30 } },
     ];
-    expect(edges.map(problemsOf)).toEqual([null, null, null, null]);
+    expect(edges.map(problemsOf)).toEqual(edges.map(() => null));
   });
 
   it("RF-RS-65: a net under zero is said", () => {

@@ -141,6 +141,7 @@ describe("what the business fills in", () => {
   it("RF-RS-62: INACAP is another amount every month", () => {
     const amounts = ["2026-12", "2027-01", "2027-02"].map((at) => lineOf("training", { month: at })?.cents);
     expect(amounts).toEqual([639111, 649111, 659111]);
+    expect(lineOf("training")?.source).toContain("inacap");
   });
 
   it.each([0, -3, 1.5, Number.NaN])(

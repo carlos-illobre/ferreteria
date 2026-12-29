@@ -2,7 +2,7 @@
 // (docs/analisis/recibos-de-sueldo.md §3). Health and dues are also worked out on what pays no contributions; pension and PAMI
 // are not (agreement of March 2026). Every rate and amount is a value with its months and source
 // (commerceDueValues.ts).
-import { type CountingChoices, proposedChoices } from "./commerceChoices";
+import type { CountingChoices } from "./commerceChoices";
 import type { BaseRules, Concept, CostGroup } from "./monthTypes";
 import type { LineKind } from "./types";
 
@@ -104,10 +104,7 @@ const paidOnTopOf = (choices: CountingChoices): Due[] => [
 ];
 
 // The deductions and the contributions on top of what is paid, whatever its concepts are.
-export const dueConcepts = (
-  paid: readonly Concept[],
-  choices: CountingChoices = proposedChoices,
-): Concept[] => {
+export const dueConcepts = (paid: readonly Concept[], choices: CountingChoices): Concept[] => {
   const counted = paid.filter(({ isOutsideDues }) => !isOutsideDues);
   const taxable = counted.filter(({ kind }) => kind === "taxable").map(({ id }) => id);
   const gross = counted.map(({ id }) => id);
