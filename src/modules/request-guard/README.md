@@ -94,7 +94,7 @@ The codes and their statuses:
 4. **Glue:** one file of the host builds the four configurable pieces:
    ```ts
    export const answerError = createAnswerError({ refusalOf, onAnswered });
-   export const apiVersionCheck = createApiVersionCheck({ current: apiVersion });
+   export const apiVersionCheck = createApiVersionCheck({ current: apiVersion, isExempt: () => false });
    export const bodyLimit = createBodyLimit({ standardBytes: 100 * 1024, fileTypes, mayUpload: hasSession });
    export const idempotency = createIdempotency({
      dbOf: (c) => c.var.db,

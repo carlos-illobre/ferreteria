@@ -9,13 +9,10 @@ import { ApiError } from "./apiError";
 export interface ApiVersionSetup {
   current: number;
   // A path served to every version.
-  isExempt?: (path: string) => boolean;
+  isExempt: (path: string) => boolean;
 }
 
-export const createApiVersionCheck = ({
-  current,
-  isExempt = () => false,
-}: ApiVersionSetup): MiddlewareHandler => {
+export const createApiVersionCheck = ({ current, isExempt }: ApiVersionSetup): MiddlewareHandler => {
   const accepted = new Set([String(current), String(current - 1)]);
   return createMiddleware(async (c, next) => {
     const version = c.req.header(apiVersionHeader);
