@@ -1,0 +1,1 @@
+import{Ki as e,da as t,ga as n,ma as r,ua as i}from"./index--AYZ-oDW.js";var a=({name:a,children:o})=>{let[s,c]=t(null);return i(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&n(e(r,{children:o}),s)};export{a as t};
