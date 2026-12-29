@@ -1,0 +1,1 @@
+import{Bi as e,Fi as t,Pi as n,Ri as r,si as i}from"./index-C2LDZv10.js";var a=({name:a,children:o})=>{let[s,c]=t(null);return n(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&e(i(r,{children:o}),s)};export{a as t};
