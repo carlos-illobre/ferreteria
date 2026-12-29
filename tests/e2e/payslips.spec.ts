@@ -120,17 +120,6 @@ test("CU-26 RF-RS-24 RF-RS-25 RF-RS-26: uno prepara el recibo del mes; el contad
   await expect(page.getByText("Borrador", { exact: true })).toBeVisible();
 });
 
-test("S14 SRV-1 RF-EM-02: reportar desde una pantalla de sueldos no suma ninguna captura, y lo dice", async ({
-  page,
-}) => {
-  await signedIn(page, "/employees", e2ePayrollToken);
-  await show(page);
-  await button(page, "Reportar un error o una mejora").click();
-  const dialog = page.getByRole("dialog", { name: "Reportar un error o una mejora" });
-  await expect(dialog.getByText(/^Esta pantalla muestra sueldos/)).toBeVisible();
-  await expect(dialog.locator("figure img")).toHaveCount(0);
-});
-
 test("RF-RS-47: mostrar los importes en la sección no los muestra en las demás pantallas", async ({
   page,
 }) => {

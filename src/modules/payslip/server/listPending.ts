@@ -4,7 +4,7 @@ import type { Month, MonthNews } from "../shared/monthTypes";
 import type { OwnedDatum } from "../shared/payrollViews";
 import { type OwnerKind, settings } from "../shared/settings";
 import { lastVersion } from "../shared/lastVersion";
-import { type AskedMonth, settleMonth } from "../shared/settleMonth";
+import { settleWritten, type WrittenMonth } from "../shared/writtenFor";
 import { employedIn } from "./employedIn";
 import { firstOpenOf } from "./openMonths";
 import { readRecord } from "./readRecord";
@@ -29,7 +29,7 @@ interface Person {
   business_id: string;
   month: Month;
   // What is written in their receipt of the month, if it is the one asked for: it may need more than a month without news.
-  written?: Omit<AskedMonth, "month"> | undefined;
+  written?: Omit<WrittenMonth, "month"> | undefined;
 }
 
 // The month in which each one is asked for: the first they have no receipt of; whoever left before it needs nothing. today: the month
@@ -53,10 +53,15 @@ const inOne = async (db: Kysely<PayslipTables>, month: Month): Promise<Person[]>
 };
 
 const lackedBy = async (db: Kysely<PayslipTables>, person: Person): Promise<OwnedDatum[]> => {
-  const { id, business_id: business, month, written = { news: noNews } } = person;
+  const {
+    id,
+    business_id: business,
+    month,
+    written = { news: noNews, amounts: {}, writtenFor: null },
+  } = person;
   const owners: Record<OwnerKind, string> = { employee: id, business, agreement: agreementId };
   const record = await readRecord(db, id);
-  return settleMonth(record, { month, ...written }).pending.map((datum) => {
+  return settleWritten(record, { month, ...written }).pending.map((datum) => {
     const { setting } = datum;
     const isScale = setting === "scale";
     const written = isScale ? record.scales : record.rows.filter((row) => row.setting === setting);

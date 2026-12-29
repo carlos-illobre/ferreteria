@@ -3773,11 +3773,13 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 - **Pruebas:** el PDF mandado abre con el DNI y no sin él; dos recibos no comparten la clave de dueño; ningún texto promete más de
   lo que la clave frena.
 
-**S15 · Auditoría de seguridad del correo** (Constitución 2.4.4) — S · pendiente
+**S15 · Auditoría de seguridad del correo** (Constitución 2.4.4) — S · hecha
 - **Depende de:** RS12.
 - **Lee:** ADR-0062, CU-28 y el código de CR1 a CR3 y RS12.
 - **Cómo:** servidor (la llave, la vuelta de Google, encabezados, el tope, a quién se puede mandar, los ambientes) y pantallas,
   como en S14. **Listo cuando:** igual que S14.
+- **Cerrada con:** Privacidad dice que el recibo mandado queda en «Enviados» del Gmail del negocio y que lo puede abrir quien entra a esa
+  casilla (la fecha del texto cambia al abrir la sección, S14); la lista nunca dice «No salió» de un recibo que puede haber salido.
 
 #### Etapa 3 — Vacaciones y aguinaldo
 

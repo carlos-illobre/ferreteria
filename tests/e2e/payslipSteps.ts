@@ -7,9 +7,14 @@ const button = (page: Page | Locator, name: string | RegExp): Locator =>
   page.getByRole("button", { name, exact: typeof name === "string" });
 const show = (page: Page): Promise<void> => button(page, "Mostrar los importes").click();
 
+// A window puts the cursor in its first field a moment after it opens: what is typed before may land there.
+const focused = (page: Page, label: string | RegExp): Promise<void> =>
+  expect(page.getByRole("dialog").getByLabel(label)).toBeFocused();
+
 const addBusiness = async (page: Page): Promise<void> => {
   await signedIn(page, "/business", e2ePayrollToken);
   await button(page, "Agregar el comercio").click();
+  await focused(page, /^Nombre de fantasía/);
   await page.getByLabel("Razón social").fill("Comercio de Prueba S.R.L.");
   await page.getByLabel("CUIT").fill("30000000015");
   await page.getByLabel("Domicilio").fill("Calle Inventada 123");
@@ -21,6 +26,7 @@ const addBusiness = async (page: Page): Promise<void> => {
 const addEmployee = async (page: Page): Promise<void> => {
   await page.getByRole("tab", { name: "Empleados" }).click();
   await button(page, "Agregar un empleado").click();
+  await focused(page, "Apellido");
   await page.getByLabel("Apellido").fill("Ejemplo");
   await page.getByLabel("Nombre", { exact: true }).fill("Ana");
   await page.getByLabel("CUIL").fill("27-00000001-4");

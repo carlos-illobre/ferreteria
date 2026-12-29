@@ -29,7 +29,7 @@ export type AgreedExtra =
     }
   | { extra: null; missing: ValueId[]; problems: FactProblem[] };
 
-const noNews: MonthNews = {
+export const noNews: MonthNews = {
   ...{
     absences: 0,
     extraMinutes50: 0,

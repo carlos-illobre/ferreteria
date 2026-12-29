@@ -53,7 +53,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   [análisis](../analisis/recibos-de-sueldo.md#3-cómo-se-calcula-cada-concepto).
 - **RF-RS-15** `[OK]` **Después:** vacaciones y aguinaldo, en su propia etapa. Hasta entonces rige RF-RS-04: «Aguinaldo» se pide en
   junio y en diciembre; «Vacaciones», cuando el mes dice que hubo días, y otra vez si los días cambian; la liquidación final, en el mes
-  de la salida y en dos importes: lo que paga aportes y lo que no (Ley 24.241, arts. 6 y 7).
+  de la salida y en dos importes: lo que paga aportes y lo que no (Ley 24.241, arts. 6 y 7). Los tres se piden otra vez, también un
+  «No corresponde», si cambia el ingreso, la salida o el sueldo de un mes común.
   - `[SI]` **El contador escribe el importe bruto y la aplicación calcula lo demás:** lo que paga aportes entra en las mismas bases que el
     sueldo, con sus descuentos y sus contribuciones, y cada renglón se corrige como cualquier otro.
   - `[OK]` **El aguinaldo tiene topes propios,** también el que va dentro de la liquidación final: la mitad de los del mes, en proporción
@@ -67,7 +68,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-17** `[OK]` **Cuentas exactas:** en centavos enteros; cada renglón se redondea al centavo más cercano (el medio
   centavo, para arriba) y los totales suman los renglones ya redondeados.
 - **RF-RS-18** `[OK]` **Aviso de Ganancias:** si el sueldo llega al importe que carga el contador, agrega el renglón
-  «Impuesto a las Ganancias: lo pone el contador» (RF-RS-04).
+  «Impuesto a las Ganancias: lo pone el contador» (RF-RS-04). El importe se pide otra vez, aunque el sueldo quede por debajo, si cambia lo
+  que cobra en el mes: el sueldo, las novedades, otro importe o un renglón corregido; o si cambian el ingreso o la salida.
 - **RF-RS-19** `[OK]` **Aviso de descuentos altos:** si los descuentos que no son de ley pasan el 20 %, lo dice (LCT,
   art. 133).
 - **RF-RS-56** `[SI]` **La categoría se elige de la lista del convenio,** nunca se escribe. `[OK]` Están todos los grupos
@@ -241,7 +243,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-51** `[OK]` **Se guardan al menos 10 años.** Ninguna pantalla borra un emitido. Un borrador y un empleado sin
   recibos emitidos se borran.
 - **RF-RS-52** `[OK]` **Privacidad** (RF-US-13) lo cuenta: qué datos del empleado se guardan, para qué, quién los ve, que
-  Google los transporta si se mandan por correo, y que no se borran antes de los 10 años.
+  Google los transporta si se mandan por correo y que quedan en «Enviados» de ese Gmail, donde los puede abrir quien entra
+  a esa casilla, y que no se borran antes de los 10 años.
 - **RF-RS-53** `[OK]` **Lo único que sale por Reportes o Costos fijos es lo que se anota ahí a mano:** Recibos no escribe
   en Costos fijos ni en Caja. Pagar el sueldo se anota en Costos fijos, categoría «Sueldos», como hoy.
 
