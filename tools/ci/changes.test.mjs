@@ -4,11 +4,11 @@
 // node --test tools/ci/changes.test.mjs (pnpm checks).
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { after, describe, test } from "node:test";
+import { describe, test } from "node:test";
 import { changes, classify, inImageOf, isDocsOnly } from "./changes.mjs";
+import { tempFolder } from "../tempFolder.ts";
 
 const dockerignore = readFileSync(new URL("../../.dockerignore", import.meta.url), "utf8");
 const inImage = inImageOf(dockerignore);
@@ -159,8 +159,7 @@ describe("classify", () => {
 });
 
 describe("changes over git", () => {
-  const dir = mkdtempSync(join(tmpdir(), "changes-"));
-  after(() => rmSync(dir, { recursive: true, force: true }));
+  const dir = tempFolder();
   const env = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
   const git = (...args) =>
     execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], {
@@ -254,8 +253,7 @@ describe("changes over git", () => {
 // docs-only.sh as the workflows run it, in a throwaway repository with a stand-in main-image-commit.sh that prints
 // the commit of the published image (IMAGE_COMMIT; empty: not readable, as without cosign).
 describe("docs-only.sh", () => {
-  const dir = mkdtempSync(join(tmpdir(), "docs-only-"));
-  after(() => rmSync(dir, { recursive: true, force: true }));
+  const dir = tempFolder();
   const env = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
   const git = (...args) =>
     execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], {

@@ -1,20 +1,20 @@
 // RF-CF-14, ADR-0048 §2, §8 and §12 (S2, the backups' security audit): `preparar`, `preparar-archivo` and `probar`
 // refuse a copy whose .json says another app or environment though its name is this server's, a copy that is not
 // the one backup_run knows, a copy past its size, and any of them without the copies' free space; and leave nothing.
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { leftovers, type CopyBench } from "./copyFixtures";
 import type { FakeDriveFile } from "./drive/fakeDriveFiles";
 import { before, downloads, filesOf, readyFile, restoreWith } from "./restoreFixtures";
 import { benchWithCopies, editManifest, fileNamed, swapInDrive } from "./restoreTestFixtures";
+import { tempFolder } from "@backend/app/tempFolder";
 
 const dailyName = "ferrebress-pruebas-2026-12-20T0600Z-manual.db.gz";
 
 // The copy's two files, as the owner brings them by hand.
 const broughtByHand = (bench: CopyBench): string => {
-  const folder = mkdtempSync(join(tmpdir(), "ferrebress-brought-"));
+  const folder = tempFolder();
   const [gz] = fileNamed(bench, ".db.gz") as [FakeDriveFile];
   const [manifest] = fileNamed(bench, ".json") as [FakeDriveFile];
   writeFileSync(join(folder, dailyName), gz.bytes);

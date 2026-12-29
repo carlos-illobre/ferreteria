@@ -2,14 +2,14 @@
 // hand (`probar-archivo` and `preparar-archivo`): production and tests only their own, preproduction only
 // production's; a production copy in tests is refused always. And preproduction, without Drive, sends whatever needs it
 // to `bajar` in production.
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { leftovers, type CopyBench } from "./copyFixtures";
 import type { FakeDriveFile } from "./drive/fakeDriveFiles";
 import { before, downloads, filesOf, readyFile, restoreWith } from "./restoreFixtures";
 import { benchWithCopies, broughtManifest, fileNamed } from "./restoreTestFixtures";
+import { tempFolder } from "@backend/app/tempFolder";
 
 const at = "2026-12-20T0600Z-manual";
 
@@ -18,7 +18,7 @@ const broughtAs = async (
   bench: CopyBench,
   { app, environment }: { app: string; environment: string },
 ): Promise<string> => {
-  const folder = mkdtempSync(join(tmpdir(), "ferrebress-brought-"));
+  const folder = tempFolder();
   const [gz] = fileNamed(bench, ".db.gz") as [FakeDriveFile];
   const manifest = await broughtManifest(bench, { app, environment });
   const name = `${app}-${environment}-${at}`;
