@@ -1,0 +1,1 @@
+import{Lr as e}from"./index-BIJdlVIp.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
