@@ -1,6 +1,6 @@
 // CU-26 Recibos de sueldo (/employees, /employee/:id, /business, /pay-scale, /pay-missing): the approved look of the data screens and
 // their windows. The amounts open hidden (RF-RS-47): each test shows them, but the one that looks at that.
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { isPhone } from "./isPhone";
 import { open } from "./open";
 import { payslipSteps } from "./payslipSteps";
@@ -34,6 +34,8 @@ test("a new employee", async ({ page }) => {
 test("a CUIL that does not exist", async ({ page }) => {
   await openShown(page, "/employees", { ready: "Ana Ejemplo" });
   await button(page, isPhone() ? "Agregar" : "Agregar un empleado");
+  // The window puts the cursor there a moment after it opens: what is typed before would land in it.
+  await expect(page.getByLabel("Apellido")).toBeFocused();
   await page.getByLabel("CUIL").fill("27-00000004-8");
   await write(page, "Ingresó el", "31/02/2026");
   await shot(page, "payslips-employee-mistyped");
