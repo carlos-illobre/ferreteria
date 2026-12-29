@@ -137,11 +137,24 @@ describe("what is not sent", () => {
     expect((await mailing.app.request(`/api/payslips/receipt/${mailing.id}/pdf`)).status).toBe(200);
   });
 
-  it("RF-RS-42: outside production Google is not asked, and it says so", async () => {
+  it("RF-RS-42: the test installation sends it to the employee's address, saying it is a test receipt", async () => {
     const mailing = await issuedToMail({}, "pruebas");
-    await mailAccount.forget(mailing.app.filesDir, madeUpAccount.refreshToken);
-    expect((await mailing.read()).mail?.isReady).toBe(true);
-    expect(await (await mailing.send()).json()).toMatchObject({ state: "notSent" });
-    expect(mailing.gmail.asked).toEqual([]);
+    const { subject, text } = (await mailing.read()).mail as ReceiptMail;
+    expect(subject).toMatch(/^\[Prueba\] Tu recibo de sueldo de diciembre de 2026 · /);
+    expect(text).toMatch(/^Este es un recibo de prueba: no tiene validez\.\n\nTe mandamos tu recibo/);
+    expect(await (await mailing.send()).json()).toMatchObject({ state: "sent" });
+    const { headers, parts } = readMessage(String(mailing.gmail.messages[0]));
+    expect(headers).toMatchObject({ To: mailTo, Subject: subject });
+    expect(parts[0]?.body.toString()).toBe(text.replace(/\n/g, "\r\n"));
   });
+
+  it.each(["preproduccion", "", "Pruebas"])(
+    "RF-RS-42: with the environment %j Google is not asked, and it says so",
+    async (environment) => {
+      const mailing = await issuedToMail({}, environment);
+      expect((await mailing.read()).mail?.isReady).toBe(true);
+      expect(await (await mailing.send()).json()).toMatchObject({ state: "notSent" });
+      expect(mailing.gmail.asked).toEqual([]);
+    },
+  );
 });

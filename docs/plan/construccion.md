@@ -3637,7 +3637,8 @@ graph LR
   RS4 --> RS6 --> RS7 --> RS8 --> RS9 --> RS10 --> RS11 --> S14
   RS1 --> RS5 --> RS8
   S14 --> RS12
-  CR1 --> CR2 --> CR3 --> RS12 --> S15
+  CR2 --> CR3 --> RS12 --> S15
+  CR3 --> CR1
   S14 --> RS13
 ```
 
@@ -3747,18 +3748,16 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 
 #### Etapa 2 — El correo
 
-**CR1 · La sonda** (ADR-0062 §7) — S · en curso
-- **Depende de:** — (del responsable: A17).
-- **Dueña de:** `tools/mail-probe/` y sus resultados en `docs/analisis/`.
-- **La sonda está hecha;** falta correrla con el Gmail del negocio (A17, [paso a paso](../../tools/mail-probe/README.md)) y escribir los resultados.
-- **Listo cuando:** se sabe si el modo personal sirve, si solo se puede enviar, si el permiso dura más de 7 días y qué pasa al
-  cambiar la contraseña y al revocar; y que ni el ingreso ni las copias se enteran.
+**CR1 · Comprobar el permiso de Google** (ADR-0062 §7) — S · en curso
+- **Depende de:** CR3 (del responsable: A17).
+- **Cómo:** el responsable conecta la instalación de pruebas (A17), que manda de verdad.
+- **Listo cuando:** el recibo de prueba llega, y más de 7 días después «Probar» sigue mandando. No frena nada.
 
 **CR2 · El módulo de correo** (RF-CR-02, RF-CR-03, RF-CR-06 a RF-CR-12; ADR-0062 §1, §3 a §5) — M · hecha
-- **Depende de:** CR1.
+- **Depende de:** —
 - **Dueña de:** `src/modules/mailer/` con su README, su tabla y su tope.
 - **Pruebas:** con un Gmail de mentira: contesta, rechaza, tarda, corta; encabezados metidos en un nombre; dos toques; reinicio
-  en el medio; **fuera de producción, ningún pedido a Google**, tampoco sin saber el ambiente.
+  en el medio; **salvo en producción y en pruebas, ningún pedido a Google**, tampoco sin saber el ambiente.
 
 **CR3 · Conectar el Gmail del negocio** (RF-CR-01, RF-CR-04, RF-CR-05, RF-CR-13, RF-CR-14; ADR-0062 §2 y §6) — M · hecha
 - **Depende de:** CR2.
@@ -3816,7 +3815,7 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 | A14 | En Roles, dar «Ver procesos», «Cambiar procesos» y «Borrar procesos» a los roles que correspondan: ningún rol los tiene al empezar (RF-PN-12, RF-US-32) | W9 (en el servidor; no frena nada) |
 | A15 | Cuando exista el servidor de producción ([guía, «Preproducción»](../../deploy/oracle/README.md)): crear el subdominio de preproducción; un proyecto de Google Cloud propio con su cliente del ingreso publicado, la vuelta `https://<subdominio de preproducción>/api/login/google/callback` y **sin** «Google Drive API»; en la máquina de producción, un segundo clon y el instalador con `--ambiente preproduccion --commit <el commit de producción>`; cargar en su `env` el cliente, `OWNER_EMAIL` y `CONTACT_EMAIL`; traer la primera copia de producción con `bajar` y `desde-archivo` | Y2 (en el servidor; no frena nada) |
 | A16 | Al lanzar producción: cambiar `majorVersion` de `0` a `1` en `src/shared/app-version.ts`, así las páginas dicen `v1.<número>` (RF-GE-12, ADR-0041 §6) | El lanzamiento de producción |
-| A17 | Crear el Gmail del negocio, con la verificación en dos pasos, y con esa cuenta un proyecto de Google Cloud en modo personal **por instalación** ([paso a paso](../../tools/mail-probe/README.md)); correr la sonda hasta `terminar`; recién después, cargar sus dos claves en «Claves de servicios» y conectar (CU-28) | CR1 |
+| A17 | Crear el Gmail del negocio, con la verificación en dos pasos, y con esa cuenta un proyecto de Google Cloud en modo personal **por instalación** ([paso a paso](../casos-de-uso/CU-28-correo-del-negocio.md#paso-a-paso-en-google)); cargar sus dos claves en «Claves de servicios» y conectar, primero en pruebas; más de 7 días después, tocar «Probar» ahí | CR1 |
 | A18 | Repasar con el contador la lista del [análisis](../analisis/recibos-de-sueldo.md) (§2 y lo marcado «contador»); que el contador apruebe los casos de referencia | El primer recibo verdadero (no frena la construcción) |
 | A19 | En Roles, armar el rol «Contador» con «Revisar sueldos» y dar los otros dos permisos a quien elija; autorizar el correo del contador (RF-RS-45) | S14 cerrada |
 

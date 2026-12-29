@@ -35,8 +35,9 @@ conectado para las copias, con otra cuenta (RF-CF-08). Opciones y límites, con 
      ajustes, y el secreto, en «Claves de servicios».
    - **Un proyecto de Google por instalación:** al devolver un permiso, Google corta todos los de esa cuenta en ese proyecto. Con uno compartido,
      desconectar en pruebas cortaría el correo de producción.
-   - **Solo producción devuelve permisos a Google** (al desconectar, o si no se queda con el que recibió). Las demás solo olvidan su llave: si alguien las conectó con el
-     proyecto de producción, no la cortan.
+   - **Solo producción devuelve permisos a Google** (al desconectar, o si no se queda con el que recibió). Pruebas también manda, pero solo olvida
+     su llave: la aplicación no puede saber si alguien la conectó por error con el proyecto de producción, y devolver el permiso cortaría su
+     correo. El acceso que queda en la cuenta de Google no sirve sin la llave, y se saca desde esa cuenta.
    - Las dos claves se cargan juntas y se prueban antes de guardar (ADR-0049 §3.5). Con la casilla conectada no se cambian: el
      permiso solo sirve con las claves con las que se dio.
    - El correo conectado se muestra: hay que saber desde dónde sale. No da ningún rol, y **una cuenta que entra a Ferrebress no se acepta**
@@ -52,15 +53,19 @@ conectado para las copias, con otra cuenta (RF-CF-08). Opciones y límites, con 
 
    Al arrancar, lo que quedó en `sending` pasa a `unknown`; también lo que lleva así más de lo que puede durar un envío. `Idempotency-Key` hace que dos
    toques manden uno, y mientras uno del mismo uso y la misma cosa está saliendo no sale otro.
-4. **Solo producción manda.** El ambiente viene del Quadlet, no de `env` (ADR-0048 §2). Cualquier otro valor, o ninguno,
-   guarda `notSent` y **no arma ningún pedido a Google**. El control está dentro de `sendMail`, no en quien lo llama.
+4. **Mandan producción y pruebas, instaladas en un servidor.** El ambiente y el socket (`LISTEN_SOCKET`) los pone el Quadlet, no `env` (ADR-0048 §2);
+   el desarrollo y las pruebas automáticas dicen «pruebas», pero escuchan en un puerto. Preproducción (tiene direcciones de personas verdaderas),
+   cualquier otro valor, o ninguno, guarda `notSent` y **no arma ningún pedido a Google**. El control está dentro de `sendMail`, no en quien lo
+   llama.
+   - Fuera de producción el asunto empieza con «[Prueba] » y la primera línea es la de cada uso (`testLine`); en los recibos, «Este es un recibo de
+     prueba: no tiene validez.» Lo que se muestra antes de mandar es lo que sale.
 5. **Texto hostil:** nombres y direcciones pasan por el esquema (una dirección, sin saltos de línea) y los encabezados se
    codifican. Un destinatario por mensaje.
 6. **Registro:** la fila guarda uso, id de lo que se mandó, dirección, asunto, nombre del adjunto, quién y estado. Dirección y
    asunto son `personal` en Actividad. La tabla va en las copias; la llave, no.
-7. **Antes de construir, una sonda** con un Gmail inventado: modo personal con `gmail.send`, que el permiso no venza a los 7
-   días, qué pasa al cambiar la contraseña y al revocar. Si el modo personal no sirve, el proyecto se publica sin verificar
-   y quien conecta ve la advertencia de Google una vez.
+7. **Google se comprueba conectando pruebas de verdad:** que el modo personal sirva con `gmail.send` y que el permiso dure más de 7 días. Si Google lo
+   corta, la anomalía `mailCut` lo dice. Si el modo personal no sirve, el proyecto se publica sin verificar y quien conecta ve la advertencia de
+   Google una vez.
 
 ## Justificación
 - **Seguridad:** la llave más chica posible, separada de las copias y del ingreso.

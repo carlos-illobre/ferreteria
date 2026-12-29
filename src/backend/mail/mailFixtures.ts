@@ -5,6 +5,7 @@ import { vi } from "vitest";
 import { entriesOf, phraseOf } from "@backend/app/auditLogFixtures";
 import { confirmedNow } from "@backend/app/confirmFixtures";
 import { noticesOf } from "@backend/app/noticesOf";
+import { onServerAs } from "@backend/app/onServerAs";
 import { postJson } from "@backend/app/postJson";
 import { readSecret, secretsDirOf } from "@backend/app/secretFiles";
 import { testApp, type TestApp } from "@backend/app/testApp";
@@ -121,7 +122,7 @@ export const mailTest = async (
   { consent, answers }: { consent?: MailConsent; answers?: GmailAnswers } = {},
   environment = "produccion",
 ): Promise<MailTest> => {
-  vi.stubEnv("BACKUP_ENVIRONMENT", environment);
+  onServerAs(environment);
   const google = fakeMailGoogle(consent, answers);
   vi.stubGlobal("fetch", google.fetch);
   const app = await testApp();

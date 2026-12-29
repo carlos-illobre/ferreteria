@@ -12,10 +12,12 @@ import type { ShownMail } from "@modules/mailer/shared/types";
 import { securityLimits } from "@shared/security/securityLimits";
 import { shopTime } from "@shared/shopHours/shopTime";
 import type { Database } from "@backend/db/schema";
+import type { AppMailUse } from "@shared/mail/mailUses";
 import type { AppEnv } from "./appEnv";
 import { auditSummary } from "./audit";
 import { mailAccount, type ConnectedMail } from "./mailAccount";
 import { mailRefusalCodes } from "./mailRefusalCodes";
+import { markedUse } from "./markedUse";
 import { newId } from "./newId";
 import { openAnomaly } from "./openAnomaly";
 
@@ -49,11 +51,14 @@ const onCut = async (c: Context<AppEnv>, { refreshToken, since }: ConnectedMail)
 
 export const sendAppMail = async <P>(
   c: Context<AppEnv>,
-  order: Omit<MailOrder<P>, "askedBy">,
+  { use, ...order }: Omit<MailOrder<P>, "askedBy" | "use"> & { use: AppMailUse<P> },
 ): Promise<ShownMail> => {
   const account = await mailAccount.read(c.var);
   const sender = { ...hostOf(c), account, canSend: mailAccount.canSend() };
-  const answer = await sendMail(sender, { ...order, askedBy: c.var.session.userId });
+  const answer = await sendMail(sender, {
+    ...{ ...order, use: markedUse(use) },
+    askedBy: c.var.session.userId,
+  });
   if ("refused" in answer)
     throw new ApiError(409, mailRefusalCodes[answer.refused], "The mail was not sent.");
   const { mail } = answer;
