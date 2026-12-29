@@ -1,0 +1,1 @@
+import{Bi as e,Ei as t,Ki as n,Vi as r,Wi as i}from"./index-Bi4kGtcD.js";var a=({name:a,children:o})=>{let[s,c]=r(null);return e(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&n(t(i,{children:o}),s)};export{a as t};

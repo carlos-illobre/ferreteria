@@ -1,0 +1,1 @@
+import{ai as e}from"./index-Bi4kGtcD.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
