@@ -40,7 +40,8 @@ export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
   // RF-US-10: the sign-in goes over a framed screen; the entry is already one. RF-US-06: signed in, the linked
   // phone is known and the phone scans for the computer whenever it asks; CU-13: and takes the delivery note's photo.
   const isPhone = useViewport().isPhone.value;
-  const isFrameless = Boolean(findScreen(path)?.isFrameless);
+  const screen = findScreen(path);
+  const isFrameless = Boolean(screen?.isFrameless);
   // RF-US-07: a framed screen needs who is in and what they may do, also right after signing in on this page.
   useEffect(() => {
     frameAlerts.isFrameless.value = isFrameless;
@@ -58,7 +59,7 @@ export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
   );
   return (
     <>
-      {isFrameless ? <BandStage>{children}</BandStage> : framed}
+      {isFrameless ? <BandStage isEntry={screen?.id === "login"}>{children}</BandStage> : framed}
       <ToastStack undoShortcut="app.undo" />
       <Tooltips />
     </>

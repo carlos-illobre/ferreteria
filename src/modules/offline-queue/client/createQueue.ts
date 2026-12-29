@@ -2,15 +2,8 @@
 import { undoneKind } from "../shared/undoneKind";
 import type { Operation } from "../shared/types";
 import { addEntry } from "./addEntry";
-import {
-  holdMaxMs,
-  isHeld,
-  keptEntries,
-  releaseEntries,
-  replaceEntry,
-  takeEntry,
-  type Taken,
-} from "./keptEntries";
+import { holdMaxMs } from "./holdMaxMs";
+import { isHeld, keptEntries, releaseEntries, replaceEntry, takeEntry, type Taken } from "./keptEntries";
 import type { KeptKey } from "./keyKeeper";
 import { type KeptEntry, written } from "./queueDb";
 import { seal } from "./seal";
@@ -19,15 +12,15 @@ import { unseal } from "./unseal";
 // One that fails while others pass must not stop them: after these times it is left behind, kept.
 export const failuresMax = 3;
 
-// What waits, as the person may see it. unreadable and leftBehind count any of them, also the ones in mine: while there is
-// something, not everything is on the server.
+// What waits, as the person may see it. leftBehind counts any of them, also the ones in mine: while there is something, not
+// everything is on the server.
 export interface Waiting {
-  // This sign-in's, opened.
+  // This sign-in's, opened; not one the server could not open.
   mine: Operation[];
   // How many are of others (another day's, or another person's: the device cannot tell).
   others: number;
-  // Neither this tab nor the server can open them.
-  unreadable: number;
+  // Neither this tab nor the server can open them: where each one is, for discard.
+  unreadable: IDBValidKey[];
   // The server failed with them too many times.
   leftBehind: number;
 }
@@ -51,6 +44,8 @@ export interface Queue {
   failed: (entry: KeptEntry) => boolean;
   // The server could not open it: it stays, and goes again only when the application opens again.
   unreadable: (entry: KeptEntry) => void;
+  // The person gives up those of `waiting().unreadable`: they are gone for good.
+  discard: (places: IDBValidKey[]) => Promise<void>;
 }
 
 export interface QueueSetup {
@@ -91,13 +86,16 @@ const waiting = async ({ db, key }: QueueSetup, { failures, unreadable }: Troubl
   const [kept, { entries, broken }] = [await key(), await keptEntries(db)];
   const own = kept ? entries.filter(({ keyId }) => keyId === kept.id) : [];
   const opened = await Promise.all(own.map((entry) => unseal(kept as KeptKey, entry)));
-  const mine = (opened as (Operation | undefined)[]).filter((operation) => operation !== undefined);
   const isUnread = ({ order }: KeptEntry): boolean =>
     unreadable.has(order) || own.some((entry, at) => entry.order === order && opened[at] === undefined);
+  const mine = (opened as (Operation | undefined)[]).filter(
+    (operation, at): operation is Operation =>
+      operation !== undefined && !unreadable.has((own[at] as KeptEntry).order),
+  );
   return {
     mine: mine.filter(({ kind }) => kind !== undoneKind),
-    others: entries.length - own.length,
-    unreadable: broken + entries.filter(isUnread).length,
+    others: entries.filter((entry) => !own.includes(entry) && !isUnread(entry)).length,
+    unreadable: [...broken, ...entries.filter(isUnread).map(({ order }) => order)],
     leftBehind: entries.filter(({ order }) => (failures.get(order) ?? 0) >= failuresMax).length,
   };
 };
@@ -128,5 +126,9 @@ export const createQueue = (setup: QueueSetup): Queue => {
       return failures >= failuresMax;
     },
     unreadable: ({ order }) => void troubles.unreadable.add(order),
+    discard: (places) =>
+      written(db, ["entries"], async (transaction) => {
+        for (const place of places) transaction.objectStore("entries").delete(place);
+      }),
   };
 };

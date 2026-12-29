@@ -26,6 +26,8 @@ export const serverContact = {
   },
   onSilence: (): void => void (isCut.value = true),
   now: time.now,
+  // The server's time in its last answer; null: there was none.
+  heardAt: time.heardAt,
   mark: time.mark,
   // How long since the last answer reaches the limit, in hours.
   isTooLong: (hours: number): boolean => time.sinceHeard() >= hours * hourMs,

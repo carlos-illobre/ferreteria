@@ -3505,8 +3505,8 @@ otras etapas ([análisis §11](../analisis/sin-internet.md#11-etapas)) se planif
 - Cada prueba cita el RF, CU o sección del ADR de su tarjeta y se escribe antes que el código. La cobertura queda en 100 %.
 - **Nada que deje una venta en el dispositivo llega a `main` antes** de que el *service worker* compruebe los archivos que
   sirve (ADR-0060 §11).
-- **La función queda apagada hasta SC7:** la enciende la preferencia, y la preferencia recién existe ahí. Hasta entonces,
-  cobrar es lo de hoy.
+- **La función queda apagada para todos hasta que se cierre S13:** solo la tiene el build con `VITE_OFFLINE=1`, y ningún
+  build publicado lo lleva. Hasta entonces, cobrar es lo de hoy.
 - **Una tarjeta puede ir en más de un PR chico,** en fila.
 - **El módulo no sabe nada de Ferrebress** (RF-SC-31).
 - **El aspecto está aprobado** (`docs/ux/lineamientos.md`, «Sin internet»). Lo que se vea distinto frena antes del PR.
@@ -3587,19 +3587,16 @@ graph LR
   - Lo guardado se cuenta por número de venta: la misma, contestada dos veces, es una.
   - No se enciende hasta que estén en `main` la reparación de la página guardada y la recarga al salir.
 
-**SC7 · Lo que se ve, y encenderla** (RF-SC-02, RF-SC-03, RF-SC-12, RF-SC-14, RF-SC-20, RF-SC-23, RF-SC-24, RF-SC-26, RF-SC-33 a RF-SC-35; ADR-0060 §10) — M · pendiente
+**SC7 · Lo que se ve, y la preferencia** (RF-SC-02, RF-SC-03, RF-SC-12, RF-SC-14, RF-SC-20, RF-SC-23, RF-SC-24, RF-SC-26, RF-SC-33 a RF-SC-35; ADR-0060 §10) — M · hecha
 - **Depende de:** SC4 y SC6.
 - **Dueña de:** la preferencia y su tarjeta en Configuración, las franjas, la lista de guardadas, «Salir», el ingreso,
   escanear, lo que se apaga en un corte y el texto de Privacidad, que aprueba el responsable.
 - **Tiene que garantizar:** lo que no se pudo leer y lo que se salteó se ve en la lista, en «Salir» y al cerrar la caja;
   mientras quede algo, nunca «todo guardado». «Se guardaron N ventas» se dice una sola vez, aunque varios lo hayan pedido.
   Una que no se puede leer se saca como dice RF-SC-36, con las capturas aprobadas. Un texto que no esté en las capturas aprobadas frena para el responsable.
-- **De dónde sale cada cosa:** `domain/Offline/` tiene si hay corte (`serverContact.isCut`), el tope (`offlineHours`, que
-  pasa a ser el parámetro), lo que espera (`offlineSales.waiting`; `queue.waiting` cuenta también lo ilegible y lo salteado)
-  y si el dispositivo la tiene encendida (`offlineSwitch`, que pasa a leer la preferencia). Lo que se registró, quedó para
-  revisar o no se pudo leer en cada envío lo devuelve `createSender`, y hoy nadie lo muestra.
-- **Lo que hoy contradice a la función:** la franja «Sin conexión. Lo que estás cargando queda en pantalla», y «No se pudo
-  cargar» al pasar el tope, que no explica por qué.
+- **Dónde está cada cosa:** la preferencia y las horas llegan con la cuenta (`GET /api/login/account`, `offline`) y
+  `offlineSwitch` las recuerda en el dispositivo; `offlineBand` y `entryBand` dicen qué franja va en cada momento;
+  `keptHere`, lo que espera; `offlineNews`, lo que pasó con lo que se mandó.
 - **Pruebas:** visuales de las capturas aprobadas; de punta a punta, un corte entero de CU-25, con el cierre y el otro día.
 
 **S13 · Auditoría de seguridad de sin internet** (Constitución 2.4.4) — S · pendiente
@@ -3611,6 +3608,8 @@ graph LR
   - **pantallas:** quien se sienta en ese navegador antes, durante y después; la llave en pestañas duplicadas o restauradas;
     «Salir»; lo que queda en el dispositivo.
   Hallazgos `SRV-n` y `UI-n`, con gravedad y cómo reproducirlos.
+- **Para encenderla,** con la auditoría cerrada: `VITE_OFFLINE=1` en el build publicado, la fecha de Privacidad y el tope
+  propio en `pnpm size` (ADR-0060 §9).
 - **Listo cuando:** cada hallazgo está corregido en una tarea propia, con la prueba que lo reproduce, o el responsable lo
   aceptó de forma explícita. **Además, a mano y en el local:** lo de [análisis §12](../analisis/sin-internet.md#12-qué-probar-en-el-local-antes-de-construir)
   y una hora con internet cortado.

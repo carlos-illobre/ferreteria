@@ -107,7 +107,11 @@ describe("what is not kept", () => {
   });
 
   it.each([
-    ["RF-SC-03: with the function off", { kept: "off" }, accountOf("s1")],
+    [
+      "RF-SC-03: with the function off",
+      { kept: "off" },
+      { ...accountOf("s1"), offline: { isOn: false, hours: 12 } },
+    ],
     ["in a build that does not have it", { built: "" }, accountOf("s1")],
     ["RF-SC-04: for whoever may not sell", {}, accountOf("s1", ["sales.view"])],
   ])("%s", async (_, how, account) => {

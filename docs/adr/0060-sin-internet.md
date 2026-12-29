@@ -112,6 +112,8 @@ En orden, y con todo lo que escribe en una transacción:
 - El contenido que no tiene la forma esperada se muestra solo como texto.
 - **Lo viejo se borra a los 180 días,** en la tarea del día (ADR-0037) y con su cuidado con el reloj: las llaves con lo que
   llegó con ellas, siempre juntas, y las revisiones decididas. Una sin decidir queda.
+- **«Sacarla»** (`POST /api/offline/discard`) solo anota en Actividad quién sacó cuántas, con el permiso «Resolver anomalías»; después
+  las borra el dispositivo. Que faltan se sabe aparte, por el hueco en el orden.
 - **Quitar una cuenta cierra sus llaves,** también en una copia que se restaura.
 - **En preproducción no queda nada de esto** al restaurar una copia de producción: ni llaves, ni lo que llegó, ni lo que
   espera una revisión. Nadie tiene que poder registrar allá una venta real, y revisar es trabajo de producción.

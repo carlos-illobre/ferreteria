@@ -11,9 +11,18 @@ import styles from "./Payment.module.css";
 
 export interface PaymentNameProps {
   method: PaymentMethod;
+  // RF-SC-01: not without internet.
+  isOff?: boolean | undefined;
 }
 
-export const PaymentName = ({ method }: PaymentNameProps): JSX.Element => {
+const Note = ({ method, isOff }: PaymentNameProps): JSX.Element | null => {
+  if (isOff) return <span>Necesita internet</span>;
+  if (method.surcharge) return <span data-keep>{`Recargo ${formatPercent(method.surcharge)}`}</span>;
+  const { note } = paymentLook[method.id];
+  return note ? <span>{note}</span> : null;
+};
+
+export const PaymentName = ({ method, isOff }: PaymentNameProps): JSX.Element => {
   const look = paymentLook[method.id];
   const total = useSell().totalWith(method).total;
   const name = useFlash<HTMLElement>(method.name);
@@ -25,11 +34,7 @@ export const PaymentName = ({ method }: PaymentNameProps): JSX.Element => {
       </span>
       <span class={styles.nm}>
         <b ref={name}>{method.name}</b>
-        {method.surcharge ? (
-          <span data-keep>{`Recargo ${formatPercent(method.surcharge)}`}</span>
-        ) : (
-          look.note && <span>{look.note}</span>
-        )}
+        <Note method={method} isOff={isOff} />
       </span>
       <span ref={amount} class={styles.amt} data-keep>
         {formatMoney(total)}

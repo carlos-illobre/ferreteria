@@ -2,6 +2,7 @@
 // and the function switched on in it. Each test has its own, on the tests' real server.
 import { expect, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { e2eOfflineSellerToken } from "./e2eSession";
+import { chooseOffline } from "./offlineChoice";
 import { signedIn } from "./signedIn";
 import { versionsServer, type VersionsServer } from "./versionsServer";
 
@@ -13,14 +14,15 @@ export interface OfflineComputer {
 }
 
 const open = async (browser: Browser): Promise<OfflineComputer> => {
+  await chooseOffline(true);
   const site = await versionsServer();
   site.publish();
   const context = await browser.newContext({ serviceWorkers: "allow", locale: "es-AR" });
-  await context.addInitScript(() => localStorage.setItem("/|ferrebress-offline", "on"));
   const page = await context.newPage();
   const close = async (): Promise<void> => {
     await context.close();
     await site.close();
+    await chooseOffline(false);
   };
   return { site, context, page, close };
 };

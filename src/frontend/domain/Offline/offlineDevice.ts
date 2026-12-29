@@ -1,12 +1,13 @@
 // ADR-0060 §2, §3 (RF-SC-04, RF-SC-10, RF-SC-21): what this device keeps to open without the server, and forgets when the person
 // leaves. Nothing while the function is off. Failing to keep it never stops what the person does: they only cannot go on
 // in a cut.
+import { signal } from "@preact/signals";
 import type { SignedInAccount } from "@shared/login/types";
 import type { SellScreenData } from "@shared/sell/types";
 import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import { copyOf, offlineCopyVersion, type OfflineCopy } from "./offlineCopy";
-import { offlineHours } from "./offlineHours";
 import { offlineKeyValue } from "./offlineNames";
+import { hasOffline } from "./hasOffline";
 import { offlineKit } from "./offlineKit";
 import { offlineRequests } from "./offlineRequests";
 import { offlineSwitch } from "./offlineSwitch";
@@ -25,6 +26,12 @@ const never = (): null => null;
 // What a page that leaves waits for this at most.
 const longestMs = 3000;
 
+// Whether this device has what it needs to go on without the server.
+const isReady = signal(false);
+
+// Asked for once it keeps something worth it: the browser does not delete it to make room (ADR-0060 §2).
+const protect = (): void => void globalThis.navigator?.storage?.persist?.().catch(never);
+
 // How many times the person left: what was being kept for them then is not kept.
 let leavings = 0;
 let last: Promise<unknown> = Promise.resolve();
@@ -41,12 +48,17 @@ const inTurnOf = (who: number, write: (kit: OfflineKit) => Promise<void>): Promi
 const keep = async (account: SignedInAccount): Promise<void> => {
   const who = leavings;
   const before = await read();
-  if (before?.account.sessionRef !== account.sessionRef) {
+  isReady.value = before?.account.sessionRef === account.sessionRef;
+  if (!isReady.peek()) {
     const key = await offlineRequests.key();
     await inTurnOf(who, ({ keeper }) => keeper.keep(key));
   }
   const sell = await offlineRequests.sell();
-  await inTurnOf(who, ({ copy }) => copy.keep(copyOf(account, sell)));
+  await inTurnOf(who, async ({ copy }) => {
+    await copy.keep(copyOf(account, sell));
+    isReady.value = true;
+  });
+  protect();
 };
 
 const keepSell = async (sell: SellScreenData): Promise<void> => {
@@ -61,13 +73,35 @@ const isSeller = ({ permissions }: SignedInAccount): boolean => permissions.incl
 const forget = async (): Promise<void> => {
   leavings += 1;
   sessionValue.write(offlineKeyValue, null);
-  await inTurn(({ keeper }) => keeper.forget());
+  isReady.value = false;
+  await inTurn(({ keeper, seen }) => {
+    seen.forget();
+    return keeper.forget();
+  });
+};
+
+const opened = async (): Promise<OfflineCopy | null> => {
+  const copy = await read();
+  isReady.value = copy !== null;
+  return copy;
+};
+
+// RF-SC-03: switched off, only the copy goes: what waits is still sent, and seen.
+const switchOff = async (): Promise<void> => {
+  isReady.value = false;
+  await inTurn(({ copy }) => copy.forget());
 };
 
 export const offlineDevice = {
-  // Once the server said who is in; again whenever that changes. Whoever may not sell keeps nothing, nor what it had.
+  isReady,
+  // Once the server said who is in; again whenever that changes, or whether the function is on. Whoever may not sell keeps
+  // nothing, nor what it had.
   keep: async (account: SignedInAccount): Promise<void> => {
-    if (offlineSwitch.isOn()) await (isSeller(account) ? keep(account) : forget()).catch(never);
+    if (!hasOffline()) return;
+    const wasOn = offlineSwitch.isOn();
+    offlineSwitch.keep(account.offline);
+    if (account.offline.isOn) await (isSeller(account) ? keep(account) : forget()).catch(never);
+    else if (wasOn) await switchOff().catch(never);
   },
   // Vender loaded: its prices' settings of now.
   keepSell: async (sell: SellScreenData): Promise<void> => {
@@ -76,10 +110,10 @@ export const offlineDevice = {
   // The one way to it, for who is in and for Vender. null: nobody can be known without the server, nor for longer than the
   // limit since its last answer (RF-SC-11): a tab put back days later, or that does not know since when, opens nothing.
   read: async (): Promise<OfflineCopy | null> =>
-    offlineSwitch.isOn() && !serverContact.isTooLong(offlineHours) ? read().catch(never) : null,
+    offlineSwitch.isOn() && !serverContact.isTooLong(offlineSwitch.hours()) ? opened().catch(never) : null,
   // Also with the function off: what it kept before goes.
   forget: async (): Promise<void> => {
-    if (import.meta.env.VITE_OFFLINE === "1") await forget().catch(never);
+    if (hasOffline()) await forget().catch(never);
   },
   // Once what was being written, or forgotten, ended: a page that goes away would cut it. It never takes long, nor fails.
   settled: (): Promise<unknown> =>
