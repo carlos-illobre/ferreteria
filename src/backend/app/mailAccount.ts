@@ -17,8 +17,16 @@ export interface MailPlace {
 const environment = (): ReturnType<typeof installEnvironmentOf> =>
   installEnvironmentOf(process.env["BACKUP_ENVIRONMENT"]);
 
-// RF-CR-12: only production sends; one that does not know which it is, neither.
-const canSend = (): boolean => environment() === "produccion";
+const isProduction = (): boolean => environment() === "produccion";
+
+// On a server, as the installer leaves it: only its Quadlet sets the socket. Development and the automatic tests say they are «pruebas» and listen on a port.
+const isInstalled = (): boolean => Boolean(process.env["LISTEN_SOCKET"]);
+
+// RF-CR-12: only production and the test installation send, and only on a server. Any other value, or none, does not.
+const canSend = (): boolean => isInstalled() && (isProduction() || environment() === "pruebas");
+
+// ADR-0062 §2: with one project shared by mistake, giving a permission back would cut production's mail too.
+const givesBack = (): boolean => canSend() && isProduction();
 
 // Preproduction, and an installation that does not know which it is, connect no Gmail (RF-CF-21, RF-CF-23).
 const isClosed = (): boolean => environment() === null || environment() === "preproduccion";
@@ -65,4 +73,7 @@ const read = async (place: MailPlace): Promise<ConnectedMail | null> => {
 // RF-CR-13: whether a use may offer to send: where nothing is sent for real, always (RF-CR-12).
 const isReady = async (place: MailPlace): Promise<boolean> => !canSend() || (await read(place)) !== null;
 
-export const mailAccount = { isReady, canSend, isClosed, client, mailbox, keep, forget, read };
+export const mailAccount = {
+  ...{ isProduction, canSend, givesBack, isClosed, isReady },
+  ...{ client, mailbox, keep, forget, read },
+};

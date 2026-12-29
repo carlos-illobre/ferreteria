@@ -1,6 +1,7 @@
 // Tests only (CU-26, CU-28): an issued receipt in an installation with the business Gmail connected, and an invented Google. The caller takes off the stubs.
 import { vi } from "vitest";
 import { mailAccount } from "@backend/app/mailAccount";
+import { onServerAs } from "@backend/app/onServerAs";
 import { secretsDirOf, writeSecret } from "@backend/app/secretFiles";
 import {
   fakeGmail,
@@ -46,7 +47,7 @@ export const issuedToMail = async (
   answers: GmailAnswers = {},
   environment = "produccion",
 ): Promise<Mailing> => {
-  vi.stubEnv("BACKUP_ENVIRONMENT", environment);
+  onServerAs(environment);
   const gmail = fakeGmail(answers);
   vi.stubGlobal("fetch", gmail.fetch);
   const payroll = await settledApp();

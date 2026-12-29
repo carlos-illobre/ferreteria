@@ -3,6 +3,7 @@
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { mailAccount } from "@backend/app/mailAccount";
+import { markedUse } from "@backend/app/markedUse";
 import { publicSetting } from "@backend/app/publicSetting";
 import { mailsOf } from "@backend/app/sendAppMail";
 import type { ShownMail } from "@modules/mailer/shared/types";
@@ -15,7 +16,8 @@ const { test } = mailUses;
 const lastTestOf = (mail: ShownMail | undefined, now: Date): MailData["lastTest"] => {
   if (!mail) return null;
   const { state, to, subject, attachmentName } = mail;
-  const preview = state === "notSent" ? { to, subject, attachmentName, text: test.text(null) } : null;
+  const preview =
+    state === "notSent" ? { to, subject, attachmentName, text: markedUse(test).text(null) } : null;
   return { state, text: mailStateText(mail, now), preview };
 };
 

@@ -338,7 +338,7 @@ aprueba los casos de referencia.
 - **Un emitido no cambia** al cambiar comercio, empleado, valores o versión.
 - **PDF:** comparación de imagen, acentos, letras incluidas, neto en letras (0, 1, 21, 1.000, 1.000.000, centavos).
 - **Seguridad:** cada ruta con y sin permiso; el contador no emite; imágenes hostiles; que no aparezcan importes ni CUIL en Actividad,
-  registros y anomalías; que fuera de producción no salga un correo.
+  registros y anomalías; que solo producción y pruebas manden correos.
 
 ## 13. Fuentes
 

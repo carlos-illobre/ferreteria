@@ -67,8 +67,8 @@ test("CU-26 RF-RS-28 RF-RS-41 RF-RS-44: se emite, se imprime, se descarga y se m
   await walkAll(page);
 });
 
-// The receipt of the test above. The server says it is an installation of tests, so nothing goes out.
-test("CU-26 RF-RS-36 RF-RS-38 RF-RS-42: se manda por correo: dice a quién y qué, y en una instalación de prueba no sale", async ({
+// The receipt of the test above. The server is not installed (it listens on a port), so nothing goes out.
+test("CU-26 RF-RS-36 RF-RS-38 RF-RS-42: se manda por correo: dice a quién y qué, y sin instalar en un servidor no sale", async ({
   page,
 }) => {
   await signedIn(page, "/payslips", e2eIssuerToken);
@@ -79,7 +79,11 @@ test("CU-26 RF-RS-36 RF-RS-38 RF-RS-42: se manda por correo: dice a quién y qu�
   const dialog = page.getByRole("dialog", { name: "Mandar por correo" });
   await expect(dialog.getByText("empleado2@ejemplo.com")).toBeVisible();
   await expect(dialog.getByText("Recibo de sueldo 12-2026.pdf")).toBeVisible();
-  await expect(dialog.getByText(/^Te mandamos tu recibo de sueldo de diciembre\. Se abre con/)).toBeVisible();
+  await expect(
+    dialog.getByText(
+      /^Este es un recibo de prueba: no tiene validez\.\s+Te mandamos tu recibo de sueldo de diciembre\. Se abre con/,
+    ),
+  ).toBeVisible();
   await button(dialog, "Mandar").click();
   await expect(page.getByText("De prueba: no se mandó")).toBeVisible();
   await button(page, "Ver cómo salía").click();

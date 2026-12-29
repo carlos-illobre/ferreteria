@@ -198,7 +198,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-41** `[SI]` **«Mandar por correo» e «Imprimir» van juntos en el recibo emitido.** `[OK]` Imprimir abre la
   impresión del navegador con dos hojas iguales: una firmada queda en el comercio y la otra es del empleado. Sin
   impresora, «Descargar» da el mismo PDF para imprimirlo en otro lado. Sin correo configurado, todo lo demás anda igual.
-- **RF-RS-42** `[OK]` **Fuera de producción no sale ningún recibo** (RF-CR-12).
+- **RF-RS-42** `[SI]` **En pruebas el recibo sale de verdad, al correo cargado del empleado,** y dice «Este es un recibo de prueba: no
+  tiene validez.» `[OK]` En preproducción, la demo y el desarrollo no sale ninguno (RF-CR-12).
 
 ## Historial
 
