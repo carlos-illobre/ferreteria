@@ -53,9 +53,8 @@ export const useCashCount = (): CashCount => {
   const sales = useSales();
   const navigate = useNavigate();
   const change = useChange();
-  const { sales: list } = sales.day.value;
   const expected = Object.fromEntries(
-    countedMethods.map((method) => [method, expectedWith(list, method, change)]),
+    countedMethods.map((method) => [method, expectedWith(sales.day.value, method, change)]),
   ) as CashCount["expected"];
   const [counted, setAll] = useState(() =>
     Object.fromEntries(countedMethods.map((method) => [method, sampleOf(expected[method], method)])),

@@ -18,6 +18,8 @@ import { myPermissions } from "@domain/Access/myPermissions";
 
 vi.mock("./mocks/api", { spy: true });
 
+// The debt is asked again first.
+const asked = (): Promise<void> => vi.advanceTimersByTimeAsync(0).then(() => undefined);
 const sent = (): Promise<void> => vi.advanceTimersByTimeAsync(5000).then(() => undefined);
 
 beforeEach(() => {
@@ -33,7 +35,7 @@ afterEach(() => {
 describe("the debt (RF-CC-04)", () => {
   it("RF-CC-04: at today's prices; «Cuánto paga» starts with all of it; the purchases oldest first", async () => {
     const store = await loaded();
-    expect(store.debt.value).toBe(accountDebt(store.account.value, store.products));
+    expect(store.debt.value).toBe(accountDebt(store.account.value, store.products.value));
     expect(store.amount.value).toBe(store.debt.value);
     expect(store.purchases.value.map(({ date }) => date)).toEqual(["14/11", "21/11", "04/12", "11/12"]);
   });
@@ -60,6 +62,7 @@ describe("charging (RF-CC-03, RF-CC-05)", () => {
     store.method.value = "transfer";
     store.isPaying.value = true;
     store.pay();
+    await asked();
     expect([store.debt.value, store.isPaying.value, store.account.value.payments[0]?.amount]).toEqual([
       debt - 200000,
       false,
@@ -77,6 +80,7 @@ describe("charging (RF-CC-03, RF-CC-05)", () => {
   it("RF-CC-03: all of it: up to date", async () => {
     const store = await loaded("pr");
     store.pay();
+    await asked();
     expect([store.debt.value, store.account.value.lines, lastToast()?.text]).toEqual([
       0,
       [],
@@ -89,6 +93,7 @@ describe("charging (RF-CC-03, RF-CC-05)", () => {
     const store = await loaded();
     store.amount.value = null;
     store.pay();
+    await asked();
     expect(toastList.value).toEqual([]);
   });
 
@@ -96,6 +101,7 @@ describe("charging (RF-CC-03, RF-CC-05)", () => {
     const store = await loaded("dt");
     const before = store.account.value;
     store.pay();
+    await asked();
     lastToast()?.onUndo?.();
     await sent();
     expect([store.account.value, store.amount.value]).toEqual([before, store.debt.value]);
@@ -109,6 +115,7 @@ describe("charging (RF-CC-03, RF-CC-05)", () => {
       vi.mocked(api.savePayment).mockRejectedValueOnce(httpFailure(kind));
       store.amount.value = 1000;
       store.pay();
+      await asked();
       await sent();
       expect(lastToast()?.text).toBe("No se pudo guardar el cobro de $ 1.000");
       await retried();

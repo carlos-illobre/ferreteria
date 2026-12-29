@@ -13,7 +13,7 @@ import type {
 export type AccountView = "owe" | "paid";
 
 export interface Account {
-  products: AccountProduct[];
+  products: Signal<AccountProduct[]>;
   // Today, as the account writes its dates (a block starts today).
   today: string;
   account: Signal<CustomerAccount>;
@@ -24,6 +24,10 @@ export interface Account {
   amount: Signal<number | null>;
   method: Signal<AccountPaymentMethod>;
   isPaying: Signal<boolean>;
+  // While the debt is asked again before charging.
+  isAsking: Signal<boolean>;
+  // What is owed went down since the payment was written; its notice goes away once this is seen.
+  debtChanged: Signal<{ onSeen?: () => void } | null>;
   isEditing: Signal<boolean>;
   debt: ReadonlySignal<number>;
   purchases: ReadonlySignal<PurchaseDebt[]>;
@@ -31,9 +35,10 @@ export interface Account {
 
 export const createAccount = (data: CustomerData): Account => {
   const account = signal(data.account);
-  const debt = computed(() => accountDebt(account.value, data.products));
+  const products = signal(data.products);
+  const debt = computed(() => accountDebt(account.value, products.value));
   return {
-    products: data.products,
+    products,
     today: data.today,
     account,
     view: signal<AccountView>("owe"),
@@ -41,8 +46,10 @@ export const createAccount = (data: CustomerData): Account => {
     amount: signal(debt.value),
     method: signal<AccountPaymentMethod>("cash"),
     isPaying: signal(false),
+    isAsking: signal(false),
+    debtChanged: signal(null),
     isEditing: signal(false),
     debt,
-    purchases: computed(() => accountPurchases(account.value, data.products)),
+    purchases: computed(() => accountPurchases(account.value, products.value)),
   };
 };

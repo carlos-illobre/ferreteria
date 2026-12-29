@@ -28,7 +28,8 @@ export const collectedBars = (months: MonthCollected[]): BarsItem[] => {
   const top = 10 ** Math.ceil(Math.log10(Math.max(1, ...months.map(({ amount }) => amount))));
   return months.map(({ month, amount }, index) => ({
     label: month,
-    value: Math.round((100 * amount) / top),
+    // More given back than paid in a month (RF-VE-08): no bar.
+    value: Math.max(0, Math.round((100 * amount) / top)),
     state: index === months.length - 1 ? "today" : undefined,
   }));
 };

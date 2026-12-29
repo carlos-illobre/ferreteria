@@ -69,6 +69,17 @@ describe("a payment to an account (POST /api/customers/charge)", () => {
     expect(data?.account.customer.debt).toBe(Math.round(72600 - 20000 + 34332.298));
   });
 
+  it("RF-CC-03: more than what is owed today is refused, and nothing is written", async () => {
+    const app = await customersApp();
+    const refused = await charge(app, 78_947);
+    expect([refused.status, ((await refused.json()) as { code: string }).code]).toEqual([
+      409,
+      "debt_changed",
+    ]);
+    const data = await accountOf(app, customerIds.ruiz);
+    expect([data?.account.customer.debt, data?.account.payments.length]).toEqual([78_946, 1]);
+  });
+
   it("ADR-0028 §6: repeated with the same Idempotency-Key, it is paid once", async () => {
     const app = await customersApp();
     await charge(app, 10000, "pay-1");

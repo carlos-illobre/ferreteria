@@ -93,6 +93,8 @@ describe("the summary of the debt (RF-CC-04)", () => {
       { label: "Dic", value: 30, state: "today" },
     ]);
     expect(collectedBars([{ month: "Dic", amount: 0 }])[0]?.value).toBe(0);
+    // RF-VE-08: a month that gave back more than it collected.
+    expect(collectedBars([{ month: "Dic", amount: -500 }])[0]?.value).toBe(0);
   });
 });
 
