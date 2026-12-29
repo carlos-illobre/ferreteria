@@ -106,6 +106,18 @@ decisión 2).
 comas en las descripciones cortaba mal un archivo con punto y coma, que es como lo guarda Excel en español. Ahora decide
 el archivo entero, al importar y al ver (ADR-0025, decisión 2).
 
+**Límite conocido (SEP-1b):** el separador se puede elegir mal si **todas** las descripciones tienen, sin comillas y la
+misma cantidad de veces, otro de los signos. No carga ningún precio equivocado: las columnas salen mal cortadas y ningún
+lector reconoce el encabezado, así que la planilla queda pendiente. Excel no guarda así un archivo separado por comas: pone
+comillas. Casos probados:
+
+| Una fila del archivo | Separa con | Se elige |
+|---|---|---|
+| `A8;Caño,negro,chico,fino;8,50`, sin encabezado y con tres comas pegadas en todas | `;` | `,` |
+| `A8, Caño; negro, 8.5`, con un espacio después de cada coma | `,` | `;` |
+| `A8,Caño; negro; 6 m,8.5`, sin encabezado | `,` | `;` |
+| `800,28,38,Caño; negro`, con números seguidos | `,` | `;` |
+
 ## 7. Permisos
 Con una sola llave, `lists.import`, quien puede ver las listas también puede **importar** y cambiar así los precios de
 todos. El responsable aprobó una aparte:

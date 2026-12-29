@@ -21,6 +21,7 @@ const menuOrder = [
   "../sales/permissions.ts",
   "../customers/permissions.ts",
   "../expenses/permissions.ts",
+  "../payslips/permissions.ts",
   "../reports/permissions.ts",
   "../anomalies/permissions.ts",
   "../feedback/permissions.ts",

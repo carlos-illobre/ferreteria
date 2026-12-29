@@ -98,6 +98,17 @@ const texts: Readonly<Record<string, string>> = {
   secret_unreachable: "El servicio no respondió a la prueba.",
   secret_needs_repo: "Faltaba el proyecto de los pedidos.",
   secret_not_loaded: "Esa clave no estaba cargada.",
+  // Recibos de sueldo.
+  payslip_changed: "Otra persona cambió ese dato mientras tanto.",
+  payslip_not_found: "El dato ya no estaba.",
+  payslip_invalid_value: "Un dato faltaba o no era válido.",
+  payslip_email_apart: "El correo se cambia aparte.",
+  payslip_tax_id_taken: "Ya había otro con ese CUIL o CUIT.",
+  payslip_logo_refused: "El logo no se podía usar.",
+  payslip_month_issued: "Ese mes ya tenía un recibo emitido.",
+  payslip_pending: "Faltaba completar o confirmar algún dato.",
+  payslip_impossible: "Algún dato del mes no podía ser cierto.",
+  payslip_net_below_zero: "Los descuentos eran más que el sueldo.",
   // Procesos.
   diagram_changed: "Otra persona guardó el diagrama mientras tanto.",
   diagram_name_taken: "Ya había otro diagrama con ese nombre.",

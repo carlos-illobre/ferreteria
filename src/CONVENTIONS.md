@@ -1,11 +1,11 @@
 # Code conventions
 
 Read before touching `src/`. Decisions: `docs/adr/` (index in its README); build order: `docs/plan/`. ESLint enforces the limits;
-`pnpm check` must pass (the same checks every PR runs, workflow «Revisión»: ADR-0011): lint, types,
+`pnpm check` must pass (the same checks every push to `main` runs, workflow «Revisión»: ADR-0011): lint, types,
 format, own checks (headers, links, migrations, deploy and CI scripts, git conflict markers), secrets, `pnpm audit --prod`, tests with
 coverage, build and first-load size. The full suites (all unit tests with coverage, end-to-end, visual) run on
-GitHub, on the PR; locally run lint, types, format, `pnpm checks`, `pnpm secrets` before every push, and only the
-tests of what changed. A PR is ready when every check is green. A change that is only documentation (`proceso-sdd/`, and `.md` outside `src/`,
+GitHub, on `main`; locally run lint, types, format, `pnpm checks`, `pnpm secrets` before every push, and only the
+tests of what changed. Work goes straight to `main` (constitution, art. 8); a red `main` is fixed before anything else. A change that is only documentation (`proceso-sdd/`, and `.md` outside `src/`,
 `tests/`, `tools/`, `deploy/` and `.github/`: `tools/ci/changes.mjs`) runs in CI only format, own checks and
 secrets, skips the end-to-end tests and deploys nothing; a change to `.md` inside those folders, or to anything
 else, runs everything. Only a change to a file of the image (per `.dockerignore`) builds and deploys
@@ -517,5 +517,6 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Aportes y contribuciones / Rubro (del costo) / Mínimo y tope de la base | dues (`commerceDues`) / `CostGroup` / `floor`, `cap` (`heldBase`) |
 | Sueldo acordado / Diferencia con el convenio / A cuenta de futuros aumentos / Adicional voluntario | `AgreedPay` / `agreedExtra` / `onAccount` / `voluntary` |
 | Tareas que el convenio paga aparte / Datos imposibles | `SpecialTasks` / `FactProblem` |
+| Dato del contador / Propuesto, sin confirmar / Lo que falta completar | `SettingId` / `proposed` / `PendingDatum` |
 | Corrección / Lo calculado | `corrections` / `calculated` |
 | Escala / Categoría / Cómo se cuenta (lo que elige el contador) | `commerceScale` / `Category` / `CountingChoices` |

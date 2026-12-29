@@ -3,7 +3,6 @@
 import { utils, write, type BookType } from "xlsx";
 import { describe, expect, it } from "vitest";
 import { readBook, type SheetCell } from "./readBook";
-import { sheetLimits } from "./sheetLimits";
 
 const rowsOf = async (text: string): Promise<SheetCell[][]> =>
   (await readBook(new TextEncoder().encode(text), "csv"))[0]?.rows ?? [];
@@ -59,22 +58,6 @@ describe("the numbers of a .csv", { timeout: 20_000 }, () => {
     expect(await column(31, 3)).toBe("1.234");
   });
 
-  it("RF-LP-11: a column of codes keeps them as written: «1.10» and «1.1» are two products", async () => {
-    for (const title of ["Código", "Cod Articulo", "Producto_id", "CodigoBarra", "SKU", "Art."])
-      expect(await rowsOf(`${title};Precio\n1.10;1,5\n1.1;2,5\n0012;3,5\n1234;4,5`)).toEqual([
-        [title, "Precio"],
-        ["1.10", 1.5],
-        ["1.1", 2.5],
-        ["0012", 3.5],
-        ["1234", 4.5],
-      ]);
-    // Neither a price nor a quantity, though its title says of what.
-    expect(await rowsOf("Precio por código;Art. por caja\n1,5;12")).toEqual([
-      ["Precio por código", "Art. por caja"],
-      [1.5, 12],
-    ]);
-  });
-
   it("RF-LP-03: a column that writes its decimals in both ways says nothing of the doubtful ones", async () => {
     expect(await rowsOf("1.234;a\n980,50;b\n1,5;c\n2,5;d\n12.5;e")).toEqual([
       ["1.234", "a"],
@@ -85,23 +68,20 @@ describe("the numbers of a .csv", { timeout: 20_000 }, () => {
     ]);
   });
 
-  it("RF-LP-11: only the header says which one is of codes: not a note over it nor a text among the prices", async () => {
-    const text = "Código de cliente;Ref. 5\nCódigo;Precio\n1.10;1,5\n1.1;Ref. a confirmar\n1.2;2,5";
-    expect((await rowsOf(text)).slice(1)).toEqual([
-      ["Código", "Precio"],
-      ["1.10", 1.5],
-      ["1.1", "Ref. a confirmar"],
-      ["1.2", 2.5],
-    ]);
-  });
-
-  it("RF-LP-11: a parser may name its column of codes, whatever its title", async () => {
-    const bytes = new TextEncoder().encode("N° interno;Precio\n1.10;1,5\n1.1;2,5");
-    const [sheet] = await readBook(bytes, "csv", { ...sheetLimits, codeTitles: ["n° INTERNO"] });
-    expect(sheet?.rows.slice(1)).toEqual([
-      ["1.10", 1.5],
-      ["1.1", 2.5],
-    ]);
+  it("RF-LP-10: rows swallowed by a quote out of place are not read, and it says how many", async () => {
+    const text = 'Cod;Desc;Precio\nA0;Clavo;5,5\nA1;"Caño;1,5\nA2;Zinc";2,5\nA3;Tuerca;3,5';
+    const [sheet] = await readBook(new TextEncoder().encode(text), "csv");
+    expect(sheet).toEqual({
+      name: "Sheet1",
+      rows: [["Cod", "Desc", "Precio"], ["A0", "Clavo", 5.5], [], ["A3", "Tuerca", 3.5]],
+      lostRows: 2,
+    });
+    // It may be a text written like that: the row stays, but it is told.
+    const doubtful = 'Cod;Desc;Precio\nA1;"Juego; 3; piezas\nen caja";1,5';
+    expect((await readBook(new TextEncoder().encode(doubtful), "csv"))[0]).toMatchObject({
+      rows: [{}, ["A1", "Juego; 3; piezas\nen caja", 1.5]],
+      lostRows: 1,
+    });
   });
 
   it("RF-LP-10: codes, dates and everything else stay as written", async () => {

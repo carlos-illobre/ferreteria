@@ -11,7 +11,7 @@ export const greatestCents = 10_000_000_000;
 const isCount = (value: number, most: number): boolean =>
   Number.isSafeInteger(value) && value >= 0 && value <= most;
 
-const isDay = (day: string): boolean => {
+export const isDay = (day: string): boolean => {
   const time = /^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(`${day}T00:00:00Z`) : Number.NaN;
   return !Number.isNaN(time) && new Date(time).toISOString().startsWith(day);
 };

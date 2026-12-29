@@ -20,6 +20,7 @@ const {
   E2E_LOSER_TOKEN,
   E2E_BACK_TOKEN,
 } = process.env;
+const { E2E_OFFLINE_SELLER_TOKEN } = process.env;
 const { E2E_LEAVING_EMAIL, E2E_LEAVING_PHONE_TOKEN } = process.env;
 const { E2E_OWNER_ONLY_TOKEN, E2E_OWNER_ONLY_EMAIL } = process.env;
 const now = new Date(E2E_NOW);
@@ -215,6 +216,8 @@ await db
     session(E2E_LOSER_TOKEN, 0, "computer", weekLater),
     session(E2E_BACK_TOKEN, 0, "computer", weekLater),
     session(E2E_UNSENT_LEAVER_TOKEN, 0, "computer", weekLater),
+    // CU-25: offlineOpen.spec.ts only.
+    session(E2E_OFFLINE_SELLER_TOKEN, 0, "computer", weekLater),
   ])
   .execute();
 // ADR-0047 §9 RF-US-21: the notice a start leaves when it gives the owner's account SuperAdministrador back.

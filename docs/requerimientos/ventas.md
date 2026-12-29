@@ -22,7 +22,7 @@
   justificada por la falta de modo offline.* Con la
   ampliación [sin internet](sin-internet.md), el papel queda para lo que ella no cubre.
   `[OK]` Hasta 7 días atrás (configurable); quedan marcadas en Ventas del día y en la auditoría; se
-  respeta el precio anotado en papel.
+  respeta el precio anotado en papel. Su costo es el de la lista de ese día (ADR-0039 §2).
 - **RF-VE-06** `[OK]` Solo se venden productos de alguna lista de proveedor o productos provisorios (RF-CO-08).
 - **RF-VE-07** `[SI]` Cantidades con decimales para productos fraccionables, siempre en valores
   "redondos" (100 g sí, 78 g no). `[OK]` Cada producto fraccionable tiene un **paso de venta**
@@ -55,6 +55,10 @@
      una lista de nuevo.
 
   `[OK]` Es el mismo orden en la computadora y en el celular, y también sin internet, con lo último que recibió el
-  dispositivo. Los dispositivos reciben los más vendidos como una lista de productos ordenada, **sin cantidades ni
+  dispositivo. `[SI]` **La lista de Productos busca igual:** con algo escrito, las mismas palabras encuentran los mismos
+  productos y en el mismo orden; ahí se ven todos y no cinco, con sus filtros. Sin nada escrito, queda como estaba.
+  `[OK]` Lo escrito se marca en negrita en los dos lugares, también cuando un plural encuentra un singular. Mientras lo
+  escrito y los filtros no cambian, la lista no se reordena: si algo cambia (una venta, un conteo, una importación), cada
+  producto se actualiza en su lugar y los que aparecen van al final. `[OK]` Los dispositivos reciben los más vendidos como una lista de productos ordenada, **sin cantidades ni
   importes**. El orden solo ya deja ver cuáles se venden más: lo ve cualquiera que use el buscador, aunque no pueda ver
   Reportes. Se acepta.

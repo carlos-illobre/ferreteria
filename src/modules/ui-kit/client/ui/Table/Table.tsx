@@ -1,6 +1,6 @@
 // Rows in a rounded card with a header that stays on top while it scrolls. The rows come up one after the
 // other.
-import type { ComponentChildren, JSX } from "preact";
+import type { ComponentChildren, JSX, RefObject } from "preact";
 import { RowsSettled } from "../useRowAdded/RowsSettled";
 import { useSettledRef } from "../useRowAdded/useSettledRef";
 import styles from "./Table.module.css";
@@ -27,11 +27,20 @@ export interface TableProps {
   class?: string | undefined;
   // So a search box says it handles it (aria-controls).
   id?: string | undefined;
+  // What holds the rows, to draw a long list a few at a time (useMoreRows), and then how many there are in all.
+  rowsRef?: RefObject<HTMLTableSectionElement>;
+  rowCount?: number | undefined;
 }
 
-const Body = ({ children }: { children?: ComponentChildren }): JSX.Element => (
+const Body = ({
+  children,
+  rowsRef,
+}: {
+  children?: ComponentChildren;
+  rowsRef: RefObject<HTMLTableSectionElement> | undefined;
+}): JSX.Element => (
   <RowsSettled.Provider value={useSettledRef()}>
-    <tbody>{children}</tbody>
+    <tbody ref={rowsRef ?? null}>{children}</tbody>
   </RowsSettled.Provider>
 );
 
@@ -45,12 +54,14 @@ export const Table = ({
   isEmptyCard,
   class: className = "",
   id,
+  rowsRef,
+  rowCount,
 }: TableProps): JSX.Element => {
   if (isShown(empty))
     return <div class={`${styles.wrap} ${isEmptyCard ? styles.isEmptyCard : ""} ${className}`}>{empty}</div>;
   return (
     <div class={`${styles.wrap} ${className}`}>
-      <table id={id} class={styles.table}>
+      <table id={id} class={styles.table} aria-rowcount={rowCount === undefined ? undefined : rowCount + 1}>
         <thead>
           <tr>
             {columns.map(({ label, isRight }, index) => (
@@ -60,7 +71,9 @@ export const Table = ({
             ))}
           </tr>
         </thead>
-        <Body key={bodyKey}>{children}</Body>
+        <Body key={bodyKey} rowsRef={rowsRef}>
+          {children}
+        </Body>
       </table>
     </div>
   );

@@ -11,7 +11,7 @@ const nonEmptyId = v.pipe(idSchema, v.nonEmpty());
 const reasonSchema = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(500));
 const amountSchema = v.pipe(v.number(), v.minValue(0), v.maxValue(1e9));
 // RF-VE-07: decimals for fractional products, in thousandths at most (quantity_milli).
-const quantitySchema = v.pipe(v.number(), v.gtValue(0), v.maxValue(1e6));
+const quantitySchema = v.pipe(v.number(), v.minValue(0.001), v.maxValue(1e6));
 
 // RF-VE-08: the whole sale is voided, with its reason.
 export const voidSaleSchema = v.object({ saleId: nonEmptyId, reason: reasonSchema });

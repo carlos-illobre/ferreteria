@@ -1,0 +1,35 @@
+// What the module's reads answer, for the host's screens (ADR-0061 §1). Amounts in cents.
+import type { PendingDatum } from "./pendingData";
+import type { BusinessData, EmployeeData } from "./peopleSchemas";
+import type { ScaleContent } from "./scaleContent";
+import type { Reading, SettingState } from "./settingReader";
+import type { SettingId } from "./settings";
+
+interface Stored {
+  id: string;
+  version: number;
+}
+export type StoredBusiness = Stored & BusinessData & { hasLogo: boolean };
+export type StoredEmployee = Stored & EmployeeData;
+
+// version: the last one written, to write over it; null when nobody wrote any.
+export type SettingView = Reading<unknown> & { setting: SettingId; version: number | null };
+export type OwnedDatum = PendingDatum & { ownerId: string; version: number | null };
+
+export interface ScaleView {
+  state: SettingState;
+  scale: ScaleContent | null;
+  // Of the last one loaded, whatever its months.
+  version: number | null;
+  // Of the one shown, if someone confirmed it.
+  savedAt: string | null;
+}
+
+export interface OrdinaryMonth {
+  net: number;
+  gross: number;
+  cost: number;
+  // In hand, with only what the agreement pays.
+  leastNet: number;
+  isBelowScale: boolean;
+}

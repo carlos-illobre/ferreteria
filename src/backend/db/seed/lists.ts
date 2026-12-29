@@ -50,6 +50,7 @@ const importRows = (clock: Date): Database["list_import"][] =>
       gone_count: 0,
       unread_count: 0,
       average_change_e2: average,
+      is_with_vat: 0,
     };
   });
 

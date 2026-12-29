@@ -19,7 +19,11 @@ import { useMarkup } from "./useMarkup";
 vi.mock("./mocks/api", { spy: true });
 
 const loaded = async (): Promise<CatalogStore> => {
-  const catalog = createCatalog(await api.getCatalogData(), signal<Product[]>(mockRows), signal(null));
+  const catalog = createCatalog(await api.getCatalogData(), {
+    products: signal<Product[]>(mockRows),
+    prep: signal(null),
+    ranks: signal(new Map()),
+  });
   return { ...catalog, ...catalogActions(catalog) };
 };
 const idsOf = (products: Product[]): string[] => products.map(({ id }) => id);

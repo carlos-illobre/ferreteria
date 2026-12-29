@@ -5,6 +5,7 @@ import type { SheetRow, SheetTab } from "@shared/lists/sheetTypes";
 import { hidesDigits } from "../hidesDigits";
 import { isMarkable, markedParts } from "../markedParts";
 import { drawnCells, headCells, isRight, isTableRow, lookOf, type DrawnCell } from "../sheetCells";
+import { cellsInSight, type ColumnRange } from "../sheetColumns";
 import styles from "./Sheet.module.css";
 
 export interface SheetLineProps {
@@ -17,6 +18,8 @@ export interface SheetLineProps {
   words?: string[] | undefined;
   isCurrent?: boolean;
   isCursor?: boolean;
+  // The ones that are drawn (sheetColumns).
+  columns: ColumnRange;
   // Pixels from the lines' start.
   top?: number;
   isOpen?: boolean;
@@ -62,7 +65,8 @@ const Cell = (props: CellProps): JSX.Element => {
       role={props.role}
       aria-colindex={at + 1}
       class={classOf(props)}
-      style={{ gridColumn: `span ${span}` }}
+      // Its own place: the ones before it may not be drawn. The first is the row's number.
+      style={{ gridColumn: `${at + 2} / span ${span}` }}
       // A header's name is no price, though it goes to the right over them.
       data-amount={(props.role === "gridcell" && hidesDigits(text, isNumber)) || undefined}
     >
@@ -71,21 +75,21 @@ const Cell = (props: CellProps): JSX.Element => {
   );
 };
 
-const Cells = ({ tab, row, part, words }: SheetLineProps & { row: SheetRow }): JSX.Element => {
+const Cells = ({ tab, row, part, words, columns }: SheetLineProps & { row: SheetRow }): JSX.Element => {
   const isHead = part === "head";
-  const hasNames = isHead || row.products !== undefined;
+  const pinned = isHead || row.products !== undefined ? tab.nameColumn : null;
   const cells = isHead
     ? headCells(tab, row)
     : drawnCells(row, tab.columns.length, part !== "note" && isTableRow(tab, row));
   return (
     <>
-      {cells.map((cell) => (
+      {cellsInSight(cells, columns, pinned).map((cell) => (
         <Cell
           key={cell.at}
           cell={cell}
           role={isHead ? "columnheader" : "gridcell"}
           isRight={isHead ? cell.isNumber : isRight(tab, row, cell.at)}
-          isPinned={hasNames && cell.at === tab.nameColumn}
+          isPinned={cell.at === pinned}
           words={words}
         />
       ))}

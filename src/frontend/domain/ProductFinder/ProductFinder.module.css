@@ -63,11 +63,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .name mark {
-    background: none;
-    color: var(--brand-text);
-    font-weight: 700;
-  }
   .facts {
     font-size: 12px;
     line-height: 16px;

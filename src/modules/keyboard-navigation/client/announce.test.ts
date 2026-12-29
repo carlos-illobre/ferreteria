@@ -36,6 +36,12 @@ describe("RF-TE-15: a screen reader hears what is marked", () => {
     expect(said()?.length).toBeLessThan(140);
   });
 
+  it("of a long table drawn a few rows at a time, how many there are, its heading aside", () => {
+    document.querySelector("ul")?.setAttribute("aria-rowcount", "7001");
+    press("ArrowDown");
+    expect(said()).toBe("One, 1 of 7000");
+  });
+
   it("in a window, its place in it", async () => {
     press("ArrowDown");
     document.body.insertAdjacentHTML(

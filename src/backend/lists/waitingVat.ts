@@ -8,6 +8,7 @@ import type { SheetWithFile } from "@backend/db/tables/lists";
 import type { VatQuestion } from "@shared/lists/types";
 import { parsers } from "./parsers";
 import { vatQuestion } from "./vatQuestion";
+import { parseList } from "./parseList";
 import { readList } from "./readList";
 
 export const waitingVat = async (db: Kysely<Database>, filesDir: string): Promise<VatQuestion | null> => {
@@ -24,6 +25,6 @@ export const waitingVat = async (db: Kysely<Database>, filesDir: string): Promis
   if (!waiting || !parser) return null;
   const upload = `${waiting.file_hash}.${waiting.file_kind}`;
   const book = await readList(await readFile(join(filesDir, upload)), waiting.file_kind);
-  const list = parser.parse(book, waiting.file_name);
+  const list = parseList(parser, book, waiting.file_name);
   return vatQuestion(db, { parserId: parser.id, list, fileName: waiting.file_name, upload });
 };

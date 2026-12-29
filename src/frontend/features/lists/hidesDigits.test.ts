@@ -14,7 +14,18 @@ describe("hidesDigits", () => {
       "USD 5 el par",
       "5 ars",
     ];
-    prices.push("1.234,50 c/u", "980,00 + IVA", "45 dólares", "1.500 pesos", "Bonificación 10 %");
+    prices.push(
+      "1.234,50 c/u",
+      "980,00 + IVA",
+      "45 dólares",
+      "1.500 pesos",
+      "Bonificación 10 %",
+      "1 dólar",
+      "45 dls",
+      "1 peso",
+      "de 1.234,50 a 1.300,00",
+      "x 12: 11.500,00",
+    );
     expect(prices.filter((text) => !hidesDigits(text, false))).toEqual([]);
   });
 
@@ -30,7 +41,13 @@ describe("hidesDigits", () => {
       "Precio en $",
       "Marsella 5",
     ];
-    texts.push("Lista Nº 31 - Diciembre 2026", "Pesos y medidas 3", "Rosca 1,25 mm");
+    texts.push(
+      "Lista Nº 31 - Diciembre 2026",
+      "Pesos y medidas 3",
+      "Rosca 1,25 mm",
+      "Peso 3 kg",
+      "12.500 unidades",
+    );
     expect(texts.filter((text) => hidesDigits(text, false))).toEqual([]);
   });
 });

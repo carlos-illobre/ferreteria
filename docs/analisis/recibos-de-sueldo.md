@@ -150,6 +150,7 @@ sueldo más que la categoría, y un importe por encima del convenio puede ser de
 
 - **Siempre remunerativo:** lo que se cobra todos los meses por trabajar lo es (Ley 24.241, art. 6 [16]). La aplicación
   no ofrece ponerlo como «no remunerativo».
+- **Es para un mes sin novedades:** el faltante de caja y los kilómetros se pagan aparte. **Contador.**
 - **Asistencia:** el convenio la calcula sobre «la remuneración del mes» (art. 40), así que incluye la diferencia; en ese
   caso lo que se agrega es la diferencia más su doceava parte. **Contador.**
 - **De en mano a bruto:** el neto sube con el bruto, así que se busca por mitades y se controla con la misma cuenta del

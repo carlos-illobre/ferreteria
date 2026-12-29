@@ -1,9 +1,11 @@
 // RF-VE-05: what a day of paper sales needs checked before it is written: the day within the days back of
-// Administración, products that exist and are for sale (RF-VE-06) with what each costs now (ADR-0039 §2), and
+// Administración, products that exist and are for sale (RF-VE-06) with what each cost that day (ADR-0039 §2), and
 // on account a customer who can take it (RF-VE-04, RF-CC-06). Read before the transaction: none of it is written.
 import type { Kysely } from "kysely";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import { businessDay } from "@backend/app/businessDay";
+import { dayEnd } from "@backend/app/dayEnd";
+import { listAt } from "@backend/app/listAt";
 import { readParams } from "@backend/app/readParams";
 import { sellProducts } from "@backend/app/sellProducts";
 import type { Database } from "@backend/db/schema";
@@ -24,10 +26,22 @@ const dayInReach = async (db: Db, day: string, now: Date): Promise<void> => {
     );
 };
 
-// The product's cost with VAT, by its id.
-const costs = async (db: Db, ids: string[]): Promise<Map<string, number>> => {
-  const products = await sellProducts(db, ids);
-  return new Map([...products].map(([id, product]) => [id, priceFromCost(product, null, null).withVat]));
+export interface PaperCost {
+  // With VAT.
+  cost: number;
+  // The supplier's discount it has, in % (RF-CC-04).
+  discount: number;
+}
+
+// By the product's id: at the list the day ended with.
+const costs = async (db: Db, ids: string[], day: string): Promise<Map<string, PaperCost>> => {
+  const found = new Map<string, PaperCost>();
+  for (const [id, product] of await sellProducts(db, ids)) {
+    const discount = product.lastOrderDiscount ?? 0;
+    const then = { ...product, ...(await listAt(db, product, dayEnd(day))) };
+    found.set(id, { cost: priceFromCost(then, null, discount).withVat, discount });
+  }
+  return found;
 };
 
 const accountsAllowed = async (db: Db, { sales }: PaperSales): Promise<void> => {
@@ -47,9 +61,9 @@ const accountsAllowed = async (db: Db, { sales }: PaperSales): Promise<void> => 
     throw new ApiError(409, "account_not_allowed", "Only a customer who can use the account buys on it.");
 };
 
-export const paperFacts = async (db: Db, paper: PaperSales, now: Date): Promise<Map<string, number>> => {
+export const paperFacts = async (db: Db, paper: PaperSales, now: Date): Promise<Map<string, PaperCost>> => {
   await dayInReach(db, paper.day, now);
   await accountsAllowed(db, paper);
   const ids = [...new Set(paper.sales.flatMap(({ lines }) => lines.map(({ productId }) => productId)))];
-  return costs(db, ids);
+  return costs(db, ids, paper.day);
 };

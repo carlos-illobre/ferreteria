@@ -35,6 +35,7 @@ const expected: ColumnKinds<ListsTables> = {
     gone_count: "integer",
     unread_count: "integer",
     average_change_e2: "integer null",
+    is_with_vat: "integer null",
   },
   list_price_change: {
     import_id: "text",
