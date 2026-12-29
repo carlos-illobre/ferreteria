@@ -21,6 +21,11 @@ it("RF-RS-47: they are hidden each time the section opens, and the eye goes back
   sectionPrivacy.leave("/sell");
   sectionPrivacy.enter();
   expect(isHidden()).toBe(true);
+  // Costos fijos, the tab beside it, is another screen: it does not see what was shown here.
+  privacy.toggle();
+  sectionPrivacy.leave("/expenses");
+  sectionPrivacy.enter();
+  expect(isHidden()).toBe(true);
   sectionPrivacy.leave("/employee-of-the-month");
   expect(isHidden()).toBe(false);
 });

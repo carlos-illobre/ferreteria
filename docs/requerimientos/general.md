@@ -73,5 +73,6 @@ costos fijos (RF-RE-03).
   El nombre de la aplicación instalada no cambia.
 - **RF-GE-13** `[SI]` **Descartar pregunta antes:** «Descartar» en Administración (también en los ajustes de las copias)
   y en Roles, y «Cancelar» en un rol nuevo, con cambios sin guardar abren «¿Descartar los cambios?», con «Volver»,
-  donde empieza el cursor, y «Descartar»; Esc la cierra y no se pierde nada. Sin cambios no hay pregunta. En el
+  donde empieza el cursor, y «Descartar»; Esc la cierra y no se pierde nada. Sin cambios no hay pregunta. En
+  Roles pregunta lo mismo al elegir otro rol, al tocar «Nuevo rol» y, en el celular, al volver a la lista. En el
   celular, «Descartar» queda separado de «Guardar».

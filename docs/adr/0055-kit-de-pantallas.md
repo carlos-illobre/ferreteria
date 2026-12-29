@@ -86,9 +86,11 @@ minimizado.
 
 **Marco** (`client/frame/createFrame.tsx`), genérico en `T`, lo que abre cada entrada:
 ```ts
-type MenuTab<T> = { id: string; name: string; count?: number | undefined } & T
+type Opens<T, Tab> = ({ tabs: Tab[] } & { [K in keyof T]?: never }) | ({ tabs?: never } & T)
+type MenuLeaf<T> = { id: string; name: string; count?: number | undefined } & T
+type MenuTab<T> = { id: string; name: string; count?: number | undefined } & Opens<T, MenuLeaf<T>>  // its own tabs: a second row
 type MenuSection<T> = { id: string; name: string; short?: string; icon: IconName; key: string; count?: number | undefined; isMore?: boolean }
-  & (({ tabs: MenuTab<T>[] } & { [K in keyof T]?: never }) | ({ tabs?: never } & T))
+  & Opens<T, MenuTab<T>>
 interface FrameScreen { id: string; path: string; title: string; parent?: string; isFrameless?: boolean }
 interface FrameSetup<T> {
   menu: MenuSection<T>[];                       // counts as getters, read while rendering

@@ -57,6 +57,24 @@ for (const { where, viewport, discard } of devices)
       await expect(create).toBeHidden();
     });
 
+    test("RF-GE-13: ir a otro rol o volver a la lista con cambios pregunta antes", async ({ page }) => {
+      await signedIn(page, "/roles");
+      await page.getByRole("button", { name: /^Mostrador/ }).click();
+      const about = page.getByLabel(/^Descripción/);
+      const before = await about.inputValue();
+      await about.fill("Texto de prueba");
+      const isPhone = viewport.width < 900;
+      const leave = (): Promise<void> =>
+        page.getByRole("button", { name: isPhone ? "Roles" : /^Administrador/, exact: true }).click();
+      await asksFirst(page, leave);
+      await expect(about).toHaveValue("Texto de prueba");
+      await leave();
+      await question(page).getByRole("button", { name: "Descartar" }).click();
+      await expect(about).toBeHidden();
+      await page.getByRole("button", { name: /^Mostrador/ }).click();
+      await expect(about).toHaveValue(before);
+    });
+
     test("RF-GE-13: «Descartar» en un rol pregunta antes", async ({ page }) => {
       await signedIn(page, "/roles");
       await page.getByRole("button", { name: /^Mostrador/ }).click();

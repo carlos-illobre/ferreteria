@@ -3,20 +3,16 @@
 // asks for (none: anyone who is in); a screen opened from a list takes its list's.
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import type { PermissionId } from "@modules/access/shared/types";
-import { permissions as adminPermissions } from "@shared/admin/permissions";
 import { anomalySeers } from "@shared/anomalies/anomalySeers";
-import { permissions as rolesPermissions } from "@shared/roles/permissions";
 import type { MenuSection } from "@modules/ui-kit/client/frame/types";
+import { administrationSection } from "./administrationSection";
+import { costsSection } from "./costsSection";
 import { menuCounts } from "./menuCounts";
-import { payrollSection } from "./payrollSection";
 
 // What opens an entry of the menu: a section without tabs, or a tab.
 export interface MenuOpener {
   permissions: readonly PermissionId[];
 }
-
-// Administración and Roles: any permission of theirs (the SuperAdministrador's included).
-const idsOf = (declared: readonly { id: PermissionId }[]): PermissionId[] => declared.map(({ id }) => id);
 
 // The app menu. Section ids without tabs are screen ids.
 export const menu: MenuSection<MenuOpener>[] = [
@@ -69,15 +65,7 @@ export const menu: MenuSection<MenuOpener>[] = [
     isMore: true,
     permissions: ["customers.view"],
   },
-  {
-    id: "expenses",
-    name: "Costos fijos",
-    icon: "calendar-clock",
-    key: "F",
-    isMore: true,
-    permissions: ["expenses.manage"],
-  },
-  payrollSection,
+  costsSection,
   {
     id: "reports",
     name: "Reportes",
@@ -99,55 +87,6 @@ export const menu: MenuSection<MenuOpener>[] = [
       return openAnomalyCount.value || undefined;
     },
   },
-  {
-    id: "admin",
-    name: "Administración",
-    icon: "sliders-horizontal",
-    key: "D",
-    isMore: true,
-    permissions: idsOf(adminPermissions),
-  },
-  {
-    id: "roles",
-    name: "Roles",
-    icon: "key-round",
-    key: "O",
-    isMore: true,
-    permissions: idsOf(rolesPermissions),
-  },
-  {
-    id: "audit",
-    name: "Actividad",
-    icon: "scroll-text",
-    key: "T",
-    isMore: true,
-    permissions: ["audit.manage"],
-  },
-  // CU-22 RF-PN-01: the list and a diagram ask for «Ver procesos».
-  {
-    id: "processes",
-    name: "Procesos",
-    icon: "workflow",
-    key: "P",
-    isMore: true,
-    permissions: ["processes.view"],
-  },
-  {
-    id: "secrets",
-    name: "Claves de servicios",
-    short: "Claves",
-    icon: "lock",
-    key: "E",
-    isMore: true,
-    permissions: ["secrets.manage"],
-  },
+  administrationSection,
   { id: "settings", name: "Configuración", icon: "settings", key: "G", isMore: true, permissions: [] },
-  {
-    id: "feedback",
-    name: "Sugerencias",
-    icon: "message-square-text",
-    key: "S",
-    isMore: true,
-    permissions: ["feedback.manage"],
-  },
 ];

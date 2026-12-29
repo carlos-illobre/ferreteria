@@ -8,7 +8,7 @@ RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30, 
 **Dependencias:** CU-01 (dura: usuarios autorizados y sesión).
 
 ## Flujo principal — crear un rol (pantalla Roles, permiso «Roles»)
-1. El usuario abre **Roles** (en «Más»). Ve los roles con cuántas personas tiene cada uno; primero los dos fijos:
+1. El usuario abre **Roles** (una pestaña de Administración). Ve los roles con cuántas personas tiene cada uno; primero los dos fijos:
    SuperAdministrador, sin acciones, y Administrador, que solo cambia quien tiene «Cambiar el rol Administrador»
    (RF-US-17).
 2. Toca «Nuevo rol», escribe el nombre (hasta 40 letras) y, si quiere, una descripción (hasta 200), y marca los

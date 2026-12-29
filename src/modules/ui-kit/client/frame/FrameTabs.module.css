@@ -1,5 +1,10 @@
 /* The tabs of a section: a pill whose filled ink slides to the active one. */
 @layer components {
+  .tabs {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+  }
   .desktop {
     align-self: flex-start;
     margin: 14px var(--s8) 0;
@@ -82,11 +87,17 @@
     top: 48px;
   }
   .phone .strip {
+    width: 100%;
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
     padding: 3px;
     overflow: hidden;
+  }
+  /* Five or six do not fit across: rows of three (the ink follows the active one's row). */
+  .phone .strip:has(> .tab:nth-of-type(5)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .phone .tab {
     justify-content: center;

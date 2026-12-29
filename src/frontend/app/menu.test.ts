@@ -3,6 +3,7 @@
 // fails here. CU-03 RF-AN-01, CU-12 RF-CO-06: the badges follow their counts, none at zero.
 import { describe, expect, it, vi } from "vitest";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
+import { keyTable } from "@domain/Shortcuts/keyTable";
 import { comingGroups } from "@shared/roles/comingGroups";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { menu } from "./menu";
@@ -31,15 +32,43 @@ describe("menu", () => {
 
   it("RF-TE-18: cada sección se abre con una letra sola, distinta de las demás", () => {
     const keys = menu.map(({ key }) => key);
-    expect(keys.join("")).toMatch(/^[A-Z]{16}$/);
+    expect(keys.join("")).toMatch(/^[A-Z]{10}$/);
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it("CU-22 RF-PN-01: Procesos va en «Más», después de Roles, y se abre con «Ver procesos»", () => {
-    const ids = menu.map(({ id }) => id);
-    const processes = menu.find(({ id }) => id === "processes");
-    expect(ids.indexOf("processes")).toBeGreaterThan(ids.indexOf("roles"));
-    expect([processes?.isMore, processes?.permissions]).toEqual([true, ["processes.view"]]);
+  it("«Qué va en el menú»: «Más» tiene seis opciones, por cuánto se usan", () => {
+    expect(menu.filter(({ isMore }) => isMore).map(({ name }) => name)).toEqual([
+      "Clientes",
+      "Costos",
+      "Reportes",
+      "Anomalías",
+      "Administración",
+      "Configuración",
+    ]);
+  });
+
+  it("RF-US-22: Administración junta lo del sistema en pestañas, cada una con sus permisos", () => {
+    const section = menu.find(({ id }) => id === "administration");
+    const tabs = section?.tabs?.map(({ name, permissions }) => [name, permissions?.[0]]);
+    expect(tabs).toEqual([
+      ["General", "params.edit"],
+      ["Roles", "roles.manage"],
+      ["Actividad", "audit.manage"],
+      ["Claves de servicios", "secrets.manage"],
+      ["Procesos", "processes.view"],
+      ["Sugerencias", "feedback.manage"],
+    ]);
+    expect(section?.isMore).toBe(true);
+  });
+
+  it("RF-TE-20: cada pestaña tiene su tecla (Alt + 1, 2…)", () => {
+    const known = keyTable.flatMap(({ actions }) => actions).map(({ id }) => id);
+    // With a second row, its tabs go on from the first one's.
+    const rows = menu.map(
+      ({ tabs = [] }) => tabs.length + Math.max(0, ...tabs.map((tab) => tab.tabs?.length ?? 0)),
+    );
+    const most = Math.max(...rows);
+    expect(known).toContain(`app.tab${most}`);
   });
 
   it("RF-AN-01 RF-CO-06: el número de Anomalías y de Pedidos sigue su cuenta y no se muestra en cero", () => {

@@ -334,13 +334,13 @@ el repositorio y un token *fine-grained* que solo pueda hacer eso.
 5. *Generate token* y copiarlo (empieza con `github_pat_`; no se vuelve a mostrar). Dejá abierta la página de
    GitHub hasta el paso 7.
 6. **El repositorio**, en Ferrebress, con el permiso «Claves de servicios» (permisos.md, `secrets.manage`): «Más» →
-   «Claves de servicios» → «Pedidos de lectores» → «Cargar el proyecto» (o «Cambiar», al lado de «Proyecto de
+   «Administración» → «Claves de servicios» → «Pedidos de lectores» → «Cargar el proyecto» (o «Cambiar», al lado de «Proyecto de
    GitHub»). Pide confirmar que sos vos. Escribir `<dueño>/<repositorio>` → «Probar y guardar». Si ya hay un token,
    el servidor lo prueba ahí antes de guardarlo, y todos los que tienen el permiso ven el aviso del cambio. Si
    `GITHUB_ISSUES_REPO` tiene un valor en `env`, ya está cargado: al arrancar, la aplicación lo copia solo si no tiene
    uno, y desde entonces manda el de «Claves de servicios».
 7. **El token**, en Ferrebress, con el permiso «Claves de servicios» (permisos.md, `secrets.manage`): «Más» →
-   «Claves de servicios» → «Pedidos de lectores» → «Cargar» (o «Reemplazar»). Pide confirmar que sos vos, con la
+   «Administración» → «Claves de servicios» → «Pedidos de lectores» → «Cargar» (o «Reemplazar»). Pide confirmar que sos vos, con la
    huella del celular (RF-US-29). Pegar el token en «La clave» → «Probar y guardar».
    - Antes de guardarlo, el servidor lo prueba contra GitHub: que lea el repositorio del paso 6, que tenga los
      *issues* activos y que pueda escribirlos (edita una etiqueta del repositorio sin cambiarle

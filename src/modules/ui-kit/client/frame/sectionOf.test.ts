@@ -10,6 +10,7 @@ describe("sectionOf", () => {
   it("ADR-0009: a section without tabs is its own screen; a tab belongs to the section that has it", () => {
     expect(idFor("home")).toBe("home");
     expect(idFor("loans")).toBe("shelves");
+    expect([idFor("holidays"), idFor("shift")]).toEqual(["people", "people"]);
   });
 
   it("CU-06: a screen opened from a list belongs to the list's section", () => {

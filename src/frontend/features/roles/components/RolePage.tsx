@@ -16,7 +16,7 @@ export const RolePage = (): JSX.Element | null => {
       back="Roles"
       foot={<RoleFoot />}
       isStaggered
-      onClose={() => (store.isPageOpen.value = false)}
+      onClose={store.closePage}
     >
       <RoleBody />
     </Page>
