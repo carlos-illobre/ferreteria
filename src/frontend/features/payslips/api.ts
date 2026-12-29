@@ -6,7 +6,7 @@ import type {
   BusinessDetail,
   ChangeEmail,
   EmployeeData,
-  PendingRow,
+  PendingData,
   PeopleData,
   SaveBusiness,
   SavedRef,
@@ -22,7 +22,7 @@ export const getEmployee = (id: string): Promise<EmployeeData> =>
   http.get(`/api/payslips/employee/${encodeURIComponent(id)}`);
 export const getBusiness = (id: string): Promise<BusinessDetail> =>
   http.get(`/api/payslips/business/${encodeURIComponent(id)}`);
-export const getPending = (): Promise<PendingRow[]> => http.get("/api/payslips/pending");
+export const getPending = (): Promise<PendingData> => http.get("/api/payslips/pending");
 export const getScale = (): Promise<ScaleData> => http.get("/api/payslips/scale");
 // RF-RS-57: what a voluntary extra would be from a month on.
 export const getExtra = (id: string, month: string): Promise<WorkedExtra> =>

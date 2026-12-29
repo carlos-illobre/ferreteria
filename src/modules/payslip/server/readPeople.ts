@@ -13,6 +13,8 @@ export const readBusinesses = async (db: Kysely<PayslipTables>): Promise<StoredB
   return rows.map((row) => ({
     ...{ id: row.id, version: row.version, hasLogo: row.logo !== null },
     ...{ legalName: row.legal_name, tradeName: row.trade_name, taxId: row.tax_id, address: row.address },
+    firstMonth: row.first_month,
+    paymentPlace: row.payment_place,
   }));
 };
 

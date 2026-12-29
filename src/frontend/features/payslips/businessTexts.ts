@@ -55,6 +55,10 @@ export const businessTexts = {
       },
     ],
   },
+  depositBank: single(["Banco", "text"], {
+    ...{ name: "Banco de los aportes", why: "El recibo dice en qué banco se hizo el último depósito." },
+    say: (said) => as<string>(said),
+  }),
   payroll: single(["Personas", "count"], {
     ...{ name: "Cuántas personas emplea", why: "Con hasta 25, el comercio paga menos contribuciones." },
     say: (said) => countText(as<number>(said), "persona"),

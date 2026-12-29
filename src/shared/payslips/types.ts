@@ -1,4 +1,5 @@
-// What the server answers in Recibos de sueldo (CU-26, ADR-0028). Amounts in cents; the month, the one it is («2026-12»).
+// What the server answers in Recibos de sueldo (CU-26, ADR-0028). Amounts in cents; the month, the first one without a
+// receipt («2026-12»): what is filled in counts from it (RF-RS-63).
 import type { InferOutput } from "valibot";
 import type {
   OrdinaryMonth,
@@ -23,7 +24,7 @@ export interface PeopleData {
   employees: EmployeeRow[];
 }
 
-// With what the current month reads of them, confirmed or only proposed.
+// With what that month reads of them, confirmed or only proposed.
 export interface EmployeeRow extends StoredEmployee {
   category: string;
   hours: number;
@@ -35,6 +36,11 @@ export type ScaleData = ScaleView & { month: string; settings: SettingView[] };
 
 // ownerName: the employee's or the business's; of the agreement, its name.
 export type PendingRow = OwnedDatum & { ownerName: string };
+// What is missing for a month's receipts.
+export interface PendingData {
+  month: string;
+  rows: PendingRow[];
+}
 
 export interface EmployeeData {
   month: string;

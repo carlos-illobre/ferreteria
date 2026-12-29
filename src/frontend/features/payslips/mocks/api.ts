@@ -84,7 +84,7 @@ export const getPending: typeof real.getPending = async () => {
       return { ...datum, ownerId, ownerName, version: lastVersion(written) };
     });
   });
-  return [...new Map(rows.map((row) => [`${row.ownerId} ${row.setting}`, row])).values()];
+  return { month, rows: [...new Map(rows.map((row) => [`${row.ownerId} ${row.setting}`, row])).values()] };
 };
 
 export const getScale: typeof real.getScale = async () => {

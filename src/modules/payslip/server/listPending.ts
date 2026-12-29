@@ -5,6 +5,7 @@ import type { OwnedDatum } from "../shared/payrollViews";
 import { type OwnerKind, settings } from "../shared/settings";
 import { lastVersion } from "../shared/lastVersion";
 import { settleMonth } from "../shared/settleMonth";
+import { employedIn } from "./employedIn";
 import { readRecord } from "./readRecord";
 import { agreementId } from "../shared/agreementId";
 import type { PayslipTables } from "./tables";
@@ -14,13 +15,7 @@ const noNews: MonthNews = {
 };
 
 export const listPending = async (db: Kysely<PayslipTables>, month: Month): Promise<OwnedDatum[]> => {
-  const employees = await db
-    .selectFrom("payslip_employee")
-    .select(["id", "business_id"])
-    .where((eb) => eb.or([eb("left_on", "is", null), eb("left_on", ">=", `${month}-01`)]))
-    .where("started_on", "<=", `${month}-31`)
-    .orderBy("name")
-    .execute();
+  const employees = await employedIn(db, month);
   const found = new Map<string, OwnedDatum>();
   for (const { id, business_id: business } of employees) {
     const owners: Record<OwnerKind, string> = { employee: id, business, agreement: agreementId };

@@ -2,14 +2,14 @@
 
 **Objetivo:** hacer el recibo de cada mes, que el contador lo revise, y dárselo al empleado.
 **Actores:** el responsable (o quien tenga «Recibos de sueldo» y «Emitir recibos de sueldo») y el contador («Revisar sueldos»).
-**Requisitos:** RF-RS-01 a RF-RS-63 ([recibos-de-sueldo.md](../requerimientos/recibos-de-sueldo.md)).
+**Requisitos:** RF-RS-01 a RF-RS-66 ([recibos-de-sueldo.md](../requerimientos/recibos-de-sueldo.md)).
 **Dependencias:**
 - **Dura:** CU-19 (permisos y huella), CU-21 (Actividad).
 - **Blandas:** CU-15 (el gasto se anota ahí), CU-18, CU-20 (copias), CU-28 (mandar por correo).
 
 ## Antes, una sola vez
 1. El responsable autoriza el correo del contador y le da el rol «Contador», armado en Roles con «Revisar sueldos».
-2. Carga lo que sabe: del comercio, razón social, CUIT, domicilio, nombre de fantasía, logo y primer mes; del empleado,
+2. Carga lo que sabe: del comercio, razón social, CUIT, domicilio, nombre de fantasía, logo, lugar de pago y primer mes; del empleado,
    nombre, CUIL, fecha de ingreso y correo.
 3. El contador abre «Lo que falta completar». Cada punto dice de quién es y para qué hace falta. Confirma lo propuesto
    («Vendedor B») o lo cambia, y completa el resto: horas, sueldo acordado, ART, seguros. Al escribir el sueldo acordado

@@ -1,6 +1,7 @@
 // What the accountant reads and fills in, against the real server (CU-26, RF-RS-21, RF-RS-22, RF-RS-57, RF-RS-59 to RF-RS-62, RNF-30).
 import { describe, expect, it } from "vitest";
 import { factoryScale } from "@modules/payslip/shared/scaleContent";
+import type { PendingData } from "@shared/payslips/types";
 import { aBusiness, anEmployee, payrollApp, postTo, readFrom } from "./payslipsFixtures";
 
 describe("what the accountant fills in", () => {
@@ -13,19 +14,20 @@ describe("what the accountant fills in", () => {
       seen: null,
       content: "salesB",
     };
-    expect(await readFrom(payroll, "pending")).toContainEqual({
+    const { rows } = (await readFrom(payroll, "pending")) as PendingData;
+    expect(rows).toContainEqual({
       ...{ ownerId: payroll.employeeId, ownerName: anEmployee.name, setting: "category" },
       ...{ state: "proposed", content: "salesB", version: null },
     });
     expect(await (await postTo(payroll, "setting", change)).json()).toEqual({ version: 1 });
-    const pending = (await readFrom(payroll, "pending")) as { setting: string }[];
+    const { rows: pending } = (await readFrom(payroll, "pending")) as PendingData;
     expect(pending.map(({ setting }) => setting)).not.toContain("category");
     expect((await postTo(payroll, "setting", change)).status).toBe(409);
     // Each with the name it is known by.
     const plain = { id: payroll.businessId, seen: 1, data: { ...aBusiness, tradeName: null } };
     await postTo(payroll, "business", plain);
     const owners = new Set(
-      ((await readFrom(payroll, "pending")) as { ownerName: string }[]).map((one) => one.ownerName),
+      ((await readFrom(payroll, "pending")) as PendingData).rows.map((one) => one.ownerName),
     );
     expect([...owners].sort()).toEqual([
       "Comercio de Prueba S.R.L.",

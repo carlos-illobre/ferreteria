@@ -1,4 +1,4 @@
-// CU-26 RF-RS-07: a new business, or the data of one, as the receipt shows them.
+// CU-26 RF-RS-07 RF-RS-30: a new business, or the data of one, as the receipt shows them.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import type { StoredBusiness } from "@modules/payslip/shared/payrollViews";
@@ -23,8 +23,25 @@ const fields = [
   { key: "legalName", label: "Razón social", maxLength: 80 },
   { key: "taxId", label: "CUIT", placeholder: "30-12345678-1", checked: "taxId" },
   { key: "address", label: "Domicilio", maxLength: 120 },
+  // RF-RS-66: empty, its address.
+  {
+    key: "paymentPlace",
+    label: "Lugar de pago",
+    placeholder: "El domicilio",
+    maxLength: 80,
+    isOptional: true,
+  },
+  // RF-RS-30: no receipts of the months before it.
+  { key: "firstMonth", label: "Primer mes acá", placeholder: "mm/aaaa", maxLength: 7 },
 ] as const;
-const blank: BusinessDraft = { legalName: "", tradeName: "", taxId: "", address: "" };
+const blank: BusinessDraft = {
+  legalName: "",
+  tradeName: "",
+  taxId: "",
+  address: "",
+  paymentPlace: "",
+  firstMonth: "",
+};
 
 interface Saving extends Pick<BusinessFormProps, "business" | "onSaved"> {
   data: BusinessData;

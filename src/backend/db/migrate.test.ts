@@ -54,6 +54,7 @@ const tables: Record<keyof Database, true> = {
   passkey: true,
   payslip_business: true,
   payslip_employee: true,
+  payslip_receipt: true,
   payslip_scale: true,
   payslip_setting: true,
   permission_notice: true,

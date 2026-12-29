@@ -5,7 +5,7 @@ import { countText } from "@modules/es-ar/shared/countText";
 import { useNavigate } from "@lib/router/useNavigate";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Card, Empty, Notice, Stack } from "@modules/ui-kit/client/ui/index";
-import type { PendingRow } from "@shared/payslips/types";
+import type { PendingData, PendingRow } from "@shared/payslips/types";
 import { getPending, getPeople } from "./api";
 import { DatumDialog } from "./components/DatumDialog";
 import { MissingLine } from "./components/MissingLine";
@@ -17,13 +17,8 @@ import { groupsOf } from "./groupsOf";
 import { plainName } from "./plainName";
 import { savePayroll } from "./savePayroll";
 
-interface Shown {
-  month: string;
-  rows: PendingRow[];
-}
-
-const load = async (): Promise<Shown> => {
-  const [{ month, employees }, rows] = await Promise.all([getPeople(), getPending()]);
+const load = async (): Promise<PendingData> => {
+  const [{ employees }, { month, rows }] = await Promise.all([getPeople(), getPending()]);
   const people = new Set(employees.map(({ id }) => id));
   const named = (row: PendingRow): PendingRow =>
     people.has(row.ownerId) ? { ...row, ownerName: plainName(row.ownerName) } : row;
@@ -36,7 +31,7 @@ const Nothing = (): JSX.Element => (
   </Empty>
 );
 
-const Missing = ({ month, rows, reload }: Shown & { reload: () => void }): JSX.Element => {
+const Missing = ({ month, rows, reload }: PendingData & { reload: () => void }): JSX.Element => {
   const navigate = useNavigate();
   const [ask, setAsk] = useState<DatumAsk | null>(null);
   const confirm = (row: PendingRow): void => {

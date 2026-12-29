@@ -36,7 +36,7 @@ describe("what the accountant reads", () => {
 
   it("RF-RS-60: a business has its own, the agreement its two, and nobody has none", async () => {
     const db = await payrollDb();
-    expect(await readSettings(db, "shop", "2026-12")).toHaveLength(25);
+    expect(await readSettings(db, "shop", "2026-12")).toHaveLength(26);
     expect(await readSettings(db, agreementId, "2026-12")).toHaveLength(2);
     expect(await refusal(readSettings(db, "nobody", "2026-12"))).toBe("404 payslip_not_found");
   });

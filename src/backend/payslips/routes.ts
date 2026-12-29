@@ -7,6 +7,9 @@ import { audit } from "@backend/app/audit";
 import { newId } from "@backend/app/newId";
 import { requirePermission } from "@modules/access/server/requirePermission";
 import { changeEmail } from "@modules/payslip/server/changeEmail";
+import { openFromOf } from "@modules/payslip/server/openMonths";
+import type { OpenMonths } from "@modules/payslip/server/requireOpen";
+import { agreementId } from "@modules/payslip/shared/agreementId";
 import type { PayslipWrite } from "@modules/payslip/server/payslipWrite";
 import { readLogo } from "@modules/payslip/server/readLogo";
 import { saveBusiness, type Saving } from "@modules/payslip/server/saveBusiness";
@@ -25,13 +28,17 @@ import {
   saveSettingSchema,
 } from "@shared/payslips/schemas";
 import type { SavedRef } from "@shared/payslips/types";
-import { businessDetail, employeeData, pendingRows, peopleData, scaleData } from "./payslipScreens";
+import { businessDetail, employeeData, pendingData, peopleData, scaleData } from "./payslipScreens";
 import { payslipDb, payslipWrite } from "./payslipWrite";
 
 const business = { edits: ["payslip_business"] };
 const employee = { edits: ["payslip_employee"] };
-// Nobody can issue a receipt yet, so every month is open (RF-RS-63).
-const noneIssued = { openFrom: null };
+const monthPattern = "month{\\d{4}-(?:0[1-9]|1[0-2])}" as const;
+
+// RF-RS-63: read in the same transaction that writes, so nobody issues a receipt in between.
+const openFor = async ({ db }: PayslipWrite, ownerId: string): Promise<OpenMonths> => ({
+  openFrom: await openFromOf(db, ownerId),
+});
 
 // RF-RS-45: where a receipt goes is of who may send it, also when it comes with other data.
 const requireMail = (c: Context<AppEnv>): void =>
@@ -59,9 +66,12 @@ export const routes = new Hono<AppEnv>()
   .get("/business/:id", allow("payroll.review"), async (c) =>
     c.json(await businessDetail(c, c.req.param("id"))),
   )
-  .get("/pending", allow("payroll.review"), async (c) => c.json(await pendingRows(c)))
+  .get("/pending", allow("payroll.review"), async (c) => c.json(await pendingData(c)))
+  .get(`/pending/:${monthPattern}`, allow("payroll.review"), async (c) =>
+    c.json(await pendingData(c, c.req.param("month"))),
+  )
   .get("/scale", allow("payroll.review"), async (c) => c.json(await scaleData(c)))
-  .get("/extra/:id/:month{\\d{4}-(?:0[1-9]|1[0-2])}", allow("payroll.review"), async (c) => {
+  .get(`/extra/:id/:${monthPattern}`, allow("payroll.review"), async (c) => {
     const { id: employeeId, month: from } = c.req.param();
     return c.json(await workedExtra(payslipDb(c), { employeeId, from }));
   })
@@ -74,8 +84,11 @@ export const routes = new Hono<AppEnv>()
   )
   .post("/employee", allow("payroll.manage"), audit("payslips.employeeSaved", employee), async (c) =>
     c.json(
-      await save(c, await validBody(c, saveEmployeeSchema), (write, saving) =>
-        saveEmployee(write, saving, { ...noneIssued, requireMail: () => requireMail(c) }),
+      await save(c, await validBody(c, saveEmployeeSchema), async (write, saving) =>
+        saveEmployee(write, saving, {
+          ...(await openFor(write, saving.id)),
+          requireMail: () => requireMail(c),
+        }),
       ),
     ),
   )
@@ -99,7 +112,9 @@ export const routes = new Hono<AppEnv>()
     async (c) => {
       const change = await validBody(c, saveSettingSchema);
       return c.json({
-        version: await payslipWrite(c, (write) => saveSetting(write, change, noneIssued)),
+        version: await payslipWrite(c, async (write) =>
+          saveSetting(write, change, await openFor(write, change.ownerId)),
+        ),
       });
     },
   )
@@ -109,6 +124,10 @@ export const routes = new Hono<AppEnv>()
     audit("payslips.scaleSaved", { edits: ["payslip_scale"] }),
     async (c) => {
       const asked = await validBody(c, saveScaleSchema);
-      return c.json({ version: await payslipWrite(c, (write) => saveScale(write, asked, noneIssued)) });
+      return c.json({
+        version: await payslipWrite(c, async (write) =>
+          saveScale(write, asked, await openFor(write, agreementId)),
+        ),
+      });
     },
   );

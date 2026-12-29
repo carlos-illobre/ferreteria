@@ -6,7 +6,7 @@ import { monthText } from "./monthText";
 
 export const scaleNotice = ({ scale, savedAt, state }: ScaleData): string => {
   if (!scale) return "Ninguna escala llega a este mes. Hasta cargar una, no se aprueba ningún recibo.";
-  const [last] = monthsFrom(scale.from, scale.raise.length + 1).slice(-1);
+  const [last] = monthsFrom(scale.from, scale.raise.length).slice(-1);
   const name = `${scale.name.charAt(0).toLowerCase()}${scale.name.slice(1)}`;
   const end =
     state === "confirmed" && savedAt

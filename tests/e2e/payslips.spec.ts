@@ -18,6 +18,7 @@ const addBusiness = async (page: Page): Promise<void> => {
   await page.getByLabel("Razón social").fill("Comercio de Prueba S.R.L.");
   await page.getByLabel("CUIT").fill("30000000015");
   await page.getByLabel("Domicilio").fill("Calle Inventada 123");
+  await page.getByLabel("Primer mes acá").fill("12/2026");
   await button(page, "Guardar").click();
   await expect(page.getByText("30-00000001-5")).toBeVisible();
 };
@@ -43,6 +44,7 @@ const answers: Record<string, (page: Page) => Promise<void>> = {
     await page.getByRole("textbox", { name: "Importe por empleado" }).fill("1.765");
   },
   "La Estrella": (page) => page.getByRole("textbox", { name: "De lo remunerativo" }).fill("1,6"),
+  "Banco de los aportes": (page) => page.getByRole("textbox", { name: "Banco" }).fill("Banco de Prueba"),
   "Seguro del convenio": (page) =>
     page.getByRole("textbox", { name: "Por empleado y por mes" }).fill("6.000"),
   "Desde qué sueldo se mira Ganancias": (page) =>

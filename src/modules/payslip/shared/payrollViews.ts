@@ -9,7 +9,9 @@ interface Stored {
   id: string;
   version: number;
 }
-export type StoredBusiness = Stored & BusinessData & { hasLogo: boolean };
+// firstMonth: null in one loaded before it was asked.
+export type StoredBusiness = Stored &
+  Omit<BusinessData, "firstMonth"> & { hasLogo: boolean; firstMonth: string | null };
 export type StoredEmployee = Stored & EmployeeData;
 
 // version: the last one written, to write over it; null when nobody wrote any.
