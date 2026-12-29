@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { undoneKind } from "../shared/undoneKind";
 import { later, note, testHost } from "./offlineFixtures";
+import { defaultOfflineLimits } from "./offlineSetup";
 
 describe("recorded", () => {
   it("RF-SC-13 RF-SC-18: once, at the time it was done, and its answer reaches the device", async () => {
@@ -79,12 +80,22 @@ describe("not now: it stays on the device", () => {
   });
 
   it("RNF-30: an account with too many waiting for review sends no more until some are decided", async () => {
-    const { device } = await testHost({ keyDays: 30, openReviews: 1 });
+    const { device } = await testHost({ ...defaultOfflineLimits, openReviews: 1 });
     const laptop = await device("ana", "s1");
     await laptop.send(laptop.close(1, note("stop", 30)), later(40));
     const next = laptop.close(2, note("two", 31));
     expect(await laptop.send(next, later(41))).toEqual({ result: "notNow", reason: "tooMany" });
   });
+});
+
+it("RNF-30: past the entries of an hour it is not now; an hour later it is, and other people never wait", async () => {
+  const { device } = await testHost({ ...defaultOfflineLimits, hourlyEntries: 2 });
+  const [laptop, other] = [await device("ana", "s1"), await device("bea", "s2")];
+  for (const place of [1, 2]) await laptop.send(laptop.close(place, note("one", 1)), later(5));
+  const third = laptop.close(3, note("three", 2));
+  expect(await laptop.send(third, later(6))).toEqual({ result: "notNow", reason: "tooMany" });
+  expect((await other.send(other.close(1, note("hers", 2)), later(6))).result).toBe("recorded");
+  expect((await laptop.send(third, later(66))).result).toBe("recorded");
 });
 
 describe("unreadable: the device sets it aside", () => {
@@ -109,12 +120,19 @@ describe("unreadable: the device sets it aside", () => {
   });
 });
 
-it("OQ-1: a key given with the server's clock ahead counts as given now, and gets old like any other", async () => {
-  const { device, notes, reviews } = await testHost();
-  const day = 24 * 60;
-  const laptop = await device("ana", "s1", later(365 * day));
+it("OQ-1: a key given with the server's clock ahead counts as given now", async () => {
+  const { device, notes } = await testHost();
+  const laptop = await device("ana", "s1", later(365 * 24 * 60));
   await laptop.send(laptop.close(1, note("one", 30)), later(40));
   expect(await notes()).toEqual([{ text: "one", done_at: later(40).toISOString() }]);
-  await laptop.send(laptop.close(2, note("two", 41)), later(40 * day));
-  expect(reviews).toMatchObject([{ reasons: ["closedKey"] }]);
+});
+
+it("OQ-8: one that arrives with the server's clock behind does not make its key old", async () => {
+  const { db, device } = await testHost();
+  const day = 24 * 60;
+  const laptop = await device("ana", "s1");
+  await laptop.send(laptop.close(1, note("one", 1)), later(-90 * day));
+  const { created_at } = await db.selectFrom("offline_key").select("created_at").executeTakeFirstOrThrow();
+  expect(created_at).toBe(later(0).toISOString());
+  expect((await laptop.send(laptop.close(2, note("two", 30)), later(40))).result).toBe("recorded");
 });

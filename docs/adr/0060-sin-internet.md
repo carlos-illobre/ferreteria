@@ -48,7 +48,7 @@ Con la función desactivada (RF-SC-03), cobrar es lo de hoy.
 - **Una entrada:** número de llave, orden, vector al azar y contenido cifrado. El número de llave y el orden van
   autenticados. El orden se toma dentro de la transacción de IndexedDB, para que dos pestañas no lo repitan.
 - **Adentro:** tipo y versión (`sale`, 1), número de la operación (es el de la venta), hora calculada, hora del
-  reloj, versión del catálogo, si había conexión, y la venta: renglones, precios, ganancia, medio, factura y total.
+  reloj, si había conexión, y la venta: renglones, precios, ganancia, medio, recargo, factura y total.
 - **Copia para abrir sin red,** cifrada con la misma llave: quién está adentro, sus permisos, los medios de pago y los
   parámetros del precio. **Sin clientes** en la etapa 1. Si no abre, no hay nadie adentro: no se vende.
 - **Lo que hay en el disco pudo cambiarlo cualquiera en ese navegador:** se comprueba al leer. Lo que no es una entrada, o
@@ -86,7 +86,7 @@ En orden, y con todo lo que escribe en una transacción:
 
 | Paso | Si no |
 |---|---|
-| Tamaño: hasta 100 KB, como todo pedido; tope de envíos y de pendientes de revisar por cuenta | «Ahora no» |
+| Tamaño: hasta 100 KB, como todo pedido. Por cuenta, hasta 1000 envíos por hora y 200 para revisar | «Ahora no» |
 | ¿Conoce la llave? | «Ahora no». **Nunca se descarta:** puede ser una copia restaurada |
 | ¿La llave es de la cuenta de la sesión? | «Ahora no»: espera a su dueño |
 | ¿Abre? | «No se pudo leer»: el dispositivo la aparta, la muestra y no la borra |
@@ -103,8 +103,13 @@ En orden, y con todo lo que escribe en una transacción:
   los acepta juntos y vuelve a comprobar todo lo demás: si aparece uno nuevo, sigue para revisar con ese también. Lo que no
   se puede escribir (un producto que no existe, un número ya usado) no lo acepta nadie.
 - **Un reloj del servidor adelantado no fija nada:** lo que quedó con fecha futura no cuenta como «no antes de», y una
-  llave dada así cuenta como dada al llegar lo primero.
+  llave dada así cuenta como dada en el momento. Su fecha guardada no cambia: un reloj atrasado tampoco la envejece.
 - El contenido que no tiene la forma esperada se muestra solo como texto.
+- **Lo viejo se borra a los 180 días,** en la tarea del día (ADR-0037) y con su cuidado con el reloj: las llaves con lo que
+  llegó con ellas, siempre juntas, y las revisiones decididas. Una sin decidir queda.
+- **Quitar una cuenta cierra sus llaves,** también en una copia que se restaura.
+- **En preproducción no queda nada de esto** al restaurar una copia de producción: ni llaves, ni lo que llegó, ni lo que
+  espera una revisión. Nadie tiene que poder registrar allá una venta real, y revisar es trabajo de producción.
 
 ### 6. La hora
 La del servidor en el último contacto más lo que midió `performance.now()`. Al recargar, el tramo entre las dos páginas
@@ -178,6 +183,8 @@ hasta que eso, la reparación de la página guardada y la recarga al salir esté
 - En un corte, dos personas no se pueden turnar en la misma compu. Está pensado para una sola persona en el mostrador.
 - Lo guardado por una cuenta quitada no sale: se carga como ventas en papel.
 - «Sin internet» lo dice el dispositivo: alguien podría decirlo para cobrar un precio viejo. Queda la anomalía.
+- Un conteo de stock hecho con otro dispositivo durante el corte ya ve el faltante: cuando llega la venta, se descuenta de
+  nuevo. Lo corrige el próximo conteo.
 - Una fila más por venta en la base, y una llave por ingreso: un ingreso cuenta como un cambio para las copias de
   seguridad.
 - Restaurar una copia anterior al último ingreso deja lo que esperaba en los dispositivos sin su llave: queda a la vista y

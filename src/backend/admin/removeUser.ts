@@ -14,6 +14,8 @@ import { signin } from "@backend/app/signin";
 import type { Database } from "@backend/db/schema";
 import { AccessError } from "@modules/access/server/accessError";
 import { canRemoveAccount } from "@modules/access/server/canRemoveAccount";
+import { closeAccountKeys } from "@modules/offline-queue/server/closeAccountKeys";
+import { ownTables } from "@modules/offline-queue/server/ownTables";
 import { removeUserRoles } from "@modules/access/server/removeUserRoles";
 import type { AuthorizedUser, UserEmail } from "@shared/admin/types";
 import { usersOf } from "./usersOf";
@@ -25,6 +27,9 @@ const endAccess = async (trx: Transaction<Database>, userId: string, now: Date):
   await forgetSettings(trx, userId);
   await signin.endUserSessions(trx, userId);
   await removeUserRoles(trx, userId);
+  // What its devices still keep does not go in by itself (ADR-0060 §3).
+  const all: Kysely<Database> = trx;
+  await closeAccountKeys(ownTables(all), { userId, now });
 };
 
 export const removeUser = async (c: Context<AppEnv>, { email }: UserEmail): Promise<AuthorizedUser[]> => {
