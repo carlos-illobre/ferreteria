@@ -1,53 +1,19 @@
-// CU-10 RF-VE-05 RF-VE-08 RF-VE-12 RF-GE-05
+// CU-10 RF-VE-05 RF-VE-12 RF-GE-05
 import { countText } from "@modules/es-ar/shared/countText";
 // The toasts from their own modules: ui-kit/client/ui/index loads every component, which needs a page (the tests run in Node).
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
-import { replaceById } from "@shared/arrays/replaceById";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
-import type { DaySale, PaperSales, ReturnSale } from "@shared/sales/types";
-import { getSalesDay, savePaperSales, saveReturn, saveVoid } from "./api";
+import type { PaperSales } from "@shared/sales/types";
+import { getSalesDay, savePaperSales } from "./api";
 import { cashActions, type CashActions } from "./cashActions";
 import type { Sales } from "./createSales";
+import { saleBackActions, type SaleBackActions } from "./saleBackActions";
 
-export interface SalesActions extends CashActions {
-  voidSale: (sale: DaySale, reason: string) => void;
-  registerReturn: (wanted: ReturnSale) => void;
+export interface SalesActions extends CashActions, SaleBackActions {
   showDay: (date?: string) => Promise<void>;
   savePaper: (paper: PaperSales) => void;
 }
-
-// The sale as the server answered it, if the day it belongs to is still shown.
-const putSale = (sales: Sales, saved: DaySale): void => {
-  sales.day.value = { ...sales.day.value, sales: replaceById(sales.day.value.sales, saved.id, saved) };
-};
-
-const whichSale = (sale: DaySale): string =>
-  sale.time ? `la venta de las ${sale.time}` : "la venta en papel";
-
-// RF-VE-08: shown voided at once; sent once «Deshacer» goes by. Everything sold goes back to the stock and the
-// void is listed in Anomalías.
-const voidSale = (sales: Sales, sale: DaySale, reason: string): void => {
-  const note = (voidNote: string | null): void => putSale(sales, { ...sale, voidNote });
-  note(`Anulada a las ${sales.data.now}. Motivo: «${reason}».`);
-  sendWithUndo({
-    toast: { text: `Se anuló ${whichSale(sale)}`, isOk: true },
-    send: async (key) => putSale(sales, await saveVoid({ saleId: sale.id, reason }, key)),
-    undo: () => note(sale.voidNote),
-    failedText: `No se pudo anular ${whichSale(sale)}`,
-    savedText: `Se anuló ${whichSale(sale)}`,
-  });
-};
-
-// RF-VE-08: what comes back goes to the stock once «Deshacer» goes by; the sale then says what the customer kept.
-const registerReturn = (sales: Sales, wanted: ReturnSale): void =>
-  sendWithUndo({
-    toast: { text: "Se registró la devolución", isOk: true },
-    send: async (key) => putSale(sales, await saveReturn(wanted, key)),
-    undo: () => undefined,
-    failedText: "No se pudo registrar la devolución",
-    savedText: "Se registró la devolución",
-  });
 
 // Resolves whether the day came.
 const isShown = async (sales: Sales, date?: string): Promise<boolean> => {
@@ -96,8 +62,7 @@ const savePaper = (sales: Sales, paper: PaperSales): void => {
 // paper sales (CU-10).
 export const salesActions = (sales: Sales): SalesActions => ({
   ...cashActions(sales),
-  voidSale: (sale, reason) => voidSale(sales, sale, reason),
-  registerReturn: (wanted) => registerReturn(sales, wanted),
+  ...saleBackActions(sales),
   showDay: (date) => showDay(sales, date),
   savePaper: (paper) => savePaper(sales, paper),
 });

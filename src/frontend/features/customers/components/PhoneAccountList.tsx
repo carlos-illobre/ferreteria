@@ -14,7 +14,7 @@ export const PhoneLines = (): JSX.Element => {
   return (
     <List>
       {store.account.value.lines.map((line, index) => {
-        const product = store.products.find(({ id }) => id === line.productId);
+        const product = store.products.value.find(({ id }) => id === line.productId);
         if (!product) return null;
         const amount = accountLinePrice(line, product) * line.quantity;
         return (

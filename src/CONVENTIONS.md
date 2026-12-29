@@ -287,7 +287,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   raw SQL (`pnpm checks`). They run at start, all pending ones in one transaction. A merged migration never
   changes: a new one fixes it. From production on, only migrations that add (tables, columns with a default,
   indexes) go in during service hours (ADR-0021 §3). Table types by hand in `db/tables/<owner>.ts` (`common.ts` for
-  what every feature uses; a module's, in its own `server/tables.ts`, joined in `db/schema.ts`); `migrate.test.ts` lists every table and `db/tables/<owner>.test.ts` checks its columns.
+  what every feature uses; a module's, in its own `server/tables.ts`, joined in `db/schema.ts`); `db/tableListFixtures.ts` lists every table and `db/tables/<owner>.test.ts` checks its columns.
   No database defaults: every insert writes every column.
 - Backups (ADR-0048 §4): a new table is classified in the PR of its migration, one line in
   `backup/tableKinds.ts`: `business` (a datum of the store, restored with the backup) or `technical` (state of the

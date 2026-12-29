@@ -110,7 +110,8 @@ src/modules/payslip/
 - **Lo que se completa se lee y se escribe para el primer mes sin recibo,** no para el mes en curso: el de diciembre se hace en enero. Antes
   del primero, desde el primer mes del comercio, que con un recibo emitido ya no cambia. «Lo que falta completar» mira a cada
   empleado en su primer mes sin recibo: quien se fue o se cargó tarde no frena a los demás.
-- **Un importe escrito a mano está en el recibo o se dice que no puede estar:** nunca desaparece solo.
+- **Un importe escrito a mano está en el recibo o se dice que no puede estar:** nunca desaparece solo. Los que se quedaron
+  sin renglón se sacan de a uno; el recibo que reemplaza a un anulado no los trae.
 - El anulado guarda también su PDF con «Anulado», hecho de su foto. El que lo reemplaza guarda cuál reemplaza.
 
 ### 5. PDF

@@ -197,7 +197,7 @@
   Al tocarlo no aparece ningún aviso: alcanza con ver los asteriscos.
 - **[OK]** El menú lateral de la computadora muestra lo más importante para vender, en este orden: Vender (primero:
   es lo más importante), Listas de precios (Planillas y Productos, juntas), Mercadería y Ventas del
-  día y caja. El resto (Clientes, Costos fijos, Reportes, Anomalías,
+  día y caja. El resto (Clientes, Costos fijos, Recibos de sueldo, Reportes, Anomalías,
   Administración, Configuración, Sugerencias) va en «Más», que se abre ahí mismo y queda abierto en una
   pantalla secundaria. Con «Más» cerrado, el botón muestra la suma de los avisos de adentro (las anomalías
   abiertas), para que sigan a la vista.
@@ -331,6 +331,10 @@
 - **[OK]** «Devolver productos» lista los renglones de la venta con cuánto llevó y un contador de cuánto devuelve
   (de entrada, uno del primero); pide el motivo, y «Otro» pide escribirlo (RF-VE-08, CU-10). «Anular» pide el
   mismo motivo. Sin nada para devolver o sin el texto de «Otro», no se puede registrar.
+  De una compra en cuenta corriente ya pagada, un aviso dice antes de confirmar cuánto devolver y por qué medio: «Hay que
+  devolverle $ 12.000 en efectivo, de lo que ya pagó de esta compra.»; al devolver, cambia con lo que se elige.
+  Si cambió antes de confirmar, la ventana sigue abierta y el aviso empieza con «Cambió lo que hay que devolver.»; si cambió
+  antes de mandarse, se vuelve a abrir como estaba.
 - **[OK]** «Cargar ventas en papel» es una planilla con **todas las ventas anotadas a mano en un día**, no una
   por una. Arriba, el día (campo corto) y «Sacarle una foto al cuaderno». Cada venta es un renglón: producto,
   cantidad, precio anotado por unidad y tres desplegables (cómo pagó, cliente, factura B o A, que sigue al
@@ -481,8 +485,8 @@
   la opción.
 
 ## Orden de «Más»
-- **[OK]** Los ítems de «Más» van por cuánto se usan: Clientes, Costos fijos, Reportes, Anomalías, Administración,
-  Configuración y Sugerencias. Costos fijos tiene ícono propio (calendario), distinto del de Ventas del día y caja.
+- **[OK]** Los ítems de «Más» van por cuánto se usan: Clientes, Costos fijos, Recibos de sueldo, Reportes, Anomalías,
+  Administración, Configuración y Sugerencias. Costos fijos tiene ícono propio (calendario), distinto del de Ventas del día y caja.
 
 
 ## Nombres de las pestañas

@@ -5,6 +5,7 @@ import { Field, GroupHead, Help, Icon, MoneyInput, useFlash } from "@modules/ui-
 import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import type { AccountPaymentMethod } from "@shared/customers/types";
 import { useAccount } from "../useAccount";
+import { DebtChangedNotice } from "./DebtChangedNotice";
 import { ImputeList } from "./ImputeList";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./PayForm.module.css";
@@ -83,6 +84,7 @@ const Left = (): JSX.Element => {
 // RF-CC-03, RF-CC-05: how much, how, what is left, and which purchases it pays (oldest first).
 export const PayForm = (): JSX.Element => (
   <>
+    <DebtChangedNotice />
     <Amount />
     <Methods />
     <Left />

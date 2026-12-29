@@ -37,7 +37,9 @@ const Collected = (): JSX.Element => (
   <div class={styles.collected}>
     <div class={styles.row}>
       <GroupHead isFlush>Cobrado por mes</GroupHead>
-      <Help title="Cobrado por mes">Lo que pagaron los clientes de cuenta corriente en cada mes.</Help>
+      <Help title="Cobrado por mes">
+        Lo que pagaron los clientes de cuenta corriente en cada mes, menos lo que se les devolvió.
+      </Help>
     </div>
     <Bars items={collectedBars(useCustomers().data.collected)} class={styles.bars} />
   </div>

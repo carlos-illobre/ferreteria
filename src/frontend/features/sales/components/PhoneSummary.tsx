@@ -6,6 +6,7 @@ import { CountUp, Hero, Pill, Stat, Stats } from "@modules/ui-kit/client/ui/inde
 import { sumBy } from "@shared/arrays/sumBy";
 import { soldDigital, soldTotal, soldWith } from "@shared/sales/cashTotals";
 import type { CashClose, SalesDay } from "@shared/sales/types";
+import { hasMoves } from "../hasMoves";
 import { useSales } from "../useSales";
 import { DayBar } from "./DayBar";
 import { LateNotice } from "./LateNotice";
@@ -51,7 +52,7 @@ export const PhoneSummary = (): JSX.Element => {
           {formatMoney(soldDigital(day.sales))}
         </Stat>
       </Stats>
-      {day.sales.length > 0 && <PhoneMore />}
+      {(day.sales.length > 0 || hasMoves(day)) && <PhoneMore />}
     </>
   );
 };

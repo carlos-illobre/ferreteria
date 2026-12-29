@@ -52,7 +52,8 @@ La computadora tiene la función activada, la sesión abierta y el catálogo baj
   salen.
 - **Hay una versión nueva:** primero sale lo guardado; después ofrece «Actualizar».
 - **La caja de ese día ya estaba cerrada:** la venta entra en su día y el cierre muestra «Llegaron después 2 ventas por
-  $ 18.000: $ 8.000 en efectivo y $ 10.000 en Mercado Pago» (sin las anuladas ni las de cuenta corriente).
+  $ 18.000: $ 8.000 en efectivo y $ 10.000 en Mercado Pago» (sin las anuladas ese mismo
+  día ni las de cuenta corriente).
 
 ## Flujo — «Salir» con algo guardado
 1. Con internet: manda y después sale.

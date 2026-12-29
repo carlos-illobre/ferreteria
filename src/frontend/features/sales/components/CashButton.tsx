@@ -2,6 +2,7 @@
 import type { JSX } from "preact";
 import { Button, type IconName } from "@modules/ui-kit/client/ui/index";
 import type { SalesDay } from "@shared/sales/types";
+import { hasMoves } from "../hasMoves";
 import { hasCashButton } from "../hasCashButton";
 import type { SalesStore } from "../SalesContext";
 import { useSales } from "../useSales";
@@ -14,7 +15,8 @@ interface Look {
   onClick: () => void;
 }
 
-const lookOf = (sales: SalesStore, { opening, close, sales: list }: SalesDay): Look => {
+const lookOf = (sales: SalesStore, day: SalesDay): Look => {
+  const { opening, close } = day;
   if (!opening)
     return {
       label: "Abrir la caja",
@@ -24,12 +26,17 @@ const lookOf = (sales: SalesStore, { opening, close, sales: list }: SalesDay): L
     };
   if (close) return { label: "Ver el cierre", icon: "rotate-ccw", variant: "soft", onClick: sales.showClose };
   return {
-    ...{ label: "Cerrar la caja", icon: "lock", variant: "primary", isDisabled: !list.length },
+    ...{
+      label: "Cerrar la caja",
+      icon: "lock",
+      variant: "primary",
+      isDisabled: !day.sales.length && !hasMoves(day),
+    },
     onClick: () => (sales.layer.value = { kind: "close" }),
   };
 };
 
-// The cash register's button: open it, close it (once there are sales) or see how it was closed. The
+// The cash register's button: open it, close it (once there are sales or money moved) or see how it was closed. The
 // phone's bar says it without the icon.
 export const CashButton = ({ hasIcon }: { hasIcon: boolean }): JSX.Element | null => {
   const sales = useSales();

@@ -35,6 +35,7 @@ const texts: Readonly<Record<string, string>> = {
   sale_still_stopped: "Había otro motivo por el que no se podía registrar.",
   sale_not_found: "La venta ya no estaba.",
   return_exceeds: "Se quería devolver más de lo que se vendió.",
+  refund_changed: "Había cambiado lo que había que devolverle al cliente.",
   price_changed: "El precio cambió mientras tanto.",
   line_without_price: "Un producto no tenía precio.",
   not_for_sale: "Un producto no estaba a la venta.",
@@ -49,6 +50,7 @@ const texts: Readonly<Record<string, string>> = {
   customer_in_use: "El cliente ya tenía movimientos.",
   customer_not_found: "El cliente ya no estaba.",
   nothing_owed: "El cliente no debía nada.",
+  debt_changed: "El cliente debía menos de lo que se quiso cobrar.",
   // Products, lists, orders, receiving and invoices.
   product_not_found: "El producto ya no estaba.",
   product_required: "Faltaba elegir el producto.",
