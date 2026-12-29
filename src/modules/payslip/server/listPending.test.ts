@@ -8,8 +8,7 @@ import { benchOn, receiptBench } from "./receiptFixtures";
 import { saveEmployee } from "./saveEmployee";
 import type { PayslipTables } from "./tables";
 
-// Drawing a PDF takes seconds on a busy machine, with coverage.
-vi.setConfig({ testTimeout: 30_000 });
+vi.mock("./renderPayslip", () => import("./undrawnFixtures"));
 
 const today = "2027-02";
 const add = (db: Kysely<PayslipTables>, id: string, changes: object): Promise<number> =>
