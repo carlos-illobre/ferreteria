@@ -23,6 +23,8 @@ export interface Sent {
   isRefused: boolean;
   // There was no answer: the server is out of reach.
   isCut: boolean;
+  // It stopped before the end: the rest is still to go (one that can be undone, that failed, or a cut).
+  hasMore: boolean;
 }
 
 type Next = "goOn" | "skipKey" | "stop";
@@ -87,7 +89,10 @@ const run = async (round: Round): Promise<Sent> => {
   const skipped = new Set<string>();
   for (const entry of await round.queue.toSend()) {
     const next = skipped.has(entry.keyId) ? "goOn" : await takeOne(round, entry);
-    if (next === "stop") break;
+    if (next === "stop") {
+      round.sent.hasMore = true;
+      break;
+    }
     if (next === "skipKey") skipped.add(entry.keyId);
   }
   return round.sent;
@@ -95,7 +100,7 @@ const run = async (round: Round): Promise<Sent> => {
 
 const nothingYet = (): Sent => ({
   ...{ recorded: [], review: [], unreadable: 0 },
-  ...{ hasOthers: false, isRefused: false, isCut: false },
+  ...{ hasOthers: false, isRefused: false, isCut: false, hasMore: false },
 });
 
 // Asked while a round goes on, here or in another tab, it waits for its turn: what was added meanwhile goes too.

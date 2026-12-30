@@ -44,7 +44,8 @@ const dayOf = (sales: OfflineSaleDone[]): string | null => {
   return days.size === 1 ? ([...days][0] as string) : null;
 };
 
-const tell = (): void => {
+// hasMore: what is still to go is owed too.
+const tell = (hasMore: boolean): void => {
   const sales = isOwed ? [...recorded.values()] : [];
   if (sales.length + review > 0)
     told.value = {
@@ -52,13 +53,16 @@ const tell = (): void => {
       ...{ review, isBack, day: dayOf(sales) },
     };
   recorded.clear();
-  [review, isOwed, isBack] = [0, false, false];
+  [review, isOwed, isBack] = [0, isOwed && hasMore, isBack && hasMore];
 };
 
 export const offlineNews = {
   ...{ sending, told, hasOthers, isRefused },
-  // Something waits since before: what happens with it is to be said.
-  owe: (): void => void (isOwed = true),
+  // Something waits, since before or kept in a cut: what happens with it is to be said.
+  owe: (isInCut = false): void => {
+    isOwed = true;
+    isBack ||= isInCut;
+  },
   // One is on its way; total: with it, how many of the round.
   goes: (at: number, of: number): void => {
     if (isOwed) sending.value = { at: Math.min(at, of), of, isBack };
@@ -73,7 +77,7 @@ export const offlineNews = {
     // The rest is still to go.
     if (sent.isCut) return void (isOwed = isBack = true);
     [hasOthers.value, isRefused.value] = [sent.hasOthers, sent.isRefused];
-    tell();
+    tell(sent.hasMore);
   },
   seen: (): void => void (told.value = null),
   // Whoever was in left: nothing of theirs stays in sight.
