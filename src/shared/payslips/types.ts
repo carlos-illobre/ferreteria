@@ -9,6 +9,7 @@ import type {
   StoredBusiness,
   StoredEmployee,
 } from "@modules/payslip/shared/payrollViews";
+import type { LinkedPhone, SentLink } from "@modules/payslip/shared/linkViews";
 import type { ShownMail } from "@modules/mailer/shared/types";
 import type { MonthToMake, ReceiptDetail, ReceiptRow } from "@modules/payslip/shared/receiptViews";
 import type {
@@ -26,6 +27,8 @@ import type {
   saveNewsSchema,
   saveScaleSchema,
   saveSettingSchema,
+  linkPhoneSchema,
+  unlinkPhoneSchema,
   voidReceiptSchema,
 } from "./schemas";
 
@@ -54,6 +57,8 @@ export interface EmployeeData {
   settings: SettingView[];
   // Null while something is missing to know it (RF-RS-04).
   ordinary: OrdinaryMonth | null;
+  // RF-RS-67: the ones that open their receipts.
+  phones: LinkedPhone[];
 }
 
 export interface BusinessDetail {
@@ -62,16 +67,21 @@ export interface BusinessDetail {
   settings: SettingView[];
 }
 
+// RF-RS-40: a mail of a receipt, with its link; null: one from before there were links, or nobody has it.
+export type SentReceipt = ShownMail & { link: Omit<SentLink, "mailId"> | null };
+
 // RF-RS-36 to RF-RS-40: an issued receipt and the mail. sent: every time, the last one first.
 export interface ReceiptMail {
   // The employee's address as it is now; null: none.
   to: string | null;
   // Whether there is a mailbox to send from (RF-CR-13).
   isReady: boolean;
+  // RF-RS-67: whether they have a phone to open it with.
+  hasPhone: boolean;
   subject: string;
+  // As they will read it, but for the link itself, which nobody here sees.
   text: string;
-  attachmentName: string;
-  sent: ShownMail[];
+  sent: SentReceipt[];
 }
 
 // today: the server's, for the dates that are written when issuing and signing (RF-RS-29, RF-RS-44).
@@ -105,4 +115,18 @@ export type CorrectLine = InferOutput<typeof correctLineSchema>;
 export type IssueReceipt = InferOutput<typeof issueReceiptSchema>;
 export type MarkSigned = InferOutput<typeof markSignedSchema>;
 export type MailReceipt = InferOutput<typeof mailReceiptSchema>;
+// RF-RS-67: what the QR says; and what the phone that read it learns: whose it will be, and what it needs to put the fingerprint.
+export interface PhoneCode {
+  code: string;
+}
+export interface PhoneAsk {
+  employee: string;
+  business: string;
+  ticket: string;
+  // WebAuthn's own.
+  options: object;
+}
+
+export type LinkPhone = InferOutput<typeof linkPhoneSchema>;
+export type UnlinkPhone = InferOutput<typeof unlinkPhoneSchema>;
 export type VoidReceipt = InferOutput<typeof voidReceiptSchema>;

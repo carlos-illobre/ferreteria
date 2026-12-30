@@ -12,8 +12,6 @@ export interface Print {
   stamp: string | null;
   // The hour it says it was made.
   now: string;
-  // What opens it; without one, anybody.
-  password?: string;
 }
 // Two alike: one is signed and stays in the business, the other is the employee's (RF-RS-41).
 export const bothCopies = ["Original, para firmar", "Copia para el empleado"];

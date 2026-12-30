@@ -6,7 +6,7 @@ import { Button, Facts, Notice } from "@modules/ui-kit/client/ui/index";
 import type { CorrectLine } from "@shared/payslips/types";
 import { correctionOf } from "../correctionOf";
 import { formatCents } from "../formatCents";
-import { plainName } from "../plainName";
+import { plainName } from "@shared/payslips/plainName";
 import { AmountField } from "./AmountField";
 import { Cents } from "./Cents";
 import { SaveDialog } from "./SaveDialog";

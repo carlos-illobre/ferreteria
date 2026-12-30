@@ -30,10 +30,15 @@ export const Salaries = (): JSX.Element | null =>
         Si alguien descarga un recibo, ese archivo queda en su dispositivo.
       </p>
       <p>
-        Si te lo mandamos por correo, sale desde el Gmail del negocio y lo transporta Google. El archivo se
-        abre con tu número de DNI: frena a quien lo recibe por error, no a alguien decidido a abrirlo.
-        Guardamos a qué correo se mandó, cuándo y si salió. El correo queda también en «Enviados» de ese
-        Gmail: quien entra a esa casilla puede abrir tu recibo.
+        Si te lo mandamos por correo, sale desde el Gmail del negocio y lo transporta Google. El correo no
+        lleva el recibo: lleva un enlace, que sirve 30 días y se abre solo con tu huella en el celular que
+        vinculaste en el local. El recibo no queda en «Enviados» de ese Gmail. Guardamos a qué correo se
+        mandó, cuándo, si salió y cuándo lo abriste por primera vez.
+      </p>
+      <p>
+        De tu celular guardamos solo una llave pública y el día en que lo vinculaste. Tu huella, tu cara y tu
+        clave no salen de tu celular: no las recibimos ni las vemos. Esa llave sirve nada más que para abrir
+        tus recibos y no va en las copias de seguridad. Podés pedir que la borremos cuando quieras.
       </p>
       <p>
         Los recibos emitidos se guardan por lo menos 10 años, por las obligaciones de conservación de

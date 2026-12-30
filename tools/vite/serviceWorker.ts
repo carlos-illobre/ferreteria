@@ -31,8 +31,8 @@ const typeOf = (file: string): string => {
 };
 
 // What only a few people open, with network and heavy, is not kept on every device: it is asked for when it is needed. pdf.js, which draws a
-// salary receipt (ADR-0061 §5), and the invented one of the mocks.
-const isApart = (file: string): boolean => /\/pdf(\.\w+)*-[\w-]+\.js$|\.pdf$/.test(file);
+// salary receipt (ADR-0061 §5), and the invented one of the mocks. And the page an employee opens their receipt with, which is not the app (ADR-0063).
+const isApart = (file: string): boolean => /\/pdf(\.\w+)*-[\w-]+\.js$|\.pdf$|(^|\/)recibo[.-]/.test(file);
 
 export interface BuiltFile {
   name: string;

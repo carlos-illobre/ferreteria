@@ -9,7 +9,7 @@ import { employeeOf } from "./employeeOf";
 import { formatCents } from "./formatCents";
 import { monthsFrom } from "./monthsFrom";
 import { monthWords } from "./monthWords";
-import { plainName } from "./plainName";
+import { plainName } from "@shared/payslips/plainName";
 import { scaleDraftOf } from "./scaleDraftOf";
 import { scaleOf } from "./scaleOf";
 import { typedProblem } from "./typedProblem";

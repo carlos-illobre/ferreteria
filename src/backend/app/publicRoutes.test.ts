@@ -20,6 +20,10 @@ const open = [
   "POST /api/login/qr/read",
   "POST /api/login/qr/refuse",
   "POST /api/login/qr/wait",
+  "POST /api/payslips/page/challenge",
+  "POST /api/payslips/page/open",
+  "POST /api/payslips/page/phone/read",
+  "POST /api/payslips/page/phone/save",
 ];
 
 afterEach(() => vi.unstubAllEnvs());

@@ -9,7 +9,7 @@ import { type AmountId, amountHints, amountNames, sayAmount } from "../amountTex
 import { saveAmounts } from "../api";
 import type { OpenReceipt } from "../createReceipt";
 import { formatCents } from "../formatCents";
-import { plainName } from "../plainName";
+import { plainName } from "@shared/payslips/plainName";
 import { typedHundredths } from "../typedHundredths";
 import { AmountField } from "./AmountField";
 import { SaveDialog } from "./SaveDialog";

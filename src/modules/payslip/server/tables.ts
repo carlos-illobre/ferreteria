@@ -81,6 +81,29 @@ export interface PayslipTables {
     updated_at: string;
     updated_by: string;
   };
+  // ADR-0063: a phone an employee linked in person: only its public key. id: the credential's; transports: a JSON array. It opens no session of the
+  // host's: it is of an employee, never of an account.
+  payslip_phone: {
+    id: string;
+    employee_id: string;
+    public_key: string;
+    counter: number;
+    transports: string;
+    linked_at: string;
+    linked_by: string;
+  };
+  // ADR-0063: the links sent to open an issued receipt: the last one made of each is the good one. mail_id: the host's, of how it went out. opened_at: the
+  // first time. ended_at: ended before its time, since who gets the mails changed.
+  payslip_link: {
+    id: string;
+    receipt_id: string;
+    token_hash: string;
+    mail_id: string | null;
+    made_at: string;
+    expires_at: string;
+    opened_at: string | null;
+    ended_at: string | null;
+  };
 }
 
 // A migration of the module: the host's migrator passes how its engine ends a CREATE TABLE (SQLite: STRICT;

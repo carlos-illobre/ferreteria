@@ -18,7 +18,7 @@ import {
 import { initialsOf } from "@shared/customers/initialsOf";
 import type { EmployeeRow } from "@shared/payslips/types";
 import { formatCents } from "../formatCents";
-import { plainName } from "../plainName";
+import { plainName } from "@shared/payslips/plainName";
 import { sayDatum } from "../sayDatum";
 import styles from "../Payslips.module.css";
 

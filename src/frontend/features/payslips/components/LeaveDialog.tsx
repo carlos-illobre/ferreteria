@@ -7,7 +7,7 @@ import { saveEmployee } from "../api";
 import { employeeDraftOf } from "../employeeDraftOf";
 import { employeeOf } from "../employeeOf";
 import { fieldKinds } from "../fieldKinds";
-import { plainName } from "../plainName";
+import { plainName } from "@shared/payslips/plainName";
 import { savePayroll } from "../savePayroll";
 import type { EmployeeDialogProps } from "./EmailDialog";
 import { SaveDialog } from "./SaveDialog";

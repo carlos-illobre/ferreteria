@@ -21,7 +21,7 @@ import type { InstallationAnswer, SignedInAccount } from "@shared/login/types";
 import { leftSession } from "./leftSession";
 import { computerLink } from "./computerLink";
 import type { ComputerQr, ConfirmQr } from "./computerQr";
-import { qrPath } from "./qrPath";
+import { qrPath } from "@domain/QrCode/qrPath";
 
 // ADR-0047 §4: with what the person may do now.
 export const getAccount = (): Promise<SignedInAccount> => http.get("/api/login/account");

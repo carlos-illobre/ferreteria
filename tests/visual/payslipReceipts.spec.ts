@@ -123,6 +123,18 @@ test("sent by mail", async ({ page }) => {
   await shot(page, "payslips-void-mailed");
 });
 
+// RF-RS-67: nobody could open it yet.
+test("a phone to link before sending", async ({ page }) => {
+  await openShown(page, "/employee/carla", { ready: "Celular para ver sus recibos" });
+  await shot(page, "payslips-employee-no-phone");
+  await button(page, "Vincular su celular");
+  await page.getByLabel("Código para vincular el celular").waitFor();
+  await shot(page, "payslips-link-phone");
+  await page.evaluate(() => document.dispatchEvent(new Event("mock-phone")));
+  await page.getByText(/^Quedó vinculado el celular/).waitFor();
+  await shot(page, "payslips-phone-linked");
+});
+
 test("signed, and voided", async ({ page }) => {
   await openSheet(page, "ana-12");
   await button(page, "Marcar firmado");

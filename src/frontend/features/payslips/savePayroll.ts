@@ -34,6 +34,8 @@ const refusals = new Map([
   ["payslip_month_out", "De ese mes no se hacen recibos acá."],
   ["payslip_day_out", "Esa fecha no puede ser."],
   ["payslip_not_found", "Ya no está."],
+  ["payslip_no_phone", "Primero hay que vincular su celular. Mientras tanto, imprimilo o descargalo."],
+  ["payslip_too_many_phones", "Ya tiene dos celulares vinculados. Desvinculá uno."],
   ["mail_not_connected", "El correo no está conectado. Imprimilo o descargalo."],
   ["mail_day_limit", "Hoy ya no se pueden mandar más correos. Imprimilo o descargalo."],
   ["mail_bad_address", "A ese correo no se puede mandar. Corregilo en los datos del empleado."],

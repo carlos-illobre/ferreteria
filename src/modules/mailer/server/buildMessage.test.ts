@@ -25,16 +25,29 @@ describe("buildMessage", () => {
     );
     expect(headers).toMatchObject({ From: basic.from, To: basic.to, Subject: "Año nuevo" });
     expect(parts[0]?.body.toString()).toBe("Hola,\r\nchau");
-    expect(parts[1]?.headers).toMatchObject({
+    expect(parts[2]?.headers).toMatchObject({
       "Content-Type": "application/pdf",
       "Content-Disposition": `attachment; filename="Recibo de a_o.pdf"; filename*=UTF-8''Recibo%20de%20a%C3%B1o.pdf`,
     });
-    expect(Buffer.compare(parts[1]?.body as Buffer, bytes)).toBe(0);
+    expect(Buffer.compare(parts[2]?.body as Buffer, bytes)).toBe(0);
   });
 
-  it("ADR-0062 §1: without an attachment it is only its text", () => {
+  it("ADR-0062 §1: without an attachment it is only its text, plain and as HTML", () => {
     const { parts } = readMessage(buildMessage(basic));
-    expect(parts.map(({ body }) => body.toString())).toEqual(["Hola,\r\nchau"]);
+    expect(parts.map(({ body }) => body.toString())).toEqual([
+      "Hola,\r\nchau",
+      expect.stringContaining("<p>Hola,<br>chau</p>"),
+    ]);
+  });
+
+  it("ADR-0062 §1: the sender's name goes next to the address, and a hostile one is only a name", () => {
+    const { From } = readMessage(buildMessage({ ...basic, fromName: "El Tornillo Ñandú" })).headers;
+    expect(From).toBe("El Tornillo Ñandú <negocio@ejemplo.com>");
+    const evil = buildMessage({ ...basic, fromName: "x <otro@ejemplo.com>\r\nBcc: otro@ejemplo.com" });
+    expect(evil.split("\r\n").filter((line) => line.includes("@"))).toEqual([
+      " <negocio@ejemplo.com>",
+      "To: usuario1@ejemplo.com",
+    ]);
   });
 
   it("RFC 5322: only ASCII and no line past its length, with a long subject and name", () => {
@@ -52,9 +65,9 @@ describe("buildMessage", () => {
       buildMessage({ ...basic, subject: evil, text: evil, attachment: pdf(evil) }),
     );
     expect(Object.keys(headers)).toEqual(plain);
-    expect(parts).toHaveLength(2);
+    expect(parts).toHaveLength(3);
     expect(headers["Subject"]).not.toMatch(/[\r\n]/);
-    expect(parts[1]?.headers["Content-Disposition"]).not.toMatch(/["/].*;.*"\s*;.*"/);
+    expect(parts[2]?.headers["Content-Disposition"]).not.toMatch(/["/].*;.*"\s*;.*"/);
   });
 });
 

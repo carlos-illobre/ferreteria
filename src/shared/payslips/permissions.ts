@@ -16,6 +16,7 @@ export const permissions: PermissionDeclaration[] = [
   },
   {
     ...{ id: "payroll.issue", ...common, name: "Emitir recibos de sueldo", needs: ["payroll.manage"] },
-    ...{ confirm: true, explanation: "Emitir, mandar y anular recibos, y cambiar el correo de un empleado." },
+    confirm: true,
+    explanation: "Emitir, mandar y anular recibos, cambiar el correo de un empleado y vincular su celular.",
   },
 ];

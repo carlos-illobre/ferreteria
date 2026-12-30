@@ -187,16 +187,27 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 
 ## Mandarlo por correo
 
-- **RF-RS-36** `[SI]` **Manda el PDF al correo del empleado,** desde el recibo emitido.
+- **RF-RS-36** `[SI]` **Le manda al empleado un correo con un enlace a su recibo,** desde el recibo emitido. El PDF no va adjunto:
+  Gmail marca un archivo cifrado como peligroso o lo manda a spam, y uno mandado no se puede retirar.
 - **RF-RS-37** `[SI]` **Sale desde el Gmail del negocio** ([correo.md](correo.md), RF-CR-01 a RF-CR-14): los recibos son
   su primer uso.
-- **RF-RS-38** `[OK]` **Antes de mandar muestra a quién:** nombre y correo completos. El correo lleva el período y el
-  nombre del comercio, sin importes, y **pide firmarlo y devolverlo** (`[SI]`): «Te mandamos tu recibo de sueldo de
-  diciembre. Se abre con tu número de DNI. Por favor, imprimilo, firmalo y devolvelo en el local.»
-- **RF-RS-39** `[OK]` **El PDF que va por correo se abre con el número de DNI del empleado,** que sale de su CUIL. Frena a
-  quien lo recibe por error y mira por curiosidad; **no frena a alguien decidido** a abrirlo. Lo que cuida de verdad es revisar
-  a quién se manda (RF-RS-38). El que se descarga no tiene clave.
-- **RF-RS-40** `[OK]` **El recibo muestra cada envío** con su estado (RF-CR-08) y «Mandar otra vez».
+- **RF-RS-38** `[OK]` **Antes de mandar muestra a quién:** nombre y correo completos, y el texto. El correo lleva el período y el
+  nombre del comercio, sin importes, y **pide firmarlo y devolverlo** (`[SI]`).
+- **RF-RS-39** `[SI]` **El recibo se abre solo con la huella del celular que el empleado vinculó** (RF-RS-67). `[OK]` El PDF no tiene clave.
+- **RF-RS-67** `[SI]` **El celular se vincula una vez, en persona.** «Vincular su celular» muestra un QR que sirve una sola vez; el empleado lo escanea,
+  lee para qué es, ve su nombre y pone la huella. Quien atiende ve el mismo nombre en su pantalla y cuándo terminó. Pide «Emitir recibos de sueldo» y
+  confirmar. No le da ninguna entrada a Ferrebress. «Desvincular», en cualquier momento. Queda en Actividad y le llega un correo al empleado: «Se vinculó un celular».
+  Sin celular vinculado no se manda: «Primero hay que vincular su celular. Mientras tanto, imprimilo o descargalo.» `[OK]` Hasta dos celulares por empleado.
+- **RF-RS-68** `[SI]` **El enlace no se puede adivinar y vence a los 30 días.** Abre solo ese recibo, no un historial. El correo y la página dicen hasta qué día sirve.
+- **RF-RS-69** `[SI]` **Deja de servir** si se anula el recibo, si se manda otra vez o si cambia el correo del empleado. `[OK]` También si cambia su CUIL: puede ser
+  otra persona, y además hay que vincular el celular de nuevo. Si dejó de trabajar, sus enlaces siguen hasta que vencen y el celular queda hasta que alguien toque «Desvincular». Si
+  el correo nuevo no salió, el enlace anterior sigue sirviendo.
+- **RF-RS-70** `[SI]` **La página no dice nada antes de la huella:** ni de quién es, ni de qué mes, ni de qué comercio, ni si el enlace existe, venció o se anuló. La respuesta es la misma en todos los
+  casos. No queda en buscadores, ni en copias del navegador, ni en registros. Que un programa de correo abra el enlace no cuenta como abierto. `[OK]` Hay un tope de pedidos por red.
+- **RF-RS-71** `[SI]` **El correo no puede parecer un engaño:** dice quién lo manda y por qué, muestra la dirección entera y no pide contraseñas.
+- **RF-RS-72** `[SI]` **Se entiende sin saber de computadoras:** un botón, «Ver mi recibo»; después la hoja, «Descargar» e «Imprimir». Si no abre, dice qué hacer. Mientras nadie lo
+  abrió, la pantalla del recibo dice: «Si no le llegó, que mire en spam y marque «No es spam».»
+- **RF-RS-40** `[OK]` **El recibo muestra cada envío** con su estado (RF-CR-08), cuándo se abrió por primera vez («Lo abrió el 30/12/2026 a las 10:15»), hasta cuándo sirve y «Mandar otra vez».
 - **RF-RS-41** `[SI]` **«Mandar por correo» e «Imprimir» van juntos en el recibo emitido.** `[OK]` Imprimir abre la
   impresión del navegador con dos hojas iguales: una firmada queda en el comercio y la otra es del empleado. Sin
   impresora, «Descargar» da el mismo PDF para imprimirlo en otro lado. Sin correo configurado, todo lo demás anda igual.
@@ -223,7 +234,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   |---|---|---|---|
   | `payroll.review` | Revisar sueldos | Ver los recibos, los comercios y los empleados, completar lo que falta, cargar la escala, corregir y aprobar. | — |
   | `payroll.manage` | Recibos de sueldo | Cargar comercios y empleados y preparar los recibos y marcarlos firmados. | `payroll.review` |
-  | `payroll.issue` | Emitir recibos de sueldo | Emitir, mandar y anular recibos, y cambiar el correo de un empleado. | `payroll.manage` |
+  | `payroll.issue` | Emitir recibos de sueldo | Emitir, mandar y anular recibos, cambiar el correo de un empleado y vincular su celular. | `payroll.manage` |
 
   El rol «Contador» es un rol común con «Revisar sueldos».
 - **RF-RS-46** `[OK]` **Lo que deja hacer «Emitir recibos de sueldo» pide confirmar con la huella** (RF-US-29). Ver, preparar,
@@ -242,9 +253,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   verificación en dos pasos en esa cuenta de Google.»
 - **RF-RS-51** `[OK]` **Se guardan al menos 10 años.** Ninguna pantalla borra un emitido. Un borrador y un empleado sin
   recibos emitidos se borran.
-- **RF-RS-52** `[OK]` **Privacidad** (RF-US-13) lo cuenta: qué datos del empleado se guardan, para qué, quién los ve, que
-  Google los transporta si se mandan por correo y que quedan en «Enviados» de ese Gmail, donde los puede abrir quien entra
-  a esa casilla, y que no se borran antes de los 10 años.
+- **RF-RS-52** `[OK]` **Privacidad** (RF-US-13) lo cuenta: qué datos del empleado se guardan, para qué, quién los ve, que no se borran antes de los 10 años; que
+  Google transporta el correo, que lleva un enlace y no el recibo, y que se guarda cuándo lo abrió por primera vez; y que del celular queda solo una llave pública, nunca la huella.
 - **RF-RS-53** `[OK]` **Lo único que sale por Reportes o Costos fijos es lo que se anota ahí a mano:** Recibos no escribe
   en Costos fijos ni en Caja. Pagar el sueldo se anota en Costos fijos, categoría «Sueldos», como hoy.
 

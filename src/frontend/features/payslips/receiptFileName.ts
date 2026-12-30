@@ -1,7 +1,7 @@
 // RF-RS-43: how the PDF of a receipt is called once downloaded.
 import type { ReceiptRow } from "@modules/payslip/shared/receiptViews";
 import { monthText } from "./monthText";
-import { plainName } from "./plainName";
+import { plainName } from "@shared/payslips/plainName";
 
 export const receiptFileName = ({
   number,

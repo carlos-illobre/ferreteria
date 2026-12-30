@@ -18,7 +18,7 @@ import type { ReceiptsData } from "@shared/payslips/types";
 import { formatCents } from "../formatCents";
 import { lastMailText } from "../mailTexts";
 import { monthText } from "../monthText";
-import { plainName } from "../plainName";
+import { plainName } from "@shared/payslips/plainName";
 import { ReceiptPill } from "./ReceiptPill";
 import styles from "../Payslips.module.css";
 

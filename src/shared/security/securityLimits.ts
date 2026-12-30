@@ -198,6 +198,21 @@ export const securityLimits = {
   mailSeconds: 20,
   // RF-CR-07: bytes of a mail's attachment (it grows a third on its way, and Gmail takes 25 MB).
   mailAttachmentBytes: 10 * mib,
+  // RF-RS-68, ADR-0063: days the link of a receipt opens it.
+  receiptLinkDays: 30,
+  // RF-RS-68, ADR-0063: random bytes of a link's token (160 bits): nobody guesses one.
+  receiptTokenBytes: 20,
+  // RF-RS-67, ADR-0063: seconds the QR that links an employee's phone waits to be read, once; minutes to put the fingerprint after it, or
+  // when opening a receipt.
+  phoneCodeSeconds: 120,
+  phoneAnswerMinutes: 5,
+  // RF-RS-67, ADR-0063: phones an employee may have linked: the one in use and a new one.
+  phonesPerEmployee: 2,
+  // RF-RS-70, ADR-0063: what one network may ask of the page of the receipts, whatever it ends in, in so many minutes.
+  receiptPagePerNetwork: 60,
+  receiptPageMinutes: 15,
+  // ADR-0063: codes and challenges of that page waiting at once; past them the oldest goes, so nobody without session fills the memory.
+  receiptPageWaiting: 1000,
   // ADR-0048 §6, §8: the closing copy runs every day; with no day open in the shop's hours there is no closing time,
   // and it runs (and the restore test counts from) this time of Argentina.
   backupClosingFallbackTime: { hour: 23, minute: 0 },

@@ -4,7 +4,7 @@ import type { ReceiptDetail } from "@modules/payslip/shared/receiptViews";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Card, CardBody, Facts, Hero, Notice } from "@modules/ui-kit/client/ui/index";
 import { monthText } from "../monthText";
-import { plainName } from "../plainName";
+import { plainName } from "@shared/payslips/plainName";
 import { Cents } from "./Cents";
 import { ReceiptPill } from "./ReceiptPill";
 import styles from "../Payslips.module.css";

@@ -41,6 +41,8 @@ describe("tableKinds", () => {
         "idempotency",
         "metric_hour",
         "passkey",
+        "payslip_link",
+        "payslip_phone",
         "permission_notice",
         "server_run",
         "session",

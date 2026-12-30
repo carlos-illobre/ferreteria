@@ -1,7 +1,9 @@
-// The mail as Google takes it (RFC 5322 and MIME; ADR-0062 §5, RF-CR-07): one sender, one recipient, one text and at most one attachment. Only
+// The mail as Google takes it (RFC 5322 and MIME; ADR-0062 §5, RF-CR-07): one sender, one recipient, one text (plain and as HTML, the
+// same words: htmlOf.ts) and at most one attachment. Only
 // ASCII comes out: the subject and the attachment's name are encoded and the bodies go in base64, so no text can add a header, a recipient nor a part.
 // The boundary has characters base64 never has.
 import type { AttachmentKind } from "../shared/types";
+import { htmlOf } from "./htmlOf";
 
 export const attachmentTypes = {
   "application/pdf": { kind: "pdf", extension: "pdf" },
@@ -19,6 +21,8 @@ export interface MailAttachment {
 
 export interface MailMessage {
   from: string;
+  // The name shown for the sender; without one, only the address.
+  fromName?: string | undefined;
   to: string;
   subject: string;
   text: string;
@@ -27,6 +31,7 @@ export interface MailMessage {
 
 const newLine = "\r\n";
 const boundary = "=_mailer_part";
+const textBoundary = "=_mailer_text";
 // An encoded word may take 75 characters, the wrapping included: 45 bytes are 60 in base64.
 const wordBytes = 45;
 // A line may take 998 characters, and each letter of a name up to 12 once encoded.
@@ -70,11 +75,22 @@ export const attachmentFileName = ({ name, type }: Pick<MailAttachment, "name" |
   return `${safe}.${attachmentTypes[type].extension}`;
 };
 
-const textPart = (text: string): string[] => [
-  "Content-Type: text/plain; charset=UTF-8",
+const wordsPart = (type: "plain" | "html", text: string): string[] => [
+  `Content-Type: text/${type}; charset=UTF-8`,
   "Content-Transfer-Encoding: base64",
   "",
-  base64Lines(text.replace(/\r?\n/g, newLine)),
+  base64Lines(text),
+];
+
+// RFC 2046: the same thing twice, the plainest first.
+const textPart = (text: string): string[] => [
+  `Content-Type: multipart/alternative; boundary="${textBoundary}"`,
+  "",
+  `--${textBoundary}`,
+  ...wordsPart("plain", text.replace(/\r?\n/g, newLine)),
+  `--${textBoundary}`,
+  ...wordsPart("html", htmlOf(text)),
+  `--${textBoundary}--`,
 ];
 
 // The name goes twice: in ASCII for the oldest readers, and whole.
@@ -103,9 +119,12 @@ const bodyOf = ({ text, attachment }: MailMessage): string[] =>
       ]
     : textPart(text);
 
+const senderOf = ({ from, fromName }: MailMessage): string =>
+  fromName ? `${encodedHeader(fromName)}${newLine} <${from}>` : from;
+
 export const buildMessage = (message: MailMessage): string =>
   [
-    `From: ${message.from}`,
+    `From: ${senderOf(message)}`,
     `To: ${message.to}`,
     `Subject: ${encodedHeader(message.subject)}`,
     "MIME-Version: 1.0",

@@ -91,6 +91,7 @@ const write = <P>(sender: MailSender, order: MailOrder<P>): Promise<Written> =>
 
 const messageOf = <P>(account: MailAccount, { use, params, to, attachment }: MailOrder<P>): MailMessage => ({
   from: account.address,
+  fromName: use.sender?.(params),
   to,
   subject: use.subject(params),
   text: use.text(params),

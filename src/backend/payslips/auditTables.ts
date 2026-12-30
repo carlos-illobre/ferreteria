@@ -49,6 +49,14 @@ export const auditTables: AuditTablesFile["auditTables"] = {
     personal: ["business_id", "file", "name", "tax_id", "started_on", "left_on", "email"],
     notPersonal: ["id", "version"],
   },
+  // RF-RS-67: whose, and since when; what the phone's key is says nothing to anybody.
+  payslip_phone: {
+    key: ["id"],
+    names: { table: "Celular de un empleado", fields: { employee_id: "Empleado", linked_at: "Vinculado" } },
+    targetsOf: (row) => [{ kind: "employee", id: String(row["employee_id"]), name: null }],
+    ignore: ["id", "public_key", "counter", "transports", "linked_by"],
+    notPersonal: ["employee_id", "linked_at"],
+  },
   payslip_setting: {
     key: ["owner_id", "setting", "version"],
     names: {

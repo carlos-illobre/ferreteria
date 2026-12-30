@@ -5,7 +5,7 @@ import * as v from "valibot";
 import type { StoredEmployee } from "@modules/payslip/shared/payrollViews";
 import { emailSchema } from "@modules/payslip/shared/peopleSchemas";
 import { changeEmail } from "../api";
-import { plainName } from "../plainName";
+import { plainName } from "@shared/payslips/plainName";
 import { savePayroll } from "../savePayroll";
 import { SaveDialog } from "./SaveDialog";
 import { TextField } from "./TextField";

@@ -34,6 +34,12 @@ test("ADR-0036 §6: what draws a PDF is not kept on every device", () => {
   assert.deepEqual(Object.keys(files), [page.name]);
 });
 
+test("ADR-0063: nothing of the page an employee opens their receipt with is kept", () => {
+  const apart = ["recibo.html", "assets/recibo-Ab1_2-d.js", "assets/recibo-Ab12Cd34.css"];
+  const { files } = buildList([page, ...apart.map((name) => ({ name, content: "" }))]);
+  assert.deepEqual(Object.keys(files), [page.name]);
+});
+
 test("ADR-0036 §6: a page from the cache has the site's own headers", () => {
   const site = readFileSync(new URL("../../deploy/site.caddy", import.meta.url), "utf8");
   for (const [name, value] of Object.entries(buildList([page]).pageHeaders))

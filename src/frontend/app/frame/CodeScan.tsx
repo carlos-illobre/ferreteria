@@ -1,7 +1,7 @@
 // RF-US-10 RF-US-02 RF-US-29: the computer's code over the screen, next to what to do with it on the phone, and its
 // countdown: to sign in again or to confirm who acts.
 import type { ComponentChildren, JSX } from "preact";
-import { QrCode } from "@features/login/components/QrCode";
+import { QrCode } from "@domain/QrCode/QrCode";
 import type { ComputerCode } from "@features/login/components/useComputerCode";
 import styles from "./CodeScan.module.css";
 

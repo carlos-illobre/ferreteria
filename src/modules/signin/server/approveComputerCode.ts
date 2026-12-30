@@ -13,6 +13,7 @@ import type {
   PublicKeyCredentialRequestOptionsJSON,
 } from "@simplewebauthn/server";
 import type { CodePurpose, ComputerApproved } from "../shared/types";
+import { answeredIn } from "./answeredIn";
 import type { CodeAt, CodeSession } from "./codeEntry";
 import { endedFromAhead } from "./endedFromAhead";
 import { fingerprintCheck } from "./fingerprintCheck";
@@ -53,16 +54,6 @@ export interface CodeApprovalBody {
   code: string;
   assertion: AuthenticationResponseJSON;
 }
-
-// The challenge the answer says it signed; the check of the signature then proves it.
-const answeredIn = ({ response }: AuthenticationResponseJSON): string => {
-  try {
-    const client = JSON.parse(Buffer.from(response.clientDataJSON, "base64url").toString()) as object;
-    return String((client as { challenge?: unknown }).challenge);
-  } catch {
-    return "";
-  }
-};
 
 const rejected = (): SigninError =>
   new SigninError(403, "fingerprint_rejected", "The fingerprint was not accepted.");

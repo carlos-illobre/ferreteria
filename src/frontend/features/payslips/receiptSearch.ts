@@ -4,7 +4,7 @@ import type { ReceiptRow } from "@modules/payslip/shared/receiptViews";
 import type { ReceiptsData } from "@shared/payslips/types";
 import { monthText } from "./monthText";
 import { monthWords } from "./monthWords";
-import { plainName } from "./plainName";
+import { plainName } from "@shared/payslips/plainName";
 import { receiptState, type ReceiptState } from "./receiptState";
 
 type Receipt = ReceiptsData["receipts"][number];

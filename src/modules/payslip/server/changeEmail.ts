@@ -1,7 +1,8 @@
 // RF-RS-45: changes only an employee's mail, where their receipts go. It is apart from their other data because it asks for another
-// permission.
+// permission. The links sent to the address before end (RF-RS-69).
 import { emailSchema } from "../shared/peopleSchemas";
 import { checked } from "./checked";
+import { endLinks } from "./endLinks";
 import type { PayslipWrite } from "./payslipWrite";
 import { requireVersion } from "./requireVersion";
 
@@ -19,5 +20,6 @@ export const changeEmail = async (
     .where("version", "=", seen)
     .executeTakeFirstOrThrow();
   await requireVersion(write, "payslip_employee", { id, result });
+  await endLinks(write, id);
   return seen + 1;
 };

@@ -2,7 +2,7 @@
 import { dayMonthYear } from "@modules/es-ar/shared/dayMonthYear";
 import type { MailState, ShownMail } from "@modules/mailer/shared/types";
 import { mailFailureTexts } from "@shared/mail/mailFailureTexts";
-import type { ReceiptsData } from "@shared/payslips/types";
+import type { ReceiptsData, SentReceipt } from "@shared/payslips/types";
 import { shopTime } from "@shared/shopHours/shopTime";
 
 const dayOf = (instant: string): string => dayMonthYear(shopTime.dayOf(new Date(instant)));
@@ -27,6 +27,23 @@ const onReceipt: Record<MailState, (mail: ShownMail) => string> = {
 };
 
 export const mailText = (mail: ShownMail): string => onReceipt[mail.state](mail);
+
+// RF-RS-40: what became of its link; null: it has none, or it did not go out.
+const linkTexts = {
+  live: (until: string): string => `Vence el ${until}.`,
+  expired: (until: string): string => `Venció el ${until}.`,
+  ended: (): string => "Ese enlace ya no sirve.",
+};
+export const linkText = ({ link }: SentReceipt): string | null => {
+  if (!link) return null;
+  const opened =
+    link.openedAt &&
+    `Lo abrió el ${dayOf(link.openedAt)} a las ${shopTime.clockOf(new Date(link.openedAt))}.`;
+  return [opened, linkTexts[link.state](dayOf(link.expiresAt))].filter(Boolean).join(" ");
+};
+// RF-RS-72: whether to say where to look for it: sent, still good, and nobody opened it.
+export const isUnopened = ({ state, link }: SentReceipt): boolean =>
+  state === "sent" && link?.state === "live" && link.openedAt === null;
 
 const names = new Intl.ListFormat("es-AR");
 const toOf = (mails: readonly ShownMail[]): string[] => [...new Set(mails.map(({ to }) => to))];

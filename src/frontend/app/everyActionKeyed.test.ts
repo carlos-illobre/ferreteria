@@ -23,7 +23,8 @@ const repeatable = [
   ...["/api/catalog/photo", "/api/customers/logo", "/api/feedback/shot"],
   // They ask or show something, and keep nothing.
   ...["/api/sell/checkPrices", "/api/secrets/prepare", "/api/backup/drive/connect", "/api/reading/discard"],
-  ...["/api/mail/connect"],
+  // Each QR is another one.
+  ...["/api/mail/connect", "/api/payslips/phone/new"],
   ...["/api/catalog/phoneScan", "/api/receive/askPhoto"],
 ];
 // Without «Reintentar»: what fails is said where it was done, and the person starts it again.

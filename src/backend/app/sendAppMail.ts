@@ -49,9 +49,12 @@ const onCut = async (c: Context<AppEnv>, { refreshToken, since }: ConnectedMail)
   await mailAccount.forget(c.var.filesDir, refreshToken);
 };
 
-export const sendAppMail = async <P>(
+export type AppMailOrder<P> = Omit<MailOrder<P>, "askedBy" | "use"> & { use: AppMailUse<P> };
+
+// For what goes on whether its mail goes out or not: the action is not said to have failed with it.
+export const deliverAppMail = async <P>(
   c: Context<AppEnv>,
-  { use, ...order }: Omit<MailOrder<P>, "askedBy" | "use"> & { use: AppMailUse<P> },
+  { use, ...order }: AppMailOrder<P>,
 ): Promise<ShownMail> => {
   const account = await mailAccount.read(c.var);
   const sender = { ...hostOf(c), account, canSend: mailAccount.canSend() };
@@ -62,7 +65,12 @@ export const sendAppMail = async <P>(
   if ("refused" in answer)
     throw new ApiError(409, mailRefusalCodes[answer.refused], "The mail was not sent.");
   const { mail } = answer;
-  if (mail.state === "failed") auditSummary({ rejected: "mail_failed" });
   if (account && mail.failure === "cut") await onCut(c, account);
+  return mail;
+};
+
+export const sendAppMail = async <P>(c: Context<AppEnv>, order: AppMailOrder<P>): Promise<ShownMail> => {
+  const mail = await deliverAppMail(c, order);
+  if (mail.state === "failed") auditSummary({ rejected: "mail_failed" });
   return mail;
 };

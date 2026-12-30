@@ -80,6 +80,7 @@
 | P-27 | Recibos de sueldo (historial) y lo que falta completar | Costos | CU-26 |
 | P-28 | Recibo de sueldo | Costos | CU-26, CU-28 |
 | P-29 | Empleados, Comercio y Escala | Costos | CU-26 |
+| P-30 | Mi recibo de sueldo (la abre el empleado en su celular) | — (pública, desde el correo o el QR) | CU-26 |
 
 ### P-01 Ingreso
 - **Dirección:** `/`, la del sitio. En la compu, con sesión, pasa a Vender (RF-US-07); en el celular se queda.
@@ -204,7 +205,7 @@
 ### P-28 Recibo de sueldo
 - **Muestra:** cada concepto con su cuenta, los totales y el costo; emitido, su hoja y sus envíos.
 - **Acciones:** anotar qué pasó en el mes · pasar a revisar · corregir con motivo · aprobar · emitir · mandar por correo ·
-  imprimir · descargar · marcar firmado · anular con motivo.
+  imprimir · descargar · marcar firmado · anular con motivo · vincular el celular del empleado, si falta.
 - **Estados:** borrador · para revisar · aprobado · emitido, falta la firma · firmado · anulado · no se puede aprobar (falta
   algo).
 
@@ -212,8 +213,14 @@
 - **Muestra:** cada empleado con su categoría, lo que cobra y lo que cuesta; el comercio como sale en el recibo; la escala, con
   su acuerdo y hasta qué mes llega; en los dos primeros, lo que completa el contador.
 - **Acciones:** agregar y cambiar empleados y comercios · poner el logo · elegir la categoría por la tarea · cargar una escala
-  nueva y confirmarla.
-- **Estados:** propuesto, sin confirmar · confirmado · la escala no llega al mes.
+  nueva y confirmarla · vincular el celular de un empleado, con un QR, y desvincularlo.
+- **Estados:** propuesto, sin confirmar · confirmado · la escala no llega al mes · celular sin vincular · código a la vista · leído · vinculado.
+
+### P-30 Mi recibo de sueldo
+- **Muestra:** fuera de la aplicación, sin menú ni cuenta. Desde el QR: a nombre de quién queda el celular y para qué sirve. Desde el correo: nada de nadie hasta poner la huella; después, la hoja y
+  hasta qué día sirve el enlace.
+- **Acciones:** vincular este celular · ver mi recibo · descargar · imprimir.
+- **Estados:** por vincular · vinculado · código que ya no sirve · cerrado · abierto · no se pudo abrir, con qué hacer.
 
 ### P-13b Facturas de proveedores (Mercadería › Facturas)
 - **Muestra:** a pagar, vencido y pagado este mes; facturas para pagar, vencidas y pagadas; lo que se debe a
@@ -405,7 +412,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-35 | P-16 | «¿Quitar el acceso?», con la dirección entera, «Volver» y «Quitar el acceso» |
 | RF-AU-01 a RF-AU-17, RF-AU-20 a RF-AU-22 | Sin pantalla | Cada acción de una persona queda registrada en el servidor |
 | RF-AU-18, RF-AU-19 | P-21, P-16 | Lista con filtros, detalle con Quién, Qué, Cuándo, Dónde y Por qué, «Revisar el registro»; en P-16, cuánto se guarda |
-| RF-RS-01 a RF-RS-66 | P-27, P-28, P-29, P-20, P-16 | Historial, recibo, datos y escala; los tres permisos; el aviso de las copias |
+| RF-RS-01 a RF-RS-72 | P-27, P-28, P-29, P-30, P-20, P-16 | Historial, recibo, datos y escala; los tres permisos; el aviso de las copias |
 | RF-CR-01 a RF-CR-14 | P-23, P-28 | El Gmail del negocio; «Mandar por correo» y sus estados |
 | RF-PN-01 a RF-PN-12, RF-PN-16 a RF-PN-18 | P-24 | Lista, visor y editor de diagramas; versiones, bajar y traer; en el celular, con gestos |
 | RF-PN-13 | P-16 | Números de los diagramas en los parámetros |

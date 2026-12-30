@@ -32,7 +32,7 @@ describe("a mail that goes out", () => {
     });
     const { headers, parts } = readMessage(String(gmail.messages[0]));
     expect(headers).toMatchObject({ To: "usuario1@ejemplo.com", Subject: "Nota: Año nuevo" });
-    expect(parts[1]?.body.toString()).toBe("%PDF-1.7 é");
+    expect(parts[2]?.body.toString()).toBe("%PDF-1.7 é");
     const [row] = await sender.db.selectFrom("mail").selectAll().execute();
     expect(row).toMatchObject({
       asked_by: "user-ana",

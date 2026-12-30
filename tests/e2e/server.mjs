@@ -21,7 +21,7 @@ const {
   E2E_LOSER_TOKEN,
   E2E_BACK_TOKEN,
 } = process.env;
-const { E2E_OFFLINE_SELLER_TOKEN, E2E_CUT_LEAVER_TOKEN } = process.env;
+const { E2E_RECEIPT_TOKEN, E2E_OFFLINE_SELLER_TOKEN, E2E_CUT_LEAVER_TOKEN } = process.env;
 const { E2E_LEAVING_EMAIL, E2E_LEAVING_PHONE_TOKEN } = process.env;
 const { E2E_OWNER_ONLY_TOKEN, E2E_OWNER_ONLY_EMAIL } = process.env;
 const now = new Date(E2E_NOW);
@@ -261,6 +261,12 @@ globalThis.fetch = async (input, init = {}) => {
   if (token.includes("sin-permiso")) return github(403);
   return init.method === "PATCH" ? github(200) : github(201, { number: 1 });
 };
+
+// RF-RS-68: the server is not installed, so no mail goes out: the token of the first receipt sent is one the test knows (payslipsIssued.spec.ts).
+const { receiptTokens } = await load("/src/backend/payslips/receiptTokens.ts");
+const made = receiptTokens.make;
+const known = [E2E_RECEIPT_TOKEN];
+receiptTokens.make = () => known.shift() ?? made();
 
 const { startServer } = await load("/src/backend/app/startServer.ts");
 const { featureModules } = await load("/src/backend/app/featureModules.ts");

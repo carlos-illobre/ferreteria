@@ -1,6 +1,8 @@
 // CU-03, RF-AN-05, RF-AU-11: what a request or a task does, in plain words, from its declared route or its name
 // («POST /api/sell/charge» → «cobrar una venta»): where an unexpected error failed («Al cobrar una venta») and what a
 // suspicious request asked for. requestWords.test.ts walks every route: a new action or feature needs its line here.
+import { payslipWords } from "./payslipWords";
+
 const actions: Record<string, string> = {
   "admin/params": "cambiar los parámetros",
   "admin/shopHours": "cambiar el horario del local",
@@ -48,25 +50,7 @@ const actions: Record<string, string> = {
   "orders/send": "mandar un pedido",
   "orders/status": "cambiar el estado de un pedido",
   "orders/delete": "borrar un pedido",
-  "payslips/business": "guardar un comercio",
-  "payslips/employee": "guardar un empleado",
-  "payslips/email": "cambiar el correo de un empleado",
-  "payslips/logo": "cambiar el logo de un comercio",
-  "payslips/setting": "completar un dato de sueldos",
-  "payslips/scale": "confirmar la escala de sueldos",
-  "payslips/receipts/make": "hacer los recibos de un mes",
-  "payslips/receipt/news": "anotar qué pasó en el mes de un recibo",
-  "payslips/receipt/amounts": "completar un importe de un recibo",
-  "payslips/receipt/correct": "corregir un recibo",
-  "payslips/receipt/recalculate": "calcular de nuevo un recibo",
-  "payslips/receipt/review": "pasar un recibo a revisar",
-  "payslips/receipt/draft": "volver un recibo a borrador",
-  "payslips/receipt/approve": "aprobar un recibo",
-  "payslips/receipt/issue": "emitir un recibo",
-  "payslips/receipt/sign": "marcar firmado un recibo",
-  ...{ "payslips/receipt/void": "anular un recibo", "payslips/receipt/mail": "mandar un recibo por correo" },
-  "payslips/receipt/delete": "borrar un borrador de recibo",
-  "payslips/employee/delete": "borrar un empleado",
+  ...payslipWords,
   "processes/create": "crear un diagrama",
   "processes/save": "guardar un diagrama",
   "processes/rename": "cambiar el nombre de un diagrama",

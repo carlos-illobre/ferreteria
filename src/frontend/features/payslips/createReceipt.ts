@@ -21,6 +21,8 @@ export interface OpenReceipt {
   // refused and the receipt shows as it is.
   decide: (action: ReceiptAction, words: ActionWords) => Promise<void>;
   addTo: (id: keyof MonthNews, amount: number) => Promise<void>;
+  // Reads it again: something of its employee changed.
+  refresh: () => Promise<void>;
 }
 
 // One action, from the version there is: whether it was done. refresh reads the receipt again.
@@ -93,5 +95,5 @@ export const createReceipt = (first: ReceiptData): OpenReceipt => {
     isWaiting = true;
     return act(createSave(), { failed: "No se pudo guardar qué pasó en el mes", saved: null });
   };
-  return { receipt, news, isSaving, act, decide, addTo };
+  return { receipt, news, isSaving, act, decide, addTo, refresh };
 };

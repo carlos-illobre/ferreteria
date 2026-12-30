@@ -65,6 +65,9 @@ export const tableKinds: Record<TableName, TableKind> = {
   // RF-RS-50: who is paid, by whom and with which values: without them no receipt can be made again.
   payslip_business: "business",
   payslip_employee: "business",
+  // ADR-0063: in no copy: a phone taken off after it, or a link that ended, never comes back; they are linked and sent again.
+  payslip_link: "technical",
+  payslip_phone: "technical",
   payslip_receipt: "business",
   payslip_scale: "business",
   payslip_setting: "business",
