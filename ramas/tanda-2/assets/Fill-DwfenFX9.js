@@ -1,0 +1,1 @@
+import{Oi as e,aa as t,na as n,sa as r,ta as i}from"./index-DVPeKHXX.js";var a=({name:a,children:o})=>{let[s,c]=n(null);return i(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&r(e(t,{children:o}),s)};export{a as t};

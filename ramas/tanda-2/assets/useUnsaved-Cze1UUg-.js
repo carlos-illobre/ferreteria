@@ -1,0 +1,1 @@
+import{ea as e,ki as t,ta as n}from"./index-DVPeKHXX.js";var r=r=>{let i=e(r);i.current=r,n(()=>t.declare(()=>i.current()),[])};export{r as t};
