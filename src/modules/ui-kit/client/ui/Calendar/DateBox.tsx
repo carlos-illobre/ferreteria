@@ -1,7 +1,7 @@
 // docs/ux/lineamientos.md «Fechas», RF-GE-16: the box of a date: it is typed, and a click opens the calendar next to it, which what is
 // typed moves; ↓ goes into it. On the phone a tap opens it in a sheet, with its own box to type.
 import type { JSX, RefObject } from "preact";
-import { useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { ErrorText } from "../ErrorText/ErrorText";
 import { Icon } from "../Icon/Icon";
 import { Input } from "../Input/Input";
@@ -125,6 +125,10 @@ const classOf = ({ props, opened }: Box): string =>
 export const DateBox = (props: DateBoxProps): JSX.Element => {
   const box = useBox(props);
   const [isIn, setIn] = useState(false);
+  // Coming in with Tab, what is typed goes over the date: writing it another way loses what the browser had taken.
+  useLayoutEffect(() => {
+    if (isIn) box.input.current?.select();
+  }, [isIn]);
   const { kind, text, idleText = text, label, isInvalid } = props;
   return (
     <span class={styles.wrap}>

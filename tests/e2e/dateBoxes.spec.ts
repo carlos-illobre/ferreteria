@@ -73,6 +73,14 @@ test("RF-GE-16: with the keyboard: ↓ goes in, the arrows move, Enter chooses, 
   // Only the calendar: the window is still open.
   await expect(paidOn(page)).toBeFocused();
 
+  // Coming in with Tab, what is typed goes over the date.
+  await page.keyboard.press("Shift+Tab");
+  await expect(paidOn(page)).not.toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(paidOn(page)).toBeFocused();
+  await page.keyboard.type("08122026");
+  await expect(paidOn(page)).toHaveValue("08122026");
+
   const next = async (): Promise<string> => {
     await page.keyboard.press("Tab");
     await expect(calendar(page)).toHaveCount(0);

@@ -8,7 +8,6 @@ import type { ReceiptData } from "@shared/payslips/types";
 import { issueReceipt } from "../api";
 import type { OpenReceipt } from "../createReceipt";
 import { depositDates } from "../depositDates";
-import { monthWords } from "../monthWords";
 import { subtitleOf } from "../subtitleOf";
 import { SaveDialog } from "./SaveDialog";
 import styles from "../Payslips.module.css";

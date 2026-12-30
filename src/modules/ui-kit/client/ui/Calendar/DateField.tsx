@@ -7,7 +7,7 @@ import { FormContext } from "../FormCheck/FormContext";
 import { useBoxProblem } from "../FormCheck/useBoxProblem";
 import { useOwnProblem } from "../FormCheck/useOwnProblem";
 import type { CalendarProps } from "./Calendar";
-import { DateBox } from "./DateBox";
+import { DateBox, type DateBoxProps } from "./DateBox";
 import { chosenDate, type DateKind, dateKinds, dateProblem } from "./dateKinds";
 import styles from "./DateBox.module.css";
 
@@ -23,6 +23,8 @@ export interface DateFieldProps extends Pick<CalendarProps, "today" | "min" | "m
   onPick: (date: string) => void;
 }
 
+type Kinded = DateFieldProps & { kind: DateKind };
+
 interface Draft {
   draft: string | null;
   // What is wrong with it: said once it is typed whole, or left.
@@ -32,51 +34,65 @@ interface Draft {
   pick: (date: string) => void;
 }
 
-const useDraft = ({ kind = "day", value, id, onPick, ...range }: DateFieldProps): Draft => {
-  const form = useContext(FormContext);
+const useDraft = (props: Kinded): Draft => {
+  const { kind, value, id, onPick } = props;
   const [draft, setDraft] = useState<string | null>(null);
   const [left, setLeft] = useState<string | null>(null);
-  const wrong = dateProblem(kind, draft ?? "", range);
+  const typed = draft ?? "";
+  const wrong = dateProblem(kind, typed, props);
   const isOfForm = useOwnProblem(id, wrong);
-  const isWhole = (draft ?? "").length >= dateKinds[kind].placeholder.length;
   const pick = (date: string): void => {
     setDraft(null);
     setLeft(null);
     if (date !== value) onPick(date);
   };
   const leave = (): void => {
-    if (id) form?.leave(id);
-    if (draft === null) return;
-    const date = chosenDate(kind, draft, range);
+    const date = chosenDate(kind, typed, props);
     if (date) return pick(date);
-    setLeft(wrong);
+    if (draft !== null) setLeft(wrong);
     if (!wrong || !isOfForm) setDraft(null);
   };
-  const type = (typed: string): void => {
+  const type = (next: string): void => {
     setLeft(null);
-    setDraft(typed);
+    setDraft(next);
   };
-  return { draft, problem: left ?? (isWhole ? wrong : null), type, leave, pick };
+  const isWhole = typed.length >= dateKinds[kind].placeholder.length;
+  return { draft, problem: isWhole ? wrong : left, type, leave, pick };
 };
 
-export const DateField = (props: DateFieldProps): JSX.Element => {
-  const { kind = "day", value, id, today, min, max, quick, label } = props;
+const shownOf = ({ kind, value }: Kinded, draft: string | null): Pick<DateBoxProps, "text" | "idleText"> => {
+  if (draft !== null) return { text: draft };
+  return value ? { text: dateKinds[kind].write(value), idleText: dateKinds[kind].idle(value) } : { text: "" };
+};
+
+// Once it goes back to the one it had, that one is right.
+const isWrong = (draft: string | null, problem: string | null): boolean => draft !== null && problem !== null;
+
+const KindedField = (props: Kinded): JSX.Element => {
+  const { kind, id, today, min, max, quick, label } = props;
+  const form = useContext(FormContext);
   const { draft, problem, type, leave, pick } = useDraft(props);
+  // In a form that is checked, its Field says it.
   const said = useBoxProblem(id);
-  const { write, idle } = dateKinds[kind];
-  const shown = value ? { text: write(value), idleText: idle(value) } : { text: "" };
   return (
     <span class={styles.field}>
       <DateBox
-        {...{ kind, id, today, min, max, quick, label, problem, problemId: said?.id }}
-        {...(draft === null ? shown : { text: draft })}
+        {...{ kind, id, today, min, max, quick, label, problem, problemId: said?.id, onPick: pick }}
+        {...shownOf(props, draft)}
         isQuiet
-        isInvalid={Boolean(said) || (draft !== null && problem !== null)}
+        isInvalid={said !== null || isWrong(draft, problem)}
         onInput={type}
-        onLeave={leave}
-        onPick={pick}
+        onLeave={() => {
+          leave();
+          // On the phone it is typed in the sheet: the form does not see the cursor leave.
+          if (id) form?.leave(id);
+        }}
       />
-      {problem && !said && <ErrorText>{problem}</ErrorText>}
+      {said === null && problem && <ErrorText>{problem}</ErrorText>}
     </span>
   );
 };
+
+export const DateField = ({ kind = "day", ...props }: DateFieldProps): JSX.Element => (
+  <KindedField {...props} kind={kind} />
+);

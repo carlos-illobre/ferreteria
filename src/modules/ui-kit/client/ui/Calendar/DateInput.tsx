@@ -4,10 +4,11 @@ import type { JSX } from "preact";
 import { useContext, useState } from "preact/hooks";
 import { ErrorText } from "../ErrorText/ErrorText";
 import { FormContext } from "../FormCheck/FormContext";
+import type { BoxProblem } from "../FormCheck/boxProblem";
 import { useBoxProblem } from "../FormCheck/useBoxProblem";
 import { useOwnProblem } from "../FormCheck/useOwnProblem";
 import type { CalendarProps } from "./Calendar";
-import { DateBox } from "./DateBox";
+import { DateBox, type DateBoxProps } from "./DateBox";
 import { type DateKind, dateKinds, dateProblem } from "./dateKinds";
 
 export interface DateInputProps extends Pick<CalendarProps, "today" | "min" | "max" | "quick"> {
@@ -19,6 +20,14 @@ export interface DateInputProps extends Pick<CalendarProps, "today" | "min" | "m
   onInput: (typed: string) => void;
 }
 
+const boxOf = (
+  said: BoxProblem | null,
+  own: string | null,
+): Pick<DateBoxProps, "isInvalid" | "problem" | "problemId"> =>
+  said
+    ? { isInvalid: true, problem: said.text, problemId: said.id }
+    : { isInvalid: own !== null, problem: own };
+
 // What it says: in a form that is checked, its Field says it (RF-GE-14); elsewhere, itself, once it is left.
 const useProblem = (kind: DateKind, { value, ...props }: Omit<DateInputProps, "kind" | "onInput">) => {
   const form = useContext(FormContext);
@@ -28,7 +37,7 @@ const useProblem = (kind: DateKind, { value, ...props }: Omit<DateInputProps, "k
   const said = useBoxProblem(props.id);
   const own = isLeft && !isOfForm ? dateProblem(kind, value, props) : null;
   return {
-    ...{ own, isInvalid: Boolean(said ?? own), problem: said?.text ?? own, problemId: said?.id, setLeft },
+    ...{ own, box: boxOf(said, own), setLeft },
     // On the phone it is typed in the sheet: the form does not see the cursor leave.
     leave: () => {
       setLeft(true);
@@ -40,7 +49,7 @@ const useProblem = (kind: DateKind, { value, ...props }: Omit<DateInputProps, "k
 export const DateInput = ({ kind = "day", onInput, ...props }: DateInputProps): JSX.Element => {
   const { value, ...others } = props;
   const { read, write } = dateKinds[kind];
-  const { own, isInvalid, problem, problemId, setLeft, leave } = useProblem(kind, props);
+  const { own, box, setLeft, leave } = useProblem(kind, props);
   const onLeave = (): void => {
     leave();
     const iso = read(value);
@@ -49,7 +58,7 @@ export const DateInput = ({ kind = "day", onInput, ...props }: DateInputProps): 
   return (
     <>
       <DateBox
-        {...{ ...others, kind, text: value, isInvalid, problem, problemId, onLeave }}
+        {...{ ...others, kind, text: value, ...box, onLeave }}
         onInput={(typed) => {
           setLeft(false);
           onInput(typed);

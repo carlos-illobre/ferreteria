@@ -8,7 +8,7 @@ const kit = "src/modules/ui-kit/client/ui/Calendar/";
 const asked = /["'`>](dd?[/.-]mm?[/.-])?mm?[/.-]a{2,4}["'`<]|["'`>]dd?[/.-]mm?([/.-]a{2,4})?["'`<]/i;
 const browsers = /\btype[=:]\s*\{?["'`](date|month|week|datetime-local)["'`]/;
 // The months to choose one, in a list that opens.
-const months = /<Select\b[^>]*?\bmonth(Words|Name|Text)\(/i;
+const months = /<Select\b(=>|[^>])*?\bmonth(Words|Name|Text)\(/i;
 // The head of a week, or the kit's calendar by its parts.
 const calendars = [
   /(["'`])(L|Lu|Lun)\1,\s*(["'`])(M|Ma|Mar)\3/i,

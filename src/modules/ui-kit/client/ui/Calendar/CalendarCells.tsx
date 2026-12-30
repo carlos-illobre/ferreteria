@@ -12,11 +12,13 @@ export interface CalendarCellsProps {
   onPick: (cell: string) => void;
 }
 
+// The box of a month says why; in the calendar of days, a month is only a way to them.
+const whyNot = (cell: string, calendar: CalendarProps): string | undefined =>
+  (calendar.kind === "month" && cell.length === 7 && rangeProblem("month", cell, calendar)) || undefined;
+
 const Cell = ({ cell, page, calendar, onPick }: CalendarCellsProps & { cell: string }): JSX.Element => {
   const isToday = page.today.startsWith(cell);
   const { short, full } = cellTexts(cell);
-  // The box of a month says why; in the calendar of days, a month is only a way to them.
-  const why = calendar.kind === "month" && cell.length === 7 ? rangeProblem("month", cell, calendar) : null;
   return (
     <button
       type="button"
@@ -27,7 +29,7 @@ const Cell = ({ cell, page, calendar, onPick }: CalendarCellsProps & { cell: str
       aria-pressed={String(calendar.value).startsWith(cell)}
       aria-label={full}
       disabled={!isInRange(cell, calendar)}
-      title={why ?? undefined}
+      title={whyNot(cell, calendar)}
       onClick={() => onPick(cell)}
     >
       {short}
