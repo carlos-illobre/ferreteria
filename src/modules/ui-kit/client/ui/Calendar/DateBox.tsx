@@ -20,7 +20,7 @@ export interface DateBoxProps extends Pick<CalendarProps, "today" | "min" | "max
   label: string;
   id?: string | undefined;
   isInvalid: boolean;
-  // Why: in the sheet of the phone, which covers what the screen says.
+  // Why: in the calendar, which covers what the screen says.
   problem?: string | null | undefined;
   // What says it on the screen.
   problemId?: string | undefined;
@@ -55,6 +55,9 @@ const useBox = (props: DateBoxProps): Box => {
   };
 };
 
+const Why = ({ problem }: Pick<DateBoxProps, "problem">): JSX.Element | null =>
+  problem ? <ErrorText>{problem}</ErrorText> : null;
+
 // The keyboard of the phone would cover the calendar, so the box to type is in its sheet.
 const SheetInput = ({ props, finish }: Box): JSX.Element => (
   <>
@@ -63,7 +66,7 @@ const SheetInput = ({ props, finish }: Box): JSX.Element => (
       {...{ value: props.text, placeholder: dateKinds[props.kind].placeholder, maxLength: MAX_LENGTH }}
       {...{ isInvalid: props.isInvalid, onInput: props.onInput, onLeave: props.onLeave, onEnter: finish }}
     />
-    {props.problem && <ErrorText>{props.problem}</ErrorText>}
+    <Why {...props} />
   </>
 );
 
@@ -88,7 +91,7 @@ const BoxCalendar = (box: Box): JSX.Element | null => {
       {...{ kind, today, min, max, quick, onPick, onClose: close, anchor: input.current }}
       value={chosenDate(kind, text, { min, max })}
       hasFocus={opened === "inside"}
-      {...(isPhone ? { title: label, typed: <SheetInput {...box} /> } : { onTab })}
+      {...(isPhone ? { title: label, typed: <SheetInput {...box} /> } : { typed: <Why {...props} />, onTab })}
     />
   );
 };

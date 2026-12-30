@@ -27,8 +27,9 @@ type Kinded = DateFieldProps & { kind: DateKind };
 
 interface Draft {
   draft: string | null;
-  // What is wrong with it: said once it is typed whole, or left.
+  // What is wrong with it: once it is typed whole, in the calendar; once it is left, under the box.
   problem: string | null;
+  left: string | null;
   type: (typed: string) => void;
   leave: () => void;
   pick: (date: string) => void;
@@ -57,7 +58,7 @@ const useDraft = (props: Kinded): Draft => {
     setDraft(next);
   };
   const isWhole = typed.length >= dateKinds[kind].placeholder.length;
-  return { draft, problem: isWhole ? wrong : left, type, leave, pick };
+  return { draft, problem: isWhole ? wrong : left, left, type, leave, pick };
 };
 
 const shownOf = ({ kind, value }: Kinded, draft: string | null): Pick<DateBoxProps, "text" | "idleText"> => {
@@ -71,7 +72,7 @@ const isWrong = (draft: string | null, problem: string | null): boolean => draft
 const KindedField = (props: Kinded): JSX.Element => {
   const { kind, id, today, min, max, quick, label } = props;
   const form = useContext(FormContext);
-  const { draft, problem, type, leave, pick } = useDraft(props);
+  const { draft, problem, left, type, leave, pick } = useDraft(props);
   // In a form that is checked, its Field says it.
   const said = useBoxProblem(id);
   return (
@@ -88,7 +89,7 @@ const KindedField = (props: Kinded): JSX.Element => {
           if (id) form?.leave(id);
         }}
       />
-      {said === null && problem && <ErrorText>{problem}</ErrorText>}
+      {said === null && left && <ErrorText>{left}</ErrorText>}
     </span>
   );
 };
