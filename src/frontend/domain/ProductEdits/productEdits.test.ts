@@ -32,61 +32,6 @@ afterEach(() => {
 });
 
 describe("a barcode and a photo (RF-VE-10, RF-IN-11)", () => {
-  it("RF-VE-10: the code shows at once and is saved; «Deshacer» saves none again", async () => {
-    const store = await loaded();
-    store.saveBarcode("p2", "7790000000017");
-    expect(productOf(store, "p2")?.barcode).toBe("7790000000017");
-    store.saveBarcode("p2", null);
-    expect(vi.mocked(api.saveBarcode).mock.calls).toEqual([
-      ["p2", "7790000000017"],
-      ["p2", null],
-    ]);
-  });
-
-  it("RF-VE-10 RNF-08: a code taken off goes on its own; «Deshacer» puts it back once the first save ended", async () => {
-    const store = await loaded();
-    store.patch("p1", { barcode: "111", barcodes: ["111", "222"] });
-    const codes = (): unknown => productOf(store, "p1");
-    store.removeBarcode(productOf(store, "p1") as Product, "111");
-    expect(codes()).toMatchObject({ barcode: "222", barcodes: ["222"] });
-    expect(lastToast()?.text).toMatch(/^Se quitó el código 111 de «.+»$/);
-    store.removeBarcode(productOf(store, "p1") as Product, "222");
-    expect(codes()).toMatchObject({ barcode: null, barcodes: [] });
-    lastToast()?.onUndo?.();
-    expect(codes()).toMatchObject({ barcode: "222", barcodes: ["222"] });
-    await vi.waitFor(() =>
-      expect(vi.mocked(api.saveBarcodeRemoved).mock.calls).toEqual([
-        ["p1", "111", true],
-        ["p1", "222", true],
-        ["p1", "222", false],
-      ]),
-    );
-  });
-
-  it("RF-VE-10: «Deshacer» of a code read takes it off again", async () => {
-    const store = await loaded();
-    store.patch("p1", { barcode: "111", barcodes: ["111"] });
-    store.saveBarcode("p1", "222");
-    store.saveBarcode("p1", "111");
-    expect(productOf(store, "p1")).toMatchObject({ barcode: "111", barcodes: ["111"] });
-  });
-
-  it("RF-VE-10: «Deshacer» of a code read, once its code was taken off, leaves none", async () => {
-    const store = await loaded();
-    store.patch("p1", { barcode: null, barcodes: [] });
-    store.saveBarcode("p1", "222");
-    store.removeBarcode(productOf(store, "p1") as Product, "222");
-    store.saveBarcode("p1", null);
-    expect(productOf(store, "p1")).toMatchObject({ barcode: null, barcodes: [] });
-  });
-
-  it("RF-VE-10: a code read goes first; the ones it had are still there", async () => {
-    const store = await loaded();
-    store.patch("p1", { barcode: "111", barcodes: ["111"] });
-    store.saveBarcode("p1", "222");
-    expect(productOf(store, "p1")).toMatchObject({ barcode: "222", barcodes: ["222", "111"] });
-  });
-
   it("RF-IN-11: the photo shows at once, small too, and its image is saved", async () => {
     const store = await loaded();
     const image = new Blob(["new"]);

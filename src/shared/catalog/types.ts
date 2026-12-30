@@ -96,6 +96,11 @@ export interface CatalogScreenData {
   markups: number[];
 }
 
+// A barcode associated: whether it had been taken off the product, which «Deshacer» does again (RF-VE-10).
+export interface BarcodeSaved extends CatalogSaved {
+  wasRemoved: boolean;
+}
+
 // An edit saved: the catalog version it left.
 export interface CatalogSaved {
   version: number;

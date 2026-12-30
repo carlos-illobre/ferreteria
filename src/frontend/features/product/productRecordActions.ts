@@ -1,7 +1,8 @@
 // CU-08 RF-IN-06 RF-IN-07 RF-IN-08 RF-PR-02 RF-VE-10 RF-IN-11 RF-GE-02: what a product's own screen saves. Each change
 // shows at once; a save that fails keeps it on screen, with «Reintentar».
+import { associateBarcode } from "@domain/ProductEdits/associateBarcode";
 import { photoSaver } from "@domain/ProductEdits/photoSaver";
-import { saveBarcode, saveMarkup, saveStockPlace } from "@domain/ProductEdits/productEditsApi";
+import { saveMarkup, saveStockPlace } from "@domain/ProductEdits/productEditsApi";
 import { removeBarcode } from "@domain/ProductEdits/removeBarcode";
 import { saveProductChange } from "@domain/ProductEdits/saveProductChange";
 import { sendWriteOff } from "@domain/ProductEdits/sendWriteOff";
@@ -17,8 +18,8 @@ export interface ProductRecordActions {
   savePlace: (place: StockPlace) => void;
   // A write-off takes the units out of the stock; «Deshacer» puts them back (RF-IN-08).
   writeOff: (writeOff: WriteOff) => void;
-  // «Asociar otro código»: the code read joins the product's (RF-VE-10); the previous one, «Deshacer».
-  saveBarcode: (code: string | null) => void;
+  // «Asociar otro código»: the code read joins the product's (RF-VE-10); returns its «Deshacer».
+  saveBarcode: (code: string) => () => void;
   // RF-VE-10: one of its codes taken off, with «Deshacer».
   removeBarcode: (code: string) => void;
   savePhoto: (photoUrl: string | null) => void;
@@ -41,14 +42,21 @@ const writeOff = (store: ProductRecord, sent: WriteOff): void => {
   sendWriteOff({ writeOff: sent, unit, undo: () => moveStock(store, sent.quantity) });
 };
 
-// RF-VE-10: the product shows the code associated, else the list's.
+// RF-VE-10: the product shows the code associated; undone, the one before.
 const barcodeSaver =
   (store: ProductRecord): ProductRecordActions["saveBarcode"] =>
   (code) => {
-    const barcodes = barcodesAfter(store.file.value.barcodes, code);
-    patchFile(store, { barcodes });
-    patchFileProduct(store, { barcode: code ?? barcodes[0]?.code ?? null });
-    void saveProductChange("el código de barras", () => saveBarcode(store.file.value.product.id, code));
+    const { id, barcode: before } = store.file.value.product;
+    const show = (shown: string | null): void => {
+      patchFile(store, { barcodes: barcodesAfter(store.file.value.barcodes, shown) });
+      patchFileProduct(store, { barcode: shown });
+    };
+    show(code);
+    const undo = associateBarcode({ productId: id, code, before });
+    return () => {
+      show(before);
+      undo();
+    };
   };
 
 const barcodeRemover =
@@ -65,7 +73,11 @@ const barcodeRemover =
       product,
       code,
       hide: () => show(left, shown),
-      putBack: () => show(barcodes, product.barcode),
+      putBack: () => {
+        const { barcodes: now, product: shownNow } = store.file.value;
+        show(barcodes, product.barcode);
+        return () => show(now, shownNow.barcode);
+      },
     });
   };
 

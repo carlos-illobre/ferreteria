@@ -43,6 +43,14 @@ describe("saveOrRetry", () => {
     expect(lastToast()?.text).toBe("No se pudo guardar el precio");
   });
 
+  it("RF-GE-02: a failure that trying again cannot solve is settled by whoever saves, without «Reintentar»", async () => {
+    const settle = vi.fn((error: unknown) => (error as Error).message === "gone");
+    await saveOrRetry(() => Promise.reject(new Error("gone")), { ...texts, settle });
+    expect(toastList.value).toEqual([]);
+    await saveOrRetry(() => Promise.reject(new Error("other")), { ...texts, settle });
+    expect(lastToast()?.failure).toBeDefined();
+  });
+
   it("RF-GE-05: «Reintentar» saves it again and says whether it was saved", async () => {
     const save = vi
       .fn<() => Promise<unknown>>()

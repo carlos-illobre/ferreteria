@@ -13,6 +13,8 @@ export interface SaveOrRetryTexts {
   retriedText: string;
   // Why it could not be saved, added to the text when it is known.
   why?: ((error: unknown) => string | null) | undefined;
+  // What to do with a failure that trying again cannot solve; true: it was one, and no notice offers «Reintentar».
+  settle?: ((error: unknown) => boolean) | undefined;
   // Whether the notice may be closed without saving.
   isClosable?: boolean;
   // Puts the screen back as it was before the change, without saving anything.
@@ -24,7 +26,7 @@ export interface SaveOrRetryTexts {
   id?: string;
 }
 
-type Outcome = "saved" | "failed" | "cancelled";
+type Outcome = "saved" | "failed" | "cancelled" | "settled";
 
 // One action, tried as many times as it takes. isUnsure: whether it may have been saved, as far as the last answer goes: a
 // try that never left says nothing of the one before (toastSettings.reachOf). error: why the last try failed.
@@ -34,14 +36,15 @@ interface Tries {
   error: () => unknown;
 }
 
-const triesOf = (save: () => Promise<unknown>): Tries => {
+const triesOf = (save: () => Promise<unknown>, settle?: SaveOrRetryTexts["settle"]): Tries => {
   let isUnsure = false;
   let last: unknown;
   const fail = (error: unknown): Outcome => {
     last = error;
     const reach = toastSettings.reachOf(error);
     if (reach !== "unsent") isUnsure = reach === "unknown";
-    return toastSettings.isCancelled(error) ? "cancelled" : "failed";
+    if (toastSettings.isCancelled(error)) return "cancelled";
+    return settle?.(error) ? "settled" : "failed";
   };
   return { go: () => save().then(() => "saved" as const, fail), isUnsure: () => isUnsure, error: () => last };
 };
@@ -53,8 +56,8 @@ const saveOnce = async (
   save: (key: string) => Promise<unknown>,
   options: SaveOrRetryTexts,
 ): Promise<void> => {
-  const { revert, why, text, ...texts } = options;
-  const { go, isUnsure, error } = triesOf(sameKey(save));
+  const { revert, why, settle, text, ...texts } = options;
+  const { go, isUnsure, error } = triesOf(sameKey(save), settle);
   const outcome = await go();
   if (outcome === "cancelled") revert?.();
   if (outcome !== "failed") return;

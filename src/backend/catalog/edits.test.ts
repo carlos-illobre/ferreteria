@@ -33,7 +33,7 @@ describe("associating a barcode (RF-VE-10)", () => {
       "/api/catalog/barcode",
       postJson({ productId: ids.wrench, barcode: " 7790000000017 " }),
     );
-    expect(await response.json()).toEqual({ version: 2 });
+    expect(await response.json()).toEqual({ version: 2, wasRemoved: false });
     expect(await rowOf(app, ids.wrench)).toMatchObject({
       barcode: "7790000000017",
       barcodes: ["7790000000017", "7798456777991"],
@@ -82,8 +82,8 @@ describe("associating a barcode (RF-VE-10)", () => {
       await app.request("/api/catalog/barcode", twice),
     ];
     expect(await Promise.all(answers.map((answer) => answer.json()))).toEqual([
-      { version: 2 },
-      { version: 2 },
+      { version: 2, wasRemoved: false },
+      { version: 2, wasRemoved: false },
     ]);
   });
 });

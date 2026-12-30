@@ -49,7 +49,6 @@ const expected: ColumnKinds<CommonTables> = {
     is_from_list: "integer",
     created_at: "text",
     is_removed: "integer",
-    was_removed: "integer",
   },
   stock_movement: {
     id: "text",

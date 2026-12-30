@@ -23,6 +23,6 @@ export const photoSaver = (): ((change: PhotoChange) => void) => {
       return savePhoto(productId, photoUrl === null ? null : await photos.imageOf(photoUrl));
     };
     const what = photoUrl === null ? "el cambio de la foto" : "la foto";
-    queue = queue.then(() => saveProductChange(what, save, photoFailure));
+    queue = queue.then(() => saveProductChange(what, save, { why: photoFailure }));
   };
 };

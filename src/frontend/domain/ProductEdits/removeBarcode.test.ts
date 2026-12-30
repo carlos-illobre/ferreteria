@@ -1,4 +1,5 @@
-// RF-VE-10 RNF-08 RF-GE-02: «Deshacer» of a code taken off that could not be done says so, and why when it is known.
+// RF-VE-10 RNF-08 RF-GE-02: «Deshacer» of a code taken off that could not be done: when the code is gone it says so and the
+// screen goes back; any other failure keeps «Reintentar».
 import { afterEach, expect, it, vi } from "vitest";
 import { HttpError } from "@lib/http/HttpError";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
@@ -12,15 +13,24 @@ afterEach(() => {
   toastList.value = [];
 });
 
+const answered = (status: number): HttpError =>
+  new HttpError({ kind: "saveFailed", status, code: null, message: "" });
+const gone = "No se pudo deshacer: el producto ya no tiene ese código. Escanealo de nuevo para ponérselo.";
 const failed = "No se pudo guardar el cambio del código de barras";
+
 it.each([
-  [409, `${failed}: el producto ya no tiene ese código. Escanealo de nuevo para ponérselo.`],
-  [500, failed],
-])("RF-VE-10: an undo answered %s", async (status, text) => {
+  ["a code that is gone", answered(409), gone, true],
+  ["a server failure", answered(500), failed, false],
+  ["a failure that is no answer", new Error("broken"), failed, false],
+])("RF-VE-10: undoing with %s", async (_, error, text, isGone) => {
+  const undoPutBack = vi.fn();
   const product = { id: "p1", name: "Llave" };
-  removeBarcode({ product, code: "111", hide: vi.fn(), putBack: vi.fn() });
-  const error = new HttpError({ kind: "saveFailed", status, code: null, message: "" });
+  removeBarcode({ product, code: "111", hide: vi.fn(), putBack: () => undoPutBack });
   vi.mocked(api.saveBarcodeRemoved).mockRejectedValueOnce(error);
   lastToast()?.onUndo?.();
   await vi.waitFor(() => expect(lastToast()?.text).toBe(text));
+  expect([undoPutBack.mock.calls.length, lastToast()?.failure === undefined]).toEqual([
+    isGone ? 1 : 0,
+    isGone,
+  ]);
 });

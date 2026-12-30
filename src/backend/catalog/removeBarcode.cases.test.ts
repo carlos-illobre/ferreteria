@@ -27,10 +27,12 @@ it("undo of a removal after another code was associated puts the code back, or s
   const undone = await remove(app, "111", false);
   expect(undone.status !== 200 || (await codes(app, ids.wrench))?.includes("111")).toBe(true);
 });
-it("undo of associating a list code that had been taken off takes it off again", async () => {
+it("RF-VE-10: associating a code that had been taken off says so, and it can be taken off again («Deshacer»)", async () => {
   const app = await seededApp();
   await remove(app, listCode, true);
-  await associate(app, listCode);
+  expect(await (await associate(app, listCode)).json()).toMatchObject({ wasRemoved: true });
+  expect(await (await associate(app, listCode)).json()).toMatchObject({ wasRemoved: false });
+  await remove(app, listCode, true);
   await associate(app, null);
   expect(await codes(app, ids.wrench)).toEqual([]);
 });

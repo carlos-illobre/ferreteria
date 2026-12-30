@@ -8,8 +8,8 @@ import type { Catalog } from "./createCatalog";
 import type { StockFilter } from "./filterProducts";
 
 export interface CatalogActions {
-  // RF-VE-10: a barcode read stays with the product (null: back to none, «Deshacer»).
-  saveBarcode: (productId: string, barcode: string | null) => void;
+  // RF-VE-10: a barcode read stays with the product; returns its «Deshacer».
+  saveBarcode: (productId: string, code: string) => () => void;
   // RF-VE-10: one of its codes taken off, with «Deshacer».
   removeBarcode: (product: Product, code: string) => void;
   // RF-IN-11: a new photo of the product (null: back to none, «Deshacer»).

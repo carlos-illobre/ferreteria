@@ -1,13 +1,14 @@
 // The mock backend (ADR-0046): what productEditsApi.ts exports, answered in memory for pnpm dev, the previews, the
 // visual tests and the stores' tests.
-import type { CatalogSaved, StockPlace, WriteOff } from "@shared/catalog/types";
+import type { BarcodeSaved, CatalogSaved, StockPlace, WriteOff } from "@shared/catalog/types";
 
 // RF-VE-10: the backend keeps the product's new barcode.
 export const saveBarcode: (
   productId: string,
   barcode: string | null,
-) => Promise<CatalogSaved> = async () => ({
+) => Promise<BarcodeSaved> = async () => ({
   version: 1,
+  wasRemoved: false,
 });
 
 // RF-VE-10: the backend takes one code off the product, or puts it back.

@@ -5,10 +5,10 @@ import { http } from "@lib/http/http";
 import { imageSizes } from "@lib/image/imageSizes";
 import { localImages } from "@lib/image/localImages";
 import { shrinkImage } from "@lib/image/shrinkImage";
-import type { CatalogSaved, StockPlace, WriteOff } from "@shared/catalog/types";
+import type { BarcodeSaved, CatalogSaved, StockPlace, WriteOff } from "@shared/catalog/types";
 
 // RF-VE-10: null takes the associated code away («Deshacer»).
-export const saveBarcode = (productId: string, barcode: string | null): Promise<CatalogSaved> =>
+export const saveBarcode = (productId: string, barcode: string | null): Promise<BarcodeSaved> =>
   http.post("/api/catalog/barcode", { productId, barcode });
 
 // RF-VE-10: one code of the product taken off, or put back («Deshacer»).

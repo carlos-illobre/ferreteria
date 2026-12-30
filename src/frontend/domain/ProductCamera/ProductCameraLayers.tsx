@@ -29,17 +29,18 @@ export interface ProductCameraLayersProps {
   scan?: ProductCameraScan | null | undefined;
   barcode?: ProductCameraTarget | null | undefined;
   photo?: ProductCameraTarget | null | undefined;
-  // Stores a product's barcode, from the scan (an unknown code) or from «Actualizar el código».
-  onSaveBarcode?: (product: Product, code: string | null) => void;
+  // Stores a product's barcode, read for it or from the scan (an unknown code); returns its «Deshacer».
+  onSaveBarcode?: (product: Product, code: string) => () => void;
   // Takes one of a product's codes off it.
   onRemoveBarcode?: (product: Product, code: string) => void;
   onSavePhoto?: (product: Product, photoUrl: string | null) => void;
 }
 
 const noop = (): void => undefined;
+const notSaved = (): (() => void) => noop;
 
 const Barcode = (props: ProductCameraLayersProps): JSX.Element | null => {
-  const { barcode, onSaveBarcode = noop, onRemoveBarcode = noop } = props;
+  const { barcode, onSaveBarcode = notSaved, onRemoveBarcode = noop } = props;
   return barcode ? (
     <ScanToAssociate
       product={barcode.product}
@@ -64,7 +65,7 @@ const Photo = ({ photo, onSavePhoto = noop }: ProductCameraLayersProps): JSX.Ele
 
 // The camera's windows over a screen with products: scan to find, a product's barcode and its photo.
 export const ProductCameraLayers = (props: ProductCameraLayersProps): JSX.Element => {
-  const { scan, onSaveBarcode = noop } = props;
+  const { scan, onSaveBarcode = notSaved } = props;
   return (
     <>
       {scan && <ScanToFind {...scan} onSaveBarcode={onSaveBarcode} />}

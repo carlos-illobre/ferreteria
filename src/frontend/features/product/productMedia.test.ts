@@ -3,7 +3,7 @@
 import { httpFailure } from "@lib/http/httpFailure";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HttpErrorKind } from "@lib/http/HttpError";
+import { HttpError, type HttpErrorKind } from "@lib/http/HttpError";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import * as editsApi from "@domain/ProductEdits/productEditsApi";
 import * as api from "./api";
@@ -40,20 +40,22 @@ describe("a barcode and a photo (RF-VE-10, RF-IN-11)", () => {
     expect(editsApi.saveBarcode).toHaveBeenCalledWith("p3", "111");
   });
 
-  it.each([
-    { name: "none («Deshacer»)", code: null },
-    { name: "a code of the list", code: "7798123456789" },
-  ])("RF-VE-10: $name leaves only the list's codes", async ({ code }) => {
+  it("RF-VE-10: a code of the list leaves only the list's codes; «Deshacer» brings back the one associated", async () => {
     const store = await loaded("p3");
-    store.saveBarcode(code);
+    // The one associated is the one shown.
+    const { barcodes } = store.file.value;
+    const barcode = "7791004522103";
+    store.file.value = { ...store.file.value, product: { ...store.file.value.product, barcode } };
+    const undo = store.saveBarcode("7798123456789");
     expect(store.file.value.barcodes).toEqual([{ code: "7798123456789", isFromList: true }]);
     expect(store.file.value.product.barcode).toBe("7798123456789");
+    undo();
+    expect(store.file.value).toMatchObject({ barcodes, product: { barcode } });
   });
 
   it("RF-VE-10: without codes of the list, «Deshacer» leaves it without code", async () => {
     const store = await loaded("p2");
-    store.saveBarcode("111");
-    store.saveBarcode(null);
+    store.saveBarcode("111")();
     expect([store.file.value.barcodes, store.file.value.product.barcode]).toEqual([[], null]);
   });
 
@@ -81,6 +83,20 @@ describe("a barcode and a photo (RF-VE-10, RF-IN-11)", () => {
     expect(store.file.value).toMatchObject({ barcodes: [barcodes[1]], product: { barcode: "222" } });
     store.removeBarcode("222");
     expect(store.file.value).toMatchObject({ barcodes: [], product: { barcode: null } });
+  });
+
+  it("RF-VE-10: «Deshacer» of a code that is gone leaves the codes there were just before", async () => {
+    const store = await loaded("p2");
+    store.saveBarcode("111");
+    store.removeBarcode("111");
+    const undo = lastToast()?.onUndo;
+    store.saveBarcode("222");
+    const now = store.file.value;
+    const gone = new HttpError({ kind: "saveFailed", status: 409, code: "barcode_gone", message: "" });
+    vi.mocked(editsApi.saveBarcodeRemoved).mockRejectedValueOnce(gone);
+    undo?.();
+    await vi.waitFor(() => expect(lastToast()?.text).toMatch(/^No se pudo deshacer/));
+    expect(store.file.value).toEqual(now);
   });
 
   it("RF-IN-11: the photo shows at once and its image is saved; «Deshacer» saves none", async () => {
