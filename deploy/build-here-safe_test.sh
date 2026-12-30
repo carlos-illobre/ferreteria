@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # What must hold when something fails halfway: the version that ran comes back, or never left (over the fakes of
 # build-here_test.sh).
-# shellcheck source-path=SCRIPTDIR
 set -euo pipefail
+# shellcheck source=/dev/null
 source <(sed '/^run_tests/d' "$(dirname "$0")/build-here_test.sh")
 
 # The container of the version $1 cannot be created: systemd's restart itself fails, not only the health.
