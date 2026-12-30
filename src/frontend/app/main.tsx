@@ -1,5 +1,6 @@
 // The app's start: the HTTP client's settings, the session, the preferences, the frame's alerts and the first render.
 import { theme } from "@modules/ui-kit/client/theme/theme";
+import { phoneConnect } from "@domain/LinkedPhone/phoneConnect";
 import { firstTries } from "@lib/http/firstTries";
 import { httpSettings } from "@lib/http/httpSettings";
 import { isCancelledRequest } from "@lib/http/isCancelledRequest";
@@ -14,6 +15,7 @@ import { demoFrame } from "./demo/demoFrame";
 import { environment } from "./environment";
 import { watchInstallationLook } from "./installationLook";
 import { frameAlerts, watchFrameAlerts } from "./frame/frameAlerts";
+import { LazyConnectPhone } from "./frame/LazyConnectPhone";
 import { holdFailures } from "./holdFailures";
 import { leaving } from "./leaving";
 import { watchKeptFiles } from "./keptFiles";
@@ -55,6 +57,8 @@ toastSettings.holdWhile = (settled, key) => {
   if (key) firstTries.whose(key);
   holdWhile(settled);
 };
+// RF-US-06: «Escanear» with no phone connected shows how to connect one.
+phoneConnect.View = LazyConnectPhone;
 // RF-AN-05: an uncaught error goes to Anomalías, from the first line on.
 watchScreenErrors(window);
 // ADR-0060 §7: before the first request.

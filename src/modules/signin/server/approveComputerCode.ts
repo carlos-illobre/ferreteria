@@ -146,15 +146,38 @@ export const checkedApproval = async <E extends SigninEnv>(
   return { at, confirms, whoWasIn, userId: await putFingerprint(putting, assertion, challenge) };
 };
 
+// Whose fingerprint it was signs in on this phone, unless somebody is in already: who was in stays.
+const phoneIn = async <E extends SigninEnv>(
+  { state, c }: Putting<E>,
+  { userId, whoWasIn }: CheckedApproval,
+): Promise<ComputerApproved["phone"]> => {
+  if (whoWasIn !== null) return whoWasIn === userId ? "in" : "other";
+  await startSession(state.setup, c, { userId, device: "phone" });
+  return "entered";
+};
+
 export const approveComputerCode = <E extends SigninEnv>(
   state: SigninState<E>,
   c: Context<E>,
   body: CodeApprovalBody,
 ): Promise<ComputerApproved> =>
   limitedAttempt(state.attempts, c, async () => {
-    const { at, userId, whoWasIn } = await checkedApproval({ state, c }, body, "enter");
-    state.codes.approve(at, userId);
-    if (whoWasIn !== null) return { isApproved: true, phone: whoWasIn === userId ? "in" : "other" };
-    await startSession(state.setup, c, { userId, device: "phone" });
-    return { isApproved: true, phone: "entered" };
+    const checked = await checkedApproval({ state, c }, body, "enter");
+    state.codes.approve(checked.at, checked.userId);
+    return { isApproved: true, phone: await phoneIn({ state, c }, checked) };
+  });
+
+// RF-US-06: connecting this phone to a computer already in only signs the phone in. One where somebody else is in is not
+// connected: nobody is swapped on a phone in use.
+export const approveConnectCode = <E extends SigninEnv>(
+  state: SigninState<E>,
+  c: Context<E>,
+  body: CodeApprovalBody,
+): Promise<ComputerApproved> =>
+  limitedAttempt(state.attempts, c, async () => {
+    const checked = await checkedApproval({ state, c }, body, "connect");
+    if (checked.whoWasIn !== null && checked.whoWasIn !== checked.userId)
+      throw new SigninError(403, "phone_of_other_account", "Somebody else is signed in on this phone.");
+    state.codes.approve(checked.at, checked.userId);
+    return { isApproved: true, phone: await phoneIn({ state, c }, checked) };
   });

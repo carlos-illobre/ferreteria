@@ -3,25 +3,38 @@
 // the fingerprint: approveComputerCode.ts. Reading it tells the phone which computer asked (ADR-0031 §4 step 2) and
 // what for, and whether the phone has a session, to know what it lacks if it has no fingerprint: a code to confirm who acts (confirmCode.ts) is read and waited for here too.
 import type { Context } from "hono";
-import type { CodeRead, CodeStep, CodeWait, ComputerCode } from "../shared/types";
+import type { CodePurpose, CodeRead, CodeStep, CodeWait, ComputerCode } from "../shared/types";
 import { phoneSessionIfAny } from "./approveComputerCode";
 import { clientNetwork } from "./clientNetwork";
 import { limitedAttempt } from "./limitedAttempt";
 import type { SigninEnv } from "./signinSetup";
 import type { SigninState } from "./signinState";
 
-export const newComputerCode = <E extends SigninEnv>(
+const newCode = <E extends SigninEnv>(
   { setup, attempts, codes }: SigninState<E>,
   c: Context<E>,
+  purpose: Exclude<CodePurpose, "confirm">,
 ): Promise<ComputerCode> =>
   limitedAttempt(attempts, c, () => {
     const asker = {
       network: clientNetwork(setup.clientIpOf(c)),
       userAgent: c.req.header("User-Agent") ?? "",
+      purpose,
       confirms: null,
     };
     return { ...codes.issue(setup.clockOf(c), asker), seconds: setup.limits.computerCodeSeconds };
   });
+
+export const newComputerCode = <E extends SigninEnv>(
+  state: SigninState<E>,
+  c: Context<E>,
+): Promise<ComputerCode> => newCode(state, c, "enter");
+
+// RF-US-06: asked by a computer already in, to connect a phone: approved, it never lets a computer in.
+export const newConnectCode = <E extends SigninEnv>(
+  state: SigninState<E>,
+  c: Context<E>,
+): Promise<ComputerCode> => newCode(state, c, "connect");
 
 export const waitComputerCode = async <E extends SigninEnv>(
   { setup, codes }: SigninState<E>,

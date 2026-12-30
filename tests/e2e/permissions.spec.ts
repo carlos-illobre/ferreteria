@@ -60,7 +60,9 @@ test("RF-US-22: «Mostrador» ve Vender y Productos, sin cambiar productos ni su
     .click();
   await expect(phone.getByRole("button", { name: "Agregar a la venta" })).toBeVisible();
   await expect(phone.getByRole("button", { name: /^Sumar al pedido/ })).toHaveCount(0);
-  await expect(phone.getByRole("button", { name: "Actualizar el código de barras" })).toHaveCount(0);
+  await expect(
+    phone.getByRole("button", { name: /^(Ver el código|Ponerle el código de barras)$/ }),
+  ).toHaveCount(0);
   await expect(phone.getByRole("radiogroup", { name: "Porcentaje" })).toHaveCount(0);
   // A context of its own outlives the test: open, it would go on reacting to the next tests' changes.
   await phone.context().close();

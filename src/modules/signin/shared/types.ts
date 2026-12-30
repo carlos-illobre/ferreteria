@@ -23,9 +23,10 @@ export interface ConfirmCode extends ComputerCode {
   hasFingerprint: boolean;
 }
 
-// What a code is for: letting a computer in, or confirming who acts on a computer already in. The server says it, and
-// a code of one purpose never serves for the other.
-export type CodePurpose = "enter" | "confirm";
+// What a code is for: letting a computer in, confirming who acts on a computer already in, or connecting a phone to it,
+// which only signs the phone in. The server says it when the code is asked for, and a code of one purpose never serves
+// for another.
+export type CodePurpose = "enter" | "confirm" | "connect";
 
 // RF-US-02 (ADR-0031 §4): the computer that asked for the code the phone read, for its owner to check it is theirs
 // before the fingerprint: its browser and system as the computer says them (null: unknown), when it asked, as the
@@ -44,7 +45,7 @@ export interface CodeRead {
   isSignedIn: boolean;
 }
 
-// What approving a computer leaves the phone (RF-US-02): it was in as that person, it just came in, or it has someone
+// What approving a computer, or connecting a phone to it, leaves the phone (RF-US-02): it was in as that person, it just came in, or it has someone
 // else's session, which stays.
 export type PhoneAfter = "in" | "entered" | "other";
 export interface ComputerApproved {

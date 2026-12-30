@@ -94,7 +94,9 @@ test("Alt + «.» lists what else the row can do, and a number changes its marku
   await page.keyboard.press("Alt+.");
   const more = page.getByRole("menu", { name: "Otras cosas" });
   await expect(more.getByRole("menuitem").first()).toHaveAccessibleName(/^(Ver la foto|Sacarle una foto) /);
-  await expect(more.getByRole("menuitem").nth(1)).toHaveAccessibleName("Actualizar el código de barras A");
+  await expect(more.getByRole("menuitem").nth(1)).toHaveAccessibleName(
+    /^(Ver el código|Ponerle el código de barras) [A-Z]$/,
+  );
   await expect(more.getByRole("menuitem", { name: "Ganancia 100 % La de ahora" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(more).toBeHidden();

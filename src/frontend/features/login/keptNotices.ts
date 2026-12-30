@@ -11,6 +11,7 @@ export const entryNotices = {
   left: { text: "Saliste de Ferrebress", icon: "log-out" },
   byPhone: { text: "Listo: entraste con la huella del celular", isOk: true, icon: "fingerprint" },
   computerIn: { text: "Listo: la compu ya entró", isOk: true, icon: "monitor-smartphone" },
+  phoneIn: { text: "Listo: entraste en este celular", isOk: true, icon: "monitor-smartphone" },
   registered: { text: "Huella registrada", isOk: true, icon: "fingerprint" },
   again: { text: "Listo: entraste de nuevo", isOk: true, icon: "fingerprint" },
 } as const satisfies Record<string, Omit<ToastItem, "id">>;

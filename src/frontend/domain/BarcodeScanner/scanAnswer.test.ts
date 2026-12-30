@@ -14,6 +14,11 @@ describe("a code read (RF-VE-01, RF-VE-10)", () => {
     expect(scanAnswer({ code: known.barcode, products, isReady: true })).toEqual({ product: known });
   });
 
+  it("RF-VE-10: any of a product's codes gives it, not only the one shown", () => {
+    const row = { ...known, barcodes: [known.barcode, nobodys] };
+    expect(scanAnswer({ code: nobodys, products: [row], isReady: true })).toEqual({ product: row });
+  });
+
   it("RF-LP-19 RF-VE-10: a code found in no product waits while the catalog is not in", () => {
     expect(scanAnswer({ code: nobodys, products: [], isReady: false })).toBe("waiting");
   });

@@ -82,6 +82,12 @@ subdominio gratuito de **DuckDNS** (RNF-24).
       registrar la huella, RF-US-33) y sigue con el mismo id, que guarda en la pestaña solo durante la ida a Google;
    4. la laptop canjea el id + su secreto por la sesión. El código no se puede usar dos veces.
 
+   **Conectar un celular a una compu ya abierta (RF-US-06)** usa un código de otro propósito (`connect`), que el servidor
+   fija al pedirlo: `POST /api/login/connect/code`, con sesión. El celular lo lee igual, dice que entra él y que en la
+   compu no entra nadie, y `POST /api/login/qr/connect` solo le da la sesión al celular. `qr/enter` lo rechaza siempre,
+   también aprobado, y `qr/approve` y `qr/confirm`, también. Si en ese celular está otra persona: 403
+   `phone_of_other_account`.
+
    **Lo que protege sin agregar pasos:** el secreto que solo tiene la laptop, un solo uso, 60 s, los límites por red y de
    intentos, la cuenta autorizada y la huella puesta para ese código. Una sesión abierta nunca alcanza, y sin sesión no
    se pierde nada: quien ve el código sin tener la huella de una cuenta autorizada solo puede saber qué navegador lo pidió.

@@ -18,8 +18,8 @@ export interface OrderActions extends SuggestionActions {
   remove: (key: string) => void;
   add: (product: Product) => void;
   setExpected: (day: string) => void;
-  // RF-VE-10: an unknown code scanned stays with the product picked (null: back to none, «Deshacer»).
-  saveBarcode: (productId: string, barcode: string | null) => void;
+  // RF-VE-10: an unknown code scanned stays with the product picked; returns its «Deshacer».
+  saveBarcode: (productId: string, code: string) => () => void;
 }
 
 const mapLine = (store: ShownOrder, key: string, change: (line: OrderLine) => OrderLine): void =>

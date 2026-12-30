@@ -24,7 +24,14 @@ describe("scanLookOf", () => {
     expect(look?.says).toMatch(/Si no lo pediste vos recién, o alguien te mostró el código, cancelá\./);
   });
 
-  it("RF-US-02, RF-US-33: what is missing is the same for both; aiming says nothing", () => {
+  it("RF-US-06: to connect this phone, it says in whose name and that nobody comes in on the computer", () => {
+    const look = at("fingerprint", "connect");
+    expect(look).toMatchObject({ sheetTitle: "Conectar el celular", title: "Poné la huella" });
+    expect(look?.says).toMatch(/a tu nombre en este celular.+En esta compu no entra nadie:$/);
+    expect(at("check", "connect")?.button).toBe("Poner la huella");
+  });
+
+  it("RF-US-02, RF-US-33: what is missing is the same for all; aiming says nothing", () => {
     for (const step of ["register", "google"] as const)
       expect(at(step, "enter")).toEqual(at(step, "confirm"));
     expect(scanLookOf({ step: "aim", computer: null })).toBeUndefined();

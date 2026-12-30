@@ -3,6 +3,7 @@
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { ApiError } from "@modules/request-guard/server/apiError";
+import { auditSummary } from "@backend/app/audit";
 import { bumpCatalogVersion } from "@backend/app/bumpCatalogVersion";
 import { deleteUnusedImages } from "@backend/app/deleteUnusedImages";
 import { events } from "@backend/app/events";
@@ -17,6 +18,7 @@ export const saveProductPhoto = async (
   c: Context<AppEnv>,
   { productId, files }: SavePhoto,
 ): Promise<CatalogSaved> => {
+  if (!files) auditSummary({ type: "catalog.photoDeleted" });
   const [photo_hash, thumb_hash] = hashesOf(c.var.filesDir, files);
   const { version, before } = await c.var.db.transaction().execute(async (trx) => {
     const before = await forUpdate(
