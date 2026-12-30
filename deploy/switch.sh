@@ -156,9 +156,9 @@ roll_back() {
   podman logs --tail 30 "$APP_NAME" >&2 || true
   echo "La versión nueva no informó su commit en $APP_HEALTH_PATH: vuelvo a $image${backup:+ y a la copia de la base}." >&2
   set_image "$image"
-  systemctl --user stop "$APP_NAME.service"
+  systemctl --user stop "$APP_NAME.service" || true
   restore_db "$backup"
-  systemctl --user start "$APP_NAME.service"
+  systemctl --user start "$APP_NAME.service" || true
   wait_for "" || fail "Tampoco responde la versión anterior: podman logs $APP_NAME."
 }
 
@@ -169,8 +169,7 @@ switch_to() {
   touch "$STATE/last-switch"
   echo "Desplegando $commit (${image#*@})…"
   set_image "$image"
-  systemctl --user restart "$APP_NAME.service"
-  if wait_for "$commit"; then
+  if systemctl --user restart "$APP_NAME.service" && wait_for "$commit"; then
     prune_images "${image#*@}" "${current#*@}"
     echo "Desplegado $commit."
     return 0

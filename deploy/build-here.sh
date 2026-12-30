@@ -144,7 +144,7 @@ show_version() {
   # --no-mailmap: with it, git would fetch the files' list this history does not have.
   date=$(history_git log -1 --no-mailmap --format=%cd --date=format:'%d/%m/%Y %H:%M' "$COMMIT")
   # Text from a commit: nothing that could move the terminal's cursor or colour it.
-  title=$(history_git log -1 --no-mailmap --format=%s "$COMMIT" | tr -d '\000-\037\177')
+  title=$(history_git log -1 --no-mailmap --format=%s "$COMMIT" | tr -d '\000-\037\177' | LC_ALL=C sed 's/\xc2[\x80-\x9f]//g')
   echo
   echo "  Versión $NUMBER (el número que muestran las pantallas)"
   echo "  Commit  $COMMIT"
@@ -217,8 +217,11 @@ build_image() {
 
 # From the build's store to the app's, and its digest there. A previous image of the same commit loses its name first.
 load_image() {
-  local label digest
+  local label digest installed
   step "Guardo la imagen…"
+  # The installed image keeps a name of its own: the same commit built again takes the one it had.
+  installed=$(installed_image)
+  [[ $installed != "$BUILT_IMAGE"@* ]] || as_app podman tag "$installed" "$BUILT_IMAGE:installed" 2>/dev/null || true
   as_app podman rmi "$BUILT_IMAGE:$COMMIT" >/dev/null 2>&1 || true
   # shellcheck disable=SC2016 # expanded by that bash
   as_app env TMPDIR="$BUILD_DIR/tmp" nice -n 19 bash -euo pipefail -c \
@@ -250,8 +253,6 @@ record_build() {
 switch_version() {
   local before=$1 line status=0
   step "Cambio de versión: copia la base, reinicia y espera que responda. Desde acá no se corta con Ctrl+C."
-  trap '' HUP INT TERM
-  install_switch
   (install_cosign) || echo "AVISO: no pude dejar cosign al día: hasta volver a correr el instalador, un despliegue de GitHub puede no entrar."
   as_app "$DEPLOY_HOME/switch.sh" --construida "${NEW_IMAGE#*@}" "$before" 2>&1 </dev/null | {
     while IFS= read -r line; do echo "    $line" 2>/dev/null || true; done
@@ -281,6 +282,9 @@ build_here() {
   build_image "$slug"
   load_image
   record_build "$slug"
+  # Here, not in switch_version: called from an «if», a failure there would not stop it.
+  trap '' HUP INT TERM
+  install_switch
   if ! switch_version "$before"; then
     RUNNING=$(running_commit)
     fail "La versión $NUMBER no quedó puesta. Corre: ${RUNNING:-ninguna versión responde (sudo journalctl --user-unit $APP_NAME -n 50)}."

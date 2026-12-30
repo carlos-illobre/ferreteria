@@ -70,7 +70,8 @@ say_built_here() {
   if commit=$(built_commit "$image"); then
     echo "Corre una versión construida en este servidor (deploy/build-here.sh), sin firma de GitHub: $commit" >&2
   else
-    echo "AVISO: la imagen instalada ($image) tiene nombre local, pero no la construyó deploy/build-here.sh." >&2
+    # The app's user can write that name: nothing in it reaches the terminal but a name's own characters.
+    echo "AVISO: la imagen instalada (${image//[^a-zA-Z0-9@:\/._-]/}) tiene nombre local, pero no la construyó deploy/build-here.sh." >&2
   fi
 }
 
