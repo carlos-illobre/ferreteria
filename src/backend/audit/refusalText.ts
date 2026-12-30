@@ -9,6 +9,7 @@ const texts: Readonly<Record<string, string>> = {
   account_changed: "Era de otra cuenta, que ya no estaba adentro.",
   other_session: "Esa sesión ya no estaba abierta.",
   code_of_other_account: "El código era de una compu con otra cuenta.",
+  phone_of_other_account: "En ese celular estaba otra persona.",
   other_account: "Se eligió otra cuenta de Google.",
   fingerprint_rejected: "La huella no se aceptó.",
   no_fingerprint: "Ese celular no tenía la huella registrada.",
@@ -53,6 +54,7 @@ const texts: Readonly<Record<string, string>> = {
   debt_changed: "El cliente debía menos de lo que se quiso cobrar.",
   // Products, lists, orders, receiving and invoices.
   product_not_found: "El producto ya no estaba.",
+  barcode_gone: "El producto ya no tenía ese código.",
   product_required: "Faltaba elegir el producto.",
   provisional_linked: "El producto provisorio ya estaba vinculado.",
   sheet_not_found: "La planilla ya no estaba.",

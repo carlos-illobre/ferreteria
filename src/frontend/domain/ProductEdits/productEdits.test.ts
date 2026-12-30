@@ -63,6 +63,23 @@ describe("a barcode and a photo (RF-VE-10, RF-IN-11)", () => {
     );
   });
 
+  it("RF-VE-10: «Deshacer» of a code read takes it off again", async () => {
+    const store = await loaded();
+    store.patch("p1", { barcode: "111", barcodes: ["111"] });
+    store.saveBarcode("p1", "222");
+    store.saveBarcode("p1", "111");
+    expect(productOf(store, "p1")).toMatchObject({ barcode: "111", barcodes: ["111"] });
+  });
+
+  it("RF-VE-10: «Deshacer» of a code read, once its code was taken off, leaves none", async () => {
+    const store = await loaded();
+    store.patch("p1", { barcode: null, barcodes: [] });
+    store.saveBarcode("p1", "222");
+    store.removeBarcode(productOf(store, "p1") as Product, "222");
+    store.saveBarcode("p1", null);
+    expect(productOf(store, "p1")).toMatchObject({ barcode: null, barcodes: [] });
+  });
+
   it("RF-VE-10: a code read goes first; the ones it had are still there", async () => {
     const store = await loaded();
     store.patch("p1", { barcode: "111", barcodes: ["111"] });

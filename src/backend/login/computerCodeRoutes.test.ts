@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { softAuthenticator, type SoftAuthenticator } from "@modules/signin/server/softAuthenticator";
 import type { ComputerCode } from "@modules/signin/shared/types";
+import { hashToken } from "@modules/signin/server/hashToken";
+import { shownEntries } from "@backend/app/shownEntryFixtures";
 import { addPhone, asPhone } from "./testPhone";
 
 // Each test from its own address: the failed attempts of one do not block another (ADR-0031 §8).
@@ -59,6 +61,59 @@ describe("the computer's QR in Ferrebress", () => {
       200,
       { account: { email: "user@example.com" } },
     ]);
+  });
+
+  it("RF-US-06: a code asked by a computer already in, to connect a phone, never lets that computer in as who approved it", async () => {
+    const [app, key] = await phoneWithFingerprint();
+    const ip = newIp();
+    // The computer of another person, with its session: an employee's.
+    const other = "00000000-0000-7000-8000-0000000000aa";
+    await app.db
+      .insertInto("authorized_user")
+      .values({ id: other, email: "otra@example.com", created_at: "2026-12-16T15:00:00.000Z" })
+      .execute();
+    const Cookie = "__Host-session=employee-token";
+    await app.db
+      .insertInto("session")
+      .values({
+        token_hash: hashToken("employee-token"),
+        user_id: other,
+        device: "computer",
+        unlocked_until: "2026-12-20T15:00:00.000Z",
+        created_at: "2026-12-16T15:00:00.000Z",
+        expires_at: "2026-12-20T15:00:00.000Z",
+      } as never)
+      .execute();
+    const pc = (path: string, body: unknown) => app.request(`/api/login/${path}`, post(body, ip, { Cookie }));
+    const me = async (cookie: string) =>
+      (
+        (await (await app.request("/api/login/account", { headers: { Cookie: cookie } })).json()) as {
+          account?: { email: string };
+        }
+      ).account?.email;
+    expect(await me(Cookie)).toBe("otra@example.com");
+    const code = (await (await pc("connect/code", {})).json()) as ComputerCode;
+    await (await app.request("/api/login/qr/read", phone({ code: code.code }, ip))).json();
+    const assertion = key.assert(
+      await challengeOf(await app.request("/api/login/qr/options", phone({ code: code.code }, ip))),
+    );
+    // Not even sent where a computer is let in.
+    const toEnter = await app.request("/api/login/qr/approve", phone({ code: code.code, assertion }, ip));
+    expect(toEnter.status).toBe(410);
+    const again = key.assert(
+      await challengeOf(await app.request("/api/login/qr/options", phone({ code: code.code }, ip))),
+    );
+    const connected = await app.request(
+      "/api/login/qr/connect",
+      phone({ code: code.code, assertion: again }, ip),
+    );
+    expect(await connected.json()).toEqual({ isApproved: true, phone: "in" });
+    const entered = await pc("qr/enter", { secret: code.secret });
+    expect([entered.status, entered.headers.getSetCookie()]).toEqual([410, []]);
+    expect(await me(Cookie)).toBe("otra@example.com");
+    const texts = (await shownEntries(app.db)).map((entry) => entry.text);
+    expect(texts).toContain("Entró en el celular con la huella, para conectarlo a una compu");
+    expect(texts).not.toContain("Dejó entrar una compu con la huella");
   });
 
   it.each([

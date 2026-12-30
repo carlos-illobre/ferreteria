@@ -1,5 +1,5 @@
 // RF-US-02, RF-US-29 on the phone (ADR-0031 §4 steps 2–3, ADR-0047 §8): the computer's code, read with this camera or
-// brought by the link any other one opened. To come in, the fingerprint is asked at once, over which computer asks; to
+// brought by the link any other one opened. To come in, or to connect this phone (RF-US-06), the fingerprint is asked at once, over which computer asks; to
 // confirm a change, only after its owner says it is theirs. It takes no session on this phone: the fingerprint says who
 // it is. Only a phone without a fingerprint does what is missing on the way, with the same code while it lasts: signing
 // in with Google, registering it (RF-US-33). On a phone that has one, a fingerprint cancelled waits for the button; the
@@ -39,6 +39,7 @@ export interface ComputerScan {
 const done: Record<CodePurpose, string> = {
   enter: entryNotices.computerIn.text,
   confirm: "Listo: confirmaste. El cambio sigue en la compu.",
+  connect: entryNotices.phoneIn.text,
 };
 
 // Nothing waits for it: a code the computer does not hear about runs out by itself.
@@ -150,7 +151,7 @@ export const useComputerScan = (linked: string | null, ends: ScanEnds): Computer
     if (!now || !isOpen.current) return;
     setFound(now);
     if (now.computer.purpose === "confirm") setStep("check");
-    else await approve(scan(now.isSignedIn), "enter");
+    else await approve(scan(now.isSignedIn), now.computer.purpose);
   };
   useEffect(() => void (linked && look()), []);
   const read = (text: string): void => {

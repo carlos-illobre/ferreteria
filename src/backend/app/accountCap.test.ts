@@ -59,6 +59,7 @@ const others: Record<string, string> = {
   "POST /api/login/confirm/code": "in memory: confirmCodesPerAccount",
   "POST /api/login/confirm/fingerprint": "fingerprintsPerAccount",
   "POST /api/login/confirm/options": "in memory, one per session",
+  "POST /api/login/connect/code": "in memory: computerCodesPerNetwork",
   "POST /api/login/fingerprint/new": "in memory, one per account",
   "POST /api/login/fingerprint/save": "fingerprintsPerAccount",
   "POST /api/login/signOut": "ends the session: once",

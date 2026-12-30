@@ -1,9 +1,8 @@
-// RF-US-06 RF-US-02 (ADR-0031 §4): the code of Ingreso, to connect a phone to a computer already in: reading it with the
-// fingerprint signs the phone in. The computer stays as it is: it never trades the approved code, so whoever put the
-// fingerprint, nobody is swapped on it. A phone still putting the fingerprint is not asked to scan yet.
+// RF-US-06 RF-US-02 (ADR-0031 §4): a code of its own purpose, to connect a phone to a computer already in: reading it with
+// the fingerprint signs the phone in. The computer stays as it is: the server never trades that code for a session. A phone still putting the fingerprint is not asked to scan yet.
 import { useEffect, useState } from "preact/hooks";
 import type { ConnectPhoneProps } from "@domain/LinkedPhone/phoneConnect";
-import { saveComputerCode } from "@features/login/api";
+import { saveConnectCode } from "@features/login/api";
 import { useComputerCode, type ComputerCode } from "@features/login/components/useComputerCode";
 
 export interface ConnectCode extends ComputerCode {
@@ -15,7 +14,7 @@ export const useConnectPhone = ({ isLinked, onLinked }: ConnectPhoneProps): Conn
   const code = useComputerCode({
     ask: () => {
       setIsApproved(false);
-      return saveComputerCode();
+      return saveConnectCode();
     },
     approved: async () => setIsApproved(true),
   });

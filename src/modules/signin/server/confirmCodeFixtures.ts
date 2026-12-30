@@ -68,6 +68,7 @@ const answerAt =
 export const answer = answerAt("confirm");
 // The same fingerprint sent where a computer is let in.
 export const answerToEnter = answerAt("approve");
+export const answerToConnect = answerAt("connect");
 
 export const approve = async (at: Counter, hand: Hand = {}): Promise<Response> => {
   await read(at, hand.cookie);

@@ -49,6 +49,7 @@ const forAnyone = [
   "POST /api/login/confirm/options",
   "POST /api/login/confirm/fingerprint",
   "POST /api/login/confirm/code",
+  "POST /api/login/connect/code",
   "POST /api/login/confirm/cancelled",
   "GET /api/settings/preferences",
   "GET /api/settings/shortcuts",

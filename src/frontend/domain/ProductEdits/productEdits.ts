@@ -5,6 +5,7 @@ import type { Signal } from "@preact/signals";
 import type { CatalogRow } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
 import { codesOf } from "../BarcodeText/codesOf";
+import { associatedCodes } from "./associatedCodes";
 import { photoSaver } from "./photoSaver";
 import { saveBarcode } from "./productEditsApi";
 import { removeBarcode } from "./removeBarcode";
@@ -32,15 +33,15 @@ export const productEdits = (products: Signal<Product[]>): ProductEdits => {
     );
   };
   const savePhoto = photoSaver();
+  const codesAfter = associatedCodes();
   return {
     patch,
     saveBarcode: (productId, barcode) => {
-      const codes = products.value.filter(({ id }) => id === productId).flatMap(codesOf);
-      const others = codes.filter((each) => each !== barcode);
-      patch(productId, { barcode, barcodes: barcode === null ? [] : [barcode, ...others] });
+      patch(productId, { barcode, barcodes: codesAfter(products.value, productId, barcode) });
       void saveProductChange("el código de barras", () => saveBarcode(productId, barcode));
     },
     removeBarcode: (product, code) => {
+      codesAfter.forget(product.id);
       const barcodes = codesOf(product);
       const show = (codes: string[]): void =>
         patch(product.id, { barcode: codes[0] ?? null, barcodes: codes });

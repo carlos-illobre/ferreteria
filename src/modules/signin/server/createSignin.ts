@@ -16,10 +16,15 @@ import type {
   ComputerCode,
   ConfirmCode,
 } from "../shared/types";
-import { approveComputerCode, computerCodeOptions, type CodeApprovalBody } from "./approveComputerCode";
+import {
+  approveComputerCode,
+  approveConnectCode,
+  computerCodeOptions,
+  type CodeApprovalBody,
+} from "./approveComputerCode";
 import { createAttempts } from "./attempts";
 import { createChallenges } from "./challenges";
-import { newComputerCode, readComputerCode, waitComputerCode } from "./computerCodeSteps";
+import { newComputerCode, newConnectCode, readComputerCode, waitComputerCode } from "./computerCodeSteps";
 import { createComputerCodes } from "./computerCodes";
 import { approveConfirmCode, newConfirmCode, refuseConfirmCode } from "./confirmCode";
 import { confirmByFingerprint, confirmOptions } from "./confirmFingerprint";
@@ -66,6 +71,9 @@ export interface Signin<E extends SigninEnv> {
   readComputerCode: (c: Context<E>, code: string) => Promise<CodeRead>;
   computerCodeOptions: (c: Context<E>, code: string) => Promise<PublicKeyCredentialRequestOptionsJSON>;
   approveComputerCode: (c: Context<E>, approval: CodeApprovalBody) => Promise<ComputerApproved>;
+  // Connecting a phone to a computer already in (RF-US-06): as the computer's code, but it only signs the phone in.
+  newConnectCode: (c: Context<E>) => Promise<ComputerCode>;
+  approveConnectCode: (c: Context<E>, approval: CodeApprovalBody) => Promise<ComputerApproved>;
   // Confirming a computer's session (RF-US-29) with the fingerprint on the phone: the computer asks with its session
   // and waits with waitComputerCode; the phone reads it as any code and approves or refuses it.
   newConfirmCode: (c: Context<E>) => Promise<ConfirmCode>;
@@ -104,6 +112,8 @@ export const createSignin = <E extends SigninEnv>(setup: SigninSetup<E>): Signin
     readComputerCode: (c, code) => readComputerCode(state, c, code),
     computerCodeOptions: (c, code) => computerCodeOptions(state, c, code),
     approveComputerCode: (c, approval) => approveComputerCode(state, c, approval),
+    newConnectCode: (c) => newConnectCode(state, c),
+    approveConnectCode: (c, approval) => approveConnectCode(state, c, approval),
     newConfirmCode: (c) => newConfirmCode(state, c),
     approveConfirmCode: (c, approval) => approveConfirmCode(state, c, approval),
     refuseConfirmCode: (c, code) => refuseConfirmCode(state, c, code),

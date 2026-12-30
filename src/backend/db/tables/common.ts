@@ -66,6 +66,8 @@ export interface CommonTables {
     created_at: string;
     // Taken off by hand: the list's next import does not bring it back (RF-VE-10).
     is_removed: Generated<0 | 1>;
+    // Taken off once and associated again: undone or replaced, it is taken off again instead of forgotten.
+    was_removed: Generated<0 | 1>;
   };
   // The ledger nobody edits (ADR-0023 §4, CU-08): the balance moves in the same transaction.
   stock_movement: {

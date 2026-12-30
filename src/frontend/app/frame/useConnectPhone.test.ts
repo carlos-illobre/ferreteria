@@ -1,4 +1,4 @@
-// RF-US-06 RF-US-02: connecting a phone from the computer's «Escanear» with the code of Ingreso. Against the mocks, no page.
+// RF-US-06 RF-US-02: connecting a phone from the computer's «Escanear» with a code of its own purpose. Against the mocks, no page.
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { CodeStep } from "@modules/signin/shared/types";
 import { securityLimits } from "@shared/security/securityLimits";
@@ -44,6 +44,7 @@ it("RF-US-06: the phone goes in with the code; it scans once the fingerprint is 
   expect(hook.latest().isApproved).toBe(true);
   expect(onLinked).toHaveBeenCalledTimes(1);
   expect(api.saveComputerSignIn).not.toHaveBeenCalled();
+  expect(api.saveComputerCode).not.toHaveBeenCalled();
 });
 
 it("RF-US-06: a phone that opens Ferrebress by itself connects without the code", async () => {
@@ -58,5 +59,5 @@ it("RF-US-06: approved by a phone with another account, nothing connects and ano
   expect([hook.latest().isApproved, onLinked.mock.calls.length]).toEqual([true, 0]);
   await vi.advanceTimersByTimeAsync((lasts + 2) * 1000);
   expect(hook.latest()).toMatchObject({ isApproved: false, isRead: false });
-  expect(api.saveComputerCode).toHaveBeenCalledTimes(2);
+  expect(api.saveConnectCode).toHaveBeenCalledTimes(2);
 });

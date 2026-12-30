@@ -22,6 +22,8 @@ export const routes = new Hono<AppEnv>()
   .post("/confirm/fingerprint", allow.signedIn, audit("login.confirmedFingerprint"), async (c) =>
     c.json(await signin.confirmByFingerprint(c, await validBody(c, authenticationSchema))),
   )
+  // RF-US-06: this computer's code to connect a phone; the phone's side is in publicRoutes.ts.
+  .post("/connect/code", allow.signedIn, async (c) => c.json(await signin.newConnectCode(c)))
   .post("/confirm/code", allow.signedIn, async (c) => c.json(await signin.newConfirmCode(c)))
   // RF-AU-10: «Cancelar» on the request to confirm is a confirmation not made.
   .post("/confirm/cancelled", allow.signedIn, audit("login.confirmCancelled"), (c) => {

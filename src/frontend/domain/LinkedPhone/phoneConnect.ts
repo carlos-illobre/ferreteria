@@ -1,4 +1,4 @@
-// RF-US-06: how the computer shows to connect a phone when none is: the frame's piece with the code of Ingreso
+// RF-US-06: how the computer shows to connect a phone when none is: the frame's piece with a code
 // (app/frame/ConnectPhone), given by app/main.tsx, since a business piece knows nothing of the sign-in.
 import type { ComponentType } from "preact";
 

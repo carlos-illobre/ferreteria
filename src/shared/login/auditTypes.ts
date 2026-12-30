@@ -18,6 +18,11 @@ export const auditTypes: readonly AuditTypeDeclaration[] = [
   declare("login.unlocked", "Entró con la huella", "lock-keyhole-open"),
   declare("login.computerApproved", "Dejó entrar una compu con la huella", "monitor-smartphone"),
   declare("login.phoneAndComputer", "Entró con la huella y dejó entrar una compu", "smartphone"),
+  declare(
+    "login.phoneConnected",
+    "Entró en el celular con la huella, para conectarlo a una compu",
+    "scan-line",
+  ),
   declare("login.signedInQr", "Entró en la compu con el QR", "qr-code"),
   declare("login.signedOut", "Salió", "log-out"),
   declare("login.fingerprintSaved", "Registró la huella del celular", "fingerprint"),

@@ -278,7 +278,7 @@
 
      **Los dos propósitos no se mezclan:** el código guarda la sesión que pide confirmar (o ninguna, si es para entrar);
      `qr/enter` y `qr/approve` rechazan los de confirmar, y `qr/confirm` y `qr/refuse`, los de entrar. El secreto de un
-     código para confirmar no abre nada: solo deja escuchar sus pasos. Vale 60 s sin leer y otros 60 s para la huella,
+     código para confirmar no abre nada (tampoco el de conectar un celular, ADR-0031 §4): solo deja escuchar sus pasos. Vale 60 s sin leer y otros 60 s para la huella,
      una vez. Una cuenta tiene como mucho `confirmCodesPerAccount` vivos (5; uno más termina el más viejo), que no
      cuentan para el límite por red: nadie sin sesión deja a una cuenta sin poder confirmar. Los rechazos cuentan para
      el límite de intentos por IP (ADR-0031 §8).

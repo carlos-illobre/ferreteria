@@ -107,17 +107,18 @@ test("RF-US-06 RF-US-02: sin celular conectado, «Escanear» lo conecta en el mo
   await signedIn(page, "/catalog");
   await page.getByRole("button", { name: "Escanear" }).first().click();
   const window = page.getByRole("dialog", { name: "Escanear" });
-  const code = nextCode(page);
+  const code = nextCode(page, "/api/login/connect/code");
   await window.getByRole("button", { name: "Conectar el celular" }).click();
   await expect(window.getByText("No hay ningún celular conectado")).toBeVisible();
   await expect(window.getByRole("img", { name: "Código para conectar el celular" })).toBeVisible();
-  // The computer goes on with the session it had: it never trades the approved code for another.
+  // The computer goes on with the session it had, and the phone never says that a computer came in.
   const traded: string[] = [];
   page.on(
     "request",
     (request) => request.url().endsWith("/api/login/qr/enter") && traded.push(request.url()),
   );
   await phone.goto(await code);
+  await expect(phone.getByText("Listo: entraste en este celular")).toBeVisible();
   await expect(window.getByText("Escaneá con el celular")).toBeVisible({ timeout: 15_000 });
   await expect(phone.getByRole("dialog", { name: "Escanear" })).toBeVisible();
   await phone.evaluate((read) => (globalThis.e2eCode = read), cement.code);
