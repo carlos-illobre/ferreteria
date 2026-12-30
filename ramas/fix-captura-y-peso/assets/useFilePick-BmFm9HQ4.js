@@ -1,0 +1,1 @@
+import{Si as e,Yi as t}from"./index-CA9eGO6W.js";var n=({accept:n,isCamera:r,onFile:i})=>{let a=t(null);return{open:()=>a.current?.click(),input:e(`input`,{ref:a,type:`file`,accept:n,capture:r?`environment`:void 0,hidden:!0,onChange:e=>{let t=e.currentTarget,n=t.files?.[0];t.value=``,n&&i(n)}})}};export{n as t};

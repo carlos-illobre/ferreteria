@@ -1,0 +1,1 @@
+var e={anomalyComment:500,barcode:64,category:60,costName:200,cuit:20,customerDescription:1e3,customerName:200,deliveryNote:60,email:254,invoiceNumber:200,location:120,number:20,publicValue:254,reason:80,report:5e3};export{e as t};

@@ -1,0 +1,1 @@
+import{Li as e}from"./index-CA9eGO6W.js";var t=({save:t,before:n,after:r,...i})=>(t(r),e({...i,onUndo:()=>t(n)}));export{t};
