@@ -24,17 +24,19 @@ const nameOf = ({ number, employeeName, month }: ReceiptData): string =>
 const Sheet = ({ receipt, file, pages }: { receipt: ReceiptData; file: Blob; pages: string[] }) => {
   const [isFull, setFull] = useState(false);
   const open = (): void => setFull(true);
+  // On the sheet alone: the button's click is not the first of two.
+  const tap = useDoubleTap(open);
   const name = nameOf(receipt);
   return (
     <>
-      <div class={look} data-mark onClick={useDoubleTap(open)}>
+      <div class={look} data-mark>
         <div class={styles.sheetTools}>
           <Button icon="maximize" data-shortcut="payslip.fullScreen" data-mark-main onClick={open}>
             Pantalla completa
           </Button>
         </div>
         {pages.slice(0, pages.length / 2).map((page) => (
-          <img key={page} class={styles.sheet} src={page} alt={name} />
+          <img key={page} class={styles.sheet} src={page} alt={name} onClick={tap} />
         ))}
       </div>
       {isFull && <FullSheet {...{ name, file, pages }} onClose={() => setFull(false)} />}
