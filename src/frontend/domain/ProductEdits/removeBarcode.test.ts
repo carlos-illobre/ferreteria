@@ -19,10 +19,11 @@ const gone = "No se pudo deshacer: el producto ya no tiene ese código. Escaneal
 const failed = "No se pudo guardar el cambio del código de barras";
 
 it.each([
-  ["a code that is gone", answered(409), gone, true],
-  ["a server failure", answered(500), failed, false],
-  ["a failure that is no answer", new Error("broken"), failed, false],
-])("RF-VE-10: undoing with %s", async (_, error, text, isGone) => {
+  ["a code that is gone", answered(409), gone],
+  ["a server failure", answered(500), failed],
+  ["a failure that is no answer", new Error("broken"), failed],
+])("RF-VE-10: undoing with %s", async (_, error, text) => {
+  const isGone = text === gone;
   const undoPutBack = vi.fn();
   const product = { id: "p1", name: "Llave" };
   removeBarcode({ product, code: "111", hide: vi.fn(), putBack: () => undoPutBack });
