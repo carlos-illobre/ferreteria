@@ -30,7 +30,16 @@ test("RF-AN-02: marcar revisada con un comentario", async ({ page }) => {
   await signedIn(page, "/anomalies");
   await page.getByText("Precio manual muy por debajo del sugerido").first().click();
   const side = page.getByRole("complementary");
+  // RF-GE-14: off, it says why.
   await expect(side.getByRole("button", { name: "Marcar revisada" })).toBeDisabled();
+  const why = page.getByRole("tooltip").getByText("Primero escribí un comentario.");
+  await side.getByRole("button", { name: "Marcar revisada" }).click({ force: true });
+  await expect(why).toBeVisible();
+  // With the keyboard too, once the pointer has left it.
+  await page.mouse.move(0, 0);
+  await expect(why).toHaveCount(0);
+  await side.getByRole("button", { name: "Marcar revisada" }).press("Enter");
+  await expect(why).toBeVisible();
   // S5 SRV-1: the field stops at what the server takes, however much is typed.
   const comment = side.getByPlaceholder(/^Por ejemplo/);
   await expect(comment).toHaveAttribute("maxlength", "500");

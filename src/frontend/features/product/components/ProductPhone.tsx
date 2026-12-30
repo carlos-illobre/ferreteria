@@ -86,7 +86,7 @@ export const ProductPhone = (): JSX.Element => {
       <StockButtons />
       {canDo("sell.charge") && (
         <ActionBar>
-          <AddToSaleButton productId={product.id} isDisabled={status === "notForSale"} hasIcon={false} />
+          <AddToSaleButton productId={product.id} isNotForSale={status === "notForSale"} hasIcon={false} />
         </ActionBar>
       )}
     </Stack>

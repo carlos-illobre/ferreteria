@@ -2,6 +2,8 @@
 import { useState } from "preact/hooks";
 import type { WriteOff } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
+import type { FormProblem } from "@modules/ui-kit/client/ui/FormCheck/formProblems";
+import { otherProblems } from "../ReasonPicker/otherProblems";
 import { reasonText } from "../ReasonPicker/reasonText";
 import { unitLabel } from "../StockLabel/unitLabel";
 
@@ -22,9 +24,11 @@ export interface WriteOffForm {
   other: string;
   setOther: (other: string) => void;
   unit: string;
-  canSave: boolean;
+  problems: FormProblem[];
   save: () => void;
 }
+
+export const writeOffIds = { product: "write-off-product", why: "write-off-why" };
 
 // The dialog's form: which product, how many and why; save closes it and hands it to the screen.
 export const useWriteOff = ({ onSave, onClose, ...props }: WriteOffProps): WriteOffForm => {
@@ -35,13 +39,16 @@ export const useWriteOff = ({ onSave, onClose, ...props }: WriteOffProps): Write
   const why = reasonText(reason, other);
   const unit = product ? unitLabel(product) : "un.";
   const save = (): void => {
-    if (!product || !why) return;
+    if (!product) return;
     onClose();
     onSave({ productId: product.id, quantity, reason: why });
   };
-  const canSave = Boolean(product && why);
+  const problems = [
+    ...(product ? [] : [{ id: writeOffIds.product, name: "elegir el producto" }]),
+    ...otherProblems(writeOffIds.why, reason, other),
+  ];
   return {
     ...{ product, setProduct, quantity, setQuantity, reason, setReason },
-    ...{ other, setOther, unit, canSave, save },
+    ...{ other, setOther, unit, problems, save },
   };
 };

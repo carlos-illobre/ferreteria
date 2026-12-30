@@ -6,7 +6,12 @@ import { canOpenPlace } from "./canOpenPlace";
 
 // The routes load the screens, which need a page: here, only what they say of a list.
 vi.mock("./screens", () => ({
-  screens: [{ id: "customer", parent: "customers" }, { id: "sell" }, { id: "settings" }],
+  screens: [
+    { id: "customer", parent: "customers" },
+    { id: "payslip", parent: "payslips" },
+    { id: "sell" },
+    { id: "settings" },
+  ],
 }));
 
 afterEach(() => {

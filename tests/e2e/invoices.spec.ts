@@ -25,7 +25,9 @@ test("RF-CO-04: fotografiar una factura, guardarla para pagar y marcarla pagada"
 
   const review = page.getByRole("dialog", { name: "Revisá la factura" });
   await expect(review.getByRole("textbox", { name: "Número" })).toHaveValue(number);
-  await expect(review.getByRole("button", { name: "Guardar" })).toBeDisabled();
+  // RF-GE-14: too soon, it says what is missing.
+  await review.getByRole("button", { name: "Guardar" }).click();
+  await expect(review.getByRole("status")).toHaveText("Falta el proveedor.");
   await review.getByRole("button", { name: "Elegí el proveedor" }).click();
   await page.getByRole("option", { name: "ERPA" }).click();
   const added = saved(page, "add");

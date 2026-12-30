@@ -29,11 +29,17 @@ export const BackupSettings = (): JSX.Element => {
   );
 };
 
+// RF-GE-14: why they cannot be saved yet.
+const settingsStop = (changes: number, wrong: number): string | null => {
+  if (wrong > 0) return "Revisá los números marcados.";
+  return changes > 0 ? null : "No hay cambios para guardar.";
+};
+
 // How many changes wait, and the two ways out.
 export const SettingsFoot = (): JSX.Element => {
   const store = useBackup();
   const count = store.changed.value.length;
-  const canSave = count > 0 && !store.invalid.value.length;
+  const stop = settingsStop(count, store.invalid.value.length);
   return (
     <>
       <span class={`${text.quiet} ${text.grow}`}>
@@ -41,7 +47,7 @@ export const SettingsFoot = (): JSX.Element => {
       </span>
       <DiscardButton
         variant="plain"
-        isDisabled={!count}
+        offWhy={count ? null : "No hay cambios para descartar."}
         data-shortcut="admin.discardBackup"
         hasChanges={count > 0}
         onDiscard={store.discard}
@@ -50,7 +56,7 @@ export const SettingsFoot = (): JSX.Element => {
       </DiscardButton>
       <Button
         variant="primary"
-        isDisabled={!canSave}
+        offWhy={stop}
         isBusy={store.isSaving.value}
         data-shortcut="window.main"
         onClick={() => void store.save()}

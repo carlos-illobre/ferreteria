@@ -32,7 +32,7 @@ const PlaceBox = ({ product }: { product: Product }): JSX.Element => {
       label="Ubicación"
       help={<Icon name={location ? "pencil" : "plus"} size="s" />}
       note={minText(product, place)}
-      ariaLabel="Cambiar la ubicación y el mínimo"
+      ariaLabel="Actualizar la ubicación y el mínimo"
       class={styles.loc}
       data-shortcut="count.place"
       onClick={() => (count.isPlacing.value = true)}

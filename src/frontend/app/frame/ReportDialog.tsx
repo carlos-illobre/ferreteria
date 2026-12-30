@@ -6,12 +6,11 @@ import { sentReports } from "@domain/ReportShot/sentReports";
 import { reportSend } from "@features/feedback/reportSend";
 import type { ReportDraft } from "@features/feedback/reportDraft";
 import {
-  Button,
   Field,
+  FormDialog,
   Icon,
   Input,
   Notice,
-  Overlay,
   Segmented,
   showFailure,
   showToast,
@@ -37,6 +36,8 @@ const kinds = [
   { value: "error" as const, label: "Un error", icon: "bug" as const },
   { value: "idea" as const, label: "Una mejora", icon: "lightbulb" as const },
 ];
+
+const asked = { error: "Qué pasó", idea: "Qué te gustaría" };
 
 const sentText = {
   error: "Se mandó el error. Gracias por avisar",
@@ -72,35 +73,12 @@ const useSend = (draft: ReportDraft, onClose: () => void): [boolean, () => void]
   return [isSending, () => void send()];
 };
 
-const Actions = (props: {
-  canSend: boolean;
-  isSending: boolean;
-  onSend: () => void;
-  onCancel: () => void;
-}): JSX.Element => (
-  <>
-    <Button variant="plain" onClick={props.onCancel}>
-      Cancelar
-    </Button>
-    <Button
-      data-shortcut="window.main"
-      variant="primary"
-      isDisabled={!props.canSend}
-      isBusy={props.isSending}
-      onClick={props.onSend}
-    >
-      <Icon name="send" size="s" />
-      Mandar
-    </Button>
-  </>
-);
-
 const MessageField = (props: {
   kind: ReportKind;
   message: string;
   onInput: (text: string) => void;
 }): JSX.Element => (
-  <Field label={props.kind === "error" ? "Qué pasó" : "Qué te gustaría"} for="report-message">
+  <Field label={asked[props.kind]} for="report-message">
     <Input
       id="report-message"
       rows={4}
@@ -125,14 +103,14 @@ export const ReportDialog = ({ from, screenShot, hasSalaries, onClose }: ReportD
   const shots = useReportShots(screenShot && { name: from, image: screenShot }, isPhone);
   const draft = { kind, message: message.trim(), from, fromPath, shots: shots.shots };
   const [isSending, send] = useSend(draft, onClose);
-  const foot = (
-    <Actions canSend={Boolean(draft.message)} isSending={isSending} onSend={send} onCancel={onClose} />
-  );
   return (
-    <Overlay
+    <FormDialog
       title={isPhone ? "Reportar" : "Reportar un error o una mejora"}
       icon="message-square-text"
-      foot={foot}
+      saveText="Mandar"
+      saveLook={{ variant: "primary", icon: "send", isBusy: isSending }}
+      problems={draft.message ? [] : [{ id: "report-message", name: `«${asked[kind]}»` }]}
+      onSave={send}
       onClose={onClose}
     >
       <div class={styles.form}>
@@ -151,6 +129,6 @@ export const ReportDialog = ({ from, screenShot, hasSalaries, onClose }: ReportD
           Desde «{from}». Se guarda quién lo manda y cuándo.
         </p>
       </div>
-    </Overlay>
+    </FormDialog>
   );
 };

@@ -44,11 +44,13 @@ const refusalOf = (error: unknown): string | undefined => {
   return code === "payslip_month_issued" ? closedText(String(message)) : refusals.get(String(code));
 };
 
-export const savePayroll = (
-  save: (key: string) => Promise<unknown>,
-  { failed, saved, retried = "Se guardó", reload }: PayrollSaving,
-): Promise<void> => {
-  const attempt = async (key: string): Promise<void> => {
+// One try: what is refused is said and done with; any other failure is the caller's to offer again. refused: it was not taken.
+export const payrollAttempt =
+  (
+    save: (key: string) => Promise<unknown>,
+    { saved, reload, refused }: Pick<PayrollSaving, "saved" | "reload"> & { refused?: () => void },
+  ) =>
+  async (key: string): Promise<void> => {
     const refusal = await save(key).then(
       () => null,
       (error: unknown) => {
@@ -59,7 +61,12 @@ export const savePayroll = (
     );
     const text = refusal ?? saved;
     if (text !== null) showToast({ text, isOk: refusal === null });
+    if (refusal !== null) refused?.();
     reload();
   };
-  return saveOrRetry(attempt, { text: failed, retriedText: saved ?? retried });
-};
+
+export const savePayroll = (
+  save: (key: string) => Promise<unknown>,
+  { failed, saved, retried = "Se guardó", reload }: PayrollSaving,
+): Promise<void> =>
+  saveOrRetry(payrollAttempt(save, { saved, reload }), { text: failed, retriedText: saved ?? retried });

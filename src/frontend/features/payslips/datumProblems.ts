@@ -37,6 +37,9 @@ export const datumProblems = (
   fields: readonly DatumField[],
   draft: Draft,
 ): FormProblem[] => {
+  // What it goes by is answered in its own row, not here.
+  const first = fields.find(({ isKept, key }) => isKept && !draft[key]);
+  if (first) return [{ id: datumBoxId(first.key), name: "", line: `Primero contestá «${first.label}».` }];
   const asked = fields.filter(({ isAsked }) => isAsked?.(draft) ?? true);
   const problems = boxProblems(
     asked.map((field) => ({

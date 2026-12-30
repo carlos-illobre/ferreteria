@@ -7,6 +7,7 @@ import { processLimits } from "@shared/processes/processLimits";
 import { addChoices } from "./addChoices";
 import { canvasWords } from "./canvasWords";
 import { changedText } from "./changedText";
+import { editorStops } from "./components/editorStops";
 import { fileNoticeText } from "./fileNoticeText";
 import { fileRefusalText, serverRefusalText } from "./fileRefusalText";
 import { mockDiagrams } from "./mocks/processesMockData";
@@ -92,6 +93,14 @@ describe("the editor", () => {
     expect(canvasWords.kinds.task).toBe("Tarea");
     expect(canvasWords.named).toContain("{name}");
     expect(canvasWords.changes.undone).toBe("Se deshizo el último cambio");
+  });
+
+  it("RF-GE-14: a button that can do nothing says why", () => {
+    expect(Object.values(editorStops)).toEqual([
+      "No hay nada para deshacer.",
+      "No hay nada para rehacer.",
+      "No hay cambios para guardar.",
+    ]);
   });
 
   it("CU-22: the invented diagrams open without warnings", () => {

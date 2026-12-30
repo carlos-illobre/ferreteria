@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (diseño)
 - **Fecha:** 2026-12-28
-- **Requerimientos relacionados:** RF-RS-01 a RF-RS-66, CU-26; RF-CF-05, RF-CF-07, RF-US-29, RF-US-32, RF-AU-03, RF-AU-14;
+- **Requerimientos relacionados:** RF-RS-01 a RF-RS-74, CU-26; RF-CF-05, RF-CF-07, RF-US-29, RF-US-32, RF-AU-03, RF-AU-14;
   RNF-06, RNF-07, RNF-12, RNF-26, RNF-30; ADR-0022, ADR-0023, ADR-0028, ADR-0046, ADR-0047, ADR-0050, ADR-0055, ADR-0062
 
 ## Contexto

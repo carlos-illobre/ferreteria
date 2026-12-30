@@ -1,7 +1,7 @@
 // CU-10 RF-VE-05
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Overlay, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
+import { Button, FormBody, FormCheck, Overlay, useViewport } from "@modules/ui-kit/client/ui/index";
 import { addDays } from "@modules/es-ar/shared/addDays";
 import { createPaper, type Paper } from "../createPaper";
 import { addSale } from "../paperActions";
@@ -65,23 +65,25 @@ export const PaperDialog = (): JSX.Element => {
   };
   const foot = <PaperFoot check={check} onSave={save} onClose={close} />;
   return (
-    <Overlay title="Cargar ventas en papel" icon="calendar-clock" width={1180} foot={foot} onClose={close}>
-      <Stack>
-        <PaperTop paper={paper} />
-        <PaperPhoto paper={paper} />
-        {!useViewport().isPhone.value && <Head />}
-        <div class={styles.rows}>
-          {paper.sales.value.map((sale) => (
-            <PaperSaleBox
-              key={sale.id}
-              paper={paper}
-              sale={sale}
-              problems={check.problems.get(sale.id) ?? []}
-            />
-          ))}
-        </div>
-        <MoreSale paper={paper} />
-      </Stack>
-    </Overlay>
+    <FormCheck problems={check.stops}>
+      <Overlay title="Cargar ventas en papel" icon="calendar-clock" width={1180} foot={foot} onClose={close}>
+        <FormBody>
+          <PaperTop paper={paper} />
+          <PaperPhoto paper={paper} />
+          {!useViewport().isPhone.value && <Head />}
+          <div class={styles.rows}>
+            {paper.sales.value.map((sale) => (
+              <PaperSaleBox
+                key={sale.id}
+                paper={paper}
+                sale={sale}
+                problems={check.problems.get(sale.id) ?? []}
+              />
+            ))}
+          </div>
+          <MoreSale paper={paper} />
+        </FormBody>
+      </Overlay>
+    </FormCheck>
   );
 };

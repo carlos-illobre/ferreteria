@@ -15,12 +15,13 @@ export interface ReasonPickerProps {
   otherPlaceholder: string;
   onPick: (reason: string) => void;
   onOther: (other: string) => void;
-  onEnter?: () => void;
+  // Enter in what is written saves the form.
+  onSave?: () => void;
 }
 
 // Always with a reason; «Otro» shows a field to write it, with the cursor in it. Used by features/sales
 // ReasonDialog (otherId "sale-why", «¿Cuál?», «Escribí el motivo») and domain/WriteOff WriteOffDialog
-// ("write-off-why", «¿Por qué?», «Por ejemplo: muestra para un cliente», onEnter: save). The chips are a
+// ("write-off-why", «¿Por qué?», «Por ejemplo: muestra para un cliente», onSave). The chips are a
 // radio group.
 export const ReasonPicker = (props: ReasonPickerProps): JSX.Element => (
   <>
@@ -42,7 +43,7 @@ export const ReasonPicker = (props: ReasonPickerProps): JSX.Element => (
           hasFocus
           focusDelay={30}
           onInput={props.onOther}
-          {...(props.onEnter ? { onEnter: props.onEnter } : {})}
+          onSave={props.onSave}
         />
       </Field>
     )}

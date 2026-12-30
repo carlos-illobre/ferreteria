@@ -1,6 +1,7 @@
 // A text input.
 import type { ComponentChildren, JSX, RefObject } from "preact";
-import { useRef } from "preact/hooks";
+import { useContext, useRef } from "preact/hooks";
+import { FormContext } from "../FormCheck/FormContext";
 import { useBoxProblem } from "../FormCheck/useBoxProblem";
 import { useAutoFocus } from "../useAutoFocus/useAutoFocus";
 import styles from "./Input.module.css";
@@ -38,6 +39,8 @@ export interface InputProps {
   inputRef?: RefObject<HTMLInputElement | null>;
   onInput: (value: string) => void;
   onEnter?: () => void;
+  // Enter saves the form it is in, as its main button: with something missing or wrong, it says it (RF-GE-14).
+  onSave?: (() => void) | undefined;
   // The cursor leaves it.
   onLeave?: () => void;
 }
@@ -132,9 +135,17 @@ const formOf = ({ rows = 1, affix, suffix }: InputProps) => {
   return affix === undefined && suffix === undefined ? Line : Group;
 };
 
+const useSave = (onSave: (() => void) | undefined): Pick<InputProps, "onEnter"> => {
+  const form = useContext(FormContext);
+  return onSave ? { onEnter: () => (form?.problems.length ? form.try() : onSave()) } : {};
+};
+
 // In a form that is checked, its problem marks it and is read with it.
 export const Input = (props: InputProps): JSX.Element => {
   const problem = useBoxProblem(props.id);
+  const save = useSave(props.onSave);
   const Form = formOf(props);
-  return <Form {...props} isInvalid={props.isInvalid || problem !== null} problemId={problem?.id} />;
+  return (
+    <Form {...props} {...save} isInvalid={props.isInvalid || problem !== null} problemId={problem?.id} />
+  );
 };

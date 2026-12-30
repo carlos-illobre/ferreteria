@@ -44,10 +44,10 @@ test("to review, a line corrected, and approved", async ({ page }) => {
 
 test("the accountant's amount, and data missing", async ({ page }) => {
   await openShown(page, "/employee/bruno", { ready: "Sus datos" });
-  await row(page, "Hace viajes largos, como chofer o ayudante");
-  await page.getByRole("radio", { name: "Sí" }).click();
-  await button(page, "Guardar");
-  await page.getByText("Se guardó «Hace viajes largos").waitFor({ state: "hidden" });
+  // RF-RS-73: in its row; it is saved once its «Deshacer» goes by.
+  const far = page.getByRole("radiogroup", { name: "Hace viajes largos, como chofer o ayudante" });
+  await far.getByRole("radio", { name: "Sí" }).click();
+  await page.getByText("«Hace viajes largos, como chofer o ayudante»: Sí").waitFor({ state: "hidden" });
   await page.evaluate(() => history.pushState(null, "", "/payslip/bruno-12"));
   await page.evaluate(() => dispatchEvent(new PopStateEvent("popstate")));
   await page.getByText("Lo que pone el contador").waitFor();
@@ -109,6 +109,25 @@ test("issued, hidden", async ({ page }) => {
   await open(page, "/payslip/ana-12", { ready: "Cobra en mano" });
   await sheet(page).waitFor();
   await shot(page, "payslips-issued-hidden");
+});
+
+// RF-RS-74: over the whole window, covered and not. Drawn again at its size: a new picture.
+test("issued, in full screen", async ({ page }) => {
+  await openSheet(page, "ana-12");
+  const small = await sheet(page).getAttribute("src");
+  await button(page, "Pantalla completa");
+  const first = page.getByRole("img", { name: /, hoja 1 de 2$/ });
+  await page.waitForFunction(
+    (src) => document.querySelector('[role="dialog"] img')?.getAttribute("src") !== src,
+    small,
+  );
+  await first.evaluate((picture: HTMLImageElement) => picture.decode());
+  await shot(page, "payslips-full");
+  // With the keyboard: the mouse would leave the eye's tip.
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Ocultar los importes" }).press("Enter");
+  await dialog.getByRole("button", { name: "Mostrar los importes" }).blur();
+  await shot(page, "payslips-full-hidden");
 });
 
 // RF-RS-31 RF-RS-38 RF-RS-40: to whom, sent, and whom to tell when it is voided.

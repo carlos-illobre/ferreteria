@@ -3,6 +3,7 @@
 import { h, render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { LayerOptions } from "./useLayer";
 
 const page = vi.hoisted(() => {
   const keys: ((event: { key: string; preventDefault: () => void }) => void)[] = [];
@@ -22,11 +23,11 @@ const press = (key: string): boolean => {
 
 const open = (
   onClose: () => void,
-  isGate = false,
+  options: LayerOptions = {},
 ): { update: (next: () => void) => void; close: () => void } => {
   const parent = {} as Element;
   const Layer = ({ onClose: close }: { onClose: () => void }): null => {
-    useLayer(close, { isGate });
+    useLayer(close, options);
     return null;
   };
   act(() => render(h(Layer, { onClose }), parent));
@@ -75,7 +76,7 @@ describe("useLayer", () => {
 
   it("S11 UI-11b: under a gate Esc closes nothing, nor a window that opened after it", () => {
     const [onGate, onLate] = [vi.fn(), vi.fn()];
-    const gate = open(onGate, true);
+    const gate = open(onGate, { isGate: true });
     const late = open(onLate);
     press("Escape");
     expect([onGate.mock.calls.length, onLate.mock.calls.length]).toEqual([1, 0]);
@@ -83,5 +84,16 @@ describe("useLayer", () => {
     press("Escape");
     expect(onLate).toHaveBeenCalledTimes(1);
     late.close();
+  });
+
+  it("RF-RS-74: what is private closes when a gate comes (an expired session), and nothing else does", () => {
+    const [onSheet, onDialog, onGate] = [vi.fn(), vi.fn(), vi.fn()];
+    const sheet = open(onSheet, { isClosedByGate: true });
+    const dialog = open(onDialog);
+    expect(onSheet).not.toHaveBeenCalled();
+    const gate = open(onGate, { isGate: true });
+    const calls = [onSheet, onDialog, onGate].map(({ mock }) => mock.calls.length);
+    expect(calls).toEqual([1, 0, 0]);
+    for (const layer of [gate, dialog, sheet]) layer.close();
   });
 });

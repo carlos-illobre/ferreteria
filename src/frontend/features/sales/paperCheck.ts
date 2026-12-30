@@ -2,6 +2,7 @@
 import { sumBy } from "@shared/arrays/sumBy";
 import { paperSaleProblems } from "@shared/sales/paperSaleProblems";
 import type { Customer } from "@shared/sell/types";
+import type { FormProblem } from "@modules/ui-kit/client/ui/FormCheck/formProblems";
 import type { PaperSale } from "./createPaper";
 import { parseAmount } from "./parseAmount";
 
@@ -11,13 +12,26 @@ export interface PaperCheck {
   total: number;
   // What each sale lacks, by its id (none: it can be saved).
   problems: Map<number, string[]>;
-  canSave: boolean;
+  // RF-GE-14: said next to the button, one at a time: each sale already says its own.
+  stops: FormProblem[];
 }
 
 const written = (sale: PaperSale): PaperSale["lines"] => sale.lines.filter(({ product }) => product.trim());
 
 const saleTotal = (sale: PaperSale): number =>
   sumBy(written(sale), (line) => parseAmount(line.quantity) * parseAmount(line.price));
+
+export const paperSaleId = ({ id }: Pick<PaperSale, "id">): string => `paper-sale-${id}`;
+
+const nothingWritten = ([first]: PaperSale[]): FormProblem => ({
+  ...{ id: first ? paperSaleId(first) : "", name: "", line: "Escribí al menos una venta." },
+});
+
+// In the order of the sales.
+const stopsOf = (problems: PaperCheck["problems"]): FormProblem[] =>
+  [...problems].flatMap(([id, [first]], at) =>
+    first ? [{ id: paperSaleId({ id }), name: "", line: `Venta ${at + 1}: ${first}.` }] : [],
+  );
 
 // Counts the sales with a product, adds them up and marks what is missing.
 export const paperCheck = (sales: PaperSale[], customers: Customer[]): PaperCheck => {
@@ -37,11 +51,10 @@ export const paperCheck = (sales: PaperSale[], customers: Customer[]): PaperChec
     ]),
   );
   const count = sales.filter((sale) => written(sale).length).length;
-  const isBad = [...problems.values()].some((list) => list.length);
   return {
     count,
     total: Math.round(sumBy(sales, saleTotal)),
     problems,
-    canSave: count > 0 && !isBad,
+    stops: count > 0 ? stopsOf(problems) : [nothingWritten(sales)],
   };
 };

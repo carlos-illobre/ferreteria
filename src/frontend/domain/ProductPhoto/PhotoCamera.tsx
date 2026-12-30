@@ -38,7 +38,12 @@ const CameraFoot = ({
   onClose: () => void;
 }): JSX.Element => (
   <OverlayFoot back={{ onClick: onClose }}>
-    <Button data-shortcut="window.main" variant="primary" isDisabled={!isReady} onClick={onUse}>
+    <Button
+      data-shortcut="window.main"
+      variant="primary"
+      offWhy={isReady ? null : "Primero sacá la foto."}
+      onClick={onUse}
+    >
       Usar esta foto
     </Button>
   </OverlayFoot>

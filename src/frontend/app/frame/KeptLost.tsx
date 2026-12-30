@@ -13,7 +13,7 @@ import { DiscardLost } from "./DiscardLost";
 const Take = ({ label, onTake }: { label: string; onTake: () => void }): JSX.Element => {
   const isCut = isCutHere();
   return (
-    <Button size="sm" isDisabled={isCut} tip={isCut ? "Necesita internet" : undefined} onClick={onTake}>
+    <Button size="sm" offWhy={isCut ? "Necesita internet." : null} onClick={onTake}>
       {label}
     </Button>
   );

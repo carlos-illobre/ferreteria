@@ -4,6 +4,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { e2eIssuerToken } from "./e2eSession";
 import { watchReach } from "./keyboardReach";
 import { walkAll } from "./keyboardWalks";
+import { fullSheet } from "./payslipFull";
 import { openApproved, setMail } from "./payslipReady";
 import { payslipSteps } from "./payslipSteps";
 import { signedIn } from "./signedIn";
@@ -95,6 +96,29 @@ test("CU-26 RF-RS-36 RF-RS-38 RF-RS-42: se manda por correo: dice a quién y qu�
   await expect(page.getByText("De prueba: no se mandó")).toBeVisible();
   await button(page, "Ver cómo salía").click();
   await expect(page.getByRole("dialog", { name: "Cómo salía" })).toContainText("empleado2@ejemplo.com");
+});
+
+// The receipt of the tests above.
+test("CU-26 RF-RS-74: la hoja se ve en pantalla completa, tapada como los importes, y al cerrarla no queda nada", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await signedIn(page, "/payslips", e2eIssuerToken);
+  await page.getByText("Dora Prueba").first().click();
+  await expect(sheetOf(page)).toBeVisible();
+  await fullSheet.checkOpenings(page);
+  await fullSheet.checkSheet(page);
+  await fullSheet.checkExpired(page);
+});
+
+test("CU-26 RF-RS-74: en el celular la hoja tapa la ventana y se agranda con dos dedos", async ({
+  browser,
+}) => {
+  const { baseURL } = test.info().project.use;
+  const viewport = { width: 390, height: 844 };
+  const context = await browser.newContext({ baseURL, viewport, isMobile: true, hasTouch: true });
+  await fullSheet.checkPhone(await context.newPage());
+  await context.close();
 });
 
 // The receipt of the tests above.

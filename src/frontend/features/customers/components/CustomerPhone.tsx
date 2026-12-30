@@ -20,6 +20,7 @@ import type { AccountView } from "../createAccount";
 import { hasChargeSide } from "../hasChargeSide";
 import { useAccount } from "../useAccount";
 import { BlockedNotice } from "./BlockedNotice";
+import { nothingOwed } from "./PaySide";
 import { PhoneLines, PhonePayments } from "./PhoneAccountList";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./CustomerPhone.module.css";
@@ -99,7 +100,7 @@ export const CustomerPhone = (): JSX.Element => {
             variant="primary"
             size="lg"
             isBlock
-            isDisabled={!store.debt.value}
+            offWhy={store.debt.value ? null : nothingOwed}
             onClick={() => (store.isPaying.value = true)}
           >
             Cobrar

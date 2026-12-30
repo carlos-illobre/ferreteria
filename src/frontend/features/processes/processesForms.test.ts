@@ -12,7 +12,7 @@ vi.mock("@lib/dev/mockDelay", () => ({
 resetEachTest();
 
 describe("the forms, after S6", () => {
-  it("S6 SRV-6 RF-PN-08: «Cambiar nombre» sends the name and description it read; changed meanwhile, the form says so", async () => {
+  it("S6 SRV-6 RF-PN-08: «Actualizar los datos» sends the name and description it read; changed meanwhile, the form says so", async () => {
     const store = await loaded();
     await store.open("receive");
     vi.mocked(api.renameDiagram).mockRejectedValueOnce(

@@ -179,14 +179,14 @@
 - **[OK]** La columna de precio del catálogo muestra el **precio de lista del proveedor**, con «sin IVA» o «con
   IVA» debajo (RF-LP-17). El precio de venta está en la ficha de al lado, con su fórmula.
 - **[OK]** Al contar, «Guardar y seguir» saca el producto guardado: la tarjeta vuelve a «Escaneá un producto», el
-  botón se apaga hasta elegir otro y «Deshacer» lo trae de vuelta con su cantidad.
+  botón se apaga hasta elegir otro (tocado, dice «Primero buscá o escaneá un producto.») y «Deshacer» lo trae de vuelta con su cantidad.
 - **[OK]** El buscador de productos es el mismo en Vender y en Inventario (computadora): mismo tamaño, sin
   etiquetas adentro, con hasta cinco sugerencias con foto y stock. En Vender muestran el precio; en Inventario, si
   todavía no se contó. Tocar una (o Enter) la suma a la venta o la elige para contar.
 - **[OK]** Al contar, la **ubicación** se carga o se cambia tocando su recuadro (RF-IN-06, CU-11): texto
   libre y opcional. Sin ubicación, el recuadro dice «Agregar».
 - **[OK]** «Dar de baja» es igual desde Inventario y desde la ficha: producto, cuántas y motivo (Rota, Vencida,
-  Uso interno u **Otro**). Con «Otro» hay que escribir el motivo; sin motivo el botón queda apagado.
+  Uso interno u **Otro**). Con «Otro» hay que escribir el motivo; sin motivo, el botón dice que falta (RF-GE-14).
 - **[OK]** Las acciones secundarias de la cabecera (las que van al lado del título) terminan en un «?» que
   explica en una línea qué hace cada una. En el celular, como toda ayuda «?», no se muestra.
 - **[OK]** Un control va pegado a lo que muestra: la cantidad se lee dentro del selector («− 4 un. +»), no lejos.
@@ -373,7 +373,7 @@
 - **[OK]** Parámetros tiene todos los de RF-CF-04, en secciones de nombre corto: recargo o descuento de cada medio de pago (con signo menos
   es descuento), paso de venta de cada unidad (metro, kilo, litro), días para cargar ventas en papel, umbrales
   de avisos (aumento de costo, venta bajo costo, filas sin leer, precio simbólico) y categorías de costos fijos (se
-  sacan con la ✕ y se agregan escribiendo). «Cambiar las categorías», en Costos fijos, abre Parámetros.
+  sacan con la ✕ y se agregan escribiendo). «Actualizar las categorías», en Costos fijos, abre Parámetros.
 - **[OK]** Reportes: la tarjeta grande alterna entre «Ventas» (el gráfico) y «El negocio» (RF-RE-02): ventas
   por medio de pago y por factura, compras, pagado a proveedores, cobrado a clientes, margen bruto, lo que deben
   los clientes, lo que se debe a proveedores y anomalías abiertas. En el celular, «El negocio» es una tarjeta más.
@@ -508,7 +508,7 @@
 ## Textos de los botones
 - **[OK]** Todo botón que hace algo dice un **verbo en infinitivo**: «Marcar pagada», «Hacer un pedido», «Agregar un
   cliente», «Empezar otra venta», «Sumar otra venta», «Sumar al pedido de …», «Poner el precio a mano», «Cerrar»
-  (en lugar de «Listo»), «Hacerlo después», «Conocer más», «Cambiar llegada (14/12)», «Fotografiar una factura».
+  (en lugar de «Listo»), «Hacerlo después», «Conocer más», «Actualizar llegada (14/12)», «Fotografiar una factura».
   No aplica a las opciones que se eligen (chips, pestañas, segmentados como «Con IVA» o «Factura B»), que nombran
   la opción.
 
@@ -539,9 +539,13 @@
   lo que falta y es obligatorio; «Agregar», lo opcional que está vacío.
 
 ## Formularios
+- **[SI]** **No se abre una ventana para una pregunta que se contesta con un toque:** un sí o no, o una de pocas opciones, va en el mismo
+  renglón, con «Deshacer» (RF-GE-17). La ventana queda para un importe, una fecha, varios datos o una explicación que hay que leer antes de elegir.
 - **[SI]** Un botón que no puede actuar dice qué falta (RF-GE-14): el principal de una ventana se puede tocar siempre, dice a su lado lo que
   falta o está mal y lleva a la primera caja; cada caja lo dice debajo. En el celular la línea va arriba de los botones. Los
   textos dicen qué hacer: «Ese CUIL no existe: revisá los números.»
+- **[SI]** **Un botón apagado siempre dice por qué** (RF-GE-14), con lo que hay que hacer si se puede: «Primero elegí el proveedor.», «No hay
+  cambios para guardar.» En la computadora, al pasar el mouse; en el celular, al tocarlo.
 
 ## Planillas
 - **[OK]** En la computadora hay una sola entrada para importar: la zona de arriba (arrastrar o «Elegir archivo», que

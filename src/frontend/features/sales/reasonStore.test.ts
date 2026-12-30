@@ -1,6 +1,7 @@
 // The reason window of a void or a return in Ventas del día y caja (CU-10, RF-VE-08, RF-VE-07; ADR-0046 «Stores
 // del frontend»): the reason, how much of each product comes back and what is sent.
 import { describe, expect, it, vi } from "vitest";
+import { besideButton } from "@modules/ui-kit/client/ui/FormCheck/formProblems";
 import type { DaySale } from "@shared/sales/types";
 import type { ReasonKind } from "./createSales";
 import type { SalesStore } from "./SalesContext";
@@ -42,7 +43,7 @@ describe("the reason window (RF-VE-08)", () => {
     const sale = saleOf(store, "v6");
     const reason = inScreen(store, () => useReason("void", sale));
     vi.spyOn(store, "voidSale");
-    expect(reason.isReady).toBe(true);
+    expect(reason.problems).toEqual([]);
     reason.confirm();
     // Tapped twice, once.
     reason.confirm();
@@ -53,14 +54,14 @@ describe("the reason window (RF-VE-08)", () => {
     expect(store.layer.value).toBeNull();
   });
 
-  it("RF-VE-08: «Otro» goes as it was written; empty, it is not ready", async () => {
+  it("RF-VE-08: «Otro» goes as it was written; empty, it says so", async () => {
     const store = await loaded();
     const sale = saleOf(store, "v6");
     vi.spyOn(store, "voidSale");
     const last = rendersOf(store, "void", sale);
     last().setReason("Otro");
     await drawn();
-    expect(last().isReady).toBe(false);
+    expect(besideButton(last().problems)).toBe("Falta el motivo.");
     last().setOther("Lo pidió el dueño");
     await drawn();
     last().confirm();
@@ -80,7 +81,8 @@ describe("the reason window (RF-VE-08)", () => {
     const sale = saleOf(store, "v8");
     const kept = { ...sale, items: sale.items.map((item) => ({ ...item, quantity: 0 })) };
     const reason = inScreen(store, () => useReason("return", kept));
-    expect([reason.back, reason.isReady]).toEqual([[0, 0], false]);
+    expect(reason.back).toEqual([0, 0]);
+    expect(besideButton(reason.problems)).toBe("Falta elegir qué devuelve.");
   });
 
   it("RF-VE-08: the return sends the lines that come back, each with how much", async () => {

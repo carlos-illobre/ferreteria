@@ -1,6 +1,7 @@
 // The paper sales of Ventas del día y caja (CU-10, RF-VE-05, CU-18; ADR-0046 «Stores del frontend»): the sheet,
 // what each sale lacks, and the notebook page's photo read.
 import { describe, expect, it, vi } from "vitest";
+import { besideButton } from "@modules/ui-kit/client/ui/FormCheck/formProblems";
 import { httpFailure } from "@lib/http/httpFailure";
 import { customers } from "@domain/mocks/customers";
 import { notebookPage } from "./mocks/notebookPage";
@@ -63,6 +64,12 @@ describe("the sheet (RF-VE-05)", () => {
     expect(paper.sales.value[0]).toMatchObject({ customerId: null, invoiceType: "B" });
   });
 
+  it("RF-GE-14: with nothing written, or no sale left, it says so", () => {
+    const { sales } = createPaper("2026-12-10");
+    const said = "Escribí al menos una venta.";
+    for (const some of [sales.value, []]) expect(besideButton(paperCheck(some, customers).stops)).toBe(said);
+  });
+
   it("RF-VE-05 RF-VE-06: what each sale lacks; once nothing is missing, it can be saved", () => {
     const paper = createPaper("2026-12-10");
     setLine(paper, firstIds(paper), { product: "Lla" });
@@ -70,8 +77,9 @@ describe("the sheet (RF-VE-05)", () => {
     expect([...missing.problems.values()]).toEqual([
       ["elegí el producto de la lista", "falta la cantidad", "falta el precio"],
     ]);
+    expect(besideButton(missing.stops)).toBe("Venta 1: elegí el producto de la lista.");
     typed(paper);
-    expect(paperCheck(paper.sales.value, customers)).toMatchObject({ count: 1, total: 3000, canSave: true });
+    expect(paperCheck(paper.sales.value, customers)).toMatchObject({ count: 1, total: 3000, stops: [] });
   });
 });
 

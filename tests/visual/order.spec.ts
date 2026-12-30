@@ -32,7 +32,7 @@ test.describe("layers", () => {
   });
 
   test("arrival", async ({ page }) => {
-    await page.getByRole(isPhone() ? "button" : "radio", { name: /^(Elegir…|Cambiar llegada)/ }).click();
+    await page.getByRole(isPhone() ? "button" : "radio", { name: /^(Elegir…|Actualizar llegada)/ }).click();
     await shot(page, "order-arrival");
   });
 

@@ -1,5 +1,6 @@
 // CU-15 CU-18: the form of a fixed cost, filled by hand or from the receipt's photo.
 import type { ReceiptReading } from "@shared/expenses/receiptReadingSchema";
+import type { FormProblem } from "@modules/ui-kit/client/ui/FormCheck/formProblems";
 import type { AddCost } from "@shared/expenses/types";
 
 // What a receipt says, its file's name, and the reading to confirm or discard (null in mocks mode).
@@ -28,7 +29,6 @@ export interface CostFormState {
   fill: (data: ReceiptData) => void;
   // The receipt taken out: what was read stays, to correct it by hand; its reading is discarded.
   removeReceipt: () => void;
-  canSave: boolean;
   toCost: () => AddCost;
 }
 
@@ -55,7 +55,11 @@ export const filledForm = (form: CostForm, data: ReceiptData, categories: string
   receiptName: data.receiptName,
 });
 
-export const canSaveCost = (form: CostForm): boolean => Boolean(form.name.trim()) && (form.amount ?? 0) > 0;
+// RF-GE-14: saved with what it was and how much.
+export const costProblems = (form: CostForm): FormProblem[] => [
+  ...(form.name.trim() ? [] : [{ id: "cost-name", name: "«Qué fue»" }]),
+  ...((form.amount ?? 0) > 0 ? [] : [{ id: "cost-amount", name: "el monto" }]),
+];
 
 const isCorrected = (form: CostForm, { filled }: ReceiptRead): boolean =>
   form.name.trim() !== filled.name.trim() ||

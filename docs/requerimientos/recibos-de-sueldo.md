@@ -140,6 +140,10 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   cuántas quedan; cada una se abre, se completa y sale de la lista. Quien no puede completarla la ve sin poder tocarla.
 - **RF-RS-62** `[SI]` **Lo que viene de fábrica dice «Propuesto, sin confirmar»** hasta que el contador lo confirma o lo
   cambia. Con algo necesario sin confirmar, el borrador se calcula y **ningún recibo se aprueba**.
+- **RF-RS-73** `[SI]` **Un sí o no se contesta en su renglón** (RF-GE-17) en «Lo que falta completar», el empleado y el comercio; también una de
+  pocas opciones. Se guarda al tocar, con «Deshacer», y el renglón queda con la respuesta y «Vale desde diciembre de 2026»; tocar eso
+  permite elegir otro mes (RF-RS-63). Si un «Sí» lleva otro dato, se abre debajo: hasta cuándo vale el certificado MiPyME. Lo propuesto
+  se confirma ahí mismo. Lo que pide un importe, una fecha o varios datos sigue en su ventana.
 - **RF-RS-64** `[OK]` **Tareas que el convenio paga aparte:** pregunta, por empleado, si cobra dinero a los clientes en
   forma habitual, si arma vidrieras y si hace viajes largos como chofer o ayudante. Todo cajero cobra dinero: no se pregunta. Sin
   la respuesta, falta un dato; con un sí, el recibo lleva su renglón (convenio, arts. 23, 30 y 36).
@@ -201,6 +205,11 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-41** `[SI]` **«Mandar por correo» e «Imprimir» van juntos en el recibo emitido.** `[OK]` Imprimir abre la
   impresión del navegador con dos hojas iguales: una firmada queda en el comercio y la otra es del empleado. Sin
   impresora, «Descargar» da el mismo PDF para imprimirlo en otro lado. Sin correo configurado, todo lo demás anda igual.
+- **RF-RS-74** `[SI]` **La hoja de un recibo emitido se ve en pantalla completa** con doble clic o doble toque (RF-GE-18). `[OK]` También con «Pantalla
+  completa», arriba de la hoja, con su tecla y, con las flechas en la hoja, Enter.
+  - **Se dibuja al tamaño en que se ve,** sin estirarse. Las dos copias van una debajo de la otra.
+  - **Con los importes ocultos se abre tapada,** con el ojo a mano (RF-RS-47). Al cerrarla no queda nada en la memoria (RF-RS-49), y
+    «Reportar un error» no la captura sola.
 - **RF-RS-42** `[SI]` **En pruebas el recibo sale de verdad, al correo cargado del empleado,** y dice «Este es un recibo de prueba: no
   tiene validez.» `[OK]` En preproducción, la demo y el desarrollo no sale ninguno (RF-CR-12).
 

@@ -1,5 +1,5 @@
 // CU-22 RF-PN-07 RF-PN-09 RF-PN-10 RF-PN-12: what can be done with the open diagram, each only with its permission:
-// its versions, «Bajar», «Cambiar nombre» and «Borrar»; «Editar» is the screen's main button.
+// its versions, «Bajar», «Actualizar los datos» and «Borrar»; «Editar» is the screen's main button.
 import type { JSX } from "preact";
 import { Button } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
@@ -56,7 +56,7 @@ export const DiagramButtons = ({ variant }: { variant: "plain" | "soft" }): JSX.
           data-more
           onClick={() => (store.layer.value = "rename")}
         >
-          Cambiar nombre
+          Actualizar los datos
         </Button>
       )}
       <RemoveButton id={opened.id} />

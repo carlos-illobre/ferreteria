@@ -11,7 +11,7 @@ import styles from "./CustomerForm.module.css";
 export interface CustomerFormFieldsProps {
   value: CustomerFields;
   onChange: (patch: Partial<CustomerFields>) => void;
-  onEnter: () => void;
+  onSave: () => void;
 }
 
 const invoices = [
@@ -19,7 +19,7 @@ const invoices = [
   { value: "A" as const, label: "A · Empresa con CUIT" },
 ];
 
-const AccountSwitch = ({ value, onChange }: Omit<CustomerFormFieldsProps, "onEnter">): JSX.Element => (
+const AccountSwitch = ({ value, onChange }: Omit<CustomerFormFieldsProps, "onSave">): JSX.Element => (
   <div class={styles.row}>
     <span class={text.grow}>
       <b class={styles.strong}>Puede llevar a cuenta</b>
@@ -34,7 +34,7 @@ const AccountSwitch = ({ value, onChange }: Omit<CustomerFormFieldsProps, "onEnt
   </div>
 );
 
-const InvoiceFields = ({ value, onChange, onEnter }: CustomerFormFieldsProps): JSX.Element => (
+const InvoiceFields = ({ value, onChange, onSave }: CustomerFormFieldsProps): JSX.Element => (
   <>
     <Field label="Factura">
       <Segmented<InvoiceType>
@@ -56,7 +56,7 @@ const InvoiceFields = ({ value, onChange, onEnter }: CustomerFormFieldsProps): J
             isNumeric
             inputMode="numeric"
             onInput={(cuit) => onChange({ cuit })}
-            onEnter={onEnter}
+            onSave={onSave}
           />
         </Field>
       </div>
@@ -66,7 +66,7 @@ const InvoiceFields = ({ value, onChange, onEnter }: CustomerFormFieldsProps): J
 
 // RF-CC-01: name and a free description; the invoice (A asks for the CUIT) and «puede llevar a cuenta».
 export const CustomerFormFields = (props: CustomerFormFieldsProps): JSX.Element => {
-  const { value, onChange, onEnter } = props;
+  const { value, onChange, onSave } = props;
   return (
     <Stack>
       <Field label="Nombre" for="customer-name">
@@ -76,7 +76,7 @@ export const CustomerFormFields = (props: CustomerFormFieldsProps): JSX.Element 
           maxLength={textLimits.customerName}
           placeholder="Ej.: Plomería Ruiz"
           onInput={(name) => onChange({ name })}
-          onEnter={onEnter}
+          onSave={onSave}
         />
       </Field>
       <Field label="Descripción" isOptional for="customer-description">
