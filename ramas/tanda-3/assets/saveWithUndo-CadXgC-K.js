@@ -1,0 +1,1 @@
+import{Di as e}from"./index-C3qZVSJ2.js";var t=({save:t,before:n,after:r,...i})=>(t(r),e({...i,onUndo:()=>t(n)}));export{t};

@@ -1,0 +1,1 @@
+import{O as e,k as t}from"./logo-2XZASFC4.js";import{hi as n}from"./index-C3qZVSJ2.js";var r=r=>{let i=e(r);i.current=r,t(()=>n.declare(()=>i.current()),[])};export{r as t};
