@@ -17,6 +17,11 @@
 - **[SI]** Cada pantalla destaca sus botones, campos y grillas principales; lo complementario va más chico,
   en desplegables o detrás de una ayuda «?».
 
+- **[SI]** Entre el título de una tarjeta y lo que lleva abajo hay siempre 16 px, aunque el título ocupe dos renglones o tenga
+  una pastilla o botones al lado. Una lista de datos lleva una línea entre renglón y renglón, y sus botones, el mismo ancho.
+- **[SI]** Debajo de la última tarjeta de una pantalla queda un margen: así se ve que terminó. En la computadora, una pantalla
+  más alta que la ventana se desplaza.
+
 ## Computadora y celular
 - **[SI]** Las dos versiones existen para cada pantalla, con un selector para pasar de una a otra.
 - **[SI]** Computadora: se diseña para quien está aprendiendo. Aprovecha todo el espacio (sin zonas vacías) y
@@ -49,6 +54,8 @@
 - **[OK]** Al cambiar un valor (por ejemplo, el porcentaje de ganancia) la pantalla no se vuelve a armar ni
   repite las entradas: solo cambian, con un titileo corto (se agrandan apenas y se ponen del color de la marca), los números que
   dependen de ese valor.
+- **[SI]** La acción por la que se entra a una pantalla lleva el botón principal (turquesa), en la computadora y en el
+  celular. Uno solo a la vez: en Roles es «Nuevo rol», y con cambios sin guardar pasa a ser «Guardar cambios».
 - **[SI]** Los botones más importantes llevan el brillo animado que los recorre: todo botón principal (salvo
   deshabilitado) y el de escanear.
 - **[OK]** Los globos de ayuda al pasar el mouse tienen este estilo: letra Kanit, fondo oscuro redondeado, sombra

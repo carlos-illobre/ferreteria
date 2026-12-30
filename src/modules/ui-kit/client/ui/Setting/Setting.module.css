@@ -25,6 +25,11 @@
     align-items: center;
     gap: var(--s2);
   }
+  /* Its name alone, level with the control. */
+  .name:only-child,
+  .name:nth-last-child(2):has(+ .control) {
+    grid-row: 1 / span 2;
+  }
   @media (max-width: 899px) {
     .setting {
       padding: 12px 14px;

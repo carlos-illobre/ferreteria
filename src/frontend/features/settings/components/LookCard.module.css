@@ -7,7 +7,7 @@
     overflow: hidden;
   }
   :not(.box) + .box {
-    margin-top: var(--s2);
+    margin-top: var(--card-body-top, var(--s2));
   }
   .box > :first-child {
     padding-left: var(--s4);

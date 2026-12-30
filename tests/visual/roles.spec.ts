@@ -110,3 +110,11 @@ test.describe("a smaller account", () => {
     await shot(page, "roles-held-by-admin");
   });
 });
+
+// One strong button at a time: with something to save, «Guardar cambios» is it and «Nuevo rol» steps back.
+test("a role with unsaved changes", async ({ page }) => {
+  await open(page, "/roles", { ready: "SuperAdministrador" });
+  await page.getByRole("button", { name: /^Mostrador/ }).click();
+  await page.getByLabel(/^Descripción/).fill("Texto de prueba");
+  await shot(page, "roles-unsaved");
+});

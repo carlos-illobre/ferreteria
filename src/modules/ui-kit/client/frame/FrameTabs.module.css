@@ -86,6 +86,10 @@
   :global([data-compact]) > .phone {
     top: 48px;
   }
+  /* The screen passes under both rows: hardly between them. */
+  .phone {
+    gap: 2px;
+  }
   .phone .strip {
     width: 100%;
     display: grid;

@@ -4,6 +4,7 @@
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { entryNotices } from "@features/login/keptNotices";
 import { openFresh } from "@features/login/openFresh";
+import { leaveGuard } from "@lib/router/leaveGuard";
 import { offlineSales } from "@domain/Offline/offlineSales";
 import { askToLeave, type Collect } from "./leaving";
 import { askOfflineLeave } from "./leavingOffline";
@@ -26,5 +27,6 @@ export const useLeave = (): (() => void) => {
     showToast(entryNotices.left);
     setTimeout(() => void openFresh(import.meta.env.BASE_URL), NOTICE_MS);
   };
-  return () => void leave();
+  // RF-GE-13: what a screen has not saved is asked about first.
+  return () => leaveGuard.leave(() => void leave());
 };

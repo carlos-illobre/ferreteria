@@ -2,16 +2,19 @@
 // the server tests it before keeping it and asks to confirm who acts; if the test fails, it says why and keeps none.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { ErrorText, Field, Input, Notice, Overlay } from "@modules/ui-kit/client/ui/index";
+import { Disclosure, ErrorText, Field, Input, Notice, Overlay } from "@modules/ui-kit/client/ui/index";
 import { secretLooks } from "../secretLooks";
 import { secretCatalog } from "@shared/secrets/secretCatalog";
 import type { SecretShown } from "@shared/secrets/types";
 import text from "@modules/ui-kit/client/theme/text.module.css";
+import { NewKeySteps } from "./RenewSteps";
 import { TestAndSaveFoot } from "./TestAndSaveFoot";
 import styles from "./SecretDialogs.module.css";
 
 export interface LoadSecretDialogProps {
   secret: SecretShown;
+  // RF-CF-27: the GitHub project the steps to get the first key name.
+  repo: string | null;
   isSaving: boolean;
   // Why the last try was not saved.
   refused: string | null;
@@ -51,7 +54,7 @@ const Notes = ({
   <>
     <Notice tone="info" icon="eye-off" isInline>
       {isReplacing
-        ? "La de ahora sigue andando hasta que la nueva pase la prueba. Después no se vuelve a mostrar."
+        ? "La aplicación sigue usando la de ahora hasta que la nueva pase la prueba. Después no se vuelve a mostrar."
         : "Antes de guardarla la probamos. Después no se vuelve a mostrar, ni siquiera a vos."}
     </Notice>
     <Notice tone={isConfirmedAgain ? "success" : "info"} icon="fingerprint" isInline>
@@ -60,6 +63,13 @@ const Notes = ({
         : "Ya confirmaste que sos vos. La clave no queda guardada en este dispositivo."}
     </Notice>
   </>
+);
+
+// RF-CF-27: the first key, step by step, a tap away.
+const HowToGet = ({ repo }: { repo: string | null }): JSX.Element => (
+  <Disclosure summary="Cómo conseguirla en GitHub">
+    <NewKeySteps repo={repo} isFieldHere />
+  </Disclosure>
 );
 
 export const LoadSecretDialog = (props: LoadSecretDialogProps): JSX.Element => {
@@ -82,6 +92,7 @@ export const LoadSecretDialog = (props: LoadSecretDialogProps): JSX.Element => {
     >
       <div class={styles.body}>
         <p class={text.body}>{look.use}</p>
+        {!isReplacing && <HowToGet repo={props.repo} />}
         <Field label="La clave" for="secret-value">
           <Input
             id="secret-value"

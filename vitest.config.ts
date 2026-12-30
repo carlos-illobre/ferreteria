@@ -26,6 +26,8 @@ export default defineConfig({
         // store among them).
         "src/modules/**/*.ts",
         "src/frontend/lib/http/**/*.ts",
+        // RF-GE-13: what leaving asks about.
+        "src/frontend/lib/router/{leaveGuard,guardHistory}.ts",
         // ADR-0030 §1 §3: the event channel and the states it keeps.
         "src/frontend/lib/events/**/*.ts",
         // RF-PR-12 RF-VP-15: what the eye hides.

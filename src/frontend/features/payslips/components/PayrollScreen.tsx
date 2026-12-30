@@ -3,6 +3,7 @@
 import type { JSX } from "preact";
 import { useLayoutEffect, useState } from "preact/hooks";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
+import styles from "../Payslips.module.css";
 import { sectionPrivacy } from "../sectionPrivacy";
 
 export interface PayrollScreenProps<T> {
@@ -19,5 +20,6 @@ export const PayrollScreen = <T,>({ load, of = "", children }: PayrollScreenProp
     sectionPrivacy.enter();
     return () => sectionPrivacy.leave(location.pathname);
   }, []);
-  return data === undefined ? null : children(data, () => setRound((at) => at + 1));
+  if (data === undefined) return null;
+  return <div class={styles.page}>{children(data, () => setRound((at) => at + 1))}</div>;
 };

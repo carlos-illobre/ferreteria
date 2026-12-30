@@ -1,4 +1,6 @@
-// RF-GE-13: going to another role, to a new one or back to the list; with unsaved changes, only after asking.
+// RF-GE-13: going to another role, to a new one or back to the list; with unsaved changes, only after asking (the
+// screen declares them, useUnsaved).
+import { leaveGuard } from "@lib/router/leaveGuard";
 import { draftOf, NEW_ROLE, newDraft, type Roles } from "./createRoles";
 
 export interface LeaveActions {
@@ -7,8 +9,6 @@ export interface LeaveActions {
   startNew: () => void;
   // The phone's page, back to the list.
   closePage: () => void;
-  stay: () => void;
-  confirmLeave: () => void;
 }
 
 export const openRole = (store: Roles, id: string): void => {
@@ -18,25 +18,14 @@ export const openRole = (store: Roles, id: string): void => {
   store.nameProblem.value = null;
 };
 
-const leave = (store: Roles, go: () => void): void => {
-  if (store.isDirty.value) store.leaving.value = go;
-  else go();
-};
-
 export const leaveActions = (store: Roles): LeaveActions => ({
   choose: (id) => {
-    if (id !== store.openId.value) leave(store, () => openRole(store, id));
+    if (id !== store.openId.value) leaveGuard.leave(() => openRole(store, id));
   },
-  startNew: () => leave(store, () => openRole(store, NEW_ROLE)),
+  startNew: () => leaveGuard.leave(() => openRole(store, NEW_ROLE)),
   closePage: () =>
-    leave(store, () => {
+    leaveGuard.leave(() => {
       openRole(store, store.openId.value);
       store.isPageOpen.value = false;
     }),
-  stay: () => (store.leaving.value = null),
-  confirmLeave: () => {
-    const go = store.leaving.value;
-    store.leaving.value = null;
-    go?.();
-  },
 });
