@@ -38,7 +38,7 @@ describe("a new diagram and its name", () => {
     expect(names(store)[0]).toBe("Cobro con tarjeta");
   });
 
-  it("RF-PN-13: «Cambiar nombre» changes name and description, not the drawing", async () => {
+  it("RF-PN-13: «Actualizar los datos» changes name and description, not the drawing", async () => {
     const store = await loaded();
     await store.open("receive");
     const xml = store.opened.value?.xml;

@@ -1,5 +1,6 @@
 // RF-RS-60: one field of a datum, as its kind is typed or picked.
 import type { JSX } from "preact";
+import { yesNo } from "@modules/ui-kit/client/ui/AnswerRow/yesNo";
 import { Field, Segmented, Select } from "@modules/ui-kit/client/ui/index";
 import { datumBoxId } from "../datumProblems";
 import type { DatumField as Asked, FieldKind } from "../datumText";
@@ -7,10 +8,6 @@ import { AmountField } from "./AmountField";
 import { DateTextField, type DateTextFieldProps } from "./DateTextField";
 import { TextField, type TextFieldProps } from "./TextField";
 
-const yesNo = [
-  { value: "true", label: "Sí" },
-  { value: "false", label: "No" },
-];
 // How each kind that is typed looks.
 const looks: Partial<Record<FieldKind, Partial<TextFieldProps>>> = {
   money: { isNumeric: true, affix: "$" },
@@ -26,7 +23,14 @@ export interface DatumFieldProps {
 
 const YesNo = ({ field: { key, label }, value, onInput }: DatumFieldProps): JSX.Element => (
   <Field label={label} for={datumBoxId(key)}>
-    <Segmented id={datumBoxId(key)} label={label} isBlock options={yesNo} value={value} onChange={onInput} />
+    <Segmented
+      id={datumBoxId(key)}
+      label={label}
+      isBlock
+      options={yesNo.options}
+      value={value}
+      onChange={onInput}
+    />
   </Field>
 );
 

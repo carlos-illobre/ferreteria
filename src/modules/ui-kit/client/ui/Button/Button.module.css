@@ -22,12 +22,12 @@
     user-select: none;
     transition: transform 160ms var(--ease);
   }
-  .btn:hover:not(:disabled) {
+  .btn:hover:not(:disabled, [aria-disabled="true"]) {
     background: var(--surface-hover);
     opacity: 0.9;
     transform: translateY(-1px) scale(1.02);
   }
-  .btn:active:not(:disabled) {
+  .btn:active:not(:disabled, [aria-disabled="true"]) {
     transform: translateY(1px) scale(0.98);
     box-shadow: none;
     opacity: 0.85;
@@ -67,12 +67,12 @@
     box-shadow: var(--shadow-action);
     overflow: hidden;
   }
-  .primary:hover:not(:disabled) {
+  .primary:hover:not(:disabled, [aria-disabled="true"]) {
     background: var(--action);
     opacity: 0.88;
   }
   /* The shine that runs across the main button (docs/ux/lineamientos.md, «Movimiento»). */
-  .primary:not(:disabled)::after {
+  .primary:not(:disabled, [aria-disabled="true"])::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -87,7 +87,7 @@
     color: var(--brand);
     box-shadow: none;
   }
-  .soft:hover:not(:disabled) {
+  .soft:hover:not(:disabled, [aria-disabled="true"]) {
     background: var(--sunken-2);
   }
   .plain {
@@ -96,7 +96,7 @@
     color: var(--text-2);
     box-shadow: none;
   }
-  .plain:hover:not(:disabled) {
+  .plain:hover:not(:disabled, [aria-disabled="true"]) {
     background: var(--sunken);
     color: var(--brand);
   }
@@ -113,16 +113,22 @@
     color: var(--on-signal);
     box-shadow: var(--shadow-action);
   }
-  .dangerStrong:hover:not(:disabled) {
+  .dangerStrong:hover:not(:disabled, [aria-disabled="true"]) {
     background: var(--error);
   }
-  .btn:disabled {
+  .btn:is(:disabled, [aria-disabled="true"]) {
     opacity: 1;
     background: var(--sunken);
     color: var(--disabled-text);
     border-color: transparent;
     box-shadow: none;
+  }
+  .btn:disabled {
     pointer-events: none;
+  }
+  /* It takes the tap, to say why it is off. */
+  .btn[aria-disabled="true"] {
+    cursor: default;
   }
   .isBusy {
     pointer-events: none;
@@ -171,7 +177,7 @@
     .icon.sm {
       width: 36px;
     }
-    .btn:hover:not(:disabled) {
+    .btn:hover:not(:disabled, [aria-disabled="true"]) {
       opacity: 1;
     }
   }

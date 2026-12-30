@@ -5,6 +5,7 @@ import type { Paper, PaperLine, PaperSale } from "../createPaper";
 import { addLine, removeLine, removeSale } from "../paperActions";
 import { PaperLineCells } from "./PaperLineCells";
 import { PaperSelects } from "./PaperSelects";
+import { paperSaleId } from "../paperCheck";
 import styles from "./PaperDialog.module.css";
 
 export interface PaperSaleBoxProps {
@@ -58,7 +59,7 @@ export const PaperSaleBox = ({ paper, sale, problems }: PaperSaleBoxProps): JSX.
     </>
   );
   return (
-    <div class={`${styles.sale} ${sale.isRead ? styles.isRead : ""}`}>
+    <div id={paperSaleId(sale)} class={`${styles.sale} ${sale.isRead ? styles.isRead : ""}`}>
       <div class={styles.row}>
         {first && <PaperLineCells paper={paper} saleId={sale.id} line={first} buttons={isPhone && buttons} />}
         <PaperSelects

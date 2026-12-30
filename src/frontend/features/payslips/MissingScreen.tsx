@@ -21,6 +21,7 @@ import { plainName } from "./plainName";
 import { quickDatum } from "./quickDatum";
 import { useQuickAnswers } from "./useQuickAnswers";
 import { savePayroll } from "./savePayroll";
+import styles from "./Payslips.module.css";
 
 const load = async (month?: string): Promise<PendingRow[]> => {
   const [{ employees }, rows] = await Promise.all([getPeople(), getPending(month)]);
@@ -66,7 +67,7 @@ const Missing = ({ rows, reload }: { rows: PendingRow[]; reload: () => void }): 
       </Notice>
       {groupsOf(rows, ({ ownerId }) => ownerId).map(([ownerId, own]) => (
         <Card key={ownerId} title={own[0]?.ownerName ?? ""}>
-          <div>
+          <div class={styles.data}>
             {own.map((row) => (
               <Line
                 key={row.setting}

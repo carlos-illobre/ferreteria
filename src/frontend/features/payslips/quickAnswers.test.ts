@@ -1,4 +1,4 @@
-// RF-RS-60 RF-RS-62 RF-RS-63 RF-RS-67 RNF-08: a yes or no is answered in its row.
+// RF-RS-60 RF-RS-62 RF-RS-63 RF-RS-73 RNF-08: a yes or no is answered in its row.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HttpError } from "@lib/http/HttpError";
 import { settingIds } from "@modules/payslip/shared/settings";
@@ -34,7 +34,7 @@ afterEach(() => {
 const goBy = (): Promise<unknown> => vi.advanceTimersByTimeAsync(5000);
 
 describe("which data", () => {
-  it("RF-RS-67: a yes or no and a few options; never one that needs an amount, a date or a list", () => {
+  it("RF-RS-73: a yes or no and a few options; never one that needs an amount, a date or a list", () => {
     const quick = settingIds.filter((setting) => quickDatum(setting));
     expect(quick.filter((setting) => !setting.startsWith("choice."))).toEqual([
       ...["collectsMoney", "dressesWindows", "drivesFar", "certificate"],
@@ -45,10 +45,7 @@ describe("which data", () => {
     expect(quickDatum("scale")).toBeNull();
   });
 
-  it("RF-RS-67: long options go under the name", () => {
-    expect(quickDatum("drivesFar")?.isShort).toBe(true);
-    expect(quickDatum("choice.agreementHealthGroup")?.isShort).toBe(true);
-    expect(quickDatum("choice.holidayOff")?.isShort).toBe(false);
+  it("RF-RS-73: what is stored of an answer", () => {
     expect(["true", "false", "thirty"].map(quickContent)).toEqual([true, false, "thirty"]);
   });
 });
@@ -117,7 +114,7 @@ describe("answering", () => {
     expect(api.saveSetting).not.toHaveBeenCalled();
   });
 
-  it("RF-RS-67: another answer in the same row takes its place; in another row, the one before is saved now", async () => {
+  it("RF-RS-73: another answer in the same row takes its place; in another row, the one before is saved now", async () => {
     const { answer, answerTo } = started();
     answer(ask(), yes);
     answer(ask(), no);

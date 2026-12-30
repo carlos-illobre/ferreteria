@@ -24,6 +24,12 @@ interface OpenProps {
   open: OpenReceipt;
 }
 
+const loading = "La hoja todavía se está cargando.";
+const paperStop = (pdf: ReceiptPdf | undefined): string | null => {
+  if (!pdf) return loading;
+  return pdf.pages ? null : "En este dispositivo no se puede imprimir. Descargalo.";
+};
+
 const PaperActions = ({ open, pdf }: OpenProps & { pdf: ReceiptPdf | undefined }): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   const download = (): void => {
@@ -36,12 +42,12 @@ const PaperActions = ({ open, pdf }: OpenProps & { pdf: ReceiptPdf | undefined }
       <Button
         size="lg"
         icon="receipt-text"
-        isDisabled={!pdf?.pages}
+        offWhy={paperStop(pdf)}
         onClick={() => void printPages(pdf?.pages ?? [])}
       >
         Imprimir
       </Button>
-      <Button size="lg" icon="download" isDisabled={!pdf} onClick={download}>
+      <Button size="lg" icon="download" offWhy={pdf ? null : loading} onClick={download}>
         Descargar
       </Button>
     </div>

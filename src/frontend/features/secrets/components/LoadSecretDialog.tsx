@@ -2,13 +2,14 @@
 // the server tests it before keeping it and asks to confirm who acts; if the test fails, it says why and keeps none.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Disclosure, ErrorText, Field, Input, Notice, Overlay } from "@modules/ui-kit/client/ui/index";
+import { Disclosure, ErrorText, Field, FormDialog, Input, Notice } from "@modules/ui-kit/client/ui/index";
 import { secretLooks } from "../secretLooks";
 import { secretCatalog } from "@shared/secrets/secretCatalog";
 import type { SecretShown } from "@shared/secrets/types";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { NewKeySteps } from "./RenewSteps";
-import { TestAndSaveFoot } from "./TestAndSaveFoot";
+import { keyProblems, secretBoxes } from "../secretProblems";
+import { testAndSave } from "../testAndSave";
 import styles from "./SecretDialogs.module.css";
 
 export interface LoadSecretDialogProps {
@@ -77,25 +78,24 @@ export const LoadSecretDialog = (props: LoadSecretDialogProps): JSX.Element => {
   const [value, setValue] = useState("");
   const look = secretLooks[secret.id];
   const isReplacing = secret.state !== "missing";
-  const canSave = value.trim() !== "";
-  const save = (): void => {
-    if (canSave && !isSaving) props.onSave(value.trim());
-  };
+  const save = (): void => (isSaving ? undefined : props.onSave(value.trim()));
   return (
-    <Overlay
+    <FormDialog
       title={`${isReplacing ? "Reemplazar" : "Cargar"} la ${look.what}`}
       icon="key-round"
       isIconDesktopOnly
-      foot={<TestAndSaveFoot {...{ isSaving, canSave }} onSave={save} onClose={props.onClose} />}
+      {...testAndSave(isSaving)}
+      problems={keyProblems(value)}
+      onSave={save}
       width={480}
       onClose={props.onClose}
     >
       <div class={styles.body}>
         <p class={text.body}>{look.use}</p>
         {!isReplacing && <HowToGet repo={props.repo} />}
-        <Field label="La clave" for="secret-value">
+        <Field label="La clave" for={secretBoxes.key}>
           <Input
-            id="secret-value"
+            id={secretBoxes.key}
             value={value}
             isSecret
             hasFocus
@@ -109,6 +109,6 @@ export const LoadSecretDialog = (props: LoadSecretDialogProps): JSX.Element => {
         <Problem refused={refused} hasFailed={props.hasFailed} />
         <Notes isReplacing={isReplacing} isConfirmedAgain={props.isConfirmedAgain} />
       </div>
-    </Overlay>
+    </FormDialog>
   );
 };

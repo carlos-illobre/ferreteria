@@ -1,4 +1,4 @@
-// RF-RS-08 RF-RS-67: what an answer may add, under its row: until when the certificate is in force. It is never compulsory.
+// RF-RS-08 RF-RS-73: what an answer may add, under its row: until when the certificate is in force. It is never compulsory.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { FormBody, FormButton, FormCheck } from "@modules/ui-kit/client/ui/index";
@@ -8,7 +8,6 @@ import { datumBoxId } from "../datumProblems";
 import { fieldKinds } from "../fieldKinds";
 import { wrongTexts } from "../wrongTexts";
 import { DatumField } from "./DatumField";
-import styles from "../Payslips.module.css";
 
 export interface QuickAfterProps {
   field: Asked;
@@ -25,16 +24,14 @@ export const QuickAfter = ({ field, until, onSave }: QuickAfterProps): JSX.Eleme
   ]);
   return (
     <FormCheck problems={problems}>
-      <div class={styles.after}>
-        <FormBody>
-          <DatumField field={field} value={typed} onInput={setTyped} />
-        </FormBody>
-        {typed.trim() !== now && (
-          <FormButton isLineless onSave={() => onSave((read(typed.trim()) as string | undefined) ?? null)}>
-            Guardar
-          </FormButton>
-        )}
-      </div>
+      <FormBody>
+        <DatumField field={field} value={typed} onInput={setTyped} />
+      </FormBody>
+      {typed.trim() !== now && (
+        <FormButton isLineless onSave={() => onSave((read(typed.trim()) as string | undefined) ?? null)}>
+          Guardar
+        </FormButton>
+      )}
     </FormCheck>
   );
 };

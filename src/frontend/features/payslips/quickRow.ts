@@ -1,4 +1,4 @@
-// RF-RS-60 RF-RS-62 RF-RS-67: what the row of a datum answered with a tap shows.
+// RF-RS-60 RF-RS-62 RF-RS-73: what the row of a datum answered with a tap shows.
 import type { SettingState } from "@modules/payslip/shared/settingReader";
 import type { AskedNow, QuickAnswer } from "./createQuickAnswers";
 import { monthWords } from "./monthWords";

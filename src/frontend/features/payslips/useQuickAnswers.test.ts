@@ -1,4 +1,4 @@
-// RF-RS-67 RNF-08: the answers of a screen's rows, when the person leaves it.
+// RF-RS-73 RNF-08: the answers of a screen's rows, when the person leaves it.
 import { h, render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -22,7 +22,7 @@ const ask: AskedNow = {
   ...{ content: null, until: null, version: null },
 };
 
-it("RF-RS-67: leaving the screen saves what waits, once, and reads the screen as it is now", async () => {
+it("RF-RS-73: leaving the screen saves what waits, once, and reads the screen as it is now", async () => {
   const reloads = [vi.fn(), vi.fn()] as const;
   let answers: QuickAnswers | undefined;
   const Screen = ({ reload }: { reload: () => void }): null => {

@@ -1,4 +1,4 @@
-// RF-RS-67 RNF-08 ADR-0027 §3: the answers given in the rows: each shows at once and is saved when its «Deshacer» goes by. One notice at a time: the
+// RF-RS-73 RNF-08 ADR-0027 §3: the answers given in the rows: each shows at once and is saved when its «Deshacer» goes by. One notice at a time: the
 // next answer saves the one before.
 import { signal, type Signal } from "@preact/signals";
 import type { SaveSetting } from "@shared/payslips/types";

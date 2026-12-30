@@ -28,8 +28,8 @@ export interface Receive {
   warnings: ReadonlySignal<number>;
   // Loaded by hand (RF-GE-08, RF-GE-09): no photo, the lines picked with the finder.
   isManual: Signal<boolean>;
-  // Confirmed with a supplier and at least one line.
-  canConfirm: ReadonlySignal<boolean>;
+  // Why it cannot be confirmed yet: with a supplier and at least one line, null.
+  confirmStop: ReadonlySignal<string | null>;
   // The device's catalog (ADR-0029).
   products: Signal<Product[]>;
   isShooting: Signal<boolean>;
@@ -60,7 +60,10 @@ export const createReceive = ({ data, paper, products }: ReceiveSources): Receiv
     ...{ supplier, order },
     warnings: computed(() => lines.value.filter((line) => lineCheck(line, order.value) !== "ok").length),
     isManual: signal(false),
-    canConfirm: computed(() => Boolean(supplier.value) && lines.value.length > 0),
+    confirmStop: computed(() => {
+      if (!supplier.value) return "Primero elegí el proveedor.";
+      return lines.value.length > 0 ? null : "Primero agregá lo que llegó.";
+    }),
     isShooting: signal(false),
     isPhoneAsked: signal(false),
     grab: signal(null),

@@ -1,10 +1,10 @@
 // CU-10 RF-VE-08
 import type { JSX } from "preact";
-import { Button, Overlay, OverlayFoot, Stack } from "@modules/ui-kit/client/ui/index";
+import { FormDialog, Stack } from "@modules/ui-kit/client/ui/index";
 import { ReasonPicker } from "@domain/ReasonPicker/ReasonPicker";
 import type { DaySale } from "@shared/sales/types";
 import type { Picked, ReasonKind } from "../createSales";
-import { useReason } from "../useReason";
+import { reasonIds, useReason } from "../useReason";
 import { useSales } from "../useSales";
 import { saleReasons } from "../saleReasons";
 import { MoneyBackNotice } from "./MoneyBackNotice";
@@ -19,8 +19,18 @@ export interface ReasonDialogProps {
 }
 
 const words = {
-  void: { title: "Anular la venta", icon: "ban", note: "Todo lo vendido vuelve al stock" },
-  return: { title: "Devolver productos", icon: "undo-2", note: "Lo devuelto vuelve al stock" },
+  void: {
+    title: "Anular la venta",
+    icon: "ban",
+    note: "Todo lo vendido vuelve al stock",
+    saveText: "Anular la venta",
+  },
+  return: {
+    title: "Devolver productos",
+    icon: "undo-2",
+    note: "Lo devuelto vuelve al stock",
+    saveText: "Registrar la devolución",
+  },
 } as const;
 
 // RF-VE-08: void the whole sale or return some of its products, always with a reason; the stock comes
@@ -28,35 +38,32 @@ const words = {
 export const ReasonDialog = ({ kind, sale, picked }: ReasonDialogProps): JSX.Element => {
   const { layer } = useSales();
   const state = useReason(kind, sale, picked);
-  const foot = (
-    <OverlayFoot back={{ label: "Volver", onClick: () => (layer.value = { kind: "sale", saleId: sale.id }) }}>
-      <Button
-        data-shortcut="window.main"
-        variant="dangerStrong"
-        isDisabled={!state.isReady}
-        onClick={state.confirm}
-      >
-        {kind === "void" ? "Anular la venta" : "Registrar la devolución"}
-      </Button>
-    </OverlayFoot>
-  );
+  const { title, icon, note, saveText } = words[kind];
   return (
-    <Overlay {...words[kind]} foot={foot} onClose={() => (layer.value = null)}>
+    <FormDialog
+      {...{ title, icon, saveText }}
+      // What is given back is still being worked out.
+      saveLook={{ variant: "dangerStrong", isBusy: state.money.isLoading }}
+      back={{ label: "Volver", onClick: () => (layer.value = { kind: "sale", saleId: sale.id }) }}
+      problems={state.problems}
+      onSave={state.confirm}
+      onClose={() => (layer.value = null)}
+    >
       <Stack>
         {kind === "return" && <ReturnItems items={sale.items} back={state.back} onStep={state.step} />}
         <ReasonPicker
           reasons={saleReasons}
           reason={state.reason}
           other={state.other}
-          otherId="sale-why"
+          otherId={reasonIds.why}
           otherLabel="¿Cuál?"
           otherPlaceholder="Escribí el motivo"
           onPick={state.setReason}
           onOther={state.setOther}
         />
         <MoneyBackNotice money={state.money} />
-        <p class={`${styles.note} ${text.quiet}`}>{`${words[kind].note} y queda anotado en Actividad.`}</p>
+        <p class={`${styles.note} ${text.quiet}`}>{`${note} y queda anotado en Actividad.`}</p>
       </Stack>
-    </Overlay>
+    </FormDialog>
   );
 };

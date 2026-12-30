@@ -9,6 +9,8 @@ import { PayForm } from "./PayForm";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./PaySide.module.css";
 
+export const nothingOwed = "No debe nada.";
+
 type CardProps = ComponentProps<typeof Card>;
 
 export const PayButton = ({
@@ -26,7 +28,7 @@ export const PayButton = ({
       size="lg"
       isBlock
       icon={hasIcon ? "hand-coins" : undefined}
-      isDisabled={!store.debt.value}
+      offWhy={store.debt.value ? null : nothingOwed}
       data-shortcut={shortcut}
       onClick={store.pay}
     >

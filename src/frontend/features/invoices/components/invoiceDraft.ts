@@ -1,4 +1,5 @@
 // CU-15 RF-CO-04: the invoice being reviewed after its photo is read.
+import type { FormProblem } from "@modules/ui-kit/client/ui/FormCheck/formProblems";
 import type { AddInvoice } from "@shared/invoices/types";
 import type { ReadInvoice } from "../api";
 
@@ -52,6 +53,11 @@ export const blankDraft = (today: string): InvoiceDraft => ({
   paidDate: today,
 });
 
-// Saved with its supplier, number and total (by hand they are typed).
-export const isDraftReady = (draft: InvoiceDraft): boolean =>
-  Boolean(draft.supplier && draft.number.trim() && (draft.total ?? 0) > 0);
+// RF-GE-14: saved with its supplier, number and total (by hand they are typed).
+export const invoiceIds = { supplier: "invoice-supplier", number: "invoice-number", total: "invoice-total" };
+
+export const draftProblems = (draft: InvoiceDraft): FormProblem[] => [
+  ...(draft.supplier ? [] : [{ id: invoiceIds.supplier, name: "el proveedor" }]),
+  ...(draft.number.trim() ? [] : [{ id: invoiceIds.number, name: "el número" }]),
+  ...((draft.total ?? 0) > 0 ? [] : [{ id: invoiceIds.total, name: "el total" }]),
+];

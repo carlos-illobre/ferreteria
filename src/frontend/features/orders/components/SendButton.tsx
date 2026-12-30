@@ -14,7 +14,7 @@ export const SendButton = (): JSX.Element => {
       isBlock
       data-shortcut="order.main"
       isBusy={useAfterDelay(order.isSending.value)}
-      isDisabled={!order.order.value.lines.length}
+      offWhy={order.order.value.lines.length ? null : "El pedido no tiene productos."}
       onClick={order.markSent}
     >
       Marcar como enviado

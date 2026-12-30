@@ -5,6 +5,7 @@ import { Field, Stepper } from "@modules/ui-kit/client/ui/index";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { DaySaleItem } from "@shared/sales/types";
 import text from "@modules/ui-kit/client/theme/text.module.css";
+import { reasonIds } from "../useReason";
 import styles from "./ReturnItems.module.css";
 
 export interface ReturnItemsProps {
@@ -16,8 +17,8 @@ export interface ReturnItemsProps {
 
 // What the customer gives back, product by product.
 export const ReturnItems = ({ items, back, onStep }: ReturnItemsProps): JSX.Element => (
-  <Field label="Qué devuelve">
-    <div class={styles.list}>
+  <Field label="Qué devuelve" for={reasonIds.items}>
+    <div id={reasonIds.items} class={styles.list}>
       {items.map((item, index) => (
         <div key={item.name} class={styles.row}>
           <span class={text.grow}>

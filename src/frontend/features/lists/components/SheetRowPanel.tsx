@@ -41,7 +41,7 @@ const Foot = ({ product }: { product: CatalogRow }): JSX.Element => {
   return (
     <>
       {canDo("sell.charge") && (
-        <AddToSaleButton productId={product.id} isDisabled={product.status === "notForSale"} />
+        <AddToSaleButton productId={product.id} isNotForSale={product.status === "notForSale"} />
       )}
       {canDo("products.view") && (
         <Button

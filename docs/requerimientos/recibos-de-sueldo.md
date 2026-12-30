@@ -140,7 +140,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   cuántas quedan; cada una se abre, se completa y sale de la lista. Quien no puede completarla la ve sin poder tocarla.
 - **RF-RS-62** `[SI]` **Lo que viene de fábrica dice «Propuesto, sin confirmar»** hasta que el contador lo confirma o lo
   cambia. Con algo necesario sin confirmar, el borrador se calcula y **ningún recibo se aprueba**.
-- **RF-RS-67** `[SI]` **Un sí o no se contesta en su renglón,** sin ventana, en «Lo que falta completar», el empleado y el comercio; también una de
+- **RF-RS-73** `[SI]` **Un sí o no se contesta en su renglón** (RF-GE-17) en «Lo que falta completar», el empleado y el comercio; también una de
   pocas opciones. Se guarda al tocar, con «Deshacer», y el renglón queda con la respuesta y «Vale desde diciembre de 2026»; tocar eso
   permite elegir otro mes (RF-RS-63). Si un «Sí» lleva otro dato, se abre debajo: hasta cuándo vale el certificado MiPyME. Lo propuesto
   se confirma ahí mismo. Lo que pide un importe, una fecha o varios datos sigue en su ventana.

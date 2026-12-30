@@ -1,4 +1,4 @@
-// RF-RS-67: the answers of a screen's rows; leaving it, what waits for its «Deshacer» is saved.
+// RF-RS-73: the answers of a screen's rows; leaving it, what waits for its «Deshacer» is saved.
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import { createQuickAnswers, type QuickAnswers } from "./createQuickAnswers";
 

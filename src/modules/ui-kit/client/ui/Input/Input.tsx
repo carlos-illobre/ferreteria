@@ -1,6 +1,7 @@
 // A text input.
 import type { ComponentChildren, JSX, RefObject } from "preact";
-import { useRef } from "preact/hooks";
+import { useContext, useRef } from "preact/hooks";
+import { FormContext } from "../FormCheck/FormContext";
 import { useBoxProblem } from "../FormCheck/useBoxProblem";
 import { useAutoFocus } from "../useAutoFocus/useAutoFocus";
 import styles from "./Input.module.css";
@@ -132,9 +133,19 @@ const formOf = ({ rows = 1, affix, suffix }: InputProps) => {
   return affix === undefined && suffix === undefined ? Line : Group;
 };
 
+// Enter is the main button: with something missing or wrong, it says it (RF-GE-14).
+const useEnter = (onEnter: (() => void) | undefined): Pick<InputProps, "onEnter"> => {
+  const form = useContext(FormContext);
+  if (!onEnter) return {};
+  return { onEnter: () => (form?.problems.length ? form.try() : onEnter()) };
+};
+
 // In a form that is checked, its problem marks it and is read with it.
 export const Input = (props: InputProps): JSX.Element => {
   const problem = useBoxProblem(props.id);
+  const enter = useEnter(props.onEnter);
   const Form = formOf(props);
-  return <Form {...props} isInvalid={props.isInvalid || problem !== null} problemId={problem?.id} />;
+  return (
+    <Form {...props} {...enter} isInvalid={props.isInvalid || problem !== null} problemId={problem?.id} />
+  );
 };

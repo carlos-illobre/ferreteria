@@ -24,9 +24,9 @@ export const HeadActionsSample = (): JSX.Element => {
       view={{ view, setView }}
       actions={[
         {
-          label: "Cambiar las categorías",
+          label: "Actualizar las categorías",
           icon: "tags",
-          help: "Abre Administración para agregar o cambiar las categorías de costos fijos.",
+          help: "Abre Administración para agregar o actualizar las categorías de costos fijos.",
           onClick: noop,
         },
       ]}

@@ -68,19 +68,6 @@
     align-items: center;
     padding: var(--s4) var(--s5);
   }
-  .missing + .missing {
-    border-top: 1px solid var(--rule);
-  }
-  .isStacked {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .after {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: var(--s3);
-  }
   .logo {
     width: 96px;
     height: 96px;
@@ -136,9 +123,6 @@
   }
   :global([data-private]) .sheet {
     filter: blur(10px);
-  }
-  .missing:first-child {
-    padding-top: var(--card-body-top, var(--s4));
   }
   @media (min-width: 900px) {
     .page {

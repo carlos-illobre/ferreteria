@@ -21,6 +21,9 @@ const Note = (): JSX.Element => {
   return <span class={`${text.quiet} ${text.grow}`}>{note}</span>;
 };
 
+// RF-GE-14: why a button can do nothing yet.
+const stops = { save: "No hay cambios para guardar.", discard: "No hay cambios para descartar." };
+
 // A new role: leave it or make it.
 const NewFoot = (): JSX.Element => {
   const store = useRoles();
@@ -62,13 +65,13 @@ const PhoneFoot = ({ role }: { role: Role }): JSX.Element => {
         icon="rotate-ccw"
         label="Descartar los cambios"
         class={styles.apart}
-        isDisabled={!isDirty}
+        offWhy={isDirty ? null : stops.discard}
         hasChanges={isDirty}
         onDiscard={store.discard}
       />
       <Button
         variant="primary"
-        isDisabled={!isDirty}
+        offWhy={isDirty ? null : stops.save}
         isBusy={store.isSaving.value}
         class={styles.grow}
         onClick={() => void store.save()}
@@ -92,7 +95,7 @@ const DesktopFoot = ({ role }: { role: Role }): JSX.Element => {
       <Note />
       <DiscardButton
         variant="plain"
-        isDisabled={!isDirty}
+        offWhy={isDirty ? null : stops.discard}
         data-shortcut="roles.discard"
         hasChanges={isDirty}
         onDiscard={store.discard}
@@ -101,7 +104,7 @@ const DesktopFoot = ({ role }: { role: Role }): JSX.Element => {
       </DiscardButton>
       <Button
         variant="primary"
-        isDisabled={!isDirty}
+        offWhy={isDirty ? null : stops.save}
         isBusy={store.isSaving.value}
         data-shortcut="roles.save"
         onClick={() => void store.save()}

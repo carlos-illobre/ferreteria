@@ -61,7 +61,7 @@ test("RF-IN-06, RF-IN-08: desde Inventario, la ubicación queda guardada y la ba
 }) => {
   await signedIn(page, "/count");
   await page.getByText("Contados hoy").waitFor();
-  await page.getByRole("button", { name: "Cambiar la ubicación y el mínimo" }).click();
+  await page.getByRole("button", { name: "Actualizar la ubicación y el mínimo" }).click();
   await page.getByLabel("Dónde está en el local").fill("Pasillo 7");
   const isPlaced = page.waitForResponse(
     (response) => response.url().endsWith("/api/product/place") && response.ok(),

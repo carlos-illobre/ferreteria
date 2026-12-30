@@ -112,7 +112,7 @@ test.describe("the business", () => {
 
   test("default", ({ page }) => shot(page, "payslips-business"));
 
-  // RF-RS-08 RF-RS-67: answered in its row, what a «Sí» adds under it, and the long options under their name.
+  // RF-RS-08 RF-RS-73: answered in its row, what a «Sí» adds under it, and the long options under their name.
   test("a yes or no in its row", async ({ page }) => {
     const certificate = page.getByRole("radiogroup", { name: "Certificado MiPyME" });
     await certificate.scrollIntoViewIfNeeded();

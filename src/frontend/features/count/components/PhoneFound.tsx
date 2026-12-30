@@ -6,6 +6,7 @@ import text from "@modules/ui-kit/client/theme/text.module.css";
 import { canDo } from "@domain/Access/canDo";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { Product } from "@shared/sell/types";
+import type { StockPlace } from "@shared/catalog/types";
 import { useCount } from "../useCount";
 import { CountNotice } from "./CountNotice";
 import { FoundHead } from "./FoundHead";
@@ -16,7 +17,24 @@ import card from "./countCard.module.css";
 import found from "./Found.module.css";
 import styles from "./CountPhone.module.css";
 
-// Where it is and its minimum in one line, with «Cambiar» («Cambiar productos»).
+const isPlaced = (place: StockPlace | undefined): boolean =>
+  Boolean(place && (place.location || place.minStock !== null));
+
+const PlaceButton = ({ isEmpty }: { isEmpty: boolean }): JSX.Element => {
+  const count = useCount();
+  return (
+    <Button
+      variant="plain"
+      size="sm"
+      icon={isEmpty ? "plus" : "pencil"}
+      onClick={() => (count.isPlacing.value = true)}
+    >
+      {isEmpty ? "Agregar" : "Actualizar"}
+    </Button>
+  );
+};
+
+// Where it is and its minimum in one line, and the button to add or update them («Cambiar productos»).
 const Place = ({ product }: { product: Product }): JSX.Element => {
   const count = useCount();
   const place = count.places.value[product.id];
@@ -26,11 +44,7 @@ const Place = ({ product }: { product: Product }): JSX.Element => {
         <Icon name="map-pin" size="s" />
         {` ${place?.location ?? "Sin ubicación"} · ${minText(product, place)}`}
       </span>
-      {canDo("products.edit") && (
-        <Button variant="plain" size="sm" icon="pencil" onClick={() => (count.isPlacing.value = true)}>
-          Cambiar
-        </Button>
-      )}
+      {canDo("products.edit") && <PlaceButton isEmpty={!isPlaced(place)} />}
     </>
   );
 };

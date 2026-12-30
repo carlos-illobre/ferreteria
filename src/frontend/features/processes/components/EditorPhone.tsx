@@ -5,6 +5,8 @@
 import { createPortal, type JSX } from "preact";
 import { Button, Icon, type IconName, Menu, showToast } from "@modules/ui-kit/client/ui/index";
 import { fileRefusalText } from "../fileRefusalText";
+import { saidOff } from "@modules/ui-kit/client/ui/Button/saidOff";
+import { editorStops } from "./editorStops";
 import { useProcesses } from "../useProcesses";
 import { useBringFile } from "./BringFile";
 import { downloadItems } from "./DownloadMenu";
@@ -29,13 +31,13 @@ const Top = (): JSX.Element => {
         isIcon
         icon="undo-2"
         label="Deshacer"
-        isDisabled={!store.canUndo.value}
+        offWhy={store.canUndo.value ? null : editorStops.undo}
         onClick={() => store.canvas.current?.undo()}
       />
       <Button
         variant="primary"
         size="sm"
-        isDisabled={!store.isDirty.value}
+        offWhy={store.isDirty.value ? null : editorStops.save}
         isBusy={store.isSaving.value}
         onClick={() => void store.save()}
       >
@@ -48,12 +50,12 @@ const Top = (): JSX.Element => {
 interface FootButtonProps {
   icon: IconName;
   label: string;
-  isDisabled?: boolean;
+  offWhy?: string | null;
   onClick: () => void;
 }
 
-const FootButton = ({ icon, label, isDisabled, onClick }: FootButtonProps): JSX.Element => (
-  <button type="button" class={styles.footButton} disabled={isDisabled} onClick={onClick}>
+const FootButton = ({ icon, label, offWhy, onClick }: FootButtonProps): JSX.Element => (
+  <button type="button" class={styles.footButton} {...(offWhy ? saidOff(offWhy) : { onClick })}>
     <Icon name={icon} />
     {label}
   </button>
@@ -75,7 +77,7 @@ const Foot = (): JSX.Element => {
       <FootButton
         icon="redo-2"
         label="Rehacer"
-        isDisabled={!store.canRedo.value}
+        offWhy={store.canRedo.value ? null : editorStops.redo}
         onClick={() => canvas.current?.redo()}
       />
       <FootButton icon="maximize" label="Ver todo" onClick={() => canvas.current?.fit()} />

@@ -58,7 +58,7 @@ const yes = new Set(["Certificado MiPyME"]);
 
 const unanswered = (page: Page): Locator =>
   page.locator('[role="radiogroup"]:not(:has([aria-checked="true"]))');
-// RF-RS-67: a yes or no is answered in its row, and leaves the list once its «Deshacer» goes by.
+// RF-RS-73: a yes or no is answered in its row, and leaves the list once its «Deshacer» goes by.
 const answerRow = async (page: Page): Promise<void> => {
   const row = unanswered(page).first();
   const isYes = yes.has(String(await row.getAttribute("aria-label")));

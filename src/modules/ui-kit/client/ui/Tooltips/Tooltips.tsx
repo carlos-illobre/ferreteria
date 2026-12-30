@@ -22,6 +22,13 @@ document.addEventListener("mouseover", (event) => {
   if (el) timer = window.setTimeout(() => (anchor.value = el), 250);
 });
 document.addEventListener("mousedown", hide, true);
+// RF-GE-14: a button that is off says why at once when it is tapped, with a finger or the keyboard too.
+document.addEventListener("click", (event) => {
+  const off = (event.target as Element).closest<HTMLElement>('[aria-disabled="true"][data-tip]');
+  if (!off) return;
+  hide();
+  anchor.value = off;
+});
 
 // Below the anchor and inside the window; data-tip-side="right" puts it to the right (collapsed menu).
 const place = (el: HTMLElement, tip: HTMLElement): void => {

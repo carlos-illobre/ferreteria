@@ -4,6 +4,7 @@
 import type { JSX } from "preact";
 import { Button, Card, Fill, Help, useScreenTitle } from "@modules/ui-kit/client/ui/index";
 import { fileRefusalText } from "../fileRefusalText";
+import { editorStops } from "./editorStops";
 import { useProcesses } from "../useProcesses";
 import { AddRail } from "./AddElements";
 import { BringFileButton } from "./BringFile";
@@ -40,7 +41,7 @@ const History = (): JSX.Element => {
         variant="plain"
         size="sm"
         icon="undo-2"
-        isDisabled={!store.canUndo.value}
+        offWhy={store.canUndo.value ? null : editorStops.undo}
         onClick={() => canvas.current?.undo()}
       >
         Deshacer
@@ -49,7 +50,7 @@ const History = (): JSX.Element => {
         variant="plain"
         size="sm"
         icon="redo-2"
-        isDisabled={!store.canRedo.value}
+        offWhy={store.canRedo.value ? null : editorStops.redo}
         onClick={() => canvas.current?.redo()}
       >
         Rehacer
@@ -81,7 +82,7 @@ const Bar = (): JSX.Element => {
         variant="primary"
         icon="save"
         data-shortcut="processes.main"
-        isDisabled={!store.isDirty.value}
+        offWhy={store.isDirty.value ? null : editorStops.save}
         isBusy={store.isSaving.value}
         onClick={() => void store.save()}
       >

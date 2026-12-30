@@ -1,6 +1,7 @@
 // The public API of ui-kit/client/ui: import components from "@modules/ui-kit/client/ui/index" only.
 export { ActionBar } from "./ActionBar/ActionBar";
 export { ActionBarSlot } from "./ActionBar/ActionBarSlot";
+export { AnswerRow, type AnswerRowProps } from "./AnswerRow/AnswerRow";
 export { Amount } from "./Amount/Amount";
 export { Avatar } from "./Avatar/Avatar";
 export { Banner } from "./Banner/Banner";

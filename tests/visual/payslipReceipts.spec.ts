@@ -44,7 +44,7 @@ test("to review, a line corrected, and approved", async ({ page }) => {
 
 test("the accountant's amount, and data missing", async ({ page }) => {
   await openShown(page, "/employee/bruno", { ready: "Sus datos" });
-  // RF-RS-67: in its row; it is saved once its «Deshacer» goes by.
+  // RF-RS-73: in its row; it is saved once its «Deshacer» goes by.
   const far = page.getByRole("radiogroup", { name: "Hace viajes largos, como chofer o ayudante" });
   await far.getByRole("radio", { name: "Sí" }).click();
   await page.getByText("«Hace viajes largos, como chofer o ayudante»: Sí").waitFor({ state: "hidden" });

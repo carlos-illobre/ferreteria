@@ -119,6 +119,9 @@ params ≤ 3 (use one props object) · no `any` · no non-null `!` · explicit r
 ## Components
 - Props in, events out. No data fetching, no mocks, no business rules inside the kit's pieces.
 - Texts come from props; the kit's pieces may default to Spanish (`closeLabel = "Cerrar"`).
+- A window with a form is the kit's `FormDialog` (`problems`: what is missing or wrong, by its box's id), or `FormCheck` with `FormButton`: never
+  a main button that is off (RF-GE-14). Any other button that can do nothing now takes `offWhy`, the reason, which it shows; `isDisabled` is
+  only for while something is on its way. A question that one tap answers is an `AnswerRow` (RF-GE-17), never a window.
 - State: local `useSignal`/`useComputed`; lift to the screen only when two children need it.
 - Desktop and phone share the component (ADR-0009). Layout differences: CSS media query at the
   token breakpoint. Interaction differences (dialog vs sheet, sidebar vs bottom bar): `useViewport()`.
@@ -524,6 +527,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Atajo / Su tecla / La tecla de fábrica / Sin tecla | shortcut (`data-shortcut="sell.charge"`) / `keys` / `keyTable` (`domain/Shortcuts`) / `keys: null` |
 | Los atajos de una persona / Uno que cambió / Los que puede usar | `Shortcuts` (`user_shortcut`) / `Choice` / `myKeyTable` |
 | Cambiarlas de lugar / Volver a como viene / Esperando la tecla nueva | `swapKeys` / `reset`, `resetAll` / `waiting` (`captureKey`) |
+| Lo que falta o está mal en un formulario / Por qué un botón está apagado / Un sí o no en su renglón | `FormProblem` (`problems`) / `offWhy` / `AnswerRow` (`yesNo`) |
 | El botón principal de una ventana / Solo lleva el cursor al botón | `data-shortcut="window.main"` / `isToButton`, `data-shortcut-ask` |
 | Recibo de sueldo | payslip (`src/modules/payslip`) |
 | Remunerativo / No remunerativo / Descuento / Contribución (del comercio) | `taxable` / `nonTaxable` / `deduction` / `employer` (`LineKind`) |

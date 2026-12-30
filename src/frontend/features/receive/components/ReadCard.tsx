@@ -78,7 +78,7 @@ const Verify = (): JSX.Element => {
           size="lg"
           icon="package-check"
           data-shortcut="receive.main"
-          isDisabled={!receive.canConfirm.value}
+          offWhy={receive.confirmStop.value}
           onClick={() => receive.confirm(navigate)}
         >
           Confirmar y sumar al stock

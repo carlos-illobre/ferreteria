@@ -116,7 +116,7 @@ test.describe("Procesos sin cada permiso", () => {
     await page.getByRole("button", { name: /^Recepción de mercadería/ }).click();
     await page.locator(".bpmnShape").first().waitFor();
     await expect(page.getByRole("button", { name: "Bajar" })).toBeVisible();
-    for (const name of ["Nuevo diagrama", "Editar", "Cambiar nombre", "Borrar"])
+    for (const name of ["Nuevo diagrama", "Editar", "Actualizar los datos", "Borrar"])
       await expect(page.getByRole("button", { name, exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: "Versiones" }).click();
     await expect(page.getByRole("button", { name: "Volver a esta versión" })).toHaveCount(0);

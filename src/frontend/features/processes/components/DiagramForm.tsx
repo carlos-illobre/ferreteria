@@ -1,17 +1,9 @@
-// CU-22 RF-PN-01 RF-PN-13: «Nuevo diagrama» and «Cambiar nombre»: the name (up to 80 letters, not repeated) and, if
+// CU-22 RF-PN-01 RF-PN-13: «Nuevo diagrama» and «Actualizar los datos»: the name (up to 80 letters, not repeated) and, if
 // wanted, what it is about (up to 300). Changing them leaves the drawing as it is.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { diagramDescriptionMax, diagramNameMax, shownText } from "@modules/bpmn/shared/diagramSchemas";
-import {
-  Button,
-  ErrorText,
-  Field,
-  Input,
-  Overlay,
-  OverlayFoot,
-  Stack,
-} from "@modules/ui-kit/client/ui/index";
+import { ErrorText, Field, FormDialog, Input, Stack } from "@modules/ui-kit/client/ui/index";
 import type { NewDiagram } from "@shared/processes/types";
 import type { ProcessesStore } from "../ProcessesContext";
 import { useProcesses } from "../useProcesses";
@@ -22,7 +14,7 @@ const words = {
     subtitle: "Se abre con el evento de inicio, listo para dibujar",
     send: "Crear el diagrama",
   },
-  rename: { title: "Cambiar nombre", subtitle: "El dibujo no cambia", send: "Guardar" },
+  rename: { title: "Actualizar los datos", subtitle: "El dibujo no cambia", send: "Guardar" },
 } as const;
 
 const NameField = ({
@@ -37,8 +29,9 @@ const NameField = ({
   const store = useProcesses();
   const problem = store.nameProblem.value;
   return (
-    <Field label="Nombre">
+    <Field label="Nombre" for="diagram-name">
       <Input
+        id="diagram-name"
         value={value}
         label="Nombre"
         placeholder="Por ejemplo, Venta en el mostrador"
@@ -94,28 +87,17 @@ const Form = ({ isNew }: { isNew: boolean }): JSX.Element => {
   const said = words[isNew ? "new" : "rename"];
   const trimmed = { name: draft.name.trim(), description: draft.description.trim() };
   const send = (): void => void (isNew ? store.create(trimmed) : store.rename(trimmed));
-  const foot = (
-    <OverlayFoot back={{ onClick: () => closeForm(store) }}>
-      <Button
-        data-shortcut="window.main"
-        variant="primary"
-        icon="check"
-        isDisabled={!trimmed.name}
-        isBusy={store.isSaving.value}
-        onClick={send}
-      >
-        {said.send}
-      </Button>
-    </OverlayFoot>
-  );
   return (
-    <Overlay
+    <FormDialog
       title={said.title}
       subtitle={said.subtitle}
       icon="workflow"
       isIconDesktopOnly
-      foot={foot}
       width={480}
+      saveText={said.send}
+      saveLook={{ variant: "primary", icon: "check", isBusy: store.isSaving.value }}
+      problems={trimmed.name ? [] : [{ id: "diagram-name", name: "el nombre" }]}
+      onSave={send}
       onClose={() => closeForm(store)}
     >
       <Stack>
@@ -125,7 +107,7 @@ const Form = ({ isNew }: { isNew: boolean }): JSX.Element => {
           onInput={(description) => setDraft({ ...draft, description })}
         />
       </Stack>
-    </Overlay>
+    </FormDialog>
   );
 };
 
