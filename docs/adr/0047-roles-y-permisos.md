@@ -254,7 +254,8 @@
      `session.confirmed_until` (instante) tiene que ser futura. Sin ella, `allow` deja esos permisos fuera de
      `c.var.permissions` y responde 403 `confirm_needed` cuando la ruta o la operación pide uno de ellos (también
      dentro de `allow.anyOf`, solo cuando el caso concreto lo usa, como quitar una cuenta con rol fijo o dar
-     Administrador); quien hace lo mismo con permisos comunes no confirma nada. `c.var.heldPermissions` los incluye, solo
+     Administrador). Lo que solo quita poder, como terminar el QR que vincula un celular (ADR-0063 §1), pide el permiso y no la prueba
+     (`allow.withoutConfirming`): si venció, el QR seguiría vivo. Quien hace lo mismo con permisos comunes no confirma nada. `c.var.heldPermissions` los incluye, solo
      para saber qué puede conocer la persona (ADR-0052 §1), nunca para dejar pasar una acción. Esa respuesta libera la
      `Idempotency-Key`: no se hizo nada. La pantalla hace la confirmación y repite el pedido, como con la sesión
      vencida (ADR-0031 §6): `lib/http` lo pide con `httpSettings.confirmAgain`, sin que cada pantalla lo maneje.

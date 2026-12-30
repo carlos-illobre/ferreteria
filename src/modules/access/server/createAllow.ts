@@ -3,7 +3,8 @@
 // permissions from the database on every request (RF-US-24), leaves them in c.var.permissions (and all they hold in
 // c.var.heldPermissions) and refuses with 403 no_permission. An id the catalogue lacks throws when the route is declared, so a typo never starts.
 // isAllowGuard lets the host's route test check that every route starts with one, and guardIds which permissions it
-// names. An action uses a permission marked confirm only once the session proved who acts (confirmGate.ts). The one
+// names. An action uses a permission marked confirm only once the session proved who acts (confirmGate.ts), but for
+// allow.withoutConfirming(id). The one
 // that let the request through goes to the setup's onPermissionUsed (allow.signedIn: anyoneSignedIn).
 import type { Context, MiddlewareHandler } from "hono";
 import { createMiddleware } from "hono/factory";
@@ -34,6 +35,8 @@ export interface Allow<E extends AccessEnv> {
   (id: PermissionId): MiddlewareHandler<E>;
   anyOf: (...ids: PermissionId[]) => MiddlewareHandler<E>;
   signedIn: MiddlewareHandler<E>;
+  // For an action that only takes power away: the permission held is enough, also if it asks to confirm.
+  withoutConfirming: (id: PermissionId) => MiddlewareHandler<E>;
 }
 
 export interface AllowKit<E extends AccessEnv> {
@@ -67,12 +70,15 @@ const usedOf = (refused: Refused, ids: readonly PermissionId[]): PermissionId =>
 export const createAllow = <E extends AccessEnv>(options: AllowOptions<E>): AllowKit<E> => {
   const { setup, dbOf, userIdOf, isConfirmedOf } = options;
   const guards = new WeakMap<object, readonly PermissionId[]>();
-  const guard = (ids: readonly PermissionId[]): MiddlewareHandler<E> => {
+  const guard = (
+    ids: readonly PermissionId[],
+    isConfirmed: (c: Context<E>) => boolean = isConfirmedOf,
+  ): MiddlewareHandler<E> => {
     const unknown = ids.find((id) => !setup.catalog.closure.has(id));
     if (unknown !== undefined) throw new Error(`Route guard names unknown permission ${unknown}.`);
     const handler = createMiddleware<E>(async (c, next) => {
       const held = await permissionsOf(dbOf(c), userIdOf(c), setup);
-      const pending = pendingOf(c, { held, catalog: setup.catalog, isConfirmed: isConfirmedOf(c) });
+      const pending = pendingOf(c, { held, catalog: setup.catalog, isConfirmed: isConfirmed(c) });
       const usable = new Set([...held].filter((id) => !pending.has(id)));
       c.set("permissions", usable);
       c.set("heldPermissions", held);
@@ -88,6 +94,7 @@ export const createAllow = <E extends AccessEnv>(options: AllowOptions<E>): Allo
   const allow = Object.assign((id: PermissionId) => guard([id]), {
     anyOf: (...ids: PermissionId[]) => guard(ids),
     signedIn: guard([]),
+    withoutConfirming: (id: PermissionId) => guard([id], () => true),
   });
   const guardIds = (handler: unknown): readonly PermissionId[] | undefined =>
     typeof handler === "function" ? guards.get(handler) : undefined;

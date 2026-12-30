@@ -108,7 +108,7 @@ export const newPhoneQr = async (employeeId: string): Promise<QrDrawing> => {
   const { code } = await http.post<PhoneCode>("/api/payslips/phone/new", { employeeId });
   return qrPath(phoneLink.of(new URL(import.meta.env.BASE_URL, location.origin).href, code));
 };
-// Its window was closed: the QR ends with it. Sent once and without asking to confirm: if it does not arrive, the QR ends by itself in 2 minutes.
+// Its window was closed: the QR ends with it. Sent once: if it does not arrive, the QR ends by itself in 2 minutes.
 export const endPhoneQr = (employeeId: string): void => {
   ending = http.postLasting("/api/payslips/phone/close", { employeeId }).catch(() => undefined);
 };

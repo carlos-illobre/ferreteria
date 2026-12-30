@@ -87,6 +87,24 @@ describe("linking a phone", () => {
     await linkedPhone(payroll);
   });
 
+  it.each(["unread", "read"])(
+    "RF-RS-67: with the confirmation lapsed, closing ends an %s QR too",
+    async (state) => {
+      const payroll = await payrollApp();
+      const { employeeId } = payroll;
+      const code = await newCode(payroll);
+      const ask = state === "read" ? await readCode(payroll, code) : null;
+      await payroll.become(everyPayroll, { isConfirmed: false });
+      expect((await postTo(payroll, "phone/close", { employeeId })).status).toBe(200);
+      const after = ask
+        ? await askPage(payroll, "phone/save", {
+            body: { ticket: ask.ticket, passkey: registerWith(ask, softAuthenticator()) },
+          })
+        : await askPage(payroll, "phone/read", { body: { code } });
+      expect(await outcome(after)).toBe("410 phone_code_gone");
+    },
+  );
+
   it("RF-RS-67: with another CUIL since the QR was shown, it links nobody; two phones at most", async () => {
     const payroll = await payrollApp();
     const { employeeId, businessId } = payroll;
@@ -123,7 +141,7 @@ describe("linking a phone", () => {
     await payroll.become(manage);
     expect(await all()).toEqual(Array(3).fill("403 no_permission"));
     await payroll.become(everyPayroll, { isConfirmed: false });
-    expect(await all()).toEqual(Array(3).fill("403 confirm_needed"));
+    expect(await all()).toEqual(["403 confirm_needed", "403 confirm_needed", "200 undefined"]);
     await payroll.become(everyPayroll);
     expect(await (await postTo(payroll, "phone/unlink", { employeeId, phoneId })).json()).toEqual({
       id: phoneId,

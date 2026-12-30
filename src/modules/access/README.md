@@ -118,7 +118,7 @@ role per call and idempotent. The returned `userIds` are the people the change r
    first account every fixed role (`grantFixedRoles` or the same rows by script).
 7. **Routes:** `const { allow, isAllowGuard, guardIds } = createAllow({ setup, dbOf: (c) => c.var.db, userIdOf: (c)
    => c.var.session.userId, isConfirmedOf: (c) => c.var.session.isConfirmed })`. Every route starts with `allow("x.y")`, `allow.anyOf("a", "b")` (data several screens
-   share) or `allow.signedIn` (anyone signed in); the handler finds `c.var.permissions` and `c.var.heldPermissions` (the host's context type
+   share), `allow.signedIn` (anyone signed in) or `allow.withoutConfirming("x.y")` (an action that only takes power away: it never asks for the proof); the handler finds `c.var.permissions` and `c.var.heldPermissions` (the host's context type
    must declare them, `AccessEnv`). A guard naming an id the catalogue lacks throws when declared. `guardIds(handler)` gives a guard's ids, for the
    host's security test. On `confirm_needed` the host asks for a fresh proof, stores it in the session and repeats.
 8. **Errors:** the host's error handler answers an `AccessError` with `c.json(error.refusal, error.status)`.

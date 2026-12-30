@@ -13,7 +13,8 @@ export const phoneRoutes = new Hono<AppEnv>()
     c.json(await linkPhone.newPhoneCode(c, (await validBody(c, linkPhoneSchema)).employeeId)),
   )
   // The counter closed its window: nobody links with a QR that is no longer in front of them.
-  .post("/phone/close", allow("payroll.issue"), async (c) => {
+  // It only takes power away: a confirmation that lapsed meanwhile must not keep it alive (ADR-0047 §8).
+  .post("/phone/close", allow.withoutConfirming("payroll.issue"), async (c) => {
     const { employeeId } = await validBody(c, linkPhoneSchema);
     phoneLinkings.endAll(employeeId);
     return c.json({ id: employeeId });

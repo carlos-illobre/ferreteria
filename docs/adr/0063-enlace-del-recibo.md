@@ -39,7 +39,7 @@ limitar, y Gmail marca los cifrados como peligrosos o los manda a spam.
    de eventos). Recién entonces la persona pone la huella, dentro de los 5 minutos.
 4. El servidor guarda la **llave pública** en `payslip_phone`. Exige que el celular haya verificado a la persona (huella, cara o su clave) y que la llave quede en el celular
    (`residentKey`), así al abrir un recibo no hace falta decir de quién es.
-5. **Uno solo a la vez por empleado:** otro QR, cerrar la ventana que lo muestra, un celular vinculado o «Desvincular» terminan todos los anteriores, leídos o no. Al guardar la llave, en la misma escritura, se
+5. **Uno solo a la vez por empleado:** otro QR, cerrar la ventana que lo muestra, un celular vinculado o «Desvincular» terminan todos los anteriores, leídos o no. Cerrarla no pide la huella otra vez, aunque la confirmación haya vencido. Al guardar la llave, en la misma escritura, se
    comprueba otra vez que siga siendo el último, que quien lo mostró tenga abierta esa sesión y conserve `payroll.issue`, y que el CUIL sea el mismo.
 6. Queda en Actividad, a nombre de quien mostró el QR y con el permiso con que lo hizo, sin la IP, que es la del celular del empleado. De la llave no queda nada ahí, ni
    su identificador. Sale un correo a la dirección del empleado. Si ese correo no sale, el celular queda vinculado igual.
