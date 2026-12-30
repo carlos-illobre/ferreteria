@@ -15,6 +15,7 @@ export interface AddressFieldProps {
   value: string;
   id?: string;
   label?: string;
+  isMain?: true;
   isInvalid: boolean;
   onInput: (value: string) => void;
   onEnter: () => void;

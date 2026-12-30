@@ -35,6 +35,8 @@ export interface InputProps {
   // The cursor goes in when it shows up (after focusDelay ms): useAutoFocus.
   hasFocus?: boolean;
   focusDelay?: number;
+  // The main box of its screen: with the arrows on, the cursor is in it when the screen opens.
+  isMain?: true;
   inputRef?: RefObject<HTMLInputElement | null>;
   onInput: (value: string) => void;
   onEnter?: () => void;
@@ -95,6 +97,7 @@ const Line = (props: BoxProps & { isBare?: boolean }): JSX.Element => {
       readOnly={props.isReadOnly}
       {...(props.isSecret ? secretField : {})}
       aria-label={props.label}
+      data-main-box={props.isMain}
       {...said(props)}
       onInput={typed(props.onInput)}
       onKeyDown={entered(props.onEnter)}

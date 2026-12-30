@@ -37,7 +37,14 @@ const AddRow = (): JSX.Element => {
   };
   return (
     <div class={styles.add}>
-      <AddressField value={email} label="Correo" isInvalid={isInvalid} onInput={setEmail} onEnter={add} />
+      <AddressField
+        value={email}
+        label="Correo"
+        isMain
+        isInvalid={isInvalid}
+        onInput={setEmail}
+        onEnter={add}
+      />
       <Button variant="soft" icon="user-plus" onClick={add}>
         Agregar
       </Button>

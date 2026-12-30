@@ -22,7 +22,10 @@ const ofBox = (onTab: CalendarPopoverProps["onTab"]) =>
   onTab && {
     onMouseDown: (event: MouseEvent) => event.preventDefault(),
     onKeyDown: (event: KeyboardEvent) => {
-      if (event.key === "Tab") onTab(event);
+      if (event.key !== "Tab") return;
+      onTab(event);
+      // It is still drawn for a moment, and it is no window any more.
+      (event.currentTarget as HTMLElement).inert = true;
     },
   };
 

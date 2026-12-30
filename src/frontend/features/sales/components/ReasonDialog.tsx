@@ -32,6 +32,7 @@ export const ReasonDialog = ({ kind, sale, picked }: ReasonDialogProps): JSX.Ele
     <OverlayFoot back={{ label: "Volver", onClick: () => (layer.value = { kind: "sale", saleId: sale.id }) }}>
       <Button
         data-shortcut="window.main"
+        data-danger
         variant="dangerStrong"
         isDisabled={!state.isReady}
         onClick={state.confirm}

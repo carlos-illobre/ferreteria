@@ -16,9 +16,9 @@ calendario.
 - **RF-TE-01** `[SI]` **Solo en la computadora.** En el celular no hay marca, ni atajos, ni su lugar en Configuración:
   es la excepción de RNF-06.
 - **RF-TE-02** `[OK]` **Nada depende del teclado ni del mouse:** lo que tiene una tecla tiene su botón, y todo se
-  alcanza con las flechas, con Tab o con un atajo. Lo que se arrastra (el tablero) tiene su botón «Pasar a…». Quien no
-  toca las flechas ni Alt no ve ningún cambio, salvo el cursor en la caja principal (RF-TE-44) y Esc en una caja
-  (RF-TE-09).
+  alcanza con las flechas; las cajas, también con Tab (RF-TE-08). Lo que se arrastra (el tablero) tiene su botón «Pasar a…». Quien no
+  toca las flechas ni Alt no ve ningún cambio, salvo el cursor en la caja principal (RF-TE-44), Esc en una caja
+  (RF-TE-09) y Tab (RF-TE-08).
 
 ## Las flechas
 
@@ -58,8 +58,14 @@ calendario.
     alrededor, para vender solo con las flechas (RF-TE-39).
   - `[OK]` **En una fecha,** ↓ abre su calendario.
   - Con algo marcado, las cuatro flechas son de la marca.
-- **RF-TE-08** `[SI]` **Tab es el del navegador:** va por las cajas y los botones, en orden, y Mayús + Tab vuelve. Con
-  una caja marcada, Tab entra en ella. Con una ventana abierta, no sale de ella.
+- **RF-TE-08** `[SI]` **Tab va solo por las cajas;** a lo demás se llega con las flechas. Va por las cajas donde se escribe,
+  también las de fecha, las cantidades y las de buscar, de la pantalla o de la ventana de arriba, en el orden en que se
+  leen, desde donde esté el cursor o la marca; Mayús + Tab vuelve. Sobre una caja marcada, Tab entra en ella.
+  - **Después de la última** va al botón principal de esa ventana o de ese formulario, si se puede apretar (completar, Tab,
+    Enter), y de ahí a la primera. Al que cobra, borra, anula o cierra la caja llega solo cuando ya se escribió algo en esa
+    ventana; en Vender, «Cobrar» no está en la vuelta.
+  - **Donde no hay ninguna caja,** es el del navegador: va por los botones.
+  - **Nunca sale de una ventana abierta.** En el celular, y en las pantallas de antes de entrar, es el del navegador.
 - **RF-TE-09** `[SI]` **Esc, con el cursor en una caja,** lo saca y deja la marca en esa caja, con lo escrito como estaba;
   también en una ventana, que se cierra con el Esc siguiente. Si la caja tiene su lista o su calendario abierto, los
   cierra. Con el cursor en otro lado, cierra la ventana de más arriba; sin ventanas, saca la marca.
@@ -83,15 +89,15 @@ calendario.
   son un código: la cantidad queda como estaba y, si el código es de un producto, se suma a la venta.
 - **RF-TE-15** `[OK]` **Lectores de pantalla:** se enteran de lo marcado sin que el cursor se mueva. Con el cursor en
   una caja, la caja señala el renglón marcado (`aria-activedescendant`); en los demás casos, una región de avisos dice
-  su nombre y su lugar («Clientes, 5 de 15»); de una caja, su etiqueta. Cada renglón que abre algo tiene un botón con su nombre, así también se
-  alcanza con Tab.
+  su nombre y su lugar («Clientes, 5 de 15»); de una caja, su etiqueta. Cada renglón que abre algo tiene un botón con su nombre, así también lo
+  alcanza un lector de pantalla.
 - **RF-TE-16** `[OK]` **Lo que ya usa las teclas las conserva:** dentro del dibujo de Procesos, las flechas, Tab y las
   letras son suyas (RF-PN-18), y Esc sale del dibujo; en Inventario, con el cursor fuera de una caja, los números y la
   coma escriben la cantidad y Enter la guarda si no hay nada marcado; las paletas de colores siguen como hoy.
 - **RF-TE-44** `[SI]` **Al abrir una pantalla, el cursor está en su caja principal,** listo para escribir: el buscador, o la
   caja de lo que se viene a hacer. Vale también al volver a la pantalla; en una ventana, es su primera caja (RF-TE-10).
   - **La tienen** Vender, Planilla, Productos, Historial, Inventario, Pedido (en borrador), Recepción (a mano), Clientes,
-    Recibos, Empleados y Atajos de teclado.
+    Recibos, Empleados, Usuarios («Correo») y Atajos de teclado.
   - **Las demás no tienen:** sus cajas cambian algo que ya está guardado (los parámetros, el nombre de un rol) o son de
     un paso posterior (el comentario de una anomalía), y ahí se escribiría sin querer. El cursor no está en ninguna y las
     flechas andan enseguida.
@@ -133,7 +139,7 @@ calendario.
   son del navegador. Valen también con el cursor en una caja, y no escriben nada en ella. AltGr no es Alt: @, # y \ se
   escriben como siempre.
 - **RF-TE-21** `[SI]` **Como mucho ocho letras de fábrica por pantalla,** para lo que más se hace. Lo demás se alcanza
-  con las flechas, con Tab o con Alt + . La misma acción lleva la misma letra en todas: B busca, S escanea, P hace lo
+  con las flechas o con Alt + . La misma acción lleva la misma letra en todas: B busca, S escanea, P hace lo
   principal de la pantalla y X saca o anula. Los que valen en toda la aplicación no cuentan en las ocho. Lista:
   [analisis/teclado.md](../analisis/teclado.md#teclas-de-fábrica).
 - **RF-TE-22** `[SI]` **Las letras se ven sobre sus botones mientras Alt está apretado** y se van al soltarlo. No hay
@@ -185,7 +191,7 @@ calendario.
 
   | | Hace el módulo | Le pasa la aplicación |
   |---|---|---|
-  | `keyboard-navigation` | La marca y sus zonas, Enter, Tab dentro de una ventana, tecla mantenida, lector de códigos, avisos al lector de pantalla, y las funciones «ir al menú» y «otras cosas» | Si está prendido (la computadora), las marcas en su HTML, los textos, cómo se dibuja la lista de «Otras cosas», y el aspecto (variables CSS) |
+  | `keyboard-navigation` | La marca y sus zonas, Enter, Tab de caja en caja, tecla mantenida, lector de códigos, avisos al lector de pantalla, y las funciones «ir al menú» y «otras cosas» | Si está prendido (la computadora), las marcas en su HTML, los textos, cómo se dibuja la lista de «Otras cosas», y el aspecto (variables CSS) |
   | `shortcuts` | Leer teclas y AltGr, teclas prohibidas, el mapa de cada persona, choques y cambio de lugar, qué vale en cada pantalla y ventana, llevar al botón de lo que no se deshace, avisar qué letra mostrar | Las acciones (id, nombre, tecla de fábrica, qué hace o a qué botón lleva), cuáles puede hacer la persona, qué pantalla está arriba, lo elegido y cómo guardarlo, y los textos |
 - **RF-TE-33** `[SI]` **Quién importa a quién:** cada módulo se importa solo a sí mismo; ni Ferrebress, ni otro
   módulo, ni el uno al otro. `ui-kit` no los importa y ellos no importan `ui-kit`: se entienden por el HTML estándar
@@ -203,4 +209,4 @@ calendario.
   (RNF-20): la primera carga crece 1,1 KB gzip (86,2 de 100), revisado en ADR-0058; `js.keyboard`, los dos juntos,
   < 12 KB.
 - **RF-TE-38** `[OK]` **Nada queda afuera sin decirlo:** una prueba recorre cada pantalla y falla si algo que se toca
-  no se alcanza con el teclado; otra, si una pantalla pasa de ocho letras, dos chocan o una acción no existe.
+  no se alcanza con las flechas, o una caja con Tab; otra, si una pantalla pasa de ocho letras, dos chocan o una acción no existe.

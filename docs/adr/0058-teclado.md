@@ -7,7 +7,7 @@
   ADR-0047, ADR-0050, ADR-0051, ADR-0052, ADR-0055
 
 ## Contexto
-- El responsable decidió: las flechas mueven una marca aparte por todo lo que se toca, también por las cajas, donde el cursor entra solo con Enter o Tab; Tab es el del navegador; los atajos son Alt y una letra, de cada persona, y hacen lo mismo que un
+- El responsable decidió: las flechas mueven una marca aparte por todo lo que se toca, también por las cajas, donde el cursor entra solo con Enter o Tab; Tab va de caja en caja, y donde no hay ninguna es el del navegador; los atajos son Alt y una letra, de cada persona, y hacen lo mismo que un
   clic; todo en módulos propios, sobre `packages/keyboard`, de su aplicación anterior.
 - La base son 898 líneas sin librerías, con 72 pruebas y el 100 % de cobertura, y pesa 4,0 KB gzip. Con las pantallas de
   hoy ya recorre renglones y menú. También tiene defectos medidos: un Enter puede hacer dos cosas (abrir un renglón y
@@ -50,7 +50,8 @@ src/modules/keyboard-navigation/
     marks, stops, places, zones      what is marked; what there is to mark; where it is drawn; where each arrow goes
     cursor, mainBox                  the cursor into a marked box and out of it; into a screen's main box
     boxes, layers, start             when an arrow is the text's; the window on top; where the mark starts by itself
-    oneAction, tabInside, windows    a held key acts once; Tab goes round inside a window; the cursor goes in and back
+    tabBoxes, tabInside              Tab from box to box and to the main button; without boxes, round inside a window
+    oneAction, windows               a held key acts once; the cursor goes in and back
     markBox, markFrame, mark.css     the box drawn over what is marked, following scroll and changes
     announce, keepMark               what a screen reader hears; the row left in the place of one that goes
     menuLetters, moreOf              the menu and its letters; the actions of the marked row
@@ -76,6 +77,7 @@ interface NavigationSetup {
   onMenu: (isIn: boolean) => void;           // the menu shows its letters, and «Más» opens
   // «Otras cosas»: the host draws it as a [role=menu], and closes it with Esc or once one is chosen.
   // moreItems(buttons) gives each its name and its letter; it is loaded with what draws them.
+  mainButton: string;                        // selector of the main buttons: Tab goes there after the last box
   drawMore: (more: { row: HTMLElement | null; near: HTMLElement; buttons: HTMLElement[] }) => void;
 }
 interface MoreItem { name: string; letter: string; isOn: boolean; isDanger: boolean; run: () => void }
@@ -99,7 +101,7 @@ Lo que lee del HTML, además de `role`, `aria-*`, `disabled` e `inert`:
 | `data-own-keys` | Una parte que usa sus propias teclas (el dibujo de Procesos); Esc sale de ella |
 | `data-more` | Un botón o una caja del renglón o de la cabecera que va en «Otras cosas»; con texto, ese es su nombre ahí |
 | `data-more-rows` | Un botón que trae más renglones: con el teclado, la marca va al primero de los nuevos |
-| `data-danger` | Con `data-more`: borra o quita algo |
+| `data-danger` | Con `data-more`, borra o quita algo. En un botón principal, cobra, borra o cierra: Tab llega solo cuando ya se escribió algo ahí |
 
 - **Enter es de uno solo:** con algo marcado, el módulo frena el del navegador. Tab, un clic o escribir sacan la marca.
 - **Esc:** el que saca el cursor de una caja lo toma el módulo, antes de que la aplicación cierre su ventana (escucha en
@@ -155,7 +157,7 @@ startShortcuts(setup) → stop()
 - **Las piezas de `ui-kit`** suman los atributos: `SideItem`, `FrameTabs`, `TableRow`, `ListItem`, `StepRow`,
   `BoardCard`, `MenuList` y `CalendarDays`. `Button`, `CircleButton`, `SearchField`, `Input` y `Stepper` aceptan
   `shortcut`, que es solo el atributo. El kit no importa los módulos: sin ellos, los atributos no hacen nada.
-- **Los renglones que abren algo** tienen un botón con su nombre, así se alcanzan también con Tab.
+- **Los renglones que abren algo** tienen un botón con su nombre, así los alcanza también un lector de pantalla.
 - **La marca y las letras** usan la tinta de la paleta (`--ink`), que no es el color del foco (`--brand`), ni el de lo
   abierto (`--brand-soft`), ni el de la acción. Contra los fondos donde aparecen, el contraste es de 11 a 1 o más en
   las cuatro paletas y los dos modos. La marca es un recuadro con una punta; el foco, un borde fino sin punta.

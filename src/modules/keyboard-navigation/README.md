@@ -4,7 +4,7 @@ For the AI agent of **another project** that wants its web application used with
 this folder and copy it as it is: the module knows nothing of the application it lives in (Ferrebress, ADR-0058), needs
 no framework and has no dependencies.
 
-Two things are never confused: the **text cursor** (the browser's focus: Tab moves it through boxes and buttons) and the
+Two things are never confused: the **text cursor** (the browser's focus: Tab moves it from box to box) and the
 **mark** (the arrows move it to anything that can be pressed or written in). So a person writes in a search
 box and walks its results at the same time, and goes over a form without the cursor in every box.
 
@@ -19,6 +19,9 @@ box and walks its results at the same time, and goes over a form without the cur
   and leaves the mark there, before the window it is in closes. With the cursor in a box the arrows are the text's, but for ↑
   and ↓ in a search box, which go to what it found (with nothing written in it, the four go out), and in a quantity. With something marked, all are the mark's. What is
   written with something marked and the cursor nowhere goes to the search box, if there is one.
+- **Tab** goes from box to box, in the order of the page, from wherever the cursor or the mark is, and after the last one to the
+  main button (`mainButton`), if it can be pressed; then round. One with `data-danger` waits until something is written in its
+  window. Shift + Tab goes back. Where there is no box it is the browser's, but never out of the window on top.
 - **`toMainBox()`**, when a screen opens: the cursor goes to its main box (`data-main-box`), at once or when it comes,
   unless the person presses something first or is writing elsewhere.
 - **It never starts by itself on what does something,** but where the page says so (`data-mark-start`), and there it takes
@@ -31,7 +34,7 @@ box and walks its results at the same time, and goes over a form without the cur
   another character is a barcode reader's: its Enter and its spaces press no button and its letters choose nothing, for
   which a letter alone waits those 50 ms. A button that is saving (`aria-busy`) is off.
 - **Windows** (the last visible `[role=dialog]`, `[role=menu]` or `[aria-modal=true]`): only what is inside can be marked,
-  and Tab goes round inside. Opened with a key, the cursor goes to its first box, or to the button that does not do it;
+  and Tab does not leave it. Opened with a key, the cursor goes to its first box, or to the button that does not do it;
   in a menu or a list with one chosen, that option is marked and the cursor stays. When it closes, cursor and mark are where they were.
   Opened with the mouse, nothing moves. Closing it with Esc is the host's.
 - **`toMenu()`** marks the open section and takes the cursor out of its box: each section then opens with its letter
@@ -62,7 +65,7 @@ It does not listen to shortcuts: the host calls `toMenu` and `openMore` from its
 | `data-main-box` | The main box of a screen, for `toMainBox()` |
 | `data-own-keys` | It uses the keys itself (a drawing): with the cursor in it they are all its own. Esc, if it does not use it, takes the cursor out |
 | `data-more-rows` | A button that brings more rows: pressed with the keyboard, the mark goes to the first new one |
-| `data-danger` | With `data-more`: it deletes or takes something away |
+| `data-danger` | It deletes, charges or takes something away: with `data-more`, or on a main button, for Tab |
 
 Also `aria-expanded="true"` on a box whose own list or calendar is open (Esc is of that), `aria-current`, `aria-selected` and `aria-checked` (the open section and tab), `disabled` and `inert`. What is off,
 hidden or inert is passed over. The module writes `data-marked`, `data-mark-box`, `data-keyboard-said`,
@@ -130,6 +133,7 @@ A whole page, without a build step beyond turning the TypeScript into JavaScript
         say: (name, at, count) => (count ? `${name}, ${at} of ${count}` : name),
         onMenu: (isIn) => document.body.classList.toggle("shows-letters", isIn),
         drawMore,
+        mainButton: "#add",
       });
       addEventListener("keydown", (event) => {
         if (event.altKey && event.key === "0") navigation.toMenu();
@@ -144,7 +148,7 @@ A whole page, without a build step beyond turning the TypeScript into JavaScript
 
 ```
 client/   browser TypeScript, no framework
-  startNavigation.ts   startNavigation({ isOn, say, onMenu, drawMore }) → { toMenu, openMore, toMainBox, marked, stop }: the only
+  startNavigation.ts   startNavigation({ isOn, say, onMenu, drawMore, mainButton }) → { toMenu, openMore, toMainBox, marked, stop }: the only
                        entry; NavigationSetup, Navigation
   stops.ts             what the arrows stop at: controls, groups and rows; itemsAround, menuHome
   places.ts            where things are drawn: what is beside, and what is nearest that way
@@ -155,7 +159,8 @@ client/   browser TypeScript, no framework
   cursor.ts            the cursor into a box that is marked, and out of it
   mainBox.ts           createMainBox: the cursor in the main box of a screen that opens
   oneAction.ts         createOneAction: a held key or a reader's glued Enter is one too many
-  tabInside.ts         keepTabInside: Tab goes round inside the window on top
+  tabBoxes.ts          createTabBoxes: Tab from box to box, and to the main button
+  tabInside.ts         keepTabInside: with no box, Tab goes round inside the window on top
   windows.ts           watchWindows: with the keyboard, the cursor goes into a window and comes back
   menuLetters.ts       watchMenu, chooseByLetter: to the menu and back, and the letters alone
   moreOf.ts            moreNow: «more» of the marked row; More

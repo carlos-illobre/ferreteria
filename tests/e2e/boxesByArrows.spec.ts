@@ -53,8 +53,14 @@ test("a form: over its boxes with the arrows, in with Enter or Tab, out with Esc
   await expect(marked(page)).toHaveCount(0);
   await press(page, "Escape", "Tab");
   await expect(first).toBeFocused();
-  for (let tabs = 0; tabs < 4 && !(await second.evaluate((one) => one === document.activeElement)); tabs += 1)
-    await press(page, "Tab");
+  await press(page, "Tab");
+  await expect(second).toBeFocused();
+  // After the last box, the main button; then round.
+  await press(page, "Tab");
+  await expect(window.getByRole("button", { name: "Guardar" })).toBeFocused();
+  await press(page, "Tab");
+  await expect(first).toBeFocused();
+  await press(page, "Shift+Tab", "Shift+Tab");
   await expect(second).toBeFocused();
   await expect(marked(page)).toHaveCount(0);
   // The first Esc is the box's; the next one, the window's, which asks for what was typed.
@@ -106,4 +112,31 @@ test("← and → in a search box are the text's; out of it, they go to the tabs
   await press(page, "Escape");
   await goUntil(page, "ArrowUp", "Productos");
   await expect(search).not.toBeFocused();
+});
+
+test("RF-VE-15: Tab does not get to a button that takes stock away until something is written", async ({
+  page,
+}) => {
+  await go(page, "/count");
+  const window = await openForm(page, "Dar de baja unidades");
+  for (let presses = 0; presses < 4; presses += 1) {
+    await press(page, "Tab");
+    await expect(window.getByRole("button", { name: "Dar de baja" })).not.toBeFocused();
+    await expect(window.locator("input:focus")).toHaveCount(1);
+  }
+});
+
+test("Esc closes the calendar of a date box first, and then takes the cursor out of it", async ({ page }) => {
+  await go(page, "/expenses");
+  const window = await openForm(page, "Anotar un costo fijo");
+  const date = window.locator("[aria-haspopup=dialog]").first();
+  await date.click();
+  await expect(date).toHaveAttribute("aria-expanded", "true");
+  await press(page, "Escape");
+  await expect(date).toHaveAttribute("aria-expanded", "false");
+  await expect(date).toBeFocused();
+  await press(page, "Escape");
+  await expect(date).not.toBeFocused();
+  await expect(date).toHaveAttribute("data-marked", "");
+  await expect(window.first()).toBeVisible();
 });

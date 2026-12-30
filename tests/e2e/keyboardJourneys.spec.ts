@@ -1,6 +1,7 @@
 // CU-24, part A: Vender, Listas de precios and Mercadería used with the keyboard alone, from the menu.
 import { expect, test } from "@playwright/test";
 import {
+  arrowTo,
   button,
   go,
   goTo,
@@ -9,14 +10,13 @@ import {
   openMore,
   press,
   pressButton,
-  tabTo,
   write,
 } from "./keyboardSteps";
 
 test("Vender: a whole sale, from the search to «Cobrado»", async ({ page }) => {
   await goTo(page, { letter: "v", path: "/sell" });
   const finder = page.getByPlaceholder("Buscá un producto para sumarlo");
-  await tabTo(page, finder);
+  await expect(finder).toBeFocused();
   await write(page, "silicona");
   await expect(page.getByRole("option", { name: /Silicona acética/ })).toBeVisible();
   await press(page, "Enter");
@@ -25,13 +25,13 @@ test("Vender: a whole sale, from the search to «Cobrado»", async ({ page }) =>
   await openMore(page);
   await press(page, "3");
   await expect(page.getByRole("radio", { name: /^100/ })).toBeChecked();
-  await tabTo(page, page.locator('[aria-haspopup="listbox"]'));
+  await arrowTo(page, page.locator('[aria-haspopup="listbox"]'));
   await press(page, "Enter");
-  await expect(marked(page)).toContainText("Efectivo");
+  await expect(marked(page).last()).toContainText("Efectivo");
   await press(page, "ArrowDown", "Enter");
   await pressButton(page, /^Cobrar \$ .* Mercado Pago/);
   // The mark is on «Cobrar».
-  await expect(marked(page)).toHaveText("Cobrar");
+  await expect(marked(page).last()).toHaveText("Cobrar");
   await page.waitForTimeout(650);
   await press(page, "Enter");
   await expect(page.getByText(/^Cobrado ·/)).toBeVisible();
@@ -70,7 +70,7 @@ test("Historial: a product, and its page", async ({ page }) => {
   // The first one takes the cursor out of its box.
   await press(page, "Escape", "Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(button(page, "Editar ubicación y mínimo")).toBeFocused();
+  await expect(button(page, "Editar ubicación y mínimo")).toHaveAttribute("data-marked", "");
 });
 
 test("Inventario: one of the suggested opens to be counted", async ({ page }) => {
@@ -116,5 +116,5 @@ test("Facturas: the photo's window", async ({ page }) => {
   await pressButton(page, "Fotografiar una factura");
   await expect(page.getByRole("dialog")).toBeVisible();
   await press(page, "Escape");
-  await expect(button(page, "Fotografiar una factura")).toBeFocused();
+  await expect(button(page, "Fotografiar una factura")).toHaveAttribute("data-marked", "");
 });

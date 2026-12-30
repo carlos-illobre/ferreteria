@@ -15,20 +15,18 @@ export const markNext = (next: HTMLElement): void => {
   mark(next);
 };
 
-// Enter, on what is marked, or Tab. False: it is no box.
-export const enterMarked = (now: HTMLElement): boolean => {
-  if (!isBox(now)) return false;
-  unmark();
-  enterBox(now);
-  return true;
+// What has its own keys, or what takes the cursor in it.
+const cursorIn = (own: HTMLElement): HTMLElement | null => {
+  if (!own.matches("[data-own-keys]")) return null;
+  return own.tabIndex >= 0 ? own : own.querySelector<HTMLElement>("[tabindex='0']");
 };
 
-// Tab, with a box marked, goes into it; when the cursor is there already, on to the next thing, as always.
-const enterAhead = (now: HTMLElement | null): boolean =>
-  now !== null && now !== document.activeElement && enterMarked(now);
-export const isTabIn = (event: KeyboardEvent): boolean => {
-  if (event.key !== "Tab" || event.shiftKey || !enterAhead(marked())) return false;
-  event.preventDefault();
+// Enter, on a box that is marked or on what has its own keys. False: it is neither.
+export const enterMarked = (now: HTMLElement): boolean => {
+  const inside = isBox(now) ? now : cursorIn(now);
+  if (!inside) return false;
+  unmark();
+  enterBox(inside);
   return true;
 };
 

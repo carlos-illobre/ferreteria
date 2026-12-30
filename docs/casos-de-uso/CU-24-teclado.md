@@ -46,12 +46,14 @@ RF-TE-01 a 19, 29 y 39 a 43; la parte B (atajos), RF-TE-20 a 28; los módulos, R
 2. Alt + . abre «Otras cosas» del renglón marcado, con la primera opción marcada y las letras a la vista.
 - **El renglón desaparece:** la marca pasa al que quedó en su lugar.
 - **Sus botones:** → pasa por ellos y ← vuelve al renglón.
-- **Con Tab:** se va por las cajas y los botones, también los del renglón; la marca se va.
+- **Con Tab:** se va a la caja siguiente; la marca se va.
 
 ### Flujo — un formulario
 1. ↑ y ↓ marcan las cajas y los botones, sin que el cursor entre. Enter, o Tab, entra en la caja marcada, con su
    contenido elegido.
-2. Adentro, las flechas recorren el texto. Tab pasa a lo siguiente; Esc saca el cursor y la marca queda en la caja.
+2. Adentro, las flechas recorren el texto. Tab pasa a la caja siguiente y, después de la última, al
+   botón principal; Esc saca el cursor y la marca queda en la caja.
+- **Una opción o un interruptor entre dos cajas:** Esc y las flechas llegan a él; Tab sigue con la caja siguiente.
 - **Escribe con una caja solo marcada:** va al buscador, si hay; si no, a ningún lado.
 
 ### Flujo — una ventana
@@ -63,7 +65,7 @@ RF-TE-01 a 19, 29 y 39 a 43; la parte B (atajos), RF-TE-20 a 28; los módulos, R
 ### Variantes
 - **Hace clic o escribe:** la marca se va. La flecha siguiente la muestra otra vez.
 - **Tablero:** ↑ y ↓ recorren la columna; → pasa por «Pasar a…» de la tarjeta y sigue en la columna de al lado.
-- **Procesos:** con Tab o Enter se entra al dibujo, que usa sus propias teclas (RF-PN-18). Esc sale.
+- **Procesos:** con Enter se entra al dibujo, que usa sus propias teclas (RF-PN-18). Esc sale.
 
 ## Parte B — Atajos
 

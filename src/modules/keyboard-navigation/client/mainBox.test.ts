@@ -75,6 +75,13 @@ describe("RF-TE-44: the main box of a screen that opens", () => {
     expect(markedId()).toBeUndefined();
   });
 
+  it("RF-TE-18: the section that is open, chosen again, puts the cursor back in its main box", async () => {
+    await add(screen("find"));
+    navigation.toMenu();
+    press("Enter");
+    expect([cursor(), markedId()]).toEqual(["find", undefined]);
+  });
+
   it("Enter on something of the menu that is no section («More») leaves the mark on it", () => {
     byId("notes").removeAttribute("data-key");
     navigation.toMenu();

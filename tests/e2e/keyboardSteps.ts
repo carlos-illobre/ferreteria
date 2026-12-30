@@ -1,5 +1,6 @@
 // CU-24: what a person does with the keyboard alone, step by step.
 import { expect, type Locator, type Page } from "@playwright/test";
+import { arrowsTo } from "./arrowsWalk";
 import { pressAfter } from "./shortcutsPage";
 import { signedIn } from "./signedIn";
 
@@ -53,16 +54,19 @@ export const markRow = async (page: Page, text: RegExp | string): Promise<void> 
   await expect(row).toBeVisible();
 };
 
-export const tabTo = async (page: Page, target: Locator): Promise<void> => {
+// Out of the box with the cursor, and with the arrows until it is marked. Again if something moved meanwhile.
+export const arrowTo = async (page: Page, target: Locator): Promise<void> => {
   await target.waitFor();
-  const isThere = (): Promise<boolean> => target.evaluate((one) => one === document.activeElement);
-  for (let presses = 0; presses < 120 && !(await isThere()); presses += 1) await press(page, "Tab");
-  await expect(target).toBeFocused();
+  if (await page.locator("input:focus, textarea:focus").count()) await press(page, "Escape");
+  await expect(async () => {
+    await press(page, ...(await arrowsTo(page, target)));
+    await expect(target).toHaveAttribute("data-marked", "", { timeout: 300 });
+  }).toPass({ timeout: 15_000 });
 };
 export const button = (page: Page, name: RegExp | string): Locator =>
   page.getByRole("button", { name }).first();
 export const pressButton = async (page: Page, name: RegExp | string): Promise<void> => {
-  await tabTo(page, button(page, name));
+  await arrowTo(page, button(page, name));
   await press(page, "Enter");
 };
 

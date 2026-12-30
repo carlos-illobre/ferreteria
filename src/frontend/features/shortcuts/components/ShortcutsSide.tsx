@@ -14,7 +14,8 @@ const ShortcutsHelp = (): JSX.Element => (
     </p>
     <p>
       Las <b>flechas</b> recorren todo, también las cajas de texto. Para escribir en una, apretá <b>Enter</b>{" "}
-      o <b>Tab</b>; adentro, las flechas recorren el texto. Con <b>Esc</b> salís.
+      o <b>Tab</b>; adentro, las flechas recorren el texto. <b>Tab</b> pasa a la caja siguiente y <b>Esc</b>{" "}
+      sale.
     </p>
     <p>
       Podés cambiar cualquier atajo. Son tuyos: los encontrás en cualquier computadora donde entres, y no

@@ -51,8 +51,12 @@ interface Before {
   cursor: Element | null;
   mark: HTMLElement | null;
 }
+// Tab took it on from the window, to the next box.
+const isElsewhere = (cursor: Element | null): boolean =>
+  ![cursor, document.body].includes(document.activeElement);
 // Both back, also when the page itself brought the cursor, which takes the mark away.
 const comeBack = ({ cursor, mark: before }: Before): void => {
+  if (isElsewhere(cursor)) return;
   const kept = [marked(), before].find((one) => one && isUsable(one));
   if (cursor instanceof HTMLElement && isReachable(cursor)) cursor.focus();
   if (kept) markByItself(kept);

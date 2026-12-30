@@ -32,6 +32,7 @@ export const startKeyboard = ({ drawMore, drawLetters }: KeyboardDrawing): Keybo
     say: (name, at, count) => (count ? `${name}, ${at} de ${count}` : name),
     onMenu: showLetters,
     drawMore,
+    mainButton: '[data-shortcut="window.main"], [data-shortcut$=".save"]',
   });
   const unfollow = followShortcuts();
   const leave = joinShortcuts(navigation, drawLetters);

@@ -1,4 +1,4 @@
-// RF-TE-03, RF-TE-07, RF-TE-08 (CU-24, ADR-0058 §2): the arrows go over the boxes and the cursor goes
+// RF-TE-03, RF-TE-07 (CU-24, ADR-0058 §2): the arrows go over the boxes and the cursor goes
 // into one only with Enter or Tab.
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -40,11 +40,14 @@ describe("RF-TE-03: the arrows go over the boxes and the cursor stays out", () =
     expect([cursor(), selected("note")]).toEqual(["note", ""]);
   });
 
-  it("Shift + Tab, and Tab with something else marked, are the browser's", () => {
-    down(2);
-    expect(press("Tab", null, { shiftKey: true }).defaultPrevented).toBe(false);
-    press("ArrowUp");
-    expect(press("Tab").defaultPrevented).toBe(false);
+  it.each([
+    '<button id="drawing" data-own-keys>Drawing</button>',
+    '<p data-mark data-own-keys tabindex="-1"><button id="drawing" tabindex="0">Drawing</button></p>',
+  ])("Enter goes into what has its own keys: %s", (html) => {
+    byId("save").insertAdjacentHTML("afterend", html);
+    down(6);
+    press("Enter");
+    expect([cursor(), markedId()]).toEqual(["drawing", undefined]);
   });
 });
 
@@ -63,7 +66,8 @@ describe("RF-TE-07: inside a box the arrows are the text's", () => {
     press("ArrowUp");
     expect([cursor(), markedId()]).toEqual(["find", "find"]);
     // The cursor is there already: Tab goes on.
-    expect(press("Tab").defaultPrevented).toBe(false);
+    press("Tab");
+    expect(cursor()).toBe("price");
   });
 
   it("from a quantity, ↑ and ↓ go on; over another box, the cursor leaves it, and nothing is written there", () => {

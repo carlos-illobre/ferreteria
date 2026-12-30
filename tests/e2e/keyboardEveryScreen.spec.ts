@@ -1,10 +1,10 @@
-// RF-TE-02, RF-TE-04, RF-TE-38, CU-24: on every screen, whatever can be clicked is reached with Tab; with the arrows, in
-// arrowsReach.spec.ts. A new screen that is not here fails too.
+// RF-TE-02, RF-TE-08, RF-TE-38, CU-24: on every screen, every box is reached with Tab; everything, with the arrows
+// (arrowsReach.spec.ts). Where there is no box, and without the arrows, Tab is the browser's and gets to everything. A new screen that is not here fails too.
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { missedByTab, watchReach } from "./keyboardReach";
-import { elsewhere, frameless, go, screens } from "./keyboardScreens";
-import { tabAround, tabThrough, walkAll } from "./keyboardWalks";
+import { elsewhere, frameless, go, screens, windows } from "./keyboardScreens";
+import { tabThrough, walkBoxes } from "./keyboardWalks";
 
 test("every screen of the application is here", () => {
   const folder = "src/frontend/app/routes";
@@ -15,14 +15,14 @@ test("every screen of the application is here", () => {
 });
 
 for (const route of Object.keys(screens)) {
-  test(`${route}: Tab gets to everything that can be clicked`, async ({ page }) => {
+  test(`${route}: Tab gets to every box`, async ({ page }) => {
     await go(page, route);
     // The computer's screen never goes past the window without scrolling somewhere: what is below would be out of reach.
     // Asked again until the cards have come in: while they do, they are a little bigger.
     const cut = (): Promise<number> =>
       page.locator("[data-screen]").evaluate((screen) => screen.scrollHeight - screen.clientHeight);
     await expect.poll(cut).toBeLessThanOrEqual(1);
-    await walkAll(page);
+    await walkBoxes(page);
   });
 }
 
@@ -36,21 +36,17 @@ for (const [route, ready] of Object.entries(frameless)) {
   });
 }
 
-// RF-TE-08: a window of each kind, opened with the keyboard: Tab goes round inside and gets to all of it.
-for (const [route, button] of [
-  ["/customers", "Agregar un cliente"],
-  ["/sales", "Cargar ventas en papel"],
-  ["/sales", "Ver otro día"],
-  ["/expenses", "Anotar un costo fijo"],
-  ["/count", "Dar de baja unidades"],
-  ["/sell", "Reportar un error o una mejora"],
-] as const) {
-  test(`${route}, «${button}»: Tab gets to everything in the window`, async ({ page }) => {
+// RF-TE-08: a window of each kind, opened with the keyboard: Tab goes round inside.
+for (const [route, button] of windows) {
+  test(`${route}, «${button}»: Tab gets to every box of the window`, async ({ page }) => {
     await go(page, route);
     await page.getByRole("button", { name: button }).focus();
     await page.keyboard.press("Enter");
-    await page.getByRole("dialog").waitFor();
-    await tabAround(page);
-    expect(await missedByTab(page, "[role=dialog]")).toEqual([]);
+    const window = page.getByRole("dialog");
+    await window.waitFor();
+    // It puts the cursor in its place a moment after it opens.
+    await page.waitForTimeout(300);
+    await walkBoxes(page);
+    expect(await window.evaluate((one) => one.contains(document.activeElement))).toBe(true);
   });
 }

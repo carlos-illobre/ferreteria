@@ -27,11 +27,13 @@ const optionOf = (letters: Element, key: string): HTMLElement | undefined =>
   );
 
 // A section of the page's menu, or an option of a menu over it.
-export const choose = (option: HTMLElement): void => {
+export const choose = (option: HTMLElement, toMainBox: () => void): void => {
   // The mark leaves the menu, so the next key is the new screen's.
   if (option.closest("[data-letters]") && option.dataset["key"]) {
     option.click();
-    return unmark();
+    unmark();
+    // Also when it is the one already open.
+    return toMainBox();
   }
   // The first profit of a row, chosen: the mark goes on from its row.
   const row = option.closest("[data-mark-start]")?.closest<HTMLElement>("[data-mark]");
@@ -50,7 +52,7 @@ export interface Letters {
   stop: () => void;
 }
 
-export const createLetters = (): Letters => {
+export const createLetters = (toMainBox: () => void): Letters => {
   let timer = 0;
   let waiting = "";
   const stop = (): void => {
@@ -61,7 +63,7 @@ export const createLetters = (): Letters => {
     const letters = lettersNow();
     const option = letters && optionOf(letters, waiting);
     stop();
-    if (option) choose(option);
+    if (option) choose(option, toMainBox);
   };
   return {
     settle: (event) => {

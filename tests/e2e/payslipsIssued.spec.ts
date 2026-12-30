@@ -3,7 +3,8 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { e2eIssuerToken } from "./e2eSession";
 import { watchReach } from "./keyboardReach";
-import { walkAll } from "./keyboardWalks";
+import { missedByArrows } from "./arrowsWalk";
+import { walkBoxes } from "./keyboardWalks";
 import { openApproved, setMail } from "./payslipReady";
 import { payslipSteps } from "./payslipSteps";
 import { signedIn } from "./signedIn";
@@ -71,7 +72,8 @@ test("CU-26 RF-RS-28 RF-RS-41 RF-RS-44: se emite, se imprime, se descarga y se m
   await watchReach(page);
   await page.reload();
   await expect(sheetOf(page)).toBeVisible();
-  await walkAll(page);
+  await walkBoxes(page);
+  expect(await missedByArrows(page)).toEqual([]);
 });
 
 // The receipt of the test above. The server is not installed (it listens on a port), so nothing goes out.

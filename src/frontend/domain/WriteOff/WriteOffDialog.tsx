@@ -24,6 +24,12 @@ export interface WriteOffDialogProps {
 // RF-IN-08: always with a reason; «Otro» (RF-IN-12) is written.
 const REASONS = [...Object.keys(writeOffReasons), OTHER_REASON];
 
+const SaveButton = ({ canSave, save }: ReturnType<typeof useWriteOff>): JSX.Element => (
+  <Button data-shortcut="window.main" data-danger variant="danger" isDisabled={!canSave} onClick={save}>
+    Dar de baja
+  </Button>
+);
+
 // «Dar de baja»: the product, how many and why; «Otro» asks to write it and, without it, the button
 // stays off (docs/ux/lineamientos.md). The same from Inventario.
 export const WriteOffDialog = (props: WriteOffDialogProps): JSX.Element => {
@@ -31,9 +37,7 @@ export const WriteOffDialog = (props: WriteOffDialogProps): JSX.Element => {
   const state = useWriteOff(props);
   const foot = (
     <OverlayFoot back={{ onClick: onClose }}>
-      <Button data-shortcut="window.main" variant="danger" isDisabled={!state.canSave} onClick={state.save}>
-        Dar de baja
-      </Button>
+      <SaveButton {...state} />
     </OverlayFoot>
   );
   return (

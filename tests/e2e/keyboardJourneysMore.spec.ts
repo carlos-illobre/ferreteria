@@ -1,6 +1,6 @@
 // CU-24, part A: the other sections used with the keyboard alone, from the menu.
 import { expect, test } from "@playwright/test";
-import { button, goTo, marked, markRow, openMore, press, pressButton, tabTo, write } from "./keyboardSteps";
+import { arrowTo, button, goTo, marked, markRow, openMore, press, pressButton, write } from "./keyboardSteps";
 import { signedIn } from "./signedIn";
 
 test("Ventas del día y caja: a sale opens, and the mark is on it when it closes", async ({ page }) => {
@@ -25,7 +25,7 @@ test("Clientes and Cliente: found by name, opened, and charged from its page", a
   await expect(page.getByRole("dialog").locator("input").first()).toBeFocused();
   // The first one takes the cursor out of its box.
   await press(page, "Escape", "Escape");
-  await expect(button(page, "Editar los datos")).toBeFocused();
+  await expect(button(page, "Editar los datos")).toHaveAttribute("data-marked", "");
 });
 
 test("Costos fijos: a new one's window, with the cursor in its first box", async ({ page }) => {
@@ -33,7 +33,7 @@ test("Costos fijos: a new one's window, with the cursor in its first box", async
   await pressButton(page, "Anotar un costo fijo");
   await expect(page.getByRole("dialog").locator("input:focus")).toHaveCount(1);
   await press(page, "Escape", "Escape");
-  await expect(button(page, "Anotar un costo fijo")).toBeFocused();
+  await expect(button(page, "Anotar un costo fijo")).toHaveAttribute("data-marked", "");
 });
 
 test("Reportes: where a number comes from", async ({ page }) => {
@@ -71,14 +71,16 @@ test("Roles: one opens beside the list", async ({ page }) => {
   await expect(page.getByRole("textbox", { name: "Nombre" })).toHaveValue("Mostrador");
 });
 
-test("Procesos: a diagram opens; the cursor goes into its drawing with Tab and out with Esc", async ({
+test("Procesos: a diagram opens; the cursor goes into its drawing with Enter and out with Esc", async ({
   page,
 }) => {
   await goTo(page, { letter: "p", path: "/processes" });
   await markRow(page, "Recepción de mercadería");
   await press(page, "Enter");
   const drawing = page.getByRole("group", { name: "Dibujo del diagrama" });
-  await tabTo(page, drawing);
+  await arrowTo(page, page.locator("[data-own-keys]"));
+  await press(page, "Enter");
+  await expect(page.locator("[data-own-keys] :focus")).toHaveCount(1);
   await press(page, "Escape");
   await expect(drawing).not.toBeFocused();
 });

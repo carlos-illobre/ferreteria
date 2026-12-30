@@ -49,7 +49,7 @@ export const screens: Record<string, Way> = {
   "/anomalies": {},
   "/admin": {},
   "/shop-hours": {},
-  "/users": {},
+  "/users": { main: "Correo" },
   "/roles": {},
   "/audit": {},
   "/processes": {},
@@ -62,6 +62,16 @@ export const screens: Record<string, Way> = {
 export const elsewhere = ["/employee/:id", "/payslip/:id"];
 // Without the frame: only Tab goes over them.
 export const frameless = { "/": "Continuar con Google", "/privacidad": "consultas@ejemplo.com" };
+
+// RF-TE-08: a window of each kind, by the button that opens it.
+export const windows = [
+  ["/customers", "Agregar un cliente"],
+  ["/sales", "Cargar ventas en papel"],
+  ["/sales", "Ver otro día"],
+  ["/expenses", "Anotar un costo fijo"],
+  ["/count", "Dar de baja unidades"],
+  ["/sell", "Reportar un error o una mejora"],
+] as const;
 
 const isLoaded = async (page: Page): Promise<void> => {
   await page.locator("h1").first().waitFor();

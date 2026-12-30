@@ -86,6 +86,7 @@ export const host: NavigationSetup = {
   say: (name, at, count) => `${name}, ${at} of ${count}`,
   onMenu: ignore,
   drawMore: ignore,
+  mainButton: "[data-main]",
 };
 // A letter alone waits a moment, to see that no reader is typing.
 export const alone = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 60));
