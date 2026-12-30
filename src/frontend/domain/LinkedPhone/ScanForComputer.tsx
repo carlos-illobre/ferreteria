@@ -3,8 +3,13 @@ import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
-import { ScanDialog } from "../BarcodeScanner/ScanDialog";
+import { windowsApart } from "../WindowsApart/windowsApart";
 import { listenPhoneScan, sendScan } from "./linkedPhoneApi";
+
+const ScanDialog = windowsApart.of(
+  () => import("../BarcodeScanner/ScanDialog"),
+  (file) => file.ScanDialog,
+);
 
 const done = "Listo: el código llegó a la computadora";
 

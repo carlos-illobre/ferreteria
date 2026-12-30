@@ -29,7 +29,8 @@ aprobadas y 269 capturas (ADR-0016). Supuestos (RNF-20): `time.search` < 0,1 s, 
   separa a un paquete propio cuando otro proyecto lo use.
 - Objetivo: **Chrome actual**; `:has()`, `@layer` y *container queries* sin parches.
 - Presupuesto: primera carga (marco + pantalla de entrada) **< 100 KB gzip** de JS (RNF-12), verificado
-  por `pnpm size`.
+  por `pnpm size`. Las ventanas que se abren con un toque y pesan (la cámara, el reporte) vienen aparte
+  (`domain/WindowsApart`): se bajan apenas se ve la primera pantalla y el *service worker* las guarda (ADR-0036).
 - El backend (ADR-0019) no impone nada al frontend.
 
 ## Justificación

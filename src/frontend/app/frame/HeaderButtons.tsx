@@ -2,22 +2,27 @@
 import type { JSX } from "preact";
 import { useLayoutEffect, useMemo } from "preact/hooks";
 import { useLocation } from "preact-iso";
-import { captureScreen } from "@lib/image/captureScreen";
+import { windowsApart } from "@domain/WindowsApart/windowsApart";
 import { imageSizes } from "@lib/image/imageSizes";
 import { CircleButton, ThemeToggle } from "@modules/ui-kit/client/ui/index";
 import { privacy } from "@lib/privacy/privacy";
 import { showsSalaries } from "../showsSalaries";
 import { createReportOpening } from "./createReportOpening";
-import { LazyReportDialog } from "./LazyReportDialog";
 import styles from "./HeaderButtons.module.css";
 
 export interface HeaderButtonsProps {
   title: string;
 }
 
+const ReportDialog = windowsApart.of(
+  () => import("./ReportDialog"),
+  (file) => file.ReportDialog,
+);
+
 // Drawing the screen holds the page for a while: «Preparando…» is painted first, so it shows meanwhile.
 const drawScreen = async (): Promise<Blob> => {
   await new Promise((painted) => requestAnimationFrame(() => setTimeout(painted)));
+  const { captureScreen } = await import("@lib/image/captureScreen");
   return captureScreen(imageSizes.screenshot);
 };
 
@@ -46,7 +51,7 @@ export const HeaderButtons = ({ title }: HeaderButtonsProps): JSX.Element => {
       />
       <ThemeToggle />
       {reporting && (
-        <LazyReportDialog
+        <ReportDialog
           from={title}
           screenShot={reporting.shot}
           hasSalaries={reporting.hasSalaries}

@@ -130,6 +130,8 @@ params ≤ 3 (use one props object) · no `any` · no non-null `!` · explicit r
   «Movimiento»); everything turns off with the motion setting and reduced motion. CSS keyframes,
   transitions or WAAPI only: no View Transitions and no element-to-element morphs; the one exception is
   the mode/palette fade (`@modules/ui-kit/client/theme/fade.ts`).
+- A heavy window opened with a tap (the camera, the report) stays out of the first load: `windowsApart.of(() => import(…), (file) => file.X)`
+  (`domain/WindowsApart`, ADR-0006), with an `onClose`; it is fetched once the first screen is up.
 
 ## Visual tests
 `tests/visual/<screen>.spec.ts` (Playwright, production build) keeps each screen's approved look:

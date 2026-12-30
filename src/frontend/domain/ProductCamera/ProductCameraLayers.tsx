@@ -1,11 +1,22 @@
 // CU-06 RF-VE-01 RF-VE-10 RF-IN-11 ADR-0035
 import type { JSX } from "preact";
 import type { Product } from "@shared/sell/types";
-import { ScanToAssociate } from "../BarcodeScanner/ScanToAssociate";
-import { ScanToFind } from "../BarcodeScanner/ScanToFind";
 import type { CameraSample } from "../CameraSample/CameraSample";
 import { productSample } from "../CameraSample/productSample";
-import { PhotoFlow } from "../ProductPhoto/PhotoFlow";
+import { windowsApart } from "../WindowsApart/windowsApart";
+
+const ScanToFind = windowsApart.of(
+  () => import("../BarcodeScanner/ScanToFind"),
+  (file) => file.ScanToFind,
+);
+const ScanToAssociate = windowsApart.of(
+  () => import("../BarcodeScanner/ScanToAssociate"),
+  (file) => file.ScanToAssociate,
+);
+const PhotoFlow = windowsApart.of(
+  () => import("../ProductPhoto/PhotoFlow"),
+  (file) => file.PhotoFlow,
+);
 
 // Scan to find a product: what is read gives its product; an unknown code is associated first.
 export interface ProductCameraScan {
