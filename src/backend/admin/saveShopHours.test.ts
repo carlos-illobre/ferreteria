@@ -1,5 +1,6 @@
 // Saving the shop's hours against the real server (RF-CF-04, ADR-0048 §6 and §11.10).
 import { describe, expect, it, vi } from "vitest";
+import { entriesOf } from "@backend/app/auditLogFixtures";
 import { noticesOf } from "@backend/app/noticesOf";
 import { postJson } from "@backend/app/postJson";
 import { shopHoursChanged } from "@backend/app/shopHoursChanged";
@@ -10,6 +11,8 @@ const saturday: ShopHours = [...initialShopHours.slice(0, 5), { opens: 540, clos
 
 const save = (app: TestApp, days: unknown): Promise<Response> =>
   app.request("/api/admin/shopHours", postJson({ days }));
+const saveChanged = (app: TestApp, changed: unknown): Promise<Response> =>
+  app.request("/api/admin/shopHours", postJson({ changed }));
 const shown = async ({ request }: TestApp): Promise<unknown> =>
   ((await (await request("/api/admin/admin")).json()) as { shopHours: unknown }).shopHours;
 const stored = ({ db }: TestApp): Promise<unknown[]> =>
@@ -30,7 +33,7 @@ describe("saving the shop's hours", () => {
     expect(await stored(app)).toEqual([]);
   });
 
-  it("RF-CF-04: a change applies to everyone; only what differs from the initial hours is stored", async () => {
+  it("RF-CF-04: the seven days, as an app opened before sends them, apply to everyone; only what differs from the initial hours is stored", async () => {
     const app = await testApp();
     const response = await save(app, saturday);
     expect(response.status).toBe(200);
@@ -39,6 +42,40 @@ describe("saving the shop's hours", () => {
     expect(await stored(app)).toEqual([
       { id: "shopCloses5", value_e4: 7_800_000 },
       { id: "shopOpens5", value_e4: 5_400_000 },
+    ]);
+  });
+
+  it("RF-CF-04: only the day sent changes; one that somebody else changed meanwhile stays", async () => {
+    const app = await testApp();
+    await saveChanged(app, [{ day: 5, opening: { opens: 540, closes: 780 } }]);
+    const response = await saveChanged(app, [{ day: 0, opening: null }]);
+    expect(await response.json()).toEqual([null, ...saturday.slice(1)]);
+    expect(await shown(app)).toEqual([null, ...saturday.slice(1)]);
+    expect((await notices(app)).join()).toContain(
+      "de lunes a viernes de 9 a 17 y sábado de 9 a 13 a martes a viernes de 9 a 17 y sábado de 9 a 13.",
+    );
+  });
+
+  it.each([
+    ["a day that does not exist", [{ day: 7, opening: null }]],
+    ["closing before opening", [{ day: 0, opening: { opens: 600, closes: 540 } }]],
+  ])("RF-CF-04: %s among the days changed is rejected and nothing changes", async (_case, changed) => {
+    const app = await testApp();
+    expect((await saveChanged(app, changed)).status).toBe(400);
+    expect(await stored(app)).toEqual([]);
+  });
+
+  it("RF-AU-05: each day changed is noted in the activity, and only those", async () => {
+    const app = await testApp();
+    await saveChanged(app, [
+      { day: 0, opening: { opens: 510, closes: 1020 } },
+      { day: 5, opening: { opens: 540, closes: 780 } },
+    ]);
+    const [entry] = await entriesOf(app.db);
+    expect(entry?.changes.map(({ key }) => key?.id).sort()).toEqual([
+      "shopCloses5",
+      "shopOpens0",
+      "shopOpens5",
     ]);
   });
 

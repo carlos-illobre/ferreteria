@@ -8,6 +8,7 @@ import type { ExampleGroup } from "@shared/reading/types";
 import type { PermissionNotice } from "@shared/notices/types";
 import type { RoleChoice } from "@shared/roles/types";
 import { initialShopHours, type ShopHours } from "@shared/shopHours/shopHours";
+import { isSameDay } from "./isSameDay";
 import { paramGroupsHere } from "./shownParamGroups";
 import { paramText } from "./paramText";
 import { publicDataSignals, type PublicDataSignals } from "./publicDataSignals";
@@ -66,15 +67,12 @@ const initialValues = Object.fromEntries(
 
 const days = [0, 1, 2, 3, 4, 5, 6];
 
-const keyOf = (opening: ShopHours[number] | undefined): string =>
-  opening ? `${opening.opens}-${opening.closes}` : "closed";
-
 // RF-CF-04: the hours' signals, from what is in use.
 const hoursOf = (store: Admin, hours: ShopHours = initialShopHours): void => {
   const savedHours = (store.savedHours = signal(hours));
   const typedHours = (store.typedHours = signal(hours));
   store.changedDays = computed(() =>
-    days.filter((day) => keyOf(typedHours.value[day]) !== keyOf(savedHours.value[day])),
+    days.filter((day) => !isSameDay(typedHours.value[day], savedHours.value[day])),
   );
   store.invalidDays = computed(() =>
     days.filter((day) => {

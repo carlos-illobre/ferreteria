@@ -255,7 +255,8 @@
   esa tarjeta.
 - **Acciones:** cambiar parámetros y guardarlos o descartarlos todos juntos, desde una barra siempre a la vista. Con algo
   inválido, «Guardar cambios» no guarda: dice qué valor es y en qué sección, y lleva a él (RF-GE-14). Irse con cambios
-  sin guardar pregunta antes (RF-GE-13).
+  sin guardar pregunta antes (RF-GE-13). Si una parte no se pudo guardar, el aviso dice cuál («Quedó sin guardar: los
+  datos públicos. Lo demás se guardó.»).
 - **Fotos para la prueba de IA** (RF-GE-10, solo con `params.edit`, cuando están guardadas): su aviso («Ya
   están las fotos para la prueba de IA…») y una tarjeta arriba de las copias (sin las copias, y en el celular siempre,
   arriba de los parámetros) con cuántas hay de cada clase y «Revisar las fotos», que abre el panel con las 20, por
@@ -276,7 +277,8 @@
 ### P-16b Horario del local
 - **Muestra** (con «Parámetros», RF-CF-04): cada día, si abre y de qué hora a qué hora, y el horario inicial.
 - **Acciones:** abrir o cerrar un día · correr una hora de a media hora · «Volver a» el inicial · guardar o descartar,
-  con su propia barra. Un día que cierra antes de abrir no se guarda y lo dice.
+  con su propia barra. Un día que cierra antes de abrir no se guarda y lo dice. Se guardan solo los días
+  que cambiaron.
 
 ### P-16c Usuarios
 - **Muestra:** quién puede entrar, cada correo con la última vez que entró y sus roles; arriba, el aviso de los roles que
