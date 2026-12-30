@@ -59,8 +59,11 @@ const linked = async (
   };
 };
 
-const toOpen = (c: Context<AppEnv>): Promise<PublicKeyCredentialRequestOptionsJSON> =>
-  generateAuthenticationOptions({ rpID: siteOrigin(c).rpID, userVerification: "required" });
+const toOpen = (
+  c: Context<AppEnv>,
+  challenge: Uint8Array<ArrayBuffer>,
+): Promise<PublicKeyCredentialRequestOptionsJSON> =>
+  generateAuthenticationOptions({ challenge, rpID: siteOrigin(c).rpID, userVerification: "required" });
 
 // Whose phone answered, once proved; null: nobody's.
 const ownerOf = async (

@@ -13,20 +13,14 @@ import { answeredIn } from "@modules/signin/server/answeredIn";
 import { hashToken } from "@modules/signin/server/hashToken";
 import { receiptUntilHeader } from "@shared/payslips/receiptUntilHeader";
 import { securityLimits } from "@shared/security/securityLimits";
-import { createOnceMemory } from "./onceMemory";
+import { createOpenChallenges } from "./openChallenges";
 import { payslipDb } from "./payslipWrite";
 import { phoneKeys } from "./phoneKeys";
 
-const challenges = createOnceMemory<string>({
-  lastsMs: securityLimits.phoneAnswerMinutes * 60_000,
-  most: securityLimits.receiptPageWaiting,
-});
+const challenges = createOpenChallenges(securityLimits.phoneAnswerMinutes * 60_000);
 
-const newChallenge = async (c: Context<AppEnv>): Promise<PublicKeyCredentialRequestOptionsJSON> => {
-  const options = await phoneKeys.toOpen(c);
-  challenges.put(options.challenge, options.challenge, c.var.clock());
-  return options;
-};
+const newChallenge = (c: Context<AppEnv>): Promise<PublicKeyCredentialRequestOptionsJSON> =>
+  phoneKeys.toOpen(c, challenges.make(c.var.clock()));
 
 interface Asked {
   token: string;
@@ -35,9 +29,10 @@ interface Asked {
 
 const find = async (c: Context<AppEnv>, { token, assertion }: Asked): Promise<OpenedLink | null> => {
   const now = c.var.clock();
-  const challenge = challenges.take(answeredIn(assertion), now);
-  const employeeId = challenge && (await phoneKeys.ownerOf(c, assertion, challenge));
-  if (!employeeId) return null;
+  const challenge = answeredIn(assertion);
+  if (!challenges.isOurs(challenge, now)) return null;
+  const employeeId = await phoneKeys.ownerOf(c, assertion, challenge);
+  if (employeeId === null || !challenges.spend(challenge, now)) return null;
   return openLink(payslipDb(c), { tokenHash: hashToken(token), employeeId, now: now.toISOString() });
 };
 
