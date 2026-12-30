@@ -27,14 +27,15 @@ const capture = (n: number): RequestInit => ({
   headers: { "Content-Type": "image/webp" },
 });
 
-const offline = (n: number): RequestInit => postJson({ isOn: n % 2 === 0 });
+const isOn = (n: number): RequestInit => postJson({ isOn: n % 2 === 0 });
 
 type Save = readonly [path: string, perHour: number, of: (n: number) => RequestInit];
 const captures: Save = ["/api/feedback/shot", capturesPerAccountHour, capture];
 const saves: Save[] = [
   ["/api/settings/preferences", savesPerAccountHour, preferences],
   ["/api/settings/shortcuts", savesPerAccountHour, shortcuts],
-  ["/api/settings/offline", savesPerAccountHour, offline],
+  ["/api/settings/offline", savesPerAccountHour, isOn],
+  ["/api/settings/chargeAsk", savesPerAccountHour, isOn],
   ["/api/feedback/send", reportsPerAccountHour, report],
   captures,
 ];
