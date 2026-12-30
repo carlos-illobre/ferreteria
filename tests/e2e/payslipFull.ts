@@ -38,6 +38,11 @@ const checkOpenings = async (page: Page): Promise<void> => {
   await expect(button(page, "Pantalla completa")).toBeFocused();
 
   await page.keyboard.press("Alt+T");
+  // RF-TE-08: Tab goes round inside.
+  for (let n = 0; n < 4; n += 1) {
+    await page.keyboard.press("Tab");
+    await expect(full(page).locator(":focus")).toHaveCount(1);
+  }
   await button(full(page), "Cerrar").click();
   await closed(page);
 

@@ -494,6 +494,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-GE-10 | P-16 | «Fotos para la prueba de IA» con `params.edit` y su aviso |
 | RF-CF-01 | P-17 | Animaciones y colores, por usuario |
 | RF-TE-03 a RF-TE-19 | Todas, en la computadora | La marca de las flechas; las letras del menú con Alt + 0; «Otras cosas» con Alt + . |
+| RF-TE-44 | Todas, en la computadora | El cursor en la caja principal al abrir la pantalla, si tiene |
 | RF-TE-20 a RF-TE-25 | Todas, en la computadora | Alt y una letra; las letras sobre los botones con Alt apretado |
 | RF-TE-26 | P-25, P-17 | Lista de atajos: cambiar, cambiar de lugar y volver a como viene; su tarjeta en Configuración |
 | RF-CF-02 a RF-CF-04, RF-AN-10 | P-16, P-16b | Parámetros por sección; el horario del local |

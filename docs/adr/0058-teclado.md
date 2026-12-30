@@ -2,12 +2,12 @@
 
 - **Estado:** Aceptado (diseño)
 - **Fecha:** 2026-12-28
-- **Requerimientos relacionados:** RF-TE-01 a RF-TE-43, CU-24; RF-CF-01, RF-US-22, RF-US-29, RF-US-31, RF-PN-18;
+- **Requerimientos relacionados:** RF-TE-01 a RF-TE-44, CU-24; RF-CF-01, RF-US-22, RF-US-29, RF-US-31, RF-PN-18;
   RNF-06, RNF-09, RNF-12, RNF-20, RNF-28, RNF-30; ADR-0006, ADR-0014, ADR-0022, ADR-0028, ADR-0031, ADR-0046,
   ADR-0047, ADR-0050, ADR-0051, ADR-0052, ADR-0055
 
 ## Contexto
-- El responsable decidió: el cursor queda en su caja y las flechas mueven una marca aparte por todo lo que se toca; Tab es el del navegador; los atajos son Alt y una letra, de cada persona, y hacen lo mismo que un
+- El responsable decidió: las flechas mueven una marca aparte por todo lo que se toca, también por las cajas, donde el cursor entra solo con Enter o Tab; Tab va de caja en caja, y donde no hay ninguna es el del navegador; los atajos son Alt y una letra, de cada persona, y hacen lo mismo que un
   clic; todo en módulos propios, sobre `packages/keyboard`, de su aplicación anterior.
 - La base son 898 líneas sin librerías, con 72 pruebas y el 100 % de cobertura, y pesa 4,0 KB gzip. Con las pantallas de
   hoy ya recorre renglones y menú. También tiene defectos medidos: un Enter puede hacer dos cosas (abrir un renglón y
@@ -48,8 +48,10 @@ src/modules/keyboard-navigation/
   client/  browser TypeScript, no framework
     startNavigation   the only entry: listens to the keys and returns what the host calls
     marks, stops, places, zones      what is marked; what there is to mark; where it is drawn; where each arrow goes
+    cursor, mainBox                  the cursor into a marked box and out of it; into a screen's main box
     boxes, layers, start             when an arrow is the text's; the window on top; where the mark starts by itself
-    oneAction, tabInside, windows    a held key acts once; Tab goes round inside a window; the cursor goes in and back
+    tabBoxes, tabInside              Tab from box to box and to the main button; without boxes, round inside a window
+    oneAction, windows               a held key acts once; the cursor goes in and back
     markBox, markFrame, mark.css     the box drawn over what is marked, following scroll and changes
     announce, keepMark               what a screen reader hears; the row left in the place of one that goes
     menuLetters, moreOf              the menu and its letters; the actions of the marked row
@@ -75,10 +77,11 @@ interface NavigationSetup {
   onMenu: (isIn: boolean) => void;           // the menu shows its letters, and «Más» opens
   // «Otras cosas»: the host draws it as a [role=menu], and closes it with Esc or once one is chosen.
   // moreItems(buttons) gives each its name and its letter; it is loaded with what draws them.
+  mainButton: string;                        // selector of the main buttons: Tab goes there after the last box
   drawMore: (more: { row: HTMLElement | null; near: HTMLElement; buttons: HTMLElement[] }) => void;
 }
 interface MoreItem { name: string; letter: string; isOn: boolean; isDanger: boolean; run: () => void }
-startNavigation(setup) → { stop(): void; toMenu(): void; openMore(): void; marked(): HTMLElement | null }
+startNavigation(setup) → { stop(): void; toMenu(): void; openMore(): void; toMainBox(): void; marked(): HTMLElement | null }
 ```
 Lo que lee del HTML, además de `role`, `aria-*`, `disabled` e `inert`:
 
@@ -88,18 +91,22 @@ Lo que lee del HTML, además de `role`, `aria-*`, `disabled` e `inert`:
 | `data-mark-whole` | Un renglón que es una sola cosa: lo que tiene está también en lo que abre Enter |
 | `data-mark-start` | Donde empieza la marca, sola, cuando aparece: lo que falta elegir, o el botón de una ventana |
 | `data-help` | Un «?»: bajando se saltea |
+| `data-field` | Lo que dibuja el borde de una caja con algo más adentro (un ícono, una unidad): la marca lo rodea |
 | `data-steps` | Una cantidad con «−» y «+»: alcanza con su caja |
 | `data-mark-main` | Dentro de lo marcado, lo que toca Enter (el nombre del producto); si no hay, lo marcado mismo |
 | `data-letters`, `data-key` | El menú y la letra sola de cada opción |
 | `data-tabs` | Un grupo de pestañas: las de la sección (`role="tab"`) o las de adentro de la pantalla (`role="radio"`) |
 | `data-cancel` | En una ventana que pregunta, el botón que no lo hace: ahí empieza el cursor |
+| `data-main-box` | La caja principal de una pantalla: el cursor entra al abrirse (`toMainBox`) |
 | `data-own-keys` | Una parte que usa sus propias teclas (el dibujo de Procesos); Esc sale de ella |
 | `data-more` | Un botón o una caja del renglón o de la cabecera que va en «Otras cosas»; con texto, ese es su nombre ahí |
 | `data-more-rows` | Un botón que trae más renglones: con el teclado, la marca va al primero de los nuevos |
-| `data-danger` | Con `data-more`: borra o quita algo |
+| `data-danger` | Con `data-more`, borra o quita algo. En un botón principal, cobra, borra o cierra: Tab llega solo cuando ya se escribió algo ahí |
 
 - **Enter es de uno solo:** con algo marcado, el módulo frena el del navegador. Tab, un clic o escribir sacan la marca.
-- **Esc:** la aplicación cierra sus ventanas; el módulo no actúa sobre una tecla que ya se usó.
+- **Esc:** el que saca el cursor de una caja lo toma el módulo, antes de que la aplicación cierre su ventana (escucha en
+  el elemento raíz; las ventanas, en el documento). Una caja con su lista o su calendario abierto lo dice con
+  `aria-expanded="true"` y lo conserva. El módulo no actúa sobre una tecla que ya se usó.
 - **Un solo temporizador** (RNF-28), de 50 ms y de una vez: una letra sola del menú o de «Otras cosas» espera ese
   momento, porque la primera de un lector de códigos es igual a la de una persona y solo la siguiente lo dice. Lo demás
   sale de comparar la hora de dos teclas. La marca sigue a su elemento con
@@ -150,7 +157,7 @@ startShortcuts(setup) → stop()
 - **Las piezas de `ui-kit`** suman los atributos: `SideItem`, `FrameTabs`, `TableRow`, `ListItem`, `StepRow`,
   `BoardCard`, `MenuList` y `CalendarDays`. `Button`, `CircleButton`, `SearchField`, `Input` y `Stepper` aceptan
   `shortcut`, que es solo el atributo. El kit no importa los módulos: sin ellos, los atributos no hacen nada.
-- **Los renglones que abren algo** tienen un botón con su nombre, así se alcanzan también con Tab.
+- **Los renglones que abren algo** tienen un botón con su nombre, así los alcanza también un lector de pantalla.
 - **La marca y las letras** usan la tinta de la paleta (`--ink`), que no es el color del foco (`--brand`), ni el de lo
   abierto (`--brand-soft`), ni el de la acción. Contra los fondos donde aparecen, el contraste es de 11 a 1 o más en
   las cuatro paletas y los dos modos. La marca es un recuadro con una punta; el foco, un borde fino sin punta.

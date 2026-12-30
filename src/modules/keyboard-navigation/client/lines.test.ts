@@ -88,8 +88,7 @@ describe("RF-TE-04: a row and its buttons", () => {
 
   it("of a quantity, its box is enough", () => {
     draw(row("one"));
-    walk("Down", "Right", "Right");
-    expect(document.activeElement?.id).toBe("one-box");
+    expect(walk("Down", "Right", "Right").at(-1)).toBe("one-box");
   });
 
   it("a whole one is one thing: what it has is in what Enter opens", () => {

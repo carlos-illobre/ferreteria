@@ -44,7 +44,7 @@ test("CU-24 CU-09: una venta entera sin el mouse: buscar, precio, cantidad, clie
 
   await press(page, "Alt+n");
   await expect(quantity(page)).toBeFocused();
-  await press(page, "Tab", "Enter");
+  await press(page, "ArrowRight");
   await expect(quantity(page)).toHaveValue("2");
 
   await press(page, "Alt+c");

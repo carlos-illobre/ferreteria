@@ -24,7 +24,12 @@ const link = async (page: Page, browser: Browser): Promise<Linked> => {
   const ended = page.waitForResponse((response) => response.url().endsWith("/api/payslips/phone/close"));
   await button(page, "Vincular su celular").click();
   await expect(page.getByRole("img", { name: "Código para vincular el celular" })).toBeVisible();
-  await button(page, "Cerrar").click();
+  // RF-TE-08 RF-TE-09: Tab goes round inside, and Esc closes it.
+  for (let n = 0; n < 4; n += 1) {
+    await page.keyboard.press("Tab");
+    await expect(page.locator('[role="dialog"] :focus')).toHaveCount(1);
+  }
+  await page.keyboard.press("Escape");
   expect((await ended).status()).toBe(200);
   const asked = page.waitForResponse((response) => response.url().endsWith("/api/payslips/phone/new"));
   await button(page, "Vincular su celular").click();

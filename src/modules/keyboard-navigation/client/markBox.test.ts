@@ -45,6 +45,17 @@ describe("the frame over what is marked", () => {
     expect([box().left, box().width]).toEqual(["7px", "106px"]);
   });
 
+  it("goes around all of a box that has more in its border; a button in it, alone", () => {
+    draw('<label id="field" data-field><input id="price" /><button id="clear">x</button></label>');
+    at("field", 10, 20);
+    at("price", 30, 20);
+    at("clear", 90, 20);
+    press("ArrowDown");
+    expect(box().left).toBe("10px");
+    press("ArrowRight");
+    expect(box().left).toBe("90px");
+  });
+
   it("has its point at the top on a tab", () => {
     draw(tabsHtml);
     press("ArrowLeft");

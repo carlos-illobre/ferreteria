@@ -12,6 +12,10 @@ export type FormButtonProps = Omit<ButtonProps, "isDisabled" | "onClick"> & {
   isLineless?: boolean;
 };
 
+// RF-TE-08: Tab comes to one that deletes or takes away only once something is written in its window.
+const isDanger = ({ variant }: Pick<ButtonProps, "variant">): boolean | undefined =>
+  variant?.startsWith("danger") || undefined;
+
 export const FormButton = ({ onSave, isLineless, ...look }: FormButtonProps): JSX.Element => {
   const form = useContext(FormContext);
   const text = form && besideButton(form.problems);
@@ -27,7 +31,13 @@ export const FormButton = ({ onSave, isLineless, ...look }: FormButtonProps): JS
           {form?.isTried && text}
         </span>
       )}
-      <Button data-shortcut="window.main" variant="soft" {...look} onClick={press} />
+      <Button
+        data-shortcut="window.main"
+        variant="soft"
+        data-danger={isDanger(look)}
+        {...look}
+        onClick={press}
+      />
     </>
   );
 };

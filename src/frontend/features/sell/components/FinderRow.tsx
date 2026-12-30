@@ -49,6 +49,7 @@ export const FinderRow = (): JSX.Element => {
         isLarge={!isPhone}
         meta={priceOf}
         shortcut="sell.find"
+        isMain
         onPick={sell.addProduct}
       />
     </FindRow>

@@ -32,6 +32,7 @@ const Bar = ({ query, onSearch, children }: BarProps): JSX.Element => {
       value={query}
       placeholder={isPhone ? "Buscá" : "Buscá por empleado o por mes"}
       onInput={onSearch}
+      data-main-box
     />
   );
   const content = (

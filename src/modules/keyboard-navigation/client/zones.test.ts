@@ -35,19 +35,20 @@ describe("RF-TE-05: from one line of the screen to the next", () => {
     expect(walk("Up")).toEqual(["two"]);
   });
 
-  it("a box takes the cursor, with what it has selected, and ↓ leaves it for the rows", () => {
-    draw(menuHtml + rowsHtml);
-    byId<HTMLInputElement>("find").value = "nails";
-    expect(walk("Down", "Up")).toEqual(["one", undefined]);
-    expect(document.activeElement?.id).toBe("find");
-    expect(byId<HTMLInputElement>("find").selectionStart).toBe(0);
-    expect(walk("Down")).toEqual(["one"]);
+  it("a box is one more stop, where the cursor does not go; from a search box, ↓ goes straight to its rows", () => {
+    draw(`${menuHtml}${rowsHtml.replace("<ul>", '<button id="all">All</button><ul>')}`);
+    expect(walk("Down", "Up", "Up", "Down")).toEqual(["one", "all", "find", "one"]);
+    expect(document.activeElement).toBe(document.body);
   });
 
-  it("from a box that searches nothing, ↓ goes to what is under it", () => {
+  it("from a search box with no rows, ↓ goes to what is under it", () => {
+    draw('<input id="find" type="search" /><button id="add">Add</button>');
+    expect(walk("Right", "Down")).toEqual(["find", "add"]);
+  });
+
+  it("over a box that searches nothing, ↓ goes to what is under it", () => {
     draw(`${rowsHtml}<input id="name" /><button id="save">Save</button>`);
-    byId("name").focus();
-    expect(walk("Down", "Down")).toEqual(["save", "save"]);
+    expect(walk("Up", "Down", "Down", "Down", "Down")).toEqual(["two", "pay", "name", "save", "save"]);
   });
 
   it("← goes to the open tab and, past the first, to the open section; → comes back", () => {
@@ -65,8 +66,7 @@ describe("RF-TE-05: from one line of the screen to the next", () => {
     draw(menuHtml + rowsHtml);
     expect(walk("Right")).toEqual(["one"]);
     draw(`${menuHtml}<button id="scan">Scan</button><input id="find" type="search" />`);
-    expect(walk("Left", "Right")).toEqual(["tasks", undefined]);
-    expect(document.activeElement?.id).toBe("find");
+    expect(walk("Left", "Right")).toEqual(["tasks", "find"]);
     draw(`<header><button>Dark</button></header><button id="scan">Scan</button>`);
     expect(walk("Down")).toEqual(["scan"]);
   });

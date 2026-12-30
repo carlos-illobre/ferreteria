@@ -1,6 +1,7 @@
 // RF-TE-05, RF-TE-11: draws the mark, a fixed frame over what is marked (mark.css), one in each window, so what was
 // marked behind a menu still shows. It glides from one place to the next and follows what is marked when the page
 // scrolls, changes or moves.
+import { isBox } from "./boxes";
 import { layerOf } from "./layers";
 import { placeBox } from "./markFrame";
 import { allMarked } from "./marks";
@@ -14,6 +15,10 @@ const newBox = (layer: Element): HTMLElement => {
   document.body.append(box);
   return box;
 };
+
+// A box with its icon or its «−» and «+» in one border ([data-field]) is seen as one thing.
+const drawnOf = (element: Element): Element =>
+  isBox(element) ? (element.closest("[data-field]") ?? element) : element;
 
 const pageChanges = ["scroll", "resize", "transitionend", "animationend"];
 
@@ -31,7 +36,7 @@ export const drawMarks = (): (() => void) => {
   };
   const draw = (): void => {
     const shown = new Map(allMarked().map((element) => [layerOf(element), element]));
-    for (const [layer, element] of shown) placeBox(boxOf(layer), element);
+    for (const [layer, element] of shown) placeBox(boxOf(layer), drawnOf(element));
     for (const layer of [...boxes.keys()]) if (!shown.has(layer)) drop(layer);
   };
   const drawing = new AbortController();
