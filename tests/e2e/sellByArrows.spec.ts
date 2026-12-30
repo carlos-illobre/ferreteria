@@ -22,13 +22,14 @@ test("a product never sold: its profit is asked for as it comes, and «Cobrar» 
   page,
 }) => {
   await open(page);
-  await add(page, "adhesivo de contacto suprabond");
+  // The first one of the brand: another test may have imported one more, which nobody sold either.
+  await add(page, "suprabond");
   await expect(marked(page)).toHaveText("300%");
   await expect(page.getByText("elegí la ganancia (← → y Enter)")).toBeVisible();
   // An Enter pressed twice chooses nothing.
   await press(page, "Enter");
   await expect(page.getByRole("radio", { name: "300%" })).not.toBeChecked();
-  await go(page, "ArrowUp", "Adhesivo");
+  await go(page, "ArrowUp", /adhesivo/i);
   await press(page, "ArrowRight");
   await go(page, "ArrowDown", "Falta el precio de 1 producto");
   await press(page, "Enter");
@@ -36,7 +37,7 @@ test("a product never sold: its profit is asked for as it comes, and «Cobrar» 
   await look(page);
   await press(page, "ArrowRight", "Enter");
   await expect(page.getByRole("radio", { name: "200%" })).toBeChecked();
-  await expect(marked(page)).toContainText("Adhesivo");
+  await expect(marked(page)).toContainText(/adhesivo/i);
   await chargeIt(page);
 });
 
