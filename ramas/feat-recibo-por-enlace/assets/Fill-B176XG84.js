@@ -1,0 +1,1 @@
+import{A as e,D as t,N as n,T as r,u as i}from"./logo-CpvwlnMW.js";var a=({name:a,children:o})=>{let[s,c]=t(null);return r(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&n(i(e,{children:o}),s)};export{a as t};

@@ -1,0 +1,1 @@
+function e(e){return new Worker(`/ferreteria/ramas/feat-recibo-por-enlace/assets/pdf.worker-BFuImb8i.js`,{name:e?.name})}export{e as default};
