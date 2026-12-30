@@ -1,0 +1,1 @@
+import{M as e,a as t,d as n,k as r}from"./logo-CzutRqd1.js";import{h as i}from"./index-1nHpE2Ys.js";var a=({hasChanges:a,onDiscard:o,...s})=>{let[c,l]=r(!1),u=()=>{l(!1),o()};return n(e,{children:[n(t,{...s,onClick:a?()=>l(!0):o}),c&&n(i,{onClose:()=>l(!1),onDiscard:u})]})};export{a as t};
