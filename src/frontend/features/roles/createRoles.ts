@@ -27,8 +27,6 @@ export interface Roles {
   isSaving: Signal<boolean>;
   // The role whose deletion is being confirmed.
   deleting: Signal<Role | null>;
-  // RF-GE-13: where they were going when the unsaved changes were asked about.
-  leaving: Signal<(() => void) | null>;
   // RF-US-26: no more roles can be made.
   isAtMax: ReadonlySignal<boolean>;
 }
@@ -87,7 +85,6 @@ export const createRoles = ({ roles }: RolesData): Roles => {
     nameProblem: signal(null),
     isSaving: signal(false),
     deleting: signal(null),
-    leaving: signal(null),
     isAtMax: computed(() => all.value.length >= roleLimits.roles),
   };
 };

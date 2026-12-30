@@ -7,7 +7,7 @@
      chosen one's row). */
   .modsBox {
     container-type: inline-size;
-    padding: 0 var(--s5) var(--s3);
+    padding: var(--card-body-top, 0) var(--s5) var(--s3);
   }
   .mods {
     max-width: 100%;

@@ -34,7 +34,15 @@
     display: flex;
     align-items: center;
     gap: var(--s3);
-    padding: var(--s4) var(--s5) 0;
+    padding: var(--s4) var(--s5) var(--s3);
+  }
+  /* The space under a head is the card's, 16 px with the 4 the content keeps so nothing at its top is cut when it
+     scrolls: what comes right after takes its top padding from --card-body-top, and its own without a head. */
+  .card {
+    --card-body-top: initial;
+  }
+  .head + * {
+    --card-body-top: 4px;
   }
   .isHeadTight {
     gap: var(--s2);
@@ -86,7 +94,7 @@
   }
   @media (max-width: 899px) {
     .head {
-      padding: 14px var(--s4) 4px;
+      padding: 14px var(--s4) var(--s3);
     }
   }
 }

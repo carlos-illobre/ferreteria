@@ -14,6 +14,17 @@ const started = async (): Promise<Bench & { id: string; write: (amounts: object)
   return { ...bench, id, write };
 };
 
+it("RF-RS-61: a receipt already started without the name of the health insurer is approved as it was", async () => {
+  const bench = await receiptBench();
+  await bench.db.deleteFrom("payslip_setting").where("setting", "=", "healthInsurer").execute();
+  const id = String((await bench.make())[0]);
+  await bench.step(id, sendToReview);
+  await bench.step(id, approveReceipt);
+  expect((await bench.read(id)).lines).toContainEqual(
+    expect.objectContaining({ id: "health", name: "Obra social" }),
+  );
+});
+
 describe("an amount written by hand", () => {
   it("RF-RS-18: the income tax is taken off also under the pay it is asked from; an absence asks for it again, also under that pay", async () => {
     const { db, read, step, write, id } = await started();

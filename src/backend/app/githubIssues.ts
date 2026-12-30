@@ -5,13 +5,18 @@
 import type { Kysely } from "kysely";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
+import type { Clock } from "./clock";
+import { githubExpiry } from "./githubExpiry";
 import { publicSetting } from "./publicSetting";
+import { saveSecretExpiry } from "./secretExpiry";
 import { readSecret, secretsDirOf } from "./secretFiles";
 
 export interface IssueTarget {
   token: string;
   repository: string;
   fetch: typeof fetch;
+  // RF-CF-27: told when the token expires, each time GitHub answers with it.
+  heard?: (expiresAt: string) => Promise<void>;
 }
 
 export interface NewIssue {
@@ -23,18 +28,25 @@ export interface IssueSources {
   db: Kysely<Database>;
   filesDir: string;
   env: Record<string, string | undefined>;
+  clock: Clock;
 }
 
 // Checked before anything else: without them, asking fails at once and the anomaly stays as it was.
 export const issueTarget = async (
-  { db, filesDir, env }: IssueSources,
+  { db, filesDir, env, clock }: IssueSources,
   fetcher: typeof fetch,
 ): Promise<IssueTarget> => {
-  const token = await readSecret(secretsDirOf(filesDir), "github-issues-token", env);
+  const inUse = () => readSecret(secretsDirOf(filesDir), "github-issues-token", env);
+  const token = await inUse();
   const repository = await publicSetting(db, "issuesRepo");
   if (!token || !repository)
     throw new ApiError(503, "parser_request_not_configured", "Asking for a parser is not configured.");
-  return { token, repository, fetch: fetcher };
+  // Replaced while GitHub answered, the day is of a token no longer in use.
+  const heard = async (expiresAt: string): Promise<void> => {
+    if ((await inUse()) === token)
+      await saveSecretExpiry(db, { id: "githubIssuesToken", expiresAt, now: clock() });
+  };
+  return { token, repository, fetch: fetcher, heard };
 };
 
 export interface GithubRequest {
@@ -52,6 +64,12 @@ const headersOf = (token: string): Headers =>
     "X-GitHub-Api-Version": "2022-11-28",
   });
 
+// RF-CF-27: the day is a help: what was asked never fails for not keeping it.
+const tellExpiry = async (target: IssueTarget, response: Response): Promise<void> => {
+  const expiresAt = response.ok ? githubExpiry(response) : null;
+  if (expiresAt) await target.heard?.(expiresAt).catch(() => undefined);
+};
+
 // One request to the repository's API (path after /repos/<owner>/<name>). It rejects when GitHub gives no answer in
 // time or cannot be reached; any answer, also a refusal, comes back as it is. S3 SRV-12: the failure is its own,
 // never the original one, which may carry the token (an invalid header value is quoted in its message).
@@ -60,16 +78,18 @@ export const githubRequest = async (
   path: string,
   sent: GithubRequest,
 ): Promise<Response> => {
-  try {
-    return await target.fetch(`https://api.github.com/repos/${target.repository}${path}`, {
+  const asked = async (): Promise<Response> =>
+    target.fetch(`https://api.github.com/repos/${target.repository}${path}`, {
       method: sent.method,
       headers: headersOf(target.token),
       ...(sent.body === undefined ? {} : { body: JSON.stringify(sent.body) }),
       signal: sent.signal,
     });
-  } catch {
+  const response = await asked().catch(() => {
     throw new Error("GitHub could not be asked.");
-  }
+  });
+  await tellExpiry(target, response);
+  return response;
 };
 
 // Nobody waits for it on a screen: an anomaly's request, or the start's look at the issues (inventario-de-numeros).

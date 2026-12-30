@@ -6,6 +6,7 @@ import type { BusinessData } from "@modules/payslip/shared/peopleSchemas";
 import { saveBusiness } from "../api";
 import { type BusinessDraft, businessDraftOf } from "../businessDraftOf";
 import { businessOf } from "../businessOf";
+import { businessProblems } from "../businessProblems";
 import { savePayroll } from "../savePayroll";
 import { SaveDialog } from "./SaveDialog";
 import { TextField } from "./TextField";
@@ -66,7 +67,8 @@ export const BusinessForm = ({ business, onSaved, onClose }: BusinessFormProps):
   return (
     <SaveDialog
       {...{ title: business ? "Datos del comercio" : "Nuevo comercio", icon: "store", onClose }}
-      onSave={data && (() => saveIt({ business, data, onSaved }))}
+      problems={businessProblems(draft)}
+      onSave={() => data && saveIt({ business, data, onSaved })}
     >
       {fields.map(({ key, ...field }) => (
         <TextField

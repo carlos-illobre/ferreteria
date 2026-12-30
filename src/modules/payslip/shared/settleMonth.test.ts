@@ -26,7 +26,14 @@ describe("settleMonth: with everything confirmed", () => {
 });
 
 describe("settleMonth: with something not confirmed", () => {
-  const always = (Object.keys(settings) as SettingId[]).filter((id) => !["agreedKind", "bases"].includes(id));
+  const optional = (Object.keys(settings) as SettingId[]).filter((id) => settings[id].isOptional);
+  const notAlways = new Set<string>([...optional, "agreedKind", "bases"]);
+  const always = (Object.keys(settings) as SettingId[]).filter((id) => !notAlways.has(id));
+
+  it("RF-RS-61: what may be left empty is never pending: neither is it missing nor asked to be confirmed", () => {
+    expect(optional).toEqual(["healthInsurer"]);
+    expect(settle(recordWith([], optional)).pending).toEqual([]);
+  });
 
   it.each(always)("RF-RS-62: without «%s» confirmed there is something pending", (id) => {
     const pending = settle(recordWith([], [id])).pending;

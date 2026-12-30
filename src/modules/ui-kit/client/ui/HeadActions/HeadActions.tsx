@@ -18,6 +18,8 @@ export interface HeadAction {
   help?: ComponentChildren;
   // The screen's main one: on the computer a soft button among the header's buttons, not next to the title.
   isMain?: boolean;
+  // What people enter the screen for: the main button's look, while no other on the screen has it.
+  isStrong?: boolean;
   // Its data-shortcut.
   shortcut?: string;
   onClick: (event: MouseEvent) => void;
@@ -41,6 +43,7 @@ const looks = {
   plain: { variant: "plain", size: "sm", class: styles.more, "data-more": true },
   phone: { variant: "soft", size: "sm", class: styles.phone },
   main: { variant: "soft", size: "md" },
+  strong: { variant: "primary", size: "md" },
 } as const;
 
 const ActionButton = ({ action, look }: { action: HeadAction; look: keyof typeof looks }): JSX.Element => (
@@ -102,7 +105,7 @@ const MainActions = ({ actions, view, viewShortcut }: HeadActionsProps): JSX.Ele
     <Fill name="head-actions">
       {view && <ViewSwitch value={view.view} shortcut={viewShortcut} onChange={view.setView} />}
       {main.map((action, index) => (
-        <ActionButton key={index} action={action} look="main" />
+        <ActionButton key={index} action={action} look={action.isStrong ? "strong" : "main"} />
       ))}
     </Fill>
   );

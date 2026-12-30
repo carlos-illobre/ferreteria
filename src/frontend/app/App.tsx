@@ -2,6 +2,7 @@
 // made away from the screen opens it again (screenReload, RF-US-24).
 import type { JSX } from "preact";
 import { lazy, LocationProvider, Route, Router } from "preact-iso";
+import { GuardedLocation } from "@lib/router/GuardedLocation";
 import { AppFrame } from "./AppFrame";
 import { routePath } from "./routePath";
 import { screens } from "./screens";
@@ -21,14 +22,16 @@ const devRoutes = import.meta.env.DEV
 
 export const App = (): JSX.Element => (
   <LocationProvider>
-    <AppFrame>
-      <Router key={screenReload.value}>
-        {screens.map(({ id, path, Screen }) => (
-          <Route key={id} path={routePath(path)} component={Screen} />
-        ))}
-        {devRoutes}
-        <Route default component={NotReadyScreen} />
-      </Router>
-    </AppFrame>
+    <GuardedLocation>
+      <AppFrame>
+        <Router key={screenReload.value}>
+          {screens.map(({ id, path, Screen }) => (
+            <Route key={id} path={routePath(path)} component={Screen} />
+          ))}
+          {devRoutes}
+          <Route default component={NotReadyScreen} />
+        </Router>
+      </AppFrame>
+    </GuardedLocation>
   </LocationProvider>
 );

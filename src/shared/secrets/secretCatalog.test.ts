@@ -7,6 +7,7 @@ const github: SecretDeclaration = {
   file: "github-issues-token",
   env: "GITHUB_ISSUES_TOKEN",
   name: "la clave de GitHub de los pedidos de lectores",
+  stops: "no se pueden pedir lectores para planillas nuevas",
   maxLength: 255,
 };
 

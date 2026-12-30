@@ -7,6 +7,7 @@ import { saveEmployee } from "../api";
 import { employeeDraftOf } from "../employeeDraftOf";
 import { employeeOf } from "../employeeOf";
 import { fieldKinds } from "../fieldKinds";
+import { leaveProblems } from "../leaveProblems";
 import { plainName } from "../plainName";
 import { savePayroll } from "../savePayroll";
 import type { EmployeeDialogProps } from "./EmailDialog";
@@ -50,7 +51,8 @@ export const LeaveDialog = ({ employee, reload, onClose }: EmployeeDialogProps):
           </Button>
         )
       }
-      onSave={day !== undefined && dataWith(day) ? () => save(day) : null}
+      problems={leaveProblems(typed, employee.startedOn)}
+      onSave={() => save(day ?? null)}
     >
       <TextField
         {...{ id: "employee-left", label: "Último día que trabajó", value: typed, checked: "day" }}

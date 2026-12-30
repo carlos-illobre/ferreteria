@@ -1,8 +1,9 @@
-// CU-20 RF-CF-08 RF-CF-12 RF-CF-13 ADR-0048 §3: the part «Copias de seguridad» of Administración (P-16), only with
+// CU-20 RF-GE-13 RF-CF-08 RF-CF-12 RF-CF-13 ADR-0048 §3: the part «Copias de seguridad» of Administración (P-16), only with
 // backups.manage: a card with the connection, the last and next copy and how many notices there are, and the whole
 // part, its notices on top, at the side (computer) or as a page (phone).
 import type { JSX } from "preact";
 import { useEffect } from "preact/hooks";
+import { useUnsaved } from "@lib/router/useUnsaved";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { canDo } from "@domain/Access/canDo";
 import { getBackupData, listenBackupChanged } from "../api";
@@ -23,6 +24,7 @@ const loadBackup = async (): Promise<BackupStore> => {
 const Loaded = (): JSX.Element | null => {
   const store = useLoaded(loadBackup);
   useEffect(() => store && listenBackupChanged((data) => (store.data.value = data)), [store]);
+  useUnsaved(() => Boolean(store && (store.changed.value.length || store.invalid.value.length)));
   if (!store) return null;
   return (
     <BackupContext.Provider value={store}>

@@ -42,6 +42,7 @@ describe("tableKinds", () => {
         "metric_hour",
         "passkey",
         "permission_notice",
+        "secret_expiry",
         "server_run",
         "session",
         "sure_clock",

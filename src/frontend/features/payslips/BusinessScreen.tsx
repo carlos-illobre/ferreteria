@@ -60,7 +60,7 @@ const Data = ({
       {canDo("payroll.manage") && (
         <div class={styles.wrap}>
           <Button icon="pencil" onClick={onEdit}>
-            Cambiar
+            Actualizar
           </Button>
         </div>
       )}
@@ -102,7 +102,7 @@ const Head = ({ businesses, detail, onPick, onAdd }: HeadProps): JSX.Element => 
       />
     )}
     {canDo("payroll.manage") && (
-      <Button icon="plus" onClick={onAdd}>
+      <Button variant={detail ? "default" : "primary"} icon="plus" onClick={onAdd}>
         {detail ? "Agregar otro" : "Agregar el comercio"}
       </Button>
     )}
