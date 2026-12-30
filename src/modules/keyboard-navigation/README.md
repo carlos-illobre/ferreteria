@@ -50,6 +50,7 @@ It does not listen to shortcuts: the host calls `toMenu` and `openMore` from its
 | `data-mark` | A row: one stop, with its buttons inside. `data-mark="columns"`, the cards of a board: ↑ and ↓ stay in the column. `data-mark="grid"`, the days of a calendar, inside a `data-mark-grid` |
 | `data-mark-whole` | A row that is one thing: what it has is also in what Enter opens |
 | `data-mark-start` | Where the mark starts when it appears by a key: a group with nothing chosen yet, or a window's button |
+| `data-field` | What draws the border of a box with more in it (an icon, a unit): the mark goes around it |
 | `data-steps` | A quantity, with its «−» and «+»: its box is enough, and handles ← and → itself |
 | `data-help` | A «?»: ↓ passes over it, ↑ stops at it |
 | `data-mark-main` | Inside something marked, what Enter clicks instead |

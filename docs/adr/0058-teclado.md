@@ -89,6 +89,7 @@ Lo que lee del HTML, además de `role`, `aria-*`, `disabled` e `inert`:
 | `data-mark-whole` | Un renglón que es una sola cosa: lo que tiene está también en lo que abre Enter |
 | `data-mark-start` | Donde empieza la marca, sola, cuando aparece: lo que falta elegir, o el botón de una ventana |
 | `data-help` | Un «?»: bajando se saltea |
+| `data-field` | Lo que dibuja el borde de una caja con algo más adentro (un ícono, una unidad): la marca lo rodea |
 | `data-steps` | Una cantidad con «−» y «+»: alcanza con su caja |
 | `data-mark-main` | Dentro de lo marcado, lo que toca Enter (el nombre del producto); si no hay, lo marcado mismo |
 | `data-letters`, `data-key` | El menú y la letra sola de cada opción |
