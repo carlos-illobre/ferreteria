@@ -38,10 +38,12 @@ test("RF-GE-16: a click opens it, what is typed moves it, and a day of 2009 is f
   await expect(paidOn(page)).toBeFocused();
   await expect(paidOn(page)).toHaveValue("04/05/2009");
   // Out of the limits, it goes back to the one it had.
-  const why = page.getByText("Tiene que ser hasta el 16/12/2026.");
+  const why = page
+    .getByRole("dialog", { name: "Anotar un costo fijo" })
+    .getByText("Tiene que ser hasta el 16/12/2026.");
   await paidOn(page).click();
   await paidOn(page).fill("17/12/2026");
-  await expect(page.getByRole("group").filter({ has: cell(page, "2026-12-16") })).toContainText(
+  await expect(page.getByRole("group").filter({ has: cell(page, "2009-05-04") })).toContainText(
     "Tiene que ser hasta el 16/12/2026.",
   );
   await page.keyboard.press("Tab");
