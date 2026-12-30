@@ -1,0 +1,1 @@
+import{Mn as e,Oi as t,Tr as n,m as r,vi as i}from"./index-BRheig5B.js";var a=({count:a})=>{let o=r();return a===0?null:t(n,{tone:`urgent`,icon:`list-checks`,action:t(i,{size:`sm`,onClick:()=>o(`/pay-missing`),children:`Ver qué falta`}),children:`${a===1?`Falta`:`Faltan`} completar ${e(a,`dato`)}. Hasta entonces no se aprueba ningún recibo.`})};export{a as t};
