@@ -6,6 +6,7 @@ import type { Contents } from "@modules/payslip/shared/settings";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { Notice } from "@modules/ui-kit/client/ui/index";
 import { getExtra } from "../api";
+import { agreedKindProblems } from "../agreedKindProblems";
 import { datumTexts } from "../datumTexts";
 import { formatCents } from "../formatCents";
 import type { AskProps } from "./DatumDialog";
@@ -55,9 +56,10 @@ export const AgreedKindDialog = ({ ask, month, onAnswer, onClose }: AskProps): J
   return (
     <SaveDialog
       {...{ title, subtitle: ask.ownerName, icon: "list-checks", onClose }}
-      onSave={content === null ? null : () => onAnswer({ from, content })}
+      problems={agreedKindProblems(kind, worked)}
+      onSave={() => onAnswer({ from, content })}
     >
-      <OptionList label={title} options={options} picked={kind} onPick={setKind} />
+      <OptionList id="agreed-kind" label={title} options={options} picked={kind} onPick={setKind} />
       <Voluntary worked={kind === "voluntary" ? worked : undefined} />
       <FromMonth {...{ month, from, isFirst: ask.version === null, onPick: setFrom }} />
     </SaveDialog>

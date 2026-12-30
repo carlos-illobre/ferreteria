@@ -1,6 +1,7 @@
 // A text input.
 import type { ComponentChildren, JSX, RefObject } from "preact";
 import { useRef } from "preact/hooks";
+import { useBoxProblem } from "../FormCheck/useBoxProblem";
 import { useAutoFocus } from "../useAutoFocus/useAutoFocus";
 import styles from "./Input.module.css";
 
@@ -41,6 +42,17 @@ export interface InputProps {
   onLeave?: () => void;
 }
 
+type BoxProps = InputProps & { problemId: string | undefined };
+
+const look = (...names: (string | false | undefined)[]): string =>
+  [styles.input, ...names].filter(Boolean).join(" ");
+const invalidLook = ({ isInvalid }: InputProps): string | undefined =>
+  isInvalid ? styles.invalid : undefined;
+const said = ({ isInvalid, problemId }: BoxProps) => ({
+  "aria-invalid": isInvalid,
+  "aria-describedby": problemId,
+});
+
 const typed =
   (onInput: (value: string) => void) =>
   (event: Event): void =>
@@ -68,20 +80,22 @@ const secretField = {
   "data-form-type": "other",
 } as const;
 
-const Line = (props: InputProps): JSX.Element => {
+// isBare: the frame around it is the one marked.
+const Line = (props: BoxProps & { isBare?: boolean }): JSX.Element => {
   const own = useRef<HTMLInputElement>(null);
   const ref = props.inputRef ?? own;
   useAutoFocus(ref, Boolean(props.hasFocus), props.focusDelay);
   return (
     <input
       ref={ref}
-      class={`${styles.input} ${props.isNumeric ? styles.numeric : ""} ${props.isInvalid ? styles.invalid : ""}`}
+      class={look(props.isNumeric && styles.numeric, !props.isBare && invalidLook(props))}
       {...{ id: props.id, placeholder: props.placeholder, value: props.value }}
       inputMode={props.inputMode}
       maxLength={props.maxLength}
       readOnly={props.isReadOnly}
       {...(props.isSecret ? secretField : {})}
       aria-label={props.label}
+      {...said(props)}
       onInput={typed(props.onInput)}
       onKeyDown={entered(props.onEnter)}
       onBlur={props.onLeave}
@@ -90,29 +104,37 @@ const Line = (props: InputProps): JSX.Element => {
 };
 
 // The field with its affix or suffix inside one border, which carries the invalid look.
-const Group = (props: InputProps): JSX.Element => (
+const Group = (props: BoxProps): JSX.Element => (
   <div
     data-field=""
     class={`${styles.group} ${props.isInvalid ? styles.invalid : ""} ${props.groupClass ?? ""}`}
   >
     {props.affix !== undefined && <span class={styles.affix}>{props.affix}</span>}
-    <Line {...props} isInvalid={false} />
+    <Line {...props} isBare />
     {props.suffix !== undefined && <span class={`${styles.affix} ${styles.end}`}>{props.suffix}</span>}
   </div>
 );
 
-const Area = (props: InputProps): JSX.Element => {
+const Area = (props: BoxProps): JSX.Element => {
   const { id, placeholder, rows, value, maxLength } = props;
   return (
     <textarea
-      class={`${styles.input} ${styles.area} ${props.isRoomy ? styles.roomy : ""}`}
+      class={look(styles.area, props.isRoomy && styles.roomy, invalidLook(props))}
       {...{ id, placeholder, rows, value, maxLength }}
+      {...said(props)}
       onInput={typed(props.onInput)}
     />
   );
 };
 
+const formOf = ({ rows = 1, affix, suffix }: InputProps) => {
+  if (rows > 1) return Area;
+  return affix === undefined && suffix === undefined ? Line : Group;
+};
+
+// In a form that is checked, its problem marks it and is read with it.
 export const Input = (props: InputProps): JSX.Element => {
-  if ((props.rows ?? 1) > 1) return <Area {...props} />;
-  return props.affix === undefined && props.suffix === undefined ? <Line {...props} /> : <Group {...props} />;
+  const problem = useBoxProblem(props.id);
+  const Form = formOf(props);
+  return <Form {...props} isInvalid={props.isInvalid || problem !== null} problemId={problem?.id} />;
 };

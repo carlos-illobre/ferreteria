@@ -1,12 +1,13 @@
 // RF-RS-45 RF-RS-46: where an employee's receipts go: changed on its own, by who may issue them.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import * as v from "valibot";
 import type { StoredEmployee } from "@modules/payslip/shared/payrollViews";
 import { emailSchema } from "@modules/payslip/shared/peopleSchemas";
 import { changeEmail } from "../api";
+import { boxProblems } from "../boxProblems";
 import { plainName } from "../plainName";
 import { savePayroll } from "../savePayroll";
+import { wrongTexts } from "../wrongTexts";
 import { SaveDialog } from "./SaveDialog";
 import { TextField } from "./TextField";
 
@@ -27,7 +28,13 @@ export const EmailDialog = ({ employee, reload, onClose }: EmployeeDialogProps):
   return (
     <SaveDialog
       {...{ title: "Correo", subtitle: plainName(employee.name), icon: "mail", onClose }}
-      onSave={v.is(emailSchema, email) ? save : null}
+      problems={boxProblems([
+        {
+          ...{ id: "employee-email", name: "el correo", typed, isOptional: true },
+          ...{ schema: emailSchema, wrong: wrongTexts.email },
+        },
+      ])}
+      onSave={save}
     >
       <TextField
         {...{ id: "employee-email", label: "A dónde le llegan los recibos", value: typed, maxLength: 120 }}

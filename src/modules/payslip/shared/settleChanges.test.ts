@@ -82,6 +82,6 @@ describe("settleMonth: each value in its months", () => {
     expect(nameIn(recordWith([rowOf("healthInsurer", null)]))).toBe("Obra social");
     expect(pendingOf(recordWith([rowOf("healthInsurer", null)]))).toEqual([]);
     expect(nameIn(recordWith([], ["healthInsurer"]))).toBe("Obra social");
-    expect(pendingOf(recordWith([], ["healthInsurer"]))).toEqual(["healthInsurer: missing"]);
+    expect(pendingOf(recordWith([], ["healthInsurer"]))).toEqual([]);
   });
 });

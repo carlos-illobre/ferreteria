@@ -41,6 +41,48 @@ test("RF-US-29 ADR-0049 §3.1: en la compu, «Cargar» pide confirmar antes de e
   expect(errors).toEqual([]);
 });
 
+// The anomaly, the steps it opens with GitHub in a tab of its own, and the window to replace the key from them.
+const renewed = async (page: Page, isPhone = false): Promise<void> => {
+  await loadKey(page, "Cargar", "github_pat_vence1");
+  await expect(page.getByText("Vence el 26/12/2026")).toBeVisible();
+  await page.goto("/anomalies");
+  await page
+    .getByText(/^La clave de GitHub .+ vence el 26\/12\/2026/)
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Cómo renovarla" }).click();
+  const steps = page.getByRole("dialog", { name: "Renovar la clave de GitHub" });
+  const link = steps.getByRole("link", { name: "tus claves de GitHub" });
+  await expect(link).toHaveAttribute("href", "https://github.com/settings/personal-access-tokens");
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  expect(await isFlat(page)).toBe(true);
+  await steps.getByRole("button", { name: "Reemplazar" }).click();
+  await expect(page.getByLabel("La clave", { exact: true })).toBeVisible();
+  await tryKey(page, KEY);
+  await expect(page.getByText("Clave de GitHub cargada.").last()).toBeVisible();
+  await expect(page.getByText(/vence el 26\/12\/2026/i)).toHaveCount(0);
+  await page.goto("/anomalies");
+  // Closed by itself, it is among the reviewed ones: the computer lists them from the start, the phone on asking.
+  if (isPhone) await page.getByRole("button", { name: "Ver revisadas" }).click();
+  await page
+    .getByText(/^La clave de GitHub .+ vence el 26\/12\/2026/)
+    .first()
+    .click();
+  await expect(page.getByText(/^Dejó de valer el 16\/12: cambió la clave/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Marcar revisada" })).toHaveCount(0);
+  await page.goto("/secrets");
+  await deleteKey(page);
+};
+
+test("RF-CF-27: en la compu, la anomalía de una clave por vencer lleva a los pasos y abre «Reemplazar»", async ({
+  page,
+}) => {
+  const errors = await opened(page, e2eConfirmedToken);
+  await renewed(page);
+  expect(errors).toEqual([]);
+});
+
 test("RF-CF-16 ADR-0049 §3.4 §3.5: en la compu, la prueba rechaza, guarda, reemplaza y borra, y todos se enteran", async ({
   page,
 }) => {
@@ -85,6 +127,14 @@ test("RF-CF-16 ADR-0049 §3.4 §3.5: en la compu, la prueba rechaza, guarda, ree
 
 test.describe("en el celular", () => {
   test.use({ viewport: { width: 390, height: 844 } });
+
+  test("RF-CF-27: la anomalía de una clave por vencer lleva a los pasos y abre «Reemplazar»", async ({
+    page,
+  }) => {
+    const errors = await opened(page, e2eConfirmedPhoneToken);
+    await renewed(page, true);
+    expect(errors).toEqual([]);
+  });
 
   test("RF-CF-16 ADR-0049 §3: la clave se carga y se borra igual que en la compu", async ({ page }) => {
     const errors = await opened(page, e2eConfirmedPhoneToken);

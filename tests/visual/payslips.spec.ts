@@ -41,13 +41,24 @@ test("a CUIL that does not exist", async ({ page }) => {
   await shot(page, "payslips-employee-mistyped");
 });
 
+// RF-GE-14: its button says what is missing, and each box, what to do.
+test("an employee that cannot be saved yet", async ({ page }) => {
+  await openShown(page, "/employees", { ready: "Ana Ejemplo" });
+  await button(page, isPhone() ? "Agregar" : "Agregar un empleado");
+  await page.getByLabel("Legajo").fill("004");
+  await page.getByLabel("Ingresó el").fill("31/02/2026");
+  await button(page, "Guardar");
+  await page.getByText("Faltan el apellido, el nombre y el CUIL, y revisá la fecha de ingreso.").waitFor();
+  await shot(page, "payslips-employee-lacking");
+});
+
 test.describe("an employee", () => {
   test.beforeEach(({ page }) => openShown(page, "/employee/bruno", { ready: "Sus datos" }));
 
   test("with an agreed pay", ({ page }) => shot(page, "payslips-employee"));
 
   test("its data", async ({ page }) => {
-    await page.getByRole("button", { name: "Cambiar", exact: true }).first().click();
+    await page.getByRole("button", { name: "Actualizar", exact: true }).first().click();
     await page.getByRole("dialog").waitFor();
     await shot(page, "payslips-employee-data");
   });
@@ -115,6 +126,7 @@ test.describe("the pay scale", () => {
   test("a new one", async ({ page }) => {
     await button(page, "Cargar una nueva");
     await write(page, "Aumento no remunerativo", "80.000 60.000");
+    await button(page, "Guardar");
     await page.getByText("Cada fila tiene que traer").scrollIntoViewIfNeeded();
     await shot(page, "payslips-scale-new");
   });

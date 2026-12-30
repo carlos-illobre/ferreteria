@@ -112,7 +112,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   | Empleado | Categoría | Vendedor B, para quien atiende el mostrador |
   | | Fecha desde la que cuenta la antigüedad | La de ingreso |
   | | Horas por semana | 48, jornada completa |
-  | | Obra social: su nombre, o que diga solo «Obra social» | Sin propuesta |
+  | | Obra social: su nombre, opcional. Vacío, el recibo dice solo «Obra social» | Sin propuesta |
   | | Sueldo acordado, en mano o en bruto, y qué es la diferencia | Sin acordar: el del convenio. Qué es la diferencia, sin propuesta |
   | | Aportes al sindicato y a FAECYS | 2 % y 0,5 % |
   | Comercio | Contribuciones patronales, MiPyME y descuentos de la base | 18 %; $ 7.003,68 y, con hasta 25 empleados, $ 10.000 a repartir |

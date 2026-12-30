@@ -508,6 +508,14 @@
 ## Nombres de las pestañas
 - **[OK]** Las pestañas nombran un **contexto**, no una acción: van con sustantivo y nunca con verbo en infinitivo,
   para no confundirse con los botones. Por eso se llaman **«Recepción»**, **«Planillas»** y **«Productos»**. Los botones siguen con verbo (en Pedido, «Recibir mercadería»).
+- **[SI]** **Una palabra por idea en los botones que editan:** «Actualizar» pone al día los datos de alguien o de algo (el empleado,
+  el comercio, lo que completa el contador); «Cambiar» reemplaza una cosa por otra (el correo, el logo, el proveedor); «Completar»,
+  lo que falta y es obligatorio; «Agregar», lo opcional que está vacío.
+
+## Formularios
+- **[SI]** Un botón que no puede actuar dice qué falta (RF-GE-14): el principal de una ventana se puede tocar siempre, dice a su lado lo que
+  falta o está mal y lleva a la primera caja; cada caja lo dice debajo. En el celular la línea va arriba de los botones. Los
+  textos dicen qué hacer: «Ese CUIL no existe: revisá los números.»
 
 ## Administración
 - **[OK]** Los parámetros usan el renglón de ajuste del kit: nombre y explicación a la izquierda y, a la derecha, siempre

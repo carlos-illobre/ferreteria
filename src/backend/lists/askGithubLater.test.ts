@@ -8,6 +8,8 @@ import type { ParserContract } from "./parserContract";
 import { listsApp, sheetOf, type ListsApp } from "./testLists";
 
 vi.mock("./parsers", () => ({ parsers: [] as ParserContract[] }));
+// RF-CF-27: the task of the day asks GitHub about the key too: not what is counted here.
+vi.mock("@backend/app/checkSecretExpiry", () => ({ checkSecretExpiry: async () => undefined }));
 
 afterEach(() => {
   vi.unstubAllGlobals();

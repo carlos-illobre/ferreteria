@@ -3,7 +3,7 @@ import { calculate } from "./calculate";
 import type { MonthFacts } from "./monthTypes";
 import { type AgreedPart, lackedBy, usualOf } from "./agreedPart";
 import { readerFor, type SettingReader, type SettingState } from "./settingReader";
-import { type SettingId, settingIds } from "./settings";
+import { type SettingId, settingIds, settings } from "./settings";
 import type { PayrollRecord } from "./settledRows";
 import { categoryFrom, scaleIn } from "./settledValues";
 
@@ -43,10 +43,12 @@ export const pendingIn = (record: PayrollRecord, worked: Worked): PendingDatum[]
   const { month } = worked.facts[0];
   const read = readerFor(record, month);
   const { state, scale } = scaleIn(record.scales, month);
-  const data = settingIds.flatMap((setting): PendingDatum[] => {
-    const reading = read(setting);
-    if (reading.state === "confirmed" || conditions[setting]?.(read, worked) === false) return [];
-    return [{ setting, state: reading.state, content: reading.content }];
-  });
+  const data = settingIds
+    .filter((setting) => !settings[setting].isOptional)
+    .flatMap((setting): PendingDatum[] => {
+      const reading = read(setting);
+      if (reading.state === "confirmed" || conditions[setting]?.(read, worked) === false) return [];
+      return [{ setting, state: reading.state, content: reading.content }];
+    });
   return state === "confirmed" ? data : [...data, { setting: "scale", state, content: scale }];
 };

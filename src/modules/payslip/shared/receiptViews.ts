@@ -51,6 +51,8 @@ export interface ReceiptDetail extends ReceiptRow {
   // What is asked of the month, in order; of an issued one, nothing.
   askedNews: (keyof MonthNews)[];
   askedAmounts: (keyof MonthAmounts)[];
+  // Of those, the ones that have no place in the month any more.
+  strayAmounts: (keyof MonthAmounts)[];
   // RF-RS-19: what the law does not order takes more than 20 %.
   hasHighDeductions: boolean;
   // RF-RS-28: of an approved one, the number it would take now; somebody else may take it first.

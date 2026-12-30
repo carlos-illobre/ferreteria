@@ -9,9 +9,17 @@ import { HttpError } from "@lib/http/HttpError";
 import { isCancelledRequest } from "@lib/http/isCancelledRequest";
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
+import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import type { SecretId } from "@shared/secrets/secretCatalog";
 import type { SaveSecretAnswer, SecretsData } from "@shared/secrets/types";
-import { deleteSecret, getSecrets, saveIssuesRepo, saveSecret, saveSecretReady } from "./api";
+import {
+  deleteSecret,
+  getOpenAnomalyCount,
+  getSecrets,
+  saveIssuesRepo,
+  saveSecret,
+  saveSecretReady,
+} from "./api";
 import type { SecretAsking, Secrets } from "./createSecrets";
 import { secretLooks } from "./secretLooks";
 
@@ -45,11 +53,19 @@ const busy = async (store: Secrets, act: () => Promise<void>): Promise<void> => 
   store.isBusy.value = false;
 };
 
+// RF-CF-27: the anomaly of a key about to expire closes with it; not answered, the menu keeps the number it had.
+const recount = (): Promise<void> =>
+  getOpenAnomalyCount().then(
+    (open) => void (openAnomalyCount.value = open),
+    () => undefined,
+  );
+
 const doneOf =
   (store: Secrets) =>
   (data: SecretsData, said: string): void => {
     store.data.value = data;
     closeOf(store)();
+    void recount();
     showToast({ text: said, icon: "circle-check" });
   };
 
