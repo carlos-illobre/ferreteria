@@ -1,6 +1,6 @@
 // CU-02 RF-CF-02 RF-CF-03 RF-CF-04 RF-GE-13, CU-20, CU-21 RF-AU-15
 import type { ComponentChildren, JSX } from "preact";
-import { Card, Columns, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
+import { Card, Columns, MoreBelow, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { AdminTab } from "./components/AdminTab";
@@ -27,11 +27,14 @@ const System = ({ backups }: { backups: ComponentChildren }): JSX.Element | null
 const Desktop = ({ backups }: { backups: ComponentChildren }): JSX.Element => {
   const { hasParams } = useAdmin();
   const side = (
-    <div class={styles.side}>
-      <AiExamplesPart />
-      <Notices />
-      <System backups={backups} />
-    </div>
+    <>
+      <div class={styles.side}>
+        <AiExamplesPart />
+        <Notices />
+        <System backups={backups} />
+      </div>
+      <MoreBelow over="page" />
+    </>
   );
   if (!hasParams) return <div class={styles.alone}>{side}</div>;
   if (hasSystem())

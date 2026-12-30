@@ -239,6 +239,12 @@
 - **[SI]** Se ve si queda algo más abajo: mientras queda, el borde de abajo se desvanece y lleva una flechita que baja al tocarla,
   en la pantalla, las tarjetas, las listas y las ventanas, en la computadora y en el celular. Al llegar al final se va, y el margen
   debajo de lo último muestra que terminó. No la recorren el teclado ni el lector de pantalla.
+  Nunca empeora lo que se ve ni lo que se toca: la flechita va solo donde no hay nada para tocar (el renglón de una lista
+  sí la admite), al costado si hace falta, y si no hay lugar queda el desvanecido solo; este no llega a un botón que se ve
+  entero y es más corto en un recuadro bajo. Si falta menos que lo que ocupa el aviso, no hay flechita.
+- **[SI]** Lo que recibe el cursor queda a la vista, por encima del desvanecido y de la barra de guardar.
+- **[SI]** En Vender, la factura, el cliente, cómo paga y «Cobrar» están siempre a la vista; lo que se corre es cómo sale
+  el total. En el menú de la computadora, la sección abierta está siempre a la vista.
 
 ## Cobrar
 - **[SI]** La factura se elige con nombres que se entienden: «Factura B · Consumidor final» (por defecto)

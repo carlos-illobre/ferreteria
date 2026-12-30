@@ -1,6 +1,7 @@
 // CU-01 Ingreso (/, the site's address): the approved look of the screen, its layers and its states.
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { isPhone } from "./isPhone";
+import { loginCountdown } from "./loginCountdown";
 import { fontsIn, open, type Mode } from "./open";
 import { shot } from "./shot";
 
@@ -44,12 +45,6 @@ const openStill = async (page: Page, mode: Mode = "light", path = "/"): Promise<
   await frameDrawn(page);
 };
 
-// The computer's countdown moves every second: its ring and its seconds are masked.
-const countdown = (page: Page): Locator[] => {
-  const row = page.getByText(/^El código cambia en/).locator("..");
-  return [row.locator("svg"), row.locator("b")];
-};
-
 // The phone's sheet, already up (it rises on an animation frame, which freeze() would stop).
 const scanSheet = async (page: Page): Promise<void> => {
   await page.getByRole("button", { name: /^Escanear código QR/ }).click();
@@ -59,7 +54,7 @@ const scanSheet = async (page: Page): Promise<void> => {
 for (const mode of ["light", "dark"] as const) {
   test(`default, ${mode}`, async ({ page }) => {
     await openStill(page, mode);
-    await shot(page, "login-default", { mask: isPhone() ? [] : countdown(page) });
+    await shot(page, "login-default", { mask: isPhone() ? [] : loginCountdown(page) });
   });
 }
 
@@ -89,7 +84,7 @@ test.describe("states", () => {
     test.skip(isPhone());
     await page.getByRole("button", { name: "Código para entrar" }).click();
     await page.getByText("Esperando la huella").waitFor();
-    await shot(page, "login-read", { mask: countdown(page) });
+    await shot(page, "login-read", { mask: loginCountdown(page) });
   });
 
   // RF-US-02: the fingerprint, asked at once over which computer wants in; by the app's scanner or any camera's link.
@@ -131,7 +126,7 @@ test.describe("sign-in problems", () => {
   const told = async (page: Page, text: string, name: string): Promise<void> => {
     await page.getByText(text).waitFor();
     await freeze(page);
-    await shot(page, `login-${name}`, { mask: isPhone() ? [] : countdown(page) });
+    await shot(page, `login-${name}`, { mask: isPhone() ? [] : loginCountdown(page) });
   };
 
   for (const [google, text] of [
@@ -142,7 +137,7 @@ test.describe("sign-in problems", () => {
     test(`Google ${google}`, async ({ page }) => {
       await openStill(page, "light", `/?google=${google}`);
       await page.getByText(text).waitFor();
-      await shot(page, `login-google-${google}`, { mask: isPhone() ? [] : countdown(page) });
+      await shot(page, `login-google-${google}`, { mask: isPhone() ? [] : loginCountdown(page) });
     });
   }
 

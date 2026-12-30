@@ -1,6 +1,6 @@
 // CU-26 RF-RS-12 RF-RS-41: an issued or voided receipt: its sheet, its totals and what can be done with it.
 import type { JSX } from "preact";
-import { Columns, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
+import { Columns, MoreBelow, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
 import type { OpenReceipt } from "../createReceipt";
 import { IssuedActions } from "./IssuedActions";
 import { ReceiptSheet } from "./ReceiptSheet";
@@ -26,13 +26,17 @@ export const IssuedReceipt = ({ open }: { open: OpenReceipt }): JSX.Element => {
       </Stack>
     );
   const side = (
-    <Stack isOneColumn class={`${styles.scroll} ${styles.top}`}>
-      {actions}
-    </Stack>
+    <>
+      <Stack isOneColumn class={`${styles.scroll} ${styles.top}`}>
+        {actions}
+      </Stack>
+      <MoreBelow over="page" />
+    </>
   );
   return (
     <Columns sideWidth="400px" mainRows="minmax(0, 1fr)" side={side}>
       {sheet}
+      <MoreBelow />
     </Columns>
   );
 };

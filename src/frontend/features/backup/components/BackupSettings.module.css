@@ -16,4 +16,24 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--s2);
   }
+  .foot {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2);
+  }
+  .count {
+    flex: 1;
+  }
+  /* The count over its buttons, which stand apart: they are not pressed one for the other. */
+  @media (max-width: 899px) {
+    .count {
+      flex-basis: 100%;
+      text-align: center;
+    }
+    .foot > button {
+      flex: 1;
+    }
+  }
 }

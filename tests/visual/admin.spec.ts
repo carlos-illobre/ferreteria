@@ -158,6 +158,8 @@ for (const [how, text] of [
 // RF-CF-16 ADR-0049 §4: «Datos públicos», the last section; with what is typed not valid.
 test("public data not valid", async ({ page }) => {
   await open(page, "/admin?public=empty", { ready: "Porcentajes de ganancia" });
+  // The cursor first, as a person: the box comes into sight with room for what it says.
+  await page.getByLabel("Correo de Privacidad").focus();
   await page.getByLabel("Correo de Privacidad").fill("consultas@");
   await shot(page, "admin-public-data-invalid");
 });
