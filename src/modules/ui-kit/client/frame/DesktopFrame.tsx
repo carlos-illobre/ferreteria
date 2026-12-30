@@ -44,7 +44,7 @@ export const DesktopFrame = ({ parts, screenId, tabId, title, back, children }: 
         <FrameBands Bands={parts.Bands} />
         <Header parts={parts} title={title} back={back} />
         <FrameTabs parts={parts} screenId={screenId} tabId={tabId} />
-        <section key={screenId} class={`${styles.screen} ${enter}`}>
+        <section key={screenId} class={`${styles.screen} ${enter}`} data-screen>
           <parts.ScreenBody screenId={screenId}>{children}</parts.ScreenBody>
         </section>
       </div>

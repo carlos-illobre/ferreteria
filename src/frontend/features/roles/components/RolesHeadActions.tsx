@@ -1,6 +1,6 @@
 // CU-19 RF-US-16 RF-US-22 RF-US-26
 import type { JSX } from "preact";
-import { HeadActions } from "@modules/ui-kit/client/ui/index";
+import { HeadActions, type HeadAction } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { useRoles } from "../useRoles";
 
@@ -9,11 +9,15 @@ import { useRoles } from "../useRoles";
 export const RolesHeadActions = (): JSX.Element | null => {
   const store = useRoles();
   if (store.isAtMax.value || !canDo("roles.manage")) return null;
+  // One strong button at a time: with something to save, or a new role on its way, that one's.
+  const isStrong = !store.isDirty.value && store.opened.value !== null;
+  const startNew: HeadAction = {
+    ...{ label: "Nuevo rol", icon: "plus", shortcut: "roles.new", onClick: store.startNew },
+    ...{ isMain: true, isStrong },
+  };
   return (
     <HeadActions
-      actions={[
-        { label: "Nuevo rol", icon: "plus", shortcut: "roles.new", isMain: true, onClick: store.startNew },
-      ]}
+      actions={[startNew]}
       helpTitle="Los roles"
       helpLabel="Cómo funcionan los roles"
       helpWidth={360}

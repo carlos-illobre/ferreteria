@@ -4,7 +4,7 @@
     min-height: 0;
   }
   .add {
-    padding: var(--s4) var(--s5);
+    padding: var(--card-body-top, var(--s4)) var(--s5) var(--s4);
     display: flex;
     flex-wrap: wrap;
     column-gap: var(--s2);

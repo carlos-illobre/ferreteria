@@ -92,6 +92,11 @@ for (const route of Object.keys(screens)) {
     page,
   }) => {
     await go(page, route);
+    // The computer's screen never goes past the window without scrolling somewhere: what is below would be out of reach.
+    // Asked again until the cards have come in: while they do, they are a little bigger.
+    const cut = (): Promise<number> =>
+      page.locator("[data-screen]").evaluate((screen) => screen.scrollHeight - screen.clientHeight);
+    await expect.poll(cut).toBeLessThanOrEqual(1);
     await walkAll(page);
   });
 }

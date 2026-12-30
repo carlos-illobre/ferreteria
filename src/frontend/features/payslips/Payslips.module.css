@@ -1,5 +1,26 @@
 /* CU-26: Recibos de sueldo, Recibo de sueldo, Empleados, Empleado, Comercio, Escala and Lo que falta completar. */
 @layer components {
+  /* A screen of the section on the computer: taller than the window, it scrolls to its end, with the frame's margin under
+     the last card. It reaches the edges of the screen, so nothing is cut beside it. */
+  .page {
+    display: contents;
+  }
+  /* The data of a card, one under the other: a rule between them, and buttons as wide as each other. */
+  .data > * {
+    padding-block: 10px;
+  }
+  .data > :first-child {
+    padding-top: var(--card-body-top, 10px);
+  }
+  .data > :last-child {
+    padding-bottom: var(--s4);
+  }
+  .data > * + * {
+    border-top: 1px solid var(--rule);
+  }
+  .same {
+    min-width: 100px;
+  }
   .two {
     display: grid;
     gap: 2px;
@@ -105,6 +126,18 @@
   }
   :global([data-private]) .sheet {
     filter: blur(10px);
+  }
+  .missing:first-child {
+    padding-top: var(--card-body-top, var(--s4));
+  }
+  @media (min-width: 900px) {
+    .page {
+      display: block;
+      height: calc(100% + 2 * var(--s5));
+      margin: calc(-1 * var(--s5)) calc(-1 * var(--s8));
+      padding: var(--s5) var(--s8);
+      overflow-y: auto;
+    }
   }
   @media (max-width: 767px) {
     .missing,

@@ -97,6 +97,16 @@ test.describe("the business", () => {
 
   test("default", ({ page }) => shot(page, "payslips-business"));
 
+  // To the end: the last datum, and the margin under its card.
+  test("scrolled to the end", async ({ page }) => {
+    await page.getByText("Dónde va OSECAC en el gráfico").scrollIntoViewIfNeeded();
+    await page.mouse.move(700, 400);
+    await page.evaluate(() => {
+      for (const one of document.querySelectorAll("section, section *, [class*=scroll]")) one.scrollTop = 1e6;
+    });
+    await shot(page, "payslips-business-end");
+  });
+
   test("the contributions", async ({ page }) => {
     await row(page, "Contribuciones patronales");
     await shot(page, "payslips-contributions");

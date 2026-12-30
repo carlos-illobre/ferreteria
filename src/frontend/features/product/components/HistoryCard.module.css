@@ -10,6 +10,8 @@
     min-height: 0;
     overflow-y: auto;
     padding: 0 var(--s5) var(--s4);
+    /* The bars' own 8 px are the space under the head: with a long name they need every one. */
+    margin-top: calc(-1 * var(--s3));
     gap: var(--s2);
   }
   .bars {
