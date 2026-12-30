@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { dateText } from "@modules/es-ar/shared/dateText";
 import { isInRange, monthDays, type Month } from "./calendarDates";
 import type { CalendarProps } from "./Calendar";
+import { rangeProblem } from "./dateKinds";
 import styles from "./Calendar.module.css";
 
 export interface CalendarDaysProps extends CalendarProps {
@@ -27,6 +28,7 @@ const Day = ({ day, props }: { day: string; props: CalendarDaysProps }): JSX.Ele
     aria-pressed={day === props.value}
     aria-label={dateText(day)}
     disabled={!isInRange(day, props)}
+    title={rangeProblem("day", day, props) ?? undefined}
     onClick={() => props.onPick(day)}
   >
     {Number(day.slice(8))}

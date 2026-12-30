@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { isInRange } from "./calendarDates";
 import { type CalendarPage, cellsOf, cellTexts } from "./calendarPages";
 import type { CalendarProps } from "./Calendar";
+import { rangeProblem } from "./dateKinds";
 import styles from "./Calendar.module.css";
 
 export interface CalendarCellsProps {
@@ -14,6 +15,8 @@ export interface CalendarCellsProps {
 const Cell = ({ cell, page, calendar, onPick }: CalendarCellsProps & { cell: string }): JSX.Element => {
   const isToday = page.today.startsWith(cell);
   const { short, full } = cellTexts(cell);
+  // The box of a month says why; in the calendar of days, a month is only a way to them.
+  const why = calendar.kind === "month" && cell.length === 7 ? rangeProblem("month", cell, calendar) : null;
   return (
     <button
       type="button"
@@ -24,6 +27,7 @@ const Cell = ({ cell, page, calendar, onPick }: CalendarCellsProps & { cell: str
       aria-pressed={String(calendar.value).startsWith(cell)}
       aria-label={full}
       disabled={!isInRange(cell, calendar)}
+      title={why ?? undefined}
       onClick={() => onPick(cell)}
     >
       {short}

@@ -7,6 +7,8 @@ const range = { min: "2026-12-10", max: "2026-12-20" };
 it("RF-GE-16: what is typed is written with its bars", () => {
   expect(dateKinds.day.write(String(dateKinds.day.read("12122026")))).toBe("12/12/2026");
   expect(dateKinds.month.write(String(dateKinds.month.read("4-27")))).toBe("04/2027");
+  expect(dateKinds.day.idle("2026-12-10")).toBe("Jue 10/12/2026");
+  expect(dateKinds.month.idle("2027-04")).toBe("Abril 2027");
 });
 
 it("RF-GE-16: only a day within the limits is chosen on the calendar", () => {

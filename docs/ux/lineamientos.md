@@ -430,6 +430,8 @@
   - El nombre del mes abre los años (24 juntos), el año sus meses y el mes sus días: una fecha de 2009 se alcanza en
     cuatro toques.
   - La semana empieza el lunes, hoy está marcado, y lo que está fuera de los límites de la caja está apagado.
+  - Una fecha fuera de los límites no se toma: la caja vuelve a la que tenía y dice por qué («Tiene que ser hasta el
+    16/12/2026.»); en una ventana que se guarda, queda escrita y no se guarda hasta corregirla.
   - Con el teclado: ↓ entra al calendario, las flechas mueven, Re Pág y Av Pág cambian de mes (con Mayús, de año),
     Enter elige, Esc cierra y Tab sigue a la caja siguiente.
   - En el celular se abre en una hoja desde abajo, con su propia caja para escribir: el teclado del celular no lo tapa.
@@ -586,7 +588,7 @@ cálculo.
 - **[OK]** Con más de un mes sin recibos, «Hacer recibos» pregunta de cuál. Con uno solo, «Hacer los de diciembre».
 - **[OK]** En el borrador, cada toque de «Qué pasó en el mes» se guarda y recalcula. Una licencia paga no se anota. Los importes que no
   calcula la aplicación van en «Lo que pone el contador», con «No corresponde».
-- **[OK]** Al emitir, el último depósito de aportes empieza vacío («Elegí el día»): la aplicación no lo sabe. Con el día, pregunta «De qué mes es ese
+- **[OK]** Al emitir, el último depósito de aportes empieza vacío: la aplicación no lo sabe. Con el día, pregunta «De qué mes es ese
   depósito» y propone el anterior.
 - **[OK]** El recibo firmado dice «Firmado el 04/01/2027», con «Sacar la marca». El anulado ofrece «Hacer otro» mientras no haya otro en su lugar.
 - **[SI]** El Gmail del negocio es una fila más de «Claves de servicios».

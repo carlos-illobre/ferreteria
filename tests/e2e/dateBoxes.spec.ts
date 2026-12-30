@@ -41,6 +41,10 @@ test("RF-GE-16: a click opens it, what is typed moves it, and a day of 2009 is f
   await paidOn(page).fill("17/12/2026");
   await page.keyboard.press("Tab");
   await expect(paidOn(page)).toHaveValue("Lun 04/05/2009");
+  const why = page.getByText("Tiene que ser hasta el 16/12/2026.");
+  await expect(why).toBeVisible();
+  await paidOn(page).fill("15/12/2026");
+  await expect(why).toHaveCount(0);
 });
 
 test("RF-GE-16: with the keyboard: ↓ goes in, the arrows move, Enter chooses, Esc closes and Tab goes on", async ({
@@ -119,6 +123,9 @@ test("RF-GE-16: on the phone it opens in a sheet, without its keyboard, with a b
   const typed = page.getByRole("textbox", { name: "Escribir la fecha" });
   await typed.fill("3/12/26");
   await expect(cell(page, "2026-12-03")).toHaveAttribute("aria-pressed", "true");
+  await typed.fill("17/12/2026");
+  await expect(page.getByRole("dialog").getByText("Tiene que ser hasta el 16/12/2026.").last()).toBeVisible();
+  await typed.fill("3/12/26");
   await typed.press("Enter");
   await expect(calendar(page)).toHaveCount(0);
   await expect(paidOn(page)).toHaveValue("Jue 03/12/2026");

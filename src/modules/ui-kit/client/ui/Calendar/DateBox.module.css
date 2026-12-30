@@ -1,5 +1,9 @@
 /* The box of a date, with a calendar icon: as any field, or quieter when it is always filled in. */
 @layer components {
+  .field {
+    display: grid;
+    gap: 6px;
+  }
   .wrap {
     position: relative;
     display: block;

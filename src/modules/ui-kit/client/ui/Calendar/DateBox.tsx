@@ -2,6 +2,7 @@
 // typed moves; ↓ goes into it. On the phone a tap opens it in a sheet, with its own box to type.
 import type { JSX, RefObject } from "preact";
 import { useRef, useState } from "preact/hooks";
+import { ErrorText } from "../ErrorText/ErrorText";
 import { Icon } from "../Icon/Icon";
 import { Input } from "../Input/Input";
 import { useViewport } from "../useViewport/useViewport";
@@ -19,7 +20,9 @@ export interface DateBoxProps extends Pick<CalendarProps, "today" | "min" | "max
   label: string;
   id?: string | undefined;
   isInvalid: boolean;
-  // What says why.
+  // Why: in the sheet of the phone, which covers what the screen says.
+  problem?: string | null | undefined;
+  // What says it on the screen.
   problemId?: string | undefined;
   // Always filled in: a quieter look.
   isQuiet?: boolean;
@@ -54,11 +57,14 @@ const useBox = (props: DateBoxProps): Box => {
 
 // The keyboard of the phone would cover the calendar, so the box to type is in its sheet.
 const SheetInput = ({ props, finish }: Box): JSX.Element => (
-  <Input
-    label={props.kind === "day" ? "Escribir la fecha" : "Escribir el mes"}
-    {...{ value: props.text, placeholder: dateKinds[props.kind].placeholder, maxLength: MAX_LENGTH }}
-    {...{ isInvalid: props.isInvalid, onInput: props.onInput, onLeave: props.onLeave, onEnter: finish }}
-  />
+  <>
+    <Input
+      label={props.kind === "day" ? "Escribir la fecha" : "Escribir el mes"}
+      {...{ value: props.text, placeholder: dateKinds[props.kind].placeholder, maxLength: MAX_LENGTH }}
+      {...{ isInvalid: props.isInvalid, onInput: props.onInput, onLeave: props.onLeave, onEnter: finish }}
+    />
+    {props.problem && <ErrorText>{props.problem}</ErrorText>}
+  </>
 );
 
 const BoxCalendar = (box: Box): JSX.Element | null => {

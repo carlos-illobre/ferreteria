@@ -21,7 +21,12 @@ const issue = async (page: Page): Promise<void> => {
   await dialog.getByLabel("Último depósito de aportes").click();
   await page.locator('[data-day="2026-12-10"]').click();
   // RF-RS-33: it is of the month before, unless they say another.
-  await expect(button(dialog, "De qué mes es ese depósito")).toHaveText("noviembre de 2026");
+  await expect(dialog.getByLabel("De qué mes es ese depósito")).toHaveValue("Noviembre 2026");
+  // RF-GE-16: a date that is not allowed is never changed for another one: it stays, says why, and nothing is issued.
+  await dialog.getByLabel("Se pagó el").fill("17/12/2026");
+  await button(dialog, "Emitir").click();
+  await expect(dialog.getByText("Tiene que ser hasta el 16/12/2026.").first()).toBeVisible();
+  await dialog.getByLabel("Se pagó el").fill("16/12/2026");
   await button(dialog, "Emitir").click();
 };
 

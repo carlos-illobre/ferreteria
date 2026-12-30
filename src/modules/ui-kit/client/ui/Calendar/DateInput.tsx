@@ -28,7 +28,7 @@ const useProblem = (kind: DateKind, { value, ...props }: Omit<DateInputProps, "k
   const said = useBoxProblem(props.id);
   const own = isLeft && !isOfForm ? dateProblem(kind, value, props) : null;
   return {
-    ...{ own, isInvalid: Boolean(said ?? own), problemId: said?.id, setLeft },
+    ...{ own, isInvalid: Boolean(said ?? own), problem: said?.text ?? own, problemId: said?.id, setLeft },
     // On the phone it is typed in the sheet: the form does not see the cursor leave.
     leave: () => {
       setLeft(true);
@@ -40,7 +40,7 @@ const useProblem = (kind: DateKind, { value, ...props }: Omit<DateInputProps, "k
 export const DateInput = ({ kind = "day", onInput, ...props }: DateInputProps): JSX.Element => {
   const { value, ...others } = props;
   const { read, write } = dateKinds[kind];
-  const { own, isInvalid, problemId, setLeft, leave } = useProblem(kind, props);
+  const { own, isInvalid, problem, problemId, setLeft, leave } = useProblem(kind, props);
   const onLeave = (): void => {
     leave();
     const iso = read(value);
@@ -49,7 +49,7 @@ export const DateInput = ({ kind = "day", onInput, ...props }: DateInputProps): 
   return (
     <>
       <DateBox
-        {...{ ...others, kind, text: value, isInvalid, problemId, onLeave }}
+        {...{ ...others, kind, text: value, isInvalid, problem, problemId, onLeave }}
         onInput={(typed) => {
           setLeft(false);
           onInput(typed);

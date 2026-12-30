@@ -3,7 +3,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { dayMonthYear } from "@modules/es-ar/shared/dayMonthYear";
-import { DateField, Facts, Field, Notice, Select } from "@modules/ui-kit/client/ui/index";
+import { DateField, Facts, Field, Notice } from "@modules/ui-kit/client/ui/index";
 import type { ReceiptData } from "@shared/payslips/types";
 import { issueReceipt } from "../api";
 import type { OpenReceipt } from "../createReceipt";
@@ -24,16 +24,17 @@ interface Deposit {
 }
 interface DepositMonthProps {
   deposit: Deposit;
-  months: string[];
+  today: string;
+  // The oldest one it may be of.
+  min: string;
   onPick: (month: string) => void;
 }
 
-const DepositMonth = ({ deposit, months, onPick }: DepositMonthProps): JSX.Element => (
+const DepositMonth = ({ deposit, today, min, onPick }: DepositMonthProps): JSX.Element => (
   <Field label="De qué mes es ese depósito" for="deposit-month">
-    <Select
-      {...{ id: "deposit-month", label: "De qué mes es ese depósito", value: deposit.month }}
-      options={months.map((value) => ({ value, label: monthWords(value) }))}
-      onChange={onPick}
+    <DateField
+      {...{ kind: "month", id: "deposit-month", label: "De qué mes es ese depósito", value: deposit.month }}
+      {...{ today, min, max: deposit.on.slice(0, 7), onPick }}
     />
   </Field>
 );
@@ -54,7 +55,7 @@ interface DatesProps {
 
 const Dates = ({ receipt, paidOn, deposit, onPaid, onDeposit }: DatesProps): JSX.Element => {
   const { month, today } = receipt;
-  const { min, monthsFor, usualMonth } = depositDates(month);
+  const { min, usualMonth } = depositDates(month);
   return (
     <>
       <div class={styles.dates}>
@@ -74,7 +75,7 @@ const Dates = ({ receipt, paidOn, deposit, onPaid, onDeposit }: DatesProps): JSX
       </div>
       {deposit && (
         <DepositMonth
-          {...{ deposit, months: monthsFor(deposit.on) }}
+          {...{ deposit, today, min: min.slice(0, 7) }}
           onPick={(picked) => onDeposit({ ...deposit, month: picked })}
         />
       )}
