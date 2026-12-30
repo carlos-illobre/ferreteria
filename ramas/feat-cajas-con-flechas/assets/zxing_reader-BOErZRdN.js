@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-cajas-con-flechas/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};

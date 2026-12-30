@@ -1,0 +1,1 @@
+import{$i as e,Ji as t,Si as n,Xi as r,Yi as i,_ as a,di as o,xi as s}from"./index-CZM4N92o.js";var c=e=>{let r=t(e);r.current=e,i(()=>n.declare(()=>r.current()),[])},l=({hasChanges:t,onDiscard:n,...i})=>{let[c,l]=r(!1),u=()=>{l(!1),n()};return s(e,{children:[s(o,{...i,onClick:t?()=>l(!0):n}),c&&s(a,{onClose:()=>l(!1),onDiscard:u})]})};export{c as n,l as t};
