@@ -34,7 +34,9 @@ export const ProductHead = (props: ProductHeadProps): JSX.Element => {
       <BarcodeButton product={product} isWide onClick={onBarcode} />
       <span ref={flash} class={styles.code}>
         <BarcodeText code={code} />
-        {code !== null && <RemoveCodeButton onClick={() => onRemoveBarcode(code)} />}
+        {code !== null && (
+          <RemoveCodeButton code={code} productName={product.name} onRemove={() => onRemoveBarcode(code)} />
+        )}
       </span>
     </div>
   );

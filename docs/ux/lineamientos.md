@@ -458,9 +458,10 @@
   cada uno con su cantidad × precio por unidad y su importe, la suma, el recargo del medio de pago si tiene,
   el redondeo hacia arriba y el total (RF-PR-04, RF-PR-06). Tocando un producto se abre cómo sale su precio
   (los datos del producto), donde también está «Aplicar − X % del último pedido» y «Volver al calculado».
-- **[OK]** En la computadora, el botón de escanear pregunta primero con qué: **«Con la cámara de la
-  computadora»** o **«Con el celular»** (el conectado). Con el celular, la computadora espera lo que lea.
-- **[SI]** **Lo que se toca se ve como un botón.** Un ícono solo lleva borde y fondo; el del código de barras, en el celular, 44 px de alto.
+- **[OK]** En la computadora, «Escanear» abre la cámara de la computadora y ofrece **«Escanear con el celular»** (el
+  conectado): la computadora espera lo que lea. Sin ninguno conectado ofrece **«Conectar el celular»**: dice «No hay
+  ningún celular conectado», muestra el QR con sus dos pasos y, cuando el celular entra, sigue sola con él (RF-US-06).
+- **[SI]** **El ícono del código de barras se ve como un botón:** con borde y fondo; en el celular, 44 px de alto.
 - **[OK]** Cada renglón de Vender y de Productos tiene un botón de **solo ícono** (código de barras) debajo de la foto del
   producto. Con código, borde continuo y el globo «Ver el código»; sin código, borde punteado como la cámara de la foto
   vacía y «Ponerle el código de barras»: sirve para
@@ -619,7 +620,8 @@ cálculo.
   guardar en Administración (vuelven los valores de antes), autorizar un correo, cerrar la caja, guardar ventas en
   papel, cobrar (la venta vuelve a la pantalla), confirmar una recepción (vuelve a revisión), sumar los sugeridos
   de un pedido, agregar a un pedido, dar de baja (vuelven las unidades), guardar ubicación y mínimo, guardar un
-  cliente, guardar o borrar la foto de un producto y quitarle un código de barras.
+  cliente, guardar o borrar la foto de un producto y quitarle un código de barras. Borrar la foto y quitar el
+  código, además, preguntan antes («¿Borrar la foto?», «¿Quitar el código?»).
 
 ## Cerca de lo que se usa
 - **[SI]** Las cosas van cerca de lo que usan. En el panel de cobro de Vender, el orden es: **Total**, **Cómo sale el

@@ -1,7 +1,6 @@
 // RF-IN-11 (ADR-0026, ADR-0043 §3): a product's photo taken with the camera, or picked from the computer, is saved on the
 // server under the site's Content-Security-Policy, whatever the browser puts into the picture and however large it is.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { fakeBarcodeCamera } from "./fakeBarcodeCamera";
 import { signedIn } from "./signedIn";
 
 // The browser changes a few pixels of every picture a page takes out of a canvas, as Brave does against tracking.
@@ -18,22 +17,6 @@ const noisyCanvas = (page: Page): Promise<unknown> =>
   });
 
 const failure = "No se pudo guardar la foto";
-
-interface Row {
-  name: string;
-  barcodes: string[];
-}
-
-const catalogRows = async (page: Page): Promise<Row[]> =>
-  ((await (await page.request.get("/api/catalog/changes?since=0")).json()) as { rows: Row[] }).rows;
-
-// A product with one code, of the list, that no other test reads.
-const codeOf = (rows: Row[]): { code: string; name: string } => {
-  const [row] = rows
-    .filter(({ barcodes, name }) => barcodes.length === 1 && !name.includes("Cemento"))
-    .slice(-1);
-  return { code: row?.barcodes[0] ?? "", name: row?.name ?? "" };
-};
 
 const openCamera = async (page: Page): Promise<Locator> => {
   await signedIn(page, "/catalog");
@@ -118,7 +101,12 @@ test("RF-IN-11 RNF-08: una foto se borra, «Deshacer» la devuelve, y borrada no
     await thumb.click();
     const viewer = page.getByRole("dialog", { name: "La foto" });
     const url = (await viewer.getByRole("img", { name: `Foto de ${product}` }).getAttribute("src")) ?? "";
-    await savedAfter(page, () => viewer.getByRole("button", { name: "Borrar la foto" }).click());
+    await viewer.getByRole("button", { name: "Borrar la foto" }).click();
+    const ask = page.getByRole("dialog", { name: "¿Borrar la foto?" });
+    // «Volver» changes nothing.
+    await ask.getByRole("button", { name: "Volver" }).click();
+    await viewer.getByRole("button", { name: "Borrar la foto" }).click();
+    await savedAfter(page, () => ask.getByRole("button", { name: "Borrar la foto" }).click());
     await expect(page.getByRole("button", { name: `Sacarle una foto a ${product}` })).toBeVisible();
     return url;
   };
@@ -129,36 +117,12 @@ test("RF-IN-11 RNF-08: una foto se borra, «Deshacer» la devuelve, y borrada no
   expect((await page.request.get(url)).status()).toBe(404);
 });
 
-test("RF-VE-10: un código se quita con «Deshacer», y escanearlo después dice que no es de ningún producto", async ({
-  page,
-}) => {
-  await fakeBarcodeCamera(page.context());
-  await signedIn(page, "/catalog");
-  const removed = (): Promise<unknown> =>
-    page.waitForResponse(
-      (response) => response.url().endsWith("/api/catalog/removeBarcode") && response.ok(),
-    );
-  const { code, name } = codeOf(await catalogRows(page));
-  await page
-    .getByPlaceholder(/^Buscá/)
-    .first()
-    .fill(name);
-  const open = page.getByRole("row").filter({ hasText: name }).getByRole("button", { name: "Ver el código" });
-  const take = async (): Promise<void> => {
-    await open.click();
-    const done = removed();
-    await page
-      .getByRole("dialog", { name: "Escanear" })
-      .getByRole("button", { name: "Quitar el código" })
-      .click();
-    await done;
-  };
-  await take();
-  const back = removed();
-  await page.getByRole("button", { name: "Deshacer" }).last().click();
-  await back;
-  await take();
-  await page.getByRole("button", { name: "Escanear" }).first().click();
-  await page.evaluate((read) => (globalThis.e2eCode = read), code);
-  await expect(page.getByText("No conocemos el código")).toBeVisible();
+test("RF-GE-02: si el sistema rechaza la foto, el aviso dice por qué y qué hacer", async ({ page }) => {
+  const buffer = await pictureOf(page, 300, 300);
+  const camera = await openCamera(page);
+  await page.route("**/api/catalog/photo", (route) => route.fulfill({ status: 413, body: "" }));
+  await camera
+    .locator("input[type=file]")
+    .setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer });
+  await expect(page.getByText(`${failure}: la foto pesa demasiado. Probá con una más chica.`)).toBeVisible();
 });

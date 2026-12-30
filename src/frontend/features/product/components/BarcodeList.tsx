@@ -32,7 +32,11 @@ export const BarcodeList = (): JSX.Element => {
             <Icon name="barcode" size="s" />
             <span class={`${text.num} ${text.grow}`}>{barcodeGroups(code).join(" ")}</span>
             <span class={text.quieter}>{isFromList ? "de la lista" : "asociado"}</span>
-            <RemoveCodeButton onClick={() => record.removeBarcode(code)} />
+            <RemoveCodeButton
+              code={code}
+              productName={record.file.value.product.name}
+              onRemove={() => record.removeBarcode(code)}
+            />
           </div>
         ))}
         {canDo("products.edit") && (

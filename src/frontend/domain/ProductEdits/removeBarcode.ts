@@ -15,7 +15,9 @@ export interface RemoveBarcode {
 
 export const removeBarcode = ({ product, code, hide, putBack }: RemoveBarcode): void => {
   const save = (isRemoved: boolean): Promise<void> =>
-    saveProductChange("el código de barras", () => saveBarcodeRemoved(product.id, code, isRemoved));
+    saveProductChange("el cambio del código de barras", () =>
+      saveBarcodeRemoved(product.id, code, isRemoved),
+    );
   hide();
   const removed = save(true);
   showToast({

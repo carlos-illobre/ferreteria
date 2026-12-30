@@ -30,6 +30,6 @@ export const ScanToAssociate = (props: ScanToAssociateProps): JSX.Element => {
     onRemove(code);
     onClose();
   };
-  const ahead = <CodesNow codes={codesOf(product)} onRemove={remove} />;
+  const ahead = <CodesNow productName={product.name} codes={codesOf(product)} onRemove={remove} />;
   return <ScanDialog sample={sample} ahead={ahead} onRead={onRead} onClose={onClose} />;
 };

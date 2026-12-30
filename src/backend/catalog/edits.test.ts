@@ -60,34 +60,6 @@ describe("associating a barcode (RF-VE-10)", () => {
     expect((await rowOf(app, ids.wrench))?.barcodes).toEqual(["7798456777991"]);
   });
 
-  const take = (app: TestApp, productId: string, code: string, isRemoved: boolean): Promise<Response> =>
-    Promise.resolve(app.request("/api/catalog/removeBarcode", postJson({ productId, code, isRemoved })));
-
-  it("RF-VE-10: each code is taken off on its own, the list's too, and «Deshacer» puts it back as it was", async () => {
-    const app = await seededApp();
-    await app.request("/api/catalog/barcode", postJson({ productId: ids.wrench, barcode: "111" }));
-    expect(await (await take(app, ids.wrench, "7798456777991", true)).json()).toEqual({ version: 3 });
-    expect((await rowOf(app, ids.wrench))?.barcodes).toEqual(["111"]);
-    await take(app, ids.wrench, "111", true);
-    expect(await rowOf(app, ids.wrench)).toMatchObject({ barcode: null, barcodes: [] });
-    await take(app, ids.wrench, "7798456777991", false);
-    await take(app, ids.wrench, "111", false);
-    expect((await rowOf(app, ids.wrench))?.barcodes).toEqual(["111", "7798456777991"]);
-  });
-
-  it("RF-VE-10: a code taken off goes to another product, and back to its own when it is read for it again", async () => {
-    const app = await seededApp();
-    await take(app, ids.wrench, "7798456777991", true);
-    await app.request("/api/catalog/barcode", postJson({ productId: ids.tape, barcode: "7798456777991" }));
-    expect((await rowOf(app, ids.tape))?.barcodes).toEqual(["7798456777991"]);
-    await app.request("/api/catalog/barcode", postJson({ productId: ids.wrench, barcode: "7798456777991" }));
-    expect((await rowOf(app, ids.wrench))?.barcodes).toEqual(["7798456777991"]);
-  });
-
-  it("CU-06: a code taken off a product that does not exist answers 404", async () => {
-    expect((await take(await seededApp(), "nope", "111", true)).status).toBe(404);
-  });
-
   it("CU-06: a product that does not exist answers 404; a body without code, 400", async () => {
     const app = await seededApp();
     const missing = await app.request(

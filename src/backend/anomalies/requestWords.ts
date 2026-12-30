@@ -1,6 +1,8 @@
 // CU-03, RF-AN-05, RF-AU-11: what a request or a task does, in plain words, from its declared route or its name
 // («POST /api/sell/charge» → «cobrar una venta»): where an unexpected error failed («Al cobrar una venta») and what a
 // suspicious request asked for. requestWords.test.ts walks every route: a new action or feature needs its line here.
+import { workWords } from "./workWords";
+
 const actions: Record<string, string> = {
   "admin/params": "cambiar los parámetros",
   "admin/shopHours": "cambiar el horario del local",
@@ -140,22 +142,11 @@ const screens: Record<string, string> = {
   settings: "abrir Configuración",
 };
 
-// What the server does by itself, by the name it has before its «:» (recordFailure).
-const works: Record<string, string> = {
-  "tarea del día": "hacer las tareas del día",
-  "tarea al arrancar": "arrancar la aplicación",
-  "lectura de documentos": "leer una foto",
-  "copias de seguridad": "hacer una copia de seguridad",
-  "canal de eventos": "avisar a las pantallas abiertas",
-};
-
 const routeWords = (where: string): string | undefined => {
   const [method, path = ""] = where.split(" /api/");
   const feature = String(path.split("/")[0]);
   return method === "GET" || feature === "login" ? screens[feature] : actions[path];
 };
-
-const workWords = (where: string): string | undefined => works[where.replace(/:.*$/, "")];
 
 export const requestWords = (where: string): string =>
   routeWords(where) ?? workWords(where) ?? "hacer un pedido a la aplicación";

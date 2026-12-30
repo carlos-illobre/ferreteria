@@ -20,10 +20,10 @@
   si no la trae, tocando la miniatura se abre la cámara para sacarla (en la laptop también se puede
   elegir un archivo). Sacar una foto nueva reemplaza la anterior. Un producto sin foto muestra una
   cámara que invita a sacarla.
-  `[SI]` La foto **se borra** desde la ventana «La foto», con el mismo permiso que para sacarla, en el momento y con
-  «Deshacer»: el producto vuelve a la cámara que invita a sacarla en todas las pantallas y dispositivos, y el archivo se
+  `[SI]` La foto **se borra** desde la ventana «La foto», con el mismo permiso que para sacarla. Pregunta antes, y
+  después ofrece «Deshacer»: el producto vuelve a la cámara que invita a sacarla en todas las pantallas y dispositivos, y el archivo se
   va del servidor.
-  `[OK]` Si no se pudo guardar, el aviso dice por qué cuando se sabe; una imagen que el navegador no puede abrir lo dice.
+  `[OK]` Si no se pudo guardar, el aviso dice por qué y qué hacer, cuando se sabe; una imagen que el navegador no puede abrir lo dice.
 - **RF-IN-12** `[OK]` Además de los motivos de RF-IN-08, una baja puede tener el motivo **«Otro»**, que
   se escribe a mano (texto libre corto). Sin ese texto, la baja no se puede guardar.
 - **RF-IN-13** `[OK]` Al contar se **sugieren** los productos más vendidos que todavía no se

@@ -27,7 +27,7 @@ export interface SaveOrRetryTexts {
 type Outcome = "saved" | "failed" | "cancelled";
 
 // One action, tried as many times as it takes. isUnsure: whether it may have been saved, as far as the last answer goes: a
-// try that never left says nothing of the one before (toastSettings.reachOf).
+// try that never left says nothing of the one before (toastSettings.reachOf). error: why the last try failed.
 interface Tries {
   go: () => Promise<Outcome>;
   isUnsure: () => boolean;
@@ -46,6 +46,9 @@ const triesOf = (save: () => Promise<unknown>): Tries => {
   return { go: () => save().then(() => "saved" as const, fail), isUnsure: () => isUnsure, error: () => last };
 };
 
+const withReason = (text: string, reason: string | null | undefined): string =>
+  reason ? `${text}: ${reason}` : text;
+
 const saveOnce = async (
   save: (key: string) => Promise<unknown>,
   options: SaveOrRetryTexts,
@@ -55,11 +58,10 @@ const saveOnce = async (
   const outcome = await go();
   if (outcome === "cancelled") revert?.();
   if (outcome !== "failed") return;
-  const reason = why?.(error());
   // «Reintentar» cancelled leaves the notice as it is.
   showFailure({
     ...texts,
-    text: reason ? `${text}: ${reason}` : text,
+    text: withReason(text, why?.(error())),
     isUnsure,
     onRetry: async () => (await go()) === "saved",
   });

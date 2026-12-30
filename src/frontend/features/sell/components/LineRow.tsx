@@ -38,6 +38,7 @@ const RemoveButton = ({ line }: Pick<LineRowProps, "line">): JSX.Element => {
   return (
     <span class={styles.acts}>
       <Button
+        variant="plain"
         size="sm"
         isIcon
         label="Sacar"

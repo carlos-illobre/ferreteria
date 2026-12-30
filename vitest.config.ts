@@ -35,7 +35,7 @@ export default defineConfig({
         "src/frontend/app/frame/frameAlerts.ts",
         // RF-US-29: confirming who acts, on the phone and on the computer.
         "src/frontend/app/confirmAgain.ts",
-        "src/frontend/app/frame/{useFingerprintConfirm,useConfirmCode}.ts",
+        "src/frontend/app/frame/{useFingerprintConfirm,useConfirmCode,useConnectPhone}.ts",
         // RF-US-22: what the person may open and do, from the session's permissions.
         "src/frontend/domain/Access/**/*.ts",
         // RF-VE-14: what the finder shows first.
