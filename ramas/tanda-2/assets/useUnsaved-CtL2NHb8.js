@@ -1,0 +1,1 @@
+import{Ci as e,Xi as t,Yi as n}from"./index-CnQZfh5G.js";var r=r=>{let i=n(r);i.current=r,t(()=>e.declare(()=>i.current()),[])};export{r as t};

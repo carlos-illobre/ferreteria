@@ -1,0 +1,1 @@
+var e=async(e,{maxSide:t,quality:n})=>{let r=await createImageBitmap(e),i=Math.min(1,t/Math.max(r.width,r.height)),a=new OffscreenCanvas(Math.round(r.width*i),Math.round(r.height*i));return a.getContext(`2d`).drawImage(r,0,0,a.width,a.height),r.close(),a.convertToBlob({type:`image/webp`,quality:n})};export{e as t};

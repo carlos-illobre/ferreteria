@@ -1,0 +1,1 @@
+import{Cr as e,Nn as t,Si as n,d as r,fi as i}from"./index-CnQZfh5G.js";var a=({count:a})=>{let o=r();return a===0?null:n(e,{tone:`urgent`,icon:`list-checks`,action:n(i,{size:`sm`,onClick:()=>o(`/pay-missing`),children:`Ver qué falta`}),children:`${a===1?`Falta`:`Faltan`} completar ${t(a,`dato`)}. Hasta entonces no se aprueba ningún recibo.`})};export{a as t};
