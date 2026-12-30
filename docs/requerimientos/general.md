@@ -86,3 +86,7 @@ costos fijos (RF-RE-03).
   razón la tiene a la vista.
 - **RF-GE-15** `[SI]` **O es obligatorio o no falta:** lo opcional nunca cuenta como «Sin completar», no pide confirmarse ni frena
   nada, y dice qué pasa si queda vacío.
+- **RF-GE-16** `[SI]` **Toda caja para una fecha abre un calendario,** en todas las pantallas de hoy y en las que se
+  hagan; la de un mes, uno de meses. También se escribe, con barras o sin nada, y al salir queda con sus barras. Lo que
+  la caja no acepta está apagado en el calendario, y si se escribe, lo dice. Cómo se ve y se maneja:
+  [lineamientos](../ux/lineamientos.md), «Fechas». Una prueba falla si se hace una caja de fecha sin su calendario.

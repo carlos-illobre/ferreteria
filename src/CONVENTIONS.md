@@ -198,6 +198,13 @@ database (`offline-queue`) tests it with `fake-indexeddb` (ADR-0060 §9).
 `tempFolder()`: `@backend/app/tempFolder` in Vitest (deleted when the file's tests end), `tools/tempFolder.ts` for what Node
 or Playwright runs (deleted when the process ends). Never `mkdtemp`: `pnpm checks` fails (`tools/checks/tempFolders.mjs`).
 
+### A date in a form (RF-GE-16)
+Every box of a date is the kit's, with its calendar: `DateField` when it always holds a date (ISO in and out), `DateInput` when
+it is still being filled in (what is typed); both with `kind="month"` for a month. What is no box (a button) opens the same one with
+`CalendarPopover`. Its `min` and `max` say by themselves why a date is refused. The pieces are tested once (`tests/e2e/dateBoxes.spec.ts`): a
+screen only tests that its date is shown and saved. A box of its own for «dd/mm/aaaa», an `<input type="date">`, a `Select` of
+months or another calendar fails `pnpm checks` (`tools/checks/dateBoxes.mjs`).
+
 ### End-to-end tests (`tests/e2e/`)
 `pnpm exec playwright test -c tests/e2e`: builds the app and starts `tests/e2e/server.mjs` (the real backend on a
 new database filled by `db/seed`, the fixed clock of `e2eSession.ts` and a session of the first invented user; no

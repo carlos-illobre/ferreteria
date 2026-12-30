@@ -35,16 +35,15 @@ describe("the list (RF-RS-43)", () => {
 });
 
 describe("the last deposit of contributions (RF-RS-29, RF-RS-33)", () => {
-  const { min, monthsFor, usualMonth } = depositDates("2026-12");
+  const { min, usualMonth } = depositDates("2026-12");
 
   it("RF-RS-29: some months late, never a year", () => {
     expect(min).toBe("2026-01-01");
-    expect(monthsFor("2026-03-10")).toEqual(["2026-03", "2026-02", "2026-01"]);
-    expect(monthsFor("2027-01-04").at(0)).toBe("2027-01");
   });
 
   it("RF-RS-33: it is of the month before, unless there is no other", () => {
     expect([usualMonth("2026-12-10"), usualMonth("2026-01-10")]).toEqual(["2026-11", "2026-01"]);
+    expect(usualMonth("2027-01-04")).toBe("2026-12");
   });
 });
 
