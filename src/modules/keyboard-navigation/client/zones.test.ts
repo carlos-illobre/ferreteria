@@ -1,4 +1,4 @@
-// RF-TE-04, RF-TE-05, RF-TE-10 (CU-24 part A, ADR-0058 §2)
+// RF-TE-04, RF-TE-05, RF-TE-10 (CU-24, ADR-0058 §2)
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { byId, draw, markedId, menuHtml, press, rowsHtml, tabsHtml, host, viewsHtml } from "./pageFixtures";
@@ -17,15 +17,17 @@ const walk = (...keys: string[]): (string | undefined)[] =>
     return markedId();
   });
 
-describe("RF-TE-05: menu, tabs and rows", () => {
-  it("↑ and ↓ walk the rows and stop at the ends", () => {
+describe("RF-TE-05: from one line of the screen to the next", () => {
+  it("↑ and ↓ stop at every control, one after the other, and stay at the ends", () => {
     draw(menuHtml + rowsHtml);
-    expect(walk("Down", "Down", "Down", "Up", "Up")).toEqual(["one", "two", "two", "one", "one"]);
-  });
-
-  it("↑ from the first row goes back to the open tab, and stays there", () => {
-    draw(menuHtml + tabsHtml + rowsHtml);
-    expect(walk("Down", "Up", "Up", "Down")).toEqual(["one", "later", "later", "one"]);
+    expect(walk("Down", "Down", "Down", "Down", "Up", "Up")).toEqual([
+      "one",
+      "two",
+      "pay",
+      "pay",
+      "two",
+      "one",
+    ]);
   });
 
   it("without a mark, ↑ starts at the last row", () => {
@@ -33,23 +35,40 @@ describe("RF-TE-05: menu, tabs and rows", () => {
     expect(walk("Up")).toEqual(["two"]);
   });
 
+  it("a box takes the cursor, with what it has selected, and ↓ leaves it for the rows", () => {
+    draw(menuHtml + rowsHtml);
+    byId<HTMLInputElement>("find").value = "nails";
+    expect(walk("Down", "Up")).toEqual(["one", undefined]);
+    expect(document.activeElement?.id).toBe("find");
+    expect(byId<HTMLInputElement>("find").selectionStart).toBe(0);
+    expect(walk("Down")).toEqual(["one"]);
+  });
+
+  it("from a box that searches nothing, ↓ goes to what is under it", () => {
+    draw(`${rowsHtml}<input id="name" /><button id="save">Save</button>`);
+    byId("name").focus();
+    expect(walk("Down", "Down")).toEqual(["save", "save"]);
+  });
+
   it("← goes to the open tab and, past the first, to the open section; → comes back", () => {
     draw(menuHtml + tabsHtml + rowsHtml);
     expect(walk("Left", "Left", "Up", "Left")).toEqual(["later", "today", "today", "tasks"]);
     expect(walk("Up", "Up", "Left", "Down", "Right")).toEqual(["notes", "notes", "notes", "tasks", "later"]);
-    expect(walk("Right", "Down")).toEqual(["later", "one"]);
   });
 
-  it("from a row, ← and → go to the menu", () => {
+  it("from a row, ← goes to the menu, and → stays with nothing there", () => {
     draw(menuHtml + tabsHtml + rowsHtml);
-    expect(walk("Down", "Left")).toEqual(["one", "tasks"]);
-    press("Escape");
-    expect(walk("Down", "Right")).toEqual(["one", "tasks"]);
+    expect(walk("Down", "Right", "Left")).toEqual(["one", "one", "tasks"]);
   });
 
-  it("without tabs, the menu and the rows are side by side", () => {
+  it("→ goes into the screen: with no tabs, to its rows; with none, to its search box, or to the first it has", () => {
     draw(menuHtml + rowsHtml);
-    expect(walk("Right", "Right")).toEqual(["tasks", "one"]);
+    expect(walk("Right")).toEqual(["one"]);
+    draw(`${menuHtml}<button id="scan">Scan</button><input id="find" type="search" />`);
+    expect(walk("Left", "Right")).toEqual(["tasks", undefined]);
+    expect(document.activeElement?.id).toBe("find");
+    draw(`<header><button>Dark</button></header><button id="scan">Scan</button>`);
+    expect(walk("Down")).toEqual(["scan"]);
   });
 
   it("with no section open, the menu starts at its first", () => {
@@ -59,17 +78,19 @@ describe("RF-TE-05: menu, tabs and rows", () => {
 });
 
 describe("RF-TE-04, RF-TE-05: tabs inside a screen", () => {
+  const under = menuHtml + tabsHtml + viewsHtml + '<ul><li id="one" data-mark>One</li></ul>';
+
   it("↓ from the section's tabs goes to the open one, and on to its rows; ↑ comes back", () => {
-    draw(menuHtml + tabsHtml + viewsHtml + rowsHtml);
+    draw(under);
     expect(walk("Left", "Down", "Down", "Up", "Up")).toEqual(["later", "paid", "one", "paid", "later"]);
   });
 
   it("← and → walk them; from the first, ← goes to the section's tabs", () => {
-    draw(menuHtml + tabsHtml + viewsHtml + rowsHtml);
+    draw(under);
     expect(walk("Left", "Down", "Right", "Left", "Left")).toEqual(["later", "paid", "paid", "owed", "later"]);
   });
 
-  it("with no tabs in the section, they are beside the menu, also after a row", () => {
+  it("with no tabs in the section, they are beside the menu", () => {
     draw(menuHtml + rowsHtml + viewsHtml);
     expect(walk("Left", "Right", "Left", "Left")).toEqual(["tasks", "paid", "owed", "tasks"]);
   });
@@ -90,14 +111,18 @@ describe("RF-TE-04, RF-TE-05: tabs inside a screen", () => {
     ]);
   });
 
-  it("from a search box, ↓ goes straight to the rows", () => {
-    draw(menuHtml + viewsHtml + rowsHtml);
-    byId("find").focus();
-    expect(walk("Down", "Up")).toEqual(["one", "paid"]);
+  it("in several lines, → goes on in the next one, and ↓ to the one under it", () => {
+    draw(
+      `<div data-tabs>${["a", "b", "c"].map((id) => `<button id="${id}" role="radio">${id}</button>`).join("")}</div>`,
+    );
+    ["a", "b", "c"].forEach((id, at) => {
+      byId(id).getBoundingClientRect = () => new DOMRect((at % 2) * 110, at < 2 ? 0 : 50, 100, 40);
+    });
+    expect(walk("Down", "Right", "Right", "Up", "Down")).toEqual(["a", "b", "c", "a", "c"]);
   });
 
   it("a group with everything off is passed over", () => {
-    draw(tabsHtml + viewsHtml.replaceAll("role=", "disabled role=") + rowsHtml);
+    draw(tabsHtml + viewsHtml.replaceAll("role=", "disabled role=") + '<p id="one" data-mark>One</p>');
     expect(walk("Left", "Down")).toEqual(["later", "one"]);
   });
 
@@ -107,17 +132,6 @@ describe("RF-TE-04, RF-TE-05: tabs inside a screen", () => {
     press("Enter");
     expect(clicks).toEqual(["owed"]);
     expect(markedId()).toBe("owed");
-  });
-});
-
-describe("RF-TE-04: what it stops at", () => {
-  it("never at a button, nor at what is off, hidden or inert", () => {
-    draw(`<button id="pay">Pay</button>
-      <button id="off" data-mark disabled>Off</button>
-      <p id="hidden" data-mark style="display: none">Hidden</p>
-      <div inert><p id="inert" data-mark>Inert</p></div>
-      <p id="last" data-mark>Last</p>`);
-    expect(walk("Down", "Down")).toEqual(["last", "last"]);
   });
 });
 

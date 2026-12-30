@@ -1,6 +1,7 @@
 // CU-09
 // The phone's «Cobrar»: how the total comes out, invoice, customer and every payment method in sight.
 import type { JSX } from "preact";
+import { useEffect } from "preact/hooks";
 import { Overlay, Stack } from "@modules/ui-kit/client/ui/index";
 import { useSell } from "../useSell";
 import { ChargeButton } from "./ChargeButton";
@@ -17,10 +18,14 @@ export interface ChargeSheetProps {
 export const ChargeSheet = ({ onClose }: ChargeSheetProps): JSX.Element => {
   const sell = useSell();
   const charge = async (): Promise<void> => {
-    await sell.charge();
-    // RF-PR-13: with new prices it was not charged; the sheet stays open to check them.
-    if (sell.oldTotal.value === null) onClose();
+    await sell.askOrCharge();
+    // RF-PR-13: with new prices it was not charged; the sheet stays open to check them. So it does while it asks (RF-VE-15).
+    if (!sell.isAsking.value && sell.oldTotal.value === null) onClose();
   };
+  const isEmpty = !sell.lines.value.length;
+  useEffect(() => {
+    if (isEmpty) onClose();
+  }, [isEmpty]);
   return (
     <Overlay
       title="Cobrar"

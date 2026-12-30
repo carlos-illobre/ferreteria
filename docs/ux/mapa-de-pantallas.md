@@ -275,12 +275,13 @@
 
 ### P-20 Roles
 - **Muestra:** los roles, con su descripción y cuántas personas tiene cada uno; primero los dos fijos: SuperAdministrador,
-  sin acciones, y Administrador, que se cambia solo con «Cambiar el rol Administrador». Al abrir un rol, su nombre y los permisos agrupados por pantalla, cada uno con su
+  sin acciones, y Administrador, que se cambia solo con «Cambiar el rol Administrador». Al abrir un rol, su nombre, «Quiénes lo tienen» (dirección y última vez que entró) y los permisos agrupados por pantalla, cada uno con su
   explicación ([permisos.md](../requerimientos/permisos.md)).
 - **Acciones:** nuevo rol · cambiar el nombre o la descripción · marcar o desmarcar permisos (al marcar uno se marcan los que
-  necesita; esos quedan fijos con «Lo necesita «…»») · borrar (con aviso si alguien lo tiene, RF-US-25).
+  necesita; esos quedan fijos con «Lo necesita «…»») · borrar (con aviso si alguien lo tiene, RF-US-25) ·
+  dárselo a alguien o quitárselo, con pregunta antes de quitar (RF-US-36).
 - **Estados:** solo los roles fijos (invita a crear el primer rol) · nombre repetido o vacío · rol fijo (sin
-  acciones, o solo los permisos del Administrador) · rol sin permisos · máximo
+  acciones, o solo los permisos del Administrador) · rol sin permisos · rol que nadie tiene · cambios sin guardar (no se da ni se quita) · máximo
   de roles alcanzado (RF-US-26) · alguien cambió el rol mientras se editaba (RF-US-27).
 
 ### P-21 Actividad
@@ -358,7 +359,8 @@
   pudo guardar (el dibujo queda en pantalla, con «Reintentar»).
 
 ### P-17 Configuración
-- **Muestra:** preferencias del usuario (MVP: animaciones activadas); en la computadora, la tarjeta «Teclado», que abre
+- **Muestra:** preferencias del usuario (MVP: animaciones activadas); para quien vende, «Al vender», con «Confirmar
+  antes de cobrar» (RF-VE-15); en la computadora, la tarjeta «Teclado», que abre
   «Atajos de teclado» (P-25).
 - **Acciones:** activar/desactivar.
 
@@ -405,6 +407,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-33 | P-01 | «Registrar la huella» justo después de entrar con Google |
 | RF-US-34 | P-16 | «@gmail.com» ya puesto en el campo; «Se va a autorizar a…» y «¿Quisiste decir…?» debajo |
 | RF-US-35 | P-16 | «¿Quitar el acceso?», con la dirección entera, «Volver» y «Quitar el acceso» |
+| RF-US-36 | P-20 | «Quiénes lo tienen» en el rol abierto, «Dárselo a alguien» y «Quitar», que pregunta antes |
 | RF-AU-01 a RF-AU-17, RF-AU-20 a RF-AU-22 | Sin pantalla | Cada acción de una persona queda registrada en el servidor |
 | RF-AU-18, RF-AU-19 | P-21, P-16 | Lista con filtros, detalle con Quién, Qué, Cuándo, Dónde y Por qué, «Revisar el registro»; en P-16, cuánto se guarda |
 | RF-RS-01 a RF-RS-66 | P-27, P-28, P-29, P-20, P-16 | Historial, recibo, datos y escala; los tres permisos; el aviso de las copias |

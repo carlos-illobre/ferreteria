@@ -5,14 +5,19 @@ this folder and copy it as it is: the module knows nothing of the application it
 no framework and has no dependencies.
 
 Two things are never confused: the **text cursor** (the browser's focus: Tab moves it through boxes and buttons) and the
-**mark** (the arrows move it through the menu, the tabs and the rows, never onto a button). So a person writes in a search
+**mark** (the arrows move it to anything that can be pressed). So a person writes in a search
 box and walks its results at the same time.
 
 ## What it does
 
-- **Arrows.** ↑ and ↓ walk the rows, or the menu; ← goes to the tabs and, past the first, to the menu; → comes back.
-  From a row, ← and → go to the menu. At the ends the mark stays. In a box, ← and → are the text's except at its ends; a
-  text of several lines, a list or a number keeps the four.
+- **Arrows.** They go to every control of the page by what is seen: ← and → along its line; ↑ and ↓ to the next line, in
+  the order of the page; past the end of a line, to what is there on the screen, another column or the menu. A group (the
+  menu, tabs, options, a calendar) is one stop, on what is chosen, and so is a row, whose buttons → goes over. With nothing
+  marked, ↑ and ↓ go straight to the rows, ← to the section's tabs or the menu, and → into the page. A box takes the
+  cursor. At the ends the mark stays. In a box, ← and → are the text's except at its ends; a text of several lines, a
+  list or a number keeps the four; with something marked, all are the mark's.
+- **It never starts by itself on what does something,** but where the page says so (`data-mark-start`), and there it takes
+  no Enter for its first 0.6 s: that one was meant for what was there before.
 - **Enter opens what is marked, and nothing else:** neither the box nor the button with the cursor gets it. Without a
   mark, Enter is of whatever has the cursor.
 - **The mark goes** with Esc, a click, writing, or when the cursor moves. If its row goes away, it passes to the one left
@@ -38,11 +43,15 @@ It does not listen to shortcuts: the host calls `toMenu` and `openMore` from its
 
 | Attribute | What it says |
 |---|---|
-| `data-mark` | The arrows can mark it; Enter clicks it. `data-mark="columns"`, the cards of a board: ← and → change the column. `data-mark="grid"`, the days of a calendar: ← and → change the day, ↑ and ↓ the week |
+| `data-mark` | A row: one stop, with its buttons inside. `data-mark="columns"`, the cards of a board: ↑ and ↓ stay in the column. `data-mark="grid"`, the days of a calendar, inside a `data-mark-grid` |
+| `data-mark-whole` | A row that is one thing: what it has is also in what Enter opens |
+| `data-mark-start` | Where the mark starts when it appears by a key: a group with nothing chosen yet, or a window's button |
+| `data-steps` | A quantity, with its «−» and «+»: its box is enough, and handles ← and → itself |
+| `data-help` | A «?»: ↓ passes over it, ↑ stops at it |
 | `data-mark-main` | Inside something marked, what Enter clicks instead |
 | `data-letters` | The menu |
 | `data-key` | In the menu, or in a menu that opens over the page, the letter that chooses it alone |
-| `data-tabs` | A group of tabs: the section's, with `[role=tab]`, or one inside the screen that changes what it shows (views, filters), with `[role=radio]`. ← and → walk the group; ↑ and ↓ take it as one stop, in the order of the page |
+| `data-tabs` | A group of tabs, where → goes into the page: the section's, with `[role=tab]`, or one inside the screen that changes what it shows (views, filters), with `[role=radio]` |
 | `data-cancel` | In a window that asks something, the button that does not do it |
 | `data-more` | A button or a box of the row, or of the page, that goes in «more»; its value, if it has one, is its name there |
 | `data-own-keys` | It uses the keys itself (a drawing): with the cursor in it they are all its own. Esc, if it does not use it, takes the cursor out |
@@ -85,6 +94,7 @@ A whole page, without a build step beyond turning the TypeScript into JavaScript
       <p id="log"></p>
     </main>
     <script type="module">
+      import { moreItems } from "./keyboard-navigation/client/moreItems.js";
       import { startNavigation } from "./keyboard-navigation/client/startNavigation.js";
 
       const log = document.getElementById("log");
@@ -92,10 +102,10 @@ A whole page, without a build step beyond turning the TypeScript into JavaScript
         if (target.matches("button")) log.append(`${target.textContent}. `);
       };
 
-      const drawMore = ({ items }) => {
+      const drawMore = ({ buttons }) => {
         const menu = document.createElement("div");
         menu.setAttribute("role", "menu");
-        for (const { name, letter, run } of items) {
+        for (const { name, letter, run } of moreItems(buttons)) {
           const option = document.createElement("button");
           option.append(`${name} (${letter})`);
           option.dataset.mark = "";
@@ -111,7 +121,7 @@ A whole page, without a build step beyond turning the TypeScript into JavaScript
 
       const navigation = startNavigation({
         isOn: () => matchMedia("(hover: hover)").matches,
-        say: (name, at, count) => `${name}, ${at} of ${count}`,
+        say: (name, at, count) => (count ? `${name}, ${at} of ${count}` : name),
         onMenu: (isIn) => document.body.classList.toggle("shows-letters", isIn),
         drawMore,
       });
@@ -130,15 +140,18 @@ A whole page, without a build step beyond turning the TypeScript into JavaScript
 client/   browser TypeScript, no framework
   startNavigation.ts   startNavigation({ isOn, say, onMenu, drawMore }) → { toMenu, openMore, marked, stop }: the only
                        entry; NavigationSetup, Navigation
-  zones.ts             nextMark(key): the menu, and the tabs and rows of the page; itemsAround, menuHome
-  columns.ts           nextInColumns: a board or a calendar, by where each thing is drawn
+  stops.ts             what the arrows stop at: controls, groups and rows; itemsAround, menuHome
+  places.ts            where things are drawn: what is beside, and what is nearest that way
+  zones.ts             nextMark(key, now): where each arrow goes
+  start.ts             startIn, startAmong: where the mark starts by itself
   marks.ts             mark, marked, unmark, marksIn; «keyboard:mark» on the document when it changes
   boxes.ts             isKeyOfField: when an arrow is the text's or the field's
   oneAction.ts         createOneAction: a held key or a reader's glued Enter is one too many
   tabInside.ts         keepTabInside: Tab goes round inside the window on top
   windows.ts           watchWindows: with the keyboard, the cursor goes into a window and comes back
   menuLetters.ts       watchMenu, chooseByLetter: to the menu and back, and the letters alone
-  moreOf.ts            moreNow: «more» of the marked row; More, MoreItem
+  moreOf.ts            moreNow: «more» of the marked row; More
+  moreItems.ts         moreItems: each of its actions with its letter, for whoever draws them; MoreItem
   markBox.ts           drawMarks: the frame over what is marked, one in each window
   markFrame.ts         placeBox: where it goes and how much of it shows
   mark.css             its look
@@ -160,7 +173,7 @@ client/   browser TypeScript, no framework
 3. **Start** it once, after the page is drawn, with `isOn` telling whether it is a computer. `stop()` undoes everything.
 4. **`onMenu(true)`:** show the letters and every section, the ones folded away included. The module then marks the open
    one.
-5. **`drawMore`:** draw `items` as a `[role=menu]`, each option with `data-mark` and `data-key`; choosing one closes the
+5. **`drawMore`:** draw `moreItems(buttons)` as a `[role=menu]`, each option with `data-mark` and `data-key`; choosing one closes the
    menu and calls its `run`. Close it with Esc.
 6. **Your own key handlers:** `preventDefault` a key you used, and the module leaves it. A handler on the whole page must
    skip a key with `defaultPrevented`.

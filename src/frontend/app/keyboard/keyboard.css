@@ -10,8 +10,9 @@
   [data-letters] {
     --mark-gap: 1px;
   }
-  [data-tabs] {
-    --mark-gap: 3px;
+  /* A button, a tab or an option: around it, so nothing of it is covered. */
+  [data-marked]:not([data-mark]) {
+    --mark-gap: 4px;
   }
   [data-mark-box] {
     transition-timing-function: var(--ease);

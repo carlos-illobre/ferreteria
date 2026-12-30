@@ -11,7 +11,7 @@ export interface StockLabelProps {
 }
 
 export const StockLabel = ({ product }: StockLabelProps): JSX.Element => {
-  if (!product.isCounted || product.stock === null) return <span class={styles.unknown}>Sin contar</span>;
+  if (!product.isCounted || product.stock === null) return <i class={styles.unknown}>Sin contar</i>;
   if (product.stock <= 0) return <Pill tone="error">Sin stock</Pill>;
   return <span class={styles.num}>{`${formatDecimal(product.stock)} ${unitLabel(product)}`}</span>;
 };

@@ -6,7 +6,7 @@ import { forgetSettings } from "@backend/app/forgetSettings";
 import { newId } from "@backend/app/newId";
 import { removeUserRoles } from "@modules/access/server/removeUserRoles";
 import type { AuthorizedUser, UserEmail } from "@shared/admin/types";
-import { usersOf } from "./usersOf";
+import { usersOf } from "@backend/app/usersOf";
 
 export const addUser = async (c: Context<AppEnv>, { email }: UserEmail): Promise<AuthorizedUser[]> => {
   const now = c.var.clock();

@@ -4,6 +4,7 @@ import type { JSX } from "preact";
 import { Icon } from "../Icon/Icon";
 import { useFlash } from "../useFlash/useFlash";
 import { useViewport } from "../useViewport/useViewport";
+import { StepperBox, type StepperBoxProps } from "./StepperBox";
 import styles from "./Stepper.module.css";
 
 export interface StepperProps {
@@ -16,30 +17,32 @@ export interface StepperProps {
   // Off keeps the computer's form on the phone too, only bigger.
   hasPhoneForm?: boolean;
   onStep: (direction: 1 | -1) => void;
+  // On the computer, the number can be written too: told once, with Enter or on leaving its box.
+  onType?: (text: string) => void;
+  // What a barcode reader typed in it, which is no quantity.
+  onCode?: (code: string) => void;
+  onEnter?: () => void;
   // Passed to the box of the quantity, on the computer (data-shortcut…).
   [data: `data-${string}`]: string | boolean | undefined;
 }
 
-interface ShownProps {
-  value: string;
+interface ShownProps extends StepperBoxProps {
   unit: string;
-  label: string;
   isPhone: boolean;
-  data: Record<string, unknown>;
 }
 
 // The phone flashes its quantity when it changes.
-const Shown = ({ value, unit, label, isPhone, data }: ShownProps): JSX.Element => {
-  const flash = useFlash<HTMLSpanElement>(isPhone ? value : null, "center");
+const Shown = ({ unit, isPhone, ...props }: ShownProps): JSX.Element => {
+  const flash = useFlash<HTMLSpanElement>(isPhone ? props.value : null, "center");
   if (isPhone)
     return (
       <span ref={flash} class={styles.both} aria-live="polite">
-        {value} {unit}
+        {props.value} {unit}
       </span>
     );
   return (
     <>
-      <input class={styles.value} value={value} aria-label={label} readOnly {...data} />
+      <StepperBox {...props} />
       <span class={styles.unit}>{unit}</span>
     </>
   );
@@ -53,7 +56,7 @@ const classOf = (hasPhoneForm: boolean, extra = ""): string =>
 export const Stepper = ({ label = "Cantidad", hasPhoneForm = true, ...props }: StepperProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value && hasPhoneForm;
   return (
-    <span class={classOf(hasPhoneForm, props.class)} data-field="">
+    <span class={classOf(hasPhoneForm, props.class)} data-field="" data-steps>
       <button type="button" class={styles.step} aria-label="Menos" onClick={() => props.onStep(-1)}>
         <Icon name="minus" size="s" />
       </button>
@@ -63,6 +66,7 @@ export const Stepper = ({ label = "Cantidad", hasPhoneForm = true, ...props }: S
         label={label}
         isPhone={isPhone}
         data={dataOf(props)}
+        box={props}
       />
       <button type="button" class={styles.step} aria-label="Más" onClick={() => props.onStep(1)}>
         <Icon name="plus" size="s" />

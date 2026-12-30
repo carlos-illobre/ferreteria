@@ -1,10 +1,22 @@
 // The phone form of Overlay: a sheet that rises from the bottom.
-import { createPortal, type JSX } from "preact";
-import type { OverlayProps } from "./overlayProps";
+import { createPortal, type JSX, type RefObject } from "preact";
+import type { OverlayFormProps } from "./overlayProps";
 import { OverlayHead } from "./OverlayHead";
 import { useEnter } from "./useEnter";
 import { useOverlayLayer } from "./useOverlayLayer";
 import styles from "./Sheet.module.css";
+
+const useSheet = (
+  onClose: () => void,
+): {
+  state: string | undefined;
+  ref: RefObject<HTMLElement | null>;
+  backdrop: RefObject<HTMLDivElement | null>;
+} => {
+  const { isIn, ref } = useEnter<HTMLElement>(false);
+  const backdrop = useOverlayLayer(ref, { look: styles, ms: 280, onClose });
+  return { state: isIn ? styles.isIn : "", ref, backdrop };
+};
 
 export const Sheet = ({
   title,
@@ -14,13 +26,12 @@ export const Sheet = ({
   foot,
   closeLabel = "Cerrar",
   onClose,
-}: OverlayProps): JSX.Element => {
-  const { isIn, ref } = useEnter<HTMLElement>(false);
-  const backdrop = useOverlayLayer(ref, { look: styles, ms: 280, onClose });
-  const state = isIn ? styles.isIn : "";
+  onOutside,
+}: OverlayFormProps): JSX.Element => {
+  const { state, ref, backdrop } = useSheet(onClose);
   return createPortal(
     <>
-      <div ref={backdrop} class={`${styles.backdrop} ${state}`} onClick={onClose} />
+      <div ref={backdrop} class={`${styles.backdrop} ${state}`} onClick={onOutside} />
       <section
         ref={ref}
         class={`${styles.sheet} ${state}`}

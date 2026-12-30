@@ -2,6 +2,7 @@
 // one opened a window, changed the screen or took the row out, and although the server is slow.
 import { expect, type Page, test } from "@playwright/test";
 import { addPriced, lines, openKeyboard, pressAfter, refuseSaves } from "./shortcutsPage";
+import { confirmCharge } from "./confirmCharge";
 
 // Open since the morning, and not closed yet, whatever another test did.
 const cashIsOpen = (page: Page): Promise<unknown> =>
@@ -27,6 +28,7 @@ for (const gap of [120, 300])
     await expect(page.getByRole("textbox", { name: "Cantidad" })).toHaveValue("2");
     expect(sent).toEqual([]);
     await pressAfter(page, 900, "Alt+p");
+    await confirmCharge(page);
     await expect(page.getByText(/^Cobrado ·/)).toBeVisible();
     await page.keyboard.press("Alt+z");
   });

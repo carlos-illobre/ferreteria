@@ -1,12 +1,13 @@
 // RF-TE-18, RF-TE-19: the letters. In the menu, and in a menu that opens over the page, an option with data-key is chosen
 // with its letter alone. In the page's menu only while the cursor is in no box: there a letter is written.
+import { ownArrows } from "./boxes";
 import { isUsable, openLayer } from "./layers";
-import { mark, marked, onMark, openMarked, unmark } from "./marks";
+import { mark, markByItself, marked, onMark, openMarked, unmark } from "./marks";
 import { isCharacter, scannerMs } from "./oneAction";
 import { openSection } from "./openSection";
-import { menuHome } from "./zones";
+import { menuHome } from "./stops";
 
-const boxes = "input, textarea, select, [contenteditable]:not([contenteditable=false])";
+const boxes = `input, ${ownArrows}`;
 
 const boxWithCursor = (): HTMLElement | null =>
   document.activeElement?.matches(boxes) ? (document.activeElement as HTMLElement) : null;
@@ -28,8 +29,11 @@ const optionOf = (letters: Element, key: string): HTMLElement | undefined =>
 
 // A section of the page's menu, or an option of a menu over it.
 export const choose = (option: HTMLElement): void => {
-  if (option.closest("[data-letters]") && option.dataset["key"]) openSection(option);
-  else openMarked(option);
+  if (option.closest("[data-letters]") && option.dataset["key"]) return openSection(option);
+  // The first profit of a row, chosen: the mark goes on from its row.
+  const row = option.closest("[data-mark-start]")?.closest<HTMLElement>("[data-mark]");
+  openMarked(option);
+  if (row) markByItself(row);
 };
 
 // RF-TE-14: a letter chooses when no other character came right after it: a barcode reader's first one looks like a

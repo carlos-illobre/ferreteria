@@ -4,7 +4,7 @@ import { useState } from "preact/hooks";
 import { Avatar, Button, List, ListItem } from "@modules/ui-kit/client/ui/index";
 import type { AuthorizedUser } from "@shared/admin/types";
 import type { RoleChoice } from "@shared/roles/types";
-import { canChangeRole } from "../canChangeRole";
+import { canChangeRole } from "@domain/RoleGiving/canChangeRole";
 import { canRemoveUser } from "../canRemoveUser";
 import { useAdmin } from "../useAdmin";
 import { RemoveUserDialog } from "./RemoveUserDialog";

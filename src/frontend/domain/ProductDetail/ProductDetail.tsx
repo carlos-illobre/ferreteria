@@ -1,5 +1,5 @@
 // CU-06 CU-07 RF-PR-02 RF-PR-04 RF-PR-05 RF-LP-13 RF-US-22
-import type { JSX } from "preact";
+import type { ComponentChildren, JSX } from "preact";
 import { Button, Overlay, OverlayFoot } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import { canDo } from "../Access/canDo";
@@ -21,6 +21,8 @@ export interface ProductDetailProps {
   suggestedDiscount?: number | undefined;
   // The manual price of this sale, if there is one (RF-PR-05).
   manualPrice: number | null;
+  // What else can be done from where it was opened: the line's quantity, price by hand and «Sacar».
+  children?: ComponentChildren;
   onMarkup: (markup: number) => void;
   onDiscount: (isOn: boolean) => void;
   onBackToCalculated: () => void;
@@ -53,7 +55,8 @@ const DetailFoot = ({ onOpenCard, onClose }: ProductDetailProps): JSX.Element =>
 export const ProductDetail = (props: ProductDetailProps): JSX.Element => {
   const { product } = props;
   const { markup, discount, price, pick, applyDiscount } = useDetailPrice(props);
-  const sub = `${product.brand} · ${product.presentation} · ${product.supplier}`;
+  // An empty datum leaves no dot of its own.
+  const sub = [product.brand, product.presentation, product.supplier].filter(Boolean).join(" · ");
   return (
     <Overlay
       title="Producto"
@@ -65,11 +68,12 @@ export const ProductDetail = (props: ProductDetailProps): JSX.Element => {
     >
       <div class={styles.detail}>
         <ProductHead product={product} sub={sub} onPhoto={props.onPhoto} onBarcode={props.onBarcode} />
+        {props.children}
         {props.manualPrice !== null && (
           <ManualNotice price={props.manualPrice} onBack={props.onBackToCalculated} />
         )}
         <ProductPriceHero product={product} price={price} />
-        <ProductMarkup markups={props.markups} value={markup} onChange={pick} />
+        <ProductMarkup markups={props.markups} value={markup} onChange={pick} isStart />
         <ProductPricing
           product={product}
           markup={markup}

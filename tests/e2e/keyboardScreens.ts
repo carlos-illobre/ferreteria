@@ -1,0 +1,77 @@
+// RF-TE-38, CU-24: every screen of the application, each with the way to open it. A new one that is not here fails a test.
+import { expect, type Page } from "@playwright/test";
+import { e2ePayrollToken } from "./e2eSession";
+import { watchReach } from "./keyboardReach";
+import { signedIn } from "./signedIn";
+
+const openFirst = (selector: string) => (page: Page) => page.locator(selector).first().click();
+
+// CU-27: the seed keeps no files, so there is no sheet to see until one is uploaded.
+const openSheet = async (page: Page): Promise<void> => {
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Elegir archivo" }).click();
+  await (
+    await chooser
+  ).setFiles({ name: "sin-lector.csv", mimeType: "text/csv", buffer: Buffer.from("Uno,1\nDos,2") });
+  await page.getByRole("button", { name: "Ver sin-lector.csv" }).first().click();
+};
+
+// Each screen by its route; the ones of one thing (a customer), from the list that opens them.
+interface Way {
+  from?: string;
+  open?: (page: Page) => Promise<void>;
+  token?: string;
+}
+export const screens: Record<string, Way> = {
+  "/sell": {},
+  "/lists": {},
+  "/lists/sheet/:id": { from: "/lists", open: openSheet },
+  "/catalog": {},
+  "/price-history": {},
+  "/product/:id": { from: "/price-history", open: openFirst("tbody [data-mark-main]") },
+  "/count": {},
+  "/receive": {},
+  "/orders": {},
+  "/order/:id": { from: "/orders", open: openFirst('[data-card^="P-"]') },
+  "/invoices": {},
+  "/sales": {},
+  "/customers": {},
+  "/customer/:id": { from: "/customers", open: openFirst("tbody [data-mark-main]") },
+  "/expenses": {},
+  "/payslips": { token: e2ePayrollToken },
+  "/employees": { token: e2ePayrollToken },
+  "/business": { token: e2ePayrollToken },
+  "/pay-scale": { token: e2ePayrollToken },
+  "/pay-missing": { token: e2ePayrollToken },
+  "/reports": {},
+  "/anomalies": {},
+  "/admin": {},
+  "/roles": {},
+  "/audit": {},
+  "/processes": {},
+  "/secrets": {},
+  "/settings": {},
+  "/shortcuts": {},
+  "/feedback": {},
+};
+// The seed has nobody employed: payslips.spec.ts walks over what it adds.
+export const elsewhere = ["/employee/:id", "/payslip/:id"];
+// Without the frame: only Tab goes over them.
+export const frameless = { "/": "Continuar con Google", "/privacidad": "consultas@ejemplo.com" };
+
+const isLoaded = async (page: Page): Promise<void> => {
+  await page.locator("h1").first().waitFor();
+  await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
+};
+
+export const go = async (page: Page, route: string): Promise<void> => {
+  await watchReach(page);
+  const { from = route, open, token } = screens[route] ?? {};
+  await signedIn(page, from, token);
+  await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
+  await isLoaded(page);
+  if (!open) return;
+  await open(page);
+  await page.waitForURL(new RegExp(route.replace(":id", ".")));
+  await isLoaded(page);
+};

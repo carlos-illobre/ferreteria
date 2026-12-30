@@ -26,7 +26,11 @@ export const Menu = (props: MenuProps): JSX.Element => {
   const list = <MenuList items={props.items} onClose={props.onClose} />;
   if (useViewport().isPhone.value)
     return (
-      <Sheet {...(props.title === undefined ? {} : { title: props.title })} onClose={props.onClose}>
+      <Sheet
+        {...(props.title === undefined ? {} : { title: props.title })}
+        onClose={props.onClose}
+        onOutside={props.onClose}
+      >
         {list}
       </Sheet>
     );

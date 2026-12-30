@@ -15,8 +15,8 @@ const FirstRole = (): JSX.Element => {
   return (
     <Empty icon="key-round" title="Todavía no hay roles del negocio" class={styles.first}>
       <p class={text.quiet}>
-        Armá uno por cada tarea, por ejemplo «Mostrador» para vender y cobrar, y dáselo a cada persona en
-        Administración, pestaña General.
+        Armá uno por cada tarea, por ejemplo «Mostrador» para vender y cobrar, y después dáselo a cada
+        persona.
       </p>
       {!isPhone && (
         <Button variant="soft" icon="plus" data-shortcut="roles.new" onClick={store.startNew}>

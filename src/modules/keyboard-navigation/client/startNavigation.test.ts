@@ -60,10 +60,8 @@ describe("RF-TE-06, RF-TE-12: Enter opens what is marked, and only that", () => 
     press("ArrowDown");
     press("Enter");
     byId("find").blur();
+    press("Escape");
     press("ArrowUp");
-    press("ArrowDown");
-    press("ArrowDown");
-    press("ArrowDown");
     press("Enter");
     expect(clicks).toEqual(["one", "open"]);
   });
@@ -123,12 +121,11 @@ describe("RF-TE-09, RF-TE-11: what takes the mark away", () => {
     const tell = (event: Event): void =>
       void told.push((event as CustomEvent<HTMLElement | null>).detail?.id);
     document.addEventListener("keyboard:mark", tell);
-    press("ArrowUp");
     press("ArrowDown");
     press("Escape");
     press("Escape");
     document.removeEventListener("keyboard:mark", tell);
-    expect(told).toEqual(["two", undefined]);
+    expect(told).toEqual(["one", undefined]);
   });
 });
 

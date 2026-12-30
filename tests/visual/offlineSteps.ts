@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { isPhone } from "./isPhone";
 import { offlineServer, type OfflineServer } from "./offlineServer";
 import { open, type Mode } from "./open";
+import { chargeSale } from "../e2e/confirmCharge";
 
 const openSell = async (page: Page, mode: Mode = "light"): Promise<OfflineServer> => {
   test.skip(isPhone(), "Only on the computer, for now (RF-SC-02)");
@@ -16,7 +17,7 @@ const openSell = async (page: Page, mode: Mode = "light"): Promise<OfflineServer
   return server;
 };
 const charge = async (page: Page): Promise<void> => {
-  await page.getByRole("button", { name: /^Cobrar \$ [1-9]/ }).click();
+  await chargeSale(page);
   await expect(page.getByText("La venta está vacía")).toBeVisible();
 };
 const inCut = async (page: Page, mode?: Mode): Promise<OfflineServer> => {

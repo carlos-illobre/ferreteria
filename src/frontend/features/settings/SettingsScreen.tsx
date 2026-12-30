@@ -11,6 +11,7 @@ import { KeyboardCard } from "./components/KeyboardCard";
 import { LookCard } from "./components/LookCard";
 import { OfflineCard } from "./components/OfflineCard";
 import { PhoneCard } from "./components/PhoneCard";
+import { SellingCard } from "./components/SellingCard";
 import styles from "./SettingsScreen.module.css";
 
 // RF-US-06: the linked device while Configuración is open (the channel is usually open already: the last presence).
@@ -24,8 +25,14 @@ const useLinkedDevice = (owner: string | undefined): LinkedPhone | null => {
   return phone;
 };
 
-// RF-SC-02: for whoever may sell.
-const Offline = (): JSX.Element | null => (canDo("sell.charge") ? <OfflineCard /> : null);
+// RF-SC-02, RF-VE-15: for whoever may sell.
+const Selling = (): JSX.Element | null =>
+  canDo("sell.charge") ? (
+    <>
+      <SellingCard />
+      {import.meta.env.VITE_OFFLINE === "1" && <OfflineCard />}
+    </>
+  ) : null;
 
 export interface SettingsScreenProps {
   onLeave: () => void;
@@ -44,7 +51,7 @@ export const SettingsScreen = ({ onLeave }: SettingsScreenProps): JSX.Element | 
         <PhoneCard phone={phone} />
       </Stack>
       <Stack gap="s4" isStaggered class={styles.col}>
-        {import.meta.env.VITE_OFFLINE === "1" && <Offline />}
+        <Selling />
         {!isPhone && <KeyboardCard />}
         <AccountCard settings={settings} onLeave={onLeave} />
       </Stack>

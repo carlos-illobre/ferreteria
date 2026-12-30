@@ -1,8 +1,9 @@
 // RF-TE-19 (ADR-0058 §4): «Otras cosas», the actions a row or the header already has as buttons, each with its letter. The
 // module marks its first option, walks it and chooses by letter; Esc or a click outside closes it.
 import { createPortal, type JSX } from "preact";
-import { useEffect, useLayoutEffect, useRef } from "preact/hooks";
-import type { More, MoreItem } from "@modules/keyboard-navigation/client/moreOf";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "preact/hooks";
+import { type MoreItem, moreItems } from "@modules/keyboard-navigation/client/moreItems";
+import type { More } from "@modules/keyboard-navigation/client/moreOf";
 import { useLayer } from "@modules/ui-kit/client/ui/useLayer/useLayer";
 import { placeMore } from "./placeMore";
 import styles from "./MoreMenu.module.css";
@@ -54,6 +55,8 @@ const useBeside = ({ row, near }: More) => {
 
 export const MoreMenu = ({ more, onClose }: MoreMenuProps): JSX.Element => {
   const ref = useBeside(more);
+  // As they were when it opened.
+  const items = useMemo(() => moreItems(more.buttons), [more]);
   useLayer(onClose);
   useEffect(() => {
     const onDown = ({ target }: MouseEvent): void => {
@@ -65,8 +68,8 @@ export const MoreMenu = ({ more, onClose }: MoreMenuProps): JSX.Element => {
   return createPortal(
     <div ref={ref} role="menu" aria-label="Otras cosas" class={styles.menu}>
       <div class={styles.title}>Otras cosas</div>
-      {more.items.map((item, at) => (
-        <div key={at} role="none" class={startsGroup(more.items, at) ? styles.group : undefined}>
+      {items.map((item, at) => (
+        <div key={at} role="none" class={startsGroup(items, at) ? styles.group : undefined}>
           <Option item={item} onClose={onClose} />
         </div>
       ))}

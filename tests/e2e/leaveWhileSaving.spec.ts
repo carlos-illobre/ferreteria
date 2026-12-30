@@ -4,6 +4,7 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { e2eToken } from "./e2eSession";
 import { signedIn } from "./signedIn";
+import { chargeSale } from "./confirmCharge";
 
 test.slow();
 
@@ -63,7 +64,7 @@ for (const isSame of [true, false]) {
     await signedIn(page, "/sell", e2eToken);
     const leaver = await tabFor(page, isSame);
     await addSale(page);
-    await page.getByRole("button", { name: /^Cobrar \$/ }).click();
+    await chargeSale(page);
     await leave(leaver);
     await expect(leaver.getByRole("dialog", { name: "Guardando antes de salir" })).toBeVisible();
     await isOut(leaver);
@@ -94,7 +95,7 @@ test("S11 S-1: «Salir igual» mientras comprueba los precios: la venta no sigue
   const order = await answered(context, "checkPrices", 8000);
   await signedIn(page, "/sell", e2eToken);
   await addSale(page);
-  await page.getByRole("button", { name: /^Cobrar \$/ }).click();
+  await chargeSale(page);
   await leave(page);
   const asked = page.getByRole("dialog", { name: "Falta guardar algo antes de salir" });
   await expect(asked.getByText(/^Guardar el cobro de \$ /)).toBeVisible({ timeout: 15_000 });

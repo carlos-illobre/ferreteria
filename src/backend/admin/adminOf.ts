@@ -14,7 +14,7 @@ import { publicDataOf } from "./publicDataOf";
 import { readShopHours } from "@backend/app/readShopHours";
 import { shownExamples } from "@backend/reading/shownExamples";
 import { roleChoicesOf } from "./roleChoicesOf";
-import { usersOf } from "./usersOf";
+import { usersOf } from "@backend/app/usersOf";
 
 // Where Administración shows notices: above «Quién puede entrar» and above the photos for the AI test.
 const adminPlaces = ["users", "aiExamples"] as const;

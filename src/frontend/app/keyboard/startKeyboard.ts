@@ -22,7 +22,8 @@ export interface KeyboardDrawing {
 export const startKeyboard = ({ drawMore, drawLetters }: KeyboardDrawing): (() => void) => {
   const navigation = startNavigation({
     isOn: () => true,
-    say: (name, at, count) => `${name}, ${at} de ${count}`,
+    // A button alone has no place among others.
+    say: (name, at, count) => (count ? `${name}, ${at} de ${count}` : name),
     onMenu: showLetters,
     drawMore,
   });

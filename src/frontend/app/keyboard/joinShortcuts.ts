@@ -35,13 +35,13 @@ const unmarkedRow = (): Element | null => {
   return cursor.closest("tr") ?? rowFrom(cursor);
 };
 
-// The marked row; with the mark in the menu or on a tab, none.
+// The marked row, or the one of the marked button; with the mark in the menu or on what is in no row, none.
 const rowOf =
   ({ marked }: Navigation) =>
   (): Element | null => {
     const element = marked();
     if (!element) return unmarkedRow();
-    return element.closest("[data-letters], [data-tabs]") ? null : element;
+    return element.closest("[data-letters]") ? null : element.closest("[data-mark]");
   };
 
 // «Otras cosas» has no button: its letter goes on the row it would open for.

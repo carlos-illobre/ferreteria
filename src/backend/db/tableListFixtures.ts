@@ -76,6 +76,7 @@ export const tables: Record<keyof Database, true> = {
   sure_clock: true,
   supplier_invoice: true,
   supplier_sheet: true,
+  user_charge_ask: true,
   user_offline: true,
   user_preference: true,
   user_role: true,

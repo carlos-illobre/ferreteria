@@ -3,6 +3,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { scan, watchScans } from "./scanTyped";
 import { signedIn } from "./signedIn";
+import { confirmCharge } from "./confirmCharge";
 
 const openWithKeyboard = async (page: Page, path: string): Promise<void> => {
   await watchScans(page);
@@ -29,8 +30,9 @@ test("a code with a space inside, with the cursor on «Cobrar», does not charge
   await charge(page).focus();
   await scan(page, "AB 12");
   await settled(page);
-  await expect(page.getByText(/^Cobrado ·/)).toHaveCount(0);
+  expect(await page.getByText(/^Cobrado ·/).count()).toBe(0);
   await page.keyboard.press("Space");
+  await confirmCharge(page);
   await expect(page.getByText(/^Cobrado ·/)).toBeVisible();
 });
 

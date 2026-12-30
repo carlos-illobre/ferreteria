@@ -3,7 +3,9 @@
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { roleLimits } from "@shared/roles/roleLimits";
+import type { AuthorizedUser } from "@shared/admin/types";
 import type { Role, RoleEdit, RolesData } from "@shared/roles/types";
+import { keptOpening } from "./keptOpening";
 import { permissionMarks, type PermissionMarks } from "./permissionMarks";
 
 // The open «role» while a new one is being made.
@@ -11,6 +13,13 @@ export const NEW_ROLE = "new";
 
 export interface Roles {
   roles: Signal<Role[]>;
+  // RF-US-36: who may sign in, with their roles; null for whoever does not see them in Administración either.
+  users: Signal<AuthorizedUser[] | null>;
+  // Those who have the open role.
+  holders: ReadonlySignal<AuthorizedUser[]>;
+  // The person whose role is being taken away, and whether someone to give it to is being chosen.
+  taking: Signal<AuthorizedUser | null>;
+  isGiving: Signal<boolean>;
   // What can be marked, from the catalogue every feature declares (@shared/roles/permissionCatalog).
   marks: PermissionMarks;
   // The fixed ones first, then the rest by name.
@@ -67,17 +76,26 @@ export const firstOpen = (roles: Role[]): string =>
   ([...roles].sort(byListOrder).find((role) => !role.fixed) ?? roles.find((role) => role.fixed === "admin"))
     ?.id ?? NEW_ROLE;
 
-export const createRoles = ({ roles }: RolesData): Roles => {
+const holdersOf = (users: AuthorizedUser[], id: string): AuthorizedUser[] =>
+  users.filter((user) => user.roles?.includes(id));
+
+export const createRoles = ({ roles, users }: RolesData): Roles => {
   const all = signal(roles);
-  const openId = signal(firstOpen(roles));
+  const people = signal(users ?? null);
+  const first = keptOpening.take(roles) ?? { id: firstOpen(roles), isPageOpen: false };
+  const openId = signal(first.id);
   const opened = computed(() => all.value.find((role) => role.id === openId.value) ?? null);
   const draft = signal(draftOf(opened.value));
   return {
     roles: all,
+    users: people,
+    holders: computed(() => holdersOf(people.value ?? [], openId.value)),
+    taking: signal(null),
+    isGiving: signal(false),
     marks: permissionMarks(permissionCatalog),
     listed: computed(() => [...all.value].sort(byListOrder)),
     openId,
-    isPageOpen: signal(false),
+    isPageOpen: signal(first.isPageOpen),
     opened,
     draft,
     isDirty: computed(() => !isSameDraft(draft.value, draftOf(opened.value))),

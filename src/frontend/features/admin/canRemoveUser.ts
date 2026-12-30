@@ -3,7 +3,7 @@
 // correos», as the server does (the access module's canRemoveAccount).
 import { canDo } from "@domain/Access/canDo";
 import type { AuthorizedUser } from "@shared/admin/types";
-import { isFixedRole } from "./isFixedRole";
+import { isFixedRole } from "@domain/RoleGiving/isFixedRole";
 
 export const canRemoveUser = (user: AuthorizedUser): boolean =>
   canDo(user.roles?.some(isFixedRole) ? "fixed.removeAccount" : "users.manage");

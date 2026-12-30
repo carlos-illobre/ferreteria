@@ -24,7 +24,7 @@ const MarkupOrManual = ({ line }: LineProductProps): JSX.Element => {
     <>
       {line.markup === null && (
         <span class={styles.hint}>
-          Nunca se vendió: elegí la ganancia, o tocá el lápiz para poner el precio a mano
+          Nunca se vendió: elegí la ganancia (← → y Enter), o tocá el lápiz para poner el precio a mano
         </span>
       )}
       <LineMarkup line={line} />

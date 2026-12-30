@@ -4,7 +4,7 @@
 aplicación, sin programar.
 **Actores:** quien tiene el permiso de cada acción (RF-US-19); cualquier usuario, para lo que no pide permiso.
 **Requisitos:** RF-US-03, RF-US-15, RF-US-16, RF-US-17, RF-US-18, RF-US-19, RF-US-20, RF-US-21, RF-US-22,
-RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30, RF-US-32, RF-US-33; catálogo en [permisos.md](../requerimientos/permisos.md).
+RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30, RF-US-32, RF-US-33, RF-US-36; catálogo en [permisos.md](../requerimientos/permisos.md).
 **Dependencias:** CU-01 (dura: usuarios autorizados y sesión).
 
 ## Flujo principal — crear un rol (pantalla Roles, permiso «Roles»)
@@ -16,7 +16,7 @@ RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30, 
    se ofrecen, ni los que el usuario no tiene (RF-US-32).
    Al marcar uno, se marcan solos los que necesita; esos no se pueden desmarcar mientras el que los necesita siga
    marcado («Lo necesita «Cambiar productos»»).
-3. Lo guarda. El rol aparece en la lista y ya se puede dar a las personas.
+3. Lo guarda. El rol aparece en la lista y ya se puede dar a las personas, ahí mismo o en Administración.
 
 ## Flujo — cambiar un rol
 1. En Roles, abre un rol que no sea fijo (o Administrador, con «Cambiar el rol Administrador»).
@@ -44,6 +44,16 @@ RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30, 
    Además, solo da un rol si tiene todos sus permisos; quitar no tiene ese límite, y el SuperAdministrador tampoco
    (RF-US-32).
 3. En su propio renglón, SuperAdministrador se ve pero no se puede desmarcar (RF-US-20).
+
+## Flujo — ver quiénes tienen un rol, dárselo o quitárselo a alguien (pantalla Roles, RF-US-36)
+1. En Roles, el usuario abre un rol y ve «Quiénes lo tienen»: la dirección de cada persona y la última vez que entró.
+   Quien no ve la lista de correos de Administración ve solo cuántas son.
+2. Para darlo, toca «Dárselo a alguien» y después a la persona, entre las que no lo tienen. Para quitarlo, toca a la
+   persona y confirma en la ventana, que dice qué permisos pierde. Los permisos que hacen falta son los del flujo anterior.
+   - Si es un rol fijo, o de alguien que tiene Administrador, después pide confirmar que es uno (RF-US-29).
+   - Si otra persona cambió algo mientras tanto y ya no se puede: «No se hizo: alguien cambió algo mientras tanto. Mirá
+     cómo quedó.», con todo como está ahora.
+3. Con cambios del rol sin guardar, primero los guarda o los descarta.
 
 ## Flujo — confirmar un cambio de poder (RF-US-29)
 1. El usuario hace algo que pide un permiso exclusivo: da o quita un rol fijo, cambia los roles comunes de un

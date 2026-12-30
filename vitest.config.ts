@@ -38,6 +38,8 @@ export default defineConfig({
         "src/frontend/app/frame/{useFingerprintConfirm,useConfirmCode}.ts",
         // RF-US-22: what the person may open and do, from the session's permissions.
         "src/frontend/domain/Access/**/*.ts",
+        // RF-US-18 RF-US-29: which roles one may give or take, and what it asks.
+        "src/frontend/domain/RoleGiving/**/*.ts",
         // RF-VE-14: what the finder shows first.
         "src/frontend/domain/ProductFinder/{searchProducts,matchQuality,typedWord,searchTextOf,markedParts}.ts",
         // RNF-29 (S6 UI-2, UI-4): what the tab keeps for a person, only for that person.
@@ -49,6 +51,8 @@ export default defineConfig({
         "src/frontend/app/keyboard/{placeMore,letterSpot,followShortcuts}.ts",
         // RF-TE-21, ADR-0058 §3: the factory keys of the shortcuts, and what each person sees of them.
         "src/frontend/domain/Shortcuts/**/*.ts",
+        // RF-VE-15: whether they confirm before charging.
+        "src/frontend/domain/ChargeAsk/**/*.ts",
         "src/frontend/app/canOpenPlace.ts",
         // RF-AN-05: the page's uncaught errors.
         "src/frontend/app/screenErrors.ts",

@@ -1,0 +1,26 @@
+/* CU-19 RF-US-36: who has the open role, and the row to give it to someone. */
+@layer components {
+  .holders {
+    display: grid;
+    gap: var(--s3);
+  }
+  /* The whole address, however long: it says who gets the role. */
+  .email {
+    overflow-wrap: anywhere;
+  }
+  .take {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--error-text);
+  }
+  .quiet {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+}

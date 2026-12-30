@@ -19,6 +19,7 @@ export const accountOf = (sessionRef: string, permissions = ["sell.charge"]): Si
   permissions,
   sessionRef,
   offline: { isOn: true, hours: 12 },
+  asksBeforeCharge: true,
 });
 
 export const sellOf = (roundMultiple: number): SellScreenData => ({

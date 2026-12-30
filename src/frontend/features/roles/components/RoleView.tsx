@@ -4,6 +4,7 @@ import { Icon, Notice } from "@modules/ui-kit/client/ui/index";
 import type { Role } from "@shared/roles/types";
 import { useRoles } from "../useRoles";
 import { FixedRoleNote } from "./FixedRoleNote";
+import { RoleHolders } from "./RoleHolders";
 import styles from "./RoleEditor.module.css";
 
 // ADR-0047 §2: a common role someone with Administrador has (the server never marks a fixed one).
@@ -40,6 +41,7 @@ export const RoleView = ({ role }: { role: Role }): JSX.Element => {
       {role.fixed && <FixedRoleNote role={role} />}
       {role.isHeldByAdmin && <AdminHolderNote />}
       {role.description && <p class={styles.about}>{role.description}</p>}
+      <RoleHolders role={role} />
       <OwnPermissions role={role} />
       {role.fixed === "superAdmin" && (
         <p class={styles.advice}>

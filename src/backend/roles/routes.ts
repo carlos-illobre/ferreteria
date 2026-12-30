@@ -13,14 +13,14 @@ import { grantAskSchema, roleDeletionSchema, roleDraftSchema } from "@shared/rol
 import { changeRole } from "./changeRole";
 import { grantersOf } from "./grantersOf";
 import { removeRole } from "./removeRole";
-import { rolesOf } from "./rolesOf";
+import { rolesDataOf } from "./rolesDataOf";
 
 const editing = ["roles.manage", "fixed.editAdmin"];
 // A role and its permissions, before and after (RF-AU-12).
 const role = ["role", "role_permission"];
 
 export const routes = new Hono<AppEnv>()
-  .get("/roles", allow.anyOf(...editing), async (c) => c.json({ roles: await rolesOf(c.var.db) }))
+  .get("/roles", allow.anyOf(...editing), async (c) => c.json(await rolesDataOf(c)))
   .post("/save", allow.anyOf(...editing), audit("roles.saved", { edits: role }), async (c) =>
     c.json(await changeRole(c, await validBody(c, roleDraftSchema))),
   )

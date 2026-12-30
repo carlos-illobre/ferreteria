@@ -1,8 +1,23 @@
 // CU-19: the mock backend of Roles (ADR-0046), answered in memory for pnpm dev, the previews, the visual tests and
 // the store's tests. «Depósito» is changed by someone else the first time it is saved or deleted (RF-US-27).
+import { mockConfirm } from "@lib/dev/mockConfirm";
 import { mockDelay } from "@lib/dev/mockDelay";
+import { canDo } from "@domain/Access/canDo";
+import { isFixedRole } from "@domain/RoleGiving/isFixedRole";
+import { authorizedUsers } from "@domain/mocks/authorizedUsers";
 import { mockRoles, mockUserRoles, peopleWith } from "@domain/mocks/roles";
-import type { GrantAsk, Granters, Role, RoleEdit, RoleSaved, RolesData } from "@shared/roles/types";
+import type { AuthorizedUser } from "@shared/admin/types";
+import { permissionCatalog } from "@shared/roles/permissionCatalog";
+import type {
+  GrantAsk,
+  Granters,
+  Role,
+  RoleEdit,
+  RoleSaved,
+  RolesData,
+  UserRole,
+  UserRoles,
+} from "@shared/roles/types";
 
 // ADR-0047 §2: a common role someone with Administrador has is marked, as the server does.
 const isHeldByAdmin = (role: Omit<Role, "people">): boolean =>
@@ -33,7 +48,31 @@ const current = (id: string | null): Omit<Role, "people"> | undefined =>
 const idOf = (name: string): string =>
   `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${mockRoles.length + 1}`;
 
-export const getRolesData = async (): Promise<RolesData> => ({ roles: mockRoles.map(withPeople) });
+const rolesOf = (email: string): string[] => (mockUserRoles[email] ??= []);
+
+// ADR-0047 §3: the people, only for whoever sees them in Administración, as the server does.
+const people = (): AuthorizedUser[] =>
+  authorizedUsers.map((user) => ({ ...user, roles: [...rolesOf(user.email)] }));
+
+export const getRolesData = async (): Promise<RolesData> => ({
+  roles: mockRoles.map(withPeople),
+  ...(canDo("users.manage", "users.roles", "users.rolesSelf", ...permissionCatalog.exclusive)
+    ? { users: people() }
+    : {}),
+});
+
+// RF-US-29: a fixed role asks to confirm who acts.
+export const giveRole: (change: UserRole, key: string) => Promise<UserRoles> = async ({ email, roleId }) => {
+  if (isFixedRole(roleId)) await mockConfirm();
+  mockUserRoles[email] = [...new Set([...rolesOf(email), roleId])];
+  return { roles: [...rolesOf(email)] };
+};
+
+export const takeRole: (change: UserRole, key: string) => Promise<UserRoles> = async ({ email, roleId }) => {
+  if (isFixedRole(roleId)) await mockConfirm();
+  mockUserRoles[email] = rolesOf(email).filter((id) => id !== roleId);
+  return { roles: [...rolesOf(email)] };
+};
 
 export const saveRole: (edit: RoleEdit, key: string) => Promise<RoleSaved> = async (edit) => {
   if (edit.id === "deposito") otherEdit();

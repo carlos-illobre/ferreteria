@@ -3,7 +3,16 @@
 // the role as it is now, read again.
 import { HttpError } from "@lib/http/HttpError";
 import { http } from "@lib/http/http";
-import type { GrantAsk, Granters, Role, RoleEdit, RoleSaved, RolesData } from "@shared/roles/types";
+import type {
+  GrantAsk,
+  Granters,
+  Role,
+  RoleEdit,
+  RoleSaved,
+  RolesData,
+  UserRole,
+  UserRoles,
+} from "@shared/roles/types";
 
 export const getRolesData = (): Promise<RolesData> => http.get("/api/roles/roles");
 
@@ -35,6 +44,12 @@ export const deleteRole = async (role: Role, key: string): Promise<RoleSaved> =>
     return asItIsNow(role.id, error);
   }
 };
+
+// RF-US-36: one role of one person, by the same way as in Administración; it answers their roles as they are now.
+export const giveRole = (change: UserRole, key: string): Promise<UserRoles> =>
+  http.post("/api/admin/giveRole", change, key);
+export const takeRole = (change: UserRole, key: string): Promise<UserRoles> =>
+  http.post("/api/admin/takeRole", change, key);
 
 // RF-US-28 RF-US-23: who can give the one asking a missing permission (without one, a role at all), by name.
 export const getGranters = ({ permission }: GrantAsk): Promise<Granters> =>

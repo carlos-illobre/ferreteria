@@ -5,6 +5,7 @@ import { e2eOfflineSellerToken } from "./e2eSession";
 import { chooseOffline } from "./offlineChoice";
 import { signedIn } from "./signedIn";
 import { versionsServer, type VersionsServer } from "./versionsServer";
+import { chargeSale } from "./confirmCharge";
 
 export interface OfflineComputer {
   site: VersionsServer;
@@ -48,11 +49,17 @@ const kept = (page: Page, store: string): Promise<number> =>
     store,
   );
 
-// Vender, once the service worker answers and the device has all it needs to go on by itself.
+// This tab's half of the key: each tab asks for its own, and without it nothing can be kept in a cut (RF-SC-07). The copy is one
+// for the whole browser: with another tab open it is there before.
+const hasKey = (page: Page): Promise<boolean> =>
+  page.evaluate(() => sessionStorage.getItem("/|ferrebress-queue-key") !== null);
+
+// Vender, once the service worker answers and the tab has all it needs to go on by itself.
 const readyToCut = async ({ site, page }: OfflineComputer, token = e2eOfflineSellerToken): Promise<void> => {
   await signedIn(page, `${site.origin}/sell`, token);
   await page.evaluate(async () => navigator.serviceWorker.ready);
   await expect(search(page)).toBeVisible();
+  await expect.poll(() => hasKey(page), { timeout: 20_000 }).toBe(true);
   await expect.poll(() => kept(page, "copies"), { timeout: 20_000 }).toBeGreaterThan(0);
   await search(page).fill("cable");
   await expect(page.getByRole("option", { name: /Cable unipolar/ }).first()).toBeVisible();
@@ -72,7 +79,7 @@ const sellsCable = async (page: Page): Promise<void> => {
 // Until this one is on the disk: only then is the screen free. «Cobrado» alone may be the one before's, still on the screen.
 const charges = async (page: Page): Promise<void> => {
   await sellsCable(page);
-  await page.getByRole("button", { name: /^Cobrar \$/ }).click();
+  await chargeSale(page);
   await expect(page.getByText("La venta está vacía")).toBeVisible();
   await expect(page.getByText(/^Cobrado · \$/).last()).toBeVisible();
 };

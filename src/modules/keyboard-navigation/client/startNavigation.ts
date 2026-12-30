@@ -3,17 +3,18 @@
 // moves the cursor or writes takes it away too, so Enter is never of two things at once (RF-TE-11). A held key, or a barcode reader that types, presses nothing twice
 // (RF-TE-13, RF-TE-14), and with a window open Tab stays inside it (RF-TE-08).
 import { announceMarks, type Say } from "./announce";
-import { hasOwnKeys, isKeyOfField } from "./boxes";
+import { enterBox, hasOwnKeys, isKeyOfField, isLineBox } from "./boxes";
 import { keepMark } from "./keepMark";
 import { drawMarks } from "./markBox";
-import { mark, marked, unmark } from "./marks";
+import { isJustMarked, mark, marked, unmark } from "./marks";
 import { choose, createLetters, type Letters, type MenuLetters, watchMenu } from "./menuLetters";
 import { type More, moreNow } from "./moreOf";
 import { watchMoreRows } from "./moreRows";
 import { createOneAction } from "./oneAction";
 import { keepTabInside } from "./tabInside";
 import { watchWindows, type Windows } from "./windows";
-import { type ArrowKey, nextMark } from "./zones";
+import type { ArrowKey } from "./places";
+import { nextMark } from "./zones";
 
 export interface NavigationSetup {
   // Read on each key: the arrows are only for the computer's view.
@@ -38,13 +39,23 @@ const isArrow = (key: string): key is ArrowKey => /^Arrow(Up|Down|Left|Right)$/.
 const isPlain = (event: KeyboardEvent): boolean =>
   !(event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.isComposing);
 
+// A box takes the cursor itself, to write in it.
+const goTo = (next: HTMLElement): void => {
+  if (!next.matches("textarea") && !isLineBox(next)) return mark(next);
+  unmark();
+  enterBox(next);
+};
+
+// With something marked the arrow is the mark's, also at the edge: the page does not scroll.
+const move = (event: KeyboardEvent, next: HTMLElement | null, now: HTMLElement | null): void => {
+  if (next ?? now) event.preventDefault();
+  if (next) goTo(next);
+};
 const onArrow = (event: KeyboardEvent, key: ArrowKey): void => {
-  if (isKeyOfField(event.target, key)) return;
   const now = marked();
-  const next = nextMark(key, now);
-  // With something marked the arrow is the mark's, also at the edge: the page does not scroll.
-  if (next || now) event.preventDefault();
-  if (next) mark(next);
+  // With something marked they are the mark's, also over a text.
+  if (!now && isKeyOfField(event.target, key)) return;
+  move(event, nextMark(key, now) ?? null, now);
 };
 
 // Out of what has its own keys, once it has no use for Esc.
@@ -79,13 +90,15 @@ const take = (event: KeyboardEvent): void => {
   event.stopImmediatePropagation();
 };
 
+const isEnter = (event: KeyboardEvent): boolean => event.key === "Enter" && isPlain(event);
+
 // Before the page: the Enter of the mark reaches neither the box nor the button that has the cursor.
 // A reader's opens nothing, also with the cursor in a box.
 const onEnter = (event: KeyboardEvent, isGlued: boolean): void => {
-  const element = event.key === "Enter" && isPlain(event) ? marked() : null;
+  const element = isEnter(event) ? marked() : null;
   if (!element) return;
   take(event);
-  if (!isGlued) choose(element);
+  if (!(isGlued || isJustMarked())) choose(element);
 };
 
 type Handle = (event: KeyboardEvent) => void;
@@ -110,7 +123,7 @@ const createFirst = (letters: Letters, windows: Windows): { onDown: Handle; onUp
 
 // RF-TE-11: the mark goes with a click, with what is written and when the cursor moves to something else.
 const unmarkOnMoves = (first: AddEventListenerOptions): void => {
-  for (const moved of ["mousedown", "input"]) addEventListener(moved, unmark, first);
+  for (const moved of ["mousedown", "input"]) addEventListener(moved, () => unmark(), first);
   addEventListener("focusin", ({ target }) => target !== marked() && unmark(), first);
 };
 

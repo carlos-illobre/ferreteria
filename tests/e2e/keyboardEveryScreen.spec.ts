@@ -1,83 +1,10 @@
-// RF-TE-02, RF-TE-04, RF-TE-38, CU-24: on every screen, whatever can be clicked is reached with Tab, and every row, section
-// and tab with the arrows. A new screen that is not here fails too.
+// RF-TE-02, RF-TE-04, RF-TE-38, CU-24: on every screen, whatever can be clicked is reached with Tab; with the arrows, in
+// arrowsReach.spec.ts. A new screen that is not here fails too.
 import { readdirSync, readFileSync } from "node:fs";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { missedByTab, watchReach } from "./keyboardReach";
-import { e2ePayrollToken } from "./e2eSession";
+import { elsewhere, frameless, go, screens } from "./keyboardScreens";
 import { tabAround, tabThrough, walkAll } from "./keyboardWalks";
-import { signedIn } from "./signedIn";
-
-const openFirst = (selector: string) => (page: Page) => page.locator(selector).first().click();
-
-// CU-27: the seed keeps no files, so there is no sheet to see until one is uploaded.
-const openSheet = async (page: Page): Promise<void> => {
-  const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Elegir archivo" }).click();
-  await (
-    await chooser
-  ).setFiles({ name: "sin-lector.csv", mimeType: "text/csv", buffer: Buffer.from("Uno,1\nDos,2") });
-  await page.getByRole("button", { name: "Ver sin-lector.csv" }).first().click();
-};
-
-// Each screen by its route; the ones of one thing (a customer), from the list that opens them.
-interface Way {
-  from?: string;
-  open?: (page: Page) => Promise<void>;
-  token?: string;
-}
-const screens: Record<string, Way> = {
-  "/sell": {},
-  "/lists": {},
-  "/lists/sheet/:id": { from: "/lists", open: openSheet },
-  "/catalog": {},
-  "/price-history": {},
-  "/product/:id": { from: "/price-history", open: openFirst("tbody [data-mark-main]") },
-  "/count": {},
-  "/receive": {},
-  "/orders": {},
-  "/order/:id": { from: "/orders", open: openFirst('[data-card^="P-"]') },
-  "/invoices": {},
-  "/sales": {},
-  "/customers": {},
-  "/customer/:id": { from: "/customers", open: openFirst("tbody [data-mark-main]") },
-  "/expenses": {},
-  "/payslips": { token: e2ePayrollToken },
-  "/employees": { token: e2ePayrollToken },
-  "/business": { token: e2ePayrollToken },
-  "/pay-scale": { token: e2ePayrollToken },
-  "/pay-missing": { token: e2ePayrollToken },
-  "/reports": {},
-  "/anomalies": {},
-  "/admin": {},
-  "/roles": {},
-  "/audit": {},
-  "/processes": {},
-  "/secrets": {},
-  "/settings": {},
-  "/shortcuts": {},
-  "/feedback": {},
-};
-// The seed has nobody employed: payslips.spec.ts walks over what it adds.
-const elsewhere = ["/employee/:id", "/payslip/:id"];
-// Without the frame: only Tab goes over them.
-const frameless = { "/": "Continuar con Google", "/privacidad": "consultas@ejemplo.com" };
-
-const isLoaded = async (page: Page): Promise<void> => {
-  await page.locator("h1").first().waitFor();
-  await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
-};
-
-const go = async (page: Page, route: string): Promise<void> => {
-  await watchReach(page);
-  const { from = route, open, token } = screens[route] ?? {};
-  await signedIn(page, from, token);
-  await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
-  await isLoaded(page);
-  if (!open) return;
-  await open(page);
-  await page.waitForURL(new RegExp(route.replace(":id", ".")));
-  await isLoaded(page);
-};
 
 test("every screen of the application is here", () => {
   const folder = "src/frontend/app/routes";
@@ -88,9 +15,7 @@ test("every screen of the application is here", () => {
 });
 
 for (const route of Object.keys(screens)) {
-  test(`${route}: Tab gets to everything that can be clicked, and the arrows to every row`, async ({
-    page,
-  }) => {
+  test(`${route}: Tab gets to everything that can be clicked`, async ({ page }) => {
     await go(page, route);
     // The computer's screen never goes past the window without scrolling somewhere: what is below would be out of reach.
     // Asked again until the cards have come in: while they do, they are a little bigger.

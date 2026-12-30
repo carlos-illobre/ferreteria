@@ -21,7 +21,7 @@ export interface OfflineKit {
   send: () => Promise<Sent>;
   finished: FinishedKeys;
   // What the screens say of it: what waits, asked again; that something waits since before; and nothing, once the person left.
-  seen: { refresh: () => Promise<KeptHere>; owe: () => void; forget: () => void };
+  seen: { refresh: () => Promise<KeptHere>; owe: (isInCut?: boolean) => void; forget: () => void };
   // The day something was kept, by its instant.
   noteDay: (at: string) => void;
 }

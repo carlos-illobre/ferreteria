@@ -33,7 +33,7 @@ mano, la marca recorre los renglones y el menú sin sacar el cursor del buscador
 
 | Qué | Dónde está en la base |
 |---|---|
-| La marca aparte del cursor, y las zonas menú, pestañas y renglones | `navigation/marks`, `navigation/zones` |
+| La marca aparte del cursor | `navigation/marks` |
 | ← y → salen de una caja solo desde las puntas del texto | `navigation/navigation` |
 | Alt + 0 y las letras solas en el menú | `navigation/navigation` |
 | La lista con su caja (`aria-controls`) | `navigation/boxes` |

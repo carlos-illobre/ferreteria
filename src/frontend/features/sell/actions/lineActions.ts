@@ -2,12 +2,18 @@
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { insertAt } from "@shared/arrays/insertAt";
 import { stepQuantity } from "@shared/sell/stepQuantity";
+import { typedQuantity } from "@shared/sell/typedQuantity";
 import type { Product, SaleLine } from "@shared/sell/types";
 import type { Sell } from "../createSell";
+import { isSellable } from "../isSellable";
 
 export interface LineActions {
   addProduct: (product: Product) => void;
   step: (line: SaleLine, direction: 1 | -1) => void;
+  // Once written; what is not a quantity changes nothing.
+  typeQuantity: (line: SaleLine, text: string) => void;
+  // A barcode reader's, typed over a quantity: its product is added; of nobody's, nothing.
+  addByCode: (code: string) => void;
   setMarkup: (line: SaleLine, markup: number) => void;
   setManualPrice: (line: SaleLine, price: number | null) => void;
   backToCalculated: (line: SaleLine) => void;
@@ -57,13 +63,26 @@ const remove = (store: Sell, line: SaleLine): void => {
   });
 };
 
+const addByCode = (store: Sell, code: string): void => {
+  const product = store.products.value.find((one) => one.barcode === code && isSellable(one));
+  if (product) addProduct(store, product);
+};
+
+// From the quantity there is now: the one just written may not have been drawn yet.
+const step = (store: Sell, { productId }: SaleLine, direction: 1 | -1): void => {
+  const line = store.lines.value.find((one) => one.productId === productId);
+  if (!line) return;
+  const facts = { quantity: line.quantity, product: store.productOf(line), direction };
+  patchLine(store, productId, { quantity: stepQuantity(facts, store.data.settings.unitSteps) });
+};
+
 export const lineActions = (store: Sell): LineActions => ({
   addProduct: (product) => addProduct(store, product),
-  step: (line, direction) => {
-    const product = store.productOf(line);
-    patchLine(store, line.productId, {
-      quantity: stepQuantity({ quantity: line.quantity, product, direction }, store.data.settings.unitSteps),
-    });
+  addByCode: (code) => addByCode(store, code),
+  step: (line, direction) => step(store, line, direction),
+  typeQuantity: (line, text) => {
+    const quantity = typedQuantity(text, store.productOf(line), store.data.settings.unitSteps);
+    if (quantity !== null) patchLine(store, line.productId, { quantity });
   },
   setMarkup: (line, markup) => {
     store.selectedId.value = line.productId;

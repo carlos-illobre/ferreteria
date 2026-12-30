@@ -35,7 +35,7 @@ describe("a round", () => {
     expect(seen).toEqual([1, 2, 3]);
     expect(sent).toEqual({
       ...{ recorded: ["ok", "ok"], review: ["two"], unreadable: 0 },
-      ...{ hasOthers: false, isRefused: false, isCut: false },
+      ...{ hasOthers: false, isRefused: false, isCut: false, hasMore: false },
     });
     expect(await left(device)).toEqual([]);
   });

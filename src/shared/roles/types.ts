@@ -2,6 +2,7 @@
 // a missing permission. The permissions themselves come from the catalogue (permissionCatalog), not from the server.
 import type { InferOutput } from "valibot";
 import type { RoleDraft } from "@modules/access/shared/roleSchemas";
+import type { AuthorizedUser } from "../admin/types";
 import type { grantAskSchema, userRoleSchema } from "./schemas";
 
 // The keys of the two roles the system brings (RF-US-17): never deleted nor renamed.
@@ -22,9 +23,11 @@ export interface Role {
   fixed?: FixedRoleKey;
 }
 
-// GET /api/roles/roles: every role, the fixed ones first.
+// GET /api/roles/roles: every role, the fixed ones first, and the people who may sign in with their roles (RF-US-36),
+// only for whoever sees them in Administración too (ADR-0047 §3).
 export interface RolesData {
   roles: Role[];
+  users?: AuthorizedUser[];
 }
 
 // A role as Administración offers it to give to a person (RF-US-18).
