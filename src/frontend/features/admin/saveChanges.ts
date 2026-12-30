@@ -3,19 +3,17 @@
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
+import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import type { Admin } from "./createAdmin";
 import { beforeOf, changesOf, countOf, partsOf, type ChangePart, type ParamChanges } from "./paramChanges";
-import { sendPart, sendParts, type Sending } from "./sendChanges";
+import { forgetSaves, replaceSaves, startAttempt, type Attempt } from "./saveAttempts";
+import { sendLeft, sendPart } from "./sendChanges";
 import { showHours, showPublic, showValues } from "./showInUse";
 
 export interface SaveChanges {
   save: () => Promise<void>;
   // The changes were discarded: there is nothing left to try again.
   forget: () => void;
-}
-
-interface Attempt extends Sending {
-  hideNotice: () => void;
 }
 
 const partNames: Record<ChangePart, string> = {
@@ -26,10 +24,8 @@ const partNames: Record<ChangePart, string> = {
 
 const namesOf = (parts: ChangePart[]): string => parts.map((part) => partNames[part]).join(" y ");
 
-const failureText = ({ changes }: Attempt, failed: ChangePart[]): string =>
-  failed.length === partsOf(changes).length
-    ? "No se pudieron guardar los cambios"
-    : `Quedó sin guardar: ${namesOf(failed)}. Lo demás se guardó.`;
+const failureText = (failed: ChangePart[], isAll: boolean): string =>
+  isAll ? "No se pudieron guardar los cambios" : `Quedó sin guardar: ${namesOf(failed)}. Lo demás se guardó.`;
 
 const showBefore = (store: Admin, { values, hours, publicData }: ParamChanges): void => {
   const inUse = [...store.savedHours.value];
@@ -40,16 +36,32 @@ const showBefore = (store: Admin, { values, hours, publicData }: ParamChanges): 
   store.idleNote.value = "Sin cambios";
 };
 
+const onlyPart = (changes: ParamChanges, part: ChangePart): ParamChanges => ({
+  ...{ values: {}, texts: changes.texts, hours: [], publicData: {} },
+  [part]: changes[part],
+});
+
+// One part goes back. Its notice is known by its kind: a newer value saved takes it away, also if it comes up after.
+const undoPart = async (attempt: Attempt, part: ChangePart, what: string): Promise<void> => {
+  const kind = `adminUndo ${crypto.randomUUID()}`;
+  attempt.hideNotice = () => {
+    toastList.value = toastList.value.filter(({ failure }) => failure?.kind !== kind);
+  };
+  await saveOrRetry(() => sendPart(attempt, part), {
+    text: `No se pudieron volver los valores de antes${what}`,
+    retriedText: `Volvieron los valores de antes${what}`,
+    kind,
+  });
+  if (attempt.isOver) attempt.hideNotice();
+};
+
 // «Deshacer»: the values of before at once, saved for everyone; each part that fails says so by itself.
 const undo = (store: Admin, before: ParamChanges): void => {
   showBefore(store, before);
   const parts = partsOf(before);
   for (const part of parts) {
-    const what = parts.length === 1 ? "" : ` (${partNames[part]})`;
-    void saveOrRetry(() => sendPart(store, { changes: before, isOver: false }, part), {
-      text: `No se pudieron volver los valores de antes${what}`,
-      retriedText: `Volvieron los valores de antes${what}`,
-    });
+    const attempt = startAttempt({ store, changes: onlyPart(before, part), isUndo: true });
+    void undoPart(attempt, part, parts.length === 1 ? "" : ` (${partNames[part]})`);
   }
 };
 
@@ -63,39 +75,34 @@ const offerUndo = (store: Admin, before: ParamChanges): void => {
 };
 
 // The notice says what is left to save; when «Reintentar» saves only a part, another one takes its place.
-const sayFailed = (store: Admin, attempt: Attempt, failed: ChangePart[]): void => {
+const sayFailed = (attempt: Attempt, failed: ChangePart[], isAll: boolean): void => {
   attempt.hideNotice = showFailure({
-    text: failureText(attempt, failed),
+    text: failureText(failed, isAll),
     retriedText: "Se guardaron los cambios",
     isClosable: true,
     onRetry: async () => {
-      const left = await sendParts(store, attempt, failed);
+      const left = await sendLeft(attempt);
       if (left.length && left.length < failed.length && !attempt.isOver) {
         attempt.hideNotice();
-        sayFailed(store, attempt, left);
+        sayFailed(attempt, left, false);
       }
       return !left.length;
     },
   });
 };
 
-export const saveChanges = (store: Admin): SaveChanges => {
-  let last: Attempt | null = null;
-  const forget = (): void => {
-    if (!last) return;
-    last.isOver = true;
-    last.hideNotice();
-  };
-  const save = async (): Promise<void> => {
-    forget();
-    const attempt: Attempt = { changes: changesOf(store), isOver: false, hideNotice: () => {} };
-    last = attempt;
-    const before = beforeOf(store);
-    store.isSaving.value = true;
-    const failed = await sendParts(store, attempt, partsOf(attempt.changes));
-    store.isSaving.value = false;
-    if (!failed.length) offerUndo(store, before);
-    else if (!attempt.isOver) sayFailed(store, attempt, failed);
-  };
-  return { save, forget };
+const save = async (store: Admin): Promise<void> => {
+  const [changes, before] = [changesOf(store), beforeOf(store)];
+  replaceSaves(store, changes);
+  const attempt = startAttempt({ store, changes, isUndo: false });
+  store.isSaving.value = true;
+  const failed = await sendLeft(attempt);
+  store.isSaving.value = false;
+  if (!failed.length) offerUndo(store, before);
+  else if (!attempt.isOver) sayFailed(attempt, failed, failed.length === partsOf(changes).length);
 };
+
+export const saveChanges = (store: Admin): SaveChanges => ({
+  save: () => save(store),
+  forget: () => forgetSaves(store),
+});

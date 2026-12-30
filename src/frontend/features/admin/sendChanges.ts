@@ -2,41 +2,37 @@
 // even when another part fails.
 import { saveParams, savePublicData, saveShopHours } from "./api";
 import type { Admin } from "./createAdmin";
-import type { ChangePart, ParamChanges } from "./paramChanges";
+import { partsOf, type ChangePart, type ParamChanges } from "./paramChanges";
+import { markSaved, type Attempt } from "./saveAttempts";
 import { showHours, showPublic, showValues } from "./showInUse";
 
-export interface Sending {
-  changes: ParamChanges;
-  // «Descartar», or another «Guardar cambios», came after: the fields no longer say what was sent here.
-  isOver: boolean;
-}
-
-const send: Record<ChangePart, (store: Admin, sending: Sending) => Promise<void>> = {
-  values: async (store, sending) => {
-    const inUse = await saveParams(sending.changes.values);
-    showValues(store, inUse, sending.isOver ? undefined : sending.changes);
+// Sends a part; it answers how to show what is in use.
+type Show = (store: Admin, sent?: ParamChanges) => void;
+const send: Record<ChangePart, (changes: ParamChanges) => Promise<Show>> = {
+  values: async ({ values }) => {
+    const inUse = await saveParams(values);
+    return (store, sent) => showValues(store, inUse, sent);
   },
-  hours: async (store, sending) => {
-    const inUse = await saveShopHours(sending.changes.hours);
-    showHours(store, inUse, sending.isOver ? undefined : sending.changes);
+  hours: async ({ hours }) => {
+    const inUse = await saveShopHours(hours);
+    return (store, sent) => showHours(store, inUse, sent);
   },
-  publicData: async (store, sending) => {
-    const inUse = await savePublicData(sending.changes.publicData);
-    showPublic(store, inUse, sending.isOver ? undefined : sending.changes);
+  publicData: async ({ publicData }) => {
+    const inUse = await savePublicData(publicData);
+    return (store, sent) => showPublic(store, inUse, sent);
   },
 };
 
-export const sendPart = async (store: Admin, sending: Sending, part: ChangePart): Promise<void> => {
-  await send[part](store, sending);
+export const sendPart = async (attempt: Attempt, part: ChangePart): Promise<void> => {
+  const { store, changes } = attempt;
+  const show = await send[part](changes);
+  show(store, attempt.isOver ? undefined : changes);
   store.idleNote.value = "Guardado recién";
+  markSaved(attempt, part, changes);
 };
 
-// Those parts at once; it answers the ones that failed.
-export const sendParts = async (
-  store: Admin,
-  sending: Sending,
-  parts: ChangePart[],
-): Promise<ChangePart[]> => {
-  const results = await Promise.allSettled(parts.map((part) => sendPart(store, sending, part)));
-  return parts.filter((_, at) => results[at]?.status === "rejected");
+// What is left of it, at once; it answers what is still left, because it failed.
+export const sendLeft = async (attempt: Attempt): Promise<ChangePart[]> => {
+  await Promise.allSettled(partsOf(attempt.changes).map((part) => sendPart(attempt, part)));
+  return partsOf(attempt.changes);
 };

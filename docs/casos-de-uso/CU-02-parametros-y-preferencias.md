@@ -13,7 +13,8 @@ sus pantallas son las ampliaciones «Secretos desde Administración» y «Todo n
    uno inválido no guarda ninguno: dice cuál es y en qué sección, y lleva a él (RF-GE-14).
    Lo que se escribe mientras se guarda queda, para guardarlo después. Si una parte no se pudo guardar, lo demás queda
    guardado y el aviso dice solo qué falta; «Reintentar» manda lo que se quiso guardar, no lo que se escribió después, y
-   «Descartar» u otro «Guardar cambios» quitan ese aviso.
+   «Descartar» u otro «Guardar cambios» quitan ese aviso,
+   también si se salió y se volvió a la pantalla. «Reintentar» nunca pone un valor viejo sobre uno guardado después.
 3. Los días y horas de atención van en la pestaña **Horario del local**, que se guarda aparte. Se guardan solo los días
    que cambiaron: los que cambió otra persona mientras tanto quedan.
 
