@@ -26,12 +26,12 @@
   .isPage {
     --more-from: var(--background);
   }
-  .hint.isShown {
+  .hint[data-shown] {
     visibility: visible;
     opacity: 1;
   }
   /* Nowhere free for the arrow. */
-  .isPlain .arrow {
+  .hint[data-plain] .arrow {
     display: none;
   }
   .arrow {

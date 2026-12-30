@@ -13,6 +13,10 @@
   /* Without the parameters, what there is keeps a width that reads well. */
   .alone {
     max-width: 560px;
+    height: 100%;
+  }
+  .alone > .side {
+    max-height: 100%;
   }
   /* RF-GE-10: the photos for the AI test, while they are there, above the parameters. */
   .main {
@@ -25,10 +29,10 @@
   .main > :last-child {
     flex: 1 1 auto;
   }
+  /* One over the other, each with its own scroll. */
   @media (max-width: 1240px) {
     .columns.columns {
-      grid-template-columns: minmax(0, 1fr);
-      height: auto;
+      grid-template: minmax(0, 3fr) minmax(0, 2fr) / minmax(0, 1fr);
     }
   }
 }
