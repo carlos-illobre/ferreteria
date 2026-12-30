@@ -7,7 +7,8 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type { CodeStep } from "@modules/signin/shared/types";
 import { securityLimits } from "@shared/security/securityLimits";
 import { simulatedCodeRead, waitComputerCode } from "../api";
-import type { ComputerQr, QrDrawing } from "../computerQr";
+import type { QrDrawing } from "@domain/QrCode/qrDrawing";
+import type { ComputerQr } from "../computerQr";
 
 const QR_EVERY = securityLimits.computerCodeSeconds;
 const FADE_MS = 280;

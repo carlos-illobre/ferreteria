@@ -1,7 +1,7 @@
 // RF-US-02 (ADR-0031 §4): the QR of the computer's code as the screen draws it: as small as the link allows (its size
 // depends on the site's address), with enough error correction for the logo in its center to hide nothing it needs. The
 // finder squares are drawn apart (QrCode). uqr is fetched only here, on Ingreso.
-import type { QrDrawing } from "./computerQr";
+import type { QrDrawing } from "./qrDrawing";
 
 const isEdge = (n: number, size: number): boolean => n < 7 || n >= size - 7;
 const isFinder = (x: number, y: number, size: number): boolean =>

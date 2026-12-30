@@ -38,8 +38,13 @@ const monthOut = (): PayslipError =>
 const hasReceipts = (): PayslipError =>
   new PayslipError(409, "payslip_has_receipts", "There are issued receipts of it.");
 
+const noPhone = (): PayslipError =>
+  new PayslipError(409, "payslip_no_phone", "They have no phone linked to open it with.");
+const tooManyPhones = (): PayslipError =>
+  new PayslipError(409, "payslip_too_many_phones", "They already have as many phones as they may.");
+
 export const payslipRefusals = {
   ...{ notFound, changed, invalid, taxIdTaken, monthIssued, firstMonthFixed, emailApart },
   ...{ pending, impossible, belowZero },
-  ...{ wrongStep, outdated, dayOut, monthOut, hasReceipts },
+  ...{ wrongStep, outdated, dayOut, monthOut, hasReceipts, tooManyPhones, noPhone },
 };

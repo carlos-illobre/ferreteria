@@ -9,6 +9,7 @@ import { askedSettings } from "./askedSettings";
 import { AccountantCard } from "./components/AccountantCard";
 import { EmployeeCost } from "./components/EmployeeCost";
 import { EmployeeFacts } from "./components/EmployeeFacts";
+import { EmployeePhones } from "./components/EmployeePhones";
 import { PayrollScreen } from "./components/PayrollScreen";
 import { plainName } from "./plainName";
 import { sayOfEmployee } from "./sayOfEmployee";
@@ -23,11 +24,12 @@ export const EmployeeScreen = (): JSX.Element => {
   const id = useRoute().params["id"] ?? "";
   return (
     <PayrollScreen load={() => load(id)} of={id}>
-      {({ employee, business, businesses, ordinary, settings, month }, reload) => (
+      {({ employee, business, businesses, ordinary, settings, month, phones }, reload) => (
         <div class={styles.cards}>
           <Stack isOneColumn>
             <EmployeeCost month={ordinary} />
             <EmployeeFacts {...{ employee, business, businesses, reload }} />
+            <EmployeePhones {...{ employee, phones, reload }} />
           </Stack>
           <AccountantCard
             owner={{ id, name: plainName(employee.name) }}

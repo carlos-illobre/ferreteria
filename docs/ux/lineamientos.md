@@ -605,6 +605,7 @@ cálculo.
 - **[OK]** Al emitir, el último depósito de aportes empieza vacío: la aplicación no lo sabe. Con el día, pregunta «De qué mes es ese
   depósito» y propone el anterior.
 - **[OK]** El recibo firmado dice «Firmado el 04/01/2027», con «Sacar la marca». El anulado ofrece «Hacer otro» mientras no haya otro en su lugar.
+- **[OK]** La página del empleado (P-30) es una sola tarjeta con letra grande y un solo botón fuerte. Sigue el modo claro u oscuro del celular.
 - **[SI]** El Gmail del negocio es una fila más de «Claves de servicios».
 
 ## Requisitos en las pantallas (V)

@@ -4,7 +4,7 @@
 // accepted). The address: the host's clientIpOf. The window is of time that really passed (elapsedMsOf): a clock that
 // jumps neither lets an address out early nor keeps it blocked (S11).
 import type { Context } from "hono";
-import type { SigninEnv, SigninSetup } from "./signinSetup";
+import type { SigninEnv, SigninLimits, SigninSetup } from "./signinSetup";
 
 // Past this many addresses, the ones whose window ended are forgotten.
 const pruneAt = 1000;
@@ -19,7 +19,12 @@ export interface Attempts<E extends SigninEnv> {
   fail: (c: Context<E>) => void;
 }
 
-export const createAttempts = <E extends SigninEnv>(setup: SigninSetup<E>): Attempts<E> => {
+// Only what it counts with: the host may have one of its own for something else.
+export type AttemptsSetup<E extends SigninEnv> = Pick<SigninSetup<E>, "clientIpOf" | "elapsedMsOf"> & {
+  limits: Pick<SigninLimits, "signInFailures" | "signInFailureMinutes">;
+};
+
+export const createAttempts = <E extends SigninEnv>(setup: AttemptsSetup<E>): Attempts<E> => {
   const windowMs = setup.limits.signInFailureMinutes * 60 * 1000;
   const failures = new Map<string, Failures>();
   const liveEntry = (ip: string, now: number): Failures | undefined => {

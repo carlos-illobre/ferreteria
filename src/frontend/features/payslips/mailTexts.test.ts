@@ -4,9 +4,10 @@ import { HttpError } from "@lib/http/HttpError";
 import type { ShownMail } from "@modules/mailer/shared/types";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
+import type { SentReceipt } from "@shared/payslips/types";
 import * as api from "./api";
 import { createReceipt } from "./createReceipt";
-import { lastMailText, mailText, warnTexts } from "./mailTexts";
+import { isUnopened, lastMailText, linkText, mailText, warnTexts } from "./mailTexts";
 import { receipts } from "./mocks/receipts";
 
 vi.mock("./mocks/api", { spy: true });
@@ -45,6 +46,23 @@ describe("the texts", () => {
 
   it("RF-RS-43: without any, a dash", () => {
     expect(lastMailText(null)).toBe("—");
+  });
+
+  it("RF-RS-40 RF-RS-72: what became of its link, and where to look for one nobody opened", () => {
+    const [openedAt, expiresAt] = ["2026-12-30T13:15:00.000Z", "2027-01-16T02:59:59.999Z"];
+    const said = (link: SentReceipt["link"], changes: Partial<ShownMail> = {}): unknown[] => [
+      linkText({ ...mail(changes), link }),
+      isUnopened({ ...mail(changes), link }),
+    ];
+    expect(said(null)).toEqual([null, false]);
+    expect(said({ state: "live", expiresAt, openedAt: null })).toEqual(["Vence el 15/01/2027.", true]);
+    expect(said({ state: "live", expiresAt, openedAt })).toEqual([
+      "Lo abrió el 30/12/2026 a las 10:15. Vence el 15/01/2027.",
+      false,
+    ]);
+    expect(said({ state: "expired", expiresAt, openedAt: null })).toEqual(["Venció el 15/01/2027.", false]);
+    expect(said({ state: "ended", expiresAt, openedAt: null })).toEqual(["Ese enlace ya no sirve.", false]);
+    expect(said({ state: "live", expiresAt, openedAt: null }, { state: "unknown" })[1]).toBe(false);
   });
 
   it("RF-RS-31: whoever voids it is told to whom it went, and to whom it may have", () => {

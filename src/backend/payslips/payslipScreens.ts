@@ -7,6 +7,7 @@ import { firstOpenOf } from "@modules/payslip/server/openMonths";
 import { ordinaryMonth } from "@modules/payslip/server/ordinaryMonth";
 import { payslipRefusals } from "@modules/payslip/server/payslipRefusals";
 import { readBusinesses, readEmployees } from "@modules/payslip/server/readPeople";
+import { readPhones } from "@modules/payslip/server/readPhones";
 import { readReceipt, readReceipts } from "@modules/payslip/server/readReceipts";
 import { readRecord } from "@modules/payslip/server/readRecord";
 import { readScale } from "@modules/payslip/server/readScale";
@@ -78,6 +79,7 @@ export const employeeData = async (c: Context<AppEnv>, id: string): Promise<Empl
     ...{ month, employee, business: byId(businesses, employee.businessId) },
     settings: await readSettings(payslipDb(c), id, month),
     ordinary: await ordinaryMonth(payslipDb(c), id, month),
+    phones: await readPhones(payslipDb(c), id),
   };
 };
 

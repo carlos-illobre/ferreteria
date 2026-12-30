@@ -1,35 +1,34 @@
-// An issued receipt and the mail (CU-26, RF-RS-36 to RF-RS-40, RF-RS-42, RF-RS-43; ADR-0061 §5, ADR-0062 §3): what it would say and to whom, each time it was sent, and sending it: to the
-// employee's address, only if it is still the one on the screen, closed with their DNI.
+// The mails of an issued receipt (CU-26, RF-RS-38, RF-RS-40, RF-RS-43; ADR-0062 §3, ADR-0063): what one would say and to whom, and each time it was sent, with how its link is.
+// The link itself is shown to nobody here.
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
-import { auditSummary } from "@backend/app/audit";
+import { businessDay } from "@backend/app/businessDay";
 import { mailAccount } from "@backend/app/mailAccount";
 import { markedUse } from "@backend/app/markedUse";
-import { mailsOf, sendAppMail } from "@backend/app/sendAppMail";
-import { attachmentFileName } from "@modules/mailer/server/buildMessage";
+import { mailsOf } from "@backend/app/sendAppMail";
 import type { ShownMail } from "@modules/mailer/shared/types";
-import { lockedReceipt, type LockedReceipt } from "@modules/payslip/server/lockedReceipt";
-import { payslipRefusals } from "@modules/payslip/server/payslipRefusals";
 import type { PayslipSheet } from "@modules/payslip/server/payslipSheet";
+import { readLinks } from "@modules/payslip/server/readLinks";
 import { readEmployees } from "@modules/payslip/server/readPeople";
-import { monthName } from "@modules/payslip/shared/monthName";
+import { readPhones } from "@modules/payslip/server/readPhones";
 import { mailUses } from "@shared/mail/mailUses";
-import type { MailReceipt, ReceiptMail, ReceiptsData } from "@shared/payslips/types";
-import { payslipDb, payslipWrite } from "./payslipWrite";
+import type { ReceiptMail, ReceiptsData, SentReceipt } from "@shared/payslips/types";
+import { payslipDb } from "./payslipWrite";
+import { receiptMailParams } from "./receiptMailParams";
 
+const { paramsOf, expiryOf, linkOf } = receiptMailParams;
 const { payslip: use } = mailUses;
-
-const attachmentOf = (month: string) =>
-  ({ name: `Recibo de sueldo ${month.slice(5, 7)}-${month.slice(0, 4)}`, type: "application/pdf" }) as const;
-
-const paramsOf = (month: string, { business }: PayslipSheet): { month: string; business: string } => ({
-  month,
-  business: business.tradeName ?? business.legalName,
-});
 
 const addressOf = async (c: Context<AppEnv>, employeeId: string): Promise<string | null> => {
   const employees = await readEmployees(payslipDb(c));
   return employees.find(({ id }) => id === employeeId)?.email ?? null;
+};
+
+const sentOf = async (c: Context<AppEnv>, id: string): Promise<SentReceipt[]> => {
+  const links = await readLinks(payslipDb(c), id, { now: c.var.clock().toISOString() });
+  const byMail = new Map(links.map(({ mailId, ...link }) => [mailId, link]));
+  const mails = await mailsOf(c, { useId: use.id, targetId: id });
+  return mails.map((mail) => ({ ...mail, link: byMail.get(mail.id) ?? null }));
 };
 
 export const receiptMailOf = async (c: Context<AppEnv>, id: string): Promise<ReceiptMail | null> => {
@@ -40,13 +39,15 @@ export const receiptMailOf = async (c: Context<AppEnv>, id: string): Promise<Rec
     .executeTakeFirst();
   if (!receipt?.sheet) return null;
   const marked = markedUse(use);
-  const params = paramsOf(receipt.month, JSON.parse(receipt.sheet) as PayslipSheet);
+  const read = { month: receipt.month, sheet: JSON.parse(receipt.sheet) as PayslipSheet };
+  const shown = { link: linkOf(c, "…"), until: businessDay(expiryOf(c.var.clock())) };
+  const params = paramsOf(read, shown);
   return {
     to: await addressOf(c, receipt.employee_id),
     isReady: await mailAccount.isReady(c.var),
+    hasPhone: (await readPhones(payslipDb(c), receipt.employee_id)).length > 0,
     ...{ subject: marked.subject(params), text: marked.text(params) },
-    attachmentName: attachmentFileName(attachmentOf(receipt.month)),
-    sent: await mailsOf(c, { useId: use.id, targetId: id }),
+    sent: await sentOf(c, id),
   };
 };
 
@@ -66,25 +67,4 @@ export const lastMails = async (c: Context<AppEnv>): Promise<Map<string, LastMai
     ...oldestFirst.filter(isGone),
   ];
   return new Map(inOrder.map(({ targetId, state, askedAt }) => [String(targetId), { state, askedAt }]));
-};
-
-// Of whom, only by their number (RF-RS-48).
-const targetsOf = (id: string, { employeeId, month, number }: LockedReceipt) => [
-  { kind: "employee", id: employeeId, name: null },
-  { kind: "payslipMonth", id: month, name: `${monthName(month)} de ${month.slice(0, 4)}` },
-  { kind: "payslipNumber", id, name: `N.º ${number}` },
-];
-
-export const mailReceipt = async (
-  c: Context<AppEnv>,
-  { to, ...asked }: MailReceipt,
-): Promise<{ id: string; state: ShownMail["state"] }> => {
-  const locked = await payslipWrite(c, (write) => lockedReceipt(write, asked));
-  auditSummary({ targets: targetsOf(asked.id, locked) });
-  if ((await addressOf(c, locked.employeeId)) !== to) throw payslipRefusals.changed();
-  const { state } = await sendAppMail(c, {
-    ...{ use, params: paramsOf(locked.month, locked.sheet), to, targetId: asked.id },
-    attachment: { ...attachmentOf(locked.month), bytes: locked.pdf },
-  });
-  return { id: asked.id, state };
 };

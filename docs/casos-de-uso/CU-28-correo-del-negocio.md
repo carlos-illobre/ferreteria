@@ -20,7 +20,7 @@
 - **No aceptó, o eligió otra cuenta que Google no deja:** queda sin conectar y dice por qué.
 
 ## Flujo principal — mandar (desde cualquier uso)
-1. La persona toca «Mandar por correo». Ve a quién y qué se adjunta, y confirma.
+1. La persona toca «Mandar por correo». Ve a quién y qué va a leer, y confirma.
 2. Dice «Mandando» y después «Mandado a las 10:32».
 - **Google lo rechaza:** «No salió: …», con «Mandar otra vez».
 - **Google no contesta, o el servidor se reinicia en el medio:** «No sabemos si salió. Fijate en Enviados del Gmail del
@@ -37,7 +37,7 @@ Manda de verdad, a la dirección cargada. El asunto empieza con «[Prueba] » y 
 validez.»
 
 ## En preproducción, la demo y el desarrollo
-El correo termina en «De prueba: no se mandó», y «Ver cómo salía» muestra destinatario, texto y adjunto.
+El correo termina en «De prueba: no se mandó», y «Ver cómo salía» muestra destinatario y texto.
 
 ## Anomalías que genera
 «Google cortó el permiso para mandar correos», una sola abierta por vez.

@@ -3,7 +3,7 @@
 - **Estado:** Aceptado (diseño)
 - **Fecha:** 2026-12-28
 - **Requerimientos relacionados:** RF-RS-01 a RF-RS-74, CU-26; RF-CF-05, RF-CF-07, RF-US-29, RF-US-32, RF-AU-03, RF-AU-14;
-  RNF-06, RNF-07, RNF-12, RNF-26, RNF-30; ADR-0022, ADR-0023, ADR-0028, ADR-0046, ADR-0047, ADR-0050, ADR-0055, ADR-0062
+  RNF-06, RNF-07, RNF-12, RNF-26, RNF-30; ADR-0022, ADR-0023, ADR-0028, ADR-0046, ADR-0047, ADR-0050, ADR-0055, ADR-0062, ADR-0063
 
 ## Contexto
 La aplicación calcula el recibo de cada mes con el convenio de Empleados de Comercio; el contador completa una vez lo que
@@ -24,7 +24,7 @@ modelo. Normas, cuentas y fuentes: [analisis/recibos-de-sueldo.md](../analisis/r
 | | Un valor por dato, que se pisa | Una fila | Cambia lo pasado |
 | Lo emitido | **Una foto completa: datos, renglones y PDF** | No depende de nada que cambie | Repite datos |
 | | Referencias a los datos vigentes | Sin repetir | Un cambio altera un recibo firmado |
-| El PDF | **`pdfkit` en el servidor** | Igual siempre; el que se guarda es el que se manda; MIT, mantenida, con clave AES-256 | Se ubica por coordenadas; no lee WebP |
+| El PDF | **`pdfkit` en el servidor** | Igual siempre; el que se guarda es el que se manda; MIT, mantenida | Se ubica por coordenadas; no lee WebP |
 | | En el dispositivo | Sin servidor | Cambia con el dispositivo; el servidor no lo puede mandar |
 | | Chromium sin pantalla | Se diseña en HTML | Cientos de MB en la VPS compartida |
 | Dónde se guarda | **En la base** | Entra en las copias (RF-CF-07 deja afuera los archivos) | La base crece, se estima, hasta 130 KB por recibo |
@@ -132,11 +132,7 @@ src/modules/payslip/
   abrir un recibo emitido, no en la primera carga, y no se guarda en el dispositivo con lo demás de la aplicación. Si no puede dibujarla,
   queda «Descargar».
 - Con la hora fija, dos corridas dan el mismo archivo: así se compara en las pruebas.
-- **Clave del PDF que va por correo:** se cifra al mandarlo, con AES-256 (`pdfVersion: "1.7ext3"`, revisión 5), y se abre con
-  el DNI. No se guarda esa versión.
-  - **Frena a un lector casual, no a alguien decidido:** ocho números se prueban todos en minutos
-    ([medido](../analisis/recibos-de-sueldo.md#9-correo)). Ningún texto de la aplicación promete más.
-  - La clave de dueño del archivo es un valor al azar de 32 bytes que no se guarda: una fija abriría todos los recibos.
+- **El PDF no lleva clave.** Por correo va un enlace, que se abre con la huella del celular del empleado (ADR-0063).
 - Corre en el proceso del servidor: menos de 0,1 s por hoja, medido en la máquina de desarrollo. Se vuelve a medir en la VPS;
   si pasa de 0,5 s, va a un proceso aparte.
 
@@ -150,8 +146,9 @@ servidor mira la firma del archivo, su peso y las medidas declaradas antes de ab
 - **Son `isReserved`** (módulo de accesos): los da solo quien tiene todos los exclusivos, aunque otro los tenga (`canDelegate`).
 - **Roles no los ofrece mientras la sección no está en el menú** (`shared/roles/comingGroups.ts`); una prueba compara las dos cosas.
 - **A dónde llega un recibo** lo decide quien puede emitir: cargar a alguien con correo, o cambiar el CUIL de quien tiene uno, también
-  pide `payroll.issue` y confirmar.
-- Una copia restaurada en preproducción llega sin las tablas de sueldos (`backup/dropPayroll.ts`), como con las llaves sin internet.
+  pide `payroll.issue` y confirmar. Vincular y desvincular su celular, igual (ADR-0063).
+- Una copia restaurada en preproducción llega sin las tablas de sueldos (`backup/dropPayroll.ts`), como con las llaves sin internet. Los celulares y los enlaces no van en
+  ninguna copia (ADR-0063 §6).
 - **Cada paso con su permiso:** `review` escribe los importes del contador, corrige, calcula de nuevo y aprueba; `manage` hace los
   recibos, anota qué pasó en el mes, los pasa a revisar o los vuelve a borrador, los marca firmados y borra lo que nunca se
   emitió; `issue` emite y anula.
@@ -174,7 +171,6 @@ servidor mira la firma del archivo, su peso y las medidas declaradas antes de ab
 - Otro modelo oficial o una cuenta de otra forma piden una versión nueva.
 - La base crece con los PDF.
 - La aplicación no se entera sola de un acuerdo nuevo.
-- Un recibo mandado a una dirección equivocada lo puede abrir alguien con conocimientos y ganas.
 - Quien roba las copias ve los sueldos (aceptado, RF-RS-50).
 
 ## Se revisa si

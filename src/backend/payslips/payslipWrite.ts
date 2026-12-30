@@ -9,11 +9,13 @@ import type { PayslipTables } from "@modules/payslip/server/tables";
 export const payslipWrite = <T>(
   c: Context<AppEnv>,
   operation: (write: PayslipWrite) => Promise<T>,
+  // Another than who asks only for what somebody else allowed before (linkPhone.ts).
+  userId = c.var.session.userId,
 ): Promise<T> => {
-  const { db, clock, session } = c.var;
+  const { db, clock } = c.var;
   return db.transaction().execute((trx) =>
     operation({
-      ...{ db: trx as unknown as Transaction<PayslipTables>, userId: session.userId },
+      ...{ db: trx as unknown as Transaction<PayslipTables>, userId },
       now: clock().toISOString(),
     }),
   );

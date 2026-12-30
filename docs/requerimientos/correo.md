@@ -33,3 +33,4 @@ recibos de sueldo ([RS](recibos-de-sueldo.md)); los demás se agregan sin cambia
   siguen andando sin él. Todo uso tiene un camino sin correo.
 - **RF-CR-14** `[OK]` **Actividad** registra cada envío y cada conexión, sin la dirección ni el contenido. **Privacidad**
   dice que Google transporta los correos, para qué se usan y que quedan en «Enviados».
+- **RF-CR-15** `[OK]` **Cada correo va en texto simple y en HTML, con lo mismo,** y muestra el nombre del comercio como remitente. Sin imágenes.

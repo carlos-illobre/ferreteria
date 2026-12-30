@@ -56,6 +56,18 @@ const keepOne = async ({ db }: CopyBench): Promise<void> => {
       ...{ failure: null, ended_at: created_at },
     })
     .execute();
+  const phone = { id: "llave-del-celular", employee_id: "e", public_key: "k", counter: 0, transports: "[]" };
+  await db
+    .insertInto("payslip_phone")
+    .values({ ...phone, linked_at: created_at, linked_by: "x" })
+    .execute();
+  await db
+    .insertInto("payslip_link")
+    .values({
+      ...{ id: "l", receipt_id: "r", token_hash: "h", mail_id: "m", made_at: created_at },
+      ...{ expires_at: created_at, opened_at: null, ended_at: null },
+    })
+    .execute();
   await db
     .insertInto("payslip_scale")
     .values({ content: "{}", ...saved })
@@ -69,6 +81,9 @@ const tables = [
   "payslip_employee",
   "payslip_setting",
   "payslip_scale",
+  // In no copy at all (tableKinds): neither place gets them back.
+  "payslip_phone",
+  "payslip_link",
 ] as const;
 
 const countsIn = async (bench: CopyBench): Promise<number[]> => {
@@ -86,9 +101,9 @@ it("RF-CF-23 RF-RS-45: nothing of it in preproduction; everything in production"
   const file = await broughtFrom(live);
   const pre = await installedAs("preproduccion");
   expect((await prepare(pre, file)).status).toBe(0);
-  expect(await countsIn(pre)).toEqual([0, 0, 0, 0, 0, 0]);
+  expect(await countsIn(pre)).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
   expect((await prepare(live, file)).status).toBe(0);
-  expect(await countsIn(live)).toEqual([1, 1, 1, 1, 1, 1]);
+  expect(await countsIn(live)).toEqual([1, 1, 1, 1, 1, 1, 0, 0]);
 });
 
 // What the database's files say, deleted rows included.

@@ -155,6 +155,8 @@ const openPage = async (event: FetchEvent): Promise<Response> => {
 // browser asks for it as if there were no worker, and has it in its own cache, which no page can write.
 const respond = (event: FetchEvent, path: string): Promise<Response> | undefined => {
   if (path.startsWith("api/")) return undefined;
+  // ADR-0063: the page an employee opens their receipt with is not the app: nothing of it is kept, nor is the app shown in its place.
+  if (/^recibo(\.html)?$/.test(path)) return undefined;
   if (event.request.mode === "navigate") return openPage(event);
   return files.has(path) ? fromCache(event, path) : undefined;
 };

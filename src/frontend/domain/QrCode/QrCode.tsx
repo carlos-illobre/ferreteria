@@ -1,7 +1,7 @@
-// CU-01
-// RF-US-02 RF-US-29: the computer's one-time code.
+// CU-01 CU-26
+// RF-US-02 RF-US-29 RF-RS-67: a one-time code: the computer's, or the one that links an employee's phone.
 import type { HTMLAttributes, JSX } from "preact";
-import isotype from "../assets/isotipo.svg";
+import isotype from "./isotipo.svg";
 import styles from "./QrCode.module.css";
 
 // The three finder squares, the same in every code but for how far apart: drawn apart from its modules (qrPath).

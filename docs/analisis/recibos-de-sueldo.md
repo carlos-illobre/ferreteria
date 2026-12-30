@@ -273,10 +273,9 @@ imagen, no solo el texto.
 
 Sale desde el Gmail del negocio, con un módulo aparte: opciones, relación con Google Drive y límites en
 [correo.md](correo.md). Lo propio de los recibos:
-- **Clave del PDF:** el archivo va cifrado con AES-256, pero la clave es un DNI: ocho números, que además un conocido puede
-  saber. `pdfkit` 0.21.0 usa la revisión 5 del cifrado de PDF, que comprueba cada intento con una sola cuenta rápida. Medido
-  con un programa simple y un solo núcleo, probar los cien millones de números lleva unos 8 minutos; con mejores
-  herramientas, menos. **Frena a un curioso, no a alguien decidido.**
+- **El recibo no va adjunto:** va un enlace que se abre con la huella del celular del empleado ([ADR-0063](../adr/0063-enlace-del-recibo.md)). Un PDF
+  cifrado con el DNI se descartó: Gmail avisa «archivo cifrado» o lo manda a spam, no se puede retirar, y ocho números se prueban todos en unos 8 minutos
+  (medido, un solo núcleo).
 - **La hoja firmada que vuelve por correo** queda en la casilla del negocio: quien la lee ve sueldos.
 
 ## 10. Privacidad y seguridad

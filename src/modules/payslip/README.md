@@ -66,13 +66,14 @@ rounded lines and is never rounded again.
 - `readReceipts`, `readReceipt` and `readReceiptPdf` read them. `readReceipt` also says the number an approved one would take (`nextNumber`) and
   whether another can be made in the place of a voided one (`canMakeAnother`). `openFromOf` is the first month whose data may change; `firstOpenOf`,
   the one data are asked for. `listPending` asks for each employee's in their own.
-- `lockedReceipt` (`server/`): an issued one as it leaves by a way others may open, drawn from its picture and closed with the employee's DNI. That
-  version is not kept.
+- **The links** (`server/`, ADR-0063): `receiptToSend` checks an issued one that is about to be sent; `makeLink` keeps the hash of a token the host makes, and the last one of
+  each receipt is the good one; `dropLink` takes away one whose mail did not go out; `openLink` answers the PDF to a phone of its own employee, the host having proved
+  the phone, or null for anything else. `addPhone`, `removePhone` and `readPhones`: the public keys of an employee's phones. Another mail ends their links; another CUIL, their phones too.
 - `sheetOf(facts, lines, heading)` (`server/`): the sheet from the worked lines. Use it: a sheet typed by hand can say another base.
 - `renderPayslip(sheet, options)` (`server/`): the receipt as a PDF, one A4 sheet for each copy, or two when it has many lines.
   `PayslipSheet` brings the texts ready to read and the amounts in cents. It refuses figures that do not belong together (rows,
   totals, groups, the net in words) and a net below zero. The same data and hour give the same file. Nothing is cut; past what two
-  sheets hold it throws a `RangeError`. With a `password` it is encrypted, which only stops a casual reader.
+  sheets hold it throws a `RangeError`.
 - `checkLogo(bytes)` (`server/`): null when it is a PNG of up to 600 px and 300 KB, whole and with the pixels it declares; if
   not, what is wrong. Call it before keeping a logo: `renderPayslip` does not look.
 
@@ -84,7 +85,7 @@ kilometres of drivers have a line, but their amount is asked. A leave with pay n
 
 ## Tables
 
-`payslip_business`, `payslip_employee`, `payslip_setting` (rows only added), `payslip_scale` and `payslip_receipt`. They hold personal data: tax ids,
+`payslip_business`, `payslip_employee`, `payslip_setting` (rows only added), `payslip_scale`, `payslip_receipt`, `payslip_phone` and `payslip_link` (keep these two out of the backups). They hold personal data: tax ids,
 names, salaries. The host decides who reads them, and keeps their values out of its logs.
 
 ## Libraries

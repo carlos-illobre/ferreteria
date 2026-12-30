@@ -4,7 +4,7 @@ import type { JSX } from "preact";
 import logo from "@domain/Brand/logo.svg";
 import logoDark from "@domain/Brand/logo-oscuro.svg";
 import { GoogleButton } from "./GoogleButton";
-import { QrCode } from "./QrCode";
+import { QrCode } from "@domain/QrCode/QrCode";
 import { SignInNotice } from "./SignInNotice";
 import { showToast } from "@modules/ui-kit/client/ui/index";
 import { entryNotices } from "../keptNotices";

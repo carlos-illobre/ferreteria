@@ -138,16 +138,4 @@ describe("renderPayslip", () => {
     for (const [reason, changes] of wrong) await expect(render(changes)).rejects.toThrow(reason);
     await expect(render(withRows(1))).rejects.toThrow("below zero");
   });
-
-  it("ADR-0061 §5: with a password nothing can be read without it, and no two files are alike", async () => {
-    const [one, other] = await Promise.all([
-      render({}, { password: "12345678" }),
-      render({}, { password: "12345678" }),
-    ]);
-    const text = one.toString("latin1");
-    expect(text).toMatch(/\/Encrypt/);
-    expect(text).toMatch(/\/R 5/);
-    expect(text).not.toContain("Comercio de Prueba");
-    expect(one.equals(other)).toBe(false);
-  });
 });
