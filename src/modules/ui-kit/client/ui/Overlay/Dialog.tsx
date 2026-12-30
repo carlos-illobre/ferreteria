@@ -4,6 +4,7 @@ import type { OverlayFormProps } from "./overlayProps";
 import { OverlayHead } from "./OverlayHead";
 import { useEnter } from "./useEnter";
 import { useOverlayLayer } from "./useOverlayLayer";
+import { MoreBelow } from "../MoreBelow/MoreBelow";
 import styles from "./Dialog.module.css";
 
 const sizeOf = (width: number | undefined): { width: string } | undefined =>
@@ -43,6 +44,7 @@ export const Dialog = ({
           onClose={onClose}
         />
         <div class={styles.body}>{children}</div>
+        <MoreBelow />
         {foot && <div class={styles.foot}>{foot}</div>}
       </div>
     </>,

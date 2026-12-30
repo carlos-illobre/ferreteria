@@ -59,6 +59,7 @@ export { MeterRows, type MeterRow } from "./MeterRows/MeterRows";
 export { MiniStat } from "./MiniStat/MiniStat";
 export { Money } from "./Money/Money";
 export { MoneyInput } from "./MoneyInput/MoneyInput";
+export { MoreBelow } from "./MoreBelow/MoreBelow";
 export { Notice } from "./Notice/Notice";
 export { Overlay } from "./Overlay/Overlay";
 export { ConfirmDialog } from "./ConfirmDialog/ConfirmDialog";

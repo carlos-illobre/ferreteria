@@ -1,7 +1,7 @@
 // CU-02 RF-CF-02 RF-CF-03 RF-CF-04: every parameter in one card, a section for each module, and the bar that saves them
 // all, in sight whatever the section (docs/ux/lineamientos.md «Dos niveles»).
 import type { JSX } from "preact";
-import { Card, HeadActions, useViewport } from "@modules/ui-kit/client/ui/index";
+import { Card, HeadActions, MoreBelow, useViewport } from "@modules/ui-kit/client/ui/index";
 import { paramGroupsHere } from "../shownParamGroups";
 import { useAdmin } from "../useAdmin";
 import { ParamSection } from "./ParamSection";
@@ -44,6 +44,7 @@ export const ParamsCard = (): JSX.Element => {
         ))}
         {hasPublic && <PublicDataBlock />}
       </div>
+      <MoreBelow />
       <SaveBar saveShortcut="admin.save" discardShortcut="admin.discard" />
     </Card>
   );

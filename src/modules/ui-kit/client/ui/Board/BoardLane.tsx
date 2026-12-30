@@ -1,6 +1,7 @@
 // One column of the board: its head and its cards.
 import type { ComponentChildren, JSX } from "preact";
 import type { BoardColumn } from "./boardTypes";
+import { MoreBelow } from "../MoreBelow/MoreBelow";
 import styles from "./Board.module.css";
 
 export interface BoardLaneProps {
@@ -35,6 +36,7 @@ export const BoardLane = (props: BoardLaneProps): JSX.Element => {
       <div class={styles.list} data-list={column.id}>
         {props.children}
       </div>
+      <MoreBelow />
     </section>
   );
 };
