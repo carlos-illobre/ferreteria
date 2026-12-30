@@ -4,6 +4,7 @@ import { http } from "@lib/http/http";
 import { canDo } from "@domain/Access/canDo";
 import type { AdminParts, AuthorizedUser, ParamValues, PublicData } from "@shared/admin/types";
 import type { ShopHours } from "@shared/shopHours/shopHours";
+import type { ChangedDay } from "@shared/shopHours/types";
 import type { AuditKeeping, AuditKeepingChange } from "@shared/audit/keepingTypes";
 
 // ADR-0047 §3: only the parts the person may see.
@@ -13,9 +14,9 @@ export const getAdminData = (): Promise<AdminParts> => http.get("/api/admin/admi
 export const saveParams = (values: Partial<ParamValues>): Promise<ParamValues> =>
   http.post("/api/admin/params", { values });
 
-// RF-CF-04: the shop's hours, for everyone; it answers the hours in use.
-export const saveShopHours = (days: ShopHours): Promise<ShopHours> =>
-  http.post("/api/admin/shopHours", { days });
+// RF-CF-04: the days changed of the shop's hours, for everyone; it answers the seven in use.
+export const saveShopHours = (changed: ChangedDay[]): Promise<ShopHours> =>
+  http.post("/api/admin/shopHours", { changed });
 
 // RF-US-01: anyone authorizes or removes an account (never their own, RF-US-11); it answers who may sign in.
 export const addUser = (email: string, key: string): Promise<AuthorizedUser[]> =>

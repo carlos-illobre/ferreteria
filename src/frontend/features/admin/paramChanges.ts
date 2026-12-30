@@ -1,68 +1,56 @@
-// CU-02 RF-CF-02 RF-CF-04 RF-CF-16: what «Guardar cambios» sends (only what changed: another user's change to another
-// value is not undone) and how the screen shows what is in use once it answers.
+// CU-02 RF-CF-02 RF-CF-04 RF-CF-16: what «Guardar cambios» sends, taken when it is tapped: only what changed, so another
+// user's change to another value, or to another day, is not undone.
 import { readParamValue } from "@shared/admin/paramValue";
 import type { AdminPublicId } from "@shared/admin/publicSettings";
-import type { ParamValues, PublicData } from "@shared/admin/types";
-import type { ShopHours } from "@shared/shopHours/shopHours";
-import { saveParams, savePublicData, saveShopHours } from "./api";
-import { textsOf, type Admin } from "./createAdmin";
+import type { ParamCell, ParamId, ParamValues, PublicData } from "@shared/admin/types";
+import type { ChangedDay } from "@shared/shopHours/types";
+import type { Admin } from "./createAdmin";
+import { paramText } from "./paramText";
 
-// The hours only when a day changed; «Datos públicos» only those that changed.
+// Each goes in its own request, and may fail by itself.
+export type ChangePart = "values" | "hours" | "publicData";
+
 export interface ParamChanges {
   values: Partial<ParamValues>;
-  hours: ShopHours | null;
-  publicData: Partial<PublicData> | null;
+  // The values as their fields say them.
+  texts: Partial<Record<ParamId, string>>;
+  hours: ChangedDay[];
+  publicData: Partial<PublicData>;
 }
 
-const pick = (data: PublicData, ids: AdminPublicId[]): Partial<PublicData> | null =>
-  ids.length ? Object.fromEntries(ids.map((id) => [id, data[id]])) : null;
+const byId = <T>(cells: ParamCell[], of: (cell: ParamCell) => T): Partial<Record<ParamId, T>> =>
+  Object.fromEntries(cells.map((cell) => [cell.id, of(cell)]));
 
-export const changesOf = (store: Admin): ParamChanges => ({
-  values: Object.fromEntries(
-    store.changed.value.map((cell) => [cell.id, readParamValue(cell, store.typed.value[cell.id]) as number]),
-  ),
-  hours: store.changedDays.value.length ? store.typedHours.value : null,
-  publicData: pick(store.typedPublic.value, store.changedPublic.value),
-});
+const pick = (data: PublicData, ids: AdminPublicId[]): Partial<PublicData> =>
+  Object.fromEntries(ids.map((id) => [id, data[id]]));
 
-// The values in use before the changes, for «Deshacer».
-export const beforeOf = (store: Admin, changes: ParamChanges): ParamChanges => ({
-  values: Object.fromEntries(
-    Object.keys(changes.values).map((id) => [id, store.saved.value[id as keyof ParamValues]]),
-  ),
-  hours: changes.hours && store.savedHours.value,
-  publicData:
-    changes.publicData && pick(store.savedPublic.value, Object.keys(changes.publicData) as AdminPublicId[]),
-});
+export const changesOf = (store: Admin): ParamChanges => {
+  const { changed, typed, changedDays, typedHours, typedPublic, changedPublic } = store;
+  return {
+    values: byId(changed.value, (cell) => readParamValue(cell, typed.value[cell.id]) as number),
+    texts: byId(changed.value, ({ id }) => typed.value[id]),
+    hours: changedDays.value.map((day) => ({ day, opening: typedHours.value[day] ?? null })),
+    publicData: pick(typedPublic.value, changedPublic.value),
+  };
+};
 
+// The values in use before those changes, for «Deshacer»; asked for before they are saved.
+export const beforeOf = (store: Admin): ParamChanges => {
+  const { changed, saved, changedDays, savedHours, savedPublic, changedPublic } = store;
+  return {
+    values: byId(changed.value, ({ id }) => saved.value[id]),
+    texts: byId(changed.value, (cell) => paramText(cell, saved.value[cell.id])),
+    hours: changedDays.value.map((day) => ({ day, opening: savedHours.value[day] ?? null })),
+    publicData: pick(savedPublic.value, changedPublic.value),
+  };
+};
+
+// The hours count as one.
 export const countOf = ({ values, hours, publicData }: ParamChanges): number =>
-  Object.keys(values).length + (hours ? 1 : 0) + Object.keys(publicData ?? {}).length;
+  Object.keys(values).length + (hours.length ? 1 : 0) + Object.keys(publicData).length;
 
-interface InUse {
-  values: ParamValues;
-  hours: ShopHours;
-  publicData: PublicData;
-}
-
-export const show = (store: Admin, { values, hours, publicData }: InUse, note: string): void => {
-  store.saved.value = values;
-  store.typed.value = textsOf(store.cells, values);
-  store.savedHours.value = hours;
-  store.typedHours.value = hours;
-  store.savedPublic.value = publicData;
-  store.typedPublic.value = publicData;
-  store.idleNote.value = note;
-};
-
-// The requests at once; each answers what is in use.
-export const saveChanges = async (
-  store: Admin,
-  { values, hours, publicData }: ParamChanges,
-): Promise<void> => {
-  const [savedValues, savedHours, savedPublic] = await Promise.all([
-    Object.keys(values).length ? saveParams(values) : store.saved.value,
-    hours ? saveShopHours(hours) : store.savedHours.value,
-    publicData ? savePublicData(publicData) : store.savedPublic.value,
-  ]);
-  show(store, { values: savedValues, hours: savedHours, publicData: savedPublic }, "Guardado recién");
-};
+export const partsOf = ({ values, hours, publicData }: ParamChanges): ChangePart[] => [
+  ...(Object.keys(values).length ? ["values" as const] : []),
+  ...(hours.length ? ["hours" as const] : []),
+  ...(Object.keys(publicData).length ? ["publicData" as const] : []),
+];

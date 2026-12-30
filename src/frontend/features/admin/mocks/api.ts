@@ -12,6 +12,7 @@ import type { PermissionNotice } from "@shared/notices/types";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import type { RoleChoice } from "@shared/roles/types";
 import { initialShopHours, type ShopHours } from "@shared/shopHours/shopHours";
+import type { ChangedDay } from "@shared/shopHours/types";
 import { auditKeepingNotices } from "./auditKeepingMocks";
 import { authorizedUsers } from "@domain/mocks/authorizedUsers";
 
@@ -104,8 +105,9 @@ export const savePublicData = async (changed: Partial<PublicData>): Promise<Publ
   return mockDelay(700, { ...publicData });
 };
 
-export const saveShopHours = async (days: ShopHours): Promise<ShopHours> => {
-  shopHours = days;
+export const saveShopHours = async (changed: ChangedDay[]): Promise<ShopHours> => {
+  const openings = new Map(changed.map(({ day, opening }) => [day, opening]));
+  shopHours = shopHours.map((opening, day) => openings.get(day) ?? (openings.has(day) ? null : opening));
   return mockDelay(700, shopHours);
 };
 
