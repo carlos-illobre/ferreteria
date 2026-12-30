@@ -1,0 +1,1 @@
+import{Oi as e,_ as t,aa as n,na as r,vi as i}from"./index-D_idC566.js";var a=({hasChanges:a,onDiscard:o,...s})=>{let[c,l]=r(!1),u=()=>{l(!1),o()};return e(n,{children:[e(i,{...s,onClick:a?()=>l(!0):o}),c&&e(t,{onClose:()=>l(!1),onDiscard:u})]})};export{a as t};
