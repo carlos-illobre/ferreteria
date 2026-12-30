@@ -10,20 +10,33 @@ const site = "http://notes.example/";
 const readme = readFileSync(`${folder}/README.md`, "utf8");
 const example = /```html\n([\s\S]*?)```/.exec(readme)?.[1] ?? "";
 
-let script = "";
+// Each file by its name: the two the example asks for, and what they share.
+let scripts = new Map<string, string>();
 test.beforeAll(async () => {
   const built = (await build({
     configFile: false,
     logLevel: "error",
-    build: { write: false, lib: { entry: `${folder}/client/startNavigation.ts`, formats: ["es"] } },
+    build: {
+      write: false,
+      lib: {
+        entry: ["startNavigation", "moreItems"].map((name) => `${folder}/client/${name}.ts`),
+        formats: ["es"],
+      },
+    },
   })) as Rollup.RollupOutput[];
-  script = built[0]?.output[0].code ?? "";
+  scripts = new Map(
+    built[0]?.output.flatMap((file) => (file.type === "chunk" ? [[file.fileName, file.code] as const] : [])),
+  );
 });
 
 const open = async (page: Page): Promise<void> => {
   await page.route(`${site}**`, (route) => {
     const { pathname } = new URL(route.request().url());
-    if (pathname.endsWith(".js")) return route.fulfill({ contentType: "text/javascript", body: script });
+    if (pathname.endsWith(".js"))
+      return route.fulfill({
+        contentType: "text/javascript",
+        body: scripts.get(pathname.split("/").at(-1) ?? "") ?? "",
+      });
     if (pathname.endsWith(".css")) return route.fulfill({ path: `${folder}/client/mark.css` });
     return route.fulfill({ contentType: "text/html", body: example });
   });

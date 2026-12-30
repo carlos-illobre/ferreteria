@@ -4,6 +4,7 @@
 // And a new customer with its logo (ADR-0026).
 import { expect, test, type Page } from "@playwright/test";
 import { signedIn } from "./signedIn";
+import { chargeSale } from "./confirmCharge";
 
 const charged = (page: Page): Promise<unknown> =>
   page.waitForResponse((response) => response.url().endsWith("/api/customers/charge") && response.ok());
@@ -65,7 +66,7 @@ test("RF-VE-08: anular una compra a cuenta ya pagada dice cuánto devolver y que
   await page.getByRole("button", { name: /^Efectivo/ }).click();
   await page.getByRole("radio", { name: /^Cuenta corriente/ }).click();
   const sold = page.waitForResponse((response) => response.url().endsWith("/api/sell/charge"));
-  await page.getByRole("button", { name: /^Cobrar \$.*Cuenta corriente/ }).click();
+  await chargeSale(page, /^Cobrar \$.*Cuenta corriente/);
   expect((await sold).ok()).toBe(true);
 
   await signedIn(page, "/customers");

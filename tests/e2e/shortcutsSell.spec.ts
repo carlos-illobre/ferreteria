@@ -3,6 +3,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openKeyboard, pressAfter } from "./shortcutsPage";
 import { keysInUse } from "./signedIn";
+import { chargeWindow } from "./confirmCharge";
 
 const finder = (page: Page): Locator => page.getByPlaceholder("Buscá un producto para sumarlo");
 const letters = (page: Page): Locator => page.locator("[data-shortcut-letter]");
@@ -48,6 +49,10 @@ test("RF-TE-23 RF-TE-13: the row goes out and comes back, and a held Alt + P cha
   for (let i = 0; i < 5; i += 1) await page.keyboard.down("p");
   await page.keyboard.up("p");
   await page.keyboard.up("Alt");
+  // Held, it only asks; pressed again, it charges.
+  await expect(chargeWindow(page)).toBeVisible();
+  expect(await page.getByText(/^Cobrado ·/).count()).toBe(0);
+  await pressAfter(page, 700, "Alt+p");
   await expect(page.getByText(/^Cobrado ·/)).toHaveCount(1);
   await pressAfter(page, 700, "Alt+z");
   await expect(page.getByText(/^Cobrado ·/)).toHaveCount(0);

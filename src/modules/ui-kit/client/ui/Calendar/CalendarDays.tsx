@@ -35,7 +35,11 @@ const Day = ({ day, props }: { day: string; props: CalendarDaysProps }): JSX.Ele
 export const CalendarDays = (props: CalendarDaysProps): JSX.Element => {
   const { lead, days } = monthDays(props.month);
   return (
-    <div key={`${props.month.year}-${props.month.month}`} class={`${styles.grid} ${slideOf(props.step)}`}>
+    <div
+      key={`${props.month.year}-${props.month.month}`}
+      class={`${styles.grid} ${slideOf(props.step)}`}
+      data-mark-grid
+    >
       {WEEK.map((weekday, index) => (
         <span key={`w${index}`} class={styles.weekday}>
           {weekday}

@@ -15,6 +15,8 @@ export interface TableRowProps {
   onClick?: (event: MouseEvent) => void;
   // A row that opens nothing but has something to do: the arrows mark it too (RF-TE-04).
   isMarkable?: boolean;
+  // What it has inside is also in what a click on it opens: the arrows take it as one thing.
+  isWhole?: boolean;
   // The last one added: what is done to a row goes to it while none is marked.
   isLatest?: boolean;
 }
@@ -24,13 +26,18 @@ const classOf = ({ isOpen, tone, onClick, class: className = "" }: TableRowProps
     " ",
   );
 
+const flags = ({ isWhole, isOpen, isLatest }: TableRowProps): Record<string, unknown> => ({
+  "data-mark-whole": isWhole ? "" : undefined,
+  "data-open": isOpen ? "" : undefined,
+  "data-latest": isLatest ? "" : undefined,
+});
+
 export const TableRow = (props: TableRowProps): JSX.Element => (
   <tr
+    {...flags(props)}
     class={`${useRowAdded()} ${classOf(props)}`}
     data-view-item={props.viewItem}
     data-mark={props.onClick || props.isMarkable ? "" : undefined}
-    data-open={props.isOpen ? "" : undefined}
-    data-latest={props.isLatest ? "" : undefined}
     onClick={props.onClick}
   >
     {props.children}

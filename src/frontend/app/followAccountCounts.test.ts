@@ -17,6 +17,7 @@ const account = (email: string, permissions: PermissionId[]): SignedInAccount =>
   permissions,
   sessionRef: null,
   offline: { isOn: false, hours: 12 },
+  asksBeforeCharge: true,
 });
 const nobody = { email: "", permissions: null };
 const first = "usuario1@ejemplo.com";

@@ -1,6 +1,17 @@
 // CU-24, part A: Vender, Listas de precios and Mercadería used with the keyboard alone, from the menu.
 import { expect, test } from "@playwright/test";
-import { button, goTo, marked, markRow, openMore, press, pressButton, tabTo, write } from "./keyboardSteps";
+import {
+  button,
+  go,
+  goTo,
+  marked,
+  markRow,
+  openMore,
+  press,
+  pressButton,
+  tabTo,
+  write,
+} from "./keyboardSteps";
 
 test("Vender: a whole sale, from the search to «Cobrado»", async ({ page }) => {
   await goTo(page, { letter: "v", path: "/sell" });
@@ -19,6 +30,10 @@ test("Vender: a whole sale, from the search to «Cobrado»", async ({ page }) =>
   await expect(marked(page)).toContainText("Efectivo");
   await press(page, "ArrowDown", "Enter");
   await pressButton(page, /^Cobrar \$ .* Mercado Pago/);
+  // The mark is on «Cobrar».
+  await expect(marked(page)).toHaveText("Cobrar");
+  await page.waitForTimeout(650);
+  await press(page, "Enter");
   await expect(page.getByText(/^Cobrado ·/)).toBeVisible();
 });
 
@@ -83,8 +98,9 @@ test("Pedidos and Pedido: a card opens, and its header's actions", async ({ page
   await goTo(page, { letter: "m", path: "/orders", tabs: 2 });
   // The first column is what is to be ordered; the orders come after it.
   await page.locator('[data-card^="P-"]').first().waitFor();
-  await press(page, "ArrowDown", "ArrowRight");
-  await expect(marked(page)).toContainText(/P-\d+/);
+  await press(page, "Escape", "ArrowDown");
+  // → goes over the card's own button and on to the next column.
+  await go(page, "ArrowRight", /P-\d+/);
   await press(page, "Enter");
   await expect(page).toHaveURL(/\/order\/./);
   await button(page, "Cancelar el pedido").waitFor();

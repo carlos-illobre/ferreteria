@@ -15,7 +15,9 @@ const marked = (page: Page) => page.locator("[data-marked]");
 
 test("a card of the board", async ({ page }) => {
   await openWithKeyboard(page, "/orders", "Pedidos");
-  for (const key of ["ArrowDown", "ArrowDown", "ArrowRight", "ArrowRight"]) await page.keyboard.press(key);
+  // → goes over each card's own button too.
+  for (const key of ["ArrowDown", "ArrowDown", ...Array<string>(4).fill("ArrowRight")])
+    await page.keyboard.press(key);
   await expect(marked(page)).toContainText("P-0041");
   await shot(page, "keyboard-board");
 });

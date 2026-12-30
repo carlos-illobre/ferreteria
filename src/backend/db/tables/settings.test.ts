@@ -11,6 +11,7 @@ const expected: ColumnKinds<SettingsTables> = {
     color_mode: "text null",
     updated_at: "text",
   },
+  user_charge_ask: { user_id: "text", is_on: "integer", updated_at: "text" },
   user_offline: { user_id: "text", is_on_computer: "integer", updated_at: "text" },
   user_shortcut: { user_id: "text", action: "text", keys: "text null", updated_at: "text" },
 };

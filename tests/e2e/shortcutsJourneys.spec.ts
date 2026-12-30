@@ -3,6 +3,7 @@
 import { type Browser, expect, type Locator, type Page, test } from "@playwright/test";
 import { e2eConfirmedToken, e2eToken } from "./e2eSession";
 import { signedIn } from "./signedIn";
+import { chargeWindow } from "./confirmCharge";
 
 const quantity = (page: Page): Locator => page.getByRole("textbox", { name: "Cantidad" });
 
@@ -65,6 +66,10 @@ test("CU-24 CU-09: una venta entera sin el mouse: buscar, precio, cantidad, clie
   await expect(methods).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Cobrar \$\s18\.000 · Mercado Pago/ })).toBeEnabled();
 
+  await press(page, "Alt+p");
+  await expect(chargeWindow(page)).toBeVisible();
+  // Once it was read: in its first moments it takes nothing.
+  await page.waitForTimeout(700);
   await press(page, "Alt+p");
   await expect(page.getByText(/^Cobrado ·/)).toBeVisible();
   await press(page, "Alt+z");

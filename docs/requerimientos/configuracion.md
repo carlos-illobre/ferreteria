@@ -23,6 +23,7 @@
   | Recargos y descuentos por medio de pago | Administración | RF-PR-11 |
   | Días máximos para cargar ventas diferidas | Administración | RF-VE-05 |
   | Seguir vendiendo sin internet (computadora) | Configuración | RF-SC-02 |
+  | Confirmar antes de cobrar | Configuración | RF-VE-15 |
   | Horas que se puede vender sin internet | Administración | RF-SC-11 |
   | Paso de venta por defecto de cada unidad | Administración | RF-VE-07 |
   | Días considerados en el avance del inventario | Administración | RF-IN-10 |

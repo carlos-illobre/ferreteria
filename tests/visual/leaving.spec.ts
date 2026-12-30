@@ -4,12 +4,13 @@ import { expect, test, type Page } from "@playwright/test";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
 import { shot } from "./shot";
+import { chargeSale } from "../e2e/confirmCharge";
 
 const TITLE = "Falta guardar algo antes de salir";
 
 const charge = async (page: Page): Promise<void> => {
   if (isPhone()) await page.getByRole("button", { name: "Cobrar", exact: true }).click();
-  await page.getByRole("button", { name: /^Cobrar \$ [1-9]/ }).click();
+  await chargeSale(page);
   // The next one starts on an empty sale.
   await expect(page.getByText("La venta está vacía")).toBeVisible();
 };

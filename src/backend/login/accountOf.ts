@@ -10,6 +10,16 @@ import type { SignedInAccount } from "@shared/login/types";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { offlineOf } from "./offlineOf";
 
+// RF-VE-15: on until they say otherwise.
+const asksBeforeCharge = async ({ var: { db, session } }: Context<AppEnv>): Promise<boolean> => {
+  const chosen = await db
+    .selectFrom("user_charge_ask")
+    .select("is_on")
+    .where("user_id", "=", session.userId)
+    .executeTakeFirst();
+  return chosen?.is_on !== 0;
+};
+
 // «ana.perez@…» → «Ana Perez», «AP»; «ana@…» → «Ana», «AN».
 const personOf = (email: string): { name: string; initials: string } => {
   const words = email
@@ -32,5 +42,6 @@ export const accountOf = async (c: Context<AppEnv>): Promise<SignedInAccount> =>
     permissions: permissionCatalog.permissions.map(({ id }) => id).filter((id) => permissions.has(id)),
     sessionRef: session.ref,
     offline: await offlineOf(c),
+    asksBeforeCharge: await asksBeforeCharge(c),
   };
 };

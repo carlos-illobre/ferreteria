@@ -3,4 +3,14 @@
     flex: none;
     text-align: center;
   }
+  /* It cannot charge yet: as a button that is off, but it can be pressed. */
+  .isAsking.isAsking {
+    background: var(--sunken);
+    color: var(--disabled-text);
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .isAsking.isAsking::after {
+    content: none;
+  }
 }

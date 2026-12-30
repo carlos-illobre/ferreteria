@@ -37,6 +37,7 @@ export const getAccount = async (): Promise<SignedInAccount> => ({
   sessionRef: crypto.randomUUID(),
   // On at first, on the computer (RF-SC-02).
   offline: { isOn: globalThis.matchMedia?.("(min-width: 900px)").matches ?? true, hours: 12 },
+  asksBeforeCharge: true,
 });
 
 export const getInstallation = async (): Promise<InstallationAnswer> => ({ installation });

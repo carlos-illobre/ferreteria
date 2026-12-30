@@ -5,6 +5,7 @@ import { e2eOfflineSellerToken } from "./e2eSession";
 import { chooseOffline } from "./offlineChoice";
 import { signedIn } from "./signedIn";
 import { versionsServer, type VersionsServer } from "./versionsServer";
+import { chargeSale } from "./confirmCharge";
 
 export interface OfflineComputer {
   site: VersionsServer;
@@ -72,7 +73,7 @@ const sellsCable = async (page: Page): Promise<void> => {
 // Until this one is on the disk: only then is the screen free. «Cobrado» alone may be the one before's, still on the screen.
 const charges = async (page: Page): Promise<void> => {
   await sellsCable(page);
-  await page.getByRole("button", { name: /^Cobrar \$/ }).click();
+  await chargeSale(page);
   await expect(page.getByText("La venta está vacía")).toBeVisible();
   await expect(page.getByText(/^Cobrado · \$/).last()).toBeVisible();
 };

@@ -4,6 +4,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { pressAfter } from "./shortcutsPage";
 import { scan, watchScans } from "./scanTyped";
 import { signedIn } from "./signedIn";
+import { confirmCharge } from "./confirmCharge";
 
 const finder = (page: Page): Locator => page.getByPlaceholder("Buscá un producto para sumarlo");
 const charge = (page: Page): Locator => page.getByRole("button", { name: /^Cobrar \$/ });
@@ -72,6 +73,7 @@ test("a barcode reader that types, with the cursor on «Cobrar», does not charg
 
   await expect(charge(page)).toBeFocused();
   await page.keyboard.press("Enter");
+  await confirmCharge(page);
   await expect(done(page)).toBeVisible();
 });
 

@@ -2,7 +2,7 @@
 // when its whole list goes away, so does the mark.
 import { isUsable } from "./layers";
 import { watchPage } from "./watchPage";
-import { allMarksIn, mark, onMark } from "./marks";
+import { allMarksIn, mark, onMark, unmark } from "./marks";
 
 interface Kept {
   element: HTMLElement;
@@ -26,13 +26,17 @@ export const keepMark = (): (() => void) => {
   const stop = onMark((now) => {
     kept = keep(now);
   });
+  // Off, it loses the mark, also behind a window: it does not have it again by itself when it can be used.
+  const dropOff = (): void =>
+    document.querySelectorAll<HTMLElement>("[data-marked]:disabled").forEach((off) => unmark(off));
   const look = (): void => {
+    dropOff();
     if (!kept || kept.element.isConnected) return;
     const heir = heirOf(kept);
     kept = null;
     if (heir) mark(heir);
   };
-  const stopWatching = watchPage(look);
+  const stopWatching = watchPage(look, ["disabled"]);
   return () => {
     stop();
     stopWatching();

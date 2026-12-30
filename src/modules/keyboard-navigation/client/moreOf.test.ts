@@ -2,14 +2,18 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { byId, draw, host, menuHtml, press } from "./pageFixtures";
+import { type MoreItem, moreItems } from "./moreItems";
 import type { More } from "./moreOf";
 import { type Navigation, startNavigation } from "./startNavigation";
 
 let navigation: Navigation;
-let drawn: More[];
+let drawn: (More & { items: MoreItem[] })[];
 beforeEach(() => {
   drawn = [];
-  navigation = startNavigation({ ...host, drawMore: (more) => void drawn.push(more) });
+  navigation = startNavigation({
+    ...host,
+    drawMore: (more) => void drawn.push({ ...more, items: moreItems(more.buttons) }),
+  });
 });
 afterEach(() => navigation.stop());
 

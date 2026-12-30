@@ -1,4 +1,5 @@
 // RF-TE-13, RF-TE-23 (S11 NEW-1): quick work loses no key.
+import { chargeWindow } from "./confirmCharge";
 import { expect, test } from "@playwright/test";
 import { addPriced, addToSale, lines, openKeyboard, pressAfter, refuseSaves } from "./shortcutsPage";
 
@@ -37,6 +38,8 @@ test("a price by hand and Alt + P as soon as it is written; charging and Alt + B
   await page.keyboard.press("Alt+p");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await pressAfter(page, 700, "Alt+p");
+  await pressAfter(page, 700, "Alt+p");
+  await expect(chargeWindow(page)).toHaveCount(0);
   await pressAfter(page, 100, "Alt+b");
   await page.keyboard.type("cinta");
   await expect(finder).toHaveValue("cinta");

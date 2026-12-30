@@ -1,0 +1,9 @@
+/* The line's quantity, price by hand and «Sacar» in a row, in its product's window. */
+@layer components {
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2);
+  }
+}

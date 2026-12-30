@@ -24,6 +24,7 @@ describe("the signed-in account", () => {
         .filter((id) => !permissionCatalog.reserved.has(id)),
       sessionRef: ref,
       offline: { isOn: true, hours: 12 },
+      asksBeforeCharge: true,
     });
   });
 

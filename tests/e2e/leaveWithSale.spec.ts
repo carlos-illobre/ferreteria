@@ -10,6 +10,7 @@ import {
   e2eUnsentLeaverToken,
 } from "./e2eSession";
 import { signedIn } from "./signedIn";
+import { chargeSale } from "./confirmCharge";
 
 const CHARGE = "**/api/sell/charge";
 const NOT_SAVED = /^No se pudo guardar el cobro de/;
@@ -41,7 +42,7 @@ const chargedIn = async (page: Page, token: string): Promise<Page> => {
     .first()
     .click();
   await page.getByRole("radio", { name: /^100/ }).first().click();
-  await page.getByRole("button", { name: /^Cobrar \$/ }).click();
+  await chargeSale(page);
   await expect(page.getByText(/^Cobrado ·/)).toBeVisible();
   return other;
 };

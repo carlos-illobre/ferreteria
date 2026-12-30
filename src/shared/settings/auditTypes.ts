@@ -18,6 +18,13 @@ export const auditTypes: AuditTypeDeclaration[] = [
     tone: "plain",
   },
   {
+    id: "settings.chargeAskChanged",
+    text: () => "Cambió si confirma antes de cobrar",
+    group: "Configuración",
+    icon: "check",
+    tone: "plain",
+  },
+  {
     id: "settings.shortcutsChanged",
     text: () => "Cambió sus atajos de teclado",
     group: "Configuración",

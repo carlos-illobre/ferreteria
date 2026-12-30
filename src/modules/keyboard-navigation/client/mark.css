@@ -1,4 +1,4 @@
-/* RF-TE-11: the mark, a thick frame with a point: at the left, or at the top of a tab. The host sets the variables;
+/* RF-TE-11: the mark, a thick frame with a point: at the left of a row, or at the top of a button or a tab. The host sets the variables;
    --mark-gap, on what is marked or around it, is how far out the frame goes (negative: inside). */
 [data-mark-box] {
   position: fixed;
@@ -34,6 +34,10 @@
 }
 /* What is marked and has the cursor too shows the mark alone. */
 [data-marked]:focus-visible {
+  outline: none;
+}
+/* A window that has the cursor itself has nothing to show for it: what is marked in it does. */
+[role="dialog"][tabindex="-1"]:focus-visible {
   outline: none;
 }
 /* RF-TE-15: what a screen reader hears of the mark, out of sight. */

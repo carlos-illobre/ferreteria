@@ -21,7 +21,7 @@ export const goTo = async (
     await expect(page.locator("[data-frame-tabs]")).toBeVisible();
     // A screen puts the cursor in its search box when it opens, and that takes the mark away: again, then.
     await expect(async () => {
-      await press(page, "Escape", ...Array<string>(tabs + 1).fill("ArrowRight"));
+      await press(page, "Escape", "Alt+0", ...Array<string>(tabs + 1).fill("ArrowRight"));
       const tab = page.locator("[data-tabs] [role=tab]").nth(tabs);
       await expect(tab).toHaveAttribute("data-marked", "", { timeout: 300 });
       await press(page, "Enter");
@@ -44,10 +44,11 @@ export const openMore = async (page: Page): Promise<void> => {
   await expect(page.getByRole("menu", { name: "Otras cosas" })).toBeVisible();
 };
 
-// ↓ until the row with that text is marked.
+// ↓, from the first row, until the one with that text is marked.
 export const markRow = async (page: Page, text: RegExp | string): Promise<void> => {
   await expect(page.locator("[data-mark]").filter({ hasText: text }).first()).toBeVisible();
-  const row = marked(page).filter({ hasText: text });
+  const row = marked(page).and(page.locator("[data-mark]")).filter({ hasText: text });
+  if (!(await row.count())) await press(page, "Escape");
   for (let presses = 0; presses < 60 && !(await row.count()); presses += 1) await press(page, "ArrowDown");
   await expect(row).toBeVisible();
 };
@@ -63,4 +64,11 @@ export const button = (page: Page, name: RegExp | string): Locator =>
 export const pressButton = async (page: Page, name: RegExp | string): Promise<void> => {
   await tabTo(page, button(page, name));
   await press(page, "Enter");
+};
+
+// The same arrow until what is marked says that: a person looks at where the mark goes.
+export const go = async (page: Page, key: string, name: RegExp | string): Promise<void> => {
+  const there = marked(page).filter({ hasText: name });
+  for (let presses = 0; presses < 12 && !(await there.count()); presses += 1) await press(page, key);
+  await expect(there).toBeVisible();
 };

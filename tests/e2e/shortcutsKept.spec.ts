@@ -101,7 +101,7 @@ test("RF-TE-20: a key in the device's copy that is not allowed is not used", asy
   await page.keyboard.press("Alt+b");
   await page.keyboard.type("a");
   await expect(page.getByPlaceholder("Buscá un producto para sumarlo")).toHaveValue("a");
-  await expect(page.getByText(/^Cobrado ·/)).toHaveCount(0);
+  expect(await page.getByText(/^Cobrado ·/).count()).toBe(0);
 });
 
 for (const [what, choices] of [

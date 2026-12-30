@@ -359,7 +359,8 @@
   pudo guardar (el dibujo queda en pantalla, con «Reintentar»).
 
 ### P-17 Configuración
-- **Muestra:** preferencias del usuario (MVP: animaciones activadas); en la computadora, la tarjeta «Teclado», que abre
+- **Muestra:** preferencias del usuario (MVP: animaciones activadas); para quien vende, «Al vender», con «Confirmar
+  antes de cobrar» (RF-VE-15); en la computadora, la tarjeta «Teclado», que abre
   «Atajos de teclado» (P-25).
 - **Acciones:** activar/desactivar.
 

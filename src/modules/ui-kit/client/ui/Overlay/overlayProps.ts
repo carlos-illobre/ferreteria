@@ -16,4 +16,9 @@ export interface OverlayProps {
   // Desktop width in px, when the dialog is not the usual 520.
   width?: number | undefined;
   onClose: () => void;
+  // A click outside of it, when it is not onClose too.
+  onOutside?: (() => void) | undefined;
 }
+
+// Dialog and Sheet, as Overlay draws them.
+export type OverlayFormProps = OverlayProps & { onOutside: () => void };

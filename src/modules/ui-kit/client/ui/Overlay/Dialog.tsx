@@ -1,6 +1,6 @@
 // The desktop form of Overlay: a centered window over a backdrop.
 import { createPortal, type JSX } from "preact";
-import type { OverlayProps } from "./overlayProps";
+import type { OverlayFormProps } from "./overlayProps";
 import { OverlayHead } from "./OverlayHead";
 import { useEnter } from "./useEnter";
 import { useOverlayLayer } from "./useOverlayLayer";
@@ -18,13 +18,14 @@ export const Dialog = ({
   closeLabel = "Cerrar",
   width,
   onClose,
-}: OverlayProps): JSX.Element => {
+  onOutside,
+}: OverlayFormProps): JSX.Element => {
   const { isIn, ref } = useEnter<HTMLDivElement>(true);
   const backdrop = useOverlayLayer(ref, { look: styles, ms: 260, onClose });
   const state = isIn ? styles.isIn : "";
   return createPortal(
     <>
-      <div ref={backdrop} class={`${styles.backdrop} ${state}`} onMouseDown={onClose} />
+      <div ref={backdrop} class={`${styles.backdrop} ${state}`} onMouseDown={onOutside} />
       <div
         ref={ref}
         class={`${styles.dialog} ${state}`}

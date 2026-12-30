@@ -1,7 +1,7 @@
 // RF-TE-04, RF-TE-05, CU-24: the tabs inside a screen or a card, walked with the arrows as the section's are.
 import { expect, type Page, test } from "@playwright/test";
-import { goTo, marked, press, write } from "./keyboardSteps";
 import { e2eIssuerToken } from "./e2eSession";
+import { go, goTo, marked, press, write } from "./keyboardSteps";
 import { signedIn } from "./signedIn";
 
 const open = async (page: Page, path: string, token?: string): Promise<void> => {
@@ -39,24 +39,28 @@ test("Administración: the groups of Parámetros, from the menu and back", async
   await expect(page.locator("[data-letters] [data-marked], [data-frame-tabs] [data-marked]")).toHaveCount(1);
 });
 
-test("Productos, a tab of its section with filters: the two levels, the rows and back", async ({ page }) => {
+test("Productos, a tab of its section with filters: from the tabs down to the rows, and back", async ({
+  page,
+}) => {
   await goTo(page, { letter: "l", path: "/catalog", tabs: 1 });
-  // The mark is on the tab that was opened, or gone if the screen took the cursor.
   await expect(page.getByRole("radiogroup", { name: "Stock" })).toBeVisible();
   await expect(async () => {
-    await press(page, "Escape", "ArrowLeft");
+    await press(page, "Escape", "Alt+0", "ArrowRight");
     await expect(marked(page)).toHaveAttribute("role", "tab", { timeout: 300 });
   }).toPass({ timeout: 10_000 });
-  const tab = (await marked(page).textContent()) ?? "";
+  // The line of the search box, straight to what it found, and up through the filters.
+  const finder = page.getByPlaceholder("Buscá por nombre, marca o código");
+  await press(page, "ArrowDown", "ArrowRight");
+  await expect(finder).toBeFocused();
   await press(page, "ArrowDown");
-  await role(page, "radio");
-  const filter = (await marked(page).textContent()) ?? "";
-  await press(page, "ArrowRight", "ArrowLeft", "ArrowDown");
   await expect(marked(page)).toHaveAttribute("data-mark", "");
   await press(page, "ArrowUp");
-  await expect(marked(page)).toHaveText(filter);
-  await press(page, "ArrowLeft");
-  await expect(marked(page)).toHaveText(tab);
+  await go(page, "ArrowLeft", /^Todos\d/);
+  await walk(page, [["ArrowRight", /^Sin contar/]]);
+  await press(page, "ArrowUp");
+  await expect(finder).toBeFocused();
+  await press(page, "ArrowUp");
+  await role(page, "tab");
 });
 
 test("Costos: the section's tabs and, under them, the ones of Recibos de sueldo", async ({ page }) => {

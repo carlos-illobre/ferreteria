@@ -2,7 +2,7 @@
 
 **Objetivo:** registrar una venta más rápido que en el cuaderno.
 **Actores:** vendedor.
-**Requisitos:** RF-VE-02, RF-VE-03, RF-VE-04 (salvo cuenta corriente), RF-VE-06, RF-VE-07, RF-PR-05, RF-PR-06, RF-PR-10, RF-PR-13.
+**Requisitos:** RF-VE-02, RF-VE-03, RF-VE-04 (salvo cuenta corriente), RF-VE-06, RF-VE-07, RF-VE-15, RF-PR-05, RF-PR-06, RF-PR-10, RF-PR-13.
 **Dependencias:** CU-06, CU-07, CU-08 (duras); CU-03 (dura).
 
 ## Flujo principal
@@ -13,7 +13,7 @@
 4. Si quiere, indica el cliente (opcional, RF-VE-03). Elige **un** medio de pago (cuenta corriente,
    solo con un cliente que puede llevar a cuenta). La factura viene elegida (B; A si el cliente es responsable inscripto
    con CUIT, RF-VE-03) y se puede cambiar.
-5. Confirma: se registra la venta, se descuenta el stock (CU-08) y se guardan % y precios para la próxima vez.
+5. Toca «Cobrar», revisa la ventana «¿Cobrar $ 95.000?» y confirma (RF-VE-15): se registra la venta, se descuenta el stock (CU-08) y se guardan % y precios para la próxima vez.
 
 ## Flujos alternativos
 - **Precio manual:** el vendedor escribe el precio; se guarda como referencia para próximas ventas,
@@ -26,6 +26,9 @@
 - **Cuenta corriente:** lo agrega CU-14.
 - **La venta cambia mientras se comprueban los precios** (se agrega un producto, cambia el pago): no se cobra, queda en
   pantalla y lo dice; se vuelve a tocar Cobrar.
+- **La venta cambia con la ventana abierta:** no se cobra; la ventana muestra lo nuevo y pide confirmar otra vez. Si ya se había confirmado, vuelve sola, con la
+  marca en «Volver», y no toma lo que se esté escribiendo.
+- **Sin confirmación:** quien la apagó en Configuración cobra al tocar «Cobrar».
 
 ## Anomalías que genera
 Precio manual fuera del umbral · venta por debajo del costo o en $ 0 · descuento del
