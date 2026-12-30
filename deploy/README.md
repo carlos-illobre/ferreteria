@@ -30,6 +30,7 @@ instalar o vive en el servidor (`env`). Los comentarios citan ADR de este reposi
 | `app.container` | Plantilla del contenedor como Quadlet de Podman (ADR-0045): sin puerto, la carpeta del socket, topes, protecciones, registros | Genérico |
 | `listen.service`, `deploy.service` | Plantillas de las dos unidades de systemd del usuario: la que escucha el aviso y la que despliega | Genérico |
 | `switch.sh` | El despliegue (ADR-0032 §5): la imagen `:main`, o `sudo deploy/switch.sh --instalacion <nombre> <commit>` para volver atrás (en preproducción, la única forma); solo una imagen firmada | Genérico |
+| `build-here.sh` | Sin GitHub Actions: construye en el servidor una versión de `main` y la pone con `switch.sh` ([abajo](#construir-en-el-servidor-cuando-github-no-construye)) | Genérico |
 | `signature.sh` | La firma de la imagen (ADR-0041 §6): instala cosign fijado por su SHA-256 y comprueba que la imagen la firmó `deploy.yml` en `main` para ese commit | Genérico |
 | `ntfy-listen.sh` | Escucha el tema secreto de ntfy con una conexión saliente y arranca el despliegue (ADR-0032 §4) | Genérico |
 | `data-copy.sh` | Exporta e importa los datos para mudar de máquina; importar pide `--instalacion <nombre>` (RF-CF-24) | Genérico |
@@ -79,7 +80,8 @@ Con `<app>` = `APP_NAME`:
   instalación.
 - El despliegue automático: `/usr/local/lib/<app>-deploy/` (de root, 755, fuera de la carpeta del usuario) con
   las copias de `switch.sh`, `signature.sh`, `ntfy-listen.sh`, `app.conf` y `app-user.sh` (en preproducción, el
-  archivo del ambiente en lugar de `ntfy-listen.sh`), su `cosign` y `clone`, con la carpeta del clon que la instaló;
+  archivo del ambiente en lugar de `ntfy-listen.sh`), su `cosign`, `clone`, con la carpeta del clon que la instaló, y,
+  si alguna vez se construyó ahí, `built/` (las notas de [`build-here.sh`](#construir-en-el-servidor-cuando-github-no-construye));
   `~<app>/.config/systemd/user/` con `<app>-listen.service` y `<app>-deploy.service`, las dos activadas, y, si la
   máquina permite espacios de nombres de usuario, `<app>-listen.service.d/sandbox.conf`. Estado en
   `~<app>/.local/state/` (`<app>-listen/last-id`, `<app>-deploy/`). El tema de ntfy lleva solo los avisos de
@@ -193,12 +195,37 @@ unidades del despliegue automático. Las dos instalaciones comparten solo el Cad
    despliega.
 
 Las copias instaladas de `switch.sh`, `signature.sh`, `ntfy-listen.sh`, `app.conf` y `app-user.sh`, las unidades,
-cosign y el sitio de Caddy cambian en el servidor solo cuando se vuelve a correr el instalador, nunca con un despliegue.
+cosign y el sitio de Caddy cambian en el servidor solo cuando se vuelve a correr el instalador, nunca con un despliegue
+(`build-here.sh` pone al día los scripts que usa `switch.sh` y cosign, nada más).
 
 El tema vive en `~<app>/ntfy-topic` (600), no en `env`, así el contenedor no lo recibe: 64 caracteres
 hexadecimales de `openssl`, nunca mostrados por los scripts (si una instalación anterior lo dejó en `env`, el
 instalador lo pasa a su archivo). En GitHub es el secreto `DEPLOY_NTFY_TOPIC`. ntfy decide solo cuándo se entera
 el servidor de una versión, nunca qué despliega.
+
+## Construir en el servidor cuando GitHub no construye
+
+`sudo <clon>/deploy/build-here.sh [--commit <commit completo>] [--yes]` (ADR-0032 §11): la salida mientras GitHub Actions
+no da máquinas, y el plan B después. Necesita la aplicación ya instalada y el clon al día; no hace falta volver a
+correr el instalador.
+
+1. Lee los commits de `main` por HTTPS del `origin` del clon, elige el último (o el de `--commit`, que tiene que haber sido
+   una versión de `main`), lo muestra con su número y pregunta. Si ya corre, termina ahí.
+2. Baja el código de ese commit a `~<app>/build/` (nunca los archivos del clon) y construye con `deploy/Dockerfile` y los
+   argumentos de `imagen.yml`, en la unidad `<app>-build.service` del usuario: `Nice=19`, un procesador, 3 GB. Usa un
+   almacén de Podman aparte, que se borra al terminar o al cortarse, así que cada vez baja todo de nuevo.
+3. Pasa la imagen al almacén de la aplicación como `localhost/<app>:<commit>`. Root anota en
+   `/usr/local/lib/<app>-deploy/built/<digest>` el commit y todos los anteriores, y en `built/repository`, de dónde salen
+   las imágenes firmadas.
+4. Pone al día las copias de root (`switch.sh`, `signature.sh`, `app.conf`, `app-user.sh`, cosign) y corre
+   `switch.sh --construida`: copia de la base, reinicio, salud y vuelta atrás, como siempre.
+
+Sale con 0 si la versión pedida quedó corriendo (o ya corría), 1 si no (sigue la de antes), 2 por una opción mal escrita y
+129, 130 o 143 si se cortó. Dos a la vez no corren; un despliegue automático en el medio gana, y el comando lo dice.
+
+Con una versión construida ahí corriendo: `switch.sh` sin argumentos deja la que corre si `:main` es más vieja, y toma
+la firmada si es del mismo commit o más nueva; el instalador la deja como está; cada script avisa que no tiene firma de
+GitHub. Un `Image=localhost/…` sin su nota no lo acepta ninguno. En preproducción no se construye (RF-CF-25).
 
 ## Cómo se conecta Caddy con cada aplicación: socket
 
@@ -478,4 +505,5 @@ usan además el `flock` de la máquina; la orden de la aplicación la prueban la
 un usuario sin privilegios (así las corre GitHub):
 `sudo setpriv --reuid=nobody --regid=nogroup --clear-groups env HOME=/tmp TMPDIR=/tmp bash deploy/<x>_test.sh`
 desde una copia del repositorio que ese usuario pueda leer.
+Las de `build-here.sh` usan `git` y `switch.sh` de verdad, con un repositorio inventado en lugar de GitHub.
 Lo que solo se comprueba instalando de verdad: Podman, systemd, Caddy, el firewall, GHCR, Sigstore y ntfy.

@@ -113,7 +113,8 @@
    - El responsable pone la versión que quiere probar con
      `sudo <clon de preproducción>/deploy/switch.sh --instalacion <app>-preproduccion <commit>`: la
      imagen de ese commit, publicada y firmada por `deploy.yml` en `main` (ADR-0041 §6). Nunca una rama: `switch.sh`
-     solo acepta esa firma. Sin commit, `switch.sh` frena en preproducción.
+     solo acepta esa firma. Sin commit, `switch.sh` frena en preproducción. `build-here.sh` (ADR-0032 §11), que construye
+     en el servidor una imagen sin firma, también frena.
    - Al arrancar, la versión corre sus migraciones sobre la copia de producción: es la prueba de que una migración
      anda con los datos reales. Si no arranca, `switch.sh` vuelve a la versión anterior con su copia de la base, como
      siempre.
