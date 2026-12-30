@@ -103,6 +103,22 @@ describe("keeping a sale", () => {
 });
 
 describe("sending", () => {
+  it("RF-SC-14: made in a cut, it is told also when the internet is back before its first try", async () => {
+    const page = await signedIn();
+    const { offlineNews } = await import("./offlineNews");
+    page.serverContact.onSilence();
+    await page.offlineSales.add(one, sale);
+    page.serverContact.onAnswer(null);
+    // Back at once: it can still be undone, so it does not go in this round.
+    await page.offlineSales.send();
+    const answer = { saleId: one, total: 10, doneAt: "2026-12-15T15:00:00.000Z" };
+    page.send.mockResolvedValue({ result: "recorded", answer });
+    await page.offlineSales.finish(one);
+    await vi.waitFor(() =>
+      expect(offlineNews.told.value).toMatchObject({ sales: 1, total: 10, isBack: true }),
+    );
+  });
+
   it("RF-SC-13, RF-SC-20: nothing while nobody is in, nor in a build without the function", async () => {
     const page = await signedIn();
     await page.offlineSales.add(one, sale);

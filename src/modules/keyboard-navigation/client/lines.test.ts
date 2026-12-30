@@ -55,6 +55,18 @@ describe("RF-TE-05: side by side", () => {
     expect(walk("Down", "Left")).toEqual(["one", "one"]);
     document.elementFromPoint = () => document.body;
   });
+
+  it("↑ stops at the «?» of a title, though a row scrolled out of sight is where it is", () => {
+    draw(
+      `<ul><li id="row" data-mark>Row</li></ul><button id="h" data-help>?</button><button id="b">B</button>`,
+    );
+    const [row, help] = [byId("row"), byId("h")];
+    const place = help.getBoundingClientRect();
+    row.getBoundingClientRect = () => place;
+    document.elementFromPoint = (_, y) => (y < place.bottom ? help : document.body);
+    expect(walk("Down", "Down", "Up")).toEqual(["row", "b", "h"]);
+    document.elementFromPoint = () => document.body;
+  });
 });
 
 describe("RF-TE-04: a row and its buttons", () => {
