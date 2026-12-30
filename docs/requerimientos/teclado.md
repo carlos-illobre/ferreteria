@@ -56,7 +56,7 @@ calendario.
   una ventana abierta, no sale de ella; Esc la cierra.
 - **RF-TE-09** `[SI]` **Esc** cierra la ventana de más arriba, como hoy. Sin ventanas, saca la marca.
 - **RF-TE-10** `[OK]` **Ventanas:** al abrirse, el cursor va a su primera caja o, si pide confirmar, al botón que
-  **no** lo hace. `[SI]` La de cobrar una venta empieza en «Cobrar» (RF-VE-15): pasa en cada venta. No toma un Enter en
+  **no** lo hace. `[SI]` La de cobrar una venta empieza en «Cobrar» (RF-VE-15): pasa en cada venta; si vuelve sola, en «Volver». No toma un Enter en
   sus primeros 0,6 s, ni uno mantenido, ni el de un lector. En una lista desplegable queda marcada la opción elegida; en el calendario, el día elegido, y las
   flechas cambian de día y de semana. Al cerrarse, el cursor y la marca vuelven a donde estaban.
 - **RF-TE-11** `[SI]` **Cuándo se ve la marca:** aparece con la primera flecha y se va al hacer clic, al escribir, con
@@ -69,7 +69,8 @@ calendario.
   no recibe otra por 0,6 s; tampoco un Enter la marca que aparece sola (RF-TE-41). Mover el cursor, «Deshacer», el menú y las pestañas no esperan nunca.
 - **RF-TE-14** `[OK]` **Un lector de códigos que escribe como teclado no aprieta botones:** un Enter que llega a menos
   de 50 ms de otro carácter no activa un botón. En una caja funciona como hoy. El MVP escanea con la cámara
-  (RF-VE-01): protege si se suma un lector de mano.
+  (RF-VE-01): protege si se suma un lector de mano. `[SI]` En la cantidad de un renglón de Vender, tres teclas pegadas o más
+  son un código: la cantidad queda como estaba y, si el código es de un producto, se suma a la venta.
 - **RF-TE-15** `[OK]` **Lectores de pantalla:** se enteran de lo marcado sin que el cursor se mueva. Con el cursor en
   una caja, la caja señala el renglón marcado (`aria-activedescendant`); en los demás casos, una región de avisos dice
   su nombre y su lugar («Clientes, 5 de 15»). Cada renglón que abre algo tiene un botón con su nombre, así también se

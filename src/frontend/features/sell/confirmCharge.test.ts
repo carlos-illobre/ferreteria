@@ -86,7 +86,11 @@ describe("RF-VE-15: confirming before charging", () => {
     const going = store.confirmCharge(takeSale(store));
     store.step(lineOf(store, "p3"), 1);
     await settled(going);
-    expect(store.isAsking.value).toBe(true);
+    expect([store.isAsking.value, store.isAskingAgain.value]).toEqual([true, true]);
+    // Closed and asked for with «Cobrar», it does not come by itself any more.
+    store.isAsking.value = false;
+    await store.askOrCharge();
+    expect([store.isAsking.value, store.isAskingAgain.value]).toEqual([true, false]);
     expect(texts()).toEqual(["La venta cambió mientras se cobraba: tocá «Cobrar» otra vez"]);
   });
 

@@ -73,6 +73,7 @@ export const LineRow = ({ line, isSelected, isLatest }: LineRowProps): JSX.Eleme
           unit={unitLabel(sell.productOf(line))}
           onStep={(direction) => sell.step(line, direction)}
           onType={(text) => sell.typeQuantity(line, text)}
+          onCode={sell.addByCode}
         />
       </TableCell>
       <TableCell isRight class={text.num}>

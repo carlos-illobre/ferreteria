@@ -36,6 +36,8 @@ export interface Sell extends LineMath {
   isCharging: Signal<boolean>;
   // The window that asks before charging is open (RF-VE-15).
   isAsking: Signal<boolean>;
+  // It opened by itself: what was confirmed was not charged, and there is something new to read.
+  isAskingAgain: Signal<boolean>;
   // RF-PR-13: what the device showed before the server's new prices (by product id), until «Cobrar» again.
   oldPrices: Signal<Record<string, number>>;
   oldTotal: Signal<number | null>;
@@ -72,10 +74,11 @@ const layers = (): Pick<
 
 const chargeState = (
   data: SellData,
-): Pick<Sell, "isCharged" | "isCharging" | "isAsking" | "oldPrices" | "oldTotal"> => ({
+): Pick<Sell, "isCharged" | "isCharging" | "isAsking" | "isAskingAgain" | "oldPrices" | "oldTotal"> => ({
   isCharged: signal(data.sale.isCharged),
   isCharging: signal(false),
   isAsking: signal(false),
+  isAskingAgain: signal(false),
   oldPrices: signal<Record<string, number>>({}),
   oldTotal: signal<number | null>(null),
 });

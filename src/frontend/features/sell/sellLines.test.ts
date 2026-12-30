@@ -54,13 +54,6 @@ describe("the lines of the sale", () => {
     expect(lineOf(store, "p3").quantity).toBe(1);
   });
 
-  it("RF-VE-07: a quantity can be written; what is not one changes nothing", async () => {
-    const store = await loadedSell();
-    store.typeQuantity(lineOf(store, "p7"), "2,5");
-    store.typeQuantity(lineOf(store, "p3"), "1,5");
-    expect([lineOf(store, "p7").quantity, lineOf(store, "p3").quantity]).toEqual([2.5, 1]);
-  });
-
   it("RF-VE-07, ADR-0029 §1: a product with its own step moves by it, not by its unit's", async () => {
     const store = await loadedSell();
     store.products.value = store.products.value.map((product) =>

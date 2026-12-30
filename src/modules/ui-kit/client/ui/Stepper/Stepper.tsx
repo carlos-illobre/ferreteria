@@ -1,10 +1,10 @@
 // A quantity with its «−» and «+».
 import { dataOf } from "../dataOf/dataOf";
 import type { JSX } from "preact";
-import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Icon } from "../Icon/Icon";
 import { useFlash } from "../useFlash/useFlash";
 import { useViewport } from "../useViewport/useViewport";
+import { StepperBox, type StepperBoxProps } from "./StepperBox";
 import styles from "./Stepper.module.css";
 
 export interface StepperProps {
@@ -17,64 +17,19 @@ export interface StepperProps {
   // Off keeps the computer's form on the phone too, only bigger.
   hasPhoneForm?: boolean;
   onStep: (direction: 1 | -1) => void;
-  // On the computer, the number can be written too: told as it is typed.
+  // On the computer, the number can be written too: told once, with Enter or on leaving its box.
   onType?: (text: string) => void;
+  // What a barcode reader typed in it, which is no quantity.
+  onCode?: (code: string) => void;
   onEnter?: () => void;
   // Passed to the box of the quantity, on the computer (data-shortcut…).
   [data: `data-${string}`]: string | boolean | undefined;
 }
 
-interface ShownProps {
-  value: string;
+interface ShownProps extends StepperBoxProps {
   unit: string;
-  label: string;
   isPhone: boolean;
-  data: Record<string, unknown>;
-  box: Pick<StepperProps, "onStep" | "onType" | "onEnter">;
 }
-
-// ← and → in its box are «−» and «+» (RF-TE-07), but when the arrows have something else marked.
-const stepOf = ({ key, target }: KeyboardEvent): 1 | -1 | null => {
-  const around = (target as Element).closest("[role=dialog]") ?? document;
-  if (around.querySelector("[data-marked]")) return null;
-  return { ArrowLeft: -1 as const, ArrowRight: 1 as const }[key] ?? null;
-};
-
-const Box = ({ value, label, data, box }: Omit<ShownProps, "unit" | "isPhone">): JSX.Element => {
-  // What is being written, as it is written.
-  const [typed, setTyped] = useState<string | null>(null);
-  const field = useRef<HTMLInputElement>(null);
-  // Changed by «−» or «+» with the cursor in it: what is written next takes the place of the new number.
-  useLayoutEffect(() => {
-    if (box.onType && typed === null && document.activeElement === field.current) field.current?.select();
-  }, [value]);
-  const onKeyDown = (event: KeyboardEvent): void => {
-    if (event.key === "Enter") box.onEnter?.();
-    const step = stepOf(event);
-    if (step === null) return;
-    event.preventDefault();
-    setTyped(null);
-    box.onStep(step);
-  };
-  return (
-    <input
-      ref={field}
-      class={styles.value}
-      value={typed ?? value}
-      aria-label={label}
-      inputMode="decimal"
-      readOnly={!box.onType}
-      onFocus={() => box.onType && field.current?.select()}
-      onBlur={() => setTyped(null)}
-      onInput={(event) => {
-        setTyped(event.currentTarget.value);
-        box.onType?.(event.currentTarget.value);
-      }}
-      onKeyDown={onKeyDown}
-      {...data}
-    />
-  );
-};
 
 // The phone flashes its quantity when it changes.
 const Shown = ({ unit, isPhone, ...props }: ShownProps): JSX.Element => {
@@ -87,7 +42,7 @@ const Shown = ({ unit, isPhone, ...props }: ShownProps): JSX.Element => {
     );
   return (
     <>
-      <Box {...props} />
+      <StepperBox {...props} />
       <span class={styles.unit}>{unit}</span>
     </>
   );

@@ -21,6 +21,9 @@ const askMissing = (sell: SellStore): void => {
   else document.querySelector<HTMLElement>('[data-shortcut="sell.payment"]')?.click();
 };
 
+// Pressed by its shortcut or by the mark, the cursor may still be in a quantity just written: it counts before.
+const leaveQuantity = (): void => document.querySelector<HTMLElement>("[data-steps] input:focus")?.blur();
+
 // RF-TE-43: charged, the cursor is in the search box for the next customer.
 const chargeHere = async (sell: SellStore): Promise<void> => {
   await sell.askOrCharge();
@@ -51,7 +54,7 @@ export const ChargeButton = (props: ChargeButtonProps): JSX.Element => {
   const isBusy = useAfterDelay(sell.isCharging.value);
   const { label, isAsking, isOff } = useCharge(props);
   const flash = useFlash<HTMLSpanElement>(label);
-  const press = (): void => (isAsking ? askMissing(sell) : void chargeHere(sell));
+  const press = (): void => (leaveQuantity(), isAsking ? askMissing(sell) : void chargeHere(sell));
   return (
     <Button
       variant="primary"

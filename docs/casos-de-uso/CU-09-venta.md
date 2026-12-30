@@ -26,7 +26,8 @@
 - **Cuenta corriente:** lo agrega CU-14.
 - **La venta cambia mientras se comprueban los precios** (se agrega un producto, cambia el pago): no se cobra, queda en
   pantalla y lo dice; se vuelve a tocar Cobrar.
-- **La venta cambia con la ventana abierta:** no se cobra; la ventana muestra lo nuevo y pide confirmar otra vez.
+- **La venta cambia con la ventana abierta:** no se cobra; la ventana muestra lo nuevo y pide confirmar otra vez. Si ya se había confirmado, vuelve sola, con la
+  marca en «Volver», y no toma lo que se esté escribiendo.
 - **Sin confirmación:** quien la apagó en Configuración cobra al tocar «Cobrar».
 
 ## Anomalías que genera

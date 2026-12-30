@@ -23,13 +23,16 @@ const confirmCharge = async (store: Sell, shown: TakenSale, charge: () => Promis
   if (!isStillIt(store, shown)) return;
   store.isAsking.value = false;
   await charge();
-  store.isAsking.value = store.lines.value.length > 0 && !isStillIt(store, shown);
+  store.isAskingAgain.value = store.lines.value.length > 0 && !isStillIt(store, shown);
+  store.isAsking.value = store.isAskingAgain.value;
 };
 
 export const confirmActions = (store: Sell, charge: () => Promise<void>): ConfirmActions => ({
   askOrCharge: async () => {
     if (!chargeAsk.isOn()) return charge();
-    if (!store.isCharging.value) store.isAsking.value = true;
+    if (store.isCharging.value) return;
+    store.isAskingAgain.value = false;
+    store.isAsking.value = true;
   },
   confirmCharge: (shown) => confirmCharge(store, shown, charge),
 });

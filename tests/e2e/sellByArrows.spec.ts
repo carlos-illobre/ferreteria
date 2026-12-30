@@ -51,9 +51,8 @@ test("two products: the quantity and the price of one, and the other taken out",
   await expect(quantity).toBeFocused();
   await press(page, "ArrowRight", "ArrowRight", "ArrowLeft");
   await expect(quantity).toHaveValue("1,5");
-  await page.keyboard.type("12");
-  await expect(quantity).toHaveValue("12");
-  // Down to the profits, and out by its button.
+  // A moment after it: an Enter that comes right behind a digit is a barcode reader's (RF-TE-14).
+  await write(page, "12");
   await press(page, "ArrowDown", "ArrowRight", "Enter");
   await go(page, "ArrowDown", "Ver la ficha completa");
   await press(page, "ArrowRight");
@@ -66,6 +65,8 @@ test("two products: the quantity and the price of one, and the other taken out",
   await go(page, "ArrowUp", "Norton");
   await press(page, "Enter");
   await expect(quantity).toBeFocused();
+  // The window takes its cursor once drawn: before that, no person has gone on to the next one.
+  await look(page);
   await press(page, "ArrowDown", "ArrowUp");
   await go(page, "ArrowRight", "Precio a mano");
   await press(page, "Enter");
@@ -133,7 +134,7 @@ test("the invoice changed by hand, and the sale charged and undone", async ({ pa
   await expect(page.getByRole("radio", { name: "Factura A" })).toBeChecked();
   // The mark is not on «Cobrar» again by itself.
   await press(page, "Enter");
-  await expect(done(page)).toHaveCount(0);
+  expect(await done(page).count()).toBe(0);
 });
 
 test("with the mark on «Cobrar», a held Enter charges once and a barcode reader does not", async ({
@@ -146,7 +147,7 @@ test("with the mark on «Cobrar», a held Enter charges once and a barcode reade
   await go(page, "ArrowDown", /^Cobrar \$/);
   await scan(page, "7791234567890");
   await page.waitForTimeout(400);
-  await expect(done(page)).toHaveCount(0);
+  expect(await done(page).count()).toBe(0);
   await finder(page).fill("");
   await toPanel(page);
   await go(page, "ArrowDown", /^Cobrar \$/);
@@ -157,7 +158,7 @@ test("with the mark on «Cobrar», a held Enter charges once and a barcode reade
   await look(page);
   await scan(page, "7791234567890");
   await page.waitForTimeout(400);
-  await expect(done(page)).toHaveCount(0);
+  expect(await done(page).count()).toBe(0);
   await confirmByEnter(page);
   await expect(done(page)).toHaveCount(1);
 });

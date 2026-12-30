@@ -18,6 +18,7 @@ export const LineActions = ({ line }: { line: SaleLine }): JSX.Element => {
         unit={unitLabel(sell.productOf(line))}
         onStep={(direction) => sell.step(line, direction)}
         onType={(text) => sell.typeQuantity(line, text)}
+        onCode={sell.addByCode}
         onEnter={close}
       />
       <Button

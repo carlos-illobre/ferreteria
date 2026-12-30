@@ -15,5 +15,5 @@ export const Overlay = (props: OverlayProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   const icon = isPhone && props.isIconDesktopOnly ? undefined : props.icon;
   const Form = isPhone ? Sheet : Dialog;
-  return <Form {...props} icon={icon} foot={footOf(props)} />;
+  return <Form {...props} icon={icon} foot={footOf(props)} onOutside={props.onOutside ?? props.onClose} />;
 };

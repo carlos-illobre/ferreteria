@@ -51,7 +51,7 @@ test("RF-TE-23 RF-TE-13: the row goes out and comes back, and a held Alt + P cha
   await page.keyboard.up("Alt");
   // Held, it only asks; pressed again, it charges.
   await expect(chargeWindow(page)).toBeVisible();
-  await expect(page.getByText(/^Cobrado ·/)).toHaveCount(0);
+  expect(await page.getByText(/^Cobrado ·/).count()).toBe(0);
   await pressAfter(page, 700, "Alt+p");
   await expect(page.getByText(/^Cobrado ·/)).toHaveCount(1);
   await pressAfter(page, 700, "Alt+z");

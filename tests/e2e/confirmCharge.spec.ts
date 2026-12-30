@@ -31,7 +31,7 @@ test("it says what is about to be charged; «Volver» leaves the sale as it was"
   await window.getByRole("button", { name: "Volver" }).click();
   await expect(window).toHaveCount(0);
   await expect(lines(page)).toHaveCount(1);
-  await expect(done(page)).toHaveCount(0);
+  expect(await done(page).count()).toBe(0);
 });
 
 test("two clicks in a hurry do not say yes; one after reading it does, once, and «Deshacer» is still there", async ({
@@ -42,7 +42,7 @@ test("two clicks in a hurry do not say yes; one after reading it does, once, and
   // At once, without waiting for the window to stop coming in.
   await chargeWindow(page).getByRole("button", { name: "Cobrar", exact: true }).dispatchEvent("click");
   await page.waitForTimeout(300);
-  await expect(done(page)).toHaveCount(0);
+  expect(await done(page).count()).toBe(0);
   await confirmCharge(page);
   await expect(done(page)).toHaveCount(1);
   await undo(page);
@@ -59,7 +59,7 @@ test("the arrows go from «Cobrar» to «Volver», and Enter goes back", async (
   await expect(marked).toHaveText("Volver");
   await page.keyboard.press("Enter");
   await expect(chargeWindow(page)).toHaveCount(0);
-  await expect(done(page)).toHaveCount(0);
+  expect(await done(page).count()).toBe(0);
 });
 
 test("RF-PR-13: with another price by now it is not charged: the window stays, with the new total", async ({
@@ -84,7 +84,7 @@ test("RF-PR-13: with another price by now it is not charged: the window stays, w
   await confirmCharge(page);
   await expect(chargeWindow(page).getByText("Cambió el precio de 1 producto")).toBeVisible();
   await expect(chargeWindow(page).getByRole("heading")).not.toHaveText(before ?? "");
-  await expect(done(page)).toHaveCount(0);
+  expect(await done(page).count()).toBe(0);
   await page.unroute("**/api/sell/checkPrices");
 });
 
