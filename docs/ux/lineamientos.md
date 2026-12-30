@@ -468,8 +468,8 @@
   aprovechar la venta y guardarle el código de barras a un producto que no lo tenía (RF-VE-10). Lee el código
   (con la cámara o el celular) y lo asocia, con «Deshacer». En el celular está al abrir el renglón.
 - **[OK]** En la ventana «Producto» (al tocar el nombre en Vender) y en el detalle de Productos,
-  el botón del código va debajo de la foto, del ancho de la foto, con el código y «Quitar el código» al lado. No es
-  turquesa porque la acción fuerte de Productos es «Agregar a la venta».
+  el botón del código va debajo de la foto, del ancho de la foto, con el código al lado; al tocarlo se ve cada código
+  con «Quitar el código». No es turquesa porque la acción fuerte de Productos es «Agregar a la venta».
 - **[OK]** «Historial» es la tercera pestaña de Listas de precios (Planillas · Productos · Historial).
 - **[OK]** Las pestañas van **sin íconos**: con ícono se confundían con los botones.
 

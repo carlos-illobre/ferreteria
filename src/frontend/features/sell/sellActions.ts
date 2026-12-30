@@ -5,9 +5,9 @@ import { lineActions, type LineActions } from "./actions/lineActions";
 import type { Sell } from "./createSell";
 
 export interface SellActions
-  extends LineActions, ChargeActions, Pick<ProductEdits, "saveBarcode" | "removeBarcode" | "savePhoto"> {}
+  extends LineActions, ChargeActions, Pick<ProductEdits, "saveBarcode" | "savePhoto"> {}
 
 export const sellActions = (sell: Sell): SellActions => {
-  const { saveBarcode, removeBarcode, savePhoto } = productEdits(sell.products);
-  return { ...lineActions(sell), ...chargeActions(sell), saveBarcode, removeBarcode, savePhoto };
+  const { saveBarcode, savePhoto } = productEdits(sell.products);
+  return { ...lineActions(sell), ...chargeActions(sell), saveBarcode, savePhoto };
 };

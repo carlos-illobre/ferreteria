@@ -25,7 +25,6 @@ const Detail = ({ line }: { line: SaleLine }): JSX.Element => {
       onBackToCalculated={() => sell.backToCalculated(line)}
       onPhoto={() => (sell.photoId.value = product.id)}
       onBarcode={() => (sell.barcodeId.value = product.id)}
-      onRemoveBarcode={(code) => sell.removeBarcode(product, code)}
       onOpenCard={() => route(`${import.meta.env.BASE_URL}product/${product.id}`)}
       onClose={() => (sell.detailId.value = null)}
     />

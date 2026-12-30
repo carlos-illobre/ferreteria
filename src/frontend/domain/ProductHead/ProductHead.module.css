@@ -23,9 +23,6 @@
     color: var(--text-2);
   }
   .code {
-    display: flex;
-    align-items: center;
-    gap: var(--s2);
     font-size: 14px;
     color: var(--text-2);
     min-width: 0;

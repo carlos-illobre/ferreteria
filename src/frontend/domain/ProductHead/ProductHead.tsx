@@ -3,7 +3,6 @@ import type { JSX } from "preact";
 import { Thumb, useFlash } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import { BarcodeButton } from "../BarcodeButton/BarcodeButton";
-import { RemoveCodeButton } from "../BarcodeButton/RemoveCodeButton";
 import { BarcodeText } from "../BarcodeText/BarcodeText";
 import { photoTap } from "../ProductPhoto/photoTap";
 import styles from "./ProductHead.module.css";
@@ -14,16 +13,13 @@ export interface ProductHeadProps {
   sub: string;
   onPhoto: () => void;
   onBarcode: () => void;
-  onRemoveBarcode: (code: string) => void;
 }
 
 // The head of a product: its photo with the barcode button under it and, next to the button, the
 // current barcode (docs/ux/lineamientos.md). Changing either asks for «Cambiar productos».
-export const ProductHead = (props: ProductHeadProps): JSX.Element => {
-  const { product, sub, onPhoto, onBarcode, onRemoveBarcode } = props;
-  const code = product.barcode;
+export const ProductHead = ({ product, sub, onPhoto, onBarcode }: ProductHeadProps): JSX.Element => {
   // A barcode just read flashes in place (T3).
-  const flash = useFlash<HTMLSpanElement>(code);
+  const flash = useFlash<HTMLSpanElement>(product.barcode);
   return (
     <div class={styles.head}>
       <Thumb src={product.photoUrl} class={styles.photo} {...photoTap(product, onPhoto)} />
@@ -33,10 +29,7 @@ export const ProductHead = (props: ProductHeadProps): JSX.Element => {
       </div>
       <BarcodeButton product={product} isWide onClick={onBarcode} />
       <span ref={flash} class={styles.code}>
-        <BarcodeText code={code} />
-        {code !== null && (
-          <RemoveCodeButton code={code} productName={product.name} onRemove={() => onRemoveBarcode(code)} />
-        )}
+        <BarcodeText code={product.barcode} />
       </span>
     </div>
   );

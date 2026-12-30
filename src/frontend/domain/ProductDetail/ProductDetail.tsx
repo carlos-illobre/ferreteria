@@ -26,7 +26,6 @@ export interface ProductDetailProps {
   onBackToCalculated: () => void;
   onPhoto: () => void;
   onBarcode: () => void;
-  onRemoveBarcode: (code: string) => void;
   onOpenCard: () => void;
   onClose: () => void;
 }
@@ -65,7 +64,7 @@ export const ProductDetail = (props: ProductDetailProps): JSX.Element => {
       onClose={props.onClose}
     >
       <div class={styles.detail}>
-        <ProductHead {...props} sub={sub} />
+        <ProductHead product={product} sub={sub} onPhoto={props.onPhoto} onBarcode={props.onBarcode} />
         {props.manualPrice !== null && (
           <ManualNotice price={props.manualPrice} onBack={props.onBackToCalculated} />
         )}

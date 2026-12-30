@@ -49,6 +49,15 @@ securityLimits.fingerprintsPerAccount = Infinity;
 
 // Playwright stops it with SIGTERM (gracefulShutdown), and a person with Ctrl + C: its folder goes with it.
 for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"]) process.once(signal, () => process.exit());
+// ADR-0043 §3: every answer carries what Caddy adds in production (deploy/site.caddy), or what the browser blocks there
+// (its Content-Security-Policy) would pass here.
+const { emit } = Server.prototype;
+Server.prototype.emit = function (name, ...args) {
+  if (name === "request")
+    for (const [header, value] of Object.entries(frameHeaders)) args[1].setHeader(header, value);
+  return emit.call(this, name, ...args);
+};
+
 const dbFile = join(tempFolder(), "ferrebress.db");
 const { seedFile } = await load("/src/backend/db/seed/seedFile.ts");
 await seedFile(dbFile, now);
@@ -266,15 +275,6 @@ globalThis.fetch = async (input, init = {}) => {
   if (init.method === "POST" && init.body === "{}") return github(422, { message: "Validation Failed" });
   if (token.includes("sin-permiso")) return github(403);
   return init.method === "PATCH" ? github(200) : github(201, { number: 1 });
-};
-
-// ADR-0043 §3: every answer carries what Caddy adds in production (deploy/site.caddy), or what the browser blocks there
-// (its Content-Security-Policy) would pass here.
-const { emit } = Server.prototype;
-Server.prototype.emit = function (name, ...args) {
-  if (name === "request")
-    for (const [header, value] of Object.entries(frameHeaders)) args[1].setHeader(header, value);
-  return emit.call(this, name, ...args);
 };
 
 const { startServer } = await load("/src/backend/app/startServer.ts");

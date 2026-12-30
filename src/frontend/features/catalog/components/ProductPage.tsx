@@ -28,7 +28,6 @@ const PriceCard = ({ product }: { product: Product }): JSX.Element => {
           sub={`${product.brand} · ${product.presentation}`}
           onPhoto={() => (catalog.photoId.value = product.id)}
           onBarcode={() => (catalog.barcodeId.value = product.id)}
-          onRemoveBarcode={(code) => catalog.removeBarcode(product, code)}
         />
         <Hero
           size="xl"

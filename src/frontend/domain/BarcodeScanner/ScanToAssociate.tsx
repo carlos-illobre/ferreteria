@@ -17,7 +17,7 @@ export interface ScanToAssociateProps {
   onClose: () => void;
 }
 
-// «Actualizar el código de barras» (RF-VE-10): the code read stays with this product, with «Deshacer». The ones it
+// A product's barcode (RF-VE-10): the code read stays with this product, with «Deshacer». The ones it
 // has are over the camera, to take them off.
 export const ScanToAssociate = (props: ScanToAssociateProps): JSX.Element => {
   const { product, onSave, onRemove, onClose, sample } = props;

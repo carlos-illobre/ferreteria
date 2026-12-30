@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { scanSample } from "@domain/CameraSample/scanSample";
 import { ProductCameraLayers } from "@domain/ProductCamera/ProductCameraLayers";
+import { productEdits } from "@domain/ProductEdits/productEdits";
 import type { Product } from "@shared/sell/types";
 import { isSellable } from "../isSellable";
 import { useSell } from "../useSell";
@@ -48,7 +49,7 @@ export const SellLayers = (): JSX.Element => {
         barcode={barcodeOf ? { product: barcodeOf, onClose: () => (sell.barcodeId.value = null) } : null}
         photo={photoOf ? { product: photoOf, onClose: () => (sell.photoId.value = null) } : null}
         onSaveBarcode={(product, code) => sell.saveBarcode(product.id, code)}
-        onRemoveBarcode={sell.removeBarcode}
+        onRemoveBarcode={productEdits(sell.products).removeBarcode}
         onSavePhoto={(product, photoUrl) => sell.savePhoto(product.id, photoUrl)}
       />
     </>
