@@ -590,6 +590,37 @@ EOF
   rm -rf "$copy"
 }
 
+test_an_image_built_here_stays() {
+  machine
+  local copy image commit digest dir=$FAKE_HOME/.config/containers/systemd
+  copy=$(deploy_copy)
+  commit=$(printf '%040d' 9)
+  digest=$(printf '%064d' 5)
+  image=localhost/$APP_NAME@sha256:$digest
+  mkdir -p "$dir" "$FAKE/deploy-home/built"
+  printf 'Image=%s\n' "$image" >"$dir/$APP_NAME.container"
+  # shellcheck disable=SC2016 # expanded by the fake
+  printf '#!/usr/bin/env bash\necho "podman $*" >>"$FAKE/podman"\n[[ $1 != image ]] || cat "$FAKE/label"\n' >"$FAKE/bin/podman"
+  # shellcheck disable=SC2016 # expanded by the fake
+  printf '#!/usr/bin/env bash\necho "$*" >>"$FAKE/verified"\n' >"$FAKE/deploy-home/signature.sh"
+  chmod +x "$FAKE/bin/podman" "$FAKE/deploy-home/signature.sh"
+  echo "$commit" >"$FAKE/label"
+  # reinstall_image, with root's notes in the fake folder.
+  # shellcheck disable=SC2016 # expanded by the copy
+  sed -i 's#^installation_names$#installation_names; BUILT_HERE=$FAKE/deploy-home/built#' "$copy/app-user.sh"
+  check "ADR-0032 §11: a local name build-here.sh did not note: the installer stops" "$(reinstall_image "$copy")" 1
+  printf '%s\n%040d\n' "$commit" 8 >"$FAKE/deploy-home/built/$digest"
+  check "ADR-0032 §11: noted, with its commit in the label: it stays, nothing pulled nor asked of cosign" \
+    "$(reinstall_image "$copy") $(sed -n 's/^Image=//p' "$dir/$APP_NAME.container") $(grep -c 'podman pull' "$FAKE/podman" || true) $(cat "$FAKE/verified" 2>/dev/null)" \
+    "0 $image 0 "
+  printf '%040d\n' 7 >"$FAKE/label"
+  check "ADR-0032 §11: noted, but the image is gone or says another commit: the installer stops" "$(reinstall_image "$copy")" 1
+  sed -i "s#localhost/$APP_NAME@#localhost/otra@#" "$dir/$APP_NAME.container"
+  echo "$commit" >"$FAKE/label"
+  check "ADR-0032 §11: another local name with a noted digest: it stops" "$(reinstall_image "$copy")" 1
+  rm -rf "$copy"
+}
+
 # An installation already on the fake machine: its Quadlet (with the environment $1 in it, or none), the image's
 # commit in $FAKE/label and its Caddy site, which serves prod.example.test.
 installed() {

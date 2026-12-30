@@ -13,6 +13,9 @@
 #   sudo deploy/switch.sh --instalacion <nombre> <commit>: going back (or forward) by hand, only the admin over SSH,
 #   naming the installation (RF-CF-24): another name, or none, stops before anything; also signed. In preproduction,
 #   the only way (ADR-0057 §4): without a commit it stops.
+#   --construida <digest> <image before>: build-here.sh's last step (ADR-0032 §11), the image it built on this machine,
+#   without a signature but noted by root in built/ next to this file; only if the version that runs is still the one it
+#   saw. While one of those runs, the deploy of main takes a newer signed image or its same commit, never an older one.
 # Generic: the app's names, health endpoint and database come from app.conf and the installation's names from
 # app-user.sh, next to it. It runs as the app's user (install-common.sh copies it, signature.sh, app.conf, app-user.sh
 # and the environment file to root's /usr/local/lib/<APP_NAME>-deploy/); with sudo it runs that copy as that user.
@@ -32,6 +35,8 @@ STATE=$HOME/.local/state/$APP_NAME-deploy
 DB=${APP_DB_FILE:+$HOME/data/$APP_DB_FILE}
 # Not in data/: the container could swap it for a link or delete the copies.
 BACKUPS=$HOME/backups
+# Root's note of the images built here, next to this copy.
+BUILT_HERE=$(dirname "$0")/built
 MIN_GAP=60
 KEPT_BACKUPS=5
 
@@ -90,11 +95,14 @@ set_image() {
   systemctl --user daemon-reload
 }
 
-# Every other image of the repository goes: untagged first, so that one with several tags can be removed; one
+# Every other image of the repository, or built here, goes: untagged first, so that one with several tags can be removed; one
 # in use stays.
 prune_images() {
   local id digest
-  podman images --noheading --format '{{.ID}} {{.Digest}}' "$REPO" | sort -u | while read -r id digest; do
+  {
+    podman images --noheading --format '{{.ID}} {{.Digest}}' "$REPO"
+    podman images --noheading --format '{{.ID}} {{.Digest}}' "$BUILT_IMAGE"
+  } | sort -u | while read -r id digest; do
     [[ $digest == "$1" || $digest == "$2" ]] && continue
     podman untag "$id" >/dev/null 2>&1 || true
     podman rmi "$id" >/dev/null 2>&1 || true
@@ -148,22 +156,21 @@ roll_back() {
   podman logs --tail 30 "$APP_NAME" >&2 || true
   echo "La versión nueva no informó su commit en $APP_HEALTH_PATH: vuelvo a $image${backup:+ y a la copia de la base}." >&2
   set_image "$image"
-  systemctl --user stop "$APP_NAME.service"
+  systemctl --user stop "$APP_NAME.service" || true
   restore_db "$backup"
-  systemctl --user start "$APP_NAME.service"
+  systemctl --user start "$APP_NAME.service" || true
   wait_for "" || fail "Tampoco responde la versión anterior: podman logs $APP_NAME."
 }
 
 switch_to() {
-  local commit=$1 digest=$2 current backup
+  local commit=$1 image=$2 current backup
   current=$(sed -n 's/^Image=//p' "$QUADLET")
   backup=$(backup_db "$(running_version)")
   touch "$STATE/last-switch"
-  echo "Desplegando $commit ($digest)…"
-  set_image "$REPO@$digest"
-  systemctl --user restart "$APP_NAME.service"
-  if wait_for "$commit"; then
-    prune_images "$digest" "${current#*@}"
+  echo "Desplegando $commit (${image#*@})…"
+  set_image "$image"
+  if systemctl --user restart "$APP_NAME.service" && wait_for "$commit"; then
+    prune_images "${image#*@}" "${current#*@}"
     echo "Desplegado $commit."
     return 0
   fi
@@ -183,9 +190,46 @@ signed() {
   return 1
 }
 
+# The repository of the images on GHCR: the Image= line's or, while an image built here runs, the one root noted.
+image_repo() {
+  local image=$1 repo=${1%@*}
+  [[ $image != "$BUILT_IMAGE"@* ]] || repo=$(cat "$BUILT_HERE/repository" 2>/dev/null) || true
+  [[ $image == *@* && $repo =~ ^ghcr\.io/[a-z0-9-]+/[a-z0-9._-]+$ ]] || return 1
+  echo "$repo"
+}
+
+# While an image built here runs, whether the commit of :main is one of those before it (root's note lists its history,
+# itself first): the tag stays behind when GitHub publishes nothing, and going back would leave an older version on a
+# database already migrated.
+older_than_built() {
+  local built
+  [[ $1 == "$BUILT_IMAGE"@* ]] || return 1
+  built=$(built_commit "$1") ||
+    fail "La imagen que corre ($1) no la construyó deploy/build-here.sh y no sé si $2 es más nueva: pedí la versión con su commit (switch.sh --instalacion $APP_NAME <commit>)."
+  [[ $2 != "$built" ]] && grep -qxF -- "$2" "$BUILT_HERE/${1#*@sha256:}"
+}
+
+# The image build-here.sh built, root's note of its digest being its proof.
+switch_to_built() {
+  local image=$BUILT_IMAGE@$1 commit
+  commit=$(built_commit "$image") || fail "La imagen $image no la construyó deploy/build-here.sh: no la uso."
+  [[ $(sed -n 's/^Image=//p' "$QUADLET") == "$2" ]] ||
+    fail "Mientras se construía, otro despliegue cambió la versión: sigue la que puso ese despliegue. Para construir igual, corré build-here.sh de nuevo."
+  # An instance still starting: its version names the copy of the database.
+  wait_for "" || true
+  switch_to "$commit" "$image"
+}
+
 main() {
+  local built=()
   say_installation
   [[ $(id -un) == "$APP_NAME" ]] || fail "Correlo con sudo."
+  if [[ ${1:-} == --construida ]]; then
+    [[ $# -eq 3 ]] || fail "--construida la usa deploy/build-here.sh: corré ese."
+    [[ -z $CLONE_ENVIRONMENT ]] || fail "Preproducción solo acepta imágenes firmadas (RF-CF-25)."
+    built=("$2" "$3")
+    set --
+  fi
   installation_option "$@"
   set -- "${ARGS[@]}"
   [[ $# -le 1 ]] || fail "Uso: sudo $0 [--instalacion <nombre> <commit>]"
@@ -198,12 +242,16 @@ main() {
   chmod 700 "$STATE"
   exec 9>"$STATE/lock"
   flock -w 900 9 || fail "Hay otro despliegue en curso."
-  REPO=$(sed -n 's/^Image=\(.*\)@.*/\1/p' "$QUADLET")
-  [[ $REPO =~ ^ghcr\.io/[a-z0-9-]+/[a-z0-9._-]+$ ]] || fail "La línea Image= de $QUADLET no es una imagen de GHCR fijada por digest."
+  local commit digest running
+  running=$(sed -n 's/^Image=//p' "$QUADLET")
+  REPO=$(image_repo "$running") || fail "La línea Image= de $QUADLET no es una imagen de GHCR fijada por digest, ni una construida acá."
   # The socket's folder on the machine is the one the Quadlet mounts at /run/web (app.container).
   SOCKET=$(sed -n 's#^Volume=\(/run/[a-z0-9-]*\):/run/web$#\1#p' "$QUADLET")/http.sock
   [[ $SOCKET != /http.sock ]] || fail "$QUADLET no monta la carpeta del socket en /run/web: volvé a correr el instalador."
-  local commit digest
+  if [[ ${#built[@]} -gt 0 ]]; then
+    switch_to_built "${built[@]}"
+    return 0
+  fi
   if [[ $# -eq 1 ]]; then
     commit=$1
     [[ $commit =~ ^[0-9a-f]{40}$ ]] || fail "El commit va completo, con sus 40 caracteres."
@@ -219,8 +267,12 @@ main() {
     main_image
     commit=$TARGET_COMMIT digest=$TARGET_DIGEST
     # The same image that runs: a merge that changed no image file, or the machine starting.
-    if [[ $(sed -n 's/^Image=.*@//p' "$QUADLET") == "$digest" ]]; then
+    if [[ ${running#*@} == "$digest" ]]; then
       echo "Ya está desplegado $commit."
+      return 0
+    fi
+    if older_than_built "$running" "$commit"; then
+      echo "La última imagen de GitHub ($commit) es más vieja que la versión construida acá: sigue la que corre."
       return 0
     fi
     wait_for "" || true
@@ -228,7 +280,7 @@ main() {
   fi
   # Anyone who can push to the repository can push to GHCR and move a tag; only deploy.yml on main signs.
   signed "$REPO@$digest" "$commit"
-  switch_to "$commit" "$digest"
+  switch_to "$commit" "$REPO@$digest"
 }
 
 main "$@"

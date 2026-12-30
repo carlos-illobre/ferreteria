@@ -39,7 +39,7 @@ anonimizadas en los *issues* (ADR-0025).
      solo abren su usuario y Caddy (§3), y el aviso de despliegue es una conexión saliente.
    - Contenedor sin privilegios ni capacidades, usuario `node`, con topes (ADR-0032); su imagen no trae con qué
      instalar programas (npm, corepack, yarn, apk) y solo despliega firmada por `deploy.yml` en `main`
-     (ADR-0041 §6). Los scripts que corre root nunca escriben dentro de la carpeta del usuario de la aplicación
+     (ADR-0041 §6) o construida en el servidor por el administrador y anotada por root (ADR-0032 §11). Los scripts que corre root nunca escriben dentro de la carpeta del usuario de la aplicación
      (ADR-0032 §6).
    - **Acciones recomendadas al responsable** (no las hace el script): que el servicio de impresión (`cupsd`) deje de escuchar en
      todas las interfaces o se desactive, y desactivar los servicios que no se usan (`ModemManager`;
