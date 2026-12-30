@@ -114,6 +114,7 @@ describe("RF-TE-18: to the menu", () => {
 
   it("with the arrows and the cursor in a box, a letter is written in it", () => {
     byId("find").focus();
+    press("ArrowDown");
     press("ArrowLeft");
     expect(markedId()).toBe("tasks");
     expect(press("n").defaultPrevented).toBe(false);

@@ -61,6 +61,7 @@ export const ImportDetail = (): JSX.Element => {
             placeholder="Buscá un producto"
             inputProps={{ controls: "changes-table" }}
             data-shortcut="price-history.find"
+            data-main-box
             onInput={(query) => (history.query.value = query)}
           />
         </div>

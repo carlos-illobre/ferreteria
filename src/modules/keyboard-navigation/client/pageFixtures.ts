@@ -29,6 +29,14 @@ export const rowsHtml = `
     <ul><li id="one" data-mark>One</li><li id="two" data-mark>Two</li></ul>
     <button id="pay">Pay</button>
   </main>`;
+// A search box with what it found, and a form: a box, a quantity, a text of several lines and its button.
+export const formHtml = `
+  <input id="find" type="search" value="nails" />
+  <ul><li id="one" data-mark>One</li></ul>
+  <input id="price" value="100" />
+  <span data-steps><button>-</button><input id="many" value="3" /><button>+</button></span>
+  <textarea id="note">Two lines</textarea>
+  <button id="save">Save</button>`;
 
 // Where each control is drawn: the test's browser lays nothing out. The menu, a column at the left; the rest at its right, one
 // under the other; what is in a group ([data-tabs], [role=radiogroup], [data-line]) or in a row, side by side.

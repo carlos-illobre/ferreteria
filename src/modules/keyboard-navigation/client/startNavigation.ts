@@ -1,12 +1,14 @@
-// ADR-0058 §2: the arrows. They move the mark through the menu, the tabs and the rows while the text cursor stays in its
-// box (RF-TE-03); Enter opens what is marked, and nothing else (RF-TE-12); Esc takes the mark away (RF-TE-09). Whatever
+// ADR-0058 §2: the arrows. They move the mark through the menu, the tabs, the rows and the boxes, where the text cursor
+// goes only with Enter or Tab (RF-TE-03); Enter opens what is marked, and nothing else (RF-TE-12); Esc takes the mark away (RF-TE-09). Whatever
 // moves the cursor or writes takes it away too, so Enter is never of two things at once (RF-TE-11). A held key, or a barcode reader that types, presses nothing twice
 // (RF-TE-13, RF-TE-14), and with a window open Tab stays inside it (RF-TE-08).
 import { announceMarks, type Say } from "./announce";
-import { enterBox, hasOwnKeys, isKeyOfField, isLineBox } from "./boxes";
+import { hasOwnKeys, isBox, isKeyOfField } from "./boxes";
+import { enterMarked, isTabIn, leaveBox, markNext, writeInSearch } from "./cursor";
 import { keepMark } from "./keepMark";
+import { createMainBox } from "./mainBox";
 import { drawMarks } from "./markBox";
-import { isJustMarked, mark, marked, unmark } from "./marks";
+import { isJustMarked, marked, unmark } from "./marks";
 import { choose, createLetters, type Letters, type MenuLetters, watchMenu } from "./menuLetters";
 import { type More, moreNow } from "./moreOf";
 import { watchMoreRows } from "./moreRows";
@@ -31,25 +33,21 @@ export interface NavigationSetup {
 export interface Navigation {
   toMenu: () => void;
   openMore: () => void;
+  // A screen opens: the cursor goes to its main box ([data-main-box]).
+  toMainBox: () => void;
   stop: () => void;
   marked: () => HTMLElement | null;
 }
 
+type Handle = (event: KeyboardEvent) => void;
 const isArrow = (key: string): key is ArrowKey => /^Arrow(Up|Down|Left|Right)$/.test(key);
 const isPlain = (event: KeyboardEvent): boolean =>
   !(event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.isComposing);
 
-// A box takes the cursor itself, to write in it.
-const goTo = (next: HTMLElement): void => {
-  if (!next.matches("textarea") && !isLineBox(next)) return mark(next);
-  unmark();
-  enterBox(next);
-};
-
 // With something marked the arrow is the mark's, also at the edge: the page does not scroll.
 const move = (event: KeyboardEvent, next: HTMLElement | null, now: HTMLElement | null): void => {
   if (next ?? now) event.preventDefault();
-  if (next) goTo(next);
+  if (next) markNext(next);
 };
 const onArrow = (event: KeyboardEvent, key: ArrowKey): void => {
   const now = marked();
@@ -71,18 +69,21 @@ const onEscape = (event: KeyboardEvent, menu: MenuLetters): void => {
 
 const onKey = (event: KeyboardEvent, menu: MenuLetters): void => {
   const { key } = event;
-  keepTabInside(event);
+  if (!isTabIn(event)) keepTabInside(event);
   if (!isPlain(event)) return;
   if (isArrow(key)) onArrow(event, key);
   if (key === "Escape") onEscape(event, menu);
 };
 
 // After the page: a key someone already used is not the navigation's.
-const onLast = (event: KeyboardEvent, menu: MenuLetters): void => {
-  if (event.defaultPrevented) return;
-  if (hasOwnKeys(event.target)) leaveOwnKeys(event);
-  else onKey(event, menu);
-};
+const createLast =
+  (menu: MenuLetters): Handle =>
+  (event) => {
+    if (event.defaultPrevented) return;
+    if (hasOwnKeys(event.target)) return leaveOwnKeys(event);
+    writeInSearch(event);
+    onKey(event, menu);
+  };
 
 // Nobody else gets the key.
 const take = (event: KeyboardEvent): void => {
@@ -92,16 +93,18 @@ const take = (event: KeyboardEvent): void => {
 
 const isEnter = (event: KeyboardEvent): boolean => event.key === "Enter" && isPlain(event);
 
+const openOrEnter = (element: HTMLElement): void => {
+  if (!enterMarked(element)) choose(element);
+};
+
 // Before the page: the Enter of the mark reaches neither the box nor the button that has the cursor.
 // A reader's opens nothing, also with the cursor in a box.
 const onEnter = (event: KeyboardEvent, isGlued: boolean): void => {
   const element = isEnter(event) ? marked() : null;
   if (!element) return;
   take(event);
-  if (!(isGlued || isJustMarked())) choose(element);
+  if (!(isGlued || isJustMarked())) openOrEnter(element);
 };
-
-type Handle = (event: KeyboardEvent) => void;
 
 // Before the page: what presses nothing, the letters alone and the Enter of the mark.
 const createFirst = (letters: Letters, windows: Windows): { onDown: Handle; onUp: Handle } => {
@@ -124,7 +127,7 @@ const createFirst = (letters: Letters, windows: Windows): { onDown: Handle; onUp
 // RF-TE-11: the mark goes with a click, with what is written and when the cursor moves to something else.
 const unmarkOnMoves = (first: AddEventListenerOptions): void => {
   for (const moved of ["mousedown", "input"]) addEventListener(moved, () => unmark(), first);
-  addEventListener("focusin", ({ target }) => target !== marked() && unmark(), first);
+  addEventListener("focusin", ({ target }) => (isBox(target) || target !== marked()) && unmark(), first);
 };
 
 const openMore = (drawMore: NavigationSetup["drawMore"]): void => {
@@ -142,6 +145,7 @@ export const startNavigation = ({ isOn, say, onMenu, drawMore }: NavigationSetup
   const letters = createLetters();
   const windows = watchWindows(isOn);
   const menu = watchMenu(onMenu);
+  const mainBox = createMainBox(isOn);
   const stops = [
     drawMarks(),
     announceMarks(say),
@@ -150,15 +154,14 @@ export const startNavigation = ({ isOn, say, onMenu, drawMore }: NavigationSetup
     windows.stop,
     menu.stop,
     letters.stop,
+    mainBox.stop,
   ];
   const { onDown, onUp } = createFirst(letters, windows);
   addEventListener("keydown", whenOn(onDown), first);
   addEventListener("keyup", whenOn(onUp), first);
-  addEventListener(
-    "keydown",
-    whenOn((event) => onLast(event, menu)),
-    { signal },
-  );
+  // Before the document, where a page closes its windows.
+  document.documentElement.addEventListener("keydown", whenOn(leaveBox), { signal });
+  addEventListener("keydown", whenOn(createLast(menu)), { signal });
   unmarkOnMoves(first);
   addEventListener("mousedown", () => windows.setByKey(false), first);
   return {
@@ -170,5 +173,6 @@ export const startNavigation = ({ isOn, say, onMenu, drawMore }: NavigationSetup
     marked,
     toMenu: menu.toMenu,
     openMore: () => openMore(drawMore),
+    toMainBox: mainBox.enter,
   };
 };

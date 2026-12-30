@@ -41,14 +41,19 @@ const createScanGuard = (count: CountStore): ((event: KeyboardEvent) => boolean)
 const write = (count: CountStore, event: KeyboardEvent): void => {
   const key = keyOf(event);
   // Enter on a focused button is that button's.
-  if (event.key === "Enter" && !(event.target as Element).closest("button")) count.save();
-  else if (key) count.press(key);
+  if (event.key === "Enter" && !(event.target as Element).closest("button")) return count.save();
+  if (!key) return;
+  // Used: with something marked by the arrows, it does not go to the search box too (RF-TE-11).
+  event.preventDefault();
+  count.press(key);
 };
 
 const onKeyOf = (count: CountStore): ((event: KeyboardEvent) => void) => {
   const isScan = createScanGuard(count);
   return (event) => {
-    if (!isElsewhere(count, event) && !isScan(event)) write(count, event);
+    if (isElsewhere(count, event)) return;
+    if (isScan(event)) event.preventDefault();
+    else write(count, event);
   };
 };
 

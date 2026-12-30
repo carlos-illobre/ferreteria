@@ -27,6 +27,8 @@ export interface ProductFinderProps {
   isBuying?: boolean;
   // The data-shortcut of its box.
   shortcut?: string;
+  // The screen's main box: on the computer the cursor is in it when the screen opens (RF-TE-44).
+  isMain?: boolean;
   onPick: (product: Product) => void;
 }
 
@@ -96,6 +98,7 @@ const Field = ({ finder, props }: FieldProps): JSX.Element => (
         onKeyDown: finder.onKey,
       }}
       data-shortcut={props.shortcut}
+      data-main-box={props.isMain}
       onInput={finder.onInput}
     />
     {props.prep && <PrepBar prep={props.prep} />}

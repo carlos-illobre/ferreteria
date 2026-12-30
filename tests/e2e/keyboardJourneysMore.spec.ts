@@ -23,7 +23,8 @@ test("Clientes and Cliente: found by name, opened, and charged from its page", a
   await expect(page).toHaveURL(/\/customer\/./);
   await pressButton(page, "Editar los datos");
   await expect(page.getByRole("dialog").locator("input").first()).toBeFocused();
-  await press(page, "Escape");
+  // The first one takes the cursor out of its box.
+  await press(page, "Escape", "Escape");
   await expect(button(page, "Editar los datos")).toBeFocused();
 });
 
@@ -31,7 +32,7 @@ test("Costos fijos: a new one's window, with the cursor in its first box", async
   await goTo(page, { letter: "f", path: "/expenses" });
   await pressButton(page, "Anotar un costo fijo");
   await expect(page.getByRole("dialog").locator("input:focus")).toHaveCount(1);
-  await press(page, "Escape");
+  await press(page, "Escape", "Escape");
   await expect(button(page, "Anotar un costo fijo")).toBeFocused();
 });
 

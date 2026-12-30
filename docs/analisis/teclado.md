@@ -34,7 +34,6 @@ mano, la marca recorre los renglones y el menú sin sacar el cursor del buscador
 | Qué | Dónde está en la base |
 |---|---|
 | La marca aparte del cursor | `navigation/marks` |
-| ← y → salen de una caja solo desde las puntas del texto | `navigation/navigation` |
 | Alt + 0 y las letras solas en el menú | `navigation/navigation` |
 | La lista con su caja (`aria-controls`) | `navigation/boxes` |
 | Escribir una combinación siempre igual, por la tecla física; AltGr llega como Ctrl + Alt y no se confunde | `shortcuts/combo` |
@@ -49,6 +48,7 @@ mano, la marca recorre los renglones y el menú sin sacar el cursor del buscador
 | Con un renglón marcado y el cursor en un botón, **un solo Enter hace las dos cosas** (probado en Vender: abre el renglón y cobra) | Tab, un clic o escribir sacan la marca, y Enter es de uno solo | Cobraría sin querer |
 | Mantener Enter o un atajo repite (probado: cinco avisos, cinco clics) | Actúa una sola vez | Igual |
 | Nada frena el Enter de un lector de códigos sobre un botón | Regla de los 50 ms | Igual |
+| ← y → salen de una caja desde las puntas del texto | Con el cursor en una caja son siempre del texto; las flechas marcan la caja y el cursor entra con Enter o Tab | Decisión del responsable |
 | Tab sale de una ventana abierta | Da la vuelta adentro | Se tocaba lo de atrás sin verlo |
 | La marca es solo una clase CSS: un lector de pantalla no se entera | `aria-activedescendant` y una región de avisos | RF-TE-15 |
 | Enter en la caja principal, sin nada marcado, hace la acción principal | No hace nada | En Vender cobraría desde el buscador vacío |

@@ -29,13 +29,11 @@ const missed = async (page: Page): Promise<string[]> => {
   await page.evaluate(`${script}; window.zones = zones;`);
   return page.evaluate(() => {
     const { nextMark } = (window as unknown as { zones: { nextMark: NextMark } }).zones;
-    // With the mark there or, in a box, the cursor: what each arrow gets to.
+    // With the mark there: what each arrow gets to.
     const from = (one: HTMLElement | null): HTMLElement[] => {
       (document.activeElement as HTMLElement).blur();
       one?.scrollIntoView({ block: "nearest" });
-      const isBox = one?.matches("input:not([type=checkbox]), textarea") === true;
-      if (isBox) one.focus();
-      const next = ["Up", "Down", "Left", "Right"].map((way) => nextMark(`Arrow${way}`, isBox ? null : one));
+      const next = ["Up", "Down", "Left", "Right"].map((way) => nextMark(`Arrow${way}`, one));
       return next.filter((each) => each !== undefined);
     };
     const reached = new Set(from(null));

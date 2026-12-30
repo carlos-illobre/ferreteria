@@ -66,8 +66,9 @@ test("Historial: a product, and its page", async ({ page }) => {
   await press(page, "Enter");
   await expect(page).toHaveURL(/\/product\/./);
   await pressButton(page, "Editar ubicación y mínimo");
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await press(page, "Escape");
+  await expect(page.getByRole("dialog").locator("input:focus")).toHaveCount(1);
+  // The first one takes the cursor out of its box.
+  await press(page, "Escape", "Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(button(page, "Editar ubicación y mínimo")).toBeFocused();
 });

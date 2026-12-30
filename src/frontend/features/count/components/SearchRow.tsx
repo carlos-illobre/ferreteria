@@ -43,6 +43,7 @@ export const SearchRow = (): JSX.Element => {
           isLarge
           meta={uncounted}
           shortcut="count.find"
+          isMain
           onPick={(product) => count.open(product)}
         />
       </FindRow>

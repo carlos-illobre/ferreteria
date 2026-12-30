@@ -1,5 +1,6 @@
 // RF-TE-05: where each arrow takes the mark, by what is seen on the screen: ← and → along the line it is in, ↑ and ↓ to the
 // next line. Lines are taken in the order of the page, so every control has its way to it.
+import { search } from "./boxes";
 import { home } from "./marks";
 import {
   type ArrowKey,
@@ -79,7 +80,6 @@ const outward = (now: HTMLElement, key: ArrowKey): Next => {
   return (isSideways(key) ? toTheSide : toLine)(ahead, from, key);
 };
 
-const search = "[type=search], [role=combobox]";
 const sectionTab = (): Next => home(at.all("[data-tabs] [role=tab]").filter(isUsable));
 // The section's own tabs, those inside the screen, its rows, its search box, or the first
 // thing it has.
@@ -111,8 +111,15 @@ const inPage = (now: HTMLElement, key: ArrowKey): Next => {
   const next = inRow(now, key) ?? outward(now, key);
   return key === "ArrowLeft" ? throughSection(now, next) : next;
 };
+// ↓ from a search box, straight to what it found.
+const toFound = (now: HTMLElement, key: ArrowKey): Next => {
+  if (key !== "ArrowDown" || !now.matches(search)) return undefined;
+  const isAfter = (one: Element): boolean =>
+    Boolean(now.compareDocumentPosition(one) & Node.DOCUMENT_POSITION_FOLLOWING);
+  return at.firstIn(at.rows().filter(isAfter));
+};
 const from = (now: HTMLElement, key: ArrowKey): Next =>
-  inGroup(now, key) ?? (at.isInMenu(now) ? inMenu(key) : inPage(now, key));
+  toFound(now, key) ?? inGroup(now, key) ?? (at.isInMenu(now) ? inMenu(key) : inPage(now, key));
 
 // With nothing marked: ← and → to the tabs or the menu; ↑ and ↓ straight to the rows, what a search box found.
 const toTabs = (): Next => sectionTab() ?? at.menuHome();

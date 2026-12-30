@@ -18,8 +18,14 @@ export interface KeyboardDrawing {
   drawLetters: (letters: ShownLetter[]) => void;
 }
 
-// Only the computer's view starts it. Returns how to stop.
-export const startKeyboard = ({ drawMore, drawLetters }: KeyboardDrawing): (() => void) => {
+export interface Keyboard {
+  // RF-TE-44: a screen opens.
+  toMainBox: () => void;
+  stop: () => void;
+}
+
+// Only the computer's view starts it.
+export const startKeyboard = ({ drawMore, drawLetters }: KeyboardDrawing): Keyboard => {
   const navigation = startNavigation({
     isOn: () => true,
     // A button alone has no place among others.
@@ -29,10 +35,13 @@ export const startKeyboard = ({ drawMore, drawLetters }: KeyboardDrawing): (() =
   });
   const unfollow = followShortcuts();
   const leave = joinShortcuts(navigation, drawLetters);
-  return () => {
-    leave();
-    unfollow();
-    navigation.stop();
-    showLetters(false);
+  return {
+    toMainBox: navigation.toMainBox,
+    stop: () => {
+      leave();
+      unfollow();
+      navigation.stop();
+      showLetters(false);
+    },
   };
 };

@@ -10,7 +10,7 @@ RF-TE-01 a 19, 29 y 39 a 43; la parte B (atajos), RF-TE-20 a 28; los módulos, R
 ## Parte A — Las flechas
 
 ### Flujo principal — vender sin mouse
-1. El usuario abre Vender. Alt + B pone el cursor en el buscador. Escribe «tornillo», baja con ↓ por lo encontrado y
+1. El usuario abre Vender, con el cursor en el buscador. Escribe «tornillo», baja con ↓ por lo encontrado y
    elige con Enter. El cursor sigue en el buscador.
 2. Alt + N lleva el cursor a la cantidad de lo último que sumó. Escribe «12» y vuelve con Alt + B.
 3. Con ↓ y ↑ marca un renglón de la venta, sin sacar el cursor del buscador. Enter abre sus datos; Alt + X lo saca, con
@@ -33,9 +33,10 @@ RF-TE-01 a 19, 29 y 39 a 43; la parte B (atajos), RF-TE-20 a 28; los módulos, R
 
 ### Flujo — cambiar de pantalla
 1. Alt + 0 lleva la marca al menú, con las letras a la vista. V abre Vender; también sirven ↑, ↓ y Enter.
-2. En la sección nueva, el cursor va a su buscador, si tiene.
+2. En la pantalla nueva, el cursor está en su caja principal, si tiene (RF-TE-44).
 3. Alt + 1 a Alt + 6 abren las pestañas de la sección.
-- **Sin Alt + 0:** ↑ desde el buscador lleva a las pestañas de la sección, y ← desde la primera, al menú.
+- **Sin Alt + 0:** ← desde el buscador vacío lleva a las pestañas de la sección. Con algo escrito, Esc saca el cursor y
+  deja marcado el buscador; ↑ lleva a las pestañas de la sección, y ← desde la primera, al menú.
 - **Pestañas adentro de la pantalla** (los grupos de Parámetros, «Lo que debe / Pagos», los filtros): → desde el menú, o
   ↓ desde las de la sección, llega a ellas; ← y → pasan de una a otra y Enter abre la marcada.
 - **Esc en el menú:** la marca se va y el cursor vuelve a su caja.
@@ -47,9 +48,15 @@ RF-TE-01 a 19, 29 y 39 a 43; la parte B (atajos), RF-TE-20 a 28; los módulos, R
 - **Sus botones:** → pasa por ellos y ← vuelve al renglón.
 - **Con Tab:** se va por las cajas y los botones, también los del renglón; la marca se va.
 
+### Flujo — un formulario
+1. ↑ y ↓ marcan las cajas y los botones, sin que el cursor entre. Enter, o Tab, entra en la caja marcada, con su
+   contenido elegido.
+2. Adentro, las flechas recorren el texto. Tab pasa a lo siguiente; Esc saca el cursor y la marca queda en la caja.
+- **Escribe con una caja solo marcada:** va al buscador, si hay; si no, a ningún lado.
+
 ### Flujo — una ventana
 1. Al abrirse, el cursor entra. Tab da la vuelta adentro. Alt + P es su botón principal.
-2. Esc la cierra, y el cursor y la marca vuelven a donde estaban.
+2. Esc la cierra (con el cursor en una caja, el primero lo saca y el segundo la cierra), y el cursor y la marca vuelven a donde estaban.
 - **Pide confirmar:** el cursor empieza en el botón que no lo hace, y Alt + P lleva al que lo hace.
 - **Confirmar con la huella** (RF-US-29): la ventana del código es una ventana más; el celular confirma.
 
@@ -79,8 +86,8 @@ RF-TE-01 a 19, 29 y 39 a 43; la parte B (atajos), RF-TE-20 a 28; los módulos, R
 Nada de este caso (RF-TE-01).
 
 ## Reglas
-- El cursor queda en su caja; las flechas mueven la marca, que llega a todo lo que se toca y nunca va sola a cobrar,
-  borrar o sacar.
+- Las flechas mueven la marca, que llega a todo lo que se toca, también a las cajas, y nunca va sola a cobrar, borrar o
+  sacar. El cursor entra en una caja solo con Enter o Tab.
 - Una tecla hace una sola cosa, y una sola vez aunque quede apretada.
 - El servidor decide los permisos: el teclado no abre nada que el mouse no abra.
 

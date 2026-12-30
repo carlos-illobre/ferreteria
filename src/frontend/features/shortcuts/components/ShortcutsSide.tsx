@@ -13,8 +13,12 @@ const ShortcutsHelp = (): JSX.Element => (
       mismo que con un clic.
     </p>
     <p>
-      Podés cambiar cualquiera. Son tuyos: los encontrás en cualquier computadora donde entres, y no cambian
-      los de los demás.
+      Las <b>flechas</b> recorren todo, también las cajas de texto. Para escribir en una, apretá <b>Enter</b>{" "}
+      o <b>Tab</b>; adentro, las flechas recorren el texto. Con <b>Esc</b> salís.
+    </p>
+    <p>
+      Podés cambiar cualquier atajo. Son tuyos: los encontrás en cualquier computadora donde entres, y no
+      cambian los de los demás.
     </p>
   </Help>
 );
@@ -45,6 +49,7 @@ export const ShortcutsSide = (): JSX.Element => {
           class={styles.field}
           value={store.query.value}
           placeholder="Buscá una acción o una tecla"
+          data-main-box
           onInput={store.search}
         />
         <ShortcutsHelp />

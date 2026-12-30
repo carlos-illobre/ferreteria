@@ -71,7 +71,8 @@ const rememberBefore = (isKnown: () => boolean): { now: () => Before; stop: () =
     if (isKnown()) before.cursor = event.target as Element;
   };
   const stopMarks = onMark((now) => {
-    if (isKnown()) before.mark = now;
+    // Out of its box, the cursor is not there any more.
+    if (isKnown()) Object.assign(before, { cursor: document.activeElement, mark: now });
   });
   document.addEventListener("focusin", follow);
   return {

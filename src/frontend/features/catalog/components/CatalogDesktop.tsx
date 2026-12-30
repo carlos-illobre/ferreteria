@@ -35,6 +35,7 @@ const SearchRow = (): JSX.Element => {
         placeholder="Buscá por nombre, marca o código"
         inputProps={{ controls: "catalog-table" }}
         data-shortcut="catalog.find"
+        data-main-box
         onInput={(query) => (catalog.query.value = query)}
       />
     </FindRow>

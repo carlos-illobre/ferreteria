@@ -92,6 +92,7 @@ export const SheetFind = ({ sheet }: { sheet: Sheet }): JSX.Element => {
         <SearchField
           value={search.query.value}
           placeholder="Buscá en la planilla"
+          data-main-box
           inputRef={field}
           inputProps={{ onKeyDown, controls: sheetGridId }}
           onInput={search.find}

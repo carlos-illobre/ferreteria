@@ -40,9 +40,10 @@ const mounted = async (count: CountStore | null, isPhone = false): Promise<() =>
   return () => render(null, page);
 };
 
+const preventDefault = vi.fn();
 const press = (key: string, on: string | null = null, modifiers: Partial<KeyboardEvent> = {}): void => {
   const target = { closest: (selector: string) => (on !== null && selector.includes(on) ? {} : null) };
-  const event = { key, target, ctrlKey: false, metaKey: false, altKey: false, ...modifiers };
+  const event = { key, target, ctrlKey: false, metaKey: false, altKey: false, preventDefault, ...modifiers };
   for (const listener of listeners) listener(event as unknown as KeyboardEvent);
 };
 
@@ -53,6 +54,17 @@ describe("the computer's keys (RNF-08)", () => {
     await mounted(store);
     ["8", "4", ".", "5", "x", "Backspace", ","].forEach((key) => press(key));
     expect(store.typed.value).toBe("84,");
+  });
+
+  it("RF-TE-11: a key that writes the count is used, so the search box does not take it; a letter is not", async () => {
+    const store = await loaded();
+    store.open(found(store, "p7"));
+    await mounted(store);
+    preventDefault.mockClear();
+    press("x");
+    expect(preventDefault).not.toHaveBeenCalled();
+    press("8");
+    expect(preventDefault).toHaveBeenCalledOnce();
   });
 
   it("RNF-08: Enter saves the count; on a button it is that button's", async () => {

@@ -44,6 +44,7 @@ export const OrderFind = (): JSX.Element => {
         isLarge={!isPhone}
         meta={(product) => <PriceOf product={product} />}
         shortcut="order.find"
+        isMain
         isBuying
         onPick={order.add}
       />
