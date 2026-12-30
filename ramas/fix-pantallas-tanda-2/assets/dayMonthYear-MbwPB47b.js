@@ -1,0 +1,1 @@
+import{si as e}from"./index-Dkb5UT42.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
