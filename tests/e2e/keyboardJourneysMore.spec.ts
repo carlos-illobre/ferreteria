@@ -110,10 +110,10 @@ test("Actividad: «Ver más antiguas» takes the mark to the first of the older 
   await button(page, "Ver más antiguas").waitFor();
   const before = await rows.count();
   await pressButton(page, "Ver más antiguas");
-  await expect(marked(page)).toHaveCount(1);
-  expect(await rows.evaluateAll((all) => all.findIndex((one) => one.hasAttribute("data-marked")))).toBe(
-    before,
-  );
+  // Until they come, the mark is still on the button.
+  const markedAt = (): Promise<number> =>
+    rows.evaluateAll((all) => all.findIndex((one) => one.hasAttribute("data-marked")));
+  await expect.poll(markedAt).toBe(before);
   await press(page, "Enter");
   await expect(marked(page)).toHaveCount(1);
 });
