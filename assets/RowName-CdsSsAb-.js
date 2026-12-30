@@ -1,0 +1,1 @@
+import{xi as e,yr as t}from"./index-UbJAFGCT.js";var n={name:`_name_1dn7s_3`},r=({children:r,class:i=``})=>e(`button`,{type:`button`,class:`${t.row} ${n.name} ${i}`,"data-mark-main":!0,children:r});export{r as t};
