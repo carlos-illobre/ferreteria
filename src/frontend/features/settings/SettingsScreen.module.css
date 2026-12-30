@@ -8,13 +8,18 @@
     min-height: 0;
   }
   /* Each column's cards enter one after the other (ui-kit/client/ui Stack isStaggered). */
-  .col {
-    grid-template-rows: auto minmax(0, 1fr);
+  /* However many cards a column has, each keeps its own height and the last one fills what is left. */
+  .col.col {
+    display: flex;
+    flex-direction: column;
     min-height: 0;
     overflow: auto;
   }
-  .col > :only-child {
-    grid-row: 1 / -1;
+  .col > * {
+    flex: none;
+  }
+  .col > :last-child {
+    flex: 1 0 auto;
   }
   @media (max-width: 899px) {
     .cfg {

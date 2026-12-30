@@ -1,12 +1,14 @@
 @layer components {
   .facts {
     display: grid;
-    /* S5 UI-4: a value with a long word breaks instead of widening the card. */
-    grid-template-columns: max-content minmax(0, 1fr);
+    /* S5 UI-4: a value with a long word breaks instead of widening the card; a long name breaks too, and leaves its value room. */
+    grid-template-columns: fit-content(60%) minmax(0, 1fr);
     gap: 8px var(--s5);
     margin: 0;
   }
   .facts dt {
+    min-width: 0;
+    overflow-wrap: anywhere;
     color: var(--text-2);
     font-size: 14px;
     font-weight: 600;
