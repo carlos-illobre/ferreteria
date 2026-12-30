@@ -35,17 +35,24 @@ const saleOf = ({ id, doneAt, data }: Operation): KeptSale => {
 };
 
 const now = signal(nothing);
+// Each time it is asked, or whoever was in leaves: only the last one is shown, however late the ones before answer.
+let asked = 0;
 
 export const keptHere = {
   now,
   // Whoever was in left: nothing of theirs stays in sight.
-  forget: (): void => void (now.value = nothing),
+  forget: (): void => {
+    asked += 1;
+    now.value = nothing;
+  },
   // It never fails: without the device's database nothing was kept.
   refresh: async (): Promise<KeptHere> => {
+    const turn = (asked += 1);
     const waiting = await offlineKit()
       .then(({ queue }) => queue.waiting())
       .catch(() => null);
-    now.value = waiting ? { ...waiting, sales: waiting.mine.map(saleOf).reverse() } : nothing;
-    return now.peek();
+    const kept = waiting ? { ...waiting, sales: waiting.mine.map(saleOf).reverse() } : nothing;
+    if (turn === asked) now.value = kept;
+    return kept;
   },
 };

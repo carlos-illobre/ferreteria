@@ -112,7 +112,7 @@ Solo `removeUser.ts` le borra filas. Se borra en su propia tarjeta (§7).
      sesión, el límite de intentos fallidos por IP y de códigos vivos por red, y salir.
    - **Errores:** cada operación lanza `SigninError` con los mismos estados y códigos de hoy (`session_expired`,
      `account_removed`, `fingerprint_rejected`, `no_fingerprint`, `fresh_sign_in_needed`, `phone_only`,
-     `code_expired`, `code_of_other_account`, `account_not_authorized`, `too_many_codes`, `too_many_attempts`, `google_not_configured`, `invalid_device`). La aplicación
+     `code_expired`, `code_of_other_account`, `phone_of_other_account`, `account_not_authorized`, `too_many_codes`, `too_many_attempts`, `google_not_configured`, `invalid_device`). La aplicación
      lo responde como `{ code, message }` en `answerError.ts`, como a `AccessError`.
    - **Anomalías (ADR-0052 §6):** como pasan por `answerError`, la aplicación decide qué códigos de rechazo abren
      `suspiciousRequest`; el módulo no sabe nada de Anomalías. En Ferrebress ninguno del ingreso: una huella

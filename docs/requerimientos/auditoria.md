@@ -42,7 +42,7 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
   nombres de entonces; si pedía confirmar (RF-US-29), cómo se confirmó (la huella, o la huella del celular para una compu) y a qué hora. Lo que puede
   cualquiera que entra (RF-US-22) dice «Lo puede hacer cualquiera que entra».
 - **RF-AU-09** `[SI]` **El ingreso y la salida** son acciones: quedan con quién, cuándo, dónde y cómo entró (huella,
-  Google o el QR; la huella que hace entrar a la vez al celular y a una compu lo dice). Una cuenta no autorizada que intenta entrar no se registra en ningún lado.
+  Google o el QR; la huella que hace entrar a la vez al celular y a una compu lo dice; la que conecta un celular a una compu ya abierta, RF-US-06, también). Una cuenta no autorizada que intenta entrar no se registra en ningún lado.
 
 ## Lo que no se hizo
 
@@ -118,7 +118,7 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
     entonces y, si cambió, «(hoy: …)»), **Cuándo, Dónde, Por qué**;
   - «Revisar el registro» (RF-AU-13): «El registro está completo: se revisaron 12.345 entradas desde el 3 de enero.» o
     «Alguien cambió el registro por fuera de la aplicación: la entrada del 5 de marzo a las 10:02 no coincide.»;
-  - cuánto se guarda se cambia en la pestaña «General» (P-16).
+  - cuánto se guarda se cambia en Parámetros (P-16).
 
 ## Para quien construye
 

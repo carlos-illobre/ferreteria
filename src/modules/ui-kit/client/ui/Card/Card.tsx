@@ -1,5 +1,6 @@
 // A card: a side card of a desktop screen, a card with its own head, or a phone card (with CardBody).
 import type { ComponentChildren, JSX } from "preact";
+import { MoreBelow } from "../MoreBelow/MoreBelow";
 import styles from "./Card.module.css";
 
 export interface CardProps {
@@ -72,10 +73,13 @@ export const Card = (props: CardProps): JSX.Element => {
   const Tag = props.tag ?? "div";
   const style = props.delay ? { animationDelay: `${props.delay}ms` } : undefined;
   return (
-    <Tag class={classOf(props)} style={style}>
-      <Head {...props} />
-      {props.children}
-      <Foot {...props} />
-    </Tag>
+    <>
+      <Tag class={classOf(props)} style={style}>
+        <Head {...props} />
+        {props.children}
+        <Foot {...props} />
+      </Tag>
+      {props.isScroll && <MoreBelow />}
+    </>
   );
 };

@@ -92,7 +92,7 @@ test("RF-US-02 RF-US-33: en un celular sin huella, manda a Google y no gasta el 
 const takeAway = async (browser: Browser, email: string): Promise<void> => {
   const { baseURL } = test.info().project.use;
   const page = await (await browser.newContext({ baseURL: String(baseURL) })).newPage();
-  await signedIn(page, "/admin", e2eToken);
+  await signedIn(page, "/users", e2eToken);
   const headers = { "Idempotency-Key": crypto.randomUUID(), "X-Api-Version": "1", Origin: String(baseURL) };
   const response = await page.request.post("/api/admin/removeUser", { data: { email }, headers });
   expect(response.status()).toBe(200);

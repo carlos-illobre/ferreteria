@@ -1,6 +1,7 @@
 // CU-14 RF-CC-01..07 ADR-0026: Clientes and Cliente against the backend (ADR-0028); mocks/api.ts has the same
 // exports. A logo goes up first, shrunk to WebP; the customer then names it.
 import { http } from "@lib/http/http";
+import { dataImage } from "@lib/image/dataImage";
 import { imageSizes } from "@lib/image/imageSizes";
 import { shrinkImage } from "@lib/image/shrinkImage";
 import type {
@@ -23,8 +24,9 @@ export const getCustomerData = (id: string): Promise<CustomerData | null> =>
 // «Deshacer» brings back a logo whose file was deleted (the same content keeps its name).
 const logoFileOf = async (logoUrl: string | null): Promise<string | null> => {
   if (logoUrl === null) return null;
-  const image = await (await fetch(logoUrl)).blob();
-  const logo = logoUrl.startsWith("data:") ? await shrinkImage(image, imageSizes.logo) : image;
+  const logo = logoUrl.startsWith("data:")
+    ? await shrinkImage(dataImage(logoUrl), imageSizes.logo)
+    : await (await fetch(logoUrl)).blob();
   return (await http.upload<{ file: string }>("/api/customers/logo", logo)).file;
 };
 

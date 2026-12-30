@@ -15,7 +15,9 @@ export type SignInProblem =
   | "confirm"
   | "denied"
   | "otherAccount"
-  | "confirmComputer";
+  | "confirmComputer"
+  | "connect"
+  | "phoneInUse";
 
 const notices: Record<SignInProblem, Omit<ToastItem, "id">> = {
   failed: { text: "No se pudo entrar con Google. Probá de nuevo.", icon: "circle-x" },
@@ -46,6 +48,12 @@ const notices: Record<SignInProblem, Omit<ToastItem, "id">> = {
     icon: "circle-alert",
   },
   confirmComputer: { text: "No se pudo confirmar el cambio de la compu. Probá de nuevo.", icon: "shield-x" },
+  // RF-US-06: the phone read the code that connects it.
+  connect: { text: "No se pudo conectar el celular. Probá de nuevo.", icon: "smartphone" },
+  phoneInUse: {
+    text: "En este celular está otra persona. Para conectarlo, tiene que salir y entrar vos.",
+    icon: "circle-alert",
+  },
 };
 
 export const signInNotice = (problem: SignInProblem): void => {

@@ -1,8 +1,8 @@
 // CU-06 RF-VE-01 RF-VE-02 RF-VE-10 RF-IN-11 RF-LP-17 RF-US-22
 import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Button, Pill, RowName, TableCell, TableRow, Thumb } from "@modules/ui-kit/client/ui/index";
-import { canDo } from "@domain/Access/canDo";
+import { Pill, RowName, TableCell, TableRow, Thumb } from "@modules/ui-kit/client/ui/index";
+import { BarcodeButton } from "@domain/BarcodeButton/BarcodeButton";
 import { MarkedName } from "@domain/ProductFinder/MarkedName";
 import { photoTap } from "@domain/ProductPhoto/photoTap";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
@@ -28,19 +28,7 @@ const PhotoCol = ({ product }: { product: Product }): JSX.Element => {
   return (
     <span class={styles.photoCol}>
       <Thumb src={thumbOf(product)} {...tap} data-more={tap.tip} />
-      {canDo("products.edit") && (
-        <Button
-          variant="plain"
-          size="sm"
-          isIcon
-          icon="barcode"
-          data-more
-          class={styles.barcode}
-          label="Actualizar el código de barras"
-          tip="Actualizar el código de barras"
-          onClick={() => (catalog.barcodeId.value = product.id)}
-        />
-      )}
+      <BarcodeButton product={product} onClick={() => (catalog.barcodeId.value = product.id)} />
     </span>
   );
 };

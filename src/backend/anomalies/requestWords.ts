@@ -52,7 +52,5 @@ const routeWords = (where: string): string | undefined => {
   return method === "GET" || feature === "login" ? screens[feature] : requestActions[path];
 };
 
-const workWords = (where: string): string | undefined => works[where.replace(/:.*$/, "")];
-
 export const requestWords = (where: string): string =>
-  routeWords(where) ?? workWords(where) ?? "hacer un pedido a la aplicación";
+  routeWords(where) ?? works[where.replace(/:.*$/, "")] ?? "hacer un pedido a la aplicación";

@@ -4,6 +4,7 @@ import type { OverlayFormProps } from "./overlayProps";
 import { OverlayHead } from "./OverlayHead";
 import { useEnter } from "./useEnter";
 import { useOverlayLayer } from "./useOverlayLayer";
+import { MoreBelow } from "../MoreBelow/MoreBelow";
 import styles from "./Sheet.module.css";
 
 const useSheet = (
@@ -20,13 +21,12 @@ const useSheet = (
 
 export const Sheet = ({
   title,
-  subtitle,
-  icon,
   children,
   foot,
   closeLabel = "Cerrar",
   onClose,
   onOutside,
+  ...head
 }: OverlayFormProps): JSX.Element => {
   const { state, ref, backdrop } = useSheet(onClose);
   return createPortal(
@@ -43,14 +43,15 @@ export const Sheet = ({
         {title !== undefined && (
           <OverlayHead
             title={title}
-            subtitle={subtitle}
-            icon={icon}
+            subtitle={head.subtitle}
+            icon={head.icon}
             closeLabel={closeLabel}
             isSheet
             onClose={onClose}
           />
         )}
         <div class={styles.body}>{children}</div>
+        <MoreBelow />
         {foot && <div class={styles.foot}>{foot}</div>}
       </section>
     </>,

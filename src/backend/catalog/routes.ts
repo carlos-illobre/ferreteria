@@ -12,12 +12,14 @@ import { catalogReaders } from "@shared/catalog/catalogReaders";
 import {
   askPhoneScanSchema,
   forwardScanSchema,
+  removeBarcodeSchema,
   saveBarcodeSchema,
   savePhotoSchema,
 } from "@shared/catalog/schemas";
 import { catalogChanges } from "./catalogChanges";
 import { catalogScreen } from "./catalogScreen";
 import { fullCatalog } from "./fullCatalog";
+import { removeBarcode } from "./removeBarcode";
 import { saveBarcode } from "./saveBarcode";
 import { saveProductPhoto } from "./saveProductPhoto";
 
@@ -30,6 +32,12 @@ export const routes = new Hono<AppEnv>()
     allow("products.edit"),
     audit("catalog.barcodeSaved", { edits: ["product_barcode"] }),
     async (c) => c.json(await saveBarcode(c, await validBody(c, saveBarcodeSchema))),
+  )
+  .post(
+    "/removeBarcode",
+    allow("products.edit"),
+    audit("catalog.barcodeRemoved", { edits: ["product_barcode"] }),
+    async (c) => c.json(await removeBarcode(c, await validBody(c, removeBarcodeSchema))),
   )
   // ADR-0026 §1: the photo and its thumbnail, each already shrunk to WebP on the device.
   .post("/photo", allow("products.edit"), async (c) => c.json({ file: await saveFile(c, ["webp"]) }))

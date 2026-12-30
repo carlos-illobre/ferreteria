@@ -101,6 +101,13 @@ export const saveComputerCode = async (): Promise<ComputerQr> => {
   return { ...(await qrPath(computerLink.of(code))), secret, seconds };
 };
 
+// RF-US-06 on a computer already in: a code that only connects a phone, drawn as its QR; its steps come through
+// waitComputerCode. It never lets a computer in.
+export const saveConnectCode = async (): Promise<ComputerQr> => {
+  const { code, secret, seconds } = await http.post<ComputerCode>("/api/login/connect/code", {});
+  return { ...(await qrPath(computerLink.of(code))), secret, seconds };
+};
+
 // ADR-0030 §4: the computer's own channel, without session: the step of its code after the one it knows, once it
 // happens. A plain fetch: a wait is no save to measure (time.save), and the computer drops it when the code changes.
 export const waitComputerCode = async (
@@ -140,11 +147,12 @@ export const saveCodeRead = (code: string): Promise<CodeRead> =>
 // is in here has no fingerprint registered. With nobody in, the options name no passkey: this phone's own, if it is
 // known (passkeyId), so the fingerprint is asked at once and not which account. Answers which passkey it was, and
 // whether this phone is in as whoever put it (never by a code to confirm).
-// What the code is for goes in the address: the server refuses a code of the other purpose (RF-US-29), so the phone
+// What the code is for goes in the address: the server refuses a code of another purpose (RF-US-29), so the phone
 // never approves anything but what it showed.
 const approvals: Record<CodePurpose, string> = {
   enter: "/api/login/qr/approve",
   confirm: "/api/login/qr/confirm",
+  connect: "/api/login/qr/connect",
 };
 export interface CodeApproved {
   passkeyId: string;

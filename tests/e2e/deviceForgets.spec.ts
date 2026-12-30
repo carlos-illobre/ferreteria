@@ -38,7 +38,7 @@ const rowOf = (page: Page, email: string): ReturnType<Page["locator"]> =>
 
 // The first invented user gives or takes a role from the account without roles, in Administración.
 const switchRole = async (page: Page, role: RegExp, path: string): Promise<void> => {
-  await page.goto("/admin");
+  await page.goto("/users");
   await rowOf(page, e2eNoRolesEmail).getByRole("button", { name: "Cambiar los roles" }).click();
   await page.getByRole("checkbox", { name: role }).click();
   const isSaved = answered(page, path);
@@ -50,7 +50,7 @@ test("S1 UI-1 RNF-29: a quien le quitan el rol se le borra el catálogo del disp
   page,
   browser,
 }) => {
-  await signedIn(page, "/admin");
+  await signedIn(page, "/users");
   await switchRole(page, /^\s*Mostrador/, "/api/admin/giveRole");
   const other = await newPage(browser);
   await signedIn(other, "/catalog", e2eNoRolesToken);
@@ -103,13 +103,13 @@ test("S1 UI-1 RNF-29 RNF-13: la misma cuenta vuelve a entrar con su catálogo; o
   await phone.context().close();
 });
 
-const roleName = "Parámetros y correos de prueba";
+const roleName = "Correos y roles de prueba";
 
 const makeRole = async (page: Page): Promise<void> => {
   await page.goto("/roles");
   await page.getByRole("button", { name: "Nuevo rol" }).click();
   await page.getByLabel("Nombre", { exact: true }).fill(roleName);
-  await page.getByRole("checkbox", { name: /^\s*Parámetros/ }).click();
+  await page.getByRole("checkbox", { name: /^\s*Dar roles/ }).click();
   await page.getByRole("checkbox", { name: /^\s*Autorizar correos/ }).click();
   const isCreated = answered(page, "/api/roles/save");
   await page.getByRole("button", { name: "Crear el rol" }).click();
@@ -121,9 +121,9 @@ const openRole = async (page: Page): Promise<void> => {
   await page.getByRole("button", { name: new RegExp(`^${roleName}`) }).click();
 };
 
-const takeEmails = async (page: Page): Promise<void> => {
+const takePermission = async (page: Page, name: RegExp): Promise<void> => {
   await openRole(page);
-  await page.getByRole("checkbox", { name: /^\s*Autorizar correos/ }).click();
+  await page.getByRole("checkbox", { name }).click();
   const isSaved = answered(page, "/api/roles/save");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await isSaved;
@@ -146,15 +146,18 @@ test("S1 UI-2 RF-US-24: un permiso que le quitan con la pantalla abierta se va d
   await makeRole(page);
   await switchRole(page, new RegExp(`^\\s*${roleName}`), "/api/admin/giveRole");
   const other = await newPage(browser);
-  await signedIn(other, "/admin", e2eNoRolesToken);
+  await signedIn(other, "/users", e2eNoRolesToken);
   await expect(other.getByText("Quién puede entrar")).toBeVisible();
   await expect(other.getByText("usuario2@ejemplo.com")).toBeVisible();
   const reloaded = answered(other, "/api/admin/admin");
-  await takeEmails(page);
+  await takePermission(page, /^\s*Dar roles/);
   await reloaded;
+  await expect(other.getByRole("button", { name: "Cambiar los roles" })).toHaveCount(0);
+  await expect(other.getByPlaceholder("correo")).toBeVisible();
+  await takePermission(page, /^\s*Autorizar correos/);
   await expect(other.getByText("Quién puede entrar")).toHaveCount(0);
   await expect(other.getByText("usuario2@ejemplo.com")).toHaveCount(0);
-  await expect(other.getByText("Parámetros", { exact: true })).toBeVisible();
+  await expect(other.getByText("No tenés permiso para ver esta pantalla.")).toBeVisible();
   await deleteRole(page);
   await other.context().close();
 });

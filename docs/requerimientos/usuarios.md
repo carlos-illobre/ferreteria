@@ -27,6 +27,11 @@
   7 días, y en el MVP **no se bloquea** por inactividad. Al volver a abrir Chrome se entra otra vez con el QR.
 - **RF-US-06** `[OK]` El celular logueado con el mismo usuario funciona como **lector de códigos de
   barras de la pantalla abierta en la laptop** (venta, conteo, pedidos), sin ningún paso de vinculación.
+  Si no hay ninguno conectado, la ventana «Escanear» de la laptop lo dice y ofrece **«Conectar el celular»**: muestra
+  un QR de un solo uso, propio de esto, que se lee con el celular y pide su huella. **Ese código solo hace entrar al
+  celular, a nombre de quien pone la huella; nunca a una laptop**, y el celular lo dice antes. Cuando el celular entra con
+  la misma cuenta, la ventana sigue sola y se escanea con él. La laptop sigue con la sesión que tenía; un celular de otra
+  cuenta no se conecta, y uno donde ya está otra persona lo dice y no cambia de cuenta.
 - **RF-US-07** `[OK]` La primera pantalla al entrar es **Vender**, porque es la tarea más importante; quien no
   tiene el permiso «Vender» entra a la primera pantalla que puede abrir, en el orden del menú (RF-US-22). En la
   compu, abrir la dirección del sistema (el ingreso) con la sesión abierta lleva directo a esa pantalla.
@@ -122,7 +127,7 @@
   SuperAdministrador; si ninguna cuenta activa tiene Administrador, también ese. No le quita nada a nadie y nunca le
   da un rol fijo a otra cuenta: sin el ajuste, si nadie tiene SuperAdministrador, el servidor lo registra como error.
   Cuando le da un rol fijo a una cuenta que no lo tenía, el registro del servidor dice qué cuenta (sin el correo) y
-  cada SuperAdministrador ve en Administración, arriba de «Quién puede entrar», un aviso por permiso sin el correo
+  cada SuperAdministrador ve en Usuarios, arriba de «Quién puede entrar», un aviso por permiso sin el correo
   («Al arrancar, el sistema le dio SuperAdministrador a la cuenta que se eligió al instalar Ferrebress. Si no
   lo esperabas, revisá esta lista.»), con la fecha, durante unos días (7 al empezar; ADR-0047 §9). Al actualizar un sistema que ya tenía
   correos, los demás quedan sin roles. Un correo nuevo se autoriza sin roles.

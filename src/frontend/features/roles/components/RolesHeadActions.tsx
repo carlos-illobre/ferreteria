@@ -26,7 +26,7 @@ export const RolesHeadActions = (): JSX.Element | null => {
           <p>
             Un <b>rol</b> es un grupo de permisos con un nombre, por ejemplo «Mostrador». Cada persona hace lo
             que permiten sus roles; se los das al abrir el rol, en <b>Quiénes lo tienen</b>, o en
-            <b>Administración</b>, pestaña <b>General</b>.
+            <b>Administración</b>, pestaña <b>Usuarios</b>.
           </p>
           <p>Al marcar un permiso se marcan solos los que necesita.</p>
           <p>

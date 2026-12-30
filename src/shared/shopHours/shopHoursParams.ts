@@ -10,10 +10,10 @@ const closesId = (day: number): string => `shopCloses${day}`;
 
 export const shopHoursParamIds = days.flatMap((day) => [opensId(day), closesId(day)]);
 
-// Each param id with its value in minutes.
-export const shopHoursParams = (hours: ShopHours): Record<string, number> =>
+// Each param id of those days (all of them, if not said) with its value in minutes.
+export const shopHoursParams = (hours: ShopHours, of: readonly number[] = days): Record<string, number> =>
   Object.fromEntries(
-    days.flatMap((day) => [
+    of.flatMap((day) => [
       [opensId(day), hours[day]?.opens ?? 0],
       [closesId(day), hours[day]?.closes ?? 0],
     ]),

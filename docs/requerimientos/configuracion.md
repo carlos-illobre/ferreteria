@@ -5,7 +5,8 @@
   `[OK]` Elegir la **paleta de colores**. El modo claro u oscuro se cambia con el sol y la luna de la
   cabecera y también es una preferencia. `[OK]` Las preferencias (animaciones, paleta y modo) se guardan **por usuario**, en el servidor: son las mismas en la
   laptop y en el celular.
-- **RF-CF-02** `[SI]` **Administración**: parámetros que afectan a todos los usuarios.
+- **RF-CF-02** `[SI]` **Administración**: parámetros que afectan a todos los usuarios, en sus pestañas Parámetros, Horario del
+  local y Usuarios.
 - **RF-CF-03** `[SI]` **Ningún valor fijo en el código:** todo número del negocio que afecta a la aplicación
   (precios, porcentajes, umbrales, uso de IA, horarios y frecuencias…) se modifica desde Administración, dentro de su
   mínimo y su máximo. `[SI]` Los números de seguridad no se modifican desde Administración (RF-CF-17), y lo que vive

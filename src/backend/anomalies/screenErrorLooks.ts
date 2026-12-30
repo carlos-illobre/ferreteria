@@ -80,7 +80,7 @@ const reportFlood: Look = ({ who, times, on }) => {
       kind: "security",
       title: "Demasiados reportes de errores desde una cuenta",
       what: `${who} · ${times} de más ${on}`,
-      ...{ alt: "Ver las cuentas", origin: "/admin" },
+      ...{ alt: "Ver las cuentas", origin: "/users" },
     },
     {
       type: "facts",

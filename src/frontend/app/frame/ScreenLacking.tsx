@@ -1,10 +1,12 @@
 // RF-US-22 RF-US-23 RF-US-24 RF-US-28
 import type { ComponentChildren, JSX } from "preact";
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { useLocation } from "preact-iso";
 import { Empty, Icon, LoadFailed, useScreenTitle } from "@modules/ui-kit/client/ui/index";
 import { environment } from "../environment";
 import { findScreen } from "../findScreen";
+import { movedScreen } from "../movedScreen";
+import { routePath } from "../routePath";
 import { screens } from "../screens";
 import { session } from "../session";
 import type { Lacking } from "./frameAlerts";
@@ -83,6 +85,20 @@ const UnknownInstallation = (): JSX.Element => {
   );
 };
 
+// An address of before, whose part the person may see is a screen of its own now.
+const Moved = ({ path }: { path: string }): null => {
+  const { route } = useLocation();
+  useEffect(() => route(routePath(path), true), [path]);
+  return null;
+};
+
+// What it lacks; an address of before goes where its part is now.
+const Lacks = ({ screenId, lacking }: { screenId: string; lacking: Lacking }): JSX.Element => {
+  if (lacking.kind === "noRoles") return <NoRoles people={lacking.people} />;
+  const path = movedScreen(screenId);
+  return path ? <Moved path={path} /> : <NoPermission lacking={lacking} />;
+};
+
 export interface ScreenLackingProps {
   screenId: string;
   children: ComponentChildren;
@@ -99,6 +115,5 @@ export const ScreenLacking = ({ screenId, children }: ScreenLackingProps): JSX.E
   const lacking = useLacking(entryOf(screenId));
   if (!session.isSettled) return null;
   if (environment.band.value === null) return <UnknownInstallation />;
-  if (!lacking) return <>{children}</>;
-  return lacking.kind === "screen" ? <NoPermission lacking={lacking} /> : <NoRoles people={lacking.people} />;
+  return lacking ? <Lacks screenId={screenId} lacking={lacking} /> : <>{children}</>;
 };

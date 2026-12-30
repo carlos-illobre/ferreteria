@@ -1,4 +1,4 @@
-// CU-20 RF-GE-13 RF-CF-08 RF-CF-12 RF-CF-13 ADR-0048 §3: the part «Copias de seguridad» of Administración (P-16), only with
+// CU-20 RF-GE-13 RF-CF-08 RF-CF-12 RF-CF-13 ADR-0048 §3: the part «Copias de seguridad» of Parámetros (P-16), only with
 // backups.manage: a card with the connection, the last and next copy and how many notices there are, and the whole
 // part, its notices on top, at the side (computer) or as a page (phone).
 import type { JSX } from "preact";

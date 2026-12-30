@@ -1,0 +1,59 @@
+/* «There is more below»: a soft fade on the bottom edge of a box that scrolls, with a small arrow. */
+@layer components {
+  .hint {
+    position: absolute;
+    z-index: 2;
+    left: anchor(left, 0);
+    right: calc(anchor(right, 0) + var(--bar, 0px));
+    bottom: anchor(bottom, 0);
+    height: 48px;
+    display: grid;
+    place-items: end center;
+    padding-bottom: 6px;
+    background: linear-gradient(to top, var(--more-from), transparent);
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity var(--time) var(--ease),
+      visibility var(--time);
+    --more-from: var(--surface);
+  }
+  .isPage {
+    --more-from: var(--background);
+  }
+  .hint.isShown {
+    visibility: visible;
+    opacity: 1;
+  }
+  .arrow {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-round);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--brand);
+    box-shadow: var(--shadow-1);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  /* A finger's size on the phone. */
+  @media (max-width: 899px) {
+    .arrow::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hint {
+      transition: none;
+    }
+  }
+  :global(html[data-motion="off"]) .hint {
+    transition: none;
+  }
+}

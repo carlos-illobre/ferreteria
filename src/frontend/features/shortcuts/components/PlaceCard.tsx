@@ -1,6 +1,6 @@
 // CU-24 RF-TE-26 (P-25): the actions of the open screen, each with its key.
 import type { JSX } from "preact";
-import { Card, Empty } from "@modules/ui-kit/client/ui/index";
+import { Card, Empty, MoreBelow } from "@modules/ui-kit/client/ui/index";
 import { useShortcuts } from "../useShortcuts";
 import { ActionRow } from "./ActionRow";
 import text from "@modules/ui-kit/client/theme/text.module.css";
@@ -18,11 +18,15 @@ export const PlaceCard = (): JSX.Element => {
     );
   return (
     <Card title={place.name} isFill>
-      <ul class={styles.actions}>
-        {place.actions.map((action) => (
-          <ActionRow key={action.id} action={action} />
-        ))}
-      </ul>
+      <>
+        <ul class={styles.actions}>
+          {place.actions.map((action) => (
+            <ActionRow key={action.id} action={action} />
+          ))}
+        </ul>
+
+        <MoreBelow />
+      </>{" "}
     </Card>
   );
 };

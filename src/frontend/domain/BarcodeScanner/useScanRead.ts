@@ -3,11 +3,12 @@ import type { RefObject } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { CameraSample } from "../CameraSample/CameraSample";
 import { usePhoneRead } from "../LinkedPhone/usePhoneRead";
+import { isOwnCamera } from "./isOwnCamera";
 import type { ScanVia } from "./scanVia";
 import { useBarcodeReader } from "./useBarcodeReader";
 
 // How long the simulated camera takes to read.
-const READ_MS: Record<ScanVia, number> = { own: 1500, computer: 2600, phone: 2400 };
+const READ_MS: Record<ScanVia, number> = { own: 1500, computer: 2600, phone: 2400, connect: 0 };
 // The read code stays in sight a moment before the window moves on.
 const SHOWN_MS = 450;
 
@@ -23,7 +24,8 @@ export interface ScanReadOf {
 
 // The simulated camera (the linked phone's too) reads the sample's code after a while.
 const useSimulatedRead = ({ via, sample, isBlocked }: ScanReadOf, onCode: (code: string) => void): void => {
-  const code = sample && !(isBlocked && via !== "phone") ? sample.code : null;
+  const isReading = via !== "connect" && !(isBlocked && via !== "phone");
+  const code = sample && isReading ? sample.code : null;
   useEffect(() => {
     if (code === null) return undefined;
     const read = setTimeout(() => onCode(code), READ_MS[via]);
@@ -38,7 +40,7 @@ export const useScanRead = (of: ScanReadOf): boolean => {
   latest.current = of.onRead;
   useSimulatedRead(of, setCode);
   const isReal = !of.sample && code === null;
-  useBarcodeReader(of.video, { isOn: isReal && of.via !== "phone" && !of.isBlocked }, setCode);
+  useBarcodeReader(of.video, { isOn: isReal && isOwnCamera(of.via) && !of.isBlocked }, setCode);
   usePhoneRead(isReal && of.via === "phone", setCode);
   useEffect(() => {
     if (code === null) return undefined;

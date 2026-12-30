@@ -1,11 +1,11 @@
 // Avisos por permiso of Actividad (RF-AU-15, ADR-0050 §7, ADR-0047 §9, ADR-0056 §2): the years the activity is kept
-// lowered, for everyone who holds audit.manage, above «Quién puede entrar» in Administración, so a change nobody
+// lowered, for everyone who holds audit.manage, above how long it is kept, in Parámetros, so a change nobody
 // expected can be undone before anything is deleted. Joined with the other areas' in @shared/notices/noticeKinds.
 import * as v from "valibot";
 import { declareNoticeKind } from "@modules/notices/shared/declareNoticeKind";
 import type { NoticePlace } from "@shared/notices/types";
 
-const shown = { permission: "audit.manage", place: "users" } as const satisfies {
+const shown = { permission: "audit.manage", place: "activity" } as const satisfies {
   permission: string;
   place: NoticePlace;
 };

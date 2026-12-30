@@ -7,6 +7,7 @@ import { type ScaleDraft, scaleDraftOf } from "../scaleDraftOf";
 import { scaleOf } from "../scaleOf";
 import { scaleProblems } from "../scaleProblems";
 import { AmountField } from "./AmountField";
+import { DateTextField } from "./DateTextField";
 import { SaveDialog } from "./SaveDialog";
 import { TextField } from "./TextField";
 
@@ -28,7 +29,6 @@ const blank: ScaleDraft = {
 const headFields = [
   { key: "name", label: "Acuerdo", placeholder: "Acuerdo del 27/10/2026", maxLength: 80 },
   { key: "source", label: "De dónde sale", placeholder: "El enlace de la circular", maxLength: 300 },
-  { key: "from", label: "Primer mes", checked: "month" },
 ] as const;
 const amountFields = [
   { key: "basics", label: "Básicos", rows: 8, maxLength: 20_000 },
@@ -61,6 +61,7 @@ export const ScaleForm = ({ scale: now, onSave, onClose }: ScaleFormProps): JSX.
       {headFields.map(({ key, ...field }) => (
         <TextField key={key} {...field} {...at(key)} />
       ))}
+      <DateTextField kind="month" label="Primer mes" {...at("from")} />
       {amountFields.map(({ key, ...field }) => (
         <AmountField key={key} {...field} {...at(key)} />
       ))}

@@ -5,8 +5,8 @@
 // nothing is scheduled. Reading it takes no session and binds it to no phone: the first fingerprint of an authorized
 // account decides, so whoever only sees the code can neither use it nor keep it from its owner. The computer waits on its own request, without session, which learns only the steps of its
 // own code. The phone that reads it learns which computer asked (ADR-0031 §4 step 2). A code serves one purpose: to let a computer in, or to confirm who acts on the
-// session that asked for it (RF-US-29, ADR-0047 §8), which only a fingerprint of the same account approves; one never
-// serves as the other. One memory per createSignin.
+// session that asked for it (RF-US-29, ADR-0047 §8), which only a fingerprint of the same account approves, or to connect
+// a phone to a computer already in (RF-US-06), which lets no computer in; one never serves as another. One memory per createSignin.
 import { randomBytes } from "node:crypto";
 import type { CodeComputer, CodePurpose, CodeStep, CodeWait } from "../shared/types";
 import {
@@ -14,7 +14,6 @@ import {
   end,
   live,
   openCode,
-  purposeOf,
   stepOf,
   tell,
   type Code,
@@ -31,11 +30,12 @@ import type { SigninLimits } from "./signinSetup";
 type CodeSetup = Pick<Memory, "limits" | "timeTextOf">;
 type NewCode = { code: string; secret: string };
 
-// The computer that asks for a code: its network (clientNetwork.ts), its User-Agent and, to confirm, its session
-// (null: to come in).
+// The computer that asks for a code: its network (clientNetwork.ts), its User-Agent, what for and, to confirm, its
+// session.
 interface CodeAsker {
   network: string;
   userAgent: string;
+  purpose: CodePurpose;
   confirms: CodeSession | null;
 }
 
@@ -57,7 +57,7 @@ const lastsFrom = ({ limits }: Memory, now: Date): Pick<Code, "until" | "lastsMs
   return { until: now.getTime() + lastsMs, lastsMs };
 };
 
-const issue = (memory: Memory, now: Date, { network, userAgent, confirms }: CodeAsker): NewCode => {
+const issue = (memory: Memory, now: Date, { network, userAgent, purpose, confirms }: CodeAsker): NewCode => {
   prune(memory.codes, now);
   if (confirms) makeRoom(memory, confirms);
   else checkRoom(memory, network);
@@ -69,7 +69,7 @@ const issue = (memory: Memory, now: Date, { network, userAgent, confirms }: Code
     computer: {
       ...computerOf(userAgent),
       askedAt: memory.timeTextOf(now),
-      purpose: purposeOf({ confirms }),
+      purpose,
     },
     confirms,
     ended: null,
@@ -103,7 +103,7 @@ const ask = ({ codes, limits }: Memory, at: CodeAt, challenge: string): void => 
 };
 
 // The code a fingerprint is about to approve for that purpose, by the challenge it answers, which is spent here
-// (undefined: this code gave no such challenge); and the session it confirms (null: it lets a computer in).
+// (undefined: this code gave no such challenge); and the session it confirms (null: it confirms none).
 export interface CodeApproval {
   challenge: string | undefined;
   confirms: CodeSession | null;
@@ -111,7 +111,7 @@ export interface CodeApproval {
 
 const takeFor = (codes: Codes, at: CodeAt, { purpose, answered }: CodeAnswer): CodeApproval => {
   const entry = openCode(codes, at);
-  if (purposeOf(entry) !== purpose) throw codeGone();
+  if (entry.computer.purpose !== purpose) throw codeGone();
   return { challenge: entry.challenges.delete(answered) ? answered : undefined, confirms: entry.confirms };
 };
 
@@ -144,9 +144,9 @@ const wait = (
   return new Promise((resolve) => (entry.waiter = resolve));
 };
 
-// Approved, to come in: a code to confirm lets nobody in, whoever holds its secret.
+// Approved, to come in: a code of any other purpose lets nobody in, whoever holds its secret.
 const mayEnter = (code: Code | undefined): code is Code & { userId: string } =>
-  Boolean(code?.userId) && !code?.confirms;
+  Boolean(code?.userId) && code?.computer.purpose === "enter";
 
 // Once: the approved code is spent as the computer goes in; who approved it.
 const take = (codes: Codes, secret: string, now: Date): string => {

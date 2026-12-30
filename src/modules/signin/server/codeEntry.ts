@@ -1,6 +1,6 @@
 // One live code of a computer (RF-US-02, RF-US-29; ADR-0031 §4), as computerCodes.ts keeps it: what it is for, where it
 // is, who may still approve it, and telling its waiting computer. The rules of asking, reading and approving are there.
-import type { CodeComputer, CodePurpose, CodeStep, CodeWait } from "../shared/types";
+import type { CodeComputer, CodeStep, CodeWait } from "../shared/types";
 import { hashToken } from "./hashToken";
 import { SigninError } from "./signinError";
 import { stillLasts } from "./stillLasts";
@@ -25,7 +25,7 @@ export interface Code {
   isRead: boolean;
   // The challenges given to approve it with a fingerprint (ADR-0031 §4): each one used once, they go with the code.
   challenges: Set<string>;
-  // Who approved it with the fingerprint: the computer goes in as them.
+  // Who approved it with the fingerprint; the computer goes in as them only with a code to come in.
   userId: string | null;
   // The computer's waiting request, answered at the next step.
   waiter: ((step: CodeStep) => void) | null;
@@ -64,9 +64,6 @@ export const openCode = (codes: Codes, { code, now }: CodeAt): Code => {
   if (!entry || entry.ended || entry.userId) throw codeGone();
   return entry;
 };
-
-export const purposeOf = ({ confirms }: Pick<Code, "confirms">): CodePurpose =>
-  confirms ? "confirm" : "enter";
 
 export const end = (code: Code, why: NonNullable<Code["ended"]>): void => {
   code.ended = why;

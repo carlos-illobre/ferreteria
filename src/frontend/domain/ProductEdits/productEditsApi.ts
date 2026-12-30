@@ -3,18 +3,28 @@
 // its place.
 import { http } from "@lib/http/http";
 import { imageSizes } from "@lib/image/imageSizes";
+import { localImages } from "@lib/image/localImages";
 import { shrinkImage } from "@lib/image/shrinkImage";
-import type { CatalogSaved, StockPlace, WriteOff } from "@shared/catalog/types";
+import type { BarcodeSaved, CatalogSaved, StockPlace, WriteOff } from "@shared/catalog/types";
 
 // RF-VE-10: null takes the associated code away («Deshacer»).
-export const saveBarcode = (productId: string, barcode: string | null): Promise<CatalogSaved> =>
+export const saveBarcode = (productId: string, barcode: string | null): Promise<BarcodeSaved> =>
   http.post("/api/catalog/barcode", { productId, barcode });
+
+// RF-VE-10: one code of the product taken off, or put back («Deshacer»).
+export const saveBarcodeRemoved = (
+  productId: string,
+  code: string,
+  isRemoved: boolean,
+): Promise<CatalogSaved> => http.post("/api/catalog/removeBarcode", { productId, code, isRemoved });
 
 const uploadPhoto = async (image: Blob): Promise<string> =>
   (await http.upload<{ file: string }>("/api/catalog/photo", image)).file;
 
-// RF-IN-11: the image a photo address shows (a blob: of the camera, or the product's photo on the server).
+// RF-IN-11: the image a photo address shows (one of this device's camera, or the product's photo on the server).
 export const getPhoto = async (photoUrl: string): Promise<Blob> => {
+  const local = localImages.get(photoUrl);
+  if (local) return local;
   const response = await fetch(photoUrl);
   if (!response.ok) throw new Error(`The photo is gone (${response.status}).`);
   return response.blob();

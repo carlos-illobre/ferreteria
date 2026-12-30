@@ -54,6 +54,11 @@
   texto y el sistema **asocia ese código** al producto para siempre. Así se van cargando los códigos
   a medida que se vende o se cuenta (la mayoría de las listas no los trae). *Carga manual mínima,
   una sola vez por producto.*
+  `[SI]` Un código **se quita** donde se ve (la ventana que abre el botón del código y la ficha del producto), cada uno por
+  separado, con el mismo permiso que para asociarlo («Cambiar productos»). Pregunta antes, y después ofrece «Deshacer»; si
+  no se pudo deshacer, lo dice. Desde ahí,
+  escanearlo dice que no se conoce y se le puede dar a otro producto. Si vino con la lista del proveedor, la próxima
+  lista **no lo trae de vuelta**, tampoco si mientras tanto se le asoció otro. Una venta ya hecha con ese código no cambia: guarda el producto, no el código.
 - **RF-VE-12** `[OK]` Ventas del día: se filtran por medio de pago (efectivo, digitales, a cuenta) y
   se ven las anuladas. También se pueden ver las ventas y la caja de **otro día**, eligiendo la fecha.
 - **RF-VE-13** `[OK]` **Apertura de caja:** se registra la hora y el fondo de cambio con el que

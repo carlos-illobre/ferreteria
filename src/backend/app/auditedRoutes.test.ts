@@ -23,6 +23,7 @@ const steps: Record<string, string> = {
   "POST /api/invoices/read": "a photo read; invoices/add or reading/discard ends it",
   "POST /api/lists/sheet": "a file uploaded; lists/import uses it",
   "POST /api/login/confirm/code": "the computer's code; login/qr/confirm approves it on the phone",
+  "POST /api/login/connect/code": "a step: the phone it connects is audited where it is approved",
   "POST /api/login/confirm/options": "a challenge; login/confirm/fingerprint answers it",
   "POST /api/login/fingerprint/new": "a challenge; login/fingerprint/save answers it",
   "POST /api/login/fingerprint/options": "a challenge; login/fingerprint/unlock answers it",

@@ -11,6 +11,10 @@ export interface SaveOrRetryTexts {
   // What the notice says while it could not be saved, and once «Reintentar» saved it.
   text: string;
   retriedText: string;
+  // Why it could not be saved, added to the text when it is known.
+  why?: ((error: unknown) => string | null) | undefined;
+  // What to do with a failure that trying again cannot solve; true: it was one, and no notice offers «Reintentar».
+  settle?: ((error: unknown) => boolean) | undefined;
   // Whether the notice may be closed without saving.
   isClosable?: boolean;
   // Puts the screen back as it was before the change, without saving anything.
@@ -22,31 +26,48 @@ export interface SaveOrRetryTexts {
   id?: string;
 }
 
-type Outcome = "saved" | "failed" | "cancelled";
+type Outcome = "saved" | "failed" | "cancelled" | "settled";
 
 // One action, tried as many times as it takes. isUnsure: whether it may have been saved, as far as the last answer goes: a
-// try that never left says nothing of the one before (toastSettings.reachOf).
-const triesOf = (save: () => Promise<unknown>): { go: () => Promise<Outcome>; isUnsure: () => boolean } => {
+// try that never left says nothing of the one before (toastSettings.reachOf). error: why the last try failed.
+interface Tries {
+  go: () => Promise<Outcome>;
+  isUnsure: () => boolean;
+  error: () => unknown;
+}
+
+const triesOf = (save: () => Promise<unknown>, settle?: SaveOrRetryTexts["settle"]): Tries => {
   let isUnsure = false;
+  let last: unknown;
   const fail = (error: unknown): Outcome => {
+    last = error;
     const reach = toastSettings.reachOf(error);
     if (reach !== "unsent") isUnsure = reach === "unknown";
-    return toastSettings.isCancelled(error) ? "cancelled" : "failed";
+    if (toastSettings.isCancelled(error)) return "cancelled";
+    return settle?.(error) ? "settled" : "failed";
   };
-  return { go: () => save().then(() => "saved" as const, fail), isUnsure: () => isUnsure };
+  return { go: () => save().then(() => "saved" as const, fail), isUnsure: () => isUnsure, error: () => last };
 };
+
+const withReason = (text: string, reason: string | null | undefined): string =>
+  reason ? `${text}: ${reason}` : text;
 
 const saveOnce = async (
   save: (key: string) => Promise<unknown>,
   options: SaveOrRetryTexts,
 ): Promise<void> => {
-  const { revert, ...texts } = options;
-  const { go, isUnsure } = triesOf(sameKey(save));
+  const { revert, why, settle, text, ...texts } = options;
+  const { go, isUnsure, error } = triesOf(sameKey(save), settle);
   const outcome = await go();
   if (outcome === "cancelled") revert?.();
   if (outcome !== "failed") return;
   // «Reintentar» cancelled leaves the notice as it is.
-  showFailure({ ...texts, isUnsure, onRetry: async () => (await go()) === "saved" });
+  showFailure({
+    ...texts,
+    text: withReason(text, why?.(error())),
+    isUnsure,
+    onRetry: async () => (await go()) === "saved",
+  });
 };
 
 // Nobody leaves while it is on its way (S11 S-2). save is given the key every try carries (sameKey).

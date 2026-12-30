@@ -7,6 +7,7 @@ import { useEnter } from "../Overlay/useEnter";
 import { useExit } from "../useExit/useExit";
 import { useLayer } from "../useLayer/useLayer";
 import { ThemeToggle } from "../ThemeToggle/ThemeToggle";
+import { MoreBelow } from "../MoreBelow/MoreBelow";
 import styles from "./Page.module.css";
 
 export interface PageProps {
@@ -74,6 +75,7 @@ export const Page = ({
         </div>
       </div>
       <Body isStaggered={isStaggered}>{children}</Body>
+      <MoreBelow over="page" />
       {foot && <Foot isFootStacked={isFootStacked} foot={foot} />}
     </section>,
     document.body,

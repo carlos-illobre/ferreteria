@@ -23,7 +23,15 @@ test("RF-US-23: una cuenta sin roles entra y ve que todavía no tiene permisos, 
   await expect(page.getByText("Te puede dar un rol: Usuario de prueba 1.")).toBeVisible();
   await expect(menu(page).getByRole("button", { name: "Vender" })).toHaveCount(0);
   await menu(page).getByRole("button", { name: "Más" }).click();
-  for (const name of ["Clientes", "Costos", "Reportes", "Anomalías", "Administración"]) {
+  for (const name of [
+    "Clientes",
+    "Costos",
+    "Reportes",
+    "Anomalías",
+    "Procesos",
+    "Sugerencias",
+    "Administración",
+  ]) {
     await expect(menu(page).getByRole("button", { name })).toHaveCount(0);
   }
   await menu(page).getByRole("button", { name: "Configuración" }).click();
@@ -52,7 +60,9 @@ test("RF-US-22: «Mostrador» ve Vender y Productos, sin cambiar productos ni su
     .click();
   await expect(phone.getByRole("button", { name: "Agregar a la venta" })).toBeVisible();
   await expect(phone.getByRole("button", { name: /^Sumar al pedido/ })).toHaveCount(0);
-  await expect(phone.getByRole("button", { name: "Actualizar el código de barras" })).toHaveCount(0);
+  await expect(
+    phone.getByRole("button", { name: /^(Ver el código|Ponerle el código de barras)$/ }),
+  ).toHaveCount(0);
   await expect(phone.getByRole("radiogroup", { name: "Porcentaje" })).toHaveCount(0);
   // A context of its own outlives the test: open, it would go on reacting to the next tests' changes.
   await phone.context().close();
@@ -63,7 +73,7 @@ const answered = (page: Page, path: string): Promise<Response> =>
 
 // The first invented user gives or takes «Mostrador» from the account without roles, in Administración.
 const switchCounter = async (page: Page, path: string): Promise<void> => {
-  await page.goto("/admin");
+  await page.goto("/users");
   const key = page.getByRole("button", { name: "Cambiar los roles" });
   const row = page.locator("div").filter({ hasText: e2eNoRolesEmail }).filter({ has: key }).last();
   await row.getByRole("button", { name: "Cambiar los roles" }).click();
@@ -78,7 +88,7 @@ test("RF-US-24: a quien le quitan un rol con la pantalla abierta, la pantalla le
   page,
   browser,
 }) => {
-  await signedIn(page, "/admin");
+  await signedIn(page, "/users");
   await switchCounter(page, "/api/admin/giveRole");
   // Without the config's options a context of its own lets the service worker in, which downloads the whole build
   // while the screen loads.

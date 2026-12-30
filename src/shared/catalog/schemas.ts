@@ -12,6 +12,13 @@ const webpNameSchema = v.pipe(v.string(), v.regex(/^[0-9a-f]{64}\.webp$/));
 // RF-VE-10: the code stays with the product for good; null takes the associated one away («Deshacer»).
 export const saveBarcodeSchema = v.object({ productId: idSchema, barcode: v.nullable(barcodeSchema) });
 
+// RF-VE-10: one code of the product, taken off, or put back («Deshacer»).
+export const removeBarcodeSchema = v.object({
+  productId: idSchema,
+  code: barcodeSchema,
+  isRemoved: v.boolean(),
+});
+
 // RF-IN-11, ADR-0026 §1: the photo and its thumbnail; null leaves the product without photo («Deshacer»).
 export const savePhotoSchema = v.object({
   productId: idSchema,

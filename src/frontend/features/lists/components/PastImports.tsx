@@ -3,7 +3,7 @@ import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
 import { useNavigate } from "@lib/router/useNavigate";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Card, Help, Tile } from "@modules/ui-kit/client/ui/index";
+import { Card, Help, MoreBelow, Tile } from "@modules/ui-kit/client/ui/index";
 import { changeText } from "@shared/lists/changeText";
 import type { PriceImport } from "@shared/lists/types";
 import { useLists } from "../useLists";
@@ -45,12 +45,16 @@ export const PastImports = (): JSX.Element => {
         </Help>
       }
     >
-      <div class={styles.body}>
-        {shown.map((each) => (
-          <Item key={each.id} past={each} />
-        ))}
-        {!shown.length && <span class={text.quiet}>Todavía no hay importaciones.</span>}
-      </div>
+      <>
+        <div class={styles.body}>
+          {shown.map((each) => (
+            <Item key={each.id} past={each} />
+          ))}
+          {!shown.length && <span class={text.quiet}>Todavía no hay importaciones.</span>}
+        </div>
+
+        <MoreBelow />
+      </>{" "}
     </Card>
   );
 };

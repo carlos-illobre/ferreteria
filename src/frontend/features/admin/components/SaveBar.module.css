@@ -1,0 +1,34 @@
+/* The bar that saves: the card's foot on the computer, the phone's action bar. */
+@layer components {
+  .foot {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    padding: var(--s3) var(--s5);
+    border-top: 1px solid var(--rule);
+    background: var(--sunken);
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+  }
+  .foot > button {
+    flex: none;
+  }
+  .count {
+    margin-right: auto;
+    white-space: nowrap;
+  }
+  /* What is not valid goes over the buttons. */
+  .phone {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .grow {
+    flex: 1;
+  }
+  /* «Descartar» stands away from «Guardar»: they are not pressed one for the other. */
+  .apart {
+    margin-right: var(--s3);
+  }
+}

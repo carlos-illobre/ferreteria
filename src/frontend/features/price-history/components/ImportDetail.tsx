@@ -1,7 +1,7 @@
 // CU-04 RF-LP-07
 import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Card, CardBody, Pill, SearchField } from "@modules/ui-kit/client/ui/index";
+import { Card, CardBody, MoreBelow, Pill, SearchField } from "@modules/ui-kit/client/ui/index";
 import { changeText } from "@shared/lists/changeText";
 import type { PriceImport } from "@shared/lists/types";
 import { useHistory } from "../useHistory";
@@ -32,10 +32,14 @@ const Head = ({ open }: { open: PriceImport }): JSX.Element => {
 const Changes = (): JSX.Element => {
   const history = useHistory();
   return (
-    <div class={styles.chg}>
-      {history.rows.value.length > 0 && <ChangesTable />}
-      <MoreNote />
-    </div>
+    <>
+      <div class={styles.chg}>
+        {history.rows.value.length > 0 && <ChangesTable />}
+        <MoreNote />
+      </div>
+
+      <MoreBelow />
+    </>
   );
 };
 

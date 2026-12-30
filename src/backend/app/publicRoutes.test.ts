@@ -14,6 +14,7 @@ const open = [
   "POST /api/login/fingerprint/unlock",
   "POST /api/login/qr/approve",
   "POST /api/login/qr/confirm",
+  "POST /api/login/qr/connect",
   "POST /api/login/qr/enter",
   "POST /api/login/qr/new",
   "POST /api/login/qr/options",

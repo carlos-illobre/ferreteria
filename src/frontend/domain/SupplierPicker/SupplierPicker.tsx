@@ -1,7 +1,7 @@
 // CU-06 CU-04 CU-12 CU-15 RF-LP-08
 import type { JSX, RefObject } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Overlay, Popover, SearchField, useViewport } from "@modules/ui-kit/client/ui/index";
+import { MoreBelow, Overlay, Popover, SearchField, useViewport } from "@modules/ui-kit/client/ui/index";
 import { foldText } from "@modules/es-ar/shared/foldText";
 import { SupplierRow } from "./SupplierRow";
 import styles from "./SupplierPicker.module.css";
@@ -90,6 +90,7 @@ const PickList = (props: PickListProps): JSX.Element => {
       <div ref={list} class={styles.list} role="listbox">
         <Rows props={props} shown={shown} isAllShown={!typed} pick={pick} />
       </div>
+      <MoreBelow />
       {!shown.length && <div class={styles.none}>Ningún proveedor con ese nombre</div>}
     </div>
   );

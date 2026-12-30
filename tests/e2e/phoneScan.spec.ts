@@ -4,6 +4,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { e2ePhoneToken } from "./e2eSession";
 import { phoneContext } from "./phoneContext";
+import { nextCode, phoneWithFingerprint } from "./phoneFingerprint";
 import { signedIn } from "./signedIn";
 
 // A Fixnova product: the ERPA list other tests import (lists.spec.ts) leaves it as the invented data has it.
@@ -93,5 +94,35 @@ test("RF-US-06 RF-GE-02 (S11 S-3): si la respuesta se pierde, «Reintentar» en 
   await page.waitForTimeout(1500);
   // Nothing arrived: the computer still waits for the next one.
   await expect(page.getByRole("dialog", { name: "Escanear" })).toBeVisible();
+  await phone.context().close();
+});
+
+test("RF-US-06 RF-US-02: sin celular conectado, «Escanear» lo conecta en el momento con el QR y sigue con él", async ({
+  page,
+  browser,
+}) => {
+  const phone = await phoneWithFingerprint(browser);
+  // Ferrebress is closed on the phone.
+  await phone.goto("about:blank");
+  await signedIn(page, "/catalog");
+  await page.getByRole("button", { name: "Escanear" }).first().click();
+  const window = page.getByRole("dialog", { name: "Escanear" });
+  const code = nextCode(page, "/api/login/connect/code");
+  await window.getByRole("button", { name: "Conectar el celular" }).click();
+  await expect(window.getByText("No hay ningún celular conectado")).toBeVisible();
+  await expect(window.getByRole("img", { name: "Código para conectar el celular" })).toBeVisible();
+  // The computer goes on with the session it had, and the phone never says that a computer came in.
+  const traded: string[] = [];
+  page.on(
+    "request",
+    (request) => request.url().endsWith("/api/login/qr/enter") && traded.push(request.url()),
+  );
+  await phone.goto(await code);
+  await expect(phone.getByText("Listo: entraste en este celular")).toBeVisible();
+  await expect(window.getByText("Escaneá con el celular")).toBeVisible({ timeout: 15_000 });
+  await expect(phone.getByRole("dialog", { name: "Escanear" })).toBeVisible();
+  await phone.evaluate((read) => (globalThis.e2eCode = read), cement.code);
+  await expect(page.getByText(`Se escaneó «${cement.name}»`)).toBeVisible({ timeout: 15_000 });
+  expect(traded).toEqual([]);
   await phone.context().close();
 });

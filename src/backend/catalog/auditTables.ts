@@ -92,10 +92,11 @@ const productBarcode: AuditTable = {
       product_id: "Producto",
       is_from_list: "De la lista",
       created_at: "Asociado",
+      is_removed: "Quitado",
     },
   },
   targetsOf: () => [],
-  notPersonal: ["code", "product_id", "is_from_list", "created_at"],
+  notPersonal: ["code", "product_id", "is_from_list", "created_at", "is_removed"],
 };
 
 export const auditTables = { product, product_barcode: productBarcode };

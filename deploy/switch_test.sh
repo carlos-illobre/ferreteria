@@ -495,7 +495,9 @@ test_the_automatic_deploy_over_an_image_built_here() {
   status=0
   bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
   check "a newer one, signed but unhealthy: back to the one built here" "$status $(image_line) $(cat "$FAKE/running")" "1 $local_image $OTHER"
-  rm "$FAKE/broken" "$HOME/.local/state/$APP_NAME-deploy/last-switch"
+  # As if the minute between two deploys had passed: the copy of the database is named by its second, and another one in that
+  # same second would find its name taken.
+  rm -r "$FAKE/broken" "$HOME/.local/state/$APP_NAME-deploy/last-switch" "$HOME/backups"
   status=0
   bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
   check "a newer one, signed: it takes its place" "$status $(image_line)" "0 $REPO@sha256:$MAIN"

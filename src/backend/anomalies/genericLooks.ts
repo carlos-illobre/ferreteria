@@ -105,7 +105,7 @@ const suspiciousRequest: Look = ({ data, who, times, on }) => {
       title: "Pedido que la pantalla no ofrece",
       what: `${who} · ${times} ${times === 1 ? "pedido" : "pedidos"} ${on}`,
       alt: "Ver las cuentas",
-      origin: "/admin",
+      origin: "/users",
     },
     suspicious && {
       type: "facts",

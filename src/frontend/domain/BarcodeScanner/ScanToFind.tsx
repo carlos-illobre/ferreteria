@@ -1,7 +1,7 @@
 // CU-06 RF-VE-01 RF-VE-10 RF-US-06 RF-LP-19
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { saveWithUndo } from "@modules/ui-kit/client/ui/index";
+import { showToast } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import { barcodeGroups } from "../BarcodeText/barcodeGroups";
 import type { CameraSample } from "../CameraSample/CameraSample";
@@ -16,7 +16,8 @@ export interface ScanToFindProps {
   products: Product[];
   sample: CameraSample | null;
   onFound: (product: Product) => void;
-  onSaveBarcode: (product: Product, code: string | null) => void;
+  // Returns its «Deshacer».
+  onSaveBarcode: (product: Product, code: string) => () => void;
   onClose: () => void;
   // To the finder, from the window (ScanDialog).
   onSearch?: (() => void) | undefined;
@@ -51,8 +52,7 @@ export const ScanToFind = (props: ScanToFindProps): JSX.Element => {
   }, [waiting, isReady, products]);
   const associate = (product: Product, code: string): void => {
     const text = `El código quedó asociado a «${product.name}»`;
-    const save = (value: string | null): void => onSaveBarcode(product, value);
-    saveWithUndo({ save, before: product.barcode, after: code, text, isOk: true });
+    showToast({ text, isOk: true, onUndo: onSaveBarcode(product, code) });
     onClose();
     onFound(product);
   };

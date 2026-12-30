@@ -6,7 +6,8 @@ import type { HttpErrorKind } from "@lib/http/HttpError";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import type { ParamValues } from "@shared/admin/types";
-import { initialShopHours } from "@shared/shopHours/shopHours";
+import { initialShopHours, type ShopHours } from "@shared/shopHours/shopHours";
+import type { ChangedDay } from "@shared/shopHours/types";
 import type { AdminStore } from "./AdminContext";
 import * as api from "./api";
 import { createAdmin } from "./createAdmin";
@@ -26,8 +27,15 @@ const step = (store: AdminStore, at: { day: number; moment: "opens" | "closes" }
   for (let tap = 0; tap < Math.abs(taps); tap++) store.stepDayTime(at.day, at.moment, taps > 0 ? 1 : -1);
 };
 
+// As the server: the days sent, over the ones in use.
+const merged = (changed: ChangedDay[]): ShopHours =>
+  initialShopHours.map((opening, day) => {
+    const sent = changed.find((other) => other.day === day);
+    return sent ? sent.opening : opening;
+  });
+
 beforeEach(() => {
-  vi.mocked(api.saveShopHours).mockImplementation(async (days) => days);
+  vi.mocked(api.saveShopHours).mockImplementation(async (changed) => merged(changed));
   vi.mocked(api.saveParams).mockImplementation(async (values) => values as ParamValues);
 });
 
@@ -78,7 +86,7 @@ describe("changing the shop's hours (RF-CF-04)", () => {
     const store = await loaded();
     step(store, { day: 0, moment: "opens" }, 16);
     expect(store.invalidDays.value).toEqual([0]);
-    expect(store.hasInvalid.value).toBe(true);
+    expect(store.invalidCount.value).toBe(1);
   });
 
   it("RF-CF-04: «Volver a …» brings the initial hours back", async () => {
@@ -98,18 +106,18 @@ describe("changing the shop's hours (RF-CF-04)", () => {
 });
 
 describe("saving the shop's hours (RF-CF-04)", () => {
-  it("RF-CF-04: only the hours go when only they changed; «Deshacer» saves the ones of before", async () => {
+  it("RF-CF-04: only the day changed goes when only it changed; «Deshacer» saves the one of before", async () => {
     const store = await loaded();
     store.setDayOpen(5, true);
     await store.save();
-    expect(api.saveShopHours).toHaveBeenCalledWith(store.savedHours.value);
+    expect(api.saveShopHours).toHaveBeenCalledWith([{ day: 5, opening: initialShopHours[0] }]);
     expect(api.saveParams).not.toHaveBeenCalled();
     expect(store.savedHours.value[5]).toEqual(initialShopHours[0]);
     expect(store.idleNote.value).toBe("Guardado recién");
     expect(lastToast()?.undoneText).toBe("Volvió el valor de antes");
     lastToast()?.onUndo?.();
     expect(store.typedHours.value).toEqual(initialShopHours);
-    expect(api.saveShopHours).toHaveBeenLastCalledWith(initialShopHours);
+    expect(api.saveShopHours).toHaveBeenLastCalledWith([{ day: 5, opening: null }]);
   });
 
   it("RF-CF-02: the hours and a parameter go together, in one «Guardar cambios»", async () => {
@@ -119,7 +127,7 @@ describe("saving the shop's hours (RF-CF-04)", () => {
     expect(store.pendingCount.value).toBe(2);
     await store.save();
     expect(api.saveParams).toHaveBeenCalledWith({ pcts0: 350 });
-    expect(api.saveShopHours).toHaveBeenCalledWith([null, ...initialShopHours.slice(1)]);
+    expect(api.saveShopHours).toHaveBeenCalledWith([{ day: 0, opening: null }]);
     expect(lastToast()?.undoneText).toBe("Volvieron los valores de antes");
     expect(store.pendingCount.value).toBe(0);
   });

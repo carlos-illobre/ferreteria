@@ -110,7 +110,8 @@ const discontinue = async (applying: Applying, gone: Existing[]): Promise<void> 
   applying.touched.push(...ids);
 };
 
-// RF-LP-11: the barcodes the list brings; one already known stays as it was.
+// RF-LP-11: the barcodes the list brings; one already known stays as it was, also one taken
+// off the product by hand (RF-VE-10).
 const addBarcodes = async (
   applying: Applying,
   rows: { code: string; product_id: string }[],

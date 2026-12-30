@@ -8,15 +8,23 @@ import styles from "./ProductPhoto.module.css";
 export interface PhotoViewerProps {
   product: Product & { photoUrl: string };
   onRetake: () => void;
+  onDelete: () => void;
   onClose: () => void;
 }
 
 // The photo, enlarged, with the button to update it with a new one (docs/ux/lineamientos.md, photo
-// rule [SI]), as a dialog on the computer and a sheet on the phone. A new one asks for «Cambiar productos».
-export const PhotoViewer = ({ product, onRetake, onClose }: PhotoViewerProps): JSX.Element => {
+// rule [SI]), as a dialog on the computer and a sheet on the phone. A new one, and deleting it, ask for «Cambiar productos».
+export const PhotoViewer = (props: PhotoViewerProps): JSX.Element => {
+  const { product, onRetake, onDelete, onClose } = props;
+  const canEdit = canDo("products.edit");
+  const remove = canEdit && (
+    <Button variant="plain" icon="trash-2" onClick={onDelete}>
+      Borrar la foto
+    </Button>
+  );
   const foot = (
-    <OverlayFoot back={{ label: "Cerrar", onClick: onClose }}>
-      {canDo("products.edit") && (
+    <OverlayFoot back={{ label: "Cerrar", onClick: onClose }} start={remove}>
+      {canEdit && (
         <Button data-shortcut="window.main" variant="soft" onClick={onRetake}>
           <Icon name="camera" size="s" />
           Sacarle otra foto
@@ -30,7 +38,7 @@ export const PhotoViewer = ({ product, onRetake, onClose }: PhotoViewerProps): J
       subtitle={product.name}
       icon="image"
       isIconDesktopOnly
-      width={440}
+      width={500}
       foot={foot}
       onClose={onClose}
     >

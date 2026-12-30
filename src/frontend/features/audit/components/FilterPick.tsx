@@ -4,11 +4,12 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import {
   Icon,
+  type IconName,
+  MoreBelow,
   Overlay,
   Popover,
   SearchField,
   useViewport,
-  type IconName,
 } from "@modules/ui-kit/client/ui/index";
 import { foldText } from "@modules/es-ar/shared/foldText";
 import styles from "./FilterPick.module.css";
@@ -80,6 +81,7 @@ const Options = ({ props, typed }: { props: FilterPickProps; typed: string }): J
           />
         ))}
       </div>
+      <MoreBelow />
       {!shown.length && <div class={styles.none}>{props.noneText ?? "No hay nada con ese nombre"}</div>}
     </>
   );

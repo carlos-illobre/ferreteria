@@ -30,7 +30,7 @@ calendario.
   tablero y cada botón, interruptor, opción, enlace y lista de cualquier pantalla o ventana, también «Cobrar». No se para
   en lo apagado ni en lo escondido, y nunca va sola a un botón que cobra, borra o saca algo.
   - **Un grupo es una sola parada,** en la que está elegida: el menú, las pestañas (las de la sección y las de adentro
-    de una pantalla, como los grupos de Parámetros), los filtros, las opciones de las que se elige una y los días de un
+    de una pantalla), los filtros, las opciones de las que se elige una y los días de un
     calendario.
   - **Un renglón también es una parada;** → pasa por sus botones. En Vender, lo que tiene un renglón está en la ventana
     que abre Enter, y → va al panel de cobrar.
