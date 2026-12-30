@@ -1,0 +1,1 @@
+import{Gi as e,Ji as t,Ui as n,Wi as r,_i as i,ii as a,p as o,vi as s}from"./index-BlvHEUbo.js";var c=e=>{let t=n(e);t.current=e,r(()=>s.declare(()=>t.current()),[])},l=({hasChanges:n,onDiscard:r,...s})=>{let[c,l]=e(!1),u=()=>{l(!1),r()};return i(t,{children:[i(a,{...s,onClick:n?()=>l(!0):r}),c&&i(o,{onClose:()=>l(!1),onDiscard:u})]})};export{c as n,l as t};

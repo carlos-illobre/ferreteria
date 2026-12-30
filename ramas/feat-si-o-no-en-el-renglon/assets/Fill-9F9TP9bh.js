@@ -1,0 +1,1 @@
+import{Gi as e,Ji as t,Wi as n,Xi as r,_i as i}from"./index-BlvHEUbo.js";var a=({name:a,children:o})=>{let[s,c]=e(null);return n(()=>c(document.querySelector(`[data-slot="${a}"]`)),[a]),s&&r(i(t,{children:o}),s)};export{a as t};

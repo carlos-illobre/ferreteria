@@ -1,0 +1,1 @@
+import{_i as e,ii as t,pr as n,u as r,vn as i}from"./index-BlvHEUbo.js";var a=({count:a})=>{let o=r();return a===0?null:e(n,{tone:`urgent`,icon:`list-checks`,action:e(t,{size:`sm`,onClick:()=>o(`/pay-missing`),children:`Ver qué falta`}),children:`${a===1?`Falta`:`Faltan`} completar ${i(a,`dato`)}. Hasta entonces no se aprueba ningún recibo.`})};export{a as t};
