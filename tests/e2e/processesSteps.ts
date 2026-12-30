@@ -12,5 +12,7 @@ export const create = async (page: Page, name: string): Promise<void> => {
   await page.getByRole("button", { name: "Nuevo diagrama" }).click();
   await page.getByRole("textbox", { name: "Nombre" }).fill(name);
   await page.getByRole("button", { name: "Crear el diagrama" }).click();
+  // Only the editor has «Listo»: until it opens, the start event in sight may be the one of the diagram open before.
+  await expect(page.getByRole("button", { name: "Listo", exact: true })).toBeVisible();
   await expect(element(page, /^Evento de inicio/)).toBeVisible();
 };
