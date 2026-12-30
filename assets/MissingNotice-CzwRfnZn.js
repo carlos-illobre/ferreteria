@@ -1,1 +1,0 @@
-import{Dn as e,br as t,di as n,m as r,xi as i}from"./index-UbJAFGCT.js";var a=({count:a})=>{let o=r();return a===0?null:i(t,{tone:`urgent`,icon:`list-checks`,action:i(n,{size:`sm`,onClick:()=>o(`/pay-missing`),children:`Ver qué falta`}),children:`${a===1?`Falta`:`Faltan`} completar ${e(a,`dato`)}. Hasta entonces no se aprueba ningún recibo.`})};export{a as t};

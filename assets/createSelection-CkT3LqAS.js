@@ -1,0 +1,1 @@
+import{Ki as e,Wi as t}from"./index-Cb0x_ODz.js";var n=(n,r)=>{let i=typeof r==`object`&&r?r:e(r);return{openId:i,pageId:e(null),opened:t(()=>n.value.find(({id:e})=>e===i.value)??n.value[0]??null)}};export{n as t};

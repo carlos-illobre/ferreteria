@@ -1,0 +1,1 @@
+import{Si as e}from"./index-Cb0x_ODz.js";var t={switch:`_switch_1q8gx_2`},n=({isOn:n,label:r,onChange:i})=>e(`button`,{type:`button`,role:`switch`,class:t.switch,"aria-checked":n,"aria-label":r,onClick:()=>i(!n)});export{n as t};

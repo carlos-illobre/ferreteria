@@ -1,0 +1,1 @@
+import{Si as e,Sr as t}from"./index-Cb0x_ODz.js";var n={name:`_name_1dn7s_3`},r=({children:r,class:i=``})=>e(`button`,{type:`button`,class:`${t.row} ${n.name} ${i}`,"data-mark-main":!0,children:r});export{r as t};
