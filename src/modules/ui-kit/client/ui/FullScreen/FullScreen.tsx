@@ -45,6 +45,11 @@ const useCursor = (box: RefObject<HTMLElement | null>): void => {
   }, []);
 };
 
+// With the cursor on it the arrows scroll the document: nobody else takes them, to walk the buttons.
+const keepArrows = (event: KeyboardEvent): void => {
+  if (event.key.startsWith("Arrow")) event.stopPropagation();
+};
+
 const Pages = ({ name, pages, pageClass = "" }: FullScreenProps): JSX.Element => (
   <>
     {pages.map((page, at) => (
@@ -77,7 +82,7 @@ export const FullScreen = (props: FullScreenProps): JSX.Element => {
           Cerrar
         </Button>
       </div>
-      <div ref={boxes.box} class={styles.box} tabIndex={0} onClick={close}>
+      <div ref={boxes.box} class={styles.box} tabIndex={0} onClick={close} onKeyDown={keepArrows}>
         <div ref={boxes.paper} class={styles.paper}>
           <Pages {...props} />
         </div>

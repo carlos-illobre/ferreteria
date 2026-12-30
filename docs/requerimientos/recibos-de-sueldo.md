@@ -203,7 +203,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   lee para qué es, ve su nombre y pone la huella. Quien atiende ve el mismo nombre en su pantalla y cuándo terminó. Pide «Emitir recibos de sueldo» y
   confirmar. No le da ninguna entrada a Ferrebress. «Desvincular», en cualquier momento. Queda en Actividad y le llega un correo al empleado: «Se vinculó un celular».
   Sin celular vinculado no se manda: «Primero hay que vincular su celular. Mientras tanto, imprimilo o descargalo.» `[OK]` Hasta dos celulares por empleado, cada uno con el día y la hora en que se vinculó.
-  `[OK]` Vale solo el último código de cada empleado: mostrar otro, vincular un celular o desvincular uno termina los anteriores. También termina si quien lo mostró
+  `[OK]` Vale solo el último código de cada empleado: mostrar otro, cerrar la ventana del código, vincular un celular o desvincular uno termina los anteriores. También termina si quien lo mostró
   cerró su sesión o perdió el permiso.
 - **RF-RS-68** `[SI]` **El enlace no se puede adivinar y vence a los 30 días.** Abre solo ese recibo, no un historial. El correo y la página dicen hasta qué día sirve.
 - **RF-RS-69** `[SI]` **Deja de servir** si se anula el recibo, si se manda otra vez o si cambia el correo del empleado. `[OK]` También si cambia su CUIL: puede ser
@@ -212,14 +212,14 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-70** `[SI]` **La página no dice nada antes de la huella:** ni de quién es, ni de qué mes, ni de qué comercio, ni si el enlace existe, venció o se anuló. La respuesta es la misma en todos los
   casos. No queda en buscadores, ni en copias del navegador, ni en registros. Que un programa de correo abra el enlace no cuenta como abierto. `[OK]` Hay un tope de pedidos por red.
 - **RF-RS-71** `[SI]` **El correo no puede parecer un engaño:** dice quién lo manda y por qué, muestra la dirección entera y no pide contraseñas.
-- **RF-RS-72** `[SI]` **Se entiende sin saber de computadoras:** un botón, «Ver mi recibo»; después la hoja, «Descargar» e «Imprimir». Si no abre, dice qué hacer. Mientras nadie lo
+- **RF-RS-72** `[SI]` **Se entiende sin saber de computadoras:** un botón, «Ver mi recibo»; después la hoja, «Descargar», «Imprimir» y «Pantalla completa» (RF-RS-74). Si no abre, dice qué hacer. Mientras nadie lo
   abrió, la pantalla del recibo dice: «Si no le llegó, que mire en spam y marque «No es spam».»
 - **RF-RS-40** `[OK]` **El recibo muestra cada envío** con su estado (RF-CR-08), cuándo se abrió por primera vez («Lo abrió el 30/12/2026 a las 10:15»), hasta cuándo sirve y «Mandar otra vez».
 - **RF-RS-41** `[SI]` **«Mandar por correo» e «Imprimir» van juntos en el recibo emitido.** `[OK]` Imprimir abre la
   impresión del navegador con dos hojas iguales: una firmada queda en el comercio y la otra es del empleado. Sin
   impresora, «Descargar» da el mismo PDF para imprimirlo en otro lado. Sin correo configurado, todo lo demás anda igual.
 - **RF-RS-74** `[SI]` **La hoja de un recibo emitido se ve en pantalla completa** con doble clic o doble toque (RF-GE-18). `[OK]` También con «Pantalla
-  completa», arriba de la hoja, con su tecla y, con las flechas en la hoja, Enter.
+  completa», arriba de la hoja, con su tecla y, con las flechas en la hoja, Enter. En la página del empleado (RF-RS-72), igual: dos toques o su botón.
   - **Se dibuja al tamaño en que se ve,** sin estirarse. Las dos copias van una debajo de la otra.
   - **Con los importes ocultos se abre tapada,** con el ojo a mano (RF-RS-47). Al cerrarla no queda nada en la memoria (RF-RS-49), y
     «Reportar un error» no la captura sola.

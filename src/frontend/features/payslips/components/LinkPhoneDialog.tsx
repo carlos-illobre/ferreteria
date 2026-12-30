@@ -6,7 +6,7 @@ import type { QrDrawing } from "@domain/QrCode/qrDrawing";
 import { Button, Notice, Overlay, Stack } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { plainName } from "../plainName";
-import { listenPhone, newPhoneQr, type PhoneStep } from "../api";
+import { endPhoneQr, listenPhone, newPhoneQr, type PhoneStep } from "../api";
 import { savePayroll } from "../savePayroll";
 import styles from "../Payslips.module.css";
 
@@ -33,7 +33,10 @@ const usePhoneQr = (id: string): Shown & { renew: () => void } => {
       reload: () => undefined,
     });
   };
-  useEffect(renew, [id]);
+  useEffect(() => {
+    renew();
+    return () => endPhoneQr(id);
+  }, [id]);
   useEffect(() => listenPhone(id, (step) => setShown((now) => ({ ...now, step }))), [id]);
   return { ...shown, renew };
 };
@@ -60,7 +63,7 @@ const Code = ({ name, qr, step, renew }: Shown & { name: string; renew: () => vo
     <Notice isInline icon="info">
       {step === "read"
         ? `Fijate que en el celular diga ${name} antes de que ponga la huella.`
-        : "El código sirve una sola vez y por 2 minutos."}
+        : "El código sirve una sola vez, por 2 minutos y con esta ventana abierta."}
     </Notice>
     <Button icon="refresh-cw" isBlock onClick={renew}>
       Mostrar otro código

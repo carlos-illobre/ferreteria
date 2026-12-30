@@ -55,20 +55,23 @@ const checkOpenings = async (page: Page): Promise<void> => {
 
 // RF-RS-49: closed, its pictures are gone.
 const checkForgotten = async (page: Page): Promise<void> => {
-  const address = String(await pages(page).first().getAttribute("src"));
-  const isHeld = (): Promise<boolean> =>
+  // As a picture: the site lets no request read it (ADR-0043 §3).
+  const isHeld = (address: string): Promise<boolean> =>
     page.evaluate(
       (at) =>
-        fetch(at).then(
-          () => true,
-          () => false,
-        ),
+        Object.assign(new Image(), { src: at })
+          .decode()
+          .then(
+            () => true,
+            () => false,
+          ),
       address,
     );
-  expect(await isHeld()).toBe(true);
+  const address = String(await pages(page).first().getAttribute("src"));
+  expect(await isHeld(address)).toBe(true);
   await page.keyboard.press("Escape");
   await closed(page);
-  expect(await isHeld()).toBe(false);
+  expect(await isHeld(address)).toBe(false);
 };
 
 // As wide as fits and drawn at that size, covered, moved with the keys, and out of the memory.

@@ -1,8 +1,9 @@
 // RF-TE-20, RF-TE-21, RF-TE-24 (CU-24 part B, ADR-0058 §3): every shortcut and its factory key, the only place they are
-// written. PROVISIONAL until the owner tries them on the shop's laptop: what that test says changes only this file and
+// written (Administración's, in administrationKeys.ts). PROVISIONAL until the owner tries them on the shop's laptop: what that test says changes only these files and
 // docs/analisis/teclado.md, «Teclas de fábrica». Only data: what has no button gets its function where the shortcuts are
 // turned on. The menu's letters are not here (app/menu.ts), nor the main button of a window, always Alt + P
 // (data-shortcut="window.main").
+import { administrationKeys } from "./administrationKeys";
 import { type KeyPlace, keyPlace } from "./keyPlace";
 
 export const keyTable: KeyPlace[] = [
@@ -104,42 +105,7 @@ export const keyTable: KeyPlace[] = [
     // Asking for a new reader only gets the cursor: its button has data-shortcut-ask.
     { id: "anomalies.solve", name: "La solución propuesta", keys: "Alt+P" },
   ]),
-  keyPlace("admin", "Parámetros", [
-    { id: "admin.save", name: "Guardar cambios", keys: "Alt+P", needs: ["params.edit"] },
-    {
-      ...{ id: "admin.discard", name: "Descartar los cambios", keys: "Alt+X" },
-      ...{ isToButton: true, needs: ["params.edit"] },
-    },
-    {
-      id: "admin.discardBackup",
-      name: "Descartar los cambios de las copias de seguridad",
-      keys: null,
-      isToButton: true,
-      needs: ["backups.manage"],
-    },
-  ]),
-  keyPlace("shop-hours", "Horario del local", [
-    { id: "shop-hours.save", name: "Guardar cambios", keys: "Alt+P" },
-    { id: "shop-hours.discard", name: "Descartar los cambios", keys: "Alt+X", isToButton: true },
-  ]),
-  keyPlace("roles", "Roles", [
-    {
-      id: "roles.save",
-      name: "Guardar cambios",
-      keys: "Alt+P",
-      isToButton: true,
-      needs: ["roles.manage", "fixed.editAdmin"],
-    },
-    { id: "roles.new", name: "Nuevo rol", keys: "Alt+N", needs: ["roles.manage"] },
-    { id: "roles.delete", name: "Borrar el rol", keys: "Alt+X", needs: ["roles.manage"] },
-    {
-      id: "roles.discard",
-      name: "Descartar los cambios",
-      keys: null,
-      isToButton: true,
-      needs: ["roles.manage", "fixed.editAdmin"],
-    },
-  ]),
+  ...administrationKeys,
   keyPlace("processes", "Procesos", [
     { id: "processes.main", name: "Editar o guardar", keys: "Alt+P", needs: ["processes.edit"] },
     { id: "processes.new", name: "Nuevo diagrama", keys: "Alt+N", needs: ["processes.edit"] },

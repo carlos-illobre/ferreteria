@@ -12,7 +12,7 @@ import type { FormProblem } from "./formProblems";
 export interface FormDialogProps extends Omit<OverlayProps, "foot" | "isFootStacked"> {
   saveText?: string;
   // How the button that saves looks, when it is not the usual one.
-  saveLook?: Partial<Pick<ButtonProps, "variant" | "icon" | "isBusy">>;
+  saveLook?: Partial<Pick<ButtonProps, "variant" | "icon" | "isBusy" | "offWhy">>;
   // Instead of «Cancelar», which closes it.
   back?: OverlayFootProps["back"];
   // What goes after «Cancelar».

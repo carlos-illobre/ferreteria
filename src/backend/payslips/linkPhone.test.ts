@@ -23,6 +23,8 @@ describe("linking a phone", () => {
     const ask = await readCode(payroll, await newCode(payroll));
     expect(ask).toMatchObject({ employee: "Ana Ejemplo", business: "El Tornillo Contento" });
     expect(ask.options).toMatchObject({
+      // One person may work for two businesses: their phone tells its keys apart.
+      user: { name: "Recibos de sueldo · Ana Ejemplo · El Tornillo Contento" },
       authenticatorSelection: { residentKey: "required", userVerification: "required" },
     });
     const body = { ticket: ask.ticket, passkey: registerWith(ask, softAuthenticator()) };
@@ -69,6 +71,22 @@ describe("linking a phone", () => {
     );
   });
 
+  it("RF-RS-67: closed at the counter, its QR links nobody, read or not; the next one does", async () => {
+    const payroll = await payrollApp();
+    const { employeeId } = payroll;
+    const close = (): Promise<Response> => postTo(payroll, "phone/close", { employeeId });
+    const code = await newCode(payroll);
+    expect(await (await close()).json()).toEqual({ id: employeeId });
+    expect(await outcome(await askPage(payroll, "phone/read", { body: { code } }))).toBe(
+      "410 phone_code_gone",
+    );
+    const ask = await readCode(payroll, await newCode(payroll));
+    await close();
+    const body = { ticket: ask.ticket, passkey: registerWith(ask, softAuthenticator()) };
+    expect(await outcome(await askPage(payroll, "phone/save", { body }))).toBe("410 phone_code_gone");
+    await linkedPhone(payroll);
+  });
+
   it("RF-RS-67: with another CUIL since the QR was shown, it links nobody; two phones at most", async () => {
     const payroll = await payrollApp();
     const { employeeId, businessId } = payroll;
@@ -96,15 +114,16 @@ describe("linking a phone", () => {
     const { employeeId, app } = payroll;
     const { phones } = (await readFrom(payroll, `employee/${employeeId}`)) as EmployeeData;
     const phoneId = String(phones[0]?.id);
-    const both = async (): Promise<string[]> => [
+    const all = async (): Promise<string[]> => [
       await outcome(await postTo(payroll, "phone/new", { employeeId })),
       await outcome(await postTo(payroll, "phone/unlink", { employeeId, phoneId })),
+      await outcome(await postTo(payroll, "phone/close", { employeeId })),
     ];
     const manage: PermissionId[] = ["payroll.review", "payroll.manage"];
     await payroll.become(manage);
-    expect(await both()).toEqual(["403 no_permission", "403 no_permission"]);
+    expect(await all()).toEqual(Array(3).fill("403 no_permission"));
     await payroll.become(everyPayroll, { isConfirmed: false });
-    expect(await both()).toEqual(["403 confirm_needed", "403 confirm_needed"]);
+    expect(await all()).toEqual(Array(3).fill("403 confirm_needed"));
     await payroll.become(everyPayroll);
     expect(await (await postTo(payroll, "phone/unlink", { employeeId, phoneId })).json()).toEqual({
       id: phoneId,

@@ -3,11 +3,13 @@
 // deleted and that, until then, it can go back; saving asks to confirm who acts.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Notice, Overlay, OverlayFoot, showToast } from "@modules/ui-kit/client/ui/index";
+import { FormDialog, Notice, showToast } from "@modules/ui-kit/client/ui/index";
+import { keepingProblems } from "../keepingProblems";
+import { keepingValue } from "../keepingValue";
 import { loweringDay } from "../loweringDay";
 import { saveKeeping } from "../saveKeeping";
 import type { AuditKeeping, AuditKeepingChange } from "@shared/audit/keepingTypes";
-import { KeepingField, keepingValue } from "./KeepingField";
+import { KeepingField } from "./KeepingField";
 import styles from "./AuditKeepingCard.module.css";
 
 type Typed = Record<"years" | "checkDays", string>;
@@ -65,27 +67,9 @@ const Fields = ({
   </div>
 );
 
-interface FootProps {
-  isReady: boolean;
-  isSaving: boolean;
-  onSave: () => void;
-  onClose: () => void;
-}
-
-const Foot = ({ isReady, isSaving, onSave, onClose }: FootProps): JSX.Element => (
-  <OverlayFoot back={{ label: "Cancelar", onClick: onClose }}>
-    <Button
-      data-shortcut="window.main"
-      variant="primary"
-      icon="check"
-      isDisabled={!isReady}
-      isBusy={isSaving}
-      onClick={onSave}
-    >
-      Guardar
-    </Button>
-  </OverlayFoot>
-);
+// S4 UI-7: it deletes when it is below the years in force, not below the last ones saved.
+const loweredOf = ({ inForce }: AuditKeeping, change: AuditKeepingChange | null): number | null =>
+  change?.years !== undefined && change.years < inForce ? change.years : null;
 
 const useSave = (
   change: AuditKeepingChange | null,
@@ -119,17 +103,21 @@ export const AuditKeepingDialog = ({
   });
   const change = changeOf(data, typed);
   const { isSaving, save } = useSave(change, { onSaved, onStale });
-  // S4 UI-7: it deletes when it is below the years in force, not below the last ones saved.
-  const lowered = change?.years !== undefined && change.years < data.inForce ? change.years : null;
+  const problems = keepingProblems(data, typed);
+  const isSame = !change && !problems.length;
+  const lowered = loweredOf(data, change);
   return (
-    <Overlay
+    <FormDialog
       title="Cuánto se guarda la actividad"
       icon="scroll-text"
       isIconDesktopOnly
       width={480}
-      foot={
-        <Foot isReady={change !== null} isSaving={isSaving} onSave={() => void save()} onClose={onClose} />
-      }
+      problems={problems}
+      saveLook={{
+        ...{ variant: "primary", icon: "check", isBusy: isSaving },
+        offWhy: isSame ? "No hay cambios para guardar." : null,
+      }}
+      onSave={() => void save()}
       onClose={onClose}
     >
       <div class={styles.dialog}>
@@ -139,6 +127,6 @@ export const AuditKeepingDialog = ({
           Para este cambio te pedimos que confirmes que sos vos.
         </Notice>
       </div>
-    </Overlay>
+    </FormDialog>
   );
 };

@@ -1,5 +1,5 @@
 // RF-RS-67 ADR-0063 §1: the linkings under way: the QR, once, and what the phone that read it got, once. Only the last one of each employee is live: asking for
-// another QR, a phone linked or one taken off ends the ones before, whatever step they were in.
+// another QR, closing its window, a phone linked or one taken off ends the ones before, whatever step they were in.
 import { randomBytes } from "node:crypto";
 import type { AuditReason } from "@modules/audit/shared/types";
 import type { SignedInSession } from "@modules/signin/server/signinSetup";

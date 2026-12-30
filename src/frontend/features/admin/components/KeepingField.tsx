@@ -4,25 +4,17 @@ import type { JSX } from "preact";
 import { Button, ErrorText, Input } from "@modules/ui-kit/client/ui/index";
 import type { AuditKeepingNumber } from "@shared/audit/keepingTypes";
 import { textLimits } from "@shared/bounds/textLimits";
+import { boxIds } from "../boxIds";
+import { keepingLooks } from "../keepingLooks";
+import { keepingValue } from "../keepingValue";
 import styles from "./AuditKeepingCard.module.css";
 
-const looks = {
-  years: { name: "Se guarda", unit: "años" },
-  checkDays: { name: "Se revisa cada", unit: "días" },
-};
-
 export interface KeepingFieldProps {
-  id: keyof typeof looks;
+  id: keyof typeof keepingLooks;
   number: AuditKeepingNumber;
   typed: string;
   onType: (text: string) => void;
 }
-
-// A whole number within its range, or null.
-export const keepingValue = ({ min, max }: AuditKeepingNumber, text: string): number | null => {
-  const value = /^\d+$/.test(text.trim()) ? Number(text) : NaN;
-  return value >= min && value <= max ? value : null;
-};
 
 const Foot = ({ id, number, typed, onType }: KeepingFieldProps): JSX.Element => {
   if (typed === String(number.value) || typed === String(number.initial))
@@ -37,14 +29,14 @@ const Foot = ({ id, number, typed, onType }: KeepingFieldProps): JSX.Element => 
       class={styles.back}
       onClick={() => onType(String(number.initial))}
     >
-      {`Volver a ${number.initial} ${looks[id].unit}`}
+      {`Volver a ${number.initial} ${keepingLooks[id].unit}`}
     </Button>
   );
 };
 
 export const KeepingField = (props: KeepingFieldProps): JSX.Element => {
   const { id, number, typed, onType } = props;
-  const look = looks[id];
+  const look = keepingLooks[id];
   const isValid = keepingValue(number, typed) !== null;
   const isChanged = typed !== String(number.value);
   return (
@@ -52,6 +44,7 @@ export const KeepingField = (props: KeepingFieldProps): JSX.Element => {
       <span class={styles.name}>{look.name}</span>
       <div class={styles.fieldFoot}>
         <Input
+          id={boxIds.keeping(id)}
           value={typed}
           label={look.name}
           maxLength={textLimits.number}
@@ -63,7 +56,11 @@ export const KeepingField = (props: KeepingFieldProps): JSX.Element => {
           onInput={onType}
         />
         <Foot {...props} />
-        {!isValid && <ErrorText>{`Tiene que estar entre ${number.min} y ${number.max}`}</ErrorText>}
+        {!isValid && (
+          <ErrorText
+            id={`${boxIds.keeping(id)}-problem`}
+          >{`Tiene que estar entre ${number.min} y ${number.max}`}</ErrorText>
+        )}
       </div>
     </div>
   );

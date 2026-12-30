@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { privacy } from "@lib/privacy/privacy";
 import { CircleButton, FullScreen } from "@modules/ui-kit/client/ui/index";
-import { useSharpPages } from "./useSharpPages";
+import { useSharpPages } from "@lib/pdf/useSharpPages";
 import styles from "../Payslips.module.css";
 
 export interface FullSheetProps {

@@ -20,6 +20,7 @@ export const payslipWords: Record<string, string> = {
   "payslips/receipt/mail": "mandar un recibo por correo",
   "payslips/receipt/delete": "borrar un borrador de recibo",
   "payslips/phone/new": "vincular el celular de un empleado",
+  "payslips/phone/close": "cerrar el código para vincular un celular",
   "payslips/phone/unlink": "desvincular un celular",
   "payslips/page/phone/read": "leer el código para vincular un celular",
   "payslips/page/phone/save": "vincular su celular",

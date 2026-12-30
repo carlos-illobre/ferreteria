@@ -27,7 +27,7 @@ const expectedOf = (c: Context<AppEnv>) => {
 
 const toLink = async (
   c: Context<AppEnv>,
-  { employeeId, employee }: { employeeId: string; employee: string },
+  { employeeId, employee, business }: { employeeId: string; employee: string; business: string },
 ): Promise<PublicKeyCredentialCreationOptionsJSON> => {
   const phones = payslipDb(c).selectFrom("payslip_phone").select(["id", "transports"]);
   const known = await phones.where("employee_id", "=", employeeId).execute();
@@ -35,7 +35,8 @@ const toLink = async (
     ...{ rpName: "Recibos de sueldo", rpID: siteOrigin(c).rpID, attestationType: "none" },
     // Never an account's id, whose passkeys are of the same site.
     userID: new TextEncoder().encode(`payslips:${employeeId}`),
-    userName: `Recibos de sueldo · ${employee}`,
+    // With the business: one person may work for two, and their phone shows the two keys.
+    userName: `Recibos de sueldo · ${employee} · ${business}`,
     excludeCredentials: known.map(({ id, transports }) => ({ id, transports: transportsOf(transports) })),
     authenticatorSelection: {
       ...{ authenticatorAttachment: "platform", residentKey: "required", userVerification: "required" },

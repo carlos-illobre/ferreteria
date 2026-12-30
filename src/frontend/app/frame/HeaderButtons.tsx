@@ -8,7 +8,7 @@ import { CircleButton, ThemeToggle } from "@modules/ui-kit/client/ui/index";
 import { privacy } from "@lib/privacy/privacy";
 import { showsSalaries } from "../showsSalaries";
 import { createReportOpening } from "./createReportOpening";
-import { ReportDialog } from "./ReportDialog";
+import { LazyReportDialog } from "./LazyReportDialog";
 import styles from "./HeaderButtons.module.css";
 
 export interface HeaderButtonsProps {
@@ -46,7 +46,7 @@ export const HeaderButtons = ({ title }: HeaderButtonsProps): JSX.Element => {
       />
       <ThemeToggle />
       {reporting && (
-        <ReportDialog
+        <LazyReportDialog
           from={title}
           screenShot={reporting.shot}
           hasSalaries={reporting.hasSalaries}

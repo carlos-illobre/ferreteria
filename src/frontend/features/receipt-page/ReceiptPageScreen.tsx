@@ -3,6 +3,7 @@
 import type { JSX } from "preact";
 import logoDark from "@domain/Brand/logo-oscuro.svg";
 import logo from "@domain/Brand/logo.svg";
+import { Tooltips } from "@modules/ui-kit/client/ui/Tooltips/Tooltips";
 import { theme } from "@modules/ui-kit/client/theme/theme";
 import { LinkPhone } from "./components/LinkPhone";
 import { OpenReceipt } from "./components/OpenReceipt";
@@ -27,5 +28,6 @@ export const ReceiptPageScreen = ({ asked }: { asked: AskedPage }): JSX.Element 
       <img class={styles.logo} src={theme.mode.value === "dark" ? logoDark : logo} alt="Ferrebress" />
       <Asked asked={asked} />
     </div>
+    <Tooltips />
   </main>
 );

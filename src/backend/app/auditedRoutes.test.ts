@@ -36,6 +36,7 @@ const steps: Record<string, string> = {
   "POST /api/payslips/page/challenge": "a challenge; payslips/page/open answers it",
   "POST /api/payslips/page/open": "a read by whom has no account: the receipt keeps when it was first opened",
   "POST /api/payslips/page/phone/read": "the phone looks at the code; payslips/page/phone/save links it",
+  "POST /api/payslips/phone/close": "ends a QR nobody used; it saves nothing",
   "POST /api/payslips/phone/new": "the QR; payslips/page/phone/save links the phone",
   "POST /api/receive/askPhoto": "opens the camera of the person's own phone",
   "POST /api/receive/phonePhoto": "the phone's photo for the computer; receive/read reads it",

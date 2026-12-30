@@ -6,11 +6,18 @@ import { audit } from "@backend/app/audit";
 import { validBody } from "@modules/request-guard/server/validBody";
 import { linkPhoneSchema, unlinkPhoneSchema } from "@shared/payslips/schemas";
 import { linkPhone } from "./linkPhone";
+import { phoneLinkings } from "./phoneLinkings";
 
 export const phoneRoutes = new Hono<AppEnv>()
   .post("/phone/new", allow("payroll.issue"), async (c) =>
     c.json(await linkPhone.newPhoneCode(c, (await validBody(c, linkPhoneSchema)).employeeId)),
   )
+  // The counter closed its window: nobody links with a QR that is no longer in front of them.
+  .post("/phone/close", allow("payroll.issue"), async (c) => {
+    const { employeeId } = await validBody(c, linkPhoneSchema);
+    phoneLinkings.endAll(employeeId);
+    return c.json({ id: employeeId });
+  })
   .post(
     "/phone/unlink",
     allow("payroll.issue"),

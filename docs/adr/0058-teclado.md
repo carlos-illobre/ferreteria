@@ -138,10 +138,10 @@ startShortcuts(setup) → stop()
 - **En una ventana,** Alt + P toca su botón `data-shortcut="window.main"`. Si ese botón es la única protección, lleva
   además `data-shortcut-ask` y solo recibe el cursor. También lo lleva «Cerrar la caja», que tiene «Deshacer».
 - `captureKey(onKey)` apaga los atajos mientras se espera una tecla y devuelve la combinación o por qué no se puede.
-- **La tabla es una sola:** `src/frontend/domain/Shortcuts/keyTable.ts`, con las teclas de fábrica y el permiso que pide
+- **La tabla es una sola:** `src/frontend/domain/Shortcuts/keyTable.ts` (la parte de Administración, en `administrationKeys.ts`, al lado), con las teclas de fábrica y el permiso que pide
   cada acción (`needs`); `myKeyTable` deja solo lo que la persona puede hacer. De ella salen las letras sobre los
   botones, la lista de Configuración y el nombre de cada acción en Actividad. Lo que diga la prueba en la notebook del
-  local cambia solo ese archivo. Las letras del menú son el `key` de cada sección de `app/menu.ts`.
+  local cambia solo esos archivos. Las letras del menú son el `key` de cada sección de `app/menu.ts`.
 
 ### 4. Lo que pone Ferrebress
 - **Un solo archivo que junta los dos módulos,** `src/frontend/app/keyboard/startKeyboard.ts`: prende la navegación y

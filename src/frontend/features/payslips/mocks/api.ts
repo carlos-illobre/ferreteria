@@ -265,6 +265,7 @@ export const deleteDraft: typeof real.deleteDraft = async ({ id }) => {
 // RF-RS-67: a QR nobody reads; the visual tests play the phone with a «mock-phone» event.
 export const newPhoneQr: typeof real.newPhoneQr = () =>
   qrPath(phoneLink.of("https://ejemplo.com/", "codigo-inventado-de-prueba-000000"));
+export const endPhoneQr: typeof real.endPhoneQr = () => undefined;
 export const listenPhone: typeof real.listenPhone = (employeeId, listener) => {
   const link = (): void => {
     linkPhoneOf(employeeId);

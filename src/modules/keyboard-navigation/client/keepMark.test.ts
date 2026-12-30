@@ -42,6 +42,21 @@ describe("RF-TE-17: the mark is not lost", () => {
     expect(await removeAndSee("list")).toBeUndefined();
   });
 
+  it("RF-GE-14: a button that goes off, saying why, loses it; one that was off already can have it", async () => {
+    draw(
+      '<button id="charge" data-mark>Cobrar</button><button id="undo" aria-disabled="true">Deshacer</button>',
+    );
+    press("ArrowDown");
+    expect(markedId()).toBe("charge");
+    byId("charge").setAttribute("aria-disabled", "true");
+    await seen();
+    expect(markedId()).toBeUndefined();
+    press("ArrowDown");
+    byId("charge").dataset["tip"] = "Why";
+    await seen();
+    expect(markedId()).toBe("charge");
+  });
+
   it("another row that goes away changes nothing", async () => {
     press("ArrowDown");
     expect(await removeAndSee("c")).toBe("a");

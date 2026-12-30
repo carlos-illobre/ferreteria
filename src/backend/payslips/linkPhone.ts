@@ -75,7 +75,7 @@ const readPhoneCode = async (c: Context<AppEnv>, code: string): Promise<PhoneAsk
   const { employeeId, asker } = linking;
   const { employee: name, business } = await stillThey(payslipDb(c), linking);
   const employee = plainName(name);
-  const options = await phoneKeys.toLink(c, { employeeId, employee });
+  const options = await phoneKeys.toLink(c, { employeeId, employee, business });
   const ticket = phoneLinkings.wait({ linking, challenge: options.challenge }, c.var.clock());
   await events.send(asker.userId, "employeePhone", { employeeId, step: "read" });
   return { employee, business, ticket, options };

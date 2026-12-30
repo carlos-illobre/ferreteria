@@ -1,8 +1,8 @@
 // CU-26 RF-RS-74 RF-RS-49: the pages of a PDF drawn at the size they are seen, again when it changes, and out of the memory on closing.
 import { useLayoutEffect, useMemo, useState } from "preact/hooks";
-import { pdfPages } from "@lib/pdf/pdfPages";
-import { createPageHold } from "../createPageHold";
-import { createRedraw } from "../createRedraw";
+import { pdfPages } from "./pdfPages";
+import { createPageHold } from "./createPageHold";
+import { createRedraw } from "./createRedraw";
 
 export interface SharpPages {
   shown: string[];

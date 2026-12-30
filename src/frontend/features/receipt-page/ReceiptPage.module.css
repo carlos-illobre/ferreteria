@@ -41,6 +41,10 @@
   }
   /* White also in the dark mode: it is the paper. */
   .sheet {
+    display: block;
+    user-select: none;
+    /* Two taps open it: they do not enlarge the page. */
+    touch-action: manipulation;
     width: 100%;
     height: auto;
     border: 1px solid var(--border);

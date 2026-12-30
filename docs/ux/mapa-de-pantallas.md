@@ -222,7 +222,7 @@
 ### P-30 Mi recibo de sueldo
 - **Muestra:** fuera de la aplicación, sin menú ni cuenta. Desde el QR: a nombre de quién queda el celular y para qué sirve. Desde el correo: nada de nadie hasta poner la huella; después, la hoja y
   hasta qué día sirve el enlace.
-- **Acciones:** vincular este celular · ver mi recibo · descargar · imprimir.
+- **Acciones:** vincular este celular · ver mi recibo · descargar · imprimir · ver la hoja en pantalla completa.
 - **Estados:** por vincular · vinculado · código que ya no sirve · cerrado · abierto · no se pudo abrir, con qué hacer.
 
 ### P-13b Facturas de proveedores (Mercadería › Facturas)
@@ -323,7 +323,7 @@
   completo · registro cambiado por fuera · campo que no se muestra · destino que cambió de nombre o se borró ·
   resumen de lo que cambió el sistema · hora según el dispositivo · acción que no se hizo y por qué.
 - **En Parámetros (P-16):** la parte «Actividad», debajo de las copias (solo con «Actividad»), con
-  cuántos años se guarda y cada cuántos días se revisa el registro; «Cambiar» los abre, cada uno con «Entre … y …»
+  cuántos años se guarda y cada cuántos días se revisa el registro; «Actualizar» los abre, cada uno con «Entre … y …»
   y su valor inicial. Bajar los años dice antes «Se borrará la actividad de más de 3 años a partir del…» y que
   hasta ese día se puede volver atrás; guardar pide confirmar que es uno (RF-US-29). Mientras no rige, esa parte
   dice «Rige desde el…» y el aviso de arriba lo cuenta a todos los que ven la actividad (RF-AU-15, RF-AU-16).

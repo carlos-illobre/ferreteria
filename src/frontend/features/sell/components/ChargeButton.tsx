@@ -6,6 +6,7 @@ import { Button, useAfterDelay, useFlash } from "@modules/ui-kit/client/ui/index
 import type { SellStore } from "../SellContext";
 import { useSell } from "../useSell";
 import { chargeLabel } from "./chargeLabel";
+import { chargeStop } from "./chargeStop";
 import { toFinder } from "./toFinder";
 import styles from "./ChargeButton.module.css";
 
@@ -33,7 +34,8 @@ const chargeHere = async (sell: SellStore): Promise<void> => {
 interface Charge {
   label: string;
   isAsking: boolean;
-  isOff: boolean;
+  // Why it can do nothing yet (RF-GE-14); null, it can.
+  offWhy: string | null;
 }
 const useCharge = ({ isShort, onCharge }: ChargeButtonProps): Charge => {
   const sell = useSell();
@@ -41,18 +43,18 @@ const useCharge = ({ isShort, onCharge }: ChargeButtonProps): Charge => {
   const full = `Cobrar ${formatMoney(sell.total.value)} · ${sell.payment.value.name}`;
   // RF-SC-01: chosen before the cut.
   const isAccountInCut = sell.paymentId.value === "account" && isCutHere();
-  const isMissing = pending > 0 || isAccountInCut;
   const isEmpty = sell.lines.value.length === 0;
-  const label = chargeLabel({ pending, isAccountInCut, isShort, full });
-  // On the computer it is not off then: it takes to what is missing.
-  if (onCharge) return { label, isAsking: false, isOff: isEmpty || isMissing };
-  return { label, isAsking: isMissing, isOff: isEmpty };
+  const facts = { pending, isAccountInCut, full };
+  const stop = chargeStop({ ...facts, isEmpty });
+  // On the computer it is not off with something missing: it takes there.
+  const isAsking = stop !== null && !isEmpty && !onCharge;
+  return { label: chargeLabel({ ...facts, isShort }), isAsking, offWhy: isAsking ? null : stop };
 };
 
 export const ChargeButton = (props: ChargeButtonProps): JSX.Element => {
   const sell = useSell();
   const isBusy = useAfterDelay(sell.isCharging.value);
-  const { label, isAsking, isOff } = useCharge(props);
+  const { label, isAsking, offWhy } = useCharge(props);
   const flash = useFlash<HTMLSpanElement>(label);
   const press = (): void => (leaveQuantity(), isAsking ? askMissing(sell) : void chargeHere(sell));
   return (
@@ -63,7 +65,7 @@ export const ChargeButton = (props: ChargeButtonProps): JSX.Element => {
       isBusy={isBusy}
       data-shortcut="sell.charge"
       class={isAsking ? styles.isAsking : undefined}
-      isDisabled={isOff}
+      offWhy={offWhy}
       onClick={props.onCharge ?? press}
     >
       <span ref={flash} class={styles.text} data-keep="">

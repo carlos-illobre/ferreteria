@@ -66,7 +66,7 @@ const Foot = (props: { isChanged: boolean; onClose: () => void; onSave: () => vo
       data-shortcut="window.main"
       data-shortcut-ask
       variant="primary"
-      isDisabled={!props.isChanged}
+      offWhy={props.isChanged ? null : "No hay cambios para guardar."}
       onClick={props.onSave}
     >
       Guardar

@@ -34,12 +34,12 @@ limitar, y Gmail marca los cifrados como peligrosos o los manda a spam.
 ### 1. Vincular el celular
 1. En el empleado, o en un recibo que no se puede mandar, «Vincular su celular» (`payroll.issue`, con la huella de quien atiende) muestra un QR.
 2. El QR es un enlace a `/recibo#vincular=<código>`: lo abre la cámara de cualquier celular. El código tiene 24 bytes al azar, **sirve una sola vez**, dura
-   2 minutos y vive en la memoria del servidor. Lo gasta el primer celular que lo lee; otro no encuentra nada.
+   2 minutos y vive en la memoria del servidor. También queda en `idempotency`, como respuesta guardada de `phone/new`: sirve los mismos 2 minutos y una sola vez, y esa tabla no va en ninguna copia. Lo gasta el primer celular que lo lee; otro no encuentra nada.
 3. El celular muestra **a nombre de quién** queda y para qué sirve. La pantalla de quien atiende muestra el mismo nombre y avisa cuando se leyó (`employeePhone`, por el canal
    de eventos). Recién entonces la persona pone la huella, dentro de los 5 minutos.
 4. El servidor guarda la **llave pública** en `payslip_phone`. Exige que el celular haya verificado a la persona (huella, cara o su clave) y que la llave quede en el celular
    (`residentKey`), así al abrir un recibo no hace falta decir de quién es.
-5. **Uno solo a la vez por empleado:** otro QR, un celular vinculado o «Desvincular» terminan todos los anteriores, leídos o no. Al guardar la llave, en la misma escritura, se
+5. **Uno solo a la vez por empleado:** otro QR, cerrar la ventana que lo muestra, un celular vinculado o «Desvincular» terminan todos los anteriores, leídos o no. Al guardar la llave, en la misma escritura, se
    comprueba otra vez que siga siendo el último, que quien lo mostró tenga abierta esa sesión y conserve `payroll.issue`, y que el CUIL sea el mismo.
 6. Queda en Actividad, a nombre de quien mostró el QR y con el permiso con que lo hizo, sin la IP, que es la del celular del empleado. De la llave no queda nada ahí, ni
    su identificador. Sale un correo a la dirección del empleado. Si ese correo no sale, el celular queda vinculado igual.

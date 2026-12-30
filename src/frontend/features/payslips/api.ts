@@ -101,9 +101,16 @@ export const deleteDraft = (ref: ReceiptRef, key: string): Promise<{ id: string 
   http.post("/api/payslips/receipt/delete", ref, key);
 
 // RF-RS-67 ADR-0063: the QR that links an employee's phone, drawn; it serves once.
+let ending: Promise<unknown> = Promise.resolve();
 export const newPhoneQr = async (employeeId: string): Promise<QrDrawing> => {
+  // Opened again at once: the end of the one before must not reach the server after this one.
+  await ending;
   const { code } = await http.post<PhoneCode>("/api/payslips/phone/new", { employeeId });
   return qrPath(phoneLink.of(new URL(import.meta.env.BASE_URL, location.origin).href, code));
+};
+// Its window was closed: the QR ends with it. Sent once and without asking to confirm: if it does not arrive, the QR ends by itself in 2 minutes.
+export const endPhoneQr = (employeeId: string): void => {
+  ending = http.postLasting("/api/payslips/phone/close", { employeeId }).catch(() => undefined);
 };
 export type PhoneStep = ServerEvents["employeePhone"]["step"];
 // What the phone does with it. Returns the function that stops listening.

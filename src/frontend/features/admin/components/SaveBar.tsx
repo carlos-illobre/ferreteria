@@ -1,6 +1,6 @@
 // CU-02 RF-CF-02 RF-GE-13 RF-GE-14: the one bar that saves everything typed in the tab, always in sight: how many changes wait,
 // «Descartar» and «Guardar cambios», which with something not valid says what to look at and takes there. With nothing
-// to save it is off, next to «Sin cambios».
+// to save it is off and says so, next to «Sin cambios».
 import type { JSX } from "preact";
 import { DiscardButton } from "@domain/DiscardButton/DiscardButton";
 import { countText } from "@modules/es-ar/shared/countText";
@@ -16,6 +16,8 @@ export interface SaveBarProps {
   discardShortcut: string;
 }
 
+const nothingToDiscard = "No hay cambios para descartar.";
+
 const Save = ({ saveShortcut, isPhone }: { saveShortcut: string; isPhone: boolean }): JSX.Element => {
   const admin = useAdmin();
   const look: Pick<ButtonProps, "variant" | "size" | "class" | "data-shortcut"> = {
@@ -25,7 +27,7 @@ const Save = ({ saveShortcut, isPhone }: { saveShortcut: string; isPhone: boolea
   const label = isPhone ? "Guardar" : "Guardar cambios";
   if (!unsavedCount(admin))
     return (
-      <Button {...look} isDisabled>
+      <Button {...look} offWhy="No hay cambios para guardar.">
         {label}
       </Button>
     );
@@ -49,7 +51,7 @@ const PhoneBar = ({ saveShortcut }: SaveBarProps): JSX.Element => {
           icon="rotate-ccw"
           label="Descartar los cambios"
           class={styles.apart}
-          isDisabled={!hasChanges}
+          offWhy={hasChanges ? null : nothingToDiscard}
           hasChanges={hasChanges}
           onDiscard={admin.discard}
         />
@@ -71,7 +73,7 @@ const DesktopBar = ({ saveShortcut, discardShortcut }: SaveBarProps): JSX.Elemen
       </span>
       <DiscardButton
         variant="plain"
-        isDisabled={!count}
+        offWhy={count ? null : nothingToDiscard}
         data-shortcut={discardShortcut}
         hasChanges={count > 0}
         onDiscard={admin.discard}
