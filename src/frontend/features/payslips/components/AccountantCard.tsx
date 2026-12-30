@@ -44,7 +44,7 @@ const Row = ({ view, sayOf, onOpen }: RowProps): JSX.Element => {
       }
       detail={isEmpty ? empty : sayOf(view)}
       control={
-        <Button size="sm" onClick={onOpen}>
+        <Button size="sm" class={styles.same} onClick={onOpen}>
           {button}
         </Button>
       }
@@ -65,7 +65,7 @@ export const AccountantCard = (props: AccountantCardProps): JSX.Element => {
   );
   return (
     <Card title="Lo que completa el contador" help={isWhole && confirmed}>
-      <div>
+      <div class={styles.data}>
         {settings.map((view) => {
           const quick = quickDatum(view.setting);
           const open = (): void => setAsk(askOf(view));

@@ -1,6 +1,7 @@
 // RF-RS-60 RF-RS-63: since which month what is filled in counts. The first time, this one; a change picks it.
 import type { JSX } from "preact";
-import { Field, Notice, Select } from "@modules/ui-kit/client/ui/index";
+import { DateField, Field, Notice } from "@modules/ui-kit/client/ui/index";
+import { shopTime } from "@shared/shopHours/shopTime";
 import { monthsFrom } from "../monthsFrom";
 import { monthWords } from "../monthWords";
 
@@ -19,12 +20,9 @@ export const FromMonth = ({ month, from, isFirst, onPick }: FromMonthProps): JSX
     </Notice>
   ) : (
     <Field label="Desde qué mes vale" for="from-month">
-      <Select
-        id="from-month"
-        label="Desde qué mes vale"
-        value={from}
-        options={monthsFrom(month, 12).map((value) => ({ value, label: monthWords(value) }))}
-        onChange={onPick}
+      <DateField
+        {...{ kind: "month", id: "from-month", label: "Desde qué mes vale", value: from, onPick }}
+        {...{ today: shopTime.dayOf(new Date()), min: month, max: monthsFrom(month, 12).at(-1) }}
       />
     </Field>
   );

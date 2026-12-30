@@ -17,6 +17,11 @@
 - **[SI]** Cada pantalla destaca sus botones, campos y grillas principales; lo complementario va más chico,
   en desplegables o detrás de una ayuda «?».
 
+- **[SI]** Entre el título de una tarjeta y lo que lleva abajo hay siempre 16 px, aunque el título ocupe dos renglones o tenga
+  una pastilla o botones al lado. Una lista de datos lleva una línea entre renglón y renglón, y sus botones, el mismo ancho.
+- **[SI]** Debajo de la última tarjeta de una pantalla queda un margen: así se ve que terminó. En la computadora, una pantalla
+  más alta que la ventana se desplaza.
+
 ## Computadora y celular
 - **[SI]** Las dos versiones existen para cada pantalla, con un selector para pasar de una a otra.
 - **[SI]** Computadora: se diseña para quien está aprendiendo. Aprovecha todo el espacio (sin zonas vacías) y
@@ -49,6 +54,8 @@
 - **[OK]** Al cambiar un valor (por ejemplo, el porcentaje de ganancia) la pantalla no se vuelve a armar ni
   repite las entradas: solo cambian, con un titileo corto (se agrandan apenas y se ponen del color de la marca), los números que
   dependen de ese valor.
+- **[SI]** La acción por la que se entra a una pantalla lleva el botón principal (turquesa), en la computadora y en el
+  celular. Uno solo a la vez: en Roles es «Nuevo rol», y con cambios sin guardar pasa a ser «Guardar cambios».
 - **[SI]** Los botones más importantes llevan el brillo animado que los recorre: todo botón principal (salvo
   deshabilitado) y el de escanear.
 - **[OK]** Los globos de ayuda al pasar el mouse tienen este estilo: letra Kanit, fondo oscuro redondeado, sombra
@@ -416,8 +423,18 @@
 - **[OK]** Sigue siendo una ventana sobre Ventas del día: es una tarea de un rato, y al guardar se vuelve a la
   lista con las ventas nuevas.
 - **[OK]** Ventas del día y caja conserva «Cerrar la caja» (RF-VE-09).
-- **[OK]** Toda fecha que se elige (el día de una venta en papel, «Ver otro día», la fecha de un gasto, el
-  vencimiento de una factura) abre un calendario. En la venta en papel solo deja elegir hasta 7 días atrás.
+- **[SI]** **Fechas: toda caja de texto para una fecha abre un calendario** (RF-GE-16), también las que se hagan
+  después, y las de un mes, uno de meses. En la venta en papel solo deja elegir hasta 7 días atrás.
+  - Se abre al hacer clic o tocar la caja. También se escribe: «15/3/20», «15-3-2020» o «15032020»; el calendario
+    va a lo que se escribe, y al salir de la caja queda 15/03/2020 o dice qué está mal.
+  - El nombre del mes abre los años (24 juntos), el año sus meses y el mes sus días: una fecha de 2009 se alcanza en
+    cuatro toques.
+  - La semana empieza el lunes, hoy está marcado, y lo que está fuera de los límites de la caja está apagado.
+  - Una fecha fuera de los límites no se toma: la caja vuelve a la que tenía y dice por qué («Tiene que ser hasta el
+    16/12/2026.»); en una ventana que se guarda, queda escrita y no se guarda hasta corregirla.
+  - Con el teclado: ↓ entra al calendario, las flechas mueven, Re Pág y Av Pág cambian de mes (con Mayús, de año),
+    Enter elige, Esc cierra y Tab sigue a la caja siguiente.
+  - En el celular se abre en una hoja desde abajo, con su propia caja para escribir: el teclado del celular no lo tapa.
 - **[OK]** «Historial de precios» tiene pantalla propia, dentro de Listas: muestra cada importación comparada
   con la anterior del mismo proveedor (RF-LP-07). Está en la aplicación; falta decidir si entra en el MVP.
 - **[OK]** El brillo del botón de escanear es suave: una franja ancha y difusa en el tono de la marca.
@@ -437,7 +454,7 @@
 - **[OK]** «Ver otro día» abre directamente el calendario: se toca un día y se ven sus ventas y su caja.
 - **[OK]** Las fechas se eligen con un calendario propio, con el estilo de la aplicación: mes con flechas, hoy
   marcado con un anillo, el día elegido lleno, los días que no se pueden elegir apagados, y atajos «Hoy» y
-  «Ayer». El campo muestra la fecha como «Jue 10/12/2026».
+  «Ayer». El campo que siempre tiene una fecha la muestra como «Jue 10/12/2026», y al entrar en él, 10/12/2026.
 - **[OK]** **Vender** es la primera opción del menú, en la computadora y en el celular.
 - **[OK]** En Vender, tocar el nombre de un producto abre sus datos completos, iguales a los de Productos:
   precio de venta, stock, ganancia, «Cómo sale el precio» y «Más datos», con «Ver la ficha completa». Si se
@@ -573,7 +590,7 @@ cálculo.
 - **[OK]** Con más de un mes sin recibos, «Hacer recibos» pregunta de cuál. Con uno solo, «Hacer los de diciembre».
 - **[OK]** En el borrador, cada toque de «Qué pasó en el mes» se guarda y recalcula. Una licencia paga no se anota. Los importes que no
   calcula la aplicación van en «Lo que pone el contador», con «No corresponde».
-- **[OK]** Al emitir, el último depósito de aportes empieza vacío («Elegí el día»): la aplicación no lo sabe. Con el día, pregunta «De qué mes es ese
+- **[OK]** Al emitir, el último depósito de aportes empieza vacío: la aplicación no lo sabe. Con el día, pregunta «De qué mes es ese
   depósito» y propone el anterior.
 - **[OK]** El recibo firmado dice «Firmado el 04/01/2027», con «Sacar la marca». El anulado ofrece «Hacer otro» mientras no haya otro en su lugar.
 - **[SI]** El Gmail del negocio es una fila más de «Claves de servicios».

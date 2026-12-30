@@ -34,11 +34,16 @@ const Actions = ({ data, onConfirm, onLoad }: ActionsProps): JSX.Element => {
   return (
     <>
       {data.state === "proposed" && (
-        <Button {...look} variant="soft" icon="check" onClick={onConfirm}>
+        <Button {...look} variant="primary" icon="check" onClick={onConfirm}>
           Confirmar
         </Button>
       )}
-      <Button {...look} icon="upload" onClick={onLoad}>
+      <Button
+        {...look}
+        variant={data.state === "missing" ? "primary" : "default"}
+        icon="upload"
+        onClick={onLoad}
+      >
         Cargar una nueva
       </Button>
     </>

@@ -1,5 +1,9 @@
-/* A read-only field with the day and a calendar icon. */
+/* The box of a date, with a calendar icon: as any field, or quieter when it is always filled in. */
 @layer components {
+  .field {
+    display: grid;
+    gap: 6px;
+  }
   .wrap {
     position: relative;
     display: block;
@@ -9,16 +13,24 @@
     height: 40px;
     padding: 0 40px 0 var(--s3);
     border-radius: var(--radius);
-    background: var(--sunken);
-    border: 1px solid transparent;
+    background: var(--field);
+    border: 1px solid var(--field-border);
+    box-shadow: var(--shadow-field);
     color: var(--ink);
     font-weight: 600;
     font-size: 15px;
-    cursor: pointer;
-    caret-color: transparent;
     transition:
       box-shadow var(--time-micro),
       border-color var(--time-micro);
+  }
+  .input::placeholder {
+    color: var(--text-3);
+    font-weight: 500;
+  }
+  .isQuiet {
+    background: var(--sunken);
+    border-color: transparent;
+    box-shadow: none;
   }
   .input:focus {
     border-color: var(--brand);
@@ -29,13 +41,18 @@
     border-color: var(--brand);
     box-shadow: 0 0 0 3px var(--brand-soft);
   }
+  .input.isInvalid {
+    border-color: var(--error);
+    box-shadow: var(--ring-error);
+  }
+  /* A click on it is the box's. */
   .icon {
     position: absolute;
     right: 14px;
-    top: 50%;
-    width: 16px;
-    height: 16px;
-    transform: translateY(-50%);
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
     color: var(--brand);
     pointer-events: none;
   }

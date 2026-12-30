@@ -198,6 +198,13 @@ database (`offline-queue`) tests it with `fake-indexeddb` (ADR-0060 §9).
 `tempFolder()`: `@backend/app/tempFolder` in Vitest (deleted when the file's tests end), `tools/tempFolder.ts` for what Node
 or Playwright runs (deleted when the process ends). Never `mkdtemp`: `pnpm checks` fails (`tools/checks/tempFolders.mjs`).
 
+### A date in a form (RF-GE-16)
+Every box of a date is the kit's, with its calendar: `DateField` when it always holds a date (ISO in and out), `DateInput` when
+it is still being filled in (what is typed); both with `kind="month"` for a month. What is no box (a button) opens the same one with
+`CalendarPopover`. Its `min` and `max` say by themselves why a date is refused. The pieces are tested once (`tests/e2e/dateBoxes.spec.ts`): a
+screen only tests that its date is shown and saved. A box of its own for «dd/mm/aaaa», an `<input type="date">`, a `Select` of
+months or another calendar fails `pnpm checks` (`tools/checks/dateBoxes.mjs`).
+
 ### End-to-end tests (`tests/e2e/`)
 `pnpm exec playwright test -c tests/e2e`: builds the app and starts `tests/e2e/server.mjs` (the real backend on a
 new database filled by `db/seed`, the fixed clock of `e2eSession.ts` and a session of the first invented user; no
@@ -287,7 +294,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   raw SQL (`pnpm checks`). They run at start, all pending ones in one transaction. A merged migration never
   changes: a new one fixes it. From production on, only migrations that add (tables, columns with a default,
   indexes) go in during service hours (ADR-0021 §3). Table types by hand in `db/tables/<owner>.ts` (`common.ts` for
-  what every feature uses; a module's, in its own `server/tables.ts`, joined in `db/schema.ts`); `migrate.test.ts` lists every table and `db/tables/<owner>.test.ts` checks its columns.
+  what every feature uses; a module's, in its own `server/tables.ts`, joined in `db/schema.ts`); `db/tableListFixtures.ts` lists every table and `db/tables/<owner>.test.ts` checks its columns.
   No database defaults: every insert writes every column.
 - Backups (ADR-0048 §4): a new table is classified in the PR of its migration, one line in
   `backup/tableKinds.ts`: `business` (a datum of the store, restored with the backup) or `technical` (state of the
@@ -372,6 +379,10 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
    another screen asks for that screen's permission. A rule in a store's `.ts` gets its case in the store's test, with
    `myPermissions.value = new Set([...])` (`@domain/Access/myPermissions`); a screen, in an end-to-end test with a
    user that lacks it (`tests/e2e/permissions.spec.ts`).
+
+A screen with something typed and not saved declares it with `useUnsaved(() => …)` (`@lib/router/useUnsaved`): leaving it any
+way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). Its own ways out that lose it go through
+`leaveGuard.leave(go)`.
 
 ## Numbers (RF-CF-03, RF-CF-17, ADR-0049 §6)
 - A business number (a price, a threshold, a day count, a schedule) is a parameter of Administración, with its
@@ -502,6 +513,7 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
 | Datos públicos (el correo de Privacidad, el proyecto de los pedidos de lector) / Su copia inicial desde `env` / Su lectura | `PublicData` (`contactEmail`, `issuesRepo`; `publicSettings`, `PublicSettingId`; tabla `public_setting`) / `admin/onStart.ts` / `publicSetting` (`backend/app/`) |
 | Claves de servicios (permiso) / Una clave de la pantalla (su archivo, su variable de `env`, su largo máximo) | `secrets.manage` / `secretCatalog` (`SecretId`, `declareSecrets`; `@shared/secrets`) |
 | Cargada, en la configuración del servidor, sin cargar / Prueba antes de guardar y su rechazo / Su tiempo máximo | `SecretState` (`loaded`, `server`, `missing`) / `SaveSecretAnswer` (`SecretRefusal`: `rejected`, `noAccess`, `unproven`, `unreachable`, `needsRepo`) / `secretTestSeconds` (`secretSettings`) |
+| Vencimiento de una clave (lejos, un mes, una semana, vencida) / Su anomalía | `SecretExpiry` (`stage`: `far`, `soon`, `last`, `past`; tabla `secret_expiry`, `app/secretExpiry.ts`) / anomalía `keyExpiring` (`secretAnomalyKinds`), `secretExpiryNoticeDays` |
 | Aviso de una clave cargada, reemplazada o borrada | `secretLoaded`, `secretReplaced`, `secretDeleted` (`secretNoticeKinds`, lugar `secrets`) |
 | Procesos / Diagrama / Participante / Carril / Compuerta / Anotación | `processes` / `diagram` / `participant` / `lane` / `gateway` / `annotation` (`@modules/bpmn`) |
 | Ver, cambiar y borrar procesos (permisos) / Un diagrama cambió | `processes.view`, `processes.edit`, `processes.delete` / event `processesChanged` |

@@ -32,6 +32,13 @@ export interface AppTables {
     uptime_s: number;
     steady_s: number;
   };
+  // One row per key of a service whose day of expiry is known (RF-CF-27, app/secretExpiry.ts), never the key.
+  secret_expiry: {
+    id: string;
+    expires_at: string;
+    // Its case in Anomalías: the same key loaded again is another one.
+    case_id: string;
+  };
   // One row («chain»): the last check of the activity's whole chain, and how many entries matched (RF-AU-13); the head
   // that check saw and the cut the app's own deletion left (S4 SRV-5), null until known.
   audit_chain_check: {

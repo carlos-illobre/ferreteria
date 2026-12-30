@@ -1,10 +1,10 @@
 // CU-19 RF-US-15 RF-US-16 RF-US-17 RF-US-25 RF-US-26 RF-US-27 RF-GE-13
 import type { JSX } from "preact";
+import { useUnsaved } from "@lib/router/useUnsaved";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { useViewport } from "@modules/ui-kit/client/ui/index";
 import { getRolesData } from "./api";
 import { DeleteRoleDialog } from "./components/DeleteRoleDialog";
-import { LeaveRoleDialog } from "./components/LeaveRoleDialog";
 import { RolesDesktop } from "./components/RolesDesktop";
 import { RolesPhone } from "./components/RolesPhone";
 import { createRoles } from "./createRoles";
@@ -20,12 +20,12 @@ const loadRoles = async (): Promise<RolesStore> => {
 export const RolesScreen = (): JSX.Element | null => {
   const isPhone = useViewport().isPhone.value;
   const store = useLoaded(loadRoles);
+  useUnsaved(() => Boolean(store?.isDirty.value));
   if (!store) return null;
   return (
     <RolesContext.Provider value={store}>
       {isPhone ? <RolesPhone /> : <RolesDesktop />}
       <DeleteRoleDialog />
-      <LeaveRoleDialog />
     </RolesContext.Provider>
   );
 };

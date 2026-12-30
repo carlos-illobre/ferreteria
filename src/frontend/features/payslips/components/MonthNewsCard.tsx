@@ -2,13 +2,14 @@
 import type { JSX } from "preact";
 import { Card, Setting, Stepper } from "@modules/ui-kit/client/ui/index";
 import type { OpenReceipt } from "../createReceipt";
+import styles from "../Payslips.module.css";
 import { newsAmount, newsTexts } from "../newsTexts";
 
 export const MonthNewsCard = ({ open }: { open: OpenReceipt }): JSX.Element => {
   const news = open.news.value;
   return (
     <Card title="Qué pasó en el mes">
-      <div>
+      <div class={styles.data}>
         {open.receipt.value.askedNews.map((id) => {
           const { name, detail, step } = newsTexts[id];
           return (

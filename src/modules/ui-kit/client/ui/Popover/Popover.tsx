@@ -4,13 +4,14 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { useExit } from "../useExit/useExit";
 import { useLayer } from "../useLayer/useLayer";
 import { placePopover, type PopoverPlacement } from "./placePopover";
+import { useSameSide } from "./useSameSide";
 import styles from "./Popover.module.css";
 
 export interface PopoverProps extends PopoverPlacement {
   anchor: Element;
   children: ComponentChildren;
   width?: number;
-  role?: "dialog" | "menu";
+  role?: "dialog" | "menu" | "group";
   onClose: () => void;
 }
 
@@ -24,6 +25,7 @@ export const Popover = (props: PopoverProps): JSX.Element => {
     if (ref.current) setState(placePopover(anchor, ref.current, props) ? "up" : "");
     requestAnimationFrame(() => setState("in"));
   }, [anchor]);
+  useSameSide(ref, anchor, props);
   useLayoutEffect(() => {
     const onDown = (event: MouseEvent): void => {
       const target = event.target as Node;

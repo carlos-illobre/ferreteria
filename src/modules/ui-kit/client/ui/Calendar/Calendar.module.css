@@ -23,6 +23,23 @@
     font-size: 17px;
     color: var(--ink);
   }
+  /* Its name opens the years. */
+  .toYears {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 var(--s2);
+    border-radius: 12px;
+    transition: background var(--time-micro) var(--ease);
+  }
+  .toYears:hover {
+    background: var(--sunken);
+  }
+  .toYears:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
   .nav {
     width: 36px;
     height: 36px;
@@ -53,6 +70,15 @@
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 2px;
+  }
+  /* Months and years: fewer and wider than the days. */
+  .isWide {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .day.cell {
+    aspect-ratio: auto;
+    height: 40px;
   }
   /* Moving to another month, its days slide in from that side (T7). */
   .fromNext {
@@ -127,6 +153,10 @@
     /* On the phone the icon buttons are wider to tap. */
     .nav {
       width: 44px;
+    }
+    .toYears,
+    .day.cell {
+      height: 44px;
     }
   }
   @keyframes from-next {

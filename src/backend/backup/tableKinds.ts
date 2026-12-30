@@ -84,6 +84,8 @@ export const tableKinds: Record<TableName, TableKind> = {
   sale_line: "business",
   sale_return: "business",
   sale_return_line: "business",
+  // RF-CF-27: the keys never go in a copy, so neither the day they expire; GitHub tells it again at start.
+  secret_expiry: "technical",
   server_run: "technical",
   session: "technical",
   stock_movement: "business",
