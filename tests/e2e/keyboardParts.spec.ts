@@ -72,7 +72,8 @@ test("in Inventario the numbers write the count, and Enter with a row marked doe
 });
 
 test("the drawing keeps its keys, and Esc comes out of it", async ({ page }) => {
-  await create(page, "Con Esc");
+  // A name is not taken twice: repeated, each time has its own.
+  await create(page, `Con Esc ${test.info().repeatEachIndex}`);
   await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
   const start = element(page, /^Evento de inicio/).first();
   await start.focus();
