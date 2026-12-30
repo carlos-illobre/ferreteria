@@ -129,6 +129,11 @@ const texts: Readonly<Record<string, string>> = {
   payslip_day_out: "La fecha todavía no había llegado, o era anterior al recibo.",
   payslip_month_out: "De ese mes no se hacen recibos acá.",
   payslip_has_receipts: "Ya tenía recibos emitidos.",
+  payslip_no_phone: "No tenía un celular vinculado.",
+  payslip_too_many_phones: "Ya tenía dos celulares vinculados.",
+  phone_code_gone: "El código para vincular el celular ya no servía.",
+  phone_not_linked: "El celular no se pudo vincular.",
+  receipt_closed: "El recibo no se abría con ese celular, o el enlace ya no servía.",
   // Procesos.
   diagram_changed: "Otra persona guardó el diagrama mientras tanto.",
   diagram_name_taken: "Ya había otro diagrama con ese nombre.",
