@@ -103,7 +103,7 @@ export const LoadSecretDialog = (props: LoadSecretDialogProps): JSX.Element => {
             isInvalid={Boolean(refused)}
             placeholder="Pegala tal como te la dio el servicio"
             onInput={setValue}
-            onEnter={save}
+            onSave={save}
           />
         </Field>
         <Problem refused={refused} hasFailed={props.hasFailed} />

@@ -97,6 +97,9 @@ export const keyTable: KeyPlace[] = [
     { id: "expenses.add", name: "Anotar un costo fijo", keys: "Alt+P" },
     { id: "expenses.view", name: "Ver como lista o tablero", keys: "Alt+T" },
   ]),
+  keyPlace("payslip", "Recibo de sueldo", [
+    { id: "payslip.fullScreen", name: "Ver la hoja en pantalla completa", keys: "Alt+T", isHarmless: true },
+  ]),
   keyPlace("anomalies", "Anomalías", [
     // Asking for a new reader only gets the cursor: its button has data-shortcut-ask.
     { id: "anomalies.solve", name: "La solución propuesta", keys: "Alt+P" },

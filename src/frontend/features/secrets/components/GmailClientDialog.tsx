@@ -92,7 +92,7 @@ export const GmailClientDialog = (): JSX.Element => {
             isInvalid={store.refusal.value === "rejected"}
             placeholder="Pegalo tal como te lo dio Google"
             onInput={setSecret}
-            onEnter={save}
+            onSave={save}
           />
         </Field>
         <Problem />

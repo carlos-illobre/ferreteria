@@ -530,6 +530,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Lo que falta o está mal en un formulario / Por qué un botón está apagado / Un sí o no en su renglón | `FormProblem` (`problems`) / `offWhy` / `AnswerRow` (`yesNo`) |
 | El botón principal de una ventana / Solo lleva el cursor al botón | `data-shortcut="window.main"` / `isToButton`, `data-shortcut-ask` |
 | Recibo de sueldo | payslip (`src/modules/payslip`) |
+| Pantalla completa (de un documento; de la hoja de un recibo) | `FullScreen` / `FullSheet` |
 | Remunerativo / No remunerativo / Descuento / Contribución (del comercio) | `taxable` / `nonTaxable` / `deduction` / `employer` (`LineKind`) |
 | Bruto / Neto, en mano / Lo que le cuesta al comercio | gross / net / cost |
 | CUIL, CUIT | taxId |

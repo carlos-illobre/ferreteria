@@ -1,10 +1,12 @@
-// CU-26 RF-RS-34 RF-RS-41 RF-RS-47: the sheet of an issued receipt, as its PDF has it: one copy on the screen, blurred while the amounts are
+// CU-26 RF-RS-34 RF-RS-41 RF-RS-47 RF-RS-74: the sheet of an issued receipt, as its PDF has it: one copy on the screen, blurred while the amounts are
 // hidden.
 import type { JSX } from "preact";
+import { useState } from "preact/hooks";
 import type { ReceiptData } from "@shared/payslips/types";
-import { Notice, Skeleton } from "@modules/ui-kit/client/ui/index";
+import { Button, Notice, Skeleton, useDoubleTap } from "@modules/ui-kit/client/ui/index";
 import { monthText } from "../monthText";
 import { plainName } from "../plainName";
+import { FullSheet } from "./FullSheet";
 import type { ReceiptPdf } from "./useReceiptPdf";
 import styles from "../Payslips.module.css";
 
@@ -13,30 +15,44 @@ export interface ReceiptSheetProps {
   pdf: ReceiptPdf | undefined;
 }
 
-const Pages = ({ receipt, pages }: { receipt: ReceiptData; pages: string[] }): JSX.Element => {
-  const { number, employeeName, month } = receipt;
-  const name = `Recibo N.º ${Number(number)} de ${plainName(employeeName)}, ${monthText(month)}`;
+const look = `${styles.sheetBox} ${styles.scroll}`;
+
+const nameOf = ({ number, employeeName, month }: ReceiptData): string =>
+  `Recibo N.º ${Number(number)} de ${plainName(employeeName)}, ${monthText(month)}`;
+
+// Two clicks or two taps on it, its button or, with the arrows on it, Enter: in full screen (RF-RS-74).
+const Sheet = ({ receipt, file, pages }: { receipt: ReceiptData; file: Blob; pages: string[] }) => {
+  const [isFull, setFull] = useState(false);
+  const open = (): void => setFull(true);
+  const name = nameOf(receipt);
   return (
     <>
-      {pages.slice(0, pages.length / 2).map((page) => (
-        <img key={page} class={styles.sheet} src={page} alt={name} />
-      ))}
+      <div class={look} data-mark onClick={useDoubleTap(open)}>
+        <div class={styles.sheetTools}>
+          <Button icon="maximize" data-shortcut="payslip.fullScreen" data-mark-main onClick={open}>
+            Pantalla completa
+          </Button>
+        </div>
+        {pages.slice(0, pages.length / 2).map((page) => (
+          <img key={page} class={styles.sheet} src={page} alt={name} />
+        ))}
+      </div>
+      {isFull && <FullSheet {...{ name, file, pages }} onClose={() => setFull(false)} />}
     </>
   );
 };
 
-const Content = ({ receipt, pdf }: ReceiptSheetProps): JSX.Element => {
-  if (!pdf) return <Skeleton height="640px" />;
-  if (pdf.pages) return <Pages receipt={receipt} pages={pdf.pages} />;
+export const ReceiptSheet = ({ receipt, pdf }: ReceiptSheetProps): JSX.Element => {
+  if (pdf?.pages) return <Sheet {...{ receipt, file: pdf.file, pages: pdf.pages }} />;
   return (
-    <Notice isInline icon="info">
-      La hoja no se puede ver en este dispositivo. Descargala.
-    </Notice>
+    <div class={look}>
+      {pdf ? (
+        <Notice isInline icon="info">
+          La hoja no se puede ver en este dispositivo. Descargala.
+        </Notice>
+      ) : (
+        <Skeleton height="640px" />
+      )}
+    </div>
   );
 };
-
-export const ReceiptSheet = (props: ReceiptSheetProps): JSX.Element => (
-  <div class={`${styles.sheetBox} ${styles.scroll}`}>
-    <Content {...props} />
-  </div>
-);

@@ -51,7 +51,7 @@ test.describe("layers", () => {
 
   test("place and minimum", async ({ page }) => {
     await page
-      .getByRole("button", { name: isPhone() ? "Actualizar" : "Actualizar la ubicación y el mínimo" })
+      .getByRole("button", { name: isPhone() ? "Agregar" : "Actualizar la ubicación y el mínimo" })
       .click();
     await shot(page, "count-place");
   });

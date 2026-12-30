@@ -3,44 +3,72 @@ import { signal } from "@preact/signals";
 import type { JSX } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import styles from "./Tooltips.module.css";
+import { tipSpot } from "./tipSpot";
 
 const anchor = signal<HTMLElement | null>(null);
 let timer = 0;
+// Told by a finger or the keyboard: the pointer, which a finger leaves anywhere, does not take it away.
+let isPinned = false;
+let pressedAt = "";
+const spotOf = ({ clientX, clientY }: MouseEvent): string => `${clientX} ${clientY}`;
 
 const hide = (): void => {
   clearTimeout(timer);
+  isPinned = false;
   anchor.value = null;
+};
+
+const tippedAt = (target: Element): HTMLElement | null => {
+  const tipped = target.closest<HTMLElement>("[data-tip]");
+  return tipped?.closest('[data-tips="off"]') ? null : tipped;
 };
 
 // The app never shows the browser tooltip: any element with data-tip gets this bubble, unless
 // it is inside data-tips="off" (the expanded side menu already shows its names).
 document.addEventListener("mouseover", (event) => {
-  const tipped = (event.target as Element).closest<HTMLElement>("[data-tip]");
-  const el = tipped?.closest('[data-tips="off"]') ? null : tipped;
-  if (el === anchor.value) return;
+  // The pointer did not move: what it pressed changed under it (a button that goes off once it saved).
+  if (spotOf(event) === pressedAt) return;
+  const el = tippedAt(event.target as Element);
+  if (isPinned || el === anchor.value) return;
   hide();
   if (el) timer = window.setTimeout(() => (anchor.value = el), 250);
 });
-document.addEventListener("mousedown", hide, true);
+document.addEventListener(
+  "mousedown",
+  (event) => {
+    pressedAt = spotOf(event);
+    hide();
+  },
+  true,
+);
 // RF-GE-14: a button that is off says why at once when it is tapped, with a finger or the keyboard too.
-document.addEventListener("click", (event) => {
+const sayWhy = (event: MouseEvent): void => {
   const off = (event.target as Element).closest<HTMLElement>('[aria-disabled="true"][data-tip]');
   if (!off) return;
   hide();
   anchor.value = off;
-});
+  isPinned = (event as PointerEvent).pointerType !== "mouse";
+};
+// Before the button hears it: one that goes off with what it does has nothing to say yet.
+document.addEventListener("click", sayWhy, true);
 
-// Below the anchor and inside the window; data-tip-side="right" puts it to the right (collapsed menu).
+// What it said may no longer be next to it.
+for (const event of ["scroll", "focusout"]) document.addEventListener(event, hide, true);
+
+const isOff = (el: Element): boolean => el.getAttribute("aria-disabled") === "true";
+
+// data-tip-side="right" puts it to the right (collapsed menu).
 const place = (el: HTMLElement, tip: HTMLElement): void => {
-  const r = el.getBoundingClientRect();
-  const isRight = el.dataset["tipSide"] === "right";
-  const x = isRight
-    ? r.right + 10
-    : Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left + r.width / 2 - tip.offsetWidth / 2));
-  tip.style.left = `${x}px`;
-  tip.style.top = `${isRight ? r.top + r.height / 2 - tip.offsetHeight / 2 : r.bottom + 10}px`;
-  tip.style.setProperty("--ax", `${r.left + r.width / 2 - x}px`);
-  tip.classList.toggle(styles.right ?? "", isRight);
+  const of = el.getBoundingClientRect();
+  const { left, top, side } = tipSpot({
+    of,
+    tip: { width: tip.offsetWidth, height: tip.offsetHeight },
+    page: { width: innerWidth, height: innerHeight },
+    isRight: el.dataset["tipSide"] === "right",
+  });
+  Object.assign(tip.style, { left: `${left}px`, top: `${top}px` });
+  tip.style.setProperty("--ax", `${of.left + of.width / 2 - left}px`);
+  tip.dataset["side"] = side;
 };
 
 export const Tooltips = (): JSX.Element | null => {
@@ -51,7 +79,12 @@ export const Tooltips = (): JSX.Element | null => {
   }, [el]);
   return el && el.isConnected ? (
     // Not in a capture of the screen (lib/image/captureMarks): it belongs to the pointer, not to the screen.
-    <div ref={ref} role="tooltip" class={styles.tip} data-capture="skip">
+    <div
+      ref={ref}
+      role="tooltip"
+      class={`${styles.tip} ${isOff(el) ? styles.isWhy : ""}`}
+      data-capture="skip"
+    >
       {el.dataset["tip"]}
     </div>
   ) : null;

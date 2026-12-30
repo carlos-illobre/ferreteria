@@ -407,7 +407,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-35 | P-16 | «¿Quitar el acceso?», con la dirección entera, «Volver» y «Quitar el acceso» |
 | RF-AU-01 a RF-AU-17, RF-AU-20 a RF-AU-22 | Sin pantalla | Cada acción de una persona queda registrada en el servidor |
 | RF-AU-18, RF-AU-19 | P-21, P-16 | Lista con filtros, detalle con Quién, Qué, Cuándo, Dónde y Por qué, «Revisar el registro»; en P-16, cuánto se guarda |
-| RF-RS-01 a RF-RS-66 | P-27, P-28, P-29, P-20, P-16 | Historial, recibo, datos y escala; los tres permisos; el aviso de las copias |
+| RF-RS-01 a RF-RS-74 | P-27, P-28, P-29, P-20, P-16 | Historial, recibo, datos y escala; los tres permisos; el aviso de las copias |
 | RF-CR-01 a RF-CR-14 | P-23, P-28 | El Gmail del negocio; «Mandar por correo» y sus estados |
 | RF-PN-01 a RF-PN-12, RF-PN-16 a RF-PN-18 | P-24 | Lista, visor y editor de diagramas; versiones, bajar y traer; en el celular, con gestos |
 | RF-PN-13 | P-16 | Números de los diagramas en los parámetros |

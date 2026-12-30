@@ -23,7 +23,7 @@ interface RepoFieldProps {
   typed: string;
   refused: string | null;
   onInput: (typed: string) => void;
-  onEnter: () => void;
+  onSave: () => void;
 }
 
 const RepoField = (props: RepoFieldProps): JSX.Element => (
@@ -37,7 +37,7 @@ const RepoField = (props: RepoFieldProps): JSX.Element => (
         placeholder="dueño/nombre"
         maxLength={textLimits.publicValue}
         onInput={props.onInput}
-        onEnter={props.onEnter}
+        onSave={props.onSave}
       />
     </Field>
     {props.refused && <ErrorText>{props.refused}</ErrorText>}
@@ -60,7 +60,7 @@ export const IssuesRepoDialog = (props: IssuesRepoDialogProps): JSX.Element => {
     >
       <div class={styles.body}>
         <p class={text.body}>Donde la clave de GitHub anota los pedidos de lector de planillas nuevas.</p>
-        <RepoField typed={typed} refused={props.refused} onInput={setTyped} onEnter={save} />
+        <RepoField typed={typed} refused={props.refused} onInput={setTyped} onSave={save} />
         <Notice tone="info" icon="shield-check" isInline>
           Si ya hay una clave, antes de guardarlo probamos que pueda anotar pedidos ahí. Todos los que ven
           esta pantalla se enteran del cambio.

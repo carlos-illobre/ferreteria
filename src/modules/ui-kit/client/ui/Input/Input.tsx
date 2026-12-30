@@ -39,6 +39,8 @@ export interface InputProps {
   inputRef?: RefObject<HTMLInputElement | null>;
   onInput: (value: string) => void;
   onEnter?: () => void;
+  // Enter saves the form it is in, as its main button: with something missing or wrong, it says it (RF-GE-14).
+  onSave?: (() => void) | undefined;
   // The cursor leaves it.
   onLeave?: () => void;
 }
@@ -133,19 +135,17 @@ const formOf = ({ rows = 1, affix, suffix }: InputProps) => {
   return affix === undefined && suffix === undefined ? Line : Group;
 };
 
-// Enter is the main button: with something missing or wrong, it says it (RF-GE-14).
-const useEnter = (onEnter: (() => void) | undefined): Pick<InputProps, "onEnter"> => {
+const useSave = (onSave: (() => void) | undefined): Pick<InputProps, "onEnter"> => {
   const form = useContext(FormContext);
-  if (!onEnter) return {};
-  return { onEnter: () => (form?.problems.length ? form.try() : onEnter()) };
+  return onSave ? { onEnter: () => (form?.problems.length ? form.try() : onSave()) } : {};
 };
 
 // In a form that is checked, its problem marks it and is read with it.
 export const Input = (props: InputProps): JSX.Element => {
   const problem = useBoxProblem(props.id);
-  const enter = useEnter(props.onEnter);
+  const save = useSave(props.onSave);
   const Form = formOf(props);
   return (
-    <Form {...props} {...enter} isInvalid={props.isInvalid || problem !== null} problemId={problem?.id} />
+    <Form {...props} {...save} isInvalid={props.isInvalid || problem !== null} problemId={problem?.id} />
   );
 };

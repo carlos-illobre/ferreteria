@@ -148,6 +148,7 @@ es de un renglón vale para el marcado.
 | Clientes | Agregar un cliente | B buscar | 2 |
 | Cliente | Cobrar | V venderle algo · R editar los datos · X bloquear | 4 |
 | Costos fijos | Anotar un costo fijo | T lista o tablero | 2 |
+| Recibo de sueldo (emitido) | — | T ver la hoja en pantalla completa | 1 |
 | Anomalías | La solución propuesta (pedir el lector, →) | — | 1 |
 | Administración | Guardar cambios | X descartar (→) | 2 |
 | Roles | Guardar cambios (→) | N nuevo rol · X borrar | 3 |

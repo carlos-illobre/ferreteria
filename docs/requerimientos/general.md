@@ -93,3 +93,7 @@ costos fijos (RF-RE-03).
   [lineamientos](../ux/lineamientos.md), «Fechas». Una prueba falla si se hace una caja de fecha sin su calendario.
 - **RF-GE-17** `[SI]` **Un sí o no se contesta en su renglón,** sin abrir una ventana; también una de pocas opciones. Se guarda al tocar, con
   «Deshacer». `[OK]` Las opciones cortas van al lado de la pregunta; las largas, debajo. Lo que un «Sí» pide además se abre debajo del renglón.
+- **RF-GE-18** `[SI]` **Un documento en pantalla completa** se ve hasta que se toca Esc; en el celular, hasta el gesto de volver, que lo cierra y deja la
+  pantalla donde estaba, o «Cerrar». `[OK]` También lo cierra otro doble clic, y una sesión que vence. Es la pantalla completa del navegador; si el
+  dispositivo no la tiene o no la da, el documento tapa toda la ventana. Ocupa todo el ancho, sus hojas van una debajo de la otra, se recorre con las flechas
+  o Av Pág, y en el celular se agranda con dos dedos.

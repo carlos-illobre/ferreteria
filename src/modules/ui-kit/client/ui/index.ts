@@ -40,6 +40,8 @@ export { FormCheck } from "./FormCheck/FormCheck";
 export { FormDialog, type FormDialogProps } from "./FormCheck/FormDialog";
 export type { FormProblem } from "./FormCheck/formProblems";
 export { useOwnProblem } from "./FormCheck/useOwnProblem";
+export { FullScreen, type FullScreenProps } from "./FullScreen/FullScreen";
+export { useDoubleTap } from "./FullScreen/useDoubleTap";
 export { FootSpacer } from "./Overlay/FootSpacer";
 export { Gate } from "./Gate/Gate";
 export { grabFrame } from "./CameraView/grabFrame";

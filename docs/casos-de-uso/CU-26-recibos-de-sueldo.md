@@ -2,7 +2,7 @@
 
 **Objetivo:** hacer el recibo de cada mes, que el contador lo revise, y dárselo al empleado.
 **Actores:** el responsable (o quien tenga «Recibos de sueldo» y «Emitir recibos de sueldo») y el contador («Revisar sueldos»).
-**Requisitos:** RF-RS-01 a RF-RS-66 ([recibos-de-sueldo.md](../requerimientos/recibos-de-sueldo.md)).
+**Requisitos:** RF-RS-01 a RF-RS-74 ([recibos-de-sueldo.md](../requerimientos/recibos-de-sueldo.md)).
 **Dependencias:**
 - **Dura:** CU-19 (permisos y huella), CU-21 (Actividad).
 - **Blandas:** CU-15 (el gasto se anota ahí), CU-18, CU-20 (copias), CU-28 (mandar por correo).

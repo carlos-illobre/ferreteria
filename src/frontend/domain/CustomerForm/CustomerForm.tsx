@@ -41,7 +41,7 @@ export const CustomerForm = ({ title, subtitle, value, onSave, onClose }: Custom
       <CustomerFormFields
         value={fields}
         onChange={(patch) => setFields({ ...fields, ...patch })}
-        onEnter={save}
+        onSave={save}
       />
     </FormDialog>
   );

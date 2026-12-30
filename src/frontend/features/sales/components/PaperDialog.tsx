@@ -1,7 +1,7 @@
 // CU-10 RF-VE-05
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, FormCheck, Overlay, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
+import { Button, FormBody, FormCheck, Overlay, useViewport } from "@modules/ui-kit/client/ui/index";
 import { addDays } from "@modules/es-ar/shared/addDays";
 import { createPaper, type Paper } from "../createPaper";
 import { addSale } from "../paperActions";
@@ -67,7 +67,7 @@ export const PaperDialog = (): JSX.Element => {
   return (
     <FormCheck problems={check.stops}>
       <Overlay title="Cargar ventas en papel" icon="calendar-clock" width={1180} foot={foot} onClose={close}>
-        <Stack>
+        <FormBody>
           <PaperTop paper={paper} />
           <PaperPhoto paper={paper} />
           {!useViewport().isPhone.value && <Head />}
@@ -82,7 +82,7 @@ export const PaperDialog = (): JSX.Element => {
             ))}
           </div>
           <MoreSale paper={paper} />
-        </Stack>
+        </FormBody>
       </Overlay>
     </FormCheck>
   );

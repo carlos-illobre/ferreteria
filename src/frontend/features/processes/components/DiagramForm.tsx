@@ -20,11 +20,11 @@ const words = {
 const NameField = ({
   value,
   onInput,
-  onEnter,
+  onSave,
 }: {
   value: string;
   onInput: (value: string) => void;
-  onEnter: () => void;
+  onSave: () => void;
 }): JSX.Element => {
   const store = useProcesses();
   const problem = store.nameProblem.value;
@@ -42,7 +42,7 @@ const NameField = ({
           onInput(shownText(typed));
           store.nameProblem.value = null;
         }}
-        onEnter={onEnter}
+        onSave={onSave}
       />
       {problem && <ErrorText>{problem}</ErrorText>}
     </Field>
@@ -101,7 +101,7 @@ const Form = ({ isNew }: { isNew: boolean }): JSX.Element => {
       onClose={() => closeForm(store)}
     >
       <Stack>
-        <NameField value={draft.name} onInput={(name) => setDraft({ ...draft, name })} onEnter={send} />
+        <NameField value={draft.name} onInput={(name) => setDraft({ ...draft, name })} onSave={send} />
         <DescriptionField
           value={draft.description}
           onInput={(description) => setDraft({ ...draft, description })}

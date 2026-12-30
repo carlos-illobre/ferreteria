@@ -27,6 +27,8 @@ says which here.
 - **Forms that say what they lack:** `FormDialog` takes `problems` (each with its box's id) and its main button is never off: tapped too soon it
   says them and goes to the first box. Any other `Button` that can do nothing now takes `offWhy`, the reason, shown by `Tooltips` under the pointer
   and when it is tapped. `AnswerRow` is a question that one tap answers: a yes or no, or a few options.
+- **A document in full screen:** `FullScreen` takes the pictures of its pages: the browser's full screen or the whole window, arrows, a pinch,
+  and Esc, «Cerrar» or the phone's back to leave it. `useDoubleTap` opens it.
 - **Usable with the keyboard:** what opens something is a button or answers like one (`asButton`); a row that opens has
   its name as a button (`RowName`). The pieces carry the attributes a keyboard module can read (`data-mark`,
   `data-mark-main`, `data-letters`, `data-key`, `data-tabs`, `data-cancel`, `data-more`; `data-field`, the frame of a box;

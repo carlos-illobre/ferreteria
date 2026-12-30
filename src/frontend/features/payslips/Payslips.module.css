@@ -120,9 +120,20 @@
     width: 100%;
     height: auto;
     border-radius: var(--radius);
+    user-select: none;
+    /* Two taps open it: they do not enlarge the page. */
+    touch-action: manipulation;
+  }
+  .sheetTools {
+    display: flex;
+    justify-content: flex-end;
   }
   :global([data-private]) .sheet {
     filter: blur(10px);
+  }
+  /* As covered as the small one, however big it is seen. */
+  :global([data-private]) .fullPage {
+    filter: blur(max(10px, 1.5cqi));
   }
   @media (min-width: 900px) {
     .page {

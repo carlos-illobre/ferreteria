@@ -58,7 +58,7 @@ export const WriteOffDialog = (props: WriteOffDialogProps): JSX.Element => {
           otherPlaceholder="Por ejemplo: muestra para un cliente"
           onPick={state.setReason}
           onOther={state.setOther}
-          onEnter={state.save}
+          onSave={state.save}
         />
       </Stack>
     </FormDialog>
