@@ -24,7 +24,10 @@ interrumpe la tarea. Supuesto (RNF-20): `js.firstLoad` < 100 KB.
 2. La imagen se achica en el dispositivo (WebP, tamaño y calidad de la tabla de ADR-0026) y viaja con
    el reporte.
 3. Las capturas se guardan **mientras exista el reporte** (RF-EM-03).
-4. El video de la cámara (lectura de códigos, fotos) sale en negro en la captura; se acepta.
+4. El video de la cámara (lectura de códigos, fotos) no sale en la captura: queda su recuadro oscuro; se acepta.
+5. Nada de la captura se pide al sitio como estilo en línea ni se vuelve a leer de una dirección `blob:`: la
+   Content-Security-Policy (ADR-0043 §3) lo bloquea. Las letras van con sus archivos adentro (`captureFonts`) y las
+   imágenes hechas en el dispositivo se dibujan de nuevo (`captureLocalImage`).
 
 ## Justificación
 - **Batería, datos y velocidad:** la librería se baja solo al reportar.
