@@ -5,6 +5,7 @@ import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { noticesOf } from "@backend/app/noticesOf";
 import { publicSetting } from "@backend/app/publicSetting";
+import { secretExpiryOf } from "@backend/app/secretExpiry";
 import { readSecret, secretFile, secretsDirOf, type SecretName } from "@backend/app/secretFiles";
 import { secretCatalog, secretIds, type SecretId } from "@shared/secrets/secretCatalog";
 import type { SecretShown, SecretsData, SecretState } from "@shared/secrets/types";
@@ -26,10 +27,17 @@ export const secretShown = async (filesDir: string, id: SecretId): Promise<Secre
   ...(await stateOf(secretsDirOf(filesDir), id)),
 });
 
+// RF-CF-27: with the day it expires.
+const withExpiry = async (c: Context<AppEnv>, id: SecretId): Promise<SecretShown> => {
+  const shown = await secretShown(c.var.filesDir, id);
+  const expiry = shown.state === "missing" ? undefined : await secretExpiryOf(c.var.db, id, c.var.clock());
+  return expiry ? { ...shown, expiry } : shown;
+};
+
 export const secretsOf = async (c: Context<AppEnv>): Promise<SecretsData> => {
-  const { db, filesDir, permissions } = c.var;
+  const { db, permissions } = c.var;
   return {
-    secrets: await Promise.all(secretIds.map((id) => secretShown(filesDir, id))),
+    secrets: await Promise.all(secretIds.map((id) => withExpiry(c, id))),
     issuesRepo: await publicSetting(db, "issuesRepo"),
     notices: await noticesOf(db, { permissions, now: c.var.clock(), places: ["secrets"] }),
   };

@@ -70,6 +70,8 @@ describe("the token never in an error (S3 SRV-12, ADR-0049 §3.1)", () => {
   });
 });
 
+const clock = (): Date => new Date("2026-12-16T15:00:00.000Z");
+
 describe("where the token and the repository come from (ADR-0049 §3.6, §4)", () => {
   const env = { GITHUB_ISSUES_TOKEN: "made-up-env-token" };
 
@@ -77,14 +79,14 @@ describe("where the token and the repository come from (ADR-0049 §3.6, §4)", (
     const { db, filesDir } = await testApp();
     await saveIssuesRepo(db, "otra-cuenta/pedidos");
     await writeSecret(secretsDirOf(filesDir), "github-issues-token", "made-up-file-token");
-    const target = await issueTarget({ db, filesDir, env }, fetch);
+    const target = await issueTarget({ db, filesDir, clock, env }, fetch);
     expect([target.token, target.repository]).toEqual(["made-up-file-token", "otra-cuenta/pedidos"]);
   });
 
   it("ADR-0049 §3.6: with no token loaded from the screen, env's still works", async () => {
     const { db, filesDir } = await testApp();
     await saveIssuesRepo(db);
-    expect((await issueTarget({ db, filesDir, env }, fetch)).token).toBe("made-up-env-token");
+    expect((await issueTarget({ db, filesDir, clock, env }, fetch)).token).toBe("made-up-env-token");
   });
 
   it.each([
@@ -93,7 +95,7 @@ describe("where the token and the repository come from (ADR-0049 §3.6, §4)", (
   ])("RF-AN-02: %s it is not configured (503)", async (_, given, hasRepo) => {
     const { db, filesDir } = await testApp();
     if (hasRepo) await saveIssuesRepo(db);
-    await expect(issueTarget({ db, filesDir, env: given }, fetch)).rejects.toThrow(
+    await expect(issueTarget({ db, filesDir, clock, env: given }, fetch)).rejects.toThrow(
       new ApiError(503, "parser_request_not_configured", "Asking for a parser is not configured."),
     );
   });

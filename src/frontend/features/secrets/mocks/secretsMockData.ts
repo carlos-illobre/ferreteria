@@ -1,6 +1,6 @@
 // Invented secrets for the mock backend of the secrets screen (P-23, ADR-0046): one scenario per state of the
 // screen, taken from /secrets?secrets=<scenario>. Never a real value: the screen never gets one.
-import type { SecretsData } from "@shared/secrets/types";
+import type { SecretExpiry, SecretsData } from "@shared/secrets/types";
 
 // ADR-0049 §3.4: yesterday someone replaced the GitHub key; everyone with the permission sees it.
 const notices: SecretsData["notices"] = [
@@ -13,6 +13,12 @@ const notices: SecretsData["notices"] = [
 ];
 
 const name = "la clave de GitHub de los pedidos de lectores";
+
+const withExpiry = (expiry: SecretExpiry): SecretsData => ({
+  secrets: [{ id: "githubIssuesToken", name, state: "loaded", loadedAt: "2026-12-10T15:00:00.000Z", expiry }],
+  issuesRepo: "usuario-de-prueba/pedidos",
+  notices: [],
+});
 
 export const secretsMockData = {
   default: (): SecretsData => ({
@@ -38,6 +44,10 @@ export const secretsMockData = {
     issuesRepo: null,
     notices: [],
   }),
+  // RF-CF-27: it expires in a year; within the month; it did.
+  year: (): SecretsData => withExpiry({ at: "2027-12-29T15:00:00.000Z", stage: "far" }),
+  expiring: (): SecretsData => withExpiry({ at: "2027-01-08T15:00:00.000Z", stage: "soon" }),
+  expired: (): SecretsData => withExpiry({ at: "2026-12-14T15:00:00.000Z", stage: "past" }),
 } satisfies Record<string, () => SecretsData>;
 
 export type SecretsScenario = keyof typeof secretsMockData;

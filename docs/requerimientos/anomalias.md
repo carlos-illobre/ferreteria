@@ -68,6 +68,10 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   hábiles para pagar (CU-26; LCT, art. 128). Se mira con las tareas del día, contando de lunes a viernes. Dice solo el mes, y se cierra
   sola cuando el recibo se emite, cambia o vuelve a borrador. Una por aprobación.
 
+  **De las claves de servicios**, con «Claves de servicios» (exclusivo) para ver y para revisar (RF-CF-27): la clave de
+  GitHub está por vencer (desde 30 días antes, y otra vez desde 7) o ya venció. Se mira al arrancar y con las tareas del
+  día. Se cierra sola al cambiar la clave.
+
   **De seguridad**, con «Anomalías de seguridad» (exclusivo, RF-AN-04):
   | Anomalía | Cómo se agrupa |
   |---|---|
@@ -90,7 +94,8 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   - «Errores de la aplicación» (nuevo; el Administrador empieza con él): ver y revisar los errores inesperados;
   - «Anomalías de seguridad» (nuevo, exclusivo del SuperAdministrador): ver y revisar las de seguridad. Revisarlas pide
     confirmar (RF-US-29);
-  - «Copias de seguridad» (exclusivo): las de las copias; revisarlas pide confirmar.
+  - «Copias de seguridad» (exclusivo): las de las copias; revisarlas pide confirmar;
+  - «Claves de servicios» (exclusivo): las de sus claves; revisarlas pide confirmar.
 - **RF-AN-05** `[SI]` **Dos tipos para lo inesperado**, que todo proyecto con el módulo recibe sin escribir nada:
   - «Error inesperado en el servidor»: toda falla sin manejar al atender un pedido, y las de las tareas al arrancar,
     las del día, la lectura de documentos, el canal de eventos y el reloj de las copias de seguridad;

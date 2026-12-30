@@ -310,10 +310,12 @@
 - **Muestra:** las claves de los servicios que usa la aplicación (ADR-0049 §3): «Pedidos de lectores» (la clave de
   GitHub, con el proyecto de GitHub de los pedidos donde se usa, tal cual, y «Cambiar») y, cuando hay un proveedor
   de IA elegido, «Lectura de fotos». Cada una con para qué sirve y su estado:
-  «Cargada el `<fecha>`», «Está en la configuración del servidor» o «Sin cargar» con lo que deja de andar. Nunca el
-  valor. Arriba, los avisos de cada cambio (lugar `secrets`); al costado (en el celular, abajo), «Cómo se cuidan».
+  «Cargada el `<fecha>`», «Está en la configuración del servidor» o «Sin cargar» con lo que deja de andar, y el día en
+  que vence («Vence el `<fecha>`», «Vencida el `<fecha>`»). Nunca el valor. Arriba, los avisos de cada cambio (lugar
+  `secrets`); al costado (en el celular, abajo), «Cómo se cuidan».
   Solo con `secrets.manage`.
-- **Acciones:** cargar · reemplazar (también la que está en el servidor) · borrar (pregunta antes). Cargar y
+- **Acciones:** cargar · reemplazar (también la que está en el servidor) · borrar (pregunta antes) · cómo renovarla
+  (los pasos en GitHub, desde su anomalía o la fila, RF-CF-27; al cargar la primera, «Cómo conseguirla en GitHub»). Cargar y
   reemplazar piden la clave en un campo oculto y la prueban antes de guardarla («Probar y guardar»); todo pide
   confirmar que sos vos (RF-US-29). Cargar o cambiar el proyecto de los pedidos (`dueño/nombre`, a la vista): si hay
   una clave, la prueba ahí antes de guardarlo; todos se enteran (ADR-0049 §4). Sin Deshacer.

@@ -24,24 +24,29 @@ export interface SecretsCardProps {
   data: SecretsData;
   onLoad: (id: SecretId) => void;
   onDelete: (id: SecretId) => void;
+  // RF-CF-27: how to renew one that expires.
+  onRenew: (id: SecretId) => void;
   // S3 SRV-2: the GitHub project of the requests, next to its key.
   onRepo: () => void;
   // CU-28: the business Gmail changed, so there is a new notice.
   onMail: () => void;
 }
 
-export const SecretsCard = ({ data, onLoad, onDelete, onRepo, onMail }: SecretsCardProps): JSX.Element => (
+export const SecretsCard = (props: SecretsCardProps): JSX.Element => (
   <Card title="Las claves" help={<SecretsHelp />} isPop>
-    {data.secrets.map((secret) => (
+    {props.data.secrets.map((secret) => (
       <SecretRow
         key={secret.id}
         secret={secret}
-        project={secret.id === "githubIssuesToken" ? { repo: data.issuesRepo, onChange: onRepo } : null}
-        onLoad={() => onLoad(secret.id)}
-        onDelete={() => onDelete(secret.id)}
+        project={
+          secret.id === "githubIssuesToken" ? { repo: props.data.issuesRepo, onChange: props.onRepo } : null
+        }
+        onLoad={() => props.onLoad(secret.id)}
+        onDelete={() => props.onDelete(secret.id)}
+        onRenew={() => props.onRenew(secret.id)}
       />
     ))}
     {/* Its first use are the salary receipts: it shows with them (RF-RS-37). */}
-    {isPayrollOpen() && <GmailPart onChanged={onMail} />}
+    {isPayrollOpen() && <GmailPart onChanged={props.onMail} />}
   </Card>
 );

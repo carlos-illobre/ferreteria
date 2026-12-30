@@ -8,5 +8,6 @@ export const anomalySeers: PermissionId[] = [
   "payroll.manage",
   "backups.manage",
   "anomalies.security",
+  "secrets.manage",
   "anomalies.errors",
 ];
