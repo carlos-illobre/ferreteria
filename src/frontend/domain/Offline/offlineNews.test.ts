@@ -4,7 +4,15 @@ import type { Sent } from "@modules/offline-queue/client/createSender";
 import { offlineNews } from "./offlineNews";
 
 const sent = (rest: Partial<Sent> = {}): Sent => ({
-  ...{ recorded: [], review: [], unreadable: 0, hasOthers: false, isRefused: false, isCut: false, hasMore: false },
+  ...{
+    recorded: [],
+    review: [],
+    unreadable: 0,
+    hasOthers: false,
+    isRefused: false,
+    isCut: false,
+    hasMore: false,
+  },
   ...rest,
 });
 const done = (saleId: string, total = 100, doneAt = "2026-12-16T15:00:00.000Z") => ({
