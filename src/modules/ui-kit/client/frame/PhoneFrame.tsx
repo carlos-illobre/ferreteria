@@ -3,7 +3,7 @@
 // screen's action bar and the bottom bar.
 import type { JSX } from "preact";
 import { useRef } from "preact/hooks";
-import { ActionBarSlot, Slot } from "../ui/index";
+import { ActionBarSlot, MoreBelow, Slot } from "../ui/index";
 import { BackLink } from "./BackLink";
 import { BottomBar } from "./BottomBar";
 import { CompactHead } from "./CompactHead";
@@ -41,6 +41,7 @@ export const PhoneFrame = ({ parts, screenId, tabId, title, back, children }: Fr
             <parts.ScreenBody screenId={screenId}>{children}</parts.ScreenBody>
           </section>
         </div>
+        <MoreBelow over="page" />
       </div>
       <ActionBarSlot />
       <BottomBar parts={parts} screenId={tabId} />

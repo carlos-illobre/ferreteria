@@ -1,4 +1,4 @@
-// RF-US-02 RF-US-29: what the phone says at each step with a computer's code, by what the code is for.
+// RF-US-02 RF-US-06 RF-US-29: what the phone says at each step with a computer's code, by what the code is for.
 import type { IconName } from "@modules/ui-kit/client/ui/index";
 import type { CodePurpose } from "@modules/signin/shared/types";
 import type { ComputerScan, ScanStep } from "./useComputerScan";
@@ -44,6 +44,15 @@ const confirmLooks: Partial<Record<ScanStep, ScanLook>> = {
   },
 };
 
+const connecting = {
+  sheetTitle: "Conectar el celular",
+  says: "Con tu huella entrás a tu nombre en este celular, para escanear con él. En esta compu no entra nadie:",
+};
+const connectLooks: Partial<Record<ScanStep, ScanLook>> = {
+  fingerprint: { ...connecting, icon: "fingerprint", title: "Poné la huella" },
+  check: { ...connecting, icon: "fingerprint", title: "Falta la huella", button: "Poner la huella" },
+};
+
 const missingLooks: Partial<Record<ScanStep, ScanLook>> = {
   register: {
     sheetTitle: "Registrá tu huella",
@@ -64,6 +73,7 @@ const missingLooks: Partial<Record<ScanStep, ScanLook>> = {
 const purposeLooks: Record<CodePurpose, Partial<Record<ScanStep, ScanLook>>> = {
   enter: enterLooks,
   confirm: confirmLooks,
+  connect: connectLooks,
 };
 
 // Nothing while aiming or looking for the computer.

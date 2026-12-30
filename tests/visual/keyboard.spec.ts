@@ -57,7 +57,7 @@ for (const mode of ["light", "dark"] as const) {
   });
 
   test(`«Otras cosas» of a person, ${mode}`, async ({ page }) => {
-    await openWithKeyboard(page, "/admin", { mode, ready: "Quién puede entrar" });
+    await openWithKeyboard(page, "/users", { mode, ready: "Quién puede entrar" });
     await press(page, "ArrowDown", "ArrowDown", "Alt+.");
     await page.getByRole("menu", { name: "Otras cosas" }).waitFor();
     await shot(page, "keyboard-more-admin");

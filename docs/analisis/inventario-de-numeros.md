@@ -228,7 +228,7 @@ Administración ni a `securityLimits.ts`. Cambian volviendo a correr el instalad
 
 ## Cómo los muestra Administración
 
-La tarjeta «Parámetros» sigue con sus grupos de hoy (Precios, Ventas, Stock, Compras, Avisos, Costos fijos) y suma
+La pantalla Parámetros tiene una sección por grupo (Precios, Ventas, Stock, Compras, Avisos, Costos fijos) y suma
 cada número nuevo en el suyo, con un grupo propio «Lectura de fotos» que se lleva el tope de IA; los números que también
 usa una pantalla (la ventana de «Deshacer», los días del pedido, el IVA, «por vencer») le llegan con sus datos, como
 hoy `paperDays`. El grupo «Ingreso» desaparece con el QR. Los números de seguridad no aparecen en ninguna pantalla. Las

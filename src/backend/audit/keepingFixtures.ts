@@ -33,4 +33,4 @@ export const noticesFor = (
   permission: string,
   now = "2026-12-16T15:01:00.000Z",
 ): Promise<PermissionNotice[]> =>
-  noticesOf(app.db, { permissions: new Set([permission]), now: new Date(now), places: ["users"] });
+  noticesOf(app.db, { permissions: new Set([permission]), now: new Date(now), places: ["activity"] });

@@ -298,7 +298,7 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
   fuera de la aplicación) cuenta como el inicial: nunca borra nada ni saltea la revisión. No abre una anomalía; la
   pantalla muestra el valor que rige.
 - **Bajarlo rige a los 7 días.** El parámetro guarda el valor nuevo y desde cuándo rige. Además abre un aviso por
-  permiso (ADR-0047 §9) para quien tiene `audit.manage`, arriba de Administración (P-16): «Se cambió cuánto se guarda la
+  permiso (ADR-0047 §9) para quien tiene `audit.manage`, arriba de esa parte, en Parámetros (P-16): «Se cambió cuánto se guarda la
   actividad: de 10 a 3 años, rige desde el 27 de diciembre.». Subirlo rige enseguida.
 - La tarea del día, que corre después de contestar el primer pedido, llama a `pruneEntries` con lo vencido hasta que no
   queda nada: de a 1000 entradas, cada tanda en una transacción corta, cediendo el turno entre tandas para no frenar
@@ -352,7 +352,7 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
 - Cada entrada se muestra con el ícono y el tono de su tipo; las rechazadas, en ámbar.
 - El detalle muestra Quién, Qué, A quién o a qué («Rol Mostrador (hoy: Ventas)»), Cuándo, Dónde y Por qué. Un
   secreto o un dato personal de un cliente o un proveedor: «Se cambió; no se muestra».
-- Administración (P-16) suma los números de RF-AU-16 a los parámetros, con `audit.manage`.
+- Parámetros (P-16) suma los números de RF-AU-16 a los parámetros, con `audit.manage`.
 - El diseño de las pantallas es una tarea del plan, con sus capturas (Constitución 2.4.2).
 
 ### 10. Tamaño y rendimiento

@@ -80,6 +80,7 @@ const codeRoutesOf = (signin: Signin<SigninEnv>): Hono<SigninEnv> =>
     )
     .post("/approve", async (c) => c.json(await signin.approveComputerCode(c, await c.req.json())))
     .post("/confirm", async (c) => c.json(await signin.approveConfirmCode(c, await c.req.json())))
+    .post("/connect", async (c) => c.json(await signin.approveConnectCode(c, await c.req.json())))
     .post("/refuse", async (c) =>
       c.json(await signin.refuseConfirmCode(c, (await c.req.json<{ code: string }>()).code)),
     )
@@ -104,6 +105,7 @@ const routesOf = (signin: Signin<SigninEnv>, actedBy: TestHost["actedBy"]): Hono
     .get("/me", (c) => c.json(c.var.session))
     .post("/fingerprint/new", async (c) => c.json(await signin.fingerprintOptions(c)))
     .post("/fingerprint/save", async (c) => c.json(await signin.saveFingerprint(c, await c.req.json())))
+    .post("/connect/code", async (c) => c.json(await signin.newConnectCode(c)))
     .post("/confirm/code", async (c) => c.json(await signin.newConfirmCode(c)))
     .post("/confirm/options", async (c) => c.json(await signin.confirmOptions(c)))
     .post("/confirm/fingerprint", async (c) =>

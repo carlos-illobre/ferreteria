@@ -1,40 +1,13 @@
-/* The parameters card: the module tabs and the foot. */
+/* The parameters: the sections scroll and the bar that saves stays. */
 @layer components {
   .params {
-    min-height: 0;
-  }
-  /* The groups in one row; when they do not fit across the card, in two even rows, in columns (the ink follows the
-     chosen one's row). */
-  .modsBox {
-    container-type: inline-size;
-    padding: var(--card-body-top, 0) var(--s5) var(--s3);
-  }
-  .mods {
-    max-width: 100%;
-  }
-  @container (max-width: 680px) {
-    .mods {
-      display: grid;
-      grid-template-columns: repeat(var(--mods-half), minmax(0, 1fr));
-    }
-  }
-  .mods > button {
-    white-space: nowrap;
-    padding: 0 5px;
+    min-width: 0;
   }
   .body {
     flex: 1;
     min-height: 0;
     overflow: auto;
-    border-top: 1px solid var(--rule);
-  }
-  .foot {
-    padding: var(--s3) var(--s5);
-    display: flex;
-    align-items: center;
-    gap: var(--s2);
-    border-top: 1px solid var(--rule);
-    background: var(--sunken);
-    border-radius: 0 0 var(--radius-card) var(--radius-card);
+    /* Room for what the last field says once it is not valid. */
+    padding-bottom: var(--s5);
   }
 }

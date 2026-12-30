@@ -1,8 +1,9 @@
 // CU-02 RF-CF-02 RF-CF-03
 import type { JSX } from "preact";
-import { Button, ErrorText, Input } from "@modules/ui-kit/client/ui/index";
+import { Button, ErrorText, Input, Setting } from "@modules/ui-kit/client/ui/index";
 import { isParamValueValid, paramProblemText } from "@shared/admin/paramValue";
 import type { ParamCell } from "@shared/admin/types";
+import { boxIds } from "../boxIds";
 import { isUnitBefore, paramText, paramWithUnit } from "../paramText";
 import { useAdmin } from "../useAdmin";
 import { textLimits } from "@shared/bounds/textLimits";
@@ -10,15 +11,16 @@ import styles from "./ParamField.module.css";
 
 export interface ParamFieldProps {
   cell: ParamCell;
-  // A value alone takes the whole row on the phone.
-  isSingle?: boolean;
+  // One of a set: its name over the box, the boxes side by side; alone, a row with the box on the right.
+  isOfSet?: boolean;
 }
 
-// Under the field: its initial value, or, once changed, the way back to it.
-const Foot = ({ cell, isChanged }: { cell: ParamCell; isChanged: boolean }): JSX.Element => {
+// Only when the value is not the initial one: which it was, or, just changed, the way back to it.
+const Initial = ({ cell }: { cell: ParamCell }): JSX.Element | null => {
   const admin = useAdmin();
-  const isInitial = admin.typed.value[cell.id] === paramText(cell, cell.initial);
-  if (!isChanged || isInitial)
+  const initial = paramText(cell, cell.initial);
+  if (admin.typed.value[cell.id] === initial) return null;
+  if (admin.typed.value[cell.id] === paramText(cell, admin.saved.value[cell.id]))
     return <span class={styles.initial}>{`Inicial ${paramWithUnit(cell, cell.initial)}`}</span>;
   return (
     <Button
@@ -39,42 +41,62 @@ const unitProps = (cell: ParamCell): { affix?: string; suffix?: string } => {
   return isUnitBefore(cell.unit) ? { affix: cell.unit } : { suffix: cell.unit };
 };
 
-const Field = ({ cell, text, isValid }: { cell: ParamCell; text: string; isValid: boolean }): JSX.Element => {
+const Box = ({ cell }: { cell: ParamCell }): JSX.Element => {
   const admin = useAdmin();
+  const text = admin.typed.value[cell.id];
   return (
-    <Input
-      value={text}
-      label={cell.name}
-      maxLength={textLimits.number}
-      isNumeric
-      inputMode="decimal"
-      isInvalid={!isValid}
-      groupClass={styles.group}
-      {...unitProps(cell)}
-      onInput={(value) => admin.type(cell.id, value)}
-    />
+    <span class={styles.box}>
+      <Input
+        id={boxIds.param(cell.id)}
+        value={text}
+        label={cell.name}
+        maxLength={textLimits.number}
+        isNumeric
+        inputMode="decimal"
+        isInvalid={!isParamValueValid(cell, text)}
+        groupClass={styles.group}
+        {...unitProps(cell)}
+        onInput={(value) => admin.type(cell.id, value)}
+      />
+    </span>
   );
 };
 
-const classOf = (isSingle: boolean | undefined, isChanged: boolean): string =>
-  [styles.cell, isSingle ? styles.single : "", isChanged ? styles.isChanged : ""].join(" ");
+const Problem = ({ cell }: { cell: ParamCell }): JSX.Element | null => {
+  const text = useAdmin().typed.value[cell.id];
+  if (isParamValueValid(cell, text)) return null;
+  return <ErrorText id={`${boxIds.param(cell.id)}-problem`}>{paramProblemText(cell, text)}</ErrorText>;
+};
 
-// One value in its own tile: name on top, the field the tile's width and the initial value under it.
-// The tiles measure the same and go in a grid, so the fields line up by row.
-export const ParamField = ({ cell, isSingle }: ParamFieldProps): JSX.Element => {
-  const admin = useAdmin();
-  const text = admin.typed.value[cell.id] ?? "";
-  const isValid = isParamValueValid(cell, text);
-  const isChanged = admin.changed.value.includes(cell);
+const Alone = ({ cell, look }: { cell: ParamCell; look: string | undefined }): JSX.Element => (
+  <Setting
+    name={cell.name}
+    detail={
+      <>
+        {cell.desc}
+        <Problem cell={cell} />
+      </>
+    }
+    control={
+      <span class={styles.control}>
+        <Initial cell={cell} />
+        <Box cell={cell} />
+      </span>
+    }
+    class={`${styles.alone} ${look ?? ""}`}
+  />
+);
+
+// One value of Parámetros.
+export const ParamField = ({ cell, isOfSet }: ParamFieldProps): JSX.Element => {
+  const look = useAdmin().changed.value.includes(cell) ? styles.isChanged : undefined;
+  if (!isOfSet) return <Alone cell={cell} look={look} />;
   return (
-    <div class={classOf(isSingle, isChanged)}>
+    <div class={`${styles.cell} ${look ?? ""}`}>
       <span class={styles.name}>{cell.name}</span>
-      {cell.desc && <span class={styles.desc}>{cell.desc}</span>}
-      <div class={styles.foot}>
-        <Field cell={cell} text={text} isValid={isValid} />
-        <Foot cell={cell} isChanged={isChanged} />
-        {!isValid && <ErrorText>{paramProblemText(cell, text)}</ErrorText>}
-      </div>
+      <Box cell={cell} />
+      <Initial cell={cell} />
+      <Problem cell={cell} />
     </div>
   );
 };

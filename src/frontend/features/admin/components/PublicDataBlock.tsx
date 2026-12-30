@@ -2,48 +2,51 @@
 // shows as it is. It waits for «Guardar cambios» with the parameters, checked by its shared rule. The GitHub project
 // of the readers' requests is in Claves de servicios, next to its key (S3 SRV-2).
 import type { JSX } from "preact";
-import { ErrorText, Input, LinkButton } from "@modules/ui-kit/client/ui/index";
+import { ErrorText, Input, LinkButton, Setting } from "@modules/ui-kit/client/ui/index";
 import { useNavigate } from "@lib/router/useNavigate";
 import { canDo } from "@domain/Access/canDo";
-import type { AdminPublicId } from "@shared/admin/publicSettings";
+import { CardSection } from "@domain/CardSection/CardSection";
+import { PUBLIC_PROBLEM } from "../adminProblems";
+import { boxIds } from "../boxIds";
 import { isPublicValid } from "../publicDataSignals";
 import { useAdmin } from "../useAdmin";
 import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./PublicDataBlock.module.css";
 
-export const PUBLIC_GROUP = { id: "public", name: "Datos públicos" };
+const ID = "contactEmail";
+const NAME = "Correo de Privacidad";
 
-interface PublicFieldProps {
-  id: AdminPublicId;
-  name: string;
-  desc: string;
-  placeholder: string;
-  empty: string;
-  problem: string;
-}
+const detailOf = (typed: string): string =>
+  typed
+    ? "El que muestra la página Privacidad para hacer consultas"
+    : "Sin cargar: Privacidad dice que se pregunte en el local";
 
-const PublicField = (props: PublicFieldProps): JSX.Element => {
+const ContactEmail = (): JSX.Element => {
   const admin = useAdmin();
-  const typed = admin.typedPublic.value[props.id];
-  const isValid = isPublicValid(props.id, typed);
-  const isChanged = typed !== admin.savedPublic.value[props.id];
+  const typed = admin.typedPublic.value[ID];
+  const isValid = isPublicValid(ID, typed);
+  const isChanged = admin.changedPublic.value.includes(ID);
   return (
-    <div class={`${styles.cell} ${isChanged ? styles.isChanged : ""}`}>
-      <span class={styles.name}>{props.name}</span>
-      <span class={styles.desc}>{props.desc}</span>
-      <div class={styles.foot}>
-        <Input
-          value={typed}
-          label={props.name}
-          maxLength={textLimits.publicValue}
-          placeholder={props.placeholder}
-          isInvalid={!isValid}
-          onInput={(text) => admin.typePublic(props.id, text)}
-        />
-        {!typed && <span class={styles.empty}>{props.empty}</span>}
-        {!isValid && <ErrorText>{props.problem}</ErrorText>}
-      </div>
-    </div>
+    <Setting
+      name={NAME}
+      detail={detailOf(typed)}
+      control={
+        <span class={styles.box}>
+          <Input
+            id={boxIds.publicData(ID)}
+            value={typed}
+            label={NAME}
+            maxLength={textLimits.publicValue}
+            placeholder="consultas@ejemplo.com"
+            isInvalid={!isValid}
+            onInput={(text) => admin.typePublic(ID, text)}
+          />
+          {/* Under the box: what appears while typing does not push it away. */}
+          {!isValid && <ErrorText id={`${boxIds.publicData(ID)}-problem`}>{PUBLIC_PROBLEM}</ErrorText>}
+        </span>
+      }
+      class={`${styles.row} ${isChanged ? styles.isChanged : ""}`}
+    />
   );
 };
 
@@ -60,23 +63,15 @@ const SecretsLink = (): JSX.Element | null => {
 };
 
 export const PublicDataBlock = (): JSX.Element => (
-  <div class={styles.group}>
-    <div class={styles.head}>
-      <span class={styles.title}>Datos que se ven fuera de la aplicación</span>
-      <span class={styles.lead}>
-        No son claves: se muestran tal cual.
+  <CardSection
+    title="Datos públicos"
+    desc={
+      <>
+        Se ven fuera de la aplicación. No son claves: se muestran tal cual.
         <SecretsLink />
-      </span>
-    </div>
-    <div class={styles.cells}>
-      <PublicField
-        id="contactEmail"
-        name="Correo de Privacidad"
-        desc="El que muestra la página Privacidad para hacer consultas"
-        placeholder="consultas@ejemplo.com"
-        empty="Sin cargar: Privacidad dice que se pregunte en el local"
-        problem="Tiene que ser un correo, como consultas@ejemplo.com"
-      />
-    </div>
-  </div>
+      </>
+    }
+  >
+    <ContactEmail />
+  </CardSection>
 );

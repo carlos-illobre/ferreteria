@@ -26,10 +26,14 @@ export interface OfflineKit {
   noteDay: (at: string) => void;
 }
 
+// A round that was on its way when whoever was in left is not told to whoever comes next.
+let leavings = 0;
+
 const seen: OfflineKit["seen"] = {
   refresh: keptHere.refresh,
   owe: offlineNews.owe,
   forget: () => {
+    leavings += 1;
     keptHere.forget();
     offlineNews.forget();
   },
@@ -37,9 +41,10 @@ const seen: OfflineKit["seen"] = {
 
 // However many asked for it, a round is told once (offlineNews).
 const told = (send: () => Promise<Sent>) => async (): Promise<Sent> => {
+  const who = leavings;
   const sent = await send();
   await keptHere.refresh();
-  offlineNews.heard(sent);
+  if (who === leavings) offlineNews.heard(sent);
   return sent;
 };
 

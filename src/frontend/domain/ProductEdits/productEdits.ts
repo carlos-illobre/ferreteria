@@ -4,22 +4,20 @@
 import type { Signal } from "@preact/signals";
 import type { CatalogRow } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
+import { barcodeEdits, type BarcodeEdits } from "./barcodeEdits";
+import type { ProductPatch } from "./productPatch";
 import { photoSaver } from "./photoSaver";
-import { saveBarcode } from "./productEditsApi";
-import { saveProductChange } from "./saveProductChange";
 
-export interface ProductEdits {
+export interface ProductEdits extends BarcodeEdits {
   // Only on screen: the next sync of the catalog brings the server's row.
-  patch: (productId: string, patch: Partial<Product>) => void;
-  // RF-VE-10: a barcode read stays with the product (null: back to none, «Deshacer»).
-  saveBarcode: (productId: string, barcode: string | null) => void;
+  patch: (productId: string, patch: ProductPatch) => void;
   // RF-IN-11: a new photo of the product, small too (null: back to none, «Deshacer»).
   savePhoto: (productId: string, photoUrl: string | null) => void;
 }
 
 // One per screen's store.
 export const productEdits = (products: Signal<Product[]>): ProductEdits => {
-  const patch = (productId: string, change: Partial<Product>): void => {
+  const patch = (productId: string, change: ProductPatch): void => {
     products.value = products.value.map((product) =>
       product.id === productId ? { ...product, ...change } : product,
     );
@@ -27,10 +25,7 @@ export const productEdits = (products: Signal<Product[]>): ProductEdits => {
   const savePhoto = photoSaver();
   return {
     patch,
-    saveBarcode: (productId, barcode) => {
-      patch(productId, { barcode });
-      void saveProductChange("el código de barras", () => saveBarcode(productId, barcode));
-    },
+    ...barcodeEdits(products, patch),
     savePhoto: (productId, photoUrl) => {
       const before = products.value.find(({ id }) => id === productId)?.photoUrl ?? null;
       const change: Partial<CatalogRow> = { photoUrl, thumbUrl: photoUrl };

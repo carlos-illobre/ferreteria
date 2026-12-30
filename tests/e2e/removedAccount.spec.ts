@@ -35,7 +35,7 @@ const phoneSelling = async (browser: Browser): Promise<Page> => {
 // The first user, on another computer, takes the third user's access away in Administración.
 const removeThirdUser = async (browser: Browser): Promise<void> => {
   const admin = await (await browser.newContext({ baseURL: test.info().project.use.baseURL })).newPage();
-  await signedIn(admin, "/admin");
+  await signedIn(admin, "/users");
   const row = admin
     .locator("div")
     .filter({ hasText: "usuario3@ejemplo.com" })

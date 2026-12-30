@@ -1,5 +1,7 @@
 // The app's start: the HTTP client's settings, the session, the preferences, the frame's alerts and the first render.
 import { theme } from "@modules/ui-kit/client/theme/theme";
+import { phoneConnect } from "@domain/LinkedPhone/phoneConnect";
+import { windowsApart } from "@domain/WindowsApart/windowsApart";
 import { firstTries } from "@lib/http/firstTries";
 import { httpSettings } from "@lib/http/httpSettings";
 import { isCancelledRequest } from "@lib/http/isCancelledRequest";
@@ -14,6 +16,7 @@ import { demoFrame } from "./demo/demoFrame";
 import { environment } from "./environment";
 import { watchInstallationLook } from "./installationLook";
 import { frameAlerts, watchFrameAlerts } from "./frame/frameAlerts";
+import { LazyConnectPhone } from "./frame/LazyConnectPhone";
 import { holdFailures } from "./holdFailures";
 import { leaving } from "./leaving";
 import { watchKeptFiles } from "./keptFiles";
@@ -55,6 +58,8 @@ toastSettings.holdWhile = (settled, key) => {
   if (key) firstTries.whose(key);
   holdWhile(settled);
 };
+// RF-US-06: «Escanear» with no phone connected shows how to connect one.
+phoneConnect.View = LazyConnectPhone;
 // RF-AN-05: an uncaught error goes to Anomalías, from the first line on.
 watchScreenErrors(window);
 // ADR-0060 §7: before the first request.
@@ -75,8 +80,11 @@ const start = (): void => {
   if (root) render(<App />, root);
   // S11 NEW-22: the notice of who left or came in, over the page loaded again.
   keptNotices.show();
-  // The screens loaded apart are fetched once the first one is up: moving to them is then immediate.
-  requestIdleCallback(preloadScreens);
+  // The screens and windows loaded apart are fetched once the first screen is up: opening them is then immediate.
+  requestIdleCallback(() => {
+    windowsApart.preload();
+    preloadScreens();
+  });
   // ADR-0036: the frame opens from the service worker's cache, also without network (production build only).
   if (!import.meta.env.PROD) return;
   watchKeptFiles(navigator.serviceWorker);

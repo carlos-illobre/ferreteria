@@ -1,0 +1,69 @@
+/* «There is more below»: a soft fade on the bottom edge of a box that scrolls, with a small arrow. */
+@layer components {
+  .hint {
+    position: absolute;
+    z-index: 2;
+    left: anchor(left, 0);
+    right: calc(anchor(right, 0) + var(--bar, 0px));
+    bottom: anchor(bottom, 0);
+    height: 48px;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity var(--time) var(--ease),
+      visibility var(--time);
+    --more-from: var(--surface);
+  }
+  .hint::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--fade, 48px);
+    border-radius: inherit;
+    background: linear-gradient(to top, var(--more-from), transparent);
+  }
+  .isPage {
+    --more-from: var(--background);
+  }
+  .hint[data-shown] {
+    visibility: visible;
+    opacity: 1;
+  }
+  /* Nowhere free for the arrow. */
+  .hint[data-plain] .arrow {
+    display: none;
+  }
+  .arrow {
+    position: absolute;
+    bottom: 6px;
+    left: calc(var(--arrow, 50%) - 14px);
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-round);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--brand);
+    box-shadow: var(--shadow-1);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  /* Easier for a finger, within the air it keeps from what is pressed. */
+  @media (max-width: 899px) {
+    .arrow::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hint {
+      transition: none;
+    }
+  }
+  :global(html[data-motion="off"]) .hint {
+    transition: none;
+  }
+}

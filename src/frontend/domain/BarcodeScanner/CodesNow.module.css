@@ -1,0 +1,20 @@
+/* The codes a product already has, over the camera that reads another. */
+@layer components {
+  .codes {
+    display: grid;
+    gap: var(--s2);
+  }
+  .title {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s3);
+    font-size: 15px;
+  }
+}

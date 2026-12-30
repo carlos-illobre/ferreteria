@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Button, GroupHead, Help, Icon, useViewport } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
+import { RemoveCodeButton } from "@domain/BarcodeButton/RemoveCodeButton";
 import { barcodeGroups } from "@domain/BarcodeText/barcodeGroups";
 import { useProductRecord } from "../useProductRecord";
 import styles from "./card.module.css";
@@ -31,6 +32,11 @@ export const BarcodeList = (): JSX.Element => {
             <Icon name="barcode" size="s" />
             <span class={`${text.num} ${text.grow}`}>{barcodeGroups(code).join(" ")}</span>
             <span class={text.quieter}>{isFromList ? "de la lista" : "asociado"}</span>
+            <RemoveCodeButton
+              code={code}
+              productName={record.file.value.product.name}
+              onRemove={() => record.removeBarcode(code)}
+            />
           </div>
         ))}
         {canDo("products.edit") && (

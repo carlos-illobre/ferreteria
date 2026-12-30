@@ -77,8 +77,8 @@ server/   kysely, hono, valibot, node:crypto, @simplewebauthn/server, openid-cli
   fingerprintOptions.ts  saveFingerprint.ts  unlockOptions.ts  unlockSession.ts   the fingerprint, bound by createSignin
   codeEntry.ts  codeRoom.ts  computerCodes.ts  computerOf.ts  clientNetwork.ts   one live code, how many there may be,
                     all of them, the computer's browser and system, the network
-  computerCodeSteps.ts  approveComputerCode.ts  enterComputer.ts  confirmCode.ts   the computer's code, to come in and
-                    to confirm, bound by createSignin
+  computerCodeSteps.ts  approveComputerCode.ts  enterComputer.ts  confirmCode.ts   the computer's code, to come in,
+                    to connect a phone and to confirm, bound by createSignin
   google.ts         google.start, google.grant, google.verifiedEmailOf: Google's code flow (PKCE, state, nonce) for a
                     client and the parameters the caller asks; the host may use it for its own grants of that client
   googleReturn.ts  googleSignIn.ts  confirmSession.ts  confirmFingerprint.ts
@@ -106,6 +106,7 @@ What `createSignin(setup)` returns:
 | `confirmOptions(c)`, `confirmByFingerprint(c, body)` | Confirm this session with the fingerprint | 409 `no_fingerprint`; 403; 429 |
 | `newConfirmCode(c)` | The computer's code to confirm its session, and whether the person has a fingerprint; its steps come through `waitComputerCode` | 429 |
 | `approveConfirmCode(c, body)`, `refuseConfirmCode(c, code)` | The phone's side, after `readComputerCode` and `computerCodeOptions` | 409 `no_fingerprint`; 410; 403 `fingerprint_rejected`, `account_not_authorized`, `code_of_other_account`; 429 |
+| `newConnectCode(c)`, `approveConnectCode(c, body)` | A computer already in asks for a code that only signs a phone in (`purpose: "connect"`); read and waited for as any code, `enterComputer` always refuses it | As `newComputerCode` and `approveComputerCode`; 403 `phone_of_other_account` |
 | `newComputerCode(c)`, `waitComputerCode(c, body)`, `enterComputer(c, secret)` | The computer's side, without session | 410 `code_expired`; 429 `too_many_codes`, `too_many_attempts` |
 | `readComputerCode(c, code)`, `computerCodeOptions(c, code)`, `approveComputerCode(c, body)` | The phone's side, with or without a session (its own, approving unlocks it); reading says which computer and whether the phone is signed in | 409 `no_fingerprint` (signed in, none registered); 410; 403 `fingerprint_rejected`, `account_not_authorized`; 429 |
 | `signOut(c)` | Ends this session, clears the cookie, calls `onSessionEnded` | — |

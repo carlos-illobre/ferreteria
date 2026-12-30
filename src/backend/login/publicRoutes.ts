@@ -47,6 +47,10 @@ export const publicRoutes = new Hono<AppEnv>()
   .post("/qr/confirm", audit("login.computerConfirmed"), async (c) =>
     c.json(await signin.approveConfirmCode(c, await validBody(c, approvalSchema))),
   )
+  // RF-US-06: a phone connected to a computer already in: only the phone comes in.
+  .post("/qr/connect", audit("login.phoneConnected"), async (c) =>
+    c.json(await signin.approveConnectCode(c, await validBody(c, approvalSchema))),
+  )
   // RF-AU-10: «No, cancelar» on the phone is a confirmation not made.
   .post("/qr/refuse", audit("login.computerConfirmed"), async (c) => {
     const { code } = await validBody(c, computerCodeSchema);

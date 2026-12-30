@@ -126,6 +126,8 @@ params ≤ 3 (use one props object) · no `any` · no non-null `!` · explicit r
   «Movimiento»); everything turns off with the motion setting and reduced motion. CSS keyframes,
   transitions or WAAPI only: no View Transitions and no element-to-element morphs; the one exception is
   the mode/palette fade (`@modules/ui-kit/client/theme/fade.ts`).
+- A heavy window opened with a tap (the camera, the report) stays out of the first load: `windowsApart.of(() => import(…), (file) => file.X)`
+  (`domain/WindowsApart`, ADR-0006), with an `onClose`; it is fetched once the first screen is up.
 
 ## Visual tests
 `tests/visual/<screen>.spec.ts` (Playwright, production build) keeps each screen's approved look:
@@ -197,6 +199,13 @@ database (`offline-queue`) tests it with `fake-indexeddb` (ADR-0060 §9).
 ### Temporary folders in tests
 `tempFolder()`: `@backend/app/tempFolder` in Vitest (deleted when the file's tests end), `tools/tempFolder.ts` for what Node
 or Playwright runs (deleted when the process ends). Never `mkdtemp`: `pnpm checks` fails (`tools/checks/tempFolders.mjs`).
+
+### A date in a form (RF-GE-16)
+Every box of a date is the kit's, with its calendar: `DateField` when it always holds a date (ISO in and out), `DateInput` when
+it is still being filled in (what is typed); both with `kind="month"` for a month. What is no box (a button) opens the same one with
+`CalendarPopover`. Its `min` and `max` say by themselves why a date is refused. The pieces are tested once (`tests/e2e/dateBoxes.spec.ts`): a
+screen only tests that its date is shown and saved. A box of its own for «dd/mm/aaaa», an `<input type="date">`, a `Select` of
+months or another calendar fails `pnpm checks` (`tools/checks/dateBoxes.mjs`).
 
 ### End-to-end tests (`tests/e2e/`)
 `pnpm exec playwright test -c tests/e2e`: builds the app and starts `tests/e2e/server.mjs` (the real backend on a
@@ -367,6 +376,8 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
    `app/menu.test.ts`. The menu, the first screen and «No tenés permiso para ver esta pantalla.» follow from it; a
    screen opened from a list (`parent`) takes its list's. What is used now and then is a tab of its section, not an
    entry of the menu (docs/ux/lineamientos.md «Qué va en el menú»): the system's, one line in `app/administrationSection.ts`.
+   Never tabs inside a tab: its parts are sections of the screen (`domain/CardSection`). A screen whose address moves
+   for some people goes in `app/movedScreen.ts`.
 7. **One `canDo(id)` per action** (`@domain/Access/canDo`), where the action is drawn: without the permission it is
    not drawn, never disabled (a domain piece checks its own action once, for every screen). A link or a «Ver» to
    another screen asks for that screen's permission. A rule in a store's `.ts` gets its case in the store's test, with
@@ -465,6 +476,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Código QR para entrar en la compu | computerCode (`computerCodes`, in memory) |
 | Celular vinculado / Conectado | linkedPhone (`useLinkedPhone`, `LinkedPhoneLayer`) / presence |
 | Escanear con el celular para la compu | `askPhoneScan` (event `phoneScan`) / `ScanForComputer` (on the phone) |
+| Conectar el celular (desde «Escanear») / Quitar el código | `phoneConnect`, `ConnectPhone` / `removeBarcode` |
 | Catálogo en el dispositivo | deviceCatalog (`domain/DeviceCatalog`) |
 | Versión del catálogo / «El catálogo cambió» | catalogVersion / `catalogChanged` |
 | Identificador de la base (del catálogo en el dispositivo) | `databaseId` (tabla `database_id`, `renewDatabaseId`) |

@@ -2,6 +2,7 @@
 // backend says the environment from ?ambiente=preproduccion, as the server says it with the account).
 import { expect, test } from "@playwright/test";
 import { isPhone } from "./isPhone";
+import { loginCountdown } from "./loginCountdown";
 import { open } from "./open";
 import { shot } from "./shot";
 
@@ -14,7 +15,7 @@ for (const mode of ["light", "dark"] as const) {
 
 test("Ingreso, signed in", async ({ page }) => {
   await open(page, "/?ambiente=preproduccion", { ready: "Preproducción" });
-  await shot(page, "preproduction-login");
+  await shot(page, "preproduction-login", { mask: isPhone() ? [] : loginCountdown(page) });
 });
 
 // S7 SRV-1: a server that does not know its environment has its own band.

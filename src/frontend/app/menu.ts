@@ -87,6 +87,23 @@ export const menu: MenuSection<MenuOpener>[] = [
       return openAnomalyCount.value || undefined;
     },
   },
+  {
+    id: "processes",
+    name: "Procesos",
+    icon: "workflow",
+    key: "P",
+    isMore: true,
+    // CU-22 RF-PN-01: the list and a diagram ask for «Ver procesos».
+    permissions: ["processes.view"],
+  },
+  {
+    id: "feedback",
+    name: "Sugerencias",
+    icon: "message-square-text",
+    key: "S",
+    isMore: true,
+    permissions: ["feedback.manage"],
+  },
   administrationSection,
   { id: "settings", name: "Configuración", icon: "settings", key: "G", isMore: true, permissions: [] },
 ];

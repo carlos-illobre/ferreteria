@@ -20,6 +20,7 @@ export const supplierProducts = async (
     .innerJoin("product", "product.id", "product_barcode.product_id")
     .select(["product_barcode.product_id", "product_barcode.code"])
     .where("product.supplier_id", "=", supplierId)
+    .where("product_barcode.is_removed", "=", 0)
     .execute();
   return products.map((product) => ({
     ...product,

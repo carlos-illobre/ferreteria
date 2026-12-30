@@ -35,7 +35,7 @@ export default defineConfig({
         "src/frontend/app/frame/frameAlerts.ts",
         // RF-US-29: confirming who acts, on the phone and on the computer.
         "src/frontend/app/confirmAgain.ts",
-        "src/frontend/app/frame/{useFingerprintConfirm,useConfirmCode}.ts",
+        "src/frontend/app/frame/{useFingerprintConfirm,useConfirmCode,useConnectPhone}.ts",
         // RF-US-22: what the person may open and do, from the session's permissions.
         "src/frontend/domain/Access/**/*.ts",
         // RF-US-18 RF-US-29: which roles one may give or take, and what it asks.
@@ -51,9 +51,11 @@ export default defineConfig({
         "src/frontend/app/keyboard/{placeMore,letterSpot,followShortcuts}.ts",
         // RF-TE-21, ADR-0058 §3: the factory keys of the shortcuts, and what each person sees of them.
         "src/frontend/domain/Shortcuts/**/*.ts",
+        // ADR-0006: the windows out of the first load.
+        "src/frontend/domain/WindowsApart/**/*.ts",
         // RF-VE-15: whether they confirm before charging.
         "src/frontend/domain/ChargeAsk/**/*.ts",
-        "src/frontend/app/canOpenPlace.ts",
+        "src/frontend/app/{canOpenPlace,movedScreen}.ts",
         // RF-AN-05: the page's uncaught errors.
         "src/frontend/app/screenErrors.ts",
         // ADR-0036 §6: a kept file of the app that was not the published one.

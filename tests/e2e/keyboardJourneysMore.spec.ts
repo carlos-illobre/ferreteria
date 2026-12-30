@@ -54,7 +54,7 @@ test("Anomalías: one opens beside the list", async ({ page }) => {
 });
 
 test("Administración: a person's roles", async ({ page }) => {
-  await goTo(page, { letter: "d", path: "/admin" });
+  await goTo(page, { letter: "d", path: "/users", tabs: 2 });
   await markRow(page, "usuario2@ejemplo.com");
   await openMore(page);
   await press(page, "Enter");
@@ -64,7 +64,7 @@ test("Administración: a person's roles", async ({ page }) => {
 });
 
 test("Roles: one opens beside the list", async ({ page }) => {
-  await goTo(page, { letter: "d", path: "/roles", tabs: 1 });
+  await goTo(page, { letter: "d", path: "/roles", tabs: 3 });
   await markRow(page, "Mostrador");
   await press(page, "Enter");
   await expect(page.getByRole("textbox", { name: "Nombre" })).toHaveValue("Mostrador");
@@ -73,7 +73,7 @@ test("Roles: one opens beside the list", async ({ page }) => {
 test("Procesos: a diagram opens; the cursor goes into its drawing with Tab and out with Esc", async ({
   page,
 }) => {
-  await goTo(page, { letter: "d", path: "/processes", tabs: 4 });
+  await goTo(page, { letter: "p", path: "/processes" });
   await markRow(page, "Recepción de mercadería");
   await press(page, "Enter");
   const drawing = page.getByRole("group", { name: "Dibujo del diagrama" });
@@ -82,11 +82,12 @@ test("Procesos: a diagram opens; the cursor goes into its drawing with Tab and o
   await expect(drawing).not.toBeFocused();
 });
 
-test("Claves de servicios and Sugerencias, tabs of Administración, and Configuración: opened from the menu", async ({
+test("Horario del local and Claves de servicios, tabs of Administración, Sugerencias and Configuración: opened from the menu", async ({
   page,
 }) => {
-  await goTo(page, { letter: "d", path: "/secrets", tabs: 3 });
-  await goTo(page, { letter: "d", path: "/feedback", tabs: 5 });
+  await goTo(page, { letter: "d", path: "/shop-hours", tabs: 1 });
+  await goTo(page, { letter: "d", path: "/secrets", tabs: 5 });
+  await goTo(page, { letter: "s", path: "/feedback" });
   await goTo(page, { letter: "g", path: "/settings" });
   await pressButton(page, /Atajos de teclado/);
   await expect(page).toHaveURL(/\/shortcuts$/);
@@ -101,7 +102,7 @@ test("Actividad: «Ver más antiguas» takes the mark to the first of the older 
       data: { id: null, version: 0, name: "Mostrador", description: "", permissions: ["sales.view"] },
       headers: { "Idempotency-Key": crypto.randomUUID(), "X-Api-Version": "1", Origin: String(baseURL) },
     });
-  await goTo(page, { letter: "d", path: "/audit", tabs: 2 });
+  await goTo(page, { letter: "d", path: "/audit", tabs: 4 });
   const rows = page.locator("section [data-mark]");
   await button(page, "Ver más antiguas").waitFor();
   const before = await rows.count();

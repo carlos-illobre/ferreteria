@@ -30,34 +30,55 @@ describe("shownMenu", () => {
     expect(shown()).toEqual(["prices:lists", "settings"]);
   });
 
-  it("RF-US-22: la pestaña General con un permiso suyo o del SuperAdministrador; Roles con uno de los suyos", () => {
+  it("RF-US-22: Usuarios con un permiso suyo o del SuperAdministrador, sin los parámetros; Roles con uno de los suyos", () => {
     myPermissions.value = new Set(["fixed.giveAdmin", "fixed.editAdmin"]);
-    expect(shown()).toEqual(["administration:admin,roles", "settings"]);
+    expect(shown()).toEqual(["administration:users,roles", "settings"]);
     myPermissions.value = new Set(["users.rolesSelf", "feedback.manage"]);
-    expect(shown()).toEqual(["administration:admin,feedback", "settings"]);
+    expect(shown()).toEqual(["feedback", "administration:users", "settings"]);
+  });
+
+  const parts = ["admin", "shop-hours", "users", "roles", "audit", "secrets"];
+
+  it.each([
+    ["params.edit", ["admin", "shop-hours"]],
+    ["users.manage", ["users"]],
+    ["users.roles", ["users"]],
+    ["users.rolesSelf", ["users"]],
+    ["fixed.rolesOfAdmin", ["users"]],
+    ["fixed.giveAdmin", ["users"]],
+    ["fixed.giveSuperAdmin", ["users"]],
+    ["fixed.removeAccount", ["users"]],
+    ["roles.manage", ["roles"]],
+  ] as const)("RF-US-22: con «%s» solo, Administración tiene %j y no abre ninguna otra", (one, tabs) => {
+    myPermissions.value = new Set([one]);
+    expect(shown()).toEqual([`administration:${tabs.join(",")}`, "settings"]);
+    expect(shownMenu().map(firstScreenOf)[0]).toBe(tabs[0]);
+    expect(parts.filter(opensAt)).toEqual(tabs);
+  });
+
+  // Exclusive ones, always together in the SuperAdministrador: the copies and how long the activity is kept are in
+  // Parámetros.
+  it.each([
+    ["backups.manage", ["admin"]],
+    ["audit.manage", ["admin", "audit"]],
+  ] as const)("RF-US-22: con «%s», Parámetros se abre, y no el Horario ni Usuarios", (one, tabs) => {
+    myPermissions.value = new Set([one]);
+    expect(parts.filter(opensAt)).toEqual(tabs);
   });
 
   it.each([
-    ["roles.manage", "roles"],
-    ["audit.manage", "audit"],
     ["processes.view", "processes"],
     ["feedback.manage", "feedback"],
-  ] as const)(
-    "RF-US-22: con «%s» solo, Administración tiene esa pestaña sola y se abre en ella",
-    (one, tab) => {
-      myPermissions.value = new Set([one]);
-      expect(shown()).toEqual([`administration:${tab}`, "settings"]);
-      expect(shownMenu().map(firstScreenOf)[0]).toBe(tab);
-      expect(["admin", "roles", "audit", "secrets", "processes", "feedback"].filter(opensAt)).toEqual([tab]);
-    },
-  );
+  ] as const)("RF-US-22: con «%s» solo, su pantalla está en «Más» y no hay Administración", (one, screen) => {
+    myPermissions.value = new Set([one]);
+    expect(shown()).toEqual([screen, "settings"]);
+    expect([...parts, "processes", "feedback"].filter(opensAt)).toEqual([screen]);
+  });
 
   it("RF-US-22 RF-CF-27: con «secrets.manage» solo, Administración tiene Claves de servicios sola, y Anomalías avisa de las que vencen", () => {
     myPermissions.value = new Set(["secrets.manage"]);
     expect(shown()).toEqual(["anomalies", "administration:secrets", "settings"]);
-    expect(["admin", "roles", "audit", "secrets", "processes", "feedback"].filter(opensAt)).toEqual([
-      "secrets",
-    ]);
+    expect([...parts, "processes", "feedback"].filter(opensAt)).toEqual(["secrets"]);
   });
 
   it("RF-RS-45: el contador, con los permisos de sueldos solos, ve en Costos los recibos y nada de los costos fijos", () => {

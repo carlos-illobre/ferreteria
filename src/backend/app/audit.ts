@@ -37,8 +37,10 @@ const deviceAtOf = (c: Context<AppEnv>): string | null => {
 };
 
 // drive_not_started, mail_not_started: a return from Google nobody of this session asked for.
+// barcode_gone: putting back a code the product no longer has changes nothing.
 // other_session: a sign-out that arrived after someone else came in.
 const skippedCodes = new Set([
+  "barcode_gone",
   "confirm_needed",
   "drive_not_started",
   "mail_not_started",

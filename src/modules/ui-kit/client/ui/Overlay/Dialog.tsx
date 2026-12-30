@@ -4,6 +4,7 @@ import type { OverlayFormProps } from "./overlayProps";
 import { OverlayHead } from "./OverlayHead";
 import { useEnter } from "./useEnter";
 import { useOverlayLayer } from "./useOverlayLayer";
+import { MoreBelow } from "../MoreBelow/MoreBelow";
 import styles from "./Dialog.module.css";
 
 const sizeOf = (width: number | undefined): { width: string } | undefined =>
@@ -11,14 +12,13 @@ const sizeOf = (width: number | undefined): { width: string } | undefined =>
 
 export const Dialog = ({
   title = "",
-  subtitle,
-  icon,
   children,
   foot,
   closeLabel = "Cerrar",
   width,
   onClose,
   onOutside,
+  ...head
 }: OverlayFormProps): JSX.Element => {
   const { isIn, ref } = useEnter<HTMLDivElement>(true);
   const backdrop = useOverlayLayer(ref, { look: styles, ms: 260, onClose });
@@ -36,13 +36,14 @@ export const Dialog = ({
       >
         <OverlayHead
           title={title}
-          subtitle={subtitle}
-          icon={icon}
+          subtitle={head.subtitle}
+          icon={head.icon}
           closeLabel={closeLabel}
           isSheet={false}
           onClose={onClose}
         />
         <div class={styles.body}>{children}</div>
+        <MoreBelow />
         {foot && <div class={styles.foot}>{foot}</div>}
       </div>
     </>,

@@ -17,7 +17,7 @@ test("CU-19: crear un rol y dárselo a alguien", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("button", { name: /^Cajero de prueba/ })).toBeVisible();
 
-  await page.goto("/admin");
+  await page.goto("/users");
   // The row of the second invented user: the innermost block with its email and the key.
   const key = page.getByRole("button", { name: "Cambiar los roles" });
   const row = page.locator("div").filter({ hasText: "usuario2@ejemplo.com" }).filter({ has: key }).last();

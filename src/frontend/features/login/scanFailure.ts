@@ -9,6 +9,7 @@ import { signInNotice, type SignInProblem } from "./signInNotice";
 const byCode: Record<string, SignInProblem> = {
   code_of_other_account: "otherAccount",
   account_not_authorized: "denied",
+  phone_of_other_account: "phoneInUse",
 };
 
 const byStatus: Record<number, SignInProblem> = {
@@ -18,17 +19,16 @@ const byStatus: Record<number, SignInProblem> = {
   429: "limited",
 };
 
-const scanFailure = (error: unknown): SignInProblem => {
-  if (!(error instanceof HttpError)) return "computer";
-  return byCode[error.code ?? ""] ?? byStatus[error.status] ?? "computer";
-};
+const known = (error: unknown): SignInProblem | undefined =>
+  error instanceof HttpError ? (byCode[error.code ?? ""] ?? byStatus[error.status]) : undefined;
 
-// What a failure at the fingerprint is called when it was to confirm a change.
-const toConfirm: Partial<Record<SignInProblem, SignInProblem>> = {
-  computer: "confirmComputer",
+// What any other failure is called, by what the code was for.
+const otherwise: Record<CodePurpose, SignInProblem> = {
+  enter: "computer",
+  confirm: "confirmComputer",
+  connect: "connect",
 };
 
 export const scanNotice = (error: unknown, purpose: CodePurpose): void => {
-  const problem = scanFailure(error);
-  signInNotice((purpose === "confirm" && toConfirm[problem]) || problem);
+  signInNotice(known(error) ?? otherwise[purpose]);
 };

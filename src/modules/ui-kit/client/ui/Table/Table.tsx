@@ -3,6 +3,7 @@
 import type { ComponentChildren, JSX, RefObject } from "preact";
 import { RowsSettled } from "../useRowAdded/RowsSettled";
 import { useSettledRef } from "../useRowAdded/useSettledRef";
+import { MoreBelow } from "../MoreBelow/MoreBelow";
 import styles from "./Table.module.css";
 
 export interface TableColumn {
@@ -60,21 +61,24 @@ export const Table = ({
   if (isShown(empty))
     return <div class={`${styles.wrap} ${isEmptyCard ? styles.isEmptyCard : ""} ${className}`}>{empty}</div>;
   return (
-    <div class={`${styles.wrap} ${className}`}>
-      <table id={id} class={styles.table} aria-rowcount={rowCount === undefined ? undefined : rowCount + 1}>
-        <thead>
-          <tr>
-            {columns.map(({ label, isRight }, index) => (
-              <th key={index} class={isRight ? styles.right : undefined}>
-                {label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <Body key={bodyKey} rowsRef={rowsRef}>
-          {children}
-        </Body>
-      </table>
-    </div>
+    <>
+      <div class={`${styles.wrap} ${className}`}>
+        <table id={id} class={styles.table} aria-rowcount={rowCount === undefined ? undefined : rowCount + 1}>
+          <thead>
+            <tr>
+              {columns.map(({ label, isRight }, index) => (
+                <th key={index} class={isRight ? styles.right : undefined}>
+                  {label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <Body key={bodyKey} rowsRef={rowsRef}>
+            {children}
+          </Body>
+        </table>
+      </div>
+      <MoreBelow />
+    </>
   );
 };

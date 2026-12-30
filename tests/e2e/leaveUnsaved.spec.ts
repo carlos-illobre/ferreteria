@@ -9,10 +9,10 @@ const tab = (page: Page, name: string): Promise<void> => page.getByRole("tab", {
 const answer = (page: Page, name: "Volver" | "Descartar"): Promise<void> =>
   question(page).getByRole("button", { name }).click();
 
-// From Roles to General, by its tab, and something typed there.
+// From Roles to Parámetros, by its tab, and something typed there.
 const write = async (page: Page): Promise<void> => {
   await signedIn(page, "/roles");
-  await tab(page, "General");
+  await tab(page, "Parámetros");
   await field(page).fill("351");
 };
 
@@ -33,7 +33,7 @@ test("RF-GE-13: por otra pestaña", async ({ page }) => {
   await write(page);
   await staysThenGoes(page, () => tab(page, "Roles"), /\/roles$/);
   // What was discarded is not asked about again.
-  await tab(page, "General");
+  await tab(page, "Parámetros");
   await expect(field(page)).not.toHaveValue("351");
   await tab(page, "Roles");
   await expect(page).toHaveURL(/\/roles$/);
@@ -42,7 +42,7 @@ test("RF-GE-13: por otra pestaña", async ({ page }) => {
 test("RF-GE-13: por el menú y por un enlace de la pantalla", async ({ page }) => {
   await write(page);
   const menu = page.getByRole("navigation", { name: "Menú" });
-  await page.getByRole("button", { name: "Roles", exact: true }).last().click();
+  await page.getByRole("button", { name: "Claves de servicios", exact: true }).click();
   await answer(page, "Volver");
   await staysThenGoes(page, () => menu.getByRole("button", { name: "Clientes" }).click(), /\/customers$/);
 });
@@ -53,7 +53,7 @@ test("RF-GE-13: por un atajo del teclado", async ({ page }) => {
   // A shortcut right after another window is ignored for a moment (RF-TE-14).
   const leave = async (): Promise<void> => {
     await page.waitForTimeout(700);
-    await page.keyboard.press("Alt+2");
+    await page.keyboard.press("Alt+4");
   };
   await staysThenGoes(page, leave, /\/roles$/);
 });

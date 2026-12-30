@@ -3,7 +3,8 @@
 // data-capture="restore" (kept transparent meanwhile) is drawn as it was before.
 const markOf = (node: Node): string | undefined => (node as Partial<HTMLElement>).dataset?.["capture"];
 
-export const isLeftOut = (node: Node): boolean => markOf(node) === "skip";
+// A live camera has no file to draw again: the library would wait for it forever. Its box stays, dark.
+export const isLeftOut = (node: Node): boolean => markOf(node) === "skip" || node.nodeName === "VIDEO";
 
 export const restoreInClone = (cloned: Node): void => {
   if (markOf(cloned) === "restore") (cloned as HTMLElement).style.opacity = "1";

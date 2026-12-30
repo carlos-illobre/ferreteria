@@ -1,0 +1,29 @@
+/* The barcode's button, under a product's photo. */
+@layer components {
+  .button.button {
+    width: 44px;
+    min-width: 44px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0;
+    border: 1.5px solid color-mix(in srgb, var(--brand) 45%, transparent);
+  }
+  .button.isWide {
+    width: 56px;
+    min-width: 56px;
+    height: 30px;
+    min-height: 30px;
+  }
+  /* No code yet: as the photo's empty box (Thumb). */
+  .button.isEmpty {
+    border-style: dashed;
+    background: var(--brand-soft);
+    box-shadow: none;
+  }
+  @media (max-width: 899px) {
+    .button.button {
+      height: 44px;
+      min-height: 44px;
+    }
+  }
+}

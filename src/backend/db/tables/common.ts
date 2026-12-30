@@ -1,5 +1,6 @@
 // Tables every feature uses (plan B2): suppliers, products and their codes, the stock ledger, parameters
 // and counters. Units in the column names (ADR-0023); booleans as 0/1 (ADR-0022 §3).
+import type { Generated } from "kysely";
 import type { ProductStatus } from "@shared/catalog/types";
 import type { SaleUnit } from "@shared/sell/types";
 
@@ -63,6 +64,8 @@ export interface CommonTables {
     product_id: string;
     is_from_list: 0 | 1;
     created_at: string;
+    // Taken off by hand: the list's next import does not bring it back (RF-VE-10).
+    is_removed: Generated<0 | 1>;
   };
   // The ledger nobody edits (ADR-0023 §4, CU-08): the balance moves in the same transaction.
   stock_movement: {

@@ -204,7 +204,7 @@
   Al tocarlo no aparece ningún aviso: alcanza con ver los asteriscos.
 - **[OK]** El menú lateral de la computadora muestra lo más importante para vender, en este orden: Vender (primero:
   es lo más importante), Listas de precios (Planillas y Productos, juntas), Mercadería y Ventas del
-  día y caja. El resto (Clientes, Costos, Reportes, Anomalías,
+  día y caja. El resto (Clientes, Costos, Reportes, Anomalías, Procesos, Sugerencias,
   Administración, Configuración) va en «Más», que se abre ahí mismo y queda abierto en una
   pantalla secundaria. Con «Más» cerrado, el botón muestra la suma de los avisos de adentro (las anomalías
   abiertas), para que sigan a la vista.
@@ -236,6 +236,15 @@
   **Única excepción:** la planilla de un proveedor (P-26, RF-VP-12) se corre de costado **solo dentro de su recuadro**; la
   pantalla que la rodea, nunca. Una planilla de trece columnas no entra en ningún ancho, y achicarla la haría ilegible.
 - **[SI]** El scroll vertical está permitido, con barra fina y redondeada.
+- **[SI]** Se ve si queda algo más abajo: mientras queda, el borde de abajo se desvanece y lleva una flechita que baja al tocarla,
+  en la pantalla, las tarjetas, las listas y las ventanas, en la computadora y en el celular. Al llegar al final se va, y el margen
+  debajo de lo último muestra que terminó. No la recorren el teclado ni el lector de pantalla.
+  Nunca empeora lo que se ve ni lo que se toca: la flechita va solo donde no hay nada para tocar (el renglón de una lista
+  sí la admite), al costado si hace falta, y si no hay lugar queda el desvanecido solo; este no llega a un botón que se ve
+  entero y es más corto en un recuadro bajo. Si falta menos que lo que ocupa el aviso, no hay flechita.
+- **[SI]** Lo que recibe el cursor queda a la vista, por encima del desvanecido y de la barra de guardar.
+- **[SI]** En Vender, la factura, el cliente, cómo paga y «Cobrar» están siempre a la vista; lo que se corre es cómo sale
+  el total. En el menú de la computadora, la sección abierta está siempre a la vista.
 
 ## Cobrar
 - **[SI]** La factura se elige con nombres que se entienden: «Factura B · Consumidor final» (por defecto)
@@ -290,12 +299,17 @@
   factura (RF-CO-08). Tampoco se baja el catálogo.
 
 ## Administración
-- **[OK]** Cada valor es una **ficha** del mismo tamaño (nombre, el campo a todo el ancho de la ficha y el valor
-  inicial debajo), en una grilla de tres columnas en la computadora y de dos en el celular, así los campos quedan
-  alineados por fila y no queda espacio vacío en el centro. Los valores de un mismo parámetro (recargos por medio de
-  pago, pasos por unidad, porcentajes de ganancia) van juntos bajo su título. Lo cambiado se resalta y ofrece
-  «Volver a» su valor inicial.
-- **[OK]** En el celular no hay pestañas de grupos: cada grupo es una tarjeta con su título, una debajo de la otra.
+- **[SI]** Parámetros es una sola pantalla: una tarjeta con una sección por módulo (Precios, Ventas, Stock, Compras,
+  Avisos, Costos fijos, Procesos, Datos públicos), cada una con su título grande, una línea que la explica y una raya
+  antes de la siguiente. Sin pestañas adentro.
+- **[SI]** Los porcentajes de ganancia van los cinco en una fila; los recargos por medio de pago y los pasos por
+  unidad, de a tres. En el celular, todos de a tres. Un valor suelto va en su renglón: nombre y explicación a la
+  izquierda, la caja a la derecha.
+- **[SI]** El valor inicial se dice solo cuando el valor es otro; lo recién cambiado se resalta y ofrece «Volver a» él.
+- **[SI]** Una sola barra, siempre a la vista, guarda o descarta todo: «Sin cambios» o cuántos hay. Con algo inválido,
+  «Guardar cambios» dice cuál es y en qué sección, y lleva a su caja (RF-GE-14).
+- **[SI]** Al costado (en el celular, abajo), una sola tarjeta con Copias de seguridad y Actividad, con una raya entre las dos.
+- **[SI]** El Horario del local y Usuarios son pestañas aparte; el Horario se guarda con su propia barra.
 
 ## Precio, ofertas y revisión
 - **[OK]** La fórmula del precio es una sola pieza en Vender, Productos y Producto: lista del proveedor (dice
@@ -362,11 +376,10 @@
   momento; si se cancela, el botón «Poner la huella» (RF-US-02).
 
 ## Requisitos en las pantallas (III)
-- **[OK]** Administración tiene todos los parámetros de RF-CF-04, en siete grupos de nombre corto (Precios,
-  Ventas, Stock, Compras, Avisos, Costos fijos, Ingreso): recargo o descuento de cada medio de pago (con signo menos
+- **[OK]** Parámetros tiene todos los de RF-CF-04, en secciones de nombre corto: recargo o descuento de cada medio de pago (con signo menos
   es descuento), paso de venta de cada unidad (metro, kilo, litro), días para cargar ventas en papel, umbrales
   de avisos (aumento de costo, venta bajo costo, filas sin leer, precio simbólico) y categorías de costos fijos (se
-  sacan con la ✕ y se agregan escribiendo). «Cambiar las categorías» en el «…» de Costos fijos abre ese grupo.
+  sacan con la ✕ y se agregan escribiendo). «Cambiar las categorías», en Costos fijos, abre Parámetros.
 - **[OK]** Reportes: la tarjeta grande alterna entre «Ventas» (el gráfico) y «El negocio» (RF-RE-02): ventas
   por medio de pago y por factura, compras, pagado a proveedores, cobrado a clientes, margen bruto, lo que deben
   los clientes, lo que se debe a proveedores y anomalías abiertas. En el celular, «El negocio» es una tarjeta más.
@@ -410,7 +423,7 @@
 - **[OK]** En el celular también están: la ficha del producto desde «Productos», «Más datos», historial y
   códigos del producto, sugeridos para contar, corregir cantidades al recibir, «Para pedir» y «Por recibir»,
   cancelar un pedido, los que más deben, gastos recurrentes, desbloquear un cliente, el resumen de la última
-  importación, el filtro por tipo de Sugerencias y «Descartar» en Administración (RNF-06).
+  importación, el filtro por tipo de Sugerencias y «Descartar» en Parámetros (RNF-06).
 - **[OK]** Se pueden deshacer también: guardar un conteo con diferencia, bloquear o desbloquear un cliente,
   marcar pagada una factura en el celular, anotar una factura o un gasto y confirmar un gasto recurrente (RNF-08).
 - **[OK]** «Agregar a la venta» desde «Productos» o el Producto abre Vender (RF-US-07).
@@ -423,8 +436,18 @@
 - **[OK]** Sigue siendo una ventana sobre Ventas del día: es una tarea de un rato, y al guardar se vuelve a la
   lista con las ventas nuevas.
 - **[OK]** Ventas del día y caja conserva «Cerrar la caja» (RF-VE-09).
-- **[OK]** Toda fecha que se elige (el día de una venta en papel, «Ver otro día», la fecha de un gasto, el
-  vencimiento de una factura) abre un calendario. En la venta en papel solo deja elegir hasta 7 días atrás.
+- **[SI]** **Fechas: toda caja de texto para una fecha abre un calendario** (RF-GE-16), también las que se hagan
+  después, y las de un mes, uno de meses. En la venta en papel solo deja elegir hasta 7 días atrás.
+  - Se abre al hacer clic o tocar la caja. También se escribe: «15/3/20», «15-3-2020» o «15032020»; el calendario
+    va a lo que se escribe, y al salir de la caja queda 15/03/2020 o dice qué está mal.
+  - El nombre del mes abre los años (24 juntos), el año sus meses y el mes sus días: una fecha de 2009 se alcanza en
+    cuatro toques.
+  - La semana empieza el lunes, hoy está marcado, y lo que está fuera de los límites de la caja está apagado.
+  - Una fecha fuera de los límites no se toma: la caja vuelve a la que tenía y dice por qué («Tiene que ser hasta el
+    16/12/2026.»); en una ventana que se guarda, queda escrita y no se guarda hasta corregirla.
+  - Con el teclado: ↓ entra al calendario, las flechas mueven, Re Pág y Av Pág cambian de mes (con Mayús, de año),
+    Enter elige, Esc cierra y Tab sigue a la caja siguiente.
+  - En el celular se abre en una hoja desde abajo, con su propia caja para escribir: el teclado del celular no lo tapa.
 - **[OK]** «Historial de precios» tiene pantalla propia, dentro de Listas: muestra cada importación comparada
   con la anterior del mismo proveedor (RF-LP-07). Está en la aplicación; falta decidir si entra en el MVP.
 - **[OK]** El brillo del botón de escanear es suave: una franja ancha y difusa en el tono de la marca.
@@ -444,7 +467,7 @@
 - **[OK]** «Ver otro día» abre directamente el calendario: se toca un día y se ven sus ventas y su caja.
 - **[OK]** Las fechas se eligen con un calendario propio, con el estilo de la aplicación: mes con flechas, hoy
   marcado con un anillo, el día elegido lleno, los días que no se pueden elegir apagados, y atajos «Hoy» y
-  «Ayer». El campo muestra la fecha como «Jue 10/12/2026».
+  «Ayer». El campo que siempre tiene una fecha la muestra como «Jue 10/12/2026», y al entrar en él, 10/12/2026.
 - **[OK]** **Vender** es la primera opción del menú, en la computadora y en el celular.
 - **[OK]** En Vender, tocar el nombre de un producto abre sus datos completos, iguales a los de Productos:
   precio de venta, stock, ganancia, «Cómo sale el precio» y «Más datos», con «Ver la ficha completa»; en la
@@ -459,15 +482,18 @@
   cada uno con su cantidad × precio por unidad y su importe, la suma, el recargo del medio de pago si tiene,
   el redondeo hacia arriba y el total (RF-PR-04, RF-PR-06). Tocando un producto se abre cómo sale su precio
   (los datos del producto), donde también está «Aplicar − X % del último pedido» y «Volver al calculado».
-- **[OK]** En la computadora, el botón de escanear pregunta primero con qué: **«Con la cámara de la
-  computadora»** o **«Con el celular»** (el conectado). Con el celular, la computadora espera lo que lea.
-- **[OK]** Cada renglón de Vender tiene un botón de **solo ícono** (código de barras) debajo de la foto del producto, con
-  el globo «Actualizar el código de barras» al pasar el mouse: sirve para
+- **[OK]** En la computadora, «Escanear» abre la cámara de la computadora y ofrece **«Escanear con el celular»** (el
+  conectado): la computadora espera lo que lea. Sin ninguno conectado ofrece **«Conectar el celular»**: dice «No hay
+  ningún celular conectado», muestra el QR con sus dos pasos y, cuando el celular entra, sigue sola con él (RF-US-06).
+- **[SI]** **El ícono del código de barras se ve como un botón:** con borde y fondo; en el celular, 44 px de alto.
+- **[OK]** Cada renglón de Vender y de Productos tiene un botón de **solo ícono** (código de barras) debajo de la foto del
+  producto. Con código, borde continuo y el globo «Ver el código»; sin código, borde punteado como la cámara de la foto
+  vacía y «Ponerle el código de barras»: sirve para
   aprovechar la venta y guardarle el código de barras a un producto que no lo tenía (RF-VE-10). Lee el código
   (con la cámara o el celular) y lo asocia, con «Deshacer». En el celular está al abrir el renglón.
 - **[OK]** En la ventana «Producto» (al tocar el nombre en Vender) y en el detalle de Productos,
-  «Actualizar el código de barras» es un botón suave normal debajo del nombre, no el botoncito del renglón. No es
-  turquesa porque la acción fuerte de Productos es «Agregar a la venta».
+  el botón del código va debajo de la foto, del ancho de la foto, con el código al lado; al tocarlo se ve cada código
+  con «Quitar el código». No es turquesa porque la acción fuerte de Productos es «Agregar a la venta».
 - **[OK]** «Historial» es la tercera pestaña de Listas de precios (Planillas · Productos · Historial).
 - **[OK]** Las pestañas van **sin íconos**: con ícono se confundían con los botones.
 
@@ -481,7 +507,7 @@
   pagados y otros, con los que se repiten para confirmar, el total por categoría y «Anotar un costo fijo» como
   acción principal. Arriba: este mes, impuestos pagados y lo que falta confirmar.
 - **[OK]** En Reportes, «Pagado a proveedores» y «Se debe a proveedores» abren Mercadería › Facturas; «Costos
-  fijos» abre Costos fijos. En Administración el grupo «Gastos» se llama «Costos fijos».
+  fijos» abre Costos fijos.
 - **[OK]** En «Anotar un costo fijo», el «?» de la categoría explica para qué sirve: los filtros, el total por
   categoría y los impuestos pagados del mes salen de ahí.
 
@@ -495,14 +521,19 @@
 ## Qué va en el menú
 - **[SI]** A un toque, en el menú, va lo que se usa seguido. Lo que se usa de vez en cuando (claves, roles, ajustes del
   sistema) va adentro de su sección, no en el menú: un menú con todo adentro crece y ahí no se encuentra nada.
+- **[SI]** **Dos niveles y nada más:** el menú (a la izquierda; en el celular, abajo) y un solo juego de pestañas, arriba.
+  Nunca pestañas adentro de otras pestañas: lo que irían a separar va en la misma pantalla, en secciones con su título y
+  una raya. Un tercer nivel, solo si se distingue de las pestañas a simple vista. Los filtros de una lista y las opciones
+  de un dato no son un nivel.
 - **[SI]** Una sección nueva dice cada cuánto se usa antes de tener una opción en el menú.
-- **[SI]** «Administración» es la del sistema informático, no la de las personas. Sus pestañas: General · Roles ·
-  Actividad · Claves de servicios · Procesos · Sugerencias.
+- **[SI]** «Administración» es la del sistema informático, no la de las personas. Sus pestañas: Parámetros ·
+  Horario del local · Usuarios · Roles · Actividad · Claves de servicios. Procesos y Sugerencias no son tareas de quien
+  administra: van en «Más».
 - **[OK]** En el celular, cinco pestañas o más van en renglones de tres.
 
 ## Orden de «Más»
-- **[SI]** Los ítems de «Más» son seis y van por cuánto se usan: Clientes, Costos (Costos fijos y Recibos de sueldo),
-  Reportes, Anomalías, Administración y Configuración.
+- **[SI]** Los ítems de «Más» son ocho y van por cuánto se usan: Clientes, Costos (Costos fijos y Recibos de sueldo),
+  Reportes, Anomalías, Procesos, Sugerencias, Administración y Configuración.
 - **[OK]** Costos tiene ícono propio (calendario), distinto del de Ventas del día y caja.
 
 
@@ -517,12 +548,6 @@
 - **[SI]** Un botón que no puede actuar dice qué falta (RF-GE-14): el principal de una ventana se puede tocar siempre, dice a su lado lo que
   falta o está mal y lleva a la primera caja; cada caja lo dice debajo. En el celular la línea va arriba de los botones. Los
   textos dicen qué hacer: «Ese CUIL no existe: revisá los números.»
-
-## Administración
-- **[OK]** Los parámetros usan el renglón de ajuste del kit: nombre y explicación a la izquierda y, a la derecha, siempre
-  en la misma columna, el valor inicial y el campo (todos del mismo ancho, con la unidad adentro). Un parámetro con
-  varios valores (recargos por medio de pago, pasos por unidad, porcentajes de ganancia) muestra un renglón por valor.
-  En el celular el valor inicial va debajo del nombre.
 
 ## Planillas
 - **[OK]** En la computadora hay una sola entrada para importar: la zona de arriba (arrastrar o «Elegir archivo», que
@@ -579,7 +604,7 @@ cálculo.
 - **[OK]** Con más de un mes sin recibos, «Hacer recibos» pregunta de cuál. Con uno solo, «Hacer los de diciembre».
 - **[OK]** En el borrador, cada toque de «Qué pasó en el mes» se guarda y recalcula. Una licencia paga no se anota. Los importes que no
   calcula la aplicación van en «Lo que pone el contador», con «No corresponde».
-- **[OK]** Al emitir, el último depósito de aportes empieza vacío («Elegí el día»): la aplicación no lo sabe. Con el día, pregunta «De qué mes es ese
+- **[OK]** Al emitir, el último depósito de aportes empieza vacío: la aplicación no lo sabe. Con el día, pregunta «De qué mes es ese
   depósito» y propone el anterior.
 - **[OK]** El recibo firmado dice «Firmado el 04/01/2027», con «Sacar la marca». El anulado ofrece «Hacer otro» mientras no haya otro en su lugar.
 - **[SI]** El Gmail del negocio es una fila más de «Claves de servicios».
@@ -595,8 +620,7 @@ cálculo.
   solo Bloquear/Desbloquear arriba; Pedido no repite Recibir en la cabecera; Productos no repite «Asociar uno».
 - **[OK]** **Recepción** lee también la factura que vino con la mercadería (número, total y vencimiento) y al
   confirmar pasa sola a **Facturas**. Las que llegan aparte se fotografían desde Facturas.
-- **[OK]** En el celular **no hay desplazamiento horizontal**, salvo dentro de una planilla (P-26). Administración muestra los grupos uno debajo del
-  otro, sin pestañas. La barra de abajo es Vender · Listas · Mercadería · Caja · Más.
+- **[OK]** En el celular **no hay desplazamiento horizontal**, salvo dentro de una planilla (P-26). La barra de abajo es Vender · Listas · Mercadería · Caja · Más.
 - **[OK]** En el celular también están: «Cómo sale el total» al cobrar, lo que se debe a cada proveedor, los costos
   por categoría, la lista, los descuentos y el total con IVA del pedido, las ventas por hora y, en el cliente,
   cómo se descuenta el pago, cuánto era cuando lo llevó y el último pago.
@@ -615,10 +639,11 @@ cálculo.
 - **[SI]** **«Deshacer» solo donde tiene sentido:** lo ofrecen, en el aviso que las confirma y durante unos
   segundos, las acciones que no se revierten con el mismo control. Los cambios que se vuelven atrás con el mismo
   control (cantidad, porcentaje, precio a mano, animaciones, paleta) no llevan Deshacer. Lo ofrecen:
-  guardar en Administración (vuelven los valores de antes), autorizar un correo, cerrar la caja, guardar ventas en
+  guardar en Parámetros o en Horario del local (vuelven los valores de antes), autorizar un correo, cerrar la caja, guardar ventas en
   papel, cobrar (la venta vuelve a la pantalla), confirmar una recepción (vuelve a revisión), sumar los sugeridos
   de un pedido, agregar a un pedido, dar de baja (vuelven las unidades), guardar ubicación y mínimo, guardar un
-  cliente y guardar la foto de un producto.
+  cliente, guardar o borrar la foto de un producto y quitarle un código de barras. Borrar la foto y quitar el
+  código, además, preguntan antes («¿Borrar la foto?», «¿Quitar el código?»).
 
 ## Cerca de lo que se usa
 - **[SI]** Las cosas van cerca de lo que usan. En el panel de cobro de Vender, el orden es: **Total**, **Cómo sale el

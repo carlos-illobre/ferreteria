@@ -115,14 +115,6 @@ const categories: ParamBlock = {
   desc: "Inicial: alquiler, sueldos, servicios, impuestos y otros",
 };
 
-// RF-CF-04, ADR-0048 §6: the days and hours the shop opens; the copies follow them.
-const shopHours: ParamBlock = {
-  type: "hours",
-  id: "shopHours",
-  name: "Días y horas de atención",
-  desc: "Las copias de seguridad se hacen en este horario y al cierre",
-};
-
 // RF-PN-07, RF-PN-13: the earlier versions kept of each diagram; past 50 the BPMN module keeps 50 (clampBpmnLimits).
 // Size, elements and total room are security numbers: they have no field (securityLimits.ts).
 const processes: ParamBlock[] = [
@@ -133,12 +125,16 @@ const processes: ParamBlock[] = [
 ];
 
 export const paramGroups: ParamGroup[] = [
-  { id: "prices", name: "Precios", blocks: prices },
-  { id: "sales", name: "Ventas", blocks: sales },
-  { id: "stock", name: "Stock", blocks: stock },
-  { id: "buy", name: "Compras", blocks: buy },
-  { id: "alerts", name: "Avisos", blocks: alerts },
-  { id: "exp", name: "Costos fijos", blocks: [categories] },
-  { id: "hours", name: "Horario del local", blocks: [shopHours] },
-  { id: "processes", name: "Procesos", blocks: processes },
+  { id: "prices", name: "Precios", desc: "Con qué números se arma el precio de venta", blocks: prices },
+  { id: "sales", name: "Ventas", desc: "Cómo se cobra y qué se puede vender", blocks: sales },
+  { id: "stock", name: "Stock", desc: "Cómo se mide el inventario y cuándo avisa", blocks: stock },
+  { id: "buy", name: "Compras", desc: "Las facturas, los pedidos y la lectura de fotos", blocks: buy },
+  { id: "alerts", name: "Avisos", desc: "Desde cuándo algo queda anotado en Anomalías", blocks: alerts },
+  { id: "exp", name: "Costos fijos", desc: "Cómo se ordenan al anotarlos", blocks: [categories] },
+  {
+    id: "processes",
+    name: "Procesos",
+    desc: "Los diagramas de cómo se trabaja en el negocio",
+    blocks: processes,
+  },
 ];

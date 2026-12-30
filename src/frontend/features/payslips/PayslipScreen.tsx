@@ -5,7 +5,7 @@ import { useMemo, useState } from "preact/hooks";
 import { useRoute } from "preact-iso";
 import { canDo } from "@domain/Access/canDo";
 import type { ReceiptDetail, ReceiptLine } from "@modules/payslip/shared/receiptViews";
-import { ActionBar, Columns, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
+import { ActionBar, Columns, MoreBelow, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
 import type { ReceiptData } from "@shared/payslips/types";
 import { correctLine, getReceipt } from "./api";
 import { CorrectDialog } from "./components/CorrectDialog";
@@ -46,6 +46,21 @@ const Lines = ({ open }: { open: OpenReceipt }): JSX.Element => {
 const News = ({ open }: { open: OpenReceipt }): JSX.Element | null =>
   open.receipt.value.status === "draft" && canDo("payroll.manage") ? <MonthNewsCard open={open} /> : null;
 
+// The computer's column beside the lines.
+const Side = ({ open }: { open: OpenReceipt }): JSX.Element => (
+  <>
+    <Stack isOneColumn class={`${styles.scroll} ${styles.top}`}>
+      <ReceiptTotals receipt={open.receipt.value} />
+      <ReceiptStopNotices open={open} />
+      <MainAction open={open} />
+      <News open={open} />
+      <MonthAmountsCard open={open} />
+      <BackActions open={open} />
+    </Stack>
+    <MoreBelow over="page" />
+  </>
+);
+
 const OpenLines = ({ open }: { open: OpenReceipt }): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   const receipt = open.receipt.value;
@@ -66,20 +81,7 @@ const OpenLines = ({ open }: { open: OpenReceipt }): JSX.Element => {
       </Stack>
     );
   return (
-    <Columns
-      sideWidth="400px"
-      mainRows="minmax(0, 1fr)"
-      side={
-        <Stack isOneColumn class={`${styles.scroll} ${styles.top}`}>
-          <ReceiptTotals receipt={receipt} />
-          <ReceiptStopNotices open={open} />
-          <MainAction open={open} />
-          <News open={open} />
-          <MonthAmountsCard open={open} />
-          <BackActions open={open} />
-        </Stack>
-      }
-    >
+    <Columns sideWidth="400px" mainRows="minmax(0, 1fr)" side={<Side open={open} />}>
       <Lines open={open} />
     </Columns>
   );

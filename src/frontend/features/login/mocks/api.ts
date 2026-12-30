@@ -60,6 +60,13 @@ export const saveComputerCode = async (): Promise<ComputerQr> => {
   return { ...drawing, secret: "sample", seconds: codes === 1 ? 44 : securityLimits.computerCodeSeconds };
 };
 
+// RF-US-06: the same sample code, to connect a phone.
+export const saveConnectCode = async (): Promise<ComputerQr> => ({
+  ...(await qrPath(sampleLink())),
+  secret: "sample",
+  seconds: securityLimits.computerCodeSeconds,
+});
+
 // RF-US-29: how confirming on the computer goes, to see it in the previews (lib/dev/mockConfirm asks for it):
 // ?confirmar=refused|expired|otherAccount|noFingerprint; anything else, approved.
 const confirming = (): string =>
@@ -125,12 +132,13 @@ export const saveFingerprintSignIn = saveFingerprint;
 
 // RF-US-02 on the phone: no camera opens; the sample code is read after a moment and tells which computer asked for
 // it; once the fingerprint is put the computer goes in. To see the other cases in the previews: on another network,
-// /?network=other; ?scan=confirm (to confirm a change), cancelled (the fingerprint, by hand), noFingerprint, noSession
+// /?network=other; ?scan=confirm (to confirm a change), connect (to connect this phone), cancelled (the fingerprint, by hand), noFingerprint, noSession
 // or expired.
 export const isCodeSimulated: boolean = true;
 const query = (name: string): string | null => new URLSearchParams(globalThis.location?.search).get(name);
 const refusal = (status: number, code: string): HttpError =>
   new HttpError({ kind: "saveFailed", status, code, message: code });
+const samplePurposes = ["confirm", "connect"] as const;
 export const saveCodeRead: (code: string) => Promise<CodeRead> = async () => {
   await mockDelay(1500);
   if (query("scan") === "expired") throw refusal(410, "code_expired");
@@ -140,7 +148,7 @@ export const saveCodeRead: (code: string) => Promise<CodeRead> = async () => {
       system: "Windows",
       askedAt: "10:00",
       isSameNetwork: query("network") !== "other",
-      purpose: query("scan") === "confirm" ? "confirm" : "enter",
+      purpose: samplePurposes.find((purpose) => purpose === query("scan")) ?? "enter",
     },
     isSignedIn: query("scan") !== "noSession",
   };
@@ -161,7 +169,7 @@ export const saveCodeApproval: (
   if (failure && query("scan") === "cancelled") fingerprintMark.set(samplePasskey);
   if (failure) throw failure;
   await mockDelay(1600);
-  return { passkeyId: samplePasskey, isPhoneIn: purpose === "enter" };
+  return { passkeyId: samplePasskey, isPhoneIn: purpose !== "confirm" };
 };
 export const saveCodeRefusal: (code: string) => Promise<void> = async () => undefined;
 

@@ -1,10 +1,11 @@
 // The secondary sections go inside «Más» (docs/ux/lineamientos.md); only what the person may open (RF-US-22).
 import type { JSX } from "preact";
-import { Button, Icon } from "../ui/index";
+import { Button, Icon, MoreBelow } from "../ui/index";
 import type { FrameParts } from "./frameProps";
 import { MoreButton } from "./MoreButton";
 import { SideItem } from "./SideItem";
 import type { MenuSection, Shade } from "./types";
+import { useCurrentInSight } from "./useCurrentInSight";
 import { useMoreOpen } from "./useMoreOpen";
 import styles from "./Sidebar.module.css";
 
@@ -44,6 +45,7 @@ export const Sidebar = ({ parts, screenId, isCollapsed, onToggle }: SidebarProps
   const active = parts.sectionOf(screenId);
   const isMoreActive = Boolean(active?.isMore);
   const [isMoreOpen, toggleMore] = useMoreOpen(isMoreActive);
+  const list = useCurrentInSight(active?.id);
   const go = parts.useGo();
   // Expanded, the menu already shows the names: tooltips only when collapsed.
   const [collapsedClass, tips] = isCollapsed ? [styles.isCollapsed, "on"] : ["", "off"];
@@ -56,11 +58,12 @@ export const Sidebar = ({ parts, screenId, isCollapsed, onToggle }: SidebarProps
   return (
     <nav class={`${styles.sidebar} ${collapsedClass}`} aria-label="Menú" data-letters data-tips={tips}>
       <Brand parts={parts} isCollapsed={isCollapsed} onToggle={onToggle} />
-      <div class={styles.scroll}>
+      <div ref={list} class={styles.scroll}>
         {main.map(item)}
         <MoreButton sections={more} isOpen={isMoreOpen} hasActive={isMoreActive} onToggle={toggleMore} />
         {isMoreOpen && more.map(item)}
       </div>
+      <MoreBelow />
       <parts.SidebarFoot isCollapsed={isCollapsed} />
     </nav>
   );

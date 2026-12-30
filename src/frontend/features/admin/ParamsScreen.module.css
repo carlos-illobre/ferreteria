@@ -1,0 +1,38 @@
+/* Parámetros on the computer: the parameters and, beside them, the copies and the activity. */
+@layer components {
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .system {
+    flex: none;
+  }
+  /* Without the parameters, what there is keeps a width that reads well. */
+  .alone {
+    max-width: 560px;
+    height: 100%;
+  }
+  .alone > .side {
+    max-height: 100%;
+  }
+  /* RF-GE-10: the photos for the AI test, while they are there, above the parameters. */
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+    height: 100%;
+    min-height: 0;
+  }
+  .main > :last-child {
+    flex: 1 1 auto;
+  }
+  /* One over the other, each with its own scroll. */
+  @media (max-width: 1240px) {
+    .columns.columns {
+      grid-template: minmax(0, 3fr) minmax(0, 2fr) / minmax(0, 1fr);
+    }
+  }
+}

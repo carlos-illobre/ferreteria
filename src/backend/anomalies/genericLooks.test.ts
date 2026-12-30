@@ -101,7 +101,7 @@ describe("«Pedido que la pantalla no ofrece»", () => {
             ["Motivo", "No tiene esos permisos · Mandó datos que la pantalla nunca manda"],
           ],
         },
-        ...{ fix: "Marcar revisada", alt: "Ver las cuentas", origin: "/admin", reviewMode: "confirm" },
+        ...{ fix: "Marcar revisada", alt: "Ver las cuentas", origin: "/users", reviewMode: "confirm" },
       },
     ]);
   });

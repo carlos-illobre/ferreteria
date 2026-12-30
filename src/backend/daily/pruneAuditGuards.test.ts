@@ -54,7 +54,7 @@ describe("deleting the activity, when the clock is not sure", () => {
     const notices = await noticesOf(app.db, {
       permissions: new Set(["audit.manage"]),
       now: new Date("2026-12-16T15:00:00.000Z"),
-      places: ["users"],
+      places: ["activity"],
     });
     expect(notices.map(({ text }) => text)).toEqual([
       "Se cambió cuánto se guarda la actividad: de 10 a 3 años, rige desde el 23 de diciembre.",

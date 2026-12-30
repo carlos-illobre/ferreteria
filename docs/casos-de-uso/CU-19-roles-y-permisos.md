@@ -16,7 +16,7 @@ RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30, 
    se ofrecen, ni los que el usuario no tiene (RF-US-32).
    Al marcar uno, se marcan solos los que necesita; esos no se pueden desmarcar mientras el que los necesita siga
    marcado («Lo necesita «Cambiar productos»»).
-3. Lo guarda. El rol aparece en la lista y ya se puede dar a las personas, ahí mismo o en Administración.
+3. Lo guarda. El rol aparece en la lista y ya se puede dar a las personas, ahí mismo o en Usuarios.
 
 ## Flujo — cambiar un rol
 1. En Roles, abre un rol que no sea fijo (o Administrador, con «Cambiar el rol Administrador»).
@@ -32,8 +32,8 @@ RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30, 
 2. Si alguien lo tiene, el aviso dice cuántas personas lo pierden; confirma.
 3. El rol desaparece y quienes lo tenían pierden sus permisos (RF-US-25).
 
-## Flujo — dar o quitar roles a una persona (Administración, permiso «Dar roles»)
-1. En la lista de correos de Administración, cada renglón muestra los roles de esa persona.
+## Flujo — dar o quitar roles a una persona (Usuarios, una pestaña de Administración; permiso «Dar roles»)
+1. En Usuarios, cada renglón muestra los roles de esa persona.
 2. El usuario toca los roles de una persona (también los suyos), marca o desmarca roles y confirma. Solo puede
    marcar o desmarcar lo que su permiso alcanza (RF-US-18):
    - roles comunes de otra persona sin Administrador: «Dar roles»;
@@ -47,7 +47,7 @@ RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30, 
 
 ## Flujo — ver quiénes tienen un rol, dárselo o quitárselo a alguien (pantalla Roles, RF-US-36)
 1. En Roles, el usuario abre un rol y ve «Quiénes lo tienen»: la dirección de cada persona y la última vez que entró.
-   Quien no ve la lista de correos de Administración ve solo cuántas son.
+   Quien no ve la lista de correos de Usuarios ve solo cuántas son.
 2. Para darlo, toca «Dárselo a alguien» y después a la persona, entre las que no lo tienen. Para quitarlo, toca a la
    persona y confirma en la ventana, que dice qué permisos pierde. Los permisos que hacen falta son los del flujo anterior.
    - Si es un rol fijo, o de alguien que tiene Administrador, después pide confirmar que es uno (RF-US-29).
@@ -83,7 +83,7 @@ muestra en ninguna pantalla; el correo de Privacidad es otro y no da ningún rol
   huellas, cambia `OWNER_EMAIL` por otra cuenta de Google suya y reinicia; esa cuenta queda autorizada y con
   SuperAdministrador.
 - Cuando el ancla le da un rol fijo a una cuenta que no lo tenía, el registro del servidor dice qué cuenta, sin
-  mostrar el correo, y cada SuperAdministrador ve un aviso por permiso en Administración, arriba de «Quién puede
+  mostrar el correo, y cada SuperAdministrador ve un aviso por permiso en Usuarios, arriba de «Quién puede
   entrar», también sin el correo, que se deja de mostrar solo a los pocos días (ADR-0047 §9). Sin ancla, el
   servidor no le da los roles fijos a ninguna otra cuenta.
 

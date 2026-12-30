@@ -10,7 +10,7 @@ import { requestWords } from "./requestWords";
 
 type Requests = AnomalyData<"auditFlood">["requests"];
 
-const look = { kind: "security", alt: "Ver las cuentas", origin: "/admin" } as const;
+const look = { kind: "security", alt: "Ver las cuentas", origin: "/users" } as const;
 
 // «Cobrar una venta (2) · Dar un rol (1)».
 const askedText = (requests: Requests): string => {

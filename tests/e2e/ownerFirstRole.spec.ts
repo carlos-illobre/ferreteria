@@ -31,7 +31,7 @@ test("RF-US-29 RF-US-32: el dueño arma el rol del negocio, se lo da y vende, si
   await page.getByRole("button", { name: "Crear el rol" }).click();
   expect((await created).status()).toBe(200);
 
-  await page.goto("/admin");
+  await page.goto("/users");
   await rowOf(page, e2eOwnerOnlyEmail).getByRole("button", { name: "Cambiar los roles" }).click();
   await page.getByRole("checkbox", { name: new RegExp(`^\\s*${roleName}`) }).click();
   const given = answered(page, "/api/admin/giveRole");

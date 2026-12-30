@@ -25,6 +25,7 @@ export const newConfirmCode = <E extends SigninEnv>(
     const asker = {
       network: clientNetwork(setup.clientIpOf(c)),
       userAgent: c.req.header("User-Agent") ?? "",
+      purpose: "confirm" as const,
       confirms: { tokenHash: tokenHashOf(c), userId },
     };
     const hasFingerprint = (await lastPasskeyAt(setup.dbOf(c), userId)) !== null;

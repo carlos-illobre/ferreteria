@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { CameraView, Tile } from "@modules/ui-kit/client/ui/index";
 import { CameraBlocked } from "../CameraBlocked/CameraBlocked";
 import type { Camera } from "../CameraSample/useCamera";
+import { phoneConnect } from "../LinkedPhone/phoneConnect";
 import type { ScanVia } from "./scanVia";
 import styles from "./BarcodeScanner.module.css";
 
@@ -10,6 +11,8 @@ export interface ScanSourceProps {
   via: ScanVia;
   camera: Camera;
   isRead: boolean;
+  isLinked: boolean;
+  onLinked: () => void;
 }
 
 // With the linked phone the computer waits for what it reads.
@@ -23,12 +26,10 @@ const PhoneWait = ({ isRead }: { isRead: boolean }): JSX.Element => (
   </div>
 );
 
-// What reads the code: the viewfinder of this device's camera (or why it cannot, RF-GE-06), or the wait
-// for the linked phone.
-export const ScanSource = ({ via, camera, isRead }: ScanSourceProps): JSX.Element => {
-  if (via === "phone") return <PhoneWait isRead={isRead} />;
-  if (camera.problem) return <CameraBlocked problem={camera.problem} onRetry={camera.retry} />;
-  return (
+const OwnCamera = ({ camera, isRead }: Pick<ScanSourceProps, "camera" | "isRead">): JSX.Element =>
+  camera.problem ? (
+    <CameraBlocked problem={camera.problem} onRetry={camera.retry} />
+  ) : (
     <CameraView
       scene={camera.scene}
       live={camera.isLive ? camera : undefined}
@@ -37,4 +38,12 @@ export const ScanSource = ({ via, camera, isRead }: ScanSourceProps): JSX.Elemen
       isDone={isRead}
     />
   );
+
+// What reads the code: the viewfinder of this device's camera (or why it cannot, RF-GE-06), the wait
+// for the linked phone, or how to connect one.
+export const ScanSource = (props: ScanSourceProps): JSX.Element => {
+  const { via, isLinked, onLinked } = props;
+  const Connect = phoneConnect.View;
+  if (via === "connect" && Connect) return <Connect isLinked={isLinked} onLinked={onLinked} />;
+  return via === "phone" ? <PhoneWait isRead={props.isRead} /> : <OwnCamera {...props} />;
 };

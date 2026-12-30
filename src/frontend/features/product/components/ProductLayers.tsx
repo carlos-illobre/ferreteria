@@ -9,7 +9,8 @@ import { useProductRecord } from "../useProductRecord";
 // more barcode, and the photo).
 export const ProductLayers = (): JSX.Element => {
   const record = useProductRecord();
-  const { product, location, minStock } = record.file.value;
+  const { product, location, minStock, barcodes } = record.file.value;
+  const scanned = { ...product, barcodes: barcodes.map(({ code }) => code) };
   return (
     <>
       {record.isPlacing.value && (
@@ -29,12 +30,15 @@ export const ProductLayers = (): JSX.Element => {
       )}
       <ProductCameraLayers
         barcode={
-          record.isAssociating.value ? { product, onClose: () => (record.isAssociating.value = false) } : null
+          record.isAssociating.value
+            ? { product: scanned, onClose: () => (record.isAssociating.value = false) }
+            : null
         }
         photo={
           record.isTakingPhoto.value ? { product, onClose: () => (record.isTakingPhoto.value = false) } : null
         }
         onSaveBarcode={(_, code) => record.saveBarcode(code)}
+        onRemoveBarcode={(_, code) => record.removeBarcode(code)}
         onSavePhoto={(_, photoUrl) => record.savePhoto(photoUrl)}
       />
     </>
