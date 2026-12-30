@@ -15,6 +15,10 @@ describe("captureMarks", () => {
     expect(isLeftOut(text)).toBe(false);
   });
 
+  it("RF-EM-01, ADR-0038 §4: a camera's video is left out", () => {
+    expect(isLeftOut({ dataset: {}, nodeName: "VIDEO" } as unknown as Node)).toBe(true);
+  });
+
   it("RF-EM-01: the icon hidden while busy shows in the capture as before the tap; nothing else changes", () => {
     const icon = element("restore");
     const other = element();
