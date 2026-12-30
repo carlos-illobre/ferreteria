@@ -9,7 +9,7 @@ const saved = (page: Page, action: string): Promise<Response> =>
 test("RF-US-34: «@gmail.com» ya está puesto, y un dominio mal tipeado trae un consejo que se acepta con el teclado", async ({
   page,
 }) => {
-  await signedIn(page, "/admin");
+  await signedIn(page, "/users");
   const field = page.getByLabel("Correo", { exact: true });
   const ending = page.getByText("@gmail.com", { exact: true });
   const said = page.getByRole("status").filter({ hasText: "Se va a autorizar a" });
@@ -61,7 +61,7 @@ for (const [where, viewport] of [
     page,
   }) => {
     await page.setViewportSize(viewport);
-    await signedIn(page, "/admin");
+    await signedIn(page, "/users");
     let isSent = false;
     page.on("request", (request) => (isSent ||= request.url().endsWith("/api/admin/removeUser")));
     const email = "usuario2@ejemplo.com";

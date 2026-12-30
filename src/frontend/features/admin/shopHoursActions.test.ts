@@ -78,7 +78,7 @@ describe("changing the shop's hours (RF-CF-04)", () => {
     const store = await loaded();
     step(store, { day: 0, moment: "opens" }, 16);
     expect(store.invalidDays.value).toEqual([0]);
-    expect(store.hasInvalid.value).toBe(true);
+    expect(store.invalidCount.value).toBe(1);
   });
 
   it("RF-CF-04: «Volver a …» brings the initial hours back", async () => {

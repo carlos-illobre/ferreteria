@@ -3,16 +3,16 @@ import type { JSX } from "preact";
 import { useNavigate } from "@lib/router/useNavigate";
 import { Icon, LinkButton } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
-import { permissions as adminPermissions } from "@shared/admin/permissions";
+import { tabPermissions } from "@shared/admin/tabPermissions";
 import { useRoles } from "../useRoles";
 import styles from "./RolesLayout.module.css";
 
-// Where the roles are given to each person: the tab General of Administración, a link for whoever may open it.
+// Where the roles are given to each person: the tab Usuarios of Administración, a link for whoever may open it.
 export const GiveRolesTip = (): JSX.Element => {
   const navigate = useNavigate();
-  const admin = canDo(...adminPermissions.map(({ id }) => id)) ? (
+  const admin = canDo(...tabPermissions.users) ? (
     <>
-      la pestaña <LinkButton onClick={() => navigate("/admin")}>General</LinkButton>
+      la pestaña <LinkButton onClick={() => navigate("/users")}>Usuarios</LinkButton>
     </>
   ) : (
     "Administración"

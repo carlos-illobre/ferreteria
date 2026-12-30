@@ -92,7 +92,7 @@ errores con `anomalies.errors`. De los 19 tipos del MVP, 16 siguen. Los otros tr
   auditoría (ADR-0050) y en Ventas del día. Se borran sus declaraciones, sus `*Looks` y quien las abre
   (`voidSale.ts`, `returnSale.ts`, `savePaperSales.ts`).
 - `aiExamples`: es informativa. Pasa a un **aviso por permiso** (`noticeKinds.aiExamples`, ADR-0047 §9) para quien tiene
-  `params.edit`, arriba de Administración, en un lugar nuevo (`NoticePlace` suma `"aiExamples"`). La revisión de las 20
+  `params.edit`, arriba de Parámetros (Administración), en un lugar nuevo (`NoticePlace` suma `"aiExamples"`). La revisión de las 20
   fotos con lo cargado (hoy `Examples.tsx` en Anomalías) pasa a una sección de Administración que se ve con
   `params.edit` mientras haya ejemplos, y `GET /api/reading/example/:id` pide `params.edit`. Es un cambio de pantalla:
   sus capturas se aprueban antes de construirlo (Constitución 2.4.2).

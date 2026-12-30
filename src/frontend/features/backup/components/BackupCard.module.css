@@ -1,13 +1,9 @@
-/* The card of «Copias de seguridad»: the connection, what asks for something and the buttons. */
+/* The section of «Copias de seguridad»: the connection, what asks for something and the buttons. */
 @layer components {
-  .card {
-    flex: none;
-  }
   .body {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s3);
-    padding: var(--card-body-top, 0) var(--s5) var(--s5);
   }
   .actions {
     display: flex;

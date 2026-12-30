@@ -1,8 +1,9 @@
-// CU-20 RF-CF-08 RF-CF-12 ADR-0048 §3: the card of the part: how the copies are connected, the last and the next copy,
+// CU-20 RF-CF-08 RF-CF-12 ADR-0048 §3: the section of the part, in the card it shares with the activity: how the copies are connected, the last and the next copy,
 // what needs doing now, «Hacer una copia ahora» and the way to everything else.
 import type { JSX } from "preact";
 import { countText } from "@modules/es-ar/shared/countText";
-import { Button, Card, Count, Help } from "@modules/ui-kit/client/ui/index";
+import { Button, Count, Help } from "@modules/ui-kit/client/ui/index";
+import { CardSection } from "@domain/CardSection/CardSection";
 import { useBackup } from "../useBackup";
 import { Connection, ConnectionPill, DriveReturnNotice } from "./Connection";
 import { BackupNow } from "./BackupNow";
@@ -89,7 +90,7 @@ const Actions = (): JSX.Element | null => {
 };
 
 export const BackupCard = (): JSX.Element => (
-  <Card
+  <CardSection
     title="Copias de seguridad"
     help={
       <>
@@ -97,9 +98,6 @@ export const BackupCard = (): JSX.Element => (
         <BackupHelp />
       </>
     }
-    isHeadTight
-    isPop
-    class={styles.card}
   >
     <div class={styles.body}>
       <DriveReturnNotice />
@@ -109,5 +107,5 @@ export const BackupCard = (): JSX.Element => (
       <PayrollNotice />
       <Actions />
     </div>
-  </Card>
+  </CardSection>
 );

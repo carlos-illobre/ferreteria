@@ -46,13 +46,13 @@ export const saveAuditKeeping = async (
   return mockDelay(700, state.get());
 };
 
-// ADR-0050 §7: the notice of a lowering, for everyone with «Actividad», above who may sign in.
+// ADR-0050 §7: the notice of a lowering, for everyone with «Actividad», above the card.
 export const auditKeepingNotices = (): PermissionNotice[] =>
   isLowered()
     ? [
         {
           id: "notice-audit",
-          place: "users",
+          place: "activity",
           text: `Se cambió cuánto se guarda la actividad: de 10 a 3 años, rige desde el ${from()}.`,
           when: "Hoy, 09:20",
         },

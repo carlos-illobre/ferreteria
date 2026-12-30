@@ -367,6 +367,8 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
    `app/menu.test.ts`. The menu, the first screen and «No tenés permiso para ver esta pantalla.» follow from it; a
    screen opened from a list (`parent`) takes its list's. What is used now and then is a tab of its section, not an
    entry of the menu (docs/ux/lineamientos.md «Qué va en el menú»): the system's, one line in `app/administrationSection.ts`.
+   Never tabs inside a tab: its parts are sections of the screen (`domain/CardSection`). A screen whose address moves
+   for some people goes in `app/movedScreen.ts`.
 7. **One `canDo(id)` per action** (`@domain/Access/canDo`), where the action is drawn: without the permission it is
    not drawn, never disabled (a domain piece checks its own action once, for every screen). A link or a «Ver» to
    another screen asks for that screen's permission. A rule in a store's `.ts` gets its case in the store's test, with

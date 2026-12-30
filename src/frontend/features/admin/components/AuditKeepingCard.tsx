@@ -3,7 +3,8 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
-import { Button, Card, Help } from "@modules/ui-kit/client/ui/index";
+import { Button, Help } from "@modules/ui-kit/client/ui/index";
+import { CardSection } from "@domain/CardSection/CardSection";
 import { getAuditKeeping } from "../api";
 import type { AuditKeeping } from "@shared/audit/keepingTypes";
 import { AuditKeepingDialog } from "./AuditKeepingDialog";
@@ -29,7 +30,7 @@ const Keeping = ({ loaded }: { loaded: AuditKeeping }): JSX.Element => {
   const [data, setData] = useState(loaded);
   const [isOpen, setIsOpen] = useState(false);
   return (
-    <Card title="Actividad" help={<KeepingHelp />} isPop>
+    <CardSection title="Actividad" help={<KeepingHelp />}>
       <div class={styles.line}>
         <div class={styles.fact}>
           <span class={styles.label}>Se guarda</span>
@@ -58,7 +59,7 @@ const Keeping = ({ loaded }: { loaded: AuditKeeping }): JSX.Element => {
           onClose={() => setIsOpen(false)}
         />
       )}
-    </Card>
+    </CardSection>
   );
 };
 

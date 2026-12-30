@@ -6,7 +6,7 @@ import type { Anomaly } from "@shared/anomalies/types";
 const app = "Ferrebress";
 
 const toAdmin = { fix: "Marcar revisada", alt: "Ver las copias", origin: "/admin" };
-const toAccounts = { fix: "Marcar revisada", alt: "Ver las cuentas", origin: "/admin" };
+const toAccounts = { fix: "Marcar revisada", alt: "Ver las cuentas", origin: "/users" };
 const onlyReview = { fix: "Marcar revisada", alt: "", origin: "" };
 
 // RF-AN-05: unexpected errors, each with how many times it happened (RF-AN-06).

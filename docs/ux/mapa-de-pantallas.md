@@ -18,12 +18,13 @@
 
 - **Listas de precios:** Planillas · Productos · Historial. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
 - **Mercadería:** Inventario · Recepción · Pedidos · Facturas. [SI: nombres y contenido de Mercadería y Más; el nombre «Mercadería» de la sección, OK]
-- **Más** (por cuánto se usa): Clientes · Costos · Reportes · Anomalías ·
+- **Más** (por cuánto se usa): Clientes · Costos · Reportes · Anomalías · Procesos · Sugerencias ·
   Administración · Configuración.
 - **Costos:** Costos fijos · Recibos de sueldo, cada pestaña con su permiso. Recibos de sueldo tiene las suyas, en un
   segundo renglón: Recibos · Empleados · Comercio · Escala; quien solo ve los sueldos ve nada más que esas.
-- **Administración:** General · Roles · Actividad · Claves de servicios · Procesos · Sugerencias, cada pestaña con sus
-  permisos. Se abre en la primera que la persona puede ver; con una sola, sin pestañas.
+- **Administración:** Parámetros · Horario del local · Usuarios · Roles · Actividad · Claves de servicios, cada pestaña con
+  sus permisos. Se abre en la primera que la persona puede ver; con una sola, sin pestañas. La dirección de Parámetros
+  (`/admin`) lleva a Usuarios a quien solo puede ver Usuarios.
 - Siempre visibles: indicador de **anomalías abiertas** (con cantidad) y, en la laptop, indicador de
   **celular conectado como lector** (RF-US-06).
 
@@ -67,14 +68,16 @@
 | P-13b | Facturas de proveedores | Mercadería | CU-15 |
 | P-14 | Reportes | Más | CU-16 |
 | P-15 | Anomalías | Más | CU-03 |
-| P-16 | Administración (pestaña «General») | Administración | CU-02, CU-01, CU-19, CU-20 |
+| P-16 | Parámetros | Administración | CU-02, CU-20, CU-21 |
+| P-16b | Horario del local | Administración | CU-02 |
+| P-16c | Usuarios | Administración | CU-01, CU-19 |
 | P-17 | Configuración | Más | CU-02 |
-| P-18 | Sugerencias | Administración | CU-17 |
+| P-18 | Sugerencias | Más | CU-17 |
 | P-19 | Privacidad | — (pública, desde P-01) | CU-01 |
 | P-20 | Roles | Administración | CU-19 |
 | P-21 | Actividad | Administración | CU-21 |
 | P-23 | Claves de servicios | Administración | — (RF-CF-16) |
-| P-24 | Procesos | Administración | CU-22 |
+| P-24 | Procesos | Más | CU-22 |
 | P-25 | Atajos de teclado (solo computadora) | Configuración | CU-24 |
 | P-26 | Planilla de un proveedor | Listas de precios | CU-27 |
 | P-27 | Recibos de sueldo (historial) y lo que falta completar | Costos | CU-26 |
@@ -245,33 +248,42 @@
   lo revisa no tiene comentario ni «Marcar revisada»: «Podés verla. Marcarla revisada lo hace quien tiene «Resolver
   anomalías».».
 
-### P-16 Administración
-- **Muestra:** parámetros agrupados por módulo con valor actual e inicial; usuarios autorizados, cada uno con sus
-  roles. Cada parte, solo con su permiso (parámetros, correos, roles); con solo los permisos del SuperAdministrador,
-  únicamente la lista de correos con sus roles.
-- **Acciones:** cambiar un parámetro (validado) · agregar o quitar correos autorizados (el de alguien con un rol
-  fijo, solo con «Quitar cuentas con rol fijo») · dar o quitar roles a una persona, también a uno mismo, cada uno
-  con su permiso (los fijos, con los exclusivos); en el renglón propio, SuperAdministrador no se desmarca (RF-US-20).
-- **Fotos para la prueba de IA** (RF-GE-10, solo con `params.edit`, cuando están guardadas): su aviso arriba («Ya
-  están las fotos para la prueba de IA…») y una tarjeta arriba de las copias (sin la lista de correos, arriba de
-  los parámetros; en el celular, siempre arriba de los parámetros) con cuántas hay de cada clase y «Revisar las fotos», que abre el panel con las 20, por clase, cada una
-  con su foto y lo que se cargó.
-- **Copias de seguridad** (CU-20, solo con `backups.manage`): una tarjeta arriba de «Quién puede entrar» (en el
-  celular, entre los parámetros y la lista de correos) con cómo están conectadas («Drive conectado», «Sin
+### P-16 Parámetros
+- **Muestra:** en una sola tarjeta, una sección por módulo (Precios, Ventas, Stock, Compras, Avisos, Costos fijos,
+  Procesos y Datos públicos) con cada valor, y su inicial cuando es otro; al costado (en el celular, abajo), una tarjeta
+  con Copias de seguridad y Actividad. Cada parte, solo con su permiso: con solo los del SuperAdministrador, nada más que
+  esa tarjeta.
+- **Acciones:** cambiar parámetros y guardarlos o descartarlos todos juntos, desde una barra siempre a la vista. Con algo
+  inválido, «Guardar cambios» no guarda: dice qué valor es y en qué sección, y lleva a él (RF-GE-14). Irse con cambios
+  sin guardar pregunta antes (RF-GE-13).
+- **Fotos para la prueba de IA** (RF-GE-10, solo con `params.edit`, cuando están guardadas): su aviso («Ya
+  están las fotos para la prueba de IA…») y una tarjeta arriba de las copias (sin las copias, y en el celular siempre,
+  arriba de los parámetros) con cuántas hay de cada clase y «Revisar las fotos», que abre el panel con las 20, por
+  clase, cada una con su foto y lo que se cargó.
+- **Copias de seguridad** (CU-20, solo con `backups.manage`): cómo están conectadas («Drive conectado», «Sin
   conectar», «Sin configurar»; nunca el correo), la última copia y la próxima, «Mové la carpeta…» hasta la primera
   copia buena, «Hay cambios sin copiar…», «Hacer una copia ahora» (o «Conectar Google Drive») y «Ver todo» con
   cuántos avisos hay. «Ver todo» abre la parte entera al costado (en el celular, una página): sus avisos arriba,
   el estado (última y próxima copia y prueba, la próxima anual que se borra, la copia para resguardar y
   «Desconectar», que pregunta antes), lo que se guarda en Drive de cada tipo, las últimas operaciones y los ajustes
   de ADR-0048 §8, cada uno con «Entre … y …» y su valor inicial, que se guardan desde el pie.
+- **Actividad** (solo con «Actividad»): cuánto se guarda; ver P-21.
+- **Procesos** (CU-22, RF-PN-07): «Versiones anteriores que se guardan», de cada diagrama, entre 0 y 50. El tamaño, los
+  elementos y el lugar de los diagramas son números de seguridad: no se cambian acá.
+- **Datos públicos** (RF-CF-16, ADR-0049 §4): el correo de Privacidad; sin cargar, dice qué pasa; un valor inválido dice
+  cómo se escribe. Remite a «Claves de servicios», donde van las claves y el proyecto de GitHub de los pedidos.
 
-- **Procesos** (CU-22, RF-PN-07, con «Parámetros»): una pestaña más de los parámetros (en el celular, una tarjeta de
-  grupo) con «Versiones anteriores que se guardan», de cada diagrama, entre 0 y 50. El tamaño, los elementos y el
-  lugar de los diagramas son números de seguridad: no se cambian acá.
+### P-16b Horario del local
+- **Muestra** (con «Parámetros», RF-CF-04): cada día, si abre y de qué hora a qué hora, y el horario inicial.
+- **Acciones:** abrir o cerrar un día · correr una hora de a media hora · «Volver a» el inicial · guardar o descartar,
+  con su propia barra. Un día que cierra antes de abrir no se guarda y lo dice.
 
-- **Datos públicos** (RF-CF-16, ADR-0049 §4, con «Parámetros»): una pestaña más de los parámetros (en el celular,
-  una tarjeta de grupo) con el correo de Privacidad; sin cargar, dice qué pasa; un valor inválido dice cómo se
-  escribe. Remite a «Claves de servicios», donde van las claves y el proyecto de GitHub de los pedidos.
+### P-16c Usuarios
+- **Muestra:** quién puede entrar, cada correo con la última vez que entró y sus roles; arriba, el aviso de los roles que
+  dio el arranque (RF-US-21).
+- **Acciones:** agregar o quitar correos autorizados (el de alguien con un rol
+  fijo, solo con «Quitar cuentas con rol fijo») · dar o quitar roles a una persona, también a uno mismo, cada uno
+  con su permiso (los fijos, con los exclusivos); en el renglón propio, SuperAdministrador no se desmarca (RF-US-20).
 
 ### P-20 Roles
 - **Muestra:** los roles, con su descripción y cuántas personas tiene cada uno; primero los dos fijos: SuperAdministrador,
@@ -301,10 +313,10 @@
 - **Estados:** todavía sin actividad · «No hay actividad con esos filtros.» · revisando el registro · registro
   completo · registro cambiado por fuera · campo que no se muestra · destino que cambió de nombre o se borró ·
   resumen de lo que cambió el sistema · hora según el dispositivo · acción que no se hizo y por qué.
-- **En Administración (P-16):** una tarjeta «Actividad» arriba de «Quién puede entrar» (solo con «Actividad») con
+- **En Parámetros (P-16):** la parte «Actividad», debajo de las copias (solo con «Actividad»), con
   cuántos años se guarda y cada cuántos días se revisa el registro; «Cambiar» los abre, cada uno con «Entre … y …»
   y su valor inicial. Bajar los años dice antes «Se borrará la actividad de más de 3 años a partir del…» y que
-  hasta ese día se puede volver atrás; guardar pide confirmar que es uno (RF-US-29). Mientras no rige, la tarjeta
+  hasta ese día se puede volver atrás; guardar pide confirmar que es uno (RF-US-29). Mientras no rige, esa parte
   dice «Rige desde el…» y el aviso de arriba lo cuenta a todos los que ven la actividad (RF-AU-15, RF-AU-16).
 
 ### P-23 Claves de servicios
@@ -383,10 +395,10 @@ Solo en la computadora (RF-TE-01). Se abre desde la tarjeta «Teclado» de Confi
 - **Estados:** sin reportes · reporte sin capturas · mensaje vacío (no deja mandar).
 
 ## Cobertura
-Cada CU tiene al menos una pantalla: CU-01 (P-01, P-16, P-19) · CU-02 (P-16, P-17) · CU-03 (P-15) ·
+Cada CU tiene al menos una pantalla: CU-01 (P-01, P-16c, P-19) · CU-02 (P-16, P-16b, P-17) · CU-03 (P-15) ·
 CU-04 (P-12) · CU-05 (sin pantalla: código) · CU-06 (P-02, P-03) · CU-07 (P-03, P-04) · CU-08 (P-03) ·
 CU-09 (P-04) · CU-10 (P-05) · CU-11 (P-06, P-03) · CU-12 (P-08, P-09) · CU-13 (P-07) · CU-14 (P-10,
-P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18) · CU-19 (P-20, P-16) · CU-20 (P-16) · CU-21 (P-21, P-16) · CU-22 (P-24, P-16) · CU-24 (P-25, y todas en la computadora) · CU-25 (P-04, P-01, P-15, P-17) · CU-26 (P-27, P-28, P-29, P-20) · CU-27 (P-26, P-12) · CU-28 (P-23, P-28).
+P-11, P-04) · CU-15 (P-13, P-13b) · CU-16 (P-14) · CU-17 (P-18) · CU-19 (P-20, P-16c) · CU-20 (P-16) · CU-21 (P-21, P-16) · CU-22 (P-24, P-16) · CU-24 (P-25, y todas en la computadora) · CU-25 (P-04, P-01, P-15, P-17) · CU-26 (P-27, P-28, P-29, P-20) · CU-27 (P-26, P-12) · CU-28 (P-23, P-28).
 
 ## Trazabilidad (requisito → pantalla y acción) [OK]
 Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que se cumple en el sistema, no en una pantalla.
@@ -396,17 +408,17 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-01 | P-01 | «Continuar con Google»; caso «Cuenta no autorizada» |
 | RF-US-02 | P-01 | Celular: huella; compu: QR que se renueva; al escanearlo, el celular pide la huella; primera vez: «Registrar la huella» |
 | RF-US-03, RF-US-15 a RF-US-17, RF-US-25 | P-20 | Roles con sus permisos y los que necesitan; los dos roles fijos; aviso al borrar |
-| RF-US-18, RF-US-20 | P-16 | Roles de cada persona en la lista de correos, cada uno con su permiso; SuperAdministrador propio no se desmarca |
+| RF-US-18, RF-US-20 | P-16c | Roles de cada persona en la lista de correos, cada uno con su permiso; SuperAdministrador propio no se desmarca |
 | RF-US-19, RF-US-24 | Todas · sin pantalla | El servidor verifica cada pedido; las pantallas abiertas se actualizan solas |
 | RF-US-21 | Sin pantalla | El correo de la instalación tiene SuperAdministrador y Administrador |
 | RF-US-22, RF-US-23, RF-US-28 | Todas | Menú y acciones según permisos; avisos «No tenés permiso…» y «Todavía no tenés permisos…», con los roles y las personas que lo dan |
-| RF-US-26, RF-US-27 | P-20, P-16 | Límites; «Alguien cambió este rol mientras lo editabas…» |
-| RF-US-29 | P-16, P-20 | «Para este cambio confirmá que sos vos.»: la huella en el celular; en la compu, un código para el celular: esperando, aprobado, rechazado, otra cuenta, vencido y sin huella |
+| RF-US-26, RF-US-27 | P-20, P-16c | Límites; «Alguien cambió este rol mientras lo editabas…» |
+| RF-US-29 | P-16c, P-20 | «Para este cambio confirmá que sos vos.»: la huella en el celular; en la compu, un código para el celular: esperando, aprobado, rechazado, otra cuenta, vencido y sin huella |
 | RF-US-30 | Sin pantalla | El ancla `OWNER_EMAIL` vuelve a ser SuperAdministrador al arrancar; no se muestra en ninguna pantalla |
-| RF-US-32 | P-20, P-16 | Roles y la hoja de roles ofrecen solo los permisos y los roles que la persona tiene |
+| RF-US-32 | P-20, P-16c | Roles y la hoja de roles ofrecen solo los permisos y los roles que la persona tiene |
 | RF-US-33 | P-01 | «Registrar la huella» justo después de entrar con Google |
-| RF-US-34 | P-16 | «@gmail.com» ya puesto en el campo; «Se va a autorizar a…» y «¿Quisiste decir…?» debajo |
-| RF-US-35 | P-16 | «¿Quitar el acceso?», con la dirección entera, «Volver» y «Quitar el acceso» |
+| RF-US-34 | P-16c | «@gmail.com» ya puesto en el campo; «Se va a autorizar a…» y «¿Quisiste decir…?» debajo |
+| RF-US-35 | P-16c | «¿Quitar el acceso?», con la dirección entera, «Volver» y «Quitar el acceso» |
 | RF-US-36 | P-20 | «Quiénes lo tienen» en el rol abierto, «Dárselo a alguien» y «Quitar», que pregunta antes |
 | RF-AU-01 a RF-AU-17, RF-AU-20 a RF-AU-22 | Sin pantalla | Cada acción de una persona queda registrada en el servidor |
 | RF-AU-18, RF-AU-19 | P-21, P-16 | Lista con filtros, detalle con Quién, Qué, Cuándo, Dónde y Por qué, «Revisar el registro»; en P-16, cuánto se guarda |
@@ -475,7 +487,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-TE-03 a RF-TE-19 | Todas, en la computadora | La marca de las flechas; las letras del menú con Alt + 0; «Otras cosas» con Alt + . |
 | RF-TE-20 a RF-TE-25 | Todas, en la computadora | Alt y una letra; las letras sobre los botones con Alt apretado |
 | RF-TE-26 | P-25, P-17 | Lista de atajos: cambiar, cambiar de lugar y volver a como viene; su tarjeta en Configuración |
-| RF-CF-02 a RF-CF-04, RF-AN-10 | P-16 | Parámetros por grupo |
+| RF-CF-02 a RF-CF-04, RF-AN-10 | P-16, P-16b | Parámetros por sección; el horario del local |
 | RF-CF-16 | P-23, P-16 | Claves de servicios: cargar, reemplazar y borrar, nunca mostradas, y el proyecto de los pedidos; «Datos públicos» en los parámetros |
 | RF-CF-08 a RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-18, RF-CF-20 | P-16 | «Copias de seguridad»: conexión, estado, avisos, registro y ajustes |
 | RF-EM-01 a RF-EM-03 | P-18 y el botón de la cabecera | Reportar error o mejora; lista de reportes |
@@ -489,7 +501,7 @@ de cómo está y cómo quedaría antes de construirlo (RNF-02).
 
 
 - **Roles y permisos** (CU-19, ampliación del MVP): la pantalla nueva Roles (P-20); los roles de cada persona en
-  la lista de correos de Administración (P-16), con su ayuda «?» sin «Todos pueden hacer todo»; el aviso «Todavía
+  la lista de correos de Usuarios (P-16c), con su ayuda «?» sin «Todos pueden hacer todo»; el aviso «Todavía
   no tenés permisos…» (RF-US-23); el aviso «No tenés permiso para ver esta pantalla.» (RF-US-22), los dos con quién
   lo da (RF-US-28); el pedido de confirmar un cambio de poder con la huella del celular (RF-US-29); y cómo queda
   cada pantalla sin las acciones que la persona no puede hacer.

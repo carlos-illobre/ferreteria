@@ -17,7 +17,7 @@ describe("homeScreen", () => {
     myPermissions.value = new Set(["feedback.manage"]);
     expect(homeScreen()).toBe("feedback");
     myPermissions.value = new Set(["fixed.giveSuperAdmin"]);
-    expect(homeScreen()).toBe("admin");
+    expect(homeScreen()).toBe("users");
   });
 
   it("RF-US-23: sin roles no hay primera pantalla: Configuración la puede abrir cualquiera", () => {

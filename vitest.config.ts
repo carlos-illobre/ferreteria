@@ -53,7 +53,7 @@ export default defineConfig({
         "src/frontend/domain/Shortcuts/**/*.ts",
         // RF-VE-15: whether they confirm before charging.
         "src/frontend/domain/ChargeAsk/**/*.ts",
-        "src/frontend/app/canOpenPlace.ts",
+        "src/frontend/app/{canOpenPlace,movedScreen}.ts",
         // RF-AN-05: the page's uncaught errors.
         "src/frontend/app/screenErrors.ts",
         // ADR-0036 §6: a kept file of the app that was not the published one.

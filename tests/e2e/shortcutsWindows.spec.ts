@@ -48,7 +48,10 @@ test("RF-TE-24: deleting a role: Alt + P, though repeated, only takes the cursor
 test("RF-TE-24 RF-TE-27 RF-US-29: a change of power by keyboard asks for the fingerprint, as its button does", async ({
   page,
 }) => {
-  await open(page, "/admin");
+  // Usuarios has no letter of its own to wait for.
+  await signedIn(page, "/users");
+  await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
+  await keysInUse(page);
   await page.getByRole("button", { name: "Cambiar los roles" }).nth(1).click();
   const window = page.getByRole("dialog", { name: "Roles de la persona" });
   await window.getByRole("checkbox", { name: /^\s*Administrador/ }).click();

@@ -4,7 +4,7 @@ import { isPhone } from "./isPhone";
 import { open } from "./open";
 import { shot } from "./shot";
 
-const openAdmin = (page: Page): Promise<void> => open(page, "/admin", { ready: "Quién puede entrar" });
+const openAdmin = (page: Page): Promise<void> => open(page, "/users", { ready: "Quién puede entrar" });
 
 // RF-US-34: the whole address that will be authorized, and the advice for a mistyped domain.
 test("email mistyped", async ({ page }) => {

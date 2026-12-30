@@ -32,16 +32,18 @@ describe("menu", () => {
 
   it("RF-TE-18: cada sección se abre con una letra sola, distinta de las demás", () => {
     const keys = menu.map(({ key }) => key);
-    expect(keys.join("")).toMatch(/^[A-Z]{10}$/);
+    expect(keys.join("")).toMatch(/^[A-Z]{12}$/);
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it("«Qué va en el menú»: «Más» tiene seis opciones, por cuánto se usan", () => {
+  it("«Qué va en el menú»: «Más» tiene ocho opciones, por cuánto se usan", () => {
     expect(menu.filter(({ isMore }) => isMore).map(({ name }) => name)).toEqual([
       "Clientes",
       "Costos",
       "Reportes",
       "Anomalías",
+      "Procesos",
+      "Sugerencias",
       "Administración",
       "Configuración",
     ]);
@@ -51,12 +53,12 @@ describe("menu", () => {
     const section = menu.find(({ id }) => id === "administration");
     const tabs = section?.tabs?.map(({ name, permissions }) => [name, permissions?.[0]]);
     expect(tabs).toEqual([
-      ["General", "params.edit"],
+      ["Parámetros", "params.edit"],
+      ["Horario del local", "params.edit"],
+      ["Usuarios", "users.manage"],
       ["Roles", "roles.manage"],
       ["Actividad", "audit.manage"],
       ["Claves de servicios", "secrets.manage"],
-      ["Procesos", "processes.view"],
-      ["Sugerencias", "feedback.manage"],
     ]);
     expect(section?.isMore).toBe(true);
   });

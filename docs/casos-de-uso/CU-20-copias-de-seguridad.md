@@ -16,20 +16,20 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
 2. El cliente de Google del ambiente (el del ingreso, uno por ambiente y en su propio proyecto de Google Cloud)
    suma el alcance `drive.file` (paso a paso en la guía de operación del servidor).
 
-## La parte «Copias de seguridad» de Administración
-- **La tarjeta**, arriba de «Quién puede entrar» (en el celular, entre los parámetros y la lista de correos): cómo
+## La parte «Copias de seguridad» de Parámetros
+- **La tarjeta**, al costado de los parámetros (en el celular, debajo), con cuánto se guarda la actividad: cómo
   están conectadas las copias («Drive conectado», «Sin conectar» o «Sin configurar», nunca el correo), la última
   copia y la próxima, lo que pide algo ahora («Mové la carpeta…», «Hay cambios sin copiar…»), «Hacer una copia
   ahora» (o «Conectar Google Drive») y «Ver todo», con cuántos avisos hay.
 - **«Ver todo»** abre la parte entera al costado (en el celular, una página): los avisos arriba, el estado, lo que se
   guarda en Drive, las últimas operaciones y los ajustes, que se guardan desde el pie.
 
-## Flujo principal — conectar Google Drive (Administración)
-1. El usuario abre **Administración** y ve la parte «Copias de seguridad»: «Las copias no están conectadas.»
+## Flujo principal — conectar Google Drive (Administración, pestaña Parámetros)
+1. El usuario abre **Parámetros** y ve la parte «Copias de seguridad»: «Las copias no están conectadas.»
 2. Toca «Conectar Google Drive». El sistema pide confirmar que es él (RF-US-29): con la huella de su celular.
 3. Se abre la pantalla de Google, que pide permiso para que Ferrebress guarde archivos en su Drive. Elige la cuenta
    del responsable y acepta.
-4. Vuelve a Administración: «Listo: Google Drive conectado.», en la tarjeta. Todos los que tienen el permiso ven el
+4. Vuelve a Parámetros: «Listo: Google Drive conectado.», en la tarjeta. Todos los que tienen el permiso ven el
    aviso arriba de la parte «Copias de seguridad».
 5. La primera vez, el sistema crea en su Drive la carpeta del ambiente (`produccion` o `pruebas`) y muestra «Mové
    la carpeta `<ambiente>` a copias-de-seguridad/ferrebress/ en tu Drive», con un enlace que la abre. El aviso queda
@@ -41,7 +41,7 @@ RF-CF-15, RF-CF-18, RF-CF-20; los ajustes en RF-CF-04; diseño en
   configuradas en el servidor. Hay que hacerlo por la terminal.», sin el botón.
 
 ## Flujo — ver el estado
-1. En Administración, la tarjeta muestra la conexión y la última y la próxima copia; «Ver todo» muestra la parte
+1. En Parámetros, la tarjeta muestra la conexión y la última y la próxima copia; «Ver todo» muestra la parte
    entera:
    - «Google Drive: Conectado» (sin el correo, RF-CF-08);
    - la última copia: cuándo, cuánto pesa y si salió bien; si falló, por qué en palabras simples («No se pudo

@@ -58,7 +58,7 @@ test.describe("en la compu", () => {
   test("RF-US-29 RF-AU-10: dar Administrador pide la huella del celular; «Cancelar» no cambia nada y queda en la auditoría", async ({
     page,
   }) => {
-    await signedIn(page, "/admin");
+    await signedIn(page, "/users");
     const gate = page.getByRole("dialog", { name: "Confirmá que sos vos" });
     await giveAdmin(page);
     await expect(gate.getByRole("img", { name: "Código para confirmar" })).toBeVisible();
@@ -72,7 +72,7 @@ test("RF-US-29 RF-AU-10: quitar el acceso de alguien con Administrador y dar Adm
 }) => {
   await phoneWithFingerprint(page);
   const gate = page.getByRole("dialog", { name: "Confirmá que sos vos" });
-  await page.goto("/admin");
+  await page.goto("/users");
 
   await removeAccount(page);
   await cancel(page, gate);

@@ -101,14 +101,11 @@ export const keyTable: KeyPlace[] = [
     // Asking for a new reader only gets the cursor: its button has data-shortcut-ask.
     { id: "anomalies.solve", name: "La solución propuesta", keys: "Alt+P" },
   ]),
-  keyPlace("admin", "Administración", [
+  keyPlace("admin", "Parámetros", [
     { id: "admin.save", name: "Guardar cambios", keys: "Alt+P", needs: ["params.edit"] },
     {
-      id: "admin.discard",
-      name: "Descartar los cambios",
-      keys: "Alt+X",
-      isToButton: true,
-      needs: ["params.edit"],
+      ...{ id: "admin.discard", name: "Descartar los cambios", keys: "Alt+X" },
+      ...{ isToButton: true, needs: ["params.edit"] },
     },
     {
       id: "admin.discardBackup",
@@ -117,6 +114,10 @@ export const keyTable: KeyPlace[] = [
       isToButton: true,
       needs: ["backups.manage"],
     },
+  ]),
+  keyPlace("shop-hours", "Horario del local", [
+    { id: "shop-hours.save", name: "Guardar cambios", keys: "Alt+P" },
+    { id: "shop-hours.discard", name: "Descartar los cambios", keys: "Alt+X", isToButton: true },
   ]),
   keyPlace("roles", "Roles", [
     {

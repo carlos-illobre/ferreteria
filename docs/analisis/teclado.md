@@ -127,7 +127,7 @@ construcción. Están todas en un archivo (ADR-0058 §3): lo que diga la prueba 
 | Alt + I | Ocultar o mostrar los importes |
 
 **En el menú, después de Alt + 0** (letra sola): V Vender · L Listas de precios · M Mercadería · J Ventas del día y
-caja · C Clientes · F Costos · R Reportes · A Anomalías · D Administración · G Configuración. Reemplazan a las de `app/menu.ts`.
+caja · C Clientes · F Costos · R Reportes · A Anomalías · P Procesos · S Sugerencias · D Administración · G Configuración. Reemplazan a las de `app/menu.ts`.
 
 **Por pantalla.** B, S, P y X significan siempre lo mismo. **(→)** lleva al botón y Enter lo hace (RF-TE-24). Lo que
 es de un renglón vale para el marcado.
@@ -149,17 +149,18 @@ es de un renglón vale para el marcado.
 | Cliente | Cobrar | V venderle algo · R editar los datos · X bloquear | 4 |
 | Costos fijos | Anotar un costo fijo | T lista o tablero | 2 |
 | Anomalías | La solución propuesta (pedir el lector, →) | — | 1 |
-| Administración | Guardar cambios | X descartar (→) | 2 |
+| Parámetros | Guardar cambios | X descartar (→) | 2 |
+| Horario del local | Guardar cambios | X descartar (→) | 2 |
 | Roles | Guardar cambios (→) | N nuevo rol · X borrar | 3 |
 | Procesos | Editar; editando, Guardar | N nuevo diagrama · X borrar | 3 |
 | Sugerencias | Marcar hecho | X descartar | 2 |
-| Reportes, Actividad, Claves de servicios, Configuración | — | — | 0 |
+| Reportes, Usuarios, Actividad, Claves de servicios, Configuración | — | — | 0 |
 
 La construcción revisa la lista contra los botones de cada pantalla. Las teclas del dibujo de Procesos no se cambian.
 
 **«Otras cosas»:** ninguna pantalla necesita un botón nuevo. La lista sirve donde el renglón tiene varias acciones:
 Vender (foto, código de barras, ganancia), Productos (foto, código de barras), Planillas (bajar la planilla), Pedidos
-y Facturas (pasar a otra columna), Pedido (descuento) y Administración (roles y acceso de cada persona). Sin renglón
+y Facturas (pasar a otra columna), Pedido (descuento) y Usuarios (roles y acceso de cada persona). Sin renglón
 marcado, la cabecera la tiene en Inventario, Ventas, Cliente, Costos fijos y Actividad; en Procesos son los botones
 del diagrama abierto.
 
@@ -175,8 +176,8 @@ Estas no tienen ninguna de las dos, así que su atajo **lleva al botón**:
 | Acción | Dónde | Tecla de fábrica |
 |---|---|---|
 | Guardar cambios de un rol (cambia lo que puede hacer cada persona que lo tiene) | Roles | P |
-| Descartar los cambios | Roles, Administración, Copias de seguridad | X en Administración |
-| Guardar los roles de una persona | Ventana de Administración | P |
+| Descartar los cambios | Roles, Parámetros, Horario del local, Copias de seguridad | X en Parámetros y en Horario del local |
+| Guardar los roles de una persona | Ventana de Usuarios | P |
 | Pedir el lector nuevo (abre un pedido público) | Anomalías | P |
 | Volver a esta versión | Ventana «Versiones» de Procesos | P |
 | Ver cómo quedó (descarta lo propio) | Ventana de Procesos | Sin tecla |

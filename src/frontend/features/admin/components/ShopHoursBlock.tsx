@@ -3,10 +3,11 @@ import type { JSX } from "preact";
 import { Button, ErrorText, Stepper, Switch } from "@modules/ui-kit/client/ui/index";
 import { initialShopHours, type ShopDay } from "@shared/shopHours/shopHours";
 import { shopHoursText } from "@shared/shopHours/shopHoursText";
+import { HOURS_PROBLEM } from "../adminProblems";
+import { boxIds } from "../boxIds";
+import { dayNames } from "../dayNames";
 import { useAdmin } from "../useAdmin";
 import styles from "./ShopHoursBlock.module.css";
-
-const dayNames = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
 
 // «09:00».
 const timeText = (minute: number): string =>
@@ -35,7 +36,7 @@ const Times = ({ day }: { day: number }): JSX.Element => (
 
 const DayError = ({ day }: { day: number }): JSX.Element | null =>
   useAdmin().invalidDays.value.includes(day) ? (
-    <ErrorText class={styles.error}>Tiene que cerrar después de abrir</ErrorText>
+    <ErrorText class={styles.error}>{HOURS_PROBLEM}</ErrorText>
   ) : null;
 
 // One day: whether it opens and, if so, from when to when.
@@ -44,7 +45,7 @@ const Day = ({ day }: { day: number }): JSX.Element => {
   const isOpen = Boolean(admin.typedHours.value[day]);
   const isChanged = admin.changedDays.value.includes(day);
   return (
-    <div class={`${styles.day} ${isChanged ? styles.isChanged : ""}`}>
+    <div id={boxIds.day(day)} class={`${styles.day} ${isChanged ? styles.isChanged : ""}`}>
       <span class={styles.name}>{dayNames[day]}</span>
       <span class={styles.open}>
         <Switch
