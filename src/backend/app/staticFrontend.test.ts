@@ -1,7 +1,8 @@
 // The built frontend served by the instance (ADR-0041 §5, ADR-0028 §4).
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { privatePageHeaders } from "@shared/payslips/privatePageHeaders";
 import { testApp } from "./testApp";
 import { tempFolder } from "./tempFolder";
 
@@ -57,6 +58,13 @@ describe("frontend files", () => {
       });
     },
   );
+
+  it("RF-RS-70 ADR-0063 §5: the page itself says the same policy, but what only a header may", () => {
+    const html = readFileSync(new URL("../../frontend/recibo.html", import.meta.url), "utf8");
+    const policy = privatePageHeaders["Content-Security-Policy"].replace("; frame-ancestors 'none'", "");
+    expect(html).toContain(`content="${policy}"`);
+    expect(html).toContain('name="referrer" content="no-referrer"');
+  });
 
   it("ADR-0028 §7: an /api path is never answered with the app", async () => {
     const { request } = await testApp({ staticDir: built() });

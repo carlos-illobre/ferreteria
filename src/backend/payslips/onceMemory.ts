@@ -15,8 +15,8 @@ export const createOnceMemory = <T>({ lastsMs, most }: { lastsMs: number; most: 
   return {
     put: (key, value, now) => {
       for (const [old, { until }] of waiting) if (!stillLasts(until, lastsMs, now)) waiting.delete(old);
-      const [oldest] = waiting.keys();
-      if (oldest !== undefined && waiting.size >= most) waiting.delete(oldest);
+      for (const oldest of [...waiting.keys()].slice(0, Math.max(0, waiting.size - most + 1)))
+        waiting.delete(oldest);
       waiting.set(hashToken(key), { value, until: now.getTime() + lastsMs });
     },
     take: (key, now) => {

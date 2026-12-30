@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { contentOf } from "../contentOf";
+import { datumProblems } from "../datumProblems";
 import { datumTexts } from "../datumTexts";
 import { draftOf } from "../draftOf";
 import type { AskProps } from "./DatumDialog";
@@ -14,11 +15,16 @@ export const FieldsDialog = ({ ask, month, onAnswer, onClose }: AskProps): JSX.E
   const { name, ask: asked = name, why, fields } = datumTexts[ask.setting];
   const [draft, setDraft] = useState(() => draftOf(fields, ask));
   const [from, setFrom] = useState(month);
-  const written = contentOf(fields, draft);
+  const problems = datumProblems(ask.setting, fields, draft);
+  const answer = (): void => {
+    const written = contentOf(fields, draft);
+    if (written) onAnswer({ from, ...written });
+  };
   return (
     <SaveDialog
       {...{ title: asked, subtitle: ask.ownerName, icon: "list-checks", onClose }}
-      onSave={written && (() => onAnswer({ from, ...written }))}
+      problems={problems}
+      onSave={answer}
     >
       <span class={text.quiet}>{why}</span>
       {fields

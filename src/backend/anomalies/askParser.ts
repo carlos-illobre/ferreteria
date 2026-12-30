@@ -16,7 +16,7 @@ export const askParser = async (c: Context<AppEnv>, { id }: AskParser): Promise<
   const { db, filesDir } = c.var;
   const now = c.var.clock();
   const sheet = await pendingSheet(c, id);
-  const target = await issueTarget({ db, filesDir, env: process.env }, fetch);
+  const target = await issueTarget({ db, filesDir, env: process.env, clock: c.var.clock }, fetch);
   const issue = await githubIssues.open(
     await sheetOfAccount(c.var.session.userId, () => sheetIssue(filesDir, sheet)),
     target,

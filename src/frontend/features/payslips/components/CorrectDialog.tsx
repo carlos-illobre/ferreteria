@@ -4,9 +4,11 @@ import { useState } from "preact/hooks";
 import type { ReceiptDetail, ReceiptLine } from "@modules/payslip/shared/receiptViews";
 import { Button, Facts, Notice } from "@modules/ui-kit/client/ui/index";
 import type { CorrectLine } from "@shared/payslips/types";
+import { amountProblems } from "../amountProblems";
 import { correctionOf } from "../correctionOf";
 import { formatCents } from "../formatCents";
-import { plainName } from "@shared/payslips/plainName";
+import { plainName } from "../plainName";
+import { reasonProblems } from "../reasonProblems";
 import { AmountField } from "./AmountField";
 import { Cents } from "./Cents";
 import { SaveDialog } from "./SaveDialog";
@@ -30,6 +32,15 @@ const again = (
   </Notice>
 );
 
+const Origin = ({ line }: { line: ReceiptLine }): JSX.Element => (
+  <Facts
+    rows={[
+      ["Calculado", <Cents cents={line.calculated} />],
+      ["De dónde sale", line.how],
+    ]}
+  />
+);
+
 export const CorrectDialog = ({ receipt, line, onSave, onClose }: CorrectDialogProps): JSX.Element => {
   const now = receipt.corrections[line.id];
   const [amount, setAmount] = useState(formatCents(Math.abs(line.cents), { isShort: true }).slice(2));
@@ -48,15 +59,11 @@ export const CorrectDialog = ({ receipt, line, onSave, onClose }: CorrectDialogP
           />
         )
       }
-      onSave={correction && (() => onSave(correction))}
+      problems={[...amountProblems("fix-amount", amount), ...reasonProblems("fix-reason", reason)]}
+      onSave={() => correction && onSave(correction)}
       onClose={onClose}
     >
-      <Facts
-        rows={[
-          ["Calculado", <Cents cents={line.calculated} />],
-          ["De dónde sale", line.how],
-        ]}
-      />
+      <Origin line={line} />
       <AmountField
         {...{ id: "fix-amount", label: "Importe corregido", value: amount, maxLength: 18, affix: "$" }}
         {...{ isNumeric: true, onInput: setAmount }}

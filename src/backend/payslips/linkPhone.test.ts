@@ -41,6 +41,13 @@ describe("linking a phone", () => {
     expect(JSON.stringify(entry)).not.toMatch(/Ana|Tornillo|@/);
   });
 
+  it("RF-RS-67: a business without a trade name goes by its legal one", async () => {
+    const payroll = await payrollApp();
+    await payroll.app.db.updateTable("payslip_business").set({ trade_name: null }).execute();
+    const { business } = await readCode(payroll, await newCode(payroll));
+    expect(business).toBe("Comercio de Prueba S.R.L.");
+  });
+
   it("RF-RS-67: the QR serves once and for a while, and so does what the phone got", async () => {
     const payroll = await payrollApp();
     const code = await newCode(payroll);

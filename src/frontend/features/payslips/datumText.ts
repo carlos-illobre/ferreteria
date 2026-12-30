@@ -28,6 +28,8 @@ export interface DatumText {
   // How the list of what is missing calls it, when it says it another way.
   ask?: string;
   why: string;
+  // What happens while it is empty, of one that may be.
+  empty?: string;
   fields: readonly DatumField[];
   say: (said: Said) => string;
 }

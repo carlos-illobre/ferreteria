@@ -10,8 +10,12 @@ export type OwnerKind = "agreement" | "business" | "employee";
 const setting = <T extends v.GenericSchema>(
   owner: OwnerKind,
   schema: T,
-): { owner: OwnerKind; schema: T } => ({
-  ...{ owner, schema },
+): { owner: OwnerKind; schema: T; isOptional: boolean } => ({
+  ...{ owner, schema, isOptional: false },
+});
+// Left empty, it is an answer: it is never missing (RF-RS-61).
+const optional = <T extends v.GenericSchema>(owner: OwnerKind, schema: T) => ({
+  ...{ ...setting(owner, schema), isOptional: true },
 });
 
 const halfHours = v.pipe(v.number(), v.multipleOf(0.5, typedWrong), v.gtValue(0), v.maxValue(48));
@@ -56,7 +60,7 @@ export const settings = {
   dressesWindows: setting("employee", v.boolean()),
   drivesFar: setting("employee", v.boolean()),
   // As the receipt names it; null, only «Obra social».
-  healthInsurer: setting("employee", v.nullable(shownText(40))),
+  healthInsurer: optional("employee", v.nullable(shownText(40))),
   // Whether it has a MiPyME certificate in force, and how many people it employs.
   certificate: setting("business", v.boolean()),
   // Where the contributions are deposited: the receipt has to say it (RF-RS-33).

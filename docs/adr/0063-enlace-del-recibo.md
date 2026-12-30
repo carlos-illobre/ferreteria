@@ -52,7 +52,7 @@ piezas sueltas: el origen del sitio, los intentos por red y la lectura del desaf
 - **El dominio es el de la instalación:** Caddy solo deja pasar el que recibió el instalador (ADR-0043 §3), y es el mismo con el que vuelven Google y las llaves (`siteOrigin`).
   Siempre con `https`.
 - Vence al terminar el día 30.
-- **Se comprueba en pruebas, con correos verdaderos:** que Gmail y Outlook conserven lo que va después del `#`, que se vea el nombre del remitente y que los encabezados lleguen bien a través de Caddy.
+- **Se comprueba en pruebas, con correos verdaderos:** que Gmail y Outlook conserven lo que va después del `#` y que se vea el nombre del remitente.
   Si un programa corta el enlace, la página pide abrirlo de nuevo y, si vuelve a pasar, el recibo en papel.
 - **El bueno es el último de cada recibo.** Mandar otra vez deja sin efecto el anterior; si el correo nuevo seguro no salió, su enlace se borra y el anterior sigue. Si no se sabe si
   salió, vale el nuevo.
@@ -79,8 +79,11 @@ eso se va el más viejo. **No se cuentan intentos por enlace:** una firma no se 
 |---|---|
 | `Strict-Transport-Security`, y el paso de HTTP a HTTPS | Caddy (`deploy/site.caddy`), para todo el sitio |
 | `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow, noarchive`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` | La aplicación (`privatePageHeaders`), en la página y en cada respuesta |
-| `Content-Security-Policy` con `default-src 'none'`: solo sus propios archivos, y `frame-ancestors 'none'` | La aplicación. Caddy manda también la del sitio: el navegador cumple las dos |
+| `Content-Security-Policy` con `default-src 'none'`: solo sus propios archivos, y `frame-ancestors 'none'` | La aplicación. Caddy pone la del sitio solo donde la aplicación no manda una (`?` en `site.caddy`), y lo mismo con `Referrer-Policy` |
 | `Content-Disposition: attachment; filename="recibo.pdf"` | La aplicación, con el PDF: el nombre no dice de quién es |
+
+La página lleva además, adentro, su CSP y su `Referrer-Policy`: valen aunque el servidor tenga un `site.caddy` de antes de esta decisión, que pisa las dos. Lo único que falta ahí es
+`frame-ancestors 'none'` (rige `'self'`: ningún otro sitio la muestra), hasta volver a correr el instalador.
 
 Caddy no registra los pedidos (`site.caddy` no tiene `log`). Si alguien lo activa, tampoco queda el token: no va en la dirección.
 

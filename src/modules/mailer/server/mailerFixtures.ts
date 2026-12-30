@@ -132,8 +132,12 @@ const textsOf = (part: string): ReadPart[] => {
 // A message read back as a mail program does: its headers, decoded, and its parts: the plain text, the HTML and the attachment.
 export const readMessage = (message: string): { headers: Record<string, string>; parts: ReadPart[] } => {
   const whole = partOf(message);
-  const boundary = /boundary="([^"]+)"/.exec(String(whole.headers["Content-Type"]))?.[1];
-  const parts = boundary ? partsIn(message, boundary).flatMap(textsOf) : [];
+  const boundary = String(whole.headers["Content-Type"]).replace(/^.*boundary="|"$/g, "");
+  // Without an attachment, the two texts are the whole message.
+  const isOnlyText = String(whole.headers["Content-Type"]).startsWith("multipart/alternative");
+  const parts = isOnlyText
+    ? partsIn(message, boundary).map(partOf)
+    : partsIn(message, boundary).flatMap(textsOf);
   const decoded = (name: string): string =>
     String(whole.headers[name]).replace(/=\?UTF-8\?B\?([^?]*)\?=( (?==\?))?/g, (_, word: string) =>
       Buffer.from(word, "base64").toString(),

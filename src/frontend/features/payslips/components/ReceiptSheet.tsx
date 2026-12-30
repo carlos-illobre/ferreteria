@@ -4,7 +4,7 @@ import type { JSX } from "preact";
 import type { ReceiptData } from "@shared/payslips/types";
 import { Notice, Skeleton } from "@modules/ui-kit/client/ui/index";
 import { monthText } from "../monthText";
-import { plainName } from "@shared/payslips/plainName";
+import { plainName } from "../plainName";
 import type { ReceiptPdf } from "./useReceiptPdf";
 import styles from "../Payslips.module.css";
 

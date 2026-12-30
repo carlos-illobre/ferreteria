@@ -9,10 +9,10 @@ import { employeeOf } from "./employeeOf";
 import { formatCents } from "./formatCents";
 import { monthsFrom } from "./monthsFrom";
 import { monthWords } from "./monthWords";
-import { plainName } from "@shared/payslips/plainName";
+import { plainName } from "./plainName";
 import { scaleDraftOf } from "./scaleDraftOf";
 import { scaleOf } from "./scaleOf";
-import { typedProblem } from "./typedProblem";
+import { scaleProblems } from "./scaleProblems";
 
 describe("an employee (RF-RS-09)", () => {
   const typed = {
@@ -46,20 +46,6 @@ describe("an employee (RF-RS-09)", () => {
 
   it("RF-RS-09: is called by name and surname, and one word stays as it is", () => {
     expect([plainName("Ejemplo, Ana María"), plainName("Ejemplo")]).toEqual(["Ana María Ejemplo", "Ejemplo"]);
-  });
-});
-
-describe("what is typed wrong (RF-RS-09)", () => {
-  it.each([
-    ["taxId", "27-00000001-4", null],
-    ["taxId", "27000000014", null],
-    ["taxId", "27-0000", null],
-    ["taxId", "27-00000001-5", "Ese número no existe: revisalo."],
-    ["day", "01/12/2021", null],
-    ["day", "01/12", null],
-    ["day", "31/02/2026", "Ese día no existe: se escribe dd/mm/aaaa."],
-  ] as const)("RF-RS-09: a %s, «%s»: %s", (kind, typed, problem) => {
-    expect(typedProblem(kind, typed)).toBe(problem);
   });
 });
 
@@ -105,38 +91,40 @@ describe("a new pay scale (RF-RS-21)", () => {
   const draft = scaleDraftOf(factoryScale);
 
   it("RF-RS-21: what was loaded is written back as it is", () => {
-    expect(scaleOf(draft)).toEqual({ scale: factoryScale, problem: null });
+    expect(scaleOf(draft)).toEqual(factoryScale);
+    expect(scaleProblems(draft)).toEqual([]);
     expect(draft.basics.split("\n")[1]).toContain("Vendedor B\t1.323.091\t");
   });
 
   it("RF-RS-21: the basic pays are pasted from a sheet, in any order with their names, or in the agreement's without them", () => {
     const lines = draft.basics.split("\n");
-    expect(scaleOf({ ...draft, basics: lines.toReversed().join("\r\n") }).scale).toEqual(factoryScale);
+    expect(scaleOf({ ...draft, basics: lines.toReversed().join("\r\n") })).toEqual(factoryScale);
     const alone = lines.map((line) => line.replace(/^[^\t]+\t/, "").replaceAll("\t", "   ")).join("\n\n");
-    expect(scaleOf({ ...draft, basics: alone }).scale).toEqual(factoryScale);
+    expect(scaleOf({ ...draft, basics: alone })).toEqual(factoryScale);
   });
 
   it.each([
+    [{ basics: draft.basics.split("\n").slice(1).join("\n") }, "basics", "Falta el básico de Vendedor A."],
+    [{ basics: `Gerente\t1\n${draft.basics}` }, "basics", "«Gerente» no es una categoría del convenio."],
+    [{ basics: "Vendedor A 1" }, "basics", "Faltan los básicos de 20 categorías."],
     [
-      "a line short",
-      { basics: draft.basics.split("\n").slice(1).join("\n") },
-      "Falta el básico de Vendedor A.",
+      { raise: "80.000 60.000" },
+      "raise",
+      "Cada fila tiene que traer un importe por mes, los mismos meses en todas.",
     ],
     [
-      "a name nobody knows",
-      { basics: `Gerente\t1\n${draft.basics}` },
-      "«Gerente» no es una categoría del convenio.",
+      { basics: draft.basics.replace(/\t[^\t\n]+$/, "") },
+      "basics",
+      "Cada fila tiene que traer un importe por mes, los mismos meses en todas.",
     ],
-    ["two short", { basics: "" }, "Faltan los básicos de 21 categorías."],
-    ["a month short", { raise: "80.000 60.000" }, "Cada fila tiene que traer los mismos meses."],
-    [
-      "an amount that is not one",
-      { recovery: "20.000 veinte" },
-      "Hay un importe que no se entiende: «veinte».",
-    ],
-    ["no name", { name: "" }, "Falta el nombre del acuerdo, su enlace o el primer mes."],
-  ])("RF-RS-21 RNF-30: with %s, says so", (_, change, problem) => {
-    expect(scaleOf({ ...draft, ...change })).toEqual({ scale: null, problem });
+    [{ recovery: "20.000 veinte" }, "recovery", "Hay un importe que no se entiende: «veinte»."],
+    [{ from: "13/2026" }, "from", "Ese mes no se entiende: escribilo 12/2026."],
+    [{ name: "" }, "name", undefined],
+    [{ windows: " " }, "windows", undefined],
+  ])("RF-RS-21 RNF-30 RF-GE-14: %j is said under its box", (change, box, wrong) => {
+    const typed = { ...draft, ...change };
+    expect(scaleOf(typed)).toBeNull();
+    expect(scaleProblems(typed).map(({ id, wrong }) => [id, wrong])).toEqual([[`scale-${box}`, wrong]]);
   });
 
   it("RF-RS-21: amounts keep their cents", () => {

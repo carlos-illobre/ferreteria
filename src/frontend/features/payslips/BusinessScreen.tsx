@@ -60,7 +60,7 @@ const Data = ({
       {canDo("payroll.manage") && (
         <div class={styles.wrap}>
           <Button icon="pencil" onClick={onEdit}>
-            Cambiar
+            Actualizar
           </Button>
         </div>
       )}

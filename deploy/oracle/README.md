@@ -329,7 +329,7 @@ el repositorio y un token *fine-grained* que solo pueda hacer eso.
 
 1. En GitHub: tu foto (arriba a la derecha) → *Settings* → *Developer settings* (al final del menú izquierdo) →
    *Personal access tokens* → *Fine-grained tokens* → *Generate new token*.
-2. *Token name*: `ferrebress-issues`. *Expiration*: un año (anotá la fecha para renovarlo).
+2. *Token name*: `ferrebress-issues`. *Expiration*: un año (la aplicación avisa antes de que venza).
    *Resource owner*: el dueño del repositorio.
 3. *Repository access* → *Only select repositories* → el repositorio.
 4. *Permissions* → *Repository permissions* → *Issues*: *Read and write*. Nada más (*Metadata* de lectura se

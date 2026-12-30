@@ -43,5 +43,9 @@ test("ADR-0063: nothing of the page an employee opens their receipt with is kept
 test("ADR-0036 §6: a page from the cache has the site's own headers", () => {
   const site = readFileSync(new URL("../../deploy/site.caddy", import.meta.url), "utf8");
   for (const [name, value] of Object.entries(buildList([page]).pageHeaders))
-    assert.ok(site.includes(`\t\t${name} "${value}"\n`), name);
+    // «?»: the ones a page may bring stricter (ADR-0063 §5).
+    assert.ok(
+      [`\t\t${name}`, `\t\t?${name}`].some((said) => site.includes(`${said} "${value}"\n`)),
+      name,
+    );
 });

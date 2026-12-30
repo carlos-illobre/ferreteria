@@ -38,7 +38,7 @@ describe("each datum", () => {
     ["agreedKind", { kind: "voluntary", extra: 100, pay: { as: "none" } }, "$ 1 · Adicional voluntario"],
     ["dues", { unionRate: 200, federationRate: 50 }, "2 % y 0,5 %"],
     ["collectsMoney", true, "Sí"],
-    ["healthInsurer", null, "Sin el nombre"],
+    ["healthInsurer", null, "Sin el nombre: el recibo dice solo «Obra social»."],
     ["healthInsurer", "Obra Inventada", "Obra Inventada"],
     ["certificate", false, "No tiene"],
     ["payroll", 1, "1 persona"],
@@ -96,7 +96,7 @@ describe("what is typed", () => {
     expect(read?.content ?? null).toBe(expected);
   });
 
-  it.each(["", "31/02/2026", "2026-02-28", "1/2/2026"])("RNF-30: «%s» is not a day", (typed) => {
+  it.each(["", "31/02/2026", "2026-02-28", "1/2"])("RNF-30: «%s» is not a day", (typed) => {
     expect(contentOf(datumTexts.seniorityFrom.fields, { "": typed })).toBeNull();
   });
 

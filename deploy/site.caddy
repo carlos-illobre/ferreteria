@@ -8,9 +8,11 @@
 		# wasm-unsafe-eval: the barcode reader on Windows (ADR-0035). Nothing inline: scripts and styles come
 		# from the site alone. Framed only by itself: the computer's Ingreso shows the app on a phone (CU-01). A form
 		# only goes to the site (S6 DEP-1): the app has none, and signing in with Google is a navigation.
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+		# «?»: only where the app sends none: the page an employee opens their receipt with brings a stricter one of its
+		# own, and its own Referrer-Policy (ADR-0063 §5).
+		?Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 		X-Content-Type-Options "nosniff"
-		Referrer-Policy "same-origin"
+		?Referrer-Policy "same-origin"
 		# The camera for the site; passkeys keep their default (the site); the rest off.
 		Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), display-capture=(), browsing-topics=()"
 		-Server

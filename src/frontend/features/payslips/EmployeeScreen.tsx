@@ -11,7 +11,7 @@ import { EmployeeCost } from "./components/EmployeeCost";
 import { EmployeeFacts } from "./components/EmployeeFacts";
 import { EmployeePhones } from "./components/EmployeePhones";
 import { PayrollScreen } from "./components/PayrollScreen";
-import { plainName } from "@shared/payslips/plainName";
+import { plainName } from "./plainName";
 import { sayOfEmployee } from "./sayOfEmployee";
 import styles from "./Payslips.module.css";
 

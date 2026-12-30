@@ -6,6 +6,7 @@ import { utimes } from "node:fs/promises";
 import { join } from "node:path";
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
+import { saveSecretExpiry } from "@backend/app/secretExpiry";
 import { openNotice } from "@backend/app/openNotice";
 import {
   deleteSecret,
@@ -22,6 +23,8 @@ export interface SecretChange {
   secret: SecretId;
   // The new value, or null to delete it.
   value: string | null;
+  // RF-CF-27: when the new one expires, if its service said so.
+  expiresAt: string | null;
   kind: "secretLoaded" | "secretReplaced" | "secretDeleted";
   // Who acts, as the notice names them.
   who: string;
@@ -44,6 +47,7 @@ export const changeWithNotice = async (c: Context<AppEnv>, change: SecretChange)
     await c.var.db.transaction().execute(async (trx) => {
       const params = { who: change.who, secret: change.secret };
       await openNotice(trx, { kind: change.kind, params, now });
+      await saveSecretExpiry(trx, { id: change.secret, expiresAt: change.expiresAt, now });
       await put(dir, name, after);
     });
   } catch (error) {

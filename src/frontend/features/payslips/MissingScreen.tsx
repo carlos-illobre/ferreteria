@@ -15,7 +15,7 @@ import { confirmPending } from "./confirmPending";
 import type { DatumAsk } from "./datumAsk";
 import { datumTexts } from "./datumTexts";
 import { groupsOf } from "./groupsOf";
-import { plainName } from "@shared/payslips/plainName";
+import { plainName } from "./plainName";
 import { savePayroll } from "./savePayroll";
 
 const load = async (month?: string): Promise<PendingRow[]> => {

@@ -1,5 +1,6 @@
 // Tests only (CU-26, ADR-0063): the page of the receipts as an employee's phone uses it, without a session, each from a network of its own; and a phone made in software, linked to
 // the invented employee with the real checks of WebAuthn.
+import { expect } from "vitest";
 import { type FakeGmail, readMessage } from "@modules/mailer/server/mailerFixtures";
 import { apiVersionHeader } from "@modules/request-guard/shared/protocol";
 import { type SoftAuthenticator, softAuthenticator } from "@modules/signin/server/softAuthenticator";
@@ -39,7 +40,7 @@ export const linkedPhone = async (payroll: Payroll): Promise<SoftAuthenticator> 
   const ask = await readCode(payroll, await newCode(payroll));
   const body = { ticket: ask.ticket, passkey: registerWith(ask, key) };
   const saved = await askPage(payroll, "phone/save", { body });
-  if (!saved.ok) throw new Error(await saved.text());
+  expect(saved.status).toBe(200);
   return key;
 };
 
@@ -57,6 +58,10 @@ export const outcome = async (answer: Response): Promise<string> =>
 
 // The token in the last mail of a receipt.
 export const lastToken = ({ gmail }: { gmail: FakeGmail }): string => {
-  const [plain] = readMessage(String(gmail.messages.at(-1))).parts;
-  return /\/recibo#(\S+)/.exec(String(plain?.body))?.[1] ?? "";
+  const { parts } = readMessage(String(gmail.messages.at(-1)));
+  const [, afterMark] = parts
+    .map(({ body }) => String(body))
+    .join("")
+    .split("/recibo#");
+  return String(afterMark).replace(/\s[^]*$/, "");
 };

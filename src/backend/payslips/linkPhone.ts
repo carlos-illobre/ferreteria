@@ -15,6 +15,7 @@ import { addPhone } from "@modules/payslip/server/addPhone";
 import { payslipRefusals } from "@modules/payslip/server/payslipRefusals";
 import { readBusinesses, readEmployees } from "@modules/payslip/server/readPeople";
 import { readPhones } from "@modules/payslip/server/readPhones";
+import type { StoredBusiness } from "@modules/payslip/shared/payrollViews";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import type { SignedInSession } from "@modules/signin/server/signinSetup";
 import { mailUses } from "@shared/mail/mailUses";
@@ -52,9 +53,11 @@ interface Person {
 const personOf = async (c: Context<AppEnv>, employeeId: string): Promise<Person> => {
   const employee = (await readEmployees(payslipDb(c))).find(({ id }) => id === employeeId);
   if (!employee) throw payslipRefusals.notFound();
-  const business = (await readBusinesses(payslipDb(c))).find(({ id }) => id === employee.businessId);
+  const businesses = await readBusinesses(payslipDb(c));
+  // An employee is always of one that is there.
+  const business = businesses.find(({ id }) => id === employee.businessId) as StoredBusiness;
   const { name, email, taxId } = employee;
-  return { employee: name, email, taxId, business: String(business?.tradeName ?? business?.legalName) };
+  return { employee: name, email, taxId, business: business.tradeName ?? business.legalName };
 };
 const stillThey = async (c: Context<AppEnv>, { employeeId, taxId }: Linking): Promise<Person> => {
   const person = await personOf(c, employeeId);

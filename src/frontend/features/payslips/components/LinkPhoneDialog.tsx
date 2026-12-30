@@ -5,7 +5,7 @@ import { QrCode } from "@domain/QrCode/QrCode";
 import type { QrDrawing } from "@domain/QrCode/qrDrawing";
 import { Button, Notice, Overlay, Stack } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { plainName } from "@shared/payslips/plainName";
+import { plainName } from "../plainName";
 import { listenPhone, newPhoneQr, type PhoneStep } from "../api";
 import { savePayroll } from "../savePayroll";
 import styles from "../Payslips.module.css";

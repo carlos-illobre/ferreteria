@@ -5,7 +5,7 @@ import { canDo } from "@domain/Access/canDo";
 import { dayMonthYear } from "@modules/es-ar/shared/dayMonthYear";
 import type { StoredBusiness, StoredEmployee } from "@modules/payslip/shared/payrollViews";
 import { Button, Card, CardBody, Facts } from "@modules/ui-kit/client/ui/index";
-import { plainName } from "@shared/payslips/plainName";
+import { plainName } from "../plainName";
 import { EmailDialog } from "./EmailDialog";
 import { EmployeeForm } from "./EmployeeForm";
 import { LeaveDialog } from "./LeaveDialog";
@@ -25,7 +25,7 @@ const Actions = ({ onOpen }: { onOpen: (what: Open) => void }): JSX.Element => (
     {canDo("payroll.manage") && (
       <>
         <Button icon="pencil" onClick={() => onOpen("data")}>
-          Cambiar
+          Actualizar
         </Button>
         <Button icon="user-minus" onClick={() => onOpen("leaving")}>
           Dejó de trabajar

@@ -1,6 +1,6 @@
 // RF-RS-69 RF-RS-70 ADR-0063: what the open page lets through: neither a phone taken off, nor too many requests, nor a token kept anywhere.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { EmployeeData } from "@shared/payslips/types";
+import type { EmployeeData, ReceiptMail } from "@shared/payslips/types";
 import { securityLimits } from "@shared/security/securityLimits";
 import { payrollApp, postTo, readFrom } from "./payslipsFixtures";
 import { issuedToMail, type Mailing } from "./receiptMailFixtures";
@@ -40,6 +40,13 @@ describe("what the page gives away", () => {
     expect(refused.headers.get("Referrer-Policy")).toBe("no-referrer");
     expect(await outcome(refused)).toBe("429 too_many_attempts");
     expect((await askPage(payroll, "challenge")).status).toBe(200);
+  });
+
+  it("RF-RS-68 RF-RS-70: the address is the installation's own, always by HTTPS", async () => {
+    const mailing = await issuedToMail();
+    const address = `http://recibos.ejemplo.com/api/payslips/receipt/${mailing.id}`;
+    const { mail } = (await (await mailing.app.request(address)).json()) as { mail: ReceiptMail };
+    expect(mail.text).toContain("\nhttps://recibos.ejemplo.com/recibo#…\n");
   });
 
   it("RF-RS-70: the token is kept nowhere: neither in the database, nor in Actividad, nor in what the screens or the log say", async () => {

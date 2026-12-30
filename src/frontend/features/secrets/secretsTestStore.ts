@@ -10,7 +10,7 @@ export const loaded = (scenario: keyof typeof secretsMockData = "missing"): Secr
 };
 
 export const asking = async (
-  kind: "load" | "delete",
+  kind: "load" | "delete" | "renew",
   scenario?: keyof typeof secretsMockData,
 ): Promise<SecretsStore> => {
   const store = loaded(scenario);

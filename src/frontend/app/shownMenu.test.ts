@@ -40,7 +40,6 @@ describe("shownMenu", () => {
   it.each([
     ["roles.manage", "roles"],
     ["audit.manage", "audit"],
-    ["secrets.manage", "secrets"],
     ["processes.view", "processes"],
     ["feedback.manage", "feedback"],
   ] as const)(
@@ -52,6 +51,14 @@ describe("shownMenu", () => {
       expect(["admin", "roles", "audit", "secrets", "processes", "feedback"].filter(opensAt)).toEqual([tab]);
     },
   );
+
+  it("RF-US-22 RF-CF-27: con «secrets.manage» solo, Administración tiene Claves de servicios sola, y Anomalías avisa de las que vencen", () => {
+    myPermissions.value = new Set(["secrets.manage"]);
+    expect(shown()).toEqual(["anomalies", "administration:secrets", "settings"]);
+    expect(["admin", "roles", "audit", "secrets", "processes", "feedback"].filter(opensAt)).toEqual([
+      "secrets",
+    ]);
+  });
 
   it("RF-RS-45: el contador, con los permisos de sueldos solos, ve en Costos los recibos y nada de los costos fijos", () => {
     myPermissions.value = new Set(["payroll.review"]);

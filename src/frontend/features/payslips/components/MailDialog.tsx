@@ -5,7 +5,7 @@ import text from "@modules/ui-kit/client/theme/text.module.css";
 import type { ReceiptMail } from "@shared/payslips/types";
 import { mailReceipt } from "../api";
 import type { OpenReceipt } from "../createReceipt";
-import { plainName } from "@shared/payslips/plainName";
+import { plainName } from "../plainName";
 import { SaveDialog } from "./SaveDialog";
 import styles from "../Payslips.module.css";
 

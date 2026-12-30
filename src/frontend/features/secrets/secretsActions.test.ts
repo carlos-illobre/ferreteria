@@ -39,6 +39,15 @@ afterEach(() => {
   toastList.value = [];
 });
 
+describe("how to renew a key (RF-CF-27)", () => {
+  it("RF-CF-27: it opens without confirming who acts; from it, the window to replace the key", async () => {
+    const store = await asking("renew", "expiring");
+    expect(store.asking.value?.kind).toBe("renew");
+    await store.ask({ kind: "load", id: "githubIssuesToken" });
+    expect(store.asking.value?.kind).toBe("load");
+  });
+});
+
 describe("loading a key", () => {
   it("ADR-0049 §3.1 §3.5: kept, the window closes, the row says it is loaded and it says «Clave de GitHub cargada.»", async () => {
     const store = await asking("load");

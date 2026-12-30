@@ -11,22 +11,24 @@ export interface Option {
 }
 
 export interface OptionListProps {
+  // So its form finds it.
+  id?: string;
   label: string;
   options: readonly Option[];
   picked: string | null;
   onPick: (id: string) => void;
 }
 
-export const OptionList = ({ label, options, picked, onPick }: OptionListProps): JSX.Element => (
-  <div class={styles.actions} role="radiogroup" aria-label={label}>
-    {options.map(({ id, name, detail, end }) => (
+export const OptionList = ({ id, label, options, picked, onPick }: OptionListProps): JSX.Element => (
+  <div class={styles.actions} role="radiogroup" id={id} aria-label={label}>
+    {options.map(({ id: value, name, detail, end }) => (
       <button
-        key={id}
+        key={value}
         type="button"
         role="radio"
-        aria-checked={picked === id}
-        class={`${styles.option} ${picked === id ? styles.isPicked : ""}`}
-        onClick={() => onPick(id)}
+        aria-checked={picked === value}
+        class={`${styles.option} ${picked === value ? styles.isPicked : ""}`}
+        onClick={() => onPick(value)}
       >
         <span class={styles.bar}>
           <span class={`${text.row} ${styles.grow}`}>{name}</span>

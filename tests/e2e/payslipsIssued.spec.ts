@@ -17,7 +17,9 @@ const countIn = (pdf: Buffer, what: RegExp): number => pdf.toString("latin1").ma
 const issue = async (page: Page): Promise<void> => {
   await button(page, "Emitir").click();
   const dialog = page.getByRole("dialog", { name: "Emitir el recibo" });
-  await expect(button(dialog, "Emitir")).toBeDisabled();
+  // RF-GE-14: without the deposit it says so, and stays.
+  await button(dialog, "Emitir").click();
+  await expect(dialog.getByRole("status")).toHaveText("Falta el último depósito de aportes.");
   await dialog.getByLabel("Último depósito de aportes").click();
   await page.locator('[data-day="2026-12-10"]').click();
   // RF-RS-33: it is of the month before, unless they say another.
@@ -161,7 +163,8 @@ test("CU-26 RF-RS-31 RF-RS-43: se busca, se anula con su motivo y se hace otro, 
   await page.getByText("Dora Prueba").click();
   await button(page, "Anular").click();
   const dialog = page.getByRole("dialog", { name: "Anular el recibo" });
-  await expect(button(dialog, "Anular")).toBeDisabled();
+  await button(dialog, "Anular").click();
+  await expect(dialog.getByRole("status")).toHaveText("Falta el motivo.");
   await dialog.getByLabel("Por qué").fill("La fecha de pago está mal");
   await button(dialog, "Anular").click();
   await expect(page.getByText("Se anuló: La fecha de pago está mal")).toBeVisible();

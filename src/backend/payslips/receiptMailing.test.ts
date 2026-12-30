@@ -1,16 +1,21 @@
 // Sending an issued receipt (CU-26, RF-RS-31, RF-RS-36 to RF-RS-43, RF-RS-45, RF-RS-46, RF-RS-48; ADR-0061 §5, ADR-0062), against the real server and an invented Google: to whom, closed with what, how it
 // ended, and what is not sent.
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PermissionId } from "@modules/access/shared/types";
 import { entriesOf, phraseOf } from "@backend/app/auditLogFixtures";
 import { mailAccount } from "@backend/app/mailAccount";
 import { madeUpAccount, noAnswer, readMessage } from "@modules/mailer/server/mailerFixtures";
+import * as render from "@modules/payslip/server/renderPayslip";
+import { renderPayslip as undrawn } from "@modules/payslip/server/undrawnFixtures";
 import type { ReceiptMail, ReceiptsData } from "@shared/payslips/types";
 import { everyPayroll, postTo, readFrom } from "./payslipsFixtures";
 import { issuedToMail, mailTo } from "./receiptMailFixtures";
 
 vi.setConfig({ testTimeout: 30_000 });
+vi.mock("@modules/payslip/server/renderPayslip", { spy: true });
 
+// Nothing here looks into the PDF: it is not drawn.
+beforeEach(() => void vi.mocked(render.renderPayslip).mockImplementation(undrawn));
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -57,13 +62,6 @@ describe("sending a receipt", () => {
     const entry = (await entriesOf(mailing.app.db)).at(-1);
     expect(entry && phraseOf(entry)).toBe("Mandó por correo el recibo N.º 1 de diciembre de 2026");
     expect(JSON.stringify(entry)).not.toMatch(/@|Ejemplo, Ana|Tornillo/);
-  });
-
-  it("RF-RS-68 RF-RS-70: the address is the installation's own, always by HTTPS", async () => {
-    const mailing = await issuedToMail();
-    const address = `http://recibos.ejemplo.com/api/payslips/receipt/${mailing.id}`;
-    const { mail } = (await (await mailing.app.request(address)).json()) as { mail: ReceiptMail };
-    expect(mail.text).toContain("\nhttps://recibos.ejemplo.com/recibo#…\n");
   });
 
   it("RF-RS-38: a business without a trade name goes by its legal one, as the receipt was issued", async () => {

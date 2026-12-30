@@ -44,6 +44,7 @@ describe("tableKinds", () => {
         "payslip_link",
         "payslip_phone",
         "permission_notice",
+        "secret_expiry",
         "server_run",
         "session",
         "sure_clock",

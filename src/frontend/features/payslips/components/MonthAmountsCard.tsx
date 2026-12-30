@@ -4,12 +4,13 @@ import { useState } from "preact/hooks";
 import { canDo } from "@domain/Access/canDo";
 import type { ReceiptDetail } from "@modules/payslip/shared/receiptViews";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Button, Card, Setting } from "@modules/ui-kit/client/ui/index";
+import { Button, Card, type FormProblem, Setting } from "@modules/ui-kit/client/ui/index";
+import { amountProblems } from "../amountProblems";
 import { type AmountId, amountHints, amountNames, sayAmount } from "../amountTexts";
 import { saveAmounts } from "../api";
 import type { OpenReceipt } from "../createReceipt";
 import { formatCents } from "../formatCents";
-import { plainName } from "@shared/payslips/plainName";
+import { plainName } from "../plainName";
 import { typedHundredths } from "../typedHundredths";
 import { AmountField } from "./AmountField";
 import { SaveDialog } from "./SaveDialog";
@@ -27,24 +28,42 @@ const Hint = ({ id }: { id: AmountId }): JSX.Element | null => {
   return hint ? <span class={text.quiet}>{hint}</span> : null;
 };
 
+// Its line is no longer in the month: there is nothing to write, only to take it off.
+const StrayDialog = ({ id, receipt, onSave, onClose }: AmountDialogProps): JSX.Element => (
+  <SaveDialog
+    {...{ title: amountNames[id], subtitle: plainName(receipt.employeeName), icon: "calculator", onClose }}
+    {...{ saveText: "Sacarlo", onSave: () => onSave(undefined) }}
+  >
+    <span class={text.quiet}>{`Dice ${sayAmount(receipt.amounts[id])} y ya no va en este mes.`}</span>
+  </SaveDialog>
+);
+
+// The others wait for the ones that have to be taken off: the server takes none until then.
+const waiting = (id: string): FormProblem => ({
+  ...{ id, name: "" },
+  line: "Primero sacá el importe que ya no va en este mes.",
+});
+
 const AmountDialog = ({ id, receipt, onSave, onClose }: AmountDialogProps): JSX.Element => {
   const now = receipt.amounts[id];
   const [typed, setTyped] = useState(now ? formatCents(now, { isShort: true }).slice(2) : "");
-  const cents = typedHundredths(typed.trim());
-  const hasNoPlace = receipt.problems.includes("amounts");
-  const other = (): void => {
+  const isWaiting = receipt.strayAmounts.length > 0;
+  const none = (): void => {
     onClose();
-    onSave(hasNoPlace ? undefined : 0);
+    onSave(0);
   };
   return (
     <SaveDialog
       {...{ title: amountNames[id], subtitle: plainName(receipt.employeeName), icon: "calculator", onClose }}
       start={
-        <Button variant="plain" onClick={other}>
-          {hasNoPlace ? "Sacarlo" : "No corresponde"}
-        </Button>
+        !isWaiting && (
+          <Button variant="plain" onClick={none}>
+            No corresponde
+          </Button>
+        )
       }
-      onSave={cents === null || hasNoPlace ? null : () => onSave(cents)}
+      problems={isWaiting ? [waiting("month-amount")] : amountProblems("month-amount", typed)}
+      onSave={() => onSave(typedHundredths(typed.trim()) ?? undefined)}
     >
       <Hint id={id} />
       <AmountField
@@ -71,6 +90,7 @@ export const MonthAmountsCard = ({ open }: { open: OpenReceipt }): JSX.Element |
   const receipt = open.receipt.value;
   const { askedAmounts, amounts } = receipt;
   if (askedAmounts.length === 0) return null;
+  const Dialog = asked && receipt.strayAmounts.includes(asked) ? StrayDialog : AmountDialog;
   return (
     <Card title="Lo que pone el contador">
       <div>
@@ -82,7 +102,7 @@ export const MonthAmountsCard = ({ open }: { open: OpenReceipt }): JSX.Element |
             control={
               canDo("payroll.review") && (
                 <Button size="sm" onClick={() => setAsked(id)}>
-                  {amounts[id] === undefined ? "Completar" : "Cambiar"}
+                  {amounts[id] === undefined ? "Completar" : "Actualizar"}
                 </Button>
               )
             }
@@ -90,7 +110,7 @@ export const MonthAmountsCard = ({ open }: { open: OpenReceipt }): JSX.Element |
         ))}
       </div>
       {asked && (
-        <AmountDialog
+        <Dialog
           {...{ id: asked, receipt }}
           onSave={(cents) => save(open, asked, cents)}
           onClose={() => setAsked(null)}
