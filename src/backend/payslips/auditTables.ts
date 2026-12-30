@@ -49,9 +49,9 @@ export const auditTables: AuditTablesFile["auditTables"] = {
     personal: ["business_id", "file", "name", "tax_id", "started_on", "left_on", "email"],
     notPersonal: ["id", "version"],
   },
-  // RF-RS-67: whose, and since when; what the phone's key is says nothing to anybody.
+  // RF-RS-67: whose, and since when; nothing of the phone's key, not even its id, which would outlive «Desvincular» here and in the copies.
   payslip_phone: {
-    key: ["id"],
+    key: ["employee_id", "linked_at"],
     names: { table: "Celular de un empleado", fields: { employee_id: "Empleado", linked_at: "Vinculado" } },
     targetsOf: (row) => [{ kind: "employee", id: String(row["employee_id"]), name: null }],
     ignore: ["id", "public_key", "counter", "transports", "linked_by"],

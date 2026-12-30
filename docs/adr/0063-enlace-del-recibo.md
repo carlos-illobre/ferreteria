@@ -39,7 +39,10 @@ limitar, y Gmail marca los cifrados como peligrosos o los manda a spam.
    de eventos). Recién entonces la persona pone la huella, dentro de los 5 minutos.
 4. El servidor guarda la **llave pública** en `payslip_phone`. Exige que el celular haya verificado a la persona (huella, cara o su clave) y que la llave quede en el celular
    (`residentKey`), así al abrir un recibo no hace falta decir de quién es.
-5. Queda en Actividad, a nombre de quien mostró el QR, y sale un correo a la dirección del empleado. Si ese correo no sale, el celular queda vinculado igual.
+5. **Uno solo a la vez por empleado:** otro QR, un celular vinculado o «Desvincular» terminan todos los anteriores, leídos o no. Al guardar la llave, en la misma escritura, se
+   comprueba otra vez que siga siendo el último, que quien lo mostró tenga abierta esa sesión y conserve `payroll.issue`, y que el CUIL sea el mismo.
+6. Queda en Actividad, a nombre de quien mostró el QR y con el permiso con que lo hizo, sin la IP, que es la del celular del empleado. De la llave no queda nada ahí, ni
+   su identificador. Sale un correo a la dirección del empleado. Si ese correo no sale, el celular queda vinculado igual.
 
 **No da ninguna entrada a Ferrebress:** Ingreso busca solo en `passkey`; esta llave no está ahí ni crea sesión ni cookie. Del módulo de ingreso (ADR-0053) se usan
 piezas sueltas: el origen del sitio, los intentos por red y la lectura del desafío. Su tabla y sus operaciones piden una cuenta.
@@ -70,8 +73,9 @@ piezas sueltas: el origen del sitio, los intentos por red y la lectura del desaf
 - En una computadora, el navegador puede ofrecer usar un celular cercano; la página pide abrirlo desde el celular.
 
 ### 4. Topes (`securityLimits.ts`)
-60 pedidos por red cada 15 minutos, contados antes de mirar nada y terminen como terminen: un local entero comparte la red. Códigos y desafíos en espera, hasta 1000 de cada uno: pasado
-eso se va el más viejo. **No se cuentan intentos por enlace:** una firma no se adivina.
+60 pedidos por red cada 15 minutos, contados antes de mirar nada y terminen como terminen: un local entero comparte la red. Los desafíos para abrir no se
+guardan: van firmados por el servidor, con su hora, así nadie saca el de otro pidiendo muchos desde muchas redes; se recuerdan solo los ya usados, hasta que vencen.
+Códigos para vincular en espera, hasta 1000: pasado eso se va el más viejo. **No se cuentan intentos por enlace:** una firma no se adivina.
 
 ### 5. Encabezados
 

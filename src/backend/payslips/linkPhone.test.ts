@@ -54,11 +54,6 @@ describe("linking a phone", () => {
     const ask = await readCode(payroll, code);
     const again = (): Promise<Response> => askPage(payroll, "phone/read", { body: { code } });
     expect(await outcome(await again())).toBe("410 phone_code_gone");
-    const late = await newCode(payroll);
-    payroll.app.setNow("2026-12-16T15:02:01.000Z");
-    expect(await outcome(await askPage(payroll, "phone/read", { body: { code: late } }))).toBe(
-      "410 phone_code_gone",
-    );
     const save = (passkey: object, ticket = ask.ticket): Promise<Response> =>
       askPage(payroll, "phone/save", { body: { ticket, passkey } });
     // Another challenge than the one it was given.
@@ -67,6 +62,11 @@ describe("linking a phone", () => {
     const good = registerWith(ask, softAuthenticator());
     expect(await outcome(await save(good))).toBe("410 phone_code_gone");
     expect(await outcome(await save(good, "otro"))).toBe("410 phone_code_gone");
+    const late = await newCode(payroll);
+    payroll.app.setNow("2026-12-16T15:02:01.000Z");
+    expect(await outcome(await askPage(payroll, "phone/read", { body: { code: late } }))).toBe(
+      "410 phone_code_gone",
+    );
   });
 
   it("RF-RS-67: with another CUIL since the QR was shown, it links nobody; two phones at most", async () => {
@@ -78,16 +78,13 @@ describe("linking a phone", () => {
     expect(await outcome(await askPage(payroll, "phone/read", { body: { code } }))).toBe(
       "410 phone_code_gone",
     );
-    const spare = await newCode(payroll);
     await linkedPhone(payroll);
+    const ask = await readCode(payroll, await newCode(payroll));
+    // The one they have already says no to being linked again.
+    expect((ask.options as { excludeCredentials: object[] }).excludeCredentials).toHaveLength(1);
     await linkedPhone(payroll);
     const third = await postTo(payroll, "phone/new", { employeeId });
     expect(await outcome(third)).toBe("409 payslip_too_many_phones");
-    const ask = await readCode(payroll, spare);
-    // Each of the ones they have already says no to being linked again.
-    expect((ask.options as { excludeCredentials: object[] }).excludeCredentials).toHaveLength(2);
-    const body = { ticket: ask.ticket, passkey: registerWith(ask, softAuthenticator()) };
-    expect(await outcome(await askPage(payroll, "phone/save", { body }))).toBe("409 payslip_too_many_phones");
     expect(await outcome(await postTo(payroll, "phone/new", { employeeId: "nadie" }))).toBe(
       "404 payslip_not_found",
     );

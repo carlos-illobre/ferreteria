@@ -1,6 +1,6 @@
-// ADR-0063: what the page of the receipts waits for (a QR's code, the phone that read it, the challenge of a fingerprint): each serves once and lasts a while.
-// Only hashes of what opens something are the keys. In this process's memory: a restart in between only asks to start again. Asked for without a
-// session, so it has a most: past it the oldest goes.
+// ADR-0063: what linking a phone waits for (a QR's code, the phone that read it): each serves once and lasts a while.
+// Only hashes of what opens something are the keys. In this process's memory: a restart in between only asks to start again. It has
+// a most: past it the oldest goes.
 import { hashToken } from "@modules/signin/server/hashToken";
 import { stillLasts } from "@modules/signin/server/stillLasts";
 

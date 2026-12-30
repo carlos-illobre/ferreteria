@@ -5,6 +5,7 @@
 // startServer sets it per connection.
 import type { Kysely } from "kysely";
 import type { PermissionId } from "@modules/access/shared/types";
+import type { AuditReason } from "@modules/audit/shared/types";
 import type { RequestGuardEnv } from "@modules/request-guard/server/bodyLimit";
 import type { SignedInSession } from "@modules/signin/server/signinSetup";
 import type { Database } from "@backend/db/schema";
@@ -24,6 +25,9 @@ export interface AppEnv {
     recordMetric: (name: string, value: number) => void;
     // When the action was done, as the server knows it, for the audit (RF-SC-19); without it, the device's Acted-At.
     actedAt?: string;
+    // Without a session, somebody ends what another one allowed before with theirs (an employee's phone, ADR-0063 §1): why that one could, for the audit, which writes it in
+    // their name without the address, which is not theirs.
+    allowedBefore?: readonly AuditReason[];
     // The sign-in module's (ADR-0053 §2); isConfirmed: the session proved who acts a moment ago, so it may make
     // changes of power (RF-US-29).
     session: SignedInSession;

@@ -214,7 +214,7 @@ export const securityLimits = {
   // RF-RS-70, ADR-0063: what one network may ask of the page of the receipts, whatever it ends in, in so many minutes.
   receiptPagePerNetwork: 60,
   receiptPageMinutes: 15,
-  // ADR-0063: codes and challenges of that page waiting at once; past them the oldest goes, so nobody without session fills the memory.
+  // ADR-0063: QRs to link a phone, and phones that read one, waiting at once; past them the oldest goes, so the memory stays bounded.
   receiptPageWaiting: 1000,
   // ADR-0048 §6, §8: the closing copy runs every day; with no day open in the shop's hours there is no closing time,
   // and it runs (and the restore test counts from) this time of Argentina.

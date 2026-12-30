@@ -3,11 +3,9 @@ import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
 import { audit } from "@backend/app/audit";
-import { removePhone } from "@modules/payslip/server/removePhone";
 import { validBody } from "@modules/request-guard/server/validBody";
 import { linkPhoneSchema, unlinkPhoneSchema } from "@shared/payslips/schemas";
 import { linkPhone } from "./linkPhone";
-import { payslipWrite } from "./payslipWrite";
 
 export const phoneRoutes = new Hono<AppEnv>()
   .post("/phone/new", allow("payroll.issue"), async (c) =>
@@ -19,7 +17,7 @@ export const phoneRoutes = new Hono<AppEnv>()
     audit("payslips.phoneUnlinked", { edits: ["payslip_phone"] }),
     async (c) => {
       const { employeeId, phoneId } = await validBody(c, unlinkPhoneSchema);
-      await payslipWrite(c, (write) => removePhone(write, { id: phoneId, employeeId }));
+      await linkPhone.unlinkPhone(c, { id: phoneId, employeeId });
       return c.json({ id: phoneId });
     },
   );

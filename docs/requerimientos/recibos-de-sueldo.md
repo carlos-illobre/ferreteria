@@ -198,7 +198,9 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-67** `[SI]` **El celular se vincula una vez, en persona.** «Vincular su celular» muestra un QR que sirve una sola vez; el empleado lo escanea,
   lee para qué es, ve su nombre y pone la huella. Quien atiende ve el mismo nombre en su pantalla y cuándo terminó. Pide «Emitir recibos de sueldo» y
   confirmar. No le da ninguna entrada a Ferrebress. «Desvincular», en cualquier momento. Queda en Actividad y le llega un correo al empleado: «Se vinculó un celular».
-  Sin celular vinculado no se manda: «Primero hay que vincular su celular. Mientras tanto, imprimilo o descargalo.» `[OK]` Hasta dos celulares por empleado.
+  Sin celular vinculado no se manda: «Primero hay que vincular su celular. Mientras tanto, imprimilo o descargalo.» `[OK]` Hasta dos celulares por empleado, cada uno con el día y la hora en que se vinculó.
+  `[OK]` Vale solo el último código de cada empleado: mostrar otro, vincular un celular o desvincular uno termina los anteriores. También termina si quien lo mostró
+  cerró su sesión o perdió el permiso.
 - **RF-RS-68** `[SI]` **El enlace no se puede adivinar y vence a los 30 días.** Abre solo ese recibo, no un historial. El correo y la página dicen hasta qué día sirve.
 - **RF-RS-69** `[SI]` **Deja de servir** si se anula el recibo, si se manda otra vez o si cambia el correo del empleado. `[OK]` También si cambia su CUIL: puede ser
   otra persona, y además hay que vincular el celular de nuevo. Si dejó de trabajar, sus enlaces siguen hasta que vencen y el celular queda hasta que alguien toque «Desvincular». Si
