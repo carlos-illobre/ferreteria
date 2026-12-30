@@ -2,7 +2,7 @@
 // Reads the built index.html and adds up the JS it loads right away (entry and modulepreload). The mocks of the
 // sample phone (app/demo/demoMocks.ts, ADR-0046 §7) come in a file of their own, never in that first load.
 // RF-TE-37, ADR-0058 §8: js.keyboard, the files apart with the keyboard modules (app/keyboard/KeyboardLayer.tsx), stay
-// under 8 KB gzip and out of the first load.
+// under 12 KB gzip and out of the first load.
 // RNF-20, ADR-0051 §10 (RF-PN-21): js.bpmnEditor, the file apart with the BPMN editor and viewer that Procesos loads
 // with import() when a diagram opens (features/processes/components/DiagramCanvas.tsx), stays under 40 KB gzip
 // and out of the first load.
@@ -12,7 +12,7 @@ import { gzipSync } from "node:zlib";
 
 const LIMIT = 100 * 1024;
 const EDITOR_LIMIT = 40 * 1024;
-const KEYBOARD_LIMIT = 8 * 1024;
+const KEYBOARD_LIMIT = 12 * 1024;
 const DRAWINGS_LIMIT = 2 * 1024;
 const dist = "dist/frontend";
 const html = readFileSync(join(dist, "index.html"), "utf8");

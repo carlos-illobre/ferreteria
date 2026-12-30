@@ -2,12 +2,15 @@
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { insertAt } from "@shared/arrays/insertAt";
 import { stepQuantity } from "@shared/sell/stepQuantity";
+import { typedQuantity } from "@shared/sell/typedQuantity";
 import type { Product, SaleLine } from "@shared/sell/types";
 import type { Sell } from "../createSell";
 
 export interface LineActions {
   addProduct: (product: Product) => void;
   step: (line: SaleLine, direction: 1 | -1) => void;
+  // As it is written; what is not a quantity changes nothing.
+  typeQuantity: (line: SaleLine, text: string) => void;
   setMarkup: (line: SaleLine, markup: number) => void;
   setManualPrice: (line: SaleLine, price: number | null) => void;
   backToCalculated: (line: SaleLine) => void;
@@ -64,6 +67,10 @@ export const lineActions = (store: Sell): LineActions => ({
     patchLine(store, line.productId, {
       quantity: stepQuantity({ quantity: line.quantity, product, direction }, store.data.settings.unitSteps),
     });
+  },
+  typeQuantity: (line, text) => {
+    const quantity = typedQuantity(text, store.productOf(line), store.data.settings.unitSteps);
+    if (quantity !== null) patchLine(store, line.productId, { quantity });
   },
   setMarkup: (line, markup) => {
     store.selectedId.value = line.productId;

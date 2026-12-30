@@ -12,9 +12,17 @@ export interface LineMarkupProps {
 
 export const LineMarkup = ({ line }: LineMarkupProps): JSX.Element => {
   const sell = useSell();
+  const isMissing = line.markup === null;
+  // RF-TE-41, RF-TE-42: without a price, the arrows' mark starts here, as it comes or as it is asked for: drawn again.
   return (
     <span class={styles.row}>
-      <span class={styles.options} role="radiogroup" aria-label="Ganancia">
+      <span
+        key={sell.priceAsks.value}
+        class={styles.options}
+        role="radiogroup"
+        aria-label="Ganancia"
+        data-mark-start={isMissing ? "" : undefined}
+      >
         <span class={styles.label} aria-hidden="true">
           Ganancia
         </span>

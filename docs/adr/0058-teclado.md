@@ -2,19 +2,19 @@
 
 - **Estado:** Aceptado (diseño)
 - **Fecha:** 2026-12-28
-- **Requerimientos relacionados:** RF-TE-01 a RF-TE-38, CU-24; RF-CF-01, RF-US-22, RF-US-29, RF-US-31, RF-PN-18;
+- **Requerimientos relacionados:** RF-TE-01 a RF-TE-43, CU-24; RF-CF-01, RF-US-22, RF-US-29, RF-US-31, RF-PN-18;
   RNF-06, RNF-09, RNF-12, RNF-20, RNF-28, RNF-30; ADR-0006, ADR-0014, ADR-0022, ADR-0028, ADR-0031, ADR-0046,
   ADR-0047, ADR-0050, ADR-0051, ADR-0052, ADR-0055
 
 ## Contexto
-- El responsable decidió: el cursor queda en su caja y las flechas mueven una marca aparte por el menú, las pestañas y
-  los renglones; Tab es el del navegador; los atajos son Alt y una letra, de cada persona, y hacen lo mismo que un
+- El responsable decidió: el cursor queda en su caja y las flechas mueven una marca aparte por todo lo que se toca; Tab es el del navegador; los atajos son Alt y una letra, de cada persona, y hacen lo mismo que un
   clic; todo en módulos propios, sobre `packages/keyboard`, de su aplicación anterior.
 - La base son 898 líneas sin librerías, con 72 pruebas y el 100 % de cobertura, y pesa 4,0 KB gzip. Con las pantallas de
   hoy ya recorre renglones y menú. También tiene defectos medidos: un Enter puede hacer dos cosas (abrir un renglón y
   cobrar) y una tecla mantenida repite ([analisis/teclado.md](../analisis/teclado.md)).
 - El teclado es un `client/` puro: no hay nada que decida el servidor, salvo guardar lo que cada persona eligió.
-- Supuesto de RNF-20: `js.keyboard` < 8 KB gzip los dos módulos juntos. La primera carga crece 1,1 KB, medido (86,2 de
+- Supuesto de RNF-20: `js.keyboard` < 12 KB gzip los dos módulos juntos (con 8 no entra que las flechas lleguen a cada
+  control de cada pantalla; viene aparte y no cambia la primera carga). La primera carga crece 1,1 KB, medido (86,2 de
   100). Se estimaba < 1 KB; revisado, no pide cambios, porque queda dentro del tope de RNF-12.
 
 ## Alternativas consideradas
@@ -25,6 +25,9 @@
 | | Uno, como la base | Un solo lugar | Quien quiere uno copia los dos |
 | Cómo sabe un atajo qué hacer | **Una tabla de datos y un atributo en el botón** (`data-shortcut="sell.charge"`): el atajo toca ese botón | «Lo mismo que un clic» sale solo: sin permiso no hay botón, apagado no hace nada, y la letra se dibuja sobre él; la tabla no tiene funciones y se cambia sola | Lo que no tiene botón necesita su función |
 | | Comandos sobre el modelo de cada pantalla, como la base | No depende del dibujo | Repite en cada pantalla el permiso, el apagado y la espera que ya sabe el botón; 60 funciones; hay que decir aparte dónde va la letra |
+| Cómo se mueve la marca | **Por lo que se ve: renglones de pantalla en el orden de la página, y al costado lo más cercano** | Llega a todo, sin marcar cada pantalla; una prueba lo exige; se adivina mirando | Depende del dibujo: se prueba en un navegador de verdad |
+| | Solo por cercanía en el dibujo | Más simple | Deja controles sin camino: probado, en 6 de 30 pantallas |
+| | Una lista de paradas por pantalla | Se controla cada paso | Cada pantalla nueva hay que acordarse de hacerla |
 | Quién dibuja la marca | **El módulo: un recuadro fijo sobre lo marcado, con variables CSS** | Se desliza de un lugar a otro; no toca el HTML de la aplicación; igual en tablas, listas y menú | Hay que seguirla cuando algo se desplaza o cambia de tamaño |
 | | Una clase en lo marcado, como la base | Más simple | No se desliza; un renglón de tabla no acepta bordes redondeados |
 | Quién dibuja «Otras cosas» y las letras | **La aplicación, con lo que le pasa el módulo** | Usa sus piezas y su estilo | Un archivo más del anfitrión |
@@ -44,7 +47,8 @@ src/modules/keyboard-navigation/
   README.md
   client/  browser TypeScript, no framework
     startNavigation   the only entry: listens to the keys and returns what the host calls
-    marks, zones, boxes, layers      what is marked; menu, tabs and rows; when an arrow is the text's; the window on top
+    marks, stops, places, zones      what is marked; what there is to mark; where it is drawn; where each arrow goes
+    boxes, layers, start             when an arrow is the text's; the window on top; where the mark starts by itself
     oneAction, tabInside, windows    a held key acts once; Tab goes round inside a window; the cursor goes in and back
     markBox, markFrame, mark.css     the box drawn over what is marked, following scroll and changes
     announce, keepMark               what a screen reader hears; the row left in the place of one that goes
@@ -70,7 +74,8 @@ interface NavigationSetup {
   say: (name: string, at: number, count: number) => string;   // «Clientes, 5 de 15»
   onMenu: (isIn: boolean) => void;           // the menu shows its letters, and «Más» opens
   // «Otras cosas»: the host draws it as a [role=menu], and closes it with Esc or once one is chosen.
-  drawMore: (more: { row: HTMLElement | null; items: MoreItem[] }) => void;
+  // moreItems(buttons) gives each its name and its letter; it is loaded with what draws them.
+  drawMore: (more: { row: HTMLElement | null; near: HTMLElement; buttons: HTMLElement[] }) => void;
 }
 interface MoreItem { name: string; letter: string; isOn: boolean; isDanger: boolean; run: () => void }
 startNavigation(setup) → { stop(): void; toMenu(): void; openMore(): void; marked(): HTMLElement | null }
@@ -79,7 +84,11 @@ Lo que lee del HTML, además de `role`, `aria-*`, `disabled` e `inert`:
 
 | Atributo | Qué dice |
 |---|---|
-| `data-mark` | Se puede marcar. Con `data-mark="columns"`, las tarjetas de un tablero: ← y → cambian de columna. Con `data-mark="grid"`, los días de un calendario: ← y → cambian de día, ↑ y ↓ de semana |
+| `data-mark` | Un renglón: una parada, con sus botones adentro. Con `data-mark="columns"`, las tarjetas de un tablero: ↑ y ↓ se quedan en la columna. Con `data-mark="grid"`, los días de un calendario, adentro de `data-mark-grid` |
+| `data-mark-whole` | Un renglón que es una sola cosa: lo que tiene está también en lo que abre Enter |
+| `data-mark-start` | Donde empieza la marca, sola, cuando aparece: lo que falta elegir, o el botón de una ventana |
+| `data-help` | Un «?»: bajando se saltea |
+| `data-steps` | Una cantidad con «−» y «+»: alcanza con su caja |
 | `data-mark-main` | Dentro de lo marcado, lo que toca Enter (el nombre del producto); si no hay, lo marcado mismo |
 | `data-letters`, `data-key` | El menú y la letra sola de cada opción |
 | `data-tabs` | Un grupo de pestañas: las de la sección (`role="tab"`) o las de adentro de la pantalla (`role="radio"`) |
@@ -193,7 +202,7 @@ startShortcuts(setup) → stop()
 | Recorridos | Cada pantalla solo con el teclado; todo lo que se toca se alcanza; cada id de la tabla tiene su botón |
 | Visuales | La marca, las letras, «Otras cosas» y «Atajos de teclado», en los dos modos |
 
-`pnpm size` mide `js.keyboard` (los dos módulos y lo que los une) y falla si pasa de 8 KB o si entra en la primera
+`pnpm size` mide `js.keyboard` (los dos módulos y lo que los une) y falla si pasa de 12 KB o si entra en la primera
 carga. Lo que dibuja Ferrebress, la lista de «Otras cosas» y las letras sobre los botones, no es de los módulos: viene
 aparte (`js.keyboardDrawings`, menos de 2 KB) con la primera tecla que se aprieta. Así quien usa solo el mouse no lo
 baja, y está listo cuando hace falta.
@@ -204,7 +213,7 @@ Ninguna en producción: `valibot` (MIT) ya está. `happy-dom` (MIT) es de desarr
 ## Justificación
 - **Seguridad:** el teclado solo toca botones que la persona ya ve; los permisos y la huella los decide el servidor,
   como siempre. Lo que llega de los atajos es poco, propio y acotado.
-- **Batería y datos:** nada corre sin una tecla; unos 8 KB, una vez, y solo en la computadora.
+- **Batería y datos:** nada corre sin una tecla; menos de 12 KB, una vez, y solo en la computadora.
 - **Código para agentes:** la tabla es un archivo de datos; una tecla se cambia en una línea y un atajo se suma con un
   atributo.
 - **KISS:** el atributo aprovecha lo que el botón ya sabe, en lugar de repetirlo en sesenta comandos.
@@ -218,7 +227,7 @@ Ninguna en producción: `valibot` (MIT) ya está. `happy-dom` (MIT) es de desarr
 - Con un lector de pantalla, la marca del menú se anuncia por una región de avisos, no como foco.
 
 ## Se revisa si
-- `js.keyboard` pasa de 8 KB, o el teclado suma a la primera carga bastante más de los 1,1 KB medidos.
+- `js.keyboard` pasa de 12 KB, o el teclado suma a la primera carga bastante más de los 1,1 KB medidos.
 - La prueba en la notebook del local muestra que Alt y una letra no llega a la página.
 - Un segundo proyecto pide guardar las teclas igual: ahí se justifica una parte `server/`.
 - Chrome trae un recorrido con flechas que cubra la página entera.

@@ -2,6 +2,7 @@
 // kept for the product's next sale, and the sale in progress still there after reloading.
 import { expect, test, type Page } from "@playwright/test";
 import { signedIn } from "./signedIn";
+import { chargeSale } from "./confirmCharge";
 
 const add = async (page: Page, search: string, product: RegExp): Promise<void> => {
   await page.getByPlaceholder("Buscá un producto para sumarlo").fill(search);
@@ -12,11 +13,12 @@ test("CU-09: vender y cobrar; el % elegido queda para la próxima venta", async 
   await signedIn(page, "/sell");
   await add(page, "silicona acetica", /Silicona acética/);
   // Never sold: no markup yet (RF-PR-03).
-  await expect(page.getByRole("button", { name: /^Falta el precio/ })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^Falta el precio/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Cobrar \$/ })).toHaveCount(0);
   await page.getByRole("radio", { name: /^100/ }).click();
   const charged = page.waitForResponse((response) => response.url().endsWith("/api/sell/charge"));
   // 3 136,60 × 2 × 1,21 = 7 590,57, rounded up to $ 1000 (RF-PR-06).
-  await page.getByRole("button", { name: "Cobrar $ 8.000 · Efectivo" }).click();
+  await chargeSale(page, "Cobrar $ 8.000 · Efectivo");
   await expect(page.getByText("Cobrado · $ 8.000")).toBeVisible();
   expect((await charged).ok()).toBe(true);
 

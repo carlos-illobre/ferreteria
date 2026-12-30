@@ -440,12 +440,13 @@
   «Ayer». El campo muestra la fecha como «Jue 10/12/2026».
 - **[OK]** **Vender** es la primera opción del menú, en la computadora y en el celular.
 - **[OK]** En Vender, tocar el nombre de un producto abre sus datos completos, iguales a los de Productos:
-  precio de venta, stock, ganancia, «Cómo sale el precio» y «Más datos», con «Ver la ficha completa». Si se
-  cambia el % ahí, cambia también en el renglón de la venta.
+  precio de venta, stock, ganancia, «Cómo sale el precio» y «Más datos», con «Ver la ficha completa»; en la
+  computadora, también la cantidad, «Precio a mano» y «Sacar» (RF-TE-40). Si se cambia el % ahí, cambia también en el renglón de la venta.
 - **[OK]** Al entrar a la aplicación se abre **Vender** (RF-US-07).
 - **[OK]** Vender dice siempre por qué no se puede cobrar. Si un producto nunca se vendió y no tiene % de
-  ganancia (RF-PR-03), su precio dice «Sin precio», el renglón explica «Nunca se vendió: elegí la ganancia, o
-  tocá el lápiz para poner el precio a mano» y el botón de cobrar dice «Falta el precio de 1 producto».
+  ganancia (RF-PR-03), su precio dice «Sin precio», el renglón explica «Nunca se vendió: elegí la ganancia (← → y
+  Enter), o tocá el lápiz para poner el precio a mano» y el botón de cobrar dice «Falta el precio de 1 producto»: en la
+  computadora, apretarlo lleva a elegirla (RF-TE-42).
 - **[OK]** Cada precio de Vender lleva un lápiz: se ve que se puede cambiar a mano (RF-PR-05).
 - **[OK]** En Vender, el panel de cobro muestra **«Cómo sale el total»** con todos los productos de la venta:
   cada uno con su cantidad × precio por unidad y su importe, la suma, el recargo del medio de pago si tiene,

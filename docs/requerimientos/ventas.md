@@ -27,6 +27,7 @@
 - **RF-VE-07** `[SI]` Cantidades con decimales para productos fraccionables, siempre en valores
   "redondos" (100 g sí, 78 g no). `[OK]` Cada producto fraccionable tiene un **paso de venta**
   (ej. 100 g, 0,5 m); el paso por defecto de cada unidad se configura en Administración.
+  En la computadora la cantidad también se escribe; si no es un múltiplo del paso, no cambia.
 - **RF-VE-08** `[SI]` Anular una venta o registrar una devolución, con motivo; el producto vuelve
   al stock; queda en la auditoría.
   `[OK]` Lo devuelto de una venta en cuenta corriente deja de deberse, a lo que vale ese día (RF-CC-04); lo ya pagado
@@ -78,3 +79,13 @@
   producto se actualiza en su lugar y los que aparecen van al final. `[OK]` Los dispositivos reciben los más vendidos como una lista de productos ordenada, **sin cantidades ni
   importes**. El orden solo ya deja ver cuáles se venden más: lo ve cualquiera que use el buscador, aunque no pueda ver
   Reportes. Se acepta.
+- **RF-VE-15** `[SI]` **Confirmar antes de cobrar:** «Cobrar» muestra antes una ventana, «¿Cobrar $ 95.000?», con lo que es
+  fácil equivocar: cómo paga, la factura, el cliente y cuántos productos lleva. «Volver» deja la venta como estaba;
+  «Cobrar» la cobra, con su «Deshacer». Vale en la computadora y en el celular, en cuenta corriente y en un corte.
+  - **Lo que muestra es lo que se cobra.** Si mientras tanto cambia un precio, la factura, el cliente, el medio de pago o
+    los productos, no se cobra: la ventana sigue abierta con lo nuevo, lo dice y pide confirmar otra vez.
+  - En sus primeros 0,6 s, y cada vez que cambia lo que muestra, no toma ni un clic ni un Enter: eran para lo de antes.
+  - `[SI]` **Se puede apagar** en Configuración, «Confirmar antes de cobrar» («Muestra el total y cómo paga antes de
+    cobrar.»). Viene prendida. Es de cada persona y la sigue a cualquier dispositivo; en un corte vale lo último que
+    eligió. Apagada, «Cobrar» cobra en el momento, con las demás protecciones.
+

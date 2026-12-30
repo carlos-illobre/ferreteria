@@ -10,6 +10,7 @@ import { dropFailures } from "@modules/ui-kit/client/ui/Toast/dropFailures";
 import { dropWaiting } from "@modules/ui-kit/client/ui/Toast/dropWaiting";
 import { canAny } from "@modules/access/shared/can";
 import type { PermissionId } from "@modules/access/shared/types";
+import { chargeAsk } from "@domain/ChargeAsk/chargeAsk";
 import { catalogReader } from "@domain/DeviceCatalog/deviceCatalog";
 import { forgetShortcuts } from "@domain/Shortcuts/myShortcuts";
 import { forgetKeptDrawing } from "@features/processes/forgetKeptDrawing";
@@ -67,7 +68,9 @@ const forgetLacking = (now: ReadonlySet<PermissionId>): void => {
 };
 
 // Answers whether another account came in over the screen of the one before.
-export const followAccount = (before: WhoWasIn, { account, permissions }: SignedInAccount): boolean => {
+export const followAccount = (before: WhoWasIn, signedIn: SignedInAccount): boolean => {
+  const { account, permissions } = signedIn;
+  chargeAsk.keep(signedIn);
   const isOver = wasOnScreen(before, account.email);
   const isOther = wasOnDevice(account.email) || isOver;
   const now = new Set(permissions);

@@ -47,6 +47,8 @@ export default defineConfig({
         "src/frontend/app/keyboard/{placeMore,letterSpot,followShortcuts}.ts",
         // RF-TE-21, ADR-0058 §3: the factory keys of the shortcuts, and what each person sees of them.
         "src/frontend/domain/Shortcuts/**/*.ts",
+        // RF-VE-15: whether they confirm before charging.
+        "src/frontend/domain/ChargeAsk/**/*.ts",
         "src/frontend/app/canOpenPlace.ts",
         // RF-AN-05: the page's uncaught errors.
         "src/frontend/app/screenErrors.ts",

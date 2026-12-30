@@ -55,5 +55,5 @@ export const placeBox = (box: HTMLElement, element: Element): void => {
     height: px(frame.bottom - frame.top),
     clipPath: `inset(${hidden.map(px).join(" ")})`,
   });
-  box.dataset["markBox"] = element.closest("[data-tabs]") ? "top" : "";
+  box.dataset["markBox"] = element.matches("[data-mark]") ? "" : "top";
 };

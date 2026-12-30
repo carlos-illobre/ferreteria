@@ -2,7 +2,7 @@
 // (aria-controls) points to the marked row, as a search box with its list does; anything else is said in a live region,
 // because the standard only lets a box point to its own list.
 import { onMark } from "./marks";
-import { itemsAround } from "./zones";
+import { itemsAround } from "./stops";
 
 // «Customers, 5 of 15», in the host's words.
 export type Say = (name: string, at: number, count: number) => string;

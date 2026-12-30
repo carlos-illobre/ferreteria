@@ -26,9 +26,9 @@ describe("RF-TE-05: a board", () => {
   // Two columns, and a third far from them: a1 a2 a3 | b1 b2 | c1
   beforeEach(() => {
     draw(menuHtml + ["a1", "a2", "a3", "b1", "b2", "c1"].map(card).join(""));
-    ["a1", "a2", "a3"].forEach((id, at) => place(id, 0, at * 50));
-    ["b1", "b2"].forEach((id, at) => place(id, 120, at * 50));
-    place("c1", 400, 0);
+    ["a1", "a2", "a3"].forEach((id, at) => place(id, 200, 50 + at * 50));
+    ["b1", "b2"].forEach((id, at) => place(id, 320, 50 + at * 50));
+    place("c1", 600, 50);
   });
 
   it("↑ and ↓ stay in the column", () => {
@@ -65,7 +65,7 @@ describe("RF-TE-10: a calendar", () => {
     const days = ["d1", "d2", "d3", "d4", "d5"].map((id) => day(id, `aria-pressed="${id === chosen}"`));
     document.body.insertAdjacentHTML(
       "beforeend",
-      `<div role="dialog"><button>‹</button>${days.join("")}${day("d6", "disabled")}</div>`,
+      `<div role="dialog"><button>‹</button><p data-mark-grid>${days.join("")}${day("d6", "disabled")}</p></div>`,
     );
     ["d1", "d2", "d3", "d4", "d5", "d6"].forEach((id, at) => place(id, (at % 3) * 110, at < 3 ? 0 : 50));
     await seen();

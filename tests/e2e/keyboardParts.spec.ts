@@ -47,8 +47,11 @@ test("a card of the board, opened with Enter", async ({ page }) => {
   await page.locator("[data-card]").first().waitFor();
   await page.keyboard.press("ArrowDown");
   const first = await marked(page).getAttribute("data-card");
+  // → goes over the card's own button and on to the next column.
   await page.keyboard.press("ArrowRight");
-  await expect(marked(page)).not.toHaveAttribute("data-card", first ?? "");
+  if (!(await marked(page).getAttribute("data-card"))) await page.keyboard.press("ArrowRight");
+  await expect(marked(page)).toHaveAttribute("data-card", /^P-/);
+  expect(first).not.toMatch(/^P-/);
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/order\/./);
 });

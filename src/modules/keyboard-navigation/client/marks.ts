@@ -5,6 +5,14 @@ import { isUsable, topLayer } from "./layers";
 
 const markedAttribute = "data-marked";
 
+export const isChosen = (element: Element): boolean =>
+  element.matches(
+    ':is([aria-checked], [aria-selected], [aria-pressed], [aria-current]):not([aria-checked="false"], [aria-selected="false"], [aria-pressed="false"], [aria-current="false"])',
+  );
+export const chosenOf = <T extends Element>(items: T[]): T | undefined => items.find(isChosen);
+// The one that is open or chosen, or the first.
+export const home = <T extends Element>(items: T[]): T | undefined => chosenOf(items) ?? items[0];
+
 // Asked of each one, whether it can be used costs: of a long list, only of the ones needed.
 export const allMarksIn = (root: Element): HTMLElement[] => [
   ...root.querySelectorAll<HTMLElement>("[data-mark]"),
@@ -26,7 +34,20 @@ const change = (before: HTMLElement | null, next: HTMLElement | null): void => {
   document.dispatchEvent(new CustomEvent("keyboard:mark", { detail: next }));
 };
 
-export const mark = (element: HTMLElement): void => change(marked(), element);
+let ownAt = -Infinity;
+// By an arrow, or following what was marked.
+export const mark = (element: HTMLElement): void => {
+  ownAt = -Infinity;
+  change(marked(), element);
+};
+// RF-TE-13: put there by itself, where something just appeared or closed, it takes no Enter for a moment: that one was
+// meant for what was there before.
+const newMs = 600;
+export const markByItself = (element: HTMLElement): void => {
+  mark(element);
+  ownAt = performance.now();
+};
+export const isJustMarked = (): boolean => performance.now() - ownAt < newMs;
 
 // Tells what is marked now each time it changes, so nobody looks for it again. Returns how to stop.
 export const onMark = (handle: (now: HTMLElement | null) => void): (() => void) => {
@@ -35,8 +56,7 @@ export const onMark = (handle: (now: HTMLElement | null) => void): (() => void) 
   return () => document.removeEventListener("keyboard:mark", tell);
 };
 
-export const unmark = (): void => {
-  const now = marked();
+export const unmark = (now = marked()): void => {
   if (now) change(now, null);
 };
 

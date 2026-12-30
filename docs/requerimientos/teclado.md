@@ -23,37 +23,41 @@ calendario.
 
 - **RF-TE-03** `[SI]` **Dos focos:** el cursor queda en su caja de texto y las flechas mueven la marca, sin sacarlo. Se
   puede seguir escribiendo en el buscador con un renglón marcado.
-- **RF-TE-04** `[SI]` **La marca recorre el menú, las pestañas y los renglones,** también las tarjetas de un tablero y
-  las opciones de una lista abierta. Nunca se para en un botón como «Cobrar». No se para en lo apagado ni en lo
-  escondido. `[SI]` Son pestañas las de la sección y también las de adentro de una pantalla o de una tarjeta: los
-  grupos de Parámetros, «Lo que debe / Pagos», «Lista / Tablero» y los filtros a la vista de los que se elige uno. Lo
-  que se elige para completar un dato («Factura A / B») no es una pestaña: se alcanza con Tab.
-- **RF-TE-05** `[OK]` **Cómo se mueve:**
-  - ↑ y ↓ recorren los renglones de la pantalla; ← lleva a las pestañas de la sección y, desde la primera, al menú.
-    Desde un renglón, ← y → llevan al menú.
-  - En las pestañas, ← y → pasan de una a otra, y ↓ y ↑ van a lo que está abajo y arriba en la pantalla: otras
-    pestañas o los renglones. Un grupo de pestañas es una sola parada, en la que está abierta. Desde el primer
-    renglón, ↑ vuelve a las pestañas.
+- **RF-TE-04** `[SI]` **La marca llega a todo lo que se toca:** el menú, las pestañas, los renglones, las tarjetas de un
+  tablero y cada botón, interruptor, opción, enlace y lista de cualquier pantalla o ventana, también «Cobrar». No se para
+  en lo apagado ni en lo escondido, y nunca va sola a un botón que cobra, borra o saca algo.
+  - **Un grupo es una sola parada,** en la que está elegida: el menú, las pestañas (las de la sección y las de adentro
+    de una pantalla, como los grupos de Parámetros), los filtros, las opciones de las que se elige una y los días de un
+    calendario.
+  - **Un renglón también es una parada;** → pasa por sus botones. En Vender, lo que tiene un renglón está en la ventana
+    que abre Enter, y → va al panel de cobrar.
+  - **En una cantidad** para en su número, con «−» y «+» en ← y →.
+- **RF-TE-05** `[SI]` **Se mueve por lo que se ve:** ← y → van por el mismo renglón de la pantalla; ↑ y ↓, al de arriba y al
+  de abajo, en el orden en que se lee.
+  - Pasado el último de su renglón, ← y → van a lo que hay a ese costado: otra columna o el menú. Desde la primera
+    pestaña de adentro de una pantalla, ← va antes a las de la sección.
+  - El menú se recorre con ↑ y ↓; → entra a la pantalla: a las pestañas de la sección, a las de adentro, a los
+    renglones o al buscador, lo primero que haya.
+  - Sin nada marcado, ↓ va directo al primer renglón, también desde el buscador, y ↑ al último; ← va a las pestañas de
+    la sección o al menú, y → entra a la pantalla. Desde cualquier otra caja, van a lo que está a su lado.
   - Un segundo renglón de pestañas de la sección es otra parada: ↓ baja a él desde el primero y ↑ vuelve.
-  - Desde la primera pestaña de adentro de una pantalla, ← va a las de la sección o, si no hay, al menú.
-  - En el menú, ↑ y ↓ lo recorren y → entra a las pestañas de la sección; si no hay, a las de la pantalla, y si
-    tampoco hay, a los renglones.
-  - Sin nada marcado, ↓ va directo al primer renglón, también desde el buscador; si no hay renglones, a las pestañas.
-    → entra a las pestañas, como desde el menú; si no hay ninguna, va al menú.
-  - En un tablero, ← y → cambian de columna; desde la primera, ← va al menú. Desde la primera tarjeta de una columna,
-    ↑ va a las pestañas de arriba.
+  - Bajando, la marca saltea un «?» que está solo; subiendo, para en él.
+  - En un tablero, ↑ y ↓ se quedan en la columna; desde la primera tarjeta, ↑ va a lo que está arriba del tablero.
+  - En una caja para escribir entra el cursor, con lo que tiene elegido: lo que se escribe lo reemplaza.
   - En las puntas se queda: no da la vuelta. La pantalla se corre sola para que la marca se vea.
 - **RF-TE-06** `[SI]` **Enter abre lo marcado,** lo mismo que un clic. Pasar por encima nunca elige. Sin nada marcado,
   Enter es de donde está el cursor, como hoy: en una caja confirma, en un botón lo aprieta. Con el buscador vacío no
   hace nada.
 - **RF-TE-07** `[OK]` **Con el cursor en una caja con texto,** ← y → mueven la rayita; mueven la marca solo desde el
   principio o el final. En una caja de varios renglones, las cuatro flechas son del texto. Una caja con su lista abierta
-  usa ↑, ↓ y Enter para la lista, como hoy.
+  usa ↑, ↓ y Enter para la lista, como hoy. ↑ y ↓ salen de una caja de un renglón. En una cantidad, ← y → son «−» y
+  «+», y el número también se puede escribir. Con algo marcado, las cuatro flechas son de la marca.
 - **RF-TE-08** `[SI]` **Tab es el del navegador:** va por las cajas y los botones, en orden, y Mayús + Tab vuelve. Con
   una ventana abierta, no sale de ella; Esc la cierra.
 - **RF-TE-09** `[SI]` **Esc** cierra la ventana de más arriba, como hoy. Sin ventanas, saca la marca.
 - **RF-TE-10** `[OK]` **Ventanas:** al abrirse, el cursor va a su primera caja o, si pide confirmar, al botón que
-  **no** lo hace. En una lista desplegable queda marcada la opción elegida; en el calendario, el día elegido, y las
+  **no** lo hace. `[SI]` La de cobrar una venta empieza en «Cobrar» (RF-VE-15): pasa en cada venta. No toma un Enter en
+  sus primeros 0,6 s, ni uno mantenido, ni el de un lector. En una lista desplegable queda marcada la opción elegida; en el calendario, el día elegido, y las
   flechas cambian de día y de semana. Al cerrarse, el cursor y la marca vuelven a donde estaban.
 - **RF-TE-11** `[SI]` **Cuándo se ve la marca:** aparece con la primera flecha y se va al hacer clic, al escribir, con
   Tab o con Esc. Se ve igual en todas las pantallas y se distingue del cursor por la forma, no solo por el color.
@@ -62,7 +66,7 @@ calendario.
 - **RF-TE-13** `[SI]` **Una tecla mantenida no repite la acción:** Enter, la barra espaciadora y los atajos actúan una
   sola vez. Las flechas sí se repiten. Un atajo apretado dos veces por error hace una sola
   cosa: la misma tecla espera 0,6 s, o 0,25 s si saca renglones, y lo que recién aparece (una pantalla, una ventana)
-  no recibe otra por 0,6 s. Mover el cursor, «Deshacer», el menú y las pestañas no esperan nunca.
+  no recibe otra por 0,6 s; tampoco un Enter la marca que aparece sola (RF-TE-41). Mover el cursor, «Deshacer», el menú y las pestañas no esperan nunca.
 - **RF-TE-14** `[OK]` **Un lector de códigos que escribe como teclado no aprieta botones:** un Enter que llega a menos
   de 50 ms de otro carácter no activa un botón. En una caja funciona como hoy. El MVP escanea con la cámara
   (RF-VE-01): protege si se suma un lector de mano.
@@ -75,6 +79,23 @@ calendario.
   coma escriben la cantidad y Enter la guarda si no hay nada marcado; las paletas de colores siguen como hoy.
 - **RF-TE-17** `[OK]` **La marca no se pierde:** si desaparece su renglón, pasa al que quedó en su lugar; si la lista se
   reordena, lo sigue; con «Ver más antiguas», va al primero de los nuevos.
+
+## Vender solo con las flechas y Enter
+
+- **RF-TE-39** `[SI]` **Una venta entera se hace con las cuatro flechas, Enter y las palabras de la búsqueda,** sin Tab, Alt,
+  Esc ni mouse: buscar, cantidad, ganancia, precio a mano, sacar un renglón, factura, cliente, cómo paga, cobrar y
+  «Deshacer». Cada ventana del camino se termina y se cierra con sus botones.
+- **RF-TE-40** `[SI]` **Enter en un renglón abre «Producto»,** con su cantidad (el cursor empieza ahí; Enter cierra),
+  «Precio a mano», «Sacar», la ganancia y las secciones, que se abren con Enter.
+- **RF-TE-41** `[SI]` **Un producto que nunca se vendió pide su ganancia solo:** al sumarlo con el teclado, la marca va a sus
+  porcentajes, en el mismo renglón, y el cursor sigue en el buscador. ← y → la mueven, Enter elige y la marca pasa al
+  renglón. El renglón lo dice: «Nunca se vendió: elegí la ganancia (← → y Enter), o tocá el lápiz para poner el precio a
+  mano». En la ventana «Producto» sin precio, la marca empieza también ahí. En los primeros 0,6 s no toma un Enter.
+- **RF-TE-42** `[SI]` **«Cobrar» lleva a lo que falta:** en la computadora, si falta un precio («Falta el precio de 1
+  producto»), apretarlo, con Enter, su atajo o el mouse, muestra los porcentajes del primero que no lo tiene; si es la
+  cuenta corriente en un corte, abre «Cómo paga».
+- **RF-TE-43** `[SI]` **Después de cobrar,** el cursor está en el buscador y nada queda marcado: otro Enter no hace nada.
+  «Deshacer» se alcanza con ↓. Un Enter mantenido, el de un lector de códigos y el del buscador nunca cobran.
 
 ## Alt + 0 y Alt + .
 
@@ -160,6 +181,6 @@ calendario.
   en una página de HTML común, sin `ui-kit`.
 - **RF-TE-37** `[OK]` **No pesa al abrir:** los dos se cargan después de la primera pantalla. Medido
   (RNF-20): la primera carga crece 1,1 KB gzip (86,2 de 100), revisado en ADR-0058; `js.keyboard`, los dos juntos,
-  < 8 KB.
+  < 12 KB.
 - **RF-TE-38** `[OK]` **Nada queda afuera sin decirlo:** una prueba recorre cada pantalla y falla si algo que se toca
   no se alcanza con el teclado; otra, si una pantalla pasa de ocho letras, dos chocan o una acción no existe.

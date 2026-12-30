@@ -24,4 +24,6 @@ export interface SignedInAccount extends Account {
   sessionRef: string | null;
   // RF-SC-02, RF-SC-11: whether this device goes on selling without internet, and how many hours since the last answer.
   offline: { isOn: boolean; hours: number };
+  // RF-VE-15: whether they confirm before charging a sale.
+  asksBeforeCharge: boolean;
 }

@@ -59,6 +59,7 @@ export const LineRow = ({ line, isSelected, isLatest }: LineRowProps): JSX.Eleme
     <TableRow
       isOpen={isSelected}
       isLatest={isLatest}
+      isWhole
       onClick={(event) => isOnControl(event) || sell.select(line)}
     >
       <TableCell isLead>
@@ -71,6 +72,7 @@ export const LineRow = ({ line, isSelected, isLatest }: LineRowProps): JSX.Eleme
           value={formatDecimal(line.quantity)}
           unit={unitLabel(sell.productOf(line))}
           onStep={(direction) => sell.step(line, direction)}
+          onType={(text) => sell.typeQuantity(line, text)}
         />
       </TableCell>
       <TableCell isRight class={text.num}>

@@ -8,10 +8,11 @@ export interface ProductMarkupProps {
   markups: number[];
   value: number | null;
   onChange: (markup: number) => void;
+  isStart?: boolean;
 }
 
 // RF-PR-02: the markup, remembered for the next sale of this product.
-export const ProductMarkup = ({ markups, value, onChange }: ProductMarkupProps): JSX.Element => (
+export const ProductMarkup = ({ markups, value, onChange, isStart }: ProductMarkupProps): JSX.Element => (
   <div class={styles.markup}>
     <div class={styles.markupHead}>
       <span class={styles.groupHead}>Ganancia</span>
@@ -22,6 +23,6 @@ export const ProductMarkup = ({ markups, value, onChange }: ProductMarkupProps):
         </Help>
       )}
     </div>
-    <MarkupPicker markups={markups} value={value} onChange={onChange} />
+    <MarkupPicker markups={markups} value={value} onChange={onChange} isStart={isStart} />
   </div>
 );

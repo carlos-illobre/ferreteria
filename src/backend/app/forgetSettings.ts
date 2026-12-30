@@ -5,6 +5,7 @@ import type { Database } from "@backend/db/schema";
 
 export const forgetSettings = async (trx: Transaction<Database>, userId: string): Promise<void> => {
   await trx.deleteFrom("user_preference").where("user_id", "=", userId).execute();
+  await trx.deleteFrom("user_charge_ask").where("user_id", "=", userId).execute();
   await trx.deleteFrom("user_offline").where("user_id", "=", userId).execute();
   await trx.deleteFrom("user_shortcut").where("user_id", "=", userId).execute();
 };

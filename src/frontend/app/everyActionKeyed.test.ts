@@ -15,7 +15,12 @@ const repeatable = [
     "/api/secrets/save",
     "/api/mail/client",
   ],
-  ...["/api/settings/preferences", "/api/settings/shortcuts", "/api/settings/offline"],
+  ...[
+    "/api/settings/preferences",
+    "/api/settings/shortcuts",
+    "/api/settings/offline",
+    "/api/settings/chargeAsk",
+  ],
   ...["/api/feedback/state"],
   ...["/api/customers/save", "/api/customers/block", "/api/orders/draft"],
   ...["/api/catalog/barcode", "/api/catalog/savePhoto", "/api/product/markup", "/api/product/place"],

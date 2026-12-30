@@ -1,122 +1,135 @@
-// RF-TE-05: where each arrow takes the mark: the menu ([data-letters]) and, beside it, what is walked from top to bottom
-// in the order of the page: the rows and each group of tabs ([data-tabs]), one stop whatever it has. With a window open,
-// only what is inside it.
-import { nextInColumns, nowInColumns } from "./columns";
-import { isUsable, openLayer } from "./layers";
-import { allMarksIn, marksIn } from "./marks";
+// RF-TE-05: where each arrow takes the mark, by what is seen on the screen: ← and → along the line it is in, ↑ and ↓ to the
+// next line. Lines are taken in the order of the page, so every control has its way to it.
+import { home } from "./marks";
+import {
+  type ArrowKey,
+  isAt,
+  isBeside,
+  isForward,
+  isInLine,
+  isSideways,
+  nearestAcross,
+  thatWay,
+} from "./places";
+import { isUsable } from "./layers";
+import * as at from "./stops";
 
-export type ArrowKey = "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight";
 type Next = HTMLElement | undefined;
-type Now = HTMLElement | null;
-type Moves = Record<ArrowKey, (now: Now) => Next>;
-type Zone = "menu" | "tabs" | "rows";
 
-const group = "[data-tabs]";
-const groupOf = (element: Element): Element | null => element.closest(group);
-const isInMenu = (element: Element): boolean => element.closest("[data-letters]") !== null;
+const isUnderOrOver = (one: Element, other: Element): boolean =>
+  isInLine(one, other, "ArrowUp") || isInLine(one, other, "ArrowDown");
 
-const all = (selector: string, root: ParentNode = document): HTMLElement[] => [
-  ...root.querySelectorAll<HTMLElement>(selector),
-];
-const menuItems = (): HTMLElement[] => all("[data-letters] [data-mark]").filter(isUsable);
-const tabsIn = (tabs: Element): HTMLElement[] => all("[role=tab], [role=radio]", tabs).filter(isUsable);
-const tabsAround = (tab: Now): HTMLElement[] => tabsIn(groupOf(tab as Element) as Element);
-const stops = (selector = `[data-mark], ${group}`): HTMLElement[] =>
-  all(selector).filter((element) => !isInMenu(element));
-const rows = (): HTMLElement[] => stops("[data-mark]");
+const neighbor = (some: HTMLElement[], now: HTMLElement, key: ArrowKey): Next =>
+  some[some.indexOf(now) + (isForward(key) ? 1 : -1)];
 
-const isOpenOne = (element: Element): boolean =>
-  element.matches(
-    '[aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])',
+const inOtherLine = (members: HTMLElement[], now: HTMLElement, key: ArrowKey): Next => {
+  const beside = neighbor(members, now, key);
+  return beside && !isUnderOrOver(now, beside) ? beside : undefined;
+};
+// Within its group; past the end of one of its lines, the next one.
+const inGroup = (now: HTMLElement, key: ArrowKey): Next => {
+  const group = at.groupOf(now);
+  if (!group) return undefined;
+  const members = at.membersOf(group);
+  const near = thatWay(members, now, key).find((one) => isInLine(now, one, key));
+  return near ?? (isSideways(key) ? inOtherLine(members, now, key) : undefined);
+};
+// A row and its buttons, one after the other.
+const inRow = (now: HTMLElement, key: ArrowKey): Next => {
+  const own = at.rowAround(now) ?? now;
+  return isSideways(key) && at.isRow(own) ? neighbor(at.insideOf(own), now, key) : undefined;
+};
+
+// What a list has scrolled out of sight is not where it seems.
+const isInSight = (element: Element): boolean => {
+  const { left, right, top, bottom } = element.getBoundingClientRect();
+  const seen = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+  return seen !== null && (element.contains(seen) || seen.contains(element));
+};
+const isHelp = (stop: Element): boolean => stop.matches("[data-help]");
+
+// ↓ passes over a line with nothing but its «?», and ↑ stops at it. In a line, at what is nearest.
+const inNextLine = (ahead: HTMLElement[], from: Element, key: ArrowKey): Next => {
+  const [first] = ahead;
+  if (!first) return undefined;
+  const isElse = (stop: HTMLElement | null): boolean => !stop || !isBeside(first, stop);
+  const end = [...ahead, null].findIndex(isElse);
+  const line = nearestAcross(ahead.slice(0, end), from);
+  if (isForward(key) && line.every(isHelp)) return inNextLine(ahead.slice(end), from, key);
+  return at.firstIn([...line.filter((stop) => !isHelp(stop)), ...line]);
+};
+const toLine = (ahead: HTMLElement[], from: HTMLElement, key: ArrowKey): Next => {
+  const next = ahead.findIndex((stop) => !isBeside(from, stop));
+  return next < 0 ? undefined : inNextLine(ahead.slice(next), from, key);
+};
+// Past the end of its line, what is there on the screen: another column, or the menu.
+const toTheSide = (ahead: HTMLElement[], from: HTMLElement, key: ArrowKey): Next => {
+  const [beside] = ahead;
+  if (beside && isBeside(from, beside) && isAt(from, beside, key)) return at.standIn(beside);
+  const own = at.stopOf(from);
+  const inSight = at.stops().filter((stop) => stop !== own && isInSight(stop));
+  return at.firstIn(thatWay(inSight, from, key));
+};
+const outward = (now: HTMLElement, key: ArrowKey): Next => {
+  const own = at.stopOf(now);
+  const from = at.rowAround(now) ?? now;
+  const inOrder = at.stops().filter((stop) => at.standIn(stop) && !at.isInMenu(stop));
+  if (!isForward(key)) inOrder.reverse();
+  const ahead = inOrder.slice(inOrder.indexOf(own) + 1);
+  return (isSideways(key) ? toTheSide : toLine)(ahead, from, key);
+};
+
+const search = "[type=search], [role=combobox]";
+const sectionTab = (): Next => home(at.all("[data-tabs] [role=tab]").filter(isUsable));
+// The section's own tabs, those inside the screen, its rows, its search box, or the first
+// thing it has.
+const intoPage = (): Next =>
+  sectionTab() ??
+  at.firstIn(at.all("[data-tabs]")) ??
+  at.firstIn(at.rows()) ??
+  at.firstIn(at.all(search)) ??
+  at.firstIn(at.stops().filter((stop) => !stop.closest(`header, ${at.menu}`)));
+
+// The menu is one more column, walked on its own.
+const inMenu = (key: ArrowKey): Next => (key === "ArrowRight" ? intoPage() : undefined);
+// From tabs inside the screen, ← goes to the section's before the menu.
+const throughSection = (now: HTMLElement, next: Next): Next => {
+  const isInside = next && at.isInMenu(next) && now.closest("[data-tabs] [role=radio]");
+  return isInside ? (sectionTab() ?? next) : next;
+};
+// On a board, ↑ and ↓ stay in the column; from its top, to what is over the board.
+const isCard = (element: Element): boolean => element.matches('[data-mark="columns"]');
+const inColumn = (now: HTMLElement, key: ArrowKey): Next => {
+  const near = thatWay(at.stops(), now, key).filter((stop) => at.standIn(stop) && !at.isInMenu(stop));
+  const inLine = near.find((stop) => isInLine(now, stop, key));
+  return at.firstIn(
+    [inLine, isForward(key) ? undefined : near.find((stop) => !isCard(stop))].filter((stop) => !!stop),
   );
-// The section or the tab that is open, or the first.
-const home = (items: HTMLElement[]): Next => items.find(isOpenOne) ?? items[0];
-
-export const menuHome = (): Next => home(menuItems());
-
-// Where the mark stands in a stop: of a group of tabs, on the open one.
-const standIn = (stop: HTMLElement): Next => {
-  if (stop.matches(group)) return home(tabsIn(stop));
-  return isUsable(stop) ? stop : undefined;
 };
-
-// From what is marked, or from the end the arrow comes from, the first one that will do: a list may be long, and nothing
-// is asked of the rest of it.
-const beside = (items: HTMLElement[], step: 1 | -1, now?: Element | null): Next => {
-  const at = items.indexOf(now as HTMLElement);
-  const ahead = step === 1 ? items.slice(at + 1) : items.slice(0, now ? at : undefined).reverse();
-  const next = ahead.find(standIn);
-  return next && standIn(next);
+const inPage = (now: HTMLElement, key: ArrowKey): Next => {
+  if (isCard(now) && !isSideways(key)) return inColumn(now, key);
+  const next = inRow(now, key) ?? outward(now, key);
+  return key === "ArrowLeft" ? throughSection(now, next) : next;
 };
+const from = (now: HTMLElement, key: ArrowKey): Next =>
+  inGroup(now, key) ?? (at.isInMenu(now) ? inMenu(key) : inPage(now, key));
 
-type UpAndDown = Pick<Moves, "ArrowUp" | "ArrowDown">;
-const upAndDown = (go: (step: 1 | -1, now: Now) => Next): UpAndDown => ({
-  ArrowUp: (now) => go(-1, now),
-  ArrowDown: (now) => go(1, now),
-});
-const throughPage = upAndDown((step, now) => beside(stops(), step, now && (groupOf(now) ?? now)));
-const nowhere = (): Next => undefined;
-// The section's own tabs; the ones inside a screen are options of what it shows.
-const sectionTab = (): Next => home(all(`${group} [role=tab]`).filter(isUsable));
-const toTabs = (): Next => sectionTab() ?? menuHome();
-const intoTabs = (): Next => sectionTab() ?? beside(stops(group), 1);
-
-const moves: Record<Zone | "none", Moves> = {
-  menu: {
-    ...upAndDown((step, now) => beside(menuItems(), step, now)),
-    ArrowLeft: nowhere,
-    ArrowRight: () => intoTabs() ?? beside(rows(), 1),
-  },
-  tabs: {
-    ...throughPage,
-    ArrowLeft: (now) =>
-      beside(tabsAround(now), -1, now) ?? (now?.matches("[role=tab]") ? menuHome() : toTabs()),
-    ArrowRight: (now) => beside(tabsAround(now), 1, now),
-  },
-  rows: { ...throughPage, ArrowLeft: menuHome, ArrowRight: menuHome },
-  // From a search box, straight to what it found.
-  none: {
-    ...upAndDown((step) => beside(rows(), step) ?? beside(stops(), step)),
-    ArrowLeft: toTabs,
-    ArrowRight: () => intoTabs() ?? menuHome(),
-  },
+// With nothing marked: ← and → to the tabs or the menu; ↑ and ↓ straight to the rows, what a search box found.
+const toTabs = (): Next => sectionTab() ?? at.menuHome();
+const toRows = (key: ArrowKey): Next =>
+  at.firstIn(isForward(key) ? at.rows() : at.rows().reverse()) ?? intoPage();
+const begin = (key: ArrowKey): Next => {
+  if (key === "ArrowLeft") return toTabs();
+  return isSideways(key) ? intoPage() : toRows(key);
 };
-
-const zoneOf = (element: Element): Zone => {
-  if (isInMenu(element)) return "menu";
-  return groupOf(element) ? "tabs" : "rows";
+// Or from a card or a day of a calendar that has the cursor.
+const isStart = (cursor: Element): boolean => cursor.matches("input, textarea") || at.isRow(cursor);
+const fromCursor = (key: ArrowKey): Next => {
+  const cursor = document.activeElement as HTMLElement;
+  const isToRows = cursor.matches(search) && !isSideways(key) && at.rows().some(isUsable);
+  return isStart(cursor) && !isToRows ? from(cursor, key) : undefined;
 };
-const zoneItems = { menu: menuItems, tabs: tabsAround, rows: () => rows().filter(isUsable) };
-
-// What the arrows walk where this one is: its section, its tabs, its rows or its window.
-export const itemsAround = (element: HTMLElement): HTMLElement[] => {
-  const layer = openLayer();
-  return layer ? marksIn(layer) : zoneItems[zoneOf(element)](element);
-};
-
-const inLayer = (layer: Element, key: ArrowKey, now: Now): Next => {
-  if (/Left|Right/.test(key)) return undefined;
-  return beside(allMarksIn(layer), key === "ArrowDown" ? 1 : -1, now);
-};
-
-// Out of a board: from its first column to the menu, as from any row; from the top of any, to the tabs above it.
-const outOfColumns: Partial<Record<ArrowKey, (now: HTMLElement) => Next>> = {
-  ArrowLeft: menuHome,
-  ArrowUp: (now) =>
-    beside(
-      stops().filter((stop) => stop === now || stop.matches(group)),
-      -1,
-      now,
-    ),
-};
-const besideColumns = (now: HTMLElement, key: ArrowKey): Next =>
-  nextInColumns(now, key) ?? (openLayer() ? undefined : outOfColumns[key]?.(now));
 
 // Where the arrow takes the mark from what is marked now; undefined: it stays where it is.
-export const nextMark = (key: ArrowKey, now: Now): Next => {
-  const inColumns = nowInColumns(now);
-  if (inColumns) return besideColumns(inColumns, key);
-  const layer = openLayer();
-  if (layer) return inLayer(layer, key, now);
-  return moves[now ? zoneOf(now) : "none"][key](now);
-};
+export const nextMark = (key: ArrowKey, now: HTMLElement | null): Next =>
+  now ? from(now, key) : (fromCursor(key) ?? begin(key));

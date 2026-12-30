@@ -3,6 +3,7 @@ import { test, type Locator, type Page } from "@playwright/test";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
 import { shot } from "./shot";
+import { confirmCharge } from "../e2e/confirmCharge";
 
 const openSell = (page: Page, mode: Mode = "light"): Promise<void> =>
   open(page, "/sell", { mode, ready: "Lo que lleva" });
@@ -130,6 +131,8 @@ test.describe("states", () => {
   test("charged", async ({ page }) => {
     if (isPhone()) await page.getByRole("button", { name: "Cobrar", exact: true }).click();
     await page.getByRole("button", { name: /^Cobrar \$/ }).click();
+    await shot(page, "sell-confirm");
+    await confirmCharge(page);
     await page.getByText("Cobrado").waitFor();
     await shot(page, "sell-charged");
   });

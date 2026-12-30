@@ -34,9 +34,13 @@ export interface Sell extends LineMath {
   isWhyOpen: Signal<boolean>;
   isCharged: Signal<boolean>;
   isCharging: Signal<boolean>;
+  // The window that asks before charging is open (RF-VE-15).
+  isAsking: Signal<boolean>;
   // RF-PR-13: what the device showed before the server's new prices (by product id), until «Cobrar» again.
   oldPrices: Signal<Record<string, number>>;
   oldTotal: Signal<number | null>;
+  // Up each time the person asks which price is missing (RF-TE-42).
+  priceAsks: Signal<number>;
   // The open layers that more than one place opens.
   manualLineId: Signal<string | null>;
   customerPick: Signal<CustomerPick | null>;
@@ -66,9 +70,12 @@ const layers = (): Pick<
   photoId: signal<string | null>(null),
 });
 
-const chargeState = (data: SellData): Pick<Sell, "isCharged" | "isCharging" | "oldPrices" | "oldTotal"> => ({
+const chargeState = (
+  data: SellData,
+): Pick<Sell, "isCharged" | "isCharging" | "isAsking" | "oldPrices" | "oldTotal"> => ({
   isCharged: signal(data.sale.isCharged),
   isCharging: signal(false),
+  isAsking: signal(false),
   oldPrices: signal<Record<string, number>>({}),
   oldTotal: signal<number | null>(null),
 });
@@ -107,6 +114,7 @@ export const createSell = (
     customer: signal<Customer | null>(sale.customer),
     paymentId,
     isWhyOpen: signal(true),
+    priceAsks: signal(0),
     ...chargeState(data),
     ...layers(),
     subtotal,

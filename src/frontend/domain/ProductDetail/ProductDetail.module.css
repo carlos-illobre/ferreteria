@@ -18,6 +18,7 @@
   }
   .right {
     text-align: right;
+    white-space: nowrap;
   }
   .label {
     display: inline-flex;
@@ -40,6 +41,10 @@
     font-size: 28px;
     line-height: 34px;
     font-weight: 600;
+  }
+  /* «Sin contar» leans: its last letter stays within the margin. */
+  .number i {
+    padding-right: 5px;
   }
   /* Inside the big price it keeps its font. */
   .quiet {

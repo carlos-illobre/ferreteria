@@ -30,6 +30,37 @@ export const rowsHtml = `
     <button id="pay">Pay</button>
   </main>`;
 
+// Where each control is drawn: the test's browser lays nothing out. The menu, a column at the left; the rest at its right, one
+// under the other; what is in a group ([data-tabs], [role=radiogroup], [data-line]) or in a row, side by side.
+const controls = "button, input, textarea, summary, a, [data-mark]";
+const lineOf = (element: Element): Element =>
+  element.closest("[data-tabs], [role=radiogroup], [data-line]") ?? element.closest("[data-mark]") ?? element;
+const isIn = (element: Element): boolean => element.closest("[data-letters]") !== null;
+const all = (within: Element): Element[] => [...within.querySelectorAll(controls)];
+const placeOf = (element: Element): DOMRect => {
+  if (!element.matches(controls)) return aroundOf(all(element));
+  const others = all(document.body).filter((one) => isIn(one) === isIn(element));
+  if (isIn(element)) return new DOMRect(0, others.indexOf(element) * 50, 100, 40);
+  const line = lineOf(element);
+  const y = [...new Set(others.map(lineOf))].indexOf(line) * 50;
+  if (element === line) return new DOMRect(200, y, 500, 40);
+  const inLine = others.filter((one) => lineOf(one) === line && one !== line);
+  return new DOMRect(200 + inLine.indexOf(element) * 60, y, 50, 40);
+};
+const aroundOf = (some: Element[]): DOMRect => {
+  const places = some.map((one) => one.getBoundingClientRect());
+  const [left, top] = [Math.min(...places.map(({ x }) => x)), Math.min(...places.map(({ y }) => y))];
+  const [right, bottom] = [
+    Math.max(...places.map((place) => place.right)),
+    Math.max(...places.map((place) => place.bottom)),
+  ];
+  return new DOMRect(left, top, right - left, bottom - top);
+};
+Element.prototype.getBoundingClientRect = function (this: Element) {
+  return placeOf(this);
+};
+document.elementFromPoint = () => document.body;
+
 // Draws it; the ids of what is clicked, in order.
 export const draw = (html: string): string[] => {
   document.body.innerHTML = html;

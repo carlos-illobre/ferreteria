@@ -2,8 +2,8 @@
 
 **Objetivo:** que en la computadora se pueda hacer todo sin soltar el teclado, y que cada persona tenga a mano las
 teclas de lo que más usa. **Actores:** cualquiera que entra, en la computadora. Cada uno alcanza lo que sus permisos
-le muestran. **Requisitos:** RF-TE-01 a RF-TE-38 ([teclado.md](../requerimientos/teclado.md)). La parte A (flechas) es
-RF-TE-01 a 19 y 29; la parte B (atajos), RF-TE-20 a 28; los módulos, RF-TE-30 a 38. **Dependencias:**
+le muestran. **Requisitos:** RF-TE-01 a RF-TE-43 ([teclado.md](../requerimientos/teclado.md)). La parte A (flechas) es
+RF-TE-01 a 19, 29 y 39 a 43; la parte B (atajos), RF-TE-20 a 28; los módulos, RF-TE-30 a 38. **Dependencias:**
 - **Dura:** ninguna que falte. La parte B va después de la A.
 - **Blandas:** CU-02 (preferencias, donde se guardan los atajos), CU-19 (permisos), CU-21 (registro de lo hecho).
 
@@ -16,22 +16,35 @@ RF-TE-01 a 19 y 29; la parte B (atajos), RF-TE-20 a 28; los módulos, RF-TE-30 a
 3. Con ↓ y ↑ marca un renglón de la venta, sin sacar el cursor del buscador. Enter abre sus datos; Alt + X lo saca, con
    «Deshacer».
 4. Alt + G abre «Cómo paga», con el medio elegido marcado. Baja con ↓ y elige con Enter.
-5. Alt + P cobra: «Cobrado · $ 95.000», con «Deshacer». Si deja la tecla apretada, cobra una sola vez.
+5. Alt + P abre «¿Cobrar $ 95.000?», y otra vez Alt + P, o Enter, la cobra: «Cobrado · $ 95.000», con «Deshacer». Si
+   deja la tecla apretada, no se confirma sola.
+
+### Flujo — vender solo con las flechas y Enter
+1. En Vender, con el cursor en el buscador, el usuario escribe «cable», baja con ↓ por lo encontrado y elige con Enter.
+2. Si el producto nunca se vendió, la marca aparece en sus porcentajes: → hasta el que quiere y Enter.
+3. Escribe el producto siguiente, o sigue con ↓ hasta un renglón. Enter abre «Producto»: escribe la cantidad, o la cambia
+   con ← y →, y Enter la cierra. Ahí también están «Precio a mano» y «Sacar».
+4. → va al panel. ↓ recorre factura, cliente, cómo paga y «Cobrar». En «Factura B» y «Factura A», ← y → pasan de una a
+   otra y Enter elige. Enter en el cliente o en cómo paga abre su lista: ↓ y Enter.
+5. En «Cobrar», Enter abre «¿Cobrar $ 95.000?», con la marca en «Cobrar»: otro Enter la cobra; ← va a «Volver». El cursor queda en el buscador para el cliente siguiente.
+- **Falta un precio:** el botón dice «Falta el precio de 1 producto»; Enter lleva la marca a sus porcentajes.
+- **Se equivocó:** ↓ hasta «Deshacer» y Enter: la venta vuelve a la pantalla.
+- **Cuenta corriente sin cliente:** pregunta de quién; ↓ y Enter.
 
 ### Flujo — cambiar de pantalla
 1. Alt + 0 lleva la marca al menú, con las letras a la vista. V abre Vender; también sirven ↑, ↓ y Enter.
 2. En la sección nueva, el cursor va a su buscador, si tiene.
 3. Alt + 1 a Alt + 6 abren las pestañas de la sección.
-- **Sin Alt + 0:** ← desde el buscador vacío lleva a las pestañas y, desde la primera, al menú.
-- **Pestañas adentro de la pantalla** (los grupos de Parámetros, «Lo que debe / Pagos», los filtros): → desde el menú,
-  o ↓ desde las pestañas de la sección, llega a ellas; ← y → pasan de una a otra, Enter abre la marcada, ↓ baja a los
-  renglones y ↑ vuelve.
+- **Sin Alt + 0:** ↑ desde el buscador lleva a las pestañas de la sección, y ← desde la primera, al menú.
+- **Pestañas adentro de la pantalla** (los grupos de Parámetros, «Lo que debe / Pagos», los filtros): → desde el menú, o
+  ↓ desde las de la sección, llega a ellas; ← y → pasan de una a otra y Enter abre la marcada.
 - **Esc en el menú:** la marca se va y el cursor vuelve a su caja.
 
 ### Flujo — una grilla
 1. ↑ y ↓ marcan los renglones. Enter abre el marcado; al volver, la marca está en ese renglón.
 2. Alt + . abre «Otras cosas» del renglón marcado, con la primera opción marcada y las letras a la vista.
 - **El renglón desaparece:** la marca pasa al que quedó en su lugar.
+- **Sus botones:** → pasa por ellos y ← vuelve al renglón.
 - **Con Tab:** se va por las cajas y los botones, también los del renglón; la marca se va.
 
 ### Flujo — una ventana
@@ -42,7 +55,7 @@ RF-TE-01 a 19 y 29; la parte B (atajos), RF-TE-20 a 28; los módulos, RF-TE-30 a
 
 ### Variantes
 - **Hace clic o escribe:** la marca se va. La flecha siguiente la muestra otra vez.
-- **Tablero:** las flechas recorren las tarjetas y las columnas; «Pasar a…» está en «Otras cosas».
+- **Tablero:** ↑ y ↓ recorren la columna; → pasa por «Pasar a…» de la tarjeta y sigue en la columna de al lado.
 - **Procesos:** con Tab o Enter se entra al dibujo, que usa sus propias teclas (RF-PN-18). Esc sale.
 
 ## Parte B — Atajos
@@ -66,7 +79,8 @@ RF-TE-01 a 19 y 29; la parte B (atajos), RF-TE-20 a 28; los módulos, RF-TE-30 a
 Nada de este caso (RF-TE-01).
 
 ## Reglas
-- El cursor queda en su caja; las flechas mueven la marca, que nunca se para en un botón.
+- El cursor queda en su caja; las flechas mueven la marca, que llega a todo lo que se toca y nunca va sola a cobrar,
+  borrar o sacar.
 - Una tecla hace una sola cosa, y una sola vez aunque quede apretada.
 - El servidor decide los permisos: el teclado no abre nada que el mouse no abra.
 
