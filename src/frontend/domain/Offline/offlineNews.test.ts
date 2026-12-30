@@ -4,7 +4,15 @@ import type { Sent } from "@modules/offline-queue/client/createSender";
 import { offlineNews } from "./offlineNews";
 
 const sent = (rest: Partial<Sent> = {}): Sent => ({
-  ...{ recorded: [], review: [], unreadable: 0, hasOthers: false, isRefused: false, isCut: false },
+  ...{
+    recorded: [],
+    review: [],
+    unreadable: 0,
+    hasOthers: false,
+    isRefused: false,
+    isCut: false,
+    hasMore: false,
+  },
   ...rest,
 });
 const done = (saleId: string, total = 100, doneAt = "2026-12-16T15:00:00.000Z") => ({
@@ -50,6 +58,14 @@ describe("what is told", () => {
     expect(toldAfter({ recorded: [yesterday] })).toMatchObject({ isBack: false, day: "2026-12-15" });
     offlineNews.owe();
     expect(toldAfter({ recorded: [yesterday, done("b")] })).toMatchObject({ sales: 2, day: null });
+  });
+
+  it("RF-SC-14: the internet back while the last one can still be undone: that one is told too, once it goes", () => {
+    offlineNews.owe(true);
+    expect(toldAfter({ recorded: [done("a")], hasMore: true })).toMatchObject({ sales: 1, isBack: true });
+    expect(toldAfter({ recorded: [done("b", 50)] })).toMatchObject({ sales: 1, total: 50, isBack: true });
+    offlineNews.seen();
+    expect(toldAfter({ recorded: [done("c")] })).toBeNull();
   });
 
   it("RF-SC-14: one for review is told, whatever happened before", () => {

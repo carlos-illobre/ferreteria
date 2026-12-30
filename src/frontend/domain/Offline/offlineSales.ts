@@ -74,7 +74,12 @@ export const offlineSales = {
       id,
       offlineKit().then(({ queue }) => queue.add(operation, holdMaxMs)),
     );
-    if (isIn) (await offlineKit()).noteDay(operation.doneAt.time);
+    if (isIn) {
+      const { noteDay, seen } = await offlineKit();
+      noteDay(operation.doneAt.time);
+      // The internet may be back before its first try to go: it waited all the same (RF-SC-14).
+      if (operation.data.isOffline) seen.owe(true);
+    }
     void refresh();
     return isIn;
   },

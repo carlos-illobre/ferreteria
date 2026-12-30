@@ -53,7 +53,9 @@ const isHelp = (stop: Element): boolean => stop.matches("[data-help]");
 const inNextLine = (ahead: HTMLElement[], from: Element, key: ArrowKey): Next => {
   const [first] = ahead;
   if (!first) return undefined;
-  const isElse = (stop: HTMLElement | null): boolean => !stop || !isBeside(first, stop);
+  // Nor is with it what a list has scrolled out of sight and only seems to be there.
+  const isElse = (stop: HTMLElement | null): boolean =>
+    !stop || !isBeside(first, stop) || (isInSight(first) && !isInSight(stop));
   const end = [...ahead, null].findIndex(isElse);
   const line = nearestAcross(ahead.slice(0, end), from);
   if (isForward(key) && line.every(isHelp)) return inNextLine(ahead.slice(end), from, key);
