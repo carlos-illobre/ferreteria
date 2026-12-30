@@ -1,9 +1,9 @@
 // CU-09 RF-US-22
-// Photo, name, stock and markup of a line. The photo enlarges, the button under it updates the
+// Photo, name, stock and markup of a line. The photo enlarges, the button under it opens the
 // barcode (RF-VE-10) and the name opens the product's data.
 import type { JSX } from "preact";
-import { Button, Thumb } from "@modules/ui-kit/client/ui/index";
-import { canDo } from "@domain/Access/canDo";
+import { Thumb } from "@modules/ui-kit/client/ui/index";
+import { BarcodeButton } from "@domain/BarcodeButton/BarcodeButton";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
@@ -47,19 +47,7 @@ export const LineProduct = ({ line }: LineProductProps): JSX.Element => {
     <>
       <span class={styles.photoCol}>
         <Photo line={line} />
-        {canDo("products.edit") && (
-          <Button
-            variant="plain"
-            size="sm"
-            isIcon
-            class={styles.barcode}
-            label="Actualizar el código de barras"
-            tip="Actualizar el código de barras"
-            icon="barcode"
-            data-more
-            onClick={() => (sell.barcodeId.value = product.id)}
-          />
-        )}
+        <BarcodeButton product={product} onClick={() => (sell.barcodeId.value = product.id)} />
       </span>
       <span class={styles.nm}>
         <button

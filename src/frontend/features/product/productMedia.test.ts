@@ -65,6 +65,24 @@ describe("a barcode and a photo (RF-VE-10, RF-IN-11)", () => {
     expect(store.file.value.product.barcode).toBe("111");
   });
 
+  it("RF-VE-10 RNF-08: each code is taken off on its own; the one shown is another then; «Deshacer» puts it back", async () => {
+    const store = await loaded("p2");
+    const barcodes = [
+      { code: "111", isFromList: true },
+      { code: "222", isFromList: false },
+    ];
+    const product = { ...store.file.value.product, barcode: "222" };
+    store.file.value = { ...store.file.value, barcodes, product };
+    store.removeBarcode("222");
+    expect(store.file.value).toMatchObject({ barcodes: [barcodes[0]], product: { barcode: "111" } });
+    lastToast()?.onUndo?.();
+    expect(store.file.value).toMatchObject({ barcodes, product: { barcode: "222" } });
+    store.removeBarcode("111");
+    expect(store.file.value).toMatchObject({ barcodes: [barcodes[1]], product: { barcode: "222" } });
+    store.removeBarcode("222");
+    expect(store.file.value).toMatchObject({ barcodes: [], product: { barcode: null } });
+  });
+
   it("RF-IN-11: the photo shows at once and its image is saved; «Deshacer» saves none", async () => {
     const store = await loaded("p2");
     const image = new Blob(["new"]);
@@ -108,7 +126,7 @@ describe("a barcode and a photo (RF-VE-10, RF-IN-11)", () => {
     const store = await loaded("p2");
     vi.mocked(editsApi.savePhoto).mockRejectedValueOnce(httpFailure(kind));
     store.savePhoto("blob:photo");
-    await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudo guardar la foto"));
+    await vi.waitFor(() => expect(lastToast()?.text).toMatch(/^No se pudo guardar la foto/));
     expect(store.file.value.product.photoUrl).toBe("blob:photo");
   });
 });

@@ -48,6 +48,7 @@ export const SellLayers = (): JSX.Element => {
         barcode={barcodeOf ? { product: barcodeOf, onClose: () => (sell.barcodeId.value = null) } : null}
         photo={photoOf ? { product: photoOf, onClose: () => (sell.photoId.value = null) } : null}
         onSaveBarcode={(product, code) => sell.saveBarcode(product.id, code)}
+        onRemoveBarcode={sell.removeBarcode}
         onSavePhoto={(product, photoUrl) => sell.savePhoto(product.id, photoUrl)}
       />
     </>

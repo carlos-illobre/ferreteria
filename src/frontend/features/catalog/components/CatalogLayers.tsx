@@ -32,6 +32,7 @@ export const CatalogLayers = (): JSX.Element => {
       barcode={barcodeOf ? { product: barcodeOf, onClose: () => (catalog.barcodeId.value = null) } : null}
       photo={photoOf ? { product: photoOf, onClose: () => (catalog.photoId.value = null) } : null}
       onSaveBarcode={(product, code) => catalog.saveBarcode(product.id, code)}
+      onRemoveBarcode={catalog.removeBarcode}
       onSavePhoto={(product, photoUrl) => catalog.savePhoto(product.id, photoUrl)}
     />
   );

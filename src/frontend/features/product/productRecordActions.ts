@@ -2,10 +2,11 @@
 // shows at once; a save that fails keeps it on screen, with «Reintentar».
 import { photoSaver } from "@domain/ProductEdits/photoSaver";
 import { saveBarcode, saveMarkup, saveStockPlace } from "@domain/ProductEdits/productEditsApi";
+import { removeBarcode } from "@domain/ProductEdits/removeBarcode";
 import { saveProductChange } from "@domain/ProductEdits/saveProductChange";
 import { sendWriteOff } from "@domain/ProductEdits/sendWriteOff";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
-import type { ProductFile, StockPlace, WriteOff } from "@shared/catalog/types";
+import type { ProductBarcode, ProductFile, StockPlace, WriteOff } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
 import { barcodesAfter } from "./barcodesAfter";
 import type { ProductRecord } from "./createProductRecord";
@@ -18,6 +19,8 @@ export interface ProductRecordActions {
   writeOff: (writeOff: WriteOff) => void;
   // «Asociar otro código»: the code read joins the product's (RF-VE-10); the previous one, «Deshacer».
   saveBarcode: (code: string | null) => void;
+  // RF-VE-10: one of its codes taken off, with «Deshacer».
+  removeBarcode: (code: string) => void;
   savePhoto: (photoUrl: string | null) => void;
 }
 
@@ -48,6 +51,24 @@ const barcodeSaver =
     void saveProductChange("el código de barras", () => saveBarcode(store.file.value.product.id, code));
   };
 
+const barcodeRemover =
+  (store: ProductRecord): ProductRecordActions["removeBarcode"] =>
+  (code) => {
+    const { barcodes, product } = store.file.value;
+    const left = barcodes.filter((each) => each.code !== code);
+    const show = (codes: ProductBarcode[], barcode: string | null): void => {
+      patchFile(store, { barcodes: codes });
+      patchFileProduct(store, { barcode });
+    };
+    const shown = product.barcode === code ? (left[0]?.code ?? null) : product.barcode;
+    removeBarcode({
+      product,
+      code,
+      hide: () => show(left, shown),
+      putBack: () => show(barcodes, product.barcode),
+    });
+  };
+
 // RF-IN-11: the image of the photo before is kept for «Deshacer» (photoSaver).
 const photoChanger = (store: ProductRecord): ProductRecordActions["savePhoto"] => {
   const savePhoto = photoSaver();
@@ -71,5 +92,6 @@ export const productRecordActions = (store: ProductRecord): ProductRecordActions
   },
   writeOff: (sent) => writeOff(store, sent),
   saveBarcode: barcodeSaver(store),
+  removeBarcode: barcodeRemover(store),
   savePhoto: photoChanger(store),
 });

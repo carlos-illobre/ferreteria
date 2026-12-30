@@ -22,27 +22,17 @@
     font-weight: 600;
     color: var(--text-2);
   }
-  .head .barcode.barcode {
-    width: 56px;
-    min-width: 56px;
-    height: 30px;
-    min-height: 30px;
-    padding: 0;
-    justify-self: center;
-  }
   .code {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
     font-size: 14px;
     color: var(--text-2);
     min-width: 0;
   }
-  /* The phone's small buttons are 36 px tall. */
   @media (max-width: 899px) {
     .name {
       font-size: 16px;
-    }
-    .head .barcode.barcode {
-      height: 36px;
-      min-height: 36px;
     }
   }
 }

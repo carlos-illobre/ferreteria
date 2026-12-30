@@ -1,9 +1,11 @@
 // The end-to-end tests' server (ADR-0046, plan B8): the real backend, built frontend included, on a new database
 // with the invented data of db/seed, a fixed clock and one session of the first invented user, so the browser
 // enters with its cookie. Nothing of this reaches the server's code: no test routes.
+import { Server } from "node:http";
 import { join } from "node:path";
 import process from "node:process";
 import { createServer } from "vite";
+import { frameHeaders } from "../../tools/vite/frameHeaders.ts";
 import { tempFolder } from "../../tools/tempFolder.ts";
 
 const { E2E_NOW, E2E_TOKEN, E2E_PHONE_TOKEN, E2E_BARE_PHONE_TOKEN, E2E_PORT } = process.env;
@@ -260,6 +262,15 @@ globalThis.fetch = async (input, init = {}) => {
   if (init.method === "POST" && init.body === "{}") return github(422, { message: "Validation Failed" });
   if (token.includes("sin-permiso")) return github(403);
   return init.method === "PATCH" ? github(200) : github(201, { number: 1 });
+};
+
+// ADR-0043 §3: every answer carries what Caddy adds in production (deploy/site.caddy), or what the browser blocks there
+// (its Content-Security-Policy) would pass here.
+const { emit } = Server.prototype;
+Server.prototype.emit = function (name, ...args) {
+  if (name === "request")
+    for (const [header, value] of Object.entries(frameHeaders)) args[1].setHeader(header, value);
+  return emit.call(this, name, ...args);
 };
 
 const { startServer } = await load("/src/backend/app/startServer.ts");

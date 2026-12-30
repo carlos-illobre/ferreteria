@@ -19,12 +19,14 @@ export const SheetProductHead = ({ product }: { product: CatalogRow }): JSX.Elem
         sub={`${product.brand} · ${product.presentation}`}
         onPhoto={() => setLayer("photo")}
         onBarcode={() => setLayer("barcode")}
+        onRemoveBarcode={(code) => edits.removeBarcode(product, code)}
       />
       <ProductCameraLayers
         scan={null}
         barcode={layer === "barcode" ? window : null}
         photo={layer === "photo" ? window : null}
         onSaveBarcode={({ id }, code) => edits.saveBarcode(id, code)}
+        onRemoveBarcode={edits.removeBarcode}
         onSavePhoto={({ id }, photoUrl) => edits.savePhoto(id, photoUrl)}
       />
     </>

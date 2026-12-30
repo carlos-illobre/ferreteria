@@ -31,20 +31,25 @@ export interface ProductCameraLayersProps {
   photo?: ProductCameraTarget | null | undefined;
   // Stores a product's barcode, from the scan (an unknown code) or from «Actualizar el código».
   onSaveBarcode?: (product: Product, code: string | null) => void;
+  // Takes one of a product's codes off it.
+  onRemoveBarcode?: (product: Product, code: string) => void;
   onSavePhoto?: (product: Product, photoUrl: string | null) => void;
 }
 
 const noop = (): void => undefined;
 
-const Barcode = ({ barcode, onSaveBarcode = noop }: ProductCameraLayersProps): JSX.Element | null =>
-  barcode ? (
+const Barcode = (props: ProductCameraLayersProps): JSX.Element | null => {
+  const { barcode, onSaveBarcode = noop, onRemoveBarcode = noop } = props;
+  return barcode ? (
     <ScanToAssociate
       product={barcode.product}
       sample={productSample(barcode.product)}
       onSave={(code) => onSaveBarcode(barcode.product, code)}
+      onRemove={(code) => onRemoveBarcode(barcode.product, code)}
       onClose={barcode.onClose}
     />
   ) : null;
+};
 
 const Photo = ({ photo, onSavePhoto = noop }: ProductCameraLayersProps): JSX.Element | null =>
   photo ? (

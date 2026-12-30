@@ -10,6 +10,8 @@ import type { StockFilter } from "./filterProducts";
 export interface CatalogActions {
   // RF-VE-10: a barcode read stays with the product (null: back to none, «Deshacer»).
   saveBarcode: (productId: string, barcode: string | null) => void;
+  // RF-VE-10: one of its codes taken off, with «Deshacer».
+  removeBarcode: (product: Product, code: string) => void;
   // RF-IN-11: a new photo of the product (null: back to none, «Deshacer»).
   savePhoto: (productId: string, photoUrl: string | null) => void;
   // RF-PR-02: the % chosen is remembered for the product's next sale.
@@ -23,9 +25,10 @@ export interface CatalogActions {
 }
 
 export const catalogActions = (catalog: Catalog): CatalogActions => {
-  const { saveBarcode, savePhoto } = productEdits(catalog.products);
+  const { saveBarcode, removeBarcode, savePhoto } = productEdits(catalog.products);
   return {
     saveBarcode,
+    removeBarcode,
     savePhoto,
     setMarkup: (productId, markup) => {
       catalog.markups.value = { ...catalog.markups.value, [productId]: markup };

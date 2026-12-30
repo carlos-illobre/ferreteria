@@ -46,6 +46,7 @@ const barcodesOf = async (db: Db, since: number): Promise<Map<string, string[]>>
     .selectFrom("product_barcode")
     .select(["product_id", "code"])
     .where("product_id", "in", changedIds(db, since))
+    .where("is_removed", "=", 0)
     .orderBy("is_from_list")
     .orderBy("created_at")
     .orderBy("code")

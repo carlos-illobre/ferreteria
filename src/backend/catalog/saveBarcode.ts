@@ -26,7 +26,8 @@ export const saveBarcode = async (
       await trx
         .insertInto("product_barcode")
         .values({ code: barcode, product_id: productId, is_from_list: 0, created_at: now })
-        .onConflict((conflict) => conflict.doNothing())
+        // One taken off before is the product's again; the list's stays the list's.
+        .onConflict((conflict) => conflict.columns(["code", "product_id"]).doUpdateSet({ is_removed: 0 }))
         .execute();
     return bumpCatalogVersion(trx, [productId]);
   });

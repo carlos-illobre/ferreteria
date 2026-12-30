@@ -10,6 +10,15 @@ export const saveBarcode: (
   version: 1,
 });
 
+// RF-VE-10: the backend takes one code off the product, or puts it back.
+export const saveBarcodeRemoved: (
+  productId: string,
+  code: string,
+  isRemoved: boolean,
+) => Promise<CatalogSaved> = async () => ({
+  version: 1,
+});
+
 // RF-IN-11: the image of a photo address.
 export const getPhoto: (photoUrl: string) => Promise<Blob> = async () => new Blob();
 

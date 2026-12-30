@@ -17,6 +17,8 @@ export interface ScanDialogProps {
   sample: CameraSample | null;
   onRead: (code: string) => void;
   onClose: () => void;
+  // What goes over the camera (the codes the product already has).
+  ahead?: ComponentChildren;
   // What replaces the camera once the code is read (an unknown code asks for its product).
   after?: ComponentChildren;
   // RF-SC-35: in a cut, where the phone is no help: closes it and goes to the finder.
@@ -72,7 +74,7 @@ const useScanVia = (
 // phone (useLinkedPhone) until the code is read; the phone uses only its own. The code is read and the window moves on by itself. The camera is on only
 // while it is in sight (ADR-0035 §2).
 export const ScanDialog = (props: ScanDialogProps): JSX.Element => {
-  const { sample, onRead, onClose, after, onSearch } = props;
+  const { sample, onRead, onClose, ahead, after, onSearch } = props;
   const isPhone = useViewport().isPhone.value;
   const { via, setVia, phoneOwner, isCut } = useScanVia(isPhone);
   const camera = useCamera(sample, via !== "phone" && !after);
@@ -94,7 +96,10 @@ export const ScanDialog = (props: ScanDialogProps): JSX.Element => {
   );
   return (
     <Overlay title="Escanear" icon="scan-barcode" isIconDesktopOnly foot={foot} onClose={onClose}>
-      <div class={styles.stack}>{after ?? <ScanSource via={via} camera={camera} isRead={isRead} />}</div>
+      <div class={styles.stack}>
+        {ahead}
+        {after ?? <ScanSource via={via} camera={camera} isRead={isRead} />}
+      </div>
     </Overlay>
   );
 };

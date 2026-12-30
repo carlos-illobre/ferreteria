@@ -34,6 +34,15 @@ describe("saveOrRetry", () => {
     expect(revert).not.toHaveBeenCalled();
   });
 
+  it("RF-GE-02: the notice says why, when it is known", async () => {
+    const why = (error: unknown): string | null =>
+      (error as Error).message === "heavy" ? "pesa mucho" : null;
+    await saveOrRetry(() => Promise.reject(new Error("heavy")), { ...texts, why });
+    expect(lastToast()?.text).toBe("No se pudo guardar el precio: pesa mucho");
+    await saveOrRetry(() => Promise.reject(new Error("other")), { ...texts, why });
+    expect(lastToast()?.text).toBe("No se pudo guardar el precio");
+  });
+
   it("RF-GE-05: «Reintentar» saves it again and says whether it was saved", async () => {
     const save = vi
       .fn<() => Promise<unknown>>()

@@ -1,10 +1,11 @@
 // For the table tests (ADR-0022 §6): each column's kind as the hand-written types say it and as a freshly
 // migrated database has it, so a type and its migration cannot drift apart.
+import type { SelectType } from "kysely";
 import { openDatabase } from "./dialect";
 import { migrate } from "./migrate";
 import { migrationFiles } from "./migrationFiles";
 
-type Kind<Value> = [NonNullable<Value>] extends [number] ? "integer" : "text";
+type Kind<Value> = [NonNullable<SelectType<Value>>] extends [number] ? "integer" : "text";
 
 // What each column of some tables must be («integer», «text», «text null»…), derived from their types.
 export type ColumnKinds<Tables> = {

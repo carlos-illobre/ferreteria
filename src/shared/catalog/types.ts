@@ -1,7 +1,7 @@
 // What Productos and a product's own screen exchange with the backend (CU-06, CU-07, CU-08).
 import type { InferOutput } from "valibot";
 import type { Product } from "../sell/types";
-import type { saveBarcodeSchema, savePhotoSchema } from "./schemas";
+import type { removeBarcodeSchema, saveBarcodeSchema, savePhotoSchema } from "./schemas";
 
 // Discontinued: its supplier took it out of the list; provisional: it came in a delivery note and is
 // in no list yet (RF-CO-08); not for sale: a symbolic price in the list (RF-LP-14).
@@ -49,6 +49,7 @@ export interface WriteOff {
 }
 
 export type SaveBarcode = InferOutput<typeof saveBarcodeSchema>;
+export type RemoveBarcode = InferOutput<typeof removeBarcodeSchema>;
 export type SavePhoto = InferOutput<typeof savePhotoSchema>;
 
 // The compact row every device keeps of each product (ADR-0029 §1): what the finders search and price with.

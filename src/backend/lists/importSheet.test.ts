@@ -125,6 +125,18 @@ describe("importing a list (CU-04)", { timeout: 20_000 }, () => {
     expect(changes).toHaveLength(4 + 5);
   });
 
+  it("RF-VE-10: a code taken off by hand does not come back with the next list, which brings it again", async () => {
+    parsers.push(testParser("erpa", "ERPA"));
+    const app = await listsApp();
+    await app.importSheet(sheetOf("erpa", first));
+    await app.db.updateTable("product_barcode").set({ is_removed: 1 }).execute();
+    app.setNow("2026-12-17T15:00:00.000Z");
+    await app.importSheet(sheetOf("erpa", [["L1", "Llave acética 13 mm", 110, "7790001"]]));
+    expect(await app.db.selectFrom("product_barcode").select(["code", "is_removed"]).execute()).toEqual([
+      { code: "7790001", is_removed: 1 },
+    ]);
+  });
+
   it("RF-LP-07: a next list with no product of the previous one rose 0 % on average", async () => {
     parsers.push(testParser("erpa", "ERPA"));
     const app = await listsApp();

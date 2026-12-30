@@ -1,5 +1,5 @@
 // RNF-06: tapping a line on the phone opens the same as on the computer: the markup, the formula, the
-// manual price, «Sacar», the product's data (its name) and «Actualizar el código de barras» (with «Cambiar
+// manual price, «Sacar», the product's data (its name) and its barcode (with «Cambiar
 // productos», RF-US-22).
 import type { JSX } from "preact";
 import { Button, Field, Overlay, OverlayFoot, Stack, Thumb } from "@modules/ui-kit/client/ui/index";
@@ -98,7 +98,7 @@ export const LineSheet = ({ line, onClose }: LineSheetProps): JSX.Element => {
             class={styles.barcode}
             onClick={() => (sell.barcodeId.value = line.productId)}
           >
-            Actualizar el código de barras
+            {sell.productOf(line).barcode ? "Ver el código" : "Ponerle el código de barras"}
           </Button>
         )}
       </Stack>

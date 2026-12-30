@@ -43,7 +43,13 @@ const expected: ColumnKinds<CommonTables> = {
     catalog_version: "integer",
     created_at: "text",
   },
-  product_barcode: { code: "text", product_id: "text", is_from_list: "integer", created_at: "text" },
+  product_barcode: {
+    code: "text",
+    product_id: "text",
+    is_from_list: "integer",
+    created_at: "text",
+    is_removed: "integer",
+  },
   stock_movement: {
     id: "text",
     product_id: "text",

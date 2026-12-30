@@ -56,6 +56,7 @@ export const SideProduct = ({ product }: SideProductProps): JSX.Element => {
           sub={`${product.brand} · ${product.presentation}`}
           onPhoto={() => (catalog.photoId.value = product.id)}
           onBarcode={() => (catalog.barcodeId.value = product.id)}
+          onRemoveBarcode={(code) => catalog.removeBarcode(product, code)}
         />
       </div>
       <ProductPrice product={product} />

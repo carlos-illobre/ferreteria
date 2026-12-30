@@ -38,6 +38,34 @@ describe("Productos in the audit", () => {
     ]);
   });
 
+  it("RF-AU-05: a barcode taken off and a photo deleted say so, with their product", async () => {
+    const app = await seededApp();
+    const code = "7798456777991";
+    await app.request(
+      "/api/catalog/removeBarcode",
+      postJson({ productId: ids.wrench, code, isRemoved: true }),
+    );
+    await app.request(
+      "/api/catalog/removeBarcode",
+      postJson({ productId: ids.wrench, code, isRemoved: false }),
+    );
+    const files = { photo: await upload(app, 1), thumb: await upload(app, 2) };
+    await app.request("/api/catalog/savePhoto", postJson({ productId: ids.wrench, files }));
+    await app.request("/api/catalog/savePhoto", postJson({ productId: ids.wrench, files: null }));
+    const name = await nameOf(app, ids.wrench);
+    const targets = [{ kind: "product", id: ids.wrench, name }];
+    expect(await shownEntries(app.db)).toMatchObject([
+      {
+        text: `Quitó un código de barras de ${name}`,
+        targets,
+        changes: [{ table: "product_barcode", kind: "update", fields: { is_removed: [0, 1] } }],
+      },
+      { text: `Cambió el código de barras de ${name}`, targets },
+      { text: `Cambió la foto de ${name}`, targets },
+      { text: `Borró la foto de ${name}`, targets },
+    ]);
+  });
+
   it("RF-AU-10: a barcode of a product that does not exist is not done", async () => {
     const app = await seededApp();
     const unknown = "00000000-0000-7000-8000-000000000999";

@@ -11,6 +11,8 @@ export interface SaveOrRetryTexts {
   // What the notice says while it could not be saved, and once «Reintentar» saved it.
   text: string;
   retriedText: string;
+  // Why it could not be saved, added to the text when it is known.
+  why?: ((error: unknown) => string | null) | undefined;
   // Whether the notice may be closed without saving.
   isClosable?: boolean;
   // Puts the screen back as it was before the change, without saving anything.
@@ -26,27 +28,41 @@ type Outcome = "saved" | "failed" | "cancelled";
 
 // One action, tried as many times as it takes. isUnsure: whether it may have been saved, as far as the last answer goes: a
 // try that never left says nothing of the one before (toastSettings.reachOf).
-const triesOf = (save: () => Promise<unknown>): { go: () => Promise<Outcome>; isUnsure: () => boolean } => {
+interface Tries {
+  go: () => Promise<Outcome>;
+  isUnsure: () => boolean;
+  error: () => unknown;
+}
+
+const triesOf = (save: () => Promise<unknown>): Tries => {
   let isUnsure = false;
+  let last: unknown;
   const fail = (error: unknown): Outcome => {
+    last = error;
     const reach = toastSettings.reachOf(error);
     if (reach !== "unsent") isUnsure = reach === "unknown";
     return toastSettings.isCancelled(error) ? "cancelled" : "failed";
   };
-  return { go: () => save().then(() => "saved" as const, fail), isUnsure: () => isUnsure };
+  return { go: () => save().then(() => "saved" as const, fail), isUnsure: () => isUnsure, error: () => last };
 };
 
 const saveOnce = async (
   save: (key: string) => Promise<unknown>,
   options: SaveOrRetryTexts,
 ): Promise<void> => {
-  const { revert, ...texts } = options;
-  const { go, isUnsure } = triesOf(sameKey(save));
+  const { revert, why, text, ...texts } = options;
+  const { go, isUnsure, error } = triesOf(sameKey(save));
   const outcome = await go();
   if (outcome === "cancelled") revert?.();
   if (outcome !== "failed") return;
+  const reason = why?.(error());
   // «Reintentar» cancelled leaves the notice as it is.
-  showFailure({ ...texts, isUnsure, onRetry: async () => (await go()) === "saved" });
+  showFailure({
+    ...texts,
+    text: reason ? `${text}: ${reason}` : text,
+    isUnsure,
+    onRetry: async () => (await go()) === "saved",
+  });
 };
 
 // Nobody leaves while it is on its way (S11 S-2). save is given the key every try carries (sameKey).

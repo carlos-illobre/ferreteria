@@ -43,6 +43,33 @@ describe("a barcode and a photo (RF-VE-10, RF-IN-11)", () => {
     ]);
   });
 
+  it("RF-VE-10 RNF-08: a code taken off goes on its own; «Deshacer» puts it back once the first save ended", async () => {
+    const store = await loaded();
+    store.patch("p1", { barcode: "111", barcodes: ["111", "222"] });
+    const codes = (): unknown => productOf(store, "p1");
+    store.removeBarcode(productOf(store, "p1") as Product, "111");
+    expect(codes()).toMatchObject({ barcode: "222", barcodes: ["222"] });
+    expect(lastToast()?.text).toMatch(/^Se quitó el código 111 de «.+»$/);
+    store.removeBarcode(productOf(store, "p1") as Product, "222");
+    expect(codes()).toMatchObject({ barcode: null, barcodes: [] });
+    lastToast()?.onUndo?.();
+    expect(codes()).toMatchObject({ barcode: "222", barcodes: ["222"] });
+    await vi.waitFor(() =>
+      expect(vi.mocked(api.saveBarcodeRemoved).mock.calls).toEqual([
+        ["p1", "111", true],
+        ["p1", "222", true],
+        ["p1", "222", false],
+      ]),
+    );
+  });
+
+  it("RF-VE-10: a code read goes first; the ones it had are still there", async () => {
+    const store = await loaded();
+    store.patch("p1", { barcode: "111", barcodes: ["111"] });
+    store.saveBarcode("p1", "222");
+    expect(productOf(store, "p1")).toMatchObject({ barcode: "222", barcodes: ["222", "111"] });
+  });
+
   it("RF-IN-11: the photo shows at once, small too, and its image is saved", async () => {
     const store = await loaded();
     const image = new Blob(["new"]);
@@ -109,7 +136,7 @@ describe("a barcode and a photo (RF-VE-10, RF-IN-11)", () => {
         .mockRejectedValueOnce(httpFailure(kind))
         .mockRejectedValueOnce(httpFailure(kind));
       store.savePhoto("p5", "blob:photo");
-      await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudo guardar la foto"));
+      await vi.waitFor(() => expect(lastToast()?.text).toMatch(/^No se pudo guardar la foto/));
       expect(await failed().onRetry()).toBe(false);
       expect(productOf(store, "p5")?.photoUrl).toBe("blob:photo");
     },

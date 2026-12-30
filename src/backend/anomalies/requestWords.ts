@@ -20,6 +20,7 @@ const actions: Record<string, string> = {
   "backup/drive/connect": "conectar Google Drive",
   "backup/drive/disconnect": "desconectar Google Drive",
   "catalog/barcode": "asociar un código de barras",
+  "catalog/removeBarcode": "quitar un código de barras",
   "catalog/photo": "subir la foto de un producto",
   "catalog/savePhoto": "guardar la foto de un producto",
   "catalog/scan": "escanear para la compu",

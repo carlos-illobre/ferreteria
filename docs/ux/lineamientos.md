@@ -453,12 +453,14 @@
   (los datos del producto), donde también está «Aplicar − X % del último pedido» y «Volver al calculado».
 - **[OK]** En la computadora, el botón de escanear pregunta primero con qué: **«Con la cámara de la
   computadora»** o **«Con el celular»** (el conectado). Con el celular, la computadora espera lo que lea.
-- **[OK]** Cada renglón de Vender tiene un botón de **solo ícono** (código de barras) debajo de la foto del producto, con
-  el globo «Actualizar el código de barras» al pasar el mouse: sirve para
+- **[SI]** **Lo que se toca se ve como un botón.** Un ícono solo lleva borde y fondo; el del código de barras, en el celular, 44 px de alto.
+- **[OK]** Cada renglón de Vender y de Productos tiene un botón de **solo ícono** (código de barras) debajo de la foto del
+  producto. Con código, borde continuo y el globo «Ver el código»; sin código, borde punteado como la cámara de la foto
+  vacía y «Ponerle el código de barras»: sirve para
   aprovechar la venta y guardarle el código de barras a un producto que no lo tenía (RF-VE-10). Lee el código
   (con la cámara o el celular) y lo asocia, con «Deshacer». En el celular está al abrir el renglón.
 - **[OK]** En la ventana «Producto» (al tocar el nombre en Vender) y en el detalle de Productos,
-  «Actualizar el código de barras» es un botón suave normal debajo del nombre, no el botoncito del renglón. No es
+  el botón del código va debajo de la foto, del ancho de la foto, con el código y «Quitar el código» al lado. No es
   turquesa porque la acción fuerte de Productos es «Agregar a la venta».
 - **[OK]** «Historial» es la tercera pestaña de Listas de precios (Planillas · Productos · Historial).
 - **[OK]** Las pestañas van **sin íconos**: con ícono se confundían con los botones.
@@ -602,7 +604,7 @@ cálculo.
   guardar en Administración (vuelven los valores de antes), autorizar un correo, cerrar la caja, guardar ventas en
   papel, cobrar (la venta vuelve a la pantalla), confirmar una recepción (vuelve a revisión), sumar los sugeridos
   de un pedido, agregar a un pedido, dar de baja (vuelven las unidades), guardar ubicación y mínimo, guardar un
-  cliente y guardar la foto de un producto.
+  cliente, guardar o borrar la foto de un producto y quitarle un código de barras.
 
 ## Cerca de lo que se usa
 - **[SI]** Las cosas van cerca de lo que usan. En el panel de cobro de Vender, el orden es: **Total**, **Cómo sale el
