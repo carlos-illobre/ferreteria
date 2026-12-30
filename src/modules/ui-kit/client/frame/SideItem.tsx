@@ -21,6 +21,7 @@ export const SideItem = ({ section, isActive, onGo }: SideItemProps): JSX.Elemen
     aria-current={isActive}
     aria-label={section.name}
     data-mark
+    data-row
     data-key={section.key}
     data-tip={section.name}
     data-tip-side="right"

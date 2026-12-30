@@ -41,8 +41,8 @@ export const SettingsFoot = (): JSX.Element => {
   const count = store.changed.value.length;
   const stop = settingsStop(count, store.invalid.value.length);
   return (
-    <>
-      <span class={`${text.quiet} ${text.grow}`}>
+    <div class={styles.foot}>
+      <span class={`${text.quiet} ${styles.count}`}>
         {count ? countText(count, "cambio sin guardar", { many: "cambios sin guardar" }) : "Sin cambios"}
       </span>
       <DiscardButton
@@ -63,6 +63,6 @@ export const SettingsFoot = (): JSX.Element => {
       >
         Guardar cambios
       </Button>
-    </>
+    </div>
   );
 };

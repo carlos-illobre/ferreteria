@@ -16,28 +16,20 @@ import styles from "./PublicDataBlock.module.css";
 const ID = "contactEmail";
 const NAME = "Correo de Privacidad";
 
-const Detail = (): JSX.Element => {
-  const typed = useAdmin().typedPublic.value[ID];
-  return (
-    <>
-      {typed
-        ? "El que muestra la página Privacidad para hacer consultas"
-        : "Sin cargar: Privacidad dice que se pregunte en el local"}
-      {!isPublicValid(ID, typed) && (
-        <ErrorText id={`${boxIds.publicData(ID)}-problem`}>{PUBLIC_PROBLEM}</ErrorText>
-      )}
-    </>
-  );
-};
+const detailOf = (typed: string): string =>
+  typed
+    ? "El que muestra la página Privacidad para hacer consultas"
+    : "Sin cargar: Privacidad dice que se pregunte en el local";
 
 const ContactEmail = (): JSX.Element => {
   const admin = useAdmin();
   const typed = admin.typedPublic.value[ID];
+  const isValid = isPublicValid(ID, typed);
   const isChanged = admin.changedPublic.value.includes(ID);
   return (
     <Setting
       name={NAME}
-      detail={<Detail />}
+      detail={detailOf(typed)}
       control={
         <span class={styles.box}>
           <Input
@@ -46,9 +38,11 @@ const ContactEmail = (): JSX.Element => {
             label={NAME}
             maxLength={textLimits.publicValue}
             placeholder="consultas@ejemplo.com"
-            isInvalid={!isPublicValid(ID, typed)}
+            isInvalid={!isValid}
             onInput={(text) => admin.typePublic(ID, text)}
           />
+          {/* Under the box: what appears while typing does not push it away. */}
+          {!isValid && <ErrorText id={`${boxIds.publicData(ID)}-problem`}>{PUBLIC_PROBLEM}</ErrorText>}
         </span>
       }
       class={`${styles.row} ${isChanged ? styles.isChanged : ""}`}

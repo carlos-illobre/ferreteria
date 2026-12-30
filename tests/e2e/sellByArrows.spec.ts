@@ -22,7 +22,7 @@ test("a product never sold: its profit is asked for as it comes, and «Cobrar» 
   page,
 }) => {
   await open(page);
-  await add(page, "suprabond");
+  await add(page, "adhesivo de contacto suprabond");
   await expect(marked(page)).toHaveText("300%");
   await expect(page.getByText("elegí la ganancia (← → y Enter)")).toBeVisible();
   // An Enter pressed twice chooses nothing.
