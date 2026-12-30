@@ -215,7 +215,7 @@
      la cuenta que queda ya no tiene (por ejemplo, la venta en curso sin `sell.charge`); la copia de otra cuenta se
      borra. Si los permisos cambiaron, la pantalla abierta vuelve a cargar lo que el servidor manda ahora; si entró
      otra cuenta encima, vuelve a cargar y no repite los pedidos que esperaban.
-5. **Pantallas:** `src/frontend/features/roles/` (P-20) y los roles en `features/admin/` (P-16); `app/` filtra el
+5. **Pantallas:** `src/frontend/features/roles/` (P-20) y los roles en `features/admin/` (P-16c); `app/` filtra el
    menú y elige la primera pantalla con `can` sobre los permisos de la sesión (RF-US-07, RF-US-22, RF-US-23). Una
    acción sin permiso no se dibuja (no se apaga): menos ruido para quien no la usa (Constitución 7.2). Antes de que
    llegue la cuenta no se dibuja ninguna acción. Roles y Administración ofrecen solo los permisos y los roles que la

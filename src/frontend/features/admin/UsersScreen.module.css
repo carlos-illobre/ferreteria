@@ -1,0 +1,13 @@
+/* Usuarios: its notices, then the list, which keeps the rest of the height. */
+@layer components {
+  .desktop {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+    height: 100%;
+    min-height: 0;
+  }
+  .grow {
+    flex: 1;
+  }
+}

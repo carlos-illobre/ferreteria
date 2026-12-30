@@ -66,10 +66,10 @@ permiso exclusivo «Actividad» (`audit.manage`, del SuperAdministrador), para v
 - **Revisión sola:** cada N días (RF-AU-16) la tarea del día la revisa entera; si no coincide, abre «Registro cambiado por
   fuera de la aplicación» para el SuperAdministrador.
 
-## Flujo — cambiar cuánto se guarda (Administración, permiso «Actividad»)
-1. En Administración, el usuario cambia «Años que se guarda la actividad» (entre 2 y 10).
+## Flujo — cambiar cuánto se guarda (Parámetros, permiso «Actividad»)
+1. En Parámetros, el usuario cambia «Años que se guarda la actividad» (entre 2 y 10).
 2. El sistema pide confirmar que es él (RF-US-29).
-3. Si lo baja: «Se borrará la actividad de más de 3 años a partir del 27 de diciembre.» Arriba de Administración queda
+3. Si lo baja: «Se borrará la actividad de más de 3 años a partir del 27 de diciembre.» Arriba, en Parámetros, queda
    un aviso para quien tiene «Actividad» (ADR-0047 §9). Hasta esa fecha se puede volver atrás sin perder nada. Si lo
    sube, rige enseguida.
 

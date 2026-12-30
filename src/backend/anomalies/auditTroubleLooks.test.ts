@@ -9,7 +9,7 @@ const requests = [
   { where: "POST /api/admin/giveRole", times: 2 },
 ];
 const look = {
-  ...{ kind: "security", fix: "Marcar revisada", alt: "Ver las cuentas", origin: "/admin" },
+  ...{ kind: "security", fix: "Marcar revisada", alt: "Ver las cuentas", origin: "/users" },
   ...{ what: "user@example.com · 1 hoy", who: "user@example.com", reviewMode: "confirm" },
 } as const;
 const asked = "Entrar o confirmar quién es (1.201) · Dar un rol (2)";

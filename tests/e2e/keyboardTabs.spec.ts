@@ -18,27 +18,6 @@ const walk = async (page: Page, steps: [key: string, name: RegExp | string][]): 
 const role = (page: Page, name: "radio" | "tab"): Promise<void> =>
   expect(marked(page)).toHaveAttribute("role", name);
 
-test("Administración: the groups of Parámetros, from the menu and back", async ({ page }) => {
-  await open(page, "/admin");
-  await press(page, "Alt+0");
-  // With tabs in the section, → stops at them first.
-  await press(page, "ArrowRight");
-  if (await page.locator("[data-frame-tabs] [data-marked]").count()) await press(page, "ArrowDown");
-  await expect(marked(page)).toHaveText("Precios");
-  await walk(page, [
-    ["ArrowRight", "Ventas"],
-    ["ArrowRight", "Stock"],
-    ["ArrowLeft", "Ventas"],
-  ]);
-  await expect(page.locator('[data-mark-box="top"]')).toBeVisible();
-  await press(page, "Enter");
-  await expect(page.getByRole("radio", { name: "Ventas", exact: true })).toBeChecked();
-  await expect(marked(page)).toHaveText("Ventas");
-  await walk(page, [["ArrowLeft", "Precios"]]);
-  await press(page, "ArrowLeft");
-  await expect(page.locator("[data-letters] [data-marked], [data-frame-tabs] [data-marked]")).toHaveCount(1);
-});
-
 test("Productos, a tab of its section with filters: the two levels, the rows and back", async ({ page }) => {
   await goTo(page, { letter: "l", path: "/catalog", tabs: 1 });
   // The mark is on the tab that was opened, or gone if the screen took the cursor.

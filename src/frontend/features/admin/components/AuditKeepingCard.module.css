@@ -33,7 +33,6 @@
     display: flex;
     align-items: center;
     gap: var(--s5);
-    padding: var(--card-body-top, var(--s2)) var(--s5) var(--s4);
   }
   .fact {
     display: grid;
@@ -50,7 +49,7 @@
     margin-left: auto;
   }
   .lowering {
-    margin: calc(-1 * var(--s2)) var(--s5) var(--s4);
+    margin-top: calc(-1 * var(--s2));
     font-size: 12.5px;
     font-weight: 650;
     line-height: 1.35;

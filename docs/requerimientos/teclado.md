@@ -25,8 +25,8 @@ calendario.
   puede seguir escribiendo en el buscador con un renglón marcado.
 - **RF-TE-04** `[SI]` **La marca recorre el menú, las pestañas y los renglones,** también las tarjetas de un tablero y
   las opciones de una lista abierta. Nunca se para en un botón como «Cobrar». No se para en lo apagado ni en lo
-  escondido. `[SI]` Son pestañas las de la sección y también las de adentro de una pantalla o de una tarjeta: los
-  grupos de Parámetros, «Lo que debe / Pagos», «Lista / Tablero» y los filtros a la vista de los que se elige uno. Lo
+  escondido. `[SI]` Son pestañas las de la sección y también las de adentro de una pantalla o de una tarjeta:
+  «Lo que debe / Pagos», «Lista / Tablero» y los filtros a la vista de los que se elige uno. Lo
   que se elige para completar un dato («Factura A / B») no es una pestaña: se alcanza con Tab.
 - **RF-TE-05** `[OK]` **Cómo se mueve:**
   - ↑ y ↓ recorren los renglones de la pantalla; ← lleva a las pestañas de la sección y, desde la primera, al menú.

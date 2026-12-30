@@ -118,7 +118,7 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
     entonces y, si cambió, «(hoy: …)»), **Cuándo, Dónde, Por qué**;
   - «Revisar el registro» (RF-AU-13): «El registro está completo: se revisaron 12.345 entradas desde el 3 de enero.» o
     «Alguien cambió el registro por fuera de la aplicación: la entrada del 5 de marzo a las 10:02 no coincide.»;
-  - cuánto se guarda se cambia en la pestaña «General» (P-16).
+  - cuánto se guarda se cambia en Parámetros (P-16).
 
 ## Para quien construye
 

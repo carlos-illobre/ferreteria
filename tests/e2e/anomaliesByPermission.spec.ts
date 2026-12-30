@@ -22,7 +22,7 @@ const mark = (page: Page, name: string): Promise<void> =>
 
 // The first invented user, confirmed a moment ago, gives a role to the account or takes it, in Administración.
 const switchRole = async (page: Page, role: string, action: "giveRole" | "takeRole"): Promise<void> => {
-  await page.goto("/admin");
+  await page.goto("/users");
   const key = page.getByRole("button", { name: "Cambiar los roles" });
   await page
     .locator("div")

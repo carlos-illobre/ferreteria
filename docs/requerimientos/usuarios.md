@@ -122,7 +122,7 @@
   SuperAdministrador; si ninguna cuenta activa tiene Administrador, también ese. No le quita nada a nadie y nunca le
   da un rol fijo a otra cuenta: sin el ajuste, si nadie tiene SuperAdministrador, el servidor lo registra como error.
   Cuando le da un rol fijo a una cuenta que no lo tenía, el registro del servidor dice qué cuenta (sin el correo) y
-  cada SuperAdministrador ve en Administración, arriba de «Quién puede entrar», un aviso por permiso sin el correo
+  cada SuperAdministrador ve en Usuarios, arriba de «Quién puede entrar», un aviso por permiso sin el correo
   («Al arrancar, el sistema le dio SuperAdministrador a la cuenta que se eligió al instalar Ferrebress. Si no
   lo esperabas, revisá esta lista.»), con la fecha, durante unos días (7 al empezar; ADR-0047 §9). Al actualizar un sistema que ya tenía
   correos, los demás quedan sin roles. Un correo nuevo se autoriza sin roles.

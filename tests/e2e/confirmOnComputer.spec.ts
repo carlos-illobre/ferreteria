@@ -64,7 +64,7 @@ test("RF-US-29 RF-US-33: sin huella todavía, la compu dice cómo empezar; una s
   page,
   browser,
 }) => {
-  await signedIn(page, "/admin", e2eOwnerToken);
+  await signedIn(page, "/users", e2eOwnerToken);
   const code = await changeSuperAdmin(page);
   await expect(gateOf(page).getByText(`Entrá con Google, con ${e2eOwnerEmail}`)).toBeVisible();
   await expect(gateOf(page).getByText(/Registrá la huella \(se puede hasta 10 minutos/)).toBeVisible();
@@ -93,7 +93,7 @@ test("RF-US-29: la compu confirma con la huella del celular y el cambio se guard
   page,
   browser,
 }) => {
-  await signedIn(page, "/admin", e2eOwnerToken);
+  await signedIn(page, "/users", e2eOwnerToken);
   // The fingerprint of another account is told so, and so is the computer.
   const others = await phoneWithFingerprint(browser);
   await readFromMore(others, await changeSuperAdmin(page));
@@ -118,7 +118,7 @@ test("RF-US-29: la compu confirma con la huella del celular y el cambio se guard
   await expect(phone.getByText("Listo: confirmaste. El cambio sigue en la compu.")).toBeVisible();
   await given;
   await expect(gateOf(page)).toBeHidden();
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/users$/);
   await expect(rowOf(page)).toContainText("SuperAdministrador");
 
   // Confirmed a moment ago: taking it back goes at once.

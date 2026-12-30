@@ -50,14 +50,14 @@ describe("«Datos públicos» in the store", () => {
     expect(store.pendingCount.value).toBe(1);
     store.typePublic("contactEmail", "consultas@");
     expect(store.invalidPublic.value).toEqual(["contactEmail"]);
-    expect(store.hasInvalid.value).toBe(true);
+    expect(store.invalidCount.value).toBe(1);
   });
 
   it("ADR-0049 §4: emptying one is a change («Sin cargar»)", async () => {
     const store = await loaded();
     store.typePublic("contactEmail", "");
     expect(store.changedPublic.value).toEqual(["contactEmail"]);
-    expect(store.hasInvalid.value).toBe(false);
+    expect(store.invalidCount.value).toBe(0);
   });
 
   it("CU-02: «Descartar» brings back the values in use", async () => {

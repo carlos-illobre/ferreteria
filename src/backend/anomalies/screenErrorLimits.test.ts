@@ -53,7 +53,7 @@ describe("RF-AN-07 RF-CF-17: the limits", () => {
           ["De más", "3"],
         ],
       },
-      ...{ alt: "Ver las cuentas", origin: "/admin", reviewMode: "confirm" },
+      ...{ alt: "Ver las cuentas", origin: "/users", reviewMode: "confirm" },
     });
   });
 

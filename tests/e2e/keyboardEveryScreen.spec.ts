@@ -49,6 +49,8 @@ const screens: Record<string, Way> = {
   "/reports": {},
   "/anomalies": {},
   "/admin": {},
+  "/shop-hours": {},
+  "/users": {},
   "/roles": {},
   "/audit": {},
   "/processes": {},

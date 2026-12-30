@@ -15,8 +15,6 @@ import { publicDataSignals, type PublicDataSignals } from "./publicDataSignals";
 // RF-CF-16: with «Datos públicos», saved with the parameters.
 export interface Admin extends PublicDataSignals {
   cells: ParamCell[];
-  // The group in sight on the computer (the phone shows them all).
-  group: Signal<string>;
   // The values in use, and the texts of the fields (what is typed).
   saved: Signal<ParamValues>;
   typed: Signal<Record<ParamId, string>>;
@@ -43,9 +41,9 @@ export interface Admin extends PublicDataSignals {
   // RF-CF-04: the days of the hours that changed, and those that close before they open.
   changedDays: ReadonlySignal<number[]>;
   invalidDays: ReadonlySignal<number[]>;
-  // What «Guardar cambios» counts, and whether anything typed is not valid.
+  // What «Guardar cambios» saves, and what is typed and not valid.
   pendingCount: ReadonlySignal<number>;
-  hasInvalid: ReadonlySignal<boolean>;
+  invalidCount: ReadonlySignal<number>;
 }
 
 const cells: ParamCell[] = paramGroupsHere
@@ -85,10 +83,13 @@ const hoursOf = (store: Admin, hours: ShopHours = initialShopHours): void => {
     }),
   );
   store.pendingCount = computed(
-    () => store.changed.value.length + store.changedDays.value.length + store.changedPublic.value.length,
+    () =>
+      store.changed.value.length +
+      store.changedDays.value.filter((day) => !store.invalidDays.value.includes(day)).length +
+      store.changedPublic.value.length,
   );
-  store.hasInvalid = computed(
-    () => store.invalid.value.length + store.invalidDays.value.length + store.invalidPublic.value.length > 0,
+  store.invalidCount = computed(
+    () => store.invalid.value.length + store.invalidDays.value.length + store.invalidPublic.value.length,
   );
 };
 
@@ -110,7 +111,6 @@ export const createAdmin = (data: AdminParts): Admin => {
   const values = data.values ?? initialValues;
   const store = {
     cells,
-    group: signal("prices"),
     saved: signal(values),
     typed: signal(textsOf(cells, values)),
     isSaving: signal(false),

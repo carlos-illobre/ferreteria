@@ -16,8 +16,8 @@ import { shownExamples } from "@backend/reading/shownExamples";
 import { roleChoicesOf } from "./roleChoicesOf";
 import { usersOf } from "@backend/app/usersOf";
 
-// Where Administración shows notices: above «Quién puede entrar» and above the photos for the AI test.
-const adminPlaces = ["users", "aiExamples"] as const;
+// Where Administración shows notices: above «Quién puede entrar», above how long the activity is kept and above the photos for the AI test.
+const adminPlaces = ["users", "activity", "aiExamples"] as const;
 
 const examplesOf = async (c: Context<AppEnv>): Promise<Pick<AdminParts, "aiExamples">> => {
   const groups = await shownExamples(c.var.db);

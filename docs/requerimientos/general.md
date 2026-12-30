@@ -58,8 +58,8 @@ costos fijos (RF-RE-03).
   pagar»»; mientras la foto sube, «Guardando la foto…»). Al confirmar, el
   servidor guarda la foto con lo confirmado como **ejemplo para la prueba**, hasta juntar 6 remitos, 6
   facturas, 4 hojas del cuaderno y 4 comprobantes; las de un tipo que ya está completo se borran como
-  siempre. Con los 20, deja el aviso por permiso «Ya están las fotos para la prueba de IA» arriba de
-  Administración para quien tiene «Parámetros»; mientras existan, Administración le muestra cada foto con lo cargado
+  siempre. Con los 20, deja el aviso por permiso «Ya están las fotos para la prueba de IA» en
+  Parámetros para quien tiene «Parámetros»; mientras existan, Parámetros le muestra cada foto con lo cargado
   para revisarlo (RF-AN-03). Las
   fotos de los ejemplos solo las ve quien tiene «Parámetros»; nunca salen
   del servidor salvo hacia los proveedores que se prueban, y se borran al elegir el proveedor.
@@ -71,7 +71,7 @@ costos fijos (RF-RE-03).
   en el celular, que no tiene pestaña. Es la versión de la página que está abierta, no la del servidor. El número
   crece solo con cada merge a `main`; el 0 dice que todavía no hay producción y pasa a 1 al lanzarla (ADR-0041 §6).
   El nombre de la aplicación instalada no cambia.
-- **RF-GE-13** `[SI]` **Descartar pregunta antes:** «Descartar» en Administración (también en los ajustes de las copias)
+- **RF-GE-13** `[SI]` **Descartar pregunta antes:** «Descartar» en Parámetros y en Horario del local (también en los ajustes de las copias)
   y en Roles, y «Cancelar» en un rol nuevo, con cambios sin guardar abren «¿Descartar los cambios?», con «Volver»,
   donde empieza el cursor, y «Descartar»; Esc la cierra y no se pierde nada. Sin cambios no hay pregunta. En
   Roles pregunta lo mismo al elegir otro rol, al tocar «Nuevo rol» y, en el celular, al volver a la lista. **Irse de una

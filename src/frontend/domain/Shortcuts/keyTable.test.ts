@@ -71,6 +71,7 @@ describe("keyTable", () => {
       "app.signOut",
       "admin.discard",
       "admin.discardBackup",
+      "shop-hours.discard",
       "roles.save",
       "roles.discard",
       "processes.seeOutcome",

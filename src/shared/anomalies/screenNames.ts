@@ -2,7 +2,7 @@
 // of src/frontend/app/routes, which the server cannot read (app/screenErrors.test.ts checks they are the same).
 export const screenNames: Readonly<Record<string, string>> = {
   "/": "Ingreso",
-  "/admin": "Administración",
+  "/admin": "Parámetros",
   "/anomalies": "Anomalías",
   "/audit": "Actividad",
   "/catalog": "Productos",
@@ -34,5 +34,7 @@ export const screenNames: Readonly<Record<string, string>> = {
   "/secrets": "Claves de servicios",
   "/sell": "Vender",
   "/settings": "Configuración",
+  "/shop-hours": "Horario del local",
   "/shortcuts": "Atajos de teclado",
+  "/users": "Usuarios",
 };

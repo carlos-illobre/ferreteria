@@ -20,19 +20,18 @@ const rowOf = (page: Page, email: string): ReturnType<Page["locator"]> =>
     .filter({ has: page.getByText(/^U\d+$/) })
     .last();
 
-const makeRole = async (page: Page): Promise<void> => {
+const makeRole = async (page: Page, permissions: RegExp[]): Promise<void> => {
   await signedIn(page, "/roles");
   await page.getByRole("button", { name: "Nuevo rol" }).click();
   await page.getByLabel("Nombre", { exact: true }).fill(roleName);
-  await page.getByRole("checkbox", { name: /^\s*Autorizar correos/ }).click();
-  await page.getByRole("checkbox", { name: /^\s*Dar roles/ }).click();
+  for (const name of permissions) await page.getByRole("checkbox", { name }).click();
   const isCreated = answered(page, "/api/roles/save");
   await page.getByRole("button", { name: "Crear el rol" }).click();
   await isCreated;
 };
 
 const giveRole = async (page: Page): Promise<void> => {
-  await page.goto("/admin");
+  await page.goto("/users");
   await rowOf(page, e2eNoRolesEmail).getByRole("button", { name: "Cambiar los roles" }).click();
   await page.getByRole("checkbox", { name: new RegExp(`^\\s*${roleName}`) }).click();
   const isGiven = answered(page, "/api/admin/giveRole");
@@ -53,15 +52,19 @@ test("RF-US-22: con «Autorizar correos» y «Dar roles», Administración muest
   page,
   browser,
 }) => {
-  await makeRole(page);
+  await makeRole(page, [/^\s*Autorizar correos/, /^\s*Dar roles/]);
   await giveRole(page);
   const other = await (
     await browser.newContext({ baseURL: String(test.info().project.use.baseURL) })
   ).newPage();
+  // The address saved from when Administración was one screen takes to the part it may see.
   await signedIn(other, "/admin", e2eNoRolesToken);
+  await expect(other).toHaveURL(/\/users$/);
 
   await expect(other.getByText("Quién puede entrar")).toBeVisible();
-  await expect(other.getByText("Parámetros", { exact: true })).toHaveCount(0);
+  // The only tab of its section: none is drawn, and the others do not open by their address.
+  await expect(other.getByRole("tab")).toHaveCount(0);
+  await expect(other.getByText("Porcentajes de ganancia")).toHaveCount(0);
   // ADR-0047 §9: the notice by permission for the SuperAdministradores does not reach it.
   await expect(other.getByText("Al arrancar, el sistema")).toHaveCount(0);
   await expect(other.getByPlaceholder("correo")).toBeVisible();
@@ -98,7 +101,32 @@ test("RF-US-22: con «Autorizar correos» y «Dar roles», Administración muest
     .click();
   await isRemoved;
 
+  await other.goto("/shop-hours");
+  await expect(other.getByText("No tenés permiso para ver esta pantalla.")).toBeVisible();
+
   await deleteRole(page);
   // A context of its own outlives the test: open, it would go on reacting to the next tests' changes.
+  await other.context().close();
+});
+
+test("RF-US-22: con «Parámetros» solo, Administración tiene los parámetros y el horario, sin las copias, la actividad ni las personas", async ({
+  page,
+  browser,
+}) => {
+  await makeRole(page, [/^\s*Parámetros/]);
+  await giveRole(page);
+  const other = await (
+    await browser.newContext({ baseURL: String(test.info().project.use.baseURL) })
+  ).newPage();
+  await signedIn(other, "/admin", e2eNoRolesToken);
+  await expect(other.getByText("Porcentajes de ganancia")).toBeVisible();
+  await expect(other.getByRole("tab")).toHaveText(["Parámetros", "Horario del local"]);
+  await expect(other.getByRole("heading", { name: "Copias de seguridad" })).toHaveCount(0);
+  await expect(other.getByRole("heading", { name: "Actividad" })).toHaveCount(0);
+  for (const path of ["/users", "/roles", "/audit", "/secrets", "/processes", "/feedback"]) {
+    await other.goto(path);
+    await expect(other.getByText("No tenés permiso para ver esta pantalla.")).toBeVisible();
+  }
+  await deleteRole(page);
   await other.context().close();
 });
