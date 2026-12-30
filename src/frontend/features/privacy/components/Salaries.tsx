@@ -13,9 +13,9 @@ const ByMail = (): JSX.Element => (
       salió y cuándo lo abriste por primera vez.
     </p>
     <p>
-      De tu celular guardamos solo una llave pública y el día en que lo vinculaste. Tu huella, tu cara y tu
-      clave no salen de tu celular: no las recibimos ni las vemos. Esa llave sirve nada más que para abrir tus
-      recibos y no va en las copias de seguridad. Podés pedir que la borremos cuando quieras.
+      De tu celular guardamos solo una llave pública y el día y la hora en que lo vinculaste. Tu huella, tu
+      cara y tu clave no salen de tu celular: no las recibimos ni las vemos. Esa llave sirve nada más que para
+      abrir tus recibos y no va en las copias de seguridad. Podés pedir que la borremos cuando quieras.
     </p>
   </>
 );

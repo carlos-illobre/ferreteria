@@ -20,7 +20,9 @@ interface PhoneProps {
 
 const Phone = ({ employee, reload, phone }: PhoneProps & { phone: LinkedPhone }): JSX.Element => {
   const [isAsking, setAsking] = useState(false);
-  const day = dayMonthYear(shopTime.dayOf(new Date(phone.linkedAt)));
+  const linkedAt = new Date(phone.linkedAt);
+  // With the time, or two linked the same day would read the same.
+  const when = `${dayMonthYear(shopTime.dayOf(linkedAt))} a las ${shopTime.clockOf(linkedAt)}`;
   const unlink = (): void => {
     setAsking(false);
     void savePayroll((key) => unlinkPhone({ employeeId: employee.id, phoneId: phone.id }, key), {
@@ -35,7 +37,7 @@ const Phone = ({ employee, reload, phone }: PhoneProps & { phone: LinkedPhone })
   return (
     <>
       <Notice isInline icon="smartphone" action={action}>
-        {`Vinculado el ${day}`}
+        {`Vinculado el ${when}`}
       </Notice>
       {isAsking && (
         <ConfirmDialog
