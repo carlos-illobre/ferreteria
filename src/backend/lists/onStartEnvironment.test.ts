@@ -5,6 +5,8 @@ import { onStart } from "./onStart";
 import { pendingApp } from "./pendingFixtures";
 
 vi.mock("./parsers", () => ({ parsers: [] }));
+// RF-CF-27: the task of the day asks GitHub about the key too: not what is counted here.
+vi.mock("@backend/app/checkSecretExpiry", () => ({ checkSecretExpiry: async () => undefined }));
 
 afterEach(() => {
   vi.unstubAllGlobals();

@@ -3,6 +3,7 @@
 // pierde»), so it never waits for a confirmation: the person confirms with «prepare», which carries nothing, when the
 // load window opens, and if the confirmation ran out meanwhile the key fails at once and stays only in its window.
 import { http } from "@lib/http/http";
+import type { OpenAnomalies } from "@shared/anomalies/types";
 import type { MailData, SaveMailClient, SaveMailClientAnswer } from "@shared/mail/types";
 import type {
   DeleteSecret,
@@ -28,6 +29,10 @@ export const deleteSecret = (sent: DeleteSecret, key: string): Promise<SecretsDa
 // server tests it with the key in use first.
 export const saveIssuesRepo = (sent: SaveIssuesRepo, key: string): Promise<SaveSecretAnswer> =>
   http.post("/api/secrets/repo", sent, key);
+
+// RF-CF-27: how many anomalies are open now that a key changed, for the menu: the one of a key about to expire closes with it.
+export const getOpenAnomalyCount = async (): Promise<number> =>
+  (await http.get<OpenAnomalies>("/api/anomalies/open")).open;
 
 // CU-28: the business Gmail.
 export const getMail = (): Promise<MailData> => http.get("/api/mail/mail");

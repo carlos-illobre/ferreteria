@@ -7,6 +7,8 @@ export interface SecretDeclaration {
   env: string | null;
   // In a sentence, with its article: «la clave de … de …».
   name: string;
+  // What stops working without it (RF-CF-27), to go on a sentence.
+  stops: string;
   maxLength: number;
 }
 
@@ -40,6 +42,7 @@ export const secretCatalog = declareSecrets({
     file: "github-issues-token",
     env: "GITHUB_ISSUES_TOKEN",
     name: "la clave de GitHub de los pedidos de lectores",
+    stops: "no se pueden pedir lectores para planillas nuevas",
     maxLength: 255,
   },
 });
