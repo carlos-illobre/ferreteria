@@ -7,10 +7,6 @@
     right: calc(anchor(right, 0) + var(--bar, 0px));
     bottom: anchor(bottom, 0);
     height: 48px;
-    display: grid;
-    place-items: end center;
-    padding-bottom: 6px;
-    background: linear-gradient(to top, var(--more-from), transparent);
     pointer-events: none;
     visibility: hidden;
     opacity: 0;
@@ -19,6 +15,14 @@
       visibility var(--time);
     --more-from: var(--surface);
   }
+  .hint::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--fade, 48px);
+    border-radius: inherit;
+    background: linear-gradient(to top, var(--more-from), transparent);
+  }
   .isPage {
     --more-from: var(--background);
   }
@@ -26,8 +30,14 @@
     visibility: visible;
     opacity: 1;
   }
+  /* Nowhere free for the arrow. */
+  .isPlain .arrow {
+    display: none;
+  }
   .arrow {
-    position: relative;
+    position: absolute;
+    bottom: 6px;
+    left: calc(var(--arrow, 50%) - 14px);
     display: grid;
     place-items: center;
     width: 28px;
@@ -40,12 +50,12 @@
     cursor: pointer;
     pointer-events: auto;
   }
-  /* A finger's size on the phone. */
+  /* Easier for a finger, within the air it keeps from what is pressed. */
   @media (max-width: 899px) {
     .arrow::after {
       content: "";
       position: absolute;
-      inset: -8px;
+      inset: -4px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

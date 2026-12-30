@@ -1,20 +1,23 @@
 // docs/ux/lineamientos.md «Scroll»: over the bottom edge of the box right before it, while that box has more below: its
-// content fades and a small arrow goes down when tapped. At the end it goes. Only for the eye and the pointer: the
+// content fades and a small arrow goes down when tapped, never over something else to press (hintFor). At the end it goes. Only for the eye and the pointer: the
 // keyboard and a screen reader already get to everything, so neither finds it.
 import type { JSX } from "preact";
 import { useId, useLayoutEffect, useRef } from "preact/hooks";
 import { isMotionReduced } from "../../motion/isMotionReduced";
 import { Icon } from "../Icon/Icon";
 import styles from "./MoreBelow.module.css";
-import { watchEnd } from "./watchEnd";
+import { hintFor } from "./hintFor";
+import { sightOf } from "./sightOf";
+import { stepFor } from "./stepFor";
+import { watchRest } from "./watchRest";
 
 export interface MoreBelowProps {
   // What is behind the content: a card (as usual) or the page itself.
   over?: "card" | "page";
 }
 
-// How much of the box a tap goes down: what was at the bottom is still in sight.
-const STEP = 0.8;
+// What gets the cursor or is brought into sight stops above the hint; a low box keeps most of itself.
+const ROOM = "min(56px, 20%)";
 
 const boxOf = (hint: HTMLElement): HTMLElement | null => hint.previousElementSibling as HTMLElement | null;
 
@@ -24,14 +27,25 @@ const place = (hint: HTMLElement, box: HTMLElement, name: string): void => {
   box.style.setProperty("anchor-name", name);
   // What is placed over a box inside this one (another «more below») scrolls with it.
   if (getComputedStyle(box).position === "static") box.style.position = "relative";
+  box.style.scrollPaddingBottom = ROOM;
   hint.style.setProperty("position-anchor", name);
   hint.style.borderRadius = `0 0 ${borderBottomRightRadius} ${borderBottomLeftRadius}`;
   hint.style.setProperty("--bar", `${box.offsetWidth - box.clientWidth - 2 * box.clientLeft}px`);
 };
 
+// Drawn over what is now at the bottom edge.
+const draw = (hint: HTMLElement, box: HTMLElement): void => {
+  const look = hintFor(sightOf(box));
+  hint.classList.toggle(styles.isShown ?? "", look !== null);
+  if (!look) return;
+  hint.classList.toggle(styles.isPlain ?? "", look.arrow === null);
+  hint.style.setProperty("--fade", `${look.fade}px`);
+  if (look.arrow !== null) hint.style.setProperty("--arrow", `${look.arrow}px`);
+};
+
 const goDown = (hint: HTMLElement | null): void => {
   const box = hint && boxOf(hint);
-  box?.scrollBy({ top: box.clientHeight * STEP, behavior: isMotionReduced() ? "auto" : "smooth" });
+  box?.scrollBy({ top: stepFor(sightOf(box)), behavior: isMotionReduced() ? "auto" : "smooth" });
 };
 
 export const MoreBelow = ({ over = "card" }: MoreBelowProps): JSX.Element => {
@@ -47,9 +61,9 @@ export const MoreBelow = ({ over = "card" }: MoreBelowProps): JSX.Element => {
     stop.current?.();
     box.current = now;
     place(own, now, name);
-    stop.current = watchEnd(now, (hasMore) => {
+    stop.current = watchRest(now, () => {
       place(own, now, name);
-      own.classList.toggle(styles.isShown ?? "", hasMore);
+      draw(own, now);
     });
   });
   useLayoutEffect(() => () => stop.current?.(), []);

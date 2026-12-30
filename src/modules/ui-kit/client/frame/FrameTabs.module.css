@@ -85,6 +85,8 @@
   /* Under the slim title that comes in on scroll (CompactHead). */
   :global([data-compact]) > .phone {
     top: 48px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(14px);
   }
   /* The screen passes under both rows: hardly between them. */
   .phone {

@@ -58,7 +58,8 @@ client/   Preact and the browser; only the host's screens import it, never its s
   storage/           localValue, sessionValue, storedValue, memoryStorage, keepStorageApart
   store/             useLoaded, loadFailure, createSelection, useStore, runHook
   ui/MoreBelow       right after a box that scrolls: a fade and an arrow while it has more below (CardBody, Card,
-                     Table, Overlay, Page, Drawer, Board and the phone's frame already have it)
+                     Table, Overlay, Page, Drawer, Board and the frame already have it); its
+                     arrow never goes over what can be pressed, except a row of a list (data-row)
   frame/createFrame.tsx   createFrame(setup) → Frame, a component: <Frame path={path}>{screen}</Frame>
   frame/types.ts     MenuSection<T>, MenuTab<T>, MenuLeaf<T>, FrameScreen, FrameSetup<T>
   frame/             also for the host, without loading the frame: shownSections(menu, canOpen),

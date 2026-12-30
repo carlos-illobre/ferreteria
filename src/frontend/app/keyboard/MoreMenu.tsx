@@ -43,8 +43,9 @@ const useBeside = ({ row, near }: More) => {
     const menu = ref.current;
     if (!menu) return;
     const { left, top, right, bottom } = near.getBoundingClientRect();
+    const start = near.closest("[data-screen]")?.getBoundingClientRect().left ?? 0;
     const place = placeMore(
-      { left, top, right, bottom, isRow: row !== null },
+      { left, top, right, bottom, start, isRow: row !== null },
       { width: menu.offsetWidth, height: menu.offsetHeight },
       { width: innerWidth, height: innerHeight },
     );

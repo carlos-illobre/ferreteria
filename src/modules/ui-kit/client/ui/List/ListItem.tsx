@@ -32,7 +32,7 @@ export interface ListItemProps {
 const Main = ({ children, onMainClick }: ListItemProps): JSX.Element => {
   if (!onMainClick) return <span class={styles.main}>{children}</span>;
   return (
-    <span class={styles.main} data-mark-main {...asButton(onMainClick)}>
+    <span class={styles.main} data-mark-main data-row {...asButton(onMainClick)}>
       {children}
     </span>
   );
@@ -59,7 +59,14 @@ export const ListItem = (props: ListItemProps): JSX.Element => {
       </div>
     );
   return (
-    <button type="button" class={look} data-view-item={props.viewItem} data-mark onClick={props.onClick}>
+    <button
+      type="button"
+      class={look}
+      data-view-item={props.viewItem}
+      data-mark
+      data-row
+      onClick={props.onClick}
+    >
       <Parts {...props} />
     </button>
   );

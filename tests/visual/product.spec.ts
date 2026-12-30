@@ -37,6 +37,28 @@ test.describe("layers", () => {
     await shot(page, "product-year");
   });
 
+  // RF-IN-11: tapping the photo enlarges it; deleting it asks first.
+  test("delete the photo", async ({ page }) => {
+    await page.getByRole("button", { name: /tocá para verla grande$/ }).click();
+    await page.getByRole("button", { name: "Borrar la foto" }).waitFor();
+    await shot(page, "product-photo");
+    await page.getByRole("button", { name: "Borrar la foto" }).click();
+    await page.getByRole("dialog", { name: "¿Borrar la foto?" }).waitFor();
+    await shot(page, "product-photo-delete");
+  });
+
+  // RF-VE-10: taking a code off asks first.
+  test("take a code off", async ({ page }) => {
+    if (isPhone())
+      await page
+        .getByText(/^Datos/)
+        .first()
+        .click();
+    await page.getByRole("button", { name: "Quitar el código" }).last().click();
+    await page.getByRole("dialog", { name: "¿Quitar el código?" }).waitFor();
+    await shot(page, "product-code-remove");
+  });
+
   // On the phone the data and the history fold under «Datos» and «Historial»; opened, the screen scrolls
   // by itself until the fold's end is in sight.
   for (const [fold, name, last] of [

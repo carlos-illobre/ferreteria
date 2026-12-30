@@ -7,5 +7,7 @@
     flex: 1;
     min-height: 0;
     overflow: auto;
+    /* Room for what the last field says once it is not valid. */
+    padding-bottom: var(--s5);
   }
 }

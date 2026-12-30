@@ -22,6 +22,7 @@ export const PaymentList = ({ onChoose }: PaymentListProps): JSX.Element => {
           type="button"
           role="radio"
           data-mark
+          data-row
           aria-checked={sell.paymentId.value === method.id}
           class={styles.pm}
           disabled={isCut && method.id === "account"}

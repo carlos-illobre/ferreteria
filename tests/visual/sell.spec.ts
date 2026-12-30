@@ -1,5 +1,6 @@
 // CU-09 Vender (/sell): the approved look of the screen, its layers and its states.
 import { test, type Locator, type Page } from "@playwright/test";
+import { countdown } from "./countdown";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
 import { shot } from "./shot";
@@ -91,6 +92,16 @@ test.describe("layers", () => {
     await page.getByRole("button", { name: "Cobrar", exact: true }).click();
     await shot(page, "sell-charge");
   });
+});
+
+// RF-US-06: «Escanear» on a computer with no phone connected: the code that connects one.
+test("connect the phone (computer)", async ({ page }) => {
+  test.skip(isPhone());
+  await open(page, "/sell?celular=none", { ready: "Lo que lleva" });
+  await page.getByRole("button", { name: "Escanear" }).click();
+  await page.getByRole("button", { name: "Conectar el celular" }).click();
+  await page.getByText("No hay ningún celular conectado").waitFor();
+  await shot(page, "sell-connect-phone", { mask: await countdown(page) });
 });
 
 test.describe("states", () => {

@@ -1,5 +1,6 @@
 // CU-09
-// The total, how it comes out, the invoice and the customer scroll; how to pay and «Cobrar» stay in sight.
+// The invoice, the customer, how to pay and «Cobrar» stay in sight; how the total comes out scrolls when it is long. In a
+// window too low for them all, the whole card scrolls.
 import type { JSX } from "preact";
 import { Amount, Card, GroupHead, Hero, MoreBelow, useFlash } from "@modules/ui-kit/client/ui/index";
 import { useSell } from "../useSell";
@@ -25,13 +26,16 @@ export const PayCard = (): JSX.Element => {
   const sell = useSell();
   const total = useFlash<HTMLSpanElement>(sell.total.value);
   return (
-    <Card tag="aside" isPop class={styles.card}>
+    <Card tag="aside" isPop isScroll class={styles.card}>
       <div class={styles.body}>
         <NewPricesNotice />
         <Hero label="Total" size="md" numberRef={total} isKept note={oldTotalOf(sell.oldTotal.value)}>
           <Amount value={sell.total.value} />
         </Hero>
         <TotalWhy hasTotal={false} />
+      </div>
+      <MoreBelow />
+      <div class={styles.kept}>
         <InvoiceGroup />
         <div class={styles.group}>
           <GroupHead as="span" isFlush>
@@ -40,7 +44,6 @@ export const PayCard = (): JSX.Element => {
           <CustomerBox />
         </div>
       </div>
-      <MoreBelow />
       <div class={styles.foot}>
         <PaymentGroup />
         <ChargeButton />
