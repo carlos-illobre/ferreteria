@@ -122,6 +122,10 @@ anterior (se actualizan al abrir, ADR-0036).
      - si `:main` ya es ese commit, firmado (se volvió a correr): vuelve a avisar y a esperar, sin publicar;
      - si `:main` es un commit posterior: no hace nada (nunca mueve `:main` hacia atrás).
      En la VPS la baja Podman (ADR-0045).
+   - **Sin GitHub Actions** nada de esto corre y no se publica ninguna imagen: el administrador construye la versión en el
+     servidor con `deploy/build-here.sh` (ADR-0032 §11), con este mismo `Dockerfile` y los mismos argumentos
+     (`VERSION`, `BUILD_NUMBER`, `PUBLIC_DEMO_URL`): si cambian en `imagen.yml`, cambian también ahí. Esa imagen no se
+     publica ni se firma, y la regla de la firma no cambia para ninguna otra.
    - Las pruebas y dónde corre cada una: ADR-0046.
 
 ## Justificación

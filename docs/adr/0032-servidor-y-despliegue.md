@@ -21,7 +21,10 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
 | Cómo corre | **Contenedor sin root con usuario propio** (motor: ADR-0045) | El patrón de la máquina: quien la opera (persona o agente) ya lo conoce; Node y sus librerías no tocan el sistema ni a la otra aplicación; la misma imagen en cada despliegue y al restaurar | Una capa más (imagen y motor) |
 | | Unidades de systemd con Node instalado para el usuario | Una capa menos | Dos formas de operar la máquina; la versión de Node queda en la máquina |
 | Imagen | **Se construye en GitHub (ARM64) y se publica en GHCR** | La VPS no compila (no le quita CPU a la otra aplicación); volver atrás es usar otra imagen | La imagen es pública, como el repositorio (no lleva secretos) |
-| | Se construye en la VPS | Sin registro | Compila en la máquina compartida en horario de uso |
+| | Se construye en la VPS | Sin registro; no depende de que GitHub preste sus máquinas | Compila en la máquina compartida en horario de uso. Queda solo como plan B, a mano (punto 11) |
+| Plan B, cuando GitHub no construye | **El administrador la construye en el servidor con un comando** (`deploy/build-here.sh`) | No depende de GitHub Actions, GHCR, Sigstore ni ntfy, solo de leer el repositorio; ninguna clave nueva; el mismo cambio de versión, con copia y vuelta atrás | A mano; la imagen no tiene firma; usa CPU de la máquina unos minutos |
+| | Construirla en otra computadora y firmarla con una clave propia | El servidor no compila | Una clave privada para guardar, cuidar y revocar, con la que cualquiera que la robe pone lo que quiera en el servidor desde afuera: justo lo que evita la firma sin claves. Además hay que publicar la imagen en algún lado, o pasarla por SSH, y construir para ARM64 en otra arquitectura |
+| | Aflojar la firma mientras tanto | Nada que escribir | Cualquiera que empuje una rama podría poner su imagen en el servidor |
 | Archivos del frontend | **Los sirve la propia instancia** (dentro de la imagen, ya comprimidos) | Caddy solo hace de proxy; cada versión trae sus archivos | Node sirve archivos estáticos (pocos y cacheados por el *service worker*) |
 | | Caddy desde una carpeta del usuario | Algo más eficiente | Caddy lee archivos de otro usuario; archivos e instancia se pueden desfasar |
 | Instancias | **Una, mientras sea ambiente de pruebas** | Un contenedor, un socket, un `upstream`; la mitad de memoria | Cada despliegue corta unos segundos |
@@ -155,6 +158,34 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
 10. **Capa gratuita:** la mantiene el responsable. Riesgo aceptado: Oracle puede reclamar una máquina
     gratuita que considere ociosa; no se genera carga artificial (sería un temporizador).
 
+11. **Construir en el servidor** (`deploy/build-here.sh`): cómo sale una versión mientras GitHub Actions no construye, y
+    el plan B después. Lo corre solo el administrador, con `sudo` por SSH; nada de afuera lo puede empezar.
+    - **Qué construye:** el último commit de `main` o, con `--commit <commit completo>`, otro que haya sido una versión de
+      `main` (primer padre; nunca uno de adentro de una rama mergeada). Lo baja de GitHub por HTTPS a una carpeta propia
+      (`~<app>/build`), nunca de los archivos del clon. Muestra commit, fecha, título y número, y pregunta (`--yes`, sin
+      preguntar).
+    - **Cómo:** el mismo `Dockerfile` y los mismos argumentos que `imagen.yml`, con el usuario de la aplicación y Podman sin
+      root, en un almacén de imágenes aparte que se borra al final. Con la prioridad más baja, un procesador y 3 GB como
+      mucho; si a la máquina le falta memoria, lo primero que se corta es la construcción. Pide 4 GB libres en el disco.
+    - **Cambia de versión `switch.sh`**, la misma copia de root que usa el despliegue automático: copia la base, espera la
+      salud y vuelve atrás si no llega. Si mientras se construía otro despliegue cambió la versión, no la pisa. Hasta ese
+      paso, cortarlo no cambia nada; desde ahí no se corta.
+    - **La regla de la firma no se afloja.** La imagen se llama `localhost/<app>`, un nombre que ningún registro publica, y
+      root anota su digest en `/usr/local/lib/<app>-deploy/built/`: esa nota, que el usuario de la aplicación no puede
+      escribir, es la única prueba de que se construyó acá. El despliegue automático sigue tomando solo `:main` firmada, y el
+      aviso sigue sin elegir nada. Un nombre local sin nota no se acepta en ningún lado.
+    - **Un despliegue automático nunca vuelve solo a una versión más vieja.** La nota lista todos los commits anteriores al
+      construido. Con una versión construida acá corriendo: si `:main` es uno de ellos (GitHub quedó atrás; pasa en cada
+      arranque de la máquina), sigue la que corre; si es el mismo commit, entra la firmada, para volver a una imagen de
+      origen comprobable; si es más nuevo, entra. Se decide sin red y siempre con la firma. Volver atrás es solo a mano
+      (`switch.sh --instalacion <nombre> <commit>`, firmada, o `build-here.sh --commit`).
+    - **El instalador**, con una versión construida acá, la deja y lo dice, después de comprobar la nota y la etiqueta: no
+      copia la base, así que no puede cambiarla por una `:main` más vieja. `backup-restore.sh` no mira la imagen y anda
+      igual; todos los scripts avisan que la versión no tiene firma de GitHub.
+    - **Pone al día las copias de root** de `switch.sh`, `signature.sh`, `app.conf` y `app-user.sh` (y cosign, si puede):
+      alcanza con actualizar el clon, sin volver a correr el instalador.
+    - **Preproducción no construye:** solo toma versiones publicadas y firmadas (RF-CF-25, ADR-0057 §4).
+
 ## Justificación
 - **Seguridad:** un solo usuario por SSH (preferencia OK del responsable, no regla fija); el servidor no
   recibe nada desde internet para desplegar y el aviso no elige qué se despliega; una versión que no arranca
@@ -185,6 +216,10 @@ recurso (RNF-28). Ambiente de pruebas (RNF-18): un despliegue puede cortar unos 
 - Quien pueda mover `:main` puede volver a poner una imagen **vieja** que `deploy.yml` firmó en su momento: la
   firma prueba el origen, no que sea la última. El servidor la despliega como si fuera `:main`; se corrige con el
   próximo merge que publique imagen o con `switch.sh <commit>`.
+- **Una versión construida en el servidor no tiene firma** ni la prueba de que pasó la revisión: vale lo que valen el
+  acceso de administración, HTTPS y el `main` de GitHub. El comando no mira si los chequeos pasaron. Las dependencias que
+  corren al construir lo hacen con el usuario de la aplicación, en contenedores sin sus datos montados.
+- Mientras se construye, la otra aplicación y Ferrebress comparten la máquina con una compilación de unos minutos.
 - Hasta que haya respaldos, perder la máquina es perder los datos (RNF-01).
 
 ## Se revisa si

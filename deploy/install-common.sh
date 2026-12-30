@@ -258,13 +258,39 @@ prepare_files() {
   as_app bash -euo pipefail -c "$(declare -f fill_files); fill_files \"\$1\"" _ "$topic" <"$DEPLOY_DIR/env.example"
 }
 
+# <owner>/<repository> on GitHub, where the clone comes from.
+repository_slug() {
+  local slug
+  slug=$(git -c safe.directory='*' -C "$DEPLOY_DIR" remote get-url origin | sed -E 's#^(https://github\.com/|git@github\.com:)##; s#\.git$##')
+  [[ $slug =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]] || fail "El clon no viene de GitHub: no sé de dónde bajar la versión."
+  echo "$slug"
+}
+
+# An image built on this machine has no signature to check again: root's note of its digest and the commit of its label
+# say it is build-here.sh's (ADR-0032 §11). It stays: :main may be older, and the installer copies no database.
+keep_built_image() {
+  local commit label
+  commit=$(built_commit "$1") ||
+    fail "La imagen instalada ($1) tiene nombre local, pero no la construyó deploy/build-here.sh: no la uso. Poné una versión con sudo $DEPLOY_DIR/build-here.sh, o una firmada con switch.sh."
+  label=$(as_app podman image inspect --format '{{index .Labels "org.opencontainers.image.revision"}}' "$1" 2>/dev/null) || true
+  [[ $label == "$commit" ]] ||
+    fail "Falta en la máquina la imagen de $commit, construida acá: volvé a construirla con sudo $DEPLOY_DIR/build-here.sh y corré de nuevo el instalador."
+  IMAGE=$1
+  echo "Sigue la versión que corre, construida en este servidor: $commit. La reemplaza sola la próxima versión más nueva que firme GitHub."
+}
+
 # The image of main (the tag :main, ADR-0041 §6) or of --commit, pinned by its digest (ADR-0032 §5). Before
 # deploy.yml first moves :main, the image of the last commit of main. In preproduction without --commit, the image
-# that runs (ADR-0057 §4), its signature checked again.
+# that runs (ADR-0057 §4), its signature checked again. One built here stays (keep_built_image).
 pull_image() {
-  local slug image tag commit
+  local slug image tag commit installed
+  installed=$(installed_image)
+  if [[ $installed == localhost/* ]]; then
+    keep_built_image "$installed"
+    return 0
+  fi
   if [[ $ENVIRONMENT == preproduccion && -z $COMMIT ]]; then
-    IMAGE=$(as_app sed -n 's/^Image=//p' "$(quadlet)")
+    IMAGE=$installed
     [[ $IMAGE =~ ^ghcr\.io/[a-z0-9-]+/[a-z0-9._-]+@sha256:[0-9a-f]{64}$ ]] ||
       fail "La línea Image= de $(quadlet) no es una imagen fijada por digest: pasá --commit <commit>."
     commit=$(as_app podman image inspect --format '{{index .Labels "org.opencontainers.image.revision"}}' "$IMAGE")
@@ -272,8 +298,7 @@ pull_image() {
     echo "Sigue la versión que corre: $commit."
     return 0
   fi
-  slug=$(git -c safe.directory='*' -C "$DEPLOY_DIR" remote get-url origin | sed -E 's#^(https://github\.com/|git@github\.com:)##; s#\.git$##')
-  [[ $slug =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]] || fail "El clon no viene de GitHub: no sé de dónde bajar la imagen."
+  slug=$(repository_slug)
   image=ghcr.io/${slug,,}
   tag=$COMMIT
   if [[ -z $tag ]]; then
@@ -304,15 +329,21 @@ start_container() {
   wait_health
 }
 
+# What a switch runs, in root's folder; also build-here.sh's step, so that an automatic deploy after it knows the images
+# built here without running the installer again.
+install_switch() {
+  install -d -m 755 -o root -g root "$DEPLOY_HOME"
+  install -m 755 -o root -g root "$DEPLOY_DIR/switch.sh" "$DEPLOY_DIR/signature.sh" "$DEPLOY_HOME/"
+  install -m 644 -o root -g root "$DEPLOY_DIR/app.conf" "$DEPLOY_DIR/app-user.sh" "$DEPLOY_HOME/"
+}
+
 # The server's copies of switch.sh, signature.sh, ntfy-listen.sh (not in preproduction, which has no listener:
 # ADR-0057 §4; one an earlier run left goes), app.conf, app-user.sh and, in preproduction, the environment file
 # (switch.sh takes the same names from them), root's and read-only for the user, in DEPLOY_HOME, outside the user's
 # home; the folder an older install used inside it goes, and so does the script of
 # the phone notices an older install sent (old_notices).
 install_scripts() {
-  install -d -m 755 -o root -g root "$DEPLOY_HOME"
-  install -m 755 -o root -g root "$DEPLOY_DIR/switch.sh" "$DEPLOY_DIR/signature.sh" "$DEPLOY_HOME/"
-  install -m 644 -o root -g root "$DEPLOY_DIR/app.conf" "$DEPLOY_DIR/app-user.sh" "$DEPLOY_HOME/"
+  install_switch
   # The clone that installed it (check_clone).
   printf '%s\n' "$DEPLOY_DIR" >"$DEPLOY_HOME/clone.new"
   chmod 644 "$DEPLOY_HOME/clone.new"

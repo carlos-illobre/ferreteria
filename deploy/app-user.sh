@@ -39,6 +39,10 @@ installation_names() {
   APP_WEB_GROUP=$APP_NAME-web
   APP_SOCKET_DIR=/run/$APP_NAME-web
   APP_SOCKET=$APP_SOCKET_DIR/http.sock
+  # The images build-here.sh builds on this machine (ADR-0032 §11): a name no registry serves. BUILT_HERE is root's note of
+  # them (record_build): the only proof that one of that name is ours.
+  BUILT_IMAGE=localhost/$APP_NAME
+  BUILT_HERE=$DEPLOY_HOME/built
 }
 installation_names
 
@@ -55,6 +59,28 @@ say_installation() {
   export INSTALLATION_SAID=yes
   [[ -n $environment ]] || environment=$(installed_environment)
   echo "Instalación: $APP_NAME (${environment:-ambiente sin definir})" >&2
+  say_built_here
+}
+
+# A version built on this machine has no signature of GitHub: every script says so (ADR-0032 §11).
+say_built_here() {
+  local image commit
+  image=$(installed_image)
+  [[ $image == localhost/* ]] || return 0
+  if commit=$(built_commit "$image"); then
+    echo "Corre una versión construida en este servidor (deploy/build-here.sh), sin firma de GitHub: $commit" >&2
+  else
+    echo "AVISO: la imagen instalada ($image) tiene nombre local, pero no la construyó deploy/build-here.sh." >&2
+  fi
+}
+
+# The commit of an image build-here.sh built here, from root's note of its digest; fails for any other image, whatever
+# its name or its label say.
+built_commit() {
+  local digest=${1#"$BUILT_IMAGE@sha256:"} commit
+  [[ $1 == "$BUILT_IMAGE@sha256:$digest" && $digest =~ ^[0-9a-f]{64}$ && -f $BUILT_HERE/$digest ]] || return 1
+  read -r commit <"$BUILT_HERE/$digest" || return 1
+  [[ $commit =~ ^[0-9a-f]{40}$ ]] && echo "$commit"
 }
 
 # The app's Quadlet, in its user's home.
@@ -62,19 +88,27 @@ quadlet() {
   echo "$APP_HOME/.config/containers/systemd/$APP_NAME.container"
 }
 
+# A sed order on a file of the app's home, as root or as the app's user; nothing if it cannot be read.
+read_home() {
+  if [[ $(id -un) == "$APP_USER" ]]; then
+    sed -n "$1" "$HOME/$2" 2>/dev/null || true
+  elif id "$APP_USER" &>/dev/null; then
+    as_app sed -n "$1" "$APP_HOME/$2" 2>/dev/null || true
+  fi
+}
+
+# The Quadlet's Image= line: the image the installation runs.
+installed_image() {
+  read_home 's/^Image=//p' ".config/containers/systemd/$APP_NAME.container"
+}
+
 # The environment the installation runs with: BACKUP_ENVIRONMENT of its Quadlet, where the installer writes it
 # (S7 SRV-1), or of its env, where an install before that left it. Empty if there is none or it cannot be read; as
 # root or as the app's user.
 installed_environment() {
-  local run=() home=$APP_HOME value
-  if [[ $(id -un) == "$APP_USER" ]]; then
-    home=$HOME
-  else
-    id "$APP_USER" &>/dev/null || return 0
-    run=(as_app)
-  fi
-  value=$("${run[@]}" sed -n 's/^Environment=BACKUP_ENVIRONMENT=//p' "$home/.config/containers/systemd/$APP_NAME.container" 2>/dev/null) || true
-  [[ -n $value ]] || value=$("${run[@]}" sed -n 's/^BACKUP_ENVIRONMENT=//p' "$home/env" 2>/dev/null) || true
+  local value
+  value=$(read_home 's/^Environment=BACKUP_ENVIRONMENT=//p' ".config/containers/systemd/$APP_NAME.container")
+  [[ -n $value ]] || value=$(read_home 's/^BACKUP_ENVIRONMENT=//p' env)
   echo "$value"
 }
 

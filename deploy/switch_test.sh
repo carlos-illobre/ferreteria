@@ -46,7 +46,7 @@ EOF
 echo "systemctl $*" >>"$FAKE/calls"
 case $* in
   *restart* | *start*)
-    sed -n 's/^Image=.*@sha256://p' "$HOME/.config/containers/systemd/$FAKE_APP.container" >"$FAKE/running"
+    sed -n 's/^Image=.*@sha256:\(.\{40\}\).*/\1/p' "$HOME/.config/containers/systemd/$FAKE_APP.container" >"$FAKE/running"
     if grep -qxF "$(cat "$FAKE/running")" "$FAKE/migrates" 2>/dev/null; then
       python3 -I -c 'import sqlite3, sys; sqlite3.connect(sys.argv[1]).execute("create table migrated (x integer)")' "$FAKE_DB"
     fi
@@ -436,7 +436,95 @@ test_preproduction_takes_only_a_signed_commit() {
   bash "$DIR/switch.sh" --instalacion "$APP_NAME" "$MAIN" >/dev/null 2>&1 || status=$?
   check "RF-CF-21: a signed commit, in the preproduction user's Quadlet, on its socket" \
     "$status $(image_line) $(backups | wc -l)" "0 $REPO@sha256:$MAIN 1"
+  sign "$OTHER"
+  status=0
+  bash "$DIR/switch.sh" --construida "sha256:$OTHER" "$(image_line)" >"$FAKE/said" 2>&1 || status=$?
+  check "RF-CF-25: nor one built here" "$status $(grep -c 'solo acepta imágenes firmadas' "$FAKE/said") $(image_line)" "1 1 $REPO@sha256:$MAIN"
   rm -rf "$copy"
+}
+
+# An image built here by build-here.sh (ADR-0032 §11), of commit $1 with the history after it, noted by root next to a copy
+# of the scripts; sets DIR to that copy.
+built_here() {
+  DIR=$(deploy_copy)
+  mkdir "$DIR/built"
+  echo "$REPO" >"$DIR/built/repository"
+  printf '%s\n' "$@" >"$DIR/built/$(built_digest "$1")"
+}
+built_digest() { printf '%s%024d' "$1" 0; }
+
+test_the_automatic_deploy_over_an_image_built_here() {
+  local from=$DIR
+  setup
+  built_here "$OTHER" "$MAIN" "$OLD"
+  local status=0 local_image
+  local_image=localhost/$APP_NAME@sha256:$(built_digest "$OTHER")
+  sed -i "s#^Image=.*#Image=$local_image#" "$(quadlet)"
+  echo "$OTHER" >"$FAKE/running"
+  bash "$DIR/switch.sh" >"$FAKE/said" 2>&1 || status=$?
+  check "ADR-0032 §11: :main is older than the version built here: it stays, nothing restarted, no error" \
+    "$status $(image_line) $(grep -c systemctl "$FAKE/calls" || true) $(grep -c 'es más vieja que la versión construida acá' "$FAKE/said")" \
+    "0 $local_image 0 1"
+  check "and it says it has no signature of GitHub" "$(grep -c "construida en este servidor.*$OTHER" "$FAKE/said")" 1
+  status=0
+  bash "$DIR/switch.sh" --instalacion "$APP_NAME" "$OLD" >/dev/null 2>&1 || status=$?
+  check "going back by hand to a signed one: as always" "$status $(image_line)" "0 $REPO@sha256:$OLD"
+  rm -rf "$FAKE" "$DIR"
+  DIR=$from
+  setup
+  built_here "$MAIN" "$OLD"
+  local_image=localhost/$APP_NAME@sha256:$(built_digest "$MAIN")
+  sed -i "s#^Image=.*#Image=$local_image#" "$(quadlet)"
+  echo "$MAIN" >"$FAKE/running"
+  status=0
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
+  check "the same commit, signed: it takes its place" "$status $(image_line)" "0 $REPO@sha256:$MAIN"
+  rm -rf "$FAKE" "$DIR"
+  DIR=$from
+  setup
+  built_here "$OTHER" "$OLD"
+  local_image=localhost/$APP_NAME@sha256:$(built_digest "$OTHER")
+  sed -i "s#^Image=.*#Image=$local_image#" "$(quadlet)"
+  echo "$OTHER" >"$FAKE/running"
+  : >"$FAKE/signed"
+  status=0
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
+  check "ADR-0041 §6: a newer one without signature: refused" "$status $(image_line)" "1 $local_image"
+  sign "$MAIN"
+  echo "$MAIN" >"$FAKE/broken"
+  status=0
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
+  check "a newer one, signed but unhealthy: back to the one built here" "$status $(image_line) $(cat "$FAKE/running")" "1 $local_image $OTHER"
+  rm "$FAKE/broken" "$HOME/.local/state/$APP_NAME-deploy/last-switch"
+  status=0
+  bash "$DIR/switch.sh" >/dev/null 2>&1 || status=$?
+  check "a newer one, signed: it takes its place" "$status $(image_line)" "0 $REPO@sha256:$MAIN"
+  rm -rf "$DIR"
+}
+
+test_an_image_with_a_local_name_needs_roots_note() {
+  setup
+  built_here "$MAIN" "$OLD"
+  local status=0 local_image before
+  before=$(image_line)
+  bash "$DIR/switch.sh" --construida "sha256:$(built_digest "$OTHER")" "$before" >/dev/null 2>&1 || status=$?
+  check "ADR-0032 §11: a digest build-here.sh did not note: refused" "$status $(image_line) $(grep -c systemctl "$FAKE/calls" || true)" "1 $before 0"
+  status=0
+  bash "$DIR/switch.sh" --construida "sha256:$(built_digest "$MAIN")" "$REPO@sha256:$OTHER" >/dev/null 2>&1 || status=$?
+  check "another version runs than when the build began: refused" "$status $(image_line)" "1 $before"
+  status=0
+  bash "$DIR/switch.sh" --construida "sha256:$(built_digest "$MAIN")" "$before" >/dev/null 2>&1 || status=$?
+  check "its digest and the same version: deployed, the database copied, no signature asked" \
+    "$status $(image_line) $(backups | wc -l) $(grep -c '^cosign' "$FAKE/calls" || true)" \
+    "0 localhost/$APP_NAME@sha256:$(built_digest "$MAIN") 1 0"
+  local_image=localhost/$APP_NAME@sha256:$(built_digest "$OTHER")
+  sed -i "s#^Image=.*#Image=$local_image#" "$(quadlet)"
+  rm "$HOME/.local/state/$APP_NAME-deploy/last-switch"
+  status=0
+  bash "$DIR/switch.sh" >"$FAKE/said" 2>&1 || status=$?
+  check "an installed local image without a note: the automatic deploy does not guess, and says so" \
+    "$status $(image_line) $(grep -c 'no la construyó deploy/build-here.sh' "$FAKE/said")" "1 $local_image 2"
+  rm -rf "$DIR"
 }
 
 run_tests switch.sh

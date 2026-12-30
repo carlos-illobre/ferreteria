@@ -472,6 +472,9 @@ Instalá (o poné al día) Ferrebress en esta máquina con el instalador de <clo
 | Un comando con un commit, un tema o un ID falla sin explicar por qué | El identificador se completó o se escribió a mano | Copiarlo de donde sale (GitHub, la salida del comando, la consola de Google) y volver a pegarlo entero |
 | «Hubo un despliegue hace menos de un minuto» | `switch.sh` no cambia de versión dos veces en 60 s | Esperar un minuto y repetir |
 | «… no tiene la firma de .github/workflows/deploy.yml@refs/heads/main para el commit …» | Esa imagen no la publicó «Despliegue» en `main` (alguien movió `:main` o publicó en GHCR desde otra rama o workflow), o es de antes de que se firmaran las imágenes, o el servidor no llegó a Sigstore | No se desplegó nada: sigue la versión que estaba. Ver en *Actions* que la última corrida de «Despliegue» esté en verde y diga «Publicada y firmada»; si está, volver a correrla. Si `:main` la movió otro workflow, es un incidente: revisar quién empuja a GHCR. Para volver atrás, solo sirven las imágenes publicadas desde que se firman |
+| `build-here.sh`: «No hay lugar en el disco para construir» | Hacen falta 4 GB libres | Ver qué ocupa (`df -h`, `sudo du -sh /home/ferrebress/*`) y liberar. No cambió nada |
+| `build-here.sh`: «No se pudo construir la imagen…» | Arriba están las últimas líneas de la construcción: casi siempre, no se pudo bajar una dependencia | Correrlo de nuevo; si se repite, pasarle esas líneas al agente. No cambió nada |
+| «…tiene nombre local, pero no la construyó deploy/build-here.sh» | La línea `Image=` del Quadlet dice `localhost/…`, sin la nota de root | Nadie debería haberla cambiado: avisar. Para salir, `sudo <clon>/deploy/build-here.sh`, que pone una versión de `main` |
 
 ## Operar
 
@@ -500,6 +503,34 @@ sudo du -sh /home/ferrebress/data /home/ferrebress/.local/share/containers   # s
 - **Los scripts, las unidades, `app.conf` y el sitio de Caddy** del servidor son copias que deja el instalador;
   un despliegue no los cambia. Cuando un merge cambia algo de `deploy/` (lo muestra `git -C <clon> pull`), volver
   a correr el instalador con los mismos parámetros, `--ambiente` y `--domain` incluidos ([Instalar](#3-instalar)).
+
+### Si GitHub no construye: poner la versión a mano
+
+Cuando «Despliegue» no corre (GitHub no da máquinas, o está caído), un merge a `main` no llega solo al servidor. Se
+construye ahí mismo, después de cada merge que se quiera poner, desde [tu terminal](#tu-terminal-por-ssh):
+
+```sh
+git -C <clon> pull
+sudo <clon>/deploy/build-here.sh
+```
+
+No hace falta volver a correr el instalador. Muestra el número de la versión, su commit, su fecha, su título y qué corre
+ahora, y pregunta: `s` y Enter para seguir; cualquier otra cosa lo deja como estaba. Tarda unos minutos (baja las
+dependencias y compila con poca prioridad, así la aplicación sigue andando) y al final cambia la versión como siempre:
+copia la base, corta unos segundos y, si la nueva no responde en dos minutos, vuelve sola a la anterior con su base.
+Termina con «Listo: corre la versión número …»; el mismo número se ve en la aplicación. No comprueba que los chequeos
+hayan pasado: poné solo lo que ya se revisó.
+
+- **Se cortó** (Ctrl+C, se cayó la conexión): mientras construye no cambió nada; correrlo de nuevo. Cuando dice «Cambio de
+  versión» ya no se corta: termina solo. Para saber cómo quedó, correrlo de nuevo: si ya corre, lo dice.
+- **Otra versión de `main`:** `sudo <clon>/deploy/build-here.sh --commit <commit>`. Si es más vieja que la que corre, avisa.
+- **Cuando GitHub vuelve** no hay que hacer nada: la próxima versión firmada, si es la misma o más nueva, entra sola. Una más
+  vieja nunca entra sola, tampoco al reiniciar la máquina.
+- **Mientras tanto**, cada script dice «Corre una versión construida en este servidor…, sin firma de GitHub»: es lo
+  esperado. El instalador, `backup-restore.sh` y los demás andan igual.
+- **En una máquina nueva**, primero [instalar](#3-instalar) (toma la última versión firmada) y después este comando; recién
+  entonces [restaurar la copia](#restaurar-una-copia-de-drive), que puede ser de una versión más nueva que la firmada.
+- Es lo mismo en pruebas y en producción. Preproducción solo toma versiones firmadas: ahí frena.
 
 ### Ver que un merge se desplegó
 
@@ -539,7 +570,8 @@ sudo <clon>/deploy/switch.sh --instalacion ferrebress <commit>
 
 Pide el nombre de la instalación, como toda orden que cambia la base o la versión: con otro, o sin él, frena antes
 de tocar nada. Copia la base (si al disco no le queda lugar para el doble de lo que ocupa, no despliega), espera que esa versión informe su commit y, si no, deja la versión y la base que estaban. No corre
-si hubo un despliegue hace menos de un minuto. Es transitorio: el próximo merge que publique imagen, el próximo
+si hubo un despliegue hace menos de un minuto. Una versión [construida en el servidor](#si-github-no-construye-poner-la-versión-a-mano)
+no tiene imagen en GitHub: para volver a ella, `build-here.sh --commit <commit>`. Es transitorio: el próximo merge que publique imagen, el próximo
 arranque de la máquina o un `switch.sh` sin argumentos vuelven a `:main`; para que dure, revertir el cambio en
 git. Después de una migración que borra o cambia columnas, la versión vieja puede no arrancar con la base actual
 (ADR-0041 §4): en ese caso, restaurar la copia de antes de esa migración.
