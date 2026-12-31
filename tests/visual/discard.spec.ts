@@ -5,7 +5,8 @@ import { open } from "./open";
 import { shot } from "./shot";
 
 test("discard asks first", async ({ page }) => {
-  await open(page, "/admin", { ready: "Porcentajes de ganancia" });
+  await open(page, "/admin", { ready: "Copias de seguridad" });
+  await page.locator("summary", { hasText: "Precios" }).click();
   await page.getByLabel("Primero", { exact: true }).fill("350");
   const name = isPhone() ? "Descartar los cambios" : "Descartar";
   await page.getByRole("button", { name, exact: true }).click();

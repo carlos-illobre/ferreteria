@@ -1,6 +1,7 @@
 // RF-CF-02, RF-US-01, RF-US-11, CU-02: Parámetros, Horario del local and Usuarios against the real backend: a parameter saved for everyone and
 // the shop's hours (RF-CF-04), «Datos públicos» that Privacidad shows (RF-CF-16) and an account authorized and removed, still so after reloading; and the notice by permission of the start (RF-US-21).
 import { expect, test, type Page, type Response } from "@playwright/test";
+import { pressSection } from "./paramSections";
 import { signedIn } from "./signedIn";
 
 const saved = (page: Page, action: string): Promise<Response> =>
@@ -19,11 +20,13 @@ test("RF-US-21 ADR-0047 §9: el SuperAdministrador ve el aviso del arranque arri
 
 test("RF-CF-02: un parámetro guardado sigue ahí al volver a entrar", async ({ page }) => {
   await signedIn(page, "/admin");
+  await pressSection(page, "Compras");
   await page.getByLabel("Pedido atrasado después de", { exact: true }).fill("4");
   const isSaved = saved(page, "params");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await isSaved;
   await page.reload();
+  await pressSection(page, "Compras");
   await expect(page.getByLabel("Pedido atrasado después de", { exact: true })).toHaveValue("4");
 });
 
@@ -47,7 +50,9 @@ test("RF-GE-14 RF-GE-13: un valor inválido dice cuál es y dónde, y «Guardar�
   await expect(save).toBeDisabled();
   await expect(page.getByText("Sin cambios", { exact: true })).toBeVisible();
   const late = page.getByLabel("Pedido atrasado después de", { exact: true });
+  await pressSection(page, "Compras");
   await late.fill("-4");
+  await pressSection(page, "Precios");
   await page.getByLabel("Primero", { exact: true }).fill("310");
   await expect(page.getByText("2 cambios sin guardar")).toBeVisible();
   let isSent = false;
@@ -98,6 +103,7 @@ test("RF-CF-16 RF-US-13 ADR-0049 §4: el correo de «Datos públicos» se guarda
 }) => {
   // The env's CONTACT_EMAIL was copied at start.
   await signedIn(page, "/admin");
+  await pressSection(page, "Datos públicos");
   const email = page.getByLabel("Correo de Privacidad", { exact: true });
   await expect(email).toHaveValue("consultas@ejemplo.com");
   await email.fill("privacidad@ejemplo.com");
@@ -110,6 +116,7 @@ test("RF-CF-16 RF-US-13 ADR-0049 §4: el correo de «Datos públicos» se guarda
   await expect(page.getByRole("link", { name: "privacidad@ejemplo.com" })).toBeVisible();
   // Back as it was, for Privacidad's own tests.
   await page.goto("/admin");
+  await pressSection(page, "Datos públicos");
   await page.getByLabel("Correo de Privacidad", { exact: true }).fill("consultas@ejemplo.com");
   const isBack = saved(page, "publicData");
   await page.getByRole("button", { name: "Guardar cambios" }).click();

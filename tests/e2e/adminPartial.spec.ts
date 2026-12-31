@@ -5,6 +5,7 @@
 // deleted at the end: the account is left without roles, as permissions.spec.ts needs it.
 import { expect, test, type Page, type Response } from "@playwright/test";
 import { e2eConfirmedToken, e2eNoRolesEmail, e2eNoRolesToken } from "./e2eSession";
+import { sectionOf } from "./paramSections";
 import { signedIn } from "./signedIn";
 
 const roleName = "Correos de prueba";
@@ -125,7 +126,8 @@ test("RF-US-22: con «Parámetros del negocio» solo, Administración tiene los 
     await browser.newContext({ baseURL: String(test.info().project.use.baseURL) })
   ).newPage();
   await signedIn(other, "/admin", e2eNoRolesToken);
-  await expect(other.getByText("Porcentajes de ganancia")).toBeVisible();
+  await expect(sectionOf(other, "Precios")).toBeVisible();
+  await expect(sectionOf(other, "Datos públicos")).toHaveCount(0);
   await expect(other.getByRole("tab")).toHaveText(["Parámetros", "Horario del local"]);
   await expect(other.getByText("Correo de Privacidad")).toHaveCount(0);
   await expect(other.getByText("Versiones anteriores que se guardan")).toHaveCount(0);

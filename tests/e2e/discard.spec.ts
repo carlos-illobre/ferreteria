@@ -1,5 +1,6 @@
 // RF-GE-13: throwing away what was not saved asks first, with the cursor on the way back; with nothing to lose, not.
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { pressSection } from "./paramSections";
 import { signedIn } from "./signedIn";
 
 const question = (page: Page): Locator => page.getByRole("dialog", { name: "¿Descartar los cambios?" });
@@ -27,6 +28,7 @@ for (const { where, viewport, discard } of devices)
 
     test("RF-GE-13: «Descartar» en Administración pregunta antes", async ({ page }) => {
       await signedIn(page, "/admin");
+      await pressSection(page, "Precios");
       const field = page.getByLabel("Primero", { exact: true });
       const before = await field.inputValue();
       await field.fill("350");
