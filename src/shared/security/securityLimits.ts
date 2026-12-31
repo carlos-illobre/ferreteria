@@ -111,6 +111,8 @@ export const securityLimits = {
   roles: 100,
   // RF-US-26: roles one person may have.
   rolesPerPerson: 50,
+  // RF-VE-17, RNF-30: texts of the notebook remembered with their product; past them, the ones used longest ago are forgotten.
+  paperTextsKept: 5000,
   // RF-GE-19, RNF-30: photos one account may pass from its phone to its computer in an hour (one every 12 seconds): nothing is
   // saved, but each one is up to photoBytes in the server's memory.
   phonePhotosPerAccountHour: 300,

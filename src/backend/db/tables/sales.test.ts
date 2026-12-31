@@ -22,6 +22,7 @@ const expected: ColumnKinds<SalesTables> = {
     closed_by: "text null",
   },
   cash_count: { day: "text", payment_method: "text", expected_cents: "integer", counted_cents: "integer" },
+  paper_text: { text: "text", product_id: "text", times: "integer", last_day: "text" },
 };
 
 it("ADR-0022 §6: the tables of Ventas del día y caja match the database the migrations leave", async () => {
