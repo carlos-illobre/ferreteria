@@ -1,7 +1,10 @@
 // CU-10 RF-VE-08 (#483): «¿Se devolvió la plata?» when a paper sale is voided on a later day, and only then.
 import { describe, expect, it, vi } from "vitest";
+import { HttpError } from "@lib/http/HttpError";
+import { isCancelledRequest } from "@lib/http/isCancelledRequest";
 import { besideButton } from "@modules/ui-kit/client/ui/FormCheck/formProblems";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
+import { toastSettings } from "@modules/ui-kit/client/ui/Toast/toastSettings";
 import type { DaySale } from "@shared/sales/types";
 import * as api from "./api";
 import { asksMoneyBack } from "./asksMoneyBack";
@@ -10,6 +13,8 @@ import { useReason, type Reason } from "./useReason";
 
 vi.mock("./mocks/api", { spy: true });
 resetEachTest();
+// As app/main.tsx sets it at start (ADR-0055 §2).
+toastSettings.isCancelled = isCancelledRequest;
 
 const paper: DaySale = {
   ...{ id: "v1", time: null, summary: "Pinceleta", total: 5000, returned: 0, inCash: 5000 },
@@ -79,5 +84,29 @@ describe("the window of another day's paper sale", () => {
     await sent();
     expect(api.saveVoid).not.toHaveBeenCalled();
     expect(store.day.value.sales).toEqual([paper]);
+  });
+
+  it("RF-VE-08: left open since the day before, it did not ask: refused, the window opens again and asks", async () => {
+    const store = await loaded();
+    const { today } = store.data;
+    store.day.value = { ...store.day.value, sales: [paper] };
+    vi.mocked(api.saveVoid).mockRejectedValueOnce(
+      new HttpError({ kind: "saveFailed", status: 409, code: "money_back_unsaid", message: "x" }),
+    );
+    vi.mocked(api.getSalesData).mockResolvedValueOnce({ ...store.data, today: "2026-12-12" });
+    const picked = { reason: "Se cobró mal", other: "", back: [1], isMoneyBack: "" };
+    store.voidSale({ sale: paper, reason: "x", money: [], picked, isMoneyBack: null });
+    await sent();
+    await vi.advanceTimersByTimeAsync(0);
+    expect([today, store.data.today]).toEqual(["2026-12-11", "2026-12-12"]);
+    expect(lastToast()?.text).toBe(
+      "No se pudo anular la venta en papel: falta decir si se devolvió la plata",
+    );
+    expect(store.layer.value).toMatchObject({ kind: "void", saleId: "v1", picked });
+    const again = inScreen(store, () => useReason("void", paper));
+    expect([again.asked.isAsked, besideButton(again.problems)]).toEqual([
+      true,
+      "Falta decir si se devolvió la plata.",
+    ]);
   });
 });

@@ -1,10 +1,9 @@
 // RF-AN-02 RF-AN-03 RF-VE-05 RF-SC-15 ADR-0039 §2: a sale written late has the cost it would have had written on its day, also with an invoice's
 // price in force then; and it is not said to be under a cost that came after it.
 import { describe, expect, it } from "vitest";
-import { openAnomaly } from "@backend/app/openAnomaly";
-import { postJson } from "@backend/app/postJson";
 import { debtShop, type DebtShop } from "./debtShopFixtures";
 import { anomalies } from "./offlineSaleFixtures";
+import { keepInvoice } from "./invoiceKeptFixtures";
 import { ids, line } from "./sellFixtures";
 
 const list = 9420.1;
@@ -12,31 +11,6 @@ const wrench = { productId: ids.wrench, quantity: 1, price: 12_000 };
 
 const costs = ({ app }: DebtShop) =>
   app.db.selectFrom("sale_line").select(["unit_cost_e4", "cost_discount_e2"]).orderBy("id").execute();
-// «Usar el precio de la factura», as the person answers it in Anomalías.
-const keepInvoice = async ({ app }: DebtShop, invoicePrice: number, at: string): Promise<void> => {
-  await openAnomaly(app.db, {
-    ...{ type: "invoicePrice", key: at, subject: "Llave", originId: null, userId: null, now: new Date(at) },
-    data: {
-      ...{ supplier: "ERPA", orderCode: "P-0046", orderPrice: list, invoiceNumber: "A 0004-00018560" },
-      ...{ invoicePrice, productId: ids.wrench },
-    },
-  });
-  const [{ id }] = (await app.db
-    .selectFrom("anomaly")
-    .select("id")
-    .orderBy("created_at", "desc")
-    .limit(1)
-    .execute()) as [{ id: string }];
-  const answer = await app.request("/api/anomalies/resolve", postJson({ id, way: "main", comment: "" }));
-  expect(answer.status).toBe(200);
-  // As if it had been answered then.
-  await app.db
-    .updateTable("invoice_cost")
-    .set({ created_at: at, day: at.slice(0, 10) })
-    .where("product_id", "=", ids.wrench)
-    .execute();
-};
-
 describe("a late sale and the invoice's price in force on its day", () => {
   const bought = async (): Promise<DebtShop> => {
     const shop = await debtShop();

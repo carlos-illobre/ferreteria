@@ -26,7 +26,7 @@ export interface SaleOrigin {
 }
 
 // RF-PR-10: the suggested price and how far the manual one is from it; null when it is not far enough.
-const manualOf = ({ line, suggested }: PricedLine, threshold: number) => {
+const manualOf = ({ priced: { line }, check: { suggested } }: SaleLineFacts, threshold: number) => {
   if (line.manualPrice === null || suggested === null) return null;
   const deviation = manualPriceDeviation(line.manualPrice, suggested, threshold);
   return deviation === 0 ? null : { suggested, deviation };
@@ -60,7 +60,7 @@ export const saleAnomalies = async (
   const { priced } = facts;
   const { product, unitPrice } = priced;
   const common = commonOf(facts, origin);
-  const manual = manualOf(priced, origin.params.manualPriceThreshold);
+  const manual = manualOf(facts, origin.params.manualPriceThreshold);
   if (manual)
     await openAnomaly(trx, {
       ...common,

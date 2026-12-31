@@ -21,9 +21,10 @@ export const keptSale = (): KeptSale | null => {
   return kept === null ? null : (JSON.parse(kept) as KeptSale);
 };
 
-// Writes it on every change until the returned function stops it (the screen closes).
-export const keepSale = (sell: Sell): (() => void) =>
-  effect(() => {
+// Writes it on every change until the returned function stops it: the screen closes, and what comes later is of no sale on it
+// (saleRef): the one that opens again is read from here.
+export const keepSale = (sell: Sell): (() => void) => {
+  const stop = effect(() => {
     const kept: KeptSale = {
       lines: sell.lines.value,
       invoice: sell.invoice.value,
@@ -32,6 +33,11 @@ export const keepSale = (sell: Sell): (() => void) =>
     };
     personValue.write(KEY, JSON.stringify(kept));
   });
+  return () => {
+    stop();
+    sell.saleRef.value = Symbol("closed");
+  };
+};
 
 // RNF-29 «Salir»: the sale, with its customer and their debt, does not open for whoever signs in next in this tab.
 export const forgetKeptSale = (): void => personValue.write(KEY, null);

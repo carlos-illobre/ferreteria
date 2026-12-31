@@ -20,19 +20,37 @@ import { giveMoneyBack } from "./giveMoneyBack";
 import { lockCustomerOf } from "./lockCustomerOf";
 import { listedSale, saleLines, saleNotFound } from "./saleLines";
 
-type Voided = Pick<Selectable<Database["sale"]>, "day" | "is_paper" | "payment_method">;
+type Voided = Pick<Selectable<Database["sale"]>, "day" | "is_paper" | "payment_method" | "total_cents">;
 
-// One of the notebook, of an earlier day, that was not on account (that money is told apart).
-const isAskedOf = ({ day, is_paper, payment_method }: Voided, today: string): boolean =>
-  is_paper === 1 && payment_method !== "account" && day < today;
+const returnedCents = async (trx: Transaction<Database>, saleId: string): Promise<number> => {
+  const { cents } = await trx
+    .selectFrom("sale_return")
+    .select((eb) => eb.fn.sum<number | string | null>("amount_cents").as("cents"))
+    .where("sale_id", "=", saleId)
+    .executeTakeFirstOrThrow();
+  return Number(cents ?? 0);
+};
 
-// Kept only of what it is asked of.
+// One of the notebook, of an earlier day, that was not on account (that money is told apart) and has something left to give back:
+// as the window asks it (asksMoneyBack).
+const isAskedOf = async (
+  trx: Transaction<Database>,
+  { day, is_paper, payment_method, total_cents }: Voided,
+  { saleId, today }: { saleId: string; today: string },
+): Promise<boolean> => {
+  const isLater = is_paper === 1 && payment_method !== "account" && day < today;
+  return isLater && total_cents > (await returnedCents(trx, saleId));
+};
+
+// Kept only of what it is asked of; there, a window that did not ask (left open since the day before) voids nothing.
 const keepAnswer = async (
   trx: Transaction<Database>,
   voided: Voided,
   { saleId, isMoneyBack, today }: Pick<VoidSale, "saleId" | "isMoneyBack"> & { today: string },
 ): Promise<void> => {
-  if (isMoneyBack === null || !isAskedOf(voided, today)) return;
+  if (isMoneyBack === undefined || !(await isAskedOf(trx, voided, { saleId, today }))) return;
+  if (isMoneyBack === null)
+    throw new ApiError(409, "money_back_unsaid", "Whether its money was given back has to be said.");
   await trx
     .updateTable("sale")
     .set({ is_void_money_back: isMoneyBack ? 1 : 0 })
@@ -55,7 +73,7 @@ export const voidSale = async (
       .set({ voided_at: now.toISOString(), void_reason: reason })
       .where("id", "=", saleId)
       .where("voided_at", "is", null)
-      .returning(["day", "is_paper", "payment_method"])
+      .returning(["day", "is_paper", "payment_method", "total_cents"])
       .executeTakeFirst();
     if (!voided) {
       const sale = await trx.selectFrom("sale").select("id").where("id", "=", saleId).executeTakeFirst();

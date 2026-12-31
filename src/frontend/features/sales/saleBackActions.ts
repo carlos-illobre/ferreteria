@@ -8,7 +8,7 @@ import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { replaceById } from "@shared/arrays/replaceById";
 import { givenBackText, notGivenBack } from "@shared/sales/givenBackText";
 import type { DaySale, PaidPart, ReturnSale } from "@shared/sales/types";
-import { getSalesDay, saveReturn, saveVoid } from "./api";
+import { getSalesData, getSalesDay, saveReturn, saveVoid } from "./api";
 import type { Picked, ReasonKind, Sales } from "./createSales";
 
 export interface BackWanted {
@@ -42,19 +42,30 @@ const putSale = (sales: Sales, saved: DaySale): void => {
   sales.day.value = { ...sales.day.value, sales: replaceById(sales.day.value.sales, saved.id, saved) };
 };
 
-// The day again, with what moved in its cash; if it does not come, what is shown stays.
+// The day again, with what moved in its cash, and which day is today: the screen may be open since the day before; if it does not
+// come, what is shown stays.
 const refreshDay = async (sales: Sales): Promise<void> => {
   const { date } = sales.day.value;
-  const day = await getSalesDay(date).catch(() => null);
-  if (day && sales.day.value.date === date) sales.day.value = day;
+  const fresh = await Promise.all([getSalesDay(date), getSalesData()]).catch(() => null);
+  if (!fresh || sales.day.value.date !== date) return;
+  const [day, data] = fresh;
+  Object.assign(sales.data, { today: data.today, now: data.now });
+  sales.day.value = day;
 };
 
 const whichSale = (sale: DaySale): string =>
   sale.time ? `la venta de las ${sale.time}` : "la venta en papel";
 
+// What the server does not do, and why the window opens again.
+const askedAgain: Record<string, string> = {
+  refund_changed: "cambió lo que hay que devolver",
+  // It was opened the day it was sold, and it is another day (RF-VE-08).
+  money_back_unsaid: "falta decir si se devolvió la plata",
+};
+
 // The notice stays, on any screen, until the window is seen; «Reintentar» works if the amount is again the one said.
-const askAgain = async (sales: Sales, back: Back): Promise<void> => {
-  const hide = noticeRefused({ ...back, because: "cambió lo que hay que devolver" });
+const askAgain = async (sales: Sales, back: Back, because: string): Promise<void> => {
+  const hide = noticeRefused({ ...back, because });
   await refreshDay(sales);
   sales.layer.value = { kind: back.kind, saleId: back.sale.id, picked: { ...back.picked, onSeen: hide } };
 };
@@ -63,9 +74,9 @@ const sendBack = async (sales: Sales, back: Back, key: string): Promise<void> =>
   try {
     putSale(sales, await back.send(key));
   } catch (error) {
-    const refused = refusedAs(error, ["refund_changed"]);
+    const refused = refusedAs(error, Object.keys(askedAgain));
     if (!refused) throw error;
-    void askAgain(sales, back);
+    void askAgain(sales, back, String(askedAgain[String(refused.code)]));
     // Nothing was done: the screen goes back to how it was, without «No se pudo…» twice.
     throw refused;
   }

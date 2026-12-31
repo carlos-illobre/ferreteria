@@ -11,6 +11,8 @@ import { usualDiscount } from "./usualDiscount";
 
 export interface DiscountCheck {
   cost: number;
+  // The price from that day's cost at the line's markup, to compare a manual price with (RF-PR-10).
+  suggested: number | null;
   // What the line stores: the cost and the supplier's discount it has, the server's own when none came.
   stored: { cost: number; discount: number };
   // null: the usual one, or near it.
@@ -26,11 +28,12 @@ export const discountCheck = async (
   const discount = line.supplierDiscount;
   const then = { ...product, ...(await listAt(trx, product, at)) };
   const usual = discount === null ? (then.lastOrderDiscount ?? 0) : await usualDiscount(trx, then, at);
-  const cost = priceFromCost(then, null, discount).withVat;
+  const { withVat: cost, unitPrice: suggested } = priceFromCost(then, line.markup, discount);
   const usualCost = priceFromCost(then, null, usual).withVat;
   const isFar = manualPriceDeviation(cost, usualCost, threshold) !== 0;
   return {
     cost: Math.max(cost, usualCost),
+    suggested,
     stored: { cost: usualCost, discount: usual },
     far: discount !== null && isFar ? { discount, usual } : null,
   };

@@ -21,7 +21,7 @@ const shop = async (method: PaymentMethodId = "cash", isPaper = true): Promise<S
   app.setNow("2026-12-17T15:00:00.000Z");
   return app;
 };
-const voidIt = async (app: SalesApp, isMoneyBack?: boolean): Promise<string | null> => {
+const voidIt = async (app: SalesApp, isMoneyBack?: boolean | null): Promise<string | null> => {
   const said = isMoneyBack === undefined ? {} : { isMoneyBack };
   const response = await app.post("void", { saleId: "p1", reason: "cargada por error", ...said });
   expect(response.status).toBe(200);
@@ -105,5 +105,33 @@ describe("where it is not asked, the answer changes nothing", () => {
     expect(await voidIt(app, false)).not.toContain("No se devolvió");
     expect(await kept(app)).toBeNull();
     expect(expectedWith(await app.day(DAY), "cash", 0)).toBe(0);
+  });
+});
+
+describe("the screen left open since the day before", () => {
+  it("RF-VE-08: it did not ask, and says so: nothing is done, and it has to be said", async () => {
+    const app = await shop();
+    const unsaid = { saleId: "p1", reason: "cargada por error", moneyBack: [], isMoneyBack: null };
+    const answer = await app.post("void", unsaid);
+    expect([answer.status, await answer.json()]).toMatchObject([409, { code: "money_back_unsaid" }]);
+    expect((await app.day(NEXT)).moves.givenBack).toEqual([]);
+    expect((await app.day(DAY)).sales[0]?.voidNote).toBeNull();
+    expect(await app.stock(ids.silicone)).toBe(12);
+  });
+
+  it("RF-VE-08: with nothing left to give back, or where it is not asked, it goes", async () => {
+    const app = await shop();
+    await app.post("return", { saleId: "p1", reason: "x", lines: [{ lineId: "p1-0", quantity: 2 }] });
+    await voidIt(app, null);
+    await voidIt(await shop("cash", false), null);
+    await voidIt(await shop("account"), null);
+  });
+
+  it("RF-VE-08: voided twice, with two answers: the first one stays", async () => {
+    const app = await shop("mp");
+    await voidIt(app, false);
+    const again = await app.post("void", { saleId: "p1", reason: "x", isMoneyBack: true });
+    expect(again.status).toBe(409);
+    expect((await app.day(NEXT)).moves.givenBack).toEqual([]);
   });
 });

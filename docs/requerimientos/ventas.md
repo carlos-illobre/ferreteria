@@ -48,6 +48,7 @@
   de antemano: puede haberse cargado por error. Con «Sí», sale de la caja de hoy por el medio con que se pagó. Con «No», la caja
   no cambia: la venta queda anulada, el producto vuelve al stock, y lo dicen Actividad y la venta («No se devolvió la plata.»). No
   se pregunta el mismo día, ni en una venta en cuenta corriente, ni si ya se devolvió todo.
+  Si la pantalla quedó abierta desde el día de la venta, no se anula nada: la ventana se abre otra vez y pregunta.
 - **RF-VE-09** `[OK]` Cierre de caja diario por medio de pago; las diferencias generan una anomalía.
   `[SI]` **La plata cuenta en la caja del día en que se mueve, por el medio con que se mueve.** Lo que un cliente paga de su
   cuenta corriente entra el día que se cobra. Lo que se devuelve sale el día que se devuelve: de una cuenta corriente

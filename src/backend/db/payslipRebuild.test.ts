@@ -1,10 +1,9 @@
 // RF-RS-09, migration 202612311400: the employees' and receipts' tables made again over data of every kind, on disk, row by row; what
 // they are made of (columns, keys, indexes, foreign keys) but the CUIL's rule; empty; stopped halfway; and a copy from before, restored.
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sql } from "kysely";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { beforeEach, expect, it } from "vitest";
+import { tempFolder } from "@backend/app/tempFolder";
 import { isSoundDatabase, openDatabase, vacuumInto } from "./dialect";
 import { migrate } from "./migrate";
 import { migrationFiles } from "./migrationFiles";
@@ -12,8 +11,7 @@ import { before, fill } from "./payslipRebuildFixtures";
 import { rowsIn, shapeOf } from "./tableShapes";
 
 let folder = "";
-beforeEach(() => (folder = mkdtempSync(join(tmpdir(), "rebuild-"))));
-afterEach(() => rmSync(folder, { recursive: true }));
+beforeEach(() => (folder = tempFolder()));
 
 it("RF-RS-09: every row, column, key and index is as it was, but the CUIL's rule; again changes nothing", async () => {
   const db = openDatabase(join(folder, "a.db"));
