@@ -1,8 +1,5 @@
 /* CU-19: Roles on the computer (the list and the open role) and the phone's bar. */
 @layer components {
-  .roles {
-    min-height: 0;
-  }
   .side {
     display: flex;
     flex-direction: column;

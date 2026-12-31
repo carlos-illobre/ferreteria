@@ -9,4 +9,10 @@
   .pill {
     white-space: nowrap;
   }
+  /* Large text with the browser's zoom: the row's icon gives its room to the words. */
+  @container screen (max-width: 54em) {
+    .table td:first-child > div > :first-child {
+      display: none;
+    }
+  }
 }

@@ -123,4 +123,16 @@
       width: 112px;
     }
   }
+  /* Large text: the box has room for its number beside a unit as long as «versiones». */
+  @container screen (min-width: 1px) {
+    .control .box {
+      width: 140px;
+    }
+    .control .isLong {
+      width: 180px;
+    }
+    .group input {
+      padding-left: 6px;
+    }
+  }
 }

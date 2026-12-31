@@ -80,4 +80,18 @@
       transform: translateY(-6px) scale(0.98);
     }
   }
+  /* Large text: the foot's buttons go to a second row before going over its words. */
+  @container screen (max-width: 54em) {
+    .foot {
+      flex-wrap: wrap;
+    }
+    .foot > span {
+      flex: 1 0 auto;
+    }
+  }
+  @container screen (max-width: 46em) {
+    .fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 }

@@ -87,4 +87,15 @@
       white-space: normal;
     }
   }
+  /* Large text with the browser's zoom: what does not fit beside a name goes under it. */
+  @container screen (max-width: 54em) {
+    .r1,
+    .items li {
+      flex-wrap: wrap;
+    }
+    .items li > :first-child {
+      min-width: min-content;
+      overflow: visible;
+    }
+  }
 }

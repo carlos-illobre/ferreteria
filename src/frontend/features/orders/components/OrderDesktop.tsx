@@ -16,6 +16,7 @@ export const OrderDesktop = (): JSX.Element => {
     <Columns
       side={<OrderSide />}
       sideWidth="clamp(300px, 24vw, 340px)"
+      canStack
       gap="s5"
       mainRows={isDraft ? "auto auto minmax(0, 1fr)" : "minmax(0, max-content)"}
     >

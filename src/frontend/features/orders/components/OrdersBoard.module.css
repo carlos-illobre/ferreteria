@@ -45,4 +45,10 @@
       display: none;
     }
   }
+  /* Large text with the browser's zoom: a card whole is in sight, and the screen scrolls. */
+  @container screen (max-width: 54em) {
+    .view {
+      min-height: 480px;
+    }
+  }
 }

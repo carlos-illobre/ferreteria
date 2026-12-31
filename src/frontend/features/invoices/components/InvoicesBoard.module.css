@@ -35,4 +35,12 @@
       gap: 4px;
     }
   }
+  @container screen (min-width: 1px) {
+    .r1 {
+      flex-wrap: wrap;
+    }
+    .r1 > :first-child {
+      white-space: normal;
+    }
+  }
 }

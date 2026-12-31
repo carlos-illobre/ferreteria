@@ -23,4 +23,13 @@
   .grow {
     flex: 1;
   }
+  /* Large text at the browser's biggest zoom: what the chosen person can do takes the list's place until it is closed. */
+  @container screen (max-width: 46em) {
+    .columns.columns:has(> :nth-child(2)) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .columns > :nth-last-child(2) {
+      display: none;
+    }
+  }
 }
