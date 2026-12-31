@@ -1,6 +1,7 @@
 // List − discount, + markup, + VAT at the end when the list does not include it, and the unit price.
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
+import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { StepRow } from "@modules/ui-kit/client/ui/index";
 import { priceFromCost, type PriceBreakdown } from "@shared/sell/priceFromCost";
 import type { PriceFormulaProps } from "./PriceFormula";
@@ -49,7 +50,10 @@ const MarkupStep = ({
   markup === null ? (
     <StepRow label="+ % de ganancia" amount={<span class={styles.choose}>Elegilo</span>} />
   ) : (
-    <StepRow label={`+ ${markup} %`} amount={money(isVatIn ? price.unitPrice : price.withMarkup)} />
+    <StepRow
+      label={`+ ${formatPercent(markup)}`}
+      amount={money(isVatIn ? price.unitPrice : price.withMarkup)}
+    />
   );
 
 export const FormulaSteps = (props: PriceFormulaProps): JSX.Element => {
