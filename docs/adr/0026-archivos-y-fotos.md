@@ -53,7 +53,8 @@ fotos de remitos y facturas se guardan **solo hasta procesarlas** (RNF-01). Supu
    lo demás (fotos de documentos, capturas, planillas) se sirve con `no-store`, para que no quede en una
    computadora compartida después de «Salir» (RNF-01).
 7. **Subidas sin usar:** una imagen subida que ninguna fila nombra (una foto que nunca se guardó) se borra
-   con las tareas diarias (ADR-0037) si tiene más de un día; el día deja llegar la acción que la usa. Esto y las
+   con las tareas diarias (ADR-0037) si tiene más de un día; el día deja llegar la acción que la usa. La foto de un
+   producto que el celular saca para la laptop (RF-IN-11) se sube igual, y se borra al pasársela. Esto y las
    fotos sin confirmar esperan a que la fecha del servidor sea segura (RNF-33).
 
 ## Justificación

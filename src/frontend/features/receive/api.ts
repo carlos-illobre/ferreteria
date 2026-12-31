@@ -4,6 +4,7 @@ import { listenServerEvent } from "@lib/events/listenServerEvent";
 import { http } from "@lib/http/http";
 import { imageSizes } from "@lib/image/imageSizes";
 import { shrinkImage } from "@lib/image/shrinkImage";
+import { webpFromBase64 } from "@lib/image/webpFromBase64";
 import type { CameraSample } from "@domain/CameraSample/CameraSample";
 import { readPhoto } from "@domain/ReceiptUpload/readPhoto";
 import type { ServerEvents } from "@shared/events/types";
@@ -55,10 +56,9 @@ export const askPhonePhoto = async (isOpen: boolean): Promise<void> => {
 };
 
 export const listenPhonePhoto = (listener: (photo: Blob) => void): (() => void) =>
-  listenServerEvent<ServerEvents["deliveryPhoto"]>("deliveryPhoto", ({ photo }) => {
-    const bytes = Uint8Array.from(atob(photo), (char) => char.charCodeAt(0));
-    listener(new Blob([bytes], { type: "image/webp" }));
-  });
+  listenServerEvent<ServerEvents["deliveryPhoto"]>("deliveryPhoto", ({ photo }) =>
+    listener(webpFromBase64(photo)),
+  );
 
 // On the phone: the computer's ask, and the photo taken for it (ADR-0026 §1: shrunk first).
 export const listenAskPhoto = (listener: (isOpen: boolean) => void): (() => void) =>

@@ -1,18 +1,16 @@
-// RF-IN-11 RNF-08 RF-GE-06 ADR-0035
+// RF-IN-11 RF-US-04 RF-US-06 RNF-08 RF-GE-06 ADR-0035
 import type { JSX } from "preact";
-import {
-  Button,
-  CameraView,
-  Overlay,
-  OverlayFoot,
-  ShutterRow,
-  useViewport,
-} from "@modules/ui-kit/client/ui/index";
+import { useState } from "preact/hooks";
+import { localImages } from "@lib/image/localImages";
+import { Button, Overlay, OverlayFoot, useViewport } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
-import { CameraBlocked } from "../CameraBlocked/CameraBlocked";
+import { isOwnCamera } from "../BarcodeScanner/isOwnCamera";
+import { ScanViaButton } from "../BarcodeScanner/ScanViaButton";
+import { useScanVia, type ScanChoice } from "../BarcodeScanner/useScanVia";
 import type { CameraSample } from "../CameraSample/CameraSample";
-import { useCamera } from "../CameraSample/useCamera";
-import { usePhotoShot } from "./usePhotoShot";
+import { OwnShot } from "./OwnShot";
+import { PhoneShot } from "./PhoneShot";
+import { SentShot } from "./SentShot";
 import styles from "./ProductPhoto.module.css";
 
 export interface PhotoCameraProps {
@@ -28,64 +26,86 @@ const titleOf = (hasPhoto: boolean, isPhone: boolean): string => {
   return isPhone ? "Otra foto" : "Sacarle otra foto";
 };
 
-const CameraFoot = ({
-  isReady,
-  onUse,
-  onClose,
-}: {
-  isReady: boolean;
-  onUse: () => void;
+interface CameraFootProps {
+  choice: ScanChoice;
+  onSwitch: () => void;
+  // Null: no photo yet.
+  onUse: (() => void) | null;
   onClose: () => void;
-}): JSX.Element => (
-  <OverlayFoot back={{ onClick: onClose }}>
-    <Button
-      data-shortcut="window.main"
-      variant="primary"
-      offWhy={isReady ? null : "Primero sacá la foto."}
-      onClick={onUse}
-    >
-      Usar esta foto
-    </Button>
-  </OverlayFoot>
-);
+}
 
-// The camera to photograph a product: shoot, check it, and use it or shoot again; on the computer a
-// saved image also works (docs/ux/lineamientos.md, photo rule).
+const CameraFoot = ({ choice, onSwitch, onUse, onClose }: CameraFootProps): JSX.Element => {
+  const other = choice.hasOther && (
+    <ScanViaButton
+      via={choice.via}
+      phoneOwner={choice.phoneOwner}
+      phoneLabel="Usar el celular"
+      computerLabel="Usar la computadora"
+      phoneVariant="soft"
+      onSwitch={onSwitch}
+    />
+  );
+  return (
+    <OverlayFoot back={{ onClick: onClose }} start={other}>
+      <Button
+        data-shortcut="window.main"
+        variant="primary"
+        offWhy={onUse ? null : "Primero sacá la foto."}
+        onClick={() => onUse?.()}
+      >
+        Usar esta foto
+      </Button>
+    </OverlayFoot>
+  );
+};
+
+interface ShotProps extends Pick<PhotoCameraProps, "product" | "sample" | "onUse"> {
+  choice: ScanChoice;
+  sent: string | null;
+  onShot: (photoUrl: string | null) => void;
+  onSent: (photoUrl: string | null) => void;
+}
+
+// The phone's photo to check, this device's camera, or what is going on with the phone.
+const Shot = ({ product, sample, choice, sent, onShot, onSent, onUse }: ShotProps): JSX.Element => {
+  const { name } = product;
+  if (sent) return <SentShot name={name} photoUrl={sent} onAgain={() => onSent(null)} onUse={onUse} />;
+  if (isOwnCamera(choice.via)) return <OwnShot name={name} sample={sample} onShot={onShot} onUse={onUse} />;
+  const onPhoto = (image: Blob): void => onSent(localImages.add(image));
+  return <PhoneShot product={product} choice={choice} onPhoto={onPhoto} onUse={onUse} />;
+};
+
+// The camera to photograph a product: shoot, check it, and use it or shoot again. The computer opens its own and offers
+// the linked phone, or to connect one (useScanVia); what the phone sends is checked here, and stays though the phone goes away.
 export const PhotoCamera = ({ product, sample, onUse, onClose }: PhotoCameraProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
-  const camera = useCamera(sample, true);
-  const { shots, photo, shoot, pick } = usePhotoShot(sample, camera.video, onUse);
-  const isTaken = shots > 0;
-  const foot = <CameraFoot isReady={photo !== null} onUse={() => photo && onUse(photo)} onClose={onClose} />;
+  const choice = useScanVia(isPhone);
+  const [shot, setShot] = useState<string | null>(null);
+  const [sent, setSent] = useState<string | null>(null);
+  const photo = sent ?? shot;
+  const onSwitch = (): void => {
+    setSent(null);
+    choice.toOther();
+  };
+  const foot = (
+    <CameraFoot
+      choice={choice}
+      onSwitch={onSwitch}
+      onUse={photo === null ? null : () => onUse(photo)}
+      onClose={onClose}
+    />
+  );
   return (
     <Overlay
       title={titleOf(product.photoUrl !== null, isPhone)}
       icon="camera"
       isIconDesktopOnly
+      width={560}
       foot={foot}
       onClose={onClose}
     >
       <div class={styles.stack}>
-        {camera.problem ? (
-          <CameraBlocked problem={camera.problem} onRetry={camera.retry} />
-        ) : (
-          <CameraView
-            scene={camera.scene}
-            live={camera.isLive ? camera : undefined}
-            look="photo"
-            hint={isTaken ? "¿Se ve bien? Si no, sacala de nuevo" : "Centrá el producto en el recuadro"}
-            isDone={isTaken}
-            shot={shots}
-          />
-        )}
-        <ShutterRow
-          name={product.name}
-          shutterLabel={isTaken ? "Sacarla de nuevo" : "Sacar la foto"}
-          isAgain={isTaken}
-          isDisabled={camera.problem !== null}
-          onShoot={shoot}
-          onFile={pick}
-        />
+        <Shot {...{ product, sample, choice, sent, onUse }} onShot={setShot} onSent={setSent} />
       </div>
     </Overlay>
   );

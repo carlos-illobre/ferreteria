@@ -90,6 +90,7 @@ Un dato que usan varias pantallas se pide con cualquiera de sus permisos:
 | La cantidad de anomalías abiertas del menú y de Reportes (cuenta solo los tipos que la persona ve, RF-AN-04) | Cualquier permiso que ve un tipo: `anomalies.view`, `anomalies.errors`, `anomalies.security`, `backups.manage`, `secrets.manage` o `payroll.manage` |
 | Parámetros (P-16): cada parámetro, solo con el suyo | `params.business` o `params.edit` |
 | La cantidad de pedidos que esperan mercadería del menú | `orders.manage` o `receive.save` |
+| Pedirle al celular la foto de un producto, y mandarla a la laptop (RF-IN-11) | `products.edit` |
 | Descartar una foto leída sin confirmarla | El permiso de la pantalla que la leyó |
 | La lista de correos de Usuarios (P-16c), con los roles de cada uno, y «Quiénes lo tienen» de cada rol en Roles (RF-US-36) | `users.manage`, `users.roles`, `users.rolesSelf` o un permiso exclusivo |
 | Todo lo que puede y lo que no puede una persona, y qué rol se lo da, en Usuarios (RF-US-38) | `users.access` |

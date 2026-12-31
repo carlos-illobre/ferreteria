@@ -22,15 +22,17 @@
   [`../ux/referencias/login-laptop.webp`](../ux/referencias/login-laptop.webp).
 - **RF-US-03** `[SI]` Lo que cada usuario puede ver y hacer lo deciden sus **roles** (RF-US-15 a RF-US-30, RF-US-32,
   RF-US-33, RF-US-37 y RF-US-38).
-- **RF-US-04** `[SI]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas.
+- **RF-US-04** `[SI]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas, y para
+  las fotos de los productos que se piden desde la laptop (RF-IN-11).
 - **RF-US-05** `[SI]` En la laptop la sesión queda abierta **hasta que se cierra Chrome**, como mucho
   7 días, y en el MVP **no se bloquea** por inactividad. Al volver a abrir Chrome se entra otra vez con el QR.
 - **RF-US-06** `[OK]` El celular logueado con el mismo usuario funciona como **lector de códigos de
   barras de la pantalla abierta en la laptop** (venta, conteo, pedidos), sin ningún paso de vinculación.
-  Si no hay ninguno conectado, la ventana «Escanear» de la laptop lo dice y ofrece **«Conectar el celular»**: muestra
+  También saca para la laptop la foto de un producto (RF-IN-11).
+  Si no hay ninguno conectado, la ventana «Escanear» de la laptop, o la de la foto, lo dice y ofrece **«Conectar el celular»**: muestra
   un QR de un solo uso, propio de esto, que se lee con el celular y pide su huella. **Ese código solo hace entrar al
   celular, a nombre de quien pone la huella; nunca a una laptop**, y el celular lo dice antes. Cuando el celular entra con
-  la misma cuenta, la ventana sigue sola y se escanea con él. La laptop sigue con la sesión que tenía; un celular de otra
+  la misma cuenta, la ventana sigue sola con él. La laptop sigue con la sesión que tenía; un celular de otra
   cuenta no se conecta, y uno donde ya está otra persona lo dice y no cambia de cuenta.
 - **RF-US-07** `[OK]` La primera pantalla al entrar es **Vender**, porque es la tarea más importante; quien no
   tiene el permiso «Vender» y ve Reportes entra a **Reportes**, porque viene a mirar cómo va el negocio; los demás, a la

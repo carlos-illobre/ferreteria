@@ -4,9 +4,9 @@ import { useState } from "preact/hooks";
 import { imageSizes } from "@lib/image/imageSizes";
 import { localImages } from "@lib/image/localImages";
 import { shrinkImage } from "@lib/image/shrinkImage";
-import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { grabFrame } from "@modules/ui-kit/client/ui/index";
 import type { CameraSample } from "../CameraSample/CameraSample";
+import { pickImage } from "./pickImage";
 
 export interface PhotoShot {
   // Each shot fires the viewfinder's flash; 0: nothing taken.
@@ -21,10 +21,6 @@ export interface PhotoShot {
 // The product's photo is shrunk on the device (ADR-0026 §1); its address stands for it until it is uploaded.
 const shrunkUrl = async (image: Blob): Promise<string> =>
   localImages.add(await shrinkImage(image, imageSizes.product));
-
-// One the browser cannot open (an iPhone's HEIC, a file that is no image).
-const unopened = (): void =>
-  void showToast({ text: "Esa foto no se puede abrir acá. Probá con una JPG o PNG.", icon: "image" });
 
 // With the device's camera the frame stays still to check it; shooting again goes back to the live image.
 const useDeviceShot = (
@@ -49,7 +45,7 @@ const useDeviceShot = (
     shots,
     photo,
     shoot: () => void shoot(),
-    pick: (file) => void shrunkUrl(file).then(onUse, unopened),
+    pick: (file) => pickImage(file, onUse),
   };
 };
 
