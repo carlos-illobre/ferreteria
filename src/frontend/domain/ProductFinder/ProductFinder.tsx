@@ -5,8 +5,9 @@ import type { Product } from "@shared/sell/types";
 import { useDeviceCatalog } from "../DeviceCatalog/useDeviceCatalog";
 import type { CatalogPrep } from "./catalogPrep";
 import { PrepNotice } from "./PrepNotice";
-import { searchProducts, type SearchOrder } from "./searchProducts";
+import type { SearchOrder } from "./searchProducts";
 import { Suggestion } from "./Suggestion";
+import { typedProducts } from "./typedProducts";
 import { useFinder, type Finder } from "./useFinder";
 import styles from "./ProductFinder.module.css";
 import prepStyles from "./PrepNotice.module.css";
@@ -120,7 +121,7 @@ export const ProductFinder = (props: ProductFinderProps): JSX.Element => {
   const { products = [], prep, ranks } = useProducts(props);
   // Nothing is searched (nor picked with Enter) until the products are in.
   const finder = useFinder(
-    (words) => (prep ? [] : searchProducts(products, words, { ranks, isBuying })),
+    (words) => (prep ? [] : typedProducts(products, words, { ranks, isBuying })),
     props.onPick,
   );
   return (

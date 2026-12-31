@@ -3,7 +3,7 @@
 import { h, render } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CountStore } from "./CountContext";
-import { found, loaded } from "./countTestStore";
+import { found, loaded, type } from "./countTestStore";
 import { useCountKeys } from "./useCountKeys";
 
 vi.mock("./mocks/api", { spy: true });
@@ -114,6 +114,11 @@ describe("the computer's keys (RNF-08)", () => {
     expect(store.typed.value).toBe("84");
     typeAt("5", 3000, 0);
     expect(store.typed.value).toBe("845");
+    // On a count just saved, it is not a new one.
+    store.save();
+    typeAt("7791234567890", 3500, 4);
+    expect([store.typed.value, store.isPadSaved.value]).toEqual(["845", true]);
+    type(store, ["8", "4", "5"]);
     // A digit held down is a person's too.
     [0, 1, 2].forEach((at) => press("1", null, { timeStamp: 4000 + at * 30, repeat: at > 0 }));
     expect(store.typed.value).toBe("845111");
