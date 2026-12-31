@@ -1,1 +1,0 @@
-import{Li as e}from"./index-Cb0x_ODz.js";var t=({save:t,before:n,after:r,...i})=>(t(r),e({...i,onUndo:()=>t(n)}));export{t};

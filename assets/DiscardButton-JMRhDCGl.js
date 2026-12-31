@@ -1,1 +1,0 @@
-import{Si as e,Zi as t,ea as n,fi as r,m as i}from"./index-Cb0x_ODz.js";var a=({hasChanges:a,onDiscard:o,...s})=>{let[c,l]=t(!1),u=()=>{l(!1),o()};return e(n,{children:[e(r,{...s,onClick:a?()=>l(!0):o}),c&&e(i,{onClose:()=>l(!1),onDiscard:u})]})};export{a as t};
