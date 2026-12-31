@@ -3,7 +3,15 @@
 import type { InferOutput } from "valibot";
 import type { PermissionNotice } from "../notices/types";
 import type { SecretId } from "./secretCatalog";
-import type { deleteSecretSchema, saveIssuesRepoSchema, saveSecretSchema } from "./schemas";
+import type { AiFigures } from "../reading/aiFigures";
+import type { AiModelId } from "../reading/aiModels";
+import type { AiPlan } from "../reading/types";
+import type {
+  deleteSecretSchema,
+  saveAiModelSchema,
+  saveIssuesRepoSchema,
+  saveSecretSchema,
+} from "./schemas";
 
 // loaded: its file in data/secrets/, with when (ISO instant, «Cargada el <fecha>»); server: only in the server's env
 // (§3.6, «Está en la configuración del servidor»); missing: neither.
@@ -19,12 +27,21 @@ export interface SecretExpiry {
 // Without expiry: not known, or it does not expire.
 export type SecretShown = { id: SecretId; name: string; expiry?: SecretExpiry } & SecretState;
 
+// ADR-0034 §1: the model that reads the photos, whether its account is free or paid, and how it has been going
+// (RF-CF-29: null, no attempt with it yet).
+export interface AiChosen {
+  model: AiModelId;
+  plan: AiPlan;
+  figures: AiFigures | null;
+}
+
 // The screen: each secret of the catalogue, in its order; the GitHub project of the requests as it is, or null when not
-// loaded (RF-LP-02, S3 SRV-2: the GitHub token is tested against it, so it goes first; not a secret, it shows); and
-// the notices of the place «secrets».
+// loaded (RF-LP-02, S3 SRV-2: the GitHub token is tested against it, so it goes first; not a secret, it shows); the AI
+// model, or null when none is chosen (its key is tested with it, so it goes first too); and the notices of the place «secrets».
 export interface SecretsData {
   secrets: SecretShown[];
   issuesRepo: string | null;
+  ai: AiChosen | null;
   notices: PermissionNotice[];
 }
 
@@ -33,10 +50,22 @@ export interface SecretsData {
 // §4); noAccess: it is taken but lacks what the application needs (the issues of the repository); unproven: the
 // test could not tell whether it has it (the repository has no label to try it with); unreachable: the
 // service did not answer within secretTestSeconds; needsRepo: the GitHub one waits for the repository of the
-// requests to be loaded first.
-export type SecretRefusal = "rejected" | "wrongKind" | "noAccess" | "unproven" | "unreachable" | "needsRepo";
+// requests to be loaded first. Of the AI key: needsModel, it waits for the model to be chosen; notYet, the service does not
+// know it, as it says of one just made for about a minute; noModel, it no longer offers the model; limited, it takes the
+// key but its account is at its limit, so the model could not be tried.
+export type SecretRefusal =
+  | "rejected"
+  | "wrongKind"
+  | "noAccess"
+  | "unproven"
+  | "unreachable"
+  | "needsRepo"
+  | "needsModel"
+  | "notYet"
+  | "noModel"
+  | "limited";
 
-// Loading or replacing a key, or changing the requests' project: saved, with the screen as it is now (its notice on
+// Loading or replacing a key, or changing the requests' project or the AI model: saved, with the screen as it is now (its notice on
 // top), or refused with why.
 export type SaveSecretAnswer =
   { isSaved: true; data: SecretsData } | { isSaved: false; refusal: SecretRefusal };
@@ -46,3 +75,5 @@ export type SaveSecret = InferOutput<typeof saveSecretSchema>;
 export type DeleteSecret = InferOutput<typeof deleteSecretSchema>;
 
 export type SaveIssuesRepo = InferOutput<typeof saveIssuesRepoSchema>;
+
+export type SaveAiModel = InferOutput<typeof saveAiModelSchema>;

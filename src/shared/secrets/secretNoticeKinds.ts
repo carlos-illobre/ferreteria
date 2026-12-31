@@ -2,11 +2,13 @@
 // for everyone who holds secrets.manage, not only who did it, shown at the place «secrets» and joined with the other
 // areas' in @shared/notices/noticeKinds. Their parameters are who did it (a name, never an email) and which secret, by
 // its id: a notice has no field a value could go in. The GitHub project of the requests changed (S3 SRV-2) tells
-// which one it is now: it is no secret.
+// which one it is now: it is no secret; and so does the AI model with its account (ADR-0034 §1).
 import * as v from "valibot";
 import { declareNoticeKind } from "@modules/notices/shared/declareNoticeKind";
 import type { NoticePlace } from "@shared/notices/types";
 import { issuesRepoSchema } from "../admin/schemas";
+import { aiModelSchema, aiPlanSchema } from "../reading/aiChoiceSchemas";
+import { aiModels } from "../reading/aiModels";
 import { secretCatalog, secretIds } from "./secretCatalog";
 
 const shown = { permission: "secrets.manage", place: "secrets" } as const satisfies {
@@ -42,5 +44,11 @@ export const secretNoticeKinds = {
     ...shown,
     params: v.object({ who, repo: issuesRepoSchema }),
     text: ({ who, repo }) => `${who} cambió el proyecto de GitHub de los pedidos de lectores a ${repo}.`,
+  }),
+  aiModelChanged: declareNoticeKind({
+    ...shown,
+    params: v.object({ who, model: aiModelSchema, plan: aiPlanSchema }),
+    text: ({ who, model, plan }) =>
+      `${who} eligió ${aiModels[model].name}, con cuenta ${plan === "free" ? "gratis" : "paga"}, para leer las fotos.`,
   }),
 };

@@ -5,8 +5,10 @@ import type { SecretId } from "@shared/secrets/secretCatalog";
 import type { SecretsData } from "@shared/secrets/types";
 import { isPayrollOpen } from "@shared/roles/isPayrollOpen";
 import { CareList } from "./CareList";
+import { AiModelLine } from "./AiModelLine";
 import { GmailPart } from "./GmailPart";
-import { SecretRow } from "./SecretRow";
+import { IssuesRepoLine } from "./IssuesRepoLine";
+import { SecretRow, type SecretRowProps } from "./SecretRow";
 
 // What they are for and how they are looked after, in one «?».
 const SecretsHelp = (): JSX.Element => (
@@ -27,9 +29,19 @@ export interface SecretsCardProps {
   onRenew: (id: SecretId) => void;
   // S3 SRV-2: the GitHub project of the requests, next to its key.
   onRepo: () => void;
+  // ADR-0034 §1: the AI model, next to its key.
+  onModel: () => void;
   // CU-28: the business Gmail changed, so there is a new notice.
   onMail: () => void;
 }
+
+const besideOf = (
+  { data, onRepo, onModel }: SecretsCardProps,
+  id: SecretId,
+): Pick<SecretRowProps, "beside" | "isWaiting" | "isOff"> =>
+  id === "geminiKey"
+    ? { beside: <AiModelLine ai={data.ai} onChange={onModel} />, isWaiting: !data.ai, isOff: !data.ai }
+    : { beside: <IssuesRepoLine repo={data.issuesRepo} onChange={onRepo} />, isWaiting: !data.issuesRepo };
 
 export const SecretsCard = (props: SecretsCardProps): JSX.Element => (
   <Card title="Las claves" help={<SecretsHelp />} isPop>
@@ -37,9 +49,7 @@ export const SecretsCard = (props: SecretsCardProps): JSX.Element => (
       <SecretRow
         key={secret.id}
         secret={secret}
-        project={
-          secret.id === "githubIssuesToken" ? { repo: props.data.issuesRepo, onChange: props.onRepo } : null
-        }
+        {...besideOf(props, secret.id)}
         onLoad={() => props.onLoad(secret.id)}
         onDelete={() => props.onDelete(secret.id)}
         onRenew={() => props.onRenew(secret.id)}

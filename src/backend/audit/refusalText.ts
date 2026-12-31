@@ -106,6 +106,10 @@ const texts: Readonly<Record<string, string>> = {
   secret_unproven: "No se pudo comprobar el permiso de la clave.",
   secret_unreachable: "El servicio no respondió a la prueba.",
   secret_needs_repo: "Faltaba el proyecto de los pedidos.",
+  secret_needs_model: "Faltaba elegir el modelo de IA.",
+  secret_not_yet: "El servicio todavía no conocía la clave.",
+  secret_no_model: "El servicio ya no ofrecía ese modelo.",
+  secret_limited: "La cuenta del servicio estaba en su límite.",
   secret_not_loaded: "Esa clave no estaba cargada.",
   // Procesos.
   diagram_changed: "Otra persona guardó el diagrama mientras tanto.",

@@ -4,9 +4,10 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Disclosure, ErrorText, Field, FormDialog, Input, Notice } from "@modules/ui-kit/client/ui/index";
 import { secretLooks } from "../secretLooks";
-import { secretCatalog } from "@shared/secrets/secretCatalog";
+import { secretCatalog, type SecretId } from "@shared/secrets/secretCatalog";
 import type { SecretShown } from "@shared/secrets/types";
 import text from "@modules/ui-kit/client/theme/text.module.css";
+import { GeminiKeySteps } from "./GeminiKeySteps";
 import { NewKeySteps } from "./RenewSteps";
 import { keyProblems, secretBoxes } from "../secretProblems";
 import { testAndSave } from "../testAndSave";
@@ -67,11 +68,16 @@ const Notes = ({
 );
 
 // RF-CF-27: the first key, step by step, a tap away.
-const HowToGet = ({ repo }: { repo: string | null }): JSX.Element => (
-  <Disclosure summary="Cómo conseguirla en GitHub">
-    <NewKeySteps repo={repo} isFieldHere />
-  </Disclosure>
-);
+const HowToGet = ({ id, repo }: { id: SecretId; repo: string | null }): JSX.Element =>
+  id === "geminiKey" ? (
+    <Disclosure summary="Cómo conseguirla en Google">
+      <GeminiKeySteps />
+    </Disclosure>
+  ) : (
+    <Disclosure summary="Cómo conseguirla en GitHub">
+      <NewKeySteps repo={repo} isFieldHere />
+    </Disclosure>
+  );
 
 export const LoadSecretDialog = (props: LoadSecretDialogProps): JSX.Element => {
   const { secret, isSaving, refused } = props;
@@ -92,7 +98,7 @@ export const LoadSecretDialog = (props: LoadSecretDialogProps): JSX.Element => {
     >
       <div class={styles.body}>
         <p class={text.body}>{look.use}</p>
-        {!isReplacing && <HowToGet repo={props.repo} />}
+        {!isReplacing && <HowToGet id={secret.id} repo={props.repo} />}
         <Field label="La clave" for={secretBoxes.key}>
           <Input
             id={secretBoxes.key}
