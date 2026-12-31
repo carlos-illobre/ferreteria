@@ -43,4 +43,14 @@
       white-space: normal;
     }
   }
+  /* Large text: a long pill takes two lines before being cut. */
+  @container screen (min-width: 1px) {
+    .pill {
+      height: auto;
+      min-height: var(--h24);
+      padding-block: 3px;
+      line-height: 1.15;
+      white-space: normal;
+    }
+  }
 }
