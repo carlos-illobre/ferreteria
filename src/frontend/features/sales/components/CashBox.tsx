@@ -2,6 +2,7 @@
 import type { JSX } from "preact";
 import { Card, CardBody, CountUp, Help, Hero } from "@modules/ui-kit/client/ui/index";
 import { expectedTotal } from "@shared/sales/cashTotals";
+import type { SalesDay } from "@shared/sales/types";
 import { hasCashButton } from "../hasCashButton";
 import { useSales } from "../useSales";
 import { useChange } from "../useChange";
@@ -29,15 +30,20 @@ const BoxHelp = (): JSX.Element => (
   </Help>
 );
 
+// Closed, there is nothing left to say.
+const hintOf = ({ opening, close }: SalesDay): string | undefined => {
+  if (!opening) return "Se abre una vez por día, al empezar";
+  return close ? undefined : "Se cierra una vez por día, al terminar";
+};
+
 // The cash register of the day: its state, what should be in it by payment method, the sales by
 // hour and the button to open or close it, which stays in sight while the rest scrolls.
 export const CashBox = (): JSX.Element => {
   const day = useSales().day.value;
-  const { opening } = day;
   const change = useChange();
   const foot = {
-    foot: <CashButton hasIcon />,
-    footHint: opening ? "Se cierra una vez por día, al terminar" : "Se abre una vez por día, al empezar",
+    foot: <CashButton />,
+    footHint: hintOf(day),
   };
   return (
     <Card tag="aside" isFill isPop isFootStacked {...(hasCashButton(day) && foot)}>
