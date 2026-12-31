@@ -5,6 +5,7 @@ import type { PayrollRecord } from "../shared/settledRows";
 import { payslipRefusals } from "./payslipRefusals";
 import { rowsOf } from "./rowsOf";
 import { staffOf } from "./staffOf";
+import { stayOf } from "./stayOf";
 import { agreementId } from "../shared/agreementId";
 import type { PayslipTables } from "./tables";
 
@@ -22,12 +23,11 @@ export const ownerRecord = async (
   id: string,
 ): Promise<{ kind: OwnerKind; record: PayrollRecord }> => {
   const kind = await kindOf(db, id);
-  const person = db.selectFrom("payslip_employee").select("started_on").where("id", "=", id);
-  const startedOn = (await person.executeTakeFirst())?.started_on ?? "";
+  const { startedOn, ...stay } = (await stayOf(db, id)) ?? { startedOn: "" };
   return {
     kind,
     record: {
-      ...{ employee: { startedOn, leftOn: null }, staff: await staffOf(db, id) },
+      ...{ employee: { ...stay, startedOn, leftOn: null }, staff: await staffOf(db, id) },
       ...{ rows: await rowsOf(db, [id]), scales: [] },
     },
   };

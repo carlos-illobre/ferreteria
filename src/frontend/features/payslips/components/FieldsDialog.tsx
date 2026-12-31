@@ -5,6 +5,7 @@ import text from "@modules/ui-kit/client/theme/text.module.css";
 import { contentOf } from "../contentOf";
 import { datumProblems } from "../datumProblems";
 import { datumTexts } from "../datumTexts";
+import { earlierText } from "../earlierText";
 import { draftOf } from "../draftOf";
 import type { AskProps } from "./DatumDialog";
 import { DatumField } from "./DatumField";
@@ -26,7 +27,7 @@ export const FieldsDialog = ({ ask, month, onAnswer, onClose }: AskProps): JSX.E
       problems={problems}
       onSave={answer}
     >
-      <span class={text.quiet}>{why}</span>
+      <span class={text.quiet}>{earlierText(ask) ?? why}</span>
       {fields
         .filter(({ isKept, isAsked }) => !isKept && (isAsked?.(draft) ?? true))
         .map((field) => (

@@ -15,8 +15,6 @@ export interface PricedLine {
   product: SellProduct;
   // The server's exact unit price (RF-PR-01); a manual price wins (RF-PR-05).
   unitPrice: number;
-  // What the product costs with VAT (ADR-0039 §2).
-  cost: number;
   // The price from the cost at the line's markup, to compare a manual price with (RF-PR-10).
   suggested: number | null;
   // RF-PR-13: the server's own price when the line was charged at the approved one, which differed.
@@ -27,8 +25,8 @@ const priced = (line: ChargeLine, product: SellProduct): PricedLine => {
   const unitPrice = lineUnitPrice(line, product);
   // RF-PR-03: the device does not let a line without price be charged.
   if (unitPrice === null) throw new ApiError(400, "line_without_price", "A line of the sale has no price.");
-  const { withVat, unitPrice: suggested } = priceFromCost(product, line.markup, line.supplierDiscount);
-  return { line, product, unitPrice, cost: withVat, suggested, newPrice: null };
+  const { unitPrice: suggested } = priceFromCost(product, line.markup, line.supplierDiscount);
+  return { line, product, unitPrice, suggested, newPrice: null };
 };
 
 export const isPriceChanged = ({ line, unitPrice }: PricedLine): boolean =>

@@ -45,6 +45,7 @@ export const tableKinds: Record<TableName, TableKind> = {
   fixed_cost_category: "business",
   idempotency: "technical",
   invoice_cost: "business",
+  invoice_cost_change: "business",
   // They say which migrations the backup has (ADR-0048 §12).
   kysely_migration: "business",
   kysely_migration_lock: "business",

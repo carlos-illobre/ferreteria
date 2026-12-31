@@ -10,7 +10,7 @@ export type SettingState = "confirmed" | "proposed" | "missing";
 
 export interface Reading<C> {
   state: SettingState;
-  // Null only when it is missing.
+  // Null only when it is missing; one to be answered (isToAnswer) has what the draft is worked out with.
   content: C | null;
   // Since when it counts, if it is confirmed.
   from: Month | null;
@@ -48,6 +48,11 @@ const proposalFor = (
     ? withComings(record, row, month)
     : proposeSetting(setting, { month, startedOn: record.employee.startedOn, read });
 
+// RF-RS-09: of whoever is hired again, since when the years count is the accountant's to say (LCT art. 18): nothing is proposed, and no
+// date is confirmed with one touch.
+const isToAnswer = ({ employee }: PayrollRecord, setting: SettingId): boolean =>
+  setting === "seniorityFrom" && Boolean(employee.earlier?.length);
+
 export const readerFor = (record: PayrollRecord, month: Month): SettingReader => {
   const readIn: ReadIn = (asked) => (setting) => readerFor(record, asked)(setting).content;
   const read = (setting: SettingId): unknown => find(setting).content;
@@ -57,7 +62,8 @@ export const readerFor = (record: PayrollRecord, month: Month): SettingReader =>
     const row = rowIn(record.rows, setting, month);
     if (row && isConfirmed(row)) return { ...row, state: "confirmed" };
     const proposal = proposalFor({ record, row }, setting, { month, read });
-    return proposal ? { ...proposal, state: "proposed", from: null } : missing;
+    if (!proposal) return missing;
+    return { ...proposal, state: isToAnswer(record, setting) ? "missing" : "proposed", from: null };
   };
   // Stored contents were checked when written; they are checked again so that their type is true.
   return <S extends SettingId>(setting: S): Reading<Contents[S]> => {

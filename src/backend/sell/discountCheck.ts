@@ -1,6 +1,6 @@
 // RF-PR-14: the supplier's discount the device sent with a line, against the usual one. The cost the sale is watched with
-// (RF-AN-03) is never less than the usual discount's, and the one stored with it is always that one, at
-// the list and with the orders of the day it was sold.
+// (RF-AN-03) is never less than the usual discount's, and the one stored with it is always that one, both
+// at the list and with the orders of the day it was sold.
 import type { Transaction } from "kysely";
 import { listAt } from "@backend/app/listAt";
 import type { Database } from "@backend/db/schema";
@@ -20,17 +20,18 @@ export interface DiscountCheck {
 // at: when it was sold. threshold: the one of RF-PR-10, in %.
 export const discountCheck = async (
   trx: Transaction<Database>,
-  { line, product, cost }: PricedLine,
+  { line, product }: PricedLine,
   { at, threshold }: { at: Date; threshold: number },
 ): Promise<DiscountCheck> => {
   const discount = line.supplierDiscount;
   const then = { ...product, ...(await listAt(trx, product, at)) };
   const usual = discount === null ? (then.lastOrderDiscount ?? 0) : await usualDiscount(trx, then, at);
-  const usualCost = priceFromCost(product, null, usual).withVat;
+  const cost = priceFromCost(then, null, discount).withVat;
+  const usualCost = priceFromCost(then, null, usual).withVat;
   const isFar = manualPriceDeviation(cost, usualCost, threshold) !== 0;
   return {
     cost: Math.max(cost, usualCost),
-    stored: { cost: priceFromCost(then, null, usual).withVat, discount: usual },
+    stored: { cost: usualCost, discount: usual },
     far: discount !== null && isFar ? { discount, usual } : null,
   };
 };

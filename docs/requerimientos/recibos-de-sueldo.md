@@ -42,7 +42,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   certificados ni la afiliación al sindicato como dato del empleado. Un descuento sindical es un concepto del recibo.
 - **RF-RS-11** `[OK]` **Deja de trabajar:** se anota la fecha. No aparece para meses posteriores y sus recibos quedan.
   **Si vuelve a entrar,** se carga de nuevo con el mismo CUIL, desde un mes posterior al que dejó: sus recibos de antes quedan
-  donde estaban, y el contador confirma desde cuándo cuenta la antigüedad.
+  donde estaban, y «Antigüedad desde» no propone ninguna fecha: dice cuándo trabajó antes con ese CUIL en el comercio y el contador escribe
+  desde cuándo se cuenta.
 - **RF-RS-12** `[SI]` **Un recibo emitido no cambia** cuando cambian los datos del comercio, del empleado o los valores:
   guarda todo como estaba, con su PDF.
 

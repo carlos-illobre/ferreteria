@@ -24,7 +24,9 @@ type Datum = Pick<SettingRow, "setting" | "content" | "from">;
 type Basis = (record: PayrollRecord, datum: Datum, read: ReadIn) => unknown;
 
 const bases: Partial<Record<SettingId, Basis>> = {
-  seniorityFrom: ({ employee }) => employee.startedOn,
+  // Hired again, also when they worked before.
+  seniorityFrom: ({ employee: { startedOn, earlier = [] } }) =>
+    earlier.length ? [startedOn, ...earlier.map((stay) => [stay.startedOn, stay.leftOn])] : startedOn,
   payroll: (record, { from }) => headcountIn(record, from),
   agreedKind: (_, { content, from }, read) =>
     (content as Contents["agreedKind"]).kind === "voluntary" ? workedOn.map(read(from)) : null,

@@ -1,11 +1,12 @@
 // ADR-0039 §2, RF-CC-04, RF-SC-15, RF-VE-05: what priced a product when a sale was made: its list price, in pesos, whether it
-// included VAT, its VAT rate and the discount of the last order sent by then. One written later (without internet, from the
+// included VAT, its VAT rate and the discount it had by then (discountAt). One written later (without internet, from the
 // notebook) may find another list or another order. Each import keeps what the price and the rate were before it (RF-LP-07)
 // and whether its own prices include VAT (RF-LP-06).
 import type { Kysely } from "kysely";
 import { fromE2 } from "@shared/units/fromE2";
 import type { Database } from "@backend/db/schema";
-import { lastOrderDiscounts } from "./lastOrderDiscounts";
+import { toE4 } from "@shared/units/toE4";
+import { discountAt } from "./discountAt";
 import type { SellProduct } from "./sellProducts";
 
 type Db = Kysely<Database>;
@@ -69,10 +70,11 @@ export const listAt = async (db: Db, product: SellProduct, when: Date): Promise<
   const at = when.toISOString();
   const { id } = product;
   const [before, rate] = [await priceBefore(db, id, at), await rateBefore(db, id, at)];
+  const listE4 = before ?? toE4(product.listPrice);
   return {
-    listPrice: before === null ? product.listPrice : before / 10_000,
+    listPrice: listE4 / 10_000,
     listIncludesVat: await includedVat(db, product, { before, at }),
     vatRate: rate === undefined ? product.vatRate : rate / 100,
-    lastOrderDiscount: fromE2((await lastOrderDiscounts(db, [id], when)).get(id) ?? null),
+    lastOrderDiscount: fromE2(await discountAt(db, { id, listE4, at: when })),
   };
 };

@@ -55,7 +55,7 @@ describe("a new customer from Vender", () => {
     const store = await loadedSell();
     if (!store.lines.value.length) store.addProduct(productOf(store, store.products.value[0]?.id ?? ""));
     const charged = store.addCustomer(glass, "sale");
-    store.lines.value = [];
+    store.startOver();
     await charged;
     expect(store.customer.value).toBeNull();
     const other = store.data.customers.at(-1) ?? null;

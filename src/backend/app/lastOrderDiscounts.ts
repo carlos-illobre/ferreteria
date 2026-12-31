@@ -1,15 +1,15 @@
 // RF-PR-08: the discount of the last order sent with each product (its line's, or the order's), in hundredths of a
 // percent; a product never ordered is not in the map. RF-AN-02, RF-CO-09: an invoice's price kept from Anomalías
 // («Usar el precio de la factura») takes its place, as the discount it means over the list price, until the list
-// price changes or a later order is sent. at: as it was then, without what was sent or kept later (ADR-0039 §2). The products by their ids, or by a query of them (the catalog's changed
-// rows).
+// price changes or a later order is sent. The products by their ids, or by a query of them (the catalog's changed
+// rows). As it was when a sale was made: discountAt.
 import type { Expression, ExpressionBuilder, Kysely, SelectQueryBuilder, SqlBool } from "kysely";
 import { businessDay } from "./businessDay";
 import type { Database } from "@backend/db/schema";
 
 export type ProductIds = readonly string[] | SelectQueryBuilder<Database, "product", { id: string }>;
 
-interface OrderDiscount {
+export interface OrderDiscount {
   e2: number;
   day: string;
 }
@@ -25,7 +25,7 @@ export const sentBy =
     ]);
   };
 
-const orderDiscounts = async (
+export const orderDiscounts = async (
   db: Kysely<Database>,
   ids: ProductIds,
   at?: Date,
@@ -53,28 +53,42 @@ const orderDiscounts = async (
   );
 };
 
+export interface InvoiceKept {
+  cost_e4: number;
+  list_price_e4: number;
+  day: string;
+}
+
+// The invoice comes after its order: an order sent the same day is that one, not a later one. In hundredths of a percent;
+// undefined: the order rules.
+export const invoiceDiscount = (
+  order: OrderDiscount | undefined,
+  { cost_e4, list_price_e4, day }: InvoiceKept,
+): number | undefined =>
+  (order?.day ?? "") <= day ? Math.round(10_000 * (1 - cost_e4 / list_price_e4)) : undefined;
+
 // Only while the product's list price is the one the invoice's price was kept against.
-const invoiceCosts = (db: Kysely<Database>, ids: ProductIds, at?: Date) =>
+const invoiceCosts = (
+  db: Kysely<Database>,
+  ids: ProductIds,
+): Promise<(InvoiceKept & { product_id: string })[]> =>
   db
     .selectFrom("invoice_cost as cost")
     .innerJoin("product", "product.id", "cost.product_id")
     .select(["cost.product_id", "cost.cost_e4", "cost.list_price_e4", "cost.day"])
     .where("cost.product_id", "in", ids)
     .whereRef("cost.list_price_e4", "=", "product.list_price_e4")
-    .$if(at !== undefined, (query) => query.where("cost.created_at", "<=", (at as Date).toISOString()))
     .execute();
 
 export const lastOrderDiscounts = async (
   db: Kysely<Database>,
   ids: ProductIds,
-  at?: Date,
 ): Promise<Map<string, number>> => {
-  const orders = await orderDiscounts(db, ids, at);
+  const orders = await orderDiscounts(db, ids);
   const discounts = new Map([...orders].map(([id, order]) => [id, order.e2]));
-  for (const cost of await invoiceCosts(db, ids, at)) {
-    // The invoice comes after its order: an order sent the same day is that one, not a later one.
-    if ((orders.get(cost.product_id)?.day ?? "") <= cost.day)
-      discounts.set(cost.product_id, Math.round(10_000 * (1 - cost.cost_e4 / cost.list_price_e4)));
+  for (const cost of await invoiceCosts(db, ids)) {
+    const e2 = invoiceDiscount(orders.get(cost.product_id), cost);
+    if (e2 !== undefined) discounts.set(cost.product_id, e2);
   }
   return discounts;
 };

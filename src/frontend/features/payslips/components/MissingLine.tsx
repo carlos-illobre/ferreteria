@@ -4,6 +4,7 @@ import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Button } from "@modules/ui-kit/client/ui/index";
 import type { PendingRow } from "@shared/payslips/types";
 import { datumTexts } from "../datumTexts";
+import { earlierText } from "../earlierText";
 import { StatePill } from "./StatePill";
 import styles from "../Payslips.module.css";
 
@@ -35,7 +36,7 @@ export const MissingLine = ({ row, onConfirm, onOpen }: MissingLineProps): JSX.E
           <StatePill state={row.state} />
         </span>
         {isProposed && <b>{say({ content: row.content, until: null })}</b>}
-        <span class={text.quieter}>{why}</span>
+        <span class={text.quieter}>{earlierText(row) ?? why}</span>
       </span>
       <span class={styles.wrap}>
         {isProposed ? (

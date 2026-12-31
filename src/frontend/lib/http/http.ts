@@ -79,9 +79,12 @@ const answered = ({ headers }: Response): void => {
   httpSettings.contact?.onAnswer(headers.get("Date"));
 };
 
-// Every answer but a file is JSON (CONVENTIONS «Backend»): an action never answers an empty 204.
+// Every answer but a file is JSON (CONVENTIONS «Backend»): an action never answers an empty 204. One cut halfway says
+// that the server did it, or not even that: nobody knows, as with no answer (reachOf).
 const contentOf = (response: Response, { isFile }: Sent): Promise<unknown> =>
-  isFile ? response.blob() : response.json();
+  (isFile ? response.blob() : response.json()).catch((error: unknown) => {
+    throw new HttpError({ kind: "offline", status: 0, code: null, message: String(error) });
+  });
 
 const request = async <T>(path: string, sent: Sent): Promise<T> => {
   const { method, headers, body = null, keepalive } = sent;

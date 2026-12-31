@@ -44,6 +44,15 @@ describe("two businesses with different first months", () => {
     expect(await refusal(saveOne({ ...factoryScale, name: "Otra" }, 2))).toBe("409 payslip_month_issued");
   });
 
+  it("RF-RS-12: not one that would rule a month issued, though something is written for a later one", async () => {
+    const { db, issue } = await receiptBench();
+    await issue();
+    const openFrom = String(await openFromOf(db, "ana"));
+    expect(await confirm(db, ["category", "salesD"], { from: "2027-02", seen: 1, openFrom })).toBe(2);
+    const between = confirm(db, ["category", "salesB"], { from: "2026-12", seen: 2, openFrom });
+    expect(await refusal(between)).toBe("409 payslip_month_issued");
+  });
+
   it("RF-RS-12: nor for a month before, when nothing is written for the one that was issued", async () => {
     const { db, issue } = await receiptBench();
     await issue();

@@ -129,6 +129,7 @@ export const chargeActions = (store: Sell): ChargeActions => ({
   startOver: () => {
     clearOldPrices(store);
     stoppedSaves.delete(STOPPED);
+    store.saleRef.value = Symbol("sale");
     store.isCharged.value = false;
     store.lines.value = [];
   },

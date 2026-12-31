@@ -51,9 +51,9 @@ Supuestos (RNF-20): `time.screenOpen` < 1 s (wifi) / < 2 s (4G), `time.save` < 1
    **«Reintentar» no repite nada:** todos los intentos de una acción llevan la misma clave mientras no se sepa si alguno llegó
    (`src/modules/ui-kit/client/ui/Toast/sameKey.ts`). Si el servidor contestó que no la hizo, el siguiente es otro intento, con
    otra clave: también guarda las negativas, y con la misma contestaría siempre que no. Un
-   error del servidor (500) dice solo que ese intento no hizo nada: si de uno anterior no se supo, la clave sigue siendo la misma,
+   error del servidor (500), o un rechazo de antes de mirar la clave (la sesión, otra cuenta, la versión), dice solo que ese intento no hizo nada: si de uno anterior no se supo, la clave sigue siendo la misma,
    o podría hacerse dos veces. Las acciones que mandan un valor entero
-   no la necesitan; `src/frontend/app/everyActionKeyed.test.ts` las nombra y falla con una acción nueva sin clave.
+   no la necesitan; Una respuesta que llega cortada es «no se sabe», aunque diga 200. `src/frontend/app/everyActionKeyed.test.ts` las nombra y falla con una acción nueva sin clave.
 7. **Errores:** un solo formato `{ code, message }` con el estado HTTP. Cuatro estados en el cliente, con
    diseño propio que se muestra antes al responsable (RNF-02): no se pudo cargar (con «Reintentar»), no
    se pudo guardar (aviso que no pierde lo cargado), sesión vencida (ingreso encima de la pantalla) y sin

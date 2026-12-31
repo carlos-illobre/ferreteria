@@ -4,7 +4,8 @@ import type { MonthFacts } from "./monthTypes";
 import { type AgreedPart, lackedBy, usualOf } from "./agreedPart";
 import { readerFor, type SettingReader, type SettingState } from "./settingReader";
 import { type SettingId, settingIds, settings } from "./settings";
-import type { PayrollRecord } from "./settledRows";
+import { earlierOf, shownContent } from "./shownReading";
+import type { PayrollRecord, Stay } from "./settledRows";
 import { categoryFrom, scaleIn } from "./settledValues";
 
 interface Worked {
@@ -18,6 +19,8 @@ export interface PendingDatum {
   state: Exclude<SettingState, "confirmed">;
   // What comes proposed, to confirm it or change it; null when nobody proposes anything.
   content: unknown;
+  // Of «Antigüedad desde», when they worked there before (earlierOf).
+  earlier?: readonly Stay[];
 }
 
 const baseIds = new Set(["leastBase", "greatestBase"]);
@@ -48,7 +51,9 @@ export const pendingIn = (record: PayrollRecord, worked: Worked): PendingDatum[]
     .flatMap((setting): PendingDatum[] => {
       const reading = read(setting);
       if (reading.state === "confirmed" || conditions[setting]?.(read, worked) === false) return [];
-      return [{ setting, state: reading.state, content: reading.content }];
+      return [
+        { setting, state: reading.state, content: shownContent(reading), ...earlierOf(record, setting) },
+      ];
     });
   return state === "confirmed" ? data : [...data, { setting: "scale", state, content: scale }];
 };
