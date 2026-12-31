@@ -285,7 +285,7 @@ await db.destroy();
 // ADR-0034 §2: and so are the AI providers: a key with «mala» in it is not taken; any other is, and every photo is read as the
 // same invented notebook page.
 const { inventedDocuments } = await load("/src/backend/reading/mocks/inventedDocuments.ts");
-const { fetch: realFetch, Headers, Response } = globalThis;
+const { fetch: realFetch, Headers, Response, URL } = globalThis;
 const page = JSON.stringify(inventedDocuments.notebook);
 const ai = {
   "https://generativelanguage.googleapis.com": {
