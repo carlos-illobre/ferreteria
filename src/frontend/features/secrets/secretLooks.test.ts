@@ -8,7 +8,7 @@ describe("secretLooks", () => {
   it("RF-CF-16: cada clave dice para qué sirve y qué deja de andar sin ella, sin la palabra «token»", () => {
     expect(Object.keys(secretLooks)).toEqual(secretIds);
     for (const look of Object.values(secretLooks)) {
-      expect(look.use).toMatch(/^La clave /);
+      expect(look.use ?? look.name).toMatch(/^La clave /);
       expect(look.without).toMatch(/^Sin ella /);
       expect(JSON.stringify(look)).not.toMatch(/token/i);
     }

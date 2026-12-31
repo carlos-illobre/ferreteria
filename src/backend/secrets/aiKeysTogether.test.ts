@@ -15,12 +15,12 @@ it("ADR-0034 §1: the two keys side by side, and from one provider to the other"
     const answer = await app.request(`/api/secrets/${path}`, postJson(body));
     expect(await answer.json()).toMatchObject({ isSaved: true });
   };
-  await send("model", { model: "gemini-3.5-flash-lite", plan: "free" });
+  await send("model", { model: "gemini-3.5-flash-lite" });
   await send("save", { secret: "photoGeminiKey", value: "clave-de-google" });
   await send("save", { secret: "photoClaudeKey", value: "clave-de-anthropic" });
-  expect(await aiUse(app)).toEqual({ provider: "google", plan: "free" });
-  await send("model", { model: "claude-sonnet-5-6", plan: "paid" });
-  expect(await aiUse(app)).toEqual({ provider: "anthropic", plan: "paid" });
+  expect(await aiUse(app)).toEqual({ provider: "google" });
+  await send("model", { model: "claude-sonnet-5-6" });
+  expect(await aiUse(app)).toEqual({ provider: "anthropic" });
   expect(ai.asked.map(({ key }) => key)).toEqual([
     "clave-de-google",
     "clave-de-anthropic",
@@ -35,5 +35,9 @@ it("ADR-0034 §1: the two keys side by side, and from one provider to the other"
     await readSecret(dir, "photo-gemini-key", {}),
     await readSecret(dir, "photo-claude-key", {}),
   ]).toEqual(["clave-de-google", "clave-de-anthropic"]);
+  // The one no longer used can be deleted; the other goes on.
+  expect((await app.request("/api/secrets/delete", postJson({ secret: "photoGeminiKey" }))).status).toBe(200);
+  expect(await readSecret(dir, "photo-gemini-key", {})).toBeUndefined();
+  expect(await aiUse(app)).toEqual({ provider: "anthropic" });
   ai.close();
 });

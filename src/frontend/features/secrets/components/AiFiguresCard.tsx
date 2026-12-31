@@ -4,28 +4,16 @@ import type { JSX } from "preact";
 import { Card, CardBody, Help, MeterRows, MiniStat, Notice } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import type { AiFigures, AiPeriod } from "@shared/reading/aiFigures";
-import { aiModels, aiProviderOf } from "@shared/reading/aiModels";
 import type { AiChosen } from "@shared/secrets/types";
-import {
-  correctedText,
-  failedShare,
-  failedText,
-  failureNames,
-  fewText,
-  hourText,
-  photosText,
-} from "../aiTexts";
+import { failedShare, failedText, failureNames, fewText, hourText, photoFacts } from "../aiTexts";
 import styles from "./AiFiguresCard.module.css";
 
 const FiguresHelp = (): JSX.Element => (
   <Help title="Cómo anda la lectura" width={400}>
     <p>
-      Cuenta <b>cada intento</b> de leer una foto. Si el servicio dice que está saturado, la aplicación prueba
-      una vez más sola, y ese primer corte se cuenta igual.
+      Cuenta <b>cada intento</b> de leer una foto, también cuando la aplicación prueba de nuevo sola.
     </p>
-    <p>
-      Son los del modelo y el tipo de cuenta elegidos ahora. Se guardan un año, sin las fotos ni lo que dicen.
-    </p>
+    <p>Solo los del modelo elegido ahora.</p>
   </Help>
 );
 
@@ -33,6 +21,17 @@ const Period = ({ label, period }: { label: string; period: AiPeriod }): JSX.Ele
   <MiniStat label={label} note={failedText(period)} isRound>
     <span class={styles.share}>{period.attempts === 0 ? "—" : `${failedShare(period)} %`}</span>
   </MiniStat>
+);
+
+const Photos = ({ month }: { month: AiPeriod }): JSX.Element => (
+  <section class={styles.part}>
+    <h3 class={text.row}>Las fotos, en 30 días</h3>
+    {photoFacts(month).map((fact) => (
+      <p key={fact} class={styles.fact}>
+        {fact}
+      </p>
+    ))}
+  </section>
 );
 
 const Failures = ({ failures }: Pick<AiPeriod, "failures">): JSX.Element | null =>
@@ -82,9 +81,7 @@ const Figures = ({ figures }: { figures: AiFigures }): JSX.Element => {
           {few}
         </Notice>
       )}
-      <p class={text.body}>
-        {photosText(month)} {correctedText(month)}
-      </p>
+      <Photos month={month} />
       <Failures failures={month.failures} />
       <Hours hours={hours} />
     </>
@@ -94,16 +91,10 @@ const Figures = ({ figures }: { figures: AiFigures }): JSX.Element => {
 export const AiFiguresCard = ({ ai }: { ai: AiChosen }): JSX.Element => (
   <Card title="Cómo anda la lectura" help={<FiguresHelp />} isPop delay={60}>
     <CardBody>
-      <span class={text.quiet}>
-        {aiModels[ai.model].name}
-        {aiProviderOf(ai.model).free && `, con cuenta ${ai.plan === "free" ? "gratis" : "paga"}`}
-      </span>
       {ai.figures ? (
         <Figures figures={ai.figures} />
       ) : (
-        <p class={text.body}>
-          Todavía no se leyó ninguna foto así. Cuando se lean, acá vas a ver cada cuánto falla y a qué hora.
-        </p>
+        <p class={text.body}>Todavía no se leyó ninguna foto con este modelo.</p>
       )}
     </CardBody>
   </Card>

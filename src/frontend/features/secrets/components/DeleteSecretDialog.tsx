@@ -1,7 +1,7 @@
 // RF-CF-16 ADR-0049 §3.3 §3.4 RF-US-29: deleting a key asks first, then confirming who acts; everyone with the
 // permission gets a notice.
 import type { JSX } from "preact";
-import { Button, Notice, Overlay, OverlayFoot } from "@modules/ui-kit/client/ui/index";
+import { Button, Overlay, OverlayFoot } from "@modules/ui-kit/client/ui/index";
 import { secretLooks } from "../secretLooks";
 import type { SecretId } from "@shared/secrets/secretCatalog";
 import text from "@modules/ui-kit/client/theme/text.module.css";
@@ -9,6 +9,8 @@ import styles from "./SecretDialogs.module.css";
 
 export interface DeleteSecretDialogProps {
   id: SecretId;
+  // A key of the photos of another provider than the one in use: nothing stops without it.
+  isUnused: boolean;
   isDeleting: boolean;
   onDelete: () => void;
   onClose: () => void;
@@ -16,6 +18,7 @@ export interface DeleteSecretDialogProps {
 
 export const DeleteSecretDialog = ({
   id,
+  isUnused,
   isDeleting,
   onDelete,
   onClose,
@@ -45,10 +48,7 @@ export const DeleteSecretDialog = ({
       onClose={onClose}
     >
       <div class={styles.body}>
-        <p class={text.body}>{look.without} Todos los que pueden ver las claves reciben un aviso.</p>
-        <Notice tone="info" icon="fingerprint" isInline>
-          Para borrarla te pedimos que confirmes que sos vos.
-        </Notice>
+        <p class={text.body}>{isUnused ? "No se usa: todo sigue andando igual." : look.without}</p>
       </div>
     </Overlay>
   );

@@ -2,7 +2,7 @@
 // reading stays after its photo is deleted; the month's spending adds its costs (RNF-23). And the examples for the
 // AI test (RF-GE-10, ADR-0034 §1), whose photo is ai-examples/<id>.webp in the files folder.
 import type { ReadingOutcome } from "@shared/reading/aiFigures";
-import type { AiPlan, DocumentKind } from "@shared/reading/types";
+import type { DocumentKind } from "@shared/reading/types";
 
 export interface ReadingTables {
   ai_reading: {
@@ -28,7 +28,9 @@ export interface ReadingTables {
     // One of aiProviders and one of its aiModels, or «invented».
     provider: string;
     model: string;
-    plan: AiPlan;
+    // Says nothing any more (ADR-0034 §8): every new row is «paid», the price it is counted at. Kept so that no column is
+    // dropped in service hours and the version before can come back (ADR-0021 §3).
+    plan: "free" | "paid";
     kind: DocumentKind;
     outcome: ReadingOutcome;
     // The server repeated it by itself.

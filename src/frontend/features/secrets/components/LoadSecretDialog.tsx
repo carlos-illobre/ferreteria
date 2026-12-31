@@ -45,26 +45,11 @@ const Problem = ({
   );
 };
 
-// ADR-0049 §3.1 §3.5 RF-US-29: what happens to it, before saving; the person already confirmed who acts to get here.
-const Notes = ({
-  isReplacing,
-  isConfirmedAgain,
-}: {
-  isReplacing: boolean;
-  isConfirmedAgain: boolean;
-}): JSX.Element => (
-  <>
-    <Notice tone="info" icon="eye-off" isInline>
-      {isReplacing
-        ? "La aplicación sigue usando la de ahora hasta que la nueva pase la prueba. Después no se vuelve a mostrar."
-        : "Antes de guardarla la probamos. Después no se vuelve a mostrar, ni siquiera a vos."}
-    </Notice>
-    <Notice tone={isConfirmedAgain ? "success" : "info"} icon="fingerprint" isInline>
-      {isConfirmedAgain
-        ? "Volviste a confirmar que sos vos. Tocá «Probar y guardar» otra vez."
-        : "Ya confirmaste que sos vos. La clave no queda guardada en este dispositivo."}
-    </Notice>
-  </>
+// RF-US-29: the key was not sent yet.
+const ConfirmedAgain = (): JSX.Element => (
+  <Notice tone="success" icon="fingerprint" isInline>
+    Volviste a confirmar que sos vos. Tocá «Probar y guardar» otra vez.
+  </Notice>
 );
 
 // RF-CF-27: the first key, step by step, a tap away.
@@ -101,7 +86,7 @@ export const LoadSecretDialog = (props: LoadSecretDialogProps): JSX.Element => {
       onClose={props.onClose}
     >
       <div class={styles.body}>
-        <p class={text.body}>{look.use}</p>
+        {look.use && <p class={text.body}>{look.use}</p>}
         {!isReplacing && <HowToGet id={secret.id} repo={props.repo} />}
         <Field label="La clave" for={secretBoxes.key}>
           <Input
@@ -117,7 +102,7 @@ export const LoadSecretDialog = (props: LoadSecretDialogProps): JSX.Element => {
           />
         </Field>
         <Problem refused={refused} hasFailed={props.hasFailed} />
-        <Notes isReplacing={isReplacing} isConfirmedAgain={props.isConfirmedAgain} />
+        {props.isConfirmedAgain && <ConfirmedAgain />}
       </div>
     </FormDialog>
   );

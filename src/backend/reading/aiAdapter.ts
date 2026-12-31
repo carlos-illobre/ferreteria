@@ -1,7 +1,7 @@
 // ADR-0034 §2: what each provider's adapter has: its reader of photos and the test of its key, both with fetch and no SDK, asking
 // the same of any (documentAsks.ts); and what they share: asking without ever letting the key out, and reading JSON.
 import type { AiModelId } from "@shared/reading/aiModels";
-import type { AiPlan } from "@shared/reading/types";
+import { mostTokens } from "@shared/reading/aiPrice";
 import { secretSettings } from "@shared/secrets/secretSettings";
 import type { SecretRefusal } from "@shared/secrets/types";
 import { documentAsks, type JsonSchema } from "./documentAsks";
@@ -22,12 +22,11 @@ export interface AiAsk {
 }
 
 export interface AiAdapter {
-  reader: (use: AiAccess & { plan: AiPlan; today: string }) => Reader;
+  reader: (use: AiAccess & { today: string }) => Reader;
   testKey: (access: AiAccess) => Promise<SecretRefusal | null>;
 }
 
-// A long notebook page is some thousands of tokens; past them the answer comes cut, which is no document.
-export const maxOutputTokens = 8192;
+export const maxOutputTokens = mostTokens.output;
 
 // Any answer comes back as it is, also a refusal; without one it rejects in our own words (the original's may quote an
 // invalid header, with the key in it).

@@ -3,6 +3,7 @@
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { aiProviderOf } from "@shared/reading/aiModels";
+import { aiProviderIds, aiProviders } from "@shared/reading/aiProviders";
 import type { SecretId } from "@shared/secrets/secretCatalog";
 import type { SaveAiModel, SecretShown } from "@shared/secrets/types";
 import { closeOnLeave } from "../closeOnLeave";
@@ -39,11 +40,10 @@ const RepoOpen = (): JSX.Element => {
 const ModelOpen = (): JSX.Element => {
   const store = useSecrets();
   const [sent, setSent] = useState<SaveAiModel | null>(null);
-  const { ai, secrets } = store.data.value;
+  const { ai } = store.data.value;
   return (
     <AiModelDialog
       ai={ai}
-      loaded={secrets.filter(({ state }) => state !== "missing").map(({ id }) => id)}
       isSaving={store.isBusy.value}
       refused={sent && refusedOf(store, aiProviderOf(sent.model).key)}
       onSave={(chosen) => {
@@ -86,9 +86,12 @@ const RenewOpen = ({ secret }: { secret: SecretShown }): JSX.Element => {
 
 const DeleteOpen = ({ secret }: { secret: SecretShown }): JSX.Element => {
   const store = useSecrets();
+  const { ai } = store.data.value;
+  const isOfPhotos = aiProviderIds.some((id) => aiProviders[id].key === secret.id);
   return (
     <DeleteSecretDialog
       id={secret.id}
+      isUnused={isOfPhotos && (!ai || aiProviderOf(ai.model).key !== secret.id)}
       isDeleting={store.isBusy.value}
       onDelete={() => void store.remove()}
       onClose={store.close}

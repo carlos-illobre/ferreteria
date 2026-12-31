@@ -354,6 +354,8 @@
   «Guardar cambios» dice cuál es y en qué sección, y lleva a su caja (RF-GE-14).
 - **[SI]** Al costado (en el celular, abajo), una sola tarjeta con Copias de seguridad y Actividad, con una raya entre las dos.
 - **[SI]** El Horario del local y Usuarios son pestañas aparte; el Horario se guarda con su propia barra.
+- **[SI]** Claves de servicios dice solo lo que ayuda a decidir o a hacer algo: una idea por renglón, nada repetido ni obvio, ninguna
+  opción que no cambie nada, y a la vista solo el proveedor de IA que se usa (RF-CF-29).
 
 ## Precio, ofertas y revisión
 - **[OK]** La fórmula del precio es una sola pieza en Vender, Productos y Producto: lista del proveedor (dice

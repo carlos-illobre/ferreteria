@@ -49,4 +49,10 @@ describe("coded values", () => {
     const named = (id: string) => auditTables["public_setting"]?.targetsOf({ id })[0]?.name;
     expect([named("contactEmail"), named("made_up")]).toEqual(["Correo de Privacidad", "made_up"]);
   });
+
+  it("ADR-0034 §1: the entries of when the kind of account of the AI was chosen still read in words", () => {
+    const words = auditTables["public_setting"]?.values;
+    expect(fieldValue("id", "photoAiPlan", words?.["id"])).toBe("Cuenta de la IA que lee las fotos");
+    expect(fieldValue("value", "free", words?.["value"])).toBe("Gratis");
+  });
 });

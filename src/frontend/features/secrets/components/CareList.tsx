@@ -5,7 +5,11 @@ import { Icon, type IconName } from "@modules/ui-kit/client/ui/index";
 import styles from "./CareList.module.css";
 
 const cares: [IconName, string, string][] = [
-  ["eye-off", "Nunca se muestran", "Ni enteras ni en parte: solo el día en que se cargaron."],
+  [
+    "eye-off",
+    "Nunca se muestran",
+    "Solo el día en que se cargaron y, de la que lee las fotos, sus últimos 4 caracteres.",
+  ],
   [
     "shield-check",
     "Se prueban antes de guardar",

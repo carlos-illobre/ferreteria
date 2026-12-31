@@ -508,7 +508,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Con IVA / Sin IVA | isWithVat |
 | Precio simbólico | symbolic (param) |
 | Lectura de fotos / Lectura usada / Tope de gasto | reading (`readPhoto`) / `readingUsedSchema` / aiMax, aiSpend |
-| Proveedor de IA / Modelo / Cuenta gratis o paga / Cada intento y sus fallas | `aiProviders` (`aiAdapters`) / `aiModels` / `AiPlan` / `ai_attempt` (`ReadingOutcome`, `AiFigures`) |
+| Proveedor de IA / Modelo / Final de la clave / Cada intento y sus fallas | `aiProviders` (`aiAdapters`) / `aiModels` / `ending` (`secretsScreenOf`) / `ai_attempt` (`ReadingOutcome`, `AiFigures`) |
 | Indicador (métrica) | metric |
 | Versión nueva (de la aplicación) | oldVersion (`HttpError` kind, 426) |
 | Rol / Permiso / Permisos que necesita | role / permission / `needs` |
