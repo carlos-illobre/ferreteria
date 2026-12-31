@@ -59,6 +59,7 @@ const toneOf = ({ changed, invalid }: ParamFoldProps): "brand" | "action" | "dan
 export const ParamFold = (props: ParamFoldProps): JSX.Element => (
   <Disclosure
     class={styles.fold}
+    data-row
     isOpen={props.isOpen}
     onToggle={props.onToggle}
     summary={
