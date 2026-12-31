@@ -138,10 +138,14 @@ params ≤ 3 (use one props object) · no `any` · no non-null `!` · explicit r
 - Every size of text, line and height of what holds text is a token of the theme's scale named after its ordinary px (`--t13`, `--l18`,
   `--h40`; the number of a card, `--figure-m`): the mode changes the scale (`theme/largeText.css`). A loose one fails `pnpm checks`
   (`tools/checks/looseText.mjs`).
-- What else a screen changes in that mode goes in its own module, under `@container screen (max-width: 66em)` (little room: a window
-  1366 px wide) or `(min-width: 1px)` (any): `.screen` is a container only in the mode, so the ordinary look and the phone never change.
+- What else a screen changes in that mode goes in its own module, under `@container screen (min-width: 1px)`: `screen` is a container only
+  in the mode, so the ordinary look and the phone never change.
+- **Little room** goes under `@container tight (max-width: 66em)`: with large text, a window 1366 px wide; with the ordinary one, a window
+  narrower than 1300 px (the browser's zoom at 110 or 125 %), and `54em` is the zoom at 150 %. A wider ordinary window is never `tight`.
+  In a low window (up to 700 px) a screen whose cards would be squeezed says its `min-height`, and `.screen` scrolls with its «more below».
   Outside the screen (menu, windows): `html[data-text="large"]` inside `@media (min-width: 900px)`.
-- `tests/e2e/largeTextScreens.spec.ts` opens every screen in the mode and measures that nothing is small, cut or with a horizontal bar.
+- `tests/e2e/largeTextScreens.spec.ts` opens every screen in the mode and measures that nothing is small, cut or with a horizontal bar;
+  `narrowWindow.spec.ts`, the ordinary look with the browser's zoom.
 
 ## Visual tests
 `tests/visual/<screen>.spec.ts` (Playwright, production build) keeps each screen's approved look:

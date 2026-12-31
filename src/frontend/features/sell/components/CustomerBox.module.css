@@ -88,7 +88,7 @@
     }
   }
   /* What it is for goes away, so «Cómo sale el total» has room. */
-  @container screen (max-width: 66em) {
+  @container tight (max-width: 66em) {
     .pick:not(.has) small {
       display: none;
     }

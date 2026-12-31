@@ -1,8 +1,5 @@
-/* The empty side card and the links at its foot. */
+/* The head of the side card and the links at its foot. */
 @layer components {
-  .empty {
-    margin: auto;
-  }
   .head {
     display: flex;
     gap: var(--s3);

@@ -30,4 +30,12 @@
       transform: translateY(14px) scale(0.985);
     }
   }
+  @container tight (max-width: 66em) {
+    .codes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .code {
+      flex-wrap: wrap;
+    }
+  }
 }

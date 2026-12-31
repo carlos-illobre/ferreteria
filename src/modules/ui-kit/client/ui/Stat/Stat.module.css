@@ -104,4 +104,16 @@
       display: block;
     }
   }
+  @container tight (max-width: 54em) {
+    .stat {
+      gap: 0;
+      padding-inline: var(--s3);
+    }
+    .icon {
+      display: none;
+    }
+    .value {
+      display: block;
+    }
+  }
 }

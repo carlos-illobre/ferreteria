@@ -42,6 +42,7 @@ const Name = ({ list }: { list: SupplierList }): JSX.Element => (
     <span class={local.nm}>
       <RowName>{list.supplier ?? "¿?"}</RowName>
       <span class={text.quieter}>{list.file}</span>
+      <span class={`${text.quieter} ${styles.under}`}>{list.importedAt}</span>
     </span>
   </TableCell>
 );
@@ -98,7 +99,11 @@ const Row = ({ list }: { list: SupplierList }): JSX.Element => {
 export const ListsTable = (): JSX.Element => {
   const lists = useLists().lists.value;
   return (
-    <Table columns={columns} empty={!lists.length && <Empty icon="inbox" title="Ninguna lista vigente" />}>
+    <Table
+      columns={columns}
+      class={styles.table}
+      empty={!lists.length && <Empty icon="inbox" title="Ninguna lista vigente" />}
+    >
       {lists.map((list) => (
         <Row key={list.file} list={list} />
       ))}

@@ -68,7 +68,8 @@ export const ChargeButton = (props: ChargeButtonProps): JSX.Element => {
       offWhy={offWhy}
       onClick={props.onCharge ?? press}
     >
-      <span ref={flash} class={styles.text} data-keep="">
+      {/* Drawn anew when it goes on or off: a flash started in that same step may leave it, in some browsers, in the grey it had. */}
+      <span key={String(isAsking || offWhy !== null)} ref={flash} class={styles.text} data-keep="">
         {/* In two lines, never one that starts with the dot, nor the sign apart from its amount. */}
         {label.replace(" ·", "\u00a0·").replace("$ ", "$\u00a0")}
       </span>
