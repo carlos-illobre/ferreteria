@@ -125,3 +125,33 @@ test("RF-PR-02: Productos and the product's own screen remember it too", async (
   await page.reload();
   await expect(page.getByRole("radio", { name: "Otro 45%" })).toBeChecked();
 });
+
+test("RF-PR-12: with the eye on, no box nor button says the profit that is none of the options", async ({
+  page,
+}) => {
+  await signedIn(page, "/sell");
+  await addByMouse(page, "cable", /Cable unipolar/);
+  await chooseMarkup(page, 100);
+  await markupButton(page, 100).click();
+  await otherBox(page).fill("137");
+  await otherBox(page).press("Enter");
+  await expect(markupButton(page, 137)).toBeVisible();
+  await page.getByRole("button", { name: "Ocultar los importes" }).click();
+  const covered = page.locator("tbody").getByRole("button", { name: "Ganancia ** %" });
+  await covered.click();
+  await expect(otherBox(page)).toHaveValue("");
+  await expect(page.getByText("137")).toHaveCount(0);
+  // Nothing typed, nothing applied, and nothing told.
+  await otherBox(page).press("Enter");
+  await expect(page.getByText("Falta el porcentaje.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  if (await otherBox(page).count()) await page.keyboard.press("Escape");
+  await page
+    .getByRole("button", { name: /^Cable unipolar/ })
+    .first()
+    .click();
+  await page.getByRole("radio", { name: /^Otro/ }).click();
+  await expect(otherBox(page)).toBeFocused();
+  await expect(otherBox(page)).toHaveValue("");
+  await expect(page.getByText("137")).toHaveCount(0);
+});

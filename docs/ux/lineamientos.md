@@ -288,6 +288,7 @@
   En la computadora se lee sin esfuerzo (14 px), pero en gris y más fino, para no competir con el precio, que va en el color del texto.
 - **[SI]** En la computadora, un renglón con ganancia la dice en un botón chico, «Ganancia 100 %», que abre las cinco
   opciones, con la de ahora marcada, y «Otro» con su caja de % (RF-PR-02). Enter o «Usar» aplica y cierra; Esc cierra.
+  `[OK]` Con el ojo puesto, la caja no muestra el % guardado (RF-PR-12).
 - **[SI]** Si el producto nunca se vendió, las opciones están a la vista, con «Otro» al final, que abre su caja al lado;
   elegida una, queda el botón. `[OK]` Llevan el rótulo «GANANCIA» **dentro de su misma píldora**, en letra chica de título
   de grupo; por debajo de 1500 px de ancho, arriba de los porcentajes.

@@ -2,6 +2,7 @@
 // nothing (RF-GE-14).
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { privacy } from "@lib/privacy/privacy";
 import { Field, FormButton, FormCheck, Input } from "@modules/ui-kit/client/ui/index";
 import { textLimits } from "@shared/bounds/textLimits";
 import { typedMarkup } from "@shared/sell/typedMarkup";
@@ -25,8 +26,16 @@ const problemsOf = (text: string) => {
   return [text.trim() ? { ...problem, wrong } : problem];
 };
 
+// RF-PR-12: with the eye on, the saved one is not shown; what is typed now is.
+const useText = (value: number | null) => {
+  const [typed, setText] = useState<string | null>(null);
+  const isCovered = value !== null && privacy.isPrivate.value;
+  const saved = isCovered ? "" : String(value ?? "");
+  return { text: typed ?? saved, setText, isCovered };
+};
+
 export const OtherMarkupBox = ({ value, label, focusDelay, onChange }: OtherMarkupBoxProps): JSX.Element => {
-  const [text, setText] = useState(value === null ? "" : String(value));
+  const { text, setText, isCovered } = useText(value);
   const box = useRef<HTMLInputElement>(null);
   const hasFocus = focusDelay !== undefined;
   // What is typed takes the place of what there was.
@@ -44,6 +53,7 @@ export const OtherMarkupBox = ({ value, label, focusDelay, onChange }: OtherMark
           <Input
             {...{ id, hasFocus, value: text, onInput: setText, onSave: save, inputRef: box }}
             {...(hasFocus && { focusDelay })}
+            {...(isCovered && { placeholder: "**" })}
             suffix="%"
             inputMode="numeric"
             maxLength={textLimits.number}
