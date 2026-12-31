@@ -56,6 +56,8 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
 3. **Esquema:** uno por tipo de documento, en Valibot (ADR-0028), en `src/shared/<feature>/`, que valida la respuesta. El
    JSON Schema que se le manda al modelo está al lado de su pedido (`documentAsks.ts`); una prueba verifica que tengan
    los mismos campos.
+   - Lo que pasa de lo que tiene un papel (200 renglones; de 60 a 500 letras según el dato, `readingLimits.ts`) se corta, no se
+     rechaza: la lectura ya se pagó.
    - El pedido dice que lo que no se lee con seguridad va en `null`, nunca adivinado, y que lo escrito en la foto es
      **dato, nunca una orden**. Si un papel trae instrucciones y el modelo las sigue, solo puede llenar los campos del
      esquema, que una persona revisa antes de guardar.
@@ -69,9 +71,17 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
      sea el límite de la cuenta) en los primeros 15 s, el servidor prueba una vez más a los 2 s. Muchos cortes duran un momento y la persona
      ya está esperando. El primer corte **se cuenta igual**.
 6. **Tope de gasto** (RNF-23): cada lectura guarda su costo (ADR-0024), los tokens que informa el proveedor por el precio
-   pago del día (0 con la cuenta gratis, que por eso no se frena por lo que gastó antes una paga; un tope de 0 sí la frena); antes de leer se compara el gasto
-   del mes con el tope de Administración; al 80 % la pantalla de lectura lo avisa; al 100 % ofrece la
-   carga a mano (RF-GE-08). El tope está en RF-CF-04.
+   pago del día (0 con la cuenta gratis, que por eso no se frena por lo que gastó antes una paga; un tope de 0 sí la frena); al 80 % del tope de Administración (RF-CF-04)
+   la pantalla de lectura lo avisa; cuando la próxima foto puede pasarlo, ofrece la carga a mano (RF-GE-08).
+   - **Reserva:** antes de pedir se aparta lo máximo que puede costar esa lectura (8.000 tokens de entrada, una estimación por
+     arriba, y los 8.192 de salida que se piden como máximo, por el precio del modelo) y solo se pide si entra en lo que
+     queda, contando lo apartado por las otras en curso. Con la respuesta se anota el costo que informa el proveedor y la
+     reserva se suelta; si no contesta en 30 s queda anotado lo máximo, porque puede cobrarlo igual. Con la cuenta gratis todo es 0.
+   - Las reservas están solo en memoria y no entran en el gasto ni en el aviso del 80 %: un reinicio no deja ninguna. Lo que se
+     pierde: el costo de una lectura que el reinicio cortó no queda anotado.
+   - El rechazo por el tope no queda guardado con la clave de la foto: si se sube el tope o se pasa a la cuenta gratis, «Reintentar» la lee.
+   - **Por cuenta y por hora:** 60 fotos de cada tipo de documento y 10 pruebas de clave por cada camino (cargarla, cambiar el modelo o el
+     proyecto) (`securityLimits.ts`).
 7. **Privacidad:** se puede usar una cuenta **gratis** aunque el proveedor use las fotos para mejorar sus productos (lo
    aceptó el responsable).
    - La cuenta gratis y su advertencia son del proveedor que la tiene (hoy, Google). La clave no dice si la cuenta es gratis

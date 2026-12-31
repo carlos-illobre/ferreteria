@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import { accountCap } from "@backend/app/accountCap";
 import type { AppEnv } from "@backend/app/appEnv";
+import { photoReadings } from "@backend/reading/photoReadings";
 import { audit } from "@backend/app/audit";
 import { photoPermissions } from "@backend/app/photoPermissions";
 import { validBody } from "@modules/request-guard/server/validBody";
@@ -18,7 +19,7 @@ import { saveReceiving } from "./saveReceiving";
 
 export const routes = new Hono<AppEnv>()
   .get("/receive", allow("receive.save"), async (c) => c.json(await receiveScreen(c.var)))
-  .post("/read", allow("receive.save"), async (c) => c.json(await readNote(c)))
+  .post("/read", allow("receive.save"), accountCap(photoReadings), async (c) => c.json(await readNote(c)))
   .post(
     "/save",
     allow("receive.save"),

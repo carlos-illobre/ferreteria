@@ -5,7 +5,7 @@
 import type { StartContext } from "@backend/app/featureModules";
 import { businessDay } from "@backend/app/businessDay";
 import { readParams } from "@backend/app/readParams";
-import type { AiSpend } from "@shared/reading/types";
+import type { AiPlan, AiSpend } from "@shared/reading/types";
 import { readerInUse } from "./readerInUse";
 
 const spentThisMonth = async ({ db, clock }: StartContext): Promise<number> => {
@@ -17,12 +17,19 @@ const spentThisMonth = async ({ db, clock }: StartContext): Promise<number> => {
   return Number(spent ?? 0);
 };
 
+export const spendAgainstCap = async (
+  run: StartContext,
+  plan: AiPlan,
+): Promise<{ spentUsdE6: number; capUsdE6: number }> => ({
+  spentUsdE6: plan === "free" ? 0 : await spentThisMonth(run),
+  // aiMax comes in ten-thousandths of a dollar; the costs in millionths.
+  capUsdE6: (await readParams(run.db)).aiMax * 100,
+});
+
 export const monthSpend = async (run: StartContext): Promise<AiSpend> => {
   const use = await readerInUse(run);
   if (typeof use === "string") return "notChosen";
-  // aiMax comes in ten-thousandths of a dollar; the costs in millionths.
-  const capUsdE6 = (await readParams(run.db)).aiMax * 100;
-  const spentUsdE6 = use.plan === "free" ? 0 : await spentThisMonth(run);
+  const { spentUsdE6, capUsdE6 } = await spendAgainstCap(run, use.plan);
   if (spentUsdE6 >= capUsdE6) return "over";
   return spentUsdE6 >= capUsdE6 * 0.8 ? "near" : "ok";
 };
