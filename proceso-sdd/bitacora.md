@@ -1006,3 +1006,17 @@ Las entradas no hablan del producto, solo del proceso.
 - **Al responsable le sirvió** contestar con un toque, una decisión por vez, con la recomendación y sus desventajas, y recibir la menor cantidad posible de merges, ya probados juntos.
 - **El responsable notó que se gastaban muchos tokens** y preguntó cómo ahorrar. Hubo hasta siete agentes a la vez, con conversaciones muy largas y revisiones repetidas. Aceptó: dos o tres agentes, cambiarlos por nuevos al terminar cada tarea, segunda revisión solo para plata, permisos y datos privados, avisos por tandas, un modelo más económico para lo sencillo, y anotar las fallas rarísimas para decidirlas antes de producción.
 - **Pidió no recibir más capturas de pantalla.** Los cambios visibles se le cuentan en palabras.
+
+## Entrada 77 — Tandas, GitHub caído y un traspaso por escrito
+
+- **Directo a main, unos minutos.** El responsable lo pidió para revisar menos y lo deshizo enseguida: los chequeos le importan más. Quedó que el agente mergea cada pull request cuando todo está en verde.
+- **Demasiados agentes sobre lo mismo.** Con siete u ocho a la vez se pisaban los archivos y se llegó al límite de uso. Regla nueva: lo que toca los mismos archivos va uno después del otro, y cada tarea lleva un agente nuevo que sabe solo de su parte.
+- **Un solo agente también era poco.** Después de comparar qué archivos toca cada cambio, se pudieron hacer varios a la vez sin choques. Pidió velocidad antes que ahorro.
+- **Tandas.** Le molestó que cada cambio chico esperara la prueba general. Ahora se juntan tres o cuatro y se prueban una vez. Al juntarlos aparecieron fallas que ninguno tenía por separado.
+- **GitHub dejó de correr los chequeos** casi un día. Se armó la misma prueba en otras máquinas y un comando para construir la versión en el servidor. Cuando volvió, pidió volver a lo de antes; lo otro quedó de respaldo.
+- **Dejar pasar una prueba que falla al azar salió caro:** frenó un despliegue a la hora. Las siguientes se arreglaron en su causa. La mayoría tocaba botones todavía en movimiento: los recorridos van ahora sin animaciones.
+- **Las pruebas a mano del responsable encontraron fallas que las automáticas no veían:** las fotos no se guardaban por la protección del propio sitio. El sitio de prueba no la tenía; ahora sí. Por lo mismo, los reportes salían sin captura.
+- **Las revisiones cruzadas valieron la pena.** Encontraron un cobro que se podía confirmar sin querer, un cliente que caía en la venta siguiente y un reintento que podía cobrar dos veces. Nada de eso llegó al servidor.
+- **Lo que le gustó:** saber el porcentaje de avance y qué falta cada vez que algo termina, y que le digan cuándo conviene esperar.
+- **Corrección de fondo:** el permiso es la unidad, un rol agrupa permisos y una persona suma roles. El agente había mezclado roles con personas al preguntarle.
+- **Traspaso.** Antes de borrar la conversación, lo pendiente, sus criterios y el mensaje para empezar la nueva quedaron en un documento privado, fuera del repositorio.
