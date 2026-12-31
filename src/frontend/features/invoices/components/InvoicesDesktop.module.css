@@ -10,8 +10,8 @@
     grid-row: 2 / 4;
     min-height: 0;
   }
-  /* Large text: how many invoices, whole beside the supplier or under it. */
-  @container screen (min-width: 1px) {
+  /* Large text with the browser's zoom: how many invoices, whole beside the supplier or under it. */
+  @container screen (max-width: 62em) {
     .owed {
       display: flex;
       flex-wrap: wrap;
