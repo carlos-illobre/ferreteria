@@ -1,8 +1,6 @@
 // Who could give a permission to the person asking (RF-US-28, ADR-0047 §3): the roles that have it and the ids
-// of the users who may give the asker one of those roles, never the asker: they have the permission to give it and everything it
-// grants (giveRole refuses the others). The host turns ids into names.
+// of the users who may give the asker one of those roles, never the asker: who has the permission to give it. The host turns ids into names.
 import type { Kysely } from "kysely";
-import { canDelegate } from "../shared/canDelegate";
 import type { PermissionId } from "../shared/types";
 import type { AccessSetup } from "./accessSetup";
 import { givingPermission } from "./givingPermission";
@@ -34,19 +32,11 @@ export const whoCanGrant = async (
 ): Promise<Granters> => {
   const roles = (await listRoles(db, setup)).filter((role) => role.permissions.includes(permission));
   const grants = await readGrants(db, null);
-  const holderId = setup.rules.giveRolesOfHolder.roleId;
-  const isForHolder = grants.some((grant) => grant.user_id === askerId && grant.role_id === holderId);
-  const giving = roles.map((role) => ({
-    needed: givingPermission(setup, { roleId: role.id, isSelf: false, isForHolder }),
-    granted: role.permissions,
-  }));
+  const giving = roles.map(({ id }) => givingPermission(setup, { roleId: id, isSelf: false }));
   const userIds = [...byUser(grants)]
     .filter(([userId, own]) => {
       const held = grantedPermissions(setup, own);
-      const canGive = giving.some(
-        ({ needed, granted }) => held.has(needed) && canDelegate(setup.catalog, held, granted),
-      );
-      return userId !== askerId && canGive;
+      return userId !== askerId && giving.some((needed) => held.has(needed));
     })
     .map(([userId]) => userId)
     .sort();

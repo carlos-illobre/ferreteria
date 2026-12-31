@@ -28,13 +28,7 @@ import { saveParams } from "./saveParams";
 import { savePublicData } from "./savePublicData";
 import { saveShopHours } from "./saveShopHours";
 
-const giving = [
-  "users.roles",
-  "users.rolesSelf",
-  "fixed.rolesOfAdmin",
-  "fixed.giveAdmin",
-  "fixed.giveSuperAdmin",
-];
+const giving = ["users.roles", "users.rolesSelf", "fixed.giveAdmin", "fixed.giveSuperAdmin"];
 
 // What each action changes by hand, for its audit (ADR-0050 §1): the account and the roles it loses or gets back.
 const people = ["authorized_user", "user_role"];
@@ -43,11 +37,17 @@ const categories = ["fixed_cost_category"];
 
 export const routes = new Hono<AppEnv>()
   .get("/admin", allow.anyOf(...adminParts.any), async (c) => c.json(await adminOf(c)))
-  .post("/params", allow("params.edit"), audit("admin.paramsSaved", { edits: ["param"] }), async (c) =>
-    c.json(await saveParams(c, await validBody(c, saveParamsSchema))),
+  .post(
+    "/params",
+    allow.anyOf(...adminParts.params),
+    audit("admin.paramsSaved", { edits: ["param"] }),
+    async (c) => c.json(await saveParams(c, await validBody(c, saveParamsSchema))),
   )
-  .post("/shopHours", allow("params.edit"), audit("admin.shopHoursSaved", { edits: ["param"] }), async (c) =>
-    c.json(await saveShopHours(c, await validBody(c, saveShopHoursSchema))),
+  .post(
+    "/shopHours",
+    allow("params.business"),
+    audit("admin.shopHoursSaved", { edits: ["param"] }),
+    async (c) => c.json(await saveShopHours(c, await validBody(c, saveShopHoursSchema))),
   )
   .post(
     "/publicData",
@@ -66,13 +66,13 @@ export const routes = new Hono<AppEnv>()
   )
   .post(
     "/addCategory",
-    allow("params.edit"),
+    allow("params.business"),
     audit("admin.categoryAdded", { edits: categories }),
     async (c) => c.json(await addCategory(c, await validBody(c, addCategorySchema))),
   )
   .post(
     "/removeCategory",
-    allow("params.edit"),
+    allow("params.business"),
     audit("admin.categoryRemoved", { edits: categories }),
     async (c) => c.json(await removeCategory(c, await validBody(c, removeCategorySchema))),
   )

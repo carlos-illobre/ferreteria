@@ -10,16 +10,16 @@ nothing of the application it lives in (Ferrebress, ADR-0047). Copy `src/modules
   directly or through another.
 - **Roles are made in the app.** A role is a name, a description and a set of permissions; a person may hold
   several and can do whatever any of them allows. Someone without roles can do only what the host leaves open.
-- **Fixed roles** are declared by the host and never deleted nor renamed. One may be *exclusive-only*: it has, without
-  stored rows, every permission the catalogue marks `exclusive`, and no other role may store those (a «super admin»
-  that only hands out power). Another may start with `initialPermissions` and change only with its `editPermission`.
-- **Every rule about roles is a permission** the host names (`AccessRules`). The fixed rules: nobody takes a
-  `cannotRemoveFromSelf` role from themselves, so one always remains; and **nobody gives more than they have**: a
-  permission is added to a role, and a role is given (to anyone, also oneself), only by someone who holds it
-  (`canDelegate`, 403 `not_own_permission`). Whoever holds every exclusive permission (the exclusive-only role) is
-  not limited, also before confirming who acts: making, changing and giving a common role asks it for no proof (what
-  it hands out gives it no power it lacks). Taking away is never limited. A common role that someone holding `giveRolesOfHolder.roleId` has
-  changes or goes only with `giveRolesOfHolder.permission`, as changing that person's roles does.
+- **Fixed roles** are declared by the host and never deleted nor renamed. One may have `alwaysGrants`: without stored
+  rows, every permission the catalogue marks `exclusive` (no other role may store those) and the ones listed (a «super
+  admin»: what an administrator has, and more). Another may start with `initialPermissions` and change only with its
+  `editPermission`.
+- **The permission is the unit** (ADR-0064): a person may do exactly the sum of their roles' permissions, and every rule about
+  roles is a permission the host names (`AccessRules`), never who one is. A role is given (to anyone, also oneself) with
+  its permission alone, whatever it grants. Adding to a role a permission one lacks asks for `giveRoles` and
+  `giveOwnRoles` too (`canDelegate`, 403 `not_own_permission`): what goes in a role reaches whoever has it, also oneself.
+  Taking away is never limited. The one fixed rule: nobody takes a `cannotRemoveFromSelf` role from themselves, so one
+  always remains.
 - **Who acts is read again inside the write's transaction** (`currentActor`): a role lost after the request was let
   in no longer acts, so two people taking each other's power at once cannot both succeed.
 - **The server is the authority.** Permissions are read from the database on every request, so a role taken away
@@ -41,10 +41,10 @@ shared/   plain TypeScript (valibot only): the screens may import it
                     a cycle, an exclusive permission with needs or needed by another
   withNeeds.ts      withNeeds(catalog, ids) → the ids plus what they need, without ids the catalogue lacks
   can.ts            can(permissions, id), canAny(permissions, ids)
-  canDelegate.ts    canDelegate(catalog, held, ids): whether someone holding `held` may hand `ids` out (the screens
-                    use it to offer only that)
-  fixedRoles.ts     FixedRole: id, name, givePermission, editPermission (null: nobody), isExclusiveOnly,
-                    cannotRemoveFromSelf, initialPermissions
+  canDelegate.ts    canDelegate({ held, givers }, ids): whether someone holding `held` may put `ids` in a role (the
+                    screens use it to say why not)
+  fixedRoles.ts     FixedRole: id, name, givePermission, editPermission (null: nobody), alwaysGrants
+                    (null: the stored ones), cannotRemoveFromSelf, initialPermissions
   roleSchemas.ts    roleDraftSchema (name ≤ 40, description ≤ 200; a new role: id null, version 0),
                     roleDeletionSchema
 server/   kysely and hono; only the host's backend imports it
@@ -62,14 +62,12 @@ server/   kysely and hono; only the host's backend imports it
   currentActor.ts   currentActor(db, setup, actor): the actor as the open transaction reads them (what every write
                     checks with), and everything they hold, also what waits for a confirmation
   rolePermissions.ts   rolePermissions(db, setup, roleId) → what one role grants
-  requireDelegable.ts  requireDelegable(setup, actor, ids): 403 not_own_permission for an id not held; it counts
-                       what waits for a confirmation too, so the exclusive-only role makes and gives common roles
-                       without confirming (only what needs an exclusive permission asks for the proof)
-  requireHolderRoleChange.ts  requireHolderRoleChange(db, setup, { actor, roleId }): a common role a holder of
-                       giveRolesOfHolder.roleId has asks for its permission
+  requireDelegable.ts  requireDelegable(setup, actor, ids): 403 not_own_permission for an id one may not put in a
+                       role; it counts what waits for a confirmation too
   listRoles.ts      listRoles(db, setup) → Role[] (fixed first, then by name)
   saveRole.ts       saveRole(write, draft, { id, createdAt }) → { id, version, userIds }
-  deleteRole.ts     deleteRole(write, { id, version }) → { userIds }
+  deleteRole.ts     deleteRole(write, { id, version, people? }) → { userIds }; people: how many the screen said
+                    lose it
   giveRole.ts       giveRole(write, { userId, roleId }) → whether it changed
   takeRole.ts       takeRole(write, { userId, roleId }) → whether it changed
   removeUserRoles.ts   removeUserRoles(trx, userId): when the host removes an account
@@ -86,11 +84,11 @@ What each operation asks for (`AccessRules`, refusals as `AccessError`):
 
 | Operation | Asks for | Refuses with |
 |---|---|---|
-| `saveRole` of a new or common role | `manageRoles`; holding every permission it adds; for a role a holder of `giveRolesOfHolder.roleId` has, also its permission | 403 `no_permission`, `not_own_permission`; 400 `unknown_permission`, `exclusive_permission`, `needs_permission`; 409 `role_name_taken` (case and accents ignored), `too_many_roles`, `role_changed` (version is not the one read); 404 `role_not_found` |
-| `saveRole` of a fixed role | its `editPermission`, holding every permission it adds; name and description stay | 409 `role_fixed` (also when `editPermission` is null) |
-| `deleteRole` | `manageRoles` (and `giveRolesOfHolder.permission` for a role its holder has); never a fixed role | 403, 404, 409 `role_fixed`, `role_changed` |
-| `giveRole`, `takeRole` of a fixed role | its `givePermission`, also on oneself; giving, also holding all it grants | 403; 404; 409 `too_many_user_roles`; 403 `own_super_admin` (taking a `cannotRemoveFromSelf` role from oneself) |
-| `giveRole`, `takeRole` of a common role | to oneself `giveOwnRoles`; to someone holding `giveRolesOfHolder.roleId`, its permission; to anyone else `giveRoles`; giving, also holding all it grants | same; 403 `not_own_permission` |
+| `saveRole` of a new or common role | `manageRoles`; for a permission it adds that one lacks, also `giveRoles` and `giveOwnRoles` | 403 `no_permission`, `not_own_permission`; 400 `unknown_permission`, `exclusive_permission`, `needs_permission`; 409 `role_name_taken` (case and accents ignored), `too_many_roles`, `role_changed` (version is not the one read); 404 `role_not_found` |
+| `saveRole` of a fixed role | its `editPermission` (and the same for what it adds); name and description stay | 409 `role_fixed` (also when `editPermission` is null) |
+| `deleteRole` | `manageRoles`; never a fixed role | 403, 404, 409 `role_fixed`, `role_changed` (also when more or fewer people have it than said) |
+| `giveRole`, `takeRole` of a fixed role | its `givePermission`, also on oneself | 403; 404; 409 `too_many_user_roles`; 403 `own_super_admin` (taking a `cannotRemoveFromSelf` role from oneself) |
+| `giveRole`, `takeRole` of a common role | to oneself `giveOwnRoles`; to anyone else `giveRoles` | same |
 | `canRemoveAccount` | `removeFixedAccount` if the user holds a fixed role, else `removeAccount`; pass the open transaction | — (boolean) |
 
 Every operation that writes runs inside the host's transaction (`db.transaction().execute((trx) => …)`), so it
@@ -132,7 +130,7 @@ role per call and idempotent. The returned `userIds` are the people the change r
 | Table | Columns | Notes |
 |---|---|---|
 | `role` | `id`, `name`, `name_key` (unique), `description`, `version`, `created_at` | id: a host UUID or a fixed role's key; `name_key`: lowercase without accents |
-| `role_permission` | `role_id`, `permission` | key (`role_id`, `permission`); none for an exclusive-only role |
+| `role_permission` | `role_id`, `permission` | key (`role_id`, `permission`); none for one with `alwaysGrants` |
 | `user_role` | `user_id`, `role_id` | key (`user_id`, `role_id`), the index read on every request; `user_id` has no foreign key: the users table is the host's |
 
 Text and integer columns only, no raw SQL, no database defaults.

@@ -12,9 +12,7 @@ describe("deleteRole", () => {
     await addTestRole(db, "cash", ["notes.view"]);
     await giveDirect(db, "u2", ["cash", "boss"]);
     await giveDirect(db, "u3", ["cash"]);
-    // A boss holds it: deleting it also asks for fixed.rolesOfBoss (ADR-0047 §2).
-    const managerOfBoss = actor("u1", ["roles.manage", "fixed.rolesOfBoss"]);
-    expect(await inWrite(db, managerOfBoss, (w) => deleteRole(w, { id: "cash", version: 1 }))).toEqual({
+    expect(await inWrite(db, manager, (w) => deleteRole(w, { id: "cash", version: 1 }))).toEqual({
       userIds: ["u2", "u3"],
     });
     expect(await db.selectFrom("role").select("id").where("id", "=", "cash").execute()).toEqual([]);
@@ -38,6 +36,17 @@ describe("deleteRole", () => {
       code: "role_changed",
     });
     expect([...(await permissionsOf(db, "u2", testSetup()))]).toEqual(["notes.view"]);
+  });
+
+  it("RF-US-25 RF-US-27: somebody got it after the screen said who loses it: refused, and nobody loses it", async () => {
+    const db = await accessTestDb();
+    await addTestRole(db, "cash", ["notes.view"]);
+    await giveDirect(db, "u2", ["cash"]);
+    const seen = (people: number): Promise<unknown> =>
+      inWrite(db, manager, (w) => deleteRole(w, { id: "cash", version: 1, people }));
+    expect(await refusal(seen(0))).toMatchObject({ status: 409, code: "role_changed" });
+    expect([...(await permissionsOf(db, "u2", testSetup()))]).toEqual(["notes.view"]);
+    expect(await seen(1)).toEqual({ userIds: ["u2"] });
   });
 
   it("RF-US-17: a fixed role is never deleted", async () => {

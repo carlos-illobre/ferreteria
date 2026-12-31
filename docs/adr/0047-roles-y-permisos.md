@@ -1,6 +1,8 @@
 # ADR-0047 — Roles y permisos: módulo reutilizable `src/modules/access/`, permiso declarado en cada ruta y verificado en el servidor
 
-- **Estado:** Aprobado
+- **Estado:** Aprobado. Cambiado en parte por [ADR-0064](0064-el-permiso-es-la-unidad.md): dice quién da qué roles, qué tiene el
+  SuperAdministrador y qué roles trae la instalación. Lo que acá dice «nadie da más permisos de los que tiene», «Roles de un
+  Administrador» o «reservado» ya no vale
 - **Fecha:** 2026-12-19
 - **Requerimientos relacionados:** RF-US-01, RF-US-03, RF-US-07, RF-US-11, RF-US-15 a RF-US-30, RF-US-32, RF-US-33, CU-19,
   [permisos.md](../requerimientos/permisos.md); RNF-26; ADR-0008, ADR-0020, ADR-0022, ADR-0028, ADR-0029, ADR-0030,

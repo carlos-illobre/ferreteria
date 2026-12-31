@@ -10,8 +10,8 @@ import type { AuditKeeping, AuditKeepingChange } from "@shared/audit/keepingType
 // ADR-0047 §3: only the parts the person may see.
 export const getAdminData = (): Promise<AdminParts> => http.get("/api/admin/admin");
 
-// RF-CF-02: the changed values, applied to every user; it answers every value in use.
-export const saveParams = (values: Partial<ParamValues>): Promise<ParamValues> =>
+// RF-CF-02: the changed values, applied to every user; it answers every value in use that the person may change.
+export const saveParams = (values: Partial<ParamValues>): Promise<Partial<ParamValues>> =>
   http.post("/api/admin/params", { values });
 
 // RF-CF-04: the days changed of the shop's hours, for everyone; it answers the seven in use.

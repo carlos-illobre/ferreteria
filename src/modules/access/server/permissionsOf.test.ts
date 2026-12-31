@@ -1,5 +1,5 @@
 // A user's permissions (RF-US-17, RF-US-18, RF-US-24, ADR-0047 §2): the union of their roles with what they need;
-// the exclusive-only fixed role has the catalogue's exclusive ones; nothing else grants an exclusive one.
+// the fixed role of the code has the catalogue's exclusive ones; nothing else grants an exclusive one.
 import { describe, expect, it } from "vitest";
 import { accessTestDb, addTestRole, giveDirect, testDeclarations, testSetup } from "./accessFixtures";
 import { permissionsOf } from "./permissionsOf";
@@ -25,7 +25,7 @@ describe("permissionsOf", () => {
     ]);
   });
 
-  it("RF-US-17: the exclusive-only fixed role has the exclusive permissions, also one just added", async () => {
+  it("RF-US-17: the fixed role of the code has the exclusive permissions, also one just added", async () => {
     const db = await accessTestDb();
     await giveDirect(db, "u1", ["owner"]);
     const added = [
@@ -45,7 +45,7 @@ describe("permissionsOf", () => {
       "fixed.giveOwner",
       "fixed.newOne",
       "fixed.removeAccount",
-      "fixed.rolesOfBoss",
+      ...["people.manage", "people.roles", "people.rolesSelf", "roles.manage"],
     ]);
   });
 

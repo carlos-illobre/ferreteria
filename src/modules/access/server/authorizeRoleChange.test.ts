@@ -1,4 +1,4 @@
-// Changing a fixed role (RF-US-17, ADR-0047 §2): the exclusive-only one changes for nobody; the other keeps its
+// Changing a fixed role (RF-US-17, ADR-0047 §2): the one fixed in code changes for nobody; the other keeps its
 // name and description and changes its permissions only with its edit permission.
 import { describe, expect, it } from "vitest";
 import type { RoleDraft } from "../shared/roleSchemas";
@@ -18,7 +18,7 @@ const draft = (change: Partial<RoleDraft>): RoleDraft => ({
 });
 
 describe("authorizeRoleChange", () => {
-  it("RF-US-17: the exclusive-only fixed role changes for nobody", async () => {
+  it("RF-US-17: the fixed role whose permissions are the code's changes for nobody", async () => {
     const db = await accessTestDb();
     const everything = actor("u1", ["roles.manage", "fixed.editBoss"]);
     expect(
@@ -41,11 +41,10 @@ describe("authorizeRoleChange", () => {
       code: "no_permission",
       permission: "fixed.editBoss",
     });
-    // Only the owner holds fixed.editBoss, and with it, every exclusive permission (SRV-2: not limited).
+    // Only the owner holds fixed.editBoss, and with it, all a boss has, giving roles included.
     const editor = actor("u1", [
       "fixed.giveOwner",
       "fixed.giveBoss",
-      "fixed.rolesOfBoss",
       "fixed.editBoss",
       "fixed.removeAccount",
     ]);
@@ -75,7 +74,7 @@ describe("authorizeRoleChange", () => {
       code: "exclusive_permission",
     });
   });
-  it("SRV-2 ADR-0047 §2: a role one holds changes, but gains only what one holds", async () => {
+  it("SRV-2 ADR-0047 §2: a role one holds changes, but gains only what one holds, without «people.roles» and «people.rolesSelf»", async () => {
     const db = await accessTestDb();
     await addTestRole(db, "mine", ["roles.manage"]);
     await giveDirect(db, "u1", ["mine"]);

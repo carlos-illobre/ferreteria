@@ -23,4 +23,16 @@
     font-weight: 600;
     color: var(--text-2);
   }
+  /* RF-US-25: who loses a role that is being deleted, one under the other. */
+  .losers {
+    margin: var(--s3) 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--s3);
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--text-2);
+    overflow-wrap: anywhere;
+  }
 }

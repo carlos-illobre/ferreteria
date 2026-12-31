@@ -55,7 +55,7 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
     en Ventas del día.
   - **Venta diferida** (RF-VE-05): es el flujo normal sin conexión; queda en la auditoría y marcada en Ventas del día.
   - **Ya están las fotos para la prueba de IA** (RF-GE-10): es informativa; es un aviso por permiso para quien tiene
-    «Parámetros», arriba de Administración, que también muestra las 20 fotos con lo cargado mientras existan.
+    «Parámetros del sistema», arriba de Administración, que también muestra las 20 fotos con lo cargado mientras existan.
 
   **De las copias de seguridad** (CU-20, ADR-0048 §11.10), con «Copias de seguridad» (exclusivo): una copia que
   falló (también por la marca o por falta de espacio); cambios sin copiar hace más que el umbral; el tamaño de una

@@ -24,19 +24,23 @@ const examplesOf = async (c: Context<AppEnv>): Promise<Pick<AdminParts, "aiExamp
   return groups.length > 0 ? { aiExamples: groups } : {};
 };
 
+// The values, the shop's hours and the rest of Parámetros, each for whoever may change it.
+const parametersOf = async (c: Context<AppEnv>): Promise<AdminParts> => {
+  const { db, permissions } = c.var;
+  if (!canAny(permissions, adminParts.params)) return {};
+  const business = canAny(permissions, adminParts.business)
+    ? { shopHours: await readShopHours(db), categories: await costCategories(db) }
+    : {};
+  const system = canAny(permissions, adminParts.system)
+    ? { publicData: await publicDataOf(db), ...(await examplesOf(c)) }
+    : {};
+  return { values: await paramValues(db, permissions), ...business, ...system };
+};
+
 export const adminOf = async (c: Context<AppEnv>): Promise<AdminParts> => {
   const { db, permissions } = c.var;
-  const params = canAny(permissions, adminParts.params)
-    ? {
-        values: await paramValues(db),
-        shopHours: await readShopHours(db),
-        categories: await costCategories(db),
-        publicData: await publicDataOf(db),
-        ...(await examplesOf(c)),
-      }
-    : {};
   const users = canAny(permissions, adminParts.users) ? { users: await usersOf(c) } : {};
   const roles = canAny(permissions, adminParts.roles) ? { roles: await roleChoicesOf(db) } : {};
   const notices = await noticesOf(db, { permissions, now: c.var.clock(), places: adminPlaces });
-  return { ...params, ...users, ...roles, ...(notices.length > 0 ? { notices } : {}) };
+  return { ...(await parametersOf(c)), ...users, ...roles, ...(notices.length > 0 ? { notices } : {}) };
 };

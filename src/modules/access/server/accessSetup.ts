@@ -6,9 +6,8 @@ import type { PermissionCatalog, PermissionId } from "../shared/types";
 export interface AccessRules {
   // Create, change and delete the common (not fixed) roles.
   manageRoles: PermissionId;
-  // Give and take common roles: to oneself; to someone holding giveRolesOfHolder.roleId; to anyone else.
+  // Give and take common roles: to oneself; to anyone else.
   giveOwnRoles: PermissionId;
-  giveRolesOfHolder: { roleId: string; permission: PermissionId };
   giveRoles: PermissionId;
   // Remove an account without a fixed role; with one.
   removeAccount: PermissionId;

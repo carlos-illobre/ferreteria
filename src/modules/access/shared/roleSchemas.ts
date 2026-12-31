@@ -30,10 +30,11 @@ export const roleDraftSchema = v.object({
 
 export type RoleDraft = v.InferOutput<typeof roleDraftSchema>;
 
-// Deleting a role names the version it was seen at (RF-US-27).
+// Deleting a role names the version it was seen at and how many people the screen said lose it (RF-US-25, RF-US-27).
 export const roleDeletionSchema = v.object({
   id: idText,
   version: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(1_000_000_000)),
+  people: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(1_000_000_000))),
 });
 
 export type RoleDeletion = v.InferOutput<typeof roleDeletionSchema>;

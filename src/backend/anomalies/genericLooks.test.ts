@@ -84,7 +84,8 @@ describe("«Pedido que la pantalla no ofrece»", () => {
     await post("/api/admin/params");
     app.setNow("2026-12-18T15:00:00.000Z");
     await app.db.insertInto("user_role").values({ user_id: app.userId, role_id: "superAdmin" }).execute();
-    expect(await shownAnomalies(app)).toMatchObject([
+    const suspicious = (await shownAnomalies(app)).filter(({ kind }) => kind === "security");
+    expect(suspicious).toMatchObject([
       { what: "user@example.com · 1 pedido ayer" },
       {
         kind: "security",

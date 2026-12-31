@@ -1,8 +1,7 @@
 // Creates or changes a role (RF-US-16, RF-US-26, RF-US-27, ADR-0047 §2). A change applies only if the role is still
 // at the version the screen opened (409 role_changed); its permissions are then replaced. The name never repeats,
-// whatever its case or accents (409 role_name_taken), and the system holds at most limits.roles roles. Nobody adds a
-// permission they do not hold (requireDelegable); a common role an Administrador-like holder has changes only with
-// that holder's permission (requireHolderRoleChange). Who acts is read
+// whatever its case or accents (409 role_name_taken), and the system holds at most limits.roles roles. Adding a
+// permission one does not hold asks for more (requireDelegable). Who acts is read
 // inside the write's transaction (currentActor).
 import type { RoleDraft } from "../shared/roleSchemas";
 import { AccessError } from "./accessError";
@@ -12,7 +11,6 @@ import { checkRolePermissions } from "./checkRolePermissions";
 import { currentActor, type CurrentActor } from "./currentActor";
 import { holdersOf } from "./holdersOf";
 import { requireDelegable } from "./requireDelegable";
-import { requireHolderRoleChange } from "./requireHolderRoleChange";
 import { roleNameKey } from "./roleNameKey";
 import { rolePermissions } from "./rolePermissions";
 import { storedRole } from "./storedRole";
@@ -104,7 +102,6 @@ const authorize = async (
 ): Promise<void> => {
   const { stored, draft } = change;
   authorizeRoleChange(setup, actor, change);
-  if (stored !== null) await requireHolderRoleChange(db, setup, { actor, roleId: stored.id });
   checkRolePermissions(setup.catalog, draft.permissions);
   const before = stored === null ? new Set<string>() : await rolePermissions(db, setup, stored.id);
   requireDelegable(

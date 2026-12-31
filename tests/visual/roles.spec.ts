@@ -114,26 +114,14 @@ test.describe("states", () => {
   });
 });
 
-// ADR-0047 §2 RF-US-32: an account with Administrador and Mostrador, without SuperAdministrador (the mocks' «mock-roles»).
-test.describe("a smaller account", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => sessionStorage.setItem("/|mock-roles", '["admin","mostrador"]'));
-    await openRoles(page);
-  });
-
-  // RF-US-32: what the account does not have shows locked, with why.
-  test("out of reach", async ({ page }) => {
-    await openRole(page, "Depósito");
-    await page.getByText("Cambiar clientes").evaluate((el) => el.scrollIntoView({ block: "center" }));
-    await shot(page, "roles-out-of-reach");
-  });
-
-  // ADR-0047 §2: a role someone with Administrador has, only to read, with why.
-  test("held by admin", async ({ page }) => {
-    await openRole(page, "Mostrador");
-    await page.getByText("Lo tiene alguien que es Administrador", { exact: false }).waitFor();
-    await shot(page, "roles-held-by-admin");
-  });
+// RF-US-32: with «Roles» and not «Dar roles», what the account does not have shows locked, with why.
+test("out of reach", async ({ page }) => {
+  const own = '["roles.manage","users.manage","sell.charge","products.view"]';
+  await page.addInitScript((list) => sessionStorage.setItem("/|mock-permissions", list), own);
+  await openRoles(page);
+  await openRole(page, "Depósito");
+  await page.getByText("Cambiar clientes").evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await shot(page, "roles-out-of-reach");
 });
 
 // One strong button at a time: with something to save, «Guardar cambios» is it and «Nuevo rol» steps back.

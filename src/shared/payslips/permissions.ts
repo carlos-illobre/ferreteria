@@ -1,8 +1,7 @@
-// Permissions of Recibos de sueldo (CU-26, RF-RS-45, RF-RS-46, RF-US-15, permisos.md). No role gets them by itself.
+// Permissions of Recibos de sueldo (CU-26, RF-RS-45, RF-RS-46, RF-US-15, permisos.md).
 import type { PermissionDeclaration } from "@modules/access/shared/types";
 
-// Only the SuperAdministrador gives them (RF-RS-45).
-const common = { group: "Recibos de sueldo", isReserved: true } as const;
+const common = { group: "Recibos de sueldo" } as const;
 
 export const permissions: PermissionDeclaration[] = [
   {

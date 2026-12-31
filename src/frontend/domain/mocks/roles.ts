@@ -1,37 +1,14 @@
 // CU-19: invented roles and who has each, shared by the mocks of Roles and Administración, so a role made in one
-// shows in the other while the page is open. Invented data (ADR-0047 §6): the first account has the two fixed roles
-// and one with the whole business; the others, smaller ones.
+// shows in the other while the page is open. Invented data (ADR-0047 §6): the first account has the two protected
+// roles and the business's; the others, smaller ones.
+import { withNeeds } from "@modules/access/shared/withNeeds";
+import { administratorPermissions, businessRoles, type FactoryRole } from "@shared/roles/factoryRoles";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import { fixedRoleTexts } from "@shared/roles/fixedRoleTexts";
 import type { Role } from "@shared/roles/types";
 
-const business = [
-  "sell.charge",
-  "products.view",
-  "products.edit",
-  "lists.view",
-  "lists.import",
-  "count.save",
-  "receive.save",
-  "orders.manage",
-  "invoices.manage",
-  "sales.view",
-  "sales.void",
-  "sales.paper",
-  "cash.manage",
-  "customers.view",
-  "customers.edit",
-  "customers.charge",
-  "expenses.manage",
-  "reports.view",
-  "anomalies.view",
-  "anomalies.resolve",
-  "feedback.manage",
-  "processes.view",
-  "processes.edit",
-  "processes.delete",
-];
+const [manager] = businessRoles as [FactoryRole, ...FactoryRole[]];
 
 // Without people: they are counted from mockUserRoles.
 export const mockRoles: Omit<Role, "people">[] = [
@@ -39,17 +16,7 @@ export const mockRoles: Omit<Role, "people">[] = [
     id: "superAdmin",
     name: "SuperAdministrador",
     description: fixedRoleTexts.superAdmin,
-    permissions: [
-      "fixed.rolesOfAdmin",
-      "fixed.giveAdmin",
-      "fixed.giveSuperAdmin",
-      "fixed.removeAccount",
-      "backups.manage",
-      "secrets.manage",
-      "anomalies.security",
-      "audit.manage",
-      "fixed.editAdmin",
-    ],
+    permissions: [...permissionCatalog.exclusive, ...administratorPermissions],
     version: 1,
     fixed: "superAdmin",
   },
@@ -57,22 +24,15 @@ export const mockRoles: Omit<Role, "people">[] = [
     id: "admin",
     name: "Administrador",
     description: fixedRoleTexts.admin,
-    permissions: [
-      "params.edit",
-      "users.manage",
-      "users.roles",
-      "users.rolesSelf",
-      "roles.manage",
-      "anomalies.errors",
-    ],
+    permissions: [...administratorPermissions],
     version: 1,
     fixed: "admin",
   },
+  // As the installation brings it.
   {
+    ...manager,
     id: "encargado",
-    name: "Encargado",
-    description: "Todo el negocio: vender, caja, mercadería, clientes y reportes.",
-    permissions: business,
+    permissions: [...withNeeds(permissionCatalog, manager.permissions)],
     version: 1,
   },
   {
@@ -127,10 +87,12 @@ const samplePermissions = (email: string): string[] | null => {
   return kept ? (JSON.parse(kept) as string[]) : null;
 };
 
-// The signed-in sample's: with the salaries, which no role of the sample has (RF-RS-45), unless a test says exactly which.
+const salaries = ["payroll.review", "payroll.manage", "payroll.issue"];
+
+// The signed-in sample's: with the salaries, which its roles do not give (RF-RS-45), unless a test says exactly which.
 export const signedInPermissions = (): string[] => {
   const email = "usuario1@ejemplo.com";
-  return samplePermissions(email) ?? [...permissionsOfRoles(email), ...permissionCatalog.reserved];
+  return samplePermissions(email) ?? [...permissionsOfRoles(email), ...salaries];
 };
 
 // ADR-0047 §2: what an account may do, the permissions of its roles.

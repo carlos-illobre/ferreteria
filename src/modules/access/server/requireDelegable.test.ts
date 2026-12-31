@@ -1,21 +1,12 @@
-// Nobody gives more than they have (SRV-2, ADR-0047 §2): saveRole adds, and giveRole gives (also to oneself), only
-// permissions the actor holds; taking away is not limited; the owner (every exclusive permission) is not limited, also
-// before confirming who acts: only what needs an exclusive permission asks for that proof (RF-US-29, RF-US-32).
+// What goes into a role (RF-US-32, ADR-0064, SRV-2): a permission one lacks, only with giving roles to others and to
+// oneself; taking away is not limited, nor is giving a role. No exclusive one goes into any, whoever asks.
 import { describe, expect, it } from "vitest";
 import type { RoleDraft } from "../shared/roleSchemas";
 import { accessTestDb, actor, addTestRole, giveDirect, inWrite, refusal } from "./accessFixtures";
 import { giveRole } from "./giveRole";
 import { rolesOfUser } from "./rolesOfUser";
 import { saveRole, type NewRoleStamp } from "./saveRole";
-import { takeRole } from "./takeRole";
 
-const owners = [
-  "fixed.giveOwner",
-  "fixed.giveBoss",
-  "fixed.rolesOfBoss",
-  "fixed.editBoss",
-  "fixed.removeAccount",
-];
 const stamp: NewRoleStamp = { id: "r-new", createdAt: "2026-12-19T13:00:00.000Z" };
 const draft = (change: Partial<RoleDraft>): RoleDraft => ({
   id: null,
@@ -25,111 +16,72 @@ const draft = (change: Partial<RoleDraft>): RoleDraft => ({
   permissions: [],
   ...change,
 });
+const manager = ["roles.manage", "people.roles", "people.rolesSelf"];
 
-const setUp = async (): Promise<Awaited<ReturnType<typeof accessTestDb>>> => {
-  const db = await accessTestDb();
-  await addTestRole(db, "cash", ["notes.view"]);
-  return db;
-};
-
-describe("saveRole: nobody adds what they lack (SRV-2, ADR-0047 §2)", () => {
-  it("SRV-2: a permission one lacks is refused, naming it; one the role had stays, and one may go", async () => {
+describe("saveRole: what may be put in a role", () => {
+  it("SRV-2: with «roles.manage» alone, a permission one lacks is refused, naming it; one the role had stays, and one may go", async () => {
     const db = await accessTestDb();
     await addTestRole(db, "cash", ["people.manage"]);
     const viewer = actor("u1", ["roles.manage", "notes.view"]);
     const change = (permissions: string[], version = 1): Promise<unknown> =>
       inWrite(db, viewer, (w) => saveRole(w, draft({ id: "cash", version, permissions }), stamp));
-    expect(await refusal(change(["people.manage", "people.roles"]))).toMatchObject({
+    expect(await refusal(change(["people.manage", "pay.view"]))).toMatchObject({
       status: 403,
       code: "not_own_permission",
-      permission: "people.roles",
+      permission: "pay.view",
     });
     await expect(change(["people.manage", "notes.view"])).resolves.toMatchObject({ version: 2 });
     await expect(change(["notes.view"], 2)).resolves.toMatchObject({ version: 3 });
-    expect(
-      await refusal(
-        inWrite(db, viewer, (w) => saveRole(w, draft({ permissions: ["people.manage"] }), stamp)),
-      ),
-    ).toMatchObject({ status: 403, code: "not_own_permission", permission: "people.manage" });
   });
 
-  it("RF-US-29 RF-US-32: the owner before confirming makes a common role with anything, without being asked to confirm", async () => {
+  it.each(["people.roles", "people.rolesSelf"])(
+    "RF-US-32: nor with «%s» and not the other: the role may be one's own, or somebody else's",
+    async (giver) => {
+      const db = await accessTestDb();
+      const half = actor("u1", ["roles.manage", giver]);
+      const make = inWrite(db, half, (w) => saveRole(w, draft({ permissions: ["pay.view"] }), stamp));
+      expect(await refusal(make)).toMatchObject({ status: 403, code: "not_own_permission" });
+    },
+  );
+
+  it("RF-US-32 RF-RS-45: with both, any permission, also a salary one, in a new role or in one's own", async () => {
     const db = await accessTestDb();
-    await giveDirect(db, "u1", ["owner"]);
-    const unconfirmed = actor("u1", ["roles.manage"]);
-    await expect(
-      inWrite(db, unconfirmed, (w) =>
-        saveRole(w, draft({ permissions: ["people.manage", "people.roles"] }), stamp),
-      ),
-    ).resolves.toMatchObject({ version: 1 });
-    expect(
-      await refusal(
-        inWrite(db, unconfirmed, (w) =>
-          saveRole(w, draft({ name: "Otro", permissions: ["fixed.giveBoss"] }), stamp),
-        ),
-      ),
-    ).toMatchObject({ status: 400 });
+    const boss = actor("u1", manager);
+    const make = (w: Parameters<typeof saveRole>[0]) =>
+      saveRole(w, draft({ permissions: ["pay.view"] }), stamp);
+    await expect(inWrite(db, boss, make)).resolves.toMatchObject({ version: 1 });
+    await giveDirect(db, "u1", ["r-new"]);
+    const more = draft({ id: "r-new", version: 1, permissions: ["pay.view", "notes.view"] });
+    await expect(inWrite(db, boss, (w) => saveRole(w, more, stamp))).resolves.toMatchObject({ version: 2 });
   });
 
-  it("RF-RS-45: a reserved permission is given only by the owner: whoever has it does not pass it on", async () => {
-    const db = await setUp();
-    const boss = actor("u1", ["roles.manage", "pay.view"]);
-    const make = inWrite(db, boss, (w) => saveRole(w, draft({ permissions: ["pay.view"] }), stamp));
-    expect(await refusal(make)).toMatchObject({
-      ...{ status: 403, code: "not_own_permission", permission: "pay.view" },
-    });
-    // It stays where it was, and it may go.
-    await addTestRole(db, "accountant", ["pay.view"]);
-    const kept = draft({ id: "accountant", version: 1, name: "Accountant", permissions: ["pay.view"] });
-    await expect(inWrite(db, boss, (w) => saveRole(w, kept, stamp))).resolves.toMatchObject({ version: 2 });
-  });
-
-  it("SRV-2: the owner (every exclusive permission) adds anything", async () => {
+  it("RF-US-17: an exclusive one goes into no role, not even the owner's own hand", async () => {
     const db = await accessTestDb();
-    const owner = actor("u1", ["roles.manage", ...owners]);
-    await expect(
-      inWrite(db, owner, (w) =>
-        saveRole(w, draft({ permissions: ["people.manage", "people.roles"] }), stamp),
-      ),
-    ).resolves.toMatchObject({ version: 1 });
+    const make = inWrite(db, actor("u1", [...manager, "fixed.giveBoss"]), (w) =>
+      saveRole(w, draft({ permissions: ["fixed.giveBoss"] }), stamp),
+    );
+    expect(await refusal(make)).toMatchObject({ status: 400, code: "exclusive_permission" });
   });
 });
 
-describe("giveRole: nobody gives more than they have (SRV-2, ADR-0047 §2)", () => {
-  it("SRV-2: a role with a permission one lacks is refused, to others and to oneself, naming it", async () => {
-    const db = await setUp();
+describe("giveRole: its own permission is all it asks for", () => {
+  it("RF-US-18 RF-US-32: a role with what one lacks is given to others and to oneself, each with its permission", async () => {
+    const db = await accessTestDb();
+    await addTestRole(db, "accountant", ["pay.view"]);
     for (const [userId, permission] of [
       ["u2", "people.roles"],
       ["u1", "people.rolesSelf"],
-    ] as const)
-      expect(
-        await refusal(inWrite(db, actor("u1", [permission]), (w) => giveRole(w, { userId, roleId: "cash" }))),
-      ).toMatchObject({ status: 403, code: "not_own_permission", permission: "notes.view" });
-    expect(await rolesOfUser(db, "u1")).not.toContain("cash");
+    ] as const) {
+      const give = inWrite(db, actor("u1", [permission]), (w) =>
+        giveRole(w, { userId, roleId: "accountant" }),
+      );
+      expect(await give).toBe(true);
+      expect(await rolesOfUser(db, userId)).toContain("accountant");
+    }
   });
 
-  it("SRV-2: taking a role away is not limited", async () => {
-    const db = await setUp();
-    await giveDirect(db, "u2", ["cash"]);
-    expect(
-      await inWrite(db, actor("u1", ["people.roles"]), (w) => takeRole(w, { userId: "u2", roleId: "cash" })),
-    ).toBe(true);
-  });
-
-  it("RF-US-29 RF-US-32: the owner before confirming gives a common role without being asked to confirm", async () => {
-    const db = await setUp();
-    await giveDirect(db, "u1", ["owner"]);
-    const unconfirmed = actor("u1", ["people.roles", "people.rolesSelf"]);
-    await expect(
-      inWrite(db, unconfirmed, (w) => giveRole(w, { userId: "u2", roleId: "cash" })),
-    ).resolves.toBe(true);
-    await expect(
-      inWrite(db, unconfirmed, (w) => giveRole(w, { userId: "u1", roleId: "cash" })),
-    ).resolves.toBe(true);
-  });
-
-  it("RF-US-29: giving a fixed role still needs its exclusive permission, which the host asks to confirm", async () => {
-    const db = await setUp();
+  it("RF-US-29: a fixed role still needs its exclusive permission, which the host asks to confirm", async () => {
+    const db = await accessTestDb();
     await giveDirect(db, "u1", ["owner"]);
     const unconfirmed = actor("u1", ["people.roles"]);
     // The host's guard turns this refusal for a permission waiting for a confirmation into confirm_needed

@@ -23,17 +23,28 @@ describe("RF-AN-04: what each person sees", () => {
   it.each([
     [["anomalies.view"], "business"],
     [[errors], "error"],
-    [["anomalies.security"], "suspicious"],
   ] as const)("RF-AN-04: with %s, the list and the count have only its kind", async (permissions, own) => {
     const { app, ...anomalies } = await world();
-    // An exclusive permission comes only with the SuperAdministrador.
-    if (own === "suspicious") await holdOnlySuperAdmin(app);
-    else await holdOnly(app, [...permissions]);
+    await holdOnly(app, [...permissions]);
     const [status, body] = await json(app, "/api/anomalies/anomalies");
     expect([status, (body as AnomaliesData).anomalies.map(({ id }) => id)]).toEqual([200, [anomalies[own]]]);
     for (const other of Object.values(anomalies).filter((id) => id !== anomalies[own]))
       expect(JSON.stringify(body)).not.toContain(other);
     expect(await openCount(app)).toEqual({ open: 1 });
+  });
+
+  it("RF-AN-04: security, only with the SuperAdministrador; an Administrador sees the business's and the administrative ones", async () => {
+    const { app, business, error, suspicious } = await world();
+    const seen = async (): Promise<string[]> => (await list(app)).map(({ id }) => id).sort();
+    await holdOnlySuperAdmin(app);
+    expect(await seen()).toEqual([business, error, suspicious].sort());
+    await app.db
+      .updateTable("user_role")
+      .set({ role_id: "admin" })
+      .where("user_id", "=", app.userId)
+      .execute();
+    expect(await seen()).toEqual([business, error].sort());
+    expect(await openCount(app)).toEqual({ open: 2 });
   });
 
   it("RF-AN-04: with every permission, all of them", async () => {

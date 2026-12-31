@@ -6,7 +6,8 @@ export const permissions: PermissionDeclaration[] = [
     id: "roles.manage",
     group: "Roles",
     name: "Roles",
-    explanation: "Crear roles; renombrar, borrar y sumar o sacar permisos a los roles que no son fijos.",
+    explanation:
+      "Crear roles; renombrar, borrar y sumar o sacar permisos a cualquiera menos Administrador y SuperAdministrador. Para sumar uno que no se tiene hacen falta también «Dar roles» y «Darse roles».",
     needs: [],
   },
   {

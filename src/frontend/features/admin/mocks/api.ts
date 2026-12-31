@@ -3,13 +3,15 @@
 import { mockConfirm } from "@lib/dev/mockConfirm";
 import { mockDelay } from "@lib/dev/mockDelay";
 import { canDo } from "@domain/Access/canDo";
+import { paramPermissionOf } from "@shared/admin/paramPermissions";
 import { paramCatalog } from "@shared/admin/paramCatalog";
 import { mockRoles, mockUserRoles } from "@domain/mocks/roles";
-import type { AdminParts, AuthorizedUser, ParamValues, PublicData } from "@shared/admin/types";
+import type { AdminParts, AuthorizedUser, ParamId, ParamValues, PublicData } from "@shared/admin/types";
 import { noticeKinds } from "@shared/notices/noticeKinds";
 import { mockAiExamples } from "./aiExamples";
 import type { PermissionNotice } from "@shared/notices/types";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
+import { isFixedRole } from "@shared/roles/protectedRoles";
 import type { RoleChoice } from "@shared/roles/types";
 import { initialShopHours, type ShopHours } from "@shared/shopHours/shopHours";
 import type { ChangedDay } from "@shared/shopHours/types";
@@ -72,21 +74,19 @@ const noticesOf = (): PermissionNotice[] => [
   ...(examples()?.notices ?? []),
 ];
 
-const paramsPart = (): AdminParts => {
+// The values this account may change (backend/admin/paramValues.ts).
+const ownValues = (): Partial<ParamValues> =>
+  Object.fromEntries(Object.entries(values).filter(([id]) => canDo(paramPermissionOf(id as ParamId))));
+
+const systemPart = (): AdminParts => {
   const aiExamples = examples()?.aiExamples;
-  return {
-    ...{
-      values: { ...values },
-      shopHours,
-      categories: [...expenseCategories],
-      publicData: { ...publicData },
-    },
-    ...(aiExamples ? { aiExamples } : {}),
-  };
+  return { publicData: { ...publicData }, ...(aiExamples ? { aiExamples } : {}) };
 };
 
 export const getAdminData = async (): Promise<AdminParts> => ({
-  ...(canDo("params.edit") ? paramsPart() : {}),
+  ...(canDo("params.business", "params.edit") ? { values: ownValues() } : {}),
+  ...(canDo("params.business") ? { shopHours, categories: [...expenseCategories] } : {}),
+  ...(canDo("params.edit") ? systemPart() : {}),
   ...(canDo("users.manage", "users.roles", "users.rolesSelf", ...exclusive)
     ? { users: authorizedUsers.map(withRoles) }
     : {}),
@@ -95,9 +95,9 @@ export const getAdminData = async (): Promise<AdminParts> => ({
 });
 
 // RF-CF-02: applies the new values to every user (simulated: the server takes a moment).
-export const saveParams = async (changed: Partial<ParamValues>): Promise<ParamValues> => {
+export const saveParams = async (changed: Partial<ParamValues>): Promise<Partial<ParamValues>> => {
   values = { ...values, ...changed };
-  return mockDelay(700, { ...values });
+  return mockDelay(700, ownValues());
 };
 
 export const savePublicData = async (changed: Partial<PublicData>): Promise<PublicData> => {
@@ -146,7 +146,7 @@ export const saveRoleSteps = async (
   onSaved: (roleId: string) => void,
 ): Promise<void> => {
   // RF-US-29: a fixed role asks to confirm who acts.
-  if (steps.some(({ roleId }) => ["admin", "superAdmin"].includes(roleId))) await mockConfirm();
+  if (steps.some(({ roleId }) => isFixedRole(roleId))) await mockConfirm();
   for (const { roleId, isGiven } of steps) {
     (isGiven ? giveRole : takeRole)(email, roleId);
     onSaved(roleId);

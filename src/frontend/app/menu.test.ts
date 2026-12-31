@@ -54,8 +54,8 @@ describe("menu", () => {
     const tabs = section?.tabs?.map(({ name, permissions }) => [name, permissions?.[0]]);
     expect(tabs).toEqual([
       ["Anomalías", "anomalies.view"],
-      ["Parámetros", "params.edit"],
-      ["Horario del local", "params.edit"],
+      ["Parámetros", "params.business"],
+      ["Horario del local", "params.business"],
       ["Usuarios", "users.manage"],
       ["Roles", "roles.manage"],
       ["Actividad", "audit.manage"],

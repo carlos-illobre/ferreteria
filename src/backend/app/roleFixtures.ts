@@ -26,7 +26,7 @@ export const addPerson = async (app: TestApp, { id, roles = [], name = null }: P
   return email;
 };
 
-// The test's user holds only the SuperAdministrador (the catalogue's exclusive permissions).
+// The test's user holds only the SuperAdministrador.
 export const holdOnlySuperAdmin = async (app: TestApp): Promise<void> => {
   await app.db.deleteFrom("user_role").where("user_id", "=", app.userId).execute();
   await app.db.insertInto("user_role").values({ user_id: app.userId, role_id: "superAdmin" }).execute();

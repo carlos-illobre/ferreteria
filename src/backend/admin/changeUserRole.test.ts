@@ -17,18 +17,6 @@ const change =
   (path: "giveRole" | "takeRole", email: string, roleId: string): Promise<Response> =>
     app.request(`/api/admin/${path}`, postJson({ email, roleId }));
 const refusal = async (response: Response): Promise<unknown> => [response.status, await response.json()];
-// What the seed's roles grant: whoever gives them must hold it all (SRV-2, ADR-0047 §2).
-const grantsOf = async (app: TestApp, roleIds: string[]): Promise<string[]> => [
-  ...new Set(
-    (
-      await app.db
-        .selectFrom("role_permission")
-        .select("permission")
-        .where("role_id", "in", roleIds)
-        .execute()
-    ).map(({ permission }) => permission),
-  ),
-];
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -38,7 +26,7 @@ describe("the roles of a person", () => {
   it("RF-US-18, RF-US-24: «Dar roles» gives and takes a common role; the person is told", async () => {
     const app = await testApp();
     const email = await addPerson(app, { id: "other" });
-    await holdOnly(app, ["users.roles", ...(await grantsOf(app, [counter, business]))]);
+    await holdOnly(app, ["users.roles"]);
     const told = toldUsers();
     expect(await (await change(app)("giveRole", email, counter)).json()).toEqual({ roles: [counter] });
     expect(await (await change(app)("giveRole", email, business)).json()).toEqual({
@@ -81,22 +69,24 @@ describe("the roles of a person", () => {
     expect(await (await change(app)("giveRole", email, "admin")).json()).toEqual({ roles: ["admin"] });
   });
 
-  it("RF-US-18: the common roles of another Administrador need «Roles de un Administrador»: 403", async () => {
+  it("RF-US-18: an Administrador gives and takes any other role of another Administrador, and of a SuperAdministrador", async () => {
     const app = await testApp();
-    const email = await addPerson(app, { id: "other", roles: ["admin"] });
+    const emails = [
+      await addPerson(app, { id: "other", roles: ["admin"] }),
+      await addPerson(app, { id: "boss", roles: ["superAdmin"] }),
+    ];
     await holdOnly(app, ["users.roles"]);
-    expect(await refusal(await change(app)("giveRole", email, counter))).toEqual([
-      403,
-      expect.objectContaining({ permission: "fixed.rolesOfAdmin" }),
-    ]);
+    for (const email of emails) {
+      expect((await change(app)("giveRole", email, counter)).status).toBe(200);
+      expect((await change(app)("takeRole", email, counter)).status).toBe(200);
+    }
   });
 
   it("RF-US-18: one's own common roles need «Darse roles», and with it alone they change", async () => {
     const app = await testApp();
-    const sells = await grantsOf(app, [counter]);
-    await holdOnly(app, ["users.roles", ...sells]);
+    await holdOnly(app, ["users.roles"]);
     expect((await change(app)("giveRole", "user@example.com", counter)).status).toBe(403);
-    await holdOnly(app, ["users.rolesSelf", ...sells]);
+    await holdOnly(app, ["users.rolesSelf"]);
     const answer = await (await change(app)("giveRole", "user@example.com", counter)).json();
     expect(answer).toEqual({ roles: expect.arrayContaining([counter]) });
   });
@@ -137,21 +127,20 @@ describe("the roles of a person", () => {
     expect(await refusal(response)).toEqual([404, expect.objectContaining({ code: "user_not_found" })]);
   });
 
-  it("SRV-2 ADR-0047 §2: «Darse roles» alone gives oneself no role with more than one has: 403", async () => {
+  it("RF-US-18 RF-US-32: «Darse roles» gives oneself a role with more than one had", async () => {
     const app = await testApp();
     await holdOnly(app, ["users.rolesSelf"]);
-    expect(await refusal(await change(app)("giveRole", "user@example.com", business))).toEqual([
-      403,
-      expect.objectContaining({ code: "not_own_permission" }),
-    ]);
     expect((await app.request("/api/reports/reports")).status).toBe(403);
+    expect((await change(app)("giveRole", "user@example.com", business)).status).toBe(200);
+    expect((await app.request("/api/reports/reports")).status).toBe(200);
   });
 
-  it("SRV-2 ADR-0047 §2: «Dar roles» gives nobody a role with more than one has; taking it away is not limited", async () => {
+  it("RF-US-29: taking Administrador from somebody asks to confirm who acts first", async () => {
     const app = await testApp();
-    const email = await addPerson(app, { id: "other", roles: [business] });
-    await holdOnly(app, ["users.roles"]);
-    expect((await change(app)("giveRole", email, counter)).status).toBe(403);
-    expect(await (await change(app)("takeRole", email, business)).json()).toEqual({ roles: [] });
+    const email = await addPerson(app, { id: "other", roles: ["admin"] });
+    expect(await refusal(await change(app)("takeRole", email, "admin"))).toEqual([
+      403,
+      expect.objectContaining({ code: "confirm_needed", permission: "fixed.giveAdmin" }),
+    ]);
   });
 });

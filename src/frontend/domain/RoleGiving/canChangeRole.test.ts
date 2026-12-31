@@ -31,10 +31,10 @@ const admin = role("admin");
 const superAdmin = role("superAdmin");
 
 describe("the roles one may give or take", () => {
-  it("RF-US-18: «Dar roles» changes the common roles of others without Administrador, never one's own", () => {
+  it("RF-US-18: «Dar roles» changes the common roles of others, also of an Administrador, never one's own", () => {
     myPermissions.value = new Set(["users.roles"]);
     expect(canChangeRole(other, mostrador)).toBe(true);
-    expect(canChangeRole(otherAdmin, mostrador)).toBe(false);
+    expect(canChangeRole(otherAdmin, mostrador)).toBe(true);
     expect(canChangeRole(you, mostrador)).toBe(false);
     expect(canChangeRole(other, admin)).toBe(false);
   });
@@ -44,12 +44,6 @@ describe("the roles one may give or take", () => {
     expect(canChangeRole(you, mostrador)).toBe(true);
     expect(canChangeRole(other, mostrador)).toBe(false);
     expect(canChangeRole(you, admin)).toBe(false);
-  });
-
-  it("RF-US-18: the common roles of someone with Administrador ask for «Roles de un Administrador»", () => {
-    myPermissions.value = new Set(["fixed.rolesOfAdmin"]);
-    expect(canChangeRole(otherAdmin, mostrador)).toBe(true);
-    expect(canChangeRole(other, mostrador)).toBe(false);
   });
 
   it("RF-US-17 RF-US-18: each fixed role asks for its own permission, also on oneself", () => {
@@ -62,29 +56,10 @@ describe("the roles one may give or take", () => {
     expect(canChangeRole(other, admin)).toBe(false);
   });
 
-  it("SRV-2 ADR-0047 §2: a role the person lacks is offered only if one holds all it grants; taking is never limited", () => {
-    const sales = role("ventas", ["sales.view", "sales.void"]);
-    const withSales = { ...other, roles: ["ventas"] };
-    myPermissions.value = new Set(["users.roles", "users.rolesSelf", "sales.view"]);
-    expect(canChangeRole(other, sales)).toBe(false);
-    expect(canChangeRole(you, sales)).toBe(false);
-    expect(canChangeRole(withSales, sales)).toBe(true);
-    myPermissions.value = new Set(["users.roles", "sales.view", "sales.void"]);
-    expect(canChangeRole(other, sales)).toBe(true);
-  });
-
-  it("SRV-2 ADR-0047 §2: the SuperAdministrador gives any role, even with what only Administrador has", () => {
-    myPermissions.value = new Set([
-      "fixed.giveAdmin",
-      "fixed.giveSuperAdmin",
-      "fixed.rolesOfAdmin",
-      "fixed.removeAccount",
-      "backups.manage",
-      "secrets.manage",
-      "anomalies.security",
-      "fixed.editAdmin",
-      "audit.manage",
-    ]);
-    expect(canChangeRole(other, role("admin", ["params.edit", "users.manage"]))).toBe(true);
+  it("RF-US-18 RF-US-32: a role with more than one has is offered all the same", () => {
+    myPermissions.value = new Set(["users.roles", "users.rolesSelf"]);
+    const salaries = role("rrhh", ["payroll.review", "payroll.manage"]);
+    expect(canChangeRole(other, salaries)).toBe(true);
+    expect(canChangeRole(you, salaries)).toBe(true);
   });
 });

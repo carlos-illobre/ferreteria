@@ -37,7 +37,19 @@ const name = ({ method, path }: FeatureRoute): string => `${method} ${path}`;
 const asking = actions.filter((route) =>
   (guardIds(route.first) ?? []).some((id) => permissionCatalog.confirm.has(id)),
 );
-const confirming = asking.filter((route) => !withoutConfirming.includes(name(route)));
+// The ones whose guard also lets in a common permission: the operation asks to confirm only for the case that needs it, and
+// its own test proves it (named here). A new one fails until it is added with its test.
+const byCase: Readonly<Record<string, string>> = {
+  "POST /api/admin/giveRole": "admin/changeUserRole.test.ts",
+  "POST /api/admin/takeRole": "admin/changeUserRole.test.ts",
+  "POST /api/admin/removeUser": "admin/removeAccountRoles.test.ts",
+  "POST /api/roles/save": "roles/fixedRoleEdits.test.ts",
+  "POST /api/anomalies/resolve": "anomalies/reviewPermissions.test.ts",
+  "POST /api/anomalies/askParser": "anomalies/reviewPermissions.test.ts",
+};
+const isByCase = (route: FeatureRoute): boolean =>
+  (guardIds(route.first) ?? []).some((id) => !permissionCatalog.confirm.has(id));
+const confirming = asking.filter((route) => !withoutConfirming.includes(name(route)) && !isByCase(route));
 const each = (list: FeatureRoute[]): (readonly [string, FeatureRoute])[] =>
   list.map((route) => [name(route), route] as const);
 
@@ -97,7 +109,8 @@ describe("security of every route", () => {
   );
 
   it("ADR-0047 §8: some action asks to confirm (the list below is not empty)", () => {
-    expect(confirming.map(name)).toContain("POST /api/admin/removeUser");
+    expect(confirming.map(name)).toContain("POST /api/secrets/save");
+    expect(asking.filter(isByCase).map(name).sort()).toEqual(Object.keys(byCase).sort());
   });
 
   it.each(each(confirming))(

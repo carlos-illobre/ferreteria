@@ -32,7 +32,6 @@ describe("buildCatalog", () => {
     expect([...buildCatalog(testDeclarations).exclusive]).toEqual([
       "fixed.giveOwner",
       "fixed.giveBoss",
-      "fixed.rolesOfBoss",
       "fixed.editBoss",
       "fixed.removeAccount",
     ]);

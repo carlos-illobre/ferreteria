@@ -166,7 +166,7 @@ const ownRoles = [
   },
   // RF-RS-45: and one that loads people and fills in what the salaries need (payslips.spec.ts only).
   { n: 20, name: "Sueldos", permissions: ["payroll.review", "payroll.manage"], token: E2E_PAYROLL_TOKEN },
-  { n: 21, name: "Contador", permissions: ["payroll.review"], token: E2E_ACCOUNTANT_TOKEN },
+  { n: 21, name: "Revisa sueldos", permissions: ["payroll.review"], token: E2E_ACCOUNTANT_TOKEN },
   {
     ...{ n: 22, name: "Emite sueldos", token: E2E_ISSUER_TOKEN, isConfirmed: true },
     // With the fixed costs too: Costos shows both tabs and, under them, the ones of Recibos de sueldo (keyboardTabs).

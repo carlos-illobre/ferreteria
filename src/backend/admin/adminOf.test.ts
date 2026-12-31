@@ -29,7 +29,8 @@ describe("Administración by parts", () => {
   });
 
   it.each([
-    [["params.edit"], ["categories", "publicData", "shopHours", "values"]],
+    [["params.business"], ["categories", "shopHours", "values"]],
+    [["params.edit"], ["publicData", "values"]],
     [["users.manage"], ["users"]],
     [["users.roles"], ["roles", "users"]],
     [["users.rolesSelf"], ["roles", "users"]],
@@ -37,9 +38,22 @@ describe("Administración by parts", () => {
       ["users.manage", "roles.manage"],
       ["roles", "users"],
     ],
-    ["superAdmin", ["roles", "users"]],
+    ["superAdmin", ["publicData", "roles", "users", "values"]],
   ] as const)("ADR-0047 §3: with %j it gets only %j", async (permissions, parts) => {
     expect(await partsFor(permissions === "superAdmin" ? permissions : [...permissions])).toEqual(parts);
+  });
+
+  it("ADR-0047 §3: of the values, only the ones each permission changes", async () => {
+    const app = await testApp();
+    const valuesWith = async (permission: PermissionId): Promise<string[]> => {
+      await holdOnly(app, [permission]);
+      const { values } = (await (await app.request("/api/admin/admin")).json()) as AdminParts;
+      return Object.keys(values ?? {});
+    };
+    expect(await valuesWith("params.edit")).toEqual(["diagramVersions"]);
+    const business = await valuesWith("params.business");
+    expect(business).toEqual(expect.arrayContaining(["pcts0", "pay4", "countDiff", "late", "costUp"]));
+    expect(business).not.toContain("diagramVersions");
   });
 
   it("ADR-0047 §9, RF-US-21: the notices by permission go to the SuperAdministrador only", async () => {

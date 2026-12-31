@@ -31,9 +31,11 @@ for (const mode of ["light", "dark"] as const) {
   });
 }
 
-// RF-US-17: the SuperAdministrador alone: the copies and the activity, without the parameters.
+// ADR-0047 §3: only the copies and the activity, without the parameters.
 test("without the parameters", async ({ page }) => {
-  await page.addInitScript(() => sessionStorage.setItem("/|mock-roles", '["superAdmin"]'));
+  await page.addInitScript(() =>
+    sessionStorage.setItem("/|mock-permissions", '["backups.manage","audit.manage"]'),
+  );
   await open(page, "/admin", { ready: "Copias de seguridad" });
   await shot(page, "admin-without-params");
 });

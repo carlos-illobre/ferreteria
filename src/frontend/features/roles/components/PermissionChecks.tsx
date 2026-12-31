@@ -1,4 +1,4 @@
-// CU-19 RF-US-15 RF-US-16 (ADR-0047 §2: nobody gives more than they have)
+// CU-19 RF-US-15 RF-US-16 RF-US-32
 import type { JSX } from "preact";
 import { canGive } from "@domain/Access/canGive";
 import { GroupHead, Notice } from "@modules/ui-kit/client/ui/index";
@@ -10,7 +10,7 @@ import styles from "./PermissionChecks.module.css";
 const Group = ({ group }: { group: OfferedGroup }): JSX.Element => {
   const store = useRoles();
   const marked = store.draft.value.permissions;
-  // What the role already has may stay, or go and come back; anything else, only if the one signed in holds it.
+  // What the role already has may stay, or go and come back; anything else, only if the one signed in may put it in a role.
   const had = store.opened.value?.permissions ?? [];
   const isOutOfReach = (id: string): boolean => !marked.includes(id) && !had.includes(id) && !canGive([id]);
   const count = group.permissions.filter(({ id }) => marked.includes(id)).length;

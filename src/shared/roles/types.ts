@@ -5,7 +5,7 @@ import type { RoleDraft } from "@modules/access/shared/roleSchemas";
 import type { AuthorizedUser } from "../admin/types";
 import type { grantAskSchema, userRoleSchema } from "./schemas";
 
-// The keys of the two roles the system brings (RF-US-17): never deleted nor renamed.
+// The keys of the two roles nobody deletes nor renames (RF-US-17); what protects them, protectedRoles.ts.
 export type FixedRoleKey = "superAdmin" | "admin";
 
 export interface Role {
@@ -16,8 +16,6 @@ export interface Role {
   permissions: string[];
   // How many people have it.
   people: number;
-  // Someone with Administrador has it: it changes only with «Roles de un Administrador» (ADR-0047 §2).
-  isHeldByAdmin?: true;
   // What the screen read: a save over a newer one is refused (RF-US-27).
   version: number;
   fixed?: FixedRoleKey;
@@ -35,7 +33,7 @@ export interface RoleChoice {
   id: string;
   name: string;
   description: string;
-  // What it grants, with what they need: it is given only by whoever holds them all (canDelegate).
+  // What it grants, with what they need.
   permissions: string[];
   fixed?: FixedRoleKey;
 }

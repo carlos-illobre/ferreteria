@@ -9,12 +9,10 @@ const setUp = async (): Promise<Awaited<ReturnType<typeof accessTestDb>>> => {
   await addTestRole(db, "writer", ["notes.edit", "notes.view"]);
   await addTestRole(db, "giver", ["people.roles"]);
   await addTestRole(db, "viewer", ["notes.view"]);
-  await addTestRole(db, "ofBoss", []);
   await giveDirect(db, "boss1", ["boss"]);
   await giveDirect(db, "giver1", ["giver"]);
   await giveDirect(db, "owner1", ["owner"]);
   await giveDirect(db, "writer1", ["writer"]);
-  // Each has what «writer» has, and may give common roles.
   await giveDirect(db, "chief1", ["giver", "writer"]);
   await giveDirect(db, "chief2", ["boss", "writer"]);
   return db;
@@ -28,7 +26,7 @@ describe("whoCanGrant", () => {
         { id: "viewer", name: "viewer" },
         { id: "writer", name: "writer" },
       ],
-      userIds: ["chief1", "chief2"],
+      userIds: ["boss1", "chief1", "chief2", "giver1", "owner1"],
     });
   });
 
@@ -36,31 +34,24 @@ describe("whoCanGrant", () => {
     const db = await setUp();
     expect(
       (await whoCanGrant(db, testSetup(), { permission: "notes.view", askerId: "chief1" })).userIds,
-    ).toEqual(["chief2"]);
+    ).toEqual(["boss1", "chief2", "giver1", "owner1"]);
   });
 
-  it("RF-US-18: to someone holding the boss role, only who has the roles of a boss gives common roles", async () => {
+  it("RF-US-28 RF-US-32: who may give roles is named also without holding what the role grants; who only has it, not", async () => {
     const db = await setUp();
-    expect(
-      (await whoCanGrant(db, testSetup(), { permission: "notes.view", askerId: "boss1" })).userIds,
-    ).toEqual(["owner1"]);
-  });
-
-  it("RF-US-28 RF-US-32: who may give roles but lacks something the role grants is not named: they would be refused", async () => {
-    const db = await setUp();
-    await giveDirect(db, "viewer1", ["giver", "viewer"]);
     const ask = async (askerId: string): Promise<string[]> =>
       (await whoCanGrant(db, testSetup(), { permission: "notes.view", askerId })).userIds;
-    // «viewer1» gives «viewer», which also has it, though not «writer».
-    expect(await ask("u9")).toEqual(["chief1", "chief2", "viewer1"]);
-    for (const refused of ["boss1", "giver1", "writer1", "owner1"])
-      expect(await ask("u9")).not.toContain(refused);
+    expect(await ask("u9")).toEqual(["boss1", "chief1", "chief2", "giver1", "owner1"]);
+    expect(await ask("boss1")).toEqual(["chief1", "chief2", "giver1", "owner1"]);
   });
 
   it("RF-US-28: a permission of a fixed role: that role, and who holds its give permission", async () => {
     const db = await setUp();
     expect(await whoCanGrant(db, testSetup(), { permission: "people.manage", askerId: "u9" })).toEqual({
-      roles: [{ id: "boss", name: "Boss" }],
+      roles: [
+        { id: "owner", name: "Owner" },
+        { id: "boss", name: "Boss" },
+      ],
       userIds: ["owner1"],
     });
     expect(await whoCanGrant(db, testSetup(), { permission: "fixed.giveBoss", askerId: "u9" })).toEqual({

@@ -257,14 +257,15 @@
 
 ### P-16 Parámetros
 - **Muestra:** en una sola tarjeta, una sección por módulo (Precios, Ventas, Stock, Compras, Avisos, Costos fijos,
-  Procesos y Datos públicos) con cada valor, y su inicial cuando es otro; al costado (en el celular, abajo), una tarjeta
+  Procesos y Datos públicos) con cada valor, y su inicial cuando es otro (las dos últimas con «Parámetros del sistema»; las demás, con
+  «Parámetros del negocio»); al costado (en el celular, abajo), una tarjeta
   con Copias de seguridad y Actividad. Cada parte, solo con su permiso: con solo los del SuperAdministrador, nada más que
   esa tarjeta.
 - **Acciones:** cambiar parámetros y guardarlos o descartarlos todos juntos, desde una barra siempre a la vista. Con algo
   inválido, «Guardar cambios» no guarda: dice qué valor es y en qué sección, y lleva a él (RF-GE-14). Irse con cambios
   sin guardar pregunta antes (RF-GE-13). Si una parte no se pudo guardar, el aviso dice cuál («Quedó sin guardar: los
   datos públicos. Lo demás se guardó.»).
-- **Fotos para la prueba de IA** (RF-GE-10, solo con `params.edit`, cuando están guardadas): su aviso («Ya
+- **Fotos para la prueba de IA** (RF-GE-10, solo con «Parámetros del sistema», cuando están guardadas): su aviso («Ya
   están las fotos para la prueba de IA…») y una tarjeta arriba de las copias (sin las copias, y en el celular siempre,
   arriba de los parámetros) con cuántas hay de cada clase y «Revisar las fotos», que abre el panel con las 20, por
   clase, cada una con su foto y lo que se cargó.
@@ -282,7 +283,7 @@
   cómo se escribe. Remite a «Claves de servicios», donde van las claves y el proyecto de GitHub de los pedidos.
 
 ### P-16b Horario del local
-- **Muestra** (con «Parámetros», RF-CF-04): cada día, si abre y de qué hora a qué hora, y el horario inicial.
+- **Muestra** (con «Parámetros del negocio», RF-CF-04): cada día, si abre y de qué hora a qué hora, y el horario inicial.
 - **Acciones:** abrir o cerrar un día · correr una hora de a media hora · «Volver a» el inicial · guardar o descartar,
   con su propia barra. Un día que cierra antes de abrir no se guarda y lo dice. Se guardan solo los días
   que cambiaron.
@@ -295,11 +296,11 @@
   con su permiso (los fijos, con los exclusivos); en el renglón propio, SuperAdministrador no se desmarca (RF-US-20).
 
 ### P-20 Roles
-- **Muestra:** los roles, con su descripción y cuántas personas tiene cada uno; primero los dos fijos: SuperAdministrador,
+- **Muestra:** los roles, con su descripción y cuántas personas tiene cada uno; primero los dos protegidos: SuperAdministrador,
   sin acciones, y Administrador, que se cambia solo con «Cambiar el rol Administrador». Al abrir un rol, su nombre, «Quiénes lo tienen» (dirección y última vez que entró) y los permisos agrupados por pantalla, cada uno con su
   explicación ([permisos.md](../requerimientos/permisos.md)).
 - **Acciones:** nuevo rol · cambiar el nombre o la descripción · marcar o desmarcar permisos (al marcar uno se marcan los que
-  necesita; esos quedan fijos con «Lo necesita «…»») · borrar (con aviso si alguien lo tiene, RF-US-25) ·
+  necesita; esos quedan fijos con «Lo necesita «…»») · borrar (dice quién lo pierde y qué deja de poder hacer, RF-US-25) ·
   dárselo a alguien o quitárselo, con pregunta antes de quitar (RF-US-36).
 - **Estados:** solo los roles fijos (invita a crear el primer rol) · nombre repetido o vacío · rol fijo (sin
   acciones, o solo los permisos del Administrador) · rol sin permisos · rol que nadie tiene · cambios sin guardar (no se da ni se quita) · máximo
@@ -424,7 +425,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-26, RF-US-27 | P-20, P-16c | Límites; «Alguien cambió este rol mientras lo editabas…» |
 | RF-US-29 | P-16c, P-20 | «Para este cambio confirmá que sos vos.»: la huella en el celular; en la compu, un código para el celular: esperando, aprobado, rechazado, otra cuenta, vencido y sin huella |
 | RF-US-30 | Sin pantalla | El ancla `OWNER_EMAIL` vuelve a ser SuperAdministrador al arrancar; no se muestra en ninguna pantalla |
-| RF-US-32 | P-20, P-16c | Roles y la hoja de roles ofrecen solo los permisos y los roles que la persona tiene |
+| RF-US-32 | P-20, P-16c | Roles dice por qué un permiso no se puede marcar; la hoja de roles ofrece los que la persona puede dar |
 | RF-US-33 | P-01 | «Registrar la huella» justo después de entrar con Google |
 | RF-US-34 | P-16c | «@gmail.com» ya puesto en el campo; «Se va a autorizar a…» y «¿Quisiste decir…?» debajo |
 | RF-US-35 | P-16c | «¿Quitar el acceso?», con la dirección entera, «Volver» y «Quitar el acceso» |
@@ -491,7 +492,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-RE-04 | Sin pantalla | Montos nominales |
 | RF-AN-01 a RF-AN-03 | P-15, P-16 | Lista con filtros por tipo y fecha; revisar con comentario; umbrales en Avisos |
 | RF-AN-04 a RF-AN-07 | P-15, P-14 | Cada uno ve sus tipos; «12 veces · la última…»; revisar con confirmación; sin «Marcar revisada» si solo la ve |
-| RF-GE-10 | P-16 | «Fotos para la prueba de IA» con `params.edit` y su aviso |
+| RF-GE-10 | P-16 | «Fotos para la prueba de IA» con «Parámetros del sistema» y su aviso |
 | RF-CF-01 | P-17 | Animaciones y colores, por usuario |
 | RF-TE-03 a RF-TE-19 | Todas, en la computadora | La marca de las flechas; las letras del menú con Alt + 0; «Otras cosas» con Alt + . |
 | RF-TE-44 | Todas, en la computadora | El cursor en la caja principal al abrir la pantalla, si tiene |

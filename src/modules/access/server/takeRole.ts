@@ -8,7 +8,6 @@ import { currentActor } from "./currentActor";
 import type { UserRole } from "./giveRole";
 import { givingPermission } from "./givingPermission";
 import { requirePermission } from "./requirePermission";
-import { rolesOfUser } from "./rolesOfUser";
 import { storedRole } from "./storedRole";
 
 export const takeRole = async (write: AccessWrite, { userId, roleId }: UserRole): Promise<boolean> => {
@@ -21,8 +20,7 @@ export const takeRole = async (write: AccessWrite, { userId, roleId }: UserRole)
       code: "own_super_admin",
       message: "Nobody takes this role away from themselves.",
     });
-  const isForHolder = (await rolesOfUser(db, userId)).includes(setup.rules.giveRolesOfHolder.roleId);
-  requirePermission(setup, actor, givingPermission(setup, { roleId, isSelf, isForHolder }));
+  requirePermission(setup, actor, givingPermission(setup, { roleId, isSelf }));
   const { numDeletedRows } = await db
     .deleteFrom("user_role")
     .where("user_id", "=", userId)

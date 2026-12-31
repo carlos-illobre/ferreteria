@@ -8,8 +8,10 @@ import { isSameDay } from "./isSameDay";
 import type { ParamChanges } from "./paramChanges";
 import { paramText } from "./paramText";
 
-export const showValues = (store: Admin, inUse: ParamValues, sent?: ParamChanges): void => {
+export const showValues = (store: Admin, answer: Partial<ParamValues>, sent?: ParamChanges): void => {
   const { typed, saved, cells } = store;
+  // Only the ones this person may change come.
+  const inUse = { ...saved.value, ...answer };
   const texts: Record<ParamId, string> = { ...typed.value };
   for (const cell of cells) {
     const untouched = sent?.texts[cell.id] ?? paramText(cell, saved.value[cell.id]);

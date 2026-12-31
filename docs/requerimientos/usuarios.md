@@ -20,8 +20,8 @@
   hay que escanear de nuevo. Abrir el enlace sin poner la huella (una vista previa) no gasta el código. La laptop
   también ofrece "Continuar con Google". Referencia funcional:
   [`../ux/referencias/login-laptop.webp`](../ux/referencias/login-laptop.webp).
-- **RF-US-03** `[SI]` Lo que cada usuario puede ver y hacer lo deciden sus **roles** (RF-US-15 a RF-US-30, RF-US-32 y
-  RF-US-33).
+- **RF-US-03** `[SI]` Lo que cada usuario puede ver y hacer lo deciden sus **roles** (RF-US-15 a RF-US-30, RF-US-32,
+  RF-US-33 y RF-US-37).
 - **RF-US-04** `[SI]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas.
 - **RF-US-05** `[SI]` En la laptop la sesión queda abierta **hasta que se cierra Chrome**, como mucho
   7 días, y en el MVP **no se bloquea** por inactividad. Al volver a abrir Chrome se entra otra vez con el QR.
@@ -90,28 +90,25 @@
   `[OK]` **Permisos que se necesitan:** al marcar un permiso se marcan también los que necesita. Un permiso que
   necesita otro permiso marcado no se puede desmarcar: queda marcado, con «Lo necesita «…»», hasta desmarcar el
   que lo necesita.
-- **RF-US-17** `[SI]` **Dos roles fijos.** El sistema trae dos roles, que no se borran ni se renombran:
-  - **SuperAdministrador:** tiene solo lo mínimo para arrancar y nadie lo puede cambiar. Sus permisos son los
-    **exclusivos** del catálogo ([permisos.md](permisos.md)): dar o quitar Administrador, dar o quitar
-    SuperAdministrador, cambiar los roles comunes de alguien que tiene Administrador, cambiar los permisos del rol
-    Administrador y quitar cuentas que tienen un rol fijo. Ningún
-    otro rol puede tener un permiso exclusivo. No incluye las pantallas del negocio ni Administración.
-  - **Administrador:** administra el sistema. Empieza con «Parámetros», «Autorizar correos», «Roles», «Dar roles» y
-    «Darse roles»: Administración entera, y crear, cambiar, borrar y dar los roles que no son fijos; y con «Errores de
-    la aplicación» (RF-AN-04). No incluye los
-    permisos del negocio (vender, caja, reportes…). Empieza con «Darse roles» para que en un negocio de una sola
-    persona la cuenta de la instalación pueda armarse un rol para vender y dárselo; el SuperAdministrador se lo
-    puede sacar al rol Administrador, y entonces un Administrador mantiene el sistema sin darse acceso al negocio. Sus permisos solo los cambia quien tiene «Cambiar el rol
-    Administrador», y nunca puede tener un permiso exclusivo.
+- **RF-US-17** `[SI]` **Dos roles protegidos,** que no se borran ni se renombran:
+  - **SuperAdministrador:** todo lo que hace un Administrador y, además, el sistema por dentro: las claves de servicios, el
+    Drive, el Gmail del negocio, las copias, la actividad y los números de seguridad. Tiene los permisos **exclusivos** del
+    catálogo ([permisos.md](permisos.md)), que ningún otro rol puede tener. Nadie lo puede cambiar.
+  - **Administrador:** las cuentas, los roles, las anomalías del negocio y las administrativas, las sugerencias y los
+    parámetros del sistema. No vende, no lleva la caja ni ve sueldos: para eso se le da otro rol (los permisos se suman).
+    Sus permisos solo los cambia quien tiene «Cambiar el rol Administrador».
+- **RF-US-37** `[SI]` **Roles de fábrica.** La instalación trae además **Encargado, Gerente, Contador y RRHH**, con los permisos
+  de la columna «De fábrica» de [permisos.md](permisos.md). Son roles como cualquiera: quien administra los cambia, los
+  renombra o los borra, y uno borrado no vuelve. En una instalación que ya andaba, nadie pierde nada de lo que podía hacer,
+  los roles armados quedan como estaban, y uno de fábrica cuyo nombre ya se usa no se crea.
 - **RF-US-18** `[SI]` **Varios roles por persona.** Una persona puede tener ninguno, uno o varios roles, y puede
-  hacer todo lo que permita cualquiera de ellos. Los roles de cada persona se dan y se quitan en la lista de
-  correos de Administración o desde el rol, en Roles (RF-US-36), cada caso con su permiso:
-  - los roles comunes (no fijos) de otra persona que no tiene Administrador: «Dar roles»;
-  - los roles comunes propios: «Darse roles», un permiso común que puede tener cualquier rol;
-  - los roles comunes de otra persona que tiene Administrador: «Roles de un Administrador», exclusivo; así un
-    Administrador no cambia los roles de otro;
-  - cada rol fijo: su propio permiso exclusivo.
-- **RF-US-19** `[SI]` **El permiso manda, no el rol.** Cada acción de cada pantalla la puede hacer cualquiera que
+  hacer todo lo que permita cualquiera de ellos: los permisos se suman, nunca se restan. Los roles de cada persona se dan y
+  se quitan en la lista de correos de Administración o desde el rol, en Roles (RF-US-36), cada caso con su permiso:
+  - cualquier rol a otra persona, también a otro Administrador: «Dar roles»;
+  - cualquier rol a uno mismo: «Darse roles»;
+  - Administrador y SuperAdministrador: cada uno, su propio permiso exclusivo, también sobre uno mismo.
+- **RF-US-19** `[SI]` **El permiso manda, no el rol.** Nada en la aplicación pregunta «¿es Administrador?», solo «¿tiene este
+  permiso?» ([ADR-0064](../adr/0064-el-permiso-es-la-unidad.md)). Cada acción de cada pantalla la puede hacer cualquiera que
   tenga un rol con el permiso de esa acción. Las reglas de roles son permisos, salvo las de RF-US-20. El sistema lo
   verifica siempre: lo que alguien no tiene permiso de ver no le llega a su dispositivo, aunque no se muestre; tampoco sus
   archivos (fotos leídas, capturas de Sugerencias, planillas), que piden el permiso de la pantalla que los muestra.
@@ -144,9 +141,10 @@
   se actualizan solas (el menú y los botones cambian sin volver a entrar, y lo que ya no puede ver sale de la
   pantalla). Lo mismo al darle un permiso. Su dispositivo borra lo que guardaba y ya no puede ver (la copia del
   catálogo, con costos y stock; la venta en curso sin «Vender»).
-- **RF-US-25** `[OK]` **Avisos antes de perder permisos.** Borrar un rol que tienen personas avisa cuántas lo
-  tienen («2 personas tienen este rol: lo pierden.»); al borrarlo, lo pierden. Quitar un correo le quita sus roles:
-  si se lo vuelve a autorizar, entra sin roles.
+- **RF-US-25** `[SI]` **Avisos antes de perder permisos.** Borrar un rol que tienen personas dice antes cuántas son
+  («2 personas tienen este rol: lo pierden.»), quién es cada una y qué permisos pierde, los que ningún otro rol suyo le da. Si
+  alguien lo recibió mientras tanto, no se borra y se avisa. Quitar un correo le quita sus roles: si se lo vuelve a autorizar,
+  entra sin roles.
 - **RF-US-26** `[OK]` **Límites.** Como mucho 100 roles en el sistema y 50 roles por persona; el nombre de un rol,
   hasta 40 letras, y su descripción, hasta 200. Al llegar a un límite, la pantalla lo dice («Llegaste al máximo de
   100 roles: borrá uno que no se use.») y no deja seguir.
@@ -160,7 +158,7 @@
   Gerencia. Te lo pueden dar: Ana Pérez, Juan Gómez.». El nombre es el de su cuenta de Google; quien todavía no
   entró nunca no aparece. A la cuenta sin roles le nombra quiénes pueden darle un rol.
 - **RF-US-29** `[SI]` **Confirmar antes de los cambios de poder.** Todo lo que pide un permiso exclusivo (dar o
-  quitar Administrador o SuperAdministrador, cambiar los roles de un Administrador, cambiar el rol Administrador y
+  quitar Administrador o SuperAdministrador, cambiar el rol Administrador y
   quitar la cuenta de alguien con un rol fijo, [permisos.md](permisos.md)) pide confirmar justo antes, **siempre con la huella de su celular**:
   - **En el celular**, la huella otra vez.
   - **En la compu**, la pantalla muestra un código QR; la persona lo lee con cualquier cámara de su celular
@@ -182,12 +180,10 @@
     se lo devuelve; después, desde la aplicación, se le quitan los roles y la cuenta a la robada.
   - **Si roban la cuenta del ancla:** desde su terminal, el responsable quita la cuenta robada con sus roles,
     sesiones y huellas, cambia `OWNER_EMAIL` por otra cuenta de Google suya y reinicia. Privacidad no cambia.
-- **RF-US-32** `[SI]` **Nadie da más permisos de los que tiene.** Solo se le suma a un rol un permiso que uno
-  mismo tiene, y solo se da un rol (a otra persona o a uno mismo) si uno tiene todos sus permisos. Sacar permisos y
-  quitar roles no tiene ese límite. El SuperAdministrador no tiene el límite, y por eso no se le pide confirmar
-  (RF-US-29) para armar, cambiar o dar un rol común: lo que da no le suma ningún poder que no tenga. Un rol común que tiene alguien con
-  Administrador solo lo cambia (también para sacarle permisos) o lo borra quien puede cambiar los roles de un
-  Administrador. Roles y Administración ofrecen solo lo que la persona puede dar.
+- **RF-US-32** `[SI]` **Quien administra da cualquier rol,** a otra persona o a sí mismo, también con permisos que no tiene,
+  menos Administrador y SuperAdministrador, que no los da, ni los cambia, ni los borra. `[OK]` Poner en un rol un permiso que uno no
+  tiene pide «Roles», «Dar roles» y «Darse roles» juntos; con «Roles» solo, se arman roles con lo que uno tiene. Roles
+  muestra lo que no se puede marcar, con el motivo.
 - **RF-US-33** `[SI]` **Una huella nueva pide prueba reciente.** Registrar una huella se puede justo después de
   entrar con Google o de hacer entrar una compu con la huella (en los 10 minutos siguientes), o con la confirmación de RF-US-29 hecha. Así, con una sesión
   robada no se registra una huella para confirmar cambios de poder. Si pasaron los 10 minutos, el celular pide entrar

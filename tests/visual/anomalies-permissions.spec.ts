@@ -12,7 +12,7 @@ const startWith = (page: Page, key: "mock-roles" | "mock-permissions", list: str
   ] as const);
 
 for (const mode of ["light", "dark"] as const) {
-  // Only the exclusive kinds, each reviewed confirming who acts (RF-US-29).
+  // Everything an Administrador sees, and the exclusive kinds, reviewed confirming who acts (RF-US-29).
   test(`only SuperAdministrador, ${mode}`, async ({ page }) => {
     await startWith(page, "mock-roles", ["superAdmin"]);
     await open(page, "/anomalies", { mode, ready: "Pedido que la pantalla no ofrece" });

@@ -1,5 +1,5 @@
 // The module's tests on their own (ADR-0047 §1): an in-memory SQLite database with only the module's migrations,
-// and an invented host (a notes app) with its catalogue, its fixed roles «owner» (exclusive-only, like a
+// and an invented host (a notes app) with its catalogue, its fixed roles «owner» (alwaysGrants, like a
 // SuperAdministrador) and «boss» (like an Administrador), and its rules.
 import Sqlite from "better-sqlite3";
 import { Kysely, SqliteDialect, sql } from "kysely";
@@ -29,17 +29,19 @@ export const testDeclarations: PermissionDeclaration[] = [
   declare("notes.view"),
   declare("notes.edit", ["notes.view"]),
   declare("notes.publish", ["notes.edit"]),
-  { ...declare("pay.view"), isReserved: true },
+  declare("pay.view"),
   declare("people.manage"),
   declare("people.roles"),
   declare("people.rolesSelf"),
   declare("roles.manage"),
   declare("fixed.giveOwner", [], true),
   declare("fixed.giveBoss", [], true),
-  declare("fixed.rolesOfBoss", [], true),
   declare("fixed.editBoss", [], true),
   declare("fixed.removeAccount", [], true),
 ];
+
+// What the boss starts with, and the owner always has too.
+const bossPermissions = ["people.manage", "roles.manage", "people.roles", "people.rolesSelf"];
 
 export const testSetup = (declarations = testDeclarations): AccessSetup => ({
   catalog: buildCatalog(declarations),
@@ -49,7 +51,7 @@ export const testSetup = (declarations = testDeclarations): AccessSetup => ({
       name: "Owner",
       givePermission: "fixed.giveOwner",
       editPermission: null,
-      isExclusiveOnly: true,
+      alwaysGrants: bossPermissions,
       cannotRemoveFromSelf: true,
       initialPermissions: [],
     },
@@ -58,15 +60,14 @@ export const testSetup = (declarations = testDeclarations): AccessSetup => ({
       name: "Boss",
       givePermission: "fixed.giveBoss",
       editPermission: "fixed.editBoss",
-      isExclusiveOnly: false,
+      alwaysGrants: null,
       cannotRemoveFromSelf: false,
-      initialPermissions: ["people.manage", "roles.manage", "people.roles", "people.rolesSelf"],
+      initialPermissions: bossPermissions,
     },
   ],
   rules: {
     manageRoles: "roles.manage",
     giveOwnRoles: "people.rolesSelf",
-    giveRolesOfHolder: { roleId: "boss", permission: "fixed.rolesOfBoss" },
     giveRoles: "people.roles",
     removeAccount: "people.manage",
     removeFixedAccount: "fixed.removeAccount",
@@ -99,7 +100,7 @@ export const actor = (userId: string, permissions: string[]): Actor => ({
 });
 
 // Makes the database say what the actor holds, as the host's guard read it (the module reads who acts again): their
-// common permissions in a role of their own («as-<user>», replaced on each call), and the exclusive-only «owner» if
+// common permissions in a role of their own («as-<user>», replaced on each call), and «owner» if
 // any is exclusive.
 export const holdAsActor = async (
   db: Kysely<AccessTables>,

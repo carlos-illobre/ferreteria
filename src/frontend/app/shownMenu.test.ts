@@ -40,11 +40,11 @@ describe("shownMenu", () => {
   const parts = ["anomalies", "admin", "shop-hours", "users", "roles", "audit", "secrets"];
 
   it.each([
-    ["params.edit", ["admin", "shop-hours"]],
+    ["params.business", ["admin", "shop-hours"]],
+    ["params.edit", ["admin"]],
     ["users.manage", ["users"]],
     ["users.roles", ["users"]],
     ["users.rolesSelf", ["users"]],
-    ["fixed.rolesOfAdmin", ["users"]],
     ["fixed.giveAdmin", ["users"]],
     ["fixed.giveSuperAdmin", ["users"]],
     ["fixed.removeAccount", ["users"]],

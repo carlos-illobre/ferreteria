@@ -5,14 +5,8 @@ import { giveRole } from "./giveRole";
 import { rolesOfUser } from "./rolesOfUser";
 import { takeRole } from "./takeRole";
 
-// The exclusive-only «owner» acting: every exclusive permission.
-const owners = [
-  "fixed.giveOwner",
-  "fixed.giveBoss",
-  "fixed.rolesOfBoss",
-  "fixed.editBoss",
-  "fixed.removeAccount",
-];
+// The «owner» acting: every exclusive permission.
+const owners = ["fixed.giveOwner", "fixed.giveBoss", "fixed.editBoss", "fixed.removeAccount"];
 
 const setUp = async (): Promise<Awaited<ReturnType<typeof accessTestDb>>> => {
   const db = await accessTestDb();
@@ -25,18 +19,12 @@ describe("giveRole and takeRole: who may", () => {
   it.each([
     { what: "a common role to someone else", userId: "u2", roleId: "cash", permission: "people.roles" },
     { what: "a common role to oneself", userId: "u1", roleId: "cash", permission: "people.rolesSelf" },
-    { what: "a common role to a boss", userId: "boss1", roleId: "cash", permission: "fixed.rolesOfBoss" },
+    { what: "a common role to a boss", userId: "boss1", roleId: "cash", permission: "people.roles" },
     { what: "the boss role, also to oneself", userId: "u1", roleId: "boss", permission: "fixed.giveBoss" },
     { what: "the owner role to someone else", userId: "u2", roleId: "owner", permission: "fixed.giveOwner" },
   ])("RF-US-18: $what asks for its own permission", async ({ userId, roleId, permission }) => {
     const db = await setUp();
-    const others = [
-      "people.roles",
-      "people.rolesSelf",
-      "fixed.rolesOfBoss",
-      "fixed.giveBoss",
-      "fixed.giveOwner",
-    ];
+    const others = ["people.roles", "people.rolesSelf", "fixed.giveBoss", "fixed.giveOwner"];
     const without = actor(
       "u1",
       others.filter((id) => id !== permission),
@@ -47,8 +35,8 @@ describe("giveRole and takeRole: who may", () => {
         code: "no_permission",
         permission,
       });
-    // Giving a role also asks for holding what it grants (SRV-2): the fixed ones, only the owner.
-    const allowed = actor("u1", roleId === "cash" ? [permission, "notes.view"] : owners);
+    // ADR-0064: with it, and nothing of what the role grants.
+    const allowed = actor("u1", roleId === "cash" ? [permission] : owners);
     expect(await inWrite(db, allowed, (w) => giveRole(w, { userId, roleId }))).toBe(true);
     expect(await rolesOfUser(db, userId)).toContain(roleId);
     expect(await inWrite(db, allowed, (w) => takeRole(w, { userId, roleId }))).toBe(true);
@@ -81,7 +69,7 @@ describe("giveRole and takeRole: who may", () => {
 });
 
 describe("giveRole and takeRole: what they do", () => {
-  const giver = actor("u1", ["people.roles", "notes.view"]);
+  const giver = actor("u1", ["people.roles"]);
 
   it("RF-US-27: one role per call and idempotent: doing it twice changes nothing the second time", async () => {
     const db = await setUp();

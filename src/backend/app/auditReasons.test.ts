@@ -36,7 +36,7 @@ describe("audit: why", () => {
     await holdOnly(test, ["params.edit"]);
     const role = await onlyRoleOf(test);
     expect(await reasonsAfter(test, "save")).toEqual([
-      { permission: "params.edit", name: "Parámetros", grantedBy: [role], confirmation: null },
+      { permission: "params.edit", name: "Parámetros del sistema", grantedBy: [role], confirmation: null },
     ]);
   });
 

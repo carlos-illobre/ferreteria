@@ -237,9 +237,10 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 
 ## Quién lo ve y cómo se cuida
 
-- **RF-RS-45** `[SI]` **Ve los sueldos solo quien el responsable elija.** `[OK]` Son tres permisos propios que ningún rol
-  trae de fábrica, tampoco Administrador; los da solo el SuperAdministrador: quien los tiene no los puede pasar. Se ven en
-  Roles cuando la sección está en el menú. Cargar a alguien con su correo, o cambiarle el CUIL a quien tiene uno, también pide
+- **RF-RS-45** `[SI]` **Los sueldos los ve solo quien tiene un rol con sus permisos.** Son tres permisos propios. De
+  fábrica los traen RRHH (los tres) y Contador (ver y aprobar); Administrador y SuperAdministrador, no. Quien administra puede dar
+  esos roles, también a sí mismo (RF-US-32). Sin ellos, nada de sueldos llega por ningún lado: ni sus pantallas, ni sus
+  anomalías o cuántas hay, ni un importe en Actividad. Cargar a alguien con su correo, o cambiarle el CUIL a quien tiene uno, también pide
   «Emitir recibos de sueldo» y confirmar: decide a dónde llega un recibo. En preproducción no hay datos de sueldos (RF-CF-23).
 
   | Id | Nombre | Qué deja hacer | Necesita |
@@ -248,7 +249,6 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   | `payroll.manage` | Recibos de sueldo | Cargar comercios y empleados y preparar los recibos y marcarlos firmados. | `payroll.review` |
   | `payroll.issue` | Emitir recibos de sueldo | Emitir, mandar y anular recibos, cambiar el correo de un empleado y vincular su celular. | `payroll.manage` |
 
-  El rol «Contador» es un rol común con «Revisar sueldos».
 - **RF-RS-46** `[OK]` **Lo que deja hacer «Emitir recibos de sueldo» pide confirmar con la huella** (RF-US-29). Ver, preparar,
   corregir y aprobar no.
 - **RF-RS-47** `[SI]` **Los importes empiezan ocultos** cada vez que se abre la sección; el ojo de la cabecera los

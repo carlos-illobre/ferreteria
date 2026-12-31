@@ -6,13 +6,7 @@ import { accessTestDb, actor, giveDirect, refusal, testSetup } from "./accessFix
 import { saveRole } from "./saveRole";
 import { takeRole } from "./takeRole";
 
-const owners = [
-  "fixed.giveOwner",
-  "fixed.giveBoss",
-  "fixed.rolesOfBoss",
-  "fixed.editBoss",
-  "fixed.removeAccount",
-];
+const owners = ["fixed.giveOwner", "fixed.giveBoss", "fixed.editBoss", "fixed.removeAccount"];
 const draft = (permissions: string[]): RoleDraft => ({
   id: null,
   version: 0,
