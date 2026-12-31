@@ -18,6 +18,11 @@ const UsersHelp = (): JSX.Element => (
       Cada persona hace <b>lo que permiten sus roles</b>. Para cambiarlos, tocá la <b>llave</b> de su renglón.
       Un correo nuevo entra sin roles.
     </p>
+    {canDo("users.access") && (
+      <p>
+        Para ver <b>qué puede hacer</b> y qué no, tocá a la persona.
+      </p>
+    )}
     <p>
       Para quitar a alguien, tocá <b>Quitar el acceso</b> en su renglón: se le cierran las sesiones.
     </p>
@@ -58,14 +63,17 @@ export const AllCan = (): JSX.Element => {
   return (
     <div class={styles.allCan}>
       <Icon name="users" />
-      {canDo(...rolesPermissions.map(({ id }) => id)) ? (
-        <span>
-          Cada persona hace lo que permiten sus roles. Los roles se arman en{" "}
-          <LinkButton onClick={() => navigate("/roles")}>Roles</LinkButton>.
-        </span>
-      ) : (
-        <span>Cada persona hace lo que permiten sus roles.</span>
-      )}
+      <span>
+        {canDo(...rolesPermissions.map(({ id }) => id)) ? (
+          <>
+            Cada persona hace lo que permiten sus roles. Los roles se arman en{" "}
+            <LinkButton onClick={() => navigate("/roles")}>Roles</LinkButton>.
+          </>
+        ) : (
+          "Cada persona hace lo que permiten sus roles."
+        )}
+        {canDo("users.access") && " Tocá a una persona para ver qué puede hacer y qué no."}
+      </span>
     </div>
   );
 };

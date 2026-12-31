@@ -16,6 +16,7 @@ import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import type { RoleChoice } from "@shared/roles/types";
 import { initialShopHours, type ShopHours } from "@shared/shopHours/shopHours";
 import type { ChangedDay } from "@shared/shopHours/types";
+import type { UserAccess } from "@shared/userAccess/types";
 import { auditKeepingNotices } from "./auditKeepingMocks";
 import { authorizedUsers } from "@domain/mocks/authorizedUsers";
 
@@ -95,6 +96,22 @@ export const getAdminData = async (): Promise<AdminParts> => ({
   ...(canDo("users.roles", "users.rolesSelf", "roles.manage", ...exclusive) ? { roles: roleChoices() } : {}),
   ...(noticesOf().length ? { notices: noticesOf() } : {}),
 });
+
+// CU-19 RF-US-38: from the roles as they are now, as the server answers.
+export const getUserAccess = async (email: string): Promise<UserAccess> => {
+  const held = roleChoices().filter(({ id }) => mockUserRoles[email]?.includes(id));
+  return {
+    name: email === "usuario2@ejemplo.com" ? "Usuario de prueba 2" : null,
+    roles: held.map(({ id, name }) => ({ id, name })),
+    can: permissionCatalog.permissions.flatMap(({ id }) => {
+      const roleIds = held.filter(({ permissions }) => permissions.includes(id)).map((role) => role.id);
+      return roleIds.length ? [{ id, roleIds }] : [];
+    }),
+  };
+};
+
+// Nobody else changes anything here.
+export const listenUserAccessChanged: (listener: () => void) => () => void = () => () => undefined;
 
 // RF-CF-02: applies the new values to every user (simulated: the server takes a moment).
 export const saveParams = async (changed: Partial<ParamValues>): Promise<Partial<ParamValues>> => {

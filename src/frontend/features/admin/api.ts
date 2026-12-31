@@ -1,14 +1,24 @@
 // CU-02 RF-CF-02..04 (with the shop's hours), RF-CF-16, CU-01 RF-US-01 RF-US-11, CU-19 RF-US-18: Administración against the backend (ADR-0028); mocks/api.ts has the
 // same exports.
+import { listenServerEvent } from "@lib/events/listenServerEvent";
 import { http } from "@lib/http/http";
 import { canDo } from "@domain/Access/canDo";
 import type { AdminParts, AuthorizedUser, ParamValues, PublicData } from "@shared/admin/types";
 import type { ShopHours } from "@shared/shopHours/shopHours";
 import type { ChangedDay } from "@shared/shopHours/types";
+import type { UserAccess } from "@shared/userAccess/types";
 import type { AuditKeeping, AuditKeepingChange } from "@shared/audit/keepingTypes";
 
 // ADR-0047 §3: only the parts the person may see.
 export const getAdminData = (): Promise<AdminParts> => http.get("/api/admin/admin");
+
+// CU-19 RF-US-38: what a person can do, and by which of their roles.
+export const getUserAccess = (email: string): Promise<UserAccess> =>
+  http.get(`/api/admin/userAccess?email=${encodeURIComponent(email)}`);
+
+// RF-US-38 RF-US-24: somebody's roles, what one gives or who may sign in changed, here or on another device.
+export const listenUserAccessChanged = (listener: () => void): (() => void) =>
+  listenServerEvent("userAccessChanged", listener, { onMissed: listener });
 
 // RF-CF-02: the changed values, applied to every user; it answers every value in use that the person may change.
 export const saveParams = (values: Partial<ParamValues>): Promise<Partial<ParamValues>> =>

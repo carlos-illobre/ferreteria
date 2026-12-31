@@ -5,7 +5,7 @@ import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { roleLimits } from "@shared/roles/roleLimits";
 import type { AuthorizedUser } from "@shared/admin/types";
 import type { Role, RoleEdit, RolesData } from "@shared/roles/types";
-import { keptOpening } from "./keptOpening";
+import { keptOpening, type Opening } from "./keptOpening";
 import { permissionMarks, type PermissionMarks } from "./permissionMarks";
 
 // The open «role» while a new one is being made.
@@ -79,10 +79,19 @@ export const firstOpen = (roles: Role[]): string =>
 const holdersOf = (users: AuthorizedUser[], id: string): AuthorizedUser[] =>
   users.filter((user) => user.roles?.includes(id));
 
-export const createRoles = ({ roles, users }: RolesData): Roles => {
+// What the screen opens with: what was open before it was loaded again, the role it was asked for, or the first one.
+const openingOf = (roles: Role[], wanted: string | undefined): Opening => {
+  const isListed = roles.some(({ id }) => id === wanted);
+  const first = isListed
+    ? { id: String(wanted), isPageOpen: true }
+    : { id: firstOpen(roles), isPageOpen: false };
+  return keptOpening.take(roles) ?? first;
+};
+
+export const createRoles = ({ roles, users }: RolesData, wanted?: string): Roles => {
   const all = signal(roles);
   const people = signal(users ?? null);
-  const first = keptOpening.take(roles) ?? { id: firstOpen(roles), isPageOpen: false };
+  const first = openingOf(roles, wanted);
   const openId = signal(first.id);
   const opened = computed(() => all.value.find((role) => role.id === openId.value) ?? null);
   const draft = signal(draftOf(opened.value));

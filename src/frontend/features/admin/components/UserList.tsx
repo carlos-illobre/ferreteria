@@ -1,15 +1,16 @@
-// CU-01 RF-US-01 RF-US-11, CU-19 RF-US-18 RF-US-20 RF-US-22 RF-US-35
-import type { JSX } from "preact";
+// CU-01 RF-US-01 RF-US-11, CU-19 RF-US-18 RF-US-20 RF-US-22 RF-US-35 RF-US-38
+import type { ComponentProps, JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Avatar, Button, List, ListItem } from "@modules/ui-kit/client/ui/index";
+import { Avatar, Button, List, ListItem, useViewport } from "@modules/ui-kit/client/ui/index";
 import type { AuthorizedUser } from "@shared/admin/types";
-import type { RoleChoice } from "@shared/roles/types";
-import { canChangeRole } from "@domain/RoleGiving/canChangeRole";
+import { canDo } from "@domain/Access/canDo";
 import { canRemoveUser } from "../canRemoveUser";
+import type { AdminStore } from "../AdminContext";
+import { changeableRoles } from "../changeableRoles";
 import { useAdmin } from "../useAdmin";
 import { RemoveUserDialog } from "./RemoveUserDialog";
+import { RolesOfUser } from "./RolesOfUser";
 import { UserRoles } from "./UserRoles";
-import { UserRolesSheet } from "./UserRolesSheet";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./UsersCard.module.css";
 
@@ -39,14 +40,10 @@ const RemoveButton = ({ user }: { user: AuthorizedUser }): JSX.Element => {
   );
 };
 
-// RF-US-18 RF-US-22: the roles of the person that the one signed in may give or take; none, no key.
-const changeableOf = (user: AuthorizedUser, roles: RoleChoice[] | null): RoleChoice[] =>
-  roles?.filter((role) => canChangeRole(user, role)) ?? [];
-
 // CU-19: the person's roles, to change, and their access, to take away: each only for whoever may.
 const Ends = ({ user, onRoles }: { user: AuthorizedUser; onRoles: () => void }): JSX.Element => (
   <>
-    {changeableOf(user, useAdmin().roles).length > 0 && (
+    {changeableRoles(user, useAdmin().roles).length > 0 && (
       <Button
         variant="plain"
         size="sm"
@@ -62,49 +59,50 @@ const Ends = ({ user, onRoles }: { user: AuthorizedUser; onRoles: () => void }):
   </>
 );
 
-// The person's roles change on screen and are saved one by one (RF-US-27).
-const useRolesSheet = (): [
-  AuthorizedUser | null,
-  (user: AuthorizedUser | null) => void,
-  (roles: string[]) => void,
-] => {
-  const admin = useAdmin();
-  const [user, setUser] = useState<AuthorizedUser | null>(null);
-  const save = (roles: string[]): void => {
-    if (user) admin.saveUserRoles(user.email, roles);
-    setUser(null);
-  };
-  return [user, setUser, save];
-};
+// What the arrows and a tap do on a row: it opens what the person can do, for whoever may look (RF-US-38).
+const openingOf = (
+  { userAccess }: AdminStore,
+  { email }: AuthorizedUser,
+): Partial<ComponentProps<typeof ListItem>> =>
+  canDo("users.access")
+    ? { onMainClick: () => userAccess.open(email), hasChevron: true }
+    : { isMarkable: true };
 
-// The accounts that may sign in, each with its roles and the way to take its access away (it closes its sessions).
-export const UserList = ({ class: className }: { class?: string | undefined }): JSX.Element => {
-  const admin = useAdmin();
-  const [editing, setEditing, save] = useRolesSheet();
+const Texts = ({ user }: { user: AuthorizedUser }): JSX.Element => {
+  const { roles } = useAdmin();
   return (
     <>
-      <List class={className}>
-        {admin.users.value.map((user, index) => (
-          <ListItem
-            key={user.email}
-            isMarkable
-            lead={<Avatar initials={`U${index + 1}`} />}
-            end={<Ends user={user} onRoles={() => setEditing(user)} />}
-          >
-            <span class={`${text.row} ${styles.email}`}>{user.email}</span>
-            <span class={text.quieter}>{user.isYou ? `Vos · ${user.lastSeen}` : user.lastSeen}</span>
-            {admin.roles && <UserRoles user={user} roles={admin.roles} />}
-          </ListItem>
-        ))}
-      </List>
-      {editing && (
-        <UserRolesSheet
-          user={editing}
-          roles={changeableOf(editing, admin.roles)}
-          onClose={() => setEditing(null)}
-          onSave={save}
-        />
-      )}
+      <span class={`${text.row} ${styles.email}`}>{user.email}</span>
+      <span class={text.quieter}>{user.isYou ? `Vos · ${user.lastSeen}` : user.lastSeen}</span>
+      {roles && <UserRoles user={user} roles={roles} />}
     </>
   );
 };
+
+const UserItem = ({ user, index }: { user: AuthorizedUser; index: number }): JSX.Element => {
+  const admin = useAdmin();
+  const [isChanging, setIsChanging] = useState(false);
+  const isBeside = !useViewport().isPhone.value;
+  return (
+    <>
+      <ListItem
+        {...openingOf(admin, user)}
+        isOpen={isBeside && admin.userAccess.opened.value?.email === user.email}
+        lead={<Avatar initials={`U${index + 1}`} />}
+        end={<Ends user={user} onRoles={() => setIsChanging(true)} />}
+      >
+        <Texts user={user} />
+      </ListItem>
+      {isChanging && <RolesOfUser user={user} onClose={() => setIsChanging(false)} />}
+    </>
+  );
+};
+
+// The accounts that may sign in, each with its roles and the way to take its access away (it closes its sessions).
+export const UserList = ({ class: className }: { class?: string | undefined }): JSX.Element => (
+  <List class={className}>
+    {useAdmin().users.value.map((user, index) => (
+      <UserItem key={user.email} user={user} index={index} />
+    ))}
+  </List>
+);

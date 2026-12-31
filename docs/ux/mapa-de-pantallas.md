@@ -294,6 +294,10 @@
 - **Acciones:** agregar o quitar correos autorizados (el de alguien con un rol
   fijo, solo con «Quitar cuentas con rol fijo») · dar o quitar roles a una persona, también a uno mismo, cada uno
   con su permiso (los fijos, con los exclusivos); en el renglón propio, SuperAdministrador no se desmarca (RF-US-20).
+- **«Qué puede hacer»** (RF-US-38, solo con «Ver qué puede hacer cada persona»): tocar a una persona la abre al lado de la lista; en el
+  celular, en su página. Muestra quién es, sus roles (cada uno abre el suyo en Roles), «Cambiar sus roles», y sus permisos en «Puede» (con el
+  rol que se lo da) y «No puede», por pantalla, con cuántos hay, un filtro y un buscador.
+- **Estados de «Qué puede hacer»:** uno mismo («Qué podés hacer») · sin roles · nada encontrado · ya no puede entrar.
 
 ### P-20 Roles
 - **Muestra:** los roles, con su descripción y cuántas personas tiene cada uno; primero los dos protegidos: SuperAdministrador,
@@ -432,6 +436,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-US-33 | P-01 | «Registrar la huella» justo después de entrar con Google |
 | RF-US-34 | P-16c | «@gmail.com» ya puesto en el campo; «Se va a autorizar a…» y «¿Quisiste decir…?» debajo |
 | RF-US-35 | P-16c | «¿Quitar el acceso?», con la dirección entera, «Volver» y «Quitar el acceso» |
+| RF-US-38 | P-16c | «Qué puede hacer», al tocar a una persona: sus roles, «Puede» y «No puede» |
 | RF-US-36 | P-20 | «Quiénes lo tienen» en el rol abierto, «Dárselo a alguien» y «Quitar», que pregunta antes |
 | RF-AU-01 a RF-AU-17, RF-AU-20 a RF-AU-22 | Sin pantalla | Cada acción de una persona queda registrada en el servidor |
 | RF-AU-18, RF-AU-19 | P-21, P-16 | Lista con filtros, detalle con Quién, Qué, Cuándo, Dónde y Por qué, «Revisar el registro»; en P-16, cuánto se guarda |
