@@ -123,6 +123,9 @@ export default defineConfig({
     locale: "es-AR",
     timezoneId: "America/Argentina/Buenos_Aires",
     viewport: { width: 1366, height: 768 },
+    // Without animations, as the app is for whoever asks their device for it: a press never falls on something that is still
+    // coming in. How they look is the visual tests' and each piece's.
+    contextOptions: { reducedMotion: "reduce" },
     // The service worker would answer from its cache instead of the server under test.
     serviceWorkers: "block",
     trace: "retain-on-failure",
