@@ -257,13 +257,13 @@
   anomalías del negocio».».
 
 ### P-16 Parámetros
-- **Muestra:** en una sola tarjeta, una sección por módulo (Precios, Ventas, Stock, Compras, Avisos, Costos fijos,
-  Procesos y Datos públicos) con cada valor, y su inicial cuando es otro (las dos últimas con «Parámetros del sistema»; las demás, con
+- **Muestra:** en una sola tarjeta, un buscador y una sección plegable por módulo (Precios, Ventas, Stock, Compras, Avisos, Costos fijos,
+  Procesos y Datos públicos) que plegada resume sus valores de hoy y abierta tiene cada uno, con su inicial cuando es otro (las dos últimas con «Parámetros del sistema»; las demás, con
   «Parámetros del negocio»); al costado (en el celular, abajo), una tarjeta
   con Copias de seguridad y Actividad. Cada parte, solo con su permiso: con solo los del SuperAdministrador, nada más que
   esa tarjeta.
-- **Acciones:** cambiar parámetros y guardarlos o descartarlos todos juntos, desde una barra siempre a la vista. Con algo
-  inválido, «Guardar cambios» no guarda: dice qué valor es y en qué sección, y lleva a él (RF-GE-14). Irse con cambios
+- **Acciones:** buscar un parámetro (también ofrece lo que está en otra parte de Administración, a quien puede abrirlo); cambiar parámetros y guardarlos o descartarlos todos juntos, desde una barra siempre a la vista. Con algo
+  inválido, «Guardar cambios» no guarda: dice qué valor es y en qué sección, la abre y lleva a él (RF-GE-14). `/admin?section=exp` llega con Costos fijos abierta. Irse con cambios
   sin guardar pregunta antes (RF-GE-13). Si una parte no se pudo guardar, el aviso dice cuál («Quedó sin guardar: los
   datos públicos. Lo demás se guardó.»).
 - **Fotos para la prueba de IA** (RF-GE-10, solo con «Parámetros del sistema», cuando están guardadas): su aviso («Ya

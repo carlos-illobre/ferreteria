@@ -19,7 +19,7 @@
   mínimo y su máximo. `[SI]` Los números de seguridad no se modifican desde Administración (RF-CF-17), y lo que vive
   en el despliegue (memoria y CPU del contenedor, tiempos del despliegue) tampoco (ADR-0049 §5). Inventario:
   [inventario-de-numeros.md](../analisis/inventario-de-numeros.md).
-- **RF-CF-04** Parámetros:
+- **RF-CF-04** Parámetros. Los de Administración se encuentran con un buscador, y cada sección dice cuánto valen hoy sin abrirla:
   | Parámetro | Pantalla | Origen |
   |---|---|---|
   | Animaciones activadas | Configuración | RF-CF-01 |

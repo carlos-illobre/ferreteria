@@ -332,12 +332,19 @@
   factura (RF-CO-08). Tampoco se baja el catálogo.
 
 ## Administración
-- **[SI]** Parámetros es una sola pantalla: una tarjeta con una sección por módulo (Precios, Ventas, Stock, Compras,
-  Avisos, Costos fijos, Procesos, Datos públicos), cada una con su título grande, una línea que la explica y una raya
-  antes de la siguiente. Sin pestañas adentro.
-- **[SI]** Los porcentajes de ganancia van los cinco en una fila; los recargos por medio de pago y los pasos por
-  unidad, de a tres. En el celular, todos de a tres. Un valor suelto va en su renglón: nombre y explicación a la
-  izquierda, la caja a la derecha.
+- **[OK]** Parámetros es una sola pantalla: una tarjeta con un buscador arriba y una sección plegable por módulo (Precios, Ventas, Stock,
+  Compras, Avisos, Costos fijos, Procesos, Datos públicos). Cada sección es un renglón con su ícono, su nombre y, plegada, **cuánto vale
+  hoy** cada cosa: no hay que abrirla para saberlo. Las palabras del resumen se entienden sin conocer la pantalla. Sin pestañas adentro.
+- **[OK]** Al entrar están todas plegadas, siempre: así entran todas a la vista. Un enlace puede traer una abierta («Actualizar las
+  categorías», en Costos fijos).
+- **[OK]** El resumen sigue lo escrito, también sin guardar: el valor cambiado se resalta y el renglón dice «1 sin guardar»; con algo
+  inválido, «1 para revisar». «Guardar cambios» abre la sección de lo inválido.
+- **[OK]** El buscador filtra mientras se escribe, sin mirar tildes ni mayúsculas, por la sección, el nombre, la explicación y otras
+  palabras («interés» encuentra los recargos). Abre lo que coincide y esconde lo demás; si no hay nada, lo dice. Lo que está en otra
+  parte de Administración («horario», «copias», «actividad») se ofrece en un renglón que lleva ahí, solo a quien puede abrirlo.
+- **[OK]** Abierta, cada valor o grupo va en su panel gris, con cajas angostas. Los porcentajes de ganancia, los cinco en una fila (de a
+  tres en el celular); los medios de pago, con su color de siempre y la caja a la derecha, en dos columnas (una en el celular); los pasos
+  por unidad, de a tres. Un valor suelto: nombre y explicación a la izquierda, la caja a la derecha.
 - **[SI]** El valor inicial se dice solo cuando el valor es otro; lo recién cambiado se resalta y ofrece «Volver a» él.
 - **[SI]** Una sola barra, siempre a la vista, guarda o descarta todo: «Sin cambios» o cuántos hay. Con algo inválido,
   «Guardar cambios» dice cuál es y en qué sección, y lleva a su caja (RF-GE-14).
@@ -412,7 +419,7 @@
 - **[OK]** Parámetros tiene todos los de RF-CF-04, en secciones de nombre corto: recargo o descuento de cada medio de pago (con signo menos
   es descuento), paso de venta de cada unidad (metro, kilo, litro), días para cargar ventas en papel, umbrales
   de avisos (aumento de costo, venta bajo costo, filas sin leer, precio simbólico) y categorías de costos fijos (se
-  sacan con la ✕ y se agregan escribiendo). «Actualizar las categorías», en Costos fijos, abre Parámetros.
+  sacan con la ✕ y se agregan escribiendo). «Actualizar las categorías», en Costos fijos, abre Parámetros en esa sección.
 - **[OK]** Reportes: la tarjeta grande alterna entre «Ventas» (el gráfico) y «El negocio» (RF-RE-02): ventas
   por medio de pago y por factura, compras, pagado a proveedores, cobrado a clientes, margen bruto, lo que deben
   los clientes, lo que se debe a proveedores y anomalías abiertas. En el celular, «El negocio» es una tarjeta más.
