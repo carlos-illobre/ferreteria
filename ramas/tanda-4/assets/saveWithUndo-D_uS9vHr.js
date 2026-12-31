@@ -1,0 +1,1 @@
+import{Di as e}from"./index-_zdApB2P.js";var t=({save:t,before:n,after:r,...i})=>(t(r),e({...i,onUndo:()=>t(n)}));export{t};

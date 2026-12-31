@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/tanda-4/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};
