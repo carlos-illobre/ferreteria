@@ -68,7 +68,7 @@ export const PaperDialog = (): JSX.Element => {
     <FormCheck problems={check.stops}>
       <Overlay title="Cargar ventas en papel" icon="calendar-clock" width={1180} foot={foot} onClose={close}>
         <FormBody>
-          <PaperTop paper={paper} />
+          <PaperTop paper={paper} isEmpty={check.count === 0} />
           <PaperPhoto paper={paper} />
           {!useViewport().isPhone.value && <Head />}
           <div class={styles.rows}>

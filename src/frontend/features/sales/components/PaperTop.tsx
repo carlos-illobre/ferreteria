@@ -22,8 +22,14 @@ const PaperHelp = (): JSX.Element => (
   </Help>
 );
 
+export interface PaperTopProps {
+  paper: Paper;
+  // Nothing noted yet: the photo is what to do first, and the main button.
+  isEmpty: boolean;
+}
+
 // The day of the paper sales (up to N days back, RF-VE-05) and the photo of the notebook page.
-export const PaperTop = ({ paper }: { paper: Paper }): JSX.Element => {
+export const PaperTop = ({ paper, isEmpty }: PaperTopProps): JSX.Element => {
   const { data } = useSales();
   return (
     <div class={styles.top}>
@@ -44,7 +50,7 @@ export const PaperTop = ({ paper }: { paper: Paper }): JSX.Element => {
         <FilePick
           accept="image/*"
           isCamera
-          variant="soft"
+          variant={isEmpty ? "primary" : "soft"}
           size="md"
           onFile={(file) => void readPhoto(paper, data.customers, file)}
         >

@@ -454,7 +454,7 @@
 - **[OK]** La sección del menú «Inventario» se llama **«Mercadería»** (Inventario, Recepción, Pedidos).
 - **[OK]** El catálogo se llama **«Productos»** en el menú y en su título. Planillas no tiene un
   botón para ir a buscar: ya está en el menú.
-- **[OK]** «Sacarle una foto al cuaderno» llena la planilla con las ventas de la hoja (producto, cantidad,
+- **[OK]** «Sacarle una foto al cuaderno» es el botón principal mientras no hay ninguna venta anotada; después lo es «Guardar». Llena la planilla con las ventas de la hoja (producto, cantidad,
   precio anotado, medio y cliente). Lo que no se leyó claro queda marcado en rojo («Falta el precio») y no deja
   guardar hasta corregirlo. La foto queda a mano en «La foto» para comparar (RF-VE-05).
 - **[OK]** Sigue siendo una ventana sobre Ventas del día: es una tarea de un rato, y al guardar se vuelve a la
