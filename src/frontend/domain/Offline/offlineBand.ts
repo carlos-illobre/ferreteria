@@ -152,7 +152,7 @@ const ofOthers = ({ hasOthers, kept }: OfflineNow): OfflineBand | null =>
     ? {
         ...{ tone: "info", icon: "info" },
         head: "Hay cosas sin mandar de otra persona.",
-        rest: "Salen cuando entre en esta compu. Si ya no tiene cuenta, las saca quien puede «Resolver anomalías».",
+        rest: "Salen cuando entre en esta compu. Si ya no tiene cuenta, las saca quien puede «Resolver anomalías del negocio».",
       }
     : null;
 

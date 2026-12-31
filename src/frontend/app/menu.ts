@@ -1,12 +1,10 @@
 // The app menu (ADR-0009): the side menu of the computer and the bottom bar of the phone, with their badges. Each
 // screen of the menu says what opens it (RF-US-22, permisos.md): any of its permissions, the ones its screen's request
 // asks for (none: anyone who is in); a screen opened from a list takes its list's.
-import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import type { PermissionId } from "@modules/access/shared/types";
-import { anomalySeers } from "@shared/anomalies/anomalySeers";
 import type { MenuSection } from "@modules/ui-kit/client/frame/types";
 import { administrationSection } from "./administrationSection";
-import { costsSection } from "./costsSection";
+import { hrSection } from "./hrSection";
 import { menuCounts } from "./menuCounts";
 
 // What opens an entry of the menu: a section without tabs, or a tab.
@@ -65,7 +63,16 @@ export const menu: MenuSection<MenuOpener>[] = [
     isMore: true,
     permissions: ["customers.view"],
   },
-  costsSection,
+  {
+    // CU-15: what the shop pays every month, the salaries already paid among it.
+    id: "expenses",
+    name: "Costos",
+    icon: "calendar-clock",
+    key: "F",
+    isMore: true,
+    permissions: ["expenses.manage"],
+  },
+  hrSection,
   {
     id: "reports",
     name: "Reportes",
@@ -73,19 +80,6 @@ export const menu: MenuSection<MenuOpener>[] = [
     key: "R",
     isMore: true,
     permissions: ["reports.view"],
-  },
-  {
-    id: "anomalies",
-    name: "Anomalías",
-    icon: "triangle-alert",
-    key: "A",
-    isMore: true,
-    // RF-AN-04: any permission that sees some kind, the SuperAdministrador's included.
-    permissions: anomalySeers,
-    // Read while rendering, so the badge follows the signal; none when there are no open ones.
-    get count(): number | undefined {
-      return openAnomalyCount.value || undefined;
-    },
   },
   {
     id: "processes",

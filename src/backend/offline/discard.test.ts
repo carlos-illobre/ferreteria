@@ -27,7 +27,7 @@ it("RF-SC-25: of an account taken away, it says that", async () => {
   );
 });
 
-it("RF-SC-36: without «Resolver anomalías», nobody", async () => {
+it("RF-SC-36: without «Resolver anomalías del negocio», nobody", async () => {
   const app = await testApp();
   await holdOnlySuperAdmin(app);
   expect((await app.request("/api/offline/discard", postJson({ count: 1, why: "unreadable" }))).status).toBe(

@@ -122,12 +122,12 @@ construcción. Están todas en un archivo (ADR-0058 §3): lo que diga la prueba 
 |---|---|
 | Alt + 0 | Ir al menú |
 | Alt + . | «Otras cosas» |
-| Alt + 1 a 6 | Las pestañas de la sección, en orden; si hay un segundo renglón, sigue la cuenta |
+| Alt + 1 a 7 | Las pestañas de la sección, en orden |
 | Alt + Z | «Deshacer» del último aviso |
 | Alt + I | Ocultar o mostrar los importes |
 
 **En el menú, después de Alt + 0** (letra sola): V Vender · L Listas de precios · M Mercadería · J Ventas del día y
-caja · C Clientes · F Costos · R Reportes · A Anomalías · P Procesos · S Sugerencias · D Administración · G Configuración. Reemplazan a las de `app/menu.ts`.
+caja · C Clientes · F Costos · H RRHH · R Reportes · P Procesos · S Sugerencias · D Administración · G Configuración. Reemplazan a las de `app/menu.ts`.
 
 **Por pantalla.** B, S, P y X significan siempre lo mismo. **(→)** lleva al botón y Enter lo hace (RF-TE-24). Lo que
 es de un renglón vale para el marcado.

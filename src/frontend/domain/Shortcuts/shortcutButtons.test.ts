@@ -28,6 +28,7 @@ const without = [
   "app.tab4",
   "app.tab5",
   "app.tab6",
+  "app.tab7",
 ];
 
 it("RF-TE-38: every action of the table has its button", () => {

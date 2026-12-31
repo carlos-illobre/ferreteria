@@ -25,14 +25,8 @@ export const testMenu: MenuSection<Door>[] = [
     isMore: true,
     tabs: [
       { id: "members", name: "Socios", door: "members" },
-      {
-        id: "staff",
-        name: "Empleados",
-        tabs: [
-          { id: "shifts", name: "Turnos", door: "staff" },
-          { id: "holidays", name: "Vacaciones", door: "holidays" },
-        ],
-      },
+      { id: "shifts", name: "Turnos", door: "staff" },
+      { id: "holidays", name: "Vacaciones", door: "holidays" },
     ],
   },
   { id: "help", name: "Ayuda", icon: "settings", key: "A", isMore: true, door: "help" },

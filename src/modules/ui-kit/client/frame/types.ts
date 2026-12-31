@@ -10,12 +10,11 @@ interface TabLook {
   count?: number | undefined;
 }
 
-// What an entry opens: what its tabs open, or, without tabs, itself: a screen, with its own T.
-type Opens<T extends object, Tab> = ({ tabs: Tab[] } & { [K in keyof T]?: never }) | ({ tabs?: never } & T);
+// A tab is a screen: two levels and no more, the menu and one row of tabs.
+export type MenuTab<T extends object = object> = TabLook & T;
 
-// A tab is a screen, or holds screens of its own, shown as a second row of tabs.
-export type MenuLeaf<T extends object = object> = TabLook & T;
-export type MenuTab<T extends object = object> = TabLook & Opens<T, MenuLeaf<T>>;
+// What a section opens: what its tabs open, or, without tabs, itself: a screen, with its own T.
+type Opens<T extends object> = ({ tabs: MenuTab<T>[] } & { [K in keyof T]?: never }) | ({ tabs?: never } & T);
 
 // How a section looks: its name, icon and key, its badge, and whether it goes in «Más».
 interface SectionLook {
@@ -30,7 +29,7 @@ interface SectionLook {
   isUnlisted?: boolean;
 }
 
-export type MenuSection<T extends object = object> = SectionLook & Opens<T, MenuTab<T>>;
+export type MenuSection<T extends object = object> = SectionLook & Opens<T>;
 
 export interface FrameScreen {
   id: string;

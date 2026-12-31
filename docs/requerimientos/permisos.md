@@ -39,9 +39,9 @@ muestran: quien tiene esos permisos los ve ahí.
 | | `payroll.manage` | Recibos de sueldo | Cargar comercios y empleados, preparar los recibos y marcarlos firmados. | `payroll.review` | reservado | CU-26 |
 | | `payroll.issue` | Emitir recibos de sueldo | Emitir, mandar y anular recibos, cambiar el correo de un empleado y vincular su celular. | `payroll.manage` | reservado, confirma | CU-26 |
 | Reportes (P-14) | `reports.view` | Reportes | Ver cuánto se vendió, la ganancia, los costos y el resultado. | — | — | CU-16 |
-| Anomalías (P-15) | `anomalies.view` | Ver anomalías | Ver las anomalías del negocio y su detalle. | — | — | CU-03 |
-| | `anomalies.resolve` | Resolver anomalías | Marcar revisadas las del negocio y usar sus arreglos de un toque (precio, recuento, vincular, pedir el lector). | `anomalies.view` | — | CU-03 |
-| | `anomalies.errors` | Errores de la aplicación | Ver los errores inesperados del servidor y de las pantallas, y marcarlos revisados. | — | Administrador | CU-03 |
+| Anomalías (P-15) | `anomalies.view` | Anomalías del negocio | Ver las de la caja, el stock, los precios, las planillas, los pedidos y las ventas sin internet, con su detalle. | — | — | CU-03 |
+| | `anomalies.resolve` | Resolver anomalías del negocio | Marcarlas revisadas y usar sus arreglos de un toque (precio, recuento, vincular, pedir el lector). | `anomalies.view` | — | CU-03 |
+| | `anomalies.errors` | Anomalías administrativas | Ver los errores inesperados del servidor y de las pantallas, y marcarlos revisados. | — | Administrador | CU-03 |
 | | `anomalies.security` | Anomalías de seguridad | Ver y revisar las anomalías de seguridad. | — | exclusivo | CU-03 |
 | Sugerencias (P-18) | `feedback.manage` | Sugerencias | Ver los reportes de errores y mejoras y marcarlos hechos o descartados. | — | — | CU-17 |
 | Administración (P-16) | `params.edit` | Parámetros | Cambiar los parámetros de todos y las categorías de costos fijos. | — | Administrador | CU-02 |

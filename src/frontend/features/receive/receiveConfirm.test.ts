@@ -37,7 +37,7 @@ describe("confirming", () => {
     });
   });
 
-  it("RF-US-22: without «Ver anomalías» the notice has no «Ver»", async () => {
+  it("RF-US-22: without «Anomalías del negocio» the notice has no «Ver»", async () => {
     myPermissions.value = new Set(["receive.save"]);
     const store = await loaded();
     await read(store);

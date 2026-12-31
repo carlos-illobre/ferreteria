@@ -23,6 +23,6 @@ export const entryBand = ({ isCut, waiting, keptOn, today }: EntryNow): OfflineB
   return {
     ...{ tone: "info", icon: "info" },
     head: `Hay ventas ${isYesterday ? "de ayer " : ""}sin mandar en esta compu.`,
-    rest: "Salen cuando entre quien las hizo. Si ya no tiene cuenta, las saca quien puede «Resolver anomalías».",
+    rest: "Salen cuando entre quien las hizo. Si ya no tiene cuenta, las saca quien puede «Resolver anomalías del negocio».",
   };
 };

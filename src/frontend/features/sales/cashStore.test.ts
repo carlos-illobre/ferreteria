@@ -70,7 +70,7 @@ describe("closing it (RF-VE-09)", () => {
     expect(navigate).toHaveBeenCalledWith("/anomalies");
   });
 
-  it("RF-US-22: without «Ver anomalías» the close says where the difference went, without «Ver»", async () => {
+  it("RF-US-22: without «Anomalías del negocio» the close says where the difference went, without «Ver»", async () => {
     const store = await loaded();
     myPermissions.value = new Set(["sales.view", "cash.manage"]);
     store.closeCash(

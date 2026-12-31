@@ -40,7 +40,7 @@ La computadora tiene la función activada, la sesión abierta y el catálogo baj
 4. Las ventas de ayer salen primero, con su día y su hora. Aparece «Se guardaron 24 ventas de ayer».
 5. Cierra la caja de ayer, con todo adentro, y abre la de hoy.
 - **Entra otra persona:** las ventas siguen esperando a quien las hizo. Las que no se van a registrar nunca (dañadas, o de una
-  cuenta quitada) las ve y las saca quien tiene «Resolver anomalías».
+  cuenta quitada) las ve y las saca quien tiene «Resolver anomalías del negocio».
 - **La respuesta de una venta se había perdido ayer:** el servidor la reconoce aunque haya pasado un día y no la repite.
 - **A la mañana sigue sin haber internet:** se entra con los datos del celular; en ese minuto salen las de ayer.
 

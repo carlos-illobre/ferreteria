@@ -121,7 +121,7 @@ const permissionsOfRoles = (email: string): string[] => {
 };
 
 // The sample account's permissions, when a visual test starts it with some that no invented role has alone (this
-// tab's «mock-permissions», a JSON list): «Ver anomalías» without «Resolver anomalías» (RF-AN-04).
+// tab's «mock-permissions», a JSON list): «Anomalías del negocio» without «Resolver anomalías del negocio» (RF-AN-04).
 const samplePermissions = (email: string): string[] | null => {
   const kept = email === "usuario1@ejemplo.com" ? sessionValue.read("mock-permissions") : null;
   return kept ? (JSON.parse(kept) as string[]) : null;

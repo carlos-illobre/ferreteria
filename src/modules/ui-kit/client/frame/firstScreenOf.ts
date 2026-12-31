@@ -1,7 +1,7 @@
-// A section with tabs opens on its first tab; a tab with tabs of its own, on the first of them.
+// A section with tabs opens on its first tab.
 interface Entry {
   id: string;
-  tabs?: Entry[];
+  tabs?: { id: string }[];
 }
 
-export const firstScreenOf = ({ id, tabs }: Entry): string => (tabs?.[0] ? firstScreenOf(tabs[0]) : id);
+export const firstScreenOf = ({ id, tabs }: Entry): string => tabs?.[0]?.id ?? id;

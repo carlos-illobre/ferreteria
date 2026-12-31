@@ -1,8 +1,8 @@
-// Whether an entry of the menu is a screen, or holds it as a tab or as a tab of a tab.
+// Whether a section of the menu is a screen, or holds it as a tab.
 interface Entry {
   id: string;
-  tabs?: Entry[];
+  tabs?: { id: string }[];
 }
 
 export const holdsScreen = ({ id, tabs }: Entry, screenId: string): boolean =>
-  id === screenId || Boolean(tabs?.some((tab) => holdsScreen(tab, screenId)));
+  id === screenId || Boolean(tabs?.some((tab) => tab.id === screenId));

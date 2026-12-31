@@ -3,7 +3,6 @@
   .tabs {
     display: grid;
     justify-items: start;
-    gap: 6px;
   }
   .desktop {
     align-self: flex-start;
@@ -88,10 +87,6 @@
     background: var(--glass-bg);
     backdrop-filter: blur(14px);
   }
-  /* The screen passes under both rows: hardly between them. */
-  .phone {
-    gap: 2px;
-  }
   .phone .strip {
     width: 100%;
     display: grid;
@@ -100,7 +95,7 @@
     padding: 3px;
     overflow: hidden;
   }
-  /* Five or six do not fit across: rows of three (the ink follows the active one's row). */
+  /* Five or more do not fit across: rows of three (the ink follows the active one's row). */
   .phone .strip:has(> .tab:nth-of-type(5)) {
     grid-auto-flow: row;
     grid-template-columns: repeat(3, minmax(0, 1fr));

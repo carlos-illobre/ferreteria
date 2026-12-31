@@ -108,7 +108,7 @@ describe("a list's state and its file", () => {
     expect(lastToast()?.action?.label).toBe("Ver");
   });
 
-  it("RF-US-22: without «Ver anomalías» it says why, without «Ver»", async () => {
+  it("RF-US-22: without «Anomalías del negocio» it says why, without «Ver»", async () => {
     const store = await loaded();
     myPermissions.value = new Set(["lists.import"]);
     store.tellState(pending({ parserRequest: { on: "07/12", state: "notRecognized" } }));

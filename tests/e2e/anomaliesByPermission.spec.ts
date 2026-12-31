@@ -1,5 +1,5 @@
 // CU-03 RF-AN-04 RF-RE-02 RF-US-22 (ADR-0052 §1): Anomalías by permission, on the computer and on the phone, on the
-// real backend. The account without roles gets a role made for the test: with «Ver anomalías» it sees the business's
+// real backend. The account without roles gets a role made for the test: with «Anomalías del negocio» it sees the business's
 // anomalies, without «Marcar revisada», and Reportes counts them; without it, neither the menu nor Reportes says there
 // are any; and as SuperAdministrador, Anomalías has those of the
 // copies (RF-CF-13), with nothing of the business, and reviewing one asks to confirm who acts (RF-US-29). It ends without
@@ -41,7 +41,7 @@ const makeRole = async (page: Page): Promise<void> => {
   await page.goto("/roles");
   await page.getByRole("button", { name: "Nuevo rol" }).click();
   await page.getByLabel("Nombre", { exact: true }).fill(ROLE);
-  await mark(page, "Ver anomalías");
+  await mark(page, "Anomalías del negocio");
   await mark(page, "Reportes");
   const isSaved = answered(page, "/api/roles/save");
   await page.getByRole("button", { name: "Crear el rol" }).click();
@@ -51,7 +51,7 @@ const makeRole = async (page: Page): Promise<void> => {
 const dropSeeing = async (page: Page): Promise<void> => {
   await page.goto("/roles");
   await page.getByRole("button", { name: new RegExp(`^${ROLE}`) }).click();
-  await mark(page, "Ver anomalías");
+  await mark(page, "Anomalías del negocio");
   const isSaved = answered(page, "/api/roles/save");
   await page.getByRole("button", { name: /^Guardar/ }).click();
   await isSaved;
@@ -104,7 +104,7 @@ const knowsOfNone = async (page: Page): Promise<void> => {
   await expect(page.getByText("Anomalías abiertas")).toHaveCount(0);
   const entry = await showMore(page);
   await expect(entry("Reportes")).toBeVisible();
-  await expect(entry("Anomalías")).toHaveCount(0);
+  await expect(entry("Administración")).toHaveCount(0);
   await page.goto("/anomalies");
   await expect(page.getByText("No tenés permiso para ver esta pantalla.")).toBeVisible();
 };
@@ -114,7 +114,9 @@ const knowsOfNone = async (page: Page): Promise<void> => {
 const seesTheCopies = async (page: Page): Promise<void> => {
   await page.goto("/settings");
   const entry = await showMore(page);
-  await entry("Anomalías").click();
+  // Its first tab, with how many are open also in the menu.
+  await entry("Administración").click();
+  await expect(page).toHaveURL(/\/anomalies$/);
   await page.getByText("Una copia achicó mucho").first().click();
   await expect(page.getByText(BUSINESS)).toHaveCount(0);
   const visible = (text: string | RegExp): Locator => page.getByText(text).filter({ visible: true });

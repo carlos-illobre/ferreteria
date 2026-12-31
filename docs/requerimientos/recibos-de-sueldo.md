@@ -13,7 +13,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 
 ## Alcance
 
-- **RF-RS-01** `[SI]` **Pantalla propia, «Recibos de sueldo»** (una pestaña de «Costos»), en la computadora y en el celular, con lo mismo en los
+- **RF-RS-01** `[SI]` **Sección propia, «RRHH»** (en «Más»), con sus pestañas Recibos, Empleados, Comercio y Escala, en la computadora y en el celular, con lo mismo en los
   dos.
 - **RF-RS-02** `[SI]` **La aplicación calcula con las normas vigentes** y el contador verifica y, si hace falta,
   corrige.

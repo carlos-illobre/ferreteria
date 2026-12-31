@@ -18,11 +18,11 @@
 
 - **Listas de precios:** Planillas · Productos · Historial. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
 - **Mercadería:** Inventario · Recepción · Pedidos · Facturas. [SI: nombres y contenido de Mercadería y Más; el nombre «Mercadería» de la sección, OK]
-- **Más** (por cuánto se usa): Clientes · Costos · Reportes · Anomalías · Procesos · Sugerencias ·
+- **Más** (por cuánto se usa): Clientes · Costos · RRHH · Reportes · Procesos · Sugerencias ·
   Administración · Configuración.
-- **Costos:** Costos fijos · Recibos de sueldo, cada pestaña con su permiso. Recibos de sueldo tiene las suyas, en un
-  segundo renglón: Recibos · Empleados · Comercio · Escala; quien solo ve los sueldos ve nada más que esas.
-- **Administración:** Parámetros · Horario del local · Usuarios · Roles · Actividad · Claves de servicios, cada pestaña con
+- **Costos:** los costos fijos, sin pestañas. Lo que se pagó de sueldos se sigue anotando ahí.
+- **RRHH:** Recibos · Empleados · Comercio · Escala.
+- **Administración:** Anomalías (con cuántas hay abiertas, también en el menú) · Parámetros · Horario del local · Usuarios · Roles · Actividad · Claves de servicios, cada pestaña con
   sus permisos. Se abre en la primera que la persona puede ver; con una sola, sin pestañas. La dirección de Parámetros
   (`/admin`) lleva a Usuarios a quien solo puede ver Usuarios.
 - Siempre visibles: indicador de **anomalías abiertas** (con cantidad) y, en la laptop, indicador de
@@ -67,7 +67,7 @@
 | P-13 | Costos fijos | Costos | CU-15 |
 | P-13b | Facturas de proveedores | Mercadería | CU-15 |
 | P-14 | Reportes | Más | CU-16 |
-| P-15 | Anomalías | Más | CU-03 |
+| P-15 | Anomalías | Administración | CU-03 |
 | P-16 | Parámetros | Administración | CU-02, CU-20, CU-21 |
 | P-16b | Horario del local | Administración | CU-02 |
 | P-16c | Usuarios | Administración | CU-01, CU-19 |
@@ -80,7 +80,7 @@
 | P-24 | Procesos | Más | CU-22 |
 | P-25 | Atajos de teclado (solo computadora) | Configuración | CU-24 |
 | P-26 | Planilla de un proveedor | Listas de precios | CU-27 |
-| P-27 | Recibos de sueldo (historial) y lo que falta completar | Costos | CU-26 |
+| P-27 | Recibos de sueldo (historial) y lo que falta completar | RRHH | CU-26 |
 | P-28 | Recibo de sueldo | Costos | CU-26, CU-28 |
 | P-29 | Empleados, Comercio y Escala | Costos | CU-26 |
 | P-30 | Mi recibo de sueldo (la abre el empleado en su celular) | — (pública, desde el correo o el QR) | CU-26 |
@@ -253,7 +253,7 @@
   sus datos y «Detalle para quien arregla la aplicación», cerrado. Un tipo que revisa un permiso exclusivo avisa «Te
   vamos a pedir que confirmes que sos vos.» y, al marcarla revisada, pide confirmar (RF-US-29). Quien ve un tipo y no
   lo revisa no tiene comentario ni «Marcar revisada»: «Podés verla. Marcarla revisada lo hace quien tiene «Resolver
-  anomalías».».
+  anomalías del negocio».».
 
 ### P-16 Parámetros
 - **Muestra:** en una sola tarjeta, una sección por módulo (Precios, Ventas, Stock, Compras, Avisos, Costos fijos,

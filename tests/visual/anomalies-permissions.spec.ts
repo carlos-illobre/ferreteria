@@ -19,7 +19,7 @@ for (const mode of ["light", "dark"] as const) {
     await shot(page, "anomalies-superadmin");
   });
 
-  // «Ver anomalías» without «Resolver anomalías»: neither the comment nor «Marcar revisada».
+  // «Anomalías del negocio» without «Resolver anomalías del negocio»: neither the comment nor «Marcar revisada».
   test(`only seeing, ${mode}`, async ({ page }) => {
     await startWith(page, "mock-permissions", ["anomalies.view"]);
     const row = page.getByText("La factura de ERPA trae otro precio").first();

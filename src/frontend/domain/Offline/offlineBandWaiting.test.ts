@@ -41,7 +41,7 @@ describe("what still waits", () => {
       { kept: kept(0, { others: 2 }), hasOthers: true, isRefused: true },
       [
         ...["info", "Hay cosas sin mandar de otra persona."],
-        "Salen cuando entre en esta compu. Si ya no tiene cuenta, las saca quien puede «Resolver anomalías».",
+        "Salen cuando entre en esta compu. Si ya no tiene cuenta, las saca quien puede «Resolver anomalías del negocio».",
       ],
     ],
     ["with internet, one on its way is not said", { kept: kept(1) }, null],

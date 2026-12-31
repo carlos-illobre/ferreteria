@@ -23,7 +23,7 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   Los botones que solo llevan a la operación («Ver el pedido», «Ver la venta») andan sin comentario; solo
   «Marcar revisada» lo pide.
 - **RF-AN-03** `[SI]` Tipos de anomalía (cada umbral se configura en Administración). Cada tipo dice con qué permiso
-  se ve y se revisa (RF-AN-04). **Del negocio**, con «Ver anomalías» y «Resolver anomalías». La acción que la abre
+  se ve y se revisa (RF-AN-04). **Del negocio**, con «Anomalías del negocio» y «Resolver anomalías del negocio». La acción que la abre
   queda también en la auditoría, en la misma entrada que la anomalía:
   | Anomalía | Origen | Acción que queda en la auditoría |
   |---|---|---|
@@ -84,14 +84,14 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   Van a la auditoría, no a las anomalías: las confirmaciones que fallan o se cancelan, los rechazos por una regla del
   negocio y los choques al guardar («Otra persona lo cambió antes»).
 
-  **Errores inesperados** (RF-AN-05), con «Errores de la aplicación».
+  **Errores inesperados** (RF-AN-05), con «Anomalías administrativas».
 - **RF-AN-04** `[SI]` **Cada tipo de anomalía declara en el código el permiso que la ve y el que la revisa.** La
-  pantalla Anomalías aparece para quien puede ver al menos un tipo, y cada persona ve solo los suyos: en la lista, en
+  pantalla Anomalías, una pestaña de Administración, aparece para quien puede ver al menos un tipo, y cada persona ve solo los suyos: en la lista, en
   la cantidad del menú, en «anomalías abiertas» de Reportes (sin ningún tipo visible, ese dato no aparece) y en los
   botones «Ver» de otras pantallas. «Marcar revisada» y los arreglos de un toque piden el permiso de revisar del tipo;
   una anomalía de un tipo que la persona no ve no existe para ella. Permisos:
-  - «Ver anomalías» y «Resolver anomalías»: las del negocio;
-  - «Errores de la aplicación» (nuevo; el Administrador empieza con él): ver y revisar los errores inesperados;
+  - «Anomalías del negocio» y «Resolver anomalías del negocio»: las del negocio;
+  - «Anomalías administrativas»: ver y revisar los errores inesperados. Se da por separado de las del negocio;
   - «Anomalías de seguridad» (nuevo, exclusivo del SuperAdministrador): ver y revisar las de seguridad. Revisarlas pide
     confirmar (RF-US-29);
   - «Copias de seguridad» (exclusivo): las de las copias; revisarlas pide confirmar;
