@@ -3,6 +3,7 @@
 import { expect, test } from "@playwright/test";
 import { go, screens } from "./keyboardScreens";
 import { expectWhole } from "./largeTextMeasure";
+import { manyScrews } from "./manyScrews";
 
 const zooms = [
   { zoom: "110 %", width: 1242, height: 590 },
@@ -51,8 +52,10 @@ test("lineamientos «Poco lugar» y «Scroll»: en una ventana baja, Reportes se
 test("lineamientos «Poco lugar», CU-06: con un producto elegido, Productos y su ficha entran", async ({
   page,
 }) => {
+  await manyScrews(page, " de cabeza fresada", "Distribuidora Inventada del Sur");
   await go(page, "/catalog");
-  await page.locator("#catalog-table [data-mark-main]").first().click();
+  await page.getByPlaceholder("Buscá por nombre, marca o código").fill("tornillo inventado");
+  await page.getByText("Tornillo inventado 000").click();
   await page.getByRole("button", { name: "Ver la ficha completa" }).waitFor();
   for (const { zoom, width, height } of zooms)
     await test.step(zoom, async () => {
