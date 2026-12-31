@@ -6,10 +6,11 @@ import { phoneOnSell } from "./phonePhotoSteps";
 import { signedIn } from "./signedIn";
 
 // From here on, its requests go as the page of two versions ago sends them.
-const fromBefore = (page: Page): Promise<void> =>
-  page.route("**/api/**", (route) =>
+const fromBefore = async (page: Page): Promise<void> => {
+  await page.route("**/api/**", (route) =>
     route.continue({ headers: { ...route.request().headers(), "x-api-version": String(apiVersion - 2) } }),
   );
+};
 
 const newVersion = (page: Page) => page.getByRole("button", { name: "Actualizar", exact: true });
 

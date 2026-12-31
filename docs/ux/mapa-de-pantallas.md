@@ -136,8 +136,8 @@
 ### P-06 Inventario
 - **Muestra:** buscador/escáner con foco listo; producto encontrado con su stock actual; avance del
   inventario (% de lo vendido en los últimos N días ya inventariado, productos inventariados, valor).
-- **Acciones:** ingresar cantidad contada · siguiente producto (flujo continuo) · dar de baja.
-- **Estados:** primer conteo (pasa a inventariado) · diferencia en producto ya inventariado (aviso de anomalía).
+- **Acciones:** ingresar cantidad contada · corregir la recién guardada · siguiente producto (flujo continuo) · dar de baja.
+- **Estados:** primer conteo (pasa a inventariado) · guardado (el producto sigue a la vista) · diferencia en producto ya inventariado (aviso de anomalía).
 
 ### P-07 Recepción
 - **Paso 1:** sacar foto del remito o factura (cámara).
@@ -168,17 +168,17 @@
 
 ### P-12 Planillas
 - **Muestra:** listas vigentes por proveedor (fecha, cantidad de productos); planillas pendientes de parser.
-- **Acciones:** **importar archivo** · ver una planilla (P-26) · descargarla · ver resumen de la última importación (nuevos, cambios de precio,
+- **Acciones:** **importar archivo** · ver una planilla tocando su nombre (P-26) · descargarla · ver resumen de la última importación (nuevos, cambios de precio,
   discontinuados, filas no leídas) · responder el selector de IVA cuando aparece.
 - **Estados:** importando · importada · pendiente (sin parser) · rechazada (dos parsers la reconocen) · solo para ver (con
-  «Ver las planillas» y nada más: las listas y su «Ver»).
+  «Ver las planillas» y nada más: las listas, que se abren).
 
 ### P-26 Planilla de un proveedor
 - **Muestra:** la última planilla del proveedor como él la mandó, con sus hojas, columnas y filas; que son los precios del
   proveedor y no los de venta; la fecha y el nombre del archivo.
 - **Acciones:** buscar y pasar de una coincidencia a otra · ver solo esas filas · cambiar de hoja · tocar una fila: nuestro
   producto con precio de venta y stock, y la fila completa · agregarlo a la venta · abrir su ficha · descargar.
-- **Se llega:** con «Ver», en Planillas. Vuelve con «‹ Planillas».
+- **Se llega:** tocando el nombre de la planilla, en Planillas. Vuelve con «‹ Planillas».
 - **Estados:** con encabezado conocido · sin lector (letras A, B, C) · ninguna fila coincide, acá o en otra hoja · la fila no
   es un producto · no se pudo abrir · ya no está.
 

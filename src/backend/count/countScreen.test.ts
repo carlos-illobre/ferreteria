@@ -130,6 +130,12 @@ describe("the screen of Inventario", () => {
     expect(today[0]).toEqual({ productId: ids.tape, quantity: 4, time: "13:30" });
     expect(today.slice(1).map(({ time }) => time)).toEqual(["12:00", "12:00", "12:00", "12:00", "12:00"]);
     expect(facts[ids.tape]).toEqual({ sold: 0, countedAt: "Hoy, 13:30" });
+    // Counted again (corrected), it is once, with the last one.
+    app.setNow("2026-12-16T16:31:00.000Z");
+    await app.request("/api/count/save", postJson({ productId: ids.tape, quantity: 6 }));
+    const corrected = (await screen(app)).today;
+    expect(corrected[0]).toEqual({ productId: ids.tape, quantity: 6, time: "13:31" });
+    expect(corrected).toHaveLength(6);
     app.setNow("2026-12-17T13:00:00.000Z");
     expect((await screen(app)).today).toEqual([]);
   });

@@ -30,8 +30,8 @@ const toTop = async (page: Page): Promise<void> => {
 
 const save = async (page: Page): Promise<void> => {
   await press(page, "7");
-  await page.getByRole("button", { name: "Guardar y seguir" }).click();
-  await page.getByText("Escaneá un producto").waitFor();
+  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+  await page.getByText(/^Guardado: 7 un\.Si/).waitFor();
 };
 
 for (const mode of ["light", "dark"] as const) {
@@ -79,17 +79,9 @@ test.describe("states", () => {
     await shot(page, "count-different");
   });
 
-  test("saved: ready for the next one", async ({ page }) => {
+  test("saved: the product stays, with its new stock", async ({ page }) => {
     await save(page);
     await toTop(page);
     await shot(page, "count-saved");
-  });
-
-  // With no product on screen the write-off window searches it first.
-  test("write-off without a product", async ({ page }) => {
-    test.skip(isPhone());
-    await save(page);
-    await page.getByRole("button", { name: "Dar de baja unidades" }).click();
-    await shot(page, "count-write-off-pick");
   });
 });

@@ -22,7 +22,7 @@ import { ListTile } from "./ListTile";
 import { ListStatePill } from "./ListStatePill";
 import { PhonePast } from "./PhonePast";
 import { PhoneSummary } from "./PhoneSummary";
-import { ViewButton } from "./ViewButton";
+import { SheetLink } from "./SheetLink";
 import { useListFile } from "./useListFile";
 import styles from "./ListsPhone.module.css";
 
@@ -36,28 +36,36 @@ const detailOf = (list: SupplierList): string =>
     .filter(Boolean)
     .join(" · ");
 
-// The state (not for a list in force) and, under it, «Ver» (RF-VP-01) and «Descargar» (RF-LP-18).
+// The state (not for a list in force) and, under it, «Descargar» (RF-LP-18).
 const End = ({ list }: { list: SupplierList }): JSX.Element => (
   <span class={styles.end}>
     {list.state !== "current" && <ListStatePill list={list} />}
-    <span class={styles.buttons}>
-      <ViewButton list={list} />
-      {canDownload(list) && <DownloadButton list={list} />}
-    </span>
+    {canDownload(list) && <DownloadButton list={list} />}
   </span>
 );
 
-// A list in force or a file waiting: the file's name while no parser said whose it is.
-const Item = ({ list }: { list: SupplierList }): JSX.Element => {
+// The details of a file waiting for a parser tell why (tellState); those of a list in force open the sheet with its name.
+const WaitingDetails = ({ list }: { list: SupplierList }): JSX.Element => {
   const lists = useLists();
   return (
-    <ListItem
-      lead={<ListTile list={list} />}
-      end={<End list={list} />}
-      onMainClick={() => lists.tellState(list)}
-    >
-      <span class={text.row}>{isListUnread(list) ? list.file : list.supplier}</span>
-      <span class={text.quieter}>{detailOf(list)}</span>
+    <button type="button" class={`${text.quieter} ${styles.why}`} onClick={() => lists.tellState(list)}>
+      {detailOf(list)}
+    </button>
+  );
+};
+
+// A list in force or a file waiting: the file's name while no parser said whose it is. The name opens the sheet (RF-VP-01).
+const Item = ({ list }: { list: SupplierList }): JSX.Element => {
+  const isUnread = isListUnread(list);
+  return (
+    <ListItem lead={<ListTile list={list} />} end={<End list={list} />}>
+      <SheetLink list={list}>
+        <span class={text.row} data-sheet-name>
+          {isUnread ? list.file : list.supplier}
+        </span>
+        {!isUnread && <span class={text.quieter}>{detailOf(list)}</span>}
+      </SheetLink>
+      {isUnread && <WaitingDetails list={list} />}
     </ListItem>
   );
 };

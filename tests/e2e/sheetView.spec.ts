@@ -20,7 +20,7 @@ const openErpa = async (page: Page): Promise<void> => {
   await signedIn(page, "/lists");
   await upload(page, "docs/analisis/muestras/Lista ERPA.xlsx");
   await page.getByRole("button", { name: "Confirmar e importar" }).click();
-  await page.getByRole("button", { name: "Ver Lista ERPA.xlsx" }).click();
+  await page.getByRole("button", { name: "ERPA Lista ERPA.xlsx", exact: true }).click();
 };
 
 test("RF-VP-01: la planilla importada, con su encabezado fijo, y con el teclado", async ({ page }) => {
@@ -51,7 +51,7 @@ test("RF-VP-04: una que ningún lector reconoce, con las letras de las columnas"
     Array.from({ length: 147 }, (_, at) => `${word} ${at + 4}`).join(";");
   const text = `Bulonera de ejemplo;;\nMedida;Precio;<b>Nota</b>;${wide("Título")}\n1/4;1.234,50;sin IVA;${wide("Dato")};Remate`;
   await upload(page, { name: "bulones.csv", mimeType: "text/csv", buffer: Buffer.from(text) });
-  await page.getByRole("button", { name: "Ver bulones.csv" }).first().click();
+  await page.getByRole("button", { name: "¿? bulones.csv", exact: true }).first().click();
   const sheet = page.getByRole("grid");
   await expect(sheet.getByRole("columnheader", { name: "B", exact: true })).toBeVisible();
   await expect(sheet.getByText("1.234,50")).toBeVisible();

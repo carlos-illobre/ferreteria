@@ -8,7 +8,7 @@ import type { StockPlace, WriteOff } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
 import type { Count } from "./createCount";
 import { saveCounted } from "./saveCounted";
-import { typeKey } from "./typeKey";
+import { ERASE, typeKey } from "./typeKey";
 
 export interface CountActions extends Pick<ProductEdits, "saveBarcode" | "savePhoto"> {
   // A product found, scanned or suggested: it is counted from zero.
@@ -20,8 +20,15 @@ export interface CountActions extends Pick<ProductEdits, "saveBarcode" | "savePh
   writeOff: (writeOff: WriteOff) => void;
 }
 
+// Its toast would be over «Guardar» on the computer, and over the keys on the phone; the corrected one brings its own.
+const startCorrecting = ({ unsentHere }: Count): void => unsentHere.value?.hideToast();
+
+// On a number already saved, a digit starts another one; the erase key corrects it.
 const press = (store: Count, key: string): void => {
-  store.typed.value = typeKey(store.typed.value, key, store.step.value !== null);
+  if (store.isPadSaved.value) startCorrecting(store);
+  const typed = store.isPadSaved.value && key !== ERASE ? "" : store.typed.value;
+  store.typed.value = typeKey(typed, key, store.step.value !== null);
+  store.isPadSaved.value = false;
 };
 
 // RF-IN-06, RF-IN-07: where it is and its minimum, saved as Ficha de producto does.
@@ -49,6 +56,8 @@ export const countActions = (store: Count): CountActions => {
     open: (product) => {
       store.productId.value = product.id;
       store.typed.value = "";
+      store.saved.value = null;
+      store.isPadSaved.value = false;
     },
     press: (key) => press(store, key),
     save: () => saveCounted(store, edits.patch),

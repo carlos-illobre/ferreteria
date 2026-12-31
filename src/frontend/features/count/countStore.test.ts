@@ -8,6 +8,7 @@ import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import { waitingSends } from "@modules/ui-kit/client/ui/Toast/waitingSends";
 import * as api from "./api";
 import { found, loaded, productOf, type } from "./countTestStore";
+import { whyNotSaved } from "./whyNotSaved";
 
 vi.mock("./mocks/api", { spy: true });
 
@@ -40,7 +41,6 @@ describe("saving a count (CU-11)", () => {
     store.save();
     expect(productOf(store, "p2")).toMatchObject({ stock: 12, isCounted: true });
     expect(store.today.value[0]).toEqual({ productId: "p2", quantity: 12, time: "Ahora" });
-    expect([store.productId.value, store.typed.value]).toEqual([null, ""]);
     expect(lastToast()).toMatchObject({ text: "Guardado: 12 un. · escaneá el próximo", isOk: true });
     expect(api.saveCount).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(5000);
@@ -48,6 +48,42 @@ describe("saving a count (CU-11)", () => {
       { productId: "p2", quantity: 12 },
       expect.stringMatching(/^[0-9a-f-]{36}$/),
     );
+  });
+
+  it("RF-IN-04: once saved, the product stays on screen with its new stock, counted today, and says so", async () => {
+    vi.setSystemTime("2026-12-16T13:42:00.000Z");
+    const store = await loaded();
+    type(store, ["1", "2"]);
+    store.save();
+    expect(store.product.value).toMatchObject({ id: "p2", stock: 12 });
+    expect(store.facts.value.p2).toEqual({ sold: 22, countedAt: "Hoy, 10:42" });
+    expect(store.saved.value).toEqual({ quantity: 12, isDifferent: false });
+    expect(store.typed.value).toBe("12");
+    store.open(found(store, "p1"));
+    expect([store.saved.value, store.typed.value, whyNotSaved(store)]).toEqual([null, "", null]);
+  });
+
+  it("RF-GE-14: with nothing new typed it is not saved again, and says why", async () => {
+    const store = await loaded();
+    type(store, ["4"]);
+    expect(whyNotSaved(store)).toBeNull();
+    store.save();
+    store.save();
+    expect(whyNotSaved(store)).toBe("Ya está guardado. Para corregirlo, escribí otra cantidad.");
+    expect(lastToast()?.text).toBe(whyNotSaved(store));
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(api.saveCount).toHaveBeenCalledOnce();
+    store.productId.value = null;
+    expect(whyNotSaved(store)).toBe("Primero buscá o escaneá un producto.");
+    expect(store.compared.value).toBeNull();
+  });
+
+  it("CU-11: a product that never sold nor was counted is counted today", async () => {
+    const store = await loaded();
+    store.facts.value = {};
+    type(store, ["4"]);
+    store.save();
+    expect(store.facts.value.p2).toMatchObject({ sold: 0, countedAt: expect.stringMatching(/^Hoy, /) });
   });
 
   it("RF-IN-05: a different count of a counted product says it goes to Anomalías", async () => {
@@ -80,6 +116,25 @@ describe("saving a count (CU-11)", () => {
     expect([store.today.value, store.productId.value, store.typed.value]).toEqual([today, "p2", "4"]);
     await vi.advanceTimersByTimeAsync(5000);
     expect(api.saveCount).not.toHaveBeenCalled();
+  });
+
+  it("RNF-08: «Deshacer» takes away only its count: what was counted after it stays", async () => {
+    const store = await loaded();
+    const today = store.today.value;
+    store.open(found(store, "p3"));
+    type(store, ["9"]);
+    store.save();
+    const undo = lastToast()?.onUndo;
+    store.open(found(store, "p2"));
+    type(store, ["4"]);
+    store.save();
+    undo?.();
+    expect(store.today.value).toEqual([{ productId: "p2", quantity: 4, time: "Ahora" }, ...today]);
+    expect(store.facts.value.p3?.countedAt).toBe("14/11");
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(vi.mocked(api.saveCount).mock.calls.map(([count]) => count)).toEqual([
+      { productId: "p2", quantity: 4 },
+    ]);
   });
 
   it.each(failures)(

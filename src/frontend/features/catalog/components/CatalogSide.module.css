@@ -11,4 +11,9 @@
     justify-content: center;
     flex-wrap: wrap;
   }
+  /* A supplier with a long name takes two lines. */
+  .links > button {
+    max-width: 100%;
+    white-space: normal;
+  }
 }
