@@ -336,9 +336,9 @@
 
 ### P-23 Claves de servicios
 - **Muestra:** las claves de los servicios que usa la aplicación (ADR-0049 §3): «Pedidos de lectores» (la clave de
-  GitHub, con el proyecto de GitHub de los pedidos donde se usa, tal cual, y «Cambiar») y «Lectura de fotos» (la clave de
-  Google, con el modelo elegido, si la cuenta es gratis o paga y «Cambiar el modelo»; con la gratis, la advertencia
-  siempre a la vista). Cada una con para qué sirve y su estado:
+  GitHub, con el proyecto de GitHub de los pedidos donde se usa, tal cual, y «Cambiar»); y, en su tarjeta «La lectura de fotos», el
+  modelo elegido con «Cambiar el modelo» (con una cuenta gratis, la advertencia siempre a la vista) y la clave de cada
+  proveedor, Google y Anthropic. Cada una con para qué sirve y su estado:
   «Cargada el `<fecha>`», «Está en la configuración del servidor» o «Sin cargar» con lo que deja de andar, y el día en
   que vence («Vence el `<fecha>`», «Vencida el `<fecha>`»). Nunca el valor. Los avisos de cada cambio (lugar
   `secrets`) van a la derecha, en «Cambios de los últimos 7 días» (`noticeDays`); sin avisos no hay columna derecha. En
@@ -350,12 +350,12 @@
   reemplazar piden la clave en un campo oculto y la prueban antes de guardarla («Probar y guardar»); todo pide
   confirmar que sos vos (RF-US-29). Cargar o cambiar el proyecto de los pedidos (`dueño/nombre`, a la vista): si hay
   una clave, la prueba ahí antes de guardarlo; todos se enteran (ADR-0049 §4). Elegir o cambiar el modelo de IA:
-  si hay una clave y el modelo es otro, lo prueba antes. Al cargar la clave de Google, «Cómo conseguirla en Google». Sin Deshacer.
+  si hay una clave y el modelo es otro, lo prueba antes. Al cargar la clave de Google, «Cómo conseguirla en…» su proveedor. Sin Deshacer.
 - **Estados:** clave rechazada por el servicio (no se guarda y dice por qué) · no se pudo guardar (sin conexión o
   falla del servidor: lo dice la ventana, que queda con la clave, y «Probar y guardar» la manda otra vez; nunca un
   aviso con «Reintentar») · sin el proyecto de los pedidos (pide cargarlo antes, con «Cargar el proyecto») · proyecto
-  rechazado por la prueba de la clave · sin modelo elegido (pide
-  elegirlo antes, con «Elegir el modelo») · clave de Google recién creada que todavía no anda (dice que espere un minuto) ·
+  rechazado por la prueba de la clave · sin modelo elegido («Elegir el modelo»; la clave que falta no se marca como
+  urgente) · clave de Google recién creada que todavía no anda (dice que espere un minuto) ·
   sin claves cargadas.
 - **Al cerrar la ventana de carga** (Cancelar, ✕, Esc, al irse o esconderse la página) la clave
   escrita se va con ella (ADR-0049 §3).

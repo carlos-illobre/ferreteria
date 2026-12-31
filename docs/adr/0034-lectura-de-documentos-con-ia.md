@@ -26,23 +26,28 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
 ## Decisión
 1. **El modelo se elige en «Claves de servicios»** (P-23, permiso `secrets.manage`, con confirmación), sin prueba previa:
    se mide con el uso (punto 8) y se cambia cuando haga falta.
-   - Los modelos posibles están en el código, `src/shared/reading/aiModels.ts`: id, nombre, clave que usa y precios con la
-     fecha desde la que rigen. Hoy, dos de Google: **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`), el primero, y
-     Gemini 3.8 Flash (`gemini-3.8-flash`). Ids y precios, de su
-     [página de precios](https://aistudio.google.com/docs/pricing) (vista el 31/12/2026).
+   - Se elige **proveedor y modelo**. Están en el código: los proveedores en `src/shared/reading/aiProviders.ts` (su clave,
+     si tiene cuenta gratis y qué hace con lo que recibe) y los modelos en `aiModels.ts` (id, nombre y precios con la fecha
+     desde la que rigen). Hoy: de Google, **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`), el primero, y Gemini 3.8
+     Flash (`gemini-3.8-flash`); de Anthropic, Claude Haiku 5.5 (`claude-haiku-5-5`) y Claude Sonnet 5.6
+     (`claude-sonnet-5-6`), para manuscritos difíciles. Ids y precios, de las páginas de
+     [Google](https://aistudio.google.com/docs/pricing) y
+     [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing) (vistas el 31/12/2026).
    - Los cuatro documentos usan el **único modelo elegido**. Una lectura en curso termina con el que empezó. Si falla, no
      se pasa sola a otro modelo ni a otro proveedor.
-   - Primero va el modelo y después la clave, que se prueba con él. Cambiar de modelo con la clave cargada lo prueba antes
-     de guardarlo. Se guarda en los ajustes públicos (`aiModel`, `aiPlan`); la clave, en `data/secrets/` (ADR-0049 §3).
+   - Cada proveedor tiene su clave, guardada al lado de la otra en `data/secrets/` (ADR-0049 §3): cambiar de proveedor no
+     borra ninguna. Se prueba con el modelo elegido o, si es de otro proveedor, con el primero del suyo. Cambiar de modelo
+     con su clave cargada lo prueba antes de guardarlo. El modelo va en los ajustes públicos (`aiModel`, `aiPlan`).
    - **Sin modelo elegido, o sin su clave, la lectura está apagada** y todo se carga a mano (RF-GE-10, RF-GE-11).
    - Las **fotos de ejemplo** que se juntan mientras no hay modelo elegido (hasta 20, RF-GE-10) se conservan al elegirlo,
      para comparar modelos más adelante. Las borra quien las ve. No se suben al repositorio. Con la lectura encendida no se
      suman ejemplos.
-2. **Integración:** `src/backend/reading/`, un adaptador por proveedor con `fetch`, sin SDK (hoy `gemini.ts`); todos
-   devuelven lo mismo (`Reader`). Un modelo nuevo del mismo proveedor es una entrada del catálogo; un proveedor nuevo, su
-   adaptador, su clave y su rama en `readerInUse.ts`. Google se llama por `generateContent` con
+2. **Integración:** `src/backend/reading/`, un adaptador por proveedor con `fetch`, sin SDK (`gemini.ts`, `claude.ts`); todos
+   cumplen lo mismo (`AiAdapter`: leer una foto y probar una clave) y reciben el mismo pedido. Un modelo nuevo del mismo proveedor es una entrada del catálogo; un proveedor nuevo, su
+   entrada, su clave y su adaptador en `aiAdapters.ts`. Google se llama por `generateContent` con
    [respuesta estructurada](https://aistudio.google.com/docs/structured-output?generate-content=true), no por la API de
-   Interactions, que guarda lo mandado salvo que se le pida que no.
+   Interactions, que guarda lo mandado salvo que se le pida que no; Anthropic, por la
+   [API de mensajes](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
    - La clave va solo en su encabezado. Ningún error, registro, anomalía ni respuesta la lleva, ni tampoco lo que dice el
      proveedor al rechazar: solo se leen sus códigos.
 3. **Esquema:** uno por tipo de documento, en Valibot (ADR-0028), en `src/shared/<feature>/`, que valida la respuesta. El
@@ -57,8 +62,8 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
    que el usuario corrigió. **Nunca entra stock sin la confirmación del usuario.**
 5. **Pedido síncrono** con hasta 30 s de espera y clave de idempotencia: el reintento recibe la misma
    lectura sin pagarla dos veces. Si falla, la pantalla ofrece «Reintentar» y «Cargar a mano» (RF-GE-09).
-   - **Un solo reintento automático:** si el servicio dice que está saturado (503, o 429 sin decir que sea el límite de
-     la cuenta) en los primeros 15 s, el servidor prueba una vez más a los 2 s. Muchos cortes duran un momento y la persona
+   - **Un solo reintento automático:** si el servicio dice que está saturado (503; 529 en Anthropic; 429 de Google sin decir que
+     sea el límite de la cuenta) en los primeros 15 s, el servidor prueba una vez más a los 2 s. Muchos cortes duran un momento y la persona
      ya está esperando. El primer corte **se cuenta igual**.
 6. **Tope de gasto** (RNF-23): cada lectura guarda su costo (ADR-0024), los tokens que informa el proveedor por el precio
    pago del día (0 con la cuenta gratis, que por eso no se frena por lo que gastó antes una paga; un tope de 0 sí la frena); antes de leer se compara el gasto
@@ -66,13 +71,19 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
    carga a mano (RF-GE-08). El tope está en RF-CF-04.
 7. **Privacidad:** se puede usar una cuenta **gratis** aunque el proveedor use las fotos para mejorar sus productos (lo
    aceptó el responsable).
-   - La clave no dice si la cuenta es gratis o paga: lo marca quien elige el modelo.
+   - La cuenta gratis y su advertencia son del proveedor que la tiene (hoy, Google). La clave no dice si la cuenta es gratis
+     o paga: lo marca quien elige el modelo.
    - Con «gratis», una advertencia queda a la vista en esa pantalla y al elegirla.
    - Según los [términos de Google](https://aistudio.google.com/docs/terms): con la gratis usa lo mandado para mejorar sus
      productos, puede haber personas que lo lean y pide no mandar datos personales; con la paga no lo usa para eso y lo
      guarda un tiempo limitado para controlar abusos.
-   - La página Privacidad dice lo que pasa en esa instalación en ese momento: apagada, gratis o paga (RF-US-13).
-8. **Disponibilidad** (RF-CF-29): cada intento deja una fila en `ai_attempt`, también los que fallan: cuándo, modelo, cuenta,
+   - [Anthropic](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training) no tiene cuenta gratis:
+     no entrena con lo mandado por su API y lo borra
+     [dentro de los 30 días](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data),
+     salvo por un mal uso (hasta 2 años) o por la ley.
+   - La página Privacidad dice lo que pasa en esa instalación en ese momento: a nadie, o a qué proveedor y con qué cuenta
+     (RF-US-13).
+8. **Disponibilidad** (RF-CF-29): cada intento deja una fila en `ai_attempt`, también los que fallan: cuándo, proveedor, modelo, cuenta,
    tipo de documento, cuánto tardó, cómo terminó (leída; servicio saturado; límite de la cuenta; sin respuesta en 30 s;
    respuesta que no sirve; otra falla), si lo repitió el servidor, tokens, costo y qué hizo la persona con lo leído. Un
    identificador al azar une los intentos de una misma foto. Nunca la foto, su nombre ni lo que dice.
@@ -90,7 +101,7 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
 - No se sabe de antemano qué modelo lee mejor las fotos del local: se ve con el uso, por lo que se corrige.
 - Con la cuenta gratis, fotos con nombres y CUIT de clientes y proveedores van a un servicio que puede usarlas y que pide
   no mandarle datos personales.
-- El porcentaje de fallas cuenta desde el servidor: no distingue un corte de Google de uno de la red del servidor.
+- El porcentaje de fallas cuenta desde el servidor: no distingue un corte del proveedor de uno de la red del servidor.
 - Depende de internet y del proveedor; sin conexión, la carga es a mano.
 - El precio por lotes no se usa: la lectura vuelve mientras el empleado espera.
 

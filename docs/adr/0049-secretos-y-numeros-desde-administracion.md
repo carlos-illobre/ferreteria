@@ -66,7 +66,7 @@
       como estaba y no hay aviso. Los cambios de un mismo secreto van de a uno. Es un tipo de «Avisos por permiso»
       (ADR-0047 §9, declarado en `src/shared/notices/noticeKinds.ts`): aparece en la pantalla de secretos (en la computadora, a la derecha de las claves; en el celular, arriba), para quienes tienen su
       permiso, y desaparece solo a los `noticeDays` días.
-   5. **Se valida antes de guardar:** una clave de IA, con una respuesta mínima del modelo elegido, pedida igual que una foto (a una recién
+   5. **Se valida antes de guardar:** una clave de IA, con una respuesta mínima de un modelo de su proveedor, pedida igual que una foto (a una recién
       creada Google puede contestarle 401 [cerca de un minuto](https://aistudio.google.com/docs/api-key): se dice que espere, no
       que está mal); el token de GitHub, leyendo
       el repositorio de `GITHUB_ISSUES_REPO` y su permiso de *issues*; el de Drive llega validado por Google. Si no

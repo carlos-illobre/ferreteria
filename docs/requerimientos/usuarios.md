@@ -61,8 +61,8 @@
   en «Datos públicos» (RF-CF-16; al instalar, sale de `CONTACT_EMAIL`), que no da ningún rol (el ancla del
   SuperAdministrador es otro correo, RF-US-30); sin él, la página dice que se consulte en persona en el local. Google
   la pide para publicar el ingreso con Google (RF-US-01). De las fotos de documentos dice lo que pasa en ese momento en la
-  instalación: no se mandan a una IA, o se mandan a Google con una cuenta gratis o paga, qué pueden llevar y qué hace Google
-  con ellas (ADR-0034 §7); si el servidor no contesta, los dos casos.
+  instalación: no se mandan a una IA, o a qué proveedor se mandan y con qué cuenta, qué pueden llevar y qué hace
+  con ellas (ADR-0034 §7); si el servidor no contesta, todos los casos.
 - **RF-US-14** `[OK]` **Demo pública:** la versión de GitHub Pages (ADR-0015) es una demo con los datos inventados,
   sin servidor ni Google, para que cualquiera vea cómo se usa. En su ingreso se entra de un toque, con «Continuar
   con Google» (o la huella en el celular), sin pedir ninguna cuenta y directo a Vender. Cada pantalla de la demo

@@ -102,7 +102,7 @@ test.describe("en el celular", () => {
     page,
   }) => {
     await signedIn(page, "/secrets", e2eConfirmedPhoneToken);
-    await expect(page.getByText("Claude Haiku 5.5", { exact: true })).toBeVisible();
+    await expect(page.getByText("Claude Haiku 5.5", { exact: true }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "Cómo anda la lectura" })).toBeVisible();
     expect(await isFlat(page)).toBe(true);
     await page.getByRole("button", { name: "Borrar", exact: true }).last().click();

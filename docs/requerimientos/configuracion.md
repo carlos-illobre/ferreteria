@@ -192,9 +192,10 @@ Diseño técnico: [ADR-0057](../adr/0057-preproduccion.md).
     que abre «Reemplazar». Si ya venció, o no está más en GitHub, los pasos son los de una clave nueva, con el nombre
     del proyecto. Los mismos pasos están al cargar la primera.
 - **RF-CF-29** `[SI]` **El modelo de IA y cómo anda** (ADR-0034 §1, §7 y §8), en «Claves de servicios» y con su permiso:
-  - Se elige el modelo que lee las fotos y se marca si la cuenta de Google es gratis o paga. Con la gratis queda a la vista
-    que Google puede usar las fotos para mejorar sus productos y que puede haber personas que las vean.
-  - Se carga su clave, que se prueba con ese modelo. Sin modelo no se puede cargar.
+  - Se elige el modelo que lee las fotos, de Google (Gemini) o de Anthropic (Claude). Si el proveedor tiene cuentas gratis (hoy,
+    Google), se marca si la de la clave es gratis o paga. Con la gratis queda a la vista que Google puede usar las fotos para mejorar sus productos y que puede haber personas que las vean.
+  - Cada proveedor tiene su clave, que se prueba antes de guardarla; cambiar de proveedor no borra la del otro. Al cargarla se
+    ven los pasos para conseguirla: una solo para esta aplicación, con un tope de gasto, y dónde anularla.
   - Al lado se ve cada cuánto falla: qué parte de los intentos falló y cuántos fueron, en los últimos 7 y 30 días; por
     qué; a qué hora del día; cuántas fotos quedaron sin leer, cuántas hubo que probar de nuevo y cuántas lecturas corrigió
     una persona. Con menos de 100 intentos en 30 días dice que todavía son pocos para decidir.
