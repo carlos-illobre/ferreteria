@@ -72,7 +72,7 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
      decide. Los umbrales, cada uno con su motivo, están en `likenessRules.ts`; las abreviaturas, en `abbreviations.ts`. Se prueba
      con dos tablas de renglones inventados, una hecha para engañarlo, donde elegir mal es una falla.
    - Corre en el servidor después de la lectura (`backend/sales/linkNotebook.ts`). El catálogo se prepara para cada hoja y no
-     queda en memoria. Con 30.000 productos: 0,6 s en prepararlo y 0,4 s una hoja de 200 renglones, medidos en desarrollo; cede el
+     queda en memoria. Con 30.000 productos: 0,7 s en prepararlo y 0,5 s una hoja de 200 renglones, medidos en desarrollo; cede el
      turno a los demás pedidos en el medio.
    - **Memoria** (RF-VE-17): tabla `paper_text` (texto, producto, veces, último día), del negocio, en las copias. Va
      antes que el parecido. Su clave (`likenessKey`) es mucho más literal que el puntaje: guarda cada letra y cada número, porque lo que
