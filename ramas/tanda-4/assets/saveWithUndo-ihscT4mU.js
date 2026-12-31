@@ -1,0 +1,1 @@
+import{Gi as e}from"./index-CtlzqNSY.js";var t=({save:t,before:n,after:r,...i})=>(t(r),e({...i,onUndo:()=>t(n)}));export{t};
