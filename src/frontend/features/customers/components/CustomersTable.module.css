@@ -17,4 +17,10 @@
       display: block;
     }
   }
+  /* Large text at the browser's biggest zoom: the initials give their room to the name. */
+  @container screen (max-width: 46em) {
+    .table td:first-child > div > :first-child {
+      display: none;
+    }
+  }
 }

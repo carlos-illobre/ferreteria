@@ -18,10 +18,20 @@
   }
   @container screen (min-width: 1px) {
     .detail {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
       white-space: normal;
+    }
+  }
+  /* Little room: how many have it goes under the name, never over it. */
+  @container screen (min-width: 1px) {
+    .item.item {
+      flex-wrap: wrap;
+      row-gap: 2px;
+    }
+    .item > :nth-child(2) {
+      min-width: min-content;
+    }
+    .item > :last-child {
+      margin-left: auto;
     }
   }
 }

@@ -13,6 +13,7 @@ export const OrdersDesktop = (): JSX.Element => (
   <Columns
     side={<ToOrderCard />}
     sideWidth="clamp(300px, 24vw, 360px)"
+    canStack
     gap="s5"
     mainRows="auto auto minmax(0, 1fr)"
     data-view-pane

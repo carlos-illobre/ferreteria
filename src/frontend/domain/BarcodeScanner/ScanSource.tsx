@@ -6,6 +6,7 @@ import type { Camera } from "../CameraSample/useCamera";
 import { phoneConnect } from "../LinkedPhone/phoneConnect";
 import { PhoneWait } from "./PhoneWait";
 import type { ScanVia } from "./scanVia";
+import styles from "./BarcodeScanner.module.css";
 
 export interface ScanSourceProps {
   via: ScanVia;
@@ -19,13 +20,15 @@ const OwnCamera = ({ camera, isRead }: Pick<ScanSourceProps, "camera" | "isRead"
   camera.problem ? (
     <CameraBlocked problem={camera.problem} onRetry={camera.retry} />
   ) : (
-    <CameraView
-      scene={camera.scene}
-      live={camera.isLive ? camera : undefined}
-      look="barcode"
-      hint={isRead ? "Leído" : "Acercá el código de barras a la cámara"}
-      isDone={isRead}
-    />
+    <div class={styles.view}>
+      <CameraView
+        scene={camera.scene}
+        live={camera.isLive ? camera : undefined}
+        look="barcode"
+        hint={isRead ? "Leído" : "Acercá el código de barras a la cámara"}
+        isDone={isRead}
+      />
+    </div>
   );
 
 // What reads the code: the viewfinder of this device's camera (or why it cannot, RF-GE-06), the wait

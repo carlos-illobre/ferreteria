@@ -96,4 +96,16 @@
       padding: 8px 4px;
     }
   }
+  /* Large text: what is chosen takes a second line before being cut. */
+  @container screen (min-width: 1px) {
+    .button {
+      height: auto;
+      min-height: var(--h34);
+      padding-block: 4px;
+    }
+    .value {
+      white-space: normal;
+      text-align: left;
+    }
+  }
 }

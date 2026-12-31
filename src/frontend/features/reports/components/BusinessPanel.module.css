@@ -65,4 +65,9 @@
       grid-template-columns: 164px minmax(0, 1fr) auto;
     }
   }
+  @container screen (max-width: 46em) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 }

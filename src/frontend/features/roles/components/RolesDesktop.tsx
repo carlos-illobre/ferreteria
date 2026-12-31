@@ -19,7 +19,7 @@ const RolesSide = (): JSX.Element => (
 export const RolesDesktop = (): JSX.Element => (
   <>
     <RolesHeadActions />
-    <Columns side={<RolesSide />} sideWidth="360px" isSideFirst gap="s5" class={styles.roles}>
+    <Columns side={<RolesSide />} sideWidth="360px" isSideFirst gap="s5">
       <RoleEditor />
     </Columns>
   </>

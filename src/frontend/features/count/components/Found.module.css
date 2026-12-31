@@ -73,4 +73,9 @@
   .searchByName {
     margin-top: var(--s3);
   }
+  @container screen (min-width: 1px) {
+    .was .row {
+      white-space: normal;
+    }
+  }
 }

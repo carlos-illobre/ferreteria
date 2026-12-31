@@ -26,4 +26,17 @@
       min-height: 520px;
     }
   }
+  /* Large text in a small window (the browser's zoom): what sold most is in sight too. */
+  @media (max-height: 700px) {
+    @container screen (min-width: 1px) {
+      .rep {
+        min-height: 780px;
+      }
+    }
+  }
+  @container screen (max-width: 46em) {
+    .rep {
+      height: auto;
+    }
+  }
 }

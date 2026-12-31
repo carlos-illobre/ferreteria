@@ -11,6 +11,7 @@ import { ShortcutsSide } from "./components/ShortcutsSide";
 import { createShortcuts } from "./createShortcuts";
 import { ShortcutsContext, type ShortcutsStore } from "./ShortcutsContext";
 import { shortcutsActions } from "./shortcutsActions";
+import styles from "./components/ShortcutsLayout.module.css";
 
 export interface ShortcutsScreenProps {
   // Whether the person may open a screen: only those are listed.
@@ -56,7 +57,7 @@ export const ShortcutsScreen = ({ canOpenPlace }: ShortcutsScreenProps): JSX.Ele
   return (
     <ShortcutsContext.Provider value={store}>
       <ResetAll store={store} />
-      <Columns side={<ShortcutsSide />} sideWidth="340px" isSideFirst gap="s5">
+      <Columns side={<ShortcutsSide />} sideWidth="340px" isSideFirst gap="s5" class={styles.columns}>
         <PlaceCard />
       </Columns>
     </ShortcutsContext.Provider>

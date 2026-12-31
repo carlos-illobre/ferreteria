@@ -87,4 +87,25 @@
       white-space: normal;
     }
   }
+  /* Large text with the browser's zoom: what does not fit beside a name goes under it. */
+  @container screen (max-width: 54em) {
+    .r1,
+    .items li {
+      flex-wrap: wrap;
+    }
+    .items li > :first-child {
+      min-width: min-content;
+      overflow: visible;
+    }
+  }
+  /* Large text with the browser's zoom: a long pill takes two lines before being cut. */
+  @container screen (max-width: 54em) {
+    .pill {
+      height: auto;
+      min-height: var(--h24);
+      padding-block: 3px;
+      line-height: 1.15;
+      white-space: normal;
+    }
+  }
 }

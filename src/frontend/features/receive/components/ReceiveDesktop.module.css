@@ -14,4 +14,12 @@
     gap: var(--s4);
     min-height: 0;
   }
+  /* Large text in a small window: the camera's words and its button, whole; the screen scrolls. */
+  @media (max-height: 700px) {
+    @container screen (min-width: 1px) {
+      .rc {
+        min-height: 540px;
+      }
+    }
+  }
 }

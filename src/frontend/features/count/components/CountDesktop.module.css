@@ -24,4 +24,24 @@
     gap: var(--s4);
     min-height: 0;
   }
+  /* Large text: the search has the width of its words. */
+  @container screen (min-width: 1px) {
+    .ct {
+      grid-template-columns: minmax(0, 1.3fr) 330px minmax(0, 0.7fr);
+    }
+  }
+  /* Large text in a small window (the browser's zoom): the keypad whole beside the product, and how the inventory goes under
+     them; the screen scrolls. */
+  @container screen (max-width: 62em) {
+    .ct {
+      grid-template-columns: minmax(0, 1fr) 330px;
+      grid-template-rows: 590px 340px;
+      height: auto;
+    }
+    .right {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+    }
+  }
 }

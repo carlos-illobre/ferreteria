@@ -5,6 +5,7 @@ import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { MeterRows, Pill } from "@modules/ui-kit/client/ui/index";
 import type { SupplierOwed } from "@shared/invoices/invoiceSummary";
+import styles from "./InvoicesDesktop.module.css";
 
 // What is owed to each supplier, with a bar against the largest.
 export const OwedList = ({ owed }: { owed: SupplierOwed[] }): JSX.Element => {
@@ -12,7 +13,7 @@ export const OwedList = ({ owed }: { owed: SupplierOwed[] }): JSX.Element => {
   const rows = owed.map(({ supplier, count, total }) => ({
     key: supplier,
     label: (
-      <span>
+      <span class={styles.owed}>
         <Pill tone="outline">{supplier}</Pill> <span class={text.quieter}>{countText(count, "factura")}</span>
       </span>
     ),

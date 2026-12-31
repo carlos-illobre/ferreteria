@@ -97,4 +97,9 @@
       min-width: 150px;
     }
   }
+  @container screen (max-width: 66em) {
+    .search {
+      min-width: 15em;
+    }
+  }
 }

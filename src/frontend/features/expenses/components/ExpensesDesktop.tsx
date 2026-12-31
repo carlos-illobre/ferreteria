@@ -31,6 +31,7 @@ export const ExpensesDesktop = ({ isBoard }: { isBoard: boolean }): JSX.Element 
   <Columns
     side={<ExpensesSide isBoard={isBoard} />}
     gap="s5"
+    canStack
     mainRows="auto auto minmax(0, 1fr)"
     class={styles.ex}
   >

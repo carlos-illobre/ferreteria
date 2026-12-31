@@ -367,4 +367,20 @@
       white-space: normal;
     }
   }
+  /* Large text with the browser's zoom: a column's name and amount go whole, under its count. */
+  @container screen (max-width: 54em) {
+    .col:not(.isFolded) .head {
+      align-items: flex-start;
+    }
+    .col:not(.isFolded) .fold {
+      flex-wrap: wrap;
+    }
+    .col:not(.isFolded) .tt {
+      order: 1;
+      flex: 1 0 100%;
+    }
+    .col:not(.isFolded) :is(.name, .sum) {
+      white-space: normal;
+    }
+  }
 }
