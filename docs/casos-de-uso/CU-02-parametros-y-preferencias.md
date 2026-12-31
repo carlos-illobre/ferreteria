@@ -2,7 +2,7 @@
 
 **Objetivo:** que ningún valor con significado esté fijo en el código y que cada usuario ajuste su experiencia.
 **Actores:** cualquier usuario.
-**Requisitos:** RF-CF-01, RF-CF-02, RF-CF-03, RF-CF-04, RF-CF-16, RF-CF-17 (secretos y números de seguridad, ADR-0049;
+**Requisitos:** RF-CF-01, RF-CF-02, RF-CF-03, RF-CF-04, RF-CF-28, RF-CF-16, RF-CF-17 (secretos y números de seguridad, ADR-0049;
 sus pantallas son las ampliaciones «Secretos desde Administración» y «Todo número se configura en Administración»).
 **Dependencias:** CU-01 (blanda: se puede desarrollar con un usuario simulado).
 
@@ -21,6 +21,7 @@ sus pantallas son las ampliaciones «Secretos desde Administración» y «Todo n
 ## Flujo — Configuración
 1. El usuario abre Configuración, activa o desactiva las animaciones (ahorro de batería) y elige la
    paleta de colores. El modo claro u oscuro se cambia con el sol y la luna de la cabecera, y se guarda igual que las demás preferencias.
+   En la computadora puede activar «Letra grande» (RF-CF-28).
 2. La preferencia afecta solo a ese usuario y se guarda en el servidor: es la misma en la laptop y en
    el celular.
 

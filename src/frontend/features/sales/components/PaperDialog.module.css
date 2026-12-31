@@ -164,4 +164,12 @@
       grid-template-columns: 1fr;
     }
   }
+  @media (min-width: 900px) {
+    html[data-text="large"] :is(.head, .row) {
+      grid-template-columns: minmax(0, 1fr) 72px 150px 200px 244px 84px 40px 40px;
+    }
+    html[data-text="large"] .day {
+      width: 230px;
+    }
+  }
 }

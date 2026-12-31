@@ -38,4 +38,9 @@
   .emptyIcon {
     color: var(--text-3);
   }
+  @container screen (max-width: 66em) {
+    .grow > * {
+      white-space: normal;
+    }
+  }
 }

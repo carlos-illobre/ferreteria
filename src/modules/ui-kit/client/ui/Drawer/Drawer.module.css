@@ -5,7 +5,7 @@
     top: var(--frame-bands);
     right: 0;
     bottom: 0;
-    width: 460px;
+    width: calc(460px * var(--wider));
     display: flex;
     flex-direction: column;
     background: var(--surface);

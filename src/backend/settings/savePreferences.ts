@@ -6,10 +6,12 @@ import type { Preferences } from "@shared/settings/types";
 
 export const savePreferences = async (c: Context<AppEnv>, preferences: Preferences): Promise<Preferences> => {
   const { userId } = c.var.session;
+  const { isLargeText } = preferences;
   const row = {
     is_motion_on: preferences.isMotionOn ? (1 as const) : (0 as const),
     palette: preferences.palette,
     color_mode: preferences.colorMode,
+    ...(isLargeText !== undefined && { is_large_text: isLargeText ? (1 as const) : (0 as const) }),
     updated_at: c.var.clock().toISOString(),
   };
   await c.var.db.transaction().execute(async (trx) => {

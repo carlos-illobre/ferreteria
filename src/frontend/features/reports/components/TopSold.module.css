@@ -22,4 +22,14 @@
     font-weight: 600;
     font-size: var(--t14);
   }
+  /* In every window of the large text. */
+  @container screen (min-width: 1px) {
+    .name {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-height: 1.25;
+      white-space: normal;
+    }
+  }
 }

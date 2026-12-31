@@ -15,7 +15,8 @@ const { E2E_NO_ROLES_TOKEN, E2E_NO_ROLES_EMAIL, E2E_CONFIRMED_TOKEN, E2E_CONFIRM
 const { E2E_OWNER_EMAIL, E2E_OWNER_TOKEN, E2E_OWNER_PHONE_TOKEN, E2E_OWNER_OLD_PHONE_TOKEN } = process.env;
 const { E2E_PROCESSES_VIEW_TOKEN, E2E_PROCESSES_EDIT_TOKEN } = process.env;
 const { E2E_PAYROLL_TOKEN, E2E_ACCOUNTANT_TOKEN, E2E_ISSUER_TOKEN } = process.env;
-const { E2E_CAREFUL_TOKEN, E2E_CAREFUL_PHONE_TOKEN } = process.env;
+const { E2E_CAREFUL_TOKEN, E2E_CAREFUL_PHONE_TOKEN, E2E_MANAGER_TOKEN, E2E_MANAGER_PHONE_TOKEN } =
+  process.env;
 const { E2E_SLOW_LEAVER_TOKEN, E2E_OFFLINE_LEAVER_TOKEN } = process.env;
 const {
   E2E_SALE_LEAVER_TOKEN,
@@ -156,6 +157,7 @@ await db
   .execute();
 // RF-PN-12: two more invented accounts, of Procesos only (no other test uses them; adminPartial adds the seventh):
 // the eighth may only look at the diagrams, the ninth may also change them but not delete them.
+const { businessRoles } = await load("/src/shared/roles/factoryRoles.ts");
 const ownRoles = [
   { n: 8, name: "Mira procesos", permissions: ["processes.view"], token: E2E_PROCESSES_VIEW_TOKEN },
   {
@@ -174,6 +176,11 @@ const ownRoles = [
   },
   // RF-VE-15: one that sells, and chooses whether to confirm before charging (confirmCharge.spec.ts only).
   { n: 23, name: "Vende con cuidado", permissions: ["sell.charge"], token: E2E_CAREFUL_TOKEN },
+  // RF-CF-28, RF-US-37: one that only looks at the numbers (largeText.spec.ts only).
+  {
+    ...{ n: 24, name: "Mira los números", token: E2E_MANAGER_TOKEN },
+    permissions: businessRoles.find(({ name }) => name === "Gerente").permissions,
+  },
 ];
 for (const { n, name, permissions, token, isConfirmed } of ownRoles) {
   const userId = `00000000-0000-7000-8000-000000000${900 + n}`;
@@ -208,10 +215,15 @@ for (const { n, name, permissions, token, isConfirmed } of ownRoles) {
 }
 await db
   .insertInto("session")
-  .values({
-    ...session(E2E_CAREFUL_PHONE_TOKEN, 0, "phone", monthLater, dayEnd),
-    user_id: "00000000-0000-7000-8000-000000000923",
-  })
+  .values(
+    [
+      [E2E_CAREFUL_PHONE_TOKEN, "923"],
+      [E2E_MANAGER_PHONE_TOKEN, "924"],
+    ].map(([token, user]) => ({
+      ...session(token, 0, "phone", monthLater, dayEnd),
+      user_id: `00000000-0000-7000-8000-000000000${user}`,
+    })),
+  )
   .execute();
 // RF-US-29 RF-US-32: an invented owner with only the two system roles, as right after the install (only its test
 // uses it): it makes the business's role, gives it to itself and sells, never asked to confirm.

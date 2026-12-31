@@ -134,6 +134,15 @@ params ≤ 3 (use one props object) · no `any` · no non-null `!` · explicit r
   (`domain/WindowsApart`, ADR-0006), with an `onClose`; it is fetched once the first screen is up; one declared in a
   file that is itself apart (`MarkShot`, in the report's), only when it opens.
 
+## Sizes of text and «Letra grande» (RF-CF-28)
+- Every size of text, line and height of what holds text is a token of the theme's scale named after its ordinary px (`--t13`, `--l18`,
+  `--h40`; the number of a card, `--figure-m`): the mode changes the scale (`theme/largeText.css`). A loose one fails `pnpm checks`
+  (`tools/checks/looseText.mjs`).
+- What else a screen changes in that mode goes in its own module, under `@container screen (max-width: 66em)` (little room: a window
+  1366 px wide) or `(min-width: 1px)` (any): `.screen` is a container only in the mode, so the ordinary look and the phone never change.
+  Outside the screen (menu, windows): `html[data-text="large"]` inside `@media (min-width: 900px)`.
+- `tests/e2e/largeText.spec.ts` opens the screens in the mode and measures that nothing is small, cut or with a horizontal bar.
+
 ## Visual tests
 `tests/visual/<screen>.spec.ts` (Playwright, production build) keeps each screen's approved look:
 the default state on desktop and phone, light and dark; every other view and layer, light; and the states

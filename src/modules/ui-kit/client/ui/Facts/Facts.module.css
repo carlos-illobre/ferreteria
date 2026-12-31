@@ -18,4 +18,10 @@
     min-width: 0;
     font-weight: 650;
   }
+  @container screen (min-width: 1px) {
+    .facts {
+      grid-template-columns: fit-content(54%) minmax(0, 1fr);
+      column-gap: var(--s2);
+    }
+  }
 }

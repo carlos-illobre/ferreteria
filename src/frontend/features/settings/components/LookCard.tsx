@@ -1,5 +1,5 @@
 // CU-02
-// «Cómo se ve»: animations and palette, each in its own box so they read as two choices.
+// «Cómo se ve»: animations, large text and palette, each in its own box so they read as two choices.
 // The phone has the same, without the «?» help (lineamientos).
 import type { JSX } from "preact";
 import { palettes } from "@modules/ui-kit/client/theme/palettes";
@@ -51,6 +51,18 @@ const MotionBox = (): JSX.Element => {
   );
 };
 
+// RF-CF-28: applied at once; the switch itself says it, and turns it back.
+const TextBox = (): JSX.Element => (
+  <div class={styles.box}>
+    <Setting
+      name="Letra grande"
+      icon="eye"
+      detail="Agranda los textos y los botones, y acomoda las pantallas para que todo entre. Solo en la computadora."
+      control={<Switch isOn={theme.isLargeText.value} label="Letra grande" onChange={theme.setLargeText} />}
+    />
+  </div>
+);
+
 const ColorsBox = ({ isPhone }: { isPhone: boolean }): JSX.Element => {
   const name = palettes.find(({ id }) => id === theme.palette.value)?.name ?? "";
   const help = (
@@ -78,6 +90,7 @@ export const LookCard = (): JSX.Element => {
   return (
     <Card title="Cómo se ve" {...(isPhone ? {} : { help })}>
       <MotionBox />
+      {!isPhone && <TextBox />}
       <ColorsBox isPhone={isPhone} />
     </Card>
   );

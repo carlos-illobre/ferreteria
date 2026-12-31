@@ -23,6 +23,30 @@
   .s5 {
     gap: var(--s5);
   }
+  /* Little room for its letters: the side gives some up. */
+  @container screen (max-width: 66em) {
+    .columns {
+      gap: var(--s4);
+      grid-template-columns: minmax(0, 1fr) min(var(--columns-side, 360px), max(30cqi, 290px));
+    }
+    .isSideFirst {
+      grid-template-columns: min(var(--columns-side, 360px), max(30cqi, 290px)) minmax(0, 1fr);
+    }
+    .isAlone {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @container screen (min-width: 66em) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr) calc(var(--columns-side, 360px) * 1.2);
+    }
+    .isSideFirst {
+      grid-template-columns: calc(var(--columns-side, 360px) * 1.2) minmax(0, 1fr);
+    }
+    .isAlone {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   .main {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

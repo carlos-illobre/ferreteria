@@ -10,6 +10,7 @@ const expected: ColumnKinds<SettingsTables> = {
     palette: "text",
     color_mode: "text null",
     updated_at: "text",
+    is_large_text: "integer null",
   },
   user_charge_ask: { user_id: "text", is_on: "integer", updated_at: "text" },
   user_offline: { user_id: "text", is_on_computer: "integer", updated_at: "text" },

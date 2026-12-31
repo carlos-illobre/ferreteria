@@ -9,7 +9,7 @@
   }
   /* The Stat's number (label, <br>, number, note). */
   .stat > :last-child > span:nth-of-type(2) {
-    font-size: var(--t24);
+    font-size: var(--figure-l);
   }
   @media (max-width: 899px) {
     .stats {
@@ -23,7 +23,7 @@
       min-width: 0;
     }
     .stat > :last-child > span:nth-of-type(2) {
-      font-size: var(--t20);
+      font-size: var(--figure-s);
     }
   }
 }

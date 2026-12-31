@@ -144,6 +144,11 @@
     --l42: 42px;
     --l44: 44px;
     --l52: 52px;
+    /* La cifra de una tarjeta: es lo que se viene a buscar. */
+    --figure-s: 20px;
+    --figure-m: 22px;
+    --figure-l: 24px;
+    --figure-line: 28px;
     --h18: 18px;
     --h20: 20px;
     --h22: 22px;
@@ -189,6 +194,9 @@
     --time-micro: 120ms;
     --time: 200ms;
     --time-nav: 320ms;
+
+    /* Cuánto más anchas van las ventanas, los globos y el menú con «Letra grande». */
+    --wider: 1;
 
     /* El marco */
     --sidebar: 252px;

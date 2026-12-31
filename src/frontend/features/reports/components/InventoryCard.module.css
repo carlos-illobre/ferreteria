@@ -22,4 +22,10 @@
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
+  /* What it counts is behind its «?». */
+  @container screen (max-width: 66em) {
+    .why {
+      display: none;
+    }
+  }
 }

@@ -9,4 +9,9 @@
   .isNegative {
     color: var(--error-text);
   }
+  @media (min-width: 900px) {
+    html[data-text="large"] .peso {
+      font-size: max(0.62em, var(--t12));
+    }
+  }
 }

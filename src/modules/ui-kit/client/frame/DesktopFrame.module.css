@@ -74,4 +74,11 @@
       transform: translateY(6px);
     }
   }
+  /* RF-CF-28: only with large text is the screen a container, so every «@container screen (max-width: 66em)» of the app is a rule
+     of that mode, and no other: the ordinary look never changes. 66em, in its own letters, is a window 1366 px wide. */
+  @media (min-width: 900px) {
+    html[data-text="large"] .screen {
+      container: screen / inline-size;
+    }
+  }
 }

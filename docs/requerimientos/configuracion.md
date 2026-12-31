@@ -5,6 +5,13 @@
   `[OK]` Elegir la **paleta de colores**. El modo claro u oscuro se cambia con el sol y la luna de la
   cabecera y también es una preferencia. `[OK]` Las preferencias (animaciones, paleta y modo) se guardan **por usuario**, en el servidor: son las mismas en la
   laptop y en el celular.
+- **RF-CF-28** `[SI]` **Letra grande** (computadora): para quien ve poco, en Configuración → «Cómo se ve». Apagada de entrada;
+  se guarda con la cuenta, como las demás preferencias, y se aplica en el acto, también en el ingreso si esa computadora ya
+  la conoce.
+  - Agranda alrededor de un 30 % lo que se lee para trabajar (nombres, precios, cantidades, botones, campos, menús), nada
+    queda por debajo de 16 px, y lo secundario lleva más contraste. Las cifras que se vienen a buscar son lo más grande.
+  - Las pantallas se acomodan para que todo entre: ningún texto cortado, ninguna barra horizontal.
+  - No cambia nada con la opción apagada, ni en el celular, aunque la cuenta la tenga prendida. Tampoco lo que se imprime.
 - **RF-CF-02** `[SI]` **Administración**: parámetros que afectan a todos los usuarios, en sus pestañas Parámetros, Horario del
   local y Usuarios.
 - **RF-CF-03** `[SI]` **Ningún valor fijo en el código:** todo número del negocio que afecta a la aplicación
@@ -17,6 +24,7 @@
   |---|---|---|
   | Animaciones activadas | Configuración | RF-CF-01 |
   | Paleta de colores | Configuración | RF-CF-01 |
+  | Letra grande (computadora) | Configuración | RF-CF-28 |
   | Atajos de teclado (computadora) | Configuración | RF-TE-26 |
   | Múltiplo de redondeo | Administración | RF-PR-07 |
   | Opciones de % de ganancia | Administración | RF-PR-02 |

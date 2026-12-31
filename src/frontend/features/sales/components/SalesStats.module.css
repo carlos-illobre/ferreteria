@@ -8,6 +8,6 @@
   }
   /* The Stat's number (label, <br>, number). */
   .stat > :last-child > span:nth-of-type(2) {
-    font-size: var(--t20);
+    font-size: var(--figure-s);
   }
 }

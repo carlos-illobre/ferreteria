@@ -66,7 +66,7 @@ export const InventoryCard = (): JSX.Element => {
         <InventoryHelp />
       </div>
       <div class={`${styles.row} ${styles.apart}`}>
-        <span class={text.quiet}>De lo vendido en los últimos 30 días, ya contado</span>
+        <span class={`${text.quiet} ${styles.why}`}>De lo vendido en los últimos 30 días, ya contado</span>
         <Share value={today.countedShare} />
       </div>
       <Meter value={today.countedShare} size="lg" label="Inventario" />

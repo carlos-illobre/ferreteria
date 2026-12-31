@@ -93,7 +93,7 @@ export const DebtSide = (): JSX.Element => {
       isFootStacked
       {...(canDo("customers.edit") && { foot: add, footHint: "Solo hace falta el nombre" })}
     >
-      <CardBody gap="s4">
+      <CardBody gap="s4" class={styles.side}>
         <Hero
           label="Te deben en total"
           help={<DebtHelp />}

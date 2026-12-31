@@ -125,10 +125,31 @@ describe("theme palette and motion", () => {
   });
 });
 
+describe("theme large text", () => {
+  it("RF-CF-28: off at first; on and off again at once, remembered, and nothing left on the page", async () => {
+    const { theme, dataset, saved } = await openPage();
+    expect([theme.isLargeText.value, "text" in dataset]).toEqual([false, false]);
+    theme.setLargeText(true);
+    expect([theme.isLargeText.value, dataset["text"], saved("ui-text")]).toEqual([true, "large", "large"]);
+    theme.setLargeText(false);
+    expect([theme.isLargeText.value, "text" in dataset, saved("ui-text")]).toEqual([false, false, "normal"]);
+  });
+
+  it("RF-CF-28: what the device remembers is there from the start", async () => {
+    expect((await openPage({ "ui-text": "large" })).dataset["text"]).toBe("large");
+  });
+
+  it("RF-CF-28: it comes with the rest of the account's choices", async () => {
+    const { theme, dataset } = await openPage();
+    theme.apply({ mode: null, palette: "lavender", isMotionOn: true, isLargeText: true });
+    expect([dataset["text"], theme.isLargeText.value]).toEqual(["large", true]);
+  });
+});
+
 describe("theme.apply", () => {
   it("RF-CF-01: a choice made on another device: mode and palette in one fade, all three remembered", async () => {
     const { theme, dataset, fades, saved } = await openPage();
-    theme.apply({ mode: "dark", palette: "steel", isMotionOn: false });
+    theme.apply({ mode: "dark", palette: "steel", isMotionOn: false, isLargeText: false });
     expect(dataset).toEqual({ theme: "dark", palette: "steel", motion: "off" });
     expect([fades.mock.calls.length, saved("ui-mode"), saved("ui-palette"), saved("ui-motion")]).toEqual([
       1,
@@ -140,13 +161,13 @@ describe("theme.apply", () => {
 
   it("ADR-0007: following the device again forgets the chosen mode; nothing new, no fade", async () => {
     const { theme, fades, saved } = await openPage({ "ui-mode": "light" });
-    theme.apply({ mode: null, palette: "lavender", isMotionOn: true });
+    theme.apply({ mode: null, palette: "lavender", isMotionOn: true, isLargeText: false });
     expect([theme.chosenMode.value, saved("ui-mode"), fades.mock.calls.length]).toEqual([null, null, 0]);
   });
 
   it("ADR-0007: a new palette alone also fades", async () => {
     const { theme, fades } = await openPage();
-    theme.apply({ mode: null, palette: "clay", isMotionOn: true });
+    theme.apply({ mode: null, palette: "clay", isMotionOn: true, isLargeText: false });
     expect([theme.palette.value, fades.mock.calls.length]).toEqual(["clay", 1]);
   });
 });

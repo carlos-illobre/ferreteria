@@ -5,7 +5,7 @@
   z-index: var(--mark-layer, 10);
   box-sizing: border-box;
   pointer-events: none;
-  border: 3px solid var(--mark-color, currentcolor);
+  border: var(--mark-width, 3px) solid var(--mark-color, currentcolor);
   border-radius: var(--mark-radius, 14px);
   transition-property: left, top, width, height;
   transition-duration: var(--mark-time, 140ms);

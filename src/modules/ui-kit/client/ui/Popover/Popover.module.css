@@ -2,8 +2,9 @@
   .popover {
     position: fixed;
     z-index: 60;
+    width: calc(var(--width) * var(--wider));
     min-width: 220px;
-    max-width: 420px;
+    max-width: calc(420px * var(--wider));
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 20px;

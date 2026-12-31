@@ -45,6 +45,15 @@
     border-radius: 18px;
     font-size: var(--t19);
   }
+  /* A long one takes two lines before being cut. */
+  @container screen (min-width: 1px) {
+    .lg {
+      padding: 6px 14px;
+      line-height: 1.15;
+      white-space: normal;
+      text-wrap: balance;
+    }
+  }
   .block {
     display: flex;
     width: 100%;

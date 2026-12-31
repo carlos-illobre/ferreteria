@@ -1,0 +1,101 @@
+/* «Letra grande» (RF-CF-28, ADR-0007): the scale for whoever sees little, only on the computer (ADR-0009: from 900 px).
+   Nothing under 16 px; what is read to work, about 30 % bigger; the titles, already big, hardly grow. */
+@layer tokens {
+  @media (min-width: 900px) {
+    html[data-text="large"] {
+      --t9: 16px;
+      --t9-5: 16px;
+      --t10: 16px;
+      --t10-5: 16px;
+      --t11: 16px;
+      --t11-5: 16px;
+      --t12: 16px;
+      --t12-5: 16px;
+      --t13: 17px;
+      --t13-5: 17.5px;
+      --t14: 18px;
+      --t14-5: 18.5px;
+      --t15: 19px;
+      --t16: 20px;
+      --t17: 21px;
+      --t17-5: 21.5px;
+      --t18: 22px;
+      --t19: 23px;
+      --t20: 24px;
+      --t21: 25px;
+      --t22: 26px;
+      --t24: 27px;
+      --t26: 28px;
+      --t28: 30px;
+      --t30: 31px;
+      --t36: 40px;
+      --t38: 42px;
+      --t40: 46px;
+      --l16: 21px;
+      --l17: 22px;
+      --l18: 23px;
+      --l19: 24px;
+      --l20: 25px;
+      --l21: 26px;
+      --l22: 27px;
+      --l24: 29px;
+      --l25: 30px;
+      --l26: 31px;
+      --l28: 32px;
+      --l30: 34px;
+      --l32: 35px;
+      --l34: 37px;
+      --l40: 46px;
+      --l42: 46px;
+      --l44: 52px;
+      --figure-s: 28px;
+      --figure-m: 32px;
+      --figure-l: 32px;
+      --figure-line: 38px;
+      --h18: 22px;
+      --h20: 24px;
+      --h22: 26px;
+      --h24: 30px;
+      --h26: 32px;
+      --h28: 34px;
+      --h30: 36px;
+      --h32: 40px;
+      --h34: 42px;
+      --h36: 44px;
+      --h38: 45px;
+      --h40: 46px;
+      --h42: 48px;
+      --h44: 50px;
+      --h46: 52px;
+      --h48: 54px;
+      --h52: 58px;
+      --h54: 60px;
+      --h56: 62px;
+      --wider: 1.25;
+      --sidebar: 288px;
+      --sidebar-collapsed: 76px;
+      /* RF-TE-11: the mark of the arrows. */
+      --mark-width: 4px;
+    }
+    /* Nearer the ink, in every palette and mode: the attribute twice, to come after theirs. */
+    html[data-text="large"][data-text][data-text] {
+      --text-2: color-mix(in srgb, var(--ink) 82%, var(--surface));
+      --text-3: color-mix(in srgb, var(--ink) 74%, var(--surface));
+      --disabled-text: color-mix(in srgb, var(--ink) 60%, var(--surface));
+      --ring: 0 0 0 2px var(--brand), 0 0 0 6px color-mix(in srgb, var(--brand) 35%, transparent);
+      --ring-error: 0 0 0 2px var(--error), 0 0 0 6px color-mix(in srgb, var(--error) 30%, transparent);
+    }
+  }
+}
+@layer base {
+  @media (min-width: 900px) {
+    html[data-text="large"] :focus-visible {
+      outline-width: 4px;
+    }
+    /* The cursor where one writes: as wide as a letter where the browser knows how. */
+    html[data-text="large"] :is(input, textarea) {
+      caret-color: var(--brand);
+      caret-shape: block;
+    }
+  }
+}

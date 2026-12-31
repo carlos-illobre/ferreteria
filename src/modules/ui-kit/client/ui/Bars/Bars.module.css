@@ -43,4 +43,24 @@
       transform: scaleY(0);
     }
   }
+  /* Many bars: a label every five, whole and big, instead of all of them small and squeezed. */
+  @container screen (max-width: 66em) {
+    .bars:has(> :nth-child(20)) {
+      gap: 3px;
+    }
+    .bars:has(> :nth-child(20)) > * {
+      min-width: 0;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .bars:has(> :nth-child(20)) .label {
+      display: flex;
+      justify-content: center;
+      font-size: var(--t14);
+      white-space: nowrap;
+      visibility: hidden;
+    }
+    .bars:has(> :nth-child(20)) > :nth-child(5n + 1) .label {
+      visibility: visible;
+    }
+  }
 }

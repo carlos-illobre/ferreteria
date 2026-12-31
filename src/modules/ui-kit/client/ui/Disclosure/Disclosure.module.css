@@ -84,4 +84,10 @@
       min-height: var(--h40);
     }
   }
+  @media (min-width: 900px) {
+    html[data-text="large"] .value {
+      white-space: normal;
+      text-align: right;
+    }
+  }
 }

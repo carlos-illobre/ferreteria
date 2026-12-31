@@ -158,4 +158,19 @@
     font-size: var(--t11);
     padding: 0 5px;
   }
+  /* Large text: in a low window the items shrink before the list scrolls. */
+  @media (min-width: 900px) {
+    html[data-text="large"] .item {
+      flex: 0 1 auto;
+      min-height: 34px;
+    }
+  }
+  @media (min-width: 900px) and (max-height: 800px) {
+    html[data-text="large"] .brand {
+      margin-bottom: 4px;
+    }
+    html[data-text="large"] .sidebar > .scroll {
+      gap: 1px;
+    }
+  }
 }

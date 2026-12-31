@@ -47,4 +47,10 @@
       transform: scale(0.98);
     }
   }
+  /* A sheet wider than the window, without its blank margins, brings no bar. */
+  @media (min-width: 900px) {
+    html[data-text="large"] .paper {
+      overflow-x: clip;
+    }
+  }
 }
