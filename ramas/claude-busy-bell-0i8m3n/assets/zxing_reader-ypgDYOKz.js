@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/claude-busy-bell-0i8m3n/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};

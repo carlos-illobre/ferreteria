@@ -1,0 +1,1 @@
+function e(e){return new Worker(`/ferreteria/ramas/claude-busy-bell-0i8m3n/assets/pdf.worker-BFuImb8i.js`,{name:e?.name})}export{e as default};
