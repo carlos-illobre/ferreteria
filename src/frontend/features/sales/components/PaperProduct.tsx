@@ -1,4 +1,4 @@
-// CU-10 RF-VE-05 RF-VE-06 RF-VE-01
+// CU-10 RF-VE-05 RF-VE-06 RF-VE-01 RF-VE-16
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { SearchField } from "@modules/ui-kit/client/ui/index";
@@ -14,41 +14,74 @@ export interface PaperProductProps {
   product: string;
   // Picked from the list: no suggestions until it is typed again.
   isPicked: boolean;
+  // The ones like what the page said, drawn with the line (PaperNoted): while there are, the arrows and Enter of the box are
+  // theirs, and nothing is searched.
+  offered: Picked[];
   onType: (product: string) => void;
-  onPick: (product: Product) => void;
+  onPick: (product: Picked) => void;
+  // Which of the offered ones Enter picks; null: none.
+  onMark: (at: number | null) => void;
 }
+
+type Picked = Pick<Product, "id" | "name">;
 
 const step = (active: number, by: number, count: number): number => (active + by + count) % count;
 
+interface Open {
+  isOpen: boolean;
+  active: number;
+  show: (isOpen: boolean) => void;
+  mark: (at: number) => void;
+}
+
+// Whether its list is open, and which one Enter picks.
+const useOpen = (onMark: PaperProductProps["onMark"]): Open => {
+  const [isOpen, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const mark = (at: number): void => {
+    setActive(at);
+    onMark(at);
+  };
+  const show = (isNowOpen: boolean): void => {
+    setOpen(isNowOpen);
+    onMark(isNowOpen ? active : null);
+  };
+  return { isOpen, active, show, mark };
+};
+
+// What was typed searched in the device's catalog, only with the list open: a page may have 200 of these.
+const useHits = ({ product, isPicked, offered }: PaperProductProps, isOpen: boolean): Product[] => {
+  const { products, prep, ranks } = useDeviceCatalog();
+  const isSearching = [isOpen, !isPicked, !prep, !offered.length].every(Boolean);
+  return isSearching ? searchProducts(products, wordsOf(product), { ranks }) : [];
+};
+
 interface Finder {
-  words: string[];
   hits: Product[];
   active: number;
   isShown: boolean;
   open: () => void;
   close: () => void;
-  pick: (hit: Product) => void;
+  pick: (hit: Picked) => void;
   onKeyDown: (event: KeyboardEvent) => void;
   onInput: (typed: string) => void;
 }
 
-// What was typed searched in the device's catalog, which suggestion Enter picks and whether the list shows.
-const useFinder = ({ product, isPicked, onType, onPick }: PaperProductProps): Finder => {
-  const { products, prep, ranks } = useDeviceCatalog();
-  const [isOpen, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
-  const words = wordsOf(product);
-  const hits = isPicked || prep ? [] : searchProducts(products, words, { ranks });
-  const isShown = isOpen && hits.length > 0;
-  const pick = (hit: Product): void => {
-    setOpen(false);
-    onPick(hit);
+// Which suggestion Enter picks and whether the list shows: the ones offered, or the ones found.
+const useFinder = (props: PaperProductProps): Finder => {
+  const { isOpen, active, show, mark } = useOpen(props.onMark);
+  const hits = useHits(props, isOpen);
+  const some: Picked[] = props.offered.length ? props.offered : hits;
+  const isShown = isOpen && some.length > 0;
+  const pick = (hit: Picked): void => {
+    show(false);
+    props.onPick(hit);
   };
   const keys: Record<string, () => void> = {
-    ArrowDown: () => setActive(step(active, 1, hits.length)),
-    ArrowUp: () => setActive(step(active, -1, hits.length)),
-    Enter: () => pick(hits[active] ?? (hits[0] as Product)),
-    Escape: () => setOpen(false),
+    ArrowDown: () => mark(step(active, 1, some.length)),
+    ArrowUp: () => mark(step(active, -1, some.length)),
+    Enter: () => pick(some[active] ?? (some[0] as Picked)),
+    Escape: () => show(false),
   };
   const onKeyDown = (event: KeyboardEvent): void => {
     const handle = keys[event.key];
@@ -57,21 +90,12 @@ const useFinder = ({ product, isPicked, onType, onPick }: PaperProductProps): Fi
     handle();
   };
   const onInput = (typed: string): void => {
-    setActive(0);
-    setOpen(true);
-    onType(typed);
+    mark(0);
+    show(true);
+    props.onType(typed);
   };
-  return {
-    words,
-    hits,
-    active,
-    isShown,
-    open: () => setOpen(true),
-    close: () => setOpen(false),
-    pick,
-    onKeyDown,
-    onInput,
-  };
+  const [open, close] = [(): void => show(true), (): void => show(false)];
+  return { hits, active, isShown, open, close, pick, onKeyDown, onInput };
 };
 
 // The list stays while Tab goes over its suggestions; once one is picked the cursor goes back to the box, or it would fall
@@ -85,7 +109,7 @@ const useCursor = (finder: Finder) => {
   };
   // Back before it closed: it does not close, or it would take the cursor with it.
   const onFocusIn = (): void => clearTimeout(closing.current);
-  const pick = (hit: Product): void => {
+  const pick = (hit: Picked): void => {
     wrap.current?.querySelector("input")?.focus();
     finder.pick(hit);
   };
@@ -111,13 +135,13 @@ export const PaperProduct = (props: PaperProductProps): JSX.Element => {
         }}
         onInput={finder.onInput}
       />
-      {finder.isShown && (
+      {finder.hits.length > 0 && (
         <div class={find.pop} role="listbox" onMouseDown={(event) => event.preventDefault()}>
           {finder.hits.map((hit, index) => (
             <Suggestion
               key={hit.id}
               product={hit}
-              words={finder.words}
+              words={wordsOf(props.product)}
               isActive={index === finder.active}
               meta={null}
               onPick={() => pick(hit)}
