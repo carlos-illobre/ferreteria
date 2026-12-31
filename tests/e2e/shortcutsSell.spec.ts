@@ -4,6 +4,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openKeyboard, pressAfter } from "./shortcutsPage";
 import { keysInUse } from "./signedIn";
 import { chargeWindow } from "./confirmCharge";
+import { chooseMarkup } from "./markupSteps";
 
 const finder = (page: Page): Locator => page.getByPlaceholder("Buscá un producto para sumarlo");
 const letters = (page: Page): Locator => page.locator("[data-shortcut-letter]");
@@ -20,7 +21,7 @@ const openSale = async (page: Page): Promise<void> => {
   await expect(finder(page)).toBeFocused();
   await page.keyboard.type("silicona");
   await page.getByRole("option", { name: /Silicona acética/ }).click();
-  await page.getByRole("radio", { name: /^100/ }).click();
+  await chooseMarkup(page, 100);
 };
 
 test("RF-TE-22: the letters show while Alt is held, of what can be used, and go when it comes up", async ({

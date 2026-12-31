@@ -5,6 +5,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { signedIn } from "./signedIn";
 import { chargeSale } from "./confirmCharge";
+import { chooseMarkup } from "./markupSteps";
 
 const charged = (page: Page): Promise<unknown> =>
   page.waitForResponse((response) => response.url().endsWith("/api/customers/charge") && response.ok());
@@ -60,7 +61,7 @@ test("RF-VE-08: anular una compra a cuenta ya pagada dice cuánto devolver y que
   await signedIn(page, "/sell");
   await page.getByPlaceholder("Buscá un producto para sumarlo").fill("cable");
   await page.getByRole("option", { name: /Cable unipolar/ }).click();
-  await page.getByRole("radio", { name: /^100/ }).click();
+  await chooseMarkup(page, 100);
   await page.getByRole("button", { name: /Sin cliente/ }).click();
   await page.getByRole("dialog", { name: "Cliente de la venta" }).getByText("Plomería Ruiz").click();
   await page.getByRole("button", { name: /^Efectivo/ }).click();

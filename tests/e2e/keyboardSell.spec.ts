@@ -5,6 +5,7 @@ import { pressAfter } from "./shortcutsPage";
 import { scan, watchScans } from "./scanTyped";
 import { signedIn } from "./signedIn";
 import { confirmCharge } from "./confirmCharge";
+import { chooseMarkup, markupButton } from "./markupSteps";
 
 const finder = (page: Page): Locator => page.getByPlaceholder("Buscá un producto para sumarlo");
 const charge = (page: Page): Locator => page.getByRole("button", { name: /^Cobrar \$/ });
@@ -15,13 +16,16 @@ const marked = (page: Page): Locator => page.locator("[data-marked]");
 const done = (page: Page): Locator => page.getByText(/^Cobrado ·/);
 
 // A sale with one product, ready to be charged, and the keyboard in place.
-const openSale = async (page: Page): Promise<void> => {
+const openUnpriced = async (page: Page): Promise<void> => {
   await watchScans(page);
   await signedIn(page, "/sell");
   await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
   await finder(page).fill("silicona");
   await page.getByRole("option", { name: /Silicona acética/ }).click();
-  await page.getByRole("radio", { name: /^100/ }).click();
+};
+const openSale = async (page: Page): Promise<void> => {
+  await openUnpriced(page);
+  await chooseMarkup(page, 100);
   await expect(charge(page)).toBeEnabled();
 };
 
@@ -87,8 +91,8 @@ test("the arrows mark a row while the cursor stays in the search box", async ({ 
   await expect(marked(page)).toHaveCount(0);
 });
 
-test("Alt + «.» lists what else the row can do, and a number changes its markup", async ({ page }) => {
-  await openSale(page);
+test("Alt + «.» lists what else the row can do, and a number chooses its missing markup", async ({ page }) => {
+  await openUnpriced(page);
   await finder(page).focus();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Alt+.");
@@ -97,16 +101,15 @@ test("Alt + «.» lists what else the row can do, and a number changes its marku
   await expect(more.getByRole("menuitem").nth(1)).toHaveAccessibleName(
     /^(Ver el código|Ponerle el código de barras) [A-Z]$/,
   );
-  await expect(more.getByRole("menuitem", { name: "Ganancia 100 % La de ahora" })).toBeVisible();
+  await expect(more.getByRole("menuitem", { name: "Ganancia 100 % 3" })).toBeVisible();
+  await expect(more.getByRole("menuitem", { name: "Otra ganancia 6" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(more).toBeHidden();
   await pressAfter(page, 700, "Alt+.");
   await page.keyboard.press("2");
   await expect(more).toBeHidden();
-  await expect(page.getByRole("radio", { name: /^200/ })).toBeChecked();
+  await expect(markupButton(page, 200)).toBeVisible();
   await expect(finder(page)).toHaveValue("");
-  // As it was, for the other tests of the shop.
-  await page.getByRole("radio", { name: /^100/ }).click();
 });
 
 test("Alt + 0 goes to the menu, where a letter alone opens its section; Esc comes back", async ({ page }) => {

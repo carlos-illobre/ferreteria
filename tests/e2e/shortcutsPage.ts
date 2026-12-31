@@ -1,6 +1,7 @@
 // What the tests of the shortcuts share: the page with its keyboard on, a sale to work on, and what goes to the server.
 import { expect, type Locator, type Page } from "@playwright/test";
 import { signedIn } from "./signedIn";
+import { chooseMarkup } from "./markupSteps";
 
 const keyboardIsOn = (page: Page): Promise<void> =>
   page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
@@ -38,7 +39,7 @@ export const addToSale = async (page: Page, query: string, name: RegExp): Promis
 // With its price: it can be charged.
 export const addPriced = async (page: Page): Promise<void> => {
   await addToSale(page, "silicona acetica", /Silicona acética/);
-  await page.getByRole("radio", { name: /^100/ }).click();
+  await chooseMarkup(page, 100);
   await expect(page.getByRole("button", { name: /^Cobrar \$/ })).toBeEnabled();
 };
 

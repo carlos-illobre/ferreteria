@@ -5,6 +5,7 @@ import { expect, test, type Page, type Response } from "@playwright/test";
 import { e2eOwnerOnlyEmail, e2eOwnerOnlyToken } from "./e2eSession";
 import { signedIn } from "./signedIn";
 import { chargeSale } from "./confirmCharge";
+import { chooseMarkup } from "./markupSteps";
 
 const roleName = "El negocio entero";
 
@@ -44,7 +45,7 @@ test("RF-US-29 RF-US-32: el dueño arma el rol del negocio, se lo da y vende, si
   await menu.getByRole("button", { name: "Vender" }).click();
   await page.getByPlaceholder("Buscá un producto para sumarlo").fill("cable");
   await page.getByRole("option", { name: /Cable unipolar/ }).click();
-  await page.getByRole("radio", { name: /^100/ }).click();
+  await chooseMarkup(page, 100);
   const charged = answered(page, "/api/sell/charge");
   await chargeSale(page);
   expect((await charged).status()).toBe(200);
