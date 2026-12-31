@@ -7,7 +7,7 @@ import { addPerson } from "@backend/app/roleFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { administratorPermissions } from "@shared/roles/factoryRoles";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
-import { give, holdersOf, holding, ME, post, save, take } from "./roleAsks";
+import { give, holdersOf, holding, ME, post, remove, save, take } from "./roleAsks";
 import { listedRoles, roleNamed } from "./rolesFixtures";
 
 // Having just confirmed who acts: the most they could ever do.
@@ -37,7 +37,7 @@ describe("an Administrador and the roles", () => {
       200,
       undefined,
     ]);
-    expect(await post(app, "/api/roles/delete", { id: hr.id, version: 2 })).toEqual([200, undefined]);
+    expect(await remove(app, hr.id, 2)).toEqual([200, undefined]);
   });
 
   it.each(["admin", "superAdmin"])("RF-US-17: %s is not edited, renamed nor deleted", async (id) => {
@@ -53,7 +53,7 @@ describe("an Administrador and the roles", () => {
     };
     for (const change of [{}, { permissions: [] }, { permissions: ["sell.charge"] }, { name: "Jefe" }])
       expect((await save(app, { ...same, ...change }))[0]).toBeGreaterThanOrEqual(400);
-    expect(await post(app, "/api/roles/delete", { id, version: role.version })).toEqual([409, "role_fixed"]);
+    expect(await remove(app, id, role.version)).toEqual([409, "role_fixed"]);
     expect(await listedRoles(app)).toEqual(before);
   });
 

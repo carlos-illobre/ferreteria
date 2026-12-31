@@ -88,7 +88,10 @@ export const saveRole: (edit: RoleEdit, key: string) => Promise<RoleSaved> = asy
 };
 
 // RF-US-25: whoever had it loses it.
-export const deleteRole: (sent: Role, key: string) => Promise<RoleSaved> = async ({ id, version }) => {
+export const deleteRole: (
+  sent: { role: Role; holders: string[] | null },
+  key: string,
+) => Promise<RoleSaved> = async ({ role: { id, version } }) => {
   if (id === "deposito") otherEdit();
   const role = current(id);
   if (!role || role.version !== version)

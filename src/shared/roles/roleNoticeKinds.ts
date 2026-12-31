@@ -16,4 +16,14 @@ export const roleNoticeKinds = {
       `Al arrancar, el sistema le dio ${roles} a la cuenta que se eligió al instalar Ferrebress` +
       `${hasSignedIn ? "" : ", que todavía no entró nunca"}. Si no lo esperabas, revisá esta lista.`,
   }),
+  // RF-US-17 RF-US-37: left once by the change of permissions (202612311000): the roles made by people that manage people or roles.
+  guardedRoles: declareNoticeKind({
+    permission: "fixed.giveSuperAdmin",
+    place: "users" satisfies NoticePlace,
+    params: v.object({ roles: v.array(v.pipe(v.string(), v.maxLength(100))) }),
+    text: ({ roles }) =>
+      `${roles.length > 1 ? "Estos roles administran" : "Este rol administra"} personas o roles: ${roles.map((name) => `«${name}»`).join(", ")}. ` +
+      "Quien tiene «Dar roles» o «Darse roles» ahora puede dar cualquier rol del negocio, también con sueldos. " +
+      "Eso lo cambia solo un SuperAdministrador: revisalo en Roles.",
+  }),
 };

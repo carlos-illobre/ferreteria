@@ -6,7 +6,7 @@ import { addPerson } from "@backend/app/roleFixtures";
 import type { TestApp } from "@backend/app/testApp";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { withNeeds } from "@modules/access/shared/withNeeds";
-import { give, holdersOf, holding, ME, post, save, storeRole, take } from "./roleAsks";
+import { give, holdersOf, holding, ME, remove, save, storeRole, take } from "./roleAsks";
 
 const ASKS = [403, "confirm_needed"];
 const OK = [200, undefined];
@@ -53,7 +53,7 @@ describe.each(salaries)("%s", (permission) => {
     // It had it: renaming it gives nobody anything.
     expect(await save(app, { ...change, version: 4, name: "Otro", permissions: withIt })).toEqual(OK);
     expect(await save(app, { ...change, version: 5 })).toEqual(OK);
-    expect(await post(app, "/api/roles/delete", { id: "rol", version: 6 })).toEqual(OK);
+    expect(await remove(app, "rol", 6)).toEqual(OK);
   });
 });
 

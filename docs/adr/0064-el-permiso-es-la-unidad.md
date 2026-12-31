@@ -9,7 +9,8 @@
 1. **El permiso es la unidad.** Un rol es solo un nombre para un grupo de permisos que tiene sentido que alguien tenga
    juntos. Una persona es un grupo de roles, y puede hacer y ver **exactamente la suma** de sus permisos: ninguno resta.
    - Ninguna pantalla, ruta, aviso ni texto pregunta qué rol tiene alguien; pregunta «¿tiene este permiso?» (`allow`, `canDo`).
-     Un chequeo (`tools/checks/roleIds.mjs`) falla si el id o el nombre de un rol aparece fuera de las carpetas de los roles.
+     Un chequeo (`tools/checks/roleIds.mjs`) falla si se compara o se busca el id o el nombre de un rol, o se importa
+     `protectedRoles`, fuera de las carpetas de los roles.
    - **La única excepción** que tiene la identidad de un rol: Administrador y SuperAdministrador están protegidos. Y se
      expresa también con permisos (`fixed.giveAdmin`, `fixed.giveSuperAdmin`, `fixed.editAdmin`, `fixed.removeAccount`),
      exclusivos del SuperAdministrador y con la huella. Un solo archivo lo sabe: `src/shared/roles/protectedRoles.ts`.
@@ -38,8 +39,11 @@
 5. **`params.edit` se parte en dos.** «Parámetros del negocio» (`params.business`: porcentajes, recargos, ventas, stock, compras,
    avisos, categorías de costos fijos y horario) y «Parámetros del sistema» (`params.edit`, con el mismo id: procesos y datos
    públicos). Cada parámetro declara el suyo por su grupo; el servidor manda y acepta solo los de los permisos que se tienen.
-6. **Borrar un rol dice quién pierde qué,** persona por persona. La pantalla manda cuántos mostró (`people`); si alguien lo
-   recibió mientras tanto, el servidor no lo borra (409 `role_changed`).
+6. **Borrar un rol dice quién pierde qué,** persona por persona. La pantalla manda cuántos mostró (`people`) y quiénes (`holders`; vacío,
+   nadie; `null`, quien no ve la lista de correos). Si ahora lo tiene otra gente, el servidor no lo borra (409 `role_changed`).
+7. **Al actualizar,** el Administrador que ya existía recibe solo lo nuevo, no lo que un SuperAdministrador le sacó. Si hay roles armados
+   que administran personas o roles, los SuperAdministradores ven un aviso en Usuarios con sus nombres (`guardedRoles`): con «Dar
+   roles» o «Darse roles» ahora se da cualquier rol del negocio.
 
 ## Alternativas consideradas
 | Tema | Alternativa | A favor | En contra |

@@ -1,5 +1,6 @@
 // RF-EM-02 RF-RS-45 (S14 SRV-1): from which screens a report takes no picture by itself.
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
+import { myPermissions } from "@domain/Access/myPermissions";
 import { showsSalaries } from "./showsSalaries";
 
 // The screens' table loads every screen (a page is needed): their places are what counts here.
@@ -9,7 +10,7 @@ vi.mock("./findScreen", () => {
     ...{ "/employees": { id: "employees" }, "/employee/ana": { id: "employee", parent: "employees" } },
     ...{ "/business": { id: "business" }, "/pay-scale": { id: "pay-scale" } },
     ...{ "/pay-missing": { id: "pay-missing", parent: "payslips" }, "/sell": { id: "sell" } },
-    ...{ "/expenses": { id: "expenses" }, "/reports": { id: "reports" } },
+    ...{ "/anomalies": { id: "anomalies" }, "/expenses": { id: "expenses" }, "/reports": { id: "reports" } },
   };
   return { findScreen: (path: string) => places[path] };
 });
@@ -19,6 +20,15 @@ it.each([
   ...["/expenses", "/reports"],
 ])("S14 SRV-1: %s shows salaries", (path) => {
   expect(showsSalaries(path)).toBe(true);
+});
+
+afterEach(() => (myPermissions.value = null));
+
+it("RF-RS-45: Anomalías too, for who sees a receipt's; for anybody else it takes its picture", () => {
+  myPermissions.value = new Set(["anomalies.view", "payroll.manage"]);
+  expect(showsSalaries("/anomalies")).toBe(true);
+  myPermissions.value = new Set(["anomalies.view", "anomalies.resolve", "anomalies.errors"]);
+  expect(showsSalaries("/anomalies")).toBe(false);
 });
 
 it("RF-EM-02: any other takes its picture", () => {

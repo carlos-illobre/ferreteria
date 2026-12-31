@@ -87,7 +87,10 @@ describe("the fixed roles in Roles", () => {
     const counter = await roleNamed(app, "Mostrador");
     await holdOnly(app, ["roles.manage"]);
     expect((await save(app, { ...counter, permissions: [] })).status).toBe(200);
-    const deleted = await app.request("/api/roles/delete", postJson({ id: counter.id, version: 2 }));
+    const deleted = await app.request(
+      "/api/roles/delete",
+      postJson({ id: counter.id, version: 2, people: 1, holders: ["other@ejemplo.com"] }),
+    );
     expect(deleted.status).toBe(200);
   });
 });

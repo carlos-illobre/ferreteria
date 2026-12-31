@@ -99,7 +99,14 @@ describe("a permission just lost", () => {
 
   it("S5 UI-1: by deleting the role", async () => {
     const { app, ask } = await world(["sell.charge"]);
-    expect((await app.request("/api/roles/delete", postJson({ id: "turno", version: 1 }))).status).toBe(200);
+    expect(
+      (
+        await app.request(
+          "/api/roles/delete",
+          postJson({ id: "turno", version: 1, people: 1, holders: null }),
+        )
+      ).status,
+    ).toBe(200);
     expect(await ask("/api/sell/charge")).toBe(403);
     expect(await storedFailures(app)).toEqual([]);
   });

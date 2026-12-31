@@ -6,7 +6,7 @@ import { confirmedNow } from "@backend/app/confirmFixtures";
 import { addPerson } from "@backend/app/roleFixtures";
 import type { TestApp } from "@backend/app/testApp";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
-import { give, holdersOf, holding, ME, post, save, storeRole, take } from "./roleAsks";
+import { give, holdersOf, holding, ME, post, remove, save, storeRole, take } from "./roleAsks";
 import { listedRoles, roleNamed } from "./rolesFixtures";
 
 const guarded = [...permissionCatalog.guarded];
@@ -49,7 +49,7 @@ describe.each(guarded)("an Administrador and a role with %s", (permission) => {
       { permissions: [] },
     ])
       expect(await save(app, { ...same, ...change })).toEqual(NO);
-    expect(await post(app, "/api/roles/delete", { id: "cuentas", version: 1 })).toEqual(NO);
+    expect(await remove(app, "cuentas", 1)).toEqual(NO);
     expect(await stored()).toEqual(before);
   });
 
@@ -82,7 +82,7 @@ describe("the SuperAdministrador", () => {
       () => give(app, email, id),
       () => take(app, email, id),
       () => save(app, { ...all, id, version: 1, permissions: ["sell.charge", "users.roles"] }),
-      () => post(app, "/api/roles/delete", { id, version: 2 }),
+      () => remove(app, id, 2),
     ];
     for (const step of steps) {
       await confirmedNow(app, "2026-12-16T14:00:00.000Z");

@@ -73,8 +73,8 @@ server/   kysely and hono; only the host's backend imports it
                        role; it counts what waits for a confirmation too
   listRoles.ts      listRoles(db, setup) → Role[] (fixed first, then by name)
   saveRole.ts       saveRole(write, draft, { id, createdAt }) → { id, version, userIds }
-  deleteRole.ts     deleteRole(write, { id, version, people? }) → { userIds }; people: how many the screen said
-                    lose it
+  deleteRole.ts     deleteRole(write, { id, version, people, holders }) → { userIds }; people and holders: how many and
+                    which users the screen said lose it (holders null: it only said how many)
   giveRole.ts       giveRole(write, { userId, roleId }) → whether it changed
   takeRole.ts       takeRole(write, { userId, roleId }) → whether it changed
   removeUserRoles.ts   removeUserRoles(trx, userId): when the host removes an account
@@ -95,7 +95,7 @@ What each operation asks for (`AccessRules`, refusals as `AccessError`):
 |---|---|---|
 | `saveRole` of a new or common role | `manageRoles`; for a permission it adds that one lacks, also `giveRoles` and `giveOwnRoles`; with a guarded one, had or added, also `manageGuarded` | 403 `no_permission`, `not_own_permission`, `confirm_needed`; 400 `unknown_permission`, `exclusive_permission`, `needs_permission`; 409 `role_name_taken` (case and accents ignored), `too_many_roles`, `role_changed` (version is not the one read); 404 `role_not_found` |
 | `saveRole` of a fixed role | its `editPermission` (and the same for what it adds); name and description stay | 409 `role_fixed` (also when `editPermission` is null) |
-| `deleteRole` | `manageRoles` (and `manageGuarded`, as above); never a fixed role | 403, 404, 409 `role_fixed`, `role_changed` (also when more or fewer people have it than said) |
+| `deleteRole` | `manageRoles` (and `manageGuarded`, as above); never a fixed role | 403, 404, 409 `role_fixed`, `role_changed` (also when other people have it than said) |
 | `giveRole`, `takeRole` of a fixed role | its `givePermission`, also on oneself | 403; 404; 409 `too_many_user_roles`; 403 `own_super_admin` (taking a `cannotRemoveFromSelf` role from oneself) |
 | `giveRole`, `takeRole` of a common role | one with a guarded permission, `giveGuarded`; any other, to oneself `giveOwnRoles`, to anyone else `giveRoles` | same; 403 `confirm_needed` |
 | `canRemoveAccount` | `removeFixedAccount` if the user holds a fixed role or a guarded permission, else `removeAccount`; pass the open transaction | — (boolean) |

@@ -46,3 +46,7 @@ export const storeRole = async (app: TestApp, id: string, permissions: string[])
     .values(permissions.map((permission) => ({ role_id: id, permission })))
     .execute();
 };
+
+// As the screen that only says how many have it.
+export const remove = async (app: TestApp, id: string, version: number): Promise<Answer> =>
+  post(app, "/api/roles/delete", { id, version, people: (await holdersOf(app, id)).length, holders: null });

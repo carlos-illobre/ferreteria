@@ -86,7 +86,7 @@
   desde la aplicación. La lista está en [permisos.md](permisos.md).
 - **RF-US-16** `[SI]` **Roles.** Un rol es un nombre, una descripción opcional y un grupo de permisos. En la
   pantalla **Roles** se crean roles, y a los que no son fijos (RF-US-17) se les cambia el nombre o la descripción,
-  se les suman o sacan permisos y se borran. El nombre es obligatorio y no se repite (sin importar mayúsculas). Un rol puede quedar sin permisos.
+  se les suman o sacan permisos y se borran. El nombre es obligatorio, no se repite (sin importar mayúsculas) y no lleva signos que no se ven. Un rol puede quedar sin permisos.
   `[OK]` **Permisos que se necesitan:** al marcar un permiso se marcan también los que necesita. Un permiso que
   necesita otro permiso marcado no se puede desmarcar: queda marcado, con «Lo necesita «…»», hasta desmarcar el
   que lo necesita.
@@ -104,7 +104,8 @@
 - **RF-US-37** `[SI]` **Roles de fábrica.** La instalación trae además **Encargado, Gerente, Contador y RRHH**, con los permisos
   de la columna «De fábrica» de [permisos.md](permisos.md). Son roles como cualquiera: quien administra los cambia, los
   renombra o los borra, y uno borrado no vuelve. En una instalación que ya andaba, nadie pierde nada de lo que podía hacer,
-  los roles armados quedan como estaban, y uno de fábrica cuyo nombre ya se usa no se crea.
+  los roles armados quedan como estaban, y uno de fábrica cuyo nombre ya se usa no se crea. Si había roles armados que administran personas o roles, los
+  SuperAdministradores ven un aviso en Usuarios que los nombra.
 - **RF-US-18** `[SI]` **Varios roles por persona.** Una persona puede tener ninguno, uno o varios roles, y puede
   hacer todo lo que permita cualquiera de ellos: los permisos se suman, nunca se restan. Los roles de cada persona se dan y
   se quitan en la lista de correos de Administración o desde el rol, en Roles (RF-US-36), cada caso con su permiso:
@@ -148,7 +149,7 @@
   catálogo, con costos y stock; la venta en curso sin «Vender»).
 - **RF-US-25** `[SI]` **Avisos antes de perder permisos.** Borrar un rol que tienen personas dice antes cuántas son
   («2 personas tienen este rol: lo pierden.»), quién es cada una y qué permisos pierde, los que ningún otro rol suyo le da. Si
-  alguien lo recibió mientras tanto, no se borra y se avisa. Quitar un correo le quita sus roles: si se lo vuelve a autorizar,
+  mientras tanto lo tiene otra gente, no se borra y se avisa. Quitar un correo le quita sus roles: si se lo vuelve a autorizar,
   entra sin roles.
 - **RF-US-26** `[OK]` **Límites.** Como mucho 100 roles en el sistema y 50 roles por persona; el nombre de un rol,
   hasta 40 letras, y su descripción, hasta 200. Al llegar a un límite, la pantalla lo dice («Llegaste al máximo de

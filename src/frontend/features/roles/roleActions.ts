@@ -101,9 +101,11 @@ const afterDelete = (store: Roles, role: Role, answer: RoleSaved): void => {
 const confirmDelete = async (store: Roles): Promise<void> => {
   const role = store.deleting.value;
   if (!role) return;
+  const users = store.users.value?.filter(({ roles }) => roles?.includes(role.id));
+  const holders = users ? users.map(({ email }) => email) : null;
   await withRetry(
     store,
-    (key) => deleteRole(role, key),
+    (key) => deleteRole({ role, holders }, key),
     (answer) => afterDelete(store, role, answer),
   );
 };
