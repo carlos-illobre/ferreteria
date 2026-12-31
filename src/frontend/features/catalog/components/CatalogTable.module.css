@@ -25,13 +25,16 @@
   .under {
     display: none;
   }
-  /* The supplier goes under the name. */
-  @container tight (max-width: 54em) {
+  /* The browser's zoom: the supplier, whose name may be long, goes under the product's. */
+  @media (min-width: 900px) and (max-width: 1300px) {
     .table :is(th, td):nth-child(2) {
       display: none;
     }
     .under {
       display: inline;
+    }
+    .nm {
+      overflow-wrap: anywhere;
     }
   }
 }
