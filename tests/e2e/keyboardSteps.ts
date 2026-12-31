@@ -5,8 +5,14 @@ import { pressAfter } from "./shortcutsPage";
 import { signedIn } from "./signedIn";
 
 export const marked = (page: Page): Locator => page.locator("[data-marked]:not([inert] *)");
+// A person sees what a key did before the next one: what it opened is drawn, and has taken the cursor (Overlay/useEnter).
+const isDrawn = (page: Page): Promise<void> =>
+  page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve))));
 export const press = async (page: Page, ...keys: string[]): Promise<void> => {
-  for (const key of keys) await page.keyboard.press(key);
+  for (const key of keys) {
+    await page.keyboard.press(key);
+    await isDrawn(page);
+  }
 };
 
 // From Vender, to the section of the letter and, inside it, so many tabs to the right.

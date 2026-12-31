@@ -4,6 +4,17 @@ import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
 import { shot } from "./shot";
 
+// Nothing scrolls any more: the same place twice.
+const isStill = async (page: Page): Promise<void> => {
+  const place = (): Promise<string> =>
+    page.evaluate(() => [...document.querySelectorAll("*")].map((one) => one.scrollTop).join());
+  await expect(async () => {
+    const before = await place();
+    await page.waitForTimeout(100);
+    expect(await place()).toBe(before);
+  }).toPass();
+};
+
 // p3, the llave ajustable: the one with everything (location, minimum, two barcodes).
 const openProduct = (page: Page, id = "p3", mode: Mode = "light"): Promise<void> =>
   open(page, `/product/${id}`, { mode, ready: "Agregar a la venta" });
@@ -49,11 +60,15 @@ test.describe("layers", () => {
 
   // RF-VE-10: taking a code off asks first.
   test("take a code off", async ({ page }) => {
-    if (isPhone())
+    if (isPhone()) {
       await page
         .getByText(/^Datos/)
         .first()
         .click();
+      // The screen goes down by itself first.
+      await expect(page.getByText("Asociar otro código")).toBeInViewport({ ratio: 1 });
+      await isStill(page);
+    }
     await page.getByRole("button", { name: "Quitar el código" }).last().click();
     await page.getByRole("dialog", { name: "¿Quitar el código?" }).waitFor();
     await shot(page, "product-code-remove");
