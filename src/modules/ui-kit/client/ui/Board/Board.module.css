@@ -47,8 +47,8 @@
   }
   .ic {
     flex: none;
-    width: 30px;
-    height: 30px;
+    width: var(--h30);
+    height: var(--h30);
     border-radius: 10px;
     display: grid;
     place-items: center;
@@ -82,7 +82,7 @@
   }
   .name,
   .sum {
-    font: 500 15px/1.2 var(--font-display);
+    font: 500 var(--t15)/1.2 var(--font-display);
     color: var(--ink);
     white-space: nowrap;
     overflow: hidden;
@@ -90,7 +90,7 @@
     transition: color var(--time-micro) var(--ease);
   }
   .sum {
-    font-size: 12.5px;
+    font-size: var(--t12-5);
     color: var(--text-2);
   }
   /* The count, on the column's grey. */
@@ -99,14 +99,14 @@
     margin-left: auto;
     display: inline-grid;
     place-items: center;
-    min-width: 22px;
-    height: 22px;
+    min-width: var(--h22);
+    height: var(--h22);
     padding: 0 7px;
     border-radius: var(--radius-round);
     background: var(--sunken);
     color: var(--ink);
     font-family: var(--font-display);
-    font-size: 13px;
+    font-size: var(--t13);
     font-weight: 600;
     line-height: 1;
   }
@@ -131,7 +131,7 @@
     padding: var(--s6) var(--s3);
     text-align: center;
     color: var(--text-2);
-    font-size: 13px;
+    font-size: var(--t13);
     border-radius: var(--radius);
     border: 1.5px dashed var(--border);
   }
@@ -323,7 +323,7 @@
     padding: 0 2px 8px;
   }
   .track .sum {
-    font-size: 14px;
+    font-size: var(--t14);
   }
   .track .list {
     overflow: visible;
@@ -334,5 +334,14 @@
   }
   .track.enter .card {
     animation-delay: calc(var(--j) * 60ms + 80ms);
+  }
+  @container screen (min-width: 1px) {
+    .isFolded .name {
+      line-height: 1.5;
+    }
+    /* Many columns: the room of the icon goes to the name. */
+    .board:has(> :nth-child(5)) > :not(.isFolded) .ic {
+      display: none;
+    }
   }
 }

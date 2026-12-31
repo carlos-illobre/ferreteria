@@ -45,11 +45,11 @@
   .old {
     display: table;
     margin: 0 2px -2px auto;
-    font-size: 13px;
+    font-size: var(--t13);
   }
   .cost {
     display: block;
-    font-size: 12px;
+    font-size: var(--t12);
     margin-top: -2px;
     white-space: nowrap;
   }

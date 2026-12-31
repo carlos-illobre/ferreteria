@@ -6,7 +6,7 @@
     align-items: center;
     justify-content: center;
     gap: var(--s2);
-    min-height: 40px;
+    min-height: var(--h40);
     padding: 0 var(--s4);
     border-radius: var(--radius);
     border: 1px solid var(--border);
@@ -14,7 +14,7 @@
     color: var(--brand);
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: 15px;
+    font-size: var(--t15);
     letter-spacing: 0.01em;
     box-shadow: var(--shadow-press);
     white-space: nowrap;
@@ -33,28 +33,37 @@
     opacity: 0.85;
   }
   .sm {
-    min-height: 34px;
+    min-height: var(--h34);
     padding: 0 var(--s3);
     border-radius: var(--radius-sm);
-    font-size: 14px;
+    font-size: var(--t14);
     gap: 6px;
   }
   .lg {
-    min-height: 56px;
+    min-height: var(--h56);
     padding: 0 var(--s6);
     border-radius: 18px;
-    font-size: 19px;
+    font-size: var(--t19);
+  }
+  /* A long one takes two lines before being cut. */
+  @container screen (min-width: 1px) {
+    .lg {
+      padding: 6px 14px;
+      line-height: 1.15;
+      white-space: normal;
+      text-wrap: balance;
+    }
   }
   .block {
     display: flex;
     width: 100%;
   }
   .icon {
-    width: 40px;
+    width: var(--h40);
     padding: 0;
   }
   .icon.sm {
-    width: 34px;
+    width: var(--h34);
   }
   /* A large icon-only button keeps its side padding: 24 + 24 + the border. */
   .icon.lg {
@@ -138,8 +147,8 @@
   }
   .spinner {
     position: absolute;
-    width: 18px;
-    height: 18px;
+    width: var(--h18);
+    height: var(--h18);
     border-radius: 50%;
     border: 2.5px solid currentColor;
     border-right-color: transparent;
@@ -160,22 +169,22 @@
   }
   @media (max-width: 899px) {
     .btn {
-      min-height: 44px;
-      font-size: 16px;
+      min-height: var(--h44);
+      font-size: var(--t16);
     }
     .sm {
-      min-height: 36px;
-      font-size: 14px;
+      min-height: var(--h36);
+      font-size: var(--t14);
     }
     .lg {
-      min-height: 56px;
-      font-size: 19px;
+      min-height: var(--h56);
+      font-size: var(--t19);
     }
     .icon {
-      width: 44px;
+      width: var(--h44);
     }
     .icon.sm {
-      width: 36px;
+      width: var(--h36);
     }
     .btn:hover:not(:disabled, [aria-disabled="true"]) {
       opacity: 1;

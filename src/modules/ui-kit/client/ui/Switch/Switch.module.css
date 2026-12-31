@@ -26,4 +26,17 @@
   .switch[aria-checked="true"]::after {
     transform: translateX(16px);
   }
+  @media (min-width: 900px) {
+    html[data-text="large"] .switch {
+      width: 54px;
+      height: 32px;
+    }
+    html[data-text="large"] .switch::after {
+      width: 26px;
+      height: 26px;
+    }
+    html[data-text="large"] .switch[aria-checked="true"]::after {
+      transform: translateX(22px);
+    }
+  }
 }

@@ -17,15 +17,15 @@
   .asked.asked {
     justify-self: stretch;
     justify-content: center;
-    min-height: 56px;
+    min-height: var(--h56);
     border-radius: 18px;
-    font-size: 17px;
+    font-size: var(--t17);
     gap: var(--s2);
     animation: asked-in 480ms var(--ease) backwards;
   }
   .asked svg {
-    width: 20px;
-    height: 20px;
+    width: var(--h20);
+    height: var(--h20);
     animation: turn 1600ms var(--ease) 480ms 2;
   }
   @keyframes asked-in {

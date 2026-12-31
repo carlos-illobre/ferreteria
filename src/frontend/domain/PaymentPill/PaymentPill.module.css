@@ -3,10 +3,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
+  height: var(--h26);
   padding: 0 10px;
   border-radius: var(--radius-round);
-  font: 500 13px/1 var(--font-display);
+  font: 500 var(--t13)/1 var(--font-display);
 }
 
 .cash {
@@ -27,4 +27,23 @@
 .account {
   background: var(--pay-account-soft);
   color: var(--pay-account);
+}
+
+/* Large text: each method's color, nearer the ink. */
+@media (min-width: 900px) {
+  html[data-text="large"] .pill {
+    color: color-mix(in srgb, var(--of, var(--ink)) 55%, var(--ink));
+  }
+  html[data-text="large"] .cash {
+    --of: var(--pay-cash);
+  }
+  html[data-text="large"] .transfer {
+    --of: var(--pay-transfer);
+  }
+  html[data-text="large"] .card {
+    --of: var(--pay-card);
+  }
+  html[data-text="large"] .account {
+    --of: var(--pay-account);
+  }
 }

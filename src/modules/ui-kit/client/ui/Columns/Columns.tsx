@@ -36,9 +36,13 @@ const layoutOf = ({ side, isSideFirst }: ColumnsProps): string | undefined => {
   return isSideFirst ? styles.isSideFirst : undefined;
 };
 
+// A side that takes a share of the width, not a length: with large text there is no length to change.
+const shareOf = ({ sideWidth }: ColumnsProps): string | undefined =>
+  sideWidth?.includes("fr") ? styles.isShared : undefined;
+
 const classOf = (props: ColumnsProps): string => {
-  const { gap = "s6", class: className = "" } = props;
-  return `${styles.columns} ${styles[gap] ?? ""} ${layoutOf(props) ?? ""} ${className}`;
+  const { gap = "s6", class: className } = props;
+  return [styles.columns, styles[gap], layoutOf(props), shareOf(props), className].filter(Boolean).join(" ");
 };
 
 export const Columns = (props: ColumnsProps): JSX.Element => {

@@ -9,7 +9,7 @@
     grid-template-columns: 120px 140px 1fr;
     align-items: center;
     gap: var(--s3);
-    min-height: 48px;
+    min-height: var(--h48);
     padding: 5px 14px;
     border-radius: var(--radius);
     background: var(--sunken);
@@ -20,7 +20,7 @@
   }
   .name {
     font-weight: 700;
-    font-size: 14.5px;
+    font-size: var(--t14-5);
   }
   .open {
     display: flex;
@@ -28,7 +28,7 @@
     gap: var(--s2);
   }
   .state {
-    font-size: 13px;
+    font-size: var(--t13);
     font-weight: 600;
     color: var(--text-2);
   }
@@ -45,22 +45,22 @@
     background: var(--surface);
   }
   .to {
-    font-size: 13px;
+    font-size: var(--t13);
     color: var(--text-2);
   }
   .error {
     grid-column: 1 / -1;
   }
   .initial {
-    font-size: 12px;
+    font-size: var(--t12);
     font-weight: 600;
     color: var(--text-3);
   }
   .back {
     justify-self: start;
-    min-height: 24px;
+    min-height: var(--h24);
     padding: 0 4px;
-    font-size: 12.5px;
+    font-size: var(--t12-5);
   }
   .isChanged {
     background: var(--action-soft);

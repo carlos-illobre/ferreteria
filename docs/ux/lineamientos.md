@@ -47,6 +47,17 @@
 - **[OK]** Una pantalla que sigue estos puntos no necesita capturas nuevas; lo que se vea distinto se muestra antes al
   responsable.
 
+## Letra grande (computadora, RF-CF-28)
+- **[SI]** Un modo para quien ve poco, que se prende en Configuración. No es un zoom: agranda lo que se lee para trabajar,
+  nunca menos de 16 px, y los títulos, que ya son grandes, casi no crecen.
+- **[SI]** El menú arranca minimizado (en una ventana ancha, abierto). Al pasar el mouse, o al llegar con el teclado, se abre encima de
+  la pantalla con sus nombres, sin mover nada, y se cierra al salir; con su botón queda abierto.
+- **[SI]** La cifra que se viene a buscar es lo más grande de la pantalla; en Reportes se distingue «Resultado».
+- **[SI]** Cada pantalla resigna lo que menos importa: una
+  columna va debajo del nombre en vez de cortarse, los íconos de las tarjetas dejan su lugar a la cifra y un gráfico
+  de muchas barras rotula una de cada cinco.
+- **[SI]** La versión normal de la computadora y la del celular no cambian en nada.
+
 ## Movimiento
 - **[SI]** Animaciones abundantes y fluidas (entradas escalonadas, números que cuentan, barras que crecen,
   realce al pasar el mouse). Las animaciones son muy importantes: no se limitan a `transform` y `opacity`;

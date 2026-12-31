@@ -13,7 +13,7 @@
   }
   .amt {
     margin-left: auto;
-    font: 600 15px/1.1 var(--font-display);
+    font: 600 var(--t15)/1.1 var(--font-display);
     color: var(--ink);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
@@ -30,7 +30,7 @@
     list-style: none;
     display: grid;
     gap: 2px;
-    font-size: 12.5px;
+    font-size: var(--t12-5);
     color: var(--text-2);
   }
   .items li {
@@ -72,7 +72,13 @@
   }
   @media (max-width: 899px) {
     .r1 > :first-child {
-      font-size: 16px;
+      font-size: var(--t16);
+    }
+  }
+  @container screen (min-width: 1px) {
+    .r1 > :first-child:not(.pill),
+    .items li > :first-child {
+      white-space: normal;
     }
   }
 }

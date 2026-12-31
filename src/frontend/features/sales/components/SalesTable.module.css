@@ -9,4 +9,18 @@
   .struck {
     text-decoration: line-through;
   }
+  .under {
+    display: none;
+  }
+  /* The receipt goes under the payment. */
+  @container screen (max-width: 66em) {
+    .table :is(th, td):nth-child(4) {
+      display: none;
+    }
+    .under {
+      display: block;
+      margin: 2px 0 0 10px;
+      white-space: nowrap;
+    }
+  }
 }

@@ -1,7 +1,7 @@
 @layer components {
   .tile {
-    width: 36px;
-    height: 36px;
+    width: var(--h36);
+    height: var(--h36);
     border-radius: 10px;
     display: grid;
     place-items: center;
@@ -24,8 +24,8 @@
 /* Large and danger tiles; urgent and success (anomalies, expenses). */
 @layer components {
   .lg {
-    width: 44px;
-    height: 44px;
+    width: var(--h44);
+    height: var(--h44);
     border-radius: var(--radius-sm);
   }
   .danger {

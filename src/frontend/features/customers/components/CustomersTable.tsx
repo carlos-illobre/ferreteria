@@ -32,6 +32,7 @@ const Row = ({ customer }: { customer: CustomerSummary }): JSX.Element => {
         <span class={styles.name}>
           <RowName>{customer.name}</RowName>
           <span class={text.quieter}>{customer.description}</span>
+          <span class={`${text.quieter} ${styles.under}`}>{`Última compra: ${customer.lastPurchase}`}</span>
         </span>
       </TableCell>
       <TableCell>
@@ -57,7 +58,12 @@ const Row = ({ customer }: { customer: CustomerSummary }): JSX.Element => {
 export const CustomersTable = (): JSX.Element => {
   const shown = useCustomers().shown.value;
   return (
-    <Table id="customers-table" columns={columns} empty={shown.length ? undefined : <CustomersEmpty />}>
+    <Table
+      class={styles.table}
+      id="customers-table"
+      columns={columns}
+      empty={shown.length ? undefined : <CustomersEmpty />}
+    >
       {shown.map((customer) => (
         <Row key={customer.id} customer={customer} />
       ))}

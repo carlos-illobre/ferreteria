@@ -5,7 +5,8 @@ import { hashToken } from "@modules/signin/server/hashToken";
 import { sessionCookie } from "@modules/signin/server/cookies";
 import { testApp, type TestApp } from "@backend/app/testApp";
 
-const dark = { isMotionOn: false, palette: "forest", colorMode: "dark" };
+const old = { isMotionOn: false, palette: "forest", colorMode: "dark" };
+const dark = { ...old, isLargeText: false };
 const save = (body: unknown, headers: Record<string, string> = {}): RequestInit => ({
   method: "POST",
   body: JSON.stringify(body),
@@ -51,9 +52,18 @@ describe("preferences", () => {
 
   it("RF-CF-01: a palette chosen before the mode leaves it unset, so each device follows its system", async () => {
     const app = await testApp();
-    const palette = { isMotionOn: true, palette: "clay", colorMode: null };
+    const palette = { isMotionOn: true, palette: "clay", colorMode: null, isLargeText: false };
     await app.request("/api/settings/preferences", save(palette));
     expect(await saved(app)).toEqual(palette);
+  });
+
+  it("RF-CF-28: large text is kept with the account; a page from before it existed leaves it as it was", async () => {
+    const app = await testApp();
+    await app.request("/api/settings/preferences", save(old));
+    expect(await saved(app)).toEqual(dark);
+    await app.request("/api/settings/preferences", save({ ...dark, isLargeText: true }));
+    await app.request("/api/settings/preferences", save(old));
+    expect(await saved(app)).toEqual({ ...dark, isLargeText: true });
   });
 
   it("RF-CF-01: they affect only the signed-in user", async () => {

@@ -17,7 +17,7 @@
   }
   .cmp b {
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: var(--t22);
   }
   /* The note keeps a paragraph's usual margins (1em), which the app's base resets. */
   .note {

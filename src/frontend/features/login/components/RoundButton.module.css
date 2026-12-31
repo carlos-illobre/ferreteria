@@ -28,10 +28,10 @@
     height: 40px;
   }
   .label {
-    font: 600 18px/1.2 var(--font-display);
+    font: 600 var(--t18)/1.2 var(--font-display);
   }
   .desc {
-    font-size: 15px;
+    font-size: var(--t15);
     color: rgba(255, 255, 255, 0.72);
   }
   .finger .c {

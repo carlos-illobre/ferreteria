@@ -9,7 +9,7 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    font-size: 12px;
+    font-size: var(--t12);
     font-weight: 600;
     color: var(--text-3);
   }
@@ -24,5 +24,13 @@
     max-width: 340px;
     margin: 0;
     text-align: center;
+  }
+  @container screen (min-width: 1px) {
+    .detail {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      white-space: normal;
+    }
   }
 }

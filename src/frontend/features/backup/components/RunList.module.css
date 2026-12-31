@@ -5,27 +5,27 @@
   }
   .title {
     font-weight: 700;
-    font-size: 14.5px;
+    font-size: var(--t14-5);
   }
   .facts {
-    font-size: 12.5px;
+    font-size: var(--t12-5);
     font-weight: 600;
     color: var(--text-3);
   }
   .why {
-    font-size: 13px;
+    font-size: var(--t13);
     font-weight: 600;
     line-height: 1.35;
     color: var(--error-text);
   }
   .note {
-    font-size: 13px;
+    font-size: var(--t13);
     line-height: 1.35;
     color: var(--text-2);
   }
   .none {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--t14);
     color: var(--text-3);
     font-weight: 600;
   }

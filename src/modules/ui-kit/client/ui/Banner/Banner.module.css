@@ -17,10 +17,10 @@
     display: flex;
     align-items: center;
     gap: var(--s3);
-    min-height: 44px;
+    min-height: var(--h44);
     padding: 6px var(--s8);
-    font-size: 14px;
-    line-height: 20px;
+    font-size: var(--t14);
+    line-height: var(--l20);
     font-weight: 600;
     opacity: 0;
     transform: translateY(-100%);
@@ -50,8 +50,8 @@
     box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--success) 30%, transparent);
   }
   .icon {
-    width: 28px;
-    height: 28px;
+    width: var(--h28);
+    height: var(--h28);
     border-radius: 50%;
     display: grid;
     place-items: center;
@@ -102,8 +102,8 @@
     .band {
       padding: 6px var(--pad);
       gap: var(--s2);
-      font-size: 13px;
-      line-height: 18px;
+      font-size: var(--t13);
+      line-height: var(--l18);
     }
   }
 }

@@ -32,6 +32,9 @@ export const e2eIssuerToken = "e2e-made-up-issuer-token";
 // CU-09 RF-VE-15: a seller who chooses whether to confirm before charging (confirmCharge.spec.ts only), and their phone.
 export const e2eCarefulToken = "e2e-careful-token";
 export const e2eCarefulPhoneToken = "e2e-careful-phone-token";
+// RF-CF-28: somebody who only looks at the numbers, with the role Gerente of the installation (largeText.spec.ts only), and their phone.
+export const e2eManagerToken = "e2e-manager-token";
+export const e2eManagerPhoneToken = "e2e-manager-phone-token";
 // RF-US-29 RF-US-32: the computer of an invented owner with only the two system roles (SuperAdministrador and
 // Administrador), never confirmed: as right after the install. Only its test uses it.
 export const e2eOwnerOnlyToken = "e2e-made-up-owner-only-token";

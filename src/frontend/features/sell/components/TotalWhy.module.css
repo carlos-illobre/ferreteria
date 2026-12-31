@@ -3,7 +3,7 @@
   /* RF-PR-13: the old unit price, before the new one. */
   .oldTotal {
     margin-right: 6px;
-    font-size: 13px;
+    font-size: var(--t13);
   }
   .oldEach {
     margin: 0 4px 0 2px;
@@ -16,7 +16,7 @@
     display: flex;
     width: 100%;
     padding: 0;
-    min-height: 28px;
+    min-height: var(--h28);
     color: var(--text-2);
   }
   .why > summary:hover {
@@ -41,13 +41,13 @@
     padding: 0;
   }
   .why .step {
-    min-height: 30px;
+    min-height: var(--h30);
     padding-top: 3px;
     padding-bottom: 3px;
     cursor: default;
   }
   .why .total {
-    min-height: 38px;
+    min-height: var(--h38);
     margin-top: 2px;
   }
   .why .line {
@@ -65,10 +65,10 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 13px;
+    font-size: var(--t13);
   }
   .quantity {
-    font-size: 12px;
+    font-size: var(--t12);
     color: var(--text-3);
     font-weight: 600;
   }
@@ -80,7 +80,7 @@
   }
   .hint {
     display: block;
-    font-size: 12px;
+    font-size: var(--t12);
     font-weight: 600;
     color: var(--urgent-text);
     margin: 2px 0 4px;
@@ -88,11 +88,17 @@
   }
   @media (max-width: 899px) {
     .why > summary {
-      min-height: 40px;
+      min-height: var(--h40);
     }
     /* The phone has no help bubbles. */
     .help {
       display: none;
+    }
+  }
+  @container screen (min-width: 1px) {
+    .name {
+      white-space: normal;
+      line-height: 1.2;
     }
   }
 }

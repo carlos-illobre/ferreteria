@@ -24,11 +24,14 @@ export const routes = new Hono<AppEnv>()
   .get("/preferences", allow.signedIn, async (c) => {
     const row = await c.var.db
       .selectFrom("user_preference")
-      .select(["is_motion_on", "palette", "color_mode"])
+      .select(["is_motion_on", "palette", "color_mode", "is_large_text"])
       .where("user_id", "=", c.var.session.userId)
       .executeTakeFirst();
     const preferences: Preferences | null = row
-      ? { isMotionOn: row.is_motion_on === 1, palette: row.palette, colorMode: row.color_mode }
+      ? {
+          ...{ isMotionOn: row.is_motion_on === 1, palette: row.palette, colorMode: row.color_mode },
+          isLargeText: row.is_large_text === 1,
+        }
       : null;
     return c.json(preferences);
   })

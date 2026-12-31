@@ -4,8 +4,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 14px;
-    line-height: 21px;
+    font-size: var(--t14);
+    line-height: var(--l21);
     font-weight: 700;
   }
   .collected {
@@ -20,5 +20,14 @@
   .bars.bars {
     min-height: 0;
     height: 96px;
+  }
+  /* So «Agregar un cliente» is in sight without scrolling. */
+  @container screen (max-width: 66em) {
+    .side.side {
+      gap: var(--s3);
+    }
+    .bars.bars {
+      height: 76px;
+    }
   }
 }

@@ -30,7 +30,7 @@
     top: 36px;
     margin: 0;
     font-family: var(--font);
-    font-size: 37px;
+    font-size: var(--t37);
     font-weight: 800;
     letter-spacing: -0.01em;
     color: var(--text);
@@ -40,7 +40,7 @@
     left: 59px;
     top: 88px;
     margin: 0;
-    font-size: 19px;
+    font-size: var(--t19);
     color: var(--text-2);
   }
   .steps {
@@ -56,7 +56,7 @@
     display: grid;
     grid-template-columns: 38px 1fr;
     gap: 19px;
-    font-size: 17px;
+    font-size: var(--t17);
     line-height: 1.42;
     color: var(--text);
   }
@@ -68,7 +68,7 @@
     color: var(--on-brand);
     font-style: normal;
     font-weight: 600;
-    font-size: 19px;
+    font-size: var(--t19);
     display: grid;
     place-items: center;
   }
@@ -85,7 +85,7 @@
     align-items: center;
     gap: 19px;
     padding: 0 17px;
-    font-size: 16px;
+    font-size: var(--t16);
     line-height: 1.5;
     color: var(--text);
   }
@@ -125,7 +125,7 @@
     align-items: center;
     gap: 20px;
     color: var(--text-2);
-    font-size: 15px;
+    font-size: var(--t15);
   }
   .or::before,
   .or::after {
@@ -142,7 +142,7 @@
     display: grid;
     grid-template-columns: 28px 1fr;
     gap: 16px;
-    font-size: 16px;
+    font-size: var(--t16);
     line-height: 1.42;
     color: var(--text-2);
   }
@@ -192,7 +192,7 @@
     justify-content: center;
     gap: 24px;
     color: var(--text-2);
-    font-size: 15px;
+    font-size: var(--t15);
   }
   .lock {
     white-space: nowrap;
@@ -237,5 +237,42 @@
   html[data-theme="dark"] .onLight,
   html:not([data-theme="dark"]) .onDark {
     display: none;
+  }
+  /* Large text: a wider card, its parts a little higher. */
+  @media (min-width: 900px) {
+    html[data-text="large"] .card {
+      left: 842px;
+      width: 648px;
+    }
+    html[data-text="large"] .steps {
+      width: 292px;
+      gap: 18px;
+    }
+    html[data-text="large"] .steps > div {
+      gap: 14px;
+      line-height: 1.32;
+    }
+    html[data-text="large"] :is(.renew, .or) {
+      width: 556px;
+    }
+    html[data-text="large"] .renew {
+      top: 402px;
+      line-height: 1.35;
+    }
+    html[data-text="large"] .or {
+      top: 484px;
+    }
+    html[data-text="large"] .notice {
+      top: 596px;
+      width: 546px;
+      line-height: 1.35;
+    }
+    html[data-text="large"] .isDenied {
+      top: 590px;
+      width: 556px;
+    }
+    html[data-text="large"] .foot:has(.links > a + a) :is(img, .rule:last-of-type) {
+      display: none;
+    }
   }
 }

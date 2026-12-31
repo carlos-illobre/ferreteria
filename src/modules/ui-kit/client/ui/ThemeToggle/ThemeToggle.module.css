@@ -25,8 +25,8 @@
 @layer components {
   .mode {
     position: relative;
-    width: 44px;
-    height: 44px;
+    width: var(--h44);
+    height: var(--h44);
     border-radius: 50%;
     display: grid;
     place-items: center;

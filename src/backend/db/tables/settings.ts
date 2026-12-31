@@ -8,6 +8,8 @@ export interface SettingsTables {
     palette: "lavender" | "clay" | "steel" | "forest";
     // null: each device follows its system (the user never tapped the sun and moon).
     color_mode: "light" | "dark" | null;
+    // RF-CF-28; null: never chosen, so the ordinary size.
+    is_large_text: 0 | 1 | null;
     updated_at: string;
   };
   // RF-TE-26, ADR-0058 §5: one row per key the person changed; without it, the factory's.

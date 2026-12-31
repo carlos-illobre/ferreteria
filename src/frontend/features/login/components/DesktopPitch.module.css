@@ -17,7 +17,7 @@
     left: 82px;
     top: 180px;
     margin: 0;
-    font-size: 14px;
+    font-size: var(--t14);
     letter-spacing: 0.34em;
     color: var(--v-ante);
     font-weight: 600;
@@ -28,7 +28,7 @@
     top: 205px;
     margin: 0;
     font-family: var(--font);
-    font-size: 60px;
+    font-size: var(--t60);
     line-height: 1.03;
     font-weight: 800;
     letter-spacing: -0.015em;
@@ -44,7 +44,7 @@
     top: 424px;
     width: 470px;
     margin: 0;
-    font-size: 17.5px;
+    font-size: var(--t17-5);
     line-height: 1.55;
     color: rgba(255, 255, 255, 0.78);
   }
@@ -63,7 +63,7 @@
     display: flex;
     align-items: center;
     gap: 20px;
-    font-size: 19px;
+    font-size: var(--t19);
     line-height: 1.42;
     color: #f4f1fb;
   }
@@ -92,7 +92,7 @@
     margin: 0;
     font-family: Caveat, cursive;
     font-weight: 500;
-    font-size: 36px;
+    font-size: var(--t36);
     line-height: 0.98;
     color: var(--action);
     transform: rotate(-8deg);
@@ -155,6 +155,16 @@
     }
     to {
       stroke-dashoffset: 0;
+    }
+  }
+  /* Large text: what the application does, without the line that says it again. */
+  @media (min-width: 900px) {
+    html[data-text="large"] :is(.eyebrow, .lead) {
+      display: none;
+    }
+    html[data-text="large"] .points {
+      top: 442px;
+      gap: 28px;
     }
   }
 }

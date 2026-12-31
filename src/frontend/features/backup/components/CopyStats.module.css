@@ -5,7 +5,7 @@
     gap: 4px;
   }
   .value {
-    font: 600 16px/1.25 var(--font-display);
+    font: 600 var(--t16)/1.25 var(--font-display);
     color: var(--text);
   }
   .result {
@@ -19,18 +19,18 @@
     gap: 6px;
   }
   .extra {
-    font-size: 12.5px;
+    font-size: var(--t12-5);
     font-weight: 600;
     color: var(--text-2);
   }
   .why {
-    font-size: 13px;
+    font-size: var(--t13);
     font-weight: 600;
     line-height: 1.35;
     color: var(--error-text);
   }
   .nothing {
-    font-size: 14px;
+    font-size: var(--t14);
     font-weight: 600;
     color: var(--text-3);
   }
@@ -39,7 +39,7 @@
     gap: 8px;
   }
   .running > .value {
-    font-size: 15px;
+    font-size: var(--t15);
     white-space: nowrap;
   }
   /* A bar that goes across and back while the copy runs: it has no end the screen knows. */

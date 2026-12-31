@@ -21,7 +21,7 @@
     box-shadow: var(--shadow-1);
     --tilt: -2.5deg;
     transform: rotate(var(--tilt));
-    font-size: 10.5px;
+    font-size: var(--t10-5);
     line-height: 1.45;
     animation: pop 520ms var(--ease) both;
   }
@@ -35,7 +35,7 @@
   }
   .company {
     font-family: var(--font-display);
-    font-size: 16px;
+    font-size: var(--t16);
     font-weight: 600;
     letter-spacing: 0.5px;
   }
@@ -47,7 +47,7 @@
     place-items: center;
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: 14px;
+    font-size: var(--t14);
   }
   .right {
     text-align: right;
@@ -126,7 +126,7 @@
     .paper {
       width: 100%;
       --tilt: -1.5deg;
-      font-size: 9.5px;
+      font-size: var(--t9-5);
     }
   }
   @keyframes scan {

@@ -1,7 +1,7 @@
 @layer components {
   .avatar {
-    width: 34px;
-    height: 34px;
+    width: var(--h34);
+    height: var(--h34);
     border-radius: 99px;
     background: var(--brand-soft);
     color: var(--brand);
@@ -9,12 +9,12 @@
     place-items: center;
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: 13px;
+    font-size: var(--t13);
     flex: none;
   }
   .lg {
-    width: 52px;
-    height: 52px;
-    font-size: 17px;
+    width: var(--h52);
+    height: var(--h52);
+    font-size: var(--t17);
   }
 }

@@ -20,12 +20,12 @@
     overflow: auto;
   }
   .place.place {
-    min-height: 46px;
+    min-height: var(--h46);
   }
   .own {
     font-family: var(--font-display);
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--t12);
+    line-height: var(--l16);
     font-weight: 600;
     padding-right: 7px;
     color: var(--brand-text);

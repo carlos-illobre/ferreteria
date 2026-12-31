@@ -17,6 +17,6 @@
     padding: 2px;
   }
   .inMore.inMore > button {
-    min-height: 30px;
+    min-height: var(--h30);
   }
 }

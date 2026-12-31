@@ -7,7 +7,7 @@
     display: flex;
     align-items: center;
     gap: var(--s3);
-    min-height: 40px;
+    min-height: var(--h40);
     padding: 0 var(--s3);
     border-radius: var(--radius-sm);
     font-weight: 650;
@@ -23,7 +23,7 @@
   }
   .text small {
     display: block;
-    font-size: 12.5px;
+    font-size: var(--t12-5);
     font-weight: 550;
     color: var(--text-2);
   }
@@ -47,26 +47,26 @@
   .count {
     display: inline-grid;
     place-items: center;
-    min-width: 22px;
-    height: 22px;
+    min-width: var(--h22);
+    height: var(--h22);
     padding: 0 7px;
     border-radius: var(--radius-round);
     background: var(--urgent-soft);
     color: var(--urgent-text);
     font-family: var(--font-display);
-    font-size: 13px;
+    font-size: var(--t13);
     font-weight: 600;
     line-height: 1;
   }
   @media (max-width: 899px) {
     .item {
-      min-height: 54px;
-      font-size: 16px;
+      min-height: var(--h54);
+      font-size: var(--t16);
       padding: 8px 4px;
     }
     /* A long menu (every permission) tightens, still easy to touch, so its last entry fits on the sheet. */
     .list:has(> :nth-child(14)) .item {
-      min-height: 48px;
+      min-height: var(--h48);
       padding-block: 4px;
     }
   }

@@ -39,7 +39,7 @@ export const Popover = (props: PopoverProps): JSX.Element => {
       ref={ref}
       role={role}
       class={`${styles.popover} ${styles[state] ?? ""}`}
-      style={width === undefined ? undefined : { width: `${width}px` }}
+      style={width === undefined ? undefined : { "--width": `${width}px` }}
     >
       {children}
     </div>,

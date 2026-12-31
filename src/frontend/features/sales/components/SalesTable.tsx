@@ -61,6 +61,7 @@ const SaleRow = ({ sale }: { sale: DaySale }): JSX.Element => {
       </TableCell>
       <TableCell>
         <MethodPill method={sale.paymentMethod} />
+        <span class={`${text.quieter} ${styles.under}`}>{`Comprobante ${sale.invoiceType}`}</span>
       </TableCell>
       <TableCell>
         <span class={text.quiet}>{sale.invoiceType}</span>
@@ -77,6 +78,7 @@ export const SalesTable = (): JSX.Element => {
   const sales = useSales();
   return (
     <Table
+      class={styles.table}
       bodyKey={sales.listKey.value}
       columns={columns}
       empty={!sales.day.value.sales.length && <SalesEmpty />}

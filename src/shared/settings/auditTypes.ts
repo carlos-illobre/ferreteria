@@ -5,7 +5,7 @@ import type { AuditTypeDeclaration } from "@modules/audit/shared/types";
 export const auditTypes: AuditTypeDeclaration[] = [
   {
     id: "settings.preferencesChanged",
-    text: () => "Cambió sus preferencias de colores y movimiento",
+    text: () => "Cambió sus preferencias de cómo se ve la aplicación",
     group: "Configuración",
     icon: "sliders-horizontal",
     tone: "plain",

@@ -6,11 +6,11 @@
     gap: 6px;
     cursor: pointer;
     user-select: none;
-    min-height: 32px;
+    min-height: var(--h32);
     padding: 0 10px 0 12px;
     border-radius: var(--radius-sm);
     font-family: var(--font-display);
-    font-size: 14px;
+    font-size: var(--t14);
     font-weight: 500;
     color: var(--brand);
   }
@@ -48,7 +48,7 @@
     margin-left: auto;
     padding-left: 12px;
     font-family: var(--font);
-    font-size: 13px;
+    font-size: var(--t13);
     font-weight: 600;
     color: var(--text-3);
     white-space: nowrap;
@@ -64,7 +64,7 @@
   .inCard > .summary {
     display: flex;
     width: 100%;
-    min-height: 44px;
+    min-height: var(--h44);
     padding: 0 6px;
   }
   .inCard > .summary::after {
@@ -72,8 +72,8 @@
   }
   @media (max-width: 899px) {
     .summary {
-      min-height: 40px;
-      font-size: 15px;
+      min-height: var(--h40);
+      font-size: var(--t15);
     }
     .inCard {
       margin: 0 -16px;
@@ -81,7 +81,14 @@
     }
     /* On the phone the summary's own height wins over the in-card 44 px. */
     .inCard > .summary {
-      min-height: 40px;
+      min-height: var(--h40);
+    }
+  }
+  @media (min-width: 900px) {
+    html[data-text="large"] .value {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: right;
     }
   }
 }

@@ -50,8 +50,8 @@
     stroke-dasharray: none;
   }
   .tile {
-    width: 56px;
-    height: 56px;
+    width: var(--h56);
+    height: var(--h56);
     border-radius: 18px;
     display: grid;
     place-items: center;

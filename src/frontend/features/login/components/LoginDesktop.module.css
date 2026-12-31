@@ -178,4 +178,17 @@
     right: 24px;
     z-index: 5;
   }
+  /* RF-CF-28: the canvas is drawn smaller in a low window (at 768 px, three quarters): its own sizes, for 16 px once drawn. */
+  @media (min-width: 900px) {
+    html[data-text="large"] .desk {
+      --t12: 22px;
+      --t13: 22px;
+      --t14: 22px;
+      --t15: 22px;
+      --t16: 22px;
+      --t17: 23px;
+      --t19: 25px;
+      --t36: 36px;
+    }
+  }
 }

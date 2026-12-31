@@ -17,8 +17,8 @@
     background: var(--sunken);
     border-radius: var(--radius);
     font-variant-numeric: tabular-nums;
-    font-size: 12px;
-    line-height: 17px;
+    font-size: var(--t12);
+    line-height: var(--l17);
     color: var(--text-2);
     overflow-wrap: anywhere;
   }

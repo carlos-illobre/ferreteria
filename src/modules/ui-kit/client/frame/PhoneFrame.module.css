@@ -74,8 +74,8 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     font-family: var(--font-display);
-    font-size: 30px;
-    line-height: 36px;
+    font-size: var(--t30);
+    line-height: var(--l36);
     font-weight: 600;
   }
   .screen {

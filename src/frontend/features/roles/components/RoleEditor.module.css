@@ -12,8 +12,8 @@
   .title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 22px;
-    line-height: 28px;
+    font-size: var(--t22);
+    line-height: var(--l28);
     font-weight: 600;
     color: var(--ink);
     overflow: hidden;
@@ -29,14 +29,14 @@
   .left {
     display: block;
     margin-top: 6px;
-    font-size: 12px;
+    font-size: var(--t12);
     font-weight: 700;
     color: var(--urgent-text);
   }
   .about {
     margin: 0;
-    font-size: 15px;
-    line-height: 22px;
+    font-size: var(--t15);
+    line-height: var(--l22);
     color: var(--text-2);
   }
   .changed {
@@ -44,7 +44,7 @@
   }
   .advice {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--t13);
     color: var(--text-2);
   }
   .foot {

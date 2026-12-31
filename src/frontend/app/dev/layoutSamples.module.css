@@ -8,14 +8,14 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 14px;
-    line-height: 21px;
+    font-size: var(--t14);
+    line-height: var(--l21);
     font-weight: 700;
   }
   .figure {
     font-family: var(--font-display);
-    font-size: 18px;
-    line-height: 34px;
+    font-size: var(--t18);
+    line-height: var(--l34);
     font-weight: 600;
     white-space: nowrap;
   }

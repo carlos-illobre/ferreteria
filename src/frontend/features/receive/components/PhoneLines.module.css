@@ -2,7 +2,7 @@
 @layer components {
   .read {
     font-family: var(--font-display);
-    font-size: 12px;
+    font-size: var(--t12);
     color: var(--text-3);
   }
   /* The quantity is the number alone, 36 px wide at least. */

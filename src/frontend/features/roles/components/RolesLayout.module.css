@@ -19,7 +19,7 @@
     grid-template-columns: 24px 1fr;
     gap: var(--s2);
     padding: 0 var(--s2);
-    font-size: 14px;
+    font-size: var(--t14);
     line-height: 1.4;
     font-weight: 600;
     color: var(--text-2);

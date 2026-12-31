@@ -7,7 +7,7 @@
     padding: 10px 12px;
   }
   .stat > :last-child > span:nth-of-type(2) {
-    font-size: 18px;
+    font-size: var(--t18);
   }
   /* The closed cash register's pill takes the hero's width. */
   .wide {

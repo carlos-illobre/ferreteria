@@ -13,7 +13,7 @@
     background: var(--glass-bg);
     backdrop-filter: blur(14px);
     box-shadow: 0 1px 0 var(--border);
-    font: 500 16px/1 var(--font-display);
+    font: 500 var(--t16)/1 var(--font-display);
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--time) var(--ease);

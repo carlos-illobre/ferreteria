@@ -506,6 +506,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-TE-44 | Todas, en la computadora | El cursor en la caja principal al abrir la pantalla, si tiene |
 | RF-TE-20 a RF-TE-25 | Todas, en la computadora | Alt y una letra; las letras sobre los botones con Alt apretado |
 | RF-TE-26 | P-25, P-17 | Lista de atajos: cambiar, cambiar de lugar y volver a como viene; su tarjeta en Configuración |
+| RF-CF-28 | P-17 | «Letra grande», por usuario; solo en la computadora |
 | RF-CF-02 a RF-CF-04, RF-AN-10 | P-16, P-16b | Parámetros por sección; el horario del local |
 | RF-CF-16 | P-23, P-16 | Claves de servicios: cargar, reemplazar y borrar, nunca mostradas, y el proyecto de los pedidos; «Datos públicos» en los parámetros |
 | RF-CF-08 a RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-18, RF-CF-20 | P-16 | «Copias de seguridad»: conexión, estado, avisos, registro y ajustes |

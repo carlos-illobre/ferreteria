@@ -56,16 +56,16 @@
     margin-left: auto;
   }
   .name {
-    font-size: 15px;
-    line-height: 21px;
+    font-size: var(--t15);
+    line-height: var(--l21);
     font-weight: 700;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .facts {
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--t12);
+    line-height: var(--l16);
     font-weight: 600;
     color: var(--text-3);
   }
@@ -83,13 +83,18 @@
     /* Next to the scan button it is 56 px; inline in a window, the usual 52
        (ui-kit/client/ui SearchField). */
     .search.search {
-      height: 56px;
+      height: var(--h56);
     }
     .isInline .search.search {
-      height: 52px;
+      height: var(--h52);
     }
     .name {
-      font-size: 16px;
+      font-size: var(--t16);
+    }
+  }
+  @container screen (min-width: 1px) {
+    .name {
+      white-space: normal;
     }
   }
 }

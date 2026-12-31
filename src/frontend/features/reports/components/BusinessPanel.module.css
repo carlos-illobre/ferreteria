@@ -19,7 +19,7 @@
     grid-template-columns: 130px minmax(0, 1fr) auto;
     gap: var(--s3);
     align-items: center;
-    font-size: 14px;
+    font-size: var(--t14);
   }
   .row > :first-child {
     justify-self: start;
@@ -35,10 +35,10 @@
   }
   /* The label and the note of each ui-kit/client/ui MiniStat: 12.5 px here (.bz-boxes .bx .quieter). */
   .box > span {
-    font-size: 12.5px;
+    font-size: var(--t12-5);
   }
   .boxValue {
-    font: 500 18px/1.2 var(--font-display);
+    font: 500 var(--t18)/1.2 var(--font-display);
     color: var(--ink);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -57,6 +57,12 @@
     from {
       opacity: 0;
       transform: translateY(14px) scale(0.985);
+    }
+  }
+  /* In every window of the large text. */
+  @container screen (min-width: 1px) {
+    .row {
+      grid-template-columns: 164px minmax(0, 1fr) auto;
     }
   }
 }

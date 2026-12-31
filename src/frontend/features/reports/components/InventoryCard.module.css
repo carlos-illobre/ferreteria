@@ -11,15 +11,21 @@
     flex: 1;
     margin: 0;
     font-family: var(--font-display);
-    font-size: 18px;
-    line-height: 24px;
+    font-size: var(--t18);
+    line-height: var(--l24);
     font-weight: 600;
   }
   .number {
     font-family: var(--font-display);
-    font-size: 28px;
-    line-height: 34px;
+    font-size: var(--t28);
+    line-height: var(--l34);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+  }
+  /* What it counts is behind its «?». */
+  @container screen (max-width: 66em) {
+    .why {
+      display: none;
+    }
   }
 }

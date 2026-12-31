@@ -9,8 +9,8 @@
     box-shadow: var(--shadow-1);
     padding: 14px 18px 14px 44px;
     font-family: "Segoe Print", "Comic Sans MS", cursive;
-    font-size: 14px;
-    line-height: 28px;
+    font-size: var(--t14);
+    line-height: var(--l28);
     background-image: repeating-linear-gradient(to bottom, transparent 0 27px, var(--border) 27px 28px);
   }
   .nb::before {

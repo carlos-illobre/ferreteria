@@ -54,7 +54,7 @@
   body {
     background: var(--background);
     color: var(--ink);
-    font: 500 15px/1.47 var(--font);
+    font: 500 var(--t15)/1.47 var(--font);
     font-feature-settings:
       "tnum" 1,
       "cv11" 1;
@@ -92,7 +92,7 @@
   @media (max-width: 899px) {
     body {
       background: var(--stage);
-      font-size: 16px;
+      font-size: var(--t16);
       -webkit-tap-highlight-color: transparent;
     }
   }

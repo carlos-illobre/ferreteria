@@ -8,7 +8,7 @@
   .title {
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 17px;
+    font-size: var(--t17);
     padding: 0 var(--s1);
   }
   .head {
@@ -20,7 +20,7 @@
   .month {
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 17px;
+    font-size: var(--t17);
     color: var(--ink);
   }
   /* Its name opens the years. */
@@ -28,7 +28,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 36px;
+    height: var(--h36);
     padding: 0 var(--s2);
     border-radius: 12px;
     transition: background var(--time-micro) var(--ease);
@@ -41,8 +41,8 @@
     outline-offset: 1px;
   }
   .nav {
-    width: 36px;
-    height: 36px;
+    width: var(--h36);
+    height: var(--h36);
     border-radius: 12px;
     display: inline-flex;
     align-items: center;
@@ -78,7 +78,7 @@
   }
   .day.cell {
     aspect-ratio: auto;
-    height: 40px;
+    height: var(--h40);
   }
   /* Moving to another month, its days slide in from that side (T7). */
   .fromNext {
@@ -89,7 +89,7 @@
   }
   .weekday {
     text-align: center;
-    font-size: 12px;
+    font-size: var(--t12);
     font-weight: 700;
     color: var(--text-3);
     padding: 4px 0;
@@ -100,7 +100,7 @@
     border-radius: 12px;
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: 14px;
+    font-size: var(--t14);
     color: var(--ink);
     display: flex;
     align-items: center;
@@ -148,7 +148,7 @@
       padding: 0 var(--s2) var(--s3);
     }
     .day {
-      font-size: 16px;
+      font-size: var(--t16);
     }
     /* On the phone the icon buttons are wider to tap. */
     .nav {
@@ -156,7 +156,7 @@
     }
     .toYears,
     .day.cell {
-      height: 44px;
+      height: var(--h44);
     }
   }
   @keyframes from-next {

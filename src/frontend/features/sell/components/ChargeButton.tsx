@@ -69,7 +69,8 @@ export const ChargeButton = (props: ChargeButtonProps): JSX.Element => {
       onClick={props.onCharge ?? press}
     >
       <span ref={flash} class={styles.text} data-keep="">
-        {label}
+        {/* In two lines, never one that starts with the dot, nor the sign apart from its amount. */}
+        {label.replace(" ·", "\u00a0·").replace("$ ", "$\u00a0")}
       </span>
     </Button>
   );

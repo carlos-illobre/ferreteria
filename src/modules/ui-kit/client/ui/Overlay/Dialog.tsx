@@ -7,8 +7,8 @@ import { useOverlayLayer } from "./useOverlayLayer";
 import { MoreBelow } from "../MoreBelow/MoreBelow";
 import styles from "./Dialog.module.css";
 
-const sizeOf = (width: number | undefined): { width: string } | undefined =>
-  width ? { width: `${width}px` } : undefined;
+const sizeOf = (width: number | undefined): { "--width": string } | undefined =>
+  width ? { "--width": `${width}px` } : undefined;
 
 export const Dialog = ({
   title = "",

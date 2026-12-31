@@ -18,7 +18,7 @@
     line-height: 1.15;
   }
   .listPrice small {
-    font-size: 12px;
+    font-size: var(--t12);
     font-family: var(--font);
     font-weight: 500;
   }

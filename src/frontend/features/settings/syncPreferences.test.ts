@@ -1,34 +1,20 @@
 // RF-CF-01, ADR-0031 §7: the preferences come from the server when the app starts and each change goes back to
 // it; the device's copy covers the first frame and the times the server cannot answer.
 import { httpFailure } from "@lib/http/httpFailure";
-import { signal } from "@preact/signals";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Preferences } from "@shared/settings/types";
 import * as api from "./api";
-import { syncPreferences, type PreferencesLook } from "./syncPreferences";
+import { fakeLook } from "./fakeLook";
+import { syncPreferences } from "./syncPreferences";
 
 vi.mock("./mocks/api", { spy: true });
 
-const fakeLook = (): PreferencesLook => {
-  const look = {
-    chosenMode: signal<"light" | "dark" | null>(null),
-    palette: signal<"lavender" | "clay" | "steel" | "forest">("lavender"),
-    isMotionOn: signal(true),
-    apply: vi.fn(
-      (choice: {
-        mode: "light" | "dark" | null;
-        palette: typeof look.palette.value;
-        isMotionOn: boolean;
-      }) => {
-        look.chosenMode.value = choice.mode;
-        look.palette.value = choice.palette;
-        look.isMotionOn.value = choice.isMotionOn;
-      },
-    ),
-  };
-  return look;
+const forestDark: Preferences = {
+  isMotionOn: false,
+  palette: "forest",
+  colorMode: "dark",
+  isLargeText: true,
 };
-const forestDark: Preferences = { isMotionOn: false, palette: "forest", colorMode: "dark" };
 
 afterEach(() => vi.clearAllMocks());
 
@@ -37,7 +23,12 @@ describe("syncPreferences", () => {
     vi.mocked(api.getPreferences).mockResolvedValueOnce(forestDark);
     const look = fakeLook();
     const stop = await syncPreferences(look);
-    expect(look.apply).toHaveBeenCalledWith({ mode: "dark", palette: "forest", isMotionOn: false });
+    expect(look.apply).toHaveBeenCalledWith({
+      mode: "dark",
+      palette: "forest",
+      isMotionOn: false,
+      isLargeText: true,
+    });
     expect(api.savePreferences).not.toHaveBeenCalled();
     stop();
   });
@@ -56,8 +47,8 @@ describe("syncPreferences", () => {
     look.palette.value = "clay";
     look.isMotionOn.value = false;
     expect(vi.mocked(api.savePreferences).mock.calls.map(([saved]) => saved)).toEqual([
-      { isMotionOn: true, palette: "clay", colorMode: null },
-      { isMotionOn: false, palette: "clay", colorMode: null },
+      { isMotionOn: true, palette: "clay", colorMode: null, isLargeText: false },
+      { isMotionOn: false, palette: "clay", colorMode: null, isLargeText: false },
     ]);
     stop();
   });
@@ -70,6 +61,7 @@ describe("syncPreferences", () => {
       isMotionOn: true,
       palette: "lavender",
       colorMode: "dark",
+      isLargeText: false,
     });
     stop();
   });
@@ -78,13 +70,26 @@ describe("syncPreferences", () => {
     vi.mocked(api.getPreferences).mockResolvedValueOnce({ ...forestDark, colorMode: null });
     const look = fakeLook();
     const stop = await syncPreferences(look);
-    expect(look.apply).toHaveBeenCalledWith({ mode: null, palette: "forest", isMotionOn: false });
+    expect(look.apply).toHaveBeenCalledWith({
+      mode: null,
+      palette: "forest",
+      isMotionOn: false,
+      isLargeText: true,
+    });
     stop();
   });
 
   it.each([
-    ["the rest comes from the server", forestDark, { isMotionOn: false, palette: "clay", colorMode: "dark" }],
-    ["nothing was saved before", null, { isMotionOn: true, palette: "clay", colorMode: null }],
+    [
+      "the rest comes from the server",
+      forestDark,
+      { isMotionOn: false, palette: "clay", colorMode: "dark", isLargeText: true },
+    ],
+    [
+      "nothing was saved before",
+      null,
+      { isMotionOn: true, palette: "clay", colorMode: null, isLargeText: false },
+    ],
   ] as const)(
     "RF-CF-01: what is chosen before the server answers stays and is saved: %s",
     async (_, saved, all) => {
@@ -126,6 +131,7 @@ describe("syncPreferences", () => {
         isMotionOn: false,
         palette: "steel",
         colorMode: null,
+        isLargeText: false,
       });
       stop();
     },

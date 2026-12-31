@@ -7,7 +7,7 @@
     margin-top: 6px;
   }
   .none {
-    font-size: 12px;
+    font-size: var(--t12);
     font-weight: 700;
     color: var(--urgent-text);
   }
@@ -55,14 +55,14 @@
     color: var(--ink);
   }
   .desc {
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--t13);
+    line-height: var(--l18);
     font-weight: 500;
     color: var(--text-2);
   }
   .kept {
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--t12);
+    line-height: var(--l16);
     font-weight: 700;
     color: var(--brand-text);
   }

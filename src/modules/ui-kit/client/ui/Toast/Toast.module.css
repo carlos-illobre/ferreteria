@@ -14,14 +14,14 @@
     display: inline-flex;
     align-items: center;
     gap: var(--s3);
-    min-height: 48px;
+    min-height: var(--h48);
     padding: 6px 8px 6px 16px;
     border-radius: 18px;
     background: var(--float);
     color: var(--on-float);
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: 15px;
+    font-size: var(--t15);
     box-shadow: var(--shadow-3);
     pointer-events: auto;
     opacity: 0;
@@ -43,8 +43,8 @@
     border: 1px solid var(--border-strong);
   }
   .ok {
-    width: 26px;
-    height: 26px;
+    width: var(--h26);
+    height: var(--h26);
     border-radius: 50%;
     background: var(--success);
     color: var(--on-signal);
@@ -62,8 +62,8 @@
     animation: toast-nudge 520ms var(--ease) 180ms both;
   }
   .failBadge {
-    width: 26px;
-    height: 26px;
+    width: var(--h26);
+    height: var(--h26);
     border-radius: 50%;
     background: var(--error);
     color: var(--on-signal);
@@ -125,7 +125,7 @@
     }
   }
   .toast .undo {
-    min-height: 36px;
+    min-height: var(--h36);
     background: color-mix(in srgb, var(--on-float) 12%, transparent);
     border-color: transparent;
     color: var(--on-float);
@@ -146,7 +146,7 @@
       bottom: auto;
     }
     .toast {
-      min-height: 52px;
+      min-height: var(--h52);
     }
     .text {
       flex: 1;

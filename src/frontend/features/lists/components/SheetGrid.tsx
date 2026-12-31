@@ -7,6 +7,7 @@ import { useViewport } from "@modules/ui-kit/client/ui/index";
 import type { SheetTab } from "@shared/lists/sheetTypes";
 import type { Sheet } from "../createSheet";
 import type { ColumnRange } from "../sheetColumns";
+import { theme } from "@modules/ui-kit/client/theme/theme";
 import { sheetSizes } from "../sheetSizes";
 import { columnLetters } from "../sheetTexts";
 import { SheetBox } from "./SheetBox";
@@ -44,7 +45,8 @@ const Top = ({ sheet, columns }: { sheet: Sheet; columns: ColumnRange }): JSX.El
 export const SheetGrid = ({ sheet }: { sheet: Sheet }): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
   const tab = sheet.tab.value;
-  const sizes = useMemo(() => sheetSizes(tab, isPhone), [tab, isPhone]);
+  const isLarge = theme.isLargeText.value;
+  const sizes = useMemo(() => sheetSizes(tab, isPhone, isLarge), [tab, isPhone, isLarge]);
   const { matches, words, current } = sheet.search;
   const matched = useMemo(() => new Set(matches.value), [matches.value]);
   const drawLine = (line: number, columns: ColumnRange): JSX.Element => {

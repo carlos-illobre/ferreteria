@@ -13,6 +13,7 @@ export const auditTables: Record<string, AuditTable> = {
         is_motion_on: "Movimiento",
         palette: "Colores",
         color_mode: "Modo",
+        is_large_text: "Letra grande",
         updated_at: "Cambiadas",
       },
     },
@@ -23,7 +24,7 @@ export const auditTables: Record<string, AuditTable> = {
     },
     targetsOf: () => [],
     ignore: ["updated_at"],
-    notPersonal: ["user_id", "is_motion_on", "palette", "color_mode"],
+    notPersonal: ["user_id", "is_motion_on", "palette", "color_mode", "is_large_text"],
   },
   user_offline: {
     key: ["user_id"],

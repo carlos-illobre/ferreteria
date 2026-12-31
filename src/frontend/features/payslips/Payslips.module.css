@@ -168,4 +168,12 @@
       grid-template-columns: minmax(0, 1fr);
     }
   }
+  /* Large text: the sheet without its blank margins, so its letters take the whole width. */
+  @media (min-width: 900px) {
+    html[data-text="large"] .fullPage {
+      width: 109%;
+      max-width: none;
+      margin-inline: -4.5%;
+    }
+  }
 }

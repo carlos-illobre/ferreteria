@@ -9,7 +9,7 @@
   }
   /* The Stat's number (label, <br>, number, note). */
   .stat > :last-child > span:nth-of-type(2) {
-    font-size: 24px;
+    font-size: var(--figure-l);
   }
   @media (max-width: 899px) {
     .stats {
@@ -23,7 +23,17 @@
       min-width: 0;
     }
     .stat > :last-child > span:nth-of-type(2) {
-      font-size: 20px;
+      font-size: var(--figure-s);
+    }
+  }
+  /* Large text: what is left in the end is what one comes for. */
+  @container screen (min-width: 1px) {
+    .result.result {
+      background: var(--brand-soft);
+      box-shadow: 0 0 0 2px var(--brand);
+    }
+    .result > :last-child > span:nth-of-type(2) {
+      font-size: var(--t36);
     }
   }
 }

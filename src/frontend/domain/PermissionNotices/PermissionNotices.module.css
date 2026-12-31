@@ -10,7 +10,7 @@
   .when {
     display: block;
     margin-top: 2px;
-    font-size: 13px;
+    font-size: var(--t13);
     font-weight: 500;
     opacity: 0.8;
   }

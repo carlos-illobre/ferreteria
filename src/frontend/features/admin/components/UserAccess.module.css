@@ -7,8 +7,8 @@
     flex: 1;
     margin: 0;
     font-family: var(--font-display);
-    font-size: 20px;
-    line-height: 28px;
+    font-size: var(--t20);
+    line-height: var(--l28);
     font-weight: 600;
     color: var(--ink);
   }
@@ -30,8 +30,8 @@
     min-width: 0;
   }
   .email {
-    font-size: 16px;
-    line-height: 22px;
+    font-size: var(--t16);
+    line-height: var(--l22);
     color: var(--ink);
     overflow-wrap: anywhere;
   }
@@ -43,12 +43,12 @@
   }
   .label {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--t14);
     font-weight: 700;
     color: var(--text-2);
   }
   .none {
-    font-size: 14px;
+    font-size: var(--t14);
     font-weight: 700;
     color: var(--urgent-text);
   }
@@ -75,14 +75,26 @@
     gap: var(--s2);
     margin: 0;
     font-family: var(--font-display);
-    font-size: 18px;
+    font-size: var(--t18);
     font-weight: 600;
     color: var(--ink);
   }
   .note {
     margin: 0;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: var(--t14);
+    line-height: var(--l20);
     color: var(--text-2);
+  }
+  /* Little room: what the list already says goes away, so the permissions are in sight. */
+  @container screen (max-width: 66em) {
+    .top {
+      gap: var(--s2);
+    }
+    .who > :first-child {
+      display: none;
+    }
+    .search {
+      min-width: 150px;
+    }
   }
 }

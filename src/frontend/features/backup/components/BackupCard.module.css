@@ -30,4 +30,12 @@
       align-self: center;
     }
   }
+  @container screen (min-width: 1px) {
+    .actions {
+      flex-wrap: wrap;
+    }
+    .grow {
+      flex: 1 0 auto;
+    }
+  }
 }

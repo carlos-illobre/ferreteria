@@ -32,7 +32,7 @@
   }
   .two small,
   .change small {
-    font-size: 13px;
+    font-size: var(--t13);
     font-weight: 600;
     color: var(--text-2);
   }
@@ -65,5 +65,10 @@
     display: grid;
     gap: 2px;
     font-weight: 600;
+  }
+  @container screen (min-width: 1px) {
+    .facts.facts {
+      grid-template-columns: fit-content(34%) minmax(0, 1fr);
+    }
   }
 }

@@ -16,8 +16,8 @@
   }
   .dates > button {
     width: auto;
-    height: 36px;
-    font-size: 14px;
+    height: var(--h36);
+    font-size: var(--t14);
   }
   .between {
     display: flex;
@@ -52,8 +52,8 @@
     }
     .dates > button {
       width: 100%;
-      height: 48px;
-      font-size: 16px;
+      height: var(--h48);
+      font-size: var(--t16);
     }
     /* The two days, one under the other: side by side they do not fit. */
     .between {

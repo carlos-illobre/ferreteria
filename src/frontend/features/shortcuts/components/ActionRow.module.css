@@ -20,8 +20,8 @@
     min-height: 58px;
   }
   .none {
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--t12);
+    line-height: var(--l16);
     font-weight: 600;
     color: var(--text-2);
   }
@@ -42,14 +42,14 @@
     background: var(--surface);
     color: var(--brand-text);
     font-family: var(--font-display);
-    font-size: 15px;
-    line-height: 22px;
+    font-size: var(--t15);
+    line-height: var(--l22);
     font-weight: 600;
     animation: wait-key 1.6s var(--ease) infinite;
   }
   /* The notice takes part of the line's room. */
   .line:has(+ .problem) {
-    min-height: 54px;
+    min-height: var(--h54);
   }
   .problem {
     padding-bottom: var(--s3);

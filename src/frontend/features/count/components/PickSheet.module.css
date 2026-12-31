@@ -5,7 +5,7 @@
     overflow: auto;
   }
   .name {
-    font-size: 15px;
+    font-size: var(--t15);
   }
   .none {
     padding: var(--s6);

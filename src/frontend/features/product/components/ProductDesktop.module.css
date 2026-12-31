@@ -23,4 +23,11 @@
   .two {
     grid-template-rows: auto minmax(0, 1fr);
   }
+  /* A low window: the history keeps the height of its bars and the column scrolls. */
+  @container screen (max-width: 66em) {
+    .two {
+      grid-template-rows: auto minmax(236px, 1fr);
+      overflow-y: auto;
+    }
+  }
 }

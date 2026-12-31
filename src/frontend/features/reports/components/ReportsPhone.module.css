@@ -7,15 +7,15 @@
   .section {
     flex: 1;
     font-family: var(--font-display);
-    font-size: 18px;
-    line-height: 24px;
+    font-size: var(--t18);
+    line-height: var(--l24);
     font-weight: 600;
   }
   .title {
     margin-bottom: 6px;
     font-family: var(--font-display);
-    font-size: 18px;
-    line-height: 24px;
+    font-size: var(--t18);
+    line-height: var(--l24);
     font-weight: 600;
   }
 }

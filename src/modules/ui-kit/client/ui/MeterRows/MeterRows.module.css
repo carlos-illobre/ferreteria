@@ -11,14 +11,14 @@
     display: flex;
     justify-content: space-between;
     gap: var(--s2);
-    font-size: 14px;
+    font-size: var(--t14);
   }
   .isBaseline {
     align-items: baseline;
   }
   .amount {
-    font-size: 14px;
-    line-height: 21px;
+    font-size: var(--t14);
+    line-height: var(--l21);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;

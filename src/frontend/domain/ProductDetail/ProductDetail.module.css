@@ -24,22 +24,22 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 13px;
+    font-size: var(--t13);
     font-weight: 650;
     color: var(--text-2);
   }
   .heroN {
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: 40px;
-    line-height: 44px;
+    font-size: var(--t40);
+    line-height: var(--l44);
     color: var(--ink);
     letter-spacing: -0.01em;
   }
   .number {
     font-family: var(--font-display);
-    font-size: 28px;
-    line-height: 34px;
+    font-size: var(--t28);
+    line-height: var(--l34);
     font-weight: 600;
   }
   /* «Sin contar» leans: its last letter stays within the margin. */
@@ -48,14 +48,14 @@
   }
   /* Inside the big price it keeps its font. */
   .quiet {
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--t13);
+    line-height: var(--l18);
     font-weight: 600;
     color: var(--text-2);
   }
   .quieter {
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--t12);
+    line-height: var(--l16);
     font-weight: 600;
     color: var(--text-3);
   }
@@ -82,8 +82,8 @@
   }
   .groupHead {
     font-family: var(--font-display);
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--t12);
+    line-height: var(--l16);
     font-weight: 500;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -97,7 +97,7 @@
   }
   .facts dt {
     color: var(--text-2);
-    font-size: 14px;
+    font-size: var(--t14);
     font-weight: 600;
   }
   .facts dd {
@@ -106,12 +106,12 @@
   }
   @media (max-width: 899px) {
     .heroN {
-      font-size: 38px;
-      line-height: 42px;
+      font-size: var(--t38);
+      line-height: var(--l42);
     }
     .number {
-      font-size: 26px;
-      line-height: 32px;
+      font-size: var(--t26);
+      line-height: var(--l32);
     }
   }
 }

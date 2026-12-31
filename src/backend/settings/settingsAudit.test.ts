@@ -33,7 +33,7 @@ describe("the audit of Configuración", () => {
         fields: { palette: ["lavender", "forest"] },
       },
     ]);
-    expect(phraseOf(first as AuditEntrySummary)).toBe("Cambió sus preferencias de colores y movimiento");
+    expect(phraseOf(first as AuditEntrySummary)).toBe("Cambió sus preferencias de cómo se ve la aplicación");
   });
 
   it("RF-AU-05, RF-TE-26: the shortcuts, only those that changed, each saying which action", async () => {
