@@ -1,1 +1,0 @@
-import{qi as e}from"./index-KGdltkDX.js";var t=({save:t,before:n,after:r,...i})=>(t(r),e({...i,onUndo:()=>t(n)}));export{t};
