@@ -51,21 +51,22 @@ costos fijos (RF-RE-03).
   formulario para cargar a mano.
 - **RF-GE-09** `[OK]` Si la lectura no responde en 30 s o falla, se muestra «No se pudo leer la foto» con
   «Reintentar» (no se paga dos veces) y «Cargar a mano».
-- **RF-GE-10** `[OK]` **Fotos para elegir la IA** (ADR-0034 §1): mientras no hay un proveedor de IA elegido,
+- **RF-GE-10** `[OK]` **Fotos de ejemplo** (ADR-0034 §1): mientras no hay un modelo de IA elegido,
   las fotos no se leen: la pantalla muestra la foto junto al formulario para cargar a mano, con el aviso «Las fotos
   todavía no se leen solas: cargá los datos mirando la foto.». Ningún texto promete que la foto se lee sola (bajo
   «Fotografiar una factura» dice «Queda a la vista para cargarla; si todavía no la pagaste, queda en «Para
   pagar»»; mientras la foto sube, «Guardando la foto…»). Al confirmar, el
-  servidor guarda la foto con lo confirmado como **ejemplo para la prueba**, hasta juntar 6 remitos, 6
+  servidor guarda la foto con lo confirmado como **ejemplo**, para comparar modelos, hasta juntar 6 remitos, 6
   facturas, 4 hojas del cuaderno y 4 comprobantes; las de un tipo que ya está completo se borran como
   siempre. Con los 20, deja el aviso por permiso «Ya están las fotos para la prueba de IA» en
   Parámetros para quien tiene «Parámetros»; mientras existan, Parámetros le muestra cada foto con lo cargado
   para revisarlo (RF-AN-03). Las
   fotos de los ejemplos solo las ve quien tiene «Parámetros»; nunca salen
-  del servidor salvo hacia los proveedores que se prueban, y se borran al elegir el proveedor.
-- **RF-GE-11** `[OK]` **Sin IA configurada** (RNF-31): si, ya elegido el proveedor, falta su clave en el
-  servidor, las fotos no se leen y la pantalla abre el formulario para cargar a mano con la foto a la vista,
-  con el aviso «Las fotos no se leen: falta configurar la IA». No se guarda ningún ejemplo ni se paga nada.
+  del servidor salvo hacia un modelo que se compara. Al elegir el modelo quedan guardadas, sin sumarse otras, hasta que
+  quien las ve las borra.
+- **RF-GE-11** `[OK]` **Modelo elegido sin su clave** (RNF-31): si falta la clave, o se la borra, las fotos no se leen y
+  todo sigue como sin IA: la foto a la vista junto al formulario, con el mismo aviso de RF-GE-10. No se guarda ningún
+  ejemplo ni se paga nada. A quien carga el dato no le cambia nada saber que falta una clave; lo dice «Claves de servicios».
 - **RF-GE-12** `[OK]` **La versión a la vista:** la pestaña del navegador dice «Ferrebress · v0.<número>» (en
   preproducción, «Preproducción · Ferrebress · v0.<número>»), y Configuración la dice al pie de «Tu cuenta», también
   en el celular, que no tiene pestaña. Es la versión de la página que está abierta, no la del servidor. El número

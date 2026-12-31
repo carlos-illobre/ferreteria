@@ -76,7 +76,7 @@
 | P-19 | Privacidad | — (pública, desde P-01) | CU-01 |
 | P-20 | Roles | Administración | CU-19 |
 | P-21 | Actividad | Administración | CU-21 |
-| P-23 | Claves de servicios | Administración | — (RF-CF-16) |
+| P-23 | Claves de servicios | Administración | — (RF-CF-16, RF-CF-29) |
 | P-24 | Procesos | Más | CU-22 |
 | P-25 | Atajos de teclado (solo computadora) | Configuración | CU-24 |
 | P-26 | Planilla de un proveedor | Listas de precios | CU-27 |
@@ -336,22 +336,27 @@
 
 ### P-23 Claves de servicios
 - **Muestra:** las claves de los servicios que usa la aplicación (ADR-0049 §3): «Pedidos de lectores» (la clave de
-  GitHub, con el proyecto de GitHub de los pedidos donde se usa, tal cual, y «Cambiar») y, cuando hay un proveedor
-  de IA elegido, «Lectura de fotos». Cada una con para qué sirve y su estado:
+  GitHub, con el proyecto de GitHub de los pedidos donde se usa, tal cual, y «Cambiar») y «Lectura de fotos» (la clave de
+  Google, con el modelo elegido, si la cuenta es gratis o paga y «Cambiar el modelo»; con la gratis, la advertencia
+  siempre a la vista). Cada una con para qué sirve y su estado:
   «Cargada el `<fecha>`», «Está en la configuración del servidor» o «Sin cargar» con lo que deja de andar, y el día en
   que vence («Vence el `<fecha>`», «Vencida el `<fecha>`»). Nunca el valor. Los avisos de cada cambio (lugar
   `secrets`) van a la derecha, en «Cambios de los últimos 7 días» (`noticeDays`); sin avisos no hay columna derecha. En
   el celular van arriba. Cómo se cuidan las claves lo dice la ayuda «?» de «Las claves» (en el celular, una tarjeta abajo).
-  Solo con `secrets.manage`.
+  Con un modelo elegido, debajo va «Cómo anda la lectura» (RF-CF-29): fallas de los últimos 7 y 30 días, por qué, a qué
+  hora, fotos sin leer y lecturas corregidas; con pocos intentos, lo dice. Solo con `secrets.manage`.
 - **Acciones:** cargar · reemplazar (también la que está en el servidor) · borrar (pregunta antes) · cómo renovarla
   (los pasos en GitHub, desde su anomalía o la fila, RF-CF-27; al cargar la primera, «Cómo conseguirla en GitHub»). Cargar y
   reemplazar piden la clave en un campo oculto y la prueban antes de guardarla («Probar y guardar»); todo pide
   confirmar que sos vos (RF-US-29). Cargar o cambiar el proyecto de los pedidos (`dueño/nombre`, a la vista): si hay
-  una clave, la prueba ahí antes de guardarlo; todos se enteran (ADR-0049 §4). Sin Deshacer.
+  una clave, la prueba ahí antes de guardarlo; todos se enteran (ADR-0049 §4). Elegir o cambiar el modelo de IA:
+  si hay una clave y el modelo es otro, lo prueba antes. Al cargar la clave de Google, «Cómo conseguirla en Google». Sin Deshacer.
 - **Estados:** clave rechazada por el servicio (no se guarda y dice por qué) · no se pudo guardar (sin conexión o
   falla del servidor: lo dice la ventana, que queda con la clave, y «Probar y guardar» la manda otra vez; nunca un
   aviso con «Reintentar») · sin el proyecto de los pedidos (pide cargarlo antes, con «Cargar el proyecto») · proyecto
-  rechazado por la prueba de la clave · sin claves cargadas.
+  rechazado por la prueba de la clave · sin modelo elegido (pide
+  elegirlo antes, con «Elegir el modelo») · clave de Google recién creada que todavía no anda (dice que espere un minuto) ·
+  sin claves cargadas.
 - **Al cerrar la ventana de carga** (Cancelar, ✕, Esc, al irse o esconderse la página) la clave
   escrita se va con ella (ADR-0049 §3).
 
@@ -510,6 +515,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-TE-26 | P-25, P-17 | Lista de atajos: cambiar, cambiar de lugar y volver a como viene; su tarjeta en Configuración |
 | RF-CF-28 | P-17 | «Letra grande», por usuario; solo en la computadora |
 | RF-CF-02 a RF-CF-04, RF-AN-10 | P-16, P-16b | Parámetros por sección; el horario del local |
+| RF-CF-29 | P-23 | El modelo de IA, si la cuenta es gratis o paga con su advertencia, y cada cuánto falla la lectura |
 | RF-CF-16 | P-23, P-16 | Claves de servicios: cargar, reemplazar y borrar, nunca mostradas, y el proyecto de los pedidos; «Datos públicos» en los parámetros |
 | RF-CF-08 a RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-18, RF-CF-20 | P-16 | «Copias de seguridad»: conexión, estado, avisos, registro y ajustes |
 | RF-EM-01 a RF-EM-04 | P-18 y el botón de la cabecera | Reportar error o mejora, con la captura marcada; lista de reportes |

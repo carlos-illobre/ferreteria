@@ -72,6 +72,9 @@ grupo. «Ya está» = campo en Administración hoy.
 | Tope de gasto mensual en IA (RNF-23) | `paramCatalog.ts:40` | US$ 10 | negocio: plata del local; el máximo frena una sesión robada | 0 – 100 US$ | Ya está, en «Compras» (sin máximo) |
 | Parte del tope en que el recuadro de la foto avisa (RF-GE-08) | `src/backend/reading/monthSpend.ts:23` (y el texto de `paramGroups.ts:85`) | 80 % | negocio | 50 – 95 % | Nuevo |
 | Segundos que espera la lectura de una foto (RF-GE-09) | `src/backend/reading/readDocument.ts:11` (y el texto del error, :30) | 30 s | negocio: espera del empleado contra un proveedor lento | 10 – 120 s | Nuevo |
+| Espera antes del único reintento automático de una lectura saturada, y hasta cuándo se hace (ADR-0034 §5) | `src/backend/reading/readDocument.ts` | 2 s; en los primeros 15 s | técnico: dentro de los 30 s de espera | — | No |
+| Días que se guarda cada intento de lectura (RF-CF-29) | `src/backend/daily/pruneAiAttempts.ts` | 365 días | negocio | 90 – 730 días | Nuevo |
+| Intentos en 30 días para que el porcentaje de fallas diga algo (RF-CF-29) | `src/shared/reading/aiFigures.ts` | 100 | negocio | 30 – 1000 | Nuevo |
 | Días que se guarda la foto de una lectura sin confirmar (RF-GE-07, ADR-0026 §2) | `src/backend/reading/deleteAbandoned.ts:9` | 7 días | negocio: cuánto se guarda una foto de un documento | 1 – 30 días | Nuevo |
 | Fotos de ejemplo que se guardan para probar un proveedor de IA: remitos, facturas, hojas del cuaderno, comprobantes (RF-GE-10) | `src/backend/reading/keepExample.ts:12-17` | 6, 6, 4, 4 (20 en total abren la anomalía) | negocio | 1 – 20 cada uno | Nuevo |
 
