@@ -1,5 +1,6 @@
 // RF-US-13: Privacidad's contact, without a session, from the public setting of Administración (ADR-0049 §4).
 import { describe, expect, it } from "vitest";
+import { chooseAi, freeLite, googleKey, paidLite } from "@backend/reading/googleFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
 
 const contact = async (app: TestApp): Promise<unknown> => {
@@ -19,16 +20,26 @@ describe("Privacidad's contact (RF-US-13)", () => {
   it("RF-US-13: gives the email the database keeps, without a session", async () => {
     const app = await testApp();
     await keep(app, "consultas@ejemplo.com");
-    expect(await contact(app)).toEqual({ email: "consultas@ejemplo.com" });
+    expect(await contact(app)).toEqual({ email: "consultas@ejemplo.com", ai: "off" });
   });
 
   it("RF-US-13: one taken out is no contact", async () => {
     const app = await testApp();
     await keep(app, "");
-    expect(await contact(app)).toEqual({ email: null });
+    expect(await contact(app)).toEqual({ email: null, ai: "off" });
   });
 
   it("RF-US-13: with none loaded there is no contact", async () => {
-    expect(await contact(await testApp())).toEqual({ email: null });
+    expect(await contact(await testApp())).toEqual({ email: null, ai: "off" });
+  });
+
+  it.each([
+    ["off", freeLite, null],
+    ["free", freeLite, googleKey],
+    ["paid", paidLite, googleKey],
+  ])("RF-US-13 ADR-0034 §7: whether the photos go to an AI now: %s", async (ai, choice, key) => {
+    const app = await testApp();
+    await chooseAi(app, choice, key);
+    expect(await contact(app)).toEqual({ email: null, ai });
   });
 });

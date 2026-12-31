@@ -2,4 +2,7 @@
 // address: the real one lives only in the server's env (RF-US-13).
 import type { PrivacyContact } from "@shared/privacy/types";
 
-export const getPrivacyContact = async (): Promise<PrivacyContact> => ({ email: "consultas@ejemplo.com" });
+export const getPrivacyContact = async (): Promise<PrivacyContact> => ({
+  email: "consultas@ejemplo.com",
+  ai: "off",
+});
