@@ -25,7 +25,7 @@ describe("the screen of Vender", () => {
       { id: "mp", name: "Mercado Pago", surcharge: 0 },
       { id: "transfer", name: "Transferencia", surcharge: 0 },
       { id: "debit", name: "Débito", surcharge: 0 },
-      { id: "credit", name: "Crédito", surcharge: 10 },
+      { id: "credit", name: "Crédito", surcharge: 0 },
       { id: "account", name: "Cuenta corriente", surcharge: 0 },
     ]);
     expect(data).toMatchObject({ customers: [], manualPrices: {} });
