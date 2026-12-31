@@ -15,6 +15,7 @@ import { BandStage } from "./frame/BandStage";
 import { LazyComputerScan } from "./frame/LazyComputerScan";
 import { LazySessionLayer } from "./frame/LazySessionLayer";
 import { LeaveQuestion } from "./frame/LeaveQuestion";
+import { ReportLayer } from "./frame/ReportLayer";
 import { UnsavedLayer } from "./frame/UnsavedLayer";
 import { LazyKeyboard } from "./keyboard/LazyKeyboard";
 import { frameSetup } from "./frameSetup";
@@ -51,6 +52,7 @@ export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
   const framed = (
     <>
       <Frame path={path}>{children}</Frame>
+      <ReportLayer />
       <LazySessionLayer />
       <LazyConfirmLayer />
       <UnsavedLayer />

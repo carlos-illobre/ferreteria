@@ -20,6 +20,17 @@
   .shotWrap {
     position: relative;
   }
+  .open {
+    display: block;
+    border-radius: var(--radius-sm);
+    cursor: zoom-in;
+  }
+  .hint {
+    margin-top: var(--s1);
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--text-2);
+  }
   .remove {
     position: absolute;
     top: -8px;

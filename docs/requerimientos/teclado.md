@@ -16,7 +16,8 @@ calendario.
 - **RF-TE-01** `[SI]` **Solo en la computadora.** En el celular no hay marca, ni atajos, ni su lugar en Configuración:
   es la excepción de RNF-06.
 - **RF-TE-02** `[OK]` **Nada depende del teclado ni del mouse:** lo que tiene una tecla tiene su botón, y todo se
-  alcanza con las flechas; las cajas, también con Tab (RF-TE-08). Lo que se arrastra (el tablero) tiene su botón «Pasar a…». Quien no
+  alcanza con las flechas; las cajas, también con Tab (RF-TE-08). Lo que se arrastra (el tablero) tiene su botón «Pasar a…»; la
+  excepción es dibujar sobre una captura (RF-EM-04), que es con el mouse o con el dedo. Quien no
   toca las flechas ni Alt no ve ningún cambio, salvo el cursor en la caja principal (RF-TE-44), Esc en una caja
   (RF-TE-09) y Tab (RF-TE-08).
 

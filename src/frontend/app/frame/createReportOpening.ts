@@ -13,6 +13,7 @@ export interface ReportOpening {
   // The open dialog's capture (null if the screen could not be drawn, or shows salaries); null while no dialog is open.
   reporting: Signal<Reporting | null>;
   open: () => Promise<void>;
+  // Also the one being prepared.
   close: () => void;
   // Another screen is on sight.
   onScreen: () => void;
@@ -27,11 +28,13 @@ export const createReportOpening = (
   const reporting = signal<Reporting | null>(null);
   // Whoever tapped goes on meanwhile: what they open may be in the picture (RF-RS-45).
   let hasSalaries = false;
+  let turn = 0;
   const onScreen = (): void => {
     hasSalaries ||= showsSalaries();
   };
+  const isTaken = (): boolean => isPreparing.value || reporting.value !== null;
   const open = async (): Promise<void> => {
-    if (isPreparing.value || reporting.value) return;
+    if (isTaken()) return;
     // RF-RS-45: not even drawn.
     hasSalaries = false;
     onScreen();
@@ -40,10 +43,17 @@ export const createReportOpening = (
       return;
     }
     isPreparing.value = true;
+    const mine = turn;
     const shot = await capture().catch(() => null);
+    if (mine !== turn) return;
     onScreen();
     isPreparing.value = false;
     reporting.value = { shot: hasSalaries ? null : shot, hasSalaries };
   };
-  return { isPreparing, reporting, open, close: () => (reporting.value = null), onScreen };
+  const close = (): void => {
+    turn += 1;
+    isPreparing.value = false;
+    reporting.value = null;
+  };
+  return { isPreparing, reporting, open, close, onScreen };
 };

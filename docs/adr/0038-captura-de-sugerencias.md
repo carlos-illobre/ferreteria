@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-EM-01, RF-EM-02, RF-EM-03, CU-17; RNF-12, RNF-13, RNF-14; ADR-0006,
+- **Requerimientos relacionados:** RF-EM-01, RF-EM-02, RF-EM-03, RF-EM-04, CU-17; RNF-12, RNF-13, RNF-14; ADR-0006,
   ADR-0026
 
 ## Contexto
@@ -28,6 +28,12 @@ interrumpe la tarea. Supuesto (RNF-20): `js.firstLoad` < 100 KB.
 5. Nada de la captura se pide al sitio como estilo en línea ni se vuelve a leer de una dirección `blob:`: la
    Content-Security-Policy (ADR-0043 §3) lo bloquea. Las letras van con sus archivos adentro (`captureFonts`) y las
    imágenes hechas en el dispositivo se dibujan de nuevo (`captureLocalImage`).
+6. **Marcar la captura (RF-EM-04)** es una pieza del kit, `MarkPicture`, sin librería de dibujo: un `<canvas>` con los puntos de la
+   propia imagen, que la página solo muestra más grande o más chica. Todo lo dibujado se guarda en puntos de la imagen: el tamaño de la
+   ventana, el zoom, la densidad de la pantalla y girar el celular no lo mueven, y lo que se ve es lo que se manda.
+7. El reporte guarda en memoria la captura sin marcas y los pasos del dibujo; «Listo» hace una imagen nueva desde la captura sin marcas (WebP, la
+   misma medida y la calidad de ADR-0026). Al servidor llega solo esa imagen: no cambian ni el pedido ni sus límites.
+8. `MarkPicture` se baja la primera vez que se abre una captura, no antes: fuera de la primera carga y de lo que se adelanta.
 
 ## Justificación
 - **Batería, datos y velocidad:** la librería se baja solo al reportar.
@@ -35,6 +41,8 @@ interrumpe la tarea. Supuesto (RNF-20): `js.firstLoad` < 100 KB.
 
 ## Lo que se pierde
 - La captura puede diferir en detalles (sombras, desenfoques) de lo que se ve.
+
+- Una vez mandado el reporte, las marcas no se separan de la captura.
 
 ## Se revisa si
 Los reportes traen capturas que no sirven para entender el error.
