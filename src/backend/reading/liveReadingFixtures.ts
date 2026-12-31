@@ -33,9 +33,10 @@ const look = async (response: Response): Promise<Seen> => {
           answer?: { status: number; body: string };
         },
     );
-  const { status, body } = events.pop()?.answer ?? { status: 0, body: "{}" };
+  // The last one always is.
+  const { status, body } = events.pop()?.answer as { status: number; body: string };
   return {
-    told: events.flatMap(({ told }) => told ?? []),
+    told: events.map(({ told }) => told as Seen["told"][number]),
     answer: { status, body: JSON.parse(body) as Record<string, unknown> },
   };
 };

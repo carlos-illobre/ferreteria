@@ -171,8 +171,10 @@ for (const [how, text] of [
 test("public data not valid", async ({ page }) => {
   await open(page, "/admin?public=empty", { ready: "Datos públicos" });
   await press(page, "Datos públicos");
-  // The cursor first, as a person: the box comes into sight with room for what it says.
-  await page.getByLabel("Correo de Privacidad").focus();
-  await page.getByLabel("Correo de Privacidad").fill("consultas@");
+  const box = page.getByLabel("Correo de Privacidad");
+  await box.fill("consultas@");
+  await page.getByText("Tiene que ser un correo").waitFor();
+  // Always seen from the same place, however far the section had opened when the cursor went into it.
+  await box.evaluate((input) => input.scrollIntoView({ block: "center", behavior: "instant" }));
   await shot(page, "admin-public-data-invalid");
 });

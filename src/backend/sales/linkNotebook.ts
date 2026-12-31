@@ -71,7 +71,7 @@ const linkOf = ({ text, price, remembered, alike }: Candidates, shop: Shop): Lin
   const taken = (id: string, match: NotebookLine["match"]): LinkedProduct => ({
     ...{ productId: id, product: priced(id).option.name, match, options: [] },
   });
-  if (remembered && !remembered.isDiscontinued) return taken(remembered.id, "remembered");
+  if (remembered && !remembered.isOnlyShown) return taken(remembered.id, "remembered");
   const { chosen, options } = chooseAlike(alike, {
     sellsAt: shop.sellsAt,
     isNearPrice: ({ id }) => {
@@ -80,7 +80,7 @@ const linkOf = ({ text, price, remembered, alike }: Candidates, shop: Shop): Lin
     },
   });
   if (chosen && !remembered) return taken(chosen.id, "likely");
-  // The one remembered is no longer in its supplier's list: the first to pick from, never chosen by itself.
+  // The one remembered is no longer in its supplier's list, or says something else: the first to pick from, never chosen by itself.
   const ids = [remembered, chosen, ...options].flatMap((one) => (one ? [one.id] : []));
   const shown = [...new Set(ids)].slice(0, likenessRules.shownMost).map((id) => priced(id).option);
   return { productId: null, product: text, match: null, options: shown };

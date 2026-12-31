@@ -21,6 +21,7 @@ import { toCents } from "@shared/units/toCents";
 import { toE4 } from "@shared/units/toE4";
 import { pageAnswer } from "./pageAnswer";
 import { paperFacts, type PaperCost } from "./paperFacts";
+import { picksOf } from "./picksOf";
 import { rememberPicks } from "./rememberPicks";
 
 interface Origin {
@@ -76,6 +77,7 @@ export const savePaperSales = async (
   const { db } = c.var;
   const now = c.var.clock();
   const costs = await paperFacts(db, paper, now);
+  const picks = await picksOf(db, paper);
   const common = { day: paper.day, userId: c.var.session.userId, now, costs };
   const saleIds = await db.transaction().execute(async (trx) => {
     const ids: string[] = [];
@@ -84,7 +86,7 @@ export const savePaperSales = async (
       await writeSale(trx, sale, { ...common, saleId });
       ids.push(saleId);
     }
-    await rememberPicks(trx, paper, businessDay(now));
+    await rememberPicks(trx, picks, businessDay(now));
     return ids;
   });
   // Each sale took its products out of the stock (RF-AU-05: what the system changed, as counts).

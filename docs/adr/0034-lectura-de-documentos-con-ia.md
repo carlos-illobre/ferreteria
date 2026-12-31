@@ -68,14 +68,15 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
    va a Anomalías: el renglón sin producto (producto provisorio), el precio distinto del pedido y la lectura
    que el usuario corrigió. **Nunca entra stock sin la confirmación del usuario.**
    - **El cuaderno** (RF-VE-16) compara contra todo lo vendible, con funciones puras de `src/shared/likeness/`: lee el texto y cada
-     producto igual (palabras y medidas), puntúa qué parte de lo escrito tiene cada uno, pesada por lo rara que es la palabra, y
+     producto igual (palabras, letras sueltas y medidas), puntúa qué parte de lo escrito tiene cada uno, pesada por lo rara que es la palabra, y
      decide. Los umbrales, cada uno con su motivo, están en `likenessRules.ts`; las abreviaturas, en `abbreviations.ts`. Se prueba
-     con una tabla de renglones inventados donde elegir mal es una falla.
+     con dos tablas de renglones inventados, una hecha para engañarlo, donde elegir mal es una falla.
    - Corre en el servidor después de la lectura (`backend/sales/linkNotebook.ts`). El catálogo se prepara una vez para cada hoja, mientras la IA la mira, y no
-     queda en memoria. Con 30.000 productos: 0,6 s en prepararlo y 0,4 s una hoja de 200 renglones, medidos en desarrollo; cede el
+     queda en memoria. Con 30.000 productos: 0,7 s en prepararlo y 0,5 s una hoja de 200 renglones, medidos en desarrollo; cede el
      turno a los demás pedidos en el medio.
-   - **Memoria** (RF-VE-17): tabla `paper_text` (texto normalizado, producto, veces, último día), del negocio, en las copias. Va
-     antes que el parecido. No entra en la auditoría: no la cambia la persona a mano, sale de las ventas que guarda.
+   - **Memoria** (RF-VE-17): tabla `paper_text` (texto, producto, veces, último día), del negocio, en las copias. Va
+     antes que el parecido. Su clave (`likenessKey`) es mucho más literal que el puntaje: guarda cada letra y cada número, porque lo que
+     el puntaje junta de más se ve y se corrige, y lo que juntara la memoria vendría elegido. No entra en la auditoría: no la cambia la persona a mano, sale de las ventas que guarda.
    - Elegir un producto de los ofrecidos, o confirmarlo, no cuenta como corregir la lectura (`ai.correctedShare`).
    - **Remitos y facturas no lo usan todavía.** Para usarlo en el remito: mover `readCatalogLikeness.ts` a `backend/app/`, pasarle
      los productos del proveedor y llamar a `alikeProducts` y `chooseAlike` en lugar de `closestProduct`, y que la pantalla de Recepción

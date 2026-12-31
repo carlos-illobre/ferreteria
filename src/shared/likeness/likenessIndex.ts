@@ -13,7 +13,8 @@ export interface LikenessIndex<P> {
   places: ReadonlyMap<string, number[]>;
   // In order, to find the ones that begin with something.
   words: string[];
-  cutWords: ReadonlySet<string>;
+  // The ones it writes cut short, with their letters.
+  cutWords: ReadonlyMap<string, number>;
   // Of a word it has.
   weightOf: (word: string) => number;
 }
@@ -41,6 +42,6 @@ export const likenessIndex = <P>(read: readonly ReadProduct<P>[]): LikenessIndex
     ...one,
     weight: [...one.words].reduce((sum, word) => sum + weightOf(word), 0),
   }));
-  const cutWords = new Set(read.flatMap((one) => one.cutWords));
+  const cutWords = new Map(read.flatMap((one) => one.cutWords).map(({ word, length }) => [word, length]));
   return { products, places, words: [...places.keys()].sort(), cutWords, weightOf };
 };

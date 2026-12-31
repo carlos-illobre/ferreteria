@@ -1,5 +1,5 @@
 // RF-VE-16, RNF-20 `time.server`: with 30,000 products, a full page of 200 lines adds little to the seconds the reading takes. Measured
-// on the development machine: 0.6 s to make the catalog ready, for each page, and 0.4 s for the page. The thresholds leave room for a slower one.
+// on the development machine: 0.7 s to make the catalog ready, for each page, and 0.5 s for the page. The thresholds leave room for a slower one.
 import { expect, it } from "vitest";
 import { alikeProducts } from "./alikeProducts";
 import { likenessCatalog } from "./likenessCatalogFixtures";

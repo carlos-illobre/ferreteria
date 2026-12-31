@@ -44,22 +44,23 @@ const askGemini = (
   return askProvider("Google", url, { headers, body: bodyOf(model, ask), signal });
 };
 
+// Not always JSON.
+const bodyOfRefusal = (response: Response): Promise<unknown> => response.json().catch(() => null);
+
 // https://aistudio.google.com/docs/api-key: a key just made may be answered 401 for about a minute, so it is not called
 // wrong; a 429 takes the key but does not let the model be tried.
 const refusals: Record<number, SecretRefusal> = { 401: "notYet", 404: "noModel", 429: "limited" };
 
 const refusalOf = async (response: Response): Promise<SecretRefusal> =>
   refusals[response.status] ??
-  (geminiCodes(await response.json().catch(() => null)).includes("API_KEY_INVALID")
-    ? "rejected"
-    : "noAccess");
+  (geminiCodes(await bodyOfRefusal(response)).includes("API_KEY_INVALID") ? "rejected" : "noAccess");
 
 export const gemini: AiAdapter = {
   reader: (use) => ({
     read: async (kind, image, follow) => {
       const ask = { ...photoAsk(kind, image, use.today), isStreamed: true };
       const response = await askGemini(use, ask, follow.signal);
-      if (!response.ok) throw geminiFault(response.status, await response.json().catch(() => null));
+      if (!response.ok) throw geminiFault(response.status, await bodyOfRefusal(response));
       return followAnswer({ provider: "Google", use, response, hear: geminiEar, follow });
     },
   }),

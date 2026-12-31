@@ -14,7 +14,11 @@ export interface SummaryPiece {
   label: string;
   value: string;
   state: PieceState;
+  // Several percentages with one «%»: the eye hides every number of it (RF-PR-12).
+  isAmount?: boolean;
 }
+
+type Said = Pick<SummaryPiece, "label" | "value" | "isAmount">;
 
 type Texts = Record<ParamId, string>;
 
@@ -61,12 +65,13 @@ const surcharges = (cells: ParamCell[], texts: Texts): { label: string; value: s
   return { label: hasDiscount ? "Recargo o descuento" : "Recargo", value: listed(said) };
 };
 
-const saidOf = (block: ParamBlock, texts: Texts): { label: string; value: string } => {
+const saidOf = (block: ParamBlock, texts: Texts): Said => {
   const cells = cellsOf(block);
   const id = blockIdOf(block);
   const label = String(labels[id]);
   if (id === "pay") return surcharges(cells, texts);
-  if (id === "pcts") return { label, value: `${listed(cells.map((cell) => texts[cell.id] || "vacío"))} %` };
+  if (id === "pcts")
+    return { label, value: `${listed(cells.map((cell) => texts[cell.id] || "vacío"))} %`, isAmount: true };
   return { label, value: listed(cells.map((cell) => withUnit(cell, texts[cell.id]))) };
 };
 

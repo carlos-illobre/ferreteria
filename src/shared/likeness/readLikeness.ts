@@ -1,27 +1,30 @@
 // RF-VE-16: a text as the likeness compares it, the same for what was written by hand and for a product: its words without case,
-// accents, plurals, abbreviations nor the ones that say nothing, and its measures.
+// accents, plurals, abbreviations nor the ones that say nothing, its letters and its measures.
 import { foldSearchText } from "../catalog/foldSearchText";
 import { abbreviations } from "./abbreviations";
+import { type Letters, readLetters } from "./readLetters";
 import { readMeasures, type Measure } from "./readMeasures";
 
 export interface LikenessWord {
   word: string;
   // Written with a dot: cut short on purpose.
   isCut: boolean;
-  // It ends as a word does («cano», «mallas»), not as one cut short («transp»).
+  // Its letters as it was written.
+  length: number;
+  // It ends as a word does («cano», «mallas», «pincel»), not as one cut short («transp»).
   isWhole: boolean;
+  // What goes before it and makes it another thing: «sin», or how many («un punto», «dos puntos»).
+  said: string | null;
 }
 
-export interface LikenessText {
+export interface LikenessText extends Letters {
   words: LikenessWord[];
   measures: Measure[];
-  // «c/»: not a word to look for, but «sin» denies it.
-  hasWith: boolean;
 }
 
 const silent = new Set("con de del la el los las lo al en por para un una unos unas tipo cada".split(" "));
 // «c/», «s/», «p/»; «c/u» says nothing.
-const slashed: [RegExp, string][] = [
+const written: [RegExp, string][] = [
   [/(?<![a-z0-9])c\/u(?![a-z])\.?/g, " "],
   [/(?<![a-z0-9])c\//g, " con "],
   [/(?<![a-z0-9])s\//g, " sin "],
@@ -37,26 +40,51 @@ const singular = (word: string): string => {
       .replace(/(?<=...)s$/, "")
       .replace(/([aeiou][lnrdjxy])e$/, "$1")
       .replace(/ce$/, "z")
-      // «Cupla galvanizada», «Niple galvanizado».
-      .replace(/(ad|ic)[ao]$/, "$1")
+      // «Cupla galvanizada», «Niple galvanizado»; «pico» and «pica» are two things.
+      .replace(/(?<=..)(ad|ic)[ao]$/, "$1")
   );
 };
 
-const wordOf = (written: string, dot: string): LikenessWord => {
+const wordOf = (written: string, dot: string): Omit<LikenessWord, "said"> => {
   const full = abbreviations[written] ?? abbreviations[singular(written)];
-  if (full) return { word: singular(full), isCut: false, isWhole: true };
-  return { word: singular(written), isCut: dot === ".", isWhole: /[aeiou]s?$/.test(written) };
+  if (full) return { word: singular(full), isCut: false, length: written.length, isWhole: true };
+  const isWhole = /[aeiou][lnrsz]?s?$|[aeiou]d$/.test(written);
+  return { word: singular(written), isCut: dot === ".", length: written.length, isWhole };
 };
 
-const wordsOf = (rest: string): LikenessWord[] => {
-  const written = [...rest.matchAll(/([a-z0-9]{2,})(\.?)/g)] as unknown as [string, string, string][];
-  const words = written.filter(([, word]) => !silent.has(word)).map(([, word, dot]) => wordOf(word, dot));
+interface Token {
+  text: string;
+  dot: string;
+}
+
+const ones = new Set(["un", "una", "uno"]);
+const numerals = new Set(["sin", "dos", "tres", "cuatro"]);
+// What a word says of the next one that says something; an article in between changes nothing.
+const saidBy = (text: string, before: string | null): string | null => {
+  if (ones.has(text)) return "un";
+  if (numerals.has(text)) return text;
+  return silent.has(text) ? before : null;
+};
+
+const wordsOf = (tokens: readonly Token[]): LikenessWord[] => {
+  const words: LikenessWord[] = [];
+  let said: string | null = null;
+  for (const { text, dot } of tokens) {
+    if (text.length > 1 && !silent.has(text)) words.push({ ...wordOf(text, dot), said });
+    said = saidBy(text, said);
+  }
   // Each one once.
   return [...new Map(words.map((one) => [one.word, one])).values()];
 };
 
 export const readLikeness = (text: string): LikenessText => {
-  const opened = slashed.reduce((now, [from, to]) => now.replace(from, to), foldSearchText(text));
-  const { measures, rest } = readMeasures(opened);
-  return { words: wordsOf(rest), measures, hasWith: /(?<![a-z0-9])con(?![a-z0-9])/.test(rest) };
+  const opened = written.reduce((now, [from, to]) => now.replace(from, to), foldSearchText(text));
+  // «P.V.C.» is «PVC».
+  const joined = opened.replace(/(?<![a-z0-9])(?:[a-z]\.){2,}/g, (all) => `${all.replaceAll(".", "")} `);
+  const { measures, rest } = readMeasures(joined);
+  const tokens = Array.from(rest.matchAll(/([a-z0-9]+)(\.?)/g), (found) => {
+    const [, one, dot] = found as unknown as [string, string, string];
+    return { text: one, dot };
+  });
+  return { words: wordsOf(tokens), measures, ...readLetters(tokens.map((token) => token.text)) };
 };
