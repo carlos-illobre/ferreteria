@@ -116,7 +116,7 @@ calendario.
   «Precio a mano», «Sacar», la ganancia y las secciones, que se abren con Enter.
 - **RF-TE-41** `[SI]` **Un producto que nunca se vendió pide su ganancia solo:** al sumarlo con el teclado, la marca va a sus
   porcentajes, en el mismo renglón, y el cursor sigue en el buscador. ← y → la mueven, Enter elige y la marca pasa al
-  renglón. El renglón lo dice: «Nunca se vendió: elegí la ganancia (← → y Enter), o tocá el lápiz para poner el precio a
+  renglón; en «Otro», Enter abre su caja, y otro Enter aplica lo escrito. El renglón lo dice: «Nunca se vendió: elegí la ganancia (← → y Enter), o tocá el lápiz para poner el precio a
   mano». En la ventana «Producto» sin precio, la marca empieza también ahí. En los primeros 0,6 s no toma un Enter.
 - **RF-TE-42** `[SI]` **«Cobrar» lleva a lo que falta:** en la computadora, si falta un precio («Falta el precio de 1
   producto»), apretarlo, con Enter, su atajo o el mouse, muestra los porcentajes del primero que no lo tiene; si es la

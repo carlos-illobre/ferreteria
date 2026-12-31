@@ -7,7 +7,7 @@
 
 ## Flujo principal
 1. El vendedor busca o escanea un producto (CU-06) y lo agrega con su cantidad (respetando el paso de venta si es fraccionable).
-2. El sistema muestra el precio sugerido y la fórmula (CU-07); el vendedor elige el % de ganancia.
+2. El sistema muestra el precio sugerido y la fórmula (CU-07); el vendedor elige el % de ganancia, o escribe otro (RF-PR-02).
    El total de la venta se redondea hacia arriba al final (RF-PR-06).
 3. Repite por cada producto.
 4. Si quiere, indica el cliente (opcional, RF-VE-03); si no está cargado y tiene «Cambiar clientes», toca «Nuevo cliente», lo
