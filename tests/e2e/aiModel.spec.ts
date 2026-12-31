@@ -1,0 +1,92 @@
+// RF-CF-16 RF-GE-10 RF-GE-11 RF-US-13 ADR-0034 §1 and §7: the AI that reads the photos, from Claves de servicios to a notebook
+// page read, against the real backend with Google invented (server.mjs), on the installation where no invented reader
+// takes its place (playwright.config.ts): off, the photo stays in sight; the model with a free account, whose warning
+// stays; a key Google does not take and one it does; the page read; the attempt counted; what Privacidad says; and off
+// again without the key.
+import { expect, test, type Page } from "@playwright/test";
+import { e2eConfirmedPhoneToken, e2eConfirmedToken, e2ePreproductionPort } from "./e2eSession";
+import { deviceHolds, tryKey } from "./secretsPage";
+import { signedIn } from "./signedIn";
+
+test.use({ baseURL: `http://localhost:${e2ePreproductionPort}` });
+test.describe.configure({ mode: "serial" });
+
+const KEY = "clave-inventada-de-google";
+const photo = "src/frontend/features/login/assets/local.jpg";
+const warning = /Con la cuenta gratis, Google puede usar las fotos para mejorar sus productos/;
+
+const photographNotebook = async (page: Page): Promise<void> => {
+  await page.goto("/sales");
+  await page.getByRole("button", { name: "Cargar ventas en papel" }).first().click();
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Sacarle una foto al cuaderno" }).click();
+  await (await chooser).setFiles(photo);
+};
+
+const loadKey = async (page: Page, key: string): Promise<void> => {
+  await page.getByRole("button", { name: "Cargar", exact: true }).last().click();
+  await expect(page.getByRole("dialog", { name: "Cargar la clave de Google" })).toBeVisible();
+  await tryKey(page, key);
+};
+
+const isFlat = (page: Page): Promise<boolean> =>
+  page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+test("ADR-0034 §1: apagada, la foto del cuaderno queda a la vista y se carga a mano", async ({ page }) => {
+  await signedIn(page, "/privacidad", e2eConfirmedToken);
+  await expect(page.getByText(/no se mandan a ningún servicio de inteligencia artificial/)).toBeVisible();
+  await photographNotebook(page);
+  await expect(page.getByText(/Las fotos todavía no se leen solas/)).toBeVisible();
+});
+
+test("ADR-0034 §1 y §7: se elige el modelo con cuenta gratis, se carga la clave y el cuaderno se lee", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await signedIn(page, "/secrets", e2eConfirmedToken);
+  await page.getByRole("button", { name: "Elegir el modelo" }).click();
+  const model = page.getByRole("dialog", { name: "Elegir el modelo que lee las fotos" });
+  await model.getByRole("button", { name: "Guardar" }).click();
+  await expect(model.getByText("Falta elegir si la cuenta es gratis o paga.").first()).toBeVisible();
+  await model.getByRole("radio", { name: "Paga" }).click();
+  await expect(model.getByText(warning)).toHaveCount(0);
+  await model.getByRole("radio", { name: "Gratis" }).click();
+  await expect(model.getByText(warning)).toBeVisible();
+  await model.getByRole("button", { name: "Guardar" }).click();
+  await expect(page.getByText("Modelo guardado.")).toBeVisible();
+  await expect(page.getByText(warning)).toBeVisible();
+
+  await loadKey(page, "clave-mala");
+  await expect(page.getByText(/Google no aceptó esta clave/)).toBeVisible();
+  await tryKey(page, KEY);
+  await expect(page.getByText("Clave de Google cargada.")).toBeVisible();
+  expect(await deviceHolds(page, KEY)).toBe(false);
+  await expect(page.getByText(/eligió Gemini 3.5 Flash-Lite, con cuenta gratis/).first()).toBeVisible();
+
+  await photographNotebook(page);
+  await expect(page.getByText(/Se leyeron 2 ventas/)).toBeVisible();
+  await page.goto("/privacidad");
+  await expect(page.getByText(/^Con Google, las fotos .* puede haber personas que las vean/)).toBeVisible();
+  await page.goto("/secrets");
+  await expect(page.getByText(/^Todavía son pocos intentos para decidir/)).toBeVisible();
+  expect([await isFlat(page), errors]).toEqual([true, []]);
+});
+
+test.describe("en el celular", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("ADR-0034 §7 RF-CF-29: la advertencia y las fallas se ven igual; sin la clave se apaga", async ({
+    page,
+  }) => {
+    await signedIn(page, "/secrets", e2eConfirmedPhoneToken);
+    await expect(page.getByText(warning)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Cómo anda la lectura" })).toBeVisible();
+    expect(await isFlat(page)).toBe(true);
+    await page.getByRole("button", { name: "Borrar", exact: true }).last().click();
+    await page.getByRole("dialog").getByRole("button", { name: "Borrar", exact: true }).click();
+    await expect(page.getByText("Clave de Google borrada.")).toBeVisible();
+    await page.goto("/privacidad");
+    await expect(page.getByText(/no se mandan a ningún servicio de inteligencia artificial/)).toBeVisible();
+  });
+});

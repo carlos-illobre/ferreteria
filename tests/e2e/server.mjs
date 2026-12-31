@@ -282,9 +282,19 @@ await db.destroy();
 // (401); one with «sin-permiso» reads the repository but may not write its issues (403); any other may
 // (it edits a label) and opens issue 1. As the real one, an issue without a title is a 422 for every token. Every
 // other address goes out as it is. RF-CF-27: one with «vence» in it expires ten days after the tests' now.
+// ADR-0034 §2: and so is Google's AI: a key with «mala» in it is not taken (400); any other is, and every photo is read as the
+// same invented notebook page.
+const { inventedDocuments } = await load("/src/backend/reading/mocks/inventedDocuments.ts");
 const { fetch: realFetch, Headers, Response } = globalThis;
+const googleAi = ({ headers }) => {
+  if (new Headers(headers).get("x-goog-api-key").includes("mala"))
+    return Response.json({ error: { code: 400, details: [{ reason: "API_KEY_INVALID" }] } }, { status: 400 });
+  const parts = [{ text: JSON.stringify(inventedDocuments.notebook) }];
+  return Response.json({ candidates: [{ finishReason: "STOP", content: { parts } }] });
+};
 const github = (status, body = {}, headers = {}) => new Response(JSON.stringify(body), { status, headers });
 globalThis.fetch = async (input, init = {}) => {
+  if (String(input).startsWith("https://generativelanguage.googleapis.com/")) return googleAi(init);
   if (!String(input).startsWith("https://api.github.com/")) return realFetch(input, init);
   const token = new Headers(init.headers).get("Authorization") ?? "";
   if (token.includes("vencida")) return github(401);
