@@ -6,24 +6,24 @@ import { storedFailures } from "@backend/app/failuresFixtures";
 import { inventedDocuments } from "./mocks/inventedDocuments";
 import {
   chooseAi,
-  fakeGoogle,
+  fakeAi,
   freeLite,
-  googleKey,
+  aiKeyMadeUp,
   googleRefusal,
   googleText,
-  type FakeGoogle,
-  type GoogleAnswer,
-} from "./googleFixtures";
+  type FakeAi,
+  type AiAnswer,
+} from "./aiFixtures";
 import { againAfterMs, againWithinMs } from "./readDocument";
 import { testReading, webpPhoto, type ReadingApp } from "./testReading";
 
 const whole = JSON.stringify(inventedDocuments.invoice);
 const saturated = googleRefusal(503, { status: "UNAVAILABLE" });
-let google: FakeGoogle;
+let google: FakeAi;
 let logged: unknown[];
 
 beforeEach(async () => {
-  google = await fakeGoogle(googleText(whole));
+  google = await fakeAi(googleText(whole));
   logged = [];
   vi.spyOn(console, "error").mockImplementation((...said) => void logged.push(...said));
   // The moment before asking again is not waited for.
@@ -74,7 +74,7 @@ const blockedHalfway = {
   body: { candidates: [{ finishReason: "SAFETY" }], usageMetadata: { promptTokenCount: 9 } },
 };
 
-it.each<[string, GoogleAnswer, string, number]>([
+it.each<[string, AiAnswer, string, number]>([
   ["503, too much demand", saturated, "saturated", 2],
   ["429 without saying of what", googleRefusal(429), "saturated", 2],
   ["429 of the day's limit", googleRefusal(429, dayQuota), "planLimit", 1],
@@ -102,7 +102,7 @@ it.each<[string, GoogleAnswer, string, number]>([
     // RF-AN-05: only what nobody expects goes to Anomalías.
     expect(await storedFailures(app)).toHaveLength(outcome === "error" ? 1 : 0);
     const kept = await everythingKept(app, text);
-    expect(kept).not.toContain(googleKey);
+    expect(kept).not.toContain(aiKeyMadeUp);
     expect(kept).not.toContain("Something about");
   },
 );
@@ -141,9 +141,9 @@ it("RF-GE-09: no answer in time is 504, noted, and no error of Anomalías", asyn
 
 it("RNF-31: with no way to reach Google it is not read, and the failure is told in our own words", async () => {
   const app = await freeApp();
-  vi.stubGlobal("fetch", () => Promise.reject(new TypeError(`Invalid value ${googleKey}`)));
+  vi.stubGlobal("fetch", () => Promise.reject(new TypeError(`Invalid value ${aiKeyMadeUp}`)));
   const response = await readInvoice(app);
   expect(response.status).toBe(502);
   expect(await storedFailures(app)).toMatchObject([{ data: { message: "Google could not be asked." } }]);
-  expect(await everythingKept(app, await response.text())).not.toContain(googleKey);
+  expect(await everythingKept(app, await response.text())).not.toContain(aiKeyMadeUp);
 });

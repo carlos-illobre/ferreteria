@@ -22,10 +22,10 @@ afterEach(() => {
 });
 
 const github = { id: "githubIssuesToken", name: "la clave de GitHub de los pedidos de lectores" } as const;
-const google = {
-  ...{ id: "geminiKey", name: "la clave de Google de la lectura de fotos" },
-  state: "missing",
-} as const;
+const ais = [
+  { id: "geminiKey", name: "la clave de Google de la lectura de fotos", state: "missing" },
+  { id: "claudeKey", name: "la clave de Anthropic de la lectura de fotos", state: "missing" },
+] as const;
 const screen = async (app: Awaited<ReturnType<typeof secretsApp>>): Promise<SecretsData> =>
   (await app.request("/api/secrets/secrets")).json() as Promise<SecretsData>;
 
@@ -33,18 +33,18 @@ describe("the secrets screen", () => {
   it("RF-CF-16 ADR-0049 §3.6: missing, only in the server's env, or loaded on a day; never the value", async () => {
     const app = await secretsApp();
     expect(await screen(app)).toEqual({
-      secrets: [{ ...github, state: "missing" }, google],
+      secrets: [{ ...github, state: "missing" }, ...ais],
       issuesRepo: "someone/somewhere",
       ai: null,
       notices: [],
     });
     vi.stubEnv("GITHUB_ISSUES_TOKEN", "made-up-env-token");
-    expect((await screen(app)).secrets).toEqual([{ ...github, state: "server" }, google]);
+    expect((await screen(app)).secrets).toEqual([{ ...github, state: "server" }, ...ais]);
     fakeGithub();
     await saveToken(app);
     const text = JSON.stringify(await screen(app));
     expect(JSON.parse(text)).toMatchObject({
-      secrets: [{ ...github, state: "loaded", loadedAt: "2026-12-16T15:00:00.000Z" }, google],
+      secrets: [{ ...github, state: "loaded", loadedAt: "2026-12-16T15:00:00.000Z" }, ...ais],
     });
     expect(text).not.toContain(madeUpToken);
   });
@@ -54,7 +54,7 @@ describe("the secrets screen", () => {
     mkdirSync(secretsDirOf(app.filesDir), { recursive: true });
     writeFileSync(join(secretsDirOf(app.filesDir), "github-issues-token"), "");
     vi.stubEnv("GITHUB_ISSUES_TOKEN", "made-up-env-token");
-    expect((await screen(app)).secrets).toEqual([{ ...github, state: "server" }, google]);
+    expect((await screen(app)).secrets).toEqual([{ ...github, state: "server" }, ...ais]);
   });
 
   it("RF-LP-02: without the requests' repository the screen says so", async () => {
@@ -74,7 +74,7 @@ describe("loading and replacing the GitHub token", () => {
     expect(JSON.parse(text)).toMatchObject({
       isSaved: true,
       data: {
-        secrets: [{ ...github, state: "loaded", loadedAt: "2026-12-16T15:00:00.000Z" }, google],
+        secrets: [{ ...github, state: "loaded", loadedAt: "2026-12-16T15:00:00.000Z" }, ...ais],
         notices: [
           {
             place: "secrets",
@@ -135,7 +135,7 @@ describe("deleting the GitHub token", () => {
     vi.stubEnv("GITHUB_ISSUES_TOKEN", "made-up-env-token");
     app.setNow("2026-12-16T15:01:00.000Z");
     const data = (await (await deleteToken(app)).json()) as SecretsData;
-    expect(data.secrets).toEqual([{ ...github, state: "server" }, google]);
+    expect(data.secrets).toEqual([{ ...github, state: "server" }, ...ais]);
     expect(data.notices[0]?.text).toBe(
       "Usuario de prueba borró la clave de GitHub de los pedidos de lectores.",
     );
@@ -145,6 +145,6 @@ describe("deleting the GitHub token", () => {
   it("RF-CF-16: with nothing loaded there is nothing to delete nor to tell", async () => {
     const app = await secretsApp();
     const data = (await (await deleteToken(app)).json()) as SecretsData;
-    expect([data.secrets, data.notices]).toEqual([[{ ...github, state: "missing" }, google], []]);
+    expect([data.secrets, data.notices]).toEqual([[{ ...github, state: "missing" }, ...ais], []]);
   });
 });

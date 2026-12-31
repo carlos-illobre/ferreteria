@@ -37,7 +37,7 @@ export interface AiChosen {
 
 // The screen: each secret of the catalogue, in its order; the GitHub project of the requests as it is, or null when not
 // loaded (RF-LP-02, S3 SRV-2: the GitHub token is tested against it, so it goes first; not a secret, it shows); the AI
-// model, or null when none is chosen (its key is tested with it, so it goes first too); and the notices of the place «secrets».
+// model, or null when none is chosen; and the notices of the place «secrets».
 export interface SecretsData {
   secrets: SecretShown[];
   issuesRepo: string | null;
@@ -50,7 +50,7 @@ export interface SecretsData {
 // §4); noAccess: it is taken but lacks what the application needs (the issues of the repository); unproven: the
 // test could not tell whether it has it (the repository has no label to try it with); unreachable: the
 // service did not answer within secretTestSeconds; needsRepo: the GitHub one waits for the repository of the
-// requests to be loaded first. Of the AI key: needsModel, it waits for the model to be chosen; notYet, the service does not
+// requests to be loaded first. Of an AI's key: notYet, the service does not
 // know it, as it says of one just made for about a minute; noModel, it no longer offers the model; limited, it takes the
 // key but its account is at its limit, so the model could not be tried.
 export type SecretRefusal =
@@ -60,7 +60,6 @@ export type SecretRefusal =
   | "unproven"
   | "unreachable"
   | "needsRepo"
-  | "needsModel"
   | "notYet"
   | "noModel"
   | "limited";

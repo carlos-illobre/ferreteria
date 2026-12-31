@@ -7,7 +7,9 @@ import type { JSX } from "preact";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { Columns, MoreBelow, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
+import type { SecretId } from "@shared/secrets/secretCatalog";
 import { getSecrets } from "./api";
+import { AiCard } from "./components/AiCard";
 import { AiFiguresCard } from "./components/AiFiguresCard";
 import { CareCard } from "./components/CareCard";
 import { RecentChanges } from "./components/RecentChanges";
@@ -29,16 +31,23 @@ const loadSecrets = async (): Promise<SecretsStore> => {
 const Keys = (): JSX.Element => {
   const store = useSecrets();
   const data = store.data.value;
+  const onLoad = (id: SecretId): void => void store.ask({ kind: "load", id });
+  const onDelete = (id: SecretId): void => void store.ask({ kind: "delete", id });
   return (
     <>
       <SecretsCard
         data={data}
-        onLoad={(id) => void store.ask({ kind: "load", id })}
-        onDelete={(id) => void store.ask({ kind: "delete", id })}
+        onLoad={onLoad}
+        onDelete={onDelete}
         onRenew={(id) => void store.ask({ kind: "renew", id })}
         onRepo={() => void store.ask({ kind: "repo", id: "githubIssuesToken" })}
-        onModel={() => void store.ask({ kind: "model", id: "geminiKey" })}
         onMail={() => void store.refresh()}
+      />
+      <AiCard
+        data={data}
+        onModel={() => void store.ask({ kind: "model" })}
+        onLoad={onLoad}
+        onDelete={onDelete}
       />
       {data.ai && <AiFiguresCard ai={data.ai} />}
     </>

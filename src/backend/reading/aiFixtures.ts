@@ -1,4 +1,4 @@
-// Tests only (ADR-0034 §2, ADR-0046): Google, invented: a server of this machine that answers what the test says, reached
+// Tests only (ADR-0034 §2, ADR-0046): the AI providers, invented: a server of this machine that answers what the test says, reached
 // through the global fetch, so the adapter's own request goes over HTTP. Any other address is refused: no test
 // reaches the real one. Keys are invented.
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -6,39 +6,54 @@ import type { AddressInfo } from "node:net";
 import { vi } from "vitest";
 import type { TestApp } from "@backend/app/testApp";
 import { secretsDirOf, writeSecret } from "@backend/app/secretFiles";
+import { aiModels } from "@shared/reading/aiModels";
 import type { AiChoice } from "./aiInUse";
 
-export const googleKey = "clave-inventada-de-google-1234";
+export const aiKeyMadeUp = "clave-inventada-1234";
 
-export interface GoogleAnswer {
+export interface AiAnswer {
   status?: number;
   body?: unknown;
   // It never answers.
   isSilent?: boolean;
 }
 
-export interface GoogleAsked {
+export interface AiAsked {
   url: string;
-  key: string | string[] | undefined;
-  body: {
-    systemInstruction: { parts: { text: string }[] };
-    contents: { parts: { text?: string; inlineData?: { mimeType: string; data: string } }[] }[];
-    generationConfig: Record<string, unknown>;
-  };
+  // In the header of either provider.
+  key: unknown;
+  body: Record<string, unknown>;
 }
 
-// A 200 of generateContent with this text, and what it says it used.
-export const googleText = (text: string, finishReason = "STOP"): GoogleAnswer => ({
+// A 200 of Google with this text, and what it says it used.
+export const googleText = (text: string, finishReason = "STOP"): AiAnswer => ({
   body: {
     candidates: [{ finishReason, content: { role: "model", parts: [{ text }] } }],
     usageMetadata: { promptTokenCount: 1500, candidatesTokenCount: 200, thoughtsTokenCount: 50 },
   },
 });
 
-export const googleRefusal = (status: number, error: Record<string, unknown> = {}): GoogleAnswer => ({
+// The same of Anthropic: what it thought comes first, in a block without text.
+export const claudeText = (text: string, stop_reason = "end_turn"): AiAnswer => ({
+  body: {
+    content: [
+      { type: "thinking", thinking: "" },
+      { type: "text", text },
+    ],
+    stop_reason,
+    usage: { input_tokens: 1500, output_tokens: 250 },
+  },
+});
+
+export const claudeRefusal = (status: number, type = "api_error"): AiAnswer => ({
+  status,
+  body: { type: "error", error: { type, message: `Something about ${aiKeyMadeUp}.` } },
+});
+
+export const googleRefusal = (status: number, error: Record<string, unknown> = {}): AiAnswer => ({
   status,
   // As the real one may, it says the key back.
-  body: { error: { code: status, message: `Something about ${googleKey}.`, ...error } },
+  body: { error: { code: status, message: `Something about ${aiKeyMadeUp}.`, ...error } },
 });
 
 const textOf = async (request: IncomingMessage): Promise<string> => {
@@ -47,39 +62,39 @@ const textOf = async (request: IncomingMessage): Promise<string> => {
   return Buffer.concat(chunks).toString();
 };
 
-const answerWith = (response: ServerResponse, { status = 200, body = {}, isSilent }: GoogleAnswer): void => {
+const answerWith = (response: ServerResponse, { status = 200, body = {}, isSilent }: AiAnswer): void => {
   if (isSilent) return;
   response.writeHead(status, { "Content-Type": "application/json" });
   response.end(typeof body === "string" ? body : JSON.stringify(body));
 };
 
-export interface FakeGoogle {
-  asked: GoogleAsked[];
+export interface FakeAi {
+  asked: AiAsked[];
   // The next answers, in order; the last one, from then on.
-  answers: (...next: GoogleAnswer[]) => void;
+  answers: (...next: AiAnswer[]) => void;
   close: () => void;
 }
 
-const google = "https://generativelanguage.googleapis.com";
+const theirs = /^https:\/\/(generativelanguage\.googleapis\.com|api\.anthropic\.com)(?=\/)/;
 const realFetch = globalThis.fetch;
 
-export const fakeGoogle = async (...first: GoogleAnswer[]): Promise<FakeGoogle> => {
-  const asked: GoogleAsked[] = [];
+export const fakeAi = async (...first: AiAnswer[]): Promise<FakeAi> => {
+  const asked: AiAsked[] = [];
   let queue = first;
-  const next = (): GoogleAnswer => (queue.length > 1 ? queue.shift() : queue[0]) as GoogleAnswer;
+  const next = (): AiAnswer => (queue.length > 1 ? queue.shift() : queue[0]) as AiAnswer;
   const server = createServer((request, response) => {
     void textOf(request).then((text) => {
       const { headers, url } = request;
-      const body = JSON.parse(text) as GoogleAsked["body"];
-      asked.push({ url: String(url), key: headers["x-goog-api-key"], body });
+      const body = JSON.parse(text) as AiAsked["body"];
+      asked.push({ url: String(url), key: headers["x-goog-api-key"] ?? headers["x-api-key"], body });
       answerWith(response, next());
     });
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const here = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
-    if (!url.startsWith(google)) throw new Error("The tests ask nobody else.");
-    return realFetch(url.replace(google, here), init);
+    if (!theirs.test(url)) throw new Error("The tests ask nobody else.");
+    return realFetch(url.replace(theirs, here), init);
   });
   return {
     asked,
@@ -96,7 +111,7 @@ export const fakeGoogle = async (...first: GoogleAnswer[]): Promise<FakeGoogle> 
 export const chooseAi = async (
   { db, filesDir }: Pick<TestApp, "db" | "filesDir">,
   { model, plan }: AiChoice,
-  key: string | null = googleKey,
+  key: string | null = aiKeyMadeUp,
 ): Promise<void> => {
   vi.stubEnv("AI_READER", "");
   const updated_at = "2026-12-16T15:00:00.000Z";
@@ -107,8 +122,10 @@ export const chooseAi = async (
       { id: "aiPlan", value: plan, updated_at },
     ])
     .execute();
-  if (key) await writeSecret(secretsDirOf(filesDir), "gemini-key", key);
+  const file = aiModels[model].provider === "google" ? "gemini-key" : "claude-key";
+  if (key) await writeSecret(secretsDirOf(filesDir), file, key);
 };
 
 export const freeLite: AiChoice = { model: "gemini-3.5-flash-lite", plan: "free" };
+export const haiku: AiChoice = { model: "claude-haiku-5-5", plan: "paid" };
 export const paidLite: AiChoice = { ...freeLite, plan: "paid" };

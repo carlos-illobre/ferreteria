@@ -1,5 +1,6 @@
 // Invented secrets for the mock backend of the secrets screen (P-23, ADR-0046): one scenario per state of the
 // screen, taken from /secrets?secrets=<scenario>. Never a real value: the screen never gets one.
+import { aiProviderOf } from "@shared/reading/aiModels";
 import { secretCatalog } from "@shared/secrets/secretCatalog";
 import type { AiChosen, SecretExpiry, SecretShown, SecretsData } from "@shared/secrets/types";
 import { aiFiguresMock } from "./aiFiguresMock";
@@ -16,14 +17,21 @@ const notices: SecretsData["notices"] = [
 
 const name = "la clave de GitHub de los pedidos de lectores";
 
-// ADR-0034 §1: no model chosen yet, so its key waits for it.
-const noAi: SecretShown = { id: "geminiKey", name: secretCatalog.geminiKey.name, state: "missing" };
+// ADR-0034 §1: no key of an AI yet.
+const noAi: SecretShown[] = [
+  { id: "geminiKey", name: secretCatalog.geminiKey.name, state: "missing" },
+  { id: "claudeKey", name: secretCatalog.claudeKey.name, state: "missing" },
+];
 
 // The GitHub key loaded, and the AI in one of its states.
 const withAi = (ai: AiChosen, isLoaded = true): SecretsData => ({
   secrets: [
     { id: "githubIssuesToken", name, state: "loaded", loadedAt: "2026-12-10T15:00:00.000Z" },
-    isLoaded ? { ...noAi, state: "loaded", loadedAt: "2026-12-11T15:00:00.000Z" } : noAi,
+    ...noAi.map((one): SecretShown =>
+      isLoaded && one.id === aiProviderOf(ai.model).key
+        ? { ...one, state: "loaded", loadedAt: "2026-12-11T15:00:00.000Z" }
+        : one,
+    ),
   ],
   issuesRepo: "usuario-de-prueba/pedidos",
   ai,
@@ -33,7 +41,7 @@ const withAi = (ai: AiChosen, isLoaded = true): SecretsData => ({
 const withExpiry = (expiry: SecretExpiry): SecretsData => ({
   secrets: [
     { id: "githubIssuesToken", name, state: "loaded", loadedAt: "2026-12-10T15:00:00.000Z", expiry },
-    noAi,
+    ...noAi,
   ],
   ai: null,
   issuesRepo: "usuario-de-prueba/pedidos",
@@ -42,28 +50,31 @@ const withExpiry = (expiry: SecretExpiry): SecretsData => ({
 
 export const secretsMockData = {
   default: (): SecretsData => ({
-    secrets: [{ id: "githubIssuesToken", name, state: "loaded", loadedAt: "2026-12-10T15:00:00.000Z" }, noAi],
+    secrets: [
+      { id: "githubIssuesToken", name, state: "loaded", loadedAt: "2026-12-10T15:00:00.000Z" },
+      ...noAi,
+    ],
     ai: null,
     issuesRepo: "usuario-de-prueba/pedidos",
     notices,
   }),
   // ADR-0049 §3.6: an install that still has it in the server's configuration.
   server: (): SecretsData => ({
-    secrets: [{ id: "githubIssuesToken", name, state: "server" }, noAi],
+    secrets: [{ id: "githubIssuesToken", name, state: "server" }, ...noAi],
     ai: null,
     issuesRepo: "usuario-de-prueba/pedidos",
     notices: [],
   }),
   // RF-CF-16: the project is loaded, the key not yet.
   missing: (): SecretsData => ({
-    secrets: [{ id: "githubIssuesToken", name, state: "missing" }, noAi],
+    secrets: [{ id: "githubIssuesToken", name, state: "missing" }, ...noAi],
     ai: null,
     issuesRepo: "usuario-de-prueba/pedidos",
     notices: [],
   }),
   // RF-LP-02: nothing loaded and no project for the requests yet.
   empty: (): SecretsData => ({
-    secrets: [{ id: "githubIssuesToken", name, state: "missing" }, noAi],
+    secrets: [{ id: "githubIssuesToken", name, state: "missing" }, ...noAi],
     ai: null,
     issuesRepo: null,
     notices: [],
@@ -77,8 +88,7 @@ export const secretsMockData = {
   aiNoKey: (): SecretsData => withAi({ model: "gemini-3.5-flash-lite", plan: "free", figures: null }, false),
   aiFree: (): SecretsData =>
     withAi({ model: "gemini-3.5-flash-lite", plan: "free", figures: aiFiguresMock.many }),
-  aiPaid: (): SecretsData =>
-    withAi({ model: "gemini-3.5-flash-lite", plan: "paid", figures: aiFiguresMock.few }),
+  aiPaid: (): SecretsData => withAi({ model: "claude-haiku-5-5", plan: "paid", figures: aiFiguresMock.few }),
 } satisfies Record<string, () => SecretsData>;
 
 export type SecretsScenario = keyof typeof secretsMockData;

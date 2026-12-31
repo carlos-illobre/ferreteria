@@ -3,7 +3,7 @@ import { countText } from "@modules/es-ar/shared/countText";
 import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import type { AiHour, AiPeriod, ReadingFailure } from "@shared/reading/aiFigures";
 import { enoughAttempts } from "@shared/reading/aiFigures";
-import type { AiModelId } from "@shared/reading/aiModels";
+import { aiProviderOf, type AiModelId } from "@shared/reading/aiModels";
 import { aiPriceOn } from "@shared/reading/aiPrice";
 import { shopTime } from "@shared/shopHours/shopTime";
 
@@ -60,5 +60,5 @@ const dollars = (value: number): string =>
 // What the provider charges a paid account, by tokens: pieces of words, or of a photo.
 export const aiPriceText = (model: AiModelId, now: Date): string => {
   const { input, output } = aiPriceOn(model, shopTime.dayOf(now));
-  return `Google cobra ${dollars(input)} por millón de tokens que lee y ${dollars(output)} por millón que contesta. El tope de gasto del mes está en Parámetros.`;
+  return `${aiProviderOf(model).name} cobra ${dollars(input)} por millón de tokens que lee y ${dollars(output)} por millón que contesta. El tope de gasto del mes está en Parámetros.`;
 };

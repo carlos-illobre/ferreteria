@@ -5,7 +5,7 @@
 import * as v from "valibot";
 import { typedText } from "@modules/request-guard/shared/typedText";
 import { issuesRepoSchema } from "../admin/schemas";
-import { aiModelSchema, aiPlanSchema } from "../reading/aiChoiceSchemas";
+import { aiChoiceSchema } from "../reading/aiChoiceSchemas";
 import { secretCatalog, secretIds } from "./secretCatalog";
 
 const longest = Math.max(...Object.values(secretCatalog).map(({ maxLength }) => maxLength));
@@ -24,4 +24,4 @@ export const deleteSecretSchema = v.object({ secret });
 
 export const saveIssuesRepoSchema = v.object({ repo: issuesRepoSchema });
 
-export const saveAiModelSchema = v.object({ model: aiModelSchema, plan: aiPlanSchema });
+export const saveAiModelSchema = aiChoiceSchema;

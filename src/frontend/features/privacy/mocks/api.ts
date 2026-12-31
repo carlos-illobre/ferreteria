@@ -4,5 +4,5 @@ import type { PrivacyContact } from "@shared/privacy/types";
 
 export const getPrivacyContact = async (): Promise<PrivacyContact> => ({
   email: "consultas@ejemplo.com",
-  ai: "off",
+  ai: null,
 });

@@ -14,10 +14,10 @@ export const aiPriceOn = (model: AiModelId, day: string): AiPrice => {
 };
 
 export const aiCostUsdE6 = (
-  { model, plan, day }: { model: AiModelId; plan: AiPlan; day: string },
+  { model, plan, today }: { model: AiModelId; plan: AiPlan; today: string },
   { input, output }: AiTokens,
 ): number => {
   if (plan === "free") return 0;
-  const price = aiPriceOn(model, day);
+  const price = aiPriceOn(model, today);
   return Math.round(input * price.input + output * price.output);
 };

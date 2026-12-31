@@ -38,10 +38,10 @@ export const secretLooks: Record<SecretId, SecretLook> = {
     },
   },
   geminiKey: {
-    name: "Lectura de fotos",
-    use: "La clave de Google con la que la aplicación lee las fotos de remitos, facturas, hojas del cuaderno y comprobantes.",
+    name: "Google",
+    use: "La clave con la que los modelos Gemini leen las fotos.",
     what: "clave de Google",
-    icon: "scan-text",
+    icon: "key-round",
     without: "Sin ella las fotos no se leen: los datos se cargan a mano.",
     refusals: {
       rejected: "Google no aceptó esta clave: está mal copiada o ya no existe. No se guardó.",
@@ -54,7 +54,23 @@ export const secretLooks: Record<SecretId, SecretLook> = {
         "Google aceptó la clave, pero la cuenta está en su límite y no se pudo probar el modelo. Probá de nuevo en un rato. No se guardó.",
       unreachable:
         "Google no contestó la prueba: puede estar saturado o cortado. Probá de nuevo en un rato. No se guardó.",
-      needsModel: "Primero hay que elegir el modelo, en esta misma pantalla. No se guardó.",
+    },
+  },
+  claudeKey: {
+    name: "Anthropic",
+    use: "La clave con la que los modelos Claude leen las fotos.",
+    what: "clave de Anthropic",
+    icon: "key-round",
+    without: "Sin ella las fotos no se leen: los datos se cargan a mano.",
+    refusals: {
+      rejected: "Anthropic no aceptó esta clave: está mal copiada, vencida o desactivada. No se guardó.",
+      noAccess:
+        "Anthropic no dejó probar el modelo con esta clave. Fijate que la cuenta tenga crédito y que la clave sea de un solo espacio de trabajo («Scope»). No se guardó.",
+      noModel: "Anthropic no ofrece este modelo a esta cuenta. Elegí otro. No se guardó.",
+      limited:
+        "Anthropic aceptó la clave, pero la cuenta llegó a su límite y no se pudo probar el modelo. Probá de nuevo en un rato. No se guardó.",
+      unreachable:
+        "Anthropic no contestó la prueba: puede estar saturado o cortado. Probá de nuevo en un rato. No se guardó.",
     },
   },
 };

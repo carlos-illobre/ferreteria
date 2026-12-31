@@ -7,7 +7,7 @@ import { secretLooks } from "../secretLooks";
 import { secretCatalog, type SecretId } from "@shared/secrets/secretCatalog";
 import type { SecretShown } from "@shared/secrets/types";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { GeminiKeySteps } from "./GeminiKeySteps";
+import { AnthropicKeySteps, GoogleKeySteps } from "./AiKeySteps";
 import { NewKeySteps } from "./RenewSteps";
 import { keyProblems, secretBoxes } from "../secretProblems";
 import { testAndSave } from "../testAndSave";
@@ -68,16 +68,20 @@ const Notes = ({
 );
 
 // RF-CF-27: the first key, step by step, a tap away.
-const HowToGet = ({ id, repo }: { id: SecretId; repo: string | null }): JSX.Element =>
-  id === "geminiKey" ? (
-    <Disclosure summary="Cómo conseguirla en Google">
-      <GeminiKeySteps />
-    </Disclosure>
-  ) : (
-    <Disclosure summary="Cómo conseguirla en GitHub">
-      <NewKeySteps repo={repo} isFieldHere />
+const steps: Record<SecretId, [where: string, Steps: (props: { repo: string | null }) => JSX.Element]> = {
+  githubIssuesToken: ["GitHub", ({ repo }) => <NewKeySteps repo={repo} isFieldHere />],
+  geminiKey: ["Google", GoogleKeySteps],
+  claudeKey: ["Anthropic", AnthropicKeySteps],
+};
+
+const HowToGet = ({ id, repo }: { id: SecretId; repo: string | null }): JSX.Element => {
+  const [where, Steps] = steps[id];
+  return (
+    <Disclosure summary={`Cómo conseguirla en ${where}`}>
+      <Steps repo={repo} />
     </Disclosure>
   );
+};
 
 export const LoadSecretDialog = (props: LoadSecretDialogProps): JSX.Element => {
   const { secret, isSaving, refused } = props;

@@ -4,7 +4,7 @@ import { beforeEach, expect, it } from "vitest";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import type { Database } from "@backend/db/schema";
 import { aiFiguresOf } from "./aiFiguresOf";
-import { freeLite, paidLite } from "./googleFixtures";
+import { freeLite, paidLite } from "./aiFixtures";
 
 const now = new Date("2026-12-16T15:00:00.000Z");
 let app: TestApp;
@@ -20,7 +20,13 @@ const noted = async (created_at: string, ...attempts: Attempt[]): Promise<void> 
     .insertInto("ai_attempt")
     .values(
       attempts.map((attempt) => ({
-        ...{ id: crypto.randomUUID(), kind: "invoice" as const, ...freeLite, is_automatic: 0 as const },
+        ...{
+          id: crypto.randomUUID(),
+          kind: "invoice" as const,
+          provider: "google",
+          ...freeLite,
+          is_automatic: 0 as const,
+        },
         ...{ duration_ms: 1, input_tokens: 0, output_tokens: 0, cost_usd_e6: 0, ended: null, created_at },
         ...attempt,
       })),

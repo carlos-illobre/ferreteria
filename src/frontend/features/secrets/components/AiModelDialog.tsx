@@ -5,18 +5,20 @@ import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { ErrorText, Field, FormDialog, Notice, Segmented, Select } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { aiModelIds, aiModels, type AiModelId } from "@shared/reading/aiModels";
+import { aiModelIds, aiModels, aiProviderOf, type AiModelId } from "@shared/reading/aiModels";
+import type { SecretId } from "@shared/secrets/secretCatalog";
+import type { AiProvider } from "@shared/reading/aiProviders";
 import type { AiPlan } from "@shared/reading/types";
 import type { AiChosen, SaveAiModel } from "@shared/secrets/types";
 import { aiPriceText } from "../aiTexts";
 import { aiModelProblems, secretBoxes } from "../secretProblems";
-import { testAndSave } from "../testAndSave";
 import { FreeAccountNotice } from "./FreeAccountNotice";
 import styles from "./SecretDialogs.module.css";
 
 export interface AiModelDialogProps {
   ai: AiChosen | null;
-  hasKey: boolean;
+  // The keys there are: another model is tried with its provider's.
+  loaded: readonly SecretId[];
   isSaving: boolean;
   // Why the last try was not saved.
   refused: string | null;
@@ -52,79 +54,77 @@ const ModelField = ({
   </>
 );
 
-const PlanField = ({
-  plan,
-  onChange,
-}: {
+interface PlanFieldProps {
+  provider: AiProvider;
   plan: AiPlan | "";
   onChange: (plan: AiPlan) => void;
-}): JSX.Element => (
-  <Field label="La cuenta de Google de la clave" for={secretBoxes.plan}>
-    <Segmented<AiPlan | "">
-      id={secretBoxes.plan}
-      label="La cuenta de Google de la clave"
-      options={plans}
-      value={plan}
-      isBlock
-      onChange={(value) => value && onChange(value)}
-    />
-    <span class={text.quieter}>
-      La clave no lo dice. Si en Google AI Studio no cargaste un medio de pago, es gratis.
-    </span>
-  </Field>
+}
+
+const PlanField = ({ provider: { name, free }, plan, onChange }: PlanFieldProps): JSX.Element => {
+  if (!free) return <p class={text.quiet}>{name} no tiene cuenta gratis: cada foto se paga.</p>;
+  const label = `La cuenta de ${name} de la clave`;
+  return (
+    <Field label={label} for={secretBoxes.plan}>
+      <Segmented<AiPlan | "">
+        id={secretBoxes.plan}
+        label={label}
+        options={plans}
+        value={plan}
+        isBlock
+        onChange={(value) => value && onChange(value)}
+      />
+      <span class={text.quieter}>
+        La clave no lo dice. Si en {name} no cargaste un medio de pago, es gratis.
+      </span>
+    </Field>
+  );
+};
+
+// What will happen with the key: tried with the one there is, or still to be loaded.
+const KeyNote = ({ provider, isLoaded }: { provider: AiProvider; isLoaded: boolean }): JSX.Element => (
+  <Notice tone="info" icon={isLoaded ? "shield-check" : "key-round"} isInline>
+    {isLoaded
+      ? `Si el modelo es otro, antes de guardarlo lo probamos con la clave de ${provider.name} que ya está.`
+      : `Después falta cargar la clave de ${provider.name}, en esta misma pantalla.`}
+  </Notice>
 );
 
-// What the choice means: the photos with a free account, the price of a paid one, and the trial with the key there is.
-const Notes = ({
-  model,
-  plan,
-  isTried,
-}: {
-  model: AiModelId;
-  plan: AiPlan | "";
-  isTried: boolean;
-}): JSX.Element => (
-  <>
-    {plan === "free" && <FreeAccountNotice />}
-    {plan === "paid" && <p class={text.quiet}>{aiPriceText(model, new Date())}</p>}
-    {isTried && (
-      <Notice tone="info" icon="shield-check" isInline>
-        Antes de guardarlo lo probamos con la clave que ya está cargada.
-      </Notice>
-    )}
-  </>
-);
+type Choice = { model: AiModelId; plan: AiPlan | "" };
 
-const saveLookOf = (isTried: boolean, isSaving: boolean) =>
-  isTried ? testAndSave(isSaving) : { saveLook: { variant: "primary" as const, isBusy: isSaving } };
+const none: Choice = { model: "gemini-3.5-flash-lite", plan: "" };
 
-const none = { model: "gemini-3.5-flash-lite", plan: "" } as const;
+// Another provider's account is another one: whether it is free is asked again.
+const withModel = ({ model, plan }: Choice, next: AiModelId): Choice => {
+  const provider = aiProviderOf(next);
+  if (!provider.free) return { model: next, plan: "paid" };
+  return { model: next, plan: provider === aiProviderOf(model) ? plan : "" };
+};
 
 export const AiModelDialog = (props: AiModelDialogProps): JSX.Element => {
-  const { ai } = props;
-  const [chosen, setChosen] = useState<{ model: AiModelId; plan: AiPlan | "" }>(ai ?? none);
+  const [chosen, setChosen] = useState<Choice>(props.ai ?? none);
   const { model, plan } = chosen;
-  const isTried = props.hasKey && model !== ai?.model;
+  const provider = aiProviderOf(model);
   return (
     <FormDialog
-      title={`${ai ? "Cambiar" : "Elegir"} el modelo que lee las fotos`}
+      title={`${props.ai ? "Cambiar" : "Elegir"} el modelo que lee las fotos`}
       icon="scan-text"
       isIconDesktopOnly
-      {...saveLookOf(isTried, props.isSaving)}
-      problems={aiModelProblems(chosen, ai)}
+      saveLook={{ variant: "primary", isBusy: props.isSaving }}
+      problems={aiModelProblems(chosen, props.ai)}
       onSave={() => plan && props.onSave({ model, plan })}
       width={480}
       onClose={props.onClose}
     >
       <div class={styles.body}>
-        <p class={text.body}>Lee los remitos, las facturas, las hojas del cuaderno y los comprobantes.</p>
         <ModelField
           model={model}
           refused={props.refused}
-          onChange={(next) => setChosen({ ...chosen, model: next })}
+          onChange={(next) => setChosen(withModel(chosen, next))}
         />
-        <PlanField plan={plan} onChange={(next) => setChosen({ ...chosen, plan: next })} />
-        <Notes model={model} plan={plan} isTried={isTried} />
+        <PlanField provider={provider} plan={plan} onChange={(next) => setChosen({ model, plan: next })} />
+        {plan === "free" && <FreeAccountNotice provider={provider} />}
+        {plan === "paid" && <p class={text.quiet}>{aiPriceText(model, new Date())}</p>}
+        <KeyNote provider={provider} isLoaded={props.loaded.includes(provider.key)} />
       </div>
     </FormDialog>
   );

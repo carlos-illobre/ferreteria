@@ -6,12 +6,15 @@ import type { DocumentKind } from "@shared/reading/types";
 type JsonType = "string" | "number" | "object" | "array" | "null";
 
 export interface JsonSchema {
-  type: JsonType | [JsonType, "null"];
+  // With anyOf there is none beside it: no provider takes both.
+  type?: JsonType | [JsonType, "null"];
+  anyOf?: JsonSchema[];
   description?: string;
   format?: "date";
-  enum?: (string | null)[];
+  enum?: string[];
   properties?: Record<string, JsonSchema>;
   required?: string[];
+  additionalProperties?: false;
   items?: JsonSchema;
 }
 
@@ -29,6 +32,13 @@ const object = (properties: Record<string, JsonSchema>): JsonSchema => ({
   type: "object",
   properties,
   required: Object.keys(properties),
+  additionalProperties: false,
+});
+
+// One that may not be there: as both providers' documentation says it.
+const orNull = (schema: JsonSchema, description: string): JsonSchema => ({
+  anyOf: [schema, { type: "null" }],
+  description,
 });
 
 const lines = (properties: Record<string, JsonSchema>): JsonSchema => ({
@@ -56,11 +66,7 @@ export const documentAsks: Record<DocumentKind, DocumentAsk> = {
         quantity: amount("La cantidad."),
         price: amount("El precio de una unidad, como está impreso, en pesos."),
       }),
-      invoice: {
-        ...object(invoiceFields),
-        type: ["object", "null"],
-        description: "La factura, solo si está en la misma foto; si no, null.",
-      },
+      invoice: orNull(object(invoiceFields), "La factura, solo si está en la misma foto; si no, null."),
     }),
   },
   invoice: {
@@ -92,12 +98,10 @@ export const documentAsks: Record<DocumentKind, DocumentAsk> = {
         price: amount(
           "El precio de una unidad, en pesos, solo si está escrito. Si hay un solo importe y la cantidad es 1, es ese. Si la cantidad es otra y no se sabe si el importe es de una o de todas, null.",
         ),
-        paymentMethod: {
-          type: ["string", "null"],
-          enum: ["cash", "mp", "transfer", "debit", "credit", "account", null],
-          description:
-            "Cómo se pagó: cash, efectivo; mp, Mercado Pago; transfer, transferencia; debit, débito; credit, tarjeta de crédito; account, cuenta corriente o fiado. Si no está escrito, null.",
-        },
+        paymentMethod: orNull(
+          { type: "string", enum: ["cash", "mp", "transfer", "debit", "credit", "account"] },
+          "Cómo se pagó: cash, efectivo; mp, Mercado Pago; transfer, transferencia; debit, débito; credit, tarjeta de crédito; account, cuenta corriente o fiado. Si no está escrito, null.",
+        ),
         customer: text("El nombre del cliente, si está escrito."),
       }),
     }),
@@ -106,11 +110,10 @@ export const documentAsks: Record<DocumentKind, DocumentAsk> = {
     is: "La foto es del comprobante de un gasto de una ferretería: un servicio, un alquiler, un impuesto.",
     schema: object({
       name: text("Qué se pagó, en pocas palabras: «Gas · factura de noviembre»."),
-      category: {
-        type: ["string", "null"],
-        enum: ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros", null],
-        description: "A cuál de estas categorías corresponde.",
-      },
+      category: orNull(
+        { type: "string", enum: ["Alquiler", "Sueldos", "Servicios", "Impuestos", "Otros"] },
+        "A cuál de estas categorías corresponde.",
+      ),
       amount: amount("El total pagado, en pesos."),
       paidOn: day("El día en que se pagó."),
     }),

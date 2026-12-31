@@ -67,4 +67,7 @@ it("ADR-0034 §1: the price of the day", () => {
     "US$ 0,30 por millón de tokens que lee y US$ 2,50 por millón",
   );
   expect(aiPriceText("gemini-3.8-flash", new Date("2027-01-02T15:00:00Z"))).toContain("US$ 1,50 por millón");
+  expect(aiPriceText("claude-haiku-5-5", new Date("2027-01-02T15:00:00Z"))).toMatch(
+    /^Anthropic cobra US\$ 0,10 /,
+  );
 });

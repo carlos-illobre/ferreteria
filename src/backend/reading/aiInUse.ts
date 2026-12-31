@@ -7,8 +7,8 @@ import type { StartContext } from "@backend/app/featureModules";
 import { publicSetting } from "@backend/app/publicSetting";
 import { readSecret, secretsDirOf, type SecretName } from "@backend/app/secretFiles";
 import type { Database } from "@backend/db/schema";
-import { aiModelSchema, aiPlanSchema } from "@shared/reading/aiChoiceSchemas";
-import { aiModels, type AiModelId } from "@shared/reading/aiModels";
+import { aiChoiceSchema } from "@shared/reading/aiChoiceSchemas";
+import { aiModels, aiProviderOf, type AiModelId } from "@shared/reading/aiModels";
 import type { AiPlan, AiUse } from "@shared/reading/types";
 import { secretCatalog } from "@shared/secrets/secretCatalog";
 
@@ -17,17 +17,15 @@ export interface AiChoice {
   plan: AiPlan;
 }
 
-const choiceSchema = v.object({ model: aiModelSchema, plan: aiPlanSchema });
-
 export const aiChoice = async (db: Kysely<Database>): Promise<AiChoice | null> => {
   const kept = { model: await publicSetting(db, "aiModel"), plan: await publicSetting(db, "aiPlan") };
-  const { success, output } = v.safeParse(choiceSchema, kept);
+  const { success, output } = v.safeParse(aiChoiceSchema, kept);
   return success ? output : null;
 };
 
 // A key file that cannot be read counts as none for whoever loads a photo (RNF-31); Claves de servicios does fail with it.
 export const aiKey = (filesDir: string, model: AiModelId): Promise<string | undefined> => {
-  const file = secretCatalog[aiModels[model].key].file as SecretName;
+  const file = secretCatalog[aiProviderOf(model).key].file as SecretName;
   return readSecret(secretsDirOf(filesDir), file, process.env).catch(() => undefined);
 };
 
@@ -40,8 +38,8 @@ export const aiInUse = async ({ db, filesDir }: Pick<StartContext, "db" | "files
   return key ? { ...choice, key } : "noKey";
 };
 
-// RF-US-13: whether the photos go to a provider now, and with which kind of account.
+// RF-US-13: to whom the photos go now, and with which kind of account.
 export const aiUse = async (run: Pick<StartContext, "db" | "filesDir">): Promise<AiUse> => {
   const ai = await aiInUse(run);
-  return typeof ai === "string" ? "off" : ai.plan;
+  return typeof ai === "string" ? null : { provider: aiModels[ai.model].provider, plan: ai.plan };
 };

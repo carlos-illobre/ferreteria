@@ -1,4 +1,4 @@
-// The reader of document photos (ADR-0034 §2): what each provider's adapter gives (gemini.ts), and the invented one, which
+// The reader of document photos (ADR-0034 §2): what each provider's adapter gives (aiAdapters.ts), and the invented one, which
 // answers a fixed document of each kind for a made-up thousandth of a dollar, so the cap, the record and the screens
 // work in tests and development without a provider.
 import type { AiTokens } from "@shared/reading/aiPrice";

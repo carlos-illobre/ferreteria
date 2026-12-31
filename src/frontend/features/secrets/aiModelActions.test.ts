@@ -18,7 +18,7 @@ const chosen = { model: "gemini-3.5-flash-lite", plan: "free" } as const;
 
 const asking = async (): Promise<ReturnType<typeof loaded>> => {
   const store = loaded("default");
-  await store.ask({ kind: "model", id: "geminiKey" });
+  await store.ask({ kind: "model" });
   return store;
 };
 

@@ -25,7 +25,8 @@ export interface ReadingTables {
     id: string;
     // The photo's Idempotency-Key, made up by the device: the attempts at one photo share it (ADR-0034 §5).
     photo_key: string;
-    // One of aiModels, or «invented».
+    // One of aiProviders and one of its aiModels, or «invented».
+    provider: string;
     model: string;
     plan: AiPlan;
     kind: DocumentKind;

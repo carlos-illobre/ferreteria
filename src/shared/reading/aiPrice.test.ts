@@ -12,7 +12,7 @@ it("RNF-23: the price of each day, and the first one known before it", () => {
 });
 
 it("RNF-23: in millionths of a dollar; free, nothing", () => {
-  const paid = { model: "gemini-3.5-flash-lite", plan: "paid", day: "2026-12-31" } as const;
+  const paid = { model: "gemini-3.5-flash-lite", plan: "paid", today: "2026-12-31" } as const;
   expect(aiCostUsdE6(paid, million)).toBe(2_800_000);
   expect(aiCostUsdE6({ ...paid, plan: "free" }, million)).toBe(0);
 });

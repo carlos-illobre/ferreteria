@@ -3,20 +3,27 @@
 // with the invented one, whatever is chosen.
 import type { StartContext } from "@backend/app/featureModules";
 import { businessDay } from "@backend/app/businessDay";
+import { aiModels } from "@shared/reading/aiModels";
 import type { AiPlan } from "@shared/reading/types";
 import { aiInUse } from "./aiInUse";
-import { geminiReader } from "./gemini";
+import { aiAdapters } from "./aiAdapters";
 import { reader, type Reader } from "./reader";
 
 export interface ReaderInUse {
   reader: Reader;
+  provider: string;
   model: string;
   plan: AiPlan;
 }
 
+const invented: ReaderInUse = { reader, provider: "invented", model: "invented", plan: "paid" };
+
 export const readerInUse = async (run: StartContext): Promise<"notChosen" | "noKey" | ReaderInUse> => {
-  if (process.env["AI_READER"] === "invented") return { reader, model: "invented", plan: "paid" };
+  if (process.env["AI_READER"] === "invented") return invented;
   const ai = await aiInUse(run);
   if (typeof ai === "string") return ai;
-  return { reader: geminiReader({ ...ai, day: businessDay(run.clock()) }), model: ai.model, plan: ai.plan };
+  const { model, plan } = ai;
+  const { provider } = aiModels[model];
+  const today = businessDay(run.clock());
+  return { reader: aiAdapters[provider].reader({ ...ai, today }), provider, model, plan };
 };

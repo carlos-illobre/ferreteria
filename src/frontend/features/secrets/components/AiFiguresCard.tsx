@@ -4,7 +4,7 @@ import type { JSX } from "preact";
 import { Card, CardBody, Help, MeterRows, MiniStat, Notice } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import type { AiFigures, AiPeriod } from "@shared/reading/aiFigures";
-import { aiModels } from "@shared/reading/aiModels";
+import { aiModels, aiProviderOf } from "@shared/reading/aiModels";
 import type { AiChosen } from "@shared/secrets/types";
 import {
   correctedText,
@@ -95,7 +95,8 @@ export const AiFiguresCard = ({ ai }: { ai: AiChosen }): JSX.Element => (
   <Card title="Cómo anda la lectura" help={<FiguresHelp />} isPop delay={60}>
     <CardBody>
       <span class={text.quiet}>
-        {aiModels[ai.model].name}, con cuenta {ai.plan === "free" ? "gratis" : "paga"}
+        {aiModels[ai.model].name}
+        {aiProviderOf(ai.model).free && `, con cuenta ${ai.plan === "free" ? "gratis" : "paga"}`}
       </span>
       {ai.figures ? (
         <Figures figures={ai.figures} />

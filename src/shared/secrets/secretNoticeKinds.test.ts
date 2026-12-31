@@ -56,11 +56,12 @@ describe("secretNoticeKinds", () => {
   });
 
   it.each([
-    ["free", "Usuario de prueba eligió Gemini 3.5 Flash-Lite, con cuenta gratis, para leer las fotos."],
-    ["paid", "Usuario de prueba eligió Gemini 3.5 Flash-Lite, con cuenta paga, para leer las fotos."],
-  ] as const)("ADR-0034 §1: the AI model chosen, with a %s account", (plan, text) => {
-    const chosen = { who: "Usuario de prueba", model: "gemini-3.5-flash-lite", plan } as const;
-    expect(aiModelChanged.text(chosen)).toBe(text);
+    ["gemini-3.5-flash-lite", "free", "Gemini 3.5 Flash-Lite, con cuenta gratis,"],
+    ["gemini-3.5-flash-lite", "paid", "Gemini 3.5 Flash-Lite, con cuenta paga,"],
+    ["claude-haiku-5-5", "paid", "Claude Haiku 5.5"],
+  ] as const)("ADR-0034 §1: the AI model chosen: %s, %s", (model, plan, said) => {
+    const chosen = { who: "Usuario de prueba", model, plan };
+    expect(aiModelChanged.text(chosen)).toBe(`Usuario de prueba eligió ${said} para leer las fotos.`);
     expect(v.safeParse(aiModelChanged.params, { ...chosen, model: "otro" }).success).toBe(false);
   });
 });

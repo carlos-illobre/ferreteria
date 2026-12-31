@@ -103,10 +103,14 @@ const answeredOf =
     else if (answer) store.refusal.value = answer.refusal;
   };
 
+// The key its window is about, if one is open.
+const idAsked = ({ asking: { value } }: Secrets): SecretId | undefined =>
+  value && "id" in value ? value.id : undefined;
+
 const saveOf =
   (store: Secrets) =>
   async (value: string): Promise<void> => {
-    const id = store.asking.value?.id;
+    const id = idAsked(store);
     if (!id) return;
     const send = async (): Promise<void> => {
       store.isConfirmedAgain.value = false;
@@ -124,7 +128,7 @@ const saveOf =
   };
 
 const removeOf = (store: Secrets) => async (): Promise<void> => {
-  const id = store.asking.value?.id;
+  const id = idAsked(store);
   if (!id) return;
   const said = `${capital(secretLooks[id].what)} borrada.`;
   const send = async (key: string): Promise<void> =>

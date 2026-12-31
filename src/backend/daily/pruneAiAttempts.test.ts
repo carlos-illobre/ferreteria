@@ -7,7 +7,14 @@ import { dailyTask } from "./pruneAiAttempts";
 const now = "2026-12-16T15:00:00.000Z";
 
 const attempt = (id: string, created_at: string) => ({
-  ...{ id, photo_key: id, model: "gemini-3.5-flash-lite", plan: "free" as const, kind: "invoice" as const },
+  ...{
+    id,
+    photo_key: id,
+    provider: "google",
+    model: "gemini-3.5-flash-lite",
+    plan: "free" as const,
+    kind: "invoice" as const,
+  },
   ...{ outcome: "read" as const, is_automatic: 0 as const, duration_ms: 1 },
   ...{ input_tokens: 0, output_tokens: 0, cost_usd_e6: 0, ended: null, created_at },
 });

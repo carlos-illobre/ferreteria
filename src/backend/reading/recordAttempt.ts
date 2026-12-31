@@ -21,16 +21,16 @@ const noTokens = { input: 0, output: 0 };
 
 export const recordAttempt = async (
   { db, clock }: Pick<StartContext, "db" | "clock">,
-  made: AttemptMade,
+  { use, kind, photoKey, outcome, isAutomatic, durationMs, answer }: AttemptMade,
 ): Promise<string> => {
   const now = clock();
   const id = newId(now);
-  const { tokens: { input, output } = noTokens, costUsdE6 } = made.answer ?? { costUsdE6: 0 };
+  const { tokens: { input, output } = noTokens, costUsdE6 } = answer ?? { costUsdE6: 0 };
   await db
     .insertInto("ai_attempt")
     .values({
-      ...{ id, photo_key: made.photoKey, model: made.use.model, plan: made.use.plan, kind: made.kind },
-      ...{ outcome: made.outcome, is_automatic: made.isAutomatic ? 1 : 0, duration_ms: made.durationMs },
+      ...{ id, photo_key: photoKey, provider: use.provider, model: use.model, plan: use.plan, kind },
+      ...{ outcome, is_automatic: isAutomatic ? 1 : 0, duration_ms: durationMs },
       ...{ input_tokens: input, output_tokens: output, cost_usd_e6: costUsdE6 },
       ...{ ended: null, created_at: now.toISOString() },
     })

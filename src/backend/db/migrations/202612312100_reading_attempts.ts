@@ -7,6 +7,7 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
     .createTable("ai_attempt")
     .addColumn("id", "text", (column) => column.primaryKey())
     .addColumn("photo_key", "text", (column) => column.notNull())
+    .addColumn("provider", "text", (column) => column.notNull())
     .addColumn("model", "text", (column) => column.notNull())
     .addColumn("plan", "text", (column) => column.notNull())
     .addColumn("kind", "text", (column) => column.notNull())

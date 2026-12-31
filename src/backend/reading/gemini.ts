@@ -1,36 +1,31 @@
-// Google's adapter (ADR-0034 §2), with fetch and no SDK: generateContent with a structured answer
+// Google's adapter (ADR-0034 §2): generateContent with a structured answer
 // (https://aistudio.google.com/docs/structured-output?generate-content=true). Not the Interactions API, which keeps what is
-// sent unless told not to. The key goes only in its header, and no failure carries it: they are ReadingFault, in this
-// file's words.
+// sent unless told not to. The key goes only in its header.
 import * as v from "valibot";
-import { aiModels, type AiModelId } from "@shared/reading/aiModels";
+import { aiModels } from "@shared/reading/aiModels";
 import { aiCostUsdE6, type AiTokens } from "@shared/reading/aiPrice";
-import type { AiPlan } from "@shared/reading/types";
-import { documentAsks, readingRules, type JsonSchema } from "./documentAsks";
-import { geminiFault } from "./geminiFault";
-import type { Reader } from "./reader";
-import { ReadingFault } from "./readingFault";
+import type { SecretRefusal } from "@shared/secrets/types";
+import {
+  askProvider,
+  jsonOf,
+  maxOutputTokens,
+  testKeyWith,
+  type AiAccess,
+  type AiAdapter,
+  type AiAsk,
+} from "./aiAdapter";
+import { geminiCodes, geminiFault } from "./geminiFault";
+import { photoAsk } from "./photoAsk";
 
-export interface GeminiAccess {
-  key: string;
-  model: AiModelId;
-}
-
-type Part = { text: string } | { inlineData: { mimeType: "image/webp"; data: string } };
-
-export interface GeminiAsk {
-  rules: string;
-  parts: Part[];
-  schema: JsonSchema;
-}
-
-// A long notebook page is some thousands; past them the answer comes cut, which is no document.
-const maxOutputTokens = 8192;
-
-const bodyOf = (model: AiModelId, { rules, parts, schema }: GeminiAsk): string =>
+const bodyOf = (model: AiAccess["model"], { rules, photo, text, schema }: AiAsk): string =>
   JSON.stringify({
     systemInstruction: { parts: [{ text: rules }] },
-    contents: [{ role: "user", parts }],
+    contents: [
+      {
+        role: "user",
+        parts: [...(photo ? [{ inlineData: { mimeType: "image/webp", data: photo } }] : []), { text }],
+      },
+    ],
     generationConfig: {
       maxOutputTokens,
       thinkingConfig: { thinkingLevel: aiModels[model].thinking },
@@ -38,44 +33,20 @@ const bodyOf = (model: AiModelId, { rules, parts, schema }: GeminiAsk): string =
     },
   });
 
-// Any answer comes back as it is, also a refusal; without one it rejects with its own words (an invalid header is quoted
-// in the original's).
-export const askGemini = async (
-  { key, model }: GeminiAccess,
-  ask: GeminiAsk,
-  signal: AbortSignal,
-): Promise<Response> => {
-  const asked = async (): Promise<Response> =>
-    fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
-      body: bodyOf(model, ask),
-      redirect: "error",
-      signal,
-    });
-  return asked().catch(() => {
-    throw new ReadingFault("error", "Google could not be asked.");
-  });
+const askGemini = ({ key, model }: AiAccess, ask: AiAsk, signal: AbortSignal): Promise<Response> => {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const headers = { "x-goog-api-key": key, "Content-Type": "application/json" };
+  return askProvider("Google", url, { headers, body: bodyOf(model, ask), signal });
 };
 
 const count = v.optional(v.number(), 0);
+const part = v.object({ text: v.optional(v.string(), ""), thought: v.optional(v.boolean()) });
+const candidate = v.object({
+  finishReason: v.optional(v.string()),
+  content: v.optional(v.object({ parts: v.optional(v.array(part), []) }), {}),
+});
 const answerSchema = v.object({
-  candidates: v.optional(
-    v.array(
-      v.object({
-        finishReason: v.optional(v.string()),
-        content: v.optional(
-          v.object({
-            parts: v.optional(
-              v.array(v.object({ text: v.optional(v.string(), ""), thought: v.optional(v.boolean()) })),
-              [],
-            ),
-          }),
-        ),
-      }),
-    ),
-    [],
-  ),
+  candidates: v.optional(v.array(candidate), []),
   usageMetadata: v.optional(
     v.object({ promptTokenCount: count, candidatesTokenCount: count, thoughtsTokenCount: count }),
     {},
@@ -84,24 +55,11 @@ const answerSchema = v.object({
 
 type Answer = v.InferOutput<typeof answerSchema>;
 
-const jsonOf = (text: string): unknown => {
-  try {
-    return JSON.parse(text) as unknown;
-  } catch {
-    return null;
-  }
-};
-
 // Blocked content, an answer cut or one that is no JSON: no document.
 const outputOf = ({ candidates: [first] }: Answer): unknown => {
   if (first?.finishReason !== "STOP") return null;
-  const parts = first.content?.parts ?? [];
-  return jsonOf(
-    parts
-      .filter(({ thought }) => !thought)
-      .map(({ text }) => text)
-      .join(""),
-  );
+  const said = first.content.parts.filter(({ thought }) => !thought);
+  return jsonOf(said.map(({ text }) => text).join(""));
 };
 
 const tokensOf = ({ usageMetadata: used }: Answer): AiTokens => ({
@@ -109,24 +67,28 @@ const tokensOf = ({ usageMetadata: used }: Answer): AiTokens => ({
   output: used.candidatesTokenCount + used.thoughtsTokenCount,
 });
 
-const nothing: Answer = v.parse(answerSchema, {});
-
-const answerOf = async (response: Response): Promise<{ output: unknown; tokens: AiTokens }> => {
+const answerOf = async (response: Response): Promise<Answer> => {
   const body = v.safeParse(answerSchema, jsonOf(await response.text()));
-  const answer = body.success ? body.output : nothing;
-  return { output: outputOf(answer), tokens: tokensOf(answer) };
+  return body.success ? body.output : v.parse(answerSchema, {});
 };
 
-export const geminiReader = (use: GeminiAccess & { plan: AiPlan; day: string }): Reader => ({
-  read: async (kind, image, signal) => {
-    const { is, schema } = documentAsks[kind];
-    const photo: Part = {
-      inlineData: { mimeType: "image/webp", data: Buffer.from(image).toString("base64") },
-    };
-    const ask = { rules: readingRules(use.day), parts: [photo, { text: is }], schema };
-    const response = await askGemini(use, ask, signal);
-    if (!response.ok) throw await geminiFault(response);
-    const answer = await answerOf(response);
-    return { ...answer, costUsdE6: aiCostUsdE6(use, answer.tokens) };
-  },
-});
+// https://aistudio.google.com/docs/api-key: a key just made may be answered 401 for about a minute, so it is not called
+// wrong; a 429 takes the key but does not let the model be tried.
+const refusals: Record<number, SecretRefusal> = { 401: "notYet", 404: "noModel", 429: "limited" };
+
+const refusalOf = async (response: Response): Promise<SecretRefusal> =>
+  refusals[response.status] ??
+  ((await geminiCodes(response)).includes("API_KEY_INVALID") ? "rejected" : "noAccess");
+
+export const gemini: AiAdapter = {
+  reader: (use) => ({
+    read: async (kind, image, signal) => {
+      const response = await askGemini(use, photoAsk(kind, image, use.today), signal);
+      if (!response.ok) throw await geminiFault(response);
+      const answer = await answerOf(response);
+      const tokens = tokensOf(answer);
+      return { output: outputOf(answer), tokens, costUsdE6: aiCostUsdE6(use, tokens) };
+    },
+  }),
+  testKey: (access) => testKeyWith((ask, signal) => askGemini(access, ask, signal), refusalOf),
+};
