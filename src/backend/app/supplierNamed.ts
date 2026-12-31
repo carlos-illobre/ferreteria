@@ -15,5 +15,5 @@ export const supplierNamed = async (
 ): Promise<NamedSupplier | null> => {
   if (!read) return null;
   const suppliers = await db.selectFrom("supplier").select(["id", "name"]).orderBy("name").execute();
-  return onlyNamed(read, suppliers);
+  return onlyNamed(read, suppliers, { isPartOfRead: true });
 };

@@ -11,10 +11,23 @@ const wordsOf = (name: string): string[] =>
 const isInside = (some: string[], all: string[]): boolean =>
   some.length > 0 && some.every((word) => all.includes(word));
 
-export const onlyNamed = <T extends { name: string }>(read: string | null, ours: T[]): T | null => {
+const oneOf = <T>([only, ...others]: T[]): T | null => (only && !others.length ? only : null);
+
+interface Named {
+  // Also when ours is the shorter («ERPA S.R.L.» is our «ERPA»). Not for a customer: «Juan Pérez», who is not on the
+  // list, is not our «Juan».
+  isPartOfRead: boolean;
+}
+
+export const onlyNamed = <T extends { name: string }>(
+  read: string | null,
+  ours: T[],
+  named: Named = { isPartOfRead: false },
+): T | null => {
   const words = wordsOf(read ?? "");
+  if (!words.length) return null;
   const same = ours.filter(({ name }) => wordsOf(name).join(" ") === words.join(" "));
-  const near = ours.filter(({ name }) => isInside(words, wordsOf(name)) || isInside(wordsOf(name), words));
-  const [only, another] = same.length ? same : near;
-  return only && !another ? only : null;
+  const isNear = (name: string[]): boolean =>
+    isInside(words, name) || (named.isPartOfRead && isInside(name, words));
+  return oneOf(same.length ? same : ours.filter(({ name }) => isNear(wordsOf(name))));
 };
