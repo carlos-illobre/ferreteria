@@ -15,6 +15,7 @@ describe("otherPlaces", () => {
     ["actividad", ["/audit"]],
     ["permisos", ["/roles"]],
     ["gmail", ["/secrets"]],
+    ["gemini", ["/secrets"]],
     ["copias", [null]],
     ["recargo", []],
     ["ho", []],

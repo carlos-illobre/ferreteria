@@ -50,7 +50,10 @@ const places: Found[] = [
   },
   {
     ...{ name: "Claves de servicios", detail: inTab, icon: "key-round", path: "/secrets" },
-    ...{ words: "contraseñas Gmail GitHub API", permissions: ["secrets.manage"] },
+    ...{
+      words: "contraseñas Gmail GitHub API modelo inteligencia artificial Gemini Claude",
+      permissions: ["secrets.manage"],
+    },
   },
 ];
 

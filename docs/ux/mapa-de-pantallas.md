@@ -269,7 +269,7 @@
 - **Fotos para la prueba de IA** (RF-GE-10, solo con «Parámetros del sistema», cuando están guardadas): su aviso («Ya
   están las fotos para la prueba de IA…») y una tarjeta arriba de las copias (sin las copias, y en el celular siempre,
   arriba de los parámetros) con cuántas hay de cada clase y «Revisar las fotos», que abre el panel con las 20, por
-  clase, cada una con su foto y lo que se cargó.
+  clase, cada una con su foto y lo que se cargó, y «Borrar las fotos de ejemplo», que pregunta antes.
 - **Copias de seguridad** (CU-20, solo con `backups.manage`): cómo están conectadas («Drive conectado», «Sin
   conectar», «Sin configurar»; nunca el correo), la última copia y la próxima, «Mové la carpeta…» hasta la primera
   copia buena, «Hay cambios sin copiar…», «Hacer una copia ahora» (o «Conectar Google Drive») y «Ver todo» con

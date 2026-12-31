@@ -358,8 +358,6 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 - **Dueña de:** el catálogo de proveedores y modelos, los adaptadores de Google y Anthropic, el modelo y su tipo de cuenta en «Claves de servicios», la
   clave probada con el modelo, el registro de cada intento y sus figuras, Privacidad según el estado.
 - **Queda pendiente:**
-  - «Borrar las fotos de ejemplo» en Parámetros: la ruta está (`POST /api/reading/deleteExamples`, `params.edit`); falta el botón
-    donde se ven (`features/admin`).
   - **R2c:** otros proveedores (su entrada, su clave y su adaptador), cuando el responsable lo pida.
   - **R2d:** probar un modelo antes de cambiarlo, con las fotos de ejemplo ya guardadas.
   - **S3b:** revisión de seguridad (Constitución 2.4.4) por quien no la construyó: la clave, lo que se manda, los

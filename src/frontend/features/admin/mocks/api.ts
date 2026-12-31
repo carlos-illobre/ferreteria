@@ -180,4 +180,6 @@ export const saveRoleSteps = async (
   }
 };
 
+export const deleteAiExamples: (key: string) => Promise<unknown> = async () => mockDelay(400, {});
+
 export { getAuditKeeping, saveAuditKeeping } from "./auditKeepingMocks";
