@@ -44,4 +44,10 @@
   .isAgain {
     border-color: var(--border-strong);
   }
+  /* Large text: the whole name of what is photographed. */
+  @media (min-width: 900px) {
+    html[data-text="large"] .name {
+      white-space: normal;
+    }
+  }
 }

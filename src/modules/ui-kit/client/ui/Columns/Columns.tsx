@@ -16,6 +16,9 @@ export interface ColumnsProps {
   gap?: "s4" | "s5" | "s6";
   // The side column on the left.
   isSideFirst?: boolean;
+  // With large text in the smallest window the side goes under the main column: for a main column that needs the width (a
+  // table), never for a side that shows what was chosen in it.
+  canStack?: boolean;
   class?: string | undefined;
   // Passed to the element (data-view-pane…).
   [data: `data-${string}`]: string | boolean | undefined;
@@ -41,8 +44,11 @@ const shareOf = ({ sideWidth }: ColumnsProps): string | undefined =>
   sideWidth?.includes("fr") ? styles.isShared : undefined;
 
 const classOf = (props: ColumnsProps): string => {
-  const { gap = "s6", class: className } = props;
-  return [styles.columns, styles[gap], layoutOf(props), shareOf(props), className].filter(Boolean).join(" ");
+  const { gap = "s6", canStack, class: className } = props;
+  const stack = canStack && styles.canStack;
+  return [styles.columns, styles[gap], layoutOf(props), shareOf(props), stack, className]
+    .filter(Boolean)
+    .join(" ");
 };
 
 export const Columns = (props: ColumnsProps): JSX.Element => {

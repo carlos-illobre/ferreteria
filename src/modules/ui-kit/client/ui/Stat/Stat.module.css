@@ -116,4 +116,10 @@
       display: block;
     }
   }
+  /* The least room of all (large text): fewer cards per row, so no amount is cut. */
+  @container screen (max-width: 46em) {
+    .stats.stats.stats {
+      grid-template-columns: repeat(auto-fit, minmax(10.5em, 1fr));
+    }
+  }
 }

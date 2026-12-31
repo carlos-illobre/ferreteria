@@ -29,4 +29,11 @@
     opacity: 0;
     transition-duration: var(--time-micro);
   }
+  /* A low window (the browser's zoom): what does not fit in it is reached by scrolling. */
+  @media (min-width: 900px) and (max-height: 700px) {
+    .popover {
+      max-height: calc(100vh - 24px);
+      overflow: hidden auto;
+    }
+  }
 }
