@@ -217,6 +217,9 @@
 - **[OK]** Debajo de las capturas dice «Tocá una captura para agrandarla y marcarla.» (RF-EM-04). Lo que se dibuja es rojo con borde blanco, igual
   en todas las paletas y en los dos modos, porque queda en la imagen. Con «Texto» elegido, cada texto lleva un marco de puntos: se puede mover o
   corregir.
+- **[SI]** Una captura abierta para marcar se distingue de la pantalla real de un vistazo: es una foto impresa, derecha, con papel claro, sombra
+  y su nombre abajo, sobre una mesa lisa con puntos suaves y con lugar alrededor. `[OK]` El papel y la mesa son iguales en todas las paletas y en los
+  dos modos; en el celular el papel es más fino. Entra creciendo desde la captura chica, salvo sin animaciones.
 - **[OK]** La pantalla lista los reportes por estado (Pendientes, Hechos, Descartados) y por tipo; el detalle
   muestra el mensaje, las capturas (se agrandan al tocarlas), quién, cuándo y desde qué pantalla, con
   «Marcar hecho» como acción principal.

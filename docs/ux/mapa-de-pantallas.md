@@ -402,7 +402,7 @@ Solo en la computadora (RF-TE-01). Se abre desde la tarjeta «Teclado» de Confi
 - **Acciones:** nuevo reporte (con el botón redondo de la cabecera, como en las demás) · ver un reporte con sus capturas en grande · marcar Pendiente, Hecho o Descartado.
 - **En todas las pantallas:** un botón chico de reportar abre el formulario con la captura de esa pantalla ya
   adjunta; al mandar, se vuelve a la pantalla igual que estaba.
-- **Captura en grande, desde el reporte:** al tocarla tapa toda la ventana, con «Marcar», «Flecha», «Texto», «Deshacer», «Borrar todo»,
+- **Captura en grande, desde el reporte:** al tocarla se abre sobre toda la ventana como una foto impresa, con «Marcar», «Flecha», «Texto», «Deshacer», «Borrar todo»,
   «Cancelar» y «Listo» (en el celular, en dos renglones y con «Deshacer» y «Borrar todo» solo con su ícono); RF-EM-04.
 - **Estados:** sin reportes · reporte sin capturas · mensaje vacío (no deja mandar) · captura sin marcas, marcada o con un texto a medio
   escribir · irse con marcas sin guardar (pregunta).

@@ -30,7 +30,7 @@ says which here.
 - **A document in full screen:** `FullScreen` takes the pictures of its pages: the browser's full screen or the whole window, arrows, a pinch,
   and Esc, «Cerrar» or the phone's back to leave it. `useDoubleTap` opens it.
 - **Drawing on a picture:** `MarkPicture` (`ui/MarkPicture/MarkPicture`, not in `index.ts`: load it with `import()` when it opens) shows a picture
-  over the window to mark it freehand, with arrows and texts, and gives it back as WebP, at its own size, with the marks in it. The host keeps
+  over the window, as a printed photo on a table with its `caption`, to mark it freehand, with arrows and texts, and gives it back as WebP, at its own size, with the marks in it. The host keeps
   the drawing (a signal that starts as `drawings.empty`), so it goes on later, and asks before marks are lost (`onClose(hasChanges)`). No library:
   a canvas in the picture's own dots. The color is `--pen`, the same in every theme.
 - **Usable with the keyboard:** what opens something is a button or answers like one (`asButton`); a row that opens has
