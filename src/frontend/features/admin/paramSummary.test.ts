@@ -1,9 +1,14 @@
 // CU-02 RF-CF-02: what a folded section says of its values.
+// @vitest-environment happy-dom
+import { h, render } from "preact";
 import { beforeEach, describe, expect, it } from "vitest";
 import { paramGroupsHere as paramGroups } from "./shownParamGroups";
+import { hiddenText } from "@lib/privacy/hiddenText";
+import { textNodes } from "@lib/privacy/textNodes";
 import { paramCatalog } from "@shared/admin/paramCatalog";
 import type { ParamId, ParamValues } from "@shared/admin/types";
 import { createAdmin, type Admin } from "./createAdmin";
+import { SummaryPieces } from "./components/SummaryPieces";
 import { summaryOf, type SummaryPiece } from "./paramSummary";
 
 const values = Object.fromEntries(
@@ -52,6 +57,15 @@ describe("paramSummary", () => {
 
   it("RF-CF-04: every parameter has its words", () => {
     for (const { id } of paramGroups) expect(said(id).join(" "), id).not.toContain("undefined");
+  });
+
+  it("RF-PR-12: with the eye closed, none of the markups can be read", () => {
+    const [markups] = pieces("prices");
+    document.body.innerHTML = "";
+    render(h(SummaryPieces, { pieces: markups ? [markups] : [] }), document.body);
+    expect(document.body.textContent).toBe("Ganancia 300, 200, 100, 50 y 25 %");
+    textNodes(document.body).forEach(hiddenText.mask);
+    expect(document.body.textContent).toMatch(/^Ganancia \D+$/);
   });
 
   it("RF-PR-11: only the methods that change the price, and whether one is a discount", () => {

@@ -4,7 +4,8 @@ import type { ComponentChildren, JSX } from "preact";
 import { Disclosure, Pill, Tile } from "@modules/ui-kit/client/ui/index";
 import { countText } from "@modules/es-ar/shared/countText";
 import { sectionIcons } from "../paramLooks";
-import type { PieceState, SummaryPiece } from "../paramSummary";
+import type { SummaryPiece } from "../paramSummary";
+import { SummaryPieces } from "./SummaryPieces";
 import styles from "./ParamFold.module.css";
 
 export interface ParamFoldProps {
@@ -19,12 +20,6 @@ export interface ParamFoldProps {
   children: ComponentChildren;
 }
 
-const looks: Record<PieceState, string | undefined> = {
-  same: undefined,
-  changed: styles.isChanged,
-  invalid: styles.isInvalid,
-};
-
 const Marks = ({ changed, invalid }: Pick<ParamFoldProps, "changed" | "invalid">): JSX.Element => (
   <>
     {changed > 0 && (
@@ -38,17 +33,6 @@ const Marks = ({ changed, invalid }: Pick<ParamFoldProps, "changed" | "invalid">
       </Pill>
     )}
   </>
-);
-
-const Summary = ({ pieces }: { pieces: SummaryPiece[] }): JSX.Element => (
-  <span class={styles.pieces}>
-    {pieces.map(({ id, label, value, state }) => (
-      <span key={id} class={`${styles.piece} ${looks[state] ?? ""}`}>
-        {label && `${label} `}
-        <b>{value}</b>
-      </span>
-    ))}
-  </span>
 );
 
 const toneOf = ({ changed, invalid }: ParamFoldProps): "brand" | "action" | "danger" => {
@@ -70,7 +54,11 @@ export const ParamFold = (props: ParamFoldProps): JSX.Element => (
             <span class={styles.name}>{props.name}</span>
             <Marks {...props} />
           </span>
-          {props.isOpen ? <span class={styles.desc}>{props.desc}</span> : <Summary pieces={props.pieces} />}
+          {props.isOpen ? (
+            <span class={styles.desc}>{props.desc}</span>
+          ) : (
+            <SummaryPieces pieces={props.pieces} />
+          )}
         </span>
       </>
     }
