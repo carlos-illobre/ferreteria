@@ -3,6 +3,9 @@
 import { describe, expect, it } from "vitest";
 import { fakeEachTest, FakeEventSource, open, show } from "./fakeEventSource";
 import { listenServerEvent } from "./listenServerEvent";
+import { stateEvents } from "./stateEvents";
+
+stateEvents.add("presence");
 
 fakeEachTest();
 
@@ -60,6 +63,16 @@ describe("listenServerEvent", () => {
     stopPresence();
     stopLateScan();
     stopScan();
+  });
+
+  it("RF-GE-19 RNF-01: only a state is kept: a photo goes by, though somebody asks for it as a state", () => {
+    const stop = listenServerEvent("phonePhoto", () => undefined);
+    open()[0]?.receive("phonePhoto", { photo: "UklGRg==" });
+    const photos: unknown[] = [];
+    const stopLate = listenServerEvent("phonePhoto", (data) => photos.push(data), { isState: true });
+    expect(photos).toEqual([]);
+    stopLate();
+    stop();
   });
 
   it("ADR-0030 §3: a state from a channel that closed is not given: the next channel sends its own", () => {

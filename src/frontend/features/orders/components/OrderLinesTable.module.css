@@ -38,4 +38,16 @@
     white-space: normal;
     max-width: 100%;
   }
+  /* The photo gives its room to the numbers. */
+  @container tight (max-width: 54em) {
+    .thumb.thumb {
+      display: none;
+    }
+    .qty input {
+      width: 34px;
+    }
+    .table :is(td, th) {
+      padding-inline: 6px;
+    }
+  }
 }

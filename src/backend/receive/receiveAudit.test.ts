@@ -1,11 +1,10 @@
 // What Recepción leaves in the audit (RF-AU-03, RF-AU-05, RF-AU-08, RF-AU-10, RF-AU-14, RF-AN-03; ADR-0050 §1 and
 // §3): a photo read and left unused, and the goods received with the note and its lines as confirmed (what was read
-// next to it), its supplier only by id, how many lines and whether what was read was corrected. Reading a photo, or
-// passing it between devices, writes nothing: no entry.
+// next to it), its supplier only by id, how many lines and whether what was read was corrected. Reading a photo writes nothing: no
+// entry (nor passing one between devices: phonePhoto.test.ts).
 import { describe, expect, it } from "vitest";
 import { shownEntries } from "@backend/app/shownEntryFixtures";
 import { postJson } from "@backend/app/postJson";
-import { webpPhoto } from "@backend/reading/testReading";
 import { confirmed, receiveApp, receiveIds } from "./receiveFixtures";
 
 describe("Recepción in the audit", () => {
@@ -66,13 +65,5 @@ describe("Recepción in the audit", () => {
       outcome: "done",
       reasons: [{ permission: "receive.save" }],
     });
-  });
-
-  it("RF-AU-03: the computer asking the phone for a photo, and the phone sending it, write nothing: no entry", async () => {
-    const app = await receiveApp();
-    await app.request("/api/receive/askPhoto", postJson({ isOpen: true }));
-    const photo = { method: "POST", body: webpPhoto(5), headers: { "Content-Type": "image/webp" } };
-    await app.request("/api/receive/phonePhoto", photo);
-    expect(await shownEntries(app.db)).toEqual([]);
   });
 });

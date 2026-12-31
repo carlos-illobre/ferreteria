@@ -1,7 +1,9 @@
 // CU-06 RF-VE-01
 import type { JSX } from "preact";
+import { useLayoutEffect, useRef } from "preact/hooks";
 import { Columns, Help, SearchField } from "@modules/ui-kit/client/ui/index";
 import { FindRow } from "@domain/ProductFinder/FindRow";
+import type { Product } from "@shared/sell/types";
 import { useCatalog } from "../useCatalog";
 import { CatalogSide } from "./CatalogSide";
 import { CatalogTable } from "./CatalogTable";
@@ -42,11 +44,38 @@ const SearchRow = (): JSX.Element => {
   );
 };
 
-// The products on the left; on the right, the one chosen with its price explained, always in sight.
-export const CatalogDesktop = (): JSX.Element => (
-  <Columns side={<CatalogSide />} sideWidth="380px" mainRows="auto auto minmax(0, 1fr)">
-    <SearchRow />
-    <CatalogTools />
-    <CatalogTable />
-  </Columns>
-);
+// The product of the side card: the one chosen, while the list has something.
+const useSideProduct = (): Product | undefined => {
+  const catalog = useCatalog();
+  const product = catalog.products.value.find(({ id }) => id === catalog.openId.value);
+  return catalog.shown.value.length ? product : undefined;
+};
+
+// With the first product chosen the card comes in and the names take more lines: its row, pushed down, stays in sight.
+const useChosenInSight = (): void => {
+  const openId = useCatalog().openId.value;
+  const last = useRef(openId);
+  useLayoutEffect(() => {
+    if (last.current === null)
+      document.querySelector("#catalog-table [data-open]")?.scrollIntoView({ block: "nearest" });
+    last.current = openId;
+  }, [openId]);
+};
+
+// The products on the left; on the right, the one chosen with its price explained, always in sight. With nothing to
+// show there, the list takes the whole width.
+export const CatalogDesktop = (): JSX.Element => {
+  const product = useSideProduct();
+  useChosenInSight();
+  return (
+    <Columns
+      side={product ? <CatalogSide product={product} /> : null}
+      sideWidth="380px"
+      mainRows="auto auto minmax(0, 1fr)"
+    >
+      <SearchRow />
+      <CatalogTools />
+      <CatalogTable />
+    </Columns>
+  );
+};

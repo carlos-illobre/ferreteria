@@ -1,0 +1,8 @@
+/* Planillas on the computer: in a low window (the browser's zoom) the lists keep their height and the screen scrolls. */
+@layer components {
+  @media (min-width: 900px) and (max-height: 700px) {
+    .lists {
+      min-height: 560px;
+    }
+  }
+}

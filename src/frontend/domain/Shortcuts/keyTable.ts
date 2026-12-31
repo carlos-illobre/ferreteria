@@ -49,7 +49,7 @@ export const keyTable: KeyPlace[] = [
     { id: "product.writeOff", name: "Dar de baja", keys: "Alt+X", needs: ["products.edit"] },
   ]),
   keyPlace("count", "Inventario", [
-    { id: "count.save", name: "Guardar y seguir", keys: "Alt+P" },
+    { id: "count.save", name: "Guardar", keys: "Alt+P" },
     { id: "count.find", name: "Buscar", keys: "Alt+B" },
     { id: "count.scan", name: "Escanear", keys: "Alt+S" },
     { id: "count.place", name: "Ubicación y mínimo", keys: "Alt+L", needs: ["products.edit"] },

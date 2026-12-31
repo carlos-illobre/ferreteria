@@ -1,4 +1,4 @@
-// RF-GE-10, ADR-0034 §1: a photo typed by hand while no provider is chosen, once its screen confirms it: kept with
+// RF-GE-10, ADR-0034 §1: a photo typed by hand while no model is chosen, once its screen confirms it: kept with
 // what was confirmed (its correct answer for the test) until its kind has its examples (6 delivery notes,
 // 6 invoices, 4 notebook pages, 4 receipts); with the 20th, a notice asks whoever holds params.edit to check them in
 // Administración (ADR-0052 §2). Beyond its kind's count, it goes as every photo. The count is read and written in one transaction (ADR-0022 §5).

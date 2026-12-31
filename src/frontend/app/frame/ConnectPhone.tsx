@@ -1,5 +1,5 @@
-// RF-US-06 RF-US-02: «Escanear» on a computer with no phone connected: why it cannot scan with one, and the code that
-// connects it. It goes on by itself once the phone is in with the same account.
+// RF-US-06 RF-US-02 RF-IN-11: «Escanear» or a product's photo on a computer with no phone connected: why it cannot use
+// one, and the code that connects it. It goes on by itself once the phone is in with the same account.
 import type { JSX } from "preact";
 import { Empty } from "@modules/ui-kit/client/ui/index";
 import type { ConnectPhoneProps } from "@domain/LinkedPhone/phoneConnect";
@@ -24,8 +24,8 @@ export const ConnectPhone = (props: ConnectPhoneProps): JSX.Element => {
     <div class={styles.connect}>
       <h3 class={styles.title}>No hay ningún celular conectado</h3>
       <p class={styles.sub}>
-        Conectá el tuyo y escaneá con él. Si ya entraste con tu cuenta, alcanza con abrir Ferrebress en el
-        celular.
+        Conectá el tuyo y {props.todo} con él. Si ya entraste con tu cuenta, alcanza con abrir Ferrebress en
+        el celular.
       </p>
       <CodeScan
         qr={code}

@@ -2,7 +2,8 @@
 // state comes from /secrets?secrets=<scenario> (secretsMockData). A key with «vencida» in it is refused as GitHub not
 // taking it, one with «ghp_» as a classic token (ADR-0025 §4), one with «sin-permiso» as lacking the issues, one with
 // «sin-etiquetas» as not proven, and one with «sin-respuesta» as GitHub not answering, as the server
-// does with one that does not pass its test (ADR-0049 §3.5); the same words refuse a project (S3 SRV-2).
+// does with one that does not pass its test (ADR-0049 §3.5); the same words refuse a project (S3 SRV-2). Google says of
+// one with «recien» that it does not know it yet.
 import { keptMock } from "@lib/dev/keptMock";
 import { mockDelay } from "@lib/dev/mockDelay";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
@@ -10,6 +11,7 @@ import type { SecretId } from "@shared/secrets/secretCatalog";
 import type { MailData, SaveMailClient, SaveMailClientAnswer } from "@shared/mail/types";
 import type {
   DeleteSecret,
+  SaveAiModel,
   SaveIssuesRepo,
   SaveSecret,
   SaveSecretAnswer,
@@ -40,6 +42,7 @@ const refusals: [string, SecretRefusal][] = [
   ["sin-permiso", "noAccess"],
   ["sin-etiquetas", "unproven"],
   ["sin-respuesta", "unreachable"],
+  ["recien", "notYet"],
 ];
 
 export const getSecrets = async (): Promise<SecretsData> => state.get();
@@ -67,6 +70,13 @@ export const saveIssuesRepo: (sent: SaveIssuesRepo, key: string) => Promise<Save
   const refusal = refusals.find(([word]) => repo.includes(word))?.[1];
   if (refusal) return { isSaved: false, refusal };
   state.set({ ...state.get(), issuesRepo: repo });
+  return { isSaved: true, data: state.get() };
+};
+
+// ADR-0034 §1: another model or kind of account starts without attempts.
+export const saveAiModel: (sent: SaveAiModel, key: string) => Promise<SaveSecretAnswer> = async (sent) => {
+  await mockDelay(500);
+  state.set({ ...state.get(), ai: { ...sent, figures: null } });
   return { isSaved: true, data: state.get() };
 };
 

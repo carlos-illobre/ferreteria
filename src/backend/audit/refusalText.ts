@@ -91,6 +91,7 @@ const texts: Readonly<Record<string, string>> = {
   parser_request_not_configured: "Pedir lectores no estaba configurado.",
   // Reading photos and files.
   ai_cap_reached: "Se llegó al tope de gasto de la lectura de fotos.",
+  invalid_ask: "No se sabía para qué era la foto.",
   reading_failed: "La foto no se pudo leer.",
   reading_timeout: "La lectura de la foto tardó demasiado.",
   file_not_found: "El archivo ya no estaba.",
@@ -106,6 +107,9 @@ const texts: Readonly<Record<string, string>> = {
   secret_unproven: "No se pudo comprobar el permiso de la clave.",
   secret_unreachable: "El servicio no respondió a la prueba.",
   secret_needs_repo: "Faltaba el proyecto de los pedidos.",
+  secret_not_yet: "El servicio todavía no conocía la clave.",
+  secret_no_model: "El servicio ya no ofrecía ese modelo.",
+  secret_limited: "La cuenta del servicio estaba en su límite.",
   secret_not_loaded: "Esa clave no estaba cargada.",
   // Procesos.
   diagram_changed: "Otra persona guardó el diagrama mientras tanto.",

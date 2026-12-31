@@ -7,6 +7,7 @@ export const tables: Record<keyof Database, true> = {
   account_imputation: true,
   account_refund: true,
   account_payment: true,
+  ai_attempt: true,
   ai_example: true,
   ai_reading: true,
   anomaly: true,

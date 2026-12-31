@@ -12,9 +12,7 @@ import { markPaid } from "./markPaid";
 import { readInvoice } from "./readInvoice";
 
 export const routes = new Hono<AppEnv>()
-  .get("/invoices", allow("invoices.manage"), async (c) =>
-    c.json(await invoicesData(c.var.db, c.var.clock())),
-  )
+  .get("/invoices", allow("invoices.manage"), async (c) => c.json(await invoicesData(c.var)))
   .post("/read", allow("invoices.manage"), async (c) => c.json(await readInvoice(c)))
   .post(
     "/add",

@@ -6,7 +6,7 @@ import { useViewport } from "@modules/ui-kit/client/ui/index";
 import { deviceRows } from "@domain/DeviceCatalog/deviceCatalog";
 import { useDeviceCatalog } from "@domain/DeviceCatalog/useDeviceCatalog";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
-import { deliveryPaper, getReceiveData, listenPhonePhoto } from "./api";
+import { deliveryPaper, getReceiveData } from "./api";
 import { ReceiveDesktop } from "./components/ReceiveDesktop";
 import { ReceiveLayers } from "./components/ReceiveLayers";
 import { ReceivePhone } from "./components/ReceivePhone";
@@ -25,15 +25,11 @@ const loadReceive = async (): Promise<ReceiveStore> => {
   return receive;
 };
 
-// While the screen is open, the linked phone's photos reach it; leaving discards what was not confirmed.
+// Leaving discards what was not confirmed.
 const useOpenScreen = (receive: ReceiveStore | null): void =>
   useEffect(() => {
     if (!receive) return undefined;
-    const stop = listenPhonePhoto(receive.takePhoto);
-    return () => {
-      stop();
-      receive.leave();
-    };
+    return receive.leave;
   }, [receive]);
 
 // Recepción: a photo of the delivery note, what was read checked against the open order, and the

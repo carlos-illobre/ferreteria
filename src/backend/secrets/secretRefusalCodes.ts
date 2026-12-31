@@ -8,4 +8,7 @@ export const secretRefusalCodes: Record<SecretRefusal, string> = {
   unproven: "secret_unproven",
   unreachable: "secret_unreachable",
   needsRepo: "secret_needs_repo",
+  notYet: "secret_not_yet",
+  noModel: "secret_no_model",
+  limited: "secret_limited",
 };

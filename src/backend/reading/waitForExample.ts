@@ -1,4 +1,4 @@
-// RF-GE-10, ADR-0034 §1, ADR-0026 §1: with no provider chosen the photo is not read: it is kept, already shrunk on
+// RF-GE-10, ADR-0034 §1, ADR-0026 §1: with no model chosen the photo is not read: it is kept, already shrunk on
 // the device as every photo, in the examples' folder until the screen confirms what was typed by hand (keepExample)
 // or leaves without confirming (dropExample). Its id is the reading's, so the screens go on as with a read photo.
 import { copyFile, mkdir } from "node:fs/promises";

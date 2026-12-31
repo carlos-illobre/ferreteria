@@ -81,4 +81,10 @@
       white-space: normal;
     }
   }
+  @container tight (max-width: 66em) {
+    .r1 > :first-child:not(.pill),
+    .items li > :first-child {
+      white-space: normal;
+    }
+  }
 }

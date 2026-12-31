@@ -24,7 +24,7 @@
     gap: var(--s5);
   }
   /* Little room for its letters: the side gives some up. */
-  @container screen (max-width: 66em) {
+  @container tight (max-width: 66em) {
     .columns {
       gap: var(--s4);
     }

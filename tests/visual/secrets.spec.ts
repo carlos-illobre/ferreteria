@@ -5,7 +5,7 @@ import { open, type Mode } from "./open";
 import { shot } from "./shot";
 
 const openSecrets = (page: Page, query = "", mode: Mode = "light"): Promise<void> =>
-  open(page, `/secrets${query}`, { mode, ready: "Cómo se cuidan" });
+  open(page, `/secrets${query}`, { mode, ready: "Las claves" });
 
 for (const mode of ["light", "dark"] as const) {
   test(`default, ${mode}`, async ({ page }) => {
@@ -76,6 +76,27 @@ test("delete asks first", async ({ page }) => {
   await page.getByRole("button", { name: "Borrar", exact: true }).click();
   await page.getByRole("dialog").waitFor();
   await shot(page, "secrets-delete");
+});
+
+// ADR-0034 §1 and §7, RF-CF-29: the model chosen without its key; in use with a free account, its warning and how it has been
+// going; with a paid one and few attempts yet.
+for (const [state, name] of [
+  ["aiNoKey", "secrets-ai-no-key"],
+  ["aiFree", "secrets-ai-free"],
+  ["aiPaid", "secrets-ai-paid"],
+]) {
+  test(`the reading of photos, ${state}`, async ({ page }) => {
+    await openSecrets(page, `?secrets=${state}`);
+    await page.getByRole("heading", { name: "Cómo anda la lectura" }).scrollIntoViewIfNeeded();
+    await shot(page, String(name));
+  });
+}
+
+test("choose the AI model", async ({ page }) => {
+  await openSecrets(page);
+  await page.getByRole("button", { name: "Elegir el modelo" }).click();
+  await page.getByRole("dialog").getByRole("radio", { name: "Gratis" }).click();
+  await shot(page, "secrets-ai-model");
 });
 
 // CU-28 RF-CR-04 RF-CR-12: the business Gmail, the last row: each of its states, and how a mail of tests would have gone.

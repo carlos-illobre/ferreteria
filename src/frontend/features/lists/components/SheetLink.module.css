@@ -1,0 +1,30 @@
+/* A sheet's name: its lines, and the look of a link when it opens. */
+@layer components {
+  .lines {
+    display: grid;
+    gap: 2px;
+    justify-items: start;
+    text-align: left;
+  }
+  .link {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition:
+      text-decoration-color var(--time) var(--ease),
+      color var(--time) var(--ease);
+  }
+  /* What names the sheet has the colour of a link, also where nothing hovers. */
+  .link [data-sheet-name] {
+    color: var(--brand);
+  }
+  .link:hover {
+    color: var(--brand);
+    text-decoration-color: currentColor;
+  }
+  .link:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}

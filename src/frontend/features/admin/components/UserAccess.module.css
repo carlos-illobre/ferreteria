@@ -86,7 +86,7 @@
     color: var(--text-2);
   }
   /* Little room: what the list already says goes away, so the permissions are in sight. */
-  @container screen (max-width: 66em) {
+  @container tight (max-width: 66em) {
     .top {
       gap: var(--s2);
     }

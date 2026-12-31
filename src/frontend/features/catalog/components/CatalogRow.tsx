@@ -41,6 +41,7 @@ const Name = ({ product }: { product: Product }): JSX.Element => (
     </RowName>
     <span class={text.quieter}>
       {`${product.brand} · ${product.presentation} · ${product.code}`}
+      <span class={styles.under}>{` · ${product.supplier}`}</span>
       {product.isDiscontinued && (
         <>
           {" "}

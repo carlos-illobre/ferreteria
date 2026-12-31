@@ -32,7 +32,7 @@ const repeatable = [
   ...["/api/sell/checkPrices", "/api/secrets/prepare", "/api/backup/drive/connect", "/api/reading/discard"],
   // Each QR is another one.
   ...["/api/mail/connect", "/api/payslips/phone/new"],
-  ...["/api/catalog/phoneScan", "/api/receive/askPhoto"],
+  ...["/api/catalog/phoneScan", "/api/receive/askPhoto", "/api/receive/photoClosed"],
 ];
 // Without «Reintentar»: what fails is said where it was done, and the person starts it again.
 const startedAgain = ["${base}/create", "${base}/rename", "${base}/restore"];

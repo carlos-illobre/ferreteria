@@ -28,4 +28,9 @@
       grid-template-columns: minmax(0, 1fr);
     }
   }
+  @container tight (max-width: 66em) {
+    .row > * {
+      min-width: 0;
+    }
+  }
 }

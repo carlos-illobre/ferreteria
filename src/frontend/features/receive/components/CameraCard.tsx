@@ -1,43 +1,43 @@
-// CU-13 RF-CO-02 RF-US-06 RF-GE-06 RF-GE-08 ADR-0030 §2 ADR-0035
+// CU-13 RF-CO-02 RF-GE-06 RF-GE-08 RF-GE-19 ADR-0035
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { Button, CameraView, grabFrame, Icon, Pill, useViewport } from "@modules/ui-kit/client/ui/index";
+import { Button, CameraView, grabFrame, Icon, useViewport } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { CameraBlocked } from "@domain/CameraBlocked/CameraBlocked";
 import { useCamera, type Camera } from "@domain/CameraSample/useCamera";
-import { useLinkedPhone } from "@domain/LinkedPhone/useLinkedPhone";
+import { LazyDocumentPhoto } from "@domain/PhotoWindow/LazyDocumentPhoto";
 import { SpendNear } from "@domain/ReceiptUpload/SpendNear";
 import { receiveCameraSample } from "../api";
 import { useReceive } from "../useReceive";
 import styles from "./CameraCard.module.css";
 
-// The computer takes the photo with the linked phone: what it shoots shows up here by itself.
+// The computer opens the window with its camera, or the phone's (RF-GE-19); the photo used is read.
 const DesktopText = (): JSX.Element => {
   const receive = useReceive();
-  const linkedPhone = useLinkedPhone();
+  const [isOpen, setOpen] = useState(false);
+  const close = (): void => setOpen(false);
+  const use = (photo: File): void => {
+    close();
+    void receive.read(photo);
+  };
   return (
     <div class={styles.text}>
       <div class={styles.badge}>
         <Icon name="camera" size="xl" />
       </div>
-      <h2 class={text.section}>Sacale una foto al remito con el celular</h2>
-      <div class={text.quiet}>Lo que fotografíes aparece acá solo.</div>
-      {linkedPhone !== null && (
-        <Pill tone="success" icon="smartphone">
-          Celular conectado
-        </Pill>
-      )}
+      <h2 class={text.section}>Sacale una foto al remito</h2>
+      <div class={text.quiet}>Con la cámara de la computadora o con la del celular.</div>
       <SpendNear />
       <Button
         variant="primary"
         size="lg"
         icon="camera"
         data-shortcut="receive.main"
-        isBusy={receive.isShooting.value}
-        onClick={() => receive.shoot(linkedPhone !== null)}
+        onClick={() => setOpen(true)}
       >
         Sacar la foto
       </Button>
+      {isOpen && <LazyDocumentPhoto kind="deliveryNote" onPhoto={use} onClose={close} />}
     </div>
   );
 };
@@ -60,8 +60,9 @@ const useGrab = (camera: Camera): void => {
   const receive = useReceive();
   const { isLive, video } = camera;
   useEffect(() => {
-    if (!isLive) return undefined;
     receive.grab.value = async () => {
+      // The simulated camera (mocks mode): any photo will do.
+      if (!isLive) return new Blob();
       const live = video.current;
       if (!live?.videoWidth) return null;
       live.pause();

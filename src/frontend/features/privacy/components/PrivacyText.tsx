@@ -5,22 +5,26 @@
 // A change to what the app keeps or shares changes this text and its date.
 import type { JSX } from "preact";
 import { isPayrollOpen } from "@shared/roles/isPayrollOpen";
+import type { PrivacyContact } from "@shared/privacy/types";
 import { ActivityLog } from "./ActivityLog";
+import { PhotosRead } from "./PhotosRead";
 import { PrivacyPart } from "./PrivacyPart";
 import { Salaries } from "./Salaries";
 import styles from "./PrivacyText.module.css";
 
 // The day of the text's last change: no history, only this date.
-const updated = "29 de diciembre de 2026";
+const updated = "31 de diciembre de 2026";
 
 export interface PrivacyTextProps {
-  // From the server's CONTACT_EMAIL; null: none; undefined: still asking.
-  email: string | null | undefined;
+  // What the server says; null: it did not answer; undefined: still asking.
+  contact: PrivacyContact | null | undefined;
 }
 
-const Contact = ({ email }: PrivacyTextProps): JSX.Element | null => {
-  if (email === undefined) return null;
-  if (email === null)
+// The email to ask for one's data; with none, the page says to ask at the shop.
+const Contact = ({ contact }: PrivacyTextProps): JSX.Element | null => {
+  if (contact === undefined) return null;
+  const email = contact?.email;
+  if (!email)
     return <p>Para ver o borrar tus datos, o por cualquier duda, consultá en persona en el local.</p>;
   return (
     <p>
@@ -59,18 +63,15 @@ const WhatIsKept = (): JSX.Element => (
   </PrivacyPart>
 );
 
-const WhoSeesIt = (): JSX.Element => (
+const WhoSeesIt = ({ contact }: PrivacyTextProps): JSX.Element => (
   <PrivacyPart title="Con quién se comparte">
     <ul>
       <li>
         {isPayrollOpen()
           ? "Con Google, para entrar y para llevar los correos con los recibos de sueldo."
-          : "Con Google, solo para entrar."}
+          : "Con Google, para entrar."}
       </li>
-      <li>
-        Con un servicio de inteligencia artificial, las fotos de remitos, facturas, hojas del cuaderno y
-        comprobantes, para leerlas. Solo se usan servicios que no usan esas fotos para entrenar.
-      </li>
+      <PhotosRead contact={contact} />
       <li>
         Si no se puede leer la lista de precios de un proveedor y se pide un lector nuevo, se publica una
         muestra anónima de esa lista: algunos productos con los números cambiados, y los nombres, teléfonos,
@@ -95,7 +96,9 @@ const WhereAndHowLong = (): JSX.Element => (
       </li>
       <li>Las ventas, los movimientos de stock y los precios se guardan siempre.</li>
       <li>
-        Las fotos de remitos, facturas y comprobantes se borran apenas se confirma o se descarta su lectura.
+        Las fotos de remitos, facturas, hojas del cuaderno y comprobantes se borran del sistema apenas se
+        confirma o se descarta lo que dicen. Algunas, hasta 20, pueden haber quedado guardadas como ejemplo
+        para comparar servicios que las lean: las ve solo quien administra el sistema, que las puede borrar.
       </li>
       {import.meta.env.VITE_OFFLINE === "1" && (
         <li>
@@ -117,7 +120,7 @@ const WhereAndHowLong = (): JSX.Element => (
   </PrivacyPart>
 );
 
-export const PrivacyText = ({ email }: PrivacyTextProps): JSX.Element => (
+export const PrivacyText = ({ contact }: PrivacyTextProps): JSX.Element => (
   <div class={styles.text}>
     <h1>Privacidad</h1>
     <p class={styles.lead}>
@@ -126,7 +129,7 @@ export const PrivacyText = ({ email }: PrivacyTextProps): JSX.Element => (
     </p>
     <p class={styles.date}>Última actualización: {updated}</p>
     <WhatIsKept />
-    <WhoSeesIt />
+    <WhoSeesIt contact={contact} />
     <WhereAndHowLong />
     <ActivityLog />
     <Salaries />
@@ -145,7 +148,7 @@ export const PrivacyText = ({ email }: PrivacyTextProps): JSX.Element => (
       </p>
     </PrivacyPart>
     <PrivacyPart title="Tus datos">
-      <Contact email={email} />
+      <Contact contact={contact} />
     </PrivacyPart>
   </div>
 );

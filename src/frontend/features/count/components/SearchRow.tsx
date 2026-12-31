@@ -17,7 +17,8 @@ const ScanHelp = (): JSX.Element => (
       </li>
       <li>Contá lo que hay en el estante y escribí la cantidad.</li>
       <li>
-        Tocá <b>Guardar y seguir</b>: queda listo para el próximo.
+        Tocá <b>Guardar</b>: el producto queda a la vista, para revisarlo o corregir la cantidad. Para seguir,
+        escaneá o buscá el próximo.
       </li>
     </ol>
     <p>Se cuenta de a poco, cuando haya un rato.</p>
@@ -29,11 +30,21 @@ const uncounted = (product: Product): JSX.Element | null =>
   product.isCounted ? null : <Pill>Sin contar</Pill>;
 
 // Scan or search the product to count, with the finder ready to type (CU-11 «Contar»). ProductFinder
-// takes no focus of its own: the row puts the cursor in it.
+// takes no focus of its own: the row puts the cursor in it, and again once a count is saved: what a barcode reader
+// types, or the person, is the next product, never another quantity.
 export const SearchRow = (): JSX.Element => {
   const count = useCount();
   const row = useRef<HTMLDivElement>(null);
-  useEffect(() => row.current?.querySelector("input")?.focus(), []);
+  const saved = count.saved.value;
+  const toBox = (): void => {
+    const box = row.current?.querySelector("input");
+    box?.focus();
+    box?.select();
+  };
+  useEffect(toBox, []);
+  useEffect(() => {
+    if (saved) toBox();
+  }, [saved]);
   return (
     <div ref={row}>
       <FindRow help={<ScanHelp />} scanShortcut="count.scan" onScan={() => (count.isScanning.value = true)}>

@@ -3,6 +3,8 @@
 // and the categories of fixed costs. An account is read by its email: authorizing one removed before brings back
 // the same row, which keeps its id.
 import type { PublicSettingId } from "@shared/admin/publicSettings";
+import { aiModels } from "@shared/reading/aiModels";
+import type { AiPlan } from "@shared/reading/types";
 import type { AuditTablesFile } from "@backend/app/auditTables";
 
 // S4 UI-18: each public setting as its screen names it.
@@ -10,7 +12,15 @@ const publicSettingNames: Readonly<Record<string, string>> = {
   contactEmail: "Correo de Privacidad",
   issuesRepo: "Proyecto de GitHub",
   gmailClientId: "Proyecto de Google del correo",
+  aiModel: "Modelo que lee las fotos",
+  aiPlan: "Cuenta de la IA",
 } satisfies Record<PublicSettingId, string>;
+
+// ADR-0034 §1: the values that are an id, as the screen says them.
+const publicValueNames: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(Object.entries(aiModels).map(([id, { name }]) => [id, name])),
+  ...({ free: "Gratis", paid: "Paga" } satisfies Record<AiPlan, string>),
+};
 
 export const auditTables: AuditTablesFile["auditTables"] = {
   authorized_user: {
@@ -43,7 +53,7 @@ export const auditTables: AuditTablesFile["auditTables"] = {
         name: publicSettingNames[String(row["id"])] ?? String(row["id"]),
       },
     ],
-    values: { id: publicSettingNames },
+    values: { id: publicSettingNames, value: publicValueNames },
     ignore: ["updated_at"],
     notPersonal: ["id", "value"],
   },

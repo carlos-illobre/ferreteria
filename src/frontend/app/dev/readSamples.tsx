@@ -11,8 +11,12 @@ const noop = (): void => undefined;
 // The first one reads; the second fails, to see «No se pudo leer la foto» (Reintentar fails again).
 export const ReceiptUploadSample = (): JSX.Element => (
   <Stack>
-    <ReceiptUpload spend="ok" onRead={() => mockDelay(900)} />
-    <ReceiptUpload spend="near" onRead={() => mockDelay(900).then(() => Promise.reject(new Error("read")))} />
+    <ReceiptUpload photoOf="receipt" spend="ok" onRead={() => mockDelay(900)} />
+    <ReceiptUpload
+      photoOf="receipt"
+      spend="near"
+      onRead={() => mockDelay(900).then(() => Promise.reject(new Error("read")))}
+    />
     <ReceiptUpload spend="over" onRead={() => mockDelay(900)} />
   </Stack>
 );

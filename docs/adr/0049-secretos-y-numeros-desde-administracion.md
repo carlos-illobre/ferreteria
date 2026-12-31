@@ -12,7 +12,7 @@
 - Hoy todo eso vive en el `env` del servidor (fuera de `data/`, 600, solo lo lee el usuario de la aplicación; el
   contenedor lo recibe al arrancar y nunca lo puede escribir), cargado por la terminal del responsable:
   `OWNER_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_ISSUES_TOKEN`, `GITHUB_ISSUES_REPO`,
-  `CONTACT_EMAIL`; la clave del proveedor de IA elegido va a sumarse (ADR-0034).
+  `CONTACT_EMAIL`. La clave de la IA que lee las fotos se carga solo desde la pantalla (ADR-0034).
 - No todo eso es igual: unos deciden **quién puede entrar**, otros son llaves de servicios que usa la aplicación y
   otros son datos públicos.
 - Algunos números protegen la seguridad: la ventana de la confirmación (5 minutos, ADR-0047 §8), la de la prueba
@@ -43,7 +43,7 @@
    |---|---|---|---|---|
    | 1. Quién puede entrar | `OWNER_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `env` del servidor: fuera de `data/`, 600, solo lo lee el usuario de la aplicación; se lee al arrancar | El responsable, por SSH (al instalar y para cambiarlo) | No: al restaurar, el instalador lo vuelve a cargar |
    | 2. Secretos de servicios | El token de GitHub de los *issues*, las claves de los proveedores de IA, el token de Google Drive | Un archivo por secreto en `data/secrets/` (carpeta 700, archivos 600) | El servidor, desde Administración con los resguardos del punto 3 (el de Drive, desde el flujo de conectar, ADR-0048 §3) | No: al restaurar, se vuelven a cargar o se reconecta Drive |
-   | 3. Ajustes públicos | `CONTACT_EMAIL` (el de Privacidad), `GITHUB_ISSUES_REPO` | La tabla de ajustes de la base, como cualquier parámetro | `CONTACT_EMAIL`: quien tiene «Parámetros», desde Administración. `GITHUB_ISSUES_REPO`: quien tiene el permiso de los secretos, desde «Claves de servicios», junto al token (punto 4) | Sí: vuelven con la base |
+   | 3. Ajustes públicos | `CONTACT_EMAIL` (el de Privacidad), `GITHUB_ISSUES_REPO`, el modelo de IA con su tipo de cuenta (ADR-0034 §1) | La tabla de ajustes de la base, como cualquier parámetro | `CONTACT_EMAIL`: quien tiene «Parámetros», desde Administración. `GITHUB_ISSUES_REPO` y el modelo de IA: quien tiene el permiso de los secretos, desde «Claves de servicios», junto a su clave (punto 4) | Sí: vuelven con la base |
 
 2. **Grupo 1: `env`, solo por SSH.** Estos valores deciden quién puede entrar:
    - Si se rompen desde una pantalla (un error de tipeo, un cliente borrado), nadie puede entrar a arreglarlos.
@@ -64,9 +64,11 @@
       **todos** los que tienen el permiso de esa pantalla de secretos, no solo a quien lo hizo: así los demás ven lo
       que hace una sesión robada. El archivo cambia junto con su aviso: si algo falla en el camino, el secreto queda
       como estaba y no hay aviso. Los cambios de un mismo secreto van de a uno. Es un tipo de «Avisos por permiso»
-      (ADR-0047 §9, declarado en `src/shared/notices/noticeKinds.ts`): aparece arriba de la pantalla de secretos, para quienes tienen su
+      (ADR-0047 §9, declarado en `src/shared/notices/noticeKinds.ts`): aparece en la pantalla de secretos (en la computadora, a la derecha de las claves; en el celular, arriba), para quienes tienen su
       permiso, y desaparece solo a los `noticeDays` días.
-   5. **Se valida antes de guardar:** una clave de IA, con un pedido barato al proveedor; el token de GitHub, leyendo
+   5. **Se valida antes de guardar:** una clave de IA, con una respuesta mínima de un modelo de su proveedor, pedida igual que una foto (a una recién
+      creada Google puede contestarle 401 [cerca de un minuto](https://aistudio.google.com/docs/api-key): se dice que espere, no
+      que está mal); el token de GitHub, leyendo
       el repositorio de `GITHUB_ISSUES_REPO` y su permiso de *issues*; el de Drive llega validado por Google. Si no
       pasa, no se guarda y se dice por qué. El token de GitHub tiene que ser *fine-grained* (empieza con
       `github_pat_`, ADR-0025 §4): uno clásico se rechaza sin preguntarle a GitHub. El permiso de escribir se prueba
@@ -106,7 +108,7 @@
    GitHub, así que va en «Claves de servicios», en la fila del token, con el permiso de los secretos y su confirmación.
    Antes de guardarlo, el servidor prueba ahí el token en uso (la misma prueba que al cargar el token, con los mismos
    rechazos). Cada cambio deja el mismo tipo de aviso que un secreto, y queda en la actividad con su antes y su
-   después. La ruta de Administración no lo acepta. `env.example` los conserva **solo como valor inicial**: al arrancar, si la tabla de ajustes no tiene el
+   después. La ruta de Administración no lo acepta. El modelo de IA sigue las mismas reglas, sin valor inicial en `env`. `env.example` los conserva **solo como valor inicial**: al arrancar, si la tabla de ajustes no tiene el
    valor, el servidor copia el de `env`; después manda la base, y cambiar `env` ya no hace nada. Así una instalación
    nueva queda lista sin entrar a la aplicación.
 5. **Lo que la aplicación nunca ve queda afuera de ella**, porque Ferrebress no puede ni debe tocarlo: el canal del

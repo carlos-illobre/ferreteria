@@ -1,29 +1,10 @@
 // CU-06 RF-VE-14: Productos searches as Vender does, with the real server, and draws a long list a few rows at a time: the
 // arrows and the scroll never get to its end, on the computer and on the phone.
-import { gzipSync } from "node:zlib";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { e2ePhoneToken } from "./e2eSession";
+import { COUNT, manyScrews } from "./manyScrews";
 import { phoneContext } from "./phoneContext";
 import { signedIn } from "./signedIn";
-
-const COUNT = 300;
-
-// The whole catalog with invented screws after its own products.
-const manyScrews = async (page: Page): Promise<void> => {
-  await page.route("**/api/catalog/full", async (route) => {
-    const changes = await (await page.request.get("/api/catalog/changes?since=0&sellers=")).json();
-    const [first] = changes.rows;
-    const screws = Array.from({ length: COUNT }, (_, index) => {
-      const name = `Tornillo inventado ${String(index).padStart(3, "0")}`;
-      return { ...first, id: `screw-${index}`, name, brand: "", code: "", searchText: name.toLowerCase() };
-    });
-    const { databaseId, version, bestSellers } = changes;
-    const body = gzipSync(
-      JSON.stringify({ databaseId, version, bestSellers, rows: [...changes.rows, ...screws] }),
-    );
-    await route.fulfill({ status: 200, headers: { "Content-Type": "application/gzip" }, body });
-  });
-};
 
 const rows = (page: Page): Locator => page.locator("tbody tr");
 const names = (page: Page): Locator => page.locator("tbody [data-mark-main]");

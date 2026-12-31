@@ -9,7 +9,7 @@
     display: none;
   }
   /* In a narrow window the last purchase goes under the name. */
-  @container screen (max-width: 64em) {
+  @container tight (max-width: 64em) {
     .table :is(th, td):nth-child(2) {
       display: none;
     }

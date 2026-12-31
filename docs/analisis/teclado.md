@@ -139,7 +139,7 @@ es de un renglón vale para el marcado.
 | Productos | Agregar a la venta | B buscar · S escanear · U sumar al pedido | 4 |
 | Historial | — | B buscar | 1 |
 | Ficha del producto | Agregar a la venta | U agregar a un pedido · N contar · L ubicación y mínimo · X dar de baja | 5 |
-| Inventario | Guardar y seguir | B buscar · S escanear · L ubicación y mínimo · X dar de baja | 5 |
+| Inventario | Guardar | B buscar · S escanear · L ubicación y mínimo · X dar de baja | 5 |
 | Recepción | Sacar la foto; después, Confirmar y sumar al stock | A subir un archivo | 2 |
 | Pedidos | Hacer un pedido | T lista o tablero · X cancelar el pedido marcado | 3 |
 | Pedido | Marcar como enviado; después, Recibir | B buscar · S escanear · N cantidad · U sumar todos los sugeridos · X sacar el renglón | 6 |

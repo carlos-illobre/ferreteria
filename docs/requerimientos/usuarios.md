@@ -22,15 +22,17 @@
   [`../ux/referencias/login-laptop.webp`](../ux/referencias/login-laptop.webp).
 - **RF-US-03** `[SI]` Lo que cada usuario puede ver y hacer lo deciden sus **roles** (RF-US-15 a RF-US-30, RF-US-32,
   RF-US-33, RF-US-37 y RF-US-38).
-- **RF-US-04** `[SI]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas.
+- **RF-US-04** `[SI]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas, y para
+  toda foto que se pide desde la laptop (RF-GE-19).
 - **RF-US-05** `[SI]` En la laptop la sesión queda abierta **hasta que se cierra Chrome**, como mucho
   7 días, y en el MVP **no se bloquea** por inactividad. Al volver a abrir Chrome se entra otra vez con el QR.
 - **RF-US-06** `[OK]` El celular logueado con el mismo usuario funciona como **lector de códigos de
   barras de la pantalla abierta en la laptop** (venta, conteo, pedidos), sin ningún paso de vinculación.
-  Si no hay ninguno conectado, la ventana «Escanear» de la laptop lo dice y ofrece **«Conectar el celular»**: muestra
+  También saca fotos para la laptop (RF-GE-19).
+  Si no hay ninguno conectado, la ventana «Escanear» de la laptop, o la de una foto, lo dice y ofrece **«Conectar el celular»**: muestra
   un QR de un solo uso, propio de esto, que se lee con el celular y pide su huella. **Ese código solo hace entrar al
   celular, a nombre de quien pone la huella; nunca a una laptop**, y el celular lo dice antes. Cuando el celular entra con
-  la misma cuenta, la ventana sigue sola y se escanea con él. La laptop sigue con la sesión que tenía; un celular de otra
+  la misma cuenta, la ventana sigue sola con él. La laptop sigue con la sesión que tenía; un celular de otra
   cuenta no se conecta, y uno donde ya está otra persona lo dice y no cambia de cuenta.
 - **RF-US-07** `[OK]` La primera pantalla al entrar es **Vender**, porque es la tarea más importante; quien no
   tiene el permiso «Vender» y ve Reportes entra a **Reportes**, porque viene a mirar cómo va el negocio; los demás, a la
@@ -58,7 +60,9 @@
   celular). El correo de contacto no está en el código: es un ajuste público de Administración, «Correo de Privacidad»
   en «Datos públicos» (RF-CF-16; al instalar, sale de `CONTACT_EMAIL`), que no da ningún rol (el ancla del
   SuperAdministrador es otro correo, RF-US-30); sin él, la página dice que se consulte en persona en el local. Google
-  la pide para publicar el ingreso con Google (RF-US-01).
+  la pide para publicar el ingreso con Google (RF-US-01). De las fotos de documentos dice lo que pasa en ese momento en la
+  instalación: no se mandan a una IA, o a qué proveedor se mandan y con qué cuenta, qué pueden llevar y qué hace
+  con ellas (ADR-0034 §7); si el servidor no contesta, todos los casos.
 - **RF-US-14** `[OK]` **Demo pública:** la versión de GitHub Pages (ADR-0015) es una demo con los datos inventados,
   sin servidor ni Google, para que cualquiera vea cómo se usa. En su ingreso se entra de un toque, con «Continuar
   con Google» (o la huella en el celular), sin pedir ninguna cuenta y directo a Vender. Cada pantalla de la demo

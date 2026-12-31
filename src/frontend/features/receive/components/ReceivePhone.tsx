@@ -33,7 +33,7 @@ const MainAction = (): JSX.Element => {
   const navigate = useNavigate();
   const step = receive.step.value;
   const actions = {
-    photo: () => receive.shoot(true),
+    photo: receive.shoot,
     reading: () => undefined,
     failed: () => void receive.read(),
     verify: () => receive.confirm(navigate),
@@ -41,14 +41,7 @@ const MainAction = (): JSX.Element => {
   };
   return (
     <ActionBar>
-      <Button
-        variant="primary"
-        size="lg"
-        isBlock
-        offWhy={stopOf(receive)}
-        isBusy={receive.isShooting.value}
-        onClick={actions[step]}
-      >
+      <Button variant="primary" size="lg" isBlock offWhy={stopOf(receive)} onClick={actions[step]}>
         {step === "reading" && isUnread() ? "Guardando…" : LABELS[step]}
       </Button>
     </ActionBar>

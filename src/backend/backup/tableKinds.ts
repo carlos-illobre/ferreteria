@@ -15,6 +15,8 @@ export const tableKinds: Record<TableName, TableKind> = {
   account_imputation: "business",
   account_payment: "business",
   account_refund: "business",
+  // RF-CF-29: a restored copy goes on telling how the reading of photos has been going.
+  ai_attempt: "business",
   ai_example: "business",
   ai_reading: "business",
   anomaly: "business",

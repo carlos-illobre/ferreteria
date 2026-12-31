@@ -1,4 +1,4 @@
-// Tests only (ADR-0046): the examples for the AI test (RF-GE-10) as a test wants them: no provider chosen, a photo
+// Tests only (ADR-0046): the examples for the AI test (RF-GE-10) as a test wants them: no model chosen, a photo
 // read and confirmed with its answer, and kept examples written straight into the table.
 import { vi } from "vitest";
 import type { DocumentKind } from "@shared/reading/types";
@@ -14,7 +14,7 @@ export const noProviderChosen = (): void => {
 export const answerOf = (kind: DocumentKind): ExampleAnswer =>
   ({ kind, answer: inventedDocuments[kind] }) as ExampleAnswer;
 
-// A photo of the kind read (not read: no provider chosen) and its id.
+// A photo of the kind read (not read: no model chosen) and its id.
 export const takePhoto = async (app: ReadingApp, kind: DocumentKind, seed = 1): Promise<string> =>
   ((await (await app.read(webpPhoto(seed), { kind })).json()) as { readingId: string }).readingId;
 

@@ -58,6 +58,12 @@
   de muchas barras rotula una de cada cinco.
 - **[SI]** La versión normal de la computadora y la del celular no cambian en nada.
 
+## Poco lugar (computadora con zoom del navegador)
+- **[OK]** Con zoom de 110, 125 o 150 % en una pantalla de 1366 px no se corta ningún texto ni aparece una barra horizontal.
+- **[OK]** En una ventana de hasta 1200 px el menú arranca minimizado; con su botón queda abierto.
+- **[OK]** La tarjeta del costado se angosta y cada pantalla resigna lo que menos importa, igual que con «Letra grande»: una columna va
+  debajo del nombre en vez de cortarse. En una ventana baja, lo que no entra se corre hacia abajo y se avisa («Scroll»).
+
 ## Movimiento
 - **[SI]** Animaciones abundantes y fluidas (entradas escalonadas, números que cuentan, barras que crecen,
   realce al pasar el mouse). Las animaciones son muy importantes: no se limitan a `transform` y `opacity`;
@@ -191,8 +197,15 @@
   IVA» debajo (RF-LP-17). El precio de venta está en la ficha de al lado, con su fórmula.
 - **[OK]** El ícono de una tarjeta vacía que invita a algo es un botón y lo hace: en Inventario abre la cámara para escanear; en
   Facturas, para la foto.
-- **[OK]** Al contar, «Guardar y seguir» saca el producto guardado: la tarjeta vuelve a «Escaneá un producto», el
-  botón se apaga hasta elegir otro (tocado, dice «Primero buscá o escaneá un producto.») y «Deshacer» lo trae de vuelta con su cantidad.
+- **[OK]** En Productos (computadora), la ficha de al lado está solo con un producto elegido: sin ninguno, o si la búsqueda
+  o los filtros no dejan nada, la lista ocupa todo el ancho. Al aparecer, no cambia la búsqueda y el renglón elegido sigue a la vista.
+- **[SI]** Al contar, **«Guardar» deja el producto a la vista**, para comprobar que se guardó y corregir un error. `[OK]` La tarjeta
+  dice «Guardado: 12 un.», con el stock nuevo (destella) y «Último conteo» de hoy; el número sigue en el teclado, con «Guardado» debajo.
+  - El botón se apaga hasta que se escriba algo («Ya está guardado. Para corregirlo, escribí otra cantidad.»): un número empieza otra
+    cantidad, la tecla de borrar corrige la guardada, y se guarda de nuevo. Al empezar a corregir se va el aviso, que taparía «Guardar».
+    Sin ningún producto dice «Primero buscá o escaneá un producto.»
+  - Se pasa al próximo escaneándolo, buscándolo o tocando un sugerido, que reemplaza al que está. «Deshacer» trae de vuelta la
+    tarjeta como estaba, con su cantidad.
 - **[OK]** El buscador de productos es el mismo en Vender y en Inventario (computadora): mismo tamaño, sin
   etiquetas adentro, con hasta cinco sugerencias con foto y stock. En Vender muestran el precio; en Inventario, si
   todavía no se contó. Tocar una (o Enter) la suma a la venta o la elige para contar.
@@ -261,6 +274,7 @@
   Nunca empeora lo que se ve ni lo que se toca: la flechita va solo donde no hay nada para tocar (el renglón de una lista
   sí la admite), al costado si hace falta, y si no hay lugar queda el desvanecido solo; este no llega a un botón que se ve
   entero y es más corto en un recuadro bajo. Si falta menos que lo que ocupa el aviso, no hay flechita.
+- **[OK]** En «Claves de servicios», en la computadora, los avisos van a la derecha de las claves, y cómo se cuidan, en su «?».
 - **[SI]** Lo que recibe el cursor queda a la vista, por encima del desvanecido y de la barra de guardar.
 - **[SI]** En Vender, la factura, el cliente, cómo paga y «Cobrar» están siempre a la vista; lo que se corre es cómo sale
   el total. En el menú de la computadora, la sección abierta está siempre a la vista.
@@ -514,6 +528,10 @@
 - **[OK]** En la computadora, «Escanear» abre la cámara de la computadora y ofrece **«Escanear con el celular»** (el
   conectado): la computadora espera lo que lea. Sin ninguno conectado ofrece **«Conectar el celular»**: dice «No hay
   ningún celular conectado», muestra el QR con sus dos pasos y, cuando el celular entra, sigue sola con él (RF-US-06).
+- **[SI]** En la computadora, toda foto se saca en la misma ventana (RF-GE-19), que ofrece lo mismo al pie, con **«Usar el celular»** (o
+  «Conectar el celular») y «Usar la computadora» para volver (botón suave: el fuerte es «Usar esta foto»). La foto del celular aparece entera donde estaba la cámara, con el mismo
+  botón redondo para sacar otra. «Elegir un archivo» está siempre. En el celular, la cámara dice de qué es la foto y, si es
+  de un producto, su nombre como subtítulo.
 - **[SI]** **El ícono del código de barras se ve como un botón:** con borde y fondo; en el celular, 44 px de alto.
 - **[OK]** Cada renglón de Vender y de Productos tiene un botón de **solo ícono** (código de barras) debajo de la foto del
   producto. Con código, borde continuo y el globo «Ver el código»; sin código, borde punteado como la cámara de la foto
@@ -592,7 +610,12 @@
   importación» (productos nuevos, renglones no leídos), sin comparación porque no hay lista anterior.
 
 ## La planilla de un proveedor
-- **[SI]** «Ver» es un botón suave con texto, al lado de «Descargar»: el ícono del ojo ya es el que tapa los precios.
+- **[SI]** Se abre desde Planillas tocando su **nombre**, sin botón «Ver»: el proveedor y el archivo son un solo enlace, el archivo
+  con el color de los enlaces; con el mouse encima se subrayan, como los nombres en Vender, y el globo dice «Ver la planilla».
+  En el celular, el nombre va en ese color. Si no se puede abrir, es texto común.
+- **[SI]** **«Descargar» va en la punta derecha del renglón y se ve como un botón,** con marco; es solo el ícono, porque la palabra no
+  entra a 1366 px. En la computadora tiene su propia columna, que no está para quien no puede descargar. Nunca queda cortado: si
+  falta lugar, el día pasa abajo del nombre.
 - **[SI]** Ocupa toda la pantalla de trabajo: el buscador, las hojas con cuántas filas coinciden y la planilla, con renglones
   parejos, números a la derecha y el encabezado fijo. En la computadora, con los números de fila del archivo.
 - **[SI]** Arriba, siempre a la vista y en el tono de aviso, «Precios del proveedor, no de venta» (en el celular, «Precios

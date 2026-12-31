@@ -172,8 +172,8 @@ Diseño técnico: [ADR-0057](../adr/0057-preproduccion.md).
   - **Los demás secretos que usa la aplicación** (el token de GitHub, las claves de IA, el acceso a Google Drive) se
     cargan desde Administración, con estos resguardos: nunca se muestran de vuelta (solo «Cargada el `<fecha>`»,
     «Reemplazar» y «Borrar»); se guardan fuera de la base, así nunca entran en una copia; piden un permiso exclusivo y
-    confirmar justo antes (RF-US-29); cada cambio deja un aviso de «Avisos por permiso», arriba de la pantalla de
-    secretos (P-23, la pestaña «Claves de servicios» de Administración), a todas las personas con ese permiso; se prueban antes de guardarlos.
+    confirmar justo antes (RF-US-29); cada cambio deja un aviso de «Avisos por permiso», en la pantalla de
+    secretos (P-23, la pestaña «Claves de servicios» de Administración; en la computadora, a la derecha de las claves; en el celular, arriba), a todas las personas con ese permiso; se prueban antes de guardarlos.
   - **Los ajustes públicos** (el correo de Privacidad, el repositorio de los pedidos de parser) se guardan en la base y
     entran en las copias. El correo de Privacidad es un ajuste común de Administración. El repositorio de los pedidos
     decide adónde va el poder del token de GitHub: se carga en la pantalla de secretos, junto al token, con sus
@@ -191,6 +191,15 @@ Diseño técnico: [ADR-0057](../adr/0057-preproduccion.md).
   - Desde la anomalía y desde la fila, «Cómo renovarla» muestra los pasos numerados, con el enlace a GitHub y el botón
     que abre «Reemplazar». Si ya venció, o no está más en GitHub, los pasos son los de una clave nueva, con el nombre
     del proyecto. Los mismos pasos están al cargar la primera.
+- **RF-CF-29** `[SI]` **El modelo de IA y cómo anda** (ADR-0034 §1, §7 y §8), en «Claves de servicios» y con su permiso:
+  - Se elige el modelo que lee las fotos, de Google (Gemini) o de Anthropic (Claude). Si el proveedor tiene cuentas gratis (hoy,
+    Google), se marca si la de la clave es gratis o paga. Con la gratis queda a la vista que Google puede usar las fotos para mejorar sus productos y que puede haber personas que las vean.
+  - Cada proveedor tiene su clave, que se prueba antes de guardarla; cambiar de proveedor no borra la del otro. Al cargarla se
+    ven los pasos para conseguirla: una solo para esta aplicación, con un tope de gasto, y dónde anularla.
+  - Al lado se ve cada cuánto falla: qué parte de los intentos falló y cuántos fueron, en los últimos 7 y 30 días; por
+    qué; a qué hora del día; cuántas fotos quedaron sin leer, cuántas hubo que probar de nuevo y cuántas lecturas corrigió
+    una persona. Con menos de 100 intentos en 30 días dice que todavía son pocos para decidir.
+  - Cuentan solo los intentos del modelo y el tipo de cuenta elegidos. Se guardan un año, sin fotos, nombres ni contenidos.
 - **RF-CF-17** `[SI]` **Números de seguridad:** los que ponen en riesgo el acceso o los datos si se debilitan (la
   ventana de la confirmación, la de la prueba reciente para registrar una huella, los límites de los códigos de
   ingreso, los intentos de ingreso, la duración de las sesiones, los tamaños máximos de lo que se recibe, los topes

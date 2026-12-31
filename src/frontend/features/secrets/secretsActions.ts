@@ -4,18 +4,19 @@
 // the person confirms again and the window stays with the key, to send it once more. Not confirmed, nothing changes.
 // S3 PAN-1 PAN-2: a key is never sent again from a notice: if it could not be sent, the window says so and keeps it,
 // «Probar y guardar» tries again, and closing the window drops it.
-// The GitHub project of the requests (S3 SRV-2) is no secret: it is sent as any action, and tested the same way.
+// The GitHub project of the requests (S3 SRV-2) is no secret: it is sent as any action, and tested the same way; and so is the AI model (ADR-0034 §1).
 import { HttpError } from "@lib/http/HttpError";
 import { isCancelledRequest } from "@lib/http/isCancelledRequest";
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import type { SecretId } from "@shared/secrets/secretCatalog";
-import type { SaveSecretAnswer, SecretsData } from "@shared/secrets/types";
+import type { SaveAiModel, SaveSecretAnswer, SecretsData } from "@shared/secrets/types";
 import {
   deleteSecret,
   getOpenAnomalyCount,
   getSecrets,
+  saveAiModel,
   saveIssuesRepo,
   saveSecret,
   saveSecretReady,
@@ -30,6 +31,8 @@ export interface SecretsActions {
   remove: () => Promise<void>;
   // S3 SRV-2: the GitHub project of the requests, tested with the key in use.
   saveRepo: (repo: string) => Promise<void>;
+  // ADR-0034 §1: the model that reads the photos, with the kind of its account.
+  saveModel: (sent: SaveAiModel) => Promise<void>;
   // CU-28: the notices as they are now; without an answer the screen keeps what it had.
   refresh: () => Promise<void>;
 }
@@ -100,10 +103,14 @@ const answeredOf =
     else if (answer) store.refusal.value = answer.refusal;
   };
 
+// The key its window is about, if one is open.
+const idAsked = ({ asking: { value } }: Secrets): SecretId | undefined =>
+  value && "id" in value ? value.id : undefined;
+
 const saveOf =
   (store: Secrets) =>
   async (value: string): Promise<void> => {
-    const id = store.asking.value?.id;
+    const id = idAsked(store);
     if (!id) return;
     const send = async (): Promise<void> => {
       store.isConfirmedAgain.value = false;
@@ -121,7 +128,7 @@ const saveOf =
   };
 
 const removeOf = (store: Secrets) => async (): Promise<void> => {
-  const id = store.asking.value?.id;
+  const id = idAsked(store);
   if (!id) return;
   const said = `${capital(secretLooks[id].what)} borrada.`;
   const send = async (key: string): Promise<void> =>
@@ -129,24 +136,35 @@ const removeOf = (store: Secrets) => async (): Promise<void> => {
   await busy(store, () => saveOrRetry(send, { text: "No se pudo borrar la clave", retriedText: said }));
 };
 
-const saveRepoOf =
-  (store: Secrets) =>
-  async (repo: string): Promise<void> => {
-    const said = "Proyecto de GitHub guardado.";
-    const send = async (key: string): Promise<void> => {
-      const answer = await saveIssuesRepo({ repo }, key);
-      if (answer.isSaved) doneOf(store)(answer.data, said);
-      else store.refusal.value = answer.refusal;
-    };
-    await busy(store, () => saveOrRetry(send, { text: "No se pudo guardar el proyecto", retriedText: said }));
+// What the key works with, which is no secret: tested by the server with the key in use before it is kept.
+const saveBeside = async (
+  store: Secrets,
+  save: (key: string) => Promise<SaveSecretAnswer>,
+  { said, failed }: { said: string; failed: string },
+): Promise<void> => {
+  const send = async (key: string): Promise<void> => {
+    const answer = await save(key);
+    if (answer.isSaved) doneOf(store)(answer.data, said);
+    else store.refusal.value = answer.refusal;
   };
+  await busy(store, () => saveOrRetry(send, { text: failed, retriedText: said }));
+};
 
 export const secretsActions = (store: Secrets): SecretsActions => ({
   ask: askOf(store),
   close: closeOf(store),
   save: saveOf(store),
   remove: removeOf(store),
-  saveRepo: saveRepoOf(store),
+  saveRepo: (repo) =>
+    saveBeside(store, (key) => saveIssuesRepo({ repo }, key), {
+      said: "Proyecto de GitHub guardado.",
+      failed: "No se pudo guardar el proyecto",
+    }),
+  saveModel: (sent) =>
+    saveBeside(store, (key) => saveAiModel(sent, key), {
+      said: "Modelo guardado.",
+      failed: "No se pudo guardar el modelo",
+    }),
   refresh: () =>
     getSecrets().then(
       (data) => void (store.data.value = data),

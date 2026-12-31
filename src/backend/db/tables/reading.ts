@@ -1,7 +1,8 @@
 // Tables of the reading of documents with AI (CU-18, ADR-0024 §1, ADR-0026 §2): the small record of each
 // reading stays after its photo is deleted; the month's spending adds its costs (RNF-23). And the examples for the
 // AI test (RF-GE-10, ADR-0034 §1), whose photo is ai-examples/<id>.webp in the files folder.
-import type { DocumentKind } from "@shared/reading/types";
+import type { ReadingOutcome } from "@shared/reading/aiFigures";
+import type { AiPlan, DocumentKind } from "@shared/reading/types";
 
 export interface ReadingTables {
   ai_reading: {
@@ -17,6 +18,29 @@ export interface ReadingTables {
     is_corrected: 0 | 1;
     created_at: string;
     day: string;
+  };
+  // RF-CF-29: every attempt to read a photo, also those that failed or were repeated by the server: when, with what and
+  // how it ended, never the photo, its name nor what it says. The one that was answered has its reading's id.
+  ai_attempt: {
+    id: string;
+    // The photo's Idempotency-Key, made up by the device: the attempts at one photo share it (ADR-0034 §5).
+    photo_key: string;
+    // One of aiProviders and one of its aiModels, or «invented».
+    provider: string;
+    model: string;
+    plan: AiPlan;
+    kind: DocumentKind;
+    outcome: ReadingOutcome;
+    // The server repeated it by itself.
+    is_automatic: 0 | 1;
+    duration_ms: number;
+    input_tokens: number;
+    output_tokens: number;
+    // Millionths of a US dollar.
+    cost_usd_e6: number;
+    // What the person did with what was read; null while it waits, or when nothing was read.
+    ended: "saved" | "corrected" | "discarded" | null;
+    created_at: string;
   };
   ai_example: {
     id: string;
