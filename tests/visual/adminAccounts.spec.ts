@@ -18,7 +18,8 @@ test("email mistyped", async ({ page }) => {
 // RF-US-35: taking someone's access away asks first.
 test("remove an account", async ({ page }) => {
   await openAdmin(page);
-  await page.getByRole("button", { name: "Quitar el acceso" }).first().click();
+  // Not the first one, one's own: it is off and says why.
+  await page.getByRole("button", { name: "Quitar el acceso", disabled: false }).first().click();
   await page.getByRole("dialog", { name: "¿Quitar el acceso?" }).waitFor();
   await shot(page, "admin-remove-user");
 });

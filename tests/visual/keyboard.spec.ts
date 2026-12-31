@@ -58,7 +58,12 @@ for (const mode of ["light", "dark"] as const) {
 
   test(`«Otras cosas» of a person, ${mode}`, async ({ page }) => {
     await openWithKeyboard(page, "/users", { mode, ready: "Quién puede entrar" });
-    await press(page, "ArrowDown", "ArrowDown", "Alt+.");
+    // Out of «Correo», where the cursor starts, and down to the second person.
+    await press(page, "Escape");
+    const person = page.locator("[data-marked]").filter({ hasText: "usuario2@ejemplo.com" });
+    for (let presses = 0; presses < 8 && !(await person.count()); presses += 1)
+      await press(page, "ArrowDown");
+    await press(page, "Alt+.");
     await page.getByRole("menu", { name: "Otras cosas" }).waitFor();
     await shot(page, "keyboard-more-admin");
   });
