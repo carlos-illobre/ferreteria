@@ -1,0 +1,1 @@
+import{m as e}from"./logo-CK74OGvB.js";var t={stack:`_stack_amag0_3`,view:`_view_amag0_10`,sent:`_sent_amag0_20`,notTaken:`_notTaken_amag0_43`,fileRow:`_fileRow_amag0_54`,name:`_name_amag0_60`},n=({src:n,alt:r,caption:i})=>e(`figure`,{class:`${t.view} ${t.sent}`,children:[e(`img`,{src:n,alt:r}),e(`figcaption`,{children:i})]});export{t as n,n as t};
