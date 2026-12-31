@@ -6,7 +6,7 @@ import { refusedAs } from "@domain/RefusedSave/refusedAs";
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { replaceById } from "@shared/arrays/replaceById";
-import { givenBackText } from "@shared/sales/givenBackText";
+import { givenBackText, notGivenBack } from "@shared/sales/givenBackText";
 import type { DaySale, PaidPart, ReturnSale } from "@shared/sales/types";
 import { getSalesDay, saveReturn, saveVoid } from "./api";
 import type { Picked, ReasonKind, Sales } from "./createSales";
@@ -20,8 +20,13 @@ export interface BackWanted {
   picked: Omit<Picked, "onSeen">;
 }
 
+export interface VoidWanted extends BackWanted {
+  // RF-VE-08: whether its money was given back; null, it was not asked.
+  isMoneyBack: boolean | null;
+}
+
 export interface SaleBackActions {
-  voidSale: (wanted: BackWanted) => void;
+  voidSale: (wanted: VoidWanted) => void;
   registerReturn: (wanted: BackWanted, lines: ReturnSale["lines"]) => void;
 }
 
@@ -69,11 +74,16 @@ const sendBack = async (sales: Sales, back: Back, key: string): Promise<void> =>
 
 const toldOf = (money: PaidPart[]) => money.map(({ method, amount }) => ({ method, amount }));
 
+const saidBack = (money: PaidPart[], isMoneyBack: boolean | null): string => {
+  if (isMoneyBack === false) return ` ${notGivenBack}`;
+  return money.length ? ` Se devolvieron ${givenBackText(money)}.` : "";
+};
+
 // RF-VE-08: everything sold goes back to the stock and the void stays in Actividad. RF-VE-09: voided the day it was sold,
 // its money is not in that cash any more.
-const voidSale = (sales: Sales, wanted: BackWanted): void => {
-  const { sale, reason, money } = wanted;
-  const put = money.length ? ` Se devolvieron ${givenBackText(money)}.` : "";
+const voidSale = (sales: Sales, wanted: VoidWanted): void => {
+  const { sale, reason, money, isMoneyBack } = wanted;
+  const put = saidBack(money, isMoneyBack);
   const { today, now } = sales.data;
   const isToday = sales.day.value.date === today;
   const voidNote = `Anulada ${isToday ? "" : `el ${dayMonth(today)} `}a las ${now}. Motivo: «${reason}».${put}`;
@@ -82,7 +92,8 @@ const voidSale = (sales: Sales, wanted: BackWanted): void => {
     failedText: `No se pudo anular ${whichSale(sale)}`,
     savedText: `Se anuló ${whichSale(sale)}`,
   };
-  const send = (key: string) => saveVoid({ saleId: sale.id, reason, moneyBack: toldOf(money) }, key);
+  const send = (key: string) =>
+    saveVoid({ saleId: sale.id, reason, moneyBack: toldOf(money), isMoneyBack }, key);
   sendWithUndo({
     toast: { text: texts.savedText, isOk: true },
     send: (key) => sendBack(sales, { ...wanted, ...texts, kind: "void", send }, key),

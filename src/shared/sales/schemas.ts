@@ -28,6 +28,8 @@ export const voidSaleSchema = v.object({
   saleId: nonEmptyId,
   reason: reasonSchema,
   moneyBack: moneyBackSchema,
+  // Of a paper sale, on a later day than its own: whether its money was given back; null, nobody was asked, and it was.
+  isMoneyBack: v.optional(v.nullable(v.boolean()), null),
 });
 
 // RF-VE-08: some products come back, each line with how much of it.

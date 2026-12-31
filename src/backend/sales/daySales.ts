@@ -6,7 +6,7 @@ import { businessDay } from "@backend/app/businessDay";
 import { shopClock } from "@backend/app/shopClock";
 import type { Database } from "@backend/db/schema";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
-import { givenBackText } from "@shared/sales/givenBackText";
+import { givenBackText, notGivenBack } from "@shared/sales/givenBackText";
 import { groupBy } from "@shared/arrays/groupBy";
 import { sumBy } from "@shared/arrays/sumBy";
 import type { DaySale, DaySaleItem, PaidPart } from "@shared/sales/types";
@@ -19,7 +19,7 @@ const saleRows = (db: Db, day: string) =>
     .selectFrom("sale")
     .leftJoin("customer", "customer.id", "sale.customer_id")
     .select(["sale.id", "sale.sold_at", "sale.payment_method", "sale.invoice_type", "sale.total_cents"])
-    .select(["sale.voided_at", "sale.void_reason", "customer.name as customer"])
+    .select(["sale.voided_at", "sale.void_reason", "sale.is_void_money_back", "customer.name as customer"])
     .where("sale.day", "=", day)
     .orderBy("sale.sold_at", "desc")
     .orderBy("sale.created_at", "desc")
@@ -87,12 +87,13 @@ const voidedWhen = (at: Date, day: string): string => {
 };
 
 const voidNoteOf = (
-  { voided_at, void_reason }: SaleRow,
+  { voided_at, void_reason, is_void_money_back }: SaleRow,
   day: string,
   money: Pick<PaidPart, "method" | "amount">[],
 ): string | null => {
   if (voided_at === null) return null;
   const note = `Anulada ${voidedWhen(new Date(voided_at), day)}. Motivo: «${void_reason}».`;
+  if (is_void_money_back === 0) return `${note} ${notGivenBack}`;
   return money.length ? `${note} Se devolvieron ${givenBackText(money)}.` : note;
 };
 

@@ -17,6 +17,7 @@ const expected: ColumnKinds<SellTables> = {
     voided_at: "text null",
     void_reason: "text null",
     created_at: "text",
+    is_void_money_back: "integer null",
   },
   sale_line: {
     id: "text",

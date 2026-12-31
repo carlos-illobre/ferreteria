@@ -44,6 +44,10 @@
   `[OK]` La ventana dice cuánto hay que devolver y por qué medio **antes de confirmar**. Si
   mientras tanto cambia (otro pago, otro precio, otra devolución), no se anula ni se devuelve nada: dice lo nuevo y pide
   confirmar otra vez.
+  `[SI]` Al **anular una venta en papel un día posterior al suyo**, la ventana pregunta «¿Se devolvió la plata?», sin nada elegido
+  de antemano: puede haberse cargado por error. Con «Sí», sale de la caja de hoy por el medio con que se pagó. Con «No», la caja
+  no cambia: la venta queda anulada, el producto vuelve al stock, y lo dicen Actividad y la venta («No se devolvió la plata.»). No
+  se pregunta el mismo día, ni en una venta en cuenta corriente, ni si ya se devolvió todo.
 - **RF-VE-09** `[OK]` Cierre de caja diario por medio de pago; las diferencias generan una anomalía.
   `[SI]` **La plata cuenta en la caja del día en que se mueve, por el medio con que se mueve.** Lo que un cliente paga de su
   cuenta corriente entra el día que se cobra. Lo que se devuelve sale el día que se devuelve: de una cuenta corriente
