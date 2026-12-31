@@ -1,7 +1,7 @@
 // CU-01 RF-US-01 RF-US-11, CU-19 RF-US-18 RF-US-21 RF-US-22 RF-US-38
 import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { ActionBar, Button, Columns, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
+import { ActionBar, Button, Columns, MoreBelow, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { AccessFollow } from "./components/AccessFollow";
@@ -48,7 +48,10 @@ const Desktop = (): JSX.Element => {
   const { opened } = useAdmin().userAccess;
   return (
     <div class={styles.desktop}>
-      <Notices />
+      <div class={styles.notices}>
+        <Notices />
+      </div>
+      <MoreBelow over="page" />
       <Columns
         side={opened.value && <UserAccessCard user={opened.value} />}
         sideWidth="minmax(0, 1.35fr)"
