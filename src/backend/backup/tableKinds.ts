@@ -62,6 +62,8 @@ export const tableKinds: Record<TableName, TableKind> = {
   offline_entry: "business",
   offline_key: "business",
   offline_review: "business",
+  // RF-VE-17: what the shop taught it, slow to teach again.
+  paper_text: "business",
   param: "business",
   parser_vat: "business",
   // After a restore everyone enrolls their phone again: a phone revoked after the backup never comes back.

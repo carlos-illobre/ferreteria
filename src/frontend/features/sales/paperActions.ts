@@ -1,4 +1,4 @@
-// CU-10 RF-VE-05
+// CU-10 RF-VE-05 RF-VE-16 RF-VE-17
 import type { Customer } from "@shared/sell/types";
 import { paperLine, paperSale, type Paper, type PaperLine, type PaperSale } from "./createPaper";
 
@@ -18,6 +18,21 @@ export const setLine = (paper: Paper, ids: [number, number], patch: Partial<Pape
     ...sale,
     lines: sale.lines.map((line) => (line.id === ids[1] ? { ...line, ...patch } : line)),
   }));
+
+// What a person picks is what is remembered for how the page said it (RF-VE-17).
+export const pickProduct = (
+  paper: Paper,
+  ids: [number, number],
+  { id, name }: { id: string; name: string },
+): void => setLine(paper, ids, { product: name, productId: id, match: null, isPicked: true });
+
+// Typed again: nothing is chosen until one is picked.
+export const typeProduct = (paper: Paper, ids: [number, number], product: string): void =>
+  setLine(paper, ids, { product, productId: null, match: null, isPicked: false });
+
+// «Está bien»: the one chosen by its likeness is the one.
+export const confirmProduct = (paper: Paper, ids: [number, number]): void =>
+  setLine(paper, ids, { match: null, isPicked: true });
 
 // «Otro producto en esta venta»: one more line in the same sale.
 export const addLine = (paper: Paper, saleId: number): void =>

@@ -47,6 +47,7 @@ export const tables: Record<keyof Database, true> = {
   offline_entry: true,
   offline_key: true,
   offline_review: true,
+  paper_text: true,
   param: true,
   parser_vat: true,
   passkey: true,

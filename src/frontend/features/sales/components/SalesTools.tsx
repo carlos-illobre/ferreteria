@@ -1,7 +1,6 @@
 // CU-10 RF-VE-12
 import type { JSX } from "preact";
 import { Help, Pill, Toolbar } from "@modules/ui-kit/client/ui/index";
-import { PaperButton } from "./PaperButton";
 import { SaleChips } from "./SaleChips";
 import styles from "./SalesTools.module.css";
 
@@ -22,11 +21,8 @@ const ListHelp = (): JSX.Element => (
 
 // Each filter says how many it has: no count of its own.
 export const SalesTools = (): JSX.Element => (
-  <div class={styles.tools}>
-    <Toolbar>
-      <SaleChips />
-      <ListHelp />
-    </Toolbar>
-    <PaperButton />
-  </div>
+  <Toolbar class={styles.tools}>
+    <SaleChips />
+    <ListHelp />
+  </Toolbar>
 );

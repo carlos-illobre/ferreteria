@@ -28,7 +28,7 @@ const readWith = async (reading: NotebookReading): Promise<NotebookPage> => {
 };
 
 describe("reading a notebook page (POST /api/sales/readNotebook)", () => {
-  it("RF-VE-05: a line linked to the one product with every word read, as the page wrote it", async () => {
+  it("RF-VE-05: a line linked to the product it is clearly about, as the page wrote it", async () => {
     const read = await readWith({
       day: "2026-12-15",
       lines: [
@@ -45,14 +45,15 @@ describe("reading a notebook page (POST /api/sales/readNotebook)", () => {
           ...{ written: "Silicona acetica 2 x 3500 · cta Ruiz", productId: ids.silicone },
           ...{ product: "Silicona acética Fixnova A300 280 ml transparente", quantity: "2,5", price: 3500 },
           ...{ paymentMethod: "account", customerId: customerIds.account },
+          ...{ match: "likely", options: [], noted: "Silicona acetica" },
         },
       ],
     });
   });
 
   it.each([
-    ["no product has every word", "Pinceleta", "Pinceleta"],
-    ["several products have them", "Fixnova", "Fixnova"],
+    ["no product is like it", "Pinceleta", "Pinceleta"],
+    ["several products are", "Fixnova", "Fixnova"],
     ["nothing was read", null, ""],
   ])("RF-VE-05: %s: the seller picks it", async (_, product, shown) => {
     const read = await readWith({ day: null, lines: [line({ product })] });

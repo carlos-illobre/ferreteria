@@ -3,14 +3,31 @@ import type { PaperSales, ReadNotebook } from "@shared/sales/types";
 import type { Customer } from "@shared/sell/types";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { discardReading, notebookPreview, readNotebookPage } from "./api";
-import { readSale, type Paper, type PaperSale } from "./createPaper";
+import { readSale, type Paper, type PaperLine, type PaperSale } from "./createPaper";
 import { parseAmount } from "./parseAmount";
 
 const isEmpty = (sale: PaperSale): boolean => sale.lines.every(({ product }) => !product.trim());
 
+// The product the server linked, or one of the ones it offered: picking it corrects nothing of what the AI read.
+const linkedProduct = ({ page, productId }: PaperLine): string | null => {
+  const linked = page ? [page.productId, ...page.options.map(({ id }) => id)] : [];
+  return linked.includes(productId) ? "linked" : productId;
+};
+
 // What was read, to tell later whether the seller corrected it (ADR-0024).
 const readText = (sales: PaperSale[]): string =>
-  JSON.stringify(sales.filter(({ isRead }) => isRead).map((sale) => ({ ...sale, id: 0 })));
+  JSON.stringify(
+    sales
+      .filter(({ isRead }) => isRead)
+      .map((sale) => ({
+        ...{ ...sale, id: 0 },
+        lines: sale.lines.map((line) => [linkedProduct(line), line.quantity, line.price]),
+      })),
+  );
+
+// RF-VE-17: what the server remembers its product by; one typed by hand, nothing.
+const notedOf = ({ page, isPicked }: PaperLine): PaperSales["sales"][number]["lines"][number]["noted"] =>
+  page?.noted ? { text: page.noted, isPicked } : null;
 
 // RF-GE-07: the reading is not kept when the sheet is left without saving (or read again).
 export const discardPaperReading = (paper: Paper): void => {
@@ -70,6 +87,7 @@ export const paperToSave = (paper: Paper): PaperSales => {
             productId: line.productId as string,
             quantity: parseAmount(line.quantity),
             price: parseAmount(line.price),
+            noted: notedOf(line),
           })),
         ...{ paymentMethod, invoiceType, customerId },
       })),

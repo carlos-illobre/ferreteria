@@ -64,7 +64,7 @@ test("ADR-0034 §1 y §7: se elige el modelo, se carga la clave y el cuaderno se
   await expect(page.getByText(/eligió Gemini 3.5 Flash-Lite para leer/).first()).toBeVisible();
 
   await photographNotebook(page);
-  await expect(page.getByText(/Se leyeron 2 ventas/)).toBeVisible();
+  await expect(page.getByText(/Se leyeron 3 ventas/)).toBeVisible();
   await page.goto("/privacidad");
   await expect(page.getByText(/^Con Google, las fotos .*puede haber personas que las vean/)).toBeVisible();
   await page.goto("/secrets");
@@ -95,7 +95,7 @@ test("ADR-0034 §1: con Claude se ve su clave; la de Google, que no se usa, se p
   await expect(page.getByText("Clave de Google borrada.")).toBeVisible();
   await expect(unused).toHaveCount(0);
   await photographNotebook(page);
-  await expect(page.getByText(/Se leyeron 2 ventas/)).toBeVisible();
+  await expect(page.getByText(/Se leyeron 3 ventas/)).toBeVisible();
   await page.goto("/privacidad");
   await expect(page.getByText(/^Con Anthropic, las fotos .*no las usa para entrenar/)).toBeVisible();
 });

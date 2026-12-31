@@ -138,13 +138,34 @@ export interface SalesData {
   spend: AiSpend;
 }
 
+// RF-VE-16: a product like what a line says, to pick it with one tap.
+export interface NotebookOption {
+  id: string;
+  name: string;
+  brand: string;
+  supplier: string;
+  // With its last markup; null: never sold.
+  price: number | null;
+  isDiscontinued: boolean;
+}
+
+// RF-VE-16, RF-VE-17: how the product of a line was chosen: by its likeness, or because a person picked it last time.
+export type NotebookMatch = "likely" | "remembered";
+
 // RF-VE-05: one line of the notebook page as it was read, linked to the catalog and the customers when it
 // names one of them (null: the seller picks it).
 export interface NotebookLine {
   // How it was written on the page; «?» marks what could not be read.
   written: string;
   productId: string | null;
+  // Its name; as it was read, without one.
   product: string;
+  // null: none was chosen.
+  match: NotebookMatch | null;
+  // Several alike and none chosen: the ones to pick from, the most alike first.
+  options: NotebookOption[];
+  // RF-VE-17: the product as it was read, to remember what is picked for it; null: it holds the customer's name.
+  noted: string | null;
   quantity: string;
   // null: the price could not be read.
   price: number | null;

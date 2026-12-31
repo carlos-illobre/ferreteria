@@ -1,0 +1,6 @@
+/* The cash register's button when it is not the main one: framed in the brand's colour. */
+@layer components {
+  .framed.framed:not([aria-disabled="true"]) {
+    border-color: var(--brand);
+  }
+}

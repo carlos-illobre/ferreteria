@@ -1,7 +1,7 @@
-// CU-10 RF-VE-05
+// CU-10 RF-VE-05 RF-VE-16 RF-VE-17
 import { signal, type Signal } from "@preact/signals";
 import { formatThousands } from "@modules/es-ar/shared/formatThousands";
-import type { NotebookLine, NotebookPage } from "@shared/sales/types";
+import type { NotebookLine, NotebookMatch, NotebookPage } from "@shared/sales/types";
 import type { InvoiceType, PaymentMethodId } from "@shared/sell/types";
 
 export interface PaperLine {
@@ -13,6 +13,11 @@ export interface PaperLine {
   price: string;
   // Read from the photo without a price: the field says so.
   isUnread: boolean;
+  // RF-VE-16, RF-VE-17: how the page said it, and what it was linked to; null: typed by hand.
+  page: NotebookLine | null;
+  // How its product was chosen, while no person did; and whether one picked or confirmed it.
+  match: NotebookMatch | null;
+  isPicked: boolean;
 }
 
 export interface PaperSale {
@@ -41,12 +46,15 @@ export interface Paper {
   page: Signal<NotebookPage | null>;
   file: Signal<Blob | null>;
   reading: Signal<PaperReading | null>;
+  // RF-TE-07: of the products like a line, the one Enter picks while the cursor is in its box.
+  marked: Signal<{ lineId: number; at: number } | null>;
 }
 
 let nextId = 1;
 
 export const paperLine = (line: Partial<PaperLine> = {}): PaperLine => ({
   ...{ id: nextId++, productId: null, product: "", quantity: "", price: "", isUnread: false },
+  ...{ page: null, match: null, isPicked: false },
   ...line,
 });
 
@@ -70,6 +78,7 @@ export const readSale = (line: NotebookLine, invoiceType: InvoiceType): PaperSal
       paperLine({
         ...{ productId: line.productId, product: line.product, quantity: line.quantity },
         ...{ price: notedPrice(line.price), isUnread: !notedPrice(line.price) },
+        ...{ page: line, match: line.match },
       }),
     ],
     ...{ paymentMethod: line.paymentMethod, customerId: line.customerId, invoiceType, isRead: true },
@@ -83,4 +92,5 @@ export const createPaper = (date: string): Paper => ({
   page: signal(null),
   file: signal(null),
   reading: signal(null),
+  marked: signal(null),
 });
