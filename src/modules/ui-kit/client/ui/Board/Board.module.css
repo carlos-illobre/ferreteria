@@ -348,6 +348,9 @@
     .board:has(> :nth-child(5)) > :not(.isFolded) .ic {
       display: none;
     }
+  }
+  /* The browser's zoom with the ordinary letters: the cards take some of their column's edge. */
+  @media (min-width: 900px) and (max-width: 1300px) {
     .list {
       padding-inline: 6px;
     }

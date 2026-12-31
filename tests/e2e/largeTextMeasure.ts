@@ -19,29 +19,29 @@ const watchTexts = (): void => {
   const hasText = (one: Element): boolean =>
     [...one.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
   const hides = (box: Element): boolean => getComputedStyle(box).overflowX !== "visible";
-  const clipOf = (one: Element): Element | null =>
-    hides(one) ? one : one.parentElement && clipOf(one.parentElement);
   const textBox = (one: Element): DOMRect => {
     const range = document.createRange();
     range.selectNodeContents(one);
     return range.getBoundingClientRect();
   };
   // Its button, or the first box around it that hides what does not fit.
-  const holderOf = (one: Element): Element | null => {
-    if (one === document.body || hides(one) || one.matches("button, a")) return one;
-    return one.parentElement && holderOf(one.parentElement);
+  const holderOf = (one: Element, own = "button, a"): Element | null => {
+    if (one === document.body || hides(one) || one.matches(own)) return one;
+    return one.parentElement && holderOf(one.parentElement, own);
   };
+  const roomOf = (one: Element, own?: string): DOMRect =>
+    (holderOf(one, own) ?? document.body).getBoundingClientRect();
   // Its button itself, cut by the box around it or by the window.
   const isOut = (one: Element): boolean => {
     const button = one.closest("button, a");
     if (!button?.parentElement) return false;
     const { left, right } = button.getBoundingClientRect();
-    const around = (clipOf(button.parentElement) ?? document.body).getBoundingClientRect();
+    const around = roomOf(button.parentElement, "body");
     return left < around.left - 2 || right > Math.min(around.right, innerWidth) + 2;
   };
   const isCut = (one: Element): boolean => {
     const text = textBox(one);
-    const holder = (holderOf(one) ?? document.body).getBoundingClientRect();
+    const holder = roomOf(one);
     return text.left < holder.left - 2 || text.right > holder.right + 2 || isOut(one);
   };
   const isShortened = (one: Element): boolean => {

@@ -17,9 +17,6 @@
     align-items: center;
     gap: var(--s2);
   }
-  .row > * {
-    min-width: 0;
-  }
   @media (max-width: 899px) {
     .number {
       font-size: var(--t20);
@@ -29,6 +26,11 @@
   @container screen (min-width: 1px) {
     .compare {
       grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @container tight (max-width: 66em) {
+    .row > * {
+      min-width: 0;
     }
   }
 }
