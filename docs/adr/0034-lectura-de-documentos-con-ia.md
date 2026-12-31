@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-CO-02, RF-CO-03, RF-CO-04, RF-VE-05, RF-RE-03, RF-GE-07 a RF-GE-11, RF-CF-16, RF-CF-29; RNF-11, RNF-22, RNF-23, RNF-31
+- **Requerimientos relacionados:** RF-CO-02, RF-CO-03, RF-CO-04, RF-VE-05, RF-VE-16, RF-VE-17, RF-RE-03, RF-GE-07 a RF-GE-11, RF-CF-16, RF-CF-29; RNF-11, RNF-22, RNF-23, RNF-31
 
 ## Contexto
 La IA lee **cuatro documentos**: remito, factura de proveedor, hoja del cuaderno (manuscrita) y
@@ -65,6 +65,19 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
    de barras, después por parecido del texto normalizado entre los productos de ese proveedor. Lo dudoso
    va a Anomalías: el renglón sin producto (producto provisorio), el precio distinto del pedido y la lectura
    que el usuario corrigió. **Nunca entra stock sin la confirmación del usuario.**
+   - **El cuaderno** (RF-VE-16) compara contra todo lo vendible, con funciones puras de `src/shared/likeness/`: lee el texto y cada
+     producto igual (palabras y medidas), puntúa qué parte de lo escrito tiene cada uno, pesada por lo rara que es la palabra, y
+     decide. Los umbrales, cada uno con su motivo, están en `likenessRules.ts`; las abreviaturas, en `abbreviations.ts`. Se prueba
+     con una tabla de renglones inventados donde elegir mal es una falla.
+   - Corre en el servidor después de la lectura (`backend/sales/linkNotebook.ts`). El catálogo se prepara para cada hoja y no
+     queda en memoria. Con 30.000 productos: 0,6 s en prepararlo y 0,4 s una hoja de 200 renglones, medidos en desarrollo; cede el
+     turno a los demás pedidos en el medio.
+   - **Memoria** (RF-VE-17): tabla `paper_text` (texto normalizado, producto, veces, último día), del negocio, en las copias. Va
+     antes que el parecido. No entra en la auditoría: no la cambia la persona a mano, sale de las ventas que guarda.
+   - Elegir un producto de los ofrecidos, o confirmarlo, no cuenta como corregir la lectura (`ai.correctedShare`).
+   - **Remitos y facturas no lo usan todavía.** Para usarlo en el remito: mover `readCatalogLikeness.ts` a `backend/app/`, pasarle
+     los productos del proveedor y llamar a `alikeProducts` y `chooseAlike` en lugar de `closestProduct`, y que la pantalla de Recepción
+     muestre las opciones. La factura hoy no lee renglones: antes habría que pedirlos.
 5. **Pedido síncrono** con hasta 30 s de espera y clave de idempotencia: el reintento recibe la misma
    lectura sin pagarla dos veces. Si falla, la pantalla ofrece «Reintentar» y «Cargar a mano» (RF-GE-09).
    - **Un solo reintento automático:** si el servicio dice que está saturado (503; 529 en Anthropic; 429 de Google sin decir que

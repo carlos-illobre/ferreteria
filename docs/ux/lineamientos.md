@@ -471,6 +471,9 @@
 - **[OK]** «Sacarle una foto al cuaderno» es el botón principal mientras no hay ninguna venta anotada, con «Guardar» apagado; después lo es «Guardar». Llena la planilla con las ventas de la hoja (producto, cantidad,
   precio anotado, medio y cliente). Lo que no se leyó claro queda marcado en rojo («Falta el precio») y no deja
   guardar hasta corregirlo. La foto queda a mano en «La foto» para comparar (RF-VE-05).
+- **[OK]** Debajo de cada renglón leído, en letra chica, «En el cuaderno: …» y cómo se eligió su producto: «Para revisar», con «Está
+  bien» al lado, o «Como la vez pasada». Sin elegir, los parecidos en renglones para tocar: nombre, marca y proveedor, y el precio a la
+  derecha. Se van al elegir uno; vuelven si se borra el buscador. Ningún botón fuerte nuevo (RF-VE-16, RF-VE-17).
 - **[OK]** Sigue siendo una ventana sobre Ventas del día: es una tarea de un rato, y al guardar se vuelve a la
   lista con las ventas nuevas.
 - **[OK]** Ventas del día y caja conserva «Cerrar la caja» (RF-VE-09).

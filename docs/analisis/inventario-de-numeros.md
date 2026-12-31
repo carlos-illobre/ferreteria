@@ -75,7 +75,8 @@ grupo. «Ya está» = campo en Administración hoy.
 | Espera antes del único reintento automático de una lectura saturada, y hasta cuándo se hace (ADR-0034 §5) | `src/backend/reading/readDocument.ts` | 2 s; en los primeros 15 s | técnico: dentro de los 30 s de espera | — | No |
 | Lo máximo que se aparta del tope por una lectura en curso (ADR-0034 §6) | `src/backend/reading/readerInUse.ts` (`mostTokens`) y `aiAdapter.ts` (`maxOutputTokens`) | 8000 tokens de entrada y 8192 de salida | técnico: con menos, el tope se puede pasar | — | No |
 | Lo máximo que se conserva de lo leído (ADR-0034 §3, RNF-30) | `src/shared/reading/readingLimits.ts` | 200 renglones; 60 a 500 letras | técnico: formato | — | No |
-| Palabras con que se busca un producto leído (RNF-30) | `src/shared/catalog/searchWords.ts` | 20 | técnico: cada una es una condición de la consulta | — | No |
+| Puntajes y umbrales del parecido de lo anotado en el cuaderno (RF-VE-16) | `src/shared/likeness/likenessRules.ts` | cada uno con su motivo | técnico: van juntos y los cuida una tabla de pruebas | — | No |
+| Días sin usarse que se recuerda un texto del cuaderno (RF-VE-17) | `src/backend/daily/prunePaperTexts.ts` | 730 días | técnico: solo ahorra un toque | — | No |
 | Días que se guarda cada intento de lectura (RF-CF-29) | `src/backend/daily/pruneAiAttempts.ts` | 365 días | negocio | 90 – 730 días | Nuevo |
 | Intentos en 30 días para que el porcentaje de fallas diga algo (RF-CF-29) | `src/shared/reading/aiFigures.ts` | 100 | negocio | 30 – 1000 | Nuevo |
 | Días que se guarda la foto de una lectura sin confirmar (RF-GE-07, ADR-0026 §2) | `src/backend/reading/deleteAbandoned.ts:9` | 7 días | negocio: cuánto se guarda una foto de un documento | 1 – 30 días | Nuevo |
@@ -146,6 +147,7 @@ código que la lee.
 
 | Número | Dónde | Hoy | Por qué es de seguridad | Estado |
 |---|---|---|---|---|
+| Textos del cuaderno que se recuerdan (RF-VE-17, RNF-30) | `src/shared/security/securityLimits.ts` (`paperTextsKept`), que lee `src/backend/daily/prunePaperTexts.ts` | 5000 | Sin tope crecen la base y las copias |
 | Veces por hora que una cuenta guarda sus preferencias, y otras tantas sus atajos (RNF-30) | `src/shared/security/securityLimits.ts` (`savesPerAccountHour`), que lee `src/backend/settings/routes.ts` (`accountCap`) | 120 | Lo puede hacer cualquiera que entró: sin tope llena el disco y las copias | En el archivo |
 | Sugerencias que una cuenta manda por hora (RNF-30) | `securityLimits.ts` (`reportsPerAccountHour`), que lee `src/backend/feedback/routes.ts` | 20 | Ídem | En el archivo |
 | Capturas que una cuenta sube por hora (RNF-30) | `securityLimits.ts` (`capturesPerAccountHour`), ídem | 40 | Ídem; cada una pesa hasta `photoBytes` | En el archivo |
