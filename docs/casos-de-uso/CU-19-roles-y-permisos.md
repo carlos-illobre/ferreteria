@@ -4,7 +4,7 @@
 aplicación, sin programar.
 **Actores:** quien tiene el permiso de cada acción (RF-US-19); cualquier usuario, para lo que no pide permiso.
 **Requisitos:** RF-US-03, RF-US-15, RF-US-16, RF-US-17, RF-US-18, RF-US-19, RF-US-20, RF-US-21, RF-US-22,
-RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30, RF-US-32, RF-US-33, RF-US-36, RF-US-37; catálogo en [permisos.md](../requerimientos/permisos.md).
+RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30, RF-US-32, RF-US-33, RF-US-36, RF-US-37, RF-US-38; catálogo en [permisos.md](../requerimientos/permisos.md).
 **Dependencias:** CU-01 (dura: usuarios autorizados y sesión).
 
 ## Flujo principal — crear un rol (pantalla Roles, permiso «Roles»)
@@ -55,6 +55,16 @@ RF-US-23, RF-US-24, RF-US-25, RF-US-26, RF-US-27, RF-US-28, RF-US-29, RF-US-30, 
    - Si otra persona cambió algo mientras tanto y ya no se puede: «No se hizo: alguien cambió algo mientras tanto. Mirá
      cómo quedó.», con todo como está ahora.
 3. Con cambios del rol sin guardar, primero los guarda o los descarta.
+
+## Flujo — ver qué puede hacer una persona (Usuarios, RF-US-38; solo SuperAdministrador)
+1. En Usuarios, el usuario toca a una persona (también a sí mismo). En la compu se abre «Qué puede hacer» al lado de la lista, que
+   queda a mano para pasar a otra persona; en el celular, en su página.
+2. Ve quién es, sus roles, y dos listas agrupadas por pantalla: «Puede», cada permiso con qué deja hacer y qué rol se lo da
+   («Puede · Se lo dan Encargado y Mostrador»), y «No puede». Elige ver todos, solo los que puede o solo los que no, o busca uno.
+   - Sin roles: «Ninguno todavía», y en «Puede», «Solo lo que puede cualquiera que entra…».
+3. Para cambiar algo, toca «Cambiar sus roles» (el flujo de dar o quitar roles) o uno de sus roles, que se abre en Roles.
+4. Si algo cambia mientras mira, lo ve al momento. Si a esa persona le quitan el acceso, lo dice; si al que mira le quitan
+   SuperAdministrador, se cierra.
 
 ## Flujo — confirmar un cambio de poder (RF-US-29)
 1. El usuario hace algo que pide un permiso exclusivo: da o quita Administrador o SuperAdministrador, cambia el rol Administrador o quita la cuenta de alguien con un rol fijo; lo

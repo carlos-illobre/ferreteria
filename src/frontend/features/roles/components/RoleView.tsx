@@ -1,6 +1,6 @@
 // CU-19 RF-US-16 RF-US-17 RF-US-20 RF-US-22
 import type { JSX } from "preact";
-import { Icon } from "@modules/ui-kit/client/ui/index";
+import { PermissionRows } from "@domain/PermissionRows/PermissionRows";
 import type { Role } from "@shared/roles/types";
 import { useRoles } from "../useRoles";
 import { FixedRoleNote } from "./FixedRoleNote";
@@ -12,17 +12,7 @@ import styles from "./RoleEditor.module.css";
 const OwnPermissions = ({ role }: { role: Role }): JSX.Element => {
   const own = useRoles().marks.all.filter(({ id }) => role.permissions.includes(id));
   return own.length ? (
-    <ul class={styles.own}>
-      {own.map((permission) => (
-        <li key={permission.id}>
-          <Icon name="check" size="s" />
-          <span>
-            <b>{permission.name}</b>
-            <span>{permission.explanation}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
+    <PermissionRows permissions={own} />
   ) : (
     <p class={styles.about}>Sin permisos: quien tenga este rol no puede hacer nada.</p>
   );

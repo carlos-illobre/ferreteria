@@ -9,6 +9,7 @@ import { accessActions } from "./accessActions";
 import type { AdminStore } from "./AdminContext";
 import * as api from "./api";
 import { createAdmin } from "./createAdmin";
+import { createUserAccess } from "./createUserAccess";
 import { paramActions } from "./paramActions";
 import { shopHoursActions } from "./shopHoursActions";
 import { userRoleActions } from "./userRoleActions";
@@ -23,6 +24,7 @@ const loaded = async (): Promise<AdminStore> => {
     ...shopHoursActions(admin),
     ...accessActions(admin),
     ...userRoleActions(admin),
+    userAccess: createUserAccess(admin),
   };
 };
 const emails = (store: AdminStore): string[] => store.users.value.map(({ email }) => email);

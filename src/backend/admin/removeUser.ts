@@ -11,6 +11,7 @@ import { ApiError } from "@modules/request-guard/server/apiError";
 import { events } from "@backend/app/events";
 import { forgetSettings } from "@backend/app/forgetSettings";
 import { signin } from "@backend/app/signin";
+import { tellUserAccessChanged } from "@backend/app/tellUserAccessChanged";
 import type { Database } from "@backend/db/schema";
 import { AccessError } from "@modules/access/server/accessError";
 import { canRemoveAccount } from "@modules/access/server/canRemoveAccount";
@@ -56,6 +57,9 @@ export const removeUser = async (c: Context<AppEnv>, { email }: UserEmail): Prom
     await endAccess(trx, removed.id, clock());
     return removed.id;
   });
-  if (removedId) events.close(removedId);
+  if (removedId) {
+    events.close(removedId);
+    await tellUserAccessChanged();
+  }
   return usersOf(c);
 };

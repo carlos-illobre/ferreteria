@@ -4,6 +4,7 @@ import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { forgetSettings } from "@backend/app/forgetSettings";
 import { newId } from "@backend/app/newId";
+import { tellUserAccessChanged } from "@backend/app/tellUserAccessChanged";
 import { removeUserRoles } from "@modules/access/server/removeUserRoles";
 import type { AuthorizedUser, UserEmail } from "@shared/admin/types";
 import { usersOf } from "@backend/app/usersOf";
@@ -27,5 +28,6 @@ export const addUser = async (c: Context<AppEnv>, { email }: UserEmail): Promise
       .onConflict((conflict) => conflict.column("email").doUpdateSet({ removed_at: null }))
       .execute();
   });
+  await tellUserAccessChanged();
   return usersOf(c);
 };

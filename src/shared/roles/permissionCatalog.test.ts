@@ -58,7 +58,7 @@ describe("permissionCatalog", () => {
       explanation,
       needs,
     }));
-    expect(rows).toHaveLength(42);
+    expect(rows).toHaveLength(43);
     const byId = (a: { id: string }, b: { id: string }): number => a.id.localeCompare(b.id);
     expect(declared.sort(byId)).toEqual(rows.sort(byId));
   });

@@ -1,0 +1,51 @@
+/* Permissions to read, in Roles and in «Qué puede hacer»: its mark, its name and what it lets do. */
+@layer components {
+  .rows {
+    display: grid;
+    gap: var(--s2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rows li {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: var(--s3);
+    padding: 12px var(--s3);
+    border-radius: 14px;
+    background: var(--sunken);
+  }
+  .rows li > svg {
+    width: 28px;
+    height: 28px;
+    padding: 6px;
+    border-radius: 50%;
+    background: var(--brand-soft);
+    color: var(--brand-text);
+  }
+  .rows li > span {
+    display: grid;
+    gap: 2px;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--text-2);
+  }
+  .rows b {
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .rows .note {
+    margin-top: 2px;
+    font-weight: 700;
+    color: var(--brand-text);
+  }
+  /* What somebody lacks: another sign and the word, not only another colour. */
+  .isLacking li > svg {
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--border);
+    color: var(--text-2);
+  }
+  .isLacking .note {
+    color: var(--text-2);
+  }
+}
