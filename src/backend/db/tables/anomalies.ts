@@ -9,6 +9,8 @@ export interface AnomaliesTables {
     created_at: string;
     day: string;
   };
+  // ADR-0039 §2: the ones another took the place of, for a sale written after its day.
+  invoice_cost_change: AnomaliesTables["invoice_cost"];
   // RF-IN-05, RF-IN-13: «Volver a contar»: first among Inventario's suggestions until a count after asked_at.
   recount: {
     product_id: string;

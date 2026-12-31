@@ -18,19 +18,6 @@ describe("shownSections", () => {
     expect(shownWith()).toEqual([]);
   });
 
-  it("RF-US-22: a tab with tabs of its own, with the ones that open; none of them, no tab", () => {
-    const tabsWith = (...doors: string[]): unknown =>
-      shownSections(testMenu, testSetup(new Set(doors)).canOpen)[0]?.tabs?.map(({ id, tabs }) => [
-        id,
-        tabs?.map((tab) => tab.id),
-      ]);
-    expect(tabsWith("members", "holidays")).toEqual([
-      ["members", undefined],
-      ["staff", ["holidays"]],
-    ]);
-    expect(tabsWith("members")).toEqual([["members", undefined]]);
-  });
-
   it("RF-US-22: one that is not listed yet is not shown, though its screens open", () => {
     const [home, ...others] = testMenu.map((section) => ({ ...section }));
     const sections = shownSections(

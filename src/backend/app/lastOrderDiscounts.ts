@@ -2,18 +2,34 @@
 // percent; a product never ordered is not in the map. RF-AN-02, RF-CO-09: an invoice's price kept from Anomalías
 // («Usar el precio de la factura») takes its place, as the discount it means over the list price, until the list
 // price changes or a later order is sent. The products by their ids, or by a query of them (the catalog's changed
-// rows).
-import type { Kysely, SelectQueryBuilder } from "kysely";
+// rows). As it was when a sale was made: discountAt.
+import type { Expression, ExpressionBuilder, Kysely, SelectQueryBuilder, SqlBool } from "kysely";
+import { businessDay } from "./businessDay";
 import type { Database } from "@backend/db/schema";
 
 export type ProductIds = readonly string[] | SelectQueryBuilder<Database, "product", { id: string }>;
 
-interface OrderDiscount {
+export interface OrderDiscount {
   e2: number;
   day: string;
 }
 
-const orderDiscounts = async (db: Kysely<Database>, ids: ProductIds): Promise<Map<string, OrderDiscount>> => {
+// An order keeps the day it was sent: one of the same day, only if it was already made.
+export const sentBy =
+  (at: Date) =>
+  (eb: ExpressionBuilder<{ purchase: Database["purchase_order"] }, "purchase">): Expression<SqlBool> => {
+    const day = businessDay(at);
+    return eb.or([
+      eb("purchase.sent_day", "<", day),
+      eb.and([eb("purchase.sent_day", "=", day), eb("purchase.created_at", "<=", at.toISOString())]),
+    ]);
+  };
+
+export const orderDiscounts = async (
+  db: Kysely<Database>,
+  ids: ProductIds,
+  at?: Date,
+): Promise<Map<string, OrderDiscount>> => {
   const lines = await db
     .selectFrom("purchase_order_line as line")
     .innerJoin("purchase_order as purchase", "purchase.id", "line.order_id")
@@ -25,6 +41,7 @@ const orderDiscounts = async (db: Kysely<Database>, ids: ProductIds): Promise<Ma
     ])
     .where("line.product_id", "in", ids)
     .where("purchase.status", "in", ["sent", "partial", "received"])
+    .$if(at !== undefined, (query) => query.where(sentBy(at as Date)))
     .orderBy("purchase.sent_day")
     .orderBy("purchase.created_at")
     // A sent order has its day.
@@ -36,8 +53,25 @@ const orderDiscounts = async (db: Kysely<Database>, ids: ProductIds): Promise<Ma
   );
 };
 
+export interface InvoiceKept {
+  cost_e4: number;
+  list_price_e4: number;
+  day: string;
+}
+
+// The invoice comes after its order: an order sent the same day is that one, not a later one. In hundredths of a percent;
+// undefined: the order rules.
+export const invoiceDiscount = (
+  order: OrderDiscount | undefined,
+  { cost_e4, list_price_e4, day }: InvoiceKept,
+): number | undefined =>
+  (order?.day ?? "") <= day ? Math.round(10_000 * (1 - cost_e4 / list_price_e4)) : undefined;
+
 // Only while the product's list price is the one the invoice's price was kept against.
-const invoiceCosts = (db: Kysely<Database>, ids: ProductIds) =>
+const invoiceCosts = (
+  db: Kysely<Database>,
+  ids: ProductIds,
+): Promise<(InvoiceKept & { product_id: string })[]> =>
   db
     .selectFrom("invoice_cost as cost")
     .innerJoin("product", "product.id", "cost.product_id")
@@ -53,9 +87,8 @@ export const lastOrderDiscounts = async (
   const orders = await orderDiscounts(db, ids);
   const discounts = new Map([...orders].map(([id, order]) => [id, order.e2]));
   for (const cost of await invoiceCosts(db, ids)) {
-    // The invoice comes after its order: an order sent the same day is that one, not a later one.
-    if ((orders.get(cost.product_id)?.day ?? "") <= cost.day)
-      discounts.set(cost.product_id, Math.round(10_000 * (1 - cost.cost_e4 / cost.list_price_e4)));
+    const e2 = invoiceDiscount(orders.get(cost.product_id), cost);
+    if (e2 !== undefined) discounts.set(cost.product_id, e2);
   }
   return discounts;
 };

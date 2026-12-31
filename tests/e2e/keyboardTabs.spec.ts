@@ -41,24 +41,15 @@ test("Productos, a tab of its section with filters: from the tabs down to the ro
   await role(page, "tab");
 });
 
-test("Costos: the section's tabs and, under them, the ones of Recibos de sueldo", async ({ page }) => {
+test("RRHH: its letter opens it, and its tabs are walked with the arrows", async ({ page }) => {
   await open(page, "/expenses", e2eIssuerToken);
-  await press(page, "Alt+0");
-  await walk(page, [
-    ["ArrowRight", "Costos fijos"],
-    ["ArrowRight", "Recibos de sueldo"],
-  ]);
-  await press(page, "Enter");
+  await press(page, "Alt+0", "h");
   await expect(page).toHaveURL(/\/payslips$/);
   // The amounts start hidden, however it was opened (RF-RS-47).
   await expect(page.getByRole("button", { name: "Mostrar los importes" })).toBeVisible();
   await press(page, "Escape", "Alt+0");
   await walk(page, [
-    ["ArrowRight", "Recibos de sueldo"],
-    ["ArrowDown", "Recibos"],
-    ["ArrowRight", "Empleados"],
-    ["ArrowUp", "Recibos de sueldo"],
-    ["ArrowDown", "Recibos"],
+    ["ArrowRight", "Recibos"],
     ["ArrowRight", "Empleados"],
   ]);
   await press(page, "Enter");

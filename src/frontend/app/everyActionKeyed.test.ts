@@ -22,7 +22,7 @@ const repeatable = [
     "/api/settings/chargeAsk",
   ],
   ...["/api/feedback/state"],
-  ...["/api/customers/save", "/api/customers/block", "/api/orders/draft"],
+  "/api/orders/draft",
   ...["/api/catalog/barcode", "/api/catalog/savePhoto", "/api/product/markup", "/api/product/place"],
   // It says whether the code is taken off or not.
   "/api/catalog/removeBarcode",

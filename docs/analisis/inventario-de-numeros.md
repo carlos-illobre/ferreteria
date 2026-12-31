@@ -12,7 +12,7 @@ cambian cómo se comporta la aplicación, leídos en el código. El responsable 
 - **Valor inicial:** en los del negocio, el de hoy. Es una recomendación que el administrador cambia; no es una
   decisión del responsable.
 - **Clases:**
-  - **negocio:** en Administración, con el permiso «Parámetros» (`params.edit`), su mínimo y su máximo;
+  - **negocio:** en Administración, con su permiso («Parámetros del negocio» o «Parámetros del sistema»), su mínimo y su máximo;
   - **seguridad:** debilitarlo pone en riesgo el acceso o los datos. **No se edita desde Administración:** vive en el
     archivo de configuración de seguridad del repositorio, `src/shared/security/securityLimits.ts`, y cambia por PR
     (RF-CF-17, ADR-0049 §6). Sin mínimo ni máximo: cada cambio pasa por la revisión. Pasarlos ahí es la tarjeta F1
@@ -24,7 +24,7 @@ cambian cómo se comporta la aplicación, leídos en el código. El responsable 
   inicial y, casi todos, mínimo; **ninguno tiene máximo** (el pedido los acota a ±1e9,
   `src/shared/admin/schemas.ts:18`). Cada fila de negocio ya existente propone su máximo.
 
-## 1. Parámetros del negocio (permiso «Parámetros»)
+## 1. Parámetros del negocio (permisos «Parámetros del negocio» y «Parámetros del sistema»)
 
 En el orden de los grupos de hoy ([`paramGroups.ts`](../../src/shared/admin/paramGroups.ts)); lo nuevo entra en su
 grupo. «Ya está» = campo en Administración hoy.

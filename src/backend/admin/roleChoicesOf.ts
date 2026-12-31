@@ -1,5 +1,5 @@
 // CU-19 RF-US-18: the roles Administración offers to give, the fixed ones first, as Roles lists them, with what
-// each grants (the screen offers only those the person may give, canDelegate).
+// each grants.
 import type { Kysely } from "kysely";
 import { accessSetup } from "@backend/app/access";
 import type { Database } from "@backend/db/schema";

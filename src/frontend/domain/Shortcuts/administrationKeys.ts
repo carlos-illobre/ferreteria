@@ -3,10 +3,10 @@ import { type KeyPlace, keyPlace } from "./keyPlace";
 
 export const administrationKeys: KeyPlace[] = [
   keyPlace("admin", "Parámetros", [
-    { id: "admin.save", name: "Guardar cambios", keys: "Alt+P", needs: ["params.edit"] },
+    { id: "admin.save", name: "Guardar cambios", keys: "Alt+P", needs: ["params.business", "params.edit"] },
     {
       ...{ id: "admin.discard", name: "Descartar los cambios", keys: "Alt+X" },
-      ...{ isToButton: true, needs: ["params.edit"] },
+      ...{ isToButton: true, needs: ["params.business", "params.edit"] },
     },
     {
       id: "admin.discardBackup",

@@ -10,7 +10,7 @@ vi.mock("@modules/payslip/server/renderPayslip", () => import("@modules/payslip/
 
 const runOn = ({ app }: Payroll, instant: string): Promise<void> =>
   dailyTask({ db: app.db, filesDir: app.filesDir, clock: () => new Date(instant) });
-const late = "2027-01-07T15:00:00.000Z";
+const late = "2027-01-08T15:00:00.000Z";
 const anomalies = ({ app }: Payroll) =>
   app.db
     .selectFrom("anomaly")
@@ -34,10 +34,10 @@ const approved = async (): Promise<Payroll & { id: string; step: (what: string) 
 describe("a receipt approved and not issued", () => {
   it("CU-26: opens once, with its month and nothing of whose it is", async () => {
     const payroll = await approved();
-    await runOn(payroll, "2027-01-06T15:00:00.000Z");
+    await runOn(payroll, "2027-01-07T15:00:00.000Z");
     expect(await anomalies(payroll)).toEqual([]);
     await runOn(payroll, late);
-    await runOn(payroll, "2027-01-08T15:00:00.000Z");
+    await runOn(payroll, "2027-01-09T15:00:00.000Z");
     expect(await anomalies(payroll)).toEqual([
       {
         ...{

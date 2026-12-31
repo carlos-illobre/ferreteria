@@ -29,7 +29,7 @@ export interface SaveOrRetryTexts {
 type Outcome = "saved" | "failed" | "cancelled" | "settled";
 
 // One action, tried as many times as it takes. isUnsure: whether it may have been saved, as far as the last answer goes: a
-// try that never left says nothing of the one before (toastSettings.reachOf). error: why the last try failed.
+// try that never left, or that found the server broken, says nothing of the one before (toastSettings.reachOf). error: why the last try failed.
 interface Tries {
   go: () => Promise<Outcome>;
   isUnsure: () => boolean;
@@ -39,10 +39,12 @@ interface Tries {
 const triesOf = (save: () => Promise<unknown>, settle?: SaveOrRetryTexts["settle"]): Tries => {
   let isUnsure = false;
   let last: unknown;
+  const hear = (reach: ReturnType<typeof toastSettings.reachOf>): void => {
+    if (reach === "unknown" || reach === "refused") isUnsure = reach === "unknown";
+  };
   const fail = (error: unknown): Outcome => {
     last = error;
-    const reach = toastSettings.reachOf(error);
-    if (reach !== "unsent") isUnsure = reach === "unknown";
+    hear(toastSettings.reachOf(error));
     if (toastSettings.isCancelled(error)) return "cancelled";
     return settle?.(error) ? "settled" : "failed";
   };

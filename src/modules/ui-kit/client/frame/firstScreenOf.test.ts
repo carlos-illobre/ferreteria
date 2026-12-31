@@ -13,9 +13,5 @@ describe("firstScreenOf", () => {
     expect(shownSections(testMenu, testSetup(new Set(["loans"])).canOpen).map(firstScreenOf)).toEqual([
       "loans",
     ]);
-    // Of a tab with tabs of its own, the first of them.
-    expect(shownSections(testMenu, testSetup(new Set(["holidays"])).canOpen).map(firstScreenOf)).toEqual([
-      "holidays",
-    ]);
   });
 });

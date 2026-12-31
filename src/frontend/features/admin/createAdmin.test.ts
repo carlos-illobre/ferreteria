@@ -21,9 +21,7 @@ describe("the parts of Administración", () => {
     expect(admin.roles?.map(({ name }) => name)).toEqual([
       "SuperAdministrador",
       "Administrador",
-      "Depósito",
-      "Encargado",
-      "Mostrador",
+      ...["Depósito", "Encargado", "Mostrador"],
     ]);
     expect(admin.users.value[0]?.roles).toEqual(["superAdmin", "admin", "encargado"]);
   });
@@ -38,9 +36,12 @@ describe("the parts of Administración", () => {
     expect(admin.notices.map(({ place }) => place)).toEqual(["users"]);
   });
 
-  it("ADR-0047 §3: only «Parámetros», the parameters alone", async () => {
-    const admin = await partsFor(["params.edit"]);
+  it("ADR-0047 §3: only «Parámetros del negocio», its parameters alone, and nothing public", async () => {
+    const admin = await partsFor(["params.business"]);
     expect(admin.hasParams).toBe(true);
+    expect(admin.hasPublic).toBe(false);
+    expect(admin.cells.map(({ id }) => id)).not.toContain("diagramVersions");
+    expect(admin.cells.map(({ id }) => id)).toContain("pcts0");
     expect(admin.hasUsers).toBe(false);
     expect(admin.users.value).toEqual([]);
     expect(admin.roles).toBeNull();

@@ -5,6 +5,7 @@ import type { PayrollRecord, ScaleRow } from "../shared/settledRows";
 import { payslipRefusals } from "./payslipRefusals";
 import { rowsOf } from "./rowsOf";
 import { staffOf } from "./staffOf";
+import { stayOf } from "./stayOf";
 import { agreementId } from "../shared/agreementId";
 import type { PayslipTables } from "./tables";
 
@@ -16,12 +17,13 @@ const scalesOf = async (db: Kysely<PayslipTables>): Promise<ScaleRow[]> => {
 export const readRecord = async (db: Kysely<PayslipTables>, employeeId: string): Promise<PayrollRecord> => {
   const employee = await db
     .selectFrom("payslip_employee")
-    .select(["business_id", "started_on", "left_on"])
+    .select("business_id")
     .where("id", "=", employeeId)
     .executeTakeFirst();
-  if (!employee) throw payslipRefusals.notFound();
+  const stay = await stayOf(db, employeeId);
+  if (!employee || !stay) throw payslipRefusals.notFound();
   return {
-    employee: { startedOn: employee.started_on, leftOn: employee.left_on },
+    employee: stay,
     staff: await staffOf(db, employee.business_id),
     rows: await rowsOf(db, [employeeId, employee.business_id, agreementId]),
     scales: await scalesOf(db),

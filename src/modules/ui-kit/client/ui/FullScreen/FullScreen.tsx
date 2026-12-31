@@ -1,13 +1,14 @@
 // RF-GE-18: a document over the whole window, in the browser's full screen if there is one: its pages one under the other, as wide as fits.
 // Esc, «Cerrar», the phone's back or another double click close it. The one piece for it: each screen gives its pages.
-import { type ComponentChildren, createPortal, type JSX, type RefObject } from "preact";
-import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { type ComponentChildren, createPortal, type JSX } from "preact";
+import { useLayoutEffect, useRef } from "preact/hooks";
 import { Button } from "../Button/Button";
 import { useLayer } from "../useLayer/useLayer";
 import { useViewport } from "../useViewport/useViewport";
 import { backCloses } from "./backCloses";
 import { fillScreen } from "./fillScreen";
 import { type PinchBoxes, usePinch } from "./usePinch";
+import { useCursor } from "./useCursor";
 import { useDoubleTap } from "./useDoubleTap";
 import { useSeenWidth } from "./useSeenWidth";
 import styles from "./FullScreen.module.css";
@@ -36,15 +37,6 @@ const useWholeScreen = (onClose: () => void): void => {
   }, []);
 };
 
-// The cursor on the document, so the arrows and Page Down move it, and back where it was on closing.
-const useCursor = (box: RefObject<HTMLElement | null>): void => {
-  const [previous] = useState(() => document.activeElement as HTMLElement | null);
-  useLayoutEffect(() => {
-    box.current?.focus();
-    return () => previous?.focus({ preventScroll: true });
-  }, []);
-};
-
 // With the cursor on it the arrows scroll the document: nobody else takes them, to walk the buttons.
 const keepArrows = (event: KeyboardEvent): void => {
   if (event.key.startsWith("Arrow")) event.stopPropagation();
@@ -70,6 +62,7 @@ export const FullScreen = (props: FullScreenProps): JSX.Element => {
   useLayer(onClose, { isClosedByGate: true });
   useLayoutEffect(() => backCloses(onClose), []);
   useWholeScreen(onClose);
+  // On the document: the arrows and Page Down move it.
   useCursor(boxes.box);
   usePinch(boxes);
   const close = useDoubleTap(onClose);

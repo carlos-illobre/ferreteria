@@ -1,5 +1,6 @@
 // The parameters of Administración and who may sign in (CU-02, RF-CF-02..04, RF-US-01).
 import type { InferOutput } from "valibot";
+import type { PermissionId } from "@modules/access/shared/types";
 import type { PermissionNotice } from "../notices/types";
 import type { ExampleGroup } from "../reading/types";
 import type { RoleChoice } from "../roles/types";
@@ -40,6 +41,8 @@ export interface ParamGroup {
   name: string;
   // Under its name, in one line.
   desc: string;
+  // What changes them: «Parámetros del negocio» or «Parámetros del sistema» (permisos.md).
+  permission: PermissionId;
   blocks: ParamBlock[];
 }
 
@@ -51,6 +54,8 @@ export interface AuthorizedUser {
   isYou?: boolean;
   // RF-US-18: the ids of the person's roles, when the server sends them (CU-19).
   roles?: string[];
+  // RF-US-20: it has a fixed role or manages people or roles: only a SuperAdministrador takes its access away.
+  isGuarded?: boolean;
 }
 
 // The id of a parameter of the catalogue (RF-CF-04).
@@ -62,8 +67,8 @@ export type ParamValues = Record<ParamId, number>;
 // GET /api/admin/admin: what Administración shows; the groups themselves are in paramGroups.ts.
 export interface AdminData {
   // The values in use, in each parameter's unit: the changed ones and the catalogue's initial values. Left out for
-  // whoever may not change them (ADR-0047 §3): Parámetros then has nothing of them.
-  values?: ParamValues;
+  // whoever may not change them (ADR-0047 §3), one by one: Parámetros then has nothing of them.
+  values?: Partial<ParamValues>;
   // RF-CF-04: the shop's hours, Monday first; left out with the values.
   shopHours?: ShopHours;
   // RF-RE-03: the categories of fixed costs, in their order; left out with the values.

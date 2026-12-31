@@ -1,4 +1,4 @@
-// Changing a fixed role (RF-US-17, ADR-0047 §2): the exclusive-only one changes for nobody; the other keeps its
+// Changing a fixed role (RF-US-17, ADR-0047 §2): the one fixed in code changes for nobody; the other keeps its
 // name and description and changes its permissions only with its edit permission.
 import { describe, expect, it } from "vitest";
 import type { RoleDraft } from "../shared/roleSchemas";
@@ -18,7 +18,7 @@ const draft = (change: Partial<RoleDraft>): RoleDraft => ({
 });
 
 describe("authorizeRoleChange", () => {
-  it("RF-US-17: the exclusive-only fixed role changes for nobody", async () => {
+  it("RF-US-17: the fixed role whose permissions are the code's changes for nobody", async () => {
     const db = await accessTestDb();
     const everything = actor("u1", ["roles.manage", "fixed.editBoss"]);
     expect(
@@ -41,11 +41,10 @@ describe("authorizeRoleChange", () => {
       code: "no_permission",
       permission: "fixed.editBoss",
     });
-    // Only the owner holds fixed.editBoss, and with it, every exclusive permission (SRV-2: not limited).
+    // Only the owner holds fixed.editBoss, and with it, all a boss has, giving roles included.
     const editor = actor("u1", [
       "fixed.giveOwner",
       "fixed.giveBoss",
-      "fixed.rolesOfBoss",
       "fixed.editBoss",
       "fixed.removeAccount",
     ]);
@@ -75,19 +74,38 @@ describe("authorizeRoleChange", () => {
       code: "exclusive_permission",
     });
   });
-  it("SRV-2 ADR-0047 §2: a role one holds changes, but gains only what one holds", async () => {
+  it("SRV-2 ADR-0047 §2: a role one holds changes, but gains only what one holds, without «people.roles» and «people.rolesSelf»", async () => {
     const db = await accessTestDb();
-    await addTestRole(db, "mine", ["roles.manage"]);
+    await addTestRole(db, "mine", ["notes.view"]);
     await giveDirect(db, "u1", ["mine"]);
-    const more = draft({ id: "mine", version: 1, permissions: ["roles.manage", "notes.view"] });
+    const more = draft({ id: "mine", version: 1, permissions: ["notes.view", "notes.edit"] });
     expect(await refusal(inWrite(db, manager, (w) => saveRole(w, more, stamp)))).toMatchObject({
       status: 403,
       code: "not_own_permission",
-      permission: "notes.view",
+      permission: "notes.edit",
     });
-    const holder = actor("u1", ["roles.manage", "notes.view"]);
+    const holder = actor("u1", ["roles.manage", "notes.edit"]);
     await expect(inWrite(db, holder, (w) => saveRole(w, more, stamp))).resolves.toMatchObject({
       userIds: ["u1"],
     });
+  });
+
+  it("RF-US-17: one with a guarded permission, had or added, also asks for editing the boss", async () => {
+    const db = await accessTestDb();
+    await addTestRole(db, "accounts", ["people.roles"]);
+    const strong = actor("u1", ["roles.manage", "people.roles", "people.rolesSelf"]);
+    for (const change of [
+      { id: "accounts", version: 1, permissions: [] },
+      { permissions: ["people.roles"] },
+    ]) {
+      const saving = (who = strong): Promise<unknown> =>
+        inWrite(db, who, (w) => saveRole(w, draft({ name: "Cuentas", ...change }), stamp));
+      expect(await refusal(saving())).toMatchObject({ code: "no_permission", permission: "fixed.editBoss" });
+      await expect(
+        saving(actor("u1", ["roles.manage", "people.roles", "fixed.editBoss"])),
+      ).resolves.toBeDefined();
+      await db.deleteFrom("role_permission").where("role_id", "=", "r-new").execute();
+      await db.updateTable("role").set({ name_key: "otra" }).where("id", "=", "accounts").execute();
+    }
   });
 });

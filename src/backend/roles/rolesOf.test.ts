@@ -5,6 +5,8 @@ import { holdOnly } from "@backend/app/permissionFixtures";
 import { testApp } from "@backend/app/testApp";
 import { commonIds } from "@backend/db/seed/commonIds";
 import { accessSetup } from "@backend/app/access";
+import { administratorPermissions } from "@shared/roles/factoryRoles";
+import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { fixedRoleTexts } from "@shared/roles/fixedRoleTexts";
 import { roleLimits } from "@shared/roles/roleLimits";
 import { securityLimits } from "@shared/security/securityLimits";
@@ -23,33 +25,20 @@ describe("GET /api/roles/roles", () => {
     expect(roles.map(({ name, people, fixed }) => [name, people, fixed])).toEqual([
       ["SuperAdministrador", 1, "superAdmin"],
       ["Administrador", 1, "admin"],
+      ["Contador", 0, undefined],
+      ["Encargado", 0, undefined],
+      ["Gerente", 0, undefined],
       ["Mostrador", 0, undefined],
+      ["RRHH", 0, undefined],
       ["Todo el negocio", 2, undefined],
     ]);
     expect(roles[0]).toMatchObject({ description: fixedRoleTexts.superAdmin, version: 1 });
-    expect(roles[0]?.permissions).toEqual([
-      "anomalies.security",
-      "fixed.rolesOfAdmin",
-      "fixed.giveAdmin",
-      "fixed.giveSuperAdmin",
-      "fixed.removeAccount",
-      "backups.manage",
-      "secrets.manage",
-      "fixed.editAdmin",
-      "audit.manage",
-    ]);
+    // Everything an Administrador comes with, and what is only its.
+    expect(new Set(roles[0]?.permissions)).toEqual(
+      new Set([...administratorPermissions, ...permissionCatalog.exclusive]),
+    );
     expect(roles[1]?.description).toBe(fixedRoleTexts.admin);
-    expect(roles[2]).toMatchObject({ description: "", permissions: ["sell.charge", "products.view"] });
-  });
-
-  it("ADR-0047 §2: a common role someone with Administrador holds is marked; the fixed ones never", async () => {
-    const roles = await listedRoles(await testApp());
-    expect(roles.map(({ name, isHeldByAdmin }) => [name, isHeldByAdmin])).toEqual([
-      ["SuperAdministrador", undefined],
-      ["Administrador", undefined],
-      ["Mostrador", undefined],
-      ["Todo el negocio", true],
-    ]);
+    expect(roles[5]).toMatchObject({ description: "", permissions: ["sell.charge", "products.view"] });
   });
 
   it("ADR-0047 §3: with only «Roles» the screen opens", async () => {

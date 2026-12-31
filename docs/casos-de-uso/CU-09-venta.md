@@ -10,7 +10,8 @@
 2. El sistema muestra el precio sugerido y la fórmula (CU-07); el vendedor elige el % de ganancia.
    El total de la venta se redondea hacia arriba al final (RF-PR-06).
 3. Repite por cada producto.
-4. Si quiere, indica el cliente (opcional, RF-VE-03). Elige **un** medio de pago (cuenta corriente,
+4. Si quiere, indica el cliente (opcional, RF-VE-03); si no está cargado y tiene «Cambiar clientes», toca «Nuevo cliente», lo
+   carga ahí mismo y queda elegido, sin salir de la venta. Elige **un** medio de pago (cuenta corriente,
    solo con un cliente que puede llevar a cuenta). La factura viene elegida (B; A si el cliente es responsable inscripto
    con CUIT, RF-VE-03) y se puede cambiar.
 5. Toca «Cobrar», revisa la ventana «¿Cobrar $ 95.000?» y confirma (RF-VE-15): se registra la venta, se descuenta el stock (CU-08) y se guardan % y precios para la próxima vez.

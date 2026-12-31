@@ -8,7 +8,7 @@ import type { DaySale, PaidPart } from "@shared/sales/types";
 import * as api from "./api";
 import { createSales } from "./createSales";
 import { methodPlace } from "./methodPlace";
-import type { BackWanted } from "./saleBackActions";
+import type { VoidWanted } from "./saleBackActions";
 import { saleFilters } from "./saleFilters";
 import { saleReasons } from "./saleReasons";
 import { failures, inScreen, loaded, resetEachTest, sent } from "./salesTestStore";
@@ -19,9 +19,10 @@ resetEachTest();
 
 const saleOf = (sales: DaySale[], id: string): DaySale => sales.find((sale) => sale.id === id) as DaySale;
 
-const wantedOf = (sale: DaySale, reason = "x", money: PaidPart[] = []): BackWanted => ({
+const wantedOf = (sale: DaySale, reason = "x", money: PaidPart[] = []): VoidWanted => ({
   ...{ sale, reason, money },
-  picked: { reason: "Se cobró mal", other: "", back: sale.items.map(() => 1) },
+  picked: { reason: "Se cobró mal", other: "", back: sale.items.map(() => 1), isMoneyBack: "" },
+  isMoneyBack: null,
 });
 
 describe("the day", () => {
@@ -88,7 +89,7 @@ describe("voiding a sale (RF-VE-08)", () => {
     vi.mocked(api.saveVoid).mockResolvedValueOnce({ ...sale, voidNote: "Anulada a las 19:06. Motivo: «x»." });
     await sent();
     expect(api.saveVoid).toHaveBeenCalledExactlyOnceWith(
-      { saleId: "v6", reason: "se cobró mal", moneyBack: [] },
+      { saleId: "v6", reason: "se cobró mal", moneyBack: [], isMoneyBack: null },
       expect.any(String),
     );
     expect(saleOf(store.day.value.sales, "v6").voidNote).toBe("Anulada a las 19:06. Motivo: «x».");

@@ -18,6 +18,17 @@ export interface InvoiceCost {
   now: Date;
 }
 
+// The one it takes the place of is still the cost of what was sold with it (listAt).
+const keepReplaced = async (trx: Transaction<Database>, productId: string): Promise<void> => {
+  const columns = ["product_id", "cost_e4", "list_price_e4", "created_at", "day"] as const;
+  await trx
+    .insertInto("invoice_cost_change")
+    .columns([...columns])
+    .expression(trx.selectFrom("invoice_cost").select(columns).where("product_id", "=", productId))
+    .onConflict((conflict) => conflict.doNothing())
+    .execute();
+};
+
 export const keepInvoicePrice = async (trx: Transaction<Database>, cost: InvoiceCost): Promise<number> => {
   // Read, then write (ADR-0022 §5): the list price the cost is kept against.
   const product = await forUpdate(
@@ -34,6 +45,7 @@ export const keepInvoicePrice = async (trx: Transaction<Database>, cost: Invoice
     created_at: cost.now.toISOString(),
     day: businessDay(cost.now),
   };
+  await keepReplaced(trx, cost.productId);
   await trx
     .insertInto("invoice_cost")
     .values({ product_id: cost.productId, ...row })

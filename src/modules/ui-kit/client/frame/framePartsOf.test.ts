@@ -6,10 +6,10 @@ import { framePartsOf } from "./framePartsOf";
 
 const drawnBy = (Piece: ComponentType): unknown => (Piece as () => unknown)();
 
-const rowsOf = (open: Set<string>, screenId: string): string[][] =>
+const tabsOf = (open: Set<string>, screenId: string): string[] =>
   framePartsOf(testSetup(open))
     .openTabs(screenId)
-    .map((row) => row.map(({ id }) => id));
+    .map(({ id }) => id);
 
 describe("framePartsOf", () => {
   it("RF-US-24: the menu and the tabs follow what may be opened at each moment", () => {
@@ -19,30 +19,21 @@ describe("framePartsOf", () => {
     expect(parts.openTabs("books")).toEqual([]);
     open.add("home").add("loans");
     expect(parts.sections().map(({ id }) => id)).toEqual(["home", "shelves"]);
-    expect(parts.openTabs("books").map((row) => row.map(({ id }) => id))).toEqual([["books", "loans"]]);
+    expect(parts.openTabs("books").map(({ id }) => id)).toEqual(["books", "loans"]);
   });
 
   it("RF-US-22: a screen that may not be opened keeps its section, with the tabs that may", () => {
     const open = new Set(["members", "holidays"]);
     expect(framePartsOf(testSetup(open)).sectionOf("shifts")?.name).toBe("Personas");
-    expect(rowsOf(open, "shifts")).toEqual([["members", "staff"]]);
+    expect(tabsOf(open, "shifts")).toEqual(["members", "holidays"]);
   });
 
-  it("RF-US-22: a tab with tabs of its own shows them in a second row, only inside it", () => {
-    const open = new Set(["members", "staff", "holidays"]);
-    expect(rowsOf(open, "shifts")).toEqual([
-      ["members", "staff"],
-      ["shifts", "holidays"],
-    ]);
-    expect(rowsOf(open, "members")).toEqual([["members", "staff"]]);
-  });
-
-  it("RF-US-22: whoever may open only that tab sees only its row", () => {
-    expect(rowsOf(new Set(["staff", "holidays"]), "holidays")).toEqual([["shifts", "holidays"]]);
+  it("RF-US-22: whoever may open only one tab sees no row of them", () => {
+    expect(tabsOf(new Set(["holidays"]), "holidays")).toEqual([]);
   });
 
   it("ADR-0009: a section without tabs, or no section, has none", () => {
-    expect([rowsOf(new Set(["home"]), "home"), rowsOf(new Set(["home"]), "no-such-screen")]).toEqual([
+    expect([tabsOf(new Set(["home"]), "home"), tabsOf(new Set(["home"]), "no-such-screen")]).toEqual([
       [],
       [],
     ]);

@@ -30,6 +30,9 @@ producto **cuando se vendió**. Supuestos (RNF-20): `sales.perDay` = 50, `sales.
    (`src/backend/app/yearSpeed.test.ts`) cuida cuánto trabajan con dos años de ventas cargados.
 2. **Costo al vender:** cada línea de venta guarda el costo unitario del producto en ese momento (entero,
    ADR-0023), con el descuento habitual del proveedor (RF-PR-14); el margen bruto suma esas líneas, nunca el costo actual.
+   Una venta escrita después de su día (del cuaderno, sin internet) lleva el de ese momento (`src/backend/app/listAt.ts`): la lista, si
+   incluía IVA, la alícuota y el descuento de entonces: el último pedido mandado o el precio de la factura que regía (los reemplazados se guardan
+   en `invoice_cost_change`). Con ese mismo costo se mira si se vendió bajo el costo (RF-AN-03).
 3. Índices por fecha en ventas, pagos, cobros, compras y costos fijos. Los días se cortan en hora de
    Argentina (ADR-0023).
 4. Los gráficos los dibuja el cliente en SVG, como la pantalla aprobada; sin librería.

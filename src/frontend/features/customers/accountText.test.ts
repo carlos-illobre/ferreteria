@@ -1,7 +1,7 @@
 // Cases of what Cliente writes of an account (CU-14, RF-CC-01, RF-CC-02, RF-CC-03, RF-VE-03).
 import { describe, expect, it } from "vitest";
 import type { AccountLine, AccountProduct, CustomerAccount } from "@shared/customers/types";
-import { customerAccounts } from "./mocks/customerAccounts";
+import { customerAccounts } from "@domain/mocks/customerAccounts";
 import {
   debtNote,
   fieldsOf,

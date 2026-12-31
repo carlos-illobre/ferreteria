@@ -16,6 +16,8 @@ export interface DecisionButtonsProps {
   isBusy?: boolean;
   // Why the main one can do nothing yet; the other way stays available (an anomaly's «Ver el pedido» while no comment is written).
   offWhy?: string | null;
+  // Why the other one can do nothing: it asks for something the person lacks.
+  otherOffWhy?: string | null;
   // The data-shortcut of each; isMainAsked: the main one only gets the cursor (data-shortcut-ask).
   mainShortcut?: string;
   otherShortcut?: string;
@@ -44,6 +46,7 @@ export const DecisionButtons = (props: DecisionButtonsProps): JSX.Element => (
         variant="plain"
         size={props.isWide ? "md" : "sm"}
         isBlock={Boolean(props.isWide)}
+        offWhy={props.otherOffWhy}
         data-shortcut={props.otherShortcut}
         onClick={props.onOther}
       >

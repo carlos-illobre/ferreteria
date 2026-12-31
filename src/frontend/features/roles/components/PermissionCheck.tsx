@@ -1,4 +1,4 @@
-// CU-19 RF-US-15 RF-US-16 (ADR-0047 §2: nobody gives more than they have)
+// CU-19 RF-US-15 RF-US-16 RF-US-32
 import type { JSX } from "preact";
 import { Check } from "@modules/ui-kit/client/ui/index";
 import type { PermissionDeclaration } from "@modules/access/shared/types";
@@ -9,8 +9,8 @@ export interface PermissionCheckProps {
   isChecked: boolean;
   // The marked permissions that need this one: it stays marked while they are (RF-US-16).
   neededBy: PermissionDeclaration[];
-  // The one signed in does not hold it and the role does not have it yet: it cannot be marked (canGive).
-  isOutOfReach: boolean;
+  // Why the one signed in may not add it (addingLock), when this role does not have it yet: it cannot be marked.
+  outOfReach: string | null;
   onChange: (isOn: boolean) => void;
 }
 
@@ -19,11 +19,8 @@ const names = (needing: PermissionDeclaration[]): string => {
   return quoted.length > 1 ? `${quoted.slice(0, -1).join(", ")} y ${quoted.at(-1) ?? ""}` : (quoted[0] ?? "");
 };
 
-const outOfReachNote = ({ isReserved }: PermissionDeclaration): string =>
-  isReserved ? "Solo lo puede dar el SuperAdministrador" : "No lo tenés, así que no podés darlo";
-
-const lockNoteOf = ({ permission, neededBy, isOutOfReach }: PermissionCheckProps): string | null => {
-  if (isOutOfReach) return outOfReachNote(permission);
+const lockNoteOf = ({ neededBy, outOfReach }: PermissionCheckProps): string | null => {
+  if (outOfReach) return outOfReach;
   if (!neededBy.length) return null;
   return `${neededBy.length > 1 ? "Lo necesitan" : "Lo necesita"} ${names(neededBy)}`;
 };

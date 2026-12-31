@@ -12,9 +12,11 @@ describe("deleteRole", () => {
     await addTestRole(db, "cash", ["notes.view"]);
     await giveDirect(db, "u2", ["cash", "boss"]);
     await giveDirect(db, "u3", ["cash"]);
-    // A boss holds it: deleting it also asks for fixed.rolesOfBoss (ADR-0047 §2).
-    const managerOfBoss = actor("u1", ["roles.manage", "fixed.rolesOfBoss"]);
-    expect(await inWrite(db, managerOfBoss, (w) => deleteRole(w, { id: "cash", version: 1 }))).toEqual({
+    expect(
+      await inWrite(db, manager, (w) =>
+        deleteRole(w, { id: "cash", version: 1, people: 2, holders: ["u3", "u2"] }),
+      ),
+    ).toEqual({
       userIds: ["u2", "u3"],
     });
     expect(await db.selectFrom("role").select("id").where("id", "=", "cash").execute()).toEqual([]);
@@ -32,7 +34,9 @@ describe("deleteRole", () => {
     await addTestRole(db, "cash", ["notes.view"]);
     await giveDirect(db, "u2", ["cash"]);
     expect(
-      await refusal(inWrite(db, manager, (w) => deleteRole(w, { id: "cash", version: 0 }))),
+      await refusal(
+        inWrite(db, manager, (w) => deleteRole(w, { id: "cash", version: 0, people: 1, holders: null })),
+      ),
     ).toMatchObject({
       status: 409,
       code: "role_changed",
@@ -40,10 +44,36 @@ describe("deleteRole", () => {
     expect([...(await permissionsOf(db, "u2", testSetup()))]).toEqual(["notes.view"]);
   });
 
+  it("RF-US-25 RF-US-27: somebody got it after the screen said who loses it: refused, and nobody loses it", async () => {
+    const db = await accessTestDb();
+    await addTestRole(db, "cash", ["notes.view"]);
+    await giveDirect(db, "u2", ["cash"]);
+    const seen = (people: number): Promise<unknown> =>
+      inWrite(db, manager, (w) => deleteRole(w, { id: "cash", version: 1, people, holders: null }));
+    expect(await refusal(seen(0))).toMatchObject({ status: 409, code: "role_changed" });
+    expect([...(await permissionsOf(db, "u2", testSetup()))]).toEqual(["notes.view"]);
+    expect(await seen(1)).toEqual({ userIds: ["u2"] });
+  });
+
+  it("RF-US-25: as many as it said, but another person: refused too", async () => {
+    const db = await accessTestDb();
+    await addTestRole(db, "cash", ["notes.view"]);
+    await giveDirect(db, "u2", ["cash"]);
+    const seen = (holders: string[]): Promise<unknown> =>
+      inWrite(db, manager, (w) => deleteRole(w, { id: "cash", version: 1, people: 1, holders }));
+    for (const holders of [["u3"], ["u2", "u3"], []])
+      expect(await refusal(seen(holders))).toMatchObject({ status: 409, code: "role_changed" });
+    expect(await seen(["u2"])).toEqual({ userIds: ["u2"] });
+  });
+
   it("RF-US-17: a fixed role is never deleted", async () => {
     const db = await accessTestDb();
     for (const id of ["owner", "boss"])
-      expect(await refusal(inWrite(db, manager, (w) => deleteRole(w, { id, version: 1 })))).toMatchObject({
+      expect(
+        await refusal(
+          inWrite(db, manager, (w) => deleteRole(w, { id, version: 1, people: 0, holders: null })),
+        ),
+      ).toMatchObject({
         status: 409,
         code: "role_fixed",
       });
@@ -53,10 +83,16 @@ describe("deleteRole", () => {
     const db = await accessTestDb();
     await addTestRole(db, "cash", []);
     expect(
-      await refusal(inWrite(db, actor("u1", []), (w) => deleteRole(w, { id: "cash", version: 1 }))),
+      await refusal(
+        inWrite(db, actor("u1", []), (w) =>
+          deleteRole(w, { id: "cash", version: 1, people: 0, holders: null }),
+        ),
+      ),
     ).toMatchObject({ status: 403, code: "no_permission", permission: "roles.manage" });
     expect(
-      await refusal(inWrite(db, manager, (w) => deleteRole(w, { id: "gone", version: 1 }))),
+      await refusal(
+        inWrite(db, manager, (w) => deleteRole(w, { id: "gone", version: 1, people: 0, holders: null })),
+      ),
     ).toMatchObject({
       status: 404,
       code: "role_not_found",
@@ -69,7 +105,11 @@ describe("deleteRole", () => {
     const stale = { db, setup: testSetup(), actor: manager };
     expect(
       await refusal(
-        db.transaction().execute((trx) => deleteRole({ ...stale, db: trx }, { id: "cash", version: 1 })),
+        db
+          .transaction()
+          .execute((trx) =>
+            deleteRole({ ...stale, db: trx }, { id: "cash", version: 1, people: 0, holders: null }),
+          ),
       ),
     ).toMatchObject({ status: 403, code: "no_permission", permission: "roles.manage" });
   });

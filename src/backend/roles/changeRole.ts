@@ -15,7 +15,7 @@ import { rolesOf } from "./rolesOf";
 export const changeRole = async (c: Context<AppEnv>, draft: RoleEdit): Promise<{ role: Role }> => {
   const { db, clock, session, permissions } = c.var;
   const now = clock();
-  const actor = { userId: session.userId, permissions };
+  const actor = { userId: session.userId, permissions, isConfirmed: session.isConfirmed };
   const before = await rolePermissions(db, accessSetup, draft.id ?? "");
   const saved = await db.transaction().execute((trx) =>
     saveRole({ db: trx, setup: accessSetup, actor }, draft, {

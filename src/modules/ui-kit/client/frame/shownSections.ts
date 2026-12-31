@@ -8,5 +8,5 @@ export const shownSections = <T extends object>(
 ): MenuSection<T>[] =>
   menu
     .filter(({ isUnlisted }) => !isUnlisted)
-    .map((section) => shownEntry<T, MenuSection<T>>(section, canOpen))
+    .map((section) => shownEntry(section, canOpen))
     .filter((section) => section !== null);

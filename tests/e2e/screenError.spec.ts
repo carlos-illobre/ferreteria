@@ -1,5 +1,5 @@
 // CU-03 RF-AN-05 RF-AN-07 (ADR-0052 §5): an uncaught error of someone's screen reaches Anomalías by itself, on the real
-// backend: the person sees nothing; whoever holds «Errores de la aplicación» sees it with the screen's name, how many
+// backend: the person sees nothing; whoever holds «Anomalías administrativas» sees it with the screen's name, how many
 // times and where in the code, never what the person had there. On the computer and on the phone.
 import { expect, test, type Page, type Response } from "@playwright/test";
 import { e2eBarePhoneToken, e2ePhoneToken, e2eToken } from "./e2eSession";

@@ -32,18 +32,17 @@ const review = async (app: TestApp, id: string): Promise<[number, string | undef
 const openCount = async (app: TestApp): Promise<unknown> => (await app.request("/api/anomalies/open")).json();
 
 describe("RF-AN-04: the anomalies of the copies", () => {
-  it("RF-AN-04: the SuperAdministrador sees them and not the business's; reviewing asks to confirm", async () => {
-    const { app, copies } = await world();
+  it("RF-AN-04: the SuperAdministrador sees them; reviewing asks to confirm, not the business's", async () => {
+    const { app, copies, business } = await world();
     await holdOnlySuperAdmin(app);
-    expect((await shownAnomalies(app)).map(({ id, reviewMode }) => [id, reviewMode])).toEqual([
-      [copies, "confirm"],
-    ]);
-    expect(await openCount(app)).toEqual({ open: 1 });
+    const modes = (await shownAnomalies(app)).map(({ id, reviewMode }) => [id, reviewMode]);
+    expect(Object.fromEntries(modes)).toEqual({ [copies]: "confirm", [business]: undefined });
+    expect(await openCount(app)).toEqual({ open: 2 });
     expect(await review(app, copies)).toEqual([403, "confirm_needed"]);
-    expect((await shownAnomalies(app))[0]?.review).toBeNull();
+    expect((await shownAnomalies(app)).find(({ id }) => id === copies)?.review).toBeNull();
     await confirmedNow(app);
     expect(await review(app, copies)).toEqual([200, undefined]);
-    expect(await openCount(app)).toEqual({ open: 0 });
+    expect(await openCount(app)).toEqual({ open: 1 });
   });
 
   it("RF-AN-04: with every other permission of Anomalías, neither the list, the count nor a review knows of them", async () => {

@@ -1,5 +1,5 @@
 // CU-26, RF-AN-03, RF-AN-04: the anomaly of the salary receipts: one approved that nobody issued once the days to pay are over. Seen and
-// reviewed with «Recibos de sueldo», never with «Ver anomalías»; it stores only the month: neither whose it is nor an amount. How Anomalías
+// reviewed with «Recibos de sueldo», never with «Anomalías del negocio»; it stores only the month: neither whose it is nor an amount. How Anomalías
 // draws it: backend/anomalies/payslipLooks.ts.
 import * as v from "valibot";
 import { declareKind } from "@modules/anomalies/shared/declareKind";

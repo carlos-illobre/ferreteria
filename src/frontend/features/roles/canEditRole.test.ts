@@ -32,15 +32,15 @@ describe("the roles one may change", () => {
     expect(canEditRole(null)).toBe(false);
   });
 
-  it("RF-US-17: nobody changes the SuperAdministrador", () => {
-    expect(canEditRole(role("superAdmin"))).toBe(false);
+  it("RF-US-17: one that manages people or roles asks for both", () => {
+    const guarded = { ...role(), permissions: ["users.roles"] };
+    myPermissions.value = new Set(["roles.manage"]);
+    expect(canEditRole(guarded)).toBe(false);
+    myPermissions.value = new Set(["roles.manage", "fixed.editAdmin"]);
+    expect(canEditRole(guarded)).toBe(true);
   });
 
-  it("ADR-0047 §2: a common role someone with Administrador has asks also for «Roles de un Administrador»", () => {
-    const ofAdmin = { ...role(), isHeldByAdmin: true as const };
-    myPermissions.value = new Set(["roles.manage"]);
-    expect(canEditRole(ofAdmin)).toBe(false);
-    myPermissions.value = new Set(["roles.manage", "fixed.rolesOfAdmin"]);
-    expect(canEditRole(ofAdmin)).toBe(true);
+  it("RF-US-17: nobody changes the SuperAdministrador", () => {
+    expect(canEditRole(role("superAdmin"))).toBe(false);
   });
 });

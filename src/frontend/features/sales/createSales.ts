@@ -12,6 +12,8 @@ export interface Picked {
   reason: string;
   other: string;
   back: number[];
+  // Whether its money was given back (asksMoneyBack), as the row answers it; "": nobody said.
+  isMoneyBack: string;
   // Its notice goes away once the window is seen.
   onSeen: () => void;
 }

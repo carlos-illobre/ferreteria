@@ -20,7 +20,7 @@ export const TakeRoleDialog = (): JSX.Element | null => {
       onConfirm={store.confirmTake}
     >
       <b>{user.email}</b> deja de tener el rol <b>{role.name}</b>.{" "}
-      {lossText(lostPermissions(store, user, role), isYou)} {confirmNoteOf(user, [role.id])}
+      {lossText(lostPermissions(store, user, role), isYou)} {confirmNoteOf(user, [{ role, isGiven: false }])}
     </ConfirmDialog>
   );
 };

@@ -1,7 +1,7 @@
 // The catalogue of permissions (RF-US-15, RF-US-16, RF-US-17, ADR-0047 §1): groups, the closure of needs and every
 // way a set of declarations fails to close.
 import { describe, expect, it } from "vitest";
-import { testDeclarations } from "../server/accessFixtures";
+import { testDeclarations } from "../server/testDeclarations";
 import { buildCatalog } from "./buildCatalog";
 import { can, canAny } from "./can";
 import type { PermissionDeclaration } from "./types";
@@ -32,7 +32,6 @@ describe("buildCatalog", () => {
     expect([...buildCatalog(testDeclarations).exclusive]).toEqual([
       "fixed.giveOwner",
       "fixed.giveBoss",
-      "fixed.rolesOfBoss",
       "fixed.editBoss",
       "fixed.removeAccount",
     ]);
@@ -41,6 +40,14 @@ describe("buildCatalog", () => {
   it("RF-US-29: the permissions that ask to confirm who acts are known apart", () => {
     const catalog = buildCatalog([plain("a"), { ...plain("b"), confirm: true }]);
     expect([...catalog.confirm]).toEqual(["b"]);
+  });
+
+  it("RF-US-17 RF-US-29: and the ones that guard a role, and whose giving asks for a proof", () => {
+    const catalog = buildCatalog([
+      { ...plain("a"), guarded: true },
+      { ...plain("b"), provenGiving: true },
+    ]);
+    expect([[...catalog.guarded], [...catalog.provenGiving]]).toEqual([["a"], ["b"]]);
   });
 
   it.each([

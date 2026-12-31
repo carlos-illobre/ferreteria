@@ -4,48 +4,52 @@ import type { PermissionDeclaration } from "@modules/access/shared/types";
 
 export const permissions: PermissionDeclaration[] = [
   {
+    id: "params.business",
+    group: "Administración",
+    name: "Parámetros del negocio",
+    explanation:
+      "Cambiar los porcentajes, los recargos, los números de ventas, stock, compras y avisos, las categorías de costos fijos y el horario del local.",
+    needs: [],
+  },
+  {
     id: "params.edit",
     group: "Administración",
-    name: "Parámetros",
-    explanation: "Cambiar los parámetros de todos y las categorías de costos fijos.",
+    name: "Parámetros del sistema",
+    explanation: "Cambiar los parámetros de los procesos y los datos públicos.",
     needs: [],
   },
   {
     id: "users.manage",
     group: "Administración",
     name: "Autorizar correos",
-    explanation: "Agregar correos que pueden entrar y quitar los de quienes no tienen un rol fijo.",
+    explanation:
+      "Agregar correos que pueden entrar y quitar los de quienes no administran personas ni roles.",
     needs: [],
+    guarded: true,
   },
   {
     id: "users.roles",
     group: "Administración",
     name: "Dar roles",
-    explanation: "Dar y quitar los roles que no son fijos a otras personas que no tienen Administrador.",
+    explanation:
+      "Dar y quitar a otras personas cualquier rol, también los que uno no tiene, menos los que administran personas o roles.",
     needs: [],
+    guarded: true,
   },
   {
     id: "users.rolesSelf",
     group: "Administración",
     name: "Darse roles",
-    explanation: "Darse y quitarse a uno mismo los roles que no son fijos.",
+    explanation: "Darse y quitarse a uno mismo cualquier rol menos los que administran personas o roles.",
     needs: [],
-  },
-  {
-    id: "fixed.rolesOfAdmin",
-    group: "Administración",
-    name: "Roles de un Administrador",
-    explanation:
-      "Dar y quitar los roles que no son fijos a otra persona que tiene Administrador, y cambiar o borrar un rol que no es fijo si lo tiene alguien con Administrador.",
-    needs: [],
-    exclusive: true,
-    confirm: true,
+    guarded: true,
   },
   {
     id: "fixed.giveAdmin",
     group: "Administración",
     name: "Dar o quitar Administrador",
-    explanation: "Dar o quitar el rol Administrador a cualquier persona, también a uno mismo.",
+    explanation:
+      "Dar o quitar el rol Administrador, y cualquiera que administre personas o roles, también a uno mismo.",
     needs: [],
     exclusive: true,
     confirm: true,
@@ -64,7 +68,7 @@ export const permissions: PermissionDeclaration[] = [
     group: "Administración",
     name: "Quitar cuentas con rol fijo",
     explanation:
-      "Quitar el correo de alguien que tiene Administrador o SuperAdministrador (nunca el propio).",
+      "Quitar el correo de alguien que tiene Administrador, SuperAdministrador u otro rol que administra personas o roles (nunca el propio).",
     needs: [],
     exclusive: true,
     confirm: true,

@@ -4,6 +4,7 @@ import { hashToken } from "@modules/signin/server/hashToken";
 import { sessionCookie } from "@modules/signin/server/cookies";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { commonIds } from "@backend/db/seed/commonIds";
+import { confirmedNow } from "@backend/app/confirmFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
 
 const longAgo = "1970-01-01T00:00:00.000Z";
@@ -61,7 +62,7 @@ describe("who may sign in", () => {
     const app = await testApp();
     await addOther(app);
     expect(await users(app)).toEqual([
-      { email: "user@example.com", lastSeen: "Nunca entró", roles: mine, isYou: true },
+      { email: "user@example.com", lastSeen: "Nunca entró", roles: mine, isGuarded: true, isYou: true },
       { email: "other@example.com", lastSeen: "Ayer, 17:25", roles: [] },
     ]);
   });
@@ -71,7 +72,7 @@ describe("who may sign in", () => {
     app.setNow("2026-12-16T15:30:00.000Z");
     const response = await app.request("/api/admin/addUser", post("  Nuevo@Example.com "));
     expect(await response.json()).toEqual([
-      { email: "user@example.com", lastSeen: "Nunca entró", roles: mine, isYou: true },
+      { email: "user@example.com", lastSeen: "Nunca entró", roles: mine, isGuarded: true, isYou: true },
       { email: "nuevo@example.com", lastSeen: "Nunca entró", roles: [] },
     ]);
   });
@@ -97,7 +98,7 @@ describe("who may sign in", () => {
     await addOther(app);
     const response = await app.request("/api/admin/removeUser", post("other@example.com"));
     expect(await response.json()).toEqual([
-      { email: "user@example.com", lastSeen: "Nunca entró", roles: mine, isYou: true },
+      { email: "user@example.com", lastSeen: "Nunca entró", roles: mine, isGuarded: true, isYou: true },
     ]);
     const row = await app.db
       .selectFrom("authorized_user")
@@ -112,6 +113,8 @@ describe("who may sign in", () => {
     await addOther(app);
     await holdOnly(app, ["users.manage"], "other");
     expect(await users(app, asOther)).toHaveLength(2);
+    // They manage people: only a SuperAdministrador, who just confirmed who they are, takes their account (RF-US-20).
+    await confirmedNow(app);
     await app.request("/api/admin/removeUser", post("other@example.com"));
     const sessions = await app.db
       .selectFrom("session")

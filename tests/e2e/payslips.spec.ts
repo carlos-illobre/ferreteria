@@ -140,15 +140,16 @@ test("RF-RS-47: mostrar los importes en la sección no los muestra en las demás
   await expect(button(page, "Mostrar los importes")).toBeVisible();
 });
 
-test("RF-RS-01 RF-RS-45: se entra desde «Costos», y ahí no está para quien no tiene sus permisos", async ({
+test("RF-RS-01 RF-RS-45: se entra desde «RRHH», que no está para quien no tiene sus permisos", async ({
   page,
 }) => {
   await signedIn(page, "/settings", e2ePayrollToken);
-  await button(page, "Costos").click();
+  await expect(button(page, "Costos")).toHaveCount(0);
+  await button(page, "RRHH").click();
   await expect(page).toHaveURL(/\/payslips$/);
-  // Its own tabs alone: nothing of the fixed costs.
   await expect(page.getByRole("tab")).toHaveText(["Recibos", "Empleados", "Comercio", "Escala"]);
   await signedIn(page, "/settings", e2eToken);
+  await expect(button(page, "RRHH")).toHaveCount(0);
   await button(page, "Costos").click();
   await expect(page).toHaveURL(/\/expenses$/);
   await expect(page.getByRole("tab")).toHaveCount(0);

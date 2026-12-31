@@ -32,6 +32,7 @@ export const tables: Record<keyof Database, true> = {
   fixed_cost: true,
   fixed_cost_category: true,
   invoice_cost: true,
+  invoice_cost_change: true,
   idempotency: true,
   kpi_ai_day: true,
   kpi_catalog: true,
@@ -82,5 +83,6 @@ export const tables: Record<keyof Database, true> = {
   user_offline: true,
   user_preference: true,
   user_role: true,
+  vat_rate_change: true,
   user_shortcut: true,
 };

@@ -16,3 +16,6 @@ export const givenBackText = (parts: Pick<PaidPart, "method" | "amount">[]): str
   });
   return [said.slice(0, -1).join(", "), said.at(-1)].filter(Boolean).join(" y ");
 };
+
+// RF-VE-08: said of a paper sale voided on a later day whose money did not move.
+export const notGivenBack = "No se devolvió la plata.";

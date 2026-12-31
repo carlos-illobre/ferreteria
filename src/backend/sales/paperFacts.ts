@@ -33,12 +33,12 @@ export interface PaperCost {
   discount: number;
 }
 
-// By the product's id: at the list the day ended with.
+// By the product's id: at the list, and the last order, the day ended with.
 const costs = async (db: Db, ids: string[], day: string): Promise<Map<string, PaperCost>> => {
   const found = new Map<string, PaperCost>();
   for (const [id, product] of await sellProducts(db, ids)) {
-    const discount = product.lastOrderDiscount ?? 0;
     const then = { ...product, ...(await listAt(db, product, dayEnd(day))) };
+    const discount = then.lastOrderDiscount ?? 0;
     found.set(id, { cost: priceFromCost(then, null, discount).withVat, discount });
   }
   return found;

@@ -1,7 +1,7 @@
 // RF-RS-12 RF-RS-30 RF-RS-63: since which month what is filled in may change. Of an employee their receipts count; of a business, those of all who work
 // in it; of the agreement, everybody's. The voided ones do not: they keep their own picture, and the one that takes their place may
 // need other data.
-import type { Kysely } from "kysely";
+import type { Kysely, SelectQueryBuilder } from "kysely";
 import type { Month } from "../shared/monthTypes";
 import { agreementId } from "../shared/agreementId";
 import type { PayslipTables } from "./tables";
@@ -16,17 +16,22 @@ export const monthBefore = (month: Month): Month => {
   return at === 1 ? `${year - 1}-12` : `${year}-${String(at - 1).padStart(2, "0")}`;
 };
 
+// The receipts issued of anyone it reaches.
+export const issuedOf = (
+  db: Kysely<PayslipTables>,
+  ownerId: string,
+): SelectQueryBuilder<PayslipTables, "payslip_receipt", object> => {
+  const issued = db.selectFrom("payslip_receipt").where("status", "=", "issued");
+  return ownerId === agreementId
+    ? issued
+    : issued.where((eb) => eb.or([eb("employee_id", "=", ownerId), eb("business_id", "=", ownerId)]));
+};
+
 // The month after the last one issued of anyone it reaches; null when none is.
 export const openFromOf = async (db: Kysely<PayslipTables>, ownerId: string): Promise<Month | null> => {
-  const issued = db
-    .selectFrom("payslip_receipt")
+  const { last } = await issuedOf(db, ownerId)
     .select(({ fn }) => fn.max("month").as("last"))
-    .where("status", "=", "issued");
-  const { last } = await (
-    ownerId === agreementId
-      ? issued
-      : issued.where((eb) => eb.or([eb("employee_id", "=", ownerId), eb("business_id", "=", ownerId)]))
-  ).executeTakeFirstOrThrow();
+    .executeTakeFirstOrThrow();
   return (last as Month | null) && monthAfter(last as Month);
 };
 

@@ -4,8 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { httpFailure } from "@lib/http/httpFailure";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
 import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
+import { toastSettings } from "@modules/ui-kit/client/ui/Toast/toastSettings";
 import { fieldsOf } from "./accountText";
-import { failures, loaded, retried } from "./accountTestStore";
+import { failures, keysOf, loaded, retried } from "./accountTestStore";
 import * as api from "./api";
 
 vi.mock("./mocks/api", { spy: true });
@@ -27,8 +28,8 @@ describe("blocking (RF-CC-06)", () => {
     lastToast()?.onUndo?.();
     expect(store.account.value.customer.isBlocked).toBe(false);
     expect(vi.mocked(api.saveBlocked).mock.calls).toEqual([
-      ["pc", true],
-      ["pc", false],
+      ["pc", true, expect.any(String)],
+      ["pc", false, expect.any(String)],
     ]);
   });
 
@@ -56,6 +57,18 @@ describe("blocking (RF-CC-06)", () => {
     },
   );
 
+  it("K-2: blocked, but the answer was lost: «Reintentar» asks with the same key, and does not block again over somebody's unblock", async () => {
+    const store = await loaded("pc");
+    toastSettings.reachOf = () => "unknown";
+    vi.mocked(api.saveBlocked).mockRejectedValueOnce(httpFailure("offline"));
+    store.toggleBlock();
+    await vi.waitFor(() => expect(lastToast()?.failure).toBeDefined());
+    await retried();
+    toastSettings.reachOf = () => "refused";
+    expect(keysOf(vi.mocked(api.saveBlocked).mock.calls).size).toBe(1);
+    store.toggleBlock();
+  });
+
   it("RF-GE-05: an unblock not saved says so", async () => {
     const store = await loaded("ve");
     vi.mocked(api.saveBlocked).mockRejectedValueOnce(httpFailure("offline"));
@@ -81,7 +94,7 @@ describe("the details (RF-CC-01)", () => {
     await vi.waitFor(() => expect(store.account.value.customer.logoUrl).toBe("/api/files/logo.webp"));
     lastToast()?.onUndo?.();
     expect(store.account.value.customer.name).toBe("Herrería Hermanos Gómez");
-    expect(vi.mocked(api.saveCustomerDetails).mock.calls.at(-1)).toEqual(["hg", before]);
+    expect(vi.mocked(api.saveCustomerDetails).mock.calls.at(-1)).toEqual(["hg", before, expect.any(String)]);
   });
 
   it.each(failures)(

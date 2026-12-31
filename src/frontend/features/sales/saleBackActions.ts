@@ -6,9 +6,9 @@ import { refusedAs } from "@domain/RefusedSave/refusedAs";
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { replaceById } from "@shared/arrays/replaceById";
-import { givenBackText } from "@shared/sales/givenBackText";
+import { givenBackText, notGivenBack } from "@shared/sales/givenBackText";
 import type { DaySale, PaidPart, ReturnSale } from "@shared/sales/types";
-import { getSalesDay, saveReturn, saveVoid } from "./api";
+import { getSalesData, getSalesDay, saveReturn, saveVoid } from "./api";
 import type { Picked, ReasonKind, Sales } from "./createSales";
 
 export interface BackWanted {
@@ -20,8 +20,13 @@ export interface BackWanted {
   picked: Omit<Picked, "onSeen">;
 }
 
+export interface VoidWanted extends BackWanted {
+  // RF-VE-08: whether its money was given back; null, it was not asked.
+  isMoneyBack: boolean | null;
+}
+
 export interface SaleBackActions {
-  voidSale: (wanted: BackWanted) => void;
+  voidSale: (wanted: VoidWanted) => void;
   registerReturn: (wanted: BackWanted, lines: ReturnSale["lines"]) => void;
 }
 
@@ -37,19 +42,30 @@ const putSale = (sales: Sales, saved: DaySale): void => {
   sales.day.value = { ...sales.day.value, sales: replaceById(sales.day.value.sales, saved.id, saved) };
 };
 
-// The day again, with what moved in its cash; if it does not come, what is shown stays.
+// The day again, with what moved in its cash, and which day is today: the screen may be open since the day before; if it does not
+// come, what is shown stays.
 const refreshDay = async (sales: Sales): Promise<void> => {
   const { date } = sales.day.value;
-  const day = await getSalesDay(date).catch(() => null);
-  if (day && sales.day.value.date === date) sales.day.value = day;
+  const fresh = await Promise.all([getSalesDay(date), getSalesData()]).catch(() => null);
+  if (!fresh || sales.day.value.date !== date) return;
+  const [day, data] = fresh;
+  Object.assign(sales.data, { today: data.today, now: data.now });
+  sales.day.value = day;
 };
 
 const whichSale = (sale: DaySale): string =>
   sale.time ? `la venta de las ${sale.time}` : "la venta en papel";
 
+// What the server does not do, and why the window opens again.
+const askedAgain: Record<string, string> = {
+  refund_changed: "cambió lo que hay que devolver",
+  // It was opened the day it was sold, and it is another day (RF-VE-08).
+  money_back_unsaid: "falta decir si se devolvió la plata",
+};
+
 // The notice stays, on any screen, until the window is seen; «Reintentar» works if the amount is again the one said.
-const askAgain = async (sales: Sales, back: Back): Promise<void> => {
-  const hide = noticeRefused({ ...back, because: "cambió lo que hay que devolver" });
+const askAgain = async (sales: Sales, back: Back, because: string): Promise<void> => {
+  const hide = noticeRefused({ ...back, because });
   await refreshDay(sales);
   sales.layer.value = { kind: back.kind, saleId: back.sale.id, picked: { ...back.picked, onSeen: hide } };
 };
@@ -58,9 +74,9 @@ const sendBack = async (sales: Sales, back: Back, key: string): Promise<void> =>
   try {
     putSale(sales, await back.send(key));
   } catch (error) {
-    const refused = refusedAs(error, ["refund_changed"]);
+    const refused = refusedAs(error, Object.keys(askedAgain));
     if (!refused) throw error;
-    void askAgain(sales, back);
+    void askAgain(sales, back, String(askedAgain[String(refused.code)]));
     // Nothing was done: the screen goes back to how it was, without «No se pudo…» twice.
     throw refused;
   }
@@ -69,11 +85,16 @@ const sendBack = async (sales: Sales, back: Back, key: string): Promise<void> =>
 
 const toldOf = (money: PaidPart[]) => money.map(({ method, amount }) => ({ method, amount }));
 
+const saidBack = (money: PaidPart[], isMoneyBack: boolean | null): string => {
+  if (isMoneyBack === false) return ` ${notGivenBack}`;
+  return money.length ? ` Se devolvieron ${givenBackText(money)}.` : "";
+};
+
 // RF-VE-08: everything sold goes back to the stock and the void stays in Actividad. RF-VE-09: voided the day it was sold,
 // its money is not in that cash any more.
-const voidSale = (sales: Sales, wanted: BackWanted): void => {
-  const { sale, reason, money } = wanted;
-  const put = money.length ? ` Se devolvieron ${givenBackText(money)}.` : "";
+const voidSale = (sales: Sales, wanted: VoidWanted): void => {
+  const { sale, reason, money, isMoneyBack } = wanted;
+  const put = saidBack(money, isMoneyBack);
   const { today, now } = sales.data;
   const isToday = sales.day.value.date === today;
   const voidNote = `Anulada ${isToday ? "" : `el ${dayMonth(today)} `}a las ${now}. Motivo: «${reason}».${put}`;
@@ -82,7 +103,8 @@ const voidSale = (sales: Sales, wanted: BackWanted): void => {
     failedText: `No se pudo anular ${whichSale(sale)}`,
     savedText: `Se anuló ${whichSale(sale)}`,
   };
-  const send = (key: string) => saveVoid({ saleId: sale.id, reason, moneyBack: toldOf(money) }, key);
+  const send = (key: string) =>
+    saveVoid({ saleId: sale.id, reason, moneyBack: toldOf(money), isMoneyBack }, key);
   sendWithUndo({
     toast: { text: texts.savedText, isOk: true },
     send: (key) => sendBack(sales, { ...wanted, ...texts, kind: "void", send }, key),

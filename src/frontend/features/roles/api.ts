@@ -35,10 +35,18 @@ export const saveRole = async (edit: RoleEdit, key: string): Promise<RoleSaved> 
   }
 };
 
-// RF-US-25: whoever had it loses it.
-export const deleteRole = async (role: Role, key: string): Promise<RoleSaved> => {
+// RF-US-25: whoever had it loses it: the ones the window named (holders, their emails; null, it only said how many), or the server
+// refuses: somebody else has it now.
+export const deleteRole = async (
+  { role, holders }: { role: Role; holders: string[] | null },
+  key: string,
+): Promise<RoleSaved> => {
   try {
-    await http.post("/api/roles/delete", { id: role.id, version: role.version }, key);
+    await http.post(
+      "/api/roles/delete",
+      { id: role.id, version: role.version, people: role.people, holders },
+      key,
+    );
     return { isChanged: false, role };
   } catch (error) {
     return asItIsNow(role.id, error);

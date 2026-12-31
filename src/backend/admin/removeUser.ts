@@ -50,7 +50,8 @@ export const removeUser = async (c: Context<AppEnv>, { email }: UserEmail): Prom
       throw new AccessError(403, {
         code: "no_permission",
         message: "This needs a permission you do not have.",
-        permission: permissions.has("users.manage") ? "fixed.removeAccount" : "users.manage",
+        // Whoever got here has users.manage: what is lacking is the one for a guarded account.
+        permission: "fixed.removeAccount",
       });
     await endAccess(trx, removed.id, clock());
     return removed.id;

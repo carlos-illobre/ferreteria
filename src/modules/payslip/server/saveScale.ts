@@ -1,6 +1,7 @@
 // RF-RS-20 to RF-RS-22: adds a pay scale, whole and confirmed, over the last one someone saw. The old one stays for its months. Its
 // answer is the new version.
-import { scaleSchema } from "../shared/scaleContent";
+import { agreementId } from "../shared/agreementId";
+import { type ScaleContent, scaleSchema } from "../shared/scaleContent";
 import { checked } from "./checked";
 import { payslipRefusals } from "./payslipRefusals";
 import type { PayslipWrite } from "./payslipWrite";
@@ -12,7 +13,9 @@ export const saveScale = async (
   { openFrom }: OpenMonths,
 ): Promise<number> => {
   const scale = checked(scaleSchema, content);
-  requireOpen(scale.from, openFrom);
+  const rows = await db.selectFrom("payslip_scale").select("content").execute();
+  const written = rows.map((row) => (JSON.parse(row.content) as ScaleContent).from);
+  await requireOpen(db, { ownerId: agreementId, from: scale.from, openFrom, written });
   const last = await db
     .selectFrom("payslip_scale")
     .select(({ fn }) => fn.max("version").as("version"))

@@ -13,14 +13,24 @@ import { requireVersion } from "./requireVersion";
 import type { Saving } from "./saveBusiness";
 import type { PayslipTables } from "./tables";
 
-// Their business is there, and nobody else in it has their CUIL.
+type Stay = Pick<EmployeeData, "startedOn" | "leftOn">;
+
+// Whoever left and is hired again is loaded again, with their own receipts and seniority: the same CUIL twice in a business, never in
+// the same month.
+const areApart = (one: Stay, other: Stay): boolean => {
+  const [first, second] = one.startedOn <= other.startedOn ? [one, other] : [other, one];
+  return first.leftOn !== null && first.leftOn.slice(0, 7) < second.startedOn.slice(0, 7);
+};
+
+// Their business is there, and nobody else who works in it at the same time has their CUIL.
 const requireRoom = async ({ db }: PayslipWrite, id: string, data: EmployeeData): Promise<void> => {
   const { businessId, taxId } = data;
   const business = db.selectFrom("payslip_business").select("id").where("id", "=", businessId);
   if (!(await business.executeTakeFirst())) throw payslipRefusals.notFound();
-  const taken = db.selectFrom("payslip_employee").select("id").where("id", "!=", id);
-  const same = taken.where("business_id", "=", businessId).where("tax_id", "=", taxId);
-  if (await same.executeTakeFirst()) throw payslipRefusals.taxIdTaken();
+  const others = db.selectFrom("payslip_employee").select(["started_on", "left_on"]).where("id", "!=", id);
+  const same = await others.where("business_id", "=", businessId).where("tax_id", "=", taxId).execute();
+  if (!same.every((stay) => areApart({ startedOn: stay.started_on, leftOn: stay.left_on }, data)))
+    throw payslipRefusals.taxIdTaken();
 };
 
 // The day before a month starts: whoever leaves then worked all the months issued.

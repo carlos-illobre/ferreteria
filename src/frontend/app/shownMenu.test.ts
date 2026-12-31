@@ -37,14 +37,14 @@ describe("shownMenu", () => {
     expect(shown()).toEqual(["feedback", "administration:users", "settings"]);
   });
 
-  const parts = ["admin", "shop-hours", "users", "roles", "audit", "secrets"];
+  const parts = ["anomalies", "admin", "shop-hours", "users", "roles", "audit", "secrets"];
 
   it.each([
-    ["params.edit", ["admin", "shop-hours"]],
+    ["params.business", ["admin", "shop-hours"]],
+    ["params.edit", ["admin"]],
     ["users.manage", ["users"]],
     ["users.roles", ["users"]],
     ["users.rolesSelf", ["users"]],
-    ["fixed.rolesOfAdmin", ["users"]],
     ["fixed.giveAdmin", ["users"]],
     ["fixed.giveSuperAdmin", ["users"]],
     ["fixed.removeAccount", ["users"]],
@@ -59,7 +59,7 @@ describe("shownMenu", () => {
   // Exclusive ones, always together in the SuperAdministrador: the copies and how long the activity is kept are in
   // Parámetros.
   it.each([
-    ["backups.manage", ["admin"]],
+    ["backups.manage", ["anomalies", "admin"]],
     ["audit.manage", ["admin", "audit"]],
   ] as const)("RF-US-22: con «%s», Parámetros se abre, y no el Horario ni Usuarios", (one, tabs) => {
     myPermissions.value = new Set([one]);
@@ -75,32 +75,41 @@ describe("shownMenu", () => {
     expect([...parts, "processes", "feedback"].filter(opensAt)).toEqual([screen]);
   });
 
-  it("RF-US-22 RF-CF-27: con «secrets.manage» solo, Administración tiene Claves de servicios sola, y Anomalías avisa de las que vencen", () => {
+  it("RF-US-22 RF-CF-27: con «secrets.manage» solo, Administración tiene Claves de servicios, y Anomalías, que avisa de las que vencen", () => {
     myPermissions.value = new Set(["secrets.manage"]);
-    expect(shown()).toEqual(["anomalies", "administration:secrets", "settings"]);
-    expect([...parts, "processes", "feedback"].filter(opensAt)).toEqual(["secrets"]);
+    expect(shown()).toEqual(["administration:anomalies,secrets", "settings"]);
+    expect([...parts, "processes", "feedback"].filter(opensAt)).toEqual(["anomalies", "secrets"]);
   });
 
-  it("RF-RS-45: el contador, con los permisos de sueldos solos, ve en Costos los recibos y nada de los costos fijos", () => {
+  it("RF-RS-45: el contador, con los permisos de sueldos solos, ve RRHH y nada de los costos fijos", () => {
     myPermissions.value = new Set(["payroll.review"]);
-    expect(shown()).toEqual(["costs:payroll", "settings"]);
+    expect(shown()).toEqual(["hr:payslips,employees,business,pay-scale", "settings"]);
     expect(shownMenu().map(firstScreenOf)[0]).toBe("payslips");
     expect(["expenses", "payslips", "employees", "business", "pay-scale"].filter(opensAt)).toEqual([
       ...["payslips", "employees", "business", "pay-scale"],
     ]);
   });
 
-  it("RF-RS-45: con «Costos fijos» solo, Costos no muestra Recibos de sueldo ni abre sus pantallas", () => {
+  it("RF-RS-45: con «Costos fijos» solo, no hay RRHH ni se abren sus pantallas", () => {
     myPermissions.value = new Set(["expenses.manage"]);
-    expect(shown()).toEqual(["costs:expenses", "settings"]);
+    expect(shown()).toEqual(["expenses", "settings"]);
     expect(["payslips", "employees", "business", "pay-scale"].filter(opensAt)).toEqual([]);
   });
 
-  it("RF-AN-04: Anomalías con cualquier permiso que ve un tipo: el SuperAdministrador, sin «Ver anomalías»", () => {
-    for (const permission of ["anomalies.view", "anomalies.errors", "anomalies.security"]) {
-      myPermissions.value = new Set([permission]);
-      expect(shown()).toEqual(["anomalies", "settings"]);
-    }
+  it.each([...["anomalies.view", "anomalies.errors", "anomalies.security"]])(
+    "RF-AN-04: con «%s» solo, Administración tiene Anomalías sola, sin pestañas de más",
+    (one) => {
+      myPermissions.value = new Set([one]);
+      expect(shown()).toEqual(["administration:anomalies", "settings"]);
+      expect(shownMenu().map(firstScreenOf)[0]).toBe("anomalies");
+    },
+  );
+
+  it("RF-AN-04 RF-RS-45: quien hace los recibos ve RRHH y, en Administración, solo Anomalías (la de los recibos)", () => {
+    myPermissions.value = new Set(["payroll.review", "payroll.manage"]);
+    expect(shown()).toEqual([
+      ...["hr:payslips,employees,business,pay-scale", "administration:anomalies", "settings"],
+    ]);
   });
 
   it("RF-US-23: sin roles queda lo que puede cualquiera: Configuración", () => {

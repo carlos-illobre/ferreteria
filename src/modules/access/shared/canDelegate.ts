@@ -1,18 +1,13 @@
-// Nobody gives more than they have (ADR-0047 §2): whoever holds `held` may add `ids` to a role, or give a role with
-// them (to anyone, also to themselves), only if they hold every one. Whoever holds every exclusive permission (an
-// exclusive-only fixed role) is not limited: they can give themselves every fixed role and change it anyway. A reserved
-// permission is given only by them.
-import type { PermissionCatalog, PermissionId } from "./types";
+// What a role may be given (ADR-0064): what is put in a role reaches whoever has it, also oneself. So a permission one does
+// not hold goes into a role only by whoever may give roles to others and to themselves; anyone else puts only what they
+// hold. An exclusive permission goes into none (checkRolePermissions).
+import type { PermissionId } from "./types";
 
-const holdsAll = (held: ReadonlySet<PermissionId>, ids: Iterable<PermissionId>): boolean =>
-  [...ids].every((id) => held.has(id));
+export interface Delegation {
+  held: ReadonlySet<PermissionId>;
+  // The rules' giveRoles and giveOwnRoles.
+  givers: readonly PermissionId[];
+}
 
-export const canDelegate = (
-  catalog: PermissionCatalog,
-  held: ReadonlySet<PermissionId>,
-  ids: Iterable<PermissionId>,
-): boolean => {
-  if (catalog.exclusive.size > 0 && holdsAll(held, catalog.exclusive)) return true;
-  const given = [...ids];
-  return holdsAll(held, given) && !given.some((id) => catalog.reserved.has(id));
-};
+export const canDelegate = ({ held, givers }: Delegation, ids: readonly PermissionId[]): boolean =>
+  givers.every((id) => held.has(id)) || ids.every((id) => held.has(id));

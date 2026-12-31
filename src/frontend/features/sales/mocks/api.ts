@@ -5,6 +5,7 @@ import { pricingSettings } from "@domain/mocks/pricingSettings";
 import { today } from "@domain/mocks/today";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { weekdayName } from "@modules/es-ar/shared/weekdayName";
+import { notGivenBack } from "@shared/sales/givenBackText";
 import { expectedWith } from "@shared/sales/cashTotals";
 import type {
   AccountPaid,
@@ -61,10 +62,14 @@ export const getAccountPaid: (saleId: string) => Promise<AccountPaid> = async ()
 });
 
 // RF-VE-08: the sale voided at the mock's time.
-export const saveVoid: (body: VoidSale, key: string) => Promise<DaySale> = async ({ saleId, reason }) => ({
+export const saveVoid: (body: VoidSale, key: string) => Promise<DaySale> = async ({
+  saleId,
+  reason,
+  isMoneyBack,
+}) => ({
   ...saleOf(saleId),
   inCash: 0,
-  voidNote: `Anulada a las ${NOW}. Motivo: «${reason}».`,
+  voidNote: `Anulada a las ${NOW}. Motivo: «${reason}».${isMoneyBack === false ? ` ${notGivenBack}` : ""}`,
 });
 
 // RF-VE-08: the products returned leave the customer's quantities.

@@ -5,6 +5,7 @@ import type { BusinessData, EmployeeData } from "./peopleSchemas";
 import type { ScaleContent } from "./scaleContent";
 import type { Reading, SettingState } from "./settingReader";
 import type { SettingId } from "./settings";
+import type { Stay } from "./settledRows";
 
 interface Stored {
   id: string;
@@ -16,7 +17,12 @@ export type StoredBusiness = Stored &
 export type StoredEmployee = Stored & EmployeeData;
 
 // version: the last one written, to write over it; null when nobody wrote any.
-export type SettingView = Reading<unknown> & { setting: SettingId; version: number | null };
+export type SettingView = Reading<unknown> & {
+  setting: SettingId;
+  version: number | null;
+  // Of «Antigüedad desde», when they worked there before (RF-RS-09).
+  earlier?: readonly Stay[];
+};
 // month: the one it is lacked in, and counts from once it is filled in.
 export type OwnedDatum = PendingDatum & { ownerId: string; version: number | null; month: Month };
 

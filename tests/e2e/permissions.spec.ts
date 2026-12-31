@@ -26,8 +26,8 @@ test("RF-US-23: una cuenta sin roles entra y ve que todavía no tiene permisos, 
   for (const name of [
     "Clientes",
     "Costos",
+    "RRHH",
     "Reportes",
-    "Anomalías",
     "Procesos",
     "Sugerencias",
     "Administración",
@@ -43,7 +43,9 @@ test("RF-US-22: una pantalla que no puede abrir, desde una dirección guardada, 
 }) => {
   await signedIn(page, "/reports", e2eNoRolesToken);
   await expect(page.getByText("No tenés permiso para ver esta pantalla.")).toBeVisible();
-  await expect(page.getByText("Para ver Reportes hace falta el rol Todo el negocio.")).toBeVisible();
+  await expect(
+    page.getByText(/^Para ver Reportes hace falta .*Contador, Encargado, Gerente.* Todo el negocio/),
+  ).toBeVisible();
   await expect(page.getByText("Te lo puede dar: Usuario de prueba 1.")).toBeVisible();
   await expect(page.getByText("No se pudo cargar")).toHaveCount(0);
 });

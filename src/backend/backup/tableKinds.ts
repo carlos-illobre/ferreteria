@@ -45,11 +45,13 @@ export const tableKinds: Record<TableName, TableKind> = {
   fixed_cost_category: "business",
   idempotency: "technical",
   invoice_cost: "business",
+  invoice_cost_change: "business",
   // They say which migrations the backup has (ADR-0048 §12).
   kysely_migration: "business",
   kysely_migration_lock: "business",
   list_import: "business",
   list_price_change: "business",
+  vat_rate_change: "business",
   // RF-CR-10: which mails were sent, to whom and how each ended.
   mail: "business",
   manual_price: "business",

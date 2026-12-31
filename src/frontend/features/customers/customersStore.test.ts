@@ -2,6 +2,7 @@
 // the summary of who owes, add a customer with «Deshacer», and what fails to save.
 import { h } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import * as newApi from "@domain/NewCustomer/newCustomerApi";
 import { httpFailure } from "@lib/http/httpFailure";
 import { runHook } from "@modules/ui-kit/client/store/runHook";
 import { lastToast } from "@modules/ui-kit/client/ui/Toast/lastToast";
@@ -16,6 +17,7 @@ import { collectedBars, debtSummary } from "./debtSummary";
 import { useCustomers } from "./useCustomers";
 
 vi.mock("./mocks/api", { spy: true });
+vi.mock("@domain/NewCustomer/mocks/newCustomerApi", { spy: true });
 
 const loaded = async (): Promise<CustomersStore> => {
   const store = createCustomers(await api.getCustomersData());
@@ -106,7 +108,7 @@ describe("adding a customer (RF-CC-01)", () => {
     await store.add(glass);
     expect(names(store)[0]).toBe("Vidriería Norte");
     expect(lastToast()?.text).toBe("Se cargó el cliente");
-    expect(api.saveCustomer).toHaveBeenCalledExactlyOnceWith(glass, expect.any(String));
+    expect(newApi.saveCustomer).toHaveBeenCalledExactlyOnceWith(glass, expect.any(String));
   });
 
   it("RNF-08: «Deshacer» takes the new customer away", async () => {
@@ -115,7 +117,7 @@ describe("adding a customer (RF-CC-01)", () => {
     const { id } = store.customers.value[0] ?? { id: "" };
     lastToast()?.onUndo?.();
     expect(store.customers.value.map((each) => each.id)).not.toContain(id);
-    expect(api.deleteCustomer).toHaveBeenCalledExactlyOnceWith(id, expect.any(String));
+    expect(newApi.deleteCustomer).toHaveBeenCalledExactlyOnceWith(id, expect.any(String));
   });
 
   it.each(failures)(
@@ -123,14 +125,14 @@ describe("adding a customer (RF-CC-01)", () => {
     async (kind) => {
       const store = await loaded();
       const before = store.customers.value.length;
-      vi.mocked(api.saveCustomer).mockRejectedValueOnce(httpFailure(kind));
+      vi.mocked(newApi.saveCustomer).mockRejectedValueOnce(httpFailure(kind));
       await store.add({ ...glass, name: "Vidriería Sur" });
       expect([store.customers.value.length, lastToast()?.text]).toEqual([
         before,
         "No se pudo guardar «Vidriería Sur»",
       ]);
       await retried();
-      expect([names(store)[0], keysOf(vi.mocked(api.saveCustomer).mock.calls).size]).toEqual([
+      expect([names(store)[0], keysOf(vi.mocked(newApi.saveCustomer).mock.calls).size]).toEqual([
         "Vidriería Sur",
         1,
       ]);
@@ -141,10 +143,10 @@ describe("adding a customer (RF-CC-01)", () => {
   it("RF-GE-05: «Deshacer» that fails says so, and «Reintentar» takes it away", async () => {
     const store = await loaded();
     await store.add(glass);
-    vi.mocked(api.deleteCustomer).mockRejectedValueOnce(httpFailure("offline"));
+    vi.mocked(newApi.deleteCustomer).mockRejectedValueOnce(httpFailure("offline"));
     lastToast()?.onUndo?.();
     await vi.waitFor(() => expect(lastToast()?.text).toBe("No se pudo sacar el cliente nuevo"));
     await retried();
-    expect(api.deleteCustomer).toHaveBeenCalledTimes(2);
+    expect(newApi.deleteCustomer).toHaveBeenCalledTimes(2);
   });
 });

@@ -8,7 +8,8 @@
 ## Flujos
 - **Anular o devolver:** se busca la venta, se elige anular (total) o devolver (productos y
   cantidades) con motivo; el stock vuelve (CU-08). Si era en cuenta corriente y el cliente ya había pagado, la ventana
-  dice cuánto devolverle y por qué medio, y queda anotado al confirmar (RF-VE-08).
+  dice cuánto devolverle y por qué medio, y queda anotado al confirmar (RF-VE-08). Si era en papel y de un día
+  anterior, pregunta si se devolvió la plata: con «No», la caja de hoy no cambia.
 - **Venta diferida:** después de un corte de internet se saca una foto de la hoja del cuaderno y se
   leen sus ventas; el vendedor revisa y corrige lo leído (también puede cargarlas a mano). Cada venta
   del papel se carga con su fecha real

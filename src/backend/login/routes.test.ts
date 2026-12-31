@@ -18,10 +18,10 @@ describe("the signed-in account", () => {
     expect(await (await app.request("/api/login/account")).json()).toEqual({
       account: { name, email, initials },
       fingerprint: null,
-      // Everything but what only the SuperAdministrador gives (RF-RS-45): the tests' user has the invented common roles.
+      // Everything but the salaries (RF-RS-45): the tests' user has the invented common roles.
       permissions: permissionCatalog.permissions
         .map(({ id }) => id)
-        .filter((id) => !permissionCatalog.reserved.has(id)),
+        .filter((id) => !id.startsWith("payroll.")),
       sessionRef: ref,
       offline: { isOn: true, hours: 12 },
       asksBeforeCharge: true,

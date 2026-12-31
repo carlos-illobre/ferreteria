@@ -2,9 +2,7 @@
 import type { JSX } from "preact";
 import { useViewport } from "../ui/index";
 import { useSlidingInk } from "../ui/Segmented/useSlidingInk";
-import { firstScreenOf } from "./firstScreenOf";
 import type { FrameParts } from "./frameProps";
-import { holdsScreen } from "./holdsScreen";
 import type { MenuTab } from "./types";
 import styles from "./FrameTabs.module.css";
 
@@ -15,19 +13,9 @@ export interface FrameTabsProps {
   tabId: string;
 }
 
-interface RowProps extends FrameTabsProps {
-  tabs: MenuTab[];
-  // How many tabs come before, in the row above: their shortcuts go on from there.
-  before: number;
-}
-
-const Row = ({ parts, screenId, tabId, tabs, before }: RowProps): JSX.Element => {
+const Row = ({ parts, screenId, tabId, tabs }: FrameTabsProps & { tabs: MenuTab[] }): JSX.Element => {
   const go = parts.useGo();
   const { box: strip } = useSlidingInk<HTMLDivElement>(tabId, "[aria-selected=true]");
-  const open = (tab: MenuTab): void => {
-    const first = firstScreenOf(tab);
-    if (first !== screenId) go(first);
-  };
   return (
     <div ref={strip} class={styles.strip} role="tablist" data-tabs>
       {tabs.map((tab, index) => (
@@ -35,10 +23,10 @@ const Row = ({ parts, screenId, tabId, tabs, before }: RowProps): JSX.Element =>
           key={tab.id}
           type="button"
           role="tab"
-          aria-selected={holdsScreen(tab, tabId)}
+          aria-selected={tab.id === tabId}
           class={styles.tab}
-          data-shortcut={parts.tabShortcut?.(before + index + 1)}
-          onClick={() => open(tab)}
+          data-shortcut={parts.tabShortcut?.(index + 1)}
+          onClick={() => tab.id !== screenId && go(tab.id)}
         >
           {tab.name}
           {tab.count !== undefined && <span class={styles.count}>{tab.count}</span>}
@@ -50,16 +38,15 @@ const Row = ({ parts, screenId, tabId, tabs, before }: RowProps): JSX.Element =>
 };
 
 // The tabs of a section, as a segmented switch: the active one is a filled pill that slides. The active tab
-// also goes back to its list from a screen opened from it (docs/ux/lineamientos.md «Volver»). A tab with tabs of its
-// own shows them in a row below. Only the tabs the person may open (RF-US-22); with fewer than two, nothing.
+// also goes back to its list from a screen opened from it (docs/ux/lineamientos.md «Volver»). Only the tabs the person
+// may open (RF-US-22); with fewer than two, nothing.
 export const FrameTabs = (props: FrameTabsProps): JSX.Element | null => {
-  const [outer, inner] = props.parts.openTabs(props.tabId);
+  const tabs = props.parts.openTabs(props.tabId);
   const look = useViewport().isPhone.value ? styles.phone : styles.desktop;
-  if (!outer) return null;
+  if (!tabs.length) return null;
   return (
     <nav class={`${styles.tabs} ${look}`} data-frame-tabs>
-      <Row {...props} tabs={outer} before={0} />
-      {inner && <Row {...props} tabs={inner} before={outer.length} />}
+      <Row {...props} tabs={tabs} />
     </nav>
   );
 };

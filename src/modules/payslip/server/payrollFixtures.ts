@@ -58,7 +58,7 @@ export const ownerOf = (setting: SettingId): string =>
 export const confirm = <S extends SettingId>(
   db: Kysely<PayslipTables>,
   [setting, content]: readonly [S, Contents[S]],
-  more: { from?: string; seen?: number | null; until?: string; openFrom?: string } = {},
+  more: { ownerId?: string; from?: string; seen?: number | null; until?: string; openFrom?: string } = {},
 ): Promise<number> => {
   const { openFrom = null, ...asked } = more;
   const change = { ownerId: ownerOf(setting), setting, from: "2026-12", seen: null, content, ...asked };

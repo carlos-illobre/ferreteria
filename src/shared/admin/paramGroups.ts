@@ -124,17 +124,20 @@ const processes: ParamBlock[] = [
   }),
 ];
 
-export const paramGroups: ParamGroup[] = [
+const groups: Omit<ParamGroup, "permission">[] = [
   { id: "prices", name: "Precios", desc: "Con qué números se arma el precio de venta", blocks: prices },
   { id: "sales", name: "Ventas", desc: "Cómo se cobra y qué se puede vender", blocks: sales },
   { id: "stock", name: "Stock", desc: "Cómo se mide el inventario y cuándo avisa", blocks: stock },
   { id: "buy", name: "Compras", desc: "Las facturas, los pedidos y la lectura de fotos", blocks: buy },
   { id: "alerts", name: "Avisos", desc: "Desde cuándo algo queda anotado en Anomalías", blocks: alerts },
   { id: "exp", name: "Costos fijos", desc: "Cómo se ordenan al anotarlos", blocks: [categories] },
-  {
-    id: "processes",
-    name: "Procesos",
-    desc: "Los diagramas de cómo se trabaja en el negocio",
-    blocks: processes,
-  },
+];
+const ofSystem = {
+  ...{ id: "processes", name: "Procesos", blocks: processes },
+  desc: "Los diagramas de cómo se trabaja en el negocio",
+};
+
+export const paramGroups: ParamGroup[] = [
+  ...groups.map((group) => ({ ...group, permission: "params.business" })),
+  { ...ofSystem, permission: "params.edit" },
 ];

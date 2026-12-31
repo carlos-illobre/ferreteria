@@ -20,6 +20,8 @@ export interface SellTables {
     // RF-VE-08: voided, when and why.
     voided_at: string | null;
     void_reason: string | null;
+    // RF-VE-08: a paper one, voided on a later day: 0, its money was not given back. Null: nobody was asked, and it was.
+    is_void_money_back: 0 | 1 | null;
     created_at: string;
   };
   sale_line: {

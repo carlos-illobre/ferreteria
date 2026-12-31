@@ -38,7 +38,7 @@ const returnedOfOtherDays = (db: Db, day: string): Promise<Move[]> =>
     .where("sale.day", "!=", day)
     .execute();
 
-// Voided, what its returns had not given back yet.
+// Voided, what its returns had not given back yet; not one whose money was not given back (RF-VE-08).
 const voidedOfOtherDays = async (db: Db, day: string): Promise<Move[]> => {
   const rows = await db
     .selectFrom("sale")
@@ -53,6 +53,7 @@ const voidedOfOtherDays = async (db: Db, day: string): Promise<Move[]> => {
     .where("voided_at", ">", dayEnd(addDays(day, -1)).toISOString())
     .where("voided_at", "<=", dayEnd(day).toISOString())
     .where("day", "!=", day)
+    .where((eb) => eb.or([eb("is_void_money_back", "is", null), eb("is_void_money_back", "=", 1)]))
     .execute();
   return rows.map((row) => ({
     payment_method: row.payment_method,

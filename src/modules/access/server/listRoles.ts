@@ -1,6 +1,6 @@
 // Every role as the screens show it (RF-US-16, RF-US-17, ADR-0047 §2): the fixed ones first, in the host's order,
-// then the rest by name. Permissions come with what they need and in the catalogue's order; an exclusive-only
-// fixed role shows the catalogue's exclusive ones.
+// then the rest by name. Permissions come with what they need and in the catalogue's order; a fixed role
+// with alwaysGrants shows those.
 import type { Kysely } from "kysely";
 import type { Role } from "../shared/types";
 import type { AccessSetup } from "./accessSetup";

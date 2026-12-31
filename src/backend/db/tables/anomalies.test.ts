@@ -34,6 +34,10 @@ const expected: ColumnKinds<AnomaliesTables & AnomalyTables> = {
     created_at: "text",
     day: "text",
   },
+  invoice_cost_change: {
+    ...{ product_id: "text", cost_e4: "integer", list_price_e4: "integer" },
+    ...{ created_at: "text", day: "text" },
+  },
   recount: { product_id: "text", asked_at: "text" },
 };
 

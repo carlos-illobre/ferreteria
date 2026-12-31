@@ -103,4 +103,21 @@ describe("createReportOpening", () => {
     await again;
     expect(opening.reporting.value).toEqual({ shot, hasSalaries: false });
   });
+
+  it("RF-EM-02, RNF-29: closed while it is prepared (they left the screens), that picture never opens", async () => {
+    const drawn = [later(), later()];
+    let taps = 0;
+    const opening = createReportOpening(() => (drawn[taps++] as ReturnType<typeof later>).promise, elsewhere);
+    const left = opening.open();
+    opening.close();
+    expect(opening.isPreparing.value).toBe(false);
+    const next = opening.open();
+    drawn[0]?.resolve(new Blob(["of before"]));
+    await left;
+    expect([opening.isPreparing.value, opening.reporting.value]).toEqual([true, null]);
+    const shot = new Blob(["screen"]);
+    drawn[1]?.resolve(shot);
+    await next;
+    expect(opening.reporting.value).toEqual({ shot, hasSalaries: false });
+  });
 });

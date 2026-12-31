@@ -126,12 +126,14 @@ describe("an action that takes away its own reason", () => {
     const app = await confirmed();
     await holdOnly(app, ["users.roles", "users.rolesSelf"]);
     const [{ role_id: roleId }] = (await rolesOf(app, app.userId)) as [{ role_id: string }];
+    // It manages roles: only a SuperAdministrador takes it, also from themselves (RF-US-17).
+    await app.db.insertInto("user_role").values({ user_id: app.userId, role_id: "superAdmin" }).execute();
     const body = { email: "user@example.com", roleId };
     expect((await app.request("/api/admin/takeRole", postJson(body))).status).toBe(200);
-    expect(await rolesOf(app, app.userId)).toEqual([]);
+    expect(await rolesOf(app, app.userId)).toEqual([expect.objectContaining({ role_id: "superAdmin" })]);
     const { reasons } = (await entryOf(app, "admin.roleTaken")) as AuditEntryDetail;
     const given = reasons.map(({ permission, grantedBy }) => [permission, grantedBy[0]?.roleId]);
-    expect(given).toContainEqual(["users.rolesSelf", roleId]);
+    expect(given).toContainEqual(["fixed.giveAdmin", "superAdmin"]);
     expect(reasons.map(({ grantedBy }) => grantedBy.length)).not.toContain(0);
   });
 });

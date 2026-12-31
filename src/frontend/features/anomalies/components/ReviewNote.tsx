@@ -8,6 +8,6 @@ import { reviewOf } from "../reviewOf";
 export const ReviewNote = ({ anomaly }: { anomaly: Anomaly }): JSX.Element | null =>
   anomaly.review || reviewOf(anomaly) !== "none" ? null : (
     <Notice tone="neutral" icon="eye" isInline>
-      Podés verla. Marcarla revisada lo hace quien tiene «Resolver anomalías».
+      Podés verla. Marcarla revisada lo hace quien tiene «Resolver anomalías del negocio».
     </Notice>
   );

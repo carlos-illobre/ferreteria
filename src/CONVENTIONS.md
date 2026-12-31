@@ -131,7 +131,8 @@ params ≤ 3 (use one props object) · no `any` · no non-null `!` · explicit r
   transitions or WAAPI only: no View Transitions and no element-to-element morphs; the one exception is
   the mode/palette fade (`@modules/ui-kit/client/theme/fade.ts`).
 - A heavy window opened with a tap (the camera, the report) stays out of the first load: `windowsApart.of(() => import(…), (file) => file.X)`
-  (`domain/WindowsApart`, ADR-0006), with an `onClose`; it is fetched once the first screen is up.
+  (`domain/WindowsApart`, ADR-0006), with an `onClose`; it is fetched once the first screen is up; one declared in a
+  file that is itself apart (`MarkShot`, in the report's), only when it opens.
 
 ## Visual tests
 `tests/visual/<screen>.spec.ts` (Playwright, production build) keeps each screen's approved look:
@@ -367,6 +368,9 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
    from the code: `shared/roles/permissionCatalog.test.ts`.
 2. **`src/shared/<f>/permissions.ts`:** the same rows as `PermissionDeclaration[]`; found by glob. A `needs` that does
    not exist, a repeated id or a cycle: `buildCatalog` throws (the server does not start, and the same test fails).
+   The permission is the unit (ADR-0064): nothing asks for a role by its id or name; `pnpm checks` fails (`tools/checks/roleIds.mjs`).
+   Which of the roles that come with the installation starts with it: `shared/roles/factoryRoles.ts` (new installations only) and the
+   column «De fábrica».
 3. **`allow(...)` first in every route** of `src/backend/<f>/routes.ts` (`allow.anyOf` for what several screens share,
    `allow.signedIn` for what anyone may do). Missing: `backend/app/security.test.ts` (it also asks 403 without roles).
 4. **`audit("<f>.<what>", { edits })` right after the `allow`** of every route that is not `GET` («Audit» above), its
@@ -471,6 +475,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Deshacer | undo |
 | Sugerencias | feedback |
 | Reporte (error o mejora) | report (`feedback_report`) |
+| Marcar una captura / Marca (a mano, flecha, texto) / Lo dibujado, con sus pasos | `MarkPicture` (`MarkShot`, in the report) / `PictureMark` (`line`, `arrow`, `text`) / `Drawing` (`drawings`) |
 | Parámetro | param |
 | Usuario autorizado | authorizedUser |
 | Huella (desbloqueo diario) | fingerprint, unlock (`passkey`) |

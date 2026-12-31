@@ -12,11 +12,19 @@ const counter: AuthorizedUser = {
   lastSeen: "Ayer, 19:40",
   roles: ["mostrador"],
 };
-const admin: AuthorizedUser = { email: "usuario3@ejemplo.com", lastSeen: "Hoy, 08:55", roles: ["admin"] };
+const admin: AuthorizedUser = {
+  email: "usuario3@ejemplo.com",
+  lastSeen: "Hoy, 08:55",
+  roles: ["admin"],
+  isGuarded: true,
+};
+// Manages people by a role of the business: the server marks the account.
+const manager: AuthorizedUser = { ...counter, roles: ["cuentas"], isGuarded: true };
 const superAdmin: AuthorizedUser = {
   email: "usuario4@ejemplo.com",
   lastSeen: "Hoy, 08:55",
   roles: ["superAdmin"],
+  isGuarded: true,
 };
 
 describe("whose access one may take away", () => {
@@ -26,12 +34,14 @@ describe("whose access one may take away", () => {
     expect(canRemoveUser({ email: "nuevo@ejemplo.com", lastSeen: "Nunca entró" })).toBe(true);
     expect(canRemoveUser(admin)).toBe(false);
     expect(canRemoveUser(superAdmin)).toBe(false);
+    expect(canRemoveUser(manager)).toBe(false);
   });
 
   it("RF-US-20: an account with a fixed role asks for «Quitar cuentas con rol fijo»", () => {
     myPermissions.value = new Set(["fixed.removeAccount"]);
     expect(canRemoveUser(admin)).toBe(true);
     expect(canRemoveUser(superAdmin)).toBe(true);
+    expect(canRemoveUser(manager)).toBe(true);
     expect(canRemoveUser(counter)).toBe(false);
   });
 });

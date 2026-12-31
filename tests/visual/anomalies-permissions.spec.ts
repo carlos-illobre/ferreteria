@@ -12,14 +12,14 @@ const startWith = (page: Page, key: "mock-roles" | "mock-permissions", list: str
   ] as const);
 
 for (const mode of ["light", "dark"] as const) {
-  // Only the exclusive kinds, each reviewed confirming who acts (RF-US-29).
+  // Everything an Administrador sees, and the exclusive kinds, reviewed confirming who acts (RF-US-29).
   test(`only SuperAdministrador, ${mode}`, async ({ page }) => {
     await startWith(page, "mock-roles", ["superAdmin"]);
     await open(page, "/anomalies", { mode, ready: "Pedido que la pantalla no ofrece" });
     await shot(page, "anomalies-superadmin");
   });
 
-  // «Ver anomalías» without «Resolver anomalías»: neither the comment nor «Marcar revisada».
+  // «Anomalías del negocio» without «Resolver anomalías del negocio»: neither the comment nor «Marcar revisada».
   test(`only seeing, ${mode}`, async ({ page }) => {
     await startWith(page, "mock-permissions", ["anomalies.view"]);
     const row = page.getByText("La factura de ERPA trae otro precio").first();

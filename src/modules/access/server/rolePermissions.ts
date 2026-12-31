@@ -1,5 +1,5 @@
-// What one role grants (ADR-0047 §2): its stored permissions with what they need; an exclusive-only fixed role,
-// the catalogue's exclusive ones.
+// What one role grants (ADR-0047 §2): its stored permissions with what they need; a fixed role with
+// alwaysGrants, what the code says.
 import type { Kysely } from "kysely";
 import type { PermissionId } from "../shared/types";
 import type { AccessSetup } from "./accessSetup";

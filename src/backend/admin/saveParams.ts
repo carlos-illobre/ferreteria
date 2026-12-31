@@ -1,13 +1,24 @@
 // RF-CF-02: the parameters changed in Administración, applied to every user. Only a value that differs from the
-// catalogue's initial one is stored (RF-CF-04); one set back to it leaves the table. The last one to save wins.
+// catalogue's initial one is stored (RF-CF-04); one set back to it leaves the table. The last one to save wins. Each asks
+// for its own permission, the business's or the system's (permisos.md): without one of them nothing is saved.
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
+import { accessSetup } from "@backend/app/access";
+import { requirePermission } from "@modules/access/server/requirePermission";
+import { paramPermissionOf } from "@shared/admin/paramPermissions";
 import { paramCatalog } from "@shared/admin/paramCatalog";
 import type { ParamId, ParamValues, SaveParams } from "@shared/admin/types";
 import { toE4 } from "@shared/units/toE4";
 import { paramValues } from "./paramValues";
 
-export const saveParams = async (c: Context<AppEnv>, { values }: SaveParams): Promise<ParamValues> => {
+export const saveParams = async (
+  c: Context<AppEnv>,
+  { values }: SaveParams,
+): Promise<Partial<ParamValues>> => {
+  const { userId } = c.var.session;
+  const { permissions } = c.var;
+  for (const id of Object.keys(values))
+    requirePermission(accessSetup, { userId, permissions }, paramPermissionOf(id as ParamId));
   const updatedAt = c.var.clock().toISOString();
   await c.var.db.transaction().execute(async (trx) => {
     for (const [id, value] of Object.entries(values)) {
@@ -25,5 +36,5 @@ export const saveParams = async (c: Context<AppEnv>, { values }: SaveParams): Pr
         .execute();
     }
   });
-  return paramValues(c.var.db);
+  return paramValues(c.var.db, permissions);
 };

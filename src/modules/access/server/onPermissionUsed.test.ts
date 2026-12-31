@@ -70,7 +70,11 @@ describe("onPermissionUsed: each operation's check", () => {
 
   it.each<[string, string[], (write: AccessWrite) => Promise<unknown>]>([
     ["saveRole", ["roles.manage"], (w: AccessWrite) => saveRole(w, draft, stamp)],
-    ["deleteRole", ["roles.manage"], (w: AccessWrite) => deleteRole(w, { id: "cash", version: 1 })],
+    [
+      "deleteRole",
+      ["roles.manage"],
+      (w: AccessWrite) => deleteRole(w, { id: "cash", version: 1, people: 1, holders: ["u2"] }),
+    ],
     ["giveRole", ["people.roles"], (w: AccessWrite) => giveRole(w, { userId: "u3", roleId: "cash" })],
     ["takeRole", ["people.roles"], (w: AccessWrite) => takeRole(w, { userId: "u2", roleId: "cash" })],
   ])("ADR-0047 §1: %s tells the permission it asked for", async (_, permissions, operation) => {

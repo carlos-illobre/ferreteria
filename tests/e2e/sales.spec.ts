@@ -1,13 +1,13 @@
 // CU-10 RF-VE-05 RF-VE-08 RF-VE-09 RF-VE-13 RF-GE-07: Ventas del día y caja against the real backend: a sale of the
 // day voided, the cash register opened and closed, and a notebook page read from its photo and saved. Each change
 // is sent once its «Deshacer» goes by.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Response } from "@playwright/test";
 import { signedIn } from "./signedIn";
 
 // Any photo will do: the invented reader reads a notebook page of the 15th.
 const photo = "src/frontend/features/login/assets/local.jpg";
 
-const saved = (page: Page, action: string): Promise<unknown> =>
+const saved = (page: Page, action: string): Promise<Response> =>
   page.waitForResponse((response) => response.url().endsWith(`/api/sales/${action}`) && response.ok());
 
 test("RF-VE-08: anular una venta del día con su motivo", async ({ page }) => {
@@ -63,4 +63,24 @@ test("RF-VE-05 RF-GE-07: cargar las ventas en papel con la foto del cuaderno", a
   await dialog.getByRole("button", { name: "Guardar la venta" }).click();
   await expect(page.getByText("Se guardó la venta del 15/12 · quedan marcadas «En papel»")).toBeVisible();
   await paper;
+
+  // RF-VE-08: loaded by mistake: voided on a later day, no money moves.
+  await page.getByRole("button", { name: "Ver otro día" }).click();
+  await page.getByRole("button", { name: "Ayer", exact: true }).click();
+  await page
+    .getByRole("row")
+    .filter({ hasText: "Disco de corte Norton" })
+    .filter({ hasText: "papel" })
+    .first()
+    .click();
+  await page.getByRole("dialog").getByRole("button", { name: "Anular" }).click();
+  const voiding = page.getByRole("dialog", { name: "Anular la venta" });
+  await voiding.getByRole("button", { name: "Anular la venta" }).click();
+  await expect(voiding.getByText("Falta decir si se devolvió la plata.")).toBeVisible();
+  await voiding.getByRole("radio", { name: "No", exact: true }).click();
+  const voided = saved(page, "void");
+  await voiding.getByRole("button", { name: "Anular la venta" }).click();
+  expect(((await (await voided).json()) as { voidNote: string }).voidNote).toContain(
+    "No se devolvió la plata.",
+  );
 });

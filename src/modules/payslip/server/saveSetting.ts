@@ -2,6 +2,7 @@
 // Its answer is the new version.
 import * as v from "valibot";
 import { monthSchema } from "../shared/amountSchemas";
+import type { Month } from "../shared/monthTypes";
 import { type Contents, settings, type SettingId } from "../shared/settings";
 import { type Proposal, proposeSetting } from "../shared/settingProposals";
 import { readerFor } from "../shared/settingReader";
@@ -88,6 +89,12 @@ const areUnreadBases = async (
   return !(await ofMonth.executeTakeFirst());
 };
 
+// Since which months this datum is already written.
+const writtenFrom = async ({ db }: PayslipWrite, { ownerId, setting }: SettingChange): Promise<Month[]> => {
+  const rows = db.selectFrom("payslip_setting").select("from_month").where("owner_id", "=", ownerId);
+  return (await rows.where("setting", "=", setting).execute()).map(({ from_month }) => from_month as Month);
+};
+
 const checkKind = async (
   write: PayslipWrite,
   { ownerId: employeeId, from }: SettingChange,
@@ -104,7 +111,8 @@ export const saveSetting = async (
   const change = checked(changeSchema, asked);
   const { ownerId, setting, from, seen } = change;
   await requireOwner(write, change);
-  if (!(await areUnreadBases(write, change))) requireOpen(from, openFrom);
+  if (!(await areUnreadBases(write, change)))
+    await requireOpen(write.db, { ownerId, from, openFrom, written: await writtenFrom(write, change) });
   await requireSeen(write, change);
   const given = checked(settings[setting].schema, change.content);
   if (setting === "agreedKind") await checkKind(write, change, given as Contents["agreedKind"]);

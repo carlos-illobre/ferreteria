@@ -3,7 +3,13 @@
 // same account signing in again keeps its catalog, another one finds neither the catalog nor the sale of the one
 // before; and a permission taken away while a screen is open loads that screen again without what it showed.
 import { expect, test, type Browser, type Page, type Response } from "@playwright/test";
-import { e2eBarePhoneToken, e2eNoRolesEmail, e2eNoRolesToken, e2ePhoneToken } from "./e2eSession";
+import {
+  e2eBarePhoneToken,
+  e2eNoRolesEmail,
+  e2eConfirmedToken,
+  e2eNoRolesToken,
+  e2ePhoneToken,
+} from "./e2eSession";
 import { phoneContext } from "./phoneContext";
 import { signedIn } from "./signedIn";
 
@@ -142,7 +148,8 @@ test("S1 UI-2 RF-US-24: un permiso que le quitan con la pantalla abierta se va d
   page,
   browser,
 }) => {
-  await signedIn(page, "/roles");
+  // RF-US-17: a role that manages people, only a SuperAdministrador who just confirmed who they are.
+  await signedIn(page, "/roles", e2eConfirmedToken);
   await makeRole(page);
   await switchRole(page, new RegExp(`^\\s*${roleName}`), "/api/admin/giveRole");
   const other = await newPage(browser);

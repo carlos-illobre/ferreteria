@@ -33,7 +33,7 @@ describe("the permissions of a role", () => {
     expect(offered).not.toContain("fixed.giveAdmin");
     expect(offered).not.toContain("fixed.editAdmin");
     expect(offered).toContain("roles.manage");
-    expect(offered).toHaveLength(33);
+    expect(offered).toHaveLength(34);
     expect(marks.offered.map(({ name }) => name)).toEqual([
       "Vender",
       "Productos y ficha",

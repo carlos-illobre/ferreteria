@@ -4,6 +4,7 @@ import type { FixedRoleKey } from "./types";
 
 export const fixedRoleTexts: Record<FixedRoleKey, string> = {
   superAdmin:
-    "Da y quita los roles del sistema, cambia el rol Administrador y quita las cuentas que tienen un rol del sistema.",
-  admin: "Administra el sistema: parámetros, correos y roles. No incluye vender ni la caja.",
+    "Todo lo del Administrador y, además, el sistema por dentro: las claves de servicios, las copias, la actividad y quién es Administrador.",
+  admin:
+    "Administra el sistema: las cuentas, los roles, las anomalías y las sugerencias. No incluye vender, la caja ni los sueldos.",
 };

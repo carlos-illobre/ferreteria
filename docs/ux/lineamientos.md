@@ -204,7 +204,7 @@
   Al tocarlo no aparece ningún aviso: alcanza con ver los asteriscos.
 - **[OK]** El menú lateral de la computadora muestra lo más importante para vender, en este orden: Vender (primero:
   es lo más importante), Listas de precios (Planillas y Productos, juntas), Mercadería y Ventas del
-  día y caja. El resto (Clientes, Costos, Reportes, Anomalías, Procesos, Sugerencias,
+  día y caja. El resto (Clientes, Costos, RRHH, Reportes, Procesos, Sugerencias,
   Administración, Configuración) va en «Más», que se abre ahí mismo y queda abierto en una
   pantalla secundaria. Con «Más» cerrado, el botón muestra la suma de los avisos de adentro (las anomalías
   abiertas), para que sigan a la vista.
@@ -214,6 +214,9 @@
   las pantallas menos el ingreso, también en Sugerencias (ahí no hay otro botón de «Nuevo reporte»: lo que se
   manda entra a la lista). Abre el formulario con la captura de esa
   pantalla ya adjunta: «Un error» o «Una mejora», el mensaje (obligatorio) y las capturas, que se quitan o se suman.
+- **[OK]** Debajo de las capturas dice «Tocá una captura para agrandarla y marcarla.» (RF-EM-04). Lo que se dibuja es rojo con borde blanco, igual
+  en todas las paletas y en los dos modos, porque queda en la imagen. Con «Texto» elegido, cada texto lleva un marco de puntos: se puede mover o
+  corregir.
 - **[OK]** La pantalla lista los reportes por estado (Pendientes, Hechos, Descartados) y por tipo; el detalle
   muestra el mensaje, las capturas (se agrandan al tocarlas), quién, cuándo y desde qué pantalla, con
   «Marcar hecho» como acción principal.
@@ -526,14 +529,16 @@
   una raya. Un tercer nivel, solo si se distingue de las pestañas a simple vista. Los filtros de una lista y las opciones
   de un dato no son un nivel.
 - **[SI]** Una sección nueva dice cada cuánto se usa antes de tener una opción en el menú.
-- **[SI]** «Administración» es la del sistema informático, no la de las personas. Sus pestañas: Parámetros ·
+- **[SI]** «Administración» es la del sistema informático, no la de las personas. Sus pestañas: Anomalías · Parámetros ·
   Horario del local · Usuarios · Roles · Actividad · Claves de servicios. Procesos y Sugerencias no son tareas de quien
   administra: van en «Más».
+- **[SI]** Anomalías es una pestaña de Administración: le interesa a quien administra. Cuántas hay abiertas se ve en la
+  pestaña y en «Administración», en el menú. **[OK]** Va primera: es la única que espera que alguien haga algo.
 - **[OK]** En el celular, cinco pestañas o más van en renglones de tres.
 
 ## Orden de «Más»
-- **[SI]** Los ítems de «Más» son ocho y van por cuánto se usan: Clientes, Costos (Costos fijos y Recibos de sueldo),
-  Reportes, Anomalías, Procesos, Sugerencias, Administración y Configuración.
+- **[SI]** Los ítems de «Más» son ocho y van por cuánto se usan: Clientes, Costos, RRHH, Reportes, Procesos,
+  Sugerencias, Administración y Configuración.
 - **[OK]** Costos tiene ícono propio (calendario), distinto del de Ventas del día y caja.
 
 
@@ -587,8 +592,8 @@
 ## Recibos de sueldo
 Imágenes aprobadas: [referencias/recibos-de-sueldo](referencias/README.md). Los importes del ejemplo no son la referencia: los da el
 cálculo.
-- **[SI]** Es una pestaña de «Costos», al lado de Costos fijos, con cuatro propias debajo: Recibos, Empleados, Comercio y
-  Escala. Recibos de sueldo se abre **con los importes ocultos**; la hoja
+- **[SI]** Es «RRHH», una opción de «Más», con cuatro pestañas: Recibos, Empleados, Comercio y Escala. Lo que se pagó se
+  sigue anotando en Costos. Se abre **con los importes ocultos**; la hoja
   del recibo se difumina entera.
 - **[SI]** Historial: buscador, filtros por estado con cuántos hay, y una pastilla por estado. «Falta la firma» va en
   ámbar.

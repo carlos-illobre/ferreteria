@@ -52,7 +52,7 @@ rounded lines and is never rounded again.
 - `saveBusiness`, `saveLogo`, `saveEmployee`, `saveSetting`, `saveScale` (`server/`): they take the host's open transaction, who acts
   and when, and the version on the screen (`seen`); with another one, 409. `readBusinesses`, `readEmployees`,
   `settledMonthOf` and `listPending` read. The host tells the three that need it the first open month
-  (`openFrom`, from `openFromOf` in the same transaction): the one after the last issued, of anyone the datum reaches.
+  (`openFrom`, from `openFromOf` in the same transaction): the one after the last issued, of anyone the datum reaches. An earlier month is taken too when no receipt was issued between it and the next month the same thing is written for (`requireOpen`).
 - **The receipts** (`server/`): `makeReceipts` leaves a worked out draft for everyone who works in a month and has none; `saveNews`,
   `saveAmounts`, `correctLine` and `recalculate` change it; `sendToReview`, `backToDraft`, `approveReceipt`, `issueReceipt`,
   `markSigned` and `voidReceipt` move it (`shared/receiptSteps.ts` has every step there is); `deleteDraft` and `deleteEmployee`

@@ -19,11 +19,8 @@ describe("createFixedRoles", () => {
         version: 1,
         isFixed: true,
         permissions: [
-          "fixed.giveOwner",
-          "fixed.giveBoss",
-          "fixed.rolesOfBoss",
-          "fixed.editBoss",
-          "fixed.removeAccount",
+          ...["people.manage", "people.roles", "people.rolesSelf", "roles.manage"],
+          ...["fixed.giveOwner", "fixed.giveBoss", "fixed.editBoss", "fixed.removeAccount"],
         ],
       },
       {

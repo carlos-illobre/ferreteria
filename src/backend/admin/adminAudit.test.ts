@@ -29,7 +29,10 @@ describe("Administración in the audit", () => {
       ],
       targets: [{ kind: "param", id: "pcts0", name: "pcts0" }],
       reasons: [
-        { permission: "params.edit", grantedBy: [expect.objectContaining({ roleName: expect.any(String) })] },
+        {
+          permission: "params.business",
+          grantedBy: [expect.objectContaining({ roleName: expect.any(String) })],
+        },
       ],
     });
     expect(back?.changes).toEqual([

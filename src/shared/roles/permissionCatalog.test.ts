@@ -2,6 +2,8 @@
 // exactly the table of permisos.md, which is the sum of every feature's permissions.ts.
 import { describe, expect, it } from "vitest";
 import table from "../../../docs/requerimientos/permisos.md?raw";
+import { withNeeds } from "@modules/access/shared/withNeeds";
+import { administratorPermissions, businessRoles } from "./factoryRoles";
 import { permissionCatalog } from "./permissionCatalog";
 
 interface Row {
@@ -72,12 +74,26 @@ describe("permissionCatalog", () => {
     expect([...permissionCatalog.exclusive].sort()).toEqual(exclusive.sort());
   });
 
-  it("RF-RS-45: the ones only the SuperAdministrador gives are the ones permisos.md marks", () => {
-    const marked = documented()
-      .filter(({ fixed }) => fixed.includes("reservado"))
-      .map(({ id }) => id);
-    expect(marked).toEqual(["payroll.review", "payroll.manage", "payroll.issue"]);
-    expect([...permissionCatalog.reserved]).toEqual(marked);
+  it("RF-US-37: each role that comes with the installation has what permisos.md says, and nothing exclusive", () => {
+    const withIt = (role: string): string[] =>
+      documented()
+        .filter(({ fixed }) => fixed.split(/[,;] /).includes(role))
+        .map(({ id }) => id);
+    const all = [{ name: "Administrador", permissions: administratorPermissions }, ...businessRoles];
+    for (const { name, permissions } of all) {
+      expect([name, [...permissions].sort()]).toEqual([name, withIt(name).sort()]);
+      expect(permissions.filter((id) => permissionCatalog.exclusive.has(id))).toEqual([]);
+      // Nothing it needs is left out: Roles shows it whole.
+      expect([...withNeeds(permissionCatalog, permissions)].sort()).toEqual([...permissions].sort());
+    }
+  });
+
+  it("RF-RS-45: only Contador and RRHH come with a salary permission: not the Administrador", () => {
+    const paid = [{ name: "Administrador", permissions: administratorPermissions }, ...businessRoles];
+    const withSalaries = paid.filter(({ permissions }) =>
+      permissions.some((id) => id.startsWith("payroll.")),
+    );
+    expect(withSalaries.map(({ name }) => name)).toEqual(["Contador", "RRHH"]);
   });
 
   it("RF-US-29 RF-RS-46: every exclusive one and the ones permisos.md marks ask to confirm who acts, and no other does", () => {

@@ -1,5 +1,5 @@
 // The mock backend (ADR-0046): the same exports as api.ts, for `pnpm dev`, the stores' tests and the visual tests.
-import { keptMock } from "@lib/dev/keptMock";
+import { customerStore } from "@domain/mocks/customerStore";
 import { products } from "@domain/mocks/products";
 import { today as mockToday } from "@domain/mocks/today";
 import { accountDebt } from "@shared/customers/accountDebt";
@@ -11,16 +11,13 @@ import type {
   CustomerData,
   CustomerFields,
   CustomersData,
-  CustomerSummary,
 } from "@shared/customers/types";
 import { collectedByMonth } from "./collectedByMonth";
-import { customerAccounts } from "./customerAccounts";
 
 // The day of the mocks, as the accounts write their dates («2026-12-11» → «11/12»).
 const today = `${mockToday.slice(8, 10)}/${mockToday.slice(5, 7)}`;
 
-// Kept while the app is open so both screens see the changes.
-const store = keptMock(() => [...customerAccounts]);
+const store = customerStore;
 const accounts = (): CustomerAccount[] => store.get();
 
 const withDebt = (account: CustomerAccount): CustomerAccount => ({
@@ -46,39 +43,11 @@ export const getCustomerData = async (id: string): Promise<CustomerData | null> 
   return account ? { account: withDebt(account), products, today } : null;
 };
 
-const newAccount = (fields: CustomerFields): CustomerAccount => ({
-  customer: {
-    ...fields,
-    id: `c${accounts().length + 1}-${Date.now()}`,
-    initials: initialsOf(fields.name),
-    isBlocked: false,
-    debt: 0,
-    lastPurchase: "Todavía no compró",
-    daysWithoutPaying: null,
-  },
-  lines: [],
-  payments: [],
-  paidInPart: {},
-  blockedSince: null,
-});
-
-export const saveCustomer: (fields: CustomerFields, key: string) => Promise<CustomerSummary> = async (
-  fields,
-) => {
-  const account = newAccount(fields);
-  store.set([account, ...accounts()]);
-  return account.customer;
-};
-
-export const deleteCustomer: (customerId: string, key: string) => Promise<unknown> = async (customerId) => {
-  store.set(accounts().filter(({ customer }) => customer.id !== customerId));
-  return { customerId };
-};
-
-export const saveCustomerDetails = async (
+export const saveCustomerDetails: (
   customerId: string,
   fields: CustomerFields,
-): Promise<CustomerAccount> => {
+  key: string,
+) => Promise<CustomerAccount> = async (customerId, fields) => {
   const account = accountOf(customerId);
   return saved({
     ...account,
@@ -86,7 +55,11 @@ export const saveCustomerDetails = async (
   });
 };
 
-export const saveBlocked = async (customerId: string, isBlocked: boolean): Promise<CustomerAccount> => {
+export const saveBlocked: (
+  customerId: string,
+  isBlocked: boolean,
+  key: string,
+) => Promise<CustomerAccount> = async (customerId, isBlocked) => {
   const account = accountOf(customerId);
   const blockedSince = isBlocked ? (account.blockedSince ?? today) : null;
   return saved({ ...account, customer: { ...account.customer, isBlocked }, blockedSince });

@@ -72,7 +72,9 @@ describe("Roles in the audit", () => {
     await save(app, {});
     const { id, version } = await roleNamed(app, "Caja");
     await addPerson(app, { id: "other", roles: [id] });
-    expect((await app.request("/api/roles/delete", postJson({ id, version }))).status).toBe(200);
+    expect(
+      (await app.request("/api/roles/delete", postJson({ id, version, people: 1, holders: null }))).status,
+    ).toBe(200);
     expect((await entriesOf(app.db)).at(-1)).toMatchObject({
       type: "roles.deleted",
       changes: [

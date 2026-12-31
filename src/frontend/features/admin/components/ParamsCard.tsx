@@ -3,6 +3,7 @@
 import type { JSX } from "preact";
 import { Card, HeadActions, MoreBelow, useViewport } from "@modules/ui-kit/client/ui/index";
 import { paramGroupsHere } from "../shownParamGroups";
+import { canDo } from "@domain/Access/canDo";
 import { useAdmin } from "../useAdmin";
 import { ParamSection } from "./ParamSection";
 import { PublicDataBlock } from "./PublicDataBlock";
@@ -39,9 +40,11 @@ export const ParamsCard = (): JSX.Element => {
     <Card isPop isFill={!isPhone} class={styles.params}>
       <ParamsHelp />
       <div class={isPhone ? undefined : styles.body}>
-        {paramGroupsHere.map((group) => (
-          <ParamSection key={group.id} group={group} />
-        ))}
+        {paramGroupsHere
+          .filter(({ permission }) => canDo(permission))
+          .map((group) => (
+            <ParamSection key={group.id} group={group} />
+          ))}
         {hasPublic && <PublicDataBlock />}
       </div>
       <MoreBelow />

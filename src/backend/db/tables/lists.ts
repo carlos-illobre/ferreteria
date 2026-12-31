@@ -66,6 +66,12 @@ export interface ListsTables {
     // null: no longer in the list (discontinued).
     now_e4: number | null;
   };
+  // RF-LP-06: the VAT rate a product had until this list changed it, in hundredths of a percent.
+  vat_rate_change: {
+    import_id: string;
+    product_id: string;
+    before_e2: number;
+  };
   // RF-LP-06: the last answer of the VAT selector for a parser that does not know it.
   parser_vat: {
     parser_id: string;

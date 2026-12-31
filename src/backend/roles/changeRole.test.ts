@@ -97,21 +97,20 @@ describe("POST /api/roles/save", () => {
     // The role holding only «Roles», with a name of its own.
     await app.db
       .updateTable("role")
-      .set({ name: "Encargado", name_key: "encargado" })
+      .set({ name: "Arma roles", name_key: "arma roles" })
       .where("name", "like", "Solo %")
       .execute();
-    const mine = await roleNamed(app, "Encargado");
+    const mine = await roleNamed(app, "Arma roles");
     const everything = permissionCatalog.permissions
       .map(({ id }) => id)
       .filter((id) => !permissionCatalog.exclusive.has(id));
-    const response = await save(app, {
-      id: mine.id,
-      version: mine.version,
-      name: mine.name,
-      permissions: everything,
-    });
-    expect(await codeOf(response)).toEqual([403, "not_own_permission"]);
-    expect(await roleNamed(app, "Encargado")).toEqual(mine);
+    // Nor by a new one, to be given later: that one holds none that guard it (guardedRoles.test.ts).
+    const common = everything.filter((id) => !permissionCatalog.guarded.has(id));
+    const { id, version, name } = mine;
+    const response = await save(app, { id, version, name, permissions: everything });
+    expect(await codeOf(response)).toEqual([403, "no_permission"]);
+    expect(await codeOf(await save(app, { permissions: common }))).toEqual([403, "not_own_permission"]);
+    expect(await roleNamed(app, "Arma roles")).toEqual(mine);
     expect(
       (await app.request("/api/admin/addUser", postJson({ email: "usuario9@ejemplo.com" }))).status,
     ).toBe(403);
@@ -124,9 +123,16 @@ describe("POST /api/roles/save", () => {
     expect(await codeOf(await save(app, { name: "Otra" }))).toEqual([403, "not_own_permission"]);
   });
 
+  it("RF-US-32 RF-RS-45: with «Dar roles» and «Darse roles» too (an Administrador), a role with any permission, also the salaries", async () => {
+    const app = await testApp();
+    await holdOnly(app, ["roles.manage", "users.roles", "users.rolesSelf"]);
+    const permissions = ["sales.view", "payroll.review"];
+    expect(await codeOf(await save(app, { permissions }))).toEqual([200, undefined]);
+  });
+
   it("SRV-2 RF-US-29 RF-US-32: the SuperAdministrador is not limited, and a common role asks it for no confirmation", async () => {
     const app = await testApp();
-    await holdOnly(app, ["roles.manage"]);
+    await holdOnly(app, []);
     await app.db.insertInto("user_role").values({ user_id: app.userId, role_id: "superAdmin" }).execute();
     expect(await codeOf(await save(app, { permissions: ["params.edit"] }))).toEqual([200, undefined]);
   });

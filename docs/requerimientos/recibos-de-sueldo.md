@@ -13,7 +13,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 
 ## Alcance
 
-- **RF-RS-01** `[SI]` **Pantalla propia, «Recibos de sueldo»** (una pestaña de «Costos»), en la computadora y en el celular, con lo mismo en los
+- **RF-RS-01** `[SI]` **Sección propia, «RRHH»** (en «Más»), con sus pestañas Recibos, Empleados, Comercio y Escala, en la computadora y en el celular, con lo mismo en los
   dos.
 - **RF-RS-02** `[SI]` **La aplicación calcula con las normas vigentes** y el contador verifica y, si hace falta,
   corrige.
@@ -41,6 +41,9 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-10** `[OK]` **Solo lo necesario:** no se guardan CBU, número de cuenta, estado civil, diagnósticos,
   certificados ni la afiliación al sindicato como dato del empleado. Un descuento sindical es un concepto del recibo.
 - **RF-RS-11** `[OK]` **Deja de trabajar:** se anota la fecha. No aparece para meses posteriores y sus recibos quedan.
+  **Si vuelve a entrar,** se carga de nuevo con el mismo CUIL, desde un mes posterior al que dejó: sus recibos de antes quedan
+  donde estaban, y «Antigüedad desde» no propone ninguna fecha: dice cuándo trabajó antes con ese CUIL en el comercio y el contador escribe
+  desde cuándo se cuenta.
 - **RF-RS-12** `[SI]` **Un recibo emitido no cambia** cuando cambian los datos del comercio, del empleado o los valores:
   guarda todo como estaba, con su PDF.
 
@@ -149,7 +152,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   la respuesta, falta un dato; con un sí, el recibo lleva su renglón (convenio, arts. 23, 30 y 36).
 - **RF-RS-63** `[SI]` **Un cambio dice desde qué mes vale,** y uno cargado para más adelante no se pierde si después se carga otro
   anterior. `[OK]` Al principio propone el primer mes sin recibo emitido y no
-  deja elegir uno anterior. Los recibos emitidos quedan como estaban y se ve qué valía en cada mes. Si se pide cambiar un mes cerrado, dice
+  deja elegir uno anterior. Un mes anterior se completa igual si entre ese y el siguiente ya cargado no hay ningún recibo
+  emitido: lo que emitió un comercio no traba los meses de otro que empezó antes. Los recibos emitidos quedan como estaban y se ve qué valía en cada mes. Si se pide cambiar un mes cerrado, dice
   qué hacer: anular el último recibo emitido o corregir el renglón en el que sigue.
 
 - **RF-RS-66** `[SI]` **El lugar de pago y el banco del último depósito son datos del comercio:** se completan una vez y quedan guardados. El lugar es
@@ -173,7 +177,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   hacen recibos de meses anteriores. Un mes posterior que se emite tarde muestra su fecha de emisión verdadera.
 - **RF-RS-31** `[SI]` **Corregir uno emitido:** se anula y se hace otro, que dice a cuál reemplaza. **Anular pide el motivo**
   y la huella; si ya se había mandado, dice a quién, para avisarle. `[OK]` El anulado queda en el historial, su número no
-  se vuelve a usar y su PDF dice «Anulado». Un solo recibo vigente por empleado, período y tipo.
+  se vuelve a usar y su PDF dice «Anulado». Un solo recibo vigente por empleado, período y tipo. A uno de otro
+  comercio no lo reemplaza: la numeración es de cada comercio.
   - `[SI]` **El que lo reemplaza empieza con lo que pasó en el mes** en el anulado, para corregir solo lo que estaba mal. `[OK]` También con los
     importes que puso el contador; lo corregido a mano no pasa.
   - `[SI]` **Cuál reemplaza lo dice la pantalla,** no el PDF.
@@ -237,9 +242,10 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 
 ## Quién lo ve y cómo se cuida
 
-- **RF-RS-45** `[SI]` **Ve los sueldos solo quien el responsable elija.** `[OK]` Son tres permisos propios que ningún rol
-  trae de fábrica, tampoco Administrador; los da solo el SuperAdministrador: quien los tiene no los puede pasar. Se ven en
-  Roles cuando la sección está en el menú. Cargar a alguien con su correo, o cambiarle el CUIL a quien tiene uno, también pide
+- **RF-RS-45** `[SI]` **Los sueldos los ve solo quien tiene un rol con sus permisos.** Son tres permisos propios. De
+  fábrica los traen RRHH (los tres) y Contador (ver y aprobar); Administrador y SuperAdministrador, no. Quien administra puede dar
+  esos roles, también a sí mismo (RF-US-32), confirmando con la huella justo antes (RF-US-29). Sin ellos, nada de sueldos llega por ningún lado: ni sus pantallas, ni sus
+  anomalías o cuántas hay, ni un importe en Actividad. Cargar a alguien con su correo, o cambiarle el CUIL a quien tiene uno, también pide
   «Emitir recibos de sueldo» y confirmar: decide a dónde llega un recibo. En preproducción no hay datos de sueldos (RF-CF-23).
 
   | Id | Nombre | Qué deja hacer | Necesita |
@@ -248,7 +254,6 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   | `payroll.manage` | Recibos de sueldo | Cargar comercios y empleados y preparar los recibos y marcarlos firmados. | `payroll.review` |
   | `payroll.issue` | Emitir recibos de sueldo | Emitir, mandar y anular recibos, cambiar el correo de un empleado y vincular su celular. | `payroll.manage` |
 
-  El rol «Contador» es un rol común con «Revisar sueldos».
 - **RF-RS-46** `[OK]` **Lo que deja hacer «Emitir recibos de sueldo» pide confirmar con la huella** (RF-US-29). Ver, preparar,
   corregir y aprobar no.
 - **RF-RS-47** `[SI]` **Los importes empiezan ocultos** cada vez que se abre la sección; el ojo de la cabecera los

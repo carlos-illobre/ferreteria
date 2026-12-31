@@ -1,4 +1,6 @@
 // CU-03 RF-AN-02 RF-CO-08 RF-LP-02
+import { canDo } from "@domain/Access/canDo";
+import { catalogReaders } from "@shared/catalog/catalogReaders";
 import { isAskingParser } from "../parserRequestActions";
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
@@ -23,6 +25,12 @@ export const needsComment = (anomaly: Anomaly): boolean => anomaly.fix === MARK_
 
 // RF-CO-08: a provisional product's other way opens the product finder.
 const CHOOSE = "Elegir otro";
+
+// RF-AN-02 RF-US-22: the products to choose from come from the device's catalogue, which asks for a permission of its own.
+const lackingFor = ({ alt }: Anomaly): string | null =>
+  alt === CHOOSE && !canDo(...catalogReaders)
+    ? "Para elegir otro producto hace falta el permiso «Ver productos»."
+    : null;
 
 interface OtherWay {
   onOther: () => void;
@@ -103,6 +111,7 @@ export const ResolveButtons = ({ anomaly, comment, onDone }: ResolveButtonsProps
         isWide={Boolean(onDone)}
         isBusy={isBusy}
         offWhy={waitingFor(anomaly, comment)}
+        otherOffWhy={lackingFor(anomaly)}
         mainShortcut="anomalies.solve"
         // RF-TE-24: it opens a public request, with neither undo nor confirmation.
         isMainAsked={isAskingParser(anomaly)}

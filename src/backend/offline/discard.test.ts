@@ -1,8 +1,8 @@
 // Taking out of the device what it could not read (CU-25, RF-SC-36): only whoever may resolve anomalies, and it stays in Actividad.
 import { expect, it } from "vitest";
 import { entriesOf, phraseOf } from "@backend/app/auditLogFixtures";
+import { holdOnly } from "@backend/app/permissionFixtures";
 import { postJson } from "@backend/app/postJson";
-import { holdOnlySuperAdmin } from "@backend/app/roleFixtures";
 import { testApp } from "@backend/app/testApp";
 import type { AuditEntrySummary } from "@modules/audit/shared/types";
 
@@ -27,9 +27,9 @@ it("RF-SC-25: of an account taken away, it says that", async () => {
   );
 });
 
-it("RF-SC-36: without «Resolver anomalías», nobody", async () => {
+it("RF-SC-36: without «Resolver anomalías del negocio», nobody", async () => {
   const app = await testApp();
-  await holdOnlySuperAdmin(app);
+  await holdOnly(app, ["anomalies.view", "sell.charge"]);
   expect((await app.request("/api/offline/discard", postJson({ count: 1, why: "unreadable" }))).status).toBe(
     403,
   );

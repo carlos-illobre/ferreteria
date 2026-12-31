@@ -23,6 +23,8 @@ export interface Sell extends LineMath {
   data: SellData;
   // The device's catalog (ADR-0029): a new photo or barcode shows at once, and so do the server's new prices.
   products: Signal<Product[]>;
+  // Which sale it is: another one once it is charged or a new one starts, the same while it changes; «Deshacer» brings its own back.
+  saleRef: Signal<symbol>;
   lines: Signal<SaleLine[]>;
   selectedId: Signal<string | null>;
   // The last product added, also when it was there and there is one more of it.
@@ -74,7 +76,11 @@ const layers = (): Pick<
 
 const chargeState = (
   data: SellData,
-): Pick<Sell, "isCharged" | "isCharging" | "isAsking" | "isAskingAgain" | "oldPrices" | "oldTotal"> => ({
+): Pick<
+  Sell,
+  "saleRef" | "isCharged" | "isCharging" | "isAsking" | "isAskingAgain" | "oldPrices" | "oldTotal"
+> => ({
+  saleRef: signal(Symbol("sale")),
   isCharged: signal(data.sale.isCharged),
   isCharging: signal(false),
   isAsking: signal(false),

@@ -2,6 +2,7 @@
 // who may sign in.
 import { computed, signal, type ReadonlySignal, type Signal } from "@preact/signals";
 import { isParamValueValid } from "@shared/admin/paramValue";
+import { cellsOf } from "@shared/admin/cellsOf";
 import { paramCatalog } from "@shared/admin/paramCatalog";
 import type { AdminParts, AuthorizedUser, ParamCell, ParamId, ParamValues } from "@shared/admin/types";
 import type { ExampleGroup } from "@shared/reading/types";
@@ -34,7 +35,7 @@ export interface Admin extends PublicDataSignals {
   hasUsers: boolean;
   // ADR-0047 §9: the notices by permission the server sent this person (RF-US-21).
   notices: PermissionNotice[];
-  // RF-GE-10 ADR-0052 §2: the photos for the AI test by kind; empty while there are none or without «Parámetros».
+  // RF-GE-10 ADR-0052 §2: the photos for the AI test by kind; empty while there are none or without «Parámetros del sistema».
   aiExamples: ExampleGroup[];
   // Typed, valid and different from the value in use: what «Guardar cambios» saves.
   changed: ReadonlySignal<ParamCell[]>;
@@ -47,9 +48,7 @@ export interface Admin extends PublicDataSignals {
   invalidCount: ReadonlySignal<number>;
 }
 
-const cells: ParamCell[] = paramGroupsHere
-  .flatMap(({ blocks }) => blocks)
-  .flatMap((block) => (block.type === "value" ? [block.cell] : block.type === "rows" ? block.cells : []));
+const cellsHere: ParamCell[] = paramGroupsHere.flatMap(({ blocks }) => blocks).flatMap(cellsOf);
 
 // The fields show the values in use.
 export const textsOf = (cells: ParamCell[], values: ParamValues): Record<ParamId, string> =>
@@ -106,7 +105,9 @@ const shownOf = (data: AdminParts): Pick<Admin, "notices" | "aiExamples"> => ({
 
 // CU-02: every parameter with its value and its initial one; changes wait for «Guardar cambios».
 export const createAdmin = (data: AdminParts): Admin => {
-  const values = data.values ?? initialValues;
+  const values = { ...initialValues, ...data.values };
+  // Only the ones the server sent: the ones this person may change.
+  const cells = cellsHere.filter(({ id }) => data.values?.[id] !== undefined);
   const store = {
     cells,
     saved: signal(values),

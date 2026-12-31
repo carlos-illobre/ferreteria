@@ -2,8 +2,7 @@
 import type { JSX } from "preact";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import { useViewport } from "@modules/ui-kit/client/ui/index";
-import { CustomerForm } from "@domain/CustomerForm/CustomerForm";
-import type { CustomerFields } from "@shared/customers/types";
+import { NewCustomerForm } from "@domain/NewCustomer/NewCustomerForm";
 import { getCustomersData } from "./api";
 import { CustomersDesktop } from "./components/CustomersDesktop";
 import { CustomersPhone } from "./components/CustomersPhone";
@@ -12,25 +11,13 @@ import { customersActions } from "./customersActions";
 import { CustomersContext, type CustomersStore } from "./CustomersContext";
 import { useCustomers } from "./useCustomers";
 
-// Coming from a search that found nothing, the form starts with what was searched.
-const blankOf = (name: string): CustomerFields => ({
-  name,
-  description: "",
-  logoUrl: null,
-  invoiceType: "B",
-  cuit: null,
-  canUseAccount: true,
-});
-
 const NewCustomer = (): JSX.Element | null => {
   const customers = useCustomers();
   if (!customers.isAdding.value) return null;
   const name = customers.shown.value.length ? "" : customers.query.value.trim();
   return (
-    <CustomerForm
-      title="Nuevo cliente"
-      subtitle="Para venderle con su factura o a cuenta"
-      value={blankOf(name)}
+    <NewCustomerForm
+      name={name}
       onSave={(fields) => void customers.add(fields)}
       onClose={() => (customers.isAdding.value = false)}
     />

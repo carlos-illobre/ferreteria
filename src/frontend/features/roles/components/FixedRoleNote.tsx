@@ -10,7 +10,7 @@ export const FixedRoleNote = ({ role }: { role: Role }): JSX.Element => {
   if (role.fixed === "superAdmin") {
     return (
       <Notice tone="info" icon="shield-check" isInline>
-        Es un rol del sistema: nadie lo puede cambiar ni borrar. Tiene solo lo mínimo para arrancar.
+        Es un rol del sistema: nadie lo puede cambiar ni borrar.
       </Notice>
     );
   }

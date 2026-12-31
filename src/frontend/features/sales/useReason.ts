@@ -2,9 +2,11 @@
 import { useLayoutEffect, useState } from "preact/hooks";
 import type { FormProblem } from "@modules/ui-kit/client/ui/FormCheck/formProblems";
 import { otherProblems } from "@domain/ReasonPicker/otherProblems";
+import { yesNo } from "@modules/ui-kit/client/ui/AnswerRow/yesNo";
+import { type MoneyAnswer, useMoneyAnswer } from "./useMoneyAnswer";
 import { OTHER_REASON, reasonText } from "@domain/ReasonPicker/reasonText";
 import { returnQuantity } from "@shared/sales/returnQuantity";
-import type { DaySale, DaySaleItem, ReturnSale } from "@shared/sales/types";
+import type { DaySale, DaySaleItem, ReturnSale, SalesData } from "@shared/sales/types";
 import type { Picked, ReasonKind } from "./createSales";
 import { saleReasons } from "./saleReasons";
 import { useMoneyBack, type MoneyBack } from "./useMoneyBack";
@@ -17,6 +19,8 @@ export interface Reason {
   // What is given back of what was paid on account.
   money: MoneyBack;
   problems: FormProblem[];
+  // «¿Se devolvió la plata?» and its answer.
+  asked: MoneyAnswer;
   setReason: (reason: string) => void;
   setOther: (other: string) => void;
   step: (index: number, direction: 1 | -1) => void;
@@ -38,6 +42,7 @@ const firstOf = (sale: DaySale): Picked => ({
   reason: saleReasons[0] as string,
   other: "",
   back: firstBack(sale),
+  isMoneyBack: "",
   onSeen: () => undefined,
 });
 
@@ -56,6 +61,19 @@ const hasSome = (back: number[] | null): boolean => !back || back.some((quantity
 
 export const reasonIds = { items: "return-items", why: "sale-why" };
 
+interface Step {
+  index: number;
+  direction: 1 | -1;
+  unitSteps: SalesData["unitSteps"];
+}
+
+// One step more or less of a product.
+const stepped = ({ items }: DaySale, back: number[], { index, direction, unitSteps }: Step): number[] => {
+  const { quantity: sold, unit } = items[index] as DaySaleItem;
+  const next = returnQuantity({ quantity: back[index] as number, sold, unit, direction }, unitSteps);
+  return back.map((quantity, at) => (at === index ? next : quantity));
+};
+
 // The reason window's state: the reason (written when it is «Otro») and, for a return, how much of
 // each product comes back.
 export const useReason = (kind: ReasonKind, sale: DaySale, picked?: Picked): Reason => {
@@ -66,31 +84,32 @@ export const useReason = (kind: ReasonKind, sale: DaySale, picked?: Picked): Rea
   const [other, setOther] = useState(start.other);
   const [back, setBack] = useState(() => start.back.map(atMost(sale)));
   const comesBack = kind === "void" ? null : back;
+  const asked = useMoneyAnswer(kind, sale, start.isMoneyBack);
   const money = useMoneyBack(sale, comesBack, Boolean(picked));
-  const step = (index: number, direction: 1 | -1): void => {
-    const { quantity: sold, unit } = sale.items[index] as DaySaleItem;
-    const next = returnQuantity(
-      { quantity: back[index] as number, sold, unit, direction },
-      sales.data.unitSteps,
-    );
-    setBack(back.map((quantity, at) => (at === index ? next : quantity)));
-  };
+  const step = (index: number, direction: 1 | -1): void =>
+    setBack(stepped(sale, back, { index, direction, unitSteps: sales.data.unitSteps }));
   const why = reasonText(reason, other);
   const opened = sales.layer.value;
   // Closed or already sent meanwhile, nothing.
   const send = (): void => {
     if (sales.layer.value !== opened) return;
     sales.layer.value = null;
-    const wanted = { sale, reason: saidOf(reason, why), money: money.parts, picked: { reason, other, back } };
+    const wanted = {
+      sale,
+      reason: saidOf(reason, why),
+      money: money.parts,
+      picked: { reason, other, back, isMoneyBack: asked.isMoneyBack },
+    };
     if (comesBack) sales.registerReturn(wanted, returned(sale, comesBack));
-    else sales.voidSale(wanted);
+    else sales.voidSale({ ...wanted, isMoneyBack: yesNo.read(asked.isMoneyBack) });
   };
   return {
-    ...{ reason, other, back, money, setReason, setOther, step },
+    ...{ reason, other, back, money, setReason, setOther, step, asked },
     confirm: () => void money.isStill().then((isStill) => isStill && send()),
     problems: [
       ...(hasSome(comesBack) ? [] : [{ id: reasonIds.items, name: "elegir qué devuelve" }]),
       ...otherProblems(reasonIds.why, reason, other),
+      ...asked.problems,
     ],
   };
 };

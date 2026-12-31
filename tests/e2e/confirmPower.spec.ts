@@ -44,11 +44,13 @@ const giveAdmin = async (page: Page): Promise<void> => {
 
 // Cancelled: the one notice is «No se hizo el cambio», and the server heard it.
 const cancel = async (page: Page, gate: Locator): Promise<void> => {
+  const notices = page.locator('[role="status"], [role="alert"]').filter({ visible: true });
+  // Each change not made has its own notice, for a few seconds: with the one before still there, there would be two.
+  await expect(notices.filter({ hasText: "No se hizo el cambio" })).toHaveCount(0);
   const heard = page.waitForResponse((r) => r.url().endsWith("/api/login/confirm/cancelled"));
   await gate.getByRole("button", { name: "Cancelar" }).click();
-  await expect(gate).toBeHidden();
-  const notices = page.locator('[role="status"], [role="alert"]').filter({ visible: true });
   await expect(notices).toHaveText(["No se hizo el cambio"]);
+  await expect(gate).toBeHidden();
   expect([(await heard).status(), await (await heard).json()]).toEqual([200, { isCancelled: true }]);
 };
 

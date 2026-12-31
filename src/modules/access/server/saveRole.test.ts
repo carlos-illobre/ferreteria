@@ -94,7 +94,7 @@ describe("saveRole: a new role", () => {
 describe("saveRole: a change", () => {
   it("RF-US-16, RF-US-27: renames it, replaces its permissions, goes up one version and names its holders", async () => {
     const db = await accessTestDb();
-    await addTestRole(db, "cash", ["notes.view", "people.manage"]);
+    await addTestRole(db, "cash", ["notes.view", "pay.view"]);
     await giveDirect(db, "u2", ["cash"]);
     await giveDirect(db, "u1", ["cash"]);
     const saved = await inWrite(db, manager, (w) =>

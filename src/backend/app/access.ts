@@ -4,48 +4,51 @@
 // action through goes to the audit, which says why it was let through (ADR-0050 §4).
 import { createAllow } from "@modules/access/server/createAllow";
 import type { AccessSetup } from "@modules/access/server/accessSetup";
+import type { FixedRole } from "@modules/access/shared/fixedRoles";
+import { administratorPermissions } from "@shared/roles/factoryRoles";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
+import { guardedRole, protectedRoles } from "@shared/roles/protectedRoles";
+import { roleGivers } from "@shared/roles/roleGivers";
+import type { FixedRoleKey } from "@shared/roles/types";
 import { securityLimits } from "@shared/security/securityLimits";
 import type { AppEnv } from "./appEnv";
 import { notePermission } from "./audit";
 
+// What protects each of the two, as the module asks it (ADR-0064).
+const protectionOf = (
+  key: FixedRoleKey,
+): Pick<FixedRole, "givePermission" | "editPermission" | "cannotRemoveFromSelf"> => {
+  const { give, edit, isKeptBySelf } = protectedRoles[key];
+  return { givePermission: give, editPermission: edit, cannotRemoveFromSelf: isKeptBySelf };
+};
+
 export const accessSetup: AccessSetup = {
   catalog: permissionCatalog,
   fixedRoles: [
-    // SuperAdministrador: only the catalogue's exclusive permissions; nobody changes it nor takes it from themselves.
+    // SuperAdministrador: what an Administrador comes with and the catalogue's exclusive permissions; nobody changes it nor
+    // takes it from themselves.
     {
       id: "superAdmin",
       name: "SuperAdministrador",
-      givePermission: "fixed.giveSuperAdmin",
-      editPermission: null,
-      isExclusiveOnly: true,
-      cannotRemoveFromSelf: true,
+      ...protectionOf("superAdmin"),
+      alwaysGrants: administratorPermissions,
       initialPermissions: [],
     },
-    // Administrador: runs the system; starts with all of Administración and Roles and the errors of
-    // the application (RF-AN-04), none of the business.
+    // Administrador: accounts, roles, anomalies, suggestions and the system's parameters; none of the business nor the salaries.
     {
       id: "admin",
       name: "Administrador",
-      givePermission: "fixed.giveAdmin",
-      editPermission: "fixed.editAdmin",
-      isExclusiveOnly: false,
-      cannotRemoveFromSelf: false,
-      initialPermissions: [
-        "params.edit",
-        "users.manage",
-        "roles.manage",
-        "users.roles",
-        "users.rolesSelf",
-        "anomalies.errors",
-      ],
+      ...protectionOf("admin"),
+      alwaysGrants: null,
+      initialPermissions: administratorPermissions,
     },
   ],
   rules: {
     manageRoles: "roles.manage",
-    giveOwnRoles: "users.rolesSelf",
-    giveRolesOfHolder: { roleId: "admin", permission: "fixed.rolesOfAdmin" },
-    giveRoles: "users.roles",
+    giveOwnRoles: roleGivers.oneself,
+    giveRoles: roleGivers.others,
+    manageGuarded: guardedRole.edit,
+    giveGuarded: guardedRole.give,
     removeAccount: "users.manage",
     removeFixedAccount: "fixed.removeAccount",
   },

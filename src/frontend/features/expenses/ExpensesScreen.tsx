@@ -38,7 +38,7 @@ export const ExpensesScreen = (): JSX.Element | null => {
   return (
     <ExpensesContext.Provider value={expenses}>
       <HeadActions
-        actions={canDo("params.edit") ? [categories] : []}
+        actions={canDo("params.business") ? [categories] : []}
         view={stored}
         viewShortcut="expenses.view"
       />

@@ -17,7 +17,7 @@ const setUp = async (options?: { hasRoles: boolean }) => {
   return { device, removeOwner, other: await signInOther(app, options) };
 };
 
-it("RF-SC-25: with «Resolver anomalías», that its account was taken away; before, that it waits for it", async () => {
+it("RF-SC-25: with «Resolver anomalías del negocio», that its account was taken away; before, that it waits for it", async () => {
   const { device, removeOwner, other } = await setUp();
   const entry = device.seal(undone);
   expect(await device.send(entry, other)).toEqual({ result: "notNow", reason: "otherChecked" });
@@ -25,7 +25,7 @@ it("RF-SC-25: with «Resolver anomalías», that its account was taken away; bef
   expect(await device.send(entry, other)).toEqual({ result: "notNow", reason: "closedAccount" });
 });
 
-it("RF-SC-36: with «Resolver anomalías», that it is damaged", async () => {
+it("RF-SC-36: with «Resolver anomalías del negocio», that it is damaged", async () => {
   const { device, other } = await setUp();
   const damaged = { ...device.seal(undone), sealed: "A".repeat(40) };
   expect(await device.send(damaged, other)).toEqual({ result: "unreadable" });

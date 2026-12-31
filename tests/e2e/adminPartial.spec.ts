@@ -4,7 +4,7 @@
 // the common roles of whoever has no Administrador and takes away only the accounts without a fixed role. The role is
 // deleted at the end: the account is left without roles, as permissions.spec.ts needs it.
 import { expect, test, type Page, type Response } from "@playwright/test";
-import { e2eNoRolesEmail, e2eNoRolesToken } from "./e2eSession";
+import { e2eConfirmedToken, e2eNoRolesEmail, e2eNoRolesToken } from "./e2eSession";
 import { signedIn } from "./signedIn";
 
 const roleName = "Correos de prueba";
@@ -21,7 +21,8 @@ const rowOf = (page: Page, email: string): ReturnType<Page["locator"]> =>
     .last();
 
 const makeRole = async (page: Page, permissions: RegExp[]): Promise<void> => {
-  await signedIn(page, "/roles");
+  // RF-US-17: a role to manage people and roles, only a SuperAdministrador who confirmed who they are.
+  await signedIn(page, "/roles", e2eConfirmedToken);
   await page.getByRole("button", { name: "Nuevo rol" }).click();
   await page.getByLabel("Nombre", { exact: true }).fill(roleName);
   for (const name of permissions) await page.getByRole("checkbox", { name }).click();
@@ -68,10 +69,15 @@ test("RF-US-22: con «Autorizar correos» y «Dar roles», Administración muest
   // ADR-0047 §9: the notice by permission for the SuperAdministradores does not reach it.
   await expect(other.getByText("Al arrancar, el sistema")).toHaveCount(0);
   await expect(other.getByPlaceholder("correo")).toBeVisible();
-  // RF-US-20: the first invented user has the fixed roles: neither their roles nor their access are for this account.
+  // RF-US-20: the first invented user has the two protected roles: their access is not for this account, nor are those two;
+  // any other role of theirs, yes (RF-US-18).
   const first = rowOf(other, "usuario1@ejemplo.com");
   await expect(first).toContainText("SuperAdministrador");
-  await expect(first.getByRole("button", { name: "Cambiar los roles" })).toHaveCount(0);
+  await first.getByRole("button", { name: "Cambiar los roles" }).click();
+  const theirs = other.getByRole("dialog", { name: "Roles de la persona" });
+  await expect(theirs.getByRole("checkbox", { name: /^\s*Mostrador/ })).toBeVisible();
+  await expect(theirs.getByRole("checkbox", { name: /^\s*(Super)?Administrador/ })).toHaveCount(0);
+  await theirs.getByRole("button", { name: "Cancelar" }).click();
   await expect(first.getByRole("button", { name: "Quitar el acceso" })).toHaveCount(0);
   // Without «Darse roles», not one's own either.
   await expect(rowOf(other, e2eNoRolesEmail)).toContainText(roleName);
@@ -109,11 +115,11 @@ test("RF-US-22: con «Autorizar correos» y «Dar roles», Administración muest
   await other.context().close();
 });
 
-test("RF-US-22: con «Parámetros» solo, Administración tiene los parámetros y el horario, sin las copias, la actividad ni las personas", async ({
+test("RF-US-22: con «Parámetros del negocio» solo, Administración tiene los parámetros y el horario, sin las copias, la actividad ni las personas", async ({
   page,
   browser,
 }) => {
-  await makeRole(page, [/^\s*Parámetros/]);
+  await makeRole(page, [/^\s*Parámetros del negocio/]);
   await giveRole(page);
   const other = await (
     await browser.newContext({ baseURL: String(test.info().project.use.baseURL) })
@@ -121,6 +127,8 @@ test("RF-US-22: con «Parámetros» solo, Administración tiene los parámetros 
   await signedIn(other, "/admin", e2eNoRolesToken);
   await expect(other.getByText("Porcentajes de ganancia")).toBeVisible();
   await expect(other.getByRole("tab")).toHaveText(["Parámetros", "Horario del local"]);
+  await expect(other.getByText("Correo de Privacidad")).toHaveCount(0);
+  await expect(other.getByText("Versiones anteriores que se guardan")).toHaveCount(0);
   await expect(other.getByRole("heading", { name: "Copias de seguridad" })).toHaveCount(0);
   await expect(other.getByRole("heading", { name: "Actividad" })).toHaveCount(0);
   for (const path of ["/users", "/roles", "/audit", "/secrets", "/processes", "/feedback"]) {

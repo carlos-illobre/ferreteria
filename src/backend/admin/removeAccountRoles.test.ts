@@ -50,7 +50,7 @@ const emails = async ({ request }: TestApp): Promise<string[]> =>
     ({ email }) => email,
   );
 
-// The test's user holds only the SuperAdministrador: the catalogue's exclusive permissions.
+// The test's user holds only the SuperAdministrador.
 const onlySuperAdmin = async (app: TestApp): Promise<void> => {
   await holdOnly(app, []);
   await app.db.insertInto("user_role").values({ user_id: app.userId, role_id: "superAdmin" }).execute();
@@ -139,14 +139,11 @@ describe("removing an account and its roles", () => {
     });
   });
 
-  it("RF-US-20: the SuperAdministrador alone does not remove an account without a fixed role (403 users.manage)", async () => {
+  it("RF-US-37: the SuperAdministrador alone removes any other account too, as an Administrador, without confirming", async () => {
     const app = await testApp();
     await addOther(app, [commonIds.roles.business]);
     await onlySuperAdmin(app);
-    await confirmedNow(app);
-    const response = await app.request("/api/admin/removeUser", remove);
-    expect(response.status).toBe(403);
-    expect(await response.json()).toMatchObject({ code: "no_permission", permission: "users.manage" });
-    expect(await emails(app)).toContain("other@example.com");
+    expect((await app.request("/api/admin/removeUser", remove)).status).toBe(200);
+    expect(await emails(app)).not.toContain("other@example.com");
   });
 });

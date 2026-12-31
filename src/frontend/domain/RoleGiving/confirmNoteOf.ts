@@ -1,17 +1,22 @@
-// RF-US-29 (ADR-0047 §8, audit UI-13): what the roles sheet says before saving a change that asks to confirm who
-// acts: every role changed whose permission (givingPermission, the one the server asks for) is one to confirm. A
-// fixed role says so; otherwise it is the roles of someone with Administrador. Nothing when none asks.
+// RF-US-29 (ADR-0047 §8): what the screens that give and take roles say before a change that asks to confirm who acts: one whose
+// permission (givingPermission, the one the server asks for) is one to confirm, or that gives a role with the salaries (the
+// catalogue's provenGiving). Nothing when none asks.
+import { hasAny } from "@modules/access/shared/hasAny";
 import type { AuthorizedUser } from "@shared/admin/types";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
+import type { RoleChoice } from "@shared/roles/types";
 import { givingPermission } from "./givingPermission";
-import { isFixedRole } from "./isFixedRole";
 
-const ASK = "te pedimos que confirmes que sos vos.";
+export interface RoleStep {
+  role: RoleChoice;
+  isGiven: boolean;
+}
 
-export const confirmNoteOf = (user: AuthorizedUser, changed: string[]): string | null => {
-  const asking = changed.filter((roleId) => permissionCatalog.confirm.has(givingPermission(user, roleId)));
-  if (!asking.length) return null;
-  return asking.some(isFixedRole)
-    ? `Para dar o quitar un rol del sistema ${ASK}`
-    : `Para cambiar los roles de alguien que tiene Administrador ${ASK}`;
-};
+const asksToConfirm = (user: AuthorizedUser, { role, isGiven }: RoleStep): boolean =>
+  permissionCatalog.confirm.has(givingPermission(user, role)) ||
+  (isGiven && hasAny(permissionCatalog.provenGiving, role.permissions));
+
+export const confirmNoteOf = (user: AuthorizedUser, steps: RoleStep[]): string | null =>
+  steps.some((step) => asksToConfirm(user, step))
+    ? "Para hacer este cambio te pedimos que confirmes que sos vos."
+    : null;

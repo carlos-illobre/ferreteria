@@ -8,10 +8,10 @@ import { printPages } from "@lib/pdf/printPages";
 import { useNavigate } from "@lib/router/useNavigate";
 import { dayMonthYear } from "@modules/es-ar/shared/dayMonthYear";
 import { Button, Notice, showToast, useViewport } from "@modules/ui-kit/client/ui/index";
-import { makeReceipts, markSigned } from "../api";
+import { anotherMaker } from "../anotherMaker";
+import { markSigned } from "../api";
 import type { OpenReceipt } from "../createReceipt";
 import { receiptFileName } from "../receiptFileName";
-import { savePayroll } from "../savePayroll";
 import { DecisionButton } from "./DecisionButton";
 import { SendAction, SentMails } from "./MailActions";
 import { SignDialog } from "./SignDialog";
@@ -102,21 +102,15 @@ const VoidAction = ({ open }: OpenProps): JSX.Element | null => {
 // RF-RS-31: it says which it takes the place of and goes by the accountant again.
 const Another = ({ open }: OpenProps): JSX.Element | null => {
   const navigate = useNavigate();
+  const [maker] = useState(anotherMaker);
   const { month, employeeId, canMakeAnother } = open.receipt.value;
   if (!canMakeAnother || !canDo("payroll.manage")) return null;
-  const make = (): void => {
-    let made: string | undefined;
-    const save = async (key: string): Promise<void> => {
-      [made] = (await makeReceipts({ month, employeeId }, key)).ids;
-    };
-    void savePayroll(save, {
-      ...{ failed: "No se pudo hacer otro recibo", saved: null },
-      // Somebody else may have made it: it is in the list.
-      reload: () => navigate(made === undefined ? "/payslips" : `/payslip/${made}`),
-    });
-  };
   return (
-    <Button {...{ variant: "primary", size: "lg", icon: "plus", isBlock: true }} onClick={make}>
+    <Button
+      {...{ variant: "primary", size: "lg", icon: "plus", isBlock: true }}
+      isBusy={maker.isMaking.value}
+      onClick={() => void maker.make({ month, employeeId }, navigate)}
+    >
       Hacer otro
     </Button>
   );

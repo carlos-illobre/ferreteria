@@ -7,10 +7,10 @@ export const roleDescriptionMax = 200;
 
 const idText = v.pipe(v.string(), v.maxLength(100));
 
-// S4 UI-3: the marks that turn the direction of what follows (U+200E, U+200F, U+202A–U+202E, U+2066–U+2069) and the
-// ones that do not show (zero width, U+200B–U+200D, U+2060, U+FEFF): a role's name never needs them, and with them one
-// role could look like another, or turn a phrase around it.
-const nameMarks = /[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
+// S4 UI-3: the marks that turn the direction of what follows and every one that does not show (the zero width ones, the soft
+// hyphen, the fillers of other scripts): a role's name never needs them, and with them one role could look like another, or
+// turn a phrase around it.
+const nameMarks = /\p{Default_Ignorable_Code_Point}/gu;
 
 export const withoutNameMarks = (name: string): string => name.replace(nameMarks, "");
 
@@ -30,10 +30,13 @@ export const roleDraftSchema = v.object({
 
 export type RoleDraft = v.InferOutput<typeof roleDraftSchema>;
 
-// Deleting a role names the version it was seen at (RF-US-27).
+// Deleting a role names the version it was seen at and who the screen said loses it (RF-US-25, RF-US-27): how many, and which
+// ones as the host names them (the host turns them into user ids); null: that screen does not show who, only how many.
 export const roleDeletionSchema = v.object({
   id: idText,
   version: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(1_000_000_000)),
+  people: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(1_000_000_000)),
+  holders: v.nullable(v.pipe(v.array(v.pipe(v.string(), v.maxLength(320))), v.maxLength(2000))),
 });
 
 export type RoleDeletion = v.InferOutput<typeof roleDeletionSchema>;

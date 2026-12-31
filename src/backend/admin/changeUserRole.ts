@@ -1,7 +1,6 @@
 // CU-19 RF-US-18, RF-US-20, RF-US-24, RF-US-26, RF-US-27: gives or takes one role of one person with the access
-// module's giveRole and takeRole, which ask for the permission of each case (a fixed role, one's own, an
-// Administrador's, anyone else's), refuse giving a role with a permission one lacks and taking one's own
-// SuperAdministrador. The person is looked up in the same transaction, so a role never lands on an account removed
+// module's giveRole and takeRole, which ask for the permission of each case (a fixed role, one's own, anyone
+// else's) and refuse taking one's own SuperAdministrador. The person is looked up in the same transaction, so a role never lands on an account removed
 // meanwhile (RF-US-25). The person is told once it changed, so their open screens redraw; it answers their roles as
 // they are now. Its audit names the person and the role as they are called now (ADR-0050 §1.2), also when it is
 // refused: the rows of user_role carry only ids.
@@ -43,7 +42,7 @@ export const changeUserRole = async (
   change: UserRoleChange,
 ): Promise<UserRoles> => {
   const { db, session, permissions } = c.var;
-  const actor = { userId: session.userId, permissions };
+  const actor = { userId: session.userId, permissions, isConfirmed: session.isConfirmed };
   const operation = change === "give" ? giveRole : takeRole;
   const before = await rolePermissions(db, accessSetup, roleId);
   const { userId, isChanged } = await db.transaction().execute(async (trx) => {

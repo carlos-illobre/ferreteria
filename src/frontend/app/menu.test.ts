@@ -40,8 +40,8 @@ describe("menu", () => {
     expect(menu.filter(({ isMore }) => isMore).map(({ name }) => name)).toEqual([
       "Clientes",
       "Costos",
+      "RRHH",
       "Reportes",
-      "Anomalías",
       "Procesos",
       "Sugerencias",
       "Administración",
@@ -53,8 +53,9 @@ describe("menu", () => {
     const section = menu.find(({ id }) => id === "administration");
     const tabs = section?.tabs?.map(({ name, permissions }) => [name, permissions?.[0]]);
     expect(tabs).toEqual([
-      ["Parámetros", "params.edit"],
-      ["Horario del local", "params.edit"],
+      ["Anomalías", "anomalies.view"],
+      ["Parámetros", "params.business"],
+      ["Horario del local", "params.business"],
       ["Usuarios", "users.manage"],
       ["Roles", "roles.manage"],
       ["Actividad", "audit.manage"],
@@ -65,21 +66,19 @@ describe("menu", () => {
 
   it("RF-TE-20: cada pestaña tiene su tecla (Alt + 1, 2…)", () => {
     const known = keyTable.flatMap(({ actions }) => actions).map(({ id }) => id);
-    // With a second row, its tabs go on from the first one's.
-    const rows = menu.map(
-      ({ tabs = [] }) => tabs.length + Math.max(0, ...tabs.map((tab) => tab.tabs?.length ?? 0)),
-    );
-    const most = Math.max(...rows);
+    const most = Math.max(...menu.map(({ tabs = [] }) => tabs.length));
     expect(known).toContain(`app.tab${most}`);
   });
 
-  it("RF-AN-01 RF-CO-06: el número de Anomalías y de Pedidos sigue su cuenta y no se muestra en cero", () => {
-    const anomalies = menu.find(({ id }) => id === "anomalies");
-    const orders = menu.flatMap(({ tabs }) => tabs ?? []).find(({ id }) => id === "orders");
-    expect([anomalies?.count, orders?.count]).toEqual([undefined, undefined]);
+  it("RF-AN-01 RF-CO-06: el número de Anomalías, también en Administración, y el de Pedidos siguen su cuenta y no se muestran en cero", () => {
+    const tabs = menu.flatMap(({ tabs: own }) => own ?? []);
+    const section = menu.find(({ id }) => id === "administration");
+    const counted = [section, ...["anomalies", "orders"].map((one) => tabs.find(({ id }) => id === one))];
+    const shown = (): unknown[] => counted.map((entry) => entry?.count);
+    expect(shown()).toEqual([undefined, undefined, undefined]);
     openAnomalyCount.value = 3;
     counts.awaitingOrders = 2;
-    expect([anomalies?.count, orders?.count]).toEqual([3, 2]);
+    expect(shown()).toEqual([3, 3, 2]);
     openAnomalyCount.value = 0;
   });
 });

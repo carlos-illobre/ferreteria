@@ -36,13 +36,25 @@ describe("deleting a role", () => {
     vi.mocked(api.deleteRole).mockResolvedValueOnce({ isChanged: false, role: roleOf(store, "deposito") });
     await store.confirmDelete();
     expect(api.deleteRole).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "deposito", version: 1 }),
+      {
+        role: expect.objectContaining({ id: "deposito", version: 1 }),
+        holders: ["usuario3@ejemplo.com"],
+      },
       expect.any(String),
     );
     expect(store.deleting.value).toBeNull();
     expect(names(store)).not.toContain("Depósito");
     expect(store.opened.value?.name).toBe("Encargado");
     expect(lastToast()?.text).toBe("Se borró el rol «Depósito»");
+  });
+
+  it("RF-US-25: to who does not see the people, it says how many, and that is what is sent", async () => {
+    const store = await loaded();
+    store.users.value = null;
+    vi.mocked(api.deleteRole).mockResolvedValueOnce({ isChanged: false, role: roleOf(store, "deposito") });
+    store.askDelete();
+    await store.confirmDelete();
+    expect(vi.mocked(api.deleteRole).mock.lastCall?.[0]).toMatchObject({ holders: null });
   });
 
   it("RF-US-27: a role someone else changed meanwhile is not deleted: it shows as it is now", async () => {

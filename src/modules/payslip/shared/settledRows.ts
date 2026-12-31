@@ -20,13 +20,14 @@ export interface ScaleRow {
   content: ScaleContent;
 }
 
-interface Stay {
+export interface Stay {
   startedOn: string;
   leftOn: string | null;
 }
 
 export interface PayrollRecord {
-  employee: Stay;
+  // earlier: when they worked before in the same business, with the same CUIL (RF-RS-09); without any, nothing.
+  employee: Stay & { earlier?: readonly Stay[] };
   // Everybody of their business, and the first month with no receipt of any of them; null if there is none.
   staff: { people: readonly Stay[]; openFrom: Month | null };
   // The employee's, their business's and the agreement's: each setting has only one owner.

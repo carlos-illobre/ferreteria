@@ -16,6 +16,7 @@ export const keyTable: KeyPlace[] = [
     { id: "app.tab4", name: "Cuarta pestaña", keys: "Alt+4", isHarmless: true },
     { id: "app.tab5", name: "Quinta pestaña", keys: "Alt+5", isHarmless: true },
     { id: "app.tab6", name: "Sexta pestaña", keys: "Alt+6", isHarmless: true },
+    { id: "app.tab7", name: "Séptima pestaña", keys: "Alt+7", isHarmless: true },
     { id: "app.undo", name: "Deshacer lo último", keys: "Alt+Z", isHarmless: true },
     { id: "app.amounts", name: "Ocultar o mostrar los importes", keys: "Alt+I" },
     { id: "app.signOut", name: "Salir de la aplicación", keys: null, isToButton: true },

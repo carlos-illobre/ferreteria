@@ -63,7 +63,7 @@ llegó al servidor.
   texto propio al apagar, así que el aviso está a la vista todo el corte. **Hasta que salgan, esas ventas están solo en
   esa computadora:** no van en la copia de seguridad de ese día.
 - **RF-SC-34** `[OK]` **Al otro día,** la entrada dice «Hay ventas de ayer sin mandar en esta compu. Salen cuando entre
-  quien las hizo. Si ya no tiene cuenta, las saca quien puede «Resolver anomalías»». Al entrar esa persona salen primero, antes de vender, con su día y su hora. La caja de ayer se cierra
+  quien las hizo. Si ya no tiene cuenta, las saca quien puede «Resolver anomalías del negocio»». Al entrar esa persona salen primero, antes de vender, con su día y su hora. La caja de ayer se cierra
   después. Al terminar dice cuántas fueron y por cuánto, con la lista a un toque, y queda **una** anomalía con todas
   juntas: son ventas que entran en otro día.
 
@@ -82,7 +82,7 @@ llegó al servidor.
   cierra. `[OK]` Una venta queda **al precio que se cobró**, aunque haya cambiado mientras tanto.
 - **RF-SC-16** `[OK]` **Solo queda sin registrar, «para revisar» en Anomalías,** lo que el servidor no puede registrar
   por su cuenta: la persona ya no tiene el permiso; el producto o el cliente ya no existe; lo que se corrige no está; o
-  los datos no tienen sentido; o pasaron más de 30 días desde que se hizo. Quien tiene «Resolver anomalías» elige
+  los datos no tienen sentido; o pasaron más de 30 días desde que se hizo. Quien tiene «Resolver anomalías del negocio» elige
   «Registrar igual» o «No registrar», con un comentario si quiere. «No registrar» avisa lo que deja: el
   producto salió y la plata entró, así que el stock y la caja no van a coincidir. **Una operación nunca frena a las que
   siguen.**
@@ -93,7 +93,7 @@ llegó al servidor.
 - **RF-SC-17** `[OK]` **Lo guardado se borra del dispositivo solo cuando el servidor contestó** que lo registró o que lo
   dejó para revisar.
 - **RF-SC-36** `[SI]` **Una venta guardada que no se puede leer** (se dañó en esa compu) no se registra, y se dice: la franja
-  «1 venta no se puede leer. No se va a registrar.», la lista y «Salir». Quien tiene «Resolver anomalías» la puede sacar
+  «1 venta no se puede leer. No se va a registrar.», la lista y «Salir». Quien tiene «Resolver anomalías del negocio» la puede sacar
   con «Sacarla», que pide confirmar porque no se puede recuperar; queda en Actividad quién la sacó. Necesita internet. Sin
   ese permiso, la lista dice cuál hace falta. Si alguien sabe qué venta era, se carga en papel (RF-VE-05).
 - **RF-SC-18** `[OK]` **Cada operación queda con la hora en que se hizo,** en la venta, en el stock y en la caja de ese
@@ -116,12 +116,12 @@ llegó al servidor.
     acá», con «Quedarme» y «Salir», y que sin internet nadie va a poder vender en esa compu. Se pierden si esa persona
   no vuelve a entrar ahí o si se borran los datos de Chrome.
 - **RF-SC-24** `[SI]` **Si entra otra persona,** ve solo «Hay cosas sin mandar de otra persona», sin nombre, cantidades ni
-  importes. No las puede ver, mandar ni borrar. `[OK]` La excepción es quien tiene «Resolver anomalías»: si alguna no se va a
+  importes. No las puede ver, mandar ni borrar. `[OK]` La excepción es quien tiene «Resolver anomalías del negocio»: si alguna no se va a
   registrar nunca, porque está dañada (RF-SC-36) o porque le quitaron la cuenta a quien la hizo (RF-SC-25), sabe cuántas son
   y las puede sacar; no de quién ni de cuánto.
 - **RF-SC-25** `[OK]` **Cuenta quitada** (RF-US-31): el dispositivo borra la copia del catálogo y lo demás, como hoy. Lo
   guardado queda cerrado y no sale: esas ventas se cargan como ventas en papel (RF-VE-05). A quien entra en esa compu con
-  «Resolver anomalías», la franja le dice «1 venta es de una cuenta quitada. No se va a registrar.», y la puede sacar como
+  «Resolver anomalías del negocio», la franja le dice «1 venta es de una cuenta quitada. No se va a registrar.», y la puede sacar como
   dice RF-SC-36.
 - **RF-SC-26** `[OK]` **Privacidad** (RF-US-13) dice qué queda en el dispositivo, cifrado, y hasta cuándo.
 

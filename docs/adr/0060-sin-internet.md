@@ -95,7 +95,7 @@ En orden, y con todo lo que escribe en una transacción:
 |---|---|
 | Tamaño: hasta 100 KB, como todo pedido. Por cuenta, hasta 1000 envíos por hora y 200 para revisar | «Ahora no» |
 | ¿Conoce la llave? | «Ahora no». **Nunca se descarta:** puede ser una copia restaurada |
-| ¿La llave es de la cuenta de la sesión? | «Ahora no»: espera a su dueño. Nunca se registra. A quien tiene «Resolver anomalías» le dice además si no se puede leer o si es de una cuenta quitada, para que la saque |
+| ¿La llave es de la cuenta de la sesión? | «Ahora no»: espera a su dueño. Nunca se registra. A quien tiene «Resolver anomalías del negocio» le dice además si no se puede leer o si es de una cuenta quitada, para que la saque |
 | ¿Abre? | «No se pudo leer»: el dispositivo la aparta, la muestra y no la borra |
 | ¿Ese lugar está libre? Si ya llegó lo mismo, contesta lo mismo | Otro contenido en ese lugar: «No se pudo leer» |
 | ¿El número de la operación es nuevo? | A revisar: ya es de otra |
@@ -114,7 +114,7 @@ En orden, y con todo lo que escribe en una transacción:
 - El contenido que no tiene la forma esperada se muestra solo como texto.
 - **Lo viejo se borra a los 180 días,** en la tarea del día (ADR-0037) y con su cuidado con el reloj: las llaves con lo que
   llegó con ellas, siempre juntas, y las revisiones decididas. Una sin decidir queda.
-- **«Sacarla»** (`POST /api/offline/discard`) solo anota en Actividad quién sacó cuántas y por qué (no se pueden leer, o son de una cuenta quitada), con el permiso «Resolver anomalías»; después
+- **«Sacarla»** (`POST /api/offline/discard`) solo anota en Actividad quién sacó cuántas y por qué (no se pueden leer, o son de una cuenta quitada), con el permiso «Resolver anomalías del negocio»; después
   las borra el dispositivo. Que faltan se sabe aparte, por el hueco en el orden.
 - **Quitar una cuenta cierra sus llaves,** también en una copia que se restaura.
 - **En preproducción no queda nada de esto** al restaurar una copia de producción: ni llaves, ni lo que llegó, ni lo que

@@ -70,14 +70,13 @@ describe("giving it", () => {
     await settled();
   });
 
-  it("ADR-0047 §2: given to an Administrador, only who may change their roles changes it from then on", async () => {
+  it("RF-US-18: given to oneself and taken, it says so", async () => {
     const store = await loaded();
     store.give(personIn(store, YOU));
-    expect(opened(store).isHeldByAdmin).toBe(true);
     await settled();
     expect(lastToast()?.text).toBe("Te diste el rol «Mostrador»");
     take(store, YOU);
-    expect(opened(store).isHeldByAdmin).toBeUndefined();
+    expect(opened(store).people).toBe(2);
   });
 
   it("RF-US-36: only to those who lack it, are not at the limit of roles and may be given it", async () => {
@@ -91,12 +90,11 @@ describe("giving it", () => {
     const bare = { email: "nuevo@ejemplo.com", lastSeen: "Nunca entró" };
     const users = [...(store.users.value ?? []).slice(0, 3), full, bare];
     expect(emails(roleCandidates(users, opened(store)))).toEqual([YOU, SELLER, bare.email]);
-    // RF-US-32: without all it grants, nobody; RF-US-18: an Administrador's only with its own permission.
+    // RF-US-18: with «Dar roles» alone, everybody but oneself, also without having what it grants (RF-US-32).
     myPermissions.value = new Set(["users.roles"]);
+    expect(emails(roleCandidates(users, opened(store)))).toEqual([SELLER, bare.email]);
+    myPermissions.value = new Set(["roles.manage"]);
     expect(roleCandidates(users, opened(store))).toEqual([]);
-    myPermissions.value = new Set(["users.roles", ...opened(store).permissions]);
-    const others = users.map((user) => ({ ...user, isYou: false }));
-    expect(emails(roleCandidates(others, opened(store)))).toEqual([SELLER, bare.email]);
   });
 });
 
