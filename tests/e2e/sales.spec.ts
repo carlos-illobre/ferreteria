@@ -54,10 +54,12 @@ test("RF-VE-05 RF-GE-07: cargar las ventas en papel con la foto del cuaderno", a
   await camera.locator("input[type=file]").setInputFiles(photo);
   const dialog = page.getByRole("dialog", { name: "Cargar ventas en papel" });
   await expect(dialog.getByText(/^Se leyeron/)).toBeVisible();
-  // The disc is found in the list; the sandpaper is not, and its price was not read: that sale is taken out.
+  // The disc is chosen by its likeness; the others are taken out: one is like two products, and the sandpaper, whose price was not read,
+  // like none.
   await expect(dialog.getByRole("combobox", { name: "Buscá el producto" }).first()).toHaveValue(
     "Disco de corte Norton 115 x 1 mm metal",
   );
+  await dialog.getByRole("button", { name: "Quitar la venta" }).last().click();
   await dialog.getByRole("button", { name: "Quitar la venta" }).last().click();
   const paper = saved(page, "paper");
   await dialog.getByRole("button", { name: "Guardar la venta" }).click();
