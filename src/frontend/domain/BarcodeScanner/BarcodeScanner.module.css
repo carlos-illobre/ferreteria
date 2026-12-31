@@ -73,4 +73,11 @@
       opacity: 0.85;
     }
   }
+  /* Large text in a low window (the browser's zoom): the camera whole in sight, with the line that goes over the code. */
+  @media (min-width: 900px) and (max-height: 700px) {
+    html[data-text="large"] .view {
+      width: min(100%, calc((100dvh - 250px) * 4 / 3));
+      margin-inline: auto;
+    }
+  }
 }
