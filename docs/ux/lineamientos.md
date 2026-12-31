@@ -589,7 +589,12 @@
   importación» (productos nuevos, renglones no leídos), sin comparación porque no hay lista anterior.
 
 ## La planilla de un proveedor
-- **[SI]** «Ver» es un botón suave con texto, al lado de «Descargar»: el ícono del ojo ya es el que tapa los precios.
+- **[SI]** Se abre desde Planillas tocando su **nombre**, sin botón «Ver»: el proveedor y el archivo son un solo enlace, el archivo
+  con el color de los enlaces; con el mouse encima se subrayan, como los nombres en Vender, y el globo dice «Ver la planilla».
+  En el celular, el nombre va en ese color. Si no se puede abrir, es texto común.
+- **[SI]** **«Descargar» va en la punta derecha del renglón y se ve como un botón,** con marco; es solo el ícono, porque la palabra no
+  entra a 1366 px. En la computadora tiene su propia columna, que no está para quien no puede descargar. Nunca queda cortado: si
+  falta lugar, el día pasa abajo del nombre.
 - **[SI]** Ocupa toda la pantalla de trabajo: el buscador, las hojas con cuántas filas coinciden y la planilla, con renglones
   parejos, números a la derecha y el encabezado fijo. En la computadora, con los números de fila del archivo.
 - **[SI]** Arriba, siempre a la vista y en el tono de aviso, «Precios del proveedor, no de venta» (en el celular, «Precios

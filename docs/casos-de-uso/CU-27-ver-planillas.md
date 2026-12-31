@@ -7,7 +7,7 @@
 - **Blanda:** CU-06 y CU-07 (el producto de la fila), CU-19 (el permiso), CU-24 (teclado).
 
 ## Flujo principal
-1. En Planillas, la persona toca «Ver» en la fila del proveedor.
+1. En Planillas, la persona toca el nombre de la planilla del proveedor.
 2. Se abre la planilla: arriba el proveedor, la fecha y «Precios del proveedor, no de venta»; abajo, sus filas.
 3. Escribe «silicona». Se marcan las coincidencias, la pantalla va a la primera y dice «1 de 12».
 4. Con Enter o las flechas pasa a la siguiente. Si prefiere, prende «Ver solo esas filas».
@@ -25,7 +25,7 @@
   si el archivo ya no existe, lo dice y vuelve a Planillas.
 - **Sin conexión:** la que ya está abierta se sigue usando; abrir otra dice «Sin conexión», con «Reintentar».
 - **No se puede leer (dañada, demasiado grande):** «No se pudo abrir la planilla», con «Descargar» para quien puede.
-- **La persona solo tiene «Ver las planillas»:** en Planillas ve las listas y su «Ver», y nada para importar ni descargar.
+- **La persona solo tiene «Ver las planillas»:** en Planillas ve las listas y las abre, y nada para importar ni descargar.
 - **A la persona le sacan el permiso mientras la mira:** la pantalla se cierra, como cualquier otra (RF-US-28).
 
 ## Celular
