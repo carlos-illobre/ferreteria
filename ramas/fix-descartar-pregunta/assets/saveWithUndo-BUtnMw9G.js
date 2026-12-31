@@ -1,0 +1,1 @@
+import{Ki as e}from"./index-CXenh40S.js";var t=({save:t,before:n,after:r,...i})=>(t(r),e({...i,onUndo:()=>t(n)}));export{t};
