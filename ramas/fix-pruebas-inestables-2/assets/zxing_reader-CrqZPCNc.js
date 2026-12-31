@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-pruebas-inestables-2/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};

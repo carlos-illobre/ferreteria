@@ -1,0 +1,1 @@
+var e=e=>e instanceof Error&&(e.name===`NotAllowedError`||e.name===`AbortError`);export{e as t};
