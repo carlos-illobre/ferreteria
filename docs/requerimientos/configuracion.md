@@ -10,7 +10,8 @@
   la conoce.
   - Agranda alrededor de un 30 % lo que se lee para trabajar (nombres, precios, cantidades, botones, campos, menús), nada
     queda por debajo de 16 px, y lo secundario lleva más contraste. Las cifras que se vienen a buscar son lo más grande.
-  - Las pantallas se acomodan para que todo entre: ningún texto cortado, ninguna barra horizontal.
+  - Las pantallas se acomodan para que todo entre: ningún texto cortado, ninguna barra horizontal. También con el zoom del
+    navegador en 110, 125 y 150 %.
   - No cambia nada con la opción apagada, ni en el celular, aunque la cuenta la tenga prendida. Tampoco lo que se imprime.
 - **RF-CF-02** `[SI]` **Administración**: parámetros que afectan a todos los usuarios, en sus pestañas Parámetros, Horario del
   local y Usuarios.
