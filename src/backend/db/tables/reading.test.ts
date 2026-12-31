@@ -15,6 +15,11 @@ const expected: ColumnKinds<ReadingTables> = {
     created_at: "text",
     day: "text",
   },
+  ai_attempt: {
+    ...{ id: "text", photo_key: "text", model: "text", plan: "text", kind: "text", outcome: "text" },
+    ...{ is_automatic: "integer", duration_ms: "integer", input_tokens: "integer", output_tokens: "integer" },
+    ...{ cost_usd_e6: "integer", ended: "text null", created_at: "text" },
+  },
   ai_example: { id: "text", kind: "text", answer: "text null", created_at: "text" },
 };
 

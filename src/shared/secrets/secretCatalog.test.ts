@@ -13,8 +13,12 @@ const github: SecretDeclaration = {
 
 describe("secretCatalog", () => {
   it("RF-CF-16: the GitHub token, in its file and with its env fallback (§3.6)", () => {
-    expect(secretIds).toEqual(["githubIssuesToken"]);
+    expect(secretIds).toEqual(["githubIssuesToken", "geminiKey"]);
     expect(secretCatalog.githubIssuesToken).toEqual(github);
+  });
+
+  it("ADR-0034 §2: Google's key for the photos comes only from the screen, never from env", () => {
+    expect(secretCatalog.geminiKey).toMatchObject({ file: "gemini-key", env: null });
   });
 
   it("ADR-0048 §3: the Drive token is not loaded from this screen", () => {

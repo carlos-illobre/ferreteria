@@ -12,6 +12,8 @@ import { dirname, join } from "node:path";
 const fallbackEnv = {
   "drive-token": null,
   "github-issues-token": "GITHUB_ISSUES_TOKEN",
+  // ADR-0034 §2: the key of the AI that reads the photos.
+  "gemini-key": null,
   // ADR-0062 §2: the business Gmail, its project's secret and its permission to send.
   "mail-client-secret": null,
   "mail-token": null,

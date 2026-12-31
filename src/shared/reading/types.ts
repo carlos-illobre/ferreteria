@@ -4,12 +4,20 @@
 // Delivery note (CU-13), supplier invoice (CU-15), notebook page (CU-10) and fixed cost receipt (CU-15).
 export type DocumentKind = "deliveryNote" | "invoice" | "notebook" | "receipt";
 
+// ADR-0034 §7: whether the provider's account is free (it may use the photos to improve its products) or paid. The key does
+// not say it: whoever chooses the model does.
+export type AiPlan = "free" | "paid";
+
+// RF-US-13: whether the photos go to a provider now, for Privacidad: off, with no model chosen or no key.
+export type AiUse = "off" | AiPlan;
+
 // RF-GE-08 RNF-23: the month's AI spending against its cap: under 80 %, from 80 % or all of it. notChosen
-// (RF-GE-10): no AI provider is chosen yet, so photos are not read: they are typed by hand with the photo in sight.
+// (RF-GE-10, RF-GE-11): no model is chosen or its key is missing, so photos are not read: they are typed by hand with the
+// photo in sight.
 export type AiSpend = "ok" | "near" | "over" | "notChosen";
 
 // A read photo: the reading to confirm or discard (its id), what the document says and the spending after it.
-// document is null when no provider is chosen (RF-GE-10): the photo waits to be kept as an example.
+// document is null when the photo was not read (RF-GE-10, RF-GE-11).
 export interface PhotoReading<T> {
   readingId: string;
   document: T | null;

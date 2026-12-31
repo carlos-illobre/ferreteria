@@ -13,7 +13,7 @@ import { receiveScreen } from "./receiveScreen";
 import { saveReceiving } from "./saveReceiving";
 
 export const routes = new Hono<AppEnv>()
-  .get("/receive", allow("receive.save"), async (c) => c.json(await receiveScreen(c.var.db, c.var.clock())))
+  .get("/receive", allow("receive.save"), async (c) => c.json(await receiveScreen(c.var)))
   .post("/read", allow("receive.save"), async (c) => c.json(await readNote(c)))
   .post(
     "/save",
