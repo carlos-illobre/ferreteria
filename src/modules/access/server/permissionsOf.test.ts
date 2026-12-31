@@ -1,7 +1,8 @@
 // A user's permissions (RF-US-17, RF-US-18, RF-US-24, ADR-0047 §2): the union of their roles with what they need;
 // the fixed role of the code has the catalogue's exclusive ones; nothing else grants an exclusive one.
 import { describe, expect, it } from "vitest";
-import { accessTestDb, addTestRole, giveDirect, testDeclarations, testSetup } from "./accessFixtures";
+import { accessTestDb, addTestRole, giveDirect, testSetup } from "./accessFixtures";
+import { testDeclarations } from "./testDeclarations";
 import { permissionsOf } from "./permissionsOf";
 
 const sorted = (permissions: Set<string>): string[] => [...permissions].sort();

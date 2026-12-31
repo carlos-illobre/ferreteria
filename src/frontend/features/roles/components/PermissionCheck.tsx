@@ -9,8 +9,8 @@ export interface PermissionCheckProps {
   isChecked: boolean;
   // The marked permissions that need this one: it stays marked while they are (RF-US-16).
   neededBy: PermissionDeclaration[];
-  // The one signed in may not put it in a role, and this one does not have it yet: it cannot be marked (canGive).
-  isOutOfReach: boolean;
+  // Why the one signed in may not add it (addingLock), when this role does not have it yet: it cannot be marked.
+  outOfReach: string | null;
   onChange: (isOn: boolean) => void;
 }
 
@@ -19,8 +19,8 @@ const names = (needing: PermissionDeclaration[]): string => {
   return quoted.length > 1 ? `${quoted.slice(0, -1).join(", ")} y ${quoted.at(-1) ?? ""}` : (quoted[0] ?? "");
 };
 
-const lockNoteOf = ({ neededBy, isOutOfReach }: PermissionCheckProps): string | null => {
-  if (isOutOfReach) return "No lo tenés: para sumarlo hacen falta «Dar roles» y «Darse roles»";
+const lockNoteOf = ({ neededBy, outOfReach }: PermissionCheckProps): string | null => {
+  if (outOfReach) return outOfReach;
   if (!neededBy.length) return null;
   return `${neededBy.length > 1 ? "Lo necesitan" : "Lo necesita"} ${names(neededBy)}`;
 };

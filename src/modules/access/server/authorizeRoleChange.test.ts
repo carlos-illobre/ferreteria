@@ -76,17 +76,36 @@ describe("authorizeRoleChange", () => {
   });
   it("SRV-2 ADR-0047 §2: a role one holds changes, but gains only what one holds, without «people.roles» and «people.rolesSelf»", async () => {
     const db = await accessTestDb();
-    await addTestRole(db, "mine", ["roles.manage"]);
+    await addTestRole(db, "mine", ["notes.view"]);
     await giveDirect(db, "u1", ["mine"]);
-    const more = draft({ id: "mine", version: 1, permissions: ["roles.manage", "notes.view"] });
+    const more = draft({ id: "mine", version: 1, permissions: ["notes.view", "notes.edit"] });
     expect(await refusal(inWrite(db, manager, (w) => saveRole(w, more, stamp)))).toMatchObject({
       status: 403,
       code: "not_own_permission",
-      permission: "notes.view",
+      permission: "notes.edit",
     });
-    const holder = actor("u1", ["roles.manage", "notes.view"]);
+    const holder = actor("u1", ["roles.manage", "notes.edit"]);
     await expect(inWrite(db, holder, (w) => saveRole(w, more, stamp))).resolves.toMatchObject({
       userIds: ["u1"],
     });
+  });
+
+  it("RF-US-17: one with a guarded permission, had or added, also asks for editing the boss", async () => {
+    const db = await accessTestDb();
+    await addTestRole(db, "accounts", ["people.roles"]);
+    const strong = actor("u1", ["roles.manage", "people.roles", "people.rolesSelf"]);
+    for (const change of [
+      { id: "accounts", version: 1, permissions: [] },
+      { permissions: ["people.roles"] },
+    ]) {
+      const saving = (who = strong): Promise<unknown> =>
+        inWrite(db, who, (w) => saveRole(w, draft({ name: "Cuentas", ...change }), stamp));
+      expect(await refusal(saving())).toMatchObject({ code: "no_permission", permission: "fixed.editBoss" });
+      await expect(
+        saving(actor("u1", ["roles.manage", "people.roles", "fixed.editBoss"])),
+      ).resolves.toBeDefined();
+      await db.deleteFrom("role_permission").where("role_id", "=", "r-new").execute();
+      await db.updateTable("role").set({ name_key: "otra" }).where("id", "=", "accounts").execute();
+    }
   });
 });

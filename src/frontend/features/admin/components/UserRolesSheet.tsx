@@ -5,7 +5,7 @@ import { Button, GroupHead, Notice, Overlay, OverlayFoot } from "@modules/ui-kit
 import type { AuthorizedUser } from "@shared/admin/types";
 import { roleLimits } from "@shared/roles/roleLimits";
 import type { RoleChoice } from "@shared/roles/types";
-import { confirmNoteOf } from "@domain/RoleGiving/confirmNoteOf";
+import { confirmNoteOf, type RoleStep } from "@domain/RoleGiving/confirmNoteOf";
 import { keptRoleNote } from "@domain/RoleGiving/keptRoleNote";
 import { RoleCheck } from "./RoleCheck";
 import styles from "./UserRoles.module.css";
@@ -23,6 +23,10 @@ const differ = (one: string[], other: string[]): string[] => [
   ...one.filter((id) => !other.includes(id)),
   ...other.filter((id) => !one.includes(id)),
 ];
+
+// What saving gives and takes.
+const stepsOf = (roles: RoleChoice[], changed: string[], picked: string[]): RoleStep[] =>
+  roles.filter(({ id }) => changed.includes(id)).map((role) => ({ role, isGiven: picked.includes(role.id) }));
 
 interface GroupProps {
   title: string;
@@ -80,7 +84,7 @@ export const UserRolesSheet = (props: UserRolesSheetProps): JSX.Element => {
   const had = user.roles ?? [];
   const [picked, setPicked] = useState(had);
   const changed = differ(picked, had);
-  const confirmNote = confirmNoteOf(user, changed);
+  const confirmNote = confirmNoteOf(user, stepsOf(roles, changed, picked));
   const group = (title: string, of: RoleChoice[]): JSX.Element => (
     <Group title={title} roles={of} sheet={props} picked={picked} onPick={setPicked} />
   );

@@ -4,7 +4,7 @@
 // the common roles of whoever has no Administrador and takes away only the accounts without a fixed role. The role is
 // deleted at the end: the account is left without roles, as permissions.spec.ts needs it.
 import { expect, test, type Page, type Response } from "@playwright/test";
-import { e2eNoRolesEmail, e2eNoRolesToken } from "./e2eSession";
+import { e2eConfirmedToken, e2eNoRolesEmail, e2eNoRolesToken } from "./e2eSession";
 import { signedIn } from "./signedIn";
 
 const roleName = "Correos de prueba";
@@ -21,7 +21,8 @@ const rowOf = (page: Page, email: string): ReturnType<Page["locator"]> =>
     .last();
 
 const makeRole = async (page: Page, permissions: RegExp[]): Promise<void> => {
-  await signedIn(page, "/roles");
+  // RF-US-17: a role to manage people and roles, only a SuperAdministrador who confirmed who they are.
+  await signedIn(page, "/roles", e2eConfirmedToken);
   await page.getByRole("button", { name: "Nuevo rol" }).click();
   await page.getByLabel("Nombre", { exact: true }).fill(roleName);
   for (const name of permissions) await page.getByRole("checkbox", { name }).click();

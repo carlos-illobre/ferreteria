@@ -15,8 +15,8 @@ export interface CurrentActor extends Actor {
 export const currentActor = async (
   db: Kysely<AccessTables>,
   setup: AccessSetup,
-  { userId, permissions }: Actor,
+  { userId, permissions, isConfirmed = false }: Actor,
 ): Promise<CurrentActor> => {
   const held = await permissionsOf(db, userId, setup);
-  return { userId, held, permissions: new Set([...permissions].filter((id) => held.has(id))) };
+  return { userId, held, isConfirmed, permissions: new Set([...permissions].filter((id) => held.has(id))) };
 };

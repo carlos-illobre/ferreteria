@@ -7,7 +7,7 @@ import type { AccessSetup } from "@modules/access/server/accessSetup";
 import type { FixedRole } from "@modules/access/shared/fixedRoles";
 import { administratorPermissions } from "@shared/roles/factoryRoles";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
-import { protectedRoles } from "@shared/roles/protectedRoles";
+import { guardedRole, protectedRoles } from "@shared/roles/protectedRoles";
 import { roleGivers } from "@shared/roles/roleGivers";
 import type { FixedRoleKey } from "@shared/roles/types";
 import { securityLimits } from "@shared/security/securityLimits";
@@ -47,6 +47,8 @@ export const accessSetup: AccessSetup = {
     manageRoles: "roles.manage",
     giveOwnRoles: roleGivers.oneself,
     giveRoles: roleGivers.others,
+    manageGuarded: guardedRole.edit,
+    giveGuarded: guardedRole.give,
     removeAccount: "users.manage",
     removeFixedAccount: "fixed.removeAccount",
   },

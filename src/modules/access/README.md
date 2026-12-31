@@ -6,7 +6,7 @@ nothing of the application it lives in (Ferrebress, ADR-0047). Copy `src/modules
 ## What it does
 
 - **Permissions are fixed in code.** Each feature of the host declares its own (`PermissionDeclaration`: id, group,
-  name, explanation, `needs`, `exclusive`, `confirm`). `buildCatalog` joins them once and computes what each one needs,
+  name, explanation, `needs`, `exclusive`, `confirm`, `guarded`, `provenGiving`). `buildCatalog` joins them once and computes what each one needs,
   directly or through another.
 - **Roles are made in the app.** A role is a name, a description and a set of permissions; a person may hold
   several and can do whatever any of them allows. Someone without roles can do only what the host leaves open.
@@ -18,7 +18,11 @@ nothing of the application it lives in (Ferrebress, ADR-0047). Copy `src/modules
   roles is a permission the host names (`AccessRules`), never who one is. A role is given (to anyone, also oneself) with
   its permission alone, whatever it grants. Adding to a role a permission one lacks asks for `giveRoles` and
   `giveOwnRoles` too (`canDelegate`, 403 `not_own_permission`): what goes in a role reaches whoever has it, also oneself.
-  Taking away is never limited. The one fixed rule: nobody takes a `cannotRemoveFromSelf` role from themselves, so one
+  Taking away is never limited.
+- **Who administers is decided above.** A role that grants a permission marked `guarded` (the ones to manage people and roles)
+  is made, changed, renamed and deleted only with `manageRoles` and `manageGuarded`, and given and taken with `giveGuarded`;
+  the account of who has one is removed with `removeFixedAccount`. It is a mark of the permission: the module looks at what the role
+  grants, inside the write's transaction. The one fixed rule: nobody takes a `cannotRemoveFromSelf` role from themselves, so one
   always remains.
 - **Who acts is read again inside the write's transaction** (`currentActor`): a role lost after the request was let
   in no longer acts, so two people taking each other's power at once cannot both succeed.
@@ -30,6 +34,8 @@ nothing of the application it lives in (Ferrebress, ADR-0047). Copy `src/modules
   inside it, needs it; with a common permission nothing is asked. The host proves who acts and repeats the request.
   `c.var.heldPermissions` also has the ones left out: only to tell what the person may know of (a thing hidden from
   whoever lacks the permission answers `confirm_needed`, not «not found»), never to let an action through.
+- **Giving what matters asks for the proof too.** Giving a role that grants a permission marked `provenGiving`, or adding one to a
+  role somebody has, answers 403 `confirm_needed` unless the host passes `isConfirmed: true` in the actor. Taking away does not.
 - It does not draw screens: the host draws them with `can` and the operations below.
 
 ## Files and functions
@@ -43,6 +49,7 @@ shared/   plain TypeScript (valibot only): the screens may import it
   can.ts            can(permissions, id), canAny(permissions, ids)
   canDelegate.ts    canDelegate({ held, givers }, ids): whether someone holding `held` may put `ids` in a role (the
                     screens use it to say why not)
+  hasAny.ts         hasAny(marked, ids): whether a role that grants `ids` has any of a marked set (`catalog.guarded`)
   fixedRoles.ts     FixedRole: id, name, givePermission, editPermission (null: nobody), alwaysGrants
                     (null: the stored ones), cannotRemoveFromSelf, initialPermissions
   roleSchemas.ts    roleDraftSchema (name ≤ 40, description ≤ 200; a new role: id null, version 0),
@@ -72,6 +79,8 @@ server/   kysely and hono; only the host's backend imports it
   takeRole.ts       takeRole(write, { userId, roleId }) → whether it changed
   removeUserRoles.ts   removeUserRoles(trx, userId): when the host removes an account
   canRemoveAccount.ts  canRemoveAccount(db, setup, { actor, userId }) → boolean
+  isGuardedAccount.ts  isGuardedAccount(setup, grants of a user) → whether removing it asks for removeFixedAccount
+  requireProof.ts   requireProof(setup, actor, ids): 403 confirm_needed for a provenGiving id without a recent proof
   whoCanGrant.ts    whoCanGrant(db, setup, { permission, askerId }) → { roles, userIds } (not the asker)
   createFixedRoles.ts  createFixedRoles(db, { fixedRoles, now }): for the host's migration; never touches a role
                        that exists
@@ -84,12 +93,12 @@ What each operation asks for (`AccessRules`, refusals as `AccessError`):
 
 | Operation | Asks for | Refuses with |
 |---|---|---|
-| `saveRole` of a new or common role | `manageRoles`; for a permission it adds that one lacks, also `giveRoles` and `giveOwnRoles` | 403 `no_permission`, `not_own_permission`; 400 `unknown_permission`, `exclusive_permission`, `needs_permission`; 409 `role_name_taken` (case and accents ignored), `too_many_roles`, `role_changed` (version is not the one read); 404 `role_not_found` |
+| `saveRole` of a new or common role | `manageRoles`; for a permission it adds that one lacks, also `giveRoles` and `giveOwnRoles`; with a guarded one, had or added, also `manageGuarded` | 403 `no_permission`, `not_own_permission`, `confirm_needed`; 400 `unknown_permission`, `exclusive_permission`, `needs_permission`; 409 `role_name_taken` (case and accents ignored), `too_many_roles`, `role_changed` (version is not the one read); 404 `role_not_found` |
 | `saveRole` of a fixed role | its `editPermission` (and the same for what it adds); name and description stay | 409 `role_fixed` (also when `editPermission` is null) |
-| `deleteRole` | `manageRoles`; never a fixed role | 403, 404, 409 `role_fixed`, `role_changed` (also when more or fewer people have it than said) |
+| `deleteRole` | `manageRoles` (and `manageGuarded`, as above); never a fixed role | 403, 404, 409 `role_fixed`, `role_changed` (also when more or fewer people have it than said) |
 | `giveRole`, `takeRole` of a fixed role | its `givePermission`, also on oneself | 403; 404; 409 `too_many_user_roles`; 403 `own_super_admin` (taking a `cannotRemoveFromSelf` role from oneself) |
-| `giveRole`, `takeRole` of a common role | to oneself `giveOwnRoles`; to anyone else `giveRoles` | same |
-| `canRemoveAccount` | `removeFixedAccount` if the user holds a fixed role, else `removeAccount`; pass the open transaction | — (boolean) |
+| `giveRole`, `takeRole` of a common role | one with a guarded permission, `giveGuarded`; any other, to oneself `giveOwnRoles`, to anyone else `giveRoles` | same; 403 `confirm_needed` |
+| `canRemoveAccount` | `removeFixedAccount` if the user holds a fixed role or a guarded permission, else `removeAccount`; pass the open transaction | — (boolean) |
 
 Every operation that writes runs inside the host's transaction (`db.transaction().execute((trx) => …)`), so it
 commits or rolls back with the host's own writes. `saveRole`, `deleteRole` change a role only at the `version` the

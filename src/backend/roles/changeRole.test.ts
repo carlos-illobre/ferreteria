@@ -104,13 +104,12 @@ describe("POST /api/roles/save", () => {
     const everything = permissionCatalog.permissions
       .map(({ id }) => id)
       .filter((id) => !permissionCatalog.exclusive.has(id));
-    const response = await save(app, {
-      id: mine.id,
-      version: mine.version,
-      name: mine.name,
-      permissions: everything,
-    });
-    expect(await codeOf(response)).toEqual([403, "not_own_permission"]);
+    // Nor by a new one, to be given later: that one holds none that guard it (guardedRoles.test.ts).
+    const common = everything.filter((id) => !permissionCatalog.guarded.has(id));
+    const { id, version, name } = mine;
+    const response = await save(app, { id, version, name, permissions: everything });
+    expect(await codeOf(response)).toEqual([403, "no_permission"]);
+    expect(await codeOf(await save(app, { permissions: common }))).toEqual([403, "not_own_permission"]);
     expect(await roleNamed(app, "Arma roles")).toEqual(mine);
     expect(
       (await app.request("/api/admin/addUser", postJson({ email: "usuario9@ejemplo.com" }))).status,

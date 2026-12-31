@@ -2,7 +2,7 @@
 // only then.
 import { describe, expect, it } from "vitest";
 import type { AuthorizedUser } from "@shared/admin/types";
-import { confirmNoteOf } from "./confirmNoteOf";
+import { confirmNoteOf, type RoleStep } from "./confirmNoteOf";
 
 const you: AuthorizedUser = {
   email: "usuario1@ejemplo.com",
@@ -22,20 +22,38 @@ const otherAdmin: AuthorizedUser = {
 };
 const unlisted: AuthorizedUser = { email: "nuevo@ejemplo.com", lastSeen: "Nunca entró" };
 
-const FIXED = "Para dar o quitar un rol del sistema te pedimos que confirmes que sos vos.";
+const NOTE = "Para hacer este cambio te pedimos que confirmes que sos vos.";
+
+const step = (id: string, permissions: string[] = [], isGiven = true): RoleStep => ({
+  role: { id, name: id, description: "", permissions },
+  isGiven,
+});
 
 describe("the roles sheet's warning before a change of power", () => {
   it("RF-US-29: giving or taking a fixed role, to anyone", () => {
-    expect(confirmNoteOf(other, ["admin"])).toBe(FIXED);
-    expect(confirmNoteOf(you, ["superAdmin"])).toBe(FIXED);
-    expect(confirmNoteOf(otherAdmin, ["mostrador", "admin"])).toBe(FIXED);
+    expect(confirmNoteOf(other, [step("admin")])).toBe(NOTE);
+    expect(confirmNoteOf(you, [step("superAdmin")])).toBe(NOTE);
+    expect(confirmNoteOf(otherAdmin, [step("mostrador"), step("admin", [], false)])).toBe(NOTE);
+  });
+
+  it.each(["users.manage", "users.roles", "users.rolesSelf", "roles.manage"])(
+    "RF-US-17 RF-US-29: giving or taking a role with %s, as Administrador",
+    (id) => {
+      for (const isGiven of [true, false])
+        expect(confirmNoteOf(other, [step("cuentas", [id], isGiven)])).toBe(NOTE);
+    },
+  );
+
+  it("RF-US-29 RF-RS-45: giving a role with the salaries, to others and to oneself; not taking it", () => {
+    for (const user of [you, other]) {
+      expect(confirmNoteOf(user, [step("rrhh", ["payroll.review"])])).toBe(NOTE);
+      expect(confirmNoteOf(user, [step("rrhh", ["payroll.review"], false)])).toBeNull();
+    }
   });
 
   it("RF-US-29: any other role, one's own, somebody else's or an Administrador's, or no change: nothing", () => {
-    expect(confirmNoteOf(you, ["mostrador"])).toBeNull();
-    expect(confirmNoteOf(other, ["deposito"])).toBeNull();
-    expect(confirmNoteOf(unlisted, ["deposito"])).toBeNull();
-    expect(confirmNoteOf(otherAdmin, ["mostrador"])).toBeNull();
+    for (const user of [you, other, unlisted, otherAdmin])
+      expect(confirmNoteOf(user, [step("mostrador", ["sell.charge"])])).toBeNull();
     expect(confirmNoteOf(otherAdmin, [])).toBeNull();
   });
 });

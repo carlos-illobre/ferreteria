@@ -22,7 +22,14 @@
      (`canDelegate`, 403 `not_own_permission`): lo que se pone en un rol le llega a quien lo tiene, que puede ser uno mismo.
      Sin eso, «Roles» solo alcanzaría para darse todo.
    - Un permiso exclusivo no entra en ningún rol, lo pida quien lo pida (400 `exclusive_permission`).
+   - **Quién administra lo decide un SuperAdministrador.** Los permisos para administrar personas y roles (`users.manage`,
+     `users.roles`, `users.rolesSelf`, `roles.manage`) llevan la marca `guarded` en el catálogo. Ponerlos o sacarlos de un rol, y
+     cambiar, renombrar, borrar, dar o quitar un rol que tiene alguno, pide lo mismo que Administrador (`fixed.editAdmin`,
+     `fixed.giveAdmin`), y quitar la cuenta de quien lo tiene, `fixed.removeAccount`. Es una marca del permiso: el módulo mira
+     qué da el rol, dentro de la transacción que escribe, no qué rol es. Un rol que ya los tenía los conserva.
    - Los permisos de sueldos dejan de ser «reservados»: van con RRHH y Contador, y los da quien da roles (RF-RS-45).
+     Llevan la marca `provenGiving`: dar un rol que tiene alguno, o sumárselo a un rol que alguien ya tiene, pide la huella
+     justo antes (403 `confirm_needed`, en el servidor); quitarlos, no.
 4. **Roles de fábrica (RF-US-37):** la instalación trae Encargado, Gerente, Contador y RRHH (`src/shared/roles/factoryRoles.ts`).
    Una migración los crea **una vez**, con un id cualquiera: desde ahí son de la gente, y el código no los vuelve a reconocer.
    - Uno borrado no vuelve al arrancar. Uno cuyo nombre ya usa otro rol no se crea, y el que estaba queda como estaba.
@@ -50,12 +57,12 @@
 - **Simpleza (5):** una sola pregunta en toda la aplicación, y tres reglas menos en el módulo.
 
 ## Consecuencias
-- Una sesión robada de quien administra alcanza para darse un rol del negocio o de sueldos sin huella; no para darse
-  Administrador ni SuperAdministrador. Queda en Actividad.
-- «Darse roles» solo, sin «Dar roles», alcanza para darse cualquier rol ya armado que no sea de los dos protegidos.
-- Quien administra puede armar un rol con los mismos permisos que Administrador: es un grupo de permisos como cualquiera, pero
-  sin lo exclusivo. No es el rol Administrador: lo cambia y lo borra cualquiera que tenga «Roles».
+- Una sesión robada de quien administra alcanza para darse un rol del negocio sin huella; no uno con sueldos, ni uno que
+  administre personas o roles. Queda en Actividad.
+- «Darse roles» solo, sin «Dar roles», alcanza para darse cualquier rol ya armado que no sea de los dos protegidos ni administre personas o roles, y uno con
+  sueldos, con la huella.
+- Quien administra no puede hacer a otro como él, ni con un rol propio: eso lo decide un SuperAdministrador.
 - Volver a la versión de antes encuentra todas sus filas; los permisos nuevos se ignoran (`withNeeds`).
 
 ## Se revisa si
-El responsable pide que dar un rol con sueldos confirme con la huella, o que haya permisos que resten.
+El responsable pide que otros permisos pidan la huella al darlos, o que haya permisos que resten.

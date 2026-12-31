@@ -1,7 +1,8 @@
 // Permissions of Recibos de sueldo (CU-26, RF-RS-45, RF-RS-46, RF-US-15, permisos.md).
 import type { PermissionDeclaration } from "@modules/access/shared/types";
 
-const common = { group: "Recibos de sueldo" } as const;
+// provenGiving: who sees the salaries is a decision of who proves who they are (RF-US-29, RF-RS-45).
+const common = { group: "Recibos de sueldo", provenGiving: true } as const;
 
 export const permissions: PermissionDeclaration[] = [
   {

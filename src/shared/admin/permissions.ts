@@ -23,29 +23,33 @@ export const permissions: PermissionDeclaration[] = [
     group: "Administración",
     name: "Autorizar correos",
     explanation:
-      "Agregar correos que pueden entrar y quitar los de quienes no tienen Administrador ni SuperAdministrador.",
+      "Agregar correos que pueden entrar y quitar los de quienes no administran personas ni roles.",
     needs: [],
+    guarded: true,
   },
   {
     id: "users.roles",
     group: "Administración",
     name: "Dar roles",
     explanation:
-      "Dar y quitar a otras personas cualquier rol menos Administrador y SuperAdministrador, también los que uno no tiene.",
+      "Dar y quitar a otras personas cualquier rol, también los que uno no tiene, menos los que administran personas o roles.",
     needs: [],
+    guarded: true,
   },
   {
     id: "users.rolesSelf",
     group: "Administración",
     name: "Darse roles",
-    explanation: "Darse y quitarse a uno mismo cualquier rol menos Administrador y SuperAdministrador.",
+    explanation: "Darse y quitarse a uno mismo cualquier rol menos los que administran personas o roles.",
     needs: [],
+    guarded: true,
   },
   {
     id: "fixed.giveAdmin",
     group: "Administración",
     name: "Dar o quitar Administrador",
-    explanation: "Dar o quitar el rol Administrador a cualquier persona, también a uno mismo.",
+    explanation:
+      "Dar o quitar el rol Administrador, y cualquiera que administre personas o roles, también a uno mismo.",
     needs: [],
     exclusive: true,
     confirm: true,
@@ -64,7 +68,7 @@ export const permissions: PermissionDeclaration[] = [
     group: "Administración",
     name: "Quitar cuentas con rol fijo",
     explanation:
-      "Quitar el correo de alguien que tiene Administrador o SuperAdministrador (nunca el propio).",
+      "Quitar el correo de alguien que tiene Administrador, SuperAdministrador u otro rol que administra personas o roles (nunca el propio).",
     needs: [],
     exclusive: true,
     confirm: true,

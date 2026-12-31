@@ -42,7 +42,7 @@ export const changeUserRole = async (
   change: UserRoleChange,
 ): Promise<UserRoles> => {
   const { db, session, permissions } = c.var;
-  const actor = { userId: session.userId, permissions };
+  const actor = { userId: session.userId, permissions, isConfirmed: session.isConfirmed };
   const operation = change === "give" ? giveRole : takeRole;
   const before = await rolePermissions(db, accessSetup, roleId);
   const { userId, isChanged } = await db.transaction().execute(async (trx) => {

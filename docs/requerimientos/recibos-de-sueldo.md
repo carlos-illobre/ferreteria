@@ -239,7 +239,7 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 
 - **RF-RS-45** `[SI]` **Los sueldos los ve solo quien tiene un rol con sus permisos.** Son tres permisos propios. De
   fábrica los traen RRHH (los tres) y Contador (ver y aprobar); Administrador y SuperAdministrador, no. Quien administra puede dar
-  esos roles, también a sí mismo (RF-US-32). Sin ellos, nada de sueldos llega por ningún lado: ni sus pantallas, ni sus
+  esos roles, también a sí mismo (RF-US-32), confirmando con la huella justo antes (RF-US-29). Sin ellos, nada de sueldos llega por ningún lado: ni sus pantallas, ni sus
   anomalías o cuántas hay, ni un importe en Actividad. Cargar a alguien con su correo, o cambiarle el CUIL a quien tiene uno, también pide
   «Emitir recibos de sueldo» y confirmar: decide a dónde llega un recibo. En preproducción no hay datos de sueldos (RF-CF-23).
 

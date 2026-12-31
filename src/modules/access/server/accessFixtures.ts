@@ -6,39 +6,15 @@ import { Kysely, SqliteDialect, sql } from "kysely";
 import { Migrator } from "kysely/migration";
 import { expect } from "vitest";
 import { buildCatalog } from "../shared/buildCatalog";
-import type { PermissionDeclaration } from "../shared/types";
 import { AccessError } from "./accessError";
 import type { AccessSetup, Actor } from "./accessSetup";
 import type { AccessWrite } from "./accessWrite";
 import { createFixedRoles } from "./createFixedRoles";
 import { defaultAccessLimits } from "./defaultAccessLimits";
+import { testDeclarations } from "./testDeclarations";
 import type { AccessMigration, AccessTables } from "./tables";
 
 const migrations = import.meta.glob<AccessMigration>("../migrations/*.ts", { eager: true });
-
-const declare = (id: string, needs: string[] = [], exclusive = false): PermissionDeclaration => ({
-  id,
-  group: id.split(".")[0] as string,
-  name: id,
-  explanation: `Lets you ${id}.`,
-  needs,
-  ...(exclusive ? { exclusive: true, confirm: true } : {}),
-});
-
-export const testDeclarations: PermissionDeclaration[] = [
-  declare("notes.view"),
-  declare("notes.edit", ["notes.view"]),
-  declare("notes.publish", ["notes.edit"]),
-  declare("pay.view"),
-  declare("people.manage"),
-  declare("people.roles"),
-  declare("people.rolesSelf"),
-  declare("roles.manage"),
-  declare("fixed.giveOwner", [], true),
-  declare("fixed.giveBoss", [], true),
-  declare("fixed.editBoss", [], true),
-  declare("fixed.removeAccount", [], true),
-];
 
 // What the boss starts with, and the owner always has too.
 const bossPermissions = ["people.manage", "roles.manage", "people.roles", "people.rolesSelf"];
@@ -69,6 +45,8 @@ export const testSetup = (declarations = testDeclarations): AccessSetup => ({
     manageRoles: "roles.manage",
     giveOwnRoles: "people.rolesSelf",
     giveRoles: "people.roles",
+    manageGuarded: "fixed.editBoss",
+    giveGuarded: "fixed.giveBoss",
     removeAccount: "people.manage",
     removeFixedAccount: "fixed.removeAccount",
   },

@@ -40,6 +40,11 @@ const groupsOf = (declarations: readonly PermissionDeclaration[]): PermissionGro
   return [...groups].map(([name, ids]) => ({ name, ids }));
 };
 
+type Mark = "exclusive" | "confirm" | "guarded" | "provenGiving";
+
+const markedOf = (declarations: readonly PermissionDeclaration[], mark: Mark): ReadonlySet<PermissionId> =>
+  new Set(declarations.filter((declaration) => declaration[mark]).map(({ id }) => id));
+
 export const buildCatalog = (declarations: readonly PermissionDeclaration[]): PermissionCatalog => {
   const map = byId(declarations);
   for (const declaration of declarations) checkNeeds(declaration, map);
@@ -47,7 +52,9 @@ export const buildCatalog = (declarations: readonly PermissionDeclaration[]): Pe
     permissions: declarations,
     groups: groupsOf(declarations),
     closure: new Map(declarations.map(({ id }) => [id, closureOf(id, map, [])])),
-    exclusive: new Set(declarations.filter((declaration) => declaration.exclusive).map(({ id }) => id)),
-    confirm: new Set(declarations.filter((declaration) => declaration.confirm).map(({ id }) => id)),
+    exclusive: markedOf(declarations, "exclusive"),
+    confirm: markedOf(declarations, "confirm"),
+    guarded: markedOf(declarations, "guarded"),
+    provenGiving: markedOf(declarations, "provenGiving"),
   };
 };

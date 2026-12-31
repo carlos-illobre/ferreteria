@@ -17,4 +17,11 @@ export const protectedRoles: Readonly<Record<FixedRoleKey, RoleProtection>> = {
   admin: { give: "fixed.giveAdmin", edit: "fixed.editAdmin", isKeptBySelf: false },
 };
 
+// What a role that grants a guarded permission (the ones to manage people and roles) asks for, as the Administrador does:
+// whoever could make another one would be deciding who administers.
+export const guardedRole = {
+  give: protectedRoles.admin.give,
+  edit: "fixed.editAdmin",
+} as const satisfies Record<string, PermissionId>;
+
 export const isFixedRole = (roleId: string): roleId is FixedRoleKey => Object.hasOwn(protectedRoles, roleId);

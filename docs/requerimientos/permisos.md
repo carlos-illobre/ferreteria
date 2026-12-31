@@ -10,6 +10,11 @@ justo antes (RF-US-29). Una persona puede hacer exactamente la suma de los permi
 pregunta qué rol tiene ([ADR-0064](../adr/0064-el-permiso-es-la-unidad.md)). En el código, cada funcionalidad declara los suyos en un archivo de
 su carpeta; esta tabla es la suma de esos archivos y tiene que coincidir con ellos.
 
+**Los que administran personas o roles** son cuatro: `users.manage`, `users.roles`, `users.rolesSelf` y `roles.manage`. Un rol que
+tiene alguno lo arma, lo cambia, lo borra, lo da y lo quita solo un SuperAdministrador, como a Administrador (RF-US-17).
+**Dar un permiso de sueldos** (`payroll.*`: dar un rol que tiene alguno, o sumárselo a un rol que alguien ya tiene) pide la huella
+justo antes; quitarlo, no (RF-US-29).
+
 **Necesita:** los permisos que se marcan solos al marcar este, y que no se pueden desmarcar mientras este siga
 marcado (RF-US-16). Una pantalla aparece en el menú si la persona tiene al menos uno de sus permisos; una sección con pestañas, con las
 que la persona puede abrir. Los costos (precio de lista,
@@ -47,16 +52,16 @@ muestran: quien tiene esos permisos los ve ahí.
 | Sugerencias (P-18) | `feedback.manage` | Sugerencias | Ver los reportes de errores y mejoras y marcarlos hechos o descartados. | — | Administrador | CU-17 |
 | Administración (P-16) | `params.business` | Parámetros del negocio | Cambiar los porcentajes, los recargos, los números de ventas, stock, compras y avisos, las categorías de costos fijos y el horario del local. | — | Encargado, Gerente | CU-02 |
 | | `params.edit` | Parámetros del sistema | Cambiar los parámetros de los procesos y los datos públicos. | — | Administrador | CU-02 |
-| | `users.manage` | Autorizar correos | Agregar correos que pueden entrar y quitar los de quienes no tienen Administrador ni SuperAdministrador. | — | Administrador | CU-01 |
-| | `users.roles` | Dar roles | Dar y quitar a otras personas cualquier rol menos Administrador y SuperAdministrador, también los que uno no tiene. | — | Administrador | CU-19 |
-| | `users.rolesSelf` | Darse roles | Darse y quitarse a uno mismo cualquier rol menos Administrador y SuperAdministrador. | — | Administrador | CU-19 |
-| | `fixed.giveAdmin` | Dar o quitar Administrador | Dar o quitar el rol Administrador a cualquier persona, también a uno mismo. | — | exclusivo | CU-19 |
+| | `users.manage` | Autorizar correos | Agregar correos que pueden entrar y quitar los de quienes no administran personas ni roles. | — | Administrador | CU-01 |
+| | `users.roles` | Dar roles | Dar y quitar a otras personas cualquier rol, también los que uno no tiene, menos los que administran personas o roles. | — | Administrador | CU-19 |
+| | `users.rolesSelf` | Darse roles | Darse y quitarse a uno mismo cualquier rol menos los que administran personas o roles. | — | Administrador | CU-19 |
+| | `fixed.giveAdmin` | Dar o quitar Administrador | Dar o quitar el rol Administrador, y cualquiera que administre personas o roles, también a uno mismo. | — | exclusivo | CU-19 |
 | | `fixed.giveSuperAdmin` | Dar o quitar SuperAdministrador | Dar el rol SuperAdministrador a otra persona, o quitárselo; nunca a uno mismo. | — | exclusivo | CU-19 |
-| | `fixed.removeAccount` | Quitar cuentas con rol fijo | Quitar el correo de alguien que tiene Administrador o SuperAdministrador (nunca el propio). | — | exclusivo | CU-01 |
+| | `fixed.removeAccount` | Quitar cuentas con rol fijo | Quitar el correo de alguien que tiene Administrador, SuperAdministrador u otro rol que administra personas o roles (nunca el propio). | — | exclusivo | CU-01 |
 | | `backups.manage` | Copias de seguridad | Conectar y desconectar el Google Drive de las copias, hacer una copia en el momento y cambiar sus ajustes (cada cuántas horas, copia de cierre, cuántas se guardan, prueba de restauración y avisos). | — | exclusivo | CU-20 |
 | Claves de servicios (P-23) | `secrets.manage` | Claves de servicios | Cargar, reemplazar y borrar las claves con las que la aplicación usa otros servicios (GitHub para pedir lectores y la lectura de fotos). Las claves nunca se ven. | — | exclusivo | — |
-| Roles (P-20) | `roles.manage` | Roles | Crear roles; renombrar, borrar y sumar o sacar permisos a cualquiera menos Administrador y SuperAdministrador. Para sumar uno que no se tiene hacen falta también «Dar roles» y «Darse roles». | — | Administrador | CU-19 |
-| | `fixed.editAdmin` | Cambiar el rol Administrador | Sumarle o sacarle permisos al rol Administrador (nunca uno exclusivo). | — | exclusivo | CU-19 |
+| Roles (P-20) | `roles.manage` | Roles | Crear roles; renombrar, borrar y sumar o sacar permisos a cualquiera menos los que administran personas o roles. Para sumar uno que no se tiene hacen falta también «Dar roles» y «Darse roles». | — | Administrador | CU-19 |
+| | `fixed.editAdmin` | Cambiar el rol Administrador | Sumarle o sacarle permisos al rol Administrador (nunca uno exclusivo), y crear, cambiar o borrar los roles que administran personas o roles. | — | exclusivo | CU-19 |
 | Actividad (P-21) | `audit.manage` | Actividad | Ver qué hizo cada persona en la aplicación, revisar que nadie haya cambiado ese registro y elegir cuántos años se guarda. | — | exclusivo | CU-21 |
 | Procesos (P-24) | `processes.view` | Ver procesos | Ver los diagramas de los procesos y sus versiones, y bajarlos como archivo o imagen. | — | Encargado, Gerente | CU-22 |
 | | `processes.edit` | Cambiar procesos | Crear diagramas, cambiarlos, traerlos de un archivo, cambiarles el nombre y volver a una versión anterior. | `processes.view` | Encargado, Gerente | CU-22 |

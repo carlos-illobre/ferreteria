@@ -1,19 +1,20 @@
 // Creates or changes a role (RF-US-16, RF-US-26, RF-US-27, ADR-0047 §2). A change applies only if the role is still
 // at the version the screen opened (409 role_changed); its permissions are then replaced. The name never repeats,
 // whatever its case or accents (409 role_name_taken), and the system holds at most limits.roles roles. Adding a
-// permission one does not hold asks for more (requireDelegable). Who acts is read
-// inside the write's transaction (currentActor).
+// permission one does not hold asks for more (requireDelegable), and one marked provenGiving, to a role somebody has, for a
+// recent proof (requireProof). Who acts is read inside the write's transaction (currentActor).
 import type { RoleDraft } from "../shared/roleSchemas";
 import { AccessError } from "./accessError";
 import type { AccessWrite } from "./accessWrite";
-import { authorizeRoleChange, type RoleChange } from "./authorizeRoleChange";
+import { authorizeRoleChange } from "./authorizeRoleChange";
 import { checkRolePermissions } from "./checkRolePermissions";
 import { currentActor, type CurrentActor } from "./currentActor";
 import { holdersOf } from "./holdersOf";
 import { requireDelegable } from "./requireDelegable";
+import { requireProof } from "./requireProof";
 import { roleNameKey } from "./roleNameKey";
 import { rolePermissions } from "./rolePermissions";
-import { storedRole } from "./storedRole";
+import { storedRole, type StoredRole } from "./storedRole";
 
 // The id and instant of a new role, made by the host (its UUIDs, its clock); unused when changing one.
 export interface NewRoleStamp {
@@ -98,17 +99,14 @@ const replacePermissions = async (
 const authorize = async (
   { db, setup }: AccessWrite,
   actor: CurrentActor,
-  change: RoleChange,
+  { stored, draft }: { stored: StoredRole | null; draft: RoleDraft },
 ): Promise<void> => {
-  const { stored, draft } = change;
-  authorizeRoleChange(setup, actor, change);
-  checkRolePermissions(setup.catalog, draft.permissions);
   const before = stored === null ? new Set<string>() : await rolePermissions(db, setup, stored.id);
-  requireDelegable(
-    setup,
-    actor,
-    draft.permissions.filter((id) => !before.has(id)),
-  );
+  authorizeRoleChange(setup, actor, { stored, before, draft });
+  checkRolePermissions(setup.catalog, draft.permissions);
+  const added = draft.permissions.filter((id) => !before.has(id));
+  requireDelegable(setup, actor, added);
+  if (stored !== null && (await holdersOf(db, stored.id)).length > 0) requireProof(setup, actor, added);
 };
 
 export const saveRole = async (

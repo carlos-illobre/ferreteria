@@ -1,4 +1,4 @@
-// Deletes a common role (RF-US-16, RF-US-25, RF-US-27, ADR-0047 §2): asks for the rules' manageRoles, never a
+// Deletes a common role (RF-US-16, RF-US-25, RF-US-27, ADR-0047 §2): asks for the rules' manageRoles (and manageGuarded, one with a guarded permission), never a
 // fixed role (409 role_fixed), and only at the version the screen saw (409 role_changed). Whoever held it loses
 // it in the same transaction; they are returned, since the change reaches them. With people,
 // how many the screen said lose it, one more or one less since is refused too (409 role_changed): nobody loses a role without being named first. Who
@@ -6,10 +6,11 @@
 import type { RoleDeletion } from "../shared/roleSchemas";
 import { AccessError } from "./accessError";
 import type { AccessWrite } from "./accessWrite";
+import { requireCommonRole } from "./authorizeRoleChange";
 import { currentActor } from "./currentActor";
 import { holdersOf } from "./holdersOf";
-import { requirePermission } from "./requirePermission";
 import { roleFixed } from "./roleFixed";
+import { rolePermissions } from "./rolePermissions";
 import { storedRole } from "./storedRole";
 
 export interface DeletedRole {
@@ -30,7 +31,7 @@ export const deleteRole = async (
   await storedRole(db, id);
   if (setup.fixedRoles.some((fixed) => fixed.id === id)) throw roleFixed();
   const actor = await currentActor(db, setup, write.actor);
-  requirePermission(setup, actor, setup.rules.manageRoles);
+  requireCommonRole(setup, actor, await rolePermissions(db, setup, id));
   const userIds = await holdersOf(db, id);
   if (people !== undefined && people !== userIds.length) throw roleChanged();
   await db.deleteFrom("role_permission").where("role_id", "=", id).execute();

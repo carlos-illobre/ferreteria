@@ -5,13 +5,14 @@ import { mockDelay } from "@lib/dev/mockDelay";
 import { canDo } from "@domain/Access/canDo";
 import { paramPermissionOf } from "@shared/admin/paramPermissions";
 import { paramCatalog } from "@shared/admin/paramCatalog";
+import { guardedMark } from "@domain/mocks/guardedMark";
 import { mockRoles, mockUserRoles } from "@domain/mocks/roles";
+import { confirmNoteOf } from "@domain/RoleGiving/confirmNoteOf";
 import type { AdminParts, AuthorizedUser, ParamId, ParamValues, PublicData } from "@shared/admin/types";
 import { noticeKinds } from "@shared/notices/noticeKinds";
 import { mockAiExamples } from "./aiExamples";
 import type { PermissionNotice } from "@shared/notices/types";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
-import { isFixedRole } from "@shared/roles/protectedRoles";
 import type { RoleChoice } from "@shared/roles/types";
 import { initialShopHours, type ShopHours } from "@shared/shopHours/shopHours";
 import type { ChangedDay } from "@shared/shopHours/types";
@@ -38,6 +39,7 @@ let publicData: PublicData =
 const withRoles = (user: AuthorizedUser): AuthorizedUser => ({
   ...user,
   roles: [...(mockUserRoles[user.email] ?? [])],
+  ...guardedMark(user.email),
 });
 
 const roleChoices = (): RoleChoice[] =>
@@ -145,8 +147,11 @@ export const saveRoleSteps = async (
   steps: { roleId: string; isGiven: boolean }[],
   onSaved: (roleId: string) => void,
 ): Promise<void> => {
-  // RF-US-29: a fixed role asks to confirm who acts.
-  if (steps.some(({ roleId }) => isFixedRole(roleId))) await mockConfirm();
+  // RF-US-29: what asks to confirm who acts, as the sheet says it.
+  const asked = steps.flatMap(({ roleId, isGiven }) =>
+    mockRoles.filter(({ id }) => id === roleId).map((role) => ({ role, isGiven })),
+  );
+  if (confirmNoteOf({ email, lastSeen: "" }, asked)) await mockConfirm();
   for (const { roleId, isGiven } of steps) {
     (isGiven ? giveRole : takeRole)(email, roleId);
     onSaved(roleId);

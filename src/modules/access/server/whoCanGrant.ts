@@ -32,7 +32,9 @@ export const whoCanGrant = async (
 ): Promise<Granters> => {
   const roles = (await listRoles(db, setup)).filter((role) => role.permissions.includes(permission));
   const grants = await readGrants(db, null);
-  const giving = roles.map(({ id }) => givingPermission(setup, { roleId: id, isSelf: false }));
+  const giving = roles.map(({ id, permissions }) =>
+    givingPermission(setup, { roleId: id, grants: permissions, isSelf: false }),
+  );
   const userIds = [...byUser(grants)]
     .filter(([userId, own]) => {
       const held = grantedPermissions(setup, own);

@@ -54,6 +54,8 @@ export interface AuthorizedUser {
   isYou?: boolean;
   // RF-US-18: the ids of the person's roles, when the server sends them (CU-19).
   roles?: string[];
+  // RF-US-20: it has a fixed role or manages people or roles: only a SuperAdministrador takes its access away.
+  isGuarded?: boolean;
 }
 
 // The id of a parameter of the catalogue (RF-CF-04).

@@ -12,7 +12,7 @@ export const GiveRoleSheet = (): JSX.Element | null => {
   const role = store.opened.value;
   if (!store.isGiving.value || !role) return null;
   const users = roleCandidates(store.users.value ?? [], role);
-  const confirmNote = users.map((user) => confirmNoteOf(user, [role.id])).find(Boolean);
+  const confirmNote = users.map((user) => confirmNoteOf(user, [{ role, isGiven: true }])).find(Boolean);
   const close = (): void => {
     store.isGiving.value = false;
   };

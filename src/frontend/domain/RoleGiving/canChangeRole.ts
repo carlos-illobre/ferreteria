@@ -6,4 +6,4 @@ import type { RoleChoice } from "@shared/roles/types";
 import { givingPermission } from "./givingPermission";
 
 export const canChangeRole = (user: AuthorizedUser, role: RoleChoice): boolean =>
-  canDo(givingPermission(user, role.id));
+  canDo(givingPermission(user, role));

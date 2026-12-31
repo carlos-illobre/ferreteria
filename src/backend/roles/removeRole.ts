@@ -11,7 +11,7 @@ import type { RoleDeletion } from "@modules/access/shared/roleSchemas";
 
 export const removeRole = async (c: Context<AppEnv>, deletion: RoleDeletion): Promise<{ id: string }> => {
   const { db, session, permissions } = c.var;
-  const actor = { userId: session.userId, permissions };
+  const actor = { userId: session.userId, permissions, isConfirmed: session.isConfirmed };
   const before = await rolePermissions(db, accessSetup, deletion.id);
   const { userIds } = await db
     .transaction()

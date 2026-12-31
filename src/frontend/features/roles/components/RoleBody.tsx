@@ -6,6 +6,7 @@ import { canEditRole } from "../canEditRole";
 import { useRoles } from "../useRoles";
 import { FixedRoleNote } from "./FixedRoleNote";
 import { PermissionChecks } from "./PermissionChecks";
+import { PowerNote } from "./PowerNote";
 import { RoleFields } from "./RoleFields";
 import { RoleHolders } from "./RoleHolders";
 import { RoleView } from "./RoleView";
@@ -26,7 +27,10 @@ const Head = ({ role }: { role: Role | null }): JSX.Element =>
       <p class={styles.about}>{role.description}</p>
     </>
   ) : (
-    <RoleFields />
+    <>
+      {role && <PowerNote role={role} />}
+      <RoleFields />
+    </>
   );
 
 // The open role: its name and description (fixed ones keep theirs) and who has it and its permissions; one the person may not

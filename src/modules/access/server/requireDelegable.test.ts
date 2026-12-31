@@ -21,17 +21,19 @@ const manager = ["roles.manage", "people.roles", "people.rolesSelf"];
 describe("saveRole: what may be put in a role", () => {
   it("SRV-2: with «roles.manage» alone, a permission one lacks is refused, naming it; one the role had stays, and one may go", async () => {
     const db = await accessTestDb();
-    await addTestRole(db, "cash", ["people.manage"]);
-    const viewer = actor("u1", ["roles.manage", "notes.view"]);
+    await addTestRole(db, "cash", ["notes.edit", "notes.view"]);
+    const viewer = actor("u1", ["roles.manage", "notes.publish"]);
     const change = (permissions: string[], version = 1): Promise<unknown> =>
       inWrite(db, viewer, (w) => saveRole(w, draft({ id: "cash", version, permissions }), stamp));
-    expect(await refusal(change(["people.manage", "pay.view"]))).toMatchObject({
+    expect(await refusal(change(["notes.edit", "notes.view", "pay.view"]))).toMatchObject({
       status: 403,
       code: "not_own_permission",
       permission: "pay.view",
     });
-    await expect(change(["people.manage", "notes.view"])).resolves.toMatchObject({ version: 2 });
-    await expect(change(["notes.view"], 2)).resolves.toMatchObject({ version: 3 });
+    await expect(change(["notes.edit", "notes.view", "notes.publish"])).resolves.toMatchObject({
+      version: 2,
+    });
+    await expect(change([], 2)).resolves.toMatchObject({ version: 3 });
   });
 
   it.each(["people.roles", "people.rolesSelf"])(
@@ -46,7 +48,7 @@ describe("saveRole: what may be put in a role", () => {
 
   it("RF-US-32 RF-RS-45: with both, any permission, also a salary one, in a new role or in one's own", async () => {
     const db = await accessTestDb();
-    const boss = actor("u1", manager);
+    const boss = { ...actor("u1", manager), isConfirmed: true };
     const make = (w: Parameters<typeof saveRole>[0]) =>
       saveRole(w, draft({ permissions: ["pay.view"] }), stamp);
     await expect(inWrite(db, boss, make)).resolves.toMatchObject({ version: 1 });
@@ -64,7 +66,7 @@ describe("saveRole: what may be put in a role", () => {
   });
 });
 
-describe("giveRole: its own permission is all it asks for", () => {
+describe("giveRole: what it asks for", () => {
   it("RF-US-18 RF-US-32: a role with what one lacks is given to others and to oneself, each with its permission", async () => {
     const db = await accessTestDb();
     await addTestRole(db, "accountant", ["pay.view"]);
@@ -72,10 +74,13 @@ describe("giveRole: its own permission is all it asks for", () => {
       ["u2", "people.roles"],
       ["u1", "people.rolesSelf"],
     ] as const) {
-      const give = inWrite(db, actor("u1", [permission]), (w) =>
-        giveRole(w, { userId, roleId: "accountant" }),
-      );
-      expect(await give).toBe(true);
+      const give = (isConfirmed: boolean): Promise<boolean> =>
+        inWrite(db, { ...actor("u1", [permission]), isConfirmed }, (w) =>
+          giveRole(w, { userId, roleId: "accountant" }),
+        );
+      // RF-US-29: the pay asks for a recent proof.
+      expect(await refusal(give(false))).toMatchObject({ code: "confirm_needed", permission: "pay.view" });
+      expect(await give(true)).toBe(true);
       expect(await rolesOfUser(db, userId)).toContain("accountant");
     }
   });

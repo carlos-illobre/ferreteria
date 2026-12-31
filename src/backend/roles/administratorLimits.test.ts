@@ -3,41 +3,19 @@
 // made for it, by a request of their own, or by two at once.
 import { describe, expect, it } from "vitest";
 import { confirmedNow } from "@backend/app/confirmFixtures";
-import { postJson } from "@backend/app/postJson";
 import { addPerson } from "@backend/app/roleFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { administratorPermissions } from "@shared/roles/factoryRoles";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
+import { give, holdersOf, holding, ME, post, save, take } from "./roleAsks";
 import { listedRoles, roleNamed } from "./rolesFixtures";
 
-const ME = "user@example.com";
-
-// Signed in with the Administrador and nothing else, having just confirmed who acts: the most they could ever do.
+// Having just confirmed who acts: the most they could ever do.
 const administrator = async (): Promise<TestApp> => {
-  const app = await testApp();
-  await app.db.deleteFrom("user_role").where("user_id", "=", app.userId).execute();
-  await app.db.insertInto("user_role").values({ user_id: app.userId, role_id: "admin" }).execute();
+  const app = await holding(["admin"]);
   await confirmedNow(app);
   return app;
 };
-
-const post = async (app: TestApp, path: string, body: unknown): Promise<[number, string | undefined]> => {
-  const response = await app.request(path, postJson(body));
-  return [response.status, ((await response.json()) as { code?: string }).code];
-};
-const save = (app: TestApp, edit: object): Promise<[number, string | undefined]> =>
-  post(app, "/api/roles/save", {
-    ...{ id: null, version: 0, name: "Otro", description: "", permissions: [] },
-    ...edit,
-  });
-const give = (app: TestApp, email: string, roleId: string): Promise<[number, string | undefined]> =>
-  post(app, "/api/admin/giveRole", { email, roleId });
-const take = (app: TestApp, email: string, roleId: string): Promise<[number, string | undefined]> =>
-  post(app, "/api/admin/takeRole", { email, roleId });
-const holdersOf = async (app: TestApp, roleId: string): Promise<string[]> =>
-  (await app.db.selectFrom("user_role").select("user_id").where("role_id", "=", roleId).execute()).map(
-    ({ user_id }) => user_id,
-  );
 
 describe("an Administrador and the roles", () => {
   it("RF-US-32 RF-RS-45: makes, gives to others and to oneself, changes and deletes any other, also with the salaries", async () => {
@@ -46,7 +24,7 @@ describe("an Administrador and the roles", () => {
     expect((await app.request("/api/payslips/people")).status).toBe(403);
     const everything = permissionCatalog.permissions
       .map(({ id }) => id)
-      .filter((id) => !permissionCatalog.exclusive.has(id));
+      .filter((id) => !permissionCatalog.exclusive.has(id) && !permissionCatalog.guarded.has(id));
     expect(await save(app, { name: "Todo", permissions: everything })).toEqual([200, undefined]);
     const { id } = await roleNamed(app, "Todo");
     expect(await give(app, email, id)).toEqual([200, undefined]);

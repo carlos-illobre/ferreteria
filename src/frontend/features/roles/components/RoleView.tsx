@@ -4,6 +4,7 @@ import { Icon } from "@modules/ui-kit/client/ui/index";
 import type { Role } from "@shared/roles/types";
 import { useRoles } from "../useRoles";
 import { FixedRoleNote } from "./FixedRoleNote";
+import { PowerNote } from "./PowerNote";
 import { RoleHolders } from "./RoleHolders";
 import styles from "./RoleEditor.module.css";
 
@@ -31,7 +32,7 @@ const OwnPermissions = ({ role }: { role: Role }): JSX.Element => {
 export const RoleView = ({ role }: { role: Role }): JSX.Element => {
   return (
     <>
-      {role.fixed && <FixedRoleNote role={role} />}
+      {role.fixed ? <FixedRoleNote role={role} /> : <PowerNote role={role} />}
       {role.description && <p class={styles.about}>{role.description}</p>}
       <RoleHolders role={role} />
       <OwnPermissions role={role} />

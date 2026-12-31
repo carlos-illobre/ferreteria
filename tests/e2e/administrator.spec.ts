@@ -1,5 +1,5 @@
 // CU-19 RF-US-17 RF-US-18 RF-US-25 RF-US-32 RF-US-37 RF-RS-45, on the real backend: somebody with the Administrador alone
-// sees Administración and nothing of the business nor the salaries; makes themselves RRHH with one tap and sees them; is
+// sees Administración and nothing of the business nor the salaries; giving themselves RRHH asks for the fingerprint, and with it they see them; is
 // offered neither Administrador nor SuperAdministrador; and deleting a role says who loses what. The account without roles
 // is used, and ends without them again.
 import { expect, test, type Locator, type Page, type Response } from "@playwright/test";
@@ -49,7 +49,17 @@ test("RF-US-17 RF-US-32: quien solo administra se da RRHH y ve los sueldos, y bo
   }
   expect((await other.request.get("/api/payslips/people")).status()).toBe(403);
 
-  await tick(other, "RRHH", "giveRole");
+  // RF-US-29: giving oneself the salaries asks for the fingerprint; cancelled, nothing changes.
+  await other.goto("/users");
+  await rowOf(other, e2eNoRolesEmail).getByRole("button", { name: "Cambiar los roles" }).click();
+  await other.getByRole("checkbox", { name: /^\s*RRHH/ }).click();
+  await expect(other.getByText("Para hacer este cambio te pedimos que confirmes que sos vos.")).toBeVisible();
+  await other.getByRole("button", { name: "Guardar", exact: true }).click();
+  const gate = other.getByRole("dialog", { name: "Confirmá que sos vos" });
+  await gate.getByRole("button", { name: "Cancelar" }).click();
+  await expect(gate).toBeHidden();
+  expect((await other.request.get("/api/payslips/people")).status()).toBe(403);
+  await tick(page, "RRHH", "giveRole");
   await expect(menu.getByRole("button", { name: "RRHH" })).toBeVisible();
   expect((await other.request.get("/api/payslips/people")).status()).toBe(200);
   await other.goto("/users");
@@ -61,6 +71,10 @@ test("RF-US-17 RF-US-32: quien solo administra se da RRHH y ve los sueldos, y bo
   await other.goto("/roles");
   await other.getByRole("button", { name: "Nuevo rol" }).click();
   await other.getByLabel("Nombre", { exact: true }).fill(ROLE);
+  // RF-US-17: the ones that decide who administers are off, and say why.
+  await expect(
+    other.getByText("Decide quién administra: solo un SuperAdministrador puede sumarlo"),
+  ).toHaveCount(4);
   await other.getByRole("checkbox", { name: /^\s*Contar stock/ }).click();
   const isMade = answered(other, "/api/roles/save");
   await other.getByRole("button", { name: "Crear el rol" }).click();

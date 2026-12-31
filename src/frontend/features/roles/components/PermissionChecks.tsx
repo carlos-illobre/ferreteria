@@ -1,7 +1,8 @@
 // CU-19 RF-US-15 RF-US-16 RF-US-32
 import type { JSX } from "preact";
-import { canGive } from "@domain/Access/canGive";
+import type { PermissionDeclaration } from "@modules/access/shared/types";
 import { GroupHead, Notice } from "@modules/ui-kit/client/ui/index";
+import { addingLock } from "../addingLock";
 import type { OfferedGroup } from "../permissionMarks";
 import { useRoles } from "../useRoles";
 import { PermissionCheck } from "./PermissionCheck";
@@ -12,7 +13,8 @@ const Group = ({ group }: { group: OfferedGroup }): JSX.Element => {
   const marked = store.draft.value.permissions;
   // What the role already has may stay, or go and come back; anything else, only if the one signed in may put it in a role.
   const had = store.opened.value?.permissions ?? [];
-  const isOutOfReach = (id: string): boolean => !marked.includes(id) && !had.includes(id) && !canGive([id]);
+  const outOfReach = (one: PermissionDeclaration): string | null =>
+    marked.includes(one.id) || had.includes(one.id) ? null : addingLock(one);
   const count = group.permissions.filter(({ id }) => marked.includes(id)).length;
   return (
     <section class={styles.group}>
@@ -28,7 +30,7 @@ const Group = ({ group }: { group: OfferedGroup }): JSX.Element => {
           permission={permission}
           isChecked={marked.includes(permission.id)}
           neededBy={store.marks.neededBy(marked, permission.id)}
-          isOutOfReach={isOutOfReach(permission.id)}
+          outOfReach={outOfReach(permission)}
           onChange={(isOn) => store.toggle(permission.id, isOn)}
         />
       ))}
