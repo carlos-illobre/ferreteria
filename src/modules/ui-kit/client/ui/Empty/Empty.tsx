@@ -6,6 +6,8 @@ import styles from "./Empty.module.css";
 export interface EmptyProps {
   icon: IconName;
   iconSize?: "l" | "xl";
+  // What a tap on the badge does, with its name: a badge that looks like a button is one.
+  action?: { label: string; onClick: () => void };
   // Without one, only the line under the badge.
   title?: string;
   children?: ComponentChildren;
@@ -16,11 +18,22 @@ export interface EmptyProps {
   class?: string | undefined;
 }
 
-const Badge = ({ icon, iconSize = "l", badgeMotion }: EmptyProps): JSX.Element => (
-  <div class={`${styles.badge} ${badgeMotion ? styles[badgeMotion] : ""}`}>
-    <Icon name={icon} size={iconSize} />
-  </div>
-);
+const Badge = ({ icon, iconSize = "l", badgeMotion, action }: EmptyProps): JSX.Element => {
+  const look = `${styles.badge} ${badgeMotion ? styles[badgeMotion] : ""}`;
+  const drawing = <Icon name={icon} size={iconSize} />;
+  if (!action) return <div class={look}>{drawing}</div>;
+  return (
+    <button
+      type="button"
+      class={`${look} ${styles.isAction}`}
+      aria-label={action.label}
+      data-tip={action.label}
+      onClick={action.onClick}
+    >
+      {drawing}
+    </button>
+  );
+};
 
 export const Empty = (props: EmptyProps): JSX.Element => {
   const { title, children, class: className = "" } = props;

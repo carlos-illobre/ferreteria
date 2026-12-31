@@ -20,6 +20,16 @@
     place-items: center;
     color: var(--brand);
   }
+  .isAction {
+    cursor: pointer;
+    transition:
+      background var(--time-micro),
+      box-shadow var(--time-micro);
+  }
+  .isAction:hover {
+    background: var(--brand-soft);
+    box-shadow: var(--shadow-2);
+  }
   .title {
     font-family: var(--font-display);
     font-size: var(--t18);

@@ -43,6 +43,9 @@ const Nobody = ({ isCut }: { isCut: boolean }): JSX.Element => (
   </>
 );
 
+const whyOf = (customer: Customer | null, isCut: boolean): string | undefined =>
+  customer || isCut ? undefined : "Hace falta para factura A o cuenta corriente";
+
 export const CustomerBox = (): JSX.Element => {
   const sell = useSell();
   const customer = sell.customer.value;
@@ -58,7 +61,7 @@ export const CustomerBox = (): JSX.Element => {
         type="button"
         class={`${styles.pick} ${customer ? "" : styles.none}`}
         data-shortcut="sell.customer"
-        data-tip={customer || isCut ? undefined : "Hace falta para factura A o cuenta corriente"}
+        data-tip={whyOf(customer, isCut)}
         disabled={isCut}
         onClick={() => (sell.customerPick.value = "sale")}
       >
