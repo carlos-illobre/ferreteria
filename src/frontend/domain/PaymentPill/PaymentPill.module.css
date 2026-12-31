@@ -3,10 +3,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
+  height: var(--h26);
   padding: 0 10px;
   border-radius: var(--radius-round);
-  font: 500 13px/1 var(--font-display);
+  font: 500 var(--t13)/1 var(--font-display);
 }
 
 .cash {

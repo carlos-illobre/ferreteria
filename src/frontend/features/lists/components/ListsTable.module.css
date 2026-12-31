@@ -1,7 +1,7 @@
 /* The VAT line is 14 px; the state with «?» and «Descargar» at the end of the row. */
 @layer components {
   .vat {
-    font-size: 14px;
+    font-size: var(--t14);
   }
   .state {
     display: flex;

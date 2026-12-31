@@ -1,8 +1,8 @@
 /* The avatar, with the customer's logo in it. */
 @layer components {
   .logo {
-    width: 34px;
-    height: 34px;
+    width: var(--h34);
+    height: var(--h34);
     border-radius: 99px;
     object-fit: contain;
     background: var(--surface);

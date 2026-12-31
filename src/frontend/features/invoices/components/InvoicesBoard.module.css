@@ -12,7 +12,7 @@
   }
   .amt {
     margin-left: auto;
-    font: 600 17px/1.1 var(--font-display);
+    font: 600 var(--t17)/1.1 var(--font-display);
     color: var(--ink);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;

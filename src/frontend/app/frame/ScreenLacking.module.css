@@ -16,14 +16,14 @@
   }
   .need {
     margin: 0;
-    font-size: 16px;
-    line-height: 24px;
+    font-size: var(--t16);
+    line-height: var(--l24);
     color: var(--ink);
   }
   .who {
     margin: var(--s2) 0 0;
-    font-size: 16px;
-    line-height: 24px;
+    font-size: var(--t16);
+    line-height: var(--l24);
     font-weight: 700;
     color: var(--brand-text);
   }
@@ -36,8 +36,8 @@
     border-radius: 16px;
     background: var(--sunken);
     text-align: left;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: var(--t14);
+    line-height: var(--l20);
     color: var(--text-2);
   }
   .anyone li {
@@ -52,7 +52,7 @@
   }
   .later {
     margin: var(--s4) 0 0;
-    font-size: 13px;
+    font-size: var(--t13);
     color: var(--text-2);
   }
   @media (max-width: 899px) {

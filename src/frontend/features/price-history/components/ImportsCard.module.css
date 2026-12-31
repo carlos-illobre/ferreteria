@@ -47,7 +47,7 @@
     min-width: 0;
   }
   .name {
-    font-size: 14px;
+    font-size: var(--t14);
   }
   @keyframes up {
     from {

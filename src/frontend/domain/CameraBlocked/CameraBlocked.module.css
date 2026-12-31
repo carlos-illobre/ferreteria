@@ -45,14 +45,14 @@
   }
   .title {
     font-family: var(--font-display);
-    font-size: 20px;
-    line-height: 26px;
+    font-size: var(--t20);
+    line-height: var(--l26);
     font-weight: 600;
     color: var(--ink);
   }
   .lead {
-    font-size: 14px;
-    line-height: 20px;
+    font-size: var(--t14);
+    line-height: var(--l20);
     font-weight: 600;
     color: var(--text-2);
   }
@@ -68,8 +68,8 @@
     list-style: none;
     counter-reset: step;
     text-align: left;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: var(--t14);
+    line-height: var(--l20);
     font-weight: 600;
     color: var(--ink);
   }
@@ -90,22 +90,22 @@
   .steps li::before {
     content: counter(step);
     flex: none;
-    width: 22px;
-    height: 22px;
+    width: var(--h22);
+    height: var(--h22);
     display: inline-grid;
     place-items: center;
     border-radius: 50%;
     background: var(--surface);
     color: var(--brand-text);
     margin-top: -1px;
-    font: 600 12px/1 var(--font-display);
+    font: 600 var(--t12)/1 var(--font-display);
   }
   /* Chrome's site button, drawn small as it looks next to the address. */
   .site {
     display: inline-grid;
     place-items: center;
-    width: 24px;
-    height: 24px;
+    width: var(--h24);
+    height: var(--h24);
     vertical-align: middle;
     border-radius: 50%;
     background: var(--surface);

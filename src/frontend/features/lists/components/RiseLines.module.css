@@ -10,7 +10,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--s2);
-    font-size: 14px;
+    font-size: var(--t14);
   }
   .name {
     display: block;

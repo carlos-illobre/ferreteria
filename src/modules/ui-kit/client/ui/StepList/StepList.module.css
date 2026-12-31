@@ -3,7 +3,7 @@
     position: relative;
     display: grid;
     gap: 0;
-    font-size: 14px;
+    font-size: var(--t14);
     padding: 4px 0;
   }
   .step {
@@ -53,7 +53,7 @@
   }
   .step b {
     color: var(--ink);
-    font: 500 15px/1 var(--font-display);
+    font: 500 var(--t15)/1 var(--font-display);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
@@ -75,7 +75,7 @@
     left: 8px;
   }
   .total b {
-    font: 600 20px/1 var(--font-display);
+    font: 600 var(--t20)/1 var(--font-display);
     color: var(--brand-text);
   }
   .step:nth-child(2) {

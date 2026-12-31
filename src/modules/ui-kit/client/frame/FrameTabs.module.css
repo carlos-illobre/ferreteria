@@ -32,10 +32,10 @@
     transition: color var(--time) var(--ease);
   }
   .desktop .tab {
-    height: 36px;
+    height: var(--h36);
     padding: 0 16px;
     gap: 7px;
-    font-size: 15px;
+    font-size: var(--t15);
   }
   .desktop .tab:hover {
     color: var(--brand-2);
@@ -49,11 +49,11 @@
   .count {
     display: inline-grid;
     place-items: center;
-    min-width: 20px;
-    height: 20px;
+    min-width: var(--h20);
+    height: var(--h20);
     padding: 0 7px;
     border-radius: var(--radius-round);
-    font-size: 12px;
+    font-size: var(--t12);
     font-weight: 600;
     line-height: 1;
     background: var(--urgent-soft);
@@ -102,10 +102,10 @@
   }
   .phone .tab {
     justify-content: center;
-    min-height: 44px;
+    min-height: var(--h44);
     padding: 4px 6px;
     gap: 4px;
-    font-size: 13.5px;
+    font-size: var(--t13-5);
     line-height: 1.2;
     white-space: normal;
     text-align: center;

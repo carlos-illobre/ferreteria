@@ -35,7 +35,7 @@
     background: var(--sunken-2);
   }
   .label {
-    font-size: 12px;
+    font-size: var(--t12);
     color: var(--text-2);
   }
   @keyframes bar-up {

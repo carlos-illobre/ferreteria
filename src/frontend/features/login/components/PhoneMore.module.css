@@ -6,7 +6,7 @@
   }
   .head {
     margin: 22px 4px 12px;
-    font: 600 22px/28px var(--font-display);
+    font: 600 var(--t22)/var(--l28) var(--font-display);
     color: #ffffff;
   }
   .list {
@@ -41,19 +41,19 @@
   }
   .list b {
     display: block;
-    font: 500 16px/21px var(--font-display);
+    font: 500 var(--t16)/var(--l21) var(--font-display);
     color: #ffffff;
   }
   .list small {
     display: block;
     margin-top: 2px;
-    font-size: 14px;
-    line-height: 19px;
+    font-size: var(--t14);
+    line-height: var(--l19);
     color: rgba(255, 255, 255, 0.75);
   }
   .note {
     margin: 18px 4px 0;
-    font-size: 14px;
+    font-size: var(--t14);
     line-height: 1.45;
     color: rgba(255, 255, 255, 0.7);
     text-align: center;
@@ -67,7 +67,7 @@
     background: none;
     border: 0;
     cursor: pointer;
-    font: 600 15px/1 var(--font-display);
+    font: 600 var(--t15)/1 var(--font-display);
     color: var(--kick);
   }
   .links {
@@ -80,7 +80,7 @@
     display: block;
     width: fit-content;
     padding: 12px;
-    font-size: 14px;
+    font-size: var(--t14);
     color: rgba(255, 255, 255, 0.7);
     text-decoration: underline;
     text-underline-offset: 3px;

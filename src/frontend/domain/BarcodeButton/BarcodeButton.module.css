@@ -3,16 +3,16 @@
   .button.button {
     width: 44px;
     min-width: 44px;
-    height: 28px;
-    min-height: 28px;
+    height: var(--h28);
+    min-height: var(--h28);
     padding: 0;
     border: 1.5px solid color-mix(in srgb, var(--brand) 45%, transparent);
   }
   .button.isWide {
     width: 56px;
     min-width: 56px;
-    height: 30px;
-    min-height: 30px;
+    height: var(--h30);
+    min-height: var(--h30);
   }
   /* No code yet: as the photo's empty box (Thumb). */
   .button.isEmpty {
@@ -22,8 +22,8 @@
   }
   @media (max-width: 899px) {
     .button.button {
-      height: 44px;
-      min-height: 44px;
+      height: var(--h44);
+      min-height: var(--h44);
     }
   }
 }

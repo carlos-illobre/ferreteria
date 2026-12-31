@@ -22,13 +22,13 @@
     display: grid;
   }
   .title {
-    font-size: 14px;
-    line-height: 21px;
+    font-size: var(--t14);
+    line-height: var(--l21);
     font-weight: 700;
   }
   .note {
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--t12);
+    line-height: var(--l16);
     font-weight: 600;
     color: var(--text-3);
   }
@@ -67,12 +67,12 @@
   }
   .isPanel .title {
     font-family: var(--font-display);
-    font-size: 20px;
-    line-height: 28px;
+    font-size: var(--t20);
+    line-height: var(--l28);
   }
   .isPanel .note {
-    font-size: 14px;
-    line-height: 20px;
+    font-size: var(--t14);
+    line-height: var(--l20);
   }
   .isPanel .actions {
     justify-content: center;

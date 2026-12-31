@@ -27,7 +27,7 @@
     list-style: none;
     display: grid;
     gap: 4px;
-    font-size: 13px;
+    font-size: var(--t13);
     color: var(--text-2);
   }
   .items li {

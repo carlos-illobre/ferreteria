@@ -27,15 +27,15 @@
     background: var(--brand-soft);
   }
   .av {
-    width: 40px;
-    height: 40px;
+    width: var(--h40);
+    height: var(--h40);
     flex: none;
     border-radius: 50%;
     display: grid;
     place-items: center;
     background: var(--brand-soft);
     color: var(--brand);
-    font: 600 14px/1 var(--font-display);
+    font: 600 var(--t14)/1 var(--font-display);
   }
   .has .av {
     background: var(--brand);
@@ -50,11 +50,11 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    font: 500 15px/1.2 var(--font-display);
+    font: 500 var(--t15)/1.2 var(--font-display);
   }
   .pick small {
     display: block;
-    font-size: 12px;
+    font-size: var(--t12);
     color: var(--text-2);
   }
   /* Looks like a small soft button; the whole box is the button. */
@@ -65,13 +65,13 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 34px;
+    min-height: var(--h34);
     padding: 0 var(--s3);
     border-radius: var(--radius-sm);
     border: 1px solid transparent;
     background: var(--sunken);
     color: var(--brand);
-    font: 600 14px/1.47 var(--font-display);
+    font: 600 var(--t14)/1.47 var(--font-display);
     letter-spacing: 0.01em;
     white-space: nowrap;
   }
@@ -81,7 +81,7 @@
   }
   @media (max-width: 899px) {
     .chip {
-      min-height: 36px;
+      min-height: var(--h36);
     }
     .chipIcon {
       width: 36px;

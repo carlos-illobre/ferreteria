@@ -29,7 +29,7 @@
       grid-template-columns: minmax(0, 1fr);
     }
     .bars > * > :last-child {
-      font-size: 10px;
+      font-size: var(--t10);
       visibility: hidden;
       overflow: visible;
       white-space: nowrap;

@@ -26,8 +26,8 @@
     display: inline-flex;
     align-items: center;
     gap: var(--s2);
-    min-height: 44px;
-    font: 600 15px/1 var(--font-display);
+    min-height: var(--h44);
+    font: 600 var(--t15)/1 var(--font-display);
     color: var(--brand-text);
     text-decoration: none;
   }
@@ -42,7 +42,7 @@
     box-shadow: var(--shadow-1);
   }
   .sheet img {
-    height: 36px;
+    height: var(--h36);
   }
   html[data-theme="dark"] .onLight,
   html:not([data-theme="dark"]) .onDark {
@@ -59,7 +59,7 @@
       padding: var(--s6) var(--s5);
     }
     .sheet img {
-      height: 30px;
+      height: var(--h30);
     }
   }
 }

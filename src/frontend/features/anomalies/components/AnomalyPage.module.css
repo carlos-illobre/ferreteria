@@ -6,7 +6,7 @@
     gap: 6px;
     padding: 0 4px;
     color: var(--text-2);
-    font-size: 13px;
+    font-size: var(--t13);
   }
   .link {
     margin-left: auto;
@@ -15,8 +15,8 @@
   .comment {
     margin: 0;
     padding: 0 4px;
-    font-size: 15px;
-    line-height: 22px;
+    font-size: var(--t15);
+    line-height: var(--l22);
     color: var(--text-2);
   }
 }

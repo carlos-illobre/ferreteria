@@ -3,7 +3,7 @@
     display: inline-flex;
     align-items: baseline;
     gap: 0.5em;
-    font: 500 14px/20px var(--font-display);
+    font: 500 var(--t14)/var(--l20) var(--font-display);
     letter-spacing: 0.05em;
     color: var(--text-2);
     white-space: nowrap;
@@ -13,8 +13,8 @@
     color: var(--text-3);
   }
   .none {
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--t12);
+    line-height: var(--l16);
     font-weight: 600;
     color: var(--text-3);
   }

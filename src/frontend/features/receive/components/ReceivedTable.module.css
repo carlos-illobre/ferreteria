@@ -12,13 +12,13 @@
     flex: 1;
   }
   .product {
-    font-size: 14px;
-    line-height: 21px;
+    font-size: var(--t14);
+    line-height: var(--l21);
     font-weight: 700;
   }
   .read {
     font-family: var(--font-display);
-    font-size: 12px;
+    font-size: var(--t12);
     color: var(--text-3);
   }
   .under {

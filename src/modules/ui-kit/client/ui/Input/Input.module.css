@@ -2,7 +2,7 @@
 @layer components {
   .input {
     width: 100%;
-    height: 40px;
+    height: var(--h40);
     padding: 0 var(--s3);
     border-radius: var(--radius);
     background: var(--field);
@@ -10,7 +10,7 @@
     box-shadow: var(--shadow-field);
     color: var(--ink);
     font-weight: 600;
-    font-size: 15px;
+    font-size: var(--t15);
     transition:
       box-shadow var(--time-micro),
       border-color var(--time-micro);
@@ -28,7 +28,7 @@
     height: auto;
     min-height: 96px;
     padding: 10px var(--s3);
-    line-height: 22px;
+    line-height: var(--l22);
     resize: vertical;
   }
   /* The report's message («Errores y mejoras»). */
@@ -40,8 +40,8 @@
   }
   @media (max-width: 899px) {
     .input:not(.area) {
-      height: 48px;
-      font-size: 16px;
+      height: var(--h48);
+      font-size: var(--t16);
     }
   }
 }
@@ -54,7 +54,7 @@
   .group {
     display: flex;
     align-items: center;
-    height: 40px;
+    height: var(--h40);
     border-radius: var(--radius);
     overflow: hidden;
     background: var(--field);

@@ -25,13 +25,13 @@
     min-width: 160px;
   }
   .title {
-    font-size: 14px;
-    line-height: 21px;
+    font-size: var(--t14);
+    line-height: var(--l21);
     font-weight: 700;
   }
   .quieter {
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--t12);
+    line-height: var(--l16);
     font-weight: 600;
     color: var(--text-3);
   }

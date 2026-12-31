@@ -24,7 +24,7 @@
   }
   @media (max-width: 899px) {
     .title {
-      font-size: 17px;
+      font-size: var(--t17);
       line-height: 1.25;
     }
   }

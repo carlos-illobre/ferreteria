@@ -16,15 +16,15 @@
     border: 1px solid var(--border);
     color: var(--text-2);
     font-family: var(--font-display);
-    font-size: 14px;
+    font-size: var(--t14);
     transition:
       background var(--time) var(--ease),
       color var(--time) var(--ease),
       border-color var(--time) var(--ease);
   }
   .mark {
-    width: 26px;
-    height: 26px;
+    width: var(--h26);
+    height: var(--h26);
     border-radius: 999px;
     display: grid;
     place-items: center;

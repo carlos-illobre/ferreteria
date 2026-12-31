@@ -65,7 +65,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-family: var(--font-display);
-    font-size: 17px;
+    font-size: var(--t17);
     font-weight: 500;
     color: var(--photo-ink);
   }
@@ -130,7 +130,7 @@
       --around: 14px;
     }
     .caption {
-      font-size: 14px;
+      font-size: var(--t14);
     }
   }
   @keyframes open {

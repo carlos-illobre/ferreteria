@@ -14,7 +14,7 @@
     justify-content: center;
     color: #ffffff;
     font:
-      500 19px/1 Roboto,
+      500 var(--t19)/1 Roboto,
       Arial,
       sans-serif;
     letter-spacing: 0.25px;
@@ -58,7 +58,7 @@
     border-radius: 999px;
     cursor: pointer;
     font:
-      500 17px/1 Roboto,
+      500 var(--t17)/1 Roboto,
       Arial,
       sans-serif;
     letter-spacing: 0.25px;

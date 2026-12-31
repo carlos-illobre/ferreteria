@@ -9,10 +9,10 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    height: 36px;
+    height: var(--h36);
     padding: 0 12px;
     border-radius: var(--radius);
-    font-size: 13px;
+    font-size: var(--t13);
     font-weight: 600;
     color: var(--success-text);
     background: var(--success-soft);
@@ -48,17 +48,17 @@
     display: block;
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: 15px;
-    line-height: 18px;
+    font-size: var(--t15);
+    line-height: var(--l18);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .role {
     display: block;
-    font-size: 12px;
+    font-size: var(--t12);
     color: var(--text-2);
-    line-height: 18px;
+    line-height: var(--l18);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -75,8 +75,8 @@
     padding: 0;
   }
   .isCollapsed .user {
-    width: 48px;
-    height: 48px;
+    width: var(--h48);
+    height: var(--h48);
     padding: 0;
     margin: 0 auto;
     border-radius: 50%;

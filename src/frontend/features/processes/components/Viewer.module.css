@@ -22,19 +22,19 @@
   .name {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: var(--t22);
     font-weight: 600;
     line-height: 1.2;
     color: var(--ink);
   }
   .about {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--t14);
     font-weight: 600;
     color: var(--text-2);
   }
   .changed {
-    font-size: 12px;
+    font-size: var(--t12);
     font-weight: 600;
     color: var(--text-3);
   }

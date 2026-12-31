@@ -8,28 +8,28 @@
     align-items: center;
   }
   .head .photo {
-    width: 56px;
-    height: 56px;
+    width: var(--h56);
+    height: var(--h56);
   }
   .name {
-    font-size: 15px;
-    line-height: 21px;
+    font-size: var(--t15);
+    line-height: var(--l21);
     font-weight: 700;
   }
   .sub {
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--t13);
+    line-height: var(--l18);
     font-weight: 600;
     color: var(--text-2);
   }
   .code {
-    font-size: 14px;
+    font-size: var(--t14);
     color: var(--text-2);
     min-width: 0;
   }
   @media (max-width: 899px) {
     .name {
-      font-size: 16px;
+      font-size: var(--t16);
     }
   }
 }

@@ -11,8 +11,8 @@
     gap: var(--s3);
   }
   .big {
-    width: 52px;
-    height: 52px;
+    width: var(--h52);
+    height: var(--h52);
     border-radius: 16px;
   }
   .pills {

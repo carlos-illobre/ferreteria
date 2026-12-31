@@ -4,8 +4,8 @@
   .oldAmount {
     display: table;
     margin: 0 0 0 auto;
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--t13);
+    line-height: var(--l18);
   }
   /* The amount flashes when it changes: its own cell, aligned as TableCell isRight. */
   .amount {

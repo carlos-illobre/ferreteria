@@ -18,11 +18,11 @@
   }
   .name {
     font-weight: 700;
-    font-size: 14px;
+    font-size: var(--t14);
     line-height: 1.3;
   }
   .why {
-    font-size: 12.5px;
+    font-size: var(--t12-5);
     color: var(--text-2);
     line-height: 1.35;
   }
@@ -36,15 +36,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 42px;
+    min-height: var(--h42);
   }
   .answer {
-    font: 600 16px var(--font-display);
+    font: 600 var(--t16) var(--font-display);
   }
   /* The field of ui-kit/client/ui Input, as wide as the tile, its unit after the number. */
   .group {
     width: 100%;
-    height: 42px;
+    height: var(--h42);
     background: var(--surface);
   }
   .group input {
@@ -52,7 +52,7 @@
     width: 0;
     min-width: 0;
     text-align: right;
-    font: 600 16px var(--font-display);
+    font: 600 var(--t16) var(--font-display);
     padding-right: 4px;
   }
   .group > span:last-child:not(:first-child) {
@@ -60,15 +60,15 @@
     padding: 0 var(--s3) 0 6px;
   }
   .range {
-    font-size: 12px;
+    font-size: var(--t12);
     font-weight: 600;
     color: var(--text-3);
   }
   .back {
     justify-self: start;
-    min-height: 24px;
+    min-height: var(--h24);
     padding: 0 4px;
-    font-size: 12.5px;
+    font-size: var(--t12-5);
   }
   @media (max-width: 899px) {
     .cell {

@@ -16,7 +16,7 @@
     padding: var(--s5) var(--s4);
   }
   .logo {
-    height: 40px;
+    height: var(--h40);
   }
   .card {
     display: grid;
@@ -27,12 +27,12 @@
     background: var(--surface);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-1);
-    font-size: 17px;
-    line-height: 25px;
+    font-size: var(--t17);
+    line-height: var(--l25);
   }
   .title {
     margin: 0;
-    font: 600 24px/30px var(--font-display);
+    font: 600 var(--t24)/var(--l30) var(--font-display);
   }
   .pair {
     display: grid;

@@ -24,7 +24,7 @@
     align-items: center;
     gap: 6px;
     color: var(--text-2);
-    font-size: 14px;
+    font-size: var(--t14);
   }
 }
 @layer components {

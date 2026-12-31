@@ -13,8 +13,8 @@
     box-shadow: var(--shadow-1);
   }
   .thumb.thumb {
-    width: 36px;
-    height: 36px;
+    width: var(--h36);
+    height: var(--h36);
   }
   .name {
     display: grid;
@@ -23,7 +23,7 @@
   }
   /* .or .table .t-row */
   .small.small {
-    font-size: 14px;
+    font-size: var(--t14);
   }
   /* The kit's .qty has no unit here. */
   .qty > span:empty {
@@ -34,7 +34,7 @@
   }
   .tag {
     height: auto;
-    min-height: 20px;
+    min-height: var(--h20);
     white-space: normal;
     max-width: 100%;
   }

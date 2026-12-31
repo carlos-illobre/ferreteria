@@ -14,8 +14,8 @@
     text-align: center;
     font: inherit;
     font-weight: 700;
-    font-size: 13px;
-    line-height: 16px;
+    font-size: var(--t13);
+    line-height: var(--l16);
     color: var(--text-2);
     border-radius: 14px;
     transition: transform var(--time-micro) var(--ease);
@@ -124,8 +124,8 @@
     }
     .sw {
       grid-template-columns: minmax(0, 1fr);
-      font-size: 13.5px;
-      line-height: 17px;
+      font-size: var(--t13-5);
+      line-height: var(--l17);
       min-height: 44px;
     }
     /* The four side by side on the phone's width: a slimmer frame, and the drawing's bars give way. */

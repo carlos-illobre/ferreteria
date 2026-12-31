@@ -2,8 +2,8 @@
   .q {
     display: inline-grid;
     place-items: center;
-    width: 22px;
-    height: 22px;
+    width: var(--h22);
+    height: var(--h22);
     border-radius: 50%;
     flex: none;
     vertical-align: middle;
@@ -11,7 +11,7 @@
     background: var(--sunken);
     color: var(--text-2);
     font-family: var(--font-display);
-    font-size: 13px;
+    font-size: var(--t13);
     font-weight: 600;
     line-height: 1;
     transition: transform var(--time-micro) var(--ease);
@@ -34,7 +34,7 @@
     align-items: center;
     gap: 8px;
     font-family: var(--font-display);
-    font-size: 15px;
+    font-size: var(--t15);
     font-weight: 600;
     color: var(--ink);
   }
@@ -42,8 +42,8 @@
     color: var(--brand);
   }
   .body {
-    font-size: 14px;
-    line-height: 21px;
+    font-size: var(--t14);
+    line-height: var(--l21);
     font-weight: 500;
     color: var(--text-2);
   }

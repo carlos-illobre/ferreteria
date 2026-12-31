@@ -21,13 +21,13 @@
     justify-items: end;
   }
   .dueLabel {
-    font-size: 12px;
+    font-size: var(--t12);
     line-height: 1.47;
     font-weight: 500;
     color: var(--text-2);
   }
   .dueValue {
-    font: 600 20px/1.1 var(--font-display);
+    font: 600 var(--t20)/1.1 var(--font-display);
     color: var(--ink);
   }
   .board {

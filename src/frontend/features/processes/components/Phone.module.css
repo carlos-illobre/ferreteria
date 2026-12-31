@@ -17,12 +17,12 @@
   }
   .description {
     margin: 0;
-    font-size: 15px;
+    font-size: var(--t15);
     font-weight: 600;
     color: var(--text-2);
   }
   .changed {
-    font-size: 13px;
+    font-size: var(--t13);
     font-weight: 600;
     color: var(--text-3);
   }

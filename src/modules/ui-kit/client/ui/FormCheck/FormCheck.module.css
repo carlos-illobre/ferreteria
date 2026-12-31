@@ -8,8 +8,8 @@
     min-width: 0;
     text-align: right;
     color: var(--error-text);
-    font-size: 14px;
-    line-height: 20px;
+    font-size: var(--t14);
+    line-height: var(--l20);
     font-weight: 650;
   }
   .line:empty {

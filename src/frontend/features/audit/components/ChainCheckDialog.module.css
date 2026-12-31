@@ -10,14 +10,14 @@
   .sub {
     margin: 0;
     max-width: 360px;
-    font-size: 15px;
-    line-height: 22px;
+    font-size: var(--t15);
+    line-height: var(--l22);
     color: var(--text-2);
   }
   .lead {
     margin: 0;
     max-width: 380px;
-    font: 600 17px/1.4 var(--font-display);
+    font: 600 var(--t17)/1.4 var(--font-display);
     color: var(--ink);
   }
   .lead b {

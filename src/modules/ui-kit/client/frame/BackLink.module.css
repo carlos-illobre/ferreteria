@@ -14,7 +14,7 @@
     border-radius: 999px;
     background: var(--brand-soft);
     color: var(--brand);
-    font: 600 13px/20px var(--font-display);
+    font: 600 var(--t13)/var(--l20) var(--font-display);
     text-decoration: none;
     transition: background var(--time-micro) var(--ease);
   }
@@ -29,12 +29,12 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    height: 32px;
+    height: var(--h32);
     margin-left: -8px;
     padding: 0 8px;
     border-radius: var(--radius-sm);
     color: var(--brand);
-    font: 500 16px/1 var(--font-display);
+    font: 500 var(--t16)/1 var(--font-display);
     justify-self: start;
   }
 }

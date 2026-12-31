@@ -17,8 +17,8 @@
     border-radius: var(--radius);
   }
   .label {
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--t12);
+    line-height: var(--l16);
     font-weight: 600;
     color: var(--text-3);
   }

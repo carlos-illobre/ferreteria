@@ -2,7 +2,7 @@
 @layer components {
   .amount input {
     font-family: var(--font-display);
-    font-size: 28px;
+    font-size: var(--t28);
   }
   .methods {
     display: grid;
@@ -22,7 +22,7 @@
     display: grid;
     gap: 4px;
     justify-items: center;
-    font-size: 13px;
+    font-size: var(--t13);
     font-weight: 600;
     color: var(--ink);
     outline: 2px solid transparent;
@@ -47,8 +47,8 @@
     gap: 8px;
   }
   .pays {
-    font-size: 14px;
-    line-height: 21px;
+    font-size: var(--t14);
+    line-height: var(--l21);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;

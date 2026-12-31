@@ -16,8 +16,8 @@
     align-items: center;
   }
   .thumb.thumb {
-    width: 56px;
-    height: 56px;
+    width: var(--h56);
+    height: var(--h56);
   }
   .was {
     display: grid;

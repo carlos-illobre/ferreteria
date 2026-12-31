@@ -22,19 +22,19 @@
     display: flex;
     align-items: center;
     gap: var(--s2);
-    height: 40px;
+    height: var(--h40);
     padding: 0 4px 0 8px;
     margin-bottom: 20px;
   }
   .mark {
     display: none;
-    width: 34px;
-    height: 34px;
+    width: var(--h34);
+    height: var(--h34);
     flex: none;
   }
   .mark img {
-    width: 34px;
-    height: 34px;
+    width: var(--h34);
+    height: var(--h34);
   }
   .logo {
     display: flex;
@@ -42,7 +42,7 @@
     min-width: 0;
   }
   .logo img {
-    height: 44px;
+    height: var(--h44);
     width: auto;
   }
   html[data-theme="dark"] .onLight,
@@ -67,13 +67,13 @@
     align-items: center;
     gap: var(--s3);
     /* With every section and «Más» open they all fit in a window 768 px tall. */
-    height: 40px;
+    height: var(--h40);
     padding: 0 var(--s3);
     border-radius: var(--radius);
     color: var(--text-2);
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: 16px;
+    font-size: var(--t16);
     text-align: left;
     width: 100%;
     transition: background-color var(--time-micro);
@@ -101,14 +101,14 @@
   .count {
     display: inline-grid;
     place-items: center;
-    min-width: 22px;
-    height: 22px;
+    min-width: var(--h22);
+    height: var(--h22);
     padding: 0 7px;
     border-radius: var(--radius-round);
     background: var(--urgent-soft);
     color: var(--urgent-text);
     font-family: var(--font-display);
-    font-size: 12px;
+    font-size: var(--t12);
     font-weight: 600;
     line-height: 1;
   }
@@ -145,7 +145,7 @@
   }
   .isCollapsed .item {
     width: 48px;
-    height: 40px;
+    height: var(--h40);
     padding: 0;
     justify-content: center;
   }
@@ -153,9 +153,9 @@
     position: absolute;
     top: 2px;
     right: -2px;
-    min-width: 18px;
-    height: 18px;
-    font-size: 11px;
+    min-width: var(--h18);
+    height: var(--h18);
+    font-size: var(--t11);
     padding: 0 5px;
   }
 }

@@ -24,8 +24,8 @@
     white-space: nowrap;
   }
   .name {
-    font-size: 14px;
-    line-height: 21px;
+    font-size: var(--t14);
+    line-height: var(--l21);
     font-weight: 700;
   }
   .ok.ok {

@@ -12,8 +12,8 @@
   .count {
     margin-left: auto;
     white-space: nowrap;
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--t13);
+    line-height: var(--l18);
     font-weight: 600;
     color: var(--text-2);
   }

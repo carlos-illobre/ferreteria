@@ -42,8 +42,8 @@
     animation: shine 2.8s var(--ease) infinite 1s;
   }
   .icon {
-    width: 24px;
-    height: 24px;
+    width: var(--h24);
+    height: var(--h24);
   }
   @keyframes shine {
     from {
@@ -55,8 +55,8 @@
   }
   @media (max-width: 899px) {
     .scan {
-      width: 56px;
-      height: 56px;
+      width: var(--h56);
+      height: var(--h56);
       border-radius: 18px;
     }
     .scan:hover {

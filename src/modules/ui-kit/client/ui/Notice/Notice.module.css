@@ -5,8 +5,8 @@
     align-items: flex-start;
     padding: var(--s3) var(--s4);
     border-radius: var(--radius);
-    font-size: 14px;
-    line-height: 20px;
+    font-size: var(--t14);
+    line-height: var(--l20);
     font-weight: 600;
     background: var(--sunken);
     color: var(--ink);
@@ -43,8 +43,8 @@
   .inline {
     padding: 6px 10px;
     border-radius: var(--radius-sm);
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--t13);
+    line-height: var(--l18);
     gap: 6px;
     align-items: center;
   }

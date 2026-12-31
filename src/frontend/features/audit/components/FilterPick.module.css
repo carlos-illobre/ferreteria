@@ -20,7 +20,7 @@
   }
   @media (max-width: 899px) {
     .search.search {
-      height: 48px;
+      height: var(--h48);
     }
   }
   .list {
@@ -32,7 +32,7 @@
     display: flex;
     align-items: center;
     gap: var(--s3);
-    min-height: 40px;
+    min-height: var(--h40);
     padding: 0 var(--s3);
     border-radius: var(--radius-sm);
     font-weight: 650;
@@ -55,14 +55,14 @@
   }
   .text small {
     display: block;
-    font-size: 12.5px;
+    font-size: var(--t12-5);
     font-weight: 550;
     color: var(--text-2);
   }
   .none {
     padding: 8px 12px 10px;
-    font-size: 13px;
-    line-height: 18px;
+    font-size: var(--t13);
+    line-height: var(--l18);
     font-weight: 600;
     color: var(--text-2);
   }
@@ -71,8 +71,8 @@
       max-height: 52vh;
     }
     .row {
-      min-height: 54px;
-      font-size: 16px;
+      min-height: var(--h54);
+      font-size: var(--t16);
       padding: 8px 4px;
     }
   }

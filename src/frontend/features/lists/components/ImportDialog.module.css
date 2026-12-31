@@ -14,8 +14,8 @@
     opacity: 0.45;
   }
   .tile {
-    width: 36px;
-    height: 36px;
+    width: var(--h36);
+    height: var(--h36);
     border-radius: 10px;
     display: grid;
     place-items: center;

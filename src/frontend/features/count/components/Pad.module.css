@@ -13,7 +13,7 @@
   }
   .n {
     font-family: var(--font-display);
-    font-size: 56px;
+    font-size: var(--t56);
     line-height: 1;
     font-weight: 600;
     color: var(--ink);
@@ -21,12 +21,12 @@
     white-space: nowrap;
   }
   .u {
-    font-size: 22px;
+    font-size: var(--t22);
     color: var(--text-2);
     margin-left: 4px;
   }
   .step {
-    min-height: 18px;
+    min-height: var(--h18);
   }
   .keys {
     display: grid;
@@ -36,7 +36,7 @@
   /* «⌫» is not in Kanit, so it comes from the system's sans-serif. */
   .key {
     font-family: Kanit, sans-serif;
-    font-size: 24px;
+    font-size: var(--t24);
     padding: 14px 0;
     border-radius: 18px;
     border: 1px solid var(--border);
@@ -69,11 +69,11 @@
   }
   @media (max-width: 899px) {
     .n {
-      font-size: 48px;
+      font-size: var(--t48);
     }
     .key {
       padding: 10px 0;
-      font-size: 22px;
+      font-size: var(--t22);
     }
   }
 }

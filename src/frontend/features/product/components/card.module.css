@@ -8,8 +8,8 @@
   }
   .number {
     font-family: var(--font-display);
-    font-size: 22px;
-    line-height: 34px;
+    font-size: var(--t22);
+    line-height: var(--l34);
     font-weight: 600;
   }
   .row {
@@ -19,8 +19,8 @@
   }
   @media (max-width: 899px) {
     .number {
-      font-size: 20px;
-      line-height: 32px;
+      font-size: var(--t20);
+      line-height: var(--l32);
     }
   }
 }

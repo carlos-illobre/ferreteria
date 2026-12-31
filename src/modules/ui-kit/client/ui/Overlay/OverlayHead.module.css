@@ -6,8 +6,8 @@
     padding: var(--s6) var(--s6) var(--s3);
   }
   .icon {
-    width: 40px;
-    height: 40px;
+    width: var(--h40);
+    height: var(--h40);
     border-radius: 14px;
     display: grid;
     place-items: center;
@@ -21,18 +21,18 @@
   }
   .title {
     font-family: var(--font-display);
-    font-size: 22px;
-    line-height: 28px;
+    font-size: var(--t22);
+    line-height: var(--l28);
     font-weight: 600;
   }
   .subtitle {
     margin: 2px 0 0;
     color: var(--text-2);
-    font-size: 14px;
+    font-size: var(--t14);
   }
   .close {
-    width: 36px;
-    height: 36px;
+    width: var(--h36);
+    height: var(--h36);
     border-radius: var(--radius-sm);
     display: grid;
     place-items: center;
@@ -49,11 +49,11 @@
     padding: 2px var(--pad) 6px;
   }
   .sheet .title {
-    font-size: 20px;
-    line-height: 26px;
+    font-size: var(--t20);
+    line-height: var(--l26);
   }
   .sheet .subtitle {
-    line-height: 19px;
+    line-height: var(--l19);
   }
   .sheet .close {
     border-radius: 50%;
