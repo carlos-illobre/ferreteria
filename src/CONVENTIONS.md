@@ -143,8 +143,11 @@ params ≤ 3 (use one props object) · no `any` · no non-null `!` · explicit r
 - **Little room** goes under `@container tight (max-width: 66em)`: with large text, a window 1366 px wide; with the ordinary one, a window
   narrower than 1300 px (the browser's zoom at 110 or 125 %), and `54em` is the zoom at 150 %. A wider ordinary window is never `tight`.
   In a low window (up to 700 px) a screen whose cards would be squeezed says its `min-height`, and `.screen` scrolls with its «more below».
+  With large text the zoom goes further: `@container screen (max-width: 54em)` is 125 % and `46em`, 150 %; there `Columns` with
+  `canStack` puts its side under the main column (a table that needs the width; never a side that shows what was chosen).
   Outside the screen (menu, windows): `html[data-text="large"]` inside `@media (min-width: 900px)`.
-- `tests/e2e/largeTextScreens.spec.ts` opens every screen in the mode and measures that nothing is small, cut or with a horizontal bar;
+- `tests/e2e/largeTextScreens.spec.ts` opens every screen in the mode, at 100 % and with each zoom, and measures that nothing is
+  small, cut, written over something else, out of reach or with a horizontal bar; `largeTextZoom.spec.ts`, what shows after a tap;
   `narrowWindow.spec.ts`, the ordinary look with the browser's zoom.
 
 ## Visual tests

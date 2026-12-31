@@ -38,4 +38,10 @@
     overflow-y: auto;
     list-style: none;
   }
+  /* Large text: the search has the width of its words. */
+  @container screen (min-width: 52em) {
+    .columns.columns.columns {
+      grid-template-columns: 24em minmax(0, 1fr);
+    }
+  }
 }

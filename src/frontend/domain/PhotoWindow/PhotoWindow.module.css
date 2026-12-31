@@ -67,4 +67,45 @@
     font-weight: 600;
     color: var(--text-3);
   }
+  /* Large text: the product's whole name. */
+  @media (min-width: 900px) {
+    html[data-text="large"] .name {
+      white-space: normal;
+    }
+  }
+  /* A window so low that the camera would be a stamp: the shutter goes beside it, not under it. */
+  @media (min-width: 900px) and (max-height: 480px) {
+    .stack:has(> .view) {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+    }
+    .stack > .view {
+      --around: 240px;
+      grid-row: 1 / span 2;
+      width: calc((100dvh - var(--around)) * 4 / 3);
+    }
+    .stack > .view ~ :last-child {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stack > .view ~ :last-child > * {
+      justify-self: center;
+    }
+  }
+  @media (min-width: 900px) and (max-height: 560px) {
+    html[data-text="large"] .stack:has(> .view) {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+    }
+    html[data-text="large"] .stack > .view {
+      --around: 250px;
+      grid-row: 1 / span 2;
+      width: calc((100dvh - var(--around)) * 4 / 3);
+    }
+    html[data-text="large"] .stack > .view ~ :last-child {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    html[data-text="large"] .stack > .view ~ :last-child > * {
+      justify-self: center;
+    }
+  }
 }

@@ -30,9 +30,11 @@
   .bare.bare {
     padding: 0;
   }
+  /* As tall as its rows: it is the card that scrolls. */
   .list.list {
     box-shadow: none;
     border: 0;
+    min-height: max-content;
   }
   .item.item {
     min-height: var(--h48);

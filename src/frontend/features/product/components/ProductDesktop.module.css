@@ -36,4 +36,17 @@
       min-height: 480px;
     }
   }
+  /* Large text at the browser's biggest zoom: two columns, and the list's data under them. */
+  @container screen (max-width: 46em) {
+    .pd {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      height: auto;
+    }
+    .two {
+      overflow: visible;
+    }
+    .col:last-child {
+      grid-column: 1 / -1;
+    }
+  }
 }

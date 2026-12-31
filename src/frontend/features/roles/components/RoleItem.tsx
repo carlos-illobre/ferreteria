@@ -32,6 +32,7 @@ export const RoleItem = ({ role, isOpen, hasChevron, onOpen }: RoleItemProps): J
     end={<span class={text.quieter}>{role.people ? countText(role.people, "persona") : "Nadie"}</span>}
     isOpen={isOpen}
     hasChevron={hasChevron ?? false}
+    class={styles.item}
     onClick={onOpen}
   >
     <span class={text.row}>{role.name}</span>

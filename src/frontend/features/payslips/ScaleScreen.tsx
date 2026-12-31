@@ -30,7 +30,7 @@ interface ActionsProps {
 
 const Actions = ({ data, onConfirm, onLoad }: ActionsProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
-  const look = { size: isPhone ? "lg" : "sm", class: isPhone ? styles.grow : undefined } as const;
+  const look = { size: isPhone ? "lg" : "sm", class: isPhone ? styles.wholeWords : undefined } as const;
   return (
     <>
       {data.state === "proposed" && (

@@ -87,6 +87,17 @@
       container: screen tight / inline-size;
     }
   }
+  /* Large text in a narrow window: a long title takes its own line instead of going under its actions, and what goes under
+     something else for lack of width is reached by scrolling. */
+  @media (min-width: 900px) and (max-width: 1300px) {
+    html[data-text="large"] .header {
+      flex-wrap: wrap;
+      row-gap: 4px;
+    }
+    html[data-text="large"] .screen {
+      overflow-y: auto;
+    }
+  }
   /* The browser's zoom on a small screen: a smaller title before it is a column of words. */
   @media (min-width: 900px) and (max-width: 1000px) {
     .title {

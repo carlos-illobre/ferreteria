@@ -56,6 +56,8 @@
 - **[SI]** Cada pantalla resigna lo que menos importa: una
   columna va debajo del nombre en vez de cortarse, los íconos de las tarjetas dejan su lugar a la cifra y un gráfico
   de muchas barras rotula una de cada cinco.
+- **[OK]** Con zoom del navegador, la pantalla se corre hacia abajo en vez de apretar sus tarjetas. En 150 % lo del costado
+  pasa abajo si lo principal es una tabla, y cada renglón de la venta ocupa dos: el producto y, debajo, cantidad, precio e importe.
 - **[SI]** La versión normal de la computadora y la del celular no cambian en nada.
 
 ## Poco lugar (computadora con zoom del navegador)

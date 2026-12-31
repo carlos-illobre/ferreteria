@@ -44,6 +44,7 @@ const ImportedLists = (): JSX.Element => (
     sideWidth="clamp(320px, 26vw, 380px)"
     mainRows="auto auto minmax(0, max-content) minmax(150px, 1fr)"
     class={styles.lists}
+    canStack
   >
     <DropZone />
     <Tools />

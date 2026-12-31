@@ -55,4 +55,18 @@
       transform: translateY(14px) scale(0.985);
     }
   }
+  /* Large text: how much it rose goes under the name before the name breaks in the middle of a word. */
+  @container screen (min-width: 1px) {
+    .item {
+      flex-wrap: wrap;
+      row-gap: 2px;
+    }
+    .main {
+      min-width: 9em;
+      overflow-wrap: anywhere;
+    }
+    .item > :last-child {
+      margin-left: auto;
+    }
+  }
 }
