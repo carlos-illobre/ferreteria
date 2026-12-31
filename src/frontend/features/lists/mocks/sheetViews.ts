@@ -1,4 +1,4 @@
-// CU-27: the invented sheets «Ver» opens in mocks mode, by their id: one of each shape a supplier may send.
+// CU-27: the invented sheets that Planillas opens in mocks mode, by their id: one of each shape a supplier may send.
 import type { SheetTab, SheetViewData } from "@shared/lists/sheetTypes";
 import { blocksSheet } from "./sheets/blocksSheet";
 import { erpaSheet } from "./sheets/erpaSheet";
