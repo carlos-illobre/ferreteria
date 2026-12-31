@@ -1,0 +1,1 @@
+import{ki as e,zr as t}from"./index-KGdltkDX.js";import{F as n,m as r}from"./logo-CK74OGvB.js";var i={isNegative:`_isNegative_p4q08_2`},a=({value:a})=>e(a)?r(`span`,{class:i.isNegative,children:t(a)}):r(n,{children:t(a)});export{a as t};
