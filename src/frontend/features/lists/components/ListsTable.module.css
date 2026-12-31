@@ -45,7 +45,7 @@
     .table :is(td, th) {
       padding-inline: 6px;
     }
-    .table td:first-child > :first-child {
+    .table td:first-child > * > :first-child {
       display: none;
     }
   }
