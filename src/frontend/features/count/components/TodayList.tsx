@@ -14,13 +14,13 @@ export const TodayList = (): JSX.Element => {
   const today = count.today.value;
   return (
     <List class={styles.list}>
-      {today.map(({ productId, quantity, time }, index) => {
+      {today.map(({ productId, quantity, time }) => {
         const product = count.products.value.find(({ id }) => id === productId);
         if (!product) return null;
         return (
           <ListItem
-            // Counted rows keep their key: only a new one enters.
-            key={today.length - index}
+            // Each product is once: only a new one enters; one counted again moves up.
+            key={productId}
             class={styles.item}
             lead={
               <Thumb
