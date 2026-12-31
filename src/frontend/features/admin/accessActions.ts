@@ -39,6 +39,14 @@ const takeCategory = (store: Admin, name: string): void => {
   showToast({ text: `Se sacó «${name}»`, onUndo: () => putCategory(store, name, index) });
 };
 
+// The account is saved, and the server says the id of each one to whoever may look at what they can do (RF-US-38).
+const saveUser = async (store: Admin, email: string, key: string): Promise<void> => {
+  const saved = (await addUser(email, key)).find((one) => one.email === email);
+  if (saved?.id === undefined) return;
+  const { id } = saved;
+  store.users.value = store.users.value.map((user) => (user.email === email ? { ...user, id } : user));
+};
+
 const takeUser = (store: Admin, email: string): void => {
   const index = store.users.value.findIndex((user) => user.email === email);
   const user = store.users.value[index];
@@ -51,7 +59,7 @@ const takeUser = (store: Admin, email: string): void => {
     text: `Se quitó a ${email}`,
     onUndo: () => {
       putBack();
-      void saveOrRetry((key) => addUser(email, key), userTexts);
+      void saveOrRetry((key) => saveUser(store, email, key), userTexts);
     },
   });
   // RF-US-29: removing an account with a fixed role asks to confirm who acts; not confirmed, it never happened.
@@ -72,14 +80,13 @@ const putUser = (store: Admin, typed: string): boolean => {
   }
   const { email } = parsed.output;
   if (store.users.value.some((other) => other.email === email)) return true;
-  const user = { email, lastSeen: "Nunca entró" };
-  store.users.value = [...store.users.value, user];
-  void saveOrRetry((key) => addUser(email, key), userTexts);
+  store.users.value = [...store.users.value, { email, lastSeen: "Nunca entró" }];
+  void saveOrRetry((key) => saveUser(store, email, key), userTexts);
   showToast({
     text: `Se autorizó a ${email}`,
     isOk: true,
     onUndo: () => {
-      store.users.value = store.users.value.filter((other) => other !== user);
+      store.users.value = store.users.value.filter((other) => other.email !== email);
       void saveOrRetry((key) => removeUser(email, key), userTexts);
     },
   });

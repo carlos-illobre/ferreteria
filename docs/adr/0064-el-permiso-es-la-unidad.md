@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-31
-- **Requerimientos relacionados:** RF-US-15 a RF-US-20, RF-US-29, RF-US-32, RF-US-37, RF-RS-45, RF-AN-04, CU-19,
+- **Requerimientos relacionados:** RF-US-15 a RF-US-20, RF-US-29, RF-US-32, RF-US-37, RF-US-38, RF-RS-45, RF-AN-04, CU-19,
   [permisos.md](../requerimientos/permisos.md). Reemplaza partes de [ADR-0047](0047-roles-y-permisos.md) (§2, §5 y §6)
 
 ## Decisión
@@ -44,6 +44,14 @@
 7. **Al actualizar,** el Administrador que ya existía recibe solo lo nuevo, no lo que un SuperAdministrador le sacó. Si hay roles armados
    que administran personas o roles, los SuperAdministradores ven un aviso en Usuarios con sus nombres (`guardedRoles`): con «Dar
    roles» o «Darse roles» ahora se da cualquier rol del negocio.
+8. **«Qué puede hacer» (RF-US-38) no calcula nada propio.** `accessOf` (módulo `access`) usa las dos funciones con las que se decide cada pedido
+   (`readGrants` y `grantedPermissions`), y le pregunta a la misma, rol por rol, qué da cada uno. Una prueba compara lo que muestra con lo
+   que el servidor deja hacer, permiso por permiso, con cada rol de fábrica y con mezclas.
+   - Pide `users.access`, exclusivo: sale del código, así que una instalación que ya andaba lo tiene sin migración.
+   - `GET /api/admin/userAccess` se pide por el `id` de la cuenta (nunca por el correo: la dirección de un pedido puede quedar en un registro), que la
+     lista de correos trae solo para quien tiene ese permiso. Manda solo el nombre, los roles y lo que puede; lo que no puede es el resto del catálogo, que la pantalla ya tiene.
+   - El evento `userAccessChanged`, sin decir de quién, llega solo a quien puede mirar; la pantalla vuelve a pedir, y también al volver a verse (escondida no tiene canal).
+   - Es una lectura: no pide la huella ni queda en Actividad ([ADR-0050](0050-auditoria.md), RF-AU-03).
 
 ## Alternativas consideradas
 | Tema | Alternativa | A favor | En contra |

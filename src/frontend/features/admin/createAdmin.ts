@@ -30,6 +30,8 @@ export interface Admin extends PublicDataSignals {
   users: Signal<AuthorizedUser[]>;
   // CU-19 RF-US-18: the roles that can be given; null for whoever may not see them (ADR-0047 §3).
   roles: RoleChoice[] | null;
+  // RF-US-38: how many times somebody's roles were saved from here: what they can do is asked again.
+  roleSaves: Signal<number>;
   // ADR-0047 §3: each part only for whoever may see it: the parameters and who may sign in.
   hasParams: boolean;
   hasUsers: boolean;
@@ -115,6 +117,7 @@ export const createAdmin = (data: AdminParts): Admin => {
     isSaving: signal(false),
     idleNote: signal("Sin cambios"),
     ...partsOf(data),
+    roleSaves: signal(0),
     ...shownOf(data),
     hasParams: Boolean(data.values),
     hasUsers: Boolean(data.users),

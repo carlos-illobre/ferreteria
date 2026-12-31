@@ -27,6 +27,7 @@ import { removeUser } from "./removeUser";
 import { saveParams } from "./saveParams";
 import { savePublicData } from "./savePublicData";
 import { saveShopHours } from "./saveShopHours";
+import { userAccessOf } from "./userAccessOf";
 
 const giving = ["users.roles", "users.rolesSelf", "fixed.giveAdmin", "fixed.giveSuperAdmin"];
 
@@ -37,6 +38,8 @@ const categories = ["fixed_cost_category"];
 
 export const routes = new Hono<AppEnv>()
   .get("/admin", allow.anyOf(...adminParts.any), async (c) => c.json(await adminOf(c)))
+  // RF-US-38: only a read, so it leaves nothing in Actividad (RF-AU-03) and asks for no fingerprint.
+  .get("/userAccess", allow("users.access"), async (c) => c.json(await userAccessOf(c)))
   .post(
     "/params",
     allow.anyOf(...adminParts.params),

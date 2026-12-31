@@ -2,14 +2,12 @@
 // permissions it needs are marked with it (withNeeds) and stay marked while it is; the SuperAdministrador's own
 // are never offered.
 import type { PermissionCatalog, PermissionDeclaration } from "@modules/access/shared/types";
+import { groupedPermissions, type GroupedPermissions } from "@modules/access/shared/groupedPermissions";
 import { comingGroups } from "@shared/roles/comingGroups";
 import { withNeeds } from "@modules/access/shared/withNeeds";
 
 // The permissions of one screen, under its name.
-export interface OfferedGroup {
-  name: string;
-  permissions: PermissionDeclaration[];
-}
+export type OfferedGroup = GroupedPermissions;
 
 export interface PermissionMarks {
   // The groups with what a role may have (no exclusive permission), but the ones still coming.
@@ -26,16 +24,12 @@ export interface PermissionMarks {
 
 export const permissionMarks = (catalog: PermissionCatalog): PermissionMarks => {
   const all = catalog.permissions;
-  const byId = new Map(all.map((permission) => [permission.id, permission]));
   const neededBy = (marked: string[], id: string): PermissionDeclaration[] =>
     all.filter((permission) => marked.includes(permission.id) && permission.needs.includes(id));
   return {
-    offered: catalog.groups
+    offered: groupedPermissions(catalog)
       .filter(({ name }) => !comingGroups.has(name))
-      .map(({ name, ids }) => ({
-        name,
-        permissions: ids.map((id) => byId.get(id) as PermissionDeclaration).filter((one) => !one.exclusive),
-      }))
+      .map(({ name, permissions }) => ({ name, permissions: permissions.filter((one) => !one.exclusive) }))
       .filter((group) => group.permissions.length > 0),
     all,
     mark: (marked, id) => [...withNeeds(catalog, [...marked, id])],

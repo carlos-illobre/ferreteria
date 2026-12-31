@@ -21,7 +21,7 @@
   también ofrece "Continuar con Google". Referencia funcional:
   [`../ux/referencias/login-laptop.webp`](../ux/referencias/login-laptop.webp).
 - **RF-US-03** `[SI]` Lo que cada usuario puede ver y hacer lo deciden sus **roles** (RF-US-15 a RF-US-30, RF-US-32,
-  RF-US-33 y RF-US-37).
+  RF-US-33, RF-US-37 y RF-US-38).
 - **RF-US-04** `[SI]` El celular se usa como lector de códigos de barras y como cámara para remitos y facturas.
 - **RF-US-05** `[SI]` En la laptop la sesión queda abierta **hasta que se cierra Chrome**, como mucho
   7 días, y en el MVP **no se bloquea** por inactividad. Al volver a abrir Chrome se entra otra vez con el QR.
@@ -33,8 +33,8 @@
   la misma cuenta, la ventana sigue sola y se escanea con él. La laptop sigue con la sesión que tenía; un celular de otra
   cuenta no se conecta, y uno donde ya está otra persona lo dice y no cambia de cuenta.
 - **RF-US-07** `[OK]` La primera pantalla al entrar es **Vender**, porque es la tarea más importante; quien no
-  tiene el permiso «Vender» entra a la primera pantalla que puede abrir, en el orden del menú (RF-US-22). En la
-  compu, abrir la dirección del sistema (el ingreso) con la sesión abierta lleva directo a esa pantalla.
+  tiene el permiso «Vender» y ve Reportes entra a **Reportes**, porque viene a mirar cómo va el negocio; los demás, a la
+  primera pantalla que pueden abrir, en el orden del menú (RF-US-22). En la compu, abrir la dirección del sistema (el ingreso) con la sesión abierta lleva directo a esa pantalla.
   En la búsqueda de productos (Catálogo), cada resultado tiene **"Agregar a la venta"**, que abre la
   venta con ese producto.
 - **RF-US-08** `[SI]` El MVP **no incluye manual de usuario** ni un botón para abrirlo desde el ingreso. Se
@@ -228,6 +228,18 @@
     descartarlos.
   - **Los nombres los ve solo quien ya los ve en Administración** ([permisos.md](permisos.md)); con «Roles» solo se ve
     cuántas personas tiene cada rol.
+
+- **RF-US-38** `[SI]` **Qué puede hacer cada persona.** En Usuarios, elegir a una persona (también a uno mismo) muestra quién es, sus
+  roles y todos los permisos del catálogo, por pantalla: los que **puede**, cada uno con qué deja hacer y qué rol o roles se lo dan, y
+  los que **no puede**. `[OK]` Dice cuántos hay de cada uno; se muestran todos, solo unos o solo los otros, y se buscan escribiendo.
+  - `[OK]` **Es para mirar.** Para cambiar algo, «Cambiar sus roles» abre lo mismo que la llave de su renglón (RF-US-18), y tocar uno de sus
+    roles lo abre en Roles.
+  - `[OK]` **Muestra lo de ahora:** si alguien le cambia los roles, cambia uno de ellos o le quita el acceso, acá o en otro dispositivo, se
+    actualiza solo.
+  - **La ve solo un SuperAdministrador:** pide el permiso exclusivo «Ver qué puede hacer cada persona». A los demás no se les ofrece ni se
+    les manda.
+  - `[OK]` **Lo que dice es lo que el sistema deja hacer:** sale del mismo cálculo que se hace en cada acción de esa persona (RF-US-19).
+  - `[OK]` Mirarla no pide la huella ni queda en Actividad: es una lectura (RF-AU-03).
 
 **Recomendación (el sistema no la exige):** tener al menos **dos cuentas con SuperAdministrador**. Con el ancla
 (RF-US-30) es menos grave perder una, pero recuperarla pide entrar al servidor y reiniciarlo; con dos, la otra

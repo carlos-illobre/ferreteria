@@ -4,11 +4,12 @@ import { catalogReaders } from "@shared/catalog/catalogReaders";
 import { isAskingParser } from "../parserRequestActions";
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { useNavigate } from "@lib/router/useNavigate";
 import { Button, DecisionButtons, Pill } from "@modules/ui-kit/client/ui/index";
 import type { Anomaly } from "@shared/anomalies/types";
 import { useAnomalies } from "../useAnomalies";
-import { ChooseProduct } from "./ChooseProduct";
+import { needsComment } from "../needsComment";
+import { CHOOSE, useOtherWay, type OtherWay } from "../useOtherWay";
+import { OtherWayAsk } from "./OtherWayAsk";
 import styles from "./AnomalySide.module.css";
 
 export interface ResolveButtonsProps {
@@ -18,63 +19,30 @@ export interface ResolveButtonsProps {
   onDone?: () => void;
 }
 
-// Without a way to resolve it in one tap, it is only marked reviewed: that one waits for the comment.
-const MARK_REVIEWED = "Marcar revisada";
-
-export const needsComment = (anomaly: Anomaly): boolean => anomaly.fix === MARK_REVIEWED;
-
-// RF-CO-08: a provisional product's other way opens the product finder.
-const CHOOSE = "Elegir otro";
-
 // RF-AN-02 RF-US-22: the products to choose from come from the device's catalogue, which asks for a permission of its own.
 const lackingFor = ({ alt }: Anomaly): string | null =>
   alt === CHOOSE && !canDo(...catalogReaders)
     ? "Para elegir otro producto hace falta el permiso «Ver productos»."
     : null;
 
-interface OtherWay {
-  onOther: () => void;
-  // «Elegir otro»: the product finder is open.
-  isChoosing: boolean;
-  onPick: (product: { id: string; name: string }) => void;
-  onClose: () => void;
-}
-
-// The other button: it goes to the operation («Ver la venta») without a one-tap way, opens the product finder
-// («Elegir otro») or resolves in one tap. The phone's page closes (onDone) once it is decided.
-const useOtherWay = (anomaly: Anomaly, comment: string, onDone?: () => void): OtherWay => {
-  const store = useAnomalies();
-  const navigate = useNavigate();
-  const [isChoosing, setIsChoosing] = useState(false);
-  return {
-    onOther: () => {
-      if (anomaly.alt === CHOOSE) return setIsChoosing(true);
-      onDone?.();
-      if (needsComment(anomaly)) navigate(anomaly.origin);
-      else store.resolve(anomaly, "other", comment.trim());
-    },
-    isChoosing,
-    onPick: (product) => {
-      setIsChoosing(false);
-      onDone?.();
-      store.link(anomaly, product, comment.trim());
-    },
-    onClose: () => setIsChoosing(false),
-  };
-};
-
 const parserWaitingOn = ({ detail }: Anomaly): string | null =>
   detail?.type === "parser" && detail.request?.state === "waiting" ? detail.request.on : null;
 
 // RF-LP-02: the parser was asked for; only discarding the file is left until it arrives.
-const Asked = (props: { on: string; isWide: boolean; onOther: () => void }): JSX.Element => (
+const Asked = (props: { on: string; isWide: boolean; way: OtherWay }): JSX.Element => (
   <>
     <Pill tone="urgent" icon="hourglass" size="lg" class={`${styles.done} ${styles.asked}`}>
       Lector pedido el {props.on}
     </Pill>
-    <Button variant="plain" size={props.isWide ? "md" : "sm"} isBlock={props.isWide} onClick={props.onOther}>
+    <Button
+      variant="plain"
+      size={props.isWide ? "md" : "sm"}
+      isBlock={props.isWide}
+      onClick={props.way.onOther}
+    >
       Descartar la planilla
     </Button>
+    <OtherWayAsk way={props.way} />
   </>
 );
 
@@ -101,7 +69,7 @@ export const ResolveButtons = ({ anomaly, comment, onDone }: ResolveButtonsProps
     void store.fix(anomaly, comment.trim()).then(() => setIsBusy(false));
   };
   const askedOn = parserWaitingOn(anomaly);
-  if (askedOn) return <Asked on={askedOn} isWide={Boolean(onDone)} onOther={other.onOther} />;
+  if (askedOn) return <Asked on={askedOn} isWide={Boolean(onDone)} way={other} />;
   return (
     <>
       <DecisionButtons
@@ -118,7 +86,7 @@ export const ResolveButtons = ({ anomaly, comment, onDone }: ResolveButtonsProps
         onMain={fix}
         onOther={other.onOther}
       />
-      {other.isChoosing && <ChooseProduct onPick={other.onPick} onClose={other.onClose} />}
+      <OtherWayAsk way={other} />
     </>
   );
 };
