@@ -27,7 +27,7 @@ const openManualPrice = async (page: Page): Promise<void> => {
 
 const openCustomer = async (page: Page): Promise<void> => {
   if (isPhone()) await page.getByRole("button", { name: "Cobrar", exact: true }).click();
-  await page.getByRole("button", { name: /^Cliente de mostrador/ }).click();
+  await page.getByRole("button", { name: /^Sin cliente/ }).click();
 };
 
 for (const mode of ["light", "dark"] as const) {

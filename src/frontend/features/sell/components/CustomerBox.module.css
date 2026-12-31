@@ -26,6 +26,23 @@
     border-color: var(--brand);
     background: var(--brand-soft);
   }
+  /* Nobody chosen: an outline without fill or avatar, so a customer is told at a glance. */
+  .none {
+    gap: var(--s2);
+    padding: 6px 12px;
+    min-height: var(--h40);
+    border-style: dashed;
+    background: transparent;
+    box-shadow: none;
+    font-size: var(--t14);
+    font-weight: 500;
+    color: var(--text-2);
+  }
+  .choose {
+    flex: none;
+    color: var(--brand);
+    font: 600 var(--t14)/1.47 var(--font-display);
+  }
   .av {
     width: var(--h40);
     height: var(--h40);
@@ -33,13 +50,9 @@
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: var(--brand-soft);
-    color: var(--brand);
-    font: 600 var(--t14)/1 var(--font-display);
-  }
-  .has .av {
     background: var(--brand);
     color: var(--on-brand);
+    font: 600 var(--t14)/1 var(--font-display);
   }
   .grow {
     flex: 1;
@@ -85,12 +98,6 @@
     }
     .chipIcon {
       width: 36px;
-    }
-  }
-  /* What it is for goes away, so «Cómo sale el total» has room. */
-  @container screen (max-width: 66em) {
-    .pick:not(.has) small {
-      display: none;
     }
   }
 }

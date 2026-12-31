@@ -184,9 +184,9 @@
   archivo encima, el borde se vuelve continuo y se resalta.
 - **[SI]** Un campo editable se ve editable: en claro, fondo blanco con borde marcado; en oscuro, el tono hundido.
   Lo que es solo lectura va gris y plano, sin borde.
-- **[OK]** Elegir el cliente al cobrar se ve como una elección y no como un aviso: recuadro con borde lleno,
-  avatar redondo, «Cliente de mostrador · Para factura A o cuenta corriente» y un botón «Elegir» a la vista.
-  Con un cliente elegido, sus iniciales, su nombre (hasta dos renglones) y un lápiz para cambiarlo.
+- **[OK]** Al cobrar se distingue de un vistazo si hay un cliente: sin uno, un renglón bajo de borde punteado, sin fondo ni
+  avatar, «Sin cliente» y «Elegir» (para qué sirve, al pasar el mouse). Con un cliente elegido, recuadro lleno con sus
+  iniciales, su nombre (hasta dos renglones) y un lápiz para cambiarlo.
 - **[OK]** La columna de precio del catálogo muestra el **precio de lista del proveedor**, con «sin IVA» o «con
   IVA» debajo (RF-LP-17). El precio de venta está en la ficha de al lado, con su fórmula.
 - **[OK]** Al contar, «Guardar y seguir» saca el producto guardado: la tarjeta vuelve a «Escaneá un producto», el
@@ -278,7 +278,7 @@
   de abajo se esfuma (sin línea ni espacio de más) y «Cómo paga» con «Cobrar» quedan siempre a la vista.
 - **[SI]** La factura sigue al cliente: con un cliente responsable inscripto se marca sola la A, con la
   nota «Elegida por el cliente». El alta del cliente pide su factura y, si es A, su CUIT. (Q-84)
-- **[OK]** En Cobrar, arriba de la factura, «Cliente de mostrador» se toca para elegir un cliente
+- **[OK]** En Cobrar, arriba de la factura, «Sin cliente» se toca para elegir un cliente
   cargado (opcional) y se saca con la ✕. Cuenta corriente solo con un cliente que puede llevar a cuenta. (Q-85)
 - **[OK]** El medio de pago se elige de una lista desplegable con los 6 medios; cada uno muestra **cuánto
   se cobra** con él (ya con su recargo), y el botón dice el monto y el medio («Cobrar $ 107.800 · Crédito»).

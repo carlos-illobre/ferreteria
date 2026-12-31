@@ -87,7 +87,7 @@ test("invoice A for a customer", async ({ page }) => {
   await open(page);
   await addPriced(page, "cable unipolar");
   await toPanel(page);
-  await go(page, "ArrowDown", "Cliente de mostrador");
+  await go(page, "ArrowDown", /^Sin cliente/);
   await press(page, "Enter");
   await expect(page.getByPlaceholder("Buscar por nombre")).toBeFocused();
   await write(page, "alamos");

@@ -12,7 +12,7 @@ const charged = (page: Page): Promise<unknown> =>
 // «debe $ 78.946» as Vender writes it beside the chosen customer, without the space it keeps together.
 const debtInSell = async (page: Page): Promise<string> => {
   await signedIn(page, "/sell");
-  await page.getByRole("button", { name: /Cliente de mostrador/ }).click();
+  await page.getByRole("button", { name: /Sin cliente/ }).click();
   await page.getByRole("dialog", { name: "Cliente de la venta" }).getByText("Plomería Ruiz").click();
   const box = page.getByRole("button", { name: /Plomería Ruiz/ });
   await expect(box).toContainText(/debe \$\s\d/);
@@ -61,7 +61,7 @@ test("RF-VE-08: anular una compra a cuenta ya pagada dice cuánto devolver y que
   await page.getByPlaceholder("Buscá un producto para sumarlo").fill("cable");
   await page.getByRole("option", { name: /Cable unipolar/ }).click();
   await page.getByRole("radio", { name: /^100/ }).click();
-  await page.getByRole("button", { name: /Cliente de mostrador/ }).click();
+  await page.getByRole("button", { name: /Sin cliente/ }).click();
   await page.getByRole("dialog", { name: "Cliente de la venta" }).getByText("Plomería Ruiz").click();
   await page.getByRole("button", { name: /^Efectivo/ }).click();
   await page.getByRole("radio", { name: /^Cuenta corriente/ }).click();

@@ -121,7 +121,7 @@
   selector de %); total (redondeado al final).
 - **Acciones:** agregar/quitar renglón · cambiar cantidad · elegir % · precio manual · aplicar descuento
   sugerido del proveedor (un toque) · **Cobrar**.
-- **Cobrar (paso final, en la misma pantalla)** [SI]**:** Factura B (consumidor final, por defecto) o A (empresa con CUIT; se marca sola si el cliente es responsable inscripto) · cliente opcional (por defecto «Cliente de mostrador»), sin opción "sin factura" · un medio de pago, de una lista que muestra cuánto se cobra con cada uno (ya con su recargo)
+- **Cobrar (paso final, en la misma pantalla)** [SI]**:** Factura B (consumidor final, por defecto) o A (empresa con CUIT; se marca sola si el cliente es responsable inscripto) · cliente opcional (por defecto «Sin cliente»), sin opción "sin factura" · un medio de pago, de una lista que muestra cuánto se cobra con cada uno (ya con su recargo)
   (con su recargo) · si es cuenta corriente, elegir cliente · confirmar.
 - **Estados:** venta vacía · producto sin stock o sin contar (se vende igual) · precio manual fuera
   del umbral (aviso de anomalía) · venta confirmada · en la compu, sin internet: se vende con lo guardado en el
