@@ -126,6 +126,16 @@ test.describe("on the phone", () => {
     await expect(cashButton(page)).toBeVisible();
   });
 
+  test("RF-VE-13: the change of the cash register never breaks between «$» and its number", async ({
+    page,
+  }) => {
+    await cashOpen(page);
+    await signedIn(page, "/sales");
+    await expect(page.getByText(/caja abierta desde las 08:30/)).toHaveText(/cambio \$\u00a025\.000$/, {
+      useInnerText: true,
+    });
+  });
+
   test("RF-US-22: without «Ventas en papel», the cash register's button is in the bar", async ({ page }) => {
     await cashIsStrong(page);
     await expect(page.locator("[data-action-bar] [data-shortcut='sales.cash']")).toBeVisible();

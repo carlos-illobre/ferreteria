@@ -15,7 +15,7 @@ import styles from "./SalesPhone.module.css";
 // «Cerrada · faltaron $ 2.000» (what the count found, in all), or «Caja cerrada».
 const ClosedPill = ({ differences }: CashClose): JSX.Element => {
   const net = sumBy(differences, ({ amount }) => amount);
-  const text = `Cerrada · ${net < 0 ? "faltaron" : "sobraron"} ${formatMoney(Math.abs(net))}`;
+  const text = `Cerrada · ${net < 0 ? "faltaron" : "sobraron"} ${formatMoney(Math.abs(net)).replace(" ", "\u00a0")}`;
   return (
     <Pill tone={differences.length ? "urgent" : "success"} class={styles.wide}>
       {differences.length ? text : "Caja cerrada"}
@@ -29,7 +29,7 @@ const State = ({ day }: { day: SalesDay }): JSX.Element => {
   if (!day.opening) return <>La caja todavía no se abrió</>;
   const live = day.sales.filter((sale) => !sale.voidNote).length;
   return (
-    <>{`${countText(live, "venta")} · caja abierta desde las ${day.opening.time} · cambio ${formatMoney(day.opening.change)}`}</>
+    <>{`${countText(live, "venta")} · caja abierta desde las ${day.opening.time} · cambio ${formatMoney(day.opening.change).replace(" ", "\u00a0")}`}</>
   );
 };
 

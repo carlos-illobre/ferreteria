@@ -15,7 +15,7 @@ export const CloseDifferences = ({ differences }: { differences: CashDifference[
     {differences.map(({ paymentMethod, amount }, index) => (
       <span key={paymentMethod}>
         {verb(amount, !index)}
-        <b>{formatMoney(Math.abs(amount))}</b>
+        <b>{formatMoney(Math.abs(amount)).replace(" ", "\u00a0")}</b>
         {` ${methodPlace[paymentMethod]}`}
       </span>
     ))}

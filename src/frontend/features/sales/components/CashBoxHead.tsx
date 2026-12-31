@@ -45,7 +45,9 @@ export const CashBoxHead = (): JSX.Element => {
       <Pill tone="success" icon="circle-check">
         Caja abierta
       </Pill>
-      <span class={text.quieter}>{`desde las ${opening.time} · cambio ${formatMoney(opening.change)}`}</span>
+      <span
+        class={text.quieter}
+      >{`desde las ${opening.time} · cambio ${formatMoney(opening.change).replace(" ", "\u00a0")}`}</span>
     </div>
   );
 };
