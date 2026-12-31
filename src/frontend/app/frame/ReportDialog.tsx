@@ -110,7 +110,7 @@ const useShotsField = (shots: ReportShotsState, isPhone: boolean): [JSX.Element,
         shots={shots.shots}
         onAdd={shots.add}
         onRemove={shots.remove}
-        onOpen={(shot) => setOpen({ shot, drawing: signal(shot.drawing) })}
+        onOpen={(shot, cameFrom) => setOpen({ shot, cameFrom, drawing: signal(shot.drawing) })}
       />
       {shots.shots.length > 0 && <p class={styles.hint}>Tocá una captura para agrandarla y marcarla.</p>}
     </Field>

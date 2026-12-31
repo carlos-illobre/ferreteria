@@ -1,10 +1,10 @@
-/* RF-EM-04: a picture over the whole window, to draw on it. */
+/* RF-EM-04: a picture over the whole window, to draw on it: a printed photo on a table, not to be taken for the screen it shows. */
 @layer components {
   .layer {
     position: fixed;
     inset: 0;
     z-index: 50;
-    background: var(--sunken);
+    background: var(--table);
     animation: open var(--time-nav) var(--ease);
   }
   /* It has the cursor so Ctrl + Z is its own: a frame around the whole window says nothing. */
@@ -28,17 +28,54 @@
   .cancel {
     margin-left: auto;
   }
-  .stage {
+  .table {
+    --paper: 18px;
+    --strip: 48px;
+    --around: 36px;
     position: relative;
-    margin: var(--s3);
     overflow: hidden;
+    background: radial-gradient(circle, var(--table-dot) 1.5px, transparent 1.5px) center / 22px 22px;
+  }
+  /* What is left for the picture itself. */
+  .room {
+    position: absolute;
+    inset: calc(var(--around) + var(--paper)) calc(var(--around) + var(--paper))
+      calc(var(--around) + var(--strip));
+  }
+  .photo {
+    position: absolute;
+    transform-origin: 0 0;
+  }
+  .paper {
+    position: absolute;
+    inset: calc(-1 * var(--paper)) calc(-1 * var(--paper)) calc(-1 * var(--strip));
+    border-radius: 4px;
+    background: var(--photo);
+    box-shadow:
+      0 2px 4px var(--photo-shadow),
+      0 22px 48px -8px var(--photo-shadow);
+  }
+  .caption {
+    position: absolute;
+    inset: auto var(--paper) 0;
+    height: var(--strip);
+    line-height: var(--strip);
+    overflow: hidden;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--photo-ink);
   }
   .canvas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    /* A white screen ends somewhere too. */
+    outline: 1px solid color-mix(in srgb, var(--photo-ink) 35%, transparent);
     cursor: crosshair;
     /* The finger draws: it moves nothing. */
     touch-action: none;
@@ -87,14 +124,18 @@
       order: 1;
       margin: 0 auto;
     }
-    .stage {
-      margin: var(--s2);
+    .table {
+      --paper: 9px;
+      --strip: 32px;
+      --around: 14px;
+    }
+    .caption {
+      font-size: 14px;
     }
   }
   @keyframes open {
     from {
       opacity: 0;
-      transform: scale(0.98);
     }
   }
 }

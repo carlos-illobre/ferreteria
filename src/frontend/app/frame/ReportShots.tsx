@@ -23,7 +23,8 @@ export interface ReportShotsProps {
   // RF-EM-02: another image from the device (the phone offers its camera too).
   onAdd: (image: File) => void;
   onRemove: (shot: DraftShot) => void;
-  onOpen: (shot: DraftShot) => void;
+  // cameFrom: where the small one is.
+  onOpen: (shot: DraftShot, cameFrom: DOMRect) => void;
 }
 
 export const ReportShots = ({ shots, onAdd, onRemove, onOpen }: ReportShotsProps): JSX.Element => {
@@ -37,7 +38,7 @@ export const ReportShots = ({ shots, onAdd, onRemove, onOpen }: ReportShotsProps
             class={styles.open}
             aria-label={`Agrandar y marcar la captura «${shot.name}»`}
             data-tip="Agrandar y marcar"
-            onClick={() => onOpen(shot)}
+            onClick={({ currentTarget }) => onOpen(shot, currentTarget.getBoundingClientRect())}
           >
             <ReportShot name={shot.name} url={shot.url} index={index} />
           </button>

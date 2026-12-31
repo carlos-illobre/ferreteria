@@ -79,6 +79,12 @@
     /* Lo que se dibuja sobre una captura (MarkPicture): queda en la imagen, así que es igual en todos los temas */
     --pen: #e5122f;
     --pen-edge: #ffffff;
+    /* La captura como foto impresa sobre una mesa (MarkPicture): cosas del mundo real, iguales en todos los temas */
+    --table: #79726a;
+    --table-dot: rgba(255, 255, 255, 0.14);
+    --photo: #fffdf8;
+    --photo-ink: #4a443d;
+    --photo-shadow: rgba(0, 0, 0, 0.45);
 
     /* Letra: Kanit (redondeada) en títulos, números, botones, pestañas y menú; Manrope en el texto */
     --font-display: "Kanit", "Manrope", system-ui, sans-serif;

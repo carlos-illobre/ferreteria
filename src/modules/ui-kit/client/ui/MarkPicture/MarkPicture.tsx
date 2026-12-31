@@ -19,6 +19,10 @@ import styles from "./MarkPicture.module.css";
 export interface MarkPictureProps {
   // Read aloud.
   name: string;
+  // Written on the paper around it: what tells it from the screen it shows.
+  caption: string;
+  // Where on the window the small one that was pressed is: it grows from there.
+  cameFrom?: DOMRect | null;
   // Without marks.
   picture: Blob;
   drawing: Signal<Drawing>;
@@ -81,7 +85,7 @@ interface OpenProps extends MarkPictureProps {
 }
 
 const Open = (props: OpenProps): JSX.Element => {
-  const { name, picture, drawing, quality, onDone, layer, bitmap } = props;
+  const { name, caption, cameFrom = null, picture, drawing, quality, onDone, layer, bitmap } = props;
   const look = useMemo((): MarkLook => markLook(document.body, bitmap), []);
   const marking = useMemo(() => createMarking({ drawing, boxOf: look.boxOf }), []);
   const [isBusy, setIsBusy] = useState(false);
@@ -102,7 +106,7 @@ const Open = (props: OpenProps): JSX.Element => {
         onDone={() => void finish()}
         onCancel={leave}
       />
-      <MarkCanvas {...{ picture: bitmap, marking, look, name, layer }} />
+      <MarkCanvas {...{ picture: bitmap, marking, look, name, layer, caption, cameFrom }} />
     </div>
   );
 };

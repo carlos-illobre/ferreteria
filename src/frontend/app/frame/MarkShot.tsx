@@ -12,6 +12,8 @@ export interface OpenShot {
   shot: DraftShot;
   // As it is now; the capture's own changes with «Listo».
   drawing: Signal<Drawing>;
+  // Where the small one is.
+  cameFrom: DOMRect;
 }
 
 export interface MarkShotProps extends OpenShot {
@@ -19,12 +21,14 @@ export interface MarkShotProps extends OpenShot {
   onClose: () => void;
 }
 
-export const MarkShot = ({ shot, drawing, onMarked, onClose }: MarkShotProps): JSX.Element => {
+export const MarkShot = ({ shot, drawing, cameFrom, onMarked, onClose }: MarkShotProps): JSX.Element => {
   const [isAsking, setIsAsking] = useState(false);
   return (
     <>
       <MarkPicture
         name={`Marcar la captura «${shot.name}»`}
+        caption={`Captura de «${shot.name}»`}
+        cameFrom={cameFrom}
         picture={shot.unmarked}
         drawing={drawing}
         isChanged={() => drawing.peek() !== shot.drawing}
