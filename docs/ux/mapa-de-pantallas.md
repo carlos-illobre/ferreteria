@@ -402,7 +402,10 @@ Solo en la computadora (RF-TE-01). Se abre desde la tarjeta «Teclado» de Confi
 - **Acciones:** nuevo reporte (con el botón redondo de la cabecera, como en las demás) · ver un reporte con sus capturas en grande · marcar Pendiente, Hecho o Descartado.
 - **En todas las pantallas:** un botón chico de reportar abre el formulario con la captura de esa pantalla ya
   adjunta; al mandar, se vuelve a la pantalla igual que estaba.
-- **Estados:** sin reportes · reporte sin capturas · mensaje vacío (no deja mandar).
+- **Captura en grande, desde el reporte:** al tocarla tapa toda la ventana, con «Marcar», «Flecha», «Texto», «Deshacer», «Borrar todo»,
+  «Cancelar» y «Listo» (en el celular, en dos renglones y con «Deshacer» y «Borrar todo» solo con su ícono); RF-EM-04.
+- **Estados:** sin reportes · reporte sin capturas · mensaje vacío (no deja mandar) · captura sin marcas, marcada o con un texto a medio
+  escribir · irse con marcas sin guardar (pregunta).
 
 ## Cobertura
 Cada CU tiene al menos una pantalla: CU-01 (P-01, P-16c, P-19) · CU-02 (P-16, P-16b, P-17) · CU-03 (P-15) ·
@@ -501,7 +504,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-CF-02 a RF-CF-04, RF-AN-10 | P-16, P-16b | Parámetros por sección; el horario del local |
 | RF-CF-16 | P-23, P-16 | Claves de servicios: cargar, reemplazar y borrar, nunca mostradas, y el proyecto de los pedidos; «Datos públicos» en los parámetros |
 | RF-CF-08 a RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-18, RF-CF-20 | P-16 | «Copias de seguridad»: conexión, estado, avisos, registro y ajustes |
-| RF-EM-01 a RF-EM-03 | P-18 y el botón de la cabecera | Reportar error o mejora; lista de reportes |
+| RF-EM-01 a RF-EM-04 | P-18 y el botón de la cabecera | Reportar error o mejora, con la captura marcada; lista de reportes |
 | RNF-06 | Todas | Mismas funciones en la compu y el celular |
 | RNF-07 | Todas | Nada se imprime |
 | RNF-08 | Varias | «Deshacer» en el aviso de las acciones que no se revierten con el mismo control |

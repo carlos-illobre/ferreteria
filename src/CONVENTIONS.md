@@ -131,7 +131,8 @@ params ≤ 3 (use one props object) · no `any` · no non-null `!` · explicit r
   transitions or WAAPI only: no View Transitions and no element-to-element morphs; the one exception is
   the mode/palette fade (`@modules/ui-kit/client/theme/fade.ts`).
 - A heavy window opened with a tap (the camera, the report) stays out of the first load: `windowsApart.of(() => import(…), (file) => file.X)`
-  (`domain/WindowsApart`, ADR-0006), with an `onClose`; it is fetched once the first screen is up.
+  (`domain/WindowsApart`, ADR-0006), with an `onClose`; it is fetched once the first screen is up; one declared in a
+  file that is itself apart (`MarkShot`, in the report's), only when it opens.
 
 ## Visual tests
 `tests/visual/<screen>.spec.ts` (Playwright, production build) keeps each screen's approved look:
@@ -474,6 +475,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Deshacer | undo |
 | Sugerencias | feedback |
 | Reporte (error o mejora) | report (`feedback_report`) |
+| Marcar una captura / Marca (a mano, flecha, texto) / Lo dibujado, con sus pasos | `MarkPicture` (`MarkShot`, in the report) / `PictureMark` (`line`, `arrow`, `text`) / `Drawing` (`drawings`) |
 | Parámetro | param |
 | Usuario autorizado | authorizedUser |
 | Huella (desbloqueo diario) | fingerprint, unlock (`passkey`) |

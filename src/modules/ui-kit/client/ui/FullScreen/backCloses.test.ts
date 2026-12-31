@@ -41,3 +41,14 @@ it("RF-GE-18: opened again while the one before was still leaving, it stays open
   expect(onBack).not.toHaveBeenCalled();
   close();
 });
+
+it("RF-EM-04: one that asks before closing stays, and the next back is its own too", () => {
+  const onBack = vi.fn(() => true);
+  const close = backCloses(onBack);
+  goBack({ at: 3 });
+  expect(history.state).toEqual({ at: 3, isOver: true });
+  goBack({ at: 3 });
+  expect(onBack).toHaveBeenCalledTimes(2);
+  close();
+  expect(back).toHaveBeenCalledOnce();
+});

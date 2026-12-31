@@ -76,6 +76,9 @@
     /* Lo que no cambia con la paleta ni con el modo: el redondel de un interruptor, la letra sobre una señal llena */
     --knob: #ffffff;
     --on-signal: #ffffff;
+    /* Lo que se dibuja sobre una captura (MarkPicture): queda en la imagen, así que es igual en todos los temas */
+    --pen: #e5122f;
+    --pen-edge: #ffffff;
 
     /* Letra: Kanit (redondeada) en títulos, números, botones, pestañas y menú; Manrope en el texto */
     --font-display: "Kanit", "Manrope", system-ui, sans-serif;

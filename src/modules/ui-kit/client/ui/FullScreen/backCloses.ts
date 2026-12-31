@@ -3,12 +3,15 @@
 const mark = "isOver";
 const isOnMark = (): boolean => Boolean((history.state as Record<string, unknown> | null)?.[mark]);
 
-// Returns what to do when it closes: any other way than back, its entry goes too.
-export const backCloses = (onBack: () => void): (() => void) => {
-  history.pushState({ ...(history.state as object | null), [mark]: true }, "");
+const stand = (): void => history.pushState({ ...(history.state as object | null), [mark]: true }, "");
+
+// onBack answers true when it stays open (it asks something first): the next back is its own too. Returns what to do when it closes: any other
+// way than back, its entry goes too.
+export const backCloses = (onBack: () => unknown): (() => void) => {
+  stand();
   // On the mark still: it is the end of one before, that was leaving.
   const onPop = (): void => {
-    if (!isOnMark()) onBack();
+    if (!isOnMark() && onBack() === true) stand();
   };
   addEventListener("popstate", onPop);
   return () => {

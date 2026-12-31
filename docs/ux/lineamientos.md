@@ -214,6 +214,9 @@
   las pantallas menos el ingreso, también en Sugerencias (ahí no hay otro botón de «Nuevo reporte»: lo que se
   manda entra a la lista). Abre el formulario con la captura de esa
   pantalla ya adjunta: «Un error» o «Una mejora», el mensaje (obligatorio) y las capturas, que se quitan o se suman.
+- **[OK]** Debajo de las capturas dice «Tocá una captura para agrandarla y marcarla.» (RF-EM-04). Lo que se dibuja es rojo con borde blanco, igual
+  en todas las paletas y en los dos modos, porque queda en la imagen. Con «Texto» elegido, cada texto lleva un marco de puntos: se puede mover o
+  corregir.
 - **[OK]** La pantalla lista los reportes por estado (Pendientes, Hechos, Descartados) y por tipo; el detalle
   muestra el mensaje, las capturas (se agrandan al tocarlas), quién, cuándo y desde qué pantalla, con
   «Marcar hecho» como acción principal.
