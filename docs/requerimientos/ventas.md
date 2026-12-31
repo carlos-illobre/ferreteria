@@ -11,7 +11,8 @@
   `[SI]` El tipo se elige solo: **A** si la venta es a un cliente cargado como responsable inscripto
   con CUIT (RF-CC-01); si no, **B**. El vendedor puede cambiarlo en esa venta.
   `[OK]` En **cualquier** venta se puede indicar, opcionalmente, un cliente cargado; sin cliente, la
-  venta es de «Cliente de mostrador».
+  venta es de «Cliente de mostrador». `[SI]` Si no está cargado, se carga desde ahí, sin salir de la venta, con el mismo
+  formulario de Clientes, y queda elegido; lo ofrece solo a quien tiene «Cambiar clientes».
 - **RF-VE-04** `[SI]` Medios de pago: efectivo, Mercado Pago, transferencia, tarjeta de débito,
   tarjeta de crédito y cuenta corriente. **Un medio por venta.** Solo se registra el medio (sin
   integración). Nunca se guardan datos de tarjetas. En cuenta corriente se elige el cliente.

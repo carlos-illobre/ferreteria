@@ -7,9 +7,11 @@ import { countSaving } from "@modules/ui-kit/client/ui/Toast/countSaving";
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { stoppedSaves } from "@modules/ui-kit/client/ui/Toast/stoppedSaves";
+import type { CustomerFields } from "@shared/customers/types";
 import type { Customer, InvoiceType, PaymentMethodId, PriceCheck, PriceFacts } from "@shared/sell/types";
 import { saveCharge } from "../api";
-import type { Sell } from "../createSell";
+import type { CustomerPick, Sell } from "../createSell";
+import { addCustomer } from "./addCustomer";
 import { chargeTexts } from "./chargeTexts";
 import { clearOldPrices } from "./clearOldPrices";
 import { freeScreen } from "./freeScreen";
@@ -22,6 +24,8 @@ import { isStillIt, sayItChanged, takeSale, type FailedCharge, type TakenSale } 
 export interface ChargeActions {
   setInvoice: (invoice: InvoiceType) => void;
   setCustomer: (customer: Customer | null) => void;
+  // RF-VE-04 RF-CC-01: a new one, saved and left chosen.
+  addCustomer: (fields: CustomerFields, pick: CustomerPick) => Promise<void>;
   choosePayment: (id: PaymentMethodId) => void;
   charge: () => Promise<void>;
   // RF-PR-13: the server answered «el precio cambió» with these products; the sale was not charged.
@@ -118,6 +122,7 @@ const charge = async (store: Sell): Promise<void> => {
 export const chargeActions = (store: Sell): ChargeActions => ({
   setInvoice: (invoice) => (store.invoice.value = invoice),
   setCustomer: (customer) => setCustomer(store, customer),
+  addCustomer: (fields, pick) => addCustomer(store, fields, pick),
   choosePayment: (id) => choosePayment(store, id),
   charge: () => charge(store),
   showNewPrices: (changed) => showNewPrices(store, changed),

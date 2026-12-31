@@ -4,7 +4,7 @@
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import type { CustomerFields, CustomerSummary } from "@shared/customers/types";
-import { deleteCustomer, saveCustomer } from "./api";
+import { deleteCustomer, saveCustomer } from "@domain/NewCustomer/newCustomerApi";
 import type { Customers } from "./createCustomers";
 import type { CustomerFilter } from "./filterCustomers";
 

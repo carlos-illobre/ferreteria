@@ -1,4 +1,4 @@
-// CU-09 RF-VE-04: the customer of the sale, picked from the list.
+// CU-09 RF-VE-04 RF-CC-01: the customer of the sale, picked from the list or, with «Cambiar clientes», loaded there.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { hasWords } from "@modules/es-ar/shared/hasWords";
@@ -12,6 +12,8 @@ import {
   Stack,
   useViewport,
 } from "@modules/ui-kit/client/ui/index";
+import { canDo } from "@domain/Access/canDo";
+import { NewCustomerForm } from "@domain/NewCustomer/NewCustomerForm";
 import type { Customer } from "@shared/sell/types";
 import { useSell } from "../useSell";
 import type { CustomerPick } from "../createSell";
@@ -51,12 +53,32 @@ const TITLES: Record<CustomerPick, { title: string; subtitle: string }> = {
   account: { title: "¿A cuenta de quién?", subtitle: "Solo los que pueden llevar a cuenta" },
 };
 
+interface PickCustomerProps {
+  pick: CustomerPick;
+  close: () => void;
+  // RF-CC-01: «Nuevo cliente», with the name searched when nobody has it.
+  onNew: (name: string) => void;
+}
+
+// The phone's sheet closes by itself.
+const useBack = (onBack: () => void): JSX.Element | undefined =>
+  useViewport().isPhone.value ? undefined : (
+    <Button variant="plain" onClick={onBack}>
+      Volver
+    </Button>
+  );
+
+const NewButton = ({ onClick }: { onClick: () => void }): JSX.Element | null =>
+  canDo("customers.edit") ? (
+    <Button variant="soft" icon="user-plus" isBlock onClick={onClick}>
+      Nuevo cliente
+    </Button>
+  ) : null;
+
 // RF-VE-03, RF-VE-04: who the sale is for; on account, only those who can use it.
-const CustomerForm = ({ pick }: { pick: CustomerPick }): JSX.Element => {
+const PickCustomer = ({ pick, close, onNew }: PickCustomerProps): JSX.Element => {
   const sell = useSell();
-  const isPhone = useViewport().isPhone.value;
   const [query, setQuery] = useState("");
-  const close = (): void => void (sell.customerPick.value = null);
   const choose = (customer: Customer): void => {
     sell.setCustomer(customer);
     close();
@@ -64,18 +86,7 @@ const CustomerForm = ({ pick }: { pick: CustomerPick }): JSX.Element => {
   };
   const found = sell.data.customers.filter(matches(pick, query));
   return (
-    <Overlay
-      {...TITLES[pick]}
-      icon="users"
-      foot={
-        isPhone ? undefined : (
-          <Button variant="plain" onClick={close}>
-            Volver
-          </Button>
-        )
-      }
-      onClose={close}
-    >
+    <Overlay {...TITLES[pick]} icon="users" foot={useBack(close)} onClose={close}>
       <Stack>
         <SearchField size="sm" placeholder="Buscar por nombre" value={query} onInput={setQuery} />
         {found.length ? (
@@ -83,12 +94,30 @@ const CustomerForm = ({ pick }: { pick: CustomerPick }): JSX.Element => {
         ) : (
           <p class={text.quiet}>Ningún cliente con ese nombre.</p>
         )}
+        <NewButton onClick={() => onNew(found.length ? "" : query.trim())} />
       </Stack>
     </Overlay>
   );
 };
 
+const PickOrAdd = ({ pick }: { pick: CustomerPick }): JSX.Element => {
+  const sell = useSell();
+  const [newName, setNewName] = useState<string | null>(null);
+  const close = (): void => void (sell.customerPick.value = null);
+  if (newName === null) return <PickCustomer pick={pick} close={close} onNew={setNewName} />;
+  return (
+    <NewCustomerForm
+      name={newName}
+      onSave={(fields) => {
+        close();
+        void sell.addCustomer(fields, pick);
+      }}
+      onClose={() => setNewName(null)}
+    />
+  );
+};
+
 export const CustomerDialog = (): JSX.Element | null => {
   const pick = useSell().customerPick.value;
-  return pick && <CustomerForm pick={pick} />;
+  return pick && <PickOrAdd pick={pick} />;
 };
