@@ -1,0 +1,1 @@
+import{qi as e}from"./index-B68lii4V.js";var t=({save:t,before:n,after:r,...i})=>(t(r),e({...i,onUndo:()=>t(n)}));export{t};
