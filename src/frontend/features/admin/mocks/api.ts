@@ -36,9 +36,13 @@ let publicData: PublicData =
     ? { contactEmail: "" }
     : { contactEmail: "usuario1@ejemplo.com" };
 
+// RF-US-38: the id each account is asked by.
+const mockIdOf = (index: number): string => `mock-user-${index + 1}`;
+
 // CU-19: each account with its roles, and the roles that can be given (the ones made in Roles too).
-const withRoles = (user: AuthorizedUser): AuthorizedUser => ({
+const withRoles = (user: AuthorizedUser, index: number): AuthorizedUser => ({
   ...user,
+  ...(canDo("users.access") ? { id: mockIdOf(index) } : {}),
   roles: [...(mockUserRoles[user.email] ?? [])],
   ...guardedMark(user.email),
 });
@@ -98,7 +102,8 @@ export const getAdminData = async (): Promise<AdminParts> => ({
 });
 
 // CU-19 RF-US-38: from the roles as they are now, as the server answers.
-export const getUserAccess = async (email: string): Promise<UserAccess> => {
+export const getUserAccess = async (userId: string): Promise<UserAccess> => {
+  const email = authorizedUsers.find((_, index) => mockIdOf(index) === userId)?.email ?? "";
   const held = roleChoices().filter(({ id }) => mockUserRoles[email]?.includes(id));
   return {
     name: email === "usuario2@ejemplo.com" ? "Usuario de prueba 2" : null,

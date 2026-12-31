@@ -59,13 +59,14 @@ const Ends = ({ user, onRoles }: { user: AuthorizedUser; onRoles: () => void }):
   </>
 );
 
-// What the arrows and a tap do on a row: it opens what the person can do, for whoever may look (RF-US-38).
+// What the arrows and a tap do on a row: it opens what the person can do, for whoever may look (RF-US-38). One
+// just authorized has no id until the server answers.
 const openingOf = (
   { userAccess }: AdminStore,
-  { email }: AuthorizedUser,
+  { id }: AuthorizedUser,
 ): Partial<ComponentProps<typeof ListItem>> =>
-  canDo("users.access")
-    ? { onMainClick: () => userAccess.open(email), hasChevron: true }
+  id !== undefined && canDo("users.access")
+    ? { onMainClick: () => userAccess.open(id), hasChevron: true }
     : { isMarkable: true };
 
 const Texts = ({ user }: { user: AuthorizedUser }): JSX.Element => {
@@ -87,7 +88,7 @@ const UserItem = ({ user, index }: { user: AuthorizedUser; index: number }): JSX
     <>
       <ListItem
         {...openingOf(admin, user)}
-        isOpen={isBeside && admin.userAccess.opened.value?.email === user.email}
+        isOpen={isBeside && admin.userAccess.opened.value === user}
         lead={<Avatar initials={`U${index + 1}`} />}
         end={<Ends user={user} onRoles={() => setIsChanging(true)} />}
       >

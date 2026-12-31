@@ -13,7 +13,8 @@ import { loadAdmin } from "./loadAdmin";
 
 vi.mock("./mocks/api", { spy: true });
 
-const [SELLER, STOCK] = ["usuario2@ejemplo.com", "usuario3@ejemplo.com"] as const;
+const [SELLER, STOCK] = ["mock-user-2", "mock-user-3"] as const;
+const SELLER_EMAIL = "usuario2@ejemplo.com";
 const answer = (...names: string[]): UserAccess => ({
   name: null,
   roles: names.map((name) => ({ id: name.toLowerCase(), name })),
@@ -21,14 +22,14 @@ const answer = (...names: string[]): UserAccess => ({
 });
 const refusal = (code: string, status: number): HttpError =>
   new HttpError({ kind: "loadFailed", status, code, message: code });
-const opened = async (email: string = SELLER): Promise<AdminStore> => {
+const opened = async (id: string = SELLER): Promise<AdminStore> => {
   const store = await loadAdmin();
-  store.userAccess.open(email);
+  store.userAccess.open(id);
   await store.userAccess.refresh();
   return store;
 };
-const rolesInList = (store: AdminStore, email: string): string[] | undefined =>
-  store.users.value.find((user) => user.email === email)?.roles;
+const rolesInList = (store: AdminStore, id: string): string[] | undefined =>
+  store.users.value.find((user) => user.id === id)?.roles;
 
 beforeEach(() => {
   loadFailure.value = null;
@@ -46,7 +47,7 @@ describe("the person looked at", () => {
     expect(await store.userAccess.refresh()).toBe(true);
     expect(api.getUserAccess).not.toHaveBeenCalled();
     store.userAccess.open(SELLER);
-    expect(store.userAccess.opened.value?.email).toBe(SELLER);
+    expect(store.userAccess.opened.value?.email).toBe(SELLER_EMAIL);
     expect(store.userAccess.access.value).toBeUndefined();
     await store.userAccess.refresh();
     expect(store.userAccess.access.value?.roles).toEqual([{ id: "mostrador", name: "Mostrador" }]);
@@ -107,7 +108,7 @@ describe("the person looked at", () => {
 
   it("RF-US-11: taken out of the list from here, nobody is open", async () => {
     const store = await opened();
-    store.removeUser(SELLER);
+    store.removeUser(SELLER_EMAIL);
     expect(store.userAccess.opened.value).toBeNull();
   });
 
@@ -138,7 +139,7 @@ describe("the person looked at", () => {
 describe("the screen opened again (RF-US-24)", () => {
   it("RF-US-38: comes back with the same person, once; not from another screen", async () => {
     keptPerson.leave(SELLER, true);
-    expect((await loadAdmin()).userAccess.opened.value?.email).toBe(SELLER);
+    expect((await loadAdmin()).userAccess.opened.value?.id).toBe(SELLER);
     expect((await loadAdmin()).userAccess.opened.value).toBeNull();
     keptPerson.leave(SELLER, false);
     expect((await loadAdmin()).userAccess.opened.value).toBeNull();

@@ -3,12 +3,12 @@
 let kept: string | null = null;
 
 export const keptPerson = {
-  leave: (email: string | null, isStillHere: boolean): void => {
-    kept = isStillHere ? email : null;
+  leave: (id: string | null, isStillHere: boolean): void => {
+    kept = isStillHere ? id : null;
   },
   take: (): string | null => {
-    const email = kept;
+    const id = kept;
     kept = null;
-    return email;
+    return id;
   },
 };
