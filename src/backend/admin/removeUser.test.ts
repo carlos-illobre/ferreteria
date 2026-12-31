@@ -61,15 +61,13 @@ const me = ({ userId }: TestApp): AuthorizedUser => ({
   ...{ id: userId, email: "user@example.com", lastSeen: "Nunca entró" },
   ...{ roles: mine, isGuarded: true, isYou: true },
 });
+const other = { id: "other", email: "other@example.com", lastSeen: "Ayer, 17:25", roles: [] };
 
 describe("who may sign in", () => {
   it("RF-US-01, RF-US-18: every authorized account, oldest first, with when it was last seen and its roles; the one asking is marked", async () => {
     const app = await testApp();
     await addOther(app);
-    expect(await users(app)).toEqual([
-      me(app),
-      { id: "other", email: "other@example.com", lastSeen: "Ayer, 17:25", roles: [] },
-    ]);
+    expect(await users(app)).toEqual([me(app), other]);
   });
 
   it("RF-US-01: an account is authorized, written as anyone would", async () => {
@@ -152,12 +150,7 @@ describe("who may sign in", () => {
     await addOther(app);
     await app.request("/api/admin/removeUser", post("other@example.com"));
     await app.request("/api/admin/addUser", post("other@example.com"));
-    expect(await users(app)).toContainEqual({
-      id: "other",
-      email: "other@example.com",
-      lastSeen: "Ayer, 17:25",
-      roles: [],
-    });
+    expect(await users(app)).toContainEqual(other);
   });
 
   it("ADR-0028 §6: repeated with the same Idempotency-Key, it is done once", async () => {
