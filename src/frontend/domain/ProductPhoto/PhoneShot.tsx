@@ -6,14 +6,14 @@ import type { Product } from "@shared/sell/types";
 import { PhoneWait } from "../BarcodeScanner/PhoneWait";
 import type { ScanChoice } from "../BarcodeScanner/useScanVia";
 import { phoneConnect } from "../LinkedPhone/phoneConnect";
-import { usePhonePhoto, type PhoneWaitStep } from "../LinkedPhone/usePhonePhoto";
+import type { PhonePhoto, PhoneWaitStep } from "../LinkedPhone/usePhonePhoto";
 import { pickImage } from "./pickImage";
 import styles from "./ProductPhoto.module.css";
 
 export interface PhoneShotProps {
   product: Product;
   choice: ScanChoice;
-  onPhoto: (photo: Blob) => void;
+  phone: PhonePhoto;
   // A saved image is used as it is.
   onUse: (photoUrl: string) => void;
 }
@@ -23,12 +23,15 @@ const notTaken: Record<Exclude<PhoneWaitStep, "waiting">, string> = {
   failed: "No se pudo abrir la cámara del celular.",
 };
 
-const Wait = ({ product, choice, onPhoto }: PhoneShotProps): JSX.Element => {
-  const isWaiting = choice.via === "phone";
-  const { step, askAgain } = usePhonePhoto({ productId: product.id, isWaiting, onPhoto });
+const Wait = ({ step, askAgain }: PhonePhoto): JSX.Element => {
+  const again = (
+    <Button icon="smartphone" onClick={askAgain}>
+      Pedirla de nuevo
+    </Button>
+  );
   if (step === "waiting")
     return (
-      <PhoneWait title="Sacá la foto con el celular">
+      <PhoneWait title="Sacá la foto con el celular" action={again}>
         En el celular se abrió la cámara. La foto aparece acá para que la revises.
       </PhoneWait>
     );
@@ -36,22 +39,19 @@ const Wait = ({ product, choice, onPhoto }: PhoneShotProps): JSX.Element => {
     <div class={styles.notTaken} role="alert">
       <Icon name="smartphone" size="l" />
       <span>{notTaken[step]}</span>
-      <Button icon="smartphone" onClick={askAgain}>
-        Pedirla de nuevo
-      </Button>
+      {again}
     </div>
   );
 };
 
-export const PhoneShot = (props: PhoneShotProps): JSX.Element => {
-  const { product, choice, onUse } = props;
+export const PhoneShot = ({ product, choice, phone, onUse }: PhoneShotProps): JSX.Element => {
   const Connect = phoneConnect.View;
   return (
     <>
       {choice.via === "connect" && Connect ? (
         <Connect todo="sacá la foto" isLinked={choice.phoneOwner !== null} onLinked={choice.toPhone} />
       ) : (
-        <Wait {...props} />
+        <Wait {...phone} />
       )}
       <div class={styles.fileRow}>
         <span class={styles.name}>{product.name}</span>

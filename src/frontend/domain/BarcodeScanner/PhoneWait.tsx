@@ -8,12 +8,15 @@ export interface PhoneWaitProps {
   // It arrived.
   isRead?: boolean;
   children: ComponentChildren;
+  // A button under it.
+  action?: ComponentChildren;
 }
 
-export const PhoneWait = ({ title, isRead = false, children }: PhoneWaitProps): JSX.Element => (
+export const PhoneWait = ({ title, isRead = false, children, action }: PhoneWaitProps): JSX.Element => (
   <div class={`${styles.wait} ${isRead ? styles.isRead : ""}`}>
     <Tile icon="smartphone" tone="action" iconSize="l" class={styles.tile} />
     <div class={styles.section}>{title}</div>
     <span class={styles.quiet}>{children}</span>
+    {action}
   </div>
 );

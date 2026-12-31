@@ -24,7 +24,8 @@
   abre la cámara, sobre cualquier pantalla, con el nombre del producto, y manda la foto al sacarla («Reintentar» si no
   llega). La laptop la muestra para revisarla y se guarda ahí, con «Usar esta foto»; o se saca otra. Cancelar en la laptop
   cierra la cámara del celular; cerrar la del celular sin sacar la foto lo avisa en la laptop, que ofrece pedirla de
-  nuevo. Una foto pedida para otro producto o que llega después de cancelar no se usa. Vale también con la cámara de la laptop bloqueada (RF-GE-06); sin
+  nuevo; también mientras espera. La foto no se pierde si el celular se bloquea apenas la sacó, ni si la pestaña de la
+  laptop quedó oculta o se cortó la conexión: al volver, la laptop la pide otra vez y el celular la manda de nuevo. Una foto pedida para otro producto o que llega después de cancelar no se usa. Vale también con la cámara de la laptop bloqueada (RF-GE-06); sin
   internet no se ofrece. En los dos dispositivos hace falta «Cambiar productos».
   `[SI]` La foto **se borra** desde la ventana «La foto», con el mismo permiso que para sacarla. Pregunta antes, y
   después ofrece «Deshacer»: el producto vuelve a la cámara que invita a sacarla en todas las pantallas y dispositivos, y el archivo se

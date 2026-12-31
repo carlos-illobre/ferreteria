@@ -41,7 +41,8 @@ Supuestos (RNF-20): `devices.concurrent` = 2, `battery.proxies`.
    más tarde); un canal nuevo empieza sin ninguna y espera la suya.
 4. El QR del ingreso usa un canal propio, sin sesión, ligado al código de un solo uso (ADR-0031).
 5. Los mensajes viven en memoria del proceso: uno enviado durante un despliegue se puede perder y el
-   usuario escanea otra vez.
+   usuario escanea otra vez. La foto de un producto se repite sola: al abrirse un canal llega la presencia (§3), la
+   laptop que la espera repite el mismo pedido y el celular manda la que sacó (RF-IN-11).
 6. **Permisos:** cada evento declara el permiso que pide y sale solo si el destinatario lo tiene al mandarlo;
    `permissionsChanged` avisa a quien le cambiaron los permisos ([ADR-0047](0047-roles-y-permisos.md) §4).
 

@@ -13,6 +13,7 @@ import { canAny } from "@modules/access/shared/can";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import type { ForwardProductPhoto } from "@shared/catalog/types";
 
+// Deleting what a request names is safe: no row names it, and who gives a hash of its bytes with «Cambiar productos» has them.
 // An image some row already names (the same content) goes only to whoever may see it there, and stays.
 const takeUpload = async ({ var: seen }: Context<AppEnv>, file: string): Promise<string> => {
   const { db, filesDir, permissions } = seen;

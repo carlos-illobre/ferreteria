@@ -11,6 +11,7 @@ vi.mock("./mocks/linkedPhoneApi", { spy: true });
 
 const photo = new Blob(["photo"]);
 let send = (sent: SentPhoto): void => void sent;
+let tell = (isPhoneConnected: boolean): void => void isPhoneConnected;
 
 type Ask = [string, string | null];
 const asks = (): Ask[] => vi.mocked(api.askProductPhoto).mock.calls;
@@ -27,16 +28,12 @@ const waiting = (
     return null;
   };
   const show = (next: Partial<PhonePhotoOf>): void =>
-    render(
-      h(Probe, { productId: "hammer", isWaiting: true, onPhoto: () => undefined, ...of, ...next }),
-      root,
-    );
-  // Each ask made ends a moment after the window closes.
+    render(h(Probe, { productId: "hammer", isWanted: true, onPhoto: () => undefined, ...of, ...next }), root);
+  // Each ask made ends a moment after the window closes, once however many times it went.
   const close = async (): Promise<void> => {
     render(null, root);
-    await vi.waitFor(() =>
-      expect(asks().filter(isEnd)).toHaveLength(asks().filter((ask) => !isEnd(ask)).length),
-    );
+    const made = new Set(asks().map(([id]) => id));
+    await vi.waitFor(() => expect(asks().filter(isEnd)).toHaveLength(made.size));
   };
   show({});
   return { last: () => ran.at(-1) as PhonePhoto, show, close };
@@ -51,6 +48,12 @@ const listen = (): void => {
   vi.mocked(api.askProductPhoto).mockResolvedValue(undefined);
   vi.mocked(api.listenProductPhoto).mockImplementation((listener) => {
     send = listener;
+    return () => undefined;
+  });
+  vi.mocked(api.listenPresence).mockImplementation((listener) => {
+    tell = (isPhoneConnected) => listener({ isPhoneConnected, isComputerConnected: true });
+    // A state: the last one comes at once.
+    tell(true);
     return () => undefined;
   });
 };
@@ -97,6 +100,25 @@ describe("the computer waiting for the phone's photo", () => {
     await wait.close();
   });
 
+  it("RF-IN-11 ADR-0030 §3: a channel that opens asks the same again, and so does «Pedirla de nuevo»; not once closed on the phone", async () => {
+    listen();
+    const wait = waiting();
+    const id = await lastAsk(1);
+    tell(false);
+    expect(asks()).toHaveLength(1);
+    tell(true);
+    wait.last().askAgain();
+    expect(asks()).toEqual([
+      [id, "hammer"],
+      [id, "hammer"],
+      [id, "hammer"],
+    ]);
+    send({ id, photo: null });
+    tell(true);
+    expect(asks()).toHaveLength(3);
+    await wait.close();
+  });
+
   it("RF-GE-02: the phone's camera that could not be asked to open is told", async () => {
     listen();
     vi.mocked(api.askProductPhoto).mockRejectedValue(new Error("offline"));
@@ -107,7 +129,7 @@ describe("the computer waiting for the phone's photo", () => {
 
   it("RF-IN-11: not waiting, it asks nothing", async () => {
     listen();
-    const wait = waiting({ isWaiting: false });
+    const wait = waiting({ isWanted: false });
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(asks()).toEqual([]);
     await wait.close();

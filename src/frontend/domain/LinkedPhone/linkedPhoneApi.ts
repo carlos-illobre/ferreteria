@@ -57,7 +57,9 @@ export const listenAskProductPhoto = (
 export const shrinkProductPhoto = (photo: Blob): Promise<Blob> => shrinkImage(photo, imageSizes.product);
 
 // It goes up as any product's photo does; the server passes it on to the computer and does not keep it.
-export const sendProductPhoto = async (id: string, shrunk: Blob | null, key: string): Promise<void> => {
-  const file = shrunk && (await http.upload<{ file: string }>("/api/catalog/photo", shrunk)).file;
+export const uploadProductPhoto = async (shrunk: Blob): Promise<string> =>
+  (await http.upload<{ file: string }>("/api/catalog/photo", shrunk)).file;
+
+export const sendProductPhoto = async (id: string, file: string | null, key: string): Promise<void> => {
   await http.post("/api/catalog/productPhoto", { id, file }, key);
 };

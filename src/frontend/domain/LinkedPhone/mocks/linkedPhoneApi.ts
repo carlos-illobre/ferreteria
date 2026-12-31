@@ -47,5 +47,7 @@ export const listenAskProductPhoto: (
 
 export const shrinkProductPhoto = async (photo: Blob): Promise<Blob> => photo;
 
-export const sendProductPhoto: (id: string, shrunk: Blob | null, key: string) => Promise<void> = async () =>
+export const uploadProductPhoto: (shrunk: Blob) => Promise<string> = async () => "photo.webp";
+
+export const sendProductPhoto: (id: string, file: string | null, key: string) => Promise<void> = async () =>
   undefined;
