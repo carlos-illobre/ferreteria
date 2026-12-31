@@ -329,8 +329,15 @@
 - **[OK]** «Cancelar el pedido» es un botón rojo suave, para que se note; no compite con el principal.
 
 ## Ventas del día
-- **[OK]** En la computadora, «Cargar ventas en papel» va arriba de la lista, a la derecha de los filtros, con marco y fondo del
-  color de la marca.
+- **[OK]** (revisar) El **día** es un botón con marco al lado del título (en el celular, debajo): calendario, «Hoy · vie 11/12» y
+  ▾. Abre el calendario de «Ver otro día». En otro día se pinta del color suave de la marca y tiene al lado «Volver a hoy». Es el
+  único lugar que dice el día.
+- **[OK]** (revisar) «Cargar ventas en papel» es el botón principal: en la cabecera, a la derecha; en el celular, en la barra de
+  abajo. No se mueve al cambiar el filtro ni el día.
+- **[OK]** (revisar) El de la caja («Abrir», «Cerrar», «Ver el cierre») va con marco y a lo ancho en su tarjeta; en el celular, en la
+  del resumen. Para quien no puede cargar ventas en papel, «Abrir la caja» y «Cerrar la caja» son el principal, y en el celular el
+  de la caja va en la barra.
+- **[OK]** (revisar) Los filtros van solos en su renglón, con su «?», pegados a la lista.
 - **[OK]** «Cargar ventas en papel» pide el día (sin hora: la hora no se registra a mano) y, por cada venta,
   el producto, la cantidad y el precio anotado en el papel (RF-VE-05, CU-10).
 
@@ -515,7 +522,7 @@
   se abrió.
 - **[OK]** La pantalla y la pestaña de contar el stock se llaman **«Inventario»**, dentro de
   Mercadería.
-- **[OK]** «Ver otro día» abre directamente el calendario: se toca un día y se ven sus ventas y su caja.
+- **[OK]** El botón del día («Ver otro día») abre directamente el calendario: se toca un día y se ven sus ventas y su caja.
 - **[OK]** Las fechas se eligen con un calendario propio, con el estilo de la aplicación: mes con flechas, hoy
   marcado con un anillo, el día elegido lleno, los días que no se pueden elegir apagados, y atajos «Hoy» y
   «Ayer». El campo que siempre tiene una fecha la muestra como «Jue 10/12/2026», y al entrar en él, 10/12/2026.

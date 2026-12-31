@@ -482,7 +482,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-VE-08 | P-05 | «Anular» y «Devolver productos», con motivo |
 | RF-VE-09 | P-05 | «Cerrar la caja» |
 | RF-VE-10 | P-02, P-04, P-06 | Caso «Código desconocido»; «Asociar uno» en «Productos» |
-| RF-VE-12, RF-VE-13 | P-05 | Filtros, «Ver otro día» con fecha; «Abrir la caja» con hora y cambio |
+| RF-VE-12, RF-VE-13 | P-05 | Filtros; botón del día («Ver otro día») y «Volver a hoy»; «Abrir la caja» con hora y cambio |
 | RF-IN-01 a RF-IN-03 | P-03, P-06 · sin pantalla | Stock, inventariado, valor contado |
 | RF-IN-04, RF-IN-05 | P-06 | Inventario; caso «Diferencia» |
 | RF-IN-06, RF-IN-07 | P-03, P-06, P-09 | «Ubicación y mínimo»; sugeridos por stock en el pedido |

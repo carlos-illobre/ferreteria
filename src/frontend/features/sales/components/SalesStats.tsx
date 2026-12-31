@@ -15,7 +15,7 @@ interface Card {
 export const SalesStats = (): JSX.Element => {
   const { sales, pastLabel } = useSales().day.value;
   const cards: Card[] = [
-    { label: pastLabel ? "Vendido ese día" : "Vendido hoy", icon: "wallet", value: soldTotal(sales) },
+    { label: pastLabel ? "Vendido" : "Vendido hoy", icon: "wallet", value: soldTotal(sales) },
     { label: "Efectivo", icon: "banknote", value: soldWith(sales, "cash") },
     { label: "Digital", icon: "smartphone", value: soldDigital(sales) },
     { label: "A cuenta", icon: "notebook-pen", value: soldWith(sales, "account") },
