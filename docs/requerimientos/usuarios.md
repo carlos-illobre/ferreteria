@@ -33,8 +33,8 @@
   la misma cuenta, la ventana sigue sola y se escanea con él. La laptop sigue con la sesión que tenía; un celular de otra
   cuenta no se conecta, y uno donde ya está otra persona lo dice y no cambia de cuenta.
 - **RF-US-07** `[OK]` La primera pantalla al entrar es **Vender**, porque es la tarea más importante; quien no
-  tiene el permiso «Vender» entra a la primera pantalla que puede abrir, en el orden del menú (RF-US-22). En la
-  compu, abrir la dirección del sistema (el ingreso) con la sesión abierta lleva directo a esa pantalla.
+  tiene el permiso «Vender» y ve Reportes entra a **Reportes**, porque viene a mirar cómo va el negocio; los demás, a la
+  primera pantalla que pueden abrir, en el orden del menú (RF-US-22). En la compu, abrir la dirección del sistema (el ingreso) con la sesión abierta lleva directo a esa pantalla.
   En la búsqueda de productos (Catálogo), cada resultado tiene **"Agregar a la venta"**, que abre la
   venta con ese producto.
 - **RF-US-08** `[SI]` El MVP **no incluye manual de usuario** ni un botón para abrirlo desde el ingreso. Se
