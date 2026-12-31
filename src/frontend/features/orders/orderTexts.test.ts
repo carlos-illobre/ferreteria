@@ -63,11 +63,8 @@ describe("when an order is (RF-CO-01, RF-CO-06)", () => {
     expect(arrivalText(order(change))).toBe(text);
   });
 
-  it("RF-CO-01: the usual days for the goods to arrive, none before tomorrow", () => {
-    expect(arrivalQuick(today)).toEqual([
-      { label: "Mañana", date: "2026-12-12" },
-      { label: "En 3 días", date: "2026-12-14" },
-    ]);
+  it("RF-CO-01: the only shortcut for the goods to arrive is tomorrow", () => {
+    expect(arrivalQuick(today)).toEqual([{ label: "Mañana", date: "2026-12-12" }]);
   });
 });
 

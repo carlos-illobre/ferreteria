@@ -190,13 +190,15 @@
   archivo encima, el borde se vuelve continuo y se resalta.
 - **[SI]** Un campo editable se ve editable: en claro, fondo blanco con borde marcado; en oscuro, el tono hundido.
   Lo que es solo lectura va gris y plano, sin borde.
-- **[OK]** Elegir el cliente al cobrar se ve como una elección y no como un aviso: recuadro con borde lleno,
-  avatar redondo, «Cliente de mostrador · Para factura A o cuenta corriente» y un botón «Elegir» a la vista.
-  Con un cliente elegido, sus iniciales, su nombre (hasta dos renglones) y un lápiz para cambiarlo.
+- **[OK]** Al cobrar se distingue de un vistazo si hay un cliente: sin uno, un renglón bajo de borde punteado, sin fondo ni
+  avatar, «Sin cliente» y «Elegir» (para qué sirve, al pasar el mouse). Con un cliente elegido, recuadro lleno con sus
+  iniciales, su nombre (hasta dos renglones) y un lápiz para cambiarlo.
 - **[OK]** La columna de precio del catálogo muestra el **precio de lista del proveedor**, con «sin IVA» o «con
   IVA» debajo (RF-LP-17). El precio de venta está en la ficha de al lado, con su fórmula.
 - **[OK]** En Productos (computadora), la ficha de al lado está solo con un producto elegido: sin ninguno, o si la búsqueda
   o los filtros no dejan nada, la lista ocupa todo el ancho. Al aparecer, no cambia la búsqueda y el renglón elegido sigue a la vista.
+- **[OK]** El ícono de una tarjeta vacía que invita a algo es un botón y lo hace: en Inventario abre la cámara para escanear; en
+  Facturas, para la foto.
 - **[OK]** Al contar, «Guardar y seguir» saca el producto guardado: la tarjeta vuelve a «Escaneá un producto», el
   botón se apaga hasta elegir otro (tocado, dice «Primero buscá o escaneá un producto.») y «Deshacer» lo trae de vuelta con su cantidad.
 - **[OK]** El buscador de productos es el mismo en Vender y en Inventario (computadora): mismo tamaño, sin
@@ -278,6 +280,7 @@
   «Consumidor final» y «Empresa con CUIT» van en el globo de ayuda (tooltip) del botón.
 - **[OK]** En cada renglón de la venta, debajo del precio, va el **costo con IVA** («Costo $ 10.258»), para que
   el vendedor verifique el cálculo (costo × ganancia = precio). El ojito lo tapa como al resto del cálculo.
+  En la computadora se lee sin esfuerzo (14 px), pero en gris y más fino, para no competir con el precio, que va en el color del texto.
 - **[OK]** El selector de porcentajes del renglón lleva el rótulo «GANANCIA» **dentro de su misma píldora**, en
   letra chica de título de grupo, para que no se confunda con los datos del producto. Por debajo de 1500 px de
   ancho, el rótulo va arriba de los porcentajes, dentro de la píldora.
@@ -286,7 +289,7 @@
   de abajo se esfuma (sin línea ni espacio de más) y «Cómo paga» con «Cobrar» quedan siempre a la vista.
 - **[SI]** La factura sigue al cliente: con un cliente responsable inscripto se marca sola la A, con la
   nota «Elegida por el cliente». El alta del cliente pide su factura y, si es A, su CUIT. (Q-84)
-- **[OK]** En Cobrar, arriba de la factura, «Cliente de mostrador» se toca para elegir un cliente
+- **[OK]** En Cobrar, arriba de la factura, «Sin cliente» se toca para elegir un cliente
   cargado (opcional) y se saca con la ✕. Cuenta corriente solo con un cliente que puede llevar a cuenta. (Q-85)
 - **[OK]** El medio de pago se elige de una lista desplegable con los 6 medios; cada uno muestra **cuánto
   se cobra** con él (ya con su recargo), y el botón dice el monto y el medio («Cobrar $ 107.800 · Crédito»).
@@ -309,10 +312,14 @@
 - **[OK]** «Armar» en «Para pedir» abre el pedido de ese proveedor con esos sugeridos ya sumados.
 - **[OK]** Tocar un pedido de la lista lo abre directo, en su estado (borrador, enviado, recibido, cancelado), también
   en el celular; cancelarlo está adentro, en el «…».
-- **[OK]** La fecha esperada tiene los atajos «Mañana» y «En 3 días»; «Elegir…» abre el calendario. En el celular,
-  el botón de la fecha abre directo el calendario con esos atajos.
+- **[OK]** La fecha esperada tiene un solo atajo, «Mañana»; «Elegir…» abre el calendario. En el celular,
+  el botón de la fecha abre directo el calendario con ese atajo.
+- **[OK]** En el pedido, «Descuento del pedido» lleva un título del tamaño de los de las tarjetas: de él sale después el precio de venta.
+- **[OK]** «Cancelar el pedido» es un botón rojo suave, para que se note; no compite con el principal.
 
 ## Ventas del día
+- **[OK]** En la computadora, «Cargar ventas en papel» va arriba de la lista, a la derecha de los filtros, con marco y fondo del
+  color de la marca.
 - **[OK]** «Cargar ventas en papel» pide el día (sin hora: la hora no se registra a mano) y, por cada venta,
   el producto, la cantidad y el precio anotado en el papel (RF-VE-05, CU-10).
 
@@ -456,7 +463,7 @@
 - **[OK]** La sección del menú «Inventario» se llama **«Mercadería»** (Inventario, Recepción, Pedidos).
 - **[OK]** El catálogo se llama **«Productos»** en el menú y en su título. Planillas no tiene un
   botón para ir a buscar: ya está en el menú.
-- **[OK]** «Sacarle una foto al cuaderno» llena la planilla con las ventas de la hoja (producto, cantidad,
+- **[OK]** «Sacarle una foto al cuaderno» es el botón principal mientras no hay ninguna venta anotada; después lo es «Guardar». Llena la planilla con las ventas de la hoja (producto, cantidad,
   precio anotado, medio y cliente). Lo que no se leyó claro queda marcado en rojo («Falta el precio») y no deja
   guardar hasta corregirlo. La foto queda a mano en «La foto» para comparar (RF-VE-05).
 - **[OK]** Sigue siendo una ventana sobre Ventas del día: es una tarea de un rato, y al guardar se vuelve a la

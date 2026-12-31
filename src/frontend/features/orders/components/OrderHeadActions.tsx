@@ -12,7 +12,7 @@ export const OrderHeadActions = (): JSX.Element | null => {
   if (!isAwaited(status) && status !== "draft") return null;
   return (
     <HeadActions
-      actions={[{ label: "Cancelar el pedido", icon: "circle-x", onClick: order.cancel }]}
+      actions={[{ label: "Cancelar el pedido", icon: "circle-x", isDanger: true, onClick: order.cancel }]}
       helpTitle="Qué hace"
       helpLabel="Qué hace cancelar el pedido"
       helpWidth={300}

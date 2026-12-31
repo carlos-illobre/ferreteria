@@ -110,7 +110,7 @@ test.describe("en una compu con la ventana baja", () => {
     page,
   }) => {
     await signedIn(page, "/sell");
-    for (const name of [/^Cliente de mostrador/, /^Cobrar/])
+    for (const name of [/^Sin cliente/, /^Cobrar/])
       await expect(page.getByRole("button", { name })).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("radio", { name: "Factura A" })).toBeInViewport({ ratio: 1 });
   });
