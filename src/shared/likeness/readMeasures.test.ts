@@ -29,6 +29,11 @@ describe("reading measures", () => {
     [["0.750 kg", "0,750 kg"], "750weight"],
     [["1.234,5 g"], "1234.5weight"],
     [["1/2 hp"], "0.5horse"],
+    [[".8", ",8", "0,8", "0.8"], "0.8"],
+    [["8x.5", "8 x ,5", "8 x 0,5"], "8 x0.5"],
+    [["torn.8", "mecha, 8"], "8"],
+    [["90°", "90º", "90 grados"], "90degree"],
+    [["10 piezas", "10 pzas."], "10count"],
   ])("%s", (texts, expected) => {
     for (const text of texts) expect([text, said(text)]).toEqual([text, expected]);
   });
@@ -37,7 +42,29 @@ describe("reading measures", () => {
     expect(said(text)).toBe("");
   });
 
-  it("the text without them stays", () => {
-    expect(readMeasures("caja 20 m azul").rest.split(/\s+/)).toEqual(["caja", "azul"]);
+  it("the rest of the text stays, with a 0 in the place of each", () => {
+    expect(readMeasures("caja 20 m azul").rest.split(/\s+/)).toEqual(["caja", "0", "azul"]);
+  });
+
+  it.each([
+    ["cinta 3m", true],
+    ["cinta 3m.", true],
+    ["cinta 3 m", false],
+    ["cinta 18 mm x 3m", false],
+    ["cinta 5m", false],
+  ])("«%s» may say the brand 3M: %s", (text, expected) => {
+    expect(readMeasures(text).measures.at(-1)?.isBrand).toBe(expected);
+  });
+
+  it("what goes after an «x» is joined only to a number just before", () => {
+    const places = readMeasures("8 x 50 (x 100)").measures.map(({ isJoined, isTimes }) => [
+      isJoined,
+      isTimes,
+    ]);
+    expect(places).toEqual([
+      [false, false],
+      [true, true],
+      [false, true],
+    ]);
   });
 });

@@ -1,6 +1,8 @@
 // RF-VE-17 (CU-10): what a person picked for a text of the notebook is remembered for the next page, against the real server; and what
 // never is.
 import { afterEach, describe, expect, it, vi } from "vitest";
+import * as readLikenessFile from "@shared/likeness/readLikeness";
+import { readingLimits } from "@shared/reading/readingLimits";
 import { change, pick, readOne, remembered, save } from "./notebookFixtures";
 import { addCustomers, ids, testSales } from "./salesFixtures";
 
@@ -12,14 +14,30 @@ describe("what was picked last time (RF-VE-17)", () => {
   it("RF-VE-17: comes chosen, however it is written; picked again, it counts", async () => {
     const app = await testSales();
     await pick(app, ids.tape, "la azul de siempre 20 m");
-    await pick(app, ids.tape, "AZUL DE SIEMPRE 20 mts");
+    await pick(app, ids.tape, "LA AZUL DE SIEMPRE 20 mts");
     expect(await remembered(app)).toEqual([
-      { text: "azul siempre 20000 length", product_id: ids.tape, times: 2, last_day: "2026-12-16" },
+      { text: "la azul de siempre 20000 length", product_id: ids.tape, times: 2, last_day: "2026-12-16" },
     ]);
-    expect(await readOne(app, { product: "Azul siempre 20m" })).toMatchObject({
+    expect(await readOne(app, { product: "La  azul de siempre 20m" })).toMatchObject({
       ...{ productId: ids.tape, product: "Cinta aisladora 3M Temflex 1550 azul 20 m", match: "remembered" },
-      ...{ options: [], noted: "Azul siempre 20m" },
+      ...{ options: [], noted: "La  azul de siempre 20m" },
     });
+  });
+
+  it("RF-VE-17: another letter is another text: what was picked for one never comes for the other", async () => {
+    const app = await testSales();
+    await change(app, ids.tape, { name: "Llave en T 10", presentation: null });
+    await pick(app, ids.tape, "llave T 10");
+    expect(await readOne(app, { product: "llave t 10" })).toMatchObject({ match: "remembered" });
+    expect(await readOne(app, { product: "llave L 10" })).toMatchObject({ productId: null, match: null });
+  });
+
+  it("RF-VE-17: one that says something else than the text is the first to pick from, not chosen", async () => {
+    const app = await testSales();
+    await pick(app, ids.tape, "la azul 20 m");
+    await change(app, ids.tape, { name: "Cinta aisladora azul 10 m", presentation: null });
+    const line = await readOne(app, { product: "la azul 20 m" });
+    expect(line).toMatchObject({ productId: null, match: null, options: [{ id: ids.tape }] });
   });
 
   it("RF-VE-17: another picked takes its place", async () => {
@@ -76,6 +94,31 @@ describe("what was picked last time (RF-VE-17)", () => {
     await addCustomers(app);
     expect((await pick(app, ids.cable, text)).status).toBe(200);
     expect(await remembered(app)).toEqual([]);
+  });
+
+  it("RF-VE-17, RNF-30: a page's lines at most, with the customers read once and before writing", async () => {
+    const app = await testSales();
+    await addCustomers(app);
+    const wasRead = vi.spyOn(readLikenessFile, "readLikeness");
+    const lines = Array.from({ length: 60 }, (_, at) => ({
+      ...{ productId: ids.tape, quantity: 1, price: 100 },
+      noted: { text: `cinta azul ${at}${"abcd"[at % 4]}`, isPicked: true },
+    }));
+    const sale = { paymentMethod: "cash" as const, invoiceType: "B" as const, customerId: null };
+    const sales = Array.from({ length: 4 }, (_, part) => ({
+      ...sale,
+      lines: lines.map((line) => ({
+        ...line,
+        noted: { ...line.noted, text: `${line.noted.text} p${part}` },
+      })),
+    }));
+    const noted = sales.flatMap((one) => one.lines);
+    expect(noted).toHaveLength(240);
+    expect((await app.post("paper", { day: "2026-12-15", sales, reading: null })).status).toBe(200);
+    expect(await remembered(app)).toHaveLength(readingLimits.lines);
+    // Each customer's name once, not once for each pick.
+    const names = (await app.db.selectFrom("customer").select("name").execute()).map(({ name }) => name);
+    for (const name of names) expect(wasRead.mock.calls.filter(([text]) => text === name)).toHaveLength(1);
   });
 
   it("RF-VE-17: a word of the product that is also a customer's names nobody", async () => {

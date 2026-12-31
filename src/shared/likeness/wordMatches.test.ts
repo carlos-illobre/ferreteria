@@ -4,11 +4,14 @@ import { isOneLetterAway } from "./isOneLetterAway";
 import { likenessRules as rules } from "./likenessRules";
 import { type WordMatch, wordMatches } from "./wordMatches";
 
-const words = "adhesivo cable canopla cinta lija lijadora m8 silic silicona transparente".split(" ");
+const words = "adhesivo cable canopla cinta gar lija lijadora m8 silic silicona transparente".split(" ");
 const index = {
   words,
   places: new Map(words.map((word, at) => [word, [at]])),
-  cutWords: new Set(["silic"]),
+  cutWords: new Map([
+    ["silic", 5],
+    ["gar", 3],
+  ]),
 };
 const matches = (word: string, isCut = false): WordMatch[] =>
   wordMatches(index, { word, isCut, isWhole: /[aeo]$/.test(word) });
@@ -34,9 +37,12 @@ describe("the words a written one may be", () => {
 
   it("the catalog's own abbreviation is the word written whole", () => {
     expect(matches("siliconado")).toEqual([match("silic", rules.begins, true)]);
+    // «GAR.» may be of many.
+    expect(matches("garra")).toEqual([match("gar", rules.begins, false)]);
   });
 
   it("a letter away, only if the catalog has nothing better; surer the longer it is", () => {
+    expect(matches("adhecivo")).toEqual([match("adhesivo", rules.oneLetter, true)]);
     expect(matches("adhezivo")).toEqual([match("adhesivo", rules.oneLetter, true)]);
     expect(matches("cimta")).toEqual([match("cinta", rules.oneLetter, false)]);
     // Too short: «lipa» is as near to «lija» as to many others.

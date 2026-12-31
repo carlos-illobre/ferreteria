@@ -17,6 +17,7 @@ import type { PhotoReading } from "@shared/reading/types";
 import type { NotebookLine, NotebookPage } from "@shared/sales/types";
 import { type LinkedProduct, linkNotebook } from "./linkNotebook";
 import { namesSomeone } from "./namesSomeone";
+import { wordsOfNames } from "./wordsOfNames";
 
 interface Customer {
   id: string;
@@ -38,7 +39,7 @@ const productRead = ({ product }: ReadLine): string => product?.trim() ?? "";
 // RF-VE-17: with who bought it in it, it is only shown.
 const notedOf = (line: ReadLine): string | null => {
   const product = productRead(line);
-  return product === "" || namesSomeone(product, [line.customer ?? ""], "") ? null : product;
+  return product === "" || namesSomeone(product, wordsOfNames([line.customer ?? ""]), "") ? null : product;
 };
 
 const lineOf = (line: ReadLine, linked: LinkedProduct, customers: Customer[]): NotebookLine => ({

@@ -12,15 +12,21 @@ export const likenessRules = {
 
   // Letters a word needs to look for one a letter away; under them nearly every word has a neighbour («cano», «cabo»).
   oneLetterFrom: 5,
-  // And to choose by it: «garra» and «barra» are both real, «autoperforente» can only be one.
+  // And to choose by it, if both sound alike («adhezivo»); if they do not, only in the longest: «conector» and «colector» are both
+  // real, «autoperforente» can only be one.
   sureOneLetterFrom: 7,
+  sureAnyLetterFrom: 12,
   // Letters of a beginning; two only if it was written with its dot.
   beginsFrom: 3,
+  // Letters of a word the catalog cut short to choose by it: «SILIC.» can only be one, «CAN.» may be many.
+  sureCutFrom: 5,
 
   // A measure that contradicts the product's: «8x40» is not «8x50», however much the words agree.
   contradicted: 0.25,
-  // One the product does not say at all: it may be, so it is shown, never chosen.
+  // One the product does not say at all, or a letter it does not have («llave T»): it may be, so it is shown, never chosen.
   unsaid: 0.7,
+  // The most a number before another may be of things and not a size: the wires of a «cable 3 x 2,5», the poles of a «2 x 16».
+  howManyMost: 5,
   // The product begins with a word nobody wrote: a «mecha» is not a «tornillo punta mecha».
   headless: 0.8,
 
