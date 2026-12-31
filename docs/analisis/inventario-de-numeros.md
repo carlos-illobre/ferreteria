@@ -144,6 +144,7 @@ código que la lee.
 | Sugerencias que una cuenta manda por hora (RNF-30) | `securityLimits.ts` (`reportsPerAccountHour`), que lee `src/backend/feedback/routes.ts` | 20 | Ídem | En el archivo |
 | Capturas que una cuenta sube por hora (RNF-30) | `securityLimits.ts` (`capturesPerAccountHour`), ídem | 40 | Ídem; cada una pesa hasta `photoBytes` | En el archivo |
 | Capturas que una cuenta sube por día (RNF-30) | `securityLimits.ts` (`capturesPerAccountDay`), ídem | 100 | Con el tope por hora solo, serían casi 5 GB por día | En el archivo |
+| Fotos que una cuenta pasa por hora del celular a la compu (RF-GE-19, RNF-30) | `securityLimits.ts` (`phonePhotosPerAccountHour`), que lee `src/backend/receive/routes.ts` (`accountCap`) | 300 | Una cada 12 s; no se guardan, pero cada una ocupa memoria del servidor | En el archivo |
 | Huellas buenas que una cuenta pone o registra en esos minutos (RNF-30) | `securityLimits.ts` (`fingerprintsPerAccount`), que `src/backend/app/signin.ts` pasa al módulo en `limits`; por defecto, `defaultSigninLimits.ts` | 20 | Cada una deja algo guardado | En el archivo |
 | Minutos en que se cuentan esas huellas (RNF-30) | `securityLimits.ts` (`fingerprintMinutes`), ídem | 10 min | La pantalla dice «Esperá unos minutos»: más sería mentira | En el archivo |
 | Correos por día (RF-CR-11) | `securityLimits.ts` (`mailsPerDay`), que lee `src/backend/app/sendAppMail.ts` | 100 | Frena un error o una sesión robada, por debajo del tope de Gmail (500) | En el archivo |

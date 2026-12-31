@@ -10,6 +10,7 @@ import { commonIds } from "@backend/db/seed/commonIds";
 import { webpPhoto } from "@backend/reading/testReading";
 import type { PermissionId } from "@modules/access/shared/types";
 import type { PhotoPurpose } from "@shared/phonePhoto/types";
+import { securityLimits } from "@shared/security/securityLimits";
 import { receiveApp, type ReceiveApp } from "./receiveFixtures";
 
 const note = { id: "ask-1", purpose: "deliveryNote" } as const;
@@ -99,6 +100,20 @@ describe("the phone's photo for the computer", () => {
     const app = await receiveApp();
     expect(await statusOf(send(app, "?id=ask-1&purpose=invoice", new Uint8Array(64)))).toBe(415);
   });
+});
+
+describe("how many photos", () => {
+  it("RF-GE-19 RNF-30: past the hour's cap of the account it answers 429 and nothing goes; the next hour again", async () => {
+    const app = await receiveApp();
+    app.setNow("2026-12-16T18:00:00.000Z");
+    const one = (): Promise<number> => statusOf(send(app, "?id=ask-1&purpose=deliveryNote"));
+    const cap = securityLimits.phonePhotosPerAccountHour;
+    const statuses = new Set<number>();
+    for (let n = 0; n < cap; n += 1) statuses.add(await one());
+    expect([...statuses, await one()]).toEqual([200, 429]);
+    app.setNow("2026-12-16T19:00:00.000Z");
+    expect(await one()).toBe(200);
+  }, 30_000);
 });
 
 describe("the permission of each photo", () => {

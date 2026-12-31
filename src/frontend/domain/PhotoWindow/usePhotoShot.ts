@@ -1,10 +1,10 @@
 // RF-GE-19 ADR-0035 §4 ADR-0026 §1: shooting a photo, with the simulated camera or the device's.
 import type { RefObject } from "preact";
-import { useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { ImageSize } from "@lib/image/imageSizes";
 import { localImages } from "@lib/image/localImages";
 import { shrinkImage } from "@lib/image/shrinkImage";
-import { grabFrame } from "@modules/ui-kit/client/ui/index";
+import { grabFrame } from "@modules/ui-kit/client/ui/CameraView/grabFrame";
 import type { CameraSample } from "../CameraSample/CameraSample";
 import { pickImage } from "./pickImage";
 
@@ -35,9 +35,13 @@ const urlOf = async (image: Blob, size: ImageSize | null): Promise<string> =>
 const useDeviceShot = ({ video, size, onUse }: PhotoShotOf): PhotoShot => {
   const [shots, setShots] = useState(0);
   const [photo, setPhoto] = useState<string | null>(null);
+  // Which press this is: a photo ready after another press, or once the window closed, is dropped.
+  const press = useRef(0);
+  useEffect(() => () => void (press.current += 1), []);
   const shoot = async (): Promise<void> => {
     const live = video.current;
     if (!live?.videoWidth) return;
+    const own = (press.current += 1);
     if (shots) {
       setShots(0);
       setPhoto(null);
@@ -45,7 +49,9 @@ const useDeviceShot = ({ video, size, onUse }: PhotoShotOf): PhotoShot => {
     }
     live.pause();
     setShots(1);
-    setPhoto(await urlOf(await grabFrame(live), size));
+    const taken = await urlOf(await grabFrame(live), size);
+    if (own === press.current) setPhoto(taken);
+    else localImages.forget(taken);
   };
   return {
     shots,

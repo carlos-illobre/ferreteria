@@ -46,9 +46,14 @@ const send = async <K extends keyof ServerEvents>(
 ): Promise<void> => {
   const own = [...(channels.get(userId) ?? [])];
   const [first] = own;
+  if (!first) return;
   const needed = permissionsOfEvent(name, data);
-  const deliver = (): void => own.forEach((channel) => channel.write(eventText(name, data)));
-  if (!first || needed.length === 0) return deliver();
+  // Written once for all of them: a photo is hundreds of KB (RF-GE-19).
+  const deliver = (): void => {
+    const text = eventText(name, data);
+    own.forEach((channel) => channel.write(text));
+  };
+  if (needed.length === 0) return deliver();
   await first.permissions().then((permissions) => {
     if (canAny(permissions, needed)) deliver();
   }, first.failed);

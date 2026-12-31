@@ -2,12 +2,14 @@
 // note's photo, confirming it, and the photo any screen of the computer asks the user's phone for (RF-GE-19).
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
+import { accountCap } from "@backend/app/accountCap";
 import type { AppEnv } from "@backend/app/appEnv";
 import { audit } from "@backend/app/audit";
 import { photoPermissions } from "@backend/app/photoPermissions";
 import { validBody } from "@modules/request-guard/server/validBody";
 import { askPhotoSchema, photoAskSchema } from "@shared/phonePhoto/schemas";
 import { saveReceivingSchema } from "@shared/receive/schemas";
+import { securityLimits } from "@shared/security/securityLimits";
 import { askPhoto } from "./askPhoto";
 import { phonePhoto, photoClosed } from "./phonePhoto";
 import { readNote } from "./readNote";
@@ -28,7 +30,12 @@ export const routes = new Hono<AppEnv>()
   .post("/askPhoto", allow.anyOf(...photoPermissions), async (c) =>
     c.json(await askPhoto(c, await validBody(c, askPhotoSchema))),
   )
-  .post("/phonePhoto", allow.anyOf(...photoPermissions), async (c) => c.json(await phonePhoto(c)))
+  .post(
+    "/phonePhoto",
+    allow.anyOf(...photoPermissions),
+    accountCap({ perHour: securityLimits.phonePhotosPerAccountHour }),
+    async (c) => c.json(await phonePhoto(c)),
+  )
   .post("/photoClosed", allow.anyOf(...photoPermissions), async (c) =>
     c.json(photoClosed(c, await validBody(c, photoAskSchema))),
   );

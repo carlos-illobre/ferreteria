@@ -2,6 +2,7 @@
 // opens again by itself, with the screens as they were, and what was sent meanwhile is asked for. So it does when the
 // session ended and the person comes back in over the screen (RF-US-10).
 import { type Browser, expect, type Page, test } from "@playwright/test";
+import { apiVersion } from "../../src/shared/api-version";
 import { e2eNow, e2ePhoneToken, e2eToken } from "./e2eSession";
 import { phoneContext } from "./phoneContext";
 import { nextCode, phoneWithFingerprint } from "./phoneFingerprint";
@@ -88,7 +89,7 @@ test("RF-US-10: the session ended; signing in again over the screen, the channel
     data: {},
     headers: {
       "Idempotency-Key": crypto.randomUUID(),
-      "X-Api-Version": "1",
+      "X-Api-Version": String(apiVersion),
       Origin: String(test.info().project.use.baseURL),
     },
   });

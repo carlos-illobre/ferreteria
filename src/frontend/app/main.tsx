@@ -3,6 +3,7 @@ import { theme } from "@modules/ui-kit/client/theme/theme";
 import { phoneConnect } from "@domain/LinkedPhone/phoneConnect";
 import { windowsApart } from "@domain/WindowsApart/windowsApart";
 import { firstTries } from "@lib/http/firstTries";
+import { stateEvents } from "@lib/events/stateEvents";
 import { httpSettings } from "@lib/http/httpSettings";
 import { isCancelledRequest } from "@lib/http/isCancelledRequest";
 import { reachOf } from "@lib/http/reachOf";
@@ -35,6 +36,8 @@ import { watchServer } from "./watchServer";
 
 // ADR-0041 §3: every request says which contract the app was built with (426 once the server drops it).
 httpSettings.apiVersion = apiVersion;
+// ADR-0030 §3: «Celular conectado» is a state: who listens later gets it too.
+stateEvents.add("presence");
 // RF-US-10: an expired session in the middle of a task: the sign-in over the screen, then the same request again.
 httpSettings.signInAgain = signInAgain;
 // RF-US-31: an account taken away: the device forgets what it kept and opens Ingreso.

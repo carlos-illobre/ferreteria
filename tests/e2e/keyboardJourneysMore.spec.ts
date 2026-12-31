@@ -1,5 +1,6 @@
 // CU-24, part A: the other sections used with the keyboard alone, from the menu.
 import { expect, test } from "@playwright/test";
+import { apiVersion } from "../../src/shared/api-version";
 import { arrowTo, button, goTo, marked, markRow, openMore, press, pressButton, write } from "./keyboardSteps";
 import { signedIn } from "./signedIn";
 
@@ -102,7 +103,11 @@ test("Actividad: «Ver más antiguas» takes the mark to the first of the older 
   for (let at = 0; at < 51; at += 1)
     await page.request.post("/api/roles/save", {
       data: { id: null, version: 0, name: "Mostrador", description: "", permissions: ["sales.view"] },
-      headers: { "Idempotency-Key": crypto.randomUUID(), "X-Api-Version": "1", Origin: String(baseURL) },
+      headers: {
+        "Idempotency-Key": crypto.randomUUID(),
+        "X-Api-Version": String(apiVersion),
+        Origin: String(baseURL),
+      },
     });
   await goTo(page, { letter: "d", path: "/audit", tabs: 5 });
   const rows = page.locator("section [data-mark]");
