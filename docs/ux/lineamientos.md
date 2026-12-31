@@ -309,6 +309,8 @@
 - **[OK]** «Cancelar el pedido» es un botón rojo suave, para que se note; no compite con el principal.
 
 ## Ventas del día
+- **[OK]** En la computadora, «Cargar ventas en papel» va arriba de la lista, a la derecha de los filtros, con marco y fondo del
+  color de la marca.
 - **[OK]** «Cargar ventas en papel» pide el día (sin hora: la hora no se registra a mano) y, por cada venta,
   el producto, la cantidad y el precio anotado en el papel (RF-VE-05, CU-10).
 
