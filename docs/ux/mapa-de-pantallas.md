@@ -105,7 +105,8 @@
 
 ### P-02 Productos
 - **Muestra:** buscador con foco listo, que busca y ordena como el de Vender (RF-VE-14); resultados con la foto de cada producto y el **precio de lista
-  del proveedor** (RF-LP-17); al elegir uno, su ficha con el precio de venta y la fórmula.
+  del proveedor** (RF-LP-17); al elegir uno, su ficha con el precio de venta y la fórmula (en la
+  computadora, al lado; sin uno elegido, la lista ocupa todo el ancho).
 - **Acciones:** **Agregar a la venta** (abre P-04 con el producto) · ver detalle (P-03) · escanear.
 - **Estados:** sin listas importadas (invita a ir a P-12) · sin resultados · código desconocido (asociar).
 
@@ -167,17 +168,17 @@
 
 ### P-12 Planillas
 - **Muestra:** listas vigentes por proveedor (fecha, cantidad de productos); planillas pendientes de parser.
-- **Acciones:** **importar archivo** · ver una planilla (P-26) · descargarla · ver resumen de la última importación (nuevos, cambios de precio,
+- **Acciones:** **importar archivo** · ver una planilla tocando su nombre (P-26) · descargarla · ver resumen de la última importación (nuevos, cambios de precio,
   discontinuados, filas no leídas) · responder el selector de IVA cuando aparece.
 - **Estados:** importando · importada · pendiente (sin parser) · rechazada (dos parsers la reconocen) · solo para ver (con
-  «Ver las planillas» y nada más: las listas y su «Ver»).
+  «Ver las planillas» y nada más: las listas, que se abren).
 
 ### P-26 Planilla de un proveedor
 - **Muestra:** la última planilla del proveedor como él la mandó, con sus hojas, columnas y filas; que son los precios del
   proveedor y no los de venta; la fecha y el nombre del archivo.
 - **Acciones:** buscar y pasar de una coincidencia a otra · ver solo esas filas · cambiar de hoja · tocar una fila: nuestro
   producto con precio de venta y stock, y la fila completa · agregarlo a la venta · abrir su ficha · descargar.
-- **Se llega:** con «Ver», en Planillas. Vuelve con «‹ Planillas».
+- **Se llega:** tocando el nombre de la planilla, en Planillas. Vuelve con «‹ Planillas».
 - **Estados:** con encabezado conocido · sin lector (letras A, B, C) · ninguna fila coincide, acá o en otra hoja · la fila no
   es un producto · no se pudo abrir · ya no está.
 
@@ -338,8 +339,9 @@
   GitHub, con el proyecto de GitHub de los pedidos donde se usa, tal cual, y «Cambiar») y, cuando hay un proveedor
   de IA elegido, «Lectura de fotos». Cada una con para qué sirve y su estado:
   «Cargada el `<fecha>`», «Está en la configuración del servidor» o «Sin cargar» con lo que deja de andar, y el día en
-  que vence («Vence el `<fecha>`», «Vencida el `<fecha>`»). Nunca el valor. Arriba, los avisos de cada cambio (lugar
-  `secrets`); al costado (en el celular, abajo), «Cómo se cuidan».
+  que vence («Vence el `<fecha>`», «Vencida el `<fecha>`»). Nunca el valor. Los avisos de cada cambio (lugar
+  `secrets`) van a la derecha, en «Cambios de los últimos 7 días» (`noticeDays`); sin avisos no hay columna derecha. En
+  el celular van arriba. Cómo se cuidan las claves lo dice la ayuda «?» de «Las claves» (en el celular, una tarjeta abajo).
   Solo con `secrets.manage`.
 - **Acciones:** cargar · reemplazar (también la que está en el servidor) · borrar (pregunta antes) · cómo renovarla
   (los pasos en GitHub, desde su anomalía o la fila, RF-CF-27; al cargar la primera, «Cómo conseguirla en GitHub»). Cargar y

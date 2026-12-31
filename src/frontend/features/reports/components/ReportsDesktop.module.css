@@ -20,4 +20,10 @@
     gap: var(--s4);
     min-height: 0;
   }
+  /* A low window (the browser's zoom): the chart and what sold most keep their height, and the screen scrolls. */
+  @media (min-width: 900px) and (max-height: 700px) {
+    .rep {
+      min-height: 520px;
+    }
+  }
 }

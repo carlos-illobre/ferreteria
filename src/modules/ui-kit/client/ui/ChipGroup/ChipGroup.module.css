@@ -13,4 +13,9 @@
       flex-wrap: wrap;
     }
   }
+  @container tight (max-width: 54em) {
+    .nowrap {
+      flex-wrap: wrap;
+    }
+  }
 }

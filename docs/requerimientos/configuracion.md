@@ -172,8 +172,8 @@ Diseño técnico: [ADR-0057](../adr/0057-preproduccion.md).
   - **Los demás secretos que usa la aplicación** (el token de GitHub, las claves de IA, el acceso a Google Drive) se
     cargan desde Administración, con estos resguardos: nunca se muestran de vuelta (solo «Cargada el `<fecha>`»,
     «Reemplazar» y «Borrar»); se guardan fuera de la base, así nunca entran en una copia; piden un permiso exclusivo y
-    confirmar justo antes (RF-US-29); cada cambio deja un aviso de «Avisos por permiso», arriba de la pantalla de
-    secretos (P-23, la pestaña «Claves de servicios» de Administración), a todas las personas con ese permiso; se prueban antes de guardarlos.
+    confirmar justo antes (RF-US-29); cada cambio deja un aviso de «Avisos por permiso», en la pantalla de
+    secretos (P-23, la pestaña «Claves de servicios» de Administración; en la computadora, a la derecha de las claves; en el celular, arriba), a todas las personas con ese permiso; se prueban antes de guardarlos.
   - **Los ajustes públicos** (el correo de Privacidad, el repositorio de los pedidos de parser) se guardan en la base y
     entran en las copias. El correo de Privacidad es un ajuste común de Administración. El repositorio de los pedidos
     decide adónde va el poder del token de GitHub: se carga en la pantalla de secretos, junto al token, con sus

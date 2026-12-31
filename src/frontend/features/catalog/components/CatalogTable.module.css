@@ -22,4 +22,16 @@
     font-family: var(--font);
     font-weight: 500;
   }
+  .under {
+    display: none;
+  }
+  /* The supplier goes under the name. */
+  @container tight (max-width: 54em) {
+    .table :is(th, td):nth-child(2) {
+      display: none;
+    }
+    .under {
+      display: inline;
+    }
+  }
 }

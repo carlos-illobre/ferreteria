@@ -46,7 +46,7 @@ test.describe("states", () => {
     await shot(page, "catalog-none");
   });
 
-  // A supplier with no products: the list and the side card both empty.
+  // A supplier with no products: the list empty, and no side card.
   test("empty after filtering", async ({ page }) => {
     test.skip(isPhone());
     await openSuppliers(page);

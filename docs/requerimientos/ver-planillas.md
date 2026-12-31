@@ -13,8 +13,8 @@ venta. Esto muestra **el papel del proveedor**: sus columnas, su orden, sus nota
 
 ## Abrir
 
-- **RF-VP-01** `[SI]` En Planillas, un botón **«Ver»** al lado de «Descargar» (RF-LP-18) abre la planilla en su propia
-  pantalla, en la computadora y en el celular.
+- **RF-VP-01** `[SI]` En Planillas, **tocar el nombre de la planilla** (el proveedor o el archivo) la abre en su propia
+  pantalla, en la computadora y en el celular; con el teclado, Enter en su renglón. Tocar el resto del renglón no la abre.
 - **RF-VP-02** `[SI]` **Solo se mira:** nada se escribe en la planilla ni en el archivo guardado.
 - **RF-VP-03** `[SI]` **Solo la última planilla de cada proveedor** (RF-LP-18).
 - **RF-VP-04** `[SI]` También se puede ver una planilla **pendiente**, la que ningún lector reconoce. `[OK]` Y una **rechazada**, la que
@@ -25,11 +25,11 @@ venta. Esto muestra **el papel del proveedor**: sus columnas, su orden, sus nota
   a cualquiera. Descargar sigue siendo de «Listas de precios» (`lists.import`), que **necesita** «Ver las planillas».
 - **RF-VP-30** `[SI]` **Nadie pierde nada al actualizar:** todo rol que ya tiene «Listas de precios» recibe «Ver las
   planillas». Ningún otro rol la recibe solo.
-- **RF-VP-31** `[SI]` **Con «Ver las planillas» solo, Planillas muestra las listas y su «Ver»:** sin zona de importar, sin
+- **RF-VP-31** `[SI]` **Con «Ver las planillas» solo, Planillas muestra las listas, que se abren:** sin zona de importar, sin
   «Descargar», sin la última importación ni las anteriores, y sin la pestaña Historial. `[OK]` El servidor tampoco se lo
   manda.
-- **RF-VP-06** `[OK]` La lista vigente cuyo archivo falta después de restaurar una copia (RF-CF-07) no tiene «Ver», como
-  no tiene «Descargar».
+- **RF-VP-06** `[OK]` La lista vigente cuyo archivo falta después de restaurar una copia (RF-CF-07) no se abre: su
+  nombre es texto común, y tampoco tiene «Descargar».
 
 ## Cómo se ve
 

@@ -24,10 +24,16 @@
     grid-template-rows: auto minmax(0, 1fr);
   }
   /* A low window: the history keeps the height of its bars and the column scrolls. */
-  @container screen (max-width: 66em) {
+  @container tight (max-width: 66em) {
     .two {
       grid-template-rows: auto minmax(236px, 1fr);
       overflow-y: auto;
+    }
+  }
+  /* A low window (the browser's zoom): the cards keep their height, and the screen scrolls. */
+  @media (min-width: 900px) and (max-height: 700px) {
+    .pd {
+      min-height: 480px;
     }
   }
 }

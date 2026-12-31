@@ -13,7 +13,7 @@
     display: none;
   }
   /* The receipt goes under the payment. */
-  @container screen (max-width: 66em) {
+  @container tight (max-width: 66em) {
     .table :is(th, td):nth-child(4) {
       display: none;
     }

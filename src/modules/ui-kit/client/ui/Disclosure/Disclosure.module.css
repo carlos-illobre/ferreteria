@@ -91,4 +91,11 @@
       text-align: right;
     }
   }
+  @container tight (max-width: 66em) {
+    .value {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: right;
+    }
+  }
 }
