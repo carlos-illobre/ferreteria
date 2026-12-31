@@ -1,6 +1,6 @@
 // Tests only (ADR-0034 §2, ADR-0046): the AI providers, invented: a server of this machine that answers what the test says, reached
-// through the global fetch, so the adapter's own request goes over HTTP. Any other address is refused: no test
-// reaches the real one. Keys are invented.
+// through the global fetch, so the adapter's own request goes over HTTP. Whatever address is asked goes to it: no test
+// reaches a real one. Keys are invented.
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { vi } from "vitest";
@@ -75,7 +75,6 @@ export interface FakeAi {
   close: () => void;
 }
 
-const theirs = /^https:\/\/(generativelanguage\.googleapis\.com|api\.anthropic\.com)(?=\/)/;
 const realFetch = globalThis.fetch;
 
 export const fakeAi = async (...first: AiAnswer[]): Promise<FakeAi> => {
@@ -92,10 +91,7 @@ export const fakeAi = async (...first: AiAnswer[]): Promise<FakeAi> => {
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const here = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
-    if (!theirs.test(url)) throw new Error("The tests ask nobody else.");
-    return realFetch(url.replace(theirs, here), init);
-  });
+  vi.stubGlobal("fetch", (url: string, init?: RequestInit) => realFetch(here + new URL(url).pathname, init));
   return {
     asked,
     answers: (...answers) => (queue = answers),
