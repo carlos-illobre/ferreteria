@@ -1,9 +1,9 @@
 /* «Datos públicos»: a row as the parameters', with room for an address. */
 @layer components {
   .row.row {
-    margin: 0 calc(-1 * var(--s3));
-    padding: 8px var(--s3);
+    padding: var(--s3) var(--s4);
     border-radius: var(--radius);
+    background: var(--sunken);
     transition: background var(--time) var(--ease);
   }
   .box {
@@ -12,7 +12,13 @@
   .box input {
     scroll-margin: 96px;
   }
-  .isChanged {
+  .link {
+    margin: 0;
+    padding: 0 var(--s4);
+    font-size: var(--t13);
+    color: var(--text-2);
+  }
+  .row.isChanged {
     background: var(--action-soft);
   }
   /* The box under its name: an address does not fit beside it. */

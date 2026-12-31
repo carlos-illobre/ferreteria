@@ -14,11 +14,17 @@ import styles from "./SaveBar.module.css";
 export interface SaveBarProps {
   saveShortcut: string;
   discardShortcut: string;
+  // It is pressed: with something not valid, its place shows.
+  onTry?: (() => void) | undefined;
 }
 
 const nothingToDiscard = "No hay cambios para descartar.";
 
-const Save = ({ saveShortcut, isPhone }: { saveShortcut: string; isPhone: boolean }): JSX.Element => {
+interface SaveProps extends Pick<SaveBarProps, "saveShortcut" | "onTry"> {
+  isPhone: boolean;
+}
+
+const Save = ({ saveShortcut, isPhone, onTry }: SaveProps): JSX.Element => {
   const admin = useAdmin();
   const look: Pick<ButtonProps, "variant" | "size" | "class" | "data-shortcut"> = {
     ...{ variant: "primary" as const, "data-shortcut": saveShortcut },
@@ -32,13 +38,15 @@ const Save = ({ saveShortcut, isPhone }: { saveShortcut: string; isPhone: boolea
       </Button>
     );
   return (
-    <FormButton {...look} isBusy={admin.isSaving.value} onSave={() => void admin.save()}>
-      {label}
-    </FormButton>
+    <div class={styles.save} onClickCapture={onTry}>
+      <FormButton {...look} isBusy={admin.isSaving.value} onSave={() => void admin.save()}>
+        {label}
+      </FormButton>
+    </div>
   );
 };
 
-const PhoneBar = ({ saveShortcut }: SaveBarProps): JSX.Element => {
+const PhoneBar = ({ saveShortcut, onTry }: SaveBarProps): JSX.Element => {
   const admin = useAdmin();
   const hasChanges = unsavedCount(admin) > 0;
   return (
@@ -55,13 +63,13 @@ const PhoneBar = ({ saveShortcut }: SaveBarProps): JSX.Element => {
           hasChanges={hasChanges}
           onDiscard={admin.discard}
         />
-        <Save saveShortcut={saveShortcut} isPhone />
+        <Save saveShortcut={saveShortcut} onTry={onTry} isPhone />
       </div>
     </ActionBar>
   );
 };
 
-const DesktopBar = ({ saveShortcut, discardShortcut }: SaveBarProps): JSX.Element => {
+const DesktopBar = ({ saveShortcut, discardShortcut, onTry }: SaveBarProps): JSX.Element => {
   const admin = useAdmin();
   const count = unsavedCount(admin);
   return (
@@ -80,7 +88,7 @@ const DesktopBar = ({ saveShortcut, discardShortcut }: SaveBarProps): JSX.Elemen
       >
         Descartar
       </DiscardButton>
-      <Save saveShortcut={saveShortcut} isPhone={false} />
+      <Save saveShortcut={saveShortcut} onTry={onTry} isPhone={false} />
     </div>
   );
 };

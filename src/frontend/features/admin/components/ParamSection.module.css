@@ -1,9 +1,12 @@
-/* The values of a section: sets side by side, each under its name. */
+/* The values of a section: each one, or each set, in its own soft panel, as in Configuración. */
 @layer components {
   .block {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s3);
+    padding: var(--s3) var(--s4);
+    border-radius: var(--radius);
+    background: var(--sunken);
   }
   .head {
     display: grid;
@@ -20,17 +23,29 @@
   .cells {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s4) var(--s5);
+    gap: var(--s3) var(--s5);
   }
-  @media (min-width: 900px) {
-    .isFive {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      column-gap: var(--s4);
-    }
+  /* One line each: its name and, at the right, its box. */
+  .pay {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s2) var(--s8);
+  }
+  .pcts {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: var(--s3);
   }
   @media (max-width: 899px) {
+    .block {
+      padding: var(--s3);
+    }
     .cells {
-      gap: 14px var(--s4);
+      gap: 14px var(--s3);
+    }
+    .pay {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pcts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 }

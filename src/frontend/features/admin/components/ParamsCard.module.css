@@ -3,11 +3,44 @@
   .params {
     min-width: 0;
   }
+  .find {
+    position: relative;
+    flex: none;
+    padding: var(--s4) var(--s5) var(--s3);
+  }
+  .find input {
+    padding-right: var(--h40);
+  }
+  .clear {
+    position: absolute;
+    right: calc(var(--s5) + 8px);
+    top: calc(var(--s4) + (var(--h48) - var(--h32)) / 2);
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+  }
+  .list > * {
+    flex: none;
+  }
+  .nothing {
+    margin: auto;
+    padding: var(--s8) var(--s5);
+  }
   .body {
     flex: 1;
     min-height: 0;
     overflow: auto;
     /* Room for what the last field says once it is not valid. */
-    padding-bottom: var(--s5);
+    padding-bottom: var(--s3);
+  }
+  @media (max-width: 899px) {
+    .find {
+      padding: 14px 14px var(--s2);
+    }
+    .clear {
+      right: 22px;
+      top: calc(14px + (var(--h52) - var(--h32)) / 2);
+    }
   }
 }

@@ -33,7 +33,7 @@ export const ExpensesScreen = (): JSX.Element | null => {
     label: "Actualizar las categorías",
     icon: "tags" as const,
     help: "Abre Administración para agregar o actualizar las categorías de costos fijos.",
-    onClick: () => navigate("/admin"),
+    onClick: () => navigate("/admin?section=exp"),
   };
   return (
     <ExpensesContext.Provider value={expenses}>

@@ -1,8 +1,10 @@
 // CU-02 RF-CF-02 RF-CF-03
 import type { JSX } from "preact";
-import { Button, ErrorText, Input, Setting } from "@modules/ui-kit/client/ui/index";
+import { Button, ErrorText, Icon, Input, Setting } from "@modules/ui-kit/client/ui/index";
 import { isParamValueValid, paramProblemText } from "@shared/admin/paramValue";
 import type { ParamCell } from "@shared/admin/types";
+import { PaymentPill } from "@domain/PaymentPill/PaymentPill";
+import { paymentLook, type PaymentLook } from "@domain/PaymentPill/paymentLook";
 import { boxIds } from "../boxIds";
 import { isUnitBefore, paramText, paramWithUnit } from "../paramText";
 import { useAdmin } from "../useAdmin";
@@ -87,16 +89,31 @@ const Alone = ({ cell, look }: { cell: ParamCell; look: string | undefined }): J
   />
 );
 
-// One value of Parámetros.
-export const ParamField = ({ cell, isOfSet }: ParamFieldProps): JSX.Element => {
-  const look = useAdmin().changed.value.includes(cell) ? styles.isChanged : undefined;
-  if (!isOfSet) return <Alone cell={cell} look={look} />;
+// A payment method with its fixed colour, as on every screen; any other value, its name.
+const Name = ({ cell, pay }: { cell: ParamCell; pay: PaymentLook | undefined }): JSX.Element =>
+  pay ? (
+    <PaymentPill tone={pay.tone} class={styles.pay ?? ""}>
+      <Icon name={pay.icon} size="s" />
+      {cell.name}
+    </PaymentPill>
+  ) : (
+    <span class={styles.name}>{cell.name}</span>
+  );
+
+const OfSet = ({ cell, look }: { cell: ParamCell; look: string | undefined }): JSX.Element => {
+  const pay = Object.values(paymentLook).find(({ name }) => name === cell.name);
   return (
-    <div class={`${styles.cell} ${look ?? ""}`}>
-      <span class={styles.name}>{cell.name}</span>
+    <div class={`${styles.cell} ${pay ? styles.isLine : ""} ${look ?? ""}`}>
+      <Name cell={cell} pay={pay} />
       <Box cell={cell} />
       <Initial cell={cell} />
       <Problem cell={cell} />
     </div>
   );
+};
+
+// One value of Parámetros.
+export const ParamField = ({ cell, isOfSet }: ParamFieldProps): JSX.Element => {
+  const look = useAdmin().changed.value.includes(cell) ? styles.isChanged : undefined;
+  return isOfSet ? <OfSet cell={cell} look={look} /> : <Alone cell={cell} look={look} />;
 };
