@@ -44,6 +44,18 @@ describe("events and permissions", () => {
     await computer.close();
   });
 
+  it("RF-IN-11 RF-US-22: a product's photo reaches only whoever may save it", async () => {
+    const test = await testApp();
+    const computer = await openChannel(test);
+    expect(await computer.next()).toBe(presence);
+    await holdOnly(test, ["products.view"]);
+    await events.send(test.userId, "askProductPhoto", { id: "ask", productName: "Martillo" });
+    await events.send(test.userId, "productPhoto", { id: "ask", photo: "UklGRg==" });
+    await tellPresence(test.userId);
+    expect(await computer.next()).toBe(presence);
+    await computer.close();
+  });
+
   it("RF-US-24: «permissionsChanged» reaches every open screen of the people reached, also without roles", async () => {
     const test = await testApp();
     await test.db

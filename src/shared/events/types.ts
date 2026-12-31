@@ -21,6 +21,12 @@ export interface ServerEvents {
   askPhoto: { isOpen: boolean };
   // CU-13, ADR-0030 §2: the photo of a delivery note the user's phone took for the computer (WebP, base64).
   deliveryPhoto: { photo: string };
+  // RF-IN-11, RF-US-04, ADR-0030 §2: the computer asks the user's phone for a product's photo, with an id of its own; a
+  // null name ends that ask (its camera closes).
+  askProductPhoto: { id: string; productName: string | null };
+  // RF-IN-11, RF-US-04, ADR-0030 §2: the photo the phone took for that ask (WebP, base64), or null: its camera was
+  // closed without one.
+  productPhoto: { id: string; photo: string | null };
   // CU-20 RF-CF-12: a copy or a restore test ended; «Copias de seguridad» asks for its state again.
   backupChanged: Record<string, never>;
   // RF-RS-67: the employee's phone read the QR this person shows, or was linked.

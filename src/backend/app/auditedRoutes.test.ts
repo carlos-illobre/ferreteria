@@ -14,8 +14,10 @@ import { featureRoutes, type FeatureRoute } from "./featureRoutes";
 // here on purpose.
 const steps: Record<string, string> = {
   "POST /api/backup/drive/connect": "Google's address; connected on its return",
+  "POST /api/catalog/askProductPhoto": "opens the camera of the person's own phone",
   "POST /api/catalog/phoneScan": "opens the camera of the person's own phone",
   "POST /api/catalog/photo": "a file uploaded; catalog/savePhoto uses it",
+  "POST /api/catalog/productPhoto": "the phone's photo for the computer; catalog/savePhoto saves it",
   "POST /api/catalog/scan": "a code read by the person's own phone, for their computer",
   "POST /api/customers/logo": "a file uploaded; saving the customer uses it",
   "POST /api/expenses/read": "a photo read; expenses/add or reading/discard ends it",

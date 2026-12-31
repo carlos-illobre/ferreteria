@@ -1,4 +1,4 @@
-// The contract of Productos (CU-06, RF-VE-10, RF-IN-11, RF-US-06; ADR-0028 §3): what the client sends, checked
+// The contract of Productos (CU-06, RF-VE-10, RF-IN-11, RF-US-04, RF-US-06; ADR-0028 §3): what the client sends, checked
 // by the server.
 import * as v from "valibot";
 import { textLimits } from "../bounds/textLimits";
@@ -30,3 +30,10 @@ export const forwardScanSchema = v.object({ code: barcodeSchema });
 
 // RF-US-06: the computer waits for the phone's scan (its camera opens) or stops waiting (it closes).
 export const askPhoneScanSchema = v.object({ isOpen: v.boolean() });
+
+// RF-IN-11, RF-US-04: the computer asks the phone for a product's photo; without a product, that ask ends (its camera
+// closes). `id` is the ask's own: a photo that comes for another one is not taken.
+export const askProductPhotoSchema = v.object({ id: idSchema, productId: v.nullable(idSchema) });
+
+// RF-IN-11, RF-US-04: the photo the phone took for that ask, already uploaded; null: its camera was closed without one.
+export const forwardProductPhotoSchema = v.object({ id: idSchema, file: v.nullable(webpNameSchema) });

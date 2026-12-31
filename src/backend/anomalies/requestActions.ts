@@ -23,6 +23,8 @@ export const requestActions: Record<string, string> = {
   "catalog/removeBarcode": "quitar un código de barras",
   "catalog/photo": "subir la foto de un producto",
   "catalog/savePhoto": "guardar la foto de un producto",
+  "catalog/askProductPhoto": "pedir la foto de un producto al celular",
+  "catalog/productPhoto": "mandar la foto de un producto a la compu",
   "catalog/scan": "escanear para la compu",
   "catalog/phoneScan": "escanear con el celular",
   "count/save": "guardar un conteo",
