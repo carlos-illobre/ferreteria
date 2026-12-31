@@ -1,5 +1,5 @@
 // Claves de servicios, with a session (P-23, RF-CF-16, ADR-0049 §3; permisos.md secrets.manage, exclusive and with
-// confirm, RF-US-29): the state of each secret (never its value) and its notices; loading or replacing one, tested
+// confirm, RF-US-29): the state of each secret (never its value, but the ending of a photo key) and its notices; loading or replacing one, tested
 // first; deleting one; and the GitHub project of the requests, which decides where the GitHub key's power goes
 // (S3 SRV-2), tested with the key in use; and so the AI model (ADR-0034 §1). «prepare» only asks to confirm who acts before the value leaves the
 // device: the request layer keeps an action that waits for the confirmation in the tab, and a value must never be
@@ -21,13 +21,13 @@ import { loadSecret } from "./loadSecret";
 import { removeSecret } from "./removeSecret";
 import { saveAiModel } from "./saveAiModel";
 import { saveIssuesRepo } from "./saveIssuesRepo";
-import { secretsOf } from "./secretsOf";
+import { secretsScreenOf } from "./secretsScreenOf";
 
 // RNF-30: each of these tries a key with its service.
 const keyTests = { perHour: securityLimits.keyTestsPerAccountHour };
 
 export const routes = new Hono<AppEnv>()
-  .get("/secrets", allow("secrets.manage"), async (c) => c.json(await secretsOf(c)))
+  .get("/secrets", allow("secrets.manage"), async (c) => c.json(await secretsScreenOf(c)))
   .post("/prepare", allow("secrets.manage"), (c) => c.json({ isReady: true }))
   .post("/save", allow("secrets.manage"), audit("secrets.saved"), accountCap(keyTests), async (c) =>
     c.json(await loadSecret(c, await validBody(c, saveSecretSchema))),

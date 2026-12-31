@@ -55,13 +55,11 @@ describe("secretNoticeKinds", () => {
     expect(v.safeParse(issuesRepoChanged.params, { ...changed, repo: "dueno/.." }).success).toBe(false);
   });
 
-  it.each([
-    ["gemini-3.5-flash-lite", "free", "Gemini 3.5 Flash-Lite, con cuenta gratis,"],
-    ["gemini-3.5-flash-lite", "paid", "Gemini 3.5 Flash-Lite, con cuenta paga,"],
-    ["claude-haiku-5-5", "paid", "Claude Haiku 5.5"],
-  ] as const)("ADR-0034 §1: the AI model chosen: %s, %s", (model, plan, said) => {
-    const chosen = { who: "Usuario de prueba", model, plan };
-    expect(aiModelChanged.text(chosen)).toBe(`Usuario de prueba eligió ${said} para leer las fotos.`);
+  it("ADR-0034 §1: the AI model chosen; also in a notice left when the kind of account was chosen with it", () => {
+    const chosen = { who: "Usuario de prueba", model: "gemini-3.5-flash-lite", plan: "free" };
+    expect(aiModelChanged.text(v.parse(aiModelChanged.params, chosen))).toBe(
+      "Usuario de prueba eligió Gemini 3.5 Flash-Lite para leer las fotos.",
+    );
     expect(v.safeParse(aiModelChanged.params, { ...chosen, model: "otro" }).success).toBe(false);
   });
 });

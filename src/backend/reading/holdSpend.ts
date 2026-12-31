@@ -13,13 +13,13 @@ const holds = new Set<Hold>();
 
 export const holdSpend = async (
   run: StartContext,
-  { plan, mostUsdE6 }: ReaderInUse,
+  { mostUsdE6 }: ReaderInUse,
 ): Promise<(() => void) | null> => {
   // One let go while the sum is read may not be in it yet: it counts too.
   const before = [...holds];
-  const { spentUsdE6, capUsdE6 } = await spendAgainstCap(run, plan);
+  const { spentUsdE6, capUsdE6 } = await spendAgainstCap(run);
   // No await from here on: nobody else decides in between.
-  const others = plan === "free" ? [] : [...new Set([...before, ...holds])];
+  const others = [...new Set([...before, ...holds])];
   const taken = others.reduce((sum, { usdE6 }) => sum + usdE6, spentUsdE6);
   if (taken >= capUsdE6 || taken + mostUsdE6 > capUsdE6) return null;
   const hold: Hold = { usdE6: mostUsdE6 };

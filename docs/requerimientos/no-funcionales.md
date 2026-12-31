@@ -120,7 +120,7 @@ depende de él.
 - **RNF-21** `[OK]` Las preferencias de Configuración se guardan **por usuario**, en el servidor (RF-CF-01).
 - **RNF-22** `[OK]` Las fotos de remitos, facturas, hojas del cuaderno y comprobantes se pueden mandar
   al proveedor de IA, también con una cuenta gratis que las use para mejorar sus productos (ADR-0034 §7). Pueden llevar
-  nombres y CUIT de clientes y proveedores: la pantalla donde se elige lo advierte y Privacidad lo dice. Datos personales: solo clientes (nombre, CUIT, deuda) y correos de los usuarios,
+  nombres y CUIT de clientes y proveedores: al elegir el modelo se advierte lo de la cuenta gratis, una sola vez, y Privacidad lo dice todo. Datos personales: solo clientes (nombre, CUIT, deuda) y correos de los usuarios,
   guardados en el servidor propio.
 - **RNF-29** `[OK]` **Lo que queda en el navegador:** al «Salir», desde cualquiera de sus botones, se borran del navegador la venta en curso
   (con su cliente y su deuda) y la copia del catálogo del dispositivo (con costos y stock); la sesión siguiente
@@ -130,7 +130,7 @@ depende de él.
   que la cuenta ya no puede ver, cuando pierde un permiso (RF-US-24). Las respuestas de la API no se guardan en la caché del navegador. Un
   enlace con `?p=` que no es una dirección propia de la aplicación abre el ingreso, nunca una página en blanco
   (ADR-0043 §9).
-- **RNF-23** `[OK]` Gasto en IA: tope de **USD 10 por mes**, configurable en Administración; al 80 % se
+- **RNF-23** `[OK]` Gasto en IA: tope de **USD 10 por mes**, configurable en Administración, contado siempre al precio pago (es una estimación); al 80 % se
   avisa; al 100 % la foto no se lee y se carga a mano (RF-GE-08).
 - **RNF-31** `[SI]` **Sin IA, todo sigue andando a mano.** Cada función que usa IA tiene un camino manual
   que se usa cuando la IA no está configurada (falta su clave o su permiso), no responde, falla o llegó al tope

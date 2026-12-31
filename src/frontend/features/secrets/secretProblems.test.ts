@@ -5,7 +5,7 @@ import { aiModelProblems, clientProblems, keyProblems, repoProblems } from "./se
 import { testAndSave } from "./testAndSave";
 
 const model = "gemini-3.5-flash-lite";
-const chosen = { model, plan: "free", figures: null } as const;
+const chosen = { model, figures: null } as const;
 const id = "123-abc.apps.googleusercontent.com";
 
 it.each([
@@ -19,10 +19,9 @@ it.each([
     "Es el mismo que ya está.",
   ],
   ["another project", repoProblems("ferreteria/pedidos", null), null],
-  ["the AI model", aiModelProblems({ model, plan: "" }, null), "Falta elegir si la cuenta es gratis o paga."],
-  ["the AI model there was", aiModelProblems({ model, plan: "free" }, chosen), "Es lo mismo que ya está."],
-  ["the AI model with another account", aiModelProblems({ model, plan: "paid" }, chosen), null],
-  ["the first AI model", aiModelProblems({ model, plan: "free" }, null), null],
+  ["the AI model there was", aiModelProblems(model, chosen), "Es el mismo que ya está."],
+  ["another AI model", aiModelProblems("claude-haiku-5-5", chosen), null],
+  ["the first AI model", aiModelProblems(model, null), null],
   ["the Gmail's keys", clientProblems({ id: "", secret: "" }), "Faltan el ID de cliente y el secreto."],
   [
     "the Gmail's keys, with a wrong one",

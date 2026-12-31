@@ -1,6 +1,6 @@
 // RF-US-13: Privacidad's contact, without a session, from the public setting of Administración (ADR-0049 §4).
 import { describe, expect, it } from "vitest";
-import { chooseAi, freeLite, aiKeyMadeUp, haiku, paidLite } from "@backend/reading/aiFixtures";
+import { aiKeyMadeUp, chooseAi, flashLite, haiku } from "@backend/reading/aiFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
 
 const contact = async (app: TestApp): Promise<unknown> => {
@@ -34,10 +34,9 @@ describe("Privacidad's contact (RF-US-13)", () => {
   });
 
   it.each([
-    [null, freeLite, null],
-    [{ provider: "google", plan: "free" }, freeLite, aiKeyMadeUp],
-    [{ provider: "google", plan: "paid" }, paidLite, aiKeyMadeUp],
-    [{ provider: "anthropic", plan: "paid" }, haiku, aiKeyMadeUp],
+    [null, flashLite, null],
+    [{ provider: "google" }, flashLite, aiKeyMadeUp],
+    [{ provider: "anthropic" }, haiku, aiKeyMadeUp],
   ])("RF-US-13 ADR-0034 §7: whether the photos go to an AI now: %j", async (ai, choice, key) => {
     const app = await testApp();
     await chooseAi(app, choice, key);

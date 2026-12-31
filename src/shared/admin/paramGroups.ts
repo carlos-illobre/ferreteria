@@ -86,7 +86,7 @@ const buy: ParamBlock[] = [
   value("late", "Pedido atrasado después de", { unit: "días", desc: "Días pasada la fecha esperada" }),
   value("aiMax", "Tope de gasto mensual en IA", {
     unit: "US$",
-    desc: "Leer fotos y armar lectores. Al 80 % avisa; al 100 % se carga a mano",
+    desc: "Estimado como cuenta paga. Al 80 % avisa; al 100 % se carga a mano",
   }),
 ];
 

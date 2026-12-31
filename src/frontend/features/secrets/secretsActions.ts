@@ -31,7 +31,7 @@ export interface SecretsActions {
   remove: () => Promise<void>;
   // S3 SRV-2: the GitHub project of the requests, tested with the key in use.
   saveRepo: (repo: string) => Promise<void>;
-  // ADR-0034 §1: the model that reads the photos, with the kind of its account.
+  // ADR-0034 §1: the model that reads the photos.
   saveModel: (sent: SaveAiModel) => Promise<void>;
   // CU-28: the notices as they are now; without an answer the screen keeps what it had.
   refresh: () => Promise<void>;
@@ -63,12 +63,23 @@ const recount = (): Promise<void> =>
     () => undefined,
   );
 
+// RF-CF-29: the endings of the keys come only with the screen, never in an action's answer (ADR-0049 §3.1). Without an answer, or
+// once something else changed, what is on screen stays.
+const reread = (store: Secrets): Promise<void> => {
+  const shown = store.data.value;
+  return getSecrets().then(
+    (data) => void (store.data.value === shown && (store.data.value = data)),
+    () => undefined,
+  );
+};
+
 const doneOf =
   (store: Secrets) =>
   (data: SecretsData, said: string): void => {
     store.data.value = data;
     closeOf(store)();
     void recount();
+    void reread(store);
     showToast({ text: said, icon: "circle-check" });
   };
 
@@ -165,9 +176,5 @@ export const secretsActions = (store: Secrets): SecretsActions => ({
       said: "Modelo guardado.",
       failed: "No se pudo guardar el modelo",
     }),
-  refresh: () =>
-    getSecrets().then(
-      (data) => void (store.data.value = data),
-      () => undefined,
-    ),
+  refresh: () => reread(store),
 });

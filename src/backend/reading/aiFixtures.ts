@@ -106,22 +106,15 @@ export const fakeAi = async (...first: AiAnswer[]): Promise<FakeAi> => {
 // As Claves de servicios leaves it; without a key, only the model.
 export const chooseAi = async (
   { db, filesDir }: Pick<TestApp, "db" | "filesDir">,
-  { model, plan }: AiChoice,
+  { model }: AiChoice,
   key: string | null = aiKeyMadeUp,
 ): Promise<void> => {
   vi.stubEnv("AI_READER", "");
   const updated_at = "2026-12-16T15:00:00.000Z";
-  await db
-    .insertInto("public_setting")
-    .values([
-      { id: "photoAiModel", value: model, updated_at },
-      { id: "photoAiPlan", value: plan, updated_at },
-    ])
-    .execute();
+  await db.insertInto("public_setting").values({ id: "photoAiModel", value: model, updated_at }).execute();
   const file = aiModels[model].provider === "google" ? "photo-gemini-key" : "photo-claude-key";
   if (key) await writeSecret(secretsDirOf(filesDir), file, key);
 };
 
-export const freeLite: AiChoice = { model: "gemini-3.5-flash-lite", plan: "free" };
-export const haiku: AiChoice = { model: "claude-haiku-5-5", plan: "paid" };
-export const paidLite: AiChoice = { ...freeLite, plan: "paid" };
+export const flashLite: AiChoice = { model: "gemini-3.5-flash-lite" };
+export const haiku: AiChoice = { model: "claude-haiku-5-5" };

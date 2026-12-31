@@ -1,11 +1,10 @@
 // The data of the secrets screen (RF-CF-16, ADR-0049 §3): what it shows of each secret, never its value nor a part of
-// it (§3.1), and how loading one answers.
+// it, but the ending of a photo key (§3.1), and how loading one answers.
 import type { InferOutput } from "valibot";
 import type { PermissionNotice } from "../notices/types";
 import type { SecretId } from "./secretCatalog";
 import type { AiFigures } from "../reading/aiFigures";
 import type { AiModelId } from "../reading/aiModels";
-import type { AiPlan } from "../reading/types";
 import type {
   deleteSecretSchema,
   saveAiModelSchema,
@@ -24,14 +23,19 @@ export interface SecretExpiry {
   stage: "far" | "soon" | "last" | "past";
 }
 
-// Without expiry: not known, or it does not expire.
-export type SecretShown = { id: SecretId; name: string; expiry?: SecretExpiry } & SecretState;
+// Without expiry: not known, or it does not expire. ending: the last characters of a loaded key of the photos, only in what the
+// screen reads (GET), never in the answer of an action, which is kept for its retries.
+export type SecretShown = {
+  id: SecretId;
+  name: string;
+  expiry?: SecretExpiry;
+  ending?: string;
+} & SecretState;
 
-// ADR-0034 §1: the model that reads the photos, whether its account is free or paid, and how it has been going
+// ADR-0034 §1: the model that reads the photos, and how it has been going
 // (RF-CF-29: null, no attempt with it yet).
 export interface AiChosen {
   model: AiModelId;
-  plan: AiPlan;
   figures: AiFigures | null;
 }
 

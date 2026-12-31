@@ -170,7 +170,7 @@ Diseño técnico: [ADR-0057](../adr/0057-preproduccion.md).
     del ingreso) se carga solo por la terminal, en el archivo de configuración del servidor, que la aplicación nunca
     escribe. Así ni un error ni una sesión robada dejan a todos afuera o cambian el ingreso.
   - **Los demás secretos que usa la aplicación** (el token de GitHub, las claves de IA, el acceso a Google Drive) se
-    cargan desde Administración, con estos resguardos: nunca se muestran de vuelta (solo «Cargada el `<fecha>`»,
+    cargan desde Administración, con estos resguardos: nunca se muestran de vuelta (solo «Cargada el `<fecha>`» y, de las de leer fotos, los últimos 4 caracteres, RF-CF-29;
     «Reemplazar» y «Borrar»); se guardan fuera de la base, así nunca entran en una copia; piden un permiso exclusivo y
     confirmar justo antes (RF-US-29); cada cambio deja un aviso de «Avisos por permiso», en la pantalla de
     secretos (P-23, la pestaña «Claves de servicios» de Administración; en la computadora, a la derecha de las claves; en el celular, arriba), a todas las personas con ese permiso; se prueban antes de guardarlos.
@@ -192,15 +192,16 @@ Diseño técnico: [ADR-0057](../adr/0057-preproduccion.md).
     que abre «Reemplazar». Si ya venció, o no está más en GitHub, los pasos son los de una clave nueva, con el nombre
     del proyecto. Los mismos pasos están al cargar la primera.
 - **RF-CF-29** `[SI]` **El modelo de IA y cómo anda** (ADR-0034 §1, §7 y §8), en «Claves de servicios» y con su permiso:
-  - Se elige el modelo que lee las fotos, de Google (Gemini) o de Anthropic (Claude). Si el proveedor tiene cuentas gratis (hoy,
-    Google), se marca si la de la clave es gratis o paga. Con la gratis queda a la vista que Google puede usar las fotos para mejorar sus productos y que puede haber personas que las vean.
+  - Se elige el modelo que lee las fotos, de Google (Gemini) o de Anthropic (Claude), con lo que cuesta como mucho cada foto. Con uno de
+    Google, una sola advertencia: si la cuenta es gratis, puede usar las fotos para mejorar sus productos. No se pregunta si la cuenta es gratis o paga.
   - La clave y el modelo son solo de la lectura de fotos: otra tarea con IA lleva los suyos.
-  - Cada proveedor tiene su clave, que se prueba antes de guardarla; cambiar de proveedor no borra la del otro. Al cargarla se
+  - Se ve solo la clave del proveedor del modelo elegido (sin modelo, ninguna), con sus últimos 4 caracteres para saber cuál es. Se prueba antes de
+    guardarla. Cambiar de proveedor no borra la del otro: si quedó cargada, un renglón lo dice y deja borrarla. Al cargarla se
     ven los pasos para conseguirla: una solo para esta aplicación, con un tope de gasto, y dónde anularla.
   - Al lado se ve cada cuánto falla: qué parte de los intentos falló y cuántos fueron, en los últimos 7 y 30 días; por
     qué; a qué hora del día; cuántas fotos quedaron sin leer, cuántas hubo que probar de nuevo y cuántas lecturas corrigió
     una persona. Con menos de 100 intentos en 30 días dice que todavía son pocos para decidir.
-  - Cuentan solo los intentos del modelo y el tipo de cuenta elegidos. Se guardan un año, sin fotos, nombres ni contenidos.
+  - Cuentan solo los intentos del modelo elegido. Se guardan un año, sin fotos, nombres ni contenidos.
 - **RF-CF-17** `[SI]` **Números de seguridad:** los que ponen en riesgo el acceso o los datos si se debilitan (la
   ventana de la confirmación, la de la prueba reciente para registrar una huella, los límites de los códigos de
   ingreso, los intentos de ingreso, la duración de las sesiones, los tamaños máximos de lo que se recibe, los topes

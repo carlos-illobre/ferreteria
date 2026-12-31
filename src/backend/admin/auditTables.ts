@@ -4,7 +4,6 @@
 // the same row, which keeps its id.
 import type { PublicSettingId } from "@shared/admin/publicSettings";
 import { aiModels } from "@shared/reading/aiModels";
-import type { AiPlan } from "@shared/reading/types";
 import type { AuditTablesFile } from "@backend/app/auditTables";
 
 // S4 UI-18: each public setting as its screen names it.
@@ -13,13 +12,15 @@ const publicSettingNames: Readonly<Record<string, string>> = {
   issuesRepo: "Proyecto de GitHub",
   gmailClientId: "Proyecto de Google del correo",
   photoAiModel: "Modelo que lee las fotos",
+  // No longer a setting: only for the entries of when it was (ADR-0034 §1).
   photoAiPlan: "Cuenta de la IA que lee las fotos",
-} satisfies Record<PublicSettingId, string>;
+} satisfies Record<PublicSettingId | "photoAiPlan", string>;
 
 // ADR-0034 §1: the values that are an id, as the screen says them.
 const publicValueNames: Readonly<Record<string, string>> = {
   ...Object.fromEntries(Object.entries(aiModels).map(([id, { name }]) => [id, name])),
-  ...({ free: "Gratis", paid: "Paga" } satisfies Record<AiPlan, string>),
+  // Of photoAiPlan.
+  ...{ free: "Gratis", paid: "Paga" },
 };
 
 export const auditTables: AuditTablesFile["auditTables"] = {

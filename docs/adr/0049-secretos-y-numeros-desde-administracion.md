@@ -43,7 +43,7 @@
    |---|---|---|---|---|
    | 1. Quién puede entrar | `OWNER_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `env` del servidor: fuera de `data/`, 600, solo lo lee el usuario de la aplicación; se lee al arrancar | El responsable, por SSH (al instalar y para cambiarlo) | No: al restaurar, el instalador lo vuelve a cargar |
    | 2. Secretos de servicios | El token de GitHub de los *issues*, las claves de los proveedores de IA, el token de Google Drive | Un archivo por secreto en `data/secrets/` (carpeta 700, archivos 600) | El servidor, desde Administración con los resguardos del punto 3 (el de Drive, desde el flujo de conectar, ADR-0048 §3) | No: al restaurar, se vuelven a cargar o se reconecta Drive |
-   | 3. Ajustes públicos | `CONTACT_EMAIL` (el de Privacidad), `GITHUB_ISSUES_REPO`, el modelo de IA con su tipo de cuenta (ADR-0034 §1) | La tabla de ajustes de la base, como cualquier parámetro | `CONTACT_EMAIL`: quien tiene «Parámetros», desde Administración. `GITHUB_ISSUES_REPO` y el modelo de IA: quien tiene el permiso de los secretos, desde «Claves de servicios», junto a su clave (punto 4) | Sí: vuelven con la base |
+   | 3. Ajustes públicos | `CONTACT_EMAIL` (el de Privacidad), `GITHUB_ISSUES_REPO`, el modelo de IA (ADR-0034 §1) | La tabla de ajustes de la base, como cualquier parámetro | `CONTACT_EMAIL`: quien tiene «Parámetros», desde Administración. `GITHUB_ISSUES_REPO` y el modelo de IA: quien tiene el permiso de los secretos, desde «Claves de servicios», junto a su clave (punto 4) | Sí: vuelven con la base |
 
 2. **Grupo 1: `env`, solo por SSH.** Estos valores deciden quién puede entrar:
    - Si se rompen desde una pantalla (un error de tipeo, un cliente borrado), nadie puede entrar a arreglarlos.
@@ -55,7 +55,8 @@
    - El contenedor nunca escribe `env`.
 3. **Grupo 2: secretos desde Administración.** Resguardos:
    1. **Solo de escritura:** nunca se muestran de vuelta, ni enteros ni en parte. La pantalla dice «Cargada el
-      `<fecha>`» con «Reemplazar» y «Borrar».
+      `<fecha>`» con «Reemplazar» y «Borrar». Única excepción: de las claves de leer fotos, los últimos 4 caracteres, si tienen 20 o más
+      (`photoKeyEnding`), y solo en lo que lee esa pantalla (`GET`), nunca en la respuesta de una acción, que se guarda para los reintentos.
    2. **Fuera de la base:** cada uno en su archivo de `data/secrets/`, así nunca entra en una copia ni en un registro.
       El servidor lo escribe con un nombre temporal y lo renombra, para no dejarlo a medias; al arrancar borra los
       temporales de una escritura cortada. Nunca lee ni escribe a través de un enlace simbólico.

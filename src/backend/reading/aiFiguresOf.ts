@@ -1,6 +1,6 @@
 // RF-CF-29: how the model in use has been going: its attempts of the last 7 and 30 days, by how they ended and by hour of the
-// day in Argentina, and what the people did with what was read. Only those of the same kind of account: a free one is cut
-// where a paid one is not. null, no attempt in 30 days.
+// day in Argentina, and what the people did with what was read. null, no attempt
+// in 30 days.
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { AiFigures, AiHour, AiPeriod, ReadingFailure } from "@shared/reading/aiFigures";
@@ -9,12 +9,11 @@ import type { AiChoice } from "./aiInUse";
 
 const DAY_MS = 86_400_000;
 
-const attemptsSince = (db: Kysely<Database>, { model, plan }: AiChoice, since: string) =>
+const attemptsSince = (db: Kysely<Database>, { model }: AiChoice, since: string) =>
   db
     .selectFrom("ai_attempt")
     .select(["photo_key", "outcome", "is_automatic", "ended", "created_at"])
     .where("model", "=", model)
-    .where("plan", "=", plan)
     .where("created_at", ">=", since)
     .execute();
 

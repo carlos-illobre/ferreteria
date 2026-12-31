@@ -6,8 +6,8 @@ import type { SecretRefusal } from "@shared/secrets/types";
 
 export interface SecretLook {
   name: string;
-  // What it is for, in one line.
-  use: string;
+  // What it is for, in one line; none when its name says it.
+  use?: string;
   // The object in «Cargar la …», «Borrar la …».
   what: string;
   icon: IconName;
@@ -38,8 +38,7 @@ export const secretLooks: Record<SecretId, SecretLook> = {
     },
   },
   photoGeminiKey: {
-    name: "Google",
-    use: "La clave con la que los modelos Gemini leen las fotos.",
+    name: "La clave de Google",
     what: "clave de Google",
     icon: "key-round",
     without: "Sin ella las fotos no se leen: los datos se cargan a mano.",
@@ -57,8 +56,7 @@ export const secretLooks: Record<SecretId, SecretLook> = {
     },
   },
   photoClaudeKey: {
-    name: "Anthropic",
-    use: "La clave con la que los modelos Claude leen las fotos.",
+    name: "La clave de Anthropic",
     what: "clave de Anthropic",
     icon: "key-round",
     without: "Sin ella las fotos no se leen: los datos se cargan a mano.",

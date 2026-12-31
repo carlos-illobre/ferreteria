@@ -1,10 +1,9 @@
 // RF-CF-29, ADR-0034 §1: the figures of the reading of photos and a model's price, in words.
 import { countText } from "@modules/es-ar/shared/countText";
-import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import type { AiHour, AiPeriod, ReadingFailure } from "@shared/reading/aiFigures";
 import { enoughAttempts } from "@shared/reading/aiFigures";
 import { aiProviderOf, type AiModelId } from "@shared/reading/aiModels";
-import { aiPriceOn } from "@shared/reading/aiPrice";
+import { aiCostUsdE6, mostTokens } from "@shared/reading/aiPrice";
 import { shopTime } from "@shared/shopHours/shopTime";
 
 export const failureNames: Record<ReadingFailure, string> = {
@@ -28,37 +27,22 @@ export const failedText = ({ attempts, failed }: AiPeriod): string =>
     : `${failed === 1 ? "Falló" : "Fallaron"} ${failed} de ${countText(attempts, "intento")}`;
 
 export const fewText = ({ attempts }: AiPeriod): string | null =>
-  attempts >= enoughAttempts
-    ? null
-    : `Todavía son pocos intentos para decidir: ${attempts} en 30 días. Con menos de ${enoughAttempts}, unas pocas fallas cambian mucho el porcentaje.`;
+  attempts >= enoughAttempts ? null : "Todavía son pocos intentos para decidir.";
 
-// «ninguna quedó sin leer», «1 quedó sin leer», «3 quedaron sin leer».
-const some = (count: number, [none, one, many]: [string, string, string]): string => {
-  if (count === 0) return none;
-  return count === 1 ? `1 ${one}` : `${count} ${many}`;
-};
-
-export const photosText = ({ photos, unread, retried }: AiPeriod): string => {
-  const left = some(unread, ["ninguna quedó sin leer", "quedó sin leer", "quedaron sin leer"]);
-  const again =
-    retried === 0 ? "nadie tuvo que probar de nuevo" : `en ${retried} una persona tuvo que probar de nuevo`;
-  return `De ${countText(photos, "foto")}, ${left}, y ${again}.`;
-};
-
-export const correctedText = ({ saved, corrected }: AiPeriod): string => {
-  if (saved === 0) return "Todavía no se guardó ninguna lectura.";
-  const byHand = some(corrected, ["ninguna se corrigió", "se corrigió", "se corrigieron"]);
-  return `De ${countText(saved, "lectura guardada", { many: "lecturas guardadas" })}, ${byHand} a mano.`;
-};
+// What happened to the photos and to what was read of them, a line each.
+export const photoFacts = ({ photos, unread, retried, saved, corrected }: AiPeriod): string[] => [
+  `Fotos sin leer: ${unread} de ${photos}`,
+  `Fotos probadas de nuevo a mano: ${retried} de ${photos}`,
+  ...(saved === 0 ? [] : [`Lecturas corregidas a mano: ${corrected} de ${saved}`]),
+];
 
 export const hourText = ({ attempts, failed }: AiHour): string =>
   attempts === 0 ? "Sin fotos" : `${failedShare({ attempts, failed })} % · ${failed} de ${attempts}`;
 
-const dollars = (value: number): string =>
-  `US$ ${formatDecimal(Number(value.toFixed(2))).replace(/,(\d)$/, ",$10")}`;
-
-// What the provider charges a paid account, by tokens: pieces of words, or of a photo.
+// ADR-0034 §6: the most a photo may cost, in whole cents and never less than it. What is charged is by tokens, a word that
+// says nothing to whoever chooses.
 export const aiPriceText = (model: AiModelId, now: Date): string => {
-  const { input, output } = aiPriceOn(model, shopTime.dayOf(now));
-  return `${aiProviderOf(model).name} cobra ${dollars(input)} por millón de tokens que lee y ${dollars(output)} por millón que contesta. El tope de gasto del mes está en Parámetros.`;
+  const cents = Math.ceil(aiCostUsdE6({ model, today: shopTime.dayOf(now) }, mostTokens) / 10_000);
+  const isMaybeFree = aiProviderOf(model).free !== null;
+  return `Cada foto cuesta hasta US$ ${(cents / 100).toFixed(2).replace(".", ",")}${isMaybeFree ? ", si la cuenta es paga" : ""}.`;
 };

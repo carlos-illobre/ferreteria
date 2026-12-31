@@ -5,10 +5,9 @@ import { inventedDocuments } from "./mocks/inventedDocuments";
 import {
   chooseAi,
   fakeAi,
-  freeLite,
+  flashLite,
   aiKeyMadeUp,
   googleText,
-  paidLite,
   type FakeAi,
   type AiAsked,
 } from "./aiFixtures";
@@ -24,9 +23,9 @@ afterEach(() => {
   vi.stubEnv("AI_READER", "invented");
 });
 
-const appWith = async (choice = freeLite): Promise<ReadingApp> => {
+const appWith = async (): Promise<ReadingApp> => {
   const app = await testReading();
-  await chooseAi(app, choice);
+  await chooseAi(app, flashLite);
   return app;
 };
 
@@ -65,12 +64,10 @@ describe("a photo read", () => {
     expect(JSON.stringify(google.asked[0]?.body)).toContain("Un renglón tachado no se copia.");
   });
 
-  it.each([
-    ["free", freeLite, 0],
+  it("RNF-23: its attempt and its cost, at the paid price", async () => {
     // 1500 tokens in at US$ 0,30 a million and 250 out, the thinking among them, at US$ 2,50.
-    ["paid", paidLite, 1075],
-  ] as const)("RNF-23: with a %s account, its attempt and its cost", async (plan, choice, cost) => {
-    const app = await appWith(choice);
+    const cost = 1075;
+    const app = await appWith();
     const response = await app.read(webpPhoto(1), { kind: "invoice", key: "foto-1" });
     const { readingId } = (await response.json()) as { readingId: string };
     expect(await app.db.selectFrom("ai_attempt").selectAll().execute()).toEqual([
@@ -80,7 +77,7 @@ describe("a photo read", () => {
           photo_key: "foto-1",
           provider: "google",
           model: "gemini-3.5-flash-lite",
-          plan,
+          plan: "paid",
           kind: "invoice",
         },
         ...{ outcome: "read", is_automatic: 0, duration_ms: expect.any(Number) },
@@ -91,20 +88,6 @@ describe("a photo read", () => {
     expect(await app.db.selectFrom("ai_reading").select(["id", "cost_usd_e6"]).execute()).toEqual([
       { id: readingId, cost_usd_e6: cost },
     ]);
-  });
-
-  it("RF-GE-08: a free account goes on after a paid one used the cap; a cap of 0 stops it all the same", async () => {
-    const app = await appWith();
-    await app.db
-      .insertInto("ai_reading")
-      .values({
-        ...{ id: "x", kind: "invoice", file_hash: null, bytes: 1, duration_ms: 1, cost_usd_e6: 10_000_000 },
-        ...{ is_corrected: 0, created_at: "2026-12-01T15:00:00.000Z", day: "2026-12-01" },
-      })
-      .execute();
-    expect((await app.read(webpPhoto(1), { kind: "invoice" })).status).toBe(200);
-    await app.db.insertInto("param").values({ id: "aiMax", value_e4: 0, updated_at: "2026-12-01" }).execute();
-    expect((await app.read(webpPhoto(2), { kind: "invoice" })).status).toBe(409);
   });
 
   it("ADR-0034 §1: a reading goes on with the model it began with, whatever is chosen meanwhile", async () => {
@@ -140,7 +123,7 @@ it("ADR-0034 §3: a paper's instructions are said to be data; an answer that obe
 describe("chosen, but off", () => {
   it("RF-GE-11: without its key nothing is asked, paid nor kept, and the data is typed by hand", async () => {
     const app = await testReading();
-    await chooseAi(app, freeLite, null);
+    await chooseAi(app, flashLite, null);
     const answer = (await (await app.read(webpPhoto(1), { kind: "invoice" })).json()) as {
       readingId: string;
     };
@@ -154,7 +137,7 @@ describe("chosen, but off", () => {
 
   it("RNF-31: a key that cannot be read counts as none for whoever loads a photo", async () => {
     const app = await testReading();
-    await chooseAi(app, freeLite, "clave con espacios");
+    await chooseAi(app, flashLite, "clave con espacios");
     const answer = await (await app.read(webpPhoto(1), { kind: "invoice" })).json();
     expect(answer).toMatchObject({ spend: "notChosen" });
   });
