@@ -39,6 +39,9 @@ it.each([
   ["10", "10 un", { factor: rules.unsaid, isSure: false, hasMore: true }],
   ["x 10", "10 un", { factor: 1, isSure: true, hasMore: false }],
   ["10", "10 kg", { factor: rules.unsaid, isSure: false, hasMore: true }],
+  // 30 mA are not 30 A, nor a 30 alone.
+  ["30", "2 x 40 a 30 ma", { factor: rules.contradicted, isSure: false }],
+  ["2 x 40 a 30 ma", "2 x 40 a 30 ma", { factor: 1, isSure: true }],
   ["10 l", "10", { factor: rules.unsaid, isSure: false, hasMore: true }],
 ])("«%s» in «%s»", (written, product, expected) => {
   expect(fit(written, product)).toMatchObject(expected);

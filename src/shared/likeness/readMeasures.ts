@@ -15,7 +15,17 @@ export interface Measure {
 }
 
 type MeasureKind =
-  "degree" | "length" | "inch" | "weight" | "volume" | "watt" | "volt" | "ampere" | "horse" | "count";
+  | "degree"
+  | "length"
+  | "inch"
+  | "weight"
+  | "volume"
+  | "watt"
+  | "volt"
+  | "ampere"
+  | "leak"
+  | "horse"
+  | "count";
 
 const units: [RegExp, MeasureKind, number][] = [
   [/^mm2?$/, "length", 1],
@@ -28,6 +38,8 @@ const units: [RegExp, MeasureKind, number][] = [
   [/^(ml|cc)$/, "volume", 1],
   [/^(watts?|w)$/, "watt", 1],
   [/^(volts?|v)$/, "volt", 1],
+  // What a differential breaker trips at: not its amperes.
+  [/^ma$/, "leak", 1],
   [/^(amp|amper|amperes|a)$/, "ampere", 1],
   [/^hp$/, "horse", 1],
   [/^(unidades|unidad|unid|un|u|piezas?|pzas?|pares|par)$/, "count", 1],

@@ -10,7 +10,7 @@ export const trickyProducts: LikenessProduct[] = [
   ...["Llave L 6", "Llave L 8", "Llave T 8", "Llave T 11 mm", "Llave Torx T 25"].map((name) => product(name)),
   ...["Perfil U 10", "Perfil U aluminio 15 mm", "Perfil C chapa 40 mm"].map((name) => product(name)),
   ...["Tee fusión H-M 20 mm", "Tee fusión H-H 25 mm", "Ramal T PVC 110 mm"].map((name) => product(name)),
-  ...["Lámpara vintage G 27", "Lámpara vintage E 14", "Disyuntor superinmunizado clase A 2 x 63 A"].map(
+  ...["Lámpara vintage G 27", "Lámpara vintage E 14", "Disyuntor superinmunizado clase A 2 x 63 A 30 mA"].map(
     (name) => product(name),
   ),
   ...["Tarugo Fischer 6 mm x 10 un", "Tarugo Fischer 8 mm (x 25)", "Remache pop 4 mm"].map((name) =>
@@ -43,7 +43,7 @@ export const trickyPresent: [string, string | null][] = [
   ["ramal T pvc 110", "Ramal T PVC 110 mm"],
   ["lampara vintage E 14", "Lámpara vintage E 14"],
   ["lampara vintage G27", null],
-  ["disyuntor clase A 2x63", "Disyuntor superinmunizado clase A 2 x 63 A"],
+  ["disyuntor clase A 2x63", "Disyuntor superinmunizado clase A 2 x 63 A 30 mA"],
   ["tarugo fischer 6", "Tarugo Fischer 6 mm x 10 un"],
   ["tarugos fischer 8 mm", "Tarugo Fischer 8 mm (x 25)"],
   ["remache pop 4", "Remache pop 4 mm"],
@@ -80,6 +80,7 @@ export const trickyMissing: string[] = [
   "ramal y pvc 110",
   "lampara vintage E 27",
   "disyuntor clase B 2x63",
+  "disyuntor clase A 30",
   "tarugo fischer 10",
   "tarugo fischer 25",
   "remache pop 50",

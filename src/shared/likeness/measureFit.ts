@@ -13,9 +13,9 @@ export interface MeasureFit {
   hasMore: boolean;
 }
 
-// A number alone is never how many come nor what they weigh («tarugo 10», of a pack of 10), but «x 100»; and a weight or a volume is not
+// A number alone is never how many come, what they weigh nor the leak of a breaker («tarugo 10», of a pack of 10), but «x 100»; and a weight or a volume is not
 // a number alone («10 L», of a «Llave L 10»).
-const bareNever = new Set<Measure["kind"]>(["count", "weight"]);
+const bareNever = new Set<Measure["kind"]>(["count", "weight", "leak"]);
 const sayNoBare = new Set<Measure["kind"]>(["count", "weight", "volume"]);
 const isPack = ({ isTimes, isJoined }: Measure): boolean => isTimes && !isJoined;
 
