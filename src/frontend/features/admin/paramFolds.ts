@@ -1,61 +1,57 @@
 // CU-02: what is typed in the search of Parámetros and which sections are open. All start folded: with every value in its
 // summary, the whole screen is an index that fits without scrolling; a link may bring one open (/admin?section=exp).
-import { useEffect, useState } from "preact/hooks";
-import { focusBox } from "@modules/ui-kit/client/ui/FormCheck/focusBox";
+import { signal, type ReadonlySignal } from "@preact/signals";
 import { cellsOf } from "@shared/admin/cellsOf";
+import type { ParamGroup } from "@shared/admin/types";
 import { boxIds } from "./boxIds";
+import type { Admin } from "./createAdmin";
 import { paramGroupsHere } from "./shownParamGroups";
-import { useAdmin } from "./useAdmin";
 
 export interface ParamFolds {
-  query: string;
+  query: ReadonlySignal<string>;
   search: (query: string) => void;
   isOpen: (section: string) => boolean;
   toggle: (section: string, isOpen: boolean) => void;
-  // RF-GE-14: «Guardar» with something not valid: its section opens, and the cursor goes to its box.
-  showWrong: () => void;
+  // RF-GE-14: «Guardar cambios» with something not valid: its section opens with the search out of the way. Its box, to put the
+  // cursor in; null when everything is valid.
+  openWrong: () => string | null;
 }
 
-const linked = (): string[] => {
-  const section = new URLSearchParams(location.search).get("section");
-  return section ? [section] : [];
-};
+const sectionOf = (id: string): string | undefined =>
+  paramGroupsHere.find(({ blocks }: ParamGroup) => blocks.flatMap(cellsOf).some((cell) => cell.id === id))
+    ?.id;
 
 // The first value not valid: its section and its box.
-const useFirstWrong = (): [string, string] | null => {
-  const { invalid, invalidPublic } = useAdmin();
-  const cell = invalid.value[0];
-  if (cell) {
-    const group = paramGroupsHere.find(({ blocks }) => blocks.flatMap(cellsOf).includes(cell));
-    return [group?.id ?? "", boxIds.param(cell.id)];
-  }
-  const id = invalidPublic.value[0];
+const firstWrong = ({ invalid, invalidPublic }: Admin): [string | undefined, string] | null => {
+  const [cell] = invalid.value;
+  if (cell) return [sectionOf(cell.id), boxIds.param(cell.id)];
+  const [id] = invalidPublic.value;
   return id ? ["public", boxIds.publicData(id)] : null;
 };
 
-export const useParamFolds = (): ParamFolds => {
-  const [query, search] = useState("");
-  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(linked()));
-  const wrong = useFirstWrong();
-  // The one a link opened, in sight.
-  useEffect(
-    () => document.querySelector("[data-params] details[open]")?.scrollIntoView({ block: "nearest" }),
-    [],
-  );
-  const toggle = (section: string, isOpen: boolean): void =>
-    setOpen(
-      (before) => new Set([...[...before].filter((id) => id !== section), ...(isOpen ? [section] : [])]),
-    );
+// `search`: the address's, with the section a link opens.
+export const createParamFolds = (store: Admin, search: string): ParamFolds => {
+  const query = signal("");
+  const linked = new URLSearchParams(search).get("section");
+  const open = signal<readonly string[]>(linked ? [linked] : []);
+  const toggle = (section: string, isOpen: boolean): void => {
+    const others = open.value.filter((id) => id !== section);
+    open.value = isOpen ? [...others, section] : others;
+  };
   return {
     query,
-    search,
-    isOpen: (section) => open.has(section),
-    toggle,
-    showWrong: () => {
-      if (!wrong) return;
-      search("");
-      toggle(wrong[0], true);
-      setTimeout(() => focusBox(wrong[1]), 60);
+    search: (text) => (query.value = text),
+    // Found, a section is open, and folding it there is not remembered.
+    isOpen: (section) => Boolean(query.value.trim()) || open.value.includes(section),
+    toggle: (section, isOpen) => {
+      if (!query.value.trim()) toggle(section, isOpen);
+    },
+    openWrong: () => {
+      const wrong = firstWrong(store);
+      if (!wrong) return null;
+      query.value = "";
+      toggle(String(wrong[0]), true);
+      return wrong[1];
     },
   };
 };

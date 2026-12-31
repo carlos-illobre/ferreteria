@@ -18,27 +18,28 @@ export interface SummaryPiece {
 
 type Texts = Record<ParamId, string>;
 
+// Understood without having seen the screen; the section's name goes before.
 const labels: Record<string, string> = {
   pcts: "Ganancia",
   round: "Redondeo",
-  manualTh: "Precio manual",
-  step: "Paso",
-  paperDays: "Papel hasta",
-  offlineHours: "Sin internet",
-  days: "Se mide en",
-  countDiff: "Conteo avisa desde",
-  priceDiff: "Factura avisa desde",
+  manualTh: "Aviso de precio manual",
+  step: "Se vende de a",
+  paperDays: "Ventas en papel hasta",
+  offlineHours: "Sin internet hasta",
+  days: "Se mira lo vendido en",
+  countDiff: "Al contar, avisa una diferencia de",
+  priceDiff: "Diferencia en factura",
   late: "Pedido atrasado a los",
-  aiMax: "Tope de IA",
+  aiMax: "Tope mensual de IA",
   costUp: "Suba de costo",
-  belowCost: "Bajo el costo",
-  badRows: "Sin leer",
-  symbolic: "Simbólico",
-  errorYears: "Errores",
-  diagramVersions: "Se guardan",
+  belowCost: "Venta bajo el costo",
+  badRows: "Filas sin leer",
+  symbolic: "Precio simbólico debajo de",
+  errorYears: "Errores revisados",
+  diagramVersions: "De cada diagrama se guardan",
 };
 
-export const listed = (names: string[]): string =>
+const listed = (names: string[]): string =>
   names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} y ${names.at(-1)}`;
 
 const one = (word: string): string => ({ días: "día", años: "año", versiones: "versión" })[word] ?? word;
@@ -54,16 +55,16 @@ const withUnit = (cell: ParamCell, text: string): string => {
 // Only the methods that change the price, each with its sign said in words.
 const surcharges = (cells: ParamCell[], texts: Texts): { label: string; value: string } => {
   const own = cells.filter((cell) => readParamValue(cell, texts[cell.id]) !== 0);
-  if (!own.length) return { label: "Medios de pago", value: "sin recargo" };
+  if (!own.length) return { label: "", value: "Sin recargos" };
   const said = own.map((cell) => `${cell.name} ${withUnit(cell, texts[cell.id])}`);
-  const isAll = own.every((cell) => (readParamValue(cell, texts[cell.id]) ?? 0) > 0);
-  return { label: isAll ? "Recargo" : "Recargo o descuento", value: listed(said) };
+  const hasDiscount = own.some((cell) => texts[cell.id].trim().startsWith("-"));
+  return { label: hasDiscount ? "Recargo o descuento" : "Recargo", value: listed(said) };
 };
 
 const saidOf = (block: ParamBlock, texts: Texts): { label: string; value: string } => {
   const cells = cellsOf(block);
   const id = blockIdOf(block);
-  const label = labels[id] ?? "";
+  const label = String(labels[id]);
   if (id === "pay") return surcharges(cells, texts);
   if (id === "pcts") return { label, value: `${listed(cells.map((cell) => texts[cell.id] || "vacío"))} %` };
   return { label, value: listed(cells.map((cell) => withUnit(cell, texts[cell.id]))) };

@@ -13,8 +13,8 @@
     position: relative;
     display: flex;
     gap: var(--s3);
-    min-height: var(--h56);
-    padding: 8px var(--edge);
+    min-height: var(--h52);
+    padding: 6px var(--edge);
     border-radius: 0;
     font-family: var(--font);
     color: var(--ink);
@@ -49,17 +49,30 @@
     font-weight: 500;
     color: var(--text-2);
   }
+  /* The dot goes before each value, and the one that starts a line is cut off with the margin. */
   .pieces {
+    --dot: 15px;
     display: flex;
     flex-wrap: wrap;
+    margin-left: calc(-1 * var(--dot));
+    clip-path: inset(0 0 0 var(--dot));
   }
   .piece b {
     font-weight: 700;
     color: var(--ink);
   }
-  .piece:not(:last-child)::after {
+  .piece {
+    position: relative;
+    min-width: 0;
+    padding-left: var(--dot);
+    overflow-wrap: anywhere;
+  }
+  .piece::before {
     content: "·";
-    margin: 0 7px;
+    position: absolute;
+    left: 0;
+    width: var(--dot);
+    text-align: center;
     color: var(--text-3);
   }
   .isChanged b {
@@ -85,12 +98,6 @@
       --edge: 14px;
       /* Opened, clear of the title and the tabs above and of the bar that saves below. */
       scroll-margin-block: 206px 180px;
-    }
-    .pieces {
-      column-gap: 14px;
-    }
-    .piece.piece::after {
-      content: none;
     }
   }
 }

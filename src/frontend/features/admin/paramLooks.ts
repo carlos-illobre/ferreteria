@@ -33,6 +33,6 @@ export const otherWords: Record<string, string> = {
   symbolic: "precio cero lista importar",
   errorYears: "fallas historial borrar",
   cats: "gastos alquiler sueldos servicios impuestos",
-  diagramVersions: "historial copias diagrama",
+  diagramVersions: "historial diagrama",
   public: "correo mail email contacto privacidad consultas",
 };

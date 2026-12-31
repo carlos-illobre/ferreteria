@@ -14,6 +14,9 @@
   .control .box {
     width: 116px;
   }
+  .control .isLong {
+    width: 144px;
+  }
   .cell {
     display: flex;
     flex-direction: column;
@@ -116,7 +119,7 @@
       align-items: end;
       gap: 4px;
     }
-    .control .box {
+    .control .box:not(.isLong) {
       width: 112px;
     }
   }

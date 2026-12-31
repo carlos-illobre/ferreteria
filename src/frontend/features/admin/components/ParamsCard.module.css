@@ -23,6 +23,11 @@
   .list > * {
     flex: none;
   }
+  .places {
+    display: grid;
+    gap: var(--s2);
+    padding: var(--s2) var(--s5);
+  }
   .nothing {
     margin: auto;
     padding: var(--s8) var(--s5);
@@ -37,6 +42,9 @@
   @media (max-width: 899px) {
     .find {
       padding: 14px 14px var(--s2);
+    }
+    .places {
+      padding: var(--s2) 14px;
     }
     .clear {
       right: 22px;

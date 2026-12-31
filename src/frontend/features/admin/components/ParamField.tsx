@@ -46,8 +46,10 @@ const unitProps = (cell: ParamCell): { affix?: string; suffix?: string } => {
 const Box = ({ cell }: { cell: ParamCell }): JSX.Element => {
   const admin = useAdmin();
   const text = admin.typed.value[cell.id];
+  // «versiones» takes more than the number.
+  const isLong = (cell.unit?.length ?? 0) > 5;
   return (
-    <span class={styles.box}>
+    <span class={`${styles.box} ${isLong ? styles.isLong : ""}`}>
       <Input
         id={boxIds.param(cell.id)}
         value={text}

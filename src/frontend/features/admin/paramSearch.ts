@@ -28,6 +28,10 @@ const textOf = (group: ParamGroup, block: ParamBlock): string => {
   return [group.name, group.desc, ...own, ...names, otherWords[blockIdOf(block)]].join(" ");
 };
 
+// RF-CF-16: «Datos públicos», which has no parameters.
+export const isPublicDataFound = (query: string): boolean =>
+  isFound(`Datos públicos Se ven fuera de la aplicación ${otherWords["public"]}`, query);
+
 // The blocks of a section that match; all of them with nothing typed.
 export const foundBlocks = (group: ParamGroup, query: string): ParamBlock[] =>
   group.blocks.filter((block) => isFound(textOf(group, block), query));
