@@ -1,6 +1,7 @@
 // RF-TE-05: where each arrow takes the mark, by what is seen on the screen: ← and → along the line it is in, ↑ and ↓ to the
 // next line. Lines are taken in the order of the page, so every control has its way to it.
 import { search } from "./boxes";
+import { isInSight } from "./isInSight";
 import { home } from "./marks";
 import {
   type ArrowKey,
@@ -41,12 +42,6 @@ const inRow = (now: HTMLElement, key: ArrowKey): Next => {
   return isSideways(key) && at.isRow(own) ? neighbor(at.insideOf(own), now, key) : undefined;
 };
 
-// What a list has scrolled out of sight is not where it seems.
-const isInSight = (element: Element): boolean => {
-  const { left, right, top, bottom } = element.getBoundingClientRect();
-  const seen = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
-  return seen !== null && (element.contains(seen) || seen.contains(element));
-};
 const isHelp = (stop: Element): boolean => stop.matches("[data-help]");
 
 // ↓ passes over a line with nothing but its «?», and ↑ stops at it. In a line, at what is nearest.
