@@ -88,9 +88,9 @@ test("RF-EM-01: una foto recién sacada sale en la captura", async ({ page }) =>
     const context = canvas.getContext("2d") as OffscreenCanvasRenderingContext2D;
     context.drawImage(image, 0, 0);
     const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
-    // Red and blue high, green low.
+    // By its hue: the window that closes still darkens the screen, more in dark mode, which another test may have left on.
     const isMagenta = ([red = 0, green = 0, blue = 0]: Uint8ClampedArray): boolean =>
-      Math.min(red, blue, 270 - green) > 230;
+      Math.min(red, blue) - green > 120;
     let found = 0;
     for (let at = 0; at < data.length; at += 4) found += Number(isMagenta(data.subarray(at, at + 3)));
     return found;

@@ -33,6 +33,8 @@ test("RF-AN-02: marcar revisada con un comentario", async ({ page }) => {
   // RF-GE-14: off, it says why.
   await expect(side.getByRole("button", { name: "Marcar revisada" })).toBeDisabled();
   const why = page.getByRole("tooltip").getByText("Primero escribí un comentario.");
+  // The panel comes in with a movement, and a forced click waits for nothing: it would fall where the button was. Being over it waits.
+  await side.getByRole("button", { name: "Marcar revisada" }).hover();
   await side.getByRole("button", { name: "Marcar revisada" }).click({ force: true });
   await expect(why).toBeVisible();
   // With the keyboard too, once the pointer has left it.
