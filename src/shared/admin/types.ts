@@ -47,6 +47,8 @@ export interface ParamGroup {
 }
 
 export interface AuthorizedUser {
+  // RF-US-38: what «Qué puede hacer» asks by; only for whoever holds «Ver qué puede hacer cada persona».
+  id?: string;
   email: string;
   // «Hoy, 09:02», «Nunca entró».
   lastSeen: string;

@@ -56,6 +56,7 @@ const saveUserRoles = (store: Admin, email: string, roles: string[]): void => {
     const isFirst = !isRetry;
     isRetry = true;
     await changeEach(change);
+    store.roleSaves.value += 1;
     if (isFirst) showToast({ text: saved, isOk: true });
   };
   void saveOrRetry(save, { ...texts, revert: () => showRoles(store, email, change.saved) });

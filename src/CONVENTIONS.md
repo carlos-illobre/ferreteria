@@ -509,6 +509,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Rol / Permiso / Permisos que necesita | role / permission / `needs` |
 | Rol fijo / SuperAdministrador / Administrador | `fixedRole` (`FixedRole`) / `superAdmin` / `admin` |
 | Permiso exclusivo (solo del SuperAdministrador) | `exclusive` |
+| Qué puede hacer una persona, y qué rol se lo da | `userAccess` (`accessOf`, `GET /api/admin/userAccess`; event `userAccessChanged`) |
 | Catálogo de permisos | `permissionCatalog` (`buildCatalog`) |
 | Auditoría / Tipo de acción / Entrada / Destino / Resumen | `audit` / `auditType` (`auditTypeCatalog`) / `entry` / `target` / `auditSummary` |
 | Los permisos de quien entró / Puede hacerlo / Primera pantalla | `myPermissions` / `canDo` / `homeScreen` |

@@ -39,6 +39,14 @@ test.describe("layers", () => {
     await shot(page, "feedback-page");
   });
 
+  // RF-EM-03: discarding asks first.
+  test("discard", async ({ page }) => {
+    if (isPhone()) await openReport(page, "Cobré con Mercado Pago");
+    await page.getByRole("button", { name: "Descartar" }).click();
+    await page.getByRole("dialog", { name: "¿Descartar el reporte?" }).waitFor();
+    await shot(page, "feedback-discard");
+  });
+
   test("done", async ({ page }) => {
     test.skip(isPhone());
     await pickState(page, "Hechos");

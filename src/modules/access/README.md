@@ -46,6 +46,7 @@ shared/   plain TypeScript (valibot only): the screens may import it
   buildCatalog.ts   buildCatalog(declarations) → PermissionCatalog; throws on an unknown id in needs, a repeated id,
                     a cycle, an exclusive permission with needs or needed by another
   withNeeds.ts      withNeeds(catalog, ids) → the ids plus what they need, without ids the catalogue lacks
+  groupedPermissions.ts  groupedPermissions(catalog) → each group with its permissions whole, as the screens list them
   can.ts            can(permissions, id), canAny(permissions, ids)
   canDelegate.ts    canDelegate({ held, givers }, ids): whether someone holding `held` may put `ids` in a role (the
                     screens use it to say why not)
@@ -66,6 +67,8 @@ server/   kysely and hono; only the host's backend imports it
   createAllow.ts    createAllow({ setup, dbOf, userIdOf, isConfirmedOf }) → { allow, isAllowGuard, guardIds }
   confirmGate.ts    pendingOf, confirmNeeded, askedToConfirm: the permissions waiting for a confirmation
   permissionsOf.ts  permissionsOf(db, userId, setup) → Set of permissions
+  accessOf.ts       accessOf(db, userId, setup) → { roleIds, permissions: { id, roleIds }[] }: what a user can do and which of
+                    their roles gives each, to show it; by the same steps as permissionsOf
   currentActor.ts   currentActor(db, setup, actor): the actor as the open transaction reads them (what every write
                     checks with), and everything they hold, also what waits for a confirmation
   rolePermissions.ts   rolePermissions(db, setup, roleId) → what one role grants

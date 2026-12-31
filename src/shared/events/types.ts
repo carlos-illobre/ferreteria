@@ -9,6 +9,8 @@ export interface ServerEvents {
   // RF-US-24, ADR-0047 §4: this user's roles, or the permissions of one of them, changed; the screen asks for its
   // account again and redraws.
   permissionsChanged: Record<string, never>;
+  // RF-US-38: somebody's roles, or what one of them gives, or who may sign in, changed; «Qué puede hacer» asks again.
+  userAccessChanged: Record<string, never>;
   // ADR-0029 §3: product rows changed; a visible screen with a finder asks for what changed since its version.
   catalogChanged: { version: number };
   // RF-US-06, ADR-0030 §2: a code the user's phone read, for the screen open on their computer.

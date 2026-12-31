@@ -9,6 +9,7 @@ import { accessActions } from "./accessActions";
 import type { AdminStore } from "./AdminContext";
 import * as api from "./api";
 import { createAdmin } from "./createAdmin";
+import { createUserAccess } from "./createUserAccess";
 import { paramActions } from "./paramActions";
 import { shopHoursActions } from "./shopHoursActions";
 import { userRoleActions } from "./userRoleActions";
@@ -23,6 +24,7 @@ const loaded = async (): Promise<AdminStore> => {
     ...shopHoursActions(admin),
     ...accessActions(admin),
     ...userRoleActions(admin),
+    userAccess: createUserAccess(admin),
   };
 };
 const emails = (store: AdminStore): string[] => store.users.value.map(({ email }) => email);
@@ -43,6 +45,19 @@ describe("who may sign in", () => {
     lastToast()?.onUndo?.();
     expect(emails(store)).not.toContain("nuevo@example.com");
     expect(api.removeUser).toHaveBeenCalledWith("nuevo@example.com", expect.any(String));
+  });
+
+  it("RF-US-38: one just authorized can be looked at once the server gave its id; «Deshacer» still removes it", async () => {
+    const store = await loaded();
+    vi.mocked(api.addUser).mockResolvedValueOnce([
+      { email: "nuevo@example.com", lastSeen: "Nunca entró", id: "new-one" },
+    ]);
+    store.addUser("nuevo@example.com");
+    expect(store.users.value.at(-1)?.id).toBeUndefined();
+    await vi.waitFor(() => expect(store.users.value.at(-1)?.id).toBe("new-one"));
+    expect(store.users.value[1]?.id).toBe("mock-user-2");
+    lastToast()?.onUndo?.();
+    expect(emails(store)).not.toContain("nuevo@example.com");
   });
 
   it("RF-US-34: without an «@» it is a Gmail account; with one, what was written, even when it looks mistyped", async () => {

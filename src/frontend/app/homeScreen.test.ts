@@ -11,8 +11,13 @@ describe("homeScreen", () => {
     expect(homeScreen()).toBe("sell");
   });
 
-  it("RF-US-07: sin «Vender», la primera que puede abrir en el orden del menú", () => {
-    myPermissions.value = new Set(["reports.view", "invoices.manage"]);
+  it("RF-US-07: sin «Vender», Reportes si puede verlos, aunque abra otras antes en el menú", () => {
+    myPermissions.value = new Set(["lists.view", "sales.view", "invoices.manage", "reports.view"]);
+    expect(homeScreen()).toBe("reports");
+  });
+
+  it("RF-US-07: sin ninguna de las dos, la primera que puede abrir en el orden del menú", () => {
+    myPermissions.value = new Set(["expenses.manage", "invoices.manage"]);
     expect(homeScreen()).toBe("invoices");
     myPermissions.value = new Set(["feedback.manage"]);
     expect(homeScreen()).toBe("feedback");
