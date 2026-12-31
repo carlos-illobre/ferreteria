@@ -1,0 +1,1 @@
+import{Mr as e,Si as t}from"./index-d1GqGC_J.js";import{F as n,m as r}from"./logo-CkIBNyjy.js";var i={isNegative:`_isNegative_p4q08_2`},a=({value:a})=>t(a)?r(`span`,{class:i.isNegative,children:e(a)}):r(n,{children:e(a)});export{a as t};
