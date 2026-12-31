@@ -32,7 +32,7 @@ export const fewText = ({ attempts }: AiPeriod): string | null =>
 // What happened to the photos and to what was read of them, a line each.
 export const photoFacts = ({ photos, unread, retried, saved, corrected }: AiPeriod): string[] => [
   `Fotos sin leer: ${unread} de ${photos}`,
-  `Fotos que alguien tuvo que probar de nuevo: ${retried} de ${photos}`,
+  `Fotos probadas de nuevo a mano: ${retried} de ${photos}`,
   ...(saved === 0 ? [] : [`Lecturas corregidas a mano: ${corrected} de ${saved}`]),
 ];
 

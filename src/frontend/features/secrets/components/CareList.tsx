@@ -7,7 +7,7 @@ import styles from "./CareList.module.css";
 const cares: [IconName, string, string][] = [
   [
     "eye-off",
-    "Nunca se muestran",
+    "Nunca se muestran enteras",
     "Solo el día en que se cargaron y, de la que lee las fotos, sus últimos 4 caracteres.",
   ],
   [

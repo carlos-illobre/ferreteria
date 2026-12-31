@@ -36,7 +36,7 @@ it("RF-CF-29: what happened to the photos; of what was read, nothing until somet
   const some = { photos: 9, unread: 1, retried: 2 };
   expect(photoFacts(period(some))).toEqual([
     "Fotos sin leer: 1 de 9",
-    "Fotos que alguien tuvo que probar de nuevo: 2 de 9",
+    "Fotos probadas de nuevo a mano: 2 de 9",
   ]);
   expect(photoFacts(period({ ...some, saved: 8, corrected: 2 }))).toContain(
     "Lecturas corregidas a mano: 2 de 8",
