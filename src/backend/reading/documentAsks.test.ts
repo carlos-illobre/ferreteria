@@ -2,7 +2,7 @@
 import * as v from "valibot";
 import { expect, it } from "vitest";
 import type { DocumentKind } from "@shared/reading/types";
-import { documentAsks, type JsonSchema } from "./documentAsks";
+import { documentAsks, readingRules, type JsonSchema } from "./documentAsks";
 import { documentSchemas } from "./documentSchemas";
 import { inventedDocuments } from "./mocks/inventedDocuments";
 
@@ -57,4 +57,10 @@ it("RF-VE-05: the ways to pay offered are the ones the schema takes", () => {
     const page = { day: null, lines: [{ ...inventedDocuments.notebook.lines[0], paymentMethod }] };
     expect(v.is(documentSchemas.notebook, page)).toBe(true);
   }
+});
+
+it("RF-VE-05: amounts are read as they are written in Argentina, the point for thousands", () => {
+  const rules = readingRules("2026-12-16");
+  for (const said of ["«1.234,50» es 1234.5", "«1.500» es 1500", "«$1500.-» es 1500"])
+    expect(rules).toContain(said);
 });

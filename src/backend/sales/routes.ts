@@ -5,7 +5,9 @@ import { Hono } from "hono";
 import * as v from "valibot";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import { allow } from "@backend/app/access";
+import { accountCap } from "@backend/app/accountCap";
 import type { AppEnv } from "@backend/app/appEnv";
+import { photoReadings } from "@backend/reading/photoReadings";
 import { audit } from "@backend/app/audit";
 import { validBody } from "@modules/request-guard/server/validBody";
 import { isoDaySchema } from "@modules/es-ar/shared/isoDaySchema";
@@ -69,7 +71,9 @@ export const routes = new Hono<AppEnv>()
     audit("sales.cashReopened", { edits: ["cash_register", "cash_count"] }),
     async (c) => c.json(await reopenCash(c, await validBody(c, reopenCashSchema))),
   )
-  .post("/readNotebook", allow("sales.paper"), async (c) => c.json(await readNotebook(c)))
+  .post("/readNotebook", allow("sales.paper"), accountCap(photoReadings), async (c) =>
+    c.json(await readNotebook(c)),
+  )
   .post("/paper", allow("sales.paper"), audit("sales.paperSaved", { edits: ["sale"] }), async (c) =>
     c.json(await savePaperSales(c, await validBody(c, paperSalesSchema))),
   );

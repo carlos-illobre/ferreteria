@@ -2,7 +2,9 @@
 // marking one paid.
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
+import { accountCap } from "@backend/app/accountCap";
 import type { AppEnv } from "@backend/app/appEnv";
+import { photoReadings } from "@backend/reading/photoReadings";
 import { audit } from "@backend/app/audit";
 import { validBody } from "@modules/request-guard/server/validBody";
 import { addInvoiceSchema, markPaidSchema } from "@shared/invoices/schemas";
@@ -13,7 +15,9 @@ import { readInvoice } from "./readInvoice";
 
 export const routes = new Hono<AppEnv>()
   .get("/invoices", allow("invoices.manage"), async (c) => c.json(await invoicesData(c.var)))
-  .post("/read", allow("invoices.manage"), async (c) => c.json(await readInvoice(c)))
+  .post("/read", allow("invoices.manage"), accountCap(photoReadings), async (c) =>
+    c.json(await readInvoice(c)),
+  )
   .post(
     "/add",
     allow("invoices.manage"),

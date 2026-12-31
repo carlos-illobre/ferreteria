@@ -11,7 +11,7 @@ import { isNamed } from "@backend/app/isNamed";
 import { readParams } from "@backend/app/readParams";
 import type { Database } from "@backend/db/schema";
 import { readPhoto } from "@backend/reading/readPhoto";
-import { foldSearchText } from "@shared/catalog/foldSearchText";
+import { searchWords } from "@shared/catalog/searchWords";
 import { addDays } from "@modules/es-ar/shared/addDays";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { NotebookReading } from "@shared/sales/notebookReadingSchema";
@@ -22,9 +22,7 @@ type Db = Kysely<Database>;
 type ReadLine = NotebookReading["lines"][number];
 
 const productOf = async (db: Db, read: string | null): Promise<{ id: string; name: string } | null> => {
-  const words = foldSearchText(read ?? "")
-    .split(/\s+/)
-    .filter(Boolean);
+  const words = searchWords(read ?? "");
   if (!words.length) return null;
   const found = await words
     .reduce((query, word) => query.where("search_text", "like", `%${word}%`), db.selectFrom("product"))

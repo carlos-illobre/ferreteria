@@ -13,7 +13,9 @@ export interface AttemptMade {
   outcome: ReadingOutcome;
   isAutomatic: boolean;
   durationMs: number;
-  // Without one, nothing was told of tokens nor cost.
+  // What it cost; without an answer in time, the most it may have.
+  costUsdE6: number;
+  // Without one, nothing was told of tokens.
   answer: ReaderAnswer | null;
 }
 
@@ -21,11 +23,11 @@ const noTokens = { input: 0, output: 0 };
 
 export const recordAttempt = async (
   { db, clock }: Pick<StartContext, "db" | "clock">,
-  { use, kind, photoKey, outcome, isAutomatic, durationMs, answer }: AttemptMade,
+  { use, kind, photoKey, outcome, isAutomatic, durationMs, costUsdE6, answer }: AttemptMade,
 ): Promise<string> => {
   const now = clock();
   const id = newId(now);
-  const { tokens: { input, output } = noTokens, costUsdE6 } = answer ?? { costUsdE6: 0 };
+  const { input, output } = answer?.tokens ?? noTokens;
   await db
     .insertInto("ai_attempt")
     .values({

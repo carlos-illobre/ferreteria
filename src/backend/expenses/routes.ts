@@ -2,7 +2,9 @@
 // confirming a recurring one.
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
+import { accountCap } from "@backend/app/accountCap";
 import type { AppEnv } from "@backend/app/appEnv";
+import { photoReadings } from "@backend/reading/photoReadings";
 import { audit } from "@backend/app/audit";
 import { validBody } from "@modules/request-guard/server/validBody";
 import { readPhoto } from "@backend/reading/readPhoto";
@@ -13,7 +15,9 @@ import { expensesData } from "./expensesData";
 
 export const routes = new Hono<AppEnv>()
   .get("/expenses", allow("expenses.manage"), async (c) => c.json(await expensesData(c.var)))
-  .post("/read", allow("expenses.manage"), async (c) => c.json(await readPhoto(c, "receipt")))
+  .post("/read", allow("expenses.manage"), accountCap(photoReadings), async (c) =>
+    c.json(await readPhoto(c, "receipt")),
+  )
   .post("/add", allow("expenses.manage"), audit("expenses.added", { edits: ["fixed_cost"] }), async (c) =>
     c.json(await addCost(c, await validBody(c, addCostSchema))),
   )
