@@ -17,6 +17,9 @@
     align-items: center;
     gap: var(--s2);
   }
+  .row > * {
+    min-width: 0;
+  }
   @media (max-width: 899px) {
     .number {
       font-size: var(--t20);

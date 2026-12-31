@@ -58,6 +58,12 @@
   de muchas barras rotula una de cada cinco.
 - **[SI]** La versión normal de la computadora y la del celular no cambian en nada.
 
+## Poco lugar (computadora con zoom del navegador)
+- **[OK]** Con zoom de 110, 125 o 150 % en una pantalla de 1366 px no se corta ningún texto ni aparece una barra horizontal.
+- **[OK]** En una ventana de hasta 1200 px el menú arranca minimizado; con su botón queda abierto.
+- **[OK]** La tarjeta del costado se angosta y cada pantalla resigna lo que menos importa, igual que con «Letra grande»: una columna va
+  debajo del nombre en vez de cortarse. En una ventana baja, lo que no entra se corre hacia abajo y se avisa («Scroll»).
+
 ## Movimiento
 - **[SI]** Animaciones abundantes y fluidas (entradas escalonadas, números que cuentan, barras que crecen,
   realce al pasar el mouse). Las animaciones son muy importantes: no se limitan a `transform` y `opacity`;

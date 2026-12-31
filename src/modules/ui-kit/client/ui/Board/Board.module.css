@@ -344,4 +344,15 @@
       display: none;
     }
   }
+  @container tight (max-width: 66em) {
+    .board:has(> :nth-child(5)) > :not(.isFolded) .ic {
+      display: none;
+    }
+    .list {
+      padding-inline: 6px;
+    }
+    .card {
+      padding: 10px;
+    }
+  }
 }

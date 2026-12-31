@@ -1,8 +1,13 @@
 // RF-CF-28: what «Letra grande» promises, measured on the page: no text under the minimum, none cut or out of its box, and no
-// horizontal bar.
+// horizontal bar. The ordinary look, in a narrow window, promises the same but the minimum and the names that end in «…».
 import { expect, type Page } from "@playwright/test";
 
-const smallest = 16;
+interface Asked {
+  smallest: number;
+  mayShorten: boolean;
+}
+const large: Asked = { smallest: 16, mayShorten: false };
+const ordinary: Asked = { smallest: 0, mayShorten: true };
 
 // In the page: what is on it, and what holds text of its own.
 const watchTexts = (): void => {
@@ -29,10 +34,14 @@ const watchTexts = (): void => {
     const holder = (holderOf(one) ?? document.body).getBoundingClientRect();
     return text.left < holder.left - 2 || text.right > holder.right + 2;
   };
+  const isShortened = (one: Element): boolean => {
+    const { textOverflow, webkitLineClamp } = getComputedStyle(one);
+    return textOverflow === "ellipsis" || webkitLineClamp !== "none";
+  };
   const hasBar = (one: Element): boolean =>
     /auto|scroll/.test(getComputedStyle(one).overflowX) && one.scrollWidth > one.clientWidth + 1;
   const shown = (): Element[] => [...document.querySelectorAll("body *")].filter(isShown);
-  Object.assign(window, { texts: { shown, hasText, isCut, hasBar } });
+  Object.assign(window, { texts: { shown, hasText, isCut, isShortened, hasBar } });
 };
 
 type Test = (one: Element) => boolean;
@@ -40,13 +49,14 @@ interface Texts {
   shown: () => Element[];
   hasText: Test;
   isCut: Test;
+  isShortened: Test;
   hasBar: Test;
 }
 
-const unreadable = async (page: Page): Promise<string[]> => {
+const unreadable = async (page: Page, asked: Asked): Promise<string[]> => {
   await page.evaluate(watchTexts);
-  return page.evaluate((min) => {
-    const { shown, hasText, isCut, hasBar } = (window as unknown as { texts: Texts }).texts;
+  return page.evaluate(({ smallest, mayShorten }) => {
+    const { shown, hasText, isCut, isShortened, hasBar } = (window as unknown as { texts: Texts }).texts;
     const all = shown();
     const texts = all.filter(hasText);
     const said = (what: string, found: Element[]): string[] =>
@@ -54,17 +64,21 @@ const unreadable = async (page: Page): Promise<string[]> => {
     return [
       ...said(
         "chica",
-        texts.filter((one) => parseFloat(getComputedStyle(one).fontSize) < min),
+        texts.filter((one) => parseFloat(getComputedStyle(one).fontSize) < smallest),
       ),
-      ...said("cortada", texts.filter(isCut)),
+      ...said(
+        "cortada",
+        texts.filter((one) => isCut(one) && !(mayShorten && isShortened(one))),
+      ),
       ...said("barra horizontal", all.filter(hasBar)),
     ];
-  }, smallest);
+  }, asked);
 };
 
 // Asked again until the cards have come in.
-export const expectReadable = (page: Page): Promise<void> =>
-  expect.poll(() => unreadable(page), { timeout: 8000 }).toEqual([]);
+export const expectReadable = (page: Page, asked = large): Promise<void> =>
+  expect.poll(() => unreadable(page, asked), { timeout: 8000 }).toEqual([]);
+export const expectWhole = (page: Page): Promise<void> => expectReadable(page, ordinary);
 
 const readSizes = (page: Page): Promise<string[]> =>
   page.evaluate(() =>

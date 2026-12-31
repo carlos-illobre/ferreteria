@@ -2,6 +2,7 @@
 @layer components {
   .codes {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
   }
   .codes > * {
@@ -19,6 +20,7 @@
   .code {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: var(--s2);
     padding: 8px 10px;
     border-radius: var(--radius-sm);
