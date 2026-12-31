@@ -16,7 +16,7 @@ import type { PermissionId } from "@modules/access/shared/types";
 import type { ServerEvents } from "@shared/events/types";
 import { accessSetup } from "./access";
 import type { AppEnv } from "./appEnv";
-import { eventPermissions } from "./eventPermissions";
+import { permissionsOfEvent } from "./eventPermissions";
 import { recordFailure } from "./recordFailure";
 import { signin } from "./signin";
 
@@ -46,9 +46,14 @@ const send = async <K extends keyof ServerEvents>(
 ): Promise<void> => {
   const own = [...(channels.get(userId) ?? [])];
   const [first] = own;
-  const needed = eventPermissions[name];
-  const deliver = (): void => own.forEach((channel) => channel.write(eventText(name, data)));
-  if (!first || needed.length === 0) return deliver();
+  if (!first) return;
+  const needed = permissionsOfEvent(name, data);
+  // Written once for all of them: a photo is hundreds of KB (RF-GE-19).
+  const deliver = (): void => {
+    const text = eventText(name, data);
+    own.forEach((channel) => channel.write(text));
+  };
+  if (needed.length === 0) return deliver();
   await first.permissions().then((permissions) => {
     if (canAny(permissions, needed)) deliver();
   }, first.failed);

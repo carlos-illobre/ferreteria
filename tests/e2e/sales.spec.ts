@@ -49,10 +49,10 @@ test("RF-VE-13 RF-VE-09: abrir la caja con el cambio y cerrarla con lo contado",
 test("RF-VE-05 RF-GE-07: cargar las ventas en papel con la foto del cuaderno", async ({ page }) => {
   await signedIn(page, "/sales");
   await page.getByRole("button", { name: "Cargar ventas en papel" }).click();
-  const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Sacarle una foto al cuaderno" }).click();
-  await (await chooser).setFiles(photo);
-  const dialog = page.getByRole("dialog");
+  const camera = page.getByRole("dialog", { name: "Sacarle una foto al cuaderno" });
+  await camera.locator("input[type=file]").setInputFiles(photo);
+  const dialog = page.getByRole("dialog", { name: "Cargar ventas en papel" });
   await expect(dialog.getByText(/^Se leyeron/)).toBeVisible();
   // The disc is found in the list; the sandpaper is not, and its price was not read: that sale is taken out.
   await expect(dialog.getByRole("combobox", { name: "Buscá el producto" }).first()).toHaveValue(

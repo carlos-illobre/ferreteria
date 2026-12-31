@@ -21,9 +21,9 @@
   inventariados y el valor de su stock. (El total real de productos no se puede conocer.)
 - **RF-IN-11** `[OK]` Cada producto se muestra con su **foto** en todas las pantallas donde aparece
   (catálogo, venta, conteo, pedidos, recepción, ficha). La foto sale de la lista si la trae (RF-LP-11);
-  si no la trae, tocando la miniatura se abre la cámara para sacarla (en la laptop también se puede
-  elegir un archivo). Sacar una foto nueva reemplaza la anterior. Un producto sin foto muestra una
+  si no la trae, tocando la miniatura se abre la cámara para sacarla. Sacar una foto nueva reemplaza la anterior. Un producto sin foto muestra una
   cámara que invita a sacarla.
+  Cómo se saca, con la cámara de la laptop o con el celular: RF-GE-19.
   `[SI]` La foto **se borra** desde la ventana «La foto», con el mismo permiso que para sacarla. Pregunta antes, y
   después ofrece «Deshacer»: el producto vuelve a la cámara que invita a sacarla en todas las pantallas y dispositivos, y el archivo se
   va del servidor.

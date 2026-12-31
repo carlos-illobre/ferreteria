@@ -1,6 +1,7 @@
 // RF-TE-26: a key the person changes is never lost to the keys the server had before: neither an answer that arrives late,
 // nor coming back to the screen with the change still not saved.
 import { expect, type Page, test } from "@playwright/test";
+import { apiVersion } from "../../src/shared/api-version";
 import { signedIn } from "./signedIn";
 
 const PATH = "/api/settings/shortcuts";
@@ -22,7 +23,7 @@ test.afterEach(async ({ page }) => {
     data: { choices: [] },
     headers: {
       "Idempotency-Key": crypto.randomUUID(),
-      "X-Api-Version": "1",
+      "X-Api-Version": String(apiVersion),
       Origin: String(test.info().project.use.baseURL),
     },
   });

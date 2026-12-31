@@ -1,5 +1,7 @@
 // What the server tells a user's open screens through GET /api/events (ADR-0030): event name → data. A
 // feature that sends an event adds its line here.
+import type { PhotoAskId } from "../phonePhoto/types";
+
 export interface ServerEvents {
   // «Celular conectado» on the computer (ADR-0030 §3): the user's phone has the channel open; on the phone, the
   // computer it works for (RF-US-06).
@@ -17,10 +19,12 @@ export interface ServerEvents {
   scan: { code: string };
   // RF-US-06, ADR-0030 §2: the computer asks the user's phone to open its camera for it, or to close it.
   phoneScan: { isOpen: boolean };
-  // CU-13, ADR-0030 §2: the computer asks the user's phone to open its camera for the delivery note, or to close it.
-  askPhoto: { isOpen: boolean };
-  // CU-13, ADR-0030 §2: the photo of a delivery note the user's phone took for the computer (WebP, base64).
-  deliveryPhoto: { photo: string };
+  // RF-GE-19, RF-US-04, ADR-0030 §2: the computer asks the user's phone to open its camera for a photo, or ends that ask.
+  // productName: whose photo, only of a product.
+  photoAsk: PhotoAskId & { isOpen: boolean; productName: string | null };
+  // RF-GE-19, RF-US-04, ADR-0030 §2: the photo the phone took for that ask (WebP, base64), or null: its camera was
+  // closed without one.
+  phonePhoto: PhotoAskId & { photo: string | null };
   // CU-20 RF-CF-12: a copy or a restore test ended; «Copias de seguridad» asks for its state again.
   backupChanged: Record<string, never>;
   // RF-RS-67: the employee's phone read the QR this person shows, or was linked.

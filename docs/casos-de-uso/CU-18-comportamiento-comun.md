@@ -2,7 +2,7 @@
 
 **Objetivo:** que un error, un corte o una versión nueva nunca hagan perder lo cargado.
 **Actores:** cualquier usuario.
-**Requisitos:** RF-GE-01 a RF-GE-11.
+**Requisitos:** RF-GE-01 a RF-GE-11, RF-GE-19.
 **Dependencias:** ninguna dura; CU-01 (blanda: sesión).
 **Entrega para otros CU:** los estados de error, el aviso de versión nueva, el aviso de la cámara que no se
 puede usar y las reglas de lectura de fotos que usan CU-10, CU-13 y CU-15.

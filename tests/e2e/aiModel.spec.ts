@@ -18,9 +18,9 @@ const warning = /Con la cuenta gratis, Google recibe las fotos y puede usarlas p
 const photographNotebook = async (page: Page): Promise<void> => {
   await page.goto("/sales");
   await page.getByRole("button", { name: "Cargar ventas en papel" }).first().click();
-  const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Sacarle una foto al cuaderno" }).click();
-  await (await chooser).setFiles(photo);
+  const camera = page.getByRole("dialog", { name: "Sacarle una foto al cuaderno" });
+  await camera.locator("input[type=file]").setInputFiles(photo);
 };
 
 const loadKey = async (page: Page, provider: string, key: string): Promise<void> => {

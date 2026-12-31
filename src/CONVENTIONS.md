@@ -462,7 +462,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Oferta (de la lista) | `Offer` |
 | Recepción / Remito | receiving / deliveryNote |
 | Lo que el pedido todavía espera / Lo que entra al stock | `awaitedLines` / `enteringLines` |
-| Foto del remito desde el celular | `askPhonePhoto` (events `askPhoto`, `deliveryPhoto`) / `PhotoForComputer` (on the phone) |
+| Sacar una foto (en todas las pantallas) / con el celular, para la compu / de qué es | `PhotoWindow`, `LazyDocumentPhoto` / `askPhonePhoto` (events `photoAsk`, `phonePhoto`), `PhotoForComputer` (on the phone) / `PhotoPurpose`, `photoKinds` |
 | Nombre leído de una foto (proveedor, cliente) | `isNamed` / `supplierNamed` |
 | Factura de proveedor | supplierInvoice |
 | Caja / Apertura / Cierre / Volver a abrir la caja | cashRegister / `openCash` / cashClose (`closeCash`) / `reopenCash` |
@@ -498,7 +498,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Código QR para entrar en la compu | computerCode (`computerCodes`, in memory) |
 | Celular vinculado / Conectado | linkedPhone (`useLinkedPhone`, `LinkedPhoneLayer`) / presence |
 | Escanear con el celular para la compu | `askPhoneScan` (event `phoneScan`) / `ScanForComputer` (on the phone) |
-| Conectar el celular (desde «Escanear») / Quitar el código | `phoneConnect`, `ConnectPhone` / `removeBarcode` |
+| Conectar el celular (desde «Escanear» o una foto) / Quitar el código | `phoneConnect`, `ConnectPhone` / `removeBarcode` |
 | Catálogo en el dispositivo | deviceCatalog (`domain/DeviceCatalog`) |
 | Versión del catálogo / «El catálogo cambió» | catalogVersion / `catalogChanged` |
 | Identificador de la base (del catálogo en el dispositivo) | `databaseId` (tabla `database_id`, `renewDatabaseId`) |

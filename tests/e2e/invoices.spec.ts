@@ -22,6 +22,7 @@ test("RF-CO-04: fotografiar una factura, guardarla para pagar y marcarla pagada"
         ),
     );
   await camera.getByRole("button", { name: "Sacar la foto" }).click();
+  await camera.getByRole("button", { name: "Usar esta foto" }).click();
 
   const review = page.getByRole("dialog", { name: "Revisá la factura" });
   await expect(review.getByRole("textbox", { name: "Número" })).toHaveValue(number);

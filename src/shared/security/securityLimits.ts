@@ -111,6 +111,9 @@ export const securityLimits = {
   roles: 100,
   // RF-US-26: roles one person may have.
   rolesPerPerson: 50,
+  // RF-GE-19, RNF-30: photos one account may pass from its phone to its computer in an hour (one every 12 seconds): nothing is
+  // saved, but each one is up to photoBytes in the server's memory.
+  phonePhotosPerAccountHour: 300,
   // RF-AN-07, ADR-0052 §5: reports of screen errors one account may send in an hour; past it they are not kept and the
   // account opens «Demasiados reportes de errores desde una cuenta».
   screenErrorsPerAccountHour: 20,

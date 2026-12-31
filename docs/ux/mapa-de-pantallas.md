@@ -452,7 +452,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-PN-01 a RF-PN-12, RF-PN-16 a RF-PN-18 | P-24 | Lista, visor y editor de diagramas; versiones, bajar y traer; en el celular, con gestos |
 | RF-PN-13 | P-16 | Números de los diagramas en los parámetros |
 | RF-PN-14, RF-PN-15, RF-PN-19 a RF-PN-21 | Sin pantalla | Registro, copias, revisión del XML en el servidor y módulo aparte |
-| RF-US-04, RF-US-06 | P-02, P-04, P-06, P-07, P-09 | Escanear con la cámara o el celular conectado; foto del remito con el celular |
+| RF-US-04, RF-US-06 | P-02, P-04, P-06, P-07, P-09 | Escanear con la cámara o el celular conectado; toda foto, también con el celular (RF-GE-19) |
 | RF-US-05 | Sin pantalla | Sesión de la compu hasta cerrar Chrome (como mucho 7 días) |
 | RF-US-07 | P-01 → P-04 | Al entrar se abre Vender |
 | RF-US-08 | P-01 | El ingreso no ofrece manual |
@@ -489,7 +489,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-IN-08, RF-IN-12 | P-03, P-06 | «Dar de baja unidades», con «Otro» escrito |
 | RF-IN-09 | P-07 | Renglón «2 cajas = 200 un. al stock» (presentación «caja x 100») |
 | RF-IN-10 | P-06, P-14 | Avance del inventario |
-| RF-IN-11 | Todas las listas de productos | Foto o cámara para sacarla |
+| RF-IN-11 | Todas las listas de productos | Foto o cámara para sacarla; en la computadora, también con el celular conectado |
 | RF-IN-13 | P-06 | «Sugeridos para contar» |
 | RF-IN-14 | P-02 | Filtros «Sin contar» y «Sin stock» |
 | RF-CO-01, RF-CO-05, RF-CO-06 | P-08, P-09 | Pedidos con fecha esperada, descuento precargado y estados (con «Cancelado») |

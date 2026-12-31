@@ -523,6 +523,10 @@
 - **[OK]** En la computadora, «Escanear» abre la cámara de la computadora y ofrece **«Escanear con el celular»** (el
   conectado): la computadora espera lo que lea. Sin ninguno conectado ofrece **«Conectar el celular»**: dice «No hay
   ningún celular conectado», muestra el QR con sus dos pasos y, cuando el celular entra, sigue sola con él (RF-US-06).
+- **[SI]** En la computadora, toda foto se saca en la misma ventana (RF-GE-19), que ofrece lo mismo al pie, con **«Usar el celular»** (o
+  «Conectar el celular») y «Usar la computadora» para volver (botón suave: el fuerte es «Usar esta foto»). La foto del celular aparece entera donde estaba la cámara, con el mismo
+  botón redondo para sacar otra. «Elegir un archivo» está siempre. En el celular, la cámara dice de qué es la foto y, si es
+  de un producto, su nombre como subtítulo.
 - **[SI]** **El ícono del código de barras se ve como un botón:** con borde y fondo; en el celular, 44 px de alto.
 - **[OK]** Cada renglón de Vender y de Productos tiene un botón de **solo ícono** (código de barras) debajo de la foto del
   producto. Con código, borde continuo y el globo «Ver el código»; sin código, borde punteado como la cámara de la foto

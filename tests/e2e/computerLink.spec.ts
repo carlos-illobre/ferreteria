@@ -3,6 +3,7 @@
 // on Ingreso or on another screen. The fingerprint alone says who it is; of an account no longer authorized, or on a phone
 // that has none, nobody goes in. The published version always: publishedVersion.spec.ts.
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { apiVersion } from "../../src/shared/api-version";
 import { e2eLeavingEmail, e2eLeavingPhoneToken, e2eNow, e2eToken } from "./e2eSession";
 import { phoneContext } from "./phoneContext";
 import { addFingerprintReader, nextCode, phoneWithFingerprint } from "./phoneFingerprint";
@@ -93,7 +94,11 @@ const takeAway = async (browser: Browser, email: string): Promise<void> => {
   const { baseURL } = test.info().project.use;
   const page = await (await browser.newContext({ baseURL: String(baseURL) })).newPage();
   await signedIn(page, "/users", e2eToken);
-  const headers = { "Idempotency-Key": crypto.randomUUID(), "X-Api-Version": "1", Origin: String(baseURL) };
+  const headers = {
+    "Idempotency-Key": crypto.randomUUID(),
+    "X-Api-Version": String(apiVersion),
+    Origin: String(baseURL),
+  };
   const response = await page.request.post("/api/admin/removeUser", { data: { email }, headers });
   expect(response.status()).toBe(200);
   await page.context().close();

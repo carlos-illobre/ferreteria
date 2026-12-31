@@ -16,6 +16,7 @@ export interface CostFormProps {
 const Receipt = ({ state }: { state: CostFormState }): JSX.Element => (
   <Field label="Comprobante" isOptional>
     <ReceiptUpload
+      photoOf="receipt"
       onRead={(file) => readReceipt(file).then(state.fill)}
       onRemove={state.removeReceipt}
       onManual={() => document.getElementById("cost-name")?.focus()}

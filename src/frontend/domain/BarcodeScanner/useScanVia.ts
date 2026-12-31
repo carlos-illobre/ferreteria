@@ -14,6 +14,8 @@ export interface ScanChoice {
   // Whether a phone can read for this device: the linked one, or one to connect.
   hasOther: boolean;
   isCut: boolean;
+  // They chose the phone, connected now or not.
+  isPhoneChosen: boolean;
   toOther: () => void;
   toPhone: () => void;
 }
@@ -39,6 +41,7 @@ export const useScanVia = (isPhone: boolean): ScanChoice => {
     phoneOwner,
     hasOther: !isPhone && !isCut && canUsePhone(phoneOwner),
     isCut,
+    isPhoneChosen: chosen === "phone",
     // «connect» stays until its owner is done with the phone (phoneConnect), though it is linked before.
     toOther: () => setVia(isOwnCamera(via) ? phoneVia(phoneOwner) : "computer"),
     toPhone: () => setVia("phone"),
