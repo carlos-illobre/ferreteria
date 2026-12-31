@@ -7,10 +7,11 @@ sus pantallas son las ampliaciones «Secretos desde Administración» y «Todo n
 **Dependencias:** CU-01 (blanda: se puede desarrollar con un usuario simulado).
 
 ## Flujo — Administración
-1. El usuario abre Administración, pestaña **Parámetros**, y ve todos en una sola pantalla, en una sección por módulo, con
-   su valor y, si es otro, el inicial.
+1. El usuario abre Administración, pestaña **Parámetros**, y ve una sección plegada por módulo, cada una con lo que
+   valen hoy sus parámetros. Escribe en el buscador lo que quiere cambiar («recargo», «redondeo») o abre la sección; adentro está
+   cada valor y, si es otro, el inicial.
 2. Modifica uno o varios y toca «Guardar cambios»; el sistema valida cada rango y los aplica a todos los usuarios. Con
-   uno inválido no guarda ninguno: dice cuál es y en qué sección, y lleva a él (RF-GE-14).
+   uno inválido no guarda ninguno: dice cuál es y en qué sección, la abre y lleva a él (RF-GE-14).
    Lo que se escribe mientras se guarda queda, para guardarlo después. Si una parte no se pudo guardar, lo demás queda
    guardado y el aviso dice solo qué falta; «Reintentar» manda lo que se quiso guardar, no lo que se escribió después, y
    «Descartar» u otro «Guardar cambios» quitan ese aviso,

@@ -101,8 +101,8 @@ calendario.
 - **RF-TE-44** `[SI]` **Al abrir una pantalla, el cursor está en su caja principal,** listo para escribir: el buscador, o la
   caja de lo que se viene a hacer. Vale también al volver a la pantalla; en una ventana, es su primera caja (RF-TE-10).
   - **La tienen** Vender, Planilla, Productos, Historial, Inventario, Pedido (en borrador), Recepción (a mano), Clientes,
-    Recibos, Empleados, Usuarios («Correo») y Atajos de teclado.
-  - **Las demás no tienen:** sus cajas cambian algo que ya está guardado (los parámetros, el nombre de un rol) o son de
+    Recibos, Empleados, Parámetros (su buscador), Usuarios («Correo») y Atajos de teclado.
+  - **Las demás no tienen:** sus cajas cambian algo que ya está guardado (el nombre de un rol) o son de
     un paso posterior (el comentario de una anomalía), y ahí se escribiría sin querer. El cursor no está en ninguna y las
     flechas andan enseguida.
   - Si los datos tardan y la persona ya apretó una tecla, hizo clic o escribe en otra caja, el cursor no se mueve. En el

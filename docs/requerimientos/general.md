@@ -76,7 +76,7 @@ costos fijos (RF-RE-03).
   para revisarlo (RF-AN-03). Las
   fotos de los ejemplos solo las ve quien tiene «Parámetros»; nunca salen
   del servidor salvo hacia un modelo que se compara. Al elegir el modelo quedan guardadas, sin sumarse otras, hasta que
-  quien las ve las borra.
+  quien las ve las borra con «Borrar las fotos de ejemplo», que pregunta antes.
 - **RF-GE-11** `[OK]` **Modelo elegido sin su clave** (RNF-31): si falta la clave, o se la borra, las fotos no se leen y
   todo sigue como sin IA: la foto a la vista junto al formulario, con el mismo aviso de RF-GE-10. No se guarda ningún
   ejemplo ni se paga nada. A quien carga el dato no le cambia nada saber que falta una clave; lo dice «Claves de servicios».

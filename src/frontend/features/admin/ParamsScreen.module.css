@@ -9,6 +9,15 @@
   }
   .system {
     flex: none;
+    border-radius: var(--radius-card);
+  }
+  /* The search of the parameters brought here. */
+  .system:focus {
+    outline: none;
+  }
+  .system:focus > * {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
   }
   /* Without the parameters, what there is keeps a width that reads well. */
   .alone {
@@ -29,10 +38,17 @@
   .main > :last-child {
     flex: 1 1 auto;
   }
-  /* One over the other, each with its own scroll. */
-  @media (max-width: 1240px) {
+  /* No room for two (a narrow window with the menu open): one over the other, each with its own scroll. */
+  @container tight (max-width: 44em) {
     .columns.columns {
       grid-template: minmax(0, 3fr) minmax(0, 2fr) / minmax(0, 1fr);
+      min-height: 640px;
+    }
+  }
+  /* Clear of the title and the tabs over it. */
+  @media (max-width: 899px) {
+    .system {
+      scroll-margin-block: 210px 180px;
     }
   }
 }

@@ -1,6 +1,7 @@
 // RF-GE-13: leaving a screen of Administración with unsaved changes asks once, whichever way out; «Volver» keeps what was
 // written, and «Descartar» goes where the person was going.
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { pressSection } from "./paramSections";
 import { signedIn } from "./signedIn";
 
 const question = (page: Page): Locator => page.getByRole("dialog", { name: "¿Descartar los cambios?" });
@@ -13,6 +14,7 @@ const answer = (page: Page, name: "Volver" | "Descartar"): Promise<void> =>
 const write = async (page: Page): Promise<void> => {
   await signedIn(page, "/roles");
   await tab(page, "Parámetros");
+  await pressSection(page, "Precios");
   await field(page).fill("351");
 };
 
@@ -42,6 +44,7 @@ test("RF-GE-13: por otra pestaña", async ({ page }) => {
 test("RF-GE-13: por el menú y por un enlace de la pantalla", async ({ page }) => {
   await write(page);
   const menu = page.getByRole("navigation", { name: "Menú" });
+  await pressSection(page, "Datos públicos");
   await page.getByRole("button", { name: "Claves de servicios", exact: true }).click();
   await answer(page, "Volver");
   await staysThenGoes(page, () => menu.getByRole("button", { name: "Clientes" }).click(), /\/customers$/);

@@ -1,17 +1,10 @@
 /* One value of Parámetros: a row with its box on the right, or its name over the box, in a set. */
 @layer components {
-  .alone,
-  .cell {
-    border-radius: var(--radius);
-    transition: background var(--time) var(--ease);
-  }
-  /* Its colour, once changed, goes past the text on both sides, which stays in line with the section's. */
   .alone.alone {
-    margin: 0 calc(-1 * var(--s3));
-    padding: 8px var(--s3);
-  }
-  .alone + .alone.alone {
-    margin-top: calc(-1 * var(--s3));
+    padding: 10px var(--s4);
+    border-radius: var(--radius);
+    background: var(--sunken);
+    transition: background var(--time) var(--ease);
   }
   .control {
     display: flex;
@@ -19,15 +12,31 @@
     gap: var(--s3);
   }
   .control .box {
-    width: 150px;
+    width: 116px;
+  }
+  .control .isLong {
+    width: 144px;
   }
   .cell {
     display: flex;
     flex-direction: column;
     gap: 6px;
     min-width: 0;
-    margin: calc(-1 * var(--s2));
-    padding: var(--s2);
+  }
+  .isLine {
+    flex-flow: row wrap;
+    align-items: center;
+    align-content: start;
+    justify-content: end;
+  }
+  .isLine > .pay {
+    margin-right: auto;
+  }
+  .cell > .box {
+    max-width: 116px;
+  }
+  .isLine .box {
+    width: 88px;
   }
   .name {
     font-weight: 600;
@@ -37,7 +46,7 @@
   /* The field of ui-kit/client/ui Input, as wide as its place. */
   .group {
     width: 100%;
-    height: var(--h42);
+    height: var(--h38);
   }
   .group input {
     flex: 1;
@@ -62,7 +71,7 @@
   /* Without a unit it has no group around: the same size and type as the others. */
   .box > input {
     width: 100%;
-    height: var(--h42);
+    height: var(--h38);
     text-align: right;
     font: 600 var(--t16) var(--font-display);
   }
@@ -88,10 +97,19 @@
   .cell .back {
     align-self: start;
   }
-  .isChanged {
+  .alone.isChanged {
     background: var(--action-soft);
   }
+  .cell.isChanged .name {
+    color: var(--action-text);
+  }
+  .cell.isChanged .group {
+    border-color: var(--action-strong);
+  }
   @media (max-width: 899px) {
+    .alone.alone {
+      padding: 10px var(--s3);
+    }
     .box input {
       scroll-margin-block: 170px 240px;
     }
@@ -101,8 +119,8 @@
       align-items: end;
       gap: 4px;
     }
-    .control .box {
-      width: 140px;
+    .control .box:not(.isLong) {
+      width: 112px;
     }
   }
 }

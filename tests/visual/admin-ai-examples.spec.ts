@@ -14,4 +14,7 @@ test("photos for the AI test, open", async ({ page }) => {
   await page.getByText("Remito 1", { exact: true }).click();
   await page.getByText("R 0001-00004521").waitFor();
   await shot(page, "admin-ai-examples-open");
+  await page.getByRole("button", { name: "Borrar las fotos de ejemplo" }).click();
+  await page.getByRole("dialog", { name: "¿Borrar las fotos de ejemplo?" }).waitFor();
+  await shot(page, "admin-ai-examples-delete");
 });

@@ -38,7 +38,7 @@ export interface Admin extends PublicDataSignals {
   // ADR-0047 §9: the notices by permission the server sent this person (RF-US-21).
   notices: PermissionNotice[];
   // RF-GE-10 ADR-0052 §2: the photos for the AI test by kind; empty while there are none or without «Parámetros del sistema».
-  aiExamples: ExampleGroup[];
+  aiExamples: Signal<ExampleGroup[]>;
   // Typed, valid and different from the value in use: what «Guardar cambios» saves.
   changed: ReadonlySignal<ParamCell[]>;
   invalid: ReadonlySignal<ParamCell[]>;
@@ -102,7 +102,7 @@ const partsOf = (data: AdminParts): Pick<Admin, "categories" | "users" | "roles"
 // ADR-0047 §9 RF-GE-10: the notices, and the photos for the AI test.
 const shownOf = (data: AdminParts): Pick<Admin, "notices" | "aiExamples"> => ({
   notices: data.notices ?? [],
-  aiExamples: data.aiExamples ?? [],
+  aiExamples: signal(data.aiExamples ?? []),
 });
 
 // CU-02: every parameter with its value and its initial one; changes wait for «Guardar cambios».

@@ -9,7 +9,7 @@ const keeping = async (page: Page): Promise<void> =>
   page.getByRole("heading", { name: "Actividad", exact: true }).scrollIntoViewIfNeeded();
 
 test("activity kept, lowering", async ({ page }) => {
-  await open(page, "/admin", { ready: "Porcentajes de ganancia" });
+  await open(page, "/admin", { ready: "Copias de seguridad" });
   await keeping(page);
   await page.getByRole("button", { name: "Actualizar", exact: true }).click();
   await page.getByLabel("Se guarda", { exact: true }).fill("3");
@@ -19,14 +19,14 @@ test("activity kept, lowering", async ({ page }) => {
 });
 
 test("activity kept, lowered", async ({ page }) => {
-  await open(page, "/admin?audit=lowered", { ready: "Porcentajes de ganancia" });
+  await open(page, "/admin?audit=lowered", { ready: "Copias de seguridad" });
   await keeping(page);
   await shot(page, "admin-activity-lowered");
 });
 
 // S4 UI-6, UI-7: someone changed the numbers since the card was shown: nothing is saved and it says so.
 test("activity kept, changed meanwhile", async ({ page }) => {
-  await open(page, "/admin?audit=stale", { ready: "Porcentajes de ganancia" });
+  await open(page, "/admin?audit=stale", { ready: "Copias de seguridad" });
   await keeping(page);
   await page.getByRole("button", { name: "Actualizar", exact: true }).click();
   await page.getByLabel("Se guarda", { exact: true }).fill("8");
