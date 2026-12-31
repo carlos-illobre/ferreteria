@@ -5,7 +5,7 @@ import { open, type Mode } from "./open";
 import { shot } from "./shot";
 
 const openSecrets = (page: Page, query = "", mode: Mode = "light"): Promise<void> =>
-  open(page, `/secrets${query}`, { mode, ready: "Cómo se cuidan" });
+  open(page, `/secrets${query}`, { mode, ready: "Las claves" });
 
 for (const mode of ["light", "dark"] as const) {
   test(`default, ${mode}`, async ({ page }) => {
