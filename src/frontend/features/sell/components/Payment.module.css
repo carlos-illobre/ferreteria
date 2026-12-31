@@ -139,4 +139,23 @@
       padding: 10px 12px;
     }
   }
+  /* Large text: the icon gives its room to the name and the amount, which goes to a second row before going over the name. */
+  @container screen (max-width: 66em) {
+    .pick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 10px;
+    }
+    .pick .tile {
+      display: none;
+    }
+    .pick .nm {
+      flex: 1 0 0;
+      min-width: min-content;
+    }
+    .pick .amt {
+      margin-left: auto;
+      line-height: var(--l24);
+    }
+  }
 }
