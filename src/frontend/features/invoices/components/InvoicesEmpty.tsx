@@ -4,13 +4,18 @@ import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Empty, Table } from "@modules/ui-kit/client/ui/index";
 import { useInvoices } from "../useInvoices";
 
-// Nothing paid yet, or nothing to pay, in the table's card.
+// Nothing paid yet, or nothing to pay, in the table's card; its badge takes the photo of a new one.
 export const InvoicesEmpty = (): JSX.Element => {
+  const invoices = useInvoices();
   const empty =
-    useInvoices().filter.value === "paid" ? (
+    invoices.filter.value === "paid" ? (
       <Empty icon="receipt-text" title="Todavía no se pagó ninguna" />
     ) : (
-      <Empty icon="circle-check" title="No hay facturas para pagar">
+      <Empty
+        icon="camera"
+        title="No hay facturas para pagar"
+        action={{ label: "Fotografiar una factura", onClick: () => (invoices.isAdding.value = true) }}
+      >
         <div class={text.quiet}>Sacale una foto a cada factura que llegue.</div>
       </Empty>
     );

@@ -17,7 +17,7 @@ export const paramCatalog = {
   pay1: { initial: 0 },
   pay2: { initial: 0 },
   pay3: { initial: 0 },
-  pay4: { initial: 10 },
+  pay4: { initial: 0 },
   pay5: { initial: 0 },
   // RF-VE-07: the sale step of the metre, the kilo and the litre.
   step0: { initial: 0.5, min: 0 },

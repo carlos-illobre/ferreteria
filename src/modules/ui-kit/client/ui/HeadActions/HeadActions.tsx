@@ -20,6 +20,8 @@ export interface HeadAction {
   isMain?: boolean;
   // What people enter the screen for: the main button's look, while no other on the screen has it.
   isStrong?: boolean;
+  // It cancels or deletes something: the soft red button, so it is not taken for a text.
+  isDanger?: boolean;
   // Its data-shortcut.
   shortcut?: string;
   onClick: (event: MouseEvent) => void;
@@ -41,6 +43,7 @@ export interface HeadActionsProps {
 // The quiet ones say they may go in a list of «more» (ui-kit README, «Usable with the keyboard»).
 const looks = {
   plain: { variant: "plain", size: "sm", class: styles.more, "data-more": true },
+  danger: { variant: "danger", size: "sm", "data-more": true },
   phone: { variant: "soft", size: "sm", class: styles.phone },
   main: { variant: "soft", size: "md" },
   strong: { variant: "primary", size: "md" },
@@ -78,7 +81,7 @@ const ViewsAlone = ({
 const PhoneActions = ({ actions, view }: HeadActionsProps): JSX.Element => (
   <Fill name="head-more">
     {actions.map((action, index) => (
-      <ActionButton key={index} action={action} look="phone" />
+      <ActionButton key={index} action={action} look={action.isDanger ? "danger" : "phone"} />
     ))}
     {view && <ViewSwitch value={view.view} onChange={view.setView} class={styles.inMore} />}
   </Fill>
@@ -117,7 +120,7 @@ const DesktopActions = (props: HeadActionsProps): JSX.Element => (
       {props.actions
         .filter((action) => !action.isMain)
         .map((action, index) => (
-          <ActionButton key={index} action={action} look="plain" />
+          <ActionButton key={index} action={action} look={action.isDanger ? "danger" : "plain"} />
         ))}
       {hasHelp(props) && <MoreHelp {...props} />}
     </Fill>

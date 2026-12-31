@@ -8,7 +8,7 @@ describe("readParams", () => {
   it.each([
     ["round", 10_000_000],
     ["step1", 1000],
-    ["pay4", 100_000],
+    ["pay4", 0],
     ["belowCost", 0],
   ] as const)("RF-CF-04: unchanged, %s is its initial value in ten-thousandths (%i)", async (id, valueE4) => {
     const { db } = await testApp();

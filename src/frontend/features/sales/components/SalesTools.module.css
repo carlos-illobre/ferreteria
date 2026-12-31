@@ -1,0 +1,26 @@
+/* Over the list: its filters and, at the end, the button of the paper sales, framed in the brand's colour. */
+@layer components {
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+  }
+  .tools > :first-child {
+    flex: 1;
+    min-width: 0;
+  }
+  .paper {
+    flex: none;
+    border: 1.5px solid var(--brand);
+    background: var(--brand-soft);
+  }
+  /* Two lines before the filters are cut. */
+  @container tight (max-width: 54em) {
+    .tools {
+      flex-wrap: wrap;
+    }
+    .paper {
+      margin-left: auto;
+    }
+  }
+}

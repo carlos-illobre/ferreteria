@@ -57,6 +57,7 @@ describe("charging a sale", () => {
 
   it("RF-PR-11, RF-PR-06: the payment's surcharge applies to the sum, then it is rounded up once", async () => {
     const app = await seededApp();
+    await app.request("/api/admin/params", postJson({ values: { pay4: 10 } }));
     await charge(app, sale([line(ids.wrench)], { paymentMethod: "credit" }));
     // 17 097,48 × 1,10 = 18 807,23 → 19 000.
     expect(await sales(app)).toEqual([
