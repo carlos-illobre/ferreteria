@@ -35,7 +35,10 @@ describe("a photo read", () => {
     const response = await app.read(webpPhoto(1), { kind: "invoice", key: "foto-1" });
     expect(await response.json()).toMatchObject({ document: inventedDocuments.invoice, spend: "ok" });
     const [{ url, key, body }] = google.asked as [AiAsked];
-    expect([url, key]).toEqual(["/v1beta/models/gemini-3.5-flash-lite:generateContent", aiKeyMadeUp]);
+    expect([url, key]).toEqual([
+      "/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse",
+      aiKeyMadeUp,
+    ]);
     expect(JSON.stringify(body)).not.toContain(aiKeyMadeUp);
     const data = Buffer.from(webpPhoto(1)).toString("base64");
     expect(body).toMatchObject({

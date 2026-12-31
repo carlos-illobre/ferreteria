@@ -45,7 +45,10 @@ const sentIn = (name: string): { path: string; hasKey: boolean }[] => {
   const source = ts.createSourceFile(name, readFileSync(new URL(name, root), "utf8"), ts.ScriptTarget.Latest);
   const found: { path: string; hasKey: boolean }[] = [];
   const visit = (node: ts.Node): void => {
-    if (ts.isCallExpression(node) && /^http\.(post|upload|postUnkept)$/.test(node.expression.getText(source)))
+    if (
+      ts.isCallExpression(node) &&
+      /^http\.(post|upload|uploadSeen|postUnkept)$/.test(node.expression.getText(source))
+    )
       found.push({
         path: node.arguments[0]?.getText(source).replace(/["`]/g, "") ?? "",
         hasKey: node.arguments.length > 2,

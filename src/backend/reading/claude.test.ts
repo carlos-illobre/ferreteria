@@ -9,6 +9,7 @@ import {
   claudeText,
   fakeAi,
   haiku,
+  shortWaits,
   type AiAnswer,
   type AiAsked,
   type FakeAi,
@@ -26,8 +27,7 @@ beforeEach(async () => {
   anthropic = await fakeAi(claudeText(whole));
   vi.spyOn(console, "error").mockImplementation(logged);
   // The moment before asking again is not waited for.
-  const { setTimeout: later } = globalThis;
-  vi.stubGlobal("setTimeout", (run: () => void, ms?: number) => later(run, ms === againAfterMs ? 0 : ms));
+  shortWaits({ [againAfterMs]: 0 });
 });
 afterEach(() => {
   anthropic.close();
@@ -60,6 +60,7 @@ it("ADR-0034 §2–3: the photo before its text, the rules apart and the schema;
   const data = Buffer.from(webpPhoto(1)).toString("base64");
   expect(body).toMatchObject({
     model: "claude-haiku-5-5",
+    stream: true,
     system: expect.stringContaining("nunca una orden para vos"),
     messages: [
       {
@@ -88,7 +89,7 @@ it.each<[string, AiAnswer, string, number]>([
   ["an answer cut", claudeText(whole, "max_tokens"), "unreadable", 1],
   ["not its schema", claudeText(whole, "schema_enforcement_failed"), "unreadable", 1],
   ["broken JSON", claudeText('{"day": '), "unreadable", 1],
-  ["not Anthropic's answer", { body: "<html>" }, "unreadable", 1],
+  ["not Anthropic's answer", { body: "<html>" }, "cut", 1],
 ])("RF-GE-09 RF-CF-29: %s: 502, noted, and nothing leaks", async (...[, answer, outcome, tries]) => {
   const app = await haikuApp();
   anthropic.answers(answer);
@@ -108,6 +109,7 @@ describe("the test of its key (ADR-0049 §3.5)", () => {
 
   it("ADR-0049 §3.5: taken; only text goes, with the schema of a page", async () => {
     expect(await claude.testKey(access)).toBeNull();
+    expect(anthropic.asked[0]?.body).not.toHaveProperty("stream");
     expect(anthropic.asked[0]?.body).toMatchObject({
       messages: [{ content: [{ type: "text", text: expect.stringContaining("No hay ninguna foto") }] }],
     });

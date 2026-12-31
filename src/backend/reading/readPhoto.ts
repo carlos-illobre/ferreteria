@@ -2,7 +2,8 @@
 // photo calls. The abandoned photos go first. With no model chosen nothing is read nor paid: the photo waits to be an
 // example, without a document; chosen without its key, it is not even kept. What may pass the month's cap is not read (409);
 // otherwise the photo (the body, WebP) is kept until the reading is confirmed or discarded, and every paid reading is
-// recorded. A retry with the same Idempotency-Key gets the first answer without paying again.
+// recorded. A retry with the same Idempotency-Key gets the first answer without paying again. To whoever asked to see it live
+// (ADR-0034 §9) it tells each stage and each line, as `shown` gives it, and the answer is the same.
 import type { Context } from "hono";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import { idempotencyKeyHeader } from "@modules/request-guard/shared/protocol";
@@ -13,6 +14,7 @@ import { newId } from "@backend/app/newId";
 import { saveFile } from "@backend/app/saveFile";
 import type { AiSpend, DocumentKind, PhotoReading } from "@shared/reading/types";
 import { deleteAbandoned } from "./deleteAbandoned";
+import type { LiveReading } from "./documentPreview";
 import type { DocumentOf } from "./documentSchemas";
 import { holdSpend } from "./holdSpend";
 import { monthSpend } from "./monthSpend";
@@ -51,9 +53,23 @@ const spendOnceRead = async (c: Context<AppEnv>): Promise<Exclude<AiSpend, "notC
   return spend === "notChosen" ? "ok" : spend;
 };
 
+interface PhotoAsked<K extends DocumentKind> {
+  kind: K;
+  shown?: LiveReading<K>["shown"];
+}
+
+// The photo is here, whole.
+const liveOf = <K extends DocumentKind>(
+  { env: { tell } }: Context<AppEnv>,
+  shown: LiveReading<K>["shown"],
+): LiveReading<K> | undefined => {
+  tell?.({ stage: "received" });
+  return tell && { tell, shown };
+};
+
 const readHeld = async <K extends DocumentKind>(
   c: Context<AppEnv>,
-  kind: K,
+  { kind, shown }: PhotoAsked<K>,
   use: ReaderInUse,
 ): Promise<PhotoReading<DocumentOf<K>>> => {
   const { db, filesDir } = c.var;
@@ -62,7 +78,7 @@ const readHeld = async <K extends DocumentKind>(
     const image = new Uint8Array(await c.req.arrayBuffer());
     // The request layer lets no action in without it.
     const photoKey = c.req.header(idempotencyKeyHeader) as string;
-    const read = await readDocument(c.var, { use, kind, image, photoKey });
+    const read = await readDocument(c.var, { use, kind, image, photoKey, live: liveOf(c, shown) });
     const { id: readingId, document, isCharged } = read;
     if (isCharged) await record(c, { kind, hash, bytes: image.byteLength, read });
     if (document instanceof ApiError) throw document;
@@ -75,22 +91,23 @@ const readHeld = async <K extends DocumentKind>(
 
 const readWith = async <K extends DocumentKind>(
   c: Context<AppEnv>,
-  kind: K,
+  asked: PhotoAsked<K>,
   use: ReaderInUse,
 ): Promise<PhotoReading<DocumentOf<K>>> => {
   const letGo = await holdSpend(c.var, use);
   if (!letGo) throw new ApiError(409, "ai_cap_reached", "This month's AI spending cap is used up.");
-  return readHeld(c, kind, use).finally(letGo);
+  return readHeld(c, asked, use).finally(letGo);
 };
 
 export const readPhoto = async <K extends DocumentKind>(
   c: Context<AppEnv>,
   kind: K,
+  shown?: LiveReading<K>["shown"],
 ): Promise<PhotoReading<DocumentOf<K>>> => {
   const { db, filesDir, clock } = c.var;
   await deleteAbandoned(db, filesDir, clock());
   const use = await readerInUse(c.var);
-  if (typeof use !== "string") return readWith(c, kind, use);
+  if (typeof use !== "string") return readWith(c, { kind, shown }, use);
   const readingId = use === "notChosen" ? await waitForExample(c, kind) : newId(clock());
   return { readingId, document: null, spend: "notChosen" };
 };

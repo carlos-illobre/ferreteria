@@ -93,6 +93,7 @@ const texts: Readonly<Record<string, string>> = {
   ai_cap_reached: "Se llegó al tope de gasto de la lectura de fotos.",
   invalid_ask: "No se sabía para qué era la foto.",
   reading_failed: "La foto no se pudo leer.",
+  reading_incomplete: "La lectura de la foto se cortó a la mitad.",
   reading_timeout: "La lectura de la foto tardó demasiado.",
   file_not_found: "El archivo ya no estaba.",
   file_type_not_accepted: "Ese tipo de archivo no se acepta.",

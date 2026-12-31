@@ -48,7 +48,7 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
      para comparar modelos más adelante. Las borra quien las ve. No se suben al repositorio. Con la lectura encendida no se
      suman ejemplos.
 2. **Integración:** `src/backend/reading/`, un adaptador por proveedor con `fetch`, sin SDK (`gemini.ts`, `claude.ts`); todos
-   cumplen lo mismo (`AiAdapter`: leer una foto y probar una clave) y reciben el mismo pedido. Un modelo nuevo del mismo proveedor es una entrada del catálogo; un proveedor nuevo, su
+   cumplen lo mismo (`AiAdapter`: leer una foto, que llega a medida que se escribe (§9), y probar una clave) y reciben el mismo pedido. Un modelo nuevo del mismo proveedor es una entrada del catálogo; un proveedor nuevo, su
    entrada, su clave y su adaptador en `aiAdapters.ts`. Google se llama por `generateContent` con
    [respuesta estructurada](https://aistudio.google.com/docs/structured-output?generate-content=true), no por la API de
    Interactions, que guarda lo mandado salvo que se le pida que no; Anthropic, por la
@@ -67,10 +67,14 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
    de barras, después por parecido del texto normalizado entre los productos de ese proveedor. Lo dudoso
    va a Anomalías: el renglón sin producto (producto provisorio), el precio distinto del pedido y la lectura
    que el usuario corrigió. **Nunca entra stock sin la confirmación del usuario.**
-5. **Pedido síncrono** con hasta 30 s de espera y clave de idempotencia: el reintento recibe la misma
+5. **Pedido síncrono** con clave de idempotencia: el reintento recibe la misma
    lectura sin pagarla dos veces. Si falla, la pantalla ofrece «Reintentar» y «Cargar a mano» (RF-GE-09).
+   - **Esperas** (`readingWaits.ts`): **30 s** hasta la primera señal del proveedor; **35 s** entre dos señales, porque Anthropic
+     manda una de vida («ping») cada 30 s como mucho y pide esperar más que eso; **90 s** en total, lo que tardan los 8.192
+     tokens de salida a unos 100 por segundo. Una lectura que nadie ve en vivo (§9) espera 30 s en total: con solo «Leyendo…»
+     en la pantalla, más parece colgada.
    - **Un solo reintento automático:** si el servicio dice que está saturado (503; 529 en Anthropic; 429 de Google sin decir que
-     sea el límite de la cuenta) en los primeros 15 s, el servidor prueba una vez más a los 2 s. Muchos cortes duran un momento y la persona
+     sea el límite de la cuenta) en los primeros 15 s y antes de escribir nada, el servidor prueba una vez más a los 2 s. Muchos cortes duran un momento y la persona
      ya está esperando. El primer corte **se cuenta igual**.
 6. **Tope de gasto** (RNF-23): cada lectura guarda su costo (ADR-0024), los tokens que informa el proveedor por el precio
    pago del día, siempre: la aplicación no sabe si la cuenta es gratis, así que el gasto es una estimación, como si fuera paga, y el tope rige igual. Lo ya
@@ -79,7 +83,8 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
    - **Reserva:** antes de pedir se aparta lo máximo que puede costar esa lectura (8.000 tokens de entrada, una estimación por
      arriba, y los 8.192 de salida que se piden como máximo, por el precio del modelo) y solo se pide si entra en lo que
      queda, contando lo apartado por las otras en curso. Con la respuesta se anota el costo que informa el proveedor y la
-     reserva se suelta; si no contesta en 30 s queda anotado lo máximo, porque puede cobrarlo igual.
+     reserva se suelta. Si la respuesta se corta a la mitad se anota lo que el proveedor había informado y, si no informó, lo
+     máximo; si la corta el servidor por la espera, lo máximo: puede cobrarlo igual.
    - Las reservas están solo en memoria y no entran en el gasto ni en el aviso del 80 %: un reinicio no deja ninguna. Lo que se
      pierde: el costo de una lectura que el reinicio cortó no queda anotado.
    - El rechazo por el tope no queda guardado con la clave de la foto: si se sube el tope, «Reintentar» la lee.
@@ -100,13 +105,30 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
      ellas, con la cuenta gratis y con la paga (RF-US-13).
 8. **Disponibilidad** (RF-CF-29): cada intento deja una fila en `ai_attempt`, también los que fallan: cuándo, proveedor, modelo,
    tipo de documento, cuánto tardó, cómo terminó (leída; servicio saturado; límite de la cuenta; sin respuesta en 30 s;
-   respuesta que no sirve; otra falla), si lo repitió el servidor, tokens, costo y qué hizo la persona con lo leído. Un
+   cortada a la mitad; respuesta que no sirve; otra falla), si lo repitió el servidor, tokens, costo y qué hizo la persona con lo leído. Un
    identificador al azar une los intentos de una misma foto. Nunca la foto, su nombre ni lo que dice.
    - La columna `plan` ya no dice nada: cada fila nueva lleva `paid`. No se borra, para no sacar una columna en horario del
      local y poder volver a la versión anterior (ADR-0021 §3).
    - Se guardan **un año** (alcanza para comparar un modelo con el anterior y la misma época) y se borran con las tareas del
      día (ADR-0037). Van en las copias.
    - Los cortes del servicio no son anomalías: se ven ahí. Una falla que nadie espera (la clave dejó de servir) sí.
+9. **La lectura en vivo:** cada renglón se ve apenas la IA termina de escribirlo. Es una **vista previa**: la verdad sigue siendo la
+   respuesta final, con la misma forma y la misma validación.
+   - **Del proveedor al servidor:** `streamGenerateContent?alt=sse` en Google y `stream: true` en Anthropic, con el mismo
+     esquema. `listReader.ts` lee el JSON a medio escribir y entrega cada elemento de la lista del documento (`documentLists.ts`: remito y
+     cuaderno; factura y comprobante no tienen lista) recién cuando está completo, y solo si cumple su esquema: nunca medio
+     número ni medio nombre.
+   - **Del servidor a la pantalla:** en la **respuesta del mismo pedido** (`liveAnswer`, ADR-0054 §8), si el cliente la pide con
+     `Accept: text/event-stream`: foto recibida; mirándola; cada elemento con cuántos van; y al final la respuesta de siempre,
+     con su estado. Quien no la pide (una pantalla abierta de antes) recibe solo esa, igual que hoy.
+   - No por el canal de eventos (ADR-0030): va a todos los dispositivos de la persona, se cierra con la pantalla
+     oculta y habría que unir a mano cada aviso con su pedido. En la respuesta valen solos la sesión, el control de origen y la clave de
+     idempotencia, y si un proxy la retiene, llega todo junto al final y funciona igual.
+   - **Proxy:** Caddy pasa `text/event-stream` sin retenerlo, y `no-transform` evita que lo comprima (probado con `site.caddy`):
+     no hay que tocar el sitio. No hay otro proxy delante. El service worker no toca `/api`.
+   - **Si se corta el proveedor a la mitad:** 502 `reading_incomplete`: lo mostrado no es todo. **Si se va la pantalla:** el servidor
+     termina, y «Reintentar» recibe esa lectura; si todavía sigue, la pantalla la espera en vez de fallar (`liveReading.ts`).
+   - El avance de la subida es real (bytes que salieron); de la lectura no se inventa ningún porcentaje: se dice cuántos van.
 
 ## Justificación
 - **Seguridad:** la clave nunca sale del servidor; un papel no puede dar órdenes; nada entra al stock sin confirmar.

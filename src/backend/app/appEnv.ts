@@ -7,6 +7,7 @@ import type { Kysely } from "kysely";
 import type { PermissionId } from "@modules/access/shared/types";
 import type { AuditReason } from "@modules/audit/shared/types";
 import type { RequestGuardEnv } from "@modules/request-guard/server/bodyLimit";
+import type { LiveBindings } from "@modules/request-guard/server/liveAnswer";
 import type { SignedInSession } from "@modules/signin/server/signinSetup";
 import type { Database } from "@backend/db/schema";
 import type { Clock } from "./clock";
@@ -14,7 +15,8 @@ import type { Clock } from "./clock";
 export type Peer = { via: "socket" } | { via: "tcp"; address: string | undefined };
 
 export interface AppEnv {
-  Bindings: { peer?: Peer };
+  // tell: whoever asked sees the answer being made (request-guard's liveAnswer).
+  Bindings: { peer?: Peer } & LiveBindings;
   // With the request-guard module's (ADR-0054 §2): the body this request may still send (ADR-0043 §5), 100 KB
   // unless saveFile raises it.
   Variables: RequestGuardEnv["Variables"] & {

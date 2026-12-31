@@ -71,8 +71,10 @@ grupo. «Ya está» = campo en Administración hoy.
 |---|---|---|---|---|---|
 | Tope de gasto mensual en IA (RNF-23) | `paramCatalog.ts:40` | US$ 10 | negocio: plata del local; el máximo frena una sesión robada | 0 – 100 US$ | Ya está, en «Compras» (sin máximo) |
 | Parte del tope en que el recuadro de la foto avisa (RF-GE-08) | `src/backend/reading/monthSpend.ts:23` (y el texto de `paramGroups.ts:85`) | 80 % | negocio | 50 – 95 % | Nuevo |
-| Segundos que espera la lectura de una foto (RF-GE-09) | `src/backend/reading/readDocument.ts:11` (y el texto del error, :30) | 30 s | negocio: espera del empleado contra un proveedor lento | 10 – 120 s | Nuevo |
-| Espera antes del único reintento automático de una lectura saturada, y hasta cuándo se hace (ADR-0034 §5) | `src/backend/reading/readDocument.ts` | 2 s; en los primeros 15 s | técnico: dentro de los 30 s de espera | — | No |
+| Segundos que espera la lectura de una foto (RF-GE-09, ADR-0034 §5): la primera señal, o todo si no se ve en vivo; entre dos señales; todo, en vivo | `src/backend/reading/readingWaits.ts` | 30 s; 35 s; 90 s | negocio: espera del empleado contra un proveedor lento; los 35 s, técnico (el proveedor avisa cada 30 s) | 10 – 120 s | Nuevo |
+| Esperas para pedir otra vez una lectura que todavía sigue (ADR-0034 §9) | `src/frontend/domain/ReceiptUpload/liveReading.ts` | 5, 10, 25 y 55 s | técnico: cada una sube la foto de nuevo | — | No |
+| Lo máximo que se lee de la respuesta en vivo del proveedor (RNF-30) | `src/backend/reading/sseData.ts` y `documentPreview.ts` | 8 MiB; 20.000 letras por elemento | técnico: formato | — | No |
+| Espera antes del único reintento automático de una lectura saturada, y hasta cuándo se hace (ADR-0034 §5) | `src/backend/reading/readDocument.ts` | 2 s; en los primeros 15 s | técnico: dentro de la espera de la primera señal | — | No |
 | Lo máximo que se aparta del tope por una lectura en curso (ADR-0034 §6) | `src/backend/reading/readerInUse.ts` (`mostTokens`) y `aiAdapter.ts` (`maxOutputTokens`) | 8000 tokens de entrada y 8192 de salida | técnico: con menos, el tope se puede pasar | — | No |
 | Lo máximo que se conserva de lo leído (ADR-0034 §3, RNF-30) | `src/shared/reading/readingLimits.ts` | 200 renglones; 60 a 500 letras | técnico: formato | — | No |
 | Palabras con que se busca un producto leído (RNF-30) | `src/shared/catalog/searchWords.ts` | 20 | técnico: cada una es una condición de la consulta | — | No |

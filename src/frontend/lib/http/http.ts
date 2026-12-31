@@ -6,6 +6,8 @@ import { firstTries } from "./firstTries";
 import { HttpError, type HttpErrorKind } from "./HttpError";
 import { httpMetrics } from "./httpMetrics";
 import { httpSettings } from "./httpSettings";
+import { isDown } from "./isDown";
+import type { SeenFile, Send } from "./send";
 import {
   accountHeader,
   apiVersionHeader,
@@ -24,15 +26,12 @@ interface Sent {
   mayConfirm?: boolean;
   // Its answer is a file, not JSON.
   isFile?: boolean;
+  // Instead of fetch.
+  send?: Send | undefined;
 }
 
 // RNF-20: a screen's data (GET) and a save (POST), from asking to the answer.
 const timeNames = { GET: "time.screenOpen", POST: "time.save" } as const;
-
-// The proxy in front of the server could not reach it: the server is down for the device. The server's own words (JSON) say
-// that another service failed (the AI that reads the photos, GitHub): the server is there.
-const isDown = ({ status, headers }: Response): boolean =>
-  status >= 502 && status <= 504 && !headers.get("Content-Type")?.includes("json");
 
 const kindOf = (status: number, method: Sent["method"]): HttpErrorKind => {
   if (status === 401) return "sessionExpired";
@@ -88,11 +87,14 @@ const contentOf = (response: Response, { isFile }: Sent): Promise<unknown> =>
     throw new HttpError({ kind: "offline", status: 0, code: null, message: String(error) });
   });
 
+// fetch is looked up each time: a test puts its own.
+const sendOf = ({ send }: Sent): Send => send ?? fetch;
+
 const request = async <T>(path: string, sent: Sent): Promise<T> => {
   const { method, headers, body = null, keepalive } = sent;
   const started = performance.now();
   const isUnsent = globalThis.navigator?.onLine === false;
-  const response = await fetch(path, {
+  const response = await sendOf(sent)(path, {
     method,
     body,
     keepalive: Boolean(keepalive),
@@ -199,5 +201,8 @@ export const http = {
   },
   // A file (an image already shrunk by lib/image, a sheet), as the raw body with its own type (ADR-0026).
   upload: <T>(path: string, file: Blob, key: string = crypto.randomUUID()): Promise<T> =>
-    sentOnce<T>(path, { method: "POST", body: file, headers: { "Content-Type": file.type } }, key),
+    http.uploadSeen<T>(path, { file }, key),
+  // The same, sent by send (sendLive), so the screen sees how it goes.
+  uploadSeen: <T>(path: string, { file, send }: SeenFile, key: string): Promise<T> =>
+    sentOnce<T>(path, { method: "POST", body: file, headers: { "Content-Type": file.type }, send }, key),
 };

@@ -2,8 +2,8 @@
 // answer off the schema; and «Reintentar» never pays twice for the same photo.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { storedFailures } from "@backend/app/failuresFixtures";
-import { readingTimeoutMs } from "./readDocument";
 import { reader } from "./reader";
+import { readingWaits } from "./readingWaits";
 import { testReading, webpPhoto } from "./testReading";
 
 afterEach(() => {
@@ -49,14 +49,6 @@ describe("readDocument", () => {
 
   it("RF-GE-09: a reading with no answer in 30 s is given up (504) and keeps no photo", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    const timeouts: number[] = [];
-    // AbortSignal.timeout runs on Node's own timer: the same, on the faked one.
-    vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
-      timeouts.push(ms);
-      const controller = new AbortController();
-      setTimeout(() => controller.abort(), ms);
-      return controller.signal;
-    });
     let started = (): void => undefined;
     const isReading = new Promise<void>((resolve) => (started = resolve));
     vi.spyOn(reader, "read").mockImplementation(() => {
@@ -66,7 +58,7 @@ describe("readDocument", () => {
     const app = await testReading();
     const answer = app.read(webpPhoto(1));
     await isReading;
-    await vi.advanceTimersByTimeAsync(readingTimeoutMs - 1);
+    await vi.advanceTimersByTimeAsync(readingWaits.firstPieceMs - 1);
     expect(app.files()).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(1);
     const response = await answer;
@@ -74,7 +66,6 @@ describe("readDocument", () => {
       504,
       "reading_timeout",
     ]);
-    expect(timeouts).toEqual([30_000]);
     expect(await storedFailures(app)).toEqual([]);
     expect(app.files()).toEqual([]);
     // RNF-23: it may be charged all the same.

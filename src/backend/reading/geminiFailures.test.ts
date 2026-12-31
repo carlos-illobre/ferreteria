@@ -11,10 +11,12 @@ import {
   aiKeyMadeUp,
   googleRefusal,
   googleText,
+  shortWaits,
   type FakeAi,
   type AiAnswer,
 } from "./aiFixtures";
 import { againAfterMs, againWithinMs } from "./readDocument";
+import { readingWaits } from "./readingWaits";
 import { testReading, webpPhoto, type ReadingApp } from "./testReading";
 
 const whole = JSON.stringify(inventedDocuments.invoice);
@@ -27,8 +29,7 @@ beforeEach(async () => {
   logged = [];
   vi.spyOn(console, "error").mockImplementation((...said) => void logged.push(...said));
   // The moment before asking again is not waited for.
-  const { setTimeout: later } = globalThis;
-  vi.stubGlobal("setTimeout", (run: () => void, ms?: number) => later(run, ms === againAfterMs ? 0 : ms));
+  shortWaits({ [againAfterMs]: 0 });
 });
 afterEach(() => {
   google.close();
@@ -71,7 +72,7 @@ const dayQuota = {
   ],
 };
 const blockedHalfway = {
-  body: { candidates: [{ finishReason: "SAFETY" }], usageMetadata: { promptTokenCount: 9 } },
+  events: [{ candidates: [{ finishReason: "SAFETY" }], usageMetadata: { promptTokenCount: 9 } }],
 };
 
 it.each<[string, AiAnswer, string, number]>([
@@ -84,10 +85,10 @@ it.each<[string, AiAnswer, string, number]>([
   ["500", googleRefusal(500), "error", 1],
   ["broken JSON", googleText('{"supplier": "Prov'), "unreadable", 1],
   ["an answer cut", googleText(whole, "MAX_TOKENS"), "unreadable", 1],
-  ["blocked content", { body: { promptFeedback: { blockReason: "SAFETY" } } }, "unreadable", 1],
+  ["blocked content", { events: [{ promptFeedback: { blockReason: "SAFETY" } }] }, "unreadable", 1],
   ["blocked halfway", blockedHalfway, "unreadable", 1],
-  ["no text", { body: { candidates: [{ finishReason: "STOP" }] } }, "unreadable", 1],
-  ["not Google's answer", { body: "<html>" }, "unreadable", 1],
+  ["no text", { events: [{ candidates: [{ finishReason: "STOP" }] }] }, "unreadable", 1],
+  ["not Google's answer", { body: "<html>" }, "cut", 1],
 ])(
   "RF-GE-09 RF-CF-29: %s: 502, no photo kept, noted, and nothing leaks",
   async (...[, answer, outcome, tries]) => {
@@ -129,13 +130,8 @@ it("ADR-0034 §5: saturated after half of the wait, the person decides", async (
 it("RF-GE-09: no answer in time is 504, noted, and no error of Anomalías", async () => {
   const app = await freeApp();
   google.answers({ isSilent: true });
-  const timeouts = vi.spyOn(AbortSignal, "timeout").mockImplementation(() => {
-    const wait = new AbortController();
-    setTimeout(() => wait.abort(), 50);
-    return wait.signal;
-  });
+  shortWaits({ [readingWaits.firstPieceMs]: 50 });
   expect((await readInvoice(app)).status).toBe(504);
-  expect(timeouts).toHaveBeenCalledWith(30_000);
   expect([await outcomes(app), await storedFailures(app)]).toEqual([[["timeout", 0]], []]);
 });
 
