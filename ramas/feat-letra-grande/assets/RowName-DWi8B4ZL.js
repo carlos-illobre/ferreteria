@@ -1,0 +1,1 @@
+import{Mi as e}from"./index-C1CvUKCD.js";import{m as t}from"./logo-CQ40aH2F.js";var n={name:`_name_1dn7s_3`},r=({children:r,class:i=``})=>t(`button`,{type:`button`,class:`${e.row} ${n.name} ${i}`,"data-mark-main":!0,children:r});export{r as t};
