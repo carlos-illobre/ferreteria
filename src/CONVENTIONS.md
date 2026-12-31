@@ -141,7 +141,7 @@ params ≤ 3 (use one props object) · no `any` · no non-null `!` · explicit r
 - What else a screen changes in that mode goes in its own module, under `@container screen (max-width: 66em)` (little room: a window
   1366 px wide) or `(min-width: 1px)` (any): `.screen` is a container only in the mode, so the ordinary look and the phone never change.
   Outside the screen (menu, windows): `html[data-text="large"]` inside `@media (min-width: 900px)`.
-- `tests/e2e/largeText.spec.ts` opens the screens in the mode and measures that nothing is small, cut or with a horizontal bar.
+- `tests/e2e/largeTextScreens.spec.ts` opens every screen in the mode and measures that nothing is small, cut or with a horizontal bar.
 
 ## Visual tests
 `tests/visual/<screen>.spec.ts` (Playwright, production build) keeps each screen's approved look:

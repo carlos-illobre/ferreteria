@@ -90,3 +90,9 @@ export const sizesOf = async (page: Page): Promise<string[]> => {
     .toBe(true);
   return last.split("\n");
 };
+
+// The account's choice, whatever other tests save for it.
+export const inLargeText = (page: Page): Promise<unknown> => {
+  const look = { isMotionOn: false, palette: "lavender", colorMode: "light", isLargeText: true };
+  return page.route("**/api/settings/preferences", (asked) => asked.fulfill({ json: look }));
+};

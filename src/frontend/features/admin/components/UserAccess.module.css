@@ -85,4 +85,16 @@
     line-height: var(--l20);
     color: var(--text-2);
   }
+  /* Little room: what the list already says goes away, so the permissions are in sight. */
+  @container screen (max-width: 66em) {
+    .top {
+      gap: var(--s2);
+    }
+    .who > :first-child {
+      display: none;
+    }
+    .search {
+      min-width: 150px;
+    }
+  }
 }

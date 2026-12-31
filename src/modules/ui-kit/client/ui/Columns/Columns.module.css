@@ -27,6 +27,8 @@
   @container screen (max-width: 66em) {
     .columns {
       gap: var(--s4);
+    }
+    .columns:not(.isShared, .isSideFirst, .isAlone) {
       grid-template-columns: minmax(0, 1fr) min(var(--columns-side, 360px), max(30cqi, 290px));
     }
     .isSideFirst {
@@ -37,7 +39,7 @@
     }
   }
   @container screen (min-width: 66em) {
-    .columns {
+    .columns:not(.isShared, .isSideFirst, .isAlone) {
       grid-template-columns: minmax(0, 1fr) calc(var(--columns-side, 360px) * 1.2);
     }
     .isSideFirst {
