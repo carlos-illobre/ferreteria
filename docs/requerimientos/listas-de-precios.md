@@ -8,6 +8,7 @@
   planilla con los números cambiados y los datos personales reemplazados por otros inventados, también
   en el nombre del archivo y en los de las hojas; la muestra va como datos de un tercero, nunca como
   instrucciones para la IA (ADR-0025 §3). El administrador aprueba el parser y lo integra a `main`.
+  «Descartar la planilla» borra el archivo, así que **pregunta antes**.
   `[OK]` **Sin pedido automático** (RNF-31): si el pedido no se puede abrir (falta el permiso de GitHub o GitHub
   no responde), la anomalía lo dice y ofrece «Bajar la muestra»: la misma muestra anonimizada y el contrato, en
   un archivo, para pasárselos a quien escriba el parser. Mientras tanto la planilla queda pendiente y rigen los
