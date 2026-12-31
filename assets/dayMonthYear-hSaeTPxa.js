@@ -1,1 +1,0 @@
-import{a as e}from"./logo-DutmRUsw.js";var t=t=>`${e(t)}/${t.slice(0,4)}`;export{t};
