@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-permisos-de-una-persona/assets/zxing_reader-xXr49bmf.wasm`;export{e as default};

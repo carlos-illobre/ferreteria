@@ -1,0 +1,1 @@
+var e={frecuente:{one:`frecuente`,many:`Frecuentes`},diaria:{one:`diaria`,many:`Diarias`},semanal:{one:`semanal`,many:`Semanales`},mensual:{one:`mensual`,many:`Mensuales`},anual:{one:`anual`,many:`Anuales`},manual:{one:`hecha a mano`,many:`Hechas a mano`}};export{e as t};
