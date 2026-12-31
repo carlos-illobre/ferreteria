@@ -91,7 +91,9 @@ test("the arrows mark a row while the cursor stays in the search box", async ({ 
   await expect(marked(page)).toHaveCount(0);
 });
 
-test("Alt + «.» lists what else the row can do, and a number chooses its missing markup", async ({ page }) => {
+test("Alt + «.» lists what else the row can do, and a number chooses its missing markup", async ({
+  page,
+}) => {
   await openUnpriced(page);
   await finder(page).focus();
   await page.keyboard.press("ArrowDown");
