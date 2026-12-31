@@ -1,12 +1,15 @@
 // RF-GE-13 RF-GE-14 RF-US-22: Parámetros and Horario del local on the phone, and the old address.
-import { expect, test, type Locator, type Route } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Locator, type Route } from "@playwright/test";
+import { apiVersion } from "../../src/shared/api-version";
 import { signedIn } from "./signedIn";
 import { e2eNoRolesToken } from "./e2eSession";
 
-const me = (permissions: string[]) => async (route: Route) => {
-  const answer = await route.fetch();
-  const body = (await answer.json()) as Record<string, unknown>;
-  await route.fulfill({ response: answer, json: { ...body, permissions } });
+// Asked once, before any page: what a page asked for goes away with it, half answered.
+const me = async (request: APIRequestContext, token: string, permissions: string[]) => {
+  const headers = { Cookie: `__Host-session=${token}`, "X-Api-Version": String(apiVersion) };
+  const answer = await request.get("/api/login/account", { headers });
+  const account = { ...((await answer.json()) as Record<string, unknown>), permissions };
+  return (route: Route): Promise<void> => route.fulfill({ json: account });
 };
 
 const edges = (piece: Locator): Promise<{ top: number; bottom: number }> =>
@@ -53,8 +56,11 @@ test.describe("en el celular", () => {
   });
 });
 
-test("RF-US-22: la dirección de antes lleva a Usuarios y «atrás» vuelve a donde estaba", async ({ page }) => {
-  await page.route("**/api/login/account", me(["users.manage"]));
+test("RF-US-22: la dirección de antes lleva a Usuarios y «atrás» vuelve a donde estaba", async ({
+  page,
+  request,
+}) => {
+  await page.route("**/api/login/account", await me(request, e2eNoRolesToken, ["users.manage"]));
   await signedIn(page, "/settings", e2eNoRolesToken);
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/users$/);
