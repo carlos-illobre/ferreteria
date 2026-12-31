@@ -269,6 +269,7 @@
   «Consumidor final» y «Empresa con CUIT» van en el globo de ayuda (tooltip) del botón.
 - **[OK]** En cada renglón de la venta, debajo del precio, va el **costo con IVA** («Costo $ 10.258»), para que
   el vendedor verifique el cálculo (costo × ganancia = precio). El ojito lo tapa como al resto del cálculo.
+  En la computadora se lee sin esfuerzo (14 px), pero en gris y más fino, para no competir con el precio, que va en el color del texto.
 - **[OK]** El selector de porcentajes del renglón lleva el rótulo «GANANCIA» **dentro de su misma píldora**, en
   letra chica de título de grupo, para que no se confunda con los datos del producto. Por debajo de 1500 px de
   ancho, el rótulo va arriba de los porcentajes, dentro de la píldora.
