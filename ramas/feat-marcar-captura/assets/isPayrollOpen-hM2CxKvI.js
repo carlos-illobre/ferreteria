@@ -1,0 +1,1 @@
+import{t as e}from"./comingGroups-zh4EzCRH.js";var t=()=>!e.has(`Recibos de sueldo`);export{t};
