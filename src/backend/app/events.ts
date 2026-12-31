@@ -16,7 +16,7 @@ import type { PermissionId } from "@modules/access/shared/types";
 import type { ServerEvents } from "@shared/events/types";
 import { accessSetup } from "./access";
 import type { AppEnv } from "./appEnv";
-import { eventPermissions } from "./eventPermissions";
+import { permissionsOfEvent } from "./eventPermissions";
 import { recordFailure } from "./recordFailure";
 import { signin } from "./signin";
 
@@ -46,7 +46,7 @@ const send = async <K extends keyof ServerEvents>(
 ): Promise<void> => {
   const own = [...(channels.get(userId) ?? [])];
   const [first] = own;
-  const needed = eventPermissions[name];
+  const needed = permissionsOfEvent(name, data);
   const deliver = (): void => own.forEach((channel) => channel.write(eventText(name, data)));
   if (!first || needed.length === 0) return deliver();
   await first.permissions().then((permissions) => {

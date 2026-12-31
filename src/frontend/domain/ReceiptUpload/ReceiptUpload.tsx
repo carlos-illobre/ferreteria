@@ -3,6 +3,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { Button, Icon, Tile } from "@modules/ui-kit/client/ui/index";
+import type { DocumentKind } from "@shared/reading/types";
 import { aiSpend, SAVING_PHOTO, type AiSpend } from "./aiSpend";
 import { ReadProblem } from "./ReadProblem";
 import { ReceiptIdle } from "./ReceiptIdle";
@@ -26,6 +27,8 @@ export interface ReceiptUploadProps {
   // While it is read, and once read («la factura» in Facturas).
   readingText?: string;
   readText?: string;
+  // What the camera takes (RF-GE-19); without it, only a saved image: the screen has the camera elsewhere.
+  photoOf?: DocumentKind;
   // The data-shortcut of «Subir un archivo».
   fileShortcut?: string;
 }
@@ -55,6 +58,7 @@ const StepView = ({ step, spend, onFile, onClear, ...given }: StepViewProps): JS
       <ReceiptIdle
         title={props.title}
         hint={props.hint}
+        photoOf={props.photoOf}
         fileShortcut={props.fileShortcut}
         spend={spend}
         onFile={onFile}

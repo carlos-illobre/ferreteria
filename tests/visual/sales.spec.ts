@@ -109,9 +109,16 @@ test.describe("states", () => {
 
   test("paper read from the photo", async ({ page }) => {
     await page.getByRole("button", { name: "Cargar ventas en papel" }).click();
-    const chooser = page.waitForEvent("filechooser");
+    // The phone opens its camera; the computer, its window (RF-GE-19).
+    const chooser = isPhone() ? page.waitForEvent("filechooser") : null;
     await page.getByRole("button", { name: "Sacarle una foto al cuaderno" }).click();
-    await (await chooser).setFiles({ name: "page.jpg", mimeType: "image/jpeg", buffer: Buffer.from("page") });
+    await (
+      await chooser
+    )?.setFiles({ name: "page.jpg", mimeType: "image/jpeg", buffer: Buffer.from("page") });
+    if (!isPhone()) {
+      await page.getByRole("button", { name: "Sacar la foto" }).click();
+      await page.getByRole("button", { name: "Usar esta foto" }).click();
+    }
     await page.getByText(/^Se leyeron/).waitFor({ timeout: 10_000 });
     // The phone's sheet scrolls down to the sale marked to fix.
     await page.getByText("Falta el precio").scrollIntoViewIfNeeded();

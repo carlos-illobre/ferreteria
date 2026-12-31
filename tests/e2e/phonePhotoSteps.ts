@@ -1,4 +1,4 @@
-// RF-IN-11 RF-US-04: the steps of the photo of a product asked to the phone, on both devices (phoneProductPhoto.spec.ts).
+// RF-GE-19 RF-US-04: the steps of a photo asked to the phone, on both devices, a product's unless its window's title is given.
 import { expect, type Browser, type Locator, type Page } from "@playwright/test";
 import { e2ePhoneToken } from "./e2eSession";
 import { phoneContext } from "./phoneContext";
@@ -24,14 +24,29 @@ export const askPhone = async (window: Locator): Promise<void> => {
   await expect(window.getByText("Sacá la foto con el celular")).toBeVisible();
 };
 
-export const cameraOf = (phone: Page): Locator => phone.getByRole("dialog", { name: "Sacarle una foto" });
+export const cameraOf = (phone: Page, title = "Sacarle una foto"): Locator =>
+  phone.getByRole("dialog", { name: title });
 
 // The shutter does nothing until the camera shows an image.
-export const shoot = async (phone: Page): Promise<void> => {
-  const camera = cameraOf(phone);
+export const shoot = async (phone: Page, title?: string): Promise<void> => {
+  const camera = cameraOf(phone, title);
   await expect
     .poll(() => camera.locator("video").evaluate((video: HTMLVideoElement) => video.videoWidth))
     .toBeGreaterThan(0);
   await camera.getByRole("button", { name: "Sacar la foto" }).click();
   await expect(camera).toBeHidden();
 };
+
+// As a locked phone or a tab left behind: the page goes on, its channel closes.
+export const setVisible = (page: Page, isVisible: boolean): Promise<void> =>
+  page.evaluate(
+    (state) => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
+      document.dispatchEvent(new Event("visibilitychange"));
+    },
+    isVisible ? "visible" : "hidden",
+  );
+
+// The photo that came from the phone, to check it.
+export const sentIn = (window: Locator): Locator =>
+  window.getByRole("img", { name: /^La foto que sacó el celular/ });

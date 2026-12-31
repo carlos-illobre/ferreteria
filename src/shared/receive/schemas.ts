@@ -34,6 +34,3 @@ export const saveReceivingSchema = v.object({
   invoice: v.nullable(handedInvoiceSchema),
   reading: readingUsedSchema,
 });
-
-// ADR-0030 §2: the computer asks the user's phone to open its camera for the delivery note, or to close it.
-export const askPhotoSchema = v.object({ isOpen: v.boolean() });

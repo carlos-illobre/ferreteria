@@ -1,9 +1,5 @@
-/* The stacked content, the enlarged photo and what the phone does for the computer. */
+/* The enlarged photo. */
 @layer components {
-  .stack {
-    display: grid;
-    gap: var(--s3);
-  }
   /* The enlarged photo: square, like the thumbnails; it grows in from the middle. */
   .big {
     display: block;
@@ -12,69 +8,6 @@
     border-radius: 20px;
     background-size: cover;
     animation: grow var(--time-nav) var(--ease) both;
-  }
-  /* On the computer, the camera gives up width in a low window, so the shutter is never scrolled out of sight: what
-     is left of the height under and over it, in its 4 / 3. */
-  @media (min-width: 900px) {
-    .view {
-      --around: 310px;
-      width: min(100%, calc((100dvh - var(--around)) * 4 / 3));
-      margin-inline: auto;
-    }
-    html[data-text="large"] .view {
-      --around: 370px;
-    }
-  }
-  /* The phone's photo to check, whole, where the camera was. */
-  .sent {
-    position: relative;
-    aspect-ratio: 4 / 3;
-    margin-block: 0;
-    border-radius: 20px;
-    overflow: hidden;
-    background: var(--camera-scene);
-  }
-  .sent img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-  .sent figcaption {
-    position: absolute;
-    inset: auto 0 12px;
-    text-align: center;
-    color: var(--camera-text);
-    font: 500 var(--t14)/1.2 var(--font-display);
-    text-shadow: 0 1px 3px var(--camera-text-shadow);
-  }
-  /* Its camera was closed, or did not open: what happened and asking again. */
-  .notTaken {
-    display: grid;
-    justify-items: center;
-    gap: var(--s3);
-    padding: var(--s6) var(--s4);
-    text-align: center;
-    font-weight: 600;
-    color: var(--text-2);
-    border-radius: var(--radius-card);
-    background: var(--sunken);
-  }
-  .fileRow {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s3);
-  }
-  .name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: var(--t12);
-    line-height: var(--l16);
-    font-weight: 600;
-    color: var(--text-3);
   }
   @keyframes grow {
     from {

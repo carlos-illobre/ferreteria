@@ -1,6 +1,6 @@
 // Productos and the catalog on the device (CU-06, RF-VE-01, RF-VE-10, RF-IN-11, RF-US-06, RF-LP-19; ADR-0029,
-// ADR-0030 §2): the screen, the rows changed since a version, the whole catalog, a barcode, a photo and what the
-// phone does for the computer, which asks for it: a scan or a product's photo.
+// ADR-0030 §2): the screen, the rows changed since a version, the whole catalog, a barcode, a photo and the
+// phone's scan for the computer, which asks for it.
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
@@ -11,8 +11,6 @@ import { validBody } from "@modules/request-guard/server/validBody";
 import { catalogReaders } from "@shared/catalog/catalogReaders";
 import {
   askPhoneScanSchema,
-  askProductPhotoSchema,
-  forwardProductPhotoSchema,
   forwardScanSchema,
   removeBarcodeSchema,
   saveBarcodeSchema,
@@ -20,8 +18,6 @@ import {
 } from "@shared/catalog/schemas";
 import { catalogChanges } from "./catalogChanges";
 import { catalogScreen } from "./catalogScreen";
-import { forwardPhotoAsk } from "./forwardPhotoAsk";
-import { forwardProductPhoto } from "./forwardProductPhoto";
 import { fullCatalog } from "./fullCatalog";
 import { removeBarcode } from "./removeBarcode";
 import { saveBarcode } from "./saveBarcode";
@@ -62,11 +58,4 @@ export const routes = new Hono<AppEnv>()
     const ask = await validBody(c, askPhoneScanSchema);
     events.send(c.var.session.userId, "phoneScan", ask);
     return c.json(ask);
-  })
-  // RF-IN-11, RF-US-04: the same for a product's photo, by whoever may save it.
-  .post("/askProductPhoto", allow("products.edit"), async (c) =>
-    c.json(await forwardPhotoAsk(c, await validBody(c, askProductPhotoSchema))),
-  )
-  .post("/productPhoto", allow("products.edit"), async (c) =>
-    c.json(await forwardProductPhoto(c, await validBody(c, forwardProductPhotoSchema))),
-  );
+  });

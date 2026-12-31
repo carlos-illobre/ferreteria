@@ -14,10 +14,8 @@ import { featureRoutes, type FeatureRoute } from "./featureRoutes";
 // here on purpose.
 const steps: Record<string, string> = {
   "POST /api/backup/drive/connect": "Google's address; connected on its return",
-  "POST /api/catalog/askProductPhoto": "opens the camera of the person's own phone",
   "POST /api/catalog/phoneScan": "opens the camera of the person's own phone",
   "POST /api/catalog/photo": "a file uploaded; catalog/savePhoto uses it",
-  "POST /api/catalog/productPhoto": "the phone's photo for the computer; catalog/savePhoto saves it",
   "POST /api/catalog/scan": "a code read by the person's own phone, for their computer",
   "POST /api/customers/logo": "a file uploaded; saving the customer uses it",
   "POST /api/expenses/read": "a photo read; expenses/add or reading/discard ends it",
@@ -41,7 +39,8 @@ const steps: Record<string, string> = {
   "POST /api/payslips/phone/close": "ends a QR nobody used; it saves nothing",
   "POST /api/payslips/phone/new": "the QR; payslips/page/phone/save links the phone",
   "POST /api/receive/askPhoto": "opens the camera of the person's own phone",
-  "POST /api/receive/phonePhoto": "the phone's photo for the computer; receive/read reads it",
+  "POST /api/receive/phonePhoto": "the phone's photo for the computer, which reads or saves it",
+  "POST /api/receive/photoClosed": "the phone's camera closed without a photo",
   "POST /api/receive/read": "a photo read; receive/save or reading/discard ends it",
   "POST /api/sales/readNotebook": "a photo read; sales/paper or reading/discard ends it",
   "POST /api/secrets/prepare": "asks to confirm who acts; secrets/save saves",

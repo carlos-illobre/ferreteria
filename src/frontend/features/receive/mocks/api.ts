@@ -20,7 +20,7 @@ export const getReceiveData = async (): Promise<ReceiveData> => ({
 // The photo of ERPA's delivery note, simulated.
 export const deliveryPaper = (): DeliveryPhoto | null => deliveryPhoto;
 
-// The phone's camera is the simulated paper (no live image): «Sacar la foto» goes on as on the computer.
+// The phone's camera is the simulated paper (no live image).
 export const receiveCameraSample = (): CameraSample | null => ({ scene: "", photo: "", code: "" });
 
 // Reading the photo takes a moment (ADR-0034); the mock always reads ERPA's delivery note.
@@ -44,24 +44,3 @@ export const saveReceiving: (receiving: SaveReceiving, key: string) => Promise<R
   }
   return { receivingId: "received-1", orderStatus: null };
 };
-
-let onPhoto: ((photo: Blob) => void) | null = null;
-
-// The linked phone takes the photo («Sacar la foto»): it shows up a moment later.
-export const askPhonePhoto = async (isOpen: boolean): Promise<void> => {
-  if (!isOpen) return;
-  await mockDelay(700);
-  onPhoto?.(new Blob([], { type: "image/webp" }));
-};
-
-export const listenPhonePhoto = (listener: (photo: Blob) => void): (() => void) => {
-  onPhoto = listener;
-  return () => (onPhoto = null);
-};
-
-// The computer never asks the mock phone.
-export const listenAskPhoto: (listener: (isOpen: boolean) => void) => () => void = () => () => undefined;
-
-export const shrinkPhonePhoto = async (photo: Blob): Promise<Blob> => photo;
-
-export const sendPhonePhoto: (shrunk: Blob, key: string) => Promise<void> = async () => undefined;

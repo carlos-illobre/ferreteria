@@ -1,21 +1,18 @@
-// RF-IN-11 RF-US-04 RF-US-06 ADR-0030 §2: on the computer, a product's photo with the linked phone: how to connect one,
+// RF-GE-19 RF-US-04 RF-US-06 ADR-0030 §2: on the computer, the photo with the linked phone: how to connect one,
 // the wait for its photo, and what to do if its camera was closed without one. A saved image still works.
 import type { JSX } from "preact";
 import { Button, FilePick, Icon } from "@modules/ui-kit/client/ui/index";
-import type { Product } from "@shared/sell/types";
 import { PhoneWait } from "../BarcodeScanner/PhoneWait";
 import type { ScanChoice } from "../BarcodeScanner/useScanVia";
 import { phoneConnect } from "../LinkedPhone/phoneConnect";
 import type { PhonePhoto, PhoneWaitStep } from "../LinkedPhone/usePhonePhoto";
-import { pickImage } from "./pickImage";
-import styles from "./ProductPhoto.module.css";
+import styles from "./PhotoWindow.module.css";
 
 export interface PhoneShotProps {
-  product: Product;
+  name: string;
   choice: ScanChoice;
   phone: PhonePhoto;
-  // A saved image is used as it is.
-  onUse: (photoUrl: string) => void;
+  onFile: (file: File) => void;
 }
 
 const notTaken: Record<Exclude<PhoneWaitStep, "waiting">, string> = {
@@ -44,7 +41,7 @@ const Wait = ({ step, askAgain }: PhonePhoto): JSX.Element => {
   );
 };
 
-export const PhoneShot = ({ product, choice, phone, onUse }: PhoneShotProps): JSX.Element => {
+export const PhoneShot = ({ name, choice, phone, onFile }: PhoneShotProps): JSX.Element => {
   const Connect = phoneConnect.View;
   return (
     <>
@@ -54,8 +51,8 @@ export const PhoneShot = ({ product, choice, phone, onUse }: PhoneShotProps): JS
         <Wait {...phone} />
       )}
       <div class={styles.fileRow}>
-        <span class={styles.name}>{product.name}</span>
-        <FilePick accept="image/*" variant="plain" onFile={(file) => pickImage(file, onUse)}>
+        <span class={styles.name}>{name}</span>
+        <FilePick accept="image/*" variant="plain" onFile={onFile}>
           <Icon name="upload" size="s" />
           Elegir un archivo
         </FilePick>

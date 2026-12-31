@@ -34,16 +34,19 @@ Supuestos (RNF-20): `devices.concurrent` = 2, `battery.proxies`.
      pantalla (RF-US-10) se abre otra vez.
    - **Al volver** pide lo que se pudo perder: el catálogo, los permisos, las copias de seguridad y los diagramas.
 2. Para mandar (escaneo, foto), el celular hace un `POST` común; el servidor lo reenvía a las laptops del
-   **mismo usuario** con el canal abierto; la pantalla abierta decide si lo usa.
+   **mismo usuario** con el canal abierto; la pantalla abierta decide si lo usa. Toda foto va por
+   `/api/receive/phonePhoto`, que Caddy ya acepta: dice de qué pedido y de qué es, no se guarda y viaja en el evento
+   (un documento, unos 400 KB).
 3. **Presencia:** «celular conectado» = el celular del usuario tiene el canal abierto. El servidor la manda a los
    canales del usuario cada vez que uno abre o cierra. Es un estado, no un aviso: el cliente guarda la última que
    le llegó mientras su canal sigue abierto y se la da a quien empieza a escuchar después (una pantalla que se abre
    más tarde); un canal nuevo empieza sin ninguna y espera la suya.
 4. El QR del ingreso usa un canal propio, sin sesión, ligado al código de un solo uso (ADR-0031).
 5. Los mensajes viven en memoria del proceso: uno enviado durante un despliegue se puede perder y el
-   usuario escanea otra vez. La foto de un producto se repite sola: al abrirse un canal llega la presencia (§3), la
-   laptop que la espera repite el mismo pedido y el celular manda la que sacó (RF-IN-11).
-6. **Permisos:** cada evento declara el permiso que pide y sale solo si el destinatario lo tiene al mandarlo;
+   usuario escanea otra vez. Una foto (RF-GE-19) se repite sola: al abrirse un canal llega la presencia (§3), la
+   laptop que la espera repite el mismo pedido y el celular manda la que sacó; si ninguna
+   laptop conectada lo repite en 4 s, el celular da el pedido por terminado y cierra la cámara.
+6. **Permisos:** cada evento declara el permiso que pide (el de una foto, según de qué es) y sale solo si el destinatario lo tiene al mandarlo;
    `permissionsChanged` avisa a quien le cambiaron los permisos ([ADR-0047](0047-roles-y-permisos.md) §4).
 
 ## Justificación

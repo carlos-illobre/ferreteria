@@ -26,16 +26,16 @@ const OrderButton = (): JSX.Element | null => {
   return <HeadActions actions={[open]} />;
 };
 
-// Step 1: the photo with the linked phone; or with the computer's own camera, or a file (Constitución
-// 2.1.3: the computer uses its camera or the phone's). ReceiptUpload reads it the same way.
+// Step 1: the photo, with the computer's camera or the phone's (Constitución 2.1.3), or one already saved. ReceiptUpload
+// reads it the same way.
 const Shoot = (): JSX.Element => {
   const receive = useReceive();
   return (
     <div class={styles.shoot}>
       <CameraCard />
       <ReceiptUpload
-        title="También con la computadora"
-        hint="Con su cámara, o una foto ya guardada: se lee igual"
+        title="¿Ya tenés la foto?"
+        hint="Subí el archivo: se lee igual"
         readingText="Leyendo el remito…"
         fileShortcut="receive.upload"
         onManual={receive.manual}

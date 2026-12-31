@@ -1,4 +1,4 @@
-// RF-IN-11 ADR-0030 §2: the photo taken for an ask, kept while the ask is open: the computer asking again did not get it (its
+// RF-GE-19 ADR-0030 §2: the photo taken for an ask, kept while the ask is open: the computer asking again did not get it (its
 // channel was closed as it went by), so it is sent again, never two at once.
 export interface KeptShot {
   sendAgain: () => void;

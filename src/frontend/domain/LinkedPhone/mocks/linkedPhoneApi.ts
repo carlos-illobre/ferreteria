@@ -1,8 +1,9 @@
 // Mocks mode (ADR-0046): the user's phone is connected; the simulated camera reads for the computer
-// (BarcodeScanner useScanRead), so nothing is asked nor heard; the photo of a product arrives a moment after it is asked. ?celular=none: no phone is connected.
+// (BarcodeScanner useScanRead), so nothing is asked nor heard; a photo arrives a moment after it is asked. ?celular=none: no phone is connected.
 import { linkedPhoneOwner } from "../../mocks/linkedPhoneOwner";
 import { mockDelay } from "@lib/dev/mockDelay";
 import type { ServerEvents } from "@shared/events/types";
+import type { AskPhoto, PhotoAskId } from "@shared/phonePhoto/types";
 import type { SentPhoto } from "../linkedPhoneApi";
 
 const hasPhone = (): boolean => new URLSearchParams(globalThis.location?.search).get("celular") !== "none";
@@ -30,24 +31,20 @@ const drawing =
 
 let onPhoto: ((sent: SentPhoto) => void) | null = null;
 
-export const askProductPhoto = async (id: string, productId: string | null): Promise<void> => {
-  if (productId === null) return;
+export const askPhonePhoto = async ({ id, purpose, isOpen }: AskPhoto): Promise<void> => {
+  if (!isOpen) return;
   await mockDelay(2400);
-  onPhoto?.({ id, photo: new Blob([drawing], { type: "image/svg+xml" }) });
+  onPhoto?.({ id, purpose, photo: new Blob([drawing], { type: "image/svg+xml" }) });
 };
 
-export const listenProductPhoto = (listener: (sent: SentPhoto) => void): (() => void) => {
+export const listenPhonePhoto = (listener: (sent: SentPhoto) => void): (() => void) => {
   onPhoto = listener;
   return () => (onPhoto = null);
 };
 
-export const listenAskProductPhoto: (
-  listener: (ask: ServerEvents["askProductPhoto"]) => void,
-) => () => void = () => stop;
+export const listenPhotoAsk: (listener: (ask: ServerEvents["photoAsk"]) => void) => () => void = () => stop;
 
-export const shrinkProductPhoto = async (photo: Blob): Promise<Blob> => photo;
-
-export const uploadProductPhoto: (shrunk: Blob) => Promise<string> = async () => "photo.webp";
-
-export const sendProductPhoto: (id: string, file: string | null, key: string) => Promise<void> = async () =>
+export const sendPhonePhoto: (ask: PhotoAskId, shrunk: Blob, key: string) => Promise<void> = async () =>
   undefined;
+
+export const sendPhotoClosed: (ask: PhotoAskId) => Promise<void> = async () => undefined;

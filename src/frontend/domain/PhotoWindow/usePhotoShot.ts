@@ -1,7 +1,7 @@
-// RF-IN-11 ADR-0035 §4 ADR-0026 §1: shooting a product's photo, with the simulated camera or the device's.
+// RF-GE-19 ADR-0035 §4 ADR-0026 §1: shooting a photo, with the simulated camera or the device's.
 import type { RefObject } from "preact";
 import { useState } from "preact/hooks";
-import { imageSizes } from "@lib/image/imageSizes";
+import type { ImageSize } from "@lib/image/imageSizes";
 import { localImages } from "@lib/image/localImages";
 import { shrinkImage } from "@lib/image/shrinkImage";
 import { grabFrame } from "@modules/ui-kit/client/ui/index";
@@ -14,19 +14,25 @@ export interface PhotoShot {
   // The photo to use, once it is ready.
   photo: string | null;
   shoot: () => void;
-  // On the computer, a saved image: used as it is, shrunk.
+  // On the computer, a saved image: used as it is.
   pick: (file: File) => void;
 }
 
-// The product's photo is shrunk on the device (ADR-0026 §1); its address stands for it until it is uploaded.
-const shrunkUrl = async (image: Blob): Promise<string> =>
-  localImages.add(await shrinkImage(image, imageSizes.product));
+export interface PhotoShotOf {
+  // The simulated camera (mocks mode); null: the device's camera.
+  sample: CameraSample | null;
+  video: RefObject<HTMLVideoElement | null>;
+  // How much it is shrunk here; null: whole.
+  size: ImageSize | null;
+  onUse: (photo: string) => void;
+}
+
+// Its address stands for the photo until it is uploaded.
+const urlOf = async (image: Blob, size: ImageSize | null): Promise<string> =>
+  localImages.add(size ? await shrinkImage(image, size) : image);
 
 // With the device's camera the frame stays still to check it; shooting again goes back to the live image.
-const useDeviceShot = (
-  video: RefObject<HTMLVideoElement | null>,
-  onUse: (photo: string) => void,
-): PhotoShot => {
+const useDeviceShot = ({ video, size, onUse }: PhotoShotOf): PhotoShot => {
   const [shots, setShots] = useState(0);
   const [photo, setPhoto] = useState<string | null>(null);
   const shoot = async (): Promise<void> => {
@@ -39,22 +45,19 @@ const useDeviceShot = (
     }
     live.pause();
     setShots(1);
-    setPhoto(await shrunkUrl(await grabFrame(live)));
+    setPhoto(await urlOf(await grabFrame(live), size));
   };
   return {
     shots,
     photo,
     shoot: () => void shoot(),
-    pick: (file) => pickImage(file, onUse),
+    pick: (file) => pickImage(file, size, onUse),
   };
 };
 
-export const usePhotoShot = (
-  sample: CameraSample | null,
-  video: RefObject<HTMLVideoElement | null>,
-  onUse: (photo: string) => void,
-): PhotoShot => {
-  const device = useDeviceShot(video, onUse);
+export const usePhotoShot = (of: PhotoShotOf): PhotoShot => {
+  const { sample } = of;
+  const device = useDeviceShot(of);
   const [shots, setShots] = useState(0);
   if (!sample) return device;
   const shoot = (): void => setShots(shots + 1);

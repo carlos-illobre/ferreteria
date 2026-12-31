@@ -38,6 +38,19 @@ Lo que pasa igual en todas las pantallas: errores, conexión, versiones, cámara
   - No hay cámara: «No encontramos una cámara», con «Conectá una cámara y tocá «Reintentar»».
   - Otra aplicación la está usando: «La cámara la está usando otra aplicación», con «Cerrá esa aplicación
     y tocá «Reintentar»».
+- **RF-GE-19** `[SI]` **Una foto se saca igual en todos lados.** En la laptop, el botón abre siempre la misma ventana con
+  **su cámara**, nunca primero un selector de archivos, y ofrece **la del celular** conectado, o conectarlo (RF-US-06); «Elegir un
+  archivo» queda adentro. La foto se revisa ahí: «Usar esta foto», o sacar otra. Vale para productos (RF-IN-11), remitos
+  (RF-CO-02), facturas (RF-CO-04), hojas del cuaderno (RF-VE-05) y comprobantes (RF-RE-03). En el celular, la foto se
+  saca con su cámara, como siempre. Logos y capturas de pantalla no son fotos: se suben como archivo. Con el celular:
+  - Abre la cámara sobre cualquier pantalla, diciendo de qué es la foto, y la manda al sacarla («Reintentar» si no llega).
+  - Cancelar en la laptop cierra la cámara del celular; si estaba bloqueado, se cierra al volver. Cerrarla ahí sin sacar la foto lo avisa en
+    la laptop. «Pedirla de nuevo» está siempre, también mientras espera.
+  - No se pierde si el celular se bloquea apenas la sacó, ni si la pestaña de la laptop quedó oculta o se cortó la conexión:
+    al volver, la laptop la pide otra vez y el celular la manda de nuevo.
+  - Cada pedido es de una sola foto: la de otro producto, de otra pantalla o de un pedido cancelado no se usa.
+  - Pedirla, mandarla y recibirla exige el permiso de la pantalla que la usa. El servidor la pasa sin guardarla ni anotarla.
+  - Vale también con la cámara de la laptop bloqueada (RF-GE-06); sin internet no se ofrece.
 
 ## Lectura de fotos con IA
 Vale para remitos y facturas (RF-CO-02, RF-CO-04), hojas del cuaderno (RF-VE-05) y comprobantes de

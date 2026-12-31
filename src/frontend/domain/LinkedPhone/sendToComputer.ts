@@ -1,4 +1,4 @@
-// CU-13 RF-IN-11 RF-GE-02: the phone sends the computer the photo it took. If it does not go, the notice offers
+// RF-GE-19 RF-GE-02: the phone sends the computer the photo it took. If it does not go, the notice offers
 // «Reintentar»; closing it only means taking it again.
 import { showFailure } from "@modules/ui-kit/client/ui/Toast/showFailure";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";

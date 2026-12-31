@@ -1,8 +1,8 @@
-// CU-06 «Escaneo desde el celular» RF-US-06 RF-IN-11 ADR-0030 §2 §3
+// CU-06 «Escaneo desde el celular» RF-US-06 RF-GE-19 ADR-0030 §2 §3
 import type { JSX } from "preact";
 import { useEffect } from "preact/hooks";
 import { useViewport } from "@modules/ui-kit/client/ui/index";
-import { ProductPhotoForComputer } from "./ProductPhotoForComputer";
+import { PhotoForComputer } from "./PhotoForComputer";
 import { ScanForComputer } from "./ScanForComputer";
 import { watchLinkedPhone } from "./useLinkedPhone";
 
@@ -14,7 +14,7 @@ export const LinkedPhoneLayer = (): JSX.Element | null => {
   return (
     <>
       <ScanForComputer />
-      <ProductPhotoForComputer />
+      <PhotoForComputer />
     </>
   );
 };
