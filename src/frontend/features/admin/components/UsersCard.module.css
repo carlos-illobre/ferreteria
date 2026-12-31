@@ -26,7 +26,7 @@
     gap: var(--s2);
     padding: var(--s3) var(--s5) var(--s4);
     border-top: 1px solid var(--rule);
-    font-size: 14px;
+    font-size: var(--t14);
     line-height: 1.4;
     font-weight: 600;
     color: var(--text-2);
