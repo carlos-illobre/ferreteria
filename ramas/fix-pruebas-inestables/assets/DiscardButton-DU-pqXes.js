@@ -1,0 +1,1 @@
+import{F as e,M as t,m as n,s as r}from"./logo-BQQI_z_r.js";import{f as i}from"./index-DTlrTtLC.js";var a=({hasChanges:a,onDiscard:o,...s})=>{let[c,l]=t(!1),u=()=>{l(!1),o()};return n(e,{children:[n(r,{...s,onClick:a?()=>l(!0):o}),c&&n(i,{onClose:()=>l(!1),onDiscard:u})]})};export{a as t};

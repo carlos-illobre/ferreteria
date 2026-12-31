@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/fix-pruebas-inestables/assets/receipt-DEUyp0XU.pdf`,t=`vincular=`,n={mark:t,of:(e,n)=>`${e}recibo#${t}${n}`};export{e as n,n as t};
