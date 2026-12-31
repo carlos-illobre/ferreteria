@@ -1,13 +1,13 @@
 // CU-28 RF-US-29 ADR-0049 §3 ADR-0062 §2: the two keys of the business Gmail's own Google project, tried before they are kept. The id shows; the secret is typed hidden and never comes back.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { is } from "valibot";
-import { ErrorText, Field, Input, Notice, Overlay } from "@modules/ui-kit/client/ui/index";
+import { ErrorText, Field, FormDialog, Input, Notice } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { mailClientIdSchema, mailKeyLength } from "@shared/mail/schemas";
+import { mailKeyLength } from "@shared/mail/schemas";
 import type { MailClientRefusal } from "@shared/mail/types";
 import { useGmail } from "../useGmail";
-import { TestAndSaveFoot } from "./TestAndSaveFoot";
+import { clientProblems, secretBoxes } from "../secretProblems";
+import { testAndSave } from "../testAndSave";
 import styles from "./SecretDialogs.module.css";
 
 const refusals: Record<MailClientRefusal, string> = {
@@ -48,62 +48,56 @@ interface IdFieldProps {
   onInput: (id: string) => void;
 }
 
-const IdField = ({ id, onInput }: IdFieldProps): JSX.Element => {
-  const isWrong = id.trim() !== "" && !is(mailClientIdSchema, id);
-  return (
-    <>
-      <Field label="ID de cliente" for="gmail-client-id">
-        <Input
-          id="gmail-client-id"
-          value={id}
-          hasFocus
-          maxLength={mailKeyLength}
-          isInvalid={isWrong}
-          placeholder="Termina en .apps.googleusercontent.com"
-          onInput={onInput}
-        />
-      </Field>
-      {isWrong && <ErrorText>Tiene que terminar en .apps.googleusercontent.com</ErrorText>}
-    </>
-  );
-};
+const IdField = ({ id, onInput }: IdFieldProps): JSX.Element => (
+  <Field label="ID de cliente" for={secretBoxes.clientId}>
+    <Input
+      id={secretBoxes.clientId}
+      value={id}
+      hasFocus
+      maxLength={mailKeyLength}
+      placeholder="Termina en .apps.googleusercontent.com"
+      onInput={onInput}
+    />
+  </Field>
+);
 
 export const GmailClientDialog = (): JSX.Element => {
   const store = useGmail();
   const [id, setId] = useState(store.data.value.clientId ?? "");
   const [secret, setSecret] = useState("");
   const isSaving = store.isBusy.value;
-  const canSave = is(mailClientIdSchema, id) && secret.trim() !== "";
   const save = (): void => {
-    if (canSave && !isSaving) void store.saveClient({ id: id.trim(), secret: secret.trim() });
+    if (!isSaving) void store.saveClient({ id: id.trim(), secret: secret.trim() });
   };
   return (
-    <Overlay
+    <FormDialog
       title="Cargar las claves de Google"
       icon="key-round"
       isIconDesktopOnly
-      foot={<TestAndSaveFoot canSave={canSave} isSaving={isSaving} onSave={save} onClose={store.close} />}
+      {...testAndSave(isSaving)}
+      problems={clientProblems({ id, secret })}
+      onSave={save}
       width={480}
       onClose={store.close}
     >
       <div class={styles.body}>
         <p class={text.body}>Son las dos claves del proyecto de Google que creó el Gmail del negocio.</p>
         <IdField id={id} onInput={setId} />
-        <Field label="Secreto del cliente" for="gmail-client-secret">
+        <Field label="Secreto del cliente" for={secretBoxes.clientSecret}>
           <Input
-            id="gmail-client-secret"
+            id={secretBoxes.clientSecret}
             value={secret}
             isSecret
             maxLength={mailKeyLength}
             isInvalid={store.refusal.value === "rejected"}
             placeholder="Pegalo tal como te lo dio Google"
             onInput={setSecret}
-            onEnter={save}
+            onSave={save}
           />
         </Field>
         <Problem />
         <Notes />
       </div>
-    </Overlay>
+    </FormDialog>
   );
 };

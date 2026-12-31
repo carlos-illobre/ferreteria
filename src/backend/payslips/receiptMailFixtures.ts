@@ -9,8 +9,10 @@ import {
   type GmailAnswers,
   madeUpAccount,
 } from "@modules/mailer/server/mailerFixtures";
+import type { SoftAuthenticator } from "@modules/signin/server/softAuthenticator";
 import type { ReceiptData } from "@shared/payslips/types";
 import { anEmployee, type Payroll, postTo, readFrom, settledApp } from "./payslipsFixtures";
+import { linkedPhone } from "./receiptPageFixtures";
 
 export const mailTo = anEmployee.email;
 const payment = { paidOn: "2026-12-11", lastDeposit: { on: "2026-12-10", month: "2026-11" } };
@@ -18,6 +20,8 @@ const payment = { paidOn: "2026-12-11", lastDeposit: { on: "2026-12-10", month: 
 export interface Mailing extends Payroll {
   id: string;
   gmail: FakeGmail;
+  // The employee's, linked before there was a mailbox: nothing was sent of it.
+  phone: SoftAuthenticator;
   read: () => Promise<ReceiptData>;
   send: (changes?: object) => Promise<Response>;
 }
@@ -52,9 +56,10 @@ export const issuedToMail = async (
   vi.stubGlobal("fetch", gmail.fetch);
   const payroll = await settledApp();
   const id = await issue(payroll);
+  const phone = await linkedPhone(payroll);
   await connect(payroll);
   return {
-    ...{ ...payroll, id, gmail },
+    ...{ ...payroll, id, gmail, phone },
     read: async () => (await readFrom(payroll, `receipt/${id}`)) as ReceiptData,
     send: (changes = {}) => postTo(payroll, "receipt/mail", { id, seen: 5, to: mailTo, ...changes }),
   };

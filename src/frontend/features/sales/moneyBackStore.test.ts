@@ -14,9 +14,9 @@ describe("the window (RF-VE-08)", () => {
   it("RF-VE-08: voiding says what to give back and by which means; it waits until it is known", async () => {
     const store = await loaded();
     const first = inScreen(store, () => useReason("void", saleOf(store)));
-    expect([first.isReady, first.money.isLoading]).toEqual([false, true]);
+    expect(first.money.isLoading).toBe(true);
     const last = await opened(store, "void");
-    expect(last().isReady).toBe(true);
+    expect([last().problems, last().money.isLoading]).toEqual([[], false]);
     expect(last().money.text).toBe(
       "Hay que devolverle $ 30.000 en efectivo y $ 20.000 por Mercado Pago, de lo que ya pagó de esta compra.",
     );
@@ -61,7 +61,7 @@ describe("the window (RF-VE-08)", () => {
   it("RF-VE-08: nobody paid of it, there is nothing to give back", async () => {
     vi.mocked(api.getAccountPaid).mockResolvedValueOnce(paidBy());
     const last = await opened(await loaded(), "void");
-    expect(last()).toMatchObject({ isReady: true, money: { text: null, parts: [] } });
+    expect(last()).toMatchObject({ problems: [], money: { isLoading: false, text: null, parts: [] } });
   });
 
   it("RF-VE-08: a payment since it opened: nothing is voided, it says the new amount and asks again", async () => {

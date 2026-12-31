@@ -117,19 +117,30 @@ const partOf = (text: string): ReadPart => {
   return { headers: headersOf(text.slice(0, cut)), body: Buffer.from(text.slice(cut + 4), "base64") };
 };
 
-// A message read back as a mail program does: its headers, decoded, and its parts.
+const partsIn = (text: string, boundary: string): string[] =>
+  text
+    .split(`--${boundary}`)
+    .slice(1, -1)
+    .map((part) => part.slice(2));
+
+// The plain text and the HTML come together in one part.
+const textsOf = (part: string): ReadPart[] => {
+  const inside = /^Content-Type: multipart\/alternative; boundary="([^"]+)"/.exec(part)?.[1];
+  return inside ? partsIn(part, inside).map(partOf) : [partOf(part)];
+};
+
+// A message read back as a mail program does: its headers, decoded, and its parts: the plain text, the HTML and the attachment.
 export const readMessage = (message: string): { headers: Record<string, string>; parts: ReadPart[] } => {
   const whole = partOf(message);
-  const boundary = /boundary="([^"]+)"/.exec(String(whole.headers["Content-Type"]))?.[1];
-  const parts = boundary
-    ? message
-        .split(`--${boundary}`)
-        .slice(1, -1)
-        .map((part) => partOf(part.slice(2)))
-    : [whole];
-  const subject = String(whole.headers["Subject"])
-    .split(" ")
-    .map((word) => Buffer.from(word.slice("=?UTF-8?B?".length, -2), "base64").toString())
-    .join("");
-  return { headers: { ...whole.headers, Subject: subject }, parts };
+  const boundary = String(whole.headers["Content-Type"]).replace(/^.*boundary="|"$/g, "");
+  // Without an attachment, the two texts are the whole message.
+  const isOnlyText = String(whole.headers["Content-Type"]).startsWith("multipart/alternative");
+  const parts = isOnlyText
+    ? partsIn(message, boundary).map(partOf)
+    : partsIn(message, boundary).flatMap(textsOf);
+  const decoded = (name: string): string =>
+    String(whole.headers[name]).replace(/=\?UTF-8\?B\?([^?]*)\?=( (?==\?))?/g, (_, word: string) =>
+      Buffer.from(word, "base64").toString(),
+    );
+  return { headers: { ...whole.headers, From: decoded("From"), Subject: decoded("Subject") }, parts };
 };

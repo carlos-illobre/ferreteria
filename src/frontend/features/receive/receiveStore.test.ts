@@ -27,7 +27,7 @@ describe("reading the delivery note", () => {
     expect(store.step.value).toBe("photo");
     await read(store);
     expect([store.step.value, store.supplier.value, store.readingId.value]).toEqual(["verify", "ERPA", "r1"]);
-    expect([store.order.value, store.warnings.value, store.canConfirm.value]).toEqual([order, 3, true]);
+    expect([store.order.value, store.warnings.value, store.confirmStop.value]).toEqual([order, 3, null]);
     expect(api.readDeliveryNote).toHaveBeenCalledExactlyOnceWith(photo);
   });
 
@@ -81,12 +81,14 @@ describe("loading it by hand", () => {
     await read(store);
     store.manual();
     expect(api.discardReading).toHaveBeenCalledExactlyOnceWith("r1");
-    expect([store.step.value, store.isManual.value, store.lines.value, store.canConfirm.value]).toEqual([
+    expect([store.step.value, store.isManual.value, store.lines.value, store.confirmStop.value]).toEqual([
       "verify",
       true,
       [],
-      false,
+      "Primero elegí el proveedor.",
     ]);
+    store.supplier.value = "ERPA";
+    expect(store.confirmStop.value).toBe("Primero agregá lo que llegó.");
   });
 
   it("CU-13: a product found is a line with one; found again, one more; the number is typed", async () => {

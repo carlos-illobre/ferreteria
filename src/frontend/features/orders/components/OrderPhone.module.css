@@ -4,7 +4,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    /* Discount and «Cambiar llegada» do not fit one line at 390 px: the button goes under them. */
+    /* Discount and «Actualizar llegada» do not fit one line at 390 px: the button goes under them. */
     flex-wrap: wrap;
     /* A card's body on the phone. */
     padding: var(--s3) var(--s4) var(--s4);

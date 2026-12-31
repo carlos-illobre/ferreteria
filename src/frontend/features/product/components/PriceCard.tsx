@@ -32,8 +32,8 @@ const PriceHelp = ({ supplier, discount }: { supplier: string; discount: number 
   </Help>
 );
 
-const Sell = ({ id, isDisabled }: { id: string; isDisabled: boolean }): JSX.Element => (
-  <AddToSaleButton productId={id} isDisabled={isDisabled} shortcut="product.sell" />
+const Sell = ({ id, isNotForSale }: { id: string; isNotForSale: boolean }): JSX.Element => (
+  <AddToSaleButton productId={id} isNotForSale={isNotForSale} shortcut="product.sell" />
 );
 
 // RF-PR-01..05, RF-PR-09: the suggested sale price, its markup, how it comes out, and the prices to
@@ -56,7 +56,7 @@ export const PriceCard = (): JSX.Element => {
       isFill
       isPop
       isFootStacked
-      foot={canDo("sell.charge") && <Sell id={product.id} isDisabled={status === "notForSale"} />}
+      foot={canDo("sell.charge") && <Sell id={product.id} isNotForSale={status === "notForSale"} />}
     >
       <CardBody isScroll>
         <PriceHero />

@@ -39,6 +39,14 @@ const expected: ColumnKinds<PayslipTables> = {
     ...{ voided_at: "text null", voided_by: "text null", void_reason: "text null", voided_pdf: "text null" },
     ...written,
   },
+  payslip_phone: {
+    ...{ id: "text", employee_id: "text", public_key: "text", counter: "integer", transports: "text" },
+    ...{ linked_at: "text", linked_by: "text" },
+  },
+  payslip_link: {
+    ...{ id: "text", receipt_id: "text", token_hash: "text", mail_id: "text null", made_at: "text" },
+    ...{ expires_at: "text", opened_at: "text null", ended_at: "text null" },
+  },
 };
 
 it("ADR-0022 §6: the tables of the receipts match the database the migrations leave", async () => {

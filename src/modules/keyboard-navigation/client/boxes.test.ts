@@ -14,24 +14,21 @@ const kept = (field: Element): string =>
 
 describe("RF-TE-07: the arrows inside a box", () => {
   it.each([
-    { value: "", at: 0, expected: "" },
-    { value: "screw", at: 0, expected: "Right" },
-    { value: "screw", at: 2, expected: "Left Right" },
-    { value: "screw", at: 5, expected: "Left" },
-  ])("«$value», cursor at $at: the text keeps «$expected»", ({ value, at, expected }) => {
-    const field = box('<input type="search" />');
-    field.value = value;
-    field.setSelectionRange(at, at);
-    expect(kept(field)).toBe(expected);
+    '<input type="search" value="screw" />',
+    '<input role="combobox" value="screw" />',
+    "<span data-steps><input /></span>",
+  ])("%s keeps ← and →: with ↑ and ↓ one leaves it", (html) => {
+    const field = box(html);
+    expect(kept(field.querySelector("input") ?? field)).toBe("Left Right");
   });
 
-  it("a box that does not say where the cursor is keeps ← and → while it has text", () => {
-    const field = box('<input type="email" value="a" />');
-    Object.defineProperty(field, "selectionStart", { value: null });
-    expect(kept(field)).toBe("Left Right");
-  });
+  it("a search box with nothing written keeps none", () =>
+    expect(kept(box('<input type="search" />'))).toBe(""));
 
   it.each([
+    "<input />",
+    '<input type="email" value="a" />',
+    '<input type="radio" />',
     "<textarea></textarea>",
     "<select></select>",
     "<div contenteditable></div>",

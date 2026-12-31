@@ -4,6 +4,8 @@ import { isUsable } from "./layers";
 import { watchPage } from "./watchPage";
 import { allMarksIn, mark, onMark, unmark } from "./marks";
 
+const saidOff = "aria-disabled";
+
 interface Kept {
   element: HTMLElement;
   list: Element;
@@ -29,14 +31,22 @@ export const keepMark = (): (() => void) => {
   // Off, it loses the mark, also behind a window: it does not have it again by itself when it can be used.
   const dropOff = (): void =>
     document.querySelectorAll<HTMLElement>("[data-marked]:disabled").forEach((off) => unmark(off));
-  const look = (): void => {
+  // One that says why it is off can be reached (RF-GE-14): it loses the mark only when it goes off.
+  const dropSaidOff = (changes: MutationRecord[]): void => {
+    for (const { attributeName, target } of changes) {
+      const element = target as HTMLElement;
+      if (attributeName === saidOff && element.matches(`[data-marked][${saidOff}="true"]`)) unmark(element);
+    }
+  };
+  const look = (changes: MutationRecord[]): void => {
     dropOff();
+    dropSaidOff(changes);
     if (!kept || kept.element.isConnected) return;
     const heir = heirOf(kept);
     kept = null;
     if (heir) mark(heir);
   };
-  const stopWatching = watchPage(look, ["disabled"]);
+  const stopWatching = watchPage(look, ["disabled", saidOff]);
   return () => {
     stop();
     stopWatching();

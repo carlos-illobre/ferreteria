@@ -62,6 +62,8 @@ export default defineConfig({
         "src/frontend/app/keptFiles.ts",
         "src/frontend/app/frame/createReportOpening.ts",
         "src/frontend/lib/image/captureMarks.ts",
+        // RF-RS-49 RF-RS-74: the drawn pages of a receipt, and out of the memory.
+        "src/frontend/lib/pdf/{createPageHold,createRedraw}.ts",
         // What any screen changes of a product, and a product to its supplier's order.
         "src/frontend/domain/ProductEdits/**/*.ts",
         "src/frontend/domain/OrderAdd/**/*.ts",

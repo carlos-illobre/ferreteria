@@ -1,5 +1,5 @@
 // CU-21 RF-AU-15 RF-AU-16 ADR-0050 §7: how long the activity is kept and how often the record checks itself, only
-// with «Actividad»: both numbers in a line, and «Cambiar» to set them. Years lowered and waiting say from when.
+// with «Actividad»: both numbers in a line, and «Actualizar» to set them. Years lowered and waiting say from when.
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
@@ -41,7 +41,7 @@ const Keeping = ({ loaded }: { loaded: AuditKeeping }): JSX.Element => {
           <span class={styles.value}>{`${data.checkDays.value} días`}</span>
         </div>
         <Button variant="soft" size="sm" icon="pencil" class={styles.change} onClick={() => setIsOpen(true)}>
-          Cambiar
+          Actualizar
         </Button>
       </div>
       {data.lowering && <div class={styles.lowering}>{`Rige desde el ${data.lowering.from}`}</div>}

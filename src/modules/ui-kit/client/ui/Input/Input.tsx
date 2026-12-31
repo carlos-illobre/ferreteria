@@ -1,6 +1,7 @@
 // A text input.
 import type { ComponentChildren, JSX, RefObject } from "preact";
-import { useRef } from "preact/hooks";
+import { useContext, useRef } from "preact/hooks";
+import { FormContext } from "../FormCheck/FormContext";
 import { useBoxProblem } from "../FormCheck/useBoxProblem";
 import { useAutoFocus } from "../useAutoFocus/useAutoFocus";
 import styles from "./Input.module.css";
@@ -35,9 +36,13 @@ export interface InputProps {
   // The cursor goes in when it shows up (after focusDelay ms): useAutoFocus.
   hasFocus?: boolean;
   focusDelay?: number;
+  // The main box of its screen: with the arrows on, the cursor is in it when the screen opens.
+  isMain?: true;
   inputRef?: RefObject<HTMLInputElement | null>;
   onInput: (value: string) => void;
   onEnter?: () => void;
+  // Enter saves the form it is in, as its main button: with something missing or wrong, it says it (RF-GE-14).
+  onSave?: (() => void) | undefined;
   // The cursor leaves it.
   onLeave?: () => void;
 }
@@ -95,6 +100,7 @@ const Line = (props: BoxProps & { isBare?: boolean }): JSX.Element => {
       readOnly={props.isReadOnly}
       {...(props.isSecret ? secretField : {})}
       aria-label={props.label}
+      data-main-box={props.isMain}
       {...said(props)}
       onInput={typed(props.onInput)}
       onKeyDown={entered(props.onEnter)}
@@ -132,9 +138,17 @@ const formOf = ({ rows = 1, affix, suffix }: InputProps) => {
   return affix === undefined && suffix === undefined ? Line : Group;
 };
 
+const useSave = (onSave: (() => void) | undefined): Pick<InputProps, "onEnter"> => {
+  const form = useContext(FormContext);
+  return onSave ? { onEnter: () => (form?.problems.length ? form.try() : onSave()) } : {};
+};
+
 // In a form that is checked, its problem marks it and is read with it.
 export const Input = (props: InputProps): JSX.Element => {
   const problem = useBoxProblem(props.id);
+  const save = useSave(props.onSave);
   const Form = formOf(props);
-  return <Form {...props} isInvalid={props.isInvalid || problem !== null} problemId={problem?.id} />;
+  return (
+    <Form {...props} {...save} isInvalid={props.isInvalid || problem !== null} problemId={problem?.id} />
+  );
 };

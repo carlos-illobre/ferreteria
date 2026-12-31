@@ -24,7 +24,7 @@ desarrollo aparte después del MVP (`vision.md`) y puede reemplazar este *servic
    - guarda en caché los archivos del build (todos con hash en el nombre), con la lista que genera Vite
      (`tools/vite/serviceWorker.ts` la escribe en `sw.js`, con el SHA-256 y el tipo de cada uno);
    - **nada guardado se sirve sin revisar** que sea lo publicado (punto 6);
-   - **nunca** guarda respuestas de `/api`;
+   - **nunca** guarda respuestas de `/api`, ni toca la página con que un empleado abre su recibo (`/recibo`, ADR-0063);
    - las fotos (nombre = hash, ADR-0026) las guarda la caché del navegador con caché permanente; el
      service worker no se mete.
 3. **Arranque:** al abrir, el marco se pide a la red **hasta 1 segundo**; si no llegó, si no hay conexión o si el

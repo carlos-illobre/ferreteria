@@ -59,7 +59,7 @@ export const auditSetup: AuditSetup<AppEnv> = {
   whereOf: (c) => ({
     device: c.var.session.device,
     sessionRef: c.var.session.ref,
-    ip: clientIp(c),
+    ip: c.var.allowedBefore ? null : clientIp(c),
     route: routeOf(c),
     deviceAt: deviceAtOf(c),
   }),

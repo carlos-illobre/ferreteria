@@ -6,7 +6,7 @@ import { home } from "./marks";
 export const menu = "[data-letters]";
 const groups = `${menu}, [data-tabs], [role=radiogroup], [role=tablist], [data-mark-grid]`;
 const row = "[data-mark]";
-const controls = `a[href], button, input, select, textarea, summary, [tabindex="0"], [contenteditable], ${row}`;
+const controls = `[data-own-keys], a[href], button, input, select, textarea, summary, [tabindex="0"], [contenteditable], ${row}`;
 // Of a quantity its box is enough, where ← and → are its own; what has its own keys is one stop, to go into it; and a row
 // has its name on it.
 const passed = `[data-steps] button, [data-own-keys] *, ${row} [data-mark-main]`;

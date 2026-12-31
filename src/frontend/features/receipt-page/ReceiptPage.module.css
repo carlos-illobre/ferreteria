@@ -1,0 +1,52 @@
+/* CU-26 ADR-0063: the page of an employee's receipts: one card, read on a phone. It scrolls by itself: the body does not (base.css). */
+@layer components {
+  .page {
+    height: 100vh;
+    overflow: auto;
+    background: var(--background);
+  }
+  .column {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s5);
+    justify-items: center;
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
+    padding: var(--s5) var(--s4);
+  }
+  .logo {
+    height: 40px;
+  }
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s4);
+    width: 100%;
+    padding: var(--s5);
+    background: var(--surface);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-1);
+    font-size: 17px;
+    line-height: 25px;
+  }
+  .title {
+    margin: 0;
+    font: 600 24px/30px var(--font-display);
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s2);
+  }
+  /* White also in the dark mode: it is the paper. */
+  .sheet {
+    display: block;
+    user-select: none;
+    /* Two taps open it: they do not enlarge the page. */
+    touch-action: manipulation;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+  }
+}

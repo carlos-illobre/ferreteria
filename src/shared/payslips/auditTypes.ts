@@ -31,6 +31,9 @@ export const auditTypes: readonly AuditTypeDeclaration[] = [
   declare("businessSaved", "Cambió los datos de un comercio", "store"),
   declare("employeeSaved", "Cambió los datos de un empleado", "users"),
   declare("emailChanged", "Cambió el correo de un empleado", "mail"),
+  // RF-RS-67.
+  declare("phoneLinked", "Vinculó el celular de un empleado", "smartphone-nfc"),
+  declare("phoneUnlinked", "Desvinculó el celular de un empleado", "unlink"),
   declare("logoSaved", "Cambió el logo de un comercio", "image-plus"),
   declare("settingSaved", "Completó un dato de sueldos", "calculator"),
   declare("scaleSaved", "Confirmó la escala de sueldos", "layers"),

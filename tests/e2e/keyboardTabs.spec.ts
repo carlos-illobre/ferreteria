@@ -30,15 +30,14 @@ test("Productos, a tab of its section with filters: from the tabs down to the ro
   // The line of the search box, straight to what it found, and up through the filters.
   const finder = page.getByPlaceholder("Buscá por nombre, marca o código");
   await press(page, "ArrowDown", "ArrowRight");
-  await expect(finder).toBeFocused();
+  await expect(finder).toHaveAttribute("data-marked", "");
   await press(page, "ArrowDown");
   await expect(marked(page)).toHaveAttribute("data-mark", "");
   await press(page, "ArrowUp");
   await go(page, "ArrowLeft", /^Todos\d/);
   await walk(page, [["ArrowRight", /^Sin contar/]]);
-  await press(page, "ArrowUp");
-  await expect(finder).toBeFocused();
-  await press(page, "ArrowUp");
+  // By the line of the search box, on what is nearest.
+  await press(page, "ArrowUp", "ArrowUp");
   await role(page, "tab");
 });
 

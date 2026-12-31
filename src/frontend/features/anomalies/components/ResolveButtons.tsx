@@ -71,8 +71,8 @@ const Asked = (props: { on: string; isWide: boolean; onOther: () => void }): JSX
 );
 
 // Only «Marcar revisada» waits for the comment; the other button only goes to the operation.
-const isWaitingComment = (anomaly: Anomaly, comment: string): boolean =>
-  needsComment(anomaly) && !comment.trim();
+const waitingFor = (anomaly: Anomaly, comment: string): string | null =>
+  needsComment(anomaly) && !comment.trim() ? "Primero escribí un comentario." : null;
 
 // The suggested way and the other, each resolving in one tap (RF-AN-02); the suggested one shows its
 // spinner while the backend applies it.
@@ -102,7 +102,7 @@ export const ResolveButtons = ({ anomaly, comment, onDone }: ResolveButtonsProps
         mainIcon={onDone ? undefined : "check"}
         isWide={Boolean(onDone)}
         isBusy={isBusy}
-        isDisabled={isWaitingComment(anomaly, comment)}
+        offWhy={waitingFor(anomaly, comment)}
         mainShortcut="anomalies.solve"
         // RF-TE-24: it opens a public request, with neither undo nor confirmation.
         isMainAsked={isAskingParser(anomaly)}

@@ -30,7 +30,7 @@ const Amount = ({ state, onSave }: CostFormProps): JSX.Element => (
       value={state.form.amount}
       placeholder="0"
       onChange={(amount) => state.patch({ amount })}
-      onEnter={onSave}
+      onSave={onSave}
     />
   </Field>
 );
@@ -51,7 +51,7 @@ export const CostForm = ({ state, onSave }: CostFormProps): JSX.Element => {
             placeholder="Ej.: Gas"
             maxLength={textLimits.costName}
             onInput={(name) => patch({ name })}
-            onEnter={onSave}
+            onSave={onSave}
           />
         </Field>
         <Field label="Se pagó el" for="cost-paid-on">

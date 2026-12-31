@@ -65,6 +65,8 @@ test("RF-TE-25: with a window open the page's wait", async ({ page }) => {
   await page.keyboard.press("Alt+x");
   await page.keyboard.press("Alt+0");
   await page.keyboard.press("Escape");
+  // The first one takes the cursor out of its box.
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(rows(page)).toHaveCount(1);
 });

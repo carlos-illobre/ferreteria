@@ -1,6 +1,7 @@
 // CU-01 RF-US-34 RF-US-35: who may sign in, against the real backend: «@gmail.com» already written, the advice for a
 // mistyped domain, and the question before taking someone's access away.
 import { expect, test, type Page, type Response } from "@playwright/test";
+import { arrowTo } from "./keyboardSteps";
 import { signedIn } from "./signedIn";
 
 const saved = (page: Page, action: string): Promise<Response> =>
@@ -31,9 +32,9 @@ test("RF-US-34: «@gmail.com» ya está puesto, y un dominio mal tipeado trae un
   await expect(advice).toHaveText("¿Quisiste decir usuario8@gmail.com?");
   await field.fill("usuario8@gmial.com");
   await expect(advice).toHaveText("¿Quisiste decir usuario8@gmail.com?");
-  await field.press("Tab");
-  await expect(advice).toBeFocused();
-  await advice.press("Enter");
+  await page.locator("[data-keyboard-said]").waitFor({ state: "attached" });
+  await arrowTo(page, advice);
+  await page.keyboard.press("Enter");
   await expect(field).toHaveValue("usuario8@gmail.com");
   await expect(field).toBeFocused();
   // Only advice: Enter adds what is written.

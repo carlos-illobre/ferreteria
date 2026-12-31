@@ -11,7 +11,7 @@ interface Look {
   label: string;
   icon: IconName;
   variant: "primary" | "soft";
-  isDisabled?: boolean;
+  offWhy?: string | null;
   onClick: () => void;
 }
 
@@ -30,7 +30,7 @@ const lookOf = (sales: SalesStore, day: SalesDay): Look => {
       label: "Cerrar la caja",
       icon: "lock",
       variant: "primary",
-      isDisabled: !day.sales.length && !hasMoves(day),
+      offWhy: day.sales.length || hasMoves(day) ? null : "Todavía no hubo ventas ni movimientos de plata.",
     },
     onClick: () => (sales.layer.value = { kind: "close" }),
   };

@@ -6,7 +6,7 @@ import { Button, Icon } from "@modules/ui-kit/client/ui/index";
 export interface AddToSaleButtonProps {
   productId: string;
   // A product not for sale (symbolic price, RF-LP-14) cannot be added.
-  isDisabled?: boolean;
+  isNotForSale?: boolean;
   // The phone's bar says only the words.
   hasIcon?: boolean;
   // Its data-shortcut.
@@ -16,7 +16,7 @@ export interface AddToSaleButtonProps {
 // RF-US-07: the product goes to the sale in progress, and Vender opens with it.
 export const AddToSaleButton = ({
   productId,
-  isDisabled,
+  isNotForSale,
   hasIcon = true,
   shortcut,
 }: AddToSaleButtonProps): JSX.Element => {
@@ -26,7 +26,7 @@ export const AddToSaleButton = ({
       variant="primary"
       size="lg"
       isBlock
-      isDisabled={isDisabled ?? false}
+      offWhy={isNotForSale ? "No es para vender: su precio en la lista es simbólico." : null}
       data-shortcut={shortcut}
       onClick={() => navigate(`/sell?add=${productId}`)}
     >

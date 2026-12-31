@@ -31,7 +31,7 @@ import {
 import type { ReceiptRef } from "@shared/payslips/types";
 import { mailUses } from "@shared/mail/mailUses";
 import { closeUnissued } from "./closeUnissued";
-import { mailReceipt } from "./receiptMails";
+import { mailReceipt } from "./mailReceipt";
 import { receiptData, receiptsData } from "./payslipScreens";
 import { payslipDb, payslipWrite } from "./payslipWrite";
 

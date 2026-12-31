@@ -15,7 +15,7 @@ export const SaveButton = (): JSX.Element => {
       size="lg"
       isBlock={!isPhone}
       icon={isPhone ? undefined : "check"}
-      isDisabled={!count.product.value}
+      offWhy={count.product.value ? null : "Primero buscá o escaneá un producto."}
       class={isPhone ? text.grow : undefined}
       data-shortcut="count.save"
       onClick={count.save}

@@ -20,6 +20,7 @@ const appWith = async (): Promise<{ app: Hono<AccessEnv>; db: Db }> => {
   const app = new Hono<AccessEnv>()
     .get("/owner", allow("fixed.giveBoss"), (c) => c.json("seen"))
     .post("/owner", allow("fixed.giveBoss"), (c) => c.json("given"))
+    .post("/undo", allow.withoutConfirming("fixed.giveBoss"), (c) => c.json("undone"))
     .post("/know", allow("people.manage"), (c) =>
       c.json(
         ["fixed.giveBoss", "notes.edit"].map((id) => [
@@ -66,6 +67,13 @@ describe("RF-US-29: a change of power asks for a recent proof of who acts", () =
     await giveDirect(db, "u1", ["owner"]);
     expect(await ask(app, "/owner", post())).toEqual([403, confirmNeeded("fixed.giveBoss")]);
     expect(await ask(app, "/owner", post({ confirmed: "yes" }))).toEqual([200, "given"]);
+  });
+
+  it("ADR-0047 §8: what only takes power away asks for its permission, never for the proof", async () => {
+    const { app, db } = await appWith();
+    expect((await ask(app, "/undo", post()))[1]).toMatchObject({ code: "no_permission" });
+    await giveDirect(db, "u1", ["owner"]);
+    expect(await ask(app, "/undo", post())).toEqual([200, "undone"]);
   });
 
   it("ADR-0047 §8: reading never asks for it", async () => {

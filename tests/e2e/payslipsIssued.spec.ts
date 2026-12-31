@@ -1,9 +1,12 @@
 // CU-26 RF-RS-25 RF-RS-28 RF-RS-29 RF-RS-31 RF-RS-41 RF-RS-43 RF-RS-44 RF-RS-49: an issued receipt against the server: issued, printed,
 // downloaded, signed, voided and made again. With a business and somebody of its own.
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { e2eIssuerToken } from "./e2eSession";
+import { e2eIssuerToken, e2eReceiptToken } from "./e2eSession";
 import { watchReach } from "./keyboardReach";
-import { walkAll } from "./keyboardWalks";
+import { missedByArrows } from "./arrowsWalk";
+import { walkBoxes } from "./keyboardWalks";
+import { fullSheet } from "./payslipFull";
+import { payslipPhone } from "./payslipPhone";
 import { openApproved, setMail } from "./payslipReady";
 import { payslipSteps } from "./payslipSteps";
 import { signedIn } from "./signedIn";
@@ -71,30 +74,69 @@ test("CU-26 RF-RS-28 RF-RS-41 RF-RS-44: se emite, se imprime, se descarga y se m
   await watchReach(page);
   await page.reload();
   await expect(sheetOf(page)).toBeVisible();
-  await walkAll(page);
+  await walkBoxes(page);
+  expect(await missedByArrows(page)).toEqual([]);
 });
 
-// The receipt of the test above. The server is not installed (it listens on a port), so nothing goes out.
-test("CU-26 RF-RS-36 RF-RS-38 RF-RS-42: se manda por correo: dice a quién y qué, y sin instalar en un servidor no sale", async ({
+// The receipt of the test above, sent and opened by its employee. The server is not installed (it listens on a port), so no mail goes out: the token is known (server.mjs).
+test("CU-26 RF-RS-36 RF-RS-38 RF-RS-42 RF-RS-67 RF-RS-68 RF-RS-70: se vincula el celular, se manda, y se abre solo con ese celular", async ({
   page,
+  browser,
 }) => {
+  test.setTimeout(120_000);
   await signedIn(page, "/payslips", e2eIssuerToken);
   await setMail(page, "empleado2@ejemplo.com");
   await page.goto("/payslips");
   await page.getByText("Dora Prueba").first().click();
+
+  const { phone, code, requests } = await payslipPhone.link(page, browser);
+
   await button(page, "Mandar por correo").click();
   const dialog = page.getByRole("dialog", { name: "Mandar por correo" });
   await expect(dialog.getByText("empleado2@ejemplo.com")).toBeVisible();
-  await expect(dialog.getByText("Recibo de sueldo 12-2026.pdf")).toBeVisible();
   await expect(
-    dialog.getByText(
-      /^Este es un recibo de prueba: no tiene validez\.\s+Te mandamos tu recibo de sueldo de diciembre\. Se abre con/,
-    ),
+    dialog.getByText(/^Este es un recibo de prueba: no tiene validez\.\s+Hola, Dora Prueba:/),
   ).toBeVisible();
   await button(dialog, "Mandar").click();
-  await expect(page.getByText("De prueba: no se mandó")).toBeVisible();
+  await expect(page.getByText(/^De prueba: no se mandó/)).toBeVisible();
   await button(page, "Ver cómo salía").click();
   await expect(page.getByRole("dialog", { name: "Cómo salía" })).toContainText("empleado2@ejemplo.com");
+
+  await payslipPhone.open(phone);
+  // Neither secret was ever in an address nor in a header.
+  expect(requests.length).toBeGreaterThan(5);
+  expect(requests.join("\n")).not.toContain(e2eReceiptToken);
+  expect(requests.join("\n")).not.toContain(code);
+  await payslipPhone.checkGone({ phone, browser, code });
+
+  await page.reload();
+  await expect(
+    page.getByText(/Lo abrió el 16\/12\/2026 a las \d\d:\d\d\. Vence el 15\/01\/2027\./),
+  ).toBeVisible();
+  await expect(button(page, "Mandar otra vez")).toBeVisible();
+});
+
+// The receipt of the tests above.
+test("CU-26 RF-RS-74: la hoja se ve en pantalla completa, tapada como los importes, y al cerrarla no queda nada", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await signedIn(page, "/payslips", e2eIssuerToken);
+  await page.getByText("Dora Prueba").first().click();
+  await expect(sheetOf(page)).toBeVisible();
+  await fullSheet.checkOpenings(page);
+  await fullSheet.checkSheet(page);
+  await fullSheet.checkExpired(page);
+});
+
+test("CU-26 RF-RS-74: en el celular la hoja tapa la ventana y se agranda con dos dedos", async ({
+  browser,
+}) => {
+  const { baseURL } = test.info().project.use;
+  const viewport = { width: 390, height: 844 };
+  const context = await browser.newContext({ baseURL, viewport, isMobile: true, hasTouch: true });
+  await fullSheet.checkPhone(await context.newPage());
+  await context.close();
 });
 
 // The receipt of the tests above.
@@ -102,6 +144,8 @@ test("CU-26 RF-RS-31 RF-RS-43: se busca, se anula con su motivo y se hace otro, 
   page,
 }) => {
   await signedIn(page, "/payslips", e2eIssuerToken);
+  // RF-TE-44: with receipts there is a search box, and the cursor is in it.
+  await expect(page.getByPlaceholder("Buscá por empleado o por mes")).toBeFocused();
   await show(page);
   await page.getByPlaceholder("Buscá por empleado o por mes").fill("dora diciembre");
   await page.getByRole("radio", { name: /^Falta la firma/ }).click();
@@ -109,9 +153,15 @@ test("CU-26 RF-RS-31 RF-RS-43: se busca, se anula con su motivo y se hace otro, 
   await page.getByText("Dora Prueba").click();
   await button(page, "Anular").click();
   const dialog = page.getByRole("dialog", { name: "Anular el recibo" });
+  // RF-TE-08: Tab comes to «Anular» only once the reason is written.
+  await expect(dialog.getByLabel("Por qué")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByLabel("Por qué")).toBeFocused();
   await button(dialog, "Anular").click();
   await expect(dialog.getByRole("status")).toHaveText("Falta el motivo.");
   await dialog.getByLabel("Por qué").fill("La fecha de pago está mal");
+  await page.keyboard.press("Tab");
+  await expect(button(dialog, "Anular")).toBeFocused();
   await button(dialog, "Anular").click();
   await expect(page.getByText("Se anuló: La fecha de pago está mal")).toBeVisible();
   await button(page, "Hacer otro").click();

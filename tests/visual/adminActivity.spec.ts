@@ -11,7 +11,7 @@ const keeping = async (page: Page): Promise<void> =>
 test("activity kept, lowering", async ({ page }) => {
   await open(page, "/admin", { ready: "Porcentajes de ganancia" });
   await keeping(page);
-  await page.getByRole("button", { name: "Cambiar", exact: true }).click();
+  await page.getByRole("button", { name: "Actualizar", exact: true }).click();
   await page.getByLabel("Se guarda", { exact: true }).fill("3");
   await page.getByLabel("Se guarda", { exact: true }).blur();
   await page.getByText("Se borrará la actividad").waitFor();
@@ -28,7 +28,7 @@ test("activity kept, lowered", async ({ page }) => {
 test("activity kept, changed meanwhile", async ({ page }) => {
   await open(page, "/admin?audit=stale", { ready: "Porcentajes de ganancia" });
   await keeping(page);
-  await page.getByRole("button", { name: "Cambiar", exact: true }).click();
+  await page.getByRole("button", { name: "Actualizar", exact: true }).click();
   await page.getByLabel("Se guarda", { exact: true }).fill("8");
   await page.getByRole("dialog").getByRole("button", { name: "Guardar", exact: true }).click();
   await page.getByText("Otra persona cambió cuánto se guarda la actividad", { exact: false }).waitFor();

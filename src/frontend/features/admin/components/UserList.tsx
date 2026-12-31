@@ -13,8 +13,7 @@ import { UserRolesSheet } from "./UserRolesSheet";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./UsersCard.module.css";
 
-// RF-US-11: nobody takes their own access away; the tip says why (on the wrapper: a disabled
-// button gets no mouse).
+// RF-US-11: nobody takes their own access away; the button is off and says so (RF-GE-14).
 const RemoveButton = ({ user }: { user: AuthorizedUser }): JSX.Element => {
   const admin = useAdmin();
   const [isAsking, setIsAsking] = useState(false);
@@ -22,33 +21,21 @@ const RemoveButton = ({ user }: { user: AuthorizedUser }): JSX.Element => {
     setIsAsking(false);
     admin.removeUser(user.email);
   };
-  const button = (
-    <Button
-      variant="plain"
-      size="sm"
-      isIcon
-      label={user.isYou ? "No podés quitar tu propio acceso" : "Quitar el acceso"}
-      tip={user.isYou ? undefined : "Quitar el acceso"}
-      icon="user-minus"
-      data-more
-      data-danger
-      isDisabled={Boolean(user.isYou)}
-      onClick={() => setIsAsking(true)}
-    />
-  );
-  if (!user.isYou)
-    return (
-      <>
-        {button}
-        {isAsking && (
-          <RemoveUserDialog email={user.email} onClose={() => setIsAsking(false)} onRemove={remove} />
-        )}
-      </>
-    );
   return (
-    <span class={styles.self} data-tip="No podés quitar tu propio acceso">
-      {button}
-    </span>
+    <>
+      <Button
+        {...{ variant: "plain", size: "sm", isIcon: true, icon: "user-minus" }}
+        label="Quitar el acceso"
+        tip="Quitar el acceso"
+        offWhy={user.isYou ? "No podés quitar tu propio acceso." : null}
+        data-more
+        data-danger
+        onClick={() => setIsAsking(true)}
+      />
+      {isAsking && (
+        <RemoveUserDialog email={user.email} onClose={() => setIsAsking(false)} onRemove={remove} />
+      )}
+    </>
   );
 };
 

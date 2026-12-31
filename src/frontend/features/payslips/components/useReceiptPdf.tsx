@@ -5,7 +5,7 @@ import { pdfPages } from "@lib/pdf/pdfPages";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
 import type { ReceiptData } from "@shared/payslips/types";
 import { getReceiptPdf } from "../api";
-import { createPageHold } from "../createPageHold";
+import { createPageHold } from "@lib/pdf/createPageHold";
 
 export interface ReceiptPdf {
   file: Blob;

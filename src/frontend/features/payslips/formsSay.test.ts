@@ -93,6 +93,12 @@ describe("a datum the accountant fills in (RF-RS-60)", () => {
     ["workRisk", { rate: "101", cents: "1.765" }, "Revisá «Porcentaje»."],
     ["workRisk", { rate: "3", cents: "1.765" }, null],
     ["collectsMoney", {}, "Falta elegir Sí o No."],
+    ["contributions", {}, "Primero contestá «Certificado MiPyME»."],
+    [
+      "contributions",
+      { hasCertificate: "true", contributionCut: "x" },
+      "Faltan «Jubilación», «PAMI» y «Fondo de Asistencia Laboral», y revisá «Lo que se descuenta de la base».",
+    ],
     ["agreedPay", {}, "Faltan elegir «Qué se acordó» y «Importe por mes»."],
     ["agreedPay", { as: "none" }, null],
     ["hours", { hours: "50", fullWeek: "48" }, "Revisá «Cuántas trabaja»."],

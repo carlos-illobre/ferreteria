@@ -14,8 +14,8 @@ export interface DecisionButtonsProps {
   isWide?: boolean;
   // The main one shows its spinner (the screen's wait, from its api).
   isBusy?: boolean;
-  // Only the main one: the other way stays available (an anomaly's «Ver el pedido» while no comment is written).
-  isDisabled?: boolean;
+  // Why the main one can do nothing yet; the other way stays available (an anomaly's «Ver el pedido» while no comment is written).
+  offWhy?: string | null;
   // The data-shortcut of each; isMainAsked: the main one only gets the cursor (data-shortcut-ask).
   mainShortcut?: string;
   otherShortcut?: string;
@@ -32,7 +32,7 @@ export const DecisionButtons = (props: DecisionButtonsProps): JSX.Element => (
       isBlock
       icon={props.mainIcon}
       isBusy={Boolean(props.isBusy)}
-      isDisabled={Boolean(props.isDisabled)}
+      offWhy={props.offWhy}
       data-shortcut={props.mainShortcut}
       data-shortcut-ask={props.isMainAsked || undefined}
       onClick={props.onMain}

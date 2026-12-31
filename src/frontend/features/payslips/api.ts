@@ -1,7 +1,12 @@
 // CU-26 RF-RS-07 to RF-RS-11 RF-RS-21 RF-RS-57 RF-RS-59 to RF-RS-63: the data of Recibos de sueldo against the backend (ADR-0028);
 // mocks/api.ts has the same exports.
+import { qrPath } from "@domain/QrCode/qrPath";
+import type { QrDrawing } from "@domain/QrCode/qrDrawing";
+import { listenServerEvent } from "@lib/events/listenServerEvent";
 import { http } from "@lib/http/http";
 import type { MailState } from "@modules/mailer/shared/types";
+import { phoneLink } from "@shared/payslips/phoneLink";
+import type { ServerEvents } from "@shared/events/types";
 import type { WorkedExtra } from "@modules/payslip/shared/payrollViews";
 import type {
   BusinessDetail,
@@ -11,6 +16,8 @@ import type {
   IssueReceipt,
   MailReceipt,
   MarkSigned,
+  PhoneCode,
+  UnlinkPhone,
   PendingRow,
   PeopleData,
   MakeReceipts,
@@ -92,3 +99,24 @@ export const voidReceipt = (asked: VoidReceipt, key: string): Promise<SavedRef> 
   http.post("/api/payslips/receipt/void", asked, key);
 export const deleteDraft = (ref: ReceiptRef, key: string): Promise<{ id: string }> =>
   http.post("/api/payslips/receipt/delete", ref, key);
+
+// RF-RS-67 ADR-0063: the QR that links an employee's phone, drawn; it serves once.
+let ending: Promise<unknown> = Promise.resolve();
+export const newPhoneQr = async (employeeId: string): Promise<QrDrawing> => {
+  // Opened again at once: the end of the one before must not reach the server after this one.
+  await ending;
+  const { code } = await http.post<PhoneCode>("/api/payslips/phone/new", { employeeId });
+  return qrPath(phoneLink.of(new URL(import.meta.env.BASE_URL, location.origin).href, code));
+};
+// Its window was closed: the QR ends with it. Sent once: if it does not arrive, the QR ends by itself in 2 minutes.
+export const endPhoneQr = (employeeId: string): void => {
+  ending = http.postLasting("/api/payslips/phone/close", { employeeId }).catch(() => undefined);
+};
+export type PhoneStep = ServerEvents["employeePhone"]["step"];
+// What the phone does with it. Returns the function that stops listening.
+export const listenPhone = (employeeId: string, listener: (step: PhoneStep) => void): (() => void) =>
+  listenServerEvent<ServerEvents["employeePhone"]>("employeePhone", ({ employeeId: of, step }) => {
+    if (of === employeeId) listener(step);
+  });
+export const unlinkPhone = (asked: UnlinkPhone, key: string): Promise<{ id: string }> =>
+  http.post("/api/payslips/phone/unlink", asked, key);

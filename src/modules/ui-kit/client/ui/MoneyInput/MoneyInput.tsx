@@ -18,6 +18,7 @@ export interface MoneyInputProps {
   hasFocus?: boolean;
   onChange: (value: number | null) => void;
   onEnter?: () => void;
+  onSave?: () => void;
 }
 
 // Whole pesos with their dots («999.999.999.999»).

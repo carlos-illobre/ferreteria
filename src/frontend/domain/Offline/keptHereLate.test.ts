@@ -47,6 +47,19 @@ describe("what is asked before and answers late", () => {
     expect(offlineNews.told.value).toBeNull();
   });
 
+  it.each(["before", "after"])(
+    "RF-SC-34: Ingreso asks what waits %s the server says that nobody is in: it is told that something does",
+    async (when) => {
+      await (await signedIn()).offlineSales.add(one, sale);
+      const { offlineDevice } = await openPage();
+      const { keptHere } = await import("./keptHere");
+      const asked = when === "before" ? keptHere.refresh() : null;
+      const ending = offlineDevice.forget();
+      await Promise.all([asked ?? keptHere.refresh(), ending]);
+      await vi.waitFor(() => expect(keptHere.now.value).toMatchObject({ sales: [], others: 1 }));
+    },
+  );
+
   it("RF-SC-12: the last one asked is what shows", async () => {
     const { offlineSales } = await signedIn();
     const { keptHere } = await import("./keptHere");

@@ -44,10 +44,10 @@ test("to review, a line corrected, and approved", async ({ page }) => {
 
 test("the accountant's amount, and data missing", async ({ page }) => {
   await openShown(page, "/employee/bruno", { ready: "Sus datos" });
-  await row(page, "Hace viajes largos, como chofer o ayudante");
-  await page.getByRole("radio", { name: "Sí" }).click();
-  await button(page, "Guardar");
-  await page.getByText("Se guardó «Hace viajes largos").waitFor({ state: "hidden" });
+  // RF-RS-73: in its row; it is saved once its «Deshacer» goes by.
+  const far = page.getByRole("radiogroup", { name: "Hace viajes largos, como chofer o ayudante" });
+  await far.getByRole("radio", { name: "Sí" }).click();
+  await page.getByText("«Hace viajes largos, como chofer o ayudante»: Sí").waitFor({ state: "hidden" });
   await page.evaluate(() => history.pushState(null, "", "/payslip/bruno-12"));
   await page.evaluate(() => dispatchEvent(new PopStateEvent("popstate")));
   await page.getByText("Lo que pone el contador").waitFor();
@@ -111,6 +111,25 @@ test("issued, hidden", async ({ page }) => {
   await shot(page, "payslips-issued-hidden");
 });
 
+// RF-RS-74: over the whole window, covered and not. Drawn again at its size: a new picture.
+test("issued, in full screen", async ({ page }) => {
+  await openSheet(page, "ana-12");
+  const small = await sheet(page).getAttribute("src");
+  await button(page, "Pantalla completa");
+  const first = page.getByRole("img", { name: /, hoja 1 de 2$/ });
+  await page.waitForFunction(
+    (src) => document.querySelector('[role="dialog"] img')?.getAttribute("src") !== src,
+    small,
+  );
+  await first.evaluate((picture: HTMLImageElement) => picture.decode());
+  await shot(page, "payslips-full");
+  // With the keyboard: the mouse would leave the eye's tip.
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Ocultar los importes" }).press("Enter");
+  await dialog.getByRole("button", { name: "Mostrar los importes" }).blur();
+  await shot(page, "payslips-full-hidden");
+});
+
 // RF-RS-31 RF-RS-38 RF-RS-40: to whom, sent, and whom to tell when it is voided.
 test("sent by mail", async ({ page }) => {
   await openSheet(page, "ana-12");
@@ -121,6 +140,18 @@ test("sent by mail", async ({ page }) => {
   await shot(page, "payslips-mailed");
   await button(page, "Anular");
   await shot(page, "payslips-void-mailed");
+});
+
+// RF-RS-67: nobody could open it yet.
+test("a phone to link before sending", async ({ page }) => {
+  await openShown(page, "/employee/carla", { ready: "Celular para ver sus recibos" });
+  await shot(page, "payslips-employee-no-phone");
+  await button(page, "Vincular su celular");
+  await page.getByLabel("Código para vincular el celular").waitFor();
+  await shot(page, "payslips-link-phone");
+  await page.evaluate(() => document.dispatchEvent(new Event("mock-phone")));
+  await page.getByText(/^Quedó vinculado el celular/).waitFor();
+  await shot(page, "payslips-phone-linked");
 });
 
 test("signed, and voided", async ({ page }) => {

@@ -33,5 +33,14 @@ export default defineConfig({
       "@modules": dir("./src/modules"),
     },
   },
-  build: { target: "chrome120", cssCodeSplit: true, outDir: dir("./dist/frontend"), emptyOutDir: true },
+  build: {
+    target: "chrome120",
+    cssCodeSplit: true,
+    // The app, and the page an employee opens their receipt with, apart from it (ADR-0063).
+    rollupOptions: {
+      input: { index: dir("./src/frontend/index.html"), recibo: dir("./src/frontend/recibo.html") },
+    },
+    outDir: dir("./dist/frontend"),
+    emptyOutDir: true,
+  },
 });

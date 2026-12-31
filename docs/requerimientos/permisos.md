@@ -37,7 +37,7 @@ muestran: quien tiene esos permisos los ve ahí.
 | Costos fijos (P-13) | `expenses.manage` | Costos fijos | Ver, anotar y confirmar los costos fijos e impuestos. | — | — | CU-15 |
 | Recibos de sueldo (P-27) | `payroll.review` | Revisar sueldos | Ver los recibos, los comercios y los empleados, completar lo que falta, cargar la escala, corregir y aprobar. | — | reservado | CU-26 |
 | | `payroll.manage` | Recibos de sueldo | Cargar comercios y empleados, preparar los recibos y marcarlos firmados. | `payroll.review` | reservado | CU-26 |
-| | `payroll.issue` | Emitir recibos de sueldo | Emitir, mandar y anular recibos, y cambiar el correo de un empleado. | `payroll.manage` | reservado, confirma | CU-26 |
+| | `payroll.issue` | Emitir recibos de sueldo | Emitir, mandar y anular recibos, cambiar el correo de un empleado y vincular su celular. | `payroll.manage` | reservado, confirma | CU-26 |
 | Reportes (P-14) | `reports.view` | Reportes | Ver cuánto se vendió, la ganancia, los costos y el resultado. | — | — | CU-16 |
 | Anomalías (P-15) | `anomalies.view` | Ver anomalías | Ver las anomalías del negocio y su detalle. | — | — | CU-03 |
 | | `anomalies.resolve` | Resolver anomalías | Marcar revisadas las del negocio y usar sus arreglos de un toque (precio, recuento, vincular, pedir el lector). | `anomalies.view` | — | CU-03 |

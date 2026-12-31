@@ -1,0 +1,50 @@
+/* RF-GE-18: a document over the whole window. */
+@layer components {
+  .layer {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    background: var(--sunken);
+    /* Two fingers enlarge the document, not the page. */
+    touch-action: pan-x pan-y;
+    animation: open var(--time-nav) var(--ease);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--s2);
+    padding: var(--s2) var(--s3);
+    background: var(--surface);
+    border-bottom: 1px solid var(--rule);
+  }
+  .box {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  /* It has the cursor so the arrows move it: a frame around the whole window says nothing. */
+  .box:focus-visible {
+    outline: none;
+  }
+  .paper {
+    width: 100%;
+    container-type: inline-size;
+  }
+  .page {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+  .page + .page {
+    margin-top: 2%;
+  }
+  @keyframes open {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+}

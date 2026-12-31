@@ -68,14 +68,28 @@
     align-items: center;
     padding: var(--s4) var(--s5);
   }
-  .missing + .missing {
-    border-top: 1px solid var(--rule);
-  }
   .logo {
     width: 96px;
     height: 96px;
     object-fit: contain;
     border-radius: var(--radius);
+  }
+  /* What a mail says, with its lines as they are. */
+  .letter {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .qrBox {
+    position: relative;
+    width: 216px;
+    height: 216px;
+    margin-inline: auto;
+  }
+  .qrBox > div {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 14px;
   }
   .actions {
     display: grid;
@@ -123,12 +137,20 @@
     width: 100%;
     height: auto;
     border-radius: var(--radius);
+    user-select: none;
+    /* Two taps open it: they do not enlarge the page. */
+    touch-action: manipulation;
+  }
+  .sheetTools {
+    display: flex;
+    justify-content: flex-end;
   }
   :global([data-private]) .sheet {
     filter: blur(10px);
   }
-  .missing:first-child {
-    padding-top: var(--card-body-top, var(--s4));
+  /* As covered as the small one, however big it is seen. */
+  :global([data-private]) .fullPage {
+    filter: blur(max(10px, 1.5cqi));
   }
   @media (min-width: 900px) {
     .page {

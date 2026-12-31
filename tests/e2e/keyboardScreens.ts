@@ -21,25 +21,27 @@ interface Way {
   from?: string;
   open?: (page: Page) => Promise<void>;
   token?: string;
+  // RF-TE-44: its main box, with the cursor when it opens; the others have none, and the arrows start at once.
+  main?: string;
 }
 export const screens: Record<string, Way> = {
-  "/sell": {},
+  "/sell": { main: "Buscá un producto para sumarlo" },
   "/lists": {},
-  "/lists/sheet/:id": { from: "/lists", open: openSheet },
-  "/catalog": {},
-  "/price-history": {},
+  "/lists/sheet/:id": { from: "/lists", open: openSheet, main: "Buscá en la planilla" },
+  "/catalog": { main: "Buscá por nombre, marca o código" },
+  "/price-history": { main: "Buscá un producto" },
   "/product/:id": { from: "/price-history", open: openFirst("tbody [data-mark-main]") },
-  "/count": {},
+  "/count": { main: "Buscá un producto para contarlo" },
   "/receive": {},
   "/orders": {},
-  "/order/:id": { from: "/orders", open: openFirst('[data-card^="P-"]') },
+  "/order/:id": { from: "/orders", open: openFirst('[data-card^="P-"]'), main: "Sumá un producto de ERPA" },
   "/invoices": {},
   "/sales": {},
-  "/customers": {},
+  "/customers": { main: "Buscá un cliente por nombre" },
   "/customer/:id": { from: "/customers", open: openFirst("tbody [data-mark-main]") },
   "/expenses": {},
   "/payslips": { token: e2ePayrollToken },
-  "/employees": { token: e2ePayrollToken },
+  "/employees": { token: e2ePayrollToken, main: "Buscá un empleado" },
   "/business": { token: e2ePayrollToken },
   "/pay-scale": { token: e2ePayrollToken },
   "/pay-missing": { token: e2ePayrollToken },
@@ -47,19 +49,29 @@ export const screens: Record<string, Way> = {
   "/anomalies": {},
   "/admin": {},
   "/shop-hours": {},
-  "/users": {},
+  "/users": { main: "Correo" },
   "/roles": {},
   "/audit": {},
   "/processes": {},
   "/secrets": {},
   "/settings": {},
-  "/shortcuts": {},
+  "/shortcuts": { main: "Buscá una acción o una tecla" },
   "/feedback": {},
 };
 // The seed has nobody employed: payslips.spec.ts walks over what it adds.
 export const elsewhere = ["/employee/:id", "/payslip/:id"];
 // Without the frame: only Tab goes over them.
 export const frameless = { "/": "Continuar con Google", "/privacidad": "consultas@ejemplo.com" };
+
+// RF-TE-08: a window of each kind, by the button that opens it.
+export const windows = [
+  ["/customers", "Agregar un cliente"],
+  ["/sales", "Cargar ventas en papel"],
+  ["/sales", "Ver otro día"],
+  ["/expenses", "Anotar un costo fijo"],
+  ["/count", "Dar de baja unidades"],
+  ["/sell", "Reportar un error o una mejora"],
+] as const;
 
 const isLoaded = async (page: Page): Promise<void> => {
   await page.locator("h1").first().waitFor();

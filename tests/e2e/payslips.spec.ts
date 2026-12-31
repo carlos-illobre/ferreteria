@@ -3,7 +3,8 @@
 import { expect, test } from "@playwright/test";
 import { e2eAccountantToken, e2ePayrollToken, e2eToken } from "./e2eSession";
 import { watchReach } from "./keyboardReach";
-import { walkAll } from "./keyboardWalks";
+import { missedByArrows } from "./arrowsWalk";
+import { walkBoxes } from "./keyboardWalks";
 import { payslipSteps } from "./payslipSteps";
 import { signedIn } from "./signedIn";
 
@@ -63,7 +64,8 @@ test("RF-RS-07 RF-RS-59 RF-RS-61: un comercio, un empleado y lo que falta comple
   await watchReach(page);
   await page.reload();
   await expect(page.getByText("Sueldo acordado", { exact: true })).toBeVisible();
-  await walkAll(page);
+  await walkBoxes(page);
+  expect(await missedByArrows(page)).toEqual([]);
 });
 
 // With the business and the employee of the test above.
@@ -91,11 +93,13 @@ test("CU-26 RF-RS-24 RF-RS-25 RF-RS-26: uno prepara el recibo del mes; el contad
   await watchReach(page);
   await page.reload();
   await expect(page.getByText("Para revisar", { exact: true })).toBeVisible();
-  await walkAll(page);
+  await walkBoxes(page);
+  expect(await missedByArrows(page)).toEqual([]);
   for (const list of ["/payslips", "/employees"]) {
     await page.goto(list);
     await expect(page.getByText("Ana Ejemplo")).toBeVisible();
-    await walkAll(page);
+    await walkBoxes(page);
+    expect(await missedByArrows(page)).toEqual([]);
   }
 
   await signedIn(page, "/payslips", e2eAccountantToken);

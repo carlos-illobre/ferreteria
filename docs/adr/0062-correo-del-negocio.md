@@ -26,8 +26,11 @@ conectado para las copias, con otra cuenta (RF-CF-08). Opciones y límites, con 
 
 ## Decisión
 1. **Módulo `src/modules/mailer/`:** `buildMessage`, `sendMail`, la tabla `mail` y el tope del día. No sabe de Ferrebress ni de
-   recibos. La aplicación le pasa la llave, el remitente, `fetch`, la hora, la transacción y los usos declarados
-   (`src/shared/<feature>/mailUses.ts`: id, asunto y texto fijos, tipo de adjunto).
+   recibos. El texto sale dos veces en el mismo correo, simple y en HTML, hecho del mismo texto: dicen siempre lo mismo. En el HTML solo es enlace una dirección `https` sola en su
+   renglón, y muestra la dirección entera; no hay imágenes ni nada pedido afuera, como pide la [guía de Google para quien
+   manda correos](https://support.google.com/mail/answer/81126). El nombre del remitente es el del comercio, si el uso lo da.
+   La aplicación le pasa la llave, el remitente, `fetch`, la hora, la transacción y los usos declarados
+   (`src/shared/<feature>/mailUses.ts`: id, asunto, texto y remitente fijos, tipo de adjunto).
 2. **Conexión**, como la de Drive (ADR-0048 §3): ida atada a la sesión, vuelta propia (`/api/mail/callback`), canje en el
    servidor y llave en `data/secrets/mail-token`. Pide `openid`, `email` y `gmail.send`, **sin**
    `include_granted_scopes`.

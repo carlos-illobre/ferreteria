@@ -45,7 +45,7 @@ para las versiones que se guardan (RF-PN-13).
 
 ## Flujo — cambiar un diagrama
 1. En un diagrama abierto toca «Editar», cambia lo que quiera (como en el flujo principal) y toca «Guardar».
-2. «Cambiar nombre» cambia el nombre y la descripción, sin tocar el dibujo.
+2. «Actualizar los datos» cambia el nombre y la descripción, sin tocar el dibujo.
 - **Otra persona guardó antes** (RF-PN-08): «Otra persona guardó este diagrama mientras lo cambiabas.»
   - «Guardar el mío como copia»: crea «<nombre> (copia)» (o «(copia 2)», si ya existe) con lo que está en pantalla y
     lo abre.

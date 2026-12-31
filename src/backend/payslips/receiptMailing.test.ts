@@ -14,7 +14,7 @@ import { issuedToMail, mailTo } from "./receiptMailFixtures";
 vi.setConfig({ testTimeout: 30_000 });
 vi.mock("@modules/payslip/server/renderPayslip", { spy: true });
 
-// Only the test that looks into the PDF draws it.
+// Nothing here looks into the PDF: it is not drawn.
 beforeEach(() => void vi.mocked(render.renderPayslip).mockImplementation(undrawn));
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -26,24 +26,31 @@ const codeOf = async (answer: Response): Promise<unknown> =>
   ((await answer.json()) as { code?: string }).code;
 
 describe("sending a receipt", () => {
-  it("RF-RS-36 RF-RS-38 RF-RS-39: to the employee, with the month and the business, no amount, and a PDF only their DNI opens", async () => {
+  it("RF-RS-36 RF-RS-38 RF-RS-39: to the employee, who sends it and why, the address on sight and no amount, attachment nor picture", async () => {
     const mailing = await issuedToMail();
     expect((await mailing.read()).mail).toEqual({
-      ...{ to, isReady: true, sent: [], attachmentName: "Recibo de sueldo 12-2026.pdf" },
+      ...{ to, isReady: true, hasPhone: true, sent: [] },
       subject: "Tu recibo de sueldo de diciembre de 2026 · El Tornillo Contento",
-      text: "Te mandamos tu recibo de sueldo de diciembre. Se abre con tu número de DNI. Por favor, imprimilo, firmalo y devolvelo en el local.",
+      text: [
+        "Hola, Ana Ejemplo:",
+        "El Tornillo Contento te manda tu recibo de sueldo de diciembre de 2026.",
+        "Abrilo desde el celular que vinculaste en el local:\nhttp://localhost/recibo#…",
+        "Te va a pedir la huella, la cara o la clave con la que desbloqueás el celular. El enlace sirve hasta el 15/01/2027.",
+        "Por favor, imprimilo, firmalo y devolvelo en el local.",
+        "No te pedimos contraseñas ni datos del banco. Si no esperabas este correo, no abras el enlace y avisale a El Tornillo Contento.",
+      ].join("\n\n"),
     });
-    vi.mocked(render.renderPayslip).mockReset();
     expect(await (await mailing.send()).json()).toEqual({ id: mailing.id, state: "sent" });
     const { headers, parts } = readMessage(String(mailing.gmail.messages[0]));
     const { subject, text } = (await mailing.read()).mail as ReceiptMail;
-    expect(headers).toMatchObject({ From: madeUpAccount.address, To: to, Subject: subject });
-    const [read, attached] = parts.map(({ body }) => body.toString("latin1"));
-    expect(read).toBe(Buffer.from(text).toString("latin1"));
+    const From = `El Tornillo Contento <${madeUpAccount.address}>`;
+    expect(headers).toMatchObject({ From, To: to, Subject: subject });
+    const [read, html] = parts.map(({ body }) => body.toString().replace(/#[0-9a-f]{40}/g, "#…"));
+    expect(parts).toHaveLength(2);
+    expect(read).toBe(text.replace(/\n/g, "\r\n"));
+    expect(html).toContain("<br>http://localhost/recibo#…</p>");
+    expect(html).not.toMatch(/<(img|script|style|link)/);
     expect(subject + text).not.toMatch(/\$|1\.3\d\d/);
-    expect(attached).toMatch(/^%PDF[^]*\/Encrypt/);
-    // 27-00000001-4: the DNI is 1.
-    expect(vi.mocked(render.renderPayslip).mock.lastCall?.[1]).toMatchObject({ password: "1", stamp: null });
   });
 
   it("RF-RS-40 RF-RS-43 RF-RS-48: the receipt shows it, the list too, and Actividad says which, not to whom", async () => {
@@ -94,6 +101,14 @@ describe("what is not sent", () => {
     expect(mailing.gmail.asked).toEqual([]);
   });
 
+  it("RF-RS-67: without a phone to open it with, nothing goes and the screen says so", async () => {
+    const mailing = await issuedToMail();
+    await mailing.app.db.deleteFrom("payslip_phone").execute();
+    expect((await mailing.read()).mail?.hasPhone).toBe(false);
+    expect(await codeOf(await mailing.send())).toBe("payslip_no_phone");
+    expect(mailing.gmail.asked).toEqual([]);
+  });
+
   it("RF-RS-45 RF-RS-46: it asks for «Emitir» and to confirm who acts", async () => {
     const mailing = await issuedToMail();
     const manage: PermissionId[] = ["payroll.review", "payroll.manage"];
@@ -129,11 +144,11 @@ describe("what is not sent", () => {
     const mailing = await issuedToMail({}, "pruebas");
     const { subject, text } = (await mailing.read()).mail as ReceiptMail;
     expect(subject).toMatch(/^\[Prueba\] Tu recibo de sueldo de diciembre de 2026 · /);
-    expect(text).toMatch(/^Este es un recibo de prueba: no tiene validez\.\n\nTe mandamos tu recibo/);
+    expect(text).toMatch(/^Este es un recibo de prueba: no tiene validez\.\n\nHola, Ana Ejemplo:/);
     expect(await (await mailing.send()).json()).toMatchObject({ state: "sent" });
     const { headers, parts } = readMessage(String(mailing.gmail.messages[0]));
     expect(headers).toMatchObject({ To: mailTo, Subject: subject });
-    expect(parts[0]?.body.toString()).toBe(text.replace(/\n/g, "\r\n"));
+    expect(parts[0]?.body.toString().replace(/#[0-9a-f]{40}/, "#…")).toBe(text.replace(/\n/g, "\r\n"));
   });
 
   it.each(["preproduccion", "", "Pruebas"])(

@@ -16,6 +16,7 @@ export const ManualFind = (): JSX.Element | null => {
       <ProductFinder
         products={receive.products.value}
         placeholder="Buscá un producto que llegó"
+        isMain
         onPick={receive.addLine}
       />
     </div>

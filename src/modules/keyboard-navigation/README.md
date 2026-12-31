@@ -4,18 +4,26 @@ For the AI agent of **another project** that wants its web application used with
 this folder and copy it as it is: the module knows nothing of the application it lives in (Ferrebress, ADR-0058), needs
 no framework and has no dependencies.
 
-Two things are never confused: the **text cursor** (the browser's focus: Tab moves it through boxes and buttons) and the
-**mark** (the arrows move it to anything that can be pressed). So a person writes in a search
-box and walks its results at the same time.
+Two things are never confused: the **text cursor** (the browser's focus: Tab moves it from box to box) and the
+**mark** (the arrows move it to anything that can be pressed or written in). So a person writes in a search
+box and walks its results at the same time, and goes over a form without the cursor in every box.
 
 ## What it does
 
 - **Arrows.** They go to every control of the page by what is seen: ← and → along its line; ↑ and ↓ to the next line, in
   the order of the page; past the end of a line, to what is there on the screen, another column or the menu. A group (the
   menu, tabs, options, a calendar) is one stop, on what is chosen, and so is a row, whose buttons → goes over. With nothing
-  marked, ↑ and ↓ go straight to the rows, ← to the section's tabs or the menu, and → into the page. A box takes the
-  cursor. At the ends the mark stays. In a box, ← and → are the text's except at its ends; a text of several lines, a
-  list or a number keeps the four; with something marked, all are the mark's.
+  marked, ↑ and ↓ go straight to the rows, ← to the section's tabs or the menu, and → into the page. At the
+  ends the mark stays.
+- **Boxes.** An arrow only marks a box. Enter on it, or Tab, puts the cursor in, with its content selected; Esc takes it out
+  and leaves the mark there, before the window it is in closes. With the cursor in a box the arrows are the text's, but for ↑
+  and ↓ in a search box, which go to what it found (with nothing written in it, the four go out), and in a quantity. With something marked, all are the mark's. What is
+  written with something marked and the cursor nowhere goes to the search box, if there is one.
+- **Tab** goes from box to box, in the order of the page, from wherever the cursor or the mark is, and after the last one to the
+  main button (`mainButton`), if it can be pressed; then round. One with `data-danger` waits until something is written in its
+  window. Shift + Tab goes back. Where there is no box it is the browser's, but never out of the window on top.
+- **`toMainBox()`**, when a screen opens: the cursor goes to its main box (`data-main-box`), at once or when it comes,
+  unless the person presses something first or is writing elsewhere.
 - **It never starts by itself on what does something,** but where the page says so (`data-mark-start`), and there it takes
   no Enter for its first 0.6 s: that one was meant for what was there before.
 - **Enter opens what is marked, and nothing else:** neither the box nor the button with the cursor gets it. Without a
@@ -26,14 +34,13 @@ box and walks its results at the same time.
   another character is a barcode reader's: its Enter and its spaces press no button and its letters choose nothing, for
   which a letter alone waits those 50 ms. A button that is saving (`aria-busy`) is off.
 - **Windows** (the last visible `[role=dialog]`, `[role=menu]` or `[aria-modal=true]`): only what is inside can be marked,
-  and Tab goes round inside. Opened with a key, the cursor goes to its first box, or to the button that does not do it;
+  and Tab does not leave it. Opened with a key, the cursor goes to its first box, or to the button that does not do it;
   in a menu or a list with one chosen, that option is marked and the cursor stays. When it closes, cursor and mark are where they were.
   Opened with the mouse, nothing moves. Closing it with Esc is the host's.
 - **`toMenu()`** marks the open section and takes the cursor out of its box: each section then opens with its letter
-  alone. Esc goes back. The section opened, the mark leaves the menu and the cursor goes to
-  the new screen's search box (`type="search"` or `role="combobox"`), if it has one.
+  alone. Esc goes back. The section opened, the mark leaves the menu.
 - **`openMore()`** gives the host the actions of the marked row that it says are «more», each with a letter.
-- **Screen readers** hear what is marked: a box that handles a list (`aria-controls`) points to its row with
+- **Screen readers** hear what is marked: a box, by its label; a box that handles a list (`aria-controls`) points to its row with
   `aria-activedescendant`; the rest is said in a live region, with its place and how many there are. A table that draws only
   some of its rows says how many with `aria-rowcount` (its heading counts as one).
 
@@ -46,6 +53,7 @@ It does not listen to shortcuts: the host calls `toMenu` and `openMore` from its
 | `data-mark` | A row: one stop, with its buttons inside. `data-mark="columns"`, the cards of a board: ↑ and ↓ stay in the column. `data-mark="grid"`, the days of a calendar, inside a `data-mark-grid` |
 | `data-mark-whole` | A row that is one thing: what it has is also in what Enter opens |
 | `data-mark-start` | Where the mark starts when it appears by a key: a group with nothing chosen yet, or a window's button |
+| `data-field` | What draws the border of a box with more in it (an icon, a unit): the mark goes around it |
 | `data-steps` | A quantity, with its «−» and «+»: its box is enough, and handles ← and → itself |
 | `data-help` | A «?»: ↓ passes over it, ↑ stops at it |
 | `data-mark-main` | Inside something marked, what Enter clicks instead |
@@ -54,11 +62,12 @@ It does not listen to shortcuts: the host calls `toMenu` and `openMore` from its
 | `data-tabs` | A group of tabs, where → goes into the page: the section's, with `[role=tab]`, or one inside the screen that changes what it shows (views, filters), with `[role=radio]` |
 | `data-cancel` | In a window that asks something, the button that does not do it |
 | `data-more` | A button or a box of the row, or of the page, that goes in «more»; its value, if it has one, is its name there |
+| `data-main-box` | The main box of a screen, for `toMainBox()` |
 | `data-own-keys` | It uses the keys itself (a drawing): with the cursor in it they are all its own. Esc, if it does not use it, takes the cursor out |
 | `data-more-rows` | A button that brings more rows: pressed with the keyboard, the mark goes to the first new one |
-| `data-danger` | With `data-more`: it deletes or takes something away |
+| `data-danger` | It deletes, charges or takes something away: with `data-more`, or on a main button, for Tab |
 
-Also `aria-current`, `aria-selected` and `aria-checked` (the open section and tab), `disabled` and `inert`. What is off,
+Also `aria-expanded="true"` on a box whose own list or calendar is open (Esc is of that), `aria-current`, `aria-selected` and `aria-checked` (the open section and tab), `disabled` and `inert`. What is off,
 hidden or inert is passed over. The module writes `data-marked`, `data-mark-box`, `data-keyboard-said`,
 `aria-activedescendant` and, when it needs one, an `id`.
 
@@ -124,6 +133,7 @@ A whole page, without a build step beyond turning the TypeScript into JavaScript
         say: (name, at, count) => (count ? `${name}, ${at} of ${count}` : name),
         onMenu: (isIn) => document.body.classList.toggle("shows-letters", isIn),
         drawMore,
+        mainButton: "#add",
       });
       addEventListener("keydown", (event) => {
         if (event.altKey && event.key === "0") navigation.toMenu();
@@ -138,16 +148,19 @@ A whole page, without a build step beyond turning the TypeScript into JavaScript
 
 ```
 client/   browser TypeScript, no framework
-  startNavigation.ts   startNavigation({ isOn, say, onMenu, drawMore }) → { toMenu, openMore, marked, stop }: the only
+  startNavigation.ts   startNavigation({ isOn, say, onMenu, drawMore, mainButton }) → { toMenu, openMore, toMainBox, marked, stop }: the only
                        entry; NavigationSetup, Navigation
   stops.ts             what the arrows stop at: controls, groups and rows; itemsAround, menuHome
   places.ts            where things are drawn: what is beside, and what is nearest that way
   zones.ts             nextMark(key, now): where each arrow goes
   start.ts             startIn, startAmong: where the mark starts by itself
   marks.ts             mark, marked, unmark, marksIn; «keyboard:mark» on the document when it changes
-  boxes.ts             isKeyOfField: when an arrow is the text's or the field's
+  boxes.ts             isBox: where something is written; isKeyOfField: when an arrow is the text's or the field's
+  cursor.ts            the cursor into a box that is marked, and out of it
+  mainBox.ts           createMainBox: the cursor in the main box of a screen that opens
   oneAction.ts         createOneAction: a held key or a reader's glued Enter is one too many
-  tabInside.ts         keepTabInside: Tab goes round inside the window on top
+  tabBoxes.ts          createTabBoxes: Tab from box to box, and to the main button
+  tabInside.ts         keepTabInside: with no box, Tab goes round inside the window on top
   windows.ts           watchWindows: with the keyboard, the cursor goes into a window and comes back
   menuLetters.ts       watchMenu, chooseByLetter: to the menu and back, and the letters alone
   moreOf.ts            moreNow: «more» of the marked row; More
@@ -157,7 +170,6 @@ client/   browser TypeScript, no framework
   mark.css             its look
   announce.ts          announceMarks: what a screen reader hears
   keepMark.ts          keepMark: when the marked row goes away, the one left in its place
-  openSection.ts       openSection: a section of the menu opens, and the cursor goes to its search box
   moreRows.ts          watchMoreRows: to the first of the rows a button brought
   onceThere.ts         onceThere: what is about to come on the page, once it is there
   watchPage.ts         watchPage: what comes and goes on the page

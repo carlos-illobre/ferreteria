@@ -80,9 +80,8 @@ const BoxCalendar = (box: Box): JSX.Element | null => {
     if (opened === "inside") input.current?.focus({ preventScroll: true });
     open("closed");
   };
-  // From the box, the browser takes the cursor on to the next one: nobody else handles this key.
+  // From the box, the cursor goes on to the next one, as with any Tab.
   const onTab = (event: KeyboardEvent): void => {
-    event.stopPropagation();
     if (event.shiftKey) event.preventDefault();
     close();
   };
@@ -144,6 +143,8 @@ export const DateBox = (props: DateBoxProps): JSX.Element => {
         {...{
           "aria-label": label,
           "aria-haspopup": "dialog",
+          // Esc is of the calendar first.
+          "aria-expanded": box.opened !== "closed" && box.Picker !== null,
           "aria-invalid": isInvalid,
           "aria-describedby": props.problemId,
         }}

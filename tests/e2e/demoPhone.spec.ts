@@ -4,6 +4,9 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { signedIn } from "./signedIn";
 
+// The sample sells by itself only for whoever has not asked their device for less motion.
+test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
 // What the sample's frame asks the server (the page around it asks for its own Ingreso).
 const frameApiRequests = (page: Page): string[] => {
   const asked: string[] = [];

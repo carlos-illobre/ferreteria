@@ -15,7 +15,7 @@ import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
 import { UnreadPhoto } from "@domain/ReceiptUpload/UnreadPhoto";
 import { SupplierSelect } from "@domain/SupplierPicker/SupplierSelect";
 import { useInvoices } from "../useInvoices";
-import type { InvoiceDraft } from "./invoiceDraft";
+import { type InvoiceDraft, invoiceIds } from "./invoiceDraft";
 import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./InvoiceReview.module.css";
 
@@ -29,14 +29,16 @@ export interface InvoiceReviewProps {
 }
 
 const Supplier = ({ draft, onChange }: InvoiceReviewProps): JSX.Element => (
-  <Field label="Proveedor">
-    <SupplierSelect
-      supplier={draft.supplier || "Elegí el proveedor"}
-      suppliers={useInvoices().data.suppliers}
-      title="Proveedor"
-      isField
-      onPick={(supplier) => supplier && onChange({ ...draft, supplier })}
-    />
+  <Field label="Proveedor" for={invoiceIds.supplier}>
+    <div id={invoiceIds.supplier}>
+      <SupplierSelect
+        supplier={draft.supplier || "Elegí el proveedor"}
+        suppliers={useInvoices().data.suppliers}
+        title="Proveedor"
+        isField
+        onPick={(supplier) => supplier && onChange({ ...draft, supplier })}
+      />
+    </div>
   </Field>
 );
 
@@ -97,8 +99,9 @@ export const InvoiceReview = (props: InvoiceReviewProps): JSX.Element => {
       <div class={styles.fields}>
         <Supplier {...props} />
         <FieldRow>
-          <Field label="Número">
+          <Field label="Número" for={invoiceIds.number}>
             <Input
+              id={invoiceIds.number}
               value={draft.number}
               label="Número"
               maxLength={textLimits.invoiceNumber}
@@ -106,8 +109,9 @@ export const InvoiceReview = (props: InvoiceReviewProps): JSX.Element => {
               onInput={(number) => onChange({ ...draft, number })}
             />
           </Field>
-          <Field label="Total">
+          <Field label="Total" for={invoiceIds.total}>
             <MoneyInput
+              id={invoiceIds.total}
               value={draft.total}
               label="Total"
               onChange={(total) => onChange({ ...draft, total })}

@@ -63,7 +63,7 @@ test("in Inventario, a code read is not the count", async ({ page }) => {
   await expect(page.getByText("7un.", { exact: true })).toBeVisible();
 });
 
-test("in «Cargar ventas en papel» the cursor never leaves the window over the suggestions", async ({
+test("in «Cargar ventas en papel», Tab goes from the suggestions to the next box, inside the window", async ({
   page,
 }) => {
   await openWithKeyboard(page, "/sales");
@@ -75,31 +75,11 @@ test("in «Cargar ventas en papel» the cursor never leaves the window over the 
   await box.fill("cinta");
   await page.getByRole("option").first().waitFor();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("option").first()).toBeFocused();
-  await settled(page);
-  await expect(page.getByRole("option").first()).toBeFocused();
-  await page.keyboard.press("Enter");
   await expect(page.getByRole("option")).toHaveCount(0);
-  await expect(box).toBeFocused();
-});
-
-test("in «Cargar ventas en papel» the list stays if the cursor comes back before it closes", async ({
-  page,
-}) => {
-  await openWithKeyboard(page, "/sales");
-  await page.getByRole("button", { name: "Cargar ventas en papel" }).focus();
-  await page.keyboard.press("Enter");
-  const box = page.getByRole("combobox").first();
-  await settled(page);
-  await box.fill("cinta");
-  const suggestion = page.getByRole("option").first();
-  await suggestion.waitFor();
+  await expect(box).not.toBeFocused();
+  await expect(page.getByRole("dialog").locator("input:focus")).toHaveCount(1);
   await page.keyboard.press("Shift+Tab");
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  await expect(suggestion).toBeFocused();
-  await settled(page);
-  await expect(suggestion).toBeFocused();
+  await expect(box).toBeFocused();
 });
 
 test("a shortcut right after the menu's letter finds its section open", async ({ page }) => {

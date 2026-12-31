@@ -16,9 +16,12 @@ import { settleMonth } from "@modules/payslip/shared/settleMonth";
 import { totalsOf } from "@modules/payslip/shared/totalsOf";
 import type { SavedRef } from "@shared/payslips/types";
 import type * as real from "../api";
+import { qrPath } from "@domain/QrCode/qrPath";
+import { phoneLink } from "@shared/payslips/phoneLink";
 import logo from "./logo.png";
+import { linkPhoneOf, phonesOf, unlinkPhoneOf } from "./phones";
 import { month, payroll, recordOf } from "./payroll";
-import receiptPdf from "./receipt.pdf?url";
+import receiptPdf from "@domain/mocks/receipt.pdf?url";
 import { detailOf, isMade, type MockReceipt, newReceipt, nextNumber, receipts, today } from "./receipts";
 
 const news = {
@@ -78,6 +81,7 @@ export const getEmployee: typeof real.getEmployee = async (id) => {
   return {
     ...{ month, employee, business: found(payroll.businesses, employee.businessId) },
     ...{ settings: viewsOf(id, "employee", employee.startedOn), ordinary: ordinaryOf(employee) },
+    phones: phonesOf(id),
   };
 };
 
@@ -256,4 +260,21 @@ export const voidReceipt: typeof real.voidReceipt = async ({ reason, ...ref }) =
 export const deleteDraft: typeof real.deleteDraft = async ({ id }) => {
   receipts.all = receipts.all.filter((one) => one.id !== id);
   return { id };
+};
+
+// RF-RS-67: a QR nobody reads; the visual tests play the phone with a «mock-phone» event.
+export const newPhoneQr: typeof real.newPhoneQr = () =>
+  qrPath(phoneLink.of("https://ejemplo.com/", "codigo-inventado-de-prueba-000000"));
+export const endPhoneQr: typeof real.endPhoneQr = () => undefined;
+export const listenPhone: typeof real.listenPhone = (employeeId, listener) => {
+  const link = (): void => {
+    linkPhoneOf(employeeId);
+    listener("linked");
+  };
+  document.addEventListener("mock-phone", link);
+  return () => document.removeEventListener("mock-phone", link);
+};
+export const unlinkPhone: typeof real.unlinkPhone = async ({ employeeId, phoneId }) => {
+  unlinkPhoneOf(employeeId, phoneId);
+  return { id: phoneId };
 };

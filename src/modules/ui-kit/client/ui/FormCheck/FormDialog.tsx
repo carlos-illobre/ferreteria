@@ -2,7 +2,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import type { ButtonProps } from "../Button/Button";
 import { Overlay } from "../Overlay/Overlay";
-import { OverlayFoot } from "../Overlay/OverlayFoot";
+import { OverlayFoot, type OverlayFootProps } from "../Overlay/OverlayFoot";
 import type { OverlayProps } from "../Overlay/overlayProps";
 import { FormBody } from "./FormBody";
 import { FormButton } from "./FormButton";
@@ -12,7 +12,9 @@ import type { FormProblem } from "./formProblems";
 export interface FormDialogProps extends Omit<OverlayProps, "foot" | "isFootStacked"> {
   saveText?: string;
   // How the button that saves looks, when it is not the usual one.
-  saveLook?: Partial<Pick<ButtonProps, "variant" | "icon" | "isBusy">>;
+  saveLook?: Partial<Pick<ButtonProps, "variant" | "icon" | "isBusy" | "offWhy">>;
+  // Instead of «Cancelar», which closes it.
+  back?: OverlayFootProps["back"];
   // What goes after «Cancelar».
   start?: ComponentChildren;
   // What keeps it from being saved, in the order of the boxes.
@@ -21,9 +23,10 @@ export interface FormDialogProps extends Omit<OverlayProps, "foot" | "isFootStac
 }
 
 export const FormDialog = (props: FormDialogProps): JSX.Element => {
-  const { saveText = "Guardar", saveLook, start, problems = [], onSave, children, ...window } = props;
+  const { saveText = "Guardar", saveLook, problems = [], onSave, children, ...others } = props;
+  const { back = { onClick: others.onClose }, start, ...window } = others;
   const foot = (
-    <OverlayFoot back={{ onClick: window.onClose }} start={start}>
+    <OverlayFoot back={back} start={start}>
       <FormButton {...saveLook} onSave={onSave}>
         {saveText}
       </FormButton>

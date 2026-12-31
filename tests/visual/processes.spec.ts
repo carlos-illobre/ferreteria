@@ -147,10 +147,10 @@ test.describe("states", () => {
     await shot(page, "processes-new");
   });
 
-  // RF-PN-01: «Cambiar nombre»: the drawing does not change.
+  // RF-PN-01: «Actualizar los datos»: the drawing does not change.
   test("rename", async ({ page }) => {
     await openDiagram(page, "Recepción de mercadería");
-    await page.getByRole("button", { name: "Cambiar nombre" }).click();
+    await page.getByRole("button", { name: "Actualizar los datos" }).click();
     await page.getByRole("textbox", { name: "Nombre" }).waitFor();
     await shot(page, "processes-rename");
   });

@@ -32,7 +32,7 @@ const ApproveAction = ({ open }: ActionsProps): JSX.Element => (
   <div class={styles.actions}>
     <DecisionButton
       {...{ open, variant: "primary", size: "lg", icon: "badge-check", isBlock: true }}
-      isDisabled={receiptStops(open.receipt.value).length > 0}
+      offWhy={receiptStops(open.receipt.value)[0]?.text}
       onClick={() =>
         void open.decide(approveReceipt, { failed: "No se pudo aprobar", saved: "Recibo aprobado" })
       }
@@ -51,7 +51,7 @@ const IssueAction = ({ open }: ActionsProps): JSX.Element => {
     <>
       <DecisionButton
         {...{ open, variant: "primary", size: "lg", icon: "receipt-text", isBlock: true }}
-        isDisabled={receiptStops(open.receipt.value).length > 0}
+        offWhy={receiptStops(open.receipt.value)[0]?.text}
         onClick={() => setAsking(true)}
       >
         Emitir

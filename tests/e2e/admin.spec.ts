@@ -85,10 +85,11 @@ test("RF-US-01: autorizar y quitar un correo; el propio no se puede quitar", asy
   await page.reload();
   // The own row, the innermost block holding the button that can't be used: the side menu shows the same
   // email (who is signed in), so a search on the whole page would find it there before the list arrives.
-  const keep = page.getByRole("button", { name: "No podés quitar tu propio acceso" });
+  const keep = page.locator('[aria-description="No podés quitar tu propio acceso."]');
   const ownRow = page.locator("div").filter({ has: keep }).last();
   await expect(ownRow).toContainText("usuario1@ejemplo.com");
   await expect(keep).toBeDisabled();
+  await expect(keep).toHaveAccessibleName("Quitar el acceso");
   await expect(page.getByText(email)).toBeHidden();
 });
 

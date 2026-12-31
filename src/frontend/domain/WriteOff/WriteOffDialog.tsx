@@ -1,13 +1,13 @@
 // CU-08 CU-11 RF-IN-08 RF-IN-12 RNF-08
 import type { JSX } from "preact";
 import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
-import { Button, Field, Overlay, OverlayFoot, Stack, Stepper } from "@modules/ui-kit/client/ui/index";
+import { Field, FormDialog, Stack, Stepper } from "@modules/ui-kit/client/ui/index";
 import type { WriteOff } from "@shared/catalog/types";
 import type { Product } from "@shared/sell/types";
 import { ReasonPicker } from "../ReasonPicker/ReasonPicker";
 import { writeOffReasons } from "@shared/product/writeOffReasons";
 import { OTHER_REASON } from "../ReasonPicker/reasonText";
-import { useWriteOff } from "./useWriteOff";
+import { useWriteOff, writeOffIds } from "./useWriteOff";
 import { WriteOffPick } from "./WriteOffPick";
 import styles from "./WriteOff.module.css";
 
@@ -24,22 +24,22 @@ export interface WriteOffDialogProps {
 // RF-IN-08: always with a reason; «Otro» (RF-IN-12) is written.
 const REASONS = [...Object.keys(writeOffReasons), OTHER_REASON];
 
-// «Dar de baja»: the product, how many and why; «Otro» asks to write it and, without it, the button
-// stays off (docs/ux/lineamientos.md). The same from Inventario.
+// «Dar de baja»: the product, how many and why; «Otro» asks to write it (docs/ux/lineamientos.md). The same from
+// Inventario.
 export const WriteOffDialog = (props: WriteOffDialogProps): JSX.Element => {
   const { onClose } = props;
   const state = useWriteOff(props);
-  const foot = (
-    <OverlayFoot back={{ onClick: onClose }}>
-      <Button data-shortcut="window.main" variant="danger" isDisabled={!state.canSave} onClick={state.save}>
-        Dar de baja
-      </Button>
-    </OverlayFoot>
-  );
   return (
-    <Overlay title="Dar de baja" icon="package-minus" isIconDesktopOnly foot={foot} onClose={onClose}>
+    <FormDialog
+      {...{ title: "Dar de baja", icon: "package-minus", isIconDesktopOnly: true, onClose }}
+      {...{ saveText: "Dar de baja", saveLook: { variant: "danger" } }}
+      problems={state.problems}
+      onSave={state.save}
+    >
       <Stack>
-        <WriteOffPick product={state.product} products={props.products ?? []} onPick={state.setProduct} />
+        <div id={writeOffIds.product}>
+          <WriteOffPick product={state.product} products={props.products ?? []} onPick={state.setProduct} />
+        </div>
         <Field label="Cuántas">
           <Stepper
             value={formatDecimal(state.quantity)}
@@ -53,14 +53,14 @@ export const WriteOffDialog = (props: WriteOffDialogProps): JSX.Element => {
           reasons={REASONS}
           reason={state.reason}
           other={state.other}
-          otherId="write-off-why"
+          otherId={writeOffIds.why}
           otherLabel="¿Por qué?"
           otherPlaceholder="Por ejemplo: muestra para un cliente"
           onPick={state.setReason}
           onOther={state.setOther}
-          onEnter={state.save}
+          onSave={state.save}
         />
       </Stack>
-    </Overlay>
+    </FormDialog>
   );
 };

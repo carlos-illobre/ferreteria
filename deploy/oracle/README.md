@@ -62,6 +62,9 @@ lo que tiene `env`. Si un token estuvo en `env` y lo borraste con vim, revocalo 
 
 ## 1. Preparar (una sola vez)
 
+> **Elegí el nombre definitivo antes de usar la aplicación.** Las huellas registradas son de ese nombre y no se mudan: con otro, cada persona registra
+> otra vez la suya y cada empleado vincula otra vez su celular, en persona; los enlaces de recibos ya mandados dejan de abrir (ADR-0063 §7).
+
 1. **Subdominio** (ADR-0032 §7): en duckdns.org, entrar, crear el subdominio y poner la IP pública reservada de
    la VPS. No hace falta el actualizador de DuckDNS: la IP no cambia.
 2. **Red de Oracle:** en la consola de Oracle, la *security list* (o el NSG) de la VCN de la VPS deja entrar TCP

@@ -30,9 +30,9 @@ export const ExpensesScreen = (): JSX.Element | null => {
   const navigate = useNavigate();
   if (!expenses) return null;
   const categories = {
-    label: "Cambiar las categorías",
+    label: "Actualizar las categorías",
     icon: "tags" as const,
-    help: "Abre Administración para agregar o cambiar las categorías de costos fijos.",
+    help: "Abre Administración para agregar o actualizar las categorías de costos fijos.",
     onClick: () => navigate("/admin"),
   };
   return (

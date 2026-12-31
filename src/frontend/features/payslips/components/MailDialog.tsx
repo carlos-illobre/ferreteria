@@ -1,4 +1,4 @@
-// CU-26 RF-RS-38 RF-RS-46 RF-CR-12: «Mandar por correo»: to whom, what goes with it and what they will read, before it goes; and, where nothing is sent for real, how it would have gone.
+// CU-26 RF-RS-38 RF-RS-46 RF-CR-12: «Mandar por correo»: to whom and what they will read, before it goes; and, where nothing is sent for real, how it would have gone.
 import type { JSX } from "preact";
 import { Facts, Notice, Overlay, Stack } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
@@ -7,6 +7,7 @@ import { mailReceipt } from "../api";
 import type { OpenReceipt } from "../createReceipt";
 import { plainName } from "../plainName";
 import { SaveDialog } from "./SaveDialog";
+import styles from "../Payslips.module.css";
 
 interface MailProps {
   name: string;
@@ -21,11 +22,10 @@ const MailFacts = ({ name, to, mail }: MailProps): JSX.Element => (
         ["Para", plainName(name)],
         ["Correo", to],
         ["Asunto", mail.subject],
-        ["Adjunto", mail.attachmentName],
       ]}
     />
     <span class={text.row}>Lo que va a leer</span>
-    <p class={text.body}>{mail.text}</p>
+    <p class={`${text.body} ${styles.letter}`}>{mail.text}</p>
   </>
 );
 

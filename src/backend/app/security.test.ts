@@ -30,11 +30,14 @@ const routes = featureRoutes(featureModules.routes).map((route) => ({
 }));
 const actions = routes.filter((route) => !isRead(route.method));
 const guarded = routes.filter((route) => route.first !== allow.signedIn);
+// They only take power away: ending the QR that links a phone (ADR-0063 §1) must not wait for a fingerprint (ADR-0047 §8).
+const withoutConfirming = ["POST /api/payslips/phone/close"];
+const name = ({ method, path }: FeatureRoute): string => `${method} ${path}`;
 // The actions whose guard lets in a permission that asks to confirm (ADR-0047 §8).
-const confirming = actions.filter((route) =>
+const asking = actions.filter((route) =>
   (guardIds(route.first) ?? []).some((id) => permissionCatalog.confirm.has(id)),
 );
-const name = ({ method, path }: FeatureRoute): string => `${method} ${path}`;
+const confirming = asking.filter((route) => !withoutConfirming.includes(name(route)));
 const each = (list: FeatureRoute[]): (readonly [string, FeatureRoute])[] =>
   list.map((route) => [name(route), route] as const);
 
@@ -114,6 +117,18 @@ describe("security of every route", () => {
       expect(await confirmed.json()).not.toMatchObject({ code: "confirm_needed" });
     },
   );
+
+  it("ADR-0047 §8: what only takes power away asks for its permission, not to confirm", async () => {
+    const free = asking.filter((route) => withoutConfirming.includes(name(route)));
+    expect(free).toHaveLength(withoutConfirming.length);
+    for (const { method, path, first } of free) {
+      const test = await testApp();
+      await holdOnly(test, [...(guardIds(first) ?? [])]);
+      const response = await test.request(path, { method });
+      expect(await response.json()).not.toMatchObject({ code: "confirm_needed" });
+      expect(response.status).not.toBe(403);
+    }
+  });
 
   it.each(each(routes))("ADR-0043 §4: %s without session answers 401", async (_, { method, path }) => {
     const { request } = await testApp();

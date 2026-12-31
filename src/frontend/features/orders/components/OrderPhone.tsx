@@ -24,7 +24,9 @@ const Terms = (): JSX.Element => {
   const { discount, expectedOn } = order.order.value;
   const isDraft = order.isDraft.value;
   const when = isDraft
-    ? `Cambiar llegada (${expectedOn ? dayMonth(expectedOn) : "sin fecha"})`
+    ? expectedOn
+      ? `Actualizar llegada (${dayMonth(expectedOn)})`
+      : "Agregar llegada"
     : arrivalText(order.order.value);
   return (
     <Card>

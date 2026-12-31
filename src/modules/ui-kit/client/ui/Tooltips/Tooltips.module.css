@@ -28,9 +28,18 @@
     border-radius: 3px;
     transform: rotate(45deg);
   }
-  .right::before {
+  .tip[data-side="right"]::before {
     top: calc(50% - 6px);
     left: -5px;
+  }
+  .tip[data-side="above"]::before {
+    top: auto;
+    bottom: -5px;
+  }
+  /* Why a button is off: also on the phone, and as long as it needs. */
+  .isWhy {
+    width: max-content;
+    white-space: normal;
   }
   @keyframes tip-in {
     from {
@@ -39,7 +48,7 @@
     }
   }
   @media (max-width: 899px) {
-    .tip {
+    .tip:not(.isWhy) {
       display: none;
     }
   }

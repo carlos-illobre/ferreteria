@@ -112,6 +112,19 @@ test.describe("the business", () => {
 
   test("default", ({ page }) => shot(page, "payslips-business"));
 
+  // RF-RS-08 RF-RS-73: answered in its row, what a «Sí» adds under it, and the long options under their name.
+  test("a yes or no in its row", async ({ page }) => {
+    const certificate = page.getByRole("radiogroup", { name: "Certificado MiPyME" });
+    await certificate.scrollIntoViewIfNeeded();
+    await certificate.getByRole("radio", { name: "Sí" }).click();
+    await page.getByLabel("Hasta qué mes").fill("13/2027");
+    await button(page, "Guardar");
+    await page.getByText("Ese mes no se entiende").waitFor();
+    await shot(page, "payslips-certificate");
+    await page.getByText("Feriado que no se trabaja").scrollIntoViewIfNeeded();
+    await shot(page, "payslips-choices");
+  });
+
   // To the end: the last datum, and the margin under its card.
   test("scrolled to the end", async ({ page }) => {
     await page.getByText("Dónde va OSECAC en el gráfico").scrollIntoViewIfNeeded();

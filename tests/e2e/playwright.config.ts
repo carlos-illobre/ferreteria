@@ -36,6 +36,7 @@ import {
   e2eIssuerToken,
   e2eCarefulToken,
   e2eCarefulPhoneToken,
+  e2eReceiptToken,
   e2eProcessesViewToken,
   e2eRemovedPhoneToken,
   e2eRemovedToken,
@@ -63,6 +64,7 @@ const server = {
     E2E_ISSUER_TOKEN: e2eIssuerToken,
     E2E_CAREFUL_TOKEN: e2eCarefulToken,
     E2E_CAREFUL_PHONE_TOKEN: e2eCarefulPhoneToken,
+    E2E_RECEIPT_TOKEN: e2eReceiptToken,
     E2E_OWNER_ONLY_TOKEN: e2eOwnerOnlyToken,
     E2E_OWNER_ONLY_EMAIL: e2eOwnerOnlyEmail,
     E2E_CONFIRMED_TOKEN: e2eConfirmedToken,
@@ -121,6 +123,9 @@ export default defineConfig({
     locale: "es-AR",
     timezoneId: "America/Argentina/Buenos_Aires",
     viewport: { width: 1366, height: 768 },
+    // Without animations, as the app is for whoever asks their device for it: a press never falls on something that is still
+    // coming in. How they look is the visual tests' and each piece's.
+    contextOptions: { reducedMotion: "reduce" },
     // The service worker would answer from its cache instead of the server under test.
     serviceWorkers: "block",
     trace: "retain-on-failure",

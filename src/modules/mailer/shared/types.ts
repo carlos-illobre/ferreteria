@@ -18,6 +18,8 @@ export interface MailUse<P> {
   permission: string;
   subject: (params: P) => string;
   text: (params: P) => string;
+  // The name the mail shows for who sends it, next to the address; without one, only the address.
+  sender?: (params: P) => string;
   attachment: AttachmentKind | null;
 }
 

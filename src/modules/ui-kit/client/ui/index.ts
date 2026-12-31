@@ -1,6 +1,7 @@
 // The public API of ui-kit/client/ui: import components from "@modules/ui-kit/client/ui/index" only.
 export { ActionBar } from "./ActionBar/ActionBar";
 export { ActionBarSlot } from "./ActionBar/ActionBarSlot";
+export { AnswerRow, type AnswerRowProps } from "./AnswerRow/AnswerRow";
 export { Amount } from "./Amount/Amount";
 export { Avatar } from "./Avatar/Avatar";
 export { Banner } from "./Banner/Banner";
@@ -39,6 +40,8 @@ export { FormCheck } from "./FormCheck/FormCheck";
 export { FormDialog, type FormDialogProps } from "./FormCheck/FormDialog";
 export type { FormProblem } from "./FormCheck/formProblems";
 export { useOwnProblem } from "./FormCheck/useOwnProblem";
+export { FullScreen, type FullScreenProps } from "./FullScreen/FullScreen";
+export { useDoubleTap } from "./FullScreen/useDoubleTap";
 export { FootSpacer } from "./Overlay/FootSpacer";
 export { Gate } from "./Gate/Gate";
 export { grabFrame } from "./CameraView/grabFrame";

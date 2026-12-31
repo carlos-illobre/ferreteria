@@ -1,7 +1,8 @@
 // The «Anotar un costo fijo» form (CU-15, RF-RE-03; RF-GE-07, ADR-0024 §1): what a receipt fills, when it can be
 // saved, what is saved and whether the user corrected what was read; and each cost's icon.
 import { describe, expect, it } from "vitest";
-import { blankCostForm, canSaveCost, costOfForm, filledForm, type ReceiptData } from "./costForm";
+import { besideButton } from "@modules/ui-kit/client/ui/FormCheck/formProblems";
+import { blankCostForm, costProblems, costOfForm, filledForm, type ReceiptData } from "./costForm";
 import { costRows } from "./costRows";
 
 const today = "2026-12-11";
@@ -33,11 +34,11 @@ describe("filling the form with a receipt", () => {
 
 describe("saving", () => {
   it.each([
-    ["RF-RE-03: with what it was and an amount it can be saved", typed, true],
-    ["RF-RE-03: not without what it was", { ...typed, name: " " }, false],
-    ["RF-RE-03: not without an amount", { ...typed, amount: null }, false],
-  ])("%s", (_, form, canSave) => {
-    expect(canSaveCost(form)).toBe(canSave);
+    ["RF-RE-03: with what it was and an amount it can be saved", typed, null],
+    ["RF-RE-03: not without what it was", { ...typed, name: " " }, "Falta «Qué fue»."],
+    ["RF-RE-03: not without an amount", { ...typed, amount: null }, "Falta el monto."],
+  ])("%s", (_, form, said) => {
+    expect(besideButton(costProblems(form))).toBe(said);
   });
 
   it("RF-GE-07: as read, with its reading, not corrected; the name without spaces around", () => {

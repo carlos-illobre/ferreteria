@@ -21,7 +21,7 @@ const Steps = ({ sheet: { search } }: { sheet: Sheet }): JSX.Element => {
       icon={by === 1 ? "chevron-down" : "chevron-up"}
       label={label}
       tip={label}
-      isDisabled={!total}
+      offWhy={total ? null : "Ninguna fila tiene eso."}
       onClick={() => search.step(by)}
     />
   );
@@ -92,6 +92,7 @@ export const SheetFind = ({ sheet }: { sheet: Sheet }): JSX.Element => {
         <SearchField
           value={search.query.value}
           placeholder="Buscá en la planilla"
+          data-main-box
           inputRef={field}
           inputProps={{ onKeyDown, controls: sheetGridId }}
           onInput={search.find}

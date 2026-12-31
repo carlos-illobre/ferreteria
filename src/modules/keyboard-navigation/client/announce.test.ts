@@ -43,6 +43,16 @@ describe("RF-TE-15: a screen reader hears what is marked", () => {
     expect(said()?.length).toBeLessThan(140);
   });
 
+  it("a box, by its label or by what it shows when empty", () => {
+    const boxes = '<label for="price">Price</label><input id="price" /><input placeholder="Your city" />';
+    byId("pay").insertAdjacentHTML("beforebegin", boxes);
+    press("ArrowUp");
+    press("ArrowDown");
+    expect(said()).toMatch(/^Price/);
+    press("ArrowDown");
+    expect(said()).toMatch(/^Your city/);
+  });
+
   it("of a long table drawn a few rows at a time, how many there are, its heading aside", () => {
     document.querySelector("ul")?.setAttribute("aria-rowcount", "7001");
     press("ArrowDown");

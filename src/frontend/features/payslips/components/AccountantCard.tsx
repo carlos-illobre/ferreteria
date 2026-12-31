@@ -7,7 +7,10 @@ import { Button, Card, Pill, Setting } from "@modules/ui-kit/client/ui/index";
 import type { DatumAsk } from "../datumAsk";
 import { datumState } from "../datumState";
 import { datumTexts } from "../datumTexts";
+import { quickDatum } from "../quickDatum";
+import { useQuickAnswers } from "../useQuickAnswers";
 import { DatumDialog } from "./DatumDialog";
+import { QuickLine } from "./QuickLine";
 import { StatePill } from "./StatePill";
 import styles from "../Payslips.module.css";
 
@@ -52,6 +55,8 @@ const Row = ({ view, sayOf, onOpen }: RowProps): JSX.Element => {
 export const AccountantCard = (props: AccountantCardProps): JSX.Element => {
   const { owner, settings, month, reload, sayOf = plainly } = props;
   const [ask, setAsk] = useState<DatumAsk | null>(null);
+  const answers = useQuickAnswers(reload);
+  const askOf = (view: SettingView) => ({ ownerId: owner.id, ownerName: owner.name, ...view });
   const isWhole = settings.every((view) => !datumState(view).isOpen);
   const confirmed = (
     <Pill size="sm" tone="success" icon="circle-check">
@@ -61,14 +66,20 @@ export const AccountantCard = (props: AccountantCardProps): JSX.Element => {
   return (
     <Card title="Lo que completa el contador" help={isWhole && confirmed}>
       <div class={styles.data}>
-        {settings.map((view) => (
-          <Row
-            key={view.setting}
-            view={view}
-            sayOf={sayOf}
-            onOpen={() => setAsk({ ownerId: owner.id, ownerName: owner.name, ...view })}
-          />
-        ))}
+        {settings.map((view) => {
+          const quick = quickDatum(view.setting);
+          const open = (): void => setAsk(askOf(view));
+          return quick ? (
+            <QuickLine
+              key={view.setting}
+              ask={{ ...askOf(view), month }}
+              {...{ quick, answers }}
+              onOpen={open}
+            />
+          ) : (
+            <Row key={view.setting} view={view} sayOf={sayOf} onOpen={open} />
+          );
+        })}
       </div>
       {ask && <DatumDialog {...{ ask, month, reload }} onClose={() => setAsk(null)} />}
     </Card>

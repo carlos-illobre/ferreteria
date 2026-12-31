@@ -12,6 +12,7 @@ import {
 import { businessSchema, emailSchema, employeeSchema } from "@modules/payslip/shared/peopleSchemas";
 import { scaleSchema } from "@modules/payslip/shared/scaleContent";
 import { type SettingId, settings } from "@modules/payslip/shared/settings";
+import { authenticationSchema, registrationSchema } from "@modules/signin/shared/schemas";
 import { idSchema } from "../bounds/idSchema";
 
 // The version on the screen; null for something new.
@@ -56,3 +57,13 @@ export const markSignedSchema = v.object({ ...ref, signedOn: v.nullable(daySchem
 // to: the address on the screen; if it is another by now, nothing is sent (RF-RS-38).
 export const mailReceiptSchema = v.object({ ...ref, to: emailSchema.wrapped });
 export const voidReceiptSchema = v.object({ ...ref, reason: reasonSchema });
+
+// RF-RS-67 ADR-0063: linking an employee's phone, and taking it off. phoneId: its passkey's.
+const phoneIdSchema = v.pipe(v.string(), v.regex(/^[A-Za-z0-9_-]+$/), v.maxLength(1400));
+export const linkPhoneSchema = v.object({ employeeId: idSchema });
+export const unlinkPhoneSchema = v.object({ employeeId: idSchema, phoneId: phoneIdSchema });
+// Without a session: what the QR or the mail says. Whatever comes, one that opens nothing gets the same answer.
+const secretSchema = v.pipe(v.string(), v.maxLength(200));
+export const readPhoneCodeSchema = v.object({ code: secretSchema });
+export const savePhoneSchema = v.object({ ticket: secretSchema, passkey: registrationSchema });
+export const openLinkSchema = v.object({ token: secretSchema, assertion: authenticationSchema });

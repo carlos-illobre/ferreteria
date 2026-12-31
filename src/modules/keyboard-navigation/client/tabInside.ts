@@ -18,7 +18,7 @@ const roundTo = (layer: Element, isBack: boolean): HTMLElement | null | undefine
 };
 
 export const keepTabInside = (event: KeyboardEvent): void => {
-  const layer = event.key === "Tab" ? openLayer() : null;
+  const layer = openLayer();
   if (!layer) return;
   const next = roundTo(layer, event.shiftKey);
   if (next === undefined) return;

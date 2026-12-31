@@ -16,7 +16,7 @@ import type {
 import type { Installation, InstallationAnswer, SignedInAccount } from "@shared/login/types";
 import { securityLimits } from "@shared/security/securityLimits";
 import type { ComputerQr, ConfirmQr } from "../computerQr";
-import { qrPath } from "../qrPath";
+import { qrPath } from "@domain/QrCode/qrPath";
 
 // RF-CF-21 S7 SRV-1: ?ambiente=preproduccion (or =desconocido) on the first address opened, as the server of
 // preproduction (or one that does not know its environment) would say it.

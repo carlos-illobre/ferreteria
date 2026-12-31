@@ -147,7 +147,9 @@ describe("Caddy's file types", () => {
 
 describe("Caddy's Content-Security-Policy", () => {
   it("S6 DEP-1, DEP-2: exactly this one; forms only go to the site itself", () => {
-    const csp = site.map((line) => /^Content-Security-Policy "(.*)"$/.exec(line.trim())?.[1]).filter(Boolean);
+    const csp = site
+      .map((line) => /^\?Content-Security-Policy "(.*)"$/.exec(line.trim())?.[1])
+      .filter(Boolean);
     expect(csp).toEqual([
       "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
     ]);

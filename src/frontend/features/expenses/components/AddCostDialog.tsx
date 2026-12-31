@@ -1,11 +1,11 @@
 // CU-15 RF-RE-03 RNF-08 RF-GE-07
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { Button, Overlay, OverlayFoot } from "@modules/ui-kit/client/ui/index";
+import { FormDialog } from "@modules/ui-kit/client/ui/index";
 import { discardReading } from "../api";
 import {
   blankCostForm,
-  canSaveCost,
+  costProblems,
   costOfForm,
   filledForm,
   type CostForm as Form,
@@ -42,7 +42,6 @@ const useCostForm = (today: string, categories: string[]): CostFormState & { rea
       setRead(null);
       setForm((current) => ({ ...current, receiptName: null }));
     },
-    canSave: canSaveCost(form),
     toCost: () => costOfForm(form, read),
   };
 };
@@ -57,20 +56,17 @@ export const AddCostDialog = ({ onClose }: AddCostDialogProps): JSX.Element => {
     onClose();
   };
   const save = (): void => {
-    if (!state.canSave) return;
     onClose();
     expenses.add(state.toCost());
   };
-  const foot = (
-    <OverlayFoot back={{ onClick: close }}>
-      <Button data-shortcut="window.main" variant="soft" isDisabled={!state.canSave} onClick={save}>
-        Guardar
-      </Button>
-    </OverlayFoot>
-  );
   return (
-    <Overlay title="Anotar un costo fijo" icon="wallet" foot={foot} onClose={close}>
+    <FormDialog
+      {...{ title: "Anotar un costo fijo", icon: "wallet" }}
+      problems={costProblems(state.form)}
+      onSave={save}
+      onClose={close}
+    >
       <CostForm state={state} onSave={save} />
-    </Overlay>
+    </FormDialog>
   );
 };

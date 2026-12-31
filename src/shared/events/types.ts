@@ -21,6 +21,8 @@ export interface ServerEvents {
   deliveryPhoto: { photo: string };
   // CU-20 RF-CF-12: a copy or a restore test ended; «Copias de seguridad» asks for its state again.
   backupChanged: Record<string, never>;
+  // RF-RS-67: the employee's phone read the QR this person shows, or was linked.
+  employeePhone: { employeeId: string; step: "read" | "linked" };
   // CU-22 RF-PN-08: a diagram was created, saved, renamed, set back or deleted, and who did it (their name, as the
   // list shows it); Procesos asks for it again.
   processesChanged: { id: string; by: string };

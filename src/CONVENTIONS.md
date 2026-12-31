@@ -37,7 +37,8 @@ src/frontend/lib/http/                                 the one HTTP client (http
 src/modules/ui-kit/client/storage/                     the only way into the browser's storage: localValue, sessionValue
                                                        (every key under the build's prefix; ESLint forbids the globals)
 src/frontend/lib/image/                                images shrunk to WebP before uploading: shrinkImage, imageSizes, captureScreen
-src/frontend/lib/pdf/                                  a PDF as pictures and on paper (pdf.js, loaded apart): pdfPages, printPages
+src/frontend/lib/pdf/                                  a PDF as pictures and on paper (pdf.js, loaded apart): pdfPages, printPages,
+                                                       useSharpPages (drawn at the size they are seen)
 src/frontend/lib/dev/                                  development-only plumbing: mock delay, kept mock
 src/frontend/domain/<Name>/                            business pieces used by 2+ features (ProductFinder…)
 src/frontend/domain/mocks/                             test data shared by several features
@@ -119,6 +120,9 @@ params ≤ 3 (use one props object) · no `any` · no non-null `!` · explicit r
 ## Components
 - Props in, events out. No data fetching, no mocks, no business rules inside the kit's pieces.
 - Texts come from props; the kit's pieces may default to Spanish (`closeLabel = "Cerrar"`).
+- A window with a form is the kit's `FormDialog` (`problems`: what is missing or wrong, by its box's id), or `FormCheck` with `FormButton`: never
+  a main button that is off (RF-GE-14). Any other button that can do nothing now takes `offWhy`, the reason, which it shows; `isDisabled` is
+  only for while something is on its way. A question that one tap answers is an `AnswerRow` (RF-GE-17), never a window.
 - State: local `useSignal`/`useComputed`; lift to the screen only when two children need it.
 - Desktop and phone share the component (ADR-0009). Layout differences: CSS media query at the
   token breakpoint. Interaction differences (dialog vs sheet, sidebar vs bottom bar): `useViewport()`.
@@ -223,7 +227,7 @@ src/backend/db/             dialect.ts (the only non-portable code), migrate.ts,
 src/backend/daily/          one file per daily task (ADR-0037)       src/backend/reading/   reading documents (ADR-0034)
 src/backend/<feature>/      same name as src/frontend/features/<feature>
   routes.ts                 `export const routes = new Hono<AppEnv>()…`: mounted at /api/<feature>, with session
-  publicRoutes.ts           `publicRoutes`, the same without session (sign-in only)
+  publicRoutes.ts           `publicRoutes`, the same without session (sign-in, Privacidad's contact and the employee's receipt page, ADR-0063)
   onStart.ts                `onStart({ db, clock, filesDir })`, run once after migrating, before serving; what waits on
                             another service it returns as an `AfterListen`, run in the background once serving
   <action>.ts               one operation that writes per file (chargeSale.ts)
@@ -506,7 +510,8 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Horario del local / Abre, cierra / Cierre de un día | `shopHours` (`ShopHours`, `readShopHours`, `saveShopHours`) / `opens`, `closes` / `shopClosingOf`, `nextShopMoment`, `isShopOpen` |
 | Cliente de Google Drive (la frontera angosta) / Drive inventado de las pruebas | `openDrive` (`driveClient`, `DriveError`, `driveMark`) / `fakeDrive` (`backup/drive/driveFixtures`) |
 | Correo del negocio / Uso (para qué se manda) / Cómo terminó un correo | mailer (`sendAppMail`, `mailAccount`) / `mailUses` (`MailUse`) / `MailState` (`mailStateText`) |
-| Mandar el recibo / Adjunto que se abre con el DNI / A quién avisarle al anular | `mailReceipt` (`receiptMails`, `ReceiptMail`) / `lockedReceipt` / `warnTexts` |
+| Mandar el recibo / Su enlace / A quién avisarle al anular | `mailReceipt` (`receiptMails`, `ReceiptMail`) / `payslip_link` (`makeLink`, `openLink`, `SentLink`) / `warnTexts` |
+| Celular vinculado (de un empleado) / Vincular, desvincular / La página del empleado | `LinkedPhone` (`payslip_phone`, `phoneKeys`) / `linkPhone` (event `employeePhone`), `removePhone` / `receipt-page` (`recibo.html`, `receiptPageGuard`, `privatePageHeaders`) |
 | Claves del proyecto de Google del Gmail / Conectar y desconectar el Gmail del negocio / Permiso cortado por Google | `saveMailClient` (`gmailClientId`) / `mailConnect` (`finishMailConnect`, `disconnectMail`; vuelta `MailConnectResult`) / anomaly `mailCut` |
 | Copias configuradas en el servidor / Conectar y desconectar Google Drive / Estado de conectar | `backupConfigOf` / `driveConnect` (`finishDriveConnect`, `disconnectDrive`; vuelta `DriveConnectResult`) / `driveConnectStates` (`googleReturnStates`) |
 | Drive cortado por Google (`invalid_grant`) / Google inventado de conectar | `copyFailed` (motivo `accessCut`, borra el token) / `fakeGoogle` (`backup/driveConnectFixtures`) |
@@ -529,8 +534,10 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Atajo / Su tecla / La tecla de fábrica / Sin tecla | shortcut (`data-shortcut="sell.charge"`) / `keys` / `keyTable` (`domain/Shortcuts`) / `keys: null` |
 | Los atajos de una persona / Uno que cambió / Los que puede usar | `Shortcuts` (`user_shortcut`) / `Choice` / `myKeyTable` |
 | Cambiarlas de lugar / Volver a como viene / Esperando la tecla nueva | `swapKeys` / `reset`, `resetAll` / `waiting` (`captureKey`) |
+| Lo que falta o está mal en un formulario / Por qué un botón está apagado / Un sí o no en su renglón | `FormProblem` (`problems`) / `offWhy` / `AnswerRow` (`yesNo`) |
 | El botón principal de una ventana / Solo lleva el cursor al botón | `data-shortcut="window.main"` / `isToButton`, `data-shortcut-ask` |
 | Recibo de sueldo | payslip (`src/modules/payslip`) |
+| Pantalla completa (de un documento; de la hoja de un recibo) | `FullScreen` / `FullSheet` |
 | Remunerativo / No remunerativo / Descuento / Contribución (del comercio) | `taxable` / `nonTaxable` / `deduction` / `employer` (`LineKind`) |
 | Bruto / Neto, en mano / Lo que le cuesta al comercio | gross / net / cost |
 | CUIL, CUIT | taxId |

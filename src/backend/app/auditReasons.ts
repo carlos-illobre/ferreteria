@@ -68,8 +68,9 @@ const guardUsed = (c: Context<AppEnv>): string => {
 export const auditReasons = async (
   c: Context<AppEnv>,
 ): Promise<(permissions: readonly string[]) => readonly AuditReason[]> => {
-  // A public route: whoever it lets in is anyone with an authorized account.
-  if ((c.var.session as SignedInSession | undefined) === undefined) return () => [anyone];
+  // A public route: whoever it lets in is anyone with an authorized account, unless somebody allowed it before.
+  if ((c.var.session as SignedInSession | undefined) === undefined)
+    return () => c.var.allowedBefore ?? [anyone];
   const guard = guardUsed(c);
   const roles = await rolesOf(c);
   const confirmation = confirmationOf(c);

@@ -48,6 +48,7 @@ const Bar = ({ query, onSearch, onAdd }: BarProps): JSX.Element => (
       class={styles.grow}
       value={query}
       placeholder="Buscá un empleado"
+      data-main-box
       onInput={onSearch}
     />
     {onAdd && (

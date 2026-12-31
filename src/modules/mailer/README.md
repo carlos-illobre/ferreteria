@@ -5,7 +5,7 @@ application it lives in (Ferrebress, ADR-0062), of its permissions, of its scree
 
 ## What it does
 
-- **One mail per call:** one sender, one recipient, one fixed text and at most one attachment (PDF or image). No queue, no timer, no retry: who asked sees how it ended.
+- **One mail per call:** one sender (with the name the use gives, if any), one recipient, one fixed text, plain and as HTML, and at most one attachment (PDF or image). No queue, no timer, no retry: who asked sees how it ended.
 - **Uses are fixed in code** (`MailUse`): id, name, permission (the host checks it), subject, text and kind of attachment. There is no free mail.
 - **What it knows is what it says:** `sent` is that Google took it, never that it arrived; `failed`, that it surely did not go out, with a fixed code;
   `unknown`, that Google did not answer or failed itself; `notSent`, that this installation does not send.
@@ -25,6 +25,7 @@ server/
   settleMails.ts         settleMails(db, { now, before? }): what was left on its way becomes unknown
   sendThroughGmail.ts    Google's two requests: the access token and the message
   buildMessage.ts        the message, as text
+  htmlOf.ts              the text as HTML: only an https address alone on its line is a link
   isMailAddress.ts       one address and nothing else
   mailerFixtures.ts      tests only: an invented Gmail and an in-memory database
 migrations/202612311200_mailer_mail.ts

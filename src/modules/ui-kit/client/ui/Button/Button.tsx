@@ -2,6 +2,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import { dataOf } from "../dataOf/dataOf";
 import { Icon, type IconName } from "../Icon/Icon";
+import { saidOff } from "./saidOff";
 import styles from "./Button.module.css";
 
 export interface ButtonProps {
@@ -17,6 +18,8 @@ export interface ButtonProps {
   isBlock?: boolean;
   isBusy?: boolean;
   isDisabled?: boolean;
+  // Why it can do nothing now, for a button that is no form's (RF-GE-14): it is off and, tapped or under the pointer, says it. Null: it can.
+  offWhy?: string | null | undefined;
   label?: string;
   // Shown as a tooltip.
   tip?: string | undefined;
@@ -43,16 +46,19 @@ const classes = (props: ButtonProps): string =>
 
 const iconSizeOf = ({ iconSize, size }: ButtonProps): "s" | "m" => iconSize ?? (size === "lg" ? "m" : "s");
 
+// Off, it still takes the cursor and the tap, which show why (Tooltips).
+const actionOf = ({ offWhy, tip, onClick }: ButtonProps) =>
+  offWhy ? saidOff(offWhy) : { "data-tip": tip, onClick };
+
 export const Button = (props: ButtonProps): JSX.Element => (
   <button
     type="button"
     class={`${classes(props)} ${props.class ?? ""}`}
     disabled={props.isDisabled}
     aria-label={props.label}
-    data-tip={props.tip}
+    {...actionOf(props)}
     {...dataOf(props)}
     aria-busy={props.isBusy}
-    onClick={props.onClick}
   >
     {props.icon && <Icon name={props.icon} size={iconSizeOf(props)} />}
     {props.children}

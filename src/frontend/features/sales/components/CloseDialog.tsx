@@ -17,6 +17,7 @@ export const CloseDialog = (): JSX.Element => {
     <OverlayFoot back={{ label: "Volver", onClick: () => (layer.value = null) }}>
       <Button
         data-shortcut="window.main"
+        data-danger
         data-shortcut-ask
         variant="primary"
         size="lg"

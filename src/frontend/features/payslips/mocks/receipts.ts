@@ -14,6 +14,7 @@ import { mailUses } from "@shared/mail/mailUses";
 import type { ReceiptData, ReceiptMail } from "@shared/payslips/types";
 import type { StoredEmployee } from "@modules/payslip/shared/payrollViews";
 import { payroll, recordOf } from "./payroll";
+import { phonesOf } from "./phones";
 
 export interface MockReceipt {
   id: string;
@@ -80,19 +81,31 @@ export const nextNumber = (): string => String(Math.max(...numbers()) + 1).padSt
 export const isMade = (employeeId: string, month: string): boolean =>
   receipts.all.some((one) => one.employeeId === employeeId && one.month === month && one.status !== "voided");
 
+const nameOf = (id: string): string =>
+  (payroll.employees.find((employee) => employee.id === id) as StoredEmployee).name;
+
 const mailOf = (
-  { id, month }: MockReceipt,
+  { id, month, employeeId }: MockReceipt,
   { to, mailedAt }: { to: string | null; mailedAt: string[] },
 ): ReceiptMail => {
-  const params = { month, business: "El Tornillo Contento" };
+  const params = {
+    ...{ month, business: "El Tornillo Contento", employee: nameOf(employeeId) },
+    ...{ link: "https://ejemplo.com/recibo#…", until: "2027-02-03" },
+  };
   const { payslip: use } = mailUses;
-  const attachmentName = `Recibo de sueldo ${month.slice(5)}-${month.slice(0, 4)}.pdf`;
-  const mail = { subject: use.subject(params), attachmentName };
-  const sent = mailedAt.map((at) => ({
-    ...{ ...mail, id: at, targetId: id, state: "sent" as const, failure: null },
+  const subject = use.subject(params);
+  const sent = mailedAt.map((at, index) => ({
+    ...{ subject, attachmentName: null, id: at, targetId: id, state: "sent" as const, failure: null },
     ...{ to: to ?? "", askedAt: at, endedAt: at },
+    link: {
+      state: index === 0 ? ("live" as const) : ("ended" as const),
+      expiresAt: "2027-02-04T02:59:59.999Z",
+      // November's were opened.
+      openedAt: month === "2026-11" ? "2026-12-02T23:15:00.000Z" : null,
+    },
   }));
-  return { ...mail, to, isReady: true, text: use.text(params), sent };
+  const hasPhone = phonesOf(employeeId).length > 0;
+  return { subject, to, isReady: true, hasPhone, text: use.text(params), sent };
 };
 
 export const detailOf = (receipt: MockReceipt): ReceiptData => {

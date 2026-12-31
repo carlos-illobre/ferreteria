@@ -1,9 +1,10 @@
 // RF-RS-09 RF-RS-11: writes an employee: a new one (seen: null), or their data over the version someone saw. The day they left
 // is one more datum. Where their receipts go is guarded: loading a mail, or giving somebody with one another CUIL, asks the host first
-// (RF-RS-45); another mail for somebody already loaded has its own operation (changeEmail.ts). Its answer is the new version.
+// (RF-RS-45). With another CUIL it may be another person: the links sent and their phones go (RF-RS-69). Another mail for somebody already loaded has its own operation (changeEmail.ts). Its answer is the new version.
 import type { Month } from "../shared/monthTypes";
 import { type EmployeeData, employeeSchema } from "../shared/peopleSchemas";
 import { checked } from "./checked";
+import { endLinks } from "./endLinks";
 import { monthBefore } from "./openMonths";
 import { payslipRefusals } from "./payslipRefusals";
 import type { PayslipWrite } from "./payslipWrite";
@@ -70,6 +71,11 @@ const add = async ({ db, now, userId }: PayslipWrite, id: string, data: Employee
   return 1;
 };
 
+const forgetPhones = async (write: PayslipWrite, id: string): Promise<void> => {
+  await endLinks(write, id);
+  await write.db.deleteFrom("payslip_phone").where("employee_id", "=", id).execute();
+};
+
 const change = async (
   write: PayslipWrite,
   { id, seen, data }: { id: string; seen: number; data: EmployeeData },
@@ -86,6 +92,7 @@ const change = async (
   const updating = db.updateTable("payslip_employee").set(row).where("id", "=", id);
   const result = await updating.where("version", "=", seen).executeTakeFirstOrThrow();
   await requireVersion(write, "payslip_employee", { id, result });
+  if (stored.tax_id !== data.taxId) await forgetPhones(write, id);
   return row.version;
 };
 

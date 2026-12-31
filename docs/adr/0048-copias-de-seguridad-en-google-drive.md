@@ -181,7 +181,7 @@
      queda entero: la base restaurada abre con todas sus tablas y las técnicas empiezan vacías.
      - Técnicas: las métricas (`metric_hour`), las tareas del día (`daily_run`), los arranques (`server_run`), las
        sesiones y el estado de ingreso y confirmación (`session`), las llaves de acceso de los
-       celulares (`passkey`), `idempotency`, `backup_run`, la tabla de «Avisos por permiso» (`permission_notice`) y
+       celulares (`passkey`), los celulares de los empleados y los enlaces de sus recibos (`payslip_phone` y `payslip_link`, ADR-0063), `idempotency`, `backup_run`, la tabla de «Avisos por permiso» (`permission_notice`) y
        toda otra que no sea un dato del negocio. No volver a traer sesiones ni llaves viejas es además más seguro:
        después de restaurar, todos vuelven a entrar y vuelven a registrar el celular, y un celular dado de baja
        después de la copia no vuelve.

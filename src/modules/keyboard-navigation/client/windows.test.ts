@@ -22,11 +22,12 @@ const closeWindow = async (id = "window"): Promise<void> => {
   byId(id).remove();
   await seen();
 };
+const buttons = '<button id="x">×</button><button id="more">More</button><button id="save">Save</button>';
 const form = '<button id="x">×</button><input id="name" /><button id="save">Save</button>';
 
 describe("RF-TE-08: Tab stays inside the window", () => {
-  it("goes round, both ways, and is the browser's in the middle", async () => {
-    await openWindow(form);
+  it("with no box, it goes round its buttons, both ways, and is the browser's in the middle", async () => {
+    await openWindow(buttons);
     byId("save").focus();
     expect(press("Tab").defaultPrevented).toBe(true);
     expect(focused()).toBe("x");
@@ -37,7 +38,7 @@ describe("RF-TE-08: Tab stays inside the window", () => {
 
   it("from behind, it goes in", async () => {
     byId("pay").focus();
-    await openWindow(form);
+    await openWindow(buttons);
     press("Tab");
     expect(focused()).toBe("x");
   });
@@ -47,7 +48,10 @@ describe("RF-TE-08: Tab stays inside the window", () => {
     expect(press("Tab").defaultPrevented).toBe(true);
   });
 
-  it("without a window it is the browser's", () => expect(press("Tab").defaultPrevented).toBe(false));
+  it("without a window nor boxes it is the browser's", () => {
+    byId("find").remove();
+    expect(press("Tab").defaultPrevented).toBe(false);
+  });
 });
 
 describe("RF-TE-10: opened with a key, the cursor goes in and comes back", () => {
@@ -101,6 +105,15 @@ describe("RF-TE-10: opened with a key, the cursor goes in and comes back", () =>
     await openWindow('<input id="other" />', "dialog", "third");
     expect(focused()).toBe("other");
     await closeWindow("third");
+    expect(focused()).toBe("pay");
+  });
+
+  it("if Tab took the cursor on, out of it, it stays there", async () => {
+    byId("find").focus();
+    press("Enter");
+    await openWindow('<button id="day">10</button>');
+    byId("pay").focus();
+    await closeWindow();
     expect(focused()).toBe("pay");
   });
 

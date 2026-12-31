@@ -82,11 +82,18 @@ costos fijos (RF-RE-03).
 - **RF-GE-14** `[SI]` **Un botón que no puede actuar dice qué falta.** El botón principal de una ventana con un formulario se
   puede tocar siempre. Si falta algo o algo está mal, no manda nada: lo dice en una línea a su lado («Falta el CUIL y revisá la
   fecha.»; con más de tres datos, cuántos son) y pone el cursor en el primero. Cada caja dice debajo qué hacer: lo que está mal, al salir de
-  ella; lo que falta, al tocar el botón. Está apagado solo mientras guarda; sin permiso, no se muestra. Un botón apagado por otra
-  razón la tiene a la vista.
+  ella; lo que falta, al tocar el botón. Está apagado solo mientras guarda; sin permiso, no se muestra. Donde Enter
+  guarda, también lo dice. **Un botón apagado por otra razón** (no hay cambios para guardar, el
+  pedido no tiene productos) la dice al pasar el mouse, al tocarlo y con el teclado, que también llega hasta él.
 - **RF-GE-15** `[SI]` **O es obligatorio o no falta:** lo opcional nunca cuenta como «Sin completar», no pide confirmarse ni frena
   nada, y dice qué pasa si queda vacío.
 - **RF-GE-16** `[SI]` **Toda caja para una fecha abre un calendario,** en todas las pantallas de hoy y en las que se
   hagan; la de un mes, uno de meses. También se escribe, con barras o sin nada, y al salir queda con sus barras. Lo que
   la caja no acepta está apagado en el calendario, y si se escribe, lo dice. Cómo se ve y se maneja:
   [lineamientos](../ux/lineamientos.md), «Fechas». Una prueba falla si se hace una caja de fecha sin su calendario.
+- **RF-GE-17** `[SI]` **Un sí o no se contesta en su renglón,** sin abrir una ventana; también una de pocas opciones. Se guarda al tocar, con
+  «Deshacer». `[OK]` Las opciones cortas van al lado de la pregunta; las largas, debajo. Lo que un «Sí» pide además se abre debajo del renglón.
+- **RF-GE-18** `[SI]` **Un documento en pantalla completa** se ve hasta que se toca Esc; en el celular, hasta el gesto de volver, que lo cierra y deja la
+  pantalla donde estaba, o «Cerrar». `[OK]` También lo cierra otro doble clic, y una sesión que vence. Es la pantalla completa del navegador; si el
+  dispositivo no la tiene o no la da, el documento tapa toda la ventana. Ocupa todo el ancho, sus hojas van una debajo de la otra, se recorre con las flechas
+  o Av Pág, y en el celular se agranda con dos dedos.

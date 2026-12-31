@@ -1,7 +1,10 @@
 // Why an action was not done, in words (RF-AU-19, ADR-0050 §4), by the code of its refusal. Every code the server
 // answers has its words (refusalText.test.ts reads them out of the server's files, S4 UI-2); one without them has no
 // reason, and the screen still says «No se hizo» from the entry's outcome, never from these words.
+import { payslipRefusals } from "./payslipRefusals";
+
 const texts: Readonly<Record<string, string>> = {
+  ...payslipRefusals,
   // Confirming who acts, and the sign-in (RF-US-29, RF-AU-10).
   confirm_cancelled: "Se canceló la confirmación de quién lo hacía.",
   confirm_refused: "En el celular se eligió que no.",
@@ -103,34 +106,6 @@ const texts: Readonly<Record<string, string>> = {
   secret_unreachable: "El servicio no respondió a la prueba.",
   secret_needs_repo: "Faltaba el proyecto de los pedidos.",
   secret_not_loaded: "Esa clave no estaba cargada.",
-  // The business's mail.
-  mail_closed: "Esta instalación no conecta ningún Gmail.",
-  mail_no_client: "Faltaban las claves del proyecto de Google.",
-  mail_connected: "Con el Gmail conectado, esas claves no se cambian.",
-  mail_not_connected: "El Gmail del negocio no estaba conectado.",
-  mail_shared_account: "La cuenta elegida también entra a Ferrebress.",
-  mail_no_sending: "En Google no se aceptó el permiso para enviar.",
-  mail_day_limit: "Ya se habían mandado todos los correos de ese día.",
-  mail_bad_address: "La dirección no era válida.",
-  mail_bad_attachment: "El adjunto no se podía mandar.",
-  mail_failed: "El correo no salió.",
-  // Recibos de sueldo.
-  payslip_changed: "Otra persona cambió ese dato mientras tanto.",
-  payslip_not_found: "El dato ya no estaba.",
-  payslip_invalid_value: "Un dato faltaba o no era válido.",
-  payslip_email_apart: "El correo se cambia aparte.",
-  payslip_tax_id_taken: "Ya había otro con ese CUIL o CUIT.",
-  payslip_logo_refused: "El logo no se podía usar.",
-  payslip_first_month_fixed: "Ya tenía recibos emitidos: su primer mes no cambia.",
-  payslip_month_issued: "Ese mes ya tenía un recibo emitido.",
-  payslip_pending: "Faltaba completar o confirmar algún dato.",
-  payslip_impossible: "Algún dato del mes no podía ser cierto.",
-  payslip_net_below_zero: "Los descuentos eran más que el sueldo.",
-  payslip_wrong_step: "El recibo estaba en otro estado.",
-  payslip_outdated: "Los datos cambiaron después de calcular el recibo.",
-  payslip_day_out: "La fecha todavía no había llegado, o era anterior al recibo.",
-  payslip_month_out: "De ese mes no se hacen recibos acá.",
-  payslip_has_receipts: "Ya tenía recibos emitidos.",
   // Procesos.
   diagram_changed: "Otra persona guardó el diagrama mientras tanto.",
   diagram_name_taken: "Ya había otro diagrama con ese nombre.",

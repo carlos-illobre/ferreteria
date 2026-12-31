@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- ADR-0063: the page an employee opens their receipt with. The server says the same in its headers. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self'; form-action 'none'; base-uri 'none'"
+    />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Recibos de sueldo</title>
+    <link rel="icon" href="./domain/Brand/isotipo-chico.svg" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- What a browser that cannot run the page leaves on sight. -->
+      <p>
+        Si no ves nada más que esto, abrí el enlace con otro navegador, o pedile a tu empleador que te dé el
+        recibo en papel.
+      </p>
+    </div>
+    <script type="module" src="./app/receiptPageMain.tsx"></script>
+  </body>
+</html>

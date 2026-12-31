@@ -22,8 +22,10 @@ const LABELS = {
 };
 
 // Off while reading, and to confirm without a supplier or a line.
-const isOff = (receive: ReceiveStore): boolean =>
-  receive.step.value === "reading" || (receive.step.value === "verify" && !receive.canConfirm.value);
+const stopOf = (receive: ReceiveStore): string | null => {
+  if (receive.step.value === "reading") return "Esperá a que termine con la foto.";
+  return receive.step.value === "verify" ? receive.confirmStop.value : null;
+};
 
 // The main action of each step, in the bar at the bottom.
 const MainAction = (): JSX.Element => {
@@ -43,7 +45,7 @@ const MainAction = (): JSX.Element => {
         variant="primary"
         size="lg"
         isBlock
-        isDisabled={isOff(receive)}
+        offWhy={stopOf(receive)}
         isBusy={receive.isShooting.value}
         onClick={actions[step]}
       >

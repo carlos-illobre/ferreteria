@@ -2,7 +2,8 @@
 // what is saved and whether the user corrected it.
 import { describe, expect, it } from "vitest";
 import type { ReadInvoice } from "../api";
-import { blankDraft, draftOf, invoiceOf, isDraftReady } from "./invoiceDraft";
+import { besideButton } from "@modules/ui-kit/client/ui/FormCheck/formProblems";
+import { blankDraft, draftOf, draftProblems, invoiceOf } from "./invoiceDraft";
 
 const today = "2026-12-11";
 const read: ReadInvoice = {
@@ -27,17 +28,17 @@ describe("the review form", () => {
   });
 
   it.each([
-    ["RF-CO-04: read whole, it can be saved", draftOf(read, today), true],
-    ["RF-CO-04: without supplier, not yet", { ...draftOf(read, today), supplier: "" }, false],
-    ["RF-CO-04: without number, not yet", { ...draftOf(read, today), number: "  " }, false],
-    ["RF-GE-09: by hand, empty, not yet", blankDraft(today), false],
+    ["RF-CO-04: read whole, it can be saved", draftOf(read, today), null],
+    ["RF-CO-04: without supplier, not yet", { ...draftOf(read, today), supplier: "" }, "Falta el proveedor."],
+    ["RF-CO-04: without number, not yet", { ...draftOf(read, today), number: "  " }, "Falta el número."],
+    ["RF-GE-09: by hand, empty, not yet", blankDraft(today), "Faltan el proveedor, el número y el total."],
     [
       "RF-GE-09: by hand, without total, not yet",
       { ...blankDraft(today), supplier: "ERPA", number: "A 1" },
-      false,
+      "Falta el total.",
     ],
-  ])("%s", (_, draft, isReady) => {
-    expect(isDraftReady(draft)).toBe(isReady);
+  ])("%s", (_, draft, said) => {
+    expect(besideButton(draftProblems(draft))).toBe(said);
   });
 });
 
