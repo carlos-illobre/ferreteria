@@ -13,7 +13,7 @@ export interface HeldPermission {
   roleIds: string[];
 }
 
-// GET /api/admin/userAccess?email=…
+// GET /api/admin/userAccess?id=…
 export interface UserAccess {
   // Their Google name, once they came in.
   name: string | null;

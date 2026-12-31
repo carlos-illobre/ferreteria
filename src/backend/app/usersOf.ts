@@ -8,6 +8,7 @@ import { whenText } from "@backend/app/whenText";
 import type { Database } from "@backend/db/schema";
 import { isGuardedAccount } from "@modules/access/server/isGuardedAccount";
 import { readGrants, type UserGrant } from "@modules/access/server/readGrants";
+import { can } from "@modules/access/shared/can";
 import type { AuthorizedUser } from "@shared/admin/types";
 import { accessSetup } from "./access";
 
@@ -23,8 +24,11 @@ export const usersOf = async (c: Context<AppEnv>): Promise<AuthorizedUser[]> => 
   const reader: Kysely<Database> = db;
   const held = await readGrants(reader, null);
   const grantsOf = (id: string): UserGrant[] => held.filter(({ user_id }) => user_id === id);
+  // Held is enough, also while it waits for a confirmation: it only tells which account each one is (RF-US-38).
+  const canLook = can(c.var.heldPermissions, "users.access");
   const now = c.var.clock();
   return rows.map(({ id, email, last_seen_at }) => ({
+    ...(canLook ? { id } : {}),
     email,
     lastSeen: last_seen_at === null ? "Nunca entró" : whenText(new Date(last_seen_at), now),
     roles: [...new Set(grantsOf(id).map(({ role_id }) => role_id))].sort(),

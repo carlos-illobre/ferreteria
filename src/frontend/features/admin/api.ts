@@ -13,8 +13,8 @@ import type { AuditKeeping, AuditKeepingChange } from "@shared/audit/keepingType
 export const getAdminData = (): Promise<AdminParts> => http.get("/api/admin/admin");
 
 // CU-19 RF-US-38: what a person can do, and by which of their roles.
-export const getUserAccess = (email: string): Promise<UserAccess> =>
-  http.get(`/api/admin/userAccess?email=${encodeURIComponent(email)}`);
+export const getUserAccess = (id: string): Promise<UserAccess> =>
+  http.get(`/api/admin/userAccess?id=${encodeURIComponent(id)}`);
 
 // RF-US-38 RF-US-24: somebody's roles, what one gives or who may sign in changed, here or on another device.
 export const listenUserAccessChanged = (listener: () => void): (() => void) =>

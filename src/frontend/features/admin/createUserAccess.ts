@@ -18,7 +18,7 @@ export interface UserAccessView {
   access: Signal<UserAccess | null | undefined>;
   filter: Signal<AccessFilter>;
   query: Signal<string>;
-  open: (email: string) => void;
+  open: (id: string) => void;
   close: () => void;
   // Asks for it again; what is on screen stays until the answer. True once it arrived.
   refresh: () => Promise<boolean>;
@@ -27,27 +27,27 @@ export interface UserAccessView {
 const isRefusal = (error: unknown, code: string): boolean =>
   error instanceof HttpError && error.code === code;
 
-const read = async (email: string): Promise<UserAccess | null> => {
+const read = async (id: string): Promise<UserAccess | null> => {
   try {
-    return await getUserAccess(email);
+    return await getUserAccess(id);
   } catch (error) {
     if (isRefusal(error, "user_not_found")) return null;
     throw error;
   }
 };
 
-type Asked = Pick<UserAccessView, "access"> & { email: Signal<string | null> };
+type Asked = Pick<UserAccessView, "access"> & { openId: Signal<string | null> };
 
 // Only the answer to what was asked last counts: whoever is chosen meanwhile, or nobody, drops it.
 const asking = (
-  { email, access }: Asked,
-  onAnswer: (email: string, answer: UserAccess | null) => void,
-): Pick<UserAccessView, "refresh"> & { choose: (email: string | null) => void } => {
+  { openId, access }: Asked,
+  onAnswer: (id: string, answer: UserAccess | null) => void,
+): Pick<UserAccessView, "refresh"> & { choose: (id: string | null) => void } => {
   let asked = 0;
   const choose = (next: string | null): void => {
     asked += 1;
     access.value = undefined;
-    email.value = next;
+    openId.value = next;
   };
   // RF-US-24: whoever may no longer look keeps nothing on screen. Any other failure only shows with nothing to show yet.
   const fail = (error: unknown): void => {
@@ -55,7 +55,7 @@ const asking = (
     else if (access.value === undefined) loadFailure.value = { error, retry: refresh };
   };
   const refresh = async (): Promise<boolean> => {
-    const of = email.value;
+    const of = openId.value;
     if (of === null) return true;
     const turn = (asked += 1);
     try {
@@ -72,23 +72,23 @@ const asking = (
 
 export const createUserAccess = ({ users }: Pick<Admin, "users">): UserAccessView => {
   const kept = keptPerson.take();
-  const email = signal(canDo("users.access") ? kept : null);
+  const openId = signal(canDo("users.access") ? kept : null);
   const access = signal<UserAccess | null | undefined>(undefined);
   // The list says the same roles as the person open beside it.
   const showAnswer = (of: string, answer: UserAccess | null): void => {
     access.value = answer;
     if (!answer) return;
     const roles = answer.roles.map(({ id }) => id);
-    users.value = users.value.map((user) => (user.email === of ? { ...user, roles } : user));
+    users.value = users.value.map((user) => (user.id === of ? { ...user, roles } : user));
   };
-  const { choose, refresh } = asking({ email, access }, showAnswer);
+  const { choose, refresh } = asking({ openId, access }, showAnswer);
   return {
-    opened: computed(() => users.value.find((user) => user.email === email.value) ?? null),
+    opened: computed(() => users.value.find((user) => user.id === openId.value) ?? null),
     access,
     filter: signal<AccessFilter>("all"),
     query: signal(""),
     open: (next) => {
-      if (next !== email.value) choose(next);
+      if (next !== openId.value) choose(next);
     },
     close: () => choose(null),
     refresh,

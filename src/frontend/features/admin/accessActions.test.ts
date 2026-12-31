@@ -47,6 +47,19 @@ describe("who may sign in", () => {
     expect(api.removeUser).toHaveBeenCalledWith("nuevo@example.com", expect.any(String));
   });
 
+  it("RF-US-38: one just authorized can be looked at once the server gave its id; «Deshacer» still removes it", async () => {
+    const store = await loaded();
+    vi.mocked(api.addUser).mockResolvedValueOnce([
+      { email: "nuevo@example.com", lastSeen: "Nunca entró", id: "new-one" },
+    ]);
+    store.addUser("nuevo@example.com");
+    expect(store.users.value.at(-1)?.id).toBeUndefined();
+    await vi.waitFor(() => expect(store.users.value.at(-1)?.id).toBe("new-one"));
+    expect(store.users.value[1]?.id).toBe("mock-user-2");
+    lastToast()?.onUndo?.();
+    expect(emails(store)).not.toContain("nuevo@example.com");
+  });
+
   it("RF-US-34: without an «@» it is a Gmail account; with one, what was written, even when it looks mistyped", async () => {
     const store = await loaded();
     expect(store.addUser(" usuario8 ")).toBe(true);

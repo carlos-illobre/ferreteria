@@ -4,6 +4,7 @@ import { hashToken } from "@modules/signin/server/hashToken";
 import { sessionCookie } from "@modules/signin/server/cookies";
 import { holdOnly } from "@backend/app/permissionFixtures";
 import { commonIds } from "@backend/db/seed/commonIds";
+import type { AuthorizedUser } from "@shared/admin/types";
 import { confirmedNow } from "@backend/app/confirmFixtures";
 import { testApp, type TestApp } from "@backend/app/testApp";
 
@@ -56,14 +57,18 @@ const passkeysOf = async ({ db }: TestApp): Promise<number> =>
 
 // The test's user: both fixed roles and «Todo el negocio» (ADR-0047 §6), by id.
 const mine = [commonIds.roles.business, "admin", "superAdmin"];
+const me = ({ userId }: TestApp): AuthorizedUser => ({
+  ...{ id: userId, email: "user@example.com", lastSeen: "Nunca entró" },
+  ...{ roles: mine, isGuarded: true, isYou: true },
+});
 
 describe("who may sign in", () => {
   it("RF-US-01, RF-US-18: every authorized account, oldest first, with when it was last seen and its roles; the one asking is marked", async () => {
     const app = await testApp();
     await addOther(app);
     expect(await users(app)).toEqual([
-      { email: "user@example.com", lastSeen: "Nunca entró", roles: mine, isGuarded: true, isYou: true },
-      { email: "other@example.com", lastSeen: "Ayer, 17:25", roles: [] },
+      me(app),
+      { id: "other", email: "other@example.com", lastSeen: "Ayer, 17:25", roles: [] },
     ]);
   });
 
@@ -72,8 +77,8 @@ describe("who may sign in", () => {
     app.setNow("2026-12-16T15:30:00.000Z");
     const response = await app.request("/api/admin/addUser", post("  Nuevo@Example.com "));
     expect(await response.json()).toEqual([
-      { email: "user@example.com", lastSeen: "Nunca entró", roles: mine, isGuarded: true, isYou: true },
-      { email: "nuevo@example.com", lastSeen: "Nunca entró", roles: [] },
+      me(app),
+      { id: expect.any(String), email: "nuevo@example.com", lastSeen: "Nunca entró", roles: [] },
     ]);
   });
 
@@ -97,9 +102,7 @@ describe("who may sign in", () => {
     const app = await testApp();
     await addOther(app);
     const response = await app.request("/api/admin/removeUser", post("other@example.com"));
-    expect(await response.json()).toEqual([
-      { email: "user@example.com", lastSeen: "Nunca entró", roles: mine, isGuarded: true, isYou: true },
-    ]);
+    expect(await response.json()).toEqual([me(app)]);
     const row = await app.db
       .selectFrom("authorized_user")
       .select("removed_at")
@@ -150,6 +153,7 @@ describe("who may sign in", () => {
     await app.request("/api/admin/removeUser", post("other@example.com"));
     await app.request("/api/admin/addUser", post("other@example.com"));
     expect(await users(app)).toContainEqual({
+      id: "other",
       email: "other@example.com",
       lastSeen: "Ayer, 17:25",
       roles: [],

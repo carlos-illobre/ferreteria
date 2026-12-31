@@ -66,12 +66,12 @@ const Users = (): JSX.Element => {
   // Opened again on the same screen (RF-US-24), the same person comes back.
   useEffect(() => {
     const { pathname } = location;
-    return () => keptPerson.leave(userAccess.opened.value?.email ?? null, location.pathname === pathname);
+    return () => keptPerson.leave(userAccess.opened.value?.id ?? null, location.pathname === pathname);
   }, [userAccess]);
   const user = userAccess.opened.value;
   return (
     <>
-      {user && <AccessFollow email={user.email} />}
+      {user && <AccessFollow id={user.id} />}
       {useViewport().isPhone.value ? <Phone /> : <Desktop />}
     </>
   );
