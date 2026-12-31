@@ -1,0 +1,1 @@
+var e=`/ferreteria/ramas/feat-letra-grande/assets/receipt-DEUyp0XU.pdf`,t=`vincular=`,n={mark:t,of:(e,n)=>`${e}recibo#${t}${n}`};export{e as n,n as t};

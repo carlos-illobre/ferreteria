@@ -1,0 +1,1 @@
+var e=async e=>{let t=new OffscreenCanvas(e.videoWidth,e.videoHeight);return t.getContext(`2d`).drawImage(e,0,0),t.convertToBlob({type:`image/jpeg`,quality:.92})};export{e as t};
