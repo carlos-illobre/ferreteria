@@ -53,9 +53,16 @@ const spendOnceRead = async (c: Context<AppEnv>): Promise<Exclude<AiSpend, "notC
   return spend === "notChosen" ? "ok" : spend;
 };
 
-interface PhotoAsked<K extends DocumentKind> {
-  kind: K;
+// What a feature does with a document besides reading it.
+export interface PhotoLinks<K extends DocumentKind> {
+  // Once the AI is looking at the photo, some seconds: to make ready what linking the document needs.
+  whileLooking?: () => void;
+  // A line as the screen shows it while the rest is read; without it, as it was read.
   shown?: LiveReading<K>["shown"];
+}
+
+interface PhotoAsked<K extends DocumentKind> extends PhotoLinks<K> {
+  kind: K;
 }
 
 // The photo is here, whole.
@@ -69,7 +76,7 @@ const liveOf = <K extends DocumentKind>(
 
 const readHeld = async <K extends DocumentKind>(
   c: Context<AppEnv>,
-  { kind, shown }: PhotoAsked<K>,
+  { kind, shown, whileLooking }: PhotoAsked<K>,
   use: ReaderInUse,
 ): Promise<PhotoReading<DocumentOf<K>>> => {
   const { db, filesDir } = c.var;
@@ -78,6 +85,7 @@ const readHeld = async <K extends DocumentKind>(
     const image = new Uint8Array(await c.req.arrayBuffer());
     // The request layer lets no action in without it.
     const photoKey = c.req.header(idempotencyKeyHeader) as string;
+    whileLooking?.();
     const read = await readDocument(c.var, { use, kind, image, photoKey, live: liveOf(c, shown) });
     const { id: readingId, document, isCharged } = read;
     if (isCharged) await record(c, { kind, hash, bytes: image.byteLength, read });
@@ -102,12 +110,12 @@ const readWith = async <K extends DocumentKind>(
 export const readPhoto = async <K extends DocumentKind>(
   c: Context<AppEnv>,
   kind: K,
-  shown?: LiveReading<K>["shown"],
+  links: PhotoLinks<K> = {},
 ): Promise<PhotoReading<DocumentOf<K>>> => {
   const { db, filesDir, clock } = c.var;
   await deleteAbandoned(db, filesDir, clock());
   const use = await readerInUse(c.var);
-  if (typeof use !== "string") return readWith(c, { kind, shown }, use);
+  if (typeof use !== "string") return readWith(c, { ...links, kind }, use);
   const readingId = use === "notChosen" ? await waitForExample(c, kind) : newId(clock());
   return { readingId, document: null, spend: "notChosen" };
 };

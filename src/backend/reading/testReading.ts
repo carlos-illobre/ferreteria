@@ -39,7 +39,7 @@ const writtenOf = async ({ written }: { written: string }): Promise<string> => {
 };
 
 const probe = new Hono<AppEnv>()
-  .post("/shown/notebook", async (c) => c.json(await readPhoto(c, "notebook", writtenOf)))
+  .post("/shown/notebook", async (c) => c.json(await readPhoto(c, "notebook", { shown: writtenOf })))
   .post("/read/:kind", async (c) => c.json(await readPhoto(c, c.req.param("kind") as DocumentKind)))
   .post("/confirm", async (c) => {
     const { readingId, answer } = await c.req.json<{ readingId: string; answer: ExampleAnswer }>();

@@ -285,7 +285,7 @@ await db.destroy();
 // other address goes out as it is. RF-CF-27: one with «vence» in it expires ten days after the tests' now.
 // ADR-0034 §2 and §9: and so are the AI providers: a key with «mala» in it is not taken; any other is, and every photo is read as the
 // same invented notebook page. A photo's answer comes written in pieces: at once, or, with «despacio» in the key, line by line
-// with pauses; with «cortada» it is cut in the middle of the second line, and with «muda» it goes silent there.
+// with pauses; with «cortada» it is cut in the middle of the last line, and with «muda» it goes silent there.
 const { inventedDocuments } = await load("/src/backend/reading/mocks/inventedDocuments.ts");
 const { fetch: realFetch, Headers, ReadableStream, Response, TextEncoder, URL } = globalThis;
 const page = JSON.stringify(inventedDocuments.notebook);
@@ -313,8 +313,9 @@ const ai = {
 const { readingWaits } = await load("/src/backend/reading/readingWaits.ts");
 readingWaits.betweenPiecesMs = 4000;
 const pauseMs = 1200;
-// The beginning, the first line, half of the second one and the rest.
-const cuts = [page.indexOf('{"written"') + 9, page.indexOf('},{"written"') + 1, page.indexOf("Lija 120") + 4];
+// The beginning, each line whole, half of the last one and the rest.
+const starts = [...page.matchAll(/\{"written"/g)].map(({ index }) => index);
+const cuts = [...starts, starts.at(-1) + 20];
 const written = [0, ...cuts].map((from, at) => page.slice(from, cuts[at]));
 const aiStream = async function* ({ begins, piece, ends }, key) {
   const encoder = new TextEncoder();

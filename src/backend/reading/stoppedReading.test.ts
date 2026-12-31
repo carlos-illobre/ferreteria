@@ -17,14 +17,12 @@ import {
   type FakeAi,
 } from "./aiFixtures";
 import type { AiChoice } from "./aiInUse";
-import { appWith, attempts, beginning, lineAt, see, spent } from "./liveReadingFixtures";
-import { inventedDocuments } from "./mocks/inventedDocuments";
+import { appWith, attempts, beginning, lineAt, page, see, spent } from "./liveReadingFixtures";
 import { againAfterMs } from "./readDocument";
 import { reader, type ReadingFollow } from "./reader";
 import { readingWaits } from "./readingWaits";
 import { webpPhoto } from "./testReading";
 
-const page = inventedDocuments.notebook;
 const whole = JSON.stringify(page);
 // Up to the middle of the second line.
 const half = whole.slice(0, whole.indexOf("Lija 120") + 4);

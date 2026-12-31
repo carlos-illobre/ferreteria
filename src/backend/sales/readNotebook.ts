@@ -1,6 +1,6 @@
 // POST /api/sales/readNotebook (CU-10, CU-18, RF-VE-05; ADR-0034): the photo of a notebook page of paper sales,
 // read. Each line comes with its product or the few to pick it from (linkNotebook, RF-VE-16, RF-VE-17) and
-// the only customer it names (onlyNamed). The page's day is kept only within the days back of Administración. Not read (no provider chosen, RF-GE-10): without
+// the only customer it names (onlyNamed), and each one as it is read, to whoever sees it live (ADR-0034 §9). The page's day is kept only within the days back of Administración. Not read (no provider chosen, RF-GE-10): without
 // a document.
 import type { Context } from "hono";
 import type { Kysely } from "kysely";
@@ -53,15 +53,35 @@ const dayInReach = async (db: Db, day: string | null, now: Date): Promise<string
   return day && day <= today && day >= addDays(today, -back) ? day : null;
 };
 
-export const readNotebook = async (c: Context<AppEnv>): Promise<PhotoReading<NotebookPage>> => {
-  const { db } = c.var;
-  const { readingId, document, spend } = await readPhoto(c, "notebook");
-  if (!document) return { readingId, document, spend };
+type ShowLines = (lines: ReadLine[]) => Promise<NotebookLine[]>;
+
+const linesShown = async (db: Db, now: Date): Promise<ShowLines> => {
   const customers = await db.selectFrom("customer").select(["id", "name"]).orderBy("name").execute();
-  const now = c.var.clock();
-  const noted = document.lines.map((line) => ({ text: productRead(line), price: line.price }));
-  const linked = await linkNotebook(db, noted, now);
-  const lines = document.lines.map((line, at) => lineOf(line, linked[at] as LinkedProduct, customers));
-  const day = await dayInReach(db, document.day, now);
+  const link = await linkNotebook(db, now);
+  return async (lines) => {
+    const linked = await link(lines.map((line) => ({ text: productRead(line), price: line.price })));
+    return lines.map((line, at) => lineOf(line, linked[at] as LinkedProduct, customers));
+  };
+};
+
+// The catalog is made ready once, while the AI looks at the photo. Its failure is of whoever waits for it.
+const readyOnce = (c: Context<AppEnv>): (() => Promise<ShowLines>) => {
+  let ready: Promise<ShowLines> | undefined;
+  return () => {
+    ready ??= linesShown(c.var.db, c.var.clock());
+    ready.catch(() => undefined);
+    return ready;
+  };
+};
+
+export const readNotebook = async (c: Context<AppEnv>): Promise<PhotoReading<NotebookPage>> => {
+  const ready = readyOnce(c);
+  const { readingId, document, spend } = await readPhoto(c, "notebook", {
+    whileLooking: () => void ready(),
+    shown: async (line) => (await (await ready())([line]))[0],
+  });
+  if (!document) return { readingId, document, spend };
+  const lines = await (await ready())(document.lines);
+  const day = await dayInReach(c.var.db, document.day, c.var.clock());
   return { readingId, document: { head: day ? dayMonth(day) : "", day, lines }, spend };
 };

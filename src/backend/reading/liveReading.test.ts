@@ -3,12 +3,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { claudeText, fakeAi, flashLite, googleText, haiku, type AiAnswer, type FakeAi } from "./aiFixtures";
 import type { AiChoice } from "./aiInUse";
-import { appWith, attempts, beginning, lineAt, see, spent } from "./liveReadingFixtures";
+import { appWith, attempts, beginning, lineAt, page, see, spent } from "./liveReadingFixtures";
 import { inventedDocuments } from "./mocks/inventedDocuments";
 import { reader } from "./reader";
 import { testReading, webpPhoto } from "./testReading";
 
-const page = inventedDocuments.notebook;
 const whole = JSON.stringify(page);
 let ai: FakeAi;
 

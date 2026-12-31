@@ -90,11 +90,11 @@ test("ADR-0034 §9: cada venta llega apenas la IA la termina, y al final la lect
 }) => {
   await withKey(page, "clave-despacio");
   const seen = await read(page, "lectura-entera");
-  expect(stagesOf(seen)).toEqual(["received", "looking", "element1", "element2"]);
+  expect(stagesOf(seen)).toEqual(["received", "looking", "element1", "element2", "element3"]);
   expect(answerOf(seen)).toMatchObject({ status: 200, body: { document: { day: "2026-12-15" } } });
   const [, looking, first, second] = seen.events.map(({ at }) => at) as [number, number, number, number];
   expect(first - looking).toBeGreaterThan(1500);
-  expect(second - first).toBeGreaterThan(1500);
+  expect(second - first).toBeGreaterThan(900);
   // A client from before asks the same photo, already read: the same answer, without events.
   const again = await read(page, "lectura-entera", { isLive: false });
   expect(again.type).toContain("application/json");
@@ -117,7 +117,7 @@ for (const [how, key] of [
   test(`RF-GE-09: si la IA ${how} a la mitad, dice que está incompleta`, async ({ page }) => {
     await withKey(page, key);
     const seen = await read(page, key);
-    expect(stagesOf(seen)).toEqual(["received", "looking", "element1"]);
+    expect(stagesOf(seen)).toEqual(["received", "looking", "element1", "element2"]);
     expect(answerOf(seen)).toMatchObject({ status: 502, body: { code: "reading_incomplete" } });
   });
 

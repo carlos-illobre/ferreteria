@@ -7,7 +7,9 @@ import { chooseAi } from "./aiFixtures";
 import { inventedDocuments } from "./mocks/inventedDocuments";
 import { testReading, webpPhoto, type ReadingApp } from "./testReading";
 
-const page = inventedDocuments.notebook;
+const [first, , last] = inventedDocuments.notebook.lines;
+// Two lines: one whole and one to cut.
+export const page = { ...inventedDocuments.notebook, lines: [first, last] };
 
 export const appWith = async (choice: AiChoice | null): Promise<ReadingApp> => {
   const app = await testReading();
