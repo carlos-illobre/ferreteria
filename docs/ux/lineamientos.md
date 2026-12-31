@@ -189,6 +189,8 @@
   Con un cliente elegido, sus iniciales, su nombre (hasta dos renglones) y un lápiz para cambiarlo.
 - **[OK]** La columna de precio del catálogo muestra el **precio de lista del proveedor**, con «sin IVA» o «con
   IVA» debajo (RF-LP-17). El precio de venta está en la ficha de al lado, con su fórmula.
+- **[OK]** En Productos (computadora), la ficha de al lado está solo con un producto elegido: sin ninguno, o si la búsqueda
+  o los filtros no dejan nada, la lista ocupa todo el ancho. Al aparecer, no cambia la búsqueda y el renglón elegido sigue a la vista.
 - **[OK]** Al contar, «Guardar y seguir» saca el producto guardado: la tarjeta vuelve a «Escaneá un producto», el
   botón se apaga hasta elegir otro (tocado, dice «Primero buscá o escaneá un producto.») y «Deshacer» lo trae de vuelta con su cantidad.
 - **[OK]** El buscador de productos es el mismo en Vender y en Inventario (computadora): mismo tamaño, sin
