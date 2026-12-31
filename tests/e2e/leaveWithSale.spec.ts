@@ -166,5 +166,7 @@ test("S11 NEW-13: lo que quedó sin guardar de una cuenta no se guarda a nombre 
   await page.getByRole("button", { name: "Reintentar" }).click();
   const response = await answered;
   expect([response.status(), await response.json()]).toMatchObject([409, { code: "account_changed" }]);
-  await expect(page.getByText(NOT_SAVED)).toBeVisible();
+  // This try did nothing; of the first one still nobody knows (ADR-0028 §6).
+  await expect(page.getByText(/^Guardar el cobro de \$ .*No sabemos si se guardó/)).toBeVisible();
+  await expect(page.getByText(NOT_SAVED)).toHaveCount(0);
 });

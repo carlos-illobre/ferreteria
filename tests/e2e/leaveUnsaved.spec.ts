@@ -53,7 +53,8 @@ test("RF-GE-13: por un atajo del teclado", async ({ page }) => {
   // A shortcut right after another window is ignored for a moment (RF-TE-14).
   const leave = async (): Promise<void> => {
     await page.waitForTimeout(700);
-    await page.keyboard.press("Alt+4");
+    // Roles is the fifth tab, after Anomalías.
+    await page.keyboard.press("Alt+5");
   };
   await staysThenGoes(page, leave, /\/roles$/);
 });
