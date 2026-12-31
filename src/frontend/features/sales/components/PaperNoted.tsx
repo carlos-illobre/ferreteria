@@ -19,7 +19,12 @@ export interface PaperNotedProps {
 
 // How its product was chosen, until a person picks or confirms one.
 const Mark = ({ paper, saleId, line }: Omit<PaperNotedProps, "page">): JSX.Element | null => {
-  if (line.match === "remembered") return <Pill size="sm">Como la vez pasada</Pill>;
+  if (line.match === "remembered")
+    return (
+      <Pill size="sm" tone="outline">
+        Como la vez pasada
+      </Pill>
+    );
   if (line.match === null) return null;
   return (
     <>

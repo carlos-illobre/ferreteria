@@ -125,6 +125,13 @@
     margin-right: auto;
   }
   @media (max-width: 899px) {
+    /* On its own line, or «Guardar las 12 ventas» is cut. */
+    .tot {
+      order: -1;
+      flex: 1 1 100%;
+      justify-content: flex-end;
+      margin: 0;
+    }
     .head {
       display: none;
     }

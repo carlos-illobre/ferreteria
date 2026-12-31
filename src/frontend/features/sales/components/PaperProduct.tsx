@@ -87,6 +87,8 @@ const useFinder = (props: PaperProductProps): Finder => {
     const handle = keys[event.key];
     if (!isShown || !handle) return;
     event.preventDefault();
+    // Esc is of the list: not of the window, which would close with all that was loaded.
+    event.stopPropagation();
     handle();
   };
   const onInput = (typed: string): void => {
