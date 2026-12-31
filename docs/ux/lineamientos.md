@@ -189,8 +189,13 @@
   iniciales, su nombre (hasta dos renglones) y un lápiz para cambiarlo.
 - **[OK]** La columna de precio del catálogo muestra el **precio de lista del proveedor**, con «sin IVA» o «con
   IVA» debajo (RF-LP-17). El precio de venta está en la ficha de al lado, con su fórmula.
-- **[OK]** Al contar, «Guardar y seguir» saca el producto guardado: la tarjeta vuelve a «Escaneá un producto», el
-  botón se apaga hasta elegir otro (tocado, dice «Primero buscá o escaneá un producto.») y «Deshacer» lo trae de vuelta con su cantidad.
+- **[SI]** Al contar, **«Guardar» deja el producto a la vista**, para comprobar que se guardó y corregir un error. `[OK]` La tarjeta
+  dice «Guardado: 12 un.», con el stock nuevo (destella) y «Último conteo» de hoy; el número sigue en el teclado, con «Guardado» debajo.
+  - El botón se apaga hasta que se escriba algo («Ya está guardado. Para corregirlo, escribí otra cantidad.»): un número empieza otra
+    cantidad, la tecla de borrar corrige la guardada, y se guarda de nuevo. Al empezar a corregir se va el aviso, que taparía «Guardar».
+    Sin ningún producto dice «Primero buscá o escaneá un producto.»
+  - Se pasa al próximo escaneándolo, buscándolo o tocando un sugerido, que reemplaza al que está. «Deshacer» trae de vuelta la
+    tarjeta como estaba, con su cantidad.
 - **[OK]** El buscador de productos es el mismo en Vender y en Inventario (computadora): mismo tamaño, sin
   etiquetas adentro, con hasta cinco sugerencias con foto y stock. En Vender muestran el precio; en Inventario, si
   todavía no se contó. Tocar una (o Enter) la suma a la venta o la elige para contar.

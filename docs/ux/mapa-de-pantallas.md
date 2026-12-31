@@ -135,8 +135,8 @@
 ### P-06 Inventario
 - **Muestra:** buscador/escáner con foco listo; producto encontrado con su stock actual; avance del
   inventario (% de lo vendido en los últimos N días ya inventariado, productos inventariados, valor).
-- **Acciones:** ingresar cantidad contada · siguiente producto (flujo continuo) · dar de baja.
-- **Estados:** primer conteo (pasa a inventariado) · diferencia en producto ya inventariado (aviso de anomalía).
+- **Acciones:** ingresar cantidad contada · corregir la recién guardada · siguiente producto (flujo continuo) · dar de baja.
+- **Estados:** primer conteo (pasa a inventariado) · guardado (el producto sigue a la vista) · diferencia en producto ya inventariado (aviso de anomalía).
 
 ### P-07 Recepción
 - **Paso 1:** sacar foto del remito o factura (cámara).
