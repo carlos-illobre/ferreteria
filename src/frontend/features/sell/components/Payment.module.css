@@ -139,15 +139,12 @@
       padding: 10px 12px;
     }
   }
-  /* Large text: the icon gives its room to the name and the amount, which goes to a second row before going over the name. */
+  /* Large text: the amount goes to a second row before going over the name; with the browser's zoom, the icon gives its room. */
   @container screen (max-width: 66em) {
     .pick {
       display: flex;
       flex-wrap: wrap;
       gap: 0 10px;
-    }
-    .pick .tile {
-      display: none;
     }
     .pick .nm {
       flex: 1 0 0;
@@ -156,6 +153,11 @@
     .pick .amt {
       margin-left: auto;
       line-height: var(--l24);
+    }
+  }
+  @container screen (max-width: 62em) {
+    .pick .tile {
+      display: none;
     }
   }
 }

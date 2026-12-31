@@ -43,8 +43,8 @@
       white-space: normal;
     }
   }
-  /* Large text: a long pill takes two lines before being cut. */
-  @container screen (min-width: 1px) {
+  /* Large text with the browser's zoom: a long pill takes two lines before being cut. */
+  @container screen (max-width: 54em) {
     .pill {
       height: auto;
       min-height: var(--h24);
