@@ -1,14 +1,5 @@
-/* A line's markup: the percentage choices and their label. */
+/* A line without a markup yet: the percentage choices and their label. */
 @layer components {
-  .row {
-    display: inline-flex;
-    align-items: center;
-    column-gap: 5px;
-    row-gap: 2px;
-    flex-wrap: wrap;
-    max-width: 100%;
-    min-width: 0;
-  }
   .options {
     display: inline-flex;
     gap: 1px;
@@ -24,10 +15,6 @@
     padding: 6px 3px;
     border-radius: 10px;
     color: var(--text-2);
-  }
-  .options .isOn {
-    background: var(--selected);
-    color: var(--on-selected);
   }
   .label {
     align-self: center;

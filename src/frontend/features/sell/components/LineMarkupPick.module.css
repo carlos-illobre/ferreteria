@@ -1,0 +1,56 @@
+/* The markup of a line: the button that says it, and its window with the options and the box of «Otro». */
+@layer components {
+  .pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: var(--h28);
+    padding: 0 8px 0 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: var(--field);
+    font: 500 var(--t12-5)/1 var(--font-display);
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+  .pick b {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .pick:hover {
+    border-color: var(--brand);
+  }
+  .chevron {
+    color: var(--brand);
+    transition: transform 160ms var(--ease);
+  }
+  .pick[aria-expanded="true"] .chevron {
+    transform: rotate(180deg);
+  }
+  .list {
+    display: grid;
+    gap: 2px;
+  }
+  .option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--h36);
+    padding: 0 var(--s3);
+    border-radius: var(--radius-sm);
+    font: 500 var(--t15)/1 var(--font-display);
+    color: var(--ink);
+  }
+  .option:hover {
+    background: var(--sunken);
+  }
+  .option[aria-checked="true"] {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .other {
+    margin-top: var(--s2);
+    padding: var(--s3) var(--s2) var(--s2);
+    border-top: 1px solid var(--rule);
+  }
+}
