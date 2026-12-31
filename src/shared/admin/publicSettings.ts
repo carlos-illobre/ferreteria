@@ -17,8 +17,8 @@ export interface PublicSetting {
 export const publicSettings = {
   contactEmail: { env: "CONTACT_EMAIL", schema: contactEmailSchema, screen: "admin" },
   issuesRepo: { env: "GITHUB_ISSUES_REPO", schema: issuesRepoOrEmptySchema, screen: "secrets" },
-  aiModel: { env: null, schema: aiModelSchema, screen: "secrets" },
-  aiPlan: { env: null, schema: aiPlanSchema, screen: "secrets" },
+  photoAiModel: { env: null, schema: aiModelSchema, screen: "secrets" },
+  photoAiPlan: { env: null, schema: aiPlanSchema, screen: "secrets" },
   gmailClientId: { env: null, schema: mailClientIdSchema, screen: "secrets" },
 } as const satisfies Record<string, PublicSetting>;
 

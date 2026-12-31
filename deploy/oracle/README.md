@@ -408,7 +408,7 @@ Dónde va cada valor (ADR-0049):
 | Tema de ntfy (`ntfy-topic`; en GitHub, `DEPLOY_NTFY_TOPIC`) | Hacer que el servidor vuelva a desplegar la imagen de `main`, como mucho una vez por minuto, nunca elegir otra | Bajo. Si se filtró, [cambiarlo](#cambiar-el-tema) |
 | Secreto de Google (`GOOGLE_CLIENT_SECRET`) | Hacerse pasar por Ferrebress ante Google | Alto: en ese cliente → *Add secret*, cargar el nuevo y borrar el viejo |
 | Token de GitHub (`data/secrets/github-issues-token`, o `GITHUB_ISSUES_TOKEN` en una instalación vieja) | Leer y escribir *issues* del repositorio | Alto: en GitHub, *Revoke*, generar otro y «Reemplazar» en «Claves de servicios» |
-| Claves de la lectura de fotos (`data/secrets/gemini-key`, `claude-key`) | Usar esa IA a cuenta del negocio | Medio (alto con una cuenta paga): en la página de claves del proveedor, borrarla, crear otra y «Reemplazar» en «Claves de servicios» |
+| Claves de la lectura de fotos (`data/secrets/photo-gemini-key`, `photo-claude-key`) | Usar esa IA a cuenta del negocio | Medio (alto con una cuenta paga): en la página de claves del proveedor, borrarla, crear otra y «Reemplazar» en «Claves de servicios» |
 
 ## Si la instalación la hace un agente
 

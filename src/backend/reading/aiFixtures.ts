@@ -114,11 +114,11 @@ export const chooseAi = async (
   await db
     .insertInto("public_setting")
     .values([
-      { id: "aiModel", value: model, updated_at },
-      { id: "aiPlan", value: plan, updated_at },
+      { id: "photoAiModel", value: model, updated_at },
+      { id: "photoAiPlan", value: plan, updated_at },
     ])
     .execute();
-  const file = aiModels[model].provider === "google" ? "gemini-key" : "claude-key";
+  const file = aiModels[model].provider === "google" ? "photo-gemini-key" : "photo-claude-key";
   if (key) await writeSecret(secretsDirOf(filesDir), file, key);
 };
 

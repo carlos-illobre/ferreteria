@@ -27,7 +27,7 @@ const keep = async (c: Context<AppEnv>, { model, plan }: SaveAiModel): Promise<v
   const updated_at = now.toISOString();
   const who = await personName(db, c.var.session.userId);
   await db.transaction().execute(async (trx) => {
-    for (const [id, value] of [["aiModel", model] as const, ["aiPlan", plan] as const])
+    for (const [id, value] of [["photoAiModel", model] as const, ["photoAiPlan", plan] as const])
       await trx
         .insertInto("public_setting")
         .values({ id, value, updated_at })

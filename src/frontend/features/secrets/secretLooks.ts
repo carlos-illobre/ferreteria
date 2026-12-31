@@ -37,7 +37,7 @@ export const secretLooks: Record<SecretId, SecretLook> = {
         "Primero hay que cargar el proyecto de GitHub de los pedidos, en esta misma pantalla. No se guardó.",
     },
   },
-  geminiKey: {
+  photoGeminiKey: {
     name: "Google",
     use: "La clave con la que los modelos Gemini leen las fotos.",
     what: "clave de Google",
@@ -56,7 +56,7 @@ export const secretLooks: Record<SecretId, SecretLook> = {
         "Google no contestó la prueba: puede estar saturado o cortado. Probá de nuevo en un rato. No se guardó.",
     },
   },
-  claudeKey: {
+  photoClaudeKey: {
     name: "Anthropic",
     use: "La clave con la que los modelos Claude leen las fotos.",
     what: "clave de Anthropic",

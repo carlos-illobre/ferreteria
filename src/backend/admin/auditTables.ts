@@ -12,8 +12,8 @@ const publicSettingNames: Readonly<Record<string, string>> = {
   contactEmail: "Correo de Privacidad",
   issuesRepo: "Proyecto de GitHub",
   gmailClientId: "Proyecto de Google del correo",
-  aiModel: "Modelo que lee las fotos",
-  aiPlan: "Cuenta de la IA",
+  photoAiModel: "Modelo que lee las fotos",
+  photoAiPlan: "Cuenta de la IA que lee las fotos",
 } satisfies Record<PublicSettingId, string>;
 
 // ADR-0034 §1: the values that are an id, as the screen says them.

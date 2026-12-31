@@ -18,7 +18,10 @@ export interface AiChoice {
 }
 
 export const aiChoice = async (db: Kysely<Database>): Promise<AiChoice | null> => {
-  const kept = { model: await publicSetting(db, "aiModel"), plan: await publicSetting(db, "aiPlan") };
+  const kept = {
+    model: await publicSetting(db, "photoAiModel"),
+    plan: await publicSetting(db, "photoAiPlan"),
+  };
   const { success, output } = v.safeParse(aiChoiceSchema, kept);
   return success ? output : null;
 };

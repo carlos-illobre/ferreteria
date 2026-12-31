@@ -112,7 +112,7 @@ describe("a photo read", () => {
     const reading = app.read(webpPhoto(1), { kind: "invoice" });
     await vi.waitFor(() => expect(google.asked).toHaveLength(1));
     const other = { value: "gemini-3.8-flash" };
-    await app.db.updateTable("public_setting").set(other).where("id", "=", "aiModel").execute();
+    await app.db.updateTable("public_setting").set(other).where("id", "=", "photoAiModel").execute();
     expect((await reading).status).toBe(200);
     await app.read(webpPhoto(2), { kind: "invoice" });
     const used = await app.db.selectFrom("ai_attempt").select("model").execute();

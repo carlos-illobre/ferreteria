@@ -26,6 +26,9 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
 ## Decisión
 1. **El modelo se elige en «Claves de servicios»** (P-23, permiso `secrets.manage`, con confirmación), sin prueba previa:
    se mide con el uso (punto 8) y se cambia cuando haga falta.
+   - **Una clave y un modelo por tarea.** Esto es solo para **leer fotos** (remitos, facturas, cuaderno, comprobantes y toda foto
+     que haya que interpretar). Las planillas y lo que se haga después con IA no usan esta clave: cada tarea lleva la suya y su
+     modelo, aunque el proveedor sea el mismo. Por eso el archivo y el identificador dicen la tarea (`photo-gemini-key`).
    - Se elige **proveedor y modelo**. Están en el código: los proveedores en `src/shared/reading/aiProviders.ts` (su clave,
      si tiene cuenta gratis y qué hace con lo que recibe) y los modelos en `aiModels.ts` (id, nombre y precios con la fecha
      desde la que rigen). Hoy: de Google, **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`), el primero, y Gemini 3.8

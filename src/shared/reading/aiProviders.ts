@@ -15,7 +15,7 @@ export interface AiProvider {
 export const aiProviders = {
   google: {
     name: "Google",
-    key: "geminiKey",
+    key: "photoGeminiKey",
     free: {
       does: "puede usarlas para mejorar sus productos, y puede haber personas que las vean",
       asks: "pide no mandarle datos personales con esa cuenta",
@@ -24,7 +24,7 @@ export const aiProviders = {
   },
   anthropic: {
     name: "Anthropic",
-    key: "claudeKey",
+    key: "photoClaudeKey",
     free: null,
     paid: "no las usa para entrenar sus modelos, y las borra dentro de los 30 días, salvo que tenga que guardarlas más por un mal uso o por la ley",
   },

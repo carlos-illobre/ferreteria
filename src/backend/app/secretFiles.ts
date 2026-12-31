@@ -13,8 +13,8 @@ const fallbackEnv = {
   "drive-token": null,
   "github-issues-token": "GITHUB_ISSUES_TOKEN",
   // ADR-0034 §1: the keys of the AI that may read the photos.
-  "gemini-key": null,
-  "claude-key": null,
+  "photo-gemini-key": null,
+  "photo-claude-key": null,
   // ADR-0062 §2: the business Gmail, its project's secret and its permission to send.
   "mail-client-secret": null,
   "mail-token": null,

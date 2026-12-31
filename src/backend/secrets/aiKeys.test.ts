@@ -35,8 +35,8 @@ afterEach(() => {
 const answered = async (app: TestApp, path: string, body: unknown): Promise<SaveSecretAnswer> =>
   (await (await app.request(`/api/secrets/${path}`, postJson(body))).json()) as SaveSecretAnswer;
 const saveModel = (app: TestApp, choice: unknown) => answered(app, "model", choice);
-const saveKey = (app: TestApp) => answered(app, "save", { secret: "geminiKey", value: aiKeyMadeUp });
-const savedKey = ({ filesDir }: TestApp) => readSecret(secretsDirOf(filesDir), "gemini-key", {});
+const saveKey = (app: TestApp) => answered(app, "save", { secret: "photoGeminiKey", value: aiKeyMadeUp });
+const savedKey = ({ filesDir }: TestApp) => readSecret(secretsDirOf(filesDir), "photo-gemini-key", {});
 const activity = async (app: TestApp) =>
   (await entriesOf(app.db)).map((entry) => [phraseOf(entry), entry.outcome, entry.outcomeCode]);
 
@@ -70,7 +70,7 @@ describe("the model and its key", () => {
       { provider: "google", plan: "free" },
     ]);
     app.setNow("2026-12-16T15:02:00.000Z");
-    await app.request("/api/secrets/delete", postJson({ secret: "geminiKey" }));
+    await app.request("/api/secrets/delete", postJson({ secret: "photoGeminiKey" }));
     expect([await savedKey(app), await aiUse(app)]).toEqual([undefined, null]);
     expect(await secretNotices(app.db)).toEqual([
       "Usuario de prueba borró la clave de Google de la lectura de fotos.",
