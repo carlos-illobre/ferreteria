@@ -33,25 +33,28 @@ const lookOf = (sales: SalesStore, day: SalesDay): Look => {
   };
 };
 
-// The cash register's button: open it, close it (once there are sales or money moved) or see how it was closed. It is the
-// main one only for who has no «Cargar ventas en papel», one strong button on the screen; for the rest, framed (smaller on
+interface Frame {
+  variant?: "primary";
+  class?: string | undefined;
+  size: "md" | "lg";
+}
+
+// The main one only for who has no «Cargar ventas en papel», one strong button on the screen; for the rest, framed (smaller on
 // the phone, inside the summary).
+const frameOf = (day: SalesDay, isPhone: boolean): Frame => {
+  if (canDo("sales.paper")) return { class: styles.framed, size: isPhone ? "md" : "lg" };
+  return day.close ? { class: styles.framed, size: "lg" } : { variant: "primary", size: "lg" };
+};
+
+// The cash register's button: open it, close it (once there are sales or money moved) or see how it was closed.
 export const CashButton = (): JSX.Element | null => {
   const sales = useSales();
   const isPhone = useViewport().isPhone.value;
   const day = sales.day.value;
   if (!hasCashButton(day)) return null;
   const { label, ...look } = lookOf(sales, day);
-  const hasPaper = canDo("sales.paper");
-  const isMain = !hasPaper && !day.close;
   return (
-    <Button
-      {...(isMain ? { variant: "primary" } : { class: styles.framed })}
-      size={isPhone && hasPaper ? "md" : "lg"}
-      isBlock
-      data-shortcut="sales.cash"
-      {...look}
-    >
+    <Button isBlock data-shortcut="sales.cash" {...frameOf(day, isPhone)} {...look}>
       {label}
     </Button>
   );
