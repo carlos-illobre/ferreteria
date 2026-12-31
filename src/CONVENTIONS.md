@@ -511,6 +511,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Precio simbólico | symbolic (param) |
 | Lectura de fotos / Lectura usada / Tope de gasto | reading (`readPhoto`) / `readingUsedSchema` / aiMax, aiSpend |
 | Lectura en vivo (una etapa, un elemento terminado, su vista previa) / Una acción que se ve mientras se hace | `ReadingStage` (`readPhoto(…, onStage)`, `documentPreview`, `listReader`) / `liveAnswer` (`tell`), `sendLive` |
+| La hoja del cuaderno mientras se lee: en qué va / sus ventas en la planilla | `PaperStage` / `seen` (`pageOnSheet`) |
 | Proveedor de IA / Modelo / Final de la clave / Cada intento y sus fallas | `aiProviders` (`aiAdapters`) / `aiModels` / `ending` (`secretsScreenOf`) / `ai_attempt` (`ReadingOutcome`, `AiFigures`) |
 | Indicador (métrica) | metric |
 | Versión nueva (de la aplicación) | oldVersion (`HttpError` kind, 426) |

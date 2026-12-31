@@ -15,6 +15,8 @@ export interface OverlayProps {
   closeLabel?: string;
   // Desktop width in px, when the dialog is not the usual 520.
   width?: number | undefined;
+  // As tall as there is room for, whatever it holds: what comes in while the person looks moves nothing.
+  isTall?: boolean;
   onClose: () => void;
   // A click outside of it, when it is not onClose too.
   onOutside?: (() => void) | undefined;

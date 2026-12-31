@@ -20,12 +20,6 @@
   .near {
     align-self: center;
   }
-  .photoRow {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--s3);
-    align-items: start;
-  }
   .head,
   .row {
     display: grid;
@@ -57,6 +51,18 @@
   }
   .isRead {
     box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--action) 45%, transparent);
+  }
+  /* It came from the page: in its place, without pushing what is there (ADR-0034 §9). */
+  .isRead {
+    animation: come 240ms var(--ease) both;
+  }
+  .sale[inert] > * {
+    opacity: 0.65;
+  }
+  @keyframes come {
+    from {
+      opacity: 0;
+    }
   }
   .search.search {
     height: var(--h40);
@@ -166,9 +172,6 @@
     }
     .note {
       margin-left: 0;
-    }
-    .photoRow {
-      grid-template-columns: 1fr;
     }
   }
   @media (min-width: 900px) {

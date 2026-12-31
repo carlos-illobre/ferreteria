@@ -1,13 +1,14 @@
 // CU-10 RF-VE-05 RF-VE-08 RF-VE-09 RF-VE-12 RF-VE-13 CU-18: Ventas del día y caja against the backend (ADR-0028);
 // mocks/api.ts has the same exports.
 import { http } from "@lib/http/http";
-import { readPhoto } from "@domain/ReceiptUpload/readPhoto";
+import { type OnStage, readPhoto } from "@domain/ReceiptUpload/readPhoto";
 import type {
   AccountPaid,
   CashClose,
   CashOpening,
   CloseCash,
   DaySale,
+  NotebookLine,
   NotebookPage,
   OpenCash,
   PaperSales,
@@ -47,14 +48,20 @@ export const saveClose = (body: CloseCash, key: string): Promise<CashClose> =>
 export const reopenCash = (day: string, key: string): Promise<{ day: string }> =>
   http.post("/api/sales/reopen", { day }, key);
 
-// The real photo is not drawn while it is read: an empty page does.
-export const notebookPreview = (): NotebookPage => ({ head: "", day: null, lines: [] });
+const emptyPage: NotebookPage = { head: "", day: null, lines: [] };
 
 // ADR-0034: the photo shrunk and read; each line linked to the catalog and the customers. Not read (no AI chosen,
-// RF-GE-10): an empty page, which the seller types by hand.
-export const readNotebookPage = async (photo: Blob): Promise<ReadNotebook> => {
-  const { readingId, document } = await readPhoto<NotebookPage>("/api/sales/readNotebook", photo);
-  return { ...(document ?? notebookPreview()), readingId };
+// RF-GE-10): an empty page, which the seller types by hand. onStage sees each line as it is read (ADR-0034 §9).
+export const readNotebookPage = async (
+  photo: Blob,
+  onStage: OnStage<NotebookLine>,
+): Promise<ReadNotebook> => {
+  const { readingId, document } = await readPhoto<NotebookPage, NotebookLine>(
+    "/api/sales/readNotebook",
+    photo,
+    onStage,
+  );
+  return { ...(document ?? emptyPage), readingId };
 };
 
 export const savePaperSales = (body: PaperSales, key: string): Promise<{ saleIds: string[] }> =>

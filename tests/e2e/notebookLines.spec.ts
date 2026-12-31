@@ -70,7 +70,8 @@ test("RF-VE-16 RF-VE-17: lo parecido se elige con el teclado, y la próxima vez 
 
 test("RF-TE-04: las flechas llegan a lo parecido y Enter lo elige", async ({ page }) => {
   await page.route("**/api/sales/readNotebook", async (route) => {
-    const answer = await route.fetch();
+    // Whole, not as it is read.
+    const answer = await route.fetch({ headers: { ...route.request().headers(), accept: "*/*" } });
     const read = await answer.json();
     const [disc] = read.document.lines;
     const { productId: id, product: name } = disc;

@@ -3,6 +3,7 @@ import { signal, type Signal } from "@preact/signals";
 import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import type { NotebookLine, NotebookMatch, NotebookPage } from "@shared/sales/types";
 import type { InvoiceType, PaymentMethodId } from "@shared/sell/types";
+import type { PaperStage } from "./paperStage";
 
 export interface PaperLine {
   id: number;
@@ -36,12 +37,23 @@ export interface PaperReading {
   read: string;
 }
 
+// A sale put on the sheet while its page is read, and how it was then: to know whether the person worked on it since.
+export interface SeenSale {
+  id: number;
+  text: string;
+}
+
 export interface Paper {
   date: Signal<string>;
   sales: Signal<PaperSale[]>;
-  // failed: the reading broke or did not answer (RF-GE-09); unread: no AI is chosen, so the photo stays in sight to
-  // type the sales from it (RF-GE-10).
-  photo: Signal<"none" | "reading" | "read" | "failed" | "unread">;
+  // failed: the reading broke or did not answer (RF-GE-09); cut: it broke with some sales already on the sheet; unread: no AI is
+  // chosen, so the photo stays in sight to type the sales from it (RF-GE-10).
+  photo: Signal<"none" | "reading" | "read" | "failed" | "cut" | "unread">;
+  // How the reading goes, and the sales of the last page read: while it is, they cannot be changed (ADR-0034 §9).
+  stage: Signal<PaperStage>;
+  seen: Signal<SeenSale[]>;
+  // Which reading the sheet waits for: one before it, or of a sheet already closed, changes nothing.
+  turn: Signal<number>;
   // The notebook page, once photographed; and the photo itself, for «Reintentar».
   page: Signal<NotebookPage | null>;
   file: Signal<Blob | null>;
@@ -89,6 +101,9 @@ export const createPaper = (date: string): Paper => ({
   date: signal(date),
   sales: signal([paperSale()]),
   photo: signal("none"),
+  stage: signal({ kind: "sending", percent: 0 }),
+  seen: signal([]),
+  turn: signal(0),
   page: signal(null),
   file: signal(null),
   reading: signal(null),

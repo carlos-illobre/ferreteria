@@ -131,7 +131,7 @@ describe("the notebook page's photo (RF-VE-05, CU-18)", () => {
     ]);
     vi.mocked(api.readNotebookPage).mockResolvedValueOnce({ ...notebookPage, readingId: null });
     await readPhoto(paper, customers);
-    expect(api.readNotebookPage).toHaveBeenLastCalledWith(photo);
+    expect(api.readNotebookPage).toHaveBeenLastCalledWith(photo, expect.any(Function));
     expect(paper.photo.value).toBe("read");
   });
 

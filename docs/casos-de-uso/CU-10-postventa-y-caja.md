@@ -11,7 +11,7 @@
   dice cuánto devolverle y por qué medio, y queda anotado al confirmar (RF-VE-08). Si era en papel y de un día
   anterior, pregunta si se devolvió la plata: con «No», la caja de hoy no cambia.
 - **Venta diferida:** después de un corte de internet se saca una foto de la hoja del cuaderno y se
-  leen sus ventas; cada renglón viene con su producto, con los parecidos para elegir o con el de la vez pasada (RF-VE-16, RF-VE-17); el vendedor revisa y corrige lo leído (también puede cargarlas a mano). Cada venta
+  leen sus ventas, que aparecen de a una (RF-VE-05); cada renglón viene con su producto, con los parecidos para elegir o con el de la vez pasada (RF-VE-16, RF-VE-17); el vendedor revisa y corrige lo leído (también puede cargarlas a mano). Cada venta
   del papel se carga con su fecha real
   (sin hora: no se registra a mano), cada producto con su cantidad y el precio anotado (hasta N días
   atrás); queda marcada como diferida. La lectura de la foto sigue CU-18.

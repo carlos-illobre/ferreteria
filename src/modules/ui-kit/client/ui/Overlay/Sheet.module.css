@@ -22,6 +22,9 @@
     transform: translateY(100%);
     transition: transform var(--time-nav) var(--ease);
   }
+  .sheet[data-tall="true"] {
+    height: calc(100% - 48px);
+  }
   .isIn {
     opacity: 1;
   }

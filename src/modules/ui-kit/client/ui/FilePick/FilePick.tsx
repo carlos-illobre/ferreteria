@@ -9,6 +9,8 @@ export interface FilePickProps extends UseFilePick {
   class?: string | undefined;
   // The data-shortcut of its button.
   shortcut?: string | undefined;
+  // Why it can do nothing now (Button).
+  offWhy?: ButtonProps["offWhy"];
   children: ComponentChildren;
 }
 
@@ -16,13 +18,14 @@ export const FilePick = ({
   variant = "default",
   size = "sm",
   shortcut,
+  offWhy,
   children,
   ...pick
 }: FilePickProps): JSX.Element => {
   const { open, input } = useFilePick(pick);
   return (
     <>
-      <Button variant={variant} size={size} class={pick.class} data-shortcut={shortcut} onClick={open}>
+      <Button {...{ variant, size, offWhy }} class={pick.class} data-shortcut={shortcut} onClick={open}>
         {children}
       </Button>
       {input}

@@ -4,33 +4,15 @@
 // On the installation without the invented reader, as aiModel.spec.ts, which runs before and wants it with nothing chosen.
 import { expect, test, type Page } from "@playwright/test";
 import { apiVersion } from "../../src/shared/api-version";
+import { useAiKey } from "./aiKey";
 import { e2eConfirmedToken, e2ePreproductionPort } from "./e2eSession";
-import { signedIn } from "./signedIn";
 
 test.use({ baseURL: `http://localhost:${e2ePreproductionPort}` });
 test.describe.configure({ mode: "serial" });
 
 const route = "/api/sales/readNotebook";
 
-const post = async (page: Page, path: string, body: unknown): Promise<void> => {
-  const status = await page.evaluate(
-    async ({ to, sent, version }) => {
-      const headers = {
-        ...{ "Content-Type": "application/json", "X-Api-Version": version },
-        "Idempotency-Key": crypto.randomUUID(),
-      };
-      return (await fetch(to, { method: "POST", headers, body: JSON.stringify(sent) })).status;
-    },
-    { to: path, sent: body, version: String(apiVersion) },
-  );
-  expect(status).toBe(200);
-};
-
-const withKey = async (page: Page, value: string): Promise<void> => {
-  await signedIn(page, "/sales", e2eConfirmedToken);
-  await post(page, "/api/secrets/save", { secret: "photoGeminiKey", value });
-  await post(page, "/api/secrets/model", { model: "gemini-3.5-flash-lite" });
-};
+const withKey = (page: Page, key: string): Promise<void> => useAiKey(page, { key, token: e2eConfirmedToken });
 
 interface SeenEvent {
   // Milliseconds since the photo went.
@@ -132,5 +114,5 @@ test("ADR-0034 §5: quien se fue en la mitad recibe después la misma lectura, p
     .toContain('"document":{');
   const after = await page.request.get("/api/secrets/secrets").then((answer) => answer.json());
   expect(after.ai.figures.month.attempts - before.ai.figures.month.attempts).toBe(1);
-  await post(page, "/api/secrets/delete", { secret: "photoGeminiKey" });
+  await useAiKey(page, { key: null });
 });

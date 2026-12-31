@@ -49,6 +49,8 @@ const load = (path) => vite.ssrLoadModule(path);
 // sign-in module's setup reads it.
 const { securityLimits } = await load("/src/shared/security/securityLimits.ts");
 securityLimits.fingerprintsPerAccount = Infinity;
+// Nor for the keys tested, one for each way the AI answers (readingCaps.test.ts).
+securityLimits.keyTestsPerAccountHour = Infinity;
 
 // Playwright stops it with SIGTERM (gracefulShutdown), and a person with Ctrl + C: its folder goes with it.
 for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"]) process.once(signal, () => process.exit());

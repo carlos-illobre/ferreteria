@@ -32,7 +32,7 @@ export const Dialog = ({
         style={sizeOf(width)}
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        {...{ "aria-label": title, "data-tall": head.isTall }}
       >
         <OverlayHead
           title={title}

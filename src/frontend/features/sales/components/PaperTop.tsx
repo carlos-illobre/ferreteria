@@ -8,6 +8,7 @@ import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { SpendNear } from "@domain/ReceiptUpload/SpendNear";
 import type { Paper } from "../createPaper";
 import { readPhoto } from "../paperReading";
+import { waitForPage } from "../paperStage";
 import { useSales } from "../useSales";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { isUnread } from "@domain/ReceiptUpload/aiSpend";
@@ -26,13 +27,15 @@ const PaperHelp = (): JSX.Element => (
 
 interface NotebookPhotoProps {
   isMain: boolean;
+  // One page at a time.
+  offWhy: string | null;
   onPhoto: (photo: File) => void;
 }
 
 // The phone opens its camera straight away; the computer, the window with its own or the phone's.
-const NotebookPhoto = ({ isMain, onPhoto }: NotebookPhotoProps): JSX.Element => {
+const NotebookPhoto = ({ isMain, offWhy, onPhoto }: NotebookPhotoProps): JSX.Element => {
   const [isOpen, setOpen] = useState(false);
-  const look = { variant: isMain ? "primary" : "soft", size: "md" } as const;
+  const look = { variant: isMain ? "primary" : "soft", size: "md", offWhy } as const;
   const label = (
     <>
       <Icon name="camera" size="s" />
@@ -85,7 +88,11 @@ export const PaperTop = ({ paper, isEmpty }: PaperTopProps): JSX.Element => {
         </Field>
       </div>
       {aiSpend.value !== "over" && (
-        <NotebookPhoto isMain={isEmpty} onPhoto={(photo) => void readPhoto(paper, data.customers, photo)} />
+        <NotebookPhoto
+          isMain={isEmpty}
+          offWhy={paper.photo.value === "reading" ? waitForPage : null}
+          onPhoto={(photo) => void readPhoto(paper, data.customers, photo)}
+        />
       )}
       <SpendNear class={styles.near} />
       <span class={`${text.quieter} ${styles.note}`}>

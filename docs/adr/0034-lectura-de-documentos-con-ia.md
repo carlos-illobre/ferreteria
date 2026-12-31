@@ -71,7 +71,7 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
      producto igual (palabras y medidas), puntúa qué parte de lo escrito tiene cada uno, pesada por lo rara que es la palabra, y
      decide. Los umbrales, cada uno con su motivo, están en `likenessRules.ts`; las abreviaturas, en `abbreviations.ts`. Se prueba
      con una tabla de renglones inventados donde elegir mal es una falla.
-   - Corre en el servidor después de la lectura (`backend/sales/linkNotebook.ts`). El catálogo se prepara para cada hoja y no
+   - Corre en el servidor después de la lectura (`backend/sales/linkNotebook.ts`). El catálogo se prepara una vez para cada hoja, mientras la IA la mira, y no
      queda en memoria. Con 30.000 productos: 0,6 s en prepararlo y 0,4 s una hoja de 200 renglones, medidos en desarrollo; cede el
      turno a los demás pedidos en el medio.
    - **Memoria** (RF-VE-17): tabla `paper_text` (texto normalizado, producto, veces, último día), del negocio, en las copias. Va
@@ -141,6 +141,8 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
      no hay que tocar el sitio. No hay otro proxy delante. El service worker no toca `/api`.
    - **Si se corta el proveedor a la mitad:** 502 `reading_incomplete`: lo mostrado no es todo. **Si se va la pantalla:** el servidor
      termina, y «Reintentar» recibe esa lectura; si todavía sigue, la pantalla la espera en vez de fallar (`liveReading.ts`).
+   - **Para otra pantalla:** la ruta pasa a `readPhoto(c, tipo, { whileLooking, shown })` lo que conviene preparar mientras la IA mira y cómo
+     se ve cada elemento; la pantalla, a `readPhoto(ruta, foto, onStage)`, quien recibe las etapas. Hoy lo usa el cuaderno (RF-VE-05).
    - El avance de la subida es real (bytes que salieron); de la lectura no se inventa ningún porcentaje: se dice cuántos van.
 
 ## Justificación
