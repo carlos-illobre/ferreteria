@@ -47,15 +47,15 @@ export const secretCatalog = declareSecrets({
   },
   // ADR-0034 §1: the keys of the AI that may read the photos, one per provider (aiProviders). Only ever loaded from the
   // screen.
-  geminiKey: {
-    file: "gemini-key",
+  photoGeminiKey: {
+    file: "photo-gemini-key",
     env: null,
     name: "la clave de Google de la lectura de fotos",
     stops: "las fotos no se leen y los datos se cargan a mano",
     maxLength: 255,
   },
-  claudeKey: {
-    file: "claude-key",
+  photoClaudeKey: {
+    file: "photo-claude-key",
     env: null,
     name: "la clave de Anthropic de la lectura de fotos",
     stops: "las fotos no se leen y los datos se cargan a mano",

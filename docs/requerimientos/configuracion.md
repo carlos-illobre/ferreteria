@@ -194,6 +194,7 @@ Diseño técnico: [ADR-0057](../adr/0057-preproduccion.md).
 - **RF-CF-29** `[SI]` **El modelo de IA y cómo anda** (ADR-0034 §1, §7 y §8), en «Claves de servicios» y con su permiso:
   - Se elige el modelo que lee las fotos, de Google (Gemini) o de Anthropic (Claude). Si el proveedor tiene cuentas gratis (hoy,
     Google), se marca si la de la clave es gratis o paga. Con la gratis queda a la vista que Google puede usar las fotos para mejorar sus productos y que puede haber personas que las vean.
+  - La clave y el modelo son solo de la lectura de fotos: otra tarea con IA lleva los suyos.
   - Cada proveedor tiene su clave, que se prueba antes de guardarla; cambiar de proveedor no borra la del otro. Al cargarla se
     ven los pasos para conseguirla: una solo para esta aplicación, con un tope de gasto, y dónde anularla.
   - Al lado se ve cada cuánto falla: qué parte de los intentos falló y cuántos fueron, en los últimos 7 y 30 días; por

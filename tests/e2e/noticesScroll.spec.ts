@@ -36,7 +36,11 @@ test.describe("en una compu con la ventana baja", () => {
     await expect(numbered(page, 9)).not.toBeInViewport();
     await goDown(page.locator("div:has(> h2):not(:has(button)) + [data-more-below]"));
     await expect(numbered(page, 9)).toBeInViewport({ ratio: 1 });
-    const last = page.getByRole("button", { name: "Cargar las claves" });
+    const keys = page.locator(
+      'div:has(:text-is("Pedidos de lectores")):not(:has(h1)):has(+ [data-more-below])',
+    );
+    // Whatever the last of its cards ends with.
+    const last = keys.locator("button, p, span").last();
     await expect(last).not.toBeInViewport();
     await goDown(page.locator('div:has(:text-is("Pedidos de lectores")):not(:has(h1)) + [data-more-below]'));
     await expect(last).toBeInViewport({ ratio: 1 });

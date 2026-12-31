@@ -23,8 +23,8 @@ afterEach(() => {
 
 const github = { id: "githubIssuesToken", name: "la clave de GitHub de los pedidos de lectores" } as const;
 const ais = [
-  { id: "geminiKey", name: "la clave de Google de la lectura de fotos", state: "missing" },
-  { id: "claudeKey", name: "la clave de Anthropic de la lectura de fotos", state: "missing" },
+  { id: "photoGeminiKey", name: "la clave de Google de la lectura de fotos", state: "missing" },
+  { id: "photoClaudeKey", name: "la clave de Anthropic de la lectura de fotos", state: "missing" },
 ] as const;
 const screen = async (app: Awaited<ReturnType<typeof secretsApp>>): Promise<SecretsData> =>
   (await app.request("/api/secrets/secrets")).json() as Promise<SecretsData>;

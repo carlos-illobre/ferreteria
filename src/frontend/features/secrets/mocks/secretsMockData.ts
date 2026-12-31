@@ -19,8 +19,8 @@ const name = "la clave de GitHub de los pedidos de lectores";
 
 // ADR-0034 §1: no key of an AI yet.
 const noAi: SecretShown[] = [
-  { id: "geminiKey", name: secretCatalog.geminiKey.name, state: "missing" },
-  { id: "claudeKey", name: secretCatalog.claudeKey.name, state: "missing" },
+  { id: "photoGeminiKey", name: secretCatalog.photoGeminiKey.name, state: "missing" },
+  { id: "photoClaudeKey", name: secretCatalog.photoClaudeKey.name, state: "missing" },
 ];
 
 // The GitHub key loaded, and the AI in one of its states.

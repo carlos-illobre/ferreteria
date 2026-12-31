@@ -70,8 +70,8 @@ const Notes = ({
 // RF-CF-27: the first key, step by step, a tap away.
 const steps: Record<SecretId, [where: string, Steps: (props: { repo: string | null }) => JSX.Element]> = {
   githubIssuesToken: ["GitHub", ({ repo }) => <NewKeySteps repo={repo} isFieldHere />],
-  geminiKey: ["Google", GoogleKeySteps],
-  claudeKey: ["Anthropic", AnthropicKeySteps],
+  photoGeminiKey: ["Google", GoogleKeySteps],
+  photoClaudeKey: ["Anthropic", AnthropicKeySteps],
 };
 
 const HowToGet = ({ id, repo }: { id: SecretId; repo: string | null }): JSX.Element => {

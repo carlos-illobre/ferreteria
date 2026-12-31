@@ -35,6 +35,6 @@ export const secretTests: Record<SecretId, SecretTest> = {
     const repository = await publicSetting(c.var.db, "issuesRepo");
     return repository ? testGithubToken({ token, repository, fetch, heard }) : "needsRepo";
   },
-  geminiKey: aiKeyTest("google"),
-  claudeKey: aiKeyTest("anthropic"),
+  photoGeminiKey: aiKeyTest("google"),
+  photoClaudeKey: aiKeyTest("anthropic"),
 };

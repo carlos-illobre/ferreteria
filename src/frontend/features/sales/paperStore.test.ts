@@ -6,10 +6,11 @@ import { httpFailure } from "@lib/http/httpFailure";
 import { customers } from "@domain/mocks/customers";
 import { notebookPage } from "./mocks/notebookPage";
 import * as api from "./api";
-import { createPaper, type Paper } from "./createPaper";
+import { createPaper, type Paper, readSale } from "./createPaper";
 import { addLine, addSale, removeLine, removeSale, setCustomer, setLine, setSale } from "./paperActions";
 import { paperCheck } from "./paperCheck";
 import { discardPaperReading, readPhoto } from "./paperReading";
+import { parseAmount } from "./parseAmount";
 import { resetEachTest } from "./salesTestStore";
 
 vi.mock("./mocks/api", { spy: true });
@@ -97,6 +98,20 @@ describe("the notebook page's photo (RF-VE-05, CU-18)", () => {
       "read",
       notebookPage.head,
     ]);
+  });
+
+  it.each([
+    [12.5, "12,50"],
+    [1234.5, "1.234,50"],
+    [1500, "1.500"],
+    [-500, ""],
+    [0, ""],
+    [null, ""],
+  ])("RF-VE-05: a price of %s is kept to the cent: «%s», and marked if it is none", (price, shown) => {
+    const [first] = notebookPage.lines;
+    const [line] = readSale({ ...first, price } as (typeof notebookPage.lines)[number], "B").lines;
+    expect(line).toMatchObject({ price: shown, isUnread: shown === "" });
+    expect(parseAmount(shown)).toBe(shown ? price : 0);
   });
 
   it("RF-VE-05: a page without its day keeps the sheet's", async () => {

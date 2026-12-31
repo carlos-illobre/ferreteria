@@ -73,6 +73,9 @@ grupo. «Ya está» = campo en Administración hoy.
 | Parte del tope en que el recuadro de la foto avisa (RF-GE-08) | `src/backend/reading/monthSpend.ts:23` (y el texto de `paramGroups.ts:85`) | 80 % | negocio | 50 – 95 % | Nuevo |
 | Segundos que espera la lectura de una foto (RF-GE-09) | `src/backend/reading/readDocument.ts:11` (y el texto del error, :30) | 30 s | negocio: espera del empleado contra un proveedor lento | 10 – 120 s | Nuevo |
 | Espera antes del único reintento automático de una lectura saturada, y hasta cuándo se hace (ADR-0034 §5) | `src/backend/reading/readDocument.ts` | 2 s; en los primeros 15 s | técnico: dentro de los 30 s de espera | — | No |
+| Lo máximo que se aparta del tope por una lectura en curso (ADR-0034 §6) | `src/backend/reading/readerInUse.ts` (`mostTokens`) y `aiAdapter.ts` (`maxOutputTokens`) | 8000 tokens de entrada y 8192 de salida | técnico: con menos, el tope se puede pasar | — | No |
+| Lo máximo que se conserva de lo leído (ADR-0034 §3, RNF-30) | `src/shared/reading/readingLimits.ts` | 200 renglones; 60 a 500 letras | técnico: formato | — | No |
+| Palabras con que se busca un producto leído (RNF-30) | `src/shared/catalog/searchWords.ts` | 20 | técnico: cada una es una condición de la consulta | — | No |
 | Días que se guarda cada intento de lectura (RF-CF-29) | `src/backend/daily/pruneAiAttempts.ts` | 365 días | negocio | 90 – 730 días | Nuevo |
 | Intentos en 30 días para que el porcentaje de fallas diga algo (RF-CF-29) | `src/shared/reading/aiFigures.ts` | 100 | negocio | 30 – 1000 | Nuevo |
 | Días que se guarda la foto de una lectura sin confirmar (RF-GE-07, ADR-0026 §2) | `src/backend/reading/deleteAbandoned.ts:9` | 7 días | negocio: cuánto se guarda una foto de un documento | 1 – 30 días | Nuevo |
@@ -148,6 +151,8 @@ código que la lee.
 | Capturas que una cuenta sube por hora (RNF-30) | `securityLimits.ts` (`capturesPerAccountHour`), ídem | 40 | Ídem; cada una pesa hasta `photoBytes` | En el archivo |
 | Capturas que una cuenta sube por día (RNF-30) | `securityLimits.ts` (`capturesPerAccountDay`), ídem | 100 | Con el tope por hora solo, serían casi 5 GB por día | En el archivo |
 | Fotos que una cuenta pasa por hora del celular a la compu (RF-GE-19, RNF-30) | `securityLimits.ts` (`phonePhotosPerAccountHour`), que lee `src/backend/receive/routes.ts` (`accountCap`) | 300 | Una cada 12 s; no se guardan, pero cada una ocupa memoria del servidor | En el archivo |
+| Fotos que una cuenta manda a leer por hora, de cada tipo de documento (RNF-30, ADR-0034 §6) | `securityLimits.ts` (`photoReadingsPerAccountHour`), que lee `src/backend/reading/photoReadings.ts` (`accountCap`) | 60 | Cada una puede costar plata; alcanza para cargar juntos los papeles de un día | En el archivo |
+| Pruebas de claves de una cuenta por hora, por cada camino: cargarla, cambiar el modelo o el proyecto (RNF-30) | `securityLimits.ts` (`keyTestsPerAccountHour`), que lee `src/backend/secrets/routes.ts` | 10 | Cada una le pregunta al servicio: no sirve para adivinar claves | En el archivo |
 | Huellas buenas que una cuenta pone o registra en esos minutos (RNF-30) | `securityLimits.ts` (`fingerprintsPerAccount`), que `src/backend/app/signin.ts` pasa al módulo en `limits`; por defecto, `defaultSigninLimits.ts` | 20 | Cada una deja algo guardado | En el archivo |
 | Minutos en que se cuentan esas huellas (RNF-30) | `securityLimits.ts` (`fingerprintMinutes`), ídem | 10 min | La pantalla dice «Esperá unos minutos»: más sería mentira | En el archivo |
 | Correos por día (RF-CR-11) | `securityLimits.ts` (`mailsPerDay`), que lee `src/backend/app/sendAppMail.ts` | 100 | Frena un error o una sesión robada, por debajo del tope de Gmail (500) | En el archivo |

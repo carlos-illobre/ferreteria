@@ -2,7 +2,8 @@
 // checks the answer against the document's schema. No answer in time is 504 and a failure 502, so the idempotency key is
 // freed and «Reintentar» reads again. A service that says it is saturated in the first half of the wait is asked once more
 // after a moment: most cuts are short and the person is waiting anyway. Every attempt is noted, that one too (RF-CF-29).
-// An answer that does not match the schema was paid all the same: it comes back with its cost and no document. Only a
+// An answer that does not match the schema was paid all the same, and one that did not come in time may have been
+// (RNF-23, ADR-0034 §6: the most it may cost): both come back with their cost and the refusal, without a document. Only a
 // failure nobody expects is an error of Anomalías (RF-AN-05): the cuts of the service are told in Claves de servicios.
 import * as v from "valibot";
 import type { StartContext } from "@backend/app/featureModules";
@@ -29,7 +30,10 @@ export interface ReadingAsked<K extends DocumentKind> {
 
 export interface DocumentRead<K extends DocumentKind> {
   id: string;
-  document: DocumentOf<K> | null;
+  // Or why there is none.
+  document: DocumentOf<K> | ApiError;
+  // The provider answered, or may charge it all the same: it counts in the month.
+  isCharged: boolean;
   costUsdE6: number;
   durationMs: number;
 }
@@ -38,6 +42,7 @@ interface Attempt {
   id: string;
   outcome: ReadingOutcome;
   durationMs: number;
+  costUsdE6: number;
   answer: ReaderAnswer | null;
   error: unknown;
 }
@@ -66,6 +71,11 @@ const answered = async (
   }
 };
 
+const costOf = (
+  { outcome, answer }: Pick<Attempt, "outcome" | "answer">,
+  { mostUsdE6 }: ReaderInUse,
+): number => (outcome === "timeout" ? mostUsdE6 : (answer?.costUsdE6 ?? 0));
+
 const attempt = async (
   run: StartContext,
   asked: ReadingAsked<DocumentKind>,
@@ -74,8 +84,9 @@ const attempt = async (
   const started = performance.now();
   const made = await answered(asked, signal);
   const durationMs = Math.round(performance.now() - started);
-  const id = await recordAttempt(run, { ...asked, ...made, isAutomatic, durationMs });
-  return { ...made, id, durationMs };
+  const costUsdE6 = costOf(made, asked.use);
+  const id = await recordAttempt(run, { ...asked, ...made, isAutomatic, durationMs, costUsdE6 });
+  return { ...made, id, durationMs, costUsdE6 };
 };
 
 const attempts = async (run: StartContext, asked: ReadingAsked<DocumentKind>): Promise<Attempt> => {
@@ -104,9 +115,8 @@ export const readDocument = async <K extends DocumentKind>(
   asked: ReadingAsked<K>,
 ): Promise<DocumentRead<K>> => {
   const last = await attempts(run, asked);
-  const { id, answer, durationMs } = last;
-  if (!answer) throw await refusal(run, asked.kind, last);
-  const checked = v.safeParse(documentSchemas[asked.kind], answer.output);
-  const document = checked.success ? (checked.output as DocumentOf<K>) : null;
-  return { id, document, costUsdE6: answer.costUsdE6, durationMs };
+  const { id, answer, durationMs, costUsdE6 } = last;
+  const checked = v.safeParse(documentSchemas[asked.kind], answer?.output);
+  const document = checked.success ? (checked.output as DocumentOf<K>) : await refusal(run, asked.kind, last);
+  return { id, document, isCharged: answer !== null || costUsdE6 > 0, costUsdE6, durationMs };
 };

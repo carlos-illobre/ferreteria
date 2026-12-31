@@ -16,8 +16,8 @@ it("ADR-0034 §1: the two keys side by side, and from one provider to the other"
     expect(await answer.json()).toMatchObject({ isSaved: true });
   };
   await send("model", { model: "gemini-3.5-flash-lite", plan: "free" });
-  await send("save", { secret: "geminiKey", value: "clave-de-google" });
-  await send("save", { secret: "claudeKey", value: "clave-de-anthropic" });
+  await send("save", { secret: "photoGeminiKey", value: "clave-de-google" });
+  await send("save", { secret: "photoClaudeKey", value: "clave-de-anthropic" });
   expect(await aiUse(app)).toEqual({ provider: "google", plan: "free" });
   await send("model", { model: "claude-sonnet-5-6", plan: "paid" });
   expect(await aiUse(app)).toEqual({ provider: "anthropic", plan: "paid" });
@@ -31,9 +31,9 @@ it("ADR-0034 §1: the two keys side by side, and from one provider to the other"
     "claude-sonnet-5-6",
   ]);
   const dir = secretsDirOf(app.filesDir);
-  expect([await readSecret(dir, "gemini-key", {}), await readSecret(dir, "claude-key", {})]).toEqual([
-    "clave-de-google",
-    "clave-de-anthropic",
-  ]);
+  expect([
+    await readSecret(dir, "photo-gemini-key", {}),
+    await readSecret(dir, "photo-claude-key", {}),
+  ]).toEqual(["clave-de-google", "clave-de-anthropic"]);
   ai.close();
 });

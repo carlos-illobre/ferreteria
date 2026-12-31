@@ -77,7 +77,8 @@ describe("readDocument", () => {
     expect(timeouts).toEqual([30_000]);
     expect(await storedFailures(app)).toEqual([]);
     expect(app.files()).toEqual([]);
-    expect(await paidReadings(app)).toEqual([]);
+    // RNF-23: it may be charged all the same.
+    expect(await paidReadings(app)).toEqual([1000]);
   });
 
   it("ADR-0034 §3: an answer off the document's schema was paid: recorded, its photo deleted, 502", async () => {

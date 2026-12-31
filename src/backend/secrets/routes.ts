@@ -12,7 +12,9 @@ import {
   saveIssuesRepoSchema,
   saveSecretSchema,
 } from "@shared/secrets/schemas";
+import { securityLimits } from "@shared/security/securityLimits";
 import { allow } from "@backend/app/access";
+import { accountCap } from "@backend/app/accountCap";
 import type { AppEnv } from "@backend/app/appEnv";
 import { audit } from "@backend/app/audit";
 import { loadSecret } from "./loadSecret";
@@ -21,10 +23,13 @@ import { saveAiModel } from "./saveAiModel";
 import { saveIssuesRepo } from "./saveIssuesRepo";
 import { secretsOf } from "./secretsOf";
 
+// RNF-30: each of these tries a key with its service.
+const keyTests = { perHour: securityLimits.keyTestsPerAccountHour };
+
 export const routes = new Hono<AppEnv>()
   .get("/secrets", allow("secrets.manage"), async (c) => c.json(await secretsOf(c)))
   .post("/prepare", allow("secrets.manage"), (c) => c.json({ isReady: true }))
-  .post("/save", allow("secrets.manage"), audit("secrets.saved"), async (c) =>
+  .post("/save", allow("secrets.manage"), audit("secrets.saved"), accountCap(keyTests), async (c) =>
     c.json(await loadSecret(c, await validBody(c, saveSecretSchema))),
   )
   .post("/delete", allow("secrets.manage"), audit("secrets.deleted"), async (c) =>
@@ -34,11 +39,13 @@ export const routes = new Hono<AppEnv>()
     "/repo",
     allow("secrets.manage"),
     audit("secrets.repoSaved", { edits: ["public_setting"] }),
+    accountCap(keyTests),
     async (c) => c.json(await saveIssuesRepo(c, await validBody(c, saveIssuesRepoSchema))),
   )
   .post(
     "/model",
     allow("secrets.manage"),
     audit("secrets.modelSaved", { edits: ["public_setting"] }),
+    accountCap(keyTests),
     async (c) => c.json(await saveAiModel(c, await validBody(c, saveAiModelSchema))),
   );

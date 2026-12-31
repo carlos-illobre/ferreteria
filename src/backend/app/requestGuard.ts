@@ -4,12 +4,13 @@
 // (ADR-0047 §3), of the sign-in module (ADR-0053 §1), of the anomalies module (ADR-0052 §1), of the payslips module (ADR-0061 §1) and of the BPMN module,
 // with its elements in Spanish words (ADR-0051 §4). The contract version (ADR-0041 §3), the body size of
 // securityLimits with the kinds of file and only with a session (ADR-0043 §5), and the Idempotency-Key per user,
-// freed by a refusal that asks to confirm who acts (ADR-0028 §6, RF-US-29). Every answered failure goes to Anomalías:
+// freed by a refusal that asks to confirm who acts (ADR-0028 §6, RF-US-29) or that passes by itself (repeatable). Every answered failure goes to Anomalías:
 // a 500 as an unexpected error and, of a refusal, what no screen causes, as a suspicious request (ADR-0052 §4 and §6).
 import { AccessError } from "@modules/access/server/accessError";
 import { AnomalyError } from "@modules/anomalies/server/anomalyError";
 import { BpmnError } from "@modules/bpmn/server/bpmnError";
 import { PayslipError } from "@modules/payslip/server/payslipError";
+import { ApiError } from "@modules/request-guard/server/apiError";
 import { createAnswerError, type Refusal } from "@modules/request-guard/server/answerError";
 import { createApiVersionCheck } from "@modules/request-guard/server/apiVersionCheck";
 import { createBodyLimit } from "@modules/request-guard/server/bodyLimit";
@@ -63,6 +64,9 @@ export const bodyLimit = createBodyLimit<AppEnv>({
   mayUpload: async (c) => (await signin.findSession(c)) !== undefined,
 });
 
+// Refusals that did nothing and pass: the same photo is read once the cap is raised (RF-GE-08) or the hour is over (accountCap).
+const repeatable = new Set(["ai_cap_reached", "too_many_attempts"]);
+
 export const idempotency = createIdempotency<AppEnv>({
   dbOf: (c) => c.var.db,
   userIdOf: (c) => c.var.session.userId,
@@ -72,7 +76,9 @@ export const idempotency = createIdempotency<AppEnv>({
     const sure = await sureNow(c.var.db, c.var.clock(), 1);
     return sure && new Date(sure.getTime() - defaultKeptMs);
   },
-  freesKey: (error) => error instanceof AccessError && error.refusal.code === "confirm_needed",
+  freesKey: (error) =>
+    (error instanceof AccessError && error.refusal.code === "confirm_needed") ||
+    (error instanceof ApiError && repeatable.has(error.code)),
   limits: {
     keyMax: securityLimits.idempotencyKeyLength,
     keysPerUser: securityLimits.idempotencyKeysPerUser,

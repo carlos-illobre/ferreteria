@@ -463,7 +463,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Recepción / Remito | receiving / deliveryNote |
 | Lo que el pedido todavía espera / Lo que entra al stock | `awaitedLines` / `enteringLines` |
 | Sacar una foto (en todas las pantallas) / con el celular, para la compu / de qué es | `PhotoWindow`, `LazyDocumentPhoto` / `askPhonePhoto` (events `photoAsk`, `phonePhoto`), `PhotoForComputer` (on the phone) / `PhotoPurpose`, `photoKinds` |
-| Nombre leído de una foto (proveedor, cliente) | `isNamed` / `supplierNamed` |
+| Nombre leído de una foto (proveedor, cliente) | `onlyNamed` / `supplierNamed` |
 | Factura de proveedor | supplierInvoice |
 | Caja / Apertura / Cierre / Volver a abrir la caja | cashRegister / `openCash` / cashClose (`closeCash`) / `reopenCash` |
 | Anular / Devolución (de una venta) | `voidSale` / `returnSale` (`sale_return`) |

@@ -1,8 +1,8 @@
 // RF-CO-02, RF-CO-04, ADR-0034 §4: the supplier a photo (a delivery note, an invoice) names, as the one of the list
-// it names (isNamed); null when it names none, so the user picks it.
+// it names (onlyNamed); null when it names none or several, so the user picks it.
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
-import { isNamed } from "./isNamed";
+import { onlyNamed } from "./onlyNamed";
 
 export interface NamedSupplier {
   id: string;
@@ -15,5 +15,5 @@ export const supplierNamed = async (
 ): Promise<NamedSupplier | null> => {
   if (!read) return null;
   const suppliers = await db.selectFrom("supplier").select(["id", "name"]).orderBy("name").execute();
-  return suppliers.find(({ name }) => isNamed(read, name)) ?? null;
+  return onlyNamed(read, suppliers);
 };
