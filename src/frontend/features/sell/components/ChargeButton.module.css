@@ -13,4 +13,9 @@
   .isAsking.isAsking::after {
     content: none;
   }
+  @container screen (min-width: 1px) {
+    .text {
+      flex: 0 1 auto;
+    }
+  }
 }

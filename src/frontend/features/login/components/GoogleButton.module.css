@@ -101,4 +101,11 @@
       transform: rotate(360deg);
     }
   }
+  /* Large text: in its place in the wider card (SignInCard). */
+  @media (min-width: 900px) {
+    html[data-text="large"] .blue {
+      top: 520px;
+      width: 556px;
+    }
+  }
 }

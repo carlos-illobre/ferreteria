@@ -173,4 +173,39 @@
       gap: 1px;
     }
   }
+  /* RF-CF-28: with large text the minimized menu opens over the screen, with its names, under the mouse or when the keyboard gets to
+     it; nothing moves, neither the screen nor its own items. --named is also read by its foot (SidebarFoot). */
+  @media (min-width: 900px) {
+    html[data-text="large"] .isCollapsed {
+      align-items: stretch;
+      width: var(--sidebar-collapsed);
+      padding-inline: 13px;
+      transition:
+        width var(--time) var(--ease),
+        box-shadow var(--time) var(--ease);
+    }
+    html[data-text="large"] .isCollapsed:is(:hover, :has(:focus-visible, [data-marked])),
+    html[data-text="large"][data-menu-letters] .isCollapsed {
+      --named: block;
+      width: var(--sidebar);
+      box-shadow: var(--shadow-3);
+      transition-delay: 90ms;
+    }
+    html[data-text="large"] .isCollapsed > .scroll {
+      margin: 0 -13px;
+      padding: 0 13px;
+    }
+    html[data-text="large"] .isCollapsed .brand {
+      align-items: flex-start;
+      padding-left: 4px;
+    }
+    html[data-text="large"] .isCollapsed .item {
+      width: 100%;
+      padding: 0 12px;
+      justify-content: flex-start;
+    }
+    html[data-text="large"] .isCollapsed .label {
+      display: var(--named, none);
+    }
+  }
 }

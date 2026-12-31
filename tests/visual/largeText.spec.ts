@@ -3,14 +3,19 @@ import { test, type Page } from "@playwright/test";
 import { isPhone } from "./isPhone";
 import { open } from "./open";
 import { payslipSteps } from "./payslipSteps";
-import { shot } from "./shot";
+import { shot as shotOf } from "./shot";
 
 test.beforeEach(async ({ page }) => {
   test.skip(isPhone());
   await page.addInitScript(() => localStorage.setItem("/|ui-text", "large"));
 });
 
+// The mouse off the menu.
+const shot = (page: Page, name: string): Promise<void> => shotOf(page, name, { mouse: [1364, 4] });
+
 const screens = [
+  ["sell", "/sell", "Cómo sale el total"],
+  ["catalog", "/catalog", "Precio de lista"],
   ["reports", "/reports", "Lo más vendido"],
   ["sales", "/sales", "Tendría que haber"],
   ["invoices", "/invoices", "Se debe a cada proveedor"],
@@ -32,6 +37,12 @@ test("reports, the business", async ({ page }) => {
 
 const salaries = (page: Page, path: string, ready: string): Promise<void> =>
   payslipSteps.openShown(page, path, { ready });
+
+// The minimized menu, over the screen, with its names.
+test("the menu, under the mouse", async ({ page }) => {
+  await open(page, "/reports", { ready: "Lo más vendido" });
+  await shotOf(page, "large-menu", { mouse: [38, 300] });
+});
 
 test("a receipt", async ({ page }) => {
   await salaries(page, "/payslip/carla-12", "Cobra en mano");

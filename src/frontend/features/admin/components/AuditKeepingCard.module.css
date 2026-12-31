@@ -100,4 +100,16 @@
       padding: 10px 12px;
     }
   }
+  @container screen (min-width: 1px) {
+    .line {
+      flex-wrap: wrap;
+      gap: var(--s2) var(--s4);
+    }
+    .fact {
+      white-space: nowrap;
+    }
+    .change {
+      margin-left: 0;
+    }
+  }
 }

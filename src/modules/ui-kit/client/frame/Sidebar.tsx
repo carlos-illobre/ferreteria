@@ -1,6 +1,7 @@
 // The secondary sections go inside «Más» (docs/ux/lineamientos.md); only what the person may open (RF-US-22).
 import type { JSX } from "preact";
 import { Button, Icon, MoreBelow } from "../ui/index";
+import { theme } from "../theme/theme";
 import type { FrameParts } from "./frameProps";
 import { MoreButton } from "./MoreButton";
 import { SideItem } from "./SideItem";
@@ -41,14 +42,17 @@ const Brand = ({ parts: { brand }, isCollapsed, onToggle }: Omit<SidebarProps, "
   );
 };
 
+// Expanded, the menu already shows the names: tooltips only when collapsed; with large text it opens itself over the screen.
+const lookOf = (isCollapsed: boolean): [string | undefined, "on" | "off"] =>
+  isCollapsed ? [styles.isCollapsed, theme.isLargeText.value ? "off" : "on"] : ["", "off"];
+
 export const Sidebar = ({ parts, screenId, isCollapsed, onToggle }: SidebarProps): JSX.Element => {
   const active = parts.sectionOf(screenId);
   const isMoreActive = Boolean(active?.isMore);
   const [isMoreOpen, toggleMore] = useMoreOpen(isMoreActive);
   const list = useCurrentInSight(active?.id);
   const go = parts.useGo();
-  // Expanded, the menu already shows the names: tooltips only when collapsed.
-  const [collapsedClass, tips] = isCollapsed ? [styles.isCollapsed, "on"] : ["", "off"];
+  const [collapsedClass, tips] = lookOf(isCollapsed);
   const sections = parts.sections();
   const main = sections.filter((section) => !section.isMore);
   const more = sections.filter((section) => section.isMore);

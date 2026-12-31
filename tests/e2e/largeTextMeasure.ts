@@ -9,7 +9,7 @@ const watchTexts = (): void => {
   const isShown = (one: Element): boolean => {
     const { width, height } = one.getBoundingClientRect();
     const isSeen = one.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-    return isSeen && Math.min(width, height) > 2 && !one.closest("svg, option");
+    return isSeen && Math.min(width, height) > 2 && !one.closest("svg, option, iframe, [role=grid]");
   };
   const hasText = (one: Element): boolean =>
     [...one.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());

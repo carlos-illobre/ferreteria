@@ -67,7 +67,7 @@ export const ReportStats = (): JSX.Element => {
         <Stat
           key={card.id}
           {...(isPhone ? {} : { icon: card.icon, help: { title: card.label, body: card.help } })}
-          class={styles.stat}
+          class={`${styles.stat} ${card.id === "result" ? styles.result : ""}`}
           label={card.label}
           note={report.value.changes[card.id]}
           {...((card.id !== "fixedCosts" || canDo("expenses.manage")) && { onClick: () => open(card.id) })}

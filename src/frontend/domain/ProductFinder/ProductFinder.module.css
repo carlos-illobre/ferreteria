@@ -92,4 +92,9 @@
       font-size: var(--t16);
     }
   }
+  @container screen (min-width: 1px) {
+    .name {
+      white-space: normal;
+    }
+  }
 }

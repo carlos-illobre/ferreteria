@@ -250,4 +250,22 @@
       padding-bottom: 10px;
     }
   }
+  /* Large text: as in sheetSizes.ts. */
+  @container screen (min-width: 1px) {
+    .box {
+      --sheet-number: 66px;
+    }
+    .line {
+      height: 44px;
+    }
+    .head {
+      height: 50px;
+    }
+    .letters {
+      height: 38px;
+    }
+    .note {
+      height: 34px;
+    }
+  }
 }

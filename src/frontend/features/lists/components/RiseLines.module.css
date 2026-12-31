@@ -19,4 +19,9 @@
     white-space: nowrap;
     min-width: 0;
   }
+  @container screen (min-width: 1px) {
+    .name {
+      white-space: normal;
+    }
+  }
 }

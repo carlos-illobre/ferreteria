@@ -157,4 +157,14 @@
       stroke-dashoffset: 0;
     }
   }
+  /* Large text: what the application does, without the line that says it again. */
+  @media (min-width: 900px) {
+    html[data-text="large"] :is(.eyebrow, .lead) {
+      display: none;
+    }
+    html[data-text="large"] .points {
+      top: 442px;
+      gap: 28px;
+    }
+  }
 }

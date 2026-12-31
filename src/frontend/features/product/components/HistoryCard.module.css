@@ -73,4 +73,17 @@
       transform: scaleY(1);
     }
   }
+  @container screen (min-width: 1px) {
+    .dense {
+      gap: 1px;
+    }
+    /* A month of every two: all of them would run together. */
+    .dense .col:nth-child(odd) .lbl {
+      visibility: hidden;
+    }
+    .dense .lbl {
+      display: flex;
+      justify-content: center;
+    }
+  }
 }

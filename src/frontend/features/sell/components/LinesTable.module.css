@@ -46,4 +46,12 @@
       padding: 0;
     }
   }
+  @container screen (min-width: 1px) {
+    .qty input {
+      width: 50px;
+    }
+    .lines td {
+      padding-block: 9px;
+    }
+  }
 }

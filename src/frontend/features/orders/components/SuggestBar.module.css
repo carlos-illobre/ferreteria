@@ -42,4 +42,11 @@
       transform: scale(1);
     }
   }
+  @container screen (min-width: 1px) {
+    /* The ones that do not fit whole wait for «Sumar todos». */
+    .chips {
+      flex-wrap: wrap;
+      height: var(--h34);
+    }
+  }
 }

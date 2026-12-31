@@ -335,4 +335,13 @@
   .track.enter .card {
     animation-delay: calc(var(--j) * 60ms + 80ms);
   }
+  @container screen (min-width: 1px) {
+    .isFolded .name {
+      line-height: 1.5;
+    }
+    /* Many columns: the room of the icon goes to the name. */
+    .board:has(> :nth-child(5)) > :not(.isFolded) .ic {
+      display: none;
+    }
+  }
 }

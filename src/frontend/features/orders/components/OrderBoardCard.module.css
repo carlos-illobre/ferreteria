@@ -75,4 +75,10 @@
       font-size: var(--t16);
     }
   }
+  @container screen (min-width: 1px) {
+    .r1 > :first-child:not(.pill),
+    .items li > :first-child {
+      white-space: normal;
+    }
+  }
 }

@@ -50,4 +50,12 @@
     margin: 2px 0 4px;
     max-width: 340px;
   }
+  @container screen (min-width: 1px) {
+    .name {
+      line-height: 1.2;
+    }
+    .hint {
+      line-height: 1.25;
+    }
+  }
 }

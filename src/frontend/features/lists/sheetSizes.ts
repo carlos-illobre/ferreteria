@@ -18,8 +18,17 @@ const phoneStart = ({ head, nameColumn }: SheetTab, widths: number[]): SheetSize
   top: (head ?? 0) * noteHeight,
 });
 
-export const sheetSizes = (tab: SheetTab, isPhone: boolean): SheetSizes => {
-  if (!isPhone) return { widths: sheetWidths(tab), rowHeight: 36, headHeight, opensAt: { left: 0, top: 0 } };
+const opensAt = { left: 0, top: 0 };
+
+// RF-CF-28: with large text, on the computer, everything grows as its letters do.
+const largeSizes = (tab: SheetTab): SheetSizes => ({
+  ...{ rowHeight: 44, headHeight: 50, opensAt },
+  widths: sheetWidths(tab).map((width) => Math.round(width * 1.32)),
+});
+
+export const sheetSizes = (tab: SheetTab, isPhone: boolean, isLarge = false): SheetSizes => {
+  if (!isPhone && isLarge) return largeSizes(tab);
+  if (!isPhone) return { widths: sheetWidths(tab), rowHeight: 36, headHeight, opensAt };
   const widths = phoneSheetWidths(tab);
   return { widths, rowHeight: 56, headHeight, opensAt: phoneStart(tab, widths) };
 };

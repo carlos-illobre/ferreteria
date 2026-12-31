@@ -82,4 +82,19 @@
     border-radius: 50%;
     justify-content: center;
   }
+  /* Large text: the menu opens over the screen (ui-kit/client/frame/Sidebar), its foot too. */
+  @media (min-width: 900px) {
+    html[data-text="large"] .isCollapsed :is(.userText, .linkedLabel) {
+      display: var(--named, none);
+    }
+    html[data-text="large"] .isCollapsed .linked {
+      justify-content: flex-start;
+      padding: 0 20px;
+    }
+    html[data-text="large"] .isCollapsed .user {
+      width: 100%;
+      border-radius: var(--radius);
+      justify-content: flex-start;
+    }
+  }
 }

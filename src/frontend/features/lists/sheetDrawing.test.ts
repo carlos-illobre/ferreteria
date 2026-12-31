@@ -80,6 +80,11 @@ describe("sheetSizes", () => {
 
   it("RF-VP-09: on the computer it opens at its first row and column", () => {
     expect(sheetSizes(tab, false)).toMatchObject({ rowHeight: 36, opensAt: { left: 0, top: 0 } });
+    // RF-CF-28: wider and taller with large text, and only on the computer.
+    const large = sheetSizes(tab, false, true);
+    expect(large.rowHeight).toBe(44);
+    expect(large.widths.every((width, at) => width > (sheetSizes(tab, false).widths[at] ?? 0))).toBe(true);
+    expect(sheetSizes(tab, true, true)).toEqual(sheetSizes(tab, true));
   });
 
   it("RF-VP-12: on the phone it opens at its header, with the names at the left edge", () => {

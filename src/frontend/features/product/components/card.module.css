@@ -23,4 +23,9 @@
       line-height: var(--l32);
     }
   }
+  @container screen (min-width: 1px) {
+    .compare {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 }

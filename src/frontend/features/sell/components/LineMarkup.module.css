@@ -43,4 +43,14 @@
       padding: 5px 8px 3px;
     }
   }
+  @container screen (min-width: 1px) {
+    /* «Producto y ganancia» is already over the column: its room goes to the options. */
+    .label {
+      display: none;
+    }
+    .options button {
+      min-height: 34px;
+      padding: 6px 7px;
+    }
+  }
 }
