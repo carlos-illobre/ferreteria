@@ -1,6 +1,6 @@
 // CU-12 RF-CO-01 RF-CO-05 RF-CO-06
 import type { JSX } from "preact";
-import { Card, CardBody, GroupHead, Help, Pill, Tile } from "@modules/ui-kit/client/ui/index";
+import { Card, CardBody, Help, Pill, Tile } from "@modules/ui-kit/client/ui/index";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { lateLook, statusLook } from "../orderLook";
 import { madeText } from "../orderStatusText";
@@ -37,7 +37,7 @@ const Discount = (): JSX.Element => {
   const { supplier, discount } = order.order.value;
   return (
     <div class={styles.group}>
-      <GroupHead class={styles.label}>
+      <h3 class={`${text.section} ${styles.label}`}>
         Descuento del pedido
         <Help title="El descuento" width={340}>
           <p>El porcentaje que {supplier} nos descuenta sobre su lista. Vale para todos los renglones.</p>
@@ -46,7 +46,7 @@ const Discount = (): JSX.Element => {
             Este descuento se usa después para calcular el <b>precio de venta</b>.
           </p>
         </Help>
-      </GroupHead>
+      </h3>
       <div class={styles.discount}>
         <PercentInput
           value={discount}

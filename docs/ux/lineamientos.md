@@ -189,6 +189,8 @@
   iniciales, su nombre (hasta dos renglones) y un lápiz para cambiarlo.
 - **[OK]** La columna de precio del catálogo muestra el **precio de lista del proveedor**, con «sin IVA» o «con
   IVA» debajo (RF-LP-17). El precio de venta está en la ficha de al lado, con su fórmula.
+- **[OK]** El ícono de una tarjeta vacía que invita a algo es un botón y lo hace: en Inventario abre la cámara para escanear; en
+  Facturas, para la foto.
 - **[OK]** Al contar, «Guardar y seguir» saca el producto guardado: la tarjeta vuelve a «Escaneá un producto», el
   botón se apaga hasta elegir otro (tocado, dice «Primero buscá o escaneá un producto.») y «Deshacer» lo trae de vuelta con su cantidad.
 - **[OK]** El buscador de productos es el mismo en Vender y en Inventario (computadora): mismo tamaño, sin
@@ -301,8 +303,10 @@
 - **[OK]** «Armar» en «Para pedir» abre el pedido de ese proveedor con esos sugeridos ya sumados.
 - **[OK]** Tocar un pedido de la lista lo abre directo, en su estado (borrador, enviado, recibido, cancelado), también
   en el celular; cancelarlo está adentro, en el «…».
-- **[OK]** La fecha esperada tiene los atajos «Mañana» y «En 3 días»; «Elegir…» abre el calendario. En el celular,
-  el botón de la fecha abre directo el calendario con esos atajos.
+- **[OK]** La fecha esperada tiene un solo atajo, «Mañana»; «Elegir…» abre el calendario. En el celular,
+  el botón de la fecha abre directo el calendario con ese atajo.
+- **[OK]** En el pedido, «Descuento del pedido» lleva un título del tamaño de los de las tarjetas: de él sale después el precio de venta.
+- **[OK]** «Cancelar el pedido» es un botón rojo suave, para que se note; no compite con el principal.
 
 ## Ventas del día
 - **[OK]** «Cargar ventas en papel» pide el día (sin hora: la hora no se registra a mano) y, por cada venta,
