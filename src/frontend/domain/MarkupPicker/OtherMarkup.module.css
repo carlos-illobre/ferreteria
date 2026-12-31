@@ -1,0 +1,10 @@
+/* «Otro» with the % chosen, and its window on the computer. */
+@layer components {
+  .which {
+    font-weight: inherit;
+    white-space: nowrap;
+  }
+  .pop {
+    padding: var(--s2);
+  }
+}

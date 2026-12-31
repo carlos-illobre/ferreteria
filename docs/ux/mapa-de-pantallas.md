@@ -43,7 +43,7 @@
 | **Tarjeta de producto** | Resultados de búsqueda | Nombre, marca, presentación, proveedor, precio sugerido, stock o "sin contar", discontinuado (RF-VE-01). |
 | **Asociar código** | Al escanear un código desconocido | "No conozco este código: buscá el producto" → elegir → queda asociado (RF-VE-10). |
 | **Fórmula explicada** | Vender, Detalle de producto, Cliente | Base (y su origen) → IVA → % ganancia, con valores (CU-07); el recargo y el redondeo van sobre el total de la venta. |
-| **Selector de %** | Vender | 5 botones grandes (300/200/100/50/25); el último elegido, marcado (RF-PR-02). |
+| **Selector de %** | Vender, Productos, Producto | Las 5 opciones (300/200/100/50/25) y «Otro», con el último elegido marcado; en el renglón de Vender en la computadora, el botón «Ganancia 100 %», que las abre (RF-PR-02). |
 | **Teclado numérico grande** | Cantidades, montos, precio manual | Respeta el paso de venta de los productos fraccionables (RF-VE-07). |
 | **Aviso de anomalía** | Tras una operación que la genera | Mensaje breve no bloqueante ("Quedó registrado en Anomalías"). |
 
@@ -466,7 +466,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-LP-16 | P-09 | Oferta con precio y vencimiento en el buscador (primero) y en el renglón |
 | RF-LP-17 | P-02 | «Precio de lista» en la tabla del catálogo |
 | RF-PR-01, RF-PR-04 | P-02, P-03, P-04 | «Cómo sale el precio», abierto, con el origen de la base |
-| RF-PR-02, RF-PR-03 | P-04, P-02, P-03 | Botones de %; «Elegí el %» si nunca se vendió |
+| RF-PR-02, RF-PR-03 | P-04, P-02, P-03 | Botones de % y «Otro»; «Elegí el %» si nunca se vendió |
 | RF-PR-05, RF-PR-10 | P-04, P-03 | «Precio a mano»; último a mano con fecha y quién |
 | RF-PR-06, RF-PR-07 | P-04, P-16 | Redondeo al final del total; múltiplo en Precios |
 | RF-PR-08 | P-03, P-04 | «− X % del último pedido»; en Vender, «Aplicar − X %» de un toque |

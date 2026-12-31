@@ -6,6 +6,7 @@ import { chooseOffline } from "./offlineChoice";
 import { signedIn } from "./signedIn";
 import { versionsServer, type VersionsServer } from "./versionsServer";
 import { chargeSale } from "./confirmCharge";
+import { chooseMarkup } from "./markupSteps";
 
 export interface OfflineComputer {
   site: VersionsServer;
@@ -72,7 +73,7 @@ const sellsCable = async (page: Page): Promise<void> => {
     .first()
     .click();
   // Its markup is chosen, and the price comes from the cost this device has.
-  await page.getByRole("radio", { name: "200%" }).click();
+  await chooseMarkup(page, 200);
   await expect(page.getByRole("button", { name: /^Cobrar \$/ })).toBeEnabled();
 };
 

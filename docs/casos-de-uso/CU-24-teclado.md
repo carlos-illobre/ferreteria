@@ -21,7 +21,7 @@ RF-TE-01 a 19, 29 y 39 a 43; la parte B (atajos), RF-TE-20 a 28; los módulos, R
 
 ### Flujo — vender solo con las flechas y Enter
 1. En Vender, con el cursor en el buscador, el usuario escribe «cable», baja con ↓ por lo encontrado y elige con Enter.
-2. Si el producto nunca se vendió, la marca aparece en sus porcentajes: → hasta el que quiere y Enter.
+2. Si el producto nunca se vendió, la marca aparece en sus porcentajes: → hasta el que quiere y Enter; en «Otro», lo escribe y Enter.
 3. Escribe el producto siguiente, o sigue con ↓ hasta un renglón. Enter abre «Producto»: escribe la cantidad, o la cambia
    con ← y →, y Enter la cierra. Ahí también están «Precio a mano» y «Sacar».
 4. → va al panel. ↓ recorre factura, cliente, cómo paga y «Cobrar». En «Factura B» y «Factura A», ← y → pasan de una a

@@ -6,6 +6,7 @@ import { e2eCarefulPhoneToken, e2eCarefulToken } from "./e2eSession";
 import { phoneContext } from "./phoneContext";
 import { lines } from "./shortcutsPage";
 import { signedIn } from "./signedIn";
+import { chooseMarkup } from "./markupSteps";
 
 const done = (page: Page): ReturnType<Page["getByText"]> => page.getByText(/^Cobrado ·/);
 const charge = (page: Page): ReturnType<Page["getByRole"]> =>
@@ -15,7 +16,7 @@ const sale = async (page: Page, token?: string): Promise<void> => {
   await signedIn(page, "/sell", token);
   await page.getByPlaceholder("Buscá un producto para sumarlo").fill("cable");
   await page.getByRole("option", { name: /Cable unipolar/ }).click();
-  await page.getByRole("radio", { name: /^100/ }).click();
+  await chooseMarkup(page, 100);
 };
 const undo = async (page: Page): Promise<void> => {
   await expect(done(page)).toBeVisible();

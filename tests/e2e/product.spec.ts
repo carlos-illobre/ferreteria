@@ -39,7 +39,7 @@ test("RF-IN-06: la ubicación y el mínimo quedan guardados", async ({ page }) =
 test("RF-IN-12: dar de baja con un motivo escrito descuenta del stock", async ({ page }) => {
   await signedIn(page, wrench);
   await page.getByRole("button", { name: "Dar de baja" }).first().click();
-  await page.getByRole("radio", { name: "Otro" }).click();
+  await page.getByRole("dialog").getByRole("radio", { name: "Otro" }).click();
   await page.getByLabel("¿Por qué?").fill("Muestra para un cliente");
   const isSaved = saved(page, "writeOff");
   await page.getByRole("dialog").getByRole("button", { name: "Dar de baja" }).click();

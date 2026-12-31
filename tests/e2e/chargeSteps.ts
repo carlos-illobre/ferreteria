@@ -3,6 +3,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { chargeWindow } from "./confirmCharge";
 import { e2eToken } from "./e2eSession";
 import { signedIn } from "./signedIn";
+import { chooseMarkup } from "./markupSteps";
 
 export interface Sent {
   body: { lines: unknown[] };
@@ -22,7 +23,7 @@ export const add = async (page: Page, words: string, name: RegExp): Promise<void
 export const sale = async (page: Page, token = e2eToken): Promise<void> => {
   await signedIn(page, "/sell", token);
   await add(page, "cable", /Cable unipolar/);
-  await page.getByRole("radio", { name: /^100/ }).click();
+  await chooseMarkup(page, 100);
 };
 export const sent = (page: Page): Sent[] => {
   const all: Sent[] = [];

@@ -286,9 +286,15 @@
 - **[OK]** En cada renglón de la venta, debajo del precio, va el **costo con IVA** («Costo $ 10.258»), para que
   el vendedor verifique el cálculo (costo × ganancia = precio). El ojito lo tapa como al resto del cálculo.
   En la computadora se lee sin esfuerzo (14 px), pero en gris y más fino, para no competir con el precio, que va en el color del texto.
-- **[OK]** El selector de porcentajes del renglón lleva el rótulo «GANANCIA» **dentro de su misma píldora**, en
-  letra chica de título de grupo, para que no se confunda con los datos del producto. Por debajo de 1500 px de
-  ancho, el rótulo va arriba de los porcentajes, dentro de la píldora.
+- **[SI]** En la computadora, un renglón con ganancia la dice en un botón chico, «Ganancia 100 %», que abre las cinco
+  opciones, con la de ahora marcada, y «Otro» con su caja de % (RF-PR-02). Enter o «Usar» aplica y cierra; Esc cierra.
+  `[OK]` Con el ojo puesto, la caja no muestra el % guardado (RF-PR-12).
+- **[SI]** Si el producto nunca se vendió, las opciones están a la vista, con «Otro» al final, que abre su caja al lado;
+  elegida una, queda el botón. `[OK]` Llevan el rótulo «GANANCIA» **dentro de su misma píldora**, en letra chica de título
+  de grupo; por debajo de 1500 px de ancho, arriba de los porcentajes.
+- **[SI]** En el celular, en «Producto», en Productos y en la ficha, los botones quedan a la vista y se suma «Otro», que
+  marcado dice cuál es («Otro 137%»). `[OK]` Donde los seis no entran en una fila, van de a tres; en el celular, su caja
+  se abre en una hoja.
 - **[OK]** «Cómo sale el total» es un desplegable abierto por defecto. Si se cierra, sigue cerrado durante esa
   venta y el panel se achica: no queda un hueco entre Cliente y «Cómo paga». Si el contenido no entra, el borde
   de abajo se esfuma (sin línea ni espacio de más) y «Cómo paga» con «Cobrar» quedan siempre a la vista.

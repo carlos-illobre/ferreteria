@@ -1,0 +1,9 @@
+/* The % box of «Otro» and its button, in one line. */
+@layer components {
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s2);
+  }
+}

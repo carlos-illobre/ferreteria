@@ -14,7 +14,7 @@
    al múltiplo configurado (RF-PR-06). Es el único redondeo.
 
 ## Reglas
-- % de ganancia: opciones configurables (300, 200, 100, 50, 25); se recuerda el último elegido por
+- % de ganancia: opciones configurables (300, 200, 100, 50, 25) u otro número entero de 0 a 1000, escrito; se recuerda el último elegido por
   producto; sin preselección si nunca se vendió.
 - Sin pedido: ofrece el descuento del último pedido a ese proveedor como sugerencia de un toque.
 
