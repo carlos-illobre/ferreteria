@@ -58,6 +58,12 @@
   de muchas barras rotula una de cada cinco.
 - **[SI]** La versión normal de la computadora y la del celular no cambian en nada.
 
+## Poco lugar (computadora con zoom del navegador)
+- **[OK]** Con zoom de 110, 125 o 150 % en una pantalla de 1366 px no se corta ningún texto ni aparece una barra horizontal.
+- **[OK]** En una ventana de hasta 1200 px el menú arranca minimizado; con su botón queda abierto.
+- **[OK]** La tarjeta del costado se angosta y cada pantalla resigna lo que menos importa, igual que con «Letra grande»: una columna va
+  debajo del nombre en vez de cortarse. En una ventana baja, lo que no entra se corre hacia abajo y se avisa («Scroll»).
+
 ## Movimiento
 - **[SI]** Animaciones abundantes y fluidas (entradas escalonadas, números que cuentan, barras que crecen,
   realce al pasar el mouse). Las animaciones son muy importantes: no se limitan a `transform` y `opacity`;
@@ -191,6 +197,8 @@
   IVA» debajo (RF-LP-17). El precio de venta está en la ficha de al lado, con su fórmula.
 - **[OK]** El ícono de una tarjeta vacía que invita a algo es un botón y lo hace: en Inventario abre la cámara para escanear; en
   Facturas, para la foto.
+- **[OK]** En Productos (computadora), la ficha de al lado está solo con un producto elegido: sin ninguno, o si la búsqueda
+  o los filtros no dejan nada, la lista ocupa todo el ancho. Al aparecer, no cambia la búsqueda y el renglón elegido sigue a la vista.
 - **[OK]** Al contar, «Guardar y seguir» saca el producto guardado: la tarjeta vuelve a «Escaneá un producto», el
   botón se apaga hasta elegir otro (tocado, dice «Primero buscá o escaneá un producto.») y «Deshacer» lo trae de vuelta con su cantidad.
 - **[OK]** El buscador de productos es el mismo en Vender y en Inventario (computadora): mismo tamaño, sin
@@ -261,6 +269,7 @@
   Nunca empeora lo que se ve ni lo que se toca: la flechita va solo donde no hay nada para tocar (el renglón de una lista
   sí la admite), al costado si hace falta, y si no hay lugar queda el desvanecido solo; este no llega a un botón que se ve
   entero y es más corto en un recuadro bajo. Si falta menos que lo que ocupa el aviso, no hay flechita.
+- **[OK]** En «Claves de servicios», en la computadora, los avisos van a la derecha de las claves, y cómo se cuidan, en su «?».
 - **[SI]** Lo que recibe el cursor queda a la vista, por encima del desvanecido y de la barra de guardar.
 - **[SI]** En Vender, la factura, el cliente, cómo paga y «Cobrar» están siempre a la vista; lo que se corre es cómo sale
   el total. En el menú de la computadora, la sección abierta está siempre a la vista.

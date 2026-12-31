@@ -64,7 +64,7 @@
       **todos** los que tienen el permiso de esa pantalla de secretos, no solo a quien lo hizo: así los demás ven lo
       que hace una sesión robada. El archivo cambia junto con su aviso: si algo falla en el camino, el secreto queda
       como estaba y no hay aviso. Los cambios de un mismo secreto van de a uno. Es un tipo de «Avisos por permiso»
-      (ADR-0047 §9, declarado en `src/shared/notices/noticeKinds.ts`): aparece arriba de la pantalla de secretos, para quienes tienen su
+      (ADR-0047 §9, declarado en `src/shared/notices/noticeKinds.ts`): aparece en la pantalla de secretos (en la computadora, a la derecha de las claves; en el celular, arriba), para quienes tienen su
       permiso, y desaparece solo a los `noticeDays` días.
    5. **Se valida antes de guardar:** una clave de IA, con un pedido barato al proveedor; el token de GitHub, leyendo
       el repositorio de `GITHUB_ISSUES_REPO` y su permiso de *issues*; el de Drive llega validado por Google. Si no

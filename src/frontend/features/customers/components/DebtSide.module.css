@@ -22,7 +22,7 @@
     height: 96px;
   }
   /* So «Agregar un cliente» is in sight without scrolling. */
-  @container screen (max-width: 66em) {
+  @container tight (max-width: 66em) {
     .side.side {
       gap: var(--s3);
     }

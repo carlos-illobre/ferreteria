@@ -1,4 +1,5 @@
-/* Usuarios: its notices, then the list, which keeps the rest of the height. */
+/* Usuarios: its notices, then the list, which keeps the rest of the height. With many notices they scroll by themselves,
+   so the list never ends up without room. */
 @layer components {
   .desktop {
     display: flex;
@@ -7,9 +8,17 @@
     height: 100%;
     min-height: 0;
   }
+  .notices {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .notices:empty {
+    display: none;
+  }
   .columns {
     flex: 1;
     height: auto;
+    min-height: 288px;
   }
   .grow {
     flex: 1;

@@ -1,7 +1,7 @@
 // The desktop frame: side menu, the host's bands (FrameBands), header with the title and the
 // always-visible buttons, the section's tabs and the screen.
 import type { JSX } from "preact";
-import { Slot } from "../ui/index";
+import { MoreBelow, Slot } from "../ui/index";
 import { BackLink } from "./BackLink";
 import type { FrameProps } from "./frameProps";
 import { FrameBands } from "./FrameBands";
@@ -40,6 +40,7 @@ export const DesktopFrame = ({ parts, screenId, tabId, title, back, children }: 
         <section key={screenId} class={`${styles.screen} ${enter}`} data-screen>
           <parts.ScreenBody screenId={screenId}>{children}</parts.ScreenBody>
         </section>
+        <MoreBelow over="page" />
       </div>
     </div>
   );

@@ -44,7 +44,7 @@
     }
   }
   /* Many bars: a label every five, whole and big, instead of all of them small and squeezed. */
-  @container screen (max-width: 66em) {
+  @container tight (max-width: 66em) {
     .bars:has(> :nth-child(20)) {
       gap: 3px;
     }
@@ -61,6 +61,11 @@
     }
     .bars:has(> :nth-child(20)) > :nth-child(5n + 1) .label {
       visibility: visible;
+    }
+  }
+  @container tight (max-width: 54em) {
+    .bars:has(> :nth-child(20)) .label {
+      font-size: var(--t11);
     }
   }
 }

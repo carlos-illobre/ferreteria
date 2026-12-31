@@ -105,7 +105,8 @@
 
 ### P-02 Productos
 - **Muestra:** buscador con foco listo, que busca y ordena como el de Vender (RF-VE-14); resultados con la foto de cada producto y el **precio de lista
-  del proveedor** (RF-LP-17); al elegir uno, su ficha con el precio de venta y la fórmula.
+  del proveedor** (RF-LP-17); al elegir uno, su ficha con el precio de venta y la fórmula (en la
+  computadora, al lado; sin uno elegido, la lista ocupa todo el ancho).
 - **Acciones:** **Agregar a la venta** (abre P-04 con el producto) · ver detalle (P-03) · escanear.
 - **Estados:** sin listas importadas (invita a ir a P-12) · sin resultados · código desconocido (asociar).
 
@@ -338,8 +339,9 @@
   GitHub, con el proyecto de GitHub de los pedidos donde se usa, tal cual, y «Cambiar») y, cuando hay un proveedor
   de IA elegido, «Lectura de fotos». Cada una con para qué sirve y su estado:
   «Cargada el `<fecha>`», «Está en la configuración del servidor» o «Sin cargar» con lo que deja de andar, y el día en
-  que vence («Vence el `<fecha>`», «Vencida el `<fecha>`»). Nunca el valor. Arriba, los avisos de cada cambio (lugar
-  `secrets`); al costado (en el celular, abajo), «Cómo se cuidan».
+  que vence («Vence el `<fecha>`», «Vencida el `<fecha>`»). Nunca el valor. Los avisos de cada cambio (lugar
+  `secrets`) van a la derecha, en «Cambios de los últimos 7 días» (`noticeDays`); sin avisos no hay columna derecha. En
+  el celular van arriba. Cómo se cuidan las claves lo dice la ayuda «?» de «Las claves» (en el celular, una tarjeta abajo).
   Solo con `secrets.manage`.
 - **Acciones:** cargar · reemplazar (también la que está en el servidor) · borrar (pregunta antes) · cómo renovarla
   (los pasos en GitHub, desde su anomalía o la fila, RF-CF-27; al cargar la primera, «Cómo conseguirla en GitHub»). Cargar y

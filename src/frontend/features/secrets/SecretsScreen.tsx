@@ -1,11 +1,12 @@
 // P-23 RF-CF-16 RF-US-29 ADR-0049 §3: the keys of the services the app uses, never shown back: loaded on a day,
 // replaced or deleted, each tested first and confirmed; the GitHub project the requests' key works on, shown as it is
-// and changed the same way (S3 SRV-2); the notices of every change on top (ADR-0049 §3.4).
+// and changed the same way (S3 SRV-2); the notices of every change (ADR-0049 §3.4), beside them on the computer and on
+// top on the phone.
 // RF-CF-27: from the anomaly of a key about to expire (/secrets?renew), the steps to renew it open by themselves.
 import type { JSX } from "preact";
 import { useEffect } from "preact/hooks";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
-import { Columns, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
+import { Columns, MoreBelow, Stack, useViewport } from "@modules/ui-kit/client/ui/index";
 import { PermissionNotices } from "@domain/PermissionNotices/PermissionNotices";
 import { getSecrets } from "./api";
 import { closeOnLeave } from "./closeOnLeave";
@@ -13,6 +14,7 @@ import { CareCard } from "./components/CareCard";
 import { DeleteSecretDialog } from "./components/DeleteSecretDialog";
 import { IssuesRepoDialog } from "./components/IssuesRepoDialog";
 import { LoadSecretDialog } from "./components/LoadSecretDialog";
+import { RecentChanges } from "./components/RecentChanges";
 import { RenewSecretDialog } from "./components/RenewSecretDialog";
 import { SecretsCard } from "./components/SecretsCard";
 import type { SecretShown } from "@shared/secrets/types";
@@ -112,21 +114,24 @@ const Body = (): JSX.Element => {
       onMail={() => void store.refresh()}
     />
   );
-  const notices = <PermissionNotices notices={data.notices} place="secrets" />;
   if (isPhone)
     return (
       <Stack>
-        {notices}
+        <PermissionNotices notices={data.notices} place="secrets" />
         {card}
         <CareCard />
       </Stack>
     );
+  const hasChanges = data.notices.length > 0;
   return (
-    <Columns side={<CareCard />} sideWidth="380px" gap="s5" class={styles.cols}>
-      <div class={styles.main}>
-        {notices}
-        {card}
-      </div>
+    <Columns
+      side={hasChanges && <RecentChanges notices={data.notices} />}
+      sideWidth="380px"
+      gap="s5"
+      class={styles.cols}
+    >
+      <div class={`${styles.keys} ${hasChanges ? "" : styles.isAlone}`}>{card}</div>
+      <MoreBelow over="page" />
     </Columns>
   );
 };
