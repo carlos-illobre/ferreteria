@@ -4,6 +4,7 @@ import { Table, useMoreRows } from "@modules/ui-kit/client/ui/index";
 import { useCatalog } from "../useCatalog";
 import { CatalogRow } from "./CatalogRow";
 import { CatalogEmpty } from "./CatalogEmpty";
+import styles from "./CatalogTable.module.css";
 
 const columns = [
   { label: "Producto" },
@@ -26,6 +27,7 @@ export const CatalogTable = (): JSX.Element => {
   return (
     <Table
       id="catalog-table"
+      class={styles.table}
       columns={columns}
       rowsRef={rowsRef}
       rowCount={catalog.total.value}

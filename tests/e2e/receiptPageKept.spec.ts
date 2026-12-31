@@ -27,7 +27,8 @@ test("RF-RS-70: la página del recibo, con la app instalada, no deja nada guarda
     for (const name of await caches.keys())
       for (const { url } of await (await caches.open(name)).keys()) urls.push(url);
     return JSON.stringify([
-      urls,
+      // Without the build's letters in each file's name, which may spell anything («n5KlLpdf»).
+      urls.map((url) => url.replace(/-[\w-]{8}(?=\.\w+$)/, "")),
       { ...localStorage },
       { ...sessionStorage },
       history.state,

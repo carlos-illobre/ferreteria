@@ -1,8 +1,5 @@
-/* The empty side card and the links at its foot. */
+/* The head of the side card and the links at its foot. */
 @layer components {
-  .empty {
-    margin: auto;
-  }
   .head {
     display: flex;
     gap: var(--s3);
@@ -13,5 +10,10 @@
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
+  }
+  /* A supplier with a long name takes two lines. */
+  .links > button {
+    max-width: 100%;
+    white-space: normal;
   }
 }

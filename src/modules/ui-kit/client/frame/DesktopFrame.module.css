@@ -3,7 +3,7 @@
     display: grid;
     grid-template-columns: var(--sidebar) 1fr;
     height: 100vh;
-    min-width: 1024px;
+    min-width: 900px;
     transition: grid-template-columns var(--time-nav) var(--ease);
   }
   .isCollapsed {
@@ -74,11 +74,30 @@
       transform: translateY(6px);
     }
   }
-  /* RF-CF-28: only with large text is the screen a container, so every «@container screen (max-width: 66em)» of the app is a rule
-     of that mode, and no other: the ordinary look never changes. 66em, in its own letters, is a window 1366 px wide. */
+  /* What gives way where there is little room is said once, under «@container tight (max-width: 66em)»: with large text (66em, in its
+     own letters, is a window 1366 px wide), and with the ordinary one in a window narrower than 1300 px (the browser's zoom).
+     «@container screen» is only of the large text (RF-CF-28). A wider ordinary window has neither: its look never changes. */
+  @media (min-width: 900px) and (max-width: 1300px) {
+    .screen {
+      container: tight / inline-size;
+    }
+  }
   @media (min-width: 900px) {
     html[data-text="large"] .screen {
-      container: screen / inline-size;
+      container: screen tight / inline-size;
+    }
+  }
+  /* The browser's zoom on a small screen: a smaller title before it is a column of words. */
+  @media (min-width: 900px) and (max-width: 1000px) {
+    .title {
+      font-size: var(--t22);
+      line-height: var(--l28);
+    }
+  }
+  /* A window too low for its cards: a screen that asks for more height (its own min-height) scrolls whole, with its «more below». */
+  @media (min-width: 900px) and (max-height: 700px) {
+    .screen {
+      overflow-y: auto;
     }
   }
 }

@@ -31,4 +31,22 @@
     display: block;
     margin-top: 2px;
   }
+  .under {
+    display: none;
+  }
+  /* The day goes under the name. */
+  @container tight (max-width: 54em) {
+    .table :is(th, td):nth-child(2) {
+      display: none;
+    }
+    .under {
+      display: block;
+    }
+    .table :is(td, th) {
+      padding-inline: 6px;
+    }
+    .table td:first-child > * > :first-child {
+      display: none;
+    }
+  }
 }

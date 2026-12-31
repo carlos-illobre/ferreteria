@@ -6,7 +6,7 @@ import { memoryStorage } from "../storage/memoryStorage";
 
 type Media = EventTarget & { matches: boolean };
 
-const open = async ({ isWide = false, kept = {} as Record<string, string> } = {}) => {
+const open = async ({ isWide = false, isNarrow = false, kept = {} as Record<string, string> } = {}) => {
   vi.resetModules();
   const storage = memoryStorage({ length: 0 } as Storage);
   Object.entries(kept).forEach(([key, value]) => storage.setItem(`/|${key}`, value));
@@ -14,8 +14,11 @@ const open = async ({ isWide = false, kept = {} as Record<string, string> } = {}
   vi.stubGlobal("localStorage", memoryStorage({ length: 0 } as Storage));
   vi.stubGlobal("document", { documentElement: { dataset: {} } });
   const wide = Object.assign(new EventTarget(), { matches: isWide }) as Media;
+  const narrow = Object.assign(new EventTarget(), { matches: isNarrow }) as Media;
   const other = Object.assign(new EventTarget(), { matches: false }) as Media;
-  vi.stubGlobal("window", { matchMedia: (media: string) => (media.includes("1600px") ? wide : other) });
+  const medias = Object.entries({ "1600px": wide, "1200px": narrow });
+  const mediaOf = (asked: string): Media => medias.find(([width]) => asked.includes(width))?.[1] ?? other;
+  vi.stubGlobal("window", { matchMedia: mediaOf });
   const { theme } = await import("../theme/theme");
   const { useMenuFold } = await import("./useMenuFold");
   let last: ReturnType<typeof useMenuFold> = [false, () => undefined];
@@ -42,7 +45,7 @@ const open = async ({ isWide = false, kept = {} as Record<string, string> } = {}
 afterEach(() => vi.unstubAllGlobals());
 
 describe("useMenuFold", () => {
-  it("ADR-0009: with the ordinary text it is open, whatever the window, until its button; kept for the tab", async () => {
+  it("ADR-0009: with the ordinary text it is open until its button; kept for the tab", async () => {
     const menu = await open();
     expect(menu.isMinimized()).toBe(false);
     menu.press();
@@ -50,6 +53,13 @@ describe("useMenuFold", () => {
     menu.press();
     expect([menu.isMinimized(), menu.read("frame-collapsed")]).toEqual([false, "0"]);
     expect((await open({ kept: { "frame-collapsed": "1" } })).isMinimized()).toBe(true);
+  });
+
+  it("ADR-0009: in a narrow window (the browser's zoom) it starts minimized, and its button opens it", async () => {
+    const menu = await open({ isNarrow: true });
+    expect(menu.isMinimized()).toBe(true);
+    menu.press();
+    expect([menu.isMinimized(), menu.read("frame-collapsed")]).toEqual([false, "0"]);
   });
 
   it("RF-CF-28: large text minimizes it, and turned off the ordinary one is as it was left", async () => {

@@ -7,7 +7,7 @@
 
 ## Contexto
 - Los **avisos por permiso** (ADR-0047 §9) son el mecanismo de la aplicación para contarles algo a las personas: una
-  fila en `permission_notice` que deja una operación; la ve, arriba de un lugar de una pantalla, todo el que tiene el
+  fila en `permission_notice` que deja una operación; la ve, en un lugar de una pantalla, todo el que tiene el
   permiso de su tipo; se deja de mostrar sola a los `noticeDays` días (en Ferrebress, 7, de `securityLimits.ts`; no se edita desde
   Administración, ADR-0049 §6). Sin botón, sin
   ruta y sin temporizador. Su primer uso es el aviso del ancla (`ownerRoles`, RF-US-21).
@@ -128,7 +128,7 @@ src/modules/notices/
 | Los días | `days` en cada lectura; la aplicación lo guarda como quiera (Ferrebress: fijo en `securityLimits.ts`); quien lo haga un ajuste lo acota con `clampNoticeDays` |
 | La transacción | `addNotice` escribe en la base o transacción que recibe: el aviso va o vuelve con la operación que lo abre |
 | El fin de la tabla | `up(db, tableEnd)`, como `access` (SQLite `strict`) |
-| La pantalla | Dibuja `text` y su fecha arriba de cada lugar |
+| La pantalla | Dibuja `text` y su fecha en cada lugar: arriba o, en las claves de servicios en la computadora, al costado |
 
 Regla para quien declara un tipo: los parámetros los ve todo el que tiene el permiso, así que nunca llevan un correo ni
 otro dato personal (ADR-0047 §9). El módulo no lo puede comprobar; lo dicen el README y la prueba de los textos de cada

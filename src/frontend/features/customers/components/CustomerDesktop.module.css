@@ -33,4 +33,11 @@
     padding-block: 6px;
     border-radius: 14px;
   }
+  @container tight (max-width: 54em) {
+    .invoice.invoice {
+      padding-inline: 8px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
 }
