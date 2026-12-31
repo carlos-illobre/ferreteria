@@ -468,6 +468,8 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Caja / Apertura / Cierre / Volver a abrir la caja | cashRegister / `openCash` / cashClose (`closeCash`) / `reopenCash` |
 | Anular / Devolución (de una venta) | `voidSale` / `returnSale` (`sale_return`) |
 | Hoja del cuaderno (ventas en papel) / Producto elegido de la lista | `NotebookPage` (`readNotebook`) / `PaperLine.productId` (`PaperProduct`) |
+| Parecido (de lo anotado con un producto) / Los parecidos para elegir / «Para revisar», «Como la vez pasada» | likeness (`src/shared/likeness`, `alikeProducts`, `chooseAlike`) / `NotebookOption` (`offeredProducts`) / `NotebookMatch` `likely`, `remembered` |
+| Lo que se recuerda de un texto del cuaderno | `paper_text` (`likenessKey`, `rememberPicks`, `rememberedProducts`) |
 | Cuenta corriente | account (customer credit) |
 | Cliente / Bloquear | customer / `blockCustomer` |
 | Cobrar la cuenta / Imputación / Compra saldada | `chargeAccount` / `imputePayment` (`account_imputation`) / `isPurchasePaid` |

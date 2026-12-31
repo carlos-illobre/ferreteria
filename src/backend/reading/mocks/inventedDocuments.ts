@@ -36,6 +36,14 @@ const notebook: NotebookReading = {
       customer: null,
     },
     {
+      written: "Contacto ... 1 x 5000 efect.",
+      product: "Contacto",
+      quantity: 1,
+      price: 5000,
+      paymentMethod: "cash",
+      customer: null,
+    },
+    {
       written: "Lija 120 ... 4 x 1?00 efect.",
       product: "Lija 120",
       quantity: 4,

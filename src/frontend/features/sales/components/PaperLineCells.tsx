@@ -1,8 +1,9 @@
-// CU-10 RF-VE-05
+// CU-10 RF-VE-05 RF-VE-16
 import type { ComponentChildren, JSX } from "preact";
 import { Input } from "@modules/ui-kit/client/ui/index";
 import type { Paper, PaperLine } from "../createPaper";
-import { setLine } from "../paperActions";
+import { offeredProducts } from "../offeredProducts";
+import { pickProduct, setLine, typeProduct } from "../paperActions";
 import { PaperProduct } from "./PaperProduct";
 import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./PaperDialog.module.css";
@@ -11,26 +12,43 @@ export interface PaperLineCellsProps {
   paper: Paper;
   saleId: number;
   line: PaperLine;
-  // On the phone, the line's buttons go next to the product.
+  // On the phone, the line's buttons go next to the product, and how the page said it, under it.
   buttons?: ComponentChildren;
+  noted?: ComponentChildren;
 }
+
+interface LineProductProps {
+  paper: Paper;
+  ids: [number, number];
+  line: PaperLine;
+}
+
+const LineProduct = ({ paper, ids, line }: LineProductProps): JSX.Element => (
+  <PaperProduct
+    product={line.product}
+    isPicked={line.productId !== null}
+    offered={offeredProducts(line)}
+    onType={(product) => typeProduct(paper, ids, product)}
+    onPick={(product) => pickProduct(paper, ids, product)}
+    onMark={(at) => {
+      paper.marked.value = at === null ? null : { lineId: line.id, at };
+    }}
+  />
+);
 
 // The product (picked from the list), the quantity and the price noted on paper, by the unit. A product
 // without its price is marked.
-export const PaperLineCells = ({ paper, saleId, line, buttons }: PaperLineCellsProps): JSX.Element => {
-  const set = (patch: Partial<PaperLine>): void => setLine(paper, [saleId, line.id], patch);
+export const PaperLineCells = ({ paper, saleId, line, buttons, noted }: PaperLineCellsProps): JSX.Element => {
+  const ids: [number, number] = [saleId, line.id];
+  const set = (patch: Partial<PaperLine>): void => setLine(paper, ids, patch);
   const isMissing = line.product.trim() !== "" && !line.price;
   return (
     <>
       <div class={styles.product}>
-        <PaperProduct
-          product={line.product}
-          isPicked={line.productId !== null}
-          onType={(product) => set({ product, productId: null })}
-          onPick={({ id, name }) => set({ product: name, productId: id })}
-        />
+        <LineProduct paper={paper} ids={ids} line={line} />
         {buttons}
       </div>
+      {noted}
       <Input
         value={line.quantity}
         label="Cantidad"

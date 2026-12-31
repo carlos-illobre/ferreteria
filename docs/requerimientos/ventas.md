@@ -24,6 +24,27 @@
   ampliación [sin internet](sin-internet.md), el papel queda para lo que ella no cubre.
   `[OK]` Hasta 7 días atrás (configurable); quedan marcadas en Ventas del día y en la auditoría; se
   respeta el precio anotado en papel. Su costo es el de la lista de ese día (ADR-0039 §2).
+  Cada renglón leído muestra siempre «En el cuaderno: …», y su producto viene como dicen RF-VE-16 y RF-VE-17.
+- **RF-VE-16** `[SI]` **El producto del cuaderno, por parecido.** Lo anotado («torn. 8x50», «lijas 120») no tiene que coincidir con el
+  nombre del catálogo: sin IA, se busca el más parecido.
+  - `[OK]` **Uno claro** viene elegido y marcado «Para revisar»; «Está bien» lo confirma. **Varios parecidos:** queda el texto y se muestran
+    los mejores, hasta cinco, con nombre, marca, proveedor y precio; uno se elige con un toque o con las flechas y Enter. **Ninguno:**
+    queda el texto y se busca como siempre. Nada se guarda sin que la persona toque «Guardar».
+  - `[OK]` **Ante la duda, muestra.** Se elige solo si todo lo escrito está en el producto, sus medidas incluidas, si está escrita la
+    primera palabra de su nombre y si le saca ventaja al segundo. Un discontinuado se muestra, nunca se elige solo.
+  - `[OK]` **Las medidas son estrictas:** «8x40» nunca es «8x50». «8 x 50», «8x50» y «8×50» son la misma; también «1/2"» y «1/2
+    pulgada», «2,5 mm» y «2.5mm», «20 m» y «20 mts».
+  - `[OK]` Sabe de plurales, de abreviaturas y de una letra mal escrita en palabras largas. Vale más una palabra rara en el catálogo que una común.
+  - `[OK]` Entre los igual de parecidos, primero el que tiene un precio cercano al anotado (con alguna de las ganancias de
+    Administración, o la última suya) y después el más vendido (RF-VE-14). Ordenan; nunca eligen.
+- **RF-VE-17** `[SI]` **Como la vez pasada.** Lo que una persona elige para un texto del cuaderno se recuerda: la próxima vez viene
+  elegido y marcado «Como la vez pasada», esté escrito como esté («Tornillos 8 x 50» es «torn. 8x50»). Elegir otro lo reemplaza.
+  - `[OK]` Se aprende al **guardar** las ventas, y solo de lo que una persona eligió o confirmó con «Está bien»; de uno «Para
+    revisar» que nadie tocó, nada.
+  - `[OK]` Mandan las reglas de la aplicación: uno vinculado a otro es ese otro (RF-CO-08); uno que no se vende no viene; uno
+    discontinuado es el primero para elegir, sin elegirlo.
+  - `[OK]` Se guarda solo el texto del producto. Uno que nombra a un cliente cargado, o al que la lectura reconoció, no se guarda.
+  - `[OK]` Se olvida a los dos años sin usarse. Como mucho, 5.000 textos.
 - **RF-VE-06** `[OK]` Solo se venden productos de alguna lista de proveedor o productos provisorios (RF-CO-08).
 - **RF-VE-07** `[SI]` Cantidades con decimales para productos fraccionables, siempre en valores
   "redondos" (100 g sí, 78 g no). `[OK]` Cada producto fraccionable tiene un **paso de venta**

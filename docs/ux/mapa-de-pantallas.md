@@ -477,6 +477,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-VE-02 | P-04 | Renglón «Sin stock» que se cobra igual |
 | RF-VE-03, RF-VE-04 | P-04, P-05 | Factura A o B; un medio de pago por venta |
 | RF-VE-05 | P-05 | «Cargar ventas en papel»: todas las del día en una planilla, desde la foto del cuaderno o a mano |
+| RF-VE-16, RF-VE-17 | P-05 | Debajo de cada renglón: «En el cuaderno: …», «Para revisar» con «Está bien», «Como la vez pasada», o los parecidos para elegir |
 | RF-VE-06 | P-04 | El buscador solo trae productos de listas o provisorios |
 | RF-VE-07 | P-04, P-16 | Cantidades por metro; paso por unidad en Ventas |
 | RF-VE-08 | P-05 | «Anular» y «Devolver productos», con motivo |
