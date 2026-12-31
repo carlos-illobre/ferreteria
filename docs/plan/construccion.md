@@ -1,6 +1,6 @@
 # Plan de construcción
 
-- **Estado:** aprobado y en marcha. Están hechas todas las tareas menos R2a y R2b (fotos para elegir la IA y prueba de proveedores) y la
+- **Estado:** aprobado y en marcha. Están hechas todas las tareas menos lo que queda de R2b (otros proveedores de IA) y la
   parte de K4 que espera el despliegue automático andando (A5). La ampliación «Roles y permisos» (D5, P1 a P6, S1 y sus
   correcciones S1a a S1f) está terminada. Las ampliaciones «Copias de seguridad en Google Drive» (N1, N2, C1 a C17, D6 y S2) y «Secretos y ajustes
   públicos desde Administración» (D7, T1 a T5 y S3) están planificadas: ninguna de sus tarjetas está hecha. Cada
@@ -354,13 +354,16 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
   tipo completo no guarda más; la anomalía se abre con el ejemplo número 20 y se cierra al elegir; la
   limpieza diaria no borra ejemplos; los ejemplos no se sirven a nadie sin el permiso de Anomalías.
 
-**R2b · Prueba de proveedores de IA y lector elegido** (ADR-0034 §1) — M · **pendiente**
-- **Depende de:** R2a con los 20 ejemplos juntados y revisados, y la acción del responsable A8.
-- **Dueña de:** `tools/ai-benchmark/` (corre en el servidor sobre la carpeta de ejemplos, con las claves de
-  los candidatos pasadas solo a esa corrida) y el lector real en `src/backend/reading/`.
-- **Sin clave** (RF-GE-11): el lector real, sin su clave en `env`, deja las fotos sin leer y la pantalla abre
-  la carga a mano con su aviso; prueba que no se paga ni se guarda ningún ejemplo.
-- **Listo cuando:** el PR trae la tabla de resultados; el responsable eligió con esos números.
+**R2b · Lectura con Gemini y con Claude** (ADR-0034, RF-CF-29, RF-GE-10, RF-GE-11, con T4) — M · **hecha**
+- **Dueña de:** el catálogo de proveedores y modelos, los adaptadores de Google y Anthropic, el modelo y su tipo de cuenta en «Claves de servicios», la
+  clave probada con el modelo, el registro de cada intento y sus figuras, Privacidad según el estado.
+- **Queda pendiente:**
+  - «Borrar las fotos de ejemplo» en Parámetros: la ruta está (`POST /api/reading/deleteExamples`, `params.edit`); falta el botón
+    donde se ven (`features/admin`).
+  - **R2c:** otros proveedores (su entrada, su clave y su adaptador), cuando el responsable lo pida.
+  - **R2d:** probar un modelo antes de cambiarlo, con las fotos de ejemplo ya guardadas.
+  - **S3b:** revisión de seguridad (Constitución 2.4.4) por quien no la construyó: la clave, lo que se manda, los
+    papeles con instrucciones y Privacidad.
 
 **V5a · V5b · V5c · Parsers 3GE, ERPA e IXNOVA** (CU-05) — S cada uno · **hechas**
 - **Depende de:** B3 (contrato).
@@ -1519,13 +1522,13 @@ hecha
   - store: guardar, error al guardar, sin conexión;
   - recorrido completo de la pantalla en la compu y en el celular.
 
-**T4 · Clave de IA desde la pantalla de secretos** (RF-CF-16, RF-GE-11, ADR-0049 §3, ADR-0034) — S · pendiente
+**T4 · Clave de IA desde la pantalla de secretos** (RF-CF-16, RF-GE-11, ADR-0049 §3, ADR-0034) — S · hecha con R2b
 - **Depende de:** T3 y R2b (el proveedor elegido y su lector real).
 - **Lee:** ADR-0049 §3, ADR-0034; `src/backend/reading/reader.ts`, `src/backend/secrets/`.
 - **Dueña de:**
   - la clave del proveedor elegido en el catálogo de T1, con su prueba antes de guardar (un pedido barato al
     proveedor);
-  - el lector, que la lee del archivo y, si no está, de `env`;
+  - el lector, que la lee del archivo;
   - su renglón en la pantalla, como lo diseñó D7.
 - **Pruebas:** como T3 para la clave; sin clave, las fotos quedan sin leer (RF-GE-11).
 
@@ -3810,7 +3813,7 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 | A5 | Volver a correr `deploy/oracle/install.sh` con los mismos parámetros (agrega el despliegue automático); leer el tema una vez, en su propia terminal por SSH, con `sudo cat /home/ferrebress/ntfy-topic`; crear en GitHub el ambiente `pruebas` limitado a `main`, con los secretos `DEPLOY_NTFY_TOPIC` (ese valor) y `DEPLOY_URL` (`https://<subdominio>`); volver a correr «Despliegue» ([paso a paso](../../deploy/oracle/README.md#4-conectar-github-con-el-servidor-a5)) | I3 |
 | A6 | Crear el cliente OAuth de Google para el subdominio y cargar sus datos en `env` del servidor | V1 (solo para usarlo en la VPS) |
 | A7 | Crear el token *fine-grained* de GitHub (Issues, solo este repositorio); cargar el repositorio y el token desde «Claves de servicios» ([paso a paso](../../deploy/oracle/README.md#6-token-de-github-para-pedir-el-lector-nuevo-a7)) | V7 (solo para el issue real) |
-| A8 | Revisar las 20 respuestas del aviso «Ya están las fotos para la prueba de IA», en Administración; abrir las cuentas de los candidatos y correr la prueba en el servidor por SSH con sus claves; después, la clave del elegido en `env` (con T4, desde la pantalla de secretos) | R2b |
+| A8 | Crear la clave en Google AI Studio y, en «Claves de servicios», elegir el modelo, decir si la cuenta es gratis o paga y cargar la clave | R2b |
 | A9 | Activar *secret scanning*, *push protection* y las alertas de Dependabot en GitHub | B0 |
 | A10 | Cargar `OWNER_EMAIL` (la cuenta de Google del responsable que tiene los roles fijos) en `env` del servidor, desde su propia terminal por SSH ([paso a paso](../../deploy/oracle/README.md#recuperar-el-superadministrador)) | S1f (en el servidor) · **hecha** |
 | A11 | **Antes de C1:** en el proyecto de Google Cloud de pruebas, habilitar «Google Drive API» y sumar `drive.file` en *Data Access* y, solo para la prueba, la dirección de vuelta local que dice el README de `tools/drive-probe/`; crear un segundo proyecto de prueba con «Google Drive API» habilitada y su cliente. **Durante C1:** correr la sonda desde su terminal por SSH, mover la carpeta cuando la sonda lo pide y hacer «Hacer una copia» de un archivo en Drive. **Después:** quitar la dirección de vuelta y borrar el segundo proyecto | C1 |

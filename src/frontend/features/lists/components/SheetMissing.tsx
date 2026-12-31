@@ -5,7 +5,10 @@ import { Empty } from "@modules/ui-kit/client/ui/index";
 import type { MissingSheet } from "../loadSheet";
 
 const texts: Record<MissingSheet, [title: string, detail: string]> = {
-  sheet_not_found: ["Esa planilla ya no está", "La reemplazó una más nueva. Volvé a Planillas y tocá «Ver»."],
+  sheet_not_found: [
+    "Esa planilla ya no está",
+    "La reemplazó una más nueva. Volvé a Planillas y tocá su nombre.",
+  ],
   sheet_unreadable: ["No se pudo abrir la planilla", "Está dañada o es demasiado grande para verla acá."],
 };
 

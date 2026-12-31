@@ -2,7 +2,7 @@
 import type { JSX } from "preact";
 import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Icon, MiniStat } from "@modules/ui-kit/client/ui/index";
+import { Icon, MiniStat, useFlash } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { StockLabel } from "@domain/StockLabel/StockLabel";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
@@ -48,12 +48,14 @@ const Place = ({ product }: { product: Product }): JSX.Element =>
 // What the system says, where it is, how much it sold and when it was last counted.
 export const FoundFacts = ({ product }: { product: Product }): JSX.Element => {
   const count = useCount();
-  const facts = count.data.facts[product.id];
+  const facts = count.facts.value[product.id];
   const days = count.data.progress.days;
+  // A count saved flashes the new stock.
+  const flash = useFlash<HTMLSpanElement>(product.stock);
   return (
     <div class={styles.was}>
       <MiniStat label="Según el sistema">
-        <span class={look.number}>
+        <span ref={flash} class={look.number}>
           <StockLabel product={product} />
         </span>
       </MiniStat>

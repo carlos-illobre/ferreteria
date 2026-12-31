@@ -3,8 +3,10 @@
 import type { ComponentType } from "preact";
 
 export interface ConnectPhoneProps {
+  // What the phone is for, as its owner is told: «Conectá el tuyo y escaneá con él».
+  todo: string;
   isLinked: boolean;
-  // The phone is connected and its owner is done with it: it can scan.
+  // The phone is connected and its owner is done with it: it can be used.
   onLinked: () => void;
 }
 

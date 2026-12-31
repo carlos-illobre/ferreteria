@@ -1020,3 +1020,13 @@ Las entradas no hablan del producto, solo del proceso.
 - **Lo que le gustó:** saber el porcentaje de avance y qué falta cada vez que algo termina, y que le digan cuándo conviene esperar.
 - **Corrección de fondo:** el permiso es la unidad, un rol agrupa permisos y una persona suma roles. El agente había mezclado roles con personas al preguntarle.
 - **Traspaso.** Antes de borrar la conversación, lo pendiente, sus criterios y el mensaje para empezar la nueva quedaron en un documento privado, fuera del repositorio.
+
+## Entrada 78 — Muchos pedidos sueltos mientras se trabaja
+
+- **Pide mientras prueba.** En una tarde mandó unos veinte retoques con captura, uno por mensaje. Le sirve que cada uno se anote enseguida y se sume a la tanda siguiente, sin frenar la que está por publicarse.
+- **Recordó usar subagentes en paralelo** para lo que no depende entre sí. Con cinco a la vez la máquina quedó saturada y las pruebas tardaban el doble: el tope de cuatro sigue valiendo.
+- **Un error que no se pudo reproducir.** Mandó capturas en orden y aclaró que las animaciones tienen que estar prendidas. Ayudó más que la descripción, que había cambiado dos veces.
+- **Una muestra antes de construir** funcionó: preguntó cómo mejorar una pantalla, vio cinco capturas reales y la aprobó en dos palabras.
+- **Reglas que aparecen por repetición:** lo que parece un botón tiene que serlo; un producto no desaparece al guardar, porque hay que poder comprobar y corregir; toda foto ofrece la cámara de la computadora y la del celular.
+- **Cambió dos reglas fijas** (los porcentajes redondos y no mandar fotos a planes que entrenen con ellas) después de ver las desventajas.
+- **La prueba general encontró fallas reales** en la tanda: un nombre largo que no entraba y una prueba que fallaba por letras puestas al azar en el nombre de un archivo.

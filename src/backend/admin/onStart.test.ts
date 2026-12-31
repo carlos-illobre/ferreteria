@@ -33,7 +33,7 @@ describe("copying the public settings from env", () => {
       { id: "contactEmail", value: "consultas@ejemplo.com", updated_at: at },
       { id: "issuesRepo", value: "dueno/pedidos", updated_at: at },
     ]);
-    expect(await contact(app)).toEqual({ email: "consultas@ejemplo.com" });
+    expect(await contact(app)).toMatchObject({ email: "consultas@ejemplo.com" });
   });
 
   it("ADR-0049 §4: with the table full, env changes nothing, also an emptied one", async () => {
@@ -46,7 +46,7 @@ describe("copying the public settings from env", () => {
       { id: "contactEmail", value: "" },
       { id: "issuesRepo", value: "dueno/pedidos" },
     ]);
-    expect(await contact(app)).toEqual({ email: null });
+    expect(await contact(app)).toMatchObject({ email: null });
   });
 
   it.each([[undefined], [""], ["  "]])(
@@ -56,7 +56,7 @@ describe("copying the public settings from env", () => {
       withEnv(value, value);
       await start(app);
       expect(await stored(app)).toEqual([]);
-      expect(await contact(app)).toEqual({ email: null });
+      expect(await contact(app)).toMatchObject({ email: null });
     },
   );
 

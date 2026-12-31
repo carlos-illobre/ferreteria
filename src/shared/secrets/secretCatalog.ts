@@ -45,6 +45,22 @@ export const secretCatalog = declareSecrets({
     stops: "no se pueden pedir lectores para planillas nuevas",
     maxLength: 255,
   },
+  // ADR-0034 §1: the keys of the AI that may read the photos, one per provider (aiProviders). Only ever loaded from the
+  // screen.
+  geminiKey: {
+    file: "gemini-key",
+    env: null,
+    name: "la clave de Google de la lectura de fotos",
+    stops: "las fotos no se leen y los datos se cargan a mano",
+    maxLength: 255,
+  },
+  claudeKey: {
+    file: "claude-key",
+    env: null,
+    name: "la clave de Anthropic de la lectura de fotos",
+    stops: "las fotos no se leen y los datos se cargan a mano",
+    maxLength: 255,
+  },
 });
 
 export type SecretId = keyof typeof secretCatalog;

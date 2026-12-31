@@ -282,9 +282,31 @@ await db.destroy();
 // (401); one with «sin-permiso» reads the repository but may not write its issues (403); any other may
 // (it edits a label) and opens issue 1. As the real one, an issue without a title is a 422 for every token. Every
 // other address goes out as it is. RF-CF-27: one with «vence» in it expires ten days after the tests' now.
-const { fetch: realFetch, Headers, Response } = globalThis;
+// ADR-0034 §2: and so are the AI providers: a key with «mala» in it is not taken; any other is, and every photo is read as the
+// same invented notebook page.
+const { inventedDocuments } = await load("/src/backend/reading/mocks/inventedDocuments.ts");
+const { fetch: realFetch, Headers, Response, URL } = globalThis;
+const page = JSON.stringify(inventedDocuments.notebook);
+const ai = {
+  "https://generativelanguage.googleapis.com": {
+    header: "x-goog-api-key",
+    refused: [400, { error: { code: 400, details: [{ reason: "API_KEY_INVALID" }] } }],
+    read: { candidates: [{ finishReason: "STOP", content: { parts: [{ text: page }] } }] },
+  },
+  "https://api.anthropic.com": {
+    header: "x-api-key",
+    refused: [401, { type: "error", error: { type: "authentication_error" } }],
+    read: { stop_reason: "end_turn", content: [{ type: "text", text: page }] },
+  },
+};
+const aiAnswer = ({ header, refused: [status, refusal], read }, { headers }) =>
+  new Headers(headers).get(header).includes("mala")
+    ? Response.json(refusal, { status })
+    : Response.json(read);
 const github = (status, body = {}, headers = {}) => new Response(JSON.stringify(body), { status, headers });
 globalThis.fetch = async (input, init = {}) => {
+  const provider = ai[new URL(String(input), "http://localhost").origin];
+  if (provider) return aiAnswer(provider, init);
   if (!String(input).startsWith("https://api.github.com/")) return realFetch(input, init);
   const token = new Headers(init.headers).get("Authorization") ?? "";
   if (token.includes("vencida")) return github(401);

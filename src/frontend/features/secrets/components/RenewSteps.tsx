@@ -6,14 +6,20 @@ import type { ComponentChildren, JSX } from "preact";
 import { githubKeysUrl, newKeyUrl } from "../githubKeysUrl";
 import styles from "./RenewSteps.module.css";
 
-const GithubLink = ({ href, children }: { href: string; children: ComponentChildren }): JSX.Element => (
+export const KeyPageLink = ({
+  href,
+  children,
+}: {
+  href: string;
+  children: ComponentChildren;
+}): JSX.Element => (
   <a class={styles.link} href={href} target="_blank" rel="noopener noreferrer">
     {children}
   </a>
 );
 
 // The last step, where the person is reading: with the field in sight, or before opening its window.
-const PasteStep = ({ isFieldHere }: { isFieldHere: boolean }): JSX.Element => (
+export const PasteStep = ({ isFieldHere }: { isFieldHere: boolean }): JSX.Element => (
   <li>
     Volvé acá
     {isFieldHere ? (
@@ -30,8 +36,8 @@ const PasteStep = ({ isFieldHere }: { isFieldHere: boolean }): JSX.Element => (
 export const RenewSteps = (): JSX.Element => (
   <ol class={styles.steps}>
     <li>
-      Abrí <GithubLink href={githubKeysUrl}>tus claves de GitHub</GithubLink> (en otra pestaña) y entrá en la
-      que usa la aplicación. Si seguiste la guía, se llama «ferrebress-issues».
+      Abrí <KeyPageLink href={githubKeysUrl}>tus claves de GitHub</KeyPageLink> (en otra pestaña) y entrá en
+      la que usa la aplicación. Si seguiste la guía, se llama «ferrebress-issues».
     </li>
     <li>
       Tocá <b>Regenerate token</b> y elegí que venza en un año. El proyecto y los permisos quedan como
@@ -54,7 +60,7 @@ export const NewKeySteps = ({
 }): JSX.Element => (
   <ol class={styles.steps}>
     <li>
-      Abrí <GithubLink href={newKeyUrl(repo)}>una clave nueva en GitHub</GithubLink> (en otra pestaña). Ya
+      Abrí <KeyPageLink href={newKeyUrl(repo)}>una clave nueva en GitHub</KeyPageLink> (en otra pestaña). Ya
       viene con el nombre, un año de duración y el permiso.
     </li>
     <li>

@@ -1,24 +1,19 @@
-// CU-15 CU-18 RF-CO-04 RF-GE-07 RF-GE-08 RF-GE-09 RF-GE-10 RNF-08 (Constitución 6: the invoice is photographed and
+// CU-15 CU-18 RF-CO-04 RF-GE-07 RF-GE-08 RF-GE-09 RF-GE-10 RF-GE-19 RNF-08 (Constitución 6: the invoice is photographed and
 // read, not typed)
 import type { JSX } from "preact";
 import { useRef, useState } from "preact/hooks";
-import { FormBody, FormCheck, type FormProblem, Overlay } from "@modules/ui-kit/client/ui/index";
+import { FormCheck, type FormProblem, Overlay, useViewport } from "@modules/ui-kit/client/ui/index";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
-import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
+import { LazyDocumentPhoto } from "@domain/PhotoWindow/LazyDocumentPhoto";
+import { SpendNear } from "@domain/ReceiptUpload/SpendNear";
 import { discardReading, readInvoice, type ReadInvoice } from "../api";
 import { useInvoices } from "../useInvoices";
 import { AddInvoiceFoot } from "./AddInvoiceFoot";
 import { blankDraft, draftOf, invoiceOf, draftProblems, type InvoiceDraft } from "./invoiceDraft";
-import { InvoiceCamera } from "./InvoiceCamera";
-import { InvoiceReview } from "./InvoiceReview";
-
-// review: read is what the photo said (null: typed by hand).
-type Step =
-  | { kind: "camera" | "reading" | "failed" }
-  | { kind: "review"; draft: InvoiceDraft; read: ReadInvoice | null };
+import { InvoiceStepBody, isTyped, type InvoiceStep } from "./InvoiceStepBody";
 
 // RF-GE-08: with the month's AI cap used up, the form opens empty, to fill by hand.
-const firstStep = (today: string): Step =>
+const firstStep = (today: string): InvoiceStep =>
   aiSpend.value === "over" ? { kind: "review", draft: blankDraft(today), read: null } : { kind: "camera" };
 
 const TITLES = {
@@ -27,34 +22,9 @@ const TITLES = {
   manual: "Cargar la factura a mano",
 };
 
-// RF-GE-10: with no AI chosen the photo is not read: it is typed by hand looking at it.
-const isTyped = (step: Step): boolean =>
-  step.kind === "review" && (!step.read || aiSpend.value === "notChosen");
-
-const titleOf = (step: Step): string => {
+const titleOf = (step: InvoiceStep): string => {
   if (step.kind !== "review") return TITLES.camera;
   return isTyped(step) ? TITLES.manual : TITLES.read;
-};
-
-interface BodyProps {
-  step: Step;
-  photo: Blob | null;
-  onPhoto: (photo: Blob) => void;
-  onRetry: () => void;
-  onManual: () => void;
-  onChange: (draft: InvoiceDraft) => void;
-}
-
-const Body = ({ step, photo, onPhoto, onRetry, onManual, onChange }: BodyProps): JSX.Element => {
-  if (step.kind === "review")
-    return (
-      <FormBody>
-        <InvoiceReview draft={step.draft} isManual={isTyped(step)} photo={photo} onChange={onChange} />
-      </FormBody>
-    );
-  if (step.kind === "failed")
-    return <ReadProblem kind="failed" isPanel onRetry={onRetry} onManual={onManual} />;
-  return <InvoiceCamera isTaken={step.kind === "reading"} onPhoto={onPhoto} />;
 };
 
 // RF-GE-07: a reading left without saving is discarded, so its photo is deleted.
@@ -62,16 +32,17 @@ const discard = (read: ReadInvoice | null): void => {
   if (read?.readingId) void discardReading(read.readingId).catch(() => undefined);
 };
 
-const readOf = (step: Step): ReadInvoice | null => (step.kind === "review" ? step.read : null);
+const readOf = (step: InvoiceStep): ReadInvoice | null => (step.kind === "review" ? step.read : null);
 
-const draftIn = (step: Step): InvoiceDraft | null => (step.kind === "review" ? step.draft : null);
+const draftIn = (step: InvoiceStep): InvoiceDraft | null => (step.kind === "review" ? step.draft : null);
 
 // RF-GE-14: while it is photographed there is nothing to say yet.
-const problemsOf = (step: Step): FormProblem[] => (step.kind === "review" ? draftProblems(step.draft) : []);
+const problemsOf = (step: InvoiceStep): FormProblem[] =>
+  step.kind === "review" ? draftProblems(step.draft) : [];
 
 interface Flow {
-  step: Step;
-  setStep: (step: Step) => void;
+  step: InvoiceStep;
+  setStep: (step: InvoiceStep) => void;
   // Reads a photo; the last one again for «Reintentar».
   read: (photo: Blob) => void;
   retry: () => void;
@@ -85,7 +56,7 @@ interface Flow {
 
 // The window's steps. Closed while reading, the reading that comes back late is discarded.
 const useFlow = (today: string, onClose: () => void): Flow => {
-  const [step, setStep] = useState<Step>(() => firstStep(today));
+  const [step, setStep] = useState<InvoiceStep>(() => firstStep(today));
   const visit = useRef(0);
   const photo = useRef<Blob | null>(null);
   const read = (shot: Blob): void => {
@@ -120,16 +91,10 @@ const useFlow = (today: string, onClose: () => void): Flow => {
   };
 };
 
-// «Fotografiar una factura»: the photo, its reading and the review; saved to be paid or already paid.
-// Closing it discards what was read (RF-GE-07).
-export const AddInvoice = (): JSX.Element | null => {
+const InvoiceSteps = ({ flow }: { flow: Flow }): JSX.Element => {
   const invoices = useInvoices();
   const { today } = invoices.data;
-  const { step, setStep, read, retry, again, photo, end } = useFlow(
-    today,
-    () => (invoices.isAdding.value = false),
-  );
-  if (!invoices.isAdding.value) return null;
+  const { step, setStep, read, retry, again, photo, end } = flow;
   const save = (draft: InvoiceDraft): void => {
     end(true);
     invoices.add(invoiceOf(draft, readOf(step), today));
@@ -150,9 +115,9 @@ export const AddInvoice = (): JSX.Element | null => {
         }
         onClose={() => end()}
       >
-        <Body
+        <InvoiceStepBody
           step={step}
-          photo={readOf(step) && photo}
+          photo={photo}
           onPhoto={read}
           onRetry={retry}
           onManual={() => setStep({ kind: "review", draft: blankDraft(today), read: null })}
@@ -161,4 +126,17 @@ export const AddInvoice = (): JSX.Element | null => {
       </Overlay>
     </FormCheck>
   );
+};
+
+// «Fotografiar una factura»: the photo, its reading and the review; saved to be paid or already paid.
+// Closing it discards what was read (RF-GE-07).
+export const AddInvoice = (): JSX.Element | null => {
+  const invoices = useInvoices();
+  const { today } = invoices.data;
+  const flow = useFlow(today, () => (invoices.isAdding.value = false));
+  const isPhone = useViewport().isPhone.value;
+  if (!invoices.isAdding.value) return null;
+  const { step, read, end } = flow;
+  if (step.kind !== "camera" || isPhone) return <InvoiceSteps flow={flow} />;
+  return <LazyDocumentPhoto kind="invoice" note={<SpendNear />} onPhoto={read} onClose={() => end()} />;
 };

@@ -191,6 +191,15 @@ Diseño técnico: [ADR-0057](../adr/0057-preproduccion.md).
   - Desde la anomalía y desde la fila, «Cómo renovarla» muestra los pasos numerados, con el enlace a GitHub y el botón
     que abre «Reemplazar». Si ya venció, o no está más en GitHub, los pasos son los de una clave nueva, con el nombre
     del proyecto. Los mismos pasos están al cargar la primera.
+- **RF-CF-29** `[SI]` **El modelo de IA y cómo anda** (ADR-0034 §1, §7 y §8), en «Claves de servicios» y con su permiso:
+  - Se elige el modelo que lee las fotos, de Google (Gemini) o de Anthropic (Claude). Si el proveedor tiene cuentas gratis (hoy,
+    Google), se marca si la de la clave es gratis o paga. Con la gratis queda a la vista que Google puede usar las fotos para mejorar sus productos y que puede haber personas que las vean.
+  - Cada proveedor tiene su clave, que se prueba antes de guardarla; cambiar de proveedor no borra la del otro. Al cargarla se
+    ven los pasos para conseguirla: una solo para esta aplicación, con un tope de gasto, y dónde anularla.
+  - Al lado se ve cada cuánto falla: qué parte de los intentos falló y cuántos fueron, en los últimos 7 y 30 días; por
+    qué; a qué hora del día; cuántas fotos quedaron sin leer, cuántas hubo que probar de nuevo y cuántas lecturas corrigió
+    una persona. Con menos de 100 intentos en 30 días dice que todavía son pocos para decidir.
+  - Cuentan solo los intentos del modelo y el tipo de cuenta elegidos. Se guardan un año, sin fotos, nombres ni contenidos.
 - **RF-CF-17** `[SI]` **Números de seguridad:** los que ponen en riesgo el acceso o los datos si se debilitan (la
   ventana de la confirmación, la de la prueba reciente para registrar una huella, los límites de los códigos de
   ingreso, los intentos de ingreso, la duración de las sesiones, los tamaños máximos de lo que se recibe, los topes

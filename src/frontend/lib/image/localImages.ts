@@ -8,5 +8,9 @@ export const localImages = {
     images.set(url, image);
     return url;
   },
+  // Once nobody shows it nor uploads it.
+  forget: (url: string): void => {
+    if (images.delete(url)) URL.revokeObjectURL(url);
+  },
   get: (url: string): Blob | undefined => images.get(url),
 };

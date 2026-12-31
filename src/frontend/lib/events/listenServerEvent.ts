@@ -6,12 +6,13 @@
 // A state (§3) is sent once, when a channel opens or closes: a listener of a state that joins an open channel gets
 // the last one it sent, or it would wait for the next change.
 import { createReopening } from "./reopening";
+import { stateEvents } from "./stateEvents";
 
 type Listener = (data: unknown) => void;
 
 const eventsPath = "/api/events";
 const listeners = new Map<string, Set<Listener>>();
-// What the open channel sent last, by name; a new channel starts empty.
+// The last of each state (stateEvents) the open channel sent; a new channel starts empty.
 const latest = new Map<string, unknown>();
 // What to ask for once a channel that was cut is back.
 const missed = new Set<() => void>();
@@ -20,7 +21,7 @@ let wasCut = false;
 
 const dispatch = (message: MessageEvent<string>): void => {
   const { name, data } = JSON.parse(message.data) as { name: string; data: unknown };
-  latest.set(name, data);
+  if (stateEvents.has(name)) latest.set(name, data);
   for (const listener of listeners.get(name) ?? []) listener(data);
 };
 

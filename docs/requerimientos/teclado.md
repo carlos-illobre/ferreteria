@@ -85,7 +85,8 @@ calendario.
   cosa: la misma tecla espera 0,6 s, o 0,25 s si saca renglones, y lo que recién aparece (una pantalla, una ventana)
   no recibe otra por 0,6 s; tampoco un Enter la marca que aparece sola (RF-TE-41). Mover el cursor, «Deshacer», el menú y las pestañas no esperan nunca.
 - **RF-TE-14** `[OK]` **Un lector de códigos que escribe como teclado no aprieta botones:** un Enter que llega a menos
-  de 50 ms de otro carácter no activa un botón. En una caja funciona como hoy. El MVP escanea con la cámara
+  de 50 ms de otro carácter no activa un botón. En una caja funciona como hoy. En el buscador de productos, un código de barras
+  entero encuentra su producto, y Enter lo elige. El MVP escanea con la cámara
   (RF-VE-01): protege si se suma un lector de mano. `[SI]` En la cantidad de un renglón de Vender, tres teclas pegadas o más
   son un código: la cantidad queda como estaba y, si el código es de un producto, se suma a la venta.
 - **RF-TE-15** `[OK]` **Lectores de pantalla:** se enteran de lo marcado sin que el cursor se mueva. Con el cursor en
@@ -94,7 +95,9 @@ calendario.
   alcanza un lector de pantalla.
 - **RF-TE-16** `[OK]` **Lo que ya usa las teclas las conserva:** dentro del dibujo de Procesos, las flechas, Tab y las
   letras son suyas (RF-PN-18), y Esc sale del dibujo; en Inventario, con el cursor fuera de una caja, los números y la
-  coma escriben la cantidad y Enter la guarda si no hay nada marcado; las paletas de colores siguen como hoy.
+  coma escriben la cantidad y Enter la guarda si no hay nada marcado. Al guardar, el cursor va al buscador: lo que se escribe o
+  lee un lector es el próximo producto, nunca otra cantidad; para corregir se tocan los números de la pantalla, o Esc y se
+  escribe; las paletas de colores siguen como hoy.
 - **RF-TE-44** `[SI]` **Al abrir una pantalla, el cursor está en su caja principal,** listo para escribir: el buscador, o la
   caja de lo que se viene a hacer. Vale también al volver a la pantalla; en una ventana, es su primera caja (RF-TE-10).
   - **La tienen** Vender, Planilla, Productos, Historial, Inventario, Pedido (en borrador), Recepción (a mano), Clientes,

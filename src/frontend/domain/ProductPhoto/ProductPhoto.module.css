@@ -1,9 +1,5 @@
-/* The stacked content and the enlarged photo. */
+/* The enlarged photo. */
 @layer components {
-  .stack {
-    display: grid;
-    gap: var(--s3);
-  }
   /* The enlarged photo: square, like the thumbnails; it grows in from the middle. */
   .big {
     display: block;

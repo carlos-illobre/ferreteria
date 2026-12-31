@@ -29,8 +29,10 @@ interface Sent {
 // RNF-20: a screen's data (GET) and a save (POST), from asking to the answer.
 const timeNames = { GET: "time.screenOpen", POST: "time.save" } as const;
 
-// No answer, or the proxy in front of the server could not reach it: the server is down for the device.
-const isDown = (status: number): boolean => status >= 502 && status <= 504;
+// The proxy in front of the server could not reach it: the server is down for the device. The server's own words (JSON) say
+// that another service failed (the AI that reads the photos, GitHub): the server is there.
+const isDown = ({ status, headers }: Response): boolean =>
+  status >= 502 && status <= 504 && !headers.get("Content-Type")?.includes("json");
 
 const kindOf = (status: number, method: Sent["method"]): HttpErrorKind => {
   if (status === 401) return "sessionExpired";
@@ -101,7 +103,7 @@ const request = async <T>(path: string, sent: Sent): Promise<T> => {
     noAnswer();
     throw new HttpError({ kind: "offline", status: 0, code: null, message: String(error), isUnsent });
   });
-  if (isDown(response.status)) noAnswer();
+  if (isDown(response)) noAnswer();
   else answered(response);
   if (!response.ok) return failed(path, sent, response);
   httpMetrics.add(timeNames[method], performance.now() - started);

@@ -1,41 +1,37 @@
-/* The VAT line is 14 px; the state with «?» and «Descargar» at the end of the row. */
+/* The VAT line is 14 px; the state goes with its «?». What gives way goes by the width of the table itself, which has the last
+   import beside it: «Descargar», at the end of the row, is never cut. */
 @layer components {
+  .table {
+    container: lists / inline-size;
+  }
   .vat {
     font-size: var(--t14);
   }
   .state {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-  }
-  .pill {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
   }
-  /* «Ver» and «Descargar» go under the state where they do not fit beside it. */
-  @media (min-width: 1300px) {
-    .pill {
-      flex-wrap: nowrap;
-    }
-  }
-  .buttons {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-  }
   .note {
     display: block;
     margin-top: 2px;
   }
+  /* A long file name without spaces takes more lines before widening the table. */
+  .file {
+    min-width: 11em;
+    overflow-wrap: anywhere;
+  }
   .under {
     display: none;
   }
-  /* The day goes under the name. */
-  @container tight (max-width: 54em) {
+  @container lists (max-width: 46em) {
+    .table :is(td, th) {
+      padding-inline: 8px;
+    }
+  }
+  /* The day goes under the name, which leaves its icon. */
+  @container lists (max-width: 41em) {
     .table :is(th, td):nth-child(2) {
       display: none;
     }
@@ -45,7 +41,7 @@
     .table :is(td, th) {
       padding-inline: 6px;
     }
-    .table td:first-child > :first-child {
+    .table td:first-child > div > :first-child {
       display: none;
     }
   }

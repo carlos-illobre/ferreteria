@@ -1,5 +1,5 @@
 // RF-GE-07, RF-GE-10: what a screen's save action calls with the reading its document came from: a read photo
-// ends (its photo goes, its record stays) and a photo typed by hand while no provider is chosen becomes an example
+// ends (its photo goes, its record stays) and a photo typed by hand while no model is chosen becomes an example
 // with what was confirmed. Typed by hand without a photo (null), nothing.
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";

@@ -1,6 +1,7 @@
 // CU-21 RF-AU-01 RF-AU-19: an action appears in Actividad against the real backend, with who did it, and opened it
 // says why; on the computer and on the phone. S4 UI-2: one the server refused reads «No se hizo», with why.
 import { expect, test, type Page } from "@playwright/test";
+import { apiVersion } from "../../src/shared/api-version";
 import { signedIn } from "./signedIn";
 
 // A role made in Roles: an action of the invented user, recorded.
@@ -30,7 +31,11 @@ const repeatedRole = async (page: Page): Promise<number> => {
   const { baseURL } = test.info().project.use;
   const response = await page.request.post("/api/roles/save", {
     data: { id: null, version: 0, name: "Mostrador", description: "", permissions: ["sales.view"] },
-    headers: { "Idempotency-Key": crypto.randomUUID(), "X-Api-Version": "1", Origin: String(baseURL) },
+    headers: {
+      "Idempotency-Key": crypto.randomUUID(),
+      "X-Api-Version": String(apiVersion),
+      Origin: String(baseURL),
+    },
   });
   return response.status();
 };

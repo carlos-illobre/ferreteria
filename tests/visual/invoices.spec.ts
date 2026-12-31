@@ -47,6 +47,8 @@ test.describe("views and layers", () => {
   test("review", async ({ page }) => {
     await openCamera(page);
     await page.getByRole("button", { name: /^Sacar la foto/ }).click();
+    // The computer checks it first (RF-GE-19).
+    if (!isPhone()) await page.getByRole("button", { name: "Usar esta foto" }).click();
     await page.getByRole("dialog", { name: "Revisá la factura" }).waitFor();
     await shot(page, "invoices-review");
   });

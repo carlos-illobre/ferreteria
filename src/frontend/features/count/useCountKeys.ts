@@ -24,17 +24,19 @@ const keyOf = (event: KeyboardEvent): string | undefined =>
 const createScanGuard = (count: CountStore): ((event: KeyboardEvent) => boolean) => {
   let lastAt = 0;
   let run = 0;
-  let before = "";
+  let before = { typed: "", isPadSaved: false };
   const follow = (timeStamp: number): void => {
     run = timeStamp - lastAt < 50 ? run + 1 : 1;
     lastAt = timeStamp;
-    if (run === 1) before = count.typed.value;
+    if (run === 1) before = { typed: count.typed.value, isPadSaved: count.isPadSaved.value };
   };
   return ({ key, repeat, timeStamp }) => {
     if (key.length !== 1 || repeat) return false;
     follow(timeStamp);
-    if (run >= 3) count.typed.value = before;
-    return run >= 3;
+    if (run < 3) return false;
+    count.typed.value = before.typed;
+    count.isPadSaved.value = before.isPadSaved;
+    return true;
   };
 };
 

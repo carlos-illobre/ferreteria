@@ -13,7 +13,7 @@ const openSheet = async (page: Page): Promise<void> => {
   await (
     await chooser
   ).setFiles({ name: "sin-lector.csv", mimeType: "text/csv", buffer: Buffer.from("Uno,1\nDos,2") });
-  await page.getByRole("button", { name: "Ver sin-lector.csv" }).first().click();
+  await page.getByRole("button", { name: "¿? sin-lector.csv", exact: true }).first().click();
 };
 
 // Each screen by its route; the ones of one thing (a customer), from the list that opens them.

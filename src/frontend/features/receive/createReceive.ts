@@ -32,9 +32,6 @@ export interface Receive {
   confirmStop: ReadonlySignal<string | null>;
   // The device's catalog (ADR-0029).
   products: Signal<Product[]>;
-  isShooting: Signal<boolean>;
-  // The linked phone's camera was asked for and no photo came yet (ADR-0030 §2).
-  isPhoneAsked: Signal<boolean>;
   // The phone's own camera, once on: takes its current frame (null while it shows nothing yet).
   grab: Signal<(() => Promise<Blob | null>) | null>;
   // The layers: the photo enlarged, a product's photo, the supplier list.
@@ -64,8 +61,6 @@ export const createReceive = ({ data, paper, products }: ReceiveSources): Receiv
       if (!supplier.value) return "Primero elegí el proveedor.";
       return lines.value.length > 0 ? null : "Primero agregá lo que llegó.";
     }),
-    isShooting: signal(false),
-    isPhoneAsked: signal(false),
     grab: signal(null),
     isZoomed: signal(false),
     photoId: signal(null),

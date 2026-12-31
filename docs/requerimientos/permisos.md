@@ -60,7 +60,7 @@ muestran: quien tiene esos permisos los ve ahí.
 | | `fixed.removeAccount` | Quitar cuentas con rol fijo | Quitar el correo de alguien que tiene Administrador, SuperAdministrador u otro rol que administra personas o roles (nunca el propio). | — | exclusivo | CU-01 |
 | | `backups.manage` | Copias de seguridad | Conectar y desconectar el Google Drive de las copias, hacer una copia en el momento y cambiar sus ajustes (cada cuántas horas, copia de cierre, cuántas se guardan, prueba de restauración y avisos). | — | exclusivo | CU-20 |
 | | `users.access` | Ver qué puede hacer cada persona | Elegir a una persona en Usuarios y ver sus roles, todo lo que puede hacer, lo que no, y qué rol le da cada cosa. | — | exclusivo | CU-19 |
-| Claves de servicios (P-23) | `secrets.manage` | Claves de servicios | Cargar, reemplazar y borrar las claves con las que la aplicación usa otros servicios (GitHub para pedir lectores y la lectura de fotos). Las claves nunca se ven. | — | exclusivo | — |
+| Claves de servicios (P-23) | `secrets.manage` | Claves de servicios | Cargar, reemplazar y borrar las claves con las que la aplicación usa otros servicios (GitHub para pedir lectores y la lectura de fotos), y elegir el modelo de IA que lee las fotos y ver cómo anda. Las claves nunca se ven. | — | exclusivo | — |
 | Roles (P-20) | `roles.manage` | Roles | Crear roles; renombrar, borrar y sumar o sacar permisos a cualquiera menos los que administran personas o roles. Para sumar uno que no se tiene hacen falta también «Dar roles» y «Darse roles». | — | Administrador | CU-19 |
 | | `fixed.editAdmin` | Cambiar el rol Administrador | Sumarle o sacarle permisos al rol Administrador (nunca uno exclusivo), y crear, cambiar o borrar los roles que administran personas o roles. | — | exclusivo | CU-19 |
 | Actividad (P-21) | `audit.manage` | Actividad | Ver qué hizo cada persona en la aplicación, revisar que nadie haya cambiado ese registro y elegir cuántos años se guarda. | — | exclusivo | CU-21 |
@@ -90,6 +90,7 @@ Un dato que usan varias pantallas se pide con cualquiera de sus permisos:
 | La cantidad de anomalías abiertas del menú y de Reportes (cuenta solo los tipos que la persona ve, RF-AN-04) | Cualquier permiso que ve un tipo: `anomalies.view`, `anomalies.errors`, `anomalies.security`, `backups.manage`, `secrets.manage` o `payroll.manage` |
 | Parámetros (P-16): cada parámetro, solo con el suyo | `params.business` o `params.edit` |
 | La cantidad de pedidos que esperan mercadería del menú | `orders.manage` o `receive.save` |
+| Pedirle una foto al celular, mandarla y recibirla en la laptop (RF-GE-19) | El permiso de la pantalla que la usa: `products.edit`, `receive.save`, `invoices.manage`, `sales.paper` o `expenses.manage` |
 | Descartar una foto leída sin confirmarla | El permiso de la pantalla que la leyó |
 | La lista de correos de Usuarios (P-16c), con los roles de cada uno, y «Quiénes lo tienen» de cada rol en Roles (RF-US-36) | `users.manage`, `users.roles`, `users.rolesSelf` o un permiso exclusivo |
 | Todo lo que puede y lo que no puede una persona, y qué rol se lo da, en Usuarios (RF-US-38) | `users.access` |

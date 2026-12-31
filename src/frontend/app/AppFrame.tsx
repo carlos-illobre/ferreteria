@@ -7,7 +7,6 @@ import { useLocation } from "preact-iso";
 import { createFrame } from "@modules/ui-kit/client/frame/createFrame";
 import { ToastStack, Tooltips, useViewport } from "@modules/ui-kit/client/ui/index";
 import { LinkedPhoneLayer } from "@domain/LinkedPhone/LinkedPhoneLayer";
-import { PhotoForComputer } from "@features/receive/components/PhotoForComputer";
 import { findScreen } from "./findScreen";
 import { frameAlerts } from "./frame/frameAlerts";
 import { LazyConfirmLayer } from "./frame/LazyConfirmLayer";
@@ -30,17 +29,10 @@ const Frame = createFrame(frameSetup);
 // Development only: ?estado= shows the common states (RF-GE-01 to RF-GE-05, RF-US-10) on any screen.
 if (import.meta.env.DEV) void import("./frame/devStates").then((m) => m.applyDevStates());
 
-const PhoneLayers = (): JSX.Element => (
-  <>
-    <PhotoForComputer />
-    <LazyComputerScan />
-  </>
-);
-
 export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
   const path = useLocation().path;
   // RF-US-10: the sign-in goes over a framed screen; the entry is already one. RF-US-06: signed in, the linked
-  // phone is known and the phone scans for the computer whenever it asks; CU-13: and takes the delivery note's photo.
+  // phone is known and the phone scans and takes photos (RF-GE-19) for the computer whenever it asks.
   const isPhone = useViewport().isPhone.value;
   const screen = findScreen(path);
   const isFrameless = Boolean(screen?.isFrameless);
@@ -58,7 +50,7 @@ export const AppFrame = ({ children }: AppFrameProps): JSX.Element => {
       <UnsavedLayer />
       <LeaveQuestion />
       <LinkedPhoneLayer />
-      {isPhone ? <PhoneLayers /> : <LazyKeyboard />}
+      {isPhone ? <LazyComputerScan /> : <LazyKeyboard />}
     </>
   );
   return (

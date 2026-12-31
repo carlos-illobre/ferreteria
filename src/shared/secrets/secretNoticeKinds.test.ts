@@ -6,7 +6,7 @@ import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { secretNoticeKinds } from "./secretNoticeKinds";
 
 const kinds = Object.values(secretNoticeKinds);
-const { issuesRepoChanged, ...ofSecrets } = secretNoticeKinds;
+const { issuesRepoChanged, aiModelChanged, ...ofSecrets } = secretNoticeKinds;
 const params = { who: "Usuario de prueba", secret: "githubIssuesToken" } as const;
 
 describe("secretNoticeKinds", () => {
@@ -53,5 +53,15 @@ describe("secretNoticeKinds", () => {
       false,
     );
     expect(v.safeParse(issuesRepoChanged.params, { ...changed, repo: "dueno/.." }).success).toBe(false);
+  });
+
+  it.each([
+    ["gemini-3.5-flash-lite", "free", "Gemini 3.5 Flash-Lite, con cuenta gratis,"],
+    ["gemini-3.5-flash-lite", "paid", "Gemini 3.5 Flash-Lite, con cuenta paga,"],
+    ["claude-haiku-5-5", "paid", "Claude Haiku 5.5"],
+  ] as const)("ADR-0034 §1: the AI model chosen: %s, %s", (model, plan, said) => {
+    const chosen = { who: "Usuario de prueba", model, plan };
+    expect(aiModelChanged.text(chosen)).toBe(`Usuario de prueba eligió ${said} para leer las fotos.`);
+    expect(v.safeParse(aiModelChanged.params, { ...chosen, model: "otro" }).success).toBe(false);
   });
 });

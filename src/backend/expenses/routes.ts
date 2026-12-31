@@ -12,9 +12,7 @@ import { confirmCost } from "./confirmCost";
 import { expensesData } from "./expensesData";
 
 export const routes = new Hono<AppEnv>()
-  .get("/expenses", allow("expenses.manage"), async (c) =>
-    c.json(await expensesData(c.var.db, c.var.clock())),
-  )
+  .get("/expenses", allow("expenses.manage"), async (c) => c.json(await expensesData(c.var)))
   .post("/read", allow("expenses.manage"), async (c) => c.json(await readPhoto(c, "receipt")))
   .post("/add", allow("expenses.manage"), audit("expenses.added", { edits: ["fixed_cost"] }), async (c) =>
     c.json(await addCost(c, await validBody(c, addCostSchema))),
