@@ -106,6 +106,13 @@ test("RF-GE-05: la acción con Deshacer que no se guardó deja un aviso que no s
   await openReport(page, secondReport);
   await page.route(saveState, (route) => route.abort());
   await page.getByRole("button", { name: "Descartar" }).click();
+  // RF-EM-03: it asks first; «Volver» changes nothing.
+  const ask = page.getByRole("dialog", { name: "¿Descartar el reporte?" });
+  await ask.getByRole("button", { name: "Volver" }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(page.getByText("Descartado", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Descartar" }).click();
+  await ask.getByRole("button", { name: "Descartar" }).click();
   await expect(page.getByText("Descartado", { exact: true })).toBeVisible();
   // Cut on its way: nobody knows (S11 NEW-20).
   const notice = page.getByRole("alert").filter({
