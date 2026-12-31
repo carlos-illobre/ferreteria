@@ -47,3 +47,16 @@ test("lineamientos «Poco lugar» y «Scroll»: en una ventana baja, Reportes se
   await expect(page.getByRole("button", { name: "Contar", exact: true })).toBeInViewport({ ratio: 1 });
   await expect(arrow).toBeHidden();
 });
+
+test("lineamientos «Poco lugar», CU-06: con un producto elegido, Productos y su ficha entran", async ({
+  page,
+}) => {
+  await go(page, "/catalog");
+  await page.locator("#catalog-table [data-mark-main]").first().click();
+  await page.getByRole("button", { name: "Ver la ficha completa" }).waitFor();
+  for (const { zoom, width, height } of zooms)
+    await test.step(zoom, async () => {
+      await page.setViewportSize({ width, height });
+      await expectWhole(page);
+    });
+});
