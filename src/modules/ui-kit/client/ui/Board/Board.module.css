@@ -355,4 +355,13 @@
       padding: 10px;
     }
   }
+  /* The button that moves a card takes two lines before being cut. */
+  @container tight (max-width: 54em) {
+    .move.move {
+      min-width: 0;
+      max-width: 100%;
+      padding: 4px 8px;
+      white-space: normal;
+    }
+  }
 }

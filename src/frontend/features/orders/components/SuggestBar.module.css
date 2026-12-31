@@ -49,4 +49,21 @@
       height: var(--h34);
     }
   }
+  /* One suggestion, in as many lines as it needs; the others wait for «Sumar todos». */
+  @container tight (max-width: 66em) {
+    .chips {
+      height: auto;
+    }
+    .chips > button {
+      flex: 0 1 auto;
+      min-width: 0;
+      height: auto;
+      min-height: var(--h34);
+      white-space: normal;
+      text-align: left;
+    }
+    .chips > button:not(:first-child) {
+      display: none;
+    }
+  }
 }

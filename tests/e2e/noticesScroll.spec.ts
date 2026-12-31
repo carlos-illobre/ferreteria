@@ -28,6 +28,7 @@ test.describe("en una compu con la ventana baja", () => {
   test("RF-CF-16 lineamientos «Scroll»: Claves de servicios, las claves y los avisos hasta el final", async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 1100, height: 440 });
     await withNotices(page, "**/api/secrets/secrets", "secrets");
     await signedIn(page, "/secrets");
     await expect(page.getByRole("heading", { name: "Cambios de los últimos 7 días" })).toBeInViewport();
@@ -48,7 +49,9 @@ test.describe("en una compu con la ventana baja", () => {
     await signedIn(page, "/users");
     await expect(numbered(page, 1)).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("button", { name: "Agregar" })).toBeInViewport({ ratio: 1 });
-    await expect(page.getByText("usuario1@ejemplo.com").first()).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("[data-screen]").getByText("usuario1@ejemplo.com").first()).toBeInViewport({
+      ratio: 1,
+    });
     await expect(numbered(page, 9)).not.toBeInViewport();
     const hint = page.locator("div:not(:has(button)) + [data-more-below]").filter({ visible: true });
     await expect(hint).toHaveCount(1);
