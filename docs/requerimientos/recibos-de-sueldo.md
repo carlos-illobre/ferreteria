@@ -41,6 +41,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
 - **RF-RS-10** `[OK]` **Solo lo necesario:** no se guardan CBU, número de cuenta, estado civil, diagnósticos,
   certificados ni la afiliación al sindicato como dato del empleado. Un descuento sindical es un concepto del recibo.
 - **RF-RS-11** `[OK]` **Deja de trabajar:** se anota la fecha. No aparece para meses posteriores y sus recibos quedan.
+  **Si vuelve a entrar,** se carga de nuevo con el mismo CUIL, desde un mes posterior al que dejó: sus recibos de antes quedan
+  donde estaban, y el contador confirma desde cuándo cuenta la antigüedad.
 - **RF-RS-12** `[SI]` **Un recibo emitido no cambia** cuando cambian los datos del comercio, del empleado o los valores:
   guarda todo como estaba, con su PDF.
 
@@ -149,7 +151,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   la respuesta, falta un dato; con un sí, el recibo lleva su renglón (convenio, arts. 23, 30 y 36).
 - **RF-RS-63** `[SI]` **Un cambio dice desde qué mes vale,** y uno cargado para más adelante no se pierde si después se carga otro
   anterior. `[OK]` Al principio propone el primer mes sin recibo emitido y no
-  deja elegir uno anterior. Los recibos emitidos quedan como estaban y se ve qué valía en cada mes. Si se pide cambiar un mes cerrado, dice
+  deja elegir uno anterior. Un mes anterior se completa igual si entre ese y el siguiente ya cargado no hay ningún recibo
+  emitido: lo que emitió un comercio no traba los meses de otro que empezó antes. Los recibos emitidos quedan como estaban y se ve qué valía en cada mes. Si se pide cambiar un mes cerrado, dice
   qué hacer: anular el último recibo emitido o corregir el renglón en el que sigue.
 
 - **RF-RS-66** `[SI]` **El lugar de pago y el banco del último depósito son datos del comercio:** se completan una vez y quedan guardados. El lugar es
@@ -173,7 +176,8 @@ paga jubilación; un **no remunerativo**, no. Los **valores** son los números q
   hacen recibos de meses anteriores. Un mes posterior que se emite tarde muestra su fecha de emisión verdadera.
 - **RF-RS-31** `[SI]` **Corregir uno emitido:** se anula y se hace otro, que dice a cuál reemplaza. **Anular pide el motivo**
   y la huella; si ya se había mandado, dice a quién, para avisarle. `[OK]` El anulado queda en el historial, su número no
-  se vuelve a usar y su PDF dice «Anulado». Un solo recibo vigente por empleado, período y tipo.
+  se vuelve a usar y su PDF dice «Anulado». Un solo recibo vigente por empleado, período y tipo. A uno de otro
+  comercio no lo reemplaza: la numeración es de cada comercio.
   - `[SI]` **El que lo reemplaza empieza con lo que pasó en el mes** en el anulado, para corregir solo lo que estaba mal. `[OK]` También con los
     importes que puso el contador; lo corregido a mano no pasa.
   - `[SI]` **Cuál reemplaza lo dice la pantalla,** no el PDF.

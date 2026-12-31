@@ -53,12 +53,12 @@ const blank = {
 // over: the accountant looks at it again (RF-RS-31). Nor an amount whose line the month no longer has.
 const voidedOf = async (
   { db }: PayslipWrite,
-  employeeId: string,
+  { id: employeeId, business_id: businessId }: Waiting,
   month: Month,
 ): Promise<Pick<StoredReceipt, "replaces_id" | "news" | "amounts">> => {
   const voided = await db
     .selectFrom("payslip_receipt")
-    .select(["id", "news", "amounts", "corrections"])
+    .select(["id", "business_id", "news", "amounts", "corrections"])
     .where("employee_id", "=", employeeId)
     .where("month", "=", month)
     .where("status", "=", "voided")
@@ -70,7 +70,8 @@ const voidedOf = async (
   const { writtenFor, taxFor } = written;
   const amounts = placedAmounts(await readRecord(db, employeeId), written);
   return {
-    ...{ replaces_id: voided.id, news: voided.news },
+    // Of another business, it is not the one before of this one: its number is that one's.
+    ...{ replaces_id: voided.business_id === businessId ? voided.id : null, news: voided.news },
     amounts: JSON.stringify({ ...amounts, writtenFor, taxFor }),
   };
 };
@@ -81,7 +82,7 @@ const makeOne = async (
   { month, id }: { month: Month; id: string },
 ): Promise<string> => {
   const { db, now, userId } = write;
-  const start = await voidedOf(write, person.id, month);
+  const start = await voidedOf(write, person, month);
   const written = { ...start, employee_id: person.id, month, corrections: "{}" };
   const worked = await workReceipt(db, written);
   await db

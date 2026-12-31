@@ -20,12 +20,13 @@ export const getCustomerData = (id: string): Promise<CustomerData | null> =>
 export const saveCustomerDetails = async (
   customerId: string,
   fields: CustomerFields,
+  key: string,
 ): Promise<CustomerAccount> =>
-  http.post("/api/customers/save", { customerId, ...(await customerSentOf(fields)) });
+  http.post("/api/customers/save", { customerId, ...(await customerSentOf(fields)) }, key);
 
-// RF-CC-06.
-export const saveBlocked = (customerId: string, isBlocked: boolean): Promise<CustomerAccount> =>
-  http.post("/api/customers/block", { customerId, isBlocked });
+// RF-CC-06, K-2: «Reintentar» sends it with the same key: done already, it is not done again over what somebody changed since.
+export const saveBlocked = (customerId: string, isBlocked: boolean, key: string): Promise<CustomerAccount> =>
+  http.post("/api/customers/block", { customerId, isBlocked }, key);
 
 // RF-CC-03, RF-CC-05, ADR-0027 §3: sent 5 s after «Cobrar»; «Reintentar» sends it again with the same key.
 export const savePayment = (

@@ -1,5 +1,5 @@
 // CU-04 step 5, RF-LP-07, RF-AN-03: an import is recorded with its counts and only the prices that changed (the
-// history), compared with the supplier's previous list. A supplier whose prices rose on average more than the
+// history) with the VAT rate of the ones whose rate did, compared with the supplier's previous list. A supplier whose prices rose on average more than the
 // threshold (param costUp) and a list with too many unread rows (param badRows) open their anomalies.
 import type { Transaction } from "kysely";
 import type { ParamId } from "@shared/admin/types";
@@ -63,6 +63,28 @@ const openAnomalies = async (
     });
 };
 
+const saveChanges = async (trx: Transaction<Database>, id: string, applied: AppliedList): Promise<void> => {
+  const changes = applied.changes.map(({ productId, beforeE4, nowE4 }) => ({
+    import_id: id,
+    product_id: productId,
+    before_e4: beforeE4,
+    now_e4: nowE4,
+  }));
+  for (let at = 0; at < changes.length; at += chunk)
+    await trx
+      .insertInto("list_price_change")
+      .values(changes.slice(at, at + chunk))
+      .execute();
+  const rates = applied.vatRates.map(({ productId, beforeE2 }) => ({
+    ...{ import_id: id, product_id: productId, before_e2: beforeE2 },
+  }));
+  for (let at = 0; at < rates.length; at += chunk)
+    await trx
+      .insertInto("vat_rate_change")
+      .values(rates.slice(at, at + chunk))
+      .execute();
+};
+
 // Returns the id of the import.
 export const saveImport = async (trx: Transaction<Database>, record: ImportRecord): Promise<string> => {
   const id = newId(record.now);
@@ -86,17 +108,7 @@ export const saveImport = async (trx: Transaction<Database>, record: ImportRecor
       is_with_vat: record.isWithVat ? 1 : 0,
     })
     .execute();
-  const changes = record.applied.changes.map(({ productId, beforeE4, nowE4 }) => ({
-    import_id: id,
-    product_id: productId,
-    before_e4: beforeE4,
-    now_e4: nowE4,
-  }));
-  for (let at = 0; at < changes.length; at += chunk)
-    await trx
-      .insertInto("list_price_change")
-      .values(changes.slice(at, at + chunk))
-      .execute();
+  await saveChanges(trx, id, record.applied);
   await openAnomalies(trx, record, { importId: id, averageE2 });
   return id;
 };

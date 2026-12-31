@@ -1,6 +1,6 @@
 // RF-PR-14: the supplier's discount the device sent with a line, against the usual one. The cost the sale is watched with
 // (RF-AN-03) is never less than the usual discount's, and the one stored with it is always that one, at
-// the list of the day it was sold.
+// the list and with the orders of the day it was sold.
 import type { Transaction } from "kysely";
 import { listAt } from "@backend/app/listAt";
 import type { Database } from "@backend/db/schema";
@@ -24,9 +24,9 @@ export const discountCheck = async (
   { at, threshold }: { at: Date; threshold: number },
 ): Promise<DiscountCheck> => {
   const discount = line.supplierDiscount;
-  const usual = discount === null ? (product.lastOrderDiscount ?? 0) : await usualDiscount(trx, product);
-  const usualCost = priceFromCost(product, null, usual).withVat;
   const then = { ...product, ...(await listAt(trx, product, at)) };
+  const usual = discount === null ? (then.lastOrderDiscount ?? 0) : await usualDiscount(trx, then, at);
+  const usualCost = priceFromCost(product, null, usual).withVat;
   const isFar = manualPriceDeviation(cost, usualCost, threshold) !== 0;
   return {
     cost: Math.max(cost, usualCost),

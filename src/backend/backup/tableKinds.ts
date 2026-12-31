@@ -50,6 +50,7 @@ export const tableKinds: Record<TableName, TableKind> = {
   kysely_migration_lock: "business",
   list_import: "business",
   list_price_change: "business",
+  vat_rate_change: "business",
   // RF-CR-10: which mails were sent, to whom and how each ended.
   mail: "business",
   manual_price: "business",

@@ -28,6 +28,8 @@ export interface AppliedList {
   changes: ListChange[];
   // The change of each product in both lists, in hundredths of a percent; unchanged ones count as 0.
   stayedChangesE2: number[];
+  // RF-LP-06: the VAT rate each product had until this list, if it changed.
+  vatRates: { productId: string; beforeE2: number }[];
   // The catalog version it raised; null when no product row changed.
   version: number | null;
 }
@@ -73,6 +75,8 @@ const keep = async (applying: Applying, existing: Existing, fields: ListFields):
   const beforeE4 = wasListed ? existing.list_price_e4 : null;
   recordChange(applying.applied, { productId: existing.id, beforeE4, nowE4: fields.list_price_e4 });
   if (wasListed && isSame(existing, fields)) return;
+  if (existing.vat_rate_e2 !== fields.vat_rate_e2)
+    applying.applied.vatRates.push({ productId: existing.id, beforeE2: existing.vat_rate_e2 });
   await applying.trx.updateTable("product").set(fields).where("id", "=", existing.id).execute();
   applying.touched.push(existing.id);
 };
@@ -143,7 +147,7 @@ export const applyList = async (
   const applying: Applying = {
     ...job,
     trx,
-    applied: { changes: [], stayedChangesE2: [], version: null },
+    applied: { changes: [], stayedChangesE2: [], vatRates: [], version: null },
     touched: [],
     added: [],
   };

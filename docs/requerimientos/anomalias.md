@@ -65,7 +65,8 @@ informativo va a los avisos por permiso (ADR-0047 §9). Diseño: [ADR-0052](../a
   por SSH) sigue en los avisos por permiso.
 
   **De los sueldos**, con «Recibos de sueldo» para ver y para revisar (RF-RS-45): un recibo aprobado que no se emitió y ya pasaron los cuatro días
-  hábiles para pagar (CU-26; LCT, art. 128). Se mira con las tareas del día, contando de lunes a viernes. Dice solo el mes, y se cierra
+  hábiles para pagar (CU-26; LCT, art. 128). Se mira con las tareas del día, contando de lunes a viernes, sin los feriados nacionales que caen en los
+  primeros días de un mes (1/1, Carnaval, 2/4, Viernes Santo y 1/5; los puentes de cada año, no). Dice solo el mes, y se cierra
   sola cuando el recibo se emite, cambia o vuelve a borrador. Una por aprobación.
 
   **De las claves de servicios**, con «Claves de servicios» (exclusivo) para ver y para revisar (RF-CF-27): la clave de

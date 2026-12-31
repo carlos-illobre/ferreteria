@@ -23,7 +23,7 @@ const query = (db: Kysely<PayslipTables>) =>
     .innerJoin("payslip_employee", "payslip_employee.id", "payslip_receipt.employee_id")
     .leftJoin("payslip_receipt as replaced", "replaced.id", "payslip_receipt.replaces_id")
     .select(["payslip_employee.name", "payslip_employee.business_id as business_now"])
-    .select("replaced.number as replaced_number")
+    .select(["replaced.number as replaced_number", "replaced.business_id as replaced_business"])
     .select([
       ...(["payslip_receipt.id", "payslip_receipt.version", "payslip_receipt.employee_id"] as const),
       ...(["payslip_receipt.business_id", "payslip_receipt.month", "payslip_receipt.status"] as const),
@@ -46,13 +46,18 @@ const ownersOf = (found: Found): Pick<ReceiptRow, "employeeName" | "businessId">
         businessId: found.business_id,
       };
 
+// The number is of its business: moved to another one before it was issued, it takes the place of none of theirs.
+const replacedBy = (found: Found, { businessId }: Pick<ReceiptRow, "businessId">): string | null =>
+  found.replaced_business === businessId ? inWords(found.replaced_number) : null;
+
 const rowOf = (found: Found): ReceiptRow => {
   const lines = linesOf(found);
+  const owners = ownersOf(found);
   return {
     ...{ id: found.id, version: found.version, employeeId: found.employee_id, month: found.month },
-    ...ownersOf(found),
+    ...owners,
     ...{ status: found.status, number: inWords(found.number), net: lines && totalsOf(lines).net },
-    ...{ issuedOn: found.issued_on, signedOn: found.signed_on, replaces: inWords(found.replaced_number) },
+    ...{ issuedOn: found.issued_on, signedOn: found.signed_on, replaces: replacedBy(found, owners) },
   };
 };
 

@@ -1,12 +1,15 @@
-// ADR-0039 §2, RF-CC-04, RF-SC-15, RF-VE-05: a product's list price, in pesos, and whether it included VAT, when a sale was
-// made: one written later (without internet, from the notebook) may find another list in force. Each import keeps what the
-// price was before it (RF-LP-07) and whether its own prices include VAT (RF-LP-06).
+// ADR-0039 §2, RF-CC-04, RF-SC-15, RF-VE-05: what priced a product when a sale was made: its list price, in pesos, whether it
+// included VAT, its VAT rate and the discount of the last order sent by then. One written later (without internet, from the
+// notebook) may find another list or another order. Each import keeps what the price and the rate were before it (RF-LP-07)
+// and whether its own prices include VAT (RF-LP-06).
 import type { Kysely } from "kysely";
+import { fromE2 } from "@shared/units/fromE2";
 import type { Database } from "@backend/db/schema";
+import { lastOrderDiscounts } from "./lastOrderDiscounts";
 import type { SellProduct } from "./sellProducts";
 
 type Db = Kysely<Database>;
-type ListFacts = Pick<SellProduct, "listPrice" | "listIncludesVat">;
+type ListFacts = Pick<SellProduct, "listPrice" | "listIncludesVat" | "vatRate" | "lastOrderDiscount">;
 
 const priceBefore = async (db: Db, productId: string, at: string): Promise<number | null> => {
   const next = await db
@@ -19,6 +22,19 @@ const priceBefore = async (db: Db, productId: string, at: string): Promise<numbe
     .limit(1)
     .executeTakeFirst();
   return next?.before_e4 ?? null;
+};
+
+const rateBefore = async (db: Db, productId: string, at: string): Promise<number | undefined> => {
+  const next = await db
+    .selectFrom("vat_rate_change as change")
+    .innerJoin("list_import", "list_import.id", "change.import_id")
+    .select("change.before_e2")
+    .where("change.product_id", "=", productId)
+    .where("list_import.imported_at", ">", at)
+    .orderBy("list_import.imported_at")
+    .limit(1)
+    .executeTakeFirst();
+  return next?.before_e2;
 };
 
 // The supplier's list in force then.
@@ -35,13 +51,28 @@ const vatOf = async (db: Db, productId: string, at: string): Promise<0 | 1 | nul
   return last?.is_with_vat ?? null;
 };
 
+// In the lists today, or then: the first price that changed since says it had one, also if a later list left it out.
+const wasInList = ({ status }: SellProduct, before: number | null): boolean =>
+  before !== null || status === "listed" || status === "notForSale";
+
+// One that was in no list keeps its own: the supplier's later lists did not touch it.
+const includedVat = async (
+  db: Db,
+  product: SellProduct,
+  { before, at }: { before: number | null; at: string },
+): Promise<boolean> => {
+  const vat = wasInList(product, before) ? await vatOf(db, product.id, at) : null;
+  return vat === null ? product.listIncludesVat : vat === 1;
+};
+
 export const listAt = async (db: Db, product: SellProduct, when: Date): Promise<ListFacts> => {
   const at = when.toISOString();
-  const [before, vat] = [await priceBefore(db, product.id, at), await vatOf(db, product.id, at)];
-  // One no longer in the lists, or that never was, keeps its own: the supplier's later lists did not touch it.
-  const isInList = product.status === "listed" || product.status === "notForSale";
+  const { id } = product;
+  const [before, rate] = [await priceBefore(db, id, at), await rateBefore(db, id, at)];
   return {
     listPrice: before === null ? product.listPrice : before / 10_000,
-    listIncludesVat: isInList && vat !== null ? vat === 1 : product.listIncludesVat,
+    listIncludesVat: await includedVat(db, product, { before, at }),
+    vatRate: rate === undefined ? product.vatRate : rate / 100,
+    lastOrderDiscount: fromE2((await lastOrderDiscounts(db, [id], when)).get(id) ?? null),
   };
 };

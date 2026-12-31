@@ -24,7 +24,7 @@ const setBlocked = (store: Account, isBlocked: boolean): void => {
   const blockedSince = isBlocked ? store.today : null;
   store.account.value = { ...account, customer: { ...account.customer, isBlocked }, blockedSince };
   const what = isBlocked ? "bloquear" : "desbloquear";
-  void saveOrRetry(() => saveBlocked(account.customer.id, isBlocked), {
+  void saveOrRetry((key) => saveBlocked(account.customer.id, isBlocked, key), {
     text: `No se pudo ${what} al cliente`,
     retriedText: isBlocked ? "Se bloqueó al cliente" : "Se desbloqueó al cliente",
   });
@@ -49,8 +49,8 @@ const putDetails = (store: Account, fields: CustomerFields): void => {
   const customer = { ...store.account.value.customer, ...fields, initials: initialsOf(fields.name) };
   store.account.value = { ...store.account.value, customer };
   void saveOrRetry(
-    async () => {
-      const { logoUrl } = (await saveCustomerDetails(id, fields)).customer;
+    async (key) => {
+      const { logoUrl } = (await saveCustomerDetails(id, fields, key)).customer;
       const now = store.account.value;
       store.account.value = { ...now, customer: { ...now.customer, logoUrl } };
     },

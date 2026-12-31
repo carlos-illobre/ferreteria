@@ -43,6 +43,7 @@ const expected: ColumnKinds<ListsTables> = {
     before_e4: "integer null",
     now_e4: "integer null",
   },
+  vat_rate_change: { import_id: "text", product_id: "text", before_e2: "integer" },
   parser_vat: { parser_id: "text", is_with_vat: "integer", answered_at: "text" },
 };
 

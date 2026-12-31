@@ -82,5 +82,6 @@ export const tables: Record<keyof Database, true> = {
   user_offline: true,
   user_preference: true,
   user_role: true,
+  vat_rate_change: true,
   user_shortcut: true,
 };

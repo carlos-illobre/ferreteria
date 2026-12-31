@@ -43,10 +43,11 @@ export const getCustomerData = async (id: string): Promise<CustomerData | null> 
   return account ? { account: withDebt(account), products, today } : null;
 };
 
-export const saveCustomerDetails = async (
+export const saveCustomerDetails: (
   customerId: string,
   fields: CustomerFields,
-): Promise<CustomerAccount> => {
+  key: string,
+) => Promise<CustomerAccount> = async (customerId, fields) => {
   const account = accountOf(customerId);
   return saved({
     ...account,
@@ -54,7 +55,11 @@ export const saveCustomerDetails = async (
   });
 };
 
-export const saveBlocked = async (customerId: string, isBlocked: boolean): Promise<CustomerAccount> => {
+export const saveBlocked: (
+  customerId: string,
+  isBlocked: boolean,
+  key: string,
+) => Promise<CustomerAccount> = async (customerId, isBlocked) => {
   const account = accountOf(customerId);
   const blockedSince = isBlocked ? (account.blockedSince ?? today) : null;
   return saved({ ...account, customer: { ...account.customer, isBlocked }, blockedSince });

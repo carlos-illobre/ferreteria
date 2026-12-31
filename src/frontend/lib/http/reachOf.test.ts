@@ -19,7 +19,7 @@ const cut = async (): Promise<Response> => Promise.reject(new Error("cut"));
 
 it.each([
   ["refused by a rule", said(409, "no_stock"), true, "refused"],
-  ["a server that failed (it undoes it)", said(500), true, "refused"],
+  ["a server that failed (it undoes it)", said(500), true, "failed"],
   ["no network when it was sent", cut, false, "unsent"],
   ["the network fell meanwhile", cut, true, "unknown"],
   ["the proxy without the server", said(502), true, "unknown"],

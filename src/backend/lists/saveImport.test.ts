@@ -64,6 +64,26 @@ describe("anomalies of an import (CU-04, RF-AN-03)", reading, () => {
   });
 });
 
+describe("the VAT rate of a product (RF-LP-06)", reading, () => {
+  it("RF-LP-06 ADR-0039 §2: a list that changes it keeps the one before, also with the same price; one that does not, nothing", async () => {
+    parsers.push(testParser("erpa", "ERPA"));
+    const app = await listsApp();
+    await app.importSheet(sheetOf("erpa", first));
+    const changes = () => app.db.selectFrom("vat_rate_change").select(["product_id", "before_e2"]).execute();
+    await app.importSheet(sheetOf("erpa", first));
+    expect(await changes()).toEqual([]);
+    const { id } = await app.db
+      .selectFrom("product")
+      .select("id")
+      .where("code", "=", "L1")
+      .executeTakeFirstOrThrow();
+    // As if the list in force had said another one.
+    await app.db.updateTable("product").set({ vat_rate_e2: 1050 }).where("id", "=", id).execute();
+    await app.importSheet(sheetOf("erpa", first));
+    expect(await changes()).toEqual([{ product_id: id, before_e2: 1050 }]);
+  });
+});
+
 describe("the VAT question (CU-04 step 3, RF-LP-06)", reading, () => {
   const ask = (app: ListsApp, isWithVat: boolean | null): Promise<ImportAnswer> =>
     app.importSheet(sheetOf("ixnova", first), { fileName: "IXNOVA 49.csv", isWithVat });
