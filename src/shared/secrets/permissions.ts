@@ -8,7 +8,7 @@ export const permissions: PermissionDeclaration[] = [
     group: "Claves de servicios",
     name: "Claves de servicios",
     explanation:
-      "Cargar, reemplazar y borrar las claves con las que la aplicación usa otros servicios (GitHub para pedir lectores y la lectura de fotos). Las claves nunca se ven.",
+      "Cargar, reemplazar y borrar las claves con las que la aplicación usa otros servicios (GitHub para pedir lectores y la lectura de fotos), y elegir el modelo de IA que lee las fotos y ver cómo anda. Las claves nunca se ven.",
     needs: [],
     exclusive: true,
     confirm: true,

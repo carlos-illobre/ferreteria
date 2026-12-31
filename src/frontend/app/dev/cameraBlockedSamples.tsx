@@ -4,7 +4,7 @@ import { useState } from "preact/hooks";
 import { Button, type CameraProblem } from "@modules/ui-kit/client/ui/index";
 import { CameraBlocked } from "@domain/CameraBlocked/CameraBlocked";
 import { ScanDialog } from "@domain/BarcodeScanner/ScanDialog";
-import { PhotoCamera } from "@domain/ProductPhoto/PhotoCamera";
+import { PhotoWindow } from "@domain/PhotoWindow/PhotoWindow";
 import { products } from "@domain/mocks/products";
 import { simulatedCamera } from "@domain/CameraSample/mocks/simulatedCamera";
 import type { Product } from "@shared/sell/types";
@@ -51,8 +51,12 @@ export const ScanBusySample = (): JSX.Element => <Scan problem="busy" />;
 const Photo = ({ problem }: { problem: CameraProblem }): JSX.Element => (
   <Opener label="Sacarle una foto">
     {(onClose) => (
-      <PhotoCamera
-        product={product("p2")}
+      <PhotoWindow
+        purpose="product"
+        productId="p2"
+        title="Sacarle una foto"
+        name={product("p2").name}
+        size={null}
         sample={{ ...simulatedCamera(product("p2")), problem }}
         onUse={noop}
         onClose={onClose}

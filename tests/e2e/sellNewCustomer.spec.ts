@@ -10,7 +10,7 @@ test("RF-VE-04: cargar un cliente nuevo desde la venta, que queda elegido y la v
   await signedIn(page, "/sell");
   await page.getByPlaceholder("Buscá un producto para sumarlo").fill("cable");
   await page.getByRole("option", { name: /Cable unipolar/ }).click();
-  await page.getByRole("button", { name: /Cliente de mostrador/ }).click();
+  await page.getByRole("button", { name: /Sin cliente/ }).click();
   const list = page.getByRole("dialog", { name: "Cliente de la venta" });
   await list.getByPlaceholder("Buscar por nombre").fill("Taller Inventado");
   await expect(list.getByText("Ningún cliente con ese nombre.")).toBeVisible();
@@ -28,7 +28,7 @@ test("RF-VE-04: cargar un cliente nuevo desde la venta, que queda elegido y la v
 
 test("RF-US-22: sin «Cambiar clientes», no se ofrece", async ({ page }) => {
   await signedIn(page, "/sell", e2eCarefulToken);
-  await page.getByRole("button", { name: /Cliente de mostrador/ }).click();
+  await page.getByRole("button", { name: /Sin cliente/ }).click();
   const list = page.getByRole("dialog", { name: "Cliente de la venta" });
   await expect(list.getByPlaceholder("Buscar por nombre")).toBeVisible();
   await expect(list.getByRole("button", { name: "Nuevo cliente" })).toHaveCount(0);

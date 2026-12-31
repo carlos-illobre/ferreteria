@@ -7,9 +7,14 @@ import { shot } from "./shot";
 const openReceive = (page: Page, mode: Mode = "light"): Promise<void> =>
   open(page, "/receive", { mode, ready: "Sacar la foto" });
 
-// Step 2: the linked phone takes the photo and what it read is checked.
+// Step 2: the photo is taken, on the computer in its window (RF-GE-19), and what it read is checked.
 const shoot = async (page: Page): Promise<void> => {
   await page.getByRole("button", { name: "Sacar la foto" }).click();
+  if (!isPhone()) {
+    const camera = page.getByRole("dialog", { name: "Sacarle una foto al remito" });
+    await camera.getByRole("button", { name: "Sacar la foto" }).click();
+    await camera.getByRole("button", { name: "Usar esta foto" }).click();
+  }
   await page.getByRole("button", { name: /^Confirmar y sumar/ }).waitFor();
 };
 

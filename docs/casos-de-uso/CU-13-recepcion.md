@@ -6,7 +6,7 @@
 **Dependencias:** CU-12, CU-08, CU-03 (duras).
 
 ## Flujo principal
-1. El vendedor saca una foto del remito o la factura con el celular.
+1. El vendedor saca una foto del remito o la factura, con la cámara de la laptop o con el celular (RF-GE-19).
 2. El sistema lee proveedor, número, fecha y renglones, y los vincula con los productos del catálogo
    y con el pedido abierto del proveedor.
 3. El vendedor verifica la lectura, corrige lo que no coincida con el remito y confirma.

@@ -5,11 +5,9 @@ import { signal, type Signal } from "@preact/signals";
 import type { SecretId } from "@shared/secrets/secretCatalog";
 import type { SecretRefusal, SecretsData } from "@shared/secrets/types";
 
-// Loading (or replacing) a key, deleting one, reading how to renew one (RF-CF-27), or changing the GitHub project the key works on (S3 SRV-2).
-export interface SecretAsking {
-  kind: "load" | "delete" | "repo" | "renew";
-  id: SecretId;
-}
+// Loading (or replacing) a key, deleting one, reading how to renew one (RF-CF-27), or changing the GitHub project the key works on (S3 SRV-2);
+// or choosing the AI model, which is of no key (ADR-0034 §1).
+export type SecretAsking = { kind: "load" | "delete" | "repo" | "renew"; id: SecretId } | { kind: "model" };
 
 export interface Secrets {
   data: Signal<SecretsData>;

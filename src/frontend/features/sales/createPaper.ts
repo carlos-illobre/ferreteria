@@ -56,13 +56,20 @@ export const paperSale = (sale: Partial<PaperSale> = {}): PaperSale => ({
   ...sale,
 });
 
+// «1.234,50», to the cent as it was noted; empty and marked if it was not read or is no price.
+const notedPrice = (price: number | null): string => {
+  if (price === null || price <= 0) return "";
+  const [pesos, cents] = price.toFixed(2).split(".");
+  return formatThousands(Number(pesos)) + (cents === "00" ? "" : `,${cents}`);
+};
+
 // A sale as the notebook page wrote it.
 export const readSale = (line: NotebookLine, invoiceType: InvoiceType): PaperSale =>
   paperSale({
     lines: [
       paperLine({
         ...{ productId: line.productId, product: line.product, quantity: line.quantity },
-        ...{ price: line.price ? formatThousands(line.price) : "", isUnread: line.price === null },
+        ...{ price: notedPrice(line.price), isUnread: !notedPrice(line.price) },
       }),
     ],
     ...{ paymentMethod: line.paymentMethod, customerId: line.customerId, invoiceType, isRead: true },

@@ -24,12 +24,11 @@ const dropArrow = (event: MouseEvent): void => {
   icon?.animate(drop, { duration: 560, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
 };
 
-// «Descargar»: the file as it was uploaded.
+// «Descargar»: the file as it was uploaded. In a frame, without the word: it does not fit in the table at 1366 px.
 export const DownloadButton = ({ list }: { list: SupplierList }): JSX.Element => {
   const lists = useLists();
   return (
     <Button
-      variant="plain"
       size="sm"
       isIcon
       label={`Descargar ${list.file}`}

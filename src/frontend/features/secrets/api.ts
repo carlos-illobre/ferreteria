@@ -7,6 +7,7 @@ import type { OpenAnomalies } from "@shared/anomalies/types";
 import type { MailData, SaveMailClient, SaveMailClientAnswer } from "@shared/mail/types";
 import type {
   DeleteSecret,
+  SaveAiModel,
   SaveIssuesRepo,
   SaveSecret,
   SaveSecretAnswer,
@@ -29,6 +30,10 @@ export const deleteSecret = (sent: DeleteSecret, key: string): Promise<SecretsDa
 // server tests it with the key in use first.
 export const saveIssuesRepo = (sent: SaveIssuesRepo, key: string): Promise<SaveSecretAnswer> =>
   http.post("/api/secrets/repo", sent, key);
+
+// ADR-0034 §1: neither is the model; tried with the key in use first.
+export const saveAiModel = (sent: SaveAiModel, key: string): Promise<SaveSecretAnswer> =>
+  http.post("/api/secrets/model", sent, key);
 
 // RF-CF-27: how many anomalies are open now that a key changed, for the menu: the one of a key about to expire closes with it.
 export const getOpenAnomalyCount = async (): Promise<number> =>

@@ -15,6 +15,10 @@ const discard = (app: ReadingApp, body: unknown): Promise<Response> =>
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
 
+// RF-CF-29: what the person did with it.
+const endedOf = async (app: ReadingApp, id: string) =>
+  (await app.db.selectFrom("ai_attempt").select("ended").where("id", "=", id).executeTakeFirst())?.ended;
+
 const recordOf = (app: ReadingApp, id: string) =>
   app.db
     .selectFrom("ai_reading")
@@ -50,6 +54,10 @@ describe("endReading", () => {
     await endReading(app.db, app.filesDir, { readingId, isCorrected: true });
     expect(app.files()).toEqual([]);
     expect(await recordOf(app, readingId)).toEqual({ file_hash: null, is_corrected: 1 });
+    expect(await endedOf(app, readingId)).toBe("corrected");
+    const next = await readingOf(app, 2);
+    await endReading(app.db, app.filesDir, { readingId: next, isCorrected: false });
+    expect(await endedOf(app, next)).toBe("saved");
   });
 
   it("RF-GE-07: leaving the screen discards the reading: its photo goes, its record stays; again changes nothing", async () => {
@@ -58,6 +66,7 @@ describe("endReading", () => {
     expect(await (await discard(app, { readingId })).json()).toEqual({});
     expect(app.files()).toEqual([]);
     expect(await recordOf(app, readingId)).toEqual({ file_hash: null, is_corrected: 0 });
+    expect(await endedOf(app, readingId)).toBe("discarded");
     expect((await discard(app, { readingId })).status).toBe(200);
   });
 

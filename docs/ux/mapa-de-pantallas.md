@@ -76,7 +76,7 @@
 | P-19 | Privacidad | — (pública, desde P-01) | CU-01 |
 | P-20 | Roles | Administración | CU-19 |
 | P-21 | Actividad | Administración | CU-21 |
-| P-23 | Claves de servicios | Administración | — (RF-CF-16) |
+| P-23 | Claves de servicios | Administración | — (RF-CF-16, RF-CF-29) |
 | P-24 | Procesos | Más | CU-22 |
 | P-25 | Atajos de teclado (solo computadora) | Configuración | CU-24 |
 | P-26 | Planilla de un proveedor | Listas de precios | CU-27 |
@@ -122,7 +122,7 @@
   selector de %); total (redondeado al final).
 - **Acciones:** agregar/quitar renglón · cambiar cantidad · elegir % · precio manual · aplicar descuento
   sugerido del proveedor (un toque) · **Cobrar**.
-- **Cobrar (paso final, en la misma pantalla)** [SI]**:** Factura B (consumidor final, por defecto) o A (empresa con CUIT; se marca sola si el cliente es responsable inscripto) · cliente opcional (por defecto «Cliente de mostrador»), sin opción "sin factura" · un medio de pago, de una lista que muestra cuánto se cobra con cada uno (ya con su recargo)
+- **Cobrar (paso final, en la misma pantalla)** [SI]**:** Factura B (consumidor final, por defecto) o A (empresa con CUIT; se marca sola si el cliente es responsable inscripto) · cliente opcional (por defecto «Sin cliente»), sin opción "sin factura" · un medio de pago, de una lista que muestra cuánto se cobra con cada uno (ya con su recargo)
   (con su recargo) · si es cuenta corriente, elegir cliente · confirmar.
 - **Estados:** venta vacía · producto sin stock o sin contar (se vende igual) · precio manual fuera
   del umbral (aviso de anomalía) · venta confirmada · en la compu, sin internet: se vende con lo guardado en el
@@ -136,8 +136,8 @@
 ### P-06 Inventario
 - **Muestra:** buscador/escáner con foco listo; producto encontrado con su stock actual; avance del
   inventario (% de lo vendido en los últimos N días ya inventariado, productos inventariados, valor).
-- **Acciones:** ingresar cantidad contada · siguiente producto (flujo continuo) · dar de baja.
-- **Estados:** primer conteo (pasa a inventariado) · diferencia en producto ya inventariado (aviso de anomalía).
+- **Acciones:** ingresar cantidad contada · corregir la recién guardada · siguiente producto (flujo continuo) · dar de baja.
+- **Estados:** primer conteo (pasa a inventariado) · guardado (el producto sigue a la vista) · diferencia en producto ya inventariado (aviso de anomalía).
 
 ### P-07 Recepción
 - **Paso 1:** sacar foto del remito o factura (cámara).
@@ -168,17 +168,17 @@
 
 ### P-12 Planillas
 - **Muestra:** listas vigentes por proveedor (fecha, cantidad de productos); planillas pendientes de parser.
-- **Acciones:** **importar archivo** · ver una planilla (P-26) · descargarla · ver resumen de la última importación (nuevos, cambios de precio,
+- **Acciones:** **importar archivo** · ver una planilla tocando su nombre (P-26) · descargarla · ver resumen de la última importación (nuevos, cambios de precio,
   discontinuados, filas no leídas) · responder el selector de IVA cuando aparece.
 - **Estados:** importando · importada · pendiente (sin parser) · rechazada (dos parsers la reconocen) · solo para ver (con
-  «Ver las planillas» y nada más: las listas y su «Ver»).
+  «Ver las planillas» y nada más: las listas, que se abren).
 
 ### P-26 Planilla de un proveedor
 - **Muestra:** la última planilla del proveedor como él la mandó, con sus hojas, columnas y filas; que son los precios del
   proveedor y no los de venta; la fecha y el nombre del archivo.
 - **Acciones:** buscar y pasar de una coincidencia a otra · ver solo esas filas · cambiar de hoja · tocar una fila: nuestro
   producto con precio de venta y stock, y la fila completa · agregarlo a la venta · abrir su ficha · descargar.
-- **Se llega:** con «Ver», en Planillas. Vuelve con «‹ Planillas».
+- **Se llega:** tocando el nombre de la planilla, en Planillas. Vuelve con «‹ Planillas».
 - **Estados:** con encabezado conocido · sin lector (letras A, B, C) · ninguna fila coincide, acá o en otra hoja · la fila no
   es un producto · no se pudo abrir · ya no está.
 
@@ -336,22 +336,27 @@
 
 ### P-23 Claves de servicios
 - **Muestra:** las claves de los servicios que usa la aplicación (ADR-0049 §3): «Pedidos de lectores» (la clave de
-  GitHub, con el proyecto de GitHub de los pedidos donde se usa, tal cual, y «Cambiar») y, cuando hay un proveedor
-  de IA elegido, «Lectura de fotos». Cada una con para qué sirve y su estado:
+  GitHub, con el proyecto de GitHub de los pedidos donde se usa, tal cual, y «Cambiar»); y, en su tarjeta «La lectura de fotos», el
+  modelo elegido con «Cambiar el modelo» (con una cuenta gratis, la advertencia siempre a la vista) y la clave de cada
+  proveedor, Google y Anthropic. Cada una con para qué sirve y su estado:
   «Cargada el `<fecha>`», «Está en la configuración del servidor» o «Sin cargar» con lo que deja de andar, y el día en
   que vence («Vence el `<fecha>`», «Vencida el `<fecha>`»). Nunca el valor. Los avisos de cada cambio (lugar
   `secrets`) van a la derecha, en «Cambios de los últimos 7 días» (`noticeDays`); sin avisos no hay columna derecha. En
   el celular van arriba. Cómo se cuidan las claves lo dice la ayuda «?» de «Las claves» (en el celular, una tarjeta abajo).
-  Solo con `secrets.manage`.
+  Con un modelo elegido, debajo va «Cómo anda la lectura» (RF-CF-29): fallas de los últimos 7 y 30 días, por qué, a qué
+  hora, fotos sin leer y lecturas corregidas; con pocos intentos, lo dice. Solo con `secrets.manage`.
 - **Acciones:** cargar · reemplazar (también la que está en el servidor) · borrar (pregunta antes) · cómo renovarla
   (los pasos en GitHub, desde su anomalía o la fila, RF-CF-27; al cargar la primera, «Cómo conseguirla en GitHub»). Cargar y
   reemplazar piden la clave en un campo oculto y la prueban antes de guardarla («Probar y guardar»); todo pide
   confirmar que sos vos (RF-US-29). Cargar o cambiar el proyecto de los pedidos (`dueño/nombre`, a la vista): si hay
-  una clave, la prueba ahí antes de guardarlo; todos se enteran (ADR-0049 §4). Sin Deshacer.
+  una clave, la prueba ahí antes de guardarlo; todos se enteran (ADR-0049 §4). Elegir o cambiar el modelo de IA:
+  si hay una clave y el modelo es otro, lo prueba antes. Al cargar la clave de Google, «Cómo conseguirla en…» su proveedor. Sin Deshacer.
 - **Estados:** clave rechazada por el servicio (no se guarda y dice por qué) · no se pudo guardar (sin conexión o
   falla del servidor: lo dice la ventana, que queda con la clave, y «Probar y guardar» la manda otra vez; nunca un
   aviso con «Reintentar») · sin el proyecto de los pedidos (pide cargarlo antes, con «Cargar el proyecto») · proyecto
-  rechazado por la prueba de la clave · sin claves cargadas.
+  rechazado por la prueba de la clave · sin modelo elegido («Elegir el modelo»; la clave que falta no se marca como
+  urgente) · clave de Google recién creada que todavía no anda (dice que espere un minuto) ·
+  sin claves cargadas.
 - **Al cerrar la ventana de carga** (Cancelar, ✕, Esc, al irse o esconderse la página) la clave
   escrita se va con ella (ADR-0049 §3).
 
@@ -447,7 +452,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-PN-01 a RF-PN-12, RF-PN-16 a RF-PN-18 | P-24 | Lista, visor y editor de diagramas; versiones, bajar y traer; en el celular, con gestos |
 | RF-PN-13 | P-16 | Números de los diagramas en los parámetros |
 | RF-PN-14, RF-PN-15, RF-PN-19 a RF-PN-21 | Sin pantalla | Registro, copias, revisión del XML en el servidor y módulo aparte |
-| RF-US-04, RF-US-06 | P-02, P-04, P-06, P-07, P-09 | Escanear con la cámara o el celular conectado; foto del remito con el celular |
+| RF-US-04, RF-US-06 | P-02, P-04, P-06, P-07, P-09 | Escanear con la cámara o el celular conectado; toda foto, también con el celular (RF-GE-19) |
 | RF-US-05 | Sin pantalla | Sesión de la compu hasta cerrar Chrome (como mucho 7 días) |
 | RF-US-07 | P-01 → P-04 | Al entrar se abre Vender |
 | RF-US-08 | P-01 | El ingreso no ofrece manual |
@@ -484,7 +489,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-IN-08, RF-IN-12 | P-03, P-06 | «Dar de baja unidades», con «Otro» escrito |
 | RF-IN-09 | P-07 | Renglón «2 cajas = 200 un. al stock» (presentación «caja x 100») |
 | RF-IN-10 | P-06, P-14 | Avance del inventario |
-| RF-IN-11 | Todas las listas de productos | Foto o cámara para sacarla |
+| RF-IN-11 | Todas las listas de productos | Foto o cámara para sacarla; en la computadora, también con el celular conectado |
 | RF-IN-13 | P-06 | «Sugeridos para contar» |
 | RF-IN-14 | P-02 | Filtros «Sin contar» y «Sin stock» |
 | RF-CO-01, RF-CO-05, RF-CO-06 | P-08, P-09 | Pedidos con fecha esperada, descuento precargado y estados (con «Cancelado») |
@@ -510,6 +515,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-TE-26 | P-25, P-17 | Lista de atajos: cambiar, cambiar de lugar y volver a como viene; su tarjeta en Configuración |
 | RF-CF-28 | P-17 | «Letra grande», por usuario; solo en la computadora |
 | RF-CF-02 a RF-CF-04, RF-AN-10 | P-16, P-16b | Parámetros por sección; el horario del local |
+| RF-CF-29 | P-23 | El modelo de IA, si la cuenta es gratis o paga con su advertencia, y cada cuánto falla la lectura |
 | RF-CF-16 | P-23, P-16 | Claves de servicios: cargar, reemplazar y borrar, nunca mostradas, y el proyecto de los pedidos; «Datos públicos» en los parámetros |
 | RF-CF-08 a RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-18, RF-CF-20 | P-16 | «Copias de seguridad»: conexión, estado, avisos, registro y ajustes |
 | RF-EM-01 a RF-EM-04 | P-18 y el botón de la cabecera | Reportar error o mejora, con la captura marcada; lista de reportes |

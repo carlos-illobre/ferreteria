@@ -9,7 +9,7 @@ export interface ConnectCode extends ComputerCode {
   isApproved: boolean;
 }
 
-export const useConnectPhone = ({ isLinked, onLinked }: ConnectPhoneProps): ConnectCode => {
+export const useConnectPhone = ({ isLinked, onLinked }: Omit<ConnectPhoneProps, "todo">): ConnectCode => {
   const [isApproved, setIsApproved] = useState(false);
   const code = useComputerCode({
     ask: () => {

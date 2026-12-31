@@ -1,5 +1,5 @@
 // CU-09 RF-US-22
-// Photo, name, stock and markup of a line. The photo enlarges, the button under it opens the
+// Photo, name, supplier, stock and markup of a line. The photo enlarges, the button under it opens the
 // barcode (RF-VE-10) and the name opens the product's data.
 import type { JSX } from "preact";
 import { Thumb } from "@modules/ui-kit/client/ui/index";
@@ -60,6 +60,8 @@ export const LineProduct = ({ line }: LineProductProps): JSX.Element => {
           {product.name}
         </button>
         <span class={text.quieter}>
+          {product.supplier && `${product.supplier} · `}
+          {product.stock !== 0 && "Stock: "}
           <StockLabel product={product} /> <DeviationPill line={line} hasDot class={styles.pill} />
         </span>
         <MarkupOrManual line={line} />

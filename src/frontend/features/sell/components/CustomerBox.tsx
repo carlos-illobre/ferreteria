@@ -31,19 +31,20 @@ const Chosen = ({ customer, isCut }: { customer: Customer; isCut: boolean }): JS
   </>
 );
 
+// Nobody chosen: one quiet line, with nothing that looks like a customer.
 // RF-SC-01: the customers are not on the device.
-const Counter = ({ isCut }: { isCut: boolean }): JSX.Element => (
+const Nobody = ({ isCut }: { isCut: boolean }): JSX.Element => (
   <>
-    <span class={styles.av}>
-      <Icon name="user-plus" />
-    </span>
+    <Icon name="user-plus" size="s" />
     <span class={styles.grow}>
-      <b>Cliente de mostrador</b>
-      <small>{isCut ? "Para elegir uno hace falta internet" : "Para factura A o cuenta corriente"}</small>
+      {isCut ? "Sin cliente: para elegir uno hace falta internet" : "Sin cliente"}
     </span>
-    {!isCut && <span class={styles.chip}>Elegir</span>}
+    {!isCut && <span class={styles.choose}>Elegir</span>}
   </>
 );
+
+const whyOf = (customer: Customer | null, isCut: boolean): string | undefined =>
+  customer || isCut ? undefined : "Hace falta para factura A o cuenta corriente";
 
 export const CustomerBox = (): JSX.Element => {
   const sell = useSell();
@@ -58,12 +59,13 @@ export const CustomerBox = (): JSX.Element => {
     <div ref={ref} class={styles.cli}>
       <button
         type="button"
-        class={`${styles.pick} ${customer ? styles.has : ""}`}
+        class={`${styles.pick} ${customer ? "" : styles.none}`}
         data-shortcut="sell.customer"
+        data-tip={whyOf(customer, isCut)}
         disabled={isCut}
         onClick={() => (sell.customerPick.value = "sale")}
       >
-        {customer ? <Chosen customer={customer} isCut={isCut} /> : <Counter isCut={isCut} />}
+        {customer ? <Chosen customer={customer} isCut={isCut} /> : <Nobody isCut={isCut} />}
       </button>
       {customer && (
         <Button

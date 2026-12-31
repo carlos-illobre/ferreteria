@@ -18,7 +18,7 @@ type Db = Kysely<Database>;
 // RF-IN-13: how many suggestions the screen lists.
 const SUGGESTED = 3;
 
-// «Contados hoy», newest first.
+// «Contados hoy», newest first: each product once, with its last count (one counted again was corrected).
 const countedToday = async (db: Db, today: string): Promise<CountedToday[]> => {
   const rows = await db
     .selectFrom("stock_movement")
@@ -28,7 +28,9 @@ const countedToday = async (db: Db, today: string): Promise<CountedToday[]> => {
     .orderBy("created_at", "desc")
     .orderBy("id", "desc")
     .execute();
-  return rows.map((row) => ({
+  const isLast = ({ product_id }: (typeof rows)[number], at: number): boolean =>
+    rows.findIndex((row) => row.product_id === product_id) === at;
+  return rows.filter(isLast).map((row) => ({
     productId: row.product_id,
     quantity: row.stock_after_milli / 1000,
     time: shopClock(new Date(row.created_at)),

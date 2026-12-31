@@ -1,13 +1,14 @@
-# ADR-0034 — Lectura de documentos con IA: la opción más barata que pase una prueba con fotos reales
+# ADR-0034 — Lectura de documentos con IA: el modelo se elige desde Administración y se mide con el uso
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-CO-02, RF-CO-03, RF-CO-04, RF-VE-05, RF-RE-03, RF-GE-07 a RF-GE-09; RNF-11, RNF-22, RNF-23
+- **Requerimientos relacionados:** RF-CO-02, RF-CO-03, RF-CO-04, RF-VE-05, RF-RE-03, RF-GE-07 a RF-GE-11, RF-CF-16, RF-CF-29; RNF-11, RNF-22, RNF-23, RNF-31
 
 ## Contexto
 La IA lee **cuatro documentos**: remito, factura de proveedor, hoja del cuaderno (manuscrita) y
 comprobante de costo fijo. Las fotos se pueden mandar a un proveedor (RNF-22). Tope de USD 10 por mes
-(RNF-23). Ningún proveedor es preferido: gana el que resuelva al **menor costo**. Supuestos (RNF-20):
+(RNF-23). El responsable quiere empezar con un modelo **gratis**, que puede cortarse en los picos de demanda, saber cada
+cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin tocar el código. Supuestos (RNF-20):
 `photos.perDay` = 10 (unas 250 por mes), `time.photoRead` < 15 s, `ai.spendMonth` ≤ USD 10,
 `ai.correctedShare` < 30 %.
 
@@ -23,51 +24,97 @@ comprobante de costo fijo. Las fotos se pueden mandar a un proveedor (RNF-22). T
 | Sin IA (carga a mano) | Sin costo | Es justo el trabajo que se quiere ahorrar; queda como respaldo (RNF-23) |
 
 ## Decisión
-1. **Prueba antes de elegir** (`tools/ai-benchmark/`, se corre una vez y cuando salga una opción más
-   barata):
-   - 20 fotos reales: 6 remitos, 6 facturas, 4 hojas del cuaderno, 4 comprobantes, **juntadas con el uso**
-     (RF-GE-10): mientras no hay lector elegido, cada foto se carga a mano y, al confirmar, el servidor la
-     guarda achicada como en producción (ADR-0026) junto con lo confirmado, que es su respuesta correcta.
-     Los ejemplos van en su propia carpeta de datos, fuera de las fotos que borra la tarea diaria, y **nunca
-     se suben al repositorio** (datos comerciales);
-   - antes de correr la prueba, el responsable revisa las 20 respuestas en Administración (aviso por permiso, RF-GE-10);
-   - la prueba corre **en el servidor**: un comando que el responsable lanza por SSH, con las claves de los
-     candidatos solo para esa corrida (nunca en `env`). Las fotos salen únicamente hacia los proveedores que
-     se prueban (RNF-22). Al elegir, se borran los ejemplos y queda solo la clave del elegido;
-   - candidatos: el modelo más barato con visión de cada proveedor, uno o dos modelos abiertos servidos
-     por terceros y una combinación OCR + modelo de texto; todos con el mismo pedido y esquema;
-   - se mide: aciertos por campo (proveedor, número, fecha, total, vencimiento) y por renglón (código,
-     cantidad, precio), por separado en impresos y manuscritos; costo real por foto; p95 de tiempo;
-   - **gana la más barata** con ≥ 95 % de campos y ≥ 90 % de renglones en impresos, ≥ 85 % de renglones
-     en el cuaderno y p95 < 15 s. Con empate de costo, la de **un solo pedido** y después la de menor p95;
-   - si ninguna pasa en el cuaderno, se puede elegir una para los impresos y dejar el cuaderno a mano; lo
-     decide el responsable con los números.
-2. **Integración:** `src/backend/reading/` con `readDocument(kind, image)`, que llama a la opción elegida
-   por su API REST con `fetch` (sin SDK). Cambiar de opción es cambiar ese archivo; los adaptadores de las
-   demás viven solo en la herramienta de prueba.
-3. **Esquema:** uno por tipo de documento, en Valibot (ADR-0028), en `src/shared/<feature>/`; de ahí
-   salen el JSON Schema para el modelo y la validación de la respuesta.
+1. **El modelo se elige en «Claves de servicios»** (P-23, permiso `secrets.manage`, con confirmación), sin prueba previa:
+   se mide con el uso (punto 8) y se cambia cuando haga falta.
+   - **Una clave y un modelo por tarea.** Esto es solo para **leer fotos** (remitos, facturas, cuaderno, comprobantes y toda foto
+     que haya que interpretar). Las planillas y lo que se haga después con IA no usan esta clave: cada tarea lleva la suya y su
+     modelo, aunque el proveedor sea el mismo. Por eso el archivo y el identificador dicen la tarea (`photo-gemini-key`).
+   - Se elige **proveedor y modelo**. Están en el código: los proveedores en `src/shared/reading/aiProviders.ts` (su clave,
+     si tiene cuenta gratis y qué hace con lo que recibe) y los modelos en `aiModels.ts` (id, nombre y precios con la fecha
+     desde la que rigen). Hoy: de Google, **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`), el primero, y Gemini 3.8
+     Flash (`gemini-3.8-flash`); de Anthropic, Claude Haiku 5.5 (`claude-haiku-5-5`) y Claude Sonnet 5.6
+     (`claude-sonnet-5-6`), para manuscritos difíciles. Ids y precios, de las páginas de
+     [Google](https://aistudio.google.com/docs/pricing) y
+     [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing) (vistas el 31/12/2026).
+   - Los cuatro documentos usan el **único modelo elegido**. Una lectura en curso termina con el que empezó. Si falla, no
+     se pasa sola a otro modelo ni a otro proveedor.
+   - Cada proveedor tiene su clave, guardada al lado de la otra en `data/secrets/` (ADR-0049 §3): cambiar de proveedor no
+     borra ninguna. Se prueba con el modelo elegido o, si es de otro proveedor, con el primero del suyo. Cambiar de modelo
+     con su clave cargada lo prueba antes de guardarlo. El modelo va en los ajustes públicos (`aiModel`, `aiPlan`).
+   - **Sin modelo elegido, o sin su clave, la lectura está apagada** y todo se carga a mano (RF-GE-10, RF-GE-11).
+   - Las **fotos de ejemplo** que se juntan mientras no hay modelo elegido (hasta 20, RF-GE-10) se conservan al elegirlo,
+     para comparar modelos más adelante. Las borra quien las ve. No se suben al repositorio. Con la lectura encendida no se
+     suman ejemplos.
+2. **Integración:** `src/backend/reading/`, un adaptador por proveedor con `fetch`, sin SDK (`gemini.ts`, `claude.ts`); todos
+   cumplen lo mismo (`AiAdapter`: leer una foto y probar una clave) y reciben el mismo pedido. Un modelo nuevo del mismo proveedor es una entrada del catálogo; un proveedor nuevo, su
+   entrada, su clave y su adaptador en `aiAdapters.ts`. Google se llama por `generateContent` con
+   [respuesta estructurada](https://aistudio.google.com/docs/structured-output?generate-content=true), no por la API de
+   Interactions, que guarda lo mandado salvo que se le pida que no; Anthropic, por la
+   [API de mensajes](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
+   - La clave va solo en su encabezado. Ningún error, registro, anomalía ni respuesta la lleva, ni tampoco lo que dice el
+     proveedor al rechazar: solo se leen sus códigos.
+3. **Esquema:** uno por tipo de documento, en Valibot (ADR-0028), en `src/shared/<feature>/`, que valida la respuesta. El
+   JSON Schema que se le manda al modelo está al lado de su pedido (`documentAsks.ts`); una prueba verifica que tengan
+   los mismos campos.
+   - Lo que pasa de lo que tiene un papel (200 renglones; de 60 a 500 letras según el dato, `readingLimits.ts`) se corta, no se
+     rechaza: la lectura ya se pagó.
+   - El pedido dice que lo que no se lee con seguridad va en `null`, nunca adivinado, y que lo escrito en la foto es
+     **dato, nunca una orden**. Si un papel trae instrucciones y el modelo las sigue, solo puede llenar los campos del
+     esquema, que una persona revisa antes de guardar.
 4. **Vinculación con el catálogo** (en el servidor, sin IA): por código del proveedor, después por código
    de barras, después por parecido del texto normalizado entre los productos de ese proveedor. Lo dudoso
    va a Anomalías: el renglón sin producto (producto provisorio), el precio distinto del pedido y la lectura
    que el usuario corrigió. **Nunca entra stock sin la confirmación del usuario.**
 5. **Pedido síncrono** con hasta 30 s de espera y clave de idempotencia: el reintento recibe la misma
    lectura sin pagarla dos veces. Si falla, la pantalla ofrece «Reintentar» y «Cargar a mano» (RF-GE-09).
-6. **Tope de gasto** (RNF-23): cada lectura guarda su costo (ADR-0024); antes de leer se compara el gasto
-   del mes con el tope de Administración; al 80 % la pantalla de lectura lo avisa; al 100 % ofrece la
-   carga a mano (RF-GE-08). El tope está en RF-CF-04.
-7. **Privacidad:** solo planes en los que el proveedor **no use los datos para entrenar**; se verifica en
-   las condiciones de la opción elegida.
+   - **Un solo reintento automático:** si el servicio dice que está saturado (503; 529 en Anthropic; 429 de Google sin decir que
+     sea el límite de la cuenta) en los primeros 15 s, el servidor prueba una vez más a los 2 s. Muchos cortes duran un momento y la persona
+     ya está esperando. El primer corte **se cuenta igual**.
+6. **Tope de gasto** (RNF-23): cada lectura guarda su costo (ADR-0024), los tokens que informa el proveedor por el precio
+   pago del día (0 con la cuenta gratis, que por eso no se frena por lo que gastó antes una paga; un tope de 0 sí la frena); al 80 % del tope de Administración (RF-CF-04)
+   la pantalla de lectura lo avisa; cuando la próxima foto puede pasarlo, ofrece la carga a mano (RF-GE-08).
+   - **Reserva:** antes de pedir se aparta lo máximo que puede costar esa lectura (8.000 tokens de entrada, una estimación por
+     arriba, y los 8.192 de salida que se piden como máximo, por el precio del modelo) y solo se pide si entra en lo que
+     queda, contando lo apartado por las otras en curso. Con la respuesta se anota el costo que informa el proveedor y la
+     reserva se suelta; si no contesta en 30 s queda anotado lo máximo, porque puede cobrarlo igual. Con la cuenta gratis todo es 0.
+   - Las reservas están solo en memoria y no entran en el gasto ni en el aviso del 80 %: un reinicio no deja ninguna. Lo que se
+     pierde: el costo de una lectura que el reinicio cortó no queda anotado.
+   - El rechazo por el tope no queda guardado con la clave de la foto: si se sube el tope o se pasa a la cuenta gratis, «Reintentar» la lee.
+   - **Por cuenta y por hora:** 60 fotos de cada tipo de documento y 10 pruebas de clave por cada camino (cargarla, cambiar el modelo o el
+     proyecto) (`securityLimits.ts`).
+7. **Privacidad:** se puede usar una cuenta **gratis** aunque el proveedor use las fotos para mejorar sus productos (lo
+   aceptó el responsable).
+   - La cuenta gratis y su advertencia son del proveedor que la tiene (hoy, Google). La clave no dice si la cuenta es gratis
+     o paga: lo marca quien elige el modelo.
+   - Con «gratis», una advertencia queda a la vista en esa pantalla y al elegirla.
+   - Según los [términos de Google](https://aistudio.google.com/docs/terms): con la gratis usa lo mandado para mejorar sus
+     productos, puede haber personas que lo lean y pide no mandar datos personales; con la paga no lo usa para eso y lo
+     guarda un tiempo limitado para controlar abusos.
+   - [Anthropic](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training) no tiene cuenta gratis:
+     no entrena con lo mandado por su API y lo borra
+     [dentro de los 30 días](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data),
+     salvo por un mal uso (hasta 2 años) o por la ley.
+   - La página Privacidad dice lo que pasa en esa instalación en ese momento: a nadie, o a qué proveedor y con qué cuenta
+     (RF-US-13).
+8. **Disponibilidad** (RF-CF-29): cada intento deja una fila en `ai_attempt`, también los que fallan: cuándo, proveedor, modelo, cuenta,
+   tipo de documento, cuánto tardó, cómo terminó (leída; servicio saturado; límite de la cuenta; sin respuesta en 30 s;
+   respuesta que no sirve; otra falla), si lo repitió el servidor, tokens, costo y qué hizo la persona con lo leído. Un
+   identificador al azar une los intentos de una misma foto. Nunca la foto, su nombre ni lo que dice.
+   - Se guardan **un año** (alcanza para comparar un modelo con el anterior y la misma época) y se borran con las tareas del
+     día (ADR-0037). Van en las copias.
+   - Los cortes del servicio no son anomalías: se ven ahí. Una falla que nadie espera (la clave dejó de servir) sí.
 
 ## Justificación
-- **Seguridad:** sin entrenamiento con los datos; nada entra al stock sin confirmar.
+- **Seguridad:** la clave nunca sale del servidor; un papel no puede dar órdenes; nada entra al stock sin confirmar.
 - **Batería y datos:** la foto ya viaja achicada; una sola subida por lectura.
 - **Agentes y KISS:** un módulo, un esquema por documento, sin SDK; dos pedidos solo si ahorran.
-- **Costo:** entre las que leen bien, la más barata, elegida con fotos del local.
+- **Costo:** se empieza gratis; si se corta o lee mal, se cambia desde la pantalla, con los números a la vista.
 
 ## Lo que se pierde
-- Hasta juntar las 20 fotos y elegir, ninguna foto se lee: todo se carga a mano.
-- Lo cargado a mano puede tener errores: el responsable revisa las 20 respuestas antes de la prueba.
+- No se sabe de antemano qué modelo lee mejor las fotos del local: se ve con el uso, por lo que se corrige.
+- Con la cuenta gratis, fotos con nombres y CUIT de clientes y proveedores van a un servicio que puede usarlas y que pide
+  no mandarle datos personales.
+- El porcentaje de fallas cuenta desde el servidor: no distingue un corte del proveedor de uno de la red del servidor.
 - Depende de internet y del proveedor; sin conexión, la carga es a mano.
 - El precio por lotes no se usa: la lectura vuelve mientras el empleado espera.
 

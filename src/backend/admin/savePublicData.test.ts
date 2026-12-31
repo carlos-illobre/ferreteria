@@ -30,7 +30,7 @@ describe("saving «Datos públicos»", () => {
     const data = { contactEmail: "consultas@ejemplo.com" };
     expect(await response.json()).toEqual(data);
     expect(await shown(app)).toEqual(data);
-    expect(await contact(app)).toEqual({ email: "consultas@ejemplo.com" });
+    expect(await contact(app)).toMatchObject({ email: "consultas@ejemplo.com" });
   });
 
   it("ADR-0049 §4 RF-US-13: one emptied stays empty in the database, and Privacidad says to ask at the shop", async () => {
@@ -38,7 +38,7 @@ describe("saving «Datos públicos»", () => {
     await save(app, { contactEmail: "consultas@ejemplo.com" });
     await save(app, { contactEmail: "  " });
     expect(await stored(app)).toEqual([{ id: "contactEmail", value: "" }]);
-    expect(await contact(app)).toEqual({ email: null });
+    expect(await contact(app)).toMatchObject({ email: null });
   });
 
   it.each([

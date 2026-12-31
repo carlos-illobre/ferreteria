@@ -1,6 +1,6 @@
 // The examples for the AI test (RF-GE-10, ADR-0034 §1, ADR-0052 §2): with no provider chosen no photo is read nor
 // paid; it is kept with what was confirmed until each kind has its count, the 20th leaves a notice for whoever holds
-// params.edit, Administración shows them to check, and choosing the provider deletes them all.
+// params.edit and Administración shows them to check.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AdminParts } from "@shared/admin/types";
 import { holdOnly } from "@backend/app/permissionFixtures";
@@ -40,7 +40,7 @@ describe("no provider chosen", () => {
     ]);
     expect(app.files()).toEqual([]);
     expect(app.examples()).toEqual([`${answer.readingId}.webp`]);
-    expect(await monthSpend(app.db, new Date())).toBe("notChosen");
+    expect(await monthSpend({ ...app, clock: () => new Date() })).toBe("notChosen");
   });
 
   it("RF-GE-10: confirming keeps the example with what was confirmed; discarding drops it", async () => {
@@ -151,20 +151,5 @@ describe("the 20 examples", () => {
     expect(await app.db.selectFrom("permission_notice").select("kind").execute()).toEqual([
       { kind: "aiExamples" },
     ]);
-  });
-
-  it("RF-GE-10 ADR-0034 §1: choosing the provider deletes the examples, and their section goes", async () => {
-    noProviderChosen();
-    const app = await testReading();
-    await addKept(app, { deliveryNote: 6, invoice: 6, notebook: 4, receipt: 3 });
-    await app.confirm(await takePhoto(app, "receipt"), answerOf("receipt"));
-    const start = { db: app.db, filesDir: app.filesDir, clock: () => new Date("2026-12-17T15:00:00.000Z") };
-    await onStart(start);
-    expect(await keptKinds(app)).toHaveLength(20);
-    vi.stubEnv("AI_READER", "invented");
-    await onStart(start);
-    expect(await app.db.selectFrom("ai_example").selectAll().execute()).toEqual([]);
-    expect(app.examples()).toEqual([]);
-    expect((await adminOf(app)).aiExamples).toBeUndefined();
   });
 });

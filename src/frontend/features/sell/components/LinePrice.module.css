@@ -28,7 +28,7 @@
   }
   /* «font: inherit» above wins over the weight of .manual and .quiet. */
   .quiet {
-    color: var(--text-2);
+    color: var(--ink);
   }
   .manual {
     color: var(--brand);
@@ -47,9 +47,12 @@
     margin: 0 2px -2px auto;
     font-size: var(--t13);
   }
+  /* Easy to read, and always behind the price: lighter, and in the grey the price does not use. */
   .cost {
     display: block;
-    font-size: var(--t12);
+    font-size: var(--t14);
+    line-height: var(--l18);
+    font-weight: 500;
     margin-top: -2px;
     white-space: nowrap;
   }

@@ -1,11 +1,11 @@
 // CU-06 RF-VE-01 RF-VE-10 RF-US-06 RF-GE-06 ADR-0035
 import type { JSX } from "preact";
-import { CameraView, Tile } from "@modules/ui-kit/client/ui/index";
+import { CameraView } from "@modules/ui-kit/client/ui/index";
 import { CameraBlocked } from "../CameraBlocked/CameraBlocked";
 import type { Camera } from "../CameraSample/useCamera";
 import { phoneConnect } from "../LinkedPhone/phoneConnect";
+import { PhoneWait } from "./PhoneWait";
 import type { ScanVia } from "./scanVia";
-import styles from "./BarcodeScanner.module.css";
 
 export interface ScanSourceProps {
   via: ScanVia;
@@ -14,17 +14,6 @@ export interface ScanSourceProps {
   isLinked: boolean;
   onLinked: () => void;
 }
-
-// With the linked phone the computer waits for what it reads.
-const PhoneWait = ({ isRead }: { isRead: boolean }): JSX.Element => (
-  <div class={`${styles.wait} ${isRead ? styles.isRead : ""}`}>
-    <Tile icon="smartphone" tone="action" iconSize="l" class={styles.tile} />
-    <div class={styles.section}>Escaneá con el celular</div>
-    <span class={styles.quiet}>
-      {isRead ? "El celular leyó el código" : "En el celular se abrió la cámara. Lo que lea aparece acá."}
-    </span>
-  </div>
-);
 
 const OwnCamera = ({ camera, isRead }: Pick<ScanSourceProps, "camera" | "isRead">): JSX.Element =>
   camera.problem ? (
@@ -44,6 +33,13 @@ const OwnCamera = ({ camera, isRead }: Pick<ScanSourceProps, "camera" | "isRead"
 export const ScanSource = (props: ScanSourceProps): JSX.Element => {
   const { via, isLinked, onLinked } = props;
   const Connect = phoneConnect.View;
-  if (via === "connect" && Connect) return <Connect isLinked={isLinked} onLinked={onLinked} />;
-  return via === "phone" ? <PhoneWait isRead={props.isRead} /> : <OwnCamera {...props} />;
+  if (via === "connect" && Connect) return <Connect todo="escaneá" isLinked={isLinked} onLinked={onLinked} />;
+  if (via !== "phone") return <OwnCamera {...props} />;
+  return (
+    <PhoneWait title="Escaneá con el celular" isRead={props.isRead}>
+      {props.isRead
+        ? "El celular leyó el código"
+        : "En el celular se abrió la cámara. Lo que lea aparece acá."}
+    </PhoneWait>
+  );
 };

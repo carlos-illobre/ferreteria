@@ -1,7 +1,9 @@
-// CU-10 RF-VE-05 RF-GE-08
+// CU-10 RF-VE-05 RF-GE-08 RF-GE-19
 import type { JSX } from "preact";
-import { DateField, Field, FilePick, Help, Icon } from "@modules/ui-kit/client/ui/index";
+import { useState } from "preact/hooks";
+import { Button, DateField, Field, FilePick, Help, Icon, useViewport } from "@modules/ui-kit/client/ui/index";
 import { addDays } from "@modules/es-ar/shared/addDays";
+import { LazyDocumentPhoto } from "@domain/PhotoWindow/LazyDocumentPhoto";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { SpendNear } from "@domain/ReceiptUpload/SpendNear";
 import type { Paper } from "../createPaper";
@@ -22,8 +24,50 @@ const PaperHelp = (): JSX.Element => (
   </Help>
 );
 
+interface NotebookPhotoProps {
+  isMain: boolean;
+  onPhoto: (photo: File) => void;
+}
+
+// The phone opens its camera straight away; the computer, the window with its own or the phone's.
+const NotebookPhoto = ({ isMain, onPhoto }: NotebookPhotoProps): JSX.Element => {
+  const [isOpen, setOpen] = useState(false);
+  const look = { variant: isMain ? "primary" : "soft", size: "md" } as const;
+  const label = (
+    <>
+      <Icon name="camera" size="s" />
+      Sacarle una foto al cuaderno
+    </>
+  );
+  if (useViewport().isPhone.value)
+    return (
+      <FilePick accept="image/*" isCamera {...look} onFile={onPhoto}>
+        {label}
+      </FilePick>
+    );
+  const close = (): void => setOpen(false);
+  const use = (photo: File): void => {
+    close();
+    onPhoto(photo);
+  };
+  return (
+    <>
+      <Button {...look} onClick={() => setOpen(true)}>
+        {label}
+      </Button>
+      {isOpen && <LazyDocumentPhoto kind="notebook" note={<SpendNear />} onPhoto={use} onClose={close} />}
+    </>
+  );
+};
+
+export interface PaperTopProps {
+  paper: Paper;
+  // Nothing noted yet: the photo is what to do first, and the main button.
+  isEmpty: boolean;
+}
+
 // The day of the paper sales (up to N days back, RF-VE-05) and the photo of the notebook page.
-export const PaperTop = ({ paper }: { paper: Paper }): JSX.Element => {
+export const PaperTop = ({ paper, isEmpty }: PaperTopProps): JSX.Element => {
   const { data } = useSales();
   return (
     <div class={styles.top}>
@@ -41,16 +85,7 @@ export const PaperTop = ({ paper }: { paper: Paper }): JSX.Element => {
         </Field>
       </div>
       {aiSpend.value !== "over" && (
-        <FilePick
-          accept="image/*"
-          isCamera
-          variant="soft"
-          size="md"
-          onFile={(file) => void readPhoto(paper, data.customers, file)}
-        >
-          <Icon name="camera" size="s" />
-          Sacarle una foto al cuaderno
-        </FilePick>
+        <NotebookPhoto isMain={isEmpty} onPhoto={(photo) => void readPhoto(paper, data.customers, photo)} />
       )}
       <SpendNear class={styles.near} />
       <span class={`${text.quieter} ${styles.note}`}>

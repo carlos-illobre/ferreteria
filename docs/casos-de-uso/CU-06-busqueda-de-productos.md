@@ -21,6 +21,7 @@
   y buscan al terminar; si se corta, vuelve a empezar sola al volver la conexión o al reabrir.
 - **Escaneo desde el celular:** si el usuario tiene una pantalla con buscador abierta en la laptop,
   el código escaneado en el celular llega a esa pantalla.
+- **Foto de un producto:** con la cámara de la laptop o con el celular (RF-GE-19).
 
 ## Agregar a la venta
 Al entrar se abre Vender (RF-US-07). En el Catálogo, cada resultado tiene "Agregar a la venta",

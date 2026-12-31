@@ -7,8 +7,9 @@
 
 ## Flujos
 - **Contar:** busca o escanea el producto (CU-06), ingresa la cantidad con el teclado; el producto
-  queda inventariado. Opcional: ubicación en el local y stock mínimo. Se sugieren primero los productos
+  queda inventariado y sigue en pantalla, con lo guardado, hasta elegir el próximo. Opcional: ubicación en el local y stock mínimo. Se sugieren primero los productos
   más vendidos que todavía no se contaron.
+- **Corregir lo recién guardado:** escribe otra cantidad y guarda de nuevo (RF-IN-04).
 - **Dar de baja:** elige producto, cantidad y motivo (rotura, vencimiento, uso propio u otro,
   escrito a mano).
 - **Ver el avance:** % de lo vendido en los últimos N días que ya está inventariado, cantidad de

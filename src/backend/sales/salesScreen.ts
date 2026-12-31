@@ -34,7 +34,7 @@ export const salesScreen = async (c: Context<AppEnv>): Promise<SalesData> => {
     readParams(db),
     saleCustomers(db),
     lastChange(db),
-    monthSpend(db, now),
+    monthSpend(c.var),
   ]);
   const user = c.var.session.email;
   return {

@@ -399,7 +399,7 @@ Dónde va cada valor (ADR-0049):
 | Qué | Dónde | Cómo se carga |
 | --- | --- | --- |
 | `OWNER_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: deciden quién entra | `env` | Siempre por tu terminal: si se rompen, nadie entra a arreglarlos, y una sesión robada no los puede cambiar |
-| Token de GitHub, claves de IA, acceso a Google Drive | `data/secrets/` (un archivo por secreto, 600) | El token de GitHub, desde «Claves de servicios» ([A7](#6-token-de-github-para-pedir-el-lector-nuevo-a7)): solo de escritura, probado antes de guardar, con confirmación y un aviso a todos los que tienen el permiso. El archivo manda sobre `GITHUB_ISSUES_TOKEN` de `env`, que una instalación vieja puede tener todavía. La clave de IA, igual, cuando haya un proveedor elegido. Drive, al conectar Drive en «Copias de seguridad» |
+| Token de GitHub, claves de IA, acceso a Google Drive | `data/secrets/` (un archivo por secreto, 600) | El token de GitHub, desde «Claves de servicios» ([A7](#6-token-de-github-para-pedir-el-lector-nuevo-a7)): solo de escritura, probado antes de guardar, con confirmación y un aviso a todos los que tienen el permiso. El archivo manda sobre `GITHUB_ISSUES_TOKEN` de `env`, que una instalación vieja puede tener todavía. Las claves de la lectura de fotos (Google, Anthropic), igual, solo desde esa pantalla (ADR-0034 §1); el servidor tiene que poder salir a `generativelanguage.googleapis.com` o `api.anthropic.com` (443). Drive, al conectar Drive en «Copias de seguridad» |
 | `CONTACT_EMAIL`, `GITHUB_ISSUES_REPO`: datos públicos | Ajustes de la base | `CONTACT_EMAIL`, desde Administración → «Parámetros» → «Datos públicos», con el permiso «Parámetros». `GITHUB_ISSUES_REPO`, desde «Claves de servicios», junto al token ([A7](#6-token-de-github-para-pedir-el-lector-nuevo-a7)), con el permiso de esa pantalla y probado con el token. El de `env` es solo el valor inicial: al arrancar se copia si la base no lo tiene; después, cambiarlo en `env` no hace nada |
 | Tema de ntfy, secretos de GitHub Actions, HTTPS y Caddy | Fuera de la aplicación | Por tu terminal o en GitHub |
 
@@ -408,6 +408,7 @@ Dónde va cada valor (ADR-0049):
 | Tema de ntfy (`ntfy-topic`; en GitHub, `DEPLOY_NTFY_TOPIC`) | Hacer que el servidor vuelva a desplegar la imagen de `main`, como mucho una vez por minuto, nunca elegir otra | Bajo. Si se filtró, [cambiarlo](#cambiar-el-tema) |
 | Secreto de Google (`GOOGLE_CLIENT_SECRET`) | Hacerse pasar por Ferrebress ante Google | Alto: en ese cliente → *Add secret*, cargar el nuevo y borrar el viejo |
 | Token de GitHub (`data/secrets/github-issues-token`, o `GITHUB_ISSUES_TOKEN` en una instalación vieja) | Leer y escribir *issues* del repositorio | Alto: en GitHub, *Revoke*, generar otro y «Reemplazar» en «Claves de servicios» |
+| Claves de la lectura de fotos (`data/secrets/photo-gemini-key`, `photo-claude-key`) | Usar esa IA a cuenta del negocio | Medio (alto con una cuenta paga): en la página de claves del proveedor, borrarla, crear otra y «Reemplazar» en «Claves de servicios» |
 
 ## Si la instalación la hace un agente
 

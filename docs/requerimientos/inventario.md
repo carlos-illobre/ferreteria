@@ -6,6 +6,10 @@
 - **RF-IN-03** `[SI]` El inventario se valoriza a **costo de reposición actual** (último costo conocido).
 - **RF-IN-04** `[SI]` Conteo: se busca o se escanea el producto y se ingresa la cantidad con el
   teclado. Está **siempre disponible**: es el medio para corregir errores (*excepción permanente a la carga manual*).
+  `[SI]` Al guardar, el producto sigue en pantalla con lo guardado, para comprobarlo y corregirlo ahí mismo.
+  `[OK]` Corregir es contar de nuevo. Si el conteo anterior todavía no salió (espera su «Deshacer», o falló), el nuevo lo reemplaza:
+  se manda uno solo, se compara con el stock de antes de los dos, y «Deshacer» vuelve a ese. Si ya salió, quedan los dos como
+  movimientos y rige RF-IN-05. «Contados hoy» muestra cada producto una vez, con su último conteo.
 - **RF-IN-05** `[OK]` Si al contar un producto inventariado la cantidad difiere, se corrige y se genera una anomalía.
 - **RF-IN-06** `[OK]` Ubicación del producto en el local: texto libre opcional.
 - **RF-IN-07** `[OK]` Stock mínimo opcional por producto; los que están por debajo aparecen sugeridos al armar pedidos.
@@ -17,9 +21,9 @@
   inventariados y el valor de su stock. (El total real de productos no se puede conocer.)
 - **RF-IN-11** `[OK]` Cada producto se muestra con su **foto** en todas las pantallas donde aparece
   (catálogo, venta, conteo, pedidos, recepción, ficha). La foto sale de la lista si la trae (RF-LP-11);
-  si no la trae, tocando la miniatura se abre la cámara para sacarla (en la laptop también se puede
-  elegir un archivo). Sacar una foto nueva reemplaza la anterior. Un producto sin foto muestra una
+  si no la trae, tocando la miniatura se abre la cámara para sacarla. Sacar una foto nueva reemplaza la anterior. Un producto sin foto muestra una
   cámara que invita a sacarla.
+  Cómo se saca, con la cámara de la laptop o con el celular: RF-GE-19.
   `[SI]` La foto **se borra** desde la ventana «La foto», con el mismo permiso que para sacarla. Pregunta antes, y
   después ofrece «Deshacer»: el producto vuelve a la cámara que invita a sacarla en todas las pantallas y dispositivos, y el archivo se
   va del servidor.

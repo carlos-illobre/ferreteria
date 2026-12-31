@@ -1,17 +1,17 @@
 // POST /api/sales/readNotebook (CU-10, CU-18, RF-VE-05; ADR-0034): the photo of a notebook page of paper sales,
 // read. Each line is linked to the one product of the catalog that has every word read (none or several: the
-// seller picks it) and to the customer it names (without case nor accents, one name inside the other). The
+// seller picks it) and to the only customer it names (onlyNamed). The
 // page's day is kept only within the days back of Administración. Not read (no provider chosen, RF-GE-10): without
 // a document.
 import type { Context } from "hono";
 import type { Kysely } from "kysely";
 import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
-import { isNamed } from "@backend/app/isNamed";
+import { onlyNamed } from "@backend/app/onlyNamed";
 import { readParams } from "@backend/app/readParams";
 import type { Database } from "@backend/db/schema";
 import { readPhoto } from "@backend/reading/readPhoto";
-import { foldSearchText } from "@shared/catalog/foldSearchText";
+import { searchWords } from "@shared/catalog/searchWords";
 import { addDays } from "@modules/es-ar/shared/addDays";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { NotebookReading } from "@shared/sales/notebookReadingSchema";
@@ -22,9 +22,7 @@ type Db = Kysely<Database>;
 type ReadLine = NotebookReading["lines"][number];
 
 const productOf = async (db: Db, read: string | null): Promise<{ id: string; name: string } | null> => {
-  const words = foldSearchText(read ?? "")
-    .split(/\s+/)
-    .filter(Boolean);
+  const words = searchWords(read ?? "");
   if (!words.length) return null;
   const found = await words
     .reduce((query, word) => query.where("search_text", "like", `%${word}%`), db.selectFrom("product"))
@@ -41,8 +39,8 @@ const productOf = async (db: Db, read: string | null): Promise<{ id: string; nam
 const quantityText = (quantity: number | null): string =>
   quantity === null ? "" : String(quantity).replace(".", ",");
 
-const customerIdOf = (read: string | null, customers: { id: string; name: string }[]): string | null =>
-  customers.find(({ name }) => isNamed(read ?? "", name))?.id ?? null;
+const customerIdOf = ({ customer }: ReadLine, customers: { id: string; name: string }[]): string | null =>
+  onlyNamed(customer, customers)?.id ?? null;
 
 const lineOf = async (
   db: Db,
@@ -55,7 +53,10 @@ const lineOf = async (
     : { productId: null, product: line.product ?? "" };
   return {
     ...{ written: line.written, ...linked, quantity: quantityText(line.quantity), price: line.price },
-    ...{ paymentMethod: line.paymentMethod ?? "cash", customerId: customerIdOf(line.customer, customers) },
+    ...{
+      paymentMethod: line.paymentMethod ?? "cash",
+      customerId: customerIdOf(line, customers),
+    },
   };
 };
 

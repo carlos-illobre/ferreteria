@@ -41,7 +41,7 @@ export default defineConfig({
         // RF-US-18 RF-US-29: which roles one may give or take, and what it asks.
         "src/frontend/domain/RoleGiving/**/*.ts",
         // RF-VE-14: what the finder shows first.
-        "src/frontend/domain/ProductFinder/{searchProducts,matchQuality,typedWord,searchTextOf,markedParts}.ts",
+        "src/frontend/domain/ProductFinder/{searchProducts,typedProducts,matchQuality,typedWord,searchTextOf,markedParts}.ts",
         // RNF-29 (S6 UI-2, UI-4): what the tab keeps for a person, only for that person.
         "src/frontend/domain/KeptForPerson/**/*.ts",
         // ADR-0029 §1: the copy of the catalog on the device.

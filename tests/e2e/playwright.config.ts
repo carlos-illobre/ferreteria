@@ -139,12 +139,19 @@ export default defineConfig({
   webServer: [
     { ...server, command: "pnpm exec vite build && node tests/e2e/server.mjs" },
     // RF-CF-21: the same build and data as preproduction's installation (its own database), on the next port; only
-    // preproduction.spec.ts opens it. The tests start once both are up, after the build.
+    // preproduction.spec.ts opens it.
+    // And aiModel.spec.ts: there the photos are read by the model it chooses, never by the invented reader. The tests
+    // start once both are up, after the build.
     {
       ...server,
       command: "node tests/e2e/server.mjs",
       url: `http://localhost:${e2ePreproductionPort}/api/health`,
-      env: { ...server.env, E2E_PORT: String(e2ePreproductionPort), BACKUP_ENVIRONMENT: "preproduccion" },
+      env: {
+        ...server.env,
+        E2E_PORT: String(e2ePreproductionPort),
+        BACKUP_ENVIRONMENT: "preproduccion",
+        AI_READER: "",
+      },
     },
   ],
 });

@@ -35,12 +35,30 @@ describe("events and permissions", () => {
     const test = await testApp();
     const computer = await openChannel(test);
     expect(await computer.next()).toBe(presence);
-    await events.send(test.userId, "deliveryPhoto", { photo: "UklGRg==" });
-    expect(await computer.next()).toBe(eventText("deliveryPhoto", { photo: "UklGRg==" }));
+    await events.send(test.userId, "phonePhoto", { id: "ask", purpose: "deliveryNote", photo: "UklGRg==" });
+    expect(await computer.next()).toBe(
+      eventText("phonePhoto", { id: "ask", purpose: "deliveryNote", photo: "UklGRg==" }),
+    );
     await holdOnly(test, ["sell.charge"]);
-    await events.send(test.userId, "deliveryPhoto", { photo: "UklGRg==" });
+    await events.send(test.userId, "phonePhoto", { id: "ask", purpose: "deliveryNote", photo: "UklGRg==" });
     await tellPresence(test.userId);
     expect(await computer.next()).toBe(presence);
+    await computer.close();
+  });
+
+  it("RF-GE-19 RF-US-22: each photo reaches only whoever may use the screen it is for", async () => {
+    const test = await testApp();
+    const computer = await openChannel(test);
+    expect(await computer.next()).toBe(presence);
+    await holdOnly(test, ["sales.paper"]);
+    const others = ["product", "deliveryNote", "invoice", "receipt"] as const;
+    for (const purpose of others) {
+      await events.send(test.userId, "photoAsk", { id: "ask", purpose, isOpen: true, productName: null });
+      await events.send(test.userId, "phonePhoto", { id: "ask", purpose, photo: "UklGRg==" });
+    }
+    const own = { id: "ask", purpose: "notebook", photo: "UklGRg==" } as const;
+    await events.send(test.userId, "phonePhoto", own);
+    expect(await computer.next()).toBe(eventText("phonePhoto", own));
     await computer.close();
   });
 

@@ -74,6 +74,10 @@ describe("a sale that arrives later", () => {
     ],
   ])("RF-SC-15: %j is not today's: what was charged, and an anomaly", async (change, data) => {
     const { app, device } = await setUp();
+    await app.db
+      .insertInto("param")
+      .values({ id: "pay4", value_e4: 100_000, updated_at: "2026-12-16T12:00:00.000Z" })
+      .execute();
     await sendSale(device, { paymentMethod: "credit", ...change });
     expect(await sold(app)).toMatchObject([{ total_cents: data.charged * 100 }]);
     const surcharges = { surcharge: change.surcharge, surchargeToday: 10 };

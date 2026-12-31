@@ -1,6 +1,7 @@
 // CU-24 (RF-TE-20 to RF-TE-28), with a browser's own keys and the real server: a whole sale without the mouse; a key
 // changed on a computer and used on another; the person's keys without connection.
 import { type Browser, expect, type Locator, type Page, test } from "@playwright/test";
+import { apiVersion } from "../../src/shared/api-version";
 import { e2eConfirmedToken, e2eToken } from "./e2eSession";
 import { signedIn } from "./signedIn";
 import { chargeWindow } from "./confirmCharge";
@@ -106,7 +107,7 @@ test.afterEach(async ({ page }) => {
     data: { choices: [] },
     headers: {
       "Idempotency-Key": crypto.randomUUID(),
-      "X-Api-Version": "1",
+      "X-Api-Version": String(apiVersion),
       Origin: String(test.info().project.use.baseURL),
     },
   });
