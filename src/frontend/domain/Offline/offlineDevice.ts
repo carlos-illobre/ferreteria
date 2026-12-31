@@ -74,9 +74,11 @@ const forget = async (): Promise<void> => {
   leavings += 1;
   sessionValue.write(offlineKeyValue, null);
   isReady.value = false;
-  await inTurn(({ keeper, seen }) => {
+  await inTurn(async ({ keeper, seen }) => {
     seen.forget();
-    return keeper.forget();
+    await keeper.forget();
+    // Without the key only how many wait is known, and Ingreso says it (RF-SC-34), also if it had asked before this.
+    void seen.refresh();
   });
 };
 
