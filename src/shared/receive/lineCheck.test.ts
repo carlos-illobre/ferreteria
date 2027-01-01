@@ -41,6 +41,18 @@ describe("lineCheck", () => {
       check: "diff",
     },
     {
+      name: "RF-CO-09: the order's price before its discounts is no difference",
+      each: line({ price: 120.01, orderPriceBefore: 120 }),
+      openOrder: order,
+      check: "ok",
+    },
+    {
+      name: "RF-CO-09: near that one it is",
+      each: line({ price: 121, orderPriceBefore: 120 }),
+      openOrder: order,
+      check: "diff",
+    },
+    {
       name: "RF-CO-07: without an order there is nothing to differ",
       each: noOrder,
       openOrder: null,

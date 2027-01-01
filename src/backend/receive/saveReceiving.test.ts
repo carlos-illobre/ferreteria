@@ -84,7 +84,7 @@ describe("POST /api/receive/save", () => {
         productId: receiveIds.tape,
         supplier: "Proveedor de prueba",
         orderCode: "P-0038",
-        orderPrice: 1080,
+        orderPrice: 1089,
       },
       ...{ invoiceNumber: "A 0001-00005678", invoicePrice: 1200 },
     });

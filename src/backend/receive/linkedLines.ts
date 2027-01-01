@@ -19,7 +19,7 @@ const orderFacts = (awaited: AwaitedLine[] | null, productId: string | null) => 
   if (awaited === null) return { orderedQuantity: null, orderPrice: null };
   const line = awaited.find((each) => each.productId === productId);
   return line
-    ? { orderedQuantity: line.awaited, orderPrice: line.price }
+    ? { orderedQuantity: line.awaited, orderPrice: line.price, orderPriceBefore: line.priceBefore }
     : { orderedQuantity: 0, orderPrice: null };
 };
 

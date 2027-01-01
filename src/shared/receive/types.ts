@@ -33,6 +33,8 @@ export interface ReceivedLine {
   // In the open order: its quantity (0: not ordered) and its price; null without an order.
   orderedQuantity: number | null;
   orderPrice: number | null;
+  // That price before the order's discounts; absent without one.
+  orderPriceBefore?: number;
 }
 
 // What the photo of the delivery note said (CU-13 step 2).

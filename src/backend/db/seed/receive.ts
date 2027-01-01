@@ -32,7 +32,7 @@ const products = [
     code: "1002",
     name: "Cinta aisladora 20 m negra",
     pack: 10,
-    priceE4: 12_000_000,
+    priceE4: 12_100_000,
     ordered: 10,
   },
 ];
@@ -53,7 +53,7 @@ const orderRow = (now: string, today: string) => ({
   ...{
     received_day: null,
     cancelled_day: null,
-    sent_total_cents: 2_430_000,
+    sent_total_cents: 2_439_000,
     sent_line_count: products.length,
   },
 });
