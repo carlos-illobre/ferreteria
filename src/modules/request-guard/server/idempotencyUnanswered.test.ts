@@ -15,7 +15,14 @@ const now = new Date("2026-12-16T15:00:00.000Z");
 const processOn = (db: Kysely<IdempotencyTables>): { app: Hono<RequestGuardEnv>; end: () => void } => {
   const ends: (() => void)[] = [];
   const app = testHost()
-    .use(createIdempotency({ dbOf: () => db, userIdOf: () => "u1", nowOf: () => now }))
+    .use(
+      createIdempotency({
+        dbOf: () => db,
+        userIdOf: () => "u1",
+        nowOf: () => now,
+        saysUnanswered: ["POST /read"],
+      }),
+    )
     .post("/read", async (c) => {
       await new Promise<void>((resolve) => void ends.push(resolve));
       return c.json({ read: true });
@@ -41,6 +48,18 @@ it("ADR-0054 §8: while it runs, its retry waits; once its process died, it hear
   first.end();
   expect((await reading).status).toBe(200);
   expect((await post(next.app, "/read", "k1")).status).toBe(200);
+});
+
+it("ADR-0054 §8: of an action not named it says what an old page knows: nobody can tell whether it was done", async () => {
+  const db = await guardTestDb();
+  const left = { user_id: "u1", key: "k1", request: "POST /charge", status: null, body: null };
+  await db
+    .insertInto("idempotency")
+    .values({ ...left, created_at: now.toISOString() })
+    .execute();
+  const { app } = processOn(db);
+  app.post("/charge", (c) => c.json({ sold: true }));
+  expect(await codeOf(await post(app, "/charge", "k1"))).toEqual([409, "idempotency_in_progress"]);
 });
 
 it("ADR-0054 §8: freed at start, only the ones named and without an answer", async () => {

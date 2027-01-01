@@ -6,6 +6,7 @@
 // securityLimits with the kinds of file and only with a session (ADR-0043 §5), and the Idempotency-Key per user,
 // freed by a refusal that asks to confirm who acts (ADR-0028 §6, RF-US-29) or that passes by itself (repeatable). Every answered failure goes to Anomalías:
 // a 500 as an unexpected error and, of a refusal, what no screen causes, as a suspicious request (ADR-0052 §4 and §6).
+import { readerRoutes } from "@backend/reading/readerRoutes";
 import { AccessError } from "@modules/access/server/accessError";
 import { AnomalyError } from "@modules/anomalies/server/anomalyError";
 import { BpmnError } from "@modules/bpmn/server/bpmnError";
@@ -79,6 +80,8 @@ export const idempotency = createIdempotency<AppEnv>({
   freesKey: (error) =>
     (error instanceof AccessError && error.refusal.code === "confirm_needed") ||
     (error instanceof ApiError && repeatable.has(error.code)),
+  // ADR-0034 §5: a photo is read again with no harm.
+  saysUnanswered: Object.values(readerRoutes),
   limits: {
     keyMax: securityLimits.idempotencyKeyLength,
     keysPerUser: securityLimits.idempotencyKeysPerUser,

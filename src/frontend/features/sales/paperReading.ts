@@ -30,7 +30,7 @@ const keepOne = (paper: Paper): void => {
 const start = (paper: Paper, photo: Blob | undefined): number => {
   if (photo) {
     paper.file.value = photo;
-    // The page read before is of the sheet now; while it is said to be cut, this is another photo of the same one.
+    // The page read before is of the sheet now; while it is said to be cut, this may be another photo of the same one (paperSeen).
     if (paper.photo.value !== "cut") paper.seen.value = [];
   }
   paper.sales.value = paper.sales.value.filter((sale) => !isBlank(sale));
@@ -109,7 +109,7 @@ export const readPhoto = async (paper: Paper, customers: Customer[], photo?: Blo
   const turn = start(paper, photo);
   const file = paper.file.value as Blob;
   const day = paper.date.value;
-  const onSheet = pageOnSheet(paper, customers);
+  const onSheet = pageOnSheet(paper, customers, !photo);
   const cut = (isStopped: boolean): void => {
     onSheet.cut();
     const isSome = isStopped || seenOnSheet(paper).length > 0;

@@ -155,6 +155,8 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
    - **Leída de nuevo,** cada renglón busca el que era (`paperTwins.ts`): seguro, con el mismo texto a no más de dos lugares, o en el
      mismo lugar con los mismos números e importes y a lo sumo una letra distinta por palabra. Solo entonces se esconde uno que la
      persona corrigió o quitó: esconder de más pierde una venta; mostrar de más se ve.
+   - **Otra foto después de un corte** es de la misma hoja si están al menos la mitad de los renglones; si no, es de otra: suma, sin
+     sacar nada, y lo que se parece dice «Puede estar repetida».
    - **Para otra pantalla:** la ruta pasa a `readPhoto(c, tipo, { whileLooking, shown })` lo que conviene preparar mientras la IA mira y cómo
      se ve cada elemento; la pantalla, a `readPhoto(ruta, foto, onStage)`, quien recibe las etapas. Hoy lo usa el cuaderno (RF-VE-05).
    - El avance de la subida es real (bytes que salieron); de la lectura no se inventa ningún porcentaje: se dice cuántos van.

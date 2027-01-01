@@ -6,14 +6,14 @@
 // SHA-256): the same key on another action, or on the same one with other data, is refused (422), never answered with
 // another action's answer (S6 SRV-5). A JSON body is read first; a file, as the action reads it (raiseBodyLimit
 // first), and a retry of a file is read up to the size of the first one. One left without an answer by a process that
-// died is refused apart (releaseUnanswered). Runs after the host's session check: it needs who asks.
+// died is refused apart where the host asks for it (saysUnanswered, releaseUnanswered). Runs after the host's session check: it needs who asks.
 import type { Context, Env, MiddlewareHandler } from "hono";
 import { createMiddleware } from "hono/factory";
 import type { Kysely } from "kysely";
 import { guardCodes, idempotencyKeyHeader } from "../shared/protocol";
 import { ApiError } from "./apiError";
-import { raiseBodyLimit, type RequestGuardEnv } from "./bodyLimit";
 import { isRead } from "./isRead";
+import { addressOf, bodyPrint, firstPrint, retryPrint } from "./requestPrint";
 import type { IdempotencyTables } from "./tables";
 import { trimAnswers } from "./trimAnswers";
 
@@ -33,6 +33,9 @@ export interface IdempotencyOptions<E extends Env> {
   userIdOf: (c: Context<E>) => string;
   nowOf: (c: Context<E>) => Date;
   freesKey?: (error: Error) => boolean;
+  // The actions («POST /api/x/read») whose retry hears that the first try died (idempotency_unanswered). Of the others it hears what
+  // every client knows, that it is not known whether it was done: a page that does not know the code would take it as refused.
+  saysUnanswered?: readonly string[];
   keptMs?: number;
   // The instant before which an answer may be forgotten (null: none yet), for a host that does not trust its clock: gone
   // ahead, it would forget one whose retry is still to come, and the action would run twice. keptMs before now, unless said.
@@ -62,53 +65,13 @@ const reserve = async (claim: Claim, now: Date, before: Date | null): Promise<bo
 const reused = (): ApiError =>
   new ApiError(422, guardCodes.idempotencyKeyReused, "This key was used for another action.");
 
-// What the request is: method and address, then its body's size and SHA-256 («unread» when the action never read it).
-const addressOf = (c: Context): string => {
-  const { pathname, search } = new URL(c.req.url);
-  return `${c.req.method} ${pathname}${search}`;
-};
-
-const fingerprint = async (body: ArrayBuffer): Promise<string> => {
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", body));
-  return `${body.byteLength} ${Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
-};
-
-const bodyPrint = async (c: Context): Promise<string> => {
-  try {
-    return await fingerprint(await c.req.arrayBuffer());
-  } catch {
-    return "unread";
-  }
-};
-
-// Read before the routes: the request gets its body back, as a new stream, so a route with a body cap of its own
-// (hono/body-limit) still reads it, and its cap still counts it. The host's cap ran before this, so what is read here
-// is never more than it allows.
-const readAgainPrint = async (c: Context): Promise<string> => {
-  const body = await c.req.arrayBuffer();
-  c.req.raw = new Request(c.req.raw, { body });
-  return fingerprint(body);
-};
-
-const isJson = (c: Context): boolean =>
-  c.req.raw.body === null || String(c.req.header("Content-Type")).startsWith("application/json");
-
-// A retry of a file is read only up to the size the first one had: a larger body is another request.
-const retryPrint = async (c: Context, saved: string, address: string): Promise<string> => {
-  const bytes = Number(saved.slice(address.length + 1).split(" ")[0]);
-  // The host's context carries the body limit (RequestGuardEnv): bodyLimit set it before.
-  if (!isJson(c) && Number.isSafeInteger(bytes))
-    raiseBodyLimit(c as unknown as Context<RequestGuardEnv>, bytes);
-  return `${address} ${await bodyPrint(c)}`;
-};
-
 const idOf = ({ userId, key }: Claim): string => `${userId} ${key}`;
-const unanswered = (isRunning: boolean): ApiError =>
-  isRunning
+const unanswered = (isWaiting: boolean): ApiError =>
+  isWaiting
     ? new ApiError(409, guardCodes.idempotencyInProgress, "The first try is still running.")
     : new ApiError(409, guardCodes.idempotencyUnanswered, "The first try ended without an answer.");
 
-const replay = async (c: Context, claim: Claim, running: Set<string>): Promise<Response> => {
+const replay = async (c: Context, claim: Claim, isWaiting: boolean): Promise<Response> => {
   const { db, userId, key, request } = claim;
   const saved = await db
     .selectFrom("idempotency")
@@ -118,7 +81,7 @@ const replay = async (c: Context, claim: Claim, running: Set<string>): Promise<R
     .executeTakeFirstOrThrow();
   const stored = String(saved.request);
   if (!stored.startsWith(`${request} `) && stored !== request) throw reused();
-  if (saved.status === null) throw unanswered(running.has(idOf(claim)));
+  if (saved.status === null) throw unanswered(isWaiting);
   if (stored !== (await retryPrint(c, stored, request))) throw reused();
   return new Response(saved.body, { status: saved.status, headers: { "Content-Type": "application/json" } });
 };
@@ -153,10 +116,6 @@ const keyOf = (c: Context, { keyMax }: IdempotencyLimits): string => {
   return key;
 };
 
-// A JSON body is known before the action runs; a file, only once the action read it (null until then).
-const firstPrint = async (c: Context, address: string): Promise<string | null> =>
-  isJson(c) ? `${address} ${await readAgainPrint(c)}` : null;
-
 // A server failure, or a refusal the host says will be repeated as it is, must let the action run again.
 const freesAfter = (c: Context, freesKey: (error: Error) => boolean): boolean =>
   c.res.status >= 500 || (c.error !== undefined && freesKey(c.error));
@@ -166,12 +125,16 @@ export const createIdempotency = <E extends Env>({
   userIdOf,
   nowOf,
   freesKey = () => false,
+  saysUnanswered,
   keptMs = defaultKeptMs,
   forgetBefore = async (c) => new Date(nowOf(c).getTime() - keptMs),
   limits = defaultIdempotencyLimits,
 }: IdempotencyOptions<E>): MiddlewareHandler<E> => {
   // The ones this process is doing.
   const running = new Set<string>();
+  const said = new Set(saysUnanswered);
+  const isWaiting = (claim: Claim, address: string): boolean =>
+    running.has(idOf(claim)) || !said.has(address);
   return createMiddleware<E>(async (c, next) => {
     if (isRead(c.req.method)) return next();
     const key = keyOf(c, limits);
@@ -180,7 +143,7 @@ export const createIdempotency = <E extends Env>({
     const claim = { db: dbOf(c), userId: userIdOf(c), key, request: first ?? address };
     const now = nowOf(c);
     if (!(await reserve(claim, now, await forgetBefore(c))))
-      return replay(c, { ...claim, request: address }, running);
+      return replay(c, { ...claim, request: address }, isWaiting(claim, address));
     running.add(idOf(claim));
     try {
       await trimAnswers(claim, now, limits.keysPerUser);

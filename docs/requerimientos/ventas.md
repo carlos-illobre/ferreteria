@@ -31,6 +31,7 @@
   - **«Reintentar», u otra foto,** lee de nuevo la misma hoja y reemplaza lo leído. Lo que la persona corrigió queda como lo dejó, lo que
     quitó no vuelve, y si se corta otra vez no queda menos que antes. Una venta es la misma por su lugar en la hoja y por lo que dice,
     aunque cambie una letra; ante la duda quedan las dos, y la nueva dice «Puede estar repetida».
+  - Si en la otra foto no están esas ventas, es de otra hoja: suma, y lo leído antes queda.
   - **«Dejar lo leído»** cierra el aviso: desde ahí, otra foto es de otra hoja y suma.
 
   Cerrar la ventana descarta la lectura (RF-GE-07).

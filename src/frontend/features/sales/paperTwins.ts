@@ -17,12 +17,15 @@ interface Said {
 
 const kept = new WeakMap<NotebookLine, Said>();
 
-// Without what two readings of one line write each in its way: case, accents, dots, spaces.
+// Without what two readings of one line write each in its way: case, accents, spaces, the dot of the thousands («3.500»). Not the
+// decimals: 2,5 mm is another cable than 25 mm.
 const saidOf = (line: NotebookLine): Said => {
-  const text = foldSearchText(line.written).replace(/(?<=\d)[.,](?=\d)/g, "");
+  const text = foldSearchText(line.written)
+    .replace(/(?<=\d)[.,](?=\d{3}(?!\d))/g, "")
+    .replace(/(?<=\d),(?=\d)/g, ".");
   const said = kept.get(line) ?? {
     words: Array.from(text.matchAll(/\p{L}+/gu), String),
-    numbers: Array.from(text.matchAll(/\p{N}+/gu), String).join(" "),
+    numbers: Array.from(text.matchAll(/\p{N}+(?:\.\p{N}+)*/gu), String).join(" "),
   };
   kept.set(line, said);
   return said;
@@ -83,6 +86,16 @@ const hasHalfTheWords = (one: NotebookLine, other: NotebookLine): boolean => {
   const shared = a.filter((word) => b.some((each) => isSlip(word, each))).length;
   return shared > 0 && shared * 2 >= Math.max(a.length, b.length);
 };
+
+// Whether another photo is of the same page: half of its lines, or of the ones read before, are there. If not, it is of another one.
+export const isSamePage = (
+  before: readonly PlacedLine[],
+  twins: readonly (PlacedLine | undefined)[],
+): boolean => twins.filter(Boolean).length * 2 >= Math.min(before.length, twins.length);
+
+// Of a page that seems another: by what it says, not by its place.
+export const isLikeOne = (line: NotebookLine, before: readonly PlacedLine[]): boolean =>
+  before.some((one) => isSameLine(one.line, line) || isSlightlyOff(one.line, line));
 
 // Whether a line with no sure twin may still be one of the ones left: the same place, or the same words or amounts near it.
 export const mayBeRepeated = ({ line, at }: PlacedLine, left: readonly PlacedLine[]): boolean =>

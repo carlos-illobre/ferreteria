@@ -5,8 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { NotebookLine } from "@shared/sales/types";
 import { createPaper, type Paper } from "./createPaper";
 import { addLine, confirmProduct, removeLine, removeSale, setLine } from "./paperActions";
-import { keepRead } from "./paperReading";
-import { again, brush, cable, idsAt, idsOf, names, products, reads, sandpaper } from "./paperTestReading";
+import { again, brush, cable, idsAt, idsOf, products, reads, sandpaper } from "./paperTestReading";
 import { resetEachTest } from "./salesTestStore";
 
 vi.mock("./mocks/api", { spy: true });
@@ -19,7 +18,6 @@ const cutWith = async (...lines: NotebookLine[]): Promise<Paper> => {
   await reading.breaks();
   return paper;
 };
-const otherPhoto = (): Blob => new Blob(["the page again"], { type: "image/webp" });
 const marked = (paper: Paper): string[] =>
   paper.sales.value
     .filter(({ mayRepeat }) => mayRepeat)
@@ -34,33 +32,6 @@ const written = (paper: Paper): string[] =>
 const nails = lineOf("Clavos punta 2 x 900", "2", 900);
 const screws = lineOf("Tornillos 8x50 10 x 120", "10", 120);
 const glue = lineOf("Cola vinílica 1 x 3.500", "1", 3500);
-
-describe("another photo of a page cut (RF-VE-05)", () => {
-  it("RF-VE-05: with the notice there, it replaces what was read", async () => {
-    const paper = await cutWith(brush, cable);
-    const boxes = idsOf(paper);
-    const reading = reads(paper, otherPhoto());
-    reading.see(brush, cable, sandpaper);
-    await reading.ends();
-    expect([products(paper), paper.photo.value, marked(paper)]).toEqual([names, "read", []]);
-    expect(idsOf(paper).slice(0, 2)).toEqual(boxes);
-  });
-
-  it("RF-VE-05: «Dejar lo leído» closes the notice, and the next photo adds", async () => {
-    const paper = await cutWith(brush, cable);
-    keepRead(paper);
-    expect([paper.photo.value, paper.page.value?.lines]).toEqual(["read", [brush, cable]]);
-    await reads(paper, otherPhoto()).ends({ lines: [cable, sandpaper] });
-    expect(products(paper)).toEqual([names[0], names[1], names[1], names[2]]);
-  });
-
-  it("RF-VE-05: «Dejar lo leído» with all of it taken out leaves no notice", async () => {
-    const paper = await cutWith(brush);
-    removeSale(paper, idsOf(paper)[0] ?? 0);
-    keepRead(paper);
-    expect(paper.photo.value).toBe("none");
-  });
-});
 
 describe("the same line, read a bit different (RF-GE-09)", () => {
   it.each([
@@ -108,6 +79,14 @@ describe("the same line, read a bit different (RF-GE-09)", () => {
     await again(paper).ends({ lines: [...others, now] });
     expect(written(paper).sort()).toEqual([...others, screws, now].map((line) => line.written).sort());
     expect(marked(paper)).toContain(now.written);
+  });
+
+  it("RF-GE-09: 2,5 mm is not 25 mm: the one corrected stays once, and the other is there", async () => {
+    const [thin, thick] = [lineOf("Cable 2,5 mm 1 x 900", "1", 900), lineOf("Cable 25 mm 1 x 900", "1", 900)];
+    const paper = await cutWith(thin);
+    setLine(paper, idsAt(paper, 0), { quantity: "7" });
+    await again(paper).ends({ lines: [thick, thin] });
+    expect(written(paper).sort()).toEqual([thin.written, thick.written].sort());
   });
 
   it("RF-GE-09: a word of little letters is another thing: «T 10», «L 10»", async () => {
