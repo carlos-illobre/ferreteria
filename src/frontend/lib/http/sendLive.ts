@@ -9,6 +9,8 @@ export interface Live {
   // Of a body with a known size: as many times as the browser says.
   onSent: (sent: number, total: number) => void;
   onTold: (told: unknown) => void;
+  // With nothing going out nor coming in for so long, the answer is not coming: as if the network had fallen.
+  silenceMs: number;
 }
 
 const headersOf = (asked: XMLHttpRequest): Headers => {
@@ -37,21 +39,46 @@ const eventReader = (onEvent: (event: LiveEvent) => void): ((text: string) => vo
   };
 };
 
+// Gives the request up once it is silent for too long; each sign starts the count again.
+const watchSilence = (asked: XMLHttpRequest, silenceMs: number, onSilence: () => void) => {
+  let count: ReturnType<typeof setTimeout> | undefined;
+  const stop = (): void => clearTimeout(count);
+  const sign = (): void => {
+    stop();
+    count = setTimeout(() => {
+      onSilence();
+      asked.abort();
+    }, silenceMs);
+  };
+  sign();
+  return { sign, stop };
+};
+
+const open = (path: string, { method = "GET", headers }: RequestInit): XMLHttpRequest => {
+  const asked = new XMLHttpRequest();
+  asked.open(method, path);
+  new Headers(headers).forEach((value, name) => asked.setRequestHeader(name, value));
+  asked.setRequestHeader("Accept", liveType);
+  return asked;
+};
+
 export const sendLive =
-  ({ onSent, onTold }: Live): Send =>
-  (path, { method = "GET", headers, body }) =>
+  ({ onSent, onTold, silenceMs }: Live): Send =>
+  (path, init) =>
     new Promise((resolve, reject) => {
-      const asked = new XMLHttpRequest();
-      asked.open(method, path);
-      new Headers(headers).forEach((value, name) => asked.setRequestHeader(name, value));
-      asked.setRequestHeader("Accept", liveType);
+      const asked = open(path, init);
       const read = eventReader((event) => {
         if ("answer" in event) resolve(answerOf(event.answer));
         else onTold(event.told);
       });
       const lost = (): void => reject(new TypeError("The answer did not come whole."));
-      asked.upload.onprogress = ({ loaded, total }) => onSent(loaded, total);
+      const { sign, stop } = watchSilence(asked, silenceMs, lost);
+      asked.upload.onprogress = ({ loaded, total }) => {
+        sign();
+        onSent(loaded, total);
+      };
       asked.onprogress = () => {
+        sign();
         if (isLive(asked)) read(asked.responseText);
       };
       asked.onload = () => {
@@ -64,5 +91,6 @@ export const sendLive =
         lost();
       };
       asked.onerror = lost;
-      asked.send(body as XMLHttpRequestBodyInit);
+      asked.onloadend = stop;
+      asked.send(init.body as XMLHttpRequestBodyInit);
     });

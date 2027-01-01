@@ -86,7 +86,13 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
    - **Esperas** (`readingWaits.ts`): **30 s** hasta la primera señal del proveedor; **35 s** entre dos señales, porque Anthropic
      manda una de vida («ping») cada 30 s como mucho y pide esperar más que eso; **90 s** en total, lo que tardan los 8.192
      tokens de salida a unos 100 por segundo. Una lectura que nadie ve en vivo (§9) espera 30 s en total: con solo «Leyendo…»
-     en la pantalla, más parece colgada.
+     en la pantalla, más parece colgada. La pantalla que la ve en vivo se da por vencida a los **100 s** sin ninguna señal del servidor
+     (`liveReadingWaits.ts`): no antes, porque mientras la IA piensa el servidor no cuenta nada.
+   - **Si el servidor se muere en medio de una lectura,** su clave queda sin respuesta. Al arrancar se sueltan las de las cuatro rutas
+     que leen fotos (`readerRoutes.ts`), y la misma foto se lee de nuevo enseguida: leerla dos veces no escribe nada dos veces; a lo sumo se
+     paga otra lectura. **Las de una venta, un pago o cualquier otra acción no se tocan:** sin respuesta no se sabe si se hizo, y
+     soltarlas podría cobrar dos veces. Si igual queda una que nadie está leyendo, el servidor lo dice (`idempotency_unanswered`,
+     ADR-0054 §8) y la pantalla falla en el momento, sin esperar: «Reintentar» pide otra lectura.
    - **Un solo reintento automático:** si el servicio dice que está saturado (503; 529 en Anthropic; 429 de Google sin decir que
      sea el límite de la cuenta) en los primeros 15 s y antes de escribir nada, el servidor prueba una vez más a los 2 s. Muchos cortes duran un momento y la persona
      ya está esperando. El primer corte **se cuenta igual**.
@@ -99,6 +105,8 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
      queda, contando lo apartado por las otras en curso. Con la respuesta se anota el costo que informa el proveedor y la
      reserva se suelta. Si la respuesta se corta a la mitad se anota lo que el proveedor había informado y, si no informó, lo
      máximo; si la corta el servidor por la espera, lo máximo: puede cobrarlo igual.
+   - **Nunca queda en 0 porque falte un dato.** Google no manda las cuentas que dan 0: terminada la respuesta, la que falta vale 0 y se
+     cobra el resto, también lo que pensó. Anthropic las manda siempre: si falta una, no se sabe. Sin ninguna cuenta, lo máximo.
    - Las reservas están solo en memoria y no entran en el gasto ni en el aviso del 80 %: un reinicio no deja ninguna. Lo que se
      pierde: el costo de una lectura que el reinicio cortó no queda anotado.
    - El rechazo por el tope no queda guardado con la clave de la foto: si se sube el tope, «Reintentar» la lee.
@@ -142,6 +150,11 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
      no hay que tocar el sitio. No hay otro proxy delante. El service worker no toca `/api`.
    - **Si se corta el proveedor a la mitad:** 502 `reading_incomplete`: lo mostrado no es todo. **Si se va la pantalla:** el servidor
      termina, y «Reintentar» recibe esa lectura; si todavía sigue, la pantalla la espera en vez de fallar (`liveReading.ts`).
+   - **«Dejar de leer»** es de la pantalla: el pedido sigue, porque ya se paga. «Reintentar» se vuelve a sumar a él, con lo que contó
+     mientras tanto; si termina sin que nadie lo espere, esa lectura se guarda o se descarta con la planilla.
+   - **Leída de nuevo,** cada renglón busca el que era (`paperTwins.ts`): seguro, con el mismo texto a no más de dos lugares, o en el
+     mismo lugar con los mismos números e importes y a lo sumo una letra distinta por palabra. Solo entonces se esconde uno que la
+     persona corrigió o quitó: esconder de más pierde una venta; mostrar de más se ve.
    - **Para otra pantalla:** la ruta pasa a `readPhoto(c, tipo, { whileLooking, shown })` lo que conviene preparar mientras la IA mira y cómo
      se ve cada elemento; la pantalla, a `readPhoto(ruta, foto, onStage)`, quien recibe las etapas. Hoy lo usa el cuaderno (RF-VE-05).
    - El avance de la subida es real (bytes que salieron); de la lectura no se inventa ningún porcentaje: se dice cuántos van.

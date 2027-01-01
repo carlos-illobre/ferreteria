@@ -10,27 +10,25 @@ const candidate = v.object({
   finishReason: v.optional(v.string()),
   content: v.optional(v.object({ parts: v.optional(v.array(part), []) }), {}),
 });
-const count = v.optional(v.number(), 0);
+const count = v.optional(v.number());
 const eventSchema = v.object({
   candidates: v.optional(v.array(candidate), []),
   promptFeedback: v.optional(v.object({ blockReason: v.optional(v.string()) })),
-  // Before it writes, only the photo is counted.
+  // A count of 0 is left out: one that only thought has no candidatesTokenCount.
   usageMetadata: v.optional(
-    v.object({
-      promptTokenCount: count,
-      candidatesTokenCount: v.optional(v.number()),
-      thoughtsTokenCount: count,
-    }),
+    v.object({ promptTokenCount: count, candidatesTokenCount: count, thoughtsTokenCount: count }),
   ),
   error: v.optional(v.object({ code: v.unknown() })),
 });
 
 type Event = v.InferOutput<typeof eventSchema>;
 
-const tokensOf = ({ usageMetadata: used }: Event): Heard["tokens"] =>
-  used?.candidatesTokenCount === undefined
-    ? undefined
-    : { input: used.promptTokenCount, output: used.candidatesTokenCount + used.thoughtsTokenCount };
+type Usage = NonNullable<Event["usageMetadata"]>;
+
+const tokensOf = ({ promptTokenCount = 0, candidatesTokenCount = 0, thoughtsTokenCount = 0 }: Usage) => ({
+  input: promptTokenCount,
+  output: candidatesTokenCount + thoughtsTokenCount,
+});
 
 // A blocked photo has no candidates.
 const reasonOf = ({ candidates: [first], promptFeedback }: Event): string | undefined =>
@@ -48,15 +46,31 @@ const textOf = ({ candidates: [first] }: Event): string =>
     .map(({ text }) => text)
     .join("");
 
-const heardOf = (event: Event): Heard => {
-  const tokens = tokensOf(event);
-  const end = endOf(event);
-  return { text: textOf(event), ...(tokens && { tokens }), ...(end && { end, isOver: Boolean(tokens) }) };
-};
-
-export const geminiEar = (said: unknown): Heard => {
-  const { success, output: event } = v.safeParse(eventSchema, said);
-  if (!success) return {};
-  if (event.error) throw geminiFault(event.error.code, said);
-  return heardOf(event);
+// One for each answer.
+export const geminiEar = (): ((said: unknown) => Heard) => {
+  let used: Usage = {};
+  let hasEnded = false;
+  // Before it writes, only the photo is counted: that says nothing of what it goes on using.
+  const countedIn = ({ usageMetadata }: Event): Heard["tokens"] => {
+    if (!usageMetadata) return undefined;
+    used = { ...used, ...usageMetadata };
+    return hasEnded || used.candidatesTokenCount !== undefined ? tokensOf(used) : undefined;
+  };
+  const heardOf = (event: Event): Heard => {
+    const end = endOf(event);
+    hasEnded ||= end !== undefined;
+    const tokens = countedIn(event);
+    return {
+      text: textOf(event),
+      ...(end && { end }),
+      // Its count may come after its end.
+      ...(tokens && { tokens, isOver: hasEnded }),
+    };
+  };
+  return (said) => {
+    const { success, output: event } = v.safeParse(eventSchema, said);
+    if (!success) return {};
+    if (event.error) throw geminiFault(event.error.code, said);
+    return heardOf(event);
+  };
 };

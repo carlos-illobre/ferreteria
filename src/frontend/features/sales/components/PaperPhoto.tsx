@@ -7,7 +7,8 @@ import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { ReadProblem } from "@domain/ReceiptUpload/ReadProblem";
 import { UnreadPhoto } from "@domain/ReceiptUpload/UnreadPhoto";
 import type { NotebookPage } from "@shared/sales/types";
-import { readPhoto } from "../paperReading";
+import { keepRead, readPhoto } from "../paperReading";
+import { seenOnSheet } from "../paperSeen";
 import { stageSaid } from "../paperStage";
 import { useSales } from "../useSales";
 import type { Paper } from "../createPaper";
@@ -37,20 +38,37 @@ const Problem = ({ paper }: { paper: Paper }): JSX.Element | null => {
 };
 
 // What a screen reader hears of the reading: other words than the ones in sight, not to be found twice.
-const saidOf = ({ photo, stage, page, seen }: Paper): string => {
+const saidOf = (paper: Paper): string => {
+  const { photo, stage, page } = paper;
   if (photo.value === "reading") return stageSaid(stage.value);
-  if (photo.value === "cut") return `La lectura se cortó con ${countText(seen.value.length, "venta")}.`;
+  if (photo.value === "cut")
+    return `La lectura se cortó con ${countText(seenOnSheet(paper).length, "venta")}.`;
   return `Listo: ${countText((page.value as NotebookPage).lines.length, "venta")}.`;
 };
 
-// RF-GE-09: some sales are on the sheet, and may not be all.
-const Cut = ({ onRetry }: { onRetry: () => void }): JSX.Element => (
+interface CutProps {
+  onRetry: () => void;
+  // «Dejar lo leído»; none: nothing was.
+  onKeep: (() => void) | null;
+}
+
+// RF-GE-09: some sales are on the sheet, and may not be all. Until it is answered, another photo is of this same page.
+const Cut = ({ onRetry, onKeep }: CutProps): JSX.Element => (
   <span class={styles.reading}>
-    <Icon name="circle-alert" size="s" class={styles.alert} />
-    <span class={styles.text}>Se cortó: pueden faltar ventas</span>
-    <Button variant="soft" size="sm" icon="rotate-ccw" class={styles.retry} onClick={onRetry}>
-      Reintentar
-    </Button>
+    <span class={styles.stage}>
+      <Icon name="circle-alert" size="s" class={styles.alert} />
+      <span class={styles.text}>Se cortó: pueden faltar ventas</span>
+    </span>
+    <span class={styles.actions}>
+      {onKeep && (
+        <Button variant="plain" size="sm" onClick={onKeep}>
+          Dejar lo leído
+        </Button>
+      )}
+      <Button variant="soft" size="sm" onClick={onRetry}>
+        Reintentar
+      </Button>
+    </span>
   </span>
 );
 
@@ -60,28 +78,29 @@ const Read = ({ page }: { page: NotebookPage }): JSX.Element => (
   </Disclosure>
 );
 
-const Row = ({ paper, onRetry }: { paper: Paper; onRetry: () => void }): JSX.Element | null => {
-  const page = paper.page.value;
-  if (paper.photo.value === "reading") return <PaperReading paper={paper} />;
-  if (paper.photo.value === "cut") return <Cut onRetry={onRetry} />;
-  return page && <Read page={page} />;
-};
-
 // How the page goes, in one row of always the same height: the sheet under it never moves.
 const Strip = ({ paper }: { paper: Paper }): JSX.Element => {
   const { customers } = useSales().data;
   const strip = useRef<HTMLDivElement>(null);
   // Its button goes away: the cursor stays in the row, not lost out of the window.
-  const again = (): void => {
+  const answer = (act: () => void) => () => {
     strip.current?.focus();
-    void readPhoto(paper, customers);
+    act();
+  };
+  const row = (): JSX.Element | null => {
+    const page = paper.page.value;
+    if (paper.photo.value === "reading")
+      return <PaperReading paper={paper} onStop={answer(() => paper.stopReading.value())} />;
+    if (paper.photo.value !== "cut") return page && <Read page={page} />;
+    const onKeep = paper.seen.value.length ? answer(() => keepRead(paper)) : null;
+    return <Cut onRetry={answer(() => void readPhoto(paper, customers))} onKeep={onKeep} />;
   };
   return (
     <div ref={strip} class={styles.strip} tabIndex={-1}>
       <span class={styles.said} role="status">
         {saidOf(paper)}
       </span>
-      <Row paper={paper} onRetry={again} />
+      {row()}
     </div>
   );
 };

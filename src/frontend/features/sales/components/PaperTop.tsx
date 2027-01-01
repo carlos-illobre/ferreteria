@@ -20,7 +20,7 @@ const PaperHelp = (): JSX.Element => (
     internet).{" "}
     {isUnread()
       ? "Se cargan a mano, una por renglón, mirando la foto de la hoja si la hay."
-      : "Con la foto de la hoja se leen todas; si no, se cargan a mano, una por renglón."}{" "}
+      : "Con la foto de la hoja se leen todas; si no, se cargan a mano, una por renglón. Si la lectura se corta, otra foto de la misma hoja reemplaza lo leído."}{" "}
     Quedan marcadas «En papel» y anotadas en Anomalías como aviso.
   </Help>
 );
@@ -90,7 +90,7 @@ export const PaperTop = ({ paper, isEmpty }: PaperTopProps): JSX.Element => {
       {aiSpend.value !== "over" && (
         <NotebookPhoto
           isMain={isEmpty}
-          offWhy={paper.photo.value === "reading" ? waitForPage : null}
+          offWhy={paper.photo.value === "reading" ? waitForPage() : null}
           onPhoto={(photo) => void readPhoto(paper, data.customers, photo)}
         />
       )}

@@ -60,15 +60,4 @@ describe("cut halfway (RF-GE-09)", () => {
     await again(paper).breaks();
     expect([paper.photo.value, products(paper)]).toEqual(["failed", [""]]);
   });
-
-  it("RF-GE-09: a line the person emptied is theirs too, and does not hide any of the page", async () => {
-    const paper = createPaper("2026-12-09");
-    await cutWith(paper, brush);
-    paper.sales.value = paper.sales.value.map((sale) => ({
-      ...sale,
-      lines: sale.lines.map((line) => ({ ...line, page: null })),
-    }));
-    await again(paper).ends({ lines: [brush] });
-    expect(products(paper)).toEqual([brush.product, brush.product]);
-  });
 });

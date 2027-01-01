@@ -10,8 +10,8 @@ export interface ReaderAnswer {
   output: unknown;
   // As the provider counts them; none when it does not say.
   tokens?: AiTokens;
-  // What the reading cost, in millionths of a US dollar (ADR-0024).
-  costUsdE6: number;
+  // What the reading cost, in millionths of a US dollar (ADR-0024); unknown: the provider did not say (RNF-23: the most it may cost).
+  costUsdE6: number | "unknown";
 }
 
 // ADR-0034 §5 and §9: how whoever asked follows a reading.

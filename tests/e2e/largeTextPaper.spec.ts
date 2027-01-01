@@ -1,4 +1,4 @@
-// RF-CF-28, RF-VE-05: «Cargar ventas en papel» with «Letra grande» and the browser's zoom, empty and with a page read: every box of a sale
+// RF-CF-28, RF-VE-05: «Cargar ventas en papel» with «Letra grande» and the browser's zoom, empty, with a page cut and with it read: every box of a sale
 // apart from the others, its hint whole and the product with room to be read.
 import { expect, test, type Locator } from "@playwright/test";
 import { go } from "./keyboardScreens";
@@ -43,9 +43,32 @@ test("RF-CF-28, RF-VE-05: «Cargar ventas en papel» con la hoja leída: cada ve
   };
   await atEveryZoom(page, whole);
   await page.setViewportSize({ width: 1366, height: 768 });
+  // Cut after its first line.
+  await page.route(
+    "**/api/sales/readNotebook",
+    async (route) => {
+      const answer = await route.fetch({ headers: { ...route.request().headers(), accept: "*/*" } });
+      const [element] = (await answer.json()).document.lines;
+      const body = JSON.stringify({ code: "reading_incomplete", message: "" });
+      const events = [{ told: { stage: "element", element, count: 1 } }, { answer: { status: 502, body } }];
+      await route.fulfill({
+        contentType: "text/event-stream",
+        body: events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(""),
+      });
+    },
+    { times: 1 },
+  );
   await sheet.getByRole("button", { name: "Sacarle una foto al cuaderno" }).click();
   const camera = page.getByRole("dialog", { name: "Sacarle una foto al cuaderno" });
   await camera.locator("input[type=file]").setInputFiles("src/frontend/features/login/assets/local.jpg");
+  await expect(sheet.getByText("Se cortó: pueden faltar ventas")).toBeVisible();
+  await atEveryZoom(page, async () => {
+    await whole();
+    for (const name of ["Dejar lo leído", "Reintentar"])
+      await expect(sheet.getByRole("button", { name })).toBeInViewport({ ratio: 1 });
+  });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await sheet.getByRole("button", { name: "Reintentar" }).click();
   await expect(sheet.getByText(/^Se leyeron 3 ventas/)).toBeVisible();
   await sheet.getByRole("button", { name: "Otro producto en esta venta" }).first().click();
   await atEveryZoom(page, whole);

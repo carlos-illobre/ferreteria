@@ -7,7 +7,8 @@ import * as api from "./api";
 import { createPaper, type Paper, type PaperLine } from "./createPaper";
 import { offeredProducts } from "./offeredProducts";
 import { addLine, confirmProduct, pickProduct, typeProduct } from "./paperActions";
-import { paperToSave, readPhoto } from "./paperReading";
+import { readPhoto } from "./paperReading";
+import { paperToSave } from "./paperToSave";
 import { resetEachTest } from "./salesTestStore";
 
 vi.mock("./mocks/api", { spy: true });

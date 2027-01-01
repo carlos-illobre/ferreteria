@@ -5,8 +5,8 @@
 // as it is, RF-US-29). The key is bound to its method, its whole address (path and query) and its body (its size and
 // SHA-256): the same key on another action, or on the same one with other data, is refused (422), never answered with
 // another action's answer (S6 SRV-5). A JSON body is read first; a file, as the action reads it (raiseBodyLimit
-// first), and a retry of a file is read up to the size of the first one. Runs after the host's session check: it needs
-// who asks.
+// first), and a retry of a file is read up to the size of the first one. One left without an answer by a process that
+// died is refused apart (releaseUnanswered). Runs after the host's session check: it needs who asks.
 import type { Context, Env, MiddlewareHandler } from "hono";
 import { createMiddleware } from "hono/factory";
 import type { Kysely } from "kysely";
@@ -102,7 +102,17 @@ const retryPrint = async (c: Context, saved: string, address: string): Promise<s
   return `${address} ${await bodyPrint(c)}`;
 };
 
-const replay = async (c: Context, { db, userId, key, request }: Claim): Promise<Response> => {
+// The ones this process is running.
+type Running = Set<string>;
+const idOf = ({ userId, key }: Claim): string => `${userId} ${key}`;
+
+const unanswered = (isRunning: boolean): ApiError =>
+  isRunning
+    ? new ApiError(409, guardCodes.idempotencyInProgress, "The first try is still running.")
+    : new ApiError(409, guardCodes.idempotencyUnanswered, "The first try ended without an answer.");
+
+const replay = async (c: Context, claim: Claim, running: Running): Promise<Response> => {
+  const { db, userId, key, request } = claim;
   const saved = await db
     .selectFrom("idempotency")
     .select(["request", "status", "body"])
@@ -111,8 +121,7 @@ const replay = async (c: Context, { db, userId, key, request }: Claim): Promise<
     .executeTakeFirstOrThrow();
   const stored = String(saved.request);
   if (!stored.startsWith(`${request} `) && stored !== request) throw reused();
-  if (saved.status === null)
-    throw new ApiError(409, guardCodes.idempotencyInProgress, "The first try is still running.");
+  if (saved.status === null) throw unanswered(running.has(idOf(claim)));
   if (stored !== (await retryPrint(c, stored, request))) throw reused();
   return new Response(saved.body, { status: saved.status, headers: { "Content-Type": "application/json" } });
 };
@@ -163,17 +172,25 @@ export const createIdempotency = <E extends Env>({
   keptMs = defaultKeptMs,
   forgetBefore = async (c) => new Date(nowOf(c).getTime() - keptMs),
   limits = defaultIdempotencyLimits,
-}: IdempotencyOptions<E>): MiddlewareHandler<E> =>
-  createMiddleware<E>(async (c, next) => {
+}: IdempotencyOptions<E>): MiddlewareHandler<E> => {
+  const running: Running = new Set();
+  return createMiddleware<E>(async (c, next) => {
     if (isRead(c.req.method)) return next();
     const key = keyOf(c, limits);
     const address = addressOf(c);
     const first = await firstPrint(c, address);
     const claim = { db: dbOf(c), userId: userIdOf(c), key, request: first ?? address };
     const now = nowOf(c);
-    if (!(await reserve(claim, now, await forgetBefore(c)))) return replay(c, { ...claim, request: address });
-    await trimAnswers(claim, now, limits.keysPerUser);
-    await next();
-    const request = first ?? `${address} ${await bodyPrint(c)}`;
-    await settle({ ...claim, request }, c.res, freesAfter(c, freesKey));
+    if (!(await reserve(claim, now, await forgetBefore(c))))
+      return replay(c, { ...claim, request: address }, running);
+    running.add(idOf(claim));
+    try {
+      await trimAnswers(claim, now, limits.keysPerUser);
+      await next();
+      const request = first ?? `${address} ${await bodyPrint(c)}`;
+      await settle({ ...claim, request }, c.res, freesAfter(c, freesKey));
+    } finally {
+      running.delete(idOf(claim));
+    }
   });
+};
