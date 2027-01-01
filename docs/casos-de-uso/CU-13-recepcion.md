@@ -2,7 +2,7 @@
 
 **Objetivo:** ingresar la mercadería con una foto, sin tipear.
 **Actores:** vendedor.
-**Requisitos:** RF-CO-02, RF-CO-03, RF-CO-07, RF-CO-08, RF-CO-09.
+**Requisitos:** RF-CO-02, RF-CO-03, RF-CO-07, RF-CO-08, RF-CO-09, RF-CO-10.
 **Dependencias:** CU-12, CU-08, CU-03 (duras).
 
 ## Flujo principal
@@ -15,6 +15,7 @@
 ## Flujos alternativos
 - **Lectura cortada:** lo leído queda, pero no se confirma sin reintentar o elegir «Dejar lo leído» (RF-CO-02).
 - **Sin pedido:** la recepción se registra igual.
+- **Renglón con parecidos:** se elige el producto con un toque, o se revisa el que vino elegido (RF-CO-10).
 - **Renglón sin producto en ninguna lista:** se crea un producto provisorio con los datos leídos;
   se vincula solo cuando llega una lista que lo contiene.
 

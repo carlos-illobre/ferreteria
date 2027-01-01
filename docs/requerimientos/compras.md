@@ -31,3 +31,11 @@
   registra como **producto provisorio** con los datos leídos de la foto (sin carga manual), suma
   stock y genera una anomalía. Cuando se importa una lista que lo contiene, se vincula a ese producto.
 - **RF-CO-09** `[OK]` Si la factura recibida trae precios distintos de los del pedido, se genera una anomalía.
+- **RF-CO-10** `[OK]` **El producto de cada renglón del remito.** Seguro, sin nada que revisar: por el código del proveedor, por el código de
+  barras o por el nombre entero. Si no, sin IA y solo entre los productos de ese proveedor, por parecido, con las reglas del cuaderno
+  (RF-VE-16: las medidas son estrictas, un discontinuado nunca se elige solo):
+  - **Uno claro** viene elegido y marcado «Para revisar»: «Está bien» lo confirma y «No es ese» lo saca. Entre varios que tienen todo lo leído,
+    es el que está en el pedido abierto. Lo que dice de más el remito no impide reconocerlo.
+  - **Varios parecidos:** se muestran hasta cinco para elegir con un toque, con marca y código; «Cambiar» vuelve a mostrarlos. Si no se elige
+    ninguno, se crea el provisorio (RF-CO-08).
+  - Elegir, confirmar o cambiar el producto no cuenta como corregir la lectura. Lo elegido no se recuerda para la próxima vez.

@@ -36,6 +36,7 @@ const lineOf = (product: Product): NoteRow =>
     price: product.listPrice,
     orderedQuantity: null,
     orderPrice: null,
+    ...{ match: null, options: [] },
   });
 
 // A product found by hand: a new line with one, or one more of a line it already has.

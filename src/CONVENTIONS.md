@@ -472,6 +472,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Anular / Devolución (de una venta) | `voidSale` / `returnSale` (`sale_return`) |
 | Hoja del cuaderno (ventas en papel) / Producto elegido de la lista | `NotebookPage` (`readNotebook`) / `PaperLine.productId` (`PaperProduct`) |
 | Parecido (de lo anotado con un producto) / Los parecidos para elegir / «Para revisar», «Como la vez pasada» | likeness (`src/shared/likeness`, `alikeProducts`, `chooseAlike`) / `NotebookOption` (`offeredProducts`) / `NotebookMatch` `likely`, `remembered` |
+| El producto de un renglón del remito / Los parecidos para elegir / «No es ese», «Cambiar» | `productMatch` (`isGuess`; `match: "likely"`) / `LineOption` (`domain/Alike`) / `leaveOption` |
 | Lo que se recuerda de un texto del cuaderno | `paper_text` (`likenessKey`, `picksOf`, `rememberPicks`, `rememberedProducts`) |
 | Cuenta corriente | account (customer credit) |
 | Cliente / Bloquear | customer / `blockCustomer` |

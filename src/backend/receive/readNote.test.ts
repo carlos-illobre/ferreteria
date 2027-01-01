@@ -28,6 +28,7 @@ const screws = {
   price: 4500,
   orderedQuantity: 3,
   orderPrice: 4500,
+  ...{ match: null, options: [] },
 };
 
 describe("POST /api/receive/read", () => {
@@ -49,12 +50,12 @@ describe("POST /api/receive/read", () => {
         {
           ...{ productId: receiveIds.tape, readText: "Cinta aisladora 20 m negra", provisionalName: null },
           ...{ shortName: "cinta", isFeminine: true, quantity: 10, unitsPerPack: 10, price: 1200 },
-          ...{ orderedQuantity: 10, orderPrice: 1080 },
+          ...{ orderedQuantity: 10, orderPrice: 1080, match: null, options: [] },
         },
         {
           ...{ productId: null, readText: "Llave térmica 2x16 A", provisionalName: "Llave térmica 2x16 A" },
           ...{ shortName: "llave", isFeminine: true, quantity: 1, unitsPerPack: 1, price: 0 },
-          ...{ orderedQuantity: 0, orderPrice: null },
+          ...{ orderedQuantity: 0, orderPrice: null, match: null, options: [] },
         },
       ],
       invoice: { number: "A 0001-00005678", total: 33015, dueDate: "2027-01-15" },
@@ -130,5 +131,29 @@ describe("POST /api/receive/read", () => {
     const { document } = await (await receiveApp()).readNote();
     expect([document.number, document.date, document.invoice]).toEqual(["", "2026-12-16", null]);
     expect(document.lines[0]).toMatchObject({ productId: receiveIds.screws, quantity: 0, price: 0 });
+  });
+
+  it("RF-CO-10 RF-CO-07: with no code, the one like it comes to be checked, with what its order awaits", async () => {
+    readWith({ lines: [{ code: null, text: "TORN. AUTOPERF 8X1", quantity: 2, price: 4500 }] });
+    const app = await receiveApp();
+    await app.db
+      .updateTable("product")
+      .set({ brand: "Fixnova" })
+      .where("id", "=", receiveIds.screws)
+      .execute();
+    const [line] = (await app.readNote()).document.lines;
+    expect(line).toMatchObject({ productId: receiveIds.screws, match: "likely", orderedQuantity: 3 });
+    expect(line?.options).toEqual([
+      {
+        ...{
+          productId: receiveIds.screws,
+          name: "Tornillo autoperforante 8x1 (x100)",
+          brand: "Fixnova",
+          code: "1001",
+        },
+        ...{ shortName: "tornillo", isFeminine: false, unitsPerPack: 1, isDiscontinued: false },
+        ...{ orderedQuantity: 3, orderPrice: 4500 },
+      },
+    ]);
   });
 });

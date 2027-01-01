@@ -1,5 +1,5 @@
 // CU-13 RF-CO-02 RF-CO-07 RF-CO-08 RF-CO-09 RF-IN-09
-import type { JSX } from "preact";
+import { Fragment, type JSX } from "preact";
 import { Empty, Pill, Stepper, Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@modules/ui-kit/client/theme/text.module.css";
@@ -9,6 +9,7 @@ import { isLocked } from "../noteSheet";
 import { useReceive } from "../useReceive";
 import { CHECK_LOOK, lineNote, orderedNote } from "../lineTexts";
 import { LineThumb } from "./LineThumb";
+import { hasChoice, LineChoice } from "./LineChoice";
 import { LineRead } from "./LineRead";
 import styles from "./ReceivedTable.module.css";
 
@@ -64,6 +65,14 @@ const Row = ({ line, index }: { line: NoteRow; index: number }): JSX.Element => 
   );
 };
 
+const Choice = ({ line }: { line: NoteRow }): JSX.Element => (
+  <TableRow tone="sunken" isLocked={isLocked(useReceive(), line)}>
+    <TableCell colSpan={COLUMNS.length}>
+      <LineChoice line={line} />
+    </TableCell>
+  </TableRow>
+);
+
 // Loaded by hand, before the first product is found.
 const NoLines = (): JSX.Element => (
   <Empty icon="package-search" title="Todavía no hay productos" isEntering>
@@ -77,7 +86,10 @@ export const ReceivedTable = (): JSX.Element => {
   return (
     <Table columns={COLUMNS} class={styles.lines} empty={lines.length ? undefined : <NoLines />}>
       {lines.map((line, index) => (
-        <Row key={line.id} line={line} index={index} />
+        <Fragment key={line.id}>
+          <Row line={line} index={index} />
+          {hasChoice(line) && <Choice line={line} />}
+        </Fragment>
       ))}
     </Table>
   );

@@ -5,6 +5,7 @@
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { businessDay } from "@backend/app/businessDay";
+import { likenessOf } from "@backend/app/likenessOf";
 import { shopClock } from "@backend/app/shopClock";
 import { readPhoto } from "@backend/reading/readPhoto";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
@@ -18,13 +19,13 @@ import { supplierNamed, type NamedSupplier } from "@backend/app/supplierNamed";
 import { supplierProducts } from "./supplierProducts";
 
 const linkFacts = async (c: Context<AppEnv>, supplier: NamedSupplier | null): Promise<LinkFacts> => {
-  if (!supplier) return { products: [], awaited: null };
+  if (!supplier) return { products: [], index: await likenessOf([]), ordered: new Set(), awaited: null };
   const { db } = c.var;
   const order = await openOrderOf(db, supplier.id);
-  return {
-    products: await supplierProducts(db, supplier.id),
-    awaited: order && (await awaitedLines(db, order)),
-  };
+  const awaited = order && (await awaitedLines(db, order));
+  const products = await supplierProducts(db, supplier.id);
+  const ordered = new Set(awaited?.map(({ productId }) => productId));
+  return { products, index: await likenessOf(products), ordered, awaited };
 };
 
 // RF-CO-04: handed to Facturas only when the photo shows all it needs to be paid.

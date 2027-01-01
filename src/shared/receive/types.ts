@@ -14,25 +14,42 @@ export interface OpenOrder {
   status: OpenOrderStatus;
 }
 
-// A line of the delivery note as it was read, linked to the catalog and to the open order.
-export interface ReceivedLine {
+// What a line takes from its product and from the open order.
+export interface LineProduct {
   // null: in no list yet, a provisional product is created with what was read (RF-CO-08).
   productId: string | null;
+  // How the notices name it («llave», «Suprabond») and its gender, for «Llegaron 5 llaves de 6 pedidas».
+  shortName: string;
+  isFeminine: boolean;
+  // How many units each one brings (bought by the box, sold by the unit: RF-IN-09).
+  unitsPerPack: number;
+  // In the open order: its quantity (0: not ordered) and its price; null without an order.
+  orderedQuantity: number | null;
+  orderPrice: number | null;
+}
+
+// RF-CO-10: a product like what a line says, to pick it with a tap.
+export interface LineOption extends LineProduct {
+  productId: string;
+  name: string;
+  brand: string;
+  code: string;
+  isDiscontinued: boolean;
+}
+
+// A line of the delivery note as it was read, linked to the catalog and to the open order.
+export interface ReceivedLine extends LineProduct {
   // The text of the line as it was read from the photo.
   readText: string;
   // The provisional product's name, made from the text read.
   provisionalName: string | null;
-  // How the notices name it («llave», «Suprabond») and its gender, for «Llegaron 5 llaves de 6 pedidas».
-  shortName: string;
-  isFeminine: boolean;
   quantity: number;
-  // How many units each one brings (bought by the box, sold by the unit: RF-IN-09).
-  unitsPerPack: number;
   // The price on the delivery note or invoice, without VAT.
   price: number;
-  // In the open order: its quantity (0: not ordered) and its price; null without an order.
-  orderedQuantity: number | null;
-  orderPrice: number | null;
+  // RF-CO-10: its product is the most like what was read, to be checked; null: sure, or none.
+  match: "likely" | null;
+  // The ones like it, the one chosen included.
+  options: LineOption[];
 }
 
 // What the photo of the delivery note said (CU-13 step 2).

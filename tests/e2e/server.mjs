@@ -288,7 +288,7 @@ await db.destroy();
 // ADR-0034 §2 and §9: and so are the AI providers: a key with «mala» in it is not taken; any other is, and every photo is read as the
 // same invented document of its kind. A photo's answer comes written in pieces: at once, or, with «despacio» in the key, line by line
 // with pauses, or, with «paso», each one once its test asks for it (aiPace.ts); with «cortada» it is cut in the middle of the last
-// line, and with «muda» it goes silent there.
+// line, and with «muda» it goes silent there. With «parecido», the delivery note's lines have no code and say their product in short.
 const { inventedDocuments } = await load("/src/backend/reading/mocks/inventedDocuments.ts");
 const { fetch: realFetch, Headers, ReadableStream, Response, TextEncoder, URL } = globalThis;
 const { documentAsks } = await load("/src/backend/reading/documentAsks.ts");
@@ -325,6 +325,13 @@ const piecesOf = (document) => {
   const cuts = [...starts, starts.at(-1) + 20];
   return [0, ...cuts].map((from, at) => text.slice(from, cuts[at]));
 };
+const alikeNote = {
+  ...inventedDocuments.deliveryNote,
+  lines: ["TORN. AUTOPERF 8X1", "CINTA TORNILLO", "Llave térmica 2x16 A"].map((text, at) => ({
+    ...inventedDocuments.deliveryNote.lines[at],
+    ...{ code: null, text },
+  })),
+};
 const askedOf = (body) =>
   Object.keys(documentAsks).find((kind) => body.includes(documentAsks[kind].is.split("\n")[0]));
 // How many pieces the test let the AI write since its key was saved.
@@ -335,7 +342,7 @@ if (process.env.E2E_AI_PACE_PORT)
     response.end();
   }).listen(Number(process.env.E2E_AI_PACE_PORT), "127.0.0.1");
 const aiStream = async function* ({ begins, piece, ends }, { key, body }) {
-  const written = piecesOf(inventedDocuments[askedOf(body)]);
+  const written = piecesOf(key.includes("parecido") ? alikeNote : inventedDocuments[askedOf(body)]);
   const encoder = new TextEncoder();
   const event = (value) => encoder.encode(`data: ${JSON.stringify(value)}\n\n`);
   for (const value of begins) yield event(value);

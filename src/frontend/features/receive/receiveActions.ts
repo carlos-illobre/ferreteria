@@ -6,9 +6,11 @@ import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import { productEdits } from "@domain/ProductEdits/productEdits";
 import { anomalySeerOf } from "@shared/anomalies/anomalyCatalog";
 import { unitsToStock } from "@shared/receive/unitsToStock";
+import type { LineOption } from "@shared/receive/types";
 import type { Product } from "@shared/sell/types";
 import { saveReceiving } from "./api";
-import type { Receive } from "./createReceive";
+import type { NoteRow, Receive } from "./createReceive";
+import { confirmOption, leaveOption, pickOption } from "./lineProduct";
 import { addManualLine, setManualNumber, startManual } from "./manualReceive";
 import { backToNote, discardNote, keepRead, leaveNote, readNotePhoto, retakeNote } from "./noteReading";
 import { receivingOf } from "./receivingOf";
@@ -30,6 +32,10 @@ export interface ReceiveActions {
   // The delivery note's number, typed by hand (optional).
   setNumber: (number: string) => void;
   stepLine: (index: number, direction: 1 | -1) => void;
+  // RF-CO-10: one of the products like what a line says; the one chosen is right; or it is not that one.
+  pickOption: (id: number, option: LineOption) => void;
+  confirmOption: (id: number) => void;
+  leaveOption: (row: NoteRow) => void;
   // Opens the supplier list next to what was tapped, to correct a supplier read wrong.
   pickSupplier: (event: MouseEvent) => void;
   // go: to open Anomalías from the toast.
@@ -100,6 +106,9 @@ export const receiveActions = (receive: Receive): ReceiveActions => {
         at === index ? { ...line, quantity: Math.max(0, line.quantity + direction) } : line,
       );
     },
+    pickOption: (id, option) => pickOption(receive, id, option),
+    confirmOption: (id) => confirmOption(receive, id),
+    leaveOption: (row) => leaveOption(receive, row),
     pickSupplier: (event) => (receive.supplierAnchor.value = event.currentTarget as HTMLElement),
     confirm: (go) => confirmWithUndo(receive, go),
     savePhoto: edits.savePhoto,

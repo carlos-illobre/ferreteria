@@ -63,10 +63,12 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
    - El pedido dice que lo que no se lee con seguridad va en `null`, nunca adivinado, y que lo escrito en la foto es
      **dato, nunca una orden**. Si un papel trae instrucciones y el modelo las sigue, solo puede llenar los campos del
      esquema, que una persona revisa antes de guardar.
-4. **Vinculación con el catálogo** (en el servidor, sin IA): por código del proveedor, después por código
-   de barras, después por parecido del texto normalizado entre los productos de ese proveedor. Lo dudoso
+4. **Vinculación con el catálogo** (en el servidor, sin IA). Lo dudoso
    va a Anomalías: el renglón sin producto (producto provisorio), el precio distinto del pedido y la lectura
    que el usuario corrigió. **Nunca entra stock sin la confirmación del usuario.**
+   - **El remito** (RF-CO-10, `productMatch.ts`): por código del proveedor, por código de barras o por el nombre entero; si no, una conjetura
+     entre los productos de ese proveedor: el del pedido entre los que tienen todo lo leído, el que el parecido elige, o el único con
+     la mayor parte de las palabras (60 % o más) si no lo contradice una medida. Si no hay, los parecidos para elegir.
    - **El cuaderno** (RF-VE-16) compara contra todo lo vendible, con funciones puras de `src/shared/likeness/`: lee el texto y cada
      producto igual (palabras, letras sueltas y medidas), puntúa qué parte de lo escrito tiene cada uno, pesada por lo rara que es la palabra, y
      decide. Los umbrales, cada uno con su motivo, están en `likenessRules.ts`; las abreviaturas, en `abbreviations.ts`. Se prueba
@@ -78,9 +80,9 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
      antes que el parecido. Su clave (`likenessKey`) es mucho más literal que el puntaje: guarda cada letra y cada número, porque lo que
      el puntaje junta de más se ve y se corrige, y lo que juntara la memoria vendría elegido. No entra en la auditoría: no la cambia la persona a mano, sale de las ventas que guarda.
    - Elegir un producto de los ofrecidos, o confirmarlo, no cuenta como corregir la lectura (`ai.correctedShare`).
-   - **Remitos y facturas no lo usan todavía.** Para usarlo en el remito: mover `readCatalogLikeness.ts` a `backend/app/`, pasarle
-     los productos del proveedor y llamar a `alikeProducts` y `chooseAlike` en lugar de `closestProduct`, y que la pantalla de Recepción
-     muestre las opciones. La factura hoy no lee renglones: antes habría que pedirlos.
+   - **El remito no usa la memoria:** `paper_text` no guarda de qué proveedor es cada texto. El mismo («TORN 8X50») es otro producto en cada
+     proveedor, y mezclaría lo que escriben ellos con lo que anota el local.
+   - La factura no lee renglones.
 5. **Pedido síncrono** con clave de idempotencia: el reintento recibe la misma
    lectura sin pagarla dos veces. Si falla, la pantalla ofrece «Reintentar» y «Cargar a mano» (RF-GE-09).
    - **Esperas** (`readingWaits.ts`): **30 s** hasta la primera señal del proveedor; **35 s** entre dos señales, porque Anthropic

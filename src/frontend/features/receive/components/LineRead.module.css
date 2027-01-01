@@ -9,4 +9,8 @@
   .repeat {
     justify-self: start;
   }
+  .change {
+    justify-self: start;
+    margin-left: -12px;
+  }
 }
