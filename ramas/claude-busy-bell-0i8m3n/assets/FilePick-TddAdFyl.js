@@ -1,0 +1,1 @@
+import{F as e,m as t,s as n}from"./logo-Ch1QKO4U.js";import{Jr as r}from"./index-BNTp6rco.js";var i=({variant:i=`default`,size:a=`sm`,shortcut:o,offWhy:s,children:c,...l})=>{let{open:u,input:d}=r(l);return t(e,{children:[t(n,{variant:i,size:a,offWhy:s,class:l.class,"data-shortcut":o,onClick:u,children:c}),d]})};export{i as t};
