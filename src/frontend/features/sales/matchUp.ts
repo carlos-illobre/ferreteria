@@ -2,7 +2,7 @@
 // whole is what counts. Of another photo it may be another page: only when half of the lines of before are there is it the same
 // one, so that they give their places and the ones it does not have go. Nothing goes because a photo had nothing.
 import type { NotebookLine } from "@shared/sales/types";
-import type { SeenSale } from "./createPaper";
+import type { PaperSale, SeenSale } from "./createPaper";
 import { isLikeOne, mayBeRepeated, type PlacedLine, sureTwins } from "./paperTwins";
 
 export type Now = "reading" | "cut" | "whole";
@@ -21,9 +21,12 @@ interface Matched {
   // The ones with no line that stay, and the ones that go.
   left: SeenSale[];
   gone: SeenSale[];
-  mayRepeat: (one: PlacedLine, twin?: SeenSale) => boolean;
+  // own: the sale it was, if it was there.
+  mayRepeat: (one: PlacedLine, own?: PaperSale) => boolean;
 }
 
+// A new one, or one that was in doubt already.
+const isInDoubt = (own?: PaperSale): boolean => own?.mayRepeat !== false;
 const isHalf = (some: number, all: number): boolean => some > 0 && some * 2 >= all;
 
 export const matchUp = (
@@ -44,7 +47,7 @@ export const matchUp = (
   const left = rest.filter((one) => !isGone(one));
   const ofPage = isSamePage ? left : left.filter(isOwn);
   const ofAnother = left.filter((one) => !isOwn(one));
-  const mayRepeat: Matched["mayRepeat"] = (one, twin) =>
-    now !== "reading" && ((!twin && mayBeRepeated(one, ofPage)) || isLikeOne(one.line, ofAnother));
+  const mayRepeat: Matched["mayRepeat"] = (one, own) =>
+    now !== "reading" && ((isInDoubt(own) && mayBeRepeated(one, ofPage)) || isLikeOne(one.line, ofAnother));
   return { twins, left, gone: rest.filter(isGone), mayRepeat };
 };

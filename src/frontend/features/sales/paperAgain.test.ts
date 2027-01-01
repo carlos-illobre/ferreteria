@@ -96,6 +96,18 @@ describe("the same line, read a bit different (RF-GE-09)", () => {
     expect(marked(paper)).toEqual(["Llave L 10 1 x 800"]);
   });
 
+  it("RF-GE-09: in doubt, it is said again each time it is read, while the other one is there", async () => {
+    const paper = await cutWith(screws);
+    setLine(paper, idsAt(paper, 0), { quantity: "7" });
+    const other = { ...screws, written: "Tornillos 8x40 10 x 120" };
+    const reading = again(paper);
+    reading.see(other);
+    await reading.breaks();
+    expect(marked(paper)).toEqual([other.written]);
+    await again(paper).ends({ lines: [other] });
+    expect([written(paper).length, marked(paper)]).toEqual([2, [other.written]]);
+  });
+
   it("RF-GE-09: one the first try skipped is new, and the page's order is kept", async () => {
     const paper = await cutWith(nails, glue);
     confirmProduct(paper, idsAt(paper, 1));

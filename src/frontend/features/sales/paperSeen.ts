@@ -82,7 +82,10 @@ export const pageOnSheet = (paper: Paper, customers: Customer[]): PageOnSheet =>
       // Corrected or taken out by the person: theirs is the one that counts.
       if (twin && !own) return { ...twin, line, at, photo };
       const sale = saleOf(line);
-      const placed = { ...inPlaceOf(sale, own ?? boxAt(at, sale)), mayRepeat: mayRepeat({ line, at }, twin) };
+      const placed = {
+        ...inPlaceOf(sale, own ?? boxAt(at, sale)),
+        mayRepeat: mayRepeat({ line, at }, own),
+      };
       shown.set(placed.id, placed);
       return { id: placed.id, text: asText(placed), line, at, photo };
     });
