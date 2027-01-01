@@ -7,7 +7,7 @@ import { inventedDocuments } from "./mocks/inventedDocuments";
 import {
   chooseAi,
   fakeAi,
-  freeLite,
+  flashLite,
   aiKeyMadeUp,
   googleRefusal,
   googleText,
@@ -38,7 +38,7 @@ afterEach(() => {
 
 const freeApp = async (): Promise<ReadingApp> => {
   const app = await testReading();
-  await chooseAi(app, freeLite);
+  await chooseAi(app, flashLite);
   return app;
 };
 

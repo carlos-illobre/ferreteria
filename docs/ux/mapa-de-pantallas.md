@@ -43,7 +43,7 @@
 | **Tarjeta de producto** | Resultados de búsqueda | Nombre, marca, presentación, proveedor, precio sugerido, stock o "sin contar", discontinuado (RF-VE-01). |
 | **Asociar código** | Al escanear un código desconocido | "No conozco este código: buscá el producto" → elegir → queda asociado (RF-VE-10). |
 | **Fórmula explicada** | Vender, Detalle de producto, Cliente | Base (y su origen) → IVA → % ganancia, con valores (CU-07); el recargo y el redondeo van sobre el total de la venta. |
-| **Selector de %** | Vender | 5 botones grandes (300/200/100/50/25); el último elegido, marcado (RF-PR-02). |
+| **Selector de %** | Vender, Productos, Producto | Las 5 opciones (300/200/100/50/25) y «Otro», con el último elegido marcado; en el renglón de Vender en la computadora, el botón «Ganancia 100 %», que las abre (RF-PR-02). |
 | **Teclado numérico grande** | Cantidades, montos, precio manual | Respeta el paso de venta de los productos fraccionables (RF-VE-07). |
 | **Aviso de anomalía** | Tras una operación que la genera | Mensaje breve no bloqueante ("Quedó registrado en Anomalías"). |
 
@@ -257,19 +257,19 @@
   anomalías del negocio».».
 
 ### P-16 Parámetros
-- **Muestra:** en una sola tarjeta, una sección por módulo (Precios, Ventas, Stock, Compras, Avisos, Costos fijos,
-  Procesos y Datos públicos) con cada valor, y su inicial cuando es otro (las dos últimas con «Parámetros del sistema»; las demás, con
+- **Muestra:** en una sola tarjeta, un buscador y una sección plegable por módulo (Precios, Ventas, Stock, Compras, Avisos, Costos fijos,
+  Procesos y Datos públicos) que plegada resume sus valores de hoy y abierta tiene cada uno, con su inicial cuando es otro (las dos últimas con «Parámetros del sistema»; las demás, con
   «Parámetros del negocio»); al costado (en el celular, abajo), una tarjeta
   con Copias de seguridad y Actividad. Cada parte, solo con su permiso: con solo los del SuperAdministrador, nada más que
   esa tarjeta.
-- **Acciones:** cambiar parámetros y guardarlos o descartarlos todos juntos, desde una barra siempre a la vista. Con algo
-  inválido, «Guardar cambios» no guarda: dice qué valor es y en qué sección, y lleva a él (RF-GE-14). Irse con cambios
+- **Acciones:** buscar un parámetro (también ofrece lo que está en otra parte de Administración, a quien puede abrirlo); cambiar parámetros y guardarlos o descartarlos todos juntos, desde una barra siempre a la vista. Con algo
+  inválido, «Guardar cambios» no guarda: dice qué valor es y en qué sección, la abre y lleva a él (RF-GE-14). `/admin?section=exp` llega con Costos fijos abierta. Irse con cambios
   sin guardar pregunta antes (RF-GE-13). Si una parte no se pudo guardar, el aviso dice cuál («Quedó sin guardar: los
   datos públicos. Lo demás se guardó.»).
 - **Fotos para la prueba de IA** (RF-GE-10, solo con «Parámetros del sistema», cuando están guardadas): su aviso («Ya
   están las fotos para la prueba de IA…») y una tarjeta arriba de las copias (sin las copias, y en el celular siempre,
   arriba de los parámetros) con cuántas hay de cada clase y «Revisar las fotos», que abre el panel con las 20, por
-  clase, cada una con su foto y lo que se cargó.
+  clase, cada una con su foto y lo que se cargó, y «Borrar las fotos de ejemplo», que pregunta antes.
 - **Copias de seguridad** (CU-20, solo con `backups.manage`): cómo están conectadas («Drive conectado», «Sin
   conectar», «Sin configurar»; nunca el correo), la última copia y la próxima, «Mové la carpeta…» hasta la primera
   copia buena, «Hay cambios sin copiar…», «Hacer una copia ahora» (o «Conectar Google Drive») y «Ver todo» con
@@ -337,10 +337,10 @@
 ### P-23 Claves de servicios
 - **Muestra:** las claves de los servicios que usa la aplicación (ADR-0049 §3): «Pedidos de lectores» (la clave de
   GitHub, con el proyecto de GitHub de los pedidos donde se usa, tal cual, y «Cambiar»); y, en su tarjeta «La lectura de fotos», el
-  modelo elegido con «Cambiar el modelo» (con una cuenta gratis, la advertencia siempre a la vista) y la clave de cada
-  proveedor, Google y Anthropic. Cada una con para qué sirve y su estado:
+  modelo elegido con «Cambiar el modelo» y la clave de su proveedor («Termina en `ab12` · cargada el `<fecha>`»); sin modelo, solo «Elegir el
+  modelo». De la clave de otro proveedor que quedó cargada, un renglón con «Borrar». Cada una con su estado:
   «Cargada el `<fecha>`», «Está en la configuración del servidor» o «Sin cargar» con lo que deja de andar, y el día en
-  que vence («Vence el `<fecha>`», «Vencida el `<fecha>`»). Nunca el valor. Los avisos de cada cambio (lugar
+  que vence («Vence el `<fecha>`», «Vencida el `<fecha>`»). Nunca el valor entero. Los avisos de cada cambio (lugar
   `secrets`) van a la derecha, en «Cambios de los últimos 7 días» (`noticeDays`); sin avisos no hay columna derecha. En
   el celular van arriba. Cómo se cuidan las claves lo dice la ayuda «?» de «Las claves» (en el celular, una tarjeta abajo).
   Con un modelo elegido, debajo va «Cómo anda la lectura» (RF-CF-29): fallas de los últimos 7 y 30 días, por qué, a qué
@@ -350,12 +350,12 @@
   reemplazar piden la clave en un campo oculto y la prueban antes de guardarla («Probar y guardar»); todo pide
   confirmar que sos vos (RF-US-29). Cargar o cambiar el proyecto de los pedidos (`dueño/nombre`, a la vista): si hay
   una clave, la prueba ahí antes de guardarlo; todos se enteran (ADR-0049 §4). Elegir o cambiar el modelo de IA:
-  si hay una clave y el modelo es otro, lo prueba antes. Al cargar la clave de Google, «Cómo conseguirla en…» su proveedor. Sin Deshacer.
+  dice cuánto cuesta como mucho cada foto y, si es de Google, la advertencia de la cuenta gratis; si
+  hay una clave y el modelo es otro, lo prueba antes. Al cargar la clave de Google, «Cómo conseguirla en…» su proveedor. Sin Deshacer.
 - **Estados:** clave rechazada por el servicio (no se guarda y dice por qué) · no se pudo guardar (sin conexión o
   falla del servidor: lo dice la ventana, que queda con la clave, y «Probar y guardar» la manda otra vez; nunca un
   aviso con «Reintentar») · sin el proyecto de los pedidos (pide cargarlo antes, con «Cargar el proyecto») · proyecto
-  rechazado por la prueba de la clave · sin modelo elegido («Elegir el modelo»; la clave que falta no se marca como
-  urgente) · clave de Google recién creada que todavía no anda (dice que espere un minuto) ·
+  rechazado por la prueba de la clave · sin modelo elegido («Elegir el modelo», sin claves) · clave de Google recién creada que todavía no anda (dice que espere un minuto) ·
   sin claves cargadas.
 - **Al cerrar la ventana de carga** (Cancelar, ✕, Esc, al irse o esconderse la página) la clave
   escrita se va con ella (ADR-0049 §3).
@@ -466,7 +466,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-LP-16 | P-09 | Oferta con precio y vencimiento en el buscador (primero) y en el renglón |
 | RF-LP-17 | P-02 | «Precio de lista» en la tabla del catálogo |
 | RF-PR-01, RF-PR-04 | P-02, P-03, P-04 | «Cómo sale el precio», abierto, con el origen de la base |
-| RF-PR-02, RF-PR-03 | P-04, P-02, P-03 | Botones de %; «Elegí el %» si nunca se vendió |
+| RF-PR-02, RF-PR-03 | P-04, P-02, P-03 | Botones de % y «Otro»; «Elegí el %» si nunca se vendió |
 | RF-PR-05, RF-PR-10 | P-04, P-03 | «Precio a mano»; último a mano con fecha y quién |
 | RF-PR-06, RF-PR-07 | P-04, P-16 | Redondeo al final del total; múltiplo en Precios |
 | RF-PR-08 | P-03, P-04 | «− X % del último pedido»; en Vender, «Aplicar − X %» de un toque |
@@ -477,12 +477,13 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-VE-02 | P-04 | Renglón «Sin stock» que se cobra igual |
 | RF-VE-03, RF-VE-04 | P-04, P-05 | Factura A o B; un medio de pago por venta |
 | RF-VE-05 | P-05 | «Cargar ventas en papel»: todas las del día en una planilla, desde la foto del cuaderno o a mano |
+| RF-VE-16, RF-VE-17 | P-05 | Debajo de cada renglón: «En el cuaderno: …», «Para revisar» con «Está bien», «Como la vez pasada», o los parecidos para elegir |
 | RF-VE-06 | P-04 | El buscador solo trae productos de listas o provisorios |
 | RF-VE-07 | P-04, P-16 | Cantidades por metro; paso por unidad en Ventas |
 | RF-VE-08 | P-05 | «Anular» y «Devolver productos», con motivo |
 | RF-VE-09 | P-05 | «Cerrar la caja» |
 | RF-VE-10 | P-02, P-04, P-06 | Caso «Código desconocido»; «Asociar uno» en «Productos» |
-| RF-VE-12, RF-VE-13 | P-05 | Filtros, «Ver otro día» con fecha; «Abrir la caja» con hora y cambio |
+| RF-VE-12, RF-VE-13 | P-05 | Filtros; botón del día («Ver otro día») y «Volver a hoy»; «Abrir la caja» con hora y cambio |
 | RF-IN-01 a RF-IN-03 | P-03, P-06 · sin pantalla | Stock, inventariado, valor contado |
 | RF-IN-04, RF-IN-05 | P-06 | Inventario; caso «Diferencia» |
 | RF-IN-06, RF-IN-07 | P-03, P-06, P-09 | «Ubicación y mínimo»; sugeridos por stock en el pedido |
@@ -515,7 +516,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-TE-26 | P-25, P-17 | Lista de atajos: cambiar, cambiar de lugar y volver a como viene; su tarjeta en Configuración |
 | RF-CF-28 | P-17 | «Letra grande», por usuario; solo en la computadora |
 | RF-CF-02 a RF-CF-04, RF-AN-10 | P-16, P-16b | Parámetros por sección; el horario del local |
-| RF-CF-29 | P-23 | El modelo de IA, si la cuenta es gratis o paga con su advertencia, y cada cuánto falla la lectura |
+| RF-CF-29 | P-23 | El modelo de IA, la clave de su proveedor y cada cuánto falla la lectura |
 | RF-CF-16 | P-23, P-16 | Claves de servicios: cargar, reemplazar y borrar, nunca mostradas, y el proyecto de los pedidos; «Datos públicos» en los parámetros |
 | RF-CF-08 a RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-18, RF-CF-20 | P-16 | «Copias de seguridad»: conexión, estado, avisos, registro y ajustes |
 | RF-EM-01 a RF-EM-04 | P-18 y el botón de la cabecera | Reportar error o mejora, con la captura marcada; lista de reportes |

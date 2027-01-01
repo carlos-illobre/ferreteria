@@ -60,7 +60,7 @@ export const InvoicesTable = ({ shown }: { shown: SupplierInvoice[] }): JSX.Elem
     { label: "", isRight: true },
   ];
   return (
-    <Table columns={columns}>
+    <Table columns={columns} class={styles.table}>
       {shown.map((invoice) => (
         <Row key={invoice.id} invoice={invoice} />
       ))}

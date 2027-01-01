@@ -31,7 +31,7 @@ export const recordAttempt = async (
   await db
     .insertInto("ai_attempt")
     .values({
-      ...{ id, photo_key: photoKey, provider: use.provider, model: use.model, plan: use.plan, kind },
+      ...{ id, photo_key: photoKey, provider: use.provider, model: use.model, plan: "paid", kind },
       ...{ outcome, is_automatic: isAutomatic ? 1 : 0, duration_ms: durationMs },
       ...{ input_tokens: input, output_tokens: output, cost_usd_e6: costUsdE6 },
       ...{ ended: null, created_at: now.toISOString() },

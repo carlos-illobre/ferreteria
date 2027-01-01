@@ -12,6 +12,10 @@ import type { AuditKeeping, AuditKeepingChange } from "@shared/audit/keepingType
 // ADR-0047 §3: only the parts the person may see.
 export const getAdminData = (): Promise<AdminParts> => http.get("/api/admin/admin");
 
+// RF-GE-10 ADR-0034 §1: every photo for the AI test, with its answer.
+export const deleteAiExamples = (key: string): Promise<unknown> =>
+  http.post("/api/reading/deleteExamples", {}, key);
+
 // CU-19 RF-US-38: what a person can do, and by which of their roles.
 export const getUserAccess = (id: string): Promise<UserAccess> =>
   http.get(`/api/admin/userAccess?id=${encodeURIComponent(id)}`);

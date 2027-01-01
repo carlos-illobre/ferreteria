@@ -1,13 +1,14 @@
 // POST /api/sales/paper (CU-10, RF-VE-05; ADR-0022 §5): the sales noted on paper on one day are written with
 // that day and no time, marked as paper sales, at the price noted (no surcharge nor rounding: it is what was
 // charged). Each one takes its products out of the stock (CU-08), in one transaction (a paper sale is the normal flow,
-// not an anomaly: ADR-0052 §2); then the reading of the notebook page is ended, so its photo is deleted (RF-GE-07), or, typed by
+// not an anomaly: ADR-0052 §2); in it too, what was picked for each text is remembered (RF-VE-17); then the reading of the notebook page is ended, so its photo is deleted (RF-GE-07), or, typed by
 // hand from it while no AI is chosen, kept as an example (RF-GE-10); and every device hears that the products
 // changed (ADR-0029 §3).
 import type { Context } from "hono";
 import type { Transaction } from "kysely";
 import type { AppEnv } from "@backend/app/appEnv";
 import { auditSummary } from "@backend/app/audit";
+import { businessDay } from "@backend/app/businessDay";
 import { catalogVersion } from "@backend/app/catalogVersion";
 import { events } from "@backend/app/events";
 import { moveStock } from "@backend/app/moveStock";
@@ -20,6 +21,8 @@ import { toCents } from "@shared/units/toCents";
 import { toE4 } from "@shared/units/toE4";
 import { pageAnswer } from "./pageAnswer";
 import { paperFacts, type PaperCost } from "./paperFacts";
+import { picksOf } from "./picksOf";
+import { rememberPicks } from "./rememberPicks";
 
 interface Origin {
   saleId: string;
@@ -74,6 +77,7 @@ export const savePaperSales = async (
   const { db } = c.var;
   const now = c.var.clock();
   const costs = await paperFacts(db, paper, now);
+  const picks = await picksOf(db, paper);
   const common = { day: paper.day, userId: c.var.session.userId, now, costs };
   const saleIds = await db.transaction().execute(async (trx) => {
     const ids: string[] = [];
@@ -82,6 +86,7 @@ export const savePaperSales = async (
       await writeSale(trx, sale, { ...common, saleId });
       ids.push(saleId);
     }
+    await rememberPicks(trx, picks, businessDay(now));
     return ids;
   });
   // Each sale took its products out of the stock (RF-AU-05: what the system changed, as counts).

@@ -5,6 +5,7 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { e2eToken } from "./e2eSession";
 import { signedIn } from "./signedIn";
 import { chargeSale } from "./confirmCharge";
+import { chooseMarkup } from "./markupSteps";
 
 test.slow();
 
@@ -30,7 +31,7 @@ const addSale = async (page: Page): Promise<void> => {
     .getByRole("option", { name: /Silicona acética/ })
     .first()
     .click();
-  await page.getByRole("radio", { name: /^100/ }).first().click();
+  await chooseMarkup(page, 100);
 };
 
 const leave = async (page: Page): Promise<void> => {

@@ -1,5 +1,4 @@
-// CU-24, RF-TE-39 to RF-TE-43: whole sales with only the four arrows, Enter and what is written in the search box: no Tab, no
-// Alt, no Esc and no mouse.
+// CU-24, RF-TE-39 to RF-TE-43: whole sales with only the four arrows, Enter and the words of the search.
 import { expect, test } from "@playwright/test";
 import { chargeWindow } from "./confirmCharge";
 import { go, marked, press, write } from "./keyboardSteps";
@@ -36,7 +35,7 @@ test("a product never sold: its profit is asked for as it comes, and «Cobrar» 
   await expect(marked(page)).toHaveText("300%");
   await look(page);
   await press(page, "ArrowRight", "Enter");
-  await expect(page.getByRole("radio", { name: "200%" })).toBeChecked();
+  await expect(page.getByRole("button", { name: "Ganancia 200 %" })).toBeVisible();
   await expect(marked(page)).toContainText(/adhesivo/i);
   await chargeIt(page);
 });

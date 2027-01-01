@@ -1,6 +1,7 @@
 // RF-GE-13 RF-GE-14 RF-US-22: Parámetros and Horario del local on the phone, and the old address.
 import { expect, test, type APIRequestContext, type Locator, type Route } from "@playwright/test";
 import { apiVersion } from "../../src/shared/api-version";
+import { pressSection } from "./paramSections";
 import { signedIn } from "./signedIn";
 import { e2eNoRolesToken } from "./e2eSession";
 
@@ -24,7 +25,9 @@ test.describe("en el celular", () => {
   test("RF-GE-14: lo inválido se dice y «Guardar» lleva a él, a la vista", async ({ page }) => {
     await signedIn(page, "/admin");
     const late = page.getByLabel("Pedido atrasado después de", { exact: true });
+    await pressSection(page, "Compras");
     await late.fill("-4");
+    await pressSection(page, "Precios");
     await page.getByLabel("Primero", { exact: true }).fill("310");
     const save = page.getByRole("button", { name: "Guardar", exact: true });
     await expect(save).toBeInViewport();

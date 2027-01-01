@@ -33,4 +33,14 @@ export interface SalesTables {
     expected_cents: number;
     counted_cents: number;
   };
+  // RF-VE-17: the product a person picked for a text written on paper: only the text of the product, never who bought it.
+  paper_text: {
+    // Its likenessKey: the text with every letter and number, «torn 8 × 50».
+    text: string;
+    product_id: string;
+    // How many times it was picked in a row.
+    times: number;
+    // The last business day it was picked or used.
+    last_day: string;
+  };
 }

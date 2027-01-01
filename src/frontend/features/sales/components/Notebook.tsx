@@ -2,21 +2,13 @@
 import { Fragment, type JSX } from "preact";
 import type { NotebookPage } from "@shared/sales/types";
 import styles from "./Notebook.module.css";
+import { Written } from "./Written";
 
 export interface NotebookProps {
   page: NotebookPage;
   isReading?: boolean;
   isShort?: boolean;
 }
-
-// What could not be read («1?00») is faded.
-const Written = ({ line }: { line: string }): JSX.Element => (
-  <>
-    {line.split(/(\S*\?\S*)/).map((part, index) => (
-      <Fragment key={index}>{part.includes("?") ? <span class={styles.dim}>{part}</span> : part}</Fragment>
-    ))}
-  </>
-);
 
 // The photo of the notebook page, with a line that sweeps it while it is read.
 export const Notebook = ({ page, isReading, isShort }: NotebookProps): JSX.Element => (

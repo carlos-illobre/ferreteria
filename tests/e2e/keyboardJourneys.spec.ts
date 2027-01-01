@@ -12,6 +12,7 @@ import {
   pressButton,
   write,
 } from "./keyboardSteps";
+import { markupButton } from "./markupSteps";
 
 test("Vender: a whole sale, from the search to «Cobrado»", async ({ page }) => {
   await goTo(page, { letter: "v", path: "/sell" });
@@ -23,8 +24,17 @@ test("Vender: a whole sale, from the search to «Cobrado»", async ({ page }) =>
   await markRow(page, "Silicona acética");
   await expect(finder).toBeFocused();
   await openMore(page);
-  await press(page, "3");
-  await expect(page.getByRole("radio", { name: /^100/ })).toBeChecked();
+  // Its number while it was never sold; with a profit, «Ganancia», which opens them on the one it has.
+  if (await page.getByRole("menuitem", { name: /^Ganancia 100 % 3$/ }).count()) await press(page, "3");
+  else {
+    await press(page, "g");
+    await expect(marked(page).last()).toHaveText(/ %$/);
+    await page.waitForTimeout(650);
+    await go(page, "ArrowDown", "25 %");
+    await go(page, "ArrowUp", /^100 %$/);
+    await press(page, "Enter");
+  }
+  await expect(markupButton(page, 100)).toBeVisible();
   await arrowTo(page, page.locator('[aria-haspopup="listbox"]'));
   await press(page, "Enter");
   await expect(marked(page).last()).toContainText("Efectivo");

@@ -78,12 +78,12 @@ test("delete asks first", async ({ page }) => {
   await shot(page, "secrets-delete");
 });
 
-// ADR-0034 §1 and §7, RF-CF-29: the model chosen without its key; in use with a free account, its warning and how it has been
-// going; with a paid one and few attempts yet.
+// ADR-0034 §1, RF-CF-29: the model chosen without its key; in use, and how it has been going; another provider's, with few
+// attempts yet and the key of the one before still loaded.
 for (const [state, name] of [
   ["aiNoKey", "secrets-ai-no-key"],
-  ["aiFree", "secrets-ai-free"],
-  ["aiPaid", "secrets-ai-paid"],
+  ["aiGoogle", "secrets-ai-google"],
+  ["aiClaude", "secrets-ai-claude"],
 ]) {
   test(`the reading of photos, ${state}`, async ({ page }) => {
     await openSecrets(page, `?secrets=${state}`);
@@ -95,7 +95,7 @@ for (const [state, name] of [
 test("choose the AI model", async ({ page }) => {
   await openSecrets(page);
   await page.getByRole("button", { name: "Elegir el modelo" }).click();
-  await page.getByRole("dialog").getByRole("radio", { name: "Gratis" }).click();
+  await page.getByRole("dialog").waitFor();
   await shot(page, "secrets-ai-model");
 });
 

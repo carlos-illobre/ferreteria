@@ -1,4 +1,4 @@
-// ADR-0034 §1 and §7, ADR-0049 §3, RF-CF-16: Google's key and the model it reads with, from Claves de servicios: the model and
+// ADR-0034 §1, ADR-0049 §3, RF-CF-16: Google's key and the model it reads with, from Claves de servicios: the model and
 // the key, tried with it by a minimal generation; another model, with the key in use; each change told and
 // audited, never with the key. Google is invented.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,12 +9,10 @@ import type { TestApp } from "@backend/app/testApp";
 import { aiChoice, aiUse } from "@backend/reading/aiInUse";
 import {
   fakeAi,
-  freeLite,
+  flashLite,
   aiKeyMadeUp,
   googleRefusal,
-  haiku,
   googleText,
-  paidLite,
   type FakeAi,
   type AiAnswer,
 } from "@backend/reading/aiFixtures";
@@ -53,7 +51,7 @@ describe("the model and its key", () => {
 
   it("RF-CF-16 ADR-0049 §3.5: the model, then its key, tried with it; everyone is told; off again without the key", async () => {
     const app = await secretsApp();
-    expect(await saveModel(app, freeLite)).toMatchObject({ isSaved: true, data: { ai: freeLite } });
+    expect(await saveModel(app, flashLite)).toMatchObject({ isSaved: true, data: { ai: flashLite } });
     expect([google.asked.length, await aiUse(app)]).toEqual([0, null]);
     app.setNow("2026-12-16T15:01:00.000Z");
     const saved = JSON.stringify(await saveKey(app));
@@ -65,17 +63,14 @@ describe("the model and its key", () => {
       key: aiKeyMadeUp,
       body: { contents: [{ parts: [{ text: expect.stringContaining("No hay ninguna foto") }] }] },
     });
-    expect([await savedKey(app), await aiUse(app)]).toEqual([
-      aiKeyMadeUp,
-      { provider: "google", plan: "free" },
-    ]);
+    expect([await savedKey(app), await aiUse(app)]).toEqual([aiKeyMadeUp, { provider: "google" }]);
     app.setNow("2026-12-16T15:02:00.000Z");
     await app.request("/api/secrets/delete", postJson({ secret: "photoGeminiKey" }));
     expect([await savedKey(app), await aiUse(app)]).toEqual([undefined, null]);
     expect(await secretNotices(app.db)).toEqual([
       "Usuario de prueba borró la clave de Google de la lectura de fotos.",
       "Usuario de prueba cargó la clave de Google de la lectura de fotos.",
-      "Usuario de prueba eligió Gemini 3.5 Flash-Lite, con cuenta gratis, para leer las fotos.",
+      "Usuario de prueba eligió Gemini 3.5 Flash-Lite para leer las fotos.",
     ]);
     expect(await activity(app)).toEqual([
       [chose, "done", null],
@@ -95,7 +90,7 @@ describe("the model and its key", () => {
     ["503", googleRefusal(503), "unreachable", "secret_unreachable"],
   ])("ADR-0049 §3.5: %s: not kept, and the activity says why", async (...[, answer, refusal, code]) => {
     const app = await secretsApp();
-    await saveModel(app, freeLite);
+    await saveModel(app, flashLite);
     google.answers(answer);
     expect(await saveKey(app)).toEqual({ isSaved: false, refusal });
     expect(await savedKey(app)).toBeUndefined();
@@ -104,22 +99,22 @@ describe("the model and its key", () => {
 
   it("RNF-31: Google out of reach: not kept", async () => {
     const app = await secretsApp();
-    await saveModel(app, freeLite);
+    await saveModel(app, flashLite);
     vi.stubGlobal("fetch", () => Promise.reject(new TypeError("down")));
     expect(await saveKey(app)).toEqual({ isSaved: false, refusal: "unreachable" });
   });
 });
 
 describe("changing the model", () => {
-  const other = { model: "gemini-3.8-flash", plan: "free" };
+  const other = { model: "gemini-3.8-flash" };
 
   it("ADR-0034 §1: another model is tried with the key in use; refused, the one there was stays", async () => {
     const app = await secretsApp();
-    await saveModel(app, freeLite);
+    await saveModel(app, flashLite);
     await saveKey(app);
     google.answers(googleRefusal(404));
     expect(await saveModel(app, other)).toEqual({ isSaved: false, refusal: "noModel" });
-    expect(await aiChoice(app.db)).toEqual(freeLite);
+    expect(await aiChoice(app.db)).toEqual(flashLite);
     expect((await activity(app)).at(-1)).toEqual([chose, "rejected", "secret_no_model"]);
     google.answers(yes);
     expect(await saveModel(app, other)).toMatchObject({ isSaved: true });
@@ -127,20 +122,15 @@ describe("changing the model", () => {
     expect(await aiChoice(app.db)).toEqual(other);
   });
 
-  it("ADR-0034 §7: only the kind of account changes without asking Google", async () => {
+  it("ADR-0034 §1: the same model again is not tried", async () => {
     const app = await secretsApp();
-    await saveModel(app, freeLite);
+    await saveModel(app, flashLite);
     await saveKey(app);
-    expect(await saveModel(app, paidLite)).toMatchObject({ isSaved: true, data: { ai: paidLite } });
-    expect([google.asked.length, await aiUse(app)]).toEqual([1, { provider: "google", plan: "paid" }]);
+    expect(await saveModel(app, flashLite)).toMatchObject({ isSaved: true });
+    expect(google.asked).toHaveLength(1);
   });
 
-  it.each([
-    [{ model: "otro", plan: "free" }],
-    [{ model: freeLite.model }],
-    [{ ...freeLite, plan: "" }],
-    [{ ...haiku, plan: "free" }],
-  ])("RNF-30: %j is refused (400)", async (body) => {
+  it.each([[{ model: "otro" }], [{}]])("RNF-30: %j is refused (400)", async (body) => {
     const app = await secretsApp();
     expect((await app.request("/api/secrets/model", postJson(body))).status).toBe(400);
   });
@@ -148,7 +138,7 @@ describe("changing the model", () => {
   it("RF-US-29: without a confirmation of who acts nothing changes", async () => {
     const app = await secretsApp();
     await app.db.updateTable("session").set({ confirmed_until: null }).execute();
-    expect(await saveModel(app, freeLite)).toMatchObject({ code: "confirm_needed" });
+    expect(await saveModel(app, flashLite)).toMatchObject({ code: "confirm_needed" });
     expect(await aiChoice(app.db)).toBeNull();
   });
 });

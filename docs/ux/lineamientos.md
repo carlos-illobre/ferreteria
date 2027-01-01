@@ -56,6 +56,8 @@
 - **[SI]** Cada pantalla resigna lo que menos importa: una
   columna va debajo del nombre en vez de cortarse, los íconos de las tarjetas dejan su lugar a la cifra y un gráfico
   de muchas barras rotula una de cada cinco.
+- **[OK]** Con zoom del navegador, la pantalla se corre hacia abajo en vez de apretar sus tarjetas. En 150 % lo del costado
+  pasa abajo si lo principal es una tabla, y cada renglón de la venta ocupa dos: el producto y, debajo, cantidad, precio e importe.
 - **[SI]** La versión normal de la computadora y la del celular no cambian en nada.
 
 ## Poco lugar (computadora con zoom del navegador)
@@ -286,9 +288,15 @@
 - **[OK]** En cada renglón de la venta, debajo del precio, va el **costo con IVA** («Costo $ 10.258»), para que
   el vendedor verifique el cálculo (costo × ganancia = precio). El ojito lo tapa como al resto del cálculo.
   En la computadora se lee sin esfuerzo (14 px), pero en gris y más fino, para no competir con el precio, que va en el color del texto.
-- **[OK]** El selector de porcentajes del renglón lleva el rótulo «GANANCIA» **dentro de su misma píldora**, en
-  letra chica de título de grupo, para que no se confunda con los datos del producto. Por debajo de 1500 px de
-  ancho, el rótulo va arriba de los porcentajes, dentro de la píldora.
+- **[SI]** En la computadora, un renglón con ganancia la dice en un botón chico, «Ganancia 100 %», que abre las cinco
+  opciones, con la de ahora marcada, y «Otro» con su caja de % (RF-PR-02). Enter o «Usar» aplica y cierra; Esc cierra.
+  `[OK]` Con el ojo puesto, la caja no muestra el % guardado (RF-PR-12).
+- **[SI]** Si el producto nunca se vendió, las opciones están a la vista, con «Otro» al final, que abre su caja al lado;
+  elegida una, queda el botón. `[OK]` Llevan el rótulo «GANANCIA» **dentro de su misma píldora**, en letra chica de título
+  de grupo; por debajo de 1500 px de ancho, arriba de los porcentajes.
+- **[SI]** En el celular, en «Producto», en Productos y en la ficha, los botones quedan a la vista y se suma «Otro», que
+  marcado dice cuál es («Otro 137%»). `[OK]` Donde los seis no entran en una fila, van de a tres; en el celular, su caja
+  se abre en una hoja.
 - **[OK]** «Cómo sale el total» es un desplegable abierto por defecto. Si se cierra, sigue cerrado durante esa
   venta y el panel se achica: no queda un hueco entre Cliente y «Cómo paga». Si el contenido no entra, el borde
   de abajo se esfuma (sin línea ni espacio de más) y «Cómo paga» con «Cobrar» quedan siempre a la vista.
@@ -323,8 +331,15 @@
 - **[OK]** «Cancelar el pedido» es un botón rojo suave, para que se note; no compite con el principal.
 
 ## Ventas del día
-- **[OK]** En la computadora, «Cargar ventas en papel» va arriba de la lista, a la derecha de los filtros, con marco y fondo del
-  color de la marca.
+- **[OK]** (revisar) El **día** es un botón con marco al lado del título (en el celular, debajo): calendario, «Hoy · vie 11/12» y
+  ▾. Abre el calendario de «Ver otro día». En otro día se pinta del color suave de la marca y tiene al lado «Volver a hoy». Es el
+  único lugar que dice el día.
+- **[OK]** (revisar) «Cargar ventas en papel» es el botón principal: en la cabecera, a la derecha; en el celular, en la barra de
+  abajo. No se mueve al cambiar el filtro ni el día.
+- **[OK]** (revisar) El de la caja («Abrir», «Cerrar», «Ver el cierre») va con marco y a lo ancho en su tarjeta; en el celular, en la
+  del resumen. Para quien no puede cargar ventas en papel, «Abrir la caja» y «Cerrar la caja» son el principal, y en el celular el
+  de la caja va en la barra.
+- **[OK]** (revisar) Los filtros van solos en su renglón, con su «?», pegados a la lista.
 - **[OK]** «Cargar ventas en papel» pide el día (sin hora: la hora no se registra a mano) y, por cada venta,
   el producto, la cantidad y el precio anotado en el papel (RF-VE-05, CU-10).
 
@@ -337,17 +352,26 @@
   factura (RF-CO-08). Tampoco se baja el catálogo.
 
 ## Administración
-- **[SI]** Parámetros es una sola pantalla: una tarjeta con una sección por módulo (Precios, Ventas, Stock, Compras,
-  Avisos, Costos fijos, Procesos, Datos públicos), cada una con su título grande, una línea que la explica y una raya
-  antes de la siguiente. Sin pestañas adentro.
-- **[SI]** Los porcentajes de ganancia van los cinco en una fila; los recargos por medio de pago y los pasos por
-  unidad, de a tres. En el celular, todos de a tres. Un valor suelto va en su renglón: nombre y explicación a la
-  izquierda, la caja a la derecha.
+- **[OK]** Parámetros es una sola pantalla: una tarjeta con un buscador arriba y una sección plegable por módulo (Precios, Ventas, Stock,
+  Compras, Avisos, Costos fijos, Procesos, Datos públicos). Cada sección es un renglón con su ícono, su nombre y, plegada, **cuánto vale
+  hoy** cada cosa: no hay que abrirla para saberlo. Las palabras del resumen se entienden sin conocer la pantalla. Sin pestañas adentro.
+- **[OK]** Al entrar están todas plegadas, siempre: así entran todas a la vista. Un enlace puede traer una abierta («Actualizar las
+  categorías», en Costos fijos).
+- **[OK]** El resumen sigue lo escrito, también sin guardar: el valor cambiado se resalta y el renglón dice «1 sin guardar»; con algo
+  inválido, «1 para revisar». «Guardar cambios» abre la sección de lo inválido.
+- **[OK]** El buscador filtra mientras se escribe, sin mirar tildes ni mayúsculas, por la sección, el nombre, la explicación y otras
+  palabras («interés» encuentra los recargos). Abre lo que coincide y esconde lo demás; si no hay nada, lo dice. Lo que está en otra
+  parte de Administración («horario», «copias», «actividad») se ofrece en un renglón que lleva ahí, solo a quien puede abrirlo.
+- **[OK]** Abierta, cada valor o grupo va en su panel gris, con cajas angostas. Los porcentajes de ganancia, los cinco en una fila (de a
+  tres en el celular); los medios de pago, con su color de siempre y la caja a la derecha, en dos columnas (una en el celular); los pasos
+  por unidad, de a tres. Un valor suelto: nombre y explicación a la izquierda, la caja a la derecha.
 - **[SI]** El valor inicial se dice solo cuando el valor es otro; lo recién cambiado se resalta y ofrece «Volver a» él.
 - **[SI]** Una sola barra, siempre a la vista, guarda o descarta todo: «Sin cambios» o cuántos hay. Con algo inválido,
   «Guardar cambios» dice cuál es y en qué sección, y lleva a su caja (RF-GE-14).
 - **[SI]** Al costado (en el celular, abajo), una sola tarjeta con Copias de seguridad y Actividad, con una raya entre las dos.
 - **[SI]** El Horario del local y Usuarios son pestañas aparte; el Horario se guarda con su propia barra.
+- **[SI]** Claves de servicios dice solo lo que ayuda a decidir o a hacer algo: una idea por renglón, nada repetido ni obvio, ninguna
+  opción que no cambie nada, y a la vista solo el proveedor de IA que se usa (RF-CF-29).
 
 ## Precio, ofertas y revisión
 - **[OK]** La fórmula del precio es una sola pieza en Vender, Productos y Producto: lista del proveedor (dice
@@ -417,7 +441,7 @@
 - **[OK]** Parámetros tiene todos los de RF-CF-04, en secciones de nombre corto: recargo o descuento de cada medio de pago (con signo menos
   es descuento), paso de venta de cada unidad (metro, kilo, litro), días para cargar ventas en papel, umbrales
   de avisos (aumento de costo, venta bajo costo, filas sin leer, precio simbólico) y categorías de costos fijos (se
-  sacan con la ✕ y se agregan escribiendo). «Actualizar las categorías», en Costos fijos, abre Parámetros.
+  sacan con la ✕ y se agregan escribiendo). «Actualizar las categorías», en Costos fijos, abre Parámetros en esa sección.
 - **[OK]** Reportes: la tarjeta grande alterna entre «Ventas» (el gráfico) y «El negocio» (RF-RE-02): ventas
   por medio de pago y por factura, compras, pagado a proveedores, cobrado a clientes, margen bruto, lo que deben
   los clientes, lo que se debe a proveedores y anomalías abiertas. En el celular, «El negocio» es una tarjeta más.
@@ -471,6 +495,9 @@
 - **[OK]** «Sacarle una foto al cuaderno» es el botón principal mientras no hay ninguna venta anotada, con «Guardar» apagado; después lo es «Guardar». Llena la planilla con las ventas de la hoja (producto, cantidad,
   precio anotado, medio y cliente). Lo que no se leyó claro queda marcado en rojo («Falta el precio») y no deja
   guardar hasta corregirlo. La foto queda a mano en «La foto» para comparar (RF-VE-05).
+- **[OK]** Debajo de cada renglón leído, en letra chica, «En el cuaderno: …» y cómo se eligió su producto: «Para revisar», con «Está
+  bien» al lado, o «Como la vez pasada». Sin elegir, los parecidos en renglones para tocar: nombre, marca y proveedor, y el precio a la
+  derecha. Se van al elegir uno; vuelven si se borra el buscador. Ningún botón fuerte nuevo (RF-VE-16, RF-VE-17).
 - **[OK]** Sigue siendo una ventana sobre Ventas del día: es una tarea de un rato, y al guardar se vuelve a la
   lista con las ventas nuevas.
 - **[OK]** Ventas del día y caja conserva «Cerrar la caja» (RF-VE-09).
@@ -502,7 +529,7 @@
   se abrió.
 - **[OK]** La pantalla y la pestaña de contar el stock se llaman **«Inventario»**, dentro de
   Mercadería.
-- **[OK]** «Ver otro día» abre directamente el calendario: se toca un día y se ven sus ventas y su caja.
+- **[OK]** El botón del día («Ver otro día») abre directamente el calendario: se toca un día y se ven sus ventas y su caja.
 - **[OK]** Las fechas se eligen con un calendario propio, con el estilo de la aplicación: mes con flechas, hoy
   marcado con un anillo, el día elegido lleno, los días que no se pueden elegir apagados, y atajos «Hoy» y
   «Ayer». El campo que siempre tiene una fecha la muestra como «Jue 10/12/2026», y al entrar en él, 10/12/2026.

@@ -92,7 +92,7 @@ describe("the notebook page's photo (RF-VE-05, CU-18)", () => {
       [true, "A"],
       [true, "B"],
     ]);
-    expect(paper.sales.value[2]?.lines[0]).toMatchObject({ price: "", isUnread: true, productId: "lija" });
+    expect(paper.sales.value[2]?.lines[0]).toMatchObject({ price: "", isUnread: true, product: "Lija 120" });
     expect([paper.date.value, paper.photo.value, paper.page.value?.head]).toEqual([
       "2026-12-10",
       "read",

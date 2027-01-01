@@ -9,7 +9,11 @@
     background: var(--sunken);
     border-radius: 0 0 var(--radius-card) var(--radius-card);
   }
-  .foot > button {
+  .save {
+    display: contents;
+  }
+  .foot > button,
+  .foot > .save > button {
     flex: none;
   }
   .count {

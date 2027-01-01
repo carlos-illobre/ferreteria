@@ -50,7 +50,7 @@ export const ReportsDesktop = (): JSX.Element => (
       <span class={`${text.quiet} ${styles.range}`}>{useReports().report.value.range}</span>
     </div>
     <ReportStats />
-    <Columns side={<Side />} gap="s4">
+    <Columns side={<Side />} gap="s4" canStack>
       <ChartCard />
     </Columns>
   </div>

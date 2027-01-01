@@ -47,7 +47,7 @@ export const screens: Record<string, Way> = {
   "/pay-missing": { token: e2ePayrollToken },
   "/reports": {},
   "/anomalies": {},
-  "/admin": {},
+  "/admin": { main: "Buscá un parámetro: recargo, redondeo…" },
   "/shop-hours": {},
   "/users": { main: "Correo" },
   "/roles": {},

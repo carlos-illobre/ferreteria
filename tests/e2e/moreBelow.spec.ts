@@ -14,7 +14,7 @@ const edgesOf = (one: Locator): Promise<{ top: number; bottom: number }> =>
 test("lineamientos «Scroll»: en la compu, los parámetros de Administración, hasta el final", async ({
   page,
 }) => {
-  await signedIn(page, "/admin");
+  await signedIn(page, "/admin?section=alerts");
   // The parameters are the only box with something to type in.
   await goDown(page.locator("div:has(input) + [data-more-below]"));
 });
@@ -66,6 +66,7 @@ const screens = [
   "/sell",
   "/anomalies",
   "/admin",
+  "/admin?section=sales",
   "/secrets",
   "/settings",
   "/roles",

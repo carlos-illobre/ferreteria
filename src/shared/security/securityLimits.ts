@@ -111,6 +111,8 @@ export const securityLimits = {
   roles: 100,
   // RF-US-26: roles one person may have.
   rolesPerPerson: 50,
+  // RF-VE-17, RNF-30: texts of the notebook remembered with their product; past them, the ones used longest ago are forgotten.
+  paperTextsKept: 5000,
   // RF-GE-19, RNF-30: photos one account may pass from its phone to its computer in an hour (one every 12 seconds): nothing is
   // saved, but each one is up to photoBytes in the server's memory.
   phonePhotosPerAccountHour: 300,
@@ -228,6 +230,9 @@ export const securityLimits = {
   // ADR-0048 §6, §8: the closing copy runs every day; with no day open in the shop's hours there is no closing time,
   // and it runs (and the restore test counts from) this time of Argentina.
   backupClosingFallbackTime: { hour: 23, minute: 0 },
+  // ADR-0049 §3.1: the last characters shown of a loaded key of the photos, to tell which one it is; none of a key shorter than so
+  // many, which they would help to guess.
+  photoKeyEnding: { shown: 4, keyAtLeast: 20 },
   // S5 SRV-6: after the copies' timer fails (the database locked), the minutes until it tries again.
   backupTimerRetryMinutes: 5,
   // RF-CF-09, RNF-33: the least minutes that must really pass between two copies (or two tests) of the timer, whatever

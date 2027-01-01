@@ -29,4 +29,9 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
+  @container screen (max-width: 54em) {
+    .five {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
 }

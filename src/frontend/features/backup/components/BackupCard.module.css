@@ -30,6 +30,11 @@
       align-self: center;
     }
   }
+  @container tight (max-width: 66em) {
+    .actions {
+      flex-wrap: wrap;
+    }
+  }
   @container screen (min-width: 1px) {
     .actions {
       flex-wrap: wrap;

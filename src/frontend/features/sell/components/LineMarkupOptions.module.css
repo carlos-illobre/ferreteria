@@ -1,0 +1,43 @@
+/* A line without a markup yet: the percentage choices and their label. */
+@layer components {
+  .options {
+    display: inline-flex;
+    gap: 1px;
+    row-gap: 0;
+    flex-wrap: wrap;
+    max-width: 100%;
+    padding: 2px;
+    border-radius: 12px;
+    background: var(--sunken);
+  }
+  .options button {
+    font: 500 var(--t11-5)/1 var(--font-display);
+    padding: 6px 3px;
+    border-radius: 10px;
+    color: var(--text-2);
+  }
+  .label {
+    align-self: center;
+    padding: 0 6px 0 8px;
+    font: 600 var(--t10-5)/1 var(--font-display);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+  @media (max-width: 1500px) {
+    .label {
+      flex-basis: 100%;
+      padding: 5px 8px 3px;
+    }
+  }
+  @container screen (min-width: 1px) {
+    /* «Producto y ganancia» is already over the column: its room goes to the options. */
+    .label {
+      display: none;
+    }
+    .options button {
+      min-height: 34px;
+      padding: 6px 7px;
+    }
+  }
+}

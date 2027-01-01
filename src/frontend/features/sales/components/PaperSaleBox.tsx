@@ -1,9 +1,10 @@
-// CU-10 RF-VE-05
+// CU-10 RF-VE-05 RF-VE-16
 import type { JSX } from "preact";
 import { Icon, useViewport } from "@modules/ui-kit/client/ui/index";
 import type { Paper, PaperLine, PaperSale } from "../createPaper";
 import { addLine, removeLine, removeSale } from "../paperActions";
 import { PaperLineCells } from "./PaperLineCells";
+import { PaperNoted } from "./PaperNoted";
 import { PaperSelects } from "./PaperSelects";
 import { paperSaleId } from "../paperCheck";
 import styles from "./PaperDialog.module.css";
@@ -47,28 +48,40 @@ const Problems = ({ problems }: { problems: string[] }): JSX.Element | null => {
   return <span class={styles.msg}>{`${text.charAt(0).toUpperCase()}${text.slice(1)}`}</span>;
 };
 
-// One paper sale: its products (one per line, «↳ Misma venta»), how it was paid, the customer and the
-// invoice, and what it lacks.
-export const PaperSaleBox = ({ paper, sale, problems }: PaperSaleBoxProps): JSX.Element => {
+interface MainRowProps extends PaperSaleBoxProps {
+  line: PaperLine;
+}
+
+// The sale with its first product and, read from the page, how it was written there.
+const MainRow = ({ paper, sale, line, problems }: MainRowProps): JSX.Element => {
   const isPhone = useViewport().isPhone.value;
-  const [first, ...rest] = sale.lines;
   const buttons = (
     <>
       <X label="Otro producto en esta venta" icon="plus" onClick={() => addLine(paper, sale.id)} />
       <X label="Quitar la venta" onClick={() => removeSale(paper, sale.id)} />
     </>
   );
+  const noted = line.page && <PaperNoted paper={paper} saleId={sale.id} line={line} page={line.page} />;
+  return (
+    <div class={styles.row}>
+      <PaperLineCells {...{ paper, saleId: sale.id, line }} {...(isPhone ? { buttons, noted } : {})} />
+      <PaperSelects
+        paper={paper}
+        sale={sale}
+        isCustomerWrong={problems.some((problem) => problem.includes("cuenta"))}
+      />
+      {!isPhone && [buttons, noted]}
+    </div>
+  );
+};
+
+// One paper sale: its products (one per line, «↳ Misma venta»), how it was paid, the customer and the
+// invoice, and what it lacks.
+export const PaperSaleBox = ({ paper, sale, problems }: PaperSaleBoxProps): JSX.Element => {
+  const [first, ...rest] = sale.lines;
   return (
     <div id={paperSaleId(sale)} class={`${styles.sale} ${sale.isRead ? styles.isRead : ""}`}>
-      <div class={styles.row}>
-        {first && <PaperLineCells paper={paper} saleId={sale.id} line={first} buttons={isPhone && buttons} />}
-        <PaperSelects
-          paper={paper}
-          sale={sale}
-          isCustomerWrong={problems.some((problem) => problem.includes("cuenta"))}
-        />
-        {!isPhone && buttons}
-      </div>
+      {first && <MainRow paper={paper} sale={sale} line={first} problems={problems} />}
       {rest.map((line) => (
         <SubRow key={line.id} paper={paper} sale={sale} line={line} />
       ))}

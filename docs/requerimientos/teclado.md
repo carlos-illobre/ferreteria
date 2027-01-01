@@ -101,8 +101,8 @@ calendario.
 - **RF-TE-44** `[SI]` **Al abrir una pantalla, el cursor está en su caja principal,** listo para escribir: el buscador, o la
   caja de lo que se viene a hacer. Vale también al volver a la pantalla; en una ventana, es su primera caja (RF-TE-10).
   - **La tienen** Vender, Planilla, Productos, Historial, Inventario, Pedido (en borrador), Recepción (a mano), Clientes,
-    Recibos, Empleados, Usuarios («Correo») y Atajos de teclado.
-  - **Las demás no tienen:** sus cajas cambian algo que ya está guardado (los parámetros, el nombre de un rol) o son de
+    Recibos, Empleados, Parámetros (su buscador), Usuarios («Correo») y Atajos de teclado.
+  - **Las demás no tienen:** sus cajas cambian algo que ya está guardado (el nombre de un rol) o son de
     un paso posterior (el comentario de una anomalía), y ahí se escribiría sin querer. El cursor no está en ninguna y las
     flechas andan enseguida.
   - Si los datos tardan y la persona ya apretó una tecla, hizo clic o escribe en otra caja, el cursor no se mueve. En el
@@ -119,7 +119,7 @@ calendario.
   «Precio a mano», «Sacar», la ganancia y las secciones, que se abren con Enter.
 - **RF-TE-41** `[SI]` **Un producto que nunca se vendió pide su ganancia solo:** al sumarlo con el teclado, la marca va a sus
   porcentajes, en el mismo renglón, y el cursor sigue en el buscador. ← y → la mueven, Enter elige y la marca pasa al
-  renglón. El renglón lo dice: «Nunca se vendió: elegí la ganancia (← → y Enter), o tocá el lápiz para poner el precio a
+  renglón; en «Otro», Enter abre su caja, y otro Enter aplica lo escrito. El renglón lo dice: «Nunca se vendió: elegí la ganancia (← → y Enter), o tocá el lápiz para poner el precio a
   mano». En la ventana «Producto» sin precio, la marca empieza también ahí. En los primeros 0,6 s no toma un Enter.
 - **RF-TE-42** `[SI]` **«Cobrar» lleva a lo que falta:** en la computadora, si falta un precio («Falta el precio de 1
   producto»), apretarlo, con Enter, su atajo o el mouse, muestra los porcentajes del primero que no lo tiene; si es la

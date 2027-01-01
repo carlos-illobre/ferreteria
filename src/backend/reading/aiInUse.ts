@@ -1,5 +1,4 @@
-// ADR-0034 §1, RF-GE-10, RF-GE-11: the AI chosen in Claves de servicios: its model, whether its account is free or paid, and
-// its key. notChosen: no model yet (or one the catalogue no longer has); noKey: chosen, without its key. Read on each
+// ADR-0034 §1, RF-GE-10, RF-GE-11: the AI chosen in Claves de servicios: its model and its key. notChosen: no model yet (or one the catalogue no longer has); noKey: chosen, without its key. Read on each
 // use: a change rules from the next photo on.
 import type { Kysely } from "kysely";
 import * as v from "valibot";
@@ -9,19 +8,15 @@ import { readSecret, secretsDirOf, type SecretName } from "@backend/app/secretFi
 import type { Database } from "@backend/db/schema";
 import { aiChoiceSchema } from "@shared/reading/aiChoiceSchemas";
 import { aiModels, aiProviderOf, type AiModelId } from "@shared/reading/aiModels";
-import type { AiPlan, AiUse } from "@shared/reading/types";
+import type { AiUse } from "@shared/reading/types";
 import { secretCatalog } from "@shared/secrets/secretCatalog";
 
 export interface AiChoice {
   model: AiModelId;
-  plan: AiPlan;
 }
 
 export const aiChoice = async (db: Kysely<Database>): Promise<AiChoice | null> => {
-  const kept = {
-    model: await publicSetting(db, "photoAiModel"),
-    plan: await publicSetting(db, "photoAiPlan"),
-  };
+  const kept = { model: await publicSetting(db, "photoAiModel") };
   const { success, output } = v.safeParse(aiChoiceSchema, kept);
   return success ? output : null;
 };
@@ -41,8 +36,8 @@ export const aiInUse = async ({ db, filesDir }: Pick<StartContext, "db" | "files
   return key ? { ...choice, key } : "noKey";
 };
 
-// RF-US-13: to whom the photos go now, and with which kind of account.
+// RF-US-13: to whom the photos go now.
 export const aiUse = async (run: Pick<StartContext, "db" | "filesDir">): Promise<AiUse> => {
   const ai = await aiInUse(run);
-  return typeof ai === "string" ? null : { provider: aiModels[ai.model].provider, plan: ai.plan };
+  return typeof ai === "string" ? null : { provider: aiModels[ai.model].provider };
 };

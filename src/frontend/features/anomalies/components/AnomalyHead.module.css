@@ -28,4 +28,10 @@
       line-height: 1.25;
     }
   }
+  /* Large text: whole (RF-CF-28). */
+  @container screen (min-width: 1px) {
+    .what {
+      display: block;
+    }
+  }
 }

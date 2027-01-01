@@ -15,4 +15,10 @@
       overflow: hidden;
     }
   }
+  /* Large text: whole (RF-CF-28). */
+  @container screen (min-width: 1px) {
+    .detail {
+      display: block;
+    }
+  }
 }

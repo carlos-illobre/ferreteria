@@ -6,7 +6,7 @@ import { postJson } from "@backend/app/postJson";
 import { testApp } from "@backend/app/testApp";
 import { idempotencyKeyHeader } from "@modules/request-guard/shared/protocol";
 import { securityLimits } from "@shared/security/securityLimits";
-import { aiKeyMadeUp, fakeAi, freeLite, googleRefusal, paidLite } from "./aiFixtures";
+import { aiKeyMadeUp, fakeAi, flashLite, googleRefusal, haiku } from "./aiFixtures";
 import { reader } from "./reader";
 import { webpPhoto } from "./testReading";
 
@@ -51,8 +51,8 @@ it("RNF-30: the tests of a key, by loading it or changing its model, have their 
   const key = { secret: "photoGeminiKey", value: aiKeyMadeUp };
   expect(await times("/api/secrets/save", key)).toEqual(allButLast);
   expect(google.asked).toHaveLength(keyTestsPerAccountHour);
-  const models = await times("/api/secrets/model", freeLite);
+  const models = await times("/api/secrets/model", flashLite);
   expect(models).toEqual(allButLast);
-  expect((await app.request("/api/secrets/model", postJson(paidLite))).status).toBe(429);
+  expect((await app.request("/api/secrets/model", postJson(haiku))).status).toBe(429);
   google.close();
 });

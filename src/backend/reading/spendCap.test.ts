@@ -1,10 +1,10 @@
-// RNF-23, ADR-0034 §6: the month's cap is never passed: each paid reading sets aside the most it may cost before asking; the
-// answer settles it, no answer in time leaves it spent, and with a free account nothing is. And the refusals «Reintentar» gets
+// RNF-23, ADR-0034 §6: the month's cap is never passed: each reading sets aside the most it may cost before asking; the
+// answer settles it, no answer in time leaves it spent. And the refusals «Reintentar» gets
 // past (RF-GE-08), and what a reading under way says once its key is deleted.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { secretsDirOf, writeSecret } from "@backend/app/secretFiles";
 import { inventedDocuments } from "./mocks/inventedDocuments";
-import { chooseAi, fakeAi, freeLite, googleText, paidLite, type AiAnswer, type FakeAi } from "./aiFixtures";
+import { chooseAi, fakeAi, flashLite, googleText, type AiAnswer, type FakeAi } from "./aiFixtures";
 import type { AiChoice } from "./aiInUse";
 import { gemini } from "./gemini";
 import { reader, type ReaderAnswer } from "./reader";
@@ -59,7 +59,7 @@ describe("the month's cap", () => {
 
   it("RNF-23: a photo that could pass the cap is not asked for", async () => {
     // At most 8000 tokens in at US$ 0,30 a million and 8192 out at US$ 2,50: 22.880 millionths.
-    const app = await capped(228, paidLite);
+    const app = await capped(228, flashLite);
     expect((await app.read(webpPhoto(1))).status).toBe(409);
     expect([google.asked.length, await spent(app)]).toEqual([0, []]);
     await setCap(app, 229);
@@ -68,7 +68,7 @@ describe("the month's cap", () => {
   });
 
   it("RNF-23: no answer in time leaves the most it may have cost spent, in its attempt too", async () => {
-    const app = await capped(400, paidLite);
+    const app = await capped(400, flashLite);
     google.answers(silent);
     giveUpSoon();
     expect((await app.read(webpPhoto(1))).status).toBe(504);
@@ -86,15 +86,6 @@ describe("the month's cap", () => {
     expect((await app.read(webpPhoto(1))).status).toBe(502);
     expect(await spent(app)).toEqual([]);
     expect((await app.read(webpPhoto(1))).status).toBe(200);
-  });
-
-  it("RNF-23: with a free account nothing is set aside nor spent, also without an answer", async () => {
-    const app = await capped(1, freeLite);
-    expect(await statusesOf(app, 4)).toEqual([200, 200, 200, 200]);
-    google.answers(silent);
-    giveUpSoon();
-    expect((await app.read(webpPhoto(9))).status).toBe(504);
-    expect(await spent(app)).toEqual([0, 0, 0, 0]);
   });
 
   it("RF-GE-08: a reading under way does not bring the 80 % notice forward", async () => {
@@ -123,7 +114,7 @@ it("RF-GE-08: «Reintentar» with the same photo reads it once the cap is raised
 });
 
 it("RF-GE-10: a photo read says so, though its key was deleted meanwhile", async () => {
-  const app = await capped(1000, freeLite);
+  const app = await capped(1000, flashLite);
   vi.spyOn(gemini, "reader").mockImplementationOnce(() => ({
     read: async () => {
       await writeSecret(secretsDirOf(app.filesDir), "photo-gemini-key", "");

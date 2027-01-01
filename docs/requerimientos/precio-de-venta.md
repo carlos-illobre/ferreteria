@@ -5,8 +5,8 @@
   Se muestra en ese orden: precio de lista, menos descuentos, más ganancia y, al final, más IVA.
   El redondeo es siempre el **último paso**, sobre el total de la venta (RF-PR-06).
 - **RF-PR-02** `[SI]` El vendedor elige el % de ganancia entre opciones configurables
-  (iniciales: **300, 200, 100, 50, 25**; siempre números redondos). La elección se guarda por
-  producto y se preselecciona en la próxima venta de ese producto.
+  (iniciales: **300, 200, 100, 50, 25**) o escribe otro en «Otro»: cualquier número entero de **0 a 1000**. Con otra cosa
+  dice por qué y no lo aplica. La elección se guarda por producto y se preselecciona en la próxima venta de ese producto.
 - **RF-PR-03** `[OK]` Si el producto nunca se vendió, no se preselecciona ningún %.
 - **RF-PR-04** `[SI]` La fórmula completa, con sus valores y el **origen de la base**, está siempre
   a la vista del vendedor. El precio calculado es un **precio sugerido**.

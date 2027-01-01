@@ -4,7 +4,7 @@ import { beforeEach, expect, it } from "vitest";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import type { Database } from "@backend/db/schema";
 import { aiFiguresOf } from "./aiFiguresOf";
-import { freeLite, paidLite } from "./aiFixtures";
+import { flashLite } from "./aiFixtures";
 
 const now = new Date("2026-12-16T15:00:00.000Z");
 let app: TestApp;
@@ -24,7 +24,8 @@ const noted = async (created_at: string, ...attempts: Attempt[]): Promise<void> 
           id: crypto.randomUUID(),
           kind: "invoice" as const,
           provider: "google",
-          ...freeLite,
+          ...flashLite,
+          plan: "paid" as const,
           is_automatic: 0 as const,
         },
         ...{ duration_ms: 1, input_tokens: 0, output_tokens: 0, cost_usd_e6: 0, ended: null, created_at },
@@ -34,12 +35,10 @@ const noted = async (created_at: string, ...attempts: Attempt[]): Promise<void> 
     .execute();
 };
 
-it("RF-CF-29: with no attempt in 30 days there is nothing to say; those of another account or model do not count", async () => {
+it("RF-CF-29: with no attempt in 30 days there is nothing to say; those of another model do not count", async () => {
   await noted("2026-11-16T14:59:59.000Z", { photo_key: "a", outcome: "read" });
-  await noted("2026-12-16T14:00:00.000Z", { photo_key: "b", outcome: "read", plan: "paid" });
   await noted("2026-12-16T14:00:00.000Z", { photo_key: "c", outcome: "read", model: "gemini-3.8-flash" });
-  expect(await aiFiguresOf(app.db, freeLite, now)).toBeNull();
-  expect((await aiFiguresOf(app.db, paidLite, now))?.month.attempts).toBe(1);
+  expect(await aiFiguresOf(app.db, flashLite, now)).toBeNull();
 });
 
 it("RF-CF-29: the two periods, why it failed, the photos and the hours", async () => {
@@ -62,7 +61,7 @@ it("RF-CF-29: the two periods, why it failed, the photos and the hours", async (
     { photo_key: "d", outcome: "saturated" },
     { photo_key: "d", outcome: "saturated", is_automatic: 1 },
   );
-  expect(await aiFiguresOf(app.db, freeLite, now)).toEqual({
+  expect(await aiFiguresOf(app.db, flashLite, now)).toEqual({
     week: {
       ...{ attempts: 5, failed: 2, photos: 3, unread: 0, retried: 1, saved: 2, corrected: 1 },
       failures: expect.arrayContaining([

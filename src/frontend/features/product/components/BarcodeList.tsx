@@ -30,8 +30,10 @@ export const BarcodeList = (): JSX.Element => {
         {record.file.value.barcodes.map(({ code, isFromList }) => (
           <div key={code} class={codes.code}>
             <Icon name="barcode" size="s" />
-            <span class={`${text.num} ${text.grow}`}>{barcodeGroups(code).join(" ")}</span>
-            <span class={text.quieter}>{isFromList ? "de la lista" : "asociado"}</span>
+            <span class={codes.said}>
+              <span class={text.num}>{barcodeGroups(code).join(" ")}</span>
+              <span class={text.quieter}>{isFromList ? "de la lista" : "asociado"}</span>
+            </span>
             <RemoveCodeButton
               code={code}
               productName={record.file.value.product.name}

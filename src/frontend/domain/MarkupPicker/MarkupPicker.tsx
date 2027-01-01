@@ -1,5 +1,7 @@
-// The markup options in a row of equal buttons (RF-PR-02).
+// The markup options in a row of equal buttons, and «Otro» for any other (RF-PR-02).
 import type { JSX } from "preact";
+import { formatPercent } from "@modules/es-ar/shared/formatPercent";
+import { OtherMarkup } from "./OtherMarkup";
 import styles from "./MarkupPicker.module.css";
 
 export interface MarkupPickerProps {
@@ -12,22 +14,25 @@ export interface MarkupPickerProps {
 
 export const MarkupPicker = ({ markups, value, onChange, isStart }: MarkupPickerProps): JSX.Element => (
   <div
-    class={styles.grid}
+    class={styles.picker}
     role="radiogroup"
     aria-label="Porcentaje"
     data-mark-start={isStart && value === null ? "" : undefined}
   >
-    {markups.map((markup) => (
-      <button
-        key={markup}
-        type="button"
-        role="radio"
-        aria-checked={markup === value}
-        class={styles.option}
-        onClick={() => onChange(markup)}
-      >
-        {`${markup}%`}
-      </button>
-    ))}
+    <div class={styles.grid}>
+      {markups.map((markup) => (
+        <button
+          key={markup}
+          type="button"
+          role="radio"
+          aria-checked={markup === value}
+          class={styles.option}
+          onClick={() => onChange(markup)}
+        >
+          {formatPercent(markup, { isTight: true })}
+        </button>
+      ))}
+      <OtherMarkup {...{ markups, value, onChange }} class={styles.option} />
+    </div>
   </div>
 );

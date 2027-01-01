@@ -36,4 +36,10 @@
       font-size: var(--t36);
     }
   }
+  /* Two by two, so the amounts go whole. */
+  @container screen (max-width: 46em) {
+    .stats.stats.stats.stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
 }

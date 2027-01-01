@@ -1,18 +1,23 @@
 // CU-02 Parámetros (/admin), Horario del local (/shop-hours) and Usuarios (/users): the approved look of the screens, their
 // layers and states.
 import { test, type Page } from "@playwright/test";
+import { centre } from "./centre";
 import { countdown } from "./countdown";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
+import { pressSection } from "./pressSection";
 import { shot } from "./shot";
 
 const openAdmin = (page: Page, mode: Mode = "light"): Promise<void> =>
-  open(page, "/admin", { mode, ready: "Porcentajes de ganancia" });
+  open(page, "/admin", { mode, ready: "Datos públicos" });
 const openUsers = (page: Page, mode: Mode = "light"): Promise<void> =>
   open(page, "/users", { mode, ready: "Quién puede entrar" });
 
-// The first parameter, in sight on both devices.
-const first = (page: Page): Promise<void> => page.getByLabel("Primero", { exact: true }).click();
+// The first parameter, with its section open.
+const first = async (page: Page): Promise<void> => {
+  await pressSection(page, "Precios");
+  await page.getByLabel("Primero", { exact: true }).click();
+};
 
 for (const mode of ["light", "dark"] as const) {
   test(`default, ${mode}`, async ({ page }) => {
@@ -40,8 +45,8 @@ test("without the parameters", async ({ page }) => {
   await shot(page, "admin-without-params");
 });
 
-// One section under the other: Precios is in sight; Ventas for its two sets by three, Avisos for its field without a unit
-// (RF-AN-10), Datos públicos for the end of the screen.
+// A section open: Ventas for the payment methods, Avisos for its field without a unit (RF-AN-10), Datos públicos for the end of the
+// screen.
 for (const [name, seen] of [
   ["Ventas", "Paso de venta de cada unidad"],
   ["Avisos", "Años que se guardan los errores revisados"],
@@ -49,6 +54,7 @@ for (const [name, seen] of [
 ] as const) {
   test(`section ${name}`, async ({ page }) => {
     await openAdmin(page);
+    await pressSection(page, name);
     await page.getByText(seen, { exact: true }).scrollIntoViewIfNeeded();
     await shot(page, `admin-section-${name.toLowerCase().replaceAll(" ", "-").replaceAll("ú", "u")}`);
   });
@@ -85,6 +91,9 @@ test.describe("states", () => {
     await first(page);
     await page.getByLabel("Primero", { exact: true }).fill("350");
     await shot(page, "admin-changed");
+    // CU-02: folded, its section says it too.
+    await pressSection(page, "Precios");
+    await shot(page, "admin-changed-folded");
   });
 
   test("invalid", async ({ page }) => {
@@ -99,6 +108,7 @@ test.describe("states", () => {
 
   // RF-PN-07: past its maximum («entre 0 y 50»), said like under the minimum.
   test("over the maximum", async ({ page }) => {
+    await pressSection(page, "Procesos");
     const field = page.getByLabel("Versiones anteriores que se guardan", { exact: true });
     await field.scrollIntoViewIfNeeded();
     await field.fill("80");
@@ -159,9 +169,11 @@ for (const [how, text] of [
 
 // RF-CF-16 ADR-0049 §4: «Datos públicos», the last section; with what is typed not valid.
 test("public data not valid", async ({ page }) => {
-  await open(page, "/admin?public=empty", { ready: "Porcentajes de ganancia" });
-  // The cursor first, as a person: the box comes into sight with room for what it says.
-  await page.getByLabel("Correo de Privacidad").focus();
-  await page.getByLabel("Correo de Privacidad").fill("consultas@");
+  await open(page, "/admin?public=empty", { ready: "Datos públicos" });
+  await pressSection(page, "Datos públicos");
+  const box = page.getByLabel("Correo de Privacidad");
+  await box.fill("consultas@");
+  await page.getByText("Tiene que ser un correo").waitFor();
+  await centre(box);
   await shot(page, "admin-public-data-invalid");
 });

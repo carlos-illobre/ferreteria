@@ -54,4 +54,21 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s3);
   }
+  /* Large text in a small window (the browser's zoom): the cards keep a height one can read in, and the screen scrolls. */
+  @container screen (max-width: 54em) {
+    .columns {
+      min-height: 480px;
+    }
+  }
+  /* The least room of all: the side goes under the main column, which takes the whole width. */
+  @container screen (max-width: 46em) {
+    .columns {
+      min-height: 540px;
+    }
+    .columns.canStack.canStack {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 540px auto;
+      height: auto;
+    }
+  }
 }

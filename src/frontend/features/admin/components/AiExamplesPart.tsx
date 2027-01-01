@@ -10,14 +10,22 @@ import { AiExamplesCard } from "./AiExamplesCard";
 import { AiExamplesDrawer } from "./AiExamplesDrawer";
 
 export const AiExamplesPart = (): JSX.Element | null => {
-  const { aiExamples, notices } = useAdmin();
+  const { aiExamples: kept, notices, deleteExamples } = useAdmin();
+  const aiExamples = kept.value;
   const [isOpen, setIsOpen] = useState(false);
   if (!aiExamples.length) return null;
   return (
     <>
       <PermissionNotices notices={notices} place="aiExamples" />
       <AiExamplesCard groups={aiExamples} onOpen={() => setIsOpen(true)} />
-      {isOpen && <AiExamplesDrawer groups={aiExamples} notices={notices} onClose={() => setIsOpen(false)} />}
+      {isOpen && (
+        <AiExamplesDrawer
+          groups={aiExamples}
+          notices={notices}
+          onClose={() => setIsOpen(false)}
+          onDelete={() => void deleteExamples()}
+        />
+      )}
     </>
   );
 };

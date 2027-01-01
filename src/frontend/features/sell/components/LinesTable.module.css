@@ -54,4 +54,29 @@
       padding-block: 9px;
     }
   }
+  /* Large text with the browser's zoom: each line in two rows, the product over its quantity, price and amount, so the amount
+     and «Sacar» are never out of sight. */
+  @container screen (max-width: 54em) {
+    .lines thead {
+      display: none;
+    }
+    .lines :is(table, tbody) {
+      display: block;
+    }
+    .lines tr {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+    }
+    .lines td {
+      display: grid;
+      align-content: center;
+      justify-items: end;
+    }
+    .lines.lines td:first-child {
+      grid-column: 1 / -1;
+      display: flex;
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+  }
 }

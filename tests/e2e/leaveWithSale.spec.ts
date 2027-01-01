@@ -11,6 +11,7 @@ import {
 } from "./e2eSession";
 import { signedIn } from "./signedIn";
 import { chargeSale } from "./confirmCharge";
+import { chooseMarkup } from "./markupSteps";
 
 const CHARGE = "**/api/sell/charge";
 const NOT_SAVED = /^No se pudo guardar el cobro de/;
@@ -41,7 +42,7 @@ const chargedIn = async (page: Page, token: string): Promise<Page> => {
     .getByRole("option", { name: /Silicona acética/ })
     .first()
     .click();
-  await page.getByRole("radio", { name: /^100/ }).first().click();
+  await chooseMarkup(page, 100);
   await chargeSale(page);
   await expect(page.getByText(/^Cobrado ·/)).toBeVisible();
   return other;

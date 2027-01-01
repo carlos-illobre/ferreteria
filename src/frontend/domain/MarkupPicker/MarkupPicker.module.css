@@ -1,22 +1,37 @@
+/* The markup options: six in a row, «Otro» with room for its number; where they do not fit (the phone, a narrow card),
+   three and three. */
 @layer components {
+  .picker {
+    container-type: inline-size;
+    min-width: 0;
+  }
   .grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(max-content, 1fr);
     gap: 6px;
   }
   .option {
     font-family: var(--font-display);
     font-size: var(--t15);
-    padding: 8px 0;
+    padding: 8px 6px;
     border-radius: 14px;
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--ink);
     box-shadow: var(--shadow-press);
+    white-space: nowrap;
   }
   .option[aria-checked="true"] {
     background: var(--selected);
     color: var(--on-selected);
     border-color: transparent;
+  }
+  @container (max-width: 400px) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .option {
+      padding-inline: 0;
+    }
   }
 }

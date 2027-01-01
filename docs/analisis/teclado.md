@@ -160,7 +160,7 @@ es de un renglón vale para el marcado.
 La construcción revisa la lista contra los botones de cada pantalla. Las teclas del dibujo de Procesos no se cambian.
 
 **«Otras cosas»:** ninguna pantalla necesita un botón nuevo. La lista sirve donde el renglón tiene varias acciones:
-Vender (foto, código de barras, ganancia), Productos (foto, código de barras), Planillas (bajar la planilla), Pedidos
+Vender (foto, código de barras, ganancia: abre sus opciones; si nunca se vendió, cada una con su número), Productos (foto, código de barras), Planillas (bajar la planilla), Pedidos
 y Facturas (pasar a otra columna), Pedido (descuento) y Usuarios (roles y acceso de cada persona). Sin renglón
 marcado, la cabecera la tiene en Inventario, Ventas, Cliente, Costos fijos y Actividad; en Procesos son los botones
 del diagrama abierto.

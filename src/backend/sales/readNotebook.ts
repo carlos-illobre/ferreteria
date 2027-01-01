@@ -1,7 +1,6 @@
 // POST /api/sales/readNotebook (CU-10, CU-18, RF-VE-05; ADR-0034): the photo of a notebook page of paper sales,
-// read. Each line is linked to the one product of the catalog that has every word read (none or several: the
-// seller picks it) and to the only customer it names (onlyNamed). The
-// page's day is kept only within the days back of Administración. Not read (no provider chosen, RF-GE-10): without
+// read. Each line comes with its product or the few to pick it from (linkNotebook, RF-VE-16, RF-VE-17) and
+// the only customer it names (onlyNamed). The page's day is kept only within the days back of Administración. Not read (no provider chosen, RF-GE-10): without
 // a document.
 import type { Context } from "hono";
 import type { Kysely } from "kysely";
@@ -11,54 +10,43 @@ import { onlyNamed } from "@backend/app/onlyNamed";
 import { readParams } from "@backend/app/readParams";
 import type { Database } from "@backend/db/schema";
 import { readPhoto } from "@backend/reading/readPhoto";
-import { searchWords } from "@shared/catalog/searchWords";
 import { addDays } from "@modules/es-ar/shared/addDays";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { NotebookReading } from "@shared/sales/notebookReadingSchema";
 import type { PhotoReading } from "@shared/reading/types";
 import type { NotebookLine, NotebookPage } from "@shared/sales/types";
+import { type LinkedProduct, linkNotebook } from "./linkNotebook";
+import { namesSomeone } from "./namesSomeone";
+import { wordsOfNames } from "./wordsOfNames";
+
+interface Customer {
+  id: string;
+  name: string;
+}
 
 type Db = Kysely<Database>;
 type ReadLine = NotebookReading["lines"][number];
-
-const productOf = async (db: Db, read: string | null): Promise<{ id: string; name: string } | null> => {
-  const words = searchWords(read ?? "");
-  if (!words.length) return null;
-  const found = await words
-    .reduce((query, word) => query.where("search_text", "like", `%${word}%`), db.selectFrom("product"))
-    .select(["id", "name"])
-    .where("status", "!=", "notForSale")
-    .where("linked_product_id", "is", null)
-    .limit(2)
-    .execute();
-  const [only, another] = found;
-  return only && !another ? only : null;
-};
 
 // As the sheet's fields take it: «2,5»; empty when it could not be read.
 const quantityText = (quantity: number | null): string =>
   quantity === null ? "" : String(quantity).replace(".", ",");
 
-const customerIdOf = ({ customer }: ReadLine, customers: { id: string; name: string }[]): string | null =>
+const customerIdOf = ({ customer }: ReadLine, customers: Customer[]): string | null =>
   onlyNamed(customer, customers)?.id ?? null;
 
-const lineOf = async (
-  db: Db,
-  line: ReadLine,
-  customers: { id: string; name: string }[],
-): Promise<NotebookLine> => {
-  const product = await productOf(db, line.product);
-  const linked = product
-    ? { productId: product.id, product: product.name }
-    : { productId: null, product: line.product ?? "" };
-  return {
-    ...{ written: line.written, ...linked, quantity: quantityText(line.quantity), price: line.price },
-    ...{
-      paymentMethod: line.paymentMethod ?? "cash",
-      customerId: customerIdOf(line, customers),
-    },
-  };
+const productRead = ({ product }: ReadLine): string => product?.trim() ?? "";
+
+// RF-VE-17: with who bought it in it, it is only shown.
+const notedOf = (line: ReadLine): string | null => {
+  const product = productRead(line);
+  return product === "" || namesSomeone(product, wordsOfNames([line.customer ?? ""]), "") ? null : product;
 };
+
+const lineOf = (line: ReadLine, linked: LinkedProduct, customers: Customer[]): NotebookLine => ({
+  ...{ written: line.written, ...linked, noted: notedOf(line) },
+  ...{ quantity: quantityText(line.quantity), price: line.price },
+  ...{ paymentMethod: line.paymentMethod ?? "cash", customerId: customerIdOf(line, customers) },
+});
 
 const dayInReach = async (db: Db, day: string | null, now: Date): Promise<string | null> => {
   const today = businessDay(now);
@@ -71,8 +59,10 @@ export const readNotebook = async (c: Context<AppEnv>): Promise<PhotoReading<Not
   const { readingId, document, spend } = await readPhoto(c, "notebook");
   if (!document) return { readingId, document, spend };
   const customers = await db.selectFrom("customer").select(["id", "name"]).orderBy("name").execute();
-  const lines = [];
-  for (const line of document.lines) lines.push(await lineOf(db, line, customers));
-  const day = await dayInReach(db, document.day, c.var.clock());
+  const now = c.var.clock();
+  const noted = document.lines.map((line) => ({ text: productRead(line), price: line.price }));
+  const linked = await linkNotebook(db, noted, now);
+  const lines = document.lines.map((line, at) => lineOf(line, linked[at] as LinkedProduct, customers));
+  const day = await dayInReach(db, document.day, now);
   return { readingId, document: { head: day ? dayMonth(day) : "", day, lines }, spend };
 };

@@ -56,7 +56,8 @@ export const useSlidingInk = <T extends HTMLElement>(
       isPlaced.current = placeInk(el, chosen, isPlaced.current) || isPlaced.current;
     };
     const observer = new ResizeObserver(place);
-    observer.observe(el);
+    // The items too: in several rows the box keeps its size when one of them grows (a count that arrives).
+    for (const each of [el, ...el.children]) observer.observe(each);
     place();
     return () => observer.disconnect();
   }, [activeKey, chosen]);

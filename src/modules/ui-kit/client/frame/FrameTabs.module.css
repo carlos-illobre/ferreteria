@@ -81,6 +81,12 @@
       padding: 0 9px;
     }
   }
+  /* Large text: the tabs that do not fit go in a second row. */
+  @media (min-width: 900px) {
+    html[data-text="large"] .desktop .strip {
+      flex-wrap: wrap;
+    }
+  }
   .phone {
     position: sticky;
     top: 0;

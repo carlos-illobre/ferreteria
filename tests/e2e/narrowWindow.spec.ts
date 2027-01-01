@@ -1,15 +1,13 @@
-// ADR-0009, docs/ux/lineamientos.md «Poco lugar»: the ordinary look in the window a small computer has with the browser's zoom
+// ADR-0009, docs/ux/lineamientos.md «Poco lugar»: the ordinary look on the phone and in the window a small computer has with the browser's zoom
 // at 110, 125 and 150 %: on every screen no text is cut and there is no horizontal bar; what does not fit in height scrolls.
 import { expect, test } from "@playwright/test";
+import { e2ePhoneToken } from "./e2eSession";
 import { go, screens } from "./keyboardScreens";
 import { expectWhole } from "./largeTextMeasure";
 import { manyScrews } from "./manyScrews";
-
-const zooms = [
-  { zoom: "110 %", width: 1242, height: 590 },
-  { zoom: "125 %", width: 1093, height: 520 },
-  { zoom: "150 %", width: 911, height: 433 },
-];
+import { phoneContext } from "./phoneContext";
+import { signedIn } from "./signedIn";
+import { zooms } from "./zooms";
 
 for (const route of Object.keys(screens))
   test(`lineamientos «Poco lugar»: ${route} con zoom: nada cortado ni con barra horizontal`, async ({
@@ -63,3 +61,20 @@ test("lineamientos «Poco lugar», CU-06: con un producto elegido, Productos y s
       await expectWhole(page);
     });
 });
+
+// The boards go sideways, one state at a time: what is beside is out on purpose. And so are the numbers of the days under the
+// thin bars of Reportes, one of every five.
+const boards = ["/orders", "/invoices", "/expenses", "/reports"];
+const onPhone = Object.entries(screens).filter(([route, { from }]) => !from && !boards.includes(route));
+
+for (const [route, { token = e2ePhoneToken }] of onPhone)
+  test(`ADR-0009: ${route} en el celular: nada cortado ni con barra horizontal`, async ({ browser }) => {
+    const phone = await phoneContext(browser);
+    const page = await phone.newPage();
+    await signedIn(page, route, token);
+    // With its data on it, not still to come.
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
+    await expectWhole(page);
+    await phone.close();
+  });

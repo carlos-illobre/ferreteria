@@ -24,6 +24,16 @@
     border-radius: var(--radius-sm);
     background: var(--sunken);
   }
+  /* Where it came from goes under the code when it does not fit beside it. */
+  .said {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 4px;
+    min-width: 0;
+  }
   @keyframes up {
     from {
       opacity: 0;

@@ -4,6 +4,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { scan, watchScans } from "./scanTyped";
 import { signedIn } from "./signedIn";
 import { confirmCharge } from "./confirmCharge";
+import { chooseMarkup, markupButton } from "./markupSteps";
 
 const openWithKeyboard = async (page: Page, path: string): Promise<void> => {
   await watchScans(page);
@@ -19,7 +20,7 @@ const openSale = async (page: Page): Promise<void> => {
   await openWithKeyboard(page, "/sell");
   await page.getByPlaceholder("Buscá un producto para sumarlo").fill("silicona");
   await page.getByRole("option", { name: /Silicona acética/ }).click();
-  await page.getByRole("radio", { name: /^100/ }).click();
+  await chooseMarkup(page, 100);
   await expect(charge(page)).toBeEnabled();
 };
 
@@ -43,7 +44,7 @@ test("a code read with «Otras cosas» open, or in the menu, chooses nothing", a
   await expect(more(page)).toBeVisible();
   await scan(page, "2134");
   await settled(page);
-  await expect(page.getByRole("radio", { name: /^100/ })).toBeChecked();
+  await expect(markupButton(page, 100)).toBeVisible();
   await expect(more(page)).toBeVisible();
   await page.keyboard.press("Escape");
   await page.keyboard.press("Alt+0");

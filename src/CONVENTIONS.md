@@ -143,8 +143,11 @@ params ≤ 3 (use one props object) · no `any` · no non-null `!` · explicit r
 - **Little room** goes under `@container tight (max-width: 66em)`: with large text, a window 1366 px wide; with the ordinary one, a window
   narrower than 1300 px (the browser's zoom at 110 or 125 %), and `54em` is the zoom at 150 %. A wider ordinary window is never `tight`.
   In a low window (up to 700 px) a screen whose cards would be squeezed says its `min-height`, and `.screen` scrolls with its «more below».
+  With large text the zoom goes further: `@container screen (max-width: 54em)` is 125 % and `46em`, 150 %; there `Columns` with
+  `canStack` puts its side under the main column (a table that needs the width; never a side that shows what was chosen).
   Outside the screen (menu, windows): `html[data-text="large"]` inside `@media (min-width: 900px)`.
-- `tests/e2e/largeTextScreens.spec.ts` opens every screen in the mode and measures that nothing is small, cut or with a horizontal bar;
+- `tests/e2e/largeTextScreens.spec.ts` opens every screen in the mode, at 100 % and with each zoom, and measures that nothing is
+  small, cut, written over something else, out of reach or with a horizontal bar; `largeTextZoom.spec.ts`, what shows after a tap;
   `narrowWindow.spec.ts`, the ordinary look with the browser's zoom.
 
 ## Visual tests
@@ -468,6 +471,8 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Caja / Apertura / Cierre / Volver a abrir la caja | cashRegister / `openCash` / cashClose (`closeCash`) / `reopenCash` |
 | Anular / Devolución (de una venta) | `voidSale` / `returnSale` (`sale_return`) |
 | Hoja del cuaderno (ventas en papel) / Producto elegido de la lista | `NotebookPage` (`readNotebook`) / `PaperLine.productId` (`PaperProduct`) |
+| Parecido (de lo anotado con un producto) / Los parecidos para elegir / «Para revisar», «Como la vez pasada» | likeness (`src/shared/likeness`, `alikeProducts`, `chooseAlike`) / `NotebookOption` (`offeredProducts`) / `NotebookMatch` `likely`, `remembered` |
+| Lo que se recuerda de un texto del cuaderno | `paper_text` (`likenessKey`, `picksOf`, `rememberPicks`, `rememberedProducts`) |
 | Cuenta corriente | account (customer credit) |
 | Cliente / Bloquear | customer / `blockCustomer` |
 | Cobrar la cuenta / Imputación / Compra saldada | `chargeAccount` / `imputePayment` (`account_imputation`) / `isPurchasePaid` |
@@ -508,7 +513,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Con IVA / Sin IVA | isWithVat |
 | Precio simbólico | symbolic (param) |
 | Lectura de fotos / Lectura usada / Tope de gasto | reading (`readPhoto`) / `readingUsedSchema` / aiMax, aiSpend |
-| Proveedor de IA / Modelo / Cuenta gratis o paga / Cada intento y sus fallas | `aiProviders` (`aiAdapters`) / `aiModels` / `AiPlan` / `ai_attempt` (`ReadingOutcome`, `AiFigures`) |
+| Proveedor de IA / Modelo / Final de la clave / Cada intento y sus fallas | `aiProviders` (`aiAdapters`) / `aiModels` / `ending` (`secretsScreenOf`) / `ai_attempt` (`ReadingOutcome`, `AiFigures`) |
 | Indicador (métrica) | metric |
 | Versión nueva (de la aplicación) | oldVersion (`HttpError` kind, 426) |
 | Rol / Permiso / Permisos que necesita | role / permission / `needs` |

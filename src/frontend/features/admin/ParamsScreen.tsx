@@ -18,10 +18,12 @@ const hasSystem = (): boolean => canDo("backups.manage", "audit.manage");
 // The copies (CU-20), handed in by the app, and how long the activity is kept, each only with its permission.
 const System = ({ backups }: { backups: ComponentChildren }): JSX.Element | null =>
   hasSystem() ? (
-    <Card isPop delay={60} class={styles.system}>
-      {backups}
-      <AuditKeepingCard />
-    </Card>
+    <div class={styles.system} data-system tabIndex={-1}>
+      <Card isPop delay={60}>
+        {backups}
+        <AuditKeepingCard />
+      </Card>
+    </div>
   ) : null;
 
 const Desktop = ({ backups }: { backups: ComponentChildren }): JSX.Element => {

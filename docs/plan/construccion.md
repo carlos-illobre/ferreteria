@@ -358,8 +358,6 @@ Cada fila depende solo de la aprobación del responsable. Leen: su fila del mapa
 - **Dueña de:** el catálogo de proveedores y modelos, los adaptadores de Google y Anthropic, el modelo y su tipo de cuenta en «Claves de servicios», la
   clave probada con el modelo, el registro de cada intento y sus figuras, Privacidad según el estado.
 - **Queda pendiente:**
-  - «Borrar las fotos de ejemplo» en Parámetros: la ruta está (`POST /api/reading/deleteExamples`, `params.edit`); falta el botón
-    donde se ven (`features/admin`).
   - **R2c:** otros proveedores (su entrada, su clave y su adaptador), cuando el responsable lo pida.
   - **R2d:** probar un modelo antes de cambiarlo, con las fotos de ejemplo ya guardadas.
   - **S3b:** revisión de seguridad (Constitución 2.4.4) por quien no la construyó: la clave, lo que se manda, los
@@ -3813,7 +3811,7 @@ RS5 y CR1 a CR3 pueden ir a la vez que lo demás.
 | A5 | Volver a correr `deploy/oracle/install.sh` con los mismos parámetros (agrega el despliegue automático); leer el tema una vez, en su propia terminal por SSH, con `sudo cat /home/ferrebress/ntfy-topic`; crear en GitHub el ambiente `pruebas` limitado a `main`, con los secretos `DEPLOY_NTFY_TOPIC` (ese valor) y `DEPLOY_URL` (`https://<subdominio>`); volver a correr «Despliegue» ([paso a paso](../../deploy/oracle/README.md#4-conectar-github-con-el-servidor-a5)) | I3 |
 | A6 | Crear el cliente OAuth de Google para el subdominio y cargar sus datos en `env` del servidor | V1 (solo para usarlo en la VPS) |
 | A7 | Crear el token *fine-grained* de GitHub (Issues, solo este repositorio); cargar el repositorio y el token desde «Claves de servicios» ([paso a paso](../../deploy/oracle/README.md#6-token-de-github-para-pedir-el-lector-nuevo-a7)) | V7 (solo para el issue real) |
-| A8 | Crear la clave en Google AI Studio y, en «Claves de servicios», elegir el modelo, decir si la cuenta es gratis o paga y cargar la clave | R2b |
+| A8 | Crear la clave en Google AI Studio y, en «Claves de servicios», elegir el modelo y cargar la clave | R2b |
 | A9 | Activar *secret scanning*, *push protection* y las alertas de Dependabot en GitHub | B0 |
 | A10 | Cargar `OWNER_EMAIL` (la cuenta de Google del responsable que tiene los roles fijos) en `env` del servidor, desde su propia terminal por SSH ([paso a paso](../../deploy/oracle/README.md#recuperar-el-superadministrador)) | S1f (en el servidor) · **hecha** |
 | A11 | **Antes de C1:** en el proyecto de Google Cloud de pruebas, habilitar «Google Drive API» y sumar `drive.file` en *Data Access* y, solo para la prueba, la dirección de vuelta local que dice el README de `tools/drive-probe/`; crear un segundo proyecto de prueba con «Google Drive API» habilitada y su cliente. **Durante C1:** correr la sonda desde su terminal por SSH, mover la carpeta cuando la sonda lo pide y hacer «Hacer una copia» de un archivo en Drive. **Después:** quitar la dirección de vuelta y borrar el segundo proyecto | C1 |

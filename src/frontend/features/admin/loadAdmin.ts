@@ -5,6 +5,7 @@ import type { AdminStore } from "./AdminContext";
 import { getAdminData } from "./api";
 import { createAdmin } from "./createAdmin";
 import { createUserAccess } from "./createUserAccess";
+import { exampleActions } from "./exampleActions";
 import { paramActions } from "./paramActions";
 import { shopHoursActions } from "./shopHoursActions";
 import { userRoleActions } from "./userRoleActions";
@@ -16,6 +17,7 @@ export const loadAdmin = async (): Promise<AdminStore> => {
     ...paramActions(admin),
     ...shopHoursActions(admin),
     ...accessActions(admin),
+    ...exampleActions(admin),
     ...userRoleActions(admin),
     userAccess: createUserAccess(admin),
   };

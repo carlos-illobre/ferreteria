@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-CO-02, RF-CO-03, RF-CO-04, RF-VE-05, RF-RE-03, RF-GE-07 a RF-GE-11, RF-CF-16, RF-CF-29; RNF-11, RNF-22, RNF-23, RNF-31
+- **Requerimientos relacionados:** RF-CO-02, RF-CO-03, RF-CO-04, RF-VE-05, RF-VE-16, RF-VE-17, RF-RE-03, RF-GE-07 a RF-GE-11, RF-CF-16, RF-CF-29; RNF-11, RNF-22, RNF-23, RNF-31
 
 ## Contexto
 La IA lee **cuatro documentos**: remito, factura de proveedor, hoja del cuaderno (manuscrita) y
@@ -29,8 +29,8 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
    - **Una clave y un modelo por tarea.** Esto es solo para **leer fotos** (remitos, facturas, cuaderno, comprobantes y toda foto
      que haya que interpretar). Las planillas y lo que se haga después con IA no usan esta clave: cada tarea lleva la suya y su
      modelo, aunque el proveedor sea el mismo. Por eso el archivo y el identificador dicen la tarea (`photo-gemini-key`).
-   - Se elige **proveedor y modelo**. Están en el código: los proveedores en `src/shared/reading/aiProviders.ts` (su clave,
-     si tiene cuenta gratis y qué hace con lo que recibe) y los modelos en `aiModels.ts` (id, nombre y precios con la fecha
+   - Se elige **proveedor y modelo**. Están en el código: los proveedores en `src/shared/reading/aiProviders.ts` (su clave
+     y qué hace con lo que recibe, también si la cuenta es gratis) y los modelos en `aiModels.ts` (id, nombre y precios con la fecha
      desde la que rigen). Hoy: de Google, **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`), el primero, y Gemini 3.8
      Flash (`gemini-3.8-flash`); de Anthropic, Claude Haiku 5.5 (`claude-haiku-5-5`) y Claude Sonnet 5.6
      (`claude-sonnet-5-6`), para manuscritos difíciles. Ids y precios, de las páginas de
@@ -39,8 +39,10 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
    - Los cuatro documentos usan el **único modelo elegido**. Una lectura en curso termina con el que empezó. Si falla, no
      se pasa sola a otro modelo ni a otro proveedor.
    - Cada proveedor tiene su clave, guardada al lado de la otra en `data/secrets/` (ADR-0049 §3): cambiar de proveedor no
-     borra ninguna. Se prueba con el modelo elegido o, si es de otro proveedor, con el primero del suyo. Cambiar de modelo
-     con su clave cargada lo prueba antes de guardarlo. El modelo va en los ajustes públicos (`aiModel`, `aiPlan`).
+     borra ninguna. A la vista está solo la del modelo elegido; de otra que quedó cargada, un renglón para borrarla.
+     De cada una se ven los últimos 4 caracteres (ADR-0049 §3.1). Se prueba con el modelo elegido o, si es de otro proveedor, con el primero del suyo. Cambiar de modelo
+     con su clave cargada lo prueba antes de guardarlo. El modelo va en los ajustes públicos (`photoAiModel`).
+     Un `photoAiPlan` de antes (gratis o paga) no se lee: esa instalación sigue sin elegir nada de nuevo.
    - **Sin modelo elegido, o sin su clave, la lectura está apagada** y todo se carga a mano (RF-GE-10, RF-GE-11).
    - Las **fotos de ejemplo** que se juntan mientras no hay modelo elegido (hasta 20, RF-GE-10) se conservan al elegirlo,
      para comparar modelos más adelante. Las borra quien las ve. No se suben al repositorio. Con la lectura encendida no se
@@ -65,28 +67,42 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
    de barras, después por parecido del texto normalizado entre los productos de ese proveedor. Lo dudoso
    va a Anomalías: el renglón sin producto (producto provisorio), el precio distinto del pedido y la lectura
    que el usuario corrigió. **Nunca entra stock sin la confirmación del usuario.**
+   - **El cuaderno** (RF-VE-16) compara contra todo lo vendible, con funciones puras de `src/shared/likeness/`: lee el texto y cada
+     producto igual (palabras, letras sueltas y medidas), puntúa qué parte de lo escrito tiene cada uno, pesada por lo rara que es la palabra, y
+     decide. Los umbrales, cada uno con su motivo, están en `likenessRules.ts`; las abreviaturas, en `abbreviations.ts`. Se prueba
+     con dos tablas de renglones inventados, una hecha para engañarlo, donde elegir mal es una falla.
+   - Corre en el servidor después de la lectura (`backend/sales/linkNotebook.ts`). El catálogo se prepara para cada hoja y no
+     queda en memoria. Con 30.000 productos: 0,7 s en prepararlo y 0,5 s una hoja de 200 renglones, medidos en desarrollo; cede el
+     turno a los demás pedidos en el medio.
+   - **Memoria** (RF-VE-17): tabla `paper_text` (texto, producto, veces, último día), del negocio, en las copias. Va
+     antes que el parecido. Su clave (`likenessKey`) es mucho más literal que el puntaje: guarda cada letra y cada número, porque lo que
+     el puntaje junta de más se ve y se corrige, y lo que juntara la memoria vendría elegido. No entra en la auditoría: no la cambia la persona a mano, sale de las ventas que guarda.
+   - Elegir un producto de los ofrecidos, o confirmarlo, no cuenta como corregir la lectura (`ai.correctedShare`).
+   - **Remitos y facturas no lo usan todavía.** Para usarlo en el remito: mover `readCatalogLikeness.ts` a `backend/app/`, pasarle
+     los productos del proveedor y llamar a `alikeProducts` y `chooseAlike` en lugar de `closestProduct`, y que la pantalla de Recepción
+     muestre las opciones. La factura hoy no lee renglones: antes habría que pedirlos.
 5. **Pedido síncrono** con hasta 30 s de espera y clave de idempotencia: el reintento recibe la misma
    lectura sin pagarla dos veces. Si falla, la pantalla ofrece «Reintentar» y «Cargar a mano» (RF-GE-09).
    - **Un solo reintento automático:** si el servicio dice que está saturado (503; 529 en Anthropic; 429 de Google sin decir que
      sea el límite de la cuenta) en los primeros 15 s, el servidor prueba una vez más a los 2 s. Muchos cortes duran un momento y la persona
      ya está esperando. El primer corte **se cuenta igual**.
 6. **Tope de gasto** (RNF-23): cada lectura guarda su costo (ADR-0024), los tokens que informa el proveedor por el precio
-   pago del día (0 con la cuenta gratis, que por eso no se frena por lo que gastó antes una paga; un tope de 0 sí la frena); al 80 % del tope de Administración (RF-CF-04)
+   pago del día, siempre: la aplicación no sabe si la cuenta es gratis, así que el gasto es una estimación, como si fuera paga, y el tope rige igual. Lo ya
+   anotado en 0 queda así; al 80 % del tope de Administración (RF-CF-04)
    la pantalla de lectura lo avisa; cuando la próxima foto puede pasarlo, ofrece la carga a mano (RF-GE-08).
    - **Reserva:** antes de pedir se aparta lo máximo que puede costar esa lectura (8.000 tokens de entrada, una estimación por
      arriba, y los 8.192 de salida que se piden como máximo, por el precio del modelo) y solo se pide si entra en lo que
      queda, contando lo apartado por las otras en curso. Con la respuesta se anota el costo que informa el proveedor y la
-     reserva se suelta; si no contesta en 30 s queda anotado lo máximo, porque puede cobrarlo igual. Con la cuenta gratis todo es 0.
+     reserva se suelta; si no contesta en 30 s queda anotado lo máximo, porque puede cobrarlo igual.
    - Las reservas están solo en memoria y no entran en el gasto ni en el aviso del 80 %: un reinicio no deja ninguna. Lo que se
      pierde: el costo de una lectura que el reinicio cortó no queda anotado.
-   - El rechazo por el tope no queda guardado con la clave de la foto: si se sube el tope o se pasa a la cuenta gratis, «Reintentar» la lee.
+   - El rechazo por el tope no queda guardado con la clave de la foto: si se sube el tope, «Reintentar» la lee.
    - **Por cuenta y por hora:** 60 fotos de cada tipo de documento y 10 pruebas de clave por cada camino (cargarla, cambiar el modelo o el
      proyecto) (`securityLimits.ts`).
 7. **Privacidad:** se puede usar una cuenta **gratis** aunque el proveedor use las fotos para mejorar sus productos (lo
    aceptó el responsable).
-   - La cuenta gratis y su advertencia son del proveedor que la tiene (hoy, Google). La clave no dice si la cuenta es gratis
-     o paga: lo marca quien elige el modelo.
-   - Con «gratis», una advertencia queda a la vista en esa pantalla y al elegirla.
+   - La clave no dice si la cuenta es gratis o paga, y la aplicación no lo pregunta: una respuesta equivocada no protegería a nadie.
+   - Una sola advertencia, corta, al elegir un modelo de un proveedor con cuenta gratis (hoy, Google).
    - Según los [términos de Google](https://aistudio.google.com/docs/terms): con la gratis usa lo mandado para mejorar sus
      productos, puede haber personas que lo lean y pide no mandar datos personales; con la paga no lo usa para eso y lo
      guarda un tiempo limitado para controlar abusos.
@@ -94,12 +110,14 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
      no entrena con lo mandado por su API y lo borra
      [dentro de los 30 días](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data),
      salvo por un mal uso (hasta 2 años) o por la ley.
-   - La página Privacidad dice lo que pasa en esa instalación en ese momento: a nadie, o a qué proveedor y con qué cuenta
-     (RF-US-13).
-8. **Disponibilidad** (RF-CF-29): cada intento deja una fila en `ai_attempt`, también los que fallan: cuándo, proveedor, modelo, cuenta,
+   - La página Privacidad dice lo que pasa en esa instalación en ese momento: a nadie, o a qué proveedor y qué hace con
+     ellas, con la cuenta gratis y con la paga (RF-US-13).
+8. **Disponibilidad** (RF-CF-29): cada intento deja una fila en `ai_attempt`, también los que fallan: cuándo, proveedor, modelo,
    tipo de documento, cuánto tardó, cómo terminó (leída; servicio saturado; límite de la cuenta; sin respuesta en 30 s;
    respuesta que no sirve; otra falla), si lo repitió el servidor, tokens, costo y qué hizo la persona con lo leído. Un
    identificador al azar une los intentos de una misma foto. Nunca la foto, su nombre ni lo que dice.
+   - La columna `plan` ya no dice nada: cada fila nueva lleva `paid`. No se borra, para no sacar una columna en horario del
+     local y poder volver a la versión anterior (ADR-0021 §3).
    - Se guardan **un año** (alcanza para comparar un modelo con el anterior y la misma época) y se borran con las tareas del
      día (ADR-0037). Van en las copias.
    - Los cortes del servicio no son anomalías: se ven ahí. Una falla que nadie espera (la clave dejó de servir) sí.
