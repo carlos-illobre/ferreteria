@@ -26,12 +26,13 @@ export const saveNewOrder = (supplier: string, key: string): Promise<Order> =>
 
 // What a draft holds now: each change, and its «Deshacer» (ADR-0027 §2).
 export const saveDraft = (order: Order): Promise<Order> => {
-  const lines = order.lines.flatMap(({ productId, quantity, discount }) =>
-    productId === null ? [] : [{ productId, quantity, discount }],
+  const lines = order.lines.flatMap(({ productId, quantity, discount, discounts }) =>
+    productId === null ? [] : [{ productId, quantity, discount, discounts }],
   );
   const draft: SaveDraft = {
     orderId: order.id,
     discount: order.discount,
+    discounts: order.discounts,
     expectedOn: order.expectedOn,
     lines,
   };

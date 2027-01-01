@@ -8,7 +8,7 @@ import type { ScanVia } from "./scanVia";
 import { useBarcodeReader } from "./useBarcodeReader";
 
 // How long the simulated camera takes to read.
-const READ_MS: Record<ScanVia, number> = { own: 1500, computer: 2600, phone: 2400, connect: 0, ask: 0 };
+const READ_MS: Record<ScanVia, number> = { own: 1500, computer: 2600, phone: 2400, connect: 0 };
 // The read code stays in sight a moment before the window moves on.
 const SHOWN_MS = 450;
 
@@ -24,7 +24,7 @@ export interface ScanReadOf {
 
 // The simulated camera (the linked phone's too) reads the sample's code after a while.
 const useSimulatedRead = ({ via, sample, isBlocked }: ScanReadOf, onCode: (code: string) => void): void => {
-  const isReading = isOwnCamera(via) ? !isBlocked : via === "phone";
+  const isReading = via !== "connect" && !(isBlocked && via !== "phone");
   const code = sample && isReading ? sample.code : null;
   useEffect(() => {
     if (code === null) return undefined;

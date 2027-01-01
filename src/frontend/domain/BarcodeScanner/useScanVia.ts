@@ -1,5 +1,5 @@
 // RF-VE-01 RF-US-06 RF-SC-35: which camera reads for this device, and changing it: the phone uses only its own; the
-// computer asks: the linked phone's, and without one it shows how to connect it, or its own.
+// computer, its own or the linked phone's, and without one it shows how to connect it.
 import { useState } from "preact/hooks";
 import { phoneConnect } from "../LinkedPhone/phoneConnect";
 import { useLinkedPhone } from "../LinkedPhone/useLinkedPhone";
@@ -17,31 +17,24 @@ export interface ScanChoice {
   // They chose the phone, connected now or not.
   isPhoneChosen: boolean;
   toOther: () => void;
-  // The phone is connected already.
   toPhone: () => void;
-  // What was asked, answered.
-  byPhone: () => void;
-  byComputer: () => void;
 }
 
 // The phone chosen, or the one that went away meanwhile: with none, how to connect it.
 const phoneVia = (owner: string | null): ScanVia =>
   owner === null && phoneConnect.View ? "connect" : "phone";
 
-const canUsePhone = (owner: string | null): boolean => owner !== null || phoneConnect.View !== null;
+const viaOf = (chosen: ScanVia, owner: string | null): ScanVia =>
+  chosen === "phone" ? phoneVia(owner) : chosen;
 
-// With only one camera to use there is nothing to ask.
-const viaOf = (chosen: ScanVia, owner: string | null): ScanVia => {
-  if (chosen === "ask" && !canUsePhone(owner)) return "computer";
-  return chosen === "phone" ? phoneVia(owner) : chosen;
-};
+const canUsePhone = (owner: string | null): boolean => owner !== null || phoneConnect.View !== null;
 
 // What the phone reads comes through the server: in a cut only this device's camera is left.
 export const useScanVia = (isPhone: boolean): ScanChoice => {
   const phoneOwner = useLinkedPhone();
   const isCut = isCutHere();
-  const [own, first]: [ScanVia, ScanVia] = isPhone ? ["own", "own"] : ["computer", "ask"];
-  const [chosen, setVia] = useState<ScanVia>(first);
+  const own = isPhone ? "own" : "computer";
+  const [chosen, setVia] = useState<ScanVia>(own);
   const via = isCut ? own : viaOf(chosen, phoneOwner);
   return {
     via,
@@ -52,7 +45,5 @@ export const useScanVia = (isPhone: boolean): ScanChoice => {
     // «connect» stays until its owner is done with the phone (phoneConnect), though it is linked before.
     toOther: () => setVia(isOwnCamera(via) ? phoneVia(phoneOwner) : "computer"),
     toPhone: () => setVia("phone"),
-    byPhone: () => setVia(phoneVia(phoneOwner)),
-    byComputer: () => setVia("computer"),
   };
 };

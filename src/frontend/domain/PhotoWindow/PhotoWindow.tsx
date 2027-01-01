@@ -40,8 +40,6 @@ interface CameraFootProps {
 }
 
 const CameraFoot = ({ choice, onSwitch, onUse, onClose }: CameraFootProps): JSX.Element => {
-  const back = { onClick: onClose };
-  if (choice.via === "ask") return <OverlayFoot back={back} />;
   const other = choice.hasOther && (
     <ScanViaButton
       via={choice.via}
@@ -53,7 +51,7 @@ const CameraFoot = ({ choice, onSwitch, onUse, onClose }: CameraFootProps): JSX.
     />
   );
   return (
-    <OverlayFoot back={back} start={other}>
+    <OverlayFoot back={{ onClick: onClose }} start={other}>
       <Button
         data-shortcut="window.main"
         variant="primary"
@@ -95,8 +93,8 @@ const useForgotten = (photo: string | null): (() => void) => {
   return () => void (isUsed.current = true);
 };
 
-// Everywhere a photo is taken (RF-GE-19): shoot, check it, and use it or shoot again. The computer asks which camera: the
-// linked phone's, or to connect one, or its own (useScanVia); what the phone sends is checked here, and stays though the
+// Everywhere a photo is taken (RF-GE-19): shoot, check it, and use it or shoot again. The computer opens its own camera
+// and offers the linked phone's, or to connect one (useScanVia); what the phone sends is checked here, and stays though the
 // phone goes away.
 export const PhotoWindow = (props: PhotoWindowProps): JSX.Element => {
   const { title, purpose, productId, onUse, onClose } = props;

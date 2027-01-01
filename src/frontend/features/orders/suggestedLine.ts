@@ -11,6 +11,7 @@ export const suggestedLine = (product: SuggestedProduct): OrderLine => ({
   listPrice: product.listPrice,
   offer: null,
   quantity: product.missing,
+  discounts: null,
   discount: null,
   received: null,
 });

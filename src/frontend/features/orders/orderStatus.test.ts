@@ -41,7 +41,7 @@ describe("marking it as sent (RF-CO-01)", () => {
 
   it("RF-CO-05: the discount changed right before arrives first", async () => {
     const store = await loadedOrder();
-    store.setDiscount(27);
+    store.setDiscounts([2700]);
     store.markSent();
     await settled();
     expect(vi.mocked(api.saveDraft).mock.lastCall?.[0].discount).toBe(27);
@@ -58,7 +58,7 @@ describe("marking it as sent (RF-CO-01)", () => {
       vi.mocked(api.saveDraft)
         .mockRejectedValueOnce(httpFailure(kind))
         .mockRejectedValueOnce(httpFailure(kind));
-      store.setDiscount(27);
+      store.setDiscounts([2700]);
       store.markSent();
       await settled();
       expect(api.saveSent).not.toHaveBeenCalled();
@@ -74,7 +74,7 @@ describe("marking it as sent (RF-CO-01)", () => {
   it("RF-GE-02: once it was sent with its discount, the first notice's «Reintentar» saves nothing again", async () => {
     const store = await loadedOrder();
     vi.mocked(api.saveDraft).mockRejectedValueOnce(httpFailure("offline"));
-    store.setDiscount(27);
+    store.setDiscounts([2700]);
     await settled();
     const first = lastToast();
     store.markSent();
@@ -83,6 +83,14 @@ describe("marking it as sent (RF-CO-01)", () => {
     vi.mocked(api.saveDraft).mockClear();
     expect(await first?.failure?.onRetry()).toBe(true);
     expect(api.saveDraft).not.toHaveBeenCalled();
+  });
+
+  it("RF-CO-05: with a discount that is not understood it is not sent", async () => {
+    const store = await loadedOrder();
+    store.unread.value = new Set(["order"]);
+    store.markSent();
+    await settled();
+    expect(api.saveSent).not.toHaveBeenCalled();
   });
 
   it("RF-TE-23: asked again while it is being sent, it is sent once", async () => {

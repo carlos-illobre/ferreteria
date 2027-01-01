@@ -5,6 +5,7 @@ import type { Order } from "@shared/orders/types";
 import { linesOf } from "./orderLines";
 
 const base = {
+  discounts: [1000],
   discount: 10,
   sentOn: null,
   expectedOn: null,

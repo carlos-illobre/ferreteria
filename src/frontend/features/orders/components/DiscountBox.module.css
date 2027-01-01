@@ -1,0 +1,109 @@
+/* Some discounts in a sunken box: a line's, and the big one of the order. */
+@layer components {
+  .both {
+    position: relative;
+    display: inline-grid;
+    justify-items: end;
+    gap: 4px;
+    max-width: 100%;
+  }
+  .line {
+    display: inline-grid;
+    justify-items: end;
+    gap: 2px;
+  }
+  .lineBig {
+    display: grid;
+    gap: 6px;
+  }
+  .bigBoth {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2) var(--s3);
+  }
+  .box {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+    padding: 0 8px;
+    height: var(--h34);
+    border-radius: var(--radius-sm);
+    background: var(--sunken);
+    transition: box-shadow var(--time-micro) var(--ease);
+  }
+  .box:focus-within {
+    box-shadow: var(--ring);
+  }
+  .input {
+    min-width: 0;
+    max-width: 100%;
+    border: 0;
+    background: transparent;
+    text-align: right;
+    font: 600 var(--t15) var(--font-display);
+    color: var(--ink);
+  }
+  /* The box's ring already shows the focus. */
+  .input:focus-visible {
+    outline: none;
+  }
+  .percent {
+    font-size: var(--t12);
+    line-height: var(--l16);
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .own {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
+  }
+  .wrong {
+    outline: 2px solid var(--error);
+    outline-offset: -2px;
+  }
+  .big {
+    height: var(--h48);
+    padding: 0 14px;
+  }
+  .big .input {
+    font-size: var(--t24);
+  }
+  .big .percent {
+    font-size: var(--t13);
+    line-height: var(--l18);
+    color: var(--text-2);
+  }
+  .problem {
+    max-width: 30ch;
+    text-align: left;
+    white-space: normal;
+  }
+  .bigBoth .problem {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  /* Only for a screen reader. */
+  .said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* Read-only (a sent order): the figures alone. */
+  .read {
+    font: 600 var(--t15) var(--font-display);
+    color: var(--ink);
+  }
+  .readBig {
+    font-size: var(--t24);
+    line-height: var(--l32);
+  }
+  /* A line's own, as the outline marks it in a draft. */
+  .readOwn {
+    color: var(--brand-text);
+  }
+}

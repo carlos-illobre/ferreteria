@@ -12,6 +12,7 @@ export const productLine = (product: Product, quantity: number, offer: Offer | n
   listPrice: product.listPrice,
   offer,
   quantity,
+  discounts: null,
   discount: null,
   received: null,
 });
