@@ -2,8 +2,12 @@
 // Four pending, one done, one discarded. People are invented; the captures are drawn (no image).
 import type { Report } from "@shared/feedback/types";
 
+// Nobody edited them nor wrote under them yet.
+const untouched = { version: 0, edit: null, comments: [], hasNews: false };
+
 export const reports: Report[] = [
   {
+    ...untouched,
     id: "r1",
     kind: "error",
     state: "open",
@@ -16,6 +20,7 @@ export const reports: Report[] = [
     shots: [{ name: "Vender", url: null }],
   },
   {
+    ...untouched,
     id: "r2",
     kind: "idea",
     state: "open",
@@ -31,6 +36,7 @@ export const reports: Report[] = [
     ],
   },
   {
+    ...untouched,
     id: "r3",
     kind: "error",
     state: "open",
@@ -43,6 +49,7 @@ export const reports: Report[] = [
     shots: [{ name: "Listas de precios", url: null }],
   },
   {
+    ...untouched,
     id: "r4",
     kind: "idea",
     state: "open",
@@ -54,6 +61,7 @@ export const reports: Report[] = [
     shots: [],
   },
   {
+    ...untouched,
     id: "r5",
     kind: "idea",
     state: "done",
@@ -65,6 +73,7 @@ export const reports: Report[] = [
     shots: [{ name: "Productos", url: null }],
   },
   {
+    ...untouched,
     id: "r6",
     kind: "error",
     state: "gone",

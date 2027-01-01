@@ -25,5 +25,7 @@ describe("myKeyTable", () => {
     myPermissions.value = new Set(["products.view", "orders.manage"]);
     expect(idsOf("catalog")).toEqual(["catalog.find", "catalog.scan", "catalog.order"]);
     expect(idsOf("customer")).toBeUndefined();
+    // RF-EM-07: anyone opens Sugerencias; its state is for who reviews them.
+    expect(idsOf("feedback")).toBeUndefined();
   });
 });

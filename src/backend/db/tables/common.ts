@@ -99,7 +99,7 @@ export interface CommonTables {
   };
   // Correlative numbers (order P-0045) and the catalog version (ADR-0022 §5, ADR-0029 §2).
   counter: {
-    name: "catalog" | "order";
+    name: "catalog" | "order" | "feedback";
     value: number;
   };
 }

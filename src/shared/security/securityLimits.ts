@@ -99,6 +99,10 @@ export const securityLimits = {
   // disk nor the backups: each kind of save of Configuración (preferences, shortcuts), the reports sent and their captures.
   savesPerAccountHour: 120,
   reportsPerAccountHour: 20,
+  // RF-EM-05: the comments it writes, and how many a report takes.
+  commentsPerAccountHour: 60,
+  commentsPerReport: 200,
+  capturesPerReport: 20,
   capturesPerAccountHour: 40,
   // Each weighs up to photoBytes: by the hour alone, an account could still save almost 5 GB a day.
   capturesPerAccountDay: 100,

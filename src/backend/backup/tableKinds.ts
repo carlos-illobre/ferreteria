@@ -41,7 +41,11 @@ export const tableKinds: Record<TableName, TableKind> = {
   daily_run: "technical",
   // Empty after a restore, so the devices download the whole catalog again (ADR-0029 §4).
   database_id: "technical",
+  feedback_comment: "business",
+  feedback_edit: "business",
   feedback_report: "business",
+  // With its comments, or every one of them would be new again.
+  feedback_seen: "business",
   feedback_shot: "business",
   fixed_cost: "business",
   fixed_cost_category: "business",

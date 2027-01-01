@@ -19,4 +19,5 @@ export const textLimits = {
   publicValue: 254,
   reason: 80,
   report: 5000,
+  reportComment: 2000,
 } as const;
