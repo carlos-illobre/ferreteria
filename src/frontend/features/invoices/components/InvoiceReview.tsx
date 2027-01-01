@@ -23,6 +23,8 @@ export interface InvoiceReviewProps {
   draft: InvoiceDraft;
   // Filled by hand (RF-GE-08 to RF-GE-10): nothing was read.
   isManual?: boolean;
+  // How its reading goes is already said over the form.
+  hasStrip?: boolean;
   // The photo taken, in sight while it is typed by hand because no AI is chosen (RF-GE-10).
   photo?: Blob | null;
   onChange: (draft: InvoiceDraft) => void;
@@ -94,7 +96,7 @@ export const InvoiceReview = (props: InvoiceReviewProps): JSX.Element => {
       {props.photo && aiSpend.value === "notChosen" ? (
         <UnreadPhoto photo={props.photo} />
       ) : (
-        <Top isManual={props.isManual} />
+        !props.hasStrip && <Top isManual={props.isManual} />
       )}
       <div class={styles.fields}>
         <Supplier {...props} />

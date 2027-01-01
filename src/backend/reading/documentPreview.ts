@@ -19,7 +19,7 @@ export interface LiveReading<K extends DocumentKind> {
 
 export interface DocumentPreview {
   onText: (piece: string) => void;
-  // How many elements were told, once the ones on their way are.
+  // How many elements were told, once the ones on their way are; without a list, whether it began.
   told: () => Promise<number>;
 }
 
@@ -38,12 +38,24 @@ const headReader = <K extends DocumentKind>(kind: K) => {
   return { head: head as HeadOf<K>, onField };
 };
 
+// Without lines it only tells that it began.
+const beginning = ({ tell }: Pick<LiveReading<DocumentKind>, "tell">): DocumentPreview => {
+  let count = 0;
+  const onText = (piece: string): void => {
+    if (!piece || count > 0) return;
+    tell({ stage: "writing" });
+    count = 1;
+  };
+  return { onText, told: async () => count };
+};
+
 export const documentPreview = <K extends DocumentKind>(
   kind: K,
   live: LiveReading<K> | undefined,
 ): DocumentPreview => {
   const list = documentLists[kind];
-  if (!live || !list) return { onText: () => undefined, told: async () => 0 };
+  if (!live) return { onText: () => undefined, told: async () => 0 };
+  if (!list) return beginning(live);
   const { tell, shown = (element) => element } = live;
   const { head, onField } = headReader(kind);
   let count = 0;

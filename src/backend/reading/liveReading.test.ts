@@ -55,10 +55,11 @@ describe("seen to its end", () => {
     expect(answer.status).toBe(200);
   });
 
-  it("ADR-0034 §9: a document without a list has only its stages", async () => {
-    const app = await appWith(null);
+  it("ADR-0034 §9: a document without a list tells when it begins to be written, once", async () => {
+    const app = await appWith(haiku);
+    ai.answers(claudeText(JSON.stringify(inventedDocuments.receipt)));
     expect(await see(app, { kind: "receipt" })).toMatchObject({
-      told: beginning,
+      told: [...beginning, { stage: "writing" }],
       answer: { status: 200, body: { document: inventedDocuments.receipt } },
     });
   });

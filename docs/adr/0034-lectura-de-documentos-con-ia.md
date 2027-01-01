@@ -163,6 +163,9 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
      se ve cada elemento, con lo que el documento dijo antes de su lista (el proveedor del remito); la pantalla, a `readPhoto(ruta, foto, onStage)`, quien recibe las etapas. Lo
      común de las pantallas está en `domain/LiveReading`: `readLive` (una foto, pedida una sola vez), `paperOnSheet` (los renglones en la planilla) y `ReadingStrip` (en qué
      va). Lo usan el cuaderno (RF-VE-05) y el remito (RF-CO-02).
+   - **La factura y el comprobante** no tienen lista: solo se ven las etapas, con una más, `writing`, cuando la IA empieza a escribir. Si se
+     corta después, también es `reading_incomplete`. Sus datos no se muestran de a uno: son cuatro y se escriben en menos de un segundo. La foto
+     que llena un formulario es `formReading` (`domain/LiveReading`).
    - El avance de la subida es real (bytes que salieron); de la lectura no se inventa ningún porcentaje: se dice cuántos van.
 
 ## Justificación

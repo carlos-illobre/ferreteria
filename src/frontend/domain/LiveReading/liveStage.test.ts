@@ -9,6 +9,7 @@ describe("how the reading goes", () => {
     expect([1, 12].map((count) => linesText(count, words))).toEqual(["1 renglón", "12 renglones"]);
     expect(liveText({ kind: "reading", count: 12 }, words)).toBe("Leyendo… 12 renglones");
     expect(liveText({ kind: "looking" }, words)).toBe("Mirando el remito…");
+    expect(liveText({ kind: "writing" }, words)).toBe("Leyendo…");
   });
 
   it("RF-GE-09: a screen reader hears the first and one of every five", () => {

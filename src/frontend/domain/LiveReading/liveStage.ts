@@ -5,7 +5,11 @@ import type { ReadingStage } from "@shared/reading/types";
 
 export type LiveStage =
   // Of the photo that already went out, in whole percents.
-  { kind: "sending"; percent: number } | { kind: "looking" } | { kind: "reading"; count: number };
+  // writing: of a document without lines.
+  | { kind: "sending"; percent: number }
+  | { kind: "looking" }
+  | { kind: "writing" }
+  | { kind: "reading"; count: number };
 
 // How a document names itself and its lines: «Mirando la hoja…», «venta».
 export interface LiveWords {
@@ -20,7 +24,8 @@ export const notSent: LiveStage = { kind: "sending", percent: 0 };
 export const liveStage = (stage: ReadingStage<unknown>): LiveStage => {
   if (stage.stage === "sending")
     return { kind: "sending", percent: Math.round((100 * stage.sent) / Math.max(1, stage.total)) };
-  return stage.stage === "element" ? { kind: "reading", count: stage.count } : { kind: "looking" };
+  if (stage.stage === "element") return { kind: "reading", count: stage.count };
+  return { kind: stage.stage === "writing" ? "writing" : "looking" };
 };
 
 export const linesText = (count: number, { one, many }: LiveWords): string =>
@@ -29,6 +34,7 @@ export const linesText = (count: number, { one, many }: LiveWords): string =>
 // With no AI chosen the photo only goes up (RF-GE-10).
 export const liveText = (stage: LiveStage, words: LiveWords): string => {
   if (stage.kind === "sending") return isUnread() ? SAVING_PHOTO : "Subiendo la foto";
+  if (stage.kind === "writing") return "Leyendo…";
   return stage.kind === "looking" ? words.looking : `Leyendo… ${linesText(stage.count, words)}`;
 };
 

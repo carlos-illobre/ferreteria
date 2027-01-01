@@ -64,8 +64,9 @@ costos fijos (RF-RE-03).
   formulario para cargar a mano.
 - **RF-GE-09** `[OK]` Si la lectura no responde en 30 s o falla, se muestra «No se pudo leer la foto» con
   «Reintentar» (no se paga dos veces) y «Cargar a mano». Una que se ve en vivo (ADR-0034 §9) y ya empezó puede seguir hasta 90 s,
-  mientras no pasen más de 35 s sin señales; si se corta a la mitad, la pantalla dice que está incompleta. Se puede
-  dejar de esperar (RF-VE-05).
+  mientras no pasen más de 35 s sin señales; si se corta a la mitad, la pantalla lo dice: en el cuaderno y el
+  remito, que pueden faltar renglones; en la factura y el comprobante, «La lectura se cortó». En los cuatro se puede
+  dejar de esperar con «Dejar de leer» (RF-VE-05, RF-CO-02, RF-CO-04, RF-RE-03).
 - **RF-GE-10** `[OK]` **Fotos de ejemplo** (ADR-0034 §1): mientras no hay un modelo de IA elegido,
   las fotos no se leen: la pantalla muestra la foto junto al formulario para cargar a mano, con el aviso «Las fotos
   todavía no se leen solas: cargá los datos mirando la foto.». Ningún texto promete que la foto se lee sola (bajo

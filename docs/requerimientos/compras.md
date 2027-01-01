@@ -20,6 +20,8 @@
   La factura se registra con una **foto**: el sistema lee proveedor, número, total y vencimiento, y el usuario
   verifica la lectura (como en RF-CO-02). También se registra una factura que ya está pagada, con la fecha del
   pago. Son el costo de la mercadería.
+  `[OK]` Mientras se lee, la foto queda a la vista con «Subiendo la foto», «Mirando la factura…» y «Leyendo…». «Dejar de leer» abre el formulario
+  para cargarla a mano, con «Reintentar» arriba: si se lee, completa lo que falta y **nunca pisa lo escrito**.
 - **RF-CO-05** `[OK]` Descuento del proveedor en el pedido: un único % por pedido, **precargado con
   el último descuento** usado con ese proveedor, editable y modificable en un renglón puntual; sin
   descuentos sucesivos en el MVP. *Excepción a la carga manual:* el descuento se negocia en cada compra.
