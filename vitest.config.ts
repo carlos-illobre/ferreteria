@@ -53,6 +53,8 @@ export default defineConfig({
         "src/frontend/domain/Shortcuts/**/*.ts",
         // ADR-0006: the windows out of the first load.
         "src/frontend/domain/WindowsApart/**/*.ts",
+        // ADR-0034 §9: a photo seen while it is read.
+        "src/frontend/domain/ReceiptUpload/{readPhoto,liveReading}.ts",
         // RF-VE-15: whether they confirm before charging.
         "src/frontend/domain/ChargeAsk/**/*.ts",
         "src/frontend/app/{canOpenPlace,movedScreen}.ts",

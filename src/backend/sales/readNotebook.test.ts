@@ -5,7 +5,9 @@ import { reader } from "@backend/reading/reader";
 import type { NotebookReading } from "@shared/sales/notebookReadingSchema";
 import type { PhotoReading } from "@shared/reading/types";
 import type { NotebookPage } from "@shared/sales/types";
-import { addCustomers, customerIds, ids, testSales } from "./salesFixtures";
+import { webpPhoto } from "@backend/reading/testReading";
+import * as likeness from "./readCatalogLikeness";
+import { addCustomers, customerIds, ids, type SalesApp, testSales } from "./salesFixtures";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -98,5 +100,43 @@ describe("reading a notebook page (POST /api/sales/readNotebook)", () => {
       expect.any(String),
       "ok",
     ]);
+  });
+});
+
+describe("seen while it is read (ADR-0034 §9)", () => {
+  const linked = async (app: SalesApp): Promise<{ told: unknown[]; lines: unknown[] }> => {
+    const response = await app.request("/api/sales/readNotebook", {
+      method: "POST",
+      body: webpPhoto(6),
+      headers: { "Content-Type": "image/webp", Accept: "text/event-stream" },
+    });
+    const events = [...(await response.text()).matchAll(/^data: (.*)$/gm)].map(
+      ([, data]) =>
+        JSON.parse(String(data)) as {
+          told?: { element?: unknown };
+          answer?: { status: number; body: string };
+        },
+    );
+    const { document } = JSON.parse(events.at(-1)?.answer?.body ?? "") as { document: NotebookPage };
+    return { told: events.flatMap(({ told }) => told?.element ?? []), lines: document.lines };
+  };
+
+  it("RF-VE-16: each line comes with its product, the same as at the end; the catalog made ready once", async () => {
+    const app = await testSales();
+    const catalog = vi.spyOn(likeness, "readCatalogLikeness");
+    const { told, lines } = await linked(app);
+    expect(told).toHaveLength(3);
+    expect(told).toEqual(lines);
+    expect(told[0]).toMatchObject({ match: "likely", productId: expect.any(String) });
+    expect(catalog).toHaveBeenCalledTimes(1);
+  });
+
+  it("RNF-31: a catalog that could not be read fails the answer, never the server", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(likeness, "readCatalogLikeness").mockRejectedValue(new Error("disk"));
+    const app = await testSales();
+    expect((await app.readPhoto()).status).toBe(500);
+    vi.spyOn(reader, "read").mockRejectedValueOnce(new Error("provider down"));
+    expect((await app.readPhoto()).status).toBe(502);
   });
 });

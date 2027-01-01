@@ -10,6 +10,7 @@ import { runDailyTasks } from "@backend/daily/runDailyTasks";
 import type { Database } from "@backend/db/schema";
 import { answerNotFound } from "@modules/request-guard/server/answerError";
 import { isRead } from "@modules/request-guard/server/isRead";
+import { liveAnswer } from "@modules/request-guard/server/liveAnswer";
 import { noStore } from "@modules/request-guard/server/noStore";
 import { originCheck } from "@modules/request-guard/server/originCheck";
 import type { AppEnv } from "./appEnv";
@@ -54,6 +55,8 @@ export const createServer = (deps: ServerDeps): Hono<AppEnv> => {
   });
   app.get("/api/health", (c) => c.json({ version: deps.version }));
   app.get("*", staticFrontend(deps.staticDir));
+  // Around everything else: whoever sees an action being done goes through every check, and its answer is the same.
+  app.use("/api/*", liveAnswer(app));
   app.use("/api/*", deps.metrics.middleware, bodyLimit, apiVersionCheck, originCheck);
   app.route("/api", commonRoutes);
   app.use("/api/*", noStore);

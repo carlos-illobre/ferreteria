@@ -16,6 +16,9 @@ export interface AiAnswer {
   body?: unknown;
   // It never answers.
   isSilent?: boolean;
+  // A 200 that comes event by event (server-sent events), and how it ends: whole, unless it is cut or goes silent.
+  events?: unknown[];
+  ends?: "cut" | "silent";
 }
 
 export interface AiAsked {
@@ -25,24 +28,41 @@ export interface AiAsked {
   body: Record<string, unknown>;
 }
 
+// Cut anywhere, as they cut it.
+export const inPieces = (text: string): string[] => text.match(/[^]{1,40}/g) ?? [];
+
 // A 200 of Google with this text, and what it says it used.
+export const googlePiece = (text: string, more: Record<string, unknown> = {}): Record<string, unknown> => ({
+  candidates: [{ content: { role: "model", parts: [{ text }] }, ...more }],
+});
 export const googleText = (text: string, finishReason = "STOP"): AiAnswer => ({
-  body: {
-    candidates: [{ finishReason, content: { role: "model", parts: [{ text }] } }],
-    usageMetadata: { promptTokenCount: 1500, candidatesTokenCount: 200, thoughtsTokenCount: 50 },
-  },
+  events: [
+    { ...googlePiece(""), usageMetadata: { promptTokenCount: 1500 } },
+    ...inPieces(text).map((piece) => googlePiece(piece)),
+    {
+      ...googlePiece("", { finishReason }),
+      usageMetadata: { promptTokenCount: 1500, candidatesTokenCount: 200, thoughtsTokenCount: 50 },
+    },
+  ],
 });
 
 // The same of Anthropic: what it thought comes first, in a block without text.
+export const claudePieces = (text: string): unknown[] => [
+  { type: "message_start", message: { content: [], usage: { input_tokens: 1500, output_tokens: 1 } } },
+  { type: "content_block_start", index: 0, content_block: { type: "thinking", thinking: "" } },
+  { type: "content_block_delta", index: 0, delta: { type: "thinking_delta", thinking: "" } },
+  { type: "ping" },
+  ...inPieces(text).map((piece) => ({
+    ...{ type: "content_block_delta", index: 1 },
+    delta: { type: "text_delta", text: piece },
+  })),
+];
 export const claudeText = (text: string, stop_reason = "end_turn"): AiAnswer => ({
-  body: {
-    content: [
-      { type: "thinking", thinking: "" },
-      { type: "text", text },
-    ],
-    stop_reason,
-    usage: { input_tokens: 1500, output_tokens: 250 },
-  },
+  events: [
+    ...claudePieces(text),
+    { type: "message_delta", delta: { stop_reason }, usage: { output_tokens: 250 } },
+    { type: "message_stop" },
+  ],
 });
 
 export const claudeRefusal = (status: number, type = "api_error"): AiAnswer => ({
@@ -62,10 +82,23 @@ const textOf = async (request: IncomingMessage): Promise<string> => {
   return Buffer.concat(chunks).toString();
 };
 
-const answerWith = (response: ServerResponse, { status = 200, body = {}, isSilent }: AiAnswer): void => {
-  if (isSilent) return;
+const stream = (response: ServerResponse, events: unknown[], ends: AiAnswer["ends"]): void => {
+  response.writeHead(200, { "Content-Type": "text/event-stream" });
+  const text = events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join("");
+  if (ends === "silent") response.write(text);
+  else if (ends === "cut") response.write(text, () => response.destroy());
+  else response.end(text);
+};
+
+const answerWhole = (response: ServerResponse, { status = 200, body = {} }: AiAnswer): void => {
   response.writeHead(status, { "Content-Type": "application/json" });
   response.end(typeof body === "string" ? body : JSON.stringify(body));
+};
+
+const answerWith = (response: ServerResponse, answer: AiAnswer): void => {
+  if (answer.isSilent) return;
+  if (answer.events) return stream(response, answer.events, answer.ends);
+  answerWhole(response, answer);
 };
 
 export interface FakeAi {
@@ -91,7 +124,9 @@ export const fakeAi = async (...first: AiAnswer[]): Promise<FakeAi> => {
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const here = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  vi.stubGlobal("fetch", (url: string, init?: RequestInit) => realFetch(here + new URL(url).pathname, init));
+  vi.stubGlobal("fetch", (url: string, init?: RequestInit) =>
+    realFetch(url.replace(new URL(url).origin, here), init),
+  );
   return {
     asked,
     answers: (...answers) => (queue = answers),
@@ -118,3 +153,9 @@ export const chooseAi = async (
 
 export const flashLite: AiChoice = { model: "gemini-3.5-flash-lite" };
 export const haiku: AiChoice = { model: "claude-haiku-5-5" };
+
+// The waits (ADR-0034 §5) that a test does not live through: each of these, in milliseconds, lasts what it says here.
+export const shortWaits = (lasts: Record<number, number>): void => {
+  const { setTimeout: later } = globalThis;
+  vi.stubGlobal("setTimeout", (run: () => void, ms = 0) => later(run, lasts[ms] ?? ms));
+};

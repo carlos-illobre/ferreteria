@@ -37,7 +37,7 @@ export const Sheet = ({
         class={`${styles.sheet} ${state}`}
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        {...{ "aria-label": title, "data-tall": head.isTall }}
       >
         <div class={styles.grabber} aria-hidden="true" data-sheet />
         {title !== undefined && (

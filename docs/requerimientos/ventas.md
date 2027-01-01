@@ -24,6 +24,17 @@
   ampliación [sin internet](sin-internet.md), el papel queda para lo que ella no cubre.
   `[OK]` Hasta 7 días atrás (configurable); quedan marcadas en Ventas del día y en la auditoría; se
   respeta el precio anotado en papel. Su costo es el de la lista de ese día (ADR-0039 §2).
+  `[OK]` **Se ve mientras se lee:** «Subiendo la foto», con lo que ya subió; «Mirando la hoja…»; y cada venta aparece al final de la planilla
+  apenas está leída, con su producto y «Leyendo… 4 ventas». Esas no se cambian ni se guarda nada hasta que termina («Se leyeron 9 ventas ·
+  revisalas»); lo que la persona ya tenía sigue arriba, se puede cambiar y no se mueve. «Dejar de leer» no
+  espera más. Si se corta a la mitad, o se deja de leer, lo leído queda para corregirlo, con «Se cortó: pueden faltar ventas»:
+  - **«Reintentar», u otra foto,** lee de nuevo la misma hoja y reemplaza lo leído. Lo que la persona corrigió queda como lo dejó, lo que
+    quitó no vuelve, y si se corta otra vez no queda menos que antes. Una venta es la misma por su lugar en la hoja y por lo que dice,
+    aunque cambie una letra; ante la duda quedan las dos, y la nueva dice «Puede estar repetida».
+  - Si en la otra foto no están esas ventas, es de otra hoja: suma, y lo leído antes queda.
+  - **«Dejar lo leído»** cierra el aviso: desde ahí, otra foto es de otra hoja y suma.
+
+  Cerrar la ventana descarta la lectura (RF-GE-07).
   Cada renglón leído muestra siempre «En el cuaderno: …», y su producto viene como dicen RF-VE-16 y RF-VE-17.
 - **RF-VE-16** `[SI]` **El producto del cuaderno, por parecido.** Lo anotado («torn. 8x50», «lijas 120») no tiene que coincidir con el
   nombre del catálogo: sin IA, se busca el más parecido.

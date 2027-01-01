@@ -9,6 +9,7 @@ import { vi } from "vitest";
 import type { AppEnv } from "@backend/app/appEnv";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import type { DocumentKind } from "@shared/reading/types";
+import { liveType } from "@modules/request-guard/shared/liveEvents";
 import { idempotencyKeyHeader } from "@modules/request-guard/shared/protocol";
 import { confirmReading } from "./confirmReading";
 import { examplesDir } from "./examplePhoto";
@@ -18,8 +19,12 @@ import { readPhoto } from "./readPhoto";
 vi.stubEnv("AI_READER", "invented");
 
 export interface ReadingApp extends TestApp {
-  // POST of a photo to the made-up read route; the key, to retry.
-  read: (photo: Uint8Array, init?: { kind?: DocumentKind; key?: string }) => Promise<Response>;
+  // POST of a photo to the made-up read route; the key, to retry; seen while it is read, each line as it is or as its route
+  // shows it: what was written, late the first ones, and «rota» breaks it.
+  read: (
+    photo: Uint8Array,
+    init?: { kind?: DocumentKind; key?: string; isLive?: boolean; shown?: boolean },
+  ) => Promise<Response>;
   // The made-up save action of what was typed or read from the reading.
   confirm: (readingId: string, answer: ExampleAnswer) => Promise<Response>;
   // The photos stored on disk, and those of the examples (RF-GE-10).
@@ -27,7 +32,14 @@ export interface ReadingApp extends TestApp {
   examples: () => string[];
 }
 
+const writtenOf = async ({ written }: { written: string }): Promise<string> => {
+  if (written === "rota") throw new Error("It cannot be shown.");
+  if (written === "lenta") await new Promise((resolve) => setTimeout(resolve, 20));
+  return written;
+};
+
 const probe = new Hono<AppEnv>()
+  .post("/shown/notebook", async (c) => c.json(await readPhoto(c, "notebook", { shown: writtenOf })))
   .post("/read/:kind", async (c) => c.json(await readPhoto(c, c.req.param("kind") as DocumentKind)))
   .post("/confirm", async (c) => {
     const { readingId, answer } = await c.req.json<{ readingId: string; answer: ExampleAnswer }>();
@@ -53,12 +65,15 @@ export const testReading = async (): Promise<ReadingApp> => {
   const dir = examplesDir(app.filesDir);
   return {
     ...app,
-    read: (photo, { kind = "receipt", key = "" } = {}) =>
-      app.request(`/api/probe/read/${kind}`, {
+    read: (photo, init) => {
+      const { kind, key, isLive, shown } = { kind: "receipt", key: crypto.randomUUID(), ...init };
+      const headers = { "Content-Type": "image/webp", [idempotencyKeyHeader]: key };
+      return app.request(`/api/probe/${shown ? "shown" : "read"}/${kind}`, {
         method: "POST",
         body: photo,
-        headers: { "Content-Type": "image/webp", ...(key ? { [idempotencyKeyHeader]: key } : {}) },
-      }),
+        headers: isLive ? { ...headers, Accept: liveType } : headers,
+      });
+    },
     confirm: (readingId, answer) =>
       app.request("/api/probe/confirm", { method: "POST", body: JSON.stringify({ readingId, answer }) }),
     files: () => readdirSync(app.filesDir).filter((name) => name !== "ai-examples"),

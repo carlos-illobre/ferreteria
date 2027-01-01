@@ -10,6 +10,7 @@ export const failureNames: Record<ReadingFailure, string> = {
   saturated: "El servicio estaba saturado",
   planLimit: "Se llegó al límite de la cuenta",
   timeout: "No contestó en 30 segundos",
+  cut: "Se cortó a la mitad",
   unreadable: "Contestó algo que no sirve",
   error: "Otra falla",
 };

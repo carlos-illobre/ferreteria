@@ -6,13 +6,11 @@ import { Written } from "./Written";
 
 export interface NotebookProps {
   page: NotebookPage;
-  isReading?: boolean;
-  isShort?: boolean;
 }
 
-// The photo of the notebook page, with a line that sweeps it while it is read.
-export const Notebook = ({ page, isReading, isShort }: NotebookProps): JSX.Element => (
-  <div class={`${styles.nb} ${isShort ? styles.short : ""}`}>
+// What the notebook page says.
+export const Notebook = ({ page }: NotebookProps): JSX.Element => (
+  <div class={styles.nb}>
     {page.head}
     {page.lines.map(({ written }) => (
       <Fragment key={written}>
@@ -20,6 +18,5 @@ export const Notebook = ({ page, isReading, isShort }: NotebookProps): JSX.Eleme
         <Written line={written} />
       </Fragment>
     ))}
-    {isReading && <span class={styles.scanline} />}
   </div>
 );

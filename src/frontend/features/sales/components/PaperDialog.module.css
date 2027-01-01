@@ -20,12 +20,6 @@
   .near {
     align-self: center;
   }
-  .photoRow {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--s3);
-    align-items: start;
-  }
   .head,
   .row {
     display: grid;
@@ -57,6 +51,18 @@
   }
   .isRead {
     box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--action) 45%, transparent);
+  }
+  /* It came from the page: in its place, without pushing what is there (ADR-0034 §9). */
+  .isRead {
+    animation: come 240ms var(--ease) both;
+  }
+  .sale[inert] > * {
+    opacity: 0.65;
+  }
+  @keyframes come {
+    from {
+      opacity: 0;
+    }
   }
   .search.search {
     height: var(--h40);
@@ -167,16 +173,40 @@
     .note {
       margin-left: 0;
     }
-    .photoRow {
-      grid-template-columns: 1fr;
-    }
   }
   @media (min-width: 900px) {
     html[data-text="large"] :is(.head, .row) {
-      grid-template-columns: minmax(0, 1fr) 72px 150px 200px 244px 84px 40px 40px;
+      grid-template-columns: minmax(0, 1fr) 88px 150px 200px 244px 84px 40px 40px;
     }
     html[data-text="large"] .day {
       width: 230px;
+    }
+  }
+  /* RF-CF-28: large text with the browser's zoom: the product over the rest of its sale, as on the phone. */
+  @media (min-width: 900px) and (max-width: 1300px) {
+    html[data-text="large"] .head {
+      display: none;
+    }
+    html[data-text="large"] .row {
+      grid-template-columns: 88px 150px 200px minmax(0, 1fr) 40px 40px;
+    }
+    html[data-text="large"] .product {
+      grid-column: 1 / 5;
+    }
+    html[data-text="large"] .sub .product {
+      grid-column: 1 / 6;
+    }
+    html[data-text="large"] .row > .x {
+      grid-area: 1 / 6;
+    }
+    html[data-text="large"] .row > .x:has(+ .x) {
+      grid-area: 1 / 5;
+    }
+    html[data-text="large"] .selects > :last-child {
+      grid-column: span 2;
+    }
+    html[data-text="large"] .same {
+      grid-column: 3 / -1;
     }
   }
 }

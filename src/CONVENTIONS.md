@@ -32,7 +32,7 @@ src/modules/ui-kit/client/motion/                      isMotionReduced: the moti
 src/modules/ui-kit/client/store/                       screen stores: createSelection, useStore, useLoaded, runHook
 src/modules/ui-kit/client/frame/                       the app frame (ADR-0009): createFrame(setup); the setup is
                                                        app/frameSetup.ts
-src/frontend/lib/http/                                 the one HTTP client (http.get/post/upload, HttpError, httpSettings;
+src/frontend/lib/http/                                 the one HTTP client (http.get/post/upload, HttpError, httpSettings; sendLive;
                                                        firstTries: the Acted-At of each action, RF-AU-06)
 src/modules/ui-kit/client/storage/                     the only way into the browser's storage: localValue, sessionValue
                                                        (every key under the build's prefix; ESLint forbids the globals)
@@ -263,7 +263,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
 - Every request goes through, in order (`server.ts`): health (`/api/health`), frontend files, body ≤ 100 KB,
   `X-Api-Version` (426), `Origin` = own host on anything but GET (403), `Cache-Control: private, no-store` on every
   answer but the event channel and the files (RNF-29), public routes, `__Host-session` (401), `Idempotency-Key` on
-  actions (400 without it, saved answer for 24 h, 409 while the first try runs), feature routes. The common checks
+  actions (400 without it, saved answer for 24 h, 409 while the first try runs or if it was left without one), feature routes. The common checks
   are the request-guard module's (ADR-0054); `app/requestGuard.ts` sets them up with what is Ferrebress's own (the
   contract version, the kinds of file, the session, `confirm_needed`). Errors:
   `throw new ApiError(status, code, message)` (`@modules/request-guard/server/apiError`) → `{ code, message }`;
@@ -513,6 +513,9 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Con IVA / Sin IVA | isWithVat |
 | Precio simbólico | symbolic (param) |
 | Lectura de fotos / Lectura usada / Tope de gasto | reading (`readPhoto`) / `readingUsedSchema` / aiMax, aiSpend |
+| Lectura en vivo (una etapa, un elemento terminado, su vista previa) / Una acción que se ve mientras se hace | `ReadingStage` (`readPhoto(…, onStage)`, `documentPreview`, `listReader`) / `liveAnswer` (`tell`), `sendLive` |
+| La hoja del cuaderno mientras se lee: en qué va / sus ventas en la planilla | `PaperStage` / `seen` (`pageOnSheet`) |
+| Dejar de leer / Dejar lo leído / El mismo renglón leído de nuevo / «Puede estar repetida» | `stopReading` / `keepRead` / `sureTwins` / `mayRepeat` (`mayBeRepeated`) |
 | Proveedor de IA / Modelo / Final de la clave / Cada intento y sus fallas | `aiProviders` (`aiAdapters`) / `aiModels` / `ending` (`secretsScreenOf`) / `ai_attempt` (`ReadingOutcome`, `AiFigures`) |
 | Indicador (métrica) | metric |
 | Versión nueva (de la aplicación) | oldVersion (`HttpError` kind, 426) |

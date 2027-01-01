@@ -28,14 +28,14 @@ usando otra aplicación»; en la laptop ofrece además «Usar el celular».
 1. Al 80 % del tope de gasto del mes, el recuadro de la foto lo avisa; al 100 %, dice que este mes las
    fotos no se leen y abre el formulario para cargar a mano.
 2. Si la lectura no responde en 30 s o falla: «No se pudo leer la foto», con «Reintentar» (no se paga
-   dos veces) y «Cargar a mano».
+   dos veces) y «Cargar a mano». Si se ve en vivo y se corta a la mitad, lo leído queda y dice que está incompleto.
 3. Salir sin confirmar descarta la lectura. La foto se borra al confirmar o descartar; las abandonadas,
    a los 7 días, sin aviso.
 4. Mientras no hay modelo de IA elegido, la foto no se lee: la pantalla abre su formulario a mano con la foto a
    la vista y el aviso «Las fotos todavía no se leen solas: cargá los datos mirando la foto.». Al confirmar, la foto
    queda como ejemplo para comparar modelos (RF-GE-10). Con el modelo elegido pero sin su clave es igual, sin guardar
    ejemplos (RF-GE-11).
-5. Si el servicio está saturado, el servidor prueba una vez más solo, dentro de los 30 s. Cada intento queda contado en
+5. Si el servicio está saturado, el servidor prueba una vez más solo, en los primeros 15 s. Cada intento queda contado en
    «Claves de servicios» (RF-CF-29).
 
 ## Parámetros

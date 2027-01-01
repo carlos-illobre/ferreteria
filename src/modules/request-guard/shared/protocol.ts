@@ -26,6 +26,7 @@ export const guardCodes = {
   foreignOrigin: "foreign_origin",
   notFound: "not_found",
   idempotencyInProgress: "idempotency_in_progress",
+  idempotencyUnanswered: "idempotency_unanswered",
   bodyTooLarge: "body_too_large",
   idempotencyKeyReused: "idempotency_key_reused",
   versionOutdated: "version_outdated",

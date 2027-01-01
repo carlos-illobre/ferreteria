@@ -22,6 +22,15 @@ export interface PhotoReading<T> {
   spend: AiSpend;
 }
 
+// ADR-0034 §9: what the server tells of a photo while it is read. received: it has it whole; looking: the AI has it, nothing read
+// yet; element: one more line of the document, whole, and how many so far. A preview: only the answer counts, and it says how
+// the reading ended.
+export type ToldStage<E> =
+  { stage: "received" } | { stage: "looking" } | { stage: "element"; element: E; count: number };
+
+// What a screen shows: also how much of the photo went out, in bytes.
+export type ReadingStage<E> = { stage: "sending"; sent: number; total: number } | ToldStage<E>;
+
 // RF-GE-10: an example for the AI test as the owner checks it in Administración: its photo's address, «Remito 2» and
 // what was confirmed, in words.
 export interface ShownExample {

@@ -2,6 +2,7 @@
 // RF-GE-09, ADR-0026 §1, ADR-0034 §5).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aiSpend } from "./aiSpend";
+import { shrinkImage } from "@lib/image/shrinkImage";
 import { discardReading } from "./discardReading";
 import { readPhoto } from "./readPhoto";
 
@@ -46,6 +47,21 @@ describe("readPhoto", () => {
     await readPhoto("/api/invoices/read", new Blob(["another photo"]));
     expect(sentAt(1).key).toBe(sentAt(0).key);
     expect(sentAt(2).key).not.toBe(sentAt(0).key);
+  });
+
+  it("RF-GE-09 ADR-0034 §5: left without an answer by a server that died, «Reintentar» is another reading", async () => {
+    const photo = new Blob(["photo"]);
+    json({ code: "idempotency_unanswered", message: "" }, 409);
+    json({ readingId: "r1", document: {}, spend: "ok" });
+    await expect(readPhoto("/api/invoices/read", photo)).rejects.toMatchObject({ status: 409 });
+    await readPhoto("/api/invoices/read", photo);
+    expect(sentAt(1).key).not.toBe(sentAt(0).key);
+  });
+
+  it("RF-GE-09: a photo the device cannot open fails before anything is sent", async () => {
+    vi.mocked(shrinkImage).mockRejectedValueOnce(new Error("Not an image"));
+    await expect(readPhoto("/api/invoices/read", new Blob(["text"]))).rejects.toThrow("Not an image");
+    expect(fakeFetch).not.toHaveBeenCalled();
   });
 
   it("RF-GE-08: the answer keeps the month's AI spending current (80 %)", async () => {

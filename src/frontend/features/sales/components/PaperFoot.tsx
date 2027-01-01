@@ -4,20 +4,25 @@ import { countText } from "@modules/es-ar/shared/countText";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Button, FormButton, OverlayFoot } from "@modules/ui-kit/client/ui/index";
 import type { PaperCheck } from "../paperCheck";
+import { waitForPage } from "../paperStage";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import styles from "./PaperDialog.module.css";
 
 export interface PaperFootProps {
   check: PaperCheck;
+  // The notebook page: what is on the sheet is not all yet.
+  isReading: boolean;
   onSave: () => void;
   onClose: () => void;
 }
 
+const NOTHING_NOTED = "Primero anotá una venta o sacale una foto al cuaderno.";
+
 // The main button once a sale is noted; with nothing to save it is off, says why, and the photo is the main one (RF-GE-14).
-const Save = ({ check, onSave }: Pick<PaperFootProps, "check" | "onSave">): JSX.Element => {
-  if (check.count === 0)
+const Save = ({ check, isReading, onSave }: Omit<PaperFootProps, "onClose">): JSX.Element => {
+  if (isReading || check.count === 0)
     return (
-      <Button variant="soft" offWhy="Primero anotá una venta o sacale una foto al cuaderno.">
+      <Button variant="soft" offWhy={isReading ? waitForPage() : NOTHING_NOTED}>
         Guardar la venta
       </Button>
     );
@@ -29,12 +34,12 @@ const Save = ({ check, onSave }: Pick<PaperFootProps, "check" | "onSave">): JSX.
 };
 
 // How many sales and how much, and saving them.
-export const PaperFoot = ({ check, onSave, onClose }: PaperFootProps): JSX.Element => (
+export const PaperFoot = ({ onClose, ...save }: PaperFootProps): JSX.Element => (
   <OverlayFoot back={{ onClick: onClose }}>
     <span class={styles.tot}>
-      <span class={text.quiet}>{countText(check.count, "venta")}</span>
-      <b class={text.num}>{formatMoney(check.total)}</b>
+      <span class={text.quiet}>{countText(save.check.count, "venta")}</span>
+      <b class={text.num}>{formatMoney(save.check.total)}</b>
     </span>
-    <Save check={check} onSave={onSave} />
+    <Save {...save} />
   </OverlayFoot>
 );

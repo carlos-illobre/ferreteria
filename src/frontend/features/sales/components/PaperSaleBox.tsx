@@ -13,6 +13,8 @@ export interface PaperSaleBoxProps {
   paper: Paper;
   sale: PaperSale;
   problems: string[];
+  // Its page is still being read: it cannot be changed yet.
+  isLocked: boolean;
 }
 
 const X = ({
@@ -48,7 +50,7 @@ const Problems = ({ problems }: { problems: string[] }): JSX.Element | null => {
   return <span class={styles.msg}>{`${text.charAt(0).toUpperCase()}${text.slice(1)}`}</span>;
 };
 
-interface MainRowProps extends PaperSaleBoxProps {
+interface MainRowProps extends Omit<PaperSaleBoxProps, "isLocked"> {
   line: PaperLine;
 }
 
@@ -61,7 +63,9 @@ const MainRow = ({ paper, sale, line, problems }: MainRowProps): JSX.Element => 
       <X label="Quitar la venta" onClick={() => removeSale(paper, sale.id)} />
     </>
   );
-  const noted = line.page && <PaperNoted paper={paper} saleId={sale.id} line={line} page={line.page} />;
+  const noted = line.page && (
+    <PaperNoted {...{ paper, line }} saleId={sale.id} page={line.page} mayRepeat={sale.mayRepeat} />
+  );
   return (
     <div class={styles.row}>
       <PaperLineCells {...{ paper, saleId: sale.id, line }} {...(isPhone ? { buttons, noted } : {})} />
@@ -77,10 +81,10 @@ const MainRow = ({ paper, sale, line, problems }: MainRowProps): JSX.Element => 
 
 // One paper sale: its products (one per line, «↳ Misma venta»), how it was paid, the customer and the
 // invoice, and what it lacks.
-export const PaperSaleBox = ({ paper, sale, problems }: PaperSaleBoxProps): JSX.Element => {
+export const PaperSaleBox = ({ paper, sale, problems, isLocked }: PaperSaleBoxProps): JSX.Element => {
   const [first, ...rest] = sale.lines;
   return (
-    <div id={paperSaleId(sale)} class={`${styles.sale} ${sale.isRead ? styles.isRead : ""}`}>
+    <div id={paperSaleId(sale)} class={`${styles.sale} ${sale.isRead ? styles.isRead : ""}`} inert={isLocked}>
       {first && <MainRow paper={paper} sale={sale} line={first} problems={problems} />}
       {rest.map((line) => (
         <SubRow key={line.id} paper={paper} sale={sale} line={line} />
