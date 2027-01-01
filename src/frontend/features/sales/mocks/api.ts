@@ -13,7 +13,7 @@ import type {
   CashOpening,
   CloseCash,
   DaySale,
-  NotebookPage,
+  NotebookLine,
   OpenCash,
   PaperSales,
   ReadNotebook,
@@ -23,6 +23,7 @@ import type {
   VoidSale,
 } from "@shared/sales/types";
 import { countedMethods } from "@shared/sales/types";
+import type { ReadingStage } from "@shared/reading/types";
 import { notebookPage } from "./notebookPage";
 import * as days from "./salesDays";
 
@@ -109,10 +110,22 @@ export const saveClose: (body: CloseCash, key: string) => Promise<CashClose> = a
 // RNF-08: «Deshacer» of the close.
 export const reopenCash: (day: string, key: string) => Promise<{ day: string }> = async (day) => ({ day });
 
-// The simulated photo of the notebook page while it is read; the reading takes a moment (RF-VE-05).
-export const notebookPreview = (): NotebookPage => notebookPage;
-export const readNotebookPage: (photo: Blob) => Promise<ReadNotebook> = async () =>
-  mockDelay(1800, { ...notebookPage, readingId: null });
+// The reading takes a moment, and each sale comes in its time (RF-VE-05, ADR-0034 §9).
+const stages: ReadingStage<NotebookLine>[] = [
+  ...[40, 100].map((sent) => ({ stage: "sending" as const, sent, total: 100 })),
+  { stage: "looking" },
+  ...notebookPage.lines.map((element, at) => ({ stage: "element" as const, element, count: at + 1 })),
+];
+export const readNotebookPage: (
+  photo: Blob,
+  onStage: (stage: ReadingStage<NotebookLine>) => void,
+) => Promise<ReadNotebook> = async (_, onStage) => {
+  for (const stage of stages) {
+    onStage(stage);
+    await mockDelay(300);
+  }
+  return { ...notebookPage, readingId: null };
+};
 export const discardReading: (readingId: string) => Promise<void> = async () => undefined;
 
 // RF-VE-05: the paper sales saved, each with its id.

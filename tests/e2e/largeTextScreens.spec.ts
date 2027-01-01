@@ -30,10 +30,7 @@ for (const [route, button] of windows)
     await go(page, route);
     await page.getByRole("button", { name: button }).click();
     await page.getByRole("dialog").waitFor();
-    // The table of the notebook's sales needs more than the window of 150 % has.
-    await atEveryZoom(page, async (zoom) => {
-      if (zoom !== "150 %" || button !== "Cargar ventas en papel") await expectReadable(page);
-    });
+    await atEveryZoom(page, () => expectReadable(page));
   });
 
 test("RF-CF-28, RF-US-38: qué puede hacer una persona: nada chico, cortado ni con barra horizontal", async ({

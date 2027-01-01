@@ -6,6 +6,7 @@ import { customers } from "@domain/mocks/customers";
 import * as api from "./api";
 import { createPaper } from "./createPaper";
 import { paperToSave, readPhoto } from "./paperReading";
+import { stageText } from "./paperStage";
 import { resetEachTest } from "./salesTestStore";
 
 vi.mock("./mocks/api", { spy: true });
@@ -28,6 +29,11 @@ describe("with no AI chosen", () => {
     await readPhoto(paper, customers, photo);
     expect([paper.photo.value, paper.file.value, paper.sales.value.length]).toEqual(["unread", photo, 1]);
     expect(paperToSave(paper).reading).toEqual({ readingId: "e1", isCorrected: false });
+  });
+
+  it("RF-GE-10: while it goes up, nothing promises that it is read", () => {
+    aiSpend.value = "notChosen";
+    expect(stageText({ kind: "sending", percent: 0 })).toBe("Guardando la foto…");
   });
 
   it("RF-GE-10: without a reading (mocks mode), nothing to name", async () => {

@@ -1,9 +1,12 @@
-// CU-10 RF-VE-05 RF-GE-07 RF-GE-09 RF-GE-10 CU-18
-import type { PaperSales, ReadNotebook } from "@shared/sales/types";
+// CU-10 RF-VE-05 RF-GE-07 RF-GE-09 RF-GE-10 CU-18, ADR-0034 §9
+import type { ReadingStage } from "@shared/reading/types";
+import type { NotebookLine, PaperSales, ReadNotebook } from "@shared/sales/types";
 import type { Customer } from "@shared/sell/types";
 import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
-import { discardReading, notebookPreview, readNotebookPage } from "./api";
-import { readSale, type Paper, type PaperLine, type PaperSale } from "./createPaper";
+import { discardReading, readNotebookPage } from "./api";
+import { paperSale, type Paper, type PaperLine, type PaperSale } from "./createPaper";
+import { pageOnSheet, type PageOnSheet } from "./paperSeen";
+import { paperStage } from "./paperStage";
 import { parseAmount } from "./parseAmount";
 
 const isEmpty = (sale: PaperSale): boolean => sale.lines.every(({ product }) => !product.trim());
@@ -36,41 +39,78 @@ export const discardPaperReading = (paper: Paper): void => {
   if (reading) void discardReading(reading.readingId).catch(() => undefined);
 };
 
-// The photo of the notebook page fills the sheet: the empty sales give way to the ones read, and the page's day
-// becomes the sheet's. A reading that fails leaves «No se pudo leer la foto» and the sheet as it was (RF-GE-09);
+// Nothing at all written on it.
+const isBlank = (sale: PaperSale): boolean =>
+  !sale.customerId &&
+  sale.lines.every(({ product, quantity, price }) => !`${product}${quantity}${price}`.trim());
+
+// Without sales, one empty stays to fill in.
+const keepOne = (paper: Paper): void => {
+  if (paper.sales.value.length === 0) paper.sales.value = [paperSale()];
+};
+
+// The blank ones go before anything is read, not once there is something under them.
+const start = (paper: Paper, photo: Blob | undefined): number => {
+  if (photo) {
+    paper.file.value = photo;
+    // The page read before is of the sheet now.
+    paper.seen.value = [];
+  }
+  paper.sales.value = paper.sales.value.filter((sale) => !isBlank(sale));
+  paper.stage.value = { kind: "sending", percent: 0 };
+  paper.photo.value = "reading";
+  paper.turn.value += 1;
+  return paper.turn.value;
+};
+
+const stop = (paper: Paper): void => {
+  const isSome = paper.sales.value.some(({ id }) => paper.seen.value.some((seen) => seen.id === id));
+  keepOne(paper);
+  paper.photo.value = isSome ? "cut" : "failed";
+};
+
+const readingOf = (paper: Paper, readingId: string | null): void => {
+  if (readingId) paper.reading.value = { readingId, read: readText(paper.sales.value) };
+};
+
+// Closed: what is still being read is not for this sheet (RF-GE-07).
+export const leavePaper = (paper: Paper): void => void (paper.turn.value += 1);
+
+const drop = (page: ReadNotebook | null): void => {
+  if (page?.readingId) void discardReading(page.readingId).catch(() => undefined);
+};
+
+const finish = (paper: Paper, { readingId, ...page }: ReadNotebook, onSheet: PageOnSheet): void => {
+  discardPaperReading(paper);
+  const isRead = aiSpend.value !== "notChosen";
+  if (isRead) {
+    onSheet.settle(page.lines);
+    paper.page.value = page;
+  }
+  keepOne(paper);
+  readingOf(paper, readingId);
+  paper.photo.value = isRead ? "read" : "unread";
+};
+
+// The photo of the notebook page fills the sheet: its sales go under the ones there, each once it is read, and the page's day
+// becomes the sheet's, unless the person changed it meanwhile. A reading that fails leaves «No se pudo leer la foto» and the
+// sheet as it was, or what was already read, to go on by hand (RF-GE-09);
 // without a photo, «Reintentar» reads the last one again. With no AI chosen nothing is read: the sheet stays as it was,
 // to type it with the photo in sight, which waits to be an example (RF-GE-10).
-const unread = (paper: Paper, readingId: string | null): void => {
-  if (readingId) paper.reading.value = { readingId, read: readText(paper.sales.value) };
-  paper.photo.value = "unread";
-};
-
-const fill = (paper: Paper, customers: Customer[], page: ReadNotebook): void => {
-  const invoiceOf = (id: string | null): "A" | "B" => customers.find((c) => c.id === id)?.invoiceType ?? "B";
-  paper.sales.value = [
-    ...paper.sales.value.filter((sale) => !isEmpty(sale)),
-    ...page.lines.map((line) => readSale(line, invoiceOf(line.customerId))),
-  ];
-  const { readingId, ...read } = page;
-  paper.page.value = read;
-  if (read.day) paper.date.value = read.day;
-  if (readingId) paper.reading.value = { readingId, read: readText(paper.sales.value) };
-  paper.photo.value = "read";
-};
-
 export const readPhoto = async (paper: Paper, customers: Customer[], photo?: Blob): Promise<void> => {
-  const file = photo ?? (paper.file.value as Blob);
-  paper.file.value = file;
-  paper.page.value = notebookPreview();
-  paper.photo.value = "reading";
-  const page = await readNotebookPage(file).catch(() => null);
-  if (!page) {
-    paper.photo.value = "failed";
-    return;
-  }
-  discardPaperReading(paper);
-  if (aiSpend.value === "notChosen") unread(paper, page.readingId);
-  else fill(paper, customers, page);
+  const turn = start(paper, photo);
+  const day = paper.date.value;
+  const onSheet = pageOnSheet(paper, customers);
+  const onStage = (stage: ReadingStage<NotebookLine>): void => {
+    if (paper.turn.value !== turn) return;
+    if (stage.stage === "element") onSheet.add(stage.element);
+    paper.stage.value = paperStage(stage);
+  };
+  const page = await readNotebookPage(paper.file.value as Blob, onStage).catch(() => null);
+  if (paper.turn.value !== turn) return drop(page);
+  if (!page) return stop(paper);
+  if (page.day && paper.date.value === day) paper.date.value = page.day;
+  finish(paper, page, onSheet);
 };
 
 // RF-VE-05: the sales with a product, as the server takes them (paperCheck already said nothing is missing).

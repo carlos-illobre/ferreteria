@@ -4,10 +4,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { secretsDirOf, writeSecret } from "@backend/app/secretFiles";
 import { inventedDocuments } from "./mocks/inventedDocuments";
-import { chooseAi, fakeAi, flashLite, googleText, type AiAnswer, type FakeAi } from "./aiFixtures";
+import {
+  chooseAi,
+  fakeAi,
+  flashLite,
+  googleText,
+  shortWaits,
+  type AiAnswer,
+  type FakeAi,
+} from "./aiFixtures";
 import type { AiChoice } from "./aiInUse";
 import { gemini } from "./gemini";
 import { reader, type ReaderAnswer } from "./reader";
+import { readingWaits } from "./readingWaits";
 import { testReading, webpPhoto, type ReadingApp } from "./testReading";
 
 let google: FakeAi;
@@ -41,13 +50,6 @@ const statusesOf = async (app: ReadingApp, times: number): Promise<number[]> => 
 };
 
 const silent: AiAnswer = { isSilent: true };
-const giveUpSoon = (): void => {
-  vi.spyOn(AbortSignal, "timeout").mockImplementation(() => {
-    const wait = new AbortController();
-    setTimeout(() => wait.abort(), 50);
-    return wait.signal;
-  });
-};
 
 describe("the month's cap", () => {
   it("RNF-23: of six photos at once, only those that fit under the cap are read", async () => {
@@ -70,7 +72,7 @@ describe("the month's cap", () => {
   it("RNF-23: no answer in time leaves the most it may have cost spent, in its attempt too", async () => {
     const app = await capped(400, flashLite);
     google.answers(silent);
-    giveUpSoon();
+    shortWaits({ [readingWaits.firstPieceMs]: 50 });
     expect((await app.read(webpPhoto(1))).status).toBe(504);
     expect([await spent(app), app.files()]).toEqual([[22_880], []]);
     const attempt = await app.db.selectFrom("ai_attempt").select(["outcome", "cost_usd_e6"]).execute();

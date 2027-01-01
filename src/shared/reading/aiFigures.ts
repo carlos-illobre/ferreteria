@@ -2,9 +2,9 @@
 // one the server repeats by itself. Shown in Claves de servicios, next to the model.
 
 // How an attempt ended. read: the answer is what the document needs; saturated: the service said it had too much demand
-// (429, 503); planLimit: it said the account's own limit was reached; timeout: no answer in 30 s; unreadable: it answered
-// something that is not the document (also blocked content); error: anything else.
-export type ReadingOutcome = "read" | "saturated" | "planLimit" | "timeout" | "unreadable" | "error";
+// (429, 503); planLimit: it said the account's own limit was reached; timeout: no answer in 30 s; cut: its answer began and
+// did not get to its end; unreadable: it answered something that is not the document (also blocked content); error: anything else.
+export type ReadingOutcome = "read" | "saturated" | "planLimit" | "timeout" | "cut" | "unreadable" | "error";
 
 export type ReadingFailure = Exclude<ReadingOutcome, "read">;
 

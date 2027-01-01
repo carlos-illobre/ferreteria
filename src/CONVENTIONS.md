@@ -32,7 +32,7 @@ src/modules/ui-kit/client/motion/                      isMotionReduced: the moti
 src/modules/ui-kit/client/store/                       screen stores: createSelection, useStore, useLoaded, runHook
 src/modules/ui-kit/client/frame/                       the app frame (ADR-0009): createFrame(setup); the setup is
                                                        app/frameSetup.ts
-src/frontend/lib/http/                                 the one HTTP client (http.get/post/upload, HttpError, httpSettings;
+src/frontend/lib/http/                                 the one HTTP client (http.get/post/upload, HttpError, httpSettings; sendLive;
                                                        firstTries: the Acted-At of each action, RF-AU-06)
 src/modules/ui-kit/client/storage/                     the only way into the browser's storage: localValue, sessionValue
                                                        (every key under the build's prefix; ESLint forbids the globals)
@@ -513,6 +513,8 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Con IVA / Sin IVA | isWithVat |
 | Precio simbólico | symbolic (param) |
 | Lectura de fotos / Lectura usada / Tope de gasto | reading (`readPhoto`) / `readingUsedSchema` / aiMax, aiSpend |
+| Lectura en vivo (una etapa, un elemento terminado, su vista previa) / Una acción que se ve mientras se hace | `ReadingStage` (`readPhoto(…, onStage)`, `documentPreview`, `listReader`) / `liveAnswer` (`tell`), `sendLive` |
+| La hoja del cuaderno mientras se lee: en qué va / sus ventas en la planilla | `PaperStage` / `seen` (`pageOnSheet`) |
 | Proveedor de IA / Modelo / Final de la clave / Cada intento y sus fallas | `aiProviders` (`aiAdapters`) / `aiModels` / `ending` (`secretsScreenOf`) / `ai_attempt` (`ReadingOutcome`, `AiFigures`) |
 | Indicador (métrica) | metric |
 | Versión nueva (de la aplicación) | oldVersion (`HttpError` kind, 426) |

@@ -213,6 +213,13 @@ Los recorridos completos (`tests/e2e`) no cambian y tienen que seguir pasando en
 **Nada.** Los códigos, estados, mensajes y cabeceras son los mismos; ninguna pantalla ni texto cambia, y las
 pruebas visuales siguen iguales.
 
+### 8. Una acción que se ve mientras se hace
+`liveAnswer(app)` envuelve toda la cadena. Una escritura con `Accept: text/event-stream` pasa por ella como cualquier otra, con
+`tell` en su contexto: lo que la acción cuenta sale al instante y su respuesta, con su estado, al final
+(`shared/liveEvents.ts`). Si no contó nada (un rechazo, una clave repetida), sale la respuesta de siempre. Así los controles y
+la respuesta guardada son los mismos, quien no lo pide no nota nada, y la acción termina aunque el cliente se vaya. La usa la
+lectura de fotos ([ADR-0034](0034-lectura-de-documentos-con-ia.md) §9).
+
 ## Justificación
 - **Agentes (Constitución 12.8):** otro proyecto copia una carpeta con su README y obtiene CSRF, versión del
   contrato, idempotencia, topes del cuerpo, validación y una sola forma de error, que son lo primero que necesita

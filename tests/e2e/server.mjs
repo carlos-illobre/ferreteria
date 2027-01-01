@@ -4,6 +4,7 @@
 import { Server } from "node:http";
 import { join } from "node:path";
 import process from "node:process";
+import { setTimeout as later } from "node:timers/promises";
 import { createServer } from "vite";
 import { frameHeaders } from "../../tools/vite/frameHeaders.ts";
 import { tempFolder } from "../../tools/tempFolder.ts";
@@ -48,6 +49,8 @@ const load = (path) => vite.ssrLoadModule(path);
 // sign-in module's setup reads it.
 const { securityLimits } = await load("/src/shared/security/securityLimits.ts");
 securityLimits.fingerprintsPerAccount = Infinity;
+// Nor for the keys tested, one for each way the AI answers (readingCaps.test.ts).
+securityLimits.keyTestsPerAccountHour = Infinity;
 
 // Playwright stops it with SIGTERM (gracefulShutdown), and a person with Ctrl + C: its folder goes with it.
 for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"]) process.once(signal, () => process.exit());
@@ -282,27 +285,74 @@ await db.destroy();
 // (401); one with «sin-permiso» reads the repository but may not write its issues (403); any other may
 // (it edits a label) and opens issue 1. As the real one, an issue without a title is a 422 for every token. Every
 // other address goes out as it is. RF-CF-27: one with «vence» in it expires ten days after the tests' now.
-// ADR-0034 §2: and so are the AI providers: a key with «mala» in it is not taken; any other is, and every photo is read as the
-// same invented notebook page.
+// ADR-0034 §2 and §9: and so are the AI providers: a key with «mala» in it is not taken; any other is, and every photo is read as the
+// same invented notebook page. A photo's answer comes written in pieces: at once, or, with «despacio» in the key, line by line
+// with pauses; with «cortada» it is cut in the middle of the last line, and with «muda» it goes silent there.
 const { inventedDocuments } = await load("/src/backend/reading/mocks/inventedDocuments.ts");
-const { fetch: realFetch, Headers, Response, URL } = globalThis;
+const { fetch: realFetch, Headers, ReadableStream, Response, TextEncoder, URL } = globalThis;
 const page = JSON.stringify(inventedDocuments.notebook);
+const text = (piece) => ({ content: { parts: [{ text: piece }] } });
 const ai = {
   "https://generativelanguage.googleapis.com": {
     header: "x-goog-api-key",
     refused: [400, { error: { code: 400, details: [{ reason: "API_KEY_INVALID" }] } }],
-    read: { candidates: [{ finishReason: "STOP", content: { parts: [{ text: page }] } }] },
+    begins: [],
+    piece: (written) => ({ candidates: [text(written)] }),
+    ends: [{ candidates: [{ ...text(""), finishReason: "STOP" }] }],
   },
   "https://api.anthropic.com": {
     header: "x-api-key",
     refused: [401, { type: "error", error: { type: "authentication_error" } }],
-    read: { stop_reason: "end_turn", content: [{ type: "text", text: page }] },
+    begins: [{ type: "message_start", message: { usage: { input_tokens: 1500 } } }, { type: "ping" }],
+    piece: (written) => ({ type: "content_block_delta", delta: { type: "text_delta", text: written } }),
+    ends: [
+      { type: "message_delta", delta: { stop_reason: "end_turn" }, usage: { output_tokens: 250 } },
+      { type: "message_stop" },
+    ],
   },
 };
-const aiAnswer = ({ header, refused: [status, refusal], read }, { headers }) =>
-  new Headers(headers).get(header).includes("mala")
-    ? Response.json(refusal, { status })
-    : Response.json(read);
+// ADR-0034 §5: the longest silence, short enough to wait for it here.
+const { readingWaits } = await load("/src/backend/reading/readingWaits.ts");
+readingWaits.betweenPiecesMs = 4000;
+const pauseMs = 1200;
+// The beginning, each line whole, half of the last one and the rest.
+const starts = [...page.matchAll(/\{"written"/g)].map(({ index }) => index);
+const cuts = [...starts, starts.at(-1) + 20];
+const written = [0, ...cuts].map((from, at) => page.slice(from, cuts[at]));
+const aiStream = async function* ({ begins, piece, ends }, key) {
+  const encoder = new TextEncoder();
+  const event = (value) => encoder.encode(`data: ${JSON.stringify(value)}\n\n`);
+  for (const value of begins) yield event(value);
+  const last = written.length - 1;
+  for (const [at, one] of written.entries()) {
+    if (key.includes("despacio")) await later(pauseMs);
+    if (at === last && key.includes("cortada")) throw new Error("The connection was cut.");
+    if (at === last && key.includes("muda")) await new Promise(() => undefined);
+    yield event(piece(one));
+  }
+  for (const value of ends) yield event(value);
+};
+const aiAnswer = (provider, { headers, signal, body }) => {
+  const { header, refused, piece } = provider;
+  const key = new Headers(headers).get(header);
+  if (key.includes("mala")) return Response.json(refused[1], { status: refused[0] });
+  // The test of a key sends no photo and takes the whole answer.
+  if (!/"image\/webp"/.test(body)) return Response.json(piece("{}"));
+  const events = aiStream(provider, key);
+  return new Response(
+    new ReadableStream({
+      start: (controller) =>
+        signal?.addEventListener("abort", () => controller.error(new Error("aborted")), { once: true }),
+      pull: async (controller) => {
+        const { value, done } = await events.next();
+        if (signal?.aborted) return;
+        if (done) controller.close();
+        else controller.enqueue(value);
+      },
+    }),
+    { headers: { "Content-Type": "text/event-stream" } },
+  );
+};
 const github = (status, body = {}, headers = {}) => new Response(JSON.stringify(body), { status, headers });
 globalThis.fetch = async (input, init = {}) => {
   const provider = ai[new URL(String(input), "http://localhost").origin];

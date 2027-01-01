@@ -42,12 +42,17 @@ is.
   `limits.keyMax` letters, digits and hyphens (400 `idempotency_key_invalid`), and each user keeps at most
   `limits.keysPerUser` answers: past them the oldest goes (defaults 64 and 2000). A 500 frees the key, and so does any refusal the host's `freesKey` names (one that did nothing and
   will be repeated as it is).
+- **An action seen while it is done.** A write sent with `Accept: text/event-stream` (`liveAnswer`) goes through the whole chain as
+  any other; what the action tells (`c.env.tell?.(value)`) goes out at once as `{ told }` and its answer last, as
+  `{ answer: { status, body } }`. If it told nothing (a refusal, a repeated key), the plain answer goes. A stream without its
+  answer was cut: nobody knows whether it was done. A client that leaves does not stop the action.
 
 ## Files and functions
 
 ```
 shared/   plain TypeScript, no imports: the screens may import it
   protocol.ts       apiVersionHeader, idempotencyKeyHeader, accountHeader (whose action it is; the host checks it), ErrorBody { code, message }, guardCodes
+  liveEvents.ts     liveType, LiveEvent (what each event of an action seen live carries)
 server/   hono, kysely (no sql) and valibot; only the host's backend imports it
   apiError.ts       ApiError(status, code, message)
   answerError.ts    createAnswerError({ refusalOf?, onAnswered? }) → Hono's onError handler; answerNotFound
@@ -57,6 +62,7 @@ server/   hono, kysely (no sql) and valibot; only the host's backend imports it
   bodyLimit.ts      createBodyLimit({ standardBytes, fileTypes, mayUpload(c) → Promise<boolean> }),
                     raiseBodyLimit(c, bytes), RequestGuardEnv (Variables.maxBodyBytes)
   noStore.ts        noStore
+  liveAnswer.ts     liveAnswer(app), LiveBindings (Bindings.tell)
   validBody.ts      validBody(c, schema) → the schema's output
   idempotency.ts    createIdempotency({ dbOf, userIdOf, nowOf, freesKey?, keptMs?, forgetBefore?, limits? }), defaultKeptMs (24 h),
                     defaultIdempotencyLimits ({ keyMax: 64, keysPerUser: 2000 })
@@ -104,7 +110,7 @@ The codes and their statuses:
    });
    ```
 5. **The chain**, in this order: `app.onError(answerError)`, `app.notFound(answerNotFound)`; health and static
-   files; then on `/api/*`: `bodyLimit`, `apiVersionCheck`, `originCheck`; the host's own streams and files (they set
+   files; then on `/api/*`: `liveAnswer(app)`, before anything that reads the request; `bodyLimit`, `apiVersionCheck`, `originCheck`; the host's own streams and files (they set
    their own cache headers); `noStore`; public routes; the session check; `idempotency` (it needs who asks);
    the routes.
 6. **Routes:** a write validates with `await validBody(c, schema)` and always answers JSON (the saved answer replays

@@ -28,6 +28,12 @@
       opacity var(--time) var(--ease);
     overflow: hidden;
   }
+  .dialog[data-tall="true"] {
+    height: calc(100vh - 48px);
+  }
+  .dialog[data-tall="true"] > .body {
+    flex: 1;
+  }
   .isIn {
     opacity: 1;
   }

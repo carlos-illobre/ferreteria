@@ -1,32 +1,24 @@
-// readDocument(run, asked) (ADR-0034 §2–3, §5; RF-GE-09): reads a document photo, waiting up to 30 s in all, and
+// readDocument(run, asked) (ADR-0034 §2–3, §5, §9; RF-GE-09): reads a document photo, waiting for it as readingWaits says, and
 // checks the answer against the document's schema. No answer in time is 504 and a failure 502, so the idempotency key is
-// freed and «Reintentar» reads again. A service that says it is saturated in the first half of the wait is asked once more
-// after a moment: most cuts are short and the person is waiting anyway. Every attempt is noted, that one too (RF-CF-29).
-// An answer that does not match the schema was paid all the same, and one that did not come in time may have been
-// (RNF-23, ADR-0034 §6: the most it may cost): both come back with their cost and the refusal, without a document. Only a
+// freed and «Reintentar» reads again; once some of its lines were shown, the 502 says that they are not all. A service that says
+// it is saturated, before writing anything, in the first half of the wait is asked once more after a moment: most cuts are
+// short and the person is waiting anyway. Every attempt is noted, that one too (RF-CF-29).
+// An answer that does not match the schema was paid all the same, and one that did not come to its end may have been
+// (RNF-23, ADR-0034 §6): both come back with their cost and the refusal, without a document. Only a
 // failure nobody expects is an error of Anomalías (RF-AN-05): the cuts of the service are told in Claves de servicios.
 import * as v from "valibot";
 import type { StartContext } from "@backend/app/featureModules";
 import { recordFailure } from "@backend/app/recordFailure";
 import { ApiError } from "@modules/request-guard/server/apiError";
-import type { ReadingOutcome } from "@shared/reading/aiFigures";
 import type { DocumentKind } from "@shared/reading/types";
+import { attemptReading, type Attempt, type ReadingAsked } from "./attemptReading";
+import { documentPreview } from "./documentPreview";
 import { documentSchemas, type DocumentOf } from "./documentSchemas";
-import type { ReaderAnswer } from "./reader";
-import type { ReaderInUse } from "./readerInUse";
-import { ReadingFault } from "./readingFault";
-import { recordAttempt } from "./recordAttempt";
+import { readingWaits } from "./readingWaits";
+import { watchReading } from "./watchReading";
 
-export const readingTimeoutMs = 30_000;
-export const againWithinMs = readingTimeoutMs / 2;
+export const againWithinMs = readingWaits.firstPieceMs / 2;
 export const againAfterMs = 2000;
-
-export interface ReadingAsked<K extends DocumentKind> {
-  use: ReaderInUse;
-  kind: K;
-  image: Uint8Array;
-  photoKey: string;
-}
 
 export interface DocumentRead<K extends DocumentKind> {
   id: string;
@@ -38,85 +30,62 @@ export interface DocumentRead<K extends DocumentKind> {
   durationMs: number;
 }
 
-interface Attempt {
-  id: string;
-  outcome: ReadingOutcome;
-  durationMs: number;
-  costUsdE6: number;
-  answer: ReaderAnswer | null;
-  error: unknown;
-}
+// Only what cost nothing: what was set aside of the month's cap is for one reading (RNF-23).
+const isWorthAgain = ({ outcome, costUsdE6, durationMs }: Attempt): boolean =>
+  outcome === "saturated" && costUsdE6 === 0 && durationMs <= againWithinMs;
 
-// A reader that ignores the signal still cannot keep the employee waiting.
-const givenUp = (signal: AbortSignal): Promise<never> =>
-  new Promise((_, reject) =>
-    signal.addEventListener("abort", () => reject(new Error("timeout")), { once: true }),
-  );
-
-const outcomeOf = (error: unknown, signal: AbortSignal): ReadingOutcome => {
-  if (signal.aborted) return "timeout";
-  return error instanceof ReadingFault ? error.outcome : "error";
-};
-
-const answered = async (
-  { use, kind, image }: ReadingAsked<DocumentKind>,
-  signal: AbortSignal,
-): Promise<Pick<Attempt, "outcome" | "answer" | "error">> => {
+const attempts = async (
+  run: StartContext,
+  asked: ReadingAsked<DocumentKind>,
+  onText: (piece: string) => void,
+): Promise<Attempt> => {
+  const watch = watchReading(asked.live !== undefined);
   try {
-    const answer = await Promise.race([use.reader.read(kind, image, signal), givenUp(signal)]);
-    const outcome = v.is(documentSchemas[kind], answer.output) ? "read" : "unreadable";
-    return { outcome, answer, error: null };
-  } catch (error) {
-    return { outcome: outcomeOf(error, signal), answer: null, error };
+    const first = await attemptReading(run, asked, { watch, onText, isAutomatic: false });
+    if (!isWorthAgain(first)) return first;
+    await new Promise((resolve) => setTimeout(resolve, againAfterMs));
+    return await attemptReading(run, asked, { watch, onText, isAutomatic: true });
+  } finally {
+    watch.stop();
   }
 };
 
-const costOf = (
-  { outcome, answer }: Pick<Attempt, "outcome" | "answer">,
-  { mostUsdE6 }: ReaderInUse,
-): number => (outcome === "timeout" ? mostUsdE6 : (answer?.costUsdE6 ?? 0));
-
-const attempt = async (
-  run: StartContext,
-  asked: ReadingAsked<DocumentKind>,
-  { signal, isAutomatic }: { signal: AbortSignal; isAutomatic: boolean },
-): Promise<Attempt> => {
-  const started = performance.now();
-  const made = await answered(asked, signal);
-  const durationMs = Math.round(performance.now() - started);
-  const costUsdE6 = costOf(made, asked.use);
-  const id = await recordAttempt(run, { ...asked, ...made, isAutomatic, durationMs, costUsdE6 });
-  return { ...made, id, durationMs, costUsdE6 };
+const refusalOf = ({ outcome }: Attempt, told: number): ApiError => {
+  if (outcome === "timeout") return new ApiError(504, "reading_timeout", "The photo was not read in time.");
+  if (told > 0) return new ApiError(502, "reading_incomplete", "The reading stopped halfway.");
+  return new ApiError(502, "reading_failed", "The photo could not be read.");
 };
 
-const attempts = async (run: StartContext, asked: ReadingAsked<DocumentKind>): Promise<Attempt> => {
-  const signal = AbortSignal.timeout(readingTimeoutMs);
-  const first = await attempt(run, asked, { signal, isAutomatic: false });
-  if (first.outcome !== "saturated" || first.durationMs > againWithinMs) return first;
-  await new Promise((resolve) => setTimeout(resolve, againAfterMs));
-  return attempt(run, asked, { signal, isAutomatic: true });
-};
-
-const refusal = async (
+const tellFailure = async (
   run: StartContext,
   kind: DocumentKind,
   { outcome, error }: Attempt,
-): Promise<ApiError> => {
-  if (outcome === "timeout") return new ApiError(504, "reading_timeout", "The photo was not read in 30 s.");
-  if (outcome === "error") {
-    console.error(`Reading a ${kind} failed:`, error);
-    await recordFailure(run, { where: `lectura de documentos: ${kind}`, error, status: 502 });
-  }
-  return new ApiError(502, "reading_failed", "The photo could not be read.");
+): Promise<void> => {
+  if (outcome !== "error") return;
+  console.error(`Reading a ${kind} failed:`, error);
+  await recordFailure(run, { where: `lectura de documentos: ${kind}`, error, status: 502 });
+};
+
+const documentOf = async <K extends DocumentKind>(
+  run: StartContext,
+  kind: K,
+  { last, told }: { last: Attempt; told: number },
+): Promise<DocumentOf<K> | ApiError> => {
+  const checked = v.safeParse(documentSchemas[kind], last.answer?.output);
+  if (checked.success) return checked.output as DocumentOf<K>;
+  await tellFailure(run, kind, last);
+  return refusalOf(last, told);
 };
 
 export const readDocument = async <K extends DocumentKind>(
   run: StartContext,
   asked: ReadingAsked<K>,
 ): Promise<DocumentRead<K>> => {
-  const last = await attempts(run, asked);
+  const { kind, live } = asked;
+  const preview = documentPreview(kind, live);
+  live?.tell({ stage: "looking" });
+  const last = await attempts(run, asked as ReadingAsked<DocumentKind>, preview.onText);
+  const document = await documentOf(run, kind, { last, told: await preview.told() });
   const { id, answer, durationMs, costUsdE6 } = last;
-  const checked = v.safeParse(documentSchemas[asked.kind], answer?.output);
-  const document = checked.success ? (checked.output as DocumentOf<K>) : await refusal(run, asked.kind, last);
   return { id, document, isCharged: answer !== null || costUsdE6 > 0, costUsdE6, durationMs };
 };

@@ -1,11 +1,14 @@
 // RF-VE-16, RF-VE-17, ADR-0034 §4: the products of a notebook page's lines, without AI: the one a person picked last time for the
-// same text; if not, the one the likeness is clear about, or the few alike to pick from.
+// same text; if not, the one the likeness is clear about, or the few alike to pick from. What takes time, the catalog, is made
+// ready once for each reading, and links its lines one by one as they come and all together at the end.
 import type { Kysely } from "kysely";
 import { yieldTurn } from "@backend/app/auditChainTurn";
 import { bestSellersOf } from "@backend/app/bestSellersOf";
 import { markupsOf } from "@backend/app/markupsOf";
 import { readParams } from "@backend/app/readParams";
 import type { Database } from "@backend/db/schema";
+import type { LikenessIndex } from "@shared/likeness/likenessIndex";
+import type { LikenessProduct } from "@shared/likeness/readProduct";
 import { type Alike, alikeProducts } from "@shared/likeness/alikeProducts";
 import { chooseAlike } from "@shared/likeness/chooseAlike";
 import { isNearPrice } from "@shared/likeness/isNearPrice";
@@ -30,10 +33,14 @@ interface Candidates extends NotedProduct {
   alike: Alike<{ id: string }>[];
 }
 
-interface Shop {
+interface ReadyShop {
+  index: LikenessIndex<LikenessProduct>;
   sellsAt: (product: { id: string }) => number;
-  priced: ReadonlyMap<string, PricedOption>;
   markups: number[];
+}
+
+interface Shop extends ReadyShop {
+  priced: ReadonlyMap<string, PricedOption>;
 }
 
 // From 0, the one that sells most, to 1, one not sold (RF-VE-14).
@@ -46,11 +53,10 @@ const sellsAtOf = async (db: Db, now: Date): Promise<Shop["sellsAt"]> => {
 const candidatesOf = async (
   db: Db,
   lines: readonly NotedProduct[],
-  sellsAt: Shop["sellsAt"],
+  { index, sellsAt }: ReadyShop,
 ): Promise<Candidates[]> => {
   const texts = lines.map(({ text }) => text);
   const remembered = await rememberedProducts(db, texts);
-  const index = await readCatalogLikeness(db);
   const candidates: Candidates[] = [];
   for (const line of lines) {
     const alike = likeliest(alikeProducts(index, line.text), sellsAt);
@@ -80,18 +86,25 @@ const linkOf = ({ text, price, remembered, alike }: Candidates, shop: Shop): Lin
   return { productId: null, product: text, match: null, options: shown };
 };
 
-export const linkNotebook = async (
+const linkLines = async (
   db: Db,
   lines: readonly NotedProduct[],
-  now: Date,
+  ready: ReadyShop,
 ): Promise<LinkedProduct[]> => {
-  const sellsAt = await sellsAtOf(db, now);
-  const candidates = await candidatesOf(db, lines, sellsAt);
+  const candidates = await candidatesOf(db, lines, ready);
   const ids = candidates.flatMap(({ remembered, alike }) => [
     ...(remembered ? [remembered.id] : []),
     ...alike.map(({ product }) => product.id),
   ]);
   const priced = await pricedOptions(db, [...new Set(ids)]);
-  const shop = { sellsAt, priced, markups: markupsOf(await readParams(db)) };
-  return candidates.map((one) => linkOf(one, shop));
+  return candidates.map((one) => linkOf(one, { ...ready, priced }));
+};
+
+export type LinkNotebook = (lines: readonly NotedProduct[]) => Promise<LinkedProduct[]>;
+
+export const linkNotebook = async (db: Db, now: Date): Promise<LinkNotebook> => {
+  const sellsAt = await sellsAtOf(db, now);
+  const markups = markupsOf(await readParams(db));
+  const ready = { index: await readCatalogLikeness(db), sellsAt, markups };
+  return (lines) => linkLines(db, lines, ready);
 };
