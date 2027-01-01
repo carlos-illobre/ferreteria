@@ -12,7 +12,8 @@
   a la vista del vendedor. El precio calculado es un **precio sugerido**.
 - **RF-PR-05** `[SI]` El vendedor puede ingresar el precio a mano. Se guarda y se muestra como
   precio de referencia en las ventas siguientes del producto. Está **siempre disponible**: es el
-  medio para corregir errores (*excepción permanente a la carga manual*).
+  medio para corregir errores (*excepción permanente a la carga manual*). Al abrirlo, el precio que hay queda seleccionado: lo que
+  se escribe lo reemplaza. «Quitar» vuelve al precio calculado.
 - **RF-PR-06** `[SI]` El redondeo se hace **siempre al final, sobre el total de la venta**:
   `total = redondearArriba( Σ (precio por unidad × cantidad) × (1 + recargo del medio de pago), múltiplo )`.
   No hay redondeo por unidad ni por renglón, ni un selector para elegirlo. El total se calcula con

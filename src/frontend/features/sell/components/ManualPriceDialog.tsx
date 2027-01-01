@@ -1,5 +1,5 @@
 // CU-09
-// RF-PR-05: any price can be typed by hand; far from the suggested one it goes to Anomalías (RF-PR-10).
+// RF-PR-05: any price can be typed by hand, over the one there is, and taken off; far from the suggested one it goes to Anomalías (RF-PR-10).
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
@@ -28,6 +28,10 @@ const PriceForm = ({ line, onClose }: PriceFormProps): JSX.Element => {
     sell.setManualPrice(line, value || null);
     onClose();
   };
+  const takeOff = (): void => {
+    sell.backToCalculated(line);
+    onClose();
+  };
   const foot = (
     <OverlayFoot back={{ label: "Volver", onClick: onClose }}>
       <Button data-shortcut="window.main" variant="soft" onClick={use}>
@@ -39,11 +43,18 @@ const PriceForm = ({ line, onClose }: PriceFormProps): JSX.Element => {
     <Overlay title="Precio a mano" icon="pen-line" subtitle={product.name} foot={foot} onClose={onClose}>
       <Stack>
         <Field label="Precio por unidad" for="manual-price">
-          <MoneyInput id="manual-price" value={value} onChange={setValue} onEnter={use} />
+          <MoneyInput id="manual-price" value={value} onChange={setValue} onEnter={use} isReplaced />
         </Field>
         <p class={`${text.quiet} ${styles.note}`}>
           {`${suggestionOf(suggested)}Es el precio final, con el IVA incluido. Queda recordado para este producto. Si se aleja mucho, se anota en Anomalías.`}
         </p>
+        {line.manualPrice !== null && (
+          <div>
+            <Button variant="soft" size="sm" icon="undo-2" onClick={takeOff}>
+              Quitar el precio a mano
+            </Button>
+          </div>
+        )}
       </Stack>
     </Overlay>
   );

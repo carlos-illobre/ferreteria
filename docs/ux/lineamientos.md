@@ -469,7 +469,7 @@
   final (RF-PR-06).
 - **[OK]** El aviso de precio a mano usa el umbral de Administración (30 %) y avisa para arriba y para abajo
   («−75 % del sugerido: va a Anomalías»), en la computadora y en el celular (RF-PR-10). En los dos se puede
-  «Volver al calculado».
+  «Volver al calculado»: en la computadora, también «Quitar» en el renglón; y en «Precio a mano», «Quitar el precio a mano».
 - **[OK]** Cuenta corriente sin cliente pide elegirlo («¿A cuenta de quién?», solo los que pueden llevar a
   cuenta, con buscador por nombre). La venta en papel también pide el cliente para cuenta corriente, y la
   factura sigue al cliente. Con un cliente A, la factura dice «Elegida por el cliente».

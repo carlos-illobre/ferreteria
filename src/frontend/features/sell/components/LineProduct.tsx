@@ -19,7 +19,21 @@ export interface LineProductProps {
 
 // RF-PR-03: a product never sold has no markup yet; until there is one it cannot be charged.
 const MarkupOrManual = ({ line }: LineProductProps): JSX.Element => {
-  if (line.manualPrice !== null) return <span class={text.quieter}>Precio a mano</span>;
+  const sell = useSell();
+  if (line.manualPrice !== null)
+    return (
+      <span class={text.quieter}>
+        Precio a mano{" "}
+        <button
+          type="button"
+          class={styles.takeOff}
+          data-tip="Quitar el precio a mano y volver al calculado"
+          onClick={() => sell.backToCalculated(line)}
+        >
+          Quitar
+        </button>
+      </span>
+    );
   return (
     <>
       {line.markup === null && (
