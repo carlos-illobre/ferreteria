@@ -4,6 +4,7 @@ import { useRef } from "preact/hooks";
 import { formatThousands } from "@modules/es-ar/shared/formatThousands";
 import { parseMoney } from "@modules/es-ar/shared/parseMoney";
 import { Input } from "../Input/Input";
+import { useReplaced } from "./useReplaced";
 
 export interface MoneyInputProps {
   // Whole pesos; null while it is empty.
@@ -16,6 +17,8 @@ export interface MoneyInputProps {
   affix?: string;
   isInvalid?: boolean;
   hasFocus?: boolean;
+  // What it has is selected when the cursor goes in: what is typed takes its place.
+  isReplaced?: boolean;
   onChange: (value: number | null) => void;
   onEnter?: () => void;
   onSave?: () => void;
@@ -26,8 +29,16 @@ const longest = 15;
 
 const textOf = (value: number | null): string => (value === null ? "" : formatThousands(value));
 
-export const MoneyInput = ({ value, max, affix = "$", onChange, ...props }: MoneyInputProps): JSX.Element => {
+export const MoneyInput = ({
+  value,
+  max,
+  affix = "$",
+  isReplaced = false,
+  onChange,
+  ...props
+}: MoneyInputProps): JSX.Element => {
   const field = useRef<HTMLInputElement>(null);
+  useReplaced(field, isReplaced);
   const typed = (text: string): void => {
     const pesos = parseMoney(text);
     const next = pesos === null || max === undefined ? pesos : Math.min(max, pesos);
