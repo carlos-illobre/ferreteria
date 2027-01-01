@@ -2,7 +2,7 @@
 // («2026-12-14»), amounts in pesos without VAT, percentages as 0–100; a chain of discounts, in hundredths of a percent.
 import type { InferOutput } from "valibot";
 import type { DiscountChain } from "./discountChain";
-import type { addToDraftSchema, saveDraftSchema, saveStatusSchema } from "./schemas";
+import type { addToDraftSchema, correctDiscountsSchema, saveDraftSchema, saveStatusSchema } from "./schemas";
 
 // RF-CO-06: draft → sent → partly received → received; cancelled at any point while it is awaited.
 export type OrderStatus = "draft" | "sent" | "partial" | "received" | "cancelled";
@@ -103,5 +103,6 @@ export interface OrderScreenData {
 }
 
 export type SaveDraft = InferOutput<typeof saveDraftSchema>;
+export type CorrectDiscounts = InferOutput<typeof correctDiscountsSchema>;
 export type AddToDraft = InferOutput<typeof addToDraftSchema>;
 export type SaveStatus = InferOutput<typeof saveStatusSchema>;

@@ -47,6 +47,7 @@ export const requestActions: Record<string, string> = {
   "orders/add": "sumar un producto a un pedido",
   "orders/draft": "guardar un pedido",
   "orders/send": "mandar un pedido",
+  "orders/discounts": "corregir los descuentos de un pedido",
   "orders/status": "cambiar el estado de un pedido",
   "orders/delete": "borrar un pedido",
   ...payslipWords,

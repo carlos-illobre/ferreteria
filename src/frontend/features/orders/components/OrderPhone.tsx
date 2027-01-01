@@ -26,12 +26,15 @@ const Discount = (): JSX.Element => {
   const written = `${chainText(chain)} %`;
   return (
     <span class={styles.discount}>
-      {order.isDraft.value ? (
+      {order.isDraft.value || order.canCorrect.value ? (
         <Button
           variant="soft"
           icon="pen-line"
           label={`Cambiar el descuento: ${chainSaid(chain)}`}
-          onClick={() => (order.isDiscountOpen.value = true)}
+          onClick={() => {
+            order.isCorrecting.value = true;
+            order.isDiscountOpen.value = true;
+          }}
         >
           {written}
         </Button>

@@ -3,6 +3,7 @@
 import { http } from "@lib/http/http";
 import type {
   AwaitingOrders,
+  CorrectDiscounts,
   Order,
   OrderScreenData,
   SaveStatus,
@@ -42,6 +43,18 @@ export const saveDraft = (order: Order): Promise<Order> => {
 // RF-CO-01: an internal record; the supplier gets the order as always.
 export const saveSent = (orderId: string, expectedOn: string | null, key: string): Promise<Order> =>
   http.post("/api/orders/send", { orderId, expectedOn }, key);
+
+// RF-CO-05: an order already sent, with its discounts as they are now.
+export const saveDiscounts = ({ id, discounts, lines }: Order): Promise<Order> => {
+  const given: CorrectDiscounts = {
+    orderId: id,
+    discounts,
+    lines: lines.flatMap((line) =>
+      line.productId === null ? [] : [{ productId: line.productId, discounts: line.discounts }],
+    ),
+  };
+  return http.post("/api/orders/discounts", given);
+};
 
 // RF-CO-06: cancelled, or the state before it (and before sending it) with «Deshacer».
 export const saveStatus = (sent: SaveStatus, key: string): Promise<Order> =>

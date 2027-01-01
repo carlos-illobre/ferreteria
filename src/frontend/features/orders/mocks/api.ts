@@ -97,6 +97,8 @@ export const saveNewOrder: (supplier: string, key: string) => Promise<Order> = a
 
 export const saveDraft = async (order: Order): Promise<Order> => change(order.id, () => order);
 
+export const saveDiscounts = async (order: Order): Promise<Order> => change(order.id, () => order);
+
 // Marking it as sent waits for the backend a moment.
 export const saveSent: (orderId: string, expectedOn: string | null, key: string) => Promise<Order> = async (
   orderId,

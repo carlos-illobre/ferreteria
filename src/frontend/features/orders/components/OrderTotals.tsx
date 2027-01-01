@@ -32,7 +32,7 @@ const Steps = (): JSX.Element => {
         <div key={position} class={`${styles.line} ${styles.step} ${text.quiet}`}>
           <span>{`− ${formatPercent(percent)}`}</span>
           {net !== null && <span class={text.num}>{formatMoney(net)}</span>}
-          {order.isDraft.value && (
+          {order.canDiscount.value && (
             <Button
               variant="plain"
               size="sm"
@@ -87,7 +87,7 @@ const Totals = (): JSX.Element => {
 export const OrderTotals = (props: OrderTotalsProps): JSX.Element => {
   const order = useOrder();
   const isStepped = props.hasSteps && order.steps.value.length > 1;
-  const room = isStepped && order.isDraft.value && styles.canRemove;
+  const room = isStepped && order.canDiscount.value && styles.canRemove;
   return (
     <div class={[styles.totals, room, props.class].filter(Boolean).join(" ")}>
       <Row label="Lista" amount={formatMoney(order.totals.value.list)} />

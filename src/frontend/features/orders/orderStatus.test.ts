@@ -116,6 +116,34 @@ describe("marking it as sent (RF-CO-01)", () => {
   );
 });
 
+describe("correcting the discounts of one already sent (RF-CO-05)", () => {
+  it("RF-CO-05: on purpose, saved at once with its total again; «Deshacer» puts the ones of before", async () => {
+    const store = await loadedOrder("P-0043");
+    const before = store.order.value;
+    expect([store.canCorrect.value, store.canDiscount.value]).toEqual([true, false]);
+    store.isCorrecting.value = true;
+    expect(store.canDiscount.value).toBe(true);
+    store.setDiscounts([1000, 500]);
+    await settled();
+    const sentTotal = { net: store.totals.value.net };
+    expect(store.order.value).toMatchObject({ discount: 14.5, status: "sent", sentTotal });
+    expect(api.saveDiscounts).toHaveBeenLastCalledWith(store.order.value);
+    expect(api.saveDraft).not.toHaveBeenCalled();
+    expect(lastToast()).toMatchObject({ text: "Se corrigió el descuento", isOk: true });
+    lastToast()?.onUndo?.();
+    await settled();
+    expect(store.order.value).toEqual(before);
+    expect(api.saveDiscounts).toHaveBeenLastCalledWith(before);
+  });
+
+  it("RF-CO-05: a draft's need no correcting, and a cancelled one's are not corrected", async () => {
+    const [draft, cancelled] = [await loadedOrder(), await loadedOrder("P-0040")];
+    cancelled.isCorrecting.value = true;
+    expect([draft.canCorrect.value, draft.canDiscount.value]).toEqual([false, true]);
+    expect([cancelled.canCorrect.value, cancelled.canDiscount.value]).toEqual([false, false]);
+  });
+});
+
 describe("cancelling it (RF-CO-06)", () => {
   it("RF-CO-06: cancelled today; «Deshacer» puts it back as it was", async () => {
     const store = await loadedOrder("P-0043");

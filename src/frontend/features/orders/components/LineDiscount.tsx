@@ -39,7 +39,7 @@ export const LineDiscount = ({ line, isBig = false }: LineDiscountProps): JSX.El
         label={isBig ? "Descuento de este renglón" : "Descuento"}
         isBig={isBig}
         isOwn={line.discounts !== null}
-        isReadOnly={!order.isDraft.value}
+        isReadOnly={!order.canDiscount.value}
         tip={tipOf(line)}
         onChange={(chain) => order.setLineDiscounts(lineKey(line), chain)}
       />

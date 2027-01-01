@@ -7,6 +7,7 @@ import type { OrderLine } from "@shared/orders/types";
 import type { Product } from "@shared/sell/types";
 import type { ShownOrder } from "./createOrder";
 import { discountsOf } from "./discountsOf";
+import { keepDiscounts } from "./keepDiscounts";
 import { keepLines, keepOrder } from "./keepOrder";
 import { lineKey } from "./lineKey";
 import { productLine } from "./productLine";
@@ -46,9 +47,12 @@ export const orderActions = (store: ShownOrder): OrderActions => ({
   setLineDiscounts: (key, chain) => {
     const isOwn = !isSameChain(chain, store.order.value.discounts);
     const own = isOwn ? discountsOf(chain) : { discounts: null, discount: null };
-    mapLine(store, key, (line) => ({ ...line, ...own }));
+    keepDiscounts(store, {
+      ...store.order.value,
+      lines: store.order.value.lines.map((line) => (lineKey(line) === key ? { ...line, ...own } : line)),
+    });
   },
-  setDiscounts: (chain) => keepOrder(store, { ...store.order.value, ...discountsOf(chain) }),
+  setDiscounts: (chain) => keepDiscounts(store, { ...store.order.value, ...discountsOf(chain) }),
   remove: (key) => {
     const before = store.order.value.lines;
     saveWithUndo({

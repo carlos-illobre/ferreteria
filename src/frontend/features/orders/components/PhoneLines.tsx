@@ -20,12 +20,16 @@ const ownText = (chain: DiscountChain): string =>
 const Line = ({ line }: { line: OrderLine }): JSX.Element => {
   const order = useOrder();
   const own = line.discounts ? ` · desc. propio ${ownText(line.discounts)}` : "";
-  const open = order.isDraft.value ? () => (order.sheetLine.value = lineKey(line)) : undefined;
+  const open = (): void => {
+    order.isCorrecting.value = true;
+    order.sheetLine.value = lineKey(line);
+  };
+  const canOpen = order.isDraft.value || order.canCorrect.value;
   return (
     <ListItem
       lead={<LineThumb line={line} />}
       end={<span class={`${text.row} ${text.num}`}>{formatMoney(lineNet(line, order.discounts.value))}</span>}
-      {...(open ? { onClick: open } : {})}
+      {...(canOpen ? { onClick: open } : {})}
     >
       <span class={text.row}>{line.name}</span>
       <span class={text.quieter}>
@@ -36,7 +40,7 @@ const Line = ({ line }: { line: OrderLine }): JSX.Element => {
   );
 };
 
-// The lines in one column; a draft's open their sheet.
+// The lines in one column; each opens its sheet, a sent order's only to correct its discount.
 export const PhoneLines = (): JSX.Element => {
   const { lines } = useOrder().order.value;
   if (!lines.length) return <EmptyOrder />;

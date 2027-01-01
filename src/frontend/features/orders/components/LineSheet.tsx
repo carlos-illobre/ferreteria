@@ -27,7 +27,7 @@ const Foot = ({ line, onClose }: LineSheetProps): JSX.Element => {
     </Button>
   );
   return (
-    <OverlayFoot start={start}>
+    <OverlayFoot start={order.isDraft.value && start}>
       <Button variant="soft" onClick={onClose}>
         Cerrar
       </Button>
@@ -43,14 +43,16 @@ export const LineSheet = ({ line, onClose }: LineSheetProps): JSX.Element => {
       <Stack>
         <div class={text.row}>{line.name}</div>
         {line.offer && <LineTags line={line} />}
-        <Field label="Cantidad">
-          <Stepper
-            value={String(line.quantity)}
-            hasPhoneForm={false}
-            class={styles.qty}
-            onStep={(way) => order.step(key, way)}
-          />
-        </Field>
+        {order.isDraft.value && (
+          <Field label="Cantidad">
+            <Stepper
+              value={String(line.quantity)}
+              hasPhoneForm={false}
+              class={styles.qty}
+              onStep={(way) => order.step(key, way)}
+            />
+          </Field>
+        )}
         <Field label="Descuento de este renglón">
           <LineDiscount line={line} isBig />
         </Field>

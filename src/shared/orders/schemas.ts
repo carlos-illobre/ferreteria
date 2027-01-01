@@ -47,6 +47,16 @@ export const saveDraftSchema = v.object({
   ),
 });
 
+// RF-CO-05: the discounts of an order already sent, and each product's own (null takes the order's).
+export const correctDiscountsSchema = v.object({
+  orderId: orderIdSchema,
+  discounts: chainSchema,
+  lines: v.pipe(
+    v.array(v.object({ productId: v.pipe(idSchema, v.nonEmpty()), discounts: v.nullable(chainSchema) })),
+    v.maxLength(500),
+  ),
+});
+
 // RF-CO-01: marked as sent, with the day the goods are expected.
 export const sendOrderSchema = v.object({ orderId: orderIdSchema, expectedOn: v.nullable(isoDaySchema) });
 

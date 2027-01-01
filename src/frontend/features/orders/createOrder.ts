@@ -31,6 +31,10 @@ export interface ShownOrder {
   suggestions: Signal<SuggestedProduct[]>;
   // CU-12: only a draft is changed; once sent it is read.
   isDraft: ReadonlySignal<boolean>;
+  // RF-CO-05: a sent order's discounts can be corrected, and whether they are being so; a draft's always change.
+  canCorrect: ReadonlySignal<boolean>;
+  isCorrecting: Signal<boolean>;
+  canDiscount: ReadonlySignal<boolean>;
   isLate: ReadonlySignal<boolean>;
   totals: ReadonlySignal<OrderTotals>;
   steps: ReadonlySignal<OrderStep[]>;
@@ -54,6 +58,16 @@ const supplierProductsOf = (data: OrderData): ReadonlySignal<Product[]> =>
       .sort((a, b) => Number(b.id in data.offers) - Number(a.id in data.offers)),
   );
 
+const correcting = (
+  order: Signal<Order>,
+): Pick<ShownOrder, "isDraft" | "canCorrect" | "isCorrecting" | "canDiscount"> => {
+  const isDraft = computed(() => order.value.status === "draft");
+  const canCorrect = computed(() => !isDraft.value && order.value.status !== "cancelled");
+  const isCorrecting = signal(false);
+  const canDiscount = computed(() => isDraft.value || (canCorrect.value && isCorrecting.value));
+  return { isDraft, canCorrect, isCorrecting, canDiscount };
+};
+
 export const createOrder = (data: OrderData): ShownOrder => {
   const order = signal(data.order);
   const typedDiscounts = signal<DiscountChain | null>(null);
@@ -70,7 +84,7 @@ export const createOrder = (data: OrderData): ShownOrder => {
     unread: signal<ReadonlySet<string>>(new Set()),
     lastDiscounts: data.lastDiscounts,
     suggestions: signal(data.suggestions),
-    isDraft: computed(() => order.value.status === "draft"),
+    ...correcting(order),
     isLate: computed(() => isOrderLate(order.value, data.settings.today, data.settings.lateDays)),
     totals: computed(() => orderTotals(shown.value)),
     steps: computed(() => orderSteps(shown.value)),
