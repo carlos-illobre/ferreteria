@@ -29,9 +29,11 @@
   /* «font: inherit» above wins over the weight of .manual and .quiet. */
   .quiet {
     color: var(--ink);
+    font-weight: 700;
   }
   .manual {
     color: var(--brand);
+    font-weight: 700;
   }
   /* RF-PR-13: the server's new price, under the struck one. */
   .isNew {
@@ -47,8 +49,9 @@
     margin: 0 2px -2px auto;
     font-size: var(--t13);
   }
-  /* Easy to read, and always behind the price: lighter, and in the grey the price does not use. */
+  /* Its own colour: never taken for the price, which is in the ink and stronger. */
   .cost {
+    color: var(--cost-text);
     display: block;
     font-size: var(--t14);
     line-height: var(--l18);

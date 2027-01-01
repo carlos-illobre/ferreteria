@@ -14,5 +14,11 @@ export const vatByRate = (lines: { amount: number; rate: number }[]): VatOfRate[
     .sort((a, b) => b - a)
     .map((rate) => {
       const own = lines.filter((line) => line.rate === rate);
-      return { rate, vat: vatWithin(sumBy(own, ({ amount }) => amount), rate) };
+      return {
+        rate,
+        vat: vatWithin(
+          sumBy(own, ({ amount }) => amount),
+          rate,
+        ),
+      };
     });

@@ -56,6 +56,8 @@
     --pay-card-soft: #f1e9fe;
     --pay-account: #c0762a;
     --pay-account-soft: #fbefe2;
+    /* Lo que cuesta, al lado de lo que se cobra: otro tono que el de la marca y que las señales (4.5:1 también sobre --brand-soft) */
+    --cost-text: #1b5fa8;
     --chart-prev: #cec8ba;
     /* Capas, vidrio y lo de afuera del teléfono */
     --backdrop: rgba(69, 42, 122, 0.32);

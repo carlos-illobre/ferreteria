@@ -89,6 +89,7 @@ Un ADR que depende de un supuesto medido (RNF-20) lo cita con su umbral de revis
 | [0062](0062-correo-del-negocio.md) | Correo del negocio: módulo reutilizable `src/modules/mailer/`, un Gmail que solo envía y su propio proyecto de Google | Aceptado (diseño) |
 | [0063](0063-enlace-del-recibo.md) | Enlace del recibo de sueldo: se abre con la huella del celular que el empleado vinculó en persona | Aceptado (diseño) |
 | [0064](0064-el-permiso-es-la-unidad.md) | El permiso es la unidad: roles de fábrica, y dos roles protegidos con permisos | Aceptado (arquitectura) |
+| [0065](0065-alicuota-general-del-iva.md) | La alícuota general del IVA: guardada en cada producto que la sigue, con su historial | Aceptado (arquitectura) |
 
 ## Decisiones de arquitectura pendientes
 

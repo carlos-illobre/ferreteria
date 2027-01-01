@@ -16,10 +16,13 @@ describe("vatWithin", () => {
     expect(vatWithin(unitPrice * 10_000, 21)).toBeCloseTo(111_552, 6);
   });
 
-  it.each([21, 10.5, 27, 0])("RF-PR-15: at %f %%, what the formula adds at the end is what it says inside", (vatRate) => {
-    const { unitPrice, withMarkup } = priceFromCost(facts({ vatRate }), 100, null);
-    expect(vatWithin(unitPrice, vatRate)).toBeCloseTo(unitPrice - withMarkup, 9);
-  });
+  it.each([21, 10.5, 27, 0])(
+    "RF-PR-15: at %f %%, what the formula adds at the end is what it says inside",
+    (vatRate) => {
+      const { unitPrice, withMarkup } = priceFromCost(facts({ vatRate }), 100, null);
+      expect(vatWithin(unitPrice, vatRate)).toBeCloseTo(unitPrice - withMarkup, 9);
+    },
+  );
 
   it("RF-PR-15: a list that includes it: the same price less its VAT", () => {
     const { unitPrice } = priceFromCost(facts({ listPrice: 121, listIncludesVat: true }), 0, null);

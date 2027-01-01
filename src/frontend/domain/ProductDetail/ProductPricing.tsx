@@ -11,8 +11,12 @@ export interface ProductPricingProps extends PriceFormulaProps {
   isGeneric?: boolean;
 }
 
-const summaryOf = ({ product, markup, isGeneric }: ProductPricingProps): string => {
-  const percent = isGeneric || markup === null ? "%" : `${markup} %`;
+const percentOf = ({ markup, isGeneric }: ProductPricingProps): string =>
+  isGeneric || markup === null ? "%" : `${markup} %`;
+
+const summaryOf = (props: ProductPricingProps): string => {
+  const { product } = props;
+  const percent = percentOf(props);
   const list = product.listIncludesVat ? "Lista con IVA" : "Lista";
   const discount = product.lastOrderDiscount ? " − desc." : "";
   return `${list}${discount} + ${percent}${product.listIncludesVat ? "" : " + IVA"}`;

@@ -12,6 +12,9 @@
    puede cambiar para todo el pedido o para un renglón.
 3. Indica la fecha esperada de llegada y marca el pedido como enviado (registro interno).
 
+«Total sin IVA» y «con IVA» usan la alícuota de cada producto (RF-PR-16): la de hoy en un borrador, la que tenía al enviarlo
+en los demás. De una lista que incluye el IVA, los totales lo descuentan antes («Lista, sin su IVA»).
+
 ## Estados
 borrador → enviado → recibido parcial → recibido → cancelado.
 

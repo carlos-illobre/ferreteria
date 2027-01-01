@@ -39,13 +39,7 @@ const DiscountStep = ({ product, lineDiscount, onDiscount }: PriceFormulaProps):
 };
 
 // RF-PR-03: without a markup the step asks for it.
-const MarkupStep = ({
-  markup,
-  price,
-}: {
-  markup: number | null;
-  price: PriceBreakdown;
-}): JSX.Element =>
+const MarkupStep = ({ markup, price }: { markup: number | null; price: PriceBreakdown }): JSX.Element =>
   markup === null ? (
     <StepRow label="+ % de ganancia" amount={<span class={styles.choose}>Elegilo</span>} />
   ) : (
@@ -64,7 +58,7 @@ export const FormulaSteps = (props: PriceFormulaProps): JSX.Element => {
       <DiscountStep {...props} />
       <MarkupStep markup={markup} price={price} />
       <VatStep product={product} price={price.unitPrice} />
-      <StepRow label="Por unidad" amount={money(price.unitPrice)} isTotal isPublic />
+      <StepRow label="Precio por unidad" amount={money(price.unitPrice)} isTotal isPublic />
     </>
   );
 };

@@ -11,6 +11,20 @@
   .amount {
     text-align: right;
   }
+  /* «Precio por unidad», «Precio total»: in two lines, so the product keeps its room. */
+  .lines th {
+    white-space: normal;
+    line-height: var(--l16);
+    vertical-align: bottom;
+  }
+  .lines th:nth-child(3),
+  .lines th:nth-child(4) {
+    width: 1%;
+  }
+  /* Only where the table has no head (below). */
+  .which {
+    display: none;
+  }
   .acts {
     display: inline-flex;
     gap: 2px;
@@ -59,6 +73,10 @@
   @container screen (max-width: 54em) {
     .lines thead {
       display: none;
+    }
+    .which {
+      display: block;
+      font-weight: 600;
     }
     .lines :is(table, tbody) {
       display: block;

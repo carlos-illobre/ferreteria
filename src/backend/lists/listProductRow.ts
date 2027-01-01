@@ -35,6 +35,15 @@ export interface ListTerms {
   symbolicE4: number;
 }
 
+// RF-LP-05, RF-PR-16: the rate the list says, or else the general one.
+const vatOf = (
+  rateE2: number | null,
+  terms: ListTerms,
+): Pick<ListFields, "vat_rate_e2" | "is_vat_general"> =>
+  rateE2 === null
+    ? { vat_rate_e2: terms.generalVatE2, is_vat_general: 1 }
+    : { vat_rate_e2: rateE2, is_vat_general: 0 };
+
 // A unit the list does not say keeps the one the product had.
 export const listFields = (product: ListedProduct, terms: ListTerms, unit: Product["unit"]): ListFields => ({
   name: product.name,
@@ -44,8 +53,7 @@ export const listFields = (product: ListedProduct, terms: ListTerms, unit: Produ
   units_per_pack: product.unitsPerPack,
   list_price_e4: product.listPriceE4,
   is_list_with_vat: terms.isWithVat ? 1 : 0,
-  vat_rate_e2: product.vatRateE2 ?? terms.generalVatE2,
-  is_vat_general: product.vatRateE2 === null ? 1 : 0,
+  ...vatOf(product.vatRateE2, terms),
   supplier_price_e4: product.supplierPriceE4,
   quantity_note: product.quantityNote,
   offer_price_e4: product.offerPriceE4,

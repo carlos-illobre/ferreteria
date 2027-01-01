@@ -18,6 +18,8 @@ describe("a draft (POST /api/orders/draft)", () => {
         photoUrl: null,
         icon: null,
         listPrice: 9420.1,
+        listIncludesVat: false,
+        vatRate: 21,
         offer: null,
         quantity: 6,
         discount: null,

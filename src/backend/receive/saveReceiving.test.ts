@@ -1,6 +1,7 @@
 // Confirming a delivery note against the real server (CU-13 step 4, CU-08, RF-CO-04, RF-CO-06 to RF-CO-09,
 // RF-IN-09, RF-GE-07; ADR-0022 §5, ADR-0029 §3).
 import { describe, expect, it } from "vitest";
+import { postJson } from "@backend/app/postJson";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import type { InvoicesData } from "@shared/invoices/types";
 import { confirmed, receiveApp, receiveIds, type ReceiveApp } from "./receiveFixtures";
@@ -60,6 +61,17 @@ describe("POST /api/receive/save", () => {
         ...{ supplier_id: receiveIds.supplier, search_text: "llave termica 2x16 a" },
       },
     ]);
+  });
+
+  it("RF-PR-16: its note does not say its VAT rate: it takes the one of Administración, and follows it", async () => {
+    const app = await receiveApp();
+    await app.request("/api/admin/params", postJson({ values: { vat: 10.5 } }));
+    await app.save(confirmed((await app.readNote()).document));
+    const rate = () =>
+      app.db.selectFrom("product").select("vat_rate_e2").where("status", "=", "provisional").execute();
+    expect(await rate()).toEqual([{ vat_rate_e2: 1050 }]);
+    await app.request("/api/admin/params", postJson({ values: { vat: 21 } }));
+    expect(await rate()).toEqual([{ vat_rate_e2: 2100 }]);
   });
 
   it("CU-13 RF-CO-07 RF-CO-08 RF-CO-09: the anomalies it leaves, and the late order's closes", async () => {

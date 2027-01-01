@@ -19,7 +19,8 @@ const PriceHelp = ({ product }: { product: Product }): JSX.Element => (
       <li>
         {product.lastOrderDiscount ? (
           <>
-            Precio de lista menos el <b>{formatPercent(product.lastOrderDiscount)}</b> de descuento del último pedido.
+            Precio de lista menos el <b>{formatPercent(product.lastOrderDiscount)}</b> de descuento del último
+            pedido.
           </>
         ) : (
           "Precio de lista."

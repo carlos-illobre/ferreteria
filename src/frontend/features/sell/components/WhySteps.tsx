@@ -14,7 +14,11 @@ export interface WhyStepsProps {
   hasTotal: boolean;
 }
 
-const WhyStep = (props: { label: ComponentChildren; amount: string; class?: string | undefined }): JSX.Element => (
+const WhyStep = (props: {
+  label: ComponentChildren;
+  amount: string;
+  class?: string | undefined;
+}): JSX.Element => (
   <StepRow label={props.label} amount={props.amount} class={`${styles.step} ${props.class ?? ""}`} isPublic />
 );
 

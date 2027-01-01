@@ -42,7 +42,10 @@ describe("sending an order (POST /api/orders/send)", () => {
     expect(await ratesOf(id)).toEqual([21, 21]);
     expect(await ratesOf(draft.id)).toEqual([10.5, 10.5]);
     // Sent before its rate was kept: the product's.
-    await app.db.updateTable("purchase_order_line").set({ vat_rate_e2: null, is_list_with_vat: null }).execute();
+    await app.db
+      .updateTable("purchase_order_line")
+      .set({ vat_rate_e2: null, is_list_with_vat: null })
+      .execute();
     expect(await ratesOf(id)).toEqual([10.5, 10.5]);
   });
 

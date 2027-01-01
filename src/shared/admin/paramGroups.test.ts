@@ -11,7 +11,12 @@ it("RF-CF-04: every parameter of the catalogue is shown once, with its initial v
   const shown = Object.fromEntries(
     cells.map(({ id, initial, min, max, decimals }) => [
       id,
-      { initial, ...(min !== undefined && { min }), ...(max !== undefined && { max }), ...(decimals && { decimals }) },
+      {
+        initial,
+        ...(min !== undefined && { min }),
+        ...(max !== undefined && { max }),
+        ...(decimals && { decimals }),
+      },
     ]),
   );
   expect(shown).toEqual(paramCatalog);
