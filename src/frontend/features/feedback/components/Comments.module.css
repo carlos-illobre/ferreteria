@@ -35,6 +35,9 @@
     line-height: var(--l20);
     font-weight: 700;
   }
+  .when {
+    white-space: nowrap;
+  }
   .own {
     display: flex;
     flex: none;

@@ -37,16 +37,20 @@ test("RF-EM-05, RF-GE-13, RF-GE-14: lo propio se corrige y se borra con pregunta
   page,
 }) => {
   const message = named("Un reporte para charlar");
+  const another = named("Otro reporte, sin nada");
   await signedIn(page, "/feedback");
+  await send(page, "idea", another);
   await send(page, "idea", message);
   await row(page, message).click();
-  await side(page).getByRole("button", { name: "Comentar" }).click();
+  await side(page).getByRole("button", { name: "Comentar", exact: true }).click();
   await expect(side(page).getByText("Falta el comentario")).toBeVisible();
   await write(side(page), "Lo beo mañana");
 
   await side(page).getByRole("button", { name: "Editar el comentario" }).click();
   const window = page.getByRole("dialog", { name: "Editar el comentario" });
-  await window.getByLabel("Comentario").fill("Lo veo mañana");
+  await window.getByLabel("Comentario", { exact: true }).fill("Lo veo mañana");
+  // RF-TE-09: the first takes the cursor out of the box.
+  await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   const question = page.getByRole("dialog", { name: "¿Descartar los cambios?" });
   await question.getByRole("button", { name: "Volver" }).click();
@@ -56,7 +60,7 @@ test("RF-EM-05, RF-GE-13, RF-GE-14: lo propio se corrige y se borra con pregunta
 
   // What is being written stays with its report, and leaving asks.
   await side(page).getByLabel("Escribí un comentario").fill("A medio escribir");
-  await row(page, "Que en Inventario se pueda pasar").click();
+  await row(page, "Otro reporte").click();
   await expect(side(page).getByLabel("Escribí un comentario")).toHaveValue("");
   await row(page, message).click();
   await expect(side(page).getByLabel("Escribí un comentario")).toHaveValue("A medio escribir");
@@ -86,7 +90,7 @@ test("RF-GE-02, ADR-0028 §6: un comentario que llegó sin respuesta no se escri
     await route.abort();
   });
   await side(page).getByLabel("Escribí un comentario").fill("Una sola vez");
-  await side(page).getByRole("button", { name: "Comentar" }).click();
+  await side(page).getByRole("button", { name: "Comentar", exact: true }).click();
   const notice = page
     .getByRole("alert")
     .filter({ hasText: "Guardar el comentario. No sabemos si se guardó." });

@@ -59,7 +59,9 @@ const Comment = ({ comment }: { comment: ReportComment }): JSX.Element => (
     <div class={styles.head}>
       <div class={text.grow}>
         <ForeignText class={styles.who}>{comment.who}</ForeignText>{" "}
-        <span class={text.quieter}>{comment.isEdited ? `${comment.when} · editado` : comment.when}</span>
+        <span class={`${text.quieter} ${styles.when}`}>
+          {comment.isEdited ? `${comment.when} · editado` : comment.when}
+        </span>
       </div>
       {comment.isMine && <OwnButtons comment={comment} />}
     </div>

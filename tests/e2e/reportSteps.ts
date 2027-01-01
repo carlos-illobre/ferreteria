@@ -8,8 +8,8 @@ import { signedIn } from "./signedIn";
 // Sent by whoever is in, on their open Sugerencias; each test has its own message.
 const send = async (page: Page, kind: "error" | "idea", message: string): Promise<void> => {
   const data = { kind, message, from: "Vender", fromPath: "/sell", shots: [] };
-  const headers = { "Idempotency-Key": crypto.randomUUID() };
-  await page.request.post("/api/feedback/send", { data, headers });
+  const headers = { "Idempotency-Key": crypto.randomUUID(), Origin: new URL(page.url()).origin };
+  expect((await page.request.post("/api/feedback/send", { data, headers })).ok()).toBe(true);
   await page.reload();
 };
 
@@ -25,7 +25,7 @@ const row = (page: Page, message: string): Locator =>
 const side = (page: Page): Locator => page.locator("aside").filter({ has: page.getByRole("heading") });
 const write = async (place: Locator, text: string): Promise<void> => {
   await place.getByLabel("Escribí un comentario").fill(text);
-  await place.getByRole("button", { name: "Comentar" }).click();
+  await place.getByRole("button", { name: "Comentar", exact: true }).click();
   await expect(place.getByRole("listitem").filter({ hasText: text })).toBeVisible();
   await expect(place.getByLabel("Escribí un comentario")).toHaveValue("");
 };

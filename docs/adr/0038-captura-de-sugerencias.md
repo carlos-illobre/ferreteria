@@ -23,7 +23,8 @@ interrumpe la tarea. Supuesto (RNF-20): `js.firstLoad` < 100 KB.
    `pnpm size` lo verifica) y dibuja `document.body` antes de abrir el formulario.
 2. La imagen se achica en el dispositivo (WebP, tamaño y calidad de la tabla de ADR-0026) y viaja con
    el reporte.
-3. Las capturas se guardan **mientras exista el reporte** (RF-EM-03).
+3. Las capturas se guardan **mientras el reporte las tenga** (RF-EM-03, RF-EM-06). Un reporte nombra solo capturas que subió la misma cuenta en el
+   último día (`shotUploads`, en memoria): quien lo mandó las ve sin permiso, y nombrar un archivo ajeno se lo abriría (RF-EM-07).
 4. El video de la cámara (lectura de códigos, fotos) no sale en la captura: queda su recuadro oscuro; se acepta.
 5. Nada de la captura se pide al sitio como estilo en línea ni se vuelve a leer de una dirección `blob:`: la
    Content-Security-Policy (ADR-0043 §3) lo bloquea. Las letras van con sus archivos adentro (`captureFonts`) y las

@@ -250,7 +250,10 @@
   dos modos; en el celular el papel es más fino. Entra creciendo desde la captura chica, salvo sin animaciones.
 - **[OK]** La pantalla lista los reportes por estado (Pendientes, Hechos, Descartados) y por tipo; el detalle
   muestra el mensaje, las capturas (se agrandan al tocarlas), quién, cuándo y desde qué pantalla, con
-  «Marcar hecho» como acción principal.
+  «Marcar hecho» como acción principal, siempre a la vista debajo de lo demás, que se corre.
+- **[OK]** «Editar» está a la derecha del título del reporte. Los comentarios van al final, cada uno en su recuadro, y debajo la caja para
+  escribir otro con «Comentar», un botón suave: el fuerte sigue siendo «Marcar hecho» (RF-EM-05, RF-EM-06). Sin comentarios no se dice nada:
+  está solo la caja.
 
 ## Usuarios
 - **[SI]** Roles y permisos (CU-19): los roles los crea quien maneja el sistema; los únicos que trae son

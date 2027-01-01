@@ -42,7 +42,7 @@ fotos de remitos y facturas se guardan **solo hasta procesarlas** (RNF-01). Supu
 3. **Foto de producto y logo de cliente:** uno nuevo reemplaza y borra el anterior (RF-IN-11); el logo
    se borra al sacarlo.
 4. **Planillas:** solo la última por proveedor y las pendientes (ADR-0025).
-5. **Capturas de Sugerencias:** se guardan mientras exista el reporte.
+5. **Capturas de Sugerencias:** se guardan mientras el reporte las tenga; una que se quita al editarlo (RF-EM-06) la borra la tarea del punto 7.
 6. Archivos en el disco de la VPS, con **nombre = hash del contenido**. Como dos usos pueden ser el mismo
    archivo, se borra solo cuando ninguna tabla lo nombra (producto, cliente, captura, lectura;
    `app/imagesInUse.ts`). Un archivo se sirve solo a quien tiene el permiso de una pantalla que lo muestra

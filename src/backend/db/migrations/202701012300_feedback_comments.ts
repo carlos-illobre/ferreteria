@@ -8,7 +8,7 @@ interface Seeded {
   counter: { name: string; value: number };
 }
 
-export const up = async (db: Kysely<Seeded>): Promise<void> => {
+const addComments = async (db: Kysely<Seeded>): Promise<void> => {
   await db.schema
     .createTable("feedback_comment")
     .addColumn("id", "text", (column) => column.primaryKey())
@@ -25,8 +25,12 @@ export const up = async (db: Kysely<Seeded>): Promise<void> => {
   await db.schema
     .createIndex("feedback_comment_report")
     .on("feedback_comment")
-    .columns(["report_id", "created_at"])
+    .columns(["report_id", "turn"])
     .execute();
+};
+
+export const up = async (db: Kysely<Seeded>): Promise<void> => {
+  await addComments(db);
   await db.schema
     .createTable("feedback_edit")
     .addColumn("report_id", "text", (column) =>
