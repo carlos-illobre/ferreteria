@@ -1,0 +1,12 @@
+/* What was read of a line. */
+@layer components {
+  .read {
+    font-family: var(--font-display);
+    font-size: var(--t12);
+    color: var(--text-3);
+  }
+  /* As wide as its words. */
+  .repeat {
+    justify-self: start;
+  }
+}

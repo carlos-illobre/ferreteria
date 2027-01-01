@@ -158,7 +158,9 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
    - **Otra foto después de un corte** (`domain/LiveReading/matchUp.ts`) es de la misma hoja si trae al menos la mitad de lo leído antes; si no, es de otra:
      suma, sin sacar nada, y lo que se parece dice «Puede estar repetida». Una foto sin ventas tampoco saca nada.
    - **Para otra pantalla:** la ruta pasa a `readPhoto(c, tipo, { whileLooking, shown })` lo que conviene preparar mientras la IA mira y cómo
-     se ve cada elemento; la pantalla, a `readPhoto(ruta, foto, onStage)`, quien recibe las etapas. Hoy lo usa el cuaderno (RF-VE-05).
+     se ve cada elemento, con lo que el documento dijo antes de su lista (el proveedor del remito); la pantalla, a `readPhoto(ruta, foto, onStage)`, quien recibe las etapas. Lo
+     común de las pantallas está en `domain/LiveReading`: `readLive` (una foto, pedida una sola vez), `paperOnSheet` (los renglones en la planilla) y `ReadingStrip` (en qué
+     va). Lo usan el cuaderno (RF-VE-05) y el remito (RF-CO-02).
    - El avance de la subida es real (bytes que salieron); de la lectura no se inventa ningún porcentaje: se dice cuántos van.
 
 ## Justificación

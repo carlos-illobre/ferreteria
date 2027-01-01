@@ -1,10 +1,5 @@
 /* The phone's lines read: each item and its quantity. */
 @layer components {
-  .read {
-    font-family: var(--font-display);
-    font-size: var(--t12);
-    color: var(--text-3);
-  }
   /* The quantity is the number alone, 36 px wide at least. */
   .qty > span[aria-live] {
     min-width: 36px;

@@ -13,7 +13,7 @@ export interface LinkFacts {
   awaited: AwaitedLine[] | null;
 }
 
-type ReadLine = DeliveryNoteReading["lines"][number];
+export type ReadLine = DeliveryNoteReading["lines"][number];
 
 const orderFacts = (awaited: AwaitedLine[] | null, productId: string | null) => {
   if (awaited === null) return { orderedQuantity: null, orderPrice: null };
@@ -51,7 +51,7 @@ const provisional = (read: ReadLine, facts: LinkFacts): ReceivedLine => {
   };
 };
 
-const linked = (read: ReadLine, facts: LinkFacts): ReceivedLine => {
+export const linkedLine = (read: ReadLine, facts: LinkFacts): ReceivedLine => {
   const product = productMatch(facts.products, read);
   return product ? ofProduct(read, product, facts) : provisional(read, facts);
 };
@@ -69,7 +69,7 @@ const missing = (awaited: AwaitedLine): ReceivedLine => ({
 });
 
 export const linkedLines = (read: ReadLine[], facts: LinkFacts): ReceivedLine[] => {
-  const lines = read.map((line) => linked(line, facts));
+  const lines = read.map((line) => linkedLine(line, facts));
   const brought = new Set(lines.map(({ productId }) => productId));
   const notBrought = (facts.awaited ?? []).filter((line) => line.awaited > 0 && !brought.has(line.productId));
   return [...lines, ...notBrought.map(missing)];

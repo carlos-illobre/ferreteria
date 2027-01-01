@@ -5,6 +5,16 @@
   cuándo, y para fijar la base del precio de venta (RF-PR-08).
 - **RF-CO-02** `[SI]` Registrar la llegada de mercadería con una **foto** del remito o la factura:
   el sistema lee los datos y el empleado verifica la lectura antes de sumar stock.
+  `[OK]` **El remito se ve mientras se lee,** como el cuaderno (RF-VE-05): «Subiendo la foto», «Mirando el remito…» y cada renglón apenas
+  está leído, con su producto y «Leyendo… 12 renglones». Nada de lo que ya está se corre de lugar; los renglones no se cambian ni se
+  confirma nada hasta «Se leyeron 12 renglones · revisalos». «Dejar de leer» no espera más. Si se corta, o se deja de leer:
+  - Lo leído queda, con «Se cortó: pueden faltar renglones», y **no se puede sumar al stock** hasta elegir «Reintentar» o «Dejar lo leído».
+    Con «Dejar lo leído» la pantalla sigue diciendo que el remito está cortado y deja sumar a mano lo que falta. Los pedidos que no
+    llegaron aparecen solo con el remito entero.
+  - **«Reintentar», u otra foto del mismo remito,** lo completa: la cantidad corregida queda como la dejó la persona, igual que el proveedor
+    y el número puestos a mano; ante la duda quedan los dos renglones y el nuevo dice «Puede estar repetido» (en 0 no suma nada). Mientras se
+    saca la otra foto, «Volver a lo leído» vuelve.
+  - Se recibe **un remito por vez:** si la otra foto es de otro, queda solo ese y la pantalla dice cuántos renglones del anterior salieron.
 - **RF-CO-03** `[OK]` La lectura de fotos debe tener un **costo mínimo** (ADR-0034).
 - **RF-CO-04** `[OK]` Facturas de proveedores con vencimiento, que se marcan como pagadas; sin conciliación bancaria.
   La factura se registra con una **foto**: el sistema lee proveedor, número, total y vencimiento, y el usuario

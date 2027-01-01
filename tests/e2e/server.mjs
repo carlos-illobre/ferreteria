@@ -1,7 +1,7 @@
 // The end-to-end tests' server (ADR-0046, plan B8): the real backend, built frontend included, on a new database
 // with the invented data of db/seed, a fixed clock and one session of the first invented user, so the browser
 // enters with its cookie. Nothing of this reaches the server's code: no test routes.
-import { Server } from "node:http";
+import { createServer as createHttpServer, Server } from "node:http";
 import { join } from "node:path";
 import process from "node:process";
 import { setTimeout as later } from "node:timers/promises";
@@ -286,11 +286,12 @@ await db.destroy();
 // (it edits a label) and opens issue 1. As the real one, an issue without a title is a 422 for every token. Every
 // other address goes out as it is. RF-CF-27: one with «vence» in it expires ten days after the tests' now.
 // ADR-0034 §2 and §9: and so are the AI providers: a key with «mala» in it is not taken; any other is, and every photo is read as the
-// same invented notebook page. A photo's answer comes written in pieces: at once, or, with «despacio» in the key, line by line
-// with pauses; with «cortada» it is cut in the middle of the last line, and with «muda» it goes silent there.
+// same invented document of its kind. A photo's answer comes written in pieces: at once, or, with «despacio» in the key, line by line
+// with pauses, or, with «paso», each one once its test asks for it (aiPace.ts); with «cortada» it is cut in the middle of the last
+// line, and with «muda» it goes silent there.
 const { inventedDocuments } = await load("/src/backend/reading/mocks/inventedDocuments.ts");
 const { fetch: realFetch, Headers, ReadableStream, Response, TextEncoder, URL } = globalThis;
-const page = JSON.stringify(inventedDocuments.notebook);
+const { documentAsks } = await load("/src/backend/reading/documentAsks.ts");
 const text = (piece) => ({ content: { parts: [{ text: piece }] } });
 const ai = {
   "https://generativelanguage.googleapis.com": {
@@ -315,17 +316,37 @@ const ai = {
 const { readingWaits } = await load("/src/backend/reading/readingWaits.ts");
 readingWaits.betweenPiecesMs = 4000;
 const pauseMs = 1200;
-// The beginning, each line whole, half of the last one and the rest.
-const starts = [...page.matchAll(/\{"written"/g)].map(({ index }) => index);
-const cuts = [...starts, starts.at(-1) + 20];
-const written = [0, ...cuts].map((from, at) => page.slice(from, cuts[at]));
-const aiStream = async function* ({ begins, piece, ends }, key) {
+// The beginning, each line (or each field, without lines) whole, half of the last one and the rest.
+const piecesOf = (document) => {
+  const text = JSON.stringify(document);
+  const starts = [...text.matchAll(document.lines ? /\{"(?:written|code)"/g : /"\w+":/g)].map(
+    ({ index }) => index,
+  );
+  const cuts = [...starts, starts.at(-1) + 20];
+  return [0, ...cuts].map((from, at) => text.slice(from, cuts[at]));
+};
+const askedOf = (body) =>
+  Object.keys(documentAsks).find((kind) => body.includes(documentAsks[kind].is.split("\n")[0]));
+// How many pieces the test let the AI write since its key was saved.
+const pace = { allowed: 0 };
+if (process.env.E2E_AI_PACE_PORT)
+  createHttpServer((request, response) => {
+    pace.allowed += 1;
+    response.end();
+  }).listen(Number(process.env.E2E_AI_PACE_PORT), "127.0.0.1");
+const aiStream = async function* ({ begins, piece, ends }, { key, body }) {
+  const written = piecesOf(inventedDocuments[askedOf(body)]);
   const encoder = new TextEncoder();
   const event = (value) => encoder.encode(`data: ${JSON.stringify(value)}\n\n`);
   for (const value of begins) yield event(value);
   const last = written.length - 1;
   for (const [at, one] of written.entries()) {
     if (key.includes("despacio")) await later(pauseMs);
+    while (at > 0 && key.includes("paso") && pace.allowed < at) {
+      await later(50);
+      // Something, so that nobody takes it for silent.
+      yield event(piece(""));
+    }
     if (at === last && key.includes("cortada")) throw new Error("The connection was cut.");
     if (at === last && key.includes("muda")) await new Promise(() => undefined);
     yield event(piece(one));
@@ -337,8 +358,11 @@ const aiAnswer = (provider, { headers, signal, body }) => {
   const key = new Headers(headers).get(header);
   if (key.includes("mala")) return Response.json(refused[1], { status: refused[0] });
   // The test of a key sends no photo and takes the whole answer.
-  if (!/"image\/webp"/.test(body)) return Response.json(piece("{}"));
-  const events = aiStream(provider, key);
+  if (!/"image\/webp"/.test(body)) {
+    pace.allowed = 0;
+    return Response.json(piece("{}"));
+  }
+  const events = aiStream(provider, { key, body });
   return new Response(
     new ReadableStream({
       start: (controller) =>

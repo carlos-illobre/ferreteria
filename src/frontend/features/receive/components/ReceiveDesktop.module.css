@@ -9,10 +9,13 @@
   }
   /* T8: the camera, and under it a saved photo can be uploaded instead. */
   .shoot {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
+    display: flex;
+    flex-direction: column;
     gap: var(--s4);
     min-height: 0;
+  }
+  .shoot > :nth-last-child(2) {
+    flex: 1;
   }
   /* Large text in a small window: the camera's words and its button, whole; the screen scrolls. */
   @media (max-height: 700px) {
@@ -20,6 +23,33 @@
       .rc {
         min-height: 540px;
       }
+    }
+  }
+  /* In a low window the lines keep room to be read, and the screen scrolls. */
+  @media (max-height: 700px) {
+    .rc:has(.read) {
+      min-height: 620px;
+    }
+  }
+  /* Little room for its letters: the lines need it more than the photo, which opens whole with a tap; with the least, it goes under them. */
+  @container tight (max-width: 66em) {
+    .read.read {
+      grid-template-columns: 220px minmax(0, 1fr);
+    }
+  }
+  @container tight (max-width: 54em) {
+    .read.read {
+      grid-template-columns: 200px minmax(0, 1fr);
+    }
+  }
+  @container tight (max-width: 46em) {
+    .read.read {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 480px 260px;
+      height: auto;
+    }
+    .read > :first-child {
+      order: 1;
     }
   }
 }

@@ -47,6 +47,11 @@ export interface DeliveryNote {
   invoice: Omit<SupplierInvoice, "id" | "supplier" | "deliveryNote" | "receivedDate" | "paidDate"> | null;
 }
 
+// ADR-0034 §9: a line of the photo while the rest is read, with what was already read of the delivery note it is of.
+export type SeenNoteLine = Pick<DeliveryNote, "supplier" | "number" | "date" | "takenAt"> & {
+  line: ReceivedLine;
+};
+
 // GET /api/receive/receive: what Recepción shows besides the products, which come from the device's catalog
 // (ADR-0029).
 export interface ReceiveData {

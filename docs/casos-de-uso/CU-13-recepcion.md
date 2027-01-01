@@ -8,11 +8,12 @@
 ## Flujo principal
 1. El vendedor saca una foto del remito o la factura, con la cámara de la laptop o con el celular (RF-GE-19).
 2. El sistema lee proveedor, número, fecha y renglones, y los vincula con los productos del catálogo
-   y con el pedido abierto del proveedor.
+   y con el pedido abierto del proveedor. Cada renglón se ve apenas está leído (RF-CO-02).
 3. El vendedor verifica la lectura, corrige lo que no coincida con el remito y confirma.
 4. Se suma el stock (CU-08) y el pedido pasa a recibido o recibido parcial.
 
 ## Flujos alternativos
+- **Lectura cortada:** lo leído queda, pero no se confirma sin reintentar o elegir «Dejar lo leído» (RF-CO-02).
 - **Sin pedido:** la recepción se registra igual.
 - **Renglón sin producto en ninguna lista:** se crea un producto provisorio con los datos leídos;
   se vincula solo cuando llega una lista que lo contiene.

@@ -4,10 +4,12 @@ import { Empty, Pill, Stepper, Table, TableCell, TableRow } from "@modules/ui-ki
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { lineCheck } from "@shared/receive/lineCheck";
-import type { ReceivedLine } from "@shared/receive/types";
+import type { NoteRow } from "../createReceive";
+import { isLocked } from "../noteSheet";
 import { useReceive } from "../useReceive";
 import { CHECK_LOOK, lineNote, orderedNote } from "../lineTexts";
 import { LineThumb } from "./LineThumb";
+import { LineRead } from "./LineRead";
 import styles from "./ReceivedTable.module.css";
 
 const COLUMNS = [
@@ -17,28 +19,28 @@ const COLUMNS = [
   { label: "Estado" },
 ];
 
-const ProductCell = ({ line }: { line: ReceivedLine }): JSX.Element => {
+const ProductCell = ({ line }: { line: NoteRow }): JSX.Element => {
   const product = useReceive().products.value.find(({ id }) => id === line.productId);
   return (
     <TableCell isLead>
       <LineThumb product={product} />
       <span class={styles.name}>
         <span class={styles.product}>{product?.name ?? `${line.provisionalName ?? ""} (provisorio)`}</span>
-        {line.readText && <span class={styles.read}>{`Leído: «${line.readText}»`}</span>}
+        <LineRead line={line} />
       </span>
     </TableCell>
   );
 };
 
 // One line read: what it is, how many came (to correct), its price and how it compares with the order.
-const Row = ({ line, index }: { line: ReceivedLine; index: number }): JSX.Element => {
+const Row = ({ line, index }: { line: NoteRow; index: number }): JSX.Element => {
   const receive = useReceive();
   const order = receive.order.value;
   const check = lineCheck(line, order);
   const { tone, icon, label } = CHECK_LOOK[check];
   const [ordered, note] = [orderedNote(line, order), lineNote(line, order)];
   return (
-    <TableRow {...(check === "diff" ? { tone: "urgent" as const } : {})}>
+    <TableRow isLocked={isLocked(receive, line)} {...(check === "diff" ? { tone: "urgent" as const } : {})}>
       <ProductCell line={line} />
       <TableCell isRight>
         <Stepper
@@ -75,7 +77,7 @@ export const ReceivedTable = (): JSX.Element => {
   return (
     <Table columns={COLUMNS} class={styles.lines} empty={lines.length ? undefined : <NoLines />}>
       {lines.map((line, index) => (
-        <Row key={`${line.productId ?? ""}${line.readText}`} line={line} index={index} />
+        <Row key={line.id} line={line} index={index} />
       ))}
     </Table>
   );

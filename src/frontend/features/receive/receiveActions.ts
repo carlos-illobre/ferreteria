@@ -2,15 +2,15 @@
 import { countText } from "@modules/es-ar/shared/countText";
 import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { canDo } from "@domain/Access/canDo";
-import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { openAnomalyCount } from "@domain/Anomaly/openAnomalyCount";
 import { productEdits } from "@domain/ProductEdits/productEdits";
 import { anomalySeerOf } from "@shared/anomalies/anomalyCatalog";
 import { unitsToStock } from "@shared/receive/unitsToStock";
 import type { Product } from "@shared/sell/types";
-import { discardReading, readDeliveryNote, saveReceiving } from "./api";
+import { saveReceiving } from "./api";
 import type { Receive } from "./createReceive";
 import { addManualLine, setManualNumber, startManual } from "./manualReceive";
+import { backToNote, discardNote, keepRead, leaveNote, readNotePhoto, retakeNote } from "./noteReading";
 import { receivingOf } from "./receivingOf";
 
 export interface ReceiveActions {
@@ -19,7 +19,11 @@ export interface ReceiveActions {
   // Reads the photo given, or the last one again; failing or not answering leaves «No se pudo leer la foto»
   // (RF-GE-09).
   read: (photo?: Blob) => Promise<void>;
+  // «Dejar lo leído», of a note that was cut.
+  keep: () => void;
+  // «Sacar otra»; the lines of a cut one wait, and «Volver a lo leído» goes back to them.
   retake: () => void;
+  back: () => void;
   // «Cargar a mano» (RF-GE-08, RF-GE-09), and a product found to add as a line.
   manual: () => void;
   addLine: (product: Product) => void;
@@ -35,13 +39,6 @@ export interface ReceiveActions {
   // RF-GE-07: leaving the screen discards the reading not confirmed.
   leave: () => void;
 }
-
-// RF-GE-07: what was read and not confirmed is discarded, so its photo is deleted.
-const discard = (receive: Receive): void => {
-  const readingId = receive.readingId.value;
-  receive.readingId.value = null;
-  if (readingId) void discardReading(readingId).catch(() => undefined);
-};
 
 const shootWith = (receive: Receive, read: (photo: Blob) => Promise<void>): void =>
   void receive.grab.value?.().then((photo) => photo && read(photo));
@@ -83,45 +80,17 @@ const confirmWithUndo = (receive: Receive, go: (path: string) => void): void => 
   });
 };
 
-// CU-13 step 2: what the photo said, to check it; a failure leaves «No se pudo leer la foto» (RF-GE-09). With no AI
-// chosen it is not read: it is typed by hand beside the photo, which waits to be an example (RF-GE-10).
-const reader =
-  (receive: Receive) =>
-  async (photo = receive.photo.value): Promise<void> => {
-    if (!photo) return;
-    receive.photo.value = photo;
-    receive.step.value = "reading";
-    await readDeliveryNote(photo).then(
-      ({ readingId, ...note }) => {
-        if (aiSpend.value === "notChosen") {
-          startManual(receive);
-          receive.readingId.value = readingId;
-          return;
-        }
-        receive.note.value = note;
-        receive.lines.value = note.lines;
-        receive.supplier.value = note.supplier;
-        receive.readingId.value = readingId;
-        receive.isManual.value = false;
-        receive.step.value = "verify";
-      },
-      () => (receive.step.value = "failed"),
-    );
-  };
-
 export const receiveActions = (receive: Receive): ReceiveActions => {
   const edits = productEdits(receive.products);
-  const read = reader(receive);
+  const read = (photo?: Blob): Promise<void> => readNotePhoto(receive, photo);
   return {
     shoot: () => shootWith(receive, read),
     read,
-    retake: () => {
-      discard(receive);
-      receive.isManual.value = false;
-      receive.step.value = "photo";
-    },
+    keep: () => keepRead(receive),
+    retake: () => retakeNote(receive),
+    back: () => backToNote(receive),
     manual: () => {
-      discard(receive);
+      discardNote(receive);
       startManual(receive);
     },
     addLine: (product) => addManualLine(receive, product),
@@ -134,6 +103,6 @@ export const receiveActions = (receive: Receive): ReceiveActions => {
     pickSupplier: (event) => (receive.supplierAnchor.value = event.currentTarget as HTMLElement),
     confirm: (go) => confirmWithUndo(receive, go),
     savePhoto: edits.savePhoto,
-    leave: () => discard(receive),
+    leave: () => leaveNote(receive),
   };
 };

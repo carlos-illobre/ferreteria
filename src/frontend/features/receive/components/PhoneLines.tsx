@@ -4,13 +4,15 @@ import { Empty, List, ListItem, Stepper } from "@modules/ui-kit/client/ui/index"
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { lineCheck } from "@shared/receive/lineCheck";
-import type { ReceivedLine } from "@shared/receive/types";
+import type { NoteRow } from "../createReceive";
+import { isLocked } from "../noteSheet";
 import { useReceive } from "../useReceive";
 import { CHECK_LOOK, lineNote } from "../lineTexts";
 import { LineThumb } from "./LineThumb";
+import { LineRead } from "./LineRead";
 import styles from "./PhoneLines.module.css";
 
-const Line = ({ line, index }: { line: ReceivedLine; index: number }): JSX.Element => {
+const Line = ({ line, index }: { line: NoteRow; index: number }): JSX.Element => {
   const receive = useReceive();
   const order = receive.order.value;
   const product = receive.products.value.find(({ id }) => id === line.productId);
@@ -23,13 +25,13 @@ const Line = ({ line, index }: { line: ReceivedLine; index: number }): JSX.Eleme
     />
   );
   return (
-    <ListItem lead={<LineThumb product={product} />} end={stepper}>
+    <ListItem isLocked={isLocked(receive, line)} lead={<LineThumb product={product} />} end={stepper}>
       <span class={text.row}>{product?.name ?? line.provisionalName}</span>
       <span class={`${text.quieter} ${text.num}`}>{formatMoney(line.price)}</span>
       <span
         class={text.quieter}
       >{`${CHECK_LOOK[lineCheck(line, order)].label}${note ? ` · ${note}` : ""}`}</span>
-      {line.readText && <span class={styles.read}>{`Leído: «${line.readText}»`}</span>}
+      <LineRead line={line} />
     </ListItem>
   );
 };
@@ -47,7 +49,7 @@ export const PhoneLines = (): JSX.Element => {
   return (
     <List>
       {lines.map((line, index) => (
-        <Line key={`${line.productId ?? ""}${line.readText}`} line={line} index={index} />
+        <Line key={line.id} line={line} index={index} />
       ))}
     </List>
   );

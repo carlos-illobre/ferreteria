@@ -515,6 +515,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Lectura de fotos / Lectura usada / Tope de gasto | reading (`readPhoto`) / `readingUsedSchema` / aiMax, aiSpend |
 | Lectura en vivo (una etapa, un elemento terminado, su vista previa) / Una acción que se ve mientras se hace | `ReadingStage` (`readPhoto(…, onStage)`, `documentPreview`, `listReader`) / `liveAnswer` (`tell`), `sendLive` |
 | La hoja del cuaderno mientras se lee: en qué va / sus ventas en la planilla | `LiveStage` (`domain/LiveReading`) / `seen` (`paperOnSheet`) |
+| El remito mientras se lee: cada renglón / cómo quedó / lo que salió por ser de otro remito | `SeenNoteLine` (`noteOnSheet`) / `NoteSheet` / `dropped` |
 | Dejar de leer / Dejar lo leído / El mismo renglón leído de nuevo / «Puede estar repetida» | `stopReading` / `keepRead` / `sureTwins` / `mayRepeat` (`mayBeRepeated`) |
 | Proveedor de IA / Modelo / Final de la clave / Cada intento y sus fallas | `aiProviders` (`aiAdapters`) / `aiModels` / `ending` (`secretsScreenOf`) / `ai_attempt` (`ReadingOutcome`, `AiFigures`) |
 | Indicador (métrica) | metric |

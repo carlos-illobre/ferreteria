@@ -5,12 +5,16 @@ import * as v from "valibot";
 import type { DocumentKind, ToldStage } from "@shared/reading/types";
 import { readingLimits } from "@shared/reading/readingLimits";
 import { documentLists, type ElementOf } from "./documentLists";
+import { documentSchemas, type DocumentOf } from "./documentSchemas";
 import { listReader } from "./listReader";
+
+// What the document says before its list, of what came so far.
+export type HeadOf<K extends DocumentKind> = Partial<Omit<DocumentOf<K>, "lines">>;
 
 export interface LiveReading<K extends DocumentKind> {
   tell: (stage: ToldStage<unknown>) => void;
   // Without it, the element goes as it was read.
-  shown?: ((element: ElementOf<K>) => Promise<unknown> | unknown) | undefined;
+  shown?: ((element: ElementOf<K>, head: HeadOf<K>) => Promise<unknown> | unknown) | undefined;
 }
 
 export interface DocumentPreview {
@@ -22,6 +26,18 @@ export interface DocumentPreview {
 // Many times what a line of a paper takes, with every letter escaped.
 const mostLetters = 20_000;
 
+// Each field whole and valid, as the answer will have it.
+const headReader = <K extends DocumentKind>(kind: K) => {
+  const head: Record<string, unknown> = {};
+  const fields: Record<string, v.GenericSchema> = documentSchemas[kind].entries;
+  const onField = (name: string, value: unknown): void => {
+    const schema = Object.hasOwn(fields, name) && fields[name];
+    const read = schema && v.safeParse(schema, value);
+    if (read && read.success) head[name] = read.output;
+  };
+  return { head: head as HeadOf<K>, onField };
+};
+
 export const documentPreview = <K extends DocumentKind>(
   kind: K,
   live: LiveReading<K> | undefined,
@@ -29,10 +45,11 @@ export const documentPreview = <K extends DocumentKind>(
   const list = documentLists[kind];
   if (!live || !list) return { onText: () => undefined, told: async () => 0 };
   const { tell, shown = (element) => element } = live;
+  const { head, onField } = headReader(kind);
   let count = 0;
   let turn = Promise.resolve();
   const show = async (element: ElementOf<K>): Promise<void> => {
-    const ready = await shown(element);
+    const ready = await shown(element, head);
     count += 1;
     tell({ stage: "element", element: ready, count });
   };
@@ -42,7 +59,7 @@ export const documentPreview = <K extends DocumentKind>(
     turn = turn.then(() => show(read.output as ElementOf<K>)).catch(() => undefined);
   };
   return {
-    onText: listReader({ key: list.key, mostElements: readingLimits.lines, mostLetters, onElement }),
+    onText: listReader({ key: list.key, mostElements: readingLimits.lines, mostLetters, onElement, onField }),
     told: () => turn.then(() => count),
   };
 };

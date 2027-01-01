@@ -1,8 +1,19 @@
 /* The lines read: the list, the table and what was read of each. */
 @layer components {
+  /* Each column as wide with one line as with all: the lines never move while they come. */
+  .lines > table {
+    table-layout: fixed;
+  }
+  .lines th:nth-child(2) {
+    width: calc(114px + 2 * var(--s4));
+  }
+  .lines th:nth-child(3) {
+    width: 9em;
+  }
+  .lines th:nth-child(4) {
+    width: 15em;
+  }
   .lines {
-    flex: 1;
-    min-height: 0;
     margin: var(--s3) var(--s5) 0;
   }
   .name {
@@ -16,11 +27,6 @@
     line-height: var(--l21);
     font-weight: 700;
   }
-  .read {
-    font-family: var(--font-display);
-    font-size: var(--t12);
-    color: var(--text-3);
-  }
   .under {
     margin-top: 2px;
   }
@@ -30,5 +36,17 @@
   /* The quantity has no unit: the Stepper's empty unit takes no room. */
   .qty > span:empty {
     display: none;
+  }
+  html[data-text="large"] .lines th:nth-child(2) {
+    width: 168px;
+  }
+  @container tight (max-width: 54em) {
+    .lines th:nth-child(4) {
+      width: 11em;
+    }
+    .pill.pill {
+      height: auto;
+      white-space: normal;
+    }
   }
 }

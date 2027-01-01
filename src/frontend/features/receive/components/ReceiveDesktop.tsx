@@ -10,6 +10,7 @@ import { CameraCard } from "./CameraCard";
 import { PhotoCard } from "./PhotoCard";
 import { ReadCard } from "./ReadCard";
 import { ReceiveSteps } from "./ReceiveSteps";
+import { WaitingLines } from "./WaitingLines";
 import styles from "./ReceiveDesktop.module.css";
 
 // «Ver el pedido» in the header: the open order the delivery note is checked against (with «Pedidos»).
@@ -32,11 +33,11 @@ const Shoot = (): JSX.Element => {
   const receive = useReceive();
   return (
     <div class={styles.shoot}>
+      <WaitingLines />
       <CameraCard />
       <ReceiptUpload
         title="¿Ya tenés la foto?"
         hint="Subí el archivo: se lee igual"
-        readingText="Leyendo el remito…"
         fileShortcut="receive.upload"
         onManual={receive.manual}
         // The camera above already says the 80 % (RF-GE-08): said once.
@@ -56,7 +57,7 @@ const Body = (): JSX.Element => {
   if (receive.step.value === "photo") return <Shoot />;
   if (receive.isManual.value && !receive.photo.value) return <ReadCard />;
   return (
-    <Columns side={<PhotoCard />} sideWidth="330px" gap="s5" isSideFirst>
+    <Columns side={<PhotoCard />} sideWidth="330px" gap="s5" isSideFirst class={styles.read}>
       <ReadCard />
     </Columns>
   );
