@@ -74,7 +74,7 @@
   repite las entradas: solo cambian, con un titileo corto (se agrandan apenas y se ponen del color de la marca), los números que
   dependen de ese valor.
 - **[SI]** La acción por la que se entra a una pantalla lleva el botón principal (turquesa), en la computadora y en el
-  celular. Uno solo a la vez: en Roles es «Nuevo rol», y con cambios sin guardar pasa a ser «Guardar cambios».
+  celular. Puede haber más de uno si hay más de una acción importante (Ventas del día, con la caja sin abrir); en Roles es «Nuevo rol», y con cambios sin guardar pasa a ser «Guardar cambios».
 - **[SI]** Los botones más importantes llevan el brillo animado que los recorre: todo botón principal (salvo
   deshabilitado) y el de escanear.
 - **[OK]** Los globos de ayuda al pasar el mouse tienen este estilo: letra Kanit, fondo oscuro redondeado, sombra
@@ -335,8 +335,8 @@
   único lugar que dice el día.
 - **[OK]** (revisar) «Cargar ventas en papel» es el botón principal: en la cabecera, a la derecha; en el celular, en la barra de
   abajo. No se mueve al cambiar el filtro ni el día.
-- **[OK]** (revisar) El de la caja («Abrir», «Cerrar», «Ver el cierre») va con marco y a lo ancho en su tarjeta; en el celular, en la
-  del resumen. Para quien no puede cargar ventas en papel, «Abrir la caja» y «Cerrar la caja» son el principal, y en el celular el
+- **[SI]** «Abrir la caja» también es principal, mientras no se abrió. `[OK]` «Cerrar» y «Ver el cierre» van con marco; los tres, a lo
+  ancho en la tarjeta de la caja; en el celular, en la del resumen. Para quien no puede cargar ventas en papel, «Abrir la caja» y «Cerrar la caja» son el principal, y en el celular el
   de la caja va en la barra.
 - **[OK]** (revisar) Los filtros van solos en su renglón, con su «?», pegados a la lista.
 - **[OK]** «Cargar ventas en papel» pide el día (sin hora: la hora no se registra a mano) y, por cada venta,
@@ -546,9 +546,8 @@
   cada uno con su cantidad × precio por unidad y su importe, la suma, el recargo del medio de pago si tiene,
   el redondeo hacia arriba y el total (RF-PR-04, RF-PR-06). Tocando un producto se abre cómo sale su precio
   (los datos del producto), donde también está «Aplicar − X % del último pedido» y «Volver al calculado».
-- **[OK]** En la computadora, «Escanear» abre la cámara de la computadora y ofrece **«Escanear con el celular»** (el
-  conectado): la computadora espera lo que lea. Sin ninguno conectado ofrece **«Conectar el celular»**: dice «No hay
-  ningún celular conectado», muestra el QR con sus dos pasos y, cuando el celular entra, sigue sola con él (RF-US-06).
+- **[OK]** En la computadora, «Escanear» con **«Usar el celular»** (el conectado): la computadora espera lo que lea. Sin ninguno
+  conectado dice «No hay ningún celular conectado», muestra el QR con sus dos pasos y, cuando el celular entra, sigue sola con él (RF-US-06).
 - **[SI]** En la computadora, toda foto se saca en la misma ventana (RF-GE-19), que ofrece lo mismo al pie, con **«Usar el celular»** (o
   «Conectar el celular») y «Usar la computadora» para volver (botón suave: el fuerte es «Usar esta foto»). La foto del celular aparece entera donde estaba la cámara, con el mismo
   botón redondo para sacar otra. «Elegir un archivo» está siempre. En el celular, la cámara dice de qué es la foto y, si es
@@ -709,9 +708,9 @@ cálculo.
   lado, el **código actual** (o «Sin código de barras»). En las filas de Productos, el botón va debajo de la foto.
 - **[OK]** El código de barras se muestra como **texto plano** (sin fondo ni borde, para que no parezca un botón):
   cifras tabulares, los grupos separados (7 798 4567 7799 1) y el primer y el último dígito más suaves, como en el envase.
-- **[OK]** En Escanear (computadora), «Escanear con el celular» es el botón fuerte de la ventana, con la marca
-  «Conectado», porque va a ser la opción más elegida. «Usar la cámara de la computadora» queda como botón suave.
-- **[OK]** Al tocar «Escanear con el celular», en el celular se abre la misma hoja Escanear, sobre la pantalla que
+- **[OK]** En la computadora, al escanear o sacar una foto la ventana pregunta «¿Con qué cámara?»: «Usar el celular» es el botón
+  fuerte, con la marca «Conectado», porque va a ser la opción más elegida; «Usar la cámara de la computadora», suave.
+- **[OK]** Al tocar «Usar el celular», en el celular se abre la misma hoja Escanear, sobre la pantalla que
   tenga abierta; al leer el código se cierra sola y avisa «Listo: el código llegó a la computadora». Si en la
   computadora se cancela o se vuelve a su cámara, la hoja del celular se cierra.
 
