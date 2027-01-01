@@ -22,7 +22,7 @@ const NOTHING_NOTED = "Primero anotá una venta o sacale una foto al cuaderno.";
 const Save = ({ check, isReading, onSave }: Omit<PaperFootProps, "onClose">): JSX.Element => {
   if (isReading || check.count === 0)
     return (
-      <Button variant="soft" offWhy={isReading ? waitForPage : NOTHING_NOTED}>
+      <Button variant="soft" offWhy={isReading ? waitForPage() : NOTHING_NOTED}>
         Guardar la venta
       </Button>
     );

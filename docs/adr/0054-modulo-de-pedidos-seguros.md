@@ -220,6 +220,11 @@ pruebas visuales siguen iguales.
 la respuesta guardada son los mismos, quien no lo pide no nota nada, y la acción termina aunque el cliente se vaya. La usa la
 lectura de fotos ([ADR-0034](0034-lectura-de-documentos-con-ia.md) §9).
 
+**Una acción que quedó sin respuesta** (el servidor se murió mientras la hacía): su clave sigue reservada, pero nadie la está haciendo. El
+reintento recibe `409 idempotency_unanswered` en vez de `idempotency_in_progress`, para no esperar en vano; para las dos, la pantalla
+sigue sin saber si se hizo. El anfitrión puede soltar al arrancar, con `releaseUnanswered(db, pedidos)`, solo las acciones que no hacen
+daño repetidas; en Ferrebress, las que leen fotos (ADR-0034 §5).
+
 ## Justificación
 - **Agentes (Constitución 12.8):** otro proyecto copia una carpeta con su README y obtiene CSRF, versión del
   contrato, idempotencia, topes del cuerpo, validación y una sola forma de error, que son lo primero que necesita

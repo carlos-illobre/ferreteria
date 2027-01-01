@@ -20,7 +20,10 @@ export const stageText = (stage: PaperStage): string => {
 };
 
 // What waits for it: the button that saves and the one of the photo.
-export const waitForPage = "Esperá a que se termine de leer la hoja.";
+export const waitForPage = (): string =>
+  isUnread()
+    ? "Esperá a que se guarde la foto."
+    : "Esperá a que se termine de leer la hoja o tocá «Dejar de leer».";
 
 // Said out loud: the first one and then one of every five, never each.
 const saidEvery = 5;

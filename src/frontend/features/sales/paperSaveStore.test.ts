@@ -7,7 +7,8 @@ import { notebookPage } from "./mocks/notebookPage";
 import * as api from "./api";
 import { createPaper, type Paper } from "./createPaper";
 import { addSale, removeSale, setLine } from "./paperActions";
-import { paperToSave, readPhoto } from "./paperReading";
+import { readPhoto } from "./paperReading";
+import { paperToSave } from "./paperToSave";
 import { customers } from "@domain/mocks/customers";
 import { failures, loaded, resetEachTest, sent } from "./salesTestStore";
 

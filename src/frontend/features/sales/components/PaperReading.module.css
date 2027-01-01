@@ -40,14 +40,43 @@
     flex: none;
     color: var(--error-text);
   }
-  /* A bit taller than the row, which does not grow with it. */
-  .retry {
-    margin: -4px 0 -4px auto;
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    min-width: 0;
+  }
+  /* A bit taller than the row, which does not grow with them. */
+  .actions {
+    flex: none;
+    display: flex;
+    gap: var(--s2);
+    margin: -4px 0;
   }
   @media (max-width: 899px) {
     .strip,
     .reading {
       min-height: var(--h40);
+    }
+    .reading {
+      padding: 0;
+    }
+    /* The notice in two lines beside its two buttons. */
+    .text {
+      font-size: var(--t13);
+    }
+    .actions {
+      gap: 0;
+    }
+    .actions > button {
+      padding-inline: 8px;
+    }
+  }
+  /* The narrowest phones: the words need the room of their icon. */
+  @media (max-width: 379px) {
+    .alert {
+      display: none;
     }
   }
   @keyframes look {

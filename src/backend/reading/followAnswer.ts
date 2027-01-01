@@ -43,8 +43,9 @@ const listen = async ({ response, hear, follow }: FollowedAnswer, said: Heard): 
   }
 };
 
+// A count of nothing is no count: the photo alone is some tokens.
 const spentOf = ({ tokens }: Heard, use: FollowedAnswer["use"]): Spent | null =>
-  tokens ? { tokens, costUsdE6: aiCostUsdE6(use, tokens) } : null;
+  tokens && tokens.input + tokens.output > 0 ? { tokens, costUsdE6: aiCostUsdE6(use, tokens) } : null;
 
 // Told by the provider before any text, it is a refusal like any other; its connection may be cut all the same.
 const faultOf = (error: unknown, said: Heard, { provider, use }: FollowedAnswer): ReadingFault => {
@@ -60,5 +61,5 @@ export const followAnswer = async (answer: FollowedAnswer): Promise<ReaderAnswer
   // Cut once it had finished, nothing is missing.
   if (!said.end) throw faultOf(error, said, answer);
   const output = said.end === "whole" ? jsonOf(said.text ?? "") : null;
-  return { output, ...(spentOf(said, answer.use) ?? { costUsdE6: 0 }) };
+  return { output, ...(spentOf(said, answer.use) ?? { costUsdE6: "unknown" as const }) };
 };

@@ -1,5 +1,5 @@
 // ADR-0054 §8, ADR-0034 §9: an action seen while it is done, against an invented XMLHttpRequest: what went out, what the
-// server tells whatever the pieces it comes in, its answer as if nobody had looked, and a stream cut before it.
+// server tells whatever the pieces it comes in, its answer as if nobody had looked, and a stream cut before it, or gone silent.
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { http } from "./http";
 import { httpSettings } from "./httpSettings";
@@ -12,6 +12,8 @@ class FakeRequest {
   onprogress = (): void => undefined;
   onload = (): void => undefined;
   onerror = (): void => undefined;
+  onloadend = (): void => undefined;
+  abort = vi.fn();
   status = 200;
   responseText = "";
   type = "text/event-stream";
@@ -46,7 +48,7 @@ class FakeRequest {
   }
 }
 
-const seen = { onSent: vi.fn(), onTold: vi.fn() };
+const seen = { onSent: vi.fn(), onTold: vi.fn(), silenceMs: 1000 };
 const photo = new Blob(["webp"], { type: "image/webp" });
 const upload = (): Promise<unknown> =>
   http.uploadSeen("/api/x/read", { file: photo, send: sendLive(seen) }, "k1");
@@ -127,4 +129,23 @@ it("ADR-0054 §8: without a type nor a method, a read as it comes", async () => 
   request.onload();
   expect(await (await answer).text()).toBe("hola");
   expect(request.opened[0]).toBe("GET");
+});
+
+it("RF-GE-09: with no sign for too long it is given up, each one counting again; ended, nothing waits", async () => {
+  vi.useFakeTimers();
+  const answer = sendLive(seen)("/api/x/read", { method: "POST" }).catch((error: unknown) => error);
+  const [request] = sent as [FakeRequest];
+  vi.advanceTimersByTime(900);
+  request.upload.onprogress?.({ loaded: 1, total: 4 });
+  vi.advanceTimersByTime(900);
+  request.comes(event({ told: 1 }));
+  vi.advanceTimersByTime(900);
+  expect(request.abort).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(100);
+  expect(request.abort).toHaveBeenCalledOnce();
+  expect(await answer).toBeInstanceOf(TypeError);
+  void sendLive(seen)("/api/x/read", { method: "POST" });
+  sent[1]?.onloadend();
+  expect(vi.getTimerCount()).toBe(0);
+  vi.useRealTimers();
 });

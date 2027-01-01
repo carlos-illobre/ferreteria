@@ -1,4 +1,4 @@
-// CU-10 RF-VE-16 RF-VE-17
+// CU-10 RF-VE-16 RF-VE-17 RF-GE-09
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Button, Pill, useViewport } from "@modules/ui-kit/client/ui/index";
@@ -15,10 +15,12 @@ export interface PaperNotedProps {
   saleId: number;
   line: PaperLine;
   page: NotebookLine;
+  // Read again after a cut, and not surely another one (RF-GE-09).
+  mayRepeat: boolean;
 }
 
 // How its product was chosen, until a person picks or confirms one.
-const Mark = ({ paper, saleId, line }: Omit<PaperNotedProps, "page">): JSX.Element | null => {
+const Mark = ({ paper, saleId, line }: Omit<PaperNotedProps, "page" | "mayRepeat">): JSX.Element | null => {
   if (line.match === "remembered")
     return (
       <Pill size="sm" tone="outline">
@@ -66,7 +68,11 @@ const Option = ({ option, isMarked, onPick }: OptionProps): JSX.Element => (
   </button>
 );
 
-const Options = ({ paper, saleId, line }: Omit<PaperNotedProps, "page">): JSX.Element | null => {
+const Options = ({
+  paper,
+  saleId,
+  line,
+}: Omit<PaperNotedProps, "page" | "mayRepeat">): JSX.Element | null => {
   const isPhone = useViewport().isPhone.value;
   const offered = offeredProducts(line);
   if (!offered.length) return null;
@@ -93,11 +99,16 @@ const Options = ({ paper, saleId, line }: Omit<PaperNotedProps, "page">): JSX.El
 
 // Under a line read from the page: how it was written there, to compare; how its product was chosen; and, with none, the ones
 // like it, to pick with one tap.
-export const PaperNoted = ({ page, ...line }: PaperNotedProps): JSX.Element => (
+export const PaperNoted = ({ page, mayRepeat, ...line }: PaperNotedProps): JSX.Element => (
   <div class={styles.noted}>
     <span class={styles.written}>
       En el cuaderno: <Written line={page.written} />
     </span>
+    {mayRepeat && (
+      <Pill size="sm" tone="urgent">
+        Puede estar repetida
+      </Pill>
+    )}
     <Mark {...line} />
     <Options {...line} />
   </div>

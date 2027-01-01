@@ -63,7 +63,9 @@ const MainRow = ({ paper, sale, line, problems }: MainRowProps): JSX.Element => 
       <X label="Quitar la venta" onClick={() => removeSale(paper, sale.id)} />
     </>
   );
-  const noted = line.page && <PaperNoted paper={paper} saleId={sale.id} line={line} page={line.page} />;
+  const noted = line.page && (
+    <PaperNoted {...{ paper, line }} saleId={sale.id} page={line.page} mayRepeat={sale.mayRepeat} />
+  );
   return (
     <div class={styles.row}>
       <PaperLineCells {...{ paper, saleId: sale.id, line }} {...(isPhone ? { buttons, noted } : {})} />

@@ -65,13 +65,15 @@ it("RF-GE-09: the first try still running, it waits for its answer with the same
   expect([keys.length, new Set(keys).size]).toEqual([3, 1]);
 });
 
-it("RF-GE-09: longer than any reading lasts, it fails; another refusal, at once", async () => {
+it("RF-GE-09: longer than any reading lasts, it fails; another refusal, or nobody reading it, at once", async () => {
   tries.push(...Array.from({ length: 5 }, () => running));
   const reading = see().catch((error: unknown) => error);
   await vi.advanceTimersByTimeAsync(95_000);
   expect(await reading).toMatchObject({ code: "idempotency_in_progress" });
-  tries.push(() => json({ code: "ai_cap_reached", message: "" }, 409));
-  await expect(see()).rejects.toMatchObject({ code: "ai_cap_reached" });
+  for (const code of ["ai_cap_reached", "idempotency_unanswered"]) {
+    tries.push(() => json({ code, message: "" }, 409));
+    await expect(see()).rejects.toMatchObject({ code });
+  }
 });
 
 it("ADR-0034 §9: its file did not come: the photo is read all the same, unseen", async () => {

@@ -24,6 +24,7 @@ it.each([
   ["the network fell meanwhile", cut, true, "unknown"],
   ["the proxy without the server", said(502), true, "unknown"],
   ["the first try still running", said(409, "idempotency_in_progress"), true, "unknown"],
+  ["the first try left without an answer", said(409, "idempotency_unanswered"), true, "unknown"],
 ] as const)("S11 NEW-20: %s", async (...[, answer, isOnline, reach]) => {
   const error = await failing(answer, isOnline);
   expect(error).toBeInstanceOf(HttpError);

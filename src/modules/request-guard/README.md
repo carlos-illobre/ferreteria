@@ -36,12 +36,14 @@ is.
   for a test that walks all of them.
 - **Idempotent actions.** Every write carries an `Idempotency-Key` (400 `idempotency_key_missing`). The key is
   reserved, per user, before the handler runs; a retry with the same key gets the saved answer for 24 h without
-  running again, 409 `idempotency_in_progress` while the first try runs, and 422 `idempotency_key_reused` on another
+  running again, 409 `idempotency_in_progress` while the first try runs, 409 `idempotency_unanswered` when its process died and nobody is
+  doing it any more (known by the process that answers: the module counts on one process per database), and 422 `idempotency_key_reused` on another
   method, another address (path and query) or another body (its size and SHA-256: a JSON body is read before the
   handler; a file, as the handler reads it, and its retry only up to the first one's size). A key is up to
   `limits.keyMax` letters, digits and hyphens (400 `idempotency_key_invalid`), and each user keeps at most
   `limits.keysPerUser` answers: past them the oldest goes (defaults 64 and 2000). A 500 frees the key, and so does any refusal the host's `freesKey` names (one that did nothing and
-  will be repeated as it is).
+  will be repeated as it is). At start, `releaseUnanswered(db, ["POST /api/x/read"])` frees the unanswered keys of the actions that do no
+  harm done twice; never the others: nobody knows whether they were done.
 - **An action seen while it is done.** A write sent with `Accept: text/event-stream` (`liveAnswer`) goes through the whole chain as
   any other; what the action tells (`c.env.tell?.(value)`) goes out at once as `{ told }` and its answer last, as
   `{ answer: { status, body } }`. If it told nothing (a refusal, a repeated key), the plain answer goes. A stream without its
@@ -66,6 +68,7 @@ server/   hono, kysely (no sql) and valibot; only the host's backend imports it
   validBody.ts      validBody(c, schema) → the schema's output
   idempotency.ts    createIdempotency({ dbOf, userIdOf, nowOf, freesKey?, keptMs?, forgetBefore?, limits? }), defaultKeptMs (24 h),
                     defaultIdempotencyLimits ({ keyMax: 64, keysPerUser: 2000 })
+  releaseUnanswered.ts  releaseUnanswered(db, requests): the keys a dead process left without an answer
   trimAnswers.ts    the oldest saved answers of an account past the ones it may keep
   tables.ts         IdempotencyTables (Kysely types), RequestGuardMigration
   unboundedFields.ts  unboundedFields(schema, path) → the paths without a bound
@@ -84,6 +87,7 @@ The codes and their statuses:
 | 403 | `foreign_origin` | `originCheck` |
 | 404 | `not_found` | `answerNotFound` |
 | 409 | `idempotency_in_progress` | `idempotency` |
+| 409 | `idempotency_unanswered` | `idempotency` |
 | 413 | `body_too_large` | `bodyLimit` |
 | 422 | `idempotency_key_reused` | `idempotency` |
 | 426 | `version_outdated` | `apiVersionCheck` |

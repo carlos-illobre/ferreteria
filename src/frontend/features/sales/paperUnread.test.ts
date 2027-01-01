@@ -5,7 +5,8 @@ import { aiSpend } from "@domain/ReceiptUpload/aiSpend";
 import { customers } from "@domain/mocks/customers";
 import * as api from "./api";
 import { createPaper } from "./createPaper";
-import { paperToSave, readPhoto } from "./paperReading";
+import { readPhoto } from "./paperReading";
+import { paperToSave } from "./paperToSave";
 import { stageText } from "./paperStage";
 import { resetEachTest } from "./salesTestStore";
 

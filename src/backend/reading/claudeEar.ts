@@ -6,11 +6,12 @@ import type { ReadingFailure } from "@shared/reading/aiFigures";
 import type { Heard } from "./followAnswer";
 import { ReadingFault } from "./readingFault";
 
-const count = v.optional(v.number(), 0);
+// This one always says its counts: one missing is not 0, it is not known.
+const count = v.optional(v.number());
 const eventSchema = v.variant("type", [
   v.object({
     type: v.literal("message_start"),
-    message: v.object({ usage: v.object({ input_tokens: count }) }),
+    message: v.object({ usage: v.optional(v.object({ input_tokens: count }), {}) }),
   }),
   v.object({
     type: v.literal("content_block_delta"),
@@ -19,7 +20,7 @@ const eventSchema = v.variant("type", [
   v.object({
     type: v.literal("message_delta"),
     delta: v.object({ stop_reason: v.string() }),
-    usage: v.object({ output_tokens: v.number() }),
+    usage: v.optional(v.object({ output_tokens: count }), {}),
   }),
   v.object({ type: v.literal("message_stop") }),
   v.object({ type: v.literal("error"), error: v.object({ type: v.string() }) }),
@@ -34,9 +35,12 @@ const outcomes: Record<string, ReadingFailure> = {
   rate_limit_error: "planLimit",
 };
 
+const tokensOf = (input?: number, output?: number): Pick<Heard, "tokens"> =>
+  input === undefined || output === undefined ? {} : { tokens: { input, output } };
+
 // One for each answer.
 export const claudeEar = (): ((said: unknown) => Heard) => {
-  let input = 0;
+  let input: number | undefined;
   const hearing: { [T in Event["type"]]: (event: EventOf<T>) => Heard } = {
     message_start: ({ message }) => {
       input = message.usage.input_tokens;
@@ -46,7 +50,7 @@ export const claudeEar = (): ((said: unknown) => Heard) => {
     // Its count is of the whole answer, not of this event.
     message_delta: ({ delta, usage }) => ({
       end: delta.stop_reason === "end_turn" ? "whole" : "short",
-      tokens: { input, output: usage.output_tokens },
+      ...tokensOf(input, usage.output_tokens),
     }),
     message_stop: () => ({ isOver: true }),
     error: ({ error }) => {

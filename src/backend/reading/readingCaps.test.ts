@@ -8,6 +8,7 @@ import { idempotencyKeyHeader } from "@modules/request-guard/shared/protocol";
 import { securityLimits } from "@shared/security/securityLimits";
 import { aiKeyMadeUp, fakeAi, flashLite, googleRefusal, haiku } from "./aiFixtures";
 import { reader } from "./reader";
+import { readerRoutes } from "./readerRoutes";
 import { webpPhoto } from "./testReading";
 
 const { photoReadingsPerAccountHour, keyTestsPerAccountHour } = securityLimits;
@@ -16,7 +17,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it.each(["/api/sales/readNotebook", "/api/invoices/read", "/api/expenses/read", "/api/receive/read"])(
+it.each(Object.values(readerRoutes).map((route) => route.replace("POST ", "")))(
   "RNF-30: %s: its photos an hour, then 429 until the next one",
   { timeout: 30_000 },
   async (path) => {

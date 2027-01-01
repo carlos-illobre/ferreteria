@@ -48,6 +48,15 @@ describe("readPhoto", () => {
     expect(sentAt(2).key).not.toBe(sentAt(0).key);
   });
 
+  it("RF-GE-09 ADR-0034 §5: left without an answer by a server that died, «Reintentar» is another reading", async () => {
+    const photo = new Blob(["photo"]);
+    json({ code: "idempotency_unanswered", message: "" }, 409);
+    json({ readingId: "r1", document: {}, spend: "ok" });
+    await expect(readPhoto("/api/invoices/read", photo)).rejects.toMatchObject({ status: 409 });
+    await readPhoto("/api/invoices/read", photo);
+    expect(sentAt(1).key).not.toBe(sentAt(0).key);
+  });
+
   it("RF-GE-08: the answer keeps the month's AI spending current (80 %)", async () => {
     json({ readingId: "r1", document: {}, spend: "near" });
     await readPhoto("/api/expenses/read", new Blob(["photo"]));

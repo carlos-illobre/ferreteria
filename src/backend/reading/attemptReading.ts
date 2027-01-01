@@ -69,14 +69,16 @@ const answered = async (
 
 const nothing = { input: 0, output: 0 };
 
+const answeredSpent = ({ tokens = nothing, costUsdE6 }: ReaderAnswer): ReadingFault["spent"] =>
+  costUsdE6 === "unknown" ? costUsdE6 : { tokens, costUsdE6 };
+
 const failedSpent = (error: unknown, isGivenUp: boolean): ReadingFault["spent"] => {
   if (isGivenUp) return "unknown";
   return error instanceof ReadingFault ? error.spent : null;
 };
 
 const spentOf = ({ answer, error }: Made, isGivenUp: boolean, mostUsdE6: number): Spent => {
-  if (answer) return { tokens: answer.tokens ?? nothing, costUsdE6: answer.costUsdE6 };
-  const spent = failedSpent(error, isGivenUp);
+  const spent = answer ? answeredSpent(answer) : failedSpent(error, isGivenUp);
   if (spent === "unknown") return { tokens: nothing, costUsdE6: mostUsdE6 };
   return spent ?? { tokens: nothing, costUsdE6: 0 };
 };

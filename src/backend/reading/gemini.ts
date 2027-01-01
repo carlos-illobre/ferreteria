@@ -61,7 +61,7 @@ export const gemini: AiAdapter = {
       const ask = { ...photoAsk(kind, image, use.today), isStreamed: true };
       const response = await askGemini(use, ask, follow.signal);
       if (!response.ok) throw geminiFault(response.status, await bodyOfRefusal(response));
-      return followAnswer({ provider: "Google", use, response, hear: geminiEar, follow });
+      return followAnswer({ provider: "Google", use, response, hear: geminiEar(), follow });
     },
   }),
   testKey: (access) => testKeyWith((ask, signal) => askGemini(access, ask, signal), refusalOf),
