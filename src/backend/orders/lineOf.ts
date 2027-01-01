@@ -2,6 +2,7 @@
 // something arrived, how much (RF-CO-06).
 import type { Selectable } from "kysely";
 import { fileUrl } from "@backend/app/fileUrl";
+import { storedLineChain } from "@backend/app/storedChain";
 import type { Database } from "@backend/db/schema";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { OrderLine } from "@shared/orders/types";
@@ -25,6 +26,7 @@ export const lineOf = (line: LineRow, isReceived: boolean): OrderLine => ({
   listPrice: line.list_price_e4 / 10_000,
   offer: offerOf(line),
   quantity: line.quantity_milli / 1000,
+  discounts: storedLineChain(line),
   discount: fromE2(line.discount_e2),
   received: isReceived ? line.received_milli / 1000 : null,
 });

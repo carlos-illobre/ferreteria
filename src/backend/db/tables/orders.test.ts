@@ -18,6 +18,7 @@ const expected: ColumnKinds<OrdersTables> = {
     cancelled_day: "text null",
     sent_total_cents: "integer null",
     sent_line_count: "integer null",
+    discount_chain: "text null",
   },
   purchase_order_line: {
     id: "text",
@@ -29,6 +30,7 @@ const expected: ColumnKinds<OrdersTables> = {
     quantity_milli: "integer",
     discount_e2: "integer null",
     received_milli: "integer",
+    discount_chain: "text null",
   },
 };
 

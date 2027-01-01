@@ -3,6 +3,7 @@
 import type { Kysely, Selectable } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { Order } from "@shared/orders/types";
+import { storedChain } from "@backend/app/storedChain";
 import { lineOf, type LineRow } from "./lineOf";
 import { missingOf } from "./missingOf";
 import { orderCode } from "@shared/orders/orderCode";
@@ -31,6 +32,7 @@ const orderOf = (row: OrderRow, rows: LineRow[]): Order => {
     id: orderCode(row.number),
     supplier: row.supplier,
     status: row.status,
+    discounts: storedChain(row),
     discount: row.discount_e2 / 100,
     lines,
     createdOn: row.created_day,

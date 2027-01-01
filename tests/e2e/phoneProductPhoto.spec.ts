@@ -1,7 +1,6 @@
 // RF-IN-11 RF-US-04 RF-US-06 (ADR-0030 §2): on the computer, a product's photo asked to the user's phone: its camera opens
 // over the screen it has open, with the product's name; the photo comes to the computer, where it is confirmed.
 import { expect, test } from "@playwright/test";
-import { byComputer } from "./byComputer";
 import { nextCode, phoneWithFingerprint } from "./phoneFingerprint";
 import { askPhone, cameraOf, openPhoto, phoneOnSell, sentIn, shoot } from "./phonePhotoSteps";
 
@@ -11,7 +10,7 @@ test("RF-IN-11: la foto que saca el celular llega a la compu, se confirma ahí y
 }) => {
   const phone = await phoneOnSell(browser);
   const { window, name } = await openPhoto(page);
-  await expect(window.locator("video")).toHaveCount(0);
+  await expect(window.locator("video")).toBeVisible();
   await askPhone(window);
   await expect(window.getByText("Elegir un archivo")).toBeVisible();
   await expect(cameraOf(phone)).toContainText(name);
@@ -99,7 +98,6 @@ test("RF-GE-06: con la cámara de la compu bloqueada, también se puede pedir al
   });
   const phone = await phoneOnSell(browser);
   const { window } = await openPhoto(page);
-  await byComputer(window);
   await expect(window.getByText("La cámara está bloqueada")).toBeVisible();
   await askPhone(window);
   await expect(cameraOf(phone)).toBeVisible();
@@ -116,7 +114,7 @@ test("RF-IN-11 RF-US-06: sin celular conectado, la ventana de la foto lo conecta
   await phone.goto("about:blank");
   const { window } = await openPhoto(page);
   const code = nextCode(page, "/api/login/connect/code");
-  await window.getByRole("button", { name: "Usar el celular" }).click();
+  await window.getByRole("button", { name: "Conectar el celular" }).click();
   await expect(window.getByText("Conectá el tuyo y sacá la foto con él.")).toBeVisible();
   await phone.goto(await code);
   await expect(window.getByText("Sacá la foto con el celular")).toBeVisible({ timeout: 15_000 });

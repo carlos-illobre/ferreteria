@@ -20,6 +20,7 @@ describe("a draft (POST /api/orders/draft)", () => {
         listPrice: 9420.1,
         offer: null,
         quantity: 6,
+        discounts: null,
         discount: null,
         received: null,
       },

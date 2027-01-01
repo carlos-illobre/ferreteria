@@ -1,7 +1,6 @@
 // RF-VE-10: a barcode is taken off its product on the computer, asked first and with «Deshacer»; read after that, it is
 // nobody's.
 import { expect, test, type Page } from "@playwright/test";
-import { byComputer } from "./byComputer";
 import { fakeBarcodeCamera } from "./fakeBarcodeCamera";
 import { signedIn } from "./signedIn";
 
@@ -55,7 +54,6 @@ test("RF-VE-10: un código se quita con «Deshacer», y escanearlo después dice
   await back;
   await take();
   await page.getByRole("button", { name: "Escanear" }).first().click();
-  await byComputer(page);
   await page.evaluate((read) => (globalThis.e2eCode = read), code);
   await expect(page.getByText("No conocemos el código")).toBeVisible();
 });

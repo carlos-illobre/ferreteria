@@ -1,7 +1,6 @@
 // RF-IN-11 (ADR-0026, ADR-0043 §3): a product's photo taken with the camera, or picked from the computer, is saved on the
 // server under the site's Content-Security-Policy, whatever the browser puts into the picture and however large it is.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { byComputer } from "./byComputer";
 import { signedIn } from "./signedIn";
 
 // The browser changes a few pixels of every picture a page takes out of a canvas, as Brave does against tracking.
@@ -59,7 +58,6 @@ const pictureOf = async (page: Page, width: number, height: number): Promise<Buf
 
 test("RF-IN-11: la foto sacada con la cámara se guarda", async ({ page }) => {
   const camera = await openCamera(page);
-  await byComputer(camera);
   await expect(async () => {
     await camera.getByRole("button", { name: "Sacar la foto" }).click();
     await expect(camera.getByRole("button", { name: "Sacarla de nuevo" })).toBeVisible({ timeout: 1000 });

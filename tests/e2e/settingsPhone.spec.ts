@@ -13,7 +13,7 @@ test("RF-US-06: Configuración muestra el celular que ya estaba conectado", asyn
   // The computer already knows the phone is connected: Escanear offers it.
   await page.getByRole("button", { name: "Escanear" }).first().click();
   const window = page.getByRole("dialog", { name: "Escanear" });
-  await expect(window.getByRole("button", { name: /Usar el celular/ })).toBeVisible();
+  await expect(window.getByRole("button", { name: /Escanear con el celular/ })).toBeVisible();
   await window.getByRole("button", { name: "Cancelar" }).click();
   await expect(window).toBeHidden();
   await page.getByRole("button", { name: "Más" }).click();

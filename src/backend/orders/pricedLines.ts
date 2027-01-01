@@ -3,24 +3,30 @@
 import type { Insertable, Transaction } from "kysely";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import { newId } from "@backend/app/newId";
+import { lineChainColumns } from "@backend/app/storedChain";
 import type { Database } from "@backend/db/schema";
 import type { SaveDraft } from "@shared/orders/types";
+import type { DiscountChain } from "@shared/orders/discountChain";
 import type { OrderToChange } from "./orderToChange";
+import type { SentDiscounts } from "./sentDiscounts";
 
 type LineInsert = Insertable<Database["purchase_order_line"]>;
 
 export interface LinesToPrice {
   order: OrderToChange;
-  lines: { productId: string; quantityMilli: number; discountE2: number | null }[];
+  lines: { productId: string; quantityMilli: number; discounts: DiscountChain | null }[];
   today: string;
   now: Date;
 }
 
-export const linesOfDraft = (lines: SaveDraft["lines"]): LinesToPrice["lines"] =>
-  lines.map(({ productId, quantity, discount }) => ({
+export const linesOfDraft = (
+  lines: SaveDraft["lines"],
+  discounts: SentDiscounts["lines"],
+): LinesToPrice["lines"] =>
+  lines.map(({ productId, quantity }) => ({
     productId,
     quantityMilli: Math.round(quantity * 1000),
-    discountE2: discount === null ? null : Math.round(discount * 100),
+    discounts: discounts.get(productId) ?? null,
   }));
 
 const pricesOf = async (trx: Transaction<Database>, { order, lines }: LinesToPrice) => {
@@ -56,7 +62,7 @@ const lineRow = ({ toPrice, line, position }: LineFacts, product: Price | undefi
     list_price_e4: product.list_price_e4 ?? 0,
     offer_price_e4: isOffer ? product.offer_price_e4 : null,
     quantity_milli: line.quantityMilli,
-    discount_e2: line.discountE2,
+    ...lineChainColumns(line.discounts),
     received_milli: 0,
   };
 };

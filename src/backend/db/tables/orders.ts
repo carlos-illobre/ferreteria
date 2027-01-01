@@ -8,8 +8,10 @@ export interface OrdersTables {
     number: number;
     supplier_id: string;
     status: OrderStatus;
-    // RF-CO-05: one % for the whole order.
+    // RF-CO-05: the single % the whole order's discounts are worth, and, with more than one, each of them in its order, in
+    // hundredths of a percent (JSON, app/storedChain).
     discount_e2: number;
+    discount_chain: string | null;
     created_at: string;
     created_day: string;
     sent_day: string | null;
@@ -30,8 +32,9 @@ export interface OrdersTables {
     list_price_e4: number;
     offer_price_e4: number | null;
     quantity_milli: number;
-    // RF-CO-05: its own discount; null takes the order's.
+    // RF-CO-05: its own, kept as the order's; null takes the order's.
     discount_e2: number | null;
+    discount_chain: string | null;
     // Added by each receiving (RF-CO-07).
     received_milli: number;
   };

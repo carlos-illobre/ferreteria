@@ -10,6 +10,8 @@ export const textLimits = {
   customerDescription: 1000,
   customerName: 200,
   deliveryNote: 60,
+  // Several percentages, «10+5+3» (RF-CO-05).
+  discounts: 80,
   email: 254,
   invoiceNumber: 200,
   location: 120,

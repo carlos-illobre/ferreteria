@@ -1,5 +1,5 @@
 // CU-10 RF-VE-05 RF-VE-12 RF-US-22, docs/ux/lineamientos.md «Ventas del día»: the day in one visible button, the main button
-// always in its place, and the cash register to open as strong as it, on the computer and on the phone.
+// always in its place, and one strong button on the screen, on the computer and on the phone.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expectReadable, expectWhole, inLargeText } from "./largeTextMeasure";
 import { signedIn } from "./signedIn";
@@ -31,7 +31,6 @@ const dayBefore = async (page: Page): Promise<void> => {
 };
 
 const goesAndComes = async (page: Page): Promise<void> => {
-  await cashOpen(page);
   await signedIn(page, "/sales");
   await expect(dayButton(page)).toHaveText("Hoy · mié 16/12");
   const back = page.getByRole("button", { name: "Volver a hoy" });
@@ -40,8 +39,7 @@ const goesAndComes = async (page: Page): Promise<void> => {
   const place = await paperButton(page).boundingBox();
   await dayBefore(page);
   expect(await paperButton(page).boundingBox()).toEqual(place);
-  // That day's cash register was not opened.
-  expect((await strongOnes(page)).sort()).toEqual(["Abrir la caja", "Cargar ventas en papel"]);
+  expect(await strongOnes(page)).toEqual(["Cargar ventas en papel"]);
   await back.press("Enter");
   await expect(dayButton(page)).toHaveText("Hoy · mié 16/12");
   await expect(back).toHaveCount(0);
@@ -68,15 +66,6 @@ const cashOpen = async (page: Page): Promise<void> => {
   });
 };
 
-// Not open yet.
-const cashToOpen = async (page: Page): Promise<void> => {
-  await page.route("**/api/sales/sales", async (route) => {
-    const response = await route.fetch();
-    const data = (await response.json()) as { day: object };
-    await route.fulfill({ response, json: { ...data, day: { ...data.day, opening: null, close: null } } });
-  });
-};
-
 const cashIsStrong = async (page: Page): Promise<void> => {
   await withoutPaper(page);
   await cashOpen(page);
@@ -88,13 +77,6 @@ const cashIsStrong = async (page: Page): Promise<void> => {
 
 test("RF-VE-12: another day and back to today, with the main button in its place", async ({ page }) => {
   await goesAndComes(page);
-});
-
-test("RF-VE-13: «Abrir la caja» is a main button too", async ({ page }) => {
-  await cashToOpen(page);
-  await signedIn(page, "/sales");
-  await expect(cashButton(page)).toHaveText("Abrir la caja");
-  expect((await strongOnes(page)).sort()).toEqual(["Abrir la caja", "Cargar ventas en papel"]);
 });
 
 test("RF-VE-12: the filters in one line, over their list", async ({ page }) => {
