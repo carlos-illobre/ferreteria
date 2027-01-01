@@ -18,5 +18,8 @@
   producto; sin preselección si nunca se vendió.
 - Sin pedido: ofrece el descuento del último pedido a ese proveedor como sugerencia de un toque.
 
+- Con varios descuentos en el último pedido, la base usa el real (RF-CO-05). Corregirlos en un pedido enviado cambia el precio
+  sugerido de sus productos, salvo que después, o el mismo día, se haya elegido «Usar el precio de la factura» (RF-AN-02).
+
 ## Parámetros
 Múltiplo de redondeo · opciones de % · recargos y descuentos por medio de pago.

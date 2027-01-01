@@ -8,9 +8,14 @@
 ## Flujo principal
 1. Desde la búsqueda en el catálogo (con ofertas visibles) el usuario agrega productos al pedido en
    borrador de su proveedor. Se sugieren los productos bajo su stock mínimo.
-2. Indica cantidades; el % de descuento viene precargado con el último usado con ese proveedor y se
-   puede cambiar para todo el pedido o para un renglón.
+2. Indica cantidades; los descuentos vienen precargados con los del último pedido a ese proveedor, para revisar. Los escribe
+   juntos («10+5+3») para todo el pedido o para un renglón, y ve la cuenta paso a paso (RF-CO-05).
 3. Indica la fecha esperada de llegada y marca el pedido como enviado (registro interno).
+
+## Flujo alternativo
+- **Corregir los descuentos** de un pedido enviado o recibido: «Corregir» (en el celular, tocando el descuento). Se recalcula su
+  total con los precios de lista con que se envió, cambia el precio sugerido de sus productos y queda en Actividad. Con
+  «Deshacer».
 
 ## Estados
 borrador → enviado → recibido parcial → recibido → cancelado.

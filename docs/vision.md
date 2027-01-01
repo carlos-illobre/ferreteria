@@ -74,6 +74,7 @@ con Chrome (cámara, huella) y un VPS en Oracle Cloud para alojar el sistema.
 | Base del precio | Costo del que parte el cálculo del precio de venta (RF-PR-08). |
 | % de ganancia | Porcentaje que se suma al costo para obtener el precio de venta. |
 | Pedido | Registro interno de una compra a un proveedor. |
+| Descuento real | El único % que equivale a varios descuentos del proveedor, uno sobre otro: 10+5+3 es 17,07 % (RF-CO-05). |
 | Recepción | Ingreso de mercadería al local, respaldado por remito o factura. |
 | Cuenta corriente | Venta a crédito a un cliente autorizado. |
 | Anomalía | Evento registrado que se aparta de lo esperado y merece revisión. |

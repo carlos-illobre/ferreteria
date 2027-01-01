@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-PR-01, RF-PR-06, RF-VE-07, RF-IN-01, RF-LP-12, RF-RE-04; RNF-25; RF-AU-01, RF-AU-12
+- **Requerimientos relacionados:** RF-PR-01, RF-PR-06, RF-VE-07, RF-IN-01, RF-LP-12, RF-RE-04, RF-CO-05; RNF-25; RF-AU-01, RF-AU-12
 
 ## Contexto
 Las listas traen precios con hasta 4 decimales (7.399,9021). El total se redondea hacia arriba a un
@@ -24,6 +24,12 @@ redondearse a 2000. Los fraccionables se venden en pasos (100 g, 0,5 m): 0,1 + 0
 2. **Cálculos** en coma flotante con las reglas de `src/shared`. **Antes de todo redondeo hacia arriba**
    (`chargeTotal`) el importe se lleva a centavos enteros (`Math.round(x × 100)`) y recién ahí se aplica
    el múltiplo. Un solo lugar del código (RF-PR-06).
+   - **Excepción: los descuentos del pedido, uno sobre otro** (RF-CO-05). Se calculan con enteros (`BigInt`,
+     `src/shared/orders/discountChain.ts`) y se redondea una sola vez, al centavo: el total del pedido y lo que se compara con la
+     factura son exactos. Se guardan en dos columnas: `discount_e2`, el equivalente (medio para arriba: 10+5+3 = 1707), que
+     leen el precio y todo lo demás, y `discount_chain`, cada uno (JSON), solo si son más de uno. La cadena vale mientras su
+     equivalente sea el guardado; si no (la escribió una versión anterior), vale el equivalente. El precio de venta usa siempre
+     el equivalente, igual en el dispositivo y en el servidor (RF-PR-13).
 3. **Cantidades** como enteros en **milésimos** de su unidad (100 g = 100 en kg×1000; 1 unidad = 1000).
 4. **Stock:** libro de movimientos que no se edita (venta, devolución, recepción, conteo, baja) +
    **saldo** en el producto, actualizados en la misma transacción.

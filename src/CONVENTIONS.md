@@ -326,7 +326,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   of a peso: list, unit and offer prices, costs), `markup_e2` (hundredths of a percent: markups, VAT, discounts,
   surcharges), `quantity_milli` (thousandths of the unit: quantities, stock), `cost_usd_e6`, `duration_ms`; instants
   `*_at` (ISO UTC text), business days `day`/`*_day` (`YYYY-MM-DD`), months `month` (`YYYY-MM`); booleans `is_x` as
-  0/1; JSON in a text column only for data nobody queries (`anomaly.data`).
+  0/1; JSON in a text column only for data nobody queries (`anomaly.data`, `discount_chain`).
 - Parameters: `param` holds only the changed ones, in `value_e4` (ten-thousandths of the parameter's unit); the rest
   keep their initial value of `@shared/admin/paramCatalog`. Anomalies: `anomaly.type` is an `AnomalyType`
   (`@shared/anomalies/types`), opened once per `key` with `openAnomaly`; its `data` has the shape its kind declares in
@@ -459,6 +459,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Pedido | order (purchase order to a supplier; table `purchase_order`) |
 | Número de pedido («P-0045») / Fecha esperada | `orderCode` / `expectedOn` |
 | Borrador / Enviado / Recibido parcial / Recibido | `draft` / `sent` / `partial` / `received` |
+| Descuentos uno sobre otro («10+5+3») / Descuento real / Propio de un renglón / Corregirlos | `DiscountChain` (`discounts`, `parseChain`, `chainText`; columna `discount_chain`) / `chainE2` (`discount`, `discount_e2`) / `line.discounts` (null: los del pedido) / `correctDiscounts` |
 | Pedido atrasado | `isOrderLate` / anomaly `lateOrder` |
 | Pedidos que esperan mercadería (en el menú) | `awaitingOrders` (enviados o recibidos en parte) |
 | Al pedido de PROVEEDOR (sumar un producto al borrador) | `addToOrder` / `saveToOrder` → `addToDraft` (`supplierDraft`) |

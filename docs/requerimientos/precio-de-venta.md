@@ -21,7 +21,8 @@
 - **RF-PR-07** `[SI]` El múltiplo de redondeo se configura en Administración (inicial: $1000).
 - **RF-PR-08** `[OK]` **Base del cálculo:**
   - producto con pedido registrado: **precio de lista vigente × (1 − descuento del último pedido**
-    de ese producto) (RF-CO-05), para seguir la inflación sin perder el descuento negociado;
+    de ese producto) (RF-CO-05), para seguir la inflación sin perder el descuento negociado. Con varios, uno sobre otro, es el
+    descuento real con dos decimales, y la fórmula los dice: «− 17,07 % del último pedido (10+5+3)»;
   - producto sin pedido (todo, al principio): el **precio de lista vigente**; en la venta se ofrece
     el descuento del último pedido a ese proveedor como **sugerencia de un toque**: se acepta o se quita, no se
     escribe otro;

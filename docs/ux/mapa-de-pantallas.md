@@ -154,9 +154,10 @@
   armar con los sugeridos de un proveedor · cancelar.
 
 ### P-09 Pedido
-- **Muestra:** proveedor; renglones (producto, cantidad, precio de lista, descuento); % de descuento
-  del pedido precargado; fecha esperada; sugeridos por stock mínimo; buscador en contexto compra (con ofertas).
-- **Acciones:** agregar/quitar · cambiar descuento del pedido o de un renglón · fijar fecha · marcar enviado.
+- **Muestra:** proveedor; renglones (producto, cantidad, precio de lista, descuentos); descuentos del pedido, precargados y
+  con la cuenta paso a paso; fecha esperada; sugeridos por stock mínimo; buscador en contexto compra (con ofertas).
+- **Acciones:** agregar/quitar · cambiar, sumar o sacar descuentos del pedido o de un renglón · fijar fecha · marcar enviado ·
+  corregir los descuentos de uno enviado.
 
 ### P-10 Clientes
 - **Muestra:** buscador por nombre; lista con deuda actual de cada cliente; bloqueados marcados.
@@ -493,7 +494,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-IN-11 | Todas las listas de productos | Foto o cámara para sacarla; en la computadora, también con el celular conectado |
 | RF-IN-13 | P-06 | «Sugeridos para contar» |
 | RF-IN-14 | P-02 | Filtros «Sin contar» y «Sin stock» |
-| RF-CO-01, RF-CO-05, RF-CO-06 | P-08, P-09 | Pedidos con fecha esperada, descuento precargado y estados (con «Cancelado») |
+| RF-CO-01, RF-CO-05, RF-CO-06 | P-08, P-09 | Pedidos con fecha esperada, descuentos uno sobre otro, precargados y corregibles, y estados (con «Cancelado») |
 | RF-CO-02, RF-CO-07, RF-CO-08, RF-CO-09 | P-07 | Foto del remito, lectura, diferencias, provisorio |
 | RF-CO-03 | Sin pantalla | Costo de la lectura de fotos |
 | RF-CO-04 | P-13b | Facturas con vencimiento, «Marcar pagada» |
