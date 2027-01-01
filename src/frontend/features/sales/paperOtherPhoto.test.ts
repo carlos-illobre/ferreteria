@@ -76,6 +76,34 @@ describe("another photo of a page cut (RF-VE-05)", () => {
     expect(written(paper)).toEqual([brush, cable, nails, glue, screws].map((one) => one.written));
   });
 
+  it("RF-VE-05: another page cut before its first sale, or with one alike, and read again: nothing of the first goes", async () => {
+    for (const first of [[], [brush]]) {
+      const paper = await cutWith(brush, cable, sandpaper);
+      const reading = reads(paper, otherPhoto());
+      reading.see(...first);
+      await reading.breaks();
+      await again(paper).ends({ lines: [...first, nails, glue] });
+      const all = [brush, cable, sandpaper, ...first, nails, glue];
+      expect(written(paper)).toEqual(all.map((one) => one.written));
+      expect(marked(paper)).toEqual(first.map((one) => one.written));
+    }
+  });
+
+  it("RF-VE-05: a photo with no sales on it takes nothing out", async () => {
+    const paper = await cutWith(brush, cable);
+    await reads(paper, otherPhoto()).ends({ lines: [] });
+    expect(written(paper)).toEqual([brush.written, cable.written]);
+  });
+
+  it("RF-VE-05: the same page whose first sale was read badly, cut, and read again: each one once", async () => {
+    const paper = await cutWith(brush, cable, nails);
+    const reading = reads(paper, otherPhoto());
+    reading.see(screws);
+    await reading.breaks();
+    await again(paper).ends({ lines: [brush, cable, nails] });
+    expect(written(paper)).toEqual([brush, cable, nails].map((one) => one.written));
+  });
+
   it("RF-VE-05: «Dejar lo leído» closes the notice, and the next photo adds", async () => {
     const paper = await cutWith(brush, cable);
     keepRead(paper);

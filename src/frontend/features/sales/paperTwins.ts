@@ -87,12 +87,6 @@ const hasHalfTheWords = (one: NotebookLine, other: NotebookLine): boolean => {
   return shared > 0 && shared * 2 >= Math.max(a.length, b.length);
 };
 
-// Whether another photo is of the same page: half of its lines, or of the ones read before, are there. If not, it is of another one.
-export const isSamePage = (
-  before: readonly PlacedLine[],
-  twins: readonly (PlacedLine | undefined)[],
-): boolean => twins.filter(Boolean).length * 2 >= Math.min(before.length, twins.length);
-
 // Of a page that seems another: by what it says, not by its place.
 export const isLikeOne = (line: NotebookLine, before: readonly PlacedLine[]): boolean =>
   before.some((one) => isSameLine(one.line, line) || isSlightlyOff(one.line, line));

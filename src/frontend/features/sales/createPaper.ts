@@ -41,12 +41,13 @@ export interface PaperReading {
 }
 
 // A sale put on the sheet while its page is read, and how it was then: to know whether the person worked on it since (no longer on
-// the sheet, they took it out); and the line of the page it came from, with its place, to know it when it is read again.
+// the sheet, they took it out); and the line of the page it came from, with its place and its photo, to know it when it is read again.
 export interface SeenSale {
   id: number;
   text: string;
   line: NotebookLine;
   at: number;
+  photo: Blob;
 }
 
 // The photo being read, what it told so far and who hears it; its page, null if it broke.

@@ -1,12 +1,12 @@
 // CU-10 RF-VE-05 RF-GE-09, ADR-0034 §9: the sales of the page put on the sheet as they are read, always at its end, so nothing over
 // them moves. Read again after a cut (the same photo or another of the same page), each line that was there before gives its place to
 // the new one (paperTwins), but not one the person corrected, nor one they took out, which does not come back. Until the whole page is
-// read nothing of the try before goes: a second cut leaves no fewer. Another photo that has none of those lines is of another page: it
-// adds. What a person typed or already had is never touched.
+// read nothing of the try before goes: a second cut leaves no fewer. Of another photo it may be another
+// page (matchUp). What a person typed or already had is never touched.
 import type { NotebookLine } from "@shared/sales/types";
 import type { Customer } from "@shared/sell/types";
 import { readSale, type Paper, type PaperLine, type PaperSale, type SeenSale } from "./createPaper";
-import { isLikeOne, isSamePage, mayBeRepeated, type PlacedLine, sureTwins } from "./paperTwins";
+import { matchUp, type Now } from "./matchUp";
 
 const asText = (sale: PaperSale): string => JSON.stringify(sale);
 
@@ -23,8 +23,9 @@ const inPlaceOf = (sale: PaperSale, place: PaperSale): PaperSale => {
 };
 
 // As the page has them, each in a place where one of them was.
-const inPageOrder = ({ sales, seen }: Paper): void => {
-  const places = new Map(seen.value.map(({ id, at }) => [id, at]));
+const inPageOrder = ({ sales, seen }: Paper, photo: Blob): void => {
+  const ofPhoto = seen.value.filter((one) => one.photo === photo);
+  const places = new Map(ofPhoto.map(({ id, at }) => [id, at]));
   const placeOf = ({ id }: PaperSale): number => places.get(id) as number;
   const ofPage = sales.value.filter(({ id }) => places.has(id)).sort((a, b) => placeOf(a) - placeOf(b));
   sales.value = sales.value.map((sale) => (places.has(sale.id) ? (ofPage.shift() as PaperSale) : sale));
@@ -54,40 +55,6 @@ const readBefore = (paper: Paper) => {
   return { before: paper.seen.value, untouched: new Map(untouched.map((sale) => [sale.id, sale])) };
 };
 
-type Now = "reading" | "cut" | "whole";
-interface Before {
-  before: SeenSale[];
-  untouched: Map<number, PaperSale>;
-  // The same photo, so the same page for sure.
-  isAgain: boolean;
-}
-
-interface Matched {
-  // For each line read, the one it was.
-  twins: (SeenSale | undefined)[];
-  // The ones of the page that stay.
-  left: SeenSale[];
-  mayRepeat: (one: PlacedLine, twin?: SeenSale) => boolean;
-  // Whether what nobody touched of before goes.
-  isGone: boolean;
-}
-
-// The lines read against the ones before. Of another page, those are of the sheet now.
-const matchUp = (
-  { before, untouched, isAgain }: Before,
-  read: readonly NotebookLine[],
-  now: Now,
-): Matched => {
-  const twins = sureTwins(before, read);
-  if (now !== "reading" && !isAgain && !isSamePage(before, twins))
-    return { twins: [], left: [], mayRepeat: ({ line }) => isLikeOne(line, before), isGone: false };
-  const isGone = now === "whole";
-  const left = before.filter((one) => !twins.includes(one) && !(isGone && untouched.has(one.id)));
-  const mayRepeat: Matched["mayRepeat"] = (one, twin) =>
-    now !== "reading" && !twin && mayBeRepeated(one, left);
-  return { twins, left, mayRepeat, isGone };
-};
-
 export interface PageOnSheet {
   add: (line: NotebookLine) => void;
   // It broke, or was stopped: what came stays with what was there.
@@ -96,8 +63,9 @@ export interface PageOnSheet {
   settle: (lines: NotebookLine[]) => void;
 }
 
-export const pageOnSheet = (paper: Paper, customers: Customer[], isAgain: boolean): PageOnSheet => {
+export const pageOnSheet = (paper: Paper, customers: Customer[]): PageOnSheet => {
   const { before, untouched } = readBefore(paper);
+  const photo = paper.file.value as Blob;
   const lines: NotebookLine[] = [];
   // The boxes of this reading, by their place in the page.
   const boxes: PaperSale[] = [];
@@ -106,22 +74,22 @@ export const pageOnSheet = (paper: Paper, customers: Customer[], isAgain: boolea
   const boxAt = (at: number, sale: PaperSale): PaperSale => (boxes[at] ??= sale);
 
   const show = (read: readonly NotebookLine[], now: Now): void => {
-    const { twins, left, mayRepeat, isGone } = matchUp({ before, untouched, isAgain }, read, now);
+    const { twins, left, gone, mayRepeat } = matchUp({ before, untouched, photo }, read, now);
     const shown = new Map<number, PaperSale>();
     const seen = read.map((line, at): SeenSale => {
       const twin = twins[at];
       const own = twin && untouched.get(twin.id);
       // Corrected or taken out by the person: theirs is the one that counts.
-      if (twin && !own) return { ...twin, line, at };
+      if (twin && !own) return { ...twin, line, at, photo };
       const sale = saleOf(line);
       const placed = { ...inPlaceOf(sale, own ?? boxAt(at, sale)), mayRepeat: mayRepeat({ line, at }, twin) };
       shown.set(placed.id, placed);
-      return { id: placed.id, text: asText(placed), line, at };
+      return { id: placed.id, text: asText(placed), line, at, photo };
     });
-    const gone = [...Object.values(boxes).map(({ id }) => id), ...(isGone ? untouched.keys() : [])];
-    draw(paper, { shown, gone: new Set(gone), was: untouched });
+    const out = [...Object.values(boxes), ...gone].map(({ id }) => id);
+    draw(paper, { shown, gone: new Set(out), was: untouched });
     paper.seen.value = [...left, ...seen];
-    if (now === "whole") inPageOrder(paper);
+    if (now === "whole") inPageOrder(paper, photo);
   };
   return {
     add: (line) => {
