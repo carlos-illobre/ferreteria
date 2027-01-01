@@ -15,9 +15,9 @@ const opensAt = (id: string): boolean => canOpen(menuEntryOf(id) ?? { permission
 afterEach(() => (myPermissions.value = null));
 
 describe("shownMenu", () => {
-  it("RF-US-22: «Mostrador» ve Vender, Productos y Configuración", () => {
+  it("RF-US-22: «Mostrador» ve Productos, Vender y Configuración", () => {
     myPermissions.value = new Set(["sell.charge", "products.view"]);
-    expect(shown()).toEqual(["sell", "prices:catalog", "settings"]);
+    expect(shown()).toEqual(["prices:catalog", "sell", "settings"]);
   });
 
   it("RF-US-22: una sección con pestañas muestra solo las que se pueden abrir", () => {

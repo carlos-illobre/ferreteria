@@ -230,9 +230,8 @@
   producto, en las sugerencias del buscador y en toda la venta en curso (precio y importe de cada renglón, total
   y lo que se cobra con cada medio de pago, con su recargo). Se recuerda y vale para todas las pantallas.
   Al tocarlo no aparece ningún aviso: alcanza con ver los asteriscos.
-- **[OK]** El menú lateral de la computadora muestra lo más importante para vender, en este orden: Vender (primero:
-  es lo más importante), Listas de precios (Planillas y Productos, juntas), Mercadería y Ventas del
-  día y caja. El resto (Clientes, Costos, RRHH, Reportes, Procesos, Sugerencias,
+- **[OK]** El menú lateral de la computadora muestra lo más importante para vender, `[SI]` en este orden: Listas de precios
+  (Productos, Planillas e Historial, juntas), Vender, Mercadería y Ventas del día y caja. Al entrar se sigue abriendo Vender (RF-US-07). El resto (Clientes, Costos, RRHH, Reportes, Procesos, Sugerencias,
   Administración, Configuración) va en «Más», que se abre ahí mismo y queda abierto en una
   pantalla secundaria. Con «Más» cerrado, el botón muestra la suma de los avisos de adentro (las anomalías
   abiertas), para que sigan a la vista.
@@ -701,7 +700,7 @@ cálculo.
   solo Bloquear/Desbloquear arriba; Pedido no repite Recibir en la cabecera; Productos no repite «Asociar uno».
 - **[OK]** **Recepción** lee también la factura que vino con la mercadería (número, total y vencimiento) y al
   confirmar pasa sola a **Facturas**. Las que llegan aparte se fotografían desde Facturas.
-- **[OK]** En el celular **no hay desplazamiento horizontal**, salvo dentro de una planilla (P-26). La barra de abajo es Vender · Listas · Mercadería · Caja · Más.
+- **[OK]** En el celular **no hay desplazamiento horizontal**, salvo dentro de una planilla (P-26). La barra de abajo es Listas · Vender · Mercadería · Caja · Más.
 - **[OK]** En el celular también están: «Cómo sale el total» al cobrar, lo que se debe a cada proveedor, los costos
   por categoría, la lista, los descuentos y el total con IVA del pedido, las ventas por hora y, en el cliente,
   cómo se descuenta el pago, cuánto era cuando lo llevó y el último pago.

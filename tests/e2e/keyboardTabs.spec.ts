@@ -21,7 +21,7 @@ const role = (page: Page, name: "radio" | "tab"): Promise<void> =>
 test("Productos, a tab of its section with filters: from the tabs down to the rows, and back", async ({
   page,
 }) => {
-  await goTo(page, { letter: "l", path: "/catalog", tabs: 1 });
+  await goTo(page, { letter: "l", path: "/catalog" });
   await expect(page.getByRole("radiogroup", { name: "Stock" })).toBeVisible();
   await expect(async () => {
     await press(page, "Escape", "Alt+0", "ArrowRight");
