@@ -7,18 +7,16 @@ import { signedIn } from "./signedIn";
 
 const long = "ABROCHADORA.PROF.POT.REG.ACERO/CLAVADORA PLAST. GATILLO";
 
-// Every product on the screen, with such a name.
+// The name of every item on the screen: what its text begins with.
 const rename = (page: Page): Promise<number> =>
   page.evaluate((name) => {
-    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let count = 0;
-    while (texts.nextNode()) {
-      const text = texts.currentNode as Text;
-      if (!/^(Llave|Adhesivo|Cinta|Disco|Cable|Cemento)/.test(text.data)) continue;
-      text.data = name;
-      count += 1;
-    }
-    return count;
+    const names = [
+      ...document.querySelectorAll(
+        '[class*="_main_"] > :first-child, [class*="_grow_"] > [class*="_row_"]:first-child',
+      ),
+    ];
+    for (const one of names) one.textContent = name;
+    return names.length;
   }, long);
 
 for (const route of ["/catalog", "/price-history", "/count", "/sales"])
