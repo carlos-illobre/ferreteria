@@ -38,11 +38,14 @@
   .item.isOpen:hover {
     background: var(--brand-soft);
   }
+  /* A long name without a space goes on below; short words stay whole. */
   .main {
     flex: 1;
     min-width: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px;
+    overflow-wrap: break-word;
   }
   .end {
     display: grid;

@@ -6,6 +6,8 @@
   }
   .grow {
     flex: 1;
+    min-width: 0;
+    overflow-wrap: break-word;
   }
   .qty {
     justify-self: start;
