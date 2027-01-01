@@ -1,4 +1,4 @@
-/* The row that says how the notebook page goes: «Subiendo la foto», «Leyendo… 4 ventas», read, or cut halfway. */
+/* The row that says how a photo being read goes: «Subiendo la foto», «Leyendo… 4 ventas», read, or cut halfway. */
 @layer components {
   /* As tall as the folded photo it ends in. */
   .strip {

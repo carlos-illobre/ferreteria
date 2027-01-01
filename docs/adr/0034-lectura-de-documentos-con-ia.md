@@ -152,10 +152,10 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
      termina, y «Reintentar» recibe esa lectura; si todavía sigue, la pantalla la espera en vez de fallar (`liveReading.ts`).
    - **«Dejar de leer»** es de la pantalla: el pedido sigue, porque ya se paga. «Reintentar» se vuelve a sumar a él, con lo que contó
      mientras tanto; si termina sin que nadie lo espere, esa lectura se guarda o se descarta con la planilla.
-   - **Leída de nuevo,** cada renglón busca el que era (`paperTwins.ts`): seguro, con el mismo texto a no más de dos lugares, o en el
+   - **Leída de nuevo,** cada renglón busca el que era (`domain/LiveReading/readTwins.ts`): seguro, con el mismo texto a no más de dos lugares, o en el
      mismo lugar con los mismos números e importes y a lo sumo una letra distinta por palabra. Solo entonces se esconde uno que la
      persona corrigió o quitó: esconder de más pierde una venta; mostrar de más se ve.
-   - **Otra foto después de un corte** (`matchUp.ts`) es de la misma hoja si trae al menos la mitad de lo leído antes; si no, es de otra:
+   - **Otra foto después de un corte** (`domain/LiveReading/matchUp.ts`) es de la misma hoja si trae al menos la mitad de lo leído antes; si no, es de otra:
      suma, sin sacar nada, y lo que se parece dice «Puede estar repetida». Una foto sin ventas tampoco saca nada.
    - **Para otra pantalla:** la ruta pasa a `readPhoto(c, tipo, { whileLooking, shown })` lo que conviene preparar mientras la IA mira y cómo
      se ve cada elemento; la pantalla, a `readPhoto(ruta, foto, onStage)`, quien recibe las etapas. Hoy lo usa el cuaderno (RF-VE-05).
