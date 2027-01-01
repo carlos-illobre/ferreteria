@@ -16,7 +16,8 @@ const goThrough = async (page: Page): Promise<void> => {
   const count = await boxes.count();
   for (let at = 0; at < count; at += 1) await boxes.nth(at).fill("★");
   await main(page).click();
-  if (count === 0) return;
+  // Nothing to write in it: it saves and goes, before the next one opens.
+  if (count === 0) return dialog.waitFor({ state: "hidden" });
   await expect(dialog.getByRole("status")).toHaveText(/^(Falta|Faltan|Revisá|Primero) .+\.$/);
   await expect(main(page)).toBeEnabled();
   await expect(dialog.locator(":focus")).toHaveAttribute("aria-invalid", "true");
