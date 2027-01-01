@@ -3,11 +3,20 @@ import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { StepRow } from "@modules/ui-kit/client/ui/index";
+import { chainText } from "@shared/orders/chainText";
+import { chainE2 } from "@shared/orders/discountChain";
+import type { Product } from "@shared/sell/types";
 import { priceFromCost, type PriceBreakdown } from "@shared/sell/priceFromCost";
 import type { PriceFormulaProps } from "./PriceFormula";
 import styles from "./PriceFormula.module.css";
 
 const money = (value: number | null): string => (value === null ? "—" : formatMoney(value));
+
+// RF-CO-05: «(10+5+3)», while they are the ones of that discount.
+const chainNote = ({ lastOrderChain = [], lastOrderDiscount }: Product): string =>
+  lastOrderChain.length && chainE2(lastOrderChain) / 100 === lastOrderDiscount
+    ? ` (${chainText(lastOrderChain)})`
+    : "";
 
 // The discount step: the last order's, or the suggested one with «Quitar».
 const DiscountStep = ({ product, lineDiscount, onDiscount }: PriceFormulaProps): JSX.Element | null => {
@@ -17,7 +26,12 @@ const DiscountStep = ({ product, lineDiscount, onDiscount }: PriceFormulaProps):
     product.lastOrderDiscount ? null : (lineDiscount ?? 0),
   );
   if (product.lastOrderDiscount)
-    return <StepRow label={`− ${discount} % del último pedido`} amount={money(base)} />;
+    return (
+      <StepRow
+        label={`− ${formatPercent(discount)} del último pedido${chainNote(product)}`}
+        amount={money(base)}
+      />
+    );
   if (!lineDiscount) return null;
   const remove = (
     <button type="button" class={styles.link} onClick={() => onDiscount?.(false)}>
@@ -28,7 +42,7 @@ const DiscountStep = ({ product, lineDiscount, onDiscount }: PriceFormulaProps):
     <StepRow
       label={
         <>
-          {`− ${discount} % sugerido `}
+          {`− ${formatPercent(discount)} sugerido `}
           {remove}
         </>
       }

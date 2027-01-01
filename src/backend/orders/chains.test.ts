@@ -2,11 +2,16 @@
 // again, and still read by what came before them (a screen still open, a version put back).
 import { describe, expect, it } from "vitest";
 import { postJson } from "@backend/app/postJson";
+import { sellProducts } from "@backend/app/sellProducts";
 import { seededAt } from "@backend/app/seededApp";
 import type { TestApp } from "@backend/app/testApp";
 import { seed } from "@backend/db/seed/orders";
 
+import type { CatalogChanges, CatalogRow } from "@shared/catalog/types";
 import { orderTotals } from "@shared/orders/orderTotals";
+import { priceFromCost } from "@shared/sell/priceFromCost";
+import type { ProductScreenData } from "@shared/product/types";
+import type { PriceFacts } from "@shared/sell/types";
 import type { Order, SaveDraft } from "@shared/orders/types";
 import { erpaDraft, ids, orderData, ordersApp, postNew, postSend, postStatus } from "./orderFixtures";
 import { readOrders } from "./readOrders";
@@ -127,5 +132,21 @@ describe("the orders of before", () => {
       expect(netCents).toBe(before(order));
       if (order.sentTotal) expect(netCents).toBe(Math.round(order.sentTotal.net * 100));
     }
+  });
+});
+
+describe("the price that comes from them (RF-PR-08)", () => {
+  it("RF-PR-13: the device and the server price with the single one; the row says each of them", async () => {
+    const app = await ordersApp();
+    await postSend(app, (await chained(app)).id);
+    const { rows } = (await (await app.request("/api/catalog/changes?since=1")).json()) as CatalogChanges;
+    const wrench = rows.find(({ id }) => id === ids.wrench) as CatalogRow;
+    expect([wrench.lastOrderDiscount, wrench.lastOrderChain]).toEqual([17.07, chain]);
+    const server = (await sellProducts(app.db, [ids.wrench])).get(ids.wrench) as PriceFacts;
+    expect(priceFromCost(wrench, 50, null)).toEqual(priceFromCost(server, 50, null));
+    const { file } = (await (
+      await app.request(`/api/product/file?id=${ids.wrench}`)
+    ).json()) as ProductScreenData;
+    expect(file.product.lastOrderChain).toEqual(chain);
   });
 });

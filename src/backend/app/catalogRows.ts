@@ -4,7 +4,7 @@
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { CatalogRow } from "@shared/catalog/types";
-import { lastOrderDiscounts } from "./lastOrderDiscounts";
+import { lastDiscountsOf } from "./lastOrderDiscounts";
 import { rowOf } from "./rowOf";
 
 type Db = Kysely<Database>;
@@ -62,7 +62,7 @@ export const catalogRows = async (db: Db, since: number): Promise<CatalogRows> =
     changedProducts(db, since),
     listDates(db),
     barcodesOf(db, since),
-    lastOrderDiscounts(db, changedIds(db, since)),
+    lastDiscountsOf(db, changedIds(db, since)),
   ]);
   const linked = products.filter((product) => product.linked_product_id !== null);
   const rows = products
@@ -73,7 +73,7 @@ export const catalogRows = async (db: Db, since: number): Promise<CatalogRows> =
         supplier: supplier_name,
         listedAt: dates.get(product.supplier_id) ?? product.created_at,
         barcodes: barcodes.get(product.id) ?? [],
-        lastOrderDiscountE2: discounts.get(product.id) ?? null,
+        lastDiscount: discounts.get(product.id) ?? null,
       }),
     );
   return { rows, deletedIds: linked.map(({ id }) => id) };

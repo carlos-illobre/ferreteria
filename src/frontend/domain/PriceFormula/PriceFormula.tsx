@@ -1,6 +1,7 @@
 // RF-PR-04: how the unit price comes out, step by step, with the origin of the base; the same in
 // Vender, Productos and Producto. Below, the supplier's suggested price (RF-PR-09) and the last manual one.
 import type { JSX } from "preact";
+import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { Button, Icon, StepList } from "@modules/ui-kit/client/ui/index";
 import type { Product } from "@shared/sell/types";
 import { FormulaNotes } from "./FormulaNotes";
@@ -30,7 +31,7 @@ export const PriceFormula = (props: PriceFormulaProps): JSX.Element => {
       {offer > 0 && (
         <Button variant="soft" size="sm" class={styles.apply} onClick={() => props.onDiscount?.(true)}>
           <Icon name="badge-percent" size="s" />
-          {`Aplicar − ${offer} % del último pedido a ${product.supplier}`}
+          {`Aplicar − ${formatPercent(offer)} del último pedido a ${product.supplier}`}
         </Button>
       )}
       <StepList>
