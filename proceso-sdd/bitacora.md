@@ -1030,3 +1030,14 @@ Las entradas no hablan del producto, solo del proceso.
 - **Reglas que aparecen por repetición:** lo que parece un botón tiene que serlo; un producto no desaparece al guardar, porque hay que poder comprobar y corregir; toda foto ofrece la cámara de la computadora y la del celular.
 - **Cambió dos reglas fijas** (los porcentajes redondos y no mandar fotos a planes que entrenen con ellas) después de ver las desventajas.
 - **La prueba general encontró fallas reales** en la tanda: un nombre largo que no entraba y una prueba que fallaba por letras puestas al azar en el nombre de un archivo.
+
+## Entrada 79 — La IA que lee el cuaderno, de la muestra al uso real
+
+- **Su primera prueba con una hoja real anduvo**, y el pedido siguiente salió del uso: unos segundos sin nada en pantalla parecen una falla. Quiere ver lo que se va leyendo, no una barra inventada.
+- **Preguntó hasta llegar al fondo.** «¿Para qué sirve que yo elija eso?», «¿no lo puede deducir sola?», «¿y si me equivoco?»: en cuatro preguntas quedó claro que un selector protegía solo a quien no se equivocaba. El agente lo había construido sin hacerse esa pregunta.
+- **Regla que dejó:** «sacá lo que sea inútil, y las advertencias inútiles también». Una opción o un aviso que no ayuda a decidir o a actuar, no va.
+- **No mostrar lo que no se usa:** con un proveedor elegido, el otro no tiene por qué estar a la vista.
+- **Mide los botones con la vista:** lo que se aprieta tiene que verse, el principal lleva el color principal, y lo relacionado va junto. Aprobó el rediseño de una pantalla con tres capturas.
+- **Las palabras importan.** «Vas a ver la clave» quiso decir «el renglón de la clave», y se alarmó con razón. Con las claves hay que ser literal.
+- **La revisión de otro agente encontró lo que las pruebas del autor no:** productos parecidos elegidos mal, un gasto anotado en cero y ventas que podían perderse entre dos hojas. La tabla de pruebas la había escrito el mismo que hizo la función.
+- **Lo que costó tiempo:** pruebas que dependían de la velocidad de la máquina frenaron tres veces la publicación. Dos explicaciones del agente sobre una de ellas eran falsas: reproducir la falla antes de arreglarla habría ahorrado una vuelta.
