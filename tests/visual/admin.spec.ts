@@ -1,21 +1,21 @@
 // CU-02 Parámetros (/admin), Horario del local (/shop-hours) and Usuarios (/users): the approved look of the screens, their
 // layers and states.
 import { test, type Page } from "@playwright/test";
+import { centre } from "./centre";
 import { countdown } from "./countdown";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
+import { pressSection } from "./pressSection";
 import { shot } from "./shot";
 
 const openAdmin = (page: Page, mode: Mode = "light"): Promise<void> =>
   open(page, "/admin", { mode, ready: "Datos públicos" });
-const press = (page: Page, section: string): Promise<void> =>
-  page.locator("summary", { hasText: section }).click();
 const openUsers = (page: Page, mode: Mode = "light"): Promise<void> =>
   open(page, "/users", { mode, ready: "Quién puede entrar" });
 
 // The first parameter, with its section open.
 const first = async (page: Page): Promise<void> => {
-  await press(page, "Precios");
+  await pressSection(page, "Precios");
   await page.getByLabel("Primero", { exact: true }).click();
 };
 
@@ -54,7 +54,7 @@ for (const [name, seen] of [
 ] as const) {
   test(`section ${name}`, async ({ page }) => {
     await openAdmin(page);
-    await press(page, name);
+    await pressSection(page, name);
     await page.getByText(seen, { exact: true }).scrollIntoViewIfNeeded();
     await shot(page, `admin-section-${name.toLowerCase().replaceAll(" ", "-").replaceAll("ú", "u")}`);
   });
@@ -92,7 +92,7 @@ test.describe("states", () => {
     await page.getByLabel("Primero", { exact: true }).fill("350");
     await shot(page, "admin-changed");
     // CU-02: folded, its section says it too.
-    await press(page, "Precios");
+    await pressSection(page, "Precios");
     await shot(page, "admin-changed-folded");
   });
 
@@ -108,7 +108,7 @@ test.describe("states", () => {
 
   // RF-PN-07: past its maximum («entre 0 y 50»), said like under the minimum.
   test("over the maximum", async ({ page }) => {
-    await press(page, "Procesos");
+    await pressSection(page, "Procesos");
     const field = page.getByLabel("Versiones anteriores que se guardan", { exact: true });
     await field.scrollIntoViewIfNeeded();
     await field.fill("80");
@@ -170,11 +170,10 @@ for (const [how, text] of [
 // RF-CF-16 ADR-0049 §4: «Datos públicos», the last section; with what is typed not valid.
 test("public data not valid", async ({ page }) => {
   await open(page, "/admin?public=empty", { ready: "Datos públicos" });
-  await press(page, "Datos públicos");
+  await pressSection(page, "Datos públicos");
   const box = page.getByLabel("Correo de Privacidad");
   await box.fill("consultas@");
   await page.getByText("Tiene que ser un correo").waitFor();
-  // Always seen from the same place, however far the section had opened when the cursor went into it.
-  await box.evaluate((input) => input.scrollIntoView({ block: "center", behavior: "instant" }));
+  await centre(box);
   await shot(page, "admin-public-data-invalid");
 });
