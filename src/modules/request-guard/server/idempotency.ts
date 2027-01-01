@@ -102,16 +102,13 @@ const retryPrint = async (c: Context, saved: string, address: string): Promise<s
   return `${address} ${await bodyPrint(c)}`;
 };
 
-// The ones this process is running.
-type Running = Set<string>;
 const idOf = ({ userId, key }: Claim): string => `${userId} ${key}`;
-
 const unanswered = (isRunning: boolean): ApiError =>
   isRunning
     ? new ApiError(409, guardCodes.idempotencyInProgress, "The first try is still running.")
     : new ApiError(409, guardCodes.idempotencyUnanswered, "The first try ended without an answer.");
 
-const replay = async (c: Context, claim: Claim, running: Running): Promise<Response> => {
+const replay = async (c: Context, claim: Claim, running: Set<string>): Promise<Response> => {
   const { db, userId, key, request } = claim;
   const saved = await db
     .selectFrom("idempotency")
@@ -173,7 +170,8 @@ export const createIdempotency = <E extends Env>({
   forgetBefore = async (c) => new Date(nowOf(c).getTime() - keptMs),
   limits = defaultIdempotencyLimits,
 }: IdempotencyOptions<E>): MiddlewareHandler<E> => {
-  const running: Running = new Set();
+  // The ones this process is doing.
+  const running = new Set<string>();
   return createMiddleware<E>(async (c, next) => {
     if (isRead(c.req.method)) return next();
     const key = keyOf(c, limits);

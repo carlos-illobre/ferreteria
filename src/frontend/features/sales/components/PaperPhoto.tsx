@@ -90,7 +90,7 @@ const Strip = ({ paper }: { paper: Paper }): JSX.Element => {
   const row = (): JSX.Element | null => {
     const page = paper.page.value;
     if (paper.photo.value === "reading")
-      return <PaperReading paper={paper} onStop={answer(() => paper.stopReading.value())} />;
+      return <PaperReading paper={paper} onStop={answer(() => paper.stopReading.value?.())} />;
     if (paper.photo.value !== "cut") return page && <Read page={page} />;
     const onKeep = paper.seen.value.length ? answer(() => keepRead(paper)) : null;
     return <Cut onRetry={answer(() => void readPhoto(paper, customers))} onKeep={onKeep} />;

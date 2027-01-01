@@ -21,8 +21,8 @@ const kept = new WeakMap<NotebookLine, Said>();
 const saidOf = (line: NotebookLine): Said => {
   const text = foldSearchText(line.written).replace(/(?<=\d)[.,](?=\d)/g, "");
   const said = kept.get(line) ?? {
-    words: text.match(/\p{L}+/gu) ?? [],
-    numbers: (text.match(/\p{N}+/gu) ?? []).join(" "),
+    words: Array.from(text.matchAll(/\p{L}+/gu), String),
+    numbers: Array.from(text.matchAll(/\p{N}+/gu), String).join(" "),
   };
   kept.set(line, said);
   return said;

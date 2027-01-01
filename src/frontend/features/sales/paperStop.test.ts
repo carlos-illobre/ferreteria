@@ -15,7 +15,7 @@ vi.mock("./mocks/api", { spy: true });
 resetEachTest();
 
 const discarded = (): unknown[] => vi.mocked(api.discardReading).mock.calls.flat();
-const stop = (paper: Paper): void => paper.stopReading.value();
+const stop = (paper: Paper): void => paper.stopReading.value?.();
 
 it("RF-GE-09: what was typed and what was read stay, and it can be saved; what comes after changes nothing", async () => {
   const paper = withTyped();

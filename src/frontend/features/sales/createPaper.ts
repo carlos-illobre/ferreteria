@@ -71,7 +71,7 @@ export interface Paper {
   turn: Signal<number>;
   asked: Signal<PageAsked | null>;
   // «Dejar de leer», while it is read: what was read stays, as a cut.
-  stopReading: Signal<() => void>;
+  stopReading: Signal<(() => void) | null>;
   // The notebook page, once photographed; and the photo itself, for «Reintentar».
   page: Signal<NotebookPage | null>;
   file: Signal<Blob | null>;
@@ -123,7 +123,7 @@ export const createPaper = (date: string): Paper => ({
   seen: signal([]),
   turn: signal(0),
   asked: signal(null),
-  stopReading: signal(() => undefined),
+  stopReading: signal(null),
   page: signal(null),
   file: signal(null),
   reading: signal(null),
