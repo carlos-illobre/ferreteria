@@ -39,12 +39,9 @@ const Shoot = (): JSX.Element => {
         title="¿Ya tenés la foto?"
         hint="Subí el archivo: se lee igual"
         fileShortcut="receive.upload"
-        onManual={receive.manual}
         // The camera above already says the 80 % (RF-GE-08): said once.
         spend={aiSpend.value === "near" ? "ok" : aiSpend.value}
-        onRead={async (file) => {
-          await receive.read(file);
-        }}
+        onFile={(file) => void receive.read(file)}
       />
     </div>
   );

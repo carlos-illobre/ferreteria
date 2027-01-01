@@ -342,14 +342,17 @@ if (process.env.E2E_AI_PACE_PORT)
     response.end();
   }).listen(Number(process.env.E2E_AI_PACE_PORT), "127.0.0.1");
 const aiStream = async function* ({ begins, piece, ends }, { key, body }) {
-  const written = piecesOf(key.includes("parecido") ? alikeNote : inventedDocuments[askedOf(body)]);
+  const document = key.includes("parecido") ? alikeNote : inventedDocuments[askedOf(body)];
+  const written = piecesOf(document);
+  // Before the first line it has the beginning; of a document without lines, nothing.
+  const given = document.lines ? 0 : -1;
   const encoder = new TextEncoder();
   const event = (value) => encoder.encode(`data: ${JSON.stringify(value)}\n\n`);
   for (const value of begins) yield event(value);
   const last = written.length - 1;
   for (const [at, one] of written.entries()) {
     if (key.includes("despacio")) await later(pauseMs);
-    while (at > 0 && key.includes("paso") && pace.allowed < at) {
+    while (key.includes("paso") && pace.allowed + given < at) {
       await later(50);
       // Something, so that nobody takes it for silent.
       yield event(piece(""));
