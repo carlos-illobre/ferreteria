@@ -1,6 +1,6 @@
 // CU-09
 // RF-PR-06: the lines are added, the payment surcharge applied and only then the total rounded up.
-import type { JSX } from "preact";
+import type { ComponentChildren, JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { StepList, StepRow } from "@modules/ui-kit/client/ui/index";
@@ -14,9 +14,24 @@ export interface WhyStepsProps {
   hasTotal: boolean;
 }
 
-const WhyStep = (props: { label: string; amount: string; class?: string | undefined }): JSX.Element => (
+const WhyStep = (props: { label: ComponentChildren; amount: string; class?: string | undefined }): JSX.Element => (
   <StepRow label={props.label} amount={props.amount} class={`${styles.step} ${props.class ?? ""}`} isPublic />
 );
+
+// RF-PR-15: how much of the sum is VAT, each rate on its own: part of it, not one more step. The eye hides it.
+const SumLabel = (): JSX.Element => {
+  const sell = useSell();
+  return (
+    <>
+      Suma de los productos
+      {sell.vatOf(sell.lines.value).map(({ rate, vat }) => (
+        <span key={rate} class={styles.vat}>
+          {`IVA ${formatPercent(rate)} incluido: ${formatMoney(vat)}`}
+        </span>
+      ))}
+    </>
+  );
+};
 
 // RF-PR-13: the total before the new prices, struck through, next to the new one.
 const TotalAmount = ({ total }: { total: number }): JSX.Element => (
@@ -36,7 +51,7 @@ export const WhySteps = ({ hasTotal }: WhyStepsProps): JSX.Element => {
       {sell.lines.value.map((line) => (
         <WhyLine key={line.productId} line={line} />
       ))}
-      <WhyStep class={styles.sum} label="Suma de los productos" amount={formatMoney(sell.subtotal.value)} />
+      <WhyStep class={styles.sum} label={<SumLabel />} amount={formatMoney(sell.subtotal.value)} />
       {payment.surcharge !== 0 && (
         <WhyStep
           label={`+ ${formatPercent(payment.surcharge)} de recargo (${payment.name})`}

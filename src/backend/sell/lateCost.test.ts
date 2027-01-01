@@ -1,6 +1,7 @@
 // RF-VE-05, RF-CC-04, RF-SC-15, RF-PR-14, ADR-0039 §2: the cost of a sale written after its day, when what came in between
 // is a list that leaves the product out or changes its VAT rate, or another order to its supplier.
 import { describe, expect, it } from "vitest";
+import { postJson } from "@backend/app/postJson";
 import { debtShop, type DebtShop } from "./debtShopFixtures";
 import { ids, line } from "./sellFixtures";
 
@@ -38,6 +39,24 @@ describe("a sale written after its day", () => {
     expect((await lineOf(shop)).unit_cost_e4).toBe(Math.round(list * 1.21 * 10_000));
     // The VAT went down: so does what is owed.
     expect(await shop.debt()).toBe(Math.round((12_000 * 1.105) / 1.21));
+  });
+
+  it("RF-PR-16: before the general rate changed in Administración, its cost has the one there was; what was sold keeps its own", async () => {
+    const shop = await debtShop();
+    await shop.buy([line(ids.wrench, { manualPrice: 12_000 })]);
+    const before = await lineOf(shop);
+    shop.app.setNow("2026-12-16T15:30:00.000Z");
+    await shop.app.request("/api/admin/params", postJson({ values: { vat: 10.5 } }));
+    expect(await lineOf(shop)).toEqual(before);
+    shop.app.setNow("2026-12-16T16:00:00.000Z");
+    await shop.app.db.updateTable("sale_line").set({ unit_cost_e4: 0 }).execute();
+    await shop.buyOffline(line(ids.wrench, { manualPrice: 12_000 }), "2026-12-16T15:10:00.000Z");
+    await shop.buyOffline(line(ids.wrench, { manualPrice: 12_000 }), "2026-12-16T15:50:00.000Z");
+    const costs = await shop.app.db.selectFrom("sale_line").select("unit_cost_e4").execute();
+    expect(costs.map(({ unit_cost_e4 }) => unit_cost_e4).sort((a, b) => b - a)).toEqual([
+      ...[1.21, 1.105].map((vat) => Math.round(list * vat * 10_000)),
+      0,
+    ]);
   });
 
   it.each([

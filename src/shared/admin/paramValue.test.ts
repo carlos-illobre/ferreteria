@@ -13,6 +13,7 @@ const versions: ParamCell = {
   min: 0,
   max: 50,
 };
+const rate: ParamCell = { id: "vat", name: "IVA", unit: "%", initial: 21, min: 0, max: 100, decimals: 2 };
 const capped: ParamCell = { id: "pay4", name: "Crédito", unit: "%", initial: 10, max: 30 };
 
 describe("readParamValue", () => {
@@ -38,6 +39,10 @@ describe("isParamValueValid", () => {
       isValid: true,
     },
     { name: "CU-02: an empty field is rejected", cell: percent, text: "", isValid: false },
+    { name: "RF-PR-16: a rate takes decimals", cell: rate, text: "10,5", isValid: true },
+    { name: "RF-PR-16: two of them", cell: rate, text: "10,55", isValid: true },
+    { name: "RF-PR-16: not three", cell: rate, text: "10,555", isValid: false },
+    { name: "RF-PR-16: a rate goes up to 100", cell: rate, text: "100,1", isValid: false },
     { name: "RF-PN-07: a value at its maximum is valid", cell: versions, text: "50", isValid: true },
     { name: "RF-PN-07: a value over its maximum is rejected", cell: versions, text: "51", isValid: false },
   ])("$name", ({ cell, text, isValid }) => {
@@ -59,6 +64,13 @@ describe("paramProblemText", () => {
       text: "80",
       said: "Tiene que ser entre 0 y 50",
     },
+    {
+      name: "RF-PR-16: with too many decimals",
+      cell: rate,
+      text: "10,555",
+      said: "Como mucho, con 2 decimales",
+    },
+    { name: "RF-PR-16: a rate over 100", cell: rate, text: "210", said: "Tiene que ser entre 0 y 100" },
     { name: "CU-02: with only a minimum", cell: pesos, text: "0", said: "Tiene que ser 1 o más" },
     { name: "CU-02: with only a maximum", cell: capped, text: "40", said: "Tiene que ser 30 o menos" },
   ])("$name", ({ cell, text, said }) => {

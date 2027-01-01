@@ -25,6 +25,7 @@ type Texts = Record<ParamId, string>;
 // Understood without having seen the screen; the section's name goes before.
 const labels: Record<string, string> = {
   pcts: "Ganancia",
+  vat: "IVA",
   round: "Redondeo",
   manualTh: "Aviso de precio manual",
   step: "Se vende de a",

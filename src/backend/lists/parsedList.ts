@@ -18,7 +18,8 @@ export interface ParsedList {
     unitsPerPack: number | null;
     listPriceE4: number;
     supplierPriceE4: number | null;
-    vatRateE2: number;
+    // RF-LP-05: null when the list does not say it: the product takes the one of Administración (RF-PR-16), never a fixed one.
+    vatRateE2: number | null;
     // The quantity discount as the list writes it (RF-LP-13).
     quantityNote: string | null;
     offerPriceE4: number | null;

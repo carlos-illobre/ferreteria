@@ -27,6 +27,7 @@ const pricesOf = async (trx: Transaction<Database>, { order, lines }: LinesToPri
   const products = await trx
     .selectFrom("product")
     .select(["id", "list_price_e4", "offer_price_e4", "offer_until_day"])
+    .select(["is_list_with_vat", "vat_rate_e2"])
     .where(
       "id",
       "in",
@@ -55,6 +56,8 @@ const lineRow = ({ toPrice, line, position }: LineFacts, product: Price | undefi
     product_id: line.productId,
     list_price_e4: product.list_price_e4 ?? 0,
     offer_price_e4: isOffer ? product.offer_price_e4 : null,
+    is_list_with_vat: product.is_list_with_vat,
+    vat_rate_e2: product.vat_rate_e2,
     quantity_milli: line.quantityMilli,
     discount_e2: line.discountE2,
     received_milli: 0,

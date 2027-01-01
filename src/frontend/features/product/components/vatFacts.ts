@@ -9,3 +9,7 @@ export const vatFacts = (product: Product): [string, string][] => [
     ? []
     : [["Desc. último pedido", formatPercent(product.lastOrderDiscount)] as [string, string]]),
 ];
+
+// Under the history: the prices are the list's own.
+export const listPriceName = ({ listIncludesVat }: Product): string =>
+  `Precio de lista ${listIncludesVat ? "con" : "sin"} IVA`;

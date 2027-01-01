@@ -36,8 +36,7 @@ const product = (row: Row, brand: string | null): Product => ({
   unitsPerPack: typeof row[3] === "number" ? row[3] : null,
   listPriceE4: toE4(Number(row[2])),
   supplierPriceE4: null,
-  // The list says no rate: hardware is at the general rate.
-  vatRateE2: 2100,
+  vatRateE2: null,
   quantityNote: quantityNote(row),
   offerPriceE4: null,
   offerUntilDay: null,

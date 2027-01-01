@@ -35,6 +35,10 @@ export const TotalWhy = ({ hasTotal }: TotalWhyProps): JSX.Element | null => {
                 pago si tiene y, al final, se redondea hacia arriba el total. Es el único redondeo.
               </p>
               <p>
+                El IVA ya está dentro del precio de cada producto, también de los puestos a mano: «IVA
+                incluido» dice cuánto es, no se suma otra vez.
+              </p>
+              <p>
                 Tocá un producto para ver cómo sale su precio: la lista del proveedor (con el descuento del
                 último pedido, si lo hubo), el porcentaje de ganancia y el IVA.
               </p>

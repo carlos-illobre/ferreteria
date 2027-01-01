@@ -43,9 +43,9 @@ export const LinePrice = ({ line }: LinePriceProps): JSX.Element => {
       </button>
       <span
         class={`${styles.cost} ${text.quieter} ${text.num}`}
-        data-tip="Costo con IVA, para verificar el cálculo"
+        data-tip="Para verificar el cálculo"
       >
-        {`Costo ${formatMoney(sell.costOf(line))}`}
+        {`Costo ${formatMoney(sell.costOf(line))} con IVA`}
       </span>
     </>
   );

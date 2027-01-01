@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { CatalogChanges } from "@shared/catalog/types";
 import type { Order } from "@shared/orders/types";
 import { postJson } from "@backend/app/postJson";
-import { erpaDraft, ids, postNew, ordersApp, postSend } from "./orderFixtures";
+import { erpaDraft, ids, orderData, postNew, ordersApp, postSend } from "./orderFixtures";
 
 describe("sending an order (POST /api/orders/send)", () => {
   it("RF-CO-01: sent today, with the day it is expected and its total without VAT and lines fixed", async () => {
@@ -28,6 +28,22 @@ describe("sending an order (POST /api/orders/send)", () => {
       [10_000, null],
       [10_000, null],
     ]);
+  });
+
+  it("RF-PR-16: an order sent keeps the VAT rate it was sent with; a draft pays the one of today", async () => {
+    const app = await ordersApp();
+    const { id } = await erpaDraft(app);
+    await postSend(app, id);
+    await postNew(app, "ERPA");
+    const draft = await erpaDraft(app);
+    await app.request("/api/admin/params", postJson({ values: { vat: 10.5 } }));
+    const ratesOf = async (orderId: string): Promise<number[] | undefined> =>
+      (await orderData(app, orderId))?.order.lines.map(({ vatRate }) => vatRate);
+    expect(await ratesOf(id)).toEqual([21, 21]);
+    expect(await ratesOf(draft.id)).toEqual([10.5, 10.5]);
+    // Sent before its rate was kept: the product's.
+    await app.db.updateTable("purchase_order_line").set({ vat_rate_e2: null, is_list_with_vat: null }).execute();
+    expect(await ratesOf(id)).toEqual([10.5, 10.5]);
   });
 
   it("RF-PR-08: its discount becomes its products' price base: the catalog version goes up", async () => {

@@ -25,11 +25,13 @@ export type ListFields = Pick<
   | "unit"
   | "status"
   | "list_sheet"
->;
+> & { is_vat_general: 0 | 1 };
 
-// How the import reads the list: whether its prices include VAT and the symbolic price (param symbolic).
+// How the import reads the list: whether its prices include VAT, the rate of the products it says none of (param vat)
+// and the symbolic price (param symbolic).
 export interface ListTerms {
   isWithVat: boolean;
+  generalVatE2: number;
   symbolicE4: number;
 }
 
@@ -42,7 +44,8 @@ export const listFields = (product: ListedProduct, terms: ListTerms, unit: Produ
   units_per_pack: product.unitsPerPack,
   list_price_e4: product.listPriceE4,
   is_list_with_vat: terms.isWithVat ? 1 : 0,
-  vat_rate_e2: product.vatRateE2,
+  vat_rate_e2: product.vatRateE2 ?? terms.generalVatE2,
+  is_vat_general: product.vatRateE2 === null ? 1 : 0,
   supplier_price_e4: product.supplierPriceE4,
   quantity_note: product.quantityNote,
   offer_price_e4: product.offerPriceE4,

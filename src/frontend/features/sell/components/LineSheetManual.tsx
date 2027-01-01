@@ -14,7 +14,7 @@ export const LineSheetManual = ({ line }: { line: SaleLine }): JSX.Element => {
   return (
     <>
       <Notice tone="info" icon="pen-line" isInline>
-        Precio a mano: <b class={text.num}>{formatMoney(line.manualPrice ?? 0)}</b>.{" "}
+        Precio a mano: <b class={text.num}>{formatMoney(line.manualPrice ?? 0)}</b>, con IVA.{" "}
         <button type="button" class={styles.link} onClick={() => sell.backToCalculated(line)}>
           Volver al calculado
         </button>

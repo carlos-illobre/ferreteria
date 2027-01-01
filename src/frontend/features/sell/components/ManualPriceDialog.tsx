@@ -42,7 +42,7 @@ const PriceForm = ({ line, onClose }: PriceFormProps): JSX.Element => {
           <MoneyInput id="manual-price" value={value} onChange={setValue} onEnter={use} />
         </Field>
         <p class={`${text.quiet} ${styles.note}`}>
-          {`${suggestionOf(suggested)}Queda recordado para este producto. Si se aleja mucho, se anota en Anomalías.`}
+          {`${suggestionOf(suggested)}Es el precio final, con el IVA incluido. Queda recordado para este producto. Si se aleja mucho, se anota en Anomalías.`}
         </p>
       </Stack>
     </Overlay>

@@ -9,9 +9,9 @@ it("RF-CF-04: every parameter of the catalogue is shown once, with its initial v
     .flatMap((block) => (block.type === "value" ? [block.cell] : block.type === "rows" ? block.cells : []));
   expect(cells.map(({ id }) => id).sort()).toEqual(Object.keys(paramCatalog).sort());
   const shown = Object.fromEntries(
-    cells.map(({ id, initial, min, max }) => [
+    cells.map(({ id, initial, min, max, decimals }) => [
       id,
-      { initial, ...(min !== undefined && { min }), ...(max !== undefined && { max }) },
+      { initial, ...(min !== undefined && { min }), ...(max !== undefined && { max }), ...(decimals && { decimals }) },
     ]),
   );
   expect(shown).toEqual(paramCatalog);

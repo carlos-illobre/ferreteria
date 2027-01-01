@@ -5,27 +5,32 @@ import { Card, CardBody, Help } from "@modules/ui-kit/client/ui/index";
 import { canDo } from "@domain/Access/canDo";
 import { ProductPricing } from "@domain/ProductDetail/ProductPricing";
 import { AddToSaleButton } from "@domain/SaleAdd/AddToSaleButton";
+import type { Product } from "@shared/sell/types";
 import { useProductRecord } from "../useProductRecord";
 import { PriceCompare } from "./PriceCompare";
 import { PriceHero } from "./PriceHero";
 import { RecordMarkup } from "./RecordMarkup";
 import { StatusPill } from "./StatusPill";
 
-const PriceHelp = ({ supplier, discount }: { supplier: string; discount: number | null }): JSX.Element => (
+const PriceHelp = ({ product }: { product: Product }): JSX.Element => (
   <Help title="El precio de venta" width={360}>
-    <p>{`El precio sale de la lista de ${supplier}:`}</p>
+    <p>{`El precio sale de la lista de ${product.supplier}:`}</p>
     <ol>
       <li>
-        {discount ? (
+        {product.lastOrderDiscount ? (
           <>
-            Precio de lista menos el <b>{formatPercent(discount)}</b> de descuento del último pedido.
+            Precio de lista menos el <b>{formatPercent(product.lastOrderDiscount)}</b> de descuento del último pedido.
           </>
         ) : (
           "Precio de lista."
         )}
       </li>
       <li>Más el porcentaje elegido.</li>
-      <li>Al final, más el IVA (21 %), porque la lista no lo trae.</li>
+      <li>
+        {product.listIncludesVat
+          ? "El IVA no se suma: ya viene incluido en la lista."
+          : `Al final, más el IVA (${formatPercent(product.vatRate)}), porque la lista no lo trae.`}
+      </li>
     </ol>
     <p>El precio por unidad no se redondea: en la venta se redondea solo el total, al final.</p>
     <p>El porcentaje que elijas queda recordado para este producto.</p>
@@ -45,7 +50,7 @@ export const PriceCard = (): JSX.Element => {
   const help = (
     <>
       <StatusPill status={status} />
-      <PriceHelp supplier={product.supplier} discount={product.lastOrderDiscount} />
+      <PriceHelp product={product} />
     </>
   );
   return (

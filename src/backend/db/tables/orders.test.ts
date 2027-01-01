@@ -26,6 +26,8 @@ const expected: ColumnKinds<OrdersTables> = {
     product_id: "text",
     list_price_e4: "integer",
     offer_price_e4: "integer null",
+    is_list_with_vat: "integer null",
+    vat_rate_e2: "integer null",
     quantity_milli: "integer",
     discount_e2: "integer null",
     received_milli: "integer",

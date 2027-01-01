@@ -29,6 +29,9 @@ export interface OrdersTables {
     // The list price and offer when it was added, fixed when the order is sent (RF-LP-16).
     list_price_e4: number;
     offer_price_e4: number | null;
+    // The VAT terms of that price, fixed with it (ADR-0065); null: a line from before they were kept.
+    is_list_with_vat: 0 | 1 | null;
+    vat_rate_e2: number | null;
     quantity_milli: number;
     // RF-CO-05: its own discount; null takes the order's.
     discount_e2: number | null;

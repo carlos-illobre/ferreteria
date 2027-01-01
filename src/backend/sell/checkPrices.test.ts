@@ -34,6 +34,14 @@ describe("checking the prices", () => {
     ]);
   });
 
+  it("RF-PR-13 RF-PR-16: the general VAT rate changed meanwhile: the line comes back with the new one", async () => {
+    const app = await seededApp();
+    await app.request("/api/admin/params", postJson({ values: { vat: 10.5 } }));
+    expect(await newPrices(app, [line(ids.wrench), line(ids.silicone)])).toEqual([
+      expect.objectContaining({ id: ids.wrench, vatRate: 10.5 }),
+    ]);
+  });
+
   it("RF-PR-13: a line with a price by hand does not change", async () => {
     const app = await seededApp();
     await raiseWrench(app);

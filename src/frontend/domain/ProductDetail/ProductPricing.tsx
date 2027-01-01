@@ -13,7 +13,9 @@ export interface ProductPricingProps extends PriceFormulaProps {
 
 const summaryOf = ({ product, markup, isGeneric }: ProductPricingProps): string => {
   const percent = isGeneric || markup === null ? "%" : `${markup} %`;
-  return `${product.lastOrderDiscount ? "Lista − desc. + " : "Lista + "}${percent} + IVA`;
+  const list = product.listIncludesVat ? "Lista con IVA" : "Lista";
+  const discount = product.lastOrderDiscount ? " − desc." : "";
+  return `${list}${discount} + ${percent}${product.listIncludesVat ? "" : " + IVA"}`;
 };
 
 // «Cómo sale el precio», open: the same formula as in Vender and Productos (RF-PR-04).

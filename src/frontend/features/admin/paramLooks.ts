@@ -16,6 +16,7 @@ export const sectionIcons: Record<string, IconName> = {
 // By the id of the block: a set's own, or its only value's.
 export const otherWords: Record<string, string> = {
   pcts: "margen markup remarcar utilidad",
+  vat: "impuesto impuestos alícuota alícuotas tasa",
   round: "redondear centavos vuelto",
   manualTh: "precio a mano descuento rebaja",
   pay: "interés intereses tarjeta cuotas posnet comisión QR billetera fiado contado",

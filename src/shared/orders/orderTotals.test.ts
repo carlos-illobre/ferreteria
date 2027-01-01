@@ -10,6 +10,8 @@ const line = (patch: Partial<OrderLine>): OrderLine => ({
   photoUrl: null,
   icon: null,
   listPrice: 100,
+  listIncludesVat: false,
+  vatRate: 21,
   offer: null,
   quantity: 2,
   discount: null,
@@ -44,5 +46,19 @@ describe("orderTotals", () => {
     const totals = orderTotals({ lines: [onOffer, ownDiscount], discount: 10 });
     expect(totals).toMatchObject({ list: 260, discounts: 66, net: 194, lines: 2 });
     expect(totals.withVat).toBeCloseTo(234.74);
+  });
+
+  it("RF-PR-15: each product pays its own rate", () => {
+    const totals = orderTotals({ lines: [line({}), line({ vatRate: 10.5 })], discount: 0 });
+    expect(totals).toMatchObject({ net: 400 });
+    expect(totals.withVat).toBeCloseTo(463, 9);
+  });
+
+  it("RF-PR-15: a list that includes VAT: it is taken out of «sin IVA», and not added twice", () => {
+    const totals = orderTotals({ lines: [line({ listPrice: 121, listIncludesVat: true })], discount: 10 });
+    expect(totals.list).toBeCloseTo(200, 9);
+    expect(totals.discounts).toBeCloseTo(20, 9);
+    expect(totals.net).toBeCloseTo(180, 9);
+    expect(totals.withVat).toBeCloseTo(217.8, 9);
   });
 });

@@ -37,7 +37,7 @@ const PhoneLineText = ({ line }: { line: SaleLine }): JSX.Element => {
         </span>
         {howOf(line, price)}
       </span>
-      <span class={`${text.quieter} ${text.num}`}>{`Costo ${formatMoney(sell.costOf(line))}`}</span>
+      <span class={`${text.quieter} ${text.num}`}>{`Costo ${formatMoney(sell.costOf(line))} con IVA`}</span>
       {sell.deviationOf(line) !== 0 && (
         <span class={text.quieter}>
           <DeviationPill line={line} />
