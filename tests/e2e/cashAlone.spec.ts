@@ -6,9 +6,9 @@ import { phoneContext } from "./phoneContext";
 import { e2ePhoneToken } from "./e2eSession";
 import { signedIn } from "./signedIn";
 
-// As Vender sends it, at a price by hand, so no product keeps a markup other tests need to be missing.
+// As Vender sends it, at a price by hand, so no product keeps a markup other tests need to be missing; of the cable, whose stock none looks at.
 const sell = async (page: Page): Promise<void> => {
-  const line = { productId: "00000000-0000-7000-8000-000000000101", quantity: 1, markup: null };
+  const line = { productId: "00000000-0000-7000-8000-000000000107", quantity: 1, markup: null };
   const response = await page.request.post("/api/sell/charge", {
     data: {
       lines: [{ ...line, manualPrice: 8000, unitPrice: 8000, supplierDiscount: null }],

@@ -28,7 +28,7 @@ test("RF-VE-08: anular una venta del día con su motivo", async ({ page }) => {
 // Of a day no sale opened: today's may be, by another test's.
 const ownDay = "2026-12-12";
 const noteSale = async (page: Page): Promise<void> => {
-  const line = { productId: "00000000-0000-7000-8000-000000000101", quantity: 1, price: 1000 };
+  const line = { productId: "00000000-0000-7000-8000-000000000107", quantity: 1, price: 1000 };
   const sale = { lines: [line], paymentMethod: "cash", invoiceType: "B", customerId: null };
   const response = await page.request.post("/api/sales/paper", {
     data: { day: ownDay, sales: [sale], reading: null },
