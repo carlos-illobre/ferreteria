@@ -37,8 +37,10 @@
   .qty > span:empty {
     display: none;
   }
-  html[data-text="large"] .lines th:nth-child(2) {
-    width: 168px;
+  @media (min-width: 900px) {
+    html[data-text="large"] .lines th:nth-child(2) {
+      width: 168px;
+    }
   }
   @container tight (max-width: 54em) {
     .lines th:nth-child(4) {

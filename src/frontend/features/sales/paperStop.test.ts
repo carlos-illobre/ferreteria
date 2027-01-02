@@ -85,3 +85,11 @@ it("RF-GE-10: what waits says what for: with no AI chosen nothing is read", () =
   expect(waitForPage()).toBe("Esperá a que se guarde la foto.");
   aiSpend.value = "ok";
 });
+
+it("RF-GE-10: a late one that kept no reading leaves nothing to discard", async () => {
+  const paper = createPaper("2026-12-09");
+  const reading = reads(paper);
+  stop(paper);
+  await reading.ends({ readingId: null });
+  expect([paper.reading.value, discarded()]).toEqual([null, []]);
+});
