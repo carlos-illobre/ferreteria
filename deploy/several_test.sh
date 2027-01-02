@@ -27,7 +27,7 @@ clone() {
   mv "$(deploy_copy)" "$copy"
   rm -f "$copy/app-setup.sh"
   for file in "$copy"/*.sh; do
-    sed -i -e "s#=/home/#=$FAKE/home/#; s#=/usr/local/lib/#=$FAKE/lib/#; s#=/run/#=$FAKE/run/#; s#=/etc/#=$FAKE/etc/#; s#=/var/lib\$#=$FAKE/disks#; s#=/usr/share/#=$FAKE/keys/#" \
+    sed -i -e "s#=/home/#=$FAKE/home/#; s#=/usr/local/lib/#=$FAKE/lib/#; s#=/run/#=$FAKE/run/#; s#=/etc/#=$FAKE/etc/#; s#=/var/lib\$#=$FAKE/disks#; s#=/usr/share/#=$FAKE/keys/#; s#^WEB_PROXY=.*#WEB_PROXY=/bin/sh#" \
       -e "s#== /etc/caddy#== $FAKE/etc/caddy#; s#\[\[ \$EUID -eq 0 \]\]#true#; s#/run/user/#$FAKE/user/#; s#=\\\\(/run/#=\\\\($FAKE/run/#" "$file"
   done
   # shellcheck disable=SC2016 # expanded by the fake
@@ -99,12 +99,13 @@ case $1 in
 esac
 E
   fake curl quiet <<'E'
-app=""
+app="" head=""
 while [[ $# -gt 1 ]]; do
   [[ $1 != --unix-socket ]] || { app=$(basename "$(dirname "$2")") && app=${app%-web}; }
+  [[ $1 != -D ]] || head=yes
   shift
 done
-[[ -n $app ]] || { printf '%s: x\n' $FAKE_HEADERS; exit 0; }
+[[ -n $app && -z $head ]] || { printf '%s: x\n' $FAKE_HEADERS; exit 0; }
 commit=$(cat "$FAKE/run/$app" 2>/dev/null)
 [[ -n $commit ]] && printf '{"%s":"%s"}' "$FIELD" "$commit"
 E
@@ -142,8 +143,8 @@ said() { grep -c -- "$1" "$FAKE/said" || true; }
 
 # Everything of an installation, file by file, and the version that runs.
 state() {
-  find "$FAKE/home/$1" "$FAKE/lib/$1-deploy" "$FAKE/etc/caddy/$1.caddy" "$FAKE/users/$1" "$FAKE/groups/$1-web" \
-    "$FAKE/run/$1" "$FAKE/etc/tmpfiles.d/$1-web.conf" -type f -exec sha256sum {} + | sort -k2
+  { find "$FAKE/home/$1" "$FAKE/lib/$1-deploy" "$FAKE/etc/caddy/$1.caddy" "$FAKE/users/$1" "$FAKE/groups/$1-web" \
+    "$FAKE/run/$1" "$FAKE/etc/tmpfiles.d/$1-web.conf" "$FAKE/etc/systemd/system/$1-web.socket" -type f -exec sha256sum {} + 2>/dev/null || true; } | sort -k2
 }
 # The commands since the calls were emptied that name test's installation or run as its user, and not production's.
 of_test() { sed "s/$APP_NAME-produccion//g" "$FAKE/calls" | grep -cE "(^\[$APP_NAME\]|$APP_NAME([ .]|-web|-deploy|\$))" || true; }
@@ -348,6 +349,97 @@ test_changing_the_address() {
   check "refused: the same twice, a mode without an address, a mode that is none" \
     "$(installer "$PROD" "${same[@]}" --domain nueva.test --domain-viejo nueva.test) $(installer "$PROD" "${same[@]}" --domain nueva.test --viejo redirige) $(installer "$PROD" "${same[@]}" --domain nueva.test --viejo x)" "1 1 1"
   untouched "changing the address"
+}
+
+# The installation without Caddy: test's, on a machine that has none and whose web server runs as www-data.
+without_caddy() {
+  machine
+  rm "$FAKE/bin/caddy" "$FAKE/etc/caddy/Caddyfile"
+  echo 33 >"$FAKE/users/www-data"
+  # Only what the fakes and these tools give: the machine running the tests may have a Caddy.
+  local tool
+  mkdir "$FAKE/tools"
+  for tool in bash awk basename cat cp cut date df diff dirname env find flock grep head ls mkdir mktemp mv python3 readlink realpath rm rmdir sed seq sh sha256sum sort stat tail test touch tr uname wc chmod tee; do
+    ln -s "$(PATH=/usr/bin:/bin type -P "$tool")" "$FAKE/tools/$tool"
+  done
+  PATH=$FAKE/bin:$FAKE/tools
+  # nginx is there.
+  printf 'LISTEN 0 511 *:80\n' >"$FAKE/web"
+  # shellcheck disable=SC2016 # expanded by the fake
+  fake ss quiet <<<'case $* in *":80 "*) cat "$FAKE/web" ;; *) cat "$FAKE/listening" 2>/dev/null || true ;; esac'
+}
+
+test_without_caddy_the_web_server_opens_the_socket() {
+  without_caddy
+  local own=(--domain pruebas.test --ambiente pruebas) quadlet
+  check "ADR-0068 §7: with another web server on 80, and Caddy not left out, it stops as always" \
+    "$(installer "$TEST" "${own[@]}") $(said 'otro programa usa') $(ls "$FAKE/home")" "1 1 "
+  check "left out, it installs the app and no Caddy" \
+    "$(installer "$TEST" "${own[@]}" --sin-caddy www-data) $(grep -cE '(systemctl|apt-get) .*caddy' "$FAKE/calls" || true) $(cat "$FAKE/run/$APP_NAME") $(cat "$FAKE/lib/$APP_NAME-deploy/web-server")" \
+    "0 0 $NEW www-data pruebas.test"
+  check "  the web server's user opens the socket, and it says what is left to do" \
+    "$(grep -c "usermod -aG $APP_NAME-web www-data" "$FAKE/calls") $(said "pasar todo a http://unix:$FAKE/run/$APP_NAME-web/http.sock;") $(said 'Listo: https')" "1 1 0"
+  quadlet=$FAKE/home/$APP_NAME/.config/containers/systemd/$APP_NAME.container
+  check "ADR-0068 §5: only its address opens the app; no port is published" \
+    "$(grep -c '^Environment=SITE_HOSTS=pruebas.test$' "$quadlet") $(grep -c PublishPort "$quadlet" || true) $(find "$FAKE/etc/systemd/system" -name '*-web.*' | wc -l)" "1 0 0"
+  check "the installer again keeps it, without saying it" \
+    "$(installer "$TEST" "${own[@]}") $(cat "$FAKE/lib/$APP_NAME-deploy/web-server")" "0 www-data pruebas.test"
+  check "another address without saying so stops here too" \
+    "$(installer "$TEST" --domain otra.test --ambiente pruebas) $(said -- '--domain-viejo pruebas.test')" "1 1"
+  check "  with the one before, both open the app" \
+    "$(installer "$TEST" --domain otra.test --domain-viejo pruebas.test --ambiente pruebas) $(grep -c '^Environment=SITE_HOSTS=otra.test,pruebas.test$' "$quadlet")" "0 1"
+  check "  the page of the old one is the web server's: it says so and stops" \
+    "$(installer "$TEST" --domain otra.test --viejo redirige --ambiente pruebas) $(said 'la pone tu servidor web')" "1 1"
+  check "both are taken on this machine" \
+    "$(for domain in otra pruebas; do installer "$PROD" --domain "$domain.test" --ambiente produccion --commit "$OLD" --sin-caddy www-data; done | tr '\n' ' ')$(said 'otra instalación')" "1 1 1"
+}
+
+test_without_caddy_by_a_local_port() {
+  without_caddy
+  local name=$APP_NAME-produccion test=(--domain pruebas.test --ambiente pruebas) units=$FAKE/etc/systemd/system
+  local prod=(--domain produccion.test --ambiente produccion --commit "$OLD")
+  check "a port: passed on to the socket, and only on this machine" \
+    "$(installer "$TEST" "${test[@]}" --sin-caddy 8081) $(grep '^Listen' "$units/$APP_NAME-web.socket") $(grep -cE "^ExecStart=.*/systemd-socket-proxyd .* $FAKE/run/$APP_NAME-web/http.sock$|^User=$APP_NAME$|^Requires=$APP_NAME-web.socket$" "$units/$APP_NAME-web.service")" \
+    "0 ListenStream=127.0.0.1:8081 3"
+  check "  it starts with the machine, no template is left to fill, and it warns who may open it" \
+    "$(grep -c "systemctl enable --quiet $APP_NAME-web.socket" "$FAKE/calls") $(grep -c '@[A-Z]*@' "$units/$APP_NAME-web.socket" "$units/$APP_NAME-web.service" | grep -vc ':0') $(said 'cualquier programa de esta máquina')" "1 0 1"
+  check "its own port again is no clash" "$(echo LISTEN >"$FAKE/listening"; installer "$TEST" "${test[@]}")" 0
+  check "RNF-34: another installation does not take it, nor one some program uses" \
+    "$(installer "$PROD" "${prod[@]}" --sin-caddy 8081) $(said 'ya es de otra instalación') $(installer "$PROD" "${prod[@]}" --sin-caddy 8082) $(said 'ya lo usa otro programa') $(ls "$FAKE/home")" "1 1 1 1 $APP_NAME"
+  rm "$FAKE/listening"
+  state "$APP_NAME" >"$FAKE/before"
+  : >"$FAKE/calls"
+  check "each with its own" "$(installer "$PROD" "${prod[@]}" --sin-caddy 8082) $(cat "$FAKE/run/$name")" "0 $OLD"
+  check "  another version, and back" \
+    "$(order "$PROD/switch.sh" --instalacion "$name" "$NEW") $(cat "$FAKE/run/$name") $(rm "$FAKE/home/$name/.local/state/$name-deploy/last-switch"; order "$PROD/switch.sh" --instalacion "$name" "$OLD") $(cat "$FAKE/run/$name")" "0 $NEW 0 $OLD"
+  check "  and out, with its port" \
+    "$(order "$PROD/uninstall.sh" --instalacion "$name" --borrar-datos) $(find "$FAKE"/{home,lib,users,groups,disks,etc} -name "*$name*" | wc -l) $(grep -c "disable --quiet --now $name-web.socket" "$FAKE/calls")" "0 0 1"
+  untouched "all of it"
+  check "from a port to the socket: the port goes" \
+    "$(installer "$TEST" "${test[@]}" --sin-caddy www-data) $(find "$units" -name '*-web.*' | wc -l) $(cat "$FAKE/lib/$APP_NAME-deploy/web-server")" "0 0 www-data pruebas.test"
+}
+
+test_leaving_caddy_and_coming_back() {
+  both
+  echo 33 >"$FAKE/users/www-data"
+  local name=$APP_NAME-produccion same=(--domain produccion.test --ambiente produccion)
+  : >"$FAKE/calls"
+  check "ADR-0068 §7: production leaves Caddy: its site goes, and Caddy no longer opens its socket" \
+    "$(installer "$PROD" "${same[@]}" --sin-caddy www-data) $(find "$FAKE/etc/caddy" -name "$name*" | wc -l) $(grep -c "$name" "$FAKE/etc/caddy/Caddyfile" || true) $(grep -c "gpasswd -d caddy $name-web" "$FAKE/calls")" "0 0 0 1"
+  untouched "leaving Caddy"
+  check "  and comes back" \
+    "$(installer "$PROD" "${same[@]}" --sin-caddy no) $(grep -c "$name.caddy" "$FAKE/etc/caddy/Caddyfile") $([[ -e $FAKE/lib/$name-deploy/web-server ]] && echo kept) $(said 'Listo: https://produccion.test')" "0 1  1"
+  untouched "coming back"
+}
+
+test_what_sin_caddy_refuses() {
+  without_caddy
+  local own=(--domain pruebas.test --ambiente pruebas) how
+  for how in nadie 80 99999 08081 "www-data;x" ../x; do
+    check "--sin-caddy $how stops before anything" "$(installer "$TEST" "${own[@]}" --sin-caddy "$how") $(said 'No cambió nada') $(ls "$FAKE/home")" "1 1 "
+  done
+  check "a version from before the app sent its headers is not left open" \
+    "$(FAKE_HEADERS=x-other installer "$TEST" "${own[@]}" --sin-caddy www-data) $(said 'Poné una más nueva') $([[ -e $FAKE/lib/$APP_NAME-deploy/web-server ]] && echo noted)" "1 1 "
 }
 
 run_tests several_test.sh

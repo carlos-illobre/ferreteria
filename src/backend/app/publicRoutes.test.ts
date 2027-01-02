@@ -55,7 +55,10 @@ describe("the routes without a session", () => {
       vi.stubEnv("BACKUP_ENVIRONMENT", environment);
       const { request } = await testApp();
       const response = await request("/api/login/installation", { headers: { Cookie: "" } });
-      expect([response.status, response.headers.get("Cache-Control")]).toEqual([200, "private, no-store"]);
+      expect([response.status, response.headers.get("Cache-Control")]).toEqual([
+        200,
+        "private, no-store, no-transform",
+      ]);
       expect(await response.text()).toBe(JSON.stringify({ installation }));
     },
   );

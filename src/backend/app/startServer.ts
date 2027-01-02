@@ -3,7 +3,7 @@
 // nor the deploy's health check). A failed migration stops the start, so the deploy goes back to the previous version. Closing writes the metrics and
 // records the orderly stop first (ADR-0024 §3). A start task that fails, before or after listening, also goes to
 // Anomalías (RF-AN-05). It serves on the Unix socket of LISTEN_SOCKET, the one only the
-// shared Caddy can open (ADR-0043 §3), or else over TCP (development, tests); each request carries which.
+// machine's web server can open (ADR-0043 §3), or else over TCP (development, tests, a container with a port); each request carries which.
 import { chmodSync, lstatSync, mkdirSync, rmSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { dirname, join } from "node:path";
@@ -33,11 +33,17 @@ export interface RunningServer {
   close: () => Promise<void>;
 }
 
-// The peer of each request (ADR-0043 §3): on the socket, the proxy; over TCP, that connection's address.
+// ADR-0068 §6: how long a connection nobody uses stays open. Longer than the web servers in front keep theirs (Caddy, 2 minutes;
+// nginx and most load balancers, 1): closed first here, a request just sent on it would be lost (a 502). Node's own times stay for a
+// request that never ends: a minute for its headers (16 KB at most) and five for all of it.
+const keepAliveMs = 130_000;
+
+// The peer of each request (ADR-0043 §3): on the socket, the web server; over TCP, that connection's address.
 const fetchOf =
-  (app: Hono<AppEnv>, socket: string | undefined) =>
+  (app: Hono<AppEnv>, { socket, isTrustedProxy }: ServerConfig) =>
   (request: Request, { incoming }: HttpBindings | Http2Bindings): Response | Promise<Response> =>
     app.fetch(request, {
+      ...(isTrustedProxy && { isTrustedProxy }),
       peer: socket === undefined ? { via: "tcp", address: incoming.socket.remoteAddress } : { via: "socket" },
     });
 
@@ -110,11 +116,15 @@ export const startServer = async (
     clock,
     version: config.version,
     staticDir: config.staticDir,
+    hosts: config.hosts ?? [],
     filesDir,
     modules,
     metrics,
   });
-  const server = createAdaptorServer({ fetch: fetchOf(app, config.socket) });
+  const server = createAdaptorServer({
+    fetch: fetchOf(app, config),
+    serverOptions: { keepAliveTimeout: keepAliveMs },
+  });
   const port = await listen(server, config);
   console.log(`Ferrebress: ${config.socket ?? `http://${config.host}:${String(port)}`}`);
   void runAfterListen(afterListen, start);

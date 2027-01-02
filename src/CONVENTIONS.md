@@ -303,7 +303,8 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   tests of the install, `install-caddy.sh`, `ntfy-listen.sh`, `switch.sh`, `signature.sh` and `backup-restore.sh`, each also run for
   another app, `deploy/test-kit.sh`); `tools/ci/` (what a range of commits changed, for the workflows; the audit
   of dependencies installed from an address) too, tested with `node --test`; on the shared machine they only add
-  (a Caddy site imported, firewall rules inserted), never replace nor touch other users, containers or services,
+  (a Caddy site imported, firewall rules inserted; with `--sin-caddy` no Caddy at all: nothing in the app may count on the web
+  server in front, ADR-0068), never replace nor touch other users, containers or services,
   and root never writes inside the app user's home itself (`as_app`, `write_as_app`; `deploy/README.md`).
 
 ### Database

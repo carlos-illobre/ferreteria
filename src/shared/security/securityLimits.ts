@@ -41,15 +41,15 @@ export const securityLimits = {
   // Minutes to come back from Google when signing in (the state cookie).
   googleReturnMinutes: 10,
 
-  // ADR-0043 §5: bytes of an ordinary request (Caddy cuts the same before: deploy/site.caddy).
+  // ADR-0043 §5: bytes of an ordinary request.
   requestBytes: 100 * kib,
   // ADR-0028 §6, S5 SRV-5: letters of an Idempotency-Key (the screens send UUIDs, 36) and answers kept per account
   // for 24 h (past them the oldest goes), so no account fills the disk with keys.
   idempotencyKeyLength: 64,
   idempotencyKeysPerUser: 2000,
-  // ADR-0026, ADR-0043 §5: bytes of a photo, already shrunk to WebP (also in deploy/site.caddy).
+  // ADR-0026, ADR-0043 §5: bytes of a photo, already shrunk to WebP.
   photoBytes: 5 * mib,
-  // ADR-0025, ADR-0043 §5: bytes of a sheet, .xlsx, .xls or .csv (also in deploy/site.caddy).
+  // ADR-0025, ADR-0043 §5: bytes of a sheet, .xlsx, .xls or .csv.
   sheetBytes: 20 * mib,
   // RNF-30: bytes an .xlsx may unpack to, against a zip bomb.
   sheetUnzippedBytes: 50 * mib,
@@ -84,8 +84,7 @@ export const securityLimits = {
   // RF-LP-02, RF-LP-17: rows of each sheet that the anonymized sample in the public issue keeps.
   publicSampleRows: 50,
 
-  // RF-PN-13, RF-PN-19: bytes of a process diagram (.bpmn), as it arrives and as it is stored (also in
-  // deploy/site.caddy).
+  // RF-PN-13, RF-PN-19: bytes of a process diagram (.bpmn), as it arrives and as it is stored.
   diagramBytes: 512 * kib,
   // RF-PN-13: elements of a process diagram (nodes, flows, participant, lanes, annotations and their links).
   diagramElements: 1000,

@@ -5,7 +5,7 @@
 import { cp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer, request, type IncomingMessage, type ServerResponse } from "node:http";
 import { extname, join } from "node:path";
-import { frameHeaders } from "../../tools/vite/frameHeaders.ts";
+import { siteHeaders } from "../../src/shared/security/siteHeaders.ts";
 import { buildList } from "../../tools/vite/serviceWorker.ts";
 import { e2ePort } from "./e2eSession";
 import { tempFolder } from "../../tools/tempFolder.ts";
@@ -112,7 +112,7 @@ const headersOf = (file: string): Record<string, string> => ({
 const sendFile = async (to: ServerResponse, file: string): Promise<void> => {
   const body = await readFile(file).catch(() => null);
   if (!body) return void to.writeHead(404).end();
-  to.writeHead(200, { ...frameHeaders, ...headersOf(file) }).end(body);
+  to.writeHead(200, { ...siteHeaders, ...headersOf(file) }).end(body);
 };
 
 const sendBroken = (to: ServerResponse, file: string): void => {

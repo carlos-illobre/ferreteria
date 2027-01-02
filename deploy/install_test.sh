@@ -696,7 +696,7 @@ test_a_version_that_runs_is_changed_only_by_switch() {
 test_the_preflight_checks_the_clone_and_the_installation_first() {
   check "S7 DEP-1, DEP-6: the preflight checks the options, the clone and the installation before anything" \
     "$(bash -c 'source "$1/install-common.sh"; declare -f preflight' _ "$DIR" | grep -oE '^ +(check_[a-z_]+|choose_[a-z_]+)' | tr -d ' ' | tr '\n' ' ')" \
-    "check_app_conf check_clone choose_old_address check_existing check_domain check_first_commit check_caddy check_room "
+    "check_app_conf check_clone choose_old_address choose_web_server check_existing check_domain check_first_commit check_web_server check_room "
 }
 
 # check_clone with root's folders of the installations in $FAKE/lib: its exit status.

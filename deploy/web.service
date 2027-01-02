@@ -1,0 +1,19 @@
+# Passes what arrives on <APP_NAME>-web.socket on to the app's own socket (ADR-0068 §7), generic: systemd's own proxy, started by
+# the first connection. As the app's user, who owns that socket, and with nothing else: no network of its own, no home, no writing.
+[Unit]
+Description=@APP@: del puerto local al socket
+Requires=@APP@-web.socket
+After=@APP@-web.socket
+
+[Service]
+Type=notify
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd --connections-max=1024 @SOCKET@
+User=@APP@
+PrivateNetwork=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=64M

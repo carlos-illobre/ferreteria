@@ -34,6 +34,8 @@ export interface DriveClient {
   // on a new server nothing else says which is its own (§3.5, §12).
   foldersNamed(name: string): Promise<string[]>;
   foldersWith(fileName: string): Promise<string[]>;
+  // The files with that name in that folder, not in the trash, asked for one by one: a list may not show one yet.
+  filesNamed(name: string, folderId: string): Promise<string[]>;
   // Every file in the folder that is not in the trash.
   list(folderId: string): Promise<DriveFile[]>;
   file(fileId: string): Promise<DriveFile>;
@@ -82,6 +84,9 @@ const foldersNamed = async (s: DriveSender, name: string): Promise<string[]> =>
 const foldersWith = async (s: DriveSender, fileName: string): Promise<string[]> =>
   (await found(s, fileName, "")).flatMap(({ parents }) => parents);
 
+const filesNamed = async (s: DriveSender, name: string, folderId: string): Promise<string[]> =>
+  (await found(s, name, "")).flatMap(({ id, parents }) => (parents.includes(folderId) ? [id] : []));
+
 // Drive may answer a list in several pages.
 const list = async (s: DriveSender, folderId: string, pageToken?: string): Promise<DriveFile[]> => {
   const q = `'${validDriveId(folderId)}' in parents and trashed = false`;
@@ -127,6 +132,7 @@ export const driveClient = (deps: DriveDeps & { token: string }): DriveClient =>
     hasFolder: (folderId) => hasFolder(s, folderId),
     foldersNamed: (name) => foldersNamed(s, name),
     foldersWith: (fileName) => foldersWith(s, fileName),
+    filesNamed: (name, folderId) => filesNamed(s, name, folderId),
     list: (folderId) => list(s, folderId),
     file: (fileId) => file(s, fileId),
     isThere: (fileId, folderId) => isThere(s, fileId, folderId),

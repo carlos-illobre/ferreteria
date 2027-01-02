@@ -1,12 +1,11 @@
 // The end-to-end tests' server (ADR-0046, plan B8): the real backend, built frontend included, on a new database
 // with the invented data of db/seed, a fixed clock and one session of the first invented user, so the browser
 // enters with its cookie. Nothing of this reaches the server's code: no test routes.
-import { createServer as createHttpServer, Server } from "node:http";
+import { createServer as createHttpServer } from "node:http";
 import { join } from "node:path";
 import process from "node:process";
 import { setTimeout as later } from "node:timers/promises";
 import { createServer } from "vite";
-import { frameHeaders } from "../../tools/vite/frameHeaders.ts";
 import { tempFolder } from "../../tools/tempFolder.ts";
 
 const { E2E_NOW, E2E_TOKEN, E2E_PHONE_TOKEN, E2E_BARE_PHONE_TOKEN, E2E_PORT } = process.env;
@@ -60,14 +59,6 @@ machineUptime.seconds = () => 1_000_000;
 
 // Playwright stops it with SIGTERM (gracefulShutdown), and a person with Ctrl + C: its folder goes with it.
 for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"]) process.once(signal, () => process.exit());
-// ADR-0043 §3: every answer carries what Caddy adds in production (deploy/site.caddy), or what the browser blocks there
-// (its Content-Security-Policy) would pass here.
-const { emit } = Server.prototype;
-Server.prototype.emit = function (name, ...args) {
-  if (name === "request")
-    for (const [header, value] of Object.entries(frameHeaders)) args[1].setHeader(header, value);
-  return emit.call(this, name, ...args);
-};
 
 const dbFile = join(tempFolder(), "ferrebress.db");
 const { seedFile } = await load("/src/backend/db/seed/seedFile.ts");

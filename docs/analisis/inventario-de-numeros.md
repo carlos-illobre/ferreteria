@@ -134,10 +134,10 @@ código que la lee.
 
 | Número | Dónde | Hoy | Por qué es de seguridad | Estado |
 |---|---|---|---|---|
-| Tamaño máximo de un pedido común (ADR-0043 §5) | `src/shared/security/securityLimits.ts` (`requestBytes`), que `src/backend/app/requestGuard.ts` pasa como `standardBytes` a `src/modules/request-guard/server/bodyLimit.ts` | 100 KB | Frena pedidos que llenan memoria o disco | En el archivo. Caddy corta lo mismo antes (`deploy/site.caddy:47`, §5): cambiarlo es cambiar los dos |
+| Tamaño máximo de un pedido común (ADR-0043 §5) | `src/shared/security/securityLimits.ts` (`requestBytes`), que `src/backend/app/requestGuard.ts` pasa como `standardBytes` a `src/modules/request-guard/server/bodyLimit.ts` | 100 KB | Frena pedidos que llenan memoria o disco | En el archivo |
 | Clave de idempotencia: largo y respuestas guardadas por cuenta (ADR-0028 §6, S5 SRV-5) | `src/shared/security/securityLimits.ts` (`idempotencyKeyLength`, `idempotencyKeysPerUser`), que `src/backend/app/requestGuard.ts` pasa a `src/modules/request-guard/server/idempotency.ts` | 64 letras; 2000 por cuenta durante 24 h | Frena una cuenta que llena el disco con claves; pasando el tope se va la más vieja, nunca un «Reintentar» reciente | En el archivo |
-| Tamaño máximo de una foto (ya achicada a WebP) | `securityLimits.ts` (`photoBytes`), que lee `src/backend/app/fileKinds.ts` | 5 MB | Ídem | Ídem (`site.caddy:41`) |
-| Tamaño máximo de una planilla (.xlsx, .xls, .csv) | `securityLimits.ts` (`sheetBytes`), que lee `fileKinds.ts` | 20 MB | Ídem | Ídem (`site.caddy:44`) |
+| Tamaño máximo de una foto (ya achicada a WebP) | `securityLimits.ts` (`photoBytes`), que lee `src/backend/app/fileKinds.ts` | 5 MB | Ídem | En el archivo |
+| Tamaño máximo de una planilla (.xlsx, .xls, .csv) | `securityLimits.ts` (`sheetBytes`), que lee `fileKinds.ts` | 20 MB | Ídem | En el archivo |
 | Lo máximo que puede desarmarse una planilla .xlsx (RNF-30) | `securityLimits.ts` (`sheetUnzippedBytes`), que lee `src/backend/app/sheetLimits.ts` | 50 MB | Frena una bomba zip | En el archivo |
 | Veces el tamaño del archivo que puede desarmarse | `securityLimits.ts` (`sheetUnzippedRatio`), que lee `sheetLimits.ts` | 100 | Ídem | En el archivo |
 | Memoria del lector de planillas | `securityLimits.ts` (`sheetReaderMb`), que lee `sheetLimits.ts` | 256 MB | No deja sin memoria al contenedor (768 MB, §5) | En el archivo |
@@ -209,7 +209,7 @@ No se duplican: cada una los declara. Los de seguridad, en `securityLimits.ts`.
 | Horario del local | Lo crea C6 |
 | Tiempo máximo de la prueba de un secreto | Lo crea T1: `src/shared/secrets/secretSettings.ts` (`secretTestSeconds`), 10 s, entre 2 y 30; su campo es de «Todo número se configura en Administración» |
 | Diagramas: versiones anteriores que se guardan (RF-PN-13) | Negocio: `paramCatalog.ts` (`diagramVersions`, 20, mínimo 0; el módulo lo recorta a 50 al leerlo); su campo en «Parámetros», grupo «Procesos», lo pone D10 |
-| Diagramas: tamaño, elementos, lugar total y cantidad (RF-PN-13) | De seguridad: `securityLimits.ts` (`diagramBytes` 512 KiB, también en `site.caddy`; `diagramElements` 1000; `diagramsTotalBytes` 25 MiB, S6 DEP-5; `diagramsMax` 500, S6 SRV-2), que lee `src/shared/processes/processLimits.ts` y pasa al módulo |
+| Diagramas: tamaño, elementos, lugar total y cantidad (RF-PN-13) | De seguridad: `securityLimits.ts` (`diagramBytes` 512 KiB; `diagramElements` 1000; `diagramsTotalBytes` 25 MiB, S6 DEP-5; `diagramsMax` 500, S6 SRV-2), que lee `src/shared/processes/processLimits.ts` y pasa al módulo |
 | Diagramas: lo que el lector y el dibujo acotan (S6 SRV-1, SRV-3, SRV-4, UI-1, UI-6) | Del módulo, fijos: 50 carriles (`checkModel.ts`, `laneMax`); etiquetas de 16 KB y 50 espacios de nombres (`sourceText.ts`); coordenadas y medidas de ±1.000.000 (`hasValidParts.ts`); 40 renglones y 10 letras por renglón como mínimo en una anotación (`annotationParts.ts`); PNG de 4096 px de lado y 16 millones de píxeles (`diagramImage.ts`) |
 | Años que se guarda la actividad y cada cuántos días se revisa la cadena (RF-AU-15, RF-AU-16) | Los prevé la auditoría (ADR-0050), todavía sin código; siguen en Administración con `audit.manage` y confirmación; su mínimo y su máximo van al archivo (F1) |
 | Topes de los reportes de errores de pantalla (RF-AN-07, ADR-0052 §5) | De seguridad: al archivo, con X7 |
@@ -258,8 +258,8 @@ Administración ni a `securityLimits.ts`. Cambian volviendo a correr el instalad
 | Espera de la versión nueva al cambiar, entre despliegues y copias de la base que se guardan | `deploy/switch.sh:53-56`, :33, :34 | 60 × 2 s, 60 s, 5 |
 | Espera de otro despliegue en curso, de la salud y de la base | `switch.sh:181`, :45, :71 (`deploy/data-copy.sh:34`) | 900 s, 5 s, 30 s |
 | Escucha del aviso de despliegue: línea máxima, corte sin datos, reinicio, memoria y tareas | `deploy/ntfy-listen.sh:18`, :68; `deploy/listen.service:12-17` | 4096 bytes, 120 s, 10 s, 32 MB, 16 |
-| Tamaños máximos en Caddy (los mismos del servidor, §2) | `deploy/site.caddy:41-47` | 5 MiB, 20 MiB, 100 KiB |
-| HSTS | `site.caddy:7` | 1 año |
+| HSTS | `src/backend/app/siteAnswer.ts` | 1 año |
+| Conexión sin uso con el servidor web (ADR-0068 §6) | `src/backend/app/startServer.ts` | 130 s |
 | Salud de la imagen fuera de Podman | `deploy/Dockerfile:59` | 30 s, 3 s, 20 s, 3 intentos |
 
 ## Cómo los muestra Administración

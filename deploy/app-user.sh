@@ -32,9 +32,9 @@ installation_names() {
   # Root's (755, files read-only for the user), outside the user's home: switch.sh, signature.sh, ntfy-listen.sh,
   # app.conf, app-user.sh, the environment file and where the Caddy site went.
   DEPLOY_HOME=/usr/local/lib/$APP_NAME-deploy
-  # How the shared Caddy reaches the app (deploy/README.md, «Cómo se conecta Caddy con cada aplicación: socket»;
+  # How the web server reaches the app (deploy/README.md, «Cómo se conecta Caddy con cada aplicación: socket»;
   # ADR-0043 §3): a Unix socket in a folder of /run that is the app user's, of the group <APP_NAME>-web (2710 and
-  # setgid: the socket the container creates inside belongs to that group, 660), whose only member is Caddy's user.
+  # setgid: the socket the container creates inside belongs to that group, 660), whose only member is the web server's user.
   # No port: no other local process can connect, so the app trusts X-Forwarded-For only there.
   # shellcheck disable=SC2034 # used by the scripts that source this file
   APP_WEB_GROUP=$APP_NAME-web
@@ -201,6 +201,7 @@ render() {
     -e "s#@CPUS@#$APP_CPUS#g" -e "s#@IMAGE@#${IMAGE:-}#g" -e "s#@DOMAIN@#${DOMAIN:-}#g" \
     -e "s#@ADDRESSES@#${ADDRESSES:-${DOMAIN:-}}#g" -e "s#@OLD_DOMAIN@#${OLD_DOMAIN:-}#g" \
     -e "s#@DEPLOY_HOME@#$DEPLOY_HOME#g" -e "s#@ENVIRONMENT@#${ENVIRONMENT:-}#g" \
+    -e "s#@HOSTS@#${HOSTS:-}#g" -e "s#@PORT@#${WITHOUT_CADDY:-}#g" \
     -e "s#@BACKUP_APP@#${ENVIRONMENT:+$BACKUP_APP}#g" "$DEPLOY_DIR/$1"
 }
 

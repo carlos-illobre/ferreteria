@@ -1,5 +1,5 @@
 // RF-RS-70 ADR-0063: what every answer of the page of the receipts goes through, since anybody may ask it: so much per network, whatever it ends in, counted before anything is
-// looked for; and the headers that keep it out of copies, searches, frames and addresses. What Caddy also sends (deploy/site.caddy) is the whole site's; these are stricter.
+// looked for; and the headers that keep it out of copies, searches, frames and addresses. The rest of the site's (siteHeaders) are less strict.
 import type { MiddlewareHandler } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { clientIp } from "@backend/app/clientIp";

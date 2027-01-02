@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Takes one installation out of the machine (ADR-0032 §12), generic: its services, container, site of Caddy, socket, user
+# Takes one installation out of the machine (ADR-0032 §12), generic: its services, container, site of Caddy (or local port), socket, user
 # and everything in its home (database, photos, copies before each version) or its own disk. Every path comes from its
 # name, so another installation of the machine stays as it is; Caddy is only reloaded. The copies in Google Drive stay.
 # It can be run again if it was cut. The clone's folder is the admin's to delete.
@@ -10,33 +10,9 @@ DEPLOY_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 source "$DEPLOY_DIR/app-user.sh"
 source "$DEPLOY_DIR/install-caddy.sh"
 source "$DEPLOY_DIR/install-room.sh"
+source "$DEPLOY_DIR/install-web.sh"
 CADDYFILE=/etc/caddy/Caddyfile
 TMPFILES=/etc/tmpfiles.d
-
-# The site goes only if what is left is valid; otherwise everything goes back and nothing else is removed.
-remove_site() {
-  local site line kept
-  [[ -f $DEPLOY_HOME/caddy-site ]] || return 0
-  site=$(<"$DEPLOY_HOME/caddy-site")
-  [[ $(basename "$site") == "$APP_NAME.caddy" ]] || fail "$DEPLOY_HOME/caddy-site nombra $site, que no es de $APP_NAME. No cambió nada."
-  [[ -f $CADDYFILE ]] || fail "No existe $CADDYFILE. No cambió nada."
-  line="import $site"
-  save_files "$CADDYFILE" "$site"
-  rm -f -- "${site:?}"
-  # Next to the main Caddyfile (place_site), its import line too.
-  if grep -qxF "$line" "$CADDYFILE"; then
-    kept=$(mktemp)
-    grep -vxF -e "$line" -e "# $APP_NAME (deploy/site.caddy)" "$CADDYFILE" >"$kept" || true
-    cat "$kept" >"$CADDYFILE"
-    rm -f -- "${kept:?}"
-  fi
-  if ! caddy validate --config "$CADDYFILE" --adapter caddyfile >/dev/null 2>&1 || ! systemctl reload caddy; then
-    restore_files
-    fail "Caddy no aceptó la configuración sin $site: la dejé como estaba. No cambió nada más."
-  fi
-  rm -rf -- "${SAVED:?}"
-  rm -f -- "${DEPLOY_HOME:?}/caddy-site"
-}
 
 remove_user() {
   local uid
@@ -83,7 +59,8 @@ main() {
   named_installation
   [[ $# -eq 1 && $1 == --borrar-datos ]] ||
     fail "Esto borra de la máquina $APP_NAME con su base, sus fotos y sus copias locales (las de Google Drive quedan). Si es lo que querés: sudo $0 --instalacion $APP_NAME --borrar-datos. No cambió nada."
-  remove_site
+  remove_caddy_site
+  remove_web_port
   remove_user
   # An install cut between its disk and its user.
   remove_disk

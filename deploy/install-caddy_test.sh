@@ -111,7 +111,7 @@ test_a_sites_folder_leaves_the_caddyfile_alone() {
     "$(exists "$FAKE/etc/sites/$APP_NAME.caddy") $(caddyfile) $(exists "$FAKE/etc/$APP_NAME.caddy") $(cat "$FAKE/reloads")" \
     "yes $before no reload caddy"
   check "the site has the domain and the app's socket" \
-    "$(grep -c "^$DOMAIN {\$\|reverse_proxy unix//run/$APP_NAME-web/http.sock" "$FAKE/etc/sites/$APP_NAME.caddy")" 3
+    "$(grep -c "^$DOMAIN {\$\|reverse_proxy unix//run/$APP_NAME-web/http.sock" "$FAKE/etc/sites/$APP_NAME.caddy")" 2
   install_site
   check "a re-run without the parameter keeps the folder" \
     "$(exists "$FAKE/etc/$APP_NAME.caddy") $(caddyfile) $(wc -l <"$FAKE/reloads")" "no $before 2"
@@ -145,7 +145,7 @@ test_a_site_moved_by_hand_into_the_folder_is_rewritten_in_place() {
   install_site "$FAKE/etc/sites" || status=$?
   check "moved by hand: rewritten there, Caddyfile untouched, nothing next to it" \
     "$status $(grep -c "unix//run/$APP_NAME-web/http.sock" "$FAKE/etc/sites/$APP_NAME.caddy") $(caddyfile) $(exists "$FAKE/etc/$APP_NAME.caddy")" \
-    "0 2 $before no"
+    "0 1 $before no"
   check "and remembered" "$(cat "$FAKE/deploy-home/caddy-site")" "$FAKE/etc/sites/$APP_NAME.caddy"
 }
 

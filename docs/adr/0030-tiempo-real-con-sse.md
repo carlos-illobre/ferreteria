@@ -21,8 +21,8 @@ Supuestos (RNF-20): `devices.concurrent` = 2, `battery.proxies`.
 ## Decisión
 1. Un canal `GET /api/events` por sesión, abierto **solo mientras la pantalla está visible**
    (`visibilitychange` lo cierra y lo abre). Un comentario cada 50 s, solo con la pantalla visible, lo
-   mantiene vivo: sin él, la red móvil o el proxy cortan la conexión inactiva. Caddy lo pasa sin buffer
-   (ADR-0043). El canal dura lo que dura su sesión: «Salir» cierra el de ese dispositivo y quitar un correo, todos
+   mantiene vivo: sin él, la red móvil o el proxy cortan la conexión inactiva. Ningún proxy lo retiene ni
+   lo comprime: la respuesta lo pide (ADR-0068 §1). El canal dura lo que dura su sesión: «Salir» cierra el de ese dispositivo y quitar un correo, todos
    los de ese usuario, al instante; antes de cada comentario el servidor vuelve a revisar la sesión, así que el
    bloqueo del celular a las 23:59 o una sesión vencida lo cierran en menos de 50 s. A una sesión cuya cuenta se
    quitó, el canal le manda `accountRemoved` y termina (ADR-0031 §5, RF-US-31).

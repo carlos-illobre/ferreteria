@@ -56,7 +56,7 @@ desarrollo aparte después del MVP (`vision.md`) y puede reemplazar este *servic
      `index.html` incluido. Se revisan los mismos bytes que se responden, en cada pedido: revisados una sola vez, se podrían
      cambiar un momento después.
    - **Los encabezados y el tipo** no salen de la caché: los pone el service worker, para la página los mismos del sitio (la
-     CSP entre ellos: `tools/vite/frameHeaders.ts`; una prueba exige que sean los de `deploy/site.caddy`). La excepción son
+     CSP entre ellos: `src/shared/security/siteHeaders.ts`, los mismos que manda el servidor, ADR-0068 §1). La excepción son
      los scripts que el navegador bajó de su propia dirección y con su tipo, que se responden como se guardaron: rehechos, el
      navegador los compila de nuevo en cada apertura. Con los bytes revisados, ningún otro encabezado cambia lo que hacen.
    - **Si no coincide o falta**, se pide a la red. Sin red no se sirve nunca: la aplicación no abre. Lo que llega de la red

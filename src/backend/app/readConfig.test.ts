@@ -8,15 +8,26 @@ describe("readConfig", () => {
       host: "127.0.0.1",
       port: 3001,
       socket: undefined,
+      hosts: [],
+      isTrustedProxy: expect.any(Function),
       dbFile: ".data/ferrebress.db",
       staticDir: "dist/frontend",
       version: "dev",
     });
   });
 
-  it("ADR-0043 §3: in the container it listens on the socket only Caddy can open", () => {
+  it("ADR-0043 §3: in the container it listens on the socket only the web server can open", () => {
     expect(readConfig({ LISTEN_SOCKET: "/run/web/http.sock" }).socket).toBe("/run/web/http.sock");
     expect(readConfig({ LISTEN_SOCKET: "" }).socket).toBeUndefined();
+  });
+
+  it("ADR-0068 §4 and §5: the addresses that open it and the proxies it believes, nobody by default", () => {
+    const { hosts, isTrustedProxy } = readConfig({
+      SITE_HOSTS: "Tienda.example, antes.example,",
+      TRUSTED_PROXIES: "10.0.0.2",
+    });
+    expect([hosts, isTrustedProxy?.("10.0.0.2")]).toEqual([["tienda.example", "antes.example"], true]);
+    expect(readConfig({}).isTrustedProxy?.("127.0.0.1")).toBe(false);
   });
 
   it("ADR-0041 §6: the container sets where it listens, its files and the deployed commit", () => {
@@ -31,6 +42,8 @@ describe("readConfig", () => {
       host: "0.0.0.0",
       port: 8080,
       socket: undefined,
+      hosts: [],
+      isTrustedProxy: expect.any(Function),
       dbFile: "/data/f.db",
       staticDir: "/app/web",
       version: "abc123",
