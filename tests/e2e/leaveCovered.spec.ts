@@ -48,7 +48,10 @@ test("S11 R-2: si entra otra cuenta sobre la sesión vencida, la ventana sigue h
   await phone.evaluate((text) => (globalThis.e2eCode = text), await code);
   await phone.getByRole("button", { name: /^Escanear código QR/ }).click();
   await expect(page.getByText("Listo: entraste de nuevo")).toBeVisible({ timeout: 40_000 });
-  await expect(page.locator("section").getByText("usuario1@ejemplo.com")).toBeVisible();
+  // «Listo» may be said on the old page: the new one comes SLOW_MS later, and then it has its usual time to draw.
+  await expect(page.locator("section").getByText("usuario1@ejemplo.com")).toBeVisible({
+    timeout: SLOW_MS + 15_000,
+  });
   expect(shown.length).toBeGreaterThan(3);
   expect(shown.filter((text) => !text.includes("Se cerró la sesión"))).toEqual([]);
   expect(shown.filter((text) => /Cómo se ve|@ejemplo\.com/.test(text))).toEqual([]);

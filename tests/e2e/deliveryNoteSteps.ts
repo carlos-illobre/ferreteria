@@ -55,6 +55,11 @@ export const seesItRead = async (page: Page, last: string): Promise<void> => {
   await expect(page.getByText("Se leyeron 3 renglones · revisalos")).toBeVisible();
   await expect(locked(page)).toHaveCount(0);
   await expect(line(page, breaker)).toBeAttached();
-  expect([await topOf(line(page, screws)), await topOf(line(page, tape))]).toEqual([top, second]);
+  // A row's height has fractions, and its place is told in whole pixels: one more or less is the same place.
+  for (const [text, at] of [
+    [screws, top],
+    [tape, second],
+  ] as const)
+    expect(Math.abs((await topOf(line(page, text))) - at)).toBeLessThanOrEqual(1);
   await expect(page.getByRole("button", { name: last })).not.toHaveAttribute("aria-disabled");
 };
