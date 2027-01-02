@@ -56,7 +56,12 @@ const actionsOf = (store: Base): Pick<Recover, "look" | "prepare" | "leave" | "c
     },
     confirm: () =>
       act(
-        follow((key) => saveRecoverConfirm(String(store.state.value.plan?.id), key)),
+        follow(async (key) => {
+          const state = await saveRecoverConfirm(String(store.state.value.plan?.id), key);
+          // Shown again with what changed: it is written again too.
+          store.word.value = "";
+          return state;
+        }),
         "No se pudo recuperar la copia",
       ),
   };

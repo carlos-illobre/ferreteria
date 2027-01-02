@@ -107,6 +107,7 @@ const texts: Readonly<Record<string, string>> = {
   backups_unconfigured: "Las copias no estaban configuradas en el servidor.",
   environment_without_copies: "Este ambiente no hace copias.",
   recover_busy: "Ya se estaba recuperando otra copia.",
+  recover_changed: "Mientras tanto se había guardado algo más: no se recuperó.",
   recover_copy_running: "Se estaba haciendo una copia en ese momento.",
   recover_not_here: "Esta instalación no recupera copias desde la pantalla.",
   recover_not_ready: "Esa copia ya no estaba lista: había que prepararla otra vez.",

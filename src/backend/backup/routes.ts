@@ -13,11 +13,12 @@ import {
 } from "@shared/backup/schemas";
 import type { AppEnv } from "@backend/app/appEnv";
 import { allow } from "@backend/app/access";
-import { audit } from "@backend/app/audit";
+import { audit, auditSummary } from "@backend/app/audit";
 import { backupOf } from "./backupOf";
 import { confirmRecover } from "./confirmRecover";
 import { copyNow } from "./copyNow";
 import { driveConnect } from "./driveConnect";
+import { ownConfirmation } from "./ownConfirmation";
 import { leaveRecover, prepareRecover } from "./prepareRecover";
 import { recoverCopies } from "./recoverCopies";
 import { recoverRun } from "./recoverRun";
@@ -51,7 +52,15 @@ export const routes = new Hono<AppEnv>()
     await leaveRecover(c);
     return c.json(recovery.state());
   })
-  .post("/recover/confirm", allow("backups.restore"), audit("backup.recovered"), async (c) => {
-    await confirmRecover(c, (await validBody(c, confirmRecoverSchema)).id);
-    return c.json(recovery.state());
-  });
+  // It asks for a confirmation of its own (ownConfirmation), not the one of a moment ago.
+  .post(
+    "/recover/confirm",
+    allow.withoutConfirming("backups.restore"),
+    audit("backup.recovered"),
+    async (c) => {
+      await ownConfirmation(c);
+      await confirmRecover(c, (await validBody(c, confirmRecoverSchema)).id);
+      if (recovery.state().stage !== "recovering") auditSummary({ rejected: "recover_changed" });
+      return c.json(recovery.state());
+    },
+  );

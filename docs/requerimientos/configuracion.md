@@ -142,7 +142,7 @@ Diseño técnico:
   - Ofrece las copias de cada Google Drive, de la más nueva a la más vieja, y la base que había antes de cada recuperación («volver atrás»).
   - **Preparar:** se baja y se comprueba aparte, sin tocar nada, y dice qué se perdería, con números: «14 ventas por $ …, 2 recepciones». También quién cambia de rol y cuántos
     archivos no están en ningún lado. `[OK]` Vale 30 minutos.
-  - **Recuperar:** hay que escribir una palabra. Se manda una copia de lo que hay a Google Drive si responde, y la base de ahora queda siempre entera en el servidor.
+  - **Recuperar:** hay que escribir una palabra y poner otra vez la huella. Si mientras tanto se vendió o se guardó algo, no sigue: lo muestra de nuevo. Se manda una copia de lo que hay a Google Drive si responde, y la base de ahora queda siempre entera en el servidor, con sus fotos y planillas.
     Mientras, todas las pantallas dicen «Se está recuperando una copia» y nadie guarda nada. Uno o dos minutos después anda con la copia; si no arranca, vuelve sola a
     como estaba y lo dice.
   - **Después:** todos entran de nuevo y registran la huella; a quien se sacó después de la copia, sigue afuera; Google Drive y las claves siguen conectados; lo que un

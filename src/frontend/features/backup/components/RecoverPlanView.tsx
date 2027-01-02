@@ -25,7 +25,7 @@ const always = [
   "Todos tienen que volver a entrar, y a registrar la huella de su celular.",
   "Lo que se cambió o se borró después (precios, stock, clientes, datos que alguien pidió borrar) vuelve a como estaba: revisalo.",
   "Lo que hay ahora no se borra: queda guardado en el servidor, y se puede volver atrás.",
-  "Tarda uno o dos minutos. Mientras, nadie puede guardar nada.",
+  "Nadie puede guardar nada mientras tanto: un minuto o dos.",
 ];
 
 const Word = ({ recover }: { recover: Recover }): JSX.Element => (
@@ -45,6 +45,11 @@ const Word = ({ recover }: { recover: Recover }): JSX.Element => (
 export const RecoverPlanView = ({ recover, plan }: { recover: Recover; plan: RecoverPlan }): JSX.Element => (
   <div class={styles.plan}>
     <h3 class={styles.title}>{`Volvés a como estaba el sistema: ${plan.when}`}</h3>
+    {plan.hasChanged && (
+      <Notice tone="urgent" icon="triangle-alert" isInline>
+        No se recuperó: mientras tanto se guardó algo más. Mirá de nuevo qué se pierde.
+      </Notice>
+    )}
     <Lost lost={plan.lost} />
     {plan.missingFiles > 0 && (
       <Notice tone="urgent" icon="triangle-alert" isInline>

@@ -15,7 +15,7 @@ import { commonIds } from "@backend/db/seed/commonIds";
 import { examplePhoto, examplesDir } from "@backend/reading/examplePhoto";
 import { onStart } from "./onStart";
 
-export const started = (app: TestApp): Promise<void> =>
+export const started = (app: TestApp): Promise<unknown> =>
   onStart({ db: app.db, clock: () => new Date("2026-12-17T15:00:00.000Z"), filesDir: app.filesDir });
 
 // The file of a row, gone: the database came to a machine without it.

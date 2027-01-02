@@ -9,14 +9,17 @@ import { events } from "@backend/app/events";
 import { maintenance } from "@backend/app/maintenance";
 import { recordFailure } from "@backend/app/recordFailure";
 import { serverRestart } from "@backend/app/serverRestart";
-import { databaseStorage } from "@backend/db/dialect";
+import { databaseStorage, openDatabase } from "@backend/db/dialect";
+import type { RecoverPlan } from "@shared/backup/types";
+import { securityLimits } from "@shared/security/securityLimits";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import { carryOver } from "./carryOver";
+import { recoverLost } from "./recoverLost";
 import { recoverRun } from "./recoverRun";
 import { recovery, type ReadyCopy } from "./recovery";
 import type { RecoveredBy } from "./recoverTold";
 import type { RestoreRun } from "./restoreRun";
-import { runCopy } from "./runCopy";
+import { startCopy } from "./runCopy";
 
 interface Confirmed {
   copy: ReadyCopy;
@@ -27,12 +30,18 @@ interface Confirmed {
 const isCopyRunning = async ({ db }: RestoreRun): Promise<boolean> =>
   Boolean(await db.selectFrom("backup_run").select("id").where("busy", "=", 1).executeTakeFirst());
 
+// As a scheduled one, so it never takes the place of those made by hand, perhaps the very one recovered; with its files. One that fails,
+// or a Drive too slow, does not stop it: the database in use stays on the server, whole, and so do its files.
+const copyNow = async (run: RestoreRun): Promise<void> => {
+  const started = await startCopy(run, "frequent");
+  if (typeof started === "string") throw new Error("A copy started meanwhile.");
+  const slow = new Promise((done) => setTimeout(done, securityLimits.recoverCopySeconds * 1000).unref());
+  await Promise.race([started.done.then(() => started.files), slow]);
+};
+
 const putInPlace = async (run: RestoreRun, { copy, by, dbFile }: Confirmed): Promise<void> => {
   await events.sendAll("recovering", { isOn: true });
-  // As a scheduled one, so it never takes the place of those made by hand, perhaps the very one recovered. One that fails is
-  // in its row, with why: the database in use stays on the server all the same.
-  const outcome = await runCopy(run, "frequent");
-  if (outcome === "busy") throw new Error("A copy started meanwhile.");
+  await copyNow(run);
   await carryOver(run.db, { file: databaseOrder.readyOf(dbFile), now: run.clock() });
   databaseOrder.give(dbFile, { before: copy.before, about: by });
   await serverRestart.now();
@@ -47,16 +56,36 @@ const leftAsItWas = async (run: RestoreRun, dbFile: string, error: unknown): Pro
   await recordFailure(run, { where: "copias de seguridad", error });
 };
 
-// It resolves once it started; done, when the server ends or everything was left as it was.
+// What would be lost now that nothing more is saved, against what the person saw; null: the same.
+const changedPlan = async (run: RestoreRun, { copy, dbFile }: Confirmed): Promise<RecoverPlan | null> => {
+  const ready = openDatabase(databaseOrder.readyOf(dbFile));
+  const lost = await recoverLost(run.db, ready).finally(() => ready.destroy());
+  return lost.join() === copy.plan.lost.join() ? null : { ...copy.plan, lost, hasChanged: true };
+};
+
+// Whether it may go on; if not, everything goes on as it was, and the screen says why.
+const mayGoOn = async (c: Context<AppEnv>, run: RestoreRun, confirmed: Confirmed): Promise<boolean> => {
+  maintenance.begin();
+  const { copy } = confirmed;
+  const plan = (await maintenance.rested(c, securityLimits.recoverRestSeconds * 1000))
+    ? await changedPlan(run, confirmed)
+    : { ...copy.plan, hasChanged: true };
+  if (!plan) return true;
+  maintenance.end();
+  recovery.isReady({ ...copy, plan }, run.clock());
+  return false;
+};
+
+// It resolves once it started, or stopped to show what changed; done, when the server ends or everything was left as it was.
 export const confirmRecover = async (c: Context<AppEnv>, id: string): Promise<{ done: Promise<void> }> => {
   const run = recoverRun(c);
   if (await isCopyRunning(run))
     throw new ApiError(409, "recover_copy_running", "A copy is being made: wait for it to end.");
   const { file: dbFile } = await databaseStorage(run.db);
   const copy = recovery.take(id, run.clock());
-  maintenance.begin();
   const { userId, device, ref } = c.var.session;
-  const by = { name: id, userId, device, sessionRef: ref };
-  const done = putInPlace(run, { copy, by, dbFile });
-  return { done: done.catch((error: unknown) => leftAsItWas(run, dbFile, error)) };
+  const confirmed = { copy, by: { name: id, userId, device, sessionRef: ref }, dbFile };
+  const failed = (error: unknown): Promise<void> => leftAsItWas(run, dbFile, error);
+  const isGoing = await mayGoOn(c, run, confirmed).catch((error: unknown) => failed(error).then(() => false));
+  return { done: isGoing ? putInPlace(run, confirmed).catch(failed) : Promise.resolve() };
 };

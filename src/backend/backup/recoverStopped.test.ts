@@ -1,6 +1,6 @@
 // RF-CF-33, RF-CF-24, ADR-0048 §20: what stops recovering a copy from the screen, before and after confirming it, leaves everything as it
 // was and is told in plain words.
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { events } from "@backend/app/events";
@@ -127,5 +127,14 @@ describe("what stops a recovery leaves everything as it was", () => {
     await breakReferences(join(bench.dataDir, name));
     await prepare(bench, name);
     expect(recovery.state().problem).toBe("La base de antes no pasó la revisión. No se tocó nada.");
+  });
+
+  it("RF-CF-33: the prepared one gone when it is confirmed leaves everything as it was", async () => {
+    quiet();
+    const bench = await recoverBench();
+    await prepare(bench);
+    rmSync(join(bench.dataDir, ".recover", "ready.db"));
+    await confirm(bench);
+    expect([recovery.state().stage, maintenance.isOn(), bench.ended]).toEqual(["failed", false, []]);
   });
 });

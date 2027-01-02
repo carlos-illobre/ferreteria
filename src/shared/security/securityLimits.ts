@@ -208,6 +208,10 @@ export const securityLimits = {
   backupFilesMinutes: 30,
   // RF-CF-33 ADR-0048 §20: minutes a copy ready to recover waits for its confirmation; what it says would be lost gets old.
   recoverReadyMinutes: 30,
+  // RF-CF-33: seconds nothing can be saved while it is put in place: what was being saved ends, and the copy of now goes to
+  // the Google Drives; past them it goes on, since the database of now stays on the server.
+  recoverRestSeconds: 15,
+  recoverCopySeconds: 60,
   // ADR-0048 §3.1: minutes the state of «Conectar Google Drive» lasts; one alive longer is easier to reuse.
   driveConnectStateMinutes: 10,
   // RF-CF-31 ADR-0048 §16: Google Drives the copies go to at most; each one more is another account with every datum of

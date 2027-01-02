@@ -14,6 +14,7 @@ import { whenText } from "@backend/app/whenText";
 import { databaseStorage, openDatabase } from "@backend/db/dialect";
 import { filesNamed, fileSize } from "./copyFiles";
 import { DriveError } from "./drive/driveError";
+import { drivesLeft } from "./drivesLeft";
 import { copyNameOf } from "./driveCopies";
 import { prepareBefore } from "./prepareBefore";
 import { prepareRestore } from "./prepareRestore";
@@ -81,7 +82,8 @@ const prepared = async (run: RestoreRun, asked: Asked): Promise<void> => {
   const [destination, before] = [databaseOrder.open(dbFile), beforeName(dbFile, now)];
   if (!(await prepare({ destination, before }))) return notReady(asked, lines.join(" "));
   const found = await missingOf(run, destination);
-  const plan = { id, when: whenText(at, now), kind, notes: lines, ...found };
+  const left = await drivesLeft(run.db, destination);
+  const plan = { id, when: whenText(at, now), kind, notes: [...lines, ...left], ...found, hasChanged: false };
   recovery.isReady({ plan, before, at: now }, run.clock());
 };
 

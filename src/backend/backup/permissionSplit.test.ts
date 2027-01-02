@@ -48,8 +48,13 @@ describe("the permissions of the copies", () => {
     const app = await testApp();
     await holdOnlySuperAdmin(app);
     await confirmedNow(app);
+    // The last step of recovering a copy always asks for a confirmation of its own (recoverRoutes.test.ts).
+    const own = "/api/backup/recover/confirm";
     for (const [method, path] of routes)
-      expect([path, await refusalOf(app, method, path)]).toEqual([path, null]);
+      expect([path, await refusalOf(app, method, path)]).toEqual([
+        path,
+        path === own ? "confirm_needed" : null,
+      ]);
   });
 
   it("RF-US-29: every action asks to confirm who acts; looking does not", async () => {

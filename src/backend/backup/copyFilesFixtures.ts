@@ -39,20 +39,28 @@ export const photo = async (bench: CopyBench, text: string | null): Promise<void
     .execute();
 };
 
+// supplierId: null, of nobody yet.
+export const nameSheet = async (
+  db: CopyBench["db"],
+  file_hash: string,
+  supplier_id: string | null = commonIds.suppliers.erpa,
+): Promise<void> => {
+  await db
+    .insertInto("supplier_sheet")
+    .values({
+      ...{ id: "planilla", supplier_id, file_hash, file_kind: "csv", file_name: "lista.csv" },
+      ...{ state: "current", parser_id: null, uploaded_at: "2026-12-16T15:00:00.000Z", imported_at: null },
+      ...{ product_count: 1, offer_count: 0, is_with_vat: null, vat_source: null, parser_requested_at: null },
+    })
+    .execute();
+};
+
 export const filesWorld = async (): Promise<TwoDrives> => {
   const bench = await twoDrives();
   await seed(bench.db, new Date("2026-12-16T15:00:00.000Z"));
   await choose(bench);
   await photo(bench, "foto uno");
-  await bench.db
-    .insertInto("supplier_sheet")
-    .values({
-      ...{ id: "planilla", supplier_id: commonIds.suppliers.erpa, file_hash: fileOf(bench, "a,1", "csv") },
-      ...{ file_kind: "csv", file_name: "lista.csv", state: "current", parser_id: null },
-      ...{ uploaded_at: "2026-12-16T15:00:00.000Z", imported_at: null, product_count: 1, offer_count: 0 },
-      ...{ is_with_vat: null, vat_source: null, parser_requested_at: null },
-    })
-    .execute();
+  await nameSheet(bench.db, fileOf(bench, "a,1", "csv"));
   return bench;
 };
 export const copyWithFiles = async (

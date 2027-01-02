@@ -549,14 +549,20 @@
 20. **Recuperar desde la pantalla** (RF-CF-33; permiso exclusivo `backups.restore`, con huella en cada paso y una palabra escrita para el último):
     - **Preparar** usa lo mismo que la terminal (`prepareRestore`: suma de control, `integrity_check`, claves foráneas, migraciones, espacio libre, cuentas sacadas, archivos) y deja
       la base en `data/.recover/ready.db`. Qué se pierde sale de comparar las dos bases por id.
+    - **El último paso pide una huella propia** (`ownConfirmation`): la de hace un momento, para preparar o para cualquier otro cambio, no sirve; vale una vez y solo para esa copia.
+    - **Lo que pasa mientras tanto:** al confirmar se dejan de aceptar cambios, también los GET que escriben (`/api/offline/key`, las vueltas de Google); se espera a los que ya habían
+      entrado (hasta 15 s) y se vuelve a contar qué se pierde. Si cambió, no se recupera: se muestra de nuevo. La copia a Google Drive tiene 60 s en total; si no llega, sigue.
     - **Poner en lugar:** el proceso no puede cambiar la base que tiene abierta. Al confirmar se rechazan los cambios (`maintenance`, 503 `recovering`), se hace una copia frecuente
       (nunca a mano: sacaría una de las pocas que se guardan de ese tipo), se pasa lo que es de este servidor (`carryOver`: los Drive conectados, el cliente de Gmail, las llaves de
-      lo cobrado sin internet), se deja la orden `data/.recover/order.json` y el proceso **termina con error 75**. El servicio lo vuelve a arrancar (`Restart=on-failure` en
+      lo cobrado sin internet; un Google Drive de alguien que la copia no conoce se avisa antes y se desconecta después), se deja la orden `data/.recover/order.json` y el proceso **termina con error 75**. El servicio lo vuelve a arrancar (`Restart=on-failure` en
       `deploy/app.container`): no hace falta ningún permiso nuevo para el contenedor.
     - **Al arrancar, antes de abrir la base** (`databaseOrder`): la de ahora pasa a `<base>.before-<fecha>` con sus `-wal` y `-shm`, como en §12, y la preparada toma su nombre.
       Cada paso es un renombre en el mismo disco y la orden dice en qué está, así un corte en cualquiera sigue bien: se probó matando el proceso antes de cada uno.
     - **Si no arranca** o tarda más de 2 minutos, el proceso termina y el arranque siguiente vuelve solo a la de antes: queda en las operaciones, con una anomalía.
     - **Volver atrás** es recuperar una `<base>.before-…`: se toma como una copia (sin sesiones ni llaves) y sigue el mismo camino. Ninguna se borra sola, como en §12.
+    - **Los archivos de una base de antes no los borra nadie** (`keptByBefore`, en `deleteFile`, la única forma de borrar uno): ni el arranque, ni la limpieza del día, ni quien
+      cambia una foto, mientras esa base esté, venga de la pantalla o de la terminal; tampoco los de la que se está preparando. Si una no se puede leer, no se borra ninguno. Por eso la
+      foto de un documento ya confirmado puede quedar en el servidor hasta que se borre la base de antes que la nombra.
     - **Auditoría:** la base que se va guarda quién lo pidió; la recuperada suma «Recuperó una copia de seguridad» al arrancar. El aviso es el de §11.9.
     - **Las ventas sin internet** no se pierden ni se repiten: las llaves dadas después de la copia pasan, y una entrada que vuelve a llegar se registra una vez. Lo que ya había
       entrado después de la copia se pierde con ella, y está en los números. Quien se dio de alta después de la copia no existe en ella: lo suyo sin mandar va a revisar.

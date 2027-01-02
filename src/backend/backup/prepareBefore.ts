@@ -3,8 +3,8 @@
 // only read.
 import { rm, stat } from "node:fs/promises";
 import { basename } from "node:path";
-import { snapshotFacts, takeSnapshot } from "@backend/db/backupSnapshot";
-import { openDatabase } from "@backend/db/dialect";
+import { emptyTables, snapshotFacts } from "@backend/db/backupSnapshot";
+import { openDatabase, vacuumInto } from "@backend/db/dialect";
 import { migrate } from "@backend/db/migrate";
 import { finishRestore } from "./finishRestore";
 import { hasRoomToRestore, refuse, type RestoreRun } from "./restoreRun";
@@ -20,7 +20,7 @@ interface PreparingBefore {
 const problemOf = async (run: RestoreRun, { file, destination }: PreparingBefore): Promise<string | null> => {
   const kept = openDatabase(file);
   try {
-    await takeSnapshot(kept, { file: destination, technicalTables });
+    await vacuumInto(kept, destination);
   } finally {
     await kept.destroy();
   }
@@ -28,7 +28,9 @@ const problemOf = async (run: RestoreRun, { file, destination }: PreparingBefore
     return "La base de antes no pasó la revisión. No se tocó nada.";
   const taken = openDatabase(destination);
   try {
+    // It may be of an older version, without some of the tables: first up to date, then emptied.
     await migrate(taken, run.migrations);
+    await emptyTables(taken, technicalTables);
     return null;
   } finally {
     await taken.destroy();

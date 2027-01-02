@@ -3,7 +3,7 @@
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { confirmedNow } from "@backend/app/confirmFixtures";
-import { nameAsProductPhoto } from "@backend/app/fileOwnerFixtures";
+import { nameAsLogo, nameAsProductPhoto } from "@backend/app/fileOwnerFixtures";
 import { postJson } from "@backend/app/postJson";
 import { holdOnlySuperAdmin } from "@backend/app/roleFixtures";
 import { serverRestart } from "@backend/app/serverRestart";
@@ -51,8 +51,28 @@ it("RF-CF-33: it lists, prepares, asks for the word and ends the process", async
   expect((await ask<RecoverState>(app, "/prepare", { id }))[1].stage).toBe("preparing");
   await vi.waitFor(async () => expect((await ask<RecoverState>(app, ""))[1].stage).toBe("ready"));
   expect((await ask<RecoverState>(app, ""))[1].plan).toMatchObject({ id, missingFiles: 1 });
+  // The confirmation of a moment ago does not serve, nor one that came before being asked.
+  const go = { id, word: "RECUPERAR" };
+  expect((await ask<{ code: string }>(app, "/confirm", go))[1].code).toBe("confirm_needed");
+  expect((await ask<{ code: string }>(app, "/confirm", go))[1].code).toBe("confirm_needed");
+  await confirmedNow(app);
   expect((await ask(app, "/confirm", { id, word: "recuperar" }))[0]).toBe(400);
-  expect((await ask<RecoverState>(app, "/confirm", { id, word: "RECUPERAR" }))[1].stage).toBe("recovering");
+  // Used once, also for an action that was refused.
+  expect((await ask<{ code: string }>(app, "/confirm", go))[1].code).toBe("confirm_needed");
+  await confirmedNow(app);
+  await nameAsLogo(app, "e".repeat(64));
+  expect((await ask<RecoverState>(app, "/confirm", go))[1]).toMatchObject({
+    ...{ stage: "ready", plan: { hasChanged: true, lost: ["1 cliente nuevo"] } },
+  });
+  const logged = await app.db
+    .selectFrom("audit_entry")
+    .select("outcome_code")
+    .where("type", "=", "backup.recovered")
+    .execute();
+  expect(logged).toContainEqual({ outcome_code: "recover_changed" });
+  expect((await ask<{ code: string }>(app, "/confirm", go))[1].code).toBe("confirm_needed");
+  await confirmedNow(app);
+  expect((await ask<RecoverState>(app, "/confirm", go))[1].stage).toBe("recovering");
   expect(await ended).toBe(75);
 });
 

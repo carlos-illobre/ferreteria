@@ -128,6 +128,8 @@ export interface RecoverPlan {
   notes: string[];
   // Files it names that are nowhere.
   missingFiles: number;
+  // What would be lost is no longer what was shown when it was confirmed: it was not recovered, and this is as of now.
+  hasChanged: boolean;
 }
 
 // idle: nothing asked. failed: why, in plain words; nothing was touched.

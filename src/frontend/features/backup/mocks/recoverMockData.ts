@@ -26,4 +26,5 @@ export const recoverMockPlan: RecoverPlan = {
   lost: ["14 ventas por $ 186.400", "2 recepciones", "1 cliente nuevo"],
   notes: ["Usuario de prueba C deja de tener el rol «Mostrador»."],
   missingFiles: 2,
+  hasChanged: false,
 };
