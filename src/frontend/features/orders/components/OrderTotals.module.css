@@ -10,4 +10,17 @@
     display: flex;
     justify-content: space-between;
   }
+  /* The «✕» after the amounts: every amount leaves it its room. */
+  .canRemove {
+    padding-right: var(--h32);
+  }
+  .step {
+    position: relative;
+  }
+  .remove.remove {
+    position: absolute;
+    top: 50%;
+    right: calc(-1 * var(--h32));
+    translate: 4px -50%;
+  }
 }

@@ -18,9 +18,10 @@
 - **RF-LP-04** `[OK]` Al desplegarse un parser nuevo, las planillas pendientes que reconoce se importan
   solas, su anomalía se cierra y Planillas las muestra importadas. Si el parser pedido no reconoce la
   planilla, la anomalía sigue abierta con «El parser nuevo no la reconoce».
-- **RF-LP-05** `[SI]` El parser informa si los precios incluyen IVA y la alícuota de cada producto.
-- **RF-LP-06** `[OK]` Si la planilla no indica el IVA, el parser lo fija como dato conocido del
-  proveedor. Solo si el parser no lo sabe, se muestra un selector "con IVA / sin IVA" precargado con
+- **RF-LP-05** `[SI]` El parser informa si los precios incluyen IVA y la alícuota de cada producto. `[OK]` Si la
+  lista no dice la alícuota, el parser tampoco: el producto lleva la de Administración (RF-PR-16), nunca una fija.
+- **RF-LP-06** `[OK]` Si la planilla no indica el IVA, el parser fija si los precios lo incluyen, como dato
+  conocido del proveedor. Solo si el parser no lo sabe, se muestra un selector "con IVA / sin IVA" precargado con
   la respuesta de la importación anterior del mismo formato. Si la respuesta cambia, se genera una anomalía.
 - **RF-LP-07** `[SI]` Una lista nueva de un proveedor reemplaza a la vigente; se conserva el
   **historial de precios**. Los productos que no aparecen en la lista nueva quedan **discontinuados**

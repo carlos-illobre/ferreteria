@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { ReadInvoice } from "../api";
 import { besideButton } from "@modules/ui-kit/client/ui/FormCheck/formProblems";
-import { blankDraft, draftOf, draftProblems, invoiceOf } from "./invoiceDraft";
+import { blankDraft, draftOf, draftProblems, filledDraft, invoiceOf } from "./invoiceDraft";
 
 const today = "2026-12-11";
 const read: ReadInvoice = {
@@ -25,6 +25,18 @@ describe("the review form", () => {
   it("ADR-0034: what could not be read stays empty, the due day today, for the user to fill", () => {
     const unread = { readingId: "r1", supplier: null, number: null, total: null, dueDate: null };
     expect(draftOf(unread, today)).toEqual(blankDraft(today));
+  });
+
+  it("RF-GE-09: read with the form open, what the person typed stays and the rest is filled", () => {
+    const blank = blankDraft(today);
+    expect(filledDraft(blank, read, today)).toEqual(draftOf(read, today));
+    const typed = { ...blank, number: "B 1", total: 5, isPaid: true, paidDate: "2026-12-01" };
+    expect(filledDraft(typed, read, today)).toEqual({ ...typed, supplier: "IXNOVA", dueDate: "2027-01-02" });
+    const other = { ...blank, supplier: "ERPA", dueDate: "2026-12-30" };
+    expect(filledDraft(other, read, today)).toEqual({
+      ...other,
+      ...{ number: read.number, total: read.total },
+    });
   });
 
   it.each([

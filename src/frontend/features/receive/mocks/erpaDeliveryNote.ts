@@ -3,7 +3,7 @@
 // price, one by the box and one that is in no list.
 import type { DeliveryNote } from "@shared/receive/types";
 
-const base = { provisionalName: null, unitsPerPack: 1 };
+const base = { provisionalName: null, unitsPerPack: 1, match: null, options: [] };
 
 export const erpaDeliveryNote: DeliveryNote = {
   supplier: "ERPA",

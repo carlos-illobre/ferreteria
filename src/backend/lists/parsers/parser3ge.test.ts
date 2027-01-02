@@ -49,7 +49,7 @@ describe("3GE parser parse: control table (CU-05)", () => {
       unitsPerPack: 12,
       listPriceE4: 334_210_000,
       supplierPriceE4: null,
-      vatRateE2: 2100,
+      vatRateE2: null,
       quantityNote: "x 12 un. $ 31.749,95 c/u",
       offerPriceE4: null,
       offerUntilDay: null,

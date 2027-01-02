@@ -9,8 +9,11 @@ export const suggestedLine = (product: SuggestedProduct): OrderLine => ({
   photoUrl: null,
   icon: "package",
   listPrice: product.listPrice,
+  listIncludesVat: product.listIncludesVat,
+  vatRate: product.vatRate,
   offer: null,
   quantity: product.missing,
+  discounts: null,
   discount: null,
   received: null,
 });

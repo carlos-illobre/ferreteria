@@ -14,6 +14,8 @@ const candidates = (db: Kysely<Database>) =>
       "product.name",
       "product.unit",
       "product.list_price_e4",
+      "product.is_list_with_vat",
+      "product.vat_rate_e2",
       "product.stock_milli",
       "product.min_stock_milli",
       "supplier.name as supplier",
@@ -42,6 +44,8 @@ const suggestedOf = (product: Candidate): SuggestedProduct => ({
   missing: (product.min_stock_milli - product.stock_milli) / 1000,
   unit: product.unit,
   listPrice: (product.list_price_e4 ?? 0) / 10_000,
+  listIncludesVat: product.is_list_with_vat === 1,
+  vatRate: product.vat_rate_e2 / 100,
   isOut: product.stock_milli <= 0,
 });
 

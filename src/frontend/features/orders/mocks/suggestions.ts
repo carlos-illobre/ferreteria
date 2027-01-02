@@ -9,6 +9,8 @@ const product = (name: string, [missing, listPrice]: [number, number], isOut = f
   missing,
   unit: null,
   listPrice,
+  listIncludesVat: false,
+  vatRate: 21,
   isOut,
 });
 

@@ -37,7 +37,8 @@ const send = async (store: ShownOrder, draft: Order, sent: () => Promise<void>):
 
 // RF-GE-02: if it could not be sent, it stays a draft and the notice offers «Reintentar».
 const markSent = async (store: ShownOrder): Promise<void> => {
-  if (store.isSending.value) return;
+  // RF-CO-05: what is not understood would not go with it.
+  if (store.isSending.value || store.unread.value.size) return;
   const draft = store.order.value;
   store.isSending.value = true;
   const sent = sameKey((key) => sendDraft(draft, key));

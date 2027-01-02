@@ -49,7 +49,7 @@ muestran: quien tiene esos permisos los ve ahí.
 | | `anomalies.resolve` | Resolver anomalías del negocio | Marcarlas revisadas y usar sus arreglos de un toque (precio, recuento, vincular, pedir el lector). | `anomalies.view` | Administrador | CU-03 |
 | | `anomalies.errors` | Anomalías administrativas | Ver los errores inesperados del servidor y de las pantallas, y marcarlos revisados. | — | Administrador | CU-03 |
 | | `anomalies.security` | Anomalías de seguridad | Ver y revisar las anomalías de seguridad. | — | exclusivo | CU-03 |
-| Sugerencias (P-18) | `feedback.manage` | Sugerencias | Ver los reportes de errores y mejoras y marcarlos hechos o descartados. | — | Administrador | CU-17 |
+| Sugerencias (P-18) | `feedback.manage` | Sugerencias | Ver los reportes de errores y mejoras de todos, editarlos, contestarlos y marcarlos hechos o descartados. | — | Administrador | CU-17 |
 | Administración (P-16) | `params.business` | Parámetros del negocio | Cambiar los porcentajes, los recargos, los números de ventas, stock, compras y avisos, las categorías de costos fijos y el horario del local. | — | Encargado, Gerente | CU-02 |
 | | `params.edit` | Parámetros del sistema | Cambiar los parámetros de los procesos y los datos públicos. | — | Administrador | CU-02 |
 | | `users.manage` | Autorizar correos | Agregar correos que pueden entrar y quitar los de quienes no administran personas ni roles. | — | Administrador | CU-01 |
@@ -79,7 +79,8 @@ del catálogo compara la tabla con el código). Hoy no hay ninguno.
 ## Sin permiso
 
 Lo que puede cualquiera que entra (RF-US-22): entrar y salir, registrar la huella (con prueba reciente, RF-US-33),
-conectar el celular como lector o cámara de la compu, Configuración (sus preferencias) y el botón de reportar de la cabecera. También mandar lo
+conectar el celular como lector o cámara de la compu, Configuración (sus preferencias), el botón de reportar de la cabecera y, en Sugerencias, los reportes que mandó: verlos,
+editarlos y comentarlos, sin cambiarles el estado (RF-EM-07). También mandar lo
 que su dispositivo guardó sin internet: cada operación pide su propio permiso al registrarse (RF-SC-04).
 
 ## Lo que comparten varias pantallas
@@ -98,5 +99,5 @@ Un dato que usan varias pantallas se pide con cualquiera de sus permisos:
 | La lista de correos de Usuarios (P-16c), con los roles de cada uno, y «Quiénes lo tienen» de cada rol en Roles (RF-US-36) | `users.manage`, `users.roles`, `users.rolesSelf` o un permiso exclusivo |
 | Todo lo que puede y lo que no puede una persona, y qué rol se lo da, en Usuarios (RF-US-38) | `users.access` |
 | La lista de roles en Usuarios | `users.roles`, `users.rolesSelf`, `roles.manage` o un permiso exclusivo |
-| Un archivo guardado (foto leída, captura de Sugerencias, planilla, foto de producto, logo de cliente) | El permiso de la pantalla que lo muestra |
+| Un archivo guardado (foto leída, captura de Sugerencias, planilla, foto de producto, logo de cliente) | El permiso de la pantalla que lo muestra; la captura de un reporte, también quien lo mandó (RF-EM-07) |
 | Quién puede dar un permiso que falta: los roles que lo tienen y el nombre de quienes pueden darlos (RF-US-28) | Cualquiera que entra |

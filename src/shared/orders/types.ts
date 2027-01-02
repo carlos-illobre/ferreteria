@@ -1,7 +1,8 @@
 // What Pedidos and a single order exchange with the backend (CU-12). Dates are ISO days
-// («2026-12-14»), amounts in pesos without VAT, percentages as 0–100.
+// («2026-12-14»), amounts in pesos without VAT, percentages as 0–100; a chain of discounts, in hundredths of a percent.
 import type { InferOutput } from "valibot";
-import type { addToDraftSchema, saveDraftSchema, saveStatusSchema } from "./schemas";
+import type { DiscountChain } from "./discountChain";
+import type { addToDraftSchema, correctDiscountsSchema, saveDraftSchema, saveStatusSchema } from "./schemas";
 
 // RF-CO-06: draft → sent → partly received → received; cancelled at any point while it is awaited.
 export type OrderStatus = "draft" | "sent" | "partial" | "received" | "cancelled";
@@ -21,9 +22,13 @@ export interface OrderLine {
   // Without a product of the catalog, the drawing of its kind (an icon name: «zap», «ruler»).
   icon: string | null;
   listPrice: number;
+  // The VAT terms of its price and its rate (RF-LP-05): a draft's are today's; once sent, the ones it was sent with.
+  listIncludesVat: boolean;
+  vatRate: number;
   offer: Offer | null;
   quantity: number;
-  // RF-CO-05: a discount of its own; null takes the order's.
+  // RF-CO-05: discounts of its own, in their order, and the single one they are worth; null takes the order's.
+  discounts: DiscountChain | null;
   discount: number | null;
   // How many arrived, once something was received.
   received: number | null;
@@ -34,7 +39,9 @@ export interface Order {
   id: string;
   supplier: string;
   status: OrderStatus;
-  // RF-CO-05: one % for the whole order, preloaded with the last one used with the supplier.
+  // RF-CO-05: the discounts of the whole order, in their order, preloaded with the last ones used with the supplier, and
+  // the single one they are worth.
+  discounts: DiscountChain;
   discount: number;
   lines: OrderLine[];
   createdOn: string;
@@ -56,6 +63,8 @@ export interface SuggestedProduct {
   missing: number;
   unit: string | null;
   listPrice: number;
+  listIncludesVat: boolean;
+  vatRate: number;
   // Already out of stock: the first ones to show.
   isOut: boolean;
 }
@@ -92,10 +101,13 @@ export interface OrdersData {
 export interface OrderScreenData {
   settings: OrdersSettings;
   order: Order;
+  // RF-CO-05: the ones of the last order sent to its supplier, which a new one starts with.
+  lastDiscounts: DiscountChain;
   suggestions: SuggestedProduct[];
   offers: Record<string, Offer>;
 }
 
 export type SaveDraft = InferOutput<typeof saveDraftSchema>;
+export type CorrectDiscounts = InferOutput<typeof correctDiscountsSchema>;
 export type AddToDraft = InferOutput<typeof addToDraftSchema>;
 export type SaveStatus = InferOutput<typeof saveStatusSchema>;

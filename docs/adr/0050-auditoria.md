@@ -318,7 +318,7 @@ permiso por tipo, [ADR-0052](0052-anomalias-por-permiso.md) §6). Las ve el Supe
   - **texto libre que puede nombrarlos:** el motivo de una anulación (`sale.void_reason`) o de una devolución
     (`sale_return.reason`), lo leído de un remito (`receiving_line.read_text`), el nombre y el comprobante de un costo fijo
     (`fixed_cost.name`, `receipt_name`), el mensaje de una sugerencia y el título de la pantalla de donde salió
-    (`feedback_report.message`, `from_title`: puede ser el nombre del cliente), y el comentario de una anomalía. La entrada
+    (`feedback_report.message`, `from_title`: puede ser el nombre del cliente), sus comentarios (`feedback_comment.text`) y el comentario de una anomalía. La entrada
     dice que se escribió; se lee donde corresponde (el motivo, en la venta).
 
   Los clientes no tienen hoy teléfono, correo, DNI ni dirección: si se suman, se suman a la lista. **Cada columna de toda

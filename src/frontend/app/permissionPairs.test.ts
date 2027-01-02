@@ -17,12 +17,12 @@ const inAdmin: string[] = [...adminPermissions.map(({ id }) => id), "backups.vie
 
 it("the catalogue was read", () => expect(ids.length).toBeGreaterThan(40));
 
-// What is wrong for whoever has only those permissions: nothing, if every part is as it was.
+// RF-EM-07: anyone opens Sugerencias. What is wrong for whoever has only those permissions: nothing, if every part is as it was.
 const partsWrong = (has: (id: string) => boolean, name: string): string[] => {
   const people = adminPermissions.some(({ id }) => !id.startsWith("params.") && has(id));
   const expected = [
     has("params.business") || has("params.edit"),
-    ...[people, has("backups.view"), has("audit.manage"), has("processes.view"), has("feedback.manage")],
+    ...[people, has("backups.view"), has("audit.manage"), has("processes.view"), true],
   ];
   const now = (["admin", "users", "backups", "audit", "processes", "feedback"] as const).map((place) =>
     canOpenPlace(place),

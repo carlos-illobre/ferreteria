@@ -34,6 +34,7 @@ grupo. «Ya está» = campo en Administración hoy.
 | Número | Dónde | Hoy | Clase | Mín – máx propuestos | Estado |
 |---|---|---|---|---|---|
 | Cinco % de ganancia que ofrece Vender (RF-PR-02) | `src/shared/admin/paramCatalog.ts:6-10` | 300, 200, 100, 50, 25 % | negocio: precio de venta | 0 – 1000 %: más que diez veces el costo es un error de tipeo | Ya está (sin máximo) |
+| IVA de los productos cuya lista no lo dice (RF-PR-16): precio, costo y pedidos | `paramCatalog.ts:13` | 21 % | negocio: la tasa la cambia la ley | 0 – 100 %, con dos decimales | Ya está |
 | Múltiplo de redondeo del total (RF-PR-07) | `paramCatalog.ts:12` | $ 1000 | negocio: cómo se cobra | 0 – 10 000 $: 0 no redondea; más arriba el recargo deja de ser chico | Ya está (sin máximo) |
 | Diferencia del precio a mano que abre anomalía (RF-PR-10) | `paramCatalog.ts:14` | 30 % | negocio: umbral de aviso | 0 – 100 % | Ya está (sin máximo) |
 
@@ -61,7 +62,6 @@ grupo. «Ya está» = campo en Administración hoy.
 | Diferencia de precio en factura que abre anomalía (RF-AN-03) | `paramCatalog.ts:33` | 2 % | negocio | 0 – 100 % | Ya está (sin máximo) |
 | Días pasada la fecha esperada para que un pedido esté atrasado (RF-AN-03) | `paramCatalog.ts:34` | 2 días | negocio | 0 – 60 días | Ya está (sin máximo) |
 | Días en que se espera un pedido nuevo: el borrador, la fecha que propone el calendario y su atajo «En 3 días» (CU-12) | `src/backend/orders/supplierDraft.ts:42`, `src/frontend/features/orders/components/BoardLayers.tsx:32`, `src/frontend/features/orders/arrivalQuick.ts:8` | 3 días | negocio: lo que tarda un proveedor | 1 – 60 días; el atajo dice el número | Nuevo |
-| IVA de los pedidos: «Total con IVA» (CU-12) | `src/shared/orders/orderTotals.ts:14` | 21 % | negocio: la tasa la cambia la ley | 0 – 50 % | Nuevo |
 | Días antes del vencimiento en que una factura se marca «por vencer» (RF-CO-04) | `src/frontend/features/invoices/components/DuePill.tsx:32` | 3 días | negocio | 0 – 30 días | Nuevo |
 | Parecido mínimo para vincular una línea del remito con un producto (ADR-0034 §4, RF-CO-08) | `src/backend/receive/productMatch.ts:22` | 60 % de las palabras | negocio (dudoso): con menos vincula mal; con más crea más productos provisorios | 30 – 90 % | Nuevo |
 
@@ -155,6 +155,10 @@ código que la lee.
 | Textos del cuaderno que se recuerdan (RF-VE-17, RNF-30) | `src/shared/security/securityLimits.ts` (`paperTextsKept`), que lee `src/backend/daily/prunePaperTexts.ts` | 5000 | Sin tope crecen la base y las copias |
 | Veces por hora que una cuenta guarda sus preferencias, y otras tantas sus atajos (RNF-30) | `src/shared/security/securityLimits.ts` (`savesPerAccountHour`), que lee `src/backend/settings/routes.ts` (`accountCap`) | 120 | Lo puede hacer cualquiera que entró: sin tope llena el disco y las copias | En el archivo |
 | Sugerencias que una cuenta manda por hora (RNF-30) | `securityLimits.ts` (`reportsPerAccountHour`), que lee `src/backend/feedback/routes.ts` | 20 | Ídem | En el archivo |
+| Comentarios que una cuenta escribe por hora (RF-EM-05, RNF-30) | `securityLimits.ts` (`commentsPerAccountHour`), ídem | 60 | Ídem | En el archivo |
+| Comentarios por reporte (RF-EM-05) | `securityLimits.ts` (`commentsPerReport`), que lee `src/backend/feedback/comments.ts` | 200 | La lista los trae todos: sin tope la haría pesada para cualquiera | En el archivo |
+| Capturas por reporte (RNF-30) | `securityLimits.ts` (`capturesPerReport`), que leen `src/shared/feedback/schemas.ts` y el formulario | 20 | Ídem | En el archivo |
+| Ediciones de reportes, y correcciones y borrados de comentarios, por cuenta y hora, cada cosa por su lado (RNF-30) | `securityLimits.ts` (`savesPerAccountHour`), que lee `src/backend/feedback/routes.ts` | 120 | Ídem | En el archivo |
 | Capturas que una cuenta sube por hora (RNF-30) | `securityLimits.ts` (`capturesPerAccountHour`), ídem | 40 | Ídem; cada una pesa hasta `photoBytes` | En el archivo |
 | Capturas que una cuenta sube por día (RNF-30) | `securityLimits.ts` (`capturesPerAccountDay`), ídem | 100 | Con el tope por hora solo, serían casi 5 GB por día | En el archivo |
 | Fotos que una cuenta pasa por hora del celular a la compu (RF-GE-19, RNF-30) | `securityLimits.ts` (`phonePhotosPerAccountHour`), que lee `src/backend/receive/routes.ts` (`accountCap`) | 300 | Una cada 12 s; no se guardan, pero cada una ocupa memoria del servidor | En el archivo |
@@ -229,6 +233,7 @@ No se duplican: cada una los declara. Los de seguridad, en `securityLimits.ts`.
 | Cifras del teclado de Inventario | `src/frontend/features/count/typeKey.ts:4` | 6 | Sigue al máximo del esquema (999 999) |
 | Huso horario del local | `src/backend/app/signin.ts` (`dayEndOf`), `src/backend/sales/openCash.ts:13` | UTC−3 | Dudoso: Argentina sin horario de verano (ADR-0023 §5) |
 | Cuántos muestra una pantalla: sugeridos para contar 3, subas del resumen 4, más vendidos 6, líneas de una tarjeta de pedido 2, sugerencias por proveedor 3, filas de la pregunta del IVA 3, cambios del historial 100, meses de la ficha 6 y 12, meses de lo cobrado 6, filtro de anomalías «7 días» | `src/backend/count/countScreen.ts:19`, `src/backend/lists/listsData.ts:15`, `src/backend/reports/db/topSoldOf.ts:7`, `src/frontend/features/orders/components/OrderBoardCard.tsx:17`, `src/frontend/features/orders/components/SuggestionGroup.tsx:17`, `src/backend/lists/vatQuestion.ts:12`, `src/frontend/features/price-history/createHistory.ts:26`, `src/frontend/features/product/createProductRecord.ts:7`, `src/backend/product/monthPrices.ts:24`, `src/backend/customers/lastSixMonths.ts:5`, `src/frontend/features/anomalies/createAnomalies.ts:9` | — | Dudoso: son parte del diseño aprobado (Constitución 2.1.2) |
+| Descuentos uno sobre otro de un pedido (RF-CO-05) | `src/shared/orders/discountChain.ts` (`chainMaxSteps`), `textLimits.discounts` | 10, en 80 caracteres | Formato: la cuenta exacta tiene un tamaño fijo |
 | Topes de formato de cada pedido (RNF-30): largo de cada texto, elementos de cada lista y montos y cantidades máximos | `src/shared/*/schemas.ts`, `src/shared/bounds/` (`textLimits.ts`: lo que se escribe, el mismo tope en el campo y en el esquema), `src/modules/access/shared/roleSchemas.ts:5-15` (nombre de rol 40, descripción 200) | 20 a 20 000 caracteres; 20 a 500 elementos; hasta 1e9 | Formato, como en RF-PN-13; incluye los largos de roles de ADR-0047 §2 |
 
 ## 5. Despliegue (no se exponen)
@@ -253,7 +258,7 @@ Administración ni a `securityLimits.ts`. Cambian volviendo a correr el instalad
 
 La pantalla Parámetros tiene una sección por grupo (Precios, Ventas, Stock, Compras, Avisos, Costos fijos) y suma
 cada número nuevo en el suyo, con un grupo propio «Lectura de fotos» que se lleva el tope de IA; los números que también
-usa una pantalla (la ventana de «Deshacer», los días del pedido, el IVA, «por vencer») le llegan con sus datos, como
+usa una pantalla (la ventana de «Deshacer», los días del pedido, «por vencer») le llegan con sus datos, como
 hoy `paperDays`. El grupo «Ingreso» desaparece con el QR. Los números de seguridad no aparecen en ninguna pantalla. Las
 copias, los secretos y los procesos muestran los suyos del negocio en su pantalla. El diseño de la pantalla es una
 tarjeta propia del plan.

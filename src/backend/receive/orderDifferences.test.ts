@@ -31,7 +31,7 @@ describe("a receiving against its order", () => {
     const app = await receiveApp();
     const body = { ...confirmed((await app.readNote()).document), invoice: null };
     body.lines = [
-      { productId: receiveIds.tape, readText: "", provisionalName: null, quantity: 12, price: 1080 },
+      { productId: receiveIds.tape, readText: "", provisionalName: null, quantity: 12, price: 1089 },
     ];
     await app.save(body);
     const found = (await anomalies(app)).map(

@@ -133,7 +133,7 @@ test("RF-US-22: con «Parámetros del negocio» solo, Administración tiene los 
   await expect(other.getByRole("tab")).toHaveCount(0);
   await expect(other.getByText("Correo de Privacidad")).toHaveCount(0);
   await expect(other.getByText("Versiones anteriores que se guardan")).toHaveCount(0);
-  for (const path of ["/users", "/roles", "/audit", "/backups", "/secrets", "/processes", "/feedback"]) {
+  for (const path of ["/users", "/roles", "/audit", "/backups", "/secrets", "/processes"]) {
     await other.goto(path);
     await expect(other.getByText("No tenés permiso para ver esta pantalla.")).toBeVisible();
   }

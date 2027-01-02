@@ -23,6 +23,7 @@ const done = (name: string): void =>
 const at = (place: string): void => {
   toastSettings.placeOf = () => place;
 };
+const nothing = new Set<PermissionId>();
 const texts = (): string[] => toastList.value.map(({ text }) => text);
 
 beforeEach(() => vi.useFakeTimers());
@@ -41,7 +42,7 @@ describe("dropLost", () => {
     at("anomalies");
     done("Precio cambiado");
     const now = new Set<PermissionId>(["anomalies.view"]);
-    dropLost(now);
+    dropLost(now, nothing);
     expect(texts()).toEqual(["Se anotó «Precio cambiado»", "No se hizo el cambio"]);
     await vi.advanceTimersByTimeAsync(5000);
     expect(send).toHaveBeenCalledOnce();
@@ -52,7 +53,7 @@ describe("dropLost", () => {
     done("Agua");
     at("privacy");
     done("Otra cosa");
-    dropLost(new Set<PermissionId>(["expenses.manage"]));
+    dropLost(new Set<PermissionId>(["expenses.manage"]), nothing);
     expect([waitingSends.size, texts()]).toEqual([2, ["Se anotó «Agua»", "Se anotó «Otra cosa»"]]);
   });
 
@@ -64,7 +65,17 @@ describe("dropLost", () => {
       isClosable: true,
       onRetry: async () => true,
     });
-    dropLost(new Set<PermissionId>(["sell.charge"]));
+    dropLost(new Set<PermissionId>(["sell.charge"]), nothing);
     expect(texts()).toEqual(["No se hizo el cambio"]);
+  });
+
+  it("RF-EM-07: a comment waiting at Sugerencias stays for who never reviewed the reports, and goes with the permission of who did", () => {
+    at("feedback");
+    done("el comentario");
+    const seller = new Set<PermissionId>(["sell.charge"]);
+    dropLost(seller, new Set<PermissionId>(["sell.charge", "count.save"]));
+    expect(waitingSends.size).toBe(1);
+    dropLost(seller, new Set<PermissionId>(["feedback.manage"]));
+    expect([waitingSends.size, texts()]).toEqual([0, ["No se hizo el cambio"]]);
   });
 });

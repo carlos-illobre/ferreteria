@@ -1,0 +1,9 @@
+/* A product to be checked: what to say of it, in a row. */
+@layer components {
+  .check {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--s2);
+  }
+}

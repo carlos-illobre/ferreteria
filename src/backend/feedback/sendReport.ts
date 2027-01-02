@@ -4,11 +4,17 @@ import type { AppEnv } from "@backend/app/appEnv";
 import { newId } from "@backend/app/newId";
 import type { Report, SendReport } from "@shared/feedback/types";
 import { reportsOf } from "./reportsOf";
+import { shotRows } from "./shotRows";
+import { shotUploads } from "./shotUploads";
 
 export const sendReport = async (c: Context<AppEnv>, report: SendReport): Promise<Report> => {
   const { db, clock, session } = c.var;
   const now = clock();
   const id = newId(now);
+  shotUploads.mustBeOwn(
+    c,
+    report.shots.map(({ file }) => file),
+  );
   await db.transaction().execute(async (trx) => {
     await trx
       .insertInto("feedback_report")
@@ -23,15 +29,9 @@ export const sendReport = async (c: Context<AppEnv>, report: SendReport): Promis
         created_at: now.toISOString(),
       })
       .execute();
-    if (!report.shots.length) return;
-    const shots = report.shots.map(({ name, file }, position) => ({
-      report_id: id,
-      position,
-      name,
-      file_hash: file.slice(0, -".webp".length),
-    }));
-    await trx.insertInto("feedback_shot").values(shots).execute();
+    if (report.shots.length)
+      await trx.insertInto("feedback_shot").values(shotRows(id, report.shots)).execute();
   });
-  const [sent] = await reportsOf(db, now, [id]);
+  const [sent] = await reportsOf(db, { now, userId: session.userId, id });
   return sent as Report;
 };

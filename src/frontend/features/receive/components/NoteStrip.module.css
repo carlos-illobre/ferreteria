@@ -1,0 +1,15 @@
+/* Read: in the same place and as tall as while it was read. */
+@layer components {
+  .read {
+    display: flex;
+    align-items: center;
+    min-height: var(--h32);
+    padding: 0 12px;
+  }
+  @media (max-width: 899px) {
+    .read {
+      min-height: var(--h40);
+      padding: 0;
+    }
+  }
+}

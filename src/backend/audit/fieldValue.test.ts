@@ -7,6 +7,7 @@ describe("fieldValue", () => {
     ["total_cents", 4_860_000, "$ 48.600"],
     ["list_price_e4", 12_500_000, "$ 1.250"],
     ["last_markup_e2", 5000, "50 %"],
+    ["discount_chain", "[1000,550]", "10+5,5 %"],
     ["stock_milli", 12_500, "12,5"],
     ["is_counted", 1, "Sí"],
     ["can_use_account", 0, "No"],

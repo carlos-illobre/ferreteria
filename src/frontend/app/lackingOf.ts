@@ -2,15 +2,15 @@
 // or the list it was opened from), once their permissions are known: at Vender, without any screen to open, the
 // account without roles; anywhere else, «No tenés permiso para ver esta pantalla.». Who can give it comes later
 // (grantAskOf, namedLacking).
-import { canDo } from "@domain/Access/canDo";
 import { myPermissions } from "@domain/Access/myPermissions";
 import type { Lacking } from "./frame/frameAlerts";
+import { canOpen } from "./canOpen";
 import { homeScreen } from "./homeScreen";
 import { menuEntryOf } from "./menuEntryOf";
 
 const mayOpen = (entryId: string): boolean => {
   const entry = menuEntryOf(entryId);
-  return !entry || canDo(...entry.permissions);
+  return !entry || canOpen(entry);
 };
 
 export const lackingOf = (entryId: string): Lacking | null => {

@@ -40,13 +40,14 @@ export const nameAsLogo = async ({ db }: TestApp, hash: string): Promise<void> =
     .execute();
 };
 
-export const nameAsShot = async ({ db, userId }: TestApp, hash: string): Promise<void> => {
+// Of a report somebody else sent: whoever sent one sees its captures (RF-EM-07).
+export const nameAsShot = async ({ db }: TestApp, hash: string): Promise<void> => {
   const reportId = `report-${hash}`;
   await db
     .insertInto("feedback_report")
     .values({
       ...{ id: reportId, kind: "error", state: "open", message: "No anda", from_title: "Vender" },
-      ...{ from_path: "/sell", user_id: userId, created_at: at },
+      ...{ from_path: "/sell", user_id: commonIds.users[1], created_at: at },
     })
     .execute();
   await db

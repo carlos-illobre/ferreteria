@@ -7,12 +7,18 @@ import { dropGone } from "@modules/ui-kit/client/ui/Toast/dropGone";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { menuEntryOf } from "./menuEntryOf";
 
-const mayOpen = (place: string, now: ReadonlySet<PermissionId>): boolean => {
-  const permissions = menuEntryOf(place)?.permissions ?? [];
-  return !permissions.length || canAny(now, permissions);
+// RF-EM-07: at Sugerencias, whoever reviewed the reports loses what they did there; whoever never did, nothing.
+const isLost = (
+  place: string,
+  now: ReadonlySet<PermissionId>,
+  before: ReadonlySet<PermissionId>,
+): boolean => {
+  const entry = menuEntryOf(place);
+  if (!entry?.permissions.length || canAny(now, entry.permissions)) return false;
+  return !entry.isForAnyone || canAny(before, entry.permissions);
 };
 
-export const dropLost = (now: ReadonlySet<PermissionId>): void => {
-  if (dropGone((place) => !mayOpen(place, now)) > 0)
+export const dropLost = (now: ReadonlySet<PermissionId>, before: ReadonlySet<PermissionId>): void => {
+  if (dropGone((place) => isLost(place, now, before)) > 0)
     showToast({ text: "No se hizo el cambio", icon: "undo-2" });
 };

@@ -326,7 +326,7 @@ src/backend/<feature>/      same name as src/frontend/features/<feature>
   of a peso: list, unit and offer prices, costs), `markup_e2` (hundredths of a percent: markups, VAT, discounts,
   surcharges), `quantity_milli` (thousandths of the unit: quantities, stock), `cost_usd_e6`, `duration_ms`; instants
   `*_at` (ISO UTC text), business days `day`/`*_day` (`YYYY-MM-DD`), months `month` (`YYYY-MM`); booleans `is_x` as
-  0/1; JSON in a text column only for data nobody queries (`anomaly.data`).
+  0/1; JSON in a text column only for data nobody queries (`anomaly.data`, `discount_chain`).
 - Parameters: `param` holds only the changed ones, in `value_e4` (ten-thousandths of the parameter's unit); the rest
   keep their initial value of `@shared/admin/paramCatalog`. Anomalies: `anomaly.type` is an `AnomalyType`
   (`@shared/anomalies/types`), opened once per `key` with `openAnomaly`; its `data` has the shape its kind declares in
@@ -395,7 +395,8 @@ database: Roles shows the catalogue as it is, and a role stores only ids.
    action is listed with why; an undeclared type or table, or a repeated icon: the server does not start.
 5. **An event:** its permission in `backend/app/eventPermissions.ts` (a `Record` of every `ServerEvents` name: the type
    check fails without it).
-6. **The menu entry** (`app/menu.ts`): `permissions`, the ones its screen's `GET` asks for (`[]`: anyone). Without it the
+6. **The menu entry** (`app/menu.ts`): `permissions`, the ones its screen's `GET` asks for (`[]`: anyone; `isForAnyone`: anyone too, who sees
+   without them only what is their own, as in Sugerencias). Without it the
    type check fails; an id that is not in the catalogue, or a screen of permisos.md that no entry opens:
    `app/menu.test.ts`. The menu, the first screen and «No tenés permiso para ver esta pantalla.» follow from it; a
    screen opened from a list (`parent`) takes its list's. What is used now and then is a tab of its section, not an
@@ -446,6 +447,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Costo / Base del precio | cost / priceBase |
 | Ganancia (%) | markup |
 | Precio a mano | manualPrice |
+| IVA: la alícuota de un producto / la general, de Administración / cuál era en un momento / cuánto hay en un precio | `vatRate` (`vat_rate_e2`) / param `vat`, `is_vat_general` (`generalVat`, `changeGeneralVat`, `general_vat_change`) / `vatRateAt` / `vatWithin`, `vatByRate` |
 | Paso de venta (del producto, o de su unidad en Administración) | `saleStep` (`sale_step_milli`) / `saleStepOf`, `unitSteps` |
 | Stock mínimo | minStock |
 | Sugerido por stock mínimo | `SuggestedProduct` |
@@ -459,6 +461,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Pedido | order (purchase order to a supplier; table `purchase_order`) |
 | Número de pedido («P-0045») / Fecha esperada | `orderCode` / `expectedOn` |
 | Borrador / Enviado / Recibido parcial / Recibido | `draft` / `sent` / `partial` / `received` |
+| Descuentos uno sobre otro («10+5+3») / Descuento real / Propio de un renglón / Corregirlos | `DiscountChain` (`discounts`, `parseChain`, `chainText`; columna `discount_chain`) / `chainE2` (`discount`, `discount_e2`) / `line.discounts` (null: los del pedido) / `correctDiscounts` |
 | Pedido atrasado | `isOrderLate` / anomaly `lateOrder` |
 | Pedidos que esperan mercadería (en el menú) | `awaitingOrders` (enviados o recibidos en parte) |
 | Al pedido de PROVEEDOR (sumar un producto al borrador) | `addToOrder` / `saveToOrder` → `addToDraft` (`supplierDraft`) |
@@ -472,6 +475,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Anular / Devolución (de una venta) | `voidSale` / `returnSale` (`sale_return`) |
 | Hoja del cuaderno (ventas en papel) / Producto elegido de la lista | `NotebookPage` (`readNotebook`) / `PaperLine.productId` (`PaperProduct`) |
 | Parecido (de lo anotado con un producto) / Los parecidos para elegir / «Para revisar», «Como la vez pasada» | likeness (`src/shared/likeness`, `alikeProducts`, `chooseAlike`) / `NotebookOption` (`offeredProducts`) / `NotebookMatch` `likely`, `remembered` |
+| El producto de un renglón del remito / Los parecidos para elegir / «No es ese», «Cambiar» | `productMatch` (`isGuess`; `match: "likely"`) / `LineOption` (`domain/Alike`) / `leaveOption` |
 | Lo que se recuerda de un texto del cuaderno | `paper_text` (`likenessKey`, `picksOf`, `rememberPicks`, `rememberedProducts`) |
 | Cuenta corriente | account (customer credit) |
 | Cliente / Bloquear | customer / `blockCustomer` |
@@ -493,6 +497,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Deshacer | undo |
 | Sugerencias | feedback |
 | Reporte (error o mejora) | report (`feedback_report`) |
+| Comentario (de un reporte) / Editar un reporte, «Editado por», «Ver el original» / «Nuevo» | `ReportComment` (`feedback_comment`) / `editReport`, `ReportEdit` (`feedback_edit`), `original` / `hasNews` (`feedback_seen`, `turn`) |
 | Marcar una captura / Marca (a mano, flecha, texto) / Lo dibujado, con sus pasos | `MarkPicture` (`MarkShot`, in the report) / `PictureMark` (`line`, `arrow`, `text`) / `Drawing` (`drawings`) |
 | Parámetro | param |
 | Usuario autorizado | authorizedUser |
@@ -514,7 +519,9 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Precio simbólico | symbolic (param) |
 | Lectura de fotos / Lectura usada / Tope de gasto | reading (`readPhoto`) / `readingUsedSchema` / aiMax, aiSpend |
 | Lectura en vivo (una etapa, un elemento terminado, su vista previa) / Una acción que se ve mientras se hace | `ReadingStage` (`readPhoto(…, onStage)`, `documentPreview`, `listReader`) / `liveAnswer` (`tell`), `sendLive` |
-| La hoja del cuaderno mientras se lee: en qué va / sus ventas en la planilla | `PaperStage` / `seen` (`pageOnSheet`) |
+| La hoja del cuaderno mientras se lee: en qué va / sus ventas en la planilla | `LiveStage` (`domain/LiveReading`) / `seen` (`paperOnSheet`) |
+| El remito mientras se lee: cada renglón / cómo quedó / lo que salió por ser de otro remito | `SeenNoteLine` (`noteOnSheet`) / `NoteSheet` / `dropped` |
+| La foto que llena un formulario (factura, comprobante) / en qué va | `formReading` / `FormStep` |
 | Dejar de leer / Dejar lo leído / El mismo renglón leído de nuevo / «Puede estar repetida» | `stopReading` / `keepRead` / `sureTwins` / `mayRepeat` (`mayBeRepeated`) |
 | Proveedor de IA / Modelo / Final de la clave / Cada intento y sus fallas | `aiProviders` (`aiAdapters`) / `aiModels` / `ending` (`secretsScreenOf`) / `ai_attempt` (`ReadingOutcome`, `AiFigures`) |
 | Indicador (métrica) | metric |

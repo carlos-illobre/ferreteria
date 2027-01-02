@@ -75,8 +75,8 @@ const saveChanges = async (trx: Transaction<Database>, id: string, applied: Appl
       .insertInto("list_price_change")
       .values(changes.slice(at, at + chunk))
       .execute();
-  const rates = applied.vatRates.map(({ productId, beforeE2 }) => ({
-    ...{ import_id: id, product_id: productId, before_e2: beforeE2 },
+  const rates = applied.vatRates.map(({ productId, beforeE2, wasGeneral }) => ({
+    ...{ import_id: id, product_id: productId, before_e2: beforeE2, was_vat_general: wasGeneral },
   }));
   for (let at = 0; at < rates.length; at += chunk)
     await trx

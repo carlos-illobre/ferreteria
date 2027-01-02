@@ -5,6 +5,8 @@
 import type { Transaction } from "kysely";
 import { openAnomaly } from "@backend/app/openAnomaly";
 import { readParams } from "@backend/app/readParams";
+import { sumBy } from "@shared/arrays/sumBy";
+import { isPriceBefore } from "@shared/receive/isPriceBefore";
 import type { TypedAnomaly } from "@shared/anomalies/types";
 import type { Database } from "@backend/db/schema";
 import { orderCode } from "@shared/orders/orderCode";
@@ -35,9 +37,15 @@ const differences = ({ receivingId, lines, order }: ReceivingFacts): Found[] => 
   if (!order) return [];
   const code = orderCode(order.row.number);
   // A provisional product was never ordered: it has its own anomaly.
-  const arrived = lines
-    .filter(({ isProvisional }) => !isProvisional)
-    .map(({ productId, name, quantity }) => ({ productId, name, quantity }));
+  const listed = lines.filter(({ isProvisional }) => !isProvisional);
+  // Two lines of one product are one arrival.
+  const arrived = [...new Map(listed.map((line) => [line.productId, line])).values()].map(
+    ({ productId, name }) => ({
+      productId,
+      name,
+      quantity: sumBy(listed, (line) => (line.productId === productId ? line.quantity : 0)),
+    }),
+  );
   const notArrived = order.awaited
     .filter(({ productId, awaited }) => awaited > 0 && !lines.some((line) => line.productId === productId))
     .map(({ productId, name }) => ({ productId, name, quantity: 0 }));
@@ -51,8 +59,11 @@ const differences = ({ receivingId, lines, order }: ReceivingFacts): Found[] => 
   });
 };
 
-// RF-AN-03: off by the threshold's % or more; the same price, never.
-const isPriceOff = (price: number, orderPrice: number, thresholdE4: number): boolean => {
+// RF-AN-03: off by the threshold's % or more; the same price, never. Nor the one before the order's discounts: taking the
+// invoice's would lose them.
+const isPriceOff = (price: number, ordered: AwaitedLine, thresholdE4: number): boolean => {
+  if (isPriceBefore(price, ordered.priceBefore)) return false;
+  const orderPrice = ordered.price;
   const off = Math.abs(Math.round(price * 100) - Math.round(orderPrice * 100));
   return off > 0 && off * 10_000 >= orderPrice * thresholdE4;
 };
@@ -62,7 +73,7 @@ const prices = (facts: ReceivingFacts, thresholdE4: number): Found[] =>
   facts.lines.flatMap(({ productId, name, price }) => {
     const { order } = facts;
     const ordered = order?.awaited.find((line) => line.productId === productId);
-    if (!order || !ordered || !isPriceOff(price, ordered.price, thresholdE4)) return [];
+    if (!order || !ordered || !isPriceOff(price, ordered, thresholdE4)) return [];
     const data = {
       ...{ productId, supplier: facts.supplier, orderCode: orderCode(order.row.number) },
       ...{ orderPrice: ordered.price, invoiceNumber: facts.invoiceNumber, invoicePrice: price },

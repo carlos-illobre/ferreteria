@@ -11,6 +11,8 @@
   Categorías iniciales: alquiler, sueldos, servicios, impuestos, otros; «Otros» no se puede quitar, así
   todo costo fijo tiene una categoría. Los costos fijos recurrentes se generan solos cada mes y se
   confirman con un toque.
+  `[OK]` El recuadro del comprobante dice en qué va su lectura, con «Dejar de leer» y «Reintentar», sin mover el formulario. Lo que la persona
+  escribe desde que dio la foto no se pisa.
 - **RF-RE-04** `[SI]` Montos nominales, sin ajuste por inflación.
 - **RF-RE-05** `[OK]` Gráficos e indicadores de apoyo: ventas por hora del día, cobrado por mes, los
   clientes que más deben, el total por recibir de los pedidos enviados y la comparación de cada

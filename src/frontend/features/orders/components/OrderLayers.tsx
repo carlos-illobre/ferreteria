@@ -7,6 +7,7 @@ import { addDays } from "@modules/es-ar/shared/addDays";
 import { arrivalQuick } from "../arrivalQuick";
 import { lineKey } from "../lineKey";
 import { useOrder } from "../useOrder";
+import { DiscountSheet } from "./DiscountSheet";
 import { LineSheet } from "./LineSheet";
 
 // RF-US-06: scanning adds the product read; an unknown code is associated first (RF-VE-10).
@@ -41,7 +42,7 @@ const Calendar = ({ anchor }: { anchor: HTMLElement }): JSX.Element => {
   );
 };
 
-// The windows the order opens: scan, the calendar of the expected day, a line's sheet on the phone.
+// The windows the order opens: scan, the calendar of the expected day and, on the phone, the discounts' sheet or a line's.
 export const OrderLayers = (): JSX.Element => {
   const order = useOrder();
   const anchor = order.calendarAnchor.value;
@@ -50,6 +51,7 @@ export const OrderLayers = (): JSX.Element => {
     <>
       {order.isScanning.value && <Scan />}
       {anchor && <Calendar anchor={anchor} />}
+      {order.isDiscountOpen.value && <DiscountSheet onClose={() => (order.isDiscountOpen.value = false)} />}
       {line && <LineSheet line={line} onClose={() => (order.sheetLine.value = null)} />}
     </>
   );

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { products } from "@domain/mocks/products";
 import { productFileOf } from "../mocks/productFiles";
 import { listText } from "./listText";
-import { vatFacts } from "./vatFacts";
+import { listPriceName, vatFacts } from "./vatFacts";
 
 const product = products.find(({ id }) => id === "p3");
 if (!product) throw new Error("No mock llave");
@@ -39,5 +39,10 @@ describe("the list's facts (CU-07)", () => {
   ])("RF-PR-04, RF-PR-08: $name", ({ included, discount, facts }) => {
     const product = { ...llave.product, vatRate: 21, listIncludesVat: included, lastOrderDiscount: discount };
     expect(vatFacts(product)).toEqual(facts);
+  });
+
+  it("RF-PR-15: under the history, the prices say whether the list's VAT is in them", () => {
+    expect(listPriceName({ ...llave.product, listIncludesVat: true })).toBe("Precio de lista con IVA");
+    expect(listPriceName({ ...llave.product, listIncludesVat: false })).toBe("Precio de lista sin IVA");
   });
 });

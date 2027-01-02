@@ -77,9 +77,11 @@ export const LineRow = ({ line, isSelected, isLatest }: LineRowProps): JSX.Eleme
         />
       </TableCell>
       <TableCell isRight class={text.num}>
+        <span class={`${styles.which} ${text.quieter}`}>Precio por unidad</span>
         <LinePrice line={line} />
       </TableCell>
       <TableCell ref={flash} class={`${styles.amount} ${text.row} ${text.num}`} data-keep>
+        <span class={`${styles.which} ${text.quieter}`}>Precio total</span>
         <OldPrice value={useOldAmount(line)} class={styles.oldAmount} />
         {amount}
       </TableCell>

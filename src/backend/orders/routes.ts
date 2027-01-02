@@ -1,6 +1,6 @@
 // Pedidos (CU-12, RF-CO-01, RF-CO-05, RF-CO-06, RF-LP-15, RF-LP-16, RF-IN-07; ADR-0028): the board, one order, how
 // many wait for their goods (the menu's badge), and each action: start an order, add a product from the catalog to
-// its supplier's draft, put a draft together, send it, change its state and take a new draft away.
+// its supplier's draft, put a draft together, send it, correct its discounts, change its state and take a new draft away.
 import { Hono } from "hono";
 import { allow } from "@backend/app/access";
 import type { AppEnv } from "@backend/app/appEnv";
@@ -8,6 +8,7 @@ import { audit } from "@backend/app/audit";
 import { validBody } from "@modules/request-guard/server/validBody";
 import {
   addToDraftSchema,
+  correctDiscountsSchema,
   deleteOrderSchema,
   newOrderSchema,
   saveDraftSchema,
@@ -16,6 +17,7 @@ import {
 } from "@shared/orders/schemas";
 import { addToDraft } from "./addToDraft";
 import { awaitingOrders } from "./awaitingOrders";
+import { correctDiscounts } from "./correctDiscounts";
 import { deleteOrder } from "./deleteOrder";
 import { newOrder } from "./newOrder";
 import { orderScreen } from "./orderScreen";
@@ -44,6 +46,12 @@ export const routes = new Hono<AppEnv>()
   )
   .post("/send", allow("orders.manage"), audit("orders.sent", { edits: ["purchase_order"] }), async (c) =>
     c.json(await sendOrder(c, await validBody(c, sendOrderSchema))),
+  )
+  .post(
+    "/discounts",
+    allow("orders.manage"),
+    audit("orders.discountsCorrected", { edits: orderEdits }),
+    async (c) => c.json(await correctDiscounts(c, await validBody(c, correctDiscountsSchema))),
   )
   .post(
     "/status",

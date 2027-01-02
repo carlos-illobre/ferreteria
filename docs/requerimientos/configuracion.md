@@ -27,6 +27,7 @@
   | Paleta de colores | Configuración | RF-CF-01 |
   | Letra grande (computadora) | Configuración | RF-CF-28 |
   | Atajos de teclado (computadora) | Configuración | RF-TE-26 |
+  | IVA de los productos cuya lista no lo dice (inicial: 21 %) | Administración | RF-PR-16 |
   | Múltiplo de redondeo | Administración | RF-PR-07 |
   | Opciones de % de ganancia | Administración | RF-PR-02 |
   | Umbral de diferencia del precio manual | Administración | RF-PR-10 |

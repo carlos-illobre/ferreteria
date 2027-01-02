@@ -31,7 +31,9 @@ export interface CommonTables {
     // null: a provisional product read without a price (RF-PR-08).
     list_price_e4: number | null;
     is_list_with_vat: 0 | 1;
+    // The rate in use: the one its list says or, with is_vat_general, the parameter «IVA» of Administración (ADR-0065).
     vat_rate_e2: number;
+    is_vat_general: Generated<0 | 1>;
     supplier_price_e4: number | null;
     // The quantity discount as the list writes it (RF-LP-13).
     quantity_note: string | null;
@@ -99,7 +101,7 @@ export interface CommonTables {
   };
   // Correlative numbers (order P-0045) and the catalog version (ADR-0022 §5, ADR-0029 §2).
   counter: {
-    name: "catalog" | "order";
+    name: "catalog" | "order" | "feedback";
     value: number;
   };
 }

@@ -1,6 +1,7 @@
 // CU-16, RF-RE-02 «compras»: the goods received in some business days (CU-13): each delivery note line at the price
-// read, which comes without VAT (RF-CO-09), plus its product's VAT, so it compares with sales and invoices.
+// read, which comes without VAT (RF-CO-09), plus the VAT its product had when it came in (ADR-0065), so it compares with sales and invoices.
 import type { Kysely } from "kysely";
+import { vatRateAt } from "@backend/app/vatRateAt";
 import type { Database } from "@backend/db/schema";
 
 export const purchasesOf = async (
@@ -19,7 +20,7 @@ export const purchasesOf = async (
         eb.lit(1000),
       );
       const withVat = eb(
-        eb.parens(net, "*", eb.parens("product.vat_rate_e2", "+", eb.lit(10_000))),
+        eb.parens(net, "*", eb.parens(vatRateAt(eb.ref("receiving.created_at")), "+", eb.lit(10_000))),
         "/",
         eb.lit(10_000),
       );

@@ -9,9 +9,11 @@ import type { ReceiveStore } from "../ReceiveContext";
 import { useReceive } from "../useReceive";
 import { CameraCard } from "./CameraCard";
 import { DoneView } from "./DoneView";
+import { NoteStrip } from "./NoteStrip";
 import { PhoneVerify } from "./PhoneVerify";
 import { PhotoDesk } from "./PhotoDesk";
 import { ReceiveSteps } from "./ReceiveSteps";
+import { WaitingLines } from "./WaitingLines";
 
 const LABELS = {
   photo: "Sacar la foto",
@@ -23,8 +25,8 @@ const LABELS = {
 
 // Off while reading, and to confirm without a supplier or a line.
 const stopOf = (receive: ReceiveStore): string | null => {
-  if (receive.step.value === "reading") return "Esperá a que termine con la foto.";
-  return receive.step.value === "verify" ? receive.confirmStop.value : null;
+  const isChecked = receive.step.value === "verify" || receive.step.value === "reading";
+  return isChecked ? receive.confirmStop.value : null;
 };
 
 // The main action of each step, in the bar at the bottom.
@@ -56,9 +58,16 @@ const Failed = (): JSX.Element => (
   </>
 );
 
+const Photo = (): JSX.Element => (
+  <>
+    <WaitingLines />
+    <CameraCard />
+  </>
+);
+
 // The steps that show one piece, whatever was read.
 const PIECES: Partial<Record<ReceiveStep, () => JSX.Element>> = {
-  photo: CameraCard,
+  photo: Photo,
   failed: Failed,
   done: DoneView,
 };
@@ -68,13 +77,15 @@ const Body = (): JSX.Element => {
   const Piece = PIECES[receive.step.value];
   if (Piece) return <Piece />;
   const note = receive.note.value;
-  return receive.step.value === "reading" || !note ? <PhotoDesk /> : <PhoneVerify note={note} />;
+  // Nothing of it is read yet: the photo.
+  return !note ? <PhotoDesk /> : <PhoneVerify note={note} />;
 };
 
 // The phone: the same steps in one column, the main action at the bottom.
 export const ReceivePhone = (): JSX.Element => (
   <Stack isOneColumn>
     <ReceiveSteps />
+    <NoteStrip />
     <Body />
     <MainAction />
   </Stack>

@@ -27,6 +27,8 @@ export interface ParamCell {
   min?: number;
   // The largest valid value, when there is one (the earlier versions kept of a diagram, up to 50).
   max?: number;
+  // The most decimals it takes (a rate is kept in hundredths of a percent).
+  decimals?: number;
 }
 
 // A value alone, a set of values under one name, or a list of names (the fixed cost categories).

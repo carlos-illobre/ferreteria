@@ -5,6 +5,7 @@ import { useNavigate } from "@lib/router/useNavigate";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { canDo } from "@domain/Access/canDo";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
+import { isPriceOff } from "@shared/receive/lineCheck";
 import { unitsToStock } from "@shared/receive/unitsToStock";
 import { useReceive } from "../useReceive";
 import { doneText } from "../receiveTexts";
@@ -29,6 +30,21 @@ const InvoiceLine = (): JSX.Element | null => {
   );
 };
 
+// RF-CO-05, RF-CO-09: another price may be another discount than the order's: it is corrected there.
+const DiscountLine = (): JSX.Element | null => {
+  const receive = useReceive();
+  const navigate = useNavigate();
+  const order = receive.order.value;
+  const isOff = receive.lines.value.some((line) => isPriceOff(line, order));
+  if (!order || !isOff || !canDo("orders.manage")) return null;
+  return (
+    <div class={text.quiet}>
+      {"¿El descuento era otro? "}
+      <LinkButton onClick={() => navigate(`/order/${order.id}`)}>Corregirlo en el pedido</LinkButton>
+    </div>
+  );
+};
+
 // Step 3 («Confirmado»): the goods are in the stock; what became of the order and the invoice.
 export const DoneView = (): JSX.Element => {
   const receive = useReceive();
@@ -45,6 +61,7 @@ export const DoneView = (): JSX.Element => {
         {doneText(receive.order.value, receive.lines.value, receive.warnings.value)}
       </div>
       <InvoiceLine />
+      <DiscountLine />
       {!isPhone && (
         <Button variant="soft" size="sm" data-shortcut="receive.main" onClick={receive.retake}>
           Recibir otro remito

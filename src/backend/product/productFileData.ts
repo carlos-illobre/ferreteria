@@ -32,12 +32,12 @@ export const productFileData = async (
     monthPrices(db, product, now),
     readParams(db),
   ]);
-  const { listedAt, barcodes, lastOrderDiscountE2, countedAt, lastManualPrice } = facts;
+  const { listedAt, barcodes, lastDiscount, countedAt, lastManualPrice } = facts;
   // RF-VE-10: the associated code first, so it is the one the product shows.
   const codes = [...barcodes]
     .sort((one, other) => Number(one.isFromList) - Number(other.isFromList))
     .map(({ code }) => code);
-  const row = rowOf({ product, supplier, listedAt, barcodes: codes, lastOrderDiscountE2 });
+  const row = rowOf({ product, supplier, listedAt, barcodes: codes, lastDiscount });
   const file = {
     product: { ...row, lastManualPrice },
     shortName: product.name,
