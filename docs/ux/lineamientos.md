@@ -184,6 +184,10 @@
   El botón de escanear va pegado a la izquierda
   del buscador, solo con el ícono: las cosas van cerca de donde se usan. Es un botón común (blanco, borde fino,
   ícono en el color de la marca), no uno de color lleno, y lleva el brillo con un reflejo lila suave.
+- **[SI]** **El micrófono** va adentro de la caja del buscador de productos, a la derecha: uno solo, solo el ícono en el color de la marca, sin
+  borde ni brillo. Mientras escucha es un círculo lleno de ese color que late, y la caja dice «Te escucho…» (RF-VE-21). `[OK]` Su lugar está desde
+  el principio: la caja no se mueve cuando llega. Lo que no entra muestra el final, lo último que se dijo. En el celular, al terminar no se
+  abre el teclado, que taparía lo encontrado.
 - **[OK]** En los botones anchos, el ícono y el texto van centrados juntos. Sin indicaciones de teclado («Enter»)
   en botones ni buscadores.
 - **[OK]** Una zona para soltar archivos no parece una tarjeta: borde punteado (los puntos avanzan muy despacio) y fondo en el color de la marca, ícono
@@ -292,6 +296,8 @@
   texto y en negrita; el costo, más fino y en `--cost-text`, un color solo para eso: azul, o violeta en las paletas cuya marca es
   azul (Acero, Arcilla), para que tampoco se confunda con un precio a mano, que va en el de la marca. Los títulos de la tabla son
   «Precio por unidad» y «Precio total»; donde no hay títulos (celular, letra grande con zoom), cada importe lo dice.
+- **[SI]** La unidad en que se vende se dice y se elige con un botón igual, «Kilos ▾», debajo de la cantidad (RF-VE-18). Quien no puede cambiarla la lee sin
+  botón.
 - **[SI]** En la computadora, un renglón con ganancia la dice en un botón chico, «Ganancia 100 %», que abre las cinco
   opciones, con la de ahora marcada, y «Otro» con su caja de % (RF-PR-02). Enter o «Usar» aplica y cierra; Esc cierra.
   `[OK]` Con el ojo puesto, la caja no muestra el % guardado (RF-PR-12).
@@ -354,6 +360,8 @@
 - **[OK]** (revisar) La caja que se abrió sola lo dice en gris, debajo de «Caja abierta», con «Corregir el cambio» como enlace. La que se cerró sola
   va en un aviso neutro con un reloj: ni verde ni rojo, porque nadie contó la plata.
 - **[OK]** (revisar) Los filtros van solos en su renglón, con su «?», pegados a la lista.
+- **[OK]** (revisar) Quién vendió va en gris debajo de lo que llevó, sin columna propia, para no apretar la tabla; en el celular, al lado del medio de
+  pago. Con un vendedor elegido, el primer número dice «Vendió Ana Pérez».
 - **[OK]** «Cargar ventas en papel» pide el día (sin hora: la hora no se registra a mano) y, por cada venta,
   el producto, la cantidad y el precio anotado en el papel (RF-VE-05, CU-10).
 
@@ -460,7 +468,7 @@
   de avisos (aumento de costo, venta bajo costo, filas sin leer, precio simbólico) y categorías de costos fijos (se
   sacan con la ✕ y se agregan escribiendo). «Actualizar las categorías», en Costos fijos, abre Parámetros en esa sección.
 - **[OK]** Reportes: la tarjeta grande alterna entre «Ventas» (el gráfico) y «El negocio» (RF-RE-02): ventas
-  por medio de pago y por factura, compras, pagado a proveedores, cobrado a clientes, margen bruto, lo que deben
+  por medio de pago, por factura y por quién vendió (si fue más de uno), compras, pagado a proveedores, cobrado a clientes, margen bruto, lo que deben
   los clientes, lo que se debe a proveedores y anomalías abiertas. En el celular, «El negocio» es una tarjeta más.
   Cada recuadro que tiene pantalla propia lleva a ella.
 - **[OK]** En el celular, Vender hace lo mismo que la computadora (RNF-06): tocar un renglón abre una hoja con

@@ -26,7 +26,7 @@ muestran: quien tiene esos permisos los ve ahí.
 |---|---|---|---|---|---|---|
 | Vender (P-04) | `sell.charge` | Vender | Armar una venta y cobrarla, también a cuenta corriente y con precio a mano. | — | Encargado | CU-09 |
 | Productos y ficha (P-02, P-03) | `products.view` | Ver productos | Buscar productos y ver su ficha: precio, cómo se forma, stock, ubicación e historial. | — | Encargado, Gerente | CU-06, CU-07, CU-08 |
-| | `products.edit` | Cambiar productos | Asociar códigos de barras, sacar fotos, cambiar ubicación y mínimo, elegir el % de ganancia y dar de baja unidades, desde cualquier pantalla. | `products.view` | Encargado | CU-06, CU-08, CU-11 |
+| | `products.edit` | Cambiar productos | Asociar códigos de barras, sacar fotos, cambiar ubicación y mínimo, elegir el % de ganancia y la unidad en que se vende, y dar de baja unidades, desde cualquier pantalla. | `products.view` | Encargado | CU-06, CU-08, CU-11 |
 | Planillas e Historial (P-12, P-12b) | `lists.view` | Ver las planillas | Ver la última lista de cada proveedor, con sus precios, y buscar en ella. | — | Encargado, Gerente | CU-27 |
 | | `lists.import` | Listas de precios | Importar y descargar planillas, y ver el historial de precios. | `lists.view` | Encargado | CU-04 |
 | Inventario (P-06) | `count.save` | Contar stock | Ver el avance del inventario y cargar lo contado. | — | Encargado | CU-11 |

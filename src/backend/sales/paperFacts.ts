@@ -7,10 +7,11 @@ import { businessDay } from "@backend/app/businessDay";
 import { dayEnd } from "@backend/app/dayEnd";
 import { listAt } from "@backend/app/listAt";
 import { readParams } from "@backend/app/readParams";
-import { sellProducts } from "@backend/app/sellProducts";
+import { sellProducts, type SellProduct } from "@backend/app/sellProducts";
 import type { Database } from "@backend/db/schema";
 import { addDays } from "@modules/es-ar/shared/addDays";
 import type { PaperSales } from "@shared/sales/types";
+import { priceFactsFor } from "@shared/sell/priceFactsFor";
 import { priceFromCost } from "@shared/sell/priceFromCost";
 
 type Db = Kysely<Database>;
@@ -27,19 +28,21 @@ const dayInReach = async (db: Db, day: string, now: Date): Promise<void> => {
 };
 
 export interface PaperCost {
-  // With VAT.
+  // With VAT, of what the list says (RF-VE-18: perSaleUnit).
   cost: number;
   // The supplier's discount it has, in % (RF-CC-04).
   discount: number;
+  product: SellProduct;
 }
 
 // By the product's id: at the list, and the last order, the day ended with.
 const costs = async (db: Db, ids: string[], day: string): Promise<Map<string, PaperCost>> => {
   const found = new Map<string, PaperCost>();
   for (const [id, product] of await sellProducts(db, ids)) {
-    const then = { ...product, ...(await listAt(db, product, dayEnd(day))) };
+    const listed = priceFactsFor({}, product);
+    const then = { ...listed, ...(await listAt(db, listed, dayEnd(day))) };
     const discount = then.lastOrderDiscount ?? 0;
-    found.set(id, { cost: priceFromCost(then, null, discount).withVat, discount });
+    found.set(id, { cost: priceFromCost(then, null, discount).withVat, discount, product });
   }
   return found;
 };

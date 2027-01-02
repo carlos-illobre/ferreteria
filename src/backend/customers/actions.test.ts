@@ -102,7 +102,7 @@ describe("a customer's details (POST /api/customers/save)", () => {
     expect([saved.customer.name, saved.customer.description, saved.customer.debt]).toEqual([
       "Ruiz e hijos",
       "Vidrios a medida",
-      78946,
+      78745,
     ]);
     const back = {
       customerId: customerIds.ruiz,

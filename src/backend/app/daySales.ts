@@ -4,12 +4,15 @@
 import type { Kysely } from "kysely";
 import { businessDay } from "./businessDay";
 import { shopClock } from "./shopClock";
+import { shownName } from "./shownName";
+import { unitOfRow } from "./unitOfRow";
 import type { Database } from "@backend/db/schema";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { givenBackText, notGivenBack } from "@shared/sales/givenBackText";
 import { groupBy } from "@shared/arrays/groupBy";
 import { sumBy } from "@shared/arrays/sumBy";
 import type { DaySale, DaySaleItem, PaidPart } from "@shared/sales/types";
+import { soldUnitOf } from "@shared/sell/soldUnitOf";
 import { saleSummary } from "./saleSummary";
 
 type Db = Kysely<Database>;
@@ -18,8 +21,11 @@ const saleRows = (db: Db, day: string) =>
   db
     .selectFrom("sale")
     .leftJoin("customer", "customer.id", "sale.customer_id")
+    .leftJoin("authorized_user as seller", "seller.id", "sale.charged_by")
+    .leftJoin("authorized_user as loader", "loader.id", "sale.loaded_by")
     .select(["sale.id", "sale.sold_at", "sale.payment_method", "sale.invoice_type", "sale.total_cents"])
     .select(["sale.voided_at", "sale.void_reason", "sale.is_void_money_back", "customer.name as customer"])
+    .select(["sale.charged_by", "seller.name as seller_name", "sale.loaded_by", "loader.name as loader_name"])
     .where("sale.day", "=", day)
     .orderBy("sale.sold_at", "desc")
     .orderBy("sale.created_at", "desc")
@@ -32,10 +38,13 @@ const lineRows = (db: Db, day: string) =>
     .innerJoin("sale", "sale.id", "line.sale_id")
     .innerJoin("product", "product.id", "line.product_id")
     .leftJoin("sale_return_line as back", "back.sale_line_id", "line.id")
-    .select(["line.id", "line.sale_id", "line.quantity_milli", "product.name", "product.unit"])
+    .select(["line.id", "line.sale_id", "line.quantity_milli", "product.name"])
+    .select(["line.unit", "line.unit_content_milli"])
+    .select(["product.unit as product_unit", "product.unit_content_milli as product_content_milli"])
     .select((eb) => eb.fn.sum<number | string | null>("back.quantity_milli").as("returned_milli"))
     .where("sale.day", "=", day)
-    .groupBy(["line.id", "line.sale_id", "line.quantity_milli", "product.name", "product.unit"])
+    .groupBy(["line.id", "line.sale_id", "line.quantity_milli", "product.name"])
+    .groupBy(["line.unit", "line.unit_content_milli", "product.unit", "product.unit_content_milli"])
     .groupBy("line.position")
     .orderBy("line.position")
     .execute();
@@ -63,15 +72,27 @@ const voidRefundRows = (db: Db, day: string) =>
 type LineRow = Awaited<ReturnType<typeof lineRows>>[number];
 type SaleRow = Awaited<ReturnType<typeof saleRows>>[number];
 
+// RF-VE-18: the one it was sold in.
+const unitOf = (line: LineRow): DaySaleItem["unit"] => {
+  const now = { unit: line.product_unit, unit_content_milli: line.product_content_milli };
+  return soldUnitOf(unitOfRow(line), unitOfRow(now));
+};
+
 const itemOf = (line: LineRow, kept: boolean): DaySaleItem => ({
   lineId: line.id,
   name: line.name,
   quantity: (line.quantity_milli - (kept ? Number(line.returned_milli ?? 0) : 0)) / 1000,
-  unit: line.unit,
+  unit: unitOf(line),
 });
 
 const isVoidedOn = ({ voided_at }: SaleRow, day: string): boolean =>
   voided_at !== null && businessDay(new Date(voided_at)) === day;
+
+// RF-VE-19: also of an account taken away, whose user is kept (ADR-0023 §6).
+const whoOf = (sale: SaleRow): Pick<DaySale, "seller" | "loadedBy"> => ({
+  seller: sale.charged_by === null ? null : { id: sale.charged_by, name: shownName(sale.seller_name) },
+  loadedBy: sale.loaded_by === null ? null : shownName(sale.loader_name),
+});
 
 // RF-VE-09: nothing on account (it is owed) nor once it was voided that same day; else the total less what came back that day.
 const inCashOf = (sale: SaleRow, day: string, back: { cents: number; day: string }[]): number => {
@@ -123,6 +144,7 @@ export const daySales = async (db: Db, day: string): Promise<DaySale[]> => {
         paymentMethod: sale.payment_method,
       },
       ...{ invoiceType: sale.invoice_type, customer: sale.customer, voidNote: voidNoteOf(sale, day, money) },
+      ...whoOf(sale),
     };
   });
 };

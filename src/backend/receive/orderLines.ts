@@ -1,6 +1,8 @@
 // RF-CO-07, RF-CO-09: what an open order still awaits of each product and the price it was ordered at: the offer
 // it was taken at or the list price, less the line's discount or else the order's (RF-CO-05, RF-LP-16), without
 // VAT like the delivery note's (the list's own terms may include it, RF-LP-06).
+import { chosenUnit } from "@backend/app/chosenUnit";
+import type { SoldBy } from "@shared/sell/types";
 import type { Kysely, Selectable } from "kysely";
 import { listVatFactor } from "@backend/app/listVatFactor";
 import { storedChain, storedLineChain } from "@backend/app/storedChain";
@@ -14,6 +16,8 @@ export interface AwaitedLine {
   name: string;
   brand: string | null;
   unitsPerPack: number | null;
+  // RF-VE-18: empty, as the list says.
+  soldBy: SoldBy;
   // Ordered less what earlier receivings brought, never below zero.
   awaited: number;
   // Per unit, without VAT, in pesos.
@@ -42,6 +46,7 @@ export const awaitedLines = async (db: Kysely<Database>, order: OpenOrderRow): P
     .selectFrom("purchase_order_line as line")
     .innerJoin("product", "product.id", "line.product_id")
     .select(["line.product_id", "product.name", "product.brand", "product.units_per_pack"])
+    .select(["product.unit", "product.unit_content_milli"])
     .select(["line.list_price_e4", "line.offer_price_e4"])
     .select(["line.discount_e2", "line.discount_chain", "line.quantity_milli", "line.received_milli"])
     // ADR-0065 §4: the terms it was sent with; an order from before they were kept, its product's.
@@ -58,6 +63,7 @@ export const awaitedLines = async (db: Kysely<Database>, order: OpenOrderRow): P
     name: line.name,
     brand: line.brand,
     unitsPerPack: line.units_per_pack,
+    soldBy: chosenUnit(line),
     awaited: Math.max(0, line.quantity_milli - line.received_milli) / 1000,
     ...pricesOf(line, storedLineChain(line) ?? orderChain),
   }));

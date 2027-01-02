@@ -24,3 +24,16 @@ it("takes what was sold, once per line, and puts it back; what was never counted
   soldHere(lines, -1);
   expect(deviceRows.value).toEqual(rows);
 });
+
+it("RF-VE-18: each line in the unit it was sold in: 1 bag is 25 kg, and 5 kg are 0,2 of a bag", () => {
+  deviceRows.value = [
+    { id: "a", stock: 100, unit: "kg", content: 25 },
+    { id: "b", stock: 4, unit: null },
+  ] as CatalogRow[];
+  const bag = { productId: "a", quantity: 1, unit: null };
+  const kilos = { quantity: 5, unit: "kg" as const, content: 25 };
+  soldHere([bag, { productId: "a", ...kilos }, { productId: "b", ...kilos }], 1);
+  expect(deviceRows.value.map(({ stock }) => stock)).toEqual([70, 3.8]);
+  soldHere([bag, { productId: "a", ...kilos }, { productId: "b", ...kilos }], -1);
+  expect(deviceRows.value.map(({ stock }) => stock)).toEqual([100, 4]);
+});

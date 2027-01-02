@@ -12,10 +12,11 @@
   movimientos y rige RF-IN-05. «Contados hoy» muestra cada producto una vez, con su último conteo.
 - **RF-IN-05** `[OK]` Si al contar un producto inventariado la cantidad difiere, se corrige y se genera una anomalía.
 - **RF-IN-06** `[OK]` Ubicación del producto en el local: texto libre opcional.
-- **RF-IN-07** `[OK]` Stock mínimo opcional por producto; los que están por debajo aparecen sugeridos al armar pedidos.
+- **RF-IN-07** `[OK]` Stock mínimo opcional por producto, en su unidad de venta; los que están por debajo aparecen sugeridos al armar pedidos.
 - **RF-IN-08** `[SI]` Bajas por rotura, vencimiento o uso propio, siempre con motivo.
 - **RF-IN-09** `[SI]` Algunos productos se compran por caja y se venden por unidad; las unidades
-  por caja salen de la lista de precios.
+  por caja salen de la lista de precios. Lo que cada unidad de la lista trae en kilos, metros o litros lo dice una persona (RF-VE-18); al recibir se
+  multiplica por las dos.
 - **RF-IN-10** `[OK]` Indicador de avance del inventario: qué parte de los productos vendidos en
   los últimos N días (configurable, inicial 30) ya está inventariada, más la cantidad de productos
   inventariados y el valor de su stock. (El total real de productos no se puede conocer.)

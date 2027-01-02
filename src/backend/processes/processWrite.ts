@@ -12,7 +12,7 @@ import type { BpmnWrite } from "@modules/bpmn/server/bpmnWrite";
 import type { BpmnTables } from "@modules/bpmn/server/tables";
 import { processLimits, versionsKeptParam } from "@shared/processes/processLimits";
 import { fromE4 } from "@shared/units/fromE4";
-import { peopleNames } from "./peopleNames";
+import { peopleNames } from "@backend/app/peopleNames";
 
 // The name each file written records as its exporter.
 const exporter = "Ferrebress";
@@ -24,7 +24,7 @@ export const processWrite = async <T>(
   const { db, clock, session } = c.var;
   const done = await db.transaction().execute(async (trx) => {
     const params = await readParams(trx);
-    const limits = processLimits(fromE4(params[versionsKeptParam]) as number);
+    const limits = processLimits(fromE4(params[versionsKeptParam]));
     const write: BpmnWrite = {
       db: trx as unknown as Transaction<BpmnTables>,
       limits,

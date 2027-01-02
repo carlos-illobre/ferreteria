@@ -2,6 +2,7 @@
 import type { JSX } from "preact";
 import { Help, Pill, Toolbar } from "@modules/ui-kit/client/ui/index";
 import { SaleChips } from "./SaleChips";
+import { SellerPick } from "./SellerPick";
 import styles from "./SalesTools.module.css";
 
 const ListHelp = (): JSX.Element => (
@@ -16,13 +17,18 @@ const ListHelp = (): JSX.Element => (
       luz), a mano o desde una foto. <Pill tone="outline">En papel</Pill> marca esas ventas: van con el día,
       sin hora.
     </p>
+    <p>
+      Si ese día vendió más de una persona, cada venta dice quién la hizo y se pueden ver las de una sola, con
+      lo que vendió. La caja es siempre la de todo el local.
+    </p>
   </Help>
 );
 
 // Each filter says how many it has: no count of its own.
 export const SalesTools = (): JSX.Element => (
-  <Toolbar class={styles.tools}>
+  <Toolbar isWrapping class={styles.tools}>
     <SaleChips />
+    <SellerPick />
     <ListHelp />
   </Toolbar>
 );

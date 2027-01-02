@@ -19,7 +19,7 @@ import type {
   VersionRow,
   VersionsData,
 } from "@shared/processes/types";
-import { peopleNames } from "./peopleNames";
+import { peopleNames } from "@backend/app/peopleNames";
 import { bpmnDb } from "./processWrite";
 
 type Named = (id: string) => string;

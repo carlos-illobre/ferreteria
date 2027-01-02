@@ -141,6 +141,19 @@ const paymentsOf = (seed: Seed): PeriodReport["payments"] =>
     };
   });
 
+// RF-RE-06: from the month on, two people sold.
+const sellersOf = ({ sales, profit, salesCount }: Seed): PeriodReport["bySeller"] => {
+  if (salesCount < 200) return null;
+  const part = (id: string, name: string, share: number) => ({
+    ...{ id, name, amount: Math.round(sales * share), count: Math.round(salesCount * share) },
+    profit: Math.round(profit * share),
+  });
+  return {
+    sellers: [part("u1", "Usuario de prueba", 0.6), part("u2", "Ana Prueba", 0.35)],
+    unknown: Math.round(sales * 0.05),
+  };
+};
+
 const reportOf = (period: ReportPeriod): PeriodReport => {
   const { labels, values, changes, fixedCostsByCategory, ...seed } = seeds[period];
   // What the month's purchases and collections scale with.
@@ -156,6 +169,7 @@ const reportOf = (period: ReportPeriod): PeriodReport => {
     changes: { sales: changes[0], profit: changes[1], fixedCosts: changes[2], result: changes[3] },
     payments: paymentsOf(seeds[period]),
     invoiceA: Math.round(seed.sales * 0.25),
+    bySeller: sellersOf(seeds[period]),
     invoiceB: Math.round(seed.sales * 0.75),
     purchases: Math.round(5480000 * scale),
     collectedFromCustomers: Math.round(612000 * scale),

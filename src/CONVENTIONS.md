@@ -2,7 +2,7 @@
 
 Read before touching `src/`. Decisions: `docs/adr/` (index in its README); build order: `docs/plan/`. ESLint enforces the limits;
 `pnpm check` must pass (the same checks every PR runs, workflow «Revisión»: ADR-0011): lint, types,
-format, own checks (headers, links, migrations, deploy and CI scripts, git conflict markers), secrets, `pnpm audit --prod`, tests with
+format, own checks (headers, links, migrations, deploy and CI scripts, git conflict markers, no supplier's sheet), secrets, `pnpm audit --prod`, tests with
 coverage, build and first-load size. The full suites (all unit tests with coverage, end-to-end, visual) run on
 GitHub, on the PR; locally run lint, types, format, `pnpm checks`, `pnpm secrets` before every push, and only the
 tests of what changed. A PR is ready when every check is green. A change that is only documentation (`proceso-sdd/`, and `.md` outside `src/`,
@@ -449,6 +449,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Precio a mano | manualPrice |
 | IVA: la alícuota de un producto / la general, de Administración / cuál era en un momento / cuánto hay en un precio | `vatRate` (`vat_rate_e2`) / param `vat`, `is_vat_general` (`generalVat`, `changeGeneralVat`, `general_vat_change`) / `vatRateAt` / `vatWithin`, `vatByRate` |
 | Paso de venta (del producto, o de su unidad en Administración) | `saleStep` (`sale_step_milli`) / `saleStepOf`, `unitSteps` |
+| Unidad de venta, elegida por una persona / Lo que trae lo que dice la lista / En qué está una cantidad ya escrita / El precio de lo que dice la lista | `SaleUnit`, `ChosenUnit` (`changeSaleUnit`, `changeUnit`) / `content` (`unit_content_milli`) / `SoldBy` (`contentFor`, `productUnits`, `soldByOf`) / `listedPrice` (`listedPriceOf`) |
 | Stock mínimo | minStock |
 | Sugerido por stock mínimo | `SuggestedProduct` |
 | Ubicación (en el local) / Ubicación y mínimo | location / stockPlace |
@@ -478,6 +479,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Parecido (de lo anotado con un producto) / Los parecidos para elegir / «Para revisar», «Como la vez pasada» | likeness (`src/shared/likeness`, `alikeProducts`, `chooseAlike`) / `NotebookOption` (`offeredProducts`) / `NotebookMatch` `likely`, `remembered` |
 | El producto de un renglón del remito / Los parecidos para elegir / «No es ese», «Cambiar» | `productMatch` (`isGuess`; `match: "likely"`) / `LineOption` (`domain/Alike`) / `leaveOption` |
 | Lo que se recuerda de un texto del cuaderno | `paper_text` (`likenessKey`, `picksOf`, `rememberPicks`, `rememberedProducts`) |
+| Quién vendió (quién cobró la venta) / Cargó (una en papel) | `seller` (`charged_by`, `daySellers`, `bySeller`) / `loadedBy` (`loaded_by`) |
 | Cuenta corriente | account (customer credit) |
 | Cliente / Bloquear | customer / `blockCustomer` |
 | Cobrar la cuenta / Imputación / Compra saldada | `chargeAccount` / `imputePayment` (`account_imputation`) / `isPurchasePaid` |
@@ -510,6 +512,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Celular vinculado / Conectado | linkedPhone (`useLinkedPhone`, `LinkedPhoneLayer`) / presence |
 | Escanear con el celular para la compu | `askPhoneScan` (event `phoneScan`) / `ScanForComputer` (on the phone) |
 | Conectar el celular (desde «Escanear» o una foto) / Quitar el código | `phoneConnect`, `ConnectPhone` / `removeBarcode` |
+| Buscar por voz / Escuchar una vez / De lo dicho a lo que se busca | `createVoiceSearch` (`VoiceField`, `VoiceButton`) / `listen` (`domain/Voice`) / `spokenSearches` (`@shared/voice`) |
 | Catálogo en el dispositivo | deviceCatalog (`domain/DeviceCatalog`) |
 | Versión del catálogo / «El catálogo cambió» | catalogVersion / `catalogChanged` |
 | Identificador de la base (del catálogo en el dispositivo) | `databaseId` (tabla `database_id`, `renewDatabaseId`) |

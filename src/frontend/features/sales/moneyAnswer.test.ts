@@ -19,7 +19,7 @@ toastSettings.isCancelled = isCancelledRequest;
 const paper: DaySale = {
   ...{ id: "v1", time: null, summary: "Pinceleta", total: 5000, returned: 0, inCash: 5000 },
   ...{ items: [{ lineId: "v1-0", name: "Pinceleta", quantity: 1, unit: null }], paymentMethod: "cash" },
-  ...{ invoiceType: "B", customer: null, voidNote: null },
+  ...{ invoiceType: "B", customer: null, voidNote: null, seller: null, loadedBy: null },
 };
 
 it("RF-VE-08: asked of a void of a paper sale, on a later day, with something left to give back", () => {

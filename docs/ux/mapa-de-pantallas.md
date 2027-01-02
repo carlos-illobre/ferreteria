@@ -39,11 +39,12 @@
 ## Componentes comunes
 | Componente | Dónde se usa | Qué hace |
 |---|---|---|
-| **Buscador** | Productos, Vender, Inventario, Pedido | Texto + botón de escanear (cámara). En la laptop recibe también lo escaneado desde el celular. Contextos venta/compra (CU-06). Orden de lo que muestra: RF-VE-14. |
+| **Buscador** | Productos, Vender, Inventario, Pedido | Texto + botón de escanear (cámara) a la izquierda y micrófono a la derecha, adentro de la caja (RF-VE-21). En la laptop recibe también lo escaneado desde el celular. Contextos venta/compra (CU-06). Orden de lo que muestra: RF-VE-14. |
 | **Tarjeta de producto** | Resultados de búsqueda | Nombre, marca, presentación, proveedor, precio sugerido, stock o "sin contar", discontinuado (RF-VE-01). |
 | **Asociar código** | Al escanear un código desconocido | "No conozco este código: buscá el producto" → elegir → queda asociado (RF-VE-10). |
 | **Fórmula explicada** | Vender, Detalle de producto, Cliente | Base (y su origen) → % ganancia → IVA, sumado o ya incluido en la lista, con valores (CU-07, RF-PR-15); el recargo y el redondeo van sobre el total de la venta. |
 | **Selector de %** | Vender, Productos, Producto | Las 5 opciones (300/200/100/50/25) y «Otro», con el último elegido marcado; en el renglón de Vender en la computadora, el botón «Ganancia 100 %», que las abre (RF-PR-02). |
+| **Unidad de venta** | Vender, Producto | «Unidades ▾», chico, debajo de la cantidad; en el celular, en la hoja del renglón. Abre Unidades, Metros, Kilos y Litros, y pregunta cuánto trae (RF-VE-18). |
 | **Teclado numérico grande** | Cantidades, montos, precio manual | Respeta el paso de venta de los productos fraccionables (RF-VE-07). |
 | **Aviso de anomalía** | Tras una operación que la genera | Mensaje breve no bloqueante ("Quedó registrado en Anomalías"). |
 
@@ -129,8 +130,8 @@
   dispositivo, con la lista de ventas que esperan (CU-25).
 
 ### P-05 Ventas del día y caja [OK: ventas y caja en una sola pantalla]
-- **Muestra:** ventas del día (hora, total, medio, comprobante, marca de diferida/anulada); totales por medio de pago.
-- **Acciones:** anular · devolver productos (motivo) · **cargar venta diferida** (fecha real sin hora, cantidad y precio del papel) · **cerrar caja** (lo esperado por medio vs. lo contado).
+- **Muestra:** ventas del día (hora, total, medio, comprobante, marca de diferida/anulada; quién vendió, si fue más de uno, RF-VE-20); totales por medio de pago.
+- **Acciones:** ver las de un vendedor · anular · devolver productos (motivo) · **cargar venta diferida** (fecha real sin hora, cantidad y precio del papel) · **cerrar caja** (lo esperado por medio vs. lo contado).
 - **Estados:** sin ventas · caja que se abrió sola (se corrige su cambio) · caja cerrada · cerrada sola, sin contar («Contar y cerrar la caja») · diferencia en el cierre (aviso de anomalía).
 
 ### P-06 Inventario
@@ -480,16 +481,19 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-PR-15, RF-PR-17 | P-04 | «Costo … con IVA» en otro color; «Precio por unidad», «Precio total»; «IVA 21 % incluido» en «Cómo sale el total» |
 | RF-PR-16 | P-16 | «IVA», en Precios |
 | RF-VE-01 | P-02, P-04, P-06 | Buscador con marca, presentación, proveedor, stock, «Discontinuado»; escanear con la cámara |
+| RF-VE-21 | P-02, P-04, P-06, P-07, P-09, P-15 | Micrófono en la caja; «Te escucho…»; «El micrófono está bloqueado» |
 | RF-VE-02 | P-04 | Renglón «Sin stock» que se cobra igual |
 | RF-VE-03, RF-VE-04 | P-04, P-05 | Factura A o B; un medio de pago por venta |
 | RF-VE-05 | P-05 | «Cargar ventas en papel»: todas las del día en una planilla, desde la foto del cuaderno o a mano |
 | RF-VE-16, RF-VE-17 | P-05 | Debajo de cada renglón: «En el cuaderno: …», «Para revisar» con «Está bien», «Como la vez pasada», o los parecidos para elegir |
 | RF-VE-06 | P-04 | El buscador solo trae productos de listas o provisorios |
 | RF-VE-07 | P-04, P-16 | Cantidades por metro; paso por unidad en Ventas |
+| RF-VE-18 | P-03, P-04, P-07 | «Kilos ▾» y «¿Cuánto trae lo que dice la lista?»; «÷ 25 kg» en la fórmula; «2 × 25 kg = 50 kg al stock» |
 | RF-VE-08 | P-05 | «Anular» y «Devolver productos», con motivo |
 | RF-VE-09 | P-05, P-15 | «Cerrar la caja»; «Cerrada sola…, sin contar» con «Contar y cerrar la caja»; «Ir a contarla», desde la anomalía |
 | RF-VE-10 | P-02, P-04, P-06 | Caso «Código desconocido»; «Asociar uno» en «Productos» |
 | RF-VE-12, RF-VE-13 | P-05 | Filtros; botón del día («Ver otro día») y «Volver a hoy»; «Abrir la caja» con hora y cambio; «Se abrió sola con la primera venta» con «Corregir el cambio» |
+| RF-VE-19, RF-VE-20 | P-05 | «Vendió Ana Pérez» o «Cargó Ana Pérez» en la venta; «Todos los vendedores ▾» si vendió más de uno |
 | RF-IN-01 a RF-IN-03 | P-03, P-06 · sin pantalla | Stock, inventariado, valor contado |
 | RF-IN-04, RF-IN-05 | P-06 | Inventario; caso «Diferencia» |
 | RF-IN-06, RF-IN-07 | P-03, P-06, P-09 | «Ubicación y mínimo»; sugeridos por stock en el pedido |
@@ -508,6 +512,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-CC-04 | P-11 | Cuenta de cada renglón: precio de hoy, o precio a mano más lo que subió el costo |
 | RF-CC-06 | P-11 | «Bloquear» / «Desbloquear» |
 | RF-CC-07 | P-10 | Filtros «Deben» y «Bloqueados» |
+| RF-RE-06 | P-14 | «Por quién vendió», en «El negocio» |
 | RF-RE-01, RF-RE-05 | P-14, P-05, P-10 | Gráfico de ventas; ventas por hora; cobrado por mes |
 | RF-RE-02 | P-14 | Vista «El negocio» |
 | RF-RE-03 | P-13, P-16 | «Anotar un costo fijo»; recurrentes; categorías en el grupo Costos fijos |

@@ -7,6 +7,9 @@
 # repository comes from the image's name (ghcr.io/<owner>/<repository>, lowercase).
 #   signature.sh install <folder>             the pinned cosign into <folder>, checked by its SHA-256 (deploy.yml,
 #                                             install-common.sh); nothing to do if it is already there
+#   signature.sh approval <image@digest> <commit>   the owner's approval for production (RNF-18): a second signature, of
+#                                             publicar.yml on main, for that commit and the channel «estable»; prints
+#                                             when the last one was given (seconds since 1970, signed with it)
 #   signature.sh verify <image@digest> <commit>   exit 0 only for that signature (switch.sh, install-common.sh,
 #                                             tools/ci/main-image-commit.sh); says why on stderr otherwise. With the
 #                                             cosign the installer left next to it (each installation its own: S7
@@ -21,6 +24,7 @@ COSIGN_ARM64=c84ae4e7cf6e53144927a255cc74f160d737d916332d2e78eec681ec33b90977
 COSIGN_AMD64=51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe
 ISSUER=https://token.actions.githubusercontent.com
 WORKFLOW=.github/workflows/deploy.yml@refs/heads/main
+APPROVAL=.github/workflows/publicar.yml@refs/heads/main
 
 fail() {
   echo "ERROR: $*" >&2
@@ -55,22 +59,37 @@ install_cosign() {
 
 # The owner and repository match case-insensitively (the image name is lowercase, the certificate keeps GitHub's
 # case); the workflow and the branch match exactly.
-verify_image() {
-  local image=$1 commit=$2 slug out
+signed_by() {
+  local workflow=$1 image=$2 commit=$3 slug out status=0
   [[ $image =~ ^ghcr\.io/([a-z0-9-]+/[a-z0-9._-]+)@sha256:[0-9a-f]+$ ]] || fail "No es una imagen de GHCR fijada por digest: $image"
   slug=${BASH_REMATCH[1]}
   [[ $commit =~ ^[0-9a-f]{40}$ ]] || fail "El commit va completo, con sus 40 caracteres: $commit"
   slug=${slug//./\\.}
-  if ! out=$("$COSIGN" verify --certificate-oidc-issuer "$ISSUER" \
-    --certificate-identity-regexp "^https://github\.com/(?i:$slug)/${WORKFLOW//./\\.}\$" \
-    -a "commit=$commit" "$image" 2>&1 >/dev/null); then
-    echo "${out##*$'\n'}" >&2
-    fail "$image no tiene la firma de $WORKFLOW para el commit $commit: no la uso."
-  fi
+  out=$(mktemp)
+  "$COSIGN" verify --certificate-oidc-issuer "$ISSUER" \
+    --certificate-identity-regexp "^https://github\.com/(?i:$slug)/${workflow//./\\.}\$" \
+    -a "commit=$commit" "${@:4}" "$image" 2>"$out" || status=$?
+  [[ $status -eq 0 ]] || tail -1 "$out" >&2
+  rm -f -- "${out:?}"
+  return "$status"
+}
+
+verify_image() {
+  signed_by "$WORKFLOW" "$1" "$2" >/dev/null || fail "$1 no tiene la firma de $WORKFLOW para el commit $2: no la uso."
+}
+
+# Cosign prints what each signature says: a version approved twice has two, and the last one counts.
+approval() {
+  local said when
+  said=$(signed_by "$APPROVAL" "$1" "$2" -a canal=estable) ||
+    fail "$1 no tiene la aprobación del responsable ($APPROVAL) para el commit $2: no la uso."
+  when=$(grep -oE '"orden":"[0-9]{1,12}"' <<<"$said" | grep -oE '[0-9]+' | sort -n | tail -1)
+  [[ -n $when ]] || fail "La aprobación de $2 no dice cuándo se dio: no la uso."
+  echo "$when"
 }
 
 usage() {
-  fail "Uso: $0 install <carpeta> | verify <imagen@digest> <commit>"
+  fail "Uso: $0 install <carpeta> | verify <imagen@digest> <commit> | approval <imagen@digest> <commit>"
 }
 
 case ${1:-} in
@@ -81,6 +100,10 @@ case ${1:-} in
   verify)
     [[ $# -eq 3 ]] || usage
     verify_image "$2" "$3"
+    ;;
+  approval)
+    [[ $# -eq 3 ]] || usage
+    approval "$2" "$3"
     ;;
   *) usage ;;
 esac

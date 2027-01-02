@@ -14,6 +14,8 @@ export interface Finder {
   onInput: (query: string) => void;
   onFocus: () => void;
   onKey: (event: KeyboardEvent) => void;
+  // RF-VE-21: whether it has something for what was said.
+  finds: (query: string) => boolean;
 }
 
 const useClickOutside = (onOutside: () => void): Finder["wrap"] => {
@@ -63,5 +65,7 @@ export const useFinder = (
     setActive(0);
     setIsOpen(true);
   };
-  return { query, words, hits, active, isShown, wrap, pick, onInput, onFocus: () => setIsOpen(true), onKey };
+  const finds = (said: string): boolean => search(wordsOf(said)).length > 0;
+  const onFocus = (): void => setIsOpen(true);
+  return { query, words, hits, active, isShown, wrap, pick, onInput, onFocus, onKey, finds };
 };

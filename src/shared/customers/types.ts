@@ -1,6 +1,6 @@
 // What Clientes and Cliente exchange with the backend (CU-14). Amounts in pesos, percentages 0–100.
 import type { InferOutput } from "valibot";
-import type { InvoiceType, PriceFacts, Product } from "../sell/types";
+import type { InvoiceType, PriceFacts, Product, SoldBy } from "../sell/types";
 import type { accountPaymentMethods, chargeAccountSchema, customerSchema } from "./schemas";
 
 // What the seller types for a customer (RF-CC-01): only the name is required.
@@ -28,8 +28,9 @@ export interface CustomerSummary extends CustomerFields {
   daysWithoutPaying: number | null;
 }
 
-// A product the customer took on account: stored as product and quantity, not as money (RF-CC-04).
-export interface AccountLine {
+// A product the customer took on account: stored as product and quantity, not as money (RF-CC-04). In the unit it was sold in
+// (RF-VE-18).
+export interface AccountLine extends SoldBy {
   // The day of the purchase («11/12»); the lines of one day are one purchase.
   date: string;
   productId: string;

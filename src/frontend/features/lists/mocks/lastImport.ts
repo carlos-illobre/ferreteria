@@ -12,8 +12,8 @@ export const lastImport: ImportSummary = {
   unreadCount: 3,
   averageChange: 4.8,
   topRises: [
-    { name: 'Llave ajustable 6" serie 700 Cr-V Bulit', code: "PZA AJ P6", before: 8990, now: 9420 },
-    { name: "Adhesivo Suprabond transparente 100 ml", code: "SBD TR PR 100 E", before: 6980, now: 7400 },
+    { name: 'Llave ajustable 6" serie 700 Cr-V Bulit', code: "LLV AJ P6", before: 8990, now: 9420 },
+    { name: "Adhesivo Suprabond transparente 100 ml", code: "ADH TR PR 100 E", before: 6980, now: 7250 },
     { name: 'Pinza universal 8" mango bimaterial', code: "PZA UN 8", before: 12400, now: 13150 },
     { name: "Destornillador Phillips PH2 x 150 mm", code: "DST PH2 150", before: 3210, now: 3380 },
   ],

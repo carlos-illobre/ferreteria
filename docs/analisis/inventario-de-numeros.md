@@ -44,6 +44,7 @@ grupo. «Ya está» = campo en Administración hoy.
 |---|---|---|---|---|---|
 | Recargo o descuento de cada medio de pago (RF-PR-11) | `paramCatalog.ts:16-21` | 0, 0, 0, 0, 10 (crédito), 0 % | negocio | −50 – 50 %: hoy no tiene mínimo ni máximo | Ya está (sin límites) |
 | Paso de venta del metro, kilo y litro (RF-VE-07) | `paramCatalog.ts:23-25` | 0,5 m · 0,1 kg · 0,5 l | negocio | 0,01 – 10: un paso 0 (hoy permitido) no avanza | Ya está (sin máximo) |
+| Lo más que puede traer lo que dice la lista (RF-VE-18) | `src/shared/sell/saleContentMost.ts:2` | 100.000 m, kg o l | técnico: tope de lo escrito | — | Queda en el código |
 | Días atrás para cargar ventas en papel (RF-VE-05) | `paramCatalog.ts:27` | 7 días | negocio | 0 – 60 días: más atrás ya no es un cuaderno pendiente | Ya está (sin máximo) |
 | Ventana de «Deshacer»: lo que tarda en salir una venta, cobro o baja (RNF-08, RF-GE-05) | `src/modules/ui-kit/client/ui/Toast/sendWithUndo.ts:8` y el aviso que lo ofrece, `src/modules/ui-kit/client/ui/Toast/showToast.ts:13` | 5 s | negocio: cuánto tiempo hay para arrepentirse | 3 – 15 s: menos no da a tocar; más demora lo guardado; la aprobación del precio (10 min, §4) siempre lo cubre | Nuevo |
 | Horas del tramo «más vendido» de Ventas del día (RF-VE-12) | `src/backend/sales/hourSales.ts:7` | 3 h | negocio (dudoso: es lo que dice la pantalla) | 1 – 6 h | Nuevo |
@@ -233,6 +234,9 @@ No se duplican: cada una los declara. Los de seguridad, en `securityLimits.ts`.
 | Menos de medio peso queda pagado | `src/shared/customers/isPurchasePaid.ts:5` | $ 0,50 | Los montos se escriben al peso |
 | Tamaño y calidad de las fotos al achicarlas (ADR-0026 §1) | `src/frontend/lib/image/imageSizes.ts:9-15` | 800, 160, 320, 1600, 1366 px | Dudoso: van atados a los 5 MB y a la lectura de IA; nadie los puede juzgar desde una pantalla |
 | Cada cuánto mira la cámara un código | `src/frontend/domain/BarcodeScanner/useBarcodeReader.ts:7` | 100 ms | Batería contra rapidez (ADR-0035) |
+| Lo más que escucha el micrófono, lo que espera las últimas palabras, y lo que no toma un Enter después de buscar (RF-VE-21) | `src/frontend/domain/Voice/listen.ts`, `boxWhileVoice.ts` | 20 s; 3 s; 0,6 s | Que no quede abierto con ruido; el último, igual que RF-TE-13 |
+| Formas de escribir lo dicho que se buscan, y por cuánto tiempo (RF-VE-21) | `src/frontend/domain/Voice/firstFound.ts` | 20; 0,8 s | Cada una recorre todo el catálogo; la página dibuja entre una y otra |
+| Formas de entender lo dicho que se le piden al dictado (RF-VE-21) | `src/frontend/domain/Voice/listen.ts` | 5 | Cada una se busca: más, tarda |
 | Segundos para volver a pedir un QR sin conexión | `useComputerCode.ts:12` | 5 s | Reintento de red |
 | Cifras del teclado de Inventario | `src/frontend/features/count/typeKey.ts:4` | 6 | Sigue al máximo del esquema (999 999) |
 | Huso horario del local | `src/backend/app/signin.ts` (`dayEndOf`), `src/backend/sales/openCash.ts:13` | UTC−3 | Dudoso: Argentina sin horario de verano (ADR-0023 §5) |

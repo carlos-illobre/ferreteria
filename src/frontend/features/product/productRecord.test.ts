@@ -71,7 +71,7 @@ describe("where it is and its minimum (RF-IN-06, RF-IN-07)", () => {
     const store = await loaded();
     store.savePlace(place);
     expect(store.file.value).toMatchObject(place);
-    expect(editsApi.saveStockPlace).toHaveBeenCalledWith("p2", place);
+    expect(editsApi.saveStockPlace).toHaveBeenCalledWith("p2", place, null);
   });
 
   it.each(failures)("RF-GE-02: not saved (%s), they stay on screen, with «Reintentar»", async (kind) => {
@@ -96,7 +96,7 @@ describe("a write-off (RF-IN-08, ADR-0027 §3)", () => {
     await vi.advanceTimersByTimeAsync(4900);
     expect(editsApi.saveWriteOff).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(100);
-    expect(editsApi.saveWriteOff).toHaveBeenCalledWith(writeOff, expect.any(String));
+    expect(editsApi.saveWriteOff).toHaveBeenCalledWith({ ...writeOff, unit: null }, expect.any(String));
   });
 
   it("RNF-08: «Deshacer» puts the units back and nothing is sent", async () => {

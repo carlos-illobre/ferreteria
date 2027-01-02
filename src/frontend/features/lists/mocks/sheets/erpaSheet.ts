@@ -23,7 +23,7 @@ type Known = [facts: string[], price: number, id: string];
 const known: Known[] = [
   [
     [
-      "SBD TR PR 100 E",
+      "ADH TR PR 100 E",
       "SUPRABOND",
       "12",
       "ESTUCHE",
@@ -31,16 +31,16 @@ const known: Known[] = [
       "Varios",
       "ADHESIVO DE CONTACTO SUPRABOND TRANSPARENTE 100 ML",
     ],
-    7399.9,
+    7250.4,
     "p4",
   ],
   [
-    ["3MELAIUH0464", "3M", "10", "ROLLO", "20 m", "Varios", "CINTA AISLADORA 3M TEMFLEX 1550 AZUL 20 M"],
-    2198.25,
+    ["3MAISLAZ0020", "3M", "10", "ROLLO", "20 m", "Varios", "CINTA AISLADORA 3M TEMFLEX 1550 AZUL 20 M"],
+    2150.75,
     "p2",
   ],
   [
-    ["PZA AJ P6", "BULIT", "6", "BLISTER", '6"', "Varios", 'LLAVE AJUSTABLE PROFESIONAL 6" SERIE 700 CR-V'],
+    ["LLV AJ P6", "BULIT", "6", "BLISTER", '6"', "Varios", 'LLAVE AJUSTABLE PROFESIONAL 6" SERIE 700 CR-V'],
     9420.1,
     "p3",
   ],

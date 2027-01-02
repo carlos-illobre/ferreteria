@@ -64,7 +64,7 @@ test.describe("states", () => {
     while ((await remove.count()) > 0) await remove.first().click();
     await page.getByText("El pedido está vacío").waitFor();
     // Each line taken out leaves a toast with «Deshacer»; they go away by themselves (5 s).
-    await expect(page.getByRole("status")).toHaveCount(0, { timeout: 10_000 });
+    await expect(page.getByRole("button", { name: "Deshacer" })).toHaveCount(0, { timeout: 10_000 });
     await shot(page, "order-empty");
   });
 });

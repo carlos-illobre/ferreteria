@@ -25,13 +25,18 @@ instalar o vive en el servidor (`env`). Los comentarios citan ADR de este reposi
 | `app-setup.sh` | Opcional: los pasos propios de la instalación y sus opciones (Ferrebress: `--email` y `--email-again`, el primer correo autorizado, dos veces) y lo que nunca sale del servidor en una mudanza (las fotos de documentos, ADR-0026 §2) | Propio |
 | `sql.sh` | Una sentencia SQL sobre la base, dentro del contenedor, con parámetros (ADR-0032 §8); la que escribe pide `--instalacion <nombre>` (RF-CF-24) | Genérico para una imagen Node con `better-sqlite3` y `DB_FILE`; si no, se reescribe o se borra |
 | `install-common.sh` | Instalar, restaurar o poner al día, idempotente: paquetes y cosign, usuario, el socket y su grupo, Quadlet, `env` y el tema, imagen firmada, `app-setup.sh`, despliegue automático, sitio de Caddy, verificación. Root no escribe nada dentro de la carpeta del usuario: lo hace como ese usuario | Genérico |
-| `install-caddy.sh` | Lo usa el anterior: suma el sitio al Caddy compartido sin reemplazar su configuración, lo recarga (o lo reinicia una sola vez, para que tome el grupo del socket) y verifica HTTPS, salud y cabeceras | Genérico |
-| `app-user.sh` | Lo usan los scripts: lee `app.conf` y el archivo del ambiente del clon ([abajo](#preproducción-el-archivo-del-ambiente)), dice a qué instalación hablan, el usuario de la aplicación, la carpeta de root del despliegue, el socket y su grupo, `as_app` y `write_as_app`, las plantillas (`render`) y la revisión de `app.conf` | Genérico |
+| `install-room.sh` | Lo usa el anterior: si hay lugar para una instalación más, y la prioridad y el disco propio de producción ([abajo](#varias-instalaciones-en-una-máquina)) | Genérico |
+| `install-address.sh`, `old-address.caddy` | El cambio de dirección: las dos abren la aplicación y después la vieja dice cuál es la nueva ([guía](oracle/README.md#cambiar-la-dirección)). El texto de la página es de la aplicación | Genérico / propio |
+| `google.sh` | La parte de Google de una instalación, en Cloud Shell: crea el proyecto y prende su API con `gcloud`; para lo demás abre cada página con sus valores para pegar ([guía](oracle/README.md#5-ingreso-con-google-a6)) | Propio |
+| `google-keys.sh` | En el servidor: pide el cliente de Google del ingreso, lo prueba con Google y lo guarda en `env`, sin mostrar el secreto | Propio |
+| `uninstall.sh` | Saca una instalación de la máquina, solo lo suyo; pide `--instalacion <nombre> --borrar-datos` | Genérico |
+| `install-caddy.sh` | Lo usa el anterior: instala Caddy si no hay, suma el sitio al Caddy compartido sin reemplazar su configuración, lo recarga (o lo reinicia una sola vez, para que tome el grupo del socket) y verifica HTTPS, salud y cabeceras | Genérico |
+| `app-user.sh` | Lo usan los scripts: lee `app.conf` y el archivo del ambiente del clon ([abajo](#varias-instalaciones-en-una-máquina)), dice a qué instalación hablan, el usuario de la aplicación, la carpeta de root del despliegue, el socket y su grupo, `as_app` y `write_as_app`, las plantillas (`render`) y la revisión de `app.conf` | Genérico |
 | `app.container` | Plantilla del contenedor como Quadlet de Podman (ADR-0045): sin puerto, la carpeta del socket, topes, protecciones, registros | Genérico |
 | `listen.service`, `deploy.service` | Plantillas de las dos unidades de systemd del usuario: la que escucha el aviso y la que despliega | Genérico |
-| `switch.sh` | El despliegue (ADR-0032 §5): la imagen `:main`, o `sudo deploy/switch.sh --instalacion <nombre> <commit>` para volver atrás (en preproducción, la única forma); solo una imagen firmada | Genérico |
+| `switch.sh` | El despliegue (ADR-0032 §5): la imagen `:main`, o `sudo deploy/switch.sh --instalacion <nombre> <commit>` para volver atrás (en preproducción, la única forma), o `--volver` para la de antes; en producción, sin argumentos, la aprobada (`:estable`); solo una imagen firmada | Genérico |
 | `build-here.sh` | Sin GitHub Actions: construye en el servidor una versión de `main` y la pone con `switch.sh` ([abajo](#construir-en-el-servidor-cuando-github-no-construye)) | Genérico |
-| `signature.sh` | La firma de la imagen (ADR-0041 §6): instala cosign fijado por su SHA-256 y comprueba que la imagen la firmó `deploy.yml` en `main` para ese commit | Genérico |
+| `signature.sh` | Las firmas de la imagen (ADR-0041 §6): instala cosign fijado por su SHA-256 y comprueba que la imagen la firmó `deploy.yml` en `main` para ese commit, y la aprobación para producción, de `publicar.yml` | Genérico |
 | `ntfy-listen.sh` | Escucha el tema secreto de ntfy con una conexión saliente y arranca el despliegue (ADR-0032 §4) | Genérico |
 | `data-copy.sh` | Exporta e importa los datos para mudar de máquina; importar pide `--instalacion <nombre>` (RF-CF-24) | Genérico |
 | `backup-restore.sh` | Restaura una copia de Google Drive por SSH, o hace el simulacro, con la orden de la aplicación (`APP_RESTORE_COMMAND`); deja la base de antes al lado; baja una copia a una carpeta de root para llevarla a preproducción ([abajo](#copias-de-seguridad-en-google-drive)) | Genérico |
@@ -39,6 +44,7 @@ instalar o vive en el servidor (`env`). Los comentarios citan ADR de este reposi
 | `test-kit.sh`, `*_test.sh` | Las pruebas (`pnpm checks`), cada una para esta aplicación y para otra inventada | Genérico |
 | `../.github/workflows/imagen.yml` | Construye la imagen al lado de la revisión de `main` (la llama `revision.yml`), comprueba su peso y la deja en un artefacto, con su SHA-256 en el registro del trabajo, sin publicar; lee `app.conf` | Genérico |
 | `../.github/workflows/deploy.yml` | «Despliegue»: si la revisión pasó, publica la imagen del artefacto (solo con el SHA-256 de ese registro, `tools/ci/image-sha.mjs`), la firma, avisa y espera la salud; lee `app.conf` | Genérico |
+| `../.github/workflows/publicar.yml` | «Pasar a producción»: a mano y con la aprobación del responsable, la versión que corre en pruebas pasa a `:estable` (`tools/ci/approval-summary.mjs` escribe qué trae desde la última aprobada, `tools/ci/approved-commit.sh`) | Genérico |
 | `../.github/workflows/revision.yml` (trabajo `cambios`), `../tools/ci/` | Decide qué corre un cambio: `changes.mjs` (documentación o código; si cambió la imagen), `docs-only.sh`, `main-image-commit.sh` (el commit de `:main`, solo si está firmada); `url-dependencies.mjs` audita las dependencias instaladas desde una dirección; `image-sha.mjs` compara la imagen bajada con el SHA-256 del registro que la construyó | Genérico; las carpetas de código de `changes.mjs` se ajustan si el proyecto tiene otra estructura |
 
 ## app.conf
@@ -48,7 +54,7 @@ cada uno antes de cambiar nada, y el servidor guarda una copia de root en `/usr/
 
 | Clave | Para qué |
 | --- | --- |
-| `APP_NAME` | Un solo nombre para todo: usuario de Linux, contenedor, servicios `<nombre>.service`, `<nombre>-listen.service` y `<nombre>-deploy.service`, sitio `<nombre>.caddy` y carpetas de estado. En un clon de preproducción, `<nombre>-preproduccion` ([abajo](#preproducción-el-archivo-del-ambiente)) |
+| `APP_NAME` | Un solo nombre para todo: usuario de Linux, contenedor, servicios `<nombre>.service`, `<nombre>-listen.service` y `<nombre>-deploy.service`, sitio `<nombre>.caddy` y carpetas de estado. En un clon de producción o de preproducción, `<nombre>-<ambiente>` ([abajo](#varias-instalaciones-en-una-máquina)) |
 | `APP_HEALTH_PATH`, `APP_VERSION_FIELD` | La ruta de salud y el campo del JSON que dice el commit exacto |
 | `APP_DATA_DIR` | La carpeta del contenedor con todo el estado; se monta `~<nombre>/data` |
 | `APP_IMAGE_UID` | El uid con que corre la imagen, mapeado al usuario de la aplicación |
@@ -86,6 +92,7 @@ Con `<app>` = `APP_NAME`:
   máquina permite espacios de nombres de usuario, `<app>-listen.service.d/sandbox.conf`. Estado en
   `~<app>/.local/state/` (`<app>-listen/last-id`, `<app>-deploy/`). El tema de ntfy lleva solo los avisos de
   despliegue: si una instalación anterior dejó unidades `<app>-notice.*`, el instalador las apaga y las borra.
+- `old-domain`, en la misma carpeta, con la dirección de antes mientras dura un cambio de dirección.
 - `cosign` en `/usr/local/lib/<app>-deploy/`, uno por instalación (el instalador de otra nunca lo cambia), la versión
   fijada en `signature.sh` y comprobada por su SHA-256; `signature.sh` usa el que tiene al lado y, sin él (CI), el del
   `PATH`.
@@ -103,6 +110,31 @@ Con `<app>` = `APP_NAME`:
 - Comandos como ese usuario desde una sesión de administración: `sudo runuser -u <app> -- env -C /home/<app>
   XDG_RUNTIME_DIR=/run/user/$(id -u <app>) <comando>` (lo que hace `as_app`).
 
+## Varias instalaciones en una máquina
+
+ADR-0032 §12. Pruebas, producción y preproducción pueden vivir en la misma máquina: cada una con **su clon**, su nombre y
+su dirección. No comparten nada más que la máquina y Caddy.
+
+| | Nombre | Cómo cambia de versión |
+| --- | --- | --- |
+| Pruebas (`--ambiente pruebas`) | `<APP_NAME>` | Sola, con cada merge a `main` |
+| Producción (`--ambiente produccion`) | `<APP_NAME>-produccion` | Cuando el responsable aprueba en GitHub la que corre en pruebas ([guía](oracle/README.md#pasar-una-versión-a-producción)) |
+| Preproducción (`--ambiente preproduccion`) | `<APP_NAME>-preproduccion` | Cuando lo pide el responsable |
+
+- El instalador deja el ambiente en `deploy/ambiente` de ese clon (de root, fuera de git), y todos sus scripts hablan con
+  esa instalación. Sin ese archivo, el nombre es `APP_NAME` solo: pruebas, o una producción instalada antes así.
+- **Antes de instalar** mira que haya lugar: memoria disponible para el tope de cada instalación (`APP_MEMORY`) más 512 MB, y en
+  el disco 15 GB para producción (5 para otra) dejando libre el 10 % (5 GB como mínimo).
+- **Producción primero:** más peso en el procesador (`user-<uid>.slice.d/`), la última en cortarse si falta memoria
+  (`user@<uid>.service.d/`) y, con otra instalación al lado, un disco propio de 15 GB: `/var/lib/<nombre>-disk.img`, montado en
+  `/home/<nombre>` por `home-….mount`. El instalador comprueba que esté reservado entero; un `fstrim -a` a mano lo suelta, y volver a correr el
+  instalador lo toma otra vez. Agrandarlo, sin parar nada:
+  ```sh
+  sudo fallocate -l 30GB /var/lib/<nombre>-disk.img
+  disco=$(findmnt -no SOURCE /home/<nombre>) && sudo losetup -c "$disco" && sudo resize2fs "$disco"
+  ```
+- **Sacar una:** `sudo <clon>/deploy/uninstall.sh --instalacion <nombre> --borrar-datos`. Las demás no se enteran.
+
 ## Preproducción: el archivo del ambiente
 
 Una instalación de preproducción (ADR-0057) vive en la máquina de producción, aparte: su propio clon del
@@ -115,10 +147,9 @@ repositorio, instalado con `--ambiente preproduccion --commit <commit>`. El inst
   `check_app_conf` revisa ese nombre. `BACKUP_APP` sigue siendo el `APP_NAME` de `app.conf`: es el nombre de las
   copias de producción que restaura. `switch.sh` saca el mismo nombre de la copia de root.
 - **Un clon no cambia de ambiente:** un clon con el archivo y otro `--ambiente` frena antes de cambiar nada; sin
-  `--ambiente`, sigue siendo de preproducción. Un archivo que dice otra cosa frena cualquier script. Sin el archivo,
-  el clon es el de producción o el de pruebas, como siempre; el de producción no puede pasar a preproducción (la
-  carpeta de root de producción lo anotó), y un clon de preproducción que perdió el archivo frena sin `--ambiente`,
-  porque producción ya está instalada.
+  `--ambiente`, sigue siendo del suyo. Un archivo que dice otra cosa que `produccion` o `preproduccion` frena cualquier
+  script. El de producción no puede pasar a preproducción (la carpeta de root de producción lo anotó), y un clon que
+  perdió el archivo frena sin `--ambiente`.
 - **Sin despliegue automático:** ni tema de ntfy, ni `<nombre>-listen.service` ni su script `ntfy-listen.sh`, ni
   `<nombre>-deploy.service` (si estaban, el instalador los apaga y los borra). La primera instalación pide `--commit`; volver a correrla sin
   `--commit` deja la imagen que corre (comprueba otra vez su firma). `switch.sh` sin commit frena; con un commit,
@@ -193,6 +224,10 @@ unidades del despliegue automático. Las dos instalaciones comparten solo el Cad
    anterior. Con un commit (`sudo deploy/switch.sh --instalacion <nombre> <commit>`): la imagen de ese commit,
    también firmada; nada si la salud ya lo informa. Sin lugar en el disco para el doble de la base, no copia ni
    despliega.
+
+**En producción** (ADR-0041 §6) `switch.sh` sin argumentos toma `:estable` en vez de `:main`, y solo si `signature.sh approval`
+encuentra la firma de `publicar.yml` en `main` para ese commit, dada después del último cambio de versión hecho en ese servidor
+(`~/.local/state/<app>-deploy/approved`, en segundos). Su `<app>-deploy.service` no arranca con la máquina: solo con un aviso.
 
 Las copias instaladas de `switch.sh`, `signature.sh`, `ntfy-listen.sh`, `app.conf` y `app-user.sh`, las unidades,
 cosign y el sitio de Caddy cambian en el servidor solo cuando se vuelve a correr el instalador, nunca con un despliegue
@@ -424,8 +459,8 @@ ferreteria». Seguir en orden; ante una duda sobre la máquina, preguntar al res
 3. Escribir `deploy/Dockerfile`, `.dockerignore` (lista de permitidos), `deploy/env.example` y
    `deploy/site.caddy` (cabeceras y CSP de esa aplicación; que coincidan con `APP_SECURITY_HEADERS`; los topes
    de tamaño, solo en las rutas que reciben archivos, con una prueba que los compare con ellas).
-4. Sin copias en Google Drive: `APP_RESTORE_COMMAND=` vacío en `app.conf` y sin `--ambiente`
-   ([abajo](#copias-de-seguridad-en-google-drive)). `deploy/app-setup.sh`: borrarlo si la aplicación no tiene pasos propios, o reescribir sus tres órdenes
+4. Sin copias en Google Drive: `APP_RESTORE_COMMAND=` vacío en `app.conf`. El ambiente se dice igual: solo
+   `--ambiente pruebas` sigue `main` sola ([arriba](#varias-instalaciones-en-una-máquina)). `deploy/app-setup.sh`: borrarlo si la aplicación no tiene pasos propios, o reescribir sus tres órdenes
    (`check`, antes de cambiar nada; `start`, cuando el contenedor responde y antes del despliegue automático;
    `exclusions`). `deploy/sql.sh`: dejarlo si la imagen es Node con `better-sqlite3` y
    `DB_FILE`; si no, borrarlo o reescribirlo.
@@ -452,6 +487,8 @@ ferreteria». Seguir en orden; ante una duda sobre la máquina, preguntar al res
 
 ### 4. Ajustes de GitHub
 
+- **Ambiente `produccion`** limitado a `main`, con el responsable como revisor obligatorio y sus dos secretos
+  ([paso a paso](oracle/README.md#pasar-una-versión-a-producción)).
 - **Ambiente `pruebas`** limitado a la rama `main`, con los secretos `DEPLOY_NTFY_TOPIC` y `DEPLOY_URL`
   (paso a paso: [oracle/README.md](oracle/README.md#4-conectar-github-con-el-servidor-a5)).
 - **Paquete público** en GHCR después de la primera publicación (paso a paso:
@@ -507,4 +544,5 @@ un usuario sin privilegios (así las corre GitHub):
 `sudo setpriv --reuid=nobody --regid=nogroup --clear-groups env HOME=/tmp TMPDIR=/tmp bash deploy/<x>_test.sh`
 desde una copia del repositorio que ese usuario pueda leer.
 Las de `build-here.sh` usan `git` y `switch.sh` de verdad, con un repositorio inventado en lugar de GitHub.
+Las de `several_test.sh` corren el instalador, `switch.sh` y `uninstall.sh` enteros de dos clones en una máquina inventada.
 Lo que solo se comprueba instalando de verdad: Podman, systemd, Caddy, el firewall, GHCR, Sigstore y ntfy.

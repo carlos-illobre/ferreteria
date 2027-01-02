@@ -2,6 +2,7 @@
 // checked by the server.
 import * as v from "valibot";
 import { idSchema } from "../bounds/idSchema";
+import { unitSeenSchema } from "./unitSeenSchema";
 
 // An amount in pesos the *_e4 columns keep as a safe integer (ADR-0023).
 export const amountSchema = v.pipe(v.number(), v.minValue(0), v.maxValue(1e9));
@@ -17,6 +18,7 @@ const chargeLineSchema = v.object({
   manualPrice: v.nullable(v.pipe(amountSchema, v.gtValue(0))),
   supplierDiscount: v.nullable(v.pipe(v.number(), v.minValue(0), v.maxValue(100))),
   unitPrice: amountSchema,
+  unit: unitSeenSchema,
 });
 
 // RF-VE-04: the six payment methods, in the order of their surcharges in Administración (pay0..pay5).

@@ -14,9 +14,13 @@ import { catalogVersion } from "@backend/app/catalogVersion";
 import { events } from "@backend/app/events";
 import { moveStock } from "@backend/app/moveStock";
 import { newId } from "@backend/app/newId";
+import { soldByOf } from "@backend/app/soldByOf";
+import { unitColumns } from "@backend/app/unitColumns";
 import type { Database } from "@backend/db/schema";
 import { confirmReading } from "@backend/reading/confirmReading";
 import { sumBy } from "@shared/arrays/sumBy";
+import { contentFor } from "@shared/sell/contentFor";
+import { perSaleUnit } from "@shared/sell/perSaleUnit";
 import type { PaperSaleInput, PaperSales } from "@shared/sales/types";
 import { toCents } from "@shared/units/toCents";
 import { toE4 } from "@shared/units/toE4";
@@ -40,18 +44,20 @@ const writeLines = async (
 ): Promise<void> => {
   for (const [position, line] of sale.lines.entries()) {
     const quantityMilli = Math.round(line.quantity * 1000);
-    const { cost, discount } = origin.costs.get(line.productId) as PaperCost;
+    const { cost, discount, product } = origin.costs.get(line.productId) as PaperCost;
+    const soldBy = await soldByOf(trx, product, line.unit);
+    const unitCost = perSaleUnit(cost, contentFor(soldBy, product));
     await trx
       .insertInto("sale_line")
       .values({
         ...{ id: newId(origin.now), sale_id: origin.saleId, position, product_id: line.productId },
         ...{ quantity_milli: quantityMilli, unit_price_e4: toE4(line.price) },
-        ...{ unit_cost_e4: toE4(cost), cost_discount_e2: Math.round(discount * 100), markup_e2: null },
-        ...{ is_manual_price: 1 as const, supplier_discount_e2: null },
+        ...{ unit_cost_e4: toE4(unitCost), cost_discount_e2: Math.round(discount * 100), markup_e2: null },
+        ...{ is_manual_price: 1 as const, supplier_discount_e2: null, ...unitColumns(soldBy) },
       })
       .execute();
     await moveStock(trx, {
-      ...{ kind: "sale", productId: line.productId, quantityMilli },
+      ...{ kind: "sale", productId: line.productId, quantityMilli, soldBy },
       ...{ originId: origin.saleId, userId: origin.userId, now: origin.now },
     });
   }
@@ -69,6 +75,8 @@ const writeSale = async (trx: Transaction<Database>, sale: PaperSaleInput, origi
       ...{ id: saleId, sold_at: null, day: origin.day, is_paper: 1, payment_method: sale.paymentMethod },
       ...{ invoice_type: sale.invoiceType, customer_id: sale.customerId, surcharge_e2: 0 },
       ...{ total_cents: totalCents, voided_at: null, void_reason: null, created_at: now.toISOString() },
+      // RF-VE-19: who loads it is not who sold it.
+      ...{ charged_by: null, loaded_by: userId },
     })
     .execute();
   await writeLines(trx, sale, origin);

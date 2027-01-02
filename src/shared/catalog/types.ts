@@ -1,6 +1,6 @@
 // What Productos and a product's own screen exchange with the backend (CU-06, CU-07, CU-08).
 import type { InferOutput } from "valibot";
-import type { Product } from "../sell/types";
+import type { Product, SaleUnit, SoldBy } from "../sell/types";
 import type { removeBarcodeSchema, saveBarcodeSchema, savePhotoSchema } from "./schemas";
 
 // Discontinued: its supplier took it out of the list; provisional: it came in a delivery note and is
@@ -8,8 +8,8 @@ import type { removeBarcodeSchema, saveBarcodeSchema, savePhotoSchema } from "./
 export type ProductStatus = "listed" | "discontinued" | "provisional" | "notForSale";
 
 // Where it is in the shop and under how many units it is suggested for the next order (RF-IN-06,
-// RF-IN-07). Both optional.
-export interface StockPlace {
+// RF-IN-07). Both optional. The minimum, in the unit it was read or typed in (SoldBy; RF-VE-18).
+export interface StockPlace extends SoldBy {
   location: string | null;
   minStock: number | null;
 }
@@ -46,6 +46,8 @@ export interface WriteOff {
   productId: string;
   quantity: number;
   reason: string;
+  // The unit shown (RF-VE-18).
+  unit?: SaleUnit | null;
 }
 
 export type SaveBarcode = InferOutput<typeof saveBarcodeSchema>;

@@ -1,0 +1,23 @@
+/* The room of the microphone, there before it comes, so the box never moves. */
+@layer components {
+  .slot {
+    flex: none;
+    width: var(--h40);
+    height: var(--h40);
+    margin-right: -4px;
+  }
+  /* An input asks for some 200 px by itself: with the microphone next to it, the phone's screen would not be enough. */
+  label:has(> .slot) > input {
+    width: 0;
+  }
+  label:has(> .slot) > input:placeholder-shown {
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 899px) {
+    .slot {
+      width: var(--h44);
+      height: var(--h44);
+      margin-right: -6px;
+    }
+  }
+}

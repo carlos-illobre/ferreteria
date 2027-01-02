@@ -69,6 +69,26 @@
   (ej. 100 g, 0,5 m); el paso por defecto de cada unidad se configura en Administración.
   En la computadora la cantidad también se escribe; si no es un múltiplo del paso, no cambia.
   Vale con Enter o al salir de la caja, no con cada número.
+  La unidad de cada producto: RF-VE-18.
+- **RF-VE-18** **En qué unidad se vende cada producto:**
+  - `[SI]` Si la lista no lo dice, se elige con un desplegable chico, como el de la ganancia: **Unidades, Metros, Kilos o Litros**. Está
+    en Vender, en la ficha del producto y en su ventana.
+  - `[SI]` Al elegir metro, kilo o litro se pregunta **una vez** «¿Cuánto trae lo que dice la lista?», con 1 puesto y la cuenta a la vista:
+    «$ 50.000 ÷ 25 kg = $ 2.000 por kilo». Queda recordado en ese producto para siempre, también con una lista nueva. Volver a
+    Unidades no pregunta nada, salvo que cambie un stock contado.
+  - `[OK]` Desde ahí, **todo lo de la venta es por esa unidad:** precio, costo, precio sugerido por el proveedor, precio a mano, paso de la
+    cantidad, stock y mínimo. El precio por unidad no se redondea: una bolsa entera vale lo mismo de una manera que de la otra.
+  - `[OK]` El stock contado se convierte por lo que trae, y se muestra antes de aceptar: «4 un. → 100 kg».
+  - `[OK]` **Comprar sigue siendo por lo que vende el proveedor** (la bolsa): pedido, precio, descuentos y factura. Al recibir, cada una suma lo
+    que trae. El sugerido por mínimo va en bolsas enteras, para arriba.
+  - `[OK]` **Lo que ya se vendió queda en su unidad:** así se ve, se devuelve y se debe (RF-CC-04). Una venta empezada, sin internet o en otra
+    pantalla con la unidad de antes es la misma mercadería por la misma plata: 1 bolsa sale como 25 kg del stock.
+  - `[OK]` **Cambiar cuánto trae, en la misma unidad,** con stock contado o un mínimo, pregunta qué pasó, con el resultado de cada respuesta a la vista y
+    ninguna elegida de antemano: «Estaba mal cargado: 4 kg → 100 kg» o «Ahora trae otra cantidad: el stock queda en 4 kg».
+  - `[OK]` **Ventas en papel:** cada renglón queda en la unidad con que se mostró. Si el precio anotado se parece al de la bolsa y no al del kilo, lo dice
+    («Parece el precio de los 25 kg») y con un toque se toma así: «2» son 2 de 25 kg, a lo anotado.
+  - `[OK]` Con «Deshacer», que trae el stock y el mínimo de antes, exactos. Se guarda antes de mostrarse: sin internet no se cambia. Permiso: «Cambiar productos»; sin él, o si la unidad la da la
+    lista, se ve sin botón. Hoy ninguna lista la da.
 - **RF-VE-08** `[SI]` Anular una venta o registrar una devolución, con motivo; el producto vuelve
   al stock; queda en la auditoría.
   `[OK]` Lo devuelto de una venta en cuenta corriente deja de deberse, a lo que vale ese día (RF-CC-04); lo ya pagado
@@ -151,6 +171,26 @@
   producto se actualiza en su lugar y los que aparecen van al final. `[OK]` Los dispositivos reciben los más vendidos como una lista de productos ordenada, **sin cantidades ni
   importes**. El orden solo ya deja ver cuáles se venden más: lo ve cualquiera que use el buscador, aunque no pueda ver
   Reportes. Se acepta.
+- **RF-VE-21** `[SI]` **Buscar productos por voz.** En la caja de cada buscador de productos hay **un solo micrófono**, a la derecha; escanear
+  sigue a la izquierda. Se toca, se habla, y termina solo al callarse, o con otro toque. **Nunca escucha de corrido ni se prende solo.** Lo
+  dicho aparece en la caja mientras se dice, y al final se busca **igual que si se hubiera escrito**: no suma ni abre nada, y el texto queda
+  para corregirlo.
+  - `[OK]` **Dónde:** Vender, Productos, Inventario, Pedido, Recepción a mano, y las ventanas que buscan un producto (dar de baja, código
+    desconocido, elegir otro en Anomalías). En la computadora y en el celular. No está en «Cargar ventas en papel», que tiene una caja por renglón.
+  - `[OK]` **Mientras escucha,** el micrófono toma el color de la marca y la caja dice «Te escucho…». Escribir, Esc o cualquier ventana
+    que se abre (también la de escanear) lo apagan en el momento, igual que irse de la pantalla o esconderla. Como mucho, 20 s.
+    Terminar nunca lo prende: un Enter que llega tarde no hace nada. Un lector de códigos con el cursor en el micrófono lo apaga, y el código
+    va a la caja.
+  - `[OK]` **Lo dicho se busca como lo escriben las listas:** «ocho por cincuenta» es «8 x 50»; «media pulgada», «1/2»; «seis pulgadas», «6"»;
+    «dos y medio milímetros», «2,5 mm»; «doscientos ochenta mililitros», «280 ml»; «eme ocho», «M8»; «pe ve ce», «PVC»;
+    «número ocho», «Nº 8»; «1.500 watts», «1500 w». Salen «de», los
+    artículos y «buscá». Si así no encuentra, prueba otras formas de escribirlo («2.5», «6 pulg», sin la unidad, tal cual se dijo) y las
+    otras formas en que el dictado lo entendió, y usa la primera que encuentra algo.
+  - `[OK]` **Si no se puede,** siempre se sigue escribiendo: sin dictado en el navegador, o si el servidor no deja usarlo, no hay micrófono; sin internet, está apagado y dice
+    por qué; bloqueado o sin micrófono, una ventana dice qué hacer, como la de la cámara (RF-GE-06); si no oyó nada, «No te escuché», y la
+    caja queda como estaba; si falla, lo dice.
+  - `[OK]` Su tecla es Alt + H en toda la aplicación (RF-TE-20), y se cambia en «Atajos de teclado».
+  - `[OK]` El audio lo pasa a texto Chrome, con Google: Ferrebress no lo recibe ni lo guarda (ADR-0066).
 - **RF-VE-15** `[SI]` **Confirmar antes de cobrar:** «Cobrar» muestra antes una ventana, «¿Cobrar $ 95.000?», con lo que es
   fácil equivocar: cómo paga, la factura, el cliente y cuántos productos lleva. «Volver» deja la venta como estaba;
   «Cobrar» la cobra, con su «Deshacer». Vale en la computadora y en el celular, en cuenta corriente y en un corte.
@@ -166,4 +206,12 @@
   - `[SI]` **Se puede apagar** en Configuración, «Confirmar antes de cobrar» («Muestra el total y cómo paga antes de
     cobrar.»). Viene prendida. Es de cada persona y la sigue a cualquier dispositivo; en un corte vale lo último que
     eligió. Apagada, «Cobrar» cobra en el momento, con las demás protecciones.
-
+- **RF-VE-19** `[SI]` **Quién vendió:** cada venta guarda quién la cobró.
+  - `[OK]` Sin internet, quien la cobró en ese momento (RF-SC-20). Con «Registrar igual», quien la hizo, no quien decide (RF-SC-16).
+  - `[OK]` **De una en papel no se sabe quién vendió:** guarda quién la cargó, dice «Cargó Ana Pérez» y no cuenta como vendida por nadie.
+  - `[OK]` Se ve en la ventana de la venta: «Vendió Ana Pérez», con el nombre de su cuenta de Google y nunca el correo (RF-US-28). Lo ve quien
+    ve las ventas. Una cuenta quitada conserva su nombre en lo que vendió.
+  - `[OK]` Las ventas de antes lo toman de Actividad, solo si ahí consta; las demás no dicen nada.
+- **RF-VE-20** `[OK]` **Las ventas de cada uno:** solo en un día en que vendió más de una persona (sin contar lo anulado), Ventas del día dice en cada renglón quién
+  vendió y ofrece «Todos los vendedores ▾». Al elegir a uno se ven sus ventas, y lo vendido, el efectivo, lo digital y lo que va a cuenta son
+  los suyos; los filtros por medio de pago siguen valiendo. **La caja es siempre la de todo el local.** Otro día empieza con todos.

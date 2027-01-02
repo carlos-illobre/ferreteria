@@ -22,6 +22,7 @@ const Detail = ({ line }: { line: SaleLine }): JSX.Element => {
       lineDiscount={line.supplierDiscount}
       suggestedDiscount={sell.data.settings.supplierDiscounts[product.supplier]}
       manualPrice={line.manualPrice}
+      onUnit={(chosen) => sell.chooseUnit(line, chosen)}
       onMarkup={(markup) => isManual || sell.setMarkup(line, markup)}
       onDiscount={(isOn) => sell.setSupplierDiscount(line, isOn)}
       onBackToCalculated={() => sell.backToCalculated(line)}

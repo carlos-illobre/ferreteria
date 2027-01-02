@@ -50,7 +50,7 @@ describe("a compact row (ADR-0029 §1)", () => {
       brand: "Bulit",
       presentation: "Blister",
       supplier: "ERPA",
-      code: "PZA AJ P6",
+      code: "LLV AJ P6",
       barcode: "7790000000017",
       barcodes: ["7790000000017", "7798456777991"],
       listPrice: 9420.1,
@@ -70,7 +70,7 @@ describe("a compact row (ADR-0029 §1)", () => {
       lastManualPrice: null,
       photoUrl: null,
       thumbUrl: null,
-      searchText: 'llave ajustable profesional 6" serie 700 cr-v bulit pza aj p6 blister',
+      searchText: 'llave ajustable profesional 6" serie 700 cr-v bulit llv aj p6 blister',
     });
   });
 

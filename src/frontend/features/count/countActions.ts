@@ -33,8 +33,12 @@ const press = (store: Count, key: string): void => {
 
 // RF-IN-06, RF-IN-07: where it is and its minimum, saved as Ficha de producto does.
 const savePlace = (store: Count, productId: string, place: StockPlace): void => {
+  // The minimum, in the unit its window showed (RF-VE-18).
+  const { location, minStock, unit = null } = place;
   store.places.value = { ...store.places.value, [productId]: place };
-  void saveProductChange("la ubicación y el mínimo", () => saveStockPlace(productId, place));
+  void saveProductChange("la ubicación y el mínimo", () =>
+    saveStockPlace(productId, { location, minStock }, unit),
+  );
 };
 
 // RF-IN-08, ADR-0027 §3: sent 5 s later; «Deshacer» drops it and puts the units back.
@@ -45,8 +49,11 @@ const writeOffOf = (store: Count, { patch }: ProductEdits): CountActions["writeO
     patch(productId, { stock: (productOf(productId)?.stock ?? 0) + quantity });
   return (writeOff) => {
     move(writeOff.productId, -writeOff.quantity);
-    const unit = unitLabel(productOf(writeOff.productId) ?? { unit: null });
-    sendWriteOff({ writeOff, unit, undo: () => move(writeOff.productId, writeOff.quantity) });
+    const { unit } = productOf(writeOff.productId) ?? { unit: null };
+    sendWriteOff({
+      ...{ writeOff: { ...writeOff, unit }, unit: unitLabel({ unit }) },
+      undo: () => move(writeOff.productId, writeOff.quantity),
+    });
   };
 };
 

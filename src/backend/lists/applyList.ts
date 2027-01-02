@@ -52,7 +52,7 @@ const existingOf = (trx: Transaction<Database>, supplierId: string): Promise<Exi
     .select(["id", "code", "status", "name", "brand", "presentation", "search_text", "units_per_pack"])
     .select(["list_price_e4", "is_list_with_vat", "vat_rate_e2", "is_vat_general"])
     .select(["supplier_price_e4", "quantity_note"])
-    .select(["offer_price_e4", "offer_until_day", "unit", "list_sheet"])
+    .select(["offer_price_e4", "offer_until_day", "unit", "unit_content_milli", "list_sheet"])
     .where("supplier_id", "=", supplierId)
     .where("code", "is not", null)
     .execute();
@@ -93,7 +93,7 @@ const place = async (
   product: ListedProduct,
   known: Existing | undefined,
 ): Promise<string> => {
-  const fields = listFields(product, applying.terms, known?.unit ?? null);
+  const fields = listFields(product, applying.terms, known);
   if (known) {
     await keep(applying, known, fields);
     return known.id;

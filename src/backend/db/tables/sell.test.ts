@@ -18,6 +18,8 @@ const expected: ColumnKinds<SellTables> = {
     void_reason: "text null",
     created_at: "text",
     is_void_money_back: "integer null",
+    charged_by: "text null",
+    loaded_by: "text null",
   },
   sale_line: {
     id: "text",
@@ -31,6 +33,8 @@ const expected: ColumnKinds<SellTables> = {
     is_manual_price: "integer",
     supplier_discount_e2: "integer null",
     cost_discount_e2: "integer null",
+    unit: "text null",
+    unit_content_milli: "integer null",
   },
   manual_price: {
     id: "text",

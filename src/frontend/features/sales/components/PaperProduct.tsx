@@ -6,7 +6,7 @@ import { useDeviceCatalog } from "@domain/DeviceCatalog/useDeviceCatalog";
 import { searchProducts } from "@domain/ProductFinder/searchProducts";
 import { Suggestion } from "@domain/ProductFinder/Suggestion";
 import { wordsOf } from "@domain/ProductFinder/typedWord";
-import type { Product } from "@shared/sell/types";
+import type { Product, SoldBy } from "@shared/sell/types";
 import find from "@domain/ProductFinder/ProductFinder.module.css";
 import styles from "./PaperDialog.module.css";
 
@@ -23,7 +23,7 @@ export interface PaperProductProps {
   onMark: (at: number | null) => void;
 }
 
-type Picked = Pick<Product, "id" | "name">;
+type Picked = Pick<Product, "id" | "name"> & SoldBy;
 
 const step = (active: number, by: number, count: number): number => (active + by + count) % count;
 

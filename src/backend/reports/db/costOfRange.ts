@@ -1,11 +1,14 @@
 // RF-RE-02, ADR-0039 §2: what the goods of the sales of some business days cost when they were sold, the returned ones
-// aside, in ten-thousandths of a peso (each line without its fraction, so a year's sum stays a safe integer).
+// aside, by who sold them, in ten-thousandths of a peso (each line without its fraction, so a year's sum stays a safe integer).
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import { returnedMilli } from "./returnedMilli";
 import { isSoldIn, type SalesRange } from "./salesOfRange";
 
 type Db = Kysely<Database>;
+
+// By who sold; null: nobody knows.
+export type CostBySeller = Map<string | null, number>;
 
 // The sales of those days are read first, and only their lines after (crossJoin: SQLite keeps that order; without the
 // data's statistics it would go through every line ever sold, RNF-20 `time.server`).
@@ -19,7 +22,9 @@ const soldCost = (db: Db, range: SalesRange) =>
     })
     .whereRef("line.sale_id", "=", "sale.id")
     .where(isSoldIn(range))
-    .executeTakeFirstOrThrow();
+    .select("sale.charged_by")
+    .groupBy("sale.charged_by")
+    .execute();
 
 // What the returns take away: few lines, so they are read from the returns and not looked for in each line sold.
 const returnedCost = (db: Db, range: SalesRange) =>
@@ -37,10 +42,13 @@ const returnedCost = (db: Db, range: SalesRange) =>
     .whereRef("line.id", "=", "back.sale_line_id")
     .whereRef("sale.id", "=", "line.sale_id")
     .where(isSoldIn(range))
-    .executeTakeFirstOrThrow();
+    .select("sale.charged_by")
+    .groupBy("sale.charged_by")
+    .execute();
 
-export const costOfRange = async (db: Db, range: SalesRange): Promise<number> => {
+export const costOfRange = async (db: Db, range: SalesRange): Promise<CostBySeller> => {
   const [sold, returned] = await Promise.all([soldCost(db, range), returnedCost(db, range)]);
-  // PostgreSQL answers sums as text; null without sales.
-  return Number(sold.e4) - Number(returned.e4);
+  // PostgreSQL answers sums as text.
+  const back = new Map(returned.map(({ charged_by, e4 }) => [charged_by, Number(e4)]));
+  return new Map(sold.map(({ charged_by, e4 }) => [charged_by, Number(e4) - (back.get(charged_by) ?? 0)]));
 };

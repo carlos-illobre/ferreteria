@@ -10,6 +10,7 @@ import { PhoneSaleList } from "./PhoneSaleList";
 import { PhoneSummary } from "./PhoneSummary";
 import { SaleChips } from "./SaleChips";
 import { SalesEmpty } from "./SalesEmpty";
+import { SellerPick } from "./SellerPick";
 
 // The main button, within the thumb's reach: the paper sales or, for who has none, the cash register's.
 const Bar = (): JSX.Element | null => {
@@ -36,6 +37,7 @@ export const SalesPhone = (): JSX.Element => (
         {canDo("sales.paper") && <CashButton />}
       </CardBody>
     </Card>
+    <SellerPick />
     <SaleChips />
     {useSales().day.value.sales.length ? <PhoneSaleList /> : <SalesEmpty />}
     <Bar />

@@ -50,7 +50,7 @@ step() { echo "==> $*"; }
 # Before anything changes.
 check_machine() {
   check_app_conf
-  [[ -z $CLONE_ENVIRONMENT ]] ||
+  [[ $CLONE_ENVIRONMENT != preproduccion ]] ||
     fail "Preproducción solo acepta versiones firmadas por GitHub (RF-CF-25): no construye acá. No cambió nada."
   check_clone
   if ! installation_exists || [[ ! -x $DEPLOY_HOME/switch.sh ]]; then

@@ -13,7 +13,7 @@ import { Salaries } from "./Salaries";
 import styles from "./PrivacyText.module.css";
 
 // The day of the text's last change: no history, only this date.
-const updated = "31 de diciembre de 2026";
+const updated = "2 de enero de 2027";
 
 export interface PrivacyTextProps {
   // What the server says; null: it did not answer; undefined: still asking.
@@ -38,8 +38,8 @@ const WhatIsKept = (): JSX.Element => (
     <ul>
       <li>
         <b>Tu correo y tu nombre de Google</b>: el correo, para saber quién entra; el nombre, para decirles a
-        los demás a quién pedirle un permiso que les falta. De tu cuenta de Google no se pide nada más: ni
-        contactos, ni fotos, ni archivos.
+        los demás a quién pedirle un permiso que les falta y quién hizo cada venta. De tu cuenta de Google no
+        se pide nada más: ni contactos, ni fotos, ni archivos.
       </li>
       <li>
         <b>Tus roles</b>: qué podés ver y hacer en el sistema.
@@ -70,6 +70,10 @@ const WhoSeesIt = ({ contact }: PrivacyTextProps): JSX.Element => (
         {isPayrollOpen()
           ? "Con Google, para entrar y para llevar los correos con los recibos de sueldo."
           : "Con Google, para entrar."}
+      </li>
+      <li>
+        También con Google, si tocás el micrófono para buscar un producto por voz: Chrome le manda lo que
+        decís para pasarlo a texto. El sistema no recibe ni guarda ese audio.
       </li>
       <PhotosRead contact={contact} />
       <li>
@@ -114,8 +118,8 @@ const WhereAndHowLong = (): JSX.Element => (
       <li>La sesión dura hasta 30 días en el celular y hasta 7 días en la compu.</li>
       <li>
         Si a alguien le quitan el permiso, ya no puede entrar: se cierran sus sesiones y se borran su llave de
-        acceso, sus roles, sus colores y animaciones, y sus atajos. Su correo queda junto a lo que hizo, por
-        ejemplo una venta.
+        acceso, sus roles, sus colores y animaciones, y sus atajos. Su nombre y su correo quedan junto a lo
+        que hizo, por ejemplo una venta.
       </li>
     </ul>
   </PrivacyPart>

@@ -25,6 +25,8 @@ export const paperToSave = (paper: Paper): PaperSales => {
             quantity: parseAmount(line.quantity),
             price: parseAmount(line.price),
             noted: notedOf(line),
+            // The one its box shows: the server converts it if it is another by now (RF-VE-18).
+            unit: line.unit,
           })),
         ...{ paymentMethod, invoiceType, customerId },
       })),

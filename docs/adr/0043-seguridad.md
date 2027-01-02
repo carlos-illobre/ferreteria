@@ -55,8 +55,8 @@ anonimizadas en los *issues* (ADR-0025).
      aplicación no tiene ninguno, y el ingreso con Google y la conexión con Drive son navegaciones, que no
      limita); una prueba del backend compara la CSP entera y los tipos de archivo de cada tope de tamaño,
      cerrados al final,
-     `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `Permissions-Policy: camera=(self)`
-     (el resto de los permisos, apagados). La página con que un empleado abre su recibo lleva además las suyas, más estrictas, que pone la aplicación (ADR-0063 §5);
+     `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `Permissions-Policy: camera=(self), microphone=(self)`
+     (el micrófono, para buscar por voz, ADR-0066; el resto de los permisos, apagados). La página con que un empleado abre su recibo lleva además las suyas, más estrictas, que pone la aplicación (ADR-0063 §5);
    - **Caddy llega a la aplicación por un socket Unix**, `/run/ferrebress-web/http.sock`, nunca por un puerto:
      la carpeta es del usuario `ferrebress` y del grupo `ferrebress-web` (`2710`, setgid), el socket `660`, y el
      único miembro del grupo es el usuario de Caddy, que no entra al grupo `ferrebress` ni a su carpeta (no lee

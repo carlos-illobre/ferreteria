@@ -1,6 +1,7 @@
 // CU-08 RF-IN-06 RF-IN-07 RF-IN-08 RF-PR-02 RF-VE-10 RF-IN-11 RF-GE-02: what a product's own screen saves. Each change
 // shows at once; a save that fails keeps it on screen, with «Reintentar».
 import { associateBarcode } from "@domain/ProductEdits/associateBarcode";
+import { changeSaleUnit } from "@domain/ProductEdits/changeSaleUnit";
 import { photoSaver } from "@domain/ProductEdits/photoSaver";
 import { saveMarkup, saveStockPlace } from "@domain/ProductEdits/productEditsApi";
 import { removeBarcode } from "@domain/ProductEdits/removeBarcode";
@@ -8,14 +9,19 @@ import { saveProductChange } from "@domain/ProductEdits/saveProductChange";
 import { sendWriteOff } from "@domain/ProductEdits/sendWriteOff";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { ProductBarcode, ProductFile, StockPlace, WriteOff } from "@shared/catalog/types";
+import { placeNow } from "@shared/catalog/placeNow";
 import type { Product } from "@shared/sell/types";
+import { type ChosenUnit, unitPatch } from "@shared/sell/unitPatch";
 import { barcodesAfter } from "./barcodesAfter";
+import { withMin } from "./withMin";
 import type { ProductRecord } from "./createProductRecord";
 
 export interface ProductRecordActions {
   // RF-PR-02: the % chosen is remembered for the product's next sale.
   setMarkup: (markup: number) => void;
   savePlace: (place: StockPlace) => void;
+  // RF-VE-18: what it is sold by.
+  chooseUnit: (chosen: ChosenUnit) => void;
   // A write-off takes the units out of the stock; «Deshacer» puts them back (RF-IN-08).
   writeOff: (writeOff: WriteOff) => void;
   // «Asociar otro código»: the code read joins the product's (RF-VE-10); returns its «Deshacer».
@@ -38,8 +44,33 @@ const moveStock = (store: ProductRecord, quantity: number): void =>
 // RF-IN-08, ADR-0027 §3: sent 5 s later; «Deshacer» drops it before it goes.
 const writeOff = (store: ProductRecord, sent: WriteOff): void => {
   moveStock(store, -sent.quantity);
-  const unit = unitLabel(store.file.value.product);
-  sendWriteOff({ writeOff: sent, unit, undo: () => moveStock(store, sent.quantity) });
+  const { product } = store.file.value;
+  const unit = unitLabel(product);
+  sendWriteOff({
+    writeOff: { ...sent, unit: product.unit },
+    unit,
+    undo: () => moveStock(store, sent.quantity),
+  });
+};
+
+type Amounts = Pick<ProductFile, "minStock"> & Pick<Product, "stock">;
+const amountsOf = ({ minStock, product }: ProductFile): Amounts => ({ minStock, stock: product.stock });
+
+// RF-VE-18: the prices, the stock and the minimum, in the new unit; taken back, the ones there were if they did not change meanwhile.
+const chooseUnit = (store: ProductRecord, to: ChosenUnit): void => {
+  let before = amountsOf(store.file.value);
+  let after = before;
+  const show = (now: ChosenUnit, isBack: boolean): void => {
+    const { product } = store.file.value;
+    const { minStock = null, ...patch } = unitPatch(withMin(store.file.value), now);
+    const were = amountsOf(store.file.value);
+    const converted: Amounts = { minStock, stock: patch.stock };
+    const amountOf = (one: keyof Amounts): number | null =>
+      isBack && were[one] === after[one] ? before[one] : converted[one];
+    [before, after] = [were, { minStock: amountOf("minStock"), stock: amountOf("stock") }];
+    patchFile(store, { minStock: after.minStock, product: { ...product, ...patch, stock: after.stock } });
+  };
+  void changeSaleUnit({ product: store.file.value.product, to, show });
 };
 
 // RF-VE-10: the product shows the code associated; undone, the one before.
@@ -96,10 +127,14 @@ export const productRecordActions = (store: ProductRecord): ProductRecordActions
     store.markup.value = markup;
     void saveProductChange("el porcentaje", () => saveMarkup(store.file.value.product.id, markup));
   },
+  chooseUnit: (chosen) => chooseUnit(store, chosen),
   savePlace: (place) => {
-    patchFile(store, place);
+    const { product } = store.file.value;
+    const { location, minStock, unit = null } = place;
+    // The minimum, in the unit its window showed, and shown in the one of now (RF-VE-18).
+    patchFile(store, { location, minStock: placeNow(place, product).minStock });
     void saveProductChange("la ubicación y el mínimo", () =>
-      saveStockPlace(store.file.value.product.id, place),
+      saveStockPlace(product.id, { location, minStock }, unit),
     );
   },
   writeOff: (sent) => writeOff(store, sent),

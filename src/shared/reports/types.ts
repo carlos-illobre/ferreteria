@@ -11,6 +11,21 @@ export interface PaymentShare {
   count: number;
 }
 
+// RF-RE-06: what one person sold: its average is the amount over the count.
+export interface SellerSales {
+  id: string;
+  name: string;
+  amount: number;
+  count: number;
+  profit: number;
+}
+
+// unknown: what was sold and nobody knows by whom (on paper, or from before it was kept).
+export interface SalesBySeller {
+  sellers: SellerSales[];
+  unknown: number;
+}
+
 // The sales of one stretch of the chart (an hour, a day or a month, by the period).
 export interface SalesStretch {
   label: string;
@@ -38,6 +53,8 @@ export interface PeriodReport {
   // By invoice type (RF-RE-02 «comprobante»).
   invoiceA: number;
   invoiceB: number;
+  // RF-RE-06; null: not more than one sold.
+  bySeller: SalesBySeller | null;
   purchases: number;
   paidToSuppliers: number;
   collectedFromCustomers: number;

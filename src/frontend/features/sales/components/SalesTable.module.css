@@ -9,6 +9,9 @@
   .struck {
     text-decoration: line-through;
   }
+  .seller {
+    display: block;
+  }
   .under {
     display: none;
   }

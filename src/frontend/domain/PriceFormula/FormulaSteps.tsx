@@ -6,8 +6,11 @@ import { StepRow } from "@modules/ui-kit/client/ui/index";
 import { chainText } from "@shared/orders/chainText";
 import { chainE2 } from "@shared/orders/discountChain";
 import type { Product } from "@shared/sell/types";
+import { listedPriceOf } from "@shared/sell/listedPriceOf";
+import { saleUnitNames } from "@shared/sell/saleUnitNames";
 import { priceFromCost, type PriceBreakdown } from "@shared/sell/priceFromCost";
 import type { PriceFormulaProps } from "./PriceFormula";
+import { ContentStep } from "./ContentStep";
 import { VatStep } from "./VatStep";
 import styles from "./PriceFormula.module.css";
 
@@ -67,12 +70,18 @@ export const FormulaSteps = (props: PriceFormulaProps): JSX.Element => {
     <>
       <StepRow
         label={`Lista ${product.supplier}${price.discount ? "" : " vigente"}`}
-        amount={money(product.listPrice)}
+        amount={money(listedPriceOf(product))}
       />
+      <ContentStep product={product} />
       <DiscountStep {...props} />
       <MarkupStep markup={markup} price={price} />
       <VatStep product={product} price={price.unitPrice} />
-      <StepRow label="Precio por unidad" amount={money(price.unitPrice)} isTotal isPublic />
+      <StepRow
+        label={`Precio por ${saleUnitNames(product.unit).one}`}
+        amount={money(price.unitPrice)}
+        isTotal
+        isPublic
+      />
     </>
   );
 };

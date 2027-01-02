@@ -9,7 +9,8 @@
 1. El stock solo cambia por movimientos: venta (−), devolución (+), recepción (+), conteo (= valor
    contado), baja (−). Cada movimiento guarda origen, fecha y usuario.
 2. Estado: **no inventariado** (desconocido) hasta el primer conteo; después **inventariado**.
-3. Compra por caja, stock y venta por unidad: unidades por caja de la lista.
+3. Compra por caja, stock y venta por unidad: unidades por caja de la lista. El stock va en la unidad de venta; al cambiarla se
+   convierte, con un movimiento (RF-VE-18).
 4. Valorización a **costo de reposición actual** (último costo conocido).
 
 ## Anomalías que genera

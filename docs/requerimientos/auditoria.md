@@ -62,8 +62,8 @@ que consultó o vio no interesa, y lo que el sistema hace solo tampoco. Caso de 
 
 ## Casos que la aplicación ya cubre
 
-- **RF-AU-12** `[SI]` Los cinco casos en que la funcionalidad muestra quién hizo algo (precio a mano, Sugerencias,
-  anomalías, movimientos de stock, apertura y cierre de caja, ADR-0023 §6) **siguen guardando el usuario como dato del
+- **RF-AU-12** `[SI]` Los seis casos en que la funcionalidad muestra quién hizo algo (precio a mano, Sugerencias,
+  anomalías, movimientos de stock, apertura y cierre de caja, ventas, ADR-0023 §6) **siguen guardando el usuario como dato del
   negocio**, para siempre y en sus pantallas. El registro tiene además la acción de la persona; no los reemplaza ni
   los lee. Lo mismo la lista de operaciones de copia de Administración (RF-CF-20). Los cambios de roles y permisos
   (RF-US-15 a RF-US-33) quedan con los permisos antes y después.

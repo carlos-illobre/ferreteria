@@ -32,6 +32,10 @@ export const e2eIssuerToken = "e2e-made-up-issuer-token";
 // CU-09 RF-VE-15: a seller who chooses whether to confirm before charging (confirmCharge.spec.ts only), and their phone.
 export const e2eCarefulToken = "e2e-careful-token";
 export const e2eCarefulPhoneToken = "e2e-careful-phone-token";
+// RF-VE-19 RF-VE-20 RF-RE-06: two people who sell on the same day (whoSold.spec.ts only), and the phone of the first.
+export const e2eAnaToken = "e2e-made-up-ana-token";
+export const e2eAnaPhoneToken = "e2e-made-up-ana-phone-token";
+export const e2eBetoToken = "e2e-made-up-beto-token";
 // RF-CF-28: somebody who only looks at the numbers, with the role Gerente of the installation (largeText.spec.ts only), and their phone.
 export const e2eManagerToken = "e2e-manager-token";
 export const e2eManagerPhoneToken = "e2e-manager-phone-token";

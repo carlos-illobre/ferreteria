@@ -102,7 +102,9 @@ const addSale = (
   rows: Rows,
   { dice, sale, size, isOld }: { dice: Dice; sale: Row<"sale">; size: YearSize; isOld: boolean },
 ): void => {
-  rows.sale.push(sale);
+  // RF-VE-19: on paper nobody knows who sold. Without the dice, so the rest stays the same.
+  const charged_by = sale.is_paper ? null : (commonIds.users[rows.sale.length % 3] as string);
+  rows.sale.push({ ...sale, charged_by });
   for (let position = 0; position < size.linesPerSale; position += 1) {
     const line = lineOf(dice, { sale, position, products: size.products });
     rows.sale_line.push(line);

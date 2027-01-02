@@ -12,7 +12,7 @@ import {
   useViewport,
 } from "@modules/ui-kit/client/ui/index";
 import type { StockPlace } from "@shared/catalog/types";
-import type { Product } from "@shared/sell/types";
+import type { Product, SaleUnit } from "@shared/sell/types";
 import { textLimits } from "@shared/bounds/textLimits";
 import styles from "./StockPlaceDialog.module.css";
 
@@ -29,7 +29,7 @@ const minOf = (text: string): number | null => {
 };
 
 interface PlaceFieldsProps {
-  product: Product;
+  unit: SaleUnit | null;
   location: string;
   min: string;
   onLocation: (value: string) => void;
@@ -49,7 +49,7 @@ const PlaceFields = (props: PlaceFieldsProps): JSX.Element => (
         onEnter={props.onSave}
       />
     </Field>
-    <Field label={`Stock mínimo, en ${props.product.unit ?? "unidades"}`} for="place-min">
+    <Field label={`Stock mínimo, en ${props.unit ?? "unidades"}`} for="place-min">
       <Input
         id="place-min"
         value={props.min}
@@ -90,13 +90,15 @@ const initialMin = ({ minStock }: StockPlace): string => (minStock === null ? ""
 // «Ubicación y mínimo»: one form, the same from the product and from Inventario; both optional
 // (docs/ux/lineamientos.md). Saving offers «Deshacer» (RNF-08).
 export const StockPlaceDialog = (props: StockPlaceDialogProps): JSX.Element => {
-  const { product, place, onClose } = props;
+  const { product, onClose } = props;
+  // As it opened: if its unit changes meanwhile, what is typed is still in the one shown (RF-VE-18).
+  const [{ place, unit }] = useState({ place: props.place, unit: product.unit });
   const isPhone = useViewport().isPhone.value;
   const [location, setLocation] = useState(place.location ?? "");
   const [min, setMin] = useState(initialMin(place));
   const save = (): void => {
     onClose();
-    savePlace(props, { location: location.trim() || null, minStock: minOf(min) });
+    savePlace({ ...props, place }, { ...place, location: location.trim() || null, minStock: minOf(min) });
   };
   return (
     <Overlay
@@ -108,7 +110,7 @@ export const StockPlaceDialog = (props: StockPlaceDialogProps): JSX.Element => {
       onClose={onClose}
     >
       <PlaceFields
-        product={product}
+        unit={unit}
         location={location}
         min={min}
         onLocation={setLocation}

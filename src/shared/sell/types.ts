@@ -6,9 +6,17 @@ import type { chargeSaleSchema, checkPricesSchema, paymentMethodIds } from "./sc
 // Units sold by fractions (RF-VE-07); a product without one is sold by the unit («un.»).
 export type SaleUnit = "m" | "kg" | "l";
 
+// RF-VE-18, ADR-0023 §8: what a quantity of a product is in: a unit and how much of it what the list says brings, as a person
+// chose it. Without content, in what the list says.
+export interface SoldBy {
+  unit?: SaleUnit | null | undefined;
+  content?: number | null | undefined;
+}
+
 export type InvoiceType = "A" | "B";
 
-export interface ManualPriceRecord {
+// Its price is per unit of when it was typed (SoldBy).
+export interface ManualPriceRecord extends SoldBy {
   price: number;
   date: string;
   by: string;
@@ -23,8 +31,13 @@ export interface Product {
   code: string;
   // EAN-13 digits without spaces; null until one is associated (RF-VE-10).
   barcode: string | null;
-  // The supplier's list price and whether it already includes VAT (RF-LP-17).
+  // The supplier's list price, per unit of sale, and whether it already includes VAT (RF-LP-17).
   listPrice: number;
+  // RF-VE-18: with a unit chosen by a person, how much of it what the list says brings, and the price of that.
+  content?: number | undefined;
+  listedPrice?: number | undefined;
+  // And its minimum, if it has one (RF-IN-07): what it brings cannot be changed without asking for it.
+  minStock?: number;
   listIncludesVat: boolean;
   // When the list in use was imported, as «Más datos» says it («importada hoy, 09:12»).
   listDate: string;
@@ -52,10 +65,11 @@ export interface Product {
 // line with older ones (RF-PR-13).
 export type PriceFacts = Pick<
   Product,
-  "id" | "listPrice" | "listIncludesVat" | "vatRate" | "lastOrderDiscount"
->;
+  "id" | "listPrice" | "listedPrice" | "content" | "listIncludesVat" | "vatRate" | "lastOrderDiscount"
+> & { unit?: SaleUnit | null };
 
-export interface SaleLine {
+// Its quantity and its manual price are in the unit the product had when they were written (SoldBy; RF-VE-18).
+export interface SaleLine extends SoldBy {
   productId: string;
   quantity: number;
   markup: number | null;

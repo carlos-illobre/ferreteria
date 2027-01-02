@@ -25,7 +25,7 @@
   la respuesta de la importación anterior del mismo formato. Si la respuesta cambia, se genera una anomalía.
 - **RF-LP-07** `[SI]` Una lista nueva de un proveedor reemplaza a la vigente; se conserva el
   **historial de precios**. Los productos que no aparecen en la lista nueva quedan **discontinuados**
-  (no se borran). Se supone una lista por mes de cada proveedor.
+  (no se borran). Se supone una lista por mes de cada proveedor. Lo elegido en RF-VE-18 queda.
 - **RF-LP-08** `[SI]` Pantalla propia de importación y de **búsqueda en el catálogo** de
   proveedores, aunque el producto no esté en el inventario, para armar pedidos de compra.
 - **RF-LP-09** `[OK]` Un mismo artículo ofrecido por varios proveedores se trata como productos
@@ -40,7 +40,8 @@
   como **no vendibles** y no aparecen en la búsqueda de venta.
 - **RF-LP-15** `[OK]` Desde la búsqueda en el catálogo se agrega el producto al pedido en borrador de su proveedor.
 - **RF-LP-16** `[SI]` Las **ofertas** con vencimiento que traiga una lista se muestran al armar
-  pedidos, no en la pantalla de venta.
+  pedidos, no en la pantalla de venta. `[OK]` Una oferta que pide una cantidad mínima («24 a 9999999 u.») no es el precio de una
+  unidad: no se aplica al pedido y se muestra con los descuentos por cantidad (RF-LP-13).
 - **RF-LP-17** `[SI]` Los precios del catálogo son los de las **listas de los proveedores**: sirven para
   armar los pedidos y para que el vendedor compruebe a mano que el precio de venta está bien calculado.
   Son información **interna**: los clientes no deben verlos (RF-PR-12).

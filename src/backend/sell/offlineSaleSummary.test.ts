@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { wrenchSale } from "./offlineSaleFixtures";
 import type { OfflineSummary } from "@backend/app/appOfflineKind";
 import { seededApp } from "@backend/app/seededApp";
+import { bag, bagApp, sellBy } from "@backend/app/saleUnitFixtures";
 import { offlineSaleSummary } from "./offlineSaleSummary";
 import { addCustomers, customerIds, ids, line } from "./sellFixtures";
 
@@ -44,6 +45,16 @@ it("RV-4: who bought it, and how many of each", async () => {
     expect.stringMatching(/: 12,5 m · \$ /),
   ]);
   expect((await factsFor("gone"))?.[0]).toBe("Cliente: Uno que ya no está");
+});
+
+it("RF-VE-18: in the unit it was sold in, whatever the product is sold by now", async () => {
+  const app = await bagApp();
+  await sellBy(app, ["kg", 25]);
+  const lines = [line(bag), line(bag, { unit: null }), line(bag, { quantity: 0.3, unit: "kg" })];
+  const summary = await app.db
+    .transaction()
+    .execute((trx) => offlineSaleSummary(trx, { ...wrenchSale, lines }));
+  expect(summary?.facts.map(([, value]) => value.split(" · ")[0])).toEqual(["1 un.", "1 un.", "0,3 kg"]);
 });
 
 it("null when it is no sale", async () => {

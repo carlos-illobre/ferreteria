@@ -14,6 +14,8 @@ const product = (id: string): Product => products.find((each) => each.id === id)
 
 // The panel alone, as in any camera window.
 export const CameraBlockedSample = (): JSX.Element => <CameraBlocked />;
+// RF-VE-21: the microphone, in the same way.
+export const MicBlockedSample = (): JSX.Element => <CameraBlocked device="mic" />;
 export const CameraMissingSample = (): JSX.Element => <CameraBlocked problem="missing" />;
 export const CameraBusySample = (): JSX.Element => <CameraBlocked problem="busy" />;
 

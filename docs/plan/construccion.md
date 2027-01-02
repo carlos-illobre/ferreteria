@@ -3429,8 +3429,8 @@ ampliación (Constitución 2.4): análisis, diseño y aspecto aprobados.
 
 **Todas las tarjetas de esta ampliación:**
 - Cada prueba cita el RF, CU o sección del ADR de su tarjeta y se escribe antes que el código. La cobertura queda en 100 %.
-- **Las planillas de las pruebas y las capturas son inventadas.** Las tres muestras de `docs/analisis/muestras/` se usan
-  solo en pruebas del servidor.
+- **Las planillas de las pruebas y las capturas son inventadas,** también las tres muestras de `docs/analisis/muestras/`,
+  que se usan en las pruebas del servidor y en los recorridos.
 - **El aspecto está aprobado** (`docs/ux/lineamientos.md`, «La planilla de un proveedor»). Lo que se vea distinto frena antes
   del PR; Roles y Planillas con solo «Ver las planillas» llevan capturas propias (VP2).
 

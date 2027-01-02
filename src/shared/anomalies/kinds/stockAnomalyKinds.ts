@@ -3,14 +3,18 @@
 // them: backend/anomalies/stockLooks.ts.
 import * as v from "valibot";
 import { declareKind } from "@modules/anomalies/shared/declareKind";
+import { unitSeenSchema } from "../../sell/unitSeenSchema";
 import { businessKind } from "./businessKind";
+
+// RF-VE-18: the unit of its quantities, as the product was sold then; one opened before it was kept, as the list says.
+const unit = unitSeenSchema;
 
 export const stockAnomalyKinds = {
   // CU-08, RF-IN-02: a movement leaves a counted product below zero.
   negativeStock: declareKind({
     ...businessKind,
     id: "negativeStock",
-    data: v.object({ productId: v.string(), stockMilli: v.number() }),
+    data: v.object({ productId: v.string(), stockMilli: v.number(), unit }),
     title: "Quedó stock en negativo",
     text: ({ stockMilli }) => `Quedan ${stockMilli / 1000}`,
   }),
@@ -18,7 +22,7 @@ export const stockAnomalyKinds = {
   countDifference: declareKind({
     ...businessKind,
     id: "countDifference",
-    data: v.object({ productId: v.string(), stockMilli: v.number(), countedMilli: v.number() }),
+    data: v.object({ productId: v.string(), stockMilli: v.number(), countedMilli: v.number(), unit }),
     title: "El conteo no coincide",
     text: (data) => `Había ${data.stockMilli / 1000}, se contaron ${data.countedMilli / 1000}`,
   }),

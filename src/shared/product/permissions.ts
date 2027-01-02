@@ -14,7 +14,7 @@ export const permissions: PermissionDeclaration[] = [
     group: "Productos y ficha",
     name: "Cambiar productos",
     explanation:
-      "Asociar códigos de barras, sacar fotos, cambiar ubicación y mínimo, elegir el % de ganancia y dar de baja unidades, desde cualquier pantalla.",
+      "Asociar códigos de barras, sacar fotos, cambiar ubicación y mínimo, elegir el % de ganancia y la unidad en que se vende, y dar de baja unidades, desde cualquier pantalla.",
     needs: ["products.view"],
   },
 ];

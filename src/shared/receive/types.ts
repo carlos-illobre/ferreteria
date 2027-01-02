@@ -1,4 +1,5 @@
 // What Recepción exchanges with the backend (CU-13). Amounts in pesos; dates ISO (yyyy-mm-dd).
+import type { SoldBy } from "../sell/types";
 import type { InferOutput } from "valibot";
 import type { SupplierInvoice } from "../invoices/types";
 import type { OrderStatus } from "../orders/types";
@@ -14,8 +15,8 @@ export interface OpenOrder {
   status: OpenOrderStatus;
 }
 
-// What a line takes from its product and from the open order.
-export interface LineProduct {
+// What a line takes from its product and from the open order; with a unit chosen by a person, how each one is added to the stock (RF-VE-18).
+export interface LineProduct extends SoldBy {
   // null: in no list yet, a provisional product is created with what was read (RF-CO-08).
   productId: string | null;
   // How the notices name it («llave», «Suprabond») and its gender, for «Llegaron 5 llaves de 6 pedidas».

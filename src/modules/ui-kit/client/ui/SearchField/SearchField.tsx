@@ -1,6 +1,6 @@
 // A search field with its icon and its clear button.
 import { dataOf } from "../dataOf/dataOf";
-import type { JSX, RefObject } from "preact";
+import type { ComponentChildren, JSX, RefObject } from "preact";
 import { useRef } from "preact/hooks";
 import { Icon } from "../Icon/Icon";
 import { useAutoFocus } from "../useAutoFocus/useAutoFocus";
@@ -36,6 +36,8 @@ export interface SearchFieldProps {
   // More on the input, after its own (a combobox's role, onFocus, onKeyDown, type="text").
   inputProps?: SearchInputProps;
   class?: string | undefined;
+  // At its right end, inside its border (a button).
+  end?: ComponentChildren;
   onInput: (value: string) => void;
   onEnter?: () => void;
   // Passed to the input (data-shortcut…).
@@ -79,6 +81,7 @@ export const SearchField = (props: SearchFieldProps): JSX.Element => {
     <label data-field="" class={`${styles.search} ${size === "md" ? "" : styles[size]} ${props.class ?? ""}`}>
       <Icon name="search" size={size === "sm" ? "s" : "m"} class={styles.icon} />
       <Typed props={props} field={ref} />
+      {props.end}
     </label>
   );
 };

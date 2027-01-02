@@ -1,8 +1,9 @@
-// CU-06 RF-VE-01 RF-IN-14 RF-LP-08
+// CU-06 RF-VE-01 RF-VE-21 RF-IN-14 RF-LP-08
 import type { JSX } from "preact";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { ActionBar, List, SearchField, Segmented, Stack, useMoreRows } from "@modules/ui-kit/client/ui/index";
+import { ActionBar, List, Segmented, Stack, useMoreRows } from "@modules/ui-kit/client/ui/index";
 import { ScanButton } from "@domain/BarcodeScanner/ScanButton";
+import { VoiceField } from "@domain/Voice/VoiceField";
 import { stockFilters } from "../stockFilters";
 import { useCatalog } from "../useCatalog";
 import { CatalogSupplier } from "./CatalogTools";
@@ -17,11 +18,12 @@ const SearchBar = (): JSX.Element => {
   return (
     <ActionBar>
       <ScanButton onScan={() => (catalog.isScanning.value = true)} />
-      <SearchField
+      <VoiceField
         class={text.grow}
         value={catalog.query.value}
         placeholder="Buscá un producto"
         onInput={(query) => (catalog.query.value = query)}
+        finds={catalog.finds}
       />
     </ActionBar>
   );

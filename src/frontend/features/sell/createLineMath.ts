@@ -3,6 +3,7 @@
 // barcode, a sync of the device's catalog), so each line reads the current one.
 import { computed, type ReadonlySignal } from "@preact/signals";
 import { lineUnitPrice } from "@shared/sell/lineUnitPrice";
+import { manualPriceIn } from "@shared/sell/manualPriceIn";
 import { manualPriceDeviation } from "@shared/sell/manualPriceDeviation";
 import { priceFromCost } from "@shared/sell/priceFromCost";
 import { vatByRate, type VatOfRate } from "@shared/sell/vatWithin";
@@ -31,10 +32,11 @@ export const createLineMath = ({ products, settings, manualPrices }: LineMathFac
   const byId = computed(
     () =>
       new Map(
-        products.value.map((product) => [
-          product.id,
-          { ...product, lastManualPrice: manualPrices[product.id] ?? product.lastManualPrice },
-        ]),
+        products.value.map((product) => {
+          const manual = manualPrices[product.id];
+          const lastManualPrice = manual ? manualPriceIn(manual, product) : product.lastManualPrice;
+          return [product.id, { ...product, lastManualPrice }];
+        }),
       ),
   );
   const productOf = (line: SaleLine): Product => byId.value.get(line.productId) as Product;

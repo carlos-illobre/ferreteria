@@ -209,6 +209,7 @@ EOF
 install_files() {
   PATH=$FAKE/bin:$PATH DIR=$DIR bash -euo pipefail -c '
     source "$DIR/install-common.sh"
+    ENVIRONMENT=${AMBIENTE-pruebas}
     choose_environment
     APP_HOME=$FAKE_HOME DEPLOY_HOME=$FAKE/deploy-home
     prepare_files
@@ -434,10 +435,10 @@ test_an_environment_file_that_says_anything_else_stops_every_script() {
   machine
   local copy script
   copy=$(deploy_copy)
-  echo produccion >"$copy/ambiente"
+  echo pruebas >"$copy/ambiente"
   for script in install-common.sh switch.sh backup-restore.sh data-copy.sh sql.sh; do
     check "ADR-0057 §2: $script stops before anything" "$(first_words "$copy/$script" --domain app.test)" \
-      "1 ERROR: $copy/ambiente dice «produccion»: solo puede decir preproduccion."
+      "1 ERROR: $copy/ambiente dice «pruebas»: solo puede decir produccion o preproduccion."
   done
   check "nothing ran" "$(cat "$FAKE/root-in-home" "$FAKE/app-systemctl" 2>/dev/null)" ""
   rm -rf "$copy"
@@ -517,7 +518,7 @@ test_preproduction_has_no_automatic_deploy() {
   topic_of ab >"$FAKE_HOME/ntfy-topic"
   mkdir -p "$FAKE/deploy-home"
   touch "$FAKE/deploy-home/ntfy-listen.sh"
-  DIR=$copy install_files || status=$?
+  DIR=$copy AMBIENTE="" install_files || status=$?
   check "RF-CF-25: the install's file steps end well" "$status" 0
   check "RF-CF-25: no topic, no listener, no deploy at boot; what an earlier run left is gone" \
     "$([[ -e $FAKE_HOME/ntfy-topic ]] && echo topic) $(find "$FAKE_HOME/.config/systemd" "$FAKE_HOME/.local/state" -name "$name-*" | wc -l)" \
@@ -544,9 +545,9 @@ test_the_first_preproduction_install_needs_a_commit() {
   machine
   local commit
   commit=$(printf 'a%.0s' {1..40})
-  check "RF-CF-25: the first time, without --commit it stops; with one it goes on; other environments need none" \
+  check "RF-CF-25: the first time, without --commit it stops; with one it goes on; only the test environment needs none" \
     "$(first_commit_status preproduccion "") $(first_commit_status preproduccion "$commit") $(first_commit_status pruebas "") $(first_commit_status "" "")" \
-    "1 0 0 0"
+    "1 0 0 1"
   mkdir -p "$FAKE_HOME/.config/containers/systemd"
   touch "$FAKE_HOME/.config/containers/systemd/$APP_NAME.container"
   check "RF-CF-25: once installed, without --commit it goes on" "$(first_commit_status preproduccion "")" 0
@@ -649,6 +650,7 @@ existing_with() {
   local status=0 out
   out=$(PATH=$FAKE/bin:$PATH DIR=${DIR_UNDER_TEST:-$DIR} bash -euo pipefail -c 'source "$DIR/install-common.sh"
     parse_args "$@"
+    APP_HOME=$FAKE_HOME
     choose_environment
     APP_HOME=$FAKE_HOME DEPLOY_HOME=$FAKE/deploy-home CADDYFILE=$FAKE/caddy/Caddyfile
     check_existing' _ "$@" 2>&1) || status=$?
@@ -693,8 +695,8 @@ test_a_version_that_runs_is_changed_only_by_switch() {
 
 test_the_preflight_checks_the_clone_and_the_installation_first() {
   check "S7 DEP-1, DEP-6: the preflight checks the options, the clone and the installation before anything" \
-    "$(bash -c 'source "$1/install-common.sh"; declare -f preflight' _ "$DIR" | grep -oE '^ +(check_[a-z_]+)' | tr -d ' ' | tr '\n' ' ')" \
-    "check_app_conf check_clone check_existing check_first_commit "
+    "$(bash -c 'source "$1/install-common.sh"; declare -f preflight' _ "$DIR" | grep -oE '^ +(check_[a-z_]+|choose_[a-z_]+)' | tr -d ' ' | tr '\n' ' ')" \
+    "check_app_conf check_clone choose_old_address check_existing check_domain check_first_commit check_caddy check_room "
 }
 
 # check_clone with root's folders of the installations in $FAKE/lib: its exit status.

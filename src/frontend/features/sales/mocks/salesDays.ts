@@ -54,9 +54,11 @@ const closedDay = (date: string, pastLabel: string): SalesDay => ({
     givenBack: [{ paymentMethod: "mp", amount: 5000 }],
   },
   ...{ date, pastLabel },
-  sales: todaySales
-    .slice(2)
-    .map((sale) => ({ ...sale, voidNote: null, inCash: sale.paymentMethod === "account" ? 0 : sale.total })),
+  sales: todaySales.slice(2).map((sale, index) => ({
+    ...{ ...sale, voidNote: null, inCash: sale.paymentMethod === "account" ? 0 : sale.total },
+    // RF-VE-20: two people sold that day.
+    seller: sale.seller && index % 2 ? { id: "u2", name: "Ana Prueba" } : sale.seller,
+  })),
 });
 
 export const pastDay = (date: string, pastLabel: string): SalesDay => {

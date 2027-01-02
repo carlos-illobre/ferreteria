@@ -35,23 +35,23 @@ describe("erpa", () => {
     expect(erpa.recognize([{ name: "Vacía", rows: [] }], "x.csv")).toBe(false);
   });
 
-  it("CU-05: reads the 729 products of the sample, none unread", () => {
+  it("CU-05: reads the 98 products of the sample, none unread", () => {
     const list = erpa.parse(sample, "Lista ERPA.xlsx");
-    expect(list.products).toHaveLength(729);
+    expect(list.products).toHaveLength(98);
     expect(list.unreadRows).toBe(0);
   });
 
   it("CU-05 RF-LP-11 RF-LP-12: the control example, with its texts cleaned and its price in pesos", () => {
-    const product = erpa.parse(sample, "Lista ERPA.xlsx").products.find((p) => p.code === "SBD TR PR 100 E");
+    const product = erpa.parse(sample, "Lista ERPA.xlsx").products.find((p) => p.code === "ADH TR PR 100 E");
     expect(product).toEqual({
-      code: "SBD TR PR 100 E",
+      code: "ADH TR PR 100 E",
       name: "ADHESIVO DE CONTACTO SUPRABOND TRANSPARENTE PRECISIÓN 100 ML ESTUCHE",
       brand: "SUPRABOND",
       presentation: "100 ml, ESTUCHE",
-      barcodes: ["7793300708860"],
+      barcodes: ["2000000401379"],
       unitsPerPack: 12,
-      listPriceE4: 73_999_021,
-      supplierPriceE4: 119_064_400,
+      listPriceE4: 72_504_183,
+      supplierPriceE4: 116_659_200,
       vatRateE2: null,
       quantityNote: null,
       offerPriceE4: null,
@@ -86,7 +86,7 @@ describe("erpa", () => {
   });
 
   it("RF-LP-11: a product without description is named by its group", () => {
-    const sierra = erpa.parse(sample, "Lista ERPA.xlsx").products.find((p) => p.code === "SIE S6 12");
+    const sierra = erpa.parse(sample, "Lista ERPA.xlsx").products.find((p) => p.code === "SIE X6 12");
     expect(sierra).toMatchObject({ name: "Sierras", presentation: '12"', unitsPerPack: 6 });
   });
 

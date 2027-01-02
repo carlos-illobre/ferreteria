@@ -3,9 +3,13 @@ import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { StepList, StepRow } from "@modules/ui-kit/client/ui/index";
+import { ContentStep } from "@domain/PriceFormula/ContentStep";
 import { VatStep } from "@domain/PriceFormula/VatStep";
 import { accountLinePrice } from "@shared/customers/accountLinePrice";
 import type { AccountLine, AccountProduct } from "@shared/customers/types";
+import { listedPriceOf } from "@shared/sell/listedPriceOf";
+import { priceFactsFor } from "@shared/sell/priceFactsFor";
+import { soldUnitOf } from "@shared/sell/soldUnitOf";
 import { priceFromCost } from "@shared/sell/priceFromCost";
 import { quantityText } from "../accountText";
 
@@ -19,11 +23,14 @@ export interface LineFormulaProps {
 const signed = (percent: number): string => `${percent < 0 ? "−" : "+"} ${formatPercent(Math.abs(percent))}`;
 
 // Sold at today's list: the list, the supplier's discount (the one of the sale, or the product's own), the markup of the sale and the VAT (the same steps as in Vender).
-const ListSteps = ({ line, product }: LineFormulaProps): JSX.Element => {
+const ListSteps = ({ line, product: now }: LineFormulaProps): JSX.Element => {
+  // Per unit of when it was sold (RF-VE-18).
+  const product = { ...priceFactsFor(line, now), unit: soldUnitOf(line, now) };
   const price = priceFromCost(product, line.markup, line.discount);
   return (
     <>
-      <StepRow label={`Lista ${product.supplier} de hoy`} amount={formatMoney(product.listPrice)} />
+      <StepRow label={`Lista ${product.supplier} de hoy`} amount={formatMoney(listedPriceOf(product))} />
+      <ContentStep product={product} />
       {price.discount !== 0 && (
         <StepRow
           label={`${signed(-price.discount)} ${line.discount === null ? "del último pedido" : "(el de la venta)"}`}

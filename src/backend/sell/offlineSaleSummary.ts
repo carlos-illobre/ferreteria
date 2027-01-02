@@ -11,22 +11,27 @@ import { readOfflineSale, type OfflineSale } from "./readOfflineSale";
 // The rest is told as how many.
 const shown = 20;
 
-type Named = Pick<Selectable<Database["product"]>, "name" | "unit">;
+type Named = Pick<Selectable<Database["product"]>, "name" | "unit" | "unit_content_milli">;
 
 const productsOf = async (trx: Transaction<Database>, ids: string[]): Promise<Map<string, Named>> => {
   const rows = await trx
     .selectFrom("product")
-    .select(["id", "name", "unit"])
+    .select(["id", "name", "unit", "unit_content_milli"])
     .where("id", "in", ids)
     .execute();
   return new Map(rows.map(({ id, ...product }) => [id, product]));
 };
 
-const gone: Named = { name: "Un producto que ya no está", unit: null };
+const gone: Named = { name: "Un producto que ya no está", unit: null, unit_content_milli: null };
 
-// «2 un. · $ 5.000».
-const amountText = ({ quantity, unitPrice }: OfflineSale["lines"][number], unit: Named["unit"]): string =>
-  `${formatDecimal(quantity)} ${unit ?? "un."} · ${formatMoney(quantity * unitPrice)}`;
+// «2 un. · $ 5.000», in the unit it was sold in (RF-VE-18); by an app that did not say it, what the list says.
+const amountText = (
+  { quantity, unitPrice, unit }: OfflineSale["lines"][number],
+  { unit: listed, unit_content_milli: content }: Named,
+): string => {
+  const own = unit ?? (content === null ? listed : null) ?? "un.";
+  return `${formatDecimal(quantity)} ${own} · ${formatMoney(quantity * unitPrice)}`;
+};
 
 const customerFact = async (trx: Transaction<Database>, id: string | null): Promise<[string, string][]> => {
   if (id === null) return [];
@@ -46,8 +51,8 @@ const factsOf = async (
     lines.map(({ productId }) => productId),
   );
   const facts = lines.map((line): [string, string] => {
-    const { name, unit } = products.get(line.productId) ?? gone;
-    return [name, amountText(line, unit)];
+    const product = products.get(line.productId) ?? gone;
+    return [product.name, amountText(line, product)];
   });
   const rest = all.length - lines.length;
   return rest > 0 ? [...facts, ["Y además", productsText(rest)]] : facts;

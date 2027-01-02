@@ -30,6 +30,10 @@
     margin-top: var(--s2);
     box-shadow: none;
   }
+  /* RF-VE-21: while the box is being spoken to, what it searched before is not for picking. */
+  .find:has([data-listening]) .pop {
+    display: none;
+  }
   /* When the right side (an offer, a price) does not fit next to the name, it wraps below it,
      to the right, instead of squeezing the name. */
   .sug {

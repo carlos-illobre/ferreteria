@@ -1,5 +1,6 @@
 // CU-06 CU-07 RF-PR-02 RF-PR-04 RF-PR-05 RF-LP-13
 import type { JSX } from "preact";
+import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { Disclosure } from "@modules/ui-kit/client/ui/index";
 import { PriceFormula, type PriceFormulaProps } from "../PriceFormula/PriceFormula";
 
@@ -19,7 +20,8 @@ const summaryOf = (props: ProductPricingProps): string => {
   const percent = percentOf(props);
   const list = product.listIncludesVat ? "Lista con IVA" : "Lista";
   const discount = product.lastOrderDiscount ? " − desc." : "";
-  return `${list}${discount} + ${percent}${product.listIncludesVat ? "" : " + IVA"}`;
+  const content = product.content === undefined ? "" : ` ÷ ${formatDecimal(product.content)} ${product.unit}`;
+  return `${list}${content}${discount} + ${percent}${product.listIncludesVat ? "" : " + IVA"}`;
 };
 
 // «Cómo sale el precio», open: the same formula as in Vender and Productos (RF-PR-04).

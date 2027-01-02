@@ -14,10 +14,11 @@ const isNotArrived = (row: NoteRow, productId: string | null): boolean =>
   row.productId === productId && !row.readText && !row.quantity;
 
 export const pickOption = (receive: Receive, id: number, option: LineOption): void => {
-  const { productId, shortName, isFeminine, unitsPerPack } = option;
+  const { productId, shortName, isFeminine, unitsPerPack, unit, content } = option;
   const { orderedQuantity, orderPrice, orderPriceBefore } = option;
   receive.lines.value = receive.lines.value.filter((row) => !isNotArrived(row, productId));
-  const product = { productId, shortName, isFeminine, unitsPerPack, provisionalName: null, match: null };
+  const packs = { unitsPerPack, unit, content };
+  const product = { productId, shortName, isFeminine, ...packs, provisionalName: null, match: null };
   change(receive, id, { ...product, orderedQuantity, orderPrice, orderPriceBefore });
 };
 
@@ -30,6 +31,7 @@ export const leaveOption = (receive: Receive, row: NoteRow): void => {
   const ordered = receive.order.value ? 0 : null;
   change(receive, row.id, {
     ...{ productId: null, provisionalName: name, ...lineName(name, null), unitsPerPack: 1, match: null },
+    ...{ unit: undefined, content: undefined },
     ...{ orderedQuantity: ordered, orderPrice: null, orderPriceBefore: undefined },
   });
   const isBrought = receive.lines.value.some(({ productId }) => productId === row.productId);

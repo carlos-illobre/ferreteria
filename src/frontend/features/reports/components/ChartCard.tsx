@@ -15,8 +15,9 @@ const views = [
 const ChartHelp = (): JSX.Element => (
   <Help title="Ventas y el negocio" width={340}>
     <p>
-      <b>Ventas</b>: el gráfico del período. <b>El negocio</b>: ventas por medio de pago y por factura,
-      compras, pagos y cobros, deudas y anomalías abiertas, para ver si el negocio es rentable.
+      <b>Ventas</b>: el gráfico del período. <b>El negocio</b>: ventas por medio de pago, por factura y, si
+      vendió más de una persona, por quién vendió; compras, pagos y cobros, deudas y anomalías abiertas, para
+      ver si el negocio es rentable.
     </p>
     <p>Cada barra es lo que se vendió en ese tramo (un día, una semana o un mes, según el período).</p>
     <p>

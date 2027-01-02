@@ -29,7 +29,9 @@ Supuesto (RNF-20): `suppliers.withList` = 20.
 ## Decisión
 1. **Parsers en código** en `src/backend/lists/parsers/<proveedor>.ts`, con el contrato en
    `src/backend/lists/parserContract.ts`: `recognize(sheet, fileName)` sin efectos y
-   `parse(sheet, fileName)` al modelo común. Cada uno con su muestra y su prueba (tabla de control).
+   `parse(sheet, fileName)` al modelo común. Cada uno con su muestra y su prueba (tabla de control). **Las muestras
+   del repositorio son inventadas:** tienen la forma de la lista del proveedor y ningún dato suyo
+   ([analisis/muestras](../analisis/muestras/README.md)). `pnpm checks` falla con cualquier otra planilla.
 2. **SheetJS** lee los tres formatos, **en el servidor**. Su instalación desde el sitio de SheetJS se
    anota en `TERCEROS.md` (Constitución 8.6). **Los números de un .csv no los adivina la librería:** leía
    «1.234,50» como 1,2345. Se leen con una regla propia, igual que los de una lista exportada como página web:
@@ -102,6 +104,8 @@ Supuesto (RNF-20): `suppliers.withList` = 20.
 - **Disco:** una planilla por proveedor (unos 20 archivos de cientos de KB).
 
 ## Lo que se pierde
+- Una muestra inventada solo tiene los casos raros que alguien puso: uno nuevo de la lista del proveedor se descubre al
+  importarla, y se inventa ahí su fila.
 - La muestra anonimizada puede no mostrar un caso raro de la planilla real: se descubre al reintentar y
   queda en la anomalía.
 - La muestra llega con valores inventados en las filas de grupo (marca o rubro), en el nombre del proveedor,

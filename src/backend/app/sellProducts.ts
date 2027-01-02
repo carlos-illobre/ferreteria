@@ -21,6 +21,7 @@ const productRows = (db: Db, ids: string[]) =>
   db
     .selectFrom("product")
     .select(["id", "name", "status", "list_price_e4", "is_list_with_vat", "vat_rate_e2"])
+    .select(["unit", "unit_content_milli"])
     .where("id", "in", ids)
     .execute();
 

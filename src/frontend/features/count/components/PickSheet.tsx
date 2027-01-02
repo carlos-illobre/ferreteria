@@ -1,10 +1,11 @@
-// CU-11 CU-06 RF-IN-04
+// CU-11 CU-06 RF-IN-04 RF-VE-21
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { hasWords } from "@modules/es-ar/shared/hasWords";
 import text from "@modules/ui-kit/client/theme/text.module.css";
-import { Button, List, ListItem, Overlay, SearchField, Stack, Thumb } from "@modules/ui-kit/client/ui/index";
-import { productSearchText } from "@shared/catalog/productSearchText";
+import { Button, List, ListItem, Overlay, Stack, Thumb } from "@modules/ui-kit/client/ui/index";
+import { matches } from "@domain/ProductFinder/searchProducts";
+import { wordsOf } from "@domain/ProductFinder/typedWord";
+import { VoiceField } from "@domain/Voice/VoiceField";
 import type { Product } from "@shared/sell/types";
 import { useCount } from "../useCount";
 import styles from "./PickSheet.module.css";
@@ -31,6 +32,10 @@ const Rows = ({ shown, onPick }: { shown: Product[]; onPick: (product: Product) 
 export const PickSheet = (): JSX.Element => {
   const count = useCount();
   const [query, setQuery] = useState("");
+  const found = (typed: string): Product[] => {
+    const words = wordsOf(typed);
+    return count.products.value.filter((product) => matches(product, words));
+  };
   const close = (): void => void (count.isPicking.value = false);
   const pick = (product: Product): void => {
     close();
@@ -45,18 +50,16 @@ export const PickSheet = (): JSX.Element => {
     <Overlay title="Buscar el producto" icon="search" foot={foot} onClose={close}>
       <Stack>
         {/* The sheet slides in first. */}
-        <SearchField
+        <VoiceField
           isLarge
           value={query}
           placeholder="Escribí parte del nombre"
           hasFocus
           focusDelay={300}
           onInput={setQuery}
+          finds={(said) => found(said).length > 0}
         />
-        <Rows
-          shown={count.products.value.filter((product) => hasWords(productSearchText(product), query))}
-          onPick={pick}
-        />
+        <Rows shown={found(query)} onPick={pick} />
       </Stack>
     </Overlay>
   );

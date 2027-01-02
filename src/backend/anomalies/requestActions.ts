@@ -66,6 +66,7 @@ export const requestActions: Record<string, string> = {
   "processes/restore": "volver a una versión de un diagrama",
   "processes/delete": "borrar un diagrama",
   "product/place": "cambiar la ubicación o el mínimo de un producto",
+  "product/unit": "cambiar la unidad en que se vende un producto",
   "product/writeOff": "dar de baja unidades",
   "product/markup": "cambiar la ganancia de un producto",
   "reading/discard": "descartar una foto leída",

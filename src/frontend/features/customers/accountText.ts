@@ -5,6 +5,7 @@ import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { paymentLook } from "@domain/PaymentPill/paymentLook";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import { accountDebt } from "@shared/customers/accountDebt";
+import { soldUnitOf } from "@shared/sell/soldUnitOf";
 import { sumBy } from "@shared/arrays/sumBy";
 import type {
   AccountLine,
@@ -14,9 +15,9 @@ import type {
   CustomerSummary,
 } from "@shared/customers/types";
 
-// «25 m», «4 un.».
-export const quantityText = (line: AccountLine, product: Pick<AccountProduct, "unit">): string =>
-  `${formatDecimal(line.quantity)} ${unitLabel(product)}`;
+// «25 m», «4 un.»: in the unit it was sold in (RF-VE-18).
+export const quantityText = (line: AccountLine, product: Pick<AccountProduct, "unit" | "content">): string =>
+  `${formatDecimal(line.quantity)} ${unitLabel({ unit: soldUnitOf(line, product) })}`;
 
 // «7 productos de 4 compras · la más vieja del 14/11», or that nothing is owed.
 // The purchases come from the lines: without lines there are none.
