@@ -1,4 +1,5 @@
 // Tests only (ADR-0046, RF-VE-19): the shop with two people who may do everything, each on their own computer.
+import { expect } from "vitest";
 import { addSession } from "@backend/app/eventsFixtures";
 import { offlineDevice } from "@backend/app/offlineDeviceFixtures";
 import { postJson } from "@backend/app/postJson";
@@ -48,7 +49,7 @@ export const twoSellers = async (): Promise<{ ana: TestApp; beto: TestApp }> => 
 };
 
 const ok = async (answer: Response): Promise<unknown> => {
-  if (!answer.ok) throw new Error(`${answer.status}: ${await answer.text()}`);
+  expect(answer.status).toBe(200);
   return answer.json();
 };
 
