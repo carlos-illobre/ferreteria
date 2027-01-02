@@ -62,6 +62,20 @@ describe("a price that can not be read (RF-LP-21)", () => {
     expect(sheet.products.find(({ code }) => code === "A1")?.listPriceE4).toBe(900_000);
   });
 
+  it("RF-LP-21: a new product left out by an answer is said in the result; one that was read after all is not", () => {
+    const more: Cells = [...rows, ["N1", "Nuevo", "consultar", 50]];
+    const asked = readAsking(more, { ...both, inForce: before });
+    expect(asked.unread).toHaveLength(1);
+    const left = readAsking(more, { ...both, inForce: before }, [rulingFor(asked, "leave")]);
+    expect(left).toMatchObject({
+      state: "sure",
+      kept: [],
+      unread: [{ row: more.length, reason: expect.stringContaining("quedó afuera") }],
+    });
+    const loaded = readAsking(more, { ...both, inForce: before }, [rulingFor(asked, "Contado")]);
+    expect(loaded).toMatchObject({ state: "sure", unread: [] });
+  });
+
   it("RF-LP-21: a column without a title is taken by its place", () => {
     const nameless: Cells = broken.map((row, at) => (at ? row : ["Código", "Detalle", "Precio"]));
     const talked = talk(nameless, { inForce: before }, ["ninguna", "Columna sin título"]);

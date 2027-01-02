@@ -54,6 +54,8 @@ export interface SettledSheet {
   kept: string[];
   // The ones of before that came with another code: they keep their stock.
   recoded: Recoded[];
+  // New ones a person said not to load.
+  leftOut: Product[];
   gone: InForceProduct[];
   isWithVat: boolean | null;
   // How many cells of the sheet were rebuilt and compared, and how many data of the two readings differed.
@@ -78,7 +80,14 @@ const settlingOf = ({ book, reading, seen, inForce, others, rulings }: SheetToSe
   return {
     ...{ book, reading, seen, inForce, others, rulings, causes: [] },
     before: new Map(before.map((one) => [same(one.code), { ...one, code: same(one.code) }])),
-    ...{ products: new Map(), kept: new Set(), unsure: new Set(), settled: new Map(), waiting: new Set() },
+    ...{
+      products: new Map(),
+      kept: new Set(),
+      leftOut: [],
+      unsure: new Set(),
+      settled: new Map(),
+      waiting: new Set(),
+    },
   };
 };
 
@@ -139,7 +148,7 @@ export const settleSheet = (sheet: SheetToSettle): SettledSheet => {
     asked: firstAsked(settling),
     ...{ state: stateOf(settling, second !== null, asked.facts), facts: asked.facts },
     ...{ causes: settling.causes, products: [...settling.products.values()], kept: [...settling.kept] },
-    ...{ recoded, gone: goneProducts(settling) },
+    ...{ recoded, leftOut: settling.leftOut, gone: goneProducts(settling) },
     isWithVat: [asked.isWithVat, vatSaid(settling), list.isWithVat].find((one) => one !== null) ?? null,
     ...{ cellCount, differenceCount },
   };

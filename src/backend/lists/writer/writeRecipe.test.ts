@@ -16,7 +16,12 @@ const rows = [
   ["", "", "", "50,25"],
 ];
 const sheet: SheetToWrite = {
-  ...{ bytes: csvOf(rows), kind: "csv", fileName: "lista.csv", sample: "la planilla" },
+  ...{
+    bytes: csvOf(rows),
+    kind: "csv",
+    fileName: "lista.csv",
+    sample: { text: "la planilla", tabs: ["Sheet1"] },
+  },
   ...{ told: [], fault: null },
 };
 const said = (recipe: unknown, more = {}) => ({

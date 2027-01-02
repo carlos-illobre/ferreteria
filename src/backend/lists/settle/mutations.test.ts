@@ -1,81 +1,94 @@
-// RF-LP-21 RF-LP-22 ADR-0067 §8: over 500 damaged files, always the same ones: none enters with a price that is not the supplier's. What
-// can not be told from a real change is listed in the ADR.
+// RF-LP-21 RF-LP-22 ADR-0067 §8: over 2,000 damaged files, always the same ones, with a list before, without one and through the old readers: none
+// goes in without asking, but the ones the ADR lists.
 import { expect, it } from "vitest";
+import * as xlsx from "xlsx";
+import { sheetJob } from "../apart/sheetJob";
 import { RecipeError } from "../recipe/recipeError";
-import { inForceOf, sampleBytes, samples, settleFile, type Sample } from "./fileFixtures";
+import { inForceOf, readBoth, sampleBytes, samples, settleFile, type Sample } from "./fileFixtures";
 import type { InForce } from "./inForce";
 import { mutate, mutations, seeded } from "./mutations";
+import { offerMutations } from "./reviewMutations";
 import type { SettledSheet } from "./settleSheet";
 
 const rounds = 8;
+const always = new Set<string>(["newPrice", "newPack", "newVat"]);
 
-// The codes that would be imported with another price, or left out without saying so.
-const wrongIn = (settled: SettledSheet | null, right: Map<string, number>): string[] => {
-  if (settled?.state !== "sure") return [];
-  const other = settled.products.filter(({ code, listPriceE4 }) => right.get(code) !== listPriceE4);
-  const told = new Set([...settled.products, ...settled.gone].map(({ code }) => code));
-  return [...other.map(({ code }) => code), ...[...right.keys()].filter((code) => !told.has(code))];
-};
+// What is asked of it besides what a first list always asks; null: it is not even read.
+type Doubts = string[] | null;
 
-// The recipe does not fit it: it waits.
-const tried = (settle: () => SettledSheet): SettledSheet | null => {
+const byRecipe = (sample: Sample, bytes: Uint8Array, before: InForce | null): Doubts => {
   try {
-    return settle();
+    const settled = settleFile(sample, bytes, before, !before);
+    return settled.causes.map(({ kind }) => kind).filter((kind) => !always.has(kind));
   } catch (error) {
     if (error instanceof RecipeError) return null;
     throw error;
   }
 };
 
-interface Tried {
-  name: string;
-  sample: string;
-  seed: number;
-  settled: SettledSheet | null;
-  wrong: string[];
-}
-
-const tryAll = (sample: Sample, before: (read: SettledSheet) => InForce | null): Tried[] => {
-  const bytes = sampleBytes(sample);
-  const read = settleFile(sample, bytes, null);
-  const right = new Map(read.products.map(({ code, listPriceE4 }) => [code, listPriceE4]));
-  return Object.entries(mutations).flatMap(([name, mutation], index) =>
-    Array.from({ length: rounds }, (_, round) => {
-      const seed = index * 1000 + round;
-      const damaged = mutate(bytes, sample, { mutation, random: seeded(seed) });
-      const settled = tried(() => settleFile(sample, damaged, before(read)));
-      return { name, sample: sample.name, seed, settled, wrong: wrongIn(settled, right) };
-    }),
-  );
+const byOldReader = ({ name, file }: Sample, bytes: Uint8Array, before: InForce): Doubts => {
+  const answer = sheetJob({
+    ...{ ...readBoth(bytes), fileName: file, recipes: [], inForce: { [name]: before }, rulings: [] },
+    ...{ isByReader: true, isDraft: false },
+  });
+  return answer.kind === "read" ? answer.sheet.causeKinds : null;
 };
 
-const wrongOnes = (tried: Tried[]): string[] =>
-  tried
-    .filter(({ wrong }) => wrong.length)
-    .map(({ name, sample, seed, wrong }) => `${sample} · ${name} · ${seed}: ${wrong.slice(0, 3).join(", ")}`);
+interface Damaged {
+  name: string;
+  sample: Sample;
+  bytes: Uint8Array;
+  before: InForce;
+}
 
-it("RF-LP-21: with a list before, no damaged file enters with a wrong price", { timeout: 300_000 }, () => {
-  const tried = samples.flatMap((sample) => tryAll(sample, inForceOf));
-  expect(tried.length).toBeGreaterThan(500);
-  expect(wrongOnes(tried)).toEqual([]);
-  // Only what changes no price is imported without asking: a code kept as a number shows the same.
-  const imported = tried.filter(({ settled }) => settled?.state === "sure").map(({ name }) => name);
-  expect([...new Set(imported)]).toEqual(["a code kept as a number"]);
+const offersOf = (sample: Sample, bytes: Uint8Array): [string, Uint8Array][] =>
+  sample.name === "IXNOVA"
+    ? Object.entries(offerMutations).flatMap(([name, change]) =>
+        [8, 9, 10, 11].map((row): [string, Uint8Array] => {
+          const book = xlsx.read(bytes, { cellNF: true, cellStyles: true });
+          change(book.Sheets["Ofertas vigentes"] as xlsx.WorkSheet, row);
+          return [name, xlsx.write(book, { type: "buffer", bookType: "xlsx" }) as Uint8Array];
+        }),
+      )
+    : [];
+
+const damagedOf = (sample: Sample): Damaged[] => {
+  const bytes = sampleBytes(sample);
+  const read: SettledSheet = settleFile(sample, bytes, null);
+  const before = inForceOf(read);
+  const inRows = Object.entries(mutations).flatMap(([name, mutation], index) =>
+    Array.from({ length: rounds }, (_, round): [string, Uint8Array] => [
+      name,
+      mutate(bytes, sample, { mutation, random: seeded(index * 1000 + round) }),
+    ]),
+  );
+  return [...inRows, ...offersOf(sample, bytes)].map(([name, file]) => ({
+    name,
+    sample,
+    bytes: file,
+    before,
+  }));
+};
+
+const all = samples.flatMap(damagedOf);
+// The kinds that raise no doubt, at least once.
+const silent = (doubtsOf: (damaged: Damaged) => Doubts): string[] =>
+  [...new Set(all.filter((one) => doubtsOf(one)?.length === 0).map(({ name }) => name))].sort();
+
+// It shows the same, and is the same product.
+const harmless = "a code kept as a number";
+
+it("RF-LP-21: with a list before, no damaged file goes in without asking", { timeout: 300_000 }, () => {
+  expect(all.length).toBeGreaterThan(750);
+  expect(silent(({ sample, bytes, before }) => byRecipe(sample, bytes, before))).toEqual([harmless]);
 });
 
-// ADR-0067 §5: with no list before nor questions, as the old readers would import it: what only the questions of a new format cover.
-it(
-  "RF-LP-21: the first list of a supplier needs its questions: the rest does not see these",
-  { timeout: 300_000 },
-  () => {
-    const tried = samples.flatMap((sample) => tryAll(sample, () => null));
-    const wrong = new Set(tried.filter((one) => one.wrong.length).map(({ name }) => name));
-    expect([...wrong].sort()).toEqual([
-      "a group of rows missing",
-      "a stretch of prices multiplied",
-      "a stretch of prices some rows away",
-      "every price with VAT in it",
-      "two columns changed places under their titles",
-    ]);
-  },
-);
+it("RF-LP-21: through the old reader, neither", { timeout: 300_000 }, () => {
+  const found = silent(({ sample, bytes, before }) => byOldReader(sample, bytes, before));
+  // The price it loads is right: the cell beside it says the same one.
+  expect(found).toEqual([harmless, "a price a format shows as another"]);
+});
+
+it("RF-LP-21: without a list before, what nothing in the file gives away", { timeout: 300_000 }, () => {
+  expect(silent(({ sample, bytes }) => byRecipe(sample, bytes, null))).toEqual(["a code kept as a number"]);
+});

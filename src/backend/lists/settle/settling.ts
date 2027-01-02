@@ -21,6 +21,8 @@ export interface Settling {
   // By code, as the list has it.
   products: Map<string, Product>;
   kept: Set<string>;
+  // The new ones a person left out.
+  leftOut: Product[];
   // The rows with something that could not be read: none of them is taken by another answer.
   unsure: Set<Product>;
   // What a person already said of a product: no later cause asks it again.
@@ -58,9 +60,11 @@ export const settle = ({ settled }: Settling, code: string, datum: ProductDatum 
   void settled.set(code, (settled.get(code) ?? new Set()).add(datum));
 
 // It stays out of the list: with its price of before, if it has one.
-export const leave = ({ products, kept, before }: Settling, code: string): void => {
+export const leave = ({ products, kept, leftOut, before }: Settling, code: string): void => {
+  const product = products.get(code);
   products.delete(code);
   if (before.has(code)) kept.add(code);
+  else if (product) leftOut.push(product);
 };
 
 // Grouped by what they have in common: one answer for all.

@@ -66,6 +66,21 @@ interface Settled {
   rulings: Ruling[];
 }
 
+type Unread = ReadSheet["unread"];
+
+// Once answered, a row with its price is read; and a new product that was left out is said, as it is in no other list of the result.
+const unreadOf = ({ reading, settled }: Settled): Unread => {
+  // While something is asked, nothing was loaded yet.
+  const loaded = new Set(settled.state === "sure" ? settled.products.map(({ code }) => code) : []);
+  const left = new Map(settled.leftOut.map((product) => [product.code, product]));
+  const unread = reading.unread
+    .filter(({ product }) => !product || !(loaded.has(product.code) || left.has(product.code)))
+    .map(({ sheet, row, reason }) => ({ sheet, row, reason }));
+  const reason = "Producto nuevo que quedó afuera por lo que contestaron";
+  const out = [...left.values()].map(({ sheet, place }) => ({ sheet, row: place?.row ?? 0, reason }));
+  return [...unread, ...out];
+};
+
 const answerOf = (job: SheetJob, settling: Settled): SheetOutcome => {
   const { settled, recipe, supplier, second, reading, seen, rulings } = settling;
   const { causes, ...rest } = settled;
@@ -77,7 +92,7 @@ const answerOf = (job: SheetJob, settling: Settled): SheetOutcome => {
     causeKinds: causes.map(({ kind }) => kind),
     shown: settled.state === "sure" ? shownCells(seen, settled.products) : [],
     left: reading.left.slice(0, mostLeft),
-    unread: reading.unread.map(({ sheet: tab, row, reason }) => ({ sheet: tab, row, reason })),
+    unread: unreadOf(settling),
   };
   return { kind: "read", sheet };
 };

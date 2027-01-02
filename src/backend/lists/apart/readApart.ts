@@ -7,6 +7,7 @@ import viewCode from "@backend/app/viewReader.cjs?raw";
 import { codeTitlesOf } from "./codeTitles";
 import type { SheetJobAnswer, SheetJobInput } from "./jobTypes";
 import rawCode from "../otherReader/rawCells.cjs?raw";
+import type { WriterSample } from "../writer/writerSample";
 import jobCode from "./jobs.ts?apart";
 import readerCode from "./sheetJobReader.cjs?raw";
 
@@ -33,8 +34,12 @@ export const readApart = (
   });
 
 // What the AI that writes the recipes gets of a sheet (writerSample.ts).
-export const sampleApart = (bytes: Uint8Array, kind: SheetFileKind, fileName: string): Promise<string> =>
-  sheetApart<string>({
+export const sampleApart = (
+  bytes: Uint8Array,
+  kind: SheetFileKind,
+  fileName: string,
+): Promise<WriterSample> =>
+  sheetApart<WriterSample>({
     ...{ code, bytes, kind, more: { code: jobCode, task: "sample", input: fileName } },
     limits: { ...sheetLimits, codeTitles: codeTitlesOf([]) } as BookLimits,
   });
