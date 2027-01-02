@@ -55,6 +55,23 @@ describe("«Está mal» (RF-LP-24)", { timeout: 30_000 }, () => {
     ]);
   });
 
+  it("RF-LP-24: of a product without a row nor a price; of one there is not, 404", async () => {
+    const app = await imported(list);
+    const productId = await idOf(app, "A2");
+    const gone = { list_row: null, list_sheet: null, list_price_e4: null };
+    await app.db.updateTable("product").set(gone).where("id", "=", productId).execute();
+    await report(app, { productId });
+    const [shown] = await shownAnomalies(app);
+    expect(shown?.detail).toMatchObject({
+      note: "No dijo por qué.",
+      facts: [
+        ["Proveedor", "ERPA"],
+        ["Precio de lista", "Sin precio"],
+      ],
+    });
+    expect((await report(app, { productId: "otro" })).status).toBe(404);
+  });
+
   it("RF-LP-24: whoever sells may say it, but not settle it", async () => {
     const app = await imported(list);
     const productId = await idOf(app, "A2");

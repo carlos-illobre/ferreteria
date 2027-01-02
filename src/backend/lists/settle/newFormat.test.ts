@@ -71,4 +71,22 @@ describe("a supplier's first list (RF-LP-02, RF-LP-21)", () => {
     const { sheet } = talk(hostile, { isNew: true }, [...all, "sin IVA"]);
     expect(pricesOf(sheet)).toMatchObject({ A0: 100, Z9: 500 });
   });
+
+  it("RF-LP-21: a column without a title is told by its place; a title of packs nobody reads asks all the same", () => {
+    const nameless = rows.map((row, at) => [...row, at ? 7 : null, at ? 12 : "Bulto"]) as Cells;
+    const price = talk(nameless, { isNew: true }, ["sin título", "sin título"]).sheet;
+    expect(price.facts).toEqual(["El precio que pagamos está en la columna «4»."]);
+    const { asks } = talk(nameless, { isNew: true }, [...all, "De cada unidad"]);
+    expect(asks.at(-1)).toBe("El precio de la planilla, ¿es de cada unidad o del bulto?");
+  });
+
+  it("RF-LP-21: a product whose price can not be read has its own question, not one of these", () => {
+    const some = rows.map((row, at) => (at === 1 ? [row[0], row[1], "consultar"] : row)) as Cells;
+    const { asks } = talk(some, { isNew: true }, [...all, "sin IVA", "leave"]);
+    expect(asks).toHaveLength(5);
+    const none = rows.map((row, at) => (at ? [row[0], row[1], "consultar"] : row)) as Cells;
+    expect(talk(none, { isNew: true }, ["sin IVA"]).asks).toEqual([
+      "¿Los precios de esta lista incluyen IVA?",
+    ]);
+  });
 });

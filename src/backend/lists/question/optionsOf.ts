@@ -2,6 +2,7 @@
 // what is not. None is preselected, nor says which one the recipes read.
 import type { QuestionOption } from "@shared/lists/sheetPathTypes";
 import { isAmount } from "../recipe/looksPriced";
+import type { ProductDatum } from "../parsedList";
 import type { Cause, CauseCase, Choice } from "../settle/causeTypes";
 import { amountAt, titleOver } from "../settle/cellChoice";
 import { moneyText } from "../settle/datumText";
@@ -48,7 +49,7 @@ const cellOptions: OptionsOf = (settling, cause, { tab, row, code }) => {
 
 const none = said("none", "No tiene", { kind: "none" });
 
-const faultOptionsOf: Partial<Record<NonNullable<Cause["datum"]>, OptionsOf>> = {
+const faultOptionsOf: Partial<Record<ProductDatum, OptionsOf>> = {
   ...{ price: cellOptions, vat: cellOptions, pack: cellOptions },
   offer: (...given) => [...cellOptions(...given), none],
   unit: () => [
@@ -57,8 +58,10 @@ const faultOptionsOf: Partial<Record<NonNullable<Cause["datum"]>, OptionsOf>> = 
   ],
 };
 
+const onlyNone: OptionsOf = () => [none];
+
 const faultOptions: OptionsOf = (settling, cause, shown) =>
-  (cause.datum && faultOptionsOf[cause.datum]?.(settling, cause, shown)) ?? [none];
+  (faultOptionsOf[cause.datum as ProductDatum] ?? onlyNone)(settling, cause, shown);
 
 const notProduct = said("not-product", "No es un producto", { kind: "leave" });
 
@@ -130,5 +133,6 @@ export const optionsOf: Record<Cause["kind"], OptionsOf> = {
   rows: two(["No, son títulos o notas", notNeeded], ["Sí, son productos", redo]),
   gone: two(["Sí, ya no los vende", { kind: "yes" }], ["No, falta una parte de la lista", refuse]),
   down: two(["Sí, es la nueva", { kind: "yes" }], ["No, es otra lista", refuse]),
-  lost: () => [],
+  // Never asked: nobody can see those rows.
+  lost: onlyNone,
 };

@@ -1,54 +1,47 @@
 // RF-LP-20 RF-LP-21 RF-LP-22 ADR-0067 §4 §8: all that is done with a supplier's file, in the process apart: whose list it is, its two
 // readings, and every doubt against what a person sees in it and what is in force. Plain data in, plain data out (jobTypes.ts).
-import type { SheetBook } from "@backend/app/readBook";
 import type { SheetViewTab } from "@backend/app/sheetView";
-import type { CellPlace, ParsedList, ProductDatum } from "../parsedList";
+import type { CellPlace, ParsedList, ProductDatum, ProductPlace } from "../parsedList";
 import { readerList } from "../readerList";
-import { RecipeError } from "../recipe/recipeError";
 import type { Recipe } from "../recipe/recipeTypes";
-import { runRecipe, type RecipeReading } from "../recipe/runRecipe";
+import type { RecipeReading } from "../recipe/runRecipe";
 import { seenBook, type SeenBook } from "../seen/seenBook";
 import type { SecondList } from "../settle/differenceCauses";
 import type { Product } from "../settle/causeTypes";
 import { settleSheet, type SettledSheet } from "../settle/settleSheet";
-import { chooseRecipe, type Read, type SheetJob } from "./chooseRecipe";
+import { chooseRecipe, tryRun, type Read, type SheetJob } from "./chooseRecipe";
 import { byReader } from "./byReader";
 import type { JobRecipe, ReadSheet, SheetJobAnswer, SheetOutcome, ShownCellAt } from "./jobTypes";
 
-const secondOf = (
-  { book, fileName }: SheetJob,
-  seen: SeenBook,
-  { second, formatId }: JobRecipe,
-): SecondList | null => {
-  if (!second) {
-    const reader = readerList(book, fileName);
-    if (reader?.formatId !== formatId) return null;
-    return { by: "reader", list: byReader(book, seen, reader.list).list };
-  }
-  const read = listWith(second, book, fileName);
-  return read && { by: "recipe", list: read };
+// What the second one could not read of a product is a difference, unless a person already said it.
+const listWith = (recipe: Recipe, job: SheetJob): ParsedList | null => {
+  const reading = tryRun(recipe, job);
+  if (typeof reading === "string") return null;
+  const { list, unread } = reading;
+  const products = [...list.products, ...unread.flatMap(({ product }) => product ?? [])];
+  return products.length ? { ...list, products } : null;
 };
 
-function listWith(recipe: Recipe, book: SheetBook, fileName: string): ParsedList | null {
-  try {
-    const { list, unread } = runRecipe(recipe, book, fileName);
-    // What it could not read of a product is a difference, unless a person already said it.
-    const products = [...list.products, ...unread.flatMap(({ product }) => product ?? [])];
-    return products.length ? { ...list, products } : null;
-  } catch (error) {
-    if (error instanceof RecipeError) return null;
-    throw error;
-  }
-}
+const readerOf = ({ book, fileName }: SheetJob, seen: SeenBook, formatId: string): SecondList | null => {
+  const reader = readerList(book, fileName);
+  if (reader?.formatId !== formatId) return null;
+  return { by: "reader", list: byReader(book, seen, reader.list).list };
+};
+
+const secondOf = (job: SheetJob, seen: SeenBook, { second, formatId }: JobRecipe): SecondList | null => {
+  if (!second) return readerOf(job, seen, formatId);
+  const list = listWith(second, job);
+  return list && { by: "recipe", list };
+};
 
 // Told to the AI that writes the recipe.
 const mostLeft = 50;
 
 const data: ProductDatum[] = ["code", "name", "brand", "presentation", "pack", "vat", "note"];
 
-// Every cell a product's data came from.
-const cellsOf = ({ place, sheet: tab }: Product): CellPlace[] => {
-  if (!place) return [];
+// Every cell a product's data came from; one that is sure has its place.
+const cellsOf = ({ place: known, sheet: tab }: Product): CellPlace[] => {
+  const place = known as ProductPlace;
   const own = [...data, "offer" as const].flatMap((datum) => [
     ...(place.columns[datum] ?? []).map((column) => ({ tab, row: place.row, column })),
     ...(place.far[datum] ?? []),
@@ -58,10 +51,9 @@ const cellsOf = ({ place, sheet: tab }: Product): CellPlace[] => {
 
 // The cells of the sheet each product came from, as they are seen.
 const shownCells = (seen: SeenBook, products: Product[]): ShownCellAt[] =>
-  products.flatMap(cellsOf).flatMap((cell) => {
-    const text = seen.textAt(cell);
-    return text === null ? [] : [{ ...cell, text, marks: [...seen.marksOf(cell)] }];
-  });
+  products
+    .flatMap(cellsOf)
+    .map((cell) => ({ ...cell, text: seen.textAt(cell) as string, marks: [...seen.marksOf(cell)] }));
 
 interface Settled {
   settled: SettledSheet;

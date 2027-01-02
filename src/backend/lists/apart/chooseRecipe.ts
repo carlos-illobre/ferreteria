@@ -4,6 +4,7 @@ import type { SheetBook } from "@backend/app/readBook";
 import type { SheetViewTab } from "@backend/app/sheetView";
 import { importRules } from "../importRules";
 import { readerList } from "../readerList";
+import type { Recipe } from "../recipe/recipeTypes";
 import { RecipeError } from "../recipe/recipeError";
 import { runRecipe, type RecipeReading } from "../recipe/runRecipe";
 import { isOfFormat } from "../recipe/tableColumns";
@@ -32,15 +33,21 @@ const hasItsProducts = ({ inForce }: SheetJob, { recipe, reading }: Read): boole
   return codes.length > 0 && kept >= codes.length * importRules.keptShare;
 };
 
-const tryRecipe = ({ book, fileName }: SheetJob, recipe: JobRecipe): Read | string => {
+// What the recipe reads of it, or why it does not fit.
+export const tryRun = (recipe: Recipe, { book, fileName }: SheetJob): RecipeReading | string => {
   try {
-    const reading = runRecipe(recipe.recipe, book, fileName);
-    const isEmpty = !reading.list.products.length && !reading.unread.length;
-    return isEmpty ? "No leyó ningún producto." : { recipe, reading };
+    return runRecipe(recipe, book, fileName);
   } catch (error) {
     if (error instanceof RecipeError) return error.message;
     throw error;
   }
+};
+
+const tryRecipe = (job: SheetJob, recipe: JobRecipe): Read | string => {
+  const reading = tryRun(recipe.recipe, job);
+  if (typeof reading === "string") return reading;
+  const isEmpty = !reading.list.products.length && !reading.unread.length;
+  return isEmpty ? "No leyó ningún producto." : { recipe, reading };
 };
 
 const isRead = (read: Read | string): read is Read => typeof read !== "string";

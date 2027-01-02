@@ -22,7 +22,7 @@ const shownNow = async ({ var: { db } }: Context<AppEnv>, sheetId: string): Prom
   shownPath(db, await readPath(db, sheetId));
 
 export const pathOfSheet = async (c: Context<AppEnv>, sheetId: string): Promise<SheetPath> => {
-  const asked = Number(c.req.query("product") ?? 0);
+  const asked = Number(c.req.query("product"));
   const product = Number.isInteger(asked) && asked > 0 ? asked : 0;
   return shownPath(c.var.db, await readPath(c.var.db, sheetId), product);
 };

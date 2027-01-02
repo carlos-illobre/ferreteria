@@ -6,14 +6,15 @@ import type { InForceProduct } from "./inForce";
 import { askWhole } from "./leftCauses";
 import { caseOf, groupBy, rulingOf, type Settling } from "./settling";
 
-const rowOf = ({ row }: InForceProduct): number => row ?? 0;
-const orderOf = (one: InForceProduct, other: InForceProduct): number =>
-  (one.sheet ?? "").localeCompare(other.sheet ?? "") || rowOf(one) - rowOf(other);
+type Placed = InForceProduct & { sheet: string; row: number };
+const isPlaced = (one: InForceProduct): one is Placed => one.sheet !== null && one.row !== null;
+const orderOf = (one: Placed, other: Placed): number =>
+  one.sheet.localeCompare(other.sheet) || one.row - other.row;
 
 type IsGone = (product: InForceProduct) => boolean;
 
 const hasRun = (products: InForceProduct[], isGone: IsGone): boolean => {
-  const ordered = products.filter(({ row }) => row !== null).sort(orderOf);
+  const ordered = products.filter(isPlaced).sort(orderOf);
   let run = 0;
   return ordered.some((one) => {
     run = isGone(one) ? run + 1 : 0;

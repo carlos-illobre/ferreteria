@@ -14,13 +14,9 @@ export const titleOver = (
   { reading }: Pick<Settling, "reading">,
   { tab, row, column }: CellPlace,
 ): string | null => {
-  const over = reading.tables.filter(
-    ({ sheet, at }) => sheet.name === tab && placeIn(sheet, at, 0).row < row,
-  );
-  const table = over.reduce<(typeof over)[number] | null>(
-    (last, one) => (last && last.at >= one.at ? last : one),
-    null,
-  );
+  const [table] = reading.tables
+    .filter(({ sheet, at }) => sheet.name === tab && placeIn(sheet, at, 0).row < row)
+    .sort((one, other) => other.at - one.at);
   return table?.titles.get(column - (table.sheet.start?.column ?? 0)) ?? null;
 };
 

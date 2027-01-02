@@ -6,7 +6,8 @@ import { ReadingFault } from "@backend/reading/readingFault";
 import { inventedWriter } from "@backend/reading/mocks/inventedWriter";
 import * as samples from "../apart/readApart";
 import { listsApp, postJson, type ListsApp } from "../testLists";
-import { pathNow, sendSheet, unknownRows, until } from "./pathFixtures";
+import { sheetLock } from "./sheetLock";
+import { pathNow, say, sendSheet, unknownRows, until } from "./pathFixtures";
 import { writerQueue } from "./writerQueue";
 
 vi.mock("../shippedRecipes", () => ({ shippedRecipes: [] }));
@@ -98,12 +99,42 @@ describe("the recipes still to be written (RF-LP-02)", { timeout: 60_000 }, () =
     const { sheetId } = await sendSheet(app, unknownRows());
     await vi.waitFor(async () => expect(await cost(app)).toBe(2), 20_000);
     await until(app, sheetId, "queued");
+  });
+
+  it("RF-LP-21: its doubts are asked one by one; past the most answers of a sheet, it is not understood", async () => {
+    answeringWith(async (ask, follow) => {
+      const { output, costUsdE6 } = await inventedWriter(ask, follow);
+      const { preguntas, ...rest } = output as { preguntas: object[] };
+      return { output: { ...rest, preguntas: [...preguntas, ...preguntas] }, costUsdE6 };
+    });
+    const app = await listsApp();
+    const { sheetId } = await sendSheet(app, unknownRows());
+    const { question } = await until(app, sheetId, "question");
+    await say(app, sheetId, "Gremio");
+    const second = await until(app, sheetId, "question");
+    expect(second.question.ask).toBe(question.ask);
     const { work } = await app.db.selectFrom("sheet_path").select("work").executeTakeFirstOrThrow();
     const spent = JSON.stringify({ ...JSON.parse(work), calls: 14 });
-    const shown = JSON.stringify({ kind: "failed", why: "x", advice: "y" });
-    await app.db.updateTable("sheet_path").set({ work: spent, step: "failed", shown }).execute();
-    // «Probar otra vez» starts its count again.
-    const redo = await app.request("/api/lists/decide", postJson({ sheetId, decision: "redo" }));
-    expect(await redo.json()).toMatchObject({ step: { kind: "queued" } });
+    await app.db.updateTable("sheet_path").set({ work: spent }).execute();
+    expect((await say(app, sheetId, "Gremio")).step).toMatchObject({
+      kind: "failed",
+      why: expect.stringContaining("no entendemos"),
+    });
+  });
+
+  it("RF-LP-02: one taken out of the list while it waited its turn is not written", async () => {
+    const app = await listsApp();
+    vi.stubEnv("AI_READER", "");
+    const { sheetId } = await sendSheet(app, unknownRows());
+    vi.stubEnv("AI_READER", "invented");
+    await app.db.updateTable("sheet_path").set({ step: "queued" }).execute();
+    const held = sheetLock(sheetId, async () => {
+      writerQueue.wake(startOf(app));
+      await vi.waitFor(() => expect(sheetLock).toBeDefined());
+      await app.db.deleteFrom("sheet_path").execute();
+    });
+    await held;
+    await sheetLock(sheetId, async () => undefined);
+    expect(await cost(app)).toBe(0);
   });
 });

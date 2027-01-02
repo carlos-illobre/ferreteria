@@ -50,6 +50,25 @@ describe("whose list it is (RF-LP-03)", () => {
     });
   });
 
+  it("RF-LP-02: a draft is tried whatever its titles; a mistake of ours is not taken as one of the sheet", () => {
+    const draft = recipe("uno", "Uno", ["Artículo", "Detalle"]);
+    expect(job({ recipes: [draft], isDraft: true })).toMatchObject({
+      kind: "none",
+      fault: expect.stringContaining("No se encontró el encabezado"),
+    });
+    const broken = { ...draft, recipe: { ...draft.recipe, blocks: undefined } } as never;
+    expect(() => job({ recipes: [broken], isDraft: true })).toThrow(TypeError);
+  });
+
+  it("RF-LP-21: rows the file itself lost: nobody is asked about what can not be seen", () => {
+    const { book, tabs } = readBoth(workbook({ Lista: rows }));
+    const lost = book.map((sheet) => ({ ...sheet, lostRows: 2 }));
+    const given = { ...input, book: lost, tabs, fileName: "l.csv", recipes: [recipe("uno", "Uno")] };
+    expect(sheetJob(given)).toMatchObject({
+      sheet: { state: "notUnderstood", causeKinds: expect.arrayContaining(["lost"]) },
+    });
+  });
+
   it("RNF-30: a sheet that can not be shown can not be checked", () => {
     expect(job({ recipes: [recipe("uno", "Uno")], tabs: null } as never)).toMatchObject({ kind: "hidden" });
   });
@@ -61,6 +80,16 @@ describe("the second reading (RF-LP-21)", () => {
     expect(job({ recipes: [alone] })).toMatchObject({ sheet: { state: "redo", secondBy: null } });
     const lacking = { ...alone, second: recipeWith({ header: { titles: ["Artículo", "Detalle"] } }) };
     expect(job({ recipes: [lacking] })).toMatchObject({ sheet: { state: "redo" } });
+    const nothing = recipeWith({ ignore: [{ value: "Código", is: "filled" }] });
+    expect(job({ recipes: [{ ...alone, second: nothing }] })).toMatchObject({ sheet: { state: "redo" } });
+  });
+
+  it("RF-LP-21: a suggested price the supplier hid is no doubt: nothing is paid by it", () => {
+    const withSuggested = rows.map((row, at) => [...row, at ? 130 : "Sugerido"]) as Cells;
+    const hide = (sheet: { [key: string]: unknown }): void =>
+      void (sheet["!cols"] = [{}, {}, {}, { hidden: true }]);
+    const asking = { fields: { suggestedPrice: "Sugerido" }, change: hide };
+    expect(readAsking(withSuggested, asking).state).toBe("sure");
   });
 
   it("ADR-0067 §6: «Importar con el lector de antes» passes the questions of any first list", () => {

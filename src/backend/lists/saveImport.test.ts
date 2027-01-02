@@ -132,5 +132,12 @@ describe("whether the prices include VAT (CU-04 step 3, RF-LP-06)", reading, () 
       await app.db.selectFrom("counter").select("value").where("name", "=", "catalog").execute(),
     ).toEqual([{ value: catalog }]);
     expect((await change({ sheetId: "otra", isWithVat: true })).status).toBe(404);
+    // Of a format nobody knows any more, only its list.
+    await app.db.updateTable("supplier_sheet").set({ parser_id: null }).execute();
+    expect(
+      ((await (await change({ sheetId, isWithVat: false })).json()) as ListsData).lists[0]?.vat,
+    ).toMatchObject({
+      label: "Sin IVA",
+    });
   });
 });

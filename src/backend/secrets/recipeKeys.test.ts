@@ -1,8 +1,11 @@
 // ADR-0067 §9, RF-CF-16: the AI of the suppliers' lists has its own model and its own keys, apart from the photos': tested, kept and told
 // in the same way. Google and Anthropic are an invented fetch.
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { secretsDirOf, writeSecret } from "@backend/app/secretFiles";
 import { writerInUse } from "@backend/reading/writerInUse";
+import { secretCatalog } from "@shared/secrets/secretCatalog";
 import type { SaveSecretAnswer, SecretsData } from "@shared/secrets/types";
 import { postJson } from "@backend/app/postJson";
 import { secretsApp } from "./secretsFixtures";
@@ -46,6 +49,17 @@ describe("the AI of the suppliers' lists (ADR-0067 §9)", () => {
     const shown = (await (await app.request("/api/secrets/secrets")).json()) as SecretsData;
     expect(shown.secrets.find(({ id }) => id === "recipeClaudeKey")?.ending).toBe("1234");
     expect(await writerInUse(runOf(app))).toMatchObject({ model: "claude-opus-5-6", mostUsdE6: 1_000_000 });
+  });
+
+  it("RF-CF-16: a key that can not be read is as if it were not there", async () => {
+    vi.stubEnv("AI_READER", "");
+    answering(200);
+    const app = await secretsApp();
+    await send(app, "recipeModel", { model: "claude-opus-5-6" });
+    mkdirSync(join(secretsDirOf(app.filesDir), String(secretCatalog.recipeClaudeKey.file)), {
+      recursive: true,
+    });
+    expect(await writerInUse(runOf(app))).toBeNull();
   });
 
   it("ADR-0034 §1: with its key loaded, another model is tried with it; refused, the one there was stays", async () => {

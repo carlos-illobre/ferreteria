@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { testApp, type TestApp } from "@backend/app/testApp";
 import { ReadingFault } from "@backend/reading/readingFault";
 import type { WriterInUse } from "@backend/reading/writerInUse";
+import * as apart from "../apart/readApart";
 import { recipeWith } from "../recipe/recipeFixtures";
 import { csvOf } from "../testLists";
 import { writeRecipe, type SheetToWrite } from "./writeRecipe";
@@ -92,11 +93,19 @@ describe("a recipe written by the AI (RF-LP-02)", { timeout: 30_000 }, () => {
     expect(none.written).toEqual({ kind: "noGood", calls: 3 });
   });
 
+  it("RNF-30: of a sheet that can not be shown, every recipe fails", async () => {
+    vi.spyOn(apart, "readApart").mockResolvedValue({ kind: "hidden", sizes: [] });
+    const { written, asked } = await write([said(good), said(good), said(good)]);
+    vi.restoreAllMocks();
+    expect(written).toEqual({ kind: "noGood", calls: 3 });
+    expect(asked[1]).toContain("No se pudo leer.");
+  });
+
   it("RNF-23: without an answer it says so, and counts what it may have cost; with a good one before, that one is used", async () => {
     const refused = await write([new ReadingFault("error", "Refused.")]);
     expect(refused).toMatchObject({ written: { kind: "noAnswer" }, costs: [{ cost_usd_e6: 0 }] });
     const unknown = await write([new ReadingFault("error", "Cut.", "unknown")]);
-    expect(unknown.costs.at(-1)).toMatchObject({ cost_usd_e6: 5000 });
+    expect(unknown.costs).toContainEqual({ kind: "listRecipe", cost_usd_e6: 5000 });
     const empty = await write([{ output: null, costUsdE6: 700 } as never]);
     expect(empty).toMatchObject({ written: { kind: "noAnswer" } });
     const later = await write([said(leaving), new Error("x")]);

@@ -1,6 +1,6 @@
 // CU-04 RF-LP-02 RF-LP-20 RF-LP-21 ADR-0067 §7: what a person decides of a sheet on its way besides answering: one read by the old
 // reader, and the recipe written again.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SheetPath } from "@shared/lists/sheetPathTypes";
 import type { ShippedRecipe } from "../shippedRecipes";
@@ -27,6 +27,7 @@ describe("the recipe (RF-LP-02)", reading, () => {
     const answer = await app.importFile(readFileSync(`docs/analisis/muestras/${file}`), { fileName: file });
     const { sheetId, step } = pathOf(answer);
     expect(step).toMatchObject({ kind: "noKey", canUseReader: true });
+    expect((await decide(app, sheetId, "redo")).step.kind).toBe("noKey");
     expect((await decide(app, sheetId, "reader")).step.kind).toBe("question");
     const done = await app.goOn(await pathNow(app, sheetId), { isWithVat: true });
     expect(done).toMatchObject({ kind: "imported", list: { supplier: "3GE" } });
@@ -48,6 +49,10 @@ describe("the recipe (RF-LP-02)", reading, () => {
     const again = (await (await redo(sheetId)).json()) as SheetPath;
     expect(again).toMatchObject({ supplier: "Sur", step: { kind: "queued", isFirstTime: false } });
     await until(app, again.sheetId, "question");
+    // Another copy taken out leaves the file of the list in force.
+    const other = (await (await redo(sheetId)).json()) as SheetPath;
+    await app.request("/api/lists/discard", postJson({ sheetId: other.sheetId }));
+    expect(readdirSync(app.filesDir)).toHaveLength(1);
     expect((await listed(app)).lists.find((one) => one.sheetId === sheetId)).toBeDefined();
     await say(app, again.sheetId, "Gremio");
     await vi.waitFor(

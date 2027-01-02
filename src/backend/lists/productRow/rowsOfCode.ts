@@ -48,10 +48,10 @@ const cellsOf = (tab: SheetTab, row: SheetViewRow, asked: CodeToFind): RowCell[]
   const titles = (tab.head !== null && tab.rows[tab.head]?.cells) || [];
   return tab.columns
     .map(({ at: column }, place) => ({
-      ...{ column, title: titles[place] || `Columna ${letterOf(column)}`, text: row.cells[place] ?? "" },
+      ...{ column, title: titles[place] || `Columna ${letterOf(column)}`, text: row.cells[place] as string },
       ...{ isNumber: row.numbers.includes(place), datum: datumOf(asked, column) },
     }))
-    .filter(({ text }) => text !== "");
+    .filter(({ text }) => Boolean(text));
 };
 
 // Its own tab only, when it is known; if its code is not there, every one of them.

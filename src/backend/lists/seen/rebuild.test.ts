@@ -130,6 +130,10 @@ it("RF-LP-22: what was divided, or consulted in another table, is checked where 
   const nowhere = { ...changed };
   delete nowhere.place;
   expect(data(nowhere)).toEqual(["code", "name", "price", "offer"]);
+  // The last day of an offer nobody sees.
+  expect(
+    data({ ...changed, offerPriceE4: 900_000, listPriceE4: 333_333, offerUntilDay: "2027-01-31" }),
+  ).toEqual(["offer"]);
 });
 
 it("RF-LP-22: what a person sees of a row; of another sheet or row, nothing", async () => {

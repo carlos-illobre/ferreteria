@@ -36,13 +36,26 @@ const cellChoice = (variant: AskedVariant, cell: Extract<Answer, { kind: "cell" 
   return { kind: "cell", title: titleOr(column.title), column: cell.column };
 };
 
-const textOf = ({ question }: AskedVariant, answer: Answer): string => {
-  if (answer.kind === "other") return answer.text;
-  if (answer.kind === "cell") return `La celda de la columna ${answer.column + 1}, fila ${answer.row}`;
-  const option = question.options.find(({ id }) => answer.kind === "option" && id === answer.id);
+const optionText = ({ question }: AskedVariant, id: string): string => {
+  const option = question.options.find((one) => one.id === id);
   if (!option) throw invalid();
   return option.note ? `${option.text} (${option.note})` : option.text;
 };
+
+const texts: {
+  [Kind in Answer["kind"]]: (variant: AskedVariant, answer: Extract<Answer, { kind: Kind }>) => string;
+} = {
+  option: (variant, { id }) => optionText(variant, id),
+  cell: (_, { column, row }) => `La celda de la columna ${column + 1}, fila ${row}`,
+  other: ({ question }, { text }) => {
+    if (!question.other) throw invalid();
+    return text;
+  },
+  unknown: () => "No sé",
+};
+
+const textOf = (variant: AskedVariant, answer: Answer): string =>
+  texts[answer.kind](variant, answer as never);
 
 const choiceOf = ({ asked }: Question, variant: AskedVariant, answer: Answer): Choice => {
   if (answer.kind === "cell") return cellChoice(variant, answer);
@@ -112,8 +125,8 @@ export const keepAnswer = async (
   const variant = variantOf(shown, product ?? 0);
   const asked = variant.question.ask;
   run.work.unknownBy = answer.kind === "unknown" ? run.userId : null;
-  if (answer.kind === "unknown") return { asked, answered: "No sé" };
   const answered = textOf(variant, answer);
+  if (answer.kind === "unknown") return { asked, answered };
   await keepers[shown.by](run, shown, { variant, answer, answered });
   return { asked, answered };
 };

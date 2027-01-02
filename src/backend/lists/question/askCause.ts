@@ -21,7 +21,8 @@ const changesOf = ({ kind, cases }: Cause): SheetQuestion["changes"] =>
   comparing.has(kind)
     ? cases.slice(0, mostChanges).map(({ name, beforeE4, nowE4 }) => ({
         name,
-        before: beforeE4 === null ? "—" : moneyText(beforeE4),
+        // They compare with the list in force: it has one.
+        before: moneyText(beforeE4 as number),
         now: nowE4 === null ? "No está" : moneyText(nowE4),
       }))
     : [];
@@ -47,9 +48,14 @@ const variantOf = (settling: Settling, cause: Cause, shown: CauseCase): AskedVar
   return { question, choices, place: { tab: shown.tab, row: shown.row } };
 };
 
+// Whether a whole sheet includes VAT, without any product to show.
+const noProduct: CauseCase = {
+  ...{ tab: "", row: null, rowKey: "", code: null, name: "", beforeE4: null, nowE4: null },
+};
+
 export const askCause = (settling: Settling, cause: Cause): AskedCause => {
   const { key, kind, cases, titles } = cause;
-  const shown = cases.slice(0, mostProducts);
+  const shown = cases.length ? cases.slice(0, mostProducts) : [noProduct];
   const variants = shown.map((one) => variantOf(settling, cause, one));
   for (const { question } of variants) question.hasAnotherProduct = variants.length > 1;
   return { key, kind, titles, rowKeys: cases.map(({ rowKey }) => rowKey), variants };

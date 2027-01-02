@@ -32,6 +32,15 @@ describe("against the list in force (RF-LP-20, RF-LP-21)", () => {
     expect(talk(many, { inForce: before }, ["falta una parte"]).sheet.state).toBe("refused");
   });
 
+  it("RF-LP-20: a list imported before its places were kept still compares", () => {
+    const placeless = {
+      ...before,
+      products: before.products.map((one) => ({ ...one, sheet: null, row: null })),
+    };
+    const many = [head, ...rows.slice(1).filter((_, at) => at % 3 !== 0)];
+    expect(readAsking(many, { inForce: placeless }).causeKinds).toEqual(["gone"]);
+  });
+
   it("RF-LP-20: a whole brand that is gone", () => {
     const branded = (list: Cells): Cells =>
       list.map((row, at) => [...row, at ? (at % 10 ? "Uno" : "Dos") : "Marca"]);
@@ -52,7 +61,11 @@ describe("against the list in force (RF-LP-20, RF-LP-21)", () => {
     expect(asksOf(withVat)).toEqual(["vat", "¿Los precios de esta lista incluyen IVA?"]);
     const { sheet } = talk(withVat, { inForce: before }, ["Sí, con IVA"]);
     expect(sheet).toMatchObject({ state: "sure", isWithVat: true });
-    expect(asksOf(rows, { recipe: { isWithVat: true } })[0]).toBe("vat");
+    // Though no price moved.
+    expect(asksOf(rows, { recipe: { isWithVat: true } })).toEqual([
+      "vat",
+      "¿Los precios de esta lista incluyen IVA?",
+    ]);
   });
 
   it("RF-LP-20 RF-LP-21: a price that moved too much asks for it, and may be right", () => {

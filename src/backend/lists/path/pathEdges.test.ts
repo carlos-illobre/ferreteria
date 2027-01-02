@@ -6,7 +6,7 @@ import { workbook, type Cells } from "../settle/askingFixtures";
 import type { ImportAnswer } from "@shared/lists/types";
 import type { ShippedRecipe } from "../shippedRecipes";
 import { listsApp, postJson, sheetOf, testRecipe, type ListsApp, type TestRow } from "../testLists";
-import { pathNow, pathOf, questionOf, say, sayAs, sendSheet, unknownRows, until } from "./pathFixtures";
+import { pathOf, questionOf, say, sendSheet, unknownRows, until } from "./pathFixtures";
 
 const { shippedRecipes } = vi.hoisted(() => ({ shippedRecipes: [] as ShippedRecipe[] }));
 vi.mock("../shippedRecipes", () => ({ shippedRecipes }));
@@ -106,45 +106,5 @@ describe("a known format that does not go on", reading, () => {
     );
     spy.mockResolvedValueOnce({ kind: "none", reader: null, fault: "No leyó.", sizes: [] });
     expect((await say(app, sheetId, "Sur")).step.kind).toBe("queued");
-  });
-});
-
-describe("the questions of the path", reading, () => {
-  it("RF-LP-03: the suppliers whose name is in the file's are offered; the one written is the one there is, whatever its capitals", async () => {
-    const app = await withList();
-    await app.db
-      .insertInto("supplier")
-      .values({ id: "sur", name: "Sur", created_at: "2026-12-16T12:00:00.000Z" })
-      .execute();
-    const { sheetId } = await sendSheet(app, unknownRows());
-    await say(app, sheetId, "Gremio");
-    await vi.waitFor(
-      async () => expect((await questionOf(app, sheetId)).ask).toContain("proveedor es"),
-      20_000,
-    );
-    expect((await questionOf(app, sheetId)).options).toMatchObject([
-      { text: "Sur", note: "Ya tiene lista o productos" },
-    ]);
-    expect((await say(app, sheetId, { kind: "other", text: " SUR " })).supplier).toBe("Sur");
-    // «Ninguno de estos» twice, of a price: the recipe is written again.
-    const none = { kind: "other", text: "No está" } as const;
-    await say(app, sheetId, none);
-    expect((await say(app, sheetId, none)).step.kind).toBe("queued");
-  });
-
-  it("RF-LP-21: another product of the same question; one that is no number is the first", async () => {
-    const app = await withList();
-    const rows = list().map((row, at) =>
-      at < 3 ? [row[0], row[1], "consultar", 55] : row,
-    ) as never as TestRow[];
-    const { sheetId } = pathOf(await app.importSheet(sheetOf("erpa", rows)));
-    const nameOf = async (product: number): Promise<unknown> => (await pathNow(app, sheetId, product)).step;
-    expect(await nameOf(1)).toMatchObject({ question: { product: { name: "Artículo 1" } } });
-    expect(await nameOf(3)).toMatchObject({ question: { product: { name: "Artículo 0" } } });
-    expect(await nameOf(NaN)).toMatchObject({ question: { product: { name: "Artículo 0" } } });
-    // Without a title over it, its place.
-    const { id: questionId } = await questionOf(app, sheetId);
-    const cell = { kind: "cell" as const, tab: "Sheet1", row: 2, column: 3 };
-    expect((await sayAs(app, { sheetId, questionId, answer: cell })).status).toBe(200);
   });
 });

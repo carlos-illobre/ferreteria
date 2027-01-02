@@ -34,13 +34,16 @@ export const isByPack = ({ unitsPerPack }: Product): boolean => (unitsPerPack ??
 
 // Every product, those first.
 export const misleading = (settling: Settling): Product[] => {
-  const products = [...settling.products.values()];
+  const all = [...settling.products.values()];
+  // One whose price could not be read has its own question.
+  const priced = all.filter(({ place }) => place?.price);
+  const products = priced.length ? priced : all;
   const rates = countBy(products, ({ vatRateE2 }) => vatRateE2);
   const found = [
     products.find(isByPack),
     products.find(({ offerPriceE4 }) => offerPriceE4 !== null),
     most(products, (product) => gapOf(settling, product)),
-    most(products, ({ vatRateE2 }) => -(rates.get(vatRateE2) ?? 0)),
+    most(products, ({ vatRateE2 }) => -Number(rates.get(vatRateE2))),
     most(products, ({ listPriceE4 }) => listPriceE4),
     most(products, ({ listPriceE4 }) => -listPriceE4),
     products.find(({ listPriceE4 }) => listPriceE4 % 10_000 !== 0),

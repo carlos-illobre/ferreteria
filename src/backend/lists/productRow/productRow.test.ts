@@ -63,6 +63,19 @@ describe("a product's row in its supplier's sheet (RF-LP-23)", { timeout: 30_000
     expect((await rowNow(app, "00101")).isGone).toBe(true);
   });
 
+  it("RF-LP-23: kept since a list whose file does not say its day, or since nobody knows when", async () => {
+    const app = await imported(list);
+    await app.db.updateTable("list_import").set({ list_day: null, day: "2026-12-16" }).execute();
+    await app.db.updateTable("supplier_sheet").set({ file_name: "lista.xlsx" }).execute();
+    await app.db.updateTable("product").set({ is_price_kept: 1 }).execute();
+    expect(await rowNow(app, "A2")).toMatchObject({ keptSince: "16/12/2026", list: { day: "16/12/2026" } });
+    await app.db.deleteFrom("list_price_change").execute();
+    expect((await rowNow(app, "A2")).keptSince).toBeNull();
+    await app.db.deleteFrom("sheet_path").execute();
+    await app.db.deleteFrom("supplier_sheet").execute();
+    expect(await rowNow(app, "A2")).toMatchObject({ state: "noFile", list: null });
+  });
+
   it("RF-LP-23 RF-CF-07: without its file it says so; of a product there is not, 404", async () => {
     const app = await imported(list);
     for (const name of readdirSync(app.filesDir)) rmSync(join(app.filesDir, name));

@@ -1,4 +1,5 @@
 // RF-LP-22 ADR-0067 §8: the number a person reads in a cell, without the engine's reading.
+import { showsText } from "./shownDatum";
 import { expect, it } from "vitest";
 import { marksIn, shownNumbers } from "./shownNumbers";
 
@@ -27,4 +28,8 @@ it("RF-LP-22: how many decimals are seen, to allow only their rounding", () => {
     { value: 1234.5, decimals: 1 },
     { value: 10, decimals: 0 },
   ]);
+});
+
+it("RF-LP-22: a text without a word has nothing to compare", () => {
+  expect(showsText([], "—")).toBe(true);
 });

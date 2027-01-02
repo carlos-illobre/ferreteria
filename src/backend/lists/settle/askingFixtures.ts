@@ -7,6 +7,7 @@ import { recipeWith } from "../recipe/recipeFixtures";
 import type { Recipe, RecipeFields } from "../recipe/recipeTypes";
 import { sheetJob } from "../apart/sheetJob";
 import type { JobRecipe, ReadSheet, SheetJobInput } from "../apart/jobTypes";
+import type { SheetQuestion } from "@shared/lists/sheetPathTypes";
 import type { ProductPlace } from "../parsedList";
 import type { Choice, Product, Ruling } from "./causeTypes";
 import { seenOf } from "../checkSaved";
@@ -92,6 +93,9 @@ export const rulingFor = ({ asked }: ReadSheet, said: string): Ruling => {
     ...{ userId: null, at: "2026-12-16T15:00:00.000Z", place: variant.place },
   };
 };
+
+export const questionOf = ({ asked }: ReadSheet): SheetQuestion =>
+  ((asked as AskedCause).variants as [AskedVariant])[0].question;
 
 export interface Talk {
   sheet: ReadSheet;

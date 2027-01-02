@@ -31,7 +31,7 @@ export interface Settling {
 const rowTexts = (book: SheetBook, tab: string, row: number): string[] =>
   book
     .filter(({ name }) => name === tab)
-    .flatMap(({ rows, start = { row: 0 } }) => rows[row - 1 - start.row] ?? [])
+    .flatMap(({ rows, start = { row: 0 } }) => rows.slice(row - 1 - start.row, row - start.row).flat())
     .map(cellText)
     .filter(Boolean);
 

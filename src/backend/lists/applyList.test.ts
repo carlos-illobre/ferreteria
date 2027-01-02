@@ -26,6 +26,20 @@ describe("the catalog after a list (CU-04 step 4)", { timeout: 20_000 }, () => {
     expect((await products(app)).map(({ catalog_version }) => catalog_version)).toEqual([1, 1, 2]);
   });
 
+  it("ADR-0029 §2 RF-LP-22: a product that only moved to another row is no news for the devices", async () => {
+    shippedRecipes.push(testRecipe("erpa", "ERPA"));
+    const app = await listsApp();
+    await app.importSheet(sheetOf("erpa", first));
+    const [title, ...rows] = sheetOf("erpa", first);
+    await app.importSheet([title as string[], [""], ...rows]);
+    expect((await products(app)).map(({ catalog_version }) => catalog_version)).toEqual([1, 1, 1]);
+    expect(await app.db.selectFrom("product").select("list_row").orderBy("code").execute()).toEqual([
+      { list_row: 3 },
+      { list_row: 4 },
+      { list_row: 5 },
+    ]);
+  });
+
   it("RF-LP-07: a discontinued product that comes back is new again", async () => {
     shippedRecipes.push(testRecipe("erpa", "ERPA"));
     const app = await listsApp();

@@ -1,7 +1,7 @@
 // RF-LP-20 RF-LP-21 ADR-0067 §8: the new list against the one in force, product by product: a price far from the one it had, one that is
 // its neighbour's, the suggested one in its place, and another VAT rate.
 import { importRules } from "../importRules";
-import type { ProductDatum } from "../parsedList";
+import type { AmountPlace, ProductDatum, ProductPlace } from "../parsedList";
 import type { Product } from "./causeTypes";
 import type { InForceProduct } from "./inForce";
 import { raise, unsettled } from "./raise";
@@ -26,7 +26,8 @@ const pairsOf = (settling: Settling, datum: ProductDatum): Pair[] => {
 
 const isNear = (one: number, other: number, by: number): boolean => Math.abs(one / other - 1) <= by;
 
-const rowOf = ({ product }: Pair): number => product.place?.row ?? 0;
+// The ones without a place are waiting already.
+const rowOf = ({ product }: Pair): number => (product.place as ProductPlace).row;
 const placeOrder = (one: Pair, other: Pair): number =>
   one.product.sheet.localeCompare(other.product.sheet) || rowOf(one) - rowOf(other);
 
@@ -89,7 +90,9 @@ export const placeCauses = (settling: Settling): void => {
 };
 
 const columnOf = (settling: Settling, { place }: Product): string =>
-  (place?.price?.cells ?? []).map((cell) => titleOver(settling, cell) ?? cell.column).join(" ");
+  (place as ProductPlace & { price: AmountPlace }).price.cells
+    .map((cell) => titleOver(settling, cell) ?? cell.column)
+    .join(" ");
 
 // Three times the price and a third of it are as far from the usual.
 export const jumpCauses = (settling: Settling): void => {

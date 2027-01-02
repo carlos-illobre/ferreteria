@@ -68,7 +68,7 @@ export const supplierQuestion = async (db: Kysely<Database>, sheet: SheetRow): P
 
 export const doubtQuestion = ({ ask, why, options }: WriterDoubt, number: number): AskedCause =>
   plainQuestion({
-    ...{ key: `doubt-${number}`, kind: "newPrice", ask, why: why || null },
+    ...{ key: `doubt-${number}`, kind: "newPrice", ask, why },
     options: options.map((text) => [text, null]),
     other: { label: "Ninguno de estos", example: "Contalo en pocas palabras." },
   });

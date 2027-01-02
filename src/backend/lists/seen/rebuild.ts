@@ -1,7 +1,7 @@
 // RF-LP-22 ADR-0067 §8: the sheet rebuilt from what the system will use, and compared with the original as a person sees it, cell by
 // cell. It starts from the numbers, never from a text kept from the sheet, so it can not repeat a mistake of the reading. What it
 // does not see is the meaning: the suggested price taken as the cost rebuilds just as well.
-import type { CellPlace, ParsedList, ProductDatum } from "../parsedList";
+import type { AmountPlace, CellPlace, ParsedList, ProductDatum } from "../parsedList";
 import type { SeenCells } from "./seenBook";
 import {
   showsAmount,
@@ -41,8 +41,10 @@ type Writer = (product: UsedProduct) => ((cells: ShownCell[]) => boolean) | null
 const written = <Value>(value: Value | null, shows: (cells: ShownCell[], value: Value) => boolean) =>
   value === null ? null : (cells: ShownCell[]) => shows(cells, value);
 
-const amountOf = (e4: number | null, place: { scale: number } | null | undefined) =>
-  written(e4, (cells, value: number) => showsAmount(cells, { e4: value, scale: place?.scale ?? 1 }));
+const amountOf = (e4: number | null, place: AmountPlace | null | undefined) =>
+  written(e4, (cells, value: number) =>
+    showsAmount(cells, { e4: value, scale: (place as AmountPlace).scale }),
+  );
 
 const writers: Partial<Record<ProductDatum, Writer>> = {
   code: ({ code }) => written(code, showsCode),

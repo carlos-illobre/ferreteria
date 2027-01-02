@@ -14,29 +14,20 @@ export interface Doubt extends Pick<Cause, "key" | "kind" | "reason"> {
   shown?: (product: Product) => Pick<CauseCase, "first" | "second">;
 }
 
-type Part = (other: Product) => Partial<Product>;
-
-const without: Partial<Record<ProductDatum, Partial<Product>>> = {
+// What each datum is in a product, and how it is when it has none.
+const without: Record<ProductDatum, Partial<Product>> = {
+  ...{ code: {}, name: {}, price: {} },
   offer: { offerPriceE4: null, offerUntilDay: null },
   ...{ unit: { unit: null }, pack: { unitsPerPack: null }, note: { quantityNote: null } },
   ...{ vat: { vatRateE2: null }, brand: { brand: null }, presentation: { presentation: null } },
   ...{ suggested: { supplierPriceE4: null }, barcodes: { barcodes: [] } },
 };
+const fieldsOf: Partial<Record<ProductDatum, (keyof Product)[]>> = { name: ["name"] };
 
 // What the other reading says of that datum only.
-const taken: Record<ProductDatum, Part> = {
-  code: ({ code }) => ({ code }),
-  price: ({ listPriceE4 }) => ({ listPriceE4 }),
-  vat: ({ vatRateE2 }) => ({ vatRateE2 }),
-  pack: ({ unitsPerPack }) => ({ unitsPerPack }),
-  offer: ({ offerPriceE4, offerUntilDay }) => ({ offerPriceE4, offerUntilDay }),
-  note: ({ quantityNote }) => ({ quantityNote }),
-  unit: ({ unit }) => ({ unit }),
-  suggested: ({ supplierPriceE4 }) => ({ supplierPriceE4 }),
-  name: ({ name }) => ({ name }),
-  brand: ({ brand }) => ({ brand }),
-  presentation: ({ presentation }) => ({ presentation }),
-  barcodes: ({ barcodes }) => ({ barcodes }),
+const taken = (datum: ProductDatum, other: Product): Partial<Product> => {
+  const fields = fieldsOf[datum] ?? (Object.keys(without[datum]) as (keyof Product)[]);
+  return Object.fromEntries(fields.map((field) => [field, other[field]]));
 };
 
 type Said = Product | "leave" | null;
@@ -57,7 +48,7 @@ const asOther = (product: Product, datum: Doubt["datum"], second: Product | unde
   if (!second) return "leave";
   if (datum === "product") return second;
   return isPlaced(datum, second)
-    ? placedAs({ ...product, ...taken[datum](second) }, datum, second.place)
+    ? placedAs({ ...product, ...taken(datum, second) }, datum, second.place)
     : "leave";
 };
 

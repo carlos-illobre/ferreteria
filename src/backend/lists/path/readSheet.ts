@@ -21,7 +21,8 @@ export const bytesOf = (filesDir: string, { file_hash, file_kind }: SheetRow): P
 export const formatOf = ({ redoOf }: PathWork, { id }: SheetRow): string => redoOf ?? `sheet-${id}`;
 
 const draftRecipe = ({ recipe, second }: Draft, { work, sheet }: PathRun) => {
-  const supplier = work.supplier ?? recipe.supplier;
+  // Nobody reads with a draft before its supplier is known.
+  const supplier = work.supplier as string;
   return {
     ...{ id: null, formatId: formatOf(work, sheet), rulings: [] },
     ...{ recipe: { ...recipe, supplier }, second: { ...second, supplier } },

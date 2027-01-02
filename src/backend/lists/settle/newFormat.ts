@@ -1,8 +1,9 @@
 // RF-LP-02 RF-LP-21 ADR-0067 §8: what decides the money of a new format is always asked, though both recipes agree: which cell is the
 // price, over the products most likely to show a mistake; whether it is of the unit or of the pack; and whether it includes VAT. What a
 // person says that the recipes do not is asked once more, with another product; said again, the recipe is the one that is wrong.
+import type { AmountPlace, ProductPlace } from "../parsedList";
 import { foldCell } from "../recipe/foldText";
-import type { Cause, CauseKind, Product, Ruling } from "./causeTypes";
+import type { Cause, CauseKind, Choice, Product, Ruling } from "./causeTypes";
 import { isByPack, misleading } from "./misleading";
 import { caseOf, groupBy, type Settling } from "./settling";
 
@@ -25,11 +26,14 @@ const ask = (settling: Settling, kind: CauseKind, [products, isAgain]: [Product[
 const isOfPlace = ({ sheet, place: own }: Product, { place }: Ruling): boolean =>
   sheet === place?.tab && own?.row === place.row;
 
+// The ones asked about have a price.
+type PricedPlace = ProductPlace & { price: AmountPlace };
+
 const isPriceCell = ({ products }: Settling, ruling: Ruling): boolean => {
   const { choice } = ruling;
   if (choice.kind !== "cell") return false;
   const asked = [...products.values()].filter((one) => isOfPlace(one, ruling));
-  const cells = asked.flatMap(({ place }) => place?.price?.cells ?? []);
+  const cells = asked.flatMap(({ place }) => (place as PricedPlace).price.cells);
   return cells.some(({ column }) => column === choice.column);
 };
 
@@ -51,7 +55,8 @@ const askPrice = (settling: Settling): string[] => {
   if (facts.length) return facts.slice(0, 1);
   const left = misleading(settling).filter((one) => !answers.some((ruling) => isOfPlace(one, ruling)));
   const isAgain = isLastOf(wrong, answers);
-  if (left.length && (isAgain || answers.length < pricesAsked)) ask(settling, "newPrice", [left, isAgain]);
+  const isPriced = left.some(({ place }) => place?.price);
+  if (isPriced && (isAgain || answers.length < pricesAsked)) ask(settling, "newPrice", [left, isAgain]);
   return [];
 };
 
@@ -86,11 +91,11 @@ const askPack = (settling: Settling): string[] => {
   return [];
 };
 
+type VatChoice = Extract<Choice, { kind: "vat" }>;
+
 // Of the VAT, what a person says twice is what counts: the readings only know what the sheet says.
 const askVat = (settling: Settling, readings: (boolean | null)[]): boolean | null => {
-  const answers = said(settling, "newVat").flatMap(({ choice }) =>
-    choice.kind === "vat" ? [choice.isWithVat] : [],
-  );
+  const answers = said(settling, "newVat").map(({ choice }) => (choice as VatChoice).isWithVat);
   const last = answers.at(-1);
   const isOther = last !== undefined && readings.some((one) => one !== null && one !== last);
   if (last !== undefined && (!isOther || answers.at(-2) === last)) return last;

@@ -90,6 +90,11 @@ const samples: { [T in Exclude<AnomalyType, TestedApart>]: [data: AnomalyData<T>
 };
 
 describe("the anomaly catalog", () => {
+  it("RF-LP-24: a price in doubt of a product whose row nobody knows says only whose it is", () => {
+    const data = { productId: "p1", supplier: "ERPA", priceE4: null, sheet: null, row: null, note: null };
+    expect(anomalyKindsById.priceDoubted.text(data)).toBe("ERPA");
+  });
+
   it("RF-AN-03, ADR-0052 §2: the 16 kinds of the MVP that stay, the copies' and the ones without internet, each under its own id", () => {
     const ids = [...Object.keys(samples), ...Object.keys(testedApart)];
     expect(Object.keys(anomalyKindsById).sort()).toEqual(ids.sort());

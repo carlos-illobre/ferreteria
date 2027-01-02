@@ -39,7 +39,7 @@ const words: Record<Cause["kind"], Words> = {
   ...{ fault: byProduct, odd: byProduct, unseen: byProduct, difference: byProduct },
   ...{ slide: byProduct, jump: byProduct },
   repeated: ({ reason, cases }) => ({
-    ...{ ask: `El código ${cases[0]?.code ?? ""} está dos veces. ¿Cuál de los dos vale?`, why: reason },
+    ...{ ask: `El código ${cases[0]?.code} está dos veces. ¿Cuál de los dos vale?`, why: reason },
     other: none,
   }),
   currency: ({ reason }) => ({ ask: "¿Los precios de esta lista están en pesos?", why: reason }),
@@ -58,7 +58,8 @@ const words: Record<Cause["kind"], Words> = {
     why: reason,
   }),
   down: ({ reason }) => ({ ask: "Casi todos los precios bajan. ¿Es la lista nueva?", why: reason }),
-  lost: ({ reason }) => ({ ask: reason, why: reason }),
+  // Never asked.
+  lost: byProduct,
 };
 
 export const wordsOf = (cause: Cause): CauseWords => words[cause.kind](cause);

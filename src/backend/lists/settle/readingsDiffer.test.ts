@@ -73,6 +73,16 @@ describe("two readings that differ (RF-LP-21)", () => {
     },
   );
 
+  it("RF-LP-21: two readings of columns without a title differ all the same", () => {
+    const nameless: Cells = [
+      ["Código", "Detalle", "Precio"],
+      ["A1", "Martillo", 100, 12, 6],
+    ];
+    const pack = (place: number) => ({ unitsPerPack: { column: { place } } });
+    const sheet = readAsking(nameless, { fields: pack(4), second: pack(5), inForce: inForceOfProducts([]) });
+    expect(sheet.causeKinds).toEqual(["columns", "difference"]);
+  });
+
   it("RF-LP-21: a product only one of the two found: it is one and costs that, or it is none", () => {
     const ofFirst = { Lista: [...rows, ["B1", "Taladro", 50, 45]] as Cells };
     const skipping = recipeSkipping("B1");

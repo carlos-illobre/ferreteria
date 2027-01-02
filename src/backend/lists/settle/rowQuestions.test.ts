@@ -137,6 +137,13 @@ describe("a code twice, and cells out of place (RF-LP-21)", () => {
     expect(talk(unread, asking, ["más abajo"]).sheet.kept).toEqual(["A1"]);
   });
 
+  it("RF-LP-21: with all the rows around it hidden, there is no piece of the sheet to show", () => {
+    const change = (sheet: { [key: string]: unknown }): void =>
+      void (sheet["!rows"] = Array.from({ length: 9 }, () => ({ hidden: true })));
+    const { asked } = readAsking(rows, { ...both, inForce: before, change });
+    expect(asked?.variants[0]?.question.piece).toBeNull();
+  });
+
   it("RF-LP-21: a hidden price is one nobody sees: it asks, and it stays as it was", () => {
     const change = (sheet: { [key: string]: unknown }): void =>
       void (sheet["!cols"] = [{}, {}, { hidden: true }]);

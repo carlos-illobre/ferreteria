@@ -1,5 +1,6 @@
 // ADR-0067 §8: trying the guide with a real model over a sheet (`pnpm try:recipe`): here the provider is an invented fetch.
 import { afterEach, expect, it, vi } from "vitest";
+import * as apart from "../apart/readApart";
 import { recipeWith } from "../recipe/recipeFixtures";
 import { csvOf } from "../testLists";
 import { tryRecipe } from "./tryRecipe";
@@ -40,6 +41,17 @@ it(
     expect(result).toMatchObject({ productCount: 1, differenceCount: 0 });
     expect(result.recipes.map(({ kind }) => kind)).toEqual(["written", "written"]);
     expect(result.costUsd).toBeGreaterThan(0);
+    // The two together do not read it.
+    const real = apart.readApart;
+    const spy = vi
+      .spyOn(apart, "readApart")
+      .mockImplementation((...given) =>
+        given[2].recipes[0]?.formatId === "trial"
+          ? Promise.resolve({ kind: "hidden", sizes: [] })
+          : real(...given),
+      );
+    expect(await tryRecipe(trial)).toMatchObject({ productCount: null });
+    spy.mockRestore();
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => answered({ receta: "", preguntas: [], noSePuede: "Es una foto." })),
