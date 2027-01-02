@@ -82,6 +82,8 @@ export interface CommonTables {
     // RF-VE-18: the unit of both, as the product's; null: as the list says. Of kind «unit», the one the product has from here on.
     unit: SaleUnit | null;
     unit_content_milli: number | null;
+    // Of kind «unit»: the minimum there was before it.
+    min_before_milli: number | null;
     // The sale, return or receiving it comes from.
     origin_id: string | null;
     write_off_reason: WriteOffReason | null;

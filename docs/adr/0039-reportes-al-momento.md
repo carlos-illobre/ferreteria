@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-RE-01, RF-RE-02, RF-RE-04, RF-RE-05; RNF-10, RNF-27; ADR-0021,
+- **Requerimientos relacionados:** RF-RE-01, RF-RE-02, RF-RE-04, RF-RE-05, RF-RE-06; RNF-10, RNF-27; ADR-0021,
   ADR-0023, ADR-0028
 
 ## Contexto
@@ -34,6 +34,7 @@ producto **cuando se vendió**. Supuestos (RNF-20): `sales.perDay` = 50, `sales.
    incluía IVA, la alícuota y el descuento de entonces: el último pedido mandado o el precio de la factura que regía (los reemplazados se guardan
    en `invoice_cost_change`).
    La alícuota de entonces sale de `vatRateAt` ([ADR-0065](0065-alicuota-general-del-iva.md)), también la de lo recibido («Compras»). Con ese mismo costo se mira si se vendió bajo el costo (RF-AN-03).
+   **Lo de cada uno** (RF-RE-06) sale de esas mismas dos consultas, agrupadas también por quién cobró: no hay una más.
 3. Índices por fecha en ventas, pagos, cobros, compras y costos fijos. Los días se cortan en hora de
    Argentina (ADR-0023).
 4. Los gráficos los dibuja el cliente en SVG, como la pantalla aprobada; sin librería.

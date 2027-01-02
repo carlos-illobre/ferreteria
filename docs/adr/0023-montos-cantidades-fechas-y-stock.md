@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-16
-- **Requerimientos relacionados:** RF-PR-01, RF-PR-06, RF-VE-07, RF-VE-18, RF-IN-01, RF-LP-12, RF-RE-04, RF-CO-05; RNF-25; RF-AU-01, RF-AU-12
+- **Requerimientos relacionados:** RF-PR-01, RF-PR-06, RF-VE-07, RF-VE-18, RF-VE-19, RF-IN-01, RF-LP-12, RF-RE-04, RF-CO-05; RNF-25; RF-AU-01, RF-AU-12
 
 ## Contexto
 Las listas traen precios con hasta 4 decimales (7.399,9021). El total se redondea hacia arriba a un
@@ -36,13 +36,18 @@ redondearse a 2000. Los fraccionables se venden en pasos (100 g, 0,5 m): 0,1 + 0
 5. **Fechas:** instantes en UTC (ISO 8601); el **día del negocio** (ventas del día, caja, ventas
    diferidas, reportes) se calcula en `America/Argentina/Buenos_Aires` y lo da el servidor. Las fechas
    que pide la funcionalidad (hora de la venta, fecha del conteo, del pago) son datos del negocio.
-6. **Quién, como dato del negocio:** solo cinco casos guardan el usuario (`user_id`) en su tabla: precio
-   a mano, reporte de Sugerencias, anomalía, movimiento de stock, apertura y cierre de caja.
-7. **Auditoría:** fuera de esos cinco casos, ninguna tabla del negocio guarda quién hizo la operación. Toda
+6. **Quién, como dato del negocio:** solo seis casos guardan el usuario en su tabla: precio
+   a mano, reporte de Sugerencias, anomalía, movimiento de stock, apertura y cierre de caja, y la venta (RF-VE-19).
+   - **La venta tiene dos columnas:** `charged_by`, quién la cobró, y `loaded_by`, quién cargó una en papel. Son dos cosas distintas: en una sola,
+     Reportes contaría como vendedor a quien pasó el cuaderno. Vacías: no se sabe (también lo que escribe una versión anterior).
+   - **Las de antes** se completan al arrancar, ya sirviendo (`src/backend/sell/onStart.ts`): es la única lectura del registro desde el negocio, y no lo
+     cambia. Solo mira cobros hechos, «Registrar igual» y ventas en papel cargadas; no toca una venta que ya lo dice. Corre en cada arranque,
+     para lo que la versión anterior haya escrito mientras convivían.
+7. **Auditoría:** fuera de esos seis casos, ninguna tabla del negocio guarda quién hizo la operación. Toda
    escritura pasa por la conexión de la base, en la transacción del pedido, que conoce la sesión: ahí toma el antes y
    el después el módulo aparte `src/modules/audit/` (ADR-0050), con sus propias tablas (`audit_entry`, `audit_change`),
    sin tocar las del negocio. Cada ruta que cambia algo lo declara en una línea, `audit("…")`, junto a su permiso. Los
-   cinco casos siguen siendo datos del negocio; el registro tiene además la acción de la persona (RF-AU-12).
+   seis casos siguen siendo datos del negocio; el registro tiene además la acción de la persona (RF-AU-12).
 8. **La unidad de venta** (RF-VE-18). `product.unit` y `unit_content_milli`: cuánto de esa unidad trae lo que dice la lista. Sin contenido, la unidad
    (si hay) es la de la lista y no se cambia.
    - **El precio de lista se guarda como viene.** Por unidad de venta se divide en un solo lugar (`perSaleUnit`), igual en la fila del catálogo y en el
@@ -51,8 +56,9 @@ redondearse a 2000. Los fraccionables se venden en pasos (100 g, 0,5 m): 0,1 + 0
      comparan lo escrito con el producto de hoy: en la misma unidad, uno a uno; en otra, por lo que trae cada una.
    - **El dispositivo dice en qué unidad mostró la cantidad, nunca cuánto trae:** eso lo sabe el servidor, del producto o del libro de stock (movimiento
      `unit`). Una unidad que el producto nunca tuvo se rechaza (`unit_changed`).
-   - **Al cambiar, el saldo y el mínimo se multiplican** y se llevan a milésimos. Si se vuelve atrás sin movimientos en el medio, el saldo es exactamente
-     el de antes.
+   - **Al cambiar, el saldo y el mínimo se multiplican** y se llevan a milésimos. Si se vuelve atrás sin cambios en el medio, los dos son exactamente
+     los de antes (el movimiento `unit` guarda el mínimo que había). En la misma unidad con otro contenido, quien lo cambia dice si estaba mal (`isCorrection`): si
+     falta y hay stock o mínimo, se rechaza (`stock_unsaid`).
    - `units_per_pack` es otra cosa: cuántas unidades de la lista vienen por caja. Lo pisa cada lista; lo que eligió una persona, no. Al recibir se
      multiplican.
    - **Si un lector empieza a dar la unidad,** hay que decidir antes qué pasa con el stock y las ventas de los productos ya convertidos: hoy la de la lista

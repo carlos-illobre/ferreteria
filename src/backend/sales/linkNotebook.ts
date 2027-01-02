@@ -15,6 +15,7 @@ import { isNearPrice } from "@shared/likeness/isNearPrice";
 import { likeliest } from "@shared/likeness/likeliest";
 import { likenessRules } from "@shared/likeness/likenessRules";
 import type { NotebookLine } from "@shared/sales/types";
+import { priceFactsFor } from "@shared/sell/priceFactsFor";
 import { type PricedOption, pricedOptions } from "./pricedOptions";
 import { readCatalogLikeness } from "./readCatalogLikeness";
 import { type Remembered, rememberedProducts } from "./rememberedProducts";
@@ -26,7 +27,10 @@ export interface NotedProduct {
   price: number | null;
 }
 
-export type LinkedProduct = Pick<NotebookLine, "productId" | "product" | "match" | "options">;
+export type LinkedProduct = Pick<
+  NotebookLine,
+  "productId" | "product" | "match" | "options" | "unit" | "content"
+>;
 
 interface Candidates extends NotedProduct {
   remembered: Remembered | undefined;
@@ -68,15 +72,18 @@ const candidatesOf = async (
 
 const linkOf = ({ text, price, remembered, alike }: Candidates, shop: Shop): LinkedProduct => {
   const priced = (id: string): PricedOption => shop.priced.get(id) as PricedOption;
-  const taken = (id: string, match: NotebookLine["match"]): LinkedProduct => ({
-    ...{ productId: id, product: priced(id).option.name, match, options: [] },
-  });
+  const taken = (id: string, match: NotebookLine["match"]): LinkedProduct => {
+    const { name, unit, content } = priced(id).option;
+    return { productId: id, product: name, match, options: [], ...(unit ? { unit, content } : {}) };
+  };
   if (remembered && !remembered.isOnlyShown) return taken(remembered.id, "remembered");
   const { chosen, options } = chooseAlike(alike, {
     sellsAt: shop.sellsAt,
     isNearPrice: ({ id }) => {
       const { facts, lastMarkup } = priced(id);
-      return isNearPrice(price ?? 0, facts, [...shop.markups, ...(lastMarkup === null ? [] : [lastMarkup])]);
+      const markups = [...shop.markups, ...(lastMarkup === null ? [] : [lastMarkup])];
+      // RF-VE-18: of one sold by the kilo, the price of the bag says it is that one too.
+      return [facts, priceFactsFor({}, facts)].some((each) => isNearPrice(price ?? 0, each, markups));
     },
   });
   if (chosen && !remembered) return taken(chosen.id, "likely");

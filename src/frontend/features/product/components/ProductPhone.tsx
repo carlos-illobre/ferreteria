@@ -8,6 +8,7 @@ import { ProductPricing } from "@domain/ProductDetail/ProductPricing";
 import { photoTap } from "@domain/ProductPhoto/photoTap";
 import { SaleUnitField } from "@domain/SaleUnit/SaleUnitField";
 import { AddToSaleButton } from "@domain/SaleAdd/AddToSaleButton";
+import { withMin } from "../withMin";
 import { useProductRecord } from "../useProductRecord";
 import { PhoneData } from "./PhoneData";
 import { PhoneHistory } from "./PhoneHistory";
@@ -33,7 +34,7 @@ const PriceBox = (): JSX.Element => {
         </div>
         <PriceHero hasLabel={false} />
         <RecordMarkup />
-        <SaleUnitField product={product} onChoose={record.chooseUnit} />
+        <SaleUnitField product={withMin(record.file.value)} onChoose={record.chooseUnit} />
       </CardBody>
     </Card>
   );

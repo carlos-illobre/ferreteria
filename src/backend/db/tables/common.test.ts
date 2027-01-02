@@ -66,6 +66,7 @@ const expected: ColumnKinds<CommonTables> = {
     day: "text",
     unit: "text null",
     unit_content_milli: "integer null",
+    min_before_milli: "integer null",
   },
   param: { id: "text", value_e4: "integer", updated_at: "text" },
   fixed_cost_category: { name: "text", position: "integer" },

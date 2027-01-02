@@ -19,7 +19,13 @@ export const notebookPage: NotebookPage = {
     },
     {
       written: "Cable 2,5 celeste .... 10 m x 3200 · cta. Los Álamos",
-      ...{ productId: "p7", product: "Cable unipolar 2,5 mm² celeste", quantity: "10", price: 3200 },
+      ...{
+        productId: "p7",
+        product: "Cable unipolar 2,5 mm² celeste",
+        quantity: "10",
+        price: 3200,
+        unit: "m",
+      },
       ...{ match: "remembered", options: [], noted: "Cable 2,5 celeste" },
       ...{ paymentMethod: "account", customerId: "la" },
     },

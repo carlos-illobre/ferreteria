@@ -3,4 +3,19 @@
   .tools {
     margin-top: var(--s1);
   }
+  .seller {
+    flex: none;
+    width: 224px;
+  }
+  .seller > button {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (max-width: 899px) {
+    .seller {
+      width: 100%;
+    }
+  }
 }

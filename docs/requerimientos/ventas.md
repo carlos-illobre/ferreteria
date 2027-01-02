@@ -83,8 +83,11 @@
     que trae. El sugerido por mínimo va en bolsas enteras, para arriba.
   - `[OK]` **Lo que ya se vendió queda en su unidad:** así se ve, se devuelve y se debe (RF-CC-04). Una venta empezada, sin internet o en otra
     pantalla con la unidad de antes es la misma mercadería por la misma plata: 1 bolsa sale como 25 kg del stock.
-  - `[OK]` Cambiar cuánto trae, en la misma unidad, no toca el stock: los kilos que hay son los que hay.
-  - `[OK]` Con «Deshacer». Se guarda antes de mostrarse: sin internet no se cambia. Permiso: «Cambiar productos»; sin él, o si la unidad la da la
+  - `[OK]` **Cambiar cuánto trae, en la misma unidad,** con stock contado o un mínimo, pregunta qué pasó, con el resultado de cada respuesta a la vista y
+    ninguna elegida de antemano: «Estaba mal cargado: 4 kg → 100 kg» o «Ahora trae otra cantidad: el stock queda en 4 kg».
+  - `[OK]` **Ventas en papel:** cada renglón queda en la unidad con que se mostró. Si el precio anotado se parece al de la bolsa y no al del kilo, lo dice
+    («Parece el precio de los 25 kg») y con un toque se toma así: «2» son 2 de 25 kg, a lo anotado.
+  - `[OK]` Con «Deshacer», que trae el stock y el mínimo de antes, exactos. Se guarda antes de mostrarse: sin internet no se cambia. Permiso: «Cambiar productos»; sin él, o si la unidad la da la
     lista, se ve sin botón. Hoy ninguna lista la da.
 - **RF-VE-08** `[SI]` Anular una venta o registrar una devolución, con motivo; el producto vuelve
   al stock; queda en la auditoría.
@@ -200,4 +203,12 @@
   - `[SI]` **Se puede apagar** en Configuración, «Confirmar antes de cobrar» («Muestra el total y cómo paga antes de
     cobrar.»). Viene prendida. Es de cada persona y la sigue a cualquier dispositivo; en un corte vale lo último que
     eligió. Apagada, «Cobrar» cobra en el momento, con las demás protecciones.
-
+- **RF-VE-19** `[SI]` **Quién vendió:** cada venta guarda quién la cobró.
+  - `[OK]` Sin internet, quien la cobró en ese momento (RF-SC-20). Con «Registrar igual», quien la hizo, no quien decide (RF-SC-16).
+  - `[OK]` **De una en papel no se sabe quién vendió:** guarda quién la cargó, dice «Cargó Ana Pérez» y no cuenta como vendida por nadie.
+  - `[OK]` Se ve en la ventana de la venta: «Vendió Ana Pérez», con el nombre de su cuenta de Google y nunca el correo (RF-US-28). Lo ve quien
+    ve las ventas. Una cuenta quitada conserva su nombre en lo que vendió.
+  - `[OK]` Las ventas de antes lo toman de Actividad, solo si ahí consta; las demás no dicen nada.
+- **RF-VE-20** `[OK]` **Las ventas de cada uno:** solo en un día en que vendió más de una persona (sin contar lo anulado), Ventas del día dice en cada renglón quién
+  vendió y ofrece «Todos los vendedores ▾». Al elegir a uno se ven sus ventas, y lo vendido, el efectivo, lo digital y lo que va a cuenta son
+  los suyos; los filtros por medio de pago siguen valiendo. **La caja es siempre la de todo el local.** Otro día empieza con todos.

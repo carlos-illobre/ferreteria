@@ -27,13 +27,14 @@ export const later = (app: TestApp): void =>
 
 export const sellBy = async (
   app: TestApp,
-  // The unit and how much of it what the list says brings; null: units.
-  chosen: [SaleUnit, number] | null,
+  // The unit, how much of it what the list says brings and, in the same unit, whether it was wrong (null: it is not said); null: units.
+  chosen: [SaleUnit, number, (boolean | null)?] | null,
   productId = bag,
 ): Promise<Response> => {
   later(app);
-  const [unit, content] = chosen ?? [null, null];
-  return app.request("/api/product/unit", postJson({ productId, unit, content }));
+  const [unit, content, isCorrection = false] = chosen ?? [null, null];
+  const said = isCorrection === null ? {} : { isCorrection };
+  return app.request("/api/product/unit", postJson({ productId, unit, content, ...said }));
 };
 
 export const rowOfProduct = ({ db }: TestApp, id = bag): Promise<Selectable<Database["product"]>> =>

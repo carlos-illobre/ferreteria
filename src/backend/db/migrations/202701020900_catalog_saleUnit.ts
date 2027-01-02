@@ -8,4 +8,6 @@ export const up = async (db: Kysely<unknown>): Promise<void> => {
     await db.schema.alterTable(table).addColumn("unit", "text").execute();
     await db.schema.alterTable(table).addColumn("unit_content_milli", "integer").execute();
   }
+  // Of a change of unit: the minimum there was, for «Deshacer».
+  await db.schema.alterTable("stock_movement").addColumn("min_before_milli", "integer").execute();
 };

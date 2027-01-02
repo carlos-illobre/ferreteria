@@ -16,7 +16,7 @@ La computadora tiene la función activada, la sesión abierta y el catálogo baj
    computadora y dice «Cobrado», con «Deshacer». El aviso cuenta: «1 venta guardada en esta compu».
 3. Sigue vendiendo. Puede recargar la página o cambiar de pantalla.
 4. A las 14:40 vuelve internet. Las ventas salen solas, de a una y en orden.
-5. El servidor registra cada una con su hora y su precio, descuenta el stock y contesta. La computadora la borra.
+5. El servidor registra cada una con su hora, su precio y quién la cobró (RF-VE-19), descuenta el stock y contesta. La computadora la borra.
 6. Aparece «Se guardaron 24 ventas por $ 412.000», y el catálogo se pone al día.
 
 ## Variantes durante el corte
@@ -62,7 +62,7 @@ La computadora tiene la función activada, la sesión abierta y el catálogo baj
 
 ## Flujo — revisar lo que no se pudo registrar
 1. En Anomalías, «Hecho sin internet, para revisar» muestra quién, cuándo, qué y por qué.
-2. «Registrar igual» la registra con su hora. «No registrar» la descarta y dice qué deja sin coincidir (stock y caja).
+2. «Registrar igual» la registra con su hora y a nombre de quien la hizo. «No registrar» la descarta y dice qué deja sin coincidir (stock y caja).
    El comentario es opcional.
 
 ## Celular

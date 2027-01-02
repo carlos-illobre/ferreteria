@@ -27,6 +27,8 @@ export const auditTables: Record<string, AuditTable> = {
         void_reason: "Motivo de la anulación",
         is_void_money_back: "Se devolvió la plata",
         created_at: "Cargada",
+        charged_by: "La cobró",
+        loaded_by: "La cargó",
       },
     },
     // S4 UI-18: its codes as the screen says them.
@@ -50,6 +52,8 @@ export const auditTables: Record<string, AuditTable> = {
       "voided_at",
       "is_void_money_back",
       "created_at",
+      "charged_by",
+      "loaded_by",
     ],
   },
 };

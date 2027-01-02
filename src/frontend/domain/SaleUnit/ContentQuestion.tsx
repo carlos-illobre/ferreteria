@@ -13,6 +13,8 @@ import { saleUnitNames } from "@shared/sell/saleUnitNames";
 import { typedContent } from "@shared/sell/typedContent";
 import type { Product, SaleUnit } from "@shared/sell/types";
 import type { ChosenUnit } from "@shared/sell/unitPatch";
+import { stockTexts } from "./stockTexts";
+import { StockQuestion } from "./StockQuestion";
 import { StockChange } from "./StockChange";
 import styles from "./SaleUnitFlow.module.css";
 
@@ -23,7 +25,13 @@ export interface ContentQuestionProps {
   onClose: () => void;
 }
 
+interface BoxProps {
+  unit: SaleUnit;
+  onSave: () => void;
+}
+
 const BOX = "sale-unit-content";
+const STOCK = "sale-unit-stock";
 
 const Sum = ({ product, unit, content }: ContentQuestionProps & { content: number }): JSX.Element => {
   const { one, short } = saleUnitNames(unit);
@@ -51,19 +59,65 @@ const Said = (props: ContentQuestionProps & { content: number | null }): JSX.Ele
 const initialOf = ({ product, unit }: ContentQuestionProps): string =>
   formatDecimal(product.unit === unit ? (product.content ?? 1) : 1);
 
-const problemsOf = (content: number | null): FormProblem[] =>
-  content === null
+// In the same unit with another content, and something counted or a minimum: what happens to them is asked.
+const isAsked = ({ product, unit }: ContentQuestionProps, content: number | null): boolean =>
+  content !== null && product.unit === unit && product.content !== content && stockTexts.hasSome(product);
+
+const problemsOf = (content: number | null, isUnsaid: boolean): FormProblem[] => [
+  ...(content === null
     ? [{ id: BOX, name: "cuánto trae", wrong: "Escribí un número mayor que cero, como 25 o 0,5." }]
-    : [];
+    : []),
+  ...(isUnsaid ? [{ id: STOCK, name: "decir qué cambió" }] : []),
+];
+
+interface Answer {
+  text: string;
+  setText: (text: string) => void;
+  chosen: ChosenUnit;
+  isAsked: boolean;
+  setCorrection: (isCorrection: boolean) => void;
+  problems: FormProblem[];
+}
+
+const useAnswer = (props: ContentQuestionProps): Answer => {
+  const [text, setText] = useState(initialOf(props));
+  const [isCorrection, setCorrection] = useState<boolean>();
+  const content = typedContent(text);
+  const asked = isAsked(props, content);
+  return {
+    ...{ text, setText, setCorrection, isAsked: asked },
+    chosen: { unit: props.unit, content, ...(asked ? { isCorrection } : {}) },
+    problems: problemsOf(content, asked && isCorrection === undefined),
+  };
+};
+
+const ContentBox = ({ text, setText, unit, onSave }: Pick<Answer, "text" | "setText"> & BoxProps) => {
+  const box = useRef<HTMLInputElement>(null);
+  useEffect(() => box.current?.select(), []);
+  return (
+    <Field label="Trae" for={BOX}>
+      <Input
+        id={BOX}
+        inputRef={box}
+        value={text}
+        suffix={saleUnitNames(unit).short}
+        maxLength={textLimits.number}
+        isNumeric
+        inputMode="decimal"
+        hasFocus
+        onInput={setText}
+        onSave={onSave}
+      />
+    </Field>
+  );
+};
 
 export const ContentQuestion = (props: ContentQuestionProps): JSX.Element => {
   const { product, unit, onAccept, onClose } = props;
-  const [text, setText] = useState(initialOf(props));
-  const box = useRef<HTMLInputElement>(null);
-  useEffect(() => box.current?.select(), []);
-  const content = typedContent(text);
+  const answer = useAnswer(props);
+  const { chosen, problems } = answer;
   const accept = (): void => {
-    if (content !== null) onAccept({ unit, content });
+    if (problems.length === 0) onAccept(chosen);
   };
   return (
     <FormDialog
@@ -72,25 +126,21 @@ export const ContentQuestion = (props: ContentQuestionProps): JSX.Element => {
       icon="package"
       width={440}
       saveText="Aceptar"
-      problems={problemsOf(content)}
+      problems={problems}
       onSave={accept}
       onClose={onClose}
     >
-      <Field label="Trae" for={BOX}>
-        <Input
-          id={BOX}
-          inputRef={box}
-          value={text}
-          suffix={saleUnitNames(unit).short}
-          maxLength={textLimits.number}
-          isNumeric
-          inputMode="decimal"
-          hasFocus
-          onInput={setText}
-          onSave={accept}
+      <ContentBox {...answer} unit={unit} onSave={accept} />
+      <Said {...props} content={chosen.content} />
+      {answer.isAsked && (
+        <StockQuestion
+          id={STOCK}
+          product={product}
+          to={chosen}
+          value={chosen.isCorrection ?? null}
+          onChange={answer.setCorrection}
         />
-      </Field>
-      <Said {...props} content={content} />
+      )}
     </FormDialog>
   );
 };

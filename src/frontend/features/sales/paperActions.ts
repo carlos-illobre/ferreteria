@@ -1,5 +1,5 @@
 // CU-10 RF-VE-05 RF-VE-16 RF-VE-17
-import type { Customer } from "@shared/sell/types";
+import type { Customer, SoldBy } from "@shared/sell/types";
 import { paperLine, paperSale, type Paper, type PaperLine, type PaperSale } from "./createPaper";
 
 const mapSale = (paper: Paper, saleId: number, change: (sale: PaperSale) => PaperSale): void => {
@@ -23,12 +23,16 @@ export const setLine = (paper: Paper, ids: [number, number], patch: Partial<Pape
 export const pickProduct = (
   paper: Paper,
   ids: [number, number],
-  { id, name }: { id: string; name: string },
-): void => setLine(paper, ids, { product: name, productId: id, match: null, isPicked: true });
+  { id, name, unit = null, content = null }: { id: string; name: string } & SoldBy,
+): void => setLine(paper, ids, { product: name, productId: id, match: null, isPicked: true, unit, content });
+
+// RF-VE-18: the price noted is the one of what the list says: so many bags, each with what it brings.
+export const takeAsListed = (paper: Paper, ids: [number, number]): void =>
+  setLine(paper, ids, { unit: null, content: null });
 
 // Typed again: nothing is chosen until one is picked.
 export const typeProduct = (paper: Paper, ids: [number, number], product: string): void =>
-  setLine(paper, ids, { product, productId: null, match: null, isPicked: false });
+  setLine(paper, ids, { product, productId: null, match: null, isPicked: false, unit: null, content: null });
 
 // «Está bien»: the one chosen by its likeness is the one.
 export const confirmProduct = (paper: Paper, ids: [number, number]): void =>

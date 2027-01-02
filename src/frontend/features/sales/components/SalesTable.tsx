@@ -1,9 +1,10 @@
-// CU-10 RF-VE-05 RF-VE-08 RF-VE-12
+// CU-10 RF-VE-05 RF-VE-08 RF-VE-12 RF-VE-20
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { Pill, RowName, Table, TableCell, TableRow } from "@modules/ui-kit/client/ui/index";
 import type { DaySale } from "@shared/sales/types";
 import { useSales } from "../useSales";
+import { whoText } from "../whoText";
 import { MethodPill } from "./MethodPill";
 import { SalesEmpty } from "./SalesEmpty";
 import text from "@modules/ui-kit/client/theme/text.module.css";
@@ -36,12 +37,19 @@ const Marks = ({ sale }: { sale: DaySale }): JSX.Element => (
   </>
 );
 
+// RF-VE-20: who sold, under what was taken, only when more than one person did that day.
+const SoldBy = ({ sale }: { sale: DaySale }): JSX.Element | null =>
+  useSales().sellers.value.length && sale.seller ? (
+    <span class={`${text.quieter} ${styles.seller}`}>{whoText(sale)}</span>
+  ) : null;
+
 const What = ({ sale }: { sale: DaySale }): JSX.Element => (
   <>
     <RowName class={styles.what}>{sale.summary}</RowName>
     {sale.customer && <span class={text.quieter}>{sale.customer}</span>}
     {sale.customer && " "}
     <Marks sale={sale} />
+    <SoldBy sale={sale} />
   </>
 );
 

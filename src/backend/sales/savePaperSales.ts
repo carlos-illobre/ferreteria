@@ -75,6 +75,8 @@ const writeSale = async (trx: Transaction<Database>, sale: PaperSaleInput, origi
       ...{ id: saleId, sold_at: null, day: origin.day, is_paper: 1, payment_method: sale.paymentMethod },
       ...{ invoice_type: sale.invoiceType, customer_id: sale.customerId, surcharge_e2: 0 },
       ...{ total_cents: totalCents, voided_at: null, void_reason: null, created_at: now.toISOString() },
+      // RF-VE-19: who loads it is not who sold it.
+      ...{ charged_by: null, loaded_by: userId },
     })
     .execute();
   await writeLines(trx, sale, origin);

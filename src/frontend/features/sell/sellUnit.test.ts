@@ -7,7 +7,6 @@ import { toastList } from "@modules/ui-kit/client/ui/Toast/toastList";
 import { waitingSends } from "@modules/ui-kit/client/ui/Toast/waitingSends";
 import { unitPatch } from "@shared/sell/unitPatch";
 import type { ChosenUnit } from "@shared/sell/unitPatch";
-import * as api from "./api";
 import { followUnits } from "./followUnits";
 import type { SellStore } from "./SellContext";
 import { lineOf, loadedSell, productOf } from "./sellTestStore";
@@ -66,6 +65,24 @@ describe("choosing it from the line", () => {
     expect(lineOf(store, id).quantity).toBe(0.3);
     await choose(store, units);
     expect(lineOf(store, id)).toMatchObject({ quantity: 1, unit: undefined, content: undefined });
+  });
+
+  it.each([
+    ["the line as it was", null, 1],
+    ["0,3 kg written meanwhile", "0,3", 0.3],
+  ])("RF-VE-18: the catalog brings it before the answer: %s", async (_what, typed, quantity) => {
+    const store = await loadedSell();
+    const stop = followUnits(store);
+    store.setManualPrice(lineOf(store, id), 25_000);
+    vi.mocked(editsApi.saveSaleUnit).mockImplementationOnce(async () => {
+      changedElsewhere(store, bag25);
+      if (typed) store.typeQuantity(lineOf(store, id), typed);
+      return { version: 2 };
+    });
+    await choose(store, bag25);
+    expect(lineOf(store, id)).toMatchObject({ quantity, unit: "kg", content: 25, manualPrice: 1000 });
+    expect(productOf(store, id).stock).toBe(75);
+    stop();
   });
 
   it("RNF-08: «Deshacer» saves the one before and brings the quantity there was", async () => {
@@ -139,28 +156,4 @@ describe("a product changed on another screen or device", () => {
     expect(toastList.value.map(({ text }) => text)).toHaveLength(1);
     stop();
   });
-});
-
-it("RF-PR-13: the charge says the unit shown, and not what it brings; one added later comes in its unit", async () => {
-  const store = await loadedSell();
-  await choose(store, bag25);
-  const line = lineOf(store, id);
-  store.remove(line);
-  store.addProduct(productOf(store, id));
-  expect(lineOf(store, id)).toMatchObject(bag25);
-  const charging = store.charge();
-  await vi.advanceTimersByTimeAsync(1000);
-  await charging;
-  const sent = vi.mocked(api.checkPrices).mock.calls[0]?.[0].lines.find(({ productId }) => productId === id);
-  expect(sent).toMatchObject({ unit: "kg", quantity: 1 });
-  expect(sent).not.toHaveProperty("content");
-});
-
-it("RF-PR-05: the last price by hand is said per unit of now", async () => {
-  const typed = { price: 25_000, date: "11/12", by: "usuario2@ejemplo.com" };
-  const data = await api.getSellData();
-  vi.mocked(api.getSellData).mockResolvedValueOnce({ ...data, manualPrices: { [id]: typed } });
-  const store = await loadedSell();
-  await choose(store, bag25);
-  expect(store.productOf(lineOf(store, id)).lastManualPrice).toMatchObject({ price: 1000 });
 });

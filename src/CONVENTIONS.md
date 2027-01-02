@@ -479,6 +479,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Parecido (de lo anotado con un producto) / Los parecidos para elegir / «Para revisar», «Como la vez pasada» | likeness (`src/shared/likeness`, `alikeProducts`, `chooseAlike`) / `NotebookOption` (`offeredProducts`) / `NotebookMatch` `likely`, `remembered` |
 | El producto de un renglón del remito / Los parecidos para elegir / «No es ese», «Cambiar» | `productMatch` (`isGuess`; `match: "likely"`) / `LineOption` (`domain/Alike`) / `leaveOption` |
 | Lo que se recuerda de un texto del cuaderno | `paper_text` (`likenessKey`, `picksOf`, `rememberPicks`, `rememberedProducts`) |
+| Quién vendió (quién cobró la venta) / Cargó (una en papel) | `seller` (`charged_by`, `daySellers`, `bySeller`) / `loadedBy` (`loaded_by`) |
 | Cuenta corriente | account (customer credit) |
 | Cliente / Bloquear | customer / `blockCustomer` |
 | Cobrar la cuenta / Imputación / Compra saldada | `chargeAccount` / `imputePayment` (`account_imputation`) / `isPurchasePaid` |

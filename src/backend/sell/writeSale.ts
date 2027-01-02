@@ -21,7 +21,10 @@ export interface ChargedSale {
   writtenAt: Date;
 }
 
-const saleRow = ({ sale, surcharge, total, writtenAt }: ChargedSale, { saleId, now }: SaleOrigin) => ({
+const saleRow = (
+  { sale, surcharge, total, writtenAt }: ChargedSale,
+  { saleId, userId, now }: SaleOrigin,
+) => ({
   id: saleId,
   sold_at: now.toISOString(),
   day: businessDay(now),
@@ -33,6 +36,9 @@ const saleRow = ({ sale, surcharge, total, writtenAt }: ChargedSale, { saleId, n
   total_cents: toCents(total),
   voided_at: null,
   void_reason: null,
+  // RF-VE-19: whoever made it, also when it arrives later or somebody else decides to record it.
+  charged_by: userId,
+  loaded_by: null,
   created_at: writtenAt.toISOString(),
 });
 

@@ -9,12 +9,14 @@ import type { PaperSales } from "@shared/sales/types";
 import { getSalesDay, savePaperSales } from "./api";
 import { cashActions, type CashActions } from "./cashActions";
 import type { Sales } from "./createSales";
+import { filterSales } from "./saleFilters";
 import { saleBackActions, type SaleBackActions } from "./saleBackActions";
 
 export interface SalesActions extends CashActions, SaleBackActions {
   showDay: (date?: string) => Promise<void>;
   savePaper: (paper: PaperSales) => void;
   refresh: () => Promise<void>;
+  chooseSeller: (id: string | null) => void;
 }
 
 // Resolves whether the day came.
@@ -23,7 +25,14 @@ const isShown = async (sales: Sales, date?: string): Promise<boolean> => {
   if (!day) return false;
   sales.day.value = day;
   sales.filter.value = "all";
+  sales.sellerId.value = null;
   return true;
+};
+
+// RF-VE-20: only what one person sold, or everybody's. A filter that leaves them without sales goes back to «Todas».
+const chooseSeller = (sales: Sales, id: string | null): void => {
+  sales.sellerId.value = id;
+  if (!filterSales(sales.sold.value, sales.filter.value).length) sales.filter.value = "all";
 };
 
 // RF-VE-12: the sales and the cash register of another day; today again with «Volver a hoy». If it cannot be
@@ -76,4 +85,5 @@ export const salesActions = (sales: Sales): SalesActions => ({
   showDay: (date) => showDay(sales, date),
   savePaper: (paper) => savePaper(sales, paper),
   refresh: () => refresh(sales),
+  chooseSeller: (id) => chooseSeller(sales, id),
 });

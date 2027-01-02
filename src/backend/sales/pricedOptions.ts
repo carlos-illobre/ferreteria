@@ -2,6 +2,7 @@
 import type { Kysely } from "kysely";
 import { lastOrderDiscounts } from "@backend/app/lastOrderDiscounts";
 import { priceFactsOf } from "@backend/app/priceFactsOf";
+import { unitOfRow } from "@backend/app/unitOfRow";
 import type { Database } from "@backend/db/schema";
 import type { NotebookOption } from "@shared/sales/types";
 import { priceFromCost } from "@shared/sell/priceFromCost";
@@ -35,7 +36,10 @@ export const pricedOptions = async (
       const facts = priceFactsOf({ id, ...row }, discounts.get(id) ?? null);
       const lastMarkup = fromE2(last_markup_e2);
       const price = priceFromCost(facts, lastMarkup, null).unitPrice;
-      const option = { id, name, brand: brand ?? "", supplier, price };
+      const sold = row.unit === null ? {} : unitOfRow(row);
+      const option: Omit<NotebookOption, "isDiscontinued"> = {
+        ...{ id, name, brand: brand ?? "", supplier, price, ...sold },
+      };
       return [id, { option: { ...option, isDiscontinued: status === "discontinued" }, facts, lastMarkup }];
     }),
   );

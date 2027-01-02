@@ -1,9 +1,10 @@
 // RF-PR-13, ADR-0027 §3: the prices the server approved when «Cobrar» checked them, signed, so the charge sent
 // up to 5 s later (and its retries) is recorded at those prices even if a list changed them meanwhile. HMAC-SHA256
-// over each line's product and unit price (ten-thousandths) and an expiry. The key is the instance's own, made at
+// over each line's product, unit (RF-VE-18) and price per unit (ten-thousandths) and an expiry. The key is the instance's own, made at
 // start like the computer's QR codes (modules/signin/server/computerCodes.ts): an approval does not outlive a
 // restart, and the charge then answers «el precio cambió» as without one.
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import type { SaleUnit } from "@shared/sell/types";
 import { toE4 } from "@shared/units/toE4";
 
 // The undo window plus time for «Reintentar».
@@ -13,17 +14,20 @@ const key = randomBytes(32);
 export interface ApprovedLine {
   productId: string;
   unitPrice: number;
+  unit?: SaleUnit | null | undefined;
 }
 
+type Signed = [string, number, SaleUnit | null];
+
 interface Approved {
-  lines: [string, number][];
+  lines: Signed[];
   until: number;
 }
 
 const signatureOf = (payload: string): Buffer => createHmac("sha256", key).update(payload).digest();
 
-const linesOf = (lines: ApprovedLine[]): [string, number][] =>
-  lines.map(({ productId, unitPrice }) => [productId, toE4(unitPrice)]);
+const linesOf = (lines: ApprovedLine[]): Signed[] =>
+  lines.map(({ productId, unitPrice, unit = null }) => [productId, toE4(unitPrice), unit]);
 
 export const approvePrices = (lines: ApprovedLine[], now: Date): string => {
   const approved: Approved = { lines: linesOf(lines), until: now.getTime() + validMs };

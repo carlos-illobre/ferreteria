@@ -9,10 +9,11 @@ import { saveProductChange } from "@domain/ProductEdits/saveProductChange";
 import { sendWriteOff } from "@domain/ProductEdits/sendWriteOff";
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { ProductBarcode, ProductFile, StockPlace, WriteOff } from "@shared/catalog/types";
-import { productUnits } from "@shared/sell/productUnits";
+import { placeNow } from "@shared/catalog/placeNow";
 import type { Product } from "@shared/sell/types";
 import { type ChosenUnit, unitPatch } from "@shared/sell/unitPatch";
 import { barcodesAfter } from "./barcodesAfter";
+import { withMin } from "./withMin";
 import type { ProductRecord } from "./createProductRecord";
 
 export interface ProductRecordActions {
@@ -52,16 +53,25 @@ const writeOff = (store: ProductRecord, sent: WriteOff): void => {
   });
 };
 
-// RF-VE-18: the prices, the stock and the minimum, in the new unit.
-const chooseUnit = (store: ProductRecord, to: ChosenUnit): void =>
-  void changeSaleUnit({
-    ...{ product: store.file.value.product, to },
-    show: (now) => {
-      const { product, minStock } = store.file.value;
-      const min = minStock === null ? null : Math.round(minStock * productUnits(product, now) * 1000) / 1000;
-      patchFile(store, { minStock: min, product: { ...product, ...unitPatch(product, now) } });
-    },
-  });
+type Amounts = Pick<ProductFile, "minStock"> & Pick<Product, "stock">;
+const amountsOf = ({ minStock, product }: ProductFile): Amounts => ({ minStock, stock: product.stock });
+
+// RF-VE-18: the prices, the stock and the minimum, in the new unit; taken back, the ones there were if they did not change meanwhile.
+const chooseUnit = (store: ProductRecord, to: ChosenUnit): void => {
+  let before = amountsOf(store.file.value);
+  let after = before;
+  const show = (now: ChosenUnit, isBack: boolean): void => {
+    const { product } = store.file.value;
+    const { minStock = null, ...patch } = unitPatch(withMin(store.file.value), now);
+    const were = amountsOf(store.file.value);
+    const converted: Amounts = { minStock, stock: patch.stock };
+    const amountOf = (one: keyof Amounts): number | null =>
+      isBack && were[one] === after[one] ? before[one] : converted[one];
+    [before, after] = [were, { minStock: amountOf("minStock"), stock: amountOf("stock") }];
+    patchFile(store, { minStock: after.minStock, product: { ...product, ...patch, stock: after.stock } });
+  };
+  void changeSaleUnit({ product: store.file.value.product, to, show });
+};
 
 // RF-VE-10: the product shows the code associated; undone, the one before.
 const barcodeSaver =
@@ -119,9 +129,13 @@ export const productRecordActions = (store: ProductRecord): ProductRecordActions
   },
   chooseUnit: (chosen) => chooseUnit(store, chosen),
   savePlace: (place) => {
-    const { id, unit } = store.file.value.product;
-    patchFile(store, place);
-    void saveProductChange("la ubicación y el mínimo", () => saveStockPlace(id, place, unit));
+    const { product } = store.file.value;
+    const { location, minStock, unit = null } = place;
+    // The minimum, in the unit its window showed, and shown in the one of now (RF-VE-18).
+    patchFile(store, { location, minStock: placeNow(place, product).minStock });
+    void saveProductChange("la ubicación y el mínimo", () =>
+      saveStockPlace(product.id, { location, minStock }, unit),
+    );
   },
   writeOff: (sent) => writeOff(store, sent),
   saveBarcode: barcodeSaver(store),

@@ -7,6 +7,7 @@ import { ProductPricing } from "@domain/ProductDetail/ProductPricing";
 import { SaleUnitField } from "@domain/SaleUnit/SaleUnitField";
 import { AddToSaleButton } from "@domain/SaleAdd/AddToSaleButton";
 import type { Product } from "@shared/sell/types";
+import { withMin } from "../withMin";
 import { useProductRecord } from "../useProductRecord";
 import { PriceCompare } from "./PriceCompare";
 import { PriceHero } from "./PriceHero";
@@ -68,7 +69,7 @@ export const PriceCard = (): JSX.Element => {
       <CardBody isScroll>
         <PriceHero />
         <RecordMarkup />
-        <SaleUnitField product={product} onChoose={record.chooseUnit} />
+        <SaleUnitField product={withMin(record.file.value)} onChoose={record.chooseUnit} />
         <ProductPricing
           product={product}
           markup={record.markup.value}

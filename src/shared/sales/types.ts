@@ -3,7 +3,7 @@
 import type { InferOutput } from "valibot";
 import type { AccountPaymentMethod } from "../customers/types";
 import type { AiSpend } from "../reading/types";
-import type { Customer, InvoiceType, PaymentMethodId, SaleUnit } from "../sell/types";
+import type { Customer, InvoiceType, PaymentMethodId, SaleUnit, SoldBy } from "../sell/types";
 import type {
   changeOpeningSchema,
   closeCashSchema,
@@ -21,6 +21,12 @@ export interface DaySaleItem {
   // What the customer still has: sold minus what was returned.
   quantity: number;
   unit: SaleUnit | null;
+}
+
+// RF-VE-19: who charged a sale, by the name of their Google account (RF-US-28).
+export interface Seller {
+  id: string;
+  name: string;
 }
 
 export interface DaySale {
@@ -41,6 +47,10 @@ export interface DaySale {
   customer: string | null;
   // RF-VE-08: voided, with when and why («Anulada a las 16:20. Motivo: …»).
   voidNote: string | null;
+  // RF-VE-19: null, nobody knows.
+  seller: Seller | null;
+  // RF-VE-19: who loaded it from paper, which does not say who sold.
+  loadedBy: string | null;
 }
 
 // RF-VE-08: what one payment paid of a purchase on account, less what was given back.
@@ -162,7 +172,8 @@ export interface SalesData {
 }
 
 // RF-VE-16: a product like what a line says, to pick it with one tap.
-export interface NotebookOption {
+// unit, content: what it is sold by (RF-VE-18); without them, units.
+export interface NotebookOption extends SoldBy {
   id: string;
   name: string;
   brand: string;
@@ -177,7 +188,8 @@ export type NotebookMatch = "likely" | "remembered";
 
 // RF-VE-05: one line of the notebook page as it was read, linked to the catalog and the customers when it
 // names one of them (null: the seller picks it).
-export interface NotebookLine {
+// unit, content: of its product.
+export interface NotebookLine extends SoldBy {
   // How it was written on the page; «?» marks what could not be read.
   written: string;
   productId: string | null;
