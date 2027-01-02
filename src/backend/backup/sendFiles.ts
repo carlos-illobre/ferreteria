@@ -1,128 +1,90 @@
-// RF-CF-32, ADR-0048 §17: the files that go with a copy, after it, so the copy of the database never waits for them: to each Google Drive
-// only the ones it does not have, while the time for it lasts; what is left goes with the next copy, changed or not. Then the ones no
-// kept copy needs go to Drive's trash. Never two at once; what fails is kept with its reason and tried again.
+// RF-CF-32, ADR-0048 §17: the files the copies need (neededFiles), sent after each one, so the copy of the database never waits for them: to
+// each Google Drive the ones it lacks, while its own time lasts; what is left goes with the next copy, changed or not.
+// First the ones no kept copy needs go to Drive's trash. Never two at once: a copy made meanwhile only says what is left.
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { securityLimits } from "@shared/security/securityLimits";
-import { openDatabase } from "@backend/db/dialect";
-import { chosenFileKinds } from "@shared/backup/backupFileKinds";
-import type { BackupSettingValues } from "@shared/backup/backupSettings";
-import { filesNamed, fileSize } from "./copyFiles";
+import { fileSize } from "./copyFiles";
 import type { CopyRun } from "./copyRun";
 import { DriveError } from "./drive/driveError";
-import { ensureFilesFolder, inParts, keepFile, type FilesFolder } from "./driveFiles";
+import { fileRows, matchFolder, type FilesFolder } from "./driveFiles";
 import { keptCopies } from "./keptCopies";
 import type { ReadyDrive } from "./openDrives";
 
-// What a copy needs, read from its own snapshot while it is there; null: only the database goes.
-export interface NeededFiles {
-  names: string[];
-  drives: readonly ReadyDrive[];
-}
-
-export const neededFiles = async (
-  { file }: { file: string },
-  drives: readonly ReadyDrive[],
-  settings: BackupSettingValues,
-): Promise<NeededFiles> => {
-  const snapshot = openDatabase(file);
-  try {
-    return { names: await filesNamed(snapshot, chosenFileKinds(settings)), drives };
-  } finally {
-    await snapshot.destroy();
-  }
-};
-
-const mimeTypes: Record<string, string> = { webp: "image/webp", csv: "text/csv" };
-const mimeTypeOf = (name: string): string =>
-  mimeTypes[name.slice(name.lastIndexOf(".") + 1)] ?? "application/octet-stream";
+// Nobody opens them there: their name says what each is.
+const mimeType = "application/octet-stream";
 
 interface Sending extends FilesFolder {
   run: CopyRun;
-  names: readonly string[];
-  // When this copy started: it needs them now.
-  at: string;
+  // Of this Drive alone.
   deadline: number;
 }
 
-const markNeeded = async ({ db, slot, names, at }: Sending): Promise<void> => {
-  for (const part of inParts(names))
-    await db
-      .updateTable("backup_drive_file")
-      .set({ needed_until: at })
-      .where("slot", "=", slot)
-      .where("name", "in", part)
-      .where("needed_until", "<", at)
-      .execute();
+const forgetFile = async ({ db, slot }: FilesFolder, name: string): Promise<void> => {
+  await db.deleteFrom("backup_drive_file").where("slot", "=", slot).where("name", "=", name).execute();
 };
 
-const lackingIn = async ({ db, slot, names, run }: Sending): Promise<string[]> => {
-  const there = await db.selectFrom("backup_drive_file").select("name").where("slot", "=", slot).execute();
-  const known = new Set(there.map(({ name }) => name));
-  const lacking: string[] = [];
-  // One no longer on the server cannot go; a restore would leave its row without it (missingFiles).
-  for (const name of names)
-    if (!known.has(name) && (await fileSize(run.filesDir, name)) !== null) lacking.push(name);
-  return lacking;
-};
+// Gone since the folder was listed: there is nothing left to take out.
+const isGone = (error: unknown): boolean => error instanceof DriveError && error.status === 404;
 
-const sendOne = async (sending: Sending, folderId: string, name: string): Promise<void> => {
-  const bytes = await readFile(join(sending.run.filesDir, name));
-  const file = await sending.drive.upload({ folderId, name, mimeType: mimeTypeOf(name), bytes });
-  await keepFile(sending, file, { from: sending.at, until: sending.at });
-};
+const trashFile = (sending: Sending, driveFileId: string): Promise<void> =>
+  sending.drive.trash(driveFileId).catch((error: unknown) => {
+    if (!isGone(error)) throw error;
+  });
 
-// No copy kept there is of the time it was needed, and this one does not need it. A few each time.
+// A few each time.
 const trashedAtOnce = 200;
 
-const trimFiles = async ({ db, slot, drive, at }: Sending): Promise<void> => {
+// No copy kept there is of the time it was needed; what a copy made meanwhile needs is later than this one.
+const trimFiles = async (sending: Sending): Promise<void> => {
+  const { db, slot, run } = sending;
+  const at = run.startedAt.toISOString();
   const kept = (await keptCopies(db)).filter((copy) => copy.slot === slot).map(({ startedAt }) => startedAt);
-  const old = await db
-    .selectFrom("backup_drive_file")
-    .select(["name", "drive_file_id", "needed_from", "needed_until"])
-    .where("slot", "=", slot)
-    .where("needed_until", "<", at)
-    .execute();
-  const free = old.filter(
-    ({ needed_from, needed_until }) => !kept.some((day) => day >= needed_from && day <= needed_until),
+  const free = (await fileRows(db, slot)).filter(
+    ({ needed_from, needed_until }) =>
+      needed_until < at && !kept.some((day) => day >= needed_from && day <= needed_until),
   );
   for (const { name, drive_file_id } of free.slice(0, trashedAtOnce)) {
-    await drive.trash(drive_file_id);
-    await db.deleteFrom("backup_drive_file").where("slot", "=", slot).where("name", "=", name).execute();
+    if (drive_file_id !== null) await trashFile(sending, drive_file_id);
+    await forgetFile(sending, name);
   }
 };
 
-interface FilesLeft {
-  files_pending: number;
-  files_reason: string | null;
-}
+// null: it is there, but it cannot be read.
+const bytesOf = (path: string): Promise<Buffer | null> =>
+  readFile(path).catch((error: unknown) => {
+    console.error("A file of the copies could not be read:", error);
+    return null;
+  });
 
-const keepLeft = async ({ db, slot, at }: Sending, left: FilesLeft): Promise<void> => {
+// Whether it was sent, or is no longer on the server to be.
+const sendOne = async (sending: Sending, folderId: string, name: string): Promise<boolean> => {
+  const { db, slot, drive, run } = sending;
+  if ((await fileSize(run.filesDir, name)) === null) return forgetFile(sending, name).then(() => true);
+  const bytes = await bytesOf(join(run.filesDir, name));
+  if (!bytes) return false;
+  const file = await drive.upload({ folderId, name, mimeType, bytes });
   await db
-    .insertInto("backup_drive_space")
-    .values({ slot, free_bytes: null, seen_at: at, ...left })
-    .onConflict((conflict) => conflict.column("slot").doUpdateSet(left))
+    .updateTable("backup_drive_file")
+    .set({ drive_file_id: file.id, size_bytes: file.size })
+    .where("slot", "=", slot)
+    .where("name", "=", name)
     .execute();
+  return true;
 };
 
-// Nothing chosen and nothing ever sent: no folder is made for it.
-const isNothing = async ({ db, slot, names }: Sending): Promise<boolean> =>
-  names.length === 0 &&
-  (await db.selectFrom("backup_drive_file").select("name").where("slot", "=", slot).executeTakeFirst()) ===
-    undefined;
-
-// left: how many are still to go, kept up to date for whatever stops it.
-const sendLacking = async (sending: Sending, left: { files: number }): Promise<void> => {
-  const folderId = await ensureFilesFolder(sending, sending.at);
-  await markNeeded(sending);
-  const lacking = await lackingIn(sending);
-  left.files = lacking.length;
-  for (const name of lacking) {
-    if (sending.run.clock().getTime() > sending.deadline) return;
-    await sendOne(sending, folderId, name);
-    left.files -= 1;
-  }
+// Why some are left, when it is not for lack of time.
+const sendLacking = async (sending: Sending): Promise<string | null> => {
+  const { db, slot, run } = sending;
+  const folderId = await matchFolder(sending, run.startedAt.toISOString());
   await trimFiles(sending);
+  const lacking = (await fileRows(db, slot)).filter(({ drive_file_id }) => drive_file_id === null);
+  let reason: string | null = null;
+  for (const { name } of lacking) {
+    if (run.clock().getTime() > sending.deadline) return reason;
+    if (!(await sendOne(sending, folderId, name))) reason = "fileUnreadable";
+  }
+  return reason;
 };
 
 const reasonOf = (error: unknown): string => {
@@ -130,24 +92,44 @@ const reasonOf = (error: unknown): string => {
   throw error;
 };
 
+// How many it lacks is what is noted without being there.
+const keepLeft = async (
+  run: CopyRun,
+  slot: number,
+  files_reason: string | null | undefined,
+): Promise<void> => {
+  const rows = await fileRows(run.db, slot);
+  const files_pending = rows.filter(({ drive_file_id }) => drive_file_id === null).length;
+  const left = { files_pending, ...(files_reason !== undefined && { files_reason }) };
+  const seen = { slot, free_bytes: null, arrived_at: null, seen_at: run.startedAt.toISOString() };
+  await run.db
+    .insertInto("backup_drive_space")
+    .values({ files_reason: null, ...seen, ...left })
+    .onConflict((conflict) => conflict.column("slot").doUpdateSet(left))
+    .execute();
+};
+
+// Nothing needed nor ever sent: no folder is made for it.
 const sendTo = async (sending: Sending): Promise<void> => {
-  if (await isNothing(sending)) return keepLeft(sending, { files_pending: 0, files_reason: null });
-  const left = { files: sending.names.length };
-  const files_reason = await sendLacking(sending, left).then(() => null, reasonOf);
-  await keepLeft(sending, { files_pending: left.files, files_reason });
+  const isNothing = (await fileRows(sending.db, sending.slot)).length === 0;
+  const reason = isNothing ? null : await sendLacking(sending).catch(reasonOf);
+  await keepLeft(sending.run, sending.slot, reason);
 };
 
 let isSending = false;
 
-export const sendFiles = async (run: CopyRun, { names, drives }: NeededFiles): Promise<void> => {
-  if (isSending) return;
-  isSending = true;
-  const at = run.startedAt.toISOString();
-  const deadline = run.clock().getTime() + securityLimits.backupFilesMinutes * 60_000;
-  try {
-    for (const { slot, drive } of drives)
-      await sendTo({ db: run.db, slot, drive, target: run.target, run, names, at, deadline });
-  } finally {
-    isSending = false;
+const sendToEach = async (run: CopyRun, drives: readonly ReadyDrive[]): Promise<void> => {
+  for (const { slot, drive } of drives) {
+    const deadline = run.clock().getTime() + securityLimits.backupFilesMinutes * 60_000;
+    await sendTo({ db: run.db, slot, drive, target: run.target, run, deadline });
   }
+};
+
+export const sendFiles = async (run: CopyRun, drives: readonly ReadyDrive[]): Promise<void> => {
+  if (isSending) {
+    for (const { slot } of drives) await keepLeft(run, slot, undefined);
+    return;
+  }
+  isSending = true;
+  await sendToEach(run, drives).finally(() => (isSending = false));
 };

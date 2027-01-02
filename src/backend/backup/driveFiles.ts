@@ -1,20 +1,12 @@
 // RF-CF-32, ADR-0048 §17: what this server knows of the files each Google Drive has (backup_drive_file), and its folder there, apart
-// from the copies' so that listing those stays quick. After a restore nothing is known: it is made again from the folder,
-// and each file is kept as long as any copy of before.
+// from the copies' so that listing those stays quick. Before sending, what is there is what its folder says; after a restore nothing
+// is known, and each file found is kept as long as any copy of before.
 import type { Kysely } from "kysely";
 import type { BackupConfig } from "./backupConfig";
 import type { Database } from "@backend/db/schema";
 import type { DriveClient } from "./drive/driveClient";
 import type { DriveFile } from "./drive/driveFile";
 import { changeDrive, driveRowOf } from "./drives";
-
-// Within SQLite's limit of bound values.
-const partSize = 400;
-
-export const inParts = <Item>(items: readonly Item[]): Item[][] =>
-  Array.from({ length: Math.ceil(items.length / partSize) }, (_, at) =>
-    items.slice(at * partSize, (at + 1) * partSize),
-  );
 
 type Target = Pick<BackupConfig, "app" | "environment">;
 
@@ -28,36 +20,7 @@ export interface FilesFolder {
   target: Target;
 }
 
-export const keepFile = async (
-  { db, slot }: Pick<FilesFolder, "db" | "slot">,
-  file: Pick<DriveFile, "id" | "name" | "size">,
-  needed: { from: string; until: string },
-): Promise<void> => {
-  const row = {
-    ...{ drive_file_id: file.id, size_bytes: file.size },
-    ...{ needed_from: needed.from, needed_until: needed.until },
-  };
-  await db
-    .insertInto("backup_drive_file")
-    .values({ slot, name: file.name, ...row })
-    .onConflict((conflict) => conflict.columns(["slot", "name"]).doUpdateSet(row))
-    .execute();
-};
-
-// From the beginning: which copies needed them is not known.
-const rebuild = async (folder: FilesFolder, folderId: string, now: string): Promise<void> => {
-  const known = await folder.db
-    .selectFrom("backup_drive_file")
-    .select("name")
-    .where("slot", "=", folder.slot)
-    .executeTakeFirst();
-  if (known) return;
-  for (const file of await folder.drive.list(folderId))
-    await keepFile(folder, file, { from: "", until: now });
-};
-
 const otherFolder = async ({ db, slot, drive, target }: FilesFolder): Promise<string> => {
-  await db.deleteFrom("backup_drive_file").where("slot", "=", slot).execute();
   const { app, environment } = target;
   const name = filesFolderName(target);
   const description = `Archivos de las copias de ${app} ${environment}: moverla a copias-de-seguridad/${app}/`;
@@ -67,12 +30,52 @@ const otherFolder = async ({ db, slot, drive, target }: FilesFolder): Promise<st
   return folderId;
 };
 
-// The id of its folder: the one kept, the one that account already has (a new server), or a new one; with another than the
-// one kept, nothing of before counts.
-export const ensureFilesFolder = async (folder: FilesFolder, now: string): Promise<string> => {
+// The id of its folder: the one kept, the one that account already has (a new server), or a new one.
+const folderOf = async (folder: FilesFolder): Promise<string> => {
   const saved = (await driveRowOf(folder.db, folder.slot))?.filesFolderId ?? null;
   const isThere = saved !== null && (await folder.drive.hasFolder(saved));
-  const folderId = isThere ? saved : await otherFolder(folder);
-  await rebuild(folder, folderId, now);
+  return isThere ? saved : otherFolder(folder);
+};
+
+// One is as it was sent when its sum is its name; a file of Drive without a sum is taken by its name.
+export const isSound = ({ name, sha256Checksum }: DriveFile): boolean =>
+  sha256Checksum === undefined || sha256Checksum === name.slice(0, name.lastIndexOf("."));
+
+export const fileRows = (db: Kysely<Database>, slot: number): Promise<Database["backup_drive_file"][]> =>
+  db.selectFrom("backup_drive_file").selectAll().where("slot", "=", slot).execute();
+
+const setFile = async (
+  { db, slot }: FilesFolder,
+  name: string,
+  driveFileId: string | null,
+): Promise<void> => {
+  await db
+    .updateTable("backup_drive_file")
+    .set({ drive_file_id: driveFileId })
+    .where("slot", "=", slot)
+    .where("name", "=", name)
+    .execute();
+};
+
+// One nobody noted: of before a restore, or of a new server. Which copies need it is not known: every one until now.
+const addFound = async ({ db, slot }: FilesFolder, file: DriveFile, now: string): Promise<void> => {
+  const row = { slot, name: file.name, drive_file_id: file.id, size_bytes: file.size };
+  await db
+    .insertInto("backup_drive_file")
+    .values({ ...row, needed_from: "", needed_until: now })
+    .execute();
+};
+
+// What its folder really has, each time: one somebody deleted or changed there is sent again. Answers the folder's id.
+export const matchFolder = async (folder: FilesFolder, now: string): Promise<string> => {
+  const folderId = await folderOf(folder);
+  const sound = (await folder.drive.list(folderId)).filter(isSound);
+  const there = new Map(sound.map((file) => [file.name, file]));
+  const rows = await fileRows(folder.db, folder.slot);
+  const idOf = (name: string): string | null => there.get(name)?.id ?? null;
+  for (const { name } of rows.filter((row) => row.drive_file_id !== idOf(row.name)))
+    await setFile(folder, name, idOf(name));
+  const known = new Set(rows.map(({ name }) => name));
+  for (const file of there.values()) if (!known.has(file.name)) await addFound(folder, file, now);
   return folderId;
 };

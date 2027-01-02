@@ -2,6 +2,7 @@
 // the last good one, when nothing changed since, only to those that do not have it. After it, in each Drive that took
 // it, its list and the retention (tidyDrive); never in one that did not.
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
+import { arrivedIn } from "./arrivedIn";
 import { noticeSafekeep } from "./copyNotices";
 import { placeCopy } from "./copyPlaces";
 import { alertSizeJump } from "./copyProblems";
@@ -64,6 +65,7 @@ export const makeNew = async (
   const [first] = sending.done;
   if (!first) throw new DrivesFailed(notSent as [MissedDrive, ...MissedDrive[]]);
   for (const { slot, fileId } of sending.done) await placeCopy(run.db, { runId: run.runId, slot }, fileId);
+  await arrivedIn(run, sending.done);
   const sizeBytes = copy.bytes.length;
   await endRun(run, {
     status: "done",
@@ -90,6 +92,7 @@ export const completeLast = async (
   const keep = { keepCount: last.keepCount, keepUntil: last.keepUntil };
   const sending = await sendAll(run, ready, { settings, copy, as, keep });
   for (const { slot, fileId } of sending.done) await placeCopy(run.db, { runId: last.id, slot }, fileId);
+  await arrivedIn(run, sending.done);
   await endRun(run, { status: "unchanged" });
   await tellMissed(run, [...missed, ...sending.missed]);
   await tidyAll(run, sending.done, { settings, copyId: last.id });

@@ -60,6 +60,8 @@ describe("the anomalies of the copies", () => {
       ...backupCopyFailed.data.entries.reason.options,
       ...bad.entries.reason.options,
       ...alerts,
+      // Shown with its Drive (RF-CF-32); it opens none.
+      "fileUnreadable",
     ];
     expect(covered.sort()).toEqual(Object.keys(backupReasons).sort());
   });

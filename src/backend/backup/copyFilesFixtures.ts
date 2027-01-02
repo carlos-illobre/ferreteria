@@ -79,3 +79,19 @@ export const left = async (bench: CopyBench): Promise<[number | null, string | n
       .orderBy("slot")
       .execute()
   ).map(({ files_pending, files_reason }) => [files_pending, files_reason]);
+
+// What happens when the files of a copy are on their way: meanwhile runs once, with the first call for their folder held.
+export const whileSending = async (meanwhile: (bench: TwoDrives) => Promise<unknown>): Promise<TwoDrives> => {
+  const bench = await filesWorld();
+  const { fetch } = bench.context.google;
+  let isHeld = false;
+  bench.context.google.fetch = async (input, init) => {
+    if (!isHeld && String(input).includes("-archivos")) {
+      isHeld = true;
+      await meanwhile(bench);
+    }
+    return fetch(input, init);
+  };
+  await copyWithFiles(bench, "2026-12-16T15:00:00.000Z");
+  return bench;
+};

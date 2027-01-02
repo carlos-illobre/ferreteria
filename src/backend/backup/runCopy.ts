@@ -16,9 +16,11 @@ import { keptCopies } from "./keptCopies";
 import { lastGoodCopy, type GoodCopy } from "./lastGoodCopy";
 import { leftRuns } from "./leftRuns";
 import { openDrives, type ReadyDrive } from "./openDrives";
-import { packCopy, takeCopySnapshot } from "./prepareCopy";
+import { packCopy, takeCopySnapshot, type PackedCopy } from "./prepareCopy";
 import { readBackupSettings } from "./readBackupSettings";
-import { neededFiles, sendFiles, type NeededFiles } from "./sendFiles";
+import { arrivedIn } from "./arrivedIn";
+import { neededFiles, noteNeeded } from "./neededFiles";
+import { sendFiles } from "./sendFiles";
 import { completeLast, makeNew } from "./sendToDrives";
 import { startBackupRun } from "./startBackupRun";
 import { tellMissed } from "./tellMissed";
@@ -26,9 +28,9 @@ import { tellMissed } from "./tellMissed";
 // busy: another copy or test is running; unconfigured: the server lacks BACKUP_APP or BACKUP_ENVIRONMENT.
 export type CopyOutcome = "done" | "unchanged" | "failed" | "busy" | "unconfigured";
 
-// What is left for after the copy, found while its snapshot is there.
+// What is left for after the copy: its files, to the Drives that opened.
 interface FilingRun extends CopyRun {
-  filing: { needed: NeededFiles | null };
+  filing: { drives: readonly ReadyDrive[] };
 }
 
 // The Drives that do not have the last good copy.
@@ -41,10 +43,21 @@ const makeCopy = async (run: FilingRun, settings: BackupSettingValues): Promise<
   const opened = await openDrives(run, settings);
   const last = await lastGoodCopy(run.db, run.startedAt);
   const snapshot = await takeCopySnapshot(run, { settings, last });
-  run.filing.needed = await neededFiles(snapshot, opened.ready, settings);
-  if (!snapshot.isUnchanged || !last)
-    return makeNew(run, opened, { settings, last, copy: await packCopy(snapshot) });
+  const names = await neededFiles(snapshot.file, settings);
+  const slots = opened.ready.map(({ slot }) => slot);
+  // Before the copy is kept: nothing it needs is taken out meanwhile.
+  const note = (at: string): Promise<void> =>
+    noteNeeded(run.db, { slots, names, at, filesDir: run.filesDir });
+  const makeOne = async (copy: PackedCopy): Promise<"done"> => {
+    await note(run.startedAt.toISOString());
+    return makeNew(run, opened, { settings, last, copy });
+  };
+  run.filing.drives = opened.ready;
+  if (!snapshot.isUnchanged || !last) return makeOne(await packCopy(snapshot));
+  await note(last.startedAt);
   const lacking = await lackingOf(run, opened.ready, last);
+  const upToDate = opened.ready.filter((drive) => !lacking.includes(drive));
+  await arrivedIn(run, upToDate);
   if (lacking.length === 0) {
     await endRun(run, { status: "unchanged" });
     await tellMissed(run, opened.missed);
@@ -54,7 +67,7 @@ const makeCopy = async (run: FilingRun, settings: BackupSettingValues): Promise<
   // Compressed otherwise (another version of the server) it would not be the same file: it is a new copy.
   return copy.sha256 === last.sha256
     ? completeLast(run, { ...opened, ready: lacking }, { settings, last, copy })
-    : makeNew(run, opened, { settings, last, copy });
+    : makeOne(copy);
 };
 
 // ADR-0048 §7: the annual soon deleted is looked for on every scheduled copy that did not fail.
@@ -82,9 +95,8 @@ const finishCopy = async (run: FilingRun, settings: BackupSettingValues): Promis
 // told as any other of the copies, and never changes how the copy ended.
 const fileAfter = async (run: FilingRun, done: Promise<CopyOutcome>): Promise<void> => {
   const outcome = await done.catch(() => "failed" as const);
-  const { needed } = run.filing;
-  if (outcome === "failed" || !needed) return;
-  await sendFiles(run, needed).catch(async (error: unknown) => {
+  if (outcome === "failed") return;
+  await sendFiles(run, run.filing.drives).catch(async (error: unknown) => {
     console.error("The files of a copy could not be sent:", error);
     await recordFailure(run, { where: "copias de seguridad", error });
   });
@@ -107,7 +119,7 @@ export const startCopy = async (context: CopyContext, request: CopyRequest): Pro
   });
   if (runId === null) return "busy";
   const work = join(dirname(context.filesDir), "backup-tmp");
-  const run = { ...context, target, kind, runId, startedAt, work, filing: { needed: null } };
+  const run = { ...context, target, kind, runId, startedAt, work, filing: { drives: [] } };
   const done = finishCopy(run, settings);
   return { done, files: fileAfter(run, done) };
 };

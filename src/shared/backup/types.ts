@@ -41,6 +41,8 @@ export interface BackupDriveShown {
   // «Mové la carpeta…», with the link that opens it, until its first good copy (§3.4).
   // And the folder of the files, the first time (RF-CF-32).
   foldersToMove: { name: string; url: string }[];
+  // RF-CF-32: what the files already there take.
+  filesBytes: number;
   // RF-CF-32: how many files are left to send, and why the last one did not go.
   filesPending: number;
   filesProblem: string | null;

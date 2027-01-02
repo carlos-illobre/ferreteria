@@ -35,6 +35,13 @@ it("RF-CF-12: why the last copy is not in one of them, until one gets there; and
     .values({ ...row, slot: 2, reason: "driveFull" })
     .execute();
   await test.db
+    .insertInto("backup_drive_file")
+    .values({
+      ...{ slot: 2, name: "a.webp", drive_file_id: "archivo", size_bytes: 30 },
+      ...{ needed_from: "x", needed_until: "x" },
+    })
+    .execute();
+  await test.db
     .insertInto("backup_drive_space")
     .values({ slot: 2, free_bytes: 5, seen_at: "x", files_pending: 12, files_reason: "driveFull" })
     .execute();
@@ -42,7 +49,11 @@ it("RF-CF-12: why the last copy is not in one of them, until one gets there; and
   const data = await screenData(test);
   expect(data.drives.map(({ problem }) => problem)).toEqual([null, "No hay lugar en Google Drive."]);
   expect(data.drives.map(({ freeBytes }) => freeBytes)).toEqual([null, 5]);
-  expect(data.drives[1]).toMatchObject({ filesPending: 12, filesProblem: "No hay lugar en Google Drive." });
+  expect(data.drives[1]).toMatchObject({
+    filesBytes: 30,
+    filesPending: 12,
+    filesProblem: "No hay lugar en Google Drive.",
+  });
   expect(data.drives[0]?.lastGood).toBe("Hoy, 09:00");
   expect(data.lastCopy?.text).toBe("No llegó a Google Drive 2");
   await test.db.updateTable("backup_drive_copy").set({ reason: "de-otra-version" }).execute();

@@ -40,6 +40,8 @@ export const backupReasons = {
   uploadChanged: fixed("La copia no llegó igual a Google Drive."),
   // Anything else that stopped a copy halfway (the server logs the detail).
   copyFailed: fixed("La copia no se pudo terminar."),
+  // RF-CF-32: the files go all the same, without that one.
+  fileUnreadable: fixed("El servidor no puede leer alguno de los archivos."),
   // A copy or a test still running when the server stopped, ended at the next start (plan C9).
   interrupted: fixed("El servidor se apagó antes de que terminara."),
   // A restore test that failed (ADR-0048 §10), saying which copy.

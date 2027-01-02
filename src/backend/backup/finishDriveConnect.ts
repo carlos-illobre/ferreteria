@@ -77,11 +77,23 @@ const keep = async (
   return "connected";
 };
 
+const settle = async (r: DriveReturn, grant: DriveGrant): Promise<DriveConnectResult> => {
+  const verdict = await verdictOf(r, grant);
+  return "refused" in verdict ? refuse(r, grant, verdict.refused) : keep(r, verdict);
+};
+
+// One at a time, from the place it takes to its token: two at once would take the same.
+let turn: Promise<unknown> = Promise.resolve();
+
+const inTurn = <Result>(act: () => Promise<Result>): Promise<Result> => {
+  const mine = turn.then(act);
+  turn = mine.catch(() => undefined);
+  return mine;
+};
+
 export const finishDriveConnect = async (r: DriveReturn): Promise<DriveConnectResult> => {
   const grant = await driveGoogle
     .exchange({ client: r.config.client, fetch: r.deps.fetch, currentUrl: r.currentUrl, checks: r.checks })
     .catch(() => undefined);
-  if (!grant) return "notConnected";
-  const verdict = await verdictOf(r, grant);
-  return "refused" in verdict ? refuse(r, grant, verdict.refused) : keep(r, verdict);
+  return grant ? inTurn(() => settle(r, grant)) : "notConnected";
 };

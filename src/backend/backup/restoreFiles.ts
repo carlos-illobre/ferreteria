@@ -3,25 +3,23 @@
 // restore test sees that the Drive has them all, as they were sent. One that is nowhere does not stop a restore: what
 // named it is left without it when the application starts (missingFiles).
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, rename, writeFile } from "node:fs/promises";
+import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Kysely } from "kysely";
 import type { BackupFileKind } from "@shared/backup/backupFileKinds";
 import type { Database } from "@backend/db/schema";
 import { filesNamed, fileSize } from "./copyFiles";
 import type { DriveFile } from "./drive/driveFile";
+import { isSound } from "./driveFiles";
 import type { DriveFolders, OpenedFolder } from "./driveFolders";
 
 const hashOf = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
 const named = (name: string): string => name.slice(0, name.lastIndexOf("."));
 
-// The files of a Drive by their name; the one whose size or sum is not the one of its name is as if it were not there.
+// The files of a Drive by their name; one that is not as it was sent is as if it were not there.
 const filesIn = async ({ drive, filesFolderId }: OpenedFolder): Promise<Map<string, DriveFile>> => {
   const files = filesFolderId === null ? [] : await drive.list(filesFolderId);
-  const sound = files.filter(
-    ({ name, sha256Checksum }) => sha256Checksum === undefined || sha256Checksum === named(name),
-  );
-  return new Map(sound.map((file) => [file.name, file]));
+  return new Map(files.filter(isSound).map((file) => [file.name, file]));
 };
 
 // How many the copy needs that the Drive lacks.
@@ -39,15 +37,34 @@ interface Bringing {
   folders: () => Promise<DriveFolders>;
   filesDir: string;
   kinds: readonly BackupFileKind[];
+  // Whether the disk still has its free share after that many bytes more.
+  hasRoomFor: (bytes: number) => Promise<boolean>;
 }
 
-const bringOne = async (folder: OpenedFolder, file: DriveFile, filesDir: string): Promise<boolean> => {
+type Server = Pick<Bringing, "filesDir" | "hasRoomFor">;
+
+// What could not be written whole goes.
+const putFile = async (filesDir: string, name: string, bytes: Buffer): Promise<void> => {
+  const partial = join(filesDir, `${name}.${randomUUID()}`);
+  try {
+    await writeFile(partial, bytes);
+    await rename(partial, join(filesDir, name));
+  } catch (error) {
+    await rm(partial, { force: true });
+    throw error;
+  }
+};
+
+const bringOne = async (
+  folder: OpenedFolder,
+  file: DriveFile,
+  { filesDir, hasRoomFor }: Server,
+): Promise<"brought" | "bad" | "noRoom"> => {
+  if (!(await hasRoomFor(file.size))) return "noRoom";
   const bytes = await folder.drive.download(file.id);
-  if (hashOf(bytes) !== named(file.name)) return false;
-  const partial = join(filesDir, `${file.name}.${randomUUID()}`);
-  await writeFile(partial, bytes);
-  await rename(partial, join(filesDir, file.name));
-  return true;
+  if (hashOf(bytes) !== named(file.name)) return "bad";
+  await putFile(filesDir, file.name, bytes);
+  return "brought";
 };
 
 // Whatever fails leaves the file for another Drive, or for nobody: the database is restored all the same. The log says it.
@@ -56,11 +73,16 @@ const orFalse = (error: unknown): false => {
   return false;
 };
 
-const bringFrom = async (folder: OpenedFolder, lacking: Set<string>, filesDir: string): Promise<void> => {
+// Whether the disk got full.
+const bringFrom = async (folder: OpenedFolder, lacking: Set<string>, server: Server): Promise<boolean> => {
   const there = await filesIn(folder);
   const files = [...lacking].flatMap((name) => there.get(name) ?? []);
-  for (const file of files)
-    if (await bringOne(folder, file, filesDir).catch(orFalse)) lacking.delete(file.name);
+  for (const file of files) {
+    const ended = await bringOne(folder, file, server).catch(orFalse);
+    if (ended === "noRoom") return true;
+    if (ended === "brought") lacking.delete(file.name);
+  }
+  return false;
 };
 
 // A copy brought by hand may be restored without any Drive connected.
@@ -71,16 +93,29 @@ const openedOf = async (folders: Bringing["folders"]): Promise<OpenedFolder[]> =
   return all ? all.opened : [];
 };
 
-export const bringFiles = async (
+export interface Brought {
+  brought: number;
+  missing: number;
+  isFull: boolean;
+}
+
+const lackingHere = async (
   restored: Kysely<Database>,
-  { folders, filesDir, kinds }: Bringing,
-): Promise<{ brought: number; missing: number }> => {
+  { filesDir, kinds }: Bringing,
+): Promise<Set<string>> => {
   const lacking = new Set<string>();
   for (const name of await filesNamed(restored, kinds))
     if ((await fileSize(filesDir, name)) === null) lacking.add(name);
+  return lacking;
+};
+
+export const bringFiles = async (restored: Kysely<Database>, bringing: Bringing): Promise<Brought> => {
+  const lacking = await lackingHere(restored, bringing);
   const needed = lacking.size;
-  if (needed === 0) return { brought: 0, missing: 0 };
-  await mkdir(filesDir, { recursive: true });
-  for (const folder of await openedOf(folders)) await bringFrom(folder, lacking, filesDir).catch(orFalse);
-  return { brought: needed - lacking.size, missing: lacking.size };
+  if (needed === 0) return { brought: 0, missing: 0, isFull: false };
+  await mkdir(bringing.filesDir, { recursive: true });
+  for (const folder of await openedOf(bringing.folders))
+    if (await bringFrom(folder, lacking, bringing).catch(orFalse))
+      return { brought: needed - lacking.size, missing: lacking.size, isFull: true };
+  return { brought: needed - lacking.size, missing: lacking.size, isFull: false };
 };

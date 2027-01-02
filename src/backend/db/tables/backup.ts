@@ -98,12 +98,15 @@ export interface BackupTables {
     // RF-CF-32: the files left to send there, and the reason (DriveReason) the last one did not go.
     files_pending: number | null;
     files_reason: string | null;
+    // The last time it took a copy, or already had the last one: what failed before is over (RF-CF-31).
+    arrived_at: string | null;
   };
-  // RF-CF-32: the files that each Drive has, by the hash they are named with. Not in a backup: made again from its folder.
+  // RF-CF-32: the files the copies need in each Drive, by the hash they are named with. Not in a backup: made again from its folder.
   backup_drive_file: {
     slot: number;
     name: string;
-    drive_file_id: string;
+    // null: a copy needs it and it is still to be sent.
+    drive_file_id: string | null;
     size_bytes: number;
     // The first and the last copy that needed it: while one of that time is kept there, so is the file.
     needed_from: string;

@@ -1,13 +1,22 @@
 // RF-CF-32, ADR-0048 §17: the files chosen go with the copies, each once to each Google Drive, after the database and without holding it.
-import { mkdirSync, rmSync } from "node:fs";
+import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TestApp } from "@backend/app/testApp";
 import { nameAsLogo, nameAsReading, nameAsSheet, nameAsShot } from "@backend/app/fileOwnerFixtures";
 import { securityLimits } from "@shared/security/securityLimits";
-import { choose, copyWithFiles, fileOf, filesWorld, left, photo, product, sent } from "./copyFilesFixtures";
+import {
+  choose,
+  copyWithFiles,
+  fileOf,
+  filesWorld,
+  left,
+  photo,
+  product,
+  sent,
+  whileSending,
+} from "./copyFilesFixtures";
 import { addSupplier } from "./copyFixtures";
-import type { TwoDrives } from "./severalDrivesFixtures";
 
 afterEach(() => void vi.restoreAllMocks());
 
@@ -93,42 +102,18 @@ describe("the files that go with the copies", () => {
     await copyWithFiles(bench, "2026-12-16T15:00:00.000Z");
     expect(sent(bench.drive)).toEqual(["a,1"]);
     vi.spyOn(console, "error").mockImplementation(() => undefined);
-    // A folder where the photo should be: it cannot be read.
-    mkdirSync(join(bench.context.filesDir, `${photo_hash}.webp`));
+    const { fetch } = bench.context.google;
+    bench.context.google.fetch = async (input, init) => {
+      if (String(input).includes("-archivos")) await bench.db.schema.dropTable("backup_drive_file").execute();
+      return fetch(input, init);
+    };
+    await bench.db.updateTable("backup_drive").set({ files_folder_id: null }).execute();
     await addSupplier(bench, "a");
     expect(await copyWithFiles(bench, "2026-12-16T17:00:00.000Z")).toBe("done");
     expect(await bench.db.selectFrom("anomaly").select("type").execute()).toContainEqual({
       type: "serverError",
     });
   });
-
-  it("ADR-0048 §17: after a restore, or on a new server, what each Drive already has is not sent again", async () => {
-    const bench = await filesWorld();
-    await copyWithFiles(bench, "2026-12-16T15:00:00.000Z");
-    await bench.db.deleteFrom("backup_drive_file").execute();
-    await copyWithFiles(bench, "2026-12-16T17:00:00.000Z");
-    expect(sent(bench.drive)).toHaveLength(2);
-    await bench.db.deleteFrom("backup_drive_file").execute();
-    await bench.db.updateTable("backup_drive").set({ files_folder_id: null }).execute();
-    await copyWithFiles(bench, "2026-12-16T19:00:00.000Z");
-    expect([...bench.drive.files.values()].filter(({ name }) => name.endsWith("-archivos"))).toHaveLength(1);
-  });
-
-  // What happens when the files of a copy are on their way: meanwhile runs once, with the first call for their folder held.
-  const whileSending = async (meanwhile: (bench: TwoDrives) => Promise<unknown>): Promise<TwoDrives> => {
-    const bench = await filesWorld();
-    const { fetch } = bench.context.google;
-    let isHeld = false;
-    bench.context.google.fetch = async (input, init) => {
-      if (!isHeld && String(input).includes("-archivos")) {
-        isHeld = true;
-        await meanwhile(bench);
-      }
-      return fetch(input, init);
-    };
-    await copyWithFiles(bench, "2026-12-16T15:00:00.000Z");
-    return bench;
-  };
 
   it("RF-CF-32: a copy made while the files of the one before are going leaves them to it", async () => {
     const bench = await whileSending((held) => copyWithFiles(held, "2026-12-16T15:10:00.000Z"));

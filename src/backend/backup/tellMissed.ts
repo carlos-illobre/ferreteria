@@ -1,9 +1,9 @@
 // RF-CF-31, RF-CF-13, ADR-0048 §16: a copy that did not get to one of the Google Drives: kept with its reason, and told once
 // until one gets there again (the copies are good, in another Drive). One cut by Google is disconnected and is its own
 // anomaly, as when it was the only one.
-import { missPlace, missedCopies } from "./copyPlaces";
+import { missPlace } from "./copyPlaces";
 import type { CopyRun } from "./copyRun";
-import { forgetCutDrive } from "./drives";
+import { driveRowOf, forgetCutDrive } from "./drives";
 import { keptCopies } from "./keptCopies";
 import type { MissedDrive } from "./openDrives";
 import { reportBackupProblem } from "./reportBackupProblem";
@@ -40,13 +40,38 @@ const lastIn = async (run: CopyRun, slot: number): Promise<string | null> => {
   );
 };
 
+const later = (one: string | null | undefined, other: string | null | undefined): string | null =>
+  [one, other].reduce<string | null>((last, at) => (at && (!last || at > last) ? at : last), null);
+
+// Since when what it misses is news: the last time it was up to date, or connected; null: never.
+const newsSince = async (run: CopyRun, slot: number, lastGoodAt: string | null): Promise<string | null> => {
+  const space = await run.db
+    .selectFrom("backup_drive_space")
+    .select("arrived_at")
+    .where("slot", "=", slot)
+    .executeTakeFirst();
+  const row = await driveRowOf(run.db, slot);
+  // After a restore only its copies say it.
+  return later(space?.arrived_at ?? lastGoodAt, row?.connectedAt);
+};
+
+// Told, not only missed: a copy no Drive took is told as that, and one cut by Google too.
+const isTold = async (run: CopyRun, slot: number, since: string | null): Promise<boolean> =>
+  Boolean(
+    await run.db
+      .selectFrom("backup_run")
+      .select("id")
+      .where("operation", "=", "alert")
+      .where("reason", "=", "driveMissed")
+      .where("reason_params", "=", JSON.stringify({ drive: slot }))
+      .where("started_at", ">=", since ?? "")
+      .executeTakeFirst(),
+  );
+
 const tellOne = async (run: CopyRun, slot: number, reason: KeptReason): Promise<void> => {
   const lastGoodAt = await lastIn(run, slot);
-  const since = (await missedCopies(run.db)).filter(
-    (copy) => copy.slot === slot && (lastGoodAt === null || copy.startedAt > lastGoodAt),
-  );
-  // This one is already kept: another before it was told.
-  if (since.length > 1) return;
+  const since = await newsSince(run, slot, lastGoodAt);
+  if (await isTold(run, slot, since)) return;
   await reportBackupProblem(run.db, {
     reason: "driveMissed",
     params: { drive: slot },
@@ -54,7 +79,7 @@ const tellOne = async (run: CopyRun, slot: number, reason: KeptReason): Promise<
     anomaly: async () => ({
       type: "backupDriveMissed",
       data: { drive: slot, startedAt: run.startedAt.toISOString(), reason, lastGoodAt },
-      key: `driveMissed:${slot}:${lastGoodAt ?? "never"}`,
+      key: `driveMissed:${slot}:${since ?? "never"}`,
     }),
   });
 };

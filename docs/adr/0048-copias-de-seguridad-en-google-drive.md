@@ -520,9 +520,12 @@
     - **Qué necesita cada copia lo dice su base** (las columnas que nombran archivos), y su `.json`, qué clases iban: no hace falta otra lista.
     - **Cuándo:** terminada la copia, también si no hubo cambios, hasta `securityLimits.backupFilesMinutes` (30 min); lo que falta sigue con la próxima. Una falla queda
       con su motivo en el renglón del Drive y no cambia cómo salió la copia.
-    - **Cuándo se borra uno:** de cada archivo se guarda desde y hasta qué copia se necesitó (`backup_drive_file`, técnica); va a la papelera cuando no queda en
-      ese Drive ninguna copia de ese tiempo. Después de restaurar se rearma listando la carpeta, y los que ya estaban se guardan mientras quede alguna copia de antes.
-    - **Restaurar** trae a `data/files/` los que no están en el servidor, del primer Drive que los tenga, cada uno comprobado por su nombre; uno que no está no frena la
+    - **Cuándo se borra uno:** al hacer cada copia, antes de subir nada, se anota en cada Drive qué archivos necesita (`backup_drive_file`, técnica: desde la primera
+      hasta la última copia que necesitó cada uno, haya subido o no). Va a la papelera cuando no queda en ese Drive ninguna copia de ese tiempo; uno que una copia
+      guardada necesita sube aunque el producto ya no lo tenga. Después de restaurar, los que ya estaban se guardan mientras quede alguna copia de antes.
+    - **Qué hay en cada Drive lo dice su carpeta,** que se lista antes de subir: uno borrado o cambiado a mano se vuelve a subir. Cada Drive tiene su propio tiempo.
+    - **Límite conocido:** si un archivo se borra del servidor antes de haber podido subir, la copia queda sin él; la prueba de restauración lo dice.
+    - **Restaurar** trae a `data/files/` los que no están en el servidor, del primer Drive que los tenga, cada uno comprobado por su nombre y solo si al disco le queda su lugar mínimo; uno que no está no frena la
       restauración. La **prueba de restauración** compara la lista de la carpeta con lo que la base nombra, sin bajarlos.
     - **El cálculo** (`estimateSpace`, la misma función pura en la pantalla y en sus pruebas): la última copia buena × las que se guardan, más los archivos una vez; a un año,
       con lo que crecieron las copias hechas (con menos de 14 días de historia, lo dice y no supone crecimiento).

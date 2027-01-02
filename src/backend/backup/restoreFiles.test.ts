@@ -1,6 +1,6 @@
 // RF-CF-32, RF-CF-14, RF-CF-18, ADR-0048 §17: the files that went with a copy come back with a restore, each as it was; the restore test
 // sees that they are there; and their sizes, for the estimate.
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deleteSecret, secretsDirOf } from "@backend/app/secretFiles";
@@ -38,7 +38,7 @@ describe("restoring the files that went with a copy", () => {
     const path = await photoPath(bench);
     rmSync(path);
     const restore = () => restoreWith(bench, ["preparar", name, readyFile(bench), before]);
-    return { bench, path, restore };
+    return { bench, name, path, restore };
   };
 
   it("RF-CF-14: the ones the server lacks are brought, each as it was, from any Drive that has it well", async () => {
@@ -109,6 +109,24 @@ describe("restoring the files that went with a copy", () => {
     expect(status).toBe(0);
     expect(lines).toContain("No están en Google Drive 1 archivos: lo que los nombra queda sin ellos.");
     expect(fileKindsOf(Buffer.from("no es un .json"))).toEqual([]);
+  });
+
+  it("RF-CF-14: without room on the server's disk they are not brought, and it says so; nothing is left half written", async () => {
+    const { bench, name, path } = await made();
+    const tight = async () => ({ freeBytes: 10e9 + 3, totalBytes: 100e9 });
+    const args = ["preparar", name, readyFile(bench), before];
+    const { lines, status } = await restoreWith(bench, args, { disk: tight });
+    expect([status, existsSync(path)]).toEqual([0, false]);
+    expect(lines).toContain(
+      "No hay lugar en el servidor para traer todos los archivos de la copia: liberá espacio y volvé a restaurarla.",
+    );
+    // Something takes its name meanwhile: it can be written but not put there.
+    const taken = async () => {
+      mkdirSync(join(path, "x"), { recursive: true });
+      return { freeBytes: 50e9, totalBytes: 100e9 };
+    };
+    expect((await restoreWith(bench, args, { disk: taken })).status).toBe(0);
+    expect(readdirSync(bench.context.filesDir).filter((file) => file.split(".").length > 2)).toEqual([]);
   });
 
   it("RF-CF-18: the restore test says how many are missing in the Drive, once they had all been sent", async () => {

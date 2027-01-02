@@ -21,7 +21,10 @@ export interface DrivesAsked {
   slots: readonly number[];
 }
 
-type Space = Pick<Database["backup_drive_space"], "free_bytes" | "files_pending" | "files_reason">;
+type Space = Pick<
+  Database["backup_drive_space"],
+  "free_bytes" | "files_pending" | "files_reason" | "arrived_at"
+>;
 
 interface Shown {
   row: Pick<DriveRow, "slot" | "folderId" | "filesFolderId" | "connectedAt">;
@@ -29,6 +32,7 @@ interface Shown {
   files: readonly KeptFile[];
   missed: readonly MissedCopy[];
   space: Space;
+  filesBytes: number;
 }
 
 const reasonOf = (reason: string): string =>
@@ -37,17 +41,18 @@ const reasonOf = (reason: string): string =>
     backupReasons.copyFailed
   ).text({});
 
-const problemOf = ({ isConnected, missed }: Shown, lastAt: string | null): string | null => {
+const problemOf = ({ isConnected, missed, space }: Shown, lastAt: string | null): string | null => {
   if (!isConnected) return backupReasons.accessCut.text({});
-  const [last] = missed;
-  return last && (lastAt === null || last.startedAt > lastAt) ? reasonOf(last.reason) : null;
+  const upToDateAt = space.arrived_at ?? lastAt ?? "";
+  const last = missed.find(({ startedAt }) => startedAt > upToDateAt);
+  return last ? reasonOf(last.reason) : null;
 };
 
 const shownAt = (at: string | null, now: Date): string | null => at && whenText(new Date(at), now);
 
 const folderUrl = (id: string): string => `https://drive.google.com/drive/folders/${id}`;
 
-const noSpace: Space = { free_bytes: null, files_pending: null, files_reason: null };
+const noSpace: Space = { free_bytes: null, files_pending: null, files_reason: null, arrived_at: null };
 
 // The copies' until its first good one; the files', until all of them are there.
 const toMove = (
@@ -77,6 +82,7 @@ const shownOne = (one: Shown, { app, environment, now }: DrivesAsked): BackupDri
     bytes: sumBy([...files], ({ sizeBytes }) => sizeBytes),
     problem: problemOf(one, lastAt),
     foldersToMove: toMove(one, { app, environment }),
+    filesBytes: one.filesBytes,
     filesPending: space.files_pending ?? 0,
     filesProblem: space.files_reason && reasonOf(space.files_reason),
   };
@@ -89,11 +95,16 @@ export const drivesShown = async (
   const missed = await missedCopies(db);
   const spaces = await db
     .selectFrom("backup_drive_space")
-    .select(["slot", "free_bytes", "files_pending", "files_reason"])
+    .select(["slot", "free_bytes", "files_pending", "files_reason", "arrived_at"])
     .execute();
   const rows = (await driveRows(db)).filter(
     ({ slot, cutAt }) => asked.slots.includes(slot) || cutAt !== null,
   );
+  const sent = await db
+    .selectFrom("backup_drive_file")
+    .select(["slot", "size_bytes"])
+    .where("drive_file_id", "is not", null)
+    .execute();
   return rows.map((row) =>
     shownOne(
       {
@@ -102,6 +113,10 @@ export const drivesShown = async (
         files: files.filter(({ slot }) => slot === row.slot),
         missed: missed.filter(({ slot }) => slot === row.slot),
         space: spaces.find(({ slot }) => slot === row.slot) ?? noSpace,
+        filesBytes: sumBy(
+          sent.filter(({ slot }) => slot === row.slot),
+          ({ size_bytes }) => size_bytes,
+        ),
       },
       asked,
     ),

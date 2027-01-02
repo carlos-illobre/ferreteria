@@ -67,11 +67,12 @@ const expected: ColumnKinds<BackupTables> = {
     seen_at: "text",
     files_pending: "integer null",
     files_reason: "text null",
+    arrived_at: "text null",
   },
   backup_drive_file: {
     slot: "integer",
     name: "text",
-    drive_file_id: "text",
+    drive_file_id: "text null",
     size_bytes: "integer",
     needed_from: "text",
     needed_until: "text",
