@@ -44,7 +44,7 @@ test.describe("layers", () => {
     await openReport(page, "Ver el teléfono del cliente");
     await page.getByRole("button", { name: "Editar", exact: true }).click();
     await page.getByLabel("Qué te gustaría").fill("Ver el teléfono del cliente en su cuenta corriente.");
-    await page.getByRole("button", { name: "Guardar" }).click();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
     for (const text of ["¿El fijo o el celular?", "El celular, para mandarle un mensaje."]) {
       await page.getByLabel("Escribí un comentario").fill(text);
       await page.getByRole("button", { name: "Comentar", exact: true }).click();
