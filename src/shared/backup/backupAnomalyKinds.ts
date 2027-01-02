@@ -44,6 +44,7 @@ export const badCopyReasons = [
   "testRowsChanged",
   "testNotUpToDate",
   "testFilesMissing",
+  "testBaseMissing",
 ] as const;
 
 export const backupAnomalyKinds = {

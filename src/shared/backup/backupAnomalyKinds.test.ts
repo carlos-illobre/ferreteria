@@ -64,6 +64,10 @@ describe("the anomalies of the copies", () => {
       "fileUnreadable",
       // Said in a test that went well.
       "testFilesUnchecked",
+      // Said in the full copy made instead (RF-CF-34).
+      "fullAgain",
+      // Its anomaly is the one of a copy that is missing.
+      "incrementalsLost",
       // In the record of the operations (RF-CF-33); its anomaly is «Error inesperado en el servidor».
       "recoverWentBack",
     ];

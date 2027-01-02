@@ -6,6 +6,7 @@ type Unknown =
   | "file_name"
   | "drive_file_id"
   | "size_bytes"
+  | "base_name"
   | "raw_bytes"
   | "sha256"
   | "raw_sha256"
@@ -20,6 +21,7 @@ export const emptyRun: { [C in Unknown]: Database["backup_run"][C] & null } = {
   file_name: null,
   drive_file_id: null,
   size_bytes: null,
+  base_name: null,
   raw_bytes: null,
   sha256: null,
   raw_sha256: null,

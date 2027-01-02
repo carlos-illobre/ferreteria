@@ -16,12 +16,16 @@ import { keptCopies } from "./keptCopies";
 import { lastGoodCopy, type GoodCopy } from "./lastGoodCopy";
 import { leftRuns } from "./leftRuns";
 import { openDrives, type ReadyDrive } from "./openDrives";
-import { packCopy, takeCopySnapshot, type PackedCopy } from "./prepareCopy";
+import { loseIncrementals } from "./loseIncrementals";
+import { packIncremental } from "./packIncremental";
+import { packCopy, takeCopySnapshot, type PackedCopy, type TakenSnapshot } from "./prepareCopy";
 import { readBackupSettings } from "./readBackupSettings";
 import { arrivedIn } from "./arrivedIn";
+import { baseFor, baseNamed, type Base, type BaseFound } from "./baseFor";
+import { keepBase } from "./keepBase";
 import { neededFiles, noteNeeded } from "./neededFiles";
 import { sendFiles } from "./sendFiles";
-import { completeLast, makeNew } from "./sendToDrives";
+import { completeLast, makeNew, type OpenedDrives } from "./sendToDrives";
 import { startBackupRun } from "./startBackupRun";
 import { tellMissed } from "./tellMissed";
 
@@ -39,6 +43,61 @@ const lackingOf = async (run: CopyRun, ready: readonly ReadyDrive[], last: GoodC
   return ready.filter((drive) => !kept.some(({ slot }) => slot === drive.slot));
 };
 
+// The copy of that snapshot: against that full one, if it serves, or a full one.
+const packed = async (snapshot: TakenSnapshot, base: Base | null): Promise<PackedCopy> =>
+  (base && (await packIncremental(snapshot, base))) ?? packCopy(snapshot);
+
+interface Made {
+  settings: BackupSettingValues;
+  opened: OpenedDrives;
+  snapshot: TakenSnapshot;
+  last: GoodCopy | null;
+  note: (at: string) => Promise<void>;
+}
+
+// found: what an incremental one would be made against. Without it, or with it gone, a full one; the incremental ones that
+// needed the one gone stop counting.
+const makeOne = async (run: FilingRun, made: Made, found?: BaseFound): Promise<"done"> => {
+  const { settings, opened, snapshot, last } = made;
+  await made.note(run.startedAt.toISOString());
+  const { base, lostIn, lostName } = found ?? (await baseFor(run, settings, opened.ready));
+  if (lostIn !== null && lostName) await loseIncrementals(run, { slot: lostIn, baseName: lostName });
+  const copy = await packed(snapshot, base);
+  const outcome = await makeNew(run, opened, { settings, last, copy, lostIn });
+  await keepBase(run, settings, copy);
+  return outcome;
+};
+
+// The Drives that lack the last one; the others are up to date.
+const lackingLast = async (run: FilingRun, { opened }: Made, last: GoodCopy): Promise<ReadyDrive[]> => {
+  const lacking = await lackingOf(run, opened.ready, last);
+  const upToDate = opened.ready.filter((drive) => !lacking.includes(drive));
+  await arrivedIn(run, upToDate);
+  return lacking;
+};
+
+const endUnchanged = async (run: FilingRun, { opened }: Made): Promise<"unchanged"> => {
+  await endRun(run, { status: "unchanged" });
+  await tellMissed(run, opened.missed);
+  return "unchanged";
+};
+
+// Nothing changed since the last one: only to the Drives that do not have it. An incremental one whose full one is no longer
+// right somewhere does not serve: a full one is made.
+const sendLast = async (run: FilingRun, made: Made, last: GoodCopy): Promise<"done" | "unchanged"> => {
+  const { settings, opened, snapshot } = made;
+  const found = await baseNamed(run, opened.ready, last.baseName);
+  if (found.lostName) return makeOne(run, made, found);
+  await made.note(last.startedAt);
+  const lacking = await lackingLast(run, made, last);
+  if (lacking.length === 0) return endUnchanged(run, made);
+  const copy = await packed(snapshot, found.base);
+  // Made otherwise (another version of the server) it would not be the same file: it is a new copy.
+  return copy.sha256 === last.sha256
+    ? completeLast(run, { ...opened, ready: lacking }, { settings, last, copy })
+    : makeOne(run, made);
+};
+
 const makeCopy = async (run: FilingRun, settings: BackupSettingValues): Promise<"done" | "unchanged"> => {
   const opened = await openDrives(run, settings);
   const last = await lastGoodCopy(run.db, run.startedAt);
@@ -48,26 +107,9 @@ const makeCopy = async (run: FilingRun, settings: BackupSettingValues): Promise<
   // Before the copy is kept: nothing it needs is taken out meanwhile.
   const note = (at: string): Promise<void> =>
     noteNeeded(run.db, { slots, names, at, filesDir: run.filesDir });
-  const makeOne = async (copy: PackedCopy): Promise<"done"> => {
-    await note(run.startedAt.toISOString());
-    return makeNew(run, opened, { settings, last, copy });
-  };
   run.filing.drives = opened.ready;
-  if (!snapshot.isUnchanged || !last) return makeOne(await packCopy(snapshot));
-  await note(last.startedAt);
-  const lacking = await lackingOf(run, opened.ready, last);
-  const upToDate = opened.ready.filter((drive) => !lacking.includes(drive));
-  await arrivedIn(run, upToDate);
-  if (lacking.length === 0) {
-    await endRun(run, { status: "unchanged" });
-    await tellMissed(run, opened.missed);
-    return "unchanged";
-  }
-  const copy = await packCopy(snapshot);
-  // Compressed otherwise (another version of the server) it would not be the same file: it is a new copy.
-  return copy.sha256 === last.sha256
-    ? completeLast(run, { ...opened, ready: lacking }, { settings, last, copy })
-    : makeOne(copy);
+  const made = { settings, opened, snapshot, last, note };
+  return snapshot.isUnchanged && last ? sendLast(run, made, last) : makeOne(run, made);
 };
 
 // ADR-0048 §7: the annual soon deleted is looked for on every scheduled copy that did not fail.

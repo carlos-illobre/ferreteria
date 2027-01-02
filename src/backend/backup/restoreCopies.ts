@@ -5,7 +5,7 @@ import { sizeText } from "@shared/backup/sizeText";
 import type { BackupCopyKind } from "@shared/backup/types";
 import type { CopyTarget } from "./copyTarget";
 import type { DriveFile } from "./drive/driveFile";
-import { copyNameOf } from "./driveCopies";
+import { copyNameOf, isIncremental, manifestNameOf, wholeNameOf } from "./copyNames";
 
 export interface RestoreCopy {
   name: string;
@@ -14,19 +14,26 @@ export interface RestoreCopy {
   places: { slot: number; copy: DriveFile; manifest: DriveFile }[];
 }
 
-export const manifestNameOf = (name: string): string => name.replace(/\.db\.gz$/, ".json");
-
 interface Folder {
   slot: number;
   files: readonly DriveFile[];
 }
 
+// An incremental one is offered only with its full one beside it, as it was copied (wholeCopy checks both again).
+const canBeWhole = ({ name, appProperties }: DriveFile, files: readonly DriveFile[]): boolean =>
+  !isIncremental(name) ||
+  files.some(
+    (full) =>
+      full.name === appProperties["base"] &&
+      (full.sha256Checksum ?? appProperties["baseSha256"]) === appProperties["baseSha256"],
+  );
+
 const inFolder = (target: CopyTarget, { slot, files }: Folder): RestoreCopy[] =>
   files.flatMap((copy) => {
-    const named = copyNameOf(target, copy.name);
+    const named = canBeWhole(copy, files) ? copyNameOf(target, copy.name) : null;
     const manifest = files.find(({ name }) => name === manifestNameOf(copy.name));
     return named && manifest
-      ? [{ name: copy.name, kind: named.kind, places: [{ slot, copy, manifest }] }]
+      ? [{ name: wholeNameOf(copy.name), kind: named.kind, places: [{ slot, copy, manifest }] }]
       : [];
   });
 
@@ -41,4 +48,8 @@ export const restoreCopies = (target: CopyTarget, folders: readonly Folder[]): R
 export const copyLines = (copies: readonly RestoreCopy[]): string[] =>
   copies.length === 0
     ? ["No hay copias en Google Drive todavía."]
-    : copies.map(({ name, places }) => `${name}  (${sizeText(Number(places[0]?.copy.size))})`);
+    : copies.map(({ name, places }) => {
+        const [first] = places;
+        const size = sizeText(Number(first?.copy.size));
+        return `${name}  (${size}${isIncremental(String(first?.copy.name)) ? ", incremental" : ""})`;
+      });

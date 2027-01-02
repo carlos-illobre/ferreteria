@@ -10,6 +10,7 @@ import { DrivesFailed, type MissedDrive } from "./openDrives";
 import { keepMissed, tellCut } from "./tellMissed";
 import { lastGoodCopy, type GoodCopy } from "./lastGoodCopy";
 import { readBackupSettings } from "./readBackupSettings";
+import type { PackedCopy } from "./prepareCopy";
 import { reportBackupProblem } from "./reportBackupProblem";
 import { stoppedAnomaly, type StopReason } from "./stoppedAnomaly";
 import { uncopiedAlert } from "./uncopiedAlert";
@@ -58,19 +59,29 @@ export const copyFailed = async (run: CopyRun, error: unknown): Promise<void> =>
 interface Compared {
   settings: BackupSettingValues;
   last: GoodCopy | null;
-  sizeBytes: number;
+  copy: PackedCopy;
 }
 
-export const alertSizeJump = async (run: CopyRun, { settings, last, sizeBytes }: Compared): Promise<void> => {
-  if (!last) return;
-  const percent = Math.min(
-    Math.round((Math.abs(sizeBytes - last.sizeBytes) / last.sizeBytes) * 100),
-    1_000_000,
-  );
+interface Sizes {
+  beforeBytes: number;
+  bytes: number;
+}
+
+// Two full ones, by what they take; with an incremental one between, by the database in each. null: not known.
+const sizesOf = (last: GoodCopy, copy: PackedCopy): Sizes | null => {
+  if (!last.baseName && !copy.base) return { beforeBytes: last.sizeBytes, bytes: copy.bytes.length };
+  return last.rawBytes === null ? null : { beforeBytes: last.rawBytes, bytes: copy.raw.bytes };
+};
+
+export const alertSizeJump = async (run: CopyRun, { settings, last, copy }: Compared): Promise<void> => {
+  const sizes = last && sizesOf(last, copy);
+  if (!sizes) return;
+  const { beforeBytes, bytes } = sizes;
+  const percent = Math.min(Math.round((Math.abs(bytes - beforeBytes) / beforeBytes) * 100), 1_000_000);
   if (percent <= settings.backupSizeJumpPercent) return;
-  const params = { percent, isSmaller: sizeBytes < last.sizeBytes };
+  const params = { percent, isSmaller: bytes < beforeBytes };
   const startedAt = run.startedAt.toISOString();
-  const data = { startedAt, beforeBytes: last.sizeBytes, bytes: sizeBytes, percent };
+  const data = { startedAt, beforeBytes, bytes, percent };
   await reportBackupProblem(run.db, {
     reason: "sizeJump",
     params,

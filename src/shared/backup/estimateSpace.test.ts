@@ -8,6 +8,7 @@ import { estimateSpace, type SpaceFacts } from "./estimateSpace";
 const MB = 1_000_000;
 const facts: SpaceFacts = {
   copyBytes: 10 * MB,
+  incrementalBytes: null,
   monthlyGrowthBytes: null,
   files: {
     photos: { count: 200, bytes: 30 * MB },
@@ -22,6 +23,7 @@ describe("estimateSpace", () => {
   it("RF-CF-32: with the initial settings, only the database: 35 copies, and one annual more in a year", () => {
     expect(estimateSpace(initials, facts)).toEqual({
       ...{ copies: 35, database: 350 * MB, files: [], today: 350 * MB, inAYear: 360 * MB },
+      isGuess: false,
     });
   });
 
@@ -50,6 +52,16 @@ describe("estimateSpace", () => {
     expect(estimateSpace(many, { ...facts, monthlyGrowthBytes: MB })?.inAYear).toBe(
       (22 + (22 * 12 - 66) + 12 * 10) * MB,
     );
+  });
+
+  it("RF-CF-34: with incremental ones, the frequent and the daily take less; the rest are full", () => {
+    // 8 and 7 kept, a full one a week: 1 full, one more that the oldest need, and 14 incremental; 20 more always full.
+    const on = { ...initials, backupIncremental: 1 };
+    const real = estimateSpace(on, { ...facts, incrementalBytes: 1 * MB });
+    expect(real).toMatchObject({ copies: 36, database: (2 + 1.4 + 20) * 10 * MB, isGuess: false });
+    expect(estimateSpace(on, facts)).toMatchObject({ database: (2 + 2.1 + 20) * 10 * MB, isGuess: true });
+    const daily = estimateSpace({ ...on, backupFullEveryDays: 1 }, { ...facts, incrementalBytes: 1 * MB });
+    expect(daily?.database).toBe((8 + 0.8 + 20) * 10 * MB);
   });
 
   it("RF-CF-32: without any copy there is nothing to estimate from", () => {

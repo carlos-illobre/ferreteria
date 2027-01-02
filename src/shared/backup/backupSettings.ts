@@ -1,6 +1,6 @@
 // The backup settings of Administración (RF-CF-04, RF-CF-09, RF-CF-10, RF-CF-13, RF-CF-18, ADR-0048 §8), stored in
 // param like every parameter (value_e4, ten-thousandths of the unit) and changed with backups.settings, confirming
-// first. The initial value depends on the environment; the minimum and maximum of the 14 numbers are security
+// first. The initial value depends on the environment; the minimum and maximum of the 15 numbers are security
 // floors and ceilings, read from securityLimits.ts. The switches are 1 (yes) or 0 (no).
 import { securityLimits } from "../security/securityLimits";
 import type { BackupEnvironment } from "./backupEnvironment";
@@ -38,6 +38,9 @@ export const backupSettings = {
   backupClosingCopy: yesNo,
   backupClosingMinutes: { unit: "minutes", initial: 15, ...limits.closingCopyMinutes },
   backupSkipUnchanged: yesNo,
+  // RF-CF-34: full every time (0), or a full one every so many days and incremental ones in between (1).
+  backupIncremental: noYes,
+  backupFullEveryDays: { unit: "days", initial: 7, ...limits.fullEveryDays },
   backupKeepFrequent: { unit: "copies", initial: byEnvironment(8, 0), ...limits.frequentKept },
   backupKeepDaily: { unit: "copies", initial: byEnvironment(7, 3), ...limits.dailyKept },
   backupKeepWeekly: { unit: "copies", initial: byEnvironment(4, 1), ...limits.weeklyKept },

@@ -11,12 +11,14 @@ export interface WalkGoogle {
 
 const withoutLast = async (response: Response): Promise<Response> => {
   const { files } = (await response.json()) as { files: { name: string }[] };
-  const last = files.findLastIndex(({ name }) => /\.(?:webp|db\.gz)$/.test(name));
+  const last = files.findLastIndex(({ name }) => /\.(?:webp|(?:db|inc)\.gz)$/.test(name));
   return Response.json({ files: files.filter((_, at) => at !== last) });
 };
 
 const isListOfFiles = async (url: string, response: Response): Promise<boolean> =>
-  url.includes("in+parents") && response.ok && /\.(?:webp|db\.gz)"/.test(await response.clone().text());
+  url.includes("in+parents") &&
+  response.ok &&
+  /\.(?:webp|(?:db|inc)\.gz)"/.test(await response.clone().text());
 
 export const walkGoogle = ({ context }: CopyBench): WalkGoogle => {
   const old = { isNext: false };
@@ -24,7 +26,7 @@ export const walkGoogle = ({ context }: CopyBench): WalkGoogle => {
   const { fetch } = context.google;
   const isRefused = (init: RequestInit | undefined): boolean => {
     const signed = new Headers(init?.headers).get("authorization");
-    const isCopy = String(init?.body).includes(".db.gz");
+    const isCopy = /\.(?:db|inc)\.gz/.test(String(init?.body));
     return isCopy && [...refusing].some(({ accessToken }) => signed === `Bearer ${accessToken}`);
   };
   context.google.fetch = async (input, init) => {

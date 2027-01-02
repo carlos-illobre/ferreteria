@@ -6,14 +6,16 @@
 import { readFile } from "node:fs/promises";
 import { basename } from "node:path";
 import { accessNowOf, type AccessNow } from "./accessNow";
-import { checkDownload } from "./checkCopy";
+import { checkDownload, type CopyCheckFailure } from "./checkCopy";
 import { DriveError } from "./drive/driveError";
-import { copyNameOf } from "./driveCopies";
+import { copyNameOf } from "./copyNames";
 import type { OpenedFolder } from "./driveFolders";
 import { keptCopies } from "./keptCopies";
-import { manifestNameOf } from "./restoreCopies";
+import { manifestNameOf } from "./copyNames";
+import { failureText } from "./restoreProblem";
 import type { RestoreSource } from "./restoreOrder";
 import { driveCopiesOf, type RestoreRun } from "./restoreRun";
+import { wholeCopy, workDirOf } from "./wholeCopy";
 
 export interface FetchedCopy {
   name: string;
@@ -50,11 +52,17 @@ const fromDrive = async (run: RestoreRun, name: string): Promise<FetchedCopy | s
   const found = copies.find((copy) => copy.name === name);
   if (!found) return `No está en Google Drive la copia ${name}: elegila de las que muestra «lista».`;
   const spoilt: FetchedCopy[] = [];
-  const take = async ({ drive }: OpenedFolder, place: (typeof found.places)[number]) => {
-    const { id } = place.copy;
-    const [bytes, manifest] = [await drive.download(id), await drive.download(place.manifest.id)];
-    const sha256 = await recordedIn(run, name, id);
-    const fetched = { name, bytes, manifest, driveFileId: id, sha256, accessNow: null };
+  let broken: CopyCheckFailure | null = null;
+  const take = async ({ drive, files }: OpenedFolder, place: (typeof found.places)[number]) => {
+    const { copy, manifest } = place;
+    const taking = { drive, files, copy, manifest, sha256: await recordedIn(run, copy.name, copy.id) };
+    const workDir = workDirOf(run.filesDir);
+    const whole = await wholeCopy({ ...taking, workDir, maxBytes: run.restoreBytes });
+    if (typeof whole === "string") {
+      broken ??= whole;
+      throw new DriveError("uploadChanged");
+    }
+    const fetched = { name, ...whole, driveFileId: copy.id, accessNow: null };
     if (!checkDownload({ ...fetched, target: run.target })) return fetched;
     spoilt.push(fetched);
     // Another Drive may have it well.
@@ -63,6 +71,7 @@ const fromDrive = async (run: RestoreRun, name: string): Promise<FetchedCopy | s
   return folders.fromAny(found.places, take).catch((error: unknown) => {
     const [first] = spoilt;
     if (first) return first;
+    if (broken) return failureText(name, broken, run.target);
     throw error;
   });
 };

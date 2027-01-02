@@ -5,11 +5,11 @@
 import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import { sureNow } from "@backend/app/sureNow";
 import type { CopyRun } from "./copyRun";
-import { copyNameOf } from "./driveCopies";
+import { copyNameOf, manifestNameOf } from "./copyNames";
 import type { DriveClient } from "./drive/driveClient";
 import type { DriveFile } from "./drive/driveFile";
 import { leavePlace } from "./copyPlaces";
-import { keptCopies } from "./keptCopies";
+import { keptCopies, type KeptFile } from "./keptCopies";
 import { surplusOf } from "./retention";
 
 const yearDays = 365;
@@ -22,6 +22,19 @@ interface Trimming {
   lastId: string;
 }
 
+// RF-CF-34: a full one stays while an incremental one that stays needs it, also one only the Drive's list knows.
+const neededFulls = (
+  surplus: readonly KeptFile[],
+  { copies, listed }: { copies: readonly KeptFile[]; listed: readonly DriveFile[] },
+): Set<string> => {
+  const going = new Set(surplus.map(({ fileName }) => fileName));
+  const known = copies.map(({ fileName, baseName }) => ({ name: fileName, base: baseName }));
+  const there = listed.map(({ name, appProperties }) => ({ name, base: appProperties["base"] ?? null }));
+  return new Set(
+    [...known, ...there].flatMap(({ name, base }) => (base !== null && !going.has(name) ? [base] : [])),
+  );
+};
+
 export const trimCopies = async (
   run: CopyRun,
   { slot, drive, listed, settings, lastId }: Trimming,
@@ -31,9 +44,11 @@ export const trimCopies = async (
   const now = clock.toISOString();
   const sure = (await sureNow(run.db, clock, yearDays))?.toISOString() ?? null;
   const surplus = surplusOf(copies, { settings, now, sure, lastId });
-  for (const copy of surplus.filter(({ fileName }) => copyNameOf(run.target, fileName))) {
+  const needed = neededFulls(surplus, { copies, listed });
+  const leaving = surplus.filter(({ fileName }) => copyNameOf(run.target, fileName) && !needed.has(fileName));
+  for (const copy of leaving) {
     await drive.trash(copy.driveFileId);
-    const json = listed.find(({ name }) => name === copy.fileName.replace(/\.db\.gz$/, ".json"));
+    const json = listed.find(({ name }) => name === manifestNameOf(copy.fileName));
     if (json) await drive.trash(json.id);
     await leavePlace(run.db, { runId: copy.id, slot }, { trashed_at: now });
   }

@@ -8,6 +8,8 @@ export type KeptFile = KeptCopy & {
   slot: number;
   fileName: string;
   driveFileId: string;
+  // The full one it needs, by its name; null: it is a full one.
+  baseName: string | null;
   sizeBytes: number;
   // Of its .db.gz, as this server sent it (or Drive's appProperties, when backup_run was rebuilt).
   sha256: string | null;
@@ -24,6 +26,7 @@ const goodCopies = (db: Kysely<Database>) =>
       "keep_count as keepCount",
       "keep_until as keepUntil",
       "file_name as fileName",
+      "base_name as baseName",
       "size_bytes as sizeBytes",
       "sha256",
       "deletion_notice_at as deletionNoticeAt",

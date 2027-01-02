@@ -22,7 +22,7 @@ const Row = ({ copy, recover }: { copy: RecoverCopy; recover: Recover }): JSX.El
       <b>{copy.when}</b>
       <span class={styles.detail}>
         {[
-          copy.kind && `Copia ${copyKindNames[copy.kind].one}`,
+          copy.kind && `Copia ${copyKindNames[copy.kind].one}${copy.isIncremental ? ", incremental" : ""}`,
           sizeText(copy.sizeBytes),
           copy.drives.map(driveName).join(" y "),
         ].join(" · ")}

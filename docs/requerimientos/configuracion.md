@@ -44,7 +44,7 @@
   | Usuarios autorizados | Administración | RF-US-01 |
   | Tope de gasto mensual en IA (inicial: USD 10) | Administración | RNF-23 |
   | Horario del local: días y horas de apertura y cierre (inicial lunes a viernes de 9 a 17); las copias lo siguen y la ventana de servicio es este horario con su margen | Administración | RNF-16, RF-CF-09 |
-  | Copias de seguridad: lo máximo que se puede perder, en cuánto hay que volver, qué se copia, copia de cierre y su margen, saltear sin cambios, copias que se guardan de cada tipo y años de las anuales y días de aviso antes de borrar una, frecuencia y hora de la prueba de restauración y umbrales de espacio y tamaño (valores y límites en ADR-0048 §8) | Copias de seguridad, con «Ajustes de las copias» | RF-CF-09, RF-CF-10, RF-CF-13, RF-CF-18, RF-CF-32 |
+  | Copias de seguridad: lo máximo que se puede perder, en cuánto hay que volver, qué se copia, copia de cierre y su margen, saltear sin cambios, completas o incrementales, copias que se guardan de cada tipo y años de las anuales y días de aviso antes de borrar una, frecuencia y hora de la prueba de restauración y umbrales de espacio y tamaño (valores y límites en ADR-0048 §8) | Copias de seguridad, con «Ajustes de las copias» | RF-CF-09, RF-CF-10, RF-CF-13, RF-CF-18, RF-CF-32, RF-CF-34 |
   | Diagramas de procesos: versiones anteriores que se guardan (valor y límites en RF-PN-13; los tamaños son de seguridad y no se editan, RF-CF-17) | Administración | RF-PN-13 |
 
 ## Copias de seguridad (ampliación, CU-20)
@@ -149,6 +149,13 @@ Diseño técnico:
   - **Después:** todos entran de nuevo y registran la huella; a quien se sacó después de la copia, sigue afuera; Google Drive y las claves siguen conectados; lo que un
     dispositivo cobró sin internet entra una sola vez. Lo borrado o cambiado después hay que revisarlo a mano.
   - Queda en Actividad quién lo hizo, y el aviso para quienes ven las copias. Una a la vez, y no mientras se hace una copia. En preproducción, no (RF-CF-24).
+- **RF-CF-34** `[SI]` **Copias completas o incrementales:** al principio, todas completas, lo recomendado; se puede cambiar en la pestaña cuando se quiera, con cada cuánto se hace
+  cada una y cuánto ocuparía cada forma, hoy y en un año.
+  - Una incremental lleva solo lo que cambió desde la última completa: ocupa menos, y para recuperarla hace falta también esa completa.
+  - `[OK]` Cada N días (inicial 7, entre 1 y 30) se hace una completa. Solo las frecuentes y las diarias son incrementales; las semanales, mensuales, anuales y hechas a mano, siempre completas.
+  - `[OK]` Cada incremental se arma de nuevo y se compara antes de darla por buena; si no da igual, se hace completa.
+  - `[OK]` Si su completa falta o cambió en un Google Drive, las que la necesitan dejan de contar ahí, se avisa y se hace una completa. La retención no borra una completa que una
+    incremental guardada necesita, y solo se ofrece recuperar lo que se puede recuperar. Cambiar de una forma a la otra no toca las copias que ya están.
 - **RF-CF-18** `[SI]` **Prueba automática de restauración:** cada N días (en Administración, como mucho cada 30),
   después del cierre, el sistema prueba dos copias: la última buena y la más vieja que se guarda (una sola vez si
   son la misma). A cada una la baja de Drive, comprueba su suma de control, que esté sana y que tenga las filas que

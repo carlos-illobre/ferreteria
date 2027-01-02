@@ -5,7 +5,7 @@
 import type { Kysely } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { CopyTarget } from "./copyTarget";
-import { copyNameOf } from "./driveCopies";
+import { copyNameOf } from "./copyNames";
 import type { DriveClient } from "./drive/driveClient";
 import { fileRows } from "./driveFiles";
 import { keptCopies } from "./keptCopies";

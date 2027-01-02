@@ -21,6 +21,8 @@ export interface Backup {
   invalid: ReadonlySignal<BackupSettingShown[]>;
   // RF-CF-32: what the copies would take with what is typed (the value in use where it is not valid); null: nothing to go by.
   estimate: ReadonlySignal<SpaceEstimate | null>;
+  // RF-CF-34: the same with only full copies and with incremental ones, to choose between them.
+  byMode: ReadonlySignal<{ full: SpaceEstimate; incremental: SpaceEstimate } | null>;
 }
 
 export const textsOf = (settings: BackupSettingShown[]): Partial<Record<BackupSettingId, string>> =>
@@ -49,6 +51,12 @@ const estimateOf = (
   return space && estimateSpace(Object.fromEntries(chosen) as BackupSettingValues, space);
 };
 
+const byModeOf = (data: BackupData, typed: Backup["typed"]["value"]): Backup["byMode"]["value"] => {
+  const full = estimateOf(data, { ...typed, backupIncremental: "0" });
+  const incremental = estimateOf(data, { ...typed, backupIncremental: "1" });
+  return full && incremental && { full, incremental };
+};
+
 export const createBackup = (data: BackupData, driveReturn: DriveConnectResult | null): Backup => {
   const shown = signal(data);
   const typed = signal(textsOf(data.settings));
@@ -63,6 +71,7 @@ export const createBackup = (data: BackupData, driveReturn: DriveConnectResult |
     driveReturn,
     changed: computed(() => settings().filter((one) => isChanged(one, typed.value[one.id]))),
     estimate: computed(() => estimateOf(shown.value, typed.value)),
+    byMode: computed(() => byModeOf(shown.value, typed.value)),
     invalid: computed(() => settings().filter((one) => typedValue(one, typed.value[one.id]) === null)),
   };
 };

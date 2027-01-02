@@ -13,7 +13,7 @@ it.each(Array.from({ length: 9 }, (_, at) => at + 1))(
     for (let step = 0; step < 60; step += 1)
       expect({ done: walk.done, lost: await walkOn(walk) }).toEqual({ done: walk.done, lost: [] });
     expect(await refusedWalk(walk)).toEqual([]);
-    expect(await settleWalk(walk)).toEqual([0, 0]);
+    expect(await settleWalk(walk)).toEqual([0, 0, 0]);
   },
   60_000,
 );

@@ -2,12 +2,17 @@
 import { describe, expect, it } from "vitest";
 import { fileKindSettings } from "@shared/backup/backupFileKinds";
 import { backupSettingNames } from "@shared/backup/backupSettingNames";
-import { backupSettingGroups, mainSettings } from "./backupSettingLooks";
+import { backupSettingGroups, copyModeSettings, mainSettings } from "./backupSettingLooks";
 
 describe("backupSettingGroups", () => {
   it("RF-CF-04: every setting with a name is in one place, once", () => {
     const files = Object.values(fileKindSettings);
-    const shown = [...mainSettings, ...files, ...backupSettingGroups.flatMap(({ ids }) => ids)];
+    const shown = [
+      ...mainSettings,
+      ...copyModeSettings,
+      ...files,
+      ...backupSettingGroups.flatMap(({ ids }) => ids),
+    ];
     expect(shown).toHaveLength(new Set(shown).size);
     expect(new Set(shown)).toEqual(new Set(Object.keys(backupSettingNames)));
   });

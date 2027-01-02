@@ -779,7 +779,7 @@ cuenta del responsable y conectar Drive; la aplicación vuelve a ver su carpeta)
 comprobaciones en una carpeta aparte, sin tocar la base en uso, y dice cuánto tardó.
 
 **Una copia bajada a mano** (por ejemplo, de `resguardo-produccion/`): bajar de Drive los **dos** archivos de la copia
-(`.db.gz` y `.json`), pasarlos al servidor con `scp` a una carpeta tuya (no de `/home/ferrebress`; los archivos
+(`.db.gz` y `.json`; una `.inc.gz` es incremental y sola no sirve: traerla con `bajar`, que la arma entera), pasarlos al servidor con `scp` a una carpeta tuya (no de `/home/ferrebress`; los archivos
 mismos, no enlaces) y:
 
 ```sh

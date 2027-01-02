@@ -55,7 +55,9 @@ interface Sending {
 const manifestOf = (run: CopyRun, { settings, as, folder, copy }: Sending): Buffer =>
   Buffer.from(
     JSON.stringify({
-      format: 1,
+      // 2: an incremental one, which a version of before cannot read (§18).
+      format: copy.base ? 2 : 1,
+      ...(copy.base && { base: copy.base }),
       app: run.target.app,
       environment: run.target.environment,
       installId: folder.installId,
@@ -76,17 +78,19 @@ const manifestOf = (run: CopyRun, { settings, as, folder, copy }: Sending): Buff
 export const sendCopy = async (run: CopyRun, sending: Sending): Promise<{ name: string; id: string }> => {
   const { as, drive, folder, copy } = sending;
   const name = copyBaseName(run.target, { kind: as.kind, at: as.startedAt });
+  const fileName = `${name}.${copy.base ? "inc" : "db"}.gz`;
   const { folderId } = folder;
   const { keepCount, keepUntil } = sending.keep;
   const appProperties = {
     sha256: copy.sha256,
     rawSha256: copy.raw.sha256,
+    ...(copy.base && { base: copy.base.name, baseSha256: copy.base.sha256 }),
     ...(keepCount === null ? {} : { keepCount: String(keepCount) }),
     ...(keepUntil === null ? {} : { keepUntil }),
   };
   const sent = await drive.upload({
     folderId,
-    name: `${name}.db.gz`,
+    name: fileName,
     mimeType: "application/gzip",
     bytes: copy.bytes,
     appProperties,
@@ -98,5 +102,5 @@ export const sendCopy = async (run: CopyRun, sending: Sending): Promise<{ name: 
       await drive.trash(sent.id);
       throw error;
     });
-  return { name: `${name}.db.gz`, id: sent.id };
+  return { name: fileName, id: sent.id };
 };

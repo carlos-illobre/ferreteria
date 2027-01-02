@@ -50,7 +50,7 @@ describe("the state of the copies", () => {
       toSafekeep: null,
       lastCopy: { copyKind: "diaria", status: "done", when: "Ayer, 17:15", sizeBytes: 1_000_000 },
     });
-    expect(data.settings).toHaveLength(20);
+    expect(data.settings).toHaveLength(22);
     expect(data.settings).toContainEqual({
       id: "backupEveryHours",
       unit: "hours",

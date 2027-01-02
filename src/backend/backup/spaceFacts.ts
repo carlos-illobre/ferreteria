@@ -2,25 +2,56 @@
 // and what the files of each kind take on the server.
 import type { Kysely } from "kysely";
 import { backupFileKinds, type BackupFileKind } from "@shared/backup/backupFileKinds";
+import { sumBy } from "@shared/arrays/sumBy";
 import type { SpaceFacts } from "@shared/backup/estimateSpace";
 import type { Database } from "@backend/db/schema";
 import { filesNamed, fileSize } from "./copyFiles";
-import { lastGoodCopy } from "./lastGoodCopy";
+import { latestDate } from "./latestDate";
 
 const dayMs = 86_400_000;
 const monthDays = 30;
 // With fewer days between the first and the last copy, what they grew says nothing of a year.
 const leastDays = 14;
 
-const growthOf = async (
-  db: Kysely<Database>,
-  last: { startedAt: string; sizeBytes: number },
-): Promise<number | null> => {
+interface FullCopy {
+  startedAt: string;
+  sizeBytes: number;
+}
+
+const lastFull = (db: Kysely<Database>, now: Date): Promise<FullCopy | undefined> =>
+  db
+    .selectFrom("backup_run")
+    .select(["started_at as startedAt", "size_bytes as sizeBytes"])
+    .where("operation", "=", "copy")
+    .where("status", "=", "done")
+    .where("base_name", "is", null)
+    .where("started_at", "<=", latestDate(now))
+    .orderBy("started_at", "desc")
+    .$narrowType<FullCopy>()
+    .executeTakeFirst();
+
+// RF-CF-34: of the last ones: each takes what changed since its full one.
+const incrementalSize = async (db: Kysely<Database>): Promise<number | null> => {
+  const sizes = await db
+    .selectFrom("backup_run")
+    .select("size_bytes as bytes")
+    .where("operation", "=", "copy")
+    .where("status", "=", "done")
+    .where("base_name", "is not", null)
+    .orderBy("started_at", "desc")
+    .limit(10)
+    .$narrowType<{ bytes: number }>()
+    .execute();
+  return sizes.length === 0 ? null : Math.round(sumBy(sizes, ({ bytes }) => bytes) / sizes.length);
+};
+
+const growthOf = async (db: Kysely<Database>, last: FullCopy): Promise<number | null> => {
   const first = await db
     .selectFrom("backup_run")
     .select(["started_at as startedAt", "size_bytes as sizeBytes"])
     .where("operation", "=", "copy")
     .where("status", "=", "done")
+    .where("base_name", "is", null)
     .orderBy("started_at")
     .$narrowType<{ sizeBytes: number }>()
     .executeTakeFirstOrThrow();
@@ -44,12 +75,13 @@ export const spaceFacts = async (
   db: Kysely<Database>,
   { filesDir, now }: { filesDir: string; now: Date },
 ): Promise<SpaceFacts> => {
-  const last = await lastGoodCopy(db, now);
+  const last = await lastFull(db, now);
   const files = {} as SpaceFacts["files"];
   for (const kind of backupFileKinds) files[kind] = await sizesOf(db, filesDir, kind);
   return {
     copyBytes: last?.sizeBytes ?? null,
-    monthlyGrowthBytes: last && (await growthOf(db, last)),
+    incrementalBytes: await incrementalSize(db),
+    monthlyGrowthBytes: last ? await growthOf(db, last) : null,
     files,
   };
 };

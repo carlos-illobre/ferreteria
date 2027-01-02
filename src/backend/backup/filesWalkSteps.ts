@@ -2,15 +2,13 @@
 // seed: copies, photos put and taken, a Drive that is full, slow or does not answer, restores, a Drive connected late.
 import { readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import type { Kysely } from "kysely";
 import { vi } from "vitest";
-import type { Database } from "@backend/db/schema";
 import { securityLimits } from "@shared/security/securityLimits";
 import { copyWithFiles, filesWorld, photo } from "./copyFilesFixtures";
 import type { FakeDrive } from "./drive/driveFixtures";
 import type { TwoDrives } from "./severalDrivesFixtures";
+import { chooseIncremental } from "./incrementalFixtures";
 import { walkGoogle, type WalkGoogle } from "./filesWalkGoogle";
-import { tableKinds } from "./tableKinds";
 
 // mulberry32: a sequence for each seed.
 export const randomOf = (seed: number): ((below: number) => number) => {
@@ -26,17 +24,17 @@ export const randomOf = (seed: number): ((below: number) => number) => {
 export interface Walk extends TwoDrives, WalkGoogle {
   minute: number;
   forgets: boolean;
+  // Somebody touches the copies by hand.
+  isTouched: boolean;
+  // Google almost never fails.
+  isCalm: boolean;
+  // This step made a good copy.
+  hasNew: boolean;
   random: (below: number) => number;
   done: string[];
   // The files have no time to go.
   isSlow: boolean;
 }
-
-const emptyTechnical = async (db: Kysely<Database>): Promise<void> => {
-  const kept = ["session", "passkey", "server_run", "database_id", "sure_clock"];
-  for (const [table, kind] of Object.entries(tableKinds))
-    if (kind === "technical" && !kept.includes(table)) await db.deleteFrom(table as "backup_run").execute();
-};
 
 export const copyOf =
   (request: "manual" | "frequent") =>
@@ -45,14 +43,16 @@ export const copyOf =
     const at = new Date(Date.parse("2026-12-16T12:00:30.000Z") + walk.minute * 60_000).toISOString();
     const time = vi.spyOn(securityLimits, "backupFilesMinutes", "get");
     time.mockReturnValue((walk.isSlow ? -1 : 30) as never);
-    return copyWithFiles(walk, at, request).finally(() => time.mockRestore());
+    const outcome = await copyWithFiles(walk, at, request).finally(() => time.mockRestore());
+    walk.hasNew = outcome === "done";
+    return outcome;
   };
 
 // One never seen, or one of before.
-const newPhoto = (walk: Walk): Promise<void> =>
+export const newPhoto = (walk: Walk): Promise<void> =>
   photo(walk, walk.random(4) === 0 ? "foto uno" : `foto ${walk.done.length}`);
 
-const anyDrive = (walk: Walk): FakeDrive => (walk.random(2) === 0 ? walk.drive : walk.second);
+export const anyDrive = (walk: Walk): FakeDrive => (walk.random(2) === 0 ? walk.drive : walk.second);
 
 export const well = (walk: Walk): void => {
   walk.drive.full = walk.second.full = false;
@@ -61,7 +61,9 @@ export const well = (walk: Walk): void => {
 };
 
 // What it takes to see them all: the ones with a copy, more often.
-export const steps: Record<string, (walk: Walk) => Promise<unknown>> = {
+export type Steps = Record<string, (walk: Walk) => Promise<unknown>>;
+
+export const steps: Steps = {
   copy: copyOf("frequent"),
   "copy again": copyOf("frequent"),
   "and again": copyOf("frequent"),
@@ -69,6 +71,10 @@ export const steps: Record<string, (walk: Walk) => Promise<unknown>> = {
   "another photo": (walk) => newPhoto(walk),
   "one more photo": (walk) => newPhoto(walk),
   "no photo": (walk) => photo(walk, null),
+};
+
+// What fails at Google: with these, few copies get to both, and fewer are incremental.
+export const troubleSteps: Steps = {
   // Of two, one, both or none.
   "a full Drive": async (walk) => void (anyDrive(walk).full = true),
   "refuses the copies": async (walk) => void walk.refusing.add(anyDrive(walk)),
@@ -82,28 +88,8 @@ export const steps: Record<string, (walk: Walk) => Promise<unknown>> = {
   // The next list does not show yet the last file that got there.
   "an old list": async (walk) => void (walk.old.isNext = true),
   "gone from the server": async ({ context }) => {
-    const [name] = readdirSync(context.filesDir).filter((file) => file.endsWith(".webp"));
-    if (name) rmSync(join(context.filesDir, name));
-  },
-};
-
-// What makes the server forget what it noted: with these, little may go to the trash.
-export const forgettingSteps: typeof steps = {
-  // The database of some other day, and nothing the server knew by itself.
-  "a restore": async (walk) => {
-    await (walk.random(3) === 0 ? photo(walk, null) : newPhoto(walk));
-    await emptyTechnical(walk.db);
-  },
-  "what it knew, lost": (walk) => emptyTechnical(walk.db),
-  // The second one's rows start again, as with an account that comes back.
-  "connected late": async (walk) => {
-    for (const table of [
-      "backup_drive_copy",
-      "backup_drive_file",
-      "backup_drive_noted",
-      "backup_drive_space",
-    ] as const)
-      await walk.db.deleteFrom(table).where("slot", "=", 2).execute();
+    const images = readdirSync(context.filesDir).filter((file) => file.endsWith(".webp"));
+    for (const name of images.slice(0, 1)) rmSync(join(context.filesDir, name));
   },
 };
 
@@ -116,8 +102,18 @@ export const startWalk = async (seed: number): Promise<Walk> => {
       .insertInto("param")
       .values({ id: id as "backupKeepFrequent", value_e4: kept * 10_000, updated_at })
       .execute();
-  const start = { forgets: seed % 3 === 0, minute: 0, random: randomOf(seed), done: [], isSlow: false };
+  const start = {
+    forgets: seed % 3 === 0,
+    isTouched: seed % 4 === 1,
+    isCalm: seed % 2 === 1,
+    minute: 0,
+    random: randomOf(seed),
+    done: [],
+    isSlow: false,
+    hasNew: false,
+  };
   const walk = { ...bench, ...walkGoogle(bench), ...start };
+  if (walk.isCalm) await chooseIncremental(walk, 1);
   await copyOf("frequent")(walk);
   return walk;
 };

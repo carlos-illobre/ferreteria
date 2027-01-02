@@ -51,7 +51,14 @@ it("RF-CF-33: it lists, prepares, asks for the word and ends the process", async
   serverRestart.use({ close: () => app.db.destroy(), exit });
   expect((await ask(app, "/copies"))[1]).toEqual([]);
   expect((await ask<RecoverData>(app, ""))[1].befores).toEqual([
-    { id, when: "Jueves, 12:00", kind: null, drives: [], sizeBytes: expect.any(Number) },
+    {
+      id,
+      when: "Jueves, 12:00",
+      kind: null,
+      isIncremental: false,
+      drives: [],
+      sizeBytes: expect.any(Number),
+    },
   ]);
   expect((await ask<RecoverState>(app, "/prepare", { id }))[1].stage).toBe("preparing");
   await vi.waitFor(async () => expect((await ask<RecoverState>(app, ""))[1].stage).toBe("ready"));

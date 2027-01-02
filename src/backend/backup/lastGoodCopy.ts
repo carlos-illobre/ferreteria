@@ -14,6 +14,9 @@ export interface GoodCopy {
   rawSha256: string;
   sha256: string | null;
   sizeBytes: number;
+  // The full copy it needs; null: it is a full one (RF-CF-34).
+  baseName: string | null;
+  rawBytes: number | null;
   finishedAt: string;
   keepCount: number | null;
   keepUntil: string | null;
@@ -29,6 +32,8 @@ export const lastGoodCopy = async (db: Kysely<Database>, now: Date): Promise<Goo
       "raw_sha256 as rawSha256",
       "sha256",
       "size_bytes as sizeBytes",
+      "base_name as baseName",
+      "raw_bytes as rawBytes",
       "finished_at as finishedAt",
       "keep_count as keepCount",
       "keep_until as keepUntil",

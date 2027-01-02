@@ -2,34 +2,16 @@
 // After a restore backup_run comes empty (the snapshot does not carry it): first it is made again from the folder's
 // list, by the names and appProperties of this app's and environment's copies. Then a kept copy that Drive no longer
 // has, and that the app did not take out, is told once through reportBackupProblem and no longer counts as kept.
-import type { BackupCopyKind } from "@shared/backup/types";
 import type { Kysely } from "kysely";
 import { newId } from "@backend/app/newId";
 import type { Database } from "@backend/db/schema";
+import { copyNameOf, type NamedCopy } from "./copyNames";
 import { leavePlace, placeCopy } from "./copyPlaces";
-import type { CopyTarget } from "./copyTarget";
 import type { CopyRun } from "./copyRun";
 import type { DriveClient } from "./drive/driveClient";
 import type { DriveFile } from "./drive/driveFile";
 import { keptCopies, type KeptFile } from "./keptCopies";
 import { reportBackupProblem } from "./reportBackupProblem";
-
-const kinds = "frecuente|diaria|semanal|mensual|anual|manual";
-
-interface NamedCopy {
-  startedAt: string;
-  kind: BackupCopyKind;
-}
-
-// <app>-<ambiente>-<AAAA-MM-DD>T<HHMM>Z-<tipo>.db.gz of this target only (§2, capa 4).
-export const copyNameOf = (target: CopyTarget, name: string): NamedCopy | null => {
-  const prefix = `${target.app}-${target.environment}-`;
-  const rest = name.startsWith(prefix) ? name.slice(prefix.length) : "";
-  const found = new RegExp(`^(\\d{4}-\\d{2}-\\d{2})T(\\d{2})(\\d{2})Z-(${kinds})\\.db\\.gz$`).exec(rest);
-  if (!found) return null;
-  const [, day, hour, minute, kind] = found as unknown as [string, string, string, string, BackupCopyKind];
-  return { startedAt: `${day}T${hour}:${minute}:00.000Z`, kind };
-};
 
 const countOf = (text: string | undefined): number | null =>
   text !== undefined && /^\d{1,6}$/.test(text) ? Number(text) : null;
@@ -47,6 +29,7 @@ const rebuiltRow = (file: DriveFile, copy: NamedCopy) => ({
   finished_at: copy.startedAt,
   file_name: file.name,
   drive_file_id: null,
+  base_name: file.appProperties["base"] ?? null,
   size_bytes: file.size,
   raw_bytes: null,
   sha256: file.appProperties["sha256"] ?? null,

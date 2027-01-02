@@ -54,6 +54,21 @@ export const backupReasons = {
     v.object({ copy: copy.entries.copy, count }),
     ({ copy, count }) => `${copy} necesita ${count} archivos que no están en Google Drive.`,
   ),
+  // RF-CF-34: an incremental one without the full one it needs.
+  testBaseMissing: reason(
+    copy,
+    ({ copy }) => `${copy} es incremental y su copia completa ya no está en Google Drive como se copió.`,
+  ),
+  incrementalsLost: reason(
+    v.object({ count, drive }),
+    ({ count, drive = 1 }) =>
+      `${count} copias incrementales de ${driveName(drive)} ya no sirven: su copia completa falta o cambió.`,
+  ),
+  // Of a copy that went well: why it is a full one.
+  fullAgain: reason(
+    v.object({ drive }),
+    ({ drive = 1 }) => `Se hizo completa: la anterior completa falta o cambió en ${driveName(drive)}.`,
+  ),
   // Of a test that went well: it says what it did not look at.
   testFilesUnchecked: fixed("No se miraron los archivos de las copias: todavía faltan subir algunos."),
   // Anything else that stopped a restore test halfway (the server logs the detail).

@@ -34,6 +34,17 @@ const texts: [BackupReason, object, string][] = [
     "La copia anual de 2027 necesita 3 archivos que no están en Google Drive.",
   ],
   ["testFilesUnchecked", {}, "No se miraron los archivos de las copias: todavía faltan subir algunos."],
+  [
+    "testBaseMissing",
+    copy,
+    "La copia anual de 2027 es incremental y su copia completa ya no está en Google Drive como se copió.",
+  ],
+  [
+    "incrementalsLost",
+    { count: 3, drive: 2 },
+    "3 copias incrementales de Google Drive 2 ya no sirven: su copia completa falta o cambió.",
+  ],
+  ["fullAgain", {}, "Se hizo completa: la anterior completa falta o cambió en Google Drive."],
   ["testFailed", {}, "La prueba de restauración no se pudo terminar."],
   ["testSlow", { minutes: 45 }, "La prueba de restauración tardó 45 minutos."],
   ["uncopiedChanges", { hours: 6 }, "Hay cambios sin copiar desde hace 6 horas."],

@@ -6,7 +6,7 @@ responsable, probadas solas, que se configuran y se miran desde Administración.
 **Actores:** quien tiene los permisos de las copias (`backups.*`, de fábrica solo el SuperAdministrador); el
 sistema, en el horario del local y al cierre; el responsable, por SSH, para restaurar.
 **Requisitos:** RF-CF-05, RF-CF-06, RF-CF-07, RF-CF-08, RF-CF-09, RF-CF-10, RF-CF-11, RF-CF-12, RF-CF-13, RF-CF-14,
-RF-CF-15, RF-CF-18, RF-CF-20, RF-CF-30, RF-CF-31, RF-CF-32, RF-CF-33; los ajustes en RF-CF-04; diseño en
+RF-CF-15, RF-CF-18, RF-CF-20, RF-CF-30, RF-CF-31, RF-CF-32, RF-CF-33, RF-CF-34; los ajustes en RF-CF-04; diseño en
 [ADR-0048](../adr/0048-copias-de-seguridad-en-google-drive.md).
 **Dependencias:** CU-19 (dura: permiso exclusivo y confirmación, RF-US-29); CU-02 (blanda: parámetros).
 
@@ -67,6 +67,8 @@ De arriba abajo: lo que pide algo ahora, el estado con «Hacer una copia ahora»
    de restauración y los umbrales de lugar y de tamaño. Cada valor tiene su mínimo, su máximo y su inicial («Entre 1
    y 8 · Inicial 2»); lo cambiado se resalta y ofrece «Volver a» su valor inicial, y uno fuera de sus límites dice
    «Tiene que estar entre 1 y 8» y no deja guardar. Guarda y confirma que es él. El horario del local se cambia en Parámetros.
+   - **Cómo se copia la base** (RF-CF-34): «Completa», la recomendada, o «Incremental», cada una con cada cuánto se hace, qué pide para recuperar y cuánto ocuparía hoy y en un año;
+     abajo, cuánto se ahorra. Con «Incremental» elige además cada cuántos días va una completa.
 2. «Listo: se guardó el cambio.» La próxima copia se muestra con la hora nueva. Bajar cuántas se guardan rige para
    las copias nuevas: las que ya están siguen el tiempo que tenían. Todos los que tienen el permiso ven el aviso (con
    quién lo hizo, el valor anterior y el nuevo) y el cambio queda en la auditoría
@@ -110,6 +112,8 @@ pregunta y pide la huella: libera ese lugar, y a esa ya no se puede volver. Las 
    conserva toda la historia: con la anual se pierde solo la foto de ese día.
 7. Si algo falla, no borra nada, lo registra y abre una anomalía. También abre una si su tamaño salta (sobre todo
    si achica), si falta en Drive una copia que el sistema no sacó o si hay cambios sin copiar hace más que el umbral.
+- Con las incrementales elegidas, una frecuente o una diaria lleva solo lo que cambió desde la última completa. Si esa falta o cambió en algún Google Drive, va una completa y lo dice:
+  «Se hizo completa: la anterior completa falta o cambió en Google Drive 2.»
 - Si el servidor estaba caído a la hora, la hace al volver.
 
 ## Flujo — la prueba de restauración (el sistema)

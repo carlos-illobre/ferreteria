@@ -196,6 +196,8 @@ export const securityLimits = {
     restoreTestMinutes: { min: 15, max: 600 },
     // Minutes to be working again (RTO): the restore test warns past them.
     restoreTestWarnMinutes: { min: 5, max: 240 },
+    // Days between two full copies with the incremental ones on: with the full one lost, as many are lost.
+    fullEveryDays: { min: 1, max: 30 },
     // Free space on the server needed to build a copy, in %.
     freeSpacePct: { min: 5, max: 50 },
     // Change of a copy's size that warns, in %.

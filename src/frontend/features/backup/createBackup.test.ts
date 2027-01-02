@@ -49,6 +49,16 @@ describe("createBackup", () => {
     expect(createBackup(backupMockData.unconfigured(), null).estimate.value).toBeNull();
   });
 
+  it("RF-CF-34: both ways are estimated with what is typed, whatever is chosen", () => {
+    const store = createBackup(backupMockData.default(), null);
+    const { full, incremental } = store.byMode.value ?? {};
+    expect(store.estimate.value).toEqual(full);
+    expect(incremental?.today).toBeLessThan(Number(full?.today));
+    store.typed.value = { ...store.typed.value, backupIncremental: "1" };
+    expect(store.estimate.value).toEqual(incremental);
+    expect(createBackup(backupMockData.unconfigured(), null).byMode.value).toBeNull();
+  });
+
   it("ADR-0048 §3: what Google's consent ended in stays with the store", () => {
     expect(createBackup(backupMockData.new(), "connected").driveReturn).toBe("connected");
   });

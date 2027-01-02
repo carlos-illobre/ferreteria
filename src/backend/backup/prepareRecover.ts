@@ -15,7 +15,7 @@ import { databaseStorage, openDatabase } from "@backend/db/dialect";
 import { filesNamed, fileSize } from "./copyFiles";
 import { DriveError } from "./drive/driveError";
 import { drivesLeft } from "./drivesLeft";
-import { copyNameOf } from "./driveCopies";
+import { copyNameOf } from "./copyNames";
 import { prepareBefore } from "./prepareBefore";
 import { prepareRestore } from "./prepareRestore";
 import { beforeAt, beforeName } from "./befores";

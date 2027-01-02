@@ -63,6 +63,14 @@ test.describe("settings", () => {
     await shot(page, "backup-space");
   });
 
+  // RF-CF-34.
+  test("incremental copies", async ({ page }) => {
+    await openBackup(page);
+    await page.getByRole("radio", { name: /Incremental/ }).click();
+    await page.getByLabel("Cada cuántos días se hace una copia completa").scrollIntoViewIfNeeded();
+    await shot(page, "backup-incremental");
+  });
+
   test("out of range", async ({ page }) => {
     await openBackup(page);
     await rpo(page).fill("12");

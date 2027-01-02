@@ -11,6 +11,8 @@ const table: [BackupSettingId, number, number, number, number][] = [
   ["backupClosingCopy", 1, 1, 0, 1],
   ["backupClosingMinutes", 15, 15, 0, 120],
   ["backupSkipUnchanged", 1, 1, 0, 1],
+  ["backupIncremental", 0, 0, 0, 1],
+  ["backupFullEveryDays", 7, 7, 1, 30],
   ["backupKeepFrequent", 8, 0, 0, 48],
   ["backupKeepDaily", 7, 3, 1, 60],
   ["backupKeepWeekly", 4, 1, 0, 52],
@@ -50,11 +52,12 @@ describe("backup settings", () => {
     expect(isBackupSettingInRange("backupAnnualYears", 31, "pruebas")).toBe(false);
   });
 
-  it("RF-CF-17: every floor and ceiling of the 15 numbers is the one of securityLimits.ts", () => {
+  it("RF-CF-17: every floor and ceiling of the numbers is the one of securityLimits.ts", () => {
     const limits = securityLimits.backupSettings;
     const pairs: [BackupSettingId, { min: unknown; max: number }][] = [
       ["backupEveryHours", limits.everyHours],
       ["backupClosingMinutes", limits.closingCopyMinutes],
+      ["backupFullEveryDays", limits.fullEveryDays],
       ["backupKeepFrequent", limits.frequentKept],
       ["backupKeepDaily", limits.dailyKept],
       ["backupKeepWeekly", limits.weeklyKept],

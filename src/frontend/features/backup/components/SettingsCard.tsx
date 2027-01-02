@@ -1,4 +1,4 @@
-// RF-CF-32 RF-CF-04 RF-CF-09 ADR-0048 §8 §17: what is chosen and what it costs: on the left (on top, on the phone) how much may be
+// RF-CF-32 RF-CF-34 RF-CF-04 RF-CF-09 ADR-0048 §8 §17: what is chosen and what it costs: on the left (on top, on the phone) how much may be
 // lost, how soon it has to work again and what goes in the copies; on the right what that would take in Google Drive, as
 // it is typed. The settings used now and then, folded; the foot saves all of them, confirming who acts first.
 import type { JSX } from "preact";
@@ -11,6 +11,7 @@ import { fileKindLooks, mainSettings } from "../backupSettingLooks";
 import { durationText } from "../backupTexts";
 import { useBackup } from "../useBackup";
 import { BackupSettingField } from "./BackupSettingField";
+import { CopyMode } from "./CopyMode";
 import { MoreSettings, SettingsFoot } from "./BackupSettings";
 import { SpaceNeeded } from "./SpaceNeeded";
 import styles from "./SettingsCard.module.css";
@@ -76,6 +77,7 @@ export const SettingsCard = (): JSX.Element => (
           ))}
         </div>
         <LastTest />
+        <CopyMode />
         <div class={styles.kinds}>
           <Base />
           {backupFileKinds.map((kind) => (

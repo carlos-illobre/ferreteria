@@ -16,6 +16,7 @@ const expected: ColumnKinds<BackupTables> = {
     drive_file_id: "text null",
     size_bytes: "integer null",
     raw_bytes: "integer null",
+    base_name: "text null",
     sha256: "text null",
     raw_sha256: "text null",
     reason: "text null",

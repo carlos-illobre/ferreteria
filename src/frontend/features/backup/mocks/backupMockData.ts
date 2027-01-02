@@ -103,6 +103,7 @@ const kept = [
 // RF-CF-32: what the estimate comes from.
 const space: SpaceFacts = {
   copyBytes: 12.9 * MB,
+  incrementalBytes: null,
   monthlyGrowthBytes: 0.8 * MB,
   files: {
     photos: { count: 214, bytes: 31 * MB },

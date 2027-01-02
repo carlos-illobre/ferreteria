@@ -8,6 +8,8 @@ export const backupSettingNames = {
   backupClosingCopy: "Hacer la copia de cierre",
   backupClosingMinutes: "Espera de la copia de cierre",
   backupSkipUnchanged: "Saltear la copia si no hubo cambios",
+  backupIncremental: "Copias incrementales entre una completa y otra",
+  backupFullEveryDays: "Cada cuántos días se hace una copia completa",
   backupKeepFrequent: "Copias frecuentes que se guardan",
   backupKeepDaily: "Copias diarias que se guardan",
   backupKeepWeekly: "Copias semanales que se guardan",

@@ -12,6 +12,9 @@ export interface BackupSettingGroup {
 // What is decided first, in sight: how much may be lost and how soon it has to work again; then what goes (the files).
 export const mainSettings: NamedBackupSettingId[] = ["backupEveryHours", "backupTestSlowMinutes"];
 
+// RF-CF-34: full or incremental, and with these, how often a full one.
+export const copyModeSettings: NamedBackupSettingId[] = ["backupIncremental", "backupFullEveryDays"];
+
 // How those who know call them, in small beside the plain words.
 export const settingInitials: Partial<Record<NamedBackupSettingId, string>> = {
   backupEveryHours: "RPO",
@@ -56,6 +59,7 @@ export const fileKindLooks: Record<BackupFileKind, { name: string; one: string; 
 export const backupSettingWhy: Partial<Record<NamedBackupSettingId, string>> = {
   backupEveryHours: "Cada tantas horas se hace una copia, en el horario del local, y otra al cierre",
   backupTestSlowMinutes: "Si la prueba de restauración tarda más, avisa",
+  backupFullEveryDays: "Con menos días se pierden menos copias si una completa falta, y ocupan más",
   backupClosingCopy: "Todos los días, con el día entero",
   backupClosingMinutes: "Después de la hora de cierre",
   backupSkipUnchanged: "Un domingo o un feriado no se copia de nuevo",

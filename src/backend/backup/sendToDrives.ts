@@ -6,7 +6,7 @@ import { arrivedIn } from "./arrivedIn";
 import { noticeSafekeep } from "./copyNotices";
 import { placeCopy } from "./copyPlaces";
 import { alertSizeJump } from "./copyProblems";
-import { endRun, type CopyRun } from "./copyRun";
+import { endRun, type CopyRun, type RunEnd } from "./copyRun";
 import type { GoodCopy } from "./lastGoodCopy";
 import { DrivesFailed, onEachDrive, type MissedDrive, type openDrives, type ReadyDrive } from "./openDrives";
 import type { PackedCopy } from "./prepareCopy";
@@ -21,6 +21,8 @@ export interface Making {
   settings: BackupSettingValues;
   last: GoodCopy | null;
   copy: PackedCopy;
+  // The Drive where the full copy of before is no longer right: why this one is a full one.
+  lostIn?: number | null;
 }
 
 interface Sending {
@@ -51,6 +53,10 @@ const tidyAll = async (
     await tidyDrive(run, { slot, drive, folderId: folder.folderId, settings, lastId: copyId });
 };
 
+// RF-CF-34: it says why it is a full one when an incremental one was due.
+const saidWhy = ({ lostIn = null }: Making): Partial<RunEnd> =>
+  lostIn === null ? {} : { reason: "fullAgain", reason_params: JSON.stringify({ drive: lostIn }) };
+
 // A new copy: good once it is in at least one Drive (RF-CF-31); the others are told.
 export const makeNew = async (
   run: CopyRun,
@@ -72,11 +78,13 @@ export const makeNew = async (
     file_name: first.name,
     size_bytes: sizeBytes,
     sha256: copy.sha256,
+    base_name: copy.base?.name ?? null,
+    ...saidWhy(making),
     keep_count: keep.keepCount,
     keep_until: keep.keepUntil,
   });
   await tellMissed(run, notSent);
-  await alertSizeJump(run, { settings, last, sizeBytes });
+  await alertSizeJump(run, { settings, last, copy });
   await tidyAll(run, sending.done, { settings, copyId: run.runId });
   await noticeSafekeep(run, run.kind);
   return "done";

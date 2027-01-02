@@ -47,7 +47,7 @@ export const beforesOf = async (dbFile: string, now: Date): Promise<RecoverCopy[
   found.sort((a, b) => b.at.getTime() - a.at.getTime());
   return Promise.all(
     found.map(async ({ at, id }) => ({
-      ...{ id, when: whenText(at, now), kind: null, drives: [] },
+      ...{ id, when: whenText(at, now), kind: null, isIncremental: false, drives: [] },
       sizeBytes: await sizeOf(join(dirname(dbFile), id)),
     })),
   );

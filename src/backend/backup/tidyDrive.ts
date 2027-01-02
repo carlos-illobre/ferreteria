@@ -6,6 +6,7 @@ import type { BackupSettingValues } from "@shared/backup/backupSettings";
 import type { CopyRun } from "./copyRun";
 import { compareAuditEnds } from "./auditEnds";
 import { compareDriveCopies } from "./driveCopies";
+import { checkFulls } from "./checkFulls";
 import type { DriveClient } from "./drive/driveClient";
 import { DriveError } from "./drive/driveError";
 import { keepSpace } from "./keepSpace";
@@ -28,6 +29,7 @@ export const tidyDrive = async (
   try {
     const listed = await drive.list(folderId);
     await compareDriveCopies(run, { slot, drive, folderId, listed, lastId });
+    await checkFulls(run, { slot, drive, folderId, listed, lastId });
     await compareAuditEnds(run, { drive, listed });
     await trimCopies(run, { slot, drive, listed, settings, lastId });
     await keepSpace(run, slot, await drive.space());

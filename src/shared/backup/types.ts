@@ -112,6 +112,8 @@ export interface RecoverCopy {
   when: string;
   // null: the database of before.
   kind: BackupCopyKind | null;
+  // RF-CF-34: it goes with its full one.
+  isIncremental: boolean;
   sizeBytes: number;
   // The Google Drives that have it; none, this server.
   drives: number[];

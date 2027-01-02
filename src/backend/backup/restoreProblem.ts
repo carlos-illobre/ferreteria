@@ -10,6 +10,7 @@ const failures: Record<Exclude<CopyCheckFailure, "otherTarget">, string> = {
   testDownloadChanged: "no es igual a la que se copió (su suma de control no coincide)",
   testDamaged: "está dañada o le falta su descripción (.json)",
   testRowsChanged: "no tiene las filas que tenía al copiarla",
+  testBaseMissing: "es incremental y su copia completa no está en Google Drive, o cambió: no se puede armar",
   testNotUpToDate: "no se pudo poner al día con la versión instalada",
 };
 

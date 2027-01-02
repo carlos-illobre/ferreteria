@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado (arquitectura)
 - **Fecha:** 2026-12-20
-- **Requerimientos relacionados:** RF-CF-03, RF-CF-04, RF-CF-05 a RF-CF-15, RF-CF-17, RF-CF-18, RF-CF-20, RF-CF-30, RF-CF-31, RF-CF-32, RF-CF-33, CU-20,
+- **Requerimientos relacionados:** RF-CF-03, RF-CF-04, RF-CF-05 a RF-CF-15, RF-CF-17, RF-CF-18, RF-CF-20, RF-CF-30, RF-CF-31, RF-CF-32, RF-CF-33, RF-CF-34, CU-20,
   RF-US-13, RF-US-29, RF-US-30, [permisos.md](../requerimientos/permisos.md); RNF-01, RNF-16, RNF-18, RNF-24,
   RNF-25, RNF-27, RNF-28; ADR-0021, ADR-0024, ADR-0026, ADR-0031, ADR-0032, ADR-0037, ADR-0043, ADR-0047, ADR-0049;
   ADR-0050 (auditoría)
@@ -133,7 +133,7 @@
       base). **Antes de cada copia** la lee; si falta o no coincide la aplicación o el ambiente, no sube nada y abre una anomalía.
       Otro `installId` con la misma aplicación y ambiente (una restauración en otra máquina) se acepta y se registra
       en la fila de la copia (`backup_run.mark_install_id`).
-   4. **Capa 4 — el nombre:** `<app>-<ambiente>-<AAAA-MM-DD>T<HHMM>Z-<tipo>.db.gz`, con la hora UTC del comienzo y el
+   4. **Capa 4 — el nombre:** `<app>-<ambiente>-<AAAA-MM-DD>T<HHMM>Z-<tipo>.db.gz` (`.inc.gz` una incremental, §18), con la hora UTC del comienzo y el
       tipo (`frecuente`, `diaria`, `semanal`, `mensual`, `anual`, `manual`), y su `.json` al lado. Uno que termina en
       otro lado sigue diciendo de dónde es; el script de restauración lo comprueba.
 
@@ -302,6 +302,8 @@
    | Hacer la copia de cierre | Sí | Sí | — | — |
    | Minutos después del cierre para la copia de cierre | 15 | 15 | 0 | 120 |
    | Saltear una copia programada si no hubo cambios | Sí | Sí | — | — |
+   | Copias incrementales entre una completa y otra (§18) | No | No | — | — |
+   | Cada cuántos días se hace una copia completa, con las incrementales | 7 | 7 | 1 | 30 |
    | Copias frecuentes que se guardan | 8 | 0 | 0 | 48 |
    | Copias diarias que se guardan | 7 | 3 | 1 | 60 |
    | Copias semanales que se guardan | 4 | 1 | 0 | 52 |
@@ -539,9 +541,21 @@
     | 20.000 productos, 15.000 ventas (52 MB) | 14,1 MB | 1,7 MB | 2,5 MB | 4,1 MB |
     | 50.000 productos, 54.000 ventas (179 MB) | 48,9 MB | 5,5 MB | 6,5 MB | 8,7 MB |
 
-    Solo podrían ser incrementales las frecuentes y las diarias (15 de las 35): ahorra unos 190 MB el primer año y unos 650 MB con la base grande, de 15 GB de una cuenta gratis, y
-    pocos segundos por copia. A cambio, restaurar depende de dos archivos sanos, la retención no puede borrar una completa que otra necesita, y la versión anterior no sabría
-    leerlas. No se construyó; la decisión es del responsable.
+    Ahorra unos 190 MB el primer año, y unos 650 MB con la base grande, de 15 GB de una cuenta gratis: por eso **lo recomendado, y lo inicial, es todas completas**. A cambio,
+    restaurar depende de dos archivos sanos. El responsable decidió que se pueda elegir.
+    - **Qué es** (`pageDelta`): las páginas de 4096 bytes de la toma que no están en la última completa, y de dónde sale cada una; comprimido. Siempre contra una completa, nunca contra
+      otra incremental: para restaurar hacen falta dos archivos, no una cadena. Se llama `<nombre>.inc.gz`, con su `.json` de formato 2 que nombra a su completa y la suma de control de
+      la toma; `appProperties` lleva `base` y `baseSha256`, y `backup_run.base_name` su nombre. Si se vuelve a una versión anterior de la aplicación, no las sabe restaurar ni probar; hace completas y esas sí.
+    - **Cuándo** (`baseFor`): solo una frecuente o una diaria, con una completa de menos de N días que esté igual a como se mandó en todos los Drive a los que va (se pregunta a cada uno)
+      y en el servidor (`data/backup-base/`, una sola, solo con las incrementales elegidas). Si no, es completa; también si ocupa más de la mitad.
+    - **Antes de subirla** se arma con su completa y se compara la suma de control con la de la toma: si no da igual, no sale y va una completa.
+    - **Si su completa falta, está en la papelera o cambió** en un Drive (se mira después de cada copia, `checkFulls`, y antes de hacer otra): las que la necesitan dejan de contar como
+      guardadas ahí, con una anomalía, y la que sigue es completa y dice por qué. Sus archivos quedan: si la completa vuelve de la papelera, sirven.
+    - **Retención** (`trimCopies`): una completa que sobra se queda mientras la necesite una incremental que se queda, mirando también lo que dice la lista de Drive.
+    - **Restaurar, probar, bajar y recuperar** pasan por `wholeCopy`: baja las dos, comprueba cada una y entrega una `.db.gz` completa con su `.json`. De ahí en más nadie distingue una de
+      otra, y se nombran siempre `.db.gz`. Solo se listan las que tienen su completa al lado.
+    - **El cálculo:** las completas del ciclo, una más que las últimas todavía necesitan, y el resto con el promedio de las incrementales hechas; antes de la primera, 15 % de una completa, y lo dice.
+    - **Lo prueba** el mismo paseo al azar de los archivos (`filesWalk`): con cualquier orden de fallas, cambios de una forma a la otra y completas borradas a mano, lo que se ofrece se arma igual.
 19. **Privacidad (RF-US-13):** la página dice que las copias de la base se guardan en Google Drive, cuánto tiempo y que
     un dato suprimido puede quedar en ellas hasta que venzan (texto en CU-20).
     Una foto de un documento que iba en una copia anual queda en Drive lo mismo que esa copia, hasta 10 años: la pantalla avisa, al lado de su interruptor,

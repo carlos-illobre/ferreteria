@@ -35,7 +35,14 @@ describe("recovering a copy", () => {
   it("RF-CF-33: it offers the copies of every Drive, newest first, with their day, kind, size and place", async () => {
     const bench = await recoverBench();
     expect(await recoverCopies(recoverRun(bench.c))).toEqual([
-      { id: bench.copyId, when: "Hoy, 12:00", kind: "manual", sizeBytes: expect.any(Number), drives: [1, 2] },
+      {
+        id: bench.copyId,
+        when: "Hoy, 12:00",
+        kind: "manual",
+        isIncremental: false,
+        sizeBytes: expect.any(Number),
+        drives: [1, 2],
+      },
     ]);
   });
 

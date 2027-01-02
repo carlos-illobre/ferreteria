@@ -35,6 +35,8 @@ export interface PackedCopy {
   audit: AuditHead;
   bytes: Buffer;
   sha256: string;
+  // The full one it needs (packIncremental); null: it is a full one.
+  base: { name: string; sha256: string } | null;
 }
 
 interface Preparing {
@@ -73,15 +75,21 @@ export const takeCopySnapshot = async (run: CopyRun, preparing: Preparing): Prom
   return { file, raw, isUnchanged: isSkipped(run, preparing, raw) };
 };
 
-// The checks and the .db.gz.
-export const packCopy = async ({ file, raw }: TakenSnapshot): Promise<PackedCopy> => {
+// What its .json says of it, once it passed the checks.
+export const checkedFacts = async (file: string): Promise<SnapshotFacts> => {
   const facts = await snapshotFacts(file, tables);
   if (!facts) throw new CopyFailure("badDatabase");
+  return facts;
+};
+
+// The checks and the .db.gz.
+export const packCopy = async ({ file, raw }: TakenSnapshot): Promise<PackedCopy> => {
+  const facts = await checkedFacts(file);
   const audit = await auditHeadOf(file);
   await pipeline(createReadStream(file), createGzip(), createWriteStream(`${file}.gz`));
   // Drive's upload (C7) takes the whole copy in memory: enough for today's size. Before copies near ~100 MB, upload
   // by parts from the file instead.
   const bytes = await readFile(`${file}.gz`);
   const sha256 = createHash("sha256").update(bytes).digest("hex");
-  return { raw, facts, audit, bytes, sha256 };
+  return { raw, facts, audit, bytes, sha256, base: null };
 };

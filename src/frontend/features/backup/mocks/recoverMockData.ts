@@ -3,7 +3,7 @@ import type { RecoverCopy, RecoverPlan } from "@shared/backup/types";
 
 const MB = 1_000_000;
 const copy = (id: string, when: string, rest: Partial<RecoverCopy> = {}): RecoverCopy => ({
-  ...{ id, when, kind: "diaria", sizeBytes: 12.8 * MB, drives: [1, 2] },
+  ...{ id, when, kind: "diaria", isIncremental: false, sizeBytes: 12.8 * MB, drives: [1, 2] },
   ...rest,
 });
 

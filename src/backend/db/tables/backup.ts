@@ -18,6 +18,8 @@ export interface BackupTables {
     file_name: string | null;
     drive_file_id: string | null;
     size_bytes: number | null;
+    // The full copy an incremental one needs, by its name (RF-CF-34); null: it is a full one.
+    base_name: string | null;
     // The snapshot without compressing, with only the business data: its SHA-256 says «sin cambios» (§6).
     raw_bytes: number | null;
     sha256: string | null;

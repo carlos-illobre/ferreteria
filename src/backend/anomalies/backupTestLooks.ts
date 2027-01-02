@@ -24,6 +24,10 @@ const badCopyWords: Record<(typeof badCopyReasons)[number], [note: string, fact:
     "En Google Drive faltan archivos que esa copia necesita",
     "Le faltan fotos, documentos o planillas",
   ],
+  testBaseMissing: [
+    "Esa copia es incremental y la completa que necesita ya no está en Google Drive como se copió",
+    "Le falta su copia completa",
+  ],
 };
 
 // «Prueba de hoy», «Prueba del domingo», «Prueba del 08/12».
