@@ -11,6 +11,10 @@ Ferrebress. **No cubre** el material de terceros de esta lista, que mantiene su 
 | saxen 12.1.0 (lee el XML de los diagramas de procesos) | dependencia (`package.json`), dentro del build | MIT, sin dependencias | Incluir su aviso de copyright |
 | better-sqlite3 (incluye SQLite) | dependencia del servidor (`package.json`) | MIT; SQLite es de dominio público | Incluir su aviso de copyright |
 | SheetJS edición comunitaria (`xlsx` 0.20.3) | dependencia del servidor, instalada desde `cdn.sheetjs.com` (no desde npm, ADR-0025) | Apache 2.0 | Incluir la licencia y avisar si se modifica |
+| openpyxl 3.1.5 y et-xmlfile 2.0.0 (abren un .xlsx: el segundo programa que lee las planillas, ADR-0067 §5) | `src/backend/lists/otherReader/requirements.txt`, dentro de la imagen | MIT | Incluir su aviso de copyright (va en la imagen, en `.python/*.dist-info`) |
+| xlrd 2.0.2 (abre un .xls, para lo mismo) | el mismo archivo, dentro de la imagen | BSD-3 y BSD de 4 cláusulas (lo que viene de David Giffin) | Incluir sus avisos; los de 4 cláusulas, nombrarlo en la publicidad que hable de esta función |
+| defusedxml 0.7.1 (frena un XML hostil) | el mismo archivo, dentro de la imagen | PSF 2.0 | Incluir la licencia |
+| Python 3.14 | copiado de su imagen oficial a la de la aplicación (`deploy/Dockerfile`), sin lo que no se usa | PSF 2.0 | Incluir la licencia (`LICENSE.txt`, en la imagen) y decir qué se cambió |
 | pdfkit 0.21.0 (hace los PDF; con fontkit, png-js, linebreak, restructure, unicode-properties, unicode-trie, dfa, brotli, fflate, @noble/ciphers y @noble/hashes) | dependencia del servidor (`package.json`) | MIT | Incluir su aviso de copyright |
 | barcode-detector y zxing-wasm (incluye zxing-cpp y zint) | dependencia del frontend, cargada solo al abrir la cámara en Windows (ADR-0035) | MIT; zxing-cpp Apache 2.0; zint BSD-3 | Incluir las licencias y sus avisos |
 | pdfjs-dist 6.5.438 (pdf.js, de Mozilla: dibuja en la pantalla el PDF de un recibo de sueldo) | dependencia del frontend, cargada solo al abrir un recibo emitido (ADR-0061 §5) | Apache 2.0 | Incluir la licencia y sus avisos |
@@ -27,7 +31,7 @@ fake-indexeddb) no forman parte de la aplicación: se usan para construirla y pr
 Apache 2.0, ISC).
 
 Ninguna de estas licencias pone condiciones para usar ni para vender Ferrebress: solo piden conservar
-sus avisos. `pnpm licenses list --prod` muestra la licencia de cada dependencia instalada. Lo que va al navegador
+sus avisos y, por xlrd, este texto: «This product includes software developed by David Giffin <david@giffin.org>». `pnpm licenses list --prod` muestra la licencia de cada dependencia instalada. Lo que va al navegador
 lleva su aviso en `src/frontend/public/LICENSES.txt`: el build frena si un paquete que entra en él no está en esa
 lista (`tools/vite/licenseNotices.ts`). El kit de pantallas lleva los suyos en `src/modules/ui-kit/THIRD-PARTY.md`, con el
 mismo texto.

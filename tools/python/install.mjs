@@ -11,7 +11,9 @@ const stamp = `${folder}/installed.txt`;
 const wanted = readFileSync(list, "utf8");
 
 const fail = (why) => {
-  console.error(`${why}\nSin esto las planillas no se pueden comprobar, y no se importa ninguna (ADR-0067 §5).`);
+  console.error(
+    `${why}\nSin esto las planillas no se pueden comprobar, y no se importa ninguna (ADR-0067 §5).`,
+  );
   process.exit(1);
 };
 const runs = (words) => {

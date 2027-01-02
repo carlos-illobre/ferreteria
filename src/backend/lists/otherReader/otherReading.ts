@@ -87,7 +87,7 @@ export const otherLimits: OtherLimits = {
 const run = async (python: string, [bytes, kind]: [Uint8Array, SheetFileKind], limits: OtherLimits) => {
   const { megabytes, timeoutMs, bytes: most } = limits;
   const words = [kind, libraries(), String(megabytes), String(Math.ceil(timeoutMs / 1000))];
-  const reader = spawn(python, ["-I", "-B", "-c", script, ...words], {
+  const reader = spawn(python, ["-I", "-S", "-B", "-c", script, ...words], {
     ...{ env: {}, cwd: "/", stdio: "pipe", timeout: timeoutMs, killSignal: "SIGKILL" },
   });
   const ended = collected(reader, most);

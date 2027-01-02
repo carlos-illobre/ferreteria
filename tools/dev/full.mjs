@@ -2,6 +2,9 @@
 // /api sent to it, filled with the invented data of db/seed the first time. The backend restarts when a file of
 // src/backend or src/shared changes.
 import { createServer } from "vite";
+import tellMissing from "../python/tellMissing.ts";
+
+tellMissing();
 
 // Development is a tests' installation (RF-CF-21), unless the terminal says another.
 process.env.BACKUP_ENVIRONMENT ??= "pruebas";

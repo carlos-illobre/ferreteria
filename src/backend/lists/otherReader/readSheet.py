@@ -1,5 +1,5 @@
 # RF-LP-22 RNF-30 ADR-0067 §5: a supplier's file opened by a second program that shares nothing with SheetJS. It only says what each cell
-# holds; it knows no recipe, product nor price. Run by otherReading.ts as `python3 -I -c <this> <kind> <libraries> <megabytes> <seconds>`:
+# holds; it knows no recipe, product nor price. Run by otherReading.ts as `python3 -I -S -c <this> <kind> <libraries> <megabytes> <seconds>`:
 # the file comes by its input and the cells go out as JSON, row by row; what fails goes as a word by the errors' output, with exit status 3.
 # It opens no other file, no connection and no program.
 import io

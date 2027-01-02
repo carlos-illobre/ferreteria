@@ -7,6 +7,8 @@ import { server } from "./webServer";
 export default defineConfig({
   testDir: ".",
   outputDir: "../../test-results/e2e",
+  // ADR-0067 §5: the specs that import a list need it.
+  globalSetup: "../../tools/python/tellMissing.ts",
   reporter: process.env["CI"]
     ? [["html", { open: "never", outputFolder: "../../playwright-report" }], ["list"]]
     : "list",

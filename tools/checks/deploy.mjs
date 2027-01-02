@@ -1,7 +1,7 @@
 // ADR-0032 §4–6, ADR-0041 §6, src/CONVENTIONS.md «deploy/»: the deploy and CI scripts pass `shellcheck -x`, and
 // the install's templates, checks and file steps, several installations on one machine (several_test.sh), ntfy-listen.sh, install-caddy.sh, switch.sh and build-here.sh (with a real
 // database, through the host's python3), signature.sh, backup-restore.sh (ADR-0048 §12) and data-copy.sh (ADR-0049 §1), each for this app and
-// another one (deploy/test-kit.sh), tools/ci/changes.mjs (with real git repositories), tools/ci/url-dependencies.mjs and tools/ci/image-sha.mjs pass
+// another one (deploy/test-kit.sh), tools/ci/changes.mjs (with real git repositories), tools/ci/url-dependencies.mjs, tools/ci/python-dependencies.mjs and tools/ci/image-sha.mjs pass
 // their tests, and so does the Drive probe (tools/drive-probe/, ADR-0048 §13), its Node files at 100 % coverage
 // (ADR-0046) and its run.sh for this app and another one. A missing tool fails in CI; elsewhere the step is skipped with a notice.
 import { spawnSync } from "node:child_process";
@@ -43,6 +43,11 @@ const steps = [
     name: "pruebas de tools/ci/url-dependencies.mjs",
     tools: [],
     run: [process.execPath, "--test", "--test-reporter=dot", "tools/ci/url-dependencies.test.mjs"],
+  },
+  {
+    name: "pruebas de tools/ci/python-dependencies.mjs",
+    tools: [],
+    run: [process.execPath, "--test", "--test-reporter=dot", "tools/ci/python-dependencies.test.mjs"],
   },
   {
     name: "pruebas de la sonda de Drive (tools/drive-probe/), con 100 % de cobertura",

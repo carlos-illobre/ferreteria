@@ -7,3 +7,9 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 0
+  # Las librerías del segundo programa que abre las planillas (ADR-0067 §5).
+  - package-ecosystem: pip
+    directory: /src/backend/lists/otherReader
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0

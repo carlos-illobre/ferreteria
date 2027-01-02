@@ -28,7 +28,8 @@
   proveedores, aunque el producto no esté en el inventario, para armar pedidos de compra.
 - **RF-LP-09** `[OK]` Un mismo artículo ofrecido por varios proveedores se trata como productos
   distintos (sin unificar) en el MVP.
-- **RF-LP-10** `[SI]` Formatos de archivo: .xlsx, .xls y .csv.
+- **RF-LP-10** `[SI]` Formatos de archivo: .xlsx, .xls y .csv. Otro con uno de esos nombres (.ods, .xlsb, una página web) no se importa: se pide
+  guardarlo de nuevo como Excel.
 - **RF-LP-11** `[SI]` La receta extrae **todo lo que identifica al producto y permite buscarlo**:
   proveedor, código del proveedor, nombre, marca, características o presentación (litro, ½ kg,
   unidades…), unidades por caja, código de barras y fotos (si la lista los trae), precio e IVA.
@@ -63,7 +64,7 @@
     marcado **«sin actualizar»**.
   - Lo contestado queda con la receta y no se pregunta cada mes. Queda en Actividad quién contestó y qué.
   - Con más de diez causas distintas no se pregunta: se dice que no entendemos el formato.
-- **RF-LP-22** `[SI]` **Se comprueba contra la planilla.** Con lo que quedó guardado se rehace la planilla y se compara celda por celda con la original, tal como se ve al
+- **RF-LP-22** `[SI]` **Se comprueba contra la planilla.** La abren dos programas distintos: si no leen lo mismo, o uno no puede, espera y dice por qué (ADR-0067, punto 9). Con lo que quedó guardado se rehace la planilla y se compara celda por celda con la original, tal como se ve al
   abrirla. Si una sola no coincide, no se guarda nada. Planillas dice «Coinciden N celdas de datos». De cada precio se guarda la hoja, la fila y la columna.
 - **RF-LP-23** `[SI]` **«En la planilla de ERPA · fila 214».** Desde la ficha de un producto, en Listas de precios y en Vender, se ve su fila como la mandó el proveedor,
   con sus títulos, y marcada la celda de donde salió el precio. Sale del archivo en ese momento, buscando el código: nunca de lo que se leyó al importar.

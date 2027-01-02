@@ -43,7 +43,7 @@ leer. Usa `suppliers.withList` y `products.total` (RNF-20).
 
    | Control | Qué atrapa | Qué no |
    |---|---|---|
-   | **1. Dos programas abren el archivo** (falta construirlo: hasta entonces la cubre un solo programa). Otro, en Python, sin nada en común con SheetJS, dice qué hay en cada celda y se comparan | Un error de la librería que abre la planilla | Un archivo que los dos entiendan mal del mismo modo |
+   | **1. Dos programas abren el archivo:** SheetJS y otro en Python, sin nada en común (punto 9). Se compara cada celda: su valor, el formato y la moneda de los números, las fechas, lo que dio cada fórmula, las celdas unidas, lo escondido y el orden de las hojas | Un error de la librería que abre la planilla; un valor que quedó debajo de una celda unida, que Excel no muestra | Un archivo que los dos entiendan mal del mismo modo; cómo se lee «1.234» en un .csv, que es regla nuestra (lo mira el control 4) |
    | **2. Dos recetas escritas por separado**, comparadas producto por producto: código, precio, IVA, bulto, unidad, oferta y descuento. ERPA, IXNOVA y 3GE usan su lector de antes como segunda lectura | Una columna equivocada, un bulto tomado por unidad, un producto que una no vio | Que las dos se equivoquen igual: por eso preguntamos (6) |
    | **3. Se rehace la planilla con lo que quedó guardado** (`seen/rebuild.ts`) y se compara, celda por celda, con la original como la ve una persona. Lo que no se rehace tiene que ser título, grupo, nota o algo que una persona dijo que no usamos | Lo que se leyó, calculó o guardó mal; una fila, columna u hoja sin leer; lo que el proveedor escondió | El significado: el precio sugerido tomado por costo se rehace perfecto |
    | **4. Moneda, IVA y códigos repetidos, en cada fila** | «U$S» aunque esté solo en el formato de la celda; un IVA que no es 0, 10,5, 21 ni 27; dos precios para un código; «1.234» sin otra celda que pruebe cómo escribe los decimales; un bulto que no se entiende; una fila con las celdas corridas | — |
@@ -81,6 +81,17 @@ leer. Usa `suppliers.withList` y `products.total` (RNF-20).
      reconociera cualquier planilla.
    - **Sin su clave**, la planilla espera y dice quién la carga. Si un lector de antes conoce el formato, se puede elegir «Importar con el lector de antes», con las mismas preguntas.
    - Las instrucciones (`writer/recipeGuide.ts`) **no se probaron con un modelo de verdad**: `pnpm try:recipe` lo hace con la clave del responsable y una planilla suya, sin importar nada.
+9. **El segundo programa** (`lists/otherReader/readSheet.py`): openpyxl para .xlsx, xlrd para .xls y el módulo csv de Python. Solo dice qué hay en cada celda.
+   - Corre en el mismo contenedor, en un proceso por planilla: sin variables de entorno, con tope de memoria, de tiempo y de respuesta, y nunca junto al primero. El archivo le
+     llega por la entrada. No puede abrir otros archivos, conexiones ni programas; en la imagen, Python ni trae con qué conectarse.
+   - **Nunca alcanza con un programa solo.** Si difieren en algo que la lista usa, o si el segundo no pudo (falta Python, se pasó de un tope, no abre el archivo), la planilla
+     queda en «no se pudo leer», dice dónde o por qué, y «Probar otra vez» la lee de nuevo. Si faltaba Python, al arrancar se prueba sola. Lo que difiere en una
+     columna que nadie usa o en una hoja que una persona dijo que no hace falta no frena nada.
+   - **Lo que abre uno solo espera:** un .ods o un .xlsb con otro nombre y una página web guardada como planilla (los abre SheetJS, Python no), y un Excel mal escrito que openpyxl
+     rechaza. Se pide guardarlo de nuevo como .xlsx. Con contraseña no lo abre ninguno: se rechaza al subirlo.
+   - Suma entre 0,3 y 0,5 s por planilla real, y unos 4 s con 50.000 productos. Contestar una pregunta no lo repite: lo leído se guarda 5 minutos.
+   - Las librerías van con versión y hash (`requirements.txt`); Python sale de su imagen oficial, fijada por su digest. La imagen pasa de 210 a 232 MB (medida en x86-64; tope: 250).
+   - **La prueba** (`otherReader/readerMutations.test.ts`): 540 diferencias hechas a propósito en celdas que la lista usa, y las 540 la frenan.
 
 ## Justificación
 - **Seguridad:** lo que diga una celda, o lo que la IA escriba por ella, solo puede ser una receta: a lo sumo lee mal, y las dudas lo frenan.
@@ -88,6 +99,7 @@ leer. Usa `suppliers.withList` y `products.total` (RNF-20).
 - **Costo:** la IA trabaja una vez por formato, no en cada importación.
 
 ## Lo que se pierde
+- La imagen trae un intérprete más: después de una intrusión, hay más con qué trabajar (ADR-0043 §1). Va sin conexiones, sin pip y sin cómo iniciar otros programas.
 - Lo que el lenguaje no dice queda sin leer: una lista sin encabezado, un dato que depende de un color.
 - Se pregunta de más cuando un proveedor saca muchos productos o sube mucho de golpe: es a propósito.
 - Importar tarda más: cada respuesta vuelve a leer la planilla entera (un segundo y medio con 4.000 productos).

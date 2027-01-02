@@ -20,6 +20,7 @@ export default defineConfig({
     // several times over (vitest.speed.config.ts); every line they run is covered by the others.
     exclude: [...configDefaults.exclude, "src/**/*Speed.test.ts"],
     passWithNoTests: true,
+    globalSetup: ["./tools/python/tellMissing.ts"],
     coverage: {
       provider: "v8",
       include: [
