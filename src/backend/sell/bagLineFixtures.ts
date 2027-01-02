@@ -8,5 +8,6 @@ export const bagLine = (given: Partial<ChargeLine>, content: number | null = nul
   const facts = { id: bag, listIncludesVat: false, vatRate: 21, lastOrderDiscount: null };
   const intent = { productId: bag, quantity: 1, markup: 100, manualPrice: null, supplierDiscount: null };
   const one = { ...intent, ...given };
-  return { ...one, unitPrice: lineUnitPrice(one, { ...facts, ...listPrices(50_000, content) }) ?? 0 };
+  // With a markup or a price by hand, it always has one.
+  return { ...one, unitPrice: lineUnitPrice(one, { ...facts, ...listPrices(50_000, content) }) as number };
 };
