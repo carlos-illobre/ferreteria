@@ -77,13 +77,15 @@ depende de él.
   (ADR-0021).
 - **RNF-18** `[SI]` Hay un **único ambiente** (`main`, pruebas), sin ambiente de producción
   (Constitución 8.1). `[SI]` Cuando haya producción, en su máquina va también **preproducción**, una instalación
-  aparte con las copias de producción y sin copias propias (RF-CF-21 a RF-CF-26, RNF-32, ADR-0057). Si va en la misma
-  máquina que pruebas o en otra queda abierto. La redacción de Constitución 8.1 se ajusta, con la aprobación explícita
+  aparte con las copias de producción y sin copias propias (RF-CF-21 a RF-CF-26, RNF-32, ADR-0057). `[SI]` **Por ahora
+  producción va en el servidor de pruebas, como instalaciones del todo independientes** (RNF-34), con su propia dirección de
+  DuckDNS; cuando haya un servidor pago, pasa ahí y se compra el dominio. `[SI]` **Producción empieza vacía,** sin ningún dato de
+  pruebas. La redacción de Constitución 8.1 se ajusta, con la aprobación explícita
   del responsable, cuando exista producción. `[OK]` Mientras no haya producción, **el local no vende con el sistema**. Si
   empezara a hacerlo antes, ese ambiente pasaría a ser producción en los hechos: antes hay que sumar las
   reglas de producción (dos instancias, despliegue sin corte, migraciones solo aditivas en la ventana,
   respaldos). Al armar producción se deciden también, con el dueño: cómo pasa una versión de pruebas a
-  producción (un paso del dueño), si va en la misma máquina o en otra, la protección de `main`, la
+  producción (un paso del dueño), la protección de `main`, la
   verificación de la marca en Google, y cómo se automatiza armar un ambiente: un script que corre el agente de
   la máquina (instala, DuckDNS, ambiente y secretos de GitHub sin mostrarlos), con una llave de GitHub
   temporal (un día, solo ese repositorio, solo ambientes y secretos) o con el ambiente de GitHub creado a mano.
@@ -185,6 +187,12 @@ depende de él.
   - **No cierra la caja de hoy ni abre la de otro día:** después de un salto, las cajas no se mueven solas (RF-VE-13) hasta que el reloj pasa un
     día sin otro (`app/isClockTrusted.ts`). Una base nueva o restaurada no espera.
   - **No frena ni repite las copias** (ADR-0048 §6), y nunca saca la más reciente.
+- **RNF-34** `[SI]` **Varias instalaciones en un servidor no se tocan** (ADR-0032 §12): cada una con su nombre, su usuario, su carpeta,
+  su base, sus claves, su contenedor, sus copias y su dirección; comparten la máquina y Caddy. Instalar, actualizar, reiniciar,
+  volver atrás o sacar una no cambia nada de otra. `[OK]` Producción tiene prioridad: pesa más en el procesador, es la última que se
+  corta si falta memoria y su disco está reservado. Antes de instalar se comprueba que haya lugar para todas.
+- **RNF-35** `[OK]` **La dirección se puede cambiar** (ADR-0032 §13) sin perder nada sin mandar: un tiempo andan las dos y después la
+  vieja dice cuál es la nueva. Cada persona entra otra vez y registra su huella.
 - **RNF-32** `[SI]` **Preproducción no molesta a producción en la máquina compartida** (ADR-0057 §3): su usuario y su
   contenedor, con los mismos topes de memoria y CPU que producción y una sola instancia; nada residente fuera del
   contenedor ni nada que corra por reloj; una sola base de antes guardada; antes de restaurar comprueba que quede el

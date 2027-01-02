@@ -1,8 +1,9 @@
 # Ferrebress's site for the shared Caddy (ADR-0032, ADR-0043 §3, ADR-0028 §4), its own per app: HTTPS, the
 # security headers and CSP of this app, compression and body limits, in front of the container's Unix socket
-# (deploy/README.md, «Cómo se conecta Caddy con cada aplicación: socket»). install-caddy.sh fills in the domain and
+# (deploy/README.md, «Cómo se conecta Caddy con cada aplicación: socket»). install-caddy.sh fills in the address (and the one before, while both
+# serve: install-address.sh) and
 # the socket and installs it as <APP_NAME>.caddy; app.conf's APP_SECURITY_HEADERS lists the headers it checks afterwards.
-@DOMAIN@ {
+@ADDRESSES@ {
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		# wasm-unsafe-eval: the barcode reader on Windows (ADR-0035). Nothing inline: scripts and styles come

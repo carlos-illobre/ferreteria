@@ -11,8 +11,8 @@
 #   merge it missed); the request never chooses the image. Before :main exists, the last commit of main (git
 #   ls-remote). If GHCR (and GitHub) cannot be reached, the current version stays and it ends without error.
 #   sudo deploy/switch.sh --instalacion <nombre> <commit>: going back (or forward) by hand, only the admin over SSH,
-#   naming the installation (RF-CF-24): another name, or none, stops before anything; also signed. In preproduction,
-#   the only way (ADR-0057 §4): without a commit it stops.
+#   naming the installation (RF-CF-24): another name, or none, stops before anything; also signed. In production
+#   and preproduction, with their own deploy/ambiente, the only way (ADR-0032 §12, ADR-0057 §4): without a commit it stops.
 #   --construida <digest> <image before>: build-here.sh's last step (ADR-0032 §11), the image it built on this machine,
 #   without a signature but noted by root in built/ next to this file; only if the version that runs is still the one it
 #   saw. While one of those runs, the deploy of main takes a newer signed image or its same commit, never an older one.
@@ -226,15 +226,15 @@ main() {
   [[ $(id -un) == "$APP_NAME" ]] || fail "Correlo con sudo."
   if [[ ${1:-} == --construida ]]; then
     [[ $# -eq 3 ]] || fail "--construida la usa deploy/build-here.sh: corré ese."
-    [[ -z $CLONE_ENVIRONMENT ]] || fail "Preproducción solo acepta imágenes firmadas (RF-CF-25)."
+    [[ $CLONE_ENVIRONMENT != preproduccion ]] || fail "Preproducción solo acepta imágenes firmadas (RF-CF-25)."
     built=("$2" "$3")
     set --
   fi
   installation_option "$@"
   set -- "${ARGS[@]}"
   [[ $# -le 1 ]] || fail "Uso: sudo $0 [--instalacion <nombre> <commit>]"
-  [[ $# -eq 1 || $CLONE_ENVIRONMENT != preproduccion ]] ||
-    fail "Preproducción no sigue main: pedí la versión con su commit, sudo <clon>/deploy/switch.sh --instalacion $APP_NAME <commit>."
+  [[ $# -eq 1 || -z $CLONE_ENVIRONMENT ]] ||
+    fail "$APP_NAME no sigue main sola: pedí la versión con su commit, sudo <clon>/deploy/switch.sh --instalacion $APP_NAME <commit>."
   # A version by hand changes the database (its migrations): it names the installation (RF-CF-24). The deploy of main
   # (no arguments, the deploy unit's) does not.
   [[ $# -eq 0 ]] || named_installation

@@ -9,7 +9,52 @@
 # lacks the app's group <APP_NAME>-web, the one that opens its socket (a process gets a new group only when it
 # starts), it restarts Caddy instead, once: every site on the machine is cut for a moment. If anything fails,
 # every file it touched goes back to how it was. Then checks HTTPS, the health endpoint and the security headers of app.conf.
-# shellcheck shell=bash
+# shellcheck shell=bash source-path=SCRIPTDIR
+source "$(dirname "${BASH_SOURCE[0]}")/install-address.sh"
+
+# Caddy's own package repository (caddyserver.com/docs/install): Ubuntu's is older than what site.caddy asks for. Its key
+# counts only with this fingerprint.
+CADDY_REPOSITORY=https://dl.cloudsmith.io/public/caddy/stable
+CADDY_KEY=65760C51EDEA2017CEA2CA15155B6D79CA56EA34
+CADDY_KEYRING=/usr/share/keyrings/caddy-stable-archive-keyring.asc
+CADDY_SOURCES=/etc/apt/sources.list.d/caddy-stable.list
+
+# Before anything changes: the machine's Caddy works, or there is none and nobody else serves the web.
+check_caddy() {
+  local taken
+  if command -v caddy >/dev/null; then
+    systemctl is-active --quiet caddy ||
+      fail "Hay un Caddy, pero no anda como servicio de systemd «caddy»: arrancalo (sudo systemctl start caddy) o mirá por qué no arranca (sudo journalctl -u caddy -n 30). No cambió nada."
+    [[ -f $CADDYFILE ]] || fail "No existe $CADDYFILE (pasá --caddyfile). No cambió nada."
+    return 0
+  fi
+  [[ $CADDYFILE == /etc/caddy/Caddyfile && -z ${CADDY_SITES_DIR:-} ]] ||
+    fail "No hay Caddy en esta máquina, y el que se instala usa /etc/caddy/Caddyfile: corré el comando sin --caddyfile ni --caddy-sites-dir. No cambió nada."
+  taken=$(ss -ltnH '( sport = :80 or sport = :443 )')
+  [[ -z $taken ]] ||
+    fail "No hay Caddy y otro programa usa el puerto 80 o el 443 (sudo ss -ltnp): no instalo nada encima. No cambió nada."
+}
+
+install_caddy() {
+  local key
+  ! command -v caddy >/dev/null || return 0
+  echo "No hay Caddy: lo instalo desde su repositorio."
+  DEBIAN_FRONTEND=noninteractive apt-get update -qq
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ca-certificates curl gnupg
+  key=$(mktemp)
+  curl -fsSL --proto =https -o "$key" "$CADDY_REPOSITORY/gpg.key" ||
+    fail "No pude bajar la clave de Caddy de $CADDY_REPOSITORY. Volvé a correr el comando."
+  # One key, and that one.
+  [[ $(gpg --show-keys --with-colons "$key" 2>/dev/null | awk -F: '$1 == "pub" { pub = 1 } $1 == "fpr" && pub { print $10; pub = 0 }') == "$CADDY_KEY" ]] ||
+    fail "La clave del repositorio de Caddy no es la esperada: no lo instalo."
+  install -m 644 "$key" "$CADDY_KEYRING"
+  rm -f "$key"
+  echo "deb [signed-by=$CADDY_KEYRING] $CADDY_REPOSITORY/deb/debian any-version main" >"$CADDY_SOURCES"
+  DEBIAN_FRONTEND=noninteractive apt-get update -qq
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq caddy
+  systemctl enable --quiet --now caddy
+  [[ -f $CADDYFILE ]] || fail "Caddy quedó instalado, pero no existe $CADDYFILE."
+}
 
 # Saves the files about to change (or that they did not exist), so that restore_files puts them back.
 save_files() {
@@ -50,7 +95,7 @@ place_site() {
   default_site=$(dirname "$CADDYFILE")/$APP_NAME.caddy
   line="import $default_site"
   rendered=$(mktemp)
-  render site.caddy >"$rendered"
+  ADDRESSES=$(site_addresses) render_site >"$rendered"
   install -m 644 "$rendered" "$site"
   if [[ -z $sites_dir ]]; then
     grep -qxF "$line" "$CADDYFILE" || printf '\n# %s (deploy/site.caddy)\n%s\n' "$APP_NAME" "$line" >>"$CADDYFILE"

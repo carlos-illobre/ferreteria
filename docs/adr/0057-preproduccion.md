@@ -31,7 +31,7 @@
   «Preproducción» en todas las pantallas; la versión llega a mano; la copia la baja producción con `bajar`;
   `--instalacion` es obligatorio al restaurar en toda instalación; entra la lista de correos que llega con la copia; sin
   claves de afuera salvo que una prueba las necesite y vaciar los datos después de cada prueba son pasos de la guía;
-  si producción va en la misma máquina que pruebas queda abierto (A15). La Constitución 8.1 («`main` es el único
+  por ahora producción va en la misma máquina que pruebas, como otra instalación (ADR-0032 §12). La Constitución 8.1 («`main` es el único
   ambiente») se ajusta, con la aprobación explícita del responsable, cuando exista producción.
 
 ## Alternativas consideradas
@@ -61,14 +61,19 @@
    arrancar. `GET /api/login/installation`, sin sesión, dice solo `usual` (producción o pruebas), `preproduction` o
    `unknown`: ni la dirección, ni la versión, ni el valor cargado.
 
+   **Pruebas y preproducción no son lo mismo ni se reemplazan:** pruebas sigue `main` sola, con datos inventados, y es donde se mira
+   cada cambio; preproducción recibe a mano la versión que se quiere probar con una copia de los datos reales. Las tres
+   pueden estar en la misma máquina, cada una con su clon y su nombre: `<app>`, `<app>-produccion` y
+   `<app>-preproduccion` (ADR-0032 §12).
+
 2. **La instalación de preproducción, aparte en la máquina de producción:**
    - **Un segundo clon** del repositorio (`<clon de preproducción>`) en la máquina. El instalador, con `--ambiente
      preproduccion`, deja en ese clon el archivo `deploy/ambiente` (fuera de git, de root, 644) con
      `preproduccion`; `app-user.sh` lo lee después de `app.conf`. Con él, `APP_NAME` pasa a ser
      `<APP_NAME>-preproduccion` para todo lo que sale de ese nombre (usuario, carpeta, contenedor, servicios, socket y su
      grupo, sitio de Caddy, `/usr/local/lib/<nombre>-deploy/`) y `BACKUP_APP` sigue siendo el `APP_NAME` de `app.conf`,
-     porque es el nombre de las copias de producción que restaura. Un clon cuyo archivo dice otro ambiente que
-     `--ambiente` frena antes de cambiar nada. Sin el archivo, el clon es el de producción o el de pruebas, como hoy.
+     porque es el nombre de las copias de producción que restaura. Producción usa el mismo archivo con `produccion`. Un clon cuyo archivo dice otro ambiente que
+     `--ambiente` frena antes de cambiar nada. Sin el archivo, el clon es el de pruebas (o una producción instalada antes con el nombre solo).
    - **El instalador nunca actúa sobre una instalación que ya está sin que el comando la nombre:** si la instalación
      existe, frena sin `--ambiente` (un clon de preproducción lo dice solo), con otro ambiente o con otro `--domain`
      que el de su sitio de Caddy, antes de tocar usuarios, unidades, Caddy, firewall, imagen o base. Así un clon de
@@ -86,7 +91,7 @@
      coincide (RF-CF-24): `<copia>` y `desde-archivo` de `backup-restore.sh`, `switch.sh <commit>`, `data-copy.sh
      import` y las sentencias de `sql.sh` que escriben. Así una orden pensada para preproducción, corrida por error
      desde el clon de producción, no pisa la base ni la versión de producción. El despliegue automático de `main`
-     (`switch.sh` sin argumentos, el del servidor de pruebas y el de producción) no lo pide.
+     (`switch.sh` sin argumentos, el de pruebas) no lo pide.
 
 3. **Aislamiento en la máquina compartida:**
    - **Usuario y contenedor propios:** sin contraseña ni SSH, carpeta 700, `data/` 700 y archivos 600, `env` 600,
@@ -219,4 +224,4 @@
 - La memoria de la máquina pasa el 70 % o `storage.used` pasa el 70 % (ADR-0032), o `time.server` de producción sube
   mientras se restaura o se prueba en preproducción.
 - Se decide cómo pasa una versión a producción (RNF-18): si ese paso también puede poner la versión en preproducción.
-- Producción va a otra máquina que pruebas, o a la misma.
+- Producción pasa a una máquina propia.

@@ -1,0 +1,319 @@
+#!/usr/bin/env bash
+# Tests of several installations on one machine (ADR-0032 §12 and §13), for this app and another one (test-kit.sh): the
+# whole installer, switch.sh and uninstall.sh of two clones, test's and production's, on a fake machine whose folders are
+# under $FAKE and whose system commands note their calls. What each order leaves of the other installation is compared
+# file by file, and no command names it. Also the room asked before installing, production's priority and disk, Caddy
+# installed when it is missing, and the change of address. Run: bash deploy/several_test.sh
+# shellcheck source-path=SCRIPTDIR
+set -euo pipefail
+source "$(dirname "$0")/test-kit.sh"
+OLD=$(printf 'a%.0s' {1..40})
+NEW=$(printf 'b%.0s' {1..40})
+
+fake() {
+  {
+    echo '#!/usr/bin/env bash'
+    # shellcheck disable=SC2016 # expanded by the fake
+    [[ ${2:-} == quiet ]] || echo 'echo "${AS_APP:+[$AS_APP] }${0##*/} $*" >>"$FAKE/calls"'
+    cat
+  } >"$FAKE/bin/$1"
+  chmod +x "$FAKE/bin/$1"
+}
+
+# A clone of the deploy folder under test whose absolute folders are under $FAKE and which does not ask to be root.
+clone() {
+  local copy=$FAKE/clones/$1/deploy file
+  mkdir -p "$FAKE/clones/$1"
+  mv "$(deploy_copy)" "$copy"
+  rm -f "$copy/app-setup.sh"
+  for file in "$copy"/*.sh; do
+    sed -i -e "s#=/home/#=$FAKE/home/#; s#=/usr/local/lib/#=$FAKE/lib/#; s#=/run/#=$FAKE/run/#; s#=/etc/#=$FAKE/etc/#; s#=/var/lib\$#=$FAKE/disks#; s#=/usr/share/#=$FAKE/keys/#" \
+      -e "s#== /etc/caddy#== $FAKE/etc/caddy#; s#\[\[ \$EUID -eq 0 \]\]#true#; s#/run/user/#$FAKE/user/#; s#=\\\\(/run/#=\\\\($FAKE/run/#" "$file"
+  done
+  printf '#!/usr/bin/env bash\n' >"$copy/signature.sh"
+  echo "$copy"
+}
+
+machine() {
+  FAKE=$(mktemp -d)
+  export FAKE PATH=$FAKE/bin:$PATH HEALTH=$APP_HEALTH_PATH FIELD=$APP_VERSION_FIELD NEW OLD
+  export FAKE_HEADERS=$APP_SECURITY_HEADERS
+  mkdir -p "$FAKE"/{bin,home,lib,run,disks,users,groups,user,keys/keyrings,etc/caddy,etc/systemd/system,etc/tmpfiles.d,etc/apt/sources.list.d}
+  printf 'other.test {\n}\n' >"$FAKE/etc/caddy/Caddyfile"
+  fake caddy quiet <<<'exit 0'
+  # The user that runs the command, by name: its home and its own commands.
+  fake runuser quiet <<'E'
+user=$2
+while [[ $1 != -- ]]; do shift; done
+shift
+AS_APP=$user HOME=$FAKE/home/$user exec "$@"
+E
+  fake id quiet <<'E'
+case $1 in
+  -un) echo "${AS_APP:-root}" ;;
+  -u) if [[ $# -eq 1 ]]; then if [[ -n ${AS_APP:-} ]]; then echo 1001; else echo 0; fi; else cat "$FAKE/users/$2"; fi ;;
+  -nG) echo caddy ;;
+  *) [[ -f $FAKE/users/$1 ]] ;;
+esac
+E
+  fake useradd <<'E'
+n=$(($(ls "$FAKE/users" | wc -l) + 900))
+mkdir -p "$FAKE/user/$n"
+python3 -c 'import socket, sys; socket.socket(socket.AF_UNIX).bind(sys.argv[1])' "$FAKE/user/$n/bus"
+echo "$n" >"$FAKE/users/${*: -1}"
+mkdir -p "$FAKE/home/${*: -1}"
+E
+  # shellcheck disable=SC2016 # expanded by the fakes
+  {
+    fake userdel <<<'rm -rf "${FAKE:?}/users/${2:?}" "${FAKE:?}/home/${2:?}"'
+    fake groupadd <<<'echo >"$FAKE/groups/$2"'
+    fake groupdel <<<'rm "${FAKE:?}/groups/${1:?}"'
+    fake getent quiet <<<'[[ -f $FAKE/groups/$2 ]] && echo "$2:x:1500:caddy"'
+    fake systemd-escape quiet <<<'echo "$(basename "${*: -1}").mount"'
+    fake fallocate <<<'echo "$2" >"$3"'
+    fake ss quiet <<<'cat "$FAKE/listening" 2>/dev/null || true'
+  }
+  fake systemctl <<'E'
+case "${AS_APP:-} $*" in
+  *"show -p MainPID"*) echo 4242 ;;
+  *" --user "*start*"$AS_APP.service")
+    sed -n 's/^Image=.*@sha256:\(.\{40\}\).*/\1/p' "$HOME/.config/containers/systemd/$AS_APP.container" >"$FAKE/run/$AS_APP"
+    ! grep -qxF "$(cat "$FAKE/run/$AS_APP")" "$FAKE/broken" 2>/dev/null || : >"$FAKE/run/$AS_APP" ;;
+  *" --user stop"*) : >"$FAKE/run/$AS_APP" ;;
+esac
+E
+  fake ps quiet <<'E'
+case $* in *euid=*) echo 998 ;; *supgid=*) echo "998 1500" ;; *user:32=*) echo caddy ;; esac
+E
+  # What the image of a commit says: its digest is the commit and 24 zeros.
+  fake podman <<'E'
+last=${*: -1} tag=${*: -1}
+case $1 in
+  version) echo 4.9.3 ;;
+  image)
+    tag=${tag##*:}
+    [[ $tag != main ]] || tag=$NEW
+    if [[ $* == *Labels* ]]; then echo "${tag:0:40}"; else echo "sha256:${tag:0:40}$(printf '0%.0s' {1..24})"; fi ;;
+esac
+E
+  fake curl quiet <<'E'
+app=""
+while [[ $# -gt 1 ]]; do
+  [[ $1 != --unix-socket ]] || { app=$(basename "$(dirname "$2")") && app=${app%-web}; }
+  shift
+done
+[[ -n $app ]] || { printf '%s: x\n' $FAKE_HEADERS; exit 0; }
+commit=$(cat "$FAKE/run/$app" 2>/dev/null)
+[[ -n $commit ]] && printf '{"%s":"%s"}' "$FIELD" "$commit"
+E
+  for tool in chown loginctl usermod gpasswd systemd-tmpfiles systemd-run mkfs.ext4 mountpoint apt-get apt-config newuidmap slirp4netns; do fake "$tool" </dev/null; done
+  fake sleep quiet </dev/null
+  fake openssl quiet <<<'printf "%064d\n" 7'
+  fake git quiet <<<'echo https://github.com/owner/repo.git'
+  local install
+  install=$(command -v install)
+  fake install quiet <<E
+args=()
+while ((\$#)); do case \$1 in -o | -g) shift 2 ;; *) args+=("\$1") && shift ;; esac; done
+exec $install "\${args[@]}"
+E
+  TEST=$(clone pruebas)
+  PROD=$(clone produccion)
+}
+
+# The installer of a clone with those options; what it said, in $FAKE/said, and its exit status.
+installer() {
+  local status=0
+  (cd / && MEMORY=${MEMORY:-4000} FREE=${FREE:-100} SIZE=${SIZE:-200} bash -euo pipefail -c '
+    source "$1/install-common.sh"
+    available_memory_mb() { echo "$MEMORY"; }
+    disk_bytes() { if [[ $1 == avail ]]; then echo "${FREE}000000000"; else echo "${SIZE}000000000"; fi; }
+    main "${@:2}"' _ "$@") >"$FAKE/said" 2>&1 || status=$?
+  echo "$status"
+}
+order() {
+  local status=0
+  bash "$@" >"$FAKE/said" 2>&1 || status=$?
+  echo "$status"
+}
+said() { grep -c -- "$1" "$FAKE/said" || true; }
+
+# Everything of an installation, file by file, and the version that runs.
+state() {
+  find "$FAKE/home/$1" "$FAKE/lib/$1-deploy" "$FAKE/etc/caddy/$1.caddy" "$FAKE/users/$1" "$FAKE/groups/$1-web" \
+    "$FAKE/run/$1" "$FAKE/etc/tmpfiles.d/$1-web.conf" -type f -exec sha256sum {} + | sort -k2
+}
+# The commands since the calls were emptied that name test's installation or run as its user, and not production's.
+of_test() { sed "s/$APP_NAME-produccion//g" "$FAKE/calls" | grep -cE "(^\[$APP_NAME\]|$APP_NAME([ .]|-web|-deploy|\$))" || true; }
+
+both() {
+  machine
+  check "the test environment installs as always, and follows main" \
+    "$(installer "$TEST" --domain pruebas.test --ambiente pruebas) $([[ -f $TEST/ambiente ]] && echo file) $(ls "$FAKE/home") $(grep -c "enable $APP_NAME-listen.service" "$FAKE/calls")" "0  $APP_NAME 1"
+  echo note >"$FAKE/home/$APP_NAME/data/photo"
+  state "$APP_NAME" >"$FAKE/before"
+  : >"$FAKE/calls"
+  check "ADR-0032 §12: production next to it, from its own clone" \
+    "$(installer "$PROD" --domain produccion.test --ambiente produccion --commit "$OLD") $(cat "$PROD/ambiente")" "0 produccion"
+}
+untouched() {
+  check "$1: nothing of the test installation changed, and no command names it" \
+    "$(state "$APP_NAME" | diff - "$FAKE/before" >/dev/null && echo same) $(of_test)" "same 0"
+}
+
+test_production_lives_next_to_the_test_environment() {
+  both
+  local name=$APP_NAME-produccion quadlet
+  untouched "installing production"
+  quadlet=$FAKE/home/$name/.config/containers/systemd/$name.container
+  check "its own user, container, socket, root's folder, site and environment; its copies keep the app's name" \
+    "$([[ -f $FAKE/users/$name && -d $FAKE/lib/$name-deploy ]] && echo yes) $(grep -cxF -e "ContainerName=$name" -e "Volume=$FAKE/run/$name-web:/run/web" -e "Environment=BACKUP_APP=$APP_NAME" -e "Environment=BACKUP_ENVIRONMENT=produccion" "$quadlet") $(head -20 "$FAKE/etc/caddy/$name.caddy" | grep -cxF 'produccion.test {')" "yes 4 1"
+  check "RNF-18: it runs the version it was given and follows nothing: no topic, no listener, no deploy at boot" \
+    "$(cat "$FAKE/run/$name") $([[ -e $FAKE/home/$name/ntfy-topic ]] && echo topic) $(find "$FAKE/home/$name/.config/systemd" "$FAKE/lib/$name-deploy" -name '*listen*' -o -name '*-deploy.service' 2>/dev/null | wc -l)" "$OLD  0"
+  : >"$FAKE/calls"
+  check "the installer again, without a version: it stays" \
+    "$(installer "$PROD" --domain produccion.test --ambiente produccion) $(cat "$FAKE/run/$name") $(grep -c 'podman pull' "$FAKE/calls" || true)" "0 $OLD 0"
+  untouched "installing it again"
+}
+
+test_changing_the_version_of_one_leaves_the_other() {
+  both
+  local name=$APP_NAME-produccion
+  : >"$FAKE/calls"
+  check "production's version, by hand" "$(order "$PROD/switch.sh" --instalacion "$name" "$NEW") $(cat "$FAKE/run/$name")" "0 $NEW"
+  untouched "another version"
+  rm "$FAKE/home/$name/.local/state/$name-deploy/last-switch"
+  check "going back" "$(order "$PROD/switch.sh" --instalacion "$name" "$OLD") $(cat "$FAKE/run/$name")" "0 $OLD"
+  untouched "going back"
+  check "RF-CF-24: production's clone does not take test's name, nor an order without one" \
+    "$(order "$PROD/switch.sh" --instalacion "$APP_NAME" "$NEW") $(order "$PROD/switch.sh" "$NEW") $(order "$PROD/switch.sh") $(cat "$FAKE/run/$name")" "1 1 1 $OLD"
+  state "$name" >"$FAKE/production"
+  rm -f "$FAKE/home/$APP_NAME/.local/state/$APP_NAME-deploy/last-switch"
+  : >"$FAKE/calls"
+  check "the test environment goes on by itself" "$(order "$TEST/switch.sh") $(cat "$FAKE/run/$APP_NAME")" "0 $NEW"
+  check "  and production stays" "$(state "$name" | diff - "$FAKE/production" >/dev/null && echo same) $(grep -c "$name" "$FAKE/calls" || true)" "same 0"
+}
+
+test_removing_one_leaves_the_other() {
+  both
+  local name=$APP_NAME-produccion
+  check "uninstall.sh asks for the name and says what it deletes, before anything" \
+    "$(order "$PROD/uninstall.sh") $(order "$PROD/uninstall.sh" --instalacion "$APP_NAME" --borrar-datos) $(order "$PROD/uninstall.sh" --instalacion "$name") $(said 'sus fotos') $(cat "$FAKE/run/$name")" "1 1 1 1 $OLD"
+  : >"$FAKE/calls"
+  check "production out: nothing of it stays" \
+    "$(order "$PROD/uninstall.sh" --instalacion "$name" --borrar-datos) $(find "$FAKE"/{home,lib,users,groups,disks,etc} -name "*$name*" | wc -l) $(grep -c "$name" "$FAKE/etc/caddy/Caddyfile" || true)" "0 0 0"
+  untouched "removing production"
+  check "  and again, nothing to do" "$(order "$PROD/uninstall.sh" --instalacion "$name" --borrar-datos)" 0
+  both
+  state "$name" >"$FAKE/production"
+  check "test out: production stays as it was, with the other sites" \
+    "$(order "$TEST/uninstall.sh" --instalacion "$APP_NAME" --borrar-datos) $(state "$name" | diff - "$FAKE/production" >/dev/null && echo same) $(grep -cxF -e 'other.test {' -e "import $FAKE/etc/caddy/$name.caddy" "$FAKE/etc/caddy/Caddyfile") $(ls "$FAKE/home")" "0 same 2 $name"
+}
+
+test_a_removal_caddy_refuses_changes_nothing() {
+  both
+  state "$APP_NAME-produccion" >"$FAKE/production"
+  fake caddy quiet <<<'exit 1'
+  check "the site goes back and the installation stays" \
+    "$(order "$PROD/uninstall.sh" --instalacion "$APP_NAME-produccion" --borrar-datos) $(state "$APP_NAME-produccion" | diff - "$FAKE/production" >/dev/null && echo same)" "1 same"
+}
+
+test_a_second_installation_needs_its_own_clone_address_and_version() {
+  machine
+  installer "$TEST" --domain pruebas.test --ambiente pruebas >/dev/null
+  check "test's own clone: it stops" "$(installer "$TEST" --domain produccion.test --ambiente produccion --commit "$OLD") $(said 'otro clon')" "1 1"
+  check "test's address: it stops" "$(installer "$PROD" --domain pruebas.test --ambiente produccion --commit "$OLD") $(said 'otra instalación de esta máquina')" "1 1"
+  check "no version: it stops, and says that only the test one follows main" \
+    "$(installer "$PROD" --domain produccion.test --ambiente produccion) $(said 'pide --commit')" "1 1"
+  check "nothing was made" "$(ls "$FAKE/home") $([[ -e $PROD/ambiente ]] && echo file)" "$APP_NAME "
+}
+
+test_a_production_with_the_plain_name_keeps_it() {
+  machine
+  installer "$TEST" --domain p.test --ambiente pruebas >/dev/null
+  sed -i 's/^Environment=BACKUP_ENVIRONMENT=.*/Environment=BACKUP_ENVIRONMENT=produccion/' "$FAKE/home/$APP_NAME/.config/containers/systemd/$APP_NAME.container"
+  check "one installed before production had its own name is still that one" \
+    "$(installer "$TEST" --domain p.test --ambiente produccion) $(ls "$FAKE/home") $(said 'Sin despliegue automático')" "0 $APP_NAME 1"
+}
+
+test_there_must_be_room_for_both() {
+  machine
+  installer "$TEST" --domain pruebas.test --ambiente pruebas >/dev/null
+  local own=(--domain produccion.test --ambiente produccion --commit "$OLD") need=$((768 * 2 + 512))
+  check "memory for what both may use and the system: one MB less stops, with the numbers" \
+    "$(MEMORY=$((need - 1)) installer "$PROD" "${own[@]}") $(said "hay $((need - 1)) MB libres y hacen falta $need")" "1 1"
+  check "disk: production's 15 GB and a tenth of the machine's free" \
+    "$(SIZE=200 FREE=34 installer "$PROD" "${own[@]}") $(said 'hay 34 GB libres y hacen falta 35')" "1 1"
+  check "  never less than 5 GB free" "$(SIZE=40 FREE=19 installer "$PROD" "${own[@]}") $(said 'hacen falta 20')" "1 1"
+  check "nothing was made" "$(ls "$FAKE/home") $(ls "$FAKE/disks")" "$APP_NAME "
+  check "with room for both it goes on" "$(MEMORY=$need SIZE=200 FREE=35 installer "$PROD" "${own[@]}")" 0
+  check "one that is there is not asked again" "$(MEMORY=1 FREE=0 installer "$PROD" --domain produccion.test --ambiente produccion)" 0
+}
+
+test_production_goes_first() {
+  both
+  local name=$APP_NAME-produccion uid
+  uid=$(cat "$FAKE/users/$name")
+  check "processor: ten times the weight of the others; memory: the last to go; it waits for its disk" \
+    "$(grep -hE '^(CPUWeight|OOMScoreAdjust|RequiresMountsFor)=' "$FAKE/etc/systemd/system/user"*"$uid"*.d/*.conf | sort | tr '\n' ' ')" \
+    "CPUWeight=1000 OOMScoreAdjust=-500 RequiresMountsFor=$FAKE/home/$name "
+  check "a disk of its own, taken whole before its user is made, mounted as its home" \
+    "$(cat "$FAKE/disks/$name-disk.img") $(grep -oE '(mkfs.ext4|useradd)' "$FAKE/calls" | tr '\n' ' ')$(grep -cxF -e "What=$FAKE/disks/$name-disk.img" -e "Where=$FAKE/home/$name" "$FAKE/etc/systemd/system/$name.mount")" "15GB mkfs.ext4 useradd 2"
+  check "the test one has none of it" "$(grep -rlE 'CPUWeight|OOMScore' "$FAKE/etc/systemd/system" | grep -vc "$uid" || true)" 0
+  machine
+  check "production alone on its machine: the whole disk is its" \
+    "$(installer "$PROD" --domain produccion.test --ambiente produccion --commit "$OLD") $(ls "$FAKE/disks")" "0 "
+}
+
+test_caddy_is_installed_when_missing() {
+  machine
+  rm "$FAKE/bin/caddy"
+  # Only what the fakes give: the machine running the tests may have a Caddy.
+  local tool
+  mkdir "$FAKE/tools"
+  for tool in bash awk basename cat cp cut date df dirname env find flock grep head ls mkdir mktemp mv python3 readlink realpath rm rmdir sed seq sh sha256sum sort stat tail touch tr uname wc chmod tee; do
+    ln -s "$(PATH=/usr/bin:/bin command -v "$tool")" "$FAKE/tools/$tool"
+  done
+  local own=(--domain produccion.test --ambiente produccion --commit "$OLD") PATH=$FAKE/bin:$FAKE/tools
+  rm "$FAKE/etc/caddy/Caddyfile"
+  echo "LISTEN 0 511 *:80" >"$FAKE/listening"
+  check "another program on 80 or 443: it stops before anything" "$(installer "$PROD" "${own[@]}") $(said 'otro programa usa') $(ls "$FAKE/home")" "1 1 "
+  rm "$FAKE/listening"
+  fake curl quiet <<'E'
+[[ $* != *gpg.key* ]] || { while [[ $1 != -o ]]; do shift; done; echo key >"$2"; }
+E
+  # shellcheck disable=SC2016 # expanded by the fake
+  fake gpg quiet <<<'printf "pub:x\nfpr:::::::::%s:\nsub:x\nfpr:::::::::OTHER:\n" "$(cat "$FAKE/key")"'
+  echo WRONG >"$FAKE/key"
+  check "a key that is not Caddy's: nothing installed" "$(installer "$PROD" "${own[@]}") $(said 'no es la esperada') $(grep -c 'install -y -qq caddy' "$FAKE/calls" || true)" "1 1 0"
+  echo 65760C51EDEA2017CEA2CA15155B6D79CA56EA34 >"$FAKE/key"
+  fake apt-get <<'E'
+[[ $* != *"-qq caddy" ]] || { echo >"$FAKE/etc/caddy/Caddyfile"; printf '#!/usr/bin/env bash\n' >"$FAKE/bin/caddy"; chmod +x "$FAKE/bin/caddy"; }
+E
+  installer "$PROD" "${own[@]}" >/dev/null
+  check "its own repository, signed with its key, and started" \
+    "$(grep -c "^deb \[signed-by=$FAKE/keys/keyrings/" "$FAKE/etc/apt/sources.list.d/caddy-stable.list") $(grep -c 'systemctl enable --quiet --now caddy' "$FAKE/calls") $(said 'No hay Caddy: lo instalo')" "1 1 1"
+}
+
+# The addresses of production's site, in one line.
+addresses() { grep -hE '^[a-z].* \{$' "$FAKE/etc/caddy/$APP_NAME-produccion.caddy" | tr '\n' ' '; }
+
+test_changing_the_address() {
+  both
+  local same=(--ambiente produccion)
+  check "ADR-0032 §13: another address without saying so stops, and says how" \
+    "$(installer "$PROD" "${same[@]}" --domain nueva.test) $(said -- '--domain-viejo produccion.test') $(addresses)" "1 1 produccion.test { "
+  check "with the one before, both open the app" \
+    "$(installer "$PROD" "${same[@]}" --domain nueva.test --domain-viejo produccion.test) $(addresses)" "0 nueva.test, produccion.test { "
+  check "the installer again keeps it" "$(installer "$PROD" "${same[@]}" --domain nueva.test) $(addresses)" "0 nueva.test, produccion.test { "
+  check "then the old one only says where it is now" \
+    "$(installer "$PROD" "${same[@]}" --domain nueva.test --viejo redirige) $(addresses) $(grep -c 'redir https://nueva.test{uri}' "$FAKE/etc/caddy/$APP_NAME-produccion.caddy") $(grep -c '@[A-Z_]*@ {\|@DOMAIN@' "$FAKE/etc/caddy/$APP_NAME-produccion.caddy" || true)" \
+    "0 nueva.test { produccion.test {  1 0"
+  check "the old one is still taken on this machine" "$(installer "$TEST" --ambiente pruebas --domain pruebas.test --domain-viejo produccion.test) $(said 'otra instalación')" "1 1"
+  check "ninguno lets it go" "$(installer "$PROD" "${same[@]}" --domain nueva.test --domain-viejo ninguno) $(addresses) $([[ -e $FAKE/lib/$APP_NAME-produccion-deploy/old-domain ]] && echo kept)" "0 nueva.test {  "
+  check "refused: the same twice, a mode without an address, a mode that is none" \
+    "$(installer "$PROD" "${same[@]}" --domain nueva.test --domain-viejo nueva.test) $(installer "$PROD" "${same[@]}" --domain nueva.test --viejo redirige) $(installer "$PROD" "${same[@]}" --domain nueva.test --viejo x)" "1 1 1"
+  untouched "changing the address"
+}
+
+run_tests several_test.sh
