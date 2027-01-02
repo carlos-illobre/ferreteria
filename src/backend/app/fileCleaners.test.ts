@@ -24,6 +24,7 @@ const others = [
   "backup/restoreTest.ts",
   "backup/runCopy.ts",
   "backup/wholeCopy.ts",
+  "backup/wholeDir.ts",
   "db/databaseOrder.ts",
   "db/dialect.ts",
 ];

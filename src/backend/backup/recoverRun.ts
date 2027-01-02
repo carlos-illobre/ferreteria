@@ -8,7 +8,7 @@ import { securityLimits } from "@shared/security/securityLimits";
 import { restoreTargetOf } from "./copyTarget";
 import { diskBytes, freeSpacePercent } from "./freeSpace";
 import type { RestoreRun } from "./restoreRun";
-import { wholeDirOf } from "./wholeCopy";
+import { wholeDirOf } from "./wholeDir";
 
 // lines: what it tells, for the screen.
 export const recoverRun = (c: Context<AppEnv>, lines: string[] = []): RestoreRun => {
