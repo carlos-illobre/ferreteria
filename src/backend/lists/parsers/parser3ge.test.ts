@@ -29,8 +29,8 @@ describe("3GE parser recognize (RF-LP-03)", () => {
 describe("3GE parser parse: control table (CU-05)", () => {
   const list = parser3ge.parse(sample, fileName);
 
-  it("CU-05 reads the 2.167 products of the sample and declares the supplier (RF-LP-03)", () => {
-    expect(list.products).toHaveLength(2167);
+  it("CU-05 reads the 41 products of the sample and declares the supplier (RF-LP-03)", () => {
+    expect(list.products).toHaveLength(41);
     expect(list.supplier).toBe("3GE");
     expect(list.unreadRows).toBe(0);
   });
@@ -39,18 +39,18 @@ describe("3GE parser parse: control table (CU-05)", () => {
     expect(list.isWithVat).toBeNull();
   });
 
-  it("RF-LP-11 RF-LP-13 reads 3MADDFSA3904 with brand, unit price, bulk and bulk price", () => {
-    expect(list.products.find(({ code }) => code === "3MADDFSA3904")).toEqual({
-      code: "3MADDFSA3904",
-      name: "3m Cinta Gpt-020f Delgada 12mm X 50 Mts",
-      brand: "3M",
+  it("RF-LP-11 RF-LP-13 reads CFCINTSA0101 with brand, unit price, bulk and bulk price", () => {
+    expect(list.products.find(({ code }) => code === "CFCINTSA0101")).toEqual({
+      code: "CFCINTSA0101",
+      name: "Cinta Delgada 12mm X 50 Mts",
+      brand: "Cintaflex",
       presentation: null,
       barcodes: [],
       unitsPerPack: 12,
-      listPriceE4: 334_210_000,
+      listPriceE4: 328_750_000,
       supplierPriceE4: null,
       vatRateE2: null,
-      quantityNote: "x 12 un. $ 31.749,95 c/u",
+      quantityNote: "x 12 un. $ 31.231,25 c/u",
       offerPriceE4: null,
       offerUntilDay: null,
       unit: null,
@@ -60,24 +60,24 @@ describe("3GE parser parse: control table (CU-05)", () => {
 
   it("RF-LP-11 inherits the brand of each group row; the catch-all «Varios» is no brand", () => {
     const brands = new Set(list.products.map(({ brand }) => brand));
-    expect(brands.size).toBe(44);
-    expect(brands).toContain("Tekbond");
+    expect(brands.size).toBe(8);
+    expect(brands).toContain("Dr. Öhler");
     expect(brands).toContain(null);
     expect(brands).not.toContain("Varios");
   });
 
   it("RF-LP-14 keeps the symbolic $0,01 items with their price, for the import to mark them", () => {
-    expect(list.products.filter(({ listPriceE4 }) => listPriceE4 === 100)).toHaveLength(5);
+    expect(list.products.filter(({ listPriceE4 }) => listPriceE4 === 100)).toHaveLength(3);
   });
 
   it("RF-LP-11 cleans the padding spaces of the descriptions", () => {
-    expect(list.products.find(({ code }) => code === "AAENCICI2969")?.name).toBe(
-      "Aa Cinta 988 Enmascarar 12mm X 50 Metros",
+    expect(list.products.find(({ code }) => code === "CFENMASA0201")?.name).toBe(
+      "Cinta Enmascarar 12mm X 40 Metros",
     );
   });
 
   it("RF-LP-13 writes no note when the bulk costs the same per unit", () => {
-    expect(list.products.find(({ code }) => code === "3MADDFUG0752")?.quantityNote).toBeNull();
+    expect(list.products.find(({ code }) => code === "ABDISCSA0303")?.quantityNote).toBeNull();
   });
 });
 

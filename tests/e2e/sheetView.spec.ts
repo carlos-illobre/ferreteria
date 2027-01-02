@@ -34,7 +34,7 @@ test("RF-VP-01: la planilla importada, con su encabezado fijo, y con el teclado"
   ).toBeAttached();
   await sheet.focus();
   await page.keyboard.press("End");
-  await expect(sheet.locator('[aria-rowindex="730"]')).toBeInViewport();
+  await expect(sheet.locator('[aria-rowindex="99"]')).toBeInViewport();
   await expect(sheet.getByText("ListaPrecio_Id")).toBeInViewport();
   await page
     .getByRole("link", { name: "Planillas" })

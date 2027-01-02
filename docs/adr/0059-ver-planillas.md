@@ -15,7 +15,7 @@ lee .xlsx, .xls y .csv en un proceso aparte con topes (ADR-0025, ADR-0043 §5). 
 
 | Tema | Alternativa | A favor | En contra |
 |---|---|---|---|
-| Qué recibe el dispositivo | **Las celdas como texto, en JSON** | 32 a 103 KB en las muestras reales; el archivo hostil no llega al navegador; se busca sin red | Sin colores ni imágenes |
+| Qué recibe el dispositivo | **Las celdas como texto, en JSON** | 32 a 103 KB en las listas de tres proveedores; el archivo hostil no llega al navegador; se busca sin red | Sin colores ni imágenes |
 | | El archivo, leído en el navegador | El servidor no trabaja | 86 KB más de librería, por lo menos; el archivo hostil se abre en la sesión |
 | | HTML armado por el servidor | Podría traer colores | Una celda puede traer código |
 | | Por partes, buscando en el servidor | Menos memoria | Un viaje por letra |
