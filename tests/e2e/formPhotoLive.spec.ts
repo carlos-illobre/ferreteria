@@ -4,6 +4,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { useAiKey } from "./aiKey";
 import { letAiWrite } from "./aiPace";
+import { topOf } from "./deliveryNoteSteps";
 import { e2eConfirmedPhoneToken, e2eConfirmedToken, e2ePreproductionPort } from "./e2eSession";
 
 test.use({ baseURL: `http://localhost:${e2ePreproductionPort}` });
@@ -31,10 +32,13 @@ const shootInvoice = async (page: Page): Promise<void> => {
 
 const openCost = async (page: Page): Promise<Locator> => {
   await page.getByRole("button", { name: "Anotar un costo fijo" }).first().click();
-  return page.getByRole("dialog", { name: "Anotar un costo fijo" });
+  const dialog = page.getByRole("dialog", { name: "Anotar un costo fijo" });
+  await expect(dialog).toBeVisible();
+  // With its own letter, or a word may take another line when it comes.
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  return dialog;
 };
 const nameOf = (dialog: Locator): Locator => dialog.getByRole("textbox", { name: "Qué fue" });
-const topOf = async (one: Locator): Promise<number> => Math.round((await one.boundingBox())?.y ?? -1);
 
 test("RF-CO-04: la factura dice en qué va, y al terminar llena el formulario", async ({ page }) => {
   await openWith(page, "/invoices");

@@ -57,7 +57,7 @@ test("RF-GE-09: cortado, otra foto del mismo remito lo completa sin pisar lo cor
   await expect(page.getByText(cut)).toBeVisible();
   const row = page.getByRole("row").filter({ hasText: screws });
   await row.getByRole("button", { name: "Más" }).click();
-  await expect(row.getByText("Coincide")).toBeVisible();
+  await expect(row.locator("input")).toHaveValue("3");
   await page.getByRole("button", { name: "Sacar otra" }).click();
   await page.getByRole("button", { name: "Volver a lo leído" }).click();
   await expect(page.getByText(cut)).toBeVisible();
@@ -67,7 +67,7 @@ test("RF-GE-09: cortado, otra foto del mismo remito lo completa sin pisar lo cor
   await upload(page);
   await expect(page.getByText("Se leyeron 3 renglones · revisalos")).toBeVisible();
   await expect(row).toHaveCount(1);
-  await expect(row.getByText("Coincide")).toBeVisible();
+  await expect(row.locator("input")).toHaveValue("3");
   await expect(line(page, breaker)).toHaveCount(1);
 });
 

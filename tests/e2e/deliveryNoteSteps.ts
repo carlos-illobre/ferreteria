@@ -14,7 +14,14 @@ export const breaker = "Leído: «Llave térmica 2x16 A»";
 export const line = (page: Page, text: string): Locator => page.getByText(text, { exact: true });
 export const locked = (page: Page): Locator => page.locator("[inert]").filter({ hasText: "Leído:" });
 export const confirmIt = (page: Page): Locator => page.getByRole("button", { name: /^Confirmar y sumar/ });
-export const topOf = async (one: Locator): Promise<number> => Math.round((await one.boundingBox())?.y ?? -1);
+// Its place in the page, not where it is drawn while it comes in.
+export const topOf = (one: Locator): Promise<number> =>
+  one.evaluate((element) => {
+    let top = 0;
+    for (let at: Element | null = element; at instanceof HTMLElement; at = at.offsetParent)
+      top += at.offsetTop;
+    return top;
+  });
 
 export const openWith = async (page: Page, key: string, token = e2eConfirmedToken): Promise<void> => {
   await useAiKey(page, { key, token });
