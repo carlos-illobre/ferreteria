@@ -19,6 +19,7 @@ const steps: Record<string, string> = {
   "POST /api/catalog/scan": "a code read by the person's own phone, for their computer",
   "POST /api/customers/logo": "a file uploaded; saving the customer uses it",
   "POST /api/expenses/read": "a photo read; expenses/add or reading/discard ends it",
+  "POST /api/feedback/seen": "a report opened (RF-AU-03): only up to where the person saw it",
   "POST /api/feedback/shot": "a capture uploaded; feedback/send uses it",
   "POST /api/invoices/read": "a photo read; invoices/add or reading/discard ends it",
   "POST /api/lists/sheet": "a file uploaded; lists/import uses it",

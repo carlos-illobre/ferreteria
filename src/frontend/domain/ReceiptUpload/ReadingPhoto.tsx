@@ -5,15 +5,14 @@ import { PhotoFigure } from "../PhotoWindow/PhotoFigure";
 
 export interface ReadingPhotoProps {
   photo: Blob;
-  caption: string;
 }
 
-export const ReadingPhoto = ({ photo, caption }: ReadingPhotoProps): JSX.Element | null => {
+export const ReadingPhoto = ({ photo }: ReadingPhotoProps): JSX.Element | null => {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     const own = URL.createObjectURL(photo);
     setUrl(own);
     return () => URL.revokeObjectURL(own);
   }, [photo]);
-  return url === null ? null : <PhotoFigure src={url} alt="La foto" caption={caption} />;
+  return url === null ? null : <PhotoFigure src={url} alt="La foto" />;
 };

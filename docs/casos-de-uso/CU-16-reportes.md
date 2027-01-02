@@ -19,7 +19,7 @@
 - **Ventas:** lo vendido, también a cuenta corriente, sin las anuladas y menos lo devuelto (la devolución
   cuenta en el día de la venta). **Ganancia estimada:** las ventas menos el costo de cada producto guardado
   al venderlo. **Costos fijos:** los pagados en el período. **Compras:** lo recibido en Recepción, con IVA como
-  las ventas: el precio del remito más el IVA del producto. **Pagado a proveedores:** las facturas marcadas
+  las ventas: el precio del remito más el IVA que el producto tenía al recibirlo. **Pagado a proveedores:** las facturas marcadas
   pagadas en el período. **Cobrado a clientes:** los pagos de cuenta corriente, menos
   lo que se les devolvió en el período (RF-VE-08). **Lo más vendido:** los seis
   productos que más plata trajeron.

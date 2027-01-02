@@ -6,6 +6,17 @@
   .isClosed .title {
     color: var(--text-2);
   }
+  .ends {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--s2);
+  }
+  .talk {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
   /* The detail in one line on the computer; on the phone it wraps. */
   @media (min-width: 900px) {
     .detail {

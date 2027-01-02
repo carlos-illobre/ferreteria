@@ -28,7 +28,7 @@ describe("reading the delivery note", () => {
     await read(store);
     expect([store.step.value, store.supplier.value, store.readingId.value]).toEqual(["verify", "ERPA", "r1"]);
     expect([store.order.value, store.warnings.value, store.confirmStop.value]).toEqual([order, 3, null]);
-    expect(api.readDeliveryNote).toHaveBeenCalledExactlyOnceWith(photo);
+    expect(api.readDeliveryNote).toHaveBeenCalledExactlyOnceWith(photo, expect.any(Function));
   });
 
   it("RF-GE-09: a reading that fails leaves «No se pudo leer la foto», and reads the same photo again", async () => {
@@ -38,7 +38,7 @@ describe("reading the delivery note", () => {
     expect(store.step.value).toBe("failed");
     vi.mocked(api.readDeliveryNote).mockResolvedValueOnce({ ...erpaDeliveryNote, readingId: null });
     await store.read();
-    expect(api.readDeliveryNote).toHaveBeenLastCalledWith(photo);
+    expect(api.readDeliveryNote).toHaveBeenLastCalledWith(photo, expect.any(Function));
     expect(store.step.value).toBe("verify");
   });
 

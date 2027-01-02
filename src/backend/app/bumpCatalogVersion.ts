@@ -1,11 +1,12 @@
 // ADR-0029 §2: every change of a product row the devices keep raises the global catalog counter and stamps the
 // rows with it, so a device asks only for what changed since the version it has. Returns the new version.
-import type { Transaction } from "kysely";
+import type { SelectQueryBuilder, Transaction } from "kysely";
 import type { Database } from "@backend/db/schema";
 
 export const bumpCatalogVersion = async (
   trx: Transaction<Database>,
-  productIds: string[],
+  // The ids, or the query that answers them.
+  productIds: string[] | SelectQueryBuilder<Database, "product", { id: string }>,
 ): Promise<number> => {
   const { value } = await trx
     .updateTable("counter")

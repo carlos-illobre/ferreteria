@@ -4,11 +4,14 @@
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { accessSetup } from "@backend/app/access";
+import { events } from "@backend/app/events";
+import { readParams } from "@backend/app/readParams";
 import { requirePermission } from "@modules/access/server/requirePermission";
 import { paramPermissionOf } from "@shared/admin/paramPermissions";
 import { paramCatalog } from "@shared/admin/paramCatalog";
 import type { ParamId, ParamValues, SaveParams } from "@shared/admin/types";
 import { toE4 } from "@shared/units/toE4";
+import { changeGeneralVat } from "./changeGeneralVat";
 import { paramValues } from "./paramValues";
 
 export const saveParams = async (
@@ -20,7 +23,8 @@ export const saveParams = async (
   for (const id of Object.keys(values))
     requirePermission(accessSetup, { userId, permissions }, paramPermissionOf(id as ParamId));
   const updatedAt = c.var.clock().toISOString();
-  await c.var.db.transaction().execute(async (trx) => {
+  const version = await c.var.db.transaction().execute(async (trx) => {
+    const { vat: beforeE4 } = await readParams(trx);
     for (const [id, value] of Object.entries(values)) {
       const valueE4 = toE4(value);
       if (valueE4 === toE4(paramCatalog[id as ParamId].initial)) {
@@ -35,6 +39,10 @@ export const saveParams = async (
         )
         .execute();
     }
+    const { vat: nowE4 } = await readParams(trx);
+    if (nowE4 === beforeE4) return null;
+    return changeGeneralVat(trx, { beforeE2: beforeE4 / 100, nowE2: nowE4 / 100, changedAt: updatedAt });
   });
+  if (version !== null) events.sendAll("catalogChanged", { version });
   return paramValues(c.var.db, permissions);
 };

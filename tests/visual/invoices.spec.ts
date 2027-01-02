@@ -1,5 +1,6 @@
 // CU-15 Facturas (/invoices): the approved look of the screen, its views, its layers and its states.
 import { test, type Page } from "@playwright/test";
+import { byComputer } from "../e2e/byComputer";
 import { isPhone } from "./isPhone";
 import { open, type Mode } from "./open";
 import { shot } from "./shot";
@@ -46,6 +47,7 @@ test.describe("views and layers", () => {
 
   test("review", async ({ page }) => {
     await openCamera(page);
+    if (!isPhone()) await byComputer(page);
     await page.getByRole("button", { name: /^Sacar la foto/ }).click();
     // The computer checks it first (RF-GE-19).
     if (!isPhone()) await page.getByRole("button", { name: "Usar esta foto" }).click();

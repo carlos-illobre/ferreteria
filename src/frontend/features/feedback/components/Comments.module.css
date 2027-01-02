@@ -1,0 +1,61 @@
+/* The conversation under a report: each comment, and the box to add one. */
+@layer components {
+  .comments {
+    display: grid;
+    gap: var(--s3);
+  }
+  .title {
+    margin: 0;
+    font-size: var(--t15);
+    line-height: var(--l22);
+    font-weight: 700;
+  }
+  .list {
+    display: grid;
+    gap: var(--s2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .comment {
+    display: grid;
+    gap: 2px;
+    padding: var(--s2) var(--s3);
+    border-radius: var(--radius);
+    background: var(--sunken);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    min-height: var(--h32);
+  }
+  .who {
+    font-size: var(--t14);
+    line-height: var(--l20);
+    font-weight: 700;
+  }
+  .when {
+    white-space: nowrap;
+  }
+  .own {
+    display: flex;
+    flex: none;
+  }
+  /* As it was written, its lines included. */
+  .said {
+    display: block;
+    font-size: var(--t15);
+    line-height: var(--l22);
+    font-weight: 500;
+    white-space: pre-wrap;
+  }
+  .write {
+    display: grid;
+    gap: var(--s2);
+    justify-items: end;
+  }
+  .write > :first-child {
+    width: 100%;
+  }
+}

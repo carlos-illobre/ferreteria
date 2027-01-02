@@ -12,6 +12,23 @@ export interface TotalWhyProps {
   hasTotal: boolean;
 }
 
+const TotalHelp = (): JSX.Element => (
+  <Help title="Cómo sale el total" width={320}>
+    <p>
+      Cada producto: cantidad por precio por unidad. Se suman, se aplica el recargo del medio de pago si tiene
+      y, al final, se redondea hacia arriba el total. Es el único redondeo.
+    </p>
+    <p>
+      El IVA ya está dentro del precio de cada producto, también de los puestos a mano: «IVA incluido» dice
+      cuánto es, no se suma otra vez.
+    </p>
+    <p>
+      Tocá un producto para ver cómo sale su precio: la lista del proveedor (con el descuento del último
+      pedido, si lo hubo), el porcentaje de ganancia y el IVA.
+    </p>
+  </Help>
+);
+
 export const TotalWhy = ({ hasTotal }: TotalWhyProps): JSX.Element | null => {
   const sell = useSell();
   const pending = sell.pendingCount.value;
@@ -29,16 +46,7 @@ export const TotalWhy = ({ hasTotal }: TotalWhyProps): JSX.Element | null => {
           </GroupHead>
           {/* Its «?» opens the help without folding the list. */}
           <span class={styles.help} onClick={(event) => event.preventDefault()}>
-            <Help title="Cómo sale el total" width={320}>
-              <p>
-                Cada producto: cantidad por precio por unidad. Se suman, se aplica el recargo del medio de
-                pago si tiene y, al final, se redondea hacia arriba el total. Es el único redondeo.
-              </p>
-              <p>
-                Tocá un producto para ver cómo sale su precio: la lista del proveedor (con el descuento del
-                último pedido, si lo hubo), el porcentaje de ganancia y el IVA.
-              </p>
-            </Help>
+            <TotalHelp />
           </span>
         </>
       }

@@ -28,7 +28,7 @@ precio al instante con los datos del producto. Lo usan Vender, Productos, Invent
    copia de una versión anterior de la aplicación, o una pestaña que sigue abierta con ella), se leen las filas de a una
    y la pieza se arma de nuevo en la próxima escritura. Está en la misma base, así que se borra con ella (§4).
 2. Cada fila tiene una **versión**: un contador global que sube con cada cambio (importación, venta,
-   conteo, recepción, código asociado). El dispositivo guarda la última que tiene y pide
+   conteo, recepción, código asociado, IVA de Administración). El dispositivo guarda la última que tiene y pide
    `GET /api/catalog/changes?since=<versión>`: filas cambiadas e ids borrados.
 3. **Cuándo sincroniza:** al abrir la aplicación, al volver a una pantalla con buscador y cuando el
    servidor avisa «el catálogo cambió» por el canal en tiempo real (ADR-0030), solo con la pantalla

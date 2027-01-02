@@ -5,10 +5,10 @@ import text from "@modules/ui-kit/client/theme/text.module.css";
 import { lateLook, statusLook } from "../orderLook";
 import { madeText } from "../orderStatusText";
 import { useOrder } from "../useOrder";
+import { OrderDiscount } from "./OrderDiscount";
 import { OrderFoot } from "./OrderFoot";
 import { OrderTotals } from "./OrderTotals";
 import { OrderWhen } from "./OrderWhen";
-import { PercentInput } from "./PercentInput";
 import styles from "./OrderSide.module.css";
 
 const Head = (): JSX.Element => {
@@ -31,33 +31,25 @@ const Head = (): JSX.Element => {
   );
 };
 
-// RF-CO-05: one % for the order, preloaded with the last one used with the supplier.
+// RF-CO-05: the ones of the whole order, preloaded with the last ones used with the supplier.
 const Discount = (): JSX.Element => {
-  const order = useOrder();
-  const { supplier, discount } = order.order.value;
+  const { supplier } = useOrder().order.value;
   return (
     <div class={styles.group}>
       <h3 class={`${text.section} ${styles.label}`}>
         Descuento del pedido
         <Help title="El descuento" width={340}>
-          <p>El porcentaje que {supplier} nos descuenta sobre su lista. Vale para todos los renglones.</p>
-          <p>Si un producto tiene otro descuento, cambialo en su renglón: queda marcado.</p>
+          <p>
+            Lo que {supplier} nos descuenta sobre su lista, para todos los renglones. Si son varios, uno sobre
+            otro, escribilos así: <b>10+5+3</b>.
+          </p>
+          <p>Si un producto tiene otro descuento, cambialo en su renglón: reemplaza al del pedido.</p>
           <p>
             Este descuento se usa después para calcular el <b>precio de venta</b>.
           </p>
         </Help>
       </h3>
-      <div class={styles.discount}>
-        <PercentInput
-          value={discount}
-          label="Descuento del pedido"
-          isBig
-          isLive
-          isReadOnly={!order.isDraft.value}
-          onChange={order.setDiscount}
-        />
-        <span class={text.quieter}>{`Precargado del último pedido a ${supplier}`}</span>
-      </div>
+      <OrderDiscount />
     </div>
   );
 };
@@ -78,9 +70,9 @@ export const OrderSide = (): JSX.Element => {
       footHint={hint}
     >
       <CardBody gap="s4" isScroll>
-        <Discount />
         <OrderWhen />
-        <OrderTotals />
+        <Discount />
+        <OrderTotals hasSteps />
       </CardBody>
     </Card>
   );

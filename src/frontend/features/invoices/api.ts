@@ -1,7 +1,7 @@
 // CU-15 RF-CO-04 CU-18: Facturas against the backend (ADR-0028); mocks/api.ts has the same exports.
 import { http } from "@lib/http/http";
 import type { CameraSample } from "@domain/CameraSample/CameraSample";
-import { readPhoto } from "@domain/ReceiptUpload/readPhoto";
+import { type OnStage, readPhoto } from "@domain/ReceiptUpload/readPhoto";
 import type { InvoiceReading } from "@shared/invoices/invoiceReadingSchema";
 import type { AddInvoice, InvoicesData, SupplierInvoice } from "@shared/invoices/types";
 
@@ -18,9 +18,13 @@ export const getInvoicesData = (): Promise<InvoicesData> => http.get("/api/invoi
 export const invoiceCameraSample = (): CameraSample | null => null;
 
 // ADR-0034: the photo shrunk and read; the supplier comes as the one of the list it names, or null. Not read (no AI
-// chosen, RF-GE-10): every field empty, to type them.
-export const readInvoice = async (photo: Blob): Promise<ReadInvoice> => {
-  const { readingId, document } = await readPhoto<InvoiceReading>("/api/invoices/read", photo);
+// chosen, RF-GE-10): every field empty, to type them. How it goes, to onStage (ADR-0034 §9).
+export const readInvoice = async (photo: Blob, onStage: OnStage<never>): Promise<ReadInvoice> => {
+  const { readingId, document } = await readPhoto<InvoiceReading, never>(
+    "/api/invoices/read",
+    photo,
+    onStage,
+  );
   return { ...(document ?? { supplier: null, number: null, total: null, dueDate: null }), readingId };
 };
 

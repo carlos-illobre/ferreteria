@@ -28,8 +28,8 @@ export interface AppliedList {
   changes: ListChange[];
   // The change of each product in both lists, in hundredths of a percent; unchanged ones count as 0.
   stayedChangesE2: number[];
-  // RF-LP-06: the VAT rate each product had until this list, if it changed.
-  vatRates: { productId: string; beforeE2: number }[];
+  // RF-LP-06: the VAT rate each product had until this list, and whether it was the general one, if either changed.
+  vatRates: { productId: string; beforeE2: number; wasGeneral: 0 | 1 }[];
   // The catalog version it raised; null when no product row changed.
   version: number | null;
 }
@@ -50,7 +50,8 @@ const existingOf = (trx: Transaction<Database>, supplierId: string): Promise<Exi
   trx
     .selectFrom("product")
     .select(["id", "code", "status", "name", "brand", "presentation", "search_text", "units_per_pack"])
-    .select(["list_price_e4", "is_list_with_vat", "vat_rate_e2", "supplier_price_e4", "quantity_note"])
+    .select(["list_price_e4", "is_list_with_vat", "vat_rate_e2", "is_vat_general"])
+    .select(["supplier_price_e4", "quantity_note"])
     .select(["offer_price_e4", "offer_until_day", "unit", "list_sheet"])
     .where("supplier_id", "=", supplierId)
     .where("code", "is not", null)
@@ -69,14 +70,19 @@ const recordChange = (applied: AppliedList, change: ListChange): void => {
   if (change.beforeE4 !== change.nowE4) applied.changes.push(change);
 };
 
+const recordRate = (applied: AppliedList, before: Existing, now: ListFields): void => {
+  if (before.vat_rate_e2 === now.vat_rate_e2 && before.is_vat_general === now.is_vat_general) return;
+  const { id: productId, vat_rate_e2: beforeE2, is_vat_general: wasGeneral } = before;
+  applied.vatRates.push({ productId, beforeE2, wasGeneral });
+};
+
 // A product the supplier still lists: updated only if something changed; a discontinued one comes back as new.
 const keep = async (applying: Applying, existing: Existing, fields: ListFields): Promise<void> => {
   const wasListed = existing.status !== "discontinued";
   const beforeE4 = wasListed ? existing.list_price_e4 : null;
   recordChange(applying.applied, { productId: existing.id, beforeE4, nowE4: fields.list_price_e4 });
   if (wasListed && isSame(existing, fields)) return;
-  if (existing.vat_rate_e2 !== fields.vat_rate_e2)
-    applying.applied.vatRates.push({ productId: existing.id, beforeE2: existing.vat_rate_e2 });
+  recordRate(applying.applied, existing, fields);
   await applying.trx.updateTable("product").set(fields).where("id", "=", existing.id).execute();
   applying.touched.push(existing.id);
 };

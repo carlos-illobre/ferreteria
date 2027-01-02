@@ -53,6 +53,16 @@ export const erpaDraft = async (app: TestApp, change: Partial<SaveDraft> = {}): 
   return (await (await app.request("/api/orders/draft", postJson(draft))).json()) as Order;
 };
 
+// RF-CO-05: a sent order's discounts corrected, its lines' too.
+export const postCorrect = (
+  app: TestApp,
+  given: {
+    orderId: string;
+    discounts: number[];
+    lines?: { productId: string; discounts: number[] | null }[];
+  },
+): Promise<Response> => app.request("/api/orders/discounts", postJson({ lines: [], ...given }));
+
 export const postSend = async (app: TestApp, orderId: string, expectedOn = "2026-12-19"): Promise<Response> =>
   app.request("/api/orders/send", postJson({ orderId, expectedOn }));
 

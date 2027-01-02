@@ -8,7 +8,8 @@ import { paramCatalog } from "./paramCatalog";
 import { isParamInRange } from "./paramValue";
 import type { ParamId } from "./types";
 
-const catalog: Record<ParamId, { initial: number; min?: number }> = paramCatalog;
+const catalog: Record<ParamId, { initial: number; min?: number; max?: number; decimals?: number }> =
+  paramCatalog;
 const paramIds = Object.keys(catalog) as ParamId[];
 
 // Stored in ten-thousandths of its unit (param.value_e4): it must fit a safe integer there.

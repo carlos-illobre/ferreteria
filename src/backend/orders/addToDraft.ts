@@ -9,6 +9,7 @@ import type { AddToDraft, Order } from "@shared/orders/types";
 import { orderToChange } from "./orderToChange";
 import { writeLines } from "./pricedLines";
 import { readOrder } from "./readOrders";
+import { storedLines } from "./storedLines";
 import { supplierDraft } from "./supplierDraft";
 import { orderCode } from "@shared/orders/orderCode";
 
@@ -28,18 +29,13 @@ export const addToDraft = async (c: Context<AppEnv>, { productId }: AddToDraft):
       trx,
       orderCode(await supplierDraft(trx, { supplierId: product.supplier_id, now })),
     );
-    const lines = await trx
-      .selectFrom("purchase_order_line")
-      .select(["product_id as productId", "quantity_milli as quantityMilli", "discount_e2 as discountE2"])
-      .where("order_id", "=", order.id)
-      .orderBy("position")
-      .execute();
+    const lines = await storedLines(trx, order.id);
     const isThere = lines.some((line) => line.productId === productId);
     const added = isThere
       ? lines.map((line) =>
           line.productId === productId ? { ...line, quantityMilli: line.quantityMilli + ONE } : line,
         )
-      : [...lines, { productId, quantityMilli: ONE, discountE2: null }];
+      : [...lines, { productId, quantityMilli: ONE, discounts: null }];
     await writeLines(trx, { order, lines: added, today: businessDay(now), now });
     return order.number;
   });

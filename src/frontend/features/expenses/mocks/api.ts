@@ -2,6 +2,7 @@
 // tests).
 import { mockDelay } from "@lib/dev/mockDelay";
 import { today } from "@domain/mocks/today";
+import type { ReadingStage } from "@shared/reading/types";
 import type { AddCost, FixedCost } from "@shared/expenses/types";
 import type { ReceiptData } from "../costForm";
 import type { ExpensesScreenData } from "../costRows";
@@ -24,8 +25,13 @@ const gasBill = {
   paidOn: today,
 };
 
-export const readReceipt = async (file: File): Promise<ReceiptData> =>
-  mockDelay(1100, { ...gasBill, receiptName: file.name, readingId: null });
+export const readReceipt = async (
+  file: File,
+  onStage: (stage: ReadingStage<never>) => void,
+): Promise<ReceiptData> => {
+  onStage({ stage: "looking" });
+  return mockDelay(1100, { ...gasBill, receiptName: file.name, readingId: null });
+};
 
 export const discardReading: (readingId: string) => Promise<void> = async () => undefined;
 

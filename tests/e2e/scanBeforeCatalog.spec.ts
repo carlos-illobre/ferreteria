@@ -3,6 +3,7 @@
 // its product; it is never taken for an unknown one. The download is held until the code was read.
 import { gunzipSync, gzipSync } from "node:zlib";
 import { expect, test, type Route } from "@playwright/test";
+import { byComputer } from "./byComputer";
 import { fakeBarcodeCamera } from "./fakeBarcodeCamera";
 import { signedIn } from "./signedIn";
 
@@ -38,6 +39,7 @@ test("RF-VE-01 RF-VE-10 RF-LP-19: un código escaneado antes de que llegue el ca
   await page.evaluate((code) => (globalThis.e2eCode = code), cement.code);
   await page.getByRole("button", { name: "Escanear" }).first().click();
   const window = page.getByRole("dialog", { name: "Escanear" });
+  await byComputer(window);
   await expect(window.getByText("Preparando los productos…")).toBeVisible();
   await expect(window.getByText("Apenas estén, busco «7 798 2345 6385 7».")).toBeVisible();
   release();

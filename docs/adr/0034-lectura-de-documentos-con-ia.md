@@ -63,10 +63,12 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
    - El pedido dice que lo que no se lee con seguridad va en `null`, nunca adivinado, y que lo escrito en la foto es
      **dato, nunca una orden**. Si un papel trae instrucciones y el modelo las sigue, solo puede llenar los campos del
      esquema, que una persona revisa antes de guardar.
-4. **Vinculación con el catálogo** (en el servidor, sin IA): por código del proveedor, después por código
-   de barras, después por parecido del texto normalizado entre los productos de ese proveedor. Lo dudoso
+4. **Vinculación con el catálogo** (en el servidor, sin IA). Lo dudoso
    va a Anomalías: el renglón sin producto (producto provisorio), el precio distinto del pedido y la lectura
    que el usuario corrigió. **Nunca entra stock sin la confirmación del usuario.**
+   - **El remito** (RF-CO-10, `productMatch.ts`): por código del proveedor, por código de barras o por el nombre entero; si no, una conjetura
+     entre los productos de ese proveedor: el del pedido entre los que tienen todo lo leído, el que el parecido elige, o el único con
+     la mayor parte de las palabras (60 % o más) si no lo contradice una medida. Si no hay, los parecidos para elegir.
    - **El cuaderno** (RF-VE-16) compara contra todo lo vendible, con funciones puras de `src/shared/likeness/`: lee el texto y cada
      producto igual (palabras, letras sueltas y medidas), puntúa qué parte de lo escrito tiene cada uno, pesada por lo rara que es la palabra, y
      decide. Los umbrales, cada uno con su motivo, están en `likenessRules.ts`; las abreviaturas, en `abbreviations.ts`. Se prueba
@@ -78,9 +80,9 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
      antes que el parecido. Su clave (`likenessKey`) es mucho más literal que el puntaje: guarda cada letra y cada número, porque lo que
      el puntaje junta de más se ve y se corrige, y lo que juntara la memoria vendría elegido. No entra en la auditoría: no la cambia la persona a mano, sale de las ventas que guarda.
    - Elegir un producto de los ofrecidos, o confirmarlo, no cuenta como corregir la lectura (`ai.correctedShare`).
-   - **Remitos y facturas no lo usan todavía.** Para usarlo en el remito: mover `readCatalogLikeness.ts` a `backend/app/`, pasarle
-     los productos del proveedor y llamar a `alikeProducts` y `chooseAlike` en lugar de `closestProduct`, y que la pantalla de Recepción
-     muestre las opciones. La factura hoy no lee renglones: antes habría que pedirlos.
+   - **El remito no usa la memoria:** `paper_text` no guarda de qué proveedor es cada texto. El mismo («TORN 8X50») es otro producto en cada
+     proveedor, y mezclaría lo que escriben ellos con lo que anota el local.
+   - La factura no lee renglones.
 5. **Pedido síncrono** con clave de idempotencia: el reintento recibe la misma
    lectura sin pagarla dos veces. Si falla, la pantalla ofrece «Reintentar» y «Cargar a mano» (RF-GE-09).
    - **Esperas** (`readingWaits.ts`): **30 s** hasta la primera señal del proveedor; **35 s** entre dos señales, porque Anthropic
@@ -152,13 +154,18 @@ cuánto se corta para decidir si lo usa en producción, y poder cambiarlo sin to
      termina, y «Reintentar» recibe esa lectura; si todavía sigue, la pantalla la espera en vez de fallar (`liveReading.ts`).
    - **«Dejar de leer»** es de la pantalla: el pedido sigue, porque ya se paga. «Reintentar» se vuelve a sumar a él, con lo que contó
      mientras tanto; si termina sin que nadie lo espere, esa lectura se guarda o se descarta con la planilla.
-   - **Leída de nuevo,** cada renglón busca el que era (`paperTwins.ts`): seguro, con el mismo texto a no más de dos lugares, o en el
+   - **Leída de nuevo,** cada renglón busca el que era (`domain/LiveReading/readTwins.ts`): seguro, con el mismo texto a no más de dos lugares, o en el
      mismo lugar con los mismos números e importes y a lo sumo una letra distinta por palabra. Solo entonces se esconde uno que la
      persona corrigió o quitó: esconder de más pierde una venta; mostrar de más se ve.
-   - **Otra foto después de un corte** (`matchUp.ts`) es de la misma hoja si trae al menos la mitad de lo leído antes; si no, es de otra:
+   - **Otra foto después de un corte** (`domain/LiveReading/matchUp.ts`) es de la misma hoja si trae al menos la mitad de lo leído antes; si no, es de otra:
      suma, sin sacar nada, y lo que se parece dice «Puede estar repetida». Una foto sin ventas tampoco saca nada.
    - **Para otra pantalla:** la ruta pasa a `readPhoto(c, tipo, { whileLooking, shown })` lo que conviene preparar mientras la IA mira y cómo
-     se ve cada elemento; la pantalla, a `readPhoto(ruta, foto, onStage)`, quien recibe las etapas. Hoy lo usa el cuaderno (RF-VE-05).
+     se ve cada elemento, con lo que el documento dijo antes de su lista (el proveedor del remito); la pantalla, a `readPhoto(ruta, foto, onStage)`, quien recibe las etapas. Lo
+     común de las pantallas está en `domain/LiveReading`: `readLive` (una foto, pedida una sola vez), `paperOnSheet` (los renglones en la planilla) y `ReadingStrip` (en qué
+     va). Lo usan el cuaderno (RF-VE-05) y el remito (RF-CO-02).
+   - **La factura y el comprobante** no tienen lista: solo se ven las etapas, con una más, `writing`, cuando la IA empieza a escribir. Si se
+     corta después, también es `reading_incomplete`. Sus datos no se muestran de a uno: son cuatro y se escriben en menos de un segundo. La foto
+     que llena un formulario es `formReading` (`domain/LiveReading`).
    - El avance de la subida es real (bytes que salieron); de la lectura no se inventa ningún porcentaje: se dice cuántos van.
 
 ## Justificación

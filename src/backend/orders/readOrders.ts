@@ -3,6 +3,7 @@
 import type { Kysely, Selectable } from "kysely";
 import type { Database } from "@backend/db/schema";
 import type { Order } from "@shared/orders/types";
+import { storedChain } from "@backend/app/storedChain";
 import { lineOf, type LineRow } from "./lineOf";
 import { missingOf } from "./missingOf";
 import { orderCode } from "@shared/orders/orderCode";
@@ -15,6 +16,7 @@ const linesOf = (db: Kysely<Database>, orderIds: string[]): Promise<LineRow[]> =
     .innerJoin("product", "product.id", "line.product_id")
     .selectAll("line")
     .select(["product.name", "product.code", "product.thumb_hash", "product.offer_until_day"])
+    .select(["product.vat_rate_e2 as product_rate_e2", "product.is_list_with_vat as product_with_vat"])
     .where("line.order_id", "in", orderIds)
     .orderBy("line.position")
     .execute();
@@ -26,11 +28,12 @@ const sentTotalOf = ({ sent_total_cents, sent_line_count }: OrderRow): Order["se
 
 const orderOf = (row: OrderRow, rows: LineRow[]): Order => {
   const isReceived = row.status === "partial" || row.status === "received";
-  const lines = rows.map((line) => lineOf(line, isReceived));
+  const lines = rows.map((line) => lineOf(line, { isDraft: row.status === "draft", isReceived }));
   return {
     id: orderCode(row.number),
     supplier: row.supplier,
     status: row.status,
+    discounts: storedChain(row),
     discount: row.discount_e2 / 100,
     lines,
     createdOn: row.created_day,

@@ -10,6 +10,7 @@ import { textLimits } from "@shared/bounds/textLimits";
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import type { DeliveryNote } from "@shared/receive/types";
+import { isWaiting } from "../noteSheet";
 import { useReceive } from "../useReceive";
 import { ORDER_STATUS, totalText } from "../receiveTexts";
 import { ManualFind } from "./ManualFind";
@@ -61,7 +62,7 @@ const OrderRow = (): JSX.Element => {
   );
 };
 
-// T8: the supplier read can be corrected, as on the computer (tapping its box).
+// T8: the supplier read can be corrected, as on the computer (tapping its box): once it is all read.
 const SupplierRow = (): JSX.Element => {
   const receive = useReceive();
   return (
@@ -69,7 +70,12 @@ const SupplierRow = (): JSX.Element => {
       <span
         class={`${text.quiet} ${styles.grow}`}
       >{`Proveedor ${receive.supplier.value || "sin elegir"}`}</span>
-      <Button variant="plain" size="sm" onClick={receive.pickSupplier}>
+      <Button
+        variant="plain"
+        size="sm"
+        offWhy={receive.step.value === "reading" ? "Esperá a que termine de leer" : null}
+        onClick={receive.pickSupplier}
+      >
         {receive.supplier.value ? "Cambiar" : "Elegir"}
       </Button>
     </div>
@@ -88,10 +94,45 @@ const Photo = ({ note }: { note: DeliveryNote }): JSX.Element | null => {
   );
 };
 
+// The invoice of the same photo (RF-CO-04), read after the lines.
+const InvoiceRow = ({ invoice }: Pick<DeliveryNote, "invoice">): JSX.Element | null => {
+  const isMissing = isWaiting(useReceive());
+  if (!invoice && !isMissing) return null;
+  return (
+    <div class={styles.row}>
+      <span class={`${text.quiet} ${styles.grow}`}>
+        Factura{" "}
+        {invoice ? (
+          <>
+            <span class={text.num}>{invoice.number}</span>
+            {` · ${formatMoney(invoice.total)} · vence ${dayMonth(invoice.dueDate)}`}
+          </>
+        ) : (
+          "no se llegó a leer"
+        )}
+      </span>
+    </div>
+  );
+};
+
+// Under the lines, so that they never move: how many leave an anomaly and the total.
+const Foot = (): JSX.Element => {
+  const receive = useReceive();
+  return (
+    <>
+      {receive.warnings.value > 0 && (
+        <Notice tone="urgent" icon="triangle-alert" isInline>
+          {`${countText(receive.warnings.value, "diferencia")} · van a Anomalías`}
+        </Notice>
+      )}
+      <span class={text.quiet}>{totalText(receive.lines.value)}</span>
+    </>
+  );
+};
+
 // Step 2 on the phone: the same as the computer in one column.
 export const PhoneVerify = ({ note }: { note: DeliveryNote }): JSX.Element => {
   const receive = useReceive();
-  const { invoice } = note;
   return (
     <>
       <Photo note={note} />
@@ -109,22 +150,10 @@ export const PhoneVerify = ({ note }: { note: DeliveryNote }): JSX.Element => {
         </Field>
       )}
       <OrderRow />
-      {invoice && (
-        <div class={styles.row}>
-          <span class={`${text.quiet} ${styles.grow}`}>
-            Factura <span class={text.num}>{invoice.number}</span>
-            {` · ${formatMoney(invoice.total)} · vence ${dayMonth(invoice.dueDate)}`}
-          </span>
-        </div>
-      )}
-      {receive.warnings.value > 0 && (
-        <Notice tone="urgent" icon="triangle-alert" isInline>
-          {`${countText(receive.warnings.value, "diferencia")} · van a Anomalías`}
-        </Notice>
-      )}
       <ManualFind />
       <PhoneLines />
-      <span class={text.quiet}>{totalText(receive.lines.value)}</span>
+      <InvoiceRow invoice={note.invoice} />
+      <Foot />
     </>
   );
 };

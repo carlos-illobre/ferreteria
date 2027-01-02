@@ -3,7 +3,7 @@
 // last manual price with who typed it.
 import type { Kysely, Selectable } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
-import { lastOrderDiscounts } from "@backend/app/lastOrderDiscounts";
+import { type LastDiscount, lastDiscountsOf } from "@backend/app/lastOrderDiscounts";
 import { shopClock } from "@backend/app/shopClock";
 import type { Database } from "@backend/db/schema";
 import type { ProductBarcode } from "@shared/catalog/types";
@@ -18,7 +18,7 @@ export interface FileFacts {
   listedAt: string;
   // The list's first, then the one associated (RF-VE-10), as the screen lists them.
   barcodes: ProductBarcode[];
-  lastOrderDiscountE2: number | null;
+  lastDiscount: LastDiscount | null;
   // «05/12, 10:12»; null while never counted.
   countedAt: string | null;
   lastManualPrice: ManualPriceRecord | null;
@@ -78,14 +78,14 @@ export const fileFacts = async (db: Db, product: ProductRow): Promise<FileFacts>
   const [listedAt, barcodes, discounts, countedAt, lastManualPrice] = await Promise.all([
     listedAtOf(db, product),
     barcodesOf(db, product.id),
-    lastOrderDiscounts(db, [product.id]),
+    lastDiscountsOf(db, [product.id]),
     countedAtOf(db, product.id),
     lastManualPriceOf(db, product.id),
   ]);
   return {
     listedAt,
     barcodes,
-    lastOrderDiscountE2: discounts.get(product.id) ?? null,
+    lastDiscount: discounts.get(product.id) ?? null,
     countedAt,
     lastManualPrice,
   };

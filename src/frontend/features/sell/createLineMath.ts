@@ -5,6 +5,7 @@ import { computed, type ReadonlySignal } from "@preact/signals";
 import { lineUnitPrice } from "@shared/sell/lineUnitPrice";
 import { manualPriceDeviation } from "@shared/sell/manualPriceDeviation";
 import { priceFromCost } from "@shared/sell/priceFromCost";
+import { vatByRate, type VatOfRate } from "@shared/sell/vatWithin";
 import type { ManualPriceRecord, PricingSettings, Product, SaleLine } from "@shared/sell/types";
 
 export interface LineMath {
@@ -13,6 +14,8 @@ export interface LineMath {
   unitPrice: (line: SaleLine) => number | null;
   // The cost with VAT, to check the calculation (lineamientos «Cobrar»).
   costOf: (line: SaleLine) => number;
+  // RF-PR-15: the VAT inside the sum of the products, by rate; a line without a price has none yet.
+  vatOf: (lines: SaleLine[]) => VatOfRate[];
   // How far a manual price is from the suggested one, when beyond the threshold (RF-PR-10).
   deviationOf: (line: SaleLine) => number;
 }
@@ -35,9 +38,17 @@ export const createLineMath = ({ products, settings, manualPrices }: LineMathFac
       ),
   );
   const productOf = (line: SaleLine): Product => byId.value.get(line.productId) as Product;
+  const unitPrice = (line: SaleLine): number | null => lineUnitPrice(line, productOf(line));
   return {
     productOf,
-    unitPrice: (line) => lineUnitPrice(line, productOf(line)),
+    unitPrice,
+    vatOf: (lines) =>
+      vatByRate(
+        lines.flatMap((line) => {
+          const price = unitPrice(line);
+          return price === null ? [] : [{ amount: price * line.quantity, rate: productOf(line).vatRate }];
+        }),
+      ),
     costOf: (line) => priceFromCost(productOf(line), null, line.supplierDiscount).withVat,
     deviationOf: (line) => {
       const suggested = priceFromCost(productOf(line), line.markup, line.supplierDiscount).unitPrice;

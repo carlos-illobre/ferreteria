@@ -4,7 +4,14 @@ import type { CameraSample } from "@domain/CameraSample/CameraSample";
 import { receivedInvoices } from "@domain/mocks/receivedInvoices";
 import { suppliers } from "@domain/mocks/suppliers";
 import { today } from "@domain/mocks/today";
-import type { ReadDeliveryNote, ReceiveData, ReceivingSaved, SaveReceiving } from "@shared/receive/types";
+import type { ReadingStage } from "@shared/reading/types";
+import type {
+  ReadDeliveryNote,
+  ReceiveData,
+  ReceivingSaved,
+  SaveReceiving,
+  SeenNoteLine,
+} from "@shared/receive/types";
 import { deliveryPhoto, type DeliveryPhoto } from "./deliveryPhoto";
 import { erpaDeliveryNote } from "./erpaDeliveryNote";
 
@@ -23,9 +30,19 @@ export const deliveryPaper = (): DeliveryPhoto | null => deliveryPhoto;
 // The phone's camera is the simulated paper (no live image).
 export const receiveCameraSample = (): CameraSample | null => ({ scene: "", photo: "", code: "" });
 
-// Reading the photo takes a moment (ADR-0034); the mock always reads ERPA's delivery note.
-export const readDeliveryNote: (photo: Blob) => Promise<ReadDeliveryNote> = async () =>
-  mockDelay(2600, { ...erpaDeliveryNote, readingId: null });
+// Reading the photo takes a moment (ADR-0034); the mock always reads ERPA's delivery note, line by line.
+export const readDeliveryNote = async (
+  _photo: Blob,
+  onStage: (stage: ReadingStage<SeenNoteLine>) => void,
+): Promise<ReadDeliveryNote> => {
+  const { lines, supplier, number, date, takenAt } = erpaDeliveryNote;
+  onStage({ stage: "looking" });
+  for (const [at, line] of lines.entries()) {
+    await mockDelay(500);
+    onStage({ stage: "element", element: { supplier, number, date, takenAt, line }, count: at + 1 });
+  }
+  return mockDelay(600, { ...erpaDeliveryNote, readingId: null });
+};
 
 export const discardReading: (readingId: string) => Promise<void> = async () => undefined;
 

@@ -8,8 +8,8 @@ import styles from "./LinesTable.module.css";
 const columns = [
   { label: "Producto y ganancia" },
   { label: "Cantidad" },
-  { label: "Precio", isRight: true },
-  { label: "Importe", isRight: true },
+  { label: "Precio por unidad", isRight: true },
+  { label: "Precio total", isRight: true },
   { label: "" },
 ];
 

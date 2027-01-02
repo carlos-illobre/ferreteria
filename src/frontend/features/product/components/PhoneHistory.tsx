@@ -4,6 +4,7 @@ import text from "@modules/ui-kit/client/theme/text.module.css";
 import { Disclosure } from "@modules/ui-kit/client/ui/index";
 import { useProductRecord } from "../useProductRecord";
 import { HistoryBars } from "./HistoryBars";
+import { listPriceName } from "./vatFacts";
 import { HistorySpanSwitch, riseOf } from "./HistoryCard";
 import hist from "./HistoryCard.module.css";
 import styles from "./ProductPhone.module.css";
@@ -24,7 +25,7 @@ export const PhoneHistory = (): JSX.Element => {
       <div class={`${hist.hist} ${styles.hist}`}>
         <HistorySpanSwitch isBlock />
         <HistoryBars months={months} />
-        <span class={text.quieter}>Precio de lista sin IVA</span>
+        <span class={text.quieter}>{listPriceName(record.file.value.product)}</span>
       </div>
     </Disclosure>
   );

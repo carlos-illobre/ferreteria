@@ -4,24 +4,53 @@ import { ActionBar, Button, Card, Stack } from "@modules/ui-kit/client/ui/index"
 import text from "@modules/ui-kit/client/theme/text.module.css";
 import { canDo } from "@domain/Access/canDo";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
+import { chainPercent, chainSaid, chainText } from "@shared/orders/chainText";
 import type { OrderStatus } from "@shared/orders/types";
 import { isAwaited } from "../orderLook";
 import { arrivalText } from "../orderStatusText";
 import { useOrder } from "../useOrder";
+import { DiscountHint } from "./OrderDiscount";
 import { OrderFind } from "./OrderFind";
 import { OrderNotice } from "./OrderNotice";
 import { OrderTotals } from "./OrderTotals";
-import { PercentInput } from "./PercentInput";
 import { PhoneLines } from "./PhoneLines";
 import { ReceiveButton } from "./ReceiveButton";
 import { SendButton } from "./SendButton";
 import { SuggestBar } from "./SuggestBar";
 import styles from "./OrderPhone.module.css";
 
+// What the discounts are; while they can be changed, tapped they open their sheet.
+const Discount = (): JSX.Element => {
+  const order = useOrder();
+  const chain = order.order.value.discounts;
+  const written = `${chainText(chain)} %`;
+  return (
+    <span class={styles.discount}>
+      {order.isDraft.value || order.canCorrect.value ? (
+        <Button
+          variant="soft"
+          icon="pen-line"
+          label={`Cambiar el descuento: ${chainSaid(chain)}`}
+          onClick={() => {
+            order.isCorrecting.value = true;
+            order.isDiscountOpen.value = true;
+          }}
+        >
+          {written}
+        </Button>
+      ) : (
+        <span class={`${text.row} ${text.num}`}>{written}</span>
+      )}
+      {chain.length > 1 && <span class={text.quieter}>{`Descuento real ${chainPercent(chain)}`}</span>}
+      <DiscountHint />
+    </span>
+  );
+};
+
 // The discount and, in a tap, the calendar with the shortcuts.
 const Terms = (): JSX.Element => {
   const order = useOrder();
-  const { discount, expectedOn } = order.order.value;
+  const { expectedOn } = order.order.value;
   const isDraft = order.isDraft.value;
   const when = isDraft
     ? expectedOn
@@ -32,13 +61,7 @@ const Terms = (): JSX.Element => {
     <Card>
       <div class={styles.terms}>
         <span class={`${text.quiet} ${styles.label}`}>Descuento</span>
-        <PercentInput
-          value={discount}
-          label="Descuento"
-          isLive
-          isReadOnly={!isDraft}
-          onChange={order.setDiscount}
-        />
+        <Discount />
         {isDraft ? (
           <Button
             variant="plain"

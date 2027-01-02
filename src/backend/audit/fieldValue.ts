@@ -1,10 +1,12 @@
 // A stored value as Actividad says it (RF-AU-19, ADR-0050 §9), by its column's name, as the tables name their units
-// (ADR-0023): cents and E4 as money, E2 as a percent, milli as a quantity, is_ and 0/1 as «Sí»/«No», an instant
+// (ADR-0023): cents and E4 as money, E2 as a percent, a chain of discounts as it is written (RF-CO-05), milli as a quantity, is_ and 0/1 as «Sí»/«No», an instant
 // and a day as the screens write them, a month by its name and year, a permission by its name, and a code in the words
 // of its screen (the table's values, S4 UI-18). Anything else as it was stored.
 import { dayMonthYear } from "@modules/es-ar/shared/dayMonthYear";
 import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
+import type { DiscountChain } from "@shared/orders/discountChain";
+import { chainText } from "@shared/orders/chainText";
 import { permissionCatalog } from "@shared/roles/permissionCatalog";
 import { businessDay } from "@backend/app/businessDay";
 import { monthName } from "@backend/app/monthName";
@@ -29,6 +31,7 @@ const formats: readonly [RegExp, Format][] = [
   [/_cents$/, (value) => formatMoney(number(value) / 100)],
   [/_e4$/, (value) => formatMoney(number(value) / 10_000)],
   [/_e2$/, (value) => `${formatDecimal(number(value) / 100)} %`],
+  [/_chain$/, (value) => `${chainText(JSON.parse(String(value)) as DiscountChain)} %`],
   [/_milli$/, (value) => formatDecimal(number(value) / 1000)],
   [/^is_|^can_/, (value) => (number(value) === 1 ? "Sí" : "No")],
   [/_at$/, instant],

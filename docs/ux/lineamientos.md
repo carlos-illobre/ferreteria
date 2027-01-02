@@ -74,7 +74,7 @@
   repite las entradas: solo cambian, con un titileo corto (se agrandan apenas y se ponen del color de la marca), los números que
   dependen de ese valor.
 - **[SI]** La acción por la que se entra a una pantalla lleva el botón principal (turquesa), en la computadora y en el
-  celular. Uno solo a la vez: en Roles es «Nuevo rol», y con cambios sin guardar pasa a ser «Guardar cambios».
+  celular. Puede haber más de uno si hay más de una acción importante (Ventas del día, con la caja sin abrir); en Roles es «Nuevo rol», y con cambios sin guardar pasa a ser «Guardar cambios».
 - **[SI]** Los botones más importantes llevan el brillo animado que los recorre: todo botón principal (salvo
   deshabilitado) y el de escanear.
 - **[OK]** Los globos de ayuda al pasar el mouse tienen este estilo: letra Kanit, fondo oscuro redondeado, sombra
@@ -230,9 +230,8 @@
   producto, en las sugerencias del buscador y en toda la venta en curso (precio y importe de cada renglón, total
   y lo que se cobra con cada medio de pago, con su recargo). Se recuerda y vale para todas las pantallas.
   Al tocarlo no aparece ningún aviso: alcanza con ver los asteriscos.
-- **[OK]** El menú lateral de la computadora muestra lo más importante para vender, en este orden: Vender (primero:
-  es lo más importante), Listas de precios (Planillas y Productos, juntas), Mercadería y Ventas del
-  día y caja. El resto (Clientes, Costos, RRHH, Reportes, Procesos, Sugerencias,
+- **[OK]** El menú lateral de la computadora muestra lo más importante para vender, `[SI]` en este orden: Listas de precios
+  (Productos, Planillas e Historial, juntas), Vender, Mercadería y Ventas del día y caja. Al entrar se sigue abriendo Vender (RF-US-07). El resto (Clientes, Costos, RRHH, Reportes, Procesos, Sugerencias,
   Administración, Configuración) va en «Más», que se abre ahí mismo y queda abierto en una
   pantalla secundaria. Con «Más» cerrado, el botón muestra la suma de los avisos de adentro (las anomalías
   abiertas), para que sigan a la vista.
@@ -250,7 +249,10 @@
   dos modos; en el celular el papel es más fino. Entra creciendo desde la captura chica, salvo sin animaciones.
 - **[OK]** La pantalla lista los reportes por estado (Pendientes, Hechos, Descartados) y por tipo; el detalle
   muestra el mensaje, las capturas (se agrandan al tocarlas), quién, cuándo y desde qué pantalla, con
-  «Marcar hecho» como acción principal.
+  «Marcar hecho» como acción principal, siempre a la vista debajo de lo demás, que se corre.
+- **[OK]** «Editar» está a la derecha del título del reporte. Los comentarios van al final, cada uno en su recuadro, y debajo la caja para
+  escribir otro con «Comentar», un botón suave: el fuerte sigue siendo «Marcar hecho» (RF-EM-05, RF-EM-06). Sin comentarios no se dice nada:
+  está solo la caja.
 
 ## Usuarios
 - **[SI]** Roles y permisos (CU-19): los roles los crea quien maneja el sistema; los únicos que trae son
@@ -285,9 +287,12 @@
 - **[SI]** La factura se elige con nombres que se entienden: «Factura B · Consumidor final» (por defecto)
   y «Factura A · Empresa con CUIT». No existe «sin factura». El botón dice solo «Factura B» o «Factura A»;
   «Consumidor final» y «Empresa con CUIT» van en el globo de ayuda (tooltip) del botón.
-- **[OK]** En cada renglón de la venta, debajo del precio, va el **costo con IVA** («Costo $ 10.258»), para que
+- **[OK]** En cada renglón de la venta, debajo del precio, va el **costo con IVA** («Costo $ 10.258 con IVA»), para que
   el vendedor verifique el cálculo (costo × ganancia = precio). El ojito lo tapa como al resto del cálculo.
-  En la computadora se lee sin esfuerzo (14 px), pero en gris y más fino, para no competir con el precio, que va en el color del texto.
+- **[SI]** El costo y el precio, en colores distintos y los dos legibles (RF-PR-17). `[OK]` El precio por unidad y el total, en el color del
+  texto y en negrita; el costo, más fino y en `--cost-text`, un color solo para eso: azul, o violeta en las paletas cuya marca es
+  azul (Acero, Arcilla), para que tampoco se confunda con un precio a mano, que va en el de la marca. Los títulos de la tabla son
+  «Precio por unidad» y «Precio total»; donde no hay títulos (celular, letra grande con zoom), cada importe lo dice.
 - **[SI]** En la computadora, un renglón con ganancia la dice en un botón chico, «Ganancia 100 %», que abre las cinco
   opciones, con la de ahora marcada, y «Otro» con su caja de % (RF-PR-02). Enter o «Usar» aplica y cierra; Esc cierra.
   `[OK]` Con el ojo puesto, la caja no muestra el % guardado (RF-PR-12).
@@ -328,6 +333,14 @@
 - **[OK]** La fecha esperada tiene un solo atajo, «Mañana»; «Elegir…» abre el calendario. En el celular,
   el botón de la fecha abre directo el calendario con ese atajo.
 - **[OK]** En el pedido, «Descuento del pedido» lleva un título del tamaño de los de las tarjetas: de él sale después el precio de venta.
+- **[SI]** Los descuentos van en **una sola caja**, «10+5+3» (también con espacios, «10-5-3» o «10% + 5%»; la coma es decimal). Lo que tiene
+  queda seleccionado al entrar; «+5» le suma uno, y «Sumar otro» pone el «+», que en el celular puede no estar.
+  - Abajo, con más de uno, la cuenta: lista, lo que deja cada uno con su «✕», el descuento real y los totales. Si un producto
+    tiene los suyos, cada paso muestra solo el %, sin importes que no cerrarían.
+  - El renglón tiene la misma caja, con su % real abajo y «propio» si es suyo. En el celular, tocar el descuento abre una hoja
+    con lo mismo.
+  - Lo que no se entiende queda en la caja con el motivo («El IVA se suma solo al final»), no se guarda y no deja enviar.
+  - Enviado, se leen; «Corregir» vuelve a abrir las cajas y avisa que cambia el precio sugerido, no lo vendido.
 - **[OK]** «Cancelar el pedido» es un botón rojo suave, para que se note; no compite con el principal.
 
 ## Ventas del día
@@ -336,8 +349,8 @@
   único lugar que dice el día.
 - **[OK]** (revisar) «Cargar ventas en papel» es el botón principal: en la cabecera, a la derecha; en el celular, en la barra de
   abajo. No se mueve al cambiar el filtro ni el día.
-- **[OK]** (revisar) El de la caja («Abrir», «Cerrar», «Ver el cierre») va con marco y a lo ancho en su tarjeta; en el celular, en la
-  del resumen. Para quien no puede cargar ventas en papel, «Abrir la caja» y «Cerrar la caja» son el principal, y en el celular el
+- **[SI]** «Abrir la caja» también es principal, mientras no se abrió. `[OK]` «Cerrar» y «Ver el cierre» van con marco; los tres, a lo
+  ancho en la tarjeta de la caja; en el celular, en la del resumen. Para quien no puede cargar ventas en papel, «Abrir la caja» y «Cerrar la caja» son el principal, y en el celular el
   de la caja va en la barra.
 - **[OK]** (revisar) Los filtros van solos en su renglón, con su «?», pegados a la lista.
 - **[OK]** «Cargar ventas en papel» pide el día (sin hora: la hora no se registra a mano) y, por cada venta,
@@ -375,8 +388,9 @@
 
 ## Precio, ofertas y revisión
 - **[OK]** La fórmula del precio es una sola pieza en Vender, Productos y Producto: lista del proveedor (dice
-  «vigente» si no hubo pedido), «− X % del último pedido» si lo hubo (RF-PR-08), + porcentaje, + IVA al final si
-  la lista no lo trae, y el precio por unidad; debajo, el sugerido del proveedor si la lista lo trae (RF-PR-09).
+  «vigente» si no hubo pedido), «− X % del último pedido» si lo hubo, con cada descuento si fueron varios: «(10+5+3)» (RF-PR-08),
+  + porcentaje, + IVA al final («IVA ya incluido en la lista» si lo trae, RF-PR-15), y el precio por unidad; debajo, el sugerido
+  del proveedor si la lista lo trae (RF-PR-09).
 - **[OK]** Un producto que nunca se vendió entra sin porcentaje (RF-PR-03): el renglón dice «Elegí el %» y
   el botón de cobrar también, hasta que se elige.
 - **[OK]** Las ofertas se ven al armar pedidos (RF-LP-16); Vender y Productos muestran el precio de la fórmula.
@@ -449,7 +463,7 @@
 - **[OK]** En el celular, Vender hace lo mismo que la computadora (RNF-06): tocar un renglón abre una hoja con
   la ganancia, la fórmula, el descuento sugerido, «Precio a mano» y «Sacar».
 - **[OK]** Pedido: el buscador suma productos de la lista del proveedor del pedido, en la computadora y en el
-  celular. En el celular, tocar un renglón abre cantidad, descuento propio y «Sacar», y «Llega …» abre la fecha.
+  celular. En el celular, tocar un renglón abre cantidad, descuentos propios y «Sacar», y «Llega …» abre la fecha.
 - **[OK]** En la deuda del cliente, un renglón vendido con precio a mano dice «a mano», y su cuenta muestra el
   precio a mano de ese día más lo que subió el costo del proveedor desde entonces (RF-CC-04).
 - **[OK]** En el celular, los renglones de Vender y de Recibir llevan la foto del producto (o la cámara para
@@ -464,12 +478,12 @@
 - **[OK]** Las facturas de proveedores no se tipean: en Mercadería › Facturas se les saca una **foto**, la aplicación
   lee proveedor, número, total y vencimiento, y se revisa lo leído antes de guardar (como el remito en Recibir).
 - **[OK]** Recibir compara el precio de la factura con el del pedido (neto de descuento); la anomalía ofrece
-  usar el de la factura o dejar el del pedido (RF-CO-09, RF-AN-02).
+  usar el de la factura o dejar el del pedido (RF-CO-09, RF-AN-02). El de lista, sin los descuentos del pedido, también coincide.
 - **[OK]** El precio por unidad se muestra al peso; el total se calcula con el precio exacto y se redondea al
   final (RF-PR-06).
 - **[OK]** El aviso de precio a mano usa el umbral de Administración (30 %) y avisa para arriba y para abajo
   («−75 % del sugerido: va a Anomalías»), en la computadora y en el celular (RF-PR-10). En los dos se puede
-  «Volver al calculado».
+  «Volver al calculado»: en la computadora, también «Quitar» en el renglón; y en «Precio a mano», «Quitar el precio a mano».
 - **[OK]** Cuenta corriente sin cliente pide elegirlo («¿A cuenta de quién?», solo los que pueden llevar a
   cuenta, con buscador por nombre). La venta en papel también pide el cliente para cuenta corriente, y la
   factura sigue al cliente. Con un cliente A, la factura dice «Elegida por el cliente».
@@ -547,9 +561,8 @@
   cada uno con su cantidad × precio por unidad y su importe, la suma, el recargo del medio de pago si tiene,
   el redondeo hacia arriba y el total (RF-PR-04, RF-PR-06). Tocando un producto se abre cómo sale su precio
   (los datos del producto), donde también está «Aplicar − X % del último pedido» y «Volver al calculado».
-- **[OK]** En la computadora, «Escanear» abre la cámara de la computadora y ofrece **«Escanear con el celular»** (el
-  conectado): la computadora espera lo que lea. Sin ninguno conectado ofrece **«Conectar el celular»**: dice «No hay
-  ningún celular conectado», muestra el QR con sus dos pasos y, cuando el celular entra, sigue sola con él (RF-US-06).
+- **[OK]** En la computadora, «Escanear» con **«Usar el celular»** (el conectado): la computadora espera lo que lea. Sin ninguno
+  conectado dice «No hay ningún celular conectado», muestra el QR con sus dos pasos y, cuando el celular entra, sigue sola con él (RF-US-06).
 - **[SI]** En la computadora, toda foto se saca en la misma ventana (RF-GE-19), que ofrece lo mismo al pie, con **«Usar el celular»** (o
   «Conectar el celular») y «Usar la computadora» para volver (botón suave: el fuerte es «Usar esta foto»). La foto del celular aparece entera donde estaba la cámara, con el mismo
   botón redondo para sacar otra. «Elegir un archivo» está siempre. En el celular, la cámara dice de qué es la foto y, si es
@@ -701,7 +714,7 @@ cálculo.
   solo Bloquear/Desbloquear arriba; Pedido no repite Recibir en la cabecera; Productos no repite «Asociar uno».
 - **[OK]** **Recepción** lee también la factura que vino con la mercadería (número, total y vencimiento) y al
   confirmar pasa sola a **Facturas**. Las que llegan aparte se fotografían desde Facturas.
-- **[OK]** En el celular **no hay desplazamiento horizontal**, salvo dentro de una planilla (P-26). La barra de abajo es Vender · Listas · Mercadería · Caja · Más.
+- **[OK]** En el celular **no hay desplazamiento horizontal**, salvo dentro de una planilla (P-26). La barra de abajo es Listas · Vender · Mercadería · Caja · Más.
 - **[OK]** En el celular también están: «Cómo sale el total» al cobrar, lo que se debe a cada proveedor, los costos
   por categoría, la lista, los descuentos y el total con IVA del pedido, las ventas por hora y, en el cliente,
   cómo se descuenta el pago, cuánto era cuando lo llevó y el último pago.
@@ -710,9 +723,9 @@ cálculo.
   lado, el **código actual** (o «Sin código de barras»). En las filas de Productos, el botón va debajo de la foto.
 - **[OK]** El código de barras se muestra como **texto plano** (sin fondo ni borde, para que no parezca un botón):
   cifras tabulares, los grupos separados (7 798 4567 7799 1) y el primer y el último dígito más suaves, como en el envase.
-- **[OK]** En Escanear (computadora), «Escanear con el celular» es el botón fuerte de la ventana, con la marca
-  «Conectado», porque va a ser la opción más elegida. «Usar la cámara de la computadora» queda como botón suave.
-- **[OK]** Al tocar «Escanear con el celular», en el celular se abre la misma hoja Escanear, sobre la pantalla que
+- **[OK]** En la computadora, al escanear o sacar una foto la ventana pregunta «¿Con qué cámara?»: «Usar el celular» es el botón
+  fuerte, con la marca «Conectado», porque va a ser la opción más elegida; «Usar la cámara de la computadora», suave.
+- **[OK]** Al tocar «Usar el celular», en el celular se abre la misma hoja Escanear, sobre la pantalla que
   tenga abierta; al leer el código se cierra sola y avisa «Listo: el código llegó a la computadora». Si en la
   computadora se cancela o se vuelve a su cámara, la hoja del celular se cierra.
 

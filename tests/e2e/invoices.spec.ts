@@ -1,5 +1,6 @@
 // CU-15 CU-18 RF-CO-04 RF-GE-07: in Facturas, photograph an invoice with the camera, check what was read, pick its
 // supplier and save it to be paid; then mark it paid. Each change is sent once its «Deshacer» goes by.
+import { byComputer } from "./byComputer";
 import { expect, test, type Page } from "@playwright/test";
 import { signedIn } from "./signedIn";
 
@@ -13,6 +14,7 @@ test("RF-CO-04: fotografiar una factura, guardarla para pagar y marcarla pagada"
   await signedIn(page, "/invoices");
   await page.getByRole("button", { name: "Fotografiar una factura" }).click();
   const camera = page.getByRole("dialog", { name: "Sacarle una foto a la factura" });
+  await byComputer(camera);
   await camera
     .locator("video")
     .evaluate(

@@ -6,7 +6,6 @@ import { CameraBlocked } from "@domain/CameraBlocked/CameraBlocked";
 import { useCamera, type Camera } from "@domain/CameraSample/useCamera";
 import { SpendNear } from "@domain/ReceiptUpload/SpendNear";
 import { invoiceCameraSample } from "../api";
-import { takenHint } from "./takenHint";
 import styles from "./InvoiceCamera.module.css";
 
 export interface InvoiceCameraProps {
@@ -26,7 +25,7 @@ const shootWith = (camera: Camera, onPhoto: (photo: Blob) => void): void => {
 
 const Viewfinder = ({ camera, isTaken }: { camera: Camera; isTaken: boolean }): JSX.Element => {
   if (camera.problem) return <CameraBlocked problem={camera.problem} onRetry={camera.retry} />;
-  const hint = isTaken ? takenHint() : "Encuadrá la factura entera, de frente";
+  const hint = isTaken ? "La foto de la factura" : "Encuadrá la factura entera, de frente";
   return (
     <div class={`${styles.cam} ${isTaken ? styles.isTaken : ""}`}>
       <CameraView

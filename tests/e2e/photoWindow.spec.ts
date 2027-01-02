@@ -1,6 +1,7 @@
 // RF-GE-19 (RF-VE-05, RF-CO-02, RF-CO-04, RF-RE-03): every document photographed on the computer opens the same window, with
 // the computer's camera on: the phone's photo, or a saved image, is read by its screen; and each photo asks for the permission of its own.
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { byComputer } from "./byComputer";
 import { apiVersion } from "../../src/shared/api-version";
 import { e2eIssuerToken } from "./e2eSession";
 import { askPhone, cameraOf, phoneOnSell, sentIn, shoot } from "./phonePhotoSteps";
@@ -51,7 +52,12 @@ const openWindow = async (page: Page, { path, taps, title }: Place): Promise<Loc
   await signedIn(page, path);
   for (const name of taps) await page.getByRole("button", { name, exact: true }).first().click();
   const window = page.getByRole("dialog", { name: title });
-  await expect(window.locator("video")).toBeVisible();
+  // No camera is on until one is chosen, and the phone's is the main button.
+  await expect(window.getByRole("button", { name: /^Usar el celular/ })).toHaveAttribute(
+    "data-shortcut",
+    "window.main",
+  );
+  await expect(window.locator("video")).toHaveCount(0);
   return window;
 };
 
@@ -70,6 +76,7 @@ for (const place of places) {
 
   test(`${place.what} se saca con la cámara de la compu, o se elige un archivo`, async ({ page }) => {
     const window = await openWindow(page, place);
+    await byComputer(window);
     await expect(async () => {
       await window.getByRole("button", { name: "Sacar la foto" }).click();
       await expect(window.getByRole("button", { name: "Sacarla de nuevo" })).toBeVisible({ timeout: 1000 });

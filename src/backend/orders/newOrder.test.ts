@@ -10,6 +10,7 @@ describe("a new order (POST /api/orders/new)", () => {
       id: "P-0001",
       supplier: "ERPA",
       status: "draft",
+      discounts: [],
       discount: 0,
       lines: [],
       createdOn: "2026-12-16",

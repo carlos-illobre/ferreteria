@@ -2,16 +2,8 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import { FormDialog } from "@modules/ui-kit/client/ui/index";
-import { discardReading } from "../api";
-import {
-  blankCostForm,
-  costProblems,
-  costOfForm,
-  filledForm,
-  type CostForm as Form,
-  type CostFormState,
-  type ReceiptRead,
-} from "../costForm";
+import { costProblems } from "../costForm";
+import { createCostForm } from "../createCostForm";
 import { useExpenses } from "../useExpenses";
 import { CostForm } from "./CostForm";
 
@@ -19,54 +11,29 @@ export interface AddCostDialogProps {
   onClose: () => void;
 }
 
-// RF-GE-07: a receipt read and not saved is discarded, so its photo is deleted.
-const discard = (read: ReceiptRead | null): void => {
-  if (read?.data.readingId) void discardReading(read.data.readingId).catch(() => undefined);
-};
-
-// The form and the receipt read, if any.
-const useCostForm = (today: string, categories: string[]): CostFormState & { read: ReceiptRead | null } => {
-  const [form, setForm] = useState<Form>(() => blankCostForm(today));
-  const [read, setRead] = useState<ReceiptRead | null>(null);
-  return {
-    form,
-    read,
-    patch: (change) => setForm((current) => ({ ...current, ...change })),
-    fill: (data) => {
-      const filled = filledForm(form, data, categories);
-      setForm(filled);
-      setRead({ data, filled });
-    },
-    removeReceipt: () => {
-      discard(read);
-      setRead(null);
-      setForm((current) => ({ ...current, receiptName: null }));
-    },
-    toCost: () => costOfForm(form, read),
-  };
-};
-
 // «Anotar un costo fijo» (taxes paid too): the receipt, optional, fills the form by itself; without it,
-// by hand. Saving needs what it was and the amount.
+// by hand. Saving needs what it was and the amount. Closed without saving, a receipt read is discarded (RF-GE-07).
 export const AddCostDialog = ({ onClose }: AddCostDialogProps): JSX.Element => {
   const expenses = useExpenses();
-  const state = useCostForm(expenses.data.today, expenses.data.categories);
+  const [cost] = useState(() => createCostForm(expenses.data.today, expenses.data.categories));
   const close = (): void => {
-    discard(state.read);
+    cost.end();
     onClose();
   };
   const save = (): void => {
+    const added = cost.toCost();
+    cost.end(true);
     onClose();
-    expenses.add(state.toCost());
+    expenses.add(added);
   };
   return (
     <FormDialog
       {...{ title: "Anotar un costo fijo", icon: "wallet" }}
-      problems={costProblems(state.form)}
+      problems={costProblems(cost.form.value)}
       onSave={save}
       onClose={close}
     >
-      <CostForm state={state} onSave={save} />
+      <CostForm cost={cost} onSave={save} />
     </FormDialog>
   );
 };

@@ -4,6 +4,7 @@
 // (RF-CO-07), the tape at another price (RF-CO-09) and a line in no list (RF-CO-08).
 import type { Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
+import { paramCatalog } from "@shared/admin/paramCatalog";
 import { productSearchText } from "@shared/catalog/productSearchText";
 import { addDays } from "@modules/es-ar/shared/addDays";
 import type { Database } from "../schema";
@@ -32,7 +33,7 @@ const products = [
     code: "1002",
     name: "Cinta aisladora 20 m negra",
     pack: 10,
-    priceE4: 12_000_000,
+    priceE4: 12_100_000,
     ordered: 10,
   },
 ];
@@ -41,7 +42,8 @@ const productRows = (now: string) =>
   products.map(({ id: productId, code, name, pack, priceE4 }) => ({
     ...{ id: productId, supplier_id: receiveIds.supplier, code, name, brand: null, presentation: null },
     ...{ search_text: productSearchText({ name, brand: null, code, presentation: null }) },
-    ...{ units_per_pack: pack, list_price_e4: priceE4, is_list_with_vat: 0 as const, vat_rate_e2: 2100 },
+    ...{ units_per_pack: pack, list_price_e4: priceE4, is_list_with_vat: 0 as const },
+    ...{ vat_rate_e2: paramCatalog.vat.initial * 100, is_vat_general: 1 as const },
     ...{ status: "listed" as const, stock_milli: 0, is_counted: 0 as const },
     ...{ catalog_version: 1, created_at: now },
   }));
@@ -53,7 +55,7 @@ const orderRow = (now: string, today: string) => ({
   ...{
     received_day: null,
     cancelled_day: null,
-    sent_total_cents: 2_430_000,
+    sent_total_cents: 2_439_000,
     sent_line_count: products.length,
   },
 });

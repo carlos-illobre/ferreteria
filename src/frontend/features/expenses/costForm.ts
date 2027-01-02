@@ -22,16 +22,6 @@ export interface ReceiptRead {
   filled: CostForm;
 }
 
-export interface CostFormState {
-  form: CostForm;
-  patch: (change: Partial<CostForm>) => void;
-  // What a receipt says fills the form; the user checks it.
-  fill: (data: ReceiptData) => void;
-  // The receipt taken out: what was read stays, to correct it by hand; its reading is discarded.
-  removeReceipt: () => void;
-  toCost: () => AddCost;
-}
-
 // The «Anotar un costo fijo» form: «Servicios» and today to start with.
 export const blankCostForm = (today: string): CostForm => ({
   category: "Servicios",
@@ -42,18 +32,29 @@ export const blankCostForm = (today: string): CostForm => ({
   receiptName: null,
 });
 
-// What was read replaces what is there; a field not read, or a category not of Administración's, keeps it.
+// The fields a receipt fills.
+export type FilledField = "category" | "name" | "amount" | "paidOn";
+
+// What was read replaces what is there, but not what the person typed or picked since the photo (kept); a field not read, or a category not of Administración's, keeps it.
 const categoryOf = (form: CostForm, { category }: ReceiptData, categories: string[]): string =>
   category !== null && categories.includes(category) ? category : form.category;
 
-export const filledForm = (form: CostForm, data: ReceiptData, categories: string[]): CostForm => ({
-  ...form,
-  category: categoryOf(form, data, categories),
-  name: data.name ?? form.name,
-  amount: data.amount ?? form.amount,
-  paidOn: data.paidOn ?? form.paidOn,
-  receiptName: data.receiptName,
-});
+export const filledForm = (
+  form: CostForm,
+  data: ReceiptData,
+  { categories, kept = [] }: { categories: string[]; kept?: Iterable<FilledField> },
+): CostForm => {
+  const typed = Object.fromEntries([...kept].map((field) => [field, form[field]]));
+  return {
+    ...form,
+    category: categoryOf(form, data, categories),
+    name: data.name ?? form.name,
+    amount: data.amount ?? form.amount,
+    paidOn: data.paidOn ?? form.paidOn,
+    receiptName: data.receiptName,
+    ...typed,
+  };
+};
 
 // RF-GE-14: saved with what it was and how much.
 export const costProblems = (form: CostForm): FormProblem[] => [

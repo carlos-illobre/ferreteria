@@ -38,9 +38,10 @@ Lo que pasa igual en todas las pantallas: errores, conexión, versiones, cámara
   - No hay cámara: «No encontramos una cámara», con «Conectá una cámara y tocá «Reintentar»».
   - Otra aplicación la está usando: «La cámara la está usando otra aplicación», con «Cerrá esa aplicación
     y tocá «Reintentar»».
-- **RF-GE-19** `[SI]` **Una foto se saca igual en todos lados.** En la laptop, el botón abre siempre la misma ventana con
-  **su cámara**, nunca primero un selector de archivos, y ofrece **la del celular** conectado, o conectarlo (RF-US-06); «Elegir un
-  archivo» queda adentro. La foto se revisa ahí: «Usar esta foto», o sacar otra. Vale para productos (RF-IN-11), remitos
+- **RF-GE-19** `[SI]` **Una foto se saca igual en todos lados.** En la laptop, el botón abre siempre la misma ventana, que
+  **pregunta con qué cámara**: la del **celular** (el botón principal; sin uno conectado, muestra cómo conectarlo, RF-US-06) o la de la
+  computadora. Ninguna se prende antes de elegirla; después se puede cambiar. «Elegir un archivo» queda adentro. Escanear un código
+  pregunta igual (RF-VE-01). Sin internet no hay qué elegir: abre la de la computadora. La foto se revisa ahí: «Usar esta foto», o sacar otra. Vale para productos (RF-IN-11), remitos
   (RF-CO-02), facturas (RF-CO-04), hojas del cuaderno (RF-VE-05) y comprobantes (RF-RE-03). En el celular, la foto se
   saca con su cámara, como siempre. Logos y capturas de pantalla no son fotos: se suben como archivo. Con el celular:
   - Abre la cámara sobre cualquier pantalla, diciendo de qué es la foto, y la manda al sacarla («Reintentar» si no llega).
@@ -64,8 +65,9 @@ costos fijos (RF-RE-03).
   formulario para cargar a mano.
 - **RF-GE-09** `[OK]` Si la lectura no responde en 30 s o falla, se muestra «No se pudo leer la foto» con
   «Reintentar» (no se paga dos veces) y «Cargar a mano». Una que se ve en vivo (ADR-0034 §9) y ya empezó puede seguir hasta 90 s,
-  mientras no pasen más de 35 s sin señales; si se corta a la mitad, la pantalla dice que está incompleta. Se puede
-  dejar de esperar (RF-VE-05).
+  mientras no pasen más de 35 s sin señales; si se corta a la mitad, la pantalla lo dice: en el cuaderno y el
+  remito, que pueden faltar renglones; en la factura y el comprobante, «La lectura se cortó». En los cuatro se puede
+  dejar de esperar con «Dejar de leer» (RF-VE-05, RF-CO-02, RF-CO-04, RF-RE-03).
 - **RF-GE-10** `[OK]` **Fotos de ejemplo** (ADR-0034 §1): mientras no hay un modelo de IA elegido,
   las fotos no se leen: la pantalla muestra la foto junto al formulario para cargar a mano, con el aviso «Las fotos
   todavía no se leen solas: cargá los datos mirando la foto.». Ningún texto promete que la foto se lee sola (bajo

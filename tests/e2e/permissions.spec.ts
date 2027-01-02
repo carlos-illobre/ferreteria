@@ -23,17 +23,12 @@ test("RF-US-23: una cuenta sin roles entra y ve que todavía no tiene permisos, 
   await expect(page.getByText("Te puede dar un rol: Usuario de prueba 1.")).toBeVisible();
   await expect(menu(page).getByRole("button", { name: "Vender" })).toHaveCount(0);
   await menu(page).getByRole("button", { name: "Más" }).click();
-  for (const name of [
-    "Clientes",
-    "Costos",
-    "RRHH",
-    "Reportes",
-    "Procesos",
-    "Sugerencias",
-    "Administración",
-  ]) {
+  for (const name of ["Clientes", "Costos", "RRHH", "Reportes", "Procesos", "Administración"]) {
     await expect(menu(page).getByRole("button", { name })).toHaveCount(0);
   }
+  // RF-EM-07: their own reports.
+  await menu(page).getByRole("button", { name: "Sugerencias" }).click();
+  await expect(page.getByText("Todavía no hay reportes")).toBeVisible();
   await menu(page).getByRole("button", { name: "Configuración" }).click();
   await expect(page.getByRole("heading", { name: "Configuración" })).toBeVisible();
 });
@@ -55,7 +50,7 @@ test("RF-US-22: «Mostrador» ve Vender y Productos, sin cambiar productos ni su
 }) => {
   const phone = await (await phoneContext(browser)).newPage();
   await signedIn(phone, "/catalog", e2eBarePhoneToken);
-  await expect(menu(phone).getByRole("button")).toHaveText(["Vender", "Listas", "Más"]);
+  await expect(menu(phone).getByRole("button")).toHaveText(["Listas", "Vender", "Más"]);
   await phone
     .getByText(/^Cable unipolar/)
     .first()

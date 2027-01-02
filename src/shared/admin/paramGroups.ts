@@ -33,6 +33,10 @@ const prices: ParamBlock[] = [
     ["pcts3", "Cuarto", "%"],
     ["pcts4", "Quinto", "%"],
   ]),
+  value("vat", "IVA", {
+    unit: "%",
+    desc: "El de los productos cuya lista no dice su porcentaje. Entre 0 y 100",
+  }),
   value("round", "Múltiplo de redondeo", {
     unit: "$",
     desc: "El total de cada venta se redondea hacia arriba",

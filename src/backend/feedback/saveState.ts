@@ -1,4 +1,4 @@
-// RF-EM-03: anyone marks a report Done or Discarded, or back to Pending; the last one to change it wins.
+// RF-EM-03: who reviews the reports marks a report Done or Discarded, or back to Pending; the last one to change it wins.
 import type { Context } from "hono";
 import type { AppEnv } from "@backend/app/appEnv";
 import { ApiError } from "@modules/request-guard/server/apiError";

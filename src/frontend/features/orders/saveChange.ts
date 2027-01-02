@@ -3,10 +3,10 @@
 // fails stays on screen, with «Reintentar» (RF-GE-02).
 import { saveOrRetry } from "@modules/ui-kit/client/ui/Toast/saveOrRetry";
 import type { Order } from "@shared/orders/types";
-import { saveDraft, saveSent, saveStatus } from "./api";
+import { saveDiscounts, saveDraft, saveSent, saveStatus } from "./api";
 import { orderSaveTexts } from "./orderSaveTexts";
 
-// The drafts whose last change the server does not have, by their id: each save is of the whole draft, so the last one
+// The orders whose last change the server does not have, by their id: each save is of the whole order, so the last one
 // is enough.
 const unsaved = new Map<string, Order>();
 
@@ -14,7 +14,7 @@ const unsaved = new Map<string, Order>();
 const saveUnsaved = async (id: string): Promise<void> => {
   const draft = unsaved.get(id);
   if (!draft) return;
-  await saveDraft(draft);
+  await (draft.status === "draft" ? saveDraft : saveDiscounts)(draft);
   if (unsaved.get(id) === draft) unsaved.delete(id);
 };
 
@@ -24,7 +24,7 @@ export const sendDraft = async ({ id, expectedOn }: Order, key: string): Promise
   await saveSent(id, expectedOn, key);
 };
 
-// ADR-0028: a change already on screen goes to the server as what the user did: a draft's content, sending it,
+// ADR-0028: a change already on screen goes to the server as what the user did: a draft's content, the discounts of one already sent, sending it,
 // or another state (cancelled, and each «Deshacer»).
 const sendChange = async (before: Order, after: Order, key: string): Promise<void> => {
   if (before.status === after.status) await saveUnsaved(after.id);

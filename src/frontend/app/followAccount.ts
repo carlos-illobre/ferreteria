@@ -61,10 +61,10 @@ const forgetOther = (): void => {
 
 // What the same account can no longer use: the sale without «Cobrar», the drawing without «Cambiar procesos», and
 // what waits or failed on a screen it can no longer open (S5 UI-1).
-const forgetLacking = (now: ReadonlySet<PermissionId>): void => {
+const forgetLacking = (now: ReadonlySet<PermissionId>, before: ReadonlySet<PermissionId>): void => {
   if (!now.has("sell.charge")) forgetKeptSale();
   if (!now.has("processes.edit")) forgetKeptDrawing();
-  dropLost(now);
+  dropLost(now, before);
 };
 
 // Answers whether another account came in over the screen of the one before.
@@ -75,7 +75,7 @@ export const followAccount = (before: WhoWasIn, signedIn: SignedInAccount): bool
   const isOther = wasOnDevice(account.email) || isOver;
   const now = new Set(permissions);
   if (isOther) forgetOther();
-  else forgetLacking(now);
+  else forgetLacking(now, before.permissions ?? now);
   void catalogReader(canAny(now, catalogReaders), isOther);
   if (!changedOnScreen(before, isOther, now)) return isOver;
   // S5 UI-5: the menu's numbers start again, before asking: none of what the person may no longer see.

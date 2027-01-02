@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { formatPercent } from "@modules/es-ar/shared/formatPercent";
 import { StepList, StepRow } from "@modules/ui-kit/client/ui/index";
+import { VatStep } from "@domain/PriceFormula/VatStep";
 import { accountLinePrice } from "@shared/customers/accountLinePrice";
 import type { AccountLine, AccountProduct } from "@shared/customers/types";
 import { priceFromCost } from "@shared/sell/priceFromCost";
@@ -33,7 +34,7 @@ const ListSteps = ({ line, product }: LineFormulaProps): JSX.Element => {
         label={`+ ${formatPercent(line.markup)} (el de la venta)`}
         amount={formatMoney(price.withMarkup ?? 0)}
       />
-      <StepRow label={`+ IVA ${formatPercent(product.vatRate)}`} amount={formatMoney(price.unitPrice ?? 0)} />
+      <VatStep product={product} price={price.unitPrice} />
     </>
   );
 };

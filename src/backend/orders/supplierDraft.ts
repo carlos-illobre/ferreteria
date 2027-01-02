@@ -1,25 +1,27 @@
 // CU-12: a supplier's draft, made when it has none: numbered from the «order» counter (ADR-0022 §5), with the
-// discount of its last order (RF-CO-05) and expected in three days. A supplier has one draft.
-import type { Transaction } from "kysely";
+// discounts of its last order (RF-CO-05) and expected in three days. A supplier has one draft.
+import type { Kysely, Transaction } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
 import { newId } from "@backend/app/newId";
 import { nextNumber } from "@backend/app/nextNumber";
+import { chainColumns, storedChain } from "@backend/app/storedChain";
 import { forUpdate } from "@backend/db/dialect";
 import type { Database } from "@backend/db/schema";
 import { addDays } from "@modules/es-ar/shared/addDays";
+import type { DiscountChain } from "@shared/orders/discountChain";
 
 type Trx = Transaction<Database>;
 
-// RF-CO-05: the one of the last order sent to the supplier; 0 with none.
-const lastDiscountE2 = async (trx: Trx, supplierId: string): Promise<number> => {
-  const last = await trx
+// RF-CO-05: the ones of the last order sent to the supplier; none without one.
+export const lastDiscounts = async (db: Kysely<Database>, supplierId: string): Promise<DiscountChain> => {
+  const last = await db
     .selectFrom("purchase_order")
-    .select("discount_e2")
+    .select(["discount_e2", "discount_chain"])
     .where("supplier_id", "=", supplierId)
     .where("status", "in", ["sent", "partial", "received"])
     .orderBy("number", "desc")
     .executeTakeFirst();
-  return last?.discount_e2 ?? 0;
+  return last ? storedChain(last) : [];
 };
 
 const insertDraft = async (
@@ -35,7 +37,7 @@ const insertDraft = async (
       number,
       supplier_id: supplierId,
       status: "draft",
-      discount_e2: await lastDiscountE2(trx, supplierId),
+      ...chainColumns(await lastDiscounts(trx, supplierId)),
       created_at: now.toISOString(),
       created_day: today,
       sent_day: null,

@@ -42,6 +42,15 @@
     padding-bottom: 3px;
     line-height: 1.25;
   }
+  .takeOff {
+    padding: 0 4px;
+    font-weight: 700;
+    color: var(--brand);
+    border-bottom: 1px solid transparent;
+  }
+  .takeOff:hover {
+    border-bottom-color: currentColor;
+  }
   .hint {
     display: block;
     font-size: var(--t12);

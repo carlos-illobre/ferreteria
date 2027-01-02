@@ -14,9 +14,9 @@
 ## Navegación
 | Celular: barra inferior | Laptop: menú lateral |
 |---|---|
-| **Vender** · **Listas** · **Mercadería** · **Caja** · **Más** | Las mismas secciones, con los ítems de "Listas de precios", "Mercadería" y "Más" desplegados |
+| **Listas** · **Vender** · **Mercadería** · **Caja** · **Más** | Las mismas secciones, con los ítems de "Listas de precios", "Mercadería" y "Más" desplegados |
 
-- **Listas de precios:** Planillas · Productos · Historial. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
+- **Listas de precios:** Productos · Planillas · Historial, `[SI]` en ese orden. [OK: se juntan en una sección; en la barra del celular dice «Listas»]
 - **Mercadería:** Inventario · Recepción · Pedidos · Facturas. [SI: nombres y contenido de Mercadería y Más; el nombre «Mercadería» de la sección, OK]
 - **Más** (por cuánto se usa): Clientes · Costos · RRHH · Reportes · Procesos · Sugerencias ·
   Administración · Configuración.
@@ -42,7 +42,7 @@
 | **Buscador** | Productos, Vender, Inventario, Pedido | Texto + botón de escanear (cámara). En la laptop recibe también lo escaneado desde el celular. Contextos venta/compra (CU-06). Orden de lo que muestra: RF-VE-14. |
 | **Tarjeta de producto** | Resultados de búsqueda | Nombre, marca, presentación, proveedor, precio sugerido, stock o "sin contar", discontinuado (RF-VE-01). |
 | **Asociar código** | Al escanear un código desconocido | "No conozco este código: buscá el producto" → elegir → queda asociado (RF-VE-10). |
-| **Fórmula explicada** | Vender, Detalle de producto, Cliente | Base (y su origen) → IVA → % ganancia, con valores (CU-07); el recargo y el redondeo van sobre el total de la venta. |
+| **Fórmula explicada** | Vender, Detalle de producto, Cliente | Base (y su origen) → % ganancia → IVA, sumado o ya incluido en la lista, con valores (CU-07, RF-PR-15); el recargo y el redondeo van sobre el total de la venta. |
 | **Selector de %** | Vender, Productos, Producto | Las 5 opciones (300/200/100/50/25) y «Otro», con el último elegido marcado; en el renglón de Vender en la computadora, el botón «Ganancia 100 %», que las abre (RF-PR-02). |
 | **Teclado numérico grande** | Cantidades, montos, precio manual | Respeta el paso de venta de los productos fraccionables (RF-VE-07). |
 | **Aviso de anomalía** | Tras una operación que la genera | Mensaje breve no bloqueante ("Quedó registrado en Anomalías"). |
@@ -144,7 +144,7 @@
 - **Paso 2:** verificación: proveedor, número, fecha y renglones leídos, vinculados a productos y al
   pedido abierto; cualquier cantidad se corrige antes de confirmar.
 - **Paso 3:** confirmar → suma stock; el pedido cambia de estado.
-- **Estados:** leyendo · renglón sin producto en listas (se crea provisorio) ·
+- **Estados:** leyendo, renglón por renglón · cortado (no se confirma sin contestarlo) · renglón sin producto en listas (se crea provisorio) ·
   diferencias con el pedido · precio facturado distinto (avisos de anomalía) · sin pedido.
 
 ### P-08 Pedidos
@@ -154,9 +154,10 @@
   armar con los sugeridos de un proveedor · cancelar.
 
 ### P-09 Pedido
-- **Muestra:** proveedor; renglones (producto, cantidad, precio de lista, descuento); % de descuento
-  del pedido precargado; fecha esperada; sugeridos por stock mínimo; buscador en contexto compra (con ofertas).
-- **Acciones:** agregar/quitar · cambiar descuento del pedido o de un renglón · fijar fecha · marcar enviado.
+- **Muestra:** proveedor; renglones (producto, cantidad, precio de lista, descuentos); descuentos del pedido, precargados y
+  con la cuenta paso a paso; fecha esperada; sugeridos por stock mínimo; buscador en contexto compra (con ofertas).
+- **Acciones:** agregar/quitar · cambiar, sumar o sacar descuentos del pedido o de un renglón · fijar fecha · marcar enviado ·
+  corregir los descuentos de uno enviado.
 
 ### P-10 Clientes
 - **Muestra:** buscador por nombre; lista con deuda actual de cada cliente; bloqueados marcados.
@@ -409,14 +410,18 @@ Solo en la computadora (RF-TE-01). Se abre desde la tarjeta «Teclado» de Confi
 
 ### P-18 Sugerencias
 - **Muestra:** lista de reportes (pendientes primero) con tipo (error o mejora), mensaje, quién, cuándo,
-  pantalla de origen y capturas; filtros por tipo y estado.
-- **Acciones:** nuevo reporte (con el botón redondo de la cabecera, como en las demás) · ver un reporte con sus capturas en grande · marcar Pendiente, Hecho o Descartado.
+  pantalla de origen y capturas; filtros por tipo y estado. En la lista, cuántos comentarios tiene y «Nuevo» si hay algo de otra persona sin
+  ver (RF-EM-08). En el reporte, quién lo editó y los comentarios. Sin el permiso «Sugerencias», solo los propios y sin cambiar el estado
+  (RF-EM-07).
+- **Acciones:** nuevo reporte (con el botón redondo de la cabecera, como en las demás) · ver un reporte con sus capturas en grande · marcar Pendiente, Hecho o Descartado ·
+  editar el reporte y ver el original · comentar · corregir y borrar un comentario propio.
 - **En todas las pantallas:** un botón chico de reportar abre el formulario con la captura de esa pantalla ya
   adjunta; al mandar, se vuelve a la pantalla igual que estaba.
 - **Captura en grande, desde el reporte:** al tocarla se abre sobre toda la ventana como una foto impresa, con «Marcar», «Flecha», «Texto», «Deshacer», «Borrar todo»,
   «Cancelar» y «Listo» (en el celular, en dos renglones y con «Deshacer» y «Borrar todo» solo con su ícono); RF-EM-04.
 - **Estados:** sin reportes · reporte sin capturas · mensaje vacío (no deja mandar) · captura sin marcas, marcada o con un texto a medio
-  escribir · irse con marcas sin guardar (pregunta).
+  escribir · irse con marcas sin guardar (pregunta) · sin comentarios · comentario o edición que no se pudo guardar («Reintentar») · otra persona
+  editó el reporte mientras tanto.
 
 ## Cobertura
 Cada CU tiene al menos una pantalla: CU-01 (P-01, P-16c, P-19) · CU-02 (P-16, P-16b, P-17) · CU-03 (P-15) ·
@@ -473,6 +478,8 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-PR-09 | P-02, P-04 | «Sugerido por PROVEEDOR» debajo de la fórmula |
 | RF-PR-11 | P-04, P-16 | Recargo en «Cómo paga»; recargo o descuento por medio en Ventas |
 | RF-PR-12 | Todas | Ojo en la cabecera |
+| RF-PR-15, RF-PR-17 | P-04 | «Costo … con IVA» en otro color; «Precio por unidad», «Precio total»; «IVA 21 % incluido» en «Cómo sale el total» |
+| RF-PR-16 | P-16 | «IVA», en Precios |
 | RF-VE-01 | P-02, P-04, P-06 | Buscador con marca, presentación, proveedor, stock, «Discontinuado»; escanear con la cámara |
 | RF-VE-02 | P-04 | Renglón «Sin stock» que se cobra igual |
 | RF-VE-03, RF-VE-04 | P-04, P-05 | Factura A o B; un medio de pago por venta |
@@ -493,7 +500,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-IN-11 | Todas las listas de productos | Foto o cámara para sacarla; en la computadora, también con el celular conectado |
 | RF-IN-13 | P-06 | «Sugeridos para contar» |
 | RF-IN-14 | P-02 | Filtros «Sin contar» y «Sin stock» |
-| RF-CO-01, RF-CO-05, RF-CO-06 | P-08, P-09 | Pedidos con fecha esperada, descuento precargado y estados (con «Cancelado») |
+| RF-CO-01, RF-CO-05, RF-CO-06 | P-08, P-09 | Pedidos con fecha esperada, descuentos uno sobre otro, precargados y corregibles, y estados (con «Cancelado») |
 | RF-CO-02, RF-CO-07, RF-CO-08, RF-CO-09 | P-07 | Foto del remito, lectura, diferencias, provisorio |
 | RF-CO-03 | Sin pantalla | Costo de la lectura de fotos |
 | RF-CO-04 | P-13b | Facturas con vencimiento, «Marcar pagada» |
@@ -519,7 +526,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-CF-29 | P-23 | El modelo de IA, la clave de su proveedor y cada cuánto falla la lectura |
 | RF-CF-16 | P-23, P-16 | Claves de servicios: cargar, reemplazar y borrar, nunca mostradas, y el proyecto de los pedidos; «Datos públicos» en los parámetros |
 | RF-CF-08 a RF-CF-10, RF-CF-12, RF-CF-13, RF-CF-18, RF-CF-20 | P-16 | «Copias de seguridad»: conexión, estado, avisos, registro y ajustes |
-| RF-EM-01 a RF-EM-04 | P-18 y el botón de la cabecera | Reportar error o mejora, con la captura marcada; lista de reportes |
+| RF-EM-01 a RF-EM-08 | P-18 y el botón de la cabecera | Reportar error o mejora, con la captura marcada; lista de reportes, sus comentarios y su edición |
 | RNF-06 | Todas | Mismas funciones en la compu y el celular |
 | RNF-07 | Todas | Nada se imprime |
 | RNF-08 | Varias | «Deshacer» en el aviso de las acciones que no se revierten con el mismo control |

@@ -15,6 +15,25 @@ const expected: ColumnKinds<FeedbackTables> = {
     created_at: "text",
   },
   feedback_shot: { report_id: "text", position: "integer", name: "text", file_hash: "text" },
+  feedback_comment: {
+    id: "text",
+    report_id: "text",
+    user_id: "text",
+    text: "text",
+    created_at: "text",
+    edited_at: "text null",
+    turn: "integer",
+  },
+  feedback_edit: {
+    report_id: "text",
+    version: "integer",
+    original_kind: "text",
+    original_message: "text",
+    user_id: "text",
+    edited_at: "text",
+    turn: "integer",
+  },
+  feedback_seen: { report_id: "text", user_id: "text", turn: "integer" },
 };
 
 it("ADR-0022 §6: the tables of Sugerencias match the database the migrations leave", async () => {

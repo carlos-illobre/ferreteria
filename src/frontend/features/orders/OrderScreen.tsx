@@ -3,6 +3,7 @@ import type { JSX } from "preact";
 import { useEffect } from "preact/hooks";
 import { useRoute } from "preact-iso";
 import { useLoaded } from "@modules/ui-kit/client/store/useLoaded";
+import { useUnsaved } from "@lib/router/useUnsaved";
 import { Empty, useScreenTitle, useViewport } from "@modules/ui-kit/client/ui/index";
 import { deviceRows } from "@domain/DeviceCatalog/deviceCatalog";
 import { getOrder } from "./api";
@@ -40,6 +41,7 @@ const useSuggestedOnOpen = (order: OrderStore): void =>
 const Loaded = ({ order }: { order: OrderStore }): JSX.Element => {
   useScreenTitle(`Pedido a ${order.order.value.supplier}`);
   useSuggestedOnOpen(order);
+  useUnsaved(() => order.unread.value.size > 0);
   return (
     <OrderContext.Provider value={order}>
       <OrderHeadActions />

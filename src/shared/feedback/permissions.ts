@@ -6,7 +6,8 @@ export const permissions: PermissionDeclaration[] = [
     id: "feedback.manage",
     group: "Sugerencias",
     name: "Sugerencias",
-    explanation: "Ver los reportes de errores y mejoras y marcarlos hechos o descartados.",
+    explanation:
+      "Ver los reportes de errores y mejoras de todos, editarlos, contestarlos y marcarlos hechos o descartados.",
     needs: [],
   },
 ];

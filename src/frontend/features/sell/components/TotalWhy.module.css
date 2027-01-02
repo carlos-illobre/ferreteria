@@ -78,6 +78,17 @@
   .why .sum {
     border-top: 1px dashed var(--rule);
   }
+  /* Under «Suma de los productos»: of it, how much is VAT. */
+  .vat {
+    display: block;
+    font-size: var(--t12);
+    line-height: var(--l16);
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .vatAmount {
+    white-space: nowrap;
+  }
   .hint {
     display: block;
     font-size: var(--t12);

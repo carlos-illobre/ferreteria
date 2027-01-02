@@ -56,6 +56,7 @@
     --pay-card-soft: #f1e9fe;
     --pay-account: #c0762a;
     --pay-account-soft: #fbefe2;
+    --cost-text: #7a3fb8;
     --chart-prev: #c5ceda;
     /* Capas, vidrio y lo de afuera del teléfono */
     --backdrop: rgba(19, 35, 58, 0.32);
@@ -131,6 +132,7 @@
     --pay-card-soft: #31274a;
     --pay-account: #e0954a;
     --pay-account-soft: #3a2a1b;
+    --cost-text: #cda3ff;
     --chart-prev: #4a546b;
     /* Capas, vidrio y lo de afuera del teléfono */
     --backdrop: rgba(0, 0, 0, 0.6);

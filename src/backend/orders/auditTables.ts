@@ -24,6 +24,7 @@ const purchaseOrder: AuditTable = {
       supplier_id: "Proveedor",
       status: "Estado",
       discount_e2: "Descuento",
+      discount_chain: "Descuentos, uno sobre otro",
       created_at: "Creado",
       created_day: "Día en que se empezó",
       sent_day: "Día en que se envió",
@@ -46,6 +47,7 @@ const purchaseOrder: AuditTable = {
     "supplier_id",
     "status",
     "discount_e2",
+    "discount_chain",
     "created_at",
     "created_day",
     "sent_day",
@@ -70,11 +72,13 @@ const purchaseOrderLine: AuditTable = {
       offer_price_e4: "Precio de oferta",
       quantity_milli: "Cantidad",
       discount_e2: "Descuento",
+      discount_chain: "Descuentos, uno sobre otro",
       received_milli: "Recibido",
     },
   },
   targetsOf: () => [],
-  ignore: ["id"],
+  // The VAT terms follow from the list: nobody changes them here.
+  ignore: ["id", "is_list_with_vat", "vat_rate_e2"],
   isReplaced: true,
   notPersonal: [
     "order_id",
@@ -84,6 +88,7 @@ const purchaseOrderLine: AuditTable = {
     "offer_price_e4",
     "quantity_milli",
     "discount_e2",
+    "discount_chain",
     "received_milli",
   ],
 };

@@ -10,11 +10,12 @@ import { menuCounts } from "./menuCounts";
 // What opens an entry of the menu: a section without tabs, or a tab.
 export interface MenuOpener {
   permissions: readonly PermissionId[];
+  // RF-EM-07: without them it opens all the same, with only what is the person's own; it is no first screen for them.
+  isForAnyone?: true;
 }
 
 // The app menu. Section ids without tabs are screen ids.
 export const menu: MenuSection<MenuOpener>[] = [
-  { id: "sell", name: "Vender", icon: "shopping-cart", key: "V", permissions: ["sell.charge"] },
   {
     id: "prices",
     name: "Listas de precios",
@@ -22,11 +23,12 @@ export const menu: MenuSection<MenuOpener>[] = [
     icon: "search",
     key: "L",
     tabs: [
-      { id: "lists", name: "Planillas", permissions: ["lists.view"] },
       { id: "catalog", name: "Productos", permissions: ["products.view"] },
+      { id: "lists", name: "Planillas", permissions: ["lists.view"] },
       { id: "price-history", name: "Historial", permissions: ["lists.import"] },
     ],
   },
+  { id: "sell", name: "Vender", icon: "shopping-cart", key: "V", permissions: ["sell.charge"] },
   {
     id: "depot",
     name: "Mercadería",
@@ -97,6 +99,7 @@ export const menu: MenuSection<MenuOpener>[] = [
     key: "S",
     isMore: true,
     permissions: ["feedback.manage"],
+    isForAnyone: true,
   },
   administrationSection,
   { id: "settings", name: "Configuración", icon: "settings", key: "G", isMore: true, permissions: [] },

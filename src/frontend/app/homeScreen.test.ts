@@ -25,7 +25,12 @@ describe("homeScreen", () => {
     expect(homeScreen()).toBe("users");
   });
 
-  it("RF-US-23: sin roles no hay primera pantalla: Configuración la puede abrir cualquiera", () => {
+  it("RF-EM-07: Sugerencias, que abre cualquiera, es la primera solo de quien las revisa", () => {
+    myPermissions.value = new Set(["users.manage"]);
+    expect(homeScreen()).toBe("users");
+  });
+
+  it("RF-US-23: sin roles no hay primera pantalla: Configuración y Sugerencias las puede abrir cualquiera", () => {
     myPermissions.value = new Set();
     expect(homeScreen()).toBeNull();
   });
