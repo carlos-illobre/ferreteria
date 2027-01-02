@@ -17,14 +17,16 @@ const isHeader = (row: Sheet["rows"][number]): boolean => row.map(cellText).join
 const hasHeader = (sheet: Sheet): boolean => sheet.rows.some(isHeader);
 
 // The offer is for the presentation; the list price, for the unit.
-const withOffer = (product: ParsedProduct, offer: IxnovaOffer | undefined): ParsedProduct =>
-  offer
-    ? {
-        ...product,
-        offerPriceE4: Math.round((offer.offerPrice * 10_000) / (product.unitsPerPack ?? 1)),
-        offerUntilDay: offer.offerUntilDay,
-      }
-    : product;
+const withOffer = (product: ParsedProduct, offer: IxnovaOffer | undefined): ParsedProduct => {
+  if (!offer) return product;
+  if ("note" in offer)
+    return { ...product, quantityNote: [product.quantityNote, offer.note].filter(Boolean).join(" · ") };
+  return {
+    ...product,
+    offerPriceE4: Math.round((offer.offerPrice * 10_000) / (product.unitsPerPack ?? 1)),
+    offerUntilDay: offer.offerUntilDay,
+  };
+};
 
 // Rows with a code are products; the rest (groups, blanks) only organize the list.
 const readSheet = (sheet: Sheet): (ParsedProduct | null)[] =>

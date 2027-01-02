@@ -70,14 +70,35 @@ describe("ixnova", () => {
       quantityNote: "Dcto. 10 x 6 Unds.",
     });
     expect(product("0051310/2")?.quantityNote).toBe("DCTO X 12-24U");
-    expect(list.products.filter((item) => item.quantityNote)).toHaveLength(64);
+    expect(list.products.filter((item) => item.quantityNote)).toHaveLength(65);
   });
 
   it("RF-LP-16: the sheet's offers with their last day, per unit like the list price", () => {
     expect(product("0002GEL0001")).toMatchObject({ offerPriceE4: 10_029_900, offerUntilDay: "2026-09-01" });
     expect(product("00XGD6X1.3/4")?.offerPriceE4).toBe(160_355);
-    expect(list.products.filter((item) => item.offerPriceE4 !== null)).toHaveLength(54);
+    expect(list.products.filter((item) => item.offerPriceE4 !== null)).toHaveLength(53);
     expect(product("0020250/1")).toMatchObject({ offerPriceE4: null, offerUntilDay: null });
+  });
+
+  it("RF-LP-13 RF-LP-16: an offer from a quantity on is not the price of one: it is said with the quantity discounts", () => {
+    const offers = {
+      name: "Ofertas vigentes",
+      rows: [["Marca", "Cod Articulo", "", "", "Oferta 1", ""]] as never[][],
+    };
+    const offer = (code: string, text: string) => [null, code, "", 100, text, "1/9/2026"] as never[];
+    offers.rows.push(offer("01", "24 a 9999999 u.: $ 80,00 c/u"), offer("02", "6 a 11 u.: $ 90,00 c/u"));
+    offers.rows.push(offer("03", "1 u. o más: $ 70,00 c/u"));
+    const rows = [
+      ["X", "01", "A", 100, 100, "21%"],
+      ["X", "02", "B (Dcto. 5 x 3 Unds.)", 100, 100, "21%"],
+      ["X", "03", "C", 100, 100, "21%"],
+    ];
+    const { products } = ixnova.parse([...book(rows), offers], fileName);
+    expect(products.map(({ offerPriceE4, quantityNote }) => [offerPriceE4, quantityNote])).toEqual([
+      [null, "24 u. o más: $ 80,00 c/u, hasta el 1/9/2026"],
+      [null, "Dcto. 5 x 3 Unds. · 6 a 11 u.: $ 90,00 c/u, hasta el 1/9/2026"],
+      [700_000, null],
+    ]);
   });
 
   it("RF-LP-06: without the «SIN IVA» banner the parser does not know, so the user is asked", () => {
