@@ -109,11 +109,24 @@ describe("«Importar con el lector de antes» (RF-LP-02)", () => {
     ).toEqual(["jump"]);
   });
 
+  const both =
+    (one: (sheet: xlsx.WorkSheet) => void, other: typeof one) =>
+    (sheet: xlsx.WorkSheet): void => {
+      one(sheet);
+      other(sheet);
+    };
   const row = (at: number, cells: (string | number | null)[]) => (sheet: xlsx.WorkSheet) =>
     void xlsx.utils.sheet_add_aoa(sheet, [cells], { origin: { r: at, c: 0 } });
   it.each([
     ["a row it did not read", row(57, ["X1", "Nuevo", "consultar", 1, 1]), "rows"],
-    ["a title nobody knew, with data", row(2, [null, null, null, null, null, 99.5]), "columns"],
+    [
+      "a title nobody knew, with data",
+      both(
+        row(0, [null, null, null, null, null, null, "Contado"]),
+        row(2, [null, null, null, null, null, null, 99.5]),
+      ),
+      "columns",
+    ],
     ["another header", row(57, ["Código", "Descripción", "Precio Bulto"]), "titles"],
     ["a row with its cells out of place", row(2, [null, "CFCINTSA0101", "Cinta", 5, 6]), "rows"],
   ] as [string, (sheet: xlsx.WorkSheet) => void, string][])(
@@ -122,6 +135,18 @@ describe("«Importar con el lector de antes» (RF-LP-02)", () => {
       expect(read(threeGe, changed(threeGe, change), byReader).causeKinds).toContain(kind);
     },
   );
+
+  it("RF-LP-21: a hidden new product left out is told, though nobody knows its row", () => {
+    const [first, ...others] = before.products;
+    const without = { isByReader: true, inForce: { "3GE": { ...before, products: others } } };
+    const hidden = changed(threeGe, (sheet) => void (sheet["!rows"] = [{}, {}, { hidden: true }]));
+    const ruling = rulingFor(read(threeGe, hidden, without), "leave");
+    const left = read(threeGe, hidden, { ...without, rulings: [ruling] });
+    expect(first).toBeDefined();
+    expect(left.unread).toEqual([
+      { ...{ sheet: "Lista", row: 0 }, reason: expect.stringContaining("quedó afuera") },
+    ]);
+  });
 
   it("RF-LP-21: the sheet as it came asks nothing", () => {
     expect(read(threeGe, sampleBytes(threeGe), byReader).state).toBe("sure");

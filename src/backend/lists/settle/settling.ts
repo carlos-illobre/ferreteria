@@ -60,11 +60,11 @@ export const settle = ({ settled }: Settling, code: string, datum: ProductDatum 
   void settled.set(code, (settled.get(code) ?? new Set()).add(datum));
 
 // It stays out of the list: with its price of before, if it has one.
-export const leave = ({ products, kept, leftOut, before }: Settling, code: string): void => {
-  const product = products.get(code);
+export const leave = ({ products, kept, leftOut, before }: Settling, product: Product): void => {
+  const { code } = product;
   products.delete(code);
   if (before.has(code)) kept.add(code);
-  else if (product) leftOut.push(product);
+  else leftOut.push(product);
 };
 
 // Grouped by what they have in common: one answer for all.

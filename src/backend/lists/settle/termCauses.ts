@@ -1,7 +1,7 @@
 // RF-LP-21 ADR-0067 §8: what the sheet writes beside a price or over some of them, and changes what is paid: another currency, of how many it is, a
 // surcharge. Whatever is not known to change nothing is asked about.
 import { cellText } from "../cellText";
-import type { ProductPlace } from "../parsedList";
+import type { AmountPlace, ProductPlace } from "../parsedList";
 import { foldCell } from "../recipe/foldText";
 import { raise, unsettled } from "./raise";
 import { groupBy, type Settling } from "./settling";
@@ -18,7 +18,7 @@ export const markIn = (text: string): string => {
 
 // Its format writes it: the value has nothing. A text was read by what it says.
 const markOf = ({ seen }: Settling, tab: string, { row, price }: ProductPlace): string => {
-  const cells = (price?.cells ?? []).filter((cell) => cell.tab === tab && cell.row === row);
+  const cells = (price as AmountPlace).cells.filter((cell) => cell.tab === tab && cell.row === row);
   const columns = new Set(cells.map(({ column }) => column));
   const shown = (seen.rowAt(tab, row) ?? []).filter(
     ({ column, isNumber }) => isNumber && columns.has(column),

@@ -1,7 +1,15 @@
 // RF-LP-21 ADR-0067 §5: each doubt over some rows as a question: what it asks, its options, and what each answer does to the product. An answer picks
 // a cell of the row, one of the two readings, or leaves the product with its price of before.
 import { describe, expect, it } from "vitest";
-import { inForceOfProducts, pricesOf, readAsking, rulingFor, talk, type Cells } from "./askingFixtures";
+import {
+  inForceOfProducts,
+  listOf,
+  pricesOf,
+  readAsking,
+  rulingFor,
+  talk,
+  type Cells,
+} from "./askingFixtures";
 import { isRemembered, type Product } from "./causeTypes";
 
 const head = ["Código", "Detalle", "Precio", "Contado"];
@@ -74,6 +82,16 @@ describe("a price that can not be read (RF-LP-21)", () => {
     });
     const loaded = readAsking(more, { ...both, inForce: before }, [rulingFor(asked, "Contado")]);
     expect(loaded).toMatchObject({ state: "sure", unread: [] });
+  });
+
+  it("RF-LP-20: a jump in a column without a title is asked about, by its place", () => {
+    const nameless = (by: number): Cells =>
+      listOf(12).map((row, at) =>
+        at ? [row[0], row[1], Number(row[2]) * (at === 3 ? by : 1)] : ["Código", "Detalle", null],
+      ) as Cells;
+    const asking = { fields: { price: { from: { column: { place: 3 } } } } };
+    const inForce = inForceOfProducts(readAsking(nameless(1), asking).products);
+    expect(readAsking(nameless(4), { ...asking, inForce }).causeKinds).toEqual(["jump"]);
   });
 
   it("RF-LP-21: a column without a title is taken by its place", () => {

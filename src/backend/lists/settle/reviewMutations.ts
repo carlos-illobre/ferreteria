@@ -65,7 +65,7 @@ export const reviewMutations: Record<string, Mutation> = {
     const { rows, random, sample } = target;
     const r = one(random, rows);
     const { pack } = sample.columns;
-    const before = parseFloat(String(cellAt(target, r, pack)?.v ?? 1)) || 1;
+    const before = parseFloat(String(cellAt(target, r, pack)?.v)) || 1;
     put(target, [r, pack], number(Math.round(before * 10 * 100) / 100));
   },
   "prices that are nought": (target) => {

@@ -8,7 +8,7 @@ const known = new Set(
   ),
 );
 
-const words = /\p{L}+|\P{L}+/gu;
+const partsOf = (name: string): string[] => Array.from(name.matchAll(/\p{L}+|\P{L}+/gu), ([part]) => part);
 // A day, or a run of digits: one longer than a year is a phone.
 const digitRun = /(?<!\d)(?:\d{1,2}[\s._-]\d{1,2}[\s._-]\d{2,4}|20\d{6})(?!\d)|(\d[\d\s.()_-]*\d)/g;
 const mostDigits = 6;
@@ -18,11 +18,12 @@ const withoutPhones = (name: string): string =>
   );
 
 const isKnown = (part: string): boolean => !/^\p{L}/u.test(part) || known.has(foldText(part));
-const isPlain = (name: string): boolean =>
-  withoutPhones(name) === name && (name.match(words) ?? []).every(isKnown);
+const isPlain = (name: string): boolean => withoutPhones(name) === name && partsOf(name).every(isKnown);
 
 export const plainFileName = (name: string): string =>
-  (withoutPhones(name).match(words) ?? []).map((part) => (isKnown(part) ? part : "…")).join("");
+  partsOf(withoutPhones(name))
+    .map((part) => (isKnown(part) ? part : "…"))
+    .join("");
 
 const aliasAt = (at: number): string => `Pestaña ${at + 1}`;
 

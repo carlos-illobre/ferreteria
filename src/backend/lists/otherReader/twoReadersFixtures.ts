@@ -1,5 +1,6 @@
 // Tests only: an invented file opened by the two programs, and the .xlsx of one sheet with its XML changed by hand, as the programs that write lists
 // badly leave it.
+import { expect } from "vitest";
 import * as xlsx from "xlsx";
 import { readBoth } from "../settle/fileFixtures";
 import { compareReaders, type ReaderDifference } from "./compareReaders";
@@ -11,9 +12,10 @@ export const differencesOf = async (
   kind: "xlsx" | "xls" = "xlsx",
 ): Promise<ReaderDifference[]> => {
   const other = await otherReading(bytes, kind);
-  if (other.kind === "failed") throw new Error(`The second program said ${other.why}.`);
+  // A file it does not open says why.
+  expect(other).not.toHaveProperty("why");
   const { raw, tabs: seen } = readBoth(bytes);
-  return compareReaders({ raw, seen, other: JSON.parse(other.text) as OtherBook });
+  return compareReaders({ raw, seen, other: JSON.parse((other as { text: string }).text) as OtherBook });
 };
 
 type Change = (xml: string) => string;

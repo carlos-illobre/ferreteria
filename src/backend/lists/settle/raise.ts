@@ -87,7 +87,7 @@ const answer = (settling: Settling, doubt: Doubt, ruling: Ruling): void => {
     const said = answered(settling, doubt, [ruling.choice, product]);
     if (said === null) return true;
     settle(settling, product.code, doubt.datum);
-    if (said === "leave") leave(settling, product.code);
+    if (said === "leave") leave(settling, product);
     else settling.products.set(product.code, said);
     return false;
   });

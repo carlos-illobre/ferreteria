@@ -1,7 +1,8 @@
 // RF-LP-21 ADR-0067 §8: the price of a product that has none of before to compare it with, against what the same file says: the other amounts of its row, which keep a
 // proportion in nearly all of them.
 import { importRules } from "../importRules";
-import type { AmountPlace } from "../parsedList";
+import type { AmountPlace, ProductPlace } from "../parsedList";
+import type { SeenCell } from "../seen/seenBook";
 import type { Product } from "./causeTypes";
 import { amountAt } from "./cellChoice";
 import { groupBy, type Settling } from "./settling";
@@ -20,13 +21,15 @@ const isWhole = (ratio: number): boolean => ratio >= 1 && isClose(ratio, Math.ro
 const mostByHand = 3.5;
 
 const amountsOf = (settling: Settling, product: Product): { column: number; value: number }[] => {
-  const { sheet: tab, place } = product;
-  const own = (place?.price as AmountPlace).cells.map(({ column }) => column);
-  const cells = settling.seen.rowAt(tab, (place as { row: number }).row) ?? [];
+  const { sheet: tab } = product;
+  const { row, price } = product.place as ProductPlace & { price: AmountPlace };
+  const own = price.cells.map(({ column }) => column);
+  // A row nobody sees was asked about already.
+  const cells = settling.seen.rowAt(tab, row) as SeenCell[];
   return cells
     .filter(({ column, isNumber }) => isNumber && !own.includes(column))
     .flatMap(({ column }) => {
-      const value = amountAt(settling, { tab, row: (place as { row: number }).row, column });
+      const value = amountAt(settling, { tab, row, column });
       return value ? [{ column, value }] : [];
     });
 };

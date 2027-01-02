@@ -6,6 +6,7 @@ import type { Product } from "./causeTypes";
 import { datumText } from "./datumText";
 import { nameKey } from "./nameWords";
 import { raise, unsettled } from "./raise";
+import type { SeenCell } from "../seen/seenBook";
 import type { Settling } from "./settling";
 
 type Offered = Product & { offerPriceE4: number };
@@ -32,7 +33,8 @@ const isOthers = (settling: Settling): Doubts => {
   return ({ seen }, product) => {
     const place = offerRow(product);
     if (!place) return false;
-    const texts = (seen.rowAt(place.tab, place.row) ?? []).filter(({ isNumber }) => !isNumber);
+    // An offer nobody sees was asked about already.
+    const texts = (seen.rowAt(place.tab, place.row) as SeenCell[]).filter(({ isNumber }) => !isNumber);
     const owners = texts.flatMap(({ text }) => names.get(nameKey(text)) ?? []);
     return owners.length > 0 && !owners.includes(product.code);
   };
