@@ -27,7 +27,7 @@ export const routes = new Hono<AppEnv>()
       ),
     );
   })
-  .post("/send", allow.signedIn, audit("offline.sent", { edits: ["sale"] }), async (c) =>
+  .post("/send", allow.signedIn, audit("offline.sent", { edits: ["sale", "cash_register"] }), async (c) =>
     c.json(await sendEntry(c, await validBody(c, sealedEntrySchema))),
   )
   .post("/close", allow.signedIn, async (c) =>

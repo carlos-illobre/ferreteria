@@ -69,3 +69,80 @@ describe("opening the cash register (RF-VE-13)", () => {
     expect(inScreen(store, useChange)).toBe(25000);
   });
 });
+
+describe("one that opened by itself (RF-VE-13)", () => {
+  const alone = { time: "09:12", by: "Ana", change: 25000, isAutomatic: true };
+
+  it("RF-VE-13: a sale opened it while «Abrir la caja» waited: «Deshacer» leaves it", async () => {
+    const store = await unopened();
+    store.openCash({ time: "08:15", change: 20000 });
+    store.day.value = { ...store.day.value, opening: alone };
+    lastToast()?.onUndo?.();
+    expect(store.day.value.opening).toBe(alone);
+  });
+
+  it("RF-VE-13: its change corrected closes the window and shows what the server kept", async () => {
+    const store = await loaded();
+    store.layer.value = { kind: "change" };
+    vi.mocked(api.saveChange).mockResolvedValueOnce({ ...alone, change: 12000 });
+    await store.correctChange(12000);
+    expect(api.saveChange).toHaveBeenCalledWith({ day: "2026-12-11", change: 12000 }, expect.any(String));
+    expect([store.layer.value, store.day.value.opening?.change]).toEqual([null, 12000]);
+    expect(lastToast()?.text).toBe("Cambio corregido: $ 12.000");
+  });
+
+  it("RF-VE-12: another day shown by then stays as it is", async () => {
+    const store = await loaded();
+    const saving = store.correctChange(12000);
+    const other = { ...store.day.value, date: "2026-12-09" };
+    store.day.value = other;
+    await saving;
+    expect(store.day.value).toBe(other);
+  });
+
+  it.each(failures)("RF-GE-02: not saved (%s), the window stays and «Reintentar» saves it", async (kind) => {
+    const store = await loaded();
+    store.layer.value = { kind: "change" };
+    vi.mocked(api.saveChange).mockRejectedValueOnce(httpFailure(kind));
+    await store.correctChange(12000);
+    expect([store.layer.value, lastToast()?.text]).toEqual([
+      { kind: "change" },
+      "No se pudo corregir el cambio",
+    ]);
+    await lastToast()?.failure?.onRetry();
+    expect(store.layer.value).toBeNull();
+  });
+});
+
+describe("a sale recorded elsewhere (RF-VE-13)", () => {
+  it("RF-VE-13: the day comes again, with its filter and its window as they were", async () => {
+    const store = await unopened();
+    store.filter.value = "digital";
+    store.layer.value = { kind: "close" };
+    await store.refresh();
+    expect(store.day.value.opening?.time).toBe("08:30");
+    expect([store.filter.value, store.layer.value]).toEqual(["digital", { kind: "close" }]);
+  });
+
+  it("RF-GE-01: if it does not come, what is shown stays, without a notice", async () => {
+    const store = await unopened();
+    const shown = store.day.value;
+    vi.mocked(api.getSalesDay).mockRejectedValueOnce(httpFailure("offline"));
+    await store.refresh();
+    expect([store.day.value === shown, lastToast()]).toEqual([true, undefined]);
+  });
+
+  it("ADR-0027 §3: what waits for its «Deshacer» is not taken off the screen, nor another day shown by then", async () => {
+    const store = await unopened();
+    store.openCash({ time: "08:15", change: 20000 });
+    const waiting = store.day.value;
+    await store.refresh();
+    expect(store.day.value).toBe(waiting);
+    await sent();
+    const other = { ...waiting, date: "2026-12-09" };
+    const refreshing = store.refresh();
+    store.day.value = other;
+    await refreshing;
+    expect(store.day.value).toBe(other);
+  });
+});

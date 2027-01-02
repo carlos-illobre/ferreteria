@@ -4,7 +4,7 @@ import type { Kysely } from "kysely";
 import { ApiError } from "@modules/request-guard/server/apiError";
 import type { Database } from "@backend/db/schema";
 import type { DaySale } from "@shared/sales/types";
-import { daySales } from "./daySales";
+import { daySales } from "@backend/app/daySales";
 
 export interface SaleLineLeft {
   id: string;

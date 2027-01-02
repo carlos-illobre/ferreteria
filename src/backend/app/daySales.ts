@@ -2,8 +2,8 @@
 // paper ones (without time) last: what was taken, what the customer still has after its returns, what the
 // returns gave back, what the cash of the day keeps of it and, when voided, when, why and the money given back of what was paid on account.
 import type { Kysely } from "kysely";
-import { businessDay } from "@backend/app/businessDay";
-import { shopClock } from "@backend/app/shopClock";
+import { businessDay } from "./businessDay";
+import { shopClock } from "./shopClock";
 import type { Database } from "@backend/db/schema";
 import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { givenBackText, notGivenBack } from "@shared/sales/givenBackText";

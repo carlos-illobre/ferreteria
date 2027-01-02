@@ -25,6 +25,8 @@ export const sendEntry = async (c: Context<AppEnv>, entry: SealedEntry): Promise
   c.set("actedAt", done.output.doneAt);
   const version = await catalogVersion(db);
   // Not for one that had arrived before, or that waits for a review.
-  if (version !== before) events.sendAll("catalogChanged", { version });
+  if (version === before) return answer;
+  events.sendAll("catalogChanged", { version });
+  events.sendAll("saleRecorded", {});
   return answer;
 };

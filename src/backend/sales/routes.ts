@@ -12,6 +12,7 @@ import { audit } from "@backend/app/audit";
 import { validBody } from "@modules/request-guard/server/validBody";
 import { isoDaySchema } from "@modules/es-ar/shared/isoDaySchema";
 import {
+  changeOpeningSchema,
   closeCashSchema,
   openCashSchema,
   paperSalesSchema,
@@ -20,6 +21,7 @@ import {
   voidSaleSchema,
 } from "@shared/sales/schemas";
 import { accountPaid } from "./accountPaid";
+import { changeOpening } from "./changeOpening";
 import { closeCash } from "./closeCash";
 import { openCash } from "./openCash";
 import { readNotebook } from "./readNotebook";
@@ -60,6 +62,12 @@ export const routes = new Hono<AppEnv>()
     c.json(await openCash(c, await validBody(c, openCashSchema))),
   )
   .post(
+    "/changeOpening",
+    allow("cash.manage"),
+    audit("sales.cashChangeCorrected", { edits: ["cash_register"] }),
+    async (c) => c.json(await changeOpening(c, await validBody(c, changeOpeningSchema))),
+  )
+  .post(
     "/close",
     allow("cash.manage"),
     audit("sales.cashClosed", { edits: ["cash_register", "cash_count"] }),
@@ -74,6 +82,9 @@ export const routes = new Hono<AppEnv>()
   .post("/readNotebook", allow("sales.paper"), accountCap(photoReadings), async (c) =>
     c.json(await readNotebook(c)),
   )
-  .post("/paper", allow("sales.paper"), audit("sales.paperSaved", { edits: ["sale"] }), async (c) =>
-    c.json(await savePaperSales(c, await validBody(c, paperSalesSchema))),
+  .post(
+    "/paper",
+    allow("sales.paper"),
+    audit("sales.paperSaved", { edits: ["sale", "cash_register"] }),
+    async (c) => c.json(await savePaperSales(c, await validBody(c, paperSalesSchema))),
   );

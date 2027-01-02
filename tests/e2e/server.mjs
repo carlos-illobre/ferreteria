@@ -52,6 +52,9 @@ securityLimits.fingerprintsPerAccount = Infinity;
 // Nor for the keys tested, one for each way the AI answers (readingCaps.test.ts).
 securityLimits.keyTestsPerAccountHour = Infinity;
 
+// Nor does the clock go with the machine's seconds: no jump here, or the cash registers would stop moving by themselves (RF-VE-13).
+securityLimits.clockToleranceMinutes = Infinity;
+
 // Playwright stops it with SIGTERM (gracefulShutdown), and a person with Ctrl + C: its folder goes with it.
 for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"]) process.once(signal, () => process.exit());
 // ADR-0043 §3: every answer carries what Caddy adds in production (deploy/site.caddy), or what the browser blocks there

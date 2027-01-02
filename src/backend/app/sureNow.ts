@@ -35,7 +35,7 @@ const readingOf = (saved: SureClock, now: Date): Reading => {
     : { steady: saved.steady_s + Math.max(passed, byClock), jump: 0 };
 };
 
-const rowOf = (now: Date, steady_s: number): SureClock => ({
+const rowOf = (now: Date, steady_s: number): Omit<SureClock, "jumped_at"> => ({
   ...{ id: "clock", seen_at: now.toISOString(), steady_s },
   ...{ boot_id: machineUptime.boot(), uptime_s: machineUptime.seconds() },
 });
@@ -68,7 +68,7 @@ const readClock = async (db: Kysely<Database>, now: Date): Promise<number> => {
   if (!isDue(saved, reading)) return reading.steady;
   const { numUpdatedRows } = await db
     .updateTable("sure_clock")
-    .set(rowOf(now, reading.steady))
+    .set({ ...rowOf(now, reading.steady), ...(reading.jump !== 0 && { jumped_at: now.toISOString() }) })
     .where("seen_at", "=", saved.seen_at)
     .executeTakeFirstOrThrow();
   if (numUpdatedRows > 0n) await tellJump(db, now, reading.jump);

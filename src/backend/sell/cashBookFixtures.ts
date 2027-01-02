@@ -1,5 +1,7 @@
 // Tests only (ADR-0046, RF-VE-09, RF-VE-08): the cash of each day kept by hand, by means, with its own sums: money is written
 // down the day it moves. It uses nothing of the application on purpose.
+import { RegisterBook } from "./registerBookFixtures";
+
 export type Means = "cash" | "mp" | "transfer";
 
 export interface CounterSale {
@@ -13,8 +15,15 @@ export interface CounterSale {
 export class CashBook {
   // The day it is.
   today = "";
+  // The instant it is.
+  now = "";
   readonly sales: CounterSale[] = [];
   private readonly days: Record<string, Record<Means, number>> = {};
+
+  readonly registers = new RegisterBook((day, change) => {
+    const { cash, mp, transfer } = this.days[day] ?? { cash: 0, mp: 0, transfer: 0 };
+    return Math.max(0, cash + change) + Math.max(0, mp) + Math.max(0, transfer);
+  });
 
   move(means: Means, amount: number): void {
     const day = (this.days[this.today] ??= { cash: 0, mp: 0, transfer: 0 });
@@ -33,6 +42,7 @@ export class CashBook {
 
   sell(sale: Pick<CounterSale, "id" | "means" | "price"> & { quantity: number }): void {
     const { quantity, ...given } = sale;
+    this.registers.sale(this.now);
     this.sales.push({ ...given, left: quantity, isVoided: false });
     this.move(sale.means, sale.price * quantity);
   }

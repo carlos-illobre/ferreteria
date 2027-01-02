@@ -90,6 +90,7 @@ server/   kysely; only the host's backend imports it
                     409 anomaly_not_open
   openAnomaly.ts    openAnomaly(db, setup, { kind, key, data, subject, originId, userId, now }): once or count
   closeAnomaly.ts   closeAnomaly(db, { kind, key, now }): what closes by itself when its case goes away
+  reopenAnomaly.ts  reopenAnomaly(db, { kind, key }): of a once kind, when what closed it is undone; a reviewed one stays so
   listAnomalies.ts  listAnomalies(db, setup, viewer) → AnomalyRow[] of the visible kinds, open first, newest first
   countOpen.ts      countOpen(db, setup, viewer) → number of open ones of the visible kinds (0 without any)
   readAnomaly.ts    readAnomaly(db, setup, { id, viewer }) → AnomalyRow; 404 if not visible

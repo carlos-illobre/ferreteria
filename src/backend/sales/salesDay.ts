@@ -7,8 +7,8 @@ import { dayMonth } from "@modules/es-ar/shared/dayMonth";
 import { weekdayName } from "@modules/es-ar/shared/weekdayName";
 import type { SalesDay } from "@shared/sales/types";
 import { cashOfDay } from "./cashOfDay";
-import { cashMoves } from "./cashMoves";
-import { daySales } from "./daySales";
+import { cashMoves } from "@backend/app/cashMoves";
+import { daySales } from "@backend/app/daySales";
 import { hourSales } from "./hourSales";
 
 export const salesDay = async (db: Kysely<Database>, now: Date, date: string): Promise<SalesDay> => {

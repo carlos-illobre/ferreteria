@@ -14,7 +14,8 @@
    carga ahí mismo y queda elegido, sin salir de la venta. Elige **un** medio de pago (cuenta corriente,
    solo con un cliente que puede llevar a cuenta). La factura viene elegida (B; A si el cliente es responsable inscripto
    con CUIT, RF-VE-03) y se puede cambiar.
-5. Toca «Cobrar», revisa la ventana «¿Cobrar $ 95.000?» y confirma (RF-VE-15): se registra la venta, se descuenta el stock (CU-08) y se guardan % y precios para la próxima vez.
+5. Toca «Cobrar», revisa la ventana «¿Cobrar $ 95.000?» y confirma (RF-VE-15): se registra la venta, se descuenta el stock (CU-08) y se guardan % y precios para la próxima vez. La primera venta del día, antes,
+   cierra la caja que haya quedado abierta y abre la de hoy (RF-VE-13).
 
 ## Flujos alternativos
 - **Precio manual:** el vendedor escribe el precio; se guarda como referencia para próximas ventas,
@@ -33,7 +34,7 @@
 
 ## Anomalías que genera
 Precio manual fuera del umbral · venta por debajo del costo o en $ 0 · descuento del
-proveedor lejos del habitual (RF-PR-14) · precio que cambió mientras se cobraba.
+proveedor lejos del habitual (RF-PR-14) · precio que cambió mientras se cobraba · la caja se abrió sola · la caja de otro día se cerró sola (RF-VE-09, RF-VE-13).
 
 ## Parámetros
 Umbral de diferencia del precio manual · paso de venta por defecto de cada unidad.

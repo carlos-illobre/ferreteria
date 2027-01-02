@@ -5,10 +5,13 @@ import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { CountUp, Hero, Pill, Stat, Stats } from "@modules/ui-kit/client/ui/index";
 import { sumBy } from "@shared/arrays/sumBy";
 import { soldDigital, soldTotal, soldWith } from "@shared/sales/cashTotals";
-import type { CashClose, SalesDay } from "@shared/sales/types";
+import type { CashClose, CashOpening, SalesDay } from "@shared/sales/types";
+import { cashState } from "../cashState";
 import { hasMoves } from "../hasMoves";
 import { useSales } from "../useSales";
+import { ClosedAlone } from "./ClosedAlone";
 import { LateNotice } from "./LateNotice";
+import { OpenedAlone } from "./OpenedAlone";
 import { PhoneMore } from "./PhoneMore";
 import styles from "./SalesPhone.module.css";
 
@@ -23,14 +26,17 @@ const ClosedPill = ({ differences }: CashClose): JSX.Element => {
   );
 };
 
+// «caja abierta desde las 08:30 · cambio $ 25.000»; one that opened by itself says when under it.
+const openText = ({ time, change, isAutomatic }: CashOpening): string =>
+  `caja abierta${isAutomatic ? "" : ` desde las ${time}`} · cambio ${formatMoney(change).replace(" ", "\u00a0")}`;
+
 // Closed: a pill with how it went; open: how many sales and since when; or not opened yet.
 const State = ({ day }: { day: SalesDay }): JSX.Element => {
   if (day.close) return <ClosedPill {...day.close} />;
+  if (day.uncounted) return <Pill class={styles.wide}>Cerrada sola, sin contar</Pill>;
   if (!day.opening) return <>La caja todavía no se abrió</>;
   const live = day.sales.filter((sale) => !sale.voidNote).length;
-  return (
-    <>{`${countText(live, "venta")} · caja abierta desde las ${day.opening.time} · cambio ${formatMoney(day.opening.change).replace(" ", "\u00a0")}`}</>
-  );
+  return <>{`${countText(live, "venta")} · ${openText(day.opening)}`}</>;
 };
 
 // What was sold, how the cash register is, cash and digital.
@@ -41,7 +47,8 @@ export const PhoneSummary = (): JSX.Element => {
       <Hero label={day.pastLabel ? "Vendido" : "Vendido hoy"} note={<State day={day} />}>
         <CountUp value={soldTotal(day.sales)} />
       </Hero>
-      <LateNotice />
+      {cashState(day) === "uncounted" ? <ClosedAlone /> : <LateNotice />}
+      <OpenedAlone />
       <Stats class={styles.stats}>
         <Stat class={styles.stat} label="Efectivo">
           {formatMoney(soldWith(day.sales, "cash"))}

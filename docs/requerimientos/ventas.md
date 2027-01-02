@@ -95,6 +95,15 @@
   registrado no cambia. Lo vendido sigue otra regla: una venta anulada o devuelta deja de contar en el día en que se vendió.
   `[OK]` De un medio nunca se espera menos de cero. La caja dice en palabras lo que entró de cuentas corrientes, lo que salió
   por devoluciones y lo de ese día que se devolvió después.
+  `[SI]` **Si nadie la cerró, se cierra sola** antes de registrar la primera venta de un día posterior, con la fecha y la hora de la última venta
+  de ese día, y queda como anomalía.
+  - `[OK]` **No cuenta la plata:** dice «Cerrada sola con la última venta · lun 18:42, sin contar», nunca que coincidió ni que falta, y guarda
+    lo que tendría que haber de cada medio. Lo que se movió ese día después de la última venta también cuenta.
+  - `[OK]` **Se puede contar después:** «Contar y cerrar la caja», en ese día, hace un cierre común, y su anomalía se cierra sola. «Deshacer» la
+    vuelve a dejar sin contar.
+  - `[OK]` La última venta vale aunque se haya anulado. Una en papel no tiene hora: vale la de cuando se cargó, si fue ese mismo día. Sin
+    ventas, se cierra a la hora en que se abrió, y lo dice.
+  - `[OK]` Se cierran todos los días que quedaron abiertos, no solo el anterior.
 - **RF-VE-10** `[SI]` Si se escanea un código de barras desconocido, el vendedor busca el producto por
   texto y el sistema **asocia ese código** al producto para siempre. Así se van cargando los códigos
   a medida que se vende o se cuenta (la mayoría de las listas no los trae). *Carga manual mínima,
@@ -108,6 +117,17 @@
   se ven las anuladas. También se pueden ver las ventas y la caja de **otro día**, eligiendo la fecha.
 - **RF-VE-13** `[OK]` **Apertura de caja:** se registra la hora y el fondo de cambio con el que
   empieza el día; el cierre (RF-VE-09) lo tiene en cuenta.
+  `[SI]` **Si nadie la abrió, se abre sola con la primera venta,** con la fecha y la hora de esa venta. Primero se cierra la que haya quedado
+  abierta (RF-VE-09), después se abre, y después se registra la venta. Todo queda como anomalía.
+  - `[OK]` Toma el cambio de la última apertura. Mientras ese día no se cierre, quien tiene «Caja» lo puede corregir; quién, el de antes y
+    el nuevo quedan en Actividad. «Abrir la caja» mandado justo después de que se abrió sola hace lo mismo.
+  - `[OK]` Lo hace cualquiera que vende, aunque no tenga «Caja». Va todo junto con la venta: si la venta no se registra, no pasa nada.
+  - `[OK]` **Una venta hecha sin internet es de su día.** Si es de un día anterior no abre ni cierra la caja de hoy: abre la de su día, si no
+    tenía, y la venta siguiente la cierra. Si esa caja ya estaba cerrada, dice qué llegó después (RF-SC-18).
+  - `[OK]` Las ventas en papel de hoy abren la caja, a la hora en que se cargan. Las de días anteriores no abren ni cierran nada. Un pago de cuenta
+    corriente, una devolución y una anulación tampoco.
+  - `[OK]` Si la venta se anula, la caja queda abierta. Si se toca «Deshacer» antes de que salga, no se llega a abrir.
+  - `[OK]` Con el reloj del servidor recién corrido no se abre ni se cierra sola por un día (RNF-33): se vende igual, y se puede abrir a mano.
 - **RF-VE-14** `[SI]` **Orden del buscador de productos.** De los productos que tienen todo lo escrito (RF-VE-01), los
   cinco que se muestran salen en este orden; cada punto desempata al anterior:
   1. **Los que mejor coinciden:** primero lo escrito como palabra entera, después al principio de una palabra, después

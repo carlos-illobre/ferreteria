@@ -70,6 +70,7 @@ export const requestActions: Record<string, string> = {
   "receive/photoClosed": "avisar a la compu que no se sacó la foto",
   "roles/save": "guardar un rol",
   "roles/delete": "borrar un rol",
+  "sales/changeOpening": "corregir el cambio de la caja",
   "sales/void": "anular una venta",
   "sales/return": "devolver una venta",
   "sales/open": "abrir la caja",

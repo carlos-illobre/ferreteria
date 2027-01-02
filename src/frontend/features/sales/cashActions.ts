@@ -7,11 +7,12 @@ import { sendWithUndo } from "@modules/ui-kit/client/ui/Toast/sendWithUndo";
 import { showToast } from "@modules/ui-kit/client/ui/Toast/showToast";
 import { anomalySeerOf } from "@shared/anomalies/anomalyCatalog";
 import type { CashClose, CashOpening } from "@shared/sales/types";
-import { reopenCash, saveOpening } from "./api";
+import { reopenCash, saveChange, saveOpening } from "./api";
 import type { Sales } from "./createSales";
 
 export interface CashActions {
   openCash: (opening: Omit<CashOpening, "by">) => void;
+  correctChange: (change: number) => Promise<void>;
   closeCash: (close: CashClose, onSee: () => void) => void;
   showClose: () => void;
 }
@@ -23,7 +24,8 @@ const setOpening = (sales: Sales, opening: CashOpening | null): void => {
 // RF-VE-13: the hour and the change in the drawer, shown at once and sent once «Deshacer» goes by.
 const openCash = (sales: Sales, { time, change }: Omit<CashOpening, "by">): void => {
   const { date: day } = sales.day.value;
-  setOpening(sales, { time, change, by: sales.data.user });
+  const said = { time, change, by: sales.data.user };
+  setOpening(sales, said);
   const text = `Caja abierta a las ${time} · cambio ${formatMoney(change)}`;
   sendWithUndo({
     toast: { text, isOk: true },
@@ -31,10 +33,27 @@ const openCash = (sales: Sales, { time, change }: Omit<CashOpening, "by">): void
       const opening = await saveOpening({ day, time, change }, key);
       if (sales.day.value.date === day) setOpening(sales, opening);
     },
-    undo: () => setOpening(sales, null),
+    // A sale may have opened it meanwhile, by itself: that one stays.
+    undo: () => void (sales.day.value.opening === said && setOpening(sales, null)),
     failedText: "No se pudo abrir la caja",
     savedText: text,
   });
+};
+
+// RF-VE-13: the change of the one that opened by itself; the window stays until it is saved (RF-GE-02).
+const correctChange = async (sales: Sales, change: number): Promise<void> => {
+  const { date: day } = sales.day.value;
+  const key = crypto.randomUUID();
+  const text = `Cambio corregido: ${formatMoney(change)}`;
+  await saveOrRetry(
+    async () => {
+      const opening = await saveChange({ day, change }, key);
+      sales.layer.value = null;
+      if (sales.day.value.date === day) setOpening(sales, opening);
+      showToast({ text, isOk: true });
+    },
+    { text: "No se pudo corregir el cambio", retriedText: text },
+  );
 };
 
 const setClose = (sales: Sales, close: CashClose | null): void => {
@@ -79,6 +98,7 @@ const showClose = ({ day }: Sales): void => {
 // Opening and closing the day's cash register.
 export const cashActions = (sales: Sales): CashActions => ({
   openCash: (opening) => openCash(sales, opening),
+  correctChange: (change) => correctChange(sales, change),
   closeCash: (close, onSee) => closeCash(sales, close, onSee),
   showClose: () => showClose(sales),
 });

@@ -182,6 +182,8 @@ depende de él.
     se borra antes; y con la máquina apagada menos de un día, un adelanto menor a un día no se nota.
   - **No alarga las sesiones** ni los desbloqueos del celular cuando el reloj vuelve: los de entonces terminan para siempre
     la primera vez que se ven (`clockToleranceMinutes`).
+  - **No cierra la caja de hoy ni abre la de otro día:** después de un salto, las cajas no se mueven solas (RF-VE-13) hasta que el reloj pasa un
+    día sin otro (`app/isClockTrusted.ts`). Una base nueva o restaurada no espera.
   - **No frena ni repite las copias** (ADR-0048 §6), y nunca saca la más reciente.
 - **RNF-32** `[SI]` **Preproducción no molesta a producción en la máquina compartida** (ADR-0057 §3): su usuario y su
   contenedor, con los mismos topes de memoria y CPU que producción y una sola instancia; nada residente fuera del

@@ -6,7 +6,7 @@ import { businessDay } from "@backend/app/businessDay";
 import type { Database } from "@backend/db/schema";
 import { takenWith } from "@shared/sales/cashTotals";
 import { countedMethods, type LateSales } from "@shared/sales/types";
-import { daySales } from "./daySales";
+import { daySales } from "@backend/app/daySales";
 
 const lateIds = async (db: Kysely<Database>, day: string, closedAt: string): Promise<string[]> => {
   const rows = await db

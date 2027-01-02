@@ -20,7 +20,12 @@ const expected: ColumnKinds<SalesTables> = {
     change_cents: "integer",
     closed_at: "text null",
     closed_by: "text null",
+    opening_sale_id: "text null",
+    auto_closed_at: "text null",
+    auto_written_at: "text null",
+    auto_closing_sale_id: "text null",
   },
+  cash_expected: { day: "text", payment_method: "text", expected_cents: "integer" },
   cash_count: { day: "text", payment_method: "text", expected_cents: "integer", counted_cents: "integer" },
   paper_text: { text: "text", product_id: "text", times: "integer", last_day: "text" },
 };

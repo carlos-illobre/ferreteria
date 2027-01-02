@@ -1,7 +1,8 @@
 // CU-10 RF-VE-05 RF-VE-08 RF-VE-09 RF-VE-13 RF-GE-07: Ventas del día y caja against the real backend: a sale of the
 // day voided, the cash register opened and closed, and a notebook page read from its photo and saved. Each change
-// is sent once its «Deshacer» goes by.
+// is sent once its «Deshacer» goes by. The cash registers that move by themselves: cashAlone.spec.ts.
 import { expect, test, type Page, type Response } from "@playwright/test";
+import { apiVersion } from "../../src/shared/api-version";
 import { signedIn } from "./signedIn";
 
 // Any photo will do: the invented reader reads a notebook page of the 15th.
@@ -24,8 +25,26 @@ test("RF-VE-08: anular una venta del día con su motivo", async ({ page }) => {
   await expect(page.getByRole("row").filter({ hasText: "11:30" })).toContainText("Anulada");
 });
 
+// Of a day no sale opened: today's may be, by another test's.
+const ownDay = "2026-12-12";
+const noteSale = async (page: Page): Promise<void> => {
+  const line = { productId: "00000000-0000-7000-8000-000000000101", quantity: 1, price: 1000 };
+  const sale = { lines: [line], paymentMethod: "cash", invoiceType: "B", customerId: null };
+  const response = await page.request.post("/api/sales/paper", {
+    data: { day: ownDay, sales: [sale], reading: null },
+    headers: {
+      "Idempotency-Key": crypto.randomUUID(),
+      "X-Api-Version": String(apiVersion),
+      Origin: String(test.info().project.use.baseURL),
+    },
+  });
+  expect(response.status()).toBe(200);
+};
+
 test("RF-VE-13 RF-VE-09: abrir la caja con el cambio y cerrarla con lo contado", async ({ page }) => {
   await signedIn(page, "/sales");
+  await noteSale(page);
+  await page.goto(`/sales?day=${ownDay}`);
   await page.getByRole("button", { name: "Abrir la caja" }).click();
   const opening = page.getByRole("dialog", { name: "Abrir la caja" });
   await opening.getByRole("textbox", { name: "Hora" }).fill("08:30");
@@ -34,7 +53,7 @@ test("RF-VE-13 RF-VE-09: abrir la caja con el cambio y cerrarla con lo contado",
   await opening.getByRole("button", { name: "Abrir la caja" }).click();
   await opened;
 
-  await page.reload();
+  await page.goto(`/sales?day=${ownDay}`);
   await page.getByRole("button", { name: "Cerrar la caja" }).click();
   const closing = page.getByRole("dialog");
   await closing.getByRole("textbox", { name: "Contado en Efectivo" }).fill("1000");
@@ -42,7 +61,7 @@ test("RF-VE-13 RF-VE-09: abrir la caja con el cambio y cerrarla con lo contado",
   await closing.getByRole("button", { name: "Cerrar la caja" }).click();
   await closed;
   await expect(page.getByText("Caja cerrada · la diferencia quedó en Anomalías")).toBeVisible();
-  await page.reload();
+  await page.goto(`/sales?day=${ownDay}`);
   await expect(page.getByText(/^Cerrada a las 12:00/)).toBeVisible();
 });
 

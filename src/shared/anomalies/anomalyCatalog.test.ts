@@ -8,11 +8,14 @@ import { seersOf } from "@modules/anomalies/shared/visibleKinds";
 import { anomalyCatalog, anomalyKindsById, anomalyReviewers, anomalySeerOf } from "./anomalyCatalog";
 import { anomalySeers } from "./anomalySeers";
 import { backupAnomalyKinds } from "../backup/backupAnomalyKinds";
+import { cashAnomalyKinds } from "./kinds/cashAnomalyKinds";
 import { offlineAnomalyKinds } from "./kinds/offlineAnomalyKinds";
 import type { AnomalyData, AnomalyType } from "./types";
 
-// The copies' own: shared/backup/backupAnomalyKinds.test.ts; the ones without internet: kinds/offlineAnomalyKinds.test.ts.
-type TestedApart = keyof typeof backupAnomalyKinds | keyof typeof offlineAnomalyKinds;
+// The copies' own: shared/backup/backupAnomalyKinds.test.ts; the ones without internet and the cash register's that moves by
+// itself: kinds/.
+const testedApart = { ...backupAnomalyKinds, ...offlineAnomalyKinds, ...cashAnomalyKinds };
+type TestedApart = keyof typeof testedApart;
 
 const samples: { [T in Exclude<AnomalyType, TestedApart>]: [data: AnomalyData<T>, text: string] } = {
   auditUnwritten: [{ requests: [{ where: "POST /api/sell/charge", times: 2 }] }, "POST /api/sell/charge (2)"],
@@ -84,7 +87,7 @@ const samples: { [T in Exclude<AnomalyType, TestedApart>]: [data: AnomalyData<T>
 
 describe("the anomaly catalog", () => {
   it("RF-AN-03, ADR-0052 §2: the 16 kinds of the MVP that stay, the copies' and the ones without internet, each under its own id", () => {
-    const ids = [...Object.keys(samples), ...Object.keys({ ...backupAnomalyKinds, ...offlineAnomalyKinds })];
+    const ids = [...Object.keys(samples), ...Object.keys(testedApart)];
     expect(Object.keys(anomalyKindsById).sort()).toEqual(ids.sort());
     for (const [id, kind] of Object.entries(anomalyKindsById)) expect(kind.id).toBe(id);
   });

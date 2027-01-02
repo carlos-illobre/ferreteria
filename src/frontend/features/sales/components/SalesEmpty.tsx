@@ -12,7 +12,9 @@ export const SalesEmpty = (): JSX.Element => {
   if (!useSales().day.value.opening)
     return (
       <Empty icon="lock-open" title="La caja todavía no se abrió">
-        <div class={text.quiet}>Al abrirla se anota la hora y el cambio del cajón.</div>
+        <div class={text.quiet}>
+          Al abrirla se anota la hora y el cambio del cajón. Si no, se abre sola con la primera venta.
+        </div>
       </Empty>
     );
   return (

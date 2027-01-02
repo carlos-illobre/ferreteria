@@ -1,6 +1,8 @@
 // The invented sales of Ventas del día y caja (CU-10, RF-VE-12) for `pnpm dev:full` and the end-to-end tests: three
 // sales of the seed's day on the common products, written as Vender writes them (the lines' sum rounded up to the
-// $ 1000 multiple, RF-PR-06; no surcharge for these payment methods); the cash register is still to be opened. Their stock was counted after them (the common counts), so none is taken here.
+// $ 1000 multiple, RF-PR-06; no surcharge for these payment methods); the cash register is still to be opened, and the
+// one of two days ago was left open: the first sale of the day closes it by itself (RF-VE-09). Their stock was counted after them (the common counts), so none is taken here.
+import { addDays } from "@modules/es-ar/shared/addDays";
 import type { Kysely } from "kysely";
 import { businessDay } from "@backend/app/businessDay";
 import type { PaymentMethodId } from "@shared/sell/types";
@@ -34,6 +36,15 @@ const sales: SeedSale[] = [
 
 export const seed = async (db: Kysely<Database>, clock: Date): Promise<void> => {
   const day = businessDay(clock);
+  const leftOpen = addDays(day, -2);
+  await db
+    .insertInto("cash_register")
+    .values({
+      ...{ day: leftOpen, opened_at: new Date(`${leftOpen}T08:30:00-03:00`).toISOString() },
+      ...{ opened_by: commonIds.users[1], change_cents: 2_000_000, closed_at: null, closed_by: null },
+      ...{ opening_sale_id: null, auto_closed_at: null, auto_written_at: null, auto_closing_sale_id: null },
+    })
+    .execute();
   for (const sale of sales) {
     const soldAt = new Date(`${day}T${sale.time}:00-03:00`).toISOString();
     await db

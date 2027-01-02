@@ -15,7 +15,8 @@ const charge = (app: TestApp, body: ChargeSale, headers: Record<string, string> 
   app.request("/api/sell/charge", postJson(body, headers));
 const raiseWrench = ({ db }: TestApp) =>
   db.updateTable("product").set({ list_price_e4: 99_850_000 }).where("id", "=", ids.wrench).execute();
-const anomalies = ({ db }: TestApp) => db.selectFrom("anomaly").select(["type", "data"]).execute();
+const anomalies = ({ db }: TestApp) =>
+  db.selectFrom("anomaly").select(["type", "data"]).where("type", "!=", "cashAutoOpened").execute();
 const sales = ({ db }: TestApp) => db.selectFrom("sale").select("total_cents").execute();
 
 const tampered = (approval: string): string => {
@@ -55,7 +56,8 @@ describe("prices approved before charging", () => {
       },
     ]);
     // RF-AN-01: as Anomalías shows it.
-    expect((await shownAnomalies(app))[0]?.detail).toMatchObject({
+    const shown = (await shownAnomalies(app)).find(({ kind }) => kind === "price");
+    expect(shown?.detail).toMatchObject({
       expected: ["Se cobró", "$ 17.097"],
       found: ["Precio nuevo", "$ 18.123"],
     });
