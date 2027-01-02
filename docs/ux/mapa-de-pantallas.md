@@ -39,7 +39,7 @@
 ## Componentes comunes
 | Componente | Dónde se usa | Qué hace |
 |---|---|---|
-| **Buscador** | Productos, Vender, Inventario, Pedido | Texto + botón de escanear (cámara). En la laptop recibe también lo escaneado desde el celular. Contextos venta/compra (CU-06). Orden de lo que muestra: RF-VE-14. |
+| **Buscador** | Productos, Vender, Inventario, Pedido | Texto + botón de escanear (cámara) a la izquierda y micrófono a la derecha, adentro de la caja (RF-VE-19). En la laptop recibe también lo escaneado desde el celular. Contextos venta/compra (CU-06). Orden de lo que muestra: RF-VE-14. |
 | **Tarjeta de producto** | Resultados de búsqueda | Nombre, marca, presentación, proveedor, precio sugerido, stock o "sin contar", discontinuado (RF-VE-01). |
 | **Asociar código** | Al escanear un código desconocido | "No conozco este código: buscá el producto" → elegir → queda asociado (RF-VE-10). |
 | **Fórmula explicada** | Vender, Detalle de producto, Cliente | Base (y su origen) → % ganancia → IVA, sumado o ya incluido en la lista, con valores (CU-07, RF-PR-15); el recargo y el redondeo van sobre el total de la venta. |
@@ -482,6 +482,7 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-PR-15, RF-PR-17 | P-04 | «Costo … con IVA» en otro color; «Precio por unidad», «Precio total»; «IVA 21 % incluido» en «Cómo sale el total» |
 | RF-PR-16 | P-16 | «IVA», en Precios |
 | RF-VE-01 | P-02, P-04, P-06 | Buscador con marca, presentación, proveedor, stock, «Discontinuado»; escanear con la cámara |
+| RF-VE-19 | P-02, P-04, P-06, P-07, P-09, P-15 | Micrófono en la caja; «Te escucho…»; «El micrófono está bloqueado» |
 | RF-VE-02 | P-04 | Renglón «Sin stock» que se cobra igual |
 | RF-VE-03, RF-VE-04 | P-04, P-05 | Factura A o B; un medio de pago por venta |
 | RF-VE-05 | P-05 | «Cargar ventas en papel»: todas las del día en una planilla, desde la foto del cuaderno o a mano |
