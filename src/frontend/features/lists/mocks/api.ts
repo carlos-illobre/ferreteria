@@ -2,6 +2,7 @@
 // and the stores' tests.
 import { canDo } from "@domain/Access/canDo";
 import { HttpError } from "@lib/http/HttpError";
+import { sessionValue } from "@modules/ui-kit/client/storage/sessionValue";
 import type { ServerEvents } from "@shared/events/types";
 import type { ChangeListVat } from "@shared/lists/sheetPathTypes";
 import type { SheetViewData } from "@shared/lists/sheetTypes";
@@ -50,9 +51,20 @@ export const importSheet: (file: File, key: string) => Promise<ImportAnswer> = a
 // RF-LP-21: the server's event: nothing moves by itself here.
 export const listenListsChanged: (listener: (data: ListsData) => void) => () => void = () => () => undefined;
 
+// Nothing moves by itself either, but the one notice a visual test asks for, in the browser's storage of the page.
+const noticed: ServerEvents["listSheetChanged"] = {
+  ...{ sheetId: "unanswered", step: "question" },
+  notice: {
+    text: "Una pregunta sobre la planilla «Lista mayorista diciembre 2026.xlsx»",
+    action: "Contestar",
+  },
+};
 export const listenSheetChanged: (
   listener: (changed: ServerEvents["listSheetChanged"] | null) => void,
-) => () => void = () => () => undefined;
+) => () => void = (listener) => {
+  if (sessionValue.read("mock-notice")) listener(noticed);
+  return () => undefined;
+};
 
 export const discardSheet: (sheetId: string, key: string) => Promise<ListsData> = async () => data();
 

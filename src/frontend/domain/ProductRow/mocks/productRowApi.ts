@@ -17,18 +17,18 @@ const row = (number: number, price: string): ProductRow["rows"][number] => ({
     cell([3, "Marca_Id", "BULIT"]),
     cell([8, "Descripcion", 'LLAVE AJUSTABLE PROFESIONAL 6" SERIE 700'], "name"),
     cell([9, "ListaPrecio", price], "price"),
-    cell([10, "PrecioSugerido", "15.888,15"]),
+    cell([10, "PrecioSugerido", "15.157,00"]),
   ],
 });
 
 const found: ProductRow = {
-  ...{ supplier: "ERPA", list: { file: "Lista ERPA diciembre.xlsx", day: "16/12/2026" }, state: "found" },
-  ...{ rows: [row(214, "9.874,55")], hiddenColumns: 0, isGone: false, keptSince: null, waiting: null },
+  ...{ supplier: "ERPA", list: { file: "Lista ERPA diciembre.xlsx", day: "11/12/2026" }, state: "found" },
+  ...{ rows: [row(214, "9.420,10")], hiddenColumns: 0, isGone: false, keptSince: null, waiting: null },
   ...{ sheetId: "erpa", fileUrl: "/api/files/erpa-diciembre.xlsx", doubt: null },
 };
 
 const productRows: Record<string, ProductRow> = {
-  twice: { ...found, rows: [row(214, "9.874,55"), row(388, "10.120,00")] },
+  twice: { ...found, rows: [row(214, "9.420,10"), row(388, "9.980,00")] },
   notFound: { ...found, state: "notFound", rows: [], isGone: true },
   noFile: { ...found, state: "noFile", rows: [], sheetId: null, fileUrl: null },
   kept: {
