@@ -22,6 +22,9 @@ export interface OrderLine {
   // Without a product of the catalog, the drawing of its kind (an icon name: «zap», «ruler»).
   icon: string | null;
   listPrice: number;
+  // The VAT terms of its price and its rate (RF-LP-05): a draft's are today's; once sent, the ones it was sent with.
+  listIncludesVat: boolean;
+  vatRate: number;
   offer: Offer | null;
   quantity: number;
   // RF-CO-05: discounts of its own, in their order, and the single one they are worth; null takes the order's.
@@ -60,6 +63,8 @@ export interface SuggestedProduct {
   missing: number;
   unit: string | null;
   listPrice: number;
+  listIncludesVat: boolean;
+  vatRate: number;
   // Already out of stock: the first ones to show.
   isOut: boolean;
 }

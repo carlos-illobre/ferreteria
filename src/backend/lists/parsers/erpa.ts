@@ -26,10 +26,6 @@ const columns = [
 ] as const;
 type Column = (typeof columns)[number];
 
-// The list does not say the VAT (README of the samples): the user answers with or without (RF-LP-06) and the
-// rate is the general one.
-const generalVatRateE2 = 2100;
-
 const orNull = (text: string): string | null => (text === "" ? null : text);
 
 const headerOf = (rows: Cell[][]): string[] => (rows[0] ?? []).map(cellText);
@@ -59,7 +55,8 @@ const details = (get: Get): Omit<Product, "code" | "name" | "listPriceE4" | "she
     barcodes: barcode === "" ? [] : [barcode],
     unitsPerPack: unitsPerPack(cellText(get("CantidadCaja"))),
     supplierPriceE4: typeof suggested === "number" ? toE4(suggested) : null,
-    vatRateE2: generalVatRateE2,
+    // The list does not say the VAT (README of the samples): the user answers with or without (RF-LP-06).
+    vatRateE2: null,
     quantityNote: null,
     offerPriceE4: null,
     offerUntilDay: null,

@@ -10,6 +10,8 @@ export const productLine = (product: Product, quantity: number, offer: Offer | n
   photoUrl: product.photoUrl,
   icon: null,
   listPrice: product.listPrice,
+  listIncludesVat: product.listIncludesVat,
+  vatRate: product.vatRate,
   offer,
   quantity,
   discounts: null,

@@ -1,0 +1,17 @@
+/* A line on the phone: what each amount is, by its colour too, as on the computer (LinePrice). */
+@layer components {
+  .each {
+    font-size: var(--t13);
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .manual {
+    color: var(--brand);
+  }
+  .cost {
+    font-size: var(--t13);
+    line-height: var(--l18);
+    font-weight: 500;
+    color: var(--cost-text);
+  }
+}

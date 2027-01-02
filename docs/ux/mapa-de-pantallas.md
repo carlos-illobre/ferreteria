@@ -42,7 +42,7 @@
 | **Buscador** | Productos, Vender, Inventario, Pedido | Texto + botón de escanear (cámara). En la laptop recibe también lo escaneado desde el celular. Contextos venta/compra (CU-06). Orden de lo que muestra: RF-VE-14. |
 | **Tarjeta de producto** | Resultados de búsqueda | Nombre, marca, presentación, proveedor, precio sugerido, stock o "sin contar", discontinuado (RF-VE-01). |
 | **Asociar código** | Al escanear un código desconocido | "No conozco este código: buscá el producto" → elegir → queda asociado (RF-VE-10). |
-| **Fórmula explicada** | Vender, Detalle de producto, Cliente | Base (y su origen) → IVA → % ganancia, con valores (CU-07); el recargo y el redondeo van sobre el total de la venta. |
+| **Fórmula explicada** | Vender, Detalle de producto, Cliente | Base (y su origen) → % ganancia → IVA, sumado o ya incluido en la lista, con valores (CU-07, RF-PR-15); el recargo y el redondeo van sobre el total de la venta. |
 | **Selector de %** | Vender, Productos, Producto | Las 5 opciones (300/200/100/50/25) y «Otro», con el último elegido marcado; en el renglón de Vender en la computadora, el botón «Ganancia 100 %», que las abre (RF-PR-02). |
 | **Teclado numérico grande** | Cantidades, montos, precio manual | Respeta el paso de venta de los productos fraccionables (RF-VE-07). |
 | **Aviso de anomalía** | Tras una operación que la genera | Mensaje breve no bloqueante ("Quedó registrado en Anomalías"). |
@@ -478,6 +478,8 @@ Dónde se ve cada requisito en la aplicación. «Sin pantalla» quiere decir que
 | RF-PR-09 | P-02, P-04 | «Sugerido por PROVEEDOR» debajo de la fórmula |
 | RF-PR-11 | P-04, P-16 | Recargo en «Cómo paga»; recargo o descuento por medio en Ventas |
 | RF-PR-12 | Todas | Ojo en la cabecera |
+| RF-PR-15, RF-PR-17 | P-04 | «Costo … con IVA» en otro color; «Precio por unidad», «Precio total»; «IVA 21 % incluido» en «Cómo sale el total» |
+| RF-PR-16 | P-16 | «IVA», en Precios |
 | RF-VE-01 | P-02, P-04, P-06 | Buscador con marca, presentación, proveedor, stock, «Discontinuado»; escanear con la cámara |
 | RF-VE-02 | P-04 | Renglón «Sin stock» que se cobra igual |
 | RF-VE-03, RF-VE-04 | P-04, P-05 | Factura A o B; un medio de pago por venta |

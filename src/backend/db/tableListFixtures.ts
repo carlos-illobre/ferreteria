@@ -35,6 +35,7 @@ export const tables: Record<keyof Database, true> = {
   feedback_shot: true,
   fixed_cost: true,
   fixed_cost_category: true,
+  general_vat_change: true,
   invoice_cost: true,
   invoice_cost_change: true,
   idempotency: true,

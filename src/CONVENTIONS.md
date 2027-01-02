@@ -447,6 +447,7 @@ way asks «¿Descartar los cambios?» (RF-GE-13, `lib/router/leaveGuard.ts`). It
 | Costo / Base del precio | cost / priceBase |
 | Ganancia (%) | markup |
 | Precio a mano | manualPrice |
+| IVA: la alícuota de un producto / la general, de Administración / cuál era en un momento / cuánto hay en un precio | `vatRate` (`vat_rate_e2`) / param `vat`, `is_vat_general` (`generalVat`, `changeGeneralVat`, `general_vat_change`) / `vatRateAt` / `vatWithin`, `vatByRate` |
 | Paso de venta (del producto, o de su unidad en Administración) | `saleStep` (`sale_step_milli`) / `saleStepOf`, `unitSteps` |
 | Stock mínimo | minStock |
 | Sugerido por stock mínimo | `SuggestedProduct` |

@@ -7,10 +7,12 @@ import { ListItem, Stepper, Thumb, useFlash } from "@modules/ui-kit/client/ui/in
 import { unitLabel } from "@domain/StockLabel/unitLabel";
 import type { SaleLine } from "@shared/sell/types";
 import { useSell } from "../useSell";
+import { CostText } from "./CostText";
 import { DeviationPill } from "./DeviationPill";
 import { OldPrice } from "./OldPrice";
 import { photoTap } from "@domain/ProductPhoto/photoTap";
 import text from "@modules/ui-kit/client/theme/text.module.css";
+import styles from "./PhoneLine.module.css";
 
 export interface PhoneLineProps {
   line: SaleLine;
@@ -32,12 +34,17 @@ const PhoneLineText = ({ line }: { line: SaleLine }): JSX.Element => {
       <span class={text.row}>{sell.productOf(line).name}</span>
       <span class={text.quieter}>
         <OldPrice value={sell.oldPrices.value[line.productId]} />
-        <span class={text.num} data-keep>
+        <span
+          class={`${styles.each} ${line.manualPrice === null ? "" : styles.manual} ${text.num}`}
+          data-keep
+        >
           {price === null ? "Sin precio" : formatMoney(price)}
         </span>
         {howOf(line, price)}
       </span>
-      <span class={`${text.quieter} ${text.num}`}>{`Costo ${formatMoney(sell.costOf(line))}`}</span>
+      <span class={styles.cost}>
+        <CostText cost={sell.costOf(line)} />
+      </span>
       {sell.deviationOf(line) !== 0 && (
         <span class={text.quieter}>
           <DeviationPill line={line} />
@@ -64,8 +71,11 @@ export const PhoneLine = ({ line, onOpen }: PhoneLineProps): JSX.Element => {
       }
       end={
         <>
-          <span ref={flash} class={`${text.row} ${text.num}`} data-keep>
-            {amount}
+          <span class={text.num}>
+            {price !== null && <span class={text.quieter}>total </span>}
+            <span ref={flash} class={text.row} data-keep>
+              {amount}
+            </span>
           </span>
           <Stepper
             value={formatDecimal(line.quantity)}

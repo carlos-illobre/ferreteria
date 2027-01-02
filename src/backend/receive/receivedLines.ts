@@ -3,6 +3,7 @@
 // read (without one, none: RF-PR-08), and a line of it with nothing arrived is dropped. Nothing left: 400.
 import type { Transaction } from "kysely";
 import { ApiError } from "@modules/request-guard/server/apiError";
+import { generalVat } from "@backend/app/generalVat";
 import { newId } from "@backend/app/newId";
 import type { Database } from "@backend/db/schema";
 import { productSearchText } from "@shared/catalog/productSearchText";
@@ -34,13 +35,14 @@ const createProvisional = async (trx: Trx, given: LinesToEnter, line: SentLine):
   const name = (line.provisionalName ?? line.readText).trim();
   if (!name) throw new ApiError(400, "invalid_value", "A line without a product needs what was read.");
   const id = newId(given.now);
+  const vat = await generalVat(trx);
   await trx
     .insertInto("product")
     .values({
       ...{ id, supplier_id: given.supplierId, code: null, name, brand: null, presentation: null },
       ...{ search_text: productSearchText({ name, brand: null, code: null, presentation: null }) },
       ...{ units_per_pack: null, list_price_e4: line.price > 0 ? toE4(line.price) : null },
-      ...{ is_list_with_vat: 0, vat_rate_e2: 2100, supplier_price_e4: null, quantity_note: null },
+      ...{ is_list_with_vat: 0, ...vat, supplier_price_e4: null, quantity_note: null },
       ...{ offer_price_e4: null, offer_until_day: null, unit: null, sale_step_milli: null },
       ...{ status: "provisional", stock_milli: 0, is_counted: 0, location: null, min_stock_milli: null },
       ...{ last_markup_e2: null, photo_hash: null, thumb_hash: null, list_sheet: null },

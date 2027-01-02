@@ -22,6 +22,12 @@ const Row = ({ label, amount }: { label: string; amount: string | null }): JSX.E
   </div>
 );
 
+const List = (): JSX.Element => {
+  const { order, totals } = useOrder();
+  const hasVatIn = order.value.lines.some((line) => line.listIncludesVat);
+  return <Row label={hasVatIn ? "Lista, sin su IVA" : "Lista"} amount={formatMoney(totals.value.list)} />;
+};
+
 const Steps = (): JSX.Element => {
   const order = useOrder();
   const remove = (gone: number): void =>
@@ -83,14 +89,15 @@ const Totals = (): JSX.Element => {
   );
 };
 
-// List, discounts, the net without VAT and, smaller, with VAT.
+// List, discounts, the net without VAT and, smaller, with the VAT of each product. All but the last without it: of a list that
+// includes it, the first says so.
 export const OrderTotals = (props: OrderTotalsProps): JSX.Element => {
   const order = useOrder();
   const isStepped = props.hasSteps && order.steps.value.length > 1;
   const room = isStepped && order.canDiscount.value && styles.canRemove;
   return (
     <div class={[styles.totals, room, props.class].filter(Boolean).join(" ")}>
-      <Row label="Lista" amount={formatMoney(order.totals.value.list)} />
+      <List />
       {isStepped && <Steps />}
       <Discounts />
       <Totals />

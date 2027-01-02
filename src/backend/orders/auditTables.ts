@@ -77,7 +77,8 @@ const purchaseOrderLine: AuditTable = {
     },
   },
   targetsOf: () => [],
-  ignore: ["id"],
+  // The VAT terms follow from the list: nobody changes them here.
+  ignore: ["id", "is_list_with_vat", "vat_rate_e2"],
   isReplaced: true,
   notPersonal: [
     "order_id",

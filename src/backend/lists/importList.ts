@@ -53,7 +53,11 @@ const write = async (
   const { list, now, userId } = importing;
   const supplierId = await supplierOf(trx, list.supplier, now);
   const params = await readParams(trx);
-  const terms = { isWithVat: importing.vat.isWithVat, symbolicE4: params.symbolic };
+  const terms = {
+    isWithVat: importing.vat.isWithVat,
+    generalVatE2: params.vat / 100,
+    symbolicE4: params.symbolic,
+  };
   const applied = await applyList(trx, { supplierId, list, terms, now });
   const productCount = new Set(list.products.map(({ code }) => code)).size;
   const supplier = { id: supplierId, name: list.supplier };

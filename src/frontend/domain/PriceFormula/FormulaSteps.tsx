@@ -1,4 +1,4 @@
-// List − discount, + markup, + VAT at the end when the list does not include it, and the unit price.
+// List − discount, + markup, the VAT at the end (VatStep) and the unit price.
 import type { JSX } from "preact";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
 import { formatPercent } from "@modules/es-ar/shared/formatPercent";
@@ -8,6 +8,7 @@ import { chainE2 } from "@shared/orders/discountChain";
 import type { Product } from "@shared/sell/types";
 import { priceFromCost, type PriceBreakdown } from "@shared/sell/priceFromCost";
 import type { PriceFormulaProps } from "./PriceFormula";
+import { VatStep } from "./VatStep";
 import styles from "./PriceFormula.module.css";
 
 const money = (value: number | null): string => (value === null ? "—" : formatMoney(value));
@@ -52,28 +53,16 @@ const DiscountStep = ({ product, lineDiscount, onDiscount }: PriceFormulaProps):
 };
 
 // RF-PR-03: without a markup the step asks for it.
-const MarkupStep = ({
-  markup,
-  price,
-  isVatIn,
-}: {
-  markup: number | null;
-  price: PriceBreakdown;
-  isVatIn: boolean;
-}): JSX.Element =>
+const MarkupStep = ({ markup, price }: { markup: number | null; price: PriceBreakdown }): JSX.Element =>
   markup === null ? (
     <StepRow label="+ % de ganancia" amount={<span class={styles.choose}>Elegilo</span>} />
   ) : (
-    <StepRow
-      label={`+ ${formatPercent(markup)}`}
-      amount={money(isVatIn ? price.unitPrice : price.withMarkup)}
-    />
+    <StepRow label={`+ ${formatPercent(markup)}`} amount={money(price.withMarkup)} />
   );
 
 export const FormulaSteps = (props: PriceFormulaProps): JSX.Element => {
   const { product, markup, lineDiscount } = props;
   const price = priceFromCost(product, markup, product.lastOrderDiscount ? null : (lineDiscount ?? 0));
-  const isVatIn = product.listIncludesVat;
   return (
     <>
       <StepRow
@@ -81,9 +70,9 @@ export const FormulaSteps = (props: PriceFormulaProps): JSX.Element => {
         amount={money(product.listPrice)}
       />
       <DiscountStep {...props} />
-      <MarkupStep markup={markup} price={price} isVatIn={isVatIn} />
-      {!isVatIn && <StepRow label={`+ IVA ${product.vatRate} %`} amount={money(price.unitPrice)} />}
-      <StepRow label="Por unidad" amount={money(price.unitPrice)} isTotal isPublic />
+      <MarkupStep markup={markup} price={price} />
+      <VatStep product={product} price={price.unitPrice} />
+      <StepRow label="Precio por unidad" amount={money(price.unitPrice)} isTotal isPublic />
     </>
   );
 };

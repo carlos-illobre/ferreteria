@@ -8,6 +8,7 @@ import type { MonthPrice } from "@shared/catalog/types";
 import { useProductRecord } from "../useProductRecord";
 import type { HistorySpan } from "../createProductRecord";
 import { HistoryBars } from "./HistoryBars";
+import { listPriceName } from "./vatFacts";
 import styles from "./HistoryCard.module.css";
 
 const spans: { value: `${HistorySpan}`; label: string }[] = [
@@ -64,7 +65,7 @@ export const HistoryCard = (): JSX.Element => {
       <div class={styles.hist}>
         <HistoryBars months={months} />
         <span class={text.quieter}>
-          {`Precio de lista sin IVA · ${rise.verb} `}
+          {`${listPriceName(record.file.value.product)} · ${rise.verb} `}
           <b>{rise.percent}</b>
           {` en ${rise.span}`}
         </span>

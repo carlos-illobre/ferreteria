@@ -49,6 +49,7 @@ export const tableKinds: Record<TableName, TableKind> = {
   feedback_shot: "business",
   fixed_cost: "business",
   fixed_cost_category: "business",
+  general_vat_change: "business",
   idempotency: "technical",
   invoice_cost: "business",
   invoice_cost_change: "business",

@@ -12,6 +12,9 @@
    juntos («10+5+3») para todo el pedido o para un renglón, y ve la cuenta paso a paso (RF-CO-05).
 3. Indica la fecha esperada de llegada y marca el pedido como enviado (registro interno).
 
+«Total sin IVA» y «con IVA» usan la alícuota de cada producto (RF-PR-16): la de hoy en un borrador, la que tenía al enviarlo
+en los demás. De una lista que incluye el IVA, los totales lo descuentan antes («Lista, sin su IVA»).
+
 ## Flujo alternativo
 - **Corregir los descuentos** de un pedido enviado o recibido: «Corregir» (en el celular, tocando el descuento). Se recalcula su
   total con los precios de lista con que se envió, cambia el precio sugerido de sus productos y queda en Actividad. Con

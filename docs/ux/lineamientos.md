@@ -287,9 +287,12 @@
 - **[SI]** La factura se elige con nombres que se entienden: «Factura B · Consumidor final» (por defecto)
   y «Factura A · Empresa con CUIT». No existe «sin factura». El botón dice solo «Factura B» o «Factura A»;
   «Consumidor final» y «Empresa con CUIT» van en el globo de ayuda (tooltip) del botón.
-- **[OK]** En cada renglón de la venta, debajo del precio, va el **costo con IVA** («Costo $ 10.258»), para que
+- **[OK]** En cada renglón de la venta, debajo del precio, va el **costo con IVA** («Costo $ 10.258 con IVA»), para que
   el vendedor verifique el cálculo (costo × ganancia = precio). El ojito lo tapa como al resto del cálculo.
-  En la computadora se lee sin esfuerzo (14 px), pero en gris y más fino, para no competir con el precio, que va en el color del texto.
+- **[SI]** El costo y el precio, en colores distintos y los dos legibles (RF-PR-17). `[OK]` El precio por unidad y el total, en el color del
+  texto y en negrita; el costo, más fino y en `--cost-text`, un color solo para eso: azul, o violeta en las paletas cuya marca es
+  azul (Acero, Arcilla), para que tampoco se confunda con un precio a mano, que va en el de la marca. Los títulos de la tabla son
+  «Precio por unidad» y «Precio total»; donde no hay títulos (celular, letra grande con zoom), cada importe lo dice.
 - **[SI]** En la computadora, un renglón con ganancia la dice en un botón chico, «Ganancia 100 %», que abre las cinco
   opciones, con la de ahora marcada, y «Otro» con su caja de % (RF-PR-02). Enter o «Usar» aplica y cierra; Esc cierra.
   `[OK]` Con el ojo puesto, la caja no muestra el % guardado (RF-PR-12).
@@ -385,8 +388,9 @@
 
 ## Precio, ofertas y revisión
 - **[OK]** La fórmula del precio es una sola pieza en Vender, Productos y Producto: lista del proveedor (dice
-  «vigente» si no hubo pedido), «− X % del último pedido» si lo hubo, con cada descuento si fueron varios: «(10+5+3)» (RF-PR-08), + porcentaje, + IVA al final si
-  la lista no lo trae, y el precio por unidad; debajo, el sugerido del proveedor si la lista lo trae (RF-PR-09).
+  «vigente» si no hubo pedido), «− X % del último pedido» si lo hubo, con cada descuento si fueron varios: «(10+5+3)» (RF-PR-08),
+  + porcentaje, + IVA al final («IVA ya incluido en la lista» si lo trae, RF-PR-15), y el precio por unidad; debajo, el sugerido
+  del proveedor si la lista lo trae (RF-PR-09).
 - **[OK]** Un producto que nunca se vendió entra sin porcentaje (RF-PR-03): el renglón dice «Elegí el %» y
   el botón de cobrar también, hasta que se elige.
 - **[OK]** Las ofertas se ven al armar pedidos (RF-LP-16); Vender y Productos muestran el precio de la fórmula.

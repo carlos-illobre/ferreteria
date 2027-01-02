@@ -1,5 +1,6 @@
 // Tables of Planillas e Historial de precios (CU-04, ADR-0025): the last sheet of each supplier and the pending
 // ones, each import with its price changes (RF-LP-07) and each parser's VAT answer (RF-LP-06).
+import type { Generated } from "kysely";
 import type { ParserRequest } from "@shared/lists/types";
 
 // RF-LP-06: the sheet says it; the user answered the question; or, imported at start by a new parser that does not
@@ -70,6 +71,13 @@ export interface ListsTables {
   vat_rate_change: {
     import_id: string;
     product_id: string;
+    before_e2: number;
+    // That rate was the general one of then (ADR-0065).
+    was_vat_general: Generated<0 | 1>;
+  };
+  // RF-PR-16: the general VAT rate there was until each change of the parameter, in hundredths of a percent.
+  general_vat_change: {
+    changed_at: string;
     before_e2: number;
   };
   // RF-LP-06: the last answer of the VAT selector for a parser that does not know it.

@@ -34,6 +34,7 @@ grupo. «Ya está» = campo en Administración hoy.
 | Número | Dónde | Hoy | Clase | Mín – máx propuestos | Estado |
 |---|---|---|---|---|---|
 | Cinco % de ganancia que ofrece Vender (RF-PR-02) | `src/shared/admin/paramCatalog.ts:6-10` | 300, 200, 100, 50, 25 % | negocio: precio de venta | 0 – 1000 %: más que diez veces el costo es un error de tipeo | Ya está (sin máximo) |
+| IVA de los productos cuya lista no lo dice (RF-PR-16): precio, costo y pedidos | `paramCatalog.ts:13` | 21 % | negocio: la tasa la cambia la ley | 0 – 100 %, con dos decimales | Ya está |
 | Múltiplo de redondeo del total (RF-PR-07) | `paramCatalog.ts:12` | $ 1000 | negocio: cómo se cobra | 0 – 10 000 $: 0 no redondea; más arriba el recargo deja de ser chico | Ya está (sin máximo) |
 | Diferencia del precio a mano que abre anomalía (RF-PR-10) | `paramCatalog.ts:14` | 30 % | negocio: umbral de aviso | 0 – 100 % | Ya está (sin máximo) |
 
@@ -61,7 +62,6 @@ grupo. «Ya está» = campo en Administración hoy.
 | Diferencia de precio en factura que abre anomalía (RF-AN-03) | `paramCatalog.ts:33` | 2 % | negocio | 0 – 100 % | Ya está (sin máximo) |
 | Días pasada la fecha esperada para que un pedido esté atrasado (RF-AN-03) | `paramCatalog.ts:34` | 2 días | negocio | 0 – 60 días | Ya está (sin máximo) |
 | Días en que se espera un pedido nuevo: el borrador, la fecha que propone el calendario y su atajo «En 3 días» (CU-12) | `src/backend/orders/supplierDraft.ts:42`, `src/frontend/features/orders/components/BoardLayers.tsx:32`, `src/frontend/features/orders/arrivalQuick.ts:8` | 3 días | negocio: lo que tarda un proveedor | 1 – 60 días; el atajo dice el número | Nuevo |
-| IVA de los pedidos: «Total con IVA» (CU-12) | `src/shared/orders/orderTotals.ts:14` | 21 % | negocio: la tasa la cambia la ley | 0 – 50 % | Nuevo |
 | Días antes del vencimiento en que una factura se marca «por vencer» (RF-CO-04) | `src/frontend/features/invoices/components/DuePill.tsx:32` | 3 días | negocio | 0 – 30 días | Nuevo |
 | Parecido mínimo para vincular una línea del remito con un producto (ADR-0034 §4, RF-CO-08) | `src/backend/receive/productMatch.ts:22` | 60 % de las palabras | negocio (dudoso): con menos vincula mal; con más crea más productos provisorios | 30 – 90 % | Nuevo |
 
@@ -256,7 +256,7 @@ Administración ni a `securityLimits.ts`. Cambian volviendo a correr el instalad
 
 La pantalla Parámetros tiene una sección por grupo (Precios, Ventas, Stock, Compras, Avisos, Costos fijos) y suma
 cada número nuevo en el suyo, con un grupo propio «Lectura de fotos» que se lleva el tope de IA; los números que también
-usa una pantalla (la ventana de «Deshacer», los días del pedido, el IVA, «por vencer») le llegan con sus datos, como
+usa una pantalla (la ventana de «Deshacer», los días del pedido, «por vencer») le llegan con sus datos, como
 hoy `paperDays`. El grupo «Ingreso» desaparece con el QR. Los números de seguridad no aparecen en ninguna pantalla. Las
 copias, los secretos y los procesos muestran los suyos del negocio en su pantalla. El diseño de la pantalla es una
 tarjeta propia del plan.

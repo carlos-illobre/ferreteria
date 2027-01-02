@@ -1,5 +1,5 @@
 // CU-09
-// «1 un. × $ 15.388»: quantity by unit price; the amount is the exact product, shown to the peso.
+// «1 un. × $ 15.388 c/u»: quantity by unit price; the amount is the exact product, shown to the peso.
 import type { JSX } from "preact";
 import { formatDecimal } from "@modules/es-ar/shared/formatDecimal";
 import { formatMoney } from "@modules/es-ar/shared/formatMoney";
@@ -19,7 +19,9 @@ export const WhyLine = ({ line }: WhyLineProps): JSX.Element => {
   const product = sell.productOf(line);
   const price = sell.unitPrice(line);
   const each =
-    price === null ? "sin precio" : `${formatMoney(price)}${line.manualPrice === null ? "" : " (a mano)"}`;
+    price === null
+      ? "sin precio"
+      : `${formatMoney(price)} c/u${line.manualPrice === null ? "" : " (a mano)"}`;
   const times = `${formatDecimal(line.quantity)} ${unitLabel(product)} × `;
   const quantity = times + each;
   const flash = useFlash<HTMLSpanElement>(quantity, "right");
